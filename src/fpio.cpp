@@ -215,6 +215,14 @@ int clab_cpuacc(const char *path, double *out) CLAB_TRY {
   return CLAB_OK;
 } CLAB_CATCH(CLAB_ENOMEM)
 
+int clab_ncores(void) {
+#if defined(_SC_NPROCESSORS_ONLN)
+  const long k = sysconf(_SC_NPROCESSORS_ONLN);
+  if (k > 0 && k < 1000000L) return static_cast<int>(k);
+#endif
+  return 0;
+}
+
 double clab_memgb(void) CLAB_TRY {
   std::string all, err;
   if (exists("/proc/meminfo") && pwr::rd("/proc/meminfo", all, err)) {

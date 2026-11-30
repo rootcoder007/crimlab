@@ -753,6 +753,7 @@ SEXP C_clab_r_rapldom(SEXP);
 SEXP C_clab_r_raplrd(SEXP);
 SEXP C_clab_r_cpuacc(SEXP);
 SEXP C_clab_r_memgb(void);
+SEXP C_clab_r_ncores(void);
 SEXP C_clab_r_fpnote(SEXP, SEXP);
 // The exposure-response estimate (bplr.cpp).
 SEXP C_clab_r_plr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
@@ -1233,6 +1234,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_raplrd", fn<&C_clab_r_raplrd>(), 1},
     {"C_clab_r_cpuacc", fn<&C_clab_r_cpuacc>(), 1},
     {"C_clab_r_memgb", fn<&C_clab_r_memgb>(), 0},
+    {"C_clab_r_ncores", fn<&C_clab_r_ncores>(), 0},
     {"C_clab_r_fpnote", fn<&C_clab_r_fpnote>(), 2},
     {"C_clab_r_plr", fn<&C_clab_r_plr>(), 6},
     {"C_clab_r_bootci", fn<&C_clab_r_bootci>(), 2},

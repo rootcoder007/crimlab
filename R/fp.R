@@ -768,6 +768,17 @@ print.fpeqv <- function(x, ...) {
 #' @noRd
 .memgb <- function() .Call(C_clab_r_memgb)
 
+#' The logical cores online, NA when the count cannot be read: the core's
+#' count (sysconf), else NUMBER_OF_PROCESSORS (Windows).
+#' @noRd
+.ncores <- function() {
+  k <- .Call(C_clab_r_ncores)
+  if (is.na(k)) {
+    k <- suppressWarnings(as.integer(Sys.getenv("NUMBER_OF_PROCESSORS")))
+  }
+  if (!is.na(k) && k < 1L) NA_integer_ else k
+}
+
 #' co2fp(): the energy by part, the devices' when there are devices
 #' @noRd
 .fpen <- function(o, devices) {
@@ -816,10 +827,7 @@ print.fpeqv <- function(x, ...) {
 #' @noRd
 .fpcores <- function(cores, asm) {
   if (is.null(cores)) {
-    cores <- tryCatch(
-      parallel::detectCores(logical = TRUE),
-      error = function(e) NA_integer_
-    )
+    cores <- .ncores()
     if (is.na(cores)) {
       cores <- 1L
       asm <- c(asm, "core count unknown; 1 assumed")

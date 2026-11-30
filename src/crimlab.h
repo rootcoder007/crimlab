@@ -4149,6 +4149,9 @@ int clab_cpuacc(const char *path, double *out);
 /* The machine's memory in GB, from MemTotal in /proc/meminfo or hw.memsize
  * on macOS; NaN when neither can be read. */
 double clab_memgb(void);
+/* The logical cores online (sysconf _SC_NPROCESSORS_ONLN); 0 when the
+ * count cannot be read. */
+int clab_ncores(void);
 /* The assumption the i-th flag of clab_fpe() (i 0 to 4: bits 1, 4, 2, 8,
  * 16, the order a footprint lists them) records, NULL when that bit is not
  * set in flags; machine non-zero for codecarbon's machine load curve. */
