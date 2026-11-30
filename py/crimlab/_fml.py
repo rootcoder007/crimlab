@@ -802,6 +802,12 @@ def ldasrc(pred: Any, y: Any, grp: Any, eps: Any = 0.01, loss: Any = "brier",
     The disparities are the gaps ``dp``, ``dtpr``, ``dfpr`` and ratio ``di`` of
     ``fairdf()`` (against a fixed base group).
 
+    **Algorithm**
+
+    The loss and disparity of every model in closed form (:math:`O(n J)`), the set and
+    the choices by the rules above; with ``nboot``, each replicate one draw of
+    :math:`n` case indices (from ``seed``) applied to both chosen models.
+
     **References**
 
     Black, E., Raghavan, M. and Barocas, S. (2022). Model multiplicity: opportunities,
@@ -882,7 +888,7 @@ def fbloop(lambda_: Any, days: Any = 365, prior: Any = 1, fix: Any = False, nrep
 
     From the R help page:
 
-    **Model**
+    **Setting, notation and model**
 
     Regions :math:`r = 1, \dots, R` with discovery rates :math:`\lambda_r \in [0, 1]`
     (``lambda``: the chance that a patrol in region :math:`r` discovers an incident on
@@ -914,6 +920,14 @@ def fbloop(lambda_: Any, days: Any = 365, prior: Any = 1, fix: Any = False, nrep
     Two uniforms per run and day from R's generator:
     :math:`O(T \cdot \mathrm{nrep} \cdot R)` time, :math:`O(\mathrm{nrep} \cdot R)` memory
     beyond the output.
+
+    **Assumptions**
+
+    The conclusions hold under the model: one patrol a day, discoveries only where the
+    patrol goes, a constant chance :math:`\lambda_r` of discovery, days independent
+    given the urn. The simulation is exact for that model; the limits quoted above are
+    long-run properties of it, approached slowly (the shares at ``days`` are what is
+    reported).
 
     **What is not done**
 
@@ -1269,6 +1283,22 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
     the way (the geometric partial repair of Feldman et al.). Ranks within groups are
     kept, so a model that uses only within-group order is unaffected.
 
+    **Algorithm**
+
+    For each numeric column: the within-group ranks (average ranks on ties); for every
+    value its level :math:`u_i`; :math:`Q_g(u_i) = x_{g,(\lceil u_i n_g \rceil)}`, the
+    :math:`\lceil u_i n_g \rceil`-th smallest value of group :math:`g` (a fuzz of
+    :math:`10^{-9}` so that a level that is a multiple of :math:`1 / n_g` up to rounding
+    is not pushed up); the median across groups; the mixture. A closed form,
+    :math:`O(n K)` per column after the sorts.
+
+    **Assumptions**
+
+    None for the computation. Reading the repaired feature as free of group information
+    assumes the group carries its information through the marginal distribution of that
+    feature alone, and full equality of the repaired distributions needs groups of
+    equal size without ties.
+
     **What is not done**
 
     Features are repaired one at a time: dependence between features that carries group
@@ -1362,6 +1392,16 @@ def ladrbd(loss: Any, eta: Any = 0.01) -> Any:
     The parameter-free variant of Blum and Hardt (which sets the margin by a paired
     test on the per-case losses) is not implemented. ``round()`` is R's (an exact half
     goes to the even multiple).
+
+    **Algorithm**
+
+    One pass over the submissions, the recursion above.
+
+    **Assumptions**
+
+    The guarantee of Blum and Hardt assumes a holdout set drawn independently of the
+    submissions and losses bounded in :math:`[0, 1]`; the mechanism itself needs
+    neither.
 
     **References**
 

@@ -95,6 +95,10 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
     match and the coincidental match are the only routes to :math:`R`; relatives of the
     person of interest are not among the alternatives.
 
+    A false positive probability that is the same for every case of the laboratory,
+    independent of the profiles' match; its value is an input (from proficiency tests,
+    say), and its uncertainty is not carried.
+
     **Edge cases**
 
     Inputs are recycled to the longest; each must have length 1 or that length.
@@ -106,6 +110,10 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
 
     ``gtmp()`` gives :math:`m` and its reciprocal, the ratio with :math:`f = 0`;
     ``lrpost()`` turns the ratio into a posterior probability.
+
+    **Algorithm**
+
+    The closed form above, element by element (arguments recycled).
 
     **References**
 
@@ -228,6 +236,11 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
     ``gtmp()`` is the autosomal counterpart, multiplied over loci; ``smlci()`` gives
     two-sided intervals for :math:`x / n`.
 
+    **Algorithm**
+
+    Closed forms case by case; the Clopper-Pearson bound by the beta quantile function
+    (``qbeta``).
+
     **References**
 
     Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
@@ -327,6 +340,15 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
     **Edge cases**
 
     A ratio of 0 or ``Inf`` takes the extreme band; ``NA`` gives ``NA``.
+
+    **Algorithm**
+
+    :math:`a` computed for each ratio and its band looked up in the scale's table
+    (closed intervals as stated above).
+
+    **Assumptions**
+
+    None: the words are a convention attached to the number.
 
     **References**
 
@@ -459,6 +481,11 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
     but the decision and the truth. No uncertainty in the ratio is carried: pass
     several values to see how the decision moves.
 
+    **Algorithm**
+
+    Closed forms, ratio by ratio: the posterior, the expected utility of each action
+    and the largest; the threshold ratio from the loss ratio and the prior odds.
+
     **References**
 
     Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In Banks, D.,
@@ -587,6 +614,7 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.3,
     equations 13.2 and 13.4. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
     .. rdoc end
 
@@ -853,6 +881,16 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
     validation set) are dependent and the intervals understate the uncertainty. ``min``
     and ``cal`` use calibration fitted to the same data, so ``min`` flatters the
     system.
+
+    Independent comparisons whose ground truth is known; the intervals are for the
+    validation set's sampling, not for its relevance to a case.
+
+    **Algorithm**
+
+    Closed forms for the costs and rates; the calibration by the
+    pool-adjacent-violators fit of ``lrcal()``; the AUC by midranks with DeLong's
+    variance; the ROC convex hull of the sorted ratios for the equal error rate; exact
+    (Clopper-Pearson) intervals by the beta quantiles.
 
     **References**
 
@@ -1121,6 +1159,12 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
 
     Unrelated people sampled at random; one test per marker, so with many markers some
     small p-values are expected by chance (see ``p.adjust()``).
+
+    **Algorithm**
+
+    Two alleles: the probabilities of every table with the observed allele counts, by
+    :math:`H`, summed where they do not exceed the observed one. More alleles: ``nsim``
+    permutations as above, :math:`O(\mathrm{nsim}\, n)` per marker; no stopping rule.
 
     **References**
 

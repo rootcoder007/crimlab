@@ -1538,7 +1538,7 @@ def mcnnm(y: Any, unit: Any, time: Any, trt: Any, lam: Any = None, nlam: Any = 1
     after treatment rest on the untreated cells only: the effect is the mean over the
     treated cells, not a population quantity.
 
-    **Setting and estimand**
+    **Setting, notation and estimand**
 
     Units :math:`i = 1, \dots, N` (the sorted distinct ``unit``) and times
     :math:`t = 1, \dots, T` (the sorted distinct ``time``; text is sorted byte by byte, as
