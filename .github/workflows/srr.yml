@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: srr-${{ github.ref }}
-  cancel-in-progress: true
+  group: srr-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   srr:
