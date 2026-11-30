@@ -183,7 +183,16 @@
 #'   the class 1; or text, logical or numeric values, the larger sorted
 #'   value the class 1); counts for `"poisson"`; numbers otherwise.
 #' @param fam The loss: `"binomial"`, `"gaussian"`, `"poisson"`,
-#'   `"laplace"`, `"quantile"` or `"adaboost"`.
+#'   `"laplace"`, `"quantile"`, `"adaboost"` or `"multinom"` (\eqn{K \ge
+#'   2}{K >= 2} classes: Friedman 2001, algorithm 6; each round grows one
+#'   tree per class on \eqn{y_{ik} - p_k(x_i)}{y_ik - p_k(x_i)}, the
+#'   softmax \eqn{p_k = e^{F_k} / \sum_l e^{F_l}}{p_k = exp(F_k) / sum_l
+#'   exp(F_l)}, each leaf \eqn{\frac{K - 1}{K} \sum w r / \sum w |r| (1 -
+#'   |r|)}{(K - 1) / K sum w r / sum w |r| (1 - |r|)} times `shr`, the
+#'   start \eqn{F_k = \log \hat\pi_k}{F_k = log pi_k}, the loss
+#'   \eqn{-\log p_{y}}{-log p_y}; `fit` and the `"link"` forecasts are then
+#'   matrices of the \eqn{F_k}{F_k}, `"response"` of the probabilities,
+#'   `"class"` the largest. Its kept model is not read by [lrprd()] yet).
 #' @param alpha For `"quantile"`, the quantile: one number strictly
 #'   between 0 and 1.
 #' @param w Case weights: `NULL` for 1, or one number per row, none
@@ -266,7 +275,8 @@
 #' predict(f, cbind(age = c(20, 50), prior = c(4, 0)))
 #' @export
 sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
-                                "laplace", "quantile", "adaboost"),
+                                "laplace", "quantile", "adaboost",
+                                "multinom"),
                   alpha = 0.5, w = NULL, ntree = 100, shr = 0.1, nsplit = 1,
                   bag = 0.5, minnode = 10, fold = NULL,
                   newx = NULL, seed = 1) {
@@ -277,7 +287,7 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   n <- nrow(x)
   w <- .lrnw(w, n, fn)
   d <- match(fam, c("gaussian", "binomial", "poisson", "laplace",
-                     "quantile", "adaboost")) - 1L
+                     "quantile", "adaboost", "multinom")) - 1L
   a <- .bstky(y, d, w, fam, fn)
   k <- .bstck(alpha, shr, nsplit, ntree, minnode, bag, w, fn)
   alpha <- k$alpha
@@ -304,6 +314,9 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
              shr, bag, seed, NULL, 0L)
   # the cut point of a leaf or of a split on categories, unused, as 0
   r$mdl$cut[r$mdl$var < 0L | r$mdl$cat >= 0L] <- 0
+  if (d == 6L) {
+    r$fit <- matrix(r$fit, n, length(a$lev), dimnames = list(NULL, a$lev))
+  }
   o <- list(f0 = r$f0, fit = r$fit, pred = NULL, dev = r$dev,
             cvtab = cv$tab, cvpath = cv$path, ntree = as.integer(ctl[1L]),
             shr = shr, nsplit = as.integer(nsplit), fam = fam,
@@ -399,6 +412,13 @@ plot.sgbst <- function(x, ...) {
 #' @noRd
 .bstky <- function(y, d, w, fam, fn) {
   n <- length(w)
+  if (d == 6L) {
+    cl <- .lrncls(y, n, fn)
+    if (length(unique(cl$k[w > 0])) < 2L) {
+      .ckstop(fn, "two classes of `y` need a row of positive weight")
+    }
+    return(list(y = as.numeric(cl$k), lev = cl$lev))
+  }
   if (d %in% c(1L, 5L)) {
     cl <- .lrncls(y, n, fn)
     if (length(cl$lev) != 2L) {
@@ -455,6 +475,9 @@ plot.sgbst <- function(x, ...) {
 #' @noRd
 .bstprd <- function(object, newx, type, ntree) {
   m <- object$mdl
+  if (object$fam == "multinom") {
+    return(.bstprm(object, newx, type, ntree))
+  }
   f <- .Call(C_clab_r_sgbsp, newx, object$xi$ncat, object$f0,
              as.integer(ntree), m$off, m$var, m$cut, m$cat, m$cs, m$lft,
              m$rgt, m$val)
@@ -469,4 +492,28 @@ plot.sgbst <- function(x, ...) {
   }
   switch(object$fam, binomial = stats::plogis(f), poisson = exp(f),
          adaboost = stats::plogis(2 * f), f)
+}
+
+#' .bstprd() for fam = "multinom": the K links from each class's trees
+#' (stored class by class), then their softmax or the largest.
+#' @noRd
+.bstprm <- function(object, newx, type, ntree) {
+  m <- object$mdl
+  lev <- object$lev
+  K <- length(lev)
+  T <- as.integer(m$ntree)
+  F <- vapply(seq_len(K), function(k) {
+    .Call(C_clab_r_sgbsp, newx, object$xi$ncat, object$f0[k],
+          as.integer(ntree), as.integer(m$off[(k - 1L) * T + seq_len(T)]),
+          m$var, m$cut, m$cat, m$cs, m$lft, m$rgt, m$val)
+  }, numeric(nrow(newx)))
+  F <- matrix(F, nrow(newx), K, dimnames = list(NULL, lev))
+  if (type == "link") {
+    return(F)
+  }
+  if (type == "class") {
+    return(factor(lev[max.col(F, "first")], levels = lev))
+  }
+  e <- exp(F - apply(F, 1L, max))
+  e / rowSums(e)
 }
