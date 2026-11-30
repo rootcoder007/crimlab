@@ -19,8 +19,7 @@
 #' @param object A `nbfit` object.
 #' @param digits Significant digits printed.
 #' @param ... Not used.
-#' @details
-#' \section{Estimator}{
+#' @section Estimator:
 #' For classes \eqn{k} with \eqn{n_k} rows and prior \eqn{\pi_k}{pi_k}:
 #' \deqn{\log P(Y = k \mid x) = \mathrm{const} + \log \pi_k + \sum_j \log
 #' f_{kj}(x_j)}{log P(Y = k | x) = const + log pi_k + sum_j log f_kj(x_j)}
@@ -34,8 +33,7 @@
 #' largest posterior (the first among ties). These are the estimates of
 #' `e1071::naiveBayes()`, which, unlike this function, replaces
 #' densities below 0.001 by 0.001.
-#' }
-#' \section{Assumptions and failure cases}{
+#' @section Assumptions and failure cases:
 #' Independence of the columns within classes rarely holds; the class
 #' forecasts are often good all the same, the probabilities are usually
 #' too extreme (recalibrate them with [rcalib()]). A numeric column that
@@ -43,7 +41,6 @@
 #' with one row is refused, naming them; with `laplace = 0` a category
 #' unseen in a class gives that class probability 0. A category of
 #' `newx` not seen in `x` is refused.
-#' }
 #' @return An object of class `nbfit`, a list: `lev`, `prior`; `tab`, one
 #'   element per column: a matrix of class means and standard deviations
 #'   (numeric) or of the probabilities \eqn{f_{kj}(l)}{f_kj(l)} (classes

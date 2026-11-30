@@ -109,8 +109,7 @@
 #'   - 1`.
 #' @param ... Further arguments of [rfcls()] (not `prox`, `keep`,
 #'   `newx`).
-#' @details
-#' \section{Notation and algorithm}{
+#' @section Notation and algorithm:
 #' Column \eqn{j} has observed rows \eqn{O_j} and missing rows \eqn{M_j}.
 #' Start: \eqn{x_{ij}}{x_ij}, \eqn{i \in M_j}{i in M_j}, is the median of
 #' \eqn{\{x_{kj} : k \in O_j\}}{{x_kj : k in O_j}} (numbers; type 7, as
@@ -126,8 +125,7 @@
 #' for categories (the first level among ties). A row with no proximity
 #' to any observed row keeps its value. All columns are updated from the
 #' same forest (Breiman 2003; Liaw and Wiener 2002, `rfImpute()`).
-#' }
-#' \section{Assumptions and what is not done}{
+#' @section Assumptions and what is not done:
 #' The imputation uses the outcome `y` (through the forest), so imputed
 #' values are fit for growing forests on `x` and `y`, not for other
 #' analyses; and forecasts for new rows, whose outcome is unknown, cannot
@@ -136,7 +134,6 @@
 #' account is taken of their uncertainty. The proximities are those of all
 #' rows, not only out of bag (as [rfcls()] computes them). The result
 #' depends on `seed`.
-#' }
 #' @return A list: `x`, the predictors with the missing values imputed
 #'   (the type of the input); `err`, the out-of-bag error of the forest of
 #'   each round; `miss`, the number of missing values of each column.

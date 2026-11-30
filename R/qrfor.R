@@ -17,8 +17,7 @@
 #'   [rfor()] (`mtry`, `minnode`, `frac`, `repl`, `hon`, `imb`, `w`).
 #' @param object,x A `qrfor` object (for the methods).
 #' @param main,col,pal Title, colours and palette of the plot.
-#' @details
-#' \section{Estimator}{
+#' @section Estimator:
 #' With \eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} reached by
 #' \eqn{x}, \eqn{c_{bi}}{c_bi} the times row \eqn{i} is in tree \eqn{b}'s
 #' bag (with `hon = TRUE`, in the half that sets the leaf means) and
@@ -36,8 +35,7 @@
 #' bag weigh in its leaves, so without `hon` and without `w` the weighted
 #' mean `mean`, \eqn{\sum_i w_i(x) y_i}{sum_i w_i(x) y_i}, is the forecast
 #' of [rfor()] (up to rounding).
-#' }
-#' \section{Algorithm, assumptions and what is not done}{
+#' @section Algorithm, assumptions and what is not done:
 #' One forest by the kernel of [rfor()] (the same trees for the same
 #' settings and seed), which also returns each tree's bag counts (`inb`)
 #' and the leaves of the training rows (`lx`); the weights take
@@ -49,7 +47,6 @@
 #' [cnfprd()] on held-out rows when coverage matters. In-sample
 #' quantiles (`newx = x`) are too narrow. No out-of-bag quantiles, no
 #' interpolation between outcome values.
-#' }
 #' @return An object of class `qrfor`, a list: `q`, a matrix of the
 #'   quantiles (rows of `newx` by `tau`); `mean`, the weighted means;
 #'   `tau`; `forest`, the [rfor()] fit (kept); `y`; `inb`, the bag counts
