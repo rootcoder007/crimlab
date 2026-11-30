@@ -99,7 +99,7 @@
 #' plot(nmdsf(D, maxit = 50), "shepard", D = D)
 NULL
 
-# ---- helpers -----------------------------------------------------------------
+# ---- helpers ----------------------------------------------------------------
 
 #' the configuration frame: equal units, labelled points
 #' @noRd
