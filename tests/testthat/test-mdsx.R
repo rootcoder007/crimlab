@@ -124,3 +124,41 @@ test_that("cmdsf()$ev holds every eigenvalue, the negative ones too", {
   expect_equal(f$eigen, ev[1:2], tolerance = 1e-10)
   expect_lt(min(f$ev), -1)
 })
+
+test_that("addcst(type = \"ma\") reproduces Borg and Groenen section 19.4", {
+  # Figure 19.3: a 3 by 3 grid, delta = d - 1 off the diagonal
+  X <- cbind(rep(c(1, 0, -1), each = 3), rep(c(1, 0, -1), 3))
+  D <- as.matrix(dist(X)) - 1
+  diag(D) <- 0
+  a <- addcst(D, type = "ma", c0 = 4, maxit = 1)
+  # the book prints c1 = 0.997 and c2 = -0.55 after one step
+  expect_equal(round(a$roots[2], 3), 0.997)
+  expect_equal(round(a$roots[1], 2), -0.55)
+  expect_equal(a$c, a$roots[2])
+  expect_equal(a$cs, c(4, a$c))
+  expect_equal(a$iter, 1)
+  # eq. 19.7 written out in plain R
+  n <- 9
+  J <- diag(n) - 1 / n
+  B <- -J %*% D^2 %*% J / 2
+  Br <- -J %*% D %*% J / 2
+  Q <- eigen(B + 8 * Br + 8 * J, symmetric = TRUE)$vectors[, 1:2]
+  qa <- (n - 1 - sum(diag(t(Q) %*% J %*% Q))) / 2
+  qb <- 2 * (sum(diag(Br)) - sum(diag(t(Q) %*% Br %*% Q)))
+  qd <- sum(diag(B)) - sum(diag(t(Q) %*% B %*% Q))
+  rt <- (-qb + c(-1, 1) * sqrt(qb^2 - 4 * qa * qd)) / (2 * qa)
+  expect_equal(a$roots, rt, tolerance = 1e-10)
+  # iterated to the end it finds the true constant 1
+  f <- addcst(D, type = "ma", c0 = 4)
+  expect_true(f$conv)
+  expect_equal(f$c, 1, tolerance = 1e-8)
+  expect_equal(f$D, (D + 1) * (1 - diag(n)), tolerance = 1e-8)
+  expect_equal(sum(abs(f$ev[3:9])), 0, tolerance = 1e-7)
+  # the default start is the triangle-inequality constant, here 1
+  g <- addcst(D, type = "ma")
+  expect_equal(g$c0, 1)
+  expect_equal(g$c, 1, tolerance = 1e-8)
+  expect_false(g$floor)
+  expect_error(addcst(D, type = "ma", ndim = 8), "at most 7")
+  expect_error(addcst(D, type = "x"), "`type`")
+})

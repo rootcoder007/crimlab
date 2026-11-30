@@ -442,6 +442,124 @@ double lmin(const Mat &D, double c, std::vector<double> &ev) {
 
 }  // namespace scx
 
+namespace scx {
+
+// -1/2 J A J for a symmetric A with a zero diagonal.
+Mat dcen(const Mat &A) {
+  const int n = A.r;
+  std::vector<double> rm(zc(n));
+  double gm = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) rm[zc(i)] += A(i, j) / n;
+    gm += rm[zc(i)] / n;
+  }
+  Mat B(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (A(i, j) - rm[zc(i)] - rm[zc(j)] + gm);
+  }
+  return B;
+}
+
+// sum over the first r columns q of Q of q' M q.
+double qtr(const Mat &M, const Mat &Q, int r) {
+  const int n = M.r;
+  double s = 0;
+  for (int k = 0; k < r; ++k) {
+    for (int i = 0; i < n; ++i) {
+      double t = 0;
+      for (int j = 0; j < n; ++j) t += M(i, j) * Q(j, k);
+      s += Q(i, k) * t;
+    }
+  }
+  return s;
+}
+
+// Messick and Abelson (1956), Borg and Groenen (2005) eq. 19.7: with the
+// first r eigenvectors q of B*(c_k), c_(k+1) is the larger real root of
+// tr B*(c) = sum q' B*(c) q, a quadratic in c since
+// B*(c) = B + 2 c B_r + (c^2 / 2) J.
+bool maest(const Mat &D, int r, double c0, int mi, double tol, Node &out, std::string &err) {
+  const int n = D.r;
+  Mat A2(n, n), A1(n, n), Jm(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      A1(i, j) = i == j ? 0.0 : D(i, j);
+      A2(i, j) = A1(i, j) * A1(i, j);
+      Jm(i, j) = (i == j ? 1.0 : 0.0) - 1.0 / n;
+    }
+  }
+  const Mat B = dcen(A2), Br = dcen(A1);
+  double tB = 0, tR = 0;
+  for (int i = 0; i < n; ++i) {
+    tB += B(i, i);
+    tR += Br(i, i);
+  }
+  std::vector<double> cs{c0}, ev, rt(2, 0.0);
+  double c = c0;
+  bool conv = false;
+  int it = 0;
+  while (it < mi && !conv) {
+    if (kutil::stop(static_cast<double>(n) * n * n)) {
+      err.clear();
+      return false;
+    }
+    Mat Bs(n, n), Q;
+    for (std::size_t e = 0; e < Bs.v.size(); ++e) Bs.v[e] = B.v[e] + 2 * c * Br.v[e] + 0.5 * c * c * Jm.v[e];
+    eigsym(Bs, ev, Q);
+    const double qa = 0.5 * ((n - 1) - qtr(Jm, Q, r)), qb = 2 * (tR - qtr(Br, Q, r)), qc = tB - qtr(B, Q, r);
+    const double ds = qb * qb - 4 * qa * qc;
+    if (!(qa > 0) || ds < 0) {
+      err = msg("eq. 19.7 has no real root at step %d (c = %g): start from a larger `c0`.", it + 1, c);
+      return false;
+    }
+    const double sq = std::sqrt(ds);
+    rt[0] = (-qb - sq) / (2 * qa);
+    rt[1] = (-qb + sq) / (2 * qa);
+    const double cn = rt[1];
+    conv = std::fabs(cn - c) <= tol * std::max(1.0, std::fabs(c));
+    c = cn;
+    cs.push_back(c);
+    ++it;
+  }
+  Mat Dc(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) Dc(i, j) = i == j ? 0.0 : D(i, j) + c;
+  }
+  std::vector<double> e0;
+  lmin(D, c, ev);
+  lmin(D, 0.0, e0);
+  out.add("c", num(c));
+  out.add("D", mnode(Dc));
+  out.add("ev", vec(ev));
+  out.add("ev0", vec(e0));
+  out.add("floor", lgl(false));
+  out.add("type", str("ma"));
+  out.add("ndim", ival(r));
+  out.add("c0", num(c0));
+  out.add("cs", vec(cs));
+  out.add("roots", vec(rt));
+  out.add("iter", ival(it));
+  out.add("conv", lgl(conv));
+  return true;
+}
+
+// The triangle-inequality constant max(0, max_(i,j,k) delta_ij - delta_ik
+// - delta_kj) over distinct i, j, k (Borg and Groenen 2005, p. 424).
+double tric(const Mat &D) {
+  const int n = D.r;
+  double m = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      for (int k = 0; k < n; ++k) {
+        if (i != j && j != k && i != k) m = std::max(m, D(i, j) - D(i, k) - D(k, j));
+      }
+    }
+  }
+  return m;
+}
+
+}  // namespace scx
+
 bool k_addcst(const Node &a, Node &out, std::string &err) {
   Mat D;
   if (!getm(a, "D", D, err)) return false;
@@ -462,6 +580,27 @@ bool k_addcst(const Node &a, Node &out, std::string &err) {
       mn = std::min(mn, e);
       mx = std::max(mx, std::fabs(e));
     }
+  }
+  std::string ty = "cailliez";
+  if (const Node *tn = a.at("type")) {
+    if (!(tn->k == Node::STR && tn->s.size() == 1 && (tn->s[0] == "cailliez" || tn->s[0] == "ma"))) {
+      err = "`type` must be one of \"cailliez\", \"ma\".";
+      return false;
+    }
+    ty = tn->s[0];
+  }
+  if (ty == "ma") {
+    int r, mi;
+    double tol, c0 = scx::tric(D);
+    if (!geti(a, "ndim", r, err, 1) || !geti(a, "maxit", mi, err, 1) || !getd(a, "tol", tol, err, 0, HUGE_VAL) ||
+        (a.at("c0") && !getd(a, "c0", c0, err, -mn, HUGE_VAL))) {
+      return false;
+    }
+    if (r > n - 2) {
+      err = msg("`ndim` must be at most %d (n - 2) with type = \"ma\".", n - 2);
+      return false;
+    }
+    return scx::maest(D, r, c0, mi, tol, out, err);
   }
   // Euclidean at c iff B*(c) is positive semidefinite, which holds for every
   // c >= c* (Cailliez 1983): bisection on c over [-min delta, hi], hi

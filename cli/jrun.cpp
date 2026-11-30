@@ -2482,7 +2482,7 @@ const Ent ents[] = {
     {"corran", "F", corran},
     {"webip", "X D mass? maxit? tol?", webip},
     {"vecunf", "P ndim? ctr? xs?", vecunf},
-    {"addcst", "D", addcst},
+    {"addcst", "D type=cailliez ndim=2 c0? maxit=100 tol=1e-10", addcst},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},

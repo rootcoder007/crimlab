@@ -54147,7 +54147,8 @@ def asymds(P: Any, model: Any = "gower", ndim: Any = 2, maxit: Any = 300, tol: A
     return jcall("asymds", P=P, model=model, ndim=ndim, maxit=maxit, tol=tol)
 
 
-def addcst(D: Any) -> Any:
+def addcst(D: Any, type: Any = "cailliez", ndim: Any = 2, c0: Any = None,
+           maxit: Any = 100, tol: Any = 1e-10) -> Any:
     """Additive constant for Euclidean dissimilarities.
 
     The arguments and the result are those of R's ``addcst()``: see its help
@@ -54159,6 +54160,14 @@ def addcst(D: Any) -> Any:
     (Cailliez 1983; Borg and Groenen 2005, section 19.3), found by bisection on
     the smallest eigenvalue; Table 19.1 of the book gives c = 1.291.
 
+    type="ma": the Messick-Abelson (1956) constant for r = ndim dimensions
+    (section 19.4, eq. 19.7): with q_1..q_r the eigenvectors of the r largest
+    eigenvalues of B*(c_k) = B + 2 c B_r + (c^2/2) J, c_(k+1) is the larger real
+    root of a c^2 + b c + d = 0, a = (n - 1 - sum q'Jq)/2, b = 2 (tr B_r -
+    sum q'B_r q), d = tr B - sum q'Bq; start c0 (default max(0, max_ijk
+    delta_ij - delta_ik - delta_kj)); stop at |c_(k+1) - c_k| <= tol max(1,
+    |c_k|) or maxit steps. Extra parts type, ndim, c0, cs, roots, iter, conv.
+
     Examples
     --------
     >>> import math
@@ -54167,8 +54176,14 @@ def addcst(D: Any) -> Any:
     ...               [p / 4, 3 * p / 4, 0, 3 * p / 4], [p / 2, p / 2, 3 * p / 4, 0]])
     >>> round(r["c"], 3)
     1.291
+    >>> g = [(x, y) for x in (1, 0, -1) for y in (1, 0, -1)]
+    >>> G = [[0 if i == j else math.dist(a, b) - 1 for j, b in enumerate(g)]
+    ...      for i, a in enumerate(g)]
+    >>> m = addcst(D=G, type="ma", c0=4, maxit=1)
+    >>> round(m["roots"][0], 2), round(m["roots"][1], 3)
+    (-0.55, 0.997)
     """
-    return jcall("addcst", D=D)
+    return jcall("addcst", D=D, type=type, ndim=ndim, c0=c0, maxit=maxit, tol=tol)
 
 
 def mdsbt(V: Any, diss: Any = "rms", method: Any = "cmds", ndim: Any = 2, nboot: Any = 200,
