@@ -33,7 +33,7 @@
 #'
 #' @param w The weight of each site: numbers from 0 (named or not).
 #' @param total The hours (or units) to share: one whole number from 0.
-#' @param min The floor of each site: whole numbers from 0.
+#' @param min The floor of each site: whole numbers from 0. Default `0`.
 #' @return A data frame with a row per site: `site` (the names of `w`, or
 #'   numbers), `w`, `share`, `exact`, `int`.
 #' @references

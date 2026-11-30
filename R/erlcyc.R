@@ -167,7 +167,8 @@
 #'   relative amplitude (from 0 to 1) of the sinusoid.
 #' @param mu The service rate: one number above 0 (per unit of `cyc`).
 #' @param tgt The target probability that a call waits: one number in (0, 1).
-#' @param plen The planning period: one number dividing `cyc`.
+#'   Default `0.2`.
+#' @param plen The planning period: one number dividing `cyc`. Default `1`.
 #' @param rules `NULL` (the paper's six: `"savg"`, `"smax"`, `"smix"`,
 #'   `"lavg"`, `"lmax"`, `"lmix"`) or names among those and `"spha"`,
 #'   `"lspha"`, `"mavg"`, `"mmax"`.
@@ -175,10 +176,12 @@
 #' @param mx `"grid"` (the default) or `"exact"`: the largest rate of a
 #'   window over the record points or exactly.
 #' @param pat `NULL` or the mean patience (Erlang A): one number above 0.
-#' @param cyc The cycle length: one number above 0 (24).
-#' @param ph The shift of the sinusoid: one number (0).
-#' @param nrec The record points of the cycle: one whole number (288).
-#' @param nint The intervals of the error count: one whole number (48).
+#' @param cyc The cycle length: one number above 0. Default `24`.
+#' @param ph The shift of the sinusoid: one number. Default `0`.
+#' @param nrec The record points of the cycle: one whole number.
+#'   Default `288`.
+#' @param nint The intervals of the error count: one whole number.
+#'   Default `48`.
 #' @param eval `"exact"` (the default: the Markov evaluation above) or
 #'   `"sim"`: also simulate the staffing of each rule with [qdes()].
 #' @param svc,patd,rel,room,tau,nrep,ncyc,nwarm,level,seed With
@@ -186,6 +189,8 @@
 #'   mean \eqn{1/\mu}{1 / mu}, patience law of mean `pat`, removal rule,
 #'   waiting room, service-level threshold, replications, cycles, cycles
 #'   discarded, interval level, seed); ignored with `eval = "exact"`.
+#'   Defaults `rel = "exh"`, `tau = 0`, `nrep = 20`, `ncyc = 3`, `nwarm = 1`,
+#'   `level = 0.95`, `seed = 42`.
 #' @section Evaluation by simulation:
 #' The rules choose staffing by Erlang C or A, that is for exponential
 #' service and patience. With `eval = "sim"` the staffing of each rule is
@@ -345,7 +350,7 @@ print.erlcyc <- function(x, ...) {
 #' times (the 2007 equation 4.1 with a service distribution \eqn{G}{G}).
 #'
 #' @inheritParams erlcyc
-#' @param n The points of the cycle: one whole number from 2.
+#' @param n The points of the cycle: one whole number from 2. Default `288`.
 #' @return A list of class `erlinf`: `curve` (`t`, `lam`, `m`, `psa`,
 #'   `lpsa`), `kind`, `lag` and `damp` (`NA` for steps), `mbar` (the mean
 #'   load \eqn{\bar\lambda/\mu}{lbar / mu}), `tpk`, `mpk`, `mu`, `cyc`.
@@ -418,6 +423,7 @@ print.erlinf <- function(x, ...) {
 #'   \bar\lambda/\mu}{rho = lbar / mu}: numbers above 0.
 #' @param ra,plen,tgt The relative amplitudes (in (0, 1\]), planning
 #'   periods and targets (in (0, 1)) of the grid.
+#'   Defaults `ra = 1`, `plen = 1`, `tgt = 0.2`.
 #' @return A list of class `erlrel`: `tab` (a row per scenario and rule:
 #'   `ra`, `plen`, `tgt`, `rho`, `mu`, `rule`, `n110`, `nab`, `avg`,
 #'   `wavg`, `pmax`, `pimax`, `shrs`), `win` (a row per scenario, `win`
@@ -545,8 +551,10 @@ summary.erlrel <- function(object, ...) {
 #'
 #' @inheritParams erlcyc
 #' @param tgt The target \eqn{\alpha}{alpha}: one number in (0, 1).
+#'   Default `0.2`.
 #' @param plen The planning period of `per`: one number dividing `cyc`.
-#' @param maxit The most iterations: one whole number from 1 (50).
+#'   Default `1`.
+#' @param maxit The most iterations: one whole number from 1. Default `50`.
 #' @param tol The largest change that stops: one whole number from 0
 #'   (`NULL`: 0 with `eval = "exact"`, 1 with `eval = "sim"`).
 #' @param eval `"exact"` (the default) or `"sim"`: the law of
@@ -555,6 +563,8 @@ summary.erlrel <- function(object, ...) {
 #' @param svc,patd,rel,room,tau,nrep,ncyc,nwarm,level,seed With
 #'   `eval = "sim"`: the simulation settings of [qdes()]; ignored with
 #'   `eval = "exact"`.
+#'   Defaults `rel = "exh"`, `tau = 0`, `nrep = 20`, `ncyc = 3`, `nwarm = 1`,
+#'   `level = 0.95`, `seed = 42`.
 #' @section Simulation:
 #' With `eval = "sim"` the algorithm runs as Feldman et al. propose it:
 #' given \eqn{s_n}{s_n} (on the `nrec` cells), `nrep` replications of

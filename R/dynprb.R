@@ -191,13 +191,14 @@
 #' @param y The name of the 0/1 outcome column (`NA` where not
 #'   observed).
 #' @param time The name of the period column: numbers, equally spaced.
+#'   Default `"time"`.
 #' @param x `NULL` or the names of the covariate columns: numbers (`NA`
 #'   where not observed).
 #' @param nq The number of quadrature points: a whole number from 2 to
-#'   200.
+#'   200. Default `12`.
 #' @inheritParams coxphr
 #' @param tol The largest change of a parameter in a step that ends the
-#'   iterations: one positive number.
+#'   iterations: one positive number. Default `1e-8`.
 #' @return An object of class `dynprb`, a list: `coef`, one row per
 #'   parameter (`term`: `lag`, the covariates, `(Intercept)`, `y0`,
 #'   `m.<covariate>` for the means and `sigma`; `est`, `se`, `rse`, `z`,

@@ -38,7 +38,8 @@
 #' @param rules The rules compared: any of `"none"`, `"mean"`, `"max"`,
 #'   `"mix"`, `"inf"` (see [erlstf()]).
 #' @param plen The length of a period in the unit of time of the rates.
-#' @param nstep The Runge-Kutta steps per period.
+#'   Default `1`.
+#' @param nstep The Runge-Kutta steps per period. Default `60`.
 #' @return A list of class `erlcmp`: `tab`, a data frame with a row per
 #'   rule (`rule`, `shrs`, `nover`, `pdmax`, `pdavg`); `stf`, the staffing
 #'   of each rule (`rule`, `per`, `c`); `curve`, \eqn{p_D(t)} of each rule
