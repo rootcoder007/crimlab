@@ -88,7 +88,7 @@ phcorr <- function(a, b, mthd = c("poc", "ncc")) {
     o[seq_len(nrow(m)), seq_len(ncol(m))] <- m
     o
   }
-  r <- .Call(C_clab_r_phcorr, pad(a), pad(b), as.integer(mthd == "ncc"))
+  r <- .Call(C_clab_r_phcorr, pad(a), pad(b), as.integer(mthd == "poc"))
   sg <- function(u, n) if (u > n / 2) u - n else u
   structure(list(peak = r$pk[1], shift = c(row = sg(r$pk[2], H),
                                            col = sg(r$pk[3], W)),
