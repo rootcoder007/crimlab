@@ -17,18 +17,20 @@ test_that("errors, scaled errors and percentages by hand", {
 })
 
 test_that("MASE as the forecast package computes it", {
-  skip_if_not_installed("forecast")
   set.seed(8)
   x <- ts(50 + rnorm(60), frequency = 12)
   tr <- window(x, end = c(4, 12))
   te <- as.vector(window(x, start = c(5, 1)))
   f <- rep(mean(tr), 12)
-  a <- forecast::accuracy(f, te)
+  # RMSE and MAE of accuracy() of forecast, stored in ref/fcacc.txt by
+  # dev/ref/fcacc.R
+  a <- refget("fcacc")
+  expect_equal(sum(x), a$inp, tolerance = 1e-12, info = "inputs changed")
   r <- fcacc(te, f, ins = as.vector(tr), per = 12)
-  expect_equal(r$acc$rmse, a[1, "RMSE"], tolerance = 1e-12)
-  expect_equal(r$acc$mae, a[1, "MAE"], tolerance = 1e-12)
+  expect_equal(r$acc$rmse, a$acc[1], tolerance = 1e-12)
+  expect_equal(r$acc$mae, a$acc[2], tolerance = 1e-12)
   sc <- mean(abs(diff(as.vector(tr), lag = 12)))
-  expect_equal(r$acc$mase, a[1, "MAE"] / sc, tolerance = 1e-12)
+  expect_equal(r$acc$mase, a$acc[2] / sc, tolerance = 1e-12)
 })
 
 test_that("interval coverage and score, pinball loss", {

@@ -37,9 +37,11 @@ test_that("the Holt-Winters method is hwfc() at each origin", {
 })
 
 test_that("the seasonal naive forecast as the forecast package makes it", {
-  skip_if_not_installed("forecast")
   y <- c(10, 20, 30, 40, 12, 22, 31, 43, 11, 25)
-  f <- as.vector(forecast::snaive(ts(y[1:8], frequency = 4), h = 2)$mean)
+  # snaive(h = 2) of forecast on the first eight quarters, stored in
+  # ref/fcroll.txt by dev/ref/fcroll.R: the same quarters a year before
+  f <- refget("fcroll")$snaive
+  expect_identical(f, y[5:6])
   b <- fcroll(y, per = 4, h = 2, mthd = "snaive", n0 = 8, step = 10)
   expect_equal(b$tab$me, y[9:10] - f)
 })
