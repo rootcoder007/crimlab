@@ -26,7 +26,8 @@ hsmc$pa <- spf106(hsmc$aa, hsmc$len, 3)
 
 test_that("cgba reproduces the HSM 9.11 sample problem", {
   expect_equal(round(sum(hsmt$pb), 2), 96.19)
-  r <- expect_warning(cgba(hsmt, hsmc, yrs = c(5, 2, 7, 3)), "3 treated")
+  expect_warning(cgba(hsmt, hsmc, yrs = c(5, 2, 7, 3)), "3 treated")
+  r <- suppressWarnings(cgba(hsmt, hsmc, yrs = c(5, 2, 7, 3)))
   t <- r$tab
   expect_equal(round(t$cb[1], 2), 166.77)
   expect_equal(round(t$ca[1], 2), 45.21)
