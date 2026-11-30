@@ -62,8 +62,9 @@
   }
   sc <- function(e) is.null(e) || (!is.list(e) && is.numeric(e))
   # .odjson() reads a JSON array as a list: a row is a list of numbers
-  rw <- vapply(v, function(e) is.list(e) && length(e) > 0L &&
-                 all(vapply(e, sc, NA)), NA)
+  rw <- vapply(v, function(e) {
+    is.list(e) && length(e) > 0L && all(vapply(e, sc, NA))
+  }, NA)
   if (all(rw) && length(unique(lengths(v))) == 1L) {
     return(do.call(rbind, lapply(v, function(e) {
       vapply(e, function(z) if (is.null(z)) NA_real_ else z, 0)
@@ -84,9 +85,12 @@
 #' @noRd
 .l2prd <- function(m, newx) {
   nm <- as.character(unlist(m$nm))
-  xl <- if (!is.null(m$xlev)) lapply(m$xlev, function(l) as.character(unlist(l)))
+  xl <- if (!is.null(m$xlev)) {
+    lapply(m$xlev, function(l) as.character(unlist(l)))
+  }
+  nc <- if (!is.null(m$ncat)) as.integer(unlist(m$ncat))
   z <- .lrnnew(newx, .lrxi(list(p = length(nm), nm = nm, xlev = xl,
-                                ncat = if (!is.null(m$ncat)) as.integer(unlist(m$ncat)))),
+                                ncat = nc)),
                "lrprd")
   if (!is.null(m$ncat) && any(z[, unlist(m$ncat) > 0] < 0)) {
     .ckstop("lrprd", "`newx` holds a category not seen in `x`")
