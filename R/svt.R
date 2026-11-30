@@ -549,7 +549,11 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' same fixed points with larger steps. The relaxed update and the
 #' \eqn{n > 50}{n > 50} shortcut (eq. 22) are not used. `stress` and
 #' `iter` are those of the final, unsmoothed fit. Smoothing raises the
-#' chance of the global minimum; it does not guarantee it.
+#' chance of the global minimum; it does not guarantee it: for the
+#' dominance metric on a five-object example in the tests, 100 smoothed
+#' starts end at stress 0.304 (100 plain starts: 0.379) while the global
+#' minimum, 0.098, which the iteration keeps once near it, has a narrow
+#' basin.
 #' @return A list of class `smacf`: `coords`, `stress` (raw stress), `iter`
 #'   and `conv`; with the options also `p` (and `smooth` when above 0), with `cons` `C` (and at
 #'   \eqn{p = 2} `lackfit` and `lackcon`), with `nstart > 1` `starts`,

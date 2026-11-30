@@ -35,6 +35,17 @@
 #'   radii run linearly from half the largest (worst point) to the
 #'   largest (best point), as in Figure 3.5.
 #'
+#' For `smacf` also (Groenen, Heiser and Meulman 1999): `"smooth"`, the
+#' curves of \eqn{|t|}{|t|}, Pliner's \eqn{g_\varepsilon(t)}{g_e(t)} and
+#' the smoother \eqn{h_\varepsilon(t)}{h_e(t)} the fit uses, at
+#' \eqn{\varepsilon}{e} = the last of `eps` (their Figure 3); `"surface"`,
+#' contours of the stress of the distances smoothed with each of `eps`
+#' (0: unsmoothed) as point `k` moves and the others stay at the solution,
+#' one panel per value (their Figures 1, 4 and 5, as contours; the stars are
+#' the other points); `"starts"`, a box plot of the raw stress of each
+#' start (`nstart` above 1; their Figures 6-8 compare such distributions
+#' between methods).
+#'
 #' `D` (the dissimilarities fitted) is needed by `"shepard"`, `"scree"`
 #' and `"spp"` for `smacf` and `nmdsf`; `cmdsf` recovers it from its `B`,
 #' \eqn{\delta_{ij}^2 = b_{ii} + b_{jj} - 2 b_{ij}}{delta_ij^2 = b_ii + b_jj
@@ -67,6 +78,9 @@
 #' @param D The dissimilarities the fit was made from (see Details).
 #' @param dims The two dimensions drawn.
 #' @param kmax The largest dimensionality of the scree.
+#' @param k,eps,ngrid For `smacf` `"surface"`: the point moved, the
+#'   smoothing values (one panel each) and the grid points per axis;
+#'   `eps` also sets the curves of `"smooth"`.
 #' @param target For `procrs`: the target configuration.
 #' @param reps For `mdsbt`: `TRUE` to draw the aligned replicates.
 #' @param map For `corran`: `"rowprin"`, `"colprin"` or `"symmetric"`.
@@ -268,8 +282,15 @@ plot.cmdsf <- function(x, which = "config", D = NULL, dims = 1:2, kmax = 5,
 #' @export
 plot.smacf <- function(x, which = "config", D = NULL, dims = 1:2, kmax = 5,
                        labels = NULL, ..., main = NULL, col = NULL,
-                       pal = NULL) {
+                       pal = NULL, k = 1, eps = c(0, 1), ngrid = 41) {
   .pck(x, "smacf", "coords")
+  if (identical(which, "smooth")) {
+    return(.smxcurv(eps[length(eps)], main, col, pal, ...))
+  }
+  if (identical(which, "surface")) {
+    return(.smxsurf(x, D, k, eps, ngrid, main, col, pal, ...))
+  }
+  if (identical(which, "starts")) return(.smxstarts(x, main, col, pal, ...))
   .mdsplot(x, which, D, dims, kmax, labels, main, col, pal, ...)
 }
 
