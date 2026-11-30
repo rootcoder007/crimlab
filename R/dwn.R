@@ -45,6 +45,9 @@
 #' `stats::aggregate()` gives (see the examples). With several plumes a day,
 #' give each its own row with that day's period.
 #'
+#' @section Setting and notation:
+#' Sources \eqn{s}{s} in periods \eqn{p}{p}, places \eqn{r}{r} (points or
+#' polygons); the symbols below.
 #' In symbols, with \eqn{\theta_s}{theta_s} the direction the wind blows to at
 #' source \eqn{s} (\eqn{(sdir_s + 180) \bmod 360}{(sdir_s + 180) mod 360}
 #' with `from = TRUE`), \eqn{\beta(a, b)}{beta(a, b)} the bearing from point
@@ -106,6 +109,20 @@
 #' and keep only plumes of medium and heavy density ([smkiv()] reads those
 #' classes). As instruments these are valid only if the wind carries the
 #' outcome nowhere but through the exposure.
+#'
+#' @section Algorithm:
+#' For each period, every source against every place: the bearing and
+#' distance (in the plane, or from longitude and latitude with `lonlat`),
+#' the rule's
+#' test (for `"wedge"` the polygon against the wedge's two rays and arc),
+#' and the counts or the angle per place and period.
+#' \eqn{O(n_s n_r)}{O(n_s n_r)} per period.
+#'
+#' @section Assumptions:
+#' The plume follows the wind direction at its source in a straight line
+#' over the period; terrain, changes of wind along the path and plume rise
+#' are ignored. As an instrument the exposure needs the wind not to move
+#' the outcome by other paths (see [ivfe()]).
 #'
 #' @param sx,sy The coordinates of the sources.
 #' @param sper `NULL` (one period) or the period of each source (labels).
@@ -219,6 +236,19 @@ dwnexp <- function(sx, sy, sper, sdir, rx, ry, rid = NULL, rule = "sector",
 #' tailwind exceeds 2.6 m/s, 1 for one under the westbound approach on a
 #' day whose tailwind is at most 2.6, and 0 otherwise (sec. 3; see
 #' [ivfe()] for the estimate).
+#'
+#' @section Setting and notation:
+#' Readings \eqn{h}{h} with direction \eqn{dir_h}{dir_h} (from), speed
+#' \eqn{spd_h}{spd_h}; groups \eqn{g}{g} (`by`); `course` the heading
+#' flown.
+#'
+#' @section Algorithm:
+#' The closed form per reading, then per group the maximum or the mean
+#' over the readings with both values (`NA` for a group without one).
+#'
+#' @section Assumptions:
+#' The readings are of the wind at the runway; the 2.6 m/s rule is the
+#' airport's operating rule as the paper states it, not estimated here.
 #'
 #' @param dir Wind directions in degrees (`NA` allowed).
 #' @param spd Wind speeds, one per direction, 0 or more (`NA` allowed).
