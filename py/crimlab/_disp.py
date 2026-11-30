@@ -122,6 +122,18 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
     Clock-time adjustment and the restriction to the inter-twilight window (Grogger and
     Ridgeway 2006) are not done here: they come before the counts (see ``vodprp()``).
 
+    **Setting and notation**
+
+    Groups :math:`g` with stops :math:`D_g` (daylight) and :math:`N_g` (darkness),
+    reference :math:`r`, exposure shifts :math:`\\sigma_g`; :math:`\\alpha = 1 -` ``level``.
+
+    **Algorithm**
+
+    Closed forms per group: the ratio, ``adj``, the shares, and with ``level`` Woolf's
+    standard error, the interval
+    :math:`\\exp(\\log \\mathrm{ratio}_g \\pm z_{1-\\alpha/2} \\widehat{\\mathrm{se}}_g)` and the
+    Wald p.
+
     **References**
 
     Grogger, J. and Ridgeway, G. (2006). Testing for racial profiling in traffic stops
@@ -215,6 +227,23 @@ def orrisk(*args: float, **kwargs: float) -> Vector:
 
     and ``rr`` is :math:`a / b`.
 
+    **Setting and notation**
+
+    :math:`OR`, :math:`q`, :math:`s`, :math:`a`, :math:`b` as above; :math:`c = OR - 1`,
+    :math:`t = 1 - s`.
+
+    **Algorithm**
+
+    With :math:`a = OR\\, b / (1 + c b)`, the rate equation becomes the quadratic
+    :math:`t c b^2 + (1 + s c - q c) b - q = 0`, negative at 0 and positive at 1, so it has one root
+    in (0, 1), taken in a form free of cancellation; an :math:`OR < 1` is solved as
+    :math:`1 / OR` with the groups exchanged. Closed form.
+
+    **Assumptions**
+
+    The odds ratio is the marginal (unadjusted) one of this population and the rate and
+    share are exact; an odds ratio adjusted for covariates converts only approximately.
+
     .. rdoc end
 
     Examples
@@ -272,6 +301,21 @@ def outtst(q: Vec, t: float, w: Vec | None = None) -> Vector:
     The outcome test and the threshold test are rows 7 and 8 of the summary of tests in
     Barocas, Hardt and Narayanan (2023, Table 7.1), which notes infra-marginality as
     the limit of the first.
+
+    **Setting and notation**
+
+    Members :math:`i` of one group with chance of guilt :math:`q_i`, weight :math:`w_i`
+    (1 by default), threshold :math:`t`.
+
+    **Algorithm**
+
+    Weighted sums over :math:`q_i > t`; closed form (``hit`` is ``NaN`` when nobody is
+    searched).
+
+    **Assumptions**
+
+    Officers search exactly when the chance of guilt exceeds :math:`t` and the chances
+    are known: the function shows what follows from that model, it estimates nothing.
 
     **References**
 
@@ -338,6 +382,20 @@ def dspbm(pop: Vec, contact: Vec, force: Vec, ref: Any = 1) -> Table:
     Which benchmark (residents, contacts) is right is a question the arithmetic does
     not settle.
 
+    **Setting and notation**
+
+    Groups :math:`g`, reference :math:`r`, :math:`P_g, C_g, F_g` as above.
+
+    **Algorithm**
+
+    Three ratios per group, each against the reference; the product identity holds
+    exactly. Closed forms.
+
+    **Assumptions**
+
+    The contact benchmark is itself the outcome of policing: a disparity in contacts
+    may be the disparity of interest, so the force-per-contact ratio can understate it.
+
     .. rdoc end
 
     Examples
@@ -387,6 +445,23 @@ def dyadrt(count: Any, pop: Vec) -> Table:
     :math:`E_{ab} = P_a P_b / P`; the rates are :math:`y_{ab} / P_a` per offender and
     :math:`y_{ab} / E_{ab}` per pair, and ``ratio`` is the rate per pair over the pooled
     :math:`\\sum y / \\sum E`.
+
+    **Setting and notation**
+
+    Groups :math:`a, b`, :math:`y_{ab}`, :math:`P_a`, :math:`E_{ab}` as above;
+    ``nulloff`` is :math:`(\\sum y / \\sum E) P_b / P`, the rate per offender under random
+    mixing.
+
+    **Algorithm**
+
+    Closed forms over the :math:`K^2` dyads, rows matched to ``pop`` by name when
+    named.
+
+    **Assumptions**
+
+    Random mixing (every offender-victim pair equally likely to meet) is the null; real
+    contact follows residence and routine, so a ratio above 1 measures departure from
+    random mixing, not preference.
 
     **References**
 

@@ -402,12 +402,13 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
 
     Returns
     -------
-    A list: ``tab``, a data frame with one row per ratio: ``lr``, ``prior``, ``post``,
-    ``eu1``, ``eu2``, ``eu3`` (expected utilities of identification, inconclusive,
-    exclusion) and ``dec`` (``"id"``, ``"inc"``, ``"excl"``), and, with ``rl``,
-    ``lrmin`` and ``act`` (``TRUE`` where identification is the better of the two
-    actions); and ``cut``, the transition points in the posterior: ``lo``, ``hi`` and
-    ``mid`` (``NA`` where they do not apply).
+    A list of class ``lrdec`` (plot method: expected utilities against the posterior,
+    ``plot.lrdec()``): ``tab``, a data frame with one row per ratio: ``lr``, ``prior``,
+    ``post``, ``eu1``, ``eu2``, ``eu3`` (expected utilities of identification,
+    inconclusive, exclusion) and ``dec`` (``"id"``, ``"inc"``, ``"excl"``), and, with
+    ``rl``, ``lrmin`` and ``act`` (``TRUE`` where identification is the better of the
+    two actions); and ``cut``, the transition points in the posterior: ``lo``, ``hi``
+    and ``mid`` (``NA`` where they do not apply).
 
     Errors: values out of range; ``alpha`` not below ``astar``.
 
@@ -754,6 +755,23 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     ``extrap`` flags case scores outside the range of the calibration scores, where
     every method extrapolates.
 
+    **Common-source and specific-source scores**
+
+    The function estimates the score densities from whatever calibration pairs it is
+    given, so the propositions it addresses are set by how ``same`` and ``diff`` were
+    sampled (Neumann et al. 2021, sec. 13.4.2). Common source: ``same`` from one trace
+    and one control of each of many random individuals, ``diff`` from traces and
+    controls of random pairs of individuals; the result is
+    :math:`f(\delta \mid H_0^{CS}) / f(\delta \mid H_1^{CS})` (their equation 13.6). It does
+    not depend on the donor of the control and takes no account of the rarity of the
+    trace's features. Specific source (suspect-centred, conditioned on the control
+    :math:`e_s`, equation 13.7): ``same`` from repeated traces of the suspect compared
+    with the suspect's control, ``diff`` from traces of individuals of the relevant
+    population compared with that same control. The second is not coherent when two
+    suspects are compared in turn (equation 13.10). Neither is the likelihood ratio of
+    the features themselves. There is no option for the scenario: the estimator is the
+    same, and an option would only label the data.
+
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
@@ -764,6 +782,10 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
     introduction to firearms examination for researchers in statistics. In the same
     handbook, chapter 16, section 16.6.
+
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    conclusions in fingerprint examinations. In the same handbook, chapter 13, section
+    13.4.2.
 
     .. rdoc end
 
@@ -1036,6 +1058,16 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     ``cunif()`` at ``seed``, so the command line gives the same numbers), which respect
     the dependence of one examiner's responses that the binomial intervals ignore.
 
+    **Algorithm**
+
+    Counts by truth and conclusion, then the closed forms above (beta quantiles by
+    ``qbeta()``). The resampling: the :math:`K` examiners sorted (byte order),
+    :math:`u` = ``cunif(nboot * K, seed)``, and in draw :math:`b` examiner
+    :math:`\lfloor u_{(b-1)K + k} K \rfloor + 1` taken for :math:`k = 1, \dots, K`, all of that
+    examiner's responses included; the rates of each draw (``NaN`` when a denominator
+    is 0, left out of the quantiles), and the type-7 quantiles at :math:`\alpha/2` and
+    :math:`1 - \alpha/2`. :math:`O(n\,\mathrm{nboot})`.
+
     **Assumptions**
 
     Responses independent for the binomial intervals; the study's pairs and examiners
@@ -1048,13 +1080,16 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     Kaye, D. H. (2021). Frequentist methods for statistical inference. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 2, section 2.4, Tables 2.2 and 2.3. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
     Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
-    chapter 10, section 10.3.3, equation 10.1.
+    chapter 10, section 10.3.3, equation 10.1. `https://doi.org/10.1201/9780367527709
+    <https://doi.org/10.1201/9780367527709>`__
 
     Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
     conclusions in fingerprint examinations. In the same handbook, chapter 13, section
-    13.5.
+    13.5. `https://doi.org/10.1201/9780367527709
+    <https://doi.org/10.1201/9780367527709>`__
 
     Simel, D. L., Samsa, G. P. and Matchar, D. B. (1991). Likelihood ratios with
     confidence: sample size estimation for diagnostic test studies. *Journal of
@@ -1244,6 +1279,16 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     From the R help page:
 
+    **Setting and notation**
+
+    Loci (or SNPs) :math:`l`, populations :math:`i = 1, \dots, r` (:math:`r` those present
+    at the locus), allele types :math:`u`, individuals :math:`j`; :math:`\tilde M` a
+    matching proportion (within a population or pair, and :math:`\tilde M_B` between),
+    :math:`\hat\beta` the estimate. The estimand is
+    :math:`\beta_i = (\theta_i - \theta_B) / (1 - \theta_B)`, the probability of identity by
+    descent within population :math:`i` relative to that between populations (Weir and
+    Goudet 2017).
+
     **Populations**
 
     At locus :math:`l`, population :math:`i` has :math:`n_{il}` alleles of which
@@ -1279,6 +1324,18 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
     The diagonal is ``NA`` (the inbreeding of an individual is not estimated here).
     SNPs with a missing dosage are dropped with ``narm = TRUE``.
 
+    **Algorithm**
+
+    Populations: per locus, the table of counts by population and allele,
+    :math:`\tilde M_{il}` for each population with a count, :math:`\tilde M_{Bl}` from
+    the products of the proportions of distinct populations (the square of the summed
+    proportions less the sum of the squares, over :math:`r(r - 1)`), then the ratio of
+    sums over loci (for each population, the loci where it is present). Individuals:
+    with :math:`Y = X - 1`, :math:`\sum_l \tilde M_{jj'l} = (L + (Y Y^\top)_{jj'}) / 2` for all
+    pairs at once, and :math:`\tilde M_{Bl}` from the column sums by the same
+    sum-of-squares identity. Closed forms, :math:`O(n^2 L)` for :math:`n` individuals
+    and :math:`L` SNPs.
+
     **Assumptions**
 
     Random samples of the populations (or individuals of the reference set); no
@@ -1290,7 +1347,8 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.1 and 12.2.3.
-    Chapman and Hall/CRC, Boca Raton.
+    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709
+    <https://doi.org/10.1201/9780367527709>`__
 
     Weir, B. S. and Goudet, J. (2017). A unified characterization of population
     structure and relatedness. *Genetics*, 206(4), 2085-2103.
@@ -1391,6 +1449,16 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
        P(x \mid E) = \frac{\pi(x) L(x)}{\sum_{x'} \pi(x') L(x')}.
 
     Computed on the log scale.
+
+    **Algorithm**
+
+    For each marker and each :math:`x`, the sum runs over all :math:`2^{|U_l|}` subsets
+    :math:`T` (at most 20 alleles to explain, else refused), and :math:`P_x(U_l) = 0` at
+    once when :math:`|U_l| > 2x`; a sum that rounding leaves below 0 is set to 0. The
+    :math:`\log_{10}` likelihoods are added over markers (:math:`-\infty` for a marker
+    whose known alleles are not all seen), the log prior added, the largest subtracted
+    before exponentiating, and the weights normalised. Nothing is iterated.
+    :math:`O(\sum_l 2^{|U_l|} |U_l| \cdot x_{\max})` operations.
 
     **Assumptions and limits**
 
@@ -1525,6 +1593,29 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
     :math:`((s - 1)L + l)`-th), and :math:`\hat p` is the share reaching the observed ratio
     with a two-sided Clopper-Pearson interval at ``level``.
 
+    **Algorithm**
+
+    At each marker the genotypes :math:`g = (i, j)`, :math:`i \le j`, over the alleles of
+    :math:`E_l` are listed with their Hardy-Weinberg probabilities :math:`p_i^2` or
+    :math:`2 p_i p_j` (the frequencies of ``freq``, not renormalised) and their ratios
+    :math:`\mathrm{LR}_l(g)`; only those with a positive ratio are kept, so a genotype
+    carrying an allele outside :math:`E_l` (ratio 0) enters as the remaining
+    probability :math:`1 - \sum`. When :math:`\mathrm{LR}_{\mathrm{POI}} = 0`, :math:`p = 1`
+    with no computation. Otherwise, when the product of the numbers of kept genotypes
+    is at most ``emax``, the outer products of the ratios and of the probabilities over
+    markers are formed and
+
+    .. math::
+
+       p = \sum_{g:\ \mathrm{LR}(g) \ge (1 - 10^{-9}) \mathrm{LR}_{\mathrm{POI}}} \prod_l P(g_l)
+
+    is summed (memory and time proportional to that product). Else the simulated share
+    :math:`\hat p = k / B` with :math:`B` = ``nsim`` and :math:`k` the draws reaching
+    :math:`(1 - 10^{-9}) \mathrm{LR}_{\mathrm{POI}}`, and the interval
+    :math:`[B_{\alpha/2}(k, B - k + 1), B_{1-\alpha/2}(k + 1, B - k)]`, 0 at :math:`k = 0` and 1 at
+    :math:`k = B`, :math:`B_q(a, b)` the :math:`q` quantile of the beta distribution and
+    :math:`\alpha = 1 - \mathrm{level}`.
+
     **Assumptions**
 
     The ``mixlr()`` model: no drop-out or drop-in, no peak heights, no coancestry; the
@@ -1658,14 +1749,16 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
 
        \mathrm{LR} = \prod_l \frac{L_l(H_p)}{L_l(H_d)}.
 
-    **Algorithm and limits**
+    **Algorithm, assumptions and limits**
 
     Exact enumeration of the unknowns' genotypes over the alleles seen and :math:`Q`:
     :math:`(K(K + 1)/2)^u` terms for :math:`K` such alleles and :math:`u` unknowns,
     refused above 2 million at a marker. :math:`D` and :math:`C` are given, not
     estimated, the same for every contributor and marker; integration over :math:`D` is
     not done. No relatives among the contributors, no stutter, no degradation. The
-    ratio weighs the two accounts only.
+    ratio weighs the two accounts only. Assumptions: independent drop-out of copies,
+    independent markers, Hardy-Weinberg (or the coancestry formula) for the unknowns,
+    and the number of contributors known.
 
     **References**
 
@@ -1796,9 +1889,11 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.2. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
     Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In the
-    same handbook, chapter 8, section 8.7.1.
+    same handbook, chapter 8, section 8.7.1. `https://doi.org/10.1201/9780367527709
+    <https://doi.org/10.1201/9780367527709>`__
 
     .. rdoc end
 
@@ -1885,10 +1980,18 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
 
     For any relationship the index is a likelihood ratio, so its mean over unrelated
     pairs is 1 and, by Markov's inequality, an unrelated pair reaches an index
-    :math:`t` with chance at most :math:`1/t`: among :math:`N` unrelated pairs at most
-    :math:`N/t` are expected at or above :math:`t`. ``nfp`` gives that bound for each
-    pair's index (:math:`N` the number of pairs screened, an upper bound on the
-    unrelated ones).
+    :math:`t` with chance at most :math:`\min(1, 1/t)` (a chance is at most 1): among
+    :math:`N` unrelated pairs at most :math:`\min(N, N/t)` are expected at or above
+    :math:`t`. ``nfp`` gives that bound for each pair's index (:math:`N` the number of
+    pairs screened, an upper bound on the unrelated ones), so an index below 1 gives
+    :math:`N`.
+
+    **Algorithm**
+
+    For every pair of a remains profile and a reference: the markers typed in both, the
+    marker index above from ``freq`` (an allele absent from ``freq`` is refused), their
+    product, and ``nfp`` :math:`= N / KI`; the pairs sorted by index, largest first (ties
+    by ``rem``, then ``ref``). :math:`O(n_{rem}\, n_{ref}\, L)` for :math:`L` markers.
 
     **Assumptions and limits**
 

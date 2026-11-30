@@ -235,6 +235,14 @@ def cnftab(y: Any, pred: Any, grp: Any = None, loss: Any = None, base: Any = 1,
     that statistic. The bootstrap treats the forecasts as given: it does not carry the
     uncertainty of fitting the tool (see ``optbs()`` for that).
 
+    **Algorithm and assumptions**
+
+    One pass tabulates the :math:`K \times K` counts of each group; every statistic is a
+    closed form of the counts; a bootstrap replicate is a multinomial draw of the cells
+    from R's generator at ``seed`` (restored afterwards). Nothing is iterated. The
+    intervals assume the cases are independent draws and the forecasts fixed (see
+    Setting); with clustered cases (several per person or officer) they are too narrow.
+
     **Conventions**
 
     Missing values are refused. Classes are the union of the values of ``y`` and
@@ -476,6 +484,14 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
     repeated (see ``optbs()``). Wilson intervals of the rates at a fixed cut are in
     ``cnftab()``.
 
+    **Algorithm and assumptions**
+
+    The scores are sorted once and the counts :math:`TP(c)`, :math:`FP(c)` at every
+    candidate cut follow by cumulative sums (:math:`O(n \log n)`); the chosen cut is
+    found by a scan of the candidates. The resamples are drawn by R's generator at
+    ``seed``. The intervals assume independent cases and a score fixed in advance;
+    ``"bayes"`` assumes the score is a calibrated probability.
+
     **Conventions**
 
     Missing values are refused. Tied scores fall on the same side of any cut.
@@ -663,6 +679,11 @@ def eqbase(y: Any, grp: Any, target: Any = None, ref: Any = None, w: Any = None,
     across groups together (``impfpr()``). The weights are functions of estimated base
     rates: there is no interval here, and an analysis that uses them should repeat the
     weighting inside any resampling (``optbs()``).
+
+    **Algorithm**
+
+    Two passes: the group base rates and the target, then the factors and Kish's sums;
+    closed form, :math:`O(n)`, no iteration and no randomness.
 
     **Conventions**
 

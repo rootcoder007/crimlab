@@ -85,7 +85,7 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
     ``dmlx()``), or pass the scores. A policy chosen on the rows it is evaluated on has
     an optimistic value: evaluate on held-out rows.
 
-    **Setting and estimand**
+    **Setting, notation and estimand**
 
     Row :math:`i = 1, \dots, n` has covariates :math:`X_i`, a treatment
     :math:`D_i \in \{0, 1\}`, potential outcomes :math:`Y_i(0), Y_i(1)` and the outcome
@@ -152,6 +152,15 @@ def polval(y: Any = None, d: Any = None, pol: Any = None, pol2: Any = None, m1: 
     are cross-fitted and the product of their errors is of smaller order than
     :math:`n^{-1/2}`, and the policy was not chosen on these rows (Athey and Wager
     2021). The propensities are used as given: none is trimmed.
+
+    **Assumptions**
+
+    SUTVA throughout; the sample-mean estimator assumes randomisation with one
+    probability of treatment for every row; the score estimator assumes
+    unconfoundedness, overlap, cross-fitted nuisances whose errors multiply to
+    :math:`o_p(n^{-1/2})`, and a policy fixed before these rows were seen. When the
+    policy was learned on the same rows the value is biased upward and the interval too
+    narrow.
 
     **Intervals and test**
 
@@ -241,7 +250,7 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
     not fit the nuisances (pass cross-fitted ``m1``, ``m0``, ``ps``, as from
     ``dmlx()``, or the scores) and does not select covariates.
 
-    **Setting and estimand**
+    **Setting and notation**
 
     Rows :math:`i = 1, \dots, n` are independent draws with covariates :math:`X_i`,
     treatment :math:`D_i \in \{0, 1\}`, potential outcomes :math:`Y_i(0), Y_i(1)` and
@@ -290,6 +299,16 @@ def blproj(x: Any = None, y: Any = None, d: Any = None, m1: Any = None, m0: Any 
     distribution 'grf' uses; it is asymptotic, and the errors in the nuisances are
     ignored (valid when they are cross-fitted and converge fast enough: Semenova and
     Chernozhukov 2021).
+
+    **Assumptions**
+
+    Unconfoundedness, :math:`\{Y_i(0), Y_i(1)\} \perp D_i \mid X_i`; overlap,
+    :math:`0 < e(X_i) < 1` (scores with :math:`\hat e` near 0 or 1 have large variance and
+    dominate the fit); independent rows; nuisances cross-fitted, with the product of
+    their errors of order :math:`o(n^{-1/2})`. Under these :math:`\hat\beta` is
+    consistent for :math:`\beta^*` and asymptotically normal; when they fail, the
+    coefficients describe the scores, not the effect. The projection is linear in the
+    chosen covariates whatever the true shape of :math:`\tau`.
 
     **Relation to 'grf'**
 
@@ -392,7 +411,7 @@ def cateq(tau: Any, fold: Any = None, y: Any = None, d: Any = None, m1: Any = No
     and exaggerates the spread of the group effects. The function does not fit ``tau``
     or the nuisances.
 
-    **Setting and estimand**
+    **Setting and notation**
 
     Row :math:`i` has covariates :math:`X_i`, treatment :math:`D_i`, potential outcomes
     :math:`Y_i(0), Y_i(1)` (SUTVA), fold :math:`k(i)` and a predicted effect
@@ -440,6 +459,23 @@ def cateq(tau: Any, fold: Any = None, y: Any = None, d: Any = None, m1: Any = No
     each divided by its standard error, are passed as the null statistics with the
     :math:`z_g` as the observed ones. With ``nrep = 0`` no draws are made and ``padj`` is
     ``NA``.
+
+    **Algorithm**
+
+    (1) The scores :math:`\hat\Gamma_i` (or ``score`` as given). (2) In each fold the
+    mid-ranks of :math:`\hat\tau` and the groups :math:`G_i`. (3) The group means and
+    standard errors, the differences and their :math:`z`. (4) With ``nrep`` above 0,
+    the normal draws from R's generator seeded with ``seed`` (the caller's stream
+    restored) and the stepdown of ``wystep()``. Closed forms besides the draws;
+    :math:`O(n \log n + \mathrm{nrep}\, q^2)`.
+
+    **Assumptions**
+
+    Unconfoundedness given :math:`X_i`, overlap, independent rows, and rankings and
+    nuisances fitted without the row's fold. The groups are defined by the fitted
+    ranking, so :math:`\theta_g` is an effect of that ranking, not of a population
+    subgroup fixed in advance; the normal intervals ignore the randomness of the
+    ranking itself.
 
     **Edge cases**
 
@@ -537,7 +573,7 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
     from 0 does not show the effect is constant. The function does not fit anything but
     the regression.
 
-    **Setting and estimand**
+    **Setting and notation**
 
     Row :math:`i` has outcome :math:`Y_i`, treatment :math:`D_i \in \{0, 1\}`, covariates
     :math:`X_i`, the outcome regression :math:`m(x) = E[Y_i \mid X_i = x]`, the propensity
@@ -586,6 +622,21 @@ def catcal(y: Any = None, d: Any = None, tau: Any = None, m: Any = None, ps: Any
     The estimands, the HC3 covariance, the tests and the intervals are as above;
     :math:`\alpha = \beta = 1` when :math:`\hat\tau_i = \tau(X_i)`. It does not reproduce
     ``grf::test_calibration()``, which uses the residual form.
+
+    **Algorithm**
+
+    The two columns of :math:`Z` are formed, the no-intercept least squares solved by a
+    QR decomposition (a column of zeros, as when every :math:`\hat\tau_i` is equal, is
+    refused by name), the leverages and the HC3 covariance computed, then the one-sided
+    tests and the intervals. Closed form; :math:`O(n)`.
+
+    **Assumptions**
+
+    Unconfoundedness and overlap (as in ``blproj()``), independent rows, and
+    predictions and nuisances that do not use the row's own outcome (cross-fitted or
+    out of bag). The test of :math:`\beta` has power only against heterogeneity that
+    the predictions track; a weak prediction gives :math:`\hat\beta` near 0 even when
+    effects vary.
 
     **Relation to 'grf'**
 
@@ -683,7 +734,7 @@ def ratetc(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     the function cannot check this, and a rule evaluated on the rows it was fitted on
     has an optimistic RATE. It does not fit the rule or the nuisances.
 
-    **Setting and estimand**
+    **Setting, notation and estimand**
 
     Row :math:`i` has covariates :math:`X_i`, potential outcomes :math:`Y_i(0), Y_i(1)`
     (SUTVA) and a priority :math:`S_i = S(X_i)`, larger for rows to treat first, with
@@ -733,6 +784,14 @@ def ratetc(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     advance or fitted on other rows, with cross-fitted nuisances, unconfoundedness and
     overlap). With ``nboot = 0`` no standard errors are given. The bootstrap does not
     account for the fitting of the rule.
+
+    **Assumptions**
+
+    The scores estimate :math:`E[Y_i(1) - Y_i(0) \mid X_i]` without bias only under SUTVA,
+    unconfoundedness given :math:`X_i`, overlap and cross-fitted nuisances; the
+    priorities are fixed given the rows evaluated (fitted elsewhere). The half-sample
+    bootstrap treats the rows as independent draws; clustered rows need a cluster
+    bootstrap, which is not done.
 
     **Edge cases**
 
@@ -839,7 +898,7 @@ def poltr(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     part with ``polval()``. The function does not fit the nuisances, grows no tree
     deeper than 2, and does not prune by cross-validation.
 
-    **Setting and objective**
+    **Setting, notation and objective**
 
     Row :math:`i = 1, \dots, n` has covariates :math:`X_i \in R^p` and scores
     :math:`\Gamma_{ia}`, :math:`a = 1, \dots, A`, whose expectation given :math:`X_i` is
@@ -876,6 +935,15 @@ def poltr(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     cuts considered. A split is made only where it strictly improves the sum; among
     equal splits the first covariate and smallest cut win; a split whose two leaves
     take the same action is removed. Each leaf holds at least ``minnode`` rows.
+
+    **Assumptions**
+
+    The tree maximises the scores it is given; it estimates the best policy of the
+    class only when the scores are unbiased for :math:`E[Y_i(a) \mid X_i]`, which for the
+    AIPW scores assumes SUTVA, unconfoundedness given :math:`X_i`, overlap
+    (:math:`\hat e` away from 0 and 1) and cross-fitted nuisances (Athey and Wager
+    2021). No standard error is attached to ``value``; it is an in-sample, optimistic
+    value.
 
     **Edge cases**
 
@@ -969,7 +1037,7 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     not choose the budget. With one cost for every row the cost curve is the Qini curve
     of ``ratetc()``.
 
-    **Setting and estimand**
+    **Setting and notation**
 
     Row :math:`i` has covariates :math:`X_i`, potential outcomes :math:`Y_i(0), Y_i(1)`
     (SUTVA), a cost of treatment :math:`C_i \ge 0` and a priority :math:`S_i = S(X_i)` with
@@ -1030,6 +1098,20 @@ def cstcrv(pri: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = Non
     :math:`H_0: A = 0`. The bands are pointwise, for the gain at a fixed share. Validity
     needs unconfoundedness, overlap, cross-fitted nuisances and a priority fitted on
     other rows.
+
+    **Algorithm**
+
+    (1) The scores (or ``score``) and costs; (2) the rows ordered by decreasing
+    priority with ties averaged; (3) the cumulative sums, the curves at ``q`` by
+    interpolation and the trapezoid area; (4) the same on ``nboot`` half-samples drawn
+    at ``seed``. :math:`O(n \log n)` per replicate.
+
+    **Assumptions**
+
+    Unconfoundedness, overlap, independent rows, nuisances cross-fitted and a priority
+    fitted on other rows; costs known (or estimated without bias) for every row. The
+    half-sample standard error is for a sample of size :math:`n` by the scaling of the
+    half-sample bootstrap; it ignores the error of the fitted priority.
 
     **Edge cases**
 
@@ -1153,7 +1235,7 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     choose a policy (``poltr()`` does) and does not test calibration (``catcal()``
     does).
 
-    **Setting and estimand**
+    **Setting and notation**
 
     Rows :math:`i = 1, \dots, n` are independent draws of :math:`(X_i, D_i, Y_i)`,
     :math:`X_i \in \mathbb{R}^p`, :math:`D_i \in \{0, 1\}`, :math:`Y_i = Y_i(D_i)` (SUTVA).
@@ -1272,6 +1354,16 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
     :math:`n^{-1} \sum_i (\Gamma_{i1} - \Gamma_{i0})` with standard error
     :math:`sd(\Gamma_{i1} - \Gamma_{i0}) / \sqrt{n}` and a normal interval. With ``score``
     the same is computed from the scores given.
+
+    **Algorithm**
+
+    For each fold :math:`k`: (1) the nuisance forests on :math:`T_k` (seed ``seed + k``)
+    and the residuals; (2) the causal forest of the section Trees on :math:`T_k` (seed
+    ``seed + 1000 + k``), each tree grown greedily by the gradient criterion until no node
+    can be split; (3) the estimate and its variance at the rows of fold :math:`k`, as
+    below. Then the AIPW scores and the average effect over all rows. No iterative
+    fitting: each tree is a fixed number of greedy splits. Cost about
+    :math:`O(K B\, \mathrm{mtry}\, N \log N)`.
 
     **Assumptions**
 
@@ -1404,7 +1496,7 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     use the within-leaf treated and control variances of the "CT" criterion of
     'causalTree': the criterion is that of an honest regression tree on the scores.
 
-    **Setting and estimand**
+    **Setting and notation**
 
     Rows :math:`i = 1, \dots, n` carry covariates :math:`X_i \in \mathbb{R}^p` and an effect
     score :math:`\Gamma_i = \Gamma_{i1} - \Gamma_{i0}` with
@@ -1452,6 +1544,14 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
     the scores' nuisances are treated as known (cross-fitted, they add a term of
     smaller order). A leaf with no estimation row has ``NA``, with one an ``NA``
     standard error. The intervals are not adjusted for the number of leaves.
+
+    **Assumptions**
+
+    The scores have conditional mean :math:`\tau(X_i)` (unconfoundedness, overlap,
+    nuisances fitted without the rows' outcomes), the rows are independent, and the
+    split between training and estimation rows is random. The leaf estimands are
+    defined by the fitted tree: they are averages over leaves chosen by the data, not
+    effects of the covariates that define them.
 
     **References**
 

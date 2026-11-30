@@ -46,6 +46,8 @@ def incap(lam: Vec, q: Vec, s: Vec, share: Vec | None = None) -> Table:
     Notes
     -----
 
+    **Setting and notation**
+
     With :math:`\\lambda` = ``lam``, :math:`q` = ``q`` and :math:`s` = ``s``:
 
     .. math::
@@ -57,6 +59,19 @@ def incap(lam: Vec, q: Vec, s: Vec, share: Vec | None = None) -> Table:
     :math:`\\sum_g \\pi_g \\mathrm{rate}_g` and one minus their ratio. The rates are those
     of a model with assumed inputs; the result is a projection, not a measured effect
     of sentencing.
+
+    **Algorithm**
+
+    Closed forms per group (arguments recycled and matched by name), then the weighted
+    row. No iteration.
+
+    **Assumptions**
+
+    The Avi-Itzhak and Shinnar model: crimes a Poisson process of constant rate
+    :math:`\\lambda` while free, each leading to custody with probability :math:`q`
+    independently, a fixed sentence :math:`s`, no offending in custody, no career end,
+    no replacement and no deterrent or criminogenic effect of the sentence. Each
+    departure (desistance, replacement) lowers the crimes prevented below these values.
 
     **References**
 
@@ -108,6 +123,8 @@ def incapr(lam: Vec, t0: int, s: int, r: float = 0) -> Vector:
     Notes
     -----
 
+    **Setting and notation**
+
     With :math:`\\lambda_t` the rate at career age :math:`t` (``lam[t + 1]``),
 
     .. math::
@@ -115,6 +132,17 @@ def incapr(lam: Vec, t0: int, s: int, r: float = 0) -> Vector:
        \\mathrm{prev} = \\sum_{j=0}^{s-1} \\lambda_{t_0 + j}, \\qquad \\mathrm{net} = (1 - r)\\, \\mathrm{prev}, \\qquad s \\lambda_{t_0 + s} \\le \\mathrm{prev} \\le s \\lambda_{t_0},
 
     and ``later`` is the same sum from :math:`t_0 + 1`.
+
+    **Algorithm**
+
+    Sums of the given rates; the non-increase of ``lam`` is checked, since the bounds
+    rest on it. No iteration.
+
+    **Assumptions**
+
+    The rates by career age are those of the person sentenced had he been free (no
+    effect of the sentence on later offending), offending in custody is 0, and a fixed
+    share :math:`r` of the prevented crimes is replaced.
 
     **References**
 
@@ -168,6 +196,8 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     Notes
     -----
 
+    **Setting and notation**
+
     With weights :math:`w_i`, :math:`R` the rule's releases, :math:`J` the judge's,
     :math:`W_R = \\sum_{i \\in R} w_i` and :math:`F = \\sum_{i \\in R \\cap J} w_i y_i`, the rule's
     failure rate lies in
@@ -196,6 +226,18 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     Barocas, Hardt and Narayanan (2023, ch. 7) set out the selective labels problem:
     error rates measured only on those who received the favourable decision suffer from
     selection bias, and the way around it, an experiment, is row 9 of their Table 7.1.
+
+    **Algorithm**
+
+    Weighted sums over :math:`R \\cap J` and :math:`R \\setminus J`; closed forms. ``naive``
+    is :math:`F / \\sum_{i \\in R \\cap J} w_i`.
+
+    **Assumptions**
+
+    None about the detained beyond their outcome being 0 or 1: the bounds are sharp
+    under that alone. Narrower bounds need assumptions (that the judge's detained
+    resemble released defendants with the same observables, or a bound on their failure
+    rate), which are not made.
 
     **References**
 
@@ -265,12 +307,25 @@ def losbnd(done: Vec, open: Vec) -> Vector:
     Notes
     -----
 
+    **Setting and notation**
+
     With :math:`n` completed stays :math:`t_i` and :math:`m` open stays of elapsed time
     :math:`a_j`,
 
     .. math::
 
        \\mathrm{lower} = \\frac{\\sum_i t_i + \\sum_j a_j}{n + m}, \\qquad \\mathrm{bias} = \\frac{m}{n + m} (\\bar a - \\bar t).
+
+    **Algorithm**
+
+    Means and the two closed forms. No iteration.
+
+    **Assumptions**
+
+    The completed and open stays are all the stays of one admission cohort (or a census
+    of a period's admissions); an open stay will last at least its elapsed time. Stays
+    begun before the observation window and ended within it (left truncation) are not
+    accounted for.
 
     **References**
 
@@ -323,6 +378,8 @@ def sntbnd(y: Vec, z: Any, treat: Any = None, w: Vec | None = None) -> Table:
     Notes
     -----
 
+    **Setting and notation**
+
     With :math:`P(z = k)` the weighted share given sentence :math:`k` and :math:`p_k` the
     observed rate among them, the outcome rate under sentence :math:`k` for everyone
     lies in
@@ -333,6 +390,17 @@ def sntbnd(y: Vec, z: Any, treat: Any = None, w: Vec | None = None) -> Table:
 
     (Manski and Nagin 1998), and the effect, treatment minus comparison, in the
     difference of the two intervals, of width 1.
+
+    **Algorithm**
+
+    Weighted shares and rates per sentence, the two intervals, and the effect interval
+    :math:`[L_1 - U_0, U_1 - L_0]`. Closed forms.
+
+    **Assumptions**
+
+    Only that the outcome is binary: the bounds are the worst-case (no-assumption)
+    bounds of Manski. Narrower bounds need assumptions on selection into sentences
+    (monotone treatment response or selection, an instrument), which are not made here.
 
     **References**
 
@@ -387,6 +455,8 @@ def hzdsel(s: float, h: float, l: float, surh: Vec, surl: Vec) -> Vector:
     Notes
     -----
 
+    **Setting and notation**
+
     With :math:`a_k` and :math:`b_k` the period-one survival of the high- and low-risk
     types in arm :math:`k`, the high-risk share among the survivors and the period-two
     hazard are
@@ -396,6 +466,17 @@ def hzdsel(s: float, h: float, l: float, surh: Vec, surl: Vec) -> Vector:
        \\sigma_k = \\frac{s a_k}{s a_k + (1 - s) b_k}, \\qquad \\eta_k = \\sigma_k h + (1 - \\sigma_k) l,
 
     and ``ratio`` is :math:`\\eta_1 / \\eta_0`.
+
+    **Algorithm**
+
+    Closed forms for the two arms. No iteration.
+
+    **Assumptions**
+
+    Two latent types with constant hazards :math:`h` and :math:`l` in period two, the
+    same in both arms (no effect of the programme in period two), and a common starting
+    share :math:`s` (randomised arms). The result illustrates the selection; it is not
+    an estimator.
 
     **References**
 

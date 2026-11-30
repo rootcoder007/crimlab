@@ -145,6 +145,16 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     58 for :math:`\theta^* = p = 0.95`. For a large consignment and :math:`\beta` small the
     level may need more units than :math:`2^{31}`; ``nreq`` is then ``NA``.
 
+    **Algorithm**
+
+    The posterior is :math:`\mathrm{Beta}(\alpha + z, \beta + n - z)`; :math:`P(H_2)` is the
+    regularised incomplete beta function (``pbeta()``), or for a finite consignment the
+    beta-binomial tail summed term by term over the :math:`N - n` units not inspected.
+    The expected losses and decisions follow in closed form. ``nreq``:
+    :math:`m = 1, 2, 4, \dots` until the level is reached (or :math:`m` passes
+    :math:`2^{31}`, then ``NA``), then bisection on the whole numbers between the last
+    two values.
+
     **Assumptions and what is not done**
 
     The inspected units are a simple random sample of the consignment and each is
@@ -166,6 +176,7 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     103-130. Chapman and Hall/CRC, Boca Raton. Section 5.3.2.3.
+    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
     Aitken, C. G. G. (1999). Sampling: how big a sample? *Journal of Forensic
     Sciences*, 44(4), 750-760.
@@ -299,7 +310,7 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
 
     Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
-    H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-571. Chapman and
+    H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-539. Chapman and
     Hall/CRC, Boca Raton. Section 21.7. `https://doi.org/10.1201/9780367527709-21
     <https://doi.org/10.1201/9780367527709-21>`__
 
@@ -340,13 +351,15 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
 
     Returns
     -------
-    A list: tabData frame by element: ``elem``, ``mean``, ``sd``, ``lo``, ``hi``, ``r``
-    (recovered mean), ``out`` (outside the interval). For ``"astm"`` the interval is
-    the match interval; for ``"t"`` and ``"t2"`` it is the t interval for the
-    difference of means (``r`` then holds the recovered mean and ``mean`` the known
-    one). match\ ``TRUE`` when the criterion finds no difference. t2For ``"t2"``: named
-    ``stat`` (:math:`T^2`), ``f``, ``df1``, ``df2``, ``p``; otherwise ``NULL``.
-    rateWith ``sim``: data frame ``delta``, ``rate``, ``se``; otherwise ``NULL``.
+    A list of class ``glsmch`` (plot method: the match rates of ``sim`` against
+    ``delta``, ``plot.glsmch()``): tabData frame by element: ``elem``, ``mean``,
+    ``sd``, ``lo``, ``hi``, ``r`` (recovered mean), ``out`` (outside the interval). For
+    ``"astm"`` the interval is the match interval; for ``"t"`` and ``"t2"`` it is the t
+    interval for the difference of means (``r`` then holds the recovered mean and
+    ``mean`` the known one). match\ ``TRUE`` when the criterion finds no difference.
+    t2For ``"t2"``: named ``stat`` (:math:`T^2`), ``f``, ``df1``, ``df2``, ``p``;
+    otherwise ``NULL``. rateWith ``sim``: data frame ``delta``, ``rate``, ``se``;
+    otherwise ``NULL``.
 
     Errors: non-numeric or missing values; ``r`` with other columns than ``k``; fewer
     than two known replicates; non-positive values with ``log = TRUE``; the ``t2``
@@ -534,13 +547,14 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
 
     Returns
     -------
-    For ``"adh"``, a list: ``adh``, a data frame of ``before`` (hours before
-    collection, :math:`j \Delta`) and ``adh`` (:math:`A_j`); ``start``, the hours before
-    collection at which each ``req`` is reached (``NA`` where never). For ``"curve"``,
-    a list: ``start``, the estimated hatching time in hours before collection (``NA``
-    when no start is admissible); ``len``, its reconstructed length at collection;
-    ``prof``, a data frame of ``before``, ``len``, ``post`` (falling phase at
-    collection), ``crit`` (:math:`Q`) and ``ok`` (admissible), one row per candidate.
+    A list of class ``adhpmi`` (plot method ``plot.adhpmi()``). For ``"adh"``: ``adh``,
+    a data frame of ``before`` (hours before collection, :math:`j \Delta`) and ``adh``
+    (:math:`A_j`); ``start``, the hours before collection at which each ``req`` is
+    reached (``NA`` where never). For ``"curve"``, a list: ``start``, the estimated
+    hatching time in hours before collection (``NA`` when no start is admissible);
+    ``len``, its reconstructed length at collection; ``prof``, a data frame of
+    ``before``, ``len``, ``post`` (falling phase at collection), ``crit`` (:math:`Q`)
+    and ``ok`` (admissible), one row per candidate.
 
     Errors: missing or non-finite temperatures; ``udt`` not above ``ldt``; ``curv`` not
     ``length(tg)`` by ``length(tc)``; ``tc`` or ``tg`` not increasing; a temperature
@@ -644,6 +658,24 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     ``nmax`` steps (all by default). Cost: :math:`O(n^2 G)` for :math:`n` candidate
     starts.
 
+    **Algorithm**
+
+    ``"adh"``: the rates :math:`g_i` are reversed so that the first is the step ending
+    at collection, their cumulative sum times :math:`\Delta` gives
+    :math:`A_1, \dots, A_n`, and for each value of ``req`` the first :math:`j` with
+    :math:`A_j \ge R` is found by a linear scan and the start interpolated within that
+    step as above (that step has :math:`g > 0`, since :math:`A_{j-1} < R \le A_j`);
+    :math:`O(n)` per value. No iteration.
+
+    ``"curve"``: (1) for every step :math:`i` the curve at :math:`T_i` is formed on the
+    grid by the interpolation in temperature (a temperature equal to the last of ``tc``
+    takes that column); (2) for each candidate start :math:`s = n, n - 1, \dots` (latest
+    first) the Euler recursion runs from :math:`s` to :math:`n` with the phase rule, a
+    length within :math:`10^{-9} \max(|\mathcal{L}|_\infty, 1)` of the curve's maximum
+    counting as having reached it; (3) :math:`Q(s)` is computed for each, and the
+    admissible minimum taken (the first, so the latest start, among equal values). The
+    recursion is a fixed number of steps; nothing is iterated to convergence.
+
     **Assumptions and what is not done**
 
     The scene temperatures are those the insects experienced; development is linear in
@@ -659,10 +691,13 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     assessing minimum post-mortem interval in forensic entomology casework. In Banks,
     D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 19. Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
+    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
     Pigoli, D., Aston, J. A. D., Ferraty, F., Mazumder, A., Richards, C. and Hall, M.
     J. R. (2017). Estimation of temperature-dependent growth profiles for the
     assessment of time of hatching in forensic entomology. arXiv:1709.00623.
+    `https://doi.org/10.48550/arXiv.1709.00623
+    <https://doi.org/10.48550/arXiv.1709.00623>`__
 
     .. rdoc end
 
@@ -767,6 +802,24 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     of alignments, and so SAM, is the same.) Hare et al. (2017) declared bullets from
     the same barrel when the SAM of random-forest scores exceeded 0.5; no threshold is
     applied here. ``kmax`` is the alignment attaining SAM (the first on ties).
+
+    **Algorithm**
+
+    For each shift :math:`\ell = -L, \dots, L`, the index set :math:`O_\ell` is formed, the
+    means and sums of squares and products computed over it (two passes), and
+    :math:`r_\ell` kept when :math:`m_\ell \ge 3` and both sums of squares are positive;
+    the maximum is found with the tie rule above, and :math:`D` computed at that shift.
+    :math:`O((2L + 1) \min(n_a, n_b))`. SAM: the :math:`p` cyclic diagonal means, then
+    their maximum, :math:`O(p^2)`; missing scores are not allowed.
+
+    **Assumptions**
+
+    The two signatures are sampled at the same spacing and in the same direction along
+    the land, and were detrended alike; the features compare shapes, so a difference in
+    scale (calibration) lowers :math:`D`'s meaning but not :math:`r`. The lands of both
+    bullets are in scan order, so that the true alignment is one of the cyclic ones.
+    The features carry no error rates by themselves: their distribution under same and
+    different sources must come from reference studies.
 
     **What is not done**
 
@@ -1069,7 +1122,7 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
 
     Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
-    H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-571. Chapman and
+    H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-539. Chapman and
     Hall/CRC, Boca Raton. Section 21.4.
 
     Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M., Bossuyt, P.

@@ -704,6 +704,13 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
 
     From the R help page:
 
+    **Notation.** Values :math:`y_t`, :math:`t = 1, \dots, n`, trend :math:`T_t`, seasonal
+    part :math:`S_t`, remainder :math:`R_t`. **Assumptions.** The seasonal pattern
+    repeats with a known period (fixed, for the classical method and
+    ``ns = "periodic"``), the parts combine additively (or multiplicatively), and the
+    trend is smooth on the scale of the spans; the decomposition is descriptive, with
+    no standard errors.
+
     **Classical.** With period :math:`p` = ``per``, the trend :math:`T_t` is the
     centred moving average of length :math:`p` (for even :math:`p`, of :math:`p + 1`
     terms with weights :math:`1 / (2p)` at the two ends and :math:`1 / p` inside), missing
@@ -1073,6 +1080,12 @@ def snapln(x: Any, y: Any = None, seg: Any = None, maxd: Any = None,
     without a point. ``cconc(r$cnt$n)`` gives the Gini coefficient, the Lorenz curve
     and the comparison with chance, which matters when there are fewer points than
     lines (Bernasco and Steenbeek 2017).
+
+    Notation: points :math:`p_i`, lines :math:`\ell` with pieces :math:`(a, b)`,
+    :math:`|\cdot|` the Euclidean norm; ``rate`` :math:`= n_\ell / \mathrm{len}_\ell`.
+    Assumptions: a point belongs to the street segment nearest to its recorded location
+    (geocoding to the segment, not to a building set back from it), and the centreline
+    file covers the area; counts per unit length assume events spread along a line.
 
     Missing values: a point with a missing coordinate gets ``NA`` in every column and
     is counted in ``miss``; a missing coordinate or label in ``seg`` is refused.

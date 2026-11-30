@@ -382,9 +382,11 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     ``lev``, the classes; ``nbag``, ``ntree``, ``mtry`` as used; ``xi``, the names and
     levels of the columns; and ``mdl``, with ``keep = TRUE`` the forest in the portable
     form of ``rfprd()`` (which also forecasts from it outside R; ``frmdl()`` writes it
-    as JSON). ``predict()`` returns the forecasts of a kept forest at ``newx``;
-    ``print()`` shows the out-of-bag table and ``plot()`` the histogram of the margins,
-    both returning the object invisibly.
+    as JSON); with ``prox = TRUE``, ``prox``, the :math:`n \times n` proximities; with
+    ``gini = TRUE``, ``gini``, the Gini importance of each column (named); with either,
+    ``inb``, the bag counts (rows by trees). ``predict()`` returns the forecasts of a
+    kept forest at ``newx``; ``print()`` shows the out-of-bag table and ``plot()`` the
+    histogram of the margins, both returning the object invisibly.
 
     .. rdoc end
 
@@ -492,12 +494,40 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     on a column given the others; correlated columns share their importance, and it is
     not a causal effect.
 
+    **Proximities and Gini importance**
+
+    With :math:`\ell_b(i)` the leaf of tree :math:`b` that row :math:`i` of ``x``
+    reaches and :math:`c_{bi}` the times row :math:`i` is in tree :math:`b`'s bag, the
+    proximity of rows :math:`i \ne j` is
+
+    .. math::
+
+       P_{ij} = \frac{\sum_b 1\{c_{bi} = c_{bj} = 0\}\, 1\{\ell_b(i) = \ell_b(j)\}}{\sum_b 1\{c_{bi} = c_{bj} = 0\}}
+
+    over the trees that left both rows out of their bag (Breiman 2001; Berk 2016, sec.
+    5.8; ``randomForest``'s ``oob.prox``), 0 for a pair never out together, and
+    :math:`P_{ii} = 1`. Gini importance: for a split node :math:`t` with children
+    :math:`t_L, t_R`, :math:`W_t` the number of bag draws that reach it (each row
+    counted :math:`c_{bi}` times, as the tree was grown on them) and
+    :math:`G_t = 1 - \sum_c p_{tc}^2` the Gini index of their class shares,
+
+    .. math::
+
+       I_j = \frac{1}{B\,W} \sum_b \sum_{t \text{ splits on } j} (W_t G_t - W_{t_L} G_{t_L} - W_{t_R} G_{t_R})
+
+    with :math:`W` the draws of the first tree's bag. The bag counts are returned as
+    ``inb`` (rows by trees). ``randomForest``'s ``MeanDecreaseGini`` is not scaled by
+    :math:`W`; the ranking of columns is usually the same. Gini importance favours
+    columns with many distinct values (Strobl et al. 2007); the permutation importance
+    (``imp = TRUE``) does not. Proximities take :math:`O(n^2 B)` time and :math:`n^2`
+    numbers of memory.
+
     **What is not done**
 
-    Missing values are refused. No regression forest (see ``rfor()``), no proximities,
-    no Gini importance, no class weights inside the Gini index: costs enter through
-    ``nbag``, or through ``w``. The result depends on the order of the rows (the draws
-    go by position) unless every row is in every bag. One thread; the work is of order
+    Missing values are refused (see ``rfimp()``). No regression forest (see
+    ``rfor()``), no class weights inside the Gini index: costs enter through ``nbag``,
+    or through ``w``. The result depends on the order of the rows (the draws go by
+    position) unless every row is in every bag. One thread; the work is of order
     ``ntree`` times ``mtry`` times :math:`m \log m` for bags of :math:`m` rows grown to
     purity, and a kept forest holds about two nodes per distinct bagged row and tree.
 
@@ -519,6 +549,15 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
     Springer, Cham. `https://doi.org/10.1007/978-3-030-02272-3
     <https://doi.org/10.1007/978-3-030-02272-3>`__
+
+    Strobl, C., Boulesteix, A.-L., Zeileis, A. and Hothorn, T. (2007). Bias in random
+    forest variable importance measures: illustrations, sources and a solution. *BMC
+    Bioinformatics*, 8, 25. `https://doi.org/10.1186/1471-2105-8-25
+    <https://doi.org/10.1186/1471-2105-8-25>`__
+
+    Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
+    Springer, Cham, sec. 5.8. `https://doi.org/10.1007/978-3-319-44048-4
+    <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random sampling with a
     reservoir. *Information Processing Letters*, 97(5), 181-185.
@@ -562,7 +601,15 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
         for ``"poisson"``; numbers otherwise.
     fam
         The loss: ``"binomial"``, ``"gaussian"``, ``"poisson"``, ``"laplace"``,
-        ``"quantile"`` or ``"adaboost"``.
+        ``"quantile"``, ``"adaboost"`` or ``"multinom"`` (:math:`K \ge 2` classes:
+        Friedman 2001, algorithm 6; each round grows one tree per class on
+        :math:`y_{ik} - p_k(x_i)`, the softmax :math:`p_k = e^{F_k} / \sum_l e^{F_l}`, each
+        leaf :math:`\frac{K - 1}{K} \sum w r / \sum w |r| (1 - |r|)` times ``shr``, the start
+        :math:`F_k = \log \hat\pi_k`, the loss :math:`-\log p_{y}`; ``fit`` and the
+        ``"link"`` forecasts are then matrices of the :math:`F_k`, ``"response"`` of
+        the probabilities, ``"class"`` the largest; its kept model holds the :math:`K`
+        tree sequences one after another, for ``lrprd()``); or ``"adam1"``, discrete
+        AdaBoost.M1 (see its section).
     alpha
         For ``"quantile"``, the quantile: one number strictly between 0 and 1.
     w
@@ -711,6 +758,26 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     fit and change the weights until it is the ratio wanted. ``type = "class"`` forecasts
     class 1 when :math:`F > 0`.
 
+    **Discrete AdaBoost.M1 (fam = "adam1")**
+
+    The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016, sec. 6.2;
+    Hastie, Tibshirani and Friedman 2009, Algorithm 10.1), not its exponential-loss
+    gradient form above. With :math:`K \ge 2` classes, weights :math:`v_i = w_i / \sum w`; for
+    :math:`m = 1, \dots, M` (``ntree``): grow a classification tree :math:`G_m` on the
+    weights :math:`v` (weighted Gini, depth at most ``nsplit``, at least ``minnode``
+    rows in a leaf, the leaf forecasting its class of largest weight),
+    :math:`err_m = \sum_i v_i I(y_i \ne G_m(x_i))`, :math:`\alpha_m = \log((1 - err_m)/err_m)`,
+    then :math:`v_i \leftarrow v_i e^{\alpha_m I(y_i \ne G_m(x_i))}`, renormalised. The
+    forecast is :math:`\arg\max_k \sum_m \alpha_m I(G_m(x) = k)` (ties: the first class).
+    Boosting stops early when :math:`err_m \ge 1/2` (that tree is dropped; for
+    :math:`K > 2` M1 needs each tree better than one half) or :math:`err_m = 0` (that tree
+    is kept with :math:`err = 10^{-10}`). No shrinkage, bagging, folds or ``alpha``;
+    numeric columns only. The result has class ``adbm1``: ``alpha``, ``err``, ``votes``
+    (the sum of :math:`\alpha` for each class at each row), ``class``, ``conf`` (on the
+    rows fitted: optimistic), ``pred``, ``ntree``, ``depth``, ``lev``, ``xi``,
+    ``trees``; ``predict()`` gives the classes or (``type = "votes"``) the votes at
+    ``newx``. A test reproduces the algorithm with stumps written independently in R.
+
     **Relation to gbm**
 
     ``gbm::gbm()`` with ``distribution`` ``"gaussian"``, ``"bernoulli"``,
@@ -728,8 +795,8 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
 
     **What is not done**
 
-    Missing values are refused (no surrogate or missing-value branch). No multinomial
-    loss: with more than two classes use ``rfcls()``. No offset, no monotone
+    Missing values are refused (no surrogate or missing-value branch). More than two
+    classes need ``fam = "multinom"`` (or ``"adam1"``). No offset, no monotone
     constraints, no early stop on rows held out other than through ``fold``. The
     relative influence ``infl`` (Friedman 2001, sec. 8.1) sums the gains :math:`\Delta`
     of the splits on each column, in per cent of their total; it describes this fit,
@@ -743,6 +810,15 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     causal effects.
 
     **References**
+
+    Freund, Y. and Schapire, R. E. (1997). A decision-theoretic generalization of
+    on-line learning and an application to boosting. *Journal of Computer and System
+    Sciences*, 55(1), 119-139. `https://doi.org/10.1006/jcss.1997.1504
+    <https://doi.org/10.1006/jcss.1997.1504>`__
+
+    Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
+    Springer, Cham, sec. 6.2. `https://doi.org/10.1007/978-3-319-44048-4
+    <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine.
     *The Annals of Statistics*, 29(5), 1189-1232.
@@ -1111,8 +1187,9 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
         The predictors: a numeric matrix (or a data frame of numeric columns), at least
         two rows, no missing values.
     y
-        The outcome: numbers (``"gaussian"``) or two classes (``"binomial"``: a factor,
-        its second level the class 1; or values, sorted).
+        The outcome: numbers (``"gaussian"``), two classes (``"binomial"``: a factor,
+        its second level the class 1; or values, sorted) or two or more classes
+        (``"multinom"``, levels in the order of a factor's levels, else sorted).
     fam
         ``"gaussian"`` or ``"binomial"``.
     w
@@ -1154,9 +1231,18 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     An object of class ``bartfx``, a list: ``fit`` and (with ``newx``) ``pred``, data
     frames (``est``, ``sd``, ``lo``, ``hi``) for the rows of ``x`` and ``newx``;
     ``dtr``, ``dte``, the kept draws (one row per draw); ``sigma``, the draws of
-    :math:`\sigma` (numeric outcome); ``acc``, the share of accepted birth or death
-    proposals; ``off``, :math:`c`; ``fam``, ``lev``, ``ntree``, ``ndpost``, ``level``.
-    ``print()`` returns it invisibly.
+    :math:`\sigma` (numeric outcome); ``acc``, the share of accepted proposals;
+    ``off``, :math:`c`; ``fam``, ``lev``, ``ntree``, ``ndpost``, ``level``, ``moves``;
+    ``varcount``, the splits on each column in each kept draw, and ``vip``, the
+    variable inclusion proportions (each column's share of the splits, averaged over
+    the draws; Bleich, Kapelner, George and Jensen 2014); with ``keep = TRUE``, ``keep``,
+    the data and settings. With ``fam = "multinom"``: ``fit``, ``pred``, ``dtr`` and
+    ``dte`` are lists by class (of the class probabilities); ``prob``, the posterior
+    mean probabilities of the rows of ``x``; ``class``, the class of the largest;
+    ``off`` and ``acc`` of the :math:`K - 1` binary fits (``acc`` their mean); with
+    ``keep = TRUE``, ``sub``, those fits. ``predict()`` returns the summaries (a data
+    frame, or a list by class) or the draws at ``newx``. ``print()`` returns the object
+    invisibly.
 
     .. rdoc end
 
@@ -1180,6 +1266,25 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     .. rdoc begin
 
     From the R help page:
+
+    **Several classes**
+
+    With ``fam = "multinom"`` and classes :math:`1, \dots, K` (in the order of ``y``'s
+    levels) the model is the continuation-ratio probit model
+    :math:`P(y = k \mid y \ge k, x) = \Phi(f_k(x))`, :math:`k < K`, with independent BART priors
+    on :math:`f_1, \dots, f_{K-1}`. Its likelihood is the product of :math:`K - 1` binary
+    likelihoods, the :math:`k`-th over the rows with :math:`y \ge k`, so the posterior is
+    that of :math:`K - 1` independent binary BART fits (as ``BART::mbart()`` does), run
+    with seeds ``seed``, ``seed + 1``, .... Draw :math:`d` of the class probabilities is
+
+    .. math::
+
+       p_k = q_k \prod_{j < k} (1 - q_j), \quad p_K = \prod_{j < K} (1 - q_j)
+
+    with :math:`q_j` draw :math:`d` of :math:`\Phi(f_j(x))`; the summaries are those of
+    these draws, and ``class`` the class of largest posterior mean probability. The
+    order of the classes matters (it is part of the model); a different order is a
+    different prior.
 
     **Setting, notation, model and prior**
 
@@ -1236,16 +1341,35 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     estimates of posterior quantities: run longer chains, or several seeds, to judge
     their error; no convergence diagnostic is computed. The intervals are credible
     intervals under the prior above; with few trees, or ``power`` small, the prior
-    matters. Tested: with one tree that cannot split the chain reproduces the exact
-    posterior mean of the conjugate model (numeric and probit); with no information in
-    the data the trees follow the prior. Not done: no change or swap moves (birth and
-    death only, as the 'BART' package), no stored trees and so no ``predict()`` (give
-    ``newx`` at the fit), no variable selection prior, no missing values, numeric
-    columns only. The defaults are those of Chipman et al. (2010) except ``sigest``,
-    whose default in 'BART' and 'dbarts' is the residual standard deviation of a linear
-    regression; no BART package was installed to compare with.
+    matters. Prediction at new rows after the fit: with ``keep = TRUE`` the data and
+    settings are kept, and ``predict()`` runs the same chain again (same seed) with the
+    new rows; the chain does not depend on ``newx`` (cut points come from ``x``, and
+    forecasting draws nothing), so the draws at the new rows are exactly those that
+    stored trees would give, at the cost of a second run. Tested: with one tree that
+    cannot split the chain reproduces the exact posterior mean of the conjugate model
+    (numeric and probit); with no information in the data the trees follow the prior.
+    With ``moves = "all"`` a change proposal draws an internal node uniformly and a new
+    rule from the columns and cuts open to it; a swap exchanges the rules of an
+    internal node and an internal child; each is accepted by Metropolis-Hastings with
+    the integrated likelihood of the leaves and the prior of the rules below the node
+    (a rule out of its range, or an empty leaf, rejects), so the chain keeps the same
+    posterior and mixes better among the split variables. Not done: no stored trees
+    (``predict()`` reruns the chain), no variable selection prior, no missing values,
+    numeric columns only. The defaults are those of Chipman et al. (2010) except
+    ``sigest``, whose default in 'BART' and 'dbarts' is the residual standard deviation
+    of a linear regression; no BART package was installed to compare with.
 
     **References**
+
+    Chipman, H. A., George, E. I. and McCulloch, R. E. (1998). Bayesian CART model
+    search. *Journal of the American Statistical Association*, 93(443), 935-948.
+    `https://doi.org/10.1080/01621459.1998.10473750
+    <https://doi.org/10.1080/01621459.1998.10473750>`__
+
+    Bleich, J., Kapelner, A., George, E. I. and Jensen, S. T. (2014). Variable
+    selection for BART: an application to gene regulation. *The Annals of Applied
+    Statistics*, 8(3), 1750-1781. `https://doi.org/10.1214/14-AOAS755
+    <https://doi.org/10.1214/14-AOAS755>`__
 
     Chipman, H. A., George, E. I. and McCulloch, R. E. (2010). BART: Bayesian additive
     regression trees. *The Annals of Applied Statistics*, 4(1), 266-298.

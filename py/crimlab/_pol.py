@@ -63,6 +63,15 @@ def clrsmp(clra: Vec, reca: Vec, clrb: Vec, recb: Vec) -> Record:
     with midpoint weights, not the natural direct and indirect effects of a causal
     model: for those, see ``medpth()``.
 
+    **Notation and algorithm.** Types :math:`k = 1, \\dots, K` with cleared counts
+    :math:`c_{Ak}`, :math:`c_{Bk}` and recorded counts :math:`n_{Ak}`, :math:`n_{Bk}`:
+    :math:`r_{Ak} = c_{Ak} / n_{Ak}`, :math:`w_{Ak} = n_{Ak} / \\sum_l n_{Al}`,
+    :math:`R_A = \\sum_k c_{Ak} / \\sum_k n_{Ak} = \\sum_k w_{Ak} r_{Ak}`, likewise for B. ``up``
+    and ``down`` count the types with :math:`r_{Bk} > r_{Ak}` and :math:`r_{Bk} < r_{Ak}`.
+    Closed form, one pass; nothing is estimated, so the parts carry no sampling error.
+    The split assumes the same types in both periods; a type absent from one cannot
+    enter.
+
     A clearance rate counts what the police recorded as cleared; a rise can come from
     changes in recording or charging practice as well as from more cases solved.
 
@@ -132,6 +141,12 @@ def expbnd(y: Vec, m: Vec, gamma: float, ref: Any = 1) -> Table:
     Notes
     -----
 
+    Notation: groups :math:`g` with counts :math:`y_g`, proxies :math:`m_g` and unknown
+    true exposures :math:`e_g` with :math:`m_g / \\gamma \\le e_g \\le \\gamma m_g` (the
+    assumption, one :math:`\\gamma` for all groups); :math:`\\mathrm{rate}_g = y_g / e_g`.
+    The bounds are closed forms (the extremes of a ratio of monotone terms), sharp, and
+    computed in one pass.
+
     Errors: a count or proxy not above 0, ``gamma`` below 1, a ``ref`` that names no
     group, inputs that do not match.
 
@@ -180,6 +195,14 @@ def misrd(r1: float, r0: float, prev: float, se: float, sp: float) -> Vector:
 
     Notes
     -----
+
+    Notation: :math:`G \\in \\{0, 1\\}` the true group, :math:`\\tilde G` the recorded one,
+    :math:`Y` the outcome; :math:`p = P(G = 1)`, :math:`r_g = P(Y = 1 \\mid G = g)`,
+    :math:`\\mathrm{se} = P(\\tilde G = 1 \\mid G = 1)`, :math:`\\mathrm{sp} = P(\\tilde G = 0 \\mid G = 0)`,
+    and :math:`m_g = P(Y = 1 \\mid \\tilde G = g)`, with
+    :math:`m_0 = (p (1 - \\mathrm{se}) r_1 + (1 - p) \\mathrm{sp}\\, r_0) / d_0`. The assumption is
+    nondifferential misclassification: :math:`\\tilde G` independent of :math:`Y` given
+    :math:`G`. Closed form; ``factor`` is ``NaN`` when ``true`` is 0.
 
     Errors: a risk, ``se`` or ``sp`` outside 0 to 1, ``prev`` not strictly between 0
     and 1, rates that leave a recorded group empty.
@@ -230,6 +253,13 @@ def rtmhs(x1: Vec, x2: Vec, cut: float, w: Vec | None = None) -> Vector:
 
     Notes
     -----
+
+    Notation: places :math:`i` with counts :math:`x_{1i}`, :math:`x_{2i}` and weights
+    :math:`w_i` (1 without ``w``); ``nsel`` :math:`= \\sum_{x_{1i} > c} w_i`, ``mirror``
+    :math:`= \\sum_{x_{2i} > c} w_i (x_{1i} - x_{2i}) / \\sum_{x_{2i} > c} w_i`, ``excess`` :math:`=`
+    ``change`` :math:`-` ``sym``. The assumption behind "never positive" is
+    exchangeability of the two periods (no trend, no treatment); the statistics are
+    closed forms with no variance. One pass.
 
     Errors: non-finite counts or cut, a negative weight, lengths or names that do not
     match, no place with weight above the cut.
