@@ -3980,7 +3980,7 @@ kr <- c("vote", "class", "margin", "noob", "conf", "err", "imp", "pred", "pvote"
 kg <- c("f0", "fit", "pred", "dev", "cvtab", "cvpath", "ntree", "shr", "nsplit", "fam", "lev", "infl", "mdl")
 ks <- c("dec", "class", "pred", "sv", "coef", "rho", "obj", "iter", "conv", "conf", "mdl")
 km <- c("fit", "pred", "wts", "value", "iter", "conv", "mdl")
-kb <- c("fit", "pred", "sigma", "acc", "off")
+kb <- c("fit", "pred", "sigma", "acc", "off", "moves", "varcount", "vip")
 set.seed(41)
 tx <- matrix(round(rnorm(80 * 3), 3), 80)
 tc <- ifelse(tx[, 1] - tx[, 2] + rnorm(80, sd = 0.5) > 0, "fail", "none")

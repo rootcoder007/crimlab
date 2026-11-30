@@ -1396,7 +1396,7 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     ... [1.3, 0.6], [-0.2, 0.1], [0.7, -0.9]], y=[1.1, 0.2, -0.4, 0.9, -1.0, 1.5, 0.0,
     ... 0.3], ntree=5, ndpost=20, nskip=10)
     >>> list(r)
-    ['fit', 'pred', 'sigma', 'acc', 'off']
+    ['fit', 'pred', 'sigma', 'acc', 'off', 'moves', 'varcount', 'vip']
     """
     return jcall("bartfx", x=x, y=y, fam=fam, w=w, ntree=ntree, ndpost=ndpost, nskip=nskip,
                  base=base, power=power, k=k, nu=nu, q=q, sigest=sigest, numcut=numcut,
