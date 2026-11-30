@@ -82,6 +82,24 @@
 #' understate the uncertainty. `extrap` flags case scores outside the range
 #' of the calibration scores, where every method extrapolates.
 #'
+#' @section Common-source and specific-source scores:
+#' The function estimates the score densities from whatever calibration
+#' pairs it is given, so the propositions it addresses are set by how
+#' `same` and `diff` were sampled (Neumann et al. 2021, sec. 13.4.2).
+#' Common source: `same` from one trace and one control of each of many
+#' random individuals, `diff` from traces and controls of random pairs of
+#' individuals; the result is \eqn{f(\delta \mid H_0^{CS}) / f(\delta \mid
+#' H_1^{CS})}{f(delta | H0) / f(delta | H1)} (their equation 13.6). It does
+#' not depend on the donor of the control and takes no account of the
+#' rarity of the trace's features. Specific source (suspect-centred,
+#' conditioned on the control \eqn{e_s}{e_s}, equation 13.7): `same` from
+#' repeated traces of the suspect compared with the suspect's control,
+#' `diff` from traces of individuals of the relevant population compared
+#' with that same control. The second is not coherent when two suspects
+#' are compared in turn (equation 13.10). Neither is the likelihood ratio
+#' of the features themselves. There is no option for the scenario: the
+#' estimator is the same, and an option would only label the data.
+#'
 #' @param x The case scores: finite numbers.
 #' @param same,diff Calibration scores of same-source and different-source
 #'   pairs: finite numbers, at least two each.
@@ -105,7 +123,11 @@
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
 #'   (2021). An introduction to firearms examination for researchers in
 #'   statistics. In the same handbook, chapter 16, section 16.6.
-#' @seealso [lrcal()], [cllr()], [lrperf()].
+#'
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   support for conclusions in fingerprint examinations. In the same
+#'   handbook, chapter 13, section 13.4.2.
+#' @seealso [lrcal()], [cllr()], [lrperf()], [frstat()], [detcrv()].
 #' @examples
 #' set.seed(1)
 #' s <- rnorm(40, 1)
