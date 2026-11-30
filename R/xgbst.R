@@ -9,8 +9,7 @@
 #' and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2020, ch.
 #' 12).
 #'
-#' @param x The predictors: a numeric matrix (or data frame of numeric
-#'   columns), no missing values.
+#' @inheritParams svmkr
 #' @param y The outcome: numbers (`"gaussian"`), 0/1 (`"binomial"`),
 #'   counts (`"poisson"`) or classes (`"multinom"`: a factor, text or
 #'   values).
@@ -24,7 +23,8 @@
 #' @param minchild The least sum of hessians in a child: from 0.
 #' @param subsample,colsample The shares of rows (drawn without
 #'   replacement for each tree) and of columns (for each tree): in (0, 1].
-#' @param newx `NULL`, or rows to forecast, with the columns of `x`.
+#' @param newx `NULL`, or rows to forecast, with the columns of `x`, for
+#'   `xgbst()`.
 #' @param seed The seed of the subsamples: the core's generator draws them
 #'   as R's `sample.int()` draws after `set.seed(seed)`, so R, the command
 #'   line and Python give the same trees (R's own stream is not touched).
@@ -32,9 +32,9 @@
 #'   `plot()` is one too).
 #' @param type For `predict()`: `"response"` (means, probabilities;
 #'   for classes a matrix) or `"link"`.
-#' @param digits Significant digits printed.
+#' @inheritParams cnfprd
 #' @param main Title of the plot.
-#' @param ... Not used.
+#' @param ... Not used by `xgbst()`.
 #' @section Estimator:
 #' The score \eqn{F(x)} (one per class for `"multinom"`) starts at the
 #' constant minimising the loss (the mean, the logit of the share, the
@@ -151,18 +151,6 @@ xgbst <- function(x, y, fam = c("gaussian", "binomial", "poisson",
   .xgbst2(fam, o)
 }
 
-#' xgbst() from here on, split off to keep it short.
-#' @noRd
-.xgbst2 <- function(fam, o) {
-  if (fam == "multinom") {
-    colnames(o$fit) <- o$lev
-    o$class <- factor(o$class, o$lev)
-    if (!is.null(o$pred)) colnames(o$pred) <- o$lev
-  }
-  class(o) <- "xgbst"
-  o
-}
-
 #' @rdname xgbst
 #' @export
 predict.xgbst <- function(object, newx, type = c("response", "link"),
@@ -196,4 +184,16 @@ plot.xgbst <- function(x, main = NULL, ...) {
         "Round", "Mean loss")
   graphics::lines(r, x$loss)
   invisible(x)
+}
+
+#' xgbst() from here on, split off to keep it short.
+#' @noRd
+.xgbst2 <- function(fam, o) {
+  if (fam == "multinom") {
+    colnames(o$fit) <- o$lev
+    o$class <- factor(o$class, o$lev)
+    if (!is.null(o$pred)) colnames(o$pred) <- o$lev
+  }
+  class(o) <- "xgbst"
+  o
 }

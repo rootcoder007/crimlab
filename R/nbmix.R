@@ -101,7 +101,7 @@
 #' `expo` not positive; `level` outside (0, 1); an information matrix
 #' that is not positive definite at the fit.
 #'
-#' @param y The counts: whole numbers from 0, not all 0.
+#' @inheritParams cmpreg
 #' @param x `NULL` (intercepts only) or the covariates: a numeric vector,
 #'   matrix or data frame, one row per count; an intercept is added.
 #' @param k The number of components \eqn{K}: a whole number from 2.
@@ -110,8 +110,6 @@
 #'   quantile start alone) to 1000.
 #' @param seed The seed of the random starts: a whole number from 0 to
 #'   \eqn{2^{31} - 1}; the caller's random-number state is left as it was.
-#' @param level The level of the intervals.
-#' @param maxit The most BFGS steps: a whole number from 1.
 #' @return A list of class `nbmix`: `coef` (`comp`, `term`, `est`, `se`,
 #'   `z`, `p`, `lo`, `hi`), `w` (`comp`, `est`, `se`, `lo`, `hi`),
 #'   `theta` (`comp`, `est`, `se`, `lo`, `hi`), `post` (an n by K matrix of
@@ -180,6 +178,24 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
   r
 }
 
+#' @export
+print.nbmix <- function(x, ...) {
+  cat("nbmix: mixture of", x$k, "negative binomial regressions,", x$n,
+      "counts; log-likelihood", format(x$loglik, digits = 6), "AIC",
+      format(x$aic, digits = 6), "BIC", format(x$bic, digits = 6), "\n")
+  cat("weights:\n")
+  print(format(x$w, digits = 4), row.names = FALSE)
+  cat("theta (inverse dispersion):\n")
+  print(format(x$theta, digits = 4), row.names = FALSE)
+  print(format(x$coef, digits = 4), row.names = FALSE)
+  st <- x$starts[is.finite(x$starts)]
+  cat("starts:", length(x$starts), "; within 0.01 of the best:",
+      sum(st > x$loglik - 0.01), "; log-likelihoods from",
+      format(min(st), digits = 6), "to", format(max(st), digits = 6), "\n")
+  if (!x$conv) cat("note: the optimiser did not converge\n")
+  invisible(x)
+}
+
 #' The result list of nbmix() from the fit of the core, its components
 #' already ordered by intercept.
 #' @noRd
@@ -217,22 +233,4 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
     loglik = ll, aic = -2 * ll + 2 * q, bic = -2 * ll + q * log(n),
     npar = q, n = n, k = k, conv = o$conv, iter = o$iter, level = lv
   ), class = "nbmix")
-}
-
-#' @export
-print.nbmix <- function(x, ...) {
-  cat("nbmix: mixture of", x$k, "negative binomial regressions,", x$n,
-      "counts; log-likelihood", format(x$loglik, digits = 6), "AIC",
-      format(x$aic, digits = 6), "BIC", format(x$bic, digits = 6), "\n")
-  cat("weights:\n")
-  print(format(x$w, digits = 4), row.names = FALSE)
-  cat("theta (inverse dispersion):\n")
-  print(format(x$theta, digits = 4), row.names = FALSE)
-  print(format(x$coef, digits = 4), row.names = FALSE)
-  st <- x$starts[is.finite(x$starts)]
-  cat("starts:", length(x$starts), "; within 0.01 of the best:",
-      sum(st > x$loglik - 0.01), "; log-likelihoods from",
-      format(min(st), digits = 6), "to", format(max(st), digits = 6), "\n")
-  if (!x$conv) cat("note: the optimiser did not converge\n")
-  invisible(x)
 }

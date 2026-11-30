@@ -23,10 +23,10 @@
 #' @param ynew `NULL`, or the outcomes of the new rows, for the
 #'   calibration before and after on them.
 #' @param x A `rcalib` object.
-#' @param digits Significant digits printed.
+#' @inheritParams cnfprd
 #' @param bins The number of equal-count bins of the reliability diagram.
-#' @param main,col,pal Title, colours and palette of the plot.
-#' @param ... Not used.
+#' @param main,col,pal Title, colours and palette of the plot, for `rcalib()`.
+#' @inheritParams adlas
 #' @section Notation:
 #' Calibration rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with score
 #' \eqn{s_i}, outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}} and weight
@@ -187,6 +187,57 @@ rcalib <- function(score, y, newscore = NULL,
   .rcalib2(score, y, newscore, w, ynew, fn, s, ns, r)
 }
 
+#' @rdname rcalib
+#' @param object A `rcalib` object.
+#' @export
+predict.rcalib <- function(object, newscore, ...) {
+  fn <- "predict.rcalib"
+  v <- as.numeric(.cknum(newscore, "newscore", fn, scalar = FALSE))
+  p01 <- object$method == "beta" ||
+    (object$method == "platt" && object$link == "logit")
+  if (p01 && any(v <= 0 | v >= 1)) {
+    .ckstop(fn, "`newscore` must be strictly between 0 and 1 for this method")
+  }
+  .rcmap(object, v)
+}
+
+#' @rdname rcalib
+#' @export
+print.rcalib <- function(x, digits = 4L, ...) {
+  cat("Recalibration by", switch(x$method, platt = "logistic (Platt) scaling",
+                                 isotonic = "isotonic regression",
+                                 beta = "beta calibration"),
+      "of", length(x$score), "rows\n")
+  if (!is.null(x$coef)) print(x$coef, digits = digits)
+  if (!is.null(x$knots)) cat(nrow(x$knots), "steps\n")
+  print(x$fit, digits = digits, row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname rcalib
+#' @export
+plot.rcalib <- function(x, bins = 10, main = NULL, col = NULL, pal = NULL,
+                        ...) {
+  .pck(x, "rcalib", c("score", "y", "prob"))
+  bins <- .cknum(bins, "bins", "plot", min = 2, whole = TRUE)
+  cl <- .pcols(2L, col, pal)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  g <- ceiling(rank(x$score, ties.method = "first") * bins /
+                 length(x$score))
+  bf <- tapply(x$score, g, mean)
+  af <- tapply(x$prob, g, mean)
+  ob <- tapply(x$y, g, mean)
+  lim <- if (all(x$score >= 0 & x$score <= 1)) c(0, 1) else .prange(bf, ob)
+  .pfrm(lim, c(0, 1), .pmain(main, "Reliability before and after"),
+        "Mean forecast in the bin", "Observed rate")
+  graphics::abline(0, 1, lty = 2, col = "#636363")
+  graphics::lines(bf, ob, type = "b", pch = 1, col = cl[1L])
+  graphics::lines(af, ob, type = "b", pch = 19, col = cl[2L])
+  .pkey("topleft", c("score", "recalibrated"), cl, lty = 1, pch = c(1, 19))
+  invisible(x)
+}
+
 #' rcalib() from here on, split off to keep it short.
 #' @noRd
 .rcalib2 <- function(score, y, newscore, w, ynew, fn, s, ns, r) {
@@ -221,7 +272,7 @@ rcalib <- function(score, y, newscore = NULL,
   f <- suppressWarnings(stats::glm.fit(
     X, y, weights = w, family = stats::binomial(),
     control = list(epsilon = 1e-10, maxit = 100)))
-  if (!f$converged || any(!is.finite(f$coefficients)) ||
+  if (!f$converged || !all(is.finite(f$coefficients)) ||
         max(abs(f$linear.predictors)) > 30) {
     return(NULL)
   }
@@ -324,55 +375,4 @@ rcalib <- function(score, y, newscore = NULL,
                NA_real_
              },
              cint = ci[1L], cslope = ci[2L], stringsAsFactors = FALSE)
-}
-
-#' @rdname rcalib
-#' @param object A `rcalib` object.
-#' @export
-predict.rcalib <- function(object, newscore, ...) {
-  fn <- "predict.rcalib"
-  v <- as.numeric(.cknum(newscore, "newscore", fn, scalar = FALSE))
-  p01 <- object$method == "beta" ||
-    (object$method == "platt" && object$link == "logit")
-  if (p01 && any(v <= 0 | v >= 1)) {
-    .ckstop(fn, "`newscore` must be strictly between 0 and 1 for this method")
-  }
-  .rcmap(object, v)
-}
-
-#' @rdname rcalib
-#' @export
-print.rcalib <- function(x, digits = 4L, ...) {
-  cat("Recalibration by", switch(x$method, platt = "logistic (Platt) scaling",
-                                 isotonic = "isotonic regression",
-                                 beta = "beta calibration"),
-      "of", length(x$score), "rows\n")
-  if (!is.null(x$coef)) print(x$coef, digits = digits)
-  if (!is.null(x$knots)) cat(nrow(x$knots), "steps\n")
-  print(x$fit, digits = digits, row.names = FALSE)
-  invisible(x)
-}
-
-#' @rdname rcalib
-#' @export
-plot.rcalib <- function(x, bins = 10, main = NULL, col = NULL, pal = NULL,
-                        ...) {
-  .pck(x, "rcalib", c("score", "y", "prob"))
-  bins <- .cknum(bins, "bins", "plot", min = 2, whole = TRUE)
-  cl <- .pcols(2L, col, pal)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  g <- ceiling(rank(x$score, ties.method = "first") * bins /
-                 length(x$score))
-  bf <- tapply(x$score, g, mean)
-  af <- tapply(x$prob, g, mean)
-  ob <- tapply(x$y, g, mean)
-  lim <- if (all(x$score >= 0 & x$score <= 1)) c(0, 1) else .prange(bf, ob)
-  .pfrm(lim, c(0, 1), .pmain(main, "Reliability before and after"),
-        "Mean forecast in the bin", "Observed rate")
-  graphics::abline(0, 1, lty = 2, col = "#636363")
-  graphics::lines(bf, ob, type = "b", pch = 1, col = cl[1L])
-  graphics::lines(af, ob, type = "b", pch = 19, col = cl[2L])
-  .pkey("topleft", c("score", "recalibrated"), cl, lty = 1, pch = c(1, 19))
-  invisible(x)
 }

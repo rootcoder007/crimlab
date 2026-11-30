@@ -362,11 +362,7 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
             shr = shr, nsplit = as.integer(nsplit), fam = fam,
             alpha = alpha, lev = a$lev,
             infl = .bstinf(r$infl, xi$nm), xi = xi[-1L],
-            mdl = c(.lrhead("sgbst", xi$nm),
-                    list(ncat = as.integer(xi$ncat),
-                         xlev = lapply(xi$lev, as.character), fam = fam,
-                         lev = if (is.null(a$lev)) character(0) else a$lev,
-                         f0 = r$f0, ntree = as.integer(ctl[1L])), r$mdl))
+            mdl = .bstmdl(xi, fam, a$lev, r, ctl[1L]))
   class(o) <- "sgbst"
   o$pred <- .bstprd(o, newx, "response", o$ntree)
   o
@@ -556,4 +552,14 @@ plot.sgbst <- function(x, ...) {
   }
   e <- exp(fm - apply(fm, 1L, max))
   e / rowSums(e)
+}
+
+#' The kept model of sgbst() ("crimlab model"): the head, the columns'
+#' categories, the family, the classes, f0, the trees.
+#' @noRd
+.bstmdl <- function(xi, fam, lev, r, ntree) {
+  c(.lrhead("sgbst", xi$nm),
+    list(ncat = as.integer(xi$ncat), xlev = lapply(xi$lev, as.character),
+         fam = fam, lev = if (is.null(lev)) character(0) else lev,
+         f0 = r$f0, ntree = as.integer(ntree)), r$mdl)
 }

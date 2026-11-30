@@ -25,10 +25,10 @@
 #' @param rang,seed The range and seed of the starting weights.
 #' @param maxit,reltol The iterations and relative tolerance of the BFGS
 #'   of [stats::optim()] (the core's copy of it).
-#' @param newx `NULL`, or rows to forecast.
+#' @param newx `NULL`, or rows to forecast, for `dnnfit()`.
 #' @param object A `dnnfit` object (for `predict()`).
-#' @param digits Significant digits printed.
-#' @param ... Not used.
+#' @inheritParams cnfprd
+#' @inheritParams adlas
 #' @section Model and estimator:
 #' With \eqn{a^{(0)} = x}, hidden layers \eqn{a^{(l)} = \sigma(W_l^\top
 #' [1, a^{(l-1)}])}{a_l = s(W_l' [1, a_(l-1)])} for \eqn{l = 1, \dots,
@@ -133,6 +133,23 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
   .dnnfit2(fam, maxit, args, r, o)
 }
 
+#' @rdname dnnfit
+#' @export
+predict.dnnfit <- function(object, newx, ...) {
+  .dnnm(.lr2p(object$port, .lrnnew(newx, object$xi, "predict.dnnfit")),
+        object$lev)
+}
+
+#' @rdname dnnfit
+#' @export
+print.dnnfit <- function(x, digits = 4L, ...) {
+  cat("Neural network, hidden layers of ", toString(x$size), " units (",
+      x$act, "), ", x$fam, ", decay ", format(x$decay), ": objective ",
+      format(x$value, digits = digits), " after ", x$iter, " gradients",
+      if (!x$conv) " (no convergence)", "\n", sep = "")
+  invisible(x)
+}
+
 #' dnnfit() from here on, split off to keep it short.
 #' @noRd
 .dnnfit2 <- function(fam, maxit, args, r, o) {
@@ -150,21 +167,4 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
 .dnnm <- function(P, lev) {
   if (is.matrix(P)) dimnames(P) <- list(NULL, lev)
   P
-}
-
-#' @rdname dnnfit
-#' @export
-predict.dnnfit <- function(object, newx, ...) {
-  .dnnm(.lr2p(object$port, .lrnnew(newx, object$xi, "predict.dnnfit")),
-        object$lev)
-}
-
-#' @rdname dnnfit
-#' @export
-print.dnnfit <- function(x, digits = 4L, ...) {
-  cat("Neural network, hidden layers of ", toString(x$size), " units (",
-      x$act, "), ", x$fam, ", decay ", format(x$decay), ": objective ",
-      format(x$value, digits = digits), " after ", x$iter, " gradients",
-      if (!x$conv) " (no convergence)", "\n", sep = "")
-  invisible(x)
 }

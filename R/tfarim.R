@@ -137,6 +137,49 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   .tfarim2(y, tf, order, mean, xnew, level, fn, n, xm)
 }
 
+#' @export
+print.tfarim <- function(x, ...) {
+  o <- x$order
+  cat("tfarim: transfer-function model with ARIMA(", o[1], ",", o[2], ",",
+      o[3], ") noise, ", nrow(x$tf), " input", if (nrow(x$tf) != 1) "s",
+      "; sigma2 = ", format(x$sigma2, digits = 4), " on ", x$n,
+      " residuals\n", sep = "")
+  print(format(x$coef, digits = 4), row.names = FALSE)
+  if (!is.null(x$fc)) print(format(x$fc, digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname tfarim
+#' @param pal A palette name for the colours, for `plot.tfarim()`.
+#' @param main The title (default a description), for `plot.tfarim()`.
+#' @param ... Graphical parameters passed to `plot()`, for `plot.tfarim()`.
+#' @param col Colours: the series, the fit, then one per input effect.
+#' @details `plot()` draws the series with the fitted values and, below,
+#'   the estimated effect path of each input (the dynamic response to an
+#'   intervention); it returns the effect matrix.
+#' @export
+plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "tfarim", c("y", "eff"))
+  fn <- "tfarim"
+  k <- ncol(x$eff)
+  cl <- .pcols(2L + k, col, pal, fn)
+  op <- .ppanels(if (k) 2L else 1L)
+  on.exit(graphics::par(op), add = TRUE)
+  n <- length(x$y)
+  graphics::plot(seq_len(n), x$y, type = "l", col = cl[1], xlab = "Time",
+                 ylab = "Value", ...)
+  graphics::lines(seq_len(n), x$fit, col = cl[2], lty = 2)
+  graphics::title(main = .pmain(main, "Transfer-function model", fn),
+                  font.main = 2, cex.main = 1.05)
+  if (k) {
+    graphics::matplot(seq_len(n), x$eff, type = "l", lty = 1,
+                      col = cl[2 + seq_len(k)], xlab = "Time",
+                      ylab = "Effect of the input")
+    graphics::abline(h = 0, lty = 3)
+  }
+  invisible(x$eff)
+}
+
 #' tfarim() from here on, split off to keep it short.
 #' @noRd
 .tfarim2 <- function(y, tf, order, mean, xnew, level, fn, n, xm) {
@@ -287,47 +330,4 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   zq <- stats::qnorm(0.5 + level / 2)
   data.frame(h = seq_len(h), mean = mn, se = se, lo = mn - zq * se,
              hi = mn + zq * se)
-}
-
-#' @export
-print.tfarim <- function(x, ...) {
-  o <- x$order
-  cat("tfarim: transfer-function model with ARIMA(", o[1], ",", o[2], ",",
-      o[3], ") noise, ", nrow(x$tf), " input", if (nrow(x$tf) != 1) "s",
-      "; sigma2 = ", format(x$sigma2, digits = 4), " on ", x$n,
-      " residuals\n", sep = "")
-  print(format(x$coef, digits = 4), row.names = FALSE)
-  if (!is.null(x$fc)) print(format(x$fc, digits = 4), row.names = FALSE)
-  invisible(x)
-}
-
-#' @rdname tfarim
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default a description).
-#' @param col Colours: the series, the fit, then one per input effect.
-#' @param pal A palette name for the colours.
-#' @details `plot()` draws the series with the fitted values and, below,
-#'   the estimated effect path of each input (the dynamic response to an
-#'   intervention); it returns the effect matrix.
-#' @export
-plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "tfarim", c("y", "eff"))
-  fn <- "tfarim"
-  k <- ncol(x$eff)
-  cl <- .pcols(2L + k, col, pal, fn)
-  op <- .ppanels(if (k) 2L else 1L)
-  on.exit(graphics::par(op), add = TRUE)
-  n <- length(x$y)
-  graphics::plot(seq_len(n), x$y, type = "l", col = cl[1], xlab = "Time",
-                 ylab = "Value", ...)
-  graphics::lines(seq_len(n), x$fit, col = cl[2], lty = 2)
-  graphics::title(main = .pmain(main, "Transfer-function model", fn),
-                  font.main = 2, cex.main = 1.05)
-  if (k) {
-    graphics::matplot(seq_len(n), x$eff, type = "l", lty = 1,
-                      col = cl[2 + seq_len(k)], xlab = "Time",
-                      ylab = "Effect of the input")
-    graphics::abline(h = 0, lty = 3)
-  }
-  invisible(x$eff)
 }

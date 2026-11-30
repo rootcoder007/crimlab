@@ -79,9 +79,7 @@
 #' @param pre `NULL`, the name of a user's preset (see [opspre()]) or a
 #'   named list of values: the values are used for the arguments the call
 #'   does not give.
-#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
-#' @param presets `NULL`, or presets for this call only: a named list of
-#'   named lists of values (see [opsreg()]).
+#' @inheritParams erlstf
 #' @return A list of class `rotcov`: `cov`, the officers on duty in each
 #'   of the \eqn{24H} hours; `hod`, a data frame by hour of day (`hour`,
 #'   `min`, `mean`, `max`); `how`, the mean cover by hour of week (168
@@ -123,7 +121,7 @@ rotcov <- function(pat = NULL, len = 12, start = 7, off = 0, size = 1,
   if (any(n %% k != 0)) {
     .ckstop(fn, paste("`start`, `off` and `size` must have lengths that",
                       "recycle to a common length (%s)"),
-            paste(k, collapse = ", "))
+            toString(k))
   }
   l <- lapply(l, rep_len, n)
   cl <- length(p)
@@ -144,22 +142,6 @@ rotcov <- function(pat = NULL, len = 12, start = 7, off = 0, size = 1,
   r <- list(cov = cov, hod = hod, how = how, pat = p, days = hd,
             wkh = len * sum(p) / cl * 7, nsq = cl / sum(p) * 24 / len)
   .rotcov2(need, fn, hd, nh, cov, r)
-}
-
-#' rotcov() from here on, split off to keep it short.
-#' @noRd
-.rotcov2 <- function(need, fn, hd, nh, cov, r) {
-  if (!is.null(need)) {
-    nd <- .cknum(need, "need", fn, scalar = FALSE, min = 0)
-    if (!length(nd) %in% c(1L, 24L, 168L)) {
-      .ckstop(fn, "`need` must have 1, 24 or 168 values, not %d",
-              length(nd))
-    }
-    rq <- rep_len(as.vector(nd), nh)
-    r$short <- sum(pmax(rq - cov, 0)) / (hd / 7)
-    r$surp <- sum(pmax(cov - rq, 0)) / (hd / 7)
-  }
-  structure(r, class = "rotcov")
 }
 
 #' @export
@@ -200,3 +182,19 @@ print.rotcov <- function(x, ...) {
 #' Greatest common divisor of two whole numbers.
 #' @noRd
 .rotgcd <- function(a, b) if (b == 0) a else .rotgcd(b, a %% b)
+
+#' rotcov() from here on, split off to keep it short.
+#' @noRd
+.rotcov2 <- function(need, fn, hd, nh, cov, r) {
+  if (!is.null(need)) {
+    nd <- .cknum(need, "need", fn, scalar = FALSE, min = 0)
+    if (!length(nd) %in% c(1L, 24L, 168L)) {
+      .ckstop(fn, "`need` must have 1, 24 or 168 values, not %d",
+              length(nd))
+    }
+    rq <- rep_len(as.vector(nd), nh)
+    r$short <- sum(pmax(rq - cov, 0)) / (hd / 7)
+    r$surp <- sum(pmax(cov - rq, 0)) / (hd / 7)
+  }
+  structure(r, class = "rotcov")
+}

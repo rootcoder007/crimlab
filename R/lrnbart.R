@@ -98,7 +98,7 @@
 #' linear regression; no BART package was installed to compare with.
 #'
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
-#'   columns), at least two rows, no missing values.
+#'   columns), at least two rows, no missing values, for `bartfx()`.
 #' @param y The outcome: numbers (`"gaussian"`), two classes
 #'   (`"binomial"`: a factor, its second level the class 1; or values,
 #'   sorted) or two or more classes (`"multinom"`, levels in the order of
@@ -122,7 +122,7 @@
 #' @param numcut The most cut points of a column.
 #' @param level The probability of the intervals.
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of
-#'   `x`.
+#'   `x`, for `bartfx()`.
 #' @param seed The seed of the chain: one whole number from 0 to
 #'   4294967295.
 #' @return An object of class `bartfx`, a list: `fit` and (with `newx`)
@@ -205,15 +205,7 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
            .cknum(ndpost, "ndpost", fn, min = 1, whole = TRUE),
            .cknum(nskip, "nskip", fn, min = 0, whole = TRUE),
            .cknum(numcut, "numcut", fn, min = 1, whole = TRUE))
-  par <- c(.cknum(base, "base", fn, min = 0, max = 1),
-           .cknum(power, "power", fn, min = 0),
-           .cknum(k, "k", fn, positive = TRUE),
-           .cknum(nu, "nu", fn, positive = TRUE),
-           .cknum(q, "q", fn, min = 0, max = 1), sigest,
-           if (moves == "all") c(0.4, 0.1) else c(0, 0))
-  if (par[1L] %in% c(0, 1) || par[5L] %in% c(0, 1)) {
-    .ckstop(fn, "`base` and `q` must be strictly between 0 and 1")
-  }
+  par <- .bartpar(base, power, k, nu, q, sigest, moves, fn)
   level <- .cknum(level, "level", fn, min = 0, max = 1)
   seed <- .lrnseed(seed, fn)
   if (!is.null(newx)) newx <- .lrnnew(newx, xi, fn)
@@ -240,22 +232,6 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
   o
 }
 
-#' The splits on each column per kept draw (draws by columns).
-#' @noRd
-.bartvc <- function(v, nm) {
-  dimnames(v) <- list(NULL, nm)
-  v
-}
-
-#' Variable inclusion proportions (Bleich et al. 2014): the mean over the
-#' kept draws of each column's share of the splits (0 for a draw of no
-#' split).
-#' @noRd
-.bartvp <- function(vc) {
-  s <- rowSums(vc)
-  colMeans(vc / ifelse(s > 0, s, 1))
-}
-
 #' @rdname bartfx
 #' @export
 print.bartfx <- function(x, digits = 4L, ...) {
@@ -277,4 +253,37 @@ print.bartfx <- function(x, digits = 4L, ...) {
   data.frame(est = colMeans(d), sd = apply(d, 2L, stats::sd),
              lo = apply(d, 2L, stats::quantile, a, names = FALSE),
              hi = apply(d, 2L, stats::quantile, 1 - a, names = FALSE))
+}
+
+#' The splits on each column per kept draw (draws by columns).
+#' @noRd
+.bartvc <- function(v, nm) {
+  dimnames(v) <- list(NULL, nm)
+  v
+}
+
+#' Variable inclusion proportions (Bleich et al. 2014): the mean over the
+#' kept draws of each column's share of the splits (0 for a draw of no
+#' split).
+#' @noRd
+.bartvp <- function(vc) {
+  s <- rowSums(vc)
+  colMeans(vc / ifelse(s > 0, s, 1))
+}
+
+#' The prior and move settings of bartfx() for the core: base, power, k,
+#' nu, q (base and q strictly between 0 and 1), sigma's estimate, and the
+#' change and swap shares of the moves.
+#' @noRd
+.bartpar <- function(base, power, k, nu, q, sigest, moves, fn) {
+  par <- c(.cknum(base, "base", fn, min = 0, max = 1),
+           .cknum(power, "power", fn, min = 0),
+           .cknum(k, "k", fn, positive = TRUE),
+           .cknum(nu, "nu", fn, positive = TRUE),
+           .cknum(q, "q", fn, min = 0, max = 1), sigest,
+           if (moves == "all") c(0.4, 0.1) else c(0, 0))
+  if (par[1L] %in% c(0, 1) || par[5L] %in% c(0, 1)) {
+    .ckstop(fn, "`base` and `q` must be strictly between 0 and 1")
+  }
+  par
 }

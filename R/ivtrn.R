@@ -125,6 +125,37 @@ ivtrn <- function(ubm, trn, r = 10, maxit = 10, md = TRUE, new = NULL,
                  maxit = maxit, md = md), class = "ivtrn")
 }
 
+#' @rdname ivtrn
+#' @param ... Ignored (print) or passed to [graphics::plot()] (plot), for
+#'   `print.ivtrn()`.
+#' @param x An `"ivtrn"` object.
+#' @export
+print.ivtrn <- function(x, ...) {
+  cat(sprintf(paste0("i-vectors of dimension %d from a UBM of %d components",
+                     " in %d dimensions\n"), x$r, length(x$ubm$w),
+              ncol(x$ubm$mu)))
+  cat(sprintf("%d training recordings, %d EM iterations%s%s\n",
+              nrow(x$iv), as.integer(x$maxit),
+              if (x$md) " with minimum divergence" else "",
+              if (is.null(x$new)) "" else
+                sprintf("; %d new recordings", nrow(x$new))))
+  invisible(x)
+}
+
+#' @rdname ivtrn
+#' @export
+plot.ivtrn <- function(x, ...) {
+  .pck(x, "ivtrn", "r")
+  if (x$r < 2L) {
+    graphics::stripchart(x$iv[, 1], xlab = "i-vector", ...)
+    return(invisible(x))
+  }
+  graphics::plot(x$iv[, 1:2], xlab = "dimension 1", ylab = "dimension 2",
+                 ...)
+  if (!is.null(x$new)) graphics::points(x$new[, 1:2], pch = 17)
+  invisible(x)
+}
+
 #' The UBM list of gmmubm(): w, mu, var, checked.
 #' @noRd
 .ivubm <- function(ubm, fn) {
@@ -164,34 +195,4 @@ ivtrn <- function(ubm, trn, r = 10, maxit = 10, md = TRUE, new = NULL,
   }
   X <- do.call(rbind, lapply(x, function(m) unname(m + 0)))
   list(X = X, off = as.double(c(0, cumsum(vapply(x, nrow, 1L)))))
-}
-
-#' @rdname ivtrn
-#' @param x An `"ivtrn"` object.
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot).
-#' @export
-print.ivtrn <- function(x, ...) {
-  cat(sprintf(paste0("i-vectors of dimension %d from a UBM of %d components",
-                     " in %d dimensions\n"), x$r, length(x$ubm$w),
-              ncol(x$ubm$mu)))
-  cat(sprintf("%d training recordings, %d EM iterations%s%s\n",
-              nrow(x$iv), as.integer(x$maxit),
-              if (x$md) " with minimum divergence" else "",
-              if (is.null(x$new)) "" else
-                sprintf("; %d new recordings", nrow(x$new))))
-  invisible(x)
-}
-
-#' @rdname ivtrn
-#' @export
-plot.ivtrn <- function(x, ...) {
-  .pck(x, "ivtrn", "r")
-  if (x$r < 2L) {
-    graphics::stripchart(x$iv[, 1], xlab = "i-vector", ...)
-    return(invisible(x))
-  }
-  graphics::plot(x$iv[, 1:2], xlab = "dimension 1", ylab = "dimension 2",
-                 ...)
-  if (!is.null(x$new)) graphics::points(x$new[, 1:2], pch = 17)
-  invisible(x)
 }

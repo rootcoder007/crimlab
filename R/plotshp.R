@@ -2,30 +2,6 @@
 # fits (Van Deun and Groenen 2005) and the line-of-sight ordering
 # (Rabinowitz 1976).
 
-# The stress of each start (their Figures 6-8 summarise these by box plot).
-.smxstarts <- function(x, main, col, pal, ...) {
-  if (is.null(x$starts)) {
-    stop("plot: `x` has one start; fit with `nstart` above 1.",
-         call. = FALSE)
-  }
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  graphics::boxplot(x$starts, col = .pcols(1L, col, pal), ylab = "Stress",
-                    main = .pmain(main, "Stress over random starts"), ...)
-  graphics::abline(h = min(x$starts), lty = 3)
-  invisible(x$starts)
-}
-
-# The fitted l_p ball in the coordinates of z.
-.shball <- function(x, k = 361) {
-  a <- seq(0, 2 * pi, length.out = k)
-  U <- cbind(cos(a), sin(a))
-  nr <- if (is.infinite(x$p)) apply(abs(U), 1, max) else
-    rowSums(abs(U)^x$p)^(1 / x$p)
-  V <- sweep(x$radius * U / nr, 2, x$x, "+")
-  t(x$T %*% (t(V) / x$w))
-}
-
 #' Plot a shape fit
 #'
 #' `which = "fit"` draws the points with the fitted circle, ellipse, square,
@@ -44,7 +20,7 @@
 #' @param x0 `NULL` or a supporting point: `"surface"` adds the majoriser.
 #' @param xlim,ylim `NULL` or the range of the grid of centres.
 #' @param ... Passed to the plotting frame.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams plot.losgeo
 #' @param col,pal Colours, as for the package's other plots.
 #' @return Invisibly, the shape outline (`"fit"`) or the grid and values
 #'   (the [srf3d()] geometry for `"contour"` and `"surface"`).
@@ -97,9 +73,13 @@ plot.shpfit <- function(x, z, which = c("fit", "contour", "surface"),
 #'
 #' @param x A [losord()] result.
 #' @param ... Passed to the plotting frame.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams plot.losgeo
 #' @param col,pal Colours, as for the package's other plots.
 #' @return Invisibly, `x`.
+#' @examples
+#' R <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
+#'            c(20, 60, 60, 60, 20))
+#' plot(losord(R))
 #' @export
 plot.losord <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   .pck(x, "losord", c("adequ", "shat", "dhat", "row"))
@@ -118,4 +98,28 @@ plot.losord <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
         "Rank by cumulative sum", "Rank by cumulative difference", ...)
   graphics::points(rs, rd, pch = 19, col = cl[1])
   invisible(x)
+}
+
+# The stress of each start (their Figures 6-8 summarise these by box plot).
+.smxstarts <- function(x, main, col, pal, ...) {
+  if (is.null(x$starts)) {
+    stop("plot: `x` has one start; fit with `nstart` above 1.",
+         call. = FALSE)
+  }
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::boxplot(x$starts, col = .pcols(1L, col, pal), ylab = "Stress",
+                    main = .pmain(main, "Stress over random starts"), ...)
+  graphics::abline(h = min(x$starts), lty = 3)
+  invisible(x$starts)
+}
+
+# The fitted l_p ball in the coordinates of z.
+.shball <- function(x, k = 361) {
+  a <- seq(0, 2 * pi, length.out = k)
+  U <- cbind(cos(a), sin(a))
+  nr <- if (is.infinite(x$p)) apply(abs(U), 1, max) else
+    rowSums(abs(U)^x$p)^(1 / x$p)
+  V <- sweep(x$radius * U / nr, 2, x$x, "+")
+  t(x$T %*% (t(V) / x$w))
 }

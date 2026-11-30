@@ -114,7 +114,7 @@
 #' @param ref The reference category: a label or a position.
 #' @param ndraw The Halton draws per unit \eqn{R}: a whole number from 10
 #'   to 10000.
-#' @param level The level of the intervals.
+#' @inheritParams cmpreg
 #' @param maxit The most BFGS steps of each fit: a whole number from 1.
 #' @return A list of class `mxlgt`: `coef` (`cat`, `term`, `type`
 #'   `"fixed"`, `"mean"` or `"sd"`, `dist`, `est`, `se`, `z`, `p`, `lo`,
@@ -161,6 +161,19 @@ mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
   if (anyNA(y) || !length(y)) .ckstop(fn, "`y` must have no missing values")
   f <- factor(y)
   .mxlgt2(x, rand, dist, ref, ndraw, level, maxit, fn, f)
+}
+
+#' @export
+print.mxlgt <- function(x, ...) {
+  cat("mxlgt: mixed logit,", x$n, "units,", x$ndraw,
+      "Halton draws; simulated log-likelihood",
+      format(x$loglik, digits = 6), "(multinomial logit",
+      format(x$llmnl, digits = 6), ")\n")
+  print(format(x$coef, digits = 4), row.names = FALSE)
+  cat("random coefficients:\n")
+  print(format(x$dstat, digits = 4), row.names = FALSE)
+  if (!x$conv) cat("note: the optimiser did not converge\n")
+  invisible(x)
 }
 
 #' mxlgt() from here on, split off to keep it short.
@@ -248,17 +261,4 @@ mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
     npar = q, prob = pr, cov = v, ndraw = rr, n = nrow(st$xm),
     conv = o$conv, iter = o$iter, level = lvl
   ), class = "mxlgt")
-}
-
-#' @export
-print.mxlgt <- function(x, ...) {
-  cat("mxlgt: mixed logit,", x$n, "units,", x$ndraw,
-      "Halton draws; simulated log-likelihood",
-      format(x$loglik, digits = 6), "(multinomial logit",
-      format(x$llmnl, digits = 6), ")\n")
-  print(format(x$coef, digits = 4), row.names = FALSE)
-  cat("random coefficients:\n")
-  print(format(x$dstat, digits = 4), row.names = FALSE)
-  if (!x$conv) cat("note: the optimiser did not converge\n")
-  invisible(x)
 }

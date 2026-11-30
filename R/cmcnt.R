@@ -147,6 +147,37 @@ cmcnt <- function(a, b, cell, ang = seq(-30, 30, by = 3), maxs = 10,
                  reg = reg, cell = cell, a = a), class = "cmcnt")
 }
 
+#' @rdname cmcnt
+#' @param ... Further graphical arguments, for `plot.cmcnt()`.
+#' @param x A `cmcnt` result.
+#' @param main,col,pal The title, the colour of the CMC cells, and the
+#'   palette of the surface.
+#' @export
+plot.cmcnt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "cmcnt", c("cells", "a", "cell"))
+  a <- x$a
+  cl <- .pcols(1L, col, NULL)
+  sh <- blpal(.palnm(if (is.null(pal)) "sequential" else pal, "plot"), 9L)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  # rows of the matrix run down the picture, as an image is read
+  graphics::image(seq_len(ncol(a)), seq_len(nrow(a)),
+                  t(a[rev(seq_len(nrow(a))), , drop = FALSE]), col = sh,
+                  main = "", xlab = "x (pixel)", ylab = "y (pixel)",
+                  asp = 1, ...)
+  graphics::title(main = .pmain(main, sprintf("Congruent matching cells: %d",
+                                              x$n)),
+                  font.main = 2, cex.main = 1.05)
+  d <- x$cells
+  s <- x$cell
+  x0 <- (d$col - 1) * s + 0.5
+  y1 <- nrow(a) - (d$row - 1) * s + 0.5
+  graphics::rect(x0, y1 - s, x0 + s, y1,
+                 col = ifelse(d$cmc, grDevices::adjustcolor(cl, 0.45), NA),
+                 border = "#636363")
+  invisible(d)
+}
+
 #' b rotated by t degrees about its centre, bilinear, NA outside.
 #' @noRd
 .cmrot <- function(b, t) {
@@ -210,35 +241,4 @@ cmcnt <- function(a, b, cell, ang = seq(-30, 30, by = 3), maxs = 10,
     }
   }
   best
-}
-
-#' @rdname cmcnt
-#' @param x A `cmcnt` result.
-#' @param ... Further graphical arguments.
-#' @param main,col,pal The title, the colour of the CMC cells, and the
-#'   palette of the surface.
-#' @export
-plot.cmcnt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "cmcnt", c("cells", "a", "cell"))
-  a <- x$a
-  cl <- .pcols(1L, col, NULL)
-  sh <- blpal(.palnm(if (is.null(pal)) "sequential" else pal, "plot"), 9L)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  # rows of the matrix run down the picture, as an image is read
-  graphics::image(seq_len(ncol(a)), seq_len(nrow(a)),
-                  t(a[rev(seq_len(nrow(a))), , drop = FALSE]), col = sh,
-                  main = "", xlab = "x (pixel)", ylab = "y (pixel)",
-                  asp = 1, ...)
-  graphics::title(main = .pmain(main, sprintf("Congruent matching cells: %d",
-                                              x$n)),
-                  font.main = 2, cex.main = 1.05)
-  d <- x$cells
-  s <- x$cell
-  x0 <- (d$col - 1) * s + 0.5
-  y1 <- nrow(a) - (d$row - 1) * s + 0.5
-  graphics::rect(x0, y1 - s, x0 + s, y1,
-                 col = ifelse(d$cmc, grDevices::adjustcolor(cl, 0.45), NA),
-                 border = "#636363")
-  invisible(d)
 }

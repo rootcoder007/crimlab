@@ -155,25 +155,6 @@ ebsafe <- function(obs, pred, k, site = NULL, year = NULL, after = NULL,
   .ebsafe2(after, level, fn, tab, r)
 }
 
-#' ebsafe() from here on, split off to keep it short.
-#' @noRd
-.ebsafe2 <- function(after, level, fn, tab, r) {
-  if (!is.null(after)) {
-    lam <- sum(tab$lam)
-    v <- sum(tab$vlam)
-    p <- sum(tab$xa)
-    if (p == 0) .ckstop(fn, "no collisions were observed after: no index")
-    q <- 1 + v / lam^2
-    th <- (p / lam) / q
-    sd <- sqrt((p / lam)^2 * (1 / p + v / lam^2)) / q
-    z <- stats::qnorm(1 - (1 - level) / 2)
-    r <- c(r, list(theta = th, sd = sd, lo = th - z * sd, hi = th + z * sd,
-                   chg = 100 * (1 - th), lam = lam, vlam = v, pi = p))
-  }
-  r$level <- level
-  structure(r, class = "ebsafe")
-}
-
 #' @export
 print.ebsafe <- function(x, ...) {
   cat("ebsafe: empirical Bayes estimates of", nrow(x[["tab"]]), "sites\n")
@@ -197,7 +178,7 @@ print.ebsafe <- function(x, ...) {
   a <- i[af[i]]
   if (!length(b) || (ba && !length(a))) {
     .ckstop(fn, "site %s needs rows %s", u,
-            if (!length(b)) "before" else "after")
+            if (length(b)) "after" else "before")
   }
   b <- b[order(yr[b])]
   if (anyDuplicated(yr[b]) || anyDuplicated(yr[a])) {
@@ -224,4 +205,23 @@ print.ebsafe <- function(x, ...) {
     d$vlam <- rr * eb * rr * (1 - w)
   }
   d
+}
+
+#' ebsafe() from here on, split off to keep it short.
+#' @noRd
+.ebsafe2 <- function(after, level, fn, tab, r) {
+  if (!is.null(after)) {
+    lam <- sum(tab$lam)
+    v <- sum(tab$vlam)
+    p <- sum(tab$xa)
+    if (p == 0) .ckstop(fn, "no collisions were observed after: no index")
+    q <- 1 + v / lam^2
+    th <- (p / lam) / q
+    sd <- sqrt((p / lam)^2 * (1 / p + v / lam^2)) / q
+    z <- stats::qnorm(1 - (1 - level) / 2)
+    r <- c(r, list(theta = th, sd = sd, lo = th - z * sd, hi = th + z * sd,
+                   chg = 100 * (1 - th), lam = lam, vlam = v, pi = p))
+  }
+  r$level <- level
+  structure(r, class = "ebsafe")
 }

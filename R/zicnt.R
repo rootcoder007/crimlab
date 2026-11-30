@@ -123,8 +123,7 @@
 #'   part.
 #' @param dist `"poisson"` or `"negbin"` (NB2).
 #' @param type `"zi"` (zero-inflated) or `"hurdle"`.
-#' @param level The level of the intervals.
-#' @param maxit The most BFGS steps: a whole number from 1.
+#' @inheritParams cmpreg
 #' @return A list of class `zicnt`: `coef`, a data frame with a row per
 #'   coefficient (`part` `"count"` or `"zero"`, `term`, `est`, `se`, `z`,
 #'   `p`, `lo`, `hi`); `theta`, `setheta`, `thlo`, `thhi` (NB2; `NA` for
@@ -189,6 +188,22 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
   .ziout(o, o$cov, y, xm, zm, off, nb, type, lv, x, z, dist)
+}
+
+#' @export
+print.zicnt <- function(x, ...) {
+  cat("zicnt:", if (x$type == "zi") "zero-inflated" else "hurdle",
+      x$dist, "fit to", x$n, "counts; log-likelihood",
+      format(x$loglik, digits = 6), "AIC", format(x$aic, digits = 6), "\n")
+  print(format(x$coef, digits = 4), row.names = FALSE)
+  if (x$dist == "negbin") {
+    cat("theta", format(x$theta, digits = 4), "(alpha",
+        format(x$alpha, digits = 4), ")\n")
+  }
+  cat("zeros: observed", x$zeros[[1]], "expected",
+      format(x$zeros[[2]], digits = 5), "\n")
+  if (!x$conv) cat("note: the optimiser did not converge\n")
+  invisible(x)
 }
 
 #' The zero-part covariates, as .esxm() reads `x`.
@@ -291,20 +306,4 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
     zeros = c(obs = sum(y == 0), exp = sum(p0)), n = length(y),
     dist = dist, type = type, conv = o$conv, iter = o$iter, level = lv
   ), class = "zicnt")
-}
-
-#' @export
-print.zicnt <- function(x, ...) {
-  cat("zicnt:", if (x$type == "zi") "zero-inflated" else "hurdle",
-      x$dist, "fit to", x$n, "counts; log-likelihood",
-      format(x$loglik, digits = 6), "AIC", format(x$aic, digits = 6), "\n")
-  print(format(x$coef, digits = 4), row.names = FALSE)
-  if (x$dist == "negbin") {
-    cat("theta", format(x$theta, digits = 4), "(alpha",
-        format(x$alpha, digits = 4), ")\n")
-  }
-  cat("zeros: observed", x$zeros[[1]], "expected",
-      format(x$zeros[[2]], digits = 5), "\n")
-  if (!x$conv) cat("note: the optimiser did not converge\n")
-  invisible(x)
 }

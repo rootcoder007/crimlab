@@ -260,50 +260,20 @@ print.erlstf <- function(x, ...) {
   mu <- a$mu[1L]
   l <- a$lam
   n <- length(l)
+  f <- .erlcumf(l, plen)
+  s <- (seq_len(n) - 1) * plen - 1 / mu
   if (lag == "mean") {
-    # integral of the cyclic step function from 0 to x
-    cum <- c(0, cumsum(l * plen))
-    tl <- n * plen
-    f <- function(x) {
-      k <- floor(x / tl)
-      r <- x - k * tl
-      j <- pmin(floor(r / plen), n - 1)
-      k * cum[n + 1L] + cum[j + 1L] + (r - j * plen) * l[j + 1L]
-    }
-    s <- (seq_len(n) - 1) * plen - 1 / mu
     return((f(s + plen) - f(s)) / plen)
   }
   if (lag %in% c("max", "mix")) {
-    s <- (seq_len(n) - 1) * plen - 1 / mu
     return(vapply(seq_len(n), function(i) {
       j <- floor(s[i] / plen):(ceiling((s[i] + plen) / plen) - 1)
       v <- l[j %% n + 1]
       up <- length(v) > 1L && all(diff(v) > 0)
-      if (lag == "mix" && up) {
-        cum <- c(0, cumsum(l * plen))
-        tl <- n * plen
-        f <- function(x) {
-          k <- floor(x / tl)
-          r <- x - k * tl
-          jj <- pmin(floor(r / plen), n - 1)
-          k * cum[n + 1L] + cum[jj + 1L] + (r - jj * plen) * l[jj + 1L]
-        }
-        (f(s[i] + plen) - f(s[i])) / plen
-      } else {
-        max(v)
-      }
+      if (lag == "mix" && up) (f(s[i] + plen) - f(s[i])) / plen else max(v)
     }, 0))
   }
-  e <- exp(-mu * plen)
-  m <- 0
-  for (i in seq_len(n)) m <- l[i] / mu + (m - l[i] / mu) * e
-  m <- m / (1 - exp(-mu * n * plen))
-  out <- numeric(n)
-  for (i in seq_len(n)) {
-    out[i] <- mu * (l[i] / mu + (m - l[i] / mu) * (1 - e) / (mu * plen))
-    m <- l[i] / mu + (m - l[i] / mu) * e
-  }
-  out
+  .erlexpl(l, mu, plen)
 }
 
 #' The transient M_t/M/c_t queue, the R form of cyq::fwd (src/cyq.h), the
@@ -320,50 +290,14 @@ print.erlstf <- function(x, ...) {
 #' end of each period (`pde`, `lqe`), and the largest P(N = top) seen.
 #' @noRd
 .erlrk <- function(lam, mu, cs, plen, nstep, top, p0 = NULL, cycles = NULL) {
-  n <- length(lam)
-  k <- 0:top
   sub <- max(1, ceiling(2 * (max(lam) + max(cs) * mu) * plen / nstep))
-  h <- plen / nstep / sub
+  e <- list(lam = lam, mu = mu, cs = cs, k = 0:top, top = top, nstep = nstep,
+            sub = sub, h = plen / nstep / sub)
   big <- 0
-  f <- function(p, l, c) {
-    d <- pmin(k, c) * mu * p
-    b <- l * p
-    b[top + 1L] <- 0
-    q <- -b - d
-    q[-1L] <- q[-1L] + b[-(top + 1L)]
-    q[-(top + 1L)] <- q[-(top + 1L)] + d[-1L]
-    q
-  }
-  run <- function(p, rec) {
-    bg <- 0
-    pd <- lq <- matrix(NA_real_, nstep, n)
-    pde <- lqe <- numeric(n)
-    for (i in seq_len(n)) {
-      for (j in seq_len(nstep)) {
-        if (rec) {
-          pd[j, i] <- sum(p[k >= cs[i]])
-          lq[j, i] <- sum(pmax(k - cs[i], 0) * p)
-        }
-        for (u in seq_len(sub)) {
-          k1 <- f(p, lam[i], cs[i])
-          k2 <- f(p + h / 2 * k1, lam[i], cs[i])
-          k3 <- f(p + h / 2 * k2, lam[i], cs[i])
-          k4 <- f(p + h * k3, lam[i], cs[i])
-          p <- p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-          bg <- max(bg, p[top + 1L])
-        }
-      }
-      if (rec) {
-        pde[i] <- sum(p[k >= cs[i]])
-        lqe[i] <- sum(pmax(k - cs[i], 0) * p)
-      }
-    }
-    list(p = p, pd = pd, lq = lq, pde = pde, lqe = lqe, big = bg)
-  }
   p <- if (is.null(p0)) c(1, rep(0, top)) else p0
   if (is.null(cycles)) {
     for (cy in seq_len(200)) {
-      q <- run(p, FALSE)
+      q <- .erlrun(p, FALSE, e)
       big <- max(big, q$big)
       p1 <- q$p
       done <- max(abs(p1 - p)) < 1e-10
@@ -372,12 +306,12 @@ print.erlstf <- function(x, ...) {
     }
   } else {
     for (cy in seq_len(cycles - 1)) {
-      q <- run(p, FALSE)
+      q <- .erlrun(p, FALSE, e)
       big <- max(big, q$big)
       p <- q$p
     }
   }
-  r <- run(p, TRUE)
+  r <- .erlrun(p, TRUE, e)
   r$big <- max(big, r$big)
   r
 }
@@ -448,4 +382,86 @@ print.erlstf <- function(x, ...) {
     if (f > a) lo <- m else hi <- m
   }
   (lo + hi) / 2
+}
+
+#' The integral from 0 to x of the cyclic step function of the rates l
+#' over periods of length plen (.erllag()).
+#' @noRd
+.erlcumf <- function(l, plen) {
+  n <- length(l)
+  cum <- c(0, cumsum(l * plen))
+  tl <- n * plen
+  function(x) {
+    k <- floor(x / tl)
+    r <- x - k * tl
+    j <- pmin(floor(r / plen), n - 1)
+    k * cum[n + 1L] + cum[j + 1L] + (r - j * plen) * l[j + 1L]
+  }
+}
+
+#' The exponential lag of .erllag(): the mean of the infinite-server load
+#' over each period, from the periodic steady state.
+#' @noRd
+.erlexpl <- function(l, mu, plen) {
+  n <- length(l)
+  e <- exp(-mu * plen)
+  m <- 0
+  for (i in seq_len(n)) m <- l[i] / mu + (m - l[i] / mu) * e
+  m <- m / (1 - exp(-mu * n * plen))
+  out <- numeric(n)
+  for (i in seq_len(n)) {
+    out[i] <- mu * (l[i] / mu + (m - l[i] / mu) * (1 - e) / (mu * plen))
+    m <- l[i] / mu + (m - l[i] / mu) * e
+  }
+  out
+}
+
+#' The right-hand side of the forward equations of .erlrk(): births at
+#' rate l, deaths at min(k, c) mu, truncated at top.
+#' @noRd
+.erlrhs <- function(p, l, c, e) {
+  k <- e$k
+  top <- e$top
+  d <- pmin(k, c) * e$mu * p
+  b <- l * p
+  b[top + 1L] <- 0
+  q <- -b - d
+  q[-1L] <- q[-1L] + b[-(top + 1L)]
+  q[-(top + 1L)] <- q[-(top + 1L)] + d[-1L]
+  q
+}
+
+#' One cycle of .erlrk() from p by fourth-order Runge-Kutta steps; with rec
+#' the probability of delay and queue length at each step and period end.
+#' @noRd
+.erlrun <- function(p, rec, e) {
+  n <- length(e$lam)
+  k <- e$k
+  h <- e$h
+  bg <- 0
+  pd <- lq <- matrix(NA_real_, e$nstep, n)
+  pde <- lqe <- numeric(n)
+  for (i in seq_len(n)) {
+    l <- e$lam[i]
+    c <- e$cs[i]
+    for (j in seq_len(e$nstep)) {
+      if (rec) {
+        pd[j, i] <- sum(p[k >= c])
+        lq[j, i] <- sum(pmax(k - c, 0) * p)
+      }
+      for (u in seq_len(e$sub)) {
+        k1 <- .erlrhs(p, l, c, e)
+        k2 <- .erlrhs(p + h / 2 * k1, l, c, e)
+        k3 <- .erlrhs(p + h / 2 * k2, l, c, e)
+        k4 <- .erlrhs(p + h * k3, l, c, e)
+        p <- p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        bg <- max(bg, p[e$top + 1L])
+      }
+    }
+    if (rec) {
+      pde[i] <- sum(p[k >= c])
+      lqe[i] <- sum(pmax(k - c, 0) * p)
+    }
+  }
+  list(p = p, pd = pd, lq = lq, pde = pde, lqe = lqe, big = bg)
 }

@@ -156,48 +156,6 @@ runtst <- function(x, thr = NULL, type = c("ab", "ud"),
   .runtst2(thr, type, alt, s, r)
 }
 
-#' runtst() from here on, split off to keep it short.
-#' @noRd
-.runtst2 <- function(thr, type, alt, s, r) {
-  if (type == "ab") {
-    n1 <- s$n1
-    n2 <- s$n2
-    n <- n1 + n2
-    dist <- .rtab(n1, n2)
-    mu <- 1 + 2 * n1 * n2 / n
-    v <- 2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1))
-  } else {
-    n1 <- NA_real_
-    n2 <- NA_real_
-    n <- length(s$a) + 1
-    dist <- .rtud(n)
-    mu <- (2 * n - 1) / 3
-    v <- if (n == 3) 2 / 9 else (16 * n - 29) / 90
-  }
-  sd <- sqrt(v)
-  pl <- sum(dist$prob[dist$r <= r])
-  pg <- sum(dist$prob[dist$r >= r])
-  zl <- (r + 0.5 - mu) / sd
-  zg <- (r - 0.5 - mu) / sd
-  if (alt == "less") {
-    p <- pl
-    z <- zl
-    pz <- stats::pnorm(zl)
-  } else if (alt == "greater") {
-    p <- pg
-    z <- zg
-    pz <- stats::pnorm(zg, lower.tail = FALSE)
-  } else {
-    p <- min(1, 2 * min(pl, pg))
-    z <- if (r < mu) zl else zg
-    pz <- min(1, 2 * min(stats::pnorm(zl), stats::pnorm(zg,
-                                                         lower.tail = FALSE)))
-  }
-  structure(list(stat = r, n1 = n1, n2 = n2, n = n, lab = s$lab,
-                 thr = s$thr, mean = mu, sd = sd, z = z, pz = pz, p = min(p, 1),
-                 dist = dist, type = type, alt = alt), class = "runtst")
-}
-
 #' @export
 print.runtst <- function(x, ...) {
   w <- if (x$type == "ab") "above and below" else "up and down"
@@ -282,18 +240,9 @@ print.runtst <- function(x, ...) {
     thr <- .cknum(thr, "thr", fn)
   }
   if (type == "ud") {
-    if (!num) .ckstop(fn, "`type = \"ud\"` needs numbers")
-    if (any(!is.finite(x))) .ckstop(fn, "`x` must be finite")
-    d <- diff(x)
-    d <- d[d != 0]
-    if (length(d) < 2L) {
-      .ckstop(fn, paste("`type = \"ud\"` needs at least three values",
-                        "with non-zero differences"))
-    }
-    return(list(a = d > 0, n1 = NA, n2 = NA, lab = c("down", "up"),
-                thr = NA_real_))
+    return(.rtudin(x, num, fn))
   }
-  if (num && any(!is.finite(x))) .ckstop(fn, "`x` must be finite")
+  if (num && !all(is.finite(x))) .ckstop(fn, "`x` must be finite")
   u <- if (is.factor(x)) levels(droplevels(x)) else sort(unique(x))
   if (num && is.null(thr) && length(u) > 2L) thr <- stats::median(x)
   if (!is.null(thr)) {
@@ -315,4 +264,60 @@ print.runtst <- function(x, ...) {
   }
   list(a = a, n1 = n1, n2 = n2, lab = lab,
        thr = if (is.null(thr)) NA_real_ else thr)
+}
+
+#' runtst() from here on, split off to keep it short.
+#' @noRd
+.runtst2 <- function(thr, type, alt, s, r) {
+  if (type == "ab") {
+    n1 <- s$n1
+    n2 <- s$n2
+    n <- n1 + n2
+    dist <- .rtab(n1, n2)
+    mu <- 1 + 2 * n1 * n2 / n
+    v <- 2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1))
+  } else {
+    n1 <- NA_real_
+    n2 <- NA_real_
+    n <- length(s$a) + 1
+    dist <- .rtud(n)
+    mu <- (2 * n - 1) / 3
+    v <- if (n == 3) 2 / 9 else (16 * n - 29) / 90
+  }
+  sd <- sqrt(v)
+  pl <- sum(dist$prob[dist$r <= r])
+  pg <- sum(dist$prob[dist$r >= r])
+  zl <- (r + 0.5 - mu) / sd
+  zg <- (r - 0.5 - mu) / sd
+  if (alt == "less") {
+    p <- pl
+    z <- zl
+    pz <- stats::pnorm(zl)
+  } else if (alt == "greater") {
+    p <- pg
+    z <- zg
+    pz <- stats::pnorm(zg, lower.tail = FALSE)
+  } else {
+    p <- min(1, 2 * min(pl, pg))
+    z <- if (r < mu) zl else zg
+    pz <- min(1, 2 * min(stats::pnorm(zl), stats::pnorm(zg,
+                                                         lower.tail = FALSE)))
+  }
+  structure(list(stat = r, n1 = n1, n2 = n2, n = n, lab = s$lab,
+                 thr = s$thr, mean = mu, sd = sd, z = z, pz = pz, p = min(p, 1),
+                 dist = dist, type = type, alt = alt), class = "runtst")
+}
+
+#' .rtseq() for type "ud": the signs of the non-zero differences.
+#' @noRd
+.rtudin <- function(x, num, fn) {
+  if (!num) .ckstop(fn, "`type = \"ud\"` needs numbers")
+  if (!all(is.finite(x))) .ckstop(fn, "`x` must be finite")
+  d <- diff(x)
+  d <- d[d != 0]
+  if (length(d) < 2L) {
+    .ckstop(fn, paste("`type = \"ud\"` needs at least three values",
+                      "with non-zero differences"))
+  }
+  list(a = d > 0, n1 = NA, n2 = NA, lab = c("down", "up"), thr = NA_real_)
 }

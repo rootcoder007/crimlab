@@ -17,9 +17,9 @@
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of
 #'   `x`.
 #' @param object A `ldafit` object (for `predict()`).
-#' @param digits Significant digits printed.
-#' @param main,col,pal Title, colours and palette of the plot.
-#' @param ... Not used.
+#' @inheritParams cnfprd
+#' @param main,col,pal Title, colours and palette of the plot, for `ldafit()`.
+#' @inheritParams adlas
 #' @section Model and estimator:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} in classes \eqn{k = 1, \dots,
 #' K}{k = 1, ..., K} with \eqn{n_k} rows; \eqn{X \mid Y = k \sim
@@ -141,43 +141,6 @@ ldafit <- function(x, y, type = c("lda", "qda"), prior = NULL,
   .ldafit2(type, xi, X, n, p, lev, nx, r, o)
 }
 
-#' ldafit() from here on, split off to keep it short.
-#' @noRd
-.ldafit2 <- function(type, xi, X, n, p, lev, nx, r, o) {
-  if (type == "lda") {
-    q <- ncol(r$scaling)
-    o$scaling <- matrix(r$scaling, p, q,
-                        dimnames = list(xi$nm, paste0("LD", seq_len(q))))
-    o$scores <- matrix(r$scores, n, q,
-                       dimnames = list(rownames(X), colnames(o$scaling)))
-    o$eig <- r$eig
-  }
-  if (!is.null(nx)) {
-    o$ppost <- .l2pm(r$ppost, lev)
-    o$pred <- .l2fac(r$pred, lev)
-  }
-  o$mdl <- .l2nm(r$mdl, xi$nm, lev)
-  class(o) <- "ldafit"
-  o
-}
-
-#' column names on a matrix (or an array of columns)
-#' @noRd
-.ldanm <- function(S, nm) {
-  dimnames(S) <- list(nm, nm)
-  S
-}
-
-#' one prior probability per class
-#' @noRd
-.ldapri <- function(prior, lev, fn) {
-  pr <- .lrnbylev(prior, lev, "prior", fn)
-  if (any(pr <= 0) || abs(sum(pr) - 1) > 1e-8) {
-    .ckstop(fn, "`prior` must be positive and sum to 1")
-  }
-  pr
-}
-
 #' @rdname ldafit
 #' @export
 predict.ldafit <- function(object, newx, ...) {
@@ -224,4 +187,41 @@ plot.ldafit <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
           "Posterior of the forecast class"), "Row",
         if (x$type == "lda") "LD1" else "Posterior", col = col, pal = pal)
   invisible(x)
+}
+
+#' ldafit() from here on, split off to keep it short.
+#' @noRd
+.ldafit2 <- function(type, xi, X, n, p, lev, nx, r, o) {
+  if (type == "lda") {
+    q <- ncol(r$scaling)
+    o$scaling <- matrix(r$scaling, p, q,
+                        dimnames = list(xi$nm, paste0("LD", seq_len(q))))
+    o$scores <- matrix(r$scores, n, q,
+                       dimnames = list(rownames(X), colnames(o$scaling)))
+    o$eig <- r$eig
+  }
+  if (!is.null(nx)) {
+    o$ppost <- .l2pm(r$ppost, lev)
+    o$pred <- .l2fac(r$pred, lev)
+  }
+  o$mdl <- .l2nm(r$mdl, xi$nm, lev)
+  class(o) <- "ldafit"
+  o
+}
+
+#' column names on a matrix (or an array of columns)
+#' @noRd
+.ldanm <- function(S, nm) {
+  dimnames(S) <- list(nm, nm)
+  S
+}
+
+#' one prior probability per class
+#' @noRd
+.ldapri <- function(prior, lev, fn) {
+  pr <- .lrnbylev(prior, lev, "prior", fn)
+  if (any(pr <= 0) || abs(sum(pr) - 1) > 1e-8) {
+    .ckstop(fn, "`prior` must be positive and sum to 1")
+  }
+  pr
 }

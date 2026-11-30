@@ -91,32 +91,9 @@ cldfr <- function(x, spk, k = NULL, new = NULL) {
   .cldfr2(x, spk, k, new, fn, f, S, p)
 }
 
-#' cldfr() from here on, split off to keep it short.
-#' @noRd
-.cldfr2 <- function(x, spk, k, new, fn, f, S, p) {
-  if (nrow(x) - S < p) {
-    .ckstop(fn, "need at least %d rows (speakers + dimensions)", S + p)
-  }
-  km <- min(p, S - 1L)
-  k <- if (is.null(k)) km else .cknum(k, "k", fn, whole = TRUE, min = 1,
-                                      max = km)
-  storage.mode(x) <- "double"
-  r <- .Call(C_clab_r_cldfr, x, as.integer(f) - 1L, S, as.integer(k))
-  prj <- function(m) sweep(m, 2, r$ctr) %*% r$W
-  nw <- NULL
-  if (!is.null(new)) {
-    new <- as.matrix(new)
-    if (!is.numeric(new) || ncol(new) != p || !all(is.finite(new))) {
-      .ckstop(fn, "`new` must be a finite numeric matrix of %d columns", p)
-    }
-    nw <- prj(new)
-  }
-  structure(list(W = r$W, ev = r$ev, ctr = r$ctr, z = prj(x), new = nw,
-                 spk = spk), class = "cldfr")
-}
-
 #' @rdname cldfr
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot).
+#' @param ... Ignored (print) or passed to [graphics::plot()] (plot), for
+#'   `print.cldfr()`.
 #' @export
 print.cldfr <- function(x, ...) {
   cat(sprintf("Canonical discriminant functions: %d of %d dimensions\n",
@@ -139,4 +116,28 @@ plot.cldfr <- function(x, ...) {
                    ylab = "function 2", ...)
   }
   invisible(x)
+}
+
+#' cldfr() from here on, split off to keep it short.
+#' @noRd
+.cldfr2 <- function(x, spk, k, new, fn, f, S, p) {
+  if (nrow(x) - S < p) {
+    .ckstop(fn, "need at least %d rows (speakers + dimensions)", S + p)
+  }
+  km <- min(p, S - 1L)
+  k <- if (is.null(k)) km else .cknum(k, "k", fn, whole = TRUE, min = 1,
+                                      max = km)
+  storage.mode(x) <- "double"
+  r <- .Call(C_clab_r_cldfr, x, as.integer(f) - 1L, S, as.integer(k))
+  prj <- function(m) sweep(m, 2, r$ctr) %*% r$W
+  nw <- NULL
+  if (!is.null(new)) {
+    new <- as.matrix(new)
+    if (!is.numeric(new) || ncol(new) != p || !all(is.finite(new))) {
+      .ckstop(fn, "`new` must be a finite numeric matrix of %d columns", p)
+    }
+    nw <- prj(new)
+  }
+  structure(list(W = r$W, ev = r$ev, ctr = r$ctr, z = prj(x), new = nw,
+                 spk = spk), class = "cldfr")
 }

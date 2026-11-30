@@ -131,6 +131,29 @@ pexcs <- function(x, n, grp = NULL, pstar = NULL, lim = 0.9, site = NULL) {
   .pexcs2(x, n, pstar, lim, m, g, s, pop, j)
 }
 
+#' @export
+print.pexcs <- function(x, ...) {
+  cat("pexcs: probability of a crash type above its threshold,",
+      nrow(x$tab), "sites\n")
+  t <- x$tab[order(x$tab$rank), ]
+  print(format(t, digits = 3), row.names = FALSE)
+  invisible(x)
+}
+
+#' @export
+plot.pexcs <- function(x, ...) {
+  .pck(x, "pexcs", "tab")
+  t <- x$tab[!is.na(x$tab$prob), ]
+  t <- t[order(t$prob), ]
+  op <- graphics::par(mar = c(4, 6, 2, 1))
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::barplot(t$prob, names.arg = t$site, horiz = TRUE, las = 1,
+                    xlim = c(0, 1), xlab = "P(true proportion > threshold)",
+                    col = ifelse(t$prob >= x$lim, "grey30", "grey80"), ...)
+  graphics::abline(v = x$lim, lty = 2)
+  invisible(x)
+}
+
 #' pexcs() from here on, split off to keep it short.
 #' @noRd
 .pexcs2 <- function(x, n, pstar, lim, m, g, s, pop, j) {
@@ -188,34 +211,11 @@ pexcs <- function(x, n, grp = NULL, pstar = NULL, lim = 0.9, site = NULL) {
   pb <- mean(p)
   a <- (pb^2 - pb^3 - s2 * pb) / s2
   b <- a / pb - a
-  if (!(s2 > 0) || !(a > 0) || !(b > 0)) {
+  if (anyNA(c(s2, a, b)) || min(s2, a, b) <= 0) {
     .ckstop(fn, paste("population %s: the proportions vary less than",
                       "binomial sampling allows; no beta prior (s2 = %g)"),
             u, s2)
   }
   data.frame(grp = u, pstar = ps, m = m, s2 = s2, pbar = pb, alpha = a,
              beta = b, stringsAsFactors = FALSE)
-}
-
-#' @export
-print.pexcs <- function(x, ...) {
-  cat("pexcs: probability of a crash type above its threshold,",
-      nrow(x$tab), "sites\n")
-  t <- x$tab[order(x$tab$rank), ]
-  print(format(t, digits = 3), row.names = FALSE)
-  invisible(x)
-}
-
-#' @export
-plot.pexcs <- function(x, ...) {
-  .pck(x, "pexcs", "tab")
-  t <- x$tab[!is.na(x$tab$prob), ]
-  t <- t[order(t$prob), ]
-  op <- graphics::par(mar = c(4, 6, 2, 1))
-  on.exit(graphics::par(op))
-  graphics::barplot(t$prob, names.arg = t$site, horiz = TRUE, las = 1,
-                    xlim = c(0, 1), xlab = "P(true proportion > threshold)",
-                    col = ifelse(t$prob >= x$lim, "grey30", "grey80"), ...)
-  graphics::abline(v = x$lim, lty = 2)
-  invisible(x)
 }

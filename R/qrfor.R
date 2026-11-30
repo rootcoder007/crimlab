@@ -17,7 +17,7 @@
 #'   [rfor()] (`mtry`, `minnode`, `frac`, `repl`, `hon`, `imb`, `w`).
 #' @param object A `qrfor` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
-#' @param main,col,pal Title, colours and palette of the plot.
+#' @inheritParams gamfit
 #' @section Estimator:
 #' With \eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} reached by
 #' \eqn{x}, \eqn{c_{bi}}{c_bi} the times row \eqn{i} is in tree \eqn{b}'s
@@ -107,19 +107,6 @@ qrfor <- function(x, y, newx = x, tau = c(0.1, 0.5, 0.9), ntree = 500,
   o
 }
 
-#' the names of the columns of x (V1, V2, ... when it has none)
-#' @noRd
-.qrnm <- function(x) {
-  nm <- colnames(x)
-  if (is.null(nm)) paste0("V", seq_len(ncol(x))) else nm
-}
-
-#' the kernel's quantiles with the levels as column names
-#' @noRd
-.qrq <- function(q, tau) {
-  matrix(q, ncol = length(tau), dimnames = list(NULL, format(tau)))
-}
-
 #' @rdname qrfor
 #' @export
 predict.qrfor <- function(object, newx, ...) {
@@ -143,4 +130,17 @@ plot.qrfor <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
   graphics::segments(k, q[o, 1L], k, q[o, ncol(q)], col = cl)
   graphics::points(k, mid[o], pch = 19, cex = 0.5)
   invisible(x)
+}
+
+#' the names of the columns of x (V1, V2, ... when it has none)
+#' @noRd
+.qrnm <- function(x) {
+  nm <- colnames(x)
+  if (is.null(nm)) paste0("V", seq_len(ncol(x))) else nm
+}
+
+#' the kernel's quantiles with the levels as column names
+#' @noRd
+.qrq <- function(q, tau) {
+  matrix(q, ncol = length(tau), dimnames = list(NULL, format(tau)))
 }

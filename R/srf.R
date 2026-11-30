@@ -221,7 +221,7 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #' quadratic majorising function at the supporting point `x0` (their
 #' Figure 3). Computed in the core; [plot()] draws the surfaces.
 #'
-#' @param z An \eqn{n \times 2}{n x 2} matrix of points.
+#' @inheritParams shpnr
 #' @param p The Minkowski exponent \eqn{p \ge 1}{p >= 1} (`Inf` allowed).
 #' @param rot,w `NULL` (identity, weights 1) or the rotation \eqn{T} and
 #'   weights of a [shpfit()] result (its `T` and `w`): the distances are
@@ -268,58 +268,6 @@ shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
 
 # ---- drawing the core's geometry ---------------------------------------------
 
-# a label in plot notation (x[41], sigma[epsilon], g[epsilon](t)) as an
-# expression; other text as it is
-.pmx <- function(s) {
-  if (grepl("^[][A-Za-z0-9(),^ -]+$", s) && !grepl("^[0-9]", s)) {
-    return(str2expression(s))
-  }
-  s
-}
-
-# segments from consecutive pairs of points
-.psg <- function(x, y, ...) {
-  if (!length(x)) return(invisible())
-  i <- seq(1L, length(x) - 1L, by = 2L)
-  graphics::segments(x[i], y[i], x[i + 1L], y[i + 1L], ...)
-}
-
-# one srf3d() geometry: back walls and edges, floor contours, the marked
-# points as stars, the facets far to near, the front edges, ticks, labels
-.p3d <- function(g, main, xl, yl, zl) {
-  l <- g$lim
-  wx <- diff(l[1:2])
-  wy <- diff(l[3:4])
-  graphics::plot.new()
-  graphics::plot.window(c(l[1] - 0.08 * wx, l[2] + 0.03 * wx),
-                        c(l[3] - 0.03 * wy, l[4] + 0.03 * wy), asp = 1)
-  e <- rep(g$bf, each = 2L)
-  .psg(g$gx, g$gy, col = "#9E9E9E", lty = 3, lwd = 0.7)
-  .psg(g$bx[e == 0], g$by[e == 0], lwd = 0.9)
-  .psg(g$ux, g$uy, lwd = 0.8)
-  graphics::points(g$mx, g$my, pch = 8, cex = 0.9)
-  nf <- length(g$fs)
-  if (nf) {
-    m <- rbind(matrix(g$fx, 4L), NA)
-    n <- rbind(matrix(g$fy, 4L), NA)
-    graphics::polygon(m, n, col = grDevices::grey(g$fs), border = "black",
-                      lwd = 0.45)
-  }
-  .psg(g$bx[e == 1], g$by[e == 1], lwd = 0.9)
-  .psg(g$tx, g$ty, lwd = 0.9)
-  for (a in 0:2) {
-    i <- g$lanc == a
-    if (any(i)) {
-      graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.95)
-    }
-  }
-  for (q in 1:3) {
-    graphics::text(g$ttx[q], g$tty[q], .pmx(c(xl, yl, zl)[q]),
-                   srt = if (q == 3L) 90 else 0)
-  }
-  graphics::title(main = main, font.main = 2, cex.main = 1.05)
-}
-
 #' Plot a perspective surface
 #'
 #' Draws the geometry of [srf3d()] (or, through the methods below, of the
@@ -330,8 +278,8 @@ shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
 #' @param x A [srf3d()], [smxsrf()], [shpsrf()] or [smxcrv()] result.
 #' @param type `"surface"` (perspective) or `"contour"`.
 #' @param theta,phi,shade Viewing angles and shading, as for [srf3d()].
-#' @param main Title, or `NULL` for the default.
-#' @param ... Not used.
+#' @inheritParams plot.losgeo
+#' @inheritParams adlas
 #' @return Invisibly, the geometry drawn (a list of [srf3d()] results for
 #'   `smxsrf` with several smoothing values).
 #' @examples
@@ -344,44 +292,6 @@ plot.srf3d <- function(x, ..., main = NULL) {
   on.exit(graphics::par(op), add = TRUE)
   .p3d(x, .pmain(main, ""), "x", "y", "z")
   invisible(x)
-}
-
-# the z title of a smxsrf() surface, in plot notation
-.smxzl <- function(x, e) {
-  a <- attr(x, "in")
-  k <- a$k
-  if (!is.null(a$j)) {
-    kj <- paste0(min(k, a$j), max(k, a$j))
-    return(sprintf("(delta[%s] - d[%s]%s)^2", kj, kj,
-                   if (e > 0) "(epsilon)" else ""))
-  }
-  s <- if (e > 0) "sigma[epsilon]" else "sigma"
-  if (isTRUE(a$root)) sprintf("%s(x[%d1], x[%d2])", s, k, k) else
-    paste0(s, "^2")
-}
-
-# the surface (or its contours) of one slice m of a smxsrf() result
-.psmx <- function(x, m, type, theta, phi, shade, main, col, pal) {
-  k <- attr(x, "in")$k
-  X <- attr(x, "in")$X
-  e <- x$eps[m]
-  sf <- type == "surface"
-  g <- srf3d(x$x, x$y, x$z[, , m], theta = theta, phi = phi, shade = shade,
-             nlev = if (sf) 10 else 15, px = if (sf) NULL else X[-k, 1],
-             py = if (sf) NULL else X[-k, 2], box = !sf)
-  if (sf) {
-    .p3d(g, .pmain(main, if (length(x$eps) > 1 || e > 0)
-      bquote(epsilon == .(e)) else ""), sprintf("x[%d1]", k),
-      sprintf("x[%d2]", k), .smxzl(x, e))
-  } else {
-    .pfrm(range(x$x), range(x$y),
-          .pmain(main, sprintf("Stress, point %d moved (e = %g)", k, e)),
-          sprintf("x[%d,1]", k), sprintf("x[%d,2]", k))
-    .psg(g$cx, g$cy, col = .pcols(1L, col, pal))
-    graphics::points(X[-k, , drop = FALSE], pch = 8)
-    graphics::points(X[k, 1], X[k, 2], pch = 19)
-  }
-  g
 }
 
 #' @rdname plot.srf3d
@@ -451,7 +361,7 @@ plot.smxcrv <- function(x, ..., main = NULL) {
   on.exit(graphics::par(op), add = TRUE)
   ttl <- list(quote(group("|", t, "|") * ", " * g[epsilon] * " (Pliner) and " *
                       h[epsilon] * " (Huber)"),
-              quote(h[gamma] * " with " * gamma == .6922 * epsilon *
+              quote(h[gamma] * " with " * gamma == 0.6922 * epsilon *
                       ", and " * g[epsilon]))
   for (r in 1:2) {
     hh <- if (r == 1L) x$h else x$hg
@@ -480,4 +390,94 @@ plot.smxcrv <- function(x, ..., main = NULL) {
     }
   }
   invisible(x)
+}
+
+# a label in plot notation (x[41], sigma[epsilon], g[epsilon](t)) as an
+# expression; other text as it is
+.pmx <- function(s) {
+  if (grepl("^[][A-Za-z0-9(),^ -]+$", s) && !grepl("^[0-9]", s)) {
+    return(str2expression(s))
+  }
+  s
+}
+
+# segments from consecutive pairs of points
+.psg <- function(x, y, ...) {
+  if (!length(x)) return(invisible())
+  i <- seq(1L, length(x) - 1L, by = 2L)
+  graphics::segments(x[i], y[i], x[i + 1L], y[i + 1L], ...)
+}
+
+# one srf3d() geometry: back walls and edges, floor contours, the marked
+# points as stars, the facets far to near, the front edges, ticks, labels
+.p3d <- function(g, main, xl, yl, zl) {
+  l <- g$lim
+  wx <- diff(l[1:2])
+  wy <- diff(l[3:4])
+  graphics::plot.new()
+  graphics::plot.window(c(l[1] - 0.08 * wx, l[2] + 0.03 * wx),
+                        c(l[3] - 0.03 * wy, l[4] + 0.03 * wy), asp = 1)
+  e <- rep(g$bf, each = 2L)
+  .psg(g$gx, g$gy, col = "#9E9E9E", lty = 3, lwd = 0.7)
+  .psg(g$bx[e == 0], g$by[e == 0], lwd = 0.9)
+  .psg(g$ux, g$uy, lwd = 0.8)
+  graphics::points(g$mx, g$my, pch = 8, cex = 0.9)
+  nf <- length(g$fs)
+  if (nf) {
+    m <- rbind(matrix(g$fx, 4L), NA)
+    n <- rbind(matrix(g$fy, 4L), NA)
+    graphics::polygon(m, n, col = grDevices::grey(g$fs), border = "black",
+                      lwd = 0.45)
+  }
+  .psg(g$bx[e == 1], g$by[e == 1], lwd = 0.9)
+  .psg(g$tx, g$ty, lwd = 0.9)
+  for (a in 0:2) {
+    i <- g$lanc == a
+    if (any(i)) {
+      graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.95)
+    }
+  }
+  for (q in 1:3) {
+    graphics::text(g$ttx[q], g$tty[q], .pmx(c(xl, yl, zl)[q]),
+                   srt = if (q == 3L) 90 else 0)
+  }
+  graphics::title(main = main, font.main = 2, cex.main = 1.05)
+}
+
+# the z title of a smxsrf() surface, in plot notation
+.smxzl <- function(x, e) {
+  a <- attr(x, "in")
+  k <- a$k
+  if (!is.null(a$j)) {
+    kj <- paste0(min(k, a$j), max(k, a$j))
+    return(sprintf("(delta[%s] - d[%s]%s)^2", kj, kj,
+                   if (e > 0) "(epsilon)" else ""))
+  }
+  s <- if (e > 0) "sigma[epsilon]" else "sigma"
+  if (isTRUE(a$root)) sprintf("%s(x[%d1], x[%d2])", s, k, k) else
+    paste0(s, "^2")
+}
+
+# the surface (or its contours) of one slice m of a smxsrf() result
+.psmx <- function(x, m, type, theta, phi, shade, main, col, pal) {
+  k <- attr(x, "in")$k
+  X <- attr(x, "in")$X
+  e <- x$eps[m]
+  sf <- type == "surface"
+  g <- srf3d(x$x, x$y, x$z[, , m], theta = theta, phi = phi, shade = shade,
+             nlev = if (sf) 10 else 15, px = if (sf) NULL else X[-k, 1],
+             py = if (sf) NULL else X[-k, 2], box = !sf)
+  if (sf) {
+    .p3d(g, .pmain(main, if (length(x$eps) > 1 || e > 0)
+      bquote(epsilon == .(e)) else ""), sprintf("x[%d1]", k),
+      sprintf("x[%d2]", k), .smxzl(x, e))
+  } else {
+    .pfrm(range(x$x), range(x$y),
+          .pmain(main, sprintf("Stress, point %d moved (e = %g)", k, e)),
+          sprintf("x[%d,1]", k), sprintf("x[%d,2]", k))
+    .psg(g$cx, g$cy, col = .pcols(1L, col, pal))
+    graphics::points(X[-k, , drop = FALSE], pch = 8)
+    graphics::points(X[k, 1], X[k, 2], pch = 19)
+  }
+  g
 }
