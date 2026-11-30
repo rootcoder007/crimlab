@@ -64,7 +64,7 @@
 #'   Errors: values other than 0, 1, 2 or `NA`; fewer than two individuals;
 #'   with `"wg"`, no SNP where the sample varies.
 #' @references
-#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 12,
 #'   section 12.2.3. Chapman and Hall/CRC, Boca Raton. ISBN
 #'   978-1-138-29540-7.

@@ -115,16 +115,16 @@
 #'   that do not vary; separated classes with `"logit"`.
 #' @references
 #'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-#'   Lozano-Diez, A. (2021). Statistical models in forensic voice comparison.
+#'   Lozano-Diez, A. (2020). Statistical models in forensic voice comparison.
 #'   In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 20, section 20.7. Chapman
 #'   and Hall/CRC, Boca Raton.
 #'
 #'   VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-#'   (2021). An introduction to firearms examination for researchers in
+#'   (2020). An introduction to firearms examination for researchers in
 #'   statistics. In the same handbook, chapter 16, section 16.6.
 #'
-#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In the same
 #'   handbook, chapter 13, section 13.4.2.
 #' @seealso [lrcal()], [cllr()], [lrperf()], [frstat()], [detcrv()].

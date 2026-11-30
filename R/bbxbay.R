@@ -69,7 +69,7 @@
 #'
 #'   Errors: those of [bbxerr()]; no `examiner`; `ngrid` out of range.
 #' @references
-#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 13, section 13.5.3, Table 13.4. Chapman and

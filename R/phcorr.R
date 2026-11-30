@@ -59,7 +59,7 @@
 #'   alignment method. In *Proceedings of the IEEE International
 #'   Conference on Cybernetics and Society*, 163-165.
 #'
-#'   Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+#'   Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 #'   Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 #'   K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton.

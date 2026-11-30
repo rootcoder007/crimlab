@@ -263,7 +263,7 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
 #'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #'
-#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+#'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
 #'   statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 21. Chapman and Hall/CRC, Boca Raton.

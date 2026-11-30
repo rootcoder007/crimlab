@@ -126,7 +126,7 @@
 #'   Errors: `z` above `n` or not whole; `thr`, `prob` not strictly between 0
 #'   and 1; `a`, `b`, `loss` not positive; `nc` below `n` or above 1e6.
 #' @references
-#'   Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In
+#'   Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook
 #'   of Forensic Statistics*, 103-130. Chapman and Hall/CRC, Boca Raton.
 #'   Section 5.3.2.3. \doi{10.1201/9780367527709}

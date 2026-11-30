@@ -67,7 +67,7 @@
 #'
 #'   Errors: `geno` not such a data frame; missing alleles without `narm`.
 #' @references
-#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.3.1. Chapman and Hall/CRC, Boca
 #'   Raton.

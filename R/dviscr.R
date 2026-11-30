@@ -65,7 +65,7 @@
 #'   Errors: profiles not in that form; an unknown relationship or a
 #'   reference without one; an allele of `rem` not in `freq`.
 #' @references
-#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
+#'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
 #'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 12,
 #'   sections 12.2.2.3 and 12.3. Chapman and Hall/CRC, Boca Raton.
 #'

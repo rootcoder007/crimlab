@@ -156,15 +156,15 @@
 #'   Evidence*. National Academy Press, Washington, DC. Chapter 4.
 #'   \doi{10.17226/5141}
 #'
-#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
 #'
-#'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+#'   Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
 #'
-#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+#'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, ch. 8. Chapman and
 #'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
@@ -236,7 +236,7 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #'   evaluation of speaker detection. *Computer Speech and Language*, 20(2-3),
 #'   230-275. \doi{10.1016/j.csl.2005.08.001}
 #'
-#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 7. Chapman and Hall/CRC, Boca Raton.
@@ -293,14 +293,14 @@ cllr <- function(same, diff) {
 #'   the defense attorney's fallacy. *Law and Human Behavior*, 11(3),
 #'   167-187. \doi{10.1007/BF01044641}
 #'
-#'   Kaye, D. H. (2021). Forensic statistics in the courtroom. In Banks, D.,
+#'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton.
 #'
-#'   Banks, D. and Tackett, M. (2021). Bayesian methods and forensic inference.
+#'   Banks, D. and Tackett, M. (2020). Bayesian methods and forensic inference.
 #'   In the same handbook, chapter 3.
 #'
-#'   Sjerps, M. J. (2021). Probabilistic considerations when interpreting
+#'   Sjerps, M. J. (2020). Probabilistic considerations when interpreting
 #'   data base search and selection effects. In the same handbook, chapter
 #'   14.
 #' @seealso [gtmp()], [kinidx()], [dbsrch()].

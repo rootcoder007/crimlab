@@ -65,12 +65,12 @@
 #'   Errors: `prof` with a marker twice or missing from `cnt`; counts not
 #'   whole numbers from 0; a marker with no count.
 #' @references
-#'   Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
+#'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11, section 11.2. Chapman and Hall/CRC, Boca
 #'   Raton. \doi{10.1201/9780367527709}
 #'
-#'   Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+#'   Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 #'   science. In the same handbook, chapter 8, section 8.7.1.
 #'   \doi{10.1201/9780367527709}
 #' @seealso [gtmp()], [hapmp()].

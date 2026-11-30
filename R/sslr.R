@@ -68,7 +68,7 @@
 #'   Errors: non-finite measurements; dimensions that disagree; a
 #'   covariance that is not symmetric positive definite.
 #' @references
-#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 13, section 13.3, equations 13.2 and 13.4. Chapman

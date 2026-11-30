@@ -110,7 +110,7 @@
 #'   or non-finite values; `prior` not two positive numbers; distances that
 #'   are not finite numbers at least 0.
 #' @references
-#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, 277-324. Chapman and Hall/CRC, Boca Raton. Section 13.4.3.

@@ -115,7 +115,7 @@ clrilr <- function(x, type = "clr", ps = 1e-6) {
 #'   Forensic Science Institutes.
 #'   <https://enfsi.eu/wp-content/uploads/2016/09/m1_guideline.pdf>
 #'
-#'   Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+#'   Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
 #'   Chapman and Hall/CRC, Boca Raton.

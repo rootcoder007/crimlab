@@ -40,7 +40,7 @@
 #' @inheritParams plot.cjpost
 #' @return The plot methods return the drawn data invisibly: a data frame.
 #' @references
-#'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.) (2021).
+#'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.) (2020).
 #'   *Handbook of Forensic Statistics*. Chapman and Hall/CRC, Boca Raton.
 #'   ISBN 978-1-138-29540-7. Chapters 5 (Taroni, Bozza and Biedermann), 8
 #'   (Dawid and Mortera), 18 (Pan, Chen and Kafadar) and 19 (Pigoli, Hall

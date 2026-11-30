@@ -147,7 +147,7 @@
 #'   `curv` not `length(tg)` by `length(tc)`; `tc` or `tg` not increasing; a
 #'   temperature outside `tc`.
 #' @references
-#'   Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2021). Estimation of
+#'   Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2020). Estimation of
 #'   insect age for assessing minimum post-mortem interval in forensic
 #'   entomology casework. In Banks, D., Kafadar, K., Kaye, D. H. and
 #'   Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 19.

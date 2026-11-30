@@ -87,13 +87,13 @@
 #'   Errors: either set empty or not positive finite numbers; `p0`, `k` or
 #'   `level` out of range.
 #' @references
-#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021).
+#'   Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020).
 #'   Validation of forensic automatic likelihood ratio methods. In Banks,
 #'   D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of
 #'   Forensic Statistics*, chapter 7, section 7.3. Chapman and Hall/CRC,
 #'   Boca Raton.
 #'
-#'   Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
+#'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
 #'   handbook, chapter 10, section 10.3.3.
 #'
 #'   Brummer, N. and du Preez, J. (2006). Application-independent

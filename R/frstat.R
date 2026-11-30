@@ -57,7 +57,7 @@
 #'   Errors: non-finite scores; fewer than two scores in a class; with
 #'   `"gauss"`, a class whose scores do not vary.
 #' @references
-#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+#'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 13, section 13.6. Chapman and Hall/CRC, Boca

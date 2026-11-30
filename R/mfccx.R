@@ -74,7 +74,7 @@
 #'   frames by `nfilt`), `freq` (bin frequencies), `band`, `ord`, `k`.
 #' @references
 #'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-#'   Lozano-Diez, A. (2021). Statistical models in forensic voice
+#'   Lozano-Diez, A. (2020). Statistical models in forensic voice
 #'   comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
 #'   Hall/CRC, Boca Raton. Sections 20.2.1-20.2.2.
