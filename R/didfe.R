@@ -103,6 +103,38 @@
 #' in differences to test the impact of blinding, and note that serially
 #' correlated outcomes complicate its standard error.
 #'
+#' @section Setting and notation:
+#' Units \eqn{i}{i}, periods \eqn{t}{t}, rows \eqn{(i, t)}{(i, t)}
+#' (\eqn{n}{n} of them), outcome \eqn{y_{it}}{y_it}, treatment
+#' \eqn{d_{it}}{d_it} (the \eqn{D}{D} of the shared notation), adjustment
+#' columns \eqn{x_{it}}{x_it}, weights \eqn{w_{it}}{w_it}, clusters \eqn{h =
+#' 1, \dots, G}{h = 1, ..., G}. The estimand under parallel trends and a
+#' common effect is the effect of treatment on the treated, \eqn{\beta =
+#' E[Y_{it}(1) - Y_{it}(0) \mid d_{it} = 1]}{b = E[Y_it(1) - Y_it(0) | d_it =
+#' 1]}.
+#'
+#' @section Algorithm:
+#' Least squares: every column demeaned by the two sets of effects by
+#' alternating projections (weighted means with `w`) until the change is
+#' below the tolerance, then the regression of \eqn{\tilde y}{y} on
+#' \eqn{\tilde X}{X}, CR1 (and its two-way form), and the
+#' \eqn{t_{G-1}}{t_(G-1)} intervals. Counts: the dummy-variable Poisson or
+#' negative binomial fit of [cntreg()] (iteratively reweighted least
+#' squares, relative deviance change below \eqn{10^{-8}}{1e-8}) after
+#' all-zero units and periods are dropped. The leave-one-out, Bacon and
+#' matched estimates rerun the least-squares fit on the subsets they
+#' define.
+#'
+#' @section Assumptions:
+#' Parallel trends (without treatment the treated and comparison units
+#' would have moved alike), no anticipation, and, for the two-way
+#' estimate to be the average effect, a constant effect: with staggered
+#' adoption and effects that change over time the coefficient mixes
+#' comparisons with already-treated units and can even take the wrong sign
+#' (the Bacon decomposition shows the weights). Clusters independent and
+#' numerous; serial correlation within units is what clustering by unit
+#' allows for.
+#'
 #' @param y The outcome: finite numbers, one per row (counts from 0 for
 #'   `fam = "pois"` or `"nb"`).
 #' @param unit The unit of each row: labels.
