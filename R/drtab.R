@@ -64,6 +64,26 @@
 #' lies behind the predictors, lower that accuracy enough to matter: a drift
 #' flag is a reason to check accuracy, not a measure of it.
 #'
+#' @section Setting and notation:
+#' Shared columns \eqn{c = 1, \dots, C}{c = 1, ..., C}; for each, the test
+#' of its type, its p-value \eqn{p_c}{p_c} and (numeric columns)
+#' \eqn{PSI_c}{PSI_c}; splits \eqn{b = 1, \dots, B}{b = 1, ..., B} of
+#' `data`; the symbols above.
+#'
+#' @section Algorithm:
+#' `drfttab()`: for each shared column, the type, the values used, the test
+#' ([drftks()] and [drftpsi()], or [drfthomog()]) and the flag rule. No
+#' adjustment for the \eqn{C}{C} tests is made (`alphafam` is offered for
+#' a Bonferroni reading). `drftcal()`: \eqn{B}{B} random half-splits drawn
+#' at `seed`, `drfttab()` on each, and the shares above.
+#'
+#' @section Assumptions:
+#' The two releases are compared as two samples of independent rows; rows
+#' that are the same units in both (a revised table) are not independent,
+#' which makes the tests conservative for revisions and liberal for
+#' clustered data. The calibration by half-splits measures the screen's
+#' behaviour at half the table's size.
+#'
 #' @param ref,cur The reference and the current table: data frames. Only
 #'   the columns named in both are compared.
 #' @param alpha The level of each column's test, in (0, 1).
