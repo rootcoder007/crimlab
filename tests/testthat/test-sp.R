@@ -385,7 +385,14 @@ test_that("every spatial function answers one valid call in its shape", {
   for (k in seq_along(calls)) {
     v <- eval(calls[[k]][[1L]])
     expect_named(v, calls[[k]][[2L]])
-    expect_identical(paste(class(v)[1L], NROW(v)), calls[[k]][[3L]],
+    # the type under the class some results carry first (cgstat, sdell,
+    # nnidx, ripenv, kmpart, nnhclu, stacel)
+    b <- v
+    if (inherits(b, fns[k])) {
+      oldClass(b) <- setdiff(oldClass(b), fns[k])
+      if (!length(oldClass(b))) oldClass(b) <- NULL
+    }
+    expect_identical(paste(class(b)[1L], NROW(v)), calls[[k]][[3L]],
                      info = fns[k])
     num <- unlist(v[vapply(v, is.numeric, NA)])
     expect_true(all(is.finite(num[!is.na(num)])), info = fns[k])
