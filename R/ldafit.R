@@ -11,7 +11,7 @@
 #'   columns), no missing values. For the methods, a `ldafit` object.
 #' @param y The class of each row: a factor (its levels in their order),
 #'   or text, logical or numeric values (sorted).
-#' @param type `"lda"` or `"qda"`.
+#' @param type `"lda"` or `"qda"`. Default `"lda"`.
 #' @param prior `NULL` for the class shares of `y`, or one probability per
 #'   class (by name when named), positive and summing to 1.
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of

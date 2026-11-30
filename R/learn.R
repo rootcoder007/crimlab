@@ -104,11 +104,11 @@
 #' @param y The outcome: one finite number per row of `x`; 0 or 1 for the
 #'   binomial family.
 #' @inheritParams mlpfit
-#' @param alpha The mixing parameter, from 0 (ridge) to 1 (lasso).
+#' @param alpha The mixing parameter, from 0 (ridge) to 1 (lasso). Default `1`.
 #' @param lambda `NULL`, or the penalties to fit: non-negative numbers in
 #'   decreasing order.
 #' @param nlam When `lambda` is `NULL`, the number of penalties on the
-#'   path: one whole number from 1 to 67108864 (2^26).
+#'   path: one whole number from 1 to 67108864 (2^26). Default `100`.
 #' @param lmr When `lambda` is `NULL`, the smallest penalty as a share of
 #'   the largest: one number strictly between 0 and 1, or `NULL` for 1e-4
 #'   when `x` has more rows than columns and 0.01 otherwise. The path runs
@@ -121,12 +121,14 @@
 #' @param tol The convergence threshold: a pass that moves no standardised
 #'   coefficient by more than `sqrt(tol)` (weighted by the curvature, for
 #'   the binomial family) ends the descent. One positive number.
+#'   Default `1e-07`.
 #' @param maxit The most passes over the columns, in all: one whole number.
+#'   Default `1e5`.
 #' @param scr `TRUE` to screen the columns of a binomial path by the
 #'   sequential strong rule of Tibshirani et al. (2012) before each penalty
 #'   (faster; the optimality conditions are still checked over every
 #'   column, so the solution does not change), `FALSE` to cycle over the
-#'   active columns only. Ignored for the gaussian family.
+#'   active columns only. Ignored for the gaussian family. Default `TRUE`.
 #' @param w `NULL` (every row 1), or the case weight of each row: positive
 #'   finite numbers (see the section on case weights).
 #' @return A list: `lambda`, the penalties fitted; `a0`, the intercepts;
@@ -247,8 +249,8 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'   plus one, with no missing values; an intercept is always added.
 #' @param y The outcome: 0 or 1, one per row of `x`, both present.
 #' @param tol Newton steps stop when none moves a coefficient by more than
-#'   `tol (1 + |coefficient|)`: one positive number.
-#' @param maxit The most Newton steps: one whole number.
+#'   `tol (1 + |coefficient|)`: one positive number. Default `1e-10`.
+#' @param maxit The most Newton steps: one whole number. Default `50`.
 #' @param w `NULL` (every row 1), or the case weight of each row: positive
 #'   numbers.
 #' @return A list: `coef` and `se`, named numeric vectors with the

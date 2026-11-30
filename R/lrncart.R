@@ -199,28 +199,30 @@
 #'   `loss[2, 1]` to `loss[1, 2]` of 5 makes a missed class 2 five times
 #'   as costly as a false one (Berk 2019, sec. 5.3). Classes only.
 #' @param crit The impurity of the splits for classes: `"gini"` or
-#'   `"entropy"`.
+#'   `"entropy"`. Default `"gini"`.
 #' @param minsplit A node with fewer rows is not split: one whole number,
-#'   at least 1.
+#'   at least 1. Default `20`.
 #' @param minbkt The fewest rows of a child: one whole number, at least 1.
+#'   Default `round(minsplit/3)`.
 #' @param maxdepth The most splits between the root and a leaf: one whole
-#'   number from 0 to 30.
+#'   number from 0 to 30. Default `30`.
 #' @param maxcat With more than two classes, the most levels of a
 #'   categorical column for which every division into two sets is tried:
-#'   one whole number from 2 to 15.
+#'   one whole number from 2 to 15. Default `10`.
 #' @param cp The complexity below which a split is not kept, as a share of
-#'   the risk of the root: one number, at least 0.
+#'   the risk of the root: one number, at least 0. Default `0.01`.
 #' @param fold `NULL` for no cross-validation; one whole number, at least
 #'   2, to deal the rows of positive weight into that many folds from
 #'   `seed` (as [suplrn()] deals its folds); or the fold of each row,
 #'   whole numbers from 1.
 #' @param rule With `fold`, the subtree kept: `"min"` or `"1se"`.
+#'   Default `"min"`.
 #' @param newx The rows to forecast in `pred`: `NULL` for the rows of
 #'   `x`, or a numeric matrix with the columns of `x` (a data frame when
 #'   some of them are categories).
 #' @param seed The seed of the folds: one whole number from 0 to
 #'   4294967295. The same seed and data give the same folds on every
-#'   platform.
+#'   platform. Default `1`.
 #' @param sur The most surrogate splits kept per split (0: none, the
 #'   default; `TRUE` for 5, `FALSE` for 0). With `sur > 0` `x` may have
 #'   missing values (`NA`) and rows with a missing `y` are dropped with a

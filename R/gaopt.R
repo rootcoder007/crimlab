@@ -62,7 +62,7 @@
 #' @param f For `gaopt()`: the fitness, a function of one chromosome (a
 #'   numeric vector) returning one number, larger better.
 #' @param nv The genes of a chromosome: one whole number from 1.
-#' @param type `"binary"` or `"real"`.
+#' @param type `"binary"` or `"real"`. Default `"binary"`.
 #' @param lo,hi For `"real"`: the bounds of each gene, `nv` numbers each.
 #' @param x,y For `gasel()`: the predictors (a numeric matrix, no missing
 #'   values) and the response (0/1 for `"logit"`).
@@ -70,14 +70,16 @@
 #' @param fold For `gasel()`: the folds \eqn{K}, from 2 to \eqn{n}.
 #' @param popsize,maxgen,stall The population size (from 2), the most
 #'   generations and the generations without improvement that stop it.
+#'   Defaults `popsize = 50`, `maxgen = 100`, `stall = 20`.
 #' @param pc,pm The crossover and mutation probabilities (`pm` `NULL`:
-#'   \eqn{1/q}).
+#'   \eqn{1/q}). Default `0.8`.
 #' @param elite,tour The members kept unchanged (below `popsize`) and the
-#'   tournament size.
-#' @param xover `"uniform"` or `"onepoint"`.
+#'   tournament size. Defaults `elite = 2`, `tour = 3`.
+#' @param xover `"uniform"` or `"onepoint"`. Default `"uniform"`.
 #' @param sigma The sd of a real-coded mutation, as a share of the range.
+#'   Default `0.1`.
 #' @param seed The seed: one whole number from 0, with `seed + maxgen` at
-#'   most 2147483647.
+#'   most 2147483647. Default `1`.
 #' @param ... For `gaopt()`, further arguments of `f`; otherwise not used.
 #' @return `gaopt()`: a list of class `gaopt`: `par`, the best
 #'   chromosome; `value`, its fitness; `hist`, the best fitness after

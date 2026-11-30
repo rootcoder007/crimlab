@@ -15,14 +15,15 @@
 #' @param y The outcome: numbers (`"gaussian"`), 0/1 (`"binomial"`) or
 #'   counts (`"poisson"`).
 #' @param fam `"gaussian"` (identity link), `"binomial"` (logit) or
-#'   `"poisson"` (log).
+#'   `"poisson"` (log). Default `"gaussian"`.
 #' @param nseg The segments of each spline's range (the basis has
 #'   `nseg + 3` B-splines, one fewer after centring): from 1 to 100.
+#'   Default `20`.
 #' @param lambda `NULL` to choose the penalties by GCV, or one number from
 #'   0 (recycled) or one per column.
 #' @param w `NULL`, or prior weights, positive.
 #' @param newx `NULL`, or rows to forecast, inside the range of `x`.
-#' @param level The probability of the pointwise bands.
+#' @param level The probability of the pointwise bands. Default `0.95`.
 #' @param object A `gamfit` object (for `predict()`).
 #' @param type For `predict()`: `"response"` or `"link"`.
 #' @inheritParams cnfprd

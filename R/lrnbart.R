@@ -107,24 +107,29 @@
 #' @param moves `"bd"` (birth and death proposals only, as before) or
 #'   `"all"`: also change (probability 0.4) and swap (0.1) proposals,
 #'   birth or death otherwise (Chipman, George and McCulloch 1998).
+#'   Default `"bd"`.
 #' @param object A `bartfx` object fitted with `keep = TRUE`.
 #' @inheritParams mlpfit
 #' @inheritParams ctrhon
-#' @param ntree The trees \eqn{m}.
+#' @param ntree The trees \eqn{m}. Default `200`.
 #' @param ndpost,nskip The iterations kept and dropped first.
+#'   Defaults `ndpost = 1000`, `nskip = 100`.
 #' @param base,power The split probability \eqn{base (1 + d)^{-power}}{base
 #'   (1 + d)^-power}: `base` strictly between 0 and 1, `power` at least 0.
+#'   Defaults `base = 0.95`, `power = 2`.
 #' @param k The prior scale of the leaf values: one positive number.
+#'   Default `2`.
 #' @param nu,q The prior of \eqn{\sigma^2}{sigma^2}: degrees of freedom and
 #'   the quantile at `sigest` (numeric outcome only).
+#'   Defaults `nu = 3`, `q = 0.9`.
 #' @param sigest \eqn{\hat\sigma}{sigma^}: `NULL` for the standard
 #'   deviation of `y`, or one positive number.
-#' @param numcut The most cut points of a column.
-#' @param level The probability of the intervals.
+#' @param numcut The most cut points of a column. Default `100`.
+#' @param level The probability of the intervals. Default `0.95`.
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of
 #'   `x`, for `bartfx()`.
 #' @param seed The seed of the chain: one whole number from 0 to
-#'   4294967295.
+#'   4294967295. Default `1`.
 #' @return An object of class `bartfx`, a list: `fit` and (with `newx`)
 #'   `pred`, data frames (`est`, `sd`, `lo`, `hi`) for the rows of `x` and
 #'   `newx`; `dtr`, `dte`, the kept draws (one row per draw); `sigma`, the

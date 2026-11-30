@@ -78,14 +78,15 @@
 #' @inheritParams cfair
 #' @inheritParams fdrep
 #' @param eps The tolerance on the loss defining the near-optimal set.
-#' @param loss `"brier"`, `"err"` or `"cost"`.
-#' @param disp `"dfpr"`, `"dtpr"`, `"dp"` or `"di"`.
+#'   Default `0.01`.
+#' @param loss `"brier"`, `"err"` or `"cost"`. Default `"brier"`.
+#' @param disp `"dfpr"`, `"dtpr"`, `"dp"` or `"di"`. Default `"dfpr"`.
 #' @param cut The cut: a case is flagged when its prediction is at least
-#'   `cut`.
+#'   `cut`. Default `0.5`.
 #' @param base The base group: `NULL` for the first, a label or a position.
 #' @param cost The costs of a false positive and a false negative, for
 #'   `loss = "cost"`: two numbers from 0 (named `fp`, `fn`, or in that
-#'   order).
+#'   order). Default `c(fp = 1, fn = 1)`.
 #' @return An object of class `ldasrc`, a list: `tab`, one row per model:
 #'   `model`, `loss`, `disp`, `near` (in the near-optimal set), `best`,
 #'   `alt`; `best` and `alt`, the two models' names; `range`, the smallest
