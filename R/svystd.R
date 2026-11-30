@@ -158,7 +158,7 @@
 #' @param den `NULL` or the denominator variable of the rates (exposure,
 #'   persons).
 #' @param per The multiplier of the rates (1000 for rates per 1,000): one
-#'   positive number.
+#'   positive number (default 1).
 #' @param ref The reference group of the comparisons: a label or a
 #'   position; the first by default.
 #' @param empty `"stop"` to refuse a group with an empty cell, `"renorm"`

@@ -67,7 +67,7 @@
 #'   from 0.
 #' @inheritParams rspfit
 #' @param seed The seed of the split: one whole number from 0 to
-#'   2147483647.
+#'   2147483647 (default 1).
 #' @return An object of class `ssinf`, a list: `sel`, the chosen columns
 #'   in the order they entered (names when `x` has them); `crit`, \eqn{C}
 #'   after each step (the first for the intercept alone); `split` and

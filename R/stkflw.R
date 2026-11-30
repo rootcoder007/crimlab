@@ -69,7 +69,7 @@
 #'   one per period, for rates per `per`.
 #' @inheritParams crsev
 #' @param base Changes against the `"first"` period or the `"previous"`
-#'   one.
+#'   one (default `"first"`).
 #' @param rel,early `NULL`, or the releases of each period and the days by
 #'   which every release is brought forward.
 #' @return An object of class `stkflw`, a list: `flow`, a data frame with
@@ -516,7 +516,7 @@ dktflw <- function(
 #' @param cens The cases censored in each band: one number or one per band
 #'   (default 0).
 #' @inheritParams dktflw
-#' @param ci `"log-log"`, `"log"` or `"plain"`.
+#' @param ci `"log-log"`, `"log"` or `"plain"` (default `"log-log"`).
 #' @param q `NULL`, or in place of `events` the conditional probability of
 #'   ending in each band for a case entering it: numbers from 0 to 1.
 #' @return An object of class `lftab`, a list: `tab` (`lower`, `upper`,

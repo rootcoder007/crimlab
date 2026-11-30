@@ -86,7 +86,7 @@
 #' @param first The period the treated unit is first treated, on its rows;
 #'   `NA`, 0 or `Inf` on the rows of the comparison units. Exactly one
 #'   unit is treated, from a period after the first.
-#' @param plac `TRUE` to run the placebo test.
+#' @param plac `TRUE` to run the placebo test (default `TRUE`).
 #' @param x `NULL`, or predictors: a numeric matrix (or vector) of finite
 #'   numbers with one row per row of `y`; only the rows before adoption
 #'   are read.
