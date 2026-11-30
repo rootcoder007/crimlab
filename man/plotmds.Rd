@@ -40,7 +40,10 @@
   ...,
   main = NULL,
   col = NULL,
-  pal = NULL
+  pal = NULL,
+  k = 1,
+  eps = c(0, 1),
+  ngrid = 41
 )
 
 \method{plot}{nmdsf}(
@@ -123,6 +126,10 @@ for \code{indscl} \code{"weights"} or \code{"config"}.}
 
 \item{col, pal}{Colours, as for every plot of the package (\code{\link[=plotopt]{plotopt()}}).}
 
+\item{k, eps, ngrid}{For \code{smacf} \code{"surface"}: the point moved, the
+smoothing values (one panel each) and the grid points per axis;
+\code{eps} also sets the curves of \code{"smooth"}.}
+
 \item{target}{For \code{procrs}: the target configuration.}
 
 \item{reps}{For \code{mdsbt}: \code{TRUE} to draw the aligned replicates.}
@@ -164,6 +171,17 @@ grows with the fit per point, \eqn{1 - \mathrm{SPP}_i}{1 - SPP_i}
 radii run linearly from half the largest (worst point) to the
 largest (best point), as in Figure 3.5.
 }
+
+For \code{smacf} also (Groenen, Heiser and Meulman 1999): \code{"smooth"}, the
+curves of \eqn{|t|}{|t|}, Pliner's \eqn{g_\varepsilon(t)}{g_e(t)} and
+the smoother \eqn{h_\varepsilon(t)}{h_e(t)} the fit uses, at
+\eqn{\varepsilon}{e} = the last of \code{eps} (their Figure 3); \code{"surface"},
+contours of the stress of the distances smoothed with each of \code{eps}
+(0: unsmoothed) as point \code{k} moves and the others stay at the solution,
+one panel per value (their Figures 1, 4 and 5, as contours; the stars are
+the other points); \code{"starts"}, a box plot of the raw stress of each
+start (\code{nstart} above 1; their Figures 6-8 compare such distributions
+between methods).
 
 \code{D} (the dissimilarities fitted) is needed by \code{"shepard"}, \code{"scree"}
 and \code{"spp"} for \code{smacf} and \code{nmdsf}; \code{cmdsf} recovers it from its \code{B},

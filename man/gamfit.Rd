@@ -78,8 +78,8 @@ P-spline (B-splines with a difference penalty), the smoothness of each
 chosen by generalised cross-validation, for a numeric, binary or count
 outcome. Returns the effective degrees of freedom of each smooth and
 their standard errors, and plots the smooths with their bands (Berk
-2016, sec. 2.6.2; Hastie et al. 2009, ch. 9; James et al. 2021, sec.
-7.7).
+2016, ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch.
+7).
 }
 \section{Model and penalty}{
 
@@ -172,7 +172,7 @@ with R}, 2nd ed. Chapman and Hall/CRC, Boca Raton.
 \doi{10.1201/9781315370279}
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, sec. 2.6.2.
+Perspective}, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 \doi{10.1007/978-3-319-44048-4}
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). \emph{The Elements of

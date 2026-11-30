@@ -128,10 +128,10 @@ ldafit(x, y, "qda")$conf
 \references{
 James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). \emph{An
 Introduction to Statistical Learning with Applications in R}, 2nd ed.
-Springer, New York, sec. 4.4. \doi{10.1007/978-1-0716-1418-1}
+Springer, New York, ch. 4. \doi{10.1007/978-1-0716-1418-1}
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). \emph{The Elements of
-Statistical Learning}, 2nd ed. Springer, New York, sec. 4.3.
+Statistical Learning}, 2nd ed. Springer, New York, ch. 4.
 \doi{10.1007/978-0-387-84858-7}
 
 Fisher, R. A. (1936). The use of multiple measurements in taxonomic

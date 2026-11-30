@@ -167,11 +167,11 @@ plot(m)
 Box, G. E. P., Jenkins, G. M. and Reinsel, G. C. (2008). \emph{Time Series
 Analysis: Forecasting and Control}, 4th ed. Wiley, Hoboken. Chapters
 11-13 (transfer function models, their fitting, intervention
-analysis).
+analysis). ISBN 978-0-470-27284-8. \doi{10.1002/9781118619193}
 
 Box, G. E. P. and Tiao, G. C. (1975). Intervention analysis with
 applications to economic and environmental problems. \emph{Journal of the
-American Statistical Association} 70, 70-79.
+American Statistical Association} 70(349), 70-79.
 \doi{10.1080/01621459.1975.10480264}
 }
 \seealso{

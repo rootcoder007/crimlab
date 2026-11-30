@@ -48,7 +48,7 @@ data and the fit, one predictor) return their argument invisibly.
 Fits \eqn{y} by least squares on an additive regression spline of one
 or more predictors: piecewise linear (\code{deg = 1}) or cubic (\code{deg = 3})
 in each column, with knots at given values or at quantiles (Berk 2016,
-secs. 2.2.1-2.2.2). The curve of each predictor bends only at its
+ch. 2). The curve of each predictor bends only at its
 knots; the fitted values come with their classical standard errors and
 intervals.
 }
@@ -84,7 +84,7 @@ t_{n-q,(1+level)/2} se}.
 \section{Assumptions and what is not done}{
 
 The intervals assume the additive spline is the true mean function
-with independent errors of constant variance: Berk (2016, sec. 2.2)
+with independent errors of constant variance: Berk (2016, ch. 2)
 stresses that with knots chosen by looking at the data they are too
 narrow and that the fit is then a description, not a model (see
 \code{\link[=ssinf]{ssinf()}} for inference after selection by sample splitting). No
@@ -106,11 +106,11 @@ plot(g)
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, secs. 2.2.1-2.2.2.
+Perspective}, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 \doi{10.1007/978-3-319-44048-4}
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). \emph{The Elements of
-Statistical Learning}, 2nd ed. Springer, New York, sec. 5.2.
+Statistical Learning}, 2nd ed. Springer, New York, ch. 5.
 \doi{10.1007/978-0-387-84858-7}
 }
 \seealso{

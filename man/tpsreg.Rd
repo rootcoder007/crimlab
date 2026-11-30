@@ -43,8 +43,8 @@ when \code{lambda} or \code{df} was given); \code{x}, \code{y}. \code{print()} a
 their argument invisibly.
 }
 \description{
-Smooths a response over two predictors at once (Berk 2016, sec.
-2.6.1): a surface, not a sum of two curves, so the effect of one
+Smooths a response over two predictors at once (Berk 2016, ch.
+2): a surface, not a sum of two curves, so the effect of one
 predictor may change with the other (offending over age and prior
 record; calls for service over the coordinates of a beat). The
 thin-plate smoothing spline is the two-dimensional analogue of the
@@ -119,7 +119,7 @@ plot(s)
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, sec. 2.6.1.
+Perspective}, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 \doi{10.1007/978-3-319-44048-4}
 
 Wahba, G. (1990). \emph{Spline Models for Observational Data}. SIAM,

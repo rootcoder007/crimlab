@@ -206,7 +206,7 @@ Cox, D. R. (1958). Two further applications of a model for binary
 regression. \emph{Biometrika}, 45(3/4), 562-565. \doi{10.2307/2333203}
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, ch. 9.
+Perspective}, 2nd ed. Springer, Cham, ch. 9, pp. 325-332.
 \doi{10.1007/978-3-319-44048-4}
 }
 \seealso{
