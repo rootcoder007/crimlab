@@ -30,10 +30,12 @@
 #' @section Error rates:
 #' For any relationship the index is a likelihood ratio, so its mean over
 #' unrelated pairs is 1 and, by Markov's inequality, an unrelated pair
-#' reaches an index \eqn{t} with chance at most \eqn{1/t}: among \eqn{N}
-#' unrelated pairs at most \eqn{N/t} are expected at or above \eqn{t}.
+#' reaches an index \eqn{t} with chance at most \eqn{\min(1, 1/t)}{min(1,
+#' 1/t)} (a chance is at most 1): among \eqn{N} unrelated pairs at most
+#' \eqn{\min(N, N/t)}{min(N, N/t)} are expected at or above \eqn{t}.
 #' `nfp` gives that bound for each pair's index (\eqn{N} the number of
-#' pairs screened, an upper bound on the unrelated ones).
+#' pairs screened, an upper bound on the unrelated ones), so an index below
+#' 1 gives \eqn{N}.
 #'
 #' @section Algorithm:
 #' For every pair of a remains profile and a reference: the markers typed

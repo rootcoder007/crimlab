@@ -62,3 +62,19 @@ test_that("dviscr refuses bad input", {
   e(dviscr(p, p, freq, "aunt"), "dviscr: `rel` must be among")
   e(dviscr(p, p, freq, c(X = "self")), "relationship of every reference")
 })
+
+test_that("dviscr(): nfp is min(N, N / KI), N when the index is below 1", {
+  fr <- data.frame(locus = rep(c("A", "B"), each = 3),
+                   allele = rep(c("1", "2", "3"), 2),
+                   freq = c(0.2, 0.3, 0.5, 0.1, 0.6, 0.3))
+  rem <- data.frame(id = "r", locus = c("A", "B"), a1 = c("1", "2"),
+                    a2 = c("2", "2"))
+  ref <- data.frame(id = "f", locus = c("A", "B"), a1 = c("1", "2"),
+                    a2 = c("3", "3"))
+  r <- dviscr(rem, ref, fr, rel = "sibling")
+  # by hand: KI = (1/4 + 0.15 / 0.12 / 2) (1/4 + 0.3 / 0.36 / 2) = 0.5833
+  ki <- (1 / 4 + 0.5 * 0.15 / 0.12) * (1 / 4 + 0.5 * 0.3 / 0.36)
+  expect_equal(r$lr, ki, tolerance = 1e-12)
+  expect_lt(r$lr, 1)
+  expect_identical(r$nfp, 1)
+})
