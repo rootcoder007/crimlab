@@ -2,7 +2,8 @@
 # adjusted odds ratios. References: the Meeus/NOAA equations typed from
 # the help page, published-method values of the specification (computed
 # by hand with the NOAA fractional-year equations), glm() with a natural
-# spline from splines::ns(), and sandwich::vcovCL().
+# spline (nsb() of helper.R: the space of the splines package's ns()), and
+# the cluster sandwich written out (sandwich's vcovCL(), HC0, cadjust).
 
 nash <- c(36.1627, -86.7816)
 
@@ -146,8 +147,7 @@ test_that("vodprp: the adjusted ratio is the logit with a natural spline", {
   expect_equal(kn, unname(quantile(dd$h, c(0.05, 0.35, 0.65, 0.95))))
   for (gg in c("b", "h")) {
     sub <- dd[dd$g %in% c(gg, "w"), ]
-    f <- glm(I(g == gg) ~ dark + splines::ns(h, knots = kn[2:3],
-                                             Boundary.knots = kn[c(1, 4)]),
+    f <- glm(I(g == gg) ~ dark + nsb(h, kn[2:3], kn[c(1, 4)]),
              binomial, sub, control = glm.control(epsilon = 1e-12))
     i <- match(gg, v$or$group)
     expect_equal(v$or$b[i], unname(coef(f)["darkTRUE"]), tolerance = 1e-8)
@@ -168,8 +168,7 @@ test_that("vodprp: the adjusted ratio is the logit with a natural spline", {
   dd$st <- st[kept]
   dd$wd <- weekdays(dd$date)
   sub <- dd[dd$g %in% c("b", "w"), ]
-  f <- glm(I(g == "b") ~ dark + splines::ns(h, knots = kn[2],
-                                            Boundary.knots = kn[c(1, 3)]) +
+  f <- glm(I(g == "b") ~ dark + nsb(h, kn[2], kn[c(1, 3)]) +
              factor(wd) + st, binomial, sub,
            control = glm.control(epsilon = 1e-12))
   expect_equal(v$or$b[1], unname(coef(f)["darkTRUE"]), tolerance = 1e-8)
@@ -179,11 +178,6 @@ test_that("vodprp: the adjusted ratio is the logit with a natural spline", {
   q <- nrow(u)
   vv <- vcov(f) %*% crossprod(u) %*% vcov(f) * q / (q - 1)
   expect_equal(v$or$se[1], sqrt(vv["darkTRUE", "darkTRUE"]),
-               tolerance = 1e-6)
-  skip_if_not_installed("sandwich")
-  sv <- sandwich::vcovCL(f, cluster = format(sub$date), type = "HC0",
-                         cadjust = TRUE)
-  expect_equal(v$or$se[1], sqrt(sv["darkTRUE", "darkTRUE"]),
                tolerance = 1e-6)
 })
 

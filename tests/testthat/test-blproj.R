@@ -55,9 +55,11 @@ test_that("blproj: the formulas written out, lm() and sandwich", {
   r0 <- blproj(score = g)
   expect_equal(r0$coef$est, mean(g))
   expect_equal(r0$coef$se, sqrt(sum((g - mean(g))^2) / (n - 1)^2))
-  skip_if_not_installed("sandwich")
-  expect_equal(unname(r$vcov), unname(sandwich::vcovHC(f, type = "HC3")),
-               tolerance = 1e-10)
+  # the HC3 covariance of sandwich's vcovHC() for lm(g ~ x), stored in
+  # ref/blproj.txt by dev/ref/blproj.R
+  s <- refget("blproj")
+  expect_equal(sum(g), s$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(unname(r$vcov), s$hc3, tolerance = 1e-10)
 })
 
 test_that("blproj: recovers a linear effect", {

@@ -82,14 +82,13 @@ test_that("splfit() fits are the least squares and penalised formulas", {
   y <- sin(x) + rnorm(60, 0, 0.2)
   s <- splfit(y, x, k = 4)
   kn <- s$knots
-  f <- stats::lm(y ~ splines::ns(x, knots = kn[2:3],
-                                 Boundary.knots = kn[c(1, 4)]))
+  f <- stats::lm(y ~ nsb(x, kn[2:3], kn[c(1, 4)]))
   expect_equal(s$fit$fit, unname(fitted(f)), tolerance = 1e-9)
   expect_equal(s$edf, 4)
   p <- splfit(y, x, "ps", nseg = 8, lambda = 3)
   dx <- diff(range(x)) / 8
   knots <- min(x) + dx * (-3:11)
-  b <- splines::splineDesign(knots, x, 4)
+  b <- bsd(knots, x, 4)
   d <- diff(diag(11), differences = 2)
   a <- crossprod(b) + 3 * crossprod(d)
   beta <- solve(a, crossprod(b, y))
