@@ -106,8 +106,11 @@ krrfit <- function(x, y, kern = c("radial", "anova", "linear"),
   if (!is.null(lambda) && !is.null(df)) {
     .ckstop(fn, "give `lambda` or `df`, not both")
   }
-  if (!is.null(newx)) newx <- matrix(as.numeric(as.matrix(newx)),
-                                     ncol = ncol(x))
+  if (!is.null(newx)) {
+    # note: the shape as given: the kernel refuses a wrong column count
+    newx <- as.matrix(newx)
+    newx <- matrix(as.numeric(newx), nrow(newx))
+  }
   r <- .sv(fn, list(x = x, y = y, kern = kern, sigma = sigma,
                     degree = degree, lambda = lambda, df = df, newx = newx))
   o <- list(fit = r$fit, pred = if (!is.null(newx)) r$pred,

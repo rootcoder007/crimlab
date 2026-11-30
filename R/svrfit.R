@@ -100,8 +100,11 @@ svrfit <- function(x, y, kern = c("radial", "linear", "polynomial"),
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   kern <- .ckmarg("kern", fn)
   if (is.null(gamma)) gamma <- 1 / ncol(x)
-  if (!is.null(newx)) newx <- matrix(as.numeric(as.matrix(newx)),
-                                     ncol = ncol(x))
+  if (!is.null(newx)) {
+    # note: the shape as given: the kernel refuses a wrong column count
+    newx <- as.matrix(newx)
+    newx <- matrix(as.numeric(newx), nrow(newx))
+  }
   r <- .sv(fn, list(x = x, y = y, kern = kern, cost = cost,
                     epsilon = epsilon, gamma = gamma, coef0 = coef0,
                     degree = degree, eps = eps, maxit = maxit, newx = newx))

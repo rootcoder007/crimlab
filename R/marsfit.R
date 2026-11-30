@@ -93,8 +93,11 @@ marsfit <- function(x, y, degree = 1, nk = NULL, nknot = 50, thresh = 0.001,
   x <- as.matrix(if (is.data.frame(x)) as.matrix(x) else x)
   if (!is.numeric(x)) .ckstop(fn, "`x` must be numeric")
   if (is.null(nk)) nk <- min(200, max(20, 2 * ncol(x))) + 1
-  if (!is.null(newx)) newx <- matrix(as.numeric(as.matrix(newx)),
-                                     ncol = ncol(x))
+  if (!is.null(newx)) {
+    # note: the shape as given: the kernel refuses a wrong column count
+    newx <- as.matrix(newx)
+    newx <- matrix(as.numeric(newx), nrow(newx))
+  }
   r <- .sv(fn, list(x = x, y = y, degree = degree, nk = nk, nknot = nknot,
                     thresh = thresh, penalty = penalty, newx = newx))
   nm <- colnames(x)
