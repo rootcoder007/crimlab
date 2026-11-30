@@ -66,3 +66,30 @@ def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.
     return jcall("xgbst", x=x, y=y, fam=fam, ntree=ntree, eta=eta, depth=depth, lambda_=lambda_, alpha=alpha,
                  gamma=gamma, minchild=minchild, subsample=subsample, colsample=colsample, lev=lev, nm=nm,
                  newx=newx, seed=seed)
+
+
+def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any = "logistic", decay: Any = 0,
+           w: Any = None, wts: Any = None, rang: Any = 0.7, maxit: Any = 200, reltol: Any = 1e-8, lev: Any = None,
+           nm: Any = None, newx: Any = None, seed: Any = 1) -> Any:
+    r"""Dense neural networks with several hidden layers.
+
+    The arguments and the result are those of R's ``dnnfit()`` (see its
+    help page), except that ``wts`` (given and returned) is one flat list,
+    layer by layer, each layer's :math:`(d_l + 1) \times d_{l+1}` matrix by
+    columns with the bias first, and ``dims`` gives the layer sizes.
+
+    Notes
+    -----
+    The objective :math:`\sum_i w_i \ell(y_i, \eta_i) + \lambda \lVert\theta
+    \rVert^2` (squared error, binary or multinomial entropy) is minimised
+    by the BFGS of R's ``optim()``; ``grad`` is its gradient at ``wts``.
+
+    Examples
+    --------
+    >>> r = dnnfit(x=[[0], [1]], y=[0, 1], size=1, wts=[0, 0, 0, 0], maxit=0)
+    >>> r["value"], r["grad"]
+    (1, [0, 0, -2, -1])
+    """
+    return jcall("dnnfit", x=x, y=y, size=list(size) if isinstance(size, tuple) else size, fam=fam, act=act,
+                 decay=decay, w=w, wts=wts, rang=rang, maxit=maxit, reltol=reltol, lev=lev, nm=nm, newx=newx,
+                 seed=seed)

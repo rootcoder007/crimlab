@@ -127,7 +127,7 @@
 #'   [svmfit()] `"class"` or `"dec"`; for [mlpfit()] `"response"` or
 #'   `"class"`; none for [poltr()] and [ctrhon()]; for a forest as in
 #'   [rfprd()]; for [rsfor()] `"surv"`, `"chf"` or `"mort"`; for [xgbst()]
-#'   `"response"`, `"link"` or `"class"`; for [dnnfit()] `"response"` or
+#'   `"response"` or `"link"`; for [dnnfit()] `"response"` or
 #'   `"class"`; for [svmkr()] `"class"` or `"dec"`.
 #' @param x For `lrmdl()`: a kept model (a result or its `mdl`) to write,
 #'   or JSON text or a file path to read.

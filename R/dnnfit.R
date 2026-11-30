@@ -18,12 +18,12 @@
 #' @param decay The weight decay \eqn{\lambda}{lambda}: from 0.
 #' @param w `NULL`, or case weights, none negative.
 #' @param wts `NULL` for starting weights drawn uniformly on
-#'   \eqn{[-rang, rang]}{[-rang, rang]} by the package's generator from
-#'   `seed`, or the starting weights (layer by layer, each a matrix with
+#'   \eqn{[-rang, rang]}{[-rang, rang]} by the core's generator from
+#'   `seed` (R's `runif()` after `set.seed(seed)`), or the starting weights (layer by layer, each a matrix with
 #'   the bias in the first row, by columns).
 #' @param rang,seed The range and seed of the starting weights.
-#' @param maxit,reltol The iterations and relative tolerance of
-#'   [stats::optim()].
+#' @param maxit,reltol The iterations and relative tolerance of the BFGS
+#'   of [stats::optim()] (the core's copy of it).
 #' @param newx `NULL`, or rows to forecast.
 #' @param object,x A `dnnfit` object (for the methods).
 #' @param digits Significant digits printed.
@@ -45,7 +45,8 @@
 #' multinomial cross-entropy, and the decay on every weight, biases
 #' included (as `nnet::nnet()`). The gradient is computed by
 #' back-propagation (Rumelhart, Hinton and Williams 1986) and the
-#' minimum searched by `optim(method = "BFGS")` from the starting
+#' minimum searched by the BFGS of `optim(method = "BFGS")` (vmmin, in the
+#' compiled core, shared with [mlpfit()]) from the starting
 #' weights; `conv` is `FALSE` when it stops at `maxit`.
 #' }
 #' \section{Assumptions and what is not done}{
@@ -60,7 +61,9 @@
 #'   rows of `x`: a vector, or for `"multinom"` a matrix of
 #'   probabilities), `class` for classes, `wts` (a list of weight
 #'   matrices), `value`, `iter`, `conv`, `size`, `fam`, `act`, `decay`,
-#'   `lev`, and with `newx`, `pred`. `predict()` returns the forecasts at
+#'   `lev`, `dims`, `grad` (the gradient at `wts`), `port` (the kept
+#'   model, "crimlab model" kind `"dnnfit"`, for [lrmdl()] and [lrprd()]),
+#'   and with `newx`, `pred`. `predict()` returns the forecasts at
 #'   `newx`; `print()` returns the object invisibly.
 #' @references
 #'   Rumelhart, D. E., Hinton, G. E. and Williams, R. J. (1986). Learning
@@ -98,52 +101,51 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
   n <- nrow(X)
   size <- .cknum(size, "size", fn, scalar = FALSE, min = 1, max = 1000,
                  whole = TRUE)
-  w <- .lrnw(w, n, fn)
-  a <- .dny(y, fam, n, fn)
-  decay <- .cknum(decay, "decay", fn, min = 0)
-  maxit <- .cknum(maxit, "maxit", fn, min = 0, whole = TRUE)
-  reltol <- .cknum(reltol, "reltol", fn, min = 0)
-  dims <- c(ncol(X), size, ncol(a$Y))
+  args <- list(x = X, y = NULL, size = as.numeric(size), fam = fam,
+               act = act, decay = .cknum(decay, "decay", fn, min = 0),
+               w = .lrnw(w, n, fn), wts = NULL, rang = NULL,
+               maxit = .cknum(maxit, "maxit", fn, min = 0, whole = TRUE),
+               reltol = .cknum(reltol, "reltol", fn, min = 0), lev = NULL,
+               nm = xi$nm, newx = if (!is.null(newx)) .lrnnew(newx, xi, fn),
+               seed = .ckseed(seed, "seed", fn))
+  if (fam == "gaussian") {
+    args$y <- .mlpy(y, fam, n, fn)$y
+  } else {
+    cl <- .lrncls(y, n, fn)
+    if (fam == "binomial" && length(cl$lev) != 2L) {
+      .ckstop(fn, "`y` must have two classes")
+    }
+    args$y <- cl$lev[cl$k + 1L]
+    args$lev <- cl$lev
+  }
+  dims <- c(ncol(X), size, if (fam == "multinom") length(cl$lev) else 1L)
   nw <- sum((dims[-length(dims)] + 1) * dims[-1L])
   if (is.null(wts)) {
-    rang <- .cknum(rang, "rang", fn, min = 0)
-    th <- (2 * .Call(C_clab_r_lrnunif, as.integer(nw), .lrnseed(seed, fn)) -
-             1) * rang
+    args$rang <- .cknum(rang, "rang", fn, min = 0)
   } else {
     th <- if (is.list(wts)) unlist(wts) else wts
-    th <- as.numeric(.cknum(th, "wts", fn, scalar = FALSE))
-    if (length(th) != nw) .ckstop(fn, "`wts` must have %d values", nw)
+    args$wts <- as.numeric(.cknum(th, "wts", fn, scalar = FALSE))
+    if (length(args$wts) != nw) .ckstop(fn, "`wts` must have %d values", nw)
   }
-  ob <- function(t) .dnobj(t, X, a$Y, w, dims, fam, act, decay)
-  gr <- function(t) .dngrad(t, X, a$Y, w, dims, fam, act, decay)
-  r <- stats::optim(th, ob, gr, method = "BFGS",
-                    control = list(maxit = maxit, reltol = reltol))
-  o <- list(wts = .dnunpk(r$par, dims), value = r$value,
-            iter = r$counts[["gradient"]], conv = r$convergence == 0,
-            size = size, fam = fam, act = act, decay = decay, lev = a$lev,
-            xi = xi, dims = dims)
-  if (!o$conv) warning("dnnfit: no convergence in ", maxit, " iterations",
-                       call. = FALSE)
+  r <- .Call(C_clab_r_svk, fn, args)
+  o <- list(wts = .dnunpk(r$wts, dims), value = r$value, iter = r$iter,
+            conv = r$conv, size = size, fam = fam, act = act,
+            decay = args$decay, lev = args$lev, xi = xi, dims = dims,
+            grad = r$grad, port = r$port)
+  if (!o$conv) warning("dnnfit: no convergence in ", args$maxit,
+                       " iterations", call. = FALSE)
   class(o) <- "dnnfit"
-  o$fit <- .dnout(o, X)
-  if (fam != "gaussian") o$class <- .dncls(o$fit, a$lev)
-  if (!is.null(newx)) o$pred <- predict.dnnfit(o, newx)
+  o$fit <- .dnnm(r$fit, o$lev)
+  if (fam != "gaussian") o$class <- factor(r$class, o$lev)
+  if (!is.null(r$pred)) o$pred <- .dnnm(r$pred, o$lev)
   o
 }
 
-#' the outcome as a matrix (one column, or one per class) and the classes
+#' Probabilities of several classes with the class names.
 #' @noRd
-.dny <- function(y, fam, n, fn) {
-  if (fam == "gaussian") {
-    a <- .mlpy(y, fam, n, fn)
-    return(list(Y = matrix(a$y, n, 1L), lev = NULL))
-  }
-  cl <- .lrncls(y, n, fn)
-  if (fam == "binomial") {
-    if (length(cl$lev) != 2L) .ckstop(fn, "`y` must have two classes")
-    return(list(Y = matrix(as.numeric(cl$k), n, 1L), lev = cl$lev))
-  }
-  list(Y = outer(cl$k, seq_along(cl$lev) - 1L, "==") * 1, lev = cl$lev)
+.dnnm <- function(P, lev) {
+  if (is.matrix(P)) dimnames(P) <- list(NULL, lev)
+  P
 }
 
 #' the weight vector as matrices, layer by layer
@@ -159,82 +161,11 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
   out
 }
 
-#' activations of every layer (A[[1]] = X) and the output's link eta
-#' @noRd
-.dnfwd <- function(W, X, act) {
-  A <- list(X)
-  L <- length(W)
-  for (l in seq_len(L - 1L)) {
-    z <- cbind(1, A[[l]]) %*% W[[l]]
-    A[[l + 1L]] <- if (act == "logistic") stats::plogis(z) else pmax(z, 0)
-  }
-  list(A = A, eta = cbind(1, A[[L]]) %*% W[[L]])
-}
-
-#' forecasts from eta
-#' @noRd
-.dnlink <- function(eta, fam) {
-  switch(fam, gaussian = eta, binomial = stats::plogis(eta), multinom = {
-    e <- exp(eta - apply(eta, 1L, max))
-    e / rowSums(e)
-  })
-}
-
-.dnobj <- function(th, X, Y, w, dims, fam, act, decay) {
-  eta <- .dnfwd(.dnunpk(th, dims), X, act)$eta
-  ls <- switch(fam,
-               gaussian = rowSums((Y - eta)^2),
-               binomial = pmax(eta, 0) + log1p(exp(-abs(eta))) - Y * eta,
-               multinom = {
-                 mx <- apply(eta, 1L, max)
-                 mx + log(rowSums(exp(eta - mx))) - rowSums(Y * eta)
-               })
-  sum(w * ls) + decay * sum(th^2)
-}
-
-#' the gradient of .dnobj() by back-propagation
-#' @noRd
-.dngrad <- function(th, X, Y, w, dims, fam, act, decay) {
-  W <- .dnunpk(th, dims)
-  f <- .dnfwd(W, X, act)
-  L <- length(W)
-  P <- .dnlink(f$eta, fam)
-  # d loss / d eta: 2 (eta - y) for squares, p - y for the entropies
-  D <- w * (if (fam == "gaussian") 2 * (f$eta - Y) else P - Y)
-  G <- vector("list", L)
-  for (l in rev(seq_len(L))) {
-    G[[l]] <- crossprod(cbind(1, f$A[[l]]), D)
-    if (l > 1L) {
-      B <- D %*% t(W[[l]][-1L, , drop = FALSE])
-      a <- f$A[[l]]
-      D <- B * (if (act == "logistic") a * (1 - a) else (a > 0) * 1)
-    }
-  }
-  unlist(lapply(G, as.numeric)) + 2 * decay * th
-}
-
-#' forecasts of a fit at the rows of X
-#' @noRd
-.dnout <- function(o, X) {
-  P <- .dnlink(.dnfwd(o$wts, X, o$act)$eta, o$fam)
-  if (o$fam == "multinom") {
-    dimnames(P) <- list(NULL, o$lev)
-    return(P)
-  }
-  P[, 1L]
-}
-
-.dncls <- function(P, lev) {
-  if (is.matrix(P)) {
-    return(factor(lev[max.col(P, "first")], lev))
-  }
-  factor(lev[(P > 0.5) + 1L], lev)
-}
-
 #' @rdname dnnfit
 #' @export
 predict.dnnfit <- function(object, newx, ...) {
-  .dnout(object, .lrnnew(newx, object$xi, "predict.dnnfit"))
+  .dnnm(.lr2p(object$port, .lrnnew(newx, object$xi, "predict.dnnfit")),
+        object$lev)
 }
 
 #' @rdname dnnfit
