@@ -30,6 +30,23 @@
 #' between the lists) and that each person is matched correctly across
 #' them; the dark number it gives is a model's figure, not a count.
 #'
+#' @section Setting and notation:
+#' A closed population of \eqn{N}{N} (the estimand); two lists of sizes
+#' \eqn{n_1, n_2}{n1, n2} with \eqn{m}{m} on both; with three lists,
+#' \eqn{m_{abc}}{m_abc} the number on list 1 (\eqn{a = 1}{a = 1}) or not
+#' (\eqn{a = 0}{a = 0}), and so on, \eqn{m_{000}}{m000} unobserved;
+#' \eqn{\kappa \ge 1}{kappa >= 1} the bound on the odds ratio between the
+#' lists; \eqn{t}{t} a three-way log interaction.
+#'
+#' @section Algorithm:
+#' Closed forms: the Lincoln-Petersen and Chapman estimates, Seber's
+#' standard error, the bounds by \eqn{\kappa}{kappa}; with three lists
+#' the no-three-way-interaction estimate of \eqn{m_{000}}{m000} and its
+#' value at each `int`, the total \eqn{\sum m_{abc}}{sum m_abc} plus it,
+#' and the pairwise Lincoln-Petersen estimates on the margins (each
+#' floored at the number seen on either list). No model is fitted; the
+#' three-list estimate is the closed form of the log-linear model's MLE.
+#'
 #' @param x `c(n1, n2, m)`, the sizes of two lists and their overlap
 #'   (named so or in that order), or the seven cells of three lists, named
 #'   by membership: `"100"`, `"010"`, `"001"`, `"110"`, `"101"`, `"011"`,
@@ -143,6 +160,18 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' These are bounds, not estimates: no sampling error of \eqn{v} (a
 #' survey estimate) is taken into account, and no interval for it is
 #' formed. Every value is exact arithmetic on the inputs.
+#'
+#' @section Setting and notation:
+#' \eqn{\theta}{theta}, \eqn{v}{v}, \eqn{r}{r}, \eqn{\alpha, \beta}{alpha,
+#' beta} and their bounds, \eqn{V_A, R_A, R_B, \lambda, \kappa}{va, ra, rb,
+#' lam, k} and \eqn{k_i}{k_i} as above; each row of `v`, `r` is one
+#' population (recycled).
+#'
+#' @section Algorithm:
+#' Element-wise closed forms; the empty set (data against the
+#' assumptions) is detected by \eqn{r > v / (1 - \beta_{\max})}{r > v / (1
+#' - bmax)} and reported as `NaN` with a warning. No iteration, no
+#' sampling.
 #'
 #' @param v `NULL`, or survey (true) victimisation rates: numbers from 0 to
 #'   1.
