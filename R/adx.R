@@ -91,17 +91,17 @@
 #'
 #' @param drinks The number of standard drinks.
 #' @param weight The body weight, in `unit`.
-#' @param hours The hours since drinking began.
+#' @param hours The hours since drinking began. Default `0`.
 #' @param sex `"male"` or `"female"`, one or one per person: which default
 #'   `r` applies. Not used when `r` is given.
 #' @param height The height in centimetres, for the factor of Seidl,
 #'   Jensen and Alt; `NULL` (the default) for the fixed factors.
 #' @param r The Widmark factor, or `NULL` for the factor of `sex` (and of
 #'   `height`, when given).
-#' @param beta The elimination, in grams per 100 mL per hour.
+#' @param beta The elimination, in grams per 100 mL per hour. Default `0.015`.
 #' @param grams The grams of ethanol in one standard drink: 14 in the
 #'   United States, 13.45 in Canada (see [stddrk()]), 13.6 in the survey
-#'   above.
+#'   above. Default `14`.
 #' @param unit `"kg"` (the default) or `"lb"`: the unit of `weight`.
 #' @return A numeric vector: the concentration in grams per 100 mL, never
 #'   below 0; `NA` where an input is missing.

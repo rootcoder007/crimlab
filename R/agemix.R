@@ -90,7 +90,7 @@
 #' @param panel `NULL`, or the outcomes of individuals at two ages: a
 #'   numeric matrix or data frame of two columns, at least three rows.
 #' @param nperm The number of permutations of the second age's outcomes for
-#'   the panel test: a whole number from 0.
+#'   the panel test: a whole number from 0. Default `2000`.
 #' @param seed `NULL` (the draws follow [set.seed()]) or a whole number
 #'   from 0.
 #' @return An object of class `agemix`, a list: `curve` (`age`, `agg` the
@@ -208,6 +208,7 @@ agemix <- function(
 #'   or the number at risk at each age.
 #' @param dth `NULL`, or the death rate at each age, from 0 to below 1.
 #' @param level The level of the interval: one number between 0 and 1.
+#'   Default `0.95`.
 #' @return A data frame of class `cumrsk`: `age`, `hazard`, `atrisk`,
 #'   `cumrisk`, `lo`, `hi` (`NA` with death rates). `hazard` and `cumrisk`
 #'   are shares from 0 to 1.
@@ -285,9 +286,9 @@ cumrsk <- function(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95) {
 #'   0.
 #' @param den The counts of the earlier stage: numbers from 0, one per
 #'   `num`.
-#' @param win The window, in periods: a whole number from 1.
+#' @param win The window, in periods: a whole number from 1. Default `12`.
 #' @param lag The lag between the stages, in periods: a whole number from
-#'   0.
+#'   0. Default `0`.
 #' @param grp `NULL`, or the group of each period (each group in time
 #'   order): labels.
 #' @return A data frame of class `jpipe` with one row per period, the

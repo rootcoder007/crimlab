@@ -62,11 +62,11 @@
 #' @param lam The arrival rate (for a finite source: the rate at which one
 #'   working unit calls for service): one number above 0.
 #' @param mu The service rate of one server: one number above 0.
-#' @param c The servers: one whole number from 1.
+#' @param c The servers: one whole number from 1. Default `1`.
 #' @param k The most people the station holds (in service and waiting):
-#'   one whole number from `c`, or `Inf` (no limit).
+#'   one whole number from `c`, or `Inf` (no limit). Default `Inf`.
 #' @param src The size of the calling population: one whole number from 1,
-#'   or `Inf` (Poisson arrivals).
+#'   or `Inf` (Poisson arrivals). Default `Inf`.
 #' @param mu0 The service rate of one server while fewer than `ks` people
 #'   are present: one number above 0 (default `mu`).
 #' @param ks The number present from which servers work at `mu`: one whole

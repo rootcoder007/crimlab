@@ -92,6 +92,7 @@
 #' @param population `NULL`, or the population of each area: positive, one
 #'   per record (the same within an area) or one per area named by area.
 #' @param nperm The number of permutations: a whole number from 0 (none).
+#'   Default `999`.
 #' @inheritParams fairdf
 #' @return A list: `areas`, a data frame with one row per area (sorted by
 #'   label): `area`, `n` (records), `risk`, `rate`, `group`, `riskrk`,
