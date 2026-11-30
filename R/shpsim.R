@@ -132,10 +132,12 @@ plot.shpnr <- function(x, theta = 40, phi = 25, ..., main = NULL) {
   op <- .ppar(mar = c(0.5, 0.5, 2.5, 0.5), mfrow = c(2L, 1L))
   on.exit(graphics::par(op), add = TRUE)
   tt <- c("(a) Newton-Raphson", "(b) Majorisation")
+  # one height scale for both panels, from 0 (as the paper draws them)
+  zl <- c(0, max(c(x$znr, x$zmaj), na.rm = TRUE))
   for (m in 1:2) {
     g <- srf3d(x$x, x$y, if (m == 1L) x$znr else x$zmaj, theta = theta,
                phi = phi, floor = 0, px = x$pts[, 1], py = x$pts[, 2],
-               grid = TRUE, box = FALSE)
+               grid = TRUE, box = FALSE, zlim = zl)
     .p3d(g, .pmain(main, tt[m]), "x[1]", "x[2]", "Variance")
   }
   invisible(x)
@@ -149,6 +151,7 @@ plot.shpsim <- function(x, err = x$cells$err[1], ..., main = NULL) {
   an <- unique(ce$angle)
   op <- .ppar(mfrow = c(1L, length(an)))
   on.exit(graphics::par(op), add = TRUE)
+  graphics::par(cex = 1)
   yl <- c(floor(min(x$box, x$out)), ceiling(max(x$box, x$out)))
   for (a in an) {
     i <- which(ce$err == err & ce$angle == a)
@@ -159,9 +162,10 @@ plot.shpsim <- function(x, err = x$cells$err[1], ..., main = NULL) {
                   xlab = "Number of points", ylab = "Distance to (0,0)",
                   main = .pmain(main, sprintf("%g degrees", a)),
                   boxfill = "black", medcol = "white", outpch = "-",
-                  whisklty = 3)
+                  outcex = 1.6, whisklty = 3, boxwex = 0.45, staplewex = 0.6)
     k <- seq(yl[1], yl[2], by = 2)
-    graphics::axis(2, at = k, labels = sprintf("1.0e%d", k))
+    graphics::axis(2, at = k, labels = ifelse(k == 0, "1.0",
+                                              sprintf("1.0e%d", k)))
   }
   invisible(x)
 }

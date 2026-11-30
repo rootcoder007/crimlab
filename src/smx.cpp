@@ -690,7 +690,17 @@ double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, 
 bool meths(const Node &a, std::vector<int> &k, std::string &err) {
   const Node *m = a.at("methods");
   k.clear();
-  for (const std::string &s : m ? m->s : std::vector<std::string>{"smooth", "smacof", "kyst"}) {
+  // a default from the table arrives as one text with commas
+  std::vector<std::string> ms;
+  for (const std::string &t : m && !m->s.empty() ? m->s : std::vector<std::string>{"smooth,smacof,kyst"}) {
+    std::size_t b = 0;
+    for (std::size_t e = t.find(','); ; e = t.find(',', b)) {
+      ms.push_back(t.substr(b, e == std::string::npos ? std::string::npos : e - b));
+      if (e == std::string::npos) break;
+      b = e + 1;
+    }
+  }
+  for (const std::string &s : ms) {
     const int v = s == "smooth" ? 0 : s == "smacof" ? 1 : s == "kyst" ? 2 : -1;
     if (v < 0 || std::find(k.begin(), k.end(), v) != k.end()) {
       err = "`methods` must be distinct names among smooth, smacof, kyst.";
@@ -842,8 +852,14 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   bool rx;
   std::string us;
   std::vector<int> mk;
-  if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "p", pv, err, true) ||
-      !getv(a, "err", ev, err) ||
+  // p may hold Inf (the dominance metric): read as it is, checked below
+  const Node *pn = a.at("p");
+  if (pn && (pn->k == Node::NUM || pn->k == Node::INT)) pv = pn->d;
+  if (pv.empty()) {
+    err = "`p` must be numbers of at least 1 (Inf allowed).";
+    return false;
+  }
+  if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "err", ev, err) ||
       !geti(a, "nstart", ns, err, 1) || !geti(a, "nrep", nr, err, 1) || !smx::meths(a, mk, err) ||
       !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
       !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
@@ -864,7 +880,7 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   }
   rng g(seed);
   const int nm = static_cast<int>(mk.size());
-  std::vector<double> cn, cd, cp, ce, cr, cm, mu, sd, mn, nb, bx, sc, sv;
+  std::vector<double> cn, cd, cp, ce, cr, cm, mu, sd, mn, nb, bx, sc, sv, ov, oc;
   for (double n : nv) for (double nd : dv) for (double p : pv) for (double e : ev) for (int r = 1; r <= nr; ++r) {
     const int ni = static_cast<int>(n), di = static_cast<int>(nd);
     Mat X(ni, di), D(ni, ni);
@@ -901,6 +917,13 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
       double m1, s1, n1, b1, b[5];
       smx::summ(v, best, btol, m1, s1, n1, b1);
       smx::box5(v, b);
+      // the starts beyond the whiskers, drawn one by one
+      for (double e : v) {
+        if (e < b[0] || e > b[4]) {
+          ov.push_back(e);
+          oc.push_back(static_cast<double>(cn.size() + 1));
+        }
+      }
       cn.push_back(n); cd.push_back(nd); cp.push_back(p); ce.push_back(e); cr.push_back(r);
       cm.push_back(mk[smx::z(k)]);
       mu.push_back(m1); sd.push_back(s1); mn.push_back(n1); nb.push_back(b1);
@@ -919,6 +942,8 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   B.v = bx;
   out.add("cells", cs);
   out.add("box", mnode(B));
+  out.add("out", vec(ov));
+  out.add("outc", ivec(oc));
   Node st = list();
   st.add("cell", ivec(sc));
   st.add("stress", vec(sv));
