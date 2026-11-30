@@ -223,7 +223,7 @@ pmrrat <- function(cen, per, cut = c(1, 2)) {
 #'
 #' @param eth The ethanol concentration: numbers from 0, one per case.
 #' @param prop,but The n-propanol and n-butanol concentrations: numbers or
-#'   `NA` (not measured), one per case or one for all.
+#'   `NA` (not measured), one per case or one for all (default 0 each).
 #' @param etg The ethyl glucuronide concentration: numbers or `NA` (not
 #'   measured), one per case or one for all.
 #' @param thr The level a higher alcohol must exceed: one number from 0
@@ -282,9 +282,9 @@ etohlr <- function(eth, prop = 0, but = 0, etg = NA, thr = 0) {
 #' @param stage The decomposition stage (0 fresh): one number from 0
 #'   (default 0).
 #' @param dmax,smax The days and the stage at which the loss reaches its
-#'   rate's full scale: positive numbers.
+#'   rate's full scale: positive numbers (defaults 30 and 10).
 #' @param dcap,scap The largest losses to dilution and to decomposition:
-#'   numbers from 0 to 1.
+#'   numbers from 0 to 1 (defaults 0.8 and 0.6).
 #' @return A data frame with one row per matrix, the most reliable first:
 #'   `matrix` (the names of `base`, or their numbers), `base`, `rel` the
 #'   reliability after the losses, `dil`, `rank`.

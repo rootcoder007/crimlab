@@ -333,7 +333,7 @@ tlvlr <- function(xa, xb, na, nb, bg) {
 #'   offset changes (strictly increasing) and the new offsets.
 #' @param lo,hi The lengths in seconds below which an interval counts at its
 #'   start and from which it counts everywhere, `0 <= lo < hi` (`lo = 0`,
-#'   `hi = Inf` spread every interval exactly).
+#'   `hi = Inf` spread every interval exactly). Defaults 120 and 604800.
 #' @param each `TRUE` to return each event's weights (default `FALSE`).
 #' @return A list: `tot` (the summed weights by bin), `w` (`NULL`, or a
 #'   matrix with one row per event and one column per bin, rows summing to
