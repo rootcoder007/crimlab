@@ -181,3 +181,30 @@ def ssinf(x: Any, y: Any, frac: Any = 0.5, crit: Any = "aic", maxp: Any = None, 
     Statist. 41(2), 802-837, doi:10.1214/12-AOS1077.
     """
     return jcall("ssinf", x=x, y=y, frac=frac, crit=crit, maxp=maxp, level=level, seed=seed)
+
+
+def adlas(x: Any, y: Any, gamma: Any = 1, init: Any = None, pf: Any = None, lambda_: Any = None,
+          nlam: Any = 100, lmr: Any = 1e-3, fold: Any = 10, seed: Any = 1, tol: Any = 1e-10,
+          maxit: Any = 1e5) -> Any:
+    r"""Adaptive lasso and lasso with penalty factors (Zou 2006).
+
+    Returns ``lambda``, ``a0``, ``beta`` (p by path), ``df``, ``cvm``,
+    ``cvse``, ``best`` (from 1), ``w``, ``init`` and ``conv``.
+
+    Notes
+    -----
+    Minimises :math:`(2n)^{-1}\sum_i (y_i - a_0 - x_i^\top b)^2 + \lambda
+    \sum_j w_j |b_j|` on the columns as given, :math:`w_j` = ``pf`` or
+    :math:`|\tilde b_j|^{-\gamma}` (``init``, least squares by default), by
+    cyclical coordinate descent; folds from R's ``sample.int(n)`` after
+    ``set.seed(seed)``, position :math:`q` to fold :math:`q \bmod K`.
+    ``glmnet(penalty.factor = w, standardize = FALSE)`` at
+    :math:`\lambda \sum_j w_j / p` gives the same fit.
+
+    References
+    ----------
+    Zou (2006), J. Amer. Statist. Assoc. 101(476), 1418-1429,
+    doi:10.1198/016214506000000735.
+    """
+    return jcall("adlas", x=x, y=y, gamma=gamma, init=init, pf=pf, lambda_=lambda_, nlam=nlam, lmr=lmr,
+                 fold=fold, seed=seed, tol=tol, maxit=maxit)
