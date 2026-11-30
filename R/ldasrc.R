@@ -179,9 +179,6 @@ print.ldasrc <- function(x, digits = 4, ...) {
   if (any(!y %in% c(0, 1) & !is.na(y))) .ckstop(fn, "`y` must be 0 or 1")
   P <- .fmmat(pred, n, "pred", fn)
   if (!ncol(P)) .ckstop(fn, "`pred` must have at least one column")
-  if (is.null(colnames(P)) || anyDuplicated(colnames(P))) {
-    colnames(P) <- paste0("m", seq_len(ncol(P)))
-  }
   g <- .fmlab(grp, n, "grp", fn)
   bad <- is.na(y) | is.na(g) | rowSums(is.na(P)) > 0
   if (any(bad) && !narm) {
