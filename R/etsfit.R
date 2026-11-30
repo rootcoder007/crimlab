@@ -168,7 +168,11 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   b <- fits[[which.min(tab[[ic]])]]
   b$fc <- .etsfc(b, h, level, nsim, seed)
   b$tab <- tab
-  b$y <- y; b$per <- per; b$level <- level; b$seed <- seed; b$ic <- ic
+  b$y <- y
+  b$per <- per
+  b$level <- level
+  b$seed <- seed
+  b$ic <- ic
   structure(b, class = "etsfit")
 }
 
@@ -199,8 +203,13 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
 #' @noRd
 .etsrun <- function(y, m, e, t, s, p, l0, b0, s0) {
   n <- length(y)
-  a <- p[1]; bt <- p[2]; g <- p[3]; ph <- if (t == "N") 0 else p[4]
-  l <- l0; b <- if (t == "N") 0 else b0; sv <- s0
+  a <- p[1]
+  bt <- p[2]
+  g <- p[3]
+  ph <- if (t == "N") 0 else p[4]
+  l <- l0
+  b <- if (t == "N") 0 else b0
+  sv <- s0
   fit <- res <- numeric(n)
   lr <- 0
   for (i in seq_len(n)) {
@@ -215,7 +224,8 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
     ep <- if (e == "A") y[i] - mu else (y[i] - mu) / mu
     q <- if (e == "A") (if (s == "M") 1 / sm else 1) else
       (if (s == "A") bb + sm else bb)
-    fit[i] <- mu; res[i] <- ep
+    fit[i] <- mu
+    res[i] <- ep
     if (e == "M") lr <- lr + log(abs(mu))
     l <- bb + a * q * ep
     if (t != "N") b <- ph * b + bt * q * ep
@@ -236,16 +246,21 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   mm <- if (s == "N") 1 else m
   if (s != "N") {
     st <- .hwstart(y, m, s == "M")
-    l0 <- st$l; b0 <- st$b; s0 <- st$s
+    l0 <- st$l
+    b0 <- st$b
+    s0 <- st$s
   } else {
     k <- seq_len(min(10L, n))
     cf <- stats::coef(stats::lm.fit(cbind(1, k), y[k]))
-    l0 <- cf[[1]]; b0 <- cf[[2]]; s0 <- 0
+    l0 <- cf[[1]]
+    b0 <- cf[[2]]
+    s0 <- 0
     if (t == "N") l0 <- mean(y[k])
   }
   lg <- function(v) 1 / (1 + exp(-v))
   unp <- function(z) {
-    a <- lg(z[1]); i <- 1
+    a <- lg(z[1])
+    i <- 1
     bt <- if (t != "N") { i <- i + 1; a * lg(z[i]) } else NA_real_
     g <- if (s != "N") { i <- i + 1; (1 - a) * lg(z[i]) } else NA_real_
     ph <- if (d) { i <- i + 1; 0.8 + 0.18 * lg(z[i]) } else
@@ -312,7 +327,9 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   st <- f$last
   mn <- numeric(h)
   for (i in seq_len(h)) {
-    r <- .etsstep(f, st, js[i], 0); mn[i] <- r$y; st <- r$st
+    r <- .etsstep(f, st, js[i], 0)
+    mn[i] <- r$y
+    st <- r$st
   }
   u <- cunif(nsim * h, seed)
   z <- stats::qnorm(u) * sqrt(f$sigma2)
@@ -321,7 +338,8 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
     st <- f$last
     for (i in seq_len(h)) {
       r <- .etsstep(f, st, js[i], z[(k - 1) * h + i])
-      sim[k, i] <- r$y; st <- r$st
+      sim[k, i] <- r$y
+      st <- r$st
     }
   }
   a <- (1 - level) / 2

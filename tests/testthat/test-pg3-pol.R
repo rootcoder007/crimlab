@@ -1,11 +1,18 @@
 # The closed forms of the pol.R pages, computed literally.
 
 test_that("clrsmp() rate and mix effects are Kitagawa's", {
-  ca <- c(90, 20); na <- c(100, 50); cb <- c(19, 60); nb <- c(20, 140)
+  ca <- c(90, 20)
+  na <- c(100, 50)
+  cb <- c(19, 60)
+  nb <- c(20, 140)
   r <- clrsmp(c(a = 90, b = 20), c(a = 100, b = 50), c(a = 19, b = 60),
               c(a = 20, b = 140))
-  ra <- ca / na; rb <- cb / nb; wa <- na / sum(na); wb <- nb / sum(nb)
-  Ra <- sum(ca) / sum(na); Rb <- sum(cb) / sum(nb)
+  ra <- ca / na
+  rb <- cb / nb
+  wa <- na / sum(na)
+  wb <- nb / sum(nb)
+  Ra <- sum(ca) / sum(na)
+  Rb <- sum(cb) / sum(nb)
   re <- (wa + wb) / 2 * (rb - ra)
   me <- ((ra + rb) / 2 - (Ra + Rb) / 2) * (wb - wa)
   expect_equal(r$parts$rateeff, re, tolerance = 1e-14)
@@ -21,7 +28,11 @@ test_that("expbnd() and misrd() are their closed forms", {
   expect_equal(e$rhi[2], rho * 1.5^2)
   expect_equal(e$lo, c(100, 300) / (1.5 * c(1000, 1500)))
   expect_equal(e$sign[2], 0)
-  r1 <- 0.3; r0 <- 0.1; p <- 0.4; se <- 0.8; sp <- 0.9
+  r1 <- 0.3
+  r0 <- 0.1
+  p <- 0.4
+  se <- 0.8
+  sp <- 0.9
   m <- misrd(r1, r0, p, se, sp)
   d1 <- p * se + (1 - p) * (1 - sp)
   d0 <- 1 - d1

@@ -7,7 +7,10 @@ test_that("relchk() reads every labelling and contrast of its help", {
   expect_equal(nrow(r$reads), 3 * 3 * 2 * (3 + 2 - 2))
   one <- r$reads[r$reads$grp == "rows" & r$reads$group == "A" &
                    r$reads$ref == "B" & r$reads$event == "yes", ]
-  a <- 20; b <- 80; c <- 10; d <- 90
+  a <- 20
+  b <- 80
+  c <- 10
+  d <- 90
   v <- c(or = a * d / (b * c), rr = (a / (a + b)) / (c / (c + d)),
          rd = a / (a + b) - c / (c + d))
   expect_equal(one$value[match(c("or", "rr", "rd"), one$type)], unname(v),

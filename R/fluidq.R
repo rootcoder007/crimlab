@@ -81,13 +81,19 @@ fluidq <- function(tb, lam, mu) {
   }
   lam <- rep_len(.cknum(lam, "lam", fn, scalar = FALSE, min = 0), m)
   mu <- rep_len(.cknum(mu, "mu", fn, scalar = FALSE, min = 0), m)
-  tt <- tb[1]; qq <- 0; q <- 0; tot <- 0; clr <- NA_real_
+  tt <- tb[1]
+  qq <- 0
+  q <- 0
+  tot <- 0
+  clr <- NA_real_
   for (j in seq_len(m)) {
-    d <- tb[j + 1] - tb[j]; s <- lam[j] - mu[j]
+    d <- tb[j + 1] - tb[j]
+    s <- lam[j] - mu[j]
     if (q > 0 && s < 0 && q / -s < d) {
       te <- q / -s
       tot <- tot + q * te / 2
-      tt <- c(tt, tb[j] + te); qq <- c(qq, 0)
+      tt <- c(tt, tb[j] + te)
+      qq <- c(qq, 0)
       clr <- tb[j] + te
       q <- 0
     } else if (q > 0 || s > 0) {
@@ -96,7 +102,8 @@ fluidq <- function(tb, lam, mu) {
       if (q1 == 0 && q > 0) clr <- tb[j + 1]
       q <- q1
     }
-    tt <- c(tt, tb[j + 1]); qq <- c(qq, q)
+    tt <- c(tt, tb[j + 1])
+    qq <- c(qq, q)
   }
   if (q > 0) clr <- NA_real_
   a <- c(0, cumsum(lam * diff(tb)))

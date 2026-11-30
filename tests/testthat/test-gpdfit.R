@@ -4,7 +4,9 @@ test_that("gpdfit GPD matches an independent maximisation", {
   r <- gpdfit(x, u = 4, rp = c(50, 500))
   y <- x[x > 4] - 4
   nl <- function(t) {
-    s <- exp(t[1]); xi <- t[2]; w <- 1 + xi * y / s
+    s <- exp(t[1])
+    xi <- t[2]
+    w <- 1 + xi * y / s
     if (any(w <= 0)) return(1e10)
     length(y) * log(s) + (1 + 1 / xi) * sum(log(w))
   }
@@ -14,7 +16,9 @@ test_that("gpdfit GPD matches an independent maximisation", {
   expect_equal(r$loglik, -o$value, tolerance = 1e-8)
   expect_true(r$conv)
   # return level formula, eq. 4.13
-  s <- r$par$est[1]; xi <- r$par$est[2]; z <- length(y) / length(x)
+  s <- r$par$est[1]
+  xi <- r$par$est[2]
+  z <- length(y) / length(x)
   expect_equal(r$rl$est, 4 + s / xi * ((c(50, 500) * z)^xi - 1),
                tolerance = 1e-12)
   # standard errors from the inverse of a finite-difference information
@@ -37,7 +41,9 @@ test_that("gpdfit GEV matches an independent maximisation", {
   m <- apply(matrix(rexp(50 * 60), 60), 1, max)
   r <- gpdfit(m, type = "gev", rp = c(10, 100))
   nl <- function(t) {
-    s <- exp(t[2]); z <- (m - t[1]) / s; w <- 1 + t[3] * z
+    s <- exp(t[2])
+    z <- (m - t[1]) / s
+    w <- 1 + t[3] * z
     if (any(w <= 0)) return(1e10)
     length(m) * log(s) + (1 + 1 / t[3]) * sum(log(w)) + sum(w^(-1 / t[3]))
   }

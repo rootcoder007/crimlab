@@ -4,7 +4,10 @@ test_that("rptvic() statistics, Poisson expectation and gaps follow", {
   id <- c("a", "a", "a", "b", "c", "c", "d")
   t <- c(1, 5, 40, 3, 10, 12, 7)
   r <- rptvic(id, t = t, pop = 20, brk = c(0, 7, 30, 90))
-  I <- 7; V <- 4; N <- 20; lam <- I / N
+  I <- 7
+  V <- 4
+  N <- 20
+  lam <- I / N
   st <- r$stat
   expect_equal(unname(st[c("incid", "prev", "conc", "repeats", "rshare")]),
                c(I / N, V / N, I / V, I - V, (I - V) / I))

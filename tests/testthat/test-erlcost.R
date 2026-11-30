@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 test_that("erlcost minimises c cs + cw L computed from the definitions", {
-  lam <- 12; mu <- 4; r <- 3
+  lam <- 12
+  mu <- 4
+  r <- 3
   a <- erlcost(lam, mu, cs = 30, cw = 40)
   lmmc <- function(k) {
     rho <- r / k

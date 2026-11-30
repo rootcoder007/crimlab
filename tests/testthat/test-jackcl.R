@@ -33,11 +33,15 @@ test_that("jackcl reproduces the availabilities of Table 7.2 (Ex 7.6)", {
 
 test_that("jackcl agrees with brute-force enumeration and a cycle", {
   rt <- rbind(c(0, 0.6, 0.4), c(0, 0, 1), c(1, 0, 0))
-  mu <- c(1.5, 2, 1); cc <- c(1, 2, 1); n <- 4
-  v <- c(1, 0.6, 1); rho <- v / mu
+  mu <- c(1.5, 2, 1)
+  cc <- c(1, 2, 1)
+  n <- 4
+  v <- c(1, 0.6, 1)
+  rho <- v / mu
   ff <- function(i, m) rho[i]^m / if (m < cc[i]) factorial(m) else
     cc[i]^(m - cc[i]) * factorial(cc[i])
-  s <- expand.grid(0:n, 0:n, 0:n); s <- s[rowSums(s) == n, ]
+  s <- expand.grid(0:n, 0:n, 0:n)
+  s <- s[rowSums(s) == n, ]
   w <- apply(s, 1, function(z) ff(1, z[1]) * ff(2, z[2]) * ff(3, z[3]))
   p2 <- tapply(w, s[, 2], sum) / sum(w)
   a <- jackcl(rt, mu, cc, n)
@@ -45,7 +49,8 @@ test_that("jackcl agrees with brute-force enumeration and a cycle", {
   expect_equal(a$tab$v, v, tolerance = 1e-12)
   # two single-server nodes in a cycle: p_1(m) proportional to rho^m
   b <- jackcl(rbind(c(0, 1), c(1, 0)), mu = c(1, 2), n = 3)
-  q <- (1 / 2)^(0:3); q <- q / sum(q)
+  q <- (1 / 2)^(0:3)
+  q <- q / sum(q)
   expect_equal(as.numeric(b$marg[2, ]), q, tolerance = 1e-12)
 })
 

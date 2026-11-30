@@ -35,7 +35,11 @@ test_that("bdq reproduces Example 3.10 (switching speeds)", {
 
 test_that("bdq agrees with the definitions on small cases", {
   # M/M/c with no limit: Erlang C
-  lam <- 2; mu <- 1; c <- 3; r <- lam / mu; rho <- r / c
+  lam <- 2
+  mu <- 1
+  c <- 3
+  r <- lam / mu
+  rho <- r / c
   p0 <- 1 / (sum(r^(0:(c - 1)) / factorial(0:(c - 1))) +
                r^c / (factorial(c) * (1 - rho)))
   lq <- p0 * r^c * rho / (factorial(c) * (1 - rho)^2)
@@ -53,8 +57,12 @@ test_that("bdq agrees with the definitions on small cases", {
   d <- bdq(lam, mu, c = c, k = 400)
   expect_equal(d$l, a$l, tolerance = 1e-10)
   # finite source, brute-force product
-  s <- 4; n <- 0:s; br <- (s - n) * 0.5; de <- pmin(n, 2) * 1.5
-  q <- cumprod(c(1, br[-5] / de[-1])); q <- q / sum(q)
+  s <- 4
+  n <- 0:s
+  br <- (s - n) * 0.5
+  de <- pmin(n, 2) * 1.5
+  q <- cumprod(c(1, br[-5] / de[-1]))
+  q <- q / sum(q)
   f <- bdq(0.5, 1.5, c = 2, src = s)
   expect_equal(f$p, q, tolerance = 1e-12)
   expect_equal(f$leff, sum(br * q), tolerance = 1e-12)

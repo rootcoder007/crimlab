@@ -90,7 +90,10 @@ crstn <- function(y, a = 0.1, b = a, type = c("croston", "sba", "tsb"),
   if (!length(f)) .ckstop(fn, "`y` must have at least one count above 0")
   n <- length(y)
   k <- f[1]
-  z <- y[k]; p <- k; d <- 1 / k; q <- 0
+  z <- y[k]
+  p <- k
+  d <- 1 / k
+  q <- 0
   fq <- function() {
     if (type == "tsb") d * z else (if (type == "sba") 1 - a / 2 else 1) *
       z / p

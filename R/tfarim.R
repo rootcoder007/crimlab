@@ -294,7 +294,8 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   hs <- matrix(0, k, k)
   f0 <- f(z)
   for (i in seq_len(k)) for (j in i:k) {
-    ei <- replace(numeric(k), i, h[i]); ej <- replace(numeric(k), j, h[j])
+    ei <- replace(numeric(k), i, h[i])
+    ej <- replace(numeric(k), j, h[j])
     hs[i, j] <- if (i == j) (f(z + ei) - 2 * f0 + f(z - ei)) / h[i]^2 else
       (f(z + ei + ej) - f(z + ei - ej) - f(z - ei + ej) + f(z - ei - ej)) /
         (4 * h[i] * h[j])
@@ -306,14 +307,17 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
 #' Forecasts given future inputs, with psi-weight standard errors.
 #' @noRd
 .tffc <- function(z, y, xm, xn, sp, r, s2, level) {
-  n <- length(y); h <- nrow(xn); pr <- r$pr
+  n <- length(y)
+  h <- nrow(xn)
+  pr <- r$pr
   if (h < 1L) return(NULL)
   xe <- rbind(xm, xn)
   ue <- matrix(0, n + h, nrow(sp$tf))
   for (k in seq_len(nrow(sp$tf))) {
     ue[, k] <- .tfeff1(xe[, k], pr$w[[k]], pr$dl[[k]], sp$tf[k, 3])
   }
-  w <- r$w; m <- length(w)
+  w <- r$w
+  m <- length(w)
   a <- c(rep(0, sp$p), r$a, rep(0, h))
   for (t in m + seq_len(h)) {
     v <- pr$mu
@@ -330,7 +334,8 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   pp <- c(1, -pr$ar)
   for (i in seq_len(sp$d)) pp <- c(pp, 0) - c(0, pp)
   ph <- -pp[-1]
-  ps <- numeric(h); ps[1] <- 1
+  ps <- numeric(h)
+  ps[1] <- 1
   for (j in seq_len(h - 1)) {
     v <- if (j <= sp$q) pr$ma[j] else 0
     for (i in seq_len(min(j, length(ph)))) v <- v + ph[i] * ps[j - i + 1]

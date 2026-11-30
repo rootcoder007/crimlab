@@ -10,7 +10,8 @@ test_that("rvwtim(), entcmp() and dmvar() follow their help pages", {
   expect_equal(s$pastnever, sum(past & is.na(first)))
   expect_equal(s$late, sum(first > 60, na.rm = TRUE))
   expect_equal(s$med, median(first, na.rm = TRUE))
-  k <- s$pastnever; n <- s$past
+  k <- s$pastnever
+  n <- s$past
   expect_equal(c(s$lo, s$hi), c(qbeta(0.025, k, n - k + 1),
                                 qbeta(0.975, k + 1, n - k)))
   miss <- c(100, 100, 80, 45, 10, 0, 100, 60)

@@ -10882,14 +10882,14 @@ test_that("every exported function answers one valid call in its shape", {
             "nobs", "iter", "conv", "level")
     ),
     list(
-      quote(cmcnt(outer(1:24, 1:24, function(i, j) sin(i/3) + cos(j/4)),
-            outer(1:24, 1:24, function(i, j) sin(i/3) + cos(j/4))[c(3:24,
+      quote(cmcnt(outer(1:24, 1:24, function(i, j) sin(i / 3) + cos(j / 4)),
+            outer(1:24, 1:24, function(i, j) sin(i / 3) + cos(j / 4))[c(3:24,
                 1:2), ], cell = 8, ang = 0, maxs = 3)),
       c("cells", "n", "ncell", "reg", "cell", "a")
     ),
     list(
-      quote(fmreg(outer(1:24, 1:24, function(i, j) sin(i/3) + cos(j/4)),
-            outer(1:24, 1:24, function(i, j) sin(i/3) + cos(j/4))[c(2:24,
+      quote(fmreg(outer(1:24, 1:24, function(i, j) sin(i / 3) + cos(j / 4)),
+            outer(1:24, 1:24, function(i, j) sin(i / 3) + cos(j / 4))[c(2:24,
                 1), ], na = 16, nr = 8)),
       c("angle", "scale", "shift", "qual", "lpeak", "res",
             "aligned", "a", "b")
@@ -10909,8 +10909,8 @@ test_that("every exported function answers one valid call in its shape", {
       c("T", "iv", "new", "ubm", "r", "maxit", "md")
     ),
     list(
-      quote(mfccx(sin(2 * pi * 440 * (0:1599)/8000) + sin(2 * pi *
-            90 * (0:1599)/8000), rate = 8000)),
+      quote(mfccx(sin(2 * pi * 440 * (0:1599) / 8000) + sin(2 * pi *
+            90 * (0:1599) / 8000), rate = 8000)),
       c("c", "time", "fb", "lE", "freq", "band", "ord", "k")
     ),
     list(
@@ -10923,9 +10923,9 @@ test_that("every exported function answers one valid call in its shape", {
             "from")
     ),
     list(
-      quote(phcorr(outer(1:24, 1:24, function(i, j) sin(i/3) +
-            cos(j/4)), outer(1:24, 1:24, function(i, j) sin(i/3) +
-            cos(j/4))[c(3:24, 1:2), ])),
+      quote(phcorr(outer(1:24, 1:24, function(i, j) sin(i / 3) +
+            cos(j / 4)), outer(1:24, 1:24, function(i, j) sin(i / 3) +
+            cos(j / 4))[c(3:24, 1:2), ])),
       c("peak", "shift", "surf", "mthd", "dim")
     ),
     list(
@@ -10957,25 +10957,25 @@ test_that("every exported function answers one valid call in its shape", {
       c("kin", "pairs", "method")
     ),
     list(
-      quote(spgrm(sin(2 * pi * 440 * (0:1599)/8000) + sin(2 * pi *
-            90 * (0:1599)/8000), rate = 8000)),
+      quote(spgrm(sin(2 * pi * 440 * (0:1599) / 8000) + sin(2 * pi *
+            90 * (0:1599) / 8000), rate = 8000)),
       c("P", "freq", "time", "win", "rate", "len", "hop",
             "nfft", "pre")
     ),
     list(
-      quote(thrbin((outer(1:24, 1:24, function(i, j) sin(i/3) +
-            cos(j/4)) + 2)/4)),
+      quote(thrbin((outer(1:24, 1:24, function(i, j) sin(i / 3) +
+            cos(j / 4)) + 2) / 4)),
       c("img", "crit", "thr", "mthd")
     ),
     list(
-      quote(vadrm(sin(2 * pi * 440 * (0:1599)/8000) + sin(2 * pi *
-            90 * (0:1599)/8000), rate = 8000)),
+      quote(vadrm(sin(2 * pi * 440 * (0:1599) / 8000) + sin(2 * pi *
+            90 * (0:1599) / 8000), rate = 8000)),
       c("db", "keep", "time", "thr", "rate", "len", "hop")
     ),
     list(
       quote(wavrd(local({
             f <- tempfile(fileext = ".wav")
-            s <- round(0.5 * 32767 * sin(2 * pi * 440 * (0:799)/8000))
+            s <- round(0.5 * 32767 * sin(2 * pi * 440 * (0:799) / 8000))
             con <- file(f, "wb")
             writeBin(charToRaw("RIFF"), con)
             writeBin(36L + 2L * length(s), con, size = 4, endian = "little")
