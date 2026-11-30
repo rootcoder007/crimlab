@@ -11,7 +11,8 @@ test_that("the per-case checks refuse in words and accept all-NA logicals", {
                "`rel` must be 0 or 1 (or TRUE or FALSE), one per case, 2",
                fixed = TRUE)
   expect_error(.j2l(list(1, 2), "dm", "f", 2L),
-               "`dm` must be labels (numbers, text or a factor), one per case, 2",
+               paste("`dm` must be labels (numbers, text or a factor),",
+                     "one per case, 2"),
                fixed = TRUE)
 })
 

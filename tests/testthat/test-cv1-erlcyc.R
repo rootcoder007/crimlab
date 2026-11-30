@@ -34,7 +34,8 @@ test_that("print.erlrel refuses an unknown rule and a missing winner", {
                fixed = TRUE)
   expect_output(print(r, rule = "smax"), "above 110% of target, smax")
   expect_error(print(r, what = "win"),
-               "`what = \"win\"` needs the six rules savg to lmix", fixed = TRUE)
+               "`what = \"win\"` needs the six rules savg to lmix",
+               fixed = TRUE)
   w <- erlrel(mu = 4, rho = 2, ra = 1, plen = 2, tgt = 0.2)
   expect_output(print(w, what = "win"), "Winning rule: 0 none, 4 SIPP Avg")
 })
