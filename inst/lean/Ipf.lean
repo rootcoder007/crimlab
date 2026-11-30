@@ -10,6 +10,12 @@
   a_i = A_i O_i, b_j = B_j D_j, K_ij = f(c_ij) ≥ 0; zones with O_i = 0 or
   D_j = 0 have zero rows or columns in every non-negative table with those
   margins, so the theorem is stated for the zones with positive totals.
+
+  One Furness step (row_step, row_mono): the row step T'_ij = T_ij O_i / R_i
+  (R_i the row sums, T > 0) satisfies D(S || T) = D(S || T') + D(O || R) for
+  every table S with row sums O, D the generalised Kullback-Leibler divergence
+  sum S (log S - log T) - S + T; so D(S || T') <= D(S || T) (kv_nonneg). The
+  column step is the row step of the transposed table.
 -/
 import Mathlib
 
@@ -79,5 +85,55 @@ example : ∀ i j, (fun _ : Fin 1 => (1 : ℝ)) i * (fun _ : Fin 1 => (1 : ℝ))
     (fun _ : Fin 1 => (1 : ℝ)) i * (fun _ : Fin 1 => (1 : ℝ)) j * 1 :=
   ipf_unique _ _ _ _ (fun _ _ => 1) (fun _ => one_pos) (fun _ => one_pos) (fun _ => one_pos)
     (fun _ => one_pos) (fun _ _ => zero_le_one) (fun _ => rfl) (fun _ => rfl)
+
+/-- Generalised Kullback-Leibler divergence ∑ S (log S − log T) − S + T of tables. -/
+def kl {m n : ℕ} (S T : Fin m → Fin n → ℝ) : ℝ :=
+  ∑ i, ∑ j, (S i j * (log (S i j) - log (T i j)) - S i j + T i j)
+
+/-- The same for vectors (the margins). -/
+def kv {m : ℕ} (o r : Fin m → ℝ) : ℝ := ∑ i, (o i * (log (o i) - log (r i)) - o i + r i)
+
+lemma kv_nonneg {m : ℕ} (o r : Fin m → ℝ) (ho : ∀ i, 0 ≤ o i) (hr : ∀ i, 0 < r i) : 0 ≤ kv o r := by
+  refine sum_nonneg fun i _ => ?_
+  rcases (ho i).eq_or_lt with h | h
+  · rw [← h]; simp; exact (hr i).le
+  · have := log_le_sub_one_of_pos (div_pos (hr i) h)
+    rw [log_div (hr i).ne' h.ne'] at this
+    have h2 : o i * (log (r i) - log (o i)) ≤ o i * (r i / o i - 1) := mul_le_mul_of_nonneg_left this h.le
+    have h3 : o i * (r i / o i - 1) = r i - o i := by field_simp
+    nlinarith
+
+/-- grvty(cons = "both"), one row step of the Furness iteration, T'_ij = T_ij O_i / R_i
+(R_i the row sums of T > 0): for every table S with row sums O,
+D(S ‖ T) = D(S ‖ T') + D(O ‖ R) (a Pythagorean identity). -/
+theorem row_step {m n : ℕ} (T S : Fin m → Fin n → ℝ) (O : Fin m → ℝ) (hT : ∀ i j, 0 < T i j)
+    (hO : ∀ i, 0 < O i) (hn : ∀ i, 0 < ∑ j, T i j) (hS : ∀ i, ∑ j, S i j = O i) :
+    kl S T = kl S (fun i j => T i j * O i / ∑ j, T i j) + kv O (fun i => ∑ j, T i j) := by
+  unfold kl kv
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  beta_reduce
+  have hS' := hS i
+  generalize hR : ∑ j, T i j = R
+  have hRp : 0 < R := hR ▸ hn i
+  have hl : ∀ j, log (T i j * O i / R) = log (T i j) + log (O i) - log R := fun j => by
+    rw [log_div (mul_pos (hT i j) (hO i)).ne' hRp.ne', log_mul (hT i j).ne' (hO i).ne']
+  have hT' : ∑ j, T i j * O i / R = O i := by
+    rw [← sum_div, ← sum_mul, hR, mul_div_cancel_left₀ _ hRp.ne']
+  simp only [hl]
+  have e : ∀ j, S i j * (log (S i j) - log (T i j)) - S i j + T i j =
+      (S i j * (log (S i j) - (log (T i j) + log (O i) - log R)) - S i j + T i j * O i / R) +
+      S i j * (log (O i) - log R) + (T i j - T i j * O i / R) := fun j => by ring
+  rw [sum_congr rfl fun j _ => e j]
+  simp only [sum_add_distrib, sum_sub_distrib, ← sum_mul, hS', hT', hR]
+  ring
+
+/-- Hence one Furness step never increases the divergence from any table with the
+target row sums: D(S ‖ T') ≤ D(S ‖ T). The column step is the row step of the transpose. -/
+theorem row_mono {m n : ℕ} (T S : Fin m → Fin n → ℝ) (O : Fin m → ℝ) (hT : ∀ i j, 0 < T i j)
+    (hO : ∀ i, 0 < O i) (hn : ∀ i, 0 < ∑ j, T i j) (hS : ∀ i, ∑ j, S i j = O i) :
+    kl S (fun i j => T i j * O i / ∑ j, T i j) ≤ kl S T := by
+  rw [row_step T S O hT hO hn hS]
+  linarith [kv_nonneg O (fun i => ∑ j, T i j) (fun i => (hO i).le) hn]
 
 end Crimlab.Ipf
