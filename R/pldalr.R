@@ -83,7 +83,8 @@
 #' set.seed(1)
 #' spk <- rep(1:20, each = 4)
 #' x <- rnorm(20)[spk] + rnorm(80, sd = 0.5)
-#' p <- pldalr(cbind(c(0.2, 2)), cbind(c(0.3, -1)), x = cbind(x), spk = spk)
+#' p <- pldalr(cbind(c(0.2, 2)), cbind(c(0.3, -1)), x = cbind(x),
+#'             spk = spk)
 #' p
 #' plot(p)
 #' @export
