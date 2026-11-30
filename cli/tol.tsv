@@ -96,7 +96,7 @@ cntreg	2e-5	0	with fused multiply-adds (built with contraction on, as distributi
 dmlx	1e-10	1e-20	with fused multiply-adds (built with contraction on, as distributions may) the cross-fitted learners' sums: 5.9e-12 relative
 ebwt	1e-13	1e-15	with fused multiply-adds (built with contraction on, as distributions may) weights from a moment equation solved to rounding: 3.4e-15 relative, 2.7e-16 absolute near zero
 etsfit	1e-11	1e-20	the libm of macOS: residuals of the exponential smoothing fit differ by 2.4e-12 relative
-gform	1e-13	1e-14	with fused multiply-adds (built with contraction on, as distributions may) contrasts that cancel to rounding: 1.9e-15 relative, 1.1e-15 absolute
+gform	1e-12	1e-14	with fused multiply-adds (built with contraction on, as distributions may) contrasts that cancel to rounding: 1.9e-15 relative, 1.1e-15 absolute; arm64 clang 3.3e-13 relative in a standard error
 gpdmle	1e-7	0	with fused multiply-adds (built with contraction on, as distributions may) maximum likelihood by Nelder-Mead to a tolerance: the covariance differs by 2.2e-8 relative
 ibench	1e-14	1e-14	with fused multiply-adds (built with contraction on, as distributions may) the effective sample size of an empty benchmark cell, zero up to rounding: 5.5e-16
 kalfl	1e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the variances are fitted by likelihood to a tolerance: forecasts differ by 2.4e-9 relative
@@ -116,3 +116,6 @@ tfarim	1e-7	1e-20	with fused multiply-adds (built with contraction on, as distri
 udscl	1e-14	1e-15	with fused multiply-adds (built with contraction on, as distributions may) coordinates that are zero up to rounding: 2.2e-16 absolute
 ulcate	1e-10	0	with fused multiply-adds (built with contraction on, as distributions may) an estimate iterated to a tolerance: 1e-11 relative
 zicnt	5e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the zero-inflated fit by quasi-Newton to a tolerance: 7e-9 relative (macOS libm 1.9e-9)
+hwfc	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the Holt-Winters smoothing sums: 3.3e-12 relative; the optimiser takes the same steps (a different path would move results by its 1e-8 stopping tolerance)
+fcroll	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the rolling Holt-Winters refits: 8.4e-12 relative in a mean error near zero; same optimiser steps as hwfc
+tpbhm	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) group means that nearly cancel: 1.4e-12 relative (3.9e-15 absolute)
