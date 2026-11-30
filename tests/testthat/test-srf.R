@@ -171,7 +171,7 @@ test_that("smxcmp reports stress-1 and the paper's table shape", {
   d <- as.matrix(dist(s$coords, method = "manhattan"))[upper.tri(D)]
   dl <- D[upper.tri(D)]
   expect_lt(sqrt(max(0, 1 - sum(dl * d)^2 / (sum(d^2) * sum(dl^2)))), 1e-4)
-  expect_error(smxcmp(D, methods = "tunnel"), "methods")
+  expect_error(smxcmp(D, p = 3, methods = "tunnel"), "tunnel method")
 })
 
 test_that("smxsim follows the design and summarises each cell", {

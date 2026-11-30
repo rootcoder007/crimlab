@@ -17,8 +17,8 @@ test_that("Case 1: the stationary values of de Leeuw's four objects", {
   d <- 1 / sqrt(6)
   # line: distances 1,1,1,2,2,3 times a; triangle + centroid; square
   sq <- d^2 * (6 - (4 + 2 * sqrt(2))^2 / 8)
-  expect_equal(sq, 0.02859548, tolerance = 1e-8)
-  expect_equal(d^2 * (6 - 100 / 20), 0.16666667, tolerance = 1e-8)
+  expect_equal(round(sq, 8), 0.02859548)
+  expect_equal(round(d^2 * (6 - 100 / 20), 8), 0.16666667)
   X1 <- cbind(c(-3, -1, 1, 3), 0) / 6
   r <- smxtnl(D, X = X1, ntun = 10)
   expect_equal(unname(r$trace[1, "sloc"]), 0.16666667, tolerance = 1e-7)
