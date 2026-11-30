@@ -28,7 +28,7 @@ test_that("linear kernel by hand and e1071", {
   x <- cbind(runif(40), runif(40))
   y <- sin(4 * x[, 1]) + x[, 2] + rnorm(40, sd = 0.1)
   # svm(type = "eps-regression") of e1071, stored in ref/svrfit.txt by
-  # dev/ref/svrfit.R
+  # the generator dev/ref/svrfit.R
   e <- refget("svrfit")
   expect_equal(c(sum(x), sum(y)), e$inp, tolerance = 1e-12,
                info = "inputs changed")

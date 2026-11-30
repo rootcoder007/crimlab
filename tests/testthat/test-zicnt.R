@@ -33,7 +33,7 @@ test_that("zicnt reproduces pscl fits (values from pscl 1.5)", {
   expect_equal(zicnt(d$y, d$x, d$z, dist = "negbin")$theta, 1.934225,
                tolerance = 1e-4)
   # zeroinfl(dist = "negbin") of pscl, stored in ref/zicnt.txt by
-  # dev/ref/zicnt.R
+  # the generator dev/ref/zicnt.R
   m <- refget("zicnt")
   expect_equal(c(sum(d$y), sum(d$x$x1)), m$inp, tolerance = 1e-12,
                info = "inputs changed")

@@ -124,7 +124,7 @@ test_that("rdloc(se = ) has the HC1 and CR1 factors of sandwich's vcovCL", {
   expect_equal(f0$coef$se[1], sqrt(vh[2, 2] * (m - 4) / m), tolerance = 1e-10)
   # the HC1 errors of sandwich's vcovCL() for lm(y ~ dd * r, weights = wk)
   # with one cluster per row and clusters g, stored in ref/rdloc.txt by
-  # dev/ref/rdloc.R
+  # the generator dev/ref/rdloc.R
   s <- refget("rdloc")
   expect_equal(c(sum(d$y), sum(d$g)), s$inp, tolerance = 1e-12,
                info = "inputs changed")

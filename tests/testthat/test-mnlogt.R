@@ -1,7 +1,8 @@
 # The multinomial logit (mnlogt()), checked against values derived
 # outside the package (multinom() of nnet at a tight tolerance, kept as
-# numbers here and in ref/mnlogt.txt), a hand-coded likelihood maximised by optim(), stats::glm() for
-# two categories, and numerical derivatives for the delta-method errors.
+# numbers here and in ref/mnlogt.txt), a hand-coded likelihood maximised
+# by optim(), stats::glm() for two categories, and numerical derivatives
+# for the delta-method errors.
 
 mnd <- function() {
   data.frame(

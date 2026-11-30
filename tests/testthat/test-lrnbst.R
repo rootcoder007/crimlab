@@ -179,7 +179,7 @@ test_that("sgbst: gbm (hard-coded)", {
 # fits part there)
 test_that("sgbst: gbm's fits", {
   # gbm() of gbm for the four families, stored in ref/lrnbst.txt by
-  # dev/ref/lrnbst.R
+  # the generator dev/ref/lrnbst.R
   d <- bdat()
   gb <- refget("lrnbst")
   expect_equal(c(sum(d$x$a), sum(d$yg), sum(d$w)), gb$inp,
