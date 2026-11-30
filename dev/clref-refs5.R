@@ -22,7 +22,7 @@ bad("smxtnl", D = r5_dm, X = r5_x1)
 # smxtau(): Table 1, the majorizer and the update
 ok("smxtau", D = r5_d4, X = r5_x1 + 0.1, Xs = r5_x1)
 ok("smxtau", D = r5_d4, X = cbind(c(-.5, -.2, .2, .5), c(.1, 0, 0, -.1)),
-   Xs = r5_x1, Y = cbind(c(-.4, -.1, .1, .4), c(.05, 0, .1, -.1)))
+   Xs = r5_x1, Y = cbind(c(-.6, -.2, .2, .6), c(.15, 0, 0, -.15)))
 bad("smxtau", D = r5_d4, X = r5_x1, Xs = r5_x1, Y = r5_x1)
 # smxtun(): Figure 3b design on the 3 x 3 grid
 ok("smxtun", D = r5_dg, X = r5_xg, lambda = c(0.5, 1 / 3), omega = c(1, 2),
