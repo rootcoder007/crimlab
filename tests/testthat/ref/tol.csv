@@ -220,6 +220,11 @@ clgt,se,equal,1e-5,test-clgt.R
 kmr,wt,equal,1e-12,test-kmr.R
 kmr,na,equal,1e-14,test-kmr.R
 evt,cox/inp,equal,1e-12,test-evt.R
+evt,cox/rob/inp,equal,1e-12,test-evt.R
+evt,cox/rob/var,equal,1e-8,test-evt.R
+evt,cox/rob/nvar,equal,1e-8,test-evt.R
+evt,cox/risk/inp,equal,1e-12,test-evt.R
+evt,cox/risk/risk,equal,1e-10,test-evt.R
 evt,cox/*/est,equal,1e-8,test-evt.R
 evt,cox/*/var,equal,1e-7,test-evt.R
 evt,cox/*/loglik,equal,1e-10,test-evt.R
@@ -237,7 +242,6 @@ evt,cr/sf/pstate,equal,1e-12,test-evt.R
 evt,cr/gray,equal,1e-9,test-evt.R
 evt,cr/gray/yb,equal,1e-12,test-evt.R
 evt,cr/gray2,equal,1e-9,test-evt.R
-evt,cox/rob/var,equal,1e-8,test-evt.R
 evt,cr/hand,equal,1e-10,test-evt.R
 evt,rk/inp,equal,1e-12,test-evt.R
 evt,rk/auc,equal,1e-12,test-evt.R
