@@ -83,11 +83,16 @@
 #' cost of a second run.
 #' Tested: with one tree that cannot split the chain reproduces the exact
 #' posterior mean of the conjugate model (numeric and probit); with no
-#' information in the data the trees follow the prior. Not done: no
-#' change or swap moves (birth and death only, as the 'BART' package),
-#' no stored trees (`predict()` reruns the chain), no variable inclusion
-#' proportions, no variable selection prior, no missing values, numeric
-#' columns only.
+#' information in the data the trees follow the prior. With `moves =
+#' "all"` a change proposal draws an internal node uniformly and a new
+#' rule from the columns and cuts open to it; a swap exchanges the rules of
+#' an internal node and an internal child; each is accepted by
+#' Metropolis-Hastings with the integrated likelihood of the leaves and the
+#' prior of the rules below the node (a rule out of its range, or an empty
+#' leaf, rejects), so the chain keeps the same posterior and mixes better
+#' among the split variables. Not done: no stored trees (`predict()`
+#' reruns the chain), no variable selection prior, no missing values,
+#' numeric columns only.
 #' The defaults are those of Chipman et al. (2010) except `sigest`, whose
 #' default in 'BART' and 'dbarts' is the residual standard deviation of a
 #' linear regression; no BART package was installed to compare with.
@@ -99,6 +104,9 @@
 #'   sorted) or two or more classes (`"multinom"`, levels in the order of
 #'   a factor's levels, else sorted).
 #' @param keep `TRUE` to keep the data and settings, for `predict()`.
+#' @param moves `"bd"` (birth and death proposals only, as before) or
+#'   `"all"`: also change (probability 0.4) and swap (0.1) proposals,
+#'   birth or death otherwise (Chipman, George and McCulloch 1998).
 #' @param object A `bartfx` object fitted with `keep = TRUE`.
 #' @inheritParams mlpfit
 #' @inheritParams ctrhon
@@ -121,8 +129,11 @@
 #'   `pred`, data frames (`est`, `sd`, `lo`, `hi`) for the rows of `x` and
 #'   `newx`; `dtr`, `dte`, the kept draws (one row per draw); `sigma`, the
 #'   draws of \eqn{\sigma}{sigma} (numeric outcome); `acc`, the share of
-#'   accepted birth or death proposals; `off`, \eqn{c}; `fam`, `lev`,
-#'   `ntree`, `ndpost`, `level`; with `keep = TRUE`, `keep`, the data
+#'   accepted proposals; `off`, \eqn{c}; `fam`, `lev`,
+#'   `ntree`, `ndpost`, `level`, `moves`; `varcount`, the splits on each
+#'   column in each kept draw, and `vip`, the variable inclusion
+#'   proportions (each column's share of the splits, averaged over the
+#'   draws; Bleich, Kapelner, George and Jensen 2014); with `keep = TRUE`, `keep`, the data
 #'   and settings. With `fam = "multinom"`: `fit`, `pred`, `dtr` and
 #'   `dte` are lists by class (of the class probabilities); `prob`, the
 #'   posterior mean probabilities of the rows of `x`; `class`, the class
@@ -131,6 +142,15 @@
 #'   `predict()` returns the summaries (a data frame, or a list by class)
 #'   or the draws at `newx`. `print()` returns the object invisibly.
 #' @references
+#'   Chipman, H. A., George, E. I. and McCulloch, R. E. (1998). Bayesian
+#'   CART model search. *Journal of the American Statistical
+#'   Association*, 93(443), 935-948. \doi{10.1080/01621459.1998.10473750}
+#'
+#'   Bleich, J., Kapelner, A., George, E. I. and Jensen, S. T. (2014).
+#'   Variable selection for BART: an application to gene regulation. *The
+#'   Annals of Applied Statistics*, 8(3), 1750-1781.
+#'   \doi{10.1214/14-AOAS755}
+#'
 #'   Chipman, H. A., George, E. I. and McCulloch, R. E. (2010). BART:
 #'   Bayesian additive regression trees. *The Annals of Applied
 #'   Statistics*, 4(1), 266-298. \doi{10.1214/09-AOAS285}
@@ -158,9 +178,10 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
                    w = NULL, ntree = 200, ndpost = 1000, nskip = 100,
                    base = 0.95, power = 2, k = 2, nu = 3, q = 0.9,
                    sigest = NULL, numcut = 100, level = 0.95, newx = NULL,
-                   seed = 1, keep = FALSE) {
+                   seed = 1, keep = FALSE, moves = c("bd", "all")) {
   fn <- "bartfx"
   fam <- .ckmarg("fam", fn)
+  moves <- .ckmarg("moves", fn)
   keep <- .ckflag(keep, "keep", fn)
   if (fam == "multinom") {
     a <- as.list(environment())
@@ -187,7 +208,8 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
            .cknum(power, "power", fn, min = 0),
            .cknum(k, "k", fn, positive = TRUE),
            .cknum(nu, "nu", fn, positive = TRUE),
-           .cknum(q, "q", fn, min = 0, max = 1), sigest)
+           .cknum(q, "q", fn, min = 0, max = 1), sigest,
+           if (moves == "all") c(0.4, 0.1) else c(0, 0))
   if (par[1L] %in% c(0, 1) || par[5L] %in% c(0, 1)) {
     .ckstop(fn, "`base` and `q` must be strictly between 0 and 1")
   }
@@ -202,7 +224,9 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
             dte = if (!is.null(newx)) tf(r$fte),
             acc = r$acc / (ctl[2L] * (ctl[3L] + ctl[4L])), off = r$off,
             fam = fam, lev = a$lev, ntree = ctl[2L], ndpost = ctl[3L],
-            level = level)
+            level = level, moves = moves,
+            varcount = .bartvc(r$vcnt, xi$nm))
+  o$vip <- .bartvp(o$varcount)
   # note: the chain does not depend on newx (its cut points come from x
   # and newx draws nothing), so keeping the data and settings lets
   # predict() run the same chain again with new rows: the draws at newx
@@ -213,6 +237,22 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
   }
   class(o) <- "bartfx"
   o
+}
+
+#' The splits on each column per kept draw (draws by columns).
+#' @noRd
+.bartvc <- function(v, nm) {
+  dimnames(v) <- list(NULL, nm)
+  v
+}
+
+#' Variable inclusion proportions (Bleich et al. 2014): the mean over the
+#' kept draws of each column's share of the splits (0 for a draw of no
+#' split).
+#' @noRd
+.bartvp <- function(vc) {
+  s <- rowSums(vc)
+  colMeans(vc / ifelse(s > 0, s, 1))
 }
 
 #' @rdname bartfx

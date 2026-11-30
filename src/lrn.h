@@ -292,9 +292,13 @@ struct BartIn {
   unsigned int seed;
   const double *xt;
   int nt;
+  // the probabilities of a change and of a swap proposal (Chipman, George
+  // and McCulloch 1998); birth or death otherwise. 0, 0: birth and death only
+  double pchg = 0.0, pswp = 0.0;
 };
 struct BartOut {
   std::vector<double> ftr, fte, sig;  // draws: ndpost x n, ndpost x nt (row by row), ndpost
+  std::vector<double> vcnt;           // ndpost x p (row by row): the splits on each column in a kept draw
   double off = 0.0;
   long acc = 0;
 };

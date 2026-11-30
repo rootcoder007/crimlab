@@ -86,7 +86,7 @@ predict.bartfx <- function(object, newx, draws = FALSE, ...) {
     f <- bartfx(xr, yj, "binomial", w[r], a$ntree, a$ndpost, a$nskip,
                 a$base, a$power, a$k, a$nu, a$q, NULL, a$numcut, a$level,
                 newx = xa, seed = (seed + j - 1) %% 4294967296,
-                keep = a$keep)
+                keep = a$keep, moves = a$moves)
     q[[j]] <- f$dte
     acc[j] <- f$acc
     f$dtr <- f$dte <- f$fit <- f$pred <- NULL
@@ -106,7 +106,9 @@ predict.bartfx <- function(object, newx, draws = FALSE, ...) {
             acc = mean(acc), off = vapply(sub, `[[`, 0, "off"),
             fam = "multinom", lev = cl$lev, ntree = sub[[1L]]$ntree,
             ndpost = sub[[1L]]$ndpost, level = a$level,
-            sub = if (a$keep) sub)
+            sub = if (a$keep) sub, moves = sub[[1L]]$moves,
+            varcount = Reduce(`+`, lapply(sub, `[[`, "varcount")))
+  o$vip <- .bartvp(o$varcount)
   class(o) <- "bartfx"
   o
 }
