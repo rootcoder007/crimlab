@@ -44,8 +44,10 @@ test_that("cmpreg matches a direct maximisation of the COM-Poisson pmf", {
 
 test_that("cmpreg with shape covariates and over-dispersed counts", {
   set.seed(4)
+  # size 3: over-dispersed with an interior maximum (at size 1.5 the fit
+  # runs along the ridge nu -> 0 towards the geometric limit)
   x <- round(runif(120), 2)
-  y <- rnbinom(120, mu = exp(1 + x), size = 1.5)
+  y <- rnbinom(120, mu = exp(1 + x), size = 3)
   r <- cmpreg(y, x, z = x)
   # the log-likelihood from the pmf summed to 3000 terms, and its gradient
   # by central differences: zero at the fit
