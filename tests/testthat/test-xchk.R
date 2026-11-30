@@ -352,8 +352,9 @@ test_that("kmpart(init = \"cells\") follows CrimeStat's seeding", {
   r <- kmpart(x, y, k = 3, init = "cells", cell = c(side, sep),
               upd = "weber")
   near <- function(px, py) {
-    apply(cbind(x, y), 1, function(p) which.min((p[1] - px)^2 +
-                                                  (p[2] - py)^2))
+    apply(cbind(x, y), 1, function(p) {
+      which.min((p[1] - px)^2 + (p[2] - py)^2)
+    })
   }
   # the clusters from those seeds: nearest seed, then Weber points by
   # Weiszfeld's iteration, until no point moves

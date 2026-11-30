@@ -80,7 +80,8 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' \strong{Analysis of variance.} For \eqn{y = \log(\mathrm{distance})}{y =
 #' log(distance)} in the balanced \eqn{e \times a \times n}{e x a x n}
 #' design with \eqn{r}{r} replications, the sums of squares of the main
-#' effects and interactions from the cell and margin means, \eqn{\mathrm{df}}{df}
+#' effects and interactions from the cell and margin means,
+#' \eqn{\mathrm{df}}{df}
 #' the products of (levels - 1), and, with \eqn{n}{n} random and \eqn{e,
 #' a}{e, a} fixed, \eqn{F_e = MS_e/MS_{e\times n}}{F_e = MS_e / MS_exn},
 #' \eqn{F_a = MS_a/MS_{a\times n}}{F_a = MS_a / MS_axn}, \eqn{F_{e\times a} =

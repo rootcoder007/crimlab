@@ -100,7 +100,8 @@
 #' \eqn{O(n m^2)}{O(n m^2)}. For `p = 1` a point on a corner of the diamond
 #' has \eqn{u_{is} = 0}{u_is = 0} on one axis, the repair makes
 #' \eqn{a_{is}}{a_is} large and the steps short: tens of thousands of
-#' iterations may be needed (raise `maxit`). The criterion does not increase from step to
+#' iterations may be needed (raise `maxit`). The criterion does not increase
+#' from step to
 #' step (Groenen, Mathar and Heiser 1995 for the relaxed update), but the
 #' result is a stationary point from one start: \eqn{L}{L} is not convex and
 #' with `weight` or `rotate` several starts (`init`) are advised; the paper

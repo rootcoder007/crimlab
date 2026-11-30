@@ -217,4 +217,3 @@ print.gform <- function(x, ...) {
   colnames(x) <- nm
   list(y = as.numeric(y), d = as.numeric(d), x = x)
 }
-

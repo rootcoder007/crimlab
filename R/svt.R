@@ -581,7 +581,8 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' @param relax `TRUE` to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}.
 #' @return A list of class `smacf`: `coords`, `stress` (raw stress), `iter`
 #'   and `conv`; with the options also `p` (and `smooth` and the
-#'   \eqn{\varepsilon_0}{e0} used, `eps0`, when above 0), with `cons` `C` (and at
+#'   \eqn{\varepsilon_0}{e0} used, `eps0`, when above 0), with `cons` `C` (and
+#'   at
 #'   \eqn{p = 2} `lackfit` and `lackcon`), with `nstart > 1` `starts`,
 #'   `nlocal` and `nexp`.
 #' @references de Leeuw, J. (1977). Applications of convex analysis to

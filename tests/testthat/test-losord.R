@@ -9,8 +9,9 @@ R1 <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
   pr <- which(upper.tri(diag(q)), arr.ind = TRUE)
   pr <- pr[order(pr[, 2], pr[, 1]), , drop = FALSE]
   S <- apply(pr, 1, function(m) sort(R[, m[1]] + R[, m[2]]))
-  D <- apply(pr, 1, function(m) sort(abs(R[, m[1]] - R[, m[2]]),
-                                     decreasing = TRUE))
+  D <- apply(pr, 1, function(m) {
+    sort(abs(R[, m[1]] - R[, m[2]]), decreasing = TRUE)
+  })
   list(Bc = apply(S + D, 2, cumsum), Sc = apply(S, 2, cumsum),
        Dc = apply(D, 2, cumsum))
 }
@@ -37,8 +38,9 @@ test_that("losord adequacy follows DISCRIM * DENSE^expo", {
   f <- losord(R)
   B <- .los(R)$Bc
   P <- ncol(B)
-  ad <- sapply(seq_along(f$adequ), function(g)
-    (length(unique(B[g, ])) - 1) / (P - 1) * ((60 - g) / 59)^3)
+  ad <- sapply(seq_along(f$adequ), function(g) {
+    (length(unique(B[g, ])) - 1) / (P - 1) * ((60 - g) / 59)^3
+  })
   expect_equal(f$adequ, ad)
   g <- f$row
   expect_identical(g, which.max(ad))
