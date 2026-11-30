@@ -300,4 +300,49 @@ bool phcorr(Ctx &c, Val &out) {
   return true;
 }
 
+bool fmreg(Ctx &c, Val &out) {
+  int h = 0, w = 0, h2 = 0, w2 = 0;
+  std::vector<double> a, b;
+  CK(img(c, "a", h, w, a));
+  CK(img(c, "b", h2, w2, b));
+  if (h != h2 || w != w2) return c.fail("`a` and `b` must have the same size");
+  double na, nr;
+  CK(sg::nd(c, "na", 256, na, 4, 16384));
+  CK(sg::nd(c, "nr", 128, nr, 4, 16384));
+  const int ia = static_cast<int>(na), ir = static_cast<int>(nr);
+  if (ia != na || (ia & (ia - 1))) return c.fail("`na` must be a power of 2");
+  if (ir != nr || (ir & (ir - 1))) return c.fail("`nr` must be a power of 2");
+  int n = 8;
+  while (n < std::max(h, w)) n *= 2;
+  if (n > 4096) return c.fail("the images are too large (side above 4096)");
+  auto pad = [&](const std::vector<double> &v) {
+    double m = 0;
+    for (double e : v) m += e;
+    m /= static_cast<double>(v.size());
+    std::vector<double> o(static_cast<std::size_t>(n) * n, m);
+    for (int cc = 0; cc < w; ++cc) {
+      for (int r = 0; r < h; ++r) o[r + static_cast<std::size_t>(n) * cc] = v[r + static_cast<std::size_t>(h) * cc];
+    }
+    return o;
+  };
+  const std::vector<double> pa = pad(a), pb = pad(b);
+  std::vector<double> bw(pa.size());
+  double e[6];
+  if (clab_fmreg(pa.data(), pb.data(), n, ia, ir, e, bw.data()) != CLAB_OK) {
+    return c.fail("an image is constant or not finite: nothing to register.");
+  }
+  static const char *const sn[] = {"row", "col"};
+  static const char *const rn[] = {"angle", "scale"};
+  const double rv[2] = {180.0 / ia, std::pow(n / 2 - 1.0, 1.0 / ir)};
+  out = vobj();
+  put(out, "angle", vnum(e[0]));
+  put(out, "scale", vnum(e[1]));
+  put(out, "shift", nvec(2, sn, e + 2));
+  put(out, "peak", vnum(e[4]));
+  put(out, "lpeak", vnum(e[5]));
+  put(out, "res", nvec(2, rn, rv));
+  put(out, "aligned", vmat(bw, n, n));
+  return true;
+}
+
 }  // namespace sh

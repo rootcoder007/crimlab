@@ -788,3 +788,124 @@ int clab_phcorr(const double *a, const double *b, int h, int w, int mthd, double
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+// Bilinear value of m (n by n, column major) at (r, c); 0 outside, or
+// `out` when given.
+double bil(const std::vector<double> &m, int n, double r, double c, double out) {
+  const double r0 = std::floor(r), c0 = std::floor(c);
+  if (r0 < -1 || c0 < -1 || r0 > n - 1 || c0 > n - 1) return out;
+  const double fr = r - r0, fc = c - c0;
+  auto g = [&](double i, double j) {
+    if (i < 0 || j < 0 || i > n - 1 || j > n - 1) return out;
+    return m[static_cast<std::size_t>(i) + static_cast<std::size_t>(n) * static_cast<std::size_t>(j)];
+  };
+  return (1 - fr) * (1 - fc) * g(r0, c0) + fr * (1 - fc) * g(r0 + 1, c0) + (1 - fr) * fc * g(r0, c0 + 1) +
+         fr * fc * g(r0 + 1, c0 + 1);
+}
+
+double hann(int i, int n) { return 0.5 - 0.5 * std::cos(6.283185307179586 * i / n); }
+
+// The Hann-windowed centred copy of x (n by n).
+std::vector<double> wnd(const double *x, int n) {
+  const std::size_t N = static_cast<std::size_t>(n) * n;
+  double m = 0;
+  for (std::size_t k = 0; k < N; ++k) m += x[k];
+  m /= static_cast<double>(N);
+  std::vector<double> o(N);
+  for (int c = 0; c < n; ++c) {
+    for (int r = 0; r < n; ++r) o[r + static_cast<std::size_t>(n) * c] = (x[r + static_cast<std::size_t>(n) * c] - m) * hann(r, n) * hann(c, n);
+  }
+  return o;
+}
+
+// log(1 + |DFT|) of the windowed image, centred (fftshift), resampled on
+// the log-polar grid (na angles by nr radii).
+std::vector<double> lpol(const double *x, int n, int na, int nr) {
+  std::vector<double> re = wnd(x, n), im(re.size(), 0.0);
+  fft2(re, im, n, n, 0);
+  std::vector<double> M(re.size());
+  const int h = n / 2;
+  for (int c = 0; c < n; ++c) {
+    for (int r = 0; r < n; ++r) {
+      const std::size_t k = r + static_cast<std::size_t>(n) * c;
+      M[(r + h) % n + static_cast<std::size_t>(n) * ((c + h) % n)] = std::log1p(std::hypot(re[k], im[k]));
+    }
+  }
+  std::vector<double> L(static_cast<std::size_t>(na) * nr);
+  const double lr = std::log(h - 1.0), pi = 3.14159265358979323846;
+  for (int j = 0; j < nr; ++j) {
+    const double rho = std::exp(j * lr / nr);
+    for (int i = 0; i < na; ++i) {
+      const double t = pi * i / na;
+      L[i + static_cast<std::size_t>(na) * j] = bil(M, n, h + rho * std::sin(t), h + rho * std::cos(t), 0);
+    }
+  }
+  return L;
+}
+
+// Parabolic refinement of a peak at index i of three values (circular).
+double parab(double lo, double mid, double hi) {
+  const double d = lo - 2 * mid + hi;
+  return d < 0 ? 0.5 * (lo - hi) / d : 0;
+}
+
+}  // namespace
+
+int clab_fmreg(const double *a, const double *b, int n, int na, int nr, double *est, double *bw) CLAB_TRY {
+  auto p2 = [](int v) { return v >= 4 && (v & (v - 1)) == 0; };
+  if (!p2(n) || !p2(na) || !p2(nr)) return CLAB_EARG;
+  const std::size_t N = static_cast<std::size_t>(n) * n;
+  double mb = 0;
+  for (std::size_t k = 0; k < N; ++k) {
+    if (!std::isfinite(a[k]) || !std::isfinite(b[k])) return CLAB_EDOM;
+    mb += b[k];
+  }
+  mb /= static_cast<double>(N);
+  const auto ra = std::minmax_element(a, a + N), rb = std::minmax_element(b, b + N);
+  if (!(*ra.second > *ra.first) || !(*rb.second > *rb.first)) return CLAB_EDOM;  // a constant image
+  const std::vector<double> la = lpol(a, n, na, nr), lb = lpol(b, n, na, nr);
+  std::vector<double> s(la.size());
+  double pk[3];
+  if (clab_phcorr(la.data(), lb.data(), na, nr, 1, s.data(), pk) != CLAB_OK) return CLAB_EDOM;
+  const int i = static_cast<int>(pk[1]), j = static_cast<int>(pk[2]);
+  auto S = [&](int r, int c) { return s[((r % na + na) % na) + static_cast<std::size_t>(na) * ((c % nr + nr) % nr)]; };
+  double u = i + parab(S(i - 1, j), S(i, j), S(i + 1, j));
+  double v = j + parab(S(i, j - 1), S(i, j), S(i, j + 1));
+  if (u > na / 2.0) u -= na;
+  if (v > nr / 2.0) v -= nr;
+  const double th = -u * 180.0 / na, sc = std::exp(v * std::log(n / 2 - 1.0) / nr);
+  const std::vector<double> bv(b, b + N), wa = wnd(a, n);
+  const double h = n / 2.0, pi = 3.14159265358979323846;
+  double best = -HUGE_VAL;
+  std::vector<double> wb(N), ss(N);
+  for (int f = 0; f < 2; ++f) {
+    const double t = (th + 180.0 * f) * pi / 180;
+    const double ct = sc * std::cos(t), st = sc * std::sin(t);
+    for (int c = 0; c < n; ++c) {
+      for (int r = 0; r < n; ++r) {  // x = column, y = row; (x', y') = T (x, y)
+        const double x = c - h, y = r - h;
+        wb[r + static_cast<std::size_t>(n) * c] = bil(bv, n, st * x + ct * y + h, ct * x - st * y + h, mb);
+      }
+    }
+    const std::vector<double> ww = wnd(wb.data(), n);
+    double q[3];
+    if (clab_phcorr(wa.data(), ww.data(), n, n, 1, ss.data(), q) != CLAB_OK) return CLAB_EDOM;
+    if (q[0] > best) {
+      best = q[0];
+      double ang = th + 180.0 * f;
+      while (ang > 180) ang -= 360;
+      while (ang <= -180) ang += 360;
+      est[0] = ang;
+      est[2] = q[1] > h ? q[1] - n : q[1];
+      est[3] = q[2] > h ? q[2] - n : q[2];
+      est[4] = q[0];
+      for (std::size_t k = 0; k < N; ++k) bw[k] = wb[k];
+    }
+  }
+  est[1] = sc;
+  est[5] = pk[0];
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

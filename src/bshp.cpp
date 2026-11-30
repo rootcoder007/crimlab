@@ -172,4 +172,22 @@ SEXP C_clab_r_phcorr(SEXP a, SEXP b, SEXP mthd) {
   return out;
 }
 
+// fmreg(): a, b square double matrices of one power-of-2 side (padded in R).
+SEXP C_clab_r_fmreg(SEXP a, SEXP b, SEXP na, SEXP nr) {
+  clab::who = "fmreg";
+  const int n = Rf_nrows(a);
+  SEXP bw = PROTECT(Rf_allocMatrix(REALSXP, n, n));
+  SEXP est = PROTECT(Rf_allocVector(REALSXP, 6));
+  const int rc = clab_fmreg(REAL(a), REAL(b), n, Rf_asInteger(na), Rf_asInteger(nr), REAL(est), REAL(bw));
+  if (rc == CLAB_EDOM) fail("an image is constant or not finite: nothing to register.");
+  if (rc != CLAB_OK) fail("internal: the sizes must be powers of 2, at least 4.");
+  static const char *const nm[] = {"est", "bw", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, est);
+  SET_VECTOR_ELT(out, 1, bw);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"
