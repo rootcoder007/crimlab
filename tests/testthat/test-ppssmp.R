@@ -9,9 +9,9 @@ test_that("inclusion probabilities: proportional, certainties capped", {
   # 10 is taken whole (3 x 10 / 24 > 1); the rest share 2 by size
   expect_equal(s$pik$pik, c(6, 0, 10, 4, 14, 8) / 14, tolerance = 1e-14)
   expect_equal(sum(s$pik$pik), 3)
-  skip_if_not_installed("sampling")
-  expect_equal(s$pik$pik, sampling::inclusionprobabilities(a, 3),
-               tolerance = 1e-14)
+  # inclusionprobabilities(a, 3) of sampling, stored in ref/ppssmp.txt
+  # by dev/ref/ppssmp.R
+  expect_equal(s$pik$pik, refget("ppssmp")$pik, tolerance = 1e-14)
 })
 
 test_that("systematic: the units at u + 0, 1, ... by findInterval", {
