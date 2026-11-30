@@ -25,7 +25,8 @@
 #' @param floor How far the floor lies below the lowest value, as a
 #'   fraction of the range of the values (0: at the lowest value).
 #' @param px,py `NULL` or points marked on the floor (as stars).
-#' @param zlim `NULL` or the range of heights of the box.
+#' @param zlim `NULL` or the range of heights of the box; cells with a
+#'   corner outside it are left out (the surface is cut at the box).
 #' @param grid `TRUE` for dotted grid lines on the back walls and floor.
 #' @param box `TRUE` for the whole box; `FALSE` for the floor and the three
 #'   far vertical edges (the look of Groenen, Heiser and Meulman 1999).
@@ -382,6 +383,8 @@ plot.srf3d <- function(x, ..., main = NULL) {
 #' @rdname plot.srf3d
 #' @param col,pal Colours of the contour lines, as for the package's other
 #'   plots.
+#' @param zlim For `shpsrf`: `NULL` or the height range drawn (their
+#'   Figure 3a cuts the majoriser at 80).
 #' @export
 plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
                         phi = 25, shade = FALSE, ..., main = NULL,
@@ -408,7 +411,7 @@ plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
 #' @export
 plot.shpsrf <- function(x, type = c("surface", "contour"), theta = 40,
                         phi = 25, shade = TRUE, ..., main = NULL,
-                        col = NULL, pal = NULL) {
+                        col = NULL, pal = NULL, zlim = NULL) {
   .pck(x, "shpsrf", c("x", "y", "z"))
   pts <- attr(x, "in")$pts
   if (is.null(pts)) stop("plot: `x` must be a shpsrf() result.", call. = FALSE)
@@ -416,7 +419,8 @@ plot.shpsrf <- function(x, type = c("surface", "contour"), theta = 40,
   sf <- type == "surface"
   g <- srf3d(x$x, x$y, x$z, z2 = x$z2, theta = theta, phi = phi,
              shade = shade, nlev = if (sf) 10 else 20, floor = 0,
-             px = pts[, 1], py = pts[, 2], grid = sf, box = !sf)
+             px = pts[, 1], py = pts[, 2], grid = sf, box = !sf,
+             zlim = zlim)
   op <- if (sf) .ppar(mar = c(0.5, 0.5, 2.5, 0.5)) else .ppar()
   on.exit(graphics::par(op), add = TRUE)
   if (sf) {

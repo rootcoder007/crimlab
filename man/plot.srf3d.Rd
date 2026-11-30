@@ -30,7 +30,8 @@
   ...,
   main = NULL,
   col = NULL,
-  pal = NULL
+  pal = NULL,
+  zlim = NULL
 )
 
 \method{plot}{smxcrv}(x, ..., main = NULL)
@@ -48,6 +49,9 @@
 
 \item{col, pal}{Colours of the contour lines, as for the package's other
 plots.}
+
+\item{zlim}{For \code{shpsrf}: \code{NULL} or the height range drawn (their
+Figure 3a cuts the majoriser at 80).}
 }
 \value{
 Invisibly, the geometry drawn (a list of \code{\link[=srf3d]{srf3d()}} results for

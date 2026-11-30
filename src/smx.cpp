@@ -842,7 +842,8 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   bool rx;
   std::string us;
   std::vector<int> mk;
-  if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "p", pv, err) || !getv(a, "err", ev, err) ||
+  if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "p", pv, err, true) ||
+      !getv(a, "err", ev, err) ||
       !geti(a, "nstart", ns, err, 1) || !geti(a, "nrep", nr, err, 1) || !smx::meths(a, mk, err) ||
       !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
       !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||

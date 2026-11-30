@@ -136,7 +136,7 @@ struct Fc {
 };
 
 void facets(const View &V, const std::vector<double> &x, const std::vector<double> &y, const Mat &Z, int k,
-            const double *L, bool sh, std::vector<Fc> &out) {
+            const double *L, bool sh, double zlo, double zhi, std::vector<Fc> &out) {
   for (int i = 0; i + 1 < Z.r; ++i) {
     for (int j = 0; j + 1 < Z.c; ++j) {
       const int ii[4] = {i, i + 1, i + 1, i}, jj[4] = {j, j, j + 1, j + 1};
@@ -147,7 +147,8 @@ void facets(const View &V, const std::vector<double> &x, const std::vector<doubl
       double P[4][3];
       for (int q = 0; q < 4; ++q) {
         const double zz = Z(ii[q], jj[q]);
-        ok = ok && std::isfinite(zz);
+        // a cell outside zlim is left out (cut at the top of the box)
+        ok = ok && std::isfinite(zz) && zz >= zlo && zz <= zhi;
         double d;
         V.put(x[sz(ii[q])], y[sz(jj[q])], zz, f.x[q], f.y[q], d);
         f.dp += d / 4;
@@ -263,6 +264,8 @@ bool srfax(const View &V, const Node &a, const std::vector<double> &x, const std
     uy.push_back(w);
   }
   for (std::size_t i = 0; i < px.size(); ++i) {
+    // marks outside the grid are not drawn
+    if (px[i] < V.x0 || px[i] > V.x1 || py[i] < V.y0 || py[i] > V.y1) continue;
     V.put(px[i], py[i], V.z0, u, w, d);
     mx.push_back(u);
     my.push_back(w);
@@ -418,8 +421,9 @@ bool k_srf3d(const Node &a, Node &out, std::string &err) {
   const double Lt = (th + lt) * r, Lp = (ph + lp) * r;
   const double L[3] = {-std::sin(Lt) * std::cos(Lp), -std::cos(Lt) * std::cos(Lp), std::sin(Lp)};
   std::vector<Fc> F;
-  facets(V, x, y, Z, 1, L, sh, F);
-  if (Z2.r > 0) facets(V, x, y, Z2, 2, L, sh, F);
+  const double clo = zl.empty() ? -HUGE_VAL : lo, chi = zl.empty() ? HUGE_VAL : hi;
+  facets(V, x, y, Z, 1, L, sh, clo, chi, F);
+  if (Z2.r > 0) facets(V, x, y, Z2, 2, L, sh, clo, chi, F);
   std::stable_sort(F.begin(), F.end(), [](const Fc &p, const Fc &q) { return p.dp < q.dp; });
   std::vector<double> fx, fy, fs, fk;
   for (const Fc &f : F) {

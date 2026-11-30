@@ -28,7 +28,8 @@ shpsim(
 \value{
 A list of class \code{shpsim}: \code{runs} (\code{n}, \code{err}, \code{angle}, \code{dist}),
 \code{cells} and \code{box} (box statistics of \eqn{\log_{10}}{log10} distance
-per cell) and \code{table} (\code{source}, \code{SS}, \code{df}, \code{MS}, \code{F}, \code{effect}).
+per cell), \code{out} and \code{outc} (the values beyond the whiskers and their
+cell) and \code{table} (\code{source}, \code{SS}, \code{df}, \code{MS}, \code{F}, \code{effect}).
 }
 \description{
 The simulation of Van Deun and Groenen (2005, section 3): for each

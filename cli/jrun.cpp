@@ -2699,6 +2699,7 @@ const Ent ents[] = {
     {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade?", plotsvg},
     {"plotpng", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? scale? dpi? file?", plotpng},
     {"svgpng", "svg scale? dpi? file?", svgpng},
+    {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? zlim?", plotsvg},
     {"rvwtim", "days first due by? cuts? level?", rvwtim},
     {"entcmp", "miss days? by? hours? ref? cuts? level?", entcmp},
     {"dmvar", "dec dm out nmin? level?", dmvar},
