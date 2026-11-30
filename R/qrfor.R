@@ -15,7 +15,8 @@
 #'   0 and 1.
 #' @param ntree,seed,... The trees, the seed and further arguments of
 #'   [rfor()] (`mtry`, `minnode`, `frac`, `repl`, `hon`, `imb`, `w`).
-#' @param object,x A `qrfor` object (for the methods).
+#' @param object A `qrfor` object (for `predict()`; `x` of `print()` and
+#'   `plot()` is one too).
 #' @param main,col,pal Title, colours and palette of the plot.
 #' @section Estimator:
 #' With \eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} reached by

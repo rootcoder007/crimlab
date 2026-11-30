@@ -8,7 +8,7 @@
 #' 2021, ch. 4).
 #'
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
-#'   columns), no missing values.
+#'   columns), no missing values. For the methods, a `ldafit` object.
 #' @param y The class of each row: a factor (its levels in their order),
 #'   or text, logical or numeric values (sorted).
 #' @param type `"lda"` or `"qda"`.
@@ -16,7 +16,7 @@
 #'   class (by name when named), positive and summing to 1.
 #' @param newx `NULL`, or rows to forecast: a matrix with the columns of
 #'   `x`.
-#' @param object,x A `ldafit` object (for the methods).
+#' @param object A `ldafit` object (for `predict()`).
 #' @param digits Significant digits printed.
 #' @param main,col,pal Title, colours and palette of the plot.
 #' @param ... Not used.

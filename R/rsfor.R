@@ -25,7 +25,8 @@
 #'   cuts: the core's generator draws them as R's `sample.int()` draws
 #'   after `set.seed(seed)`, so R, the command line and Python grow the
 #'   same forest (R's own stream is not touched).
-#' @param object,x A `rsfor` object (for the methods).
+#' @param object A `rsfor` object (for `predict()`; `x` of `print()` and
+#'   `plot()` is one too).
 #' @param digits Significant digits printed.
 #' @param main,col,pal Title, colours and palette of the plot.
 #' @param rows For `plot()`: the rows of `newx` (or, without `newx`, of
