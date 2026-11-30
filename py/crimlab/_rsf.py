@@ -153,7 +153,13 @@ def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     GEV: :math:`\ell = -m\log\sigma - (1+1/\xi)\sum\log(1+\xi z_i) -
     \sum(1+\xi z_i)^{-1/\xi}` (Coles 2001, eq. 4.10, 3.7); maximised by
     Nelder-Mead on log scale; SEs from a central-difference observed
-    information; return levels (eq. 3.10, 4.13) with delta-method SEs.
+    information; return levels (eq. 3.10, 4.13, 4.14) with delta-method
+    SEs :math:`\nabla z^\top V \nabla z` (eq. 3.11, 4.15; the GPD adds
+    :math:`\mathrm{Var}(\hat\zeta_u) = \hat\zeta_u(1-\hat\zeta_u)/n`).
+    Regular asymptotics need :math:`\xi > -0.5` (Smith 1985, as reported by
+    Coles 2001, sec. 3.3.1). Coles, S. (2001), *An Introduction to
+    Statistical Modeling of Extreme Values*, Springer, ISBN
+    978-1-84996-874-4, sections 3.3 and 4.3.
     The arguments and result are those of R's ``gpdfit()``.
     """
     return jcall("gpdfit", x=x, u=u, type=type, rp=rp, level=level)

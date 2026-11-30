@@ -1045,7 +1045,7 @@ bool gpdfit(Ctx &c, Val &out) {
       const double yp = -std::log(1 - 1 / r);
       e = sm ? est[0] - s * std::log(yp) : est[0] - s / xi * (1 - std::pow(yp, -xi));
       double gr[3] = {1, sm ? -std::log(yp) : -(1 - std::pow(yp, -xi)) / xi,
-                      sm ? 0 : s / (xi * xi) * (1 - std::pow(yp, -xi)) - s / xi * std::pow(yp, -xi) * std::log(yp)};
+                      sm ? s * std::log(yp) * std::log(yp) / 2 : s / (xi * xi) * (1 - std::pow(yp, -xi)) - s / xi * std::pow(yp, -xi) * std::log(yp)};
       sv = 0;
       for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) sv += gr[i] * v[static_cast<std::size_t>(i * 3 + j)] * gr[j];
@@ -1055,7 +1055,7 @@ bool gpdfit(Ctx &c, Val &out) {
       e = sm ? u + s * std::log(m) : u + s / xi * (std::pow(m, xi) - 1);
       double gr[3] = {sm ? s / zeta : s * std::pow(r, xi) * std::pow(zeta, xi - 1),
                       sm ? std::log(m) : (std::pow(m, xi) - 1) / xi,
-                      sm ? 0 : -s / (xi * xi) * (std::pow(m, xi) - 1) + s / xi * std::pow(m, xi) * std::log(m)};
+                      sm ? s * std::log(m) * std::log(m) / 2 : -s / (xi * xi) * (std::pow(m, xi) - 1) + s / xi * std::pow(m, xi) * std::log(m)};
       sv = gr[0] * gr[0] * zeta * (1 - zeta) / n;
       for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 2; ++j) sv += gr[i + 1] * v[static_cast<std::size_t>(i * 2 + j)] * gr[j + 1];
