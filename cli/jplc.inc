@@ -2363,7 +2363,7 @@ bool vodprp(Ctx& c, Val& out) {
   double nlight = 0, ndark = 0, ntw = 0, nout = 0, nmiss = 0, nnod = 0, nm0 = 0, ntm = 0;
   for (std::size_t j = 0; j < nu; ++j) {
     dark[j] = lt[use[j]] == 1;
-    (dark[j] ? ndark : nlight) += 1;
+    (dark[j] != 0 ? ndark : nlight) += 1;
   }
   for (std::size_t i = 0; i < n; ++i) {
     ntw += lt[i] == 2;
@@ -2404,7 +2404,7 @@ bool vodprp(Ctx& c, Val& out) {
       r = sat<int>(it - G.lev.begin());
     }
     std::vector<double> dy(sat<std::size_t>(ng), 0.0), nt(sat<std::size_t>(ng), 0.0);
-    for (std::size_t j = 0; j < nu; ++j) (dark[j] ? nt : dy)[sat<std::size_t>(G.code[j])] += 1;
+    for (std::size_t j = 0; j < nu; ++j) (dark[j] != 0 ? nt : dy)[sat<std::size_t>(G.code[j])] += 1;
     // .vdx()
     std::vector<double> ut(nu);
     for (std::size_t j = 0; j < nu; ++j) ut[j] = tm[use[j]];

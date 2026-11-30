@@ -35,6 +35,8 @@ bool getch(const Node &a, const char *nm, const char *const *ch, int n, int &k, 
 Node mhead(const char *kind, int p, const Node &a);
 // Reads a field of numbers of a kept model (n values, any when n < 0).
 bool mnum(const Node &m, const char *f, int n, std::vector<double> &v, std::string &err);
+// The same for a field of whole numbers in the range of int.
+bool mint(const Node &m, const char *f, int n, std::vector<int> &v, std::string &err);
 
 // The forecasts of a kept model at the rows of z, type the predict()
 // choice (empty: its default); out gets `pred` (and `lev` for classes).

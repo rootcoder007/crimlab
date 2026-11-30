@@ -134,17 +134,14 @@ double loss(const Mat &F, const Mat &Y, int f) {
 // the trees of a kept model as ints, each checked to stay inside its tree
 bool trees(const Node &m, int p, int nt, std::vector<int> &off, std::vector<int> &var, std::vector<int> &lft,
            std::vector<int> &rgt, std::vector<double> &cut, std::vector<double> &val, std::string &err) {
-  std::vector<double> o, v, l, r;
-  if (!mnum(m, "off", nt, o, err) || !mnum(m, "var", -1, v, err) || !mnum(m, "lft", static_cast<int>(v.size()), l, err) ||
-      !mnum(m, "rgt", static_cast<int>(v.size()), r, err) || !mnum(m, "cut", static_cast<int>(v.size()), cut, err) ||
-      !mnum(m, "val", static_cast<int>(v.size()), val, err)) {
+  if (!mint(m, "off", nt, off, err) || !mint(m, "var", -1, var, err) ||
+      !mint(m, "lft", static_cast<int>(var.size()), lft, err) ||
+      !mint(m, "rgt", static_cast<int>(var.size()), rgt, err) ||
+      !mnum(m, "cut", static_cast<int>(var.size()), cut, err) ||
+      !mnum(m, "val", static_cast<int>(var.size()), val, err)) {
     return false;
   }
-  const int nn = static_cast<int>(v.size());
-  off.assign(o.begin(), o.end());
-  var.assign(v.begin(), v.end());
-  lft.assign(l.begin(), l.end());
-  rgt.assign(r.begin(), r.end());
+  const int nn = static_cast<int>(var.size());
   for (int t = 0; t < nt; ++t) {
     const int a = off[t], b = t + 1 < nt ? off[t + 1] : nn;
     bool ok = a >= 0 && a < b && b <= nn;

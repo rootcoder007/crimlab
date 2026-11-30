@@ -105,7 +105,7 @@ inline double draw(svk::rng &g, const Law &L) {
     case 6:
       return L.m;
     case 7:
-      return L.x[static_cast<std::size_t>(g.index(L.x.size()))];
+      return L.x[static_cast<std::size_t>(g.index(static_cast<double>(L.x.size())))];
     default:
       return HUGE_VAL;
   }

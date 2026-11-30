@@ -68,8 +68,8 @@ inline bool rerlcyc(In s) {
     p.it.insert(p.it.begin(), line({0, cyc}, {tgt, tgt}, cl[1], 1, 2.5));  // the target, solid
     // the label where the curve leaves most room (.erlcyl() of R)
     double bx = 0, bm = HUGE_VAL;
-    for (int k = 0; k < 39; ++k) {
-      const double z = 0.8 * cyc * k / 38;
+    for (int kw = 0; kw < 39; ++kw) {
+      const double z = 0.8 * cyc * kw / 38;
       double m = -HUGE_VAL;
       for (std::size_t i = 0; i < d.x.size(); ++i) {
         if (d.x[i] >= z && d.x[i] <= z + 0.22 * cyc) m = std::max(m, d.y[i]);

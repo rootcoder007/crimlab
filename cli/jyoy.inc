@@ -629,7 +629,7 @@ bool yoywr(Ctx &c, Val &out) {
     }
     if (fm.empty()) return c.fail("cannot tell the format from \"%s\"; pass `format`.", b.c_str());
   }
-  bool ok;
+  bool ok = false;
   if (fm == "html") ok = yoyhtml(c, out);
   else if (fm == "pdf") ok = yoypdf(c, out);
   else if (fm == "csv") ok = yoycsv(c, out);

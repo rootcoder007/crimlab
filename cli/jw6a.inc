@@ -1262,7 +1262,7 @@ inline void hwstart(const std::vector<double> &y, std::size_t f, bool mult, doub
 
 struct Ets {
   char e, t, s;
-  bool d;
+  bool d = false;
   std::size_t m;
 };
 
@@ -1523,7 +1523,7 @@ bool etsfit(Ctx &c, Val &out) {
   }
   int dmp = -1;
   if (c.has("damped")) {
-    bool bd;
+    bool bd = false;
     CK(flag(c, c["damped"], "damped", bd));
     dmp = bd ? 1 : 0;
   }
