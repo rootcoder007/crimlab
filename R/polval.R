@@ -122,8 +122,8 @@
 #'   `y`, `d` and the nuisances are then not used.
 #' @param cost The cost of treatment in units of the outcome: one number
 #'   or one per row; with more than two actions one per action or a
-#'   matrix as `score`.
-#' @param level The level of the intervals: above 0, below 1.
+#'   matrix as `score`. Default 0.
+#' @param level The level of the intervals: above 0, below 1. Default 0.95.
 #' @return An object of class `polval`, a list: `est`, a data frame with
 #'   a row per estimate (`term`: `"value"`, and with `pol2` `"value2"`
 #'   and `"diff"`) and columns `est`, `se`, `lo`, `hi`, and `z` and `p`

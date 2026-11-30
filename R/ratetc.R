@@ -88,6 +88,7 @@
 #' @inheritParams polval
 #' @inheritParams cateq
 #' @param q The shares at which the TOC is reported: above 0, at most 1.
+#'   Default `seq(0.1, 1, 0.1)`.
 #' @return An object of class `ratetc`, a list: `est`, a data frame with
 #'   rows `autoc` and `qini` and columns `term`, `est`, `se`, `lo`, `hi`,
 #'   `z`, `p`; `toc`, a data frame with a row per share: `q`, `est`,

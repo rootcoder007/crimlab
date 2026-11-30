@@ -12,9 +12,10 @@
 #' @param newx The rows at which to estimate the quantiles; by default
 #'   `x` (in-sample, so too narrow for honest intervals).
 #' @param tau The probabilities of the quantiles: numbers strictly between
-#'   0 and 1.
-#' @param ntree,seed,... The trees, the seed and further arguments of
-#'   [rfor()] (`mtry`, `minnode`, `frac`, `repl`, `hon`, `imb`, `w`).
+#'   0 and 1. Default `c(0.1, 0.5, 0.9)`.
+#' @param ntree,seed,... The trees (500 by default), the seed (1 by
+#'   default) and further arguments of [rfor()] (`mtry`, `minnode`, `frac`,
+#'   `repl`, `hon`, `imb`, `w`).
 #' @param object A `qrfor` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
 #' @inheritParams gamfit

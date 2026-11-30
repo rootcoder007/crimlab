@@ -65,8 +65,9 @@
 #'   JSON file.
 #' @param newx The rows to forecast: a numeric matrix with the columns of
 #'   `x` (for a forest with categories, a data frame, as `x` was).
-#' @param type For [rfcls()]: `"class"`, `"vote"` (the vote shares, one
-#'   column per class) or `"clogit"` (the centred log shares).
+#' @param type For [rfcls()]: `"class"` (the default), `"vote"` (the vote
+#'   shares, one column per class) or `"clogit"` (the centred log
+#'   shares).
 #' @param x For `frmdl()`: a kept forest (a result or its `mdl`) to write,
 #'   or JSON text or a file path to read.
 #' @param file For `frmdl()` writing: `NULL` (return the text) or a file

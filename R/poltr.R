@@ -76,10 +76,11 @@
 #' @param score `NULL`, or the matrix of doubly robust scores, one row
 #'   per observation and one column per action (untreated then treated
 #'   for two), or the result of [dmlx()] with `arm = TRUE` (its `score`).
-#' @param depth The depth of the tree: 1 or 2.
+#' @param depth The depth of the tree: 1 or 2 (the default).
 #' @param minnode The fewest rows in a leaf: a whole number, at least 1.
+#'   Default 1.
 #' @param bins The most cut points tried per covariate: a whole number,
-#'   at least 2; `Inf` for every distinct value.
+#'   at least 2; `Inf` for every distinct value. Default 256.
 #' @return An object of class `poltr`, a list: `tree`, a data frame with
 #'   a row per node, the root first: `node`, `var` and `col` (the
 #'   covariate split on and its column; `NA` for a leaf), `cut` (rows

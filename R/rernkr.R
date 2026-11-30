@@ -111,9 +111,10 @@
 #'   from 0 to 1, one column per outcome.
 #' @param rule `NULL`, or the rule's release set: `TRUE`/`FALSE` per case.
 #' @param alpha The bound's factors: numbers from 1, `Inf` allowed.
+#'   Default `c(1, 1.25, 1.5, 2, 3, Inf)`.
 #' @param rmax `NULL`, or the most lenient release rate in each bin:
 #'   `bins` numbers from 0 to 1.
-#' @param bins The bins of imputed risk: a whole number from 1.
+#' @param bins The bins of imputed risk: a whole number from 1. Default 100.
 #' @param by `NULL`, or labels: the evaluation is repeated on each subset.
 #' @inheritParams cntrct
 #' @return A list of class `rernkr`: `tab`, a data frame with a row per

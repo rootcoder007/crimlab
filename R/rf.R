@@ -91,7 +91,7 @@
 #' draw for draw (tests: the mean of a forest of unsplit trees is the
 #' weighted mean of `y` within its Monte Carlo error, and forests with
 #' splits agree within theirs). Without `w` every row weighs 1 and the
-#' forest is the same, draw for draw, as before weights existed. The
+#' forest is the unweighted one, draw for draw. The
 #' weights are not a sampling design: no variance is computed from them.
 #'
 #' @param x The predictors: a numeric matrix with at least two rows, no
@@ -99,7 +99,7 @@
 #' @param y The outcome: one finite number per row of `x`; 0 or 1 for a
 #'   probability.
 #' @param newx The rows to predict: a numeric matrix with the columns of
-#'   `x`.
+#'   `x`. Default `x`.
 #' @inheritParams enpath
 #' @inheritParams ctrhon
 #' @inheritParams rfcls
@@ -107,20 +107,21 @@
 #'   sqrt(p) + 20), p)`, `p` the number of columns (the rule of 'grf'), or a
 #'   whole number from 1 to the number of columns.
 #' @param minnode Nodes of at most this many rows are not split: one whole
-#'   number, at least 1 (5 is the default of 'ranger' for regression, 10
-#'   for probabilities).
+#'   number, at least 1. Default 5, the default of 'ranger' for regression
+#'   (10 for probabilities).
 #' @param frac The size of each bag as a share of the rows of `x`: above 0,
-#'   at most 1.
-#' @param repl `TRUE` to draw bags with replacement, `FALSE` without.
+#'   at most 1. Default 1.
+#' @param repl `TRUE` (the default) to draw bags with replacement, `FALSE`
+#'   without.
 #' @param hon `TRUE` for honest trees (Wager and Athey 2018): each bag is
 #'   shuffled, its first half places the splits and its second half sets
 #'   the leaf means (a leaf without such rows takes the mean of its deepest
 #'   ancestor that has some). Needs bags of at least two rows.
 #' @param imb Each child of a split must hold at least this share of its
-#'   node's rows (and one row): one number from 0 to below 0.5 ('grf' uses
-#'   0.05).
+#'   node's rows (and one row): one number from 0 to below 0.5. Default 0
+#'   ('grf' uses 0.05).
 #' @param seed The seed of the draws: one number, at least 0. The same
-#'   seed and data give the same forest.
+#'   seed and data give the same forest. Default 1.
 #' @section Kept forest:
 #' With `keep = TRUE` the result also holds `mdl`, the trees, so that
 #' `predict(f, newx)` forecasts new rows (Berk 2019,
