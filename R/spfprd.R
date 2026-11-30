@@ -35,12 +35,34 @@
 #' observed and predicted counts cover the same years. The SPF itself is
 #' not evaluated here (its coefficients are data of the manual: compute
 #' `nspf` from them, or fit one with [nbreg()]); \eqn{k} per unit length
-#' must be divided by the length before the call. The project-level EB
-#' method (HSM A.2.5) is not done.
+#' must be divided by the length before the call. No variance is given
+#' for the project-level estimate (the HSM gives none).
+#'
+#' @section Project-level EB:
+#' With `proj = TRUE`, `obs` is the observed total of the project (its
+#' sites' crashes not assigned to sites) and the HSM Part C appendix
+#' A.2.5 combination is computed (eq. A-8 to A-14), with \eqn{N_p =
+#' \sum_i N_{\mathrm{pred},i}}:
+#' \deqn{N_{w0} = \sum_i k_iN_{\mathrm{pred},i}^2,\quad N_{w1} = \sum_i
+#'   \sqrt{k_iN_{\mathrm{pred},i}},\quad w_0 = \frac{1}{1 + N_{w0}/N_p},
+#'   \quad w_1 = \frac{1}{1 + N_{w1}/N_p},}{Nw0 = sum k Npred^2, Nw1 =
+#'   sum sqrt(k Npred), w0 = 1 / (1 + Nw0 / Np), w1 = 1 / (1 + Nw1 / Np),}
+#' \deqn{N_0 = w_0N_p + (1 - w_0)X,\quad N_1 = w_1N_p + (1 - w_1)X,\quad
+#'   N_{\mathrm{exp}} = (N_0 + N_1)/2,}{N0 = w0 Np + (1 - w0) X, N1 = w1 Np
+#'   + (1 - w1) X, Nexp = (N0 + N1) / 2,}
+#' \eqn{w_0} treating the sites' crash frequencies as independent,
+#' \eqn{w_1} as perfectly correlated, and the estimate the mean of the
+#' two. A severity share of \eqn{N_{\mathrm{exp}}} is
+#' \eqn{N_{\mathrm{exp}}} times that severity's share of \eqn{N_p}
+#' (worksheet SP6B): multiply `proj$nexp` by it.
+#'
 #'
 #' Reproduces Highway Safety Manual (2010) section 10.12.1 sample problem
 #' 1 (rural two-lane tangent, 1.5 mi, 10,000 veh/day: \eqn{N_{\mathrm{spf}}}
 #' 4.008, CMFs 1.17, 1.09, 1.01, 1.07, \eqn{C = 1.10}: 6.1 crashes a year).
+#' Reproduces sample problem 6 of chapter 10 (project-level EB, worksheet
+#' SP6A, pp. 10-63 to 10-65: \eqn{N_p} 9.466, 15 observed, \eqn{w_0}
+#' 0.463, \eqn{N_0} 12.438, \eqn{w_1} 0.739, \eqn{N_1} 10.910, 11.674).
 #'
 #' @param nspf The SPF prediction of each site: positive numbers.
 #' @param cmf `NULL` (all 1), the combined CMF of each site, or a matrix
@@ -49,15 +71,20 @@
 #' @param obs `NULL`, or the observed collisions of each site.
 #' @param k `NULL`, or the overdispersion (one, or one per site) for the
 #'   EB estimate.
+#' @param proj `TRUE` for the project-level EB method: `obs` is then the
+#'   project's observed total (one number) and `k` is needed.
 #' @return A list of class `spfprd`: `tab` with one row per site
 #'   (`nspf`, `cmf`, `npred`, and with `obs`: `obs`, and with `k`: `w`,
-#'   `nexp`, `var`); `cal`; `chat` (with `obs`).
+#'   `nexp`, `var`; with `proj`: `k`, `nw0`, `nw1`); `cal`; `chat` (with
+#'   `obs`); with `proj`, `proj`: one row of `npred`, `obs`, `nw0`, `nw1`,
+#'   `w0`, `n0`, `w1`, `n1`, `nexp`.
 #' @references
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, volume 2, Part C
 #'   introduction (equation C-1), chapter 10 (equation 10-1, sample
-#'   problem 10.12.1, pp. 10-35 to 10-38) and Part C appendix A (equations
-#'   A-1, A-4, A-5). AASHTO, Washington, DC. ISBN 978-1-56051-477-0.
+#'   problem 10.12.1, pp. 10-35 to 10-38; sample problem 6, pp. 10-63 to
+#'   10-65) and Part C appendix A (equations A-1, A-4, A-5, A-8 to A-14).
+#'   AASHTO, Washington, DC. ISBN 978-1-56051-477-0.
 #'
 #'   Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety
 #'   Analytics and Modeling*. Elsevier, Amsterdam. ISBN 978-0-12-816818-9.
@@ -67,7 +94,8 @@
 #' spfprd(n0, cmf = c(1.17, 1.09, 1.01, 1.07), cal = 1.10)
 #' spfprd(c(2.1, 3.4, 0.8), cmf = c(1, 1.2, 0.9), obs = c(4, 2, 1), k = 0.24)
 #' @export
-spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL) {
+spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL,
+                   proj = FALSE) {
   fn <- "spfprd"
   n0 <- as.vector(.cknum(nspf, "nspf", fn, scalar = FALSE, positive = TRUE))
   m <- length(n0)
@@ -90,6 +118,10 @@ spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL) {
   np <- n0 * cf * cal
   tab <- data.frame(nspf = n0, cmf = cf, npred = np)
   r <- list(cal = cal)
+  if (!is.logical(proj) || length(proj) != 1L || is.na(proj)) {
+    .ckstop(fn, "`proj` must be TRUE or FALSE")
+  }
+  if (proj) return(.spproj(tab, r, n0, cf, np, obs, k, fn))
   if (!is.null(obs)) {
     x <- as.vector(.cknum(obs, "obs", fn, scalar = FALSE, min = 0))
     if (length(x) != m) .ckstop(fn, "`obs` must have one value per site, %d", m)
@@ -121,4 +153,31 @@ print.spfprd <- function(x, ...) {
         "\n")
   }
   invisible(x)
+}
+
+#' The project-level EB method (HSM Part C, A.2.5, eq. A-8 to A-14).
+#' @noRd
+.spproj <- function(tab, r, n0, cf, np, obs, k, fn) {
+  m <- length(np)
+  if (is.null(obs) || is.null(k)) .ckstop(fn, "`proj` needs `obs` and `k`")
+  x <- .cknum(obs, "obs", fn, min = 0)
+  if (length(x) != 1L) .ckstop(fn, "`obs` must be one number with `proj`")
+  kk <- as.vector(.cknum(k, "k", fn, scalar = FALSE, min = 0))
+  if (!length(kk) %in% c(1L, m)) {
+    .ckstop(fn, "`k` must be one number or one per site, %d", m)
+  }
+  kk <- rep_len(kk, m)
+  tab$k <- kk
+  tab$nw0 <- kk * np^2
+  tab$nw1 <- sqrt(kk * np)
+  sp <- sum(np)
+  w0 <- 1 / (1 + sum(tab$nw0) / sp)
+  w1 <- 1 / (1 + sum(tab$nw1) / sp)
+  n0e <- w0 * sp + (1 - w0) * x
+  n1e <- w1 * sp + (1 - w1) * x
+  r$chat <- x / sum(n0 * cf)
+  r$proj <- data.frame(npred = sp, obs = x, nw0 = sum(tab$nw0),
+                       nw1 = sum(tab$nw1), w0 = w0, n0 = n0e, w1 = w1,
+                       n1 = n1e, nexp = (n0e + n1e) / 2)
+  structure(c(list(tab = tab), r), class = "spfprd")
 }

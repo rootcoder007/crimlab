@@ -660,6 +660,51 @@ bool spfprd(Ctx &c, Val &out) {
   put(tab, "nspf", col(n0.v));
   put(tab, "cmf", col(cf));
   put(tab, "npred", col(np));
+  bool proj = false;
+  if (c.has("proj")) {
+    if (c["proj"].t != Val::BOOL) return ckstop(c, "`proj` must be TRUE or FALSE");
+    proj = c["proj"].b;
+  }
+  if (proj) {
+    // project-level EB, HSM A.2.5 (.spproj())
+    if (!c.has("obs") || !c.has("k")) return ckstop(c, "`proj` needs `obs` and `k`");
+    Nv x, kk;
+    CK(cknumd(c, "obs", 0, x, 0, HUGE_VAL));
+    if (x.n() != 1) return ckstop(c, "`obs` must be one number with `proj`");
+    CK(numv(c, "k", kk, 0));
+    if (kk.n() != 1 && kk.n() != m) return ckstop(c, "`k` must be one number or one per site, %d", static_cast<int>(m));
+    std::vector<double> kv(m), a0(m), a1(m);
+    double s0 = 0, s1 = 0, sp = 0, sb = 0;
+    for (std::size_t i = 0; i < m; ++i) {
+      kv[i] = kk[i % kk.n()];
+      a0[i] = kv[i] * np[i] * np[i];
+      a1[i] = std::sqrt(kv[i] * np[i]);
+      s0 += a0[i];
+      s1 += a1[i];
+      sp += np[i];
+      sb += n0[i] * cf[i];
+    }
+    put(tab, "k", col(kv));
+    put(tab, "nw0", col(a0));
+    put(tab, "nw1", col(a1));
+    const double w0 = 1 / (1 + s0 / sp), w1 = 1 / (1 + s1 / sp);
+    const double e0 = w0 * sp + (1 - w0) * x[0], e1 = w1 * sp + (1 - w1) * x[0];
+    Val pj;
+    put(pj, "npred", col({sp}));
+    put(pj, "obs", col({x[0]}));
+    put(pj, "nw0", col({s0}));
+    put(pj, "nw1", col({s1}));
+    put(pj, "w0", col({w0}));
+    put(pj, "n0", col({e0}));
+    put(pj, "w1", col({w1}));
+    put(pj, "n1", col({e1}));
+    put(pj, "nexp", col({(e0 + e1) / 2}));
+    put(out, "tab", tab);
+    put(out, "cal", vnum(cl[0]));
+    put(out, "chat", vnum(x[0] / sb));
+    put(out, "proj", pj);
+    return true;
+  }
   double chat = nan();
   if (c.has("obs")) {
     Nv x;

@@ -99,7 +99,7 @@ def safbc(ben: Any, cost: Any, i: Any = None, y: Any = None, red: Any = None, pr
     return jcall("safbc", ben=ben, cost=cost, i=i, y=y, red=red, proj=proj)
 
 
-def spfprd(nspf: Any, cmf: Any = None, cal: Any = 1, obs: Any = None, k: Any = None) -> Any:
+def spfprd(nspf: Any, cmf: Any = None, cal: Any = 1, obs: Any = None, k: Any = None, proj: Any = False) -> Any:
     r"""Predictive method: SPF times CMFs and calibration, with EB.
 
     Notes
@@ -109,9 +109,11 @@ def spfprd(nspf: Any, cmf: Any = None, cal: Any = 1, obs: Any = None, k: Any = N
     :math:`w = 1/(1 + k N_{pred})`, :math:`N_{exp} = w N_{pred} + (1-w)X`,
     variance :math:`(1-w)N_{exp}` (eq. A-4, A-5); calibration factor
     :math:`\hat C = \sum X / \sum N_{spf}\prod \mathrm{CMF}` (eq. A-1).
+    ``proj=True``: the project-level EB method of HSM Part C A.2.5
+    (eq. A-8 to A-14), ``obs`` the project total.
     The arguments and result are those of R's ``spfprd()``.
     """
-    return jcall("spfprd", nspf=nspf, cmf=cmf, cal=cal, obs=obs, k=k)
+    return jcall("spfprd", nspf=nspf, cmf=cmf, cal=cal, obs=obs, k=k, proj=proj)
 
 
 def curepl(y: Any, mu: Any, x: Any = None, z: Any = 2, adj: Any = False) -> Any:

@@ -29,3 +29,32 @@ test_that("spfprd refusals", {
   expect_error(spfprd(1:2, obs = 1), "one value per site")
   expect_error(spfprd(1:3, obs = 1:3, k = 1:2), "one number or one per site")
 })
+
+test_that("spfprd project-level EB reproduces HSM sample problem 6", {
+  # worksheet SP6A: Npredicted and k of two segments and an intersection,
+  # 15 crashes observed on the project as a whole
+  r <- spfprd(c(6.084, 0.525, 2.857), obs = 15, k = c(0.16, 2.36, 0.54),
+              proj = TRUE)
+  p <- r$proj
+  expect_equal(p$npred, 9.466, tolerance = 1e-12)
+  expect_equal(round(p$nw0, 3), 10.981)
+  expect_equal(round(p$nw1, 3), 3.342)
+  expect_equal(round(p$w0, 3), 0.463)
+  expect_equal(round(p$n0, 3), 12.438)
+  expect_equal(round(p$w1, 3), 0.739)
+  expect_equal(round(p$n1, 3), 10.910)
+  expect_equal(round(p$nexp, 1), 11.7)
+  expect_equal(round(r$tab$nw1, 3), c(0.987, 1.113, 1.242))
+  # the formulas written out
+  np <- c(6.084, 0.525, 2.857)
+  k <- c(0.16, 2.36, 0.54)
+  w0 <- 1 / (1 + sum(k * np^2) / sum(np))
+  w1 <- 1 / (1 + sum(sqrt(k * np)) / sum(np))
+  expect_equal(p$nexp, (w0 * sum(np) + (1 - w0) * 15 +
+                          w1 * sum(np) + (1 - w1) * 15) / 2,
+               tolerance = 1e-14)
+  expect_error(spfprd(np, obs = c(1, 2, 3), k = k, proj = TRUE),
+               "single number")
+  expect_error(spfprd(np, obs = 15, proj = TRUE), "needs `obs` and `k`")
+  expect_error(spfprd(np, proj = NA), "`proj` must")
+})
