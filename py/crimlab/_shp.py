@@ -146,10 +146,11 @@ def fmreg(a: Any, b: Any, na: Any = 256, nr: Any = 128) -> Any:
     Log-polar resampling of :math:`\log(1 + |F|)` of the Hann-windowed
     images; phase-only correlation gives :math:`\hat\theta = -180u/n_a`
     and :math:`\hat s = \exp(v\log(n/2 - 1)/n_r)` (parabolic peak
-    refinement); the 180-degree ambiguity is resolved by the higher
-    phase-only peak after warping back; then the remaining shift.
-    Resolution :math:`180/n_a` degrees and a scale factor
-    :math:`(n/2-1)^{1/n_r}` per step. Reddy and Chatterji (1996).
+    refinement). Both :math:`\hat\theta` and :math:`\hat\theta + 180`
+    are tried: ``b`` is warped back and correlated with ``a`` on their
+    common support under one Hann window; the higher normalised peak
+    ``qual`` decides and gives the shift :math:`\hat t = -T\hat e` of
+    ``b``. Do not trust ``qual`` below 0.85. Reddy and Chatterji (1996).
     """
     return jcall("fmreg", a=a, b=b, na=na, nr=nr)
 

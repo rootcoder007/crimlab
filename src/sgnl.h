@@ -191,19 +191,22 @@ int clab_shaccst(const int *cand, const int *typ, const int *own, int h, int w, 
  * constant image (NCC). */
 int clab_phcorr(const double *a, const double *b, int h, int w, int mthd, double *s, double *pk);
 
-/* Fourier-Mellin registration of two n by n images (n a power of 2):
- * log(1 + |DFT|) of the Hann-windowed centred images, resampled on na
- * angles in [0, pi) by nr log-spaced radii from 1 to n/2 - 1 (bilinear),
- * phase-only correlated (clab_phcorr); the peak refined by a parabola in
- * each direction gives the rotation theta = -u 180 / na degrees and the
- * scale s = exp(v log(n/2 - 1) / nr) with b(p) = a(T^-1 (p - c) + c),
- * T = s R(theta), c = (n/2, n/2). b is warped back, bw(p) = b(T (p - c)
- * + c) (bilinear; the mean of b outside), for theta and theta + 180; the
- * one whose Hann-windowed phase-only correlation with a peaks higher is
- * kept. est: [0] theta in (-180, 180], [1] s, [2] [3] the remaining
- * shift (rows, columns, signed), [4] its peak, [5] the log-polar peak.
- * na and nr powers of 2. CLAB_EARG for bad sizes; CLAB_EDOM for values
- * not finite. */
+/* Fourier-Mellin registration of two n by n images (n a power of 2), b
+ * modelled as b(p) = a(T^-1 (p - t - c) + c), T = s R(theta), c = (n/2,
+ * n/2), x the column and y the row: log(1 + |DFT|) of the Hann-windowed
+ * centred images, resampled on na angles in [0, pi) by nr log-spaced
+ * radii from 1 to n/2 - 1 (bilinear), phase-only correlated
+ * (clab_phcorr); the peak refined by a parabola in each direction gives
+ * theta = -u 180 / na degrees and s = exp(v log(n/2 - 1) / nr). For
+ * theta and theta + 180, b is warped back, bw(p) = b(T (p - c) + c)
+ * (bilinear, 0 where the source leaves the frame), both images are
+ * centred by weighted means and multiplied by the same weight (support
+ * of bw times the Hann window) and cross-correlated; the angle with the
+ * higher normalised peak q is kept, the peak e refined by parabolas and
+ * t = -T e. est: [0] theta in (-180, 180], [1] s, [2] [3] t (rows,
+ * columns), [4] q, [5] the log-polar peak. na and nr powers of 2.
+ * CLAB_EARG for bad sizes; CLAB_EDOM for values not finite or a
+ * constant image. */
 int clab_fmreg(const double *a, const double *b, int n, int na, int nr, double *est, double *bw);
 
 /* A PNG image held in memory (b, n bytes): non-interlaced, colour types
