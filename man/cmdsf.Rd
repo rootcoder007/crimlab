@@ -13,7 +13,10 @@ cmdsf(D, ndim = 2)
 }
 \value{
 A list of class \code{cmdsf}: \code{coords}, \code{eigen} (the first \code{ndim}
-eigenvalues), \code{stress}, \code{fit} and \code{B}.
+eigenvalues), \code{stress}, \code{fit}, \code{B} and \code{ev} (every eigenvalue of \code{B},
+decreasing: negative ones show that \code{D} is not Euclidean, Borg and
+Groenen 2005, section 12.2; \code{\link[=addcst]{addcst()}} gives the constant that removes
+them).
 }
 \description{
 Torgerson scaling: the leading eigenvectors of the double-centred
@@ -75,23 +78,28 @@ Methods}, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
 }
 \seealso{
 Other scaling:
+\code{\link[=addcst]{addcst()}},
 \code{\link[=amscal]{amscal()}},
 \code{\link[=anchv]{anchv()}},
 \code{\link[=anomin]{anomin()}},
+\code{\link[=asymds]{asymds()}},
 \code{\link[=bamscl]{bamscl()}},
 \code{\link[=bbscal]{bbscal()}},
 \code{\link[=bmdsf]{bmdsf()}},
 \code{\link[=bunfld]{bunfld()}},
 \code{\link[=cjrirt]{cjrirt()}},
+\code{\link[=corran]{corran()}},
 \code{\link[=cutlns]{cutlns()}},
 \code{\link[=dblctr]{dblctr()}},
 \code{\link[=dwnom]{dwnom()}},
 \code{\link[=dynirt]{dynirt()}},
+\code{\link[=gproc]{gproc()}},
 \code{\link[=indscl]{indscl()}},
 \code{\link[=ipsrec]{ipsrec()}},
 \code{\link[=irtem]{irtem()}},
 \code{\link[=irtlik]{irtlik()}},
 \code{\link[=irtpst]{irtpst()}},
+\code{\link[=mdsbt]{mdsbt()}},
 \code{\link[=mdsfit]{mdsfit()}},
 \code{\link[=mlsmu]{mlsmu()}},
 \code{\link[=nmdsf]{nmdsf()}},
@@ -107,8 +115,11 @@ Other scaling:
 \code{\link[=scboot]{scboot()}},
 \code{\link[=smacf]{smacf()}},
 \code{\link[=smunf]{smunf()}},
+\code{\link[=udscl]{udscl()}},
 \code{\link[=unfstr]{unfstr()}},
+\code{\link[=vecunf]{vecunf()}},
 \code{\link[=votagr]{votagr()}},
+\code{\link[=webip]{webip()}},
 \code{\link[=wrdfsh]{wrdfsh()}}
 }
 \concept{scaling}
