@@ -695,4 +695,191 @@ bool bbxbay(Ctx &c, Val &out) {
   return true;
 }
 
+
+// ---- cmcnt() -----------------------------------------------------------
+
+// A numeric matrix with missing values (null), in R's order; nr < 0 when
+// the value is not a matrix.
+inline void wmat(const Val &o, std::vector<double> &v, int &nr, int &nc) {
+  int dim[2] = {-1, -1};
+  nr = nc = -1;
+  v.clear();
+  if (!(o.t == Val::ARR && !o.a.empty() && o.a[0].t == Val::ARR && shape(o, 2, dim, 0))) return;
+  v.assign(sat<std::size_t>(dim[0]) * sat<std::size_t>(dim[1]), 0.0);
+  bool bad = false;
+  fill(o, 2, dim, 0, 0, 1, v, bad, true);
+  if (bad) return;
+  nr = dim[0];
+  nc = dim[1];
+}
+
+inline double wmed(std::vector<double> v) {
+  if (v.empty()) return NA;
+  std::sort(v.begin(), v.end());
+  const std::size_t n = v.size();
+  return n % 2 ? v[n / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+}
+
+// .cmrot(): b rotated by t degrees about its centre, bilinear, NA outside.
+inline std::vector<double> wrot(const std::vector<double> &b, int nr, int nc, double t) {
+  if (std::fmod(t, 360.0) == 0) return b;
+  const double ci = (nr + 1) / 2.0, cj = (nc + 1) / 2.0, th = t * 3.14159265358979323846 / 180;
+  std::vector<double> o(b.size());
+  auto at = [&](double y, double x) {
+    if (x >= 1 && x <= nc && y >= 1 && y <= nr) {
+      return b[static_cast<std::size_t>(y - 1) + static_cast<std::size_t>(nr) * static_cast<std::size_t>(x - 1)];
+    }
+    return static_cast<double>(NA);
+  };
+  for (int j = 1; j <= nc; ++j) {
+    for (int i = 1; i <= nr; ++i) {
+      const double ii = i - ci, jj = j - cj;
+      const double sx = std::cos(th) * jj + std::sin(th) * ii + cj, sy = -std::sin(th) * jj + std::cos(th) * ii + ci;
+      const double x0 = std::floor(sx), y0 = std::floor(sy), fx = sx - x0, fy = sy - y0;
+      const double x1 = fx == 0 ? x0 : x0 + 1, y1 = fy == 0 ? y0 : y0 + 1;
+      o[static_cast<std::size_t>(i - 1) + static_cast<std::size_t>(nr) * (j - 1)] =
+          (1 - fx) * (1 - fy) * at(y0, x0) + fx * (1 - fy) * at(y0, x1) + (1 - fx) * fy * at(y1, x0) +
+          fx * fy * at(y1, x1);
+    }
+  }
+  return o;
+}
+
+inline double wcor(const std::vector<double> &x, const std::vector<double> &y) {
+  const double n = static_cast<double>(x.size());
+  double mx = 0, my = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    mx += x[i];
+    my += y[i];
+  }
+  mx /= n;
+  my /= n;
+  double sxy = 0, sxx = 0, syy = 0;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    sxy += (x[i] - mx) * (y[i] - my);
+    sxx += (x[i] - mx) * (x[i] - mx);
+    syy += (y[i] - my) * (y[i] - my);
+  }
+  return sxy / std::sqrt(sxx * syy);
+}
+
+bool cmcnt(Ctx &c, Val &out) {
+  std::vector<double> a, b;
+  int nr = 0, nc = 0, mr = 0, mc = 0;
+  wmat(c["a"], a, nr, nc);
+  wmat(c["b"], b, mr, mc);
+  if (nr < 0 || mr < 0 || nr != mr || nc != mc) return ckstop(c, "`a` and `b` must be numeric matrices of one size");
+  Nv cv, av, sv, tv, gv, rv, mv;
+  CK(cknum(c, c["cell"], "cell", cv, true, 3, HUGE_VAL, false, true));
+  const int cell = static_cast<int>(cv[0]);
+  if (cell > std::min(nr, nc)) return ckstop(c, "`cell` is larger than the surface");
+  if (c.has("ang")) {
+    CK(cknum(c, c["ang"], "ang", av, false, -360, 360));
+  } else {
+    for (int k = -10; k <= 10; ++k) av.v.push_back(3.0 * k);
+  }
+  CK(cknumd(c, "maxs", 10, sv, 0, 1e4, false, true));
+  CK(cknumd(c, "tccf", 0.5, tv, -1, 1));
+  CK(cknumd(c, "tang", 6, gv, 0));
+  CK(cknumd(c, "ttr", 5, rv, 0));
+  CK(cknumd(c, "minv", 0.5, mv, 0, 1));
+  if (mv[0] == 0) return ckstop(c, "`minv` must be in (0, 1]");
+  const int maxs = static_cast<int>(sv[0]);
+  const double tccf = tv[0], tang = gv[0], ttr = rv[0], minv = mv[0];
+  std::vector<std::vector<double>> bs;
+  for (double t : av.v) bs.push_back(wrot(b, nr, nc, t));
+  const int gr = nr / cell, gc = nc / cell;
+  std::vector<double> rw, cl, cc, an, dx, dy;
+  auto A = [&](int i, int j) { return a[static_cast<std::size_t>(i) + static_cast<std::size_t>(nr) * j]; };
+  for (int cj = 0; cj < gc; ++cj) {
+    for (int ci = 0; ci < gr; ++ci) {
+      const int r0 = ci * cell, c0 = cj * cell, n = cell * cell;
+      double best[4] = {NA, NA, NA, NA};
+      int va = 0;
+      for (int j = 0; j < cell; ++j) {
+        for (int i = 0; i < cell; ++i) va += !std::isnan(A(r0 + i, c0 + j));
+      }
+      if (va >= minv * n) {
+        for (std::size_t t = 0; t < bs.size(); ++t) {
+          for (int sy = -maxs; sy <= maxs; ++sy) {
+            if (r0 + sy < 0 || r0 + sy + cell > nr) continue;
+            for (int sx = -maxs; sx <= maxs; ++sx) {
+              if (c0 + sx < 0 || c0 + sx + cell > nc) continue;
+              std::vector<double> x, y;
+              for (int j = 0; j < cell; ++j) {
+                for (int i = 0; i < cell; ++i) {
+                  const double u = A(r0 + i, c0 + j);
+                  const double w = bs[t][static_cast<std::size_t>(r0 + sy + i) + static_cast<std::size_t>(nr) * (c0 + sx + j)];
+                  if (std::isnan(u) || std::isnan(w)) continue;
+                  x.push_back(u);
+                  y.push_back(w);
+                }
+              }
+              if (x.size() < minv * n) continue;
+              bool vx = false, vy = false;
+              for (std::size_t k = 1; k < x.size(); ++k) {
+                vx = vx || x[k] != x[0];
+                vy = vy || y[k] != y[0];
+              }
+              if (!vx || !vy) continue;
+              const double r = wcor(x, y);
+              if (std::isnan(best[0]) || r > best[0]) {
+                best[0] = r;
+                best[1] = av[t];
+                best[2] = sx;
+                best[3] = sy;
+              }
+            }
+          }
+        }
+      }
+      rw.push_back(ci + 1);
+      cl.push_back(cj + 1);
+      cc.push_back(best[0]);
+      an.push_back(best[1]);
+      dx.push_back(best[2]);
+      dy.push_back(best[3]);
+    }
+  }
+  std::vector<double> ha, hx, hy;
+  for (std::size_t k = 0; k < cc.size(); ++k) {
+    if (!std::isnan(cc[k]) && cc[k] >= tccf) {
+      ha.push_back(an[k]);
+      hx.push_back(dx[k]);
+      hy.push_back(dy[k]);
+    }
+  }
+  const double ma = wmed(ha), mx = wmed(hx), my = wmed(hy);
+  std::vector<int> cm(cc.size());
+  double ncmc = 0, ncell = 0;
+  for (std::size_t k = 0; k < cc.size(); ++k) {
+    const bool hi = !std::isnan(cc[k]) && cc[k] >= tccf;
+    cm[k] = hi && std::fabs(an[k] - ma) <= tang && std::fabs(dx[k] - mx) <= ttr && std::fabs(dy[k] - my) <= ttr;
+    ncmc += cm[k];
+    ncell += !std::isnan(cc[k]);
+  }
+  Frame f;
+  f.num("row", rw);
+  f.num("col", cl);
+  f.num("ccf", cc);
+  f.num("ang", an);
+  f.num("dx", dx);
+  f.num("dy", dy);
+  f.lgl("cmc", cm.data(), cm.size());
+  Val am = varr();
+  for (int i = 0; i < nr; ++i) {
+    Val r = varr();
+    for (int j = 0; j < nc; ++j) r.a.push_back(vnum(na(A(i, j))));
+    am.a.push_back(r);
+  }
+  out = vobj();
+  put(out, "cells", f.o);
+  put(out, "n", vnum(ncmc));
+  put(out, "ncell", vnum(ncell));
+  put(out, "reg", wnamed({"ang", "dx", "dy"}, {ma, mx, my}));
+  put(out, "cell", vnum(cell));
+  put(out, "a", am);
+  return true;
+}
+
 }  // namespace wp1
