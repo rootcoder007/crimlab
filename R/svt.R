@@ -360,6 +360,9 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' are close to) Euclidean distances; it is exact for Euclidean input and
 #' otherwise a least-squares fit to \eqn{B}, not to the dissimilarities.
 #'
+#' \strong{Algorithm.} Closed form: one symmetric eigen-decomposition of
+#' \eqn{B}, no iteration.
+#'
 #' @inheritParams dblctr
 #' @param ndim The number of dimensions.
 #' @return A list of class `cmdsf`: `coords`, `eigen` (the first `ndim`
@@ -1457,6 +1460,10 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #' \strong{Assumptions.} The probit model with the stated normal priors;
 #' the result is a posterior mode (no standard errors), identified up to
 #' rotation and reflection by the priors.
+#'
+#' \strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, ideal points
+#' \eqn{x_i \in \mathbb{R}^d}{x_i in R^d}, intercepts \eqn{\alpha_j}{alpha_j}
+#' and slopes \eqn{\beta_j}{beta_j}, latent \eqn{y^*_{ij}}{y*_ij}.
 #'
 #' @inheritParams optcls
 #' @param maxit The most iterations.
