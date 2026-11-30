@@ -96,9 +96,11 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     ``xstd``; the last two ``NA`` without ``fold``); ``cp``, the complexity of the
     subtree kept; ``pred``, the forecasts at ``newx`` (classes: a factor); ``type``,
     ``"class"`` or ``"reg"``; and ``mdl``, the whole tree grown at ``cp``, which
-    ``predict()`` reads. ``predict()`` returns the forecasts at the rows of ``newx``
-    from the subtree kept at its ``cp`` (default: the one chosen); ``print()`` and
-    ``plot()`` show the subtree kept and return the object invisibly.
+    ``predict()`` reads, in the portable form of ``lrprd()`` (which forecasts from it
+    here and outside R; the form keeps the ``cp`` chosen). ``predict()`` returns the
+    forecasts at the rows of ``newx`` from the subtree kept at its ``cp`` (default: the
+    one chosen); ``print()`` and ``plot()`` show the subtree kept and return the object
+    invisibly.
 
     .. rdoc end
 
@@ -365,10 +367,11 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     importances (one row per column of ``x``, one column per class and ``all``);
     ``pred`` and ``pvote``, with ``newx`` its forecasts (a factor) and vote shares;
     ``lev``, the classes; ``nbag``, ``ntree``, ``mtry`` as used; ``xi``, the names and
-    levels of the columns; and ``mdl``, with ``keep = TRUE`` the forest. ``predict()``
-    returns the forecasts of a kept forest at ``newx``; ``print()`` shows the
-    out-of-bag table and ``plot()`` the histogram of the margins, both returning the
-    object invisibly.
+    levels of the columns; and ``mdl``, with ``keep = TRUE`` the forest in the portable
+    form of ``rfprd()`` (which also forecasts from it outside R; ``frmdl()`` writes it
+    as JSON). ``predict()`` returns the forecasts of a kept forest at ``newx``;
+    ``print()`` shows the out-of-bag table and ``plot()`` the histogram of the margins,
+    both returning the object invisibly.
 
     .. rdoc end
 
@@ -579,7 +582,8 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     of :math:`CV(m)` (one column per setting), both ``NULL`` without; ``ntree``,
     ``shr``, ``nsplit``, as used; ``fam``, ``alpha``; ``lev``, the two classes
     (``NULL`` otherwise); ``infl``, the relative influence of each column; ``xi``, the
-    names and levels of the columns; ``mdl``, the trees. ``predict()`` returns the
+    names and levels of the columns; ``mdl``, the trees in the portable form of
+    ``lrprd()`` (which forecasts from it here and outside R). ``predict()`` returns the
     forecasts of the first ``ntree`` trees (default: all) at ``newx``; ``print()`` and
     ``plot()`` (the loss against the number of trees) return the object invisibly.
 
@@ -768,7 +772,7 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
     ----------
     x
         The predictors: a numeric matrix (or a data frame of numeric columns), at least
-        two rows, no missing values.
+        two rows, no missing values. For ``print()``, an ``svmfit`` object.
     y
         The class of each row, two classes: a factor (its levels in order), or text,
         logical or numeric values (sorted).
@@ -797,8 +801,9 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
     optimistic); ``pred``, the forecasts at ``newx``; ``sv``, the rows of ``x`` that
     are support vectors; ``coef``, :math:`y_i \alpha_i` at them; ``rho``; ``obj``;
     ``iter``; ``conv``; ``cost``, ``gamma``, ``cw``, ``lev``; ``xi`` and ``mdl``, what
-    ``predict()`` reads. ``predict()`` returns the forecasts or decision values at
-    ``newx``; ``print()`` returns the object invisibly.
+    ``predict()`` reads: the support vectors in the portable form of ``lrprd()`` (which
+    forecasts from it here and outside R). ``predict()`` returns the forecasts or
+    decision values at ``newx``; ``print()`` returns the object invisibly.
 
     .. rdoc end
 
@@ -958,8 +963,9 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     An object of class ``mlpfit``, a list: ``fit``, :math:`\hat f(x_i)`; ``pred``,
     :math:`\hat f` at ``newx``; ``wts``, the weights; ``value``, :math:`E(\hat\theta)`;
     ``iter``; ``conv``; ``size``, ``fam``, ``decay``, ``lev`` (the two classes or
-    ``NULL``) and ``xi``. ``predict()`` returns the forecasts at ``newx``; ``print()``
-    returns the object invisibly.
+    ``NULL``), ``xi`` and ``mdl``, the network in the portable form of ``lrprd()``
+    (which forecasts from it here and outside R). ``predict()`` returns the forecasts
+    at ``newx``; ``print()`` returns the object invisibly.
 
     .. rdoc end
 
