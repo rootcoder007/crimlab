@@ -1,6 +1,6 @@
 # rcours(): the map's worked example, hand solutions of the fractional
 # knapsack, a brute-force search over whole steps, lpSolve's linear
-# programme where installed, infeasible people and the refusals.
+# programme (stored in ref/rcours.txt), infeasible people and the refusals.
 
 test_that("rcours: the worked example", {
   r <- rcours(c(prior = 4, prog = 0), c(prior = 0.3, prog = -0.8), b = -1,
@@ -66,20 +66,16 @@ test_that("rcours: whole steps against a brute-force search", {
 })
 
 test_that("rcours: lpSolve's linear programme", {
-  skip_if_not_installed("lpSolve")
   w <- c(0.7, -1.2, 0.4, 2)
   x <- c(3, 1, 5, 0.5)
   cc <- c(1, 3, 0.5, 4)
   lo <- c(0, -Inf, 2, 0)
   hi <- c(Inf, 3, Inf, Inf)
   r <- rcours(x, w, b = 0, t = 0, lo = lo, hi = hi, cost = cc)
-  # variables: decreases of f1, f3, f4 and increase of f2, bounded
-  room <- c(x[1] - lo[1], hi[2] - x[2], x[3] - lo[3], x[4] - lo[4])
-  rate <- abs(w)
-  s <- sum(w * x)
-  lp <- lpSolve::lp("min", cc, rbind(rate, diag(4)), c(">=", rep("<=", 4)),
-                    c(s, room))
-  expect_equal(r$tab$cost, lp$objval, tolerance = 1e-10)
+  # lp() of lpSolve over the decreases of f1, f3, f4 and the increase of
+  # f2, bounded (rates |w|, at least sum(w x)): its optimum stored in
+  # ref/rcours.txt by dev/ref/rcours.R
+  expect_equal(r$tab$cost, refget("rcours")$cost, tolerance = 1e-10)
 })
 
 test_that("rcours: infeasible people, groups, refusals", {

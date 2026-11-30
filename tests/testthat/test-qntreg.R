@@ -1,6 +1,6 @@
-# Quantile regression (qntreg()), checked against quantreg::rq() and its
-# summary (values kept here as numbers, and the package itself when
-# installed), the enumeration of every vertex, order statistics, and the
+# Quantile regression (qntreg()), checked against rq() of quantreg and its
+# summary (values kept here as numbers, and in ref/qntreg.txt), the
+# enumeration of every vertex, order statistics, and the
 # standard-error formulas written out.
 
 qnw <- function() {
@@ -89,7 +89,7 @@ test_that("qntreg() finds the minimum over all vertices", {
   }
 })
 
-test_that("qntreg() equals quantreg::rq() on data without ties", {
+test_that("qntreg() equals rq() of quantreg on data without ties", {
   d <- qnd()
   r <- qntreg(d$y, d[c("x1", "x2")], tau = c(0.3, 0.7), se = "nid")
   # quantreg 6.1: coef(rq(y ~ x1 + x2, c(.3, .7))) and summary(se = "nid")
@@ -114,36 +114,30 @@ test_that("qntreg() equals quantreg::rq() on data without ties", {
   expect_equal(r$coef$lo, r$coef$est - z * r$coef$se)
   expect_equal(r$coef$p, 2 * pnorm(-abs(r$coef$est / r$coef$se)))
   expect_equal(r$coef$se, unname(sqrt(diag(r$vcov))))
-  skip_if_not_installed("quantreg")
   set.seed(12)
   n <- 157
   x <- data.frame(a = rnorm(n), b = rexp(n), c = rbinom(n, 1, 0.37))
   y <- 1 + x$a - x$b + (1 + 0.5 * x$c) * rt(n, 4)
   w <- runif(n, 0.5, 2)
   tau <- c(0.11, 0.42, 0.5, 0.83)
+  # rq() and summary.rq() of quantreg, stored in ref/qntreg.txt by
+  # dev/ref/qntreg.R
+  f <- refget("qntreg")
+  expect_equal(c(sum(y), sum(w)), f$inp, tolerance = 1e-12,
+               info = "inputs changed")
   r <- qntreg(y, x, tau = tau, se = "nid")
-  f <- quantreg::rq(y ~ a + b + c, tau, x)
-  expect_equal(matrix(r$coef$est, 4), unname(coef(f)), tolerance = 1e-8)
-  s <- suppressWarnings(summary(f, se = "nid"))
-  expect_equal(matrix(r$coef$se, 4),
-               unname(vapply(s, function(k) k$coefficients[, 2], numeric(4))),
-               tolerance = 1e-7)
+  expect_equal(matrix(r$coef$est, 4), f$est, tolerance = 1e-8)
+  expect_equal(matrix(r$coef$se, 4), f$se, tolerance = 1e-7)
   rw <- qntreg(y, x, tau = 0.42, se = "nid", w = w)
-  fw <- quantreg::rq(y ~ a + b + c, 0.42, x, weights = w)
-  expect_equal(rw$coef$est, unname(coef(fw)), tolerance = 1e-8)
-  expect_equal(rw$coef$se,
-               unname(suppressWarnings(summary(fw, se = "nid"))$coef[, 2]),
-               tolerance = 1e-7)
-  expect_equal(rw$fit$obj, rho(w * resid(fw), 0.42), tolerance = 1e-9)
+  expect_equal(rw$coef$est, f$w$est, tolerance = 1e-8)
+  expect_equal(rw$coef$se, f$w$se, tolerance = 1e-7)
+  expect_equal(rw$fit$obj, rho(w * f$w$res, 0.42), tolerance = 1e-9)
   # the iid errors: another estimate of the same sparsity, so near
   ri <- qntreg(y, x, tau = 0.42, se = "iid")
-  si <- summary(quantreg::rq(y ~ a + b + c, 0.42, x), se = "iid")
-  expect_lt(max(abs(ri$coef$se / si$coefficients[, 2] - 1)), 0.35)
+  expect_lt(max(abs(ri$coef$se / f$iid - 1)), 0.35)
   # and where the data have ties the objective is no worse than rq()'s
-  yt <- round(y)
-  rt <- qntreg(yt, x["c"], tau = 0.5, se = "iid")
-  ft <- suppressWarnings(quantreg::rq(yt ~ c, 0.5, x))
-  expect_lte(rt$fit$obj, ft$rho + 1e-9)
+  rt <- qntreg(round(y), x["c"], tau = 0.5, se = "iid")
+  expect_lte(rt$fit$obj, f$tie + 1e-9)
 })
 
 test_that("qntreg() fits satisfy the duality certificate", {
