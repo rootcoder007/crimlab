@@ -27,7 +27,7 @@ test_that("gasel finds the subset brute force finds", {
   expect_equal(s$fold, fo)
   all <- as.matrix(expand.grid(rep(list(0:1), 6)))
   l <- apply(all, 1, function(r) cvols(x, y, fo, which(r == 1)))
-  expect_equal(unname(s$sel), which(all[which.min(l), ] == 1))
+  expect_equal(unname(s$sel), unname(which(all[which.min(l), ] == 1)))
   expect_equal(s$loss, min(l), tolerance = 1e-10)
   expect_identical(gasel(x, y, popsize = 20, maxgen = 30, stall = 10,
                          seed = 4)$hist, s$hist)
