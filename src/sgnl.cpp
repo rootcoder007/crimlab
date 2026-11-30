@@ -15,6 +15,7 @@
 #include "crimlab.h"
 #include "kutil.h"
 #include "sgnl.h"
+#include "svk.h"
 
 namespace {
 
@@ -287,6 +288,47 @@ int clab_vadrm(const double *x, long long n, int len, int hop, double thr, doubl
   for (long long f = 0; f < nf; ++f) {
     db[f] = db[f] > 0 ? 20 * std::log10(db[f] / mx) : -HUGE_VAL;
     keep[f] = db[f] >= thr;
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_cepnm(const double *x, int n, int d, int mthd, int win, double *out) CLAB_TRY {
+  if (n < 1 || d < 1 || mthd < 0 || mthd > 2 || win < 0 || (win > 0 && win % 2 == 0)) return CLAB_EARG;
+  const long long nd = static_cast<long long>(n) * d;
+  for (long long i = 0; i < nd; ++i) {
+    if (!std::isfinite(x[i])) return CLAB_EDOM;
+  }
+  const int h = win > 0 ? win / 2 : n;
+  for (int j = 0; j < d; ++j) {
+    const double *a = x + static_cast<long long>(n) * j;
+    double *o = out + static_cast<long long>(n) * j;
+    for (int t = 0; t < n; ++t) {
+      const int lo = t - h > 0 ? t - h : 0, hi = t + h < n - 1 ? t + h : n - 1;
+      const int N = hi - lo + 1;
+      if (mthd == 2) {
+        int below = 0, eq = 0;
+        for (int s = lo; s <= hi; ++s) {
+          below += a[s] < a[t];
+          eq += a[s] == a[t];
+        }
+        const double r = below + (eq + 1) / 2.0;
+        o[t] = svk::qnorm((r - 0.5) / N);
+        continue;
+      }
+      double m = 0;
+      for (int s = lo; s <= hi; ++s) m += a[s];
+      m /= N;
+      if (mthd == 0) {
+        o[t] = a[t] - m;
+        continue;
+      }
+      double v = 0;
+      for (int s = lo; s <= hi; ++s) v += (a[s] - m) * (a[s] - m);
+      v /= N;
+      if (!(v > 0)) return CLAB_EDOM;
+      o[t] = (a[t] - m) / std::sqrt(v);
+    }
   }
   return CLAB_OK;
 }
