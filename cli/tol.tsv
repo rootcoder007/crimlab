@@ -54,20 +54,20 @@ plotvln	1e-12	1e-12	the same grid as plotrdg
 gologt	1e-9	0	standard errors and the covariance come from the Hessian at the optimum: on arm64 the covariance differs by 2.4e-10 relative
 tpsurf	1e-12	1e-14	residuals of an exact interpolation are zero up to rounding (about 1e-15)
 blkprm	1e-12	1e-14	permuted differences that are zero up to rounding (about 1e-15)
-rcttml	1e-12	1e-15	eps is zero up to rounding (about 1e-16) when the first fit already solves the score
+rcttml	1e-11	1e-15	eps is zero up to rounding (about 1e-16) when the first fit already solves the score and, with fused multiply-adds (built with contraction on, as distributions may), 4.5e-12 relative
 olsdx	1e-11	0	the columns are centred and scaled before the fit: Cook's distances near 5e-5 differ from those of the uncentred fit in the twelfth digit, rounding either way
 bbscal	1e-10	1e-13	a weight near 7e-4 beside weights near 0.8: with the extended precision of x87 (32-bit x86 without SSE2) its thirteenth digit differs, 1.1e-12 relative
 fmtgrid	1e-12	1e-15	the grid of eceplt is made by adding steps: on x87 a point near 0.05 differs by 4e-16
 gbtrj	1e-10	0	the standard errors come from the Hessian by central differences of the gradient, which carries its rounding: se and z differ by 1.4e-13 relative, and p, a tail probability of z, by 9.1e-12 where z is 7.9 (a p of 1.9e-15)
 panatt	1e-9	0	the balance smd1 after weighting is a difference of weighted means that cancels to about 1e-4 of their size, weighted by an iterated logistic fit: its last digits are rounding (3e-12 relative between builds)
-mnlogt	1e-10	0	p is a tail probability of z: an error of 1e-14 in z gives 5e-12 in a p of 1e-21
-mlvlgt	1e-10	1e-14	vcov is the inverse of the Hessian of the adaptive quadrature likelihood at the fitted point (5e-12 relative between builds); stab.dmax is a difference of two fits that agree to 7e-8 and cancels
+mnlogt	1e-4	1e-16	p is a tail probability of z: an error of 1e-14 in z gives 5e-12 in a p of 1e-21; with fused multiply-adds (built with contraction on, as distributions may) a coefficient of separated data (estimate 50, standard error 4.8e5, Hessian condition about 1e11) has z differing by 1.9e-5 relative
+mlvlgt	1e-5	1e-14	vcov is the inverse of the Hessian of the adaptive quadrature likelihood at the fitted point (5e-12 relative between builds); stab.dmax is a difference of two fits that agree to 7e-8 and cancels; the libm of macOS moves the adaptive quadrature's search: 1.8e-6 relative
 coxphr	1e-10	1e-12	risk-set sums are differences of cumulative sums over the rows sorted by time; with late entry they lose digits, and Schoenfeld and score residuals that are zero up to rounding are that rounding: about 1e-14 for a covariate of size 50, of either sign
 dynprb	1e-9	1e-13	Newton-Raphson to a step of 1e-8 with the persons' modes iterated to 1e-10; the Gauss-Hermite rule here comes from Newton's method on the recurrence, in R from eigenvalues, both exact to rounding
 itsreg	1e-9	0	a time axis in calendar years (2001 to 2024) makes the design ill-conditioned, and the Poisson fit is iterated: the coefficients, their limits and tail p-values move by up to 9e-12 relative between builds
 bartfx	1e-12	1e-14	a posterior quantile of the fit is a sum of tree leaves over trees; near 0 the sum cancels and its last digits are rounding (7e-16 between builds)
 rskslm	1e-8	1e-10	lower and gap of the heuristic come from the coordinate-descent relaxation and a linearisation at its last point: 2e-10 relative between R and C++
-cntmix	1e-5	1e-5	the BFGS of optim() stops at a relative change of 1e-12 of the log-likelihood: estimates agree with R to 1e-5 (a flat likelihood)
+cntmix	1e-4	1e-5	the BFGS of optim() stops at a relative change of 1e-12 of the log-likelihood: estimates agree with R to 1e-5 (a flat likelihood); the libm of macOS: 4.8e-5
 cxvol	2e-5	1e-9	the coefficients of each pair of years are iterated to a tolerance: built with T2 gcc 16 and its glibc they differ by up to 1.8e-6 relative (a coefficient of 0.07)
 cxsim	1e-4	1e-4	the matched and mixed fits are cntmix()'s BFGS (reltol 1e-12 on a flat likelihood): interval ends agree with R to 2e-5
 optbs	1e-8	1e-10	the built-in logit is lgtreg()'s Newton (1e-10) where R's glm() stops at a deviance change of 1e-8: 2e-10 relative on the reference cases
@@ -83,10 +83,36 @@ dstfit.boot.estimate[6]	5e-2	0	WebAssembly, this case only: counts with variance
 dstfit.table.params[3]	5e-2	0	WebAssembly, this case only: counts with variance below the mean, whose maximum likelihood size is infinite; Brent's search stops near its upper end exp(15), at 3.26e6 or 3.21e6 by the last digits of log()	{"x":[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,1,2,3],"nboot":0}
 gproc	1e-12	1e-14	the case is an exact fit: coordinates and rotation entries that are zero up to rounding (about 1e-16)
 bayord	1e-2	0	R-hat is a ratio of between- and within-chain variances that nearly cancel: the libm of T2 (as WebAssembly) moves it by 3e-3 relative while every other number agrees to 1e-15
-mlpfit	1e-7	0	trained by BFGS to a tolerance: built with T2 gcc 16 and its glibc the fitted values differ by 3.3e-8 relative
+mlpfit	1e-4	0	trained by BFGS to a tolerance: built with T2 gcc 16 and its glibc the fitted values differ by 3.3e-8 relative; with fused multiply-adds (built with contraction on, as distributions may) 3e-5 relative (macOS libm 2.3e-7)
 nstlgt	1e-6	0	maximum likelihood by quasi-Newton iterations to a tolerance: with the libm of T2 the covariance differs by 7.2e-8 relative
 mxlgt	1e-9	0	maximum likelihood iterated to a tolerance: with the libm of T2 the estimates differ by 7.7e-11 relative
-smxcmp	1e-6	0	SMACOF stops at a relative change of 1e-8: the standard deviation over starts that end at nearly one stress differs by 4.4e-8 relative with the libm of T2
-smxsim	1e-6	0	SMACOF stops at a relative change of 1e-8: the standard deviations of the cells differ by 6.2e-8 relative with the libm of T2
-smxtnl	1e-10	0	the slice of the tunnelling function is a log of a difference of stresses: its last digits differ by 2.6e-12 relative with the libm of T2
-smxloc	2e-6	0	the configurations of the local minima are SMACOF iterates stopped at a tolerance: they differ by 2e-7 relative with the libm of T2
+smxcmp	1e-5	0	SMACOF stops at a relative change of 1e-8: the standard deviation over starts that end at nearly one stress differs by 4.4e-8 relative with the libm of T2; with fused multiply-adds (built with contraction on, as distributions may) 3.8e-6 relative
+smxsim	1e-6	1e-17	SMACOF stops at a relative change of 1e-8: the standard deviations of the cells differ by 6.2e-8 relative with the libm of T2; with fused multiply-adds (built with contraction on, as distributions may) stresses of exact fits that are zero up to rounding, 8.7e-19 absolute
+smxtnl	1e-8	1e-15	the slice of the tunnelling function is a log of a difference of stresses: its last digits differ by 2.6e-12 relative with the libm of T2; with fused multiply-adds the final configuration, iterated until its stress no longer falls, differs by 3.8e-9 relative, coordinates that are zero up to rounding by 5e-17
+smxloc	2e-6	1e-14	the configurations of the local minima are SMACOF iterates stopped at a tolerance: they differ by 2e-7 relative with the libm of T2; with fused multiply-adds (built with contraction on, as distributions may) coordinates that are zero up to rounding, 1e-15 absolute
+addcst	1e-11	1e-14	with fused multiply-adds (built with contraction on, as distributions may) the eigenvalues differ by 2e-12 relative and coordinates that are zero up to rounding by 7e-15
+cmpreg	1e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the BFGS fit of the CMP likelihood moves by 1.6e-9 relative
+cntreg	2e-5	0	with fused multiply-adds (built with contraction on, as distributions may) theta is found where the profile score, a difference of digammas, is zero up to rounding on a flat likelihood: 5e-6 relative (its standard error 3e-6)
+dmlx	1e-10	1e-20	with fused multiply-adds (built with contraction on, as distributions may) the cross-fitted learners' sums: 5.9e-12 relative
+ebwt	1e-13	1e-15	with fused multiply-adds (built with contraction on, as distributions may) weights from a moment equation solved to rounding: 3.4e-15 relative, 2.7e-16 absolute near zero
+etsfit	1e-11	1e-20	the libm of macOS: residuals of the exponential smoothing fit differ by 2.4e-12 relative
+gform	1e-13	1e-14	with fused multiply-adds (built with contraction on, as distributions may) contrasts that cancel to rounding: 1.9e-15 relative, 1.1e-15 absolute
+gpdmle	1e-7	0	with fused multiply-adds (built with contraction on, as distributions may) maximum likelihood by Nelder-Mead to a tolerance: the covariance differs by 2.2e-8 relative
+ibench	1e-14	1e-14	with fused multiply-adds (built with contraction on, as distributions may) the effective sample size of an empty benchmark cell, zero up to rounding: 5.5e-16
+kalfl	1e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the variances are fitted by likelihood to a tolerance: forecasts differ by 2.4e-9 relative
+lmspd	1e-11	0	with fused multiply-adds (built with contraction on, as distributions may) a tail probability of the statistic: 1.5e-12 relative
+nbreg	1e-14	1e-15	with fused multiply-adds (built with contraction on, as distributions may) an estimate that is zero up to rounding: 1e-16 absolute
+rndnum	1e-10	1e-20	with fused multiply-adds (built with contraction on, as distributions may) a tail probability: 1.7e-11 relative
+shpfit	1e-11	0	the libm of macOS: the centre by majorisation to a tolerance, 1.3e-12 relative
+shpnr	1e-12	1e-15	with fused multiply-adds (built with contraction on, as distributions may) the final L / n of the Newton and majorisation runs: 2e-14 relative
+shpsim	1e-10	0	the libm of macOS: distances of the simulated fits, 8.6e-12 relative
+smxlsm	1e-12	1e-15	with fused multiply-adds (built with contraction on, as distributions may) the lowest stress of each cell: 1.2e-15 relative; stresses of exact fits that are zero up to rounding
+smxtun	1e-10	0	with fused multiply-adds (built with contraction on, as distributions may) the end stresses of the tunnelling steps: 1e-11 relative
+sndcmp	1e-11	0	with fused multiply-adds (built with contraction on, as distributions may) the loess passes of STL: 1e-12 relative
+splfit	1e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the smoothing parameter is the GCV minimum found by a search: 1.1e-9 relative
+stgdid	1e-11	0	with fused multiply-adds (built with contraction on, as distributions may) standard errors from sums of influence values: 1.2e-12 relative
+suplrn	1e-9	0	with fused multiply-adds (built with contraction on, as distributions may) the super learner's weights are fitted by a search: 2.9e-10 relative
+tfarim	1e-7	1e-20	with fused multiply-adds (built with contraction on, as distributions may) the transfer-function ARIMA is fitted by a quasi-Newton search: 3.4e-8 relative
+udscl	1e-14	1e-15	with fused multiply-adds (built with contraction on, as distributions may) coordinates that are zero up to rounding: 2.2e-16 absolute
+ulcate	1e-10	0	with fused multiply-adds (built with contraction on, as distributions may) an estimate iterated to a tolerance: 1e-11 relative
+zicnt	5e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the zero-inflated fit by quasi-Newton to a tolerance: 7e-9 relative (macOS libm 1.9e-9)
