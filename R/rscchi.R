@@ -38,8 +38,16 @@
 #' strata, the form Thomas and Rao (1987) found to hold its level best.
 #' A small p-value says the two variables are associated in the
 #' population the survey represents; it does not say how strongly (read
-#' `tab`) or why. They agree
-#' with `survey::svychisq()` (`"Chisq"` for `rs1`, `"F"` for `f`).
+#' `tab`) or why.
+#'
+#' Relation to `survey::svychisq()` (survey 4.5, the design read the same
+#' way): `statistic = "F"` gives the statistic, both degrees of freedom and
+#' the p-value of `f`. `statistic = "Chisq"` gives the p-value of `rs1`
+#' but prints as its statistic Pearson's \eqn{X^2} unchanged, that is the
+#' `stat` of `pearson`, not \eqn{X^2 / \bar\delta}{X^2 / dbar}; its
+#' degrees of freedom are \eqn{K}. `rs2` has no `svychisq()` counterpart
+#' (`"saddlepoint"` and `"lincom"` refer \eqn{X^2} to the weighted sum of
+#' chi-squares of Rao and Scott 1984 instead).
 #'
 #' @param x,y The two variables: labels (numbers, text or a factor), one
 #'   per respondent, each with two labels or more; for `print()`, `x` is an

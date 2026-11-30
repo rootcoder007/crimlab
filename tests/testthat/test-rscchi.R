@@ -85,6 +85,22 @@ test_that("rscchi() agrees with svychisq() with weights alone", {
   expect_identical(r$des[["df"]], 59)
 })
 
+test_that("svychisq(Chisq) prints Pearson's X^2 with the p-value of rs1", {
+  # survey 4.5 on these data, ids = ~1, weights = ~w: "Chisq" statistic and
+  # p-value; "F" statistic, ndf, ddf and p-value
+  set.seed(9)
+  n <- 200
+  x <- sample(1:2, n, TRUE)
+  y <- sample(1:3, n, TRUE)
+  w <- runif(n, 1, 3)
+  t <- rscchi(x, y, w)$test
+  expect_equal(t$stat[1L], 0.939542944181339, tolerance = 1e-10)
+  expect_equal(t$p[2L], 0.651194524438937, tolerance = 1e-9)
+  expect_equal(c(t$stat[4L], t$df1[4L], t$df2[4L], t$p[4L]),
+               c(0.428946872746022, 1.99873816704716, 397.748895242385,
+                 0.651368376079221), tolerance = 1e-9)
+})
+
 test_that("rscchi() agrees with svychisq() with a finite population", {
   d <- rs_dat()
   r <- rscchi(d$x, d$z, d$w, d$st, d$psu, d$N)
