@@ -29,6 +29,25 @@
 #' an offence that occurs; `pop` not positive or not constant within a
 #' cell; `per` not above 0; `base` not a row of the result.
 #'
+#' @section Setting and notation:
+#' Cells \eqn{c}{c} (unit by period), offences \eqn{o}{o}, counts
+#' \eqn{x_{co}}{x_co} (rows of a cell and offence summed), weights
+#' \eqn{w_o}{w_o} (times \eqn{s_o}{s_o}), population \eqn{P_c}{P_c} and
+#' `per`; \eqn{b}{b} the base cell; `count` is \eqn{\sum_o x_{co}}{sum_o
+#' x_co} and `rate` \eqn{\mathrm{per} \sum_o x_{co} / P_c}{per sum_o x_co /
+#' P_c}.
+#'
+#' @section Algorithm:
+#' Rows are summed by cell and offence, the weights matched by name (or
+#' position), the sums and rates formed, and the index taken against the
+#' base row. Closed forms.
+#'
+#' @section Assumptions:
+#' The weights stand for seriousness; with sentencing weights they carry
+#' the sentencing practice of the period they come from. Counts of
+#' different offences recorded under different rules (the most serious
+#' violation of an incident) are added as they are.
+#'
 #' @param x The counts: numbers from 0, one per row.
 #' @param off The offence of each row: labels.
 #' @param w The weight of each offence: numbers from 0, named by offence
@@ -96,6 +115,23 @@ crsev <- function(
 #'   z_uc.}
 #' The composite ranks units against one another in this set; it has no
 #' unit, and adding or removing a unit changes every value.
+#'
+#' @section Setting and notation:
+#' Units \eqn{u = 1, \dots, m}{u = 1, ..., m}, categories \eqn{c}{c},
+#' counts \eqn{x_{uc}}{x_uc} (summed over rows, 0 when absent), weights
+#' \eqn{w_c}{w_c} (1 each by default); the symbols above.
+#'
+#' @section Algorithm:
+#' The units-by-categories matrix of counts, column means and standard
+#' deviations, \eqn{z_{uc}}{z_uc} (0 for a category with \eqn{s_c = 0}{s_c
+#' = 0}), the weighted row sums, and ranks with ties at the lowest rank
+#' (`rank(-comp, ties.method = "min")`). Closed forms.
+#'
+#' @section Assumptions:
+#' Standardising treats a unit's excess in a rare category like the same
+#' excess in a common one; with skewed counts a single extreme unit
+#' dominates the standard deviation. Counts are not divided by population
+#' here: give rates for units of different sizes.
 #'
 #' Errors: `x` below 0; `unit` with fewer than two units; `cat` not one
 #' label per row; `w` below 0, or unnamed and not one per category.
