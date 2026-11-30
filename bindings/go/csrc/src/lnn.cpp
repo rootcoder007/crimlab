@@ -192,6 +192,18 @@ bool k_lnnidx(const Node &a, Node &out, std::string &err) {
   out.add("nn", ivec(nnw));
   out.add("snap", vec(snp));
   out.add("dist", str(dn));
+  // the incidents and the lines (a table of vertices: x, y and the line
+  // number), for the plot
+  out.add("x", vec(x));
+  out.add("y", vec(y));
+  if (!sx.empty()) {
+    Node sg = list();
+    sg.df = true;
+    sg.add("x", vec(sx));
+    sg.add("y", vec(sy));
+    sg.add("id", ivec(sid));
+    out.add("seg", std::move(sg));
+  }
   return true;
 }
 

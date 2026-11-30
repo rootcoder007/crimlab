@@ -20,7 +20,9 @@ namespace svk {
 // One argument or one part of a result. NUM: doubles (NaN for a missing
 // value) with dim empty for a vector, two or three extents (column-major)
 // for a matrix or an array; INT and LGL: whole numbers and truth values
-// held as doubles; STR: strings; LIST: the named (or unnamed) nodes l.
+// held as doubles; STR: strings; LIST: the named (or unnamed) nodes l,
+// with df a table of columns of one length (a data frame in R, and in
+// JSON an object of arrays even for one row).
 struct Node {
   enum K { NUL, NUM, INT, LGL, STR, LIST } k = NUL;
   std::vector<double> d;
@@ -28,6 +30,7 @@ struct Node {
   std::vector<std::string> s;
   std::vector<std::string> nm;
   std::vector<Node> l;
+  bool df = false;
   const Node *at(const char *name) const;
   Node &add(const char *name, Node v);
 };
@@ -37,6 +40,8 @@ Node ival(double x);
 Node lgl(bool b);
 Node str(const std::string &x);
 Node vec(const std::vector<double> &x);
+// Strings x.
+Node strs(const std::vector<std::string> &x);
 Node ivec(const std::vector<double> &x);
 Node list();
 
@@ -142,6 +147,12 @@ bool getv(const Node &a, const char *nm, std::vector<double> &v, std::string &er
 bool getd(const Node &a, const char *nm, double &x, std::string &err, double lo, double hi);
 bool geti(const Node &a, const char *nm, int &x, std::string &err, int lo);
 bool getb(const Node &a, const char *nm, bool &x, std::string &err);
+// The choice `nm` among ch as R's .ckarg() takes it: left out, the
+// first; else the one choice it is a unique prefix of (an exact match
+// first); refused in R's words ("must be one of ..., not ...").
+bool getch(const Node &a, const char *nm, const std::vector<std::string> &ch, std::string &v, std::string &err);
+// The column names `nm` (p strings), or x1, ..., xp when not given.
+bool getnms(const Node &a, const char *nm, int p, std::vector<std::string> &v, std::string &err);
 bool has(const Node &a, const char *nm);
 // A size checked before anything is made: false with err "<what> must be
 // at most <lim>." when n, the cells it would make (or the iterations it
@@ -171,10 +182,13 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(anchv) X(indscl) X(nrmvec) X(cutlns) X(dwnom) X(nombt) X(irtem) X(scboot) X(wrdfsh) X(bamscl)       \
   X(bmdsf) X(bunfld) X(cjrirt) X(anomin) X(ordirt) X(dynirt) X(arimfc) X(sarfc) X(catcor) X(ousim)      \
   X(fpdens) X(lvfit) X(spcorr) X(kdsurf2) X(lnnidx) X(grvty) X(clgt) X(grfsim) X(mgwreg) X(plncar)       \
-  X(udscl) X(asymds) X(mdsbt) X(gproc) X(corran) X(webip) X(vecunf) X(addcst)                            \
+  X(udscl) X(asymds) X(shpfit) X(losord) X(srf3d) X(smxsrf) X(smxcrv) X(shpsrf) X(smxcmp) X(smxsim) X(losgeo) X(shpnr) X(shpsim) X(mdsbt) X(gproc) X(corran) X(webip) X(vecunf) X(addcst)                            \
   X(ldafit) X(knnfit) X(nbfit) X(qrfor) X(gamfit)                                                        \
   X(rsfor) X(xgbst) X(dnnfit) X(svmkr) X(lrpk)                                                           \
-  X(tvtspl) X(knnsm) X(splss) X(rspfit) X(tpsreg) X(krrfit) X(ssinf) X(adlas) X(svrfit) X(adbm1) X(rfijv) X(marsfit) X(gastep) X(gasel)
+  X(tvtspl) X(knnsm) X(splss) X(rspfit) X(tpsreg) X(krrfit) X(ssinf) X(adlas) X(svrfit) X(adbm1) X(rfijv) X(marsfit) X(gastep) X(gasel) \
+  X(erlcyc) X(erlinf) X(erlrel) X(erlisa)                                                                \
+  X(rszi) X(rscm) X(rsnm) X(rsnl) X(rsmx) X(rsgp) X(rstf)                                                \
+  X(rsgf) X(rseb)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
 

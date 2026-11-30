@@ -63,6 +63,13 @@ Node vec(const std::vector<double> &x) {
   return n;
 }
 
+Node strs(const std::vector<std::string> &x) {
+  Node n;
+  n.k = Node::STR;
+  n.s = x;
+  return n;
+}
+
 Node ivec(const std::vector<double> &x) {
   Node n = vec(x);
   n.k = Node::INT;
@@ -794,6 +801,52 @@ bool geti(const Node &a, const char *nm, int &x, std::string &err, int lo) {
   return true;
 }
 
+bool getch(const Node &a, const char *nm, const std::vector<std::string> &ch, std::string &v, std::string &err) {
+  const Node *n = a.at(nm);
+  if (!n || n->k == Node::NUL) {
+    v = ch[0];
+    return true;
+  }
+  int hit = -1, nh = 0;
+  if (n->k == Node::STR && n->s.size() == 1 && !n->s[0].empty()) {
+    for (std::size_t i = 0; i < ch.size(); ++i) {
+      if (ch[i] == n->s[0]) {
+        hit = static_cast<int>(i);
+        nh = 1;
+        break;
+      }
+      if (ch[i].compare(0, n->s[0].size(), n->s[0]) == 0) {
+        hit = static_cast<int>(i);
+        ++nh;
+      }
+    }
+  }
+  if (nh == 1) {
+    v = ch[static_cast<std::size_t>(hit)];
+    return true;
+  }
+  std::string l;
+  for (const std::string &c : ch) l += (l.empty() ? "\"" : ", \"") + c + "\"";
+  const std::string got = n->k == Node::STR && n->s.size() == 1 ? "\"" + n->s[0] + "\"" : "that";
+  err = "`" + std::string(nm) + "` must be one of " + l + ", not " + got + ".";
+  return false;
+}
+
+bool getnms(const Node &a, const char *nm, int p, std::vector<std::string> &v, std::string &err) {
+  const Node *n = a.at(nm);
+  v.clear();
+  if (!n || n->k == Node::NUL) {
+    for (int j = 1; j <= p; ++j) v.push_back("x" + std::to_string(j));
+    return true;
+  }
+  if (n->k != Node::STR || static_cast<int>(n->s.size()) != p) {
+    err = msg("`%s` must be %d names, one per column.", nm, p);
+    return false;
+  }
+  v = n->s;
+  return true;
+}
+
 bool cap(double n, double lim, const char *what, std::string &err) {
   if (n <= lim) return true;
   err = msg("%s must be at most %.0f.", what, lim);
@@ -819,7 +872,7 @@ const Fn table[] = {
     {"optcls", "votes ndim=1 maxit=500 nstart=10 seed=42", k_optcls},
     {"dblctr", "D", k_dblctr},
     {"cmdsf", "D ndim=2", k_cmdsf},
-    {"smacf", "D ndim=2 maxit=300 tol=1e-6 w? init? cons? nstart=1 p=2 seed=42", k_smacf},
+    {"smacf", "D ndim=2 maxit=300 tol=1e-6 w? init? cons? nstart=1 p=2 seed=42 smooth=0 eps0? upd=exact relax=FALSE", k_smacf},
     {"nmdsf", "D ndim=2 maxit=300 tol=1e-6", k_nmdsf},
     {"mdsfit", "ev", k_mdsfit},
     {"unfstr", "xr xs D w?", k_unfstr},
@@ -864,13 +917,24 @@ const Fn table[] = {
     {"grvty", "o d cost? par? fun=negexp imp? cons=both lam=1 tau=1 tol=1e-10 maxit=1000", k_grvty},
     {"clgt", "y x case level=0.95 tol=1e-10 maxit=100 xn?", k_clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig=ordinary mean? nsim=1 seed=42", k_grfsim},
-    {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200", k_mgwreg},
-    {"plncar", "y x e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95", k_plncar},
+    {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200 nm?", k_mgwreg},
+    {"plncar", "y x e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95 nm?", k_plncar},
     {"udscl", "D w? nstart=10 seed=42 exact=FALSE", k_udscl},
     {"asymds", "P model=gower ndim=2 maxit=300 tol=1e-6", k_asymds},
+    {"shpfit", "z p=2 weight=FALSE rotate=FALSE wmin=0.01 init? maxit=1000 tol=1e-10", k_shpfit},
+    {"losord", "R expo=3 rev=FALSE", k_losord},
+    {"srf3d", "x y z z2? theta=-30 phi=25 shade=TRUE ltheta=-60 lphi=20 expand=0.6 levels? nlev=10 floor=0.5 px? py? zlim? grid=FALSE box=TRUE", k_srf3d},
+    {"smxsrf", "X D k=1 j? eps=0 p=2 xlim? ylim? ngrid=41 full=FALSE root=FALSE", k_smxsrf},
+    {"smxcrv", "eps=1 gamma=0.692258 n=401 lim=1.6", k_smxcrv},
+    {"shpsrf", "z p=2 T? w? xlim? ylim? ngrid=41 x0?", k_shpsrf},
+    {"smxcmp", "D ndim=2 p=2 nstart=100 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001", k_smxcmp},
+    {"smxsim", "n=10 ndim=2 p=1,2,Inf err=0 nstart=100 nrep=1 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001", k_smxsim},
+    {"losgeo", "V C pair=1,2 expo=3", k_losgeo},
+    {"shpnr", "z lim=-20,20 step=2 tol=1e-5 maxit=1000 nstart=1000 rad=1 seed=42", k_shpnr},
+    {"shpsim", "n=3,4,6,10,20 err=0,0.05 angle=90,180,360 nrep=100 tol=1e-5 maxit=10000 seed=42", k_shpsim},
     {"mdsbt", "V diss=rms method=cmds ndim=2 nboot=200 level=0.95 seed=42 maxit=300 tol=1e-6", k_mdsbt},
     {"gproc", "X maxit=100 tol=1e-10 scale=TRUE", k_gproc},
-    {"corran", "F", k_corran},
+    {"corran", "tbl", k_corran},
     {"webip", "X D mass? maxit=1000 tol=1e-10", k_webip},
     {"vecunf", "P ndim=2 ctr=FALSE xs? unit=FALSE maxit=500 tol=1e-10", k_vecunf},
     {"addcst", "D type=cailliez ndim=2 c0? maxit=100 tol=1e-10", k_addcst},
@@ -905,6 +969,22 @@ const Fn table[] = {
     {"marsfit", "x y degree=1 nk=21 nknot=50 thresh=0.001 penalty? newx?", k_marsfit},
     {"gastep", "nv pop? fit? gen=0 seed=1 type=binary lo? hi? popsize=50 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1", k_gastep},
     {"gasel", "x y lrn=ols fold=5 popsize=50 maxgen=100 stall=20 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1 type=binary seed=1", k_gasel},
+    {"erlcyc", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 rules? lag=emw mx=grid pat? cyc=24 ph=0 nrec=288 nint=48", k_erlcyc},
+    {"erlinf", "lam? interp=step lbar? ra? mu cyc=24 ph=0 n=288", k_erlinf},
+    {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
+    {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol=0", k_erlisa},
+    // the fits of the road-safety models (rsfk.h)
+    {"rszi", "y x z off nb hu maxit", k_rszi},
+    {"rscm", "y x z off maxit", k_rscm},
+    {"rsnm", "y x off ex k nstart seed maxit", k_rsnm},
+    {"rsnl", "yi x r id m fr? lid? maxit", k_rsnl},
+    {"rsmx", "yi x jj r rc ln ndraw maxit", k_rsmx},
+    {"rsgp", "y type", k_rsgp},
+    // the fit of tfarim() (tsfk.h)
+    {"rstf", "y x? tf? p d q mean na", k_rstf},
+    // the fits of gform() and ebwt() (gfk.h)
+    {"rsgf", "y d x nm? est fam int reps seed", k_rsgf},
+    {"rseb", "x nm? mom d q y? tol maxit", k_rseb},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

@@ -57,16 +57,9 @@ bool k_svrfit(const Node &a, Node &out, std::string &err) {
       !geti(a, "maxit", mxit, err, 1)) {
     return false;
   }
-  const Node *kn = a.at("kern");
-  static const char *const ks[] = {"radial", "linear", "polynomial"};
-  k.kind = -1;
-  for (int q = 0; q < 3; ++q) {
-    if (kn && kn->k == Node::STR && kn->s.size() == 1 && kn->s[0] == ks[q]) k.kind = q;
-  }
-  if (k.kind < 0) {
-    err = "`kern` must be one of \"radial\", \"linear\", \"polynomial\".";
-    return false;
-  }
+  std::string kc;
+  if (!getch(a, "kern", {"radial", "linear", "polynomial"}, kc, err)) return false;
+  k.kind = kc == "radial" ? 0 : kc == "linear" ? 1 : 2;
   const int n = x.r, m = 2 * n;
   if (static_cast<int>(y.size()) != n || n < 2) {
     err = msg("`y` must have one value per row of `x`, %d, at least 2.", n);

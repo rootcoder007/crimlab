@@ -1180,6 +1180,47 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     :math:`1/(2 p_u)` at :math:`\\theta = 0`, give :math:`\\pi_u`. Without the mother,
     ``theta`` goes to ``kinidx()``.
 
+    **Mutation.** With ``mu`` (and the mother typed), at a locus where the trio is
+    inconsistent (:math:`X = 0`) the numerator counts every way with exactly one
+    mutation, either the alleged father's allele :math:`h` becoming the child's
+    paternal allele :math:`y` or the mother's :math:`g` becoming the child's maternal
+    one, while the denominator keeps its no-mutation value (Buckleton, Bright and
+    Taylor 2016, ch. 11, "Mutation", pp. 386-390):
+
+    .. math::
+
+       X = \\tfrac14 \\sum_{g \\in M} \\sum_{h \\in F} \\big[1(g = c_1) \\mu^P_{h \\to c_2} + 1(h = c_1) \\mu^M_{g \\to c_2}\\big] + (c_1 \\leftrightarrow c_2),
+
+    each term only when the allele changes (the swap is not repeated for a homozygous
+    child). Double mutations and the :math:`(1 - \\mu)` factors are left out, as the book
+    does ("a lot to complexity" for "very little to accuracy", p. 387); at consistent
+    loci the index is the one without mutation. The transition probabilities follow the
+    book's advice when allele-specific rates are unavailable (p. 390): the locus rate
+    times the share of mutations of that step size, half of it each way,
+
+    .. math::
+
+       \\mu_{x \\to y} = \\mu \\, s_k / 2, \\quad k = |x - y|,
+
+    with :math:`s_k` = ``steps[k]`` (:math:`k` a whole number of repeats up to
+    ``length(steps)``; 0 otherwise, so a microvariant change has no mutation route),
+    :math:`\\mu` = ``mu`` for the father and ``mum`` for the mother. For mother
+    :math:`A_M A_M`, alleged father :math:`A_1 A_2` and child :math:`A_M A_P` this is the
+    book's
+
+    .. math::
+
+       \\mathrm{PI} \\approx \\frac{\\mu^P_{A_1 \\to A_P} + \\mu^P_{A_2 \\to A_P}}{2 p_{A_P}}
+
+    (p. 388), and for mother :math:`ab`, child :math:`ac`, alleged father :math:`aa`
+    its :math:`(\\mu^M_{a \\to c} + \\mu^M_{b \\to c} + \\mu^P_{a \\to c}) / p_c` (p. 388, after Dawid et
+    al.). The book's description of the uniform, proportional, decreasing and
+    stepwise-stationary models of Dawid et al. gives no formulas, so they are not
+    offered. Alleles must be repeat numbers when ``mu`` is given; ``mu`` with ``theta``
+    above 0 is refused (the book's formulas have no coancestry), and so is ``mu``
+    without the mother. The first edition of the book (2005) was not available to
+    check; the citation is to the second.
+
     Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
     marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir (2021,
     ch. 12, Table 12.4) gives the paternity index for structured populations, with
@@ -1215,6 +1256,10 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
     Raton. ISBN 978-1-138-29540-7.
+
+    Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016). *Forensic DNA
+    Evidence Interpretation*, 2nd ed. CRC Press, Boca Raton. Chapter 11, Parentage
+    testing: "Mutation", pp. 386-390. ISBN 978-1-4822-5892-9 (eBook).
 
     .. rdoc end
 

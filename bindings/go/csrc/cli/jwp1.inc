@@ -125,6 +125,12 @@ bool detcrv(Ctx &c, Val &out) {
     hx.push_back(pf[i]);
     hy.push_back(pm[i]);
   }
+  // the chain ends with the vertical edge up from (1, 0) when the lowest
+  // scores are same source: that end is not on the lower hull
+  while (hx.size() >= 2 && hx[hx.size() - 1] == hx[hx.size() - 2]) {
+    hx.pop_back();
+    hy.pop_back();
+  }
   double eer = hx.back();
   for (std::size_t k = 0; k < hx.size(); ++k) {
     const double dk = hy[k] - hx[k];
@@ -568,7 +574,9 @@ inline void wbbpost(const std::vector<double> &y, const std::vector<double> &n, 
     }
     mu[u] += 1;
   }
-  const double lr0 = std::log(1e-7 / (1 - 1e-7)), lr1 = std::log((1 - 1e-7) / 1e-7), h = (lr1 - lr0) / m;
+  // the ends as R's qlogis(c(1e-7, 1 - 1e-7)) computes them: p / (1 - p)
+  // with p = 1 - 1e-7 rounded (log((1 - 1e-7) / 1e-7) is 1e-10 apart)
+  const double p1 = 1 - 1e-7, lr0 = std::log(1e-7 / (1 - 1e-7)), lr1 = std::log(p1 / (1 - p1)), h = (lr1 - lr0) / m;
   const double kr0 = std::log(1e-3), kr1 = std::log(1e6);
   std::vector<double> t(m), mv(m), lwm(m), ka(m), lwk(m);
   for (int i = 0; i < m; ++i) {

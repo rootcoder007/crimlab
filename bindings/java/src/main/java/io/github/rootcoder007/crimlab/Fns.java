@@ -4809,9 +4809,9 @@ public final class Fns {
    * P-spline is not defined outside the range of 'x'; a natural spline
    * goes on as a straight line.
    *
-   * '"ss"': the exact cubic smoothing spline (Berk 2016, sec. 2.4;
-   * Reinsch 1967; Green and Silverman 1994, chs. 2-3), the minimiser
-   * over all twice differentiable f of
+   * '"ss"': the exact cubic smoothing spline (Berk 2016, ch. 2; Reinsch
+   * 1967; Green and Silverman 1994, chs. 2-3), the minimiser over all
+   * twice differentiable f of
    *
    *           sum_i (y_i - f(x_i))^2 + lambda int f''(t)^2 dt,
    *
@@ -4907,17 +4907,18 @@ public final class Fns {
    * &lt;https://doi.org/10.1201/9781315370279&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, secs. 2.2-2.4.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Reinsch, C. H. (1967). Smoothing by spline functions. _Numerische
-   * Mathematik_, 10, 177-183.
+   * Mathematik_, 10(3), 177-183. &lt;https://doi.org/10.1007/BF02162161&gt;
    *
    * Green, P. J. and Silverman, B. W. (1994). _Nonparametric Regression
    * and Generalized Linear Models_. Chapman and Hall, London.
    *
    * Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data
-   * with spline functions. _Numerische Mathematik_, 47, 99-106.
+   * with spline functions. _Numerische Mathematik_, 47(1), 99-106.
+   * &lt;https://doi.org/10.1007/BF01389878&gt;
    *
    * Wahba, G. (1983). Bayesian "confidence intervals" for the
    * cross-validated smoothing spline. _Journal of the Royal Statistical
@@ -10763,7 +10764,7 @@ public final class Fns {
   }
 
   /**
-   * {@code patidx()} of the R package (arguments: child father freq mother? theta?; ? marks an optional one).
+   * {@code patidx()} of the R package (arguments: child father freq mother? theta? mu? mum? steps?; ? marks an optional one).
    *
    * Paternity index.
    *
@@ -10774,8 +10775,10 @@ public final class Fns {
    * of a child, against an unrelated man, locus by locus and overall.
    * With the mother's genotype the index uses the allele the child must
    * have received from the father; without it the index is the
-   * parent-child 'kinidx()'. There is no allowance for mutation, so one
-   * inconsistent locus gives an index of 0. See 'proof("patidx")'.
+   * parent-child 'kinidx()'. Without 'mu' there is no allowance for
+   * mutation, so one inconsistent locus gives an index of 0; with 'mu'
+   * such a locus gets the index of a single mutation (below). See
+   * 'proof("patidx")'.
    *
    * Arguments:
    *
@@ -10792,6 +10795,15 @@ public final class Fns {
    *    theta: The coancestry coefficient: one number from 0 up to, not
    *           including, 1 (0, the default, ignores population
    *           structure).
+   *
+   *       mu: 'NULL' for no mutation, or the paternal mutation rate per
+   *           locus (one value, or one per locus).
+   *
+   *      mum: The maternal mutation rate per locus (0: maternal
+   *           mutation not considered).
+   *
+   *    steps: The shares s_1, s_2, ... of mutations of one, two, ...
+   *           repeat steps (the book's example: 0.9 for single steps).
    *
    * Details:
    *
@@ -10824,6 +10836,47 @@ public final class Fns {
    * father uv prints pi_v where the derivation, and its value 1/(2 p_u)
    * at theta = 0, give pi_u. Without the mother, 'theta' goes to
    * 'kinidx()'.
+   *
+   * *Mutation.* With 'mu' (and the mother typed), at a locus where the
+   * trio is inconsistent (X = 0) the numerator counts every way with
+   * exactly one mutation, either the alleged father's allele h becoming
+   * the child's paternal allele y or the mother's g becoming the
+   * child's maternal one, while the denominator keeps its no-mutation
+   * value (Buckleton, Bright and Taylor 2016, ch. 11, "Mutation", pp.
+   * 386-390):
+   *
+   * X = (1/4) sum_(g in M) sum_(h in F) [1(g = c1)
+   * muP(h -&gt; c2) + 1(h = c1) muM(g -&gt; c2)] + (the same with c1 and c2
+   * swapped),
+   *
+   * each term only when the allele changes (the swap is not repeated
+   * for a homozygous child). Double mutations and the (1 - mu) factors
+   * are left out, as the book does ("a lot to complexity" for "very
+   * little to accuracy", p. 387); at consistent loci the index is the
+   * one without mutation. The transition probabilities follow the
+   * book's advice when allele-specific rates are unavailable (p. 390):
+   * the locus rate times the share of mutations of that step size, half
+   * of it each way,
+   *
+   *                mu(x -&gt; y) = mu s_k / 2, k = |x - y|,
+   *
+   * with s_k = 'steps[k]' (k a whole number of repeats up to
+   * 'length(steps)'; 0 otherwise, so a microvariant change has no
+   * mutation route), mu = 'mu' for the father and 'mum' for the mother.
+   * For mother AM AM, alleged father A1 A2 and child AM AP this is the
+   * book's
+   *
+   *           PI ~ (muP(A1 -&gt; AP) + muP(A2 -&gt; AP)) / (2 p_AP)
+   *
+   * (p. 388), and for mother ab, child ac, alleged father aa its (muM(a
+   * -&gt; c) + muM(b -&gt; c) + muP(a -&gt; c)) / p_c (p. 388, after Dawid et
+   * al.). The book's description of the uniform, proportional,
+   * decreasing and stepwise-stationary models of Dawid et al. gives no
+   * formulas, so they are not offered. Alleles must be repeat numbers
+   * when 'mu' is given; 'mu' with 'theta' above 0 is refused (the
+   * book's formulas have no coancestry), and so is 'mu' without the
+   * mother. The first edition of the book (2005) was not available to
+   * check; the citation is to the second.
    *
    * Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed
    * paternity case at marker D7S820 (likelihood ratio 3.01, which this
@@ -10868,6 +10921,11 @@ public final class Fns {
    * Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
    * and Tackett, M. (eds.), _Handbook of Forensic Statistics_, ch. 12.
    * Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+   *
+   * Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016).
+   * _Forensic DNA Evidence Interpretation_, 2nd ed. CRC Press, Boca
+   * Raton. Chapter 11, Parentage testing: "Mutation", pp. 386-390. ISBN
+   * 978-1-4822-5892-9 (eBook).
    *
    * See Also:
    *
@@ -21417,9 +21475,9 @@ public final class Fns {
    * Variance of a prediction (ijv = TRUE):
    *
    * The infinitesimal jackknife of Wager, Hastie and Efron (2014), as
-   * Berk (2016, sec. 5.12) presents inference for forests. With N_{bi}
-   * the times row i is in the bag of tree b (replayed from the forest's
-   * own draws), t_b(x) the tree's prediction and B = 'ntree',
+   * Berk (2016, ch. 5) presents inference for forests. With N_{bi} the
+   * times row i is in the bag of tree b (replayed from the forest's own
+   * draws), t_b(x) the tree's prediction and B = 'ntree',
    *
    *  C_i(x) = (1/B) sum_b (N_bi - mean_b N_bi)(t_b(x) - mean_b t_b(x)).
    *
@@ -21468,7 +21526,7 @@ public final class Fns {
    * _Journal of Machine Learning Research_, 15, 1625-1651.
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 5.12.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Berk, R. (2019). _Machine Learning Risk Assessments in Criminal
@@ -22011,9 +22069,9 @@ public final class Fns {
    * c_bj = 0) 1(l_b(i) = l_b(j)) / sum_b 1(c_bi = c_bj = 0)
    *
    * over the trees that left both rows out of their bag (Breiman 2001;
-   * Berk 2016, sec. 5.8; 'randomForest''s 'oob.prox'), 0 for a pair
-   * never out together, and P_ii = 1. Gini importance: for a split node
-   * t with children tL, tR, W_t the number of bag draws that reach it
+   * Berk 2016, ch. 5; 'randomForest''s 'oob.prox'), 0 for a pair never
+   * out together, and P_ii = 1. Gini importance: for a split node t
+   * with children tL, tR, W_t the number of bag draws that reach it
    * (each row counted c_bi times, as the tree was grown on them) and
    * G_t = 1 - sum_c p_tc^2 the Gini index of their class shares,
    *
@@ -22063,7 +22121,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1186/1471-2105-8-25&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 5.8.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random
@@ -22303,11 +22361,11 @@ public final class Fns {
    * Discrete AdaBoost.M1 (fam = "adam1"):
    *
    * The reweighting algorithm itself (Freund and Schapire 1997; Berk
-   * 2016, sec. 6.2; Hastie, Tibshirani and Friedman 2009, Algorithm
-   * 10.1), not its exponential-loss gradient form above. With K &gt;= 2
-   * classes, weights v_i = w_i / sum w; for m = 1, ..., M ('ntree'):
-   * grow a classification tree G_m on the weights v (weighted Gini,
-   * depth at most 'nsplit', at least 'minnode' rows in a leaf, the leaf
+   * 2016, ch. 6; Hastie, Tibshirani and Friedman 2009, ch. 10), not its
+   * exponential-loss gradient form above. With K &gt;= 2 classes, weights
+   * v_i = w_i / sum w; for m = 1, ..., M ('ntree'): grow a
+   * classification tree G_m on the weights v (weighted Gini, depth at
+   * most 'nsplit', at least 'minnode' rows in a leaf, the leaf
    * forecasting its class of largest weight), err_m = sum_i v_i I(y_i
    * != G_m(x_i)), alpha_m = log((1 - err_m) / err_m), then v_i &lt;- v_i
    * exp(alpha_m I(y_i != G_m(x_i))), renormalised. The forecast is
@@ -22364,7 +22422,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1006/jcss.1997.1504&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 6.2.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 6, pp. 259-289.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Friedman, J. H. (2001). Greedy function approximation: a gradient
@@ -25256,7 +25314,8 @@ public final class Fns {
    * (GPD) or the Gumbel moment estimates and xi_0 = 0.1 (GEV), stopping
    * when the simplex's function values agree to 10^(-12)(1 + |l|) or
    * after 4000 iterations ('conv' is then 'FALSE'); infeasible points
-   * have -l = Inf. The same algorithm runs in every language.
+   * have -l = Inf. The fit is compiled in the C++ core: R and the
+   * command line run the same code.
    *
    * Assumptions:
    *
@@ -25396,18 +25455,19 @@ public final class Fns {
    *
    * Algorithm:
    *
-   * BFGS ('stats::optim()', relative tolerance 10^{-12}, at most
-   * 'maxit' steps) from b = (log mean(y), 0, ...) (less the mean log
-   * exposure), gamma = 0, logtheta = 0; the C++ mirror uses the
-   * package's BFGS with the same start and score, so the two agree to
-   * the optimiser's tolerance (about 10^{-6}), not to rounding. 'conv'
-   * is 'FALSE' when the steps ran out. Cost O(n q) per evaluation.
-   * Points with |log theta| &gt;= 230 are outside the domain. For theta &gt;
-   * 10^3 max(y_i, 1) the differences logGamma(y + theta) -
-   * logGamma(theta) and psi(y + theta) - psi(theta) are taken from
-   * sum_j&lt;y log(theta + j) and sum_j&lt;y 1/(theta + j) expanded in
-   * j/theta to theta^(-3) (error below y(y/theta)^4), as the direct
-   * differences lose their digits there.
+   * The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+   * Hessian with a backtracking line search; R and the command line run
+   * the same compiled fit, so they agree to rounding), until the
+   * largest score element is below 1e-8 (1 + |l|) or 'maxit' steps,
+   * from b = (log mean(y), 0, ...) (less the mean log exposure), gamma
+   * = 0, log theta = 0. 'conv' is 'FALSE' when the steps ran out;
+   * 'iter' counts the steps. Cost O(n q) per evaluation. Points with
+   * |log theta| &gt;= 230 are outside the domain. For theta &gt; 10^3
+   * max(y_i, 1) the differences lgamma(y + theta) - lgamma(theta) and
+   * psi(y + theta) - psi(theta) are taken from sum_j&lt;y log(theta + j)
+   * and sum_j&lt;y 1/(theta + j) expanded in j/theta to theta^(-3) (error
+   * below y(y/theta)^4), as the direct differences lose their digits
+   * there.
    *
    * Assumptions and cautions:
    *
@@ -25535,11 +25595,13 @@ public final class Fns {
    * mu_i and its last term below e^{-40} of its largest; the terms then
    * decrease with ratios below r = (mu_i/K)^(nu_i), so the omitted tail
    * is below e^{-40}/(1 - r) of the largest term. More than 131072
-   * terms is refused. BFGS ('stats::optim()', relative tolerance
-   * 10^{-12}, at most 'maxit' steps) from beta = (logybar - log Ebar,
-   * 0, ...), gamma = 0 (the Poisson). The C++ mirror uses the package
-   * BFGS from the same start: agreement to the optimiser's tolerance
-   * (about 10^{-6}). 'conv' is 'FALSE' when the steps ran out.
+   * terms is refused. The quasi-Newton minimiser of the C++ core (BFGS
+   * on the inverse Hessian with a backtracking line search; R and the
+   * command line run the same compiled fit, so they agree to rounding),
+   * until the largest score element is below 1e-8 (1 + |l|) or 'maxit'
+   * steps, from b = (log mean(y) - mean(log E), 0, ...), gamma = 0 (the
+   * Poisson). 'conv' is 'FALSE' when the steps ran out; 'iter' counts
+   * the steps.
    *
    * Assumptions:
    *
@@ -25667,25 +25729,28 @@ public final class Fns {
    *
    * Algorithm:
    *
-   * BFGS ('stats::optim()', relative tolerance 10^{-12}, at most
-   * 'maxit' steps) from 'nstart' starts, the best log-likelihood kept.
-   * Start 1: units ranked by y_i/E_i (ties in input order) and cut into
-   * K groups of equal size; beta_k's intercept the log of group k's
-   * rate sum y/sum E (floored at 0.1), slopes 0, theta_k = 1, equal
-   * weights. Starts 2 to 'nstart': the same intercepts plus standard
-   * normal draws and weight logits a_k of half a standard normal draw,
-   * from R's generator after 'set.seed(seed)' (the C++ mirror draws the
-   * same numbers with the package generator). The mixture likelihood
-   * has local maxima: 'starts' shows the log-likelihood each start
-   * reached, and the print method how many came within 0.01 of the
-   * best; few such starts mean an unstable fit (raise 'nstart',
-   * reconsider K). The component labels are resolved by ordering the
-   * components by intercept. Lord et al. (2021) give the model, not an
-   * estimation algorithm (Park and Lord 2009 fit it by Gibbs sampling);
-   * EM would reach the same maxima. The C++ mirror uses the package
-   * BFGS: agreement to the optimiser's tolerance. 'conv' is 'FALSE'
-   * when the steps of the best start ran out theta_k &lt; 10^(-100) is
-   * outside the domain; large theta_k are computed as in 'zicnt()'.
+   * The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+   * Hessian with a backtracking line search; R and the command line run
+   * the same compiled fit, so they agree to rounding), until the
+   * largest score element is below 1e-8 (1 + |l|) or 'maxit' steps,
+   * from 'nstart' starts, the best log-likelihood kept. Start 1: units
+   * ranked by y_i/E_i (ties in input order) and cut into K groups of
+   * equal size; beta_k's intercept the log of group k's rate sum y/sum
+   * E (floored at 0.1), slopes 0, theta_k = 1, equal weights. Starts 2
+   * to 'nstart': the same intercepts plus standard normal draws and
+   * weight logits a_k of half a standard normal draw, the numbers R
+   * draws after 'set.seed(seed)' (drawn by the core's copy of R's
+   * generator; the random-number state of the R session is not
+   * touched). The mixture likelihood has local maxima: 'starts' shows
+   * the log-likelihood each start reached, and the print method how
+   * many came within 0.01 of the best; few such starts mean an unstable
+   * fit (raise 'nstart', reconsider K). The component labels are
+   * resolved by ordering the components by intercept. Lord et al.
+   * (2021) give the model, not an estimation algorithm (Park and Lord
+   * 2009 fit it by Gibbs sampling); EM would reach the same maxima.
+   * 'conv' is 'FALSE' when the steps of the best start ran out theta_k
+   * &lt; 10^(-100) is outside the domain; large theta_k are computed as in
+   * 'zicnt()'.
    *
    * Assumptions:
    *
@@ -25830,12 +25895,15 @@ public final class Fns {
    *
    * Algorithm:
    *
-   * BFGS ('stats::optim()', relative tolerance 10^{-12}, at most
-   * 'maxit' steps): the multinomial logit from beta = 0, then the
-   * nested model from its estimate and lambda = 1. Inclusive values and
-   * log sum_h e^(lambda_h I_ih) as log-sum-exp. The C++ mirror uses the
-   * package BFGS from the same starts: agreement to the optimiser's
-   * tolerance. 'conv' is 'FALSE' when the steps ran out.
+   * The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+   * Hessian with a backtracking line search; R and the command line run
+   * the same compiled fit, so they agree to rounding), until the
+   * largest score element is below 1e-8 (1 + |l|) or 'maxit' steps: the
+   * multinomial logit from beta = 0, then the nested model from its
+   * estimate and lambda = 1. Inclusive values and log sum_h e^(lambda_h
+   * I_ih) as log-sum-exp. 'conv' is 'FALSE' when the steps ran out;
+   * 'iter' counts the steps of the second fit (of the first when there
+   * is no free lambda).
    *
    * Assumptions:
    *
@@ -25863,8 +25931,9 @@ public final class Fns {
    * Discrete Data with Econometric Applications_. MIT Press, Cambridge,
    * MA, pp. 198-272.
    *
-   * Train, K. E. (2009). _Discrete Choice Methods with Simulation_, 2nd
-   * ed. Cambridge University Press. Chapter 4 (nested logit).
+   * Train, K. E. (2003). _Discrete Choice Methods with Simulation_.
+   * Cambridge University Press, Cambridge. ISBN 0-521-81696-3. Section
+   * 4.2 (nested logit), pp. 81-90.
    *
    * See Also:
    *
@@ -25974,13 +26043,15 @@ public final class Fns {
    * the order of vartheta) uses the radical-inverse sequence in the
    * d-th prime base, its first 10 elements discarded, unit i taking the
    * elements (i - 1)R + 1, ..., iR of what remains; z = Phi^(-1)(u).
-   * The draws are fixed for the whole fit. BFGS ('stats::optim()',
-   * relative tolerance 10^{-12}, at most 'maxit' steps): the
-   * multinomial logit first ('llmnl'), then the mixed model from its
-   * estimate with every sigma = 0.1 (at sigma = 0 the score in sigma
-   * vanishes by symmetry). Cost O(nRJp) per evaluation. The C++ mirror
-   * uses the same draws and the package BFGS: agreement to the
-   * optimiser's tolerance. 'conv' is 'FALSE' when the steps ran out.
+   * The draws are fixed for the whole fit. The quasi-Newton minimiser
+   * of the C++ core (BFGS on the inverse Hessian with a backtracking
+   * line search; R and the command line run the same compiled fit, so
+   * they agree to rounding), until the largest score element is below
+   * 1e-8 (1 + |l|) or 'maxit' steps: the multinomial logit first
+   * ('llmnl'), then the mixed model from its estimate with every sigma
+   * = 0.1 (at sigma = 0 the score in sigma vanishes by symmetry). Cost
+   * O(nRJp) per evaluation. 'conv' is 'FALSE' when the steps of the
+   * mixed fit ran out; 'iter' counts them.
    *
    * Assumptions:
    *
@@ -26020,9 +26091,10 @@ public final class Fns {
    * empirical analysis. _Accident Analysis and Prevention_, 40(1),
    * 260-266. doi:10.1016/j.aap.2007.06.006.
    *
-   * Train, K. E. (2009). _Discrete Choice Methods with Simulation_, 2nd
-   * ed. Cambridge University Press. Chapters 6 and 9 (mixed logit,
-   * Halton draws).
+   * Train, K. E. (2003). _Discrete Choice Methods with Simulation_.
+   * Cambridge University Press, Cambridge. ISBN 0-521-81696-3. Chapter
+   * 6 (mixed logit), pp. 138-154; sections 9.3.3-9.3.5 (Halton draws),
+   * pp. 224-238.
    *
    * See Also:
    *
@@ -39550,10 +39622,11 @@ public final class Fns {
    * the built-in estimator the rows of a resample with a missing value
    * are then left out (so resamples differ in size), and a resample
    * with fewer than ten complete rows is skipped. The interval is the
-   * 2.5&#92; 'seboot' their standard deviation. Resampling uses R's
-   * generator seeded with 'rstate' and restores R's own random stream
-   * afterwards. The cost is 'nboot + 1' estimator calls; the built-in
-   * estimator runs in the compiled core.
+   * 2.5% and 97.5% type-7 quantiles of the replicate estimates, and
+   * 'seboot' their standard deviation. Resampling uses R's generator
+   * seeded with 'rstate' and restores R's own random stream afterwards.
+   * The cost is 'nboot + 1' estimator calls; the built-in estimator
+   * runs in the compiled core.
    *
    * Refusals: column names that are not strings, an 'nboot' that is not
    * a single non-negative whole number, an estimator that is not a
@@ -39563,9 +39636,10 @@ public final class Fns {
    *
    * A list of class 'exprspplr' with 'ate' (the full-sample estimate),
    * 'seana' (the estimator's standard error), 'seboot' (the standard
-   * deviation of the replicates), 'cilobs' and 'ciupbs' (the 95&#92; number
-   * of successful resamples) and 'method' (the estimator's method with
-   * '" + percentile bootstrap"').
+   * deviation of the replicates), 'cilobs' and 'ciupbs' (the 95%
+   * percentile interval), 'nboot' (the number of successful resamples)
+   * and 'method' (the estimator's method with '" + percentile
+   * bootstrap"').
    *
    * Setting and notation:
    *
@@ -39742,7 +39816,8 @@ public final class Fns {
    * Two percentage columns, because both questions get asked and
    * conflating them is how missingness gets hidden: 'pct' is the share
    * of ALL rows, 'pctvalid' the share of rows where the value is
-   * present. When a column is 40&#92; the values that are actually there.
+   * present. When a column is 40% missing those two differ enormously,
+   * and only the second describes the values that are actually there.
    *
    * With N values in all, N_{NA} of them missing, and n_v occurrences
    * of value v,
@@ -40169,9 +40244,9 @@ public final class Fns {
    *
    * Open-data extracts arrive with names like '"Total Population
    * (2021)"' and '"% change"', which need backticks everywhere and
-   * break silently when a re-release renames '"% change"' to '"%
-   * Change"' or adds a trailing space. Normalising once at ingestion
-   * makes the schema stable against that.
+   * break silently when a re-release renames '" Change"' or adds a
+   * trailing space. Normalising once at ingestion makes the schema
+   * stable against that.
    *
    * The steps, in order: transliterate to ASCII with 'toascii()', which
    * gives the same letters on every system; replace '%' by 'pct', '&amp;'
@@ -40584,11 +40659,11 @@ public final class Fns {
    * Details:
    *
    * The distinction decides what to do about the gaps. Two columns each
-   * 30&#92; missing at random need different handling from two columns 30&#92;
-   * THE SAME rows - the second is one structural gap (a join that
-   * failed, a form section nobody filled in) and often means those rows
-   * should be dropped or modelled separately, while the first does not.
-   * A per-column rate cannot tell the two apart; this can.
+   * 30% missing at random need different handling from two columns 30%
+   * missing in THE SAME rows - the second is one structural gap (a join
+   * that failed, a form section nobody filled in) and often means those
+   * rows should be dropped or modelled separately, while the first does
+   * not. A per-column rate cannot tell the two apart; this can.
    *
    * Each row is coded as a string with one character per column, 'X'
    * where 'is.na()' is true and '.' otherwise, and the codes are
@@ -45783,52 +45858,6 @@ public final class Fns {
    *
    *        x: A table read by 'sctidy', or a data frame as downloaded.
    *
-   * Details:
-   *
-   * Each label of the statistics column is read as an estimate or as
-   * one of its measures of precision, in every form the tables use:
-   *
-   *         * '"Low 95% confidence interval"';
-   *
-   *         * '"High 95% confidence interval, age-standardized rate"';
-   *
-   *         * '"Confidence interval lower bound of count"';
-   *
-   *         * '"95% confidence interval (upper limit)"';
-   *
-   *         * '"95% confidence interval lower bound, 2020"';
-   *
-   *         * '"Coefficient of variation for percent"';
-   *
-   *         * '"Standard error"'.
-   *
-   * A limit that names its measure is matched to it (ignoring case and
-   * spacing); one that names none, or a name that fits several measures
-   * ('"potential years of life lost"' in a table with a number, a crude
-   * rate and an age-standardised rate of them), is matched to the
-   * measure with the same unit ('UOM') whose estimates it contains in
-   * every cell, and left unmatched (said in the attribute 'unmatched')
-   * if no single measure fits. A coefficient of variation c (in
-   * percent) gives log-normal limits e exp(-/+ z sqrt(log(1 +
-   * (c/100)^2))), which stay positive however large c is; a standard
-   * error s the limits e -/+ z s; the column 'cisou' says which
-   * ('"published"', '"cv"' or '"se"'). When the unit of measure ('UOM')
-   * of the estimate starts with "Percent", the limits computed so are
-   * cut at 0 and 100, the range of a percentage; other units are left
-   * as they are, and so are published limits. Published limits that do
-   * not contain their own estimate (it happens: a 100% with limits 85.5
-   * to 98.6 in table 41-10-0012) are kept as published and marked
-   * '"inconsistent"'; every comparison of the family warns and leaves
-   * such a row out. A limit is matched to a measure when it fits 95% of
-   * the cells. Labels are read in English: use the English-language
-   * tables.
-   *
-   * Every other column but the metadata ('VECTOR', 'COORDINATE', 'UOM',
-   * ...) identifies the cell, 'DGUID' among them (one place name can
-   * name several geographies), with the spaces some labels end in
-   * trimmed. The quality flag is the estimate's: an 'F' or 'x' estimate
-   * is 'NA' (see 'sctidy'), and so are its limits.
-   *
    * Value:
    *
    * A data frame, one row per cell and measure: the identifying
@@ -47196,11 +47225,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'smunf()', 'udscl()', 'unfstr()',
-   * 'vecunf()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'smunf()',
+   * 'udscl()', 'unfstr()', 'vecunf()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47278,11 +47307,11 @@ public final class Fns {
    * 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47361,11 +47390,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47493,11 +47522,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47550,11 +47579,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47660,11 +47689,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47675,7 +47704,7 @@ public final class Fns {
   }
 
   /**
-   * {@code smacf()} of the R package (arguments: D ndim? maxit? tol? w? init? cons? nstart? p? seed?; ? marks an optional one).
+   * {@code smacf()} of the R package (arguments: D ndim? maxit? tol? w? init? cons? nstart? p? seed? smooth? eps0? upd? relax?; ? marks an optional one).
    *
    * SMACOF stress minimisation.
    *
@@ -47709,17 +47738,23 @@ public final class Fns {
    *
    *   nstart: The number of starts; the lowest stress is kept.
    *
-   *        p: The Minkowski exponent, 1 &lt;= p &lt;= 2 (2 is Euclidean, 1
-   *           city block). Values above 2 and the dominance metric (p
-   *           -&gt; Inf) are refused: the majorisation coded (Groenen,
-   *           Mathar and Heiser 1995) holds for p &lt;= 2 only; Borg and
-   *           Groenen (2005, sec. 17.2) define the distances for all p
-   *           &gt;= 1 but give no algorithm for p &gt; 2 (they cite Groenen,
-   *           Heiser and Meulman 1999, not coded here).
+   *        p: The Minkowski exponent, p &gt;= 1 (2 is Euclidean, 1 city
+   *           block, 'Inf' the dominance metric).
    *
    *     seed: The seed of the random starts (as 'set.seed()' takes it);
    *           with 'nstart = 1', 'p = 2' and no 'cons' the start is the
    *           normal one from seed 42 as before.
+   *
+   *   smooth: The number R of distance-smoothing stages run before the
+   *           fit (Groenen, Heiser and Meulman 1999); 0 (the default)
+   *           for none, 20 as in their experiments.
+   *
+   *     eps0: 'NULL' or the first smoothing value e0 (with 'smooth').
+   *
+   *      upd: '"exact"', '"bound"' (their eq. 22) or '"auto"' (eq. 22
+   *           when n &gt; 50).
+   *
+   *    relax: 'TRUE' to try the relaxed update 2 X+ - Y.
    *
    * Details:
    *
@@ -47765,15 +47800,96 @@ public final class Fns {
    * each, 'nlocal' the number of distinct values (relative 10^{-6}) and
    * 'nexp' the estimate nm (ns - 1) / (ns - nm - 2) of the number of
    * local minima (Boender 1984; Borg and Groenen 2005, eq. 13.1), 'NA'
-   * unless ns &gt; nm + 2. Exponents above 2 (whose majorisation differs)
-   * and ordinal transformations in this form are not done.
+   * unless ns &gt; nm + 2. Ordinal transformations in this form are not
+   * done (see 'nmdsf()').
    *
    * Value:
    *
    * A list of class 'smacf': 'coords', 'stress' (raw stress), 'iter'
-   * and 'conv'; with the options also 'p', with 'cons' 'C' (and at p =
-   * 2 'lackfit' and 'lackcon'), with 'nstart &gt; 1' 'starts', 'nlocal'
-   * and 'nexp'.
+   * and 'conv'; with the options also 'p' (and 'smooth' and the e0
+   * used, 'eps0', when above 0), with 'cons' 'C' (and at p = 2
+   * 'lackfit' and 'lackcon'), with 'nstart &gt; 1' 'starts', 'nlocal' and
+   * 'nexp'.
+   *
+   * Exponents above 2 and the dominance metric:
+   *
+   * For 2 &lt; p &lt; Inf the Hessian of d^2(t) = (sum_s |t_s|^p)^(2/p) has
+   * largest eigenvalue at most 2 (p - 1) (Groenen, Heiser and Meulman
+   * 1999, sec. 3.2), so with u = z_i - z_j
+   *
+   * d_ij^2(X) &lt;= (p -
+   * 1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) / d_ij(Z)^(p-2)) +
+   * c_ij
+   *
+   * (their eq. 11 with a = lambda/2), t_s = x_is - x_js. For p = Inf,
+   * with v1 &gt;= v2 the two largest |u_s| (the first on dimension phi1),
+   * a = v1 / (v1 - v2) and
+   *
+   * d_ij^2(X)
+   * &lt;= a sum_s t_s^2 - 2 a (sum_(s != phi1) t_s u_s + t_phi1 v2
+   * sign(u_phi1)) + c_ij
+   *
+   * (eq. 12), which touches d^2 at u and at u with its two largest
+   * entries swapped; it is a valid bound for every t. When v1 - v2 is
+   * below g = 1e-3 max_s |u_s| (plus the tiny bound above), v1 is
+   * replaced by v2 + g: the bound is then tight at that point instead
+   * of u (the paper adds a small constant the same way), so a step may
+   * raise stress slightly; the lowest stress met is returned. The term
+   * -d_ij(X) is bounded by its supporting hyperplane (eq. 9: -sum_s t_s
+   * sign(u_s) |u_s|^(p-1) / d_ij(Z)^(p-1); for p = Inf the term -t_phi1
+   * sign(u_phi1)). The update is as above, x_s = (A_s + 11'/n)^-1 g_s
+   * (their eq. 18).
+   *
+   * Distance smoothing:
+   *
+   * With 'smooth' = R &gt; 0 each absolute coordinate difference is
+   * replaced by the smoother (Groenen, Heiser and Meulman 1999, eq. 5)
+   *
+   *        h_e(t) = t^2 / (2 e) + e / 2 if |t| &lt; e, |t| otherwise
+   *
+   * so that d_ij(X | e) = (sum_s h_e(x_is - x_js)^p)^(1/p) (eq. 7) and
+   * the smoothed stress sum w_ij (delta_ij - d_ij(X | e))^2 (eq. 8) has
+   * fewer local minima for large e. Stage r = 1, ..., R minimises it
+   * with e_r = e0 (R - r + 1) / R from the previous stage's solution,
+   * and the ordinary fit follows from the last. e0 = 0.6922 sqrt(p)
+   * max_i sum_j w_ij delta_ij / sum_j w_ij, at most e_max = 2 m^(-1/p)
+   * max delta_ij (m = 'ndim'; for p = Inf, e_max), the paper's choice.
+   * Each stage is a majorisation (Appendix C): the bounds above are
+   * applied to v_s = h_e(u_s) in place of |u_s| (Hoelder for p &lt;= 2),
+   * then h_e(t)^2 &lt;= 2 t^2 - 2 t (2 u - h_e(u) h_e'(u)) + c (the second
+   * derivative of h_e^2 is at most 4) and -h_e(t) &lt;= -t h_e'(u) + c
+   * (convexity); for p = Inf the gap repair uses g = e (Appendix C).
+   * The constants are the tight ones (p - 1 and 2; the paper writes
+   * lambda and kappa, twice as large, in Appendix C), which give the
+   * same fixed points with larger steps. 'stress' and 'iter' are those
+   * of the final, unsmoothed fit. Smoothing raises the chance of the
+   * global minimum; it does not guarantee it: for the dominance metric
+   * on a five-object example in the tests, 100 smoothed starts end at
+   * stress 0.304 (100 plain starts: 0.379) while the global minimum,
+   * 0.098, which the iteration keeps once near it, has a narrow basin.
+   * The paper reports the same for this metric (section 5.2: with the
+   * dominance distance smoothing did worse than KYST, which
+   * approximates it by p = 21); here no e0 from 0.08 to 1 times e_max
+   * ('eps0') changes it, while smoothing with 'p = 21' and refining
+   * with 'p = Inf' from that solution ('init') reaches 0.098: a remedy
+   * in the spirit of their remark, not a method of the paper.
+   *
+   * Faster updates:
+   *
+   * 'upd = "bound"' replaces the solve of x_s = (A_s + 11'/n)^-1 g_s by
+   * one more majorisation (their Appendix B, eqs. 19-22): with lambda =
+   * 2 max_i a_ii, an upper bound of the largest eigenvalue of A_s by
+   * Gerschgorin's theorem,
+   *
+   *             x_s = (g_s + (lambda I - A_s) y_s) / lambda,
+   *
+   * y_s the current coordinates: no linear system, more iterations,
+   * stress still non-increasing. '"auto"' takes it when n &gt; 50, as
+   * their algorithm does. 'relax = TRUE' tries the relaxed update 2 X+
+   * - Y (De Leeuw and Heiser 1980) at each step and keeps it when its
+   * stress is the lower (so the descent property is kept). Neither
+   * applies with 'cons'. 'eps0' sets e0 of the smoothing schedule in
+   * place of the rule above.
    *
    * References:
    *
@@ -47792,17 +47908,22 @@ public final class Fns {
    * majorization approach to multidimensional scaling for Minkowski
    * distances. _Journal of Classification_, 12(1), 3-19.
    *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. _Journal of Classification_, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
    * See Also:
    *
    * Other scaling: 'addcst()', 'amscal()', 'anchv()', 'anomin()',
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47897,11 +48018,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -47958,11 +48079,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mlsmu()', 'nmdsf()',
-   * 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48023,11 +48144,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'smunf()', 'udscl()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'smunf()',
+   * 'udscl()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48154,11 +48275,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48340,11 +48461,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48404,11 +48525,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48471,11 +48592,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48545,11 +48666,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48618,11 +48739,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48679,11 +48800,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48745,11 +48866,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()', 'nmdsf()',
-   * 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48821,11 +48942,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'mdsbt()', 'mdsfit()', 'mlsmu()', 'nmdsf()',
-   * 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -48895,11 +49016,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49000,11 +49121,11 @@ public final class Fns {
    * 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49124,11 +49245,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49189,11 +49310,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49250,11 +49371,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49320,11 +49441,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49395,11 +49516,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49474,11 +49595,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49612,11 +49733,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49684,11 +49805,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'smunf()', 'udscl()', 'unfstr()',
-   * 'vecunf()', 'votagr()', 'webip()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'smunf()',
+   * 'udscl()', 'unfstr()', 'vecunf()', 'votagr()', 'webip()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49776,11 +49897,11 @@ public final class Fns {
    * 'asymds()', 'bbscal()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49863,11 +49984,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -49946,11 +50067,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -50047,11 +50168,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -50154,11 +50275,11 @@ public final class Fns {
    * 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -50252,11 +50373,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -50356,11 +50477,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -51151,7 +51272,8 @@ public final class Fns {
    * 'min', 'max', 'exp', 'index', 'sd', 'se', 't', 'df', 'pclu',
    * 'ptwo', 'len'); 'nnd' and 'nn' (each incident's nearest-neighbour
    * distance and neighbour, 1-based); 'snap' (0 for Manhattan); 'dist';
-   * and 'x', 'y', 'seg' as given, for the plot.
+   * and 'x', 'y' and 'seg' (the lines as a data frame of vertices 'x',
+   * 'y' and line 'id'; absent without lines), for the plot.
    *
    * 'plot()': what 'ptmap()' returns, invisibly.
    *
@@ -51593,7 +51715,7 @@ public final class Fns {
   }
 
   /**
-   * {@code mgwreg()} of the R package (arguments: y x u v bw? nmin? tol? maxit?; ? marks an optional one).
+   * {@code mgwreg()} of the R package (arguments: y x u v bw? nmin? tol? maxit? nm?; ? marks an optional one).
    *
    * Multiscale geographically weighted regression.
    *
@@ -51628,7 +51750,8 @@ public final class Fns {
    * A list of class 'mgwreg': 'coef', 'se' (matrices, one row per
    * observation and one column per covariate), 'bw', 'enp' (named by
    * covariate), 'fitted', 'resid', 'trs', 'sigma2', 'rss', 'r2',
-   * 'aicc', 'iter' (rounds of the two runs), 'conv'.
+   * 'aicc', 'iter' (rounds of the two runs), 'conv', and 'u', 'v' (the
+   * coordinates, for the map).
    *
    * 'plot()': what 'ptmap()' returns, invisibly.
    *
@@ -51731,7 +51854,7 @@ public final class Fns {
   }
 
   /**
-   * {@code plncar()} of the R package (arguments: y x e? w nsamp? burn? thin? seed? a0? b0? level?; ? marks an optional one).
+   * {@code plncar()} of the R package (arguments: y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?; ? marks an optional one).
    *
    * Poisson-lognormal regression with a CAR area effect by MCMC.
    *
@@ -51956,11 +52079,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'smunf()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'smunf()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52064,11 +52187,11 @@ public final class Fns {
    * 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52076,6 +52199,1003 @@ public final class Fns {
    */
   public static String asymds(String args) {
     return Crimlab.jrun("asymds", args);
+  }
+
+  /**
+   * {@code shpfit()} of the R package (arguments: z p? weight? rotate? wmin? init? maxit? tol?; ? marks an optional one).
+   *
+   * Fit a circle, ellipse, square, rectangle or rhombus to points.
+   *
+   * <pre>
+   * Description:
+   *
+   * Finds the centre (and, optionally, dimension weights and a
+   * rotation) of the l_p ball that passes closest to the given points,
+   * by the iterative majorisation of Van Deun and Groenen (2005): the
+   * variance of the l_p distances from the centre to the points is
+   * minimised. 'p = 2' fits a circle, 'p = 1' a diamond, 'p = Inf' a
+   * square; with 'weight = TRUE' an ellipse, rhombus or rectangle; with
+   * 'rotate = TRUE' rotated shapes.
+   *
+   * Arguments:
+   *
+   *        z: An n x m matrix of points, n &gt;= 3 (two columns with
+   *           'weight = TRUE').
+   *
+   *        p: The Minkowski exponent, p &gt;= 1 ('Inf' allowed).
+   *
+   *   weight: 'TRUE' to estimate dimension weights w_s.
+   *
+   *   rotate: 'TRUE' to estimate an orthonormal matrix T.
+   *
+   *     wmin: The smallest weight allowed (their w_min).
+   *
+   *     init: 'NULL' (the centroid of 'z') or a starting centre.
+   *
+   *    maxit: The most iterations.
+   *
+   *      tol: The convergence tolerance on the largest change of a
+   *           parameter between iterations.
+   *
+   * Details:
+   *
+   * *Notation.* Points z_i, i = 1, ..., n, in m dimensions; T
+   * orthonormal with columns t_s; weights w_s with sum_s w_s^2 = m, w_s
+   * &gt;= w_min; u_is = x_s - w_s z_i't_s (their eq. 19) and d_i = (sum_s
+   * |u_is|^p)^(1/p) (eq. 2; max_s |u_is| for 'p = Inf'). Without
+   * 'weight' and 'rotate', w = 1 and T = I.
+   *
+   * *Criterion.*
+   *
+   * L(x, T, W) = sum_i d_i^2 - (sum_i d_i)^2 / n =
+   * sum_i (d_i - R)^2, R = mean(d)
+   *
+   * (eqs. 4 and 18; Drezner, Steiner and Wesolowsky 2002): the
+   * least-squares fit of d_i = R over R and the shape parameters. 'var'
+   * is L / n and 'svar' the scaled variance L / (n R^2), the variance
+   * of d_i / R (their Figure 8 measure).
+   *
+   * *Majorisation.* At the current x0, with d_i0 and R0 its distances
+   * and mean, -(sum d_i)^2 / n &lt;= -2 R0 sum_i d_i + k (eq. 6) and, per
+   * point, d_i^2 &lt;= sum_s a_is u_is^2 - 2 sum_s u_is u_is0 b2_is + c
+   * and -d_i &lt;= -sum_s u_is u_is0 b1_is (eqs. 7-12) with
+   *
+   * a_is = |u_is0|^(p-2) /
+   * d_i0^(p-2) (p &lt;= 2); 2 (p - 1) (2 &lt; p &lt; Inf); |u_i,phi1| / (|u_i,phi1| -
+   * |u_i,phi2|) (p = Inf)
+   *
+   * b1_is = |u_is0|^(p-2) / d_i0^(p-1) (for 'p = Inf', 1 / |u_is0| on
+   * the dimension of the largest |u_is0|, else 0), b2_is = 0 for p &lt;=
+   * 2, a_is - |u_is0|^(p-2) / d_i0^(p-2) for 2 &lt; p &lt; Inf, and for 'p =
+   * Inf' a_is except a_is |u_i,phi2| / |u_i,phi1| on phi1, phi1, phi2
+   * the dimensions of the two largest |u_is0|. With b_is = (R0 b1_is +
+   * b2_is) u_is0, L &lt;= sum a_is u_is^2 - 2 sum u_is b_is + k (eqs. 13
+   * and 20), minimised over the centre by
+   *
+   *         x_s+ = sum_i (a_is w_s z_i't_s + b_is) / sum_i a_is
+   *
+   * (eq. 22; eq. 15 when w = 1, T = I). Without 'weight' and 'rotate'
+   * the relaxed update 2 x+ - x0 is taken (their Step 4). With
+   * 'weight', c_s = sum_i a_is (z_i't_s)^2, r_s = sum_i z_i't_s (x_s
+   * a_is - b_is), q = w0 + (r - C w0) / max_s c_s and w = sqrt(m) q /
+   * |q|; a weight below 'wmin' is set to 'wmin' and the other to sqrt(m
+   * - wmin^2) (eqs. 24-28). With 'rotate', C_s = w_s^2 sum_i a_is z_i
+   * z_i', r_s = w_s sum_i z_i (x_s a_is - b_is), p_s = lambda_s t_s0 +
+   * r_s - C_s t_s0 (lambda_s the largest eigenvalue of C_s) and T = K
+   * L' from the singular value decomposition P = K Phi L' (eqs. 29-31).
+   * The order per iteration is centre, weights, rotation (the Appendix
+   * algorithm, the coefficients taken at the start of the iteration).
+   *
+   * Value:
+   *
+   * A list of class 'shpfit': 'center', 'x', 'radius' (R), 'loss' (L),
+   * 'var', 'svar', 'd' (the distances), 'w', 'T', 'angle', 'p', 'iter'
+   * and 'conv'.
+   *
+   * Algorithm and conventions:
+   *
+   * Start: the centroid of 'z' (or 'init'), w = 1, T = I (the paper
+   * writes W0 = m^(1/2) I, which breaks its own constraint sum_s w_s^2
+   * = m; I is used). The iteration stops when no coordinate of the
+   * centre, weight or element of T changes by 'tol' (the paper checks
+   * the centre only) or after 'maxit' steps. Repairs as in the paper,
+   * with e = 1e-10 max |z|: for p &lt;= 2, |u_is0| &lt; e enters a_is as e;
+   * for 'p = Inf' a gap of the two largest |u| at most e gives a =
+   * (|u_phi1| + e) / e; a point at the centre has its |u| set to e.
+   * Each iteration is O(n m^2). For 'p = 1' a point on a corner of the
+   * diamond has u_is = 0 on one axis, the repair makes a_is large and
+   * the steps short: tens of thousands of iterations may be needed
+   * (raise 'maxit'). The criterion does not increase from step to step
+   * (Groenen, Mathar and Heiser 1995 for the relaxed update), but the
+   * result is a stationary point from one start: L is not convex and
+   * with 'weight' or 'rotate' several starts ('init') are advised; the
+   * paper used 200. T is orthonormal, so it may be a reflection:
+   * 'angle' (degrees, anticlockwise, [0, 360)) is 'NA' then and for m
+   * != 2. The centre is reported both in the transformed space ('x')
+   * and in the coordinates of 'z' ('center', T W^-1 x).
+   *
+   * References:
+   *
+   * Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms
+   * for inspecting circles, ellipses, squares, rectangles, and rhombi.
+   * _Operations Research_, 53(6), 957-967.
+   * &lt;https://doi.org/10.1287/opre.1050.0253&gt;
+   *
+   * Drezner, Z., Steiner, S. and Wesolowsky, G. O. (2002). On the
+   * circle closest to a set of points. _Computers and Operations
+   * Research_, 29, 637-650.
+   *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. _Journal of Classification_, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
+   * Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of
+   * their Table 1: minimum variance 0.19883320109211).
+   *
+   * See Also:
+   *
+   * Other scaling: 'addcst()', 'amscal()', 'anchv()', 'anomin()',
+   * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
+   * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
+   * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String shpfit(String args) {
+    return Crimlab.jrun("shpfit", args);
+  }
+
+  /**
+   * {@code losord()} of the R package (arguments: R expo? rev?; ? marks an optional one).
+   *
+   * Line-of-sight ordering of object pairs from preference ratings.
+   *
+   * <pre>
+   * Description:
+   *
+   * Rabinowitz's (1976) procedure: from each individual's numerical
+   * rating of each object it ranks the object pairs from most to least
+   * similar in a way consistent with the multidimensional unfolding
+   * model. The result is an ORDERING of the pairs (with ties), not a
+   * set of distances: it is the input of a nonmetric scaling such as
+   * 'nmdsf()' ('nmdsf(f$diss)'), which uses only the order.
+   *
+   * Arguments:
+   *
+   *        R: A p x q matrix of ratings, individuals in rows and
+   *           objects in columns, low values favourable (as in the
+   *           paper).
+   *
+   *     expo: The exponent of DENSE in the adequacy measure (the
+   *           paper's EXPO, 3).
+   *
+   *      rev: 'TRUE' when high values are favourable: each rating is
+   *           then subtracted from the largest rating first.
+   *
+   * Details:
+   *
+   * *Notation* (the paper's). r_ij the response of individual i = 1,
+   * ..., p to object j = 1, ..., q; pairs m = (j, k), j &lt; k, m = 1,
+   * ..., q (q - 1) / 2, in the order of the upper triangle taken column
+   * by column ('pairs').
+   *
+   * *Procedure* (section "Procedure", items 1-9):
+   *
+   *             s*_im = r_ij + r_ik, d*_im = |r_ij - r_ik|;
+   *
+   * S sorts each column of S* increasingly and D each column of D*
+   * decreasingly, so row h is a level, not an individual; B = S + D and
+   * the cumulative matrices
+   *
+   * bhat_gm =
+   * sum_(h &lt;= g) b_hm, shat_gm = sum_(h &lt;= g) s_hm, dhat_gm = sum_(h &lt;= g)
+   * d_hm.
+   *
+   * For each row g of Bhat,
+   *
+   * DISCRIM_g
+   * = (number of distinct bhat_gm - 1) / (q (q - 1) / 2 - 1), DENSE_g = (p -
+   * g) / (p - 1), ADEQU_g = DISCRIM_g DENSE_g^EXPO.
+   *
+   * Rows are examined in turn; when ADEQU has not increased for max(4,
+   * p / 150) rows the search stops and the row g with the largest ADEQU
+   * (the first such row on ties) orders the pairs: the smaller bhat_gm,
+   * the more similar the pair. 'rank' holds the ranks of the pairs
+   * (ties share their average rank), 'diss' the values bhat_gm (any
+   * monotone transform carries the same order). Distinct values are
+   * counted with exact equality.
+   *
+   * *Goodness of fit.* 'rho' is the Spearman correlation of shat_g. and
+   * dhat_g. (average ranks for ties): under the model both order the
+   * pairs alike, with random data they are about uncorrelated.
+   *
+   * *Assumptions and limits.* Ratings follow r_ij = f(d(V_i, C_j)) for
+   * one increasing f (or a few shared ones) and any norm, and the
+   * individuals' ideal points fill the space around the lines through
+   * object pairs (the paper's line-of-sight theorem); then the first
+   * rows of Shat and Dhat order the pairs correctly. Rankings (one
+   * monotone function per individual) are not suitable data; the paper
+   * advises at least six response categories, many individuals (it
+   * targets p &gt; 500), and repeating with a larger 'expo' when the
+   * selected row lies beyond p / 25 (the result reports 'row' for that
+   * check). Rows with missing ratings are refused: drop them first. The
+   * procedure is heuristic beyond its first row, as the paper says; it
+   * yields an ordering, not distances or a configuration.
+   *
+   * Value:
+   *
+   * A list of class 'losord': 'rank' and 'diss' (q x q, zero diagonal),
+   * 'pairs', 'bhat', 'shat', 'dhat' (row 'row' of the cumulative
+   * matrices, per pair), 'row', 'adequ' (ADEQU of each row examined),
+   * 'rho' and 'expo'.
+   *
+   * References:
+   *
+   * Rabinowitz, G. (1976). A procedure for ordering object pairs
+   * consistent with the multidimensional unfolding model.
+   * _Psychometrika_, 41(3), 349-373.
+   * &lt;https://doi.org/10.1007/BF02293560&gt;
+   *
+   * Reproduces Rabinowitz (1976), Table 1 (the cumulative matrix Bhat
+   * of five individuals and three objects).
+   *
+   * See Also:
+   *
+   * Other scaling: 'addcst()', 'amscal()', 'anchv()', 'anomin()',
+   * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
+   * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
+   * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
+   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String losord(String args) {
+    return Crimlab.jrun("losord", args);
+  }
+
+  /**
+   * {@code srf3d()} of the R package (arguments: x y z z2? theta? phi? shade? ltheta? lphi? expand? levels? nlev? floor? px? py? zlim? grid? box?; ? marks an optional one).
+   *
+   * Drawing geometry of a surface seen in perspective.
+   *
+   * <pre>
+   * Description:
+   *
+   * Computes, in the package's C++ core, everything needed to draw the
+   * surface z(x, y) given on a grid as a perspective view with the
+   * contour lines of z on the floor of the box below it, the way the
+   * surface figures of Groenen, Heiser and Meulman (1999) and Van Deun
+   * and Groenen (2005) are drawn. Every binding (R, the command line,
+   * Python) draws these same polygons, segments and labels; 'plot()' of
+   * the result draws them in R.
+   *
+   * Arguments:
+   *
+   *     x, y: Increasing grid values (at least two each).
+   *
+   *        z: A 'length(x)' by 'length(y)' matrix, 'z[i, j]' the height
+   *           at (x[i], y[j]); 'NA' cells are left out.
+   *
+   *       z2: 'NULL' or a second surface over the same grid, drawn with
+   *           the first in one back-to-front order (a majoriser over a
+   *           loss).
+   *
+   * theta, phi: Viewing angles in degrees: the turn about the vertical
+   *           axis and the elevation above the floor (0 to 90).
+   *
+   *    shade: 'TRUE' for grey facets lit from 'ltheta', 'lphi'; 'FALSE'
+   *           for a white wireframe.
+   *
+   * ltheta, lphi: The light, in degrees, turned and raised from the
+   *           direction of the viewer.
+   *
+   *   expand: The height of the box relative to its width.
+   *
+   *   levels: 'NULL' or the contour levels for the floor.
+   *
+   *     nlev: About how many round contour levels when 'levels' is
+   *           'NULL'.
+   *
+   *    floor: How far the floor lies below the lowest value, as a
+   *           fraction of the range of the values (0: at the lowest
+   *           value).
+   *
+   *   px, py: 'NULL' or points marked on the floor (as stars).
+   *
+   *     zlim: 'NULL' or the range of heights of the box; cells with a
+   *           corner outside it are left out (the surface is cut at the
+   *           box).
+   *
+   *     grid: 'TRUE' for dotted grid lines on the back walls and floor.
+   *
+   *      box: 'TRUE' for the whole box; 'FALSE' for the floor and the
+   *           three far vertical edges (the look of Groenen, Heiser and
+   *           Meulman 1999).
+   *
+   * Details:
+   *
+   * *Projection.* With (u, v, w) the box coordinates, u = 2 (x - xmin)
+   * / (xmax - xmin) - 1, v likewise from y and w = e (2 (z - z0) / (z1
+   * - z0) - 1) (e = 'expand', z0 the floor, z1 the top), the page
+   * coordinates are, for theta, phi the angles,
+   *
+   * a = u cos(theta)
+   * - v sin(theta), b = u sin(theta) + v cos(theta), sx = a, sy = w cos(phi)
+   * + b sin(phi)
+   *
+   * (an orthographic view) and the depth is depth = -b cos(phi) + w
+   * sin(phi), larger nearer the viewer.
+   *
+   * *Hidden surfaces.* The grid cells are drawn as quadrilaterals in
+   * increasing order of the mean depth of their corners (the painter's
+   * algorithm), after the floor contours and the back edges of the box
+   * and before the three edges at the nearest top corner, so that the
+   * surface hides what lies behind it. Exact for a surface over a grid
+   * seen from phi &gt; 0 with cells small against its curvature; two
+   * surfaces ('z2') that cross are sorted cell by cell, which can
+   * misorder cells near the crossing.
+   *
+   * *Shading.* With n the normal of a cell (the cross product of its
+   * diagonals) and l the unit light vector, the grey level is 0.2 + 0.8
+   * |n'l| / |n| (1 = white; Lambert's cosine law with an ambient fifth;
+   * the absolute cosine lights both sides of the surface).
+   *
+   * *Contours.* Marching squares on each cell: the crossings of a level
+   * on the four edges by linear interpolation; at a saddle (four
+   * crossings) the pairs are joined by the side of the mean of the four
+   * corners. The levels are 'levels' or about 'nlev' values at 1, 2 or
+   * 5 times a power of 10 within the range of 'z'.
+   *
+   * Value:
+   *
+   * A list of class 'srf3d': 'fx', 'fy' (four page corners per facet,
+   * back to front), 'fs' (grey level per facet), 'fk' (1 or 2: the
+   * surface), 'bx', 'by' (12 box edges, two points each), 'bf' (1 for
+   * an edge drawn over the surface), 'gx', 'gy' (grid segments), 'tx',
+   * 'ty' (tick segments), 'lx', 'ly', 'lab', 'lanc' (tick labels and
+   * their anchor: 0 left, 1 centre, 2 right), 'ttx', 'tty' (places of
+   * the x, y and z titles), 'cx', 'cy', 'cl' (contour segments in data
+   * coordinates and their level), 'ux', 'uy' (the same on the floor, on
+   * the page), 'mx', 'my' (the marked points on the page) and 'lim'
+   * (the page extent).
+   *
+   * References:
+   *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. Journal of Classification, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
+   * Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms
+   * for inspecting circles, ellipses, squares, rectangles, and rhombi.
+   * Operations Research, 53(6), 957-967.
+   * &lt;https://doi.org/10.1287/opre.1050.0253&gt;
+   *
+   * See Also:
+   *
+   * 'smxsrf()', 'shpsrf()', 'plot.srf3d()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String srf3d(String args) {
+    return Crimlab.jrun("srf3d", args);
+  }
+
+  /**
+   * {@code smxsrf()} of the R package (arguments: X D k? j? eps? p? xlim? ylim? ngrid? full? root?; ? marks an optional one).
+   *
+   * Stress as one point moves, with and without distance smoothing.
+   *
+   * <pre>
+   * Description:
+   *
+   * The (smoothed) raw Stress of a configuration as a function of the
+   * location of point 'k', the other points fixed, on a grid: the
+   * surfaces of Groenen, Heiser and Meulman (1999), Figures 1, 2, 4 and
+   * 5. Computed in the C++ core; 'plot()' draws them as perspective
+   * surfaces ('type = "surface"') or contours.
+   *
+   * Arguments:
+   *
+   *        X: An n x 2 configuration.
+   *
+   *        D: The n x n dissimilarities delta_ij.
+   *
+   *        k: The point moved.
+   *
+   *        j: 'NULL', or one other point: only the error term of the
+   *           pair (k, j) (their Figures 1 and 4).
+   *
+   *      eps: Smoothing values eps &gt;= 0, one surface each (0: no
+   *           smoothing).
+   *
+   *        p: The Minkowski exponent q &gt;= 1 ('Inf' allowed).
+   *
+   * xlim, ylim: 'NULL' (the range of 'X' widened by half its width) or
+   *           the grid's range for the two coordinates of point 'k'.
+   *
+   *    ngrid: Grid points per axis (at most 401).
+   *
+   *     full: 'FALSE': the terms of the pairs with 'k' (the part of
+   *           Stress that varies, as the paper plots it); 'TRUE': all
+   *           pairs.
+   *
+   *     root: 'TRUE' for the square root of the sum, sigma itself
+   *           (their Figures 2 and 5 plot sigma(x41, x42), whose square
+   *           is the sum).
+   *
+   * Details:
+   *
+   * *Definition.* With h_e(t) = t^2 / (2 e) + e / 2 for |t| &lt; e and |t|
+   * otherwise (their eq. 5) and the smoothed distance d_ij(X | e) =
+   * (sum_s h_e(x_is - x_js)^q)^(1/q) (eq. 7; max_s for q = Inf; e = 0
+   * the Minkowski distance), the value at (x_k1, x_k2) is
+   *
+   *    sigma_e(x_k1, x_k2) = sum_(j != k) (delta_kj - d_kj(X | e))^2
+   *
+   * (eq. 8 without weights, the terms not involving k dropped), over
+   * one pair with 'j', over all pairs i &lt; j with 'full'; with 'root'
+   * its square root. The paper's example (p. 227): n = 4, x1 = (0, 0),
+   * x2 = (5, 0), x3 = (2, -1), delta_14 = 5, delta_24 = 3, delta_34 =
+   * 2; see the examples.
+   *
+   * *Algorithm.* Direct evaluation on the ng x ng grid, O(ng^2 n) per e
+   * (O(ng^2 n^2) with 'full').
+   *
+   * Value:
+   *
+   * A list of class 'smxsrf': 'x', 'y' (the grid), 'z' (an 'ngrid' by
+   * 'ngrid' by 'length(eps)' array) and 'eps'; the inputs the plot
+   * needs in the attribute in.
+   *
+   * References:
+   *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. Journal of Classification, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
+   * See Also:
+   *
+   * 'smacf()', 'smxcrv()', 'srf3d()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxsrf(String args) {
+    return Crimlab.jrun("smxsrf", args);
+  }
+
+  /**
+   * {@code smxcrv()} of the R package (arguments: eps? gamma? n? lim?; ? marks an optional one).
+   *
+   * The smoothers of the absolute value in distance smoothing.
+   *
+   * <pre>
+   * Description:
+   *
+   * |t|, Pliner's smoother g_e(t) and Huber's h_e(t), and h_gamma(t)
+   * with gamma = .6922 e: the curves of Groenen, Heiser and Meulman
+   * (1999), Figure 3 (computed in the core).
+   *
+   * Arguments:
+   *
+   *      eps: e &gt; 0.
+   *
+   *    gamma: The ratio gamma / e; .692258 by default, the minimiser of
+   *           their eq. 6.
+   *
+   *        n: Points on the curve.
+   *
+   *      lim: The curves are drawn for |t| &lt;= 'lim' * e.
+   *
+   * Details:
+   *
+   * g_e(t) = t^2 (3 e - |t|) / (3 e^2) + e / 3
+   * and h_e(t) = t^2 / (2 e) + e / 2 for |t| &lt; e; both |t| otherwise
+   *
+   * (their eqs. 3 and 5). They choose gamma to minimise tau(gamma) =
+   * integral_0^e (h_gamma(t) - g_e(t))^2 dt (eq. 6), which gives gamma
+   * = .692258 e.
+   *
+   * Value:
+   *
+   * A list of class 'smxcrv': 't', 'abs', 'g', 'h', 'hg' (h_gamma),
+   * 'eps' and 'gamma' (gamma itself).
+   *
+   * References:
+   *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. Journal of Classification, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
+   * See Also:
+   *
+   * 'smxsrf()', 'smacf()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxcrv(String args) {
+    return Crimlab.jrun("smxcrv", args);
+  }
+
+  /**
+   * {@code shpsrf()} of the R package (arguments: z p? T? w? xlim? ylim? ngrid? x0?; ? marks an optional one).
+   *
+   * Variance of l_p distances over the centre, and its majoriser.
+   *
+   * <pre>
+   * Description:
+   *
+   * The loss L(x) / n of 'shpfit()', the variance of the l_p distances
+   * from a centre x to the points, on a grid of centres (Van Deun and
+   * Groenen 2005, Figure 2); with 'x0', also the quadratic majorising
+   * function at the supporting point 'x0' (their Figure 3). Computed in
+   * the core; 'plot()' draws the surfaces.
+   *
+   * Arguments:
+   *
+   *        z: An n x 2 matrix of points.
+   *
+   *        p: The Minkowski exponent p &gt;= 1 ('Inf' allowed).
+   *
+   *     T, w: 'NULL' (identity, weights 1) or the rotation and weights
+   *           of a 'shpfit()' result: the distances are taken between W
+   *           T'z_i and W T'c.
+   *
+   * xlim, ylim: 'NULL' (the range of 'z' widened by a quarter of its
+   *           width) or the range of the grid of centres.
+   *
+   *    ngrid: Grid points per axis (at most 401).
+   *
+   *       x0: 'NULL' or the supporting point of the majoriser.
+   *
+   * Details:
+   *
+   * *Loss.* L(x) = sum_i d_i^2 - (sum_i d_i)^2 / n (their eq. 4), 'z'
+   * the value L / n.
+   *
+   * *Majoriser.* With u_is = x_s - v_is and a_is, b_is the coefficients
+   * of 'shpfit()' at x0 (their eqs. 7-13),
+   *
+   * g(x | x0) = sum a_is u_is^2 - 2 sum u_is b_is + k, k such that
+   * g(x0 | x0) = L(x0),
+   *
+   * and 'z2' is g / n: g &gt;= L everywhere, equal at x0 (the sandwich of
+   * their eq. 5). For p = 2 g(x | x0) = sum d_i^2 - 2 mean(d0) sum_i
+   * u_i'u_i0 / d_i0 + k.
+   *
+   * Value:
+   *
+   * A list of class 'shpsrf': 'x', 'y', 'z' ('ngrid' by 'ngrid') and,
+   * with 'x0', 'z2', 'x0' and 'L0' (L(x0) / n).
+   *
+   * References:
+   *
+   * Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms
+   * for inspecting circles, ellipses, squares, rectangles, and rhombi.
+   * Operations Research, 53(6), 957-967.
+   * &lt;https://doi.org/10.1287/opre.1050.0253&gt;
+   *
+   * See Also:
+   *
+   * 'shpfit()', 'srf3d()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String shpsrf(String args) {
+    return Crimlab.jrun("shpsrf", args);
+  }
+
+  /**
+   * {@code smxcmp()} of the R package (arguments: D ndim? p? nstart? methods? smooth? maxit? seed? upd? relax? btol?; ? marks an optional one).
+   *
+   * Compare distance smoothing, SMACOF and steepest descent over random starts.
+   *
+   * <pre>
+   * Description:
+   *
+   * Runs each method from the same 'nstart' random starts and reports,
+   * per method, the mean, standard deviation and minimum of Kruskal's
+   * stress-1 and how many starts reach the lowest stress found by any
+   * method: the comparison of Groenen, Heiser and Meulman (1999,
+   * section 5; their Tables 1 and 3 and Figures 6-8 have this shape).
+   * Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   *        D: An n x n matrix of dissimilarities.
+   *
+   *     ndim: The dimensionality p of the solution (their p).
+   *
+   *        p: The Minkowski exponent (their q; 'Inf' allowed).
+   *
+   *   nstart: The number of random starts (standard normal
+   *           coordinates).
+   *
+   *  methods: Any of '"smooth"' (distance smoothing), '"smacof"' and
+   *           '"kyst"'.
+   *
+   *   smooth: The number of smoothing steps r_max (20 in the paper).
+   *
+   *    maxit: The most iterations of each fit (1000 in the paper).
+   *
+   *     seed: The seed of the random starts.
+   *
+   * upd, relax: The update of 'smacf()' ('"auto"': their eq. 22 when n
+   *           &gt; 50) and the relaxed update (both used in the paper).
+   *
+   *     btol: A start reaches the lowest stress when its stress-1 is
+   *           within 'btol' of it.
+   *
+   * Details:
+   *
+   * *Stress reported.* For a solution X with distances d_ij
+   * (q-Minkowski), Kruskal's stress-1 at the optimal dilation
+   *
+   * sigma = (1 - (sum
+   * delta d)^2 / (sum d^2 sum delta^2))^(1/2) = (sigma^2(b X) /
+   * eta_delta^2)^(1/2)
+   *
+   * with b = sum delta d / sum d^2 (their p. 238).
+   *
+   * *Methods.* '"smooth"': r_max smoothed fits with e_r = e0 (r_max - r
+   * + 1) / r_max, each stopped after 'maxit' iterations or when
+   * sigma_e^2 / eta^2 changes by less than 1e-6, then the unsmoothed
+   * fit (as 'smacf()' with 'smooth'). '"smacof"': the majorisation of
+   * 'smacf()' for the Minkowski exponent, stopped when sigma^2 / eta^2
+   * changes by less than 1e-8. '"kyst"': steepest descent on sigma^2 of
+   * the line above (the step doubled after a success, halved until the
+   * stress falls), stopped when the ratio of successive values lies in
+   * [.999999, 1]; for the dominance metric with q = 21, as the paper
+   * ran KYST. This is a heuristic in the manner of KYST (Kruskal 1964;
+   * Kruskal, Young and Seery 1977), not that program: its numbers are
+   * not the paper's. Tunnelling and other strategies the paper cites
+   * are not specified there and are not done.
+   *
+   * Value:
+   *
+   * A list of class 'smxcmp': 'methods', 'stress' ('nstart' by
+   * methods), 'mean', 'sd', 'min', 'nbest' (starts within 'btol' of
+   * 'best'), 'box' (5 by methods: whisker ends, quartiles and median,
+   * as 'graphics::boxplot()' draws them), 'best' and 'eps0'.
+   *
+   * References:
+   *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. Journal of Classification, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
+   * Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a
+   * numerical method. Psychometrika, 29(2), 115-129.
+   * &lt;https://doi.org/10.1007/BF02289694&gt;
+   *
+   * See Also:
+   *
+   * 'smacf()', 'smxsim()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxcmp(String args) {
+    return Crimlab.jrun("smxcmp", args);
+  }
+
+  /**
+   * {@code smxsim()} of the R package (arguments: n? ndim? p? err? nstart? nrep? methods? smooth? maxit? seed? upd? relax? btol?; ? marks an optional one).
+   *
+   * Simulation design of distance smoothing against SMACOF and descent.
+   *
+   * <pre>
+   * Description:
+   *
+   * The simulation studies of Groenen, Heiser and Meulman (1999,
+   * sections 5.1 and 5.2): for every number of objects 'n',
+   * dimensionality 'ndim', Minkowski exponent 'p' and error level 'err'
+   * (and 'nrep' configurations each), a configuration is drawn, its
+   * (perturbed) distances are scaled by each method from 'nstart'
+   * random starts ('smxcmp()'), and the stress-1 values are summarised
+   * per cell: the shape of their Tables 1 and 3 and Figures 6-8. Random
+   * numbers come from the package's generator, so the paper's own
+   * random data (not published) are not reproduced and the numbers
+   * differ; the design is theirs.
+   *
+   * Arguments:
+   *
+   * n, ndim, p, err: The design factors: numbers of objects,
+   *           dimensions, Minkowski exponents (their q) and error
+   *           variances e (their 0.15 and 0.30; 0 for error-free data).
+   *
+   * nstart, methods, smooth, maxit, upd, relax, btol: As for
+   *           'smxcmp()'.
+   *
+   *     nrep: Configurations per cell (one in the paper).
+   *
+   *     seed: The seed of the whole design.
+   *
+   * Details:
+   *
+   * *Error-free data* ('err = 0', section 5.1): coordinates uniform on
+   * [0, 1], delta_ij the q-Minkowski distances, so the global minimum
+   * is stress 0; they used n = 10, p = 1, 2, 3, q = 1, 2, 3, 4, 5, Inf
+   * and 100 starts.
+   *
+   * *Error-perturbed data* ('err &gt; 0', section 5.2): points uniform in
+   * the unit ball and
+   *
+   * delta_ij = (sum_s |x_is(e) - x_js(e)|^q)^(1/q), x_is(e) = x_is +
+   * N(0, e)
+   *
+   * (their eq. 15), a new perturbation for each i, j, s; they used n =
+   * 10, 20, p = 2, 3, q = 1, 2, Inf, e = .15, .30.
+   *
+   * Their analysis of variance (Table 2) and the empirical data sets
+   * (Tables 4-6: cola, telecommunication and ethnic-group data, not
+   * printed) are not reproduced.
+   *
+   * Value:
+   *
+   * A list of class 'smxsim': 'cells' (a data frame: 'n', 'ndim', 'p',
+   * 'err', 'rep', 'method', 'mean', 'sd', 'min', 'nbest'), 'box' (5 by
+   * cells: the box-plot statistics of the starts), 'out' and 'outc'
+   * (the starts beyond the whiskers and their row of 'cells') and
+   * 'starts' ('cell', the row of 'cells', and 'stress').
+   *
+   * References:
+   *
+   * Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+   * optimization in least-squares multidimensional scaling by distance
+   * smoothing. Journal of Classification, 16(2), 225-254.
+   * &lt;https://doi.org/10.1007/s003579900055&gt;
+   *
+   * See Also:
+   *
+   * 'smxcmp()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxsim(String args) {
+    return Crimlab.jrun("smxsim", args);
+  }
+
+  /**
+   * {@code losgeo()} of the R package (arguments: V C pair? expo?; ? marks an optional one).
+   *
+   * Line-of-sight geometry of a pair of objects.
+   *
+   * <pre>
+   * Description:
+   *
+   * For ideal points V_i of individuals and objects C_j in the plane,
+   * with ratings r_ij = d(V_i, C_j) (Euclidean), computes in the core
+   * what Rabinowitz (1976, Figures 1-3) draws for a pair (a, b): the
+   * line through C_a and C_b, and per individual the difference |r_ia -
+   * r_ib| and the sum r_ia + r_ib; and 'losord()' of the ratings beside
+   * the true distances of all pairs. 'plot()' draws both.
+   *
+   * Arguments:
+   *
+   *        V: An n x 2 matrix of ideal points.
+   *
+   *        C: A q x 2 matrix of objects.
+   *
+   *     pair: Two rows of 'C'.
+   *
+   *     expo: Passed to 'losord()'.
+   *
+   * Details:
+   *
+   * *Line of sight.* By the triangle inequality |r_ia - r_ib| &lt;= d(C_a,
+   * C_b) &lt;= r_ia + r_ib, the first an equality exactly when V_i lies on
+   * the line through the two objects outside the segment, the second
+   * exactly on the segment (for the Euclidean norm): individuals near
+   * the line "see" the distance of the pair, which is why the largest
+   * differences and smallest sums order the pairs (their line-of-sight
+   * theorem). 'imax' and 'imin' are the individuals attaining the
+   * largest difference and the smallest sum.
+   *
+   * *Order.* 'diss' is 'losord()''s bhat_gm of the ratings ('rev =
+   * FALSE': small is near), 'dtrue' the distances d(C_j, C_k) in the
+   * same pair order, 'rtrue' their Spearman correlation and 'rho'
+   * 'losord()''s goodness of fit.
+   *
+   * Figures 4-6 of the paper (the proof's construction, the three
+   * schematic distributions, the rating thermometer) are diagrams
+   * without data; Figures 7-12 plot the 1968 election study, which the
+   * paper does not print.
+   *
+   * Value:
+   *
+   * A list of class 'losgeo': 'R', 'dif', 'sum', 'dab' (d(C_a, C_b)),
+   * 'imax', 'imin', 'lx', 'ly' (the line's ends), 'dtrue', 'diss',
+   * 'rho', 'rtrue'; the inputs in the attribute in.
+   *
+   * References:
+   *
+   * Rabinowitz, G. (1976). A procedure for ordering object pairs
+   * consistent with the multidimensional unfolding model.
+   * Psychometrika, 41(3), 349-373. &lt;https://doi.org/10.1007/BF02293560&gt;
+   *
+   * See Also:
+   *
+   * 'losord()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String losgeo(String args) {
+    return Crimlab.jrun("losgeo", args);
+  }
+
+  /**
+   * {@code shpnr()} of the R package (arguments: z lim? step? tol? maxit? nstart? rad? seed?; ? marks an optional one).
+   *
+   * Newton-Raphson against majorisation for the best-fitting circle.
+   *
+   * <pre>
+   * Description:
+   *
+   * The comparison of Van Deun and Groenen (2005, section 3) for the
+   * circle fit of 'shpfit()' ('p = 2'): from every start of a grid, the
+   * final value of L / n reached by a Newton-Raphson iteration and by
+   * the majorisation (their Figure 4); from 'nstart' starts uniform on
+   * the disc of radius 'rad' round the optimum, the smallest final
+   * value, the range of the final values and the fewest and most
+   * iterations (their Table 2, without computing times). Computed in
+   * the core.
+   *
+   * Arguments:
+   *
+   *        z: An n x 2 matrix of points.
+   *
+   * lim, step: The grid of starts for both coordinates (theirs: -20 to
+   *           20 by 2).
+   *
+   *      tol: The convergence tolerance: on the change of L for the
+   *           grid, on the move of the centre for the disc starts
+   *           (theirs: 1e-5 each).
+   *
+   *    maxit: The most iterations.
+   *
+   * nstart, rad: The disc starts (theirs: 1000 on radius 1).
+   *
+   *     seed: The seed of the disc starts.
+   *
+   * Details:
+   *
+   * *Newton-Raphson.* With u_i = x - z_i, d_i = |u_i|, S = sum d_i, a =
+   * sum u_i / d_i and Q = sum (I / d_i - u_i u_i' / d_i^3),
+   *
+   * grad L = 2 sum u_i - (2 / n) S a, Hess L
+   * = 2 n I - (2 / n) (a a' + S Q),
+   *
+   * and x &lt;- x - Hess^-1 grad, full steps, no safeguard: a singular
+   * Hessian or a non-finite value gives 'NA' (the gaps of their
+   * figure). Drezner, Steiner and Wesolowsky (2002) apply Newton's
+   * method to the same criterion; the paper does not give their
+   * safeguards, so this is the plain iteration.
+   *
+   * *Majorisation.* x+ = mean_i (z_i + mean(d0) u_i0 / d_i0) (their eq.
+   * 16), the relaxed step 2 x+ - x0 taken when it does not raise L.
+   *
+   * Value:
+   *
+   * A list of class 'shpnr': 'x', 'y' (the grid), 'znr', 'zmaj' (the
+   * final L / n per start), 'table' ('method', 'minfit', 'range',
+   * 'miniter', 'maxiter'), 'center' (the optimum) and 'pts'.
+   *
+   * References:
+   *
+   * Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms
+   * for inspecting circles, ellipses, squares, rectangles, and rhombi.
+   * Operations Research, 53(6), 957-967.
+   * &lt;https://doi.org/10.1287/opre.1050.0253&gt;
+   *
+   * See Also:
+   *
+   * 'shpfit()', 'shpsim()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String shpnr(String args) {
+    return Crimlab.jrun("shpnr", args);
+  }
+
+  /**
+   * {@code shpsim()} of the R package (arguments: n? err? angle? nrep? tol? maxit? seed?; ? marks an optional one).
+   *
+   * Simulation of circle fits to points on an arc.
+   *
+   * <pre>
+   * Description:
+   *
+   * The simulation of Van Deun and Groenen (2005, section 3): for each
+   * number of points 'n', error level 'err' and coverage angle 'angle',
+   * 'nrep' times, 'n' points at angles uniform on [0, a] degrees and
+   * radius 1 + e Z (Z standard normal) round the origin, a start
+   * uniform on the unit disc, the majorisation of 'shpnr()' to 'tol',
+   * and the distance of the centre found to the true centre (0, 0). The
+   * table is the analysis of variance of the log distances with n
+   * random (their Table 3). The paper's random data are not published:
+   * the numbers differ, the design is theirs. The paper does not say
+   * how "radius one plus e" draws the error; a normal radial error with
+   * standard deviation 'err' is assumed.
+   *
+   * Arguments:
+   *
+   * n, err, angle: The design factors (theirs: 3, 4, 6, 10, 20; 0 and
+   *           5%; 90, 180 and 360 degrees).
+   *
+   *     nrep: Replications per cell (theirs: 100).
+   *
+   * tol, maxit: The stopping rule (theirs: the centre moves less than
+   *           1e-5).
+   *
+   *     seed: The seed.
+   *
+   * Details:
+   *
+   * *Analysis of variance.* For y = log(distance) in the balanced e x a
+   * x n design with r replications, the sums of squares of the main
+   * effects and interactions from the cell and margin means, df the
+   * products of (levels - 1), and, with n random and e, a fixed, F_e =
+   * MS_e / MS_exn, F_a = MS_a / MS_axn, F_exa = MS_exa / MS_exaxn, the
+   * others against the residual mean square; the effect size is SS /
+   * SS_total. Their F values match these denominators.
+   *
+   * Value:
+   *
+   * A list of class 'shpsim': 'runs' ('n', 'err', 'angle', 'dist'),
+   * 'cells' and 'box' (box statistics of log10 distance per cell),
+   * 'out' and 'outc' (the values beyond the whiskers and their cell)
+   * and 'table' ('source', 'SS', 'df', 'MS', 'F', 'effect').
+   *
+   * References:
+   *
+   * Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms
+   * for inspecting circles, ellipses, squares, rectangles, and rhombi.
+   * Operations Research, 53(6), 957-967.
+   * &lt;https://doi.org/10.1287/opre.1050.0253&gt;
+   *
+   * See Also:
+   *
+   * 'shpnr()', 'shpfit()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String shpsim(String args) {
+    return Crimlab.jrun("shpsim", args);
   }
 
   /**
@@ -52186,11 +53306,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52282,11 +53402,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52310,10 +53430,6 @@ public final class Fns {
    * profiles, with the inertia of each axis and the contributions of
    * each point (Borg and Groenen 2005, section 24.2; Greenacre 1984).
    * 'plot()' draws the map.
-   *
-   * Arguments:
-   *
-   *        F: A non-negative numeric matrix (a two-way table).
    *
    * Details:
    *
@@ -52371,11 +53487,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52449,12 +53565,14 @@ public final class Fns {
    * section 5 (arc cos distances of the proportions, equal masses)
    * 'webip()' gives the printed weights (1.61, 2.10, 2.23, 1.52, 1.47,
    * 1.31, 0.90, 5.37) and the printed congruence 0.989, but the inertia
-   * shares 58.6&#92; shares are those of the SVD with Dw = diag(w) (54.23&#92;
-   * biplot puts the weights themselves, not their squares, on the
-   * diagonal of Dw, which does not reproduce the fitted distances of
-   * its eq. 2. Masses (equal) and centring (columns, by the masses) are
-   * not the cause: double centring gives the same split. This function
-   * keeps Dw = diag(w^2), so that distances between rows of 'rowp' (all
+   * shares 58.6% and 29.6%, not the printed 54.2% and 37.1%. The
+   * printed shares are those of the SVD with Dw = diag(w) (54.23% and
+   * 37.06% with the estimated weights): the paper's biplot puts the
+   * weights themselves, not their squares, on the diagonal of Dw, which
+   * does not reproduce the fitted distances of its eq. 2. Masses
+   * (equal) and centring (columns, by the masses) are not the cause:
+   * double centring gives the same split. This function keeps Dw =
+   * diag(w^2), so that distances between rows of 'rowp' (all
    * dimensions) are the fitted d_ij(w).
    *
    * *Assumptions.* A constant column is refused (it gets no weight).
@@ -52488,11 +53606,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'smunf()', 'udscl()', 'unfstr()',
-   * 'vecunf()', 'votagr()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'smunf()',
+   * 'udscl()', 'unfstr()', 'vecunf()', 'votagr()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52601,11 +53719,11 @@ public final class Fns {
    * 'asymds()', 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()',
    * 'cjrirt()', 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()',
    * 'dwnom()', 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()',
-   * 'irtem()', 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()',
-   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
-   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
-   * 'scboot()', 'smacf()', 'smunf()', 'udscl()', 'unfstr()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtem()', 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()',
+   * 'mdsfit()', 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()',
+   * 'nomutl()', 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()',
+   * 'procrs()', 'scboot()', 'shpfit()', 'smacf()', 'smunf()',
+   * 'udscl()', 'unfstr()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52739,11 +53857,11 @@ public final class Fns {
    * 'bamscl()', 'bbscal()', 'bmdsf()', 'bunfld()', 'cjrirt()',
    * 'cmdsf()', 'corran()', 'cutlns()', 'dblctr()', 'dwnom()',
    * 'dynirt()', 'gproc()', 'indscl()', 'ipsrec()', 'irtem()',
-   * 'irtlik()', 'irtpst()', 'mdsbt()', 'mdsfit()', 'mlsmu()',
-   * 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()', 'nrmvec()',
-   * 'optcls()', 'ordirt()', 'ordocl()', 'procrs()', 'scboot()',
-   * 'smacf()', 'smunf()', 'udscl()', 'unfstr()', 'vecunf()',
-   * 'votagr()', 'webip()', 'wrdfsh()'
+   * 'irtlik()', 'irtpst()', 'losord()', 'mdsbt()', 'mdsfit()',
+   * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
+   * 'nrmvec()', 'optcls()', 'ordirt()', 'ordocl()', 'procrs()',
+   * 'scboot()', 'shpfit()', 'smacf()', 'smunf()', 'udscl()',
+   * 'unfstr()', 'vecunf()', 'votagr()', 'webip()', 'wrdfsh()'
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -52771,7 +53889,8 @@ public final class Fns {
    * Arguments:
    *
    *        x: The predictors: a numeric matrix (or a data frame of
-   *           numeric columns), no missing values.
+   *           numeric columns), no missing values. For the methods, a
+   *           'ldafit' object.
    *
    *        y: The class of each row: a factor (its levels in their
    *           order), or text, logical or numeric values (sorted).
@@ -52784,8 +53903,6 @@ public final class Fns {
    *
    *     newx: 'NULL', or rows to forecast: a matrix with the columns of
    *           'x'.
-   *
-   * object, x: A 'ldafit' object (for the methods).
    *
    * Value:
    *
@@ -52853,11 +53970,11 @@ public final class Fns {
    *
    * James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). _An
    * Introduction to Statistical Learning with Applications in R_, 2nd
-   * ed. Springer, New York, sec. 4.4.
+   * ed. Springer, New York, ch. 4.
    * &lt;https://doi.org/10.1007/978-1-0716-1418-1&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
-   * of Statistical Learning_, 2nd ed. Springer, New York, sec. 4.3.
+   * of Statistical Learning_, 2nd ed. Springer, New York, ch. 4.
    * &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
    *
    * Fisher, R. A. (1936). The use of multiple measurements in taxonomic
@@ -52888,7 +54005,7 @@ public final class Fns {
    * shares of the classes among them, or their mean outcome. The rows
    * of 'x' themselves are forecast leaving each row out of its own
    * neighbourhood. A baseline for forests and boosting (James et al.
-   * 2021, sec. 2.2.3 and 4.7.6).
+   * 2021, chs. 2 and 4).
    *
    * Arguments:
    *
@@ -52907,6 +54024,12 @@ public final class Fns {
    *
    *     newx: 'NULL', or rows to forecast: a matrix with the columns of
    *           'x'.
+   *
+   *     task: 'NULL' (the default) to take classes for a factor, text
+   *           or logical 'y' and numbers otherwise; '"class"' to take a
+   *           numeric 'y' as class labels (as the command line and
+   *           Python do by default for codes); or '"numeric"' (which
+   *           needs a numeric 'y').
    *
    * Value:
    *
@@ -52944,7 +54067,7 @@ public final class Fns {
    * squares above 1) of the k-th count as tied. The method assumes the
    * outcome changes smoothly with the predictors on the scale used;
    * with many columns the nearest rows are not near (the curse of
-   * dimensionality, Hastie et al. 2009, sec. 2.5). No weighting of
+   * dimensionality, Hastie et al. 2009, ch. 2). No weighting of
    * neighbours by distance, no categorical predictors, no search tree.
    *
    * References:
@@ -52955,8 +54078,9 @@ public final class Fns {
    * &lt;https://doi.org/10.1007/978-1-0716-1418-1&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
-   * of Statistical Learning_, 2nd ed. Springer, New York, sec. 2.3.2
-   * and 13.3. &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
+   * of Statistical Learning_, 2nd ed. Springer, New York, ch. 2, pp.
+   * 9-41, and ch. 13, pp. 459-483.
+   * &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
    *
    * Cover, T. M. and Hart, P. E. (1967). Nearest neighbor pattern
    * classification. _IEEE Transactions on Information Theory_, 13(1),
@@ -52986,7 +54110,7 @@ public final class Fns {
    * predictors are independent within each class: a normal density per
    * class for a numeric column, class-conditional shares (with optional
    * Laplace smoothing) for a categorical one. A baseline for forests
-   * and boosting (James et al. 2021, sec. 4.4.4).
+   * and boosting (James et al. 2021, ch. 4).
    *
    * Arguments:
    *
@@ -53047,11 +54171,11 @@ public final class Fns {
    *
    * James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). _An
    * Introduction to Statistical Learning with Applications in R_, 2nd
-   * ed. Springer, New York, sec. 4.4.4.
+   * ed. Springer, New York, ch. 4.
    * &lt;https://doi.org/10.1007/978-1-0716-1418-1&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
-   * of Statistical Learning_, 2nd ed. Springer, New York, sec. 6.6.3.
+   * of Statistical Learning_, 2nd ed. Springer, New York, ch. 6.
    * &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
    *
    * See Also:
@@ -53095,8 +54219,6 @@ public final class Fns {
    * ntree, seed, ...: The trees, the seed and further arguments of
    *           'rfor()' ('mtry', 'minnode', 'frac', 'repl', 'hon',
    *           'imb', 'w').
-   *
-   * object, x: A 'qrfor' object (for the methods).
    *
    * Value:
    *
@@ -53149,7 +54271,7 @@ public final class Fns {
    * Machine Learning Research_, 7, 983-999.
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, ch. 5.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -53177,14 +54299,15 @@ public final class Fns {
    * penalty), the smoothness of each chosen by generalised
    * cross-validation, for a numeric, binary or count outcome. Returns
    * the effective degrees of freedom of each smooth and their standard
-   * errors, and plots the smooths with their bands (Berk 2016, sec.
-   * 2.6.2; Hastie et al. 2009, ch. 9; James et al. 2021, sec. 7.7).
+   * errors, and plots the smooths with their bands (Berk 2016, ch. 2;
+   * Hastie et al. 2009, ch. 9; James et al. 2021, ch. 7).
    *
    * Arguments:
    *
    *        x: The predictors: a numeric matrix (or data frame of
    *           numeric columns) of at least two rows, no missing values;
-   *           every column gets a smooth.
+   *           every column gets a smooth. For the methods, a 'gamfit'
+   *           object.
    *
    *        y: The outcome: numbers ('"gaussian"'), 0/1 ('"binomial"')
    *           or counts ('"poisson"').
@@ -53201,8 +54324,6 @@ public final class Fns {
    *        w: 'NULL', or prior weights, positive.
    *
    *     newx: 'NULL', or rows to forecast, inside the range of 'x'.
-   *
-   * object, x: A 'gamfit' object (for the methods).
    *
    * Value:
    *
@@ -53289,7 +54410,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1201/9781315370279&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 2.6.2.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
@@ -53354,8 +54475,6 @@ public final class Fns {
    *           'sample.int()' draws after 'set.seed(seed)', so R, the
    *           command line and Python grow the same forest (R's own
    *           stream is not touched).
-   *
-   * object, x: A 'rsfor' object (for the methods).
    *
    * Value:
    *
@@ -53426,7 +54545,7 @@ public final class Fns {
    *
    * LeBlanc, M. and Crowley, J. (1993). Survival trees by goodness of
    * split. _Journal of the American Statistical Association_, 88(422),
-   * 457-467. &lt;https://doi.org/10.1080/01621459.1993.10594332&gt;
+   * 457-467. &lt;https://doi.org/10.1080/01621459.1993.10476296&gt;
    *
    * Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L. and Rosati,
    * R. A. (1982). Evaluating the yield of medical tests. _JAMA_,
@@ -53434,7 +54553,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1001/jama.1982.03320430047030&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, ch. 5.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -53500,8 +54619,6 @@ public final class Fns {
    *           so R, the command line and Python give the same trees
    *           (R's own stream is not touched).
    *
-   * object, x: A 'xgbst' object (for the methods).
-   *
    * Value:
    *
    * An object of class 'xgbst', a list: 'fit' (fitted response: a
@@ -53563,7 +54680,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1201/9780367816377&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, ch. 6.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 6, pp. 259-289.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -53597,7 +54714,8 @@ public final class Fns {
    *
    *        x: The predictors: a numeric matrix (or data frame of
    *           numeric columns), no missing values. Standardise them
-   *           first: the network is not scale-invariant.
+   *           first: the network is not scale-invariant. For the
+   *           methods, a 'dnnfit' object.
    *
    *        y: The outcome: numbers ('"gaussian"'), two classes
    *           ('"binomial"') or classes ('"multinom"').
@@ -53624,8 +54742,6 @@ public final class Fns {
    *           'stats::optim()' (the core's copy of it).
    *
    *     newx: 'NULL', or rows to forecast.
-   *
-   * object, x: A 'dnnfit' object (for the methods).
    *
    * Value:
    *
@@ -53681,7 +54797,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1007/978-1-0716-1418-1&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, ch. 8.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 8, pp. 311-323.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -53731,18 +54847,18 @@ public final class Fns {
    *
    *     newx: 'NULL', or rows to forecast.
    *
-   * object, x: A 'svmkr' object (for the methods).
-   *
    * Value:
    *
    * An object of class 'svmkr', a list: 'class' (forecasts at the rows
    * of 'x'), 'conf', 'pairs' (a data frame of the pairs of classes and,
    * for each, 'nsv', 'rho', 'iter' and 'conv'), 'mdl' (per pair the
    * support vectors and their a_i y_i), 'kernel', 'cost', 'gamma',
-   * 'coef0', 'degree', 'lev', 'port' (the kept model, "crimlab model"
-   * kind '"svmkr"', for 'lrmdl()' and 'lrprd()'); with 'newx', 'pred'.
-   * 'predict()' returns the classes or decision values at 'newx';
-   * 'print()' returns the object invisibly.
+   * 'coef0', 'degree', 'lev', 'nsv', 'svrow', 'ay', 'rho', 'iter',
+   * 'conv' (per pair the support vectors' count and rows, their a_i
+   * y_i, as the command line gives them), 'port' (the kept model,
+   * "crimlab model" kind '"svmkr"', for 'lrmdl()' and 'lrprd()'); with
+   * 'newx', 'pred'. 'predict()' returns the classes or decision values
+   * at 'newx'; 'print()' returns the object invisibly.
    *
    * Kernels and estimator:
    *
@@ -68775,8 +69891,9 @@ public final class Fns {
    * GB, P_{mem} = 0.3725 W/GB, PUE the data-centre overhead and I the
    * carbon intensity of the grid in gCO2e/kWh ('co2int()'). When the
    * CPU's power is unknown ('cpupwrw = NULL') the fallback is
-   * codecarbon's: 50&#92; running time whatever the measured utilisation
-   * (the utilisation is still reported, but not applied).
+   * codecarbon's: 50% of a constant 85 W, that is 42.5 W charged for
+   * the whole running time whatever the measured utilisation (the
+   * utilisation is still reported, but not applied).
    *
    * *Utilisation* is measured, not assumed, in one of two ways. 'usage
    * = "process"' (the default) is this R process's own CPU time,
@@ -68790,8 +69907,9 @@ public final class Fns {
    * assumptions say so. A number between 0 and 1 fixes the utilisation,
    * as the Green Algorithms calculator asks for it. 'loadcur' chooses
    * how power scales with that utilisation: linearly (Green Algorithms)
-   * or along codecarbon's curves, a floor at 10&#92; 0.1 + 0.9 u^3 for a
-   * machine, so a figure can be made comparable with either tool.
+   * or along codecarbon's curves, a floor at 10% of P_{cpu} for a
+   * process and 0.1 + 0.9 u^3 for a machine, so a figure can be made
+   * comparable with either tool.
    *
    * *Other devices* ('devices'): the CPU counters and the model cover
    * the CPU and memory only. The energy of a graphics card or another
@@ -69100,7 +70218,7 @@ public final class Fns {
   }
 
   /**
-   * {@code plotsvg()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term?; ? marks an optional one).
+   * {@code plotsvg()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade?; ? marks an optional one).
    *
    *
    * @param args the named arguments, a JSON object
@@ -69111,7 +70229,7 @@ public final class Fns {
   }
 
   /**
-   * {@code plotpng()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? scale? dpi? file?; ? marks an optional one).
+   * {@code plotpng()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? scale? dpi? file?; ? marks an optional one).
    *
    *
    * @param args the named arguments, a JSON object
@@ -69228,12 +70346,12 @@ public final class Fns {
    * 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit',
    * 'font-size', 'font-weight', 'text-anchor', 'transform',
    * 'clip-path', also inside 'style'; colours #rgb, #rrggbb, 'none',
-   * 'black', 'white', 'grey'; '&lt;style&gt;' sheets of rules whose selectors
+   * 'black', 'white', 'grey'; &lt;style&gt; sheets of rules whose selectors
    * are '*', an element name or '.class' (and lists of them), applied
    * to the elements after the sheet by CSS specificity (attributes,
    * '*', names, classes, then 'style'). Not read: curves (C, Q, S, T,
    * A: the path ends there), gradients, patterns, masks, filters,
-   * images, other CSS selectors and &#64;-rules (a dark-scheme '&#64;media'
+   * images, other CSS selectors and &#64;-rules (a dark-scheme &#64;media
    * block: the light scheme is drawn), fonts (every font family is the
    * stroke font), group opacity as a layer (it multiplies the opacity
    * of each element), kerning. The result is therefore close to, not
@@ -69269,6 +70387,17 @@ public final class Fns {
    */
   public static String svgpng(String args) {
     return Crimlab.jrun("svgpng", args);
+  }
+
+  /**
+   * {@code plotsvg()} of the R package (arguments: plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade?; ? marks an optional one).
+   *
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String plotsvg(String args) {
+    return Crimlab.jrun("plotsvg", args);
   }
 
   /**
@@ -80286,9 +81415,9 @@ public final class Fns {
    * that no analysis touched until the final draft: every case of a
    * random set of judges, a random set of the other cases, and every
    * case of the last six months; the rest was split at random into
-   * training (40&#92; imputation (40&#92; part by the same scheme, reproducibly
-   * from a seed; the clusters can be any decision-makers, courts or
-   * areas.
+   * training (40%), imputation (40%) and test (20%) sets. 'lckbox()'
+   * gives each case its part by the same scheme, reproducibly from a
+   * seed; the clusters can be any decision-makers, courts or areas.
    *
    * Arguments:
    *
@@ -81073,9 +82202,10 @@ public final class Fns {
    * which sum to 1: the part of the gap removed by acting consistently,
    * the further part removed by ordering the decision-makers' own
    * groups by risk, and the rest, which needs a different grouping of
-   * cases. Kleinberg et al. report 25.9&#92; 'nq' bins of equal weight of
-   * m, the weighted mean and standard deviation sqrt(sum w (J - Jbar)^2
-   * / sum w) of J (their Figure A.7).
+   * cases. Kleinberg et al. report 25.9%, 10.5% and 63.6%. 'spread'
+   * gives, in 'nq' bins of equal weight of m, the weighted mean and
+   * standard deviation sqrt(sum w (J - Jbar)^2 / sum w) of J (their
+   * Figure A.7).
    *
    * Variance:
    *
@@ -83412,7 +84542,7 @@ public final class Fns {
    * 'se' is (-l''(theta^))^(-1/2), the observed information, with
    * -l''(theta) = sum_i b_i^2 [x_i / (a_i + b_i theta)^2 + (1 - x_i) /
    * (1 - a_i - b_i theta)^2]; 'NA' when theta^ is 0 or 1. The interval
-   * 'ci' is the likelihood-ratio interval {theta in [0, 1]: 2
+   * 'ci' is the likelihood-ratio interval {theta in &#92;[0, 1&#92;]: 2
    * (l(theta^) - l(theta)) &lt;= qchisq(level, 1)}, its ends found by root
    * finding (tolerance 1e-12), cut at 0 and 1; it is asymptotic (the
    * handbook gives no interval). 'acc' carries no interval.
@@ -91502,7 +92632,7 @@ public final class Fns {
    * &lt;https://doi.org/10.2307/2333203&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, ch. 9.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 9, pp. 325-332.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -92306,7 +93436,9 @@ public final class Fns {
    * floor(u n) + 1 from the uniforms of 'cunif()', n per sample in
    * order), every model refitted; samples where a fit is refused are
    * left out and counted ('fail'). Intervals are normal: theta +/- z
-   * se. With 'reps = 0' no standard error is computed.
+   * se. With 'reps = 0' no standard error is computed. The fits and the
+   * bootstrap are compiled in the C++ core: R and the command line run
+   * the same code.
    *
    * Assumptions:
    *
@@ -92440,7 +93572,8 @@ public final class Fns {
    * that, the treated moments lie outside (or on the edge of) what
    * weights on the controls can reach, and the data are refused. Each
    * step costs O(n0 K^2). 'lam' is reported on the scale of the
-   * original balance functions, l_k / s_k.
+   * original balance functions, l_k / s_k. The iteration is compiled in
+   * the C++ core: R and the command line run the same code.
    *
    * Effect on the treated:
    *
@@ -94037,21 +95170,22 @@ public final class Fns {
    * Assumptions and limits:
    *
    * Resolution: one log-polar step is 180 / na degrees and a factor
-   * (n/2 - 1)^(1 / nr) of scale (0.70 degrees and 3.3&#92; parabolic
-   * refinement usually does better, but errors of half a step remain
-   * possible, more for small or low-texture images. Scales far from 1
-   * (beyond about 2) and large translations lose common content and
-   * fail. The 180-degree choice fails when the pattern itself is
-   * symmetric under a half turn (both peaks then agree). Do not trust a
-   * registration with 'qual' below 0.85: on the synthetic treads of the
-   * tests (aperiodic blobs on bars, 128 pixels) correct registrations
-   * gave 0.91 to 0.97, and registrations against ten unrelated images
-   * carrying the same bars 0.54 to 0.73; 0.85 lies between. A strongly
-   * periodic pattern can align at a wrong period with a high 'qual',
-   * which no threshold detects: compare 'aligned' with 'a'. The images
-   * must show the same surface: partial, smeared or noisy crime-scene
-   * marks lower the peaks. A registration is a step before a
-   * comparison, not evidence of a common source.
+   * (n/2 - 1)^(1 / nr) of scale (0.70 degrees and 3.3% with the
+   * defaults at n = 128); the parabolic refinement usually does better,
+   * but errors of half a step remain possible, more for small or
+   * low-texture images. Scales far from 1 (beyond about 2) and large
+   * translations lose common content and fail. The 180-degree choice
+   * fails when the pattern itself is symmetric under a half turn (both
+   * peaks then agree). Do not trust a registration with 'qual' below
+   * 0.85: on the synthetic treads of the tests (aperiodic blobs on
+   * bars, 128 pixels) correct registrations gave 0.91 to 0.97, and
+   * registrations against ten unrelated images carrying the same bars
+   * 0.54 to 0.73; 0.85 lies between. A strongly periodic pattern can
+   * align at a wrong period with a high 'qual', which no threshold
+   * detects: compare 'aligned' with 'a'. The images must show the same
+   * surface: partial, smeared or noisy crime-scene marks lower the
+   * peaks. A registration is a step before a comparison, not evidence
+   * of a common source.
    *
    * References:
    *
@@ -94164,9 +95298,9 @@ public final class Fns {
    * Deals n rows at random into three disjoint sets: training data to
    * fit a learner, evaluation data to tune it (choose its complexity),
    * and test data, used once, to estimate the error of the forecasts of
-   * the tuned learner (Berk 2016, sec. 1.6.2). Within strata when
-   * 'strata' is given, so that each stratum (for example the outcome
-   * class, or the court) is split in the same shares.
+   * the tuned learner (Berk 2016, ch. 1). Within strata when 'strata'
+   * is given, so that each stratum (for example the outcome class, or
+   * the court) is split in the same shares.
    *
    * Arguments:
    *
@@ -94228,11 +95362,11 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 1.6.2.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 1, pp. 1-53.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
-   * of Statistical Learning_, 2nd ed. Springer, New York, sec. 7.2.
+   * of Statistical Learning_, 2nd ed. Springer, New York, ch. 7.
    * &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
    *
    * See Also:
@@ -94256,9 +95390,9 @@ public final class Fns {
    * Description:
    *
    * Smooths y on one or more predictors by the mean of y over the k
-   * nearest rows (Berk 2016, sec. 2.5.1): a running mean whose window
-   * holds a fixed number of neighbours rather than a fixed width, so
-   * that it widens where the data are sparse.
+   * nearest rows (Berk 2016, ch. 2): a running mean whose window holds
+   * a fixed number of neighbours rather than a fixed width, so that it
+   * widens where the data are sparse.
    *
    * Arguments:
    *
@@ -94328,7 +95462,7 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 2.5.1.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Hastie, T. J. and Tibshirani, R. J. (1990). _Generalized Additive
@@ -94372,9 +95506,9 @@ public final class Fns {
    * Fits y by least squares on an additive regression spline of one or
    * more predictors: piecewise linear ('deg = 1') or cubic ('deg = 3')
    * in each column, with knots at given values or at quantiles (Berk
-   * 2016, secs. 2.2.1-2.2.2). The curve of each predictor bends only at
-   * its knots; the fitted values come with their classical standard
-   * errors and intervals.
+   * 2016, ch. 2). The curve of each predictor bends only at its knots;
+   * the fitted values come with their classical standard errors and
+   * intervals.
    *
    * Arguments:
    *
@@ -94429,7 +95563,7 @@ public final class Fns {
    * Assumptions and what is not done:
    *
    * The intervals assume the additive spline is the true mean function
-   * with independent errors of constant variance: Berk (2016, sec. 2.2)
+   * with independent errors of constant variance: Berk (2016, ch. 2)
    * stresses that with knots chosen by looking at the data they are too
    * narrow and that the fit is then a description, not a model (see
    * 'ssinf()' for inference after selection by sample splitting). No
@@ -94442,11 +95576,11 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, secs. 2.2.1-2.2.2.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
-   * of Statistical Learning_, 2nd ed. Springer, New York, sec. 5.2.
+   * of Statistical Learning_, 2nd ed. Springer, New York, ch. 5.
    * &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
    *
    * See Also:
@@ -94470,12 +95604,12 @@ public final class Fns {
    * <pre>
    * Description:
    *
-   * Smooths a response over two predictors at once (Berk 2016, sec.
-   * 2.6.1): a surface, not a sum of two curves, so the effect of one
-   * predictor may change with the other (offending over age and prior
-   * record; calls for service over the coordinates of a beat). The
-   * thin-plate smoothing spline is the two-dimensional analogue of the
-   * cubic smoothing spline of 'splfit()' ('type = "ss"').
+   * Smooths a response over two predictors at once (Berk 2016, ch. 2):
+   * a surface, not a sum of two curves, so the effect of one predictor
+   * may change with the other (offending over age and prior record;
+   * calls for service over the coordinates of a beat). The thin-plate
+   * smoothing spline is the two-dimensional analogue of the cubic
+   * smoothing spline of 'splfit()' ('type = "ss"').
    *
    * Arguments:
    *
@@ -94553,7 +95687,7 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 2.6.1.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Wahba, G. (1990). _Spline Models for Observational Data_. SIAM,
@@ -94587,7 +95721,7 @@ public final class Fns {
    * Description:
    *
    * Fits y as a smooth function of several predictors by kernel ridge
-   * regression (Berk 2016, sec. 2.9): the predictors are mapped by a
+   * regression (Berk 2016, ch. 2): the predictors are mapped by a
    * kernel into a space of many (for the radial kernel, infinitely
    * many) functions, and a ridge penalty keeps the fit from
    * interpolating. The ANOVA kernel favours sums of low-order
@@ -94637,7 +95771,7 @@ public final class Fns {
    *
    * the penalty being the squared norm of the kernel part in the
    * reproducing-kernel Hilbert space of k (Wahba 1990, ch. 1; Hastie,
-   * Tibshirani and Friedman 2009, sec. 5.8); the intercept is not
+   * Tibshirani and Friedman 2009, ch. 5); the intercept is not
    * penalised. It solves (K + lambda I) alpha + b 1 = y, 1' alpha = 0.
    * The fitted values are yhat = H y with df = tr H = n - lambda tr
    * (Q2' K Q2 + lambda I)^-1, Q2 an orthonormal basis of the vectors
@@ -94665,11 +95799,11 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 2.9.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Hastie, T., Tibshirani, R. and Friedman, J. (2009). _The Elements
-   * of Statistical Learning_, 2nd ed. Springer, New York, sec. 5.8.
+   * of Statistical Learning_, 2nd ed. Springer, New York, ch. 5.
    * &lt;https://doi.org/10.1007/978-0-387-84858-7&gt;
    *
    * Wahba, G. (1990). _Spline Models for Observational Data_. SIAM,
@@ -94702,8 +95836,8 @@ public final class Fns {
    *
    * Chooses predictors by forward stepwise least squares on one random
    * part of the data and tests and estimates the chosen model on the
-   * other part (Berk 2016, sec. 2.8). Intervals and tests computed on
-   * the same data that chose the model are not valid: they ignore the
+   * other part (Berk 2016, ch. 2). Intervals and tests computed on the
+   * same data that chose the model are not valid: they ignore the
    * search, and are too narrow and too often significant. On held-out
    * rows they keep their stated level for the coefficients of the
    * chosen model, because those rows took no part in choosing it. The
@@ -94784,7 +95918,7 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 2.8.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Berk, R., Brown, L., Buja, A., Zhang, K. and Zhao, L. (2013). Valid
@@ -94821,10 +95955,10 @@ public final class Fns {
    * weights come from initial estimates so that large effects are
    * shrunk less, or any penalty factors (0 to keep a predictor
    * unpenalised, for instance prior record in a model that must keep
-   * it). Berk (2016, sec. 2.8 and the penalised fits of ch. 2) treats
-   * the lasso as a selection device whose coefficients are not to be
-   * read as effects; the weights make its selection consistent under
-   * conditions Zou gives.
+   * it). Berk (2016, ch. 2 and its penalised fits) treats the lasso as
+   * a selection device whose coefficients are not to be read as
+   * effects; the weights make its selection consistent under conditions
+   * Zou gives.
    *
    * Arguments:
    *
@@ -94921,7 +96055,7 @@ public final class Fns {
    * &lt;https://doi.org/10.18637/jss.v033.i01&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, ch. 2.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -94945,8 +96079,8 @@ public final class Fns {
    * Description:
    *
    * Fits a numeric response by epsilon-insensitive support vector
-   * regression (Berk 2016, sec. 7.2.4): errors smaller than epsilon
-   * cost nothing, larger ones cost linearly, and the fit is a kernel
+   * regression (Berk 2016, ch. 7): errors smaller than epsilon cost
+   * nothing, larger ones cost linearly, and the fit is a kernel
    * expansion over the rows whose residuals reach the edge of the tube
    * (the support vectors). A robust alternative to least squares for
    * counts of calls, days in custody, response times.
@@ -95021,7 +96155,7 @@ public final class Fns {
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 7.2.4.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 7, pp. 291-310.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Smola, A. J. and Schoelkopf, B. (2004). A tutorial on support
@@ -95080,7 +96214,7 @@ public final class Fns {
    * Description:
    *
    * Fits a numeric response by a sum of products of hinge functions
-   * chosen from the data (Friedman 1991; Berk 2016, sec. 3.14): a
+   * chosen from the data (Friedman 1991; Berk 2016, ch. 3): a
    * piecewise-linear regression whose knots, variables and (with
    * 'degree &gt; 1') interactions are found by a forward search and pruned
    * by generalised cross-validation. A smooth relative of the
@@ -95166,7 +96300,7 @@ public final class Fns {
    * &lt;https://doi.org/10.1214/aos/1176347963&gt;
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 3.14.
+   * Perspective_, 2nd ed. Springer, Cham, ch. 3, pp. 129-186.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * See Also:
@@ -95201,13 +96335,12 @@ public final class Fns {
    * Description:
    *
    * A generational genetic algorithm (Holland 1975; Goldberg 1989),
-   * which Berk (2016, sec. 8.3; section and pages to verify on l14)
-   * describes as a search over a large discrete space. 'gasel()' uses
-   * it for its criminal-justice use there: choosing the predictors of a
-   * forecasting model by cross-validated loss, the whole search in the
-   * compiled code. 'gaopt()' maximises any function 'f' of a binary or
-   * real-coded chromosome, 'f' evaluated in R between the compiled
-   * steps.
+   * which Berk (2016, ch. 8, pp. 311-323) describes as a search over a
+   * large discrete space. 'gasel()' uses it for its criminal-justice
+   * use there: choosing the predictors of a forecasting model by
+   * cross-validated loss, the whole search in the compiled code.
+   * 'gaopt()' maximises any function 'f' of a binary or real-coded
+   * chromosome, 'f' evaluated in R between the compiled steps.
    *
    * Arguments:
    *
@@ -95294,12 +96427,12 @@ public final class Fns {
    * optimistic, being the minimum over the subsets visited: estimate
    * the error of the chosen model on test data ('tvtspl()'); inference
    * on it needs 'ssinf()'. Reinforcement learning, which Berk (2016,
-   * sec. 8.3) discusses only conceptually, is not implemented.
+   * ch. 8) discusses only conceptually, is not implemented.
    *
    * References:
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
-   * Perspective_, 2nd ed. Springer, Cham, sec. 8.3 (pages to verify).
+   * Perspective_, 2nd ed. Springer, Cham, ch. 8, pp. 311-323.
    * &lt;https://doi.org/10.1007/978-3-319-44048-4&gt;
    *
    * Holland, J. H. (1975). _Adaptation in Natural and Artificial
@@ -95318,6 +96451,546 @@ public final class Fns {
    */
   public static String gasel(String args) {
     return Crimlab.jrun("gasel", args);
+  }
+
+  /**
+   * {@code erlcyc()} of the R package (arguments: lam? interp? lbar? ra? mu tgt? plen? rules? lag? mx? pat? cyc? ph? nrec? nint?; ? marks an optional one).
+   *
+   * Staffing for cyclic demand: SIPP and its variants, evaluated exactly.
+   *
+   * <pre>
+   * Description:
+   *
+   * Staffs each planning period of a daily (or any) cycle by the
+   * stationary independent period-by-period rules of Green, Kolesar and
+   * Soares (2001), SIPP Avg, SIPP Max and SIPP Mix and their lagged
+   * forms, and by the simple peak hour (SPHA) and modified offered load
+   * (MOL) rules of Green, Kolesar and Whitt (2007), for an arrival rate
+   * that changes within the periods (a sinusoid, or steps on a grid
+   * finer than the periods), and computes what each staffing achieves
+   * on the time-varying queue: the probability of delay over the cycle,
+   * the paper's reliability measures and the staff-hours.
+   *
+   * Arguments:
+   *
+   *      lam: 'NULL' or the arrival rate on equal cells of the cycle:
+   *           rates from 0 (a step function, or with 'interp =
+   *           "linear"' the rates at the cell starts).
+   *
+   *   interp: '"step"' (the default: 'lam' constant on each cell) or
+   *           '"linear"' ('lam' joined by straight lines, periodic).
+   *
+   * lbar, ra: With 'lam' 'NULL': the mean rate (above 0) and the
+   *           relative amplitude (from 0 to 1) of the sinusoid.
+   *
+   *       mu: The service rate: one number above 0 (per unit of 'cyc').
+   *
+   *      tgt: The target probability of delay: one number in (0, 1).
+   *
+   *     plen: The planning period: one number dividing 'cyc'.
+   *
+   *    rules: 'NULL' (the paper's six: '"savg"', '"smax"', '"smix"',
+   *           '"lavg"', '"lmax"', '"lmix"') or names among those and
+   *           '"spha"', '"lspha"', '"mavg"', '"mmax"'.
+   *
+   *      lag: '"emw"' (the default), '"mu"' or the lag: one number.
+   *
+   *       mx: '"grid"' (the default) or '"exact"': the largest rate of
+   *           a window over the record points or exactly.
+   *
+   *      pat: 'NULL' or the mean patience (Erlang A): one number above
+   *           0.
+   *
+   *      cyc: The cycle length: one number above 0 (24).
+   *
+   *       ph: The shift of the sinusoid: one number (0).
+   *
+   *     nrec: The record points of the cycle: one whole number (288).
+   *
+   *     nint: The intervals of the error count: one whole number (48).
+   *
+   * Value:
+   *
+   * A list of class 'erlcyc': 'tab' (a row per rule: 'rule', 'lab',
+   * 'avg', 'wavg', 'pmax', 'pimax', 'nab', 'n110', 'rel', 'shrs',
+   * 'pab', 'cycles', 'ptop'); 'stf' (a row per rule and period: 'rule',
+   * 'per', 't0', 'leff' the effective rate, 's'); 'curve' (a row per
+   * rule and record point: 'rule', 't', 'pd', 'lq' the mean queue E(N -
+   * s)+, 'en' the mean number in system); 'rate' ('t', 'lam', 'fit' the
+   * sinusoid nearest it); 'win'; 'kind' ('"sin"' or '"grid"'); 'ncell'
+   * (the cells of 'lam', 0 for the sinusoid); 'lbar', 'ra', 'ph',
+   * 'cyc', 'mu', 'th', 'tgt', 'plen', 'lag' (the lag used), 'lagby',
+   * 'mx', 'nrec', 'nint'.
+   *
+   * Setting and notation:
+   *
+   * Cycle of length T ('cyc', 24 hours by default), Poisson arrivals at
+   * the periodic rate lam(t), exponential service at rate mu, and with
+   * 'pat' exponential patience of mean 'pat' (abandonment rate theta =
+   * 1 /'pat', the Mt/M/st+M model). The rate is either the sinusoid of
+   * Green, Kolesar and Soares (2001, equation 1), written with the
+   * relative amplitude RA = A / lbar and a shift ph,
+   *
+   *        lam(t) = lbar (1 + RA sin(w (t - ph))), w = 2 pi / T,
+   *
+   * ('lbar', 'ra', 'ph'; their A is 'ra * lbar', their phase is ph =
+   * 0), or a step function 'lam' with ng equal cells over the cycle,
+   * lam(t) = lam_j on [j T / ng, (j + 1) T / ng), so that rates given
+   * per planning period are the special case ng = T / plen; with
+   * 'interp = "linear"' the values are taken at the cell starts and
+   * joined by straight lines, lam(t_j + u) = lam_j + (lam_{j+1} -
+   * lam_j) u / D (lam_ng = lam_0), a smooth reading of counts by
+   * half-hour. The cycle is cut into J = T / plen planning periods I_i
+   * = [(i - 1) plen, i plen) ('plen' must divide 'cyc'), each staffed
+   * with s_i servers. The paper's tau, the target probability of delay,
+   * is 'tgt'; their PP is 'plen'; their rho = lbar / mu.
+   *
+   * Rules:
+   *
+   * Each rule turns the rate over a window into an effective rate
+   * lam~_i, and s_i is the least number with C(s, lam~_i / mu) &lt;= tau,
+   * C the Erlang C probability of delay (with 'pat', the Erlang A
+   * probability that all servers are busy), searched upwards from
+   * floor(lam~_i / mu) + 1 (from 1 with 'pat') as the paper's
+   * "iterative version of the Erlang delay equation" (with 'pat', a
+   * number s with s mu &lt; lam whose queue would need more than 1e6
+   * states to settle is taken as always busy). With W_i = I_i (no lag)
+   * or W_i = I_i - L (lagged):
+   *
+   * '"savg"', '"lavg"'
+   *           SIPP Avg and Lag Avg: lam~_i = (1 / plen) integral over
+   *           W_i of lam(u) du (exact: closed form for the sinusoid).
+   *
+   * '"smax"', '"lmax"'
+   *           SIPP Max and Lag Max: the largest rate in W_i. With 'mx =
+   *           "grid"' (the default) the largest of the rates at the
+   *           record points a, a + T / n, ... before the window's end
+   *           (n = 'nrec', the paper's 5-minute points); 'mx = "exact"'
+   *           the supremum.
+   *
+   * '"smix"', '"lmix"'
+   *           SIPP Mix and Lag Mix: the average when the rate is
+   *           strictly increasing over W_i, the maximum otherwise
+   *           (paper, section 3.2; for steps: more than one cell met
+   *           and their values strictly increasing).
+   *
+   * '"spha"', '"lspha"'
+   *           The simple peak hour approximation and its lagged form
+   *           for long staffing intervals (Green, Kolesar and Whitt
+   *           2007, sections 3.2 and 4.1): staff to the peak rate in
+   *           the interval, the same computation as '"smax"' and
+   *           '"lmax"'.
+   *
+   * '"mavg"', '"mmax"'
+   *           The modified offered load (2007, section 4.3, equation
+   *           4.14): the average and the largest over I_i of lamMOL(t)
+   *           = mu m(t), m the infinite-server mean of 'erlinf()'.
+   *
+   * The lag (paper, equation 4, from Eick, Massey and Whitt 1993) is
+   *
+   *               L = acot(mu / w) / w = atan(w / mu) / w
+   *
+   * ('lag = "emw"'), or their approximation L = 1 / mu ('lag = "mu"',
+   * Green and Kolesar 1998), or a number.
+   *
+   * Evaluation:
+   *
+   * With p_n(t) the probability of n in the system and s(t) = s_i on
+   * I_i, the Kolmogorov forward equations (paper, equation 2, here with
+   * abandonment)
+   *
+   *   p_n' = lam(t) p_{n-1} + d_{n+1} p_{n+1} - (lam(t) + d_n) p_n, d_n =
+   *   min(n, s(t)) mu + (n - s(t))+ theta,
+   *
+   * on the states 0, ..., N, N = ceiling(max s_i + a* + 10 sqrt(a* + 1)
+   * + 20), a* = max lam(t) / mu, no arrival admitted at N (the largest
+   * p_N(t) seen is 'ptop' in 'tab'), are integrated by the classical
+   * fourth-order Runge-Kutta method with lam(t) evaluated at the stage
+   * times, between breakpoints (period starts, record points and the
+   * cells of a step rate), each gap cut into equal steps h with 2 h
+   * (max lam + max s mu + N theta) &lt;= 1 (inside the method's region of
+   * stability). From an empty system the cycle is repeated until the
+   * state at the start of a cycle changes by less than 1e-10 in every
+   * probability (at most 200 cycles), the periodic steady state the
+   * paper studies; one more cycle is then run and recorded. This is the
+   * one engine of the package's time-varying queues: 'erlstf()' with
+   * 'tv = TRUE', 'erlcmp()' and 'erltr()' run it with the rate constant
+   * in each period, so where the rates are steps their numbers are the
+   * same. The probability of delay is (paper, equation 3)
+   *
+   *                  pD(t) = 1 - sum_{n &lt; s(t)} p_n(t),
+   *
+   * recorded at t_j = j T / n, j = 0, ..., n - 1, n = 'nrec' (288:
+   * every 5 minutes of a day), at a period start with the new staffing.
+   *
+   * Measures:
+   *
+   * As the paper's section 1, step (iv), for each rule ('tab'): 'avg'
+   * the mean of the n values pD(t_j); 'wavg' their mean weighted by
+   * lam(t_j), the share of arrivals delayed (the paper's "24-hour
+   * average" is not defined more closely: both are given); 'pmax' the
+   * largest pD(t_j); with the cycle cut into 'nint' intervals (48
+   * half-hours) and pbar_k the mean of the n /'nint' values in interval
+   * k: 'pimax' max pbar_k, 'nab' the number of k with pbar_k &gt; tau,
+   * 'n110' the number with pbar_k &gt; 1.1 tau; 'rel' is 'n110 == 0', the
+   * paper's reliability; 'shrs' the staff-hours plen sum s_i; 'pab'
+   * (with 'pat') the share of arrivals abandoning, sum theta E(N - s)+
+   * / sum lam. 'win' is the code of the paper's Table 9 when the six
+   * rules 'savg' to 'lmix' are all asked for: among the rules with
+   * 'n110 == 0' the one with the fewest staff-hours, ties broken in the
+   * order SIPP Avg, SIPP Max, Lag Avg, Lag Max, SIPP Mix, Lag Mix; 4
+   * SIPP Avg, 5 SIPP Max, 6 SIPP Mix, 7 Lag Avg, 8 Lag Max, 9 Lag Mix,
+   * 0 when none is reliable.
+   *
+   * Assumptions and limits:
+   *
+   * Poisson arrivals, exponential service (and patience), first come
+   * first served, staffing changed only at period starts, servers that
+   * finish service when the staffing drops (the death rate is min(n,
+   * s(t)) mu, as in the paper's equation 2), the periodic regime of a
+   * system that runs without end (not a day that starts empty). For a
+   * step 'lam' the nearest sinusoid ('rate$fit', and 'ra', 'ph': mean
+   * lbar, amplitude and shift from the first Fourier coefficients, RA
+   * capped at 1) is returned for the comparison of the paper's figure
+   * 4. Not done: general service or patience distributions, the paper's
+   * quarter-hour and hourly variants of the error count (use 'nint'),
+   * schedules of shifts ('shmin()'). The paper's numerical solver is
+   * not described beyond its reference (Green, Kolesar and Svoronos
+   * 1991): its printed values are reproduced to the rounding in some
+   * cases and differ by a few hundredths in others (see the vignette
+   * 'queues-and-staffing').
+   *
+   * Errors: no rate, or both 'lam' and 'lbar'; 'ra' outside [0, 1]; a
+   * negative rate; 'plen' that does not divide 'cyc'; 'nrec' not a
+   * multiple of the periods and of 'nint'; a rule not among those
+   * above; no number of servers up to 1e6 meeting the target; more than
+   * 2e5 states.
+   *
+   * References:
+   *
+   * Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the
+   * SIPP approach for staffing service systems that have cyclic
+   * demands. _Operations Research_, 49(4), 549-564.
+   * &lt;https://doi.org/10.1287/opre.49.4.549.11228&gt; (equations 1 to 4,
+   * sections 1 to 4, figures 1 to 6, tables 1 to 9).
+   *
+   * Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
+   * time-varying demand when setting staffing requirements for a
+   * service system. _Production and Operations Management_, 16(1),
+   * 13-39. &lt;https://doi.org/10.1111/j.1937-5956.2007.tb00164.x&gt;
+   * (sections 3.2, 4.1, 4.3, 4.4).
+   *
+   * Eick, S. G., Massey, W. A. and Whitt, W. (1993).  Mt/G/infinity
+   * queues with sinusoidal arrival rates. _Management Science_, 39(2),
+   * 241-252. &lt;https://doi.org/10.1287/mnsc.39.2.241&gt;
+   *
+   * Green, L. V. and Kolesar, P. J. (1998). A note on approximating
+   * peak congestion in Mt/G/infinity queues with sinusoidal arrivals.
+   * _Management Science_, 44(11, part 2), S137-S144.
+   * &lt;https://doi.org/10.1287/mnsc.44.11.s137&gt; (the lag 1 / mu).
+   *
+   * Green, L., Kolesar, P. and Svoronos, A. (1991). Some effects of
+   * nonstationarity on multiserver Markovian queueing systems.
+   * _Operations Research_, 39(3), 502-511.
+   * &lt;https://doi.org/10.1287/opre.39.3.502&gt;
+   *
+   * See Also:
+   *
+   * 'erlinf()' for the infinite-server load, 'erlrel()' for the paper's
+   * grids of scenarios, 'erlisa()' for iterative staffing, 'erlstf()'
+   * for rates constant within periods.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String erlcyc(String args) {
+    return Crimlab.jrun("erlcyc", args);
+  }
+
+  /**
+   * {@code erlinf()} of the R package (arguments: lam? interp? lbar? ra? mu cyc? ph? n?; ? marks an optional one).
+   *
+   * The infinite-server offered load of a periodic arrival rate.
+   *
+   * <pre>
+   * Description:
+   *
+   * The mean number m(t) of busy servers of the Mt/M/infinity queue in
+   * its periodic regime, exactly: for the sinusoid in closed form, with
+   * its lag and damping, and for a step rate cell by cell; beside the
+   * pointwise stationary load lam(t) / mu and the lagged one lam(t - 1
+   * / mu) / mu (Green, Kolesar and Whitt 2007, figures 4 and 5).
+   *
+   * Arguments:
+   *
+   *      lam: 'NULL' or the arrival rate on equal cells of the cycle:
+   *           rates from 0 (a step function, or with 'interp =
+   *           "linear"' the rates at the cell starts).
+   *
+   *   interp: '"step"' (the default: 'lam' constant on each cell) or
+   *           '"linear"' ('lam' joined by straight lines, periodic).
+   *
+   * lbar, ra: With 'lam' 'NULL': the mean rate (above 0) and the
+   *           relative amplitude (from 0 to 1) of the sinusoid.
+   *
+   *       mu: The service rate: one number above 0 (per unit of 'cyc').
+   *
+   *      cyc: The cycle length: one number above 0 (24).
+   *
+   *       ph: The shift of the sinusoid: one number (0).
+   *
+   *        n: The points of the cycle: one whole number from 2.
+   *
+   * Value:
+   *
+   * A list of class 'erlinf': 'curve' ('t', 'lam', 'm', 'psa', 'lpsa'),
+   * 'kind', 'lag' and 'damp' ('NA' for steps), 'mbar' (the mean load
+   * lbar / mu), 'tpk', 'mpk', 'mu', 'cyc'.
+   *
+   * Setting and notation:
+   *
+   * As 'erlcyc()': rate lam(t) of period T, exponential service at rate
+   * mu. The mean solves (Eick, Massey and Whitt 1993, corollary 4;
+   * Green, Kolesar and Whitt 2007, equation 4.12)
+   *
+   *                      m'(t) = lam(t) - mu m(t).
+   *
+   * Closed forms:
+   *
+   * For lam(t) = lbar (1 + RA sin(w (t - ph))) the periodic solution is
+   * (2007, equation 4.5, with gamma = w / mu)
+   *
+   * m(t) = (lbar / mu)(1 + RA / (1 + gamma^2) (sin w(t - ph) -
+   *   gamma cos w(t - ph))) = (lbar / mu)(1 + RA d sin w(t - ph - L)),
+   *
+   * damping d = mu / sqrt(mu^2 + w^2) ('damp') and lag L = atan(w / mu)
+   * / w ('lag', Green, Kolesar and Soares 2001, equation 4). For steps
+   * lam_j on cells of length D, within cell j m(t_j + u) = lam_j / mu +
+   * (m_j - lam_j / mu) exp(-mu u) (for linear cells of slope b_j: m = A
+   * + B u + (m_j - A) exp(-mu u), B = b / mu, A = (lam_j - B) / mu),
+   * and the periodic m_0 = M / (1 - exp(-mu T)), M the value after one
+   * cycle from 0. 'tpk' and 'mpk' are the time and value of the peak of
+   * m (exact for the sinusoid, on the 'n' points for steps). Not done:
+   * general service times (the 2007 equation 4.1 with a service
+   * distribution G).
+   *
+   * References:
+   *
+   * Eick, S. G., Massey, W. A. and Whitt, W. (1993).  Mt/G/infinity
+   * queues with sinusoidal arrival rates. _Management Science_, 39(2),
+   * 241-252. &lt;https://doi.org/10.1287/mnsc.39.2.241&gt;
+   *
+   * Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
+   * time-varying demand when setting staffing requirements for a
+   * service system. _Production and Operations Management_, 16(1),
+   * 13-39. &lt;https://doi.org/10.1111/j.1937-5956.2007.tb00164.x&gt;
+   * (section 4.1).
+   *
+   * See Also:
+   *
+   * 'erlcyc()' (the MOL rules use this load).
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String erlinf(String args) {
+    return Crimlab.jrun("erlinf", args);
+  }
+
+  /**
+   * {@code erlrel()} of the R package (arguments: mu rho ra? plen? tgt? rules? lag? mx? cyc? nrec? nint?; ? marks an optional one).
+   *
+   * Reliability of the staffing rules over a grid of cyclic scenarios.
+   *
+   * <pre>
+   * Description:
+   *
+   * The experiment of Green, Kolesar and Soares (2001): every scenario
+   * of a grid of relative amplitudes, planning periods, targets, sizes
+   * rho and service rates (the sinusoid of 'erlcyc()' with lbar = rho
+   * mu) staffed by each rule and evaluated exactly; printed in the
+   * layouts of the paper's tables.
+   *
+   * Arguments:
+   *
+   *  mu, rho: The service rates and the sizes rho = lbar / mu: numbers
+   *           above 0.
+   *
+   * ra, plen, tgt: The relative amplitudes (in (0, 1]), planning
+   *           periods and targets (in (0, 1)) of the grid.
+   *
+   *    rules: 'NULL' (the paper's six: '"savg"', '"smax"', '"smix"',
+   *           '"lavg"', '"lmax"', '"lmix"') or names among those and
+   *           '"spha"', '"lspha"', '"mavg"', '"mmax"'.
+   *
+   *      lag: '"emw"' (the default), '"mu"' or the lag: one number.
+   *
+   *       mx: '"grid"' (the default) or '"exact"': the largest rate of
+   *           a window over the record points or exactly.
+   *
+   *      cyc: The cycle length: one number above 0 (24).
+   *
+   *     nrec: The record points of the cycle: one whole number (288).
+   *
+   *     nint: The intervals of the error count: one whole number (48).
+   *
+   * Value:
+   *
+   * A list of class 'erlrel': 'tab' (a row per scenario and rule: 'ra',
+   * 'plen', 'tgt', 'rho', 'mu', 'rule', 'n110', 'nab', 'avg', 'wavg',
+   * 'pmax', 'pimax', 'shrs'), 'win' (a row per scenario, 'win' the code
+   * or -1 without the six rules), 'main' ('rule', 'par', 'val', 'n',
+   * 'nun'), 'two' ('rule', 'p1', 'v1', 'p2', 'v2', 'n', 'nun'), 'cyc'.
+   *
+   * Tables:
+   *
+   * 'print(x, what = "n110")' gives, for one rule, the number of
+   * intervals above 110 per cent of the target (the paper's Tables 2, 6
+   * and 7: rows RA, PP, tau; columns rho, then mu); 'what = "win"' the
+   * codes of the winning rule (Table 9, see 'erlcyc()'); 'what =
+   * "meas"' the four measures of the paper's Table 5 (24-hour average,
+   * largest at the record points, largest interval mean, intervals
+   * above 110 per cent; rows mu, columns rho) for the first RA, PP and
+   * tau. 'summary()' gives the counts of unreliable scenarios ('n110 &gt;
+   * 0') by each parameter (Table 3: 'main', with the total and the per
+   * cent) and by pairs (Table 4: 'two'). Table 1 is the grid itself.
+   *
+   * Cost:
+   *
+   * One 'erlcyc()' evaluation per scenario and rule; the paper's 1,296
+   * scenarios times six rules take hours, the work growing with rho
+   * (states) times rho mu (steps). The call refuses more than 1e5
+   * scenario-rules and can be interrupted.
+   *
+   * References:
+   *
+   * Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the
+   * SIPP approach for staffing service systems that have cyclic
+   * demands. _Operations Research_, 49(4), 549-564.
+   * &lt;https://doi.org/10.1287/opre.49.4.549.11228&gt; (tables 1 to 7 and
+   * 9).
+   *
+   * See Also:
+   *
+   * 'erlcyc()'.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String erlrel(String args) {
+    return Crimlab.jrun("erlrel", args);
+  }
+
+  /**
+   * {@code erlisa()} of the R package (arguments: lam? interp? lbar? ra? mu tgt? plen? pat? cyc? ph? nrec? nint? maxit? tol?; ? marks an optional one).
+   *
+   * Iterative staffing for a time-varying queue, evaluated exactly.
+   *
+   * <pre>
+   * Description:
+   *
+   * The iterative staffing algorithm (ISA) of Feldman, Mandelbaum,
+   * Massey and Whitt (2008) as Green, Kolesar and Whitt (2007, section
+   * 4.4) state it, for the Mt/M/st+M queue (without 'pat', Mt/M/st),
+   * with the exact distribution of the number in system from the
+   * Kolmogorov equations of 'erlcyc()' in place of the simulation the
+   * algorithm was proposed with (the papers allow any evaluation of the
+   * distribution; for this Markov model the exact one removes the
+   * estimation error).
+   *
+   * Arguments:
+   *
+   *      lam: 'NULL' or the arrival rate on equal cells of the cycle:
+   *           rates from 0 (a step function, or with 'interp =
+   *           "linear"' the rates at the cell starts).
+   *
+   *   interp: '"step"' (the default: 'lam' constant on each cell) or
+   *           '"linear"' ('lam' joined by straight lines, periodic).
+   *
+   * lbar, ra: With 'lam' 'NULL': the mean rate (above 0) and the
+   *           relative amplitude (from 0 to 1) of the sinusoid.
+   *
+   *       mu: The service rate: one number above 0 (per unit of 'cyc').
+   *
+   *      tgt: The target alpha: one number in (0, 1).
+   *
+   *     plen: The planning period of 'per': one number dividing 'cyc'.
+   *
+   *      pat: 'NULL' or the mean patience (Erlang A): one number above
+   *           0.
+   *
+   *      cyc: The cycle length: one number above 0 (24).
+   *
+   *       ph: The shift of the sinusoid: one number (0).
+   *
+   *     nrec: The record points of the cycle: one whole number (288).
+   *
+   *     nint: The intervals of the error count: one whole number (48).
+   *
+   *    maxit: The most iterations: one whole number from 1 (50).
+   *
+   *      tol: The largest change that stops: one whole number from 0.
+   *
+   * Value:
+   *
+   * A list of class 'erlisa': 'curve' ('t', 'lam', 's', 'pd', 'lq'),
+   * 'per' ('t0', 'cp'), 'it', 'conv', 'shrs', 'avg', 'pmax', 'pimax',
+   * 'n110', 'tgt', 'mu', 'th', 'cyc', 'plen', 'ptop'.
+   *
+   * Algorithm:
+   *
+   * The cycle is cut into the 'nrec' cells of the record points t_j;
+   * the staffing is constant on each. Start: s_0 = N, the truncation
+   * level (N = ceiling(a* + 10 sqrt(a* + 1) + 20), a* = max lam / mu):
+   * no one waits, the infinite-server system of iteration 0. Given s_n,
+   * the periodic regime of the queue gives the law of Q_n(t_j), and
+   * (2007, equation 4.15)
+   *
+   *      s_{n+1}(t_j) = min { s &gt;= 1 : P(Q_n(t_j) &gt;= s) &lt;= alpha }.
+   *
+   * Stop when max |s_{n+1} - s_n| &lt;= 'tol' (0: no change, the default;
+   * the 2007 text suggests "at most a single agent") or after 'maxit'
+   * iterations ('conv' 'FALSE'). The result's 'pd' is P(Q(t_j) &gt;=
+   * s(t_j)) under the final staffing: the check the papers call
+   * self-validating. 'per$cp' gives the largest s(t_j) in each planning
+   * period 'plen' (a convenience: ISA ignores staffing intervals).
+   * Measures 'avg', 'pmax', 'pimax', 'n110' and 'shrs' as 'erlcyc()'.
+   *
+   * Assumptions and limits:
+   *
+   * Those of 'erlcyc()'. Feldman et al. prove convergence for the
+   * Mt/M/st+M model; without abandonment the iteration may stop at
+   * 'maxit'. Feldman et al. simulate a day from a given start; here the
+   * periodic regime of an endless cycle is used, as Green, Kolesar and
+   * Soares (2001) do. Not done: non-exponential service or patience
+   * (that needs the simulation).
+   *
+   * References:
+   *
+   * Feldman, Z., Mandelbaum, A., Massey, W. A. and Whitt, W. (2008).
+   * Staffing of time-varying queues to achieve time-stable performance.
+   * _Management Science_, 54(2), 324-338.
+   * &lt;https://doi.org/10.1287/mnsc.1070.0821&gt;
+   *
+   * Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
+   * time-varying demand when setting staffing requirements for a
+   * service system. _Production and Operations Management_, 16(1),
+   * 13-39. &lt;https://doi.org/10.1111/j.1937-5956.2007.tb00164.x&gt;
+   * (section 4.4).
+   *
+   * See Also:
+   *
+   * 'erlcyc()'.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String erlisa(String args) {
+    return Crimlab.jrun("erlisa", args);
   }
 
   /**
@@ -96734,7 +98407,7 @@ public final class Fns {
    *
    * Matteson, D. S. and James, N. A. (2014). A nonparametric approach
    * for multiple change point analysis of multivariate data. _Journal
-   * of the American Statistical Association_ 109, 334-345.
+   * of the American Statistical Association_ 109(505), 334-345.
    * &lt;https://doi.org/10.1080/01621459.2013.849605&gt;
    *
    * Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via
@@ -96983,22 +98656,25 @@ public final class Fns {
    * Variance:
    *
    * The covariance of the estimates is the inverse of the numerical
-   * Hessian of n_a / 2 log(S / n_a) (central differences), the
-   * large-sample result for conditional least squares; 'z' and 'p' are
-   * the Wald statistics against 0 (normal). Forecasts given future
-   * inputs 'xnew' continue the effect recursion and the ARIMA noise
-   * with future a = 0; their standard errors are s sqrt(sum_(j&lt;h)
-   * psi_j^2) with psi the weights of theta(B) / (phi(B) nabla^d) (input
-   * coefficients taken as known).
+   * Hessian of n_a / 2 log(S / n_a) (central second differences, steps
+   * 1e-4 max(1, |z_j|); all 'NA' when it is singular), the large-sample
+   * result for conditional least squares; 'z' and 'p' are the Wald
+   * statistics against 0 (normal). Forecasts given future inputs 'xnew'
+   * continue the effect recursion and the ARIMA noise with future a =
+   * 0; their standard errors are s sqrt(sum_(j&lt;h) psi_j^2) with psi the
+   * weights of theta(B) / (phi(B) nabla^d) (input coefficients taken as
+   * known).
    *
    * Algorithm:
    *
    * Starting values: omega_k0 and mu from least squares of nabla^d y_t
-   * on the differenced delayed inputs, every other parameter 0. The
-   * Nelder-Mead search of 'hwfc()' (tolerance 10^{-10}, at most 5000
-   * evaluations) minimises n_a / 2 log(S / n_a) over the raw
-   * parameters; stationarity and invertibility are not imposed (check
-   * the estimates). O(n k) per evaluation.
+   * on the differenced delayed inputs (the normal equations; all 0 when
+   * they are singular), every other parameter 0. The Nelder-Mead search
+   * of 'hwfc()' (tolerance 10^{-10}, at most 5000 evaluations)
+   * minimises n_a / 2 log(S / n_a) over the raw parameters;
+   * stationarity and invertibility are not imposed (check the
+   * estimates). O(n k) per evaluation. The fit is compiled in the C++
+   * core: R and the command line run the same code.
    *
    * Assumptions:
    *
@@ -97024,11 +98700,12 @@ public final class Fns {
    * Box, G. E. P., Jenkins, G. M. and Reinsel, G. C. (2008). _Time
    * Series Analysis: Forecasting and Control_, 4th ed. Wiley, Hoboken.
    * Chapters 11-13 (transfer function models, their fitting,
-   * intervention analysis).
+   * intervention analysis). ISBN 978-0-470-27284-8.
+   * &lt;https://doi.org/10.1002/9781118619193&gt;
    *
    * Box, G. E. P. and Tiao, G. C. (1975). Intervention analysis with
    * applications to economic and environmental problems. _Journal of
-   * the American Statistical Association_ 70, 70-79.
+   * the American Statistical Association_ 70(349), 70-79.
    * &lt;https://doi.org/10.1080/01621459.1975.10480264&gt;
    *
    * See Also:

@@ -1006,9 +1006,10 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
 
     which sum to 1: the part of the gap removed by acting consistently, the further
     part removed by ordering the decision-makers' own groups by risk, and the rest,
-    which needs a different grouping of cases. Kleinberg et al. report 25.9\\ ``nq``
-    bins of equal weight of :math:`m`, the weighted mean and standard deviation
-    :math:`\sqrt{\sum w (\hat J - \bar J)^2 / \sum w}` of :math:`\hat J` (their Figure A.7).
+    which needs a different grouping of cases. Kleinberg et al. report 25.9%, 10.5% and
+    63.6%. ``spread`` gives, in ``nq`` bins of equal weight of :math:`m`, the weighted
+    mean and standard deviation :math:`\sqrt{\sum w (\hat J - \bar J)^2 / \sum w}` of
+    :math:`\hat J` (their Figure A.7).
 
     **Variance**
 

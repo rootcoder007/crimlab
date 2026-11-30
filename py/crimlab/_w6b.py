@@ -809,7 +809,8 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
     in order), every model refitted; samples where a fit is refused are left out and
     counted (``fail``). Intervals are normal:
     :math:`\hat\theta \pm z_{1 - \alpha/2}\, \mathrm{se}`. With ``reps = 0`` no standard error
-    is computed.
+    is computed. The fits and the bootstrap are compiled in the C++ core: R and the
+    command line run the same code.
 
     **Assumptions**
 
@@ -947,7 +948,8 @@ def ebwt(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float 
     ``tol`` (the imbalance in standard deviations); after ``maxit`` steps without that,
     the treated moments lie outside (or on the edge of) what weights on the controls
     can reach, and the data are refused. Each step costs :math:`O(n_0 K^2)`. ``lam`` is
-    reported on the scale of the original balance functions, :math:`\lambda_k / s_k`.
+    reported on the scale of the original balance functions, :math:`\lambda_k / s_k`. The
+    iteration is compiled in the C++ core: R and the command line run the same code.
 
     **Effect on the treated**
 

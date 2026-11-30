@@ -3211,7 +3211,7 @@ one of a penalised fit for `"ps"`, whose intervals hold their level on average o
 degrees of freedom. A P-spline is not defined outside the range of `x`; a natural spline
 goes on as a straight line.
 
-`"ss"`: the exact cubic smoothing spline (Berk 2016, sec. 2.4; Reinsch 1967; Green and
+`"ss"`: the exact cubic smoothing spline (Berk 2016, ch. 2; Reinsch 1967; Green and
 Silverman 1994, chs. 2-3), the minimiser over all twice differentiable \\\(f\\\) of
 
 \$\$\\sum\_i \(y\_i \- f\(x\_i\)\)\^2 \+ \\lambda \\int f\'\'\(t\)\^2 \\\, dt\,\$\$
@@ -3292,15 +3292,16 @@ Wood, S. N. (2017). *Generalized Additive Models: An Introduction with R*, 2nd e
 and Hall/CRC. <https://doi.org/10.1201/9781315370279>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, secs. 2.2-2.4. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
-Reinsch, C. H. (1967). Smoothing by spline functions. *Numerische Mathematik*, 10, 177-183.
+Reinsch, C. H. (1967). Smoothing by spline functions. *Numerische Mathematik*, 10(3),
+177-183. <https://doi.org/10.1007/BF02162161>
 
 Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression and Generalized Linear
 Models*. Chapman and Hall, London.
 
 Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with spline functions.
-*Numerische Mathematik*, 47, 99-106.
+*Numerische Mathematik*, 47(1), 99-106. <https://doi.org/10.1007/BF01389878>
 
 Wahba, G. (1983). Bayesian "confidence intervals" for the cross-validated smoothing spline.
 *Journal of the Royal Statistical Society, Series B*, 45(1), 133-150.
@@ -7194,8 +7195,9 @@ Paternity index.
 The weight of the DNA evidence that an alleged father is the father of a child, against an
 unrelated man, locus by locus and overall. With the mother's genotype the index uses the
 allele the child must have received from the father; without it the index is the
-parent-child `kinidx()`. There is no allowance for mutation, so one inconsistent locus
-gives an index of 0. See `proof("patidx")`.
+parent-child `kinidx()`. Without `mu` there is no allowance for mutation, so one
+inconsistent locus gives an index of 0; with `mu` such a locus gets the index of a single
+mutation (below). See `proof("patidx")`.
 
 ### Arguments
 
@@ -7203,6 +7205,9 @@ gives an index of 0. See `proof("patidx")`.
 - `freq`: The population frequencies of the child's alleles, same shape.
 - `mother`: `NULL`, or the mother's genotype in the same form. When all the tables have row names, their rows are matched to `child` by locus name; otherwise by position.
 - `theta`: The coancestry coefficient: one number from 0 up to, not including, 1 (0, the default, ignores population structure).
+- `mu`: `NULL` for no mutation, or the paternal mutation rate per locus (one value, or one per locus).
+- `mum`: The maternal mutation rate per locus (0: maternal mutation not considered).
+- `steps`: The shares \\\(s\_1\, s\_2\, \\dots\\\) of mutations of one, two, ... repeat steps (the book's example: 0.9 for single steps).
 
 ### Value
 
@@ -7237,6 +7242,41 @@ follows; the row with mother \\\(uv\\\), child \\\(uu\\\) and alleged father \\\
 prints \\\(\\pi\_v\\\) where the derivation, and its value \\\(1\/\(2 p\_u\)\\\) at
 \\\(\\theta \= 0\\\), give \\\(\\pi\_u\\\). Without the mother, `theta` goes to `kinidx()`.
 
+**Mutation.** With `mu` (and the mother typed), at a locus where the trio is inconsistent
+(\\\(X \= 0\\\)) the numerator counts every way with exactly one mutation, either the
+alleged father's allele \\\(h\\\) becoming the child's paternal allele \\\(y\\\) or the
+mother's \\\(g\\\) becoming the child's maternal one, while the denominator keeps its
+no-mutation value (Buckleton, Bright and Taylor 2016, ch. 11, "Mutation", pp. 386-390):
+
+\$\$X \= \\tfrac14 \\sum\_\{g \\in M\} \\sum\_\{h \\in F\} \\big\[1\(g \= c\_1\)
+\\mu\^P\_\{h \\to c\_2\} \+ 1\(h \= c\_1\) \\mu\^M\_\{g \\to c\_2\}\\big\] \+ \(c\_1
+\\leftrightarrow c\_2\)\,\$\$
+
+each term only when the allele changes (the swap is not repeated for a homozygous child).
+Double mutations and the \\\(\(1 \- \\mu\)\\\) factors are left out, as the book does ("a
+lot to complexity" for "very little to accuracy", p. 387); at consistent loci the index is
+the one without mutation. The transition probabilities follow the book's advice when
+allele-specific rates are unavailable (p. 390): the locus rate times the share of mutations
+of that step size, half of it each way,
+
+\$\$\\mu\_\{x \\to y\} \= \\mu \\\, s\_k \/ 2\, \\quad k \= \|x \- y\|\,\$\$
+
+with \\\(s\_k\\\) = `steps[k]` (\\\(k\\\) a whole number of repeats up to `length(steps)`;
+0 otherwise, so a microvariant change has no mutation route), \\\(\\mu\\\) = `mu` for the
+father and `mum` for the mother. For mother \\\(A\_M A\_M\\\), alleged father \\\(A\_1
+A\_2\\\) and child \\\(A\_M A\_P\\\) this is the book's
+
+\$\$\\mathrm\{PI\} \\approx \\frac\{\\mu\^P\_\{A\_1 \\to A\_P\} \+ \\mu\^P\_\{A\_2 \\to
+A\_P\}\}\{2 p\_\{A\_P\}\}\$\$
+
+(p. 388), and for mother \\\(ab\\\), child \\\(ac\\\), alleged father \\\(aa\\\) its
+\\\(\(\\mu\^M\_\{a \\to c\} \+ \\mu\^M\_\{b \\to c\} \+ \\mu\^P\_\{a \\to c\}\) \/ p\_c\\\)
+(p. 388, after Dawid et al.). The book's description of the uniform, proportional,
+decreasing and stepwise-stationary models of Dawid et al. gives no formulas, so they are
+not offered. Alleles must be repeat numbers when `mu` is given; `mu` with `theta` above 0
+is refused (the book's formulas have no coancestry), and so is `mu` without the mother. The
+first edition of the book (2005) was not available to check; the citation is to the second.
+
 Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at marker D7S820
 (likelihood ratio 3.01, which this function reproduces); Weir (2021, ch. 12, Table 12.4)
 gives the paternity index for structured populations, with \\\(\\theta\\\).
@@ -7270,6 +7310,10 @@ Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistic
 Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca Raton. ISBN
 978-1-138-29540-7.
+
+Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016). *Forensic DNA Evidence
+Interpretation*, 2nd ed. CRC Press, Boca Raton. Chapter 11, Parentage testing: "Mutation",
+pp. 386-390. ISBN 978-1-4822-5892-9 (eBook).
 @@ clrsmp
 Clearance-rate decomposition and Simpson's paradox.
 
@@ -14062,7 +14106,7 @@ and reads it back.
 
 ### Variance of a prediction (ijv = TRUE)
 
-The infinitesimal jackknife of Wager, Hastie and Efron (2014), as Berk (2016, sec. 5.12)
+The infinitesimal jackknife of Wager, Hastie and Efron (2014), as Berk (2016, ch. 5)
 presents inference for forests. With \\\(N\_\{bi\}\\\) the times row \\\(i\\\) is in the
 bag of tree \\\(b\\\) (replayed from the forest's own draws), \\\(t\_b\(x\)\\\) the tree's
 prediction and \\\(B\\\) = `ntree`,
@@ -14109,7 +14153,7 @@ jackknife and the infinitesimal jackknife. *Journal of Machine Learning Research
 1625-1651.
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 5.12. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 5, pp. 205-258. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
 Springer, Cham. <https://doi.org/10.1007/978-3-030-02272-3>
@@ -14452,7 +14496,7 @@ With \\\(\\ell\_b\(i\)\\\) the leaf of tree \\\(b\\\) that row \\\(i\\\) of `x` 
 1\\\{\\ell\_b\(i\) \= \\ell\_b\(j\)\\\}\}\{\\sum\_b 1\\\{c\_\{bi\} \= c\_\{bj\} \=
 0\\\}\}\$\$
 
-over the trees that left both rows out of their bag (Breiman 2001; Berk 2016, sec. 5.8;
+over the trees that left both rows out of their bag (Breiman 2001; Berk 2016, ch. 5;
 `randomForest`'s `oob.prox`), 0 for a pair never out together, and \\\(P\_\{ii\} \= 1\\\).
 Gini importance: for a split node \\\(t\\\) with children \\\(t\_L\, t\_R\\\), \\\(W\_t\\\)
 the number of bag draws that reach it (each row counted \\\(c\_\{bi\}\\\) times, as the
@@ -14499,7 +14543,7 @@ variable importance measures: illustrations, sources and a solution. *BMC Bioinf
 8, 25. <https://doi.org/10.1186/1471-2105-8-25>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 5.8. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 5, pp. 205-258. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random sampling with a reservoir.
 *Information Processing Letters*, 97(5), 181-185.
@@ -14616,12 +14660,12 @@ the ratio wanted. `type = "class"` forecasts class 1 when \\\(F \> 0\\\).
 
 ### Discrete AdaBoost.M1 (fam = "adam1")
 
-The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016, sec. 6.2; Hastie,
-Tibshirani and Friedman 2009, Algorithm 10.1), not its exponential-loss gradient form
-above. With \\\(K \\ge 2\\\) classes, weights \\\(v\_i \= w\_i \/ \\sum w\\\); for \\\(m \=
-1\, \\dots\, M\\\) (`ntree`): grow a classification tree \\\(G\_m\\\) on the weights
-\\\(v\\\) (weighted Gini, depth at most `nsplit`, at least `minnode` rows in a leaf, the
-leaf forecasting its class of largest weight), \\\(err\_m \= \\sum\_i v\_i I\(y\_i \\ne
+The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016, ch. 6; Hastie,
+Tibshirani and Friedman 2009, ch. 10), not its exponential-loss gradient form above. With
+\\\(K \\ge 2\\\) classes, weights \\\(v\_i \= w\_i \/ \\sum w\\\); for \\\(m \= 1\,
+\\dots\, M\\\) (`ntree`): grow a classification tree \\\(G\_m\\\) on the weights \\\(v\\\)
+(weighted Gini, depth at most `nsplit`, at least `minnode` rows in a leaf, the leaf
+forecasting its class of largest weight), \\\(err\_m \= \\sum\_i v\_i I\(y\_i \\ne
 G\_m\(x\_i\)\)\\\), \\\(\\alpha\_m \= \\log\(\(1 \- err\_m\)\/err\_m\)\\\), then \\\(v\_i
 \\leftarrow v\_i e\^\{\\alpha\_m I\(y\_i \\ne G\_m\(x\_i\)\)\}\\\), renormalised. The
 forecast is \\\(\\arg\\max\_k \\sum\_m \\alpha\_m I\(G\_m\(x\) \= k\)\\\) (ties: the first
@@ -14669,7 +14713,7 @@ learning and an application to boosting. *Journal of Computer and System Science
 119-139. <https://doi.org/10.1006/jcss.1997.1504>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 6.2. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 6, pp. 259-289. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *The
 Annals of Statistics*, 29(5), 1189-1232. <https://doi.org/10.1214/aos/1013203451>
@@ -16656,7 +16700,8 @@ Nelder-Mead on \\\(\(\\log\\sigma\, \\xi\)\\\) or \\\(\(\\mu\, \\log\\sigma\, \\
 \\\(\\xi\_0 \= 0\.1\\\) (GPD) or the Gumbel moment estimates and \\\(\\xi\_0 \= 0\.1\\\)
 (GEV), stopping when the simplex's function values agree to \\\(10\^\{\-12\}\(1 \+
 \|\\ell\|\)\\\) or after 4000 iterations (`conv` is then `FALSE`); infeasible points have
-\\\(\-\\ell \= \\infty\\\). The same algorithm runs in every language.
+\\\(\-\\ell \= \\infty\\\). The fit is compiled in the C++ core: R and the command line run
+the same code.
 
 ### Assumptions
 
@@ -16761,18 +16806,18 @@ compares \\\(\\sum\_i P\(y\_i \= 0\)\\\) with the zeros observed. AIC \\\(\= \-2
 
 ### Algorithm
 
-BFGS (`stats::optim()`, relative tolerance \\\(10\^\{\-12\}\\\), at most `maxit` steps)
-from \\\(\\beta \= \(\\log\\bar y\, 0\, \\dots\)\\\) (less the mean log exposure),
-\\\(\\gamma \= 0\\\), \\\(\\log\\theta \= 0\\\); the C++ mirror uses the package's BFGS
-with the same start and score, so the two agree to the optimiser's tolerance (about
-\\\(10\^\{\-6\}\\\)), not to rounding. `conv` is `FALSE` when the steps ran out. Cost
-\\\(O\(n q\)\\\) per evaluation. Points with \\\(\|\\log \\theta\| \\ge 230\\\) are outside
-the domain. For \\\(\\theta \> 10\^3 \\max\(y\_i\, 1\)\\\) the differences
-\\\(\\log\\Gamma\(y \+ \\theta\) \- \\log\\Gamma\(\\theta\)\\\) and \\\(\\psi\(y \+
-\\theta\) \- \\psi\(\\theta\)\\\) are taken from \\\(\\sum\_\{j\<y\}\\log\(\\theta \+
-j\)\\\) and \\\(\\sum\_\{j\<y\} 1\/\(\\theta \+ j\)\\\) expanded in \\\(j\/\\theta\\\) to
-\\\(\\theta\^\{\-3\}\\\) (error below \\\(y\(y\/\\theta\)\^4\\\)), as the direct
-differences lose their digits there.
+The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a backtracking
+line search; R and the command line run the same compiled fit, so they agree to rounding),
+until the largest score element is below \\\(10\^\{\-8\}\(1 \+ \|\\ell\|\)\\\) or `maxit`
+steps, from \\\(\\beta \= \(\\log\\bar y\, 0\, \\dots\)\\\) (less the mean log exposure),
+\\\(\\gamma \= 0\\\), \\\(\\log\\theta \= 0\\\). `conv` is `FALSE` when the steps ran out;
+`iter` counts the steps. Cost \\\(O\(n q\)\\\) per evaluation. Points with \\\(\|\\log
+\\theta\| \\ge 230\\\) are outside the domain. For \\\(\\theta \> 10\^3 \\max\(y\_i\,
+1\)\\\) the differences \\\(\\log\\Gamma\(y \+ \\theta\) \- \\log\\Gamma\(\\theta\)\\\) and
+\\\(\\psi\(y \+ \\theta\) \- \\psi\(\\theta\)\\\) are taken from
+\\\(\\sum\_\{j\<y\}\\log\(\\theta \+ j\)\\\) and \\\(\\sum\_\{j\<y\} 1\/\(\\theta \+
+j\)\\\) expanded in \\\(j\/\\theta\\\) to \\\(\\theta\^\{\-3\}\\\) (error below
+\\\(y\(y\/\\theta\)\^4\\\)), as the direct differences lose their digits there.
 
 ### Assumptions and cautions
 
@@ -16869,11 +16914,12 @@ unit, \\\(K \= 64 \\cdot 2\^j\\\) the smallest such that every unit has \\\(K \-
 \\mu\_i\\\) and its last term below \\\(e\^\{\-40\}\\\) of its largest; the terms then
 decrease with ratios below \\\(r \= \(\\mu\_i\/K\)\^\{\\nu\_i\}\\\), so the omitted tail is
 below \\\(e\^\{\-40\}\/\(1 \- r\)\\\) of the largest term. More than 131072 terms is
-refused. BFGS (`stats::optim()`, relative tolerance \\\(10\^\{\-12\}\\\), at most `maxit`
-steps) from \\\(\\beta \= \(\\log\\bar y \- \\overline\{\\log E\}\, 0\, \\dots\)\\\),
-\\\(\\gamma \= 0\\\) (the Poisson). The C++ mirror uses the package BFGS from the same
-start: agreement to the optimiser's tolerance (about \\\(10\^\{\-6\}\\\)). `conv` is
-`FALSE` when the steps ran out.
+refused. The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a
+backtracking line search; R and the command line run the same compiled fit, so they agree
+to rounding), until the largest score element is below \\\(10\^\{\-8\}\(1 \+
+\|\\ell\|\)\\\) or `maxit` steps, from \\\(\\beta \= \(\\log\\bar y \- \\overline\{\\log
+E\}\, 0\, \\dots\)\\\), \\\(\\gamma \= 0\\\) (the Poisson). `conv` is `FALSE` when the
+steps ran out; `iter` counts the steps.
 
 ### Assumptions
 
@@ -16970,22 +17016,23 @@ transformed back. AIC \\\(\= \-2\\ell \+ 2q\\\), BIC \\\(\= \-2\\ell \+ q\\log n
 
 ### Algorithm
 
-BFGS (`stats::optim()`, relative tolerance \\\(10\^\{\-12\}\\\), at most `maxit` steps)
-from `nstart` starts, the best log-likelihood kept. Start 1: units ranked by
+The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a backtracking
+line search; R and the command line run the same compiled fit, so they agree to rounding),
+until the largest score element is below \\\(10\^\{\-8\}\(1 \+ \|\\ell\|\)\\\) or `maxit`
+steps, from `nstart` starts, the best log-likelihood kept. Start 1: units ranked by
 \\\(y\_i\/E\_i\\\) (ties in input order) and cut into \\\(K\\\) groups of equal size;
 \\\(\\beta\_k\\\)'s intercept the log of group \\\(k\\\)'s rate \\\(\\sum y\/\\sum E\\\)
 (floored at 0.1), slopes 0, \\\(\\theta\_k \= 1\\\), equal weights. Starts 2 to `nstart`:
 the same intercepts plus standard normal draws and weight logits \\\(a\_k\\\) of half a
-standard normal draw, from R's generator after `set.seed(seed)` (the C++ mirror draws the
-same numbers with the package generator). The mixture likelihood has local maxima: `starts`
-shows the log-likelihood each start reached, and the print method how many came within 0.01
-of the best; few such starts mean an unstable fit (raise `nstart`, reconsider \\\(K\\\)).
-The component labels are resolved by ordering the components by intercept. Lord et al.
-(2021) give the model, not an estimation algorithm (Park and Lord 2009 fit it by Gibbs
-sampling); EM would reach the same maxima. The C++ mirror uses the package BFGS: agreement
-to the optimiser's tolerance. `conv` is `FALSE` when the steps of the best start ran out
-\\\(\\theta\_k \< 10\^\{\-100\}\\\) is outside the domain; large \\\(\\theta\_k\\\) are
-computed as in `zicnt()`.
+standard normal draw, the numbers R draws after `set.seed(seed)` (drawn by the core's copy
+of R's generator; the random-number state of the R session is not touched). The mixture
+likelihood has local maxima: `starts` shows the log-likelihood each start reached, and the
+print method how many came within 0.01 of the best; few such starts mean an unstable fit
+(raise `nstart`, reconsider \\\(K\\\)). The component labels are resolved by ordering the
+components by intercept. Lord et al. (2021) give the model, not an estimation algorithm
+(Park and Lord 2009 fit it by Gibbs sampling); EM would reach the same maxima. `conv` is
+`FALSE` when the steps of the best start ran out \\\(\\theta\_k \< 10\^\{\-100\}\\\) is
+outside the domain; large \\\(\\theta\_k\\\) are computed as in `zicnt()`.
 
 ### Assumptions
 
@@ -17093,11 +17140,13 @@ on `df` = the number of \\\(\\lambda\\\)s.
 
 ### Algorithm
 
-BFGS (`stats::optim()`, relative tolerance \\\(10\^\{\-12\}\\\), at most `maxit` steps):
-the multinomial logit from \\\(\\beta \= 0\\\), then the nested model from its estimate and
-\\\(\\lambda \= 1\\\). Inclusive values and \\\(\\log\\sum\_h e\^\{\\lambda\_h
-I\_\{ih\}\}\\\) as log-sum-exp. The C++ mirror uses the package BFGS from the same starts:
-agreement to the optimiser's tolerance. `conv` is `FALSE` when the steps ran out.
+The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a backtracking
+line search; R and the command line run the same compiled fit, so they agree to rounding),
+until the largest score element is below \\\(10\^\{\-8\}\(1 \+ \|\\ell\|\)\\\) or `maxit`
+steps: the multinomial logit from \\\(\\beta \= 0\\\), then the nested model from its
+estimate and \\\(\\lambda \= 1\\\). Inclusive values and \\\(\\log\\sum\_h e\^\{\\lambda\_h
+I\_\{ih\}\}\\\) as log-sum-exp. `conv` is `FALSE` when the steps ran out; `iter` counts the
+steps of the second fit (of the first when there is no free \\\(\\lambda\\\)).
 
 ### Assumptions
 
@@ -17121,8 +17170,8 @@ McFadden, D. (1981). Econometric models of probabilistic choice. In Manski, C. a
 McFadden, D. (eds.), *Structural Analysis of Discrete Data with Econometric Applications*.
 MIT Press, Cambridge, MA, pp. 198-272.
 
-Train, K. E. (2009). *Discrete Choice Methods with Simulation*, 2nd ed. Cambridge
-University Press. Chapter 4 (nested logit).
+Train, K. E. (2003). *Discrete Choice Methods with Simulation*. Cambridge University Press,
+Cambridge. ISBN 0-521-81696-3. Section 4.2 (nested logit), pp. 81-90.
 @@ mxlgt
 Mixed (random-parameters) logit for an unordered outcome.
 
@@ -17198,12 +17247,13 @@ Halton draws (Bhat 2001): dimension \\\(d\\\) (the random coefficients in the or
 \\\(\\vartheta\\\)) uses the radical-inverse sequence in the \\\(d\\\)-th prime base, its
 first 10 elements discarded, unit \\\(i\\\) taking the elements \\\(\(i \- 1\)R \+ 1\,
 \\dots\, iR\\\) of what remains; \\\(z \= \\Phi\^\{\-1\}\(u\)\\\). The draws are fixed for
-the whole fit. BFGS (`stats::optim()`, relative tolerance \\\(10\^\{\-12\}\\\), at most
-`maxit` steps): the multinomial logit first (`llmnl`), then the mixed model from its
-estimate with every \\\(\\sigma \= 0\.1\\\) (at \\\(\\sigma \= 0\\\) the score in
-\\\(\\sigma\\\) vanishes by symmetry). Cost \\\(O\(nRJp\)\\\) per evaluation. The C++
-mirror uses the same draws and the package BFGS: agreement to the optimiser's tolerance.
-`conv` is `FALSE` when the steps ran out.
+the whole fit. The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with
+a backtracking line search; R and the command line run the same compiled fit, so they agree
+to rounding), until the largest score element is below \\\(10\^\{\-8\}\(1 \+
+\|\\ell\|\)\\\) or `maxit` steps: the multinomial logit first (`llmnl`), then the mixed
+model from its estimate with every \\\(\\sigma \= 0\.1\\\) (at \\\(\\sigma \= 0\\\) the
+score in \\\(\\sigma\\\) vanishes by symmetry). Cost \\\(O\(nRJp\)\\\) per evaluation.
+`conv` is `FALSE` when the steps of the mixed fit ran out; `iter` counts them.
 
 ### Assumptions
 
@@ -17236,8 +17286,9 @@ Milton, J. C., Shankar, V. N. and Mannering, F. L. (2008). Highway accident seve
 the mixed logit model: an exploratory empirical analysis. *Accident Analysis and
 Prevention*, 40(1), 260-266. doi:10.1016/j.aap.2007.06.006.
 
-Train, K. E. (2009). *Discrete Choice Methods with Simulation*, 2nd ed. Cambridge
-University Press. Chapters 6 and 9 (mixed logit, Halton draws).
+Train, K. E. (2003). *Discrete Choice Methods with Simulation*. Cambridge University Press,
+Cambridge. ISBN 0-521-81696-3. Chapter 6 (mixed logit), pp. 138-154; sections 9.3.3-9.3.5
+(Halton draws), pp. 224-238.
 @@ grprr
 Rates and proportions by group: ratios and differences.
 
@@ -26206,8 +26257,8 @@ analytic one should not be trusted alone.
 
 A list of class `exprspplr` with `ate` (the full-sample estimate), `seana` (the estimator's
 standard error), `seboot` (the standard deviation of the replicates), `cilobs` and `ciupbs`
-(the 95\\ number of successful resamples) and `method` (the estimator's method with `" +
-percentile bootstrap"`).
+(the 95% percentile interval), `nboot` (the number of successful resamples) and `method`
+(the estimator's method with `" + percentile bootstrap"`).
 
 In environmental criminology the exposure is a pollutant or heat and the outcome a count of
 offences or victimisations by place and period, with the neighbourhood's population and
@@ -26239,10 +26290,10 @@ Each resample draws `nrow(data)` rows with replacement and calls `estr(resample,
 confs)`; a resample on which the estimator fails is skipped, and the run stops if fewer
 than 10 succeed. With the built-in estimator the rows of a resample with a missing value
 are then left out (so resamples differ in size), and a resample with fewer than ten
-complete rows is skipped. The interval is the 2.5\\ `seboot` their standard deviation.
-Resampling uses R's generator seeded with `rstate` and restores R's own random stream
-afterwards. The cost is `nboot + 1` estimator calls; the built-in estimator runs in the
-compiled core.
+complete rows is skipped. The interval is the 2.5% and 97.5% type-7 quantiles of the
+replicate estimates, and `seboot` their standard deviation. Resampling uses R's generator
+seeded with `rstate` and restores R's own random stream afterwards. The cost is `nboot + 1`
+estimator calls; the built-in estimator runs in the compiled core.
 
 Refusals: column names that are not strings, an `nboot` that is not a single non-negative
 whole number, an estimator that is not a function, and the estimator's own errors on the
@@ -26369,7 +26420,8 @@ non-missing rows; `NA` on the missing row).
 
 Two percentage columns, because both questions get asked and conflating them is how
 missingness gets hidden: `pct` is the share of ALL rows, `pctvalid` the share of rows where
-the value is present. When a column is 40\\ the values that are actually there.
+the value is present. When a column is 40% missing those two differ enormously, and only
+the second describes the values that are actually there.
 
 With \\\(N\\\) values in all, \\\(N\_\{NA\}\\\) of them missing, and \\\(n\_v\\\)
 occurrences of value \\\(v\\\),
@@ -26627,9 +26679,9 @@ For a data frame, the data frame with new names and an `"orignms"` attribute (ch
 the names before cleaning); for a character vector, the cleaned character vector.
 
 Open-data extracts arrive with names like `"Total Population (2021)"` and `"% change"`,
-which need backticks everywhere and break silently when a re-release renames `"% change"`
-to `"% Change"` or adds a trailing space. Normalising once at ingestion makes the schema
-stable against that.
+which need backticks everywhere and break silently when a re-release renames `"% change"}
+to \code{"% Change"` or adds a trailing space. Normalising once at ingestion makes the
+schema stable against that.
 
 The steps, in order: transliterate to ASCII with `toascii()`, which gives the same letters
 on every system; replace `%` by `pct`, `&` by `and` and `#` by `n` as words; split
@@ -26886,11 +26938,11 @@ A data frame of class `c("misspat", "data.frame")`, one row per pattern: `patter
 pattern) and `columns` (character, their names comma-separated, `""` for the complete
 pattern). Carries the column order as the `"columns"` attribute.
 
-The distinction decides what to do about the gaps. Two columns each 30\\ missing at random
-need different handling from two columns 30\\ THE SAME rows -- the second is one structural
-gap (a join that failed, a form section nobody filled in) and often means those rows should
-be dropped or modelled separately, while the first does not. A per-column rate cannot tell
-the two apart; this can.
+The distinction decides what to do about the gaps. Two columns each 30% missing at random
+need different handling from two columns 30% missing in THE SAME rows -- the second is one
+structural gap (a join that failed, a form section nobody filled in) and often means those
+rows should be dropped or modelled separately, while the first does not. A per-column rate
+cannot tell the two apart; this can.
 
 Each row is coded as a string with one character per column, `X` where `is.na()` is true
 and `.` otherwise, and the codes are tabulated. Patterns are sorted by descending frequency
@@ -30032,38 +30084,6 @@ A data frame, one row per cell and measure: the identifying columns, `measure`, 
 `lower`, `upper`, `cisou` and `quality`; the attribute `conflvl` is the level of the
 limits, and `unmatched` names any limits that could not be matched to one measure.
 
-Each label of the statistics column is read as an estimate or as one of its measures of
-precision, in every form the tables use:
-
-- `"Low 95% confidence interval"`;
-- `"High 95% confidence interval, age-standardized rate"`;
-- `"Confidence interval lower bound of count"`;
-- `"95% confidence interval (upper limit)"`;
-- `"95% confidence interval lower bound, 2020"`;
-- `"Coefficient of variation for percent"`;
-- `"Standard error"`.
-
-A limit that names its measure is matched to it (ignoring case and spacing); one that names
-none, or a name that fits several measures (`"potential years of life lost"` in a table
-with a number, a crude rate and an age-standardised rate of them), is matched to the
-measure with the same unit (`UOM`) whose estimates it contains in every cell, and left
-unmatched (said in the attribute `unmatched`) if no single measure fits. A coefficient of
-variation \\\(c\\\) (in percent) gives log-normal limits \\\(e \\exp\(\\mp z
-\\sqrt\{\\log\(1 \+ \(c\/100\)\^2\)\}\)\\\), which stay positive however large \\\(c\\\)
-is; a standard error \\\(s\\\) the limits \\\(e \\mp z s\\\); the column `cisou` says which
-(`"published"`, `"cv"` or `"se"`). When the unit of measure (`UOM`) of the estimate starts
-with "Percent", the limits computed so are cut at 0 and 100, the range of a percentage;
-other units are left as they are, and so are published limits. Published limits that do not
-contain their own estimate (it happens: a 100% with limits 85.5 to 98.6 in table
-41-10-0012) are kept as published and marked `"inconsistent"`; every comparison of the
-family warns and leaves such a row out. A limit is matched to a measure when it fits 95% of
-the cells. Labels are read in English: use the English-language tables.
-
-Every other column but the metadata (`VECTOR`, `COORDINATE`, `UOM`, ...) identifies the
-cell, `DGUID` among them (one place name can name several geographies), with the spaces
-some labels end in trimmed. The quality flag is the estimate's: an `F` or `x` estimate is
-`NA` (see `sctidy`), and so are its limits.
-
 ### Setting and notation
 
 For a cell and measure: \\\(e\\\) the estimate, \\\(c\\\) a published coefficient of
@@ -31225,14 +31245,19 @@ changes by less than `tol`.
 - `init`: `NULL` for a random start (normal, from seed 42 as `set.seed()` takes it), or a starting configuration.
 - `cons`: `NULL`, or an n by q matrix \\\(E\\\) of external variables: the configuration is restricted to \\\(X \= E C\\\) (confirmatory MDS).
 - `nstart`: The number of starts; the lowest stress is kept.
-- `p`: The Minkowski exponent, \\\(1 \\le p \\le 2\\\) (2 is Euclidean, 1 city block). Values above 2 and the dominance metric (\\\(p \\to \\infty\\\)) are refused: the majorisation coded (Groenen, Mathar and Heiser 1995) holds for \\\(p \\le 2\\\) only; Borg and Groenen (2005, sec. 17.2) define the distances for all \\\(p \\ge 1\\\) but give no algorithm for \\\(p \> 2\\\) (they cite Groenen, Heiser and Meulman 1999, not coded here).
+- `p`: The Minkowski exponent, \\\(p \\ge 1\\\) (2 is Euclidean, 1 city block, `Inf` the dominance metric).
 - `seed`: The seed of the random starts (as `set.seed()` takes it); with `nstart = 1`, `p = 2` and no `cons` the start is the normal one from seed 42 as before.
+- `smooth`: The number \\\(R\\\) of distance-smoothing stages run before the fit (Groenen, Heiser and Meulman 1999); 0 (the default) for none, 20 as in their experiments.
+- `eps0`: `NULL` or the first smoothing value \\\(\\varepsilon\_0\\\) (with `smooth`).
+- `upd`: `"exact"`, `"bound"` (their eq. 22) or `"auto"` (eq. 22 when \\\(n \> 50\\\)).
+- `relax`: `TRUE` to try the relaxed update \\\(2X\^\+ \- Y\\\).
 
 ### Value
 
 A list of class `smacf`: `coords`, `stress` (raw stress), `iter` and `conv`; with the
-options also `p`, with `cons` `C` (and at \\\(p \= 2\\\) `lackfit` and `lackcon`), with
-`nstart > 1` `starts`, `nlocal` and `nexp`.
+options also `p` (and `smooth` and the \\\(\\varepsilon\_0\\\) used, `eps0`, when above 0),
+with `cons` `C` (and at \\\(p \= 2\\\) `lackfit` and `lackcon`), with `nstart > 1`
+`starts`, `nlocal` and `nexp`.
 
 **Notation.** Dissimilarities \\\(\\delta\_\{ij\}\\\) of \\\(n\\\) objects, weights
 \\\(w\_\{ij\}\\\) (1 without `w`), \\\(X\\\) the \\\(n \\times d\\\) configuration and
@@ -31277,8 +31302,88 @@ X\\\) the Guttman transform of the solution. Each start is a normal configuratio
 from `seed` (the first is `init` when given); `starts` holds the stress of each, `nlocal`
 the number of distinct values (relative \\\(10\^\{\-6\}\\\)) and `nexp` the estimate
 \\\(n\_m \(n\_s \- 1\) \/ \(n\_s \- n\_m \- 2\)\\\) of the number of local minima (Boender
-1984; Borg and Groenen 2005, eq. 13.1), `NA` unless \\\(n\_s \> n\_m \+ 2\\\). Exponents
-above 2 (whose majorisation differs) and ordinal transformations in this form are not done.
+1984; Borg and Groenen 2005, eq. 13.1), `NA` unless \\\(n\_s \> n\_m \+ 2\\\). Ordinal
+transformations in this form are not done (see `nmdsf()`).
+
+### Exponents above 2 and the dominance metric
+
+For \\\(2 \< p \< \\infty\\\) the Hessian of \\\(d\^2\(t\) \= \(\\sum\_s
+\|t\_s\|\^p\)\^\{2\/p\}\\\) has largest eigenvalue at most \\\(2\(p \- 1\)\\\) (Groenen,
+Heiser and Meulman 1999, sec. 3.2), so with \\\(u \= z\_i \- z\_j\\\)
+
+\$\$d\_\{ij\}\^2\(X\) \\le \(p \- 1\) \\sum\_s t\_s\^2 \- 2 \\sum\_s t\_s u\_s \\Big\(p \-
+1 \- \\frac\{\|u\_s\|\^\{p\-2\}\}\{d\_\{ij\}\^\{p\-2\}\(Z\)\}\\Big\) \+ c\_\{ij\}\$\$
+
+(their eq. 11 with \\\(a \= \\lambda\/2\\\)), \\\(t\_s \= x\_\{is\} \- x\_\{js\}\\\). For
+\\\(p \= \\infty\\\), with \\\(v\_1 \\ge v\_2\\\) the two largest \\\(\|u\_s\|\\\) (the
+first on dimension \\\(\\phi\_1\\\)), \\\(a \= v\_1\/\(v\_1 \- v\_2\)\\\) and
+
+\$\$d\_\{ij\}\^2\(X\) \\le a \\sum\_s t\_s\^2 \- 2 a \\Big\(\\sum\_\{s \\ne \\phi\_1\} t\_s
+u\_s \+ t\_\{\\phi\_1\} v\_2 \\operatorname\{sign\}\(u\_\{\\phi\_1\}\)\\Big\) \+
+c\_\{ij\}\$\$
+
+(eq. 12), which touches \\\(d\^2\\\) at \\\(u\\\) and at \\\(u\\\) with its two largest
+entries swapped; it is a valid bound for every \\\(t\\\). When \\\(v\_1 \- v\_2\\\) is
+below \\\(g \= 10\^\{\-3\} \\max\_s \|u\_s\|\\\) (plus the tiny bound above), \\\(v\_1\\\)
+is replaced by \\\(v\_2 \+ g\\\): the bound is then tight at that point instead of
+\\\(u\\\) (the paper adds a small constant the same way), so a step may raise stress
+slightly; the lowest stress met is returned. The term \\\(\-d\_\{ij\}\(X\)\\\) is bounded
+by its supporting hyperplane (eq. 9: \\\(\-\\sum\_s t\_s \\operatorname\{sign\}\(u\_s\)
+\|u\_s\|\^\{p\-1\}\/d\_\{ij\}\^\{p\-1\}\(Z\)\\\); for \\\(p \= \\infty\\\) the term
+\\\(\-t\_\{\\phi\_1\}\\operatorname\{sign\}\(u\_\{\\phi\_1\}\)\\\)). The update is as
+above, \\\(x\_s \= \(A\_s \+ 11\^\\top\/n\)\^\{\-1\} g\_s\\\) (their eq. 18).
+
+### Distance smoothing
+
+With `smooth` \\\(\= R \> 0\\\) each absolute coordinate difference is replaced by the
+smoother (Groenen, Heiser and Meulman 1999, eq. 5)
+
+\$\$h\_\\varepsilon\(t\) \= \\begin\{cases\} t\^2\/\(2\\varepsilon\) \+ \\varepsilon\/2\,
+\& \|t\| \< \\varepsilon \\\\ \|t\|\, \& \|t\| \\ge \\varepsilon \\end\{cases\}\$\$
+
+so that \\\(d\_\{ij\}\(X \\mid \\varepsilon\) \= \(\\sum\_s h\_\\varepsilon\^p\(x\_\{is\}
+\- x\_\{js\}\)\)\^\{1\/p\}\\\) (eq. 7) and the smoothed stress \\\(\\sum\_\{i\<j\}
+w\_\{ij\} \(\\delta\_\{ij\} \- d\_\{ij\}\(X \\mid \\varepsilon\)\)\^2\\\) (eq. 8) has fewer
+local minima for large \\\(\\varepsilon\\\). Stage \\\(r \= 1\, \\dots\, R\\\) minimises it
+with \\\(\\varepsilon\_r \= \\varepsilon\_0 \(R \- r \+ 1\)\/R\\\) from the previous
+stage's solution, and the ordinary fit follows from the last. \\\(\\varepsilon\_0 \=
+0\.6922 \\sqrt\{p\} \\max\_i \\sum\_j w\_\{ij\} \\delta\_\{ij\} \/ \\sum\_j w\_\{ij\}\\\),
+at most \\\(\\varepsilon\_\{\\max\} \= 2 m\^\{\-1\/p\} \\max \\delta\_\{ij\}\\\) (\\\(m\\\)
+= `ndim`; for \\\(p \= \\infty\\\), \\\(\\varepsilon\_\{\\max\}\\\)), the paper's choice.
+Each stage is a majorisation (Appendix C): the bounds above are applied to \\\(v\_s \=
+h\_\\varepsilon\(u\_s\)\\\) in place of \\\(\|u\_s\|\\\) (Hoelder for \\\(p \\le 2\\\)),
+then \\\(h\_\\varepsilon\^2\(t\) \\le 2t\^2 \- 2t\(2u \- h\_\\varepsilon\(u\)
+h\_\\varepsilon\'\(u\)\) \+ c\\\) (the second derivative of \\\(h\_\\varepsilon\^2\\\) is
+at most 4) and \\\(\-h\_\\varepsilon\(t\) \\le \-t h\_\\varepsilon\'\(u\) \+ c\\\)
+(convexity); for \\\(p \= \\infty\\\) the gap repair uses \\\(g \= \\varepsilon\\\)
+(Appendix C). The constants are the tight ones (\\\(p \- 1\\\) and 2; the paper writes
+\\\(\\lambda\\\) and \\\(\\kappa\\\), twice as large, in Appendix C), which give the same
+fixed points with larger steps. `stress` and `iter` are those of the final, unsmoothed fit.
+Smoothing raises the chance of the global minimum; it does not guarantee it: for the
+dominance metric on a five-object example in the tests, 100 smoothed starts end at stress
+0.304 (100 plain starts: 0.379) while the global minimum, 0.098, which the iteration keeps
+once near it, has a narrow basin. The paper reports the same for this metric (section 5.2:
+with the dominance distance smoothing did worse than KYST, which approximates it by \\\(p
+\= 21\\\)); here no \\\(\\varepsilon\_0\\\) from 0.08 to 1 times
+\\\(\\varepsilon\_\{\\max\}\\\) (`eps0`) changes it, while smoothing with `p = 21` and
+refining with `p = Inf` from that solution (`init`) reaches 0.098: a remedy in the spirit
+of their remark, not a method of the paper.
+
+### Faster updates
+
+`upd = "bound"` replaces the solve of \\\(x\_s \= \(A\_s \+ 11\^\\top\/n\)\^\{\-1\}
+g\_s\\\) by one more majorisation (their Appendix B, eqs. 19-22): with \\\(\\lambda \= 2
+\\max\_i a\_\{ii\}\\\), an upper bound of the largest eigenvalue of \\\(A\_s\\\) by
+Gerschgorin's theorem,
+
+\$\$x\_s \= \\lambda\^\{\-1\}\\big\(g\_s \+ \(\\lambda I \- A\_s\) y\_s\\big\)\,\$\$
+
+\\\(y\_s\\\) the current coordinates: no linear system, more iterations, stress still
+non-increasing. `"auto"` takes it when \\\(n \> 50\\\), as their algorithm does. `relax =
+TRUE` tries the relaxed update \\\(2X\^\+ \- Y\\\) (De Leeuw and Heiser 1980) at each step
+and keeps it when its stress is the lower (so the descent property is kept). Neither
+applies with `cons`. `eps0` sets \\\(\\varepsilon\_0\\\) of the smoothing schedule in place
+of the rule above.
 
 ### References
 
@@ -31294,6 +31399,10 @@ North-Holland.
 
 Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The majorization approach to
 multidimensional scaling for Minkowski distances. *Journal of Classification*, 12(1), 3-19.
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. *Journal of Classification*,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
 @@ nmdsf
 Nonmetric multidimensional scaling.
 
@@ -33294,7 +33403,8 @@ CrimeStat uses).
 A list of class `lnnidx`: `stat`, a named vector (`n`, `mean`, `min`, `max`, `exp`,
 `index`, `sd`, `se`, `t`, `df`, `pclu`, `ptwo`, `len`); `nnd` and `nn` (each incident's
 nearest-neighbour distance and neighbour, 1-based); `snap` (0 for Manhattan); `dist`; and
-`x`, `y`, `seg` as given, for the plot.
+`x`, `y` and `seg` (the lines as a data frame of vertices `x`, `y` and line `id`; absent
+without lines), for the plot.
 
 `plot()`: what `ptmap()` returns, invisibly.
 
@@ -33640,7 +33750,8 @@ from block to block a narrow one, instead of one bandwidth for all as in `gtwreg
 
 A list of class `mgwreg`: `coef`, `se` (matrices, one row per observation and one column
 per covariate), `bw`, `enp` (named by covariate), `fitted`, `resid`, `trs`, `sigma2`,
-`rss`, `r2`, `aicc`, `iter` (rounds of the two runs), `conv`.
+`rss`, `r2`, `aicc`, `iter` (rounds of the two runs), `conv`, and `u`, `v` (the
+coordinates, for the map).
 
 `plot()`: what `ptmap()` returns, invisibly.
 
@@ -33959,6 +34070,630 @@ Gower, J. C. (1977). The analysis of asymmetry and orthogonality. In J. R. Barra
 
 Zielman, B. and Heiser, W. J. (1993). Analysis of asymmetry by a slide-vector.
 *Psychometrika*, 58(1), 101-114. <https://doi.org/10.1007/BF02294474>
+@@ shpfit
+Fit a circle, ellipse, square, rectangle or rhombus to points.
+
+Finds the centre (and, optionally, dimension weights and a rotation) of the \\\(l\_p\\\)
+ball that passes closest to the given points, by the iterative majorisation of Van Deun and
+Groenen (2005): the variance of the \\\(l\_p\\\) distances from the centre to the points is
+minimised. `p = 2` fits a circle, `p = 1` a diamond, `p = Inf` a square; with `weight =
+TRUE` an ellipse, rhombus or rectangle; with `rotate = TRUE` rotated shapes.
+
+### Arguments
+
+- `z`: An \\\(n \\times m\\\) matrix of points, \\\(n \\ge 3\\\) (two columns with `weight = TRUE`).
+- `p`: The Minkowski exponent, \\\(p \\ge 1\\\) (`Inf` allowed).
+- `weight`: `TRUE` to estimate dimension weights \\\(w\_s\\\).
+- `rotate`: `TRUE` to estimate an orthonormal matrix \\\(T\\\).
+- `wmin`: The smallest weight allowed (their \\\(w\_\{\\min\}\\\)).
+- `init`: `NULL` (the centroid of `z`) or a starting centre.
+- `maxit`: The most iterations.
+- `tol`: The convergence tolerance on the largest change of a parameter between iterations.
+
+### Value
+
+A list of class `shpfit`: `center`, `x`, `radius` (\\\(R\\\)), `loss` (\\\(L\\\)), `var`,
+`svar`, `d` (the distances), `w`, `T`, `angle`, `p`, `iter` and `conv`.
+
+**Notation.** Points \\\(z\_i\\\), \\\(i \= 1\, \\dots\, n\\\), in \\\(m\\\) dimensions;
+\\\(T\\\) orthonormal with columns \\\(t\_s\\\); weights \\\(w\_s\\\) with \\\(\\sum\_s
+w\_s\^2 \= m\\\), \\\(w\_s \\ge w\_\{\\min\}\\\); \\\(u\_\{is\} \= x\_s \- w\_s z\_i\^\\top
+t\_s\\\) (their eq. 19) and \\\(d\_i \= \(\\sum\_s \|u\_\{is\}\|\^p\)\^\{1\/p\}\\\) (eq. 2;
+\\\(\\max\_s \|u\_\{is\}\|\\\) for `p = Inf`). Without `weight` and `rotate`, \\\(w \=
+1\\\) and \\\(T \= I\\\).
+
+**Criterion.**
+
+\$\$L\(x\, T\, W\) \= \\sum\_\{i\=1\}\^n d\_i\^2 \- \\frac\{1\}\{n\}
+\\Big\(\\sum\_\{i\=1\}\^n d\_i\\Big\)\^2 \= \\sum\_i \(d\_i \- R\)\^2\, \\quad R \=
+\\frac\{1\}\{n\}\\sum\_i d\_i\$\$
+
+(eqs. 4 and 18; Drezner, Steiner and Wesolowsky 2002): the least-squares fit of \\\(d\_i \=
+R\\\) over \\\(R\\\) and the shape parameters. `var` is \\\(L\/n\\\) and `svar` the scaled
+variance \\\(L\/\(n R\^2\)\\\), the variance of \\\(d\_i \/ R\\\) (their Figure 8 measure).
+
+**Majorisation.** At the current \\\(x\_0\\\), with \\\(d\_\{i0\}\\\) and \\\(R\_0\\\) its
+distances and mean, \\\(\-\(\\sum d\_i\)\^2\/n \\le \-2 R\_0 \\sum\_i d\_i \+ k\\\) (eq. 6)
+and, per point, \\\(d\_i\^2 \\le \\sum\_s a\_\{is\} u\_\{is\}\^2 \- 2 \\sum\_s u\_\{is\}
+u\_\{is0\} b\^\{\(2\)\}\_\{is\} \+ c\\\) and \\\(\-d\_i \\le \-\\sum\_s u\_\{is\}
+u\_\{is0\} b\^\{\(1\)\}\_\{is\}\\\) (eqs. 7-12) with
+
+\$\$a\_\{is\} \= \\begin\{cases\} \|u\_\{is0\}\|\^\{p\-2\}\/d\_\{i0\}\^\{p\-2\} \& 1 \\le p
+\\le 2 \\\\ 2\(p\-1\) \& 2 \< p \< \\infty \\\\ \|u\_\{i\\phi\_1 0\}\|\/\(\|u\_\{i\\phi\_1
+0\}\| \- \|u\_\{i\\phi\_2 0\}\|\) \& p \= \\infty \\end\{cases\}\$\$
+
+\\\(b\^\{\(1\)\}\_\{is\} \= \|u\_\{is0\}\|\^\{p\-2\}\/d\_\{i0\}\^\{p\-1\}\\\) (for `p =
+Inf`, \\\(1\/\|u\_\{is0\}\|\\\) on the dimension of the largest \\\(\|u\_\{is0\}\|\\\),
+else 0), \\\(b\^\{\(2\)\}\_\{is\} \= 0\\\) for \\\(p \\le 2\\\), \\\(a\_\{is\} \-
+\|u\_\{is0\}\|\^\{p\-2\}\/d\_\{i0\}\^\{p\-2\}\\\) for \\\(2 \< p \< \\infty\\\), and for `p
+= Inf` \\\(a\_\{is\}\\\) except \\\(a\_\{is\} \|u\_\{i\\phi\_2 0\}\|\/\|u\_\{i\\phi\_1
+0\}\|\\\) on \\\(\\phi\_1\\\), \\\(\\phi\_1\, \\phi\_2\\\) the dimensions of the two
+largest \\\(\|u\_\{is0\}\|\\\). With \\\(b\_\{is\} \= \(R\_0 b\^\{\(1\)\}\_\{is\} \+
+b\^\{\(2\)\}\_\{is\}\) u\_\{is0\}\\\), \\\(L \\le \\sum\_\{is\} a\_\{is\} u\_\{is\}\^2 \- 2
+\\sum\_\{is\} u\_\{is\} b\_\{is\} \+ k\\\) (eqs. 13 and 20), minimised over the centre by
+
+\$\$x\_s\^\+ \= \\frac\{\\sum\_i \(a\_\{is\} w\_s z\_i\^\\top t\_s \+
+b\_\{is\}\)\}\{\\sum\_i a\_\{is\}\}\$\$
+
+(eq. 22; eq. 15 when \\\(w \= 1\, T \= I\\\)). Without `weight` and `rotate` the relaxed
+update \\\(2x\^\+ \- x\_0\\\) is taken (their Step 4). With `weight`, \\\(c\_s \= \\sum\_i
+a\_\{is\} \(z\_i\^\\top t\_s\)\^2\\\), \\\(r\_s \= \\sum\_i z\_i\^\\top t\_s \(x\_s
+a\_\{is\} \- b\_\{is\}\)\\\), \\\(q \= w\_0 \+ \(r \- C w\_0\)\/\\max\_s c\_s\\\) and \\\(w
+\= \\sqrt\{m\}\\\, q\/\\lVert q \\rVert\\\); a weight below `wmin` is set to `wmin` and the
+other to \\\(\\sqrt\{m \- w\_\{\\min\}\^2\}\\\) (eqs. 24-28). With `rotate`, \\\(C\_s \=
+w\_s\^2 \\sum\_i a\_\{is\} z\_i z\_i\^\\top\\\), \\\(r\_s \= w\_s \\sum\_i z\_i \(x\_s
+a\_\{is\} \- b\_\{is\}\)\\\), \\\(p\_s \= \\lambda\_s t\_\{s0\} \+ r\_s \- C\_s
+t\_\{s0\}\\\) (\\\(\\lambda\_s\\\) the largest eigenvalue of \\\(C\_s\\\)) and \\\(T \= K
+L\^\\top\\\) from the singular value decomposition \\\(P \= K \\Phi L\^\\top\\\) (eqs.
+29-31). The order per iteration is centre, weights, rotation (the Appendix algorithm, the
+coefficients taken at the start of the iteration).
+
+### Algorithm and conventions
+
+Start: the centroid of `z` (or `init`), \\\(w \= 1\\\), \\\(T \= I\\\) (the paper writes
+\\\(W\^\{\(0\)\} \= m\^\{1\/2\} I\\\), which breaks its own constraint \\\(\\sum\_s w\_s\^2
+\= m\\\); \\\(I\\\) is used). The iteration stops when no coordinate of the centre, weight
+or element of \\\(T\\\) changes by `tol` (the paper checks the centre only) or after
+`maxit` steps. Repairs as in the paper, with \\\(\\epsilon \= 10\^\{\-10\} \\max \|z\|\\\):
+for \\\(p \\le 2\\\), \\\(\|u\_\{is0\}\| \< \\epsilon\\\) enters \\\(a\_\{is\}\\\) as
+\\\(\\epsilon\\\); for `p = Inf` a gap of the two largest \\\(\|u\|\\\) at most
+\\\(\\epsilon\\\) gives \\\(a \= \(\|u\_\{\\phi\_1 0\}\| \+ \\epsilon\)\/\\epsilon\\\); a
+point at the centre has its \\\(\|u\|\\\) set to \\\(\\epsilon\\\). Each iteration is
+\\\(O\(n m\^2\)\\\). For `p = 1` a point on a corner of the diamond has \\\(u\_\{is\} \=
+0\\\) on one axis, the repair makes \\\(a\_\{is\}\\\) large and the steps short: tens of
+thousands of iterations may be needed (raise `maxit`). The criterion does not increase from
+step to step (Groenen, Mathar and Heiser 1995 for the relaxed update), but the result is a
+stationary point from one start: \\\(L\\\) is not convex and with `weight` or `rotate`
+several starts (`init`) are advised; the paper used 200. \\\(T\\\) is orthonormal, so it
+may be a reflection: `angle` (degrees, anticlockwise, \\\(\[0\, 360\)\\\)) is `NA` then and
+for \\\(m \\ne 2\\\). The centre is reported both in the transformed space (`x`) and in the
+coordinates of `z` (`center`, \\\(T W\^\{\-1\} x\\\)).
+
+### References
+
+Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting circles,
+ellipses, squares, rectangles, and rhombi. *Operations Research*, 53(6), 957-967.
+<https://doi.org/10.1287/opre.1050.0253>
+
+Drezner, Z., Steiner, S. and Wesolowsky, G. O. (2002). On the circle closest to a set of
+points. *Computers and Operations Research*, 29, 637-650.
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. *Journal of Classification*,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+
+Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of their Table 1: minimum
+variance 0.19883320109211).
+@@ losord
+Line-of-sight ordering of object pairs from preference ratings.
+
+Rabinowitz's (1976) procedure: from each individual's numerical rating of each object it
+ranks the object pairs from most to least similar in a way consistent with the
+multidimensional unfolding model. The result is an ORDERING of the pairs (with ties), not a
+set of distances: it is the input of a nonmetric scaling such as `nmdsf()`
+(`nmdsf(f$diss)`), which uses only the order.
+
+### Arguments
+
+- `R`: A \\\(p \\times q\\\) matrix of ratings, individuals in rows and objects in columns, low values favourable (as in the paper).
+- `expo`: The exponent of DENSE in the adequacy measure (the paper's EXPO, 3).
+- `rev`: `TRUE` when high values are favourable: each rating is then subtracted from the largest rating first.
+
+### Value
+
+A list of class `losord`: `rank` and `diss` (\\\(q \\times q\\\), zero diagonal), `pairs`,
+`bhat`, `shat`, `dhat` (row `row` of the cumulative matrices, per pair), `row`, `adequ`
+(ADEQU of each row examined), `rho` and `expo`.
+
+**Notation** (the paper's). \\\(r\_\{ij\}\\\) the response of individual \\\(i \= 1\,
+\\dots\, p\\\) to object \\\(j \= 1\, \\dots\, q\\\); pairs \\\(m \= \(j\, k\)\\\), \\\(j
+\< k\\\), \\\(m \= 1\, \\dots\, q\(q\-1\)\/2\\\), in the order of the upper triangle taken
+column by column (`pairs`).
+
+**Procedure** (section "Procedure", items 1-9):
+
+\$\$s\^\*\_\{im\} \= r\_\{ij\} \+ r\_\{ik\}\, \\qquad d\^\*\_\{im\} \= \|r\_\{ij\} \-
+r\_\{ik\}\|\;\$\$
+
+\\\(S\\\) sorts each column of \\\(S\^\*\\\) increasingly and \\\(D\\\) each column of
+\\\(D\^\*\\\) decreasingly, so row \\\(h\\\) is a level, not an individual; \\\(B \= S \+
+D\\\) and the cumulative matrices
+
+\$\$\\hat b\_\{gm\} \= \\sum\_\{h\=1\}\^g b\_\{hm\}\, \\quad \\hat s\_\{gm\} \=
+\\sum\_\{h\=1\}\^g s\_\{hm\}\, \\quad \\hat d\_\{gm\} \= \\sum\_\{h\=1\}\^g d\_\{hm\}\.\$\$
+
+For each row \\\(g\\\) of \\\(\\hat B\\\),
+
+\$\$\\mathrm\{DISCRIM\}\_g \= \\frac\{\\\#\\\{\\text\{distinct \} \\hat b\_\{gm\}\\\} \-
+1\}\{q\(q\-1\)\/2 \- 1\}\, \\quad \\mathrm\{DENSE\}\_g \= \\frac\{p \- g\}\{p \- 1\}\,
+\\quad \\mathrm\{ADEQU\}\_g \= \\mathrm\{DISCRIM\}\_g \\\,
+\\mathrm\{DENSE\}\_g\^\{\\mathrm\{EXPO\}\}\.\$\$
+
+Rows are examined in turn; when ADEQU has not increased for \\\(\\max\(4\, p\/150\)\\\)
+rows the search stops and the row \\\(g\\\) with the largest ADEQU (the first such row on
+ties) orders the pairs: the smaller \\\(\\hat b\_\{gm\}\\\), the more similar the pair.
+`rank` holds the ranks of the pairs (ties share their average rank), `diss` the values
+\\\(\\hat b\_\{gm\}\\\) (any monotone transform carries the same order). Distinct values
+are counted with exact equality.
+
+**Goodness of fit.** `rho` is the Spearman correlation of \\\(\\hat s\_\{g\\cdot\}\\\) and
+\\\(\\hat d\_\{g\\cdot\}\\\) (average ranks for ties): under the model both order the pairs
+alike, with random data they are about uncorrelated.
+
+**Assumptions and limits.** Ratings follow \\\(r\_\{ij\} \= f\(d\(V\_i\, C\_j\)\)\\\) for
+one increasing \\\(f\\\) (or a few shared ones) and any norm, and the individuals' ideal
+points fill the space around the lines through object pairs (the paper's line-of-sight
+theorem); then the first rows of \\\(\\hat S\\\) and \\\(\\hat D\\\) order the pairs
+correctly. Rankings (one monotone function per individual) are not suitable data; the paper
+advises at least six response categories, many individuals (it targets \\\(p \> 500\\\)),
+and repeating with a larger `expo` when the selected row lies beyond \\\(p\/25\\\) (the
+result reports `row` for that check). Rows with missing ratings are refused: drop them
+first. The procedure is heuristic beyond its first row, as the paper says; it yields an
+ordering, not distances or a configuration.
+
+### References
+
+Rabinowitz, G. (1976). A procedure for ordering object pairs consistent with the
+multidimensional unfolding model. *Psychometrika*, 41(3), 349-373.
+<https://doi.org/10.1007/BF02293560>
+
+Reproduces Rabinowitz (1976), Table 1 (the cumulative matrix \\\(\\hat B\\\) of five
+individuals and three objects).
+@@ srf3d
+Drawing geometry of a surface seen in perspective.
+
+Computes, in the package's C++ core, everything needed to draw the surface \\\(z\(x\,
+y\)\\\) given on a grid as a perspective view with the contour lines of \\\(z\\\) on the
+floor of the box below it, the way the surface figures of Groenen, Heiser and Meulman
+(1999) and Van Deun and Groenen (2005) are drawn. Every binding (R, the command line,
+Python) draws these same polygons, segments and labels; `plot()` of the result draws them
+in R.
+
+### Arguments
+
+- `x, y`: Increasing grid values (at least two each).
+- `z`: A `length(x)` by `length(y)` matrix, `z[i, j]` the height at `(x[i], y[j])`; `NA` cells are left out.
+- `z2`: `NULL` or a second surface over the same grid, drawn with the first in one back-to-front order (a majoriser over a loss).
+- `theta, phi`: Viewing angles in degrees: the turn about the vertical axis and the elevation above the floor (0 to 90).
+- `shade`: `TRUE` for grey facets lit from `ltheta`, `lphi`; `FALSE` for a white wireframe.
+- `ltheta, lphi`: The light, in degrees, turned and raised from the direction of the viewer.
+- `expand`: The height of the box relative to its width.
+- `levels`: `NULL` or the contour levels for the floor.
+- `nlev`: About how many round contour levels when `levels` is `NULL`.
+- `floor`: How far the floor lies below the lowest value, as a fraction of the range of the values (0: at the lowest value).
+- `px, py`: `NULL` or points marked on the floor (as stars).
+- `zlim`: `NULL` or the range of heights of the box; cells with a corner outside it are left out (the surface is cut at the box).
+- `grid`: `TRUE` for dotted grid lines on the back walls and floor.
+- `box`: `TRUE` for the whole box; `FALSE` for the floor and the three far vertical edges (the look of Groenen, Heiser and Meulman 1999).
+
+### Value
+
+A list of class `srf3d`: `fx`, `fy` (four page corners per facet, back to front), `fs`
+(grey level per facet), `fk` (1 or 2: the surface), `bx`, `by` (12 box edges, two points
+each), `bf` (1 for an edge drawn over the surface), `gx`, `gy` (grid segments), `tx`, `ty`
+(tick segments), `lx`, `ly`, `lab`, `lanc` (tick labels and their anchor: 0 left, 1 centre,
+2 right), `ttx`, `tty` (places of the x, y and z titles), `cx`, `cy`, `cl` (contour
+segments in data coordinates and their level), `ux`, `uy` (the same on the floor, on the
+page), `mx`, `my` (the marked points on the page) and `lim` (the page extent).
+
+**Projection.** With \\\(\(u\, v\, w\)\\\) the box coordinates, \\\(u \= 2\(x \-
+x\_\{\\min\}\)\/\(x\_\{\\max\} \- x\_\{\\min\}\) \- 1\\\), \\\(v\\\) likewise from
+\\\(y\\\) and \\\(w \= e \(2\(z \- z\_0\)\/\(z\_1 \- z\_0\) \- 1\)\\\) (\\\(e\\\) =
+`expand`, \\\(z\_0\\\) the floor, \\\(z\_1\\\) the top), the page coordinates are, for
+\\\(\\theta\, \\varphi\\\) the angles,
+
+\$\$a \= u\\cos\\theta \- v\\sin\\theta\,\\quad b \= u\\sin\\theta \+ v\\cos\\theta\,
+\\quad s\_x \= a\,\\quad s\_y \= w\\cos\\varphi \+ b\\sin\\varphi\$\$
+
+(an orthographic view) and the depth is \\\(\\delta \= \-b\\cos\\varphi \+
+w\\sin\\varphi\\\), larger nearer the viewer.
+
+**Hidden surfaces.** The grid cells are drawn as quadrilaterals in increasing order of the
+mean depth of their corners (the painter's algorithm), after the floor contours and the
+back edges of the box and before the three edges at the nearest top corner, so that the
+surface hides what lies behind it. Exact for a surface over a grid seen from \\\(\\varphi
+\> 0\\\) with cells small against its curvature; two surfaces (`z2`) that cross are sorted
+cell by cell, which can misorder cells near the crossing.
+
+**Shading.** With \\\(n\\\) the normal of a cell (the cross product of its diagonals) and
+\\\(\\ell\\\) the unit light vector, the grey level is \\\(0\.2 \+
+0\.8\\\,\|n\^\\top\\ell\|\/\\lVert n\\rVert\\\) (1 = white; Lambert's cosine law with an
+ambient fifth; the absolute cosine lights both sides of the surface).
+
+**Contours.** Marching squares on each cell: the crossings of a level on the four edges by
+linear interpolation; at a saddle (four crossings) the pairs are joined by the side of the
+mean of the four corners. The levels are `levels` or about `nlev` values at 1, 2 or 5 times
+a power of 10 within the range of `z`.
+
+### References
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. Journal of Classification,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+
+Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting circles,
+ellipses, squares, rectangles, and rhombi. Operations Research, 53(6), 957-967.
+<https://doi.org/10.1287/opre.1050.0253>
+@@ smxsrf
+Stress as one point moves, with and without distance smoothing.
+
+The (smoothed) raw Stress of a configuration as a function of the location of point `k`,
+the other points fixed, on a grid: the surfaces of Groenen, Heiser and Meulman (1999),
+Figures 1, 2, 4 and 5. Computed in the C++ core; `plot()` draws them as perspective
+surfaces (`type = "surface"`) or contours.
+
+### Arguments
+
+- `X`: An \\\(n \\times 2\\\) configuration.
+- `D`: The \\\(n \\times n\\\) dissimilarities \\\(\\delta\_\{ij\}\\\).
+- `k`: The point moved.
+- `j`: `NULL`, or one other point: only the error term of the pair \\\(\(k\, j\)\\\) (their Figures 1 and 4).
+- `eps`: Smoothing values \\\(\\varepsilon \\ge 0\\\), one surface each (0: no smoothing).
+- `p`: The Minkowski exponent \\\(q \\ge 1\\\) (`Inf` allowed).
+- `xlim, ylim`: `NULL` (the range of `X` widened by half its width) or the grid's range for the two coordinates of point `k`.
+- `ngrid`: Grid points per axis (at most 401).
+- `full`: `FALSE`: the terms of the pairs with `k` (the part of Stress that varies, as the paper plots it); `TRUE`: all pairs.
+- `root`: `TRUE` for the square root of the sum, \\\(\\sigma\\\) itself (their Figures 2 and 5 plot \\\(\\sigma\(x\_\{41\}\, x\_\{42\}\)\\\), whose square is the sum).
+
+### Value
+
+A list of class `smxsrf`: `x`, `y` (the grid), `z` (an `ngrid` by `ngrid` by `length(eps)`
+array) and `eps`; the inputs the plot needs in the attribute `in`.
+
+**Definition.** With \\\(h\_\\varepsilon\(t\) \= t\^2\/\(2\\varepsilon\) \+
+\\varepsilon\/2\\\) for \\\(\|t\| \< \\varepsilon\\\) and \\\(\|t\|\\\) otherwise (their
+eq. 5) and the smoothed distance \\\(d\_\{ij\}\(X \\mid \\varepsilon\) \= \(\\sum\_s
+h\_\\varepsilon\(x\_\{is\} \- x\_\{js\}\)\^q\)\^\{1\/q\}\\\) (eq. 7; \\\(\\max\_s\\\) for
+\\\(q \= \\infty\\\); \\\(\\varepsilon \= 0\\\) the Minkowski distance), the value at
+\\\(\(x\_\{k1\}\, x\_\{k2\}\)\\\) is
+
+\$\$\\sigma\_\\varepsilon\(x\_\{k1\}\, x\_\{k2\}\) \= \\sum\_\{j \\ne k\} \(\\delta\_\{kj\}
+\- d\_\{kj\}\(X \\mid \\varepsilon\)\)\^2\$\$
+
+(eq. 8 without weights, the terms not involving \\\(k\\\) dropped), over one pair with `j`,
+over all pairs \\\(i \< j\\\) with `full`; with `root` its square root. The paper's example
+(p. 227): \\\(n \= 4\\\), \\\(x\_1 \= \(0\, 0\)\\\), \\\(x\_2 \= \(5\, 0\)\\\), \\\(x\_3 \=
+\(2\, \-1\)\\\), \\\(\\delta\_\{14\} \= 5\\\), \\\(\\delta\_\{24\} \= 3\\\),
+\\\(\\delta\_\{34\} \= 2\\\); see the examples.
+
+**Algorithm.** Direct evaluation on the \\\(n\_g \\times n\_g\\\) grid, \\\(O\(n\_g\^2
+n\)\\\) per \\\(\\varepsilon\\\) (\\\(O\(n\_g\^2 n\^2\)\\\) with `full`).
+
+### References
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. Journal of Classification,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+@@ smxcrv
+The smoothers of the absolute value in distance smoothing.
+
+\\\(\|t\|\\\), Pliner's smoother \\\(g\_\\varepsilon\(t\)\\\) and Huber's
+\\\(h\_\\varepsilon\(t\)\\\), and \\\(h\_\\gamma\(t\)\\\) with \\\(\\gamma \=
+\.6922\\varepsilon\\\): the curves of Groenen, Heiser and Meulman (1999), Figure 3
+(computed in the core).
+
+### Arguments
+
+- `eps`: \\\(\\varepsilon \> 0\\\).
+- `gamma`: The ratio \\\(\\gamma\/\\varepsilon\\\); .692258 by default, the minimiser of their eq. 6.
+- `n`: Points on the curve.
+- `lim`: The curves are drawn for \\\(\|t\| \\le\\\) `lim` \\\(\\cdot \\varepsilon\\\).
+
+### Value
+
+A list of class `smxcrv`: `t`, `abs`, `g`, `h`, `hg` (\\\(h\_\\gamma\\\)), `eps` and
+`gamma` (\\\(\\gamma\\\) itself).
+
+\$\$g\_\\varepsilon\(t\) \= \\begin\{cases\} t\^2\(3\\varepsilon \- \|t\|\)\/\(3
+\\varepsilon\^2\) \+ \\varepsilon\/3 \& \|t\| \< \\varepsilon \\\\ \|t\| \&
+\\text\{otherwise\}\\end\{cases\}\, \\qquad h\_\\varepsilon\(t\) \= \\begin\{cases\}
+t\^2\/\(2\\varepsilon\) \+ \\varepsilon\/2 \& \|t\| \< \\varepsilon \\\\ \|t\| \&
+\\text\{otherwise\}\\end\{cases\}\$\$
+
+(their eqs. 3 and 5). They choose \\\(\\gamma\\\) to minimise \\\(\\tau\(\\gamma\) \=
+\\int\_0\^\\varepsilon \(h\_\\gamma\(t\) \- g\_\\varepsilon\(t\)\)\^2 dt\\\) (eq. 6), which
+gives \\\(\\gamma \= \.692258\\varepsilon\\\).
+
+### References
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. Journal of Classification,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+@@ shpsrf
+Variance of l\_p distances over the centre, and its majoriser.
+
+The loss \\\(L\(x\)\/n\\\) of `shpfit()`, the variance of the \\\(l\_p\\\) distances from a
+centre \\\(x\\\) to the points, on a grid of centres (Van Deun and Groenen 2005, Figure 2);
+with `x0`, also the quadratic majorising function at the supporting point `x0` (their
+Figure 3). Computed in the core; `plot()` draws the surfaces.
+
+### Arguments
+
+- `z`: An \\\(n \\times 2\\\) matrix of points.
+- `p`: The Minkowski exponent \\\(p \\ge 1\\\) (`Inf` allowed).
+- `T, w`: `NULL` (identity, weights 1) or the rotation and weights of a `shpfit()` result: the distances are taken between \\\(W T\^\\top z\_i\\\) and \\\(W T\^\\top c\\\).
+- `xlim, ylim`: `NULL` (the range of `z` widened by a quarter of its width) or the range of the grid of centres.
+- `ngrid`: Grid points per axis (at most 401).
+- `x0`: `NULL` or the supporting point of the majoriser.
+
+### Value
+
+A list of class `shpsrf`: `x`, `y`, `z` (`ngrid` by `ngrid`) and, with `x0`, `z2`, `x0` and
+`L0` (\\\(L\(x\_0\)\/n\\\)).
+
+**Loss.** \\\(L\(x\) \= \\sum\_i d\_i\^2 \- \(\\sum\_i d\_i\)\^2\/n\\\) (their eq. 4), `z`
+the value \\\(L\/n\\\).
+
+**Majoriser.** With \\\(u\_\{is\} \= x\_s \- v\_\{is\}\\\) and \\\(a\_\{is\}\,
+b\_\{is\}\\\) the coefficients of `shpfit()` at \\\(x\_0\\\) (their eqs. 7-13),
+
+\$\$g\(x \\mid x\_0\) \= \\sum\_\{is\} a\_\{is\} u\_\{is\}\^2 \- 2\\sum\_\{is\} u\_\{is\}
+b\_\{is\} \+ k\, \\quad k\: g\(x\_0 \\mid x\_0\) \= L\(x\_0\)\,\$\$
+
+and `z2` is \\\(g\/n\\\): \\\(g \\ge L\\\) everywhere, equal at \\\(x\_0\\\) (the sandwich
+of their eq. 5). For \\\(p \= 2\\\) \\\(g\(x \\mid x\_0\) \= \\sum\_i d\_i\^2 \- 2\\bar
+d\_0 \\sum\_i u\_i\^\\top u\_\{i0\}\/d\_\{i0\} \+ k\\\).
+
+### References
+
+Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting circles,
+ellipses, squares, rectangles, and rhombi. Operations Research, 53(6), 957-967.
+<https://doi.org/10.1287/opre.1050.0253>
+@@ smxcmp
+Compare distance smoothing, SMACOF and steepest descent over random starts.
+
+Runs each method from the same `nstart` random starts and reports, per method, the mean,
+standard deviation and minimum of Kruskal's stress-1 and how many starts reach the lowest
+stress found by any method: the comparison of Groenen, Heiser and Meulman (1999, section 5;
+their Tables 1 and 3 and Figures 6-8 have this shape). Computed in the C++ core.
+
+### Arguments
+
+- `D`: An \\\(n \\times n\\\) matrix of dissimilarities.
+- `ndim`: The dimensionality \\\(p\\\) of the solution (their \\\(p\\\)).
+- `p`: The Minkowski exponent (their \\\(q\\\); `Inf` allowed).
+- `nstart`: The number of random starts (standard normal coordinates).
+- `methods`: Any of `"smooth"` (distance smoothing), `"smacof"` and `"kyst"`.
+- `smooth`: The number of smoothing steps \\\(r\_\{\\max\}\\\) (20 in the paper).
+- `maxit`: The most iterations of each fit (1000 in the paper).
+- `seed`: The seed of the random starts.
+- `upd, relax`: The update of `smacf()` (`"auto"`: their eq. 22 when \\\(n \> 50\\\)) and the relaxed update (both used in the paper).
+- `btol`: A start reaches the lowest stress when its stress-1 is within `btol` of it.
+
+### Value
+
+A list of class `smxcmp`: `methods`, `stress` (`nstart` by methods), `mean`, `sd`, `min`,
+`nbest` (starts within `btol` of `best`), `box` (5 by methods: whisker ends, quartiles and
+median, as `graphics::boxplot()` draws them), `best` and `eps0`.
+
+**Stress reported.** For a solution \\\(X\\\) with distances \\\(d\_\{ij\}\\\)
+(\\\(q\\\)-Minkowski), Kruskal's stress-1 at the optimal dilation
+
+\$\$\\sigma \= \\Big\(1 \- \\frac\{\(\\sum\_\{i\<j\} \\delta\_\{ij\}
+d\_\{ij\}\)\^2\}\{\\sum\_\{i\<j\} d\_\{ij\}\^2 \\sum\_\{i\<j\}
+\\delta\_\{ij\}\^2\}\\Big\)\^\{1\/2\} \=
+\\Big\(\\frac\{\\sigma\^2\(bX\)\}\{\\eta\_\\delta\^2\}\\Big\)\^\{1\/2\}\$\$
+
+with \\\(b \= \\sum \\delta d\/\\sum d\^2\\\) (their p. 238).
+
+**Methods.** `"smooth"`: \\\(r\_\{\\max\}\\\) smoothed fits with \\\(\\varepsilon\_r \=
+\\varepsilon\_0 \(r\_\{\\max\} \- r \+ 1\)\/r\_\{\\max\}\\\), each stopped after `maxit`
+iterations or when \\\(\\sigma\^2\_\\varepsilon\/\\eta\_\\delta\^2\\\) changes by less than
+\\\(10\^\{\-6\}\\\), then the unsmoothed fit (as `smacf()` with `smooth`). `"smacof"`: the
+majorisation of `smacf()` for the Minkowski exponent, stopped when
+\\\(\\sigma\^2\/\\eta\_\\delta\^2\\\) changes by less than \\\(10\^\{\-8\}\\\). `"kyst"`:
+steepest descent on \\\(\\sigma\^2\\\) of the line above (the step doubled after a success,
+halved until the stress falls), stopped when the ratio of successive values lies in
+\\\(\[\.999999\, 1\]\\\); for the dominance metric with \\\(q \= 21\\\), as the paper ran
+KYST. This is a heuristic in the manner of KYST (Kruskal 1964; Kruskal, Young and Seery
+1977), not that program: its numbers are not the paper's. Tunnelling and other strategies
+the paper cites are not specified there and are not done.
+
+### References
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. Journal of Classification,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+
+Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a numerical method.
+Psychometrika, 29(2), 115-129. <https://doi.org/10.1007/BF02289694>
+@@ smxsim
+Simulation design of distance smoothing against SMACOF and descent.
+
+The simulation studies of Groenen, Heiser and Meulman (1999, sections 5.1 and 5.2): for
+every number of objects `n`, dimensionality `ndim`, Minkowski exponent `p` and error level
+`err` (and `nrep` configurations each), a configuration is drawn, its (perturbed) distances
+are scaled by each method from `nstart` random starts (`smxcmp()`), and the stress-1 values
+are summarised per cell: the shape of their Tables 1 and 3 and Figures 6-8. Random numbers
+come from the package's generator, so the paper's own random data (not published) are not
+reproduced and the numbers differ; the design is theirs.
+
+### Arguments
+
+- `n, ndim, p, err`: The design factors: numbers of objects, dimensions, Minkowski exponents (their \\\(q\\\)) and error variances \\\(e\\\) (their 0.15 and 0.30; 0 for error-free data).
+- `nstart, methods, smooth, maxit, upd, relax, btol`: As for `smxcmp()`.
+- `nrep`: Configurations per cell (one in the paper).
+- `seed`: The seed of the whole design.
+
+### Value
+
+A list of class `smxsim`: `cells` (a data frame: `n`, `ndim`, `p`, `err`, `rep`, `method`,
+`mean`, `sd`, `min`, `nbest`), `box` (5 by cells: the box-plot statistics of the starts),
+`out` and `outc` (the starts beyond the whiskers and their row of `cells`) and `starts`
+(`cell`, the row of `cells`, and `stress`).
+
+**Error-free data** (`err = 0`, section 5.1): coordinates uniform on \\\(\[0\, 1\]\\\),
+\\\(\\delta\_\{ij\}\\\) the \\\(q\\\)-Minkowski distances, so the global minimum is stress
+0; they used \\\(n \= 10\\\), \\\(p \= 1\, 2\, 3\\\), \\\(q \= 1\, 2\, 3\, 4\, 5\,
+\\infty\\\) and 100 starts.
+
+**Error-perturbed data** (`err > 0`, section 5.2): points uniform in the unit ball and
+
+\$\$\\delta\_\{ij\} \= \\Big\(\\sum\_\{s\=1\}\^p \|x\_\{is\}\^\{\(e\)\} \-
+x\_\{js\}\^\{\(e\)\}\|\^q\\Big\)\^\{1\/q\}\,\\quad x\_\{is\}\^\{\(e\)\} \= x\_\{is\} \+
+N\(0\, e\)\$\$
+
+(their eq. 15), a new perturbation for each \\\(i\, j\, s\\\); they used \\\(n \= 10\,
+20\\\), \\\(p \= 2\, 3\\\), \\\(q \= 1\, 2\, \\infty\\\), \\\(e \= \.15\, \.30\\\).
+
+Their analysis of variance (Table 2) and the empirical data sets (Tables 4-6: cola,
+telecommunication and ethnic-group data, not printed) are not reproduced.
+
+### References
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+least-squares multidimensional scaling by distance smoothing. Journal of Classification,
+16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+@@ losgeo
+Line-of-sight geometry of a pair of objects.
+
+For ideal points \\\(V\_i\\\) of individuals and objects \\\(C\_j\\\) in the plane, with
+ratings \\\(r\_\{ij\} \= d\(V\_i\, C\_j\)\\\) (Euclidean), computes in the core what
+Rabinowitz (1976, Figures 1-3) draws for a pair \\\(\(a\, b\)\\\): the line through
+\\\(C\_a\\\) and \\\(C\_b\\\), and per individual the difference \\\(\|r\_\{ia\} \-
+r\_\{ib\}\|\\\) and the sum \\\(r\_\{ia\} \+ r\_\{ib\}\\\); and `losord()` of the ratings
+beside the true distances of all pairs. `plot()` draws both.
+
+### Arguments
+
+- `V`: An \\\(n \\times 2\\\) matrix of ideal points.
+- `C`: A \\\(q \\times 2\\\) matrix of objects.
+- `pair`: Two rows of `C`.
+- `expo`: Passed to `losord()`.
+
+### Value
+
+A list of class `losgeo`: `R`, `dif`, `sum`, `dab` (\\\(d\(C\_a\, C\_b\)\\\)), `imax`,
+`imin`, `lx`, `ly` (the line's ends), `dtrue`, `diss`, `rho`, `rtrue`; the inputs in the
+attribute `in`.
+
+**Line of sight.** By the triangle inequality \\\(\|r\_\{ia\} \- r\_\{ib\}\| \\le d\(C\_a\,
+C\_b\) \\le r\_\{ia\} \+ r\_\{ib\}\\\), the first an equality exactly when \\\(V\_i\\\)
+lies on the line through the two objects outside the segment, the second exactly on the
+segment (for the Euclidean norm): individuals near the line "see" the distance of the pair,
+which is why the largest differences and smallest sums order the pairs (their line-of-sight
+theorem). `imax` and `imin` are the individuals attaining the largest difference and the
+smallest sum.
+
+**Order.** `diss` is `losord()`'s \\\(\\hat b\_\{gm\}\\\) of the ratings (`rev = FALSE`:
+small is near), `dtrue` the distances \\\(d\(C\_j\, C\_k\)\\\) in the same pair order,
+`rtrue` their Spearman correlation and `rho` `losord()`'s goodness of fit.
+
+Figures 4-6 of the paper (the proof's construction, the three schematic distributions, the
+rating thermometer) are diagrams without data; Figures 7-12 plot the 1968 election study,
+which the paper does not print.
+
+### References
+
+Rabinowitz, G. (1976). A procedure for ordering object pairs consistent with the
+multidimensional unfolding model. Psychometrika, 41(3), 349-373.
+<https://doi.org/10.1007/BF02293560>
+@@ shpnr
+Newton-Raphson against majorisation for the best-fitting circle.
+
+The comparison of Van Deun and Groenen (2005, section 3) for the circle fit of `shpfit()`
+(`p = 2`): from every start of a grid, the final value of \\\(L\/n\\\) reached by a
+Newton-Raphson iteration and by the majorisation (their Figure 4); from `nstart` starts
+uniform on the disc of radius `rad` round the optimum, the smallest final value, the range
+of the final values and the fewest and most iterations (their Table 2, without computing
+times). Computed in the core.
+
+### Arguments
+
+- `z`: An \\\(n \\times 2\\\) matrix of points.
+- `lim, step`: The grid of starts for both coordinates (theirs: -20 to 20 by 2).
+- `tol`: The convergence tolerance: on the change of \\\(L\\\) for the grid, on the move of the centre for the disc starts (theirs: \\\(10\^\{\-5\}\\\) each).
+- `maxit`: The most iterations.
+- `nstart, rad`: The disc starts (theirs: 1000 on radius 1).
+- `seed`: The seed of the disc starts.
+
+### Value
+
+A list of class `shpnr`: `x`, `y` (the grid), `znr`, `zmaj` (the final \\\(L\/n\\\) per
+start), `table` (`method`, `minfit`, `range`, `miniter`, `maxiter`), `center` (the optimum)
+and `pts`.
+
+**Newton-Raphson.** With \\\(u\_i \= x \- z\_i\\\), \\\(d\_i \= \\lVert u\_i\\rVert\\\),
+\\\(S \= \\sum\_i d\_i\\\), \\\(a \= \\sum\_i u\_i\/d\_i\\\) and \\\(Q \= \\sum\_i
+\(I\/d\_i \- u\_i u\_i\^\\top\/d\_i\^3\)\\\),
+
+\$\$\\nabla L \= 2\\sum\_i u\_i \- \\frac\{2\}\{n\} S a\, \\qquad \\nabla\^2 L \= 2nI \-
+\\frac\{2\}\{n\}\(a a\^\\top \+ S Q\)\,\$\$
+
+and \\\(x \\leftarrow x \- \(\\nabla\^2 L\)\^\{\-1\} \\nabla L\\\), full steps, no
+safeguard: a singular Hessian or a non-finite value gives `NA` (the gaps of their figure).
+Drezner, Steiner and Wesolowsky (2002) apply Newton's method to the same criterion; the
+paper does not give their safeguards, so this is the plain iteration.
+
+**Majorisation.** \\\(x\^\+ \= n\^\{\-1\}\\sum\_i \(z\_i \+ \\bar d\_0 u\_\{i0\} \/
+d\_\{i0\}\)\\\) (their eq. 16), the relaxed step \\\(2x\^\+ \- x\_0\\\) taken when it does
+not raise \\\(L\\\).
+
+### References
+
+Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting circles,
+ellipses, squares, rectangles, and rhombi. Operations Research, 53(6), 957-967.
+<https://doi.org/10.1287/opre.1050.0253>
+@@ shpsim
+Simulation of circle fits to points on an arc.
+
+The simulation of Van Deun and Groenen (2005, section 3): for each number of points `n`,
+error level `err` and coverage angle `angle`, `nrep` times, `n` points at angles uniform on
+\\\(\[0\, a\]\\\) degrees and radius \\\(1 \+ e Z\\\) (\\\(Z\\\) standard normal) round the
+origin, a start uniform on the unit disc, the majorisation of `shpnr()` to `tol`, and the
+distance of the centre found to the true centre (0, 0). The table is the analysis of
+variance of the log distances with \\\(n\\\) random (their Table 3). The paper's random
+data are not published: the numbers differ, the design is theirs. The paper does not say
+how "radius one plus e" draws the error; a normal radial error with standard deviation
+`err` is assumed.
+
+### Arguments
+
+- `n, err, angle`: The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360 degrees).
+- `nrep`: Replications per cell (theirs: 100).
+- `tol, maxit`: The stopping rule (theirs: the centre moves less than \\\(10\^\{\-5\}\\\)).
+- `seed`: The seed.
+
+### Value
+
+A list of class `shpsim`: `runs` (`n`, `err`, `angle`, `dist`), `cells` and `box` (box
+statistics of \\\(\\log\_\{10\}\\\) distance per cell), `out` and `outc` (the values beyond
+the whiskers and their cell) and `table` (`source`, `SS`, `df`, `MS`, `F`, `effect`).
+
+**Analysis of variance.** For \\\(y \= \\log\(\\mathrm\{distance\}\)\\\) in the balanced
+\\\(e \\times a \\times n\\\) design with \\\(r\\\) replications, the sums of squares of
+the main effects and interactions from the cell and margin means, \\\(\\mathrm\{df\}\\\)
+the products of (levels - 1), and, with \\\(n\\\) random and \\\(e\, a\\\) fixed, \\\(F\_e
+\= MS\_e\/MS\_\{e\\times n\}\\\), \\\(F\_a \= MS\_a\/MS\_\{a\\times n\}\\\),
+\\\(F\_\{e\\times a\} \= MS\_\{e\\times a\}\/MS\_\{e\\times a\\times n\}\\\), the others
+against the residual mean square; the effect size is \\\(SS\/SS\_\{\\mathrm\{total\}\}\\\).
+Their F values match these denominators.
+
+### References
+
+Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting circles,
+ellipses, squares, rectangles, and rhombi. Operations Research, 53(6), 957-967.
+<https://doi.org/10.1287/opre.1050.0253>
 @@ mdsbt
 Bootstrap confidence regions for an MDS solution.
 
@@ -34102,10 +34837,6 @@ chi-square distances between profiles, with the inertia of each axis and the con
 of each point (Borg and Groenen 2005, section 24.2; Greenacre 1984). `plot()` draws the
 map.
 
-### Arguments
-
-- `F`: A non-negative numeric matrix (a two-way table).
-
 ### Value
 
 A list of class `corran`: `sv`, `inertia`, `share`, `total`, `chisq`, `df`, `rmass`,
@@ -34204,12 +34935,13 @@ optimum the weighted sum of squared dissimilarities splits into the inertia and 
 **The paper's printed shares.** For the 41 Catalan counties of their section 5 (arc cos
 distances of the proportions, equal masses) `webip()` gives the printed weights (1.61,
 2.10, 2.23, 1.52, 1.47, 1.31, 0.90, 5.37) and the printed congruence 0.989, but the inertia
-shares 58.6\\ shares are those of the SVD with \\\(D\_w \= \\mathrm\{diag\}\(w\)\\\)
-(54.23\\ biplot puts the weights themselves, not their squares, on the diagonal of
-\\\(D\_w\\\), which does not reproduce the fitted distances of its eq. 2. Masses (equal)
-and centring (columns, by the masses) are not the cause: double centring gives the same
-split. This function keeps \\\(D\_w \= \\mathrm\{diag\}\(w\^2\)\\\), so that distances
-between rows of `rowp` (all dimensions) are the fitted \\\(d\_\{ij\}\(w\)\\\).
+shares 58.6% and 29.6%, not the printed 54.2% and 37.1%. The printed shares are those of
+the SVD with \\\(D\_w \= \\mathrm\{diag\}\(w\)\\\) (54.23% and 37.06% with the estimated
+weights): the paper's biplot puts the weights themselves, not their squares, on the
+diagonal of \\\(D\_w\\\), which does not reproduce the fitted distances of its eq. 2.
+Masses (equal) and centring (columns, by the masses) are not the cause: double centring
+gives the same split. This function keeps \\\(D\_w \= \\mathrm\{diag\}\(w\^2\)\\\), so that
+distances between rows of `rowp` (all dimensions) are the fitted \\\(d\_\{ij\}\(w\)\\\).
 
 **Assumptions.** A constant column is refused (it gets no weight). For Euclidean distances
 of standardised data the weights are the inverse standard deviations and the biplot is that
@@ -34401,12 +35133,11 @@ rows. A baseline to compare forests and boosting with (James et al. 2021, ch. 4)
 
 ### Arguments
 
-- `x`: The predictors: a numeric matrix (or a data frame of numeric columns), no missing values.
+- `x`: The predictors: a numeric matrix (or a data frame of numeric columns), no missing values. For the methods, a `ldafit` object.
 - `y`: The class of each row: a factor (its levels in their order), or text, logical or numeric values (sorted).
 - `type`: `"lda"` or `"qda"`.
 - `prior`: `NULL` for the class shares of `y`, or one probability per class (by name when named), positive and summing to 1.
 - `newx`: `NULL`, or rows to forecast: a matrix with the columns of `x`.
-- `object, x`: A `ldafit` object (for the methods).
 
 ### Value
 
@@ -34466,11 +35197,11 @@ in-sample (resubstitution), so their error is optimistic.
 ### References
 
 James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). *An Introduction to
-Statistical Learning with Applications in R*, 2nd ed. Springer, New York, sec. 4.4.
+Statistical Learning with Applications in R*, 2nd ed. Springer, New York, ch. 4.
 <https://doi.org/10.1007/978-1-0716-1418-1>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
-2nd ed. Springer, New York, sec. 4.3. <https://doi.org/10.1007/978-0-387-84858-7>
+2nd ed. Springer, New York, ch. 4. <https://doi.org/10.1007/978-0-387-84858-7>
 
 Fisher, R. A. (1936). The use of multiple measurements in taxonomic problems. *Annals of
 Eugenics*, 7(2), 179-188. <https://doi.org/10.1111/j.1469-1809.1936.tb02137.x>
@@ -34479,8 +35210,8 @@ k-nearest-neighbour classification and regression.
 
 Forecasts each row from the `k` rows of `x` nearest to it: the vote shares of the classes
 among them, or their mean outcome. The rows of `x` themselves are forecast leaving each row
-out of its own neighbourhood. A baseline for forests and boosting (James et al. 2021, sec.
-2.2.3 and 4.7.6).
+out of its own neighbourhood. A baseline for forests and boosting (James et al. 2021, chs.
+2 and 4).
 
 ### Arguments
 
@@ -34489,6 +35220,7 @@ out of its own neighbourhood. A baseline for forests and boosting (James et al. 
 - `k`: The number of neighbours: one whole number from 1 to the rows of `x` less one.
 - `scale`: `TRUE` to standardise each column by the mean and standard deviation of `x` before the distances (a constant column is left out).
 - `newx`: `NULL`, or rows to forecast: a matrix with the columns of `x`.
+- `task`: `NULL` (the default) to take classes for a factor, text or logical `y` and numbers otherwise; `"class"` to take a numeric `y` as class labels (as the command line and Python do by default for codes); or `"numeric"` (which needs a numeric `y`).
 
 ### Value
 
@@ -34523,7 +35255,7 @@ All distances are computed: \\\(O\(n m p\)\\\) time for \\\(m\\\) rows forecast,
 a time. Squared distances within \\\(10\^\{\-12\}\\\) (relative, for squares above 1) of
 the \\\(k\\\)-th count as tied. The method assumes the outcome changes smoothly with the
 predictors on the scale used; with many columns the nearest rows are not near (the curse of
-dimensionality, Hastie et al. 2009, sec. 2.5). No weighting of neighbours by distance, no
+dimensionality, Hastie et al. 2009, ch. 2). No weighting of neighbours by distance, no
 categorical predictors, no search tree.
 
 ### References
@@ -34533,7 +35265,7 @@ Statistical Learning with Applications in R*, 2nd ed. Springer, New York, sec. 2
 and 4.7.6. <https://doi.org/10.1007/978-1-0716-1418-1>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
-2nd ed. Springer, New York, sec. 2.3.2 and 13.3.
+2nd ed. Springer, New York, ch. 2, pp. 9-41, and ch. 13, pp. 459-483.
 <https://doi.org/10.1007/978-0-387-84858-7>
 
 Cover, T. M. and Hart, P. E. (1967). Nearest neighbor pattern classification. *IEEE
@@ -34545,7 +35277,7 @@ Naive Bayes classifier.
 Classifies rows by Bayes' rule under the assumption that the predictors are independent
 within each class: a normal density per class for a numeric column, class-conditional
 shares (with optional Laplace smoothing) for a categorical one. A baseline for forests and
-boosting (James et al. 2021, sec. 4.4.4).
+boosting (James et al. 2021, ch. 4).
 
 ### Arguments
 
@@ -34593,11 +35325,11 @@ class probability 0. A category of `newx` not seen in `x` is refused.
 ### References
 
 James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). *An Introduction to
-Statistical Learning with Applications in R*, 2nd ed. Springer, New York, sec. 4.4.4.
+Statistical Learning with Applications in R*, 2nd ed. Springer, New York, ch. 4.
 <https://doi.org/10.1007/978-1-0716-1418-1>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
-2nd ed. Springer, New York, sec. 6.6.3. <https://doi.org/10.1007/978-0-387-84858-7>
+2nd ed. Springer, New York, ch. 6. <https://doi.org/10.1007/978-0-387-84858-7>
 @@ qrfor
 Quantile regression forests.
 
@@ -34613,7 +35345,6 @@ mean.
 - `newx`: The rows at which to estimate the quantiles; by default `x` (in-sample, so too narrow for honest intervals).
 - `tau`: The probabilities of the quantiles: numbers strictly between 0 and 1.
 - `ntree, seed, ...`: The trees, the seed and further arguments of `rfor()` (`mtry`, `minnode`, `frac`, `repl`, `hon`, `imb`, `w`).
-- `object, x`: A `qrfor` object (for the methods).
 
 ### Value
 
@@ -34662,7 +35393,7 @@ Meinshausen, N. (2006). Quantile regression forests. *Journal of Machine Learnin
 Research*, 7, 983-999.
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, ch. 5. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 5, pp. 205-258. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ gamfit
 Generalised additive model with a penalised spline for every column.
 
@@ -34670,19 +35401,18 @@ Fits \\\(g\(E\[Y\]\) \= \\alpha \+ \\sum\_j f\_j\(x\_j\)\\\): one smooth functio
 column of `x`, each a cubic P-spline (B-splines with a difference penalty), the smoothness
 of each chosen by generalised cross-validation, for a numeric, binary or count outcome.
 Returns the effective degrees of freedom of each smooth and their standard errors, and
-plots the smooths with their bands (Berk 2016, sec. 2.6.2; Hastie et al. 2009, ch. 9; James
-et al. 2021, sec. 7.7).
+plots the smooths with their bands (Berk 2016, ch. 2; Hastie et al. 2009, ch. 9; James et
+al. 2021, ch. 7).
 
 ### Arguments
 
-- `x`: The predictors: a numeric matrix (or data frame of numeric columns) of at least two rows, no missing values; every column gets a smooth.
+- `x`: The predictors: a numeric matrix (or data frame of numeric columns) of at least two rows, no missing values; every column gets a smooth. For the methods, a `gamfit` object.
 - `y`: The outcome: numbers (`"gaussian"`), 0/1 (`"binomial"`) or counts (`"poisson"`).
 - `fam`: `"gaussian"` (identity link), `"binomial"` (logit) or `"poisson"` (log).
 - `nseg`: The segments of each spline's range (the basis has `nseg + 3` B-splines, one fewer after centring): from 1 to 100.
 - `lambda`: `NULL` to choose the penalties by GCV, or one number from 0 (recycled) or one per column.
 - `w`: `NULL`, or prior weights, positive.
 - `newx`: `NULL`, or rows to forecast, inside the range of `x`.
-- `object, x`: A `gamfit` object (for the methods).
 
 ### Value
 
@@ -34759,7 +35489,7 @@ Wood, S. N. (2017). *Generalized Additive Models: An Introduction with R*, 2nd e
 and Hall/CRC, Boca Raton. <https://doi.org/10.1201/9781315370279>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 2.6.2. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
 2nd ed. Springer, New York, ch. 9. <https://doi.org/10.1007/978-0-387-84858-7>
@@ -34784,7 +35514,6 @@ Harrell's concordance, permutation importance and forecasts at new rows.
 - `imp`: `TRUE` for the permutation importance of each column.
 - `newx`: `NULL`, or rows to forecast, with the columns of `x`.
 - `seed`: The seed of the bootstrap samples, the columns and the cuts: the core's generator draws them as R's `sample.int()` draws after `set.seed(seed)`, so R, the command line and Python grow the same forest (R's own stream is not touched).
-- `object, x`: A `rsfor` object (for the methods).
 
 ### Value
 
@@ -34849,14 +35578,14 @@ Segal, M. R. (1988). Regression trees for censored data. *Biometrics*, 44(1), 35
 
 LeBlanc, M. and Crowley, J. (1993). Survival trees by goodness of split. *Journal of the
 American Statistical Association*, 88(422), 457-467.
-<https://doi.org/10.1080/01621459.1993.10594332>
+<https://doi.org/10.1080/01621459.1993.10476296>
 
 Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L. and Rosati, R. A. (1982).
 Evaluating the yield of medical tests. *JAMA*, 247(18), 2543-2546.
 <https://doi.org/10.1001/jama.1982.03320430047030>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, ch. 5. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 5, pp. 205-258. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ xgbst
 Second-order (XGBoost-style) gradient boosting, two or more classes.
 
@@ -34881,7 +35610,6 @@ classes, one tree per class and round (Friedman 2001, Algorithm 6; Boehmke and G
 - `subsample, colsample`: The shares of rows (drawn without replacement for each tree) and of columns (for each tree): in (0, 1\].
 - `newx`: `NULL`, or rows to forecast, with the columns of `x`.
 - `seed`: The seed of the subsamples: the core's generator draws them as R's `sample.int()` draws after `set.seed(seed)`, so R, the command line and Python give the same trees (R's own stream is not touched).
-- `object, x`: A `xgbst` object (for the methods).
 
 ### Value
 
@@ -34937,7 +35665,7 @@ Boehmke, B. and Greenwell, B. (2020). *Hands-On Machine Learning with R*. Chapma
 Hall/CRC, Boca Raton, ch. 12. <https://doi.org/10.1201/9780367816377>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, ch. 6. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 6, pp. 259-289. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ dnnfit
 Feed-forward neural network with several hidden layers.
 
@@ -34949,7 +35677,7 @@ compiled) for comparison with deeper networks (Berk 2016, ch. 8; James et al. 20
 
 ### Arguments
 
-- `x`: The predictors: a numeric matrix (or data frame of numeric columns), no missing values. Standardise them first: the network is not scale-invariant.
+- `x`: The predictors: a numeric matrix (or data frame of numeric columns), no missing values. Standardise them first: the network is not scale-invariant. For the methods, a `dnnfit` object.
 - `y`: The outcome: numbers (`"gaussian"`), two classes (`"binomial"`) or classes (`"multinom"`).
 - `size`: The units of each hidden layer: whole numbers from 1.
 - `fam`: `"gaussian"`, `"binomial"` or `"multinom"`.
@@ -34960,7 +35688,6 @@ compiled) for comparison with deeper networks (Berk 2016, ch. 8; James et al. 20
 - `rang, seed`: The range and seed of the starting weights.
 - `maxit, reltol`: The iterations and relative tolerance of the BFGS of `stats::optim()` (the core's copy of it).
 - `newx`: `NULL`, or rows to forecast.
-- `object, x`: A `dnnfit` object (for the methods).
 
 ### Value
 
@@ -35010,7 +35737,7 @@ Statistical Learning with Applications in R*, 2nd ed. Springer, New York, ch. 10
 <https://doi.org/10.1007/978-1-0716-1418-1>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, ch. 8. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 8, pp. 311-323. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ svmkr
 Support vector machines with a choice of kernel and several classes.
 
@@ -35029,16 +35756,17 @@ only (James et al. 2021, ch. 9; Hastie et al. 2009, ch. 12).
 - `eps`: The tolerance of the optimality conditions.
 - `maxit`: The most iterations of each machine.
 - `newx`: `NULL`, or rows to forecast.
-- `object, x`: A `svmkr` object (for the methods).
 
 ### Value
 
 An object of class `svmkr`, a list: `class` (forecasts at the rows of `x`), `conf`, `pairs`
 (a data frame of the pairs of classes and, for each, `nsv`, `rho`, `iter` and `conv`),
 `mdl` (per pair the support vectors and their \\\(\\alpha\_i y\_i\\\)), `kernel`, `cost`,
-`gamma`, `coef0`, `degree`, `lev`, `port` (the kept model, "crimlab model" kind `"svmkr"`,
-for `lrmdl()` and `lrprd()`); with `newx`, `pred`. `predict()` returns the classes or
-decision values at `newx`; `print()` returns the object invisibly.
+`gamma`, `coef0`, `degree`, `lev`, `nsv`, `svrow`, `ay`, `rho`, `iter`, `conv` (per pair
+the support vectors' count and rows, their \\\(\\alpha\_i y\_i\\\), as the command line
+gives them), `port` (the kept model, "crimlab model" kind `"svmkr"`, for `lrmdl()` and
+`lrprd()`); with `newx`, `pred`. `predict()` returns the classes or decision values at
+`newx`; `print()` returns the object invisibly.
 
 ### Kernels and estimator
 
@@ -44684,8 +45412,9 @@ CO\_2 \= E \\cdot I\,\$\$
 thermal design power in watts, \\\(u\\\) its utilisation, \\\(M\\\) the memory in GB,
 \\\(P\_\{mem\} \= 0\.3725\\\) W/GB, \\\(PUE\\\) the data-centre overhead and \\\(I\\\) the
 carbon intensity of the grid in gCO2e/kWh (`co2int()`). When the CPU's power is unknown
-(`cpupwrw = NULL`) the fallback is codecarbon's: 50\\ running time whatever the measured
-utilisation (the utilisation is still reported, but not applied).
+(`cpupwrw = NULL`) the fallback is codecarbon's: 50% of a constant 85 W, that is 42.5 W
+charged for the whole running time whatever the measured utilisation (the utilisation is
+still reported, but not applied).
 
 **Utilisation** is measured, not assumed, in one of two ways. `usage = "process"` (the
 default) is this R process's own CPU time, children included, divided by the wall time and
@@ -44696,8 +45425,8 @@ the only thing the machine is doing or when the question is what the machine dre
 `/proc/stat` is absent the process figure is used and the assumptions say so. A number
 between 0 and 1 fixes the utilisation, as the Green Algorithms calculator asks for it.
 `loadcur` chooses how power scales with that utilisation: linearly (Green Algorithms) or
-along codecarbon's curves, a floor at 10\\ \\\(0\.1 \+ 0\.9 u\^3\\\) for a machine, so a
-figure can be made comparable with either tool.
+along codecarbon's curves, a floor at 10% of \\\(P\_\{cpu\}\\\) for a process and \\\(0\.1
+\+ 0\.9 u\^3\\\) for a machine, so a figure can be made comparable with either tool.
 
 **Other devices** (`devices`): the CPU counters and the model cover the CPU and memory
 only. The energy of a graphics card or another accelerator, measured by its own tools, is
@@ -52855,8 +53584,9 @@ A lock-box hold-out by decision-maker and time, and a random split.
 Kleinberg et al. (2018, II.B, Figure I) kept a "lock-box" of cases that no analysis touched
 until the final draft: every case of a random set of judges, a random set of the other
 cases, and every case of the last six months; the rest was split at random into training
-(40\\ imputation (40\\ part by the same scheme, reproducibly from a seed; the clusters can
-be any decision-makers, courts or areas.
+(40%), imputation (40%) and test (20%) sets. `lckbox()` gives each case its part by the
+same scheme, reproducibly from a seed; the clusters can be any decision-makers, courts or
+areas.
 
 ### Arguments
 
@@ -53392,9 +54122,10 @@ C\_d\}\{C\_j \- C\_d\}\,\$\$
 
 which sum to 1: the part of the gap removed by acting consistently, the further part
 removed by ordering the decision-makers' own groups by risk, and the rest, which needs a
-different grouping of cases. Kleinberg et al. report 25.9\\ `nq` bins of equal weight of
-\\\(m\\\), the weighted mean and standard deviation \\\(\\sqrt\{\\sum w \(\\hat J \- \\bar
-J\)\^2 \/ \\sum w\}\\\) of \\\(\\hat J\\\) (their Figure A.7).
+different grouping of cases. Kleinberg et al. report 25.9%, 10.5% and 63.6%. `spread`
+gives, in `nq` bins of equal weight of \\\(m\\\), the weighted mean and standard deviation
+\\\(\\sqrt\{\\sum w \(\\hat J \- \\bar J\)\^2 \/ \\sum w\}\\\) of \\\(\\hat J\\\) (their
+Figure A.7).
 
 ### Variance
 
@@ -60680,7 +61411,7 @@ Cox, D. R. (1958). Two further applications of a model for binary regression. *B
 45(3/4), 562-565. <https://doi.org/10.2307/2333203>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, ch. 9. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 9, pp. 325-332. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ runtst
 Runs test of randomness: above and below, or up and down.
 
@@ -61233,7 +61964,8 @@ bootstrap samples of the units (indices \\\(\\lfloor u n \\rfloor \+ 1\\\) from 
 uniforms of `cunif()`, \\\(n\\\) per sample in order), every model refitted; samples where
 a fit is refused are left out and counted (`fail`). Intervals are normal: \\\(\\hat\\theta
 \\pm z\_\{1 \- \\alpha\/2\}\\\, \\mathrm\{se\}\\\). With `reps = 0` no standard error is
-computed.
+computed. The fits and the bootstrap are compiled in the C++ core: R and the command line
+run the same code.
 
 ### Assumptions
 
@@ -61328,7 +62060,8 @@ the log-sum-exp formed about its largest term. It stops when \\\(\\max\_k \|g\_k
 `tol` (the imbalance in standard deviations); after `maxit` steps without that, the treated
 moments lie outside (or on the edge of) what weights on the controls can reach, and the
 data are refused. Each step costs \\\(O\(n\_0 K\^2\)\\\). `lam` is reported on the scale of
-the original balance functions, \\\(\\lambda\_k \/ s\_k\\\).
+the original balance functions, \\\(\\lambda\_k \/ s\_k\\\). The iteration is compiled in
+the C++ core: R and the command line run the same code.
 
 ### Effect on the treated
 
@@ -62457,17 +63190,18 @@ warps and two more correlations: \\\(O\(n\^2 \\log n \+ n\_a n\_r \\log\(n\_a n\
 ### Assumptions and limits
 
 Resolution: one log-polar step is \\\(180\/n\_a\\\) degrees and a factor \\\(\(n\/2 \-
-1\)\^\{1\/n\_r\}\\\) of scale (0.70 degrees and 3.3\\ parabolic refinement usually does
-better, but errors of half a step remain possible, more for small or low-texture images.
-Scales far from 1 (beyond about 2) and large translations lose common content and fail. The
-180-degree choice fails when the pattern itself is symmetric under a half turn (both peaks
-then agree). Do not trust a registration with `qual` below 0.85: on the synthetic treads of
-the tests (aperiodic blobs on bars, 128 pixels) correct registrations gave 0.91 to 0.97,
-and registrations against ten unrelated images carrying the same bars 0.54 to 0.73; 0.85
-lies between. A strongly periodic pattern can align at a wrong period with a high `qual`,
-which no threshold detects: compare `aligned` with `a`. The images must show the same
-surface: partial, smeared or noisy crime-scene marks lower the peaks. A registration is a
-step before a comparison, not evidence of a common source.
+1\)\^\{1\/n\_r\}\\\) of scale (0.70 degrees and 3.3% with the defaults at \\\(n \=
+128\\\)); the parabolic refinement usually does better, but errors of half a step remain
+possible, more for small or low-texture images. Scales far from 1 (beyond about 2) and
+large translations lose common content and fail. The 180-degree choice fails when the
+pattern itself is symmetric under a half turn (both peaks then agree). Do not trust a
+registration with `qual` below 0.85: on the synthetic treads of the tests (aperiodic blobs
+on bars, 128 pixels) correct registrations gave 0.91 to 0.97, and registrations against ten
+unrelated images carrying the same bars 0.54 to 0.73; 0.85 lies between. A strongly
+periodic pattern can align at a wrong period with a high `qual`, which no threshold
+detects: compare `aligned` with `a`. The images must show the same surface: partial,
+smeared or noisy crime-scene marks lower the peaks. A registration is a step before a
+comparison, not evidence of a common source.
 
 ### References
 
@@ -62534,7 +63268,7 @@ Training, evaluation and test sets.
 
 Deals \\\(n\\\) rows at random into three disjoint sets: training data to fit a learner,
 evaluation data to tune it (choose its complexity), and test data, used once, to estimate
-the error of the forecasts of the tuned learner (Berk 2016, sec. 1.6.2). Within strata when
+the error of the forecasts of the tuned learner (Berk 2016, ch. 1). Within strata when
 `strata` is given, so that each stratum (for example the outcome class, or the court) is
 split in the same shares.
 
@@ -62587,15 +63321,15 @@ after all tuning; nothing here enforces it. Cross-validation (`fold` of the lear
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 1.6.2. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 1, pp. 1-53. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
-2nd ed. Springer, New York, sec. 7.2. <https://doi.org/10.1007/978-0-387-84858-7>
+2nd ed. Springer, New York, ch. 7. <https://doi.org/10.1007/978-0-387-84858-7>
 @@ knnsm
 Nearest-neighbour smoother.
 
 Smooths \\\(y\\\) on one or more predictors by the mean of \\\(y\\\) over the \\\(k\\\)
-nearest rows (Berk 2016, sec. 2.5.1): a running mean whose window holds a fixed number of
+nearest rows (Berk 2016, ch. 2): a running mean whose window holds a fixed number of
 neighbours rather than a fixed width, so that it widens where the data are sparse.
 
 ### Arguments
@@ -62656,7 +63390,7 @@ for local regression).
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 2.5.1. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Hastie, T. J. and Tibshirani, R. J. (1990). *Generalized Additive Models*. Chapman and
 Hall, London, secs. 2.3, 3.5.
@@ -62668,9 +63402,8 @@ Regression splines of several predictors.
 
 Fits \\\(y\\\) by least squares on an additive regression spline of one or more predictors:
 piecewise linear (`deg = 1`) or cubic (`deg = 3`) in each column, with knots at given
-values or at quantiles (Berk 2016, secs. 2.2.1-2.2.2). The curve of each predictor bends
-only at its knots; the fitted values come with their classical standard errors and
-intervals.
+values or at quantiles (Berk 2016, ch. 2). The curve of each predictor bends only at its
+knots; the fitted values come with their classical standard errors and intervals.
 
 ### Arguments
 
@@ -62716,26 +63449,26 @@ QR, \\\(\\hat\\sigma\^2 \= RSS\/\(n \- q\)\\\), \\\(\\widehat\{Var\}\(\\hat\\bet
 ### Assumptions and what is not done
 
 The intervals assume the additive spline is the true mean function with independent errors
-of constant variance: Berk (2016, sec. 2.2) stresses that with knots chosen by looking at
-the data they are too narrow and that the fit is then a description, not a model (see
-`ssinf()` for inference after selection by sample splitting). No interactions between
-predictors (see `tpsreg()` for a surface in two predictors); outside the range of a column
-the polynomial pieces are extrapolated, unlike the natural spline of `splfit()`. No missing
-values, no weights; knot choice is not automatic beyond quantiles.
+of constant variance: Berk (2016, ch. 2) stresses that with knots chosen by looking at the
+data they are too narrow and that the fit is then a description, not a model (see `ssinf()`
+for inference after selection by sample splitting). No interactions between predictors (see
+`tpsreg()` for a surface in two predictors); outside the range of a column the polynomial
+pieces are extrapolated, unlike the natural spline of `splfit()`. No missing values, no
+weights; knot choice is not automatic beyond quantiles.
 
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, secs. 2.2.1-2.2.2. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
-2nd ed. Springer, New York, sec. 5.2. <https://doi.org/10.1007/978-0-387-84858-7>
+2nd ed. Springer, New York, ch. 5. <https://doi.org/10.1007/978-0-387-84858-7>
 @@ tpsreg
 Thin-plate spline regression surface of two predictors.
 
-Smooths a response over two predictors at once (Berk 2016, sec. 2.6.1): a surface, not a
-sum of two curves, so the effect of one predictor may change with the other (offending over
-age and prior record; calls for service over the coordinates of a beat). The thin-plate
+Smooths a response over two predictors at once (Berk 2016, ch. 2): a surface, not a sum of
+two curves, so the effect of one predictor may change with the other (offending over age
+and prior record; calls for service over the coordinates of a beat). The thin-plate
 smoothing spline is the two-dimensional analogue of the cubic smoothing spline of
 `splfit()` (`type = "ss"`).
 
@@ -62804,7 +63537,7 @@ scales differ).
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 2.6.1. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Wahba, G. (1990). *Spline Models for Observational Data*. SIAM, Philadelphia.
 <https://doi.org/10.1137/1.9781611970128>
@@ -62818,7 +63551,7 @@ Mathematik*, 31(4), 377-403. <https://doi.org/10.1007/BF01404567>
 Kernelised regression with radial and ANOVA kernels.
 
 Fits \\\(y\\\) as a smooth function of several predictors by kernel ridge regression (Berk
-2016, sec. 2.9): the predictors are mapped by a kernel into a space of many (for the radial
+2016, ch. 2): the predictors are mapped by a kernel into a space of many (for the radial
 kernel, infinitely many) functions, and a ridge penalty keeps the fit from interpolating.
 The ANOVA kernel favours sums of low-order interactions, the radial kernel allows any
 smooth surface; the linear kernel gives ridge regression.
@@ -62853,7 +63586,7 @@ v\_j\)\^2\)\)\^D\\\) (\\\(D\\\) = `degree`, as `kernlab::anovadot`); linear \\\(
 \$\$\\lVert y \- K\\alpha \- b 1 \\rVert\^2 \+ \\lambda \\alpha\' K \\alpha\,\$\$
 
 the penalty being the squared norm of the kernel part in the reproducing-kernel Hilbert
-space of \\\(k\\\) (Wahba 1990, ch. 1; Hastie, Tibshirani and Friedman 2009, sec. 5.8); the
+space of \\\(k\\\) (Wahba 1990, ch. 1; Hastie, Tibshirani and Friedman 2009, ch. 5); the
 intercept is not penalised. It solves \\\(\(K \+ \\lambda I\)\\alpha \+ b 1 \= y\\\),
 \\\(1\'\\alpha \= 0\\\). The fitted values are \\\(\\hat y \= H y\\\) with \\\(df \= tr H
 \= n \- \\lambda \\\, tr \(Q\_2\' K Q\_2 \+ \\lambda I\)\^\{\-1\}\\\), \\\(Q\_2\\\) an
@@ -62880,10 +63613,10 @@ ridge regression of \\\(y\\\) on the centred columns with penalty \\\(\\lambda\\
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 2.9. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical Learning*,
-2nd ed. Springer, New York, sec. 5.8. <https://doi.org/10.1007/978-0-387-84858-7>
+2nd ed. Springer, New York, ch. 5. <https://doi.org/10.1007/978-0-387-84858-7>
 
 Wahba, G. (1990). *Spline Models for Observational Data*. SIAM, Philadelphia.
 <https://doi.org/10.1137/1.9781611970128>
@@ -62895,7 +63628,7 @@ kernel methods in R. *Journal of Statistical Software*, 11(9), 1-20.
 Inference after model selection by sample splitting.
 
 Chooses predictors by forward stepwise least squares on one random part of the data and
-tests and estimates the chosen model on the other part (Berk 2016, sec. 2.8). Intervals and
+tests and estimates the chosen model on the other part (Berk 2016, ch. 2). Intervals and
 tests computed on the same data that chose the model are not valid: they ignore the search,
 and are too narrow and too often significant. On held-out rows they keep their stated level
 for the coefficients of the chosen model, because those rows took no part in choosing it.
@@ -62962,7 +63695,7 @@ in the reduction go to the first column.
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 2.8. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Berk, R., Brown, L., Buja, A., Zhang, K. and Zhao, L. (2013). Valid post-selection
 inference. *The Annals of Statistics*, 41(2), 802-837. <https://doi.org/10.1214/12-AOS1077>
@@ -62976,9 +63709,9 @@ Adaptive lasso and lasso with penalty factors.
 The lasso path of a numeric response with a weight on the penalty of each coefficient: the
 adaptive lasso of Zou (2006), whose weights come from initial estimates so that large
 effects are shrunk less, or any penalty factors (0 to keep a predictor unpenalised, for
-instance prior record in a model that must keep it). Berk (2016, sec. 2.8 and the penalised
-fits of ch. 2) treats the lasso as a selection device whose coefficients are not to be read
-as effects; the weights make its selection consistent under conditions Zou gives.
+instance prior record in a model that must keep it). Berk (2016, ch. 2 and its penalised
+fits) treats the lasso as a selection device whose coefficients are not to be read as
+effects; the weights make its selection consistent under conditions Zou gives.
 
 ### Arguments
 
@@ -63054,12 +63787,12 @@ linear models via coordinate descent. *Journal of Statistical Software*, 33(1), 
 <https://doi.org/10.18637/jss.v033.i01>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, ch. 2. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 2, pp. 55-127. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ svrfit
 Support vector regression.
 
 Fits a numeric response by \\\(\\epsilon\\\)-insensitive support vector regression (Berk
-2016, sec. 7.2.4): errors smaller than \\\(\\epsilon\\\) cost nothing, larger ones cost
+2016, ch. 7): errors smaller than \\\(\\epsilon\\\) cost nothing, larger ones cost
 linearly, and the fit is a kernel expansion over the rows whose residuals reach the edge of
 the tube (the support vectors). A robust alternative to least squares for counts of calls,
 days in custody, response times.
@@ -63122,7 +63855,7 @@ of \\\(C\\\), \\\(\\epsilon\\\), \\\(\\gamma\\\) (use `tvtspl()` evaluation data
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 7.2.4. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 7, pp. 291-310. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Smola, A. J. and Schoelkopf, B. (2004). A tutorial on support vector regression.
 *Statistics and Computing*, 14(3), 199-222.
@@ -63139,9 +63872,9 @@ Transactions on Intelligent Systems and Technology*, 2(3), 27.
 Multivariate adaptive regression splines (MARS).
 
 Fits a numeric response by a sum of products of hinge functions chosen from the data
-(Friedman 1991; Berk 2016, sec. 3.14): a piecewise-linear regression whose knots, variables
-and (with `degree > 1`) interactions are found by a forward search and pruned by
-generalised cross-validation. A smooth relative of the regression tree.
+(Friedman 1991; Berk 2016, ch. 3): a piecewise-linear regression whose knots, variables and
+(with `degree > 1`) interactions are found by a forward search and pruned by generalised
+cross-validation. A smooth relative of the regression tree.
 
 ### Arguments
 
@@ -63208,16 +63941,16 @@ Friedman, J. H. (1991). Multivariate adaptive regression splines. *The Annals of
 Statistics*, 19(1), 1-67. <https://doi.org/10.1214/aos/1176347963>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 3.14. <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 3, pp. 129-186. <https://doi.org/10.1007/978-3-319-44048-4>
 @@ gasel
 Genetic algorithm: a general maximiser and predictor selection.
 
-A generational genetic algorithm (Holland 1975; Goldberg 1989), which Berk (2016, sec. 8.3;
-section and pages to verify on l14) describes as a search over a large discrete space.
-`gasel()` uses it for its criminal-justice use there: choosing the predictors of a
-forecasting model by cross-validated loss, the whole search in the compiled code. `gaopt()`
-maximises any function `f` of a binary or real-coded chromosome, `f` evaluated in R between
-the compiled steps.
+A generational genetic algorithm (Holland 1975; Goldberg 1989), which Berk (2016, ch. 8,
+pp. 311-323) describes as a search over a large discrete space. `gasel()` uses it for its
+criminal-justice use there: choosing the predictors of a forecasting model by
+cross-validated loss, the whole search in the compiled code. `gaopt()` maximises any
+function `f` of a binary or real-coded chromosome, `f` evaluated in R between the compiled
+steps.
 
 ### Arguments
 
@@ -63280,19 +64013,375 @@ A genetic algorithm is a heuristic: it is not guaranteed to find the maximum (te
 that it finds the one brute force finds on small problems, \\\(2\^6\\\) subsets). The loss
 of the chosen subset is optimistic, being the minimum over the subsets visited: estimate
 the error of the chosen model on test data (`tvtspl()`); inference on it needs `ssinf()`.
-Reinforcement learning, which Berk (2016, sec. 8.3) discusses only conceptually, is not
+Reinforcement learning, which Berk (2016, ch. 8) discusses only conceptually, is not
 implemented.
 
 ### References
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
-Cham, sec. 8.3 (pages to verify). <https://doi.org/10.1007/978-3-319-44048-4>
+Cham, ch. 8, pp. 311-323. <https://doi.org/10.1007/978-3-319-44048-4>
 
 Holland, J. H. (1975). *Adaptation in Natural and Artificial Systems*. University of
 Michigan Press, Ann Arbor.
 
 Goldberg, D. E. (1989). *Genetic Algorithms in Search, Optimization, and Machine Learning*.
 Addison-Wesley, Reading, MA.
+@@ erlcyc
+Staffing for cyclic demand: SIPP and its variants, evaluated exactly.
+
+Staffs each planning period of a daily (or any) cycle by the stationary independent
+period-by-period rules of Green, Kolesar and Soares (2001), SIPP Avg, SIPP Max and SIPP Mix
+and their lagged forms, and by the simple peak hour (SPHA) and modified offered load (MOL)
+rules of Green, Kolesar and Whitt (2007), for an arrival rate that changes within the
+periods (a sinusoid, or steps on a grid finer than the periods), and computes what each
+staffing achieves on the time-varying queue: the probability of delay over the cycle, the
+paper's reliability measures and the staff-hours.
+
+### Arguments
+
+- `lam`: `NULL` or the arrival rate on equal cells of the cycle: rates from 0 (a step function, or with `interp = "linear"` the rates at the cell starts).
+- `interp`: `"step"` (the default: `lam` constant on each cell) or `"linear"` (`lam` joined by straight lines, periodic).
+- `lbar, ra`: With `lam` `NULL`: the mean rate (above 0) and the relative amplitude (from 0 to 1) of the sinusoid.
+- `mu`: The service rate: one number above 0 (per unit of `cyc`).
+- `tgt`: The target probability of delay: one number in (0, 1).
+- `plen`: The planning period: one number dividing `cyc`.
+- `rules`: `NULL` (the paper's six: `"savg"`, `"smax"`, `"smix"`, `"lavg"`, `"lmax"`, `"lmix"`) or names among those and `"spha"`, `"lspha"`, `"mavg"`, `"mmax"`.
+- `lag`: `"emw"` (the default), `"mu"` or the lag: one number.
+- `mx`: `"grid"` (the default) or `"exact"`: the largest rate of a window over the record points or exactly.
+- `pat`: `NULL` or the mean patience (Erlang A): one number above 0.
+- `cyc`: The cycle length: one number above 0 (24).
+- `ph`: The shift of the sinusoid: one number (0).
+- `nrec`: The record points of the cycle: one whole number (288).
+- `nint`: The intervals of the error count: one whole number (48).
+
+### Value
+
+A list of class `erlcyc`: `tab` (a row per rule: `rule`, `lab`, `avg`, `wavg`, `pmax`,
+`pimax`, `nab`, `n110`, `rel`, `shrs`, `pab`, `cycles`, `ptop`); `stf` (a row per rule and
+period: `rule`, `per`, `t0`, `leff` the effective rate, `s`); `curve` (a row per rule and
+record point: `rule`, `t`, `pd`, `lq` the mean queue \\\(E\[\(N \- s\)\^\+\]\\\), `en` the
+mean number in system); `rate` (`t`, `lam`, `fit` the sinusoid nearest it); `win`; `kind`
+(`"sin"` or `"grid"`); `ncell` (the cells of `lam`, 0 for the sinusoid); `lbar`, `ra`,
+`ph`, `cyc`, `mu`, `th`, `tgt`, `plen`, `lag` (the lag used), `lagby`, `mx`, `nrec`,
+`nint`.
+
+### Setting and notation
+
+Cycle of length \\\(T\\\) (`cyc`, 24 hours by default), Poisson arrivals at the periodic
+rate \\\(\\lambda\(t\)\\\), exponential service at rate \\\(\\mu\\\), and with `pat`
+exponential patience of mean `pat` (abandonment rate \\\(\\theta \= 1\/\\\)`pat`, the
+\\\(M\_t\/M\/s\_t\+M\\\) model). The rate is either the sinusoid of Green, Kolesar and
+Soares (2001, equation 1), written with the relative amplitude \\\(R\_A \=
+A\/\\bar\\lambda\\\) and a shift \\\(\\phi\\\),
+
+\$\$\\lambda\(t\) \= \\bar\\lambda\\\,\\big\(1 \+ R\_A \\sin\(\\omega\(t \-
+\\phi\)\)\\big\)\, \\qquad \\omega \= 2\\pi\/T\,\$\$
+
+(`lbar`, `ra`, `ph`; their \\\(A\\\) is `ra * lbar`, their phase is \\\(\\phi \= 0\\\)), or
+a step function `lam` with \\\(n\_g\\\) equal cells over the cycle, \\\(\\lambda\(t\) \=
+\\lambda\_j\\\) on \\\(\[jT\/n\_g\, \(j\+1\)T\/n\_g\)\\\), so that rates given per planning
+period are the special case \\\(n\_g \= T\/\\ell\\\); with `interp = "linear"` the values
+are taken at the cell starts and joined by straight lines, \\\(\\lambda\(t\_j \+ u\) \=
+\\lambda\_j \+ \(\\lambda\_\{j\+1\} \- \\lambda\_j\)u\/\\Delta\\\) (\\\(\\lambda\_\{n\_g\}
+\= \\lambda\_0\\\)), a smooth reading of counts by half-hour. The cycle is cut into \\\(J
+\= T\/\\ell\\\) planning periods \\\(I\_i \= \[\(i\-1\)\\ell\, i\\ell\)\\\) (`plen` must
+divide `cyc`), each staffed with \\\(s\_i\\\) servers. The paper's \\\(\\tau\\\), the
+target probability of delay, is `tgt`; their \\\(PP\\\) is `plen`; their \\\(\\rho \=
+\\bar\\lambda\/\\mu\\\).
+
+### Rules
+
+Each rule turns the rate over a window into an effective rate \\\(\\tilde\\lambda\_i\\\),
+and \\\(s\_i\\\) is the least number with \\\(C\(s\, \\tilde\\lambda\_i\/\\mu\) \\le
+\\tau\\\), \\\(C\\\) the Erlang C probability of delay (with `pat`, the Erlang A
+probability that all servers are busy), searched upwards from
+\\\(\\lfloor\\tilde\\lambda\_i\/\\mu\\rfloor \+ 1\\\) (from 1 with `pat`) as the paper's
+"iterative version of the Erlang delay equation" (with `pat`, a number \\\(s\\\) with
+\\\(s\\mu \< \\lambda\\\) whose queue would need more than \\\(10\^6\\\) states to settle
+is taken as always busy). With \\\(W\_i \= I\_i\\\) (no lag) or \\\(W\_i \= I\_i \- L\\\)
+(lagged):
+
+- **`"savg"`, `"lavg"`**: SIPP Avg and Lag Avg: \\\(\\tilde\\lambda\_i \= \\ell\^\{\-1\}\\int\_\{W\_i\}\\lambda\(u\)\\\,du\\\) (exact: closed form for the sinusoid).
+- **`"smax"`, `"lmax"`**: SIPP Max and Lag Max: the largest rate in \\\(W\_i\\\). With `mx = "grid"` (the default) the largest of the rates at the record points \\\(a\, a \+ T\/n\, \\dots\\\) before the window's end (\\\(n\\\) = `nrec`, the paper's 5-minute points); `mx = "exact"` the supremum.
+- **`"smix"`, `"lmix"`**: SIPP Mix and Lag Mix: the average when the rate is strictly increasing over \\\(W\_i\\\), the maximum otherwise (paper, section 3.2; for steps: more than one cell met and their values strictly increasing).
+- **`"spha"`, `"lspha"`**: The simple peak hour approximation and its lagged form for long staffing intervals (Green, Kolesar and Whitt 2007, sections 3.2 and 4.1): staff to the peak rate in the interval, the same computation as `"smax"` and `"lmax"`.
+- **`"mavg"`, `"mmax"`**: The modified offered load (2007, section 4.3, equation 4.14): the average and the largest over \\\(I\_i\\\) of \\\(\\lambda\_\{MOL\}\(t\) \= \\mu\\\, m\_\\infty\(t\)\\\), \\\(m\_\\infty\\\) the infinite-server mean of `erlinf()`.
+
+The lag (paper, equation 4, from Eick, Massey and Whitt 1993) is
+
+\$\$L \= \\frac\{\\cot\^\{\-1\}\(\\mu\/\\omega\)\}\{\\omega\} \=
+\\frac\{\\arctan\(\\omega\/ \\mu\)\}\{\\omega\}\$\$
+
+(`lag = "emw"`), or their approximation \\\(L \= 1\/\\mu\\\) (`lag = "mu"`, Green and
+Kolesar 1998), or a number.
+
+### Evaluation
+
+With \\\(p\_n\(t\)\\\) the probability of \\\(n\\\) in the system and \\\(s\(t\) \=
+s\_i\\\) on \\\(I\_i\\\), the Kolmogorov forward equations (paper, equation 2, here with
+abandonment)
+
+\$\$p\_n\' \= \\lambda\(t\)\\\,p\_\{n\-1\} \+ d\_\{n\+1\}\\\,p\_\{n\+1\} \- \(\\lambda\(t\)
+\+ d\_n\)\\\,p\_n\, \\qquad d\_n \= \\min\(n\, s\(t\)\)\\\,\\mu \+ \(n \-
+s\(t\)\)\^\+\\\,\\theta\,\$\$
+
+on the states \\\(0\, \\dots\, N\\\), \\\(N \= \\lceil \\max\_i s\_i \+ a\^\* \+
+10\\sqrt\{a\^\* \+ 1\} \+ 20\\rceil\\\), \\\(a\^\* \= \\max\_t\\lambda\(t\)\/\\mu\\\), no
+arrival admitted at \\\(N\\\) (the largest \\\(p\_N\(t\)\\\) seen is `ptop` in `tab`), are
+integrated by the classical fourth-order Runge-Kutta method with \\\(\\lambda\(t\)\\\)
+evaluated at the stage times, between breakpoints (period starts, record points and the
+cells of a step rate), each gap cut into equal steps \\\(h\\\) with \\\(2h\(\\max\\lambda
+\+ \\max\_i s\_i\\mu \+ N\\theta\) \\le 1\\\) (inside the method's region of stability).
+From an empty system the cycle is repeated until the state at the start of a cycle changes
+by less than \\\(10\^\{\-10\}\\\) in every probability (at most 200 cycles), the periodic
+steady state the paper studies; one more cycle is then run and recorded. This is the one
+engine of the package's time-varying queues: `erlstf()` with `tv = TRUE`, `erlcmp()` and
+`erltr()` run it with the rate constant in each period, so where the rates are steps their
+numbers are the same. The probability of delay is (paper, equation 3)
+
+\$\$p\_D\(t\) \= 1 \- \\sum\_\{n\=0\}\^\{s\(t\)\-1\} p\_n\(t\)\,\$\$
+
+recorded at \\\(t\_j \= jT\/n\\\), \\\(j \= 0\, \\dots\, n\-1\\\), \\\(n\\\) = `nrec` (288:
+every 5 minutes of a day), at a period start with the new staffing.
+
+### Measures
+
+As the paper's section 1, step (iv), for each rule (`tab`): `avg` the mean of the \\\(n\\\)
+values \\\(p\_D\(t\_j\)\\\); `wavg` their mean weighted by \\\(\\lambda\(t\_j\)\\\), the
+share of arrivals delayed (the paper's "24-hour average" is not defined more closely: both
+are given); `pmax` the largest \\\(p\_D\(t\_j\)\\\); with the cycle cut into `nint`
+intervals (48 half-hours) and \\\(\\bar p\_k\\\) the mean of the \\\(n\/\\\)`nint` values
+in interval \\\(k\\\): `pimax` \\\(\\max\_k \\bar p\_k\\\), `nab` the number of \\\(k\\\)
+with \\\(\\bar p\_k \> \\tau\\\), `n110` the number with \\\(\\bar p\_k \> 1\.1\\tau\\\);
+`rel` is `n110 == 0`, the paper's reliability; `shrs` the staff-hours \\\(\\ell\\sum\_i
+s\_i\\\); `pab` (with `pat`) the share of arrivals abandoning, \\\(\\sum\_j \\theta
+E\[\(N\(t\_j\) \- s\(t\_j\)\)\^\+\] \/ \\sum\_j \\lambda\(t\_j\)\\\). `win` is the code of
+the paper's Table 9 when the six rules `savg` to `lmix` are all asked for: among the rules
+with `n110 == 0` the one with the fewest staff-hours, ties broken in the order SIPP Avg,
+SIPP Max, Lag Avg, Lag Max, SIPP Mix, Lag Mix; 4 SIPP Avg, 5 SIPP Max, 6 SIPP Mix, 7 Lag
+Avg, 8 Lag Max, 9 Lag Mix, 0 when none is reliable.
+
+### Assumptions and limits
+
+Poisson arrivals, exponential service (and patience), first come first served, staffing
+changed only at period starts, servers that finish service when the staffing drops (the
+death rate is \\\(\\min\(n\, s\(t\)\)\\mu\\\), as in the paper's equation 2), the periodic
+regime of a system that runs without end (not a day that starts empty). For a step `lam`
+the nearest sinusoid (`rate$fit`, and `ra`, `ph`: mean \\\(\\bar\\lambda\\\), amplitude and
+shift from the first Fourier coefficients, \\\(R\_A\\\) capped at 1) is returned for the
+comparison of the paper's figure 4. Not done: general service or patience distributions,
+the paper's quarter-hour and hourly variants of the error count (use `nint`), schedules of
+shifts (`shmin()`). The paper's numerical solver is not described beyond its reference
+(Green, Kolesar and Svoronos 1991): its printed values are reproduced to the rounding in
+some cases and differ by a few hundredths in others (see the vignette
+`queues-and-staffing`).
+
+Errors: no rate, or both `lam` and `lbar`; `ra` outside \[0, 1\]; a negative rate; `plen`
+that does not divide `cyc`; `nrec` not a multiple of the periods and of `nint`; a rule not
+among those above; no number of servers up to \\\(10\^6\\\) meeting the target; more than
+\\\(2\\times 10\^5\\\) states.
+
+### References
+
+Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP approach for
+staffing service systems that have cyclic demands. *Operations Research*, 49(4), 549-564.
+<https://doi.org/10.1287/opre.49.4.549.11228> (equations 1 to 4, sections 1 to 4, figures 1
+to 6, tables 1 to 9).
+
+Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with time-varying demand when
+setting staffing requirements for a service system. *Production and Operations Management*,
+16(1), 13-39. <https://doi.org/10.1111/j.1937-5956.2007.tb00164.x> (sections 3.2, 4.1, 4.3,
+4.4).
+
+Eick, S. G., Massey, W. A. and Whitt, W. (1993). \\\(M\_t\/G\/\\infty\\\) queues with
+sinusoidal arrival rates. *Management Science*, 39(2), 241-252.
+<https://doi.org/10.1287/mnsc.39.2.241>
+
+Green, L. V. and Kolesar, P. J. (1998). A note on approximating peak congestion in
+\\\(M\_t\/G\/\\infty\\\) queues with sinusoidal arrivals. *Management Science*, 44(11, part
+2), S137-S144. <https://doi.org/10.1287/mnsc.44.11.s137> (the lag \\\(1\/\\mu\\\)).
+
+Green, L., Kolesar, P. and Svoronos, A. (1991). Some effects of nonstationarity on
+multiserver Markovian queueing systems. *Operations Research*, 39(3), 502-511.
+<https://doi.org/10.1287/opre.39.3.502>
+@@ erlinf
+The infinite-server offered load of a periodic arrival rate.
+
+The mean number \\\(m\_\\infty\(t\)\\\) of busy servers of the \\\(M\_t\/M\/\\infty\\\)
+queue in its periodic regime, exactly: for the sinusoid in closed form, with its lag and
+damping, and for a step rate cell by cell; beside the pointwise stationary load
+\\\(\\lambda\(t\)\/\\mu\\\) and the lagged one \\\(\\lambda\(t \- 1\/\\mu\)\/\\mu\\\)
+(Green, Kolesar and Whitt 2007, figures 4 and 5).
+
+### Arguments
+
+- `lam`: `NULL` or the arrival rate on equal cells of the cycle: rates from 0 (a step function, or with `interp = "linear"` the rates at the cell starts).
+- `interp`: `"step"` (the default: `lam` constant on each cell) or `"linear"` (`lam` joined by straight lines, periodic).
+- `lbar, ra`: With `lam` `NULL`: the mean rate (above 0) and the relative amplitude (from 0 to 1) of the sinusoid.
+- `mu`: The service rate: one number above 0 (per unit of `cyc`).
+- `cyc`: The cycle length: one number above 0 (24).
+- `ph`: The shift of the sinusoid: one number (0).
+- `n`: The points of the cycle: one whole number from 2.
+
+### Value
+
+A list of class `erlinf`: `curve` (`t`, `lam`, `m`, `psa`, `lpsa`), `kind`, `lag` and
+`damp` (`NA` for steps), `mbar` (the mean load \\\(\\bar\\lambda\/\\mu\\\)), `tpk`, `mpk`,
+`mu`, `cyc`.
+
+### Setting and notation
+
+As `erlcyc()`: rate \\\(\\lambda\(t\)\\\) of period \\\(T\\\), exponential service at rate
+\\\(\\mu\\\). The mean solves (Eick, Massey and Whitt 1993, corollary 4; Green, Kolesar and
+Whitt 2007, equation 4.12)
+
+\$\$m\'\(t\) \= \\lambda\(t\) \- \\mu\\\, m\(t\)\.\$\$
+
+### Closed forms
+
+For \\\(\\lambda\(t\) \= \\bar\\lambda\(1 \+ R\_A\\sin\(\\omega\(t \- \\phi\)\)\)\\\) the
+periodic solution is (2007, equation 4.5, with \\\(\\gamma \= \\omega\/\\mu\\\))
+
+\$\$m\(t\) \= \\frac\{\\bar\\lambda\}\{\\mu\}\\Big\(1 \+ \\frac\{R\_A\}\{1 \+ \\gamma\^2\}
+\\big\[\\sin\\omega\(t \- \\phi\) \- \\gamma\\cos\\omega\(t \- \\phi\)\\big\]\\Big\) \=
+\\frac\{\\bar\\lambda\}\{\\mu\}\\big\(1 \+ R\_A\\\, \\delta\\\, \\sin\\omega\(t \- \\phi \-
+L\)\\big\)\,\$\$
+
+damping \\\(\\delta \= \\mu\/\\sqrt\{\\mu\^2 \+ \\omega\^2\}\\\) (`damp`) and lag \\\(L \=
+\\arctan\(\\omega\/\\mu\)\/\\omega\\\) (`lag`, Green, Kolesar and Soares 2001, equation 4).
+For steps \\\(\\lambda\_j\\\) on cells of length \\\(\\Delta\\\), within cell \\\(j\\\)
+\\\(m\(t\_j \+ u\) \= \\lambda\_j\/\\mu \+ \(m\_j \- \\lambda\_j\/\\mu\)e\^\{\-\\mu u\}\\\)
+(for linear cells of slope \\\(b\_j\\\): \\\(m\(t\_j \+ u\) \= A\_j \+ B\_j u \+ \(m\_j \-
+A\_j\)e\^\{\-\\mu u\}\\\), \\\(B\_j \= b\_j\/\\mu\\\), \\\(A\_j \= \(\\lambda\_j \-
+B\_j\)\/\\mu\\\)), and the periodic \\\(m\_0 \= M\/\(1 \- e\^\{\-\\mu T\}\)\\\), \\\(M\\\)
+the value after one cycle from 0. `tpk` and `mpk` are the time and value of the peak of
+\\\(m\\\) (exact for the sinusoid, on the `n` points for steps). Not done: general service
+times (the 2007 equation 4.1 with a service distribution \\\(G\\\)).
+
+### References
+
+Eick, S. G., Massey, W. A. and Whitt, W. (1993). \\\(M\_t\/G\/\\infty\\\) queues with
+sinusoidal arrival rates. *Management Science*, 39(2), 241-252.
+<https://doi.org/10.1287/mnsc.39.2.241>
+
+Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with time-varying demand when
+setting staffing requirements for a service system. *Production and Operations Management*,
+16(1), 13-39. <https://doi.org/10.1111/j.1937-5956.2007.tb00164.x> (section 4.1).
+@@ erlrel
+Reliability of the staffing rules over a grid of cyclic scenarios.
+
+The experiment of Green, Kolesar and Soares (2001): every scenario of a grid of relative
+amplitudes, planning periods, targets, sizes \\\(\\rho\\\) and service rates (the sinusoid
+of `erlcyc()` with \\\(\\bar\\lambda \= \\rho\\mu\\\)) staffed by each rule and evaluated
+exactly; printed in the layouts of the paper's tables.
+
+### Arguments
+
+- `mu, rho`: The service rates and the sizes \\\(\\rho \= \\bar\\lambda\/\\mu\\\): numbers above 0.
+- `ra, plen, tgt`: The relative amplitudes (in (0, 1\]), planning periods and targets (in (0, 1)) of the grid.
+- `rules`: `NULL` (the paper's six: `"savg"`, `"smax"`, `"smix"`, `"lavg"`, `"lmax"`, `"lmix"`) or names among those and `"spha"`, `"lspha"`, `"mavg"`, `"mmax"`.
+- `lag`: `"emw"` (the default), `"mu"` or the lag: one number.
+- `mx`: `"grid"` (the default) or `"exact"`: the largest rate of a window over the record points or exactly.
+- `cyc`: The cycle length: one number above 0 (24).
+- `nrec`: The record points of the cycle: one whole number (288).
+- `nint`: The intervals of the error count: one whole number (48).
+
+### Value
+
+A list of class `erlrel`: `tab` (a row per scenario and rule: `ra`, `plen`, `tgt`, `rho`,
+`mu`, `rule`, `n110`, `nab`, `avg`, `wavg`, `pmax`, `pimax`, `shrs`), `win` (a row per
+scenario, `win` the code or -1 without the six rules), `main` (`rule`, `par`, `val`, `n`,
+`nun`), `two` (`rule`, `p1`, `v1`, `p2`, `v2`, `n`, `nun`), `cyc`.
+
+### Tables
+
+`print(x, what = "n110")` gives, for one rule, the number of intervals above 110 per cent
+of the target (the paper's Tables 2, 6 and 7: rows \\\(R\_A\\\), \\\(PP\\\), \\\(\\tau\\\);
+columns \\\(\\rho\\\), then \\\(\\mu\\\)); `what = "win"` the codes of the winning rule
+(Table 9, see `erlcyc()`); `what = "meas"` the four measures of the paper's Table 5
+(24-hour average, largest at the record points, largest interval mean, intervals above 110
+per cent; rows \\\(\\mu\\\), columns \\\(\\rho\\\)) for the first \\\(R\_A\\\), \\\(PP\\\)
+and \\\(\\tau\\\). `summary()` gives the counts of unreliable scenarios (`n110 > 0`) by
+each parameter (Table 3: `main`, with the total and the per cent) and by pairs (Table 4:
+`two`). Table 1 is the grid itself.
+
+### Cost
+
+One `erlcyc()` evaluation per scenario and rule; the paper's 1,296 scenarios times six
+rules take hours, the work growing with \\\(\\rho\\\) (states) times \\\(\\rho\\mu\\\)
+(steps). The call refuses more than \\\(10\^5\\\) scenario-rules and can be interrupted.
+
+### References
+
+Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP approach for
+staffing service systems that have cyclic demands. *Operations Research*, 49(4), 549-564.
+<https://doi.org/10.1287/opre.49.4.549.11228> (tables 1 to 7 and 9).
+@@ erlisa
+Iterative staffing for a time-varying queue, evaluated exactly.
+
+The iterative staffing algorithm (ISA) of Feldman, Mandelbaum, Massey and Whitt (2008) as
+Green, Kolesar and Whitt (2007, section 4.4) state it, for the \\\(M\_t\/M\/s\_t\+M\\\)
+queue (without `pat`, \\\(M\_t\/M\/s\_t\\\)), with the exact distribution of the number in
+system from the Kolmogorov equations of `erlcyc()` in place of the simulation the algorithm
+was proposed with (the papers allow any evaluation of the distribution; for this Markov
+model the exact one removes the estimation error).
+
+### Arguments
+
+- `lam`: `NULL` or the arrival rate on equal cells of the cycle: rates from 0 (a step function, or with `interp = "linear"` the rates at the cell starts).
+- `interp`: `"step"` (the default: `lam` constant on each cell) or `"linear"` (`lam` joined by straight lines, periodic).
+- `lbar, ra`: With `lam` `NULL`: the mean rate (above 0) and the relative amplitude (from 0 to 1) of the sinusoid.
+- `mu`: The service rate: one number above 0 (per unit of `cyc`).
+- `tgt`: The target \\\(\\alpha\\\): one number in (0, 1).
+- `plen`: The planning period of `per`: one number dividing `cyc`.
+- `pat`: `NULL` or the mean patience (Erlang A): one number above 0.
+- `cyc`: The cycle length: one number above 0 (24).
+- `ph`: The shift of the sinusoid: one number (0).
+- `nrec`: The record points of the cycle: one whole number (288).
+- `nint`: The intervals of the error count: one whole number (48).
+- `maxit`: The most iterations: one whole number from 1 (50).
+- `tol`: The largest change that stops: one whole number from 0.
+
+### Value
+
+A list of class `erlisa`: `curve` (`t`, `lam`, `s`, `pd`, `lq`), `per` (`t0`, `cp`), `it`,
+`conv`, `shrs`, `avg`, `pmax`, `pimax`, `n110`, `tgt`, `mu`, `th`, `cyc`, `plen`, `ptop`.
+
+### Algorithm
+
+The cycle is cut into the `nrec` cells of the record points \\\(t\_j\\\); the staffing is
+constant on each. Start: \\\(s\_0 \= N\\\), the truncation level (\\\(N \= \\lceil a\^\* \+
+10\\sqrt\{a\^\* \+ 1\} \+ 20\\rceil\\\), \\\(a\^\* \= \\max\\lambda\/\\mu\\\)): no one
+waits, the infinite-server system of iteration 0. Given \\\(s\_n\\\), the periodic regime
+of the queue gives the law of \\\(Q\_n\(t\_j\)\\\), and (2007, equation 4.15)
+
+\$\$s\_\{n\+1\}\(t\_j\) \= \\min\\\{s \\ge 1 \: P\(Q\_n\(t\_j\) \\ge s\) \\le
+\\alpha\\\}\.\$\$
+
+Stop when \\\(\\max\_j \|s\_\{n\+1\}\(t\_j\) \- s\_n\(t\_j\)\| \\le\\\) `tol` (0: no
+change, the default; the 2007 text suggests "at most a single agent") or after `maxit`
+iterations (`conv` `FALSE`). The result's `pd` is \\\(P\(Q\(t\_j\) \\ge s\(t\_j\)\)\\\)
+under the final staffing: the check the papers call self-validating. `per$cp` gives the
+largest \\\(s\(t\_j\)\\\) in each planning period `plen` (a convenience: ISA ignores
+staffing intervals). Measures `avg`, `pmax`, `pimax`, `n110` and `shrs` as `erlcyc()`.
+
+### Assumptions and limits
+
+Those of `erlcyc()`. Feldman et al. prove convergence for the \\\(M\_t\/M\/s\_t\+M\\\)
+model; without abandonment the iteration may stop at `maxit`. Feldman et al. simulate a day
+from a given start; here the periodic regime of an endless cycle is used, as Green, Kolesar
+and Soares (2001) do. Not done: non-exponential service or patience (that needs the
+simulation).
+
+### References
+
+Feldman, Z., Mandelbaum, A., Massey, W. A. and Whitt, W. (2008). Staffing of time-varying
+queues to achieve time-stable performance. *Management Science*, 54(2), 324-338.
+<https://doi.org/10.1287/mnsc.1070.0821>
+
+Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with time-varying demand when
+setting staffing requirements for a service system. *Production and Operations Management*,
+16(1), 13-39. <https://doi.org/10.1111/j.1937-5956.2007.tb00164.x> (section 4.4).
 @@ mgq
 Waits with general service: M/G/1 exactly, G/G/c approximately.
 
@@ -64305,7 +65394,7 @@ The method of `ecp::e.divisive()` (defaults `sig.lvl = 0.05`, `R = 199`, `min.si
 ### References
 
 Matteson, D. S. and James, N. A. (2014). A nonparametric approach for multiple change point
-analysis of multivariate data. *Journal of the American Statistical Association* 109,
+analysis of multivariate data. *Journal of the American Statistical Association* 109(505),
 334-345. <https://doi.org/10.1080/01621459.2013.849605>
 
 Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via joint between-within
@@ -64481,21 +65570,23 @@ Reinsel 2008, Chapters 11-13), \\\(\\phi\(B\) \= 1 \- \\phi\_1 B \- \\dots\\\),
 ### Variance
 
 The covariance of the estimates is the inverse of the numerical Hessian of
-\\\(\\tfrac\{n\_a\}\{2\}\\log\(S\/n\_a\)\\\) (central differences), the large-sample result
-for conditional least squares; `z` and `p` are the Wald statistics against 0 (normal).
-Forecasts given future inputs `xnew` continue the effect recursion and the ARIMA noise with
-future \\\(a\\\) = 0; their standard errors are
+\\\(\\tfrac\{n\_a\}\{2\}\\log\(S\/n\_a\)\\\) (central second differences, steps
+\\\(10\^\{\-4\}\\max\(1\, \|z\_j\|\)\\\); all `NA` when it is singular), the large-sample
+result for conditional least squares; `z` and `p` are the Wald statistics against 0
+(normal). Forecasts given future inputs `xnew` continue the effect recursion and the ARIMA
+noise with future \\\(a\\\) = 0; their standard errors are
 \\\(\\hat\\sigma\(\\sum\_\{j\<h\}\\psi\_j\^2\)\^\{1\/2\}\\\) with \\\(\\psi\\\) the weights
 of \\\(\\theta\(B\)\/\(\\phi\(B\) \\nabla\^d\)\\\) (input coefficients taken as known).
 
 ### Algorithm
 
 Starting values: \\\(\\omega\_\{k\,0\}\\\) and \\\(\\mu\\\) from least squares of
-\\\(\\nabla\^d y\_t\\\) on the differenced delayed inputs, every other parameter 0. The
-Nelder-Mead search of `hwfc()` (tolerance \\\(10\^\{\-10\}\\\), at most 5000 evaluations)
-minimises \\\(\\tfrac\{n\_a\}\{2\}\\log\(S\/n\_a\)\\\) over the raw parameters;
-stationarity and invertibility are not imposed (check the estimates). \\\(O\(n k\)\\\) per
-evaluation.
+\\\(\\nabla\^d y\_t\\\) on the differenced delayed inputs (the normal equations; all 0 when
+they are singular), every other parameter 0. The Nelder-Mead search of `hwfc()` (tolerance
+\\\(10\^\{\-10\}\\\), at most 5000 evaluations) minimises
+\\\(\\tfrac\{n\_a\}\{2\}\\log\(S\/n\_a\)\\\) over the raw parameters; stationarity and
+invertibility are not imposed (check the estimates). \\\(O\(n k\)\\\) per evaluation. The
+fit is compiled in the C++ core: R and the command line run the same code.
 
 ### Assumptions
 
@@ -64518,8 +65609,9 @@ seasonal ARIMA without inputs.
 
 Box, G. E. P., Jenkins, G. M. and Reinsel, G. C. (2008). *Time Series Analysis: Forecasting
 and Control*, 4th ed. Wiley, Hoboken. Chapters 11-13 (transfer function models, their
-fitting, intervention analysis).
+fitting, intervention analysis). ISBN 978-0-470-27284-8.
+<https://doi.org/10.1002/9781118619193>
 
 Box, G. E. P. and Tiao, G. C. (1975). Intervention analysis with applications to economic
-and environmental problems. *Journal of the American Statistical Association* 70, 70-79.
-<https://doi.org/10.1080/01621459.1975.10480264>
+and environmental problems. *Journal of the American Statistical Association* 70(349),
+70-79. <https://doi.org/10.1080/01621459.1975.10480264>

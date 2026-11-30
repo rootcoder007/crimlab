@@ -559,97 +559,40 @@ inline bool erllag(Ctx &c, Erl &e, int lg) {
   return true;
 }
 
-// .erlrk(): the transient M_t/M/c_t queue, the one engine of erlstf(tv),
-// erlcmp() and erltr(): Kolmogorov forward equations on 0..top (no
-// arrivals at top) by RK4, nstep points a period, each in sub steps with
-// h times twice the largest rate at most 1. From p0 (empty: an empty
-// system) the day is repeated `cycles` times, or with cycles 0 until the
-// start of a day changes by less than 1e-10 (at most 200, then one more
-// recorded). For the recorded day: P(N >= c) and Lq at the points of each
-// period (period-major), at the end of each period, and the largest
-// P(N = top) seen.
+// .erlrk(): the transient M_t/M/c_t queue of erlstf(tv), erlcmp() and
+// erltr(), computed by cyq::fwd (src/cyq.h), the one engine it shares with
+// erlcyc(): Kolmogorov forward equations on 0..top (no arrivals at top) by
+// RK4, nstep points a period, each in sub steps with h times twice the
+// largest rate at most 1. From p0 (empty: an empty system) the day is
+// repeated `cycles` times, or with cycles 0 until the start of a day
+// changes by less than 1e-10 (at most 200, then one more recorded). For
+// the recorded day: P(N >= c) and Lq at the points of each period
+// (period-major), at the end of each period, and the largest P(N = top)
+// seen.
 struct Rk {
   std::vector<double> pd, lq, pde, lqe;
   double big = 0;
 };
 inline void erlrk(const std::vector<double> &lam, double mu, const std::vector<double> &cs, double plen, int nstep,
                   std::size_t top, const std::vector<double> &p0, int cycles, Rk &out) {
-  const std::size_t n = lam.size(), K = top + 1;
+  const std::size_t n = lam.size();
   double mc = 0, ml = 0;
   for (std::size_t i = 0; i < n; ++i) {
     mc = std::max(mc, cs[i]);
     ml = std::max(ml, lam[i]);
   }
-  const double sub = std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep));
-  const double h = plen / nstep / sub;
+  const int sub = static_cast<int>(std::max(1.0, std::ceil(2 * (ml + mc * mu) * plen / nstep)));
+  cyq::Rate r;
+  r.kind = 1;
+  r.g = lam;
+  r.T = plen * static_cast<double>(n);
+  const cyq::Ev e = cyq::fwd(r, mu, 0, cs, static_cast<int>(n) * nstep, static_cast<int>(top), p0, cycles, sub, false);
   out = Rk();
-  auto f = [&](const std::vector<double> &p, double l, double cc, std::vector<double> &q) {
-    std::vector<double> d(K), b(K);
-    for (std::size_t k = 0; k < K; ++k) {
-      d[k] = std::min(static_cast<double>(k), cc) * mu * p[k];
-      b[k] = l * p[k];
-    }
-    b[top] = 0;
-    for (std::size_t k = 0; k < K; ++k) q[k] = -b[k] - d[k];
-    for (std::size_t k = 1; k < K; ++k) q[k] = q[k] + b[k - 1];
-    for (std::size_t k = 0; k + 1 < K; ++k) q[k] = q[k] + d[k + 1];
-  };
-  auto fw = [&](const std::vector<double> &p, double cc, double &a, double &b) {
-    a = 0;
-    b = 0;
-    for (std::size_t k = 0; k < K; ++k) {
-      if (static_cast<double>(k) >= cc) a += p[k];
-      b += std::max(static_cast<double>(k) - cc, 0.0) * p[k];
-    }
-  };
-  std::vector<double> k1(K), k2(K), k3(K), k4(K), tmp(K);
-  auto run = [&](std::vector<double> &p, bool rec) {
-    for (std::size_t i = 0; i < n; ++i) {
-      double a, b;
-      for (int j = 0; j < nstep; ++j) {
-        if (rec) {
-          fw(p, cs[i], a, b);
-          out.pd.push_back(a);
-          out.lq.push_back(b);
-        }
-        for (double u = 0; u < sub; u += 1) {
-          f(p, lam[i], cs[i], k1);
-          for (std::size_t k = 0; k < K; ++k) tmp[k] = p[k] + h / 2 * k1[k];
-          f(tmp, lam[i], cs[i], k2);
-          for (std::size_t k = 0; k < K; ++k) tmp[k] = p[k] + h / 2 * k2[k];
-          f(tmp, lam[i], cs[i], k3);
-          for (std::size_t k = 0; k < K; ++k) tmp[k] = p[k] + h * k3[k];
-          f(tmp, lam[i], cs[i], k4);
-          for (std::size_t k = 0; k < K; ++k) p[k] = p[k] + h / 6 * (k1[k] + 2 * k2[k] + 2 * k3[k] + k4[k]);
-          out.big = std::max(out.big, p[top]);
-        }
-      }
-      if (rec) {
-        fw(p, cs[i], a, b);
-        out.pde.push_back(a);
-        out.lqe.push_back(b);
-      }
-    }
-  };
-  std::vector<double> p(K, 0.0);
-  if (p0.size() == K) {
-    p = p0;
-  } else {
-    p[0] = 1;
-  }
-  if (cycles <= 0) {
-    for (int cy = 0; cy < 200; ++cy) {
-      std::vector<double> p1 = p;
-      run(p1, false);
-      double dm = 0;
-      for (std::size_t k = 0; k < K; ++k) dm = std::max(dm, std::fabs(p1[k] - p[k]));
-      p = p1;
-      if (dm < 1e-10) break;
-    }
-  } else {
-    for (int cy = 1; cy < cycles; ++cy) run(p, false);
-  }
-  run(p, true);
+  out.pd = e.pd;
+  out.lq = e.lq;
+  out.pde = e.pde;
+  out.lqe = e.lqe;
+  out.big = e.ptop;
 }
 
 // .erltv(): P(delay) over one cycle of the M_t/M/c_t queue in its periodic

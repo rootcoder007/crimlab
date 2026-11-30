@@ -56,7 +56,9 @@ def svmkr(x: Any, y: Any, kernel: Any = "radial", cost: Any = 1, gamma: Any = No
     ``conf``, ``pairs`` (a data frame of the pairs of classes and, for each, ``nsv``,
     ``rho``, ``iter`` and ``conv``), ``mdl`` (per pair the support vectors and their
     :math:`\alpha_i y_i`), ``kernel``, ``cost``, ``gamma``, ``coef0``, ``degree``,
-    ``lev``, ``port`` (the kept model, "crimlab model" kind ``"svmkr"``, for
+    ``lev``, ``nsv``, ``svrow``, ``ay``, ``rho``, ``iter``, ``conv`` (per pair the
+    support vectors' count and rows, their :math:`\alpha_i y_i`, as the command line
+    gives them), ``port`` (the kept model, "crimlab model" kind ``"svmkr"``, for
     ``lrmdl()`` and ``lrprd()``); with ``newx``, ``pred``. ``predict()`` returns the
     classes or decision values at ``newx``; ``print()`` returns the object invisibly.
 
@@ -264,7 +266,7 @@ def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.
     <https://doi.org/10.1201/9780367816377>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, ch. 6. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 6, pp. 259-289. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end
@@ -298,7 +300,8 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
     ----------
     x
         The predictors: a numeric matrix (or data frame of numeric columns), no missing
-        values. Standardise them first: the network is not scale-invariant.
+        values. Standardise them first: the network is not scale-invariant. For the
+        methods, a ``dnnfit`` object.
     y
         The outcome: numbers (``"gaussian"``), two classes (``"binomial"``) or classes
         (``"multinom"``).
@@ -397,7 +400,7 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
     <https://doi.org/10.1007/978-1-0716-1418-1>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, ch. 8. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 8, pp. 311-323. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end
@@ -536,8 +539,8 @@ def rsfor(time: Any, event: Any, x: Any, ntree: Any = 200, mtry: Any = None, min
 
     LeBlanc, M. and Crowley, J. (1993). Survival trees by goodness of split. *Journal
     of the American Statistical Association*, 88(422), 457-467.
-    `https://doi.org/10.1080/01621459.1993.10594332
-    <https://doi.org/10.1080/01621459.1993.10594332>`__
+    `https://doi.org/10.1080/01621459.1993.10476296
+    <https://doi.org/10.1080/01621459.1993.10476296>`__
 
     Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L. and Rosati, R. A. (1982).
     Evaluating the yield of medical tests. *JAMA*, 247(18), 2543-2546.
@@ -545,7 +548,7 @@ def rsfor(time: Any, event: Any, x: Any, ntree: Any = 200, mtry: Any = None, min
     <https://doi.org/10.1001/jama.1982.03320430047030>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, ch. 5. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 5, pp. 205-258. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end

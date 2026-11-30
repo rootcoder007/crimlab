@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, scaling: SMACOF with linear constraints on the configuration
-// (De Leeuw and Heiser 1980), Minkowski distances for 1 <= p <= 2
-// (Groenen, Mathar and Heiser 1995) and several random starts (smacf()
+// (De Leeuw and Heiser 1980), Minkowski distances for p >= 1 with distance
+// smoothing (Groenen, Mathar and Heiser 1995; Groenen, Heiser and Meulman
+// 1999) and several random starts (smacf()
 // with cons, p or nstart); unfolding with an interval transformation, the
 // PREFSCAL penalty of Busing, Groenen and Heiser (2005) and fixed stimuli
 // (smunf() with type, pen or xs); unidimensional scaling by local pairwise
@@ -11,6 +12,7 @@
 // 13, 15, 16, 17 and 23.
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <numeric>
 #include <utility>
@@ -38,17 +40,48 @@ double mdist(const Mat &x, int i, int j, double p) {
     return std::sqrt(s);
   }
   double s = 0;
+  if (std::isinf(p)) {
+    for (int k = 0; k < x.c; ++k) s = std::max(s, std::fabs(x(i, k) - x(j, k)));
+    return s;
+  }
   for (int k = 0; k < x.c; ++k) s += std::pow(std::fabs(x(i, k) - x(j, k)), p);
   return std::pow(s, 1.0 / p);
 }
 
+// The smoother of |t| of Groenen, Heiser and Meulman (1999, eq. 5),
+// h_e(t) = t^2 / (2e) + e/2 for |t| < e and |t| otherwise, and its slope.
+double hs(double t, double e) {
+  const double a = std::fabs(t);
+  return e > 0 && a < e ? 0.5 * t * t / e + 0.5 * e : a;
+}
+
+double hd(double t, double e) {
+  if (e > 0 && std::fabs(t) < e) return t / e;
+  return t > 0 ? 1.0 : (t < 0 ? -1.0 : 0.0);
+}
+
+// The Minkowski norm (p = Inf: the largest) of the h_e of the vector u.
+double snorm(const std::vector<double> &u, double p, double e) {
+  double s = 0;
+  for (double t : u) s = std::isinf(p) ? std::max(s, hs(t, e)) : s + std::pow(hs(t, e), p);
+  return std::isinf(p) ? s : std::pow(s, 1.0 / p);
+}
+
+// Distance of rows i and j: Minkowski, or smoothed (eq. 7) when e > 0.
+double sdist(const Mat &x, int i, int j, double p, double e) {
+  if (!(e > 0)) return mdist(x, i, j, p);
+  std::vector<double> u(static_cast<std::size_t>(x.c));
+  for (int k = 0; k < x.c; ++k) u[static_cast<std::size_t>(k)] = x(i, k) - x(j, k);
+  return snorm(u, p, e);
+}
+
 // Raw stress over i < j: sum w (delta - d)^2.
-double rstress(const Mat &X, const Mat &D, const Mat &W, double p) {
+double rstress(const Mat &X, const Mat &D, const Mat &W, double p, double sm = 0) {
   double s = 0;
   for (int j = 1; j < X.r; ++j) {
     for (int i = 0; i < j; ++i) {
       if (W(i, j) == 0) continue;
-      const double e = D(i, j) - mdist(X, i, j, p);
+      const double e = D(i, j) - sdist(X, i, j, p, sm);
       s += W(i, j) * e * e;
     }
   }
@@ -80,14 +113,105 @@ struct Fit {
   bool stop = false;
 };
 
+// The majorising coefficients of one pair at the coordinate differences u
+// of the current Z, for p > 2, p = Inf or a smoothing e > 0 (Groenen,
+// Heiser and Meulman 1999, sections 3.2 and 4, Appendices B and C, with
+// the tight constants a = p - 1 and 2 for h_e^2): q[s] multiplies
+// (x_is - x_js)^2 and l[s] gives the term -2 l[s] (x_is - x_js) of the
+// bound of w (delta - d)^2 less its constant; del is delta. With v_s =
+// h_e(u_s) (|u_s| when e = 0) and dv its norm, d^2 <= sum al_s v_s^2 - 2
+// sum be_s v_s + c (Hoelder for p <= 2; the Hessian bound 2(p - 1) for
+// p > 2; the two-point touch for Inf, the gap of the two largest v kept
+// at gap at least) and -d <= -sum ga_s v_s; then h_e^2(t) <= 2 t^2 - 2 t
+// (2 u - h_e(u) h_e'(u)) + c and -h_e(t) <= -t h_e'(u) + c (h_e convex).
+void pcoef(const std::vector<double> &u, double p, double e, double del, double gap, std::vector<double> &q,
+           std::vector<double> &l) {
+  const std::size_t m = u.size();
+  std::vector<double> v(m), hp(m), al(m), be(m, 0.0), ga(m, 0.0);
+  for (std::size_t s = 0; s < m; ++s) {
+    v[s] = hs(u[s], e);
+    hp[s] = hd(u[s], e);
+  }
+  const double dv = snorm(u, p, e);
+  if (!(dv > 0)) {
+    // all differences zero (e = 0 only): d^2 <= sum_s t_s^2 for p >= 2
+    for (std::size_t s = 0; s < m; ++s) {
+      q[s] = 1.0;
+      l[s] = 0.0;
+    }
+    return;
+  }
+  if (std::isinf(p)) {
+    std::size_t k = 0;
+    for (std::size_t s = 1; s < m; ++s) {
+      if (v[s] > v[k]) k = s;
+    }
+    double v2 = 0;
+    for (std::size_t s = 0; s < m; ++s) {
+      if (s != k) v2 = std::max(v2, v[s]);
+    }
+    const double v1 = std::max(v[k], v2 + gap);
+    const double a = v1 / (v1 - v2);
+    for (std::size_t s = 0; s < m; ++s) {
+      al[s] = a;
+      be[s] = s == k ? a * v2 : a * v[s];
+    }
+    ga[k] = 1.0;
+  } else {
+    for (std::size_t s = 0; s < m; ++s) {
+      const double r = v[s] / dv;
+      ga[s] = std::pow(r, p - 1.0);
+      if (p <= 2) {
+        al[s] = std::pow(r, p - 2.0);
+      } else {
+        al[s] = p - 1.0;
+        be[s] = (p - 1.0 - std::pow(r, p - 2.0)) * v[s];
+      }
+    }
+  }
+  for (std::size_t s = 0; s < m; ++s) {
+    if (e > 0) {
+      q[s] = 2.0 * al[s];
+      l[s] = al[s] * (2.0 * u[s] - v[s] * hp[s]) + (be[s] + del * ga[s]) * hp[s];
+    } else {
+      q[s] = al[s];
+      l[s] = (be[s] + del * ga[s]) * hp[s];
+    }
+  }
+}
+
 // One majorisation step of weighted Minkowski stress (1 <= p <= 2), per
 // dimension s: x_s minimises x' A_s x - 2 x' g_s, the upper bound
 // d(x)^2 <= dz^(2-p) sum_s |z_s|^(p-2) x_s^2 (Hoelder) and the lower bound
 // d(x) >= sum_s x_s sign(z_s) |z_s|^(p-1) / d(z)^(p-1) (the norm's
 // supporting hyperplane). With E (centred, q columns) X = E C and c_s =
 // (E' A_s E)^+ E' g_s; else x_s = (A_s + 11'/n)^-1 g_s, which is centred.
-bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps) {
+bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps,
+           double sm = 0, int up = 0) {
   const int n = Z.r, m = Z.c;
+  // p > 2, p = Inf or smoothing: the coefficients of pcoef(), per pair
+  const bool gen = p > 2 || sm > 0;
+  std::vector<double> qq, ll;
+  if (gen) {
+    qq.assign(z(n) * z(n) * z(m), 0.0);
+    ll.assign(z(n) * z(n) * z(m), 0.0);
+    std::vector<double> u(z(m)), q(z(m)), l(z(m));
+    for (int j = 0; j < n; ++j) {
+      for (int i = 0; i < n; ++i) {
+        if (i == j || W(i, j) == 0) continue;
+        double um = 0;
+        for (int k = 0; k < m; ++k) {
+          u[z(k)] = Z(i, k) - Z(j, k);
+          um = std::max(um, std::fabs(u[z(k)]));
+        }
+        pcoef(u, p, sm, D(i, j), sm > 0 ? sm : 1e-3 * um + eps, q, l);
+        for (int k = 0; k < m; ++k) {
+          qq[(z(i) + z(n) * z(j)) * z(m) + z(k)] = q[z(k)];
+          ll[(z(i) + z(n) * z(j)) * z(m) + z(k)] = l[z(k)];
+        }
+      }
+    }
+  }
   std::vector<double> dz(z(n) * z(n));
   for (int j = 0; j < n; ++j) {
     for (int i = 0; i < n; ++i) dz[z(i) + z(n) * z(j)] = i == j ? 0.0 : mdist(Z, i, j, p);
@@ -101,6 +225,13 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
     for (int i = 0; i < n; ++i) {
       for (int j = 0; j < n; ++j) {
         if (i == j || W(i, j) == 0) continue;
+        if (gen) {
+          const double a = qq[(z(i) + z(n) * z(j)) * z(m) + z(s)];
+          A(i, j) -= W(i, j) * a;
+          A(i, i) += W(i, j) * a;
+          g[z(i)] += W(i, j) * ll[(z(i) + z(n) * z(j)) * z(m) + z(s)];
+          continue;
+        }
         const double d = dz[z(i) + z(n) * z(j)];
         const double e = Z(i, s) - Z(j, s);
         double a = 1.0;
@@ -123,7 +254,18 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
         }
       }
     }
-    if (E.v.empty()) {
+    // up = 1: one more majorisation with lambda = 2 max_i a_ii >= the
+    // largest eigenvalue of A (Gerschgorin): x = (g + (lambda I - A) y) /
+    // lambda (their eqs. 19-22), no system solved
+    double lam = 0;
+    for (int i = 0; i < n && up == 1; ++i) lam = std::max(lam, 2 * A(i, i));
+    if (E.v.empty() && lam > 0) {
+      for (int i = 0; i < n; ++i) {
+        double ay = 0;
+        for (int j = 0; j < n; ++j) ay += A(i, j) * Z(j, s);
+        X(i, s) = (g[z(i)] + lam * Z(i, s) - ay) / lam;
+      }
+    } else if (E.v.empty()) {
       Mat Aj = A, b(n, 1), x;
       for (double &v : Aj.v) v += 1.0 / n;
       for (int i = 0; i < n; ++i) b(i, 0) = g[z(i)];
@@ -165,10 +307,19 @@ Mat eproj(const Mat &E, const Mat &X0, Mat &C) {
   return mul(E, C);
 }
 
-Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps) {
+// sm > 0: the stress of the distances smoothed by h_sm (eq. 8). With p > 2,
+// p = Inf or sm > 0 the lowest stress met is kept (a gap repair for Inf
+// may let one step rise).
+// up: the update of mstep(); rx: the relaxed update 2 X+ - X (De Leeuw and
+// Heiser 1980), taken when its stress is the lower.
+Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm = 0,
+        int up = 0, bool rx = false) {
   Fit f;
   if (!E.v.empty()) X = eproj(E, ccen(X), f.C);
-  double st = rstress(X, D, W, p);
+  const bool gen = p > 2 || sm > 0;
+  double st = rstress(X, D, W, p, sm);
+  Mat bx = X, bc = f.C;
+  double bs = st;
   int it = 0;
   for (it = 1; it <= mi; ++it) {
     if (kutil::stop(static_cast<double>(X.r) * X.r * X.c)) {
@@ -176,18 +327,37 @@ Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, doubl
       return f;
     }
     Mat Xn, Cn;
-    if (!mstep(D, W, X, p, E, Xn, Cn, eps)) {
+    if (!mstep(D, W, X, p, E, Xn, Cn, eps, sm, up)) {
       f.it = -1;
       return f;
     }
-    const double sn = rstress(Xn, D, W, p);
+    double sn = rstress(Xn, D, W, p, sm);
+    if (rx && E.v.empty()) {
+      Mat Xr = Xn;
+      for (std::size_t q = 0; q < Xr.v.size(); ++q) Xr.v[q] = 2 * Xn.v[q] - X.v[q];
+      const double sr = rstress(Xr, D, W, p, sm);
+      if (sr < sn) {
+        Xn = Xr;
+        sn = sr;
+      }
+    }
     const bool done = std::fabs(st - sn) < tol;
     X = Xn;
     if (!E.v.empty()) f.C = Cn;
     st = sn;
+    if (gen && sn < bs) {
+      bs = sn;
+      bx = X;
+      bc = f.C;
+    }
     if (done) break;
   }
   if (it > mi) it = mi;
+  if (gen && bs < st) {
+    X = bx;
+    f.C = bc;
+    st = bs;
+  }
   f.X = X;
   f.stress = st;
   f.it = it;
@@ -243,8 +413,11 @@ using smx::z;
 // --- smacf(cons =, p =, nstart =) ------------------------------------------------
 
 bool smxwant(const Node &a) {
-  const Node *c = a.at("cons"), *ns = a.at("nstart"), *p = a.at("p");
-  return c || (ns && !(ns->d.size() == 1 && ns->d[0] == 1)) || (p && !(p->d.size() == 1 && p->d[0] == 2));
+  const Node *c = a.at("cons"), *ns = a.at("nstart"), *p = a.at("p"), *sm = a.at("smooth");
+  const Node *e0 = a.at("eps0"), *up = a.at("upd"), *rx = a.at("relax");
+  return c || (ns && !(ns->d.size() == 1 && ns->d[0] == 1)) || (p && !(p->d.size() == 1 && p->d[0] == 2)) ||
+         (sm && !(sm->d.size() == 1 && sm->d[0] == 0)) || (e0 && e0->k != Node::NUL) ||
+         (up && !(up->s.size() == 1 && up->s[0] == "exact")) || (rx && rx->d.size() == 1 && rx->d[0] != 0);
 }
 
 bool smacx(const Node &a, Node &out, std::string &err) {
@@ -257,10 +430,14 @@ bool smacx(const Node &a, Node &out, std::string &err) {
       !geti(a, "nstart", ns, err, 1) || !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "seed", seed, err, -2147483647)) {
     return false;
   }
-  if (p > 2) {
-    // note: Borg and Groenen (2005) give the majorisation for 1 <= p <= 2
-    // only and cite Groenen, Heiser and Meulman (1999) for p > 2.
-    err = "`p` above 2 (and the dominance metric, p -> Inf) is not supported: the majorisation used holds for 1 <= p <= 2.";
+  int sr = 0;
+  if (has(a, "smooth") && !geti(a, "smooth", sr, err, 0)) return false;
+  std::string us = "exact";
+  bool rx = false;
+  double e0u = -1;
+  if ((has(a, "upd") && !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err)) ||
+      (has(a, "relax") && !getb(a, "relax", rx, err)) ||
+      (has(a, "eps0") && a.at("eps0")->k != Node::NUL && !getd(a, "eps0", e0u, err, 1e-300, HUGE_VAL))) {
     return false;
   }
   const int n = D.r;
@@ -293,15 +470,47 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   if (!cap(static_cast<double>(n) * nd * ns, kutil::maxcell, "`ndim` times the points times `nstart`", err)) {
     return false;
   }
+  if ((p > 2 || sr > 0) &&
+      !cap(static_cast<double>(n) * n * nd, kutil::maxcell, "`ndim` times the squared number of points", err)) {
+    return false;
+  }
   double sc = 0;
   for (double e : D.v) sc = std::max(sc, e);
   const double eps = 1e-10 * std::max(sc, 1e-300);
+  // e0 = sqrt(p) .6922 max_i sum_j w_ij delta_ij / sum_j w_ij, at most
+  // e_max = 2 ndim^(-1/p) max delta (section 2: above it X = 0 is optimal)
+  double e0 = 0;
+  if (sr > 0) {
+    for (int i = 0; i < n; ++i) {
+      double sw = 0, sd = 0;
+      for (int j = 0; j < n; ++j) {
+        sw += W(i, j);
+        sd += W(i, j) * D(i, j);
+      }
+      if (sw > 0) e0 = std::max(e0, sd / sw);
+    }
+    const double em = 2.0 * std::pow(static_cast<double>(nd), std::isinf(p) ? 0.0 : -1.0 / p) * sc;
+    e0 = std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
+    if (e0u > 0) e0 = e0u;
+  }
+  const int up = us == "bound" || (us == "auto" && n > 50) ? 1 : 0;
   rng g(seed);
   smx::Fit best;
   std::vector<double> st;
   for (int s = 0; s < ns; ++s) {
     const Mat Xs = (s == 0 && !X0.v.empty()) ? X0 : smx::rnormm(g, n, nd);
-    smx::Fit f = smx::fit(D, W, Xs, p, E, mi, tol, eps);
+    smx::Fit f;
+    Mat Xr = Xs;
+    // distance smoothing (Groenen, Heiser and Meulman 1999, section 2):
+    // e_r = e0 (R - r + 1) / R, r = 1..R, each fit started from the last,
+    // then the unsmoothed fit
+    for (int r = 1; r <= sr; ++r) {
+      f = smx::fit(D, W, Xr, p, E, mi, tol, eps, e0 * (sr - r + 1) / sr, up, rx);
+      if (f.stop) return smx::intr(err, 0);
+      if (f.it < 0) break;
+      Xr = f.X;
+    }
+    if (f.it >= 0) f = smx::fit(D, W, Xr, p, E, mi, tol, eps, 0, up, rx);
     if (f.stop) return smx::intr(err, 0);
     if (f.it < 0) {
       err = "`w` must connect all the objects (a zero weight pattern splits them).";
@@ -315,6 +524,10 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   out.add("iter", ival(best.it));
   out.add("conv", lgl(best.conv));
   out.add("p", num(p));
+  if (sr > 0) {
+    out.add("smooth", ival(sr));
+    out.add("eps0", num(e0));
+  }
   if (!E.v.empty()) {
     out.add("C", mnode(best.C));
     if (p == 2.0) {
@@ -347,6 +560,394 @@ bool smacx(const Node &a, Node &out, std::string &err) {
     out.add("nexp", num(ns > nm + 2 ? static_cast<double>(nm) * (ns - 1) / (ns - nm - 2)
                                     : std::numeric_limits<double>::quiet_NaN()));
   }
+  return true;
+}
+
+// --- smxcmp(), smxsim(): the comparisons of Groenen, Heiser and Meulman --------
+// (1999, section 5): distance smoothing, SMACOF and a steepest-descent
+// method in the manner of KYST from the same random starts.
+
+namespace smx {
+
+double lpn(const std::vector<double> &u, double p);
+
+// Kruskal's stress-1 at the optimal dilation b of X: sqrt(1 - (sum delta
+// d)^2 / (sum d^2 sum delta^2)) over i < j (their sigma, p. 238).
+double kst1(const Mat &X, const Mat &D, double p) {
+  double a = 0, b = 0, c = 0;
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      const double d = mdist(X, i, j, p);
+      a += D(i, j) * d;
+      b += d * d;
+      c += D(i, j) * D(i, j);
+    }
+  }
+  return b > 0 && c > 0 ? std::sqrt(std::max(0.0, 1 - a * a / (b * c))) : 1.0;
+}
+
+// Steepest descent on S(X) = 1 - (sum delta d)^2 / (sum d^2 sum delta^2)
+// with q-Minkowski distances (q = 21 for the dominance metric, as their
+// KYST runs), step doubled after a success and halved until S falls;
+// stops when S_new / S_old lies in [.999999, 1] or after mi steps. A
+// heuristic in the manner of KYST (Kruskal 1964), not the KYST program.
+Mat kdesc(const Mat &D, Mat X, double q, int mi) {
+  const int n = X.r, m = X.c;
+  auto val = [&](const Mat &Y, Mat *G) {
+    double a = 0, b = 0, c = 0;
+    Mat ga(n, m), gb(n, m);
+    for (int j = 1; j < n; ++j) {
+      for (int i = 0; i < j; ++i) {
+        const double d = mdist(Y, i, j, q);
+        a += D(i, j) * d;
+        b += d * d;
+        c += D(i, j) * D(i, j);
+        if (!G || !(d > 0)) continue;
+        for (int s = 0; s < m; ++s) {
+          const double u = Y(i, s) - Y(j, s), au = std::fabs(u);
+          const double dd = (u > 0 ? 1 : u < 0 ? -1 : 0) * std::pow(au / d, q - 1);
+          ga(i, s) += D(i, j) * dd;
+          ga(j, s) -= D(i, j) * dd;
+          gb(i, s) += 2 * d * dd;
+          gb(j, s) -= 2 * d * dd;
+        }
+      }
+    }
+    if (!(b > 0 && c > 0)) return 1.0;
+    if (G) {
+      *G = Mat(n, m);
+      for (std::size_t k = 0; k < G->v.size(); ++k) G->v[k] = -(2 * a * ga.v[k] * b - a * a * gb.v[k]) / (b * b * c);
+    }
+    return 1 - a * a / (b * c);
+  };
+  Mat G;
+  double S = val(X, &G), st = 1e-2;
+  for (int it = 0; it < mi; ++it) {
+    double gn = 0;
+    for (double e : G.v) gn += e * e;
+    if (!(gn > 0)) break;
+    Mat Y = X;
+    double Sn = S;
+    for (int h = 0; h < 60; ++h) {
+      for (std::size_t k = 0; k < Y.v.size(); ++k) Y.v[k] = X.v[k] - st * G.v[k] / std::sqrt(gn);
+      Sn = val(Y, nullptr);
+      if (Sn < S) break;
+      st /= 2;
+    }
+    if (!(Sn < S)) break;
+    const double r = Sn / S;
+    X = Y;
+    S = val(X, &G);
+    st *= 2;
+    if (r >= 0.999999) break;
+  }
+  return X;
+}
+
+}  // namespace smx
+
+namespace smx {
+
+// e0 of section 2 (as smacx()): .6922 sqrt(p) max_i mean_j delta_ij, at
+// most e_max = 2 m^(-1/p) max delta; e_max for p = Inf.
+double e0of(const Mat &D, double p, int nd) {
+  double e0 = 0, sc = 0;
+  for (int i = 0; i < D.r; ++i) {
+    double sd = 0;
+    for (int j = 0; j < D.r; ++j) {
+      sd += i == j ? 0 : D(i, j);
+      sc = std::max(sc, D(i, j));
+    }
+    e0 = std::max(e0, sd / (D.r - 1));
+  }
+  const double em = 2.0 * std::pow(static_cast<double>(nd), std::isinf(p) ? 0.0 : -1.0 / p) * sc;
+  return std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
+}
+
+// One start X0 by method k (0 smoothing, 1 SMACOF, 2 descent): Kruskal's
+// stress-1; their stopping rules (p. 238), the tolerances on sigma^2 /
+// eta_delta^2. -1 when the iteration fails.
+double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, double e0, int mi, int up, bool rx,
+            double eta, double eps, bool &stop) {
+  stop = false;
+  Mat X = X0;
+  Fit f;
+  if (k == 2) return kst1(kdesc(D, X0, std::isinf(p) ? 21.0 : p, mi), D, p);
+  for (int r = 1; k == 0 && r <= sr; ++r) {
+    f = fit(D, W, X, p, Mat(), mi, 1e-6 * eta, eps, e0 * (sr - r + 1) / sr, up, rx);
+    if (f.stop || f.it < 0) {
+      stop = f.stop;
+      return -1;
+    }
+    X = f.X;
+  }
+  f = fit(D, W, X, p, Mat(), mi, (k == 0 ? 1e-6 : 1e-8) * eta, eps, 0, up, rx);
+  stop = f.stop;
+  return f.it < 0 || f.stop ? -1 : kst1(f.X, D, p);
+}
+
+// The methods named in a (a string vector), as 0, 1, 2.
+bool meths(const Node &a, std::vector<int> &k, std::string &err) {
+  const Node *m = a.at("methods");
+  k.clear();
+  // a default from the table arrives as one text with commas
+  std::vector<std::string> ms;
+  for (const std::string &t : m && !m->s.empty() ? m->s : std::vector<std::string>{"smooth,smacof,kyst"}) {
+    std::size_t b = 0;
+    for (std::size_t e = t.find(','); ; e = t.find(',', b)) {
+      ms.push_back(t.substr(b, e == std::string::npos ? std::string::npos : e - b));
+      if (e == std::string::npos) break;
+      b = e + 1;
+    }
+  }
+  for (const std::string &s : ms) {
+    const int v = s == "smooth" ? 0 : s == "smacof" ? 1 : s == "kyst" ? 2 : -1;
+    if (v < 0 || std::find(k.begin(), k.end(), v) != k.end()) {
+      err = "`methods` must be distinct names among smooth, smacof, kyst.";
+      return false;
+    }
+    k.push_back(v);
+  }
+  if (k.empty()) {
+    err = "`methods` must name one method at least.";
+    return false;
+  }
+  return true;
+}
+
+// Mean, sd (divisor nr - 1), minimum and the count within btol of best.
+void summ(const std::vector<double> &v, double best, double btol, double &mu, double &sd, double &mn, double &nb) {
+  mu = sd = nb = 0;
+  mn = HUGE_VAL;
+  for (double e : v) {
+    mu += e / v.size();
+    mn = std::min(mn, e);
+    nb += e <= best + btol;
+  }
+  for (double e : v) sd += v.size() > 1 ? (e - mu) * (e - mu) / (v.size() - 1) : 0;
+  sd = std::sqrt(sd);
+}
+
+}  // namespace smx
+
+namespace smx {
+
+// The stress-1 of each start (rows) by each method (columns).
+bool cmps(const Mat &D, int nd, double p, int ns, const std::vector<int> &mk, int sr, int mi, int up, bool rx, rng &g,
+          Mat &S, double &e0, std::string &err) {
+  const int n = D.r, nm = static_cast<int>(mk.size());
+  if (!cap(static_cast<double>(n) * n * nd * ns * nm, kutil::maxcell, "points^2 times `ndim`, `nstart` and methods",
+           err)) {
+    return false;
+  }
+  Mat W(n, n, 1.0);
+  double eta = 0, sc = 0;
+  for (int i = 0; i < n; ++i) {
+    W(i, i) = 0;
+    for (int j = i + 1; j < n; ++j) eta += D(i, j) * D(i, j);
+  }
+  for (double e : D.v) sc = std::max(sc, e);
+  const double eps = 1e-10 * std::max(sc, 1e-300);
+  e0 = e0of(D, p, nd);
+  S = Mat(ns, nm);
+  for (int s = 0; s < ns; ++s) {
+    const Mat X0 = rnormm(g, n, nd);
+    for (int k = 0; k < nm; ++k) {
+      bool stop;
+      S(s, k) = run1(mk[z(k)], D, W, X0, p, sr, e0, mi, up, rx, eta, eps, stop);
+      if (stop) return intr(err, 0);
+      if (S(s, k) < 0) {
+        err = "an iteration failed (a singular system).";
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// The box of v as boxplot() draws it (boxplot.stats()): Tukey's hinges and
+// median (fivenum()) and the whisker ends, the most extreme values within
+// 1.5 times the hinge spread of the hinges.
+void box5(std::vector<double> v, double *b) {
+  std::sort(v.begin(), v.end());
+  const double n = static_cast<double>(v.size()), n4 = std::floor((n + 3) / 2) / 2;
+  const double d[3] = {n4, (n + 1) / 2, n + 1 - n4};
+  for (int k = 0; k < 3; ++k) {
+    b[k + 1] = 0.5 * (v[static_cast<std::size_t>(std::floor(d[k])) - 1] + v[static_cast<std::size_t>(std::ceil(d[k])) - 1]);
+  }
+  const double r = 1.5 * (b[3] - b[1]);
+  b[0] = b[1];
+  b[4] = b[3];
+  for (double e : v) {
+    if (e >= b[1] - r) b[0] = std::min(b[0], e);
+    if (e <= b[3] + r) b[4] = std::max(b[4], e);
+  }
+}
+
+Node mnames(const std::vector<int> &mk) {
+  Node nmz;
+  nmz.k = Node::STR;
+  for (int k : mk) nmz.s.push_back(k == 0 ? "smooth" : k == 1 ? "smacof" : "kyst");
+  return nmz;
+}
+
+}  // namespace smx
+
+// smxcmp(): each method from the same nstart random starts.
+bool k_smxcmp(const Node &a, Node &out, std::string &err) {
+  Mat D;
+  int nd, ns, sr, mi, seed;
+  double p, btol;
+  bool rx;
+  std::string us;
+  std::vector<int> mk;
+  if (!getm(a, "D", D, err) || !smx::square(D, "D", err) || !geti(a, "ndim", nd, err, 1) ||
+      !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "nstart", ns, err, 1) || !smx::meths(a, mk, err) ||
+      !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
+      !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
+      !getd(a, "btol", btol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const int nm = static_cast<int>(mk.size());
+  rng g(seed);
+  Mat S;
+  double e0;
+  if (!smx::cmps(D, nd, p, ns, mk, sr, mi, us == "bound" || (us == "auto" && D.r > 50), rx, g, S, e0, err)) {
+    return false;
+  }
+  double best = HUGE_VAL;
+  for (double e : S.v) best = std::min(best, e);
+  std::vector<double> mu(smx::z(nm)), sd(mu), mn(mu), nb(mu), bx;
+  for (int k = 0; k < nm; ++k) {
+    std::vector<double> v(S.v.begin() + static_cast<std::ptrdiff_t>(k) * ns,
+                          S.v.begin() + static_cast<std::ptrdiff_t>(k + 1) * ns);
+    smx::summ(v, best, btol, mu[smx::z(k)], sd[smx::z(k)], mn[smx::z(k)], nb[smx::z(k)]);
+    double b[5];
+    smx::box5(v, b);
+    bx.insert(bx.end(), b, b + 5);
+  }
+  out.add("methods", smx::mnames(mk));
+  out.add("stress", mnode(S));
+  out.add("mean", vec(mu));
+  out.add("sd", vec(sd));
+  out.add("min", vec(mn));
+  out.add("nbest", ivec(nb));
+  Mat B(5, nm);
+  B.v = bx;
+  out.add("box", mnode(B));
+  out.add("best", num(best));
+  out.add("eps0", num(e0));
+  return true;
+}
+
+// smxsim(): the design of their section 5 over every n, ndim, p and err
+// given, nrep configurations each. err = 0 (5.1): coordinates uniform on
+// [0, 1], delta the true distances; err > 0 (5.2): points uniform in the
+// unit ball, delta_ij = (sum_s |x_is + e_ijs - x_js - f_ijs|^p)^(1/p) with
+// e, f independent N(0, err) for each i, j, s (their eq. 15).
+bool k_smxsim(const Node &a, Node &out, std::string &err) {
+  std::vector<double> nv, dv, pv, ev;
+  int ns, nr, sr, mi, seed;
+  double btol;
+  bool rx;
+  std::string us;
+  std::vector<int> mk;
+  // p may hold Inf (the dominance metric): read as it is, checked below
+  const Node *pn = a.at("p");
+  if (pn && (pn->k == Node::NUM || pn->k == Node::INT)) pv = pn->d;
+  if (pv.empty()) {
+    err = "`p` must be numbers of at least 1 (Inf allowed).";
+    return false;
+  }
+  if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "err", ev, err) ||
+      !geti(a, "nstart", ns, err, 1) || !geti(a, "nrep", nr, err, 1) || !smx::meths(a, mk, err) ||
+      !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
+      !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
+      !getd(a, "btol", btol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  for (double v : nv) {
+    if (!(v >= 3 && v <= 500 && v == std::floor(v))) { err = "`n` must be whole numbers from 3 to 500."; return false; }
+  }
+  for (double v : dv) {
+    if (!(v >= 1 && v <= 10 && v == std::floor(v))) { err = "`ndim` must be whole numbers from 1 to 10."; return false; }
+  }
+  for (double v : pv) {
+    if (!(v >= 1)) { err = "`p` must be at least 1 (Inf allowed)."; return false; }
+  }
+  for (double v : ev) {
+    if (!(v >= 0 && std::isfinite(v))) { err = "`err` must be finite and >= 0."; return false; }
+  }
+  rng g(seed);
+  const int nm = static_cast<int>(mk.size());
+  std::vector<double> cn, cd, cp, ce, cr, cm, mu, sd, mn, nb, bx, sc, sv, ov, oc;
+  for (double n : nv) for (double nd : dv) for (double p : pv) for (double e : ev) for (int r = 1; r <= nr; ++r) {
+    const int ni = static_cast<int>(n), di = static_cast<int>(nd);
+    Mat X(ni, di), D(ni, ni);
+    for (int i = 0; i < ni; ++i) {
+      double q;
+      do {
+        q = 0;
+        for (int s = 0; s < di; ++s) {
+          X(i, s) = e > 0 ? 2 * g.unif() - 1 : g.unif();
+          q += X(i, s) * X(i, s);
+        }
+      } while (e > 0 && q > 1);
+    }
+    for (int j = 1; j < ni; ++j) {
+      for (int i = 0; i < j; ++i) {
+        std::vector<double> u(smx::z(di));
+        for (int s = 0; s < di; ++s) {
+          u[smx::z(s)] = X(i, s) - X(j, s);
+          if (e > 0) u[smx::z(s)] += std::sqrt(e) * (g.norm() - g.norm());
+        }
+        D(i, j) = D(j, i) = smx::lpn(u, p);
+      }
+    }
+    Mat S;
+    double e0;
+    if (!smx::cmps(D, di, p, ns, mk, sr, mi, us == "bound" || (us == "auto" && ni > 50), rx, g, S, e0, err)) {
+      return false;
+    }
+    double best = HUGE_VAL;
+    for (double v : S.v) best = std::min(best, v);
+    for (int k = 0; k < nm; ++k) {
+      std::vector<double> v(S.v.begin() + static_cast<std::ptrdiff_t>(k) * ns,
+                            S.v.begin() + static_cast<std::ptrdiff_t>(k + 1) * ns);
+      double m1, s1, n1, b1, b[5];
+      smx::summ(v, best, btol, m1, s1, n1, b1);
+      smx::box5(v, b);
+      // the starts beyond the whiskers, drawn one by one
+      for (double e : v) {
+        if (e < b[0] || e > b[4]) {
+          ov.push_back(e);
+          oc.push_back(static_cast<double>(cn.size() + 1));
+        }
+      }
+      cn.push_back(n); cd.push_back(nd); cp.push_back(p); ce.push_back(e); cr.push_back(r);
+      cm.push_back(mk[smx::z(k)]);
+      mu.push_back(m1); sd.push_back(s1); mn.push_back(n1); nb.push_back(b1);
+      bx.insert(bx.end(), b, b + 5);
+      for (double x : v) { sc.push_back(static_cast<double>(cn.size())); sv.push_back(x); }
+    }
+  }
+  Node cs = list();
+  cs.add("n", ivec(cn)); cs.add("ndim", ivec(cd)); cs.add("p", vec(cp)); cs.add("err", vec(ce)); cs.add("rep", ivec(cr));
+  Node ms;
+  ms.k = Node::STR;
+  for (double k : cm) ms.s.push_back(k == 0 ? "smooth" : k == 1 ? "smacof" : "kyst");
+  cs.add("method", ms);
+  cs.add("mean", vec(mu)); cs.add("sd", vec(sd)); cs.add("min", vec(mn)); cs.add("nbest", ivec(nb));
+  Mat B(5, static_cast<int>(cn.size()));
+  B.v = bx;
+  out.add("cells", cs);
+  out.add("box", mnode(B));
+  out.add("out", vec(ov));
+  out.add("outc", ivec(oc));
+  Node st = list();
+  st.add("cell", ivec(sc));
+  st.add("stress", vec(sv));
+  out.add("starts", st);
   return true;
 }
 
@@ -1152,6 +1753,430 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
   out.add("stress", num(f.stress));
   out.add("iter", ival(f.it));
   out.add("conv", lgl(f.conv));
+  return true;
+}
+
+
+// --- shpfit(): circles, ellipses, squares, rectangles, rhombi ------------------
+// Van Deun and Groenen (2005): the centre x (and dimension weights w and an
+// orthonormal T) minimising L = sum_i d_i^2 - (sum_i d_i)^2 / n, d_i the
+// l_p distance of x to the transformed point v_i (v_is = w_s z_i't_s),
+// by iterative majorisation (their eqs. 6-16 and the Appendix).
+
+namespace smx {
+
+// The coefficients a_is and b_is of their eqs. 10-12 and 13 at u (one point),
+// r0 the mean distance; ep the small constant of the repairs.
+void shcoef(const std::vector<double> &u, double p, double r0, double ep, std::vector<double> &a,
+            std::vector<double> &b) {
+  const std::size_t m = u.size();
+  std::vector<double> au(m);
+  double d = 0;
+  bool zero = true;
+  for (std::size_t s = 0; s < m; ++s) {
+    au[s] = std::fabs(u[s]);
+    if (au[s] > 0) zero = false;
+  }
+  // all |u| = 0: |u| replaced by ep (the paper's repair) and the linear
+  // terms dropped (their factor u_is0 is 0)
+  if (zero) std::fill(au.begin(), au.end(), ep);
+  if (std::isinf(p)) {
+    for (double t : au) d = std::max(d, t);
+  } else {
+    for (double t : au) d += std::pow(t, p);
+    d = std::pow(d, 1.0 / p);
+  }
+  std::vector<double> b1(m, 0.0), b2(m, 0.0);
+  if (std::isinf(p)) {
+    std::size_t k = 0;
+    for (std::size_t s = 1; s < m; ++s) {
+      if (au[s] > au[k]) k = s;
+    }
+    double u2 = 0;
+    for (std::size_t s = 0; s < m; ++s) {
+      if (s != k) u2 = std::max(u2, au[s]);
+    }
+    const double u1 = au[k];
+    const double aa = u1 - u2 > ep ? u1 / (u1 - u2) : (u1 + ep) / ep;
+    for (std::size_t s = 0; s < m; ++s) {
+      a[s] = aa;
+      b2[s] = s == k ? aa * u2 / u1 : aa;
+    }
+    b1[k] = 1.0 / u1;
+  } else {
+    for (std::size_t s = 0; s < m; ++s) {
+      if (p <= 2) {
+        a[s] = std::pow(std::max(au[s], ep), p - 2.0) / std::pow(d, p - 2.0);
+      } else {
+        a[s] = 2.0 * (p - 1.0);
+        if (au[s] > 0) b2[s] = a[s] - std::pow(au[s], p - 2.0) / std::pow(d, p - 2.0);
+      }
+      if (au[s] > 0) b1[s] = std::pow(au[s], p - 2.0) / std::pow(d, p - 1.0);
+    }
+  }
+  for (std::size_t s = 0; s < m; ++s) b[s] = zero ? 0.0 : (r0 * b1[s] + b2[s]) * u[s];
+}
+
+double lpn(const std::vector<double> &u, double p) {
+  double d = 0;
+  if (std::isinf(p)) {
+    for (double t : u) d = std::max(d, std::fabs(t));
+    return d;
+  }
+  if (p == 2.0) {
+    for (double t : u) d += t * t;
+    return std::sqrt(d);
+  }
+  for (double t : u) d += std::pow(std::fabs(t), p);
+  return std::pow(d, 1.0 / p);
+}
+
+}  // namespace smx
+
+bool k_shpfit(const Node &a, Node &out, std::string &err) {
+  Mat Z;
+  double p, wmin, tol;
+  int mi;
+  bool wt, rot;
+  std::vector<double> x0;
+  if (!getm(a, "z", Z, err) || !getd(a, "p", p, err, 1, HUGE_VAL) || !getb(a, "weight", wt, err) ||
+      !getb(a, "rotate", rot, err) || !getd(a, "wmin", wmin, err, 0, 1) || !geti(a, "maxit", mi, err, 1) ||
+      !getd(a, "tol", tol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const int n = Z.r, m = Z.c;
+  if (n < 3 || m < 1) {
+    err = "`z` must have three rows (points) at least.";
+    return false;
+  }
+  for (double e : Z.v) {
+    if (!std::isfinite(e)) {
+      err = "`z` must hold finite coordinates.";
+      return false;
+    }
+  }
+  if (wt && m != 2) {
+    err = "`weight` needs two columns in `z`: the bound w_s >= wmin is given for two dimensions only.";
+    return false;
+  }
+  if (has(a, "init") && a.at("init")->k != Node::NUL) {
+    if (!getv(a, "init", x0, err) || static_cast<int>(x0.size()) != m) {
+      err = msg("`init` must be a centre of %d coordinates.", m);
+      return false;
+    }
+  }
+  double sc = 0;
+  for (double e : Z.v) sc = std::max(sc, std::fabs(e));
+  const double ep = 1e-10 * std::max(sc, 1e-300);
+  // start: the centroid (their Step 1), w = 1 (sum w_s^2 = m), T = I
+  std::vector<double> x(z(m), 0.0), w(z(m), 1.0);
+  Mat T(m, m);
+  for (int s = 0; s < m; ++s) T(s, s) = 1.0;
+  if (!x0.empty()) {
+    x = x0;
+  } else {
+    for (int s = 0; s < m; ++s) {
+      for (int i = 0; i < n; ++i) x[z(s)] += Z(i, s) / n;
+    }
+  }
+  const bool app = wt || rot;  // the Appendix algorithm, else eqs. 15-16 relaxed
+  Mat A(n, m), B(n, m), V(n, m), Y(n, m);
+  std::vector<double> u(z(m)), ca(z(m)), cb(z(m)), dd(z(n));
+  auto proj = [&]() {
+    for (int i = 0; i < n; ++i) {
+      for (int s = 0; s < m; ++s) {
+        double y = 0;
+        for (int k = 0; k < m; ++k) y += Z(i, k) * T(k, s);
+        Y(i, s) = y;
+        V(i, s) = w[z(s)] * y;
+      }
+    }
+  };
+  auto loss = [&](const std::vector<double> &c, double &r) {
+    double s1 = 0, s2 = 0;
+    for (int i = 0; i < n; ++i) {
+      for (int s = 0; s < m; ++s) u[z(s)] = c[z(s)] - V(i, s);
+      dd[z(i)] = smx::lpn(u, p);
+      s1 += dd[z(i)];
+      s2 += dd[z(i)] * dd[z(i)];
+    }
+    r = s1 / n;
+    return std::max(0.0, s2 - s1 * s1 / n);
+  };
+  proj();
+  double r0 = 0;
+  double L = loss(x, r0);
+  int it = 0;
+  bool conv = false;
+  for (it = 1; it <= mi; ++it) {
+    if (kutil::stop(static_cast<double>(n) * m)) return smx::intr(err, 0);
+    for (int i = 0; i < n; ++i) {
+      for (int s = 0; s < m; ++s) u[z(s)] = x[z(s)] - V(i, s);
+      smx::shcoef(u, p, r0, ep, ca, cb);
+      for (int s = 0; s < m; ++s) {
+        A(i, s) = ca[z(s)];
+        B(i, s) = cb[z(s)];
+      }
+    }
+    // centre, eq. 22 (eq. 15 when w = 1 and T = I)
+    std::vector<double> xn(z(m));
+    for (int s = 0; s < m; ++s) {
+      double num = 0, den = 0;
+      for (int i = 0; i < n; ++i) {
+        num += A(i, s) * V(i, s) + B(i, s);
+        den += A(i, s);
+      }
+      xn[z(s)] = num / den;
+    }
+    double ch = 0;
+    if (!app) {
+      // relaxed update 2 x+ - x0 (their Step 4)
+      for (int s = 0; s < m; ++s) {
+        const double v = 2.0 * xn[z(s)] - x[z(s)];
+        ch = std::max(ch, std::fabs(v - x[z(s)]));
+        x[z(s)] = v;
+      }
+    } else {
+      for (int s = 0; s < m; ++s) ch = std::max(ch, std::fabs(xn[z(s)] - x[z(s)]));
+      x = xn;
+    }
+    if (wt) {
+      // weights, eqs. 24-28: c_s = sum_i a_is y_is^2, r_s = sum_i y_is (x_s
+      // a_is - b_is), q = w0 + (r - C w0) / max c, w = sqrt(m) q / |q|
+      std::vector<double> c(z(m), 0.0), r(z(m), 0.0), q(z(m));
+      double lw = 0, nq = 0;
+      for (int s = 0; s < m; ++s) {
+        for (int i = 0; i < n; ++i) {
+          c[z(s)] += A(i, s) * Y(i, s) * Y(i, s);
+          r[z(s)] += Y(i, s) * (x[z(s)] * A(i, s) - B(i, s));
+        }
+        lw = std::max(lw, c[z(s)]);
+      }
+      if (lw > 0) {
+        for (int s = 0; s < m; ++s) {
+          q[z(s)] = w[z(s)] + (r[z(s)] - c[z(s)] * w[z(s)]) / lw;
+          nq += q[z(s)] * q[z(s)];
+        }
+        if (nq > 0) {
+          std::vector<double> wn(z(m));
+          for (int s = 0; s < m; ++s) wn[z(s)] = std::sqrt(static_cast<double>(m)) * q[z(s)] / std::sqrt(nq);
+          const int k1 = wn[0] >= wn[1] ? 0 : 1, k2 = 1 - k1;
+          if (wn[z(k2)] < wmin) {
+            wn[z(k2)] = wmin;
+            wn[z(k1)] = std::sqrt(m - wmin * wmin);
+          }
+          for (int s = 0; s < m; ++s) ch = std::max(ch, std::fabs(wn[z(s)] - w[z(s)]));
+          w = wn;
+        }
+      }
+    }
+    if (rot) {
+      // rotation, eqs. 29-31: p_s = lambda_s t_s0 + r_s - C_s t_s0 with C_s =
+      // w_s^2 sum_i a_is z_i z_i', r_s = w_s sum_i z_i (x_s a_is - b_is);
+      // T = K L' from P = K Phi L'
+      Mat P(m, m);
+      for (int s = 0; s < m; ++s) {
+        Mat C(m, m);
+        std::vector<double> r(z(m), 0.0);
+        for (int i = 0; i < n; ++i) {
+          const double e = x[z(s)] * A(i, s) - B(i, s);
+          for (int k = 0; k < m; ++k) {
+            r[z(k)] += w[z(s)] * Z(i, k) * e;
+            for (int l = 0; l < m; ++l) C(k, l) += w[z(s)] * w[z(s)] * A(i, s) * Z(i, k) * Z(i, l);
+          }
+        }
+        Mat cu, cv;
+        std::vector<double> ce;
+        svd(C, cu, ce, cv);
+        double lt = 0;
+        for (double e : ce) lt = std::max(lt, e);
+        for (int k = 0; k < m; ++k) {
+          double ct = 0;
+          for (int l = 0; l < m; ++l) ct += C(k, l) * T(l, s);
+          P(k, s) = lt * T(k, s) + r[z(k)] - ct;
+        }
+      }
+      Mat K, Lm;
+      std::vector<double> ph;
+      svd(P, K, ph, Lm);
+      Mat Tn(m, m);
+      for (int k = 0; k < m; ++k) {
+        for (int l = 0; l < m; ++l) {
+          double t = 0;
+          for (int q = 0; q < m; ++q) t += K(k, q) * Lm(l, q);
+          Tn(k, l) = t;
+          ch = std::max(ch, std::fabs(t - T(k, l)));
+        }
+      }
+      T = Tn;
+    }
+    proj();
+    L = loss(x, r0);
+    if (ch < tol) {
+      conv = true;
+      break;
+    }
+  }
+  if (it > mi) it = mi;
+  // the centre in the coordinates of z: c = T W^-1 x
+  std::vector<double> c(z(m), 0.0);
+  for (int k = 0; k < m; ++k) {
+    for (int s = 0; s < m; ++s) c[z(k)] += T(k, s) * x[z(s)] / w[z(s)];
+  }
+  out.add("center", vec(c));
+  out.add("x", vec(x));
+  out.add("radius", num(r0));
+  out.add("loss", num(L));
+  out.add("var", num(L / n));
+  out.add("svar", num(r0 > 0 ? L / n / (r0 * r0) : std::numeric_limits<double>::quiet_NaN()));
+  out.add("d", vec(dd));
+  out.add("w", vec(w));
+  out.add("T", mnode(T));
+  double ang = std::numeric_limits<double>::quiet_NaN();
+  if (m == 2 && T(0, 0) * T(1, 1) - T(0, 1) * T(1, 0) > 0) {
+    ang = std::atan2(T(1, 0), T(0, 0)) * 180.0 / 3.14159265358979323846;
+    if (ang < 0) ang += 360.0;
+  }
+  out.add("angle", num(ang));
+  out.add("p", num(p));
+  out.add("iter", ival(it));
+  out.add("conv", lgl(conv));
+  return true;
+}
+
+
+// --- losord(): the line-of-sight ordering of object pairs ----------------------
+// Rabinowitz (1976), section "Procedure": S* and D* (sums and absolute
+// differences of the two ratings, per individual and pair), S sorted up and
+// D sorted down within each pair, B = S + D cumulated over levels; the row
+// g of the cumulative B with the largest DISCRIM * DENSE^expo orders pairs.
+
+namespace smx {
+
+// Average ranks (1-based) of v, ties sharing the mean of their positions.
+std::vector<double> avrank(const std::vector<double> &v) {
+  const std::size_t n = v.size();
+  std::vector<std::size_t> o(n);
+  std::iota(o.begin(), o.end(), std::size_t{0});
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return v[a] < v[b]; });
+  std::vector<double> r(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && v[o[j + 1]] == v[o[i]]) ++j;
+    for (std::size_t k = i; k <= j; ++k) r[o[k]] = 0.5 * static_cast<double>(i + j) + 1.0;
+    i = j + 1;
+  }
+  return r;
+}
+
+// The number of distinct values of v (exact equality).
+double ndist0(std::vector<double> v) {
+  std::sort(v.begin(), v.end());
+  return static_cast<double>(std::unique(v.begin(), v.end()) - v.begin());
+}
+
+double pcor(const std::vector<double> &a, const std::vector<double> &b) {
+  const double n = static_cast<double>(a.size());
+  double ma = 0, mb = 0, sab = 0, saa = 0, sbb = 0;
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    ma += a[i] / n;
+    mb += b[i] / n;
+  }
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    sab += (a[i] - ma) * (b[i] - mb);
+    saa += (a[i] - ma) * (a[i] - ma);
+    sbb += (b[i] - mb) * (b[i] - mb);
+  }
+  return saa > 0 && sbb > 0 ? sab / std::sqrt(saa * sbb) : std::numeric_limits<double>::quiet_NaN();
+}
+
+}  // namespace smx
+
+bool k_losord(const Node &a, Node &out, std::string &err) {
+  Mat R;
+  double ex;
+  bool rv;
+  if (!getm(a, "R", R, err) || !getd(a, "expo", ex, err, 0, HUGE_VAL) || !getb(a, "rev", rv, err)) return false;
+  const int p = R.r, q = R.c;
+  if (p < 2 || q < 3) {
+    err = "`R` must have two rows (individuals) and three columns (objects) at least.";
+    return false;
+  }
+  for (double e : R.v) {
+    if (!std::isfinite(e)) {
+      err = "`R` must hold finite ratings (drop incomplete individuals first).";
+      return false;
+    }
+  }
+  const int np = q * (q - 1) / 2;
+  if (!cap(static_cast<double>(p) * np, kutil::maxcell, "the individuals times the object pairs", err)) return false;
+  double top = 0;
+  if (rv) {
+    top = R.v[0];
+    for (double e : R.v) top = std::max(top, e);
+  }
+  // per pair m (j < k, column by column of the upper triangle): S and D
+  Mat S(p, np), D(p, np), Bc(p, np), Sc(p, np), Dc(p, np);
+  Mat pr(np, 2);
+  int m = 0;
+  for (int k = 1; k < q; ++k) {
+    for (int j = 0; j < k; ++j, ++m) {
+      std::vector<double> s(z(p)), d(z(p));
+      for (int i = 0; i < p; ++i) {
+        const double x = rv ? top - R(i, j) : R(i, j), y = rv ? top - R(i, k) : R(i, k);
+        s[z(i)] = x + y;
+        d[z(i)] = std::fabs(x - y);
+      }
+      std::sort(s.begin(), s.end());
+      std::sort(d.begin(), d.end(), std::greater<double>());
+      double cs = 0, cd = 0;
+      for (int h = 0; h < p; ++h) {
+        cs += s[z(h)];
+        cd += d[z(h)];
+        Sc(h, m) = cs;
+        Dc(h, m) = cd;
+        Bc(h, m) = cs + cd;
+      }
+      pr(m, 0) = j + 1;
+      pr(m, 1) = k + 1;
+    }
+  }
+  // rows g = 1, 2, ... until max(4, p/150) rows bring no increase
+  const double K = std::max(4.0, p / 150.0);
+  std::vector<double> ad;
+  int best = 0;
+  for (int g = 0; g < p; ++g) {
+    std::vector<double> b(z(np));
+    for (int t = 0; t < np; ++t) b[z(t)] = Bc(g, t);
+    const double dis = np > 1 ? (smx::ndist0(b) - 1.0) / (np - 1.0) : 1.0;
+    const double den = static_cast<double>(p - 1 - g) / (p - 1);
+    ad.push_back(dis * std::pow(den, ex));
+    if (ad.back() > ad[z(best)]) best = g;
+    if (g - best >= K) break;
+  }
+  std::vector<double> bh(z(np)), sh(z(np)), dh(z(np));
+  for (int t = 0; t < np; ++t) {
+    bh[z(t)] = Bc(best, t);
+    sh[z(t)] = Sc(best, t);
+    dh[z(t)] = Dc(best, t);
+  }
+  const std::vector<double> rk = smx::avrank(bh);
+  Mat Dm(q, q), Rm(q, q);
+  for (int t = 0; t < np; ++t) {
+    const int j = static_cast<int>(pr(t, 0)) - 1, k = static_cast<int>(pr(t, 1)) - 1;
+    Dm(j, k) = Dm(k, j) = bh[z(t)];
+    Rm(j, k) = Rm(k, j) = rk[z(t)];
+  }
+  out.add("rank", mnode(Rm));
+  out.add("diss", mnode(Dm));
+  out.add("pairs", mnode(pr));
+  out.add("bhat", vec(bh));
+  out.add("shat", vec(sh));
+  out.add("dhat", vec(dh));
+  out.add("row", ival(best + 1));
+  out.add("adequ", vec(ad));
+  out.add("rho", num(smx::pcor(smx::avrank(sh), smx::avrank(dh))));
+  out.add("expo", num(ex));
   return true;
 }
 

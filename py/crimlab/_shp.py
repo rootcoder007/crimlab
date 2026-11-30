@@ -768,19 +768,19 @@ def fmreg(a: Any, b: Any, na: Any = 256, nr: Any = 128) -> Any:
     **Assumptions and limits**
 
     Resolution: one log-polar step is :math:`180/n_a` degrees and a factor
-    :math:`(n/2 - 1)^{1/n_r}` of scale (0.70 degrees and 3.3\\ parabolic refinement
-    usually does better, but errors of half a step remain possible, more for small or
-    low-texture images. Scales far from 1 (beyond about 2) and large translations lose
-    common content and fail. The 180-degree choice fails when the pattern itself is
-    symmetric under a half turn (both peaks then agree). Do not trust a registration
-    with ``qual`` below 0.85: on the synthetic treads of the tests (aperiodic blobs on
-    bars, 128 pixels) correct registrations gave 0.91 to 0.97, and registrations
-    against ten unrelated images carrying the same bars 0.54 to 0.73; 0.85 lies
-    between. A strongly periodic pattern can align at a wrong period with a high
-    ``qual``, which no threshold detects: compare ``aligned`` with ``a``. The images
-    must show the same surface: partial, smeared or noisy crime-scene marks lower the
-    peaks. A registration is a step before a comparison, not evidence of a common
-    source.
+    :math:`(n/2 - 1)^{1/n_r}` of scale (0.70 degrees and 3.3% with the defaults at
+    :math:`n = 128`); the parabolic refinement usually does better, but errors of half a
+    step remain possible, more for small or low-texture images. Scales far from 1
+    (beyond about 2) and large translations lose common content and fail. The
+    180-degree choice fails when the pattern itself is symmetric under a half turn
+    (both peaks then agree). Do not trust a registration with ``qual`` below 0.85: on
+    the synthetic treads of the tests (aperiodic blobs on bars, 128 pixels) correct
+    registrations gave 0.91 to 0.97, and registrations against ten unrelated images
+    carrying the same bars 0.54 to 0.73; 0.85 lies between. A strongly periodic pattern
+    can align at a wrong period with a high ``qual``, which no threshold detects:
+    compare ``aligned`` with ``a``. The images must show the same surface: partial,
+    smeared or noisy crime-scene marks lower the peaks. A registration is a step before
+    a comparison, not evidence of a common source.
 
     **References**
 

@@ -365,7 +365,7 @@ bool k_gamfit(const Node &a, Node &out, std::string &err) {
     std::vector<double> u(v);
     std::sort(u.begin(), u.end());
     if (std::unique(u.begin(), u.end()) - u.begin() < 4) {
-      err = msg("column %d has fewer than four distinct values.", j + 1);
+      err = msg("column `x%d` has fewer than four distinct values.", j + 1);
       return false;
     }
     lo.push_back(u.front());
@@ -439,7 +439,7 @@ bool k_gamfit(const Node &a, Node &out, std::string &err) {
     if (!fore(z, lo, hi, nseg, Zs, r.b, f, o2, err)) return false;
     out.add("pred", *o2.at("pred"));
   }
-  Node m = lrn2k::mhead("gamfit", p);
+  Node m = lrn2k::mhead("gamfit", p, a);
   m.add("fam", str(lrn2k::gstr(a, "fam", "gaussian")));
   m.add("nseg", ival(nseg));
   m.add("lo", vec(lo));

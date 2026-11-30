@@ -361,6 +361,57 @@ int clab_patidx(const int *c, const int *m, const int *af, const double *f,
 
 }  // extern "C"
 
+extern "C" {
+
+int clab_patmu(const double *c, const double *m, const double *af,
+               const double *f, int n, const double *mu, const double *mum,
+               const double *st, int nst, double *idx) CLAB_TRY {
+  if (n < 1 || nst < 1) return CLAB_EARG;
+  for (int k = 0; k < nst; ++k) {
+    if (!(st[k] >= 0.0 && st[k] <= 1.0)) return CLAB_EDOM;
+  }
+  // mu_{x -> y} = rate * st[k - 1] / 2, k = |x - y| a whole number of
+  // repeats from 1 to nst; 0 otherwise (Buckleton et al. 2016, p. 390)
+  auto rate = [&](double r, double x, double y) {
+    const double k = std::fabs(x - y);
+    if (!(k >= 1.0) || k != std::floor(k) || k > nst) return 0.0;
+    return r * st[static_cast<int>(k) - 1] / 2.0;
+  };
+  for (int i = 0; i < n; ++i) {
+    const double c1 = c[2 * i], c2 = c[2 * i + 1];
+    const double p1 = f[2 * i], p2 = f[2 * i + 1];
+    if (!(p1 > 0.0 && p1 <= 1.0) || !(p2 > 0.0 && p2 <= 1.0)) return CLAB_EDOM;
+    if (c1 == c2 && p1 != p2) return CLAB_EDOM;
+    if (!(mu[i] >= 0.0 && mu[i] <= 1.0) || !(mum[i] >= 0.0 && mum[i] <= 1.0)) return CLAB_EDOM;
+    double num = 0.0, den = 0.0, mn = 0.0;
+    for (int s = 0; s < 2; ++s) {
+      const double g = m[2 * i + s];  // the allele the mother passes on
+      if (c1 == c2) {
+        if (g == c1) den += 0.5 * p1;
+      } else {
+        if (g == c1) den += 0.5 * p2;
+        if (g == c2) den += 0.5 * p1;
+      }
+      for (int t = 0; t < 2; ++t) {
+        const double h = af[2 * i + t];
+        if ((g == c1 && h == c2) || (g == c2 && h == c1)) num += 0.25;
+        // one mutation: the father's h becomes the child's other allele,
+        // or the mother's g becomes the allele the father's h does not give
+        if (g == c1 && h != c2) mn += 0.25 * rate(mu[i], h, c2);
+        if (g == c2 && h != c1 && c1 != c2) mn += 0.25 * rate(mu[i], h, c1);
+        if (h == c2 && g != c1) mn += 0.25 * rate(mum[i], g, c1);
+        if (h == c1 && g != c2 && c1 != c2) mn += 0.25 * rate(mum[i], g, c2);
+      }
+    }
+    // the mutation terms only where the trio is inconsistent (num = 0)
+    if (num == 0.0) num = mn;
+    idx[i] = den > 0.0 ? num / den : std::numeric_limits<double>::quiet_NaN();
+  }
+  return CLAB_OK;
+} CLAB_CATCH(CLAB_ENOMEM)
+
+}  // extern "C"
+
 // Policing and corrections.
 
 extern "C" {
