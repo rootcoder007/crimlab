@@ -62,6 +62,7 @@
 #' @param m The match probability: numbers above 0, at most 1.
 #' @param f The false positive probability: numbers from 0, below 1.
 #' @param fn The false negative probability: numbers from 0, below 1.
+#'   Default `0`.
 #' @return A data frame, one row per case: `m`, `f`, `fn`, `lr` and
 #'   `log10lr`.
 #'

@@ -73,7 +73,7 @@
 #' @param rel The relationship: `"parent"`, `"sibling"`, `"half"` (half
 #'   siblings, grandparent or uncle) or `"cousin"`, or the three
 #'   probabilities of sharing 0, 1 and 2 alleles by descent. Names are
-#'   matched exactly, in lower case.
+#'   matched exactly, in lower case. Default `"parent"`.
 #' @param theta The coancestry coefficient: one number from 0 up to, not
 #'   including, 1 (0, the default, ignores population structure).
 #' @section Setting and notation:
@@ -234,10 +234,10 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' @param mu `NULL` for no mutation, or the paternal mutation rate per
 #'   locus (one value, or one per locus).
 #' @param mum The maternal mutation rate per locus (0: maternal mutation
-#'   not considered).
+#'   not considered). Default `0`.
 #' @param steps The shares \eqn{s_1, s_2, \dots}{s_1, s_2, ...} of
 #'   mutations of one, two, ... repeat steps (the book's example: 0.9 for
-#'   single steps).
+#'   single steps). Default `0.9`.
 #' @return A list: `locus`, a data frame with `locus` and `idx` (`NaN` where
 #'   the mother's genotype rules her out as mother); `log10idx`; and `post`,
 #'   the probability of paternity at even prior odds.
@@ -701,6 +701,7 @@ tipplt <- function(same, diff, ...) {
 #' @inheritParams cllr
 #' @inheritParams tipplt
 #' @param lo The prior log10 odds to draw at.
+#'   Default `seq(-2.5, 2.5, by = 0.05)`.
 #' @return Invisibly, a data frame: `lo` (the prior log10 odds), `ece`,
 #'   `min` and `ref` (each in bits, as above).
 #' @references Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support:

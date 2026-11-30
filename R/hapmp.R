@@ -52,9 +52,10 @@
 #'   numbers from 0.
 #' @param n The size of the database: whole numbers from 1, not below `x`.
 #' @param theta The coancestry coefficient: one number from 0, below 1.
-#' @param mthd `"aug"`, `"count"` or `"cp"`, as in Details.
+#'   Default `0`.
+#' @param mthd `"aug"`, `"count"` or `"cp"`, as in Details. Default `"aug"`.
 #' @param level The one-sided confidence level of `"cp"`: one number in (0,
-#'   1).
+#'   1). Default `0.95`.
 #' @return A data frame, one row per case: `x`, `n`, `pi` (the estimate of
 #'   \eqn{\pi_A}{pi_A}), `mp` (the match probability), `lr` (its reciprocal)
 #'   and `log10lr`.

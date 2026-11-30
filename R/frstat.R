@@ -48,8 +48,9 @@
 #' @param same,diff Calibration scores of mated and non-mated pairs: finite
 #'   numbers, at least two each.
 #' @param mthd `"emp"` (empirical tails) or `"gauss"` (normal tails).
+#'   Default `"emp"`.
 #' @param dir `"high"` (larger scores more similar) or `"low"` (a
-#'   distance).
+#'   distance). Default `"high"`.
 #' @return A data frame, one row per case score: `x`, `pex` (the rate of
 #'   erroneous exclusion), `pid` (the rate of erroneous identification),
 #'   `ratio` and `log10ratio`.

@@ -81,14 +81,16 @@
 #' @param q Questioned-recording feature vectors: a numeric matrix with the
 #'   columns of `bg`.
 #' @param g \eqn{G}{G}, the number of components: a whole number at least
-#'   1.
-#' @param tau The relevance factor \eqn{\tau}{tau}: at least 0.
+#'   1. Default `8`.
+#' @param tau The relevance factor \eqn{\tau}{tau}: at least 0. Default `16`.
 #' @param init `NULL` for k-means starting means, or a `g` by `ncol(bg)`
 #'   matrix of starting means.
 #' @param maxit Largest number of EM iterations: a whole number at least 1.
+#'   Default `200`.
 #' @param tol Relative tolerance on the mean log-likelihood: positive.
+#'   Default `1e-08`.
 #' @param vfl Variance floor as a share of each dimension's overall
-#'   variance: at least 0 and below 1.
+#'   variance: at least 0 and below 1. Default `0.001`.
 #' @param seed `NULL`, or a seed for the k-means start (the caller's random
 #'   stream is restored).
 #' @return A list: `score` (\eqn{S}{S}), `llr` (the \eqn{\lambda_i}{lambda_i}),

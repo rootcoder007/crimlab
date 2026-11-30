@@ -131,6 +131,7 @@
 #' @param far `NULL` or the false alarm rate up to which the partial area
 #'   runs: one number above 0, at most 1.
 #' @param nboot The bootstrap samples: one whole number from 0 (none).
+#'   Default `0`.
 #' @param seed The seed of the bootstrap: `NULL` to draw it from R's
 #'   generator, or one whole number from 0.
 #' @inheritParams cntreg
@@ -291,6 +292,7 @@ print.lnroc <- function(x, ...) {
 #' @param k `NULL` for the largest position picked, or the lineup's size:
 #'   one whole number from 2 to 67108864 (2^26).
 #' @param susp The suspect's position: one whole number from 1 to `k`.
+#'   Default `1`.
 #' @inheritParams lnroc
 #' @return An object of class `lnsize`, a list: `count`, the choices of each
 #'   position; `stat`, a named vector (`n`, `k`, `nm` (the mock witnesses

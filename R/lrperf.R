@@ -75,8 +75,9 @@
 #' @param same,diff Likelihood ratios from same-source and different-source
 #'   comparisons: positive finite numbers.
 #' @param p0 The prior of the same-source proposition for `brier`, in (0,
-#'   1).
+#'   1). Default `0.5`.
 #' @param k The thresholds of `bound`: numbers above 1.
+#'   Default `c(10, 100, 1000)`.
 #' @inheritParams ppmlfe
 #' @return A list: `stat`, a named vector (`cllr`, `min`, `cal`, `brier`,
 #'   `auc`, `auclo`, `auchi`, `eer`); `rme`, a data frame (`kind`, `n`, `x`,
