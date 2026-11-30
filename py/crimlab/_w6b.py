@@ -70,3 +70,38 @@ def evfac(p: Any = None, y: Any = None, trunc: float = 1, alpha: float = 0.05, a
     0.0206
     """
     return jcall("evfac", p=p, y=y, trunc=trunc, alpha=alpha, alt=alt, narm=narm)
+
+
+def svyrat(y: Any, x: Any, tx: Any = None, w: Any = None, strata: Any = None, psu: Any = None, fpc: Any = None,
+           type: str = "ratio", N: Any = None, x1: Any = None, level: float = 0.95, lonely: str = "fail",
+           narm: bool = False) -> Any:
+    r"""Ratio and regression estimators of a total and mean, one- or two-phase.
+
+    The arguments and the result are those of R's ``svyrat()``: ``y`` and
+    ``x`` per respondent, ``tx`` the known population total of ``x``, the
+    design as in ``svymx()``; ``x1`` the first-phase ``x`` values of a
+    two-phase simple random sample (with ``N``).
+
+    Notes
+    -----
+    Ratio: :math:`\hat B = \hat t_y/\hat t_x`, :math:`\hat t_{yr} = \hat B
+    t_x`, influence :math:`u_i = w_i e_i t_x/\hat t_x`, :math:`e_i = y_i -
+    \hat Bx_i`. Regression: weighted least squares :math:`\hat B_0, \hat
+    B_1`, :math:`\hat t = \hat t_y + \hat B_0(N-\hat N) + \hat B_1(t_x -
+    \hat t_x)`, :math:`u_i = w_ie_i`. Design variance :math:`\sum_h
+    (1-f_h)\frac{n_h}{n_h-1}\sum_j(U_{hj}-\bar U_h)^2` of the first-stage
+    totals of :math:`u`; t interval on first-stage units less strata.
+    Two-phase (Lohr 2010, eq. 12.11): :math:`\hat t = N\bar x^{(1)}\bar
+    y/\bar x`, :math:`\hat V = N^2(1-n_1/N)s_y^2/n_1 +
+    N^2(1-n_2/n_1)s_e^2/n_2`.
+
+    Examples
+    --------
+    >>> x = [10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10, 9, 6, 11, 7, 9, 11, 10, 10]
+    >>> y = [15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12, 9, 12, 13, 11, 10, 9, 8]
+    >>> r = svyrat(y, x, tx=1130, w=[4] * 25, fpc=[100] * 25, type="reg", N=100)
+    >>> round(r["est"]["est"][2], 2), round(r["est"]["se"][2], 3)
+    (11.99, 0.408)
+    """
+    return jcall("svyrat", y=y, x=x, tx=tx, w=w, strata=strata, psu=psu, fpc=fpc, type=type, N=N, x1=x1,
+                 level=level, lonely=lonely, narm=narm)

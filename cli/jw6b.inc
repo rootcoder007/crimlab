@@ -545,4 +545,276 @@ bool evfac(Ctx &c, Val &out) {
   return true;
 }
 
+
+// ------------------------------------------------------------- svyrat
+
+struct Sd {
+  std::vector<double> y, x, w, fpc;
+  std::vector<int> h, j;  // stratum and first-stage codes
+  bool hasf = false;
+};
+
+// numbers of an argument with nulls as NaN; false when not numbers.
+inline bool nums(Ctx &c, const char *nm, std::vector<double> &v) {
+  const Val &o = c[nm];
+  if (!isnum(o) || o.t == Val::OBJ || vlen(o) == 0) return ckstop(c, "`%s` must be numbers", nm);
+  v = dbl(o);
+  return true;
+}
+
+// .srdat()
+inline bool srdat(Ctx &c, bool narm, Sd &d) {
+  CK(nums(c, "y", d.y));
+  CK(nums(c, "x", d.x));
+  const std::size_t n = d.y.size();
+  if (d.x.size() != n) return ckstop(c, "`x` must have one value per `y`, %d", sat<int>(n));
+  if (c.has("w")) {
+    CK(nums(c, "w", d.w));
+  } else {
+    d.w.assign(n, 1.0);
+  }
+  const char *ln[] = {"w", "strata", "psu", "fpc"};
+  for (const char *nm : ln) {
+    if (c.has(nm) && vlen(c[nm]) != n) return ckstop(c, "`%s` must have one value per `y`, %d", nm, sat<int>(n));
+  }
+  std::vector<char> na(n, 0);
+  for (std::size_t i = 0; i < n; ++i) na[i] = std::isnan(d.y[i]) || std::isnan(d.x[i]) || std::isnan(d.w[i]);
+  const Val hs = c.has("strata") ? ax::asarr(c["strata"]) : Val(), ps = c.has("psu") ? ax::asarr(c["psu"]) : Val();
+  if (c.has("strata"))
+    for (std::size_t i = 0; i < n; ++i) na[i] = na[i] || hs.a[i].t == Val::NUL;
+  if (c.has("psu"))
+    for (std::size_t i = 0; i < n; ++i) na[i] = na[i] || ps.a[i].t == Val::NUL;
+  std::vector<double> f;
+  if (c.has("fpc")) {
+    CK(nums(c, "fpc", f));
+    for (std::size_t i = 0; i < n; ++i) na[i] = na[i] || std::isnan(f[i]);
+  }
+  bool any = false;
+  for (char e : na) any = any || e;
+  if (any && !narm) return ckstop(c, "missing values in the data: give `narm = TRUE` to drop them");
+  Val hk = varr(), pk = varr();
+  std::vector<double> y, x, w, ff;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (na[i]) continue;
+    y.push_back(d.y[i]);
+    x.push_back(d.x[i]);
+    w.push_back(d.w[i]);
+    if (c.has("strata")) hk.a.push_back(hs.a[i]);
+    if (c.has("psu")) pk.a.push_back(ps.a[i]);
+    if (c.has("fpc")) ff.push_back(f[i]);
+  }
+  d.y = y;
+  d.x = x;
+  d.w = w;
+  const std::size_t m = y.size();
+  if (m < 2) return ckstop(c, "`y` must have at least two values");
+  for (std::size_t i = 0; i < m; ++i) {
+    if (!std::isfinite(y[i]) || !std::isfinite(x[i])) return ckstop(c, "`y` and `x` must be finite");
+  }
+  for (double e : w) {
+    if (!std::isfinite(e) || e <= 0) return ckstop(c, "`w` must be positive");
+  }
+  if (c.has("strata")) {
+    Lab L;
+    if (!codes(c, hk, "strata", m, L)) return false;
+    d.h = L.code;
+  } else {
+    d.h.assign(m, 0);
+  }
+  if (c.has("psu")) {
+    Lab L;
+    if (!codes(c, pk, "psu", m, L)) return false;
+    d.j = L.code;
+  } else {
+    for (std::size_t i = 0; i < m; ++i) d.j.push_back(sat<int>(i));
+  }
+  if (c.has("fpc")) {
+    for (double e : ff) {
+      if (!std::isfinite(e)) return ckstop(c, "`fpc` must be finite");
+    }
+    d.fpc = ff;
+    d.hasf = true;
+  }
+  return true;
+}
+
+// .srvar(): the design variance of the total of u, and df.
+inline bool srvar(Ctx &c, const std::vector<double> &u, const Sd &d, int lonely, double &v, double &df) {
+  std::map<std::pair<int, int>, long double> tot;
+  for (std::size_t i = 0; i < u.size(); ++i) tot[{d.h[i], d.j[i]}] += u[i];
+  std::map<int, double> fh;
+  if (d.hasf) {
+    for (std::size_t i = 0; i < u.size(); ++i) {
+      auto it = fh.find(d.h[i]);
+      if (it == fh.end()) {
+        fh[d.h[i]] = d.fpc[i];
+      } else if (it->second != d.fpc[i]) {
+        return ckstop(c, "`fpc` must be constant within a stratum");
+      }
+    }
+  }
+  std::map<int, std::vector<double>> by;
+  std::vector<double> all;
+  for (const auto &e : tot) {
+    by[e.first.first].push_back(static_cast<double>(e.second));
+    all.push_back(static_cast<double>(e.second));
+  }
+  const double ubar = lmean(all);
+  long double s = 0;
+  for (const auto &e : by) {
+    const std::vector<double> &us = e.second;
+    const double nh = static_cast<double>(us.size());
+    double f = 0;
+    if (d.hasf) {
+      const double big = fh[e.first];
+      if (big < nh) return ckstop(c, "`fpc` must be at least the first-stage units sampled in each stratum");
+      f = nh / big;
+    }
+    if (us.size() == 1) {
+      if (lonely == 0) {
+        return ckstop(c, "a stratum has one first-stage unit: give `lonely = \"certainty\"` or `\"adjust\"`");
+      }
+      if (lonely == 2) s += (1 - f) * (us[0] - ubar) * (us[0] - ubar);
+    } else {
+      const double m = lmean(us);
+      std::vector<double> q(us.size());
+      for (std::size_t i = 0; i < us.size(); ++i) q[i] = (us[i] - m) * (us[i] - m);
+      s += (1 - f) * nh / (nh - 1) * lsum(q);
+    }
+  }
+  v = static_cast<double>(s);
+  df = static_cast<double>(all.size()) - static_cast<double>(by.size());
+  return true;
+}
+
+inline Val srout(const double *est, const double *se, double df, double level, int type, int phase, double b0,
+                 double b1, double xb, double yb, double xu, const Sd &d) {
+  const double q = clab_qt(1 - (1 - level) / 2, df, 1);
+  std::vector<double> e(est, est + 3), s(se, se + 3), lo(3), hi(3);
+  for (int i = 0; i < 3; ++i) {
+    lo[i] = e[i] - q * s[i];
+    hi[i] = e[i] + q * s[i];
+  }
+  auto col = [](const std::vector<double> &v) {
+    Val a = varr();
+    for (double x : v) a.a.push_back(numna(x));
+    return a;
+  };
+  Frame f;
+  f.str("par", {type == 0 ? "ratio" : "slope", "total", "mean"});
+  f.add("est", col(e));
+  f.add("se", col(s));
+  f.add("lo", col(lo));
+  f.add("hi", col(hi));
+  Val cf = vobj();
+  put(cf, "b0", vnum(b0));
+  put(cf, "b1", vnum(b1));
+  Frame dd;
+  dd.num("x", d.x);
+  dd.num("y", d.y);
+  Val out = vobj();
+  put(out, "est", f.o);
+  put(out, "coef", cf);
+  put(out, "xbar", vnum(xb));
+  put(out, "ybar", vnum(yb));
+  put(out, "xu", numna(xu));
+  put(out, "df", vnum(df));
+  put(out, "n", vnum(static_cast<double>(d.y.size())));
+  put(out, "type", vstr(type == 0 ? "ratio" : "reg"));
+  put(out, "phase", vnum(phase));
+  put(out, "level", vnum(level));
+  put(out, "data", dd.o);
+  return out;
+}
+
+bool svyrat(Ctx &c, Val &out) {
+  int type = 0, lonely = 0;
+  CK(choice(c, "type", {"ratio", "reg"}, type));
+  CK(choice(c, "lonely", {"fail", "certainty", "adjust"}, lonely));
+  bool narm = false;
+  CK(flg(c, "narm", false, narm));
+  Nv q;
+  CK(cknumd(c, "level", 0.95, q, 0, 1));
+  const double level = q[0];
+  if (level == 0 || level == 1) return ckstop(c, "`level` must be between 0 and 1");
+  Sd d;
+  CK(srdat(c, narm, d));
+  const double n = static_cast<double>(d.y.size());
+  const bool hasN = c.has("N");
+  double N = NAN;
+  if (hasN) {
+    CK(cknum(c, c["N"], "N", q));
+    N = q[0];
+    if (N < n) return ckstop(c, "`N` must be at least %d, the sample", sat<int>(n));
+  }
+  if (c.has("x1")) {
+    if (c.has("tx") || c.has("w") || c.has("strata") || c.has("psu") || c.has("fpc") || type != 0) {
+      return ckstop(c, "`x1` (two phases) is for simple random samples and the ratio form: no `tx`, `w`, `strata`, "
+                       "`psu`, `fpc` or `type = \"reg\"`");
+    }
+    if (!hasN) return ckstop(c, "`N` is needed with `x1`");
+    Nv x1;
+    CK(cknum(c, c["x1"], "x1", x1, false));
+    const double n1 = static_cast<double>(x1.n()), n2 = n;
+    if (n1 < n2) return ckstop(c, "`x1` must hold the whole first phase, at least %d values", sat<int>(n2));
+    if (N < n1) return ckstop(c, "`N` must be at least %d, the first phase", sat<int>(n1));
+    const double xb = lmean(d.x);
+    if (xb == 0) return ckstop(c, "`x` sums to 0: no ratio");
+    const double yb = lmean(d.y), b = yb / xb;
+    std::vector<double> e2(d.y.size());
+    for (std::size_t i = 0; i < d.y.size(); ++i) {
+      const double e = d.y[i] - b * d.x[i];
+      e2[i] = e * e;
+    }
+    const double x1b = lmean(x1.v), tot = N * x1b * b;
+    const double v = N * N * (1 - n1 / N) * rvar(d.y) / n1 + N * N * (1 - n2 / n1) * (lsum(e2) / (n2 - 1)) / n2;
+    const double est[] = {b, tot, tot / N}, se[] = {NAN, std::sqrt(v), std::sqrt(v) / N};
+    out = srout(est, se, n2 - 1, level, 0, 2, 0, b, xb, yb, x1b, d);
+    return true;
+  }
+  if (!c.has("tx")) return ckstop(c, "`tx`, the population total of `x`, is needed");
+  CK(cknum(c, c["tx"], "tx", q));
+  const double tx = q[0];
+  const std::size_t m = d.y.size();
+  std::vector<double> t(m);
+  for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * d.y[i];
+  const double wy = lsum(t);
+  for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * d.x[i];
+  const double wx = lsum(t), nh = lsum(d.w), nk = hasN ? N : nh;
+  std::vector<double> u1(m), u2(m);
+  double tot, b0, b1;
+  if (type == 0) {
+    if (wx == 0) return ckstop(c, "`x` sums to 0: no ratio");
+    b0 = 0;
+    b1 = wy / wx;
+    tot = b1 * tx;
+    for (std::size_t i = 0; i < m; ++i) {
+      const double e = d.y[i] - b1 * d.x[i];
+      u1[i] = d.w[i] * e / wx;
+      u2[i] = d.w[i] * e * tx / wx;
+    }
+  } else {
+    const double xw = wx / nh, yw = wy / nh;
+    for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * (d.x[i] - xw) * (d.x[i] - xw);
+    const double sxx = lsum(t);
+    if (sxx == 0) return ckstop(c, "`x` is constant: no regression");
+    for (std::size_t i = 0; i < m; ++i) t[i] = d.w[i] * (d.x[i] - xw) * (d.y[i] - yw);
+    b1 = lsum(t) / sxx;
+    b0 = yw - b1 * xw;
+    tot = wy + b0 * (nk - nh) + b1 * (tx - wx);
+    for (std::size_t i = 0; i < m; ++i) {
+      const double e = d.y[i] - b0 - b1 * d.x[i];
+      u1[i] = d.w[i] * (d.x[i] - xw) * e / sxx;
+      u2[i] = d.w[i] * e;
+    }
+  }
+  double v1, v2, df;
+  CK(srvar(c, u1, d, lonely, v1, df));
+  CK(srvar(c, u2, d, lonely, v2, df));
+  const double est[] = {b1, tot, hasN ? tot / N : NAN};
+  const double se[] = {std::sqrt(v1), std::sqrt(v2), hasN ? std::sqrt(v2 / (N * N)) : NAN};
+  out = srout(est, se, df, level, type, 1, b0, b1, wx / nh, wy / nh, hasN ? tx / N : NAN, d);
+  return true;
+}
+
 }  // namespace w6
