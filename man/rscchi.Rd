@@ -84,8 +84,16 @@ degrees of freedom, \eqn{\nu}{nu} the first-stage units less the
 strata, the form Thomas and Rao (1987) found to hold its level best.
 A small p-value says the two variables are associated in the
 population the survey represents; it does not say how strongly (read
-\code{tab}) or why. They agree
-with \code{survey::svychisq()} (\code{"Chisq"} for \code{rs1}, \code{"F"} for \code{f}).
+\code{tab}) or why.
+
+Relation to \code{survey::svychisq()} (survey 4.5, the design read the same
+way): \code{statistic = "F"} gives the statistic, both degrees of freedom and
+the p-value of \code{f}. \code{statistic = "Chisq"} gives the p-value of \code{rs1}
+but prints as its statistic Pearson's \eqn{X^2} unchanged, that is the
+\code{stat} of \code{pearson}, not \eqn{X^2 / \bar\delta}{X^2 / dbar}; its
+degrees of freedom are \eqn{K}. \code{rs2} has no \code{svychisq()} counterpart
+(\code{"saddlepoint"} and \code{"lincom"} refer \eqn{X^2} to the weighted sum of
+chi-squares of Rao and Scott 1984 instead).
 }
 \examples{
 set.seed(1)
