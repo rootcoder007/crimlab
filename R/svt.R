@@ -366,7 +366,10 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' @inheritParams dblctr
 #' @param ndim The number of dimensions.
 #' @return A list of class `cmdsf`: `coords`, `eigen` (the first `ndim`
-#'   eigenvalues), `stress`, `fit` and `B`.
+#'   eigenvalues), `stress`, `fit`, `B` and `ev` (every eigenvalue of `B`,
+#'   decreasing: negative ones show that `D` is not Euclidean, Borg and
+#'   Groenen 2005, section 12.2; [addcst()] gives the constant that removes
+#'   them).
 #' @references Torgerson, W. S. (1952). Multidimensional scaling: I.
 #'   Theory and method. *Psychometrika*, 17(4), 401-419.
 #'   \doi{10.1007/BF02288916}
@@ -416,25 +419,86 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' @param w `NULL` for equal weights, or a matrix of weights.
 #' @param init `NULL` for a random start (normal, from seed 42 as
 #'   [set.seed()] takes it), or a starting configuration.
-#' @return A list of class `smacf`: `coords`, `stress`, `iter` and
-#'   `conv`.
+#' @param cons `NULL`, or an n by q matrix \eqn{E} of external variables:
+#'   the configuration is restricted to \eqn{X = E C} (confirmatory MDS).
+#' @param nstart The number of starts; the lowest stress is kept.
+#' @param p The Minkowski exponent, \eqn{1 \le p \le 2}{1 <= p <= 2} (2 is
+#'   Euclidean, 1 city block).
+#' @param seed The seed of the random starts (as [set.seed()] takes it);
+#'   with `nstart = 1`, `p = 2` and no `cons` the start is the normal one
+#'   from seed 42 as before.
+#' @details
+#' \strong{Options.} With `cons`, `p` other than 2 or `nstart` above 1 the
+#' fit is the majorisation of De Leeuw and Heiser (1980) and Groenen,
+#' Mathar and Heiser (1995), as Borg and Groenen (2005, sections 10.3, 13.4
+#' and 17.2) present it. With \eqn{d_{ij}(X) = (\sum_s |x_{is} -
+#' x_{js}|^p)^{1/p}}{d_ij(X) = (sum_s |x_is - x_js|^p)^(1/p)}, the raw stress
+#' \eqn{\sigma_r(X) = \sum_{i<j} w_{ij} (\delta_{ij} - d_{ij}(X))^2}{sigma_r(X)
+#' = sum_(i<j) w_ij (delta_ij - d_ij(X))^2} is majorised at the current
+#' \eqn{Z} by \deqn{\tau(X, Z) = \eta_\delta^2 + \sum_s x_s^\top A_s x_s - 2
+#' \sum_s x_s^\top g_s,}{tau(X, Z) = eta_delta^2 + sum_s x_s' A_s x_s - 2
+#' sum_s x_s' g_s,} \eqn{A_s} the weighted Laplacian of \eqn{a_{ijs} =
+#' |z_{is} - z_{js}|^{p-2} d_{ij}(Z)^{2-p}}{a_ijs = |z_is - z_js|^(p-2)
+#' d_ij(Z)^(2-p)} (by Hoelder, \eqn{d_{ij}(X)^2 \le \sum_s a_{ijs} (x_{is} -
+#' x_{js})^2}{d_ij(X)^2 <= sum_s a_ijs (x_is - x_js)^2}) and \eqn{g_{is} =
+#' \sum_j w_{ij} \delta_{ij} \mathrm{sign}(z_{is} - z_{js}) |z_{is} -
+#' z_{js}|^{p-1} / d_{ij}(Z)^{p-1}}{g_is = sum_j w_ij delta_ij sign(z_is -
+#' z_js) |z_is - z_js|^(p-1) / d_ij(Z)^(p-1)} (the supporting hyperplane of
+#' the norm at Z). Each step takes \eqn{x_s = (A_s + 11^\top/n)^{-1} g_s}{x_s
+#' = (A_s + 11'/n)^-1 g_s}; at \eqn{p = 2}, \eqn{A_s = V} and this is the
+#' Guttman transform. Coordinate differences below \eqn{10^{-10}} times the
+#' largest dissimilarity enter \eqn{a_{ijs}} as that bound (the bound stays
+#' valid). With `cons`, \eqn{E} is column-centred (a constant column is
+#' refused: it moves no point) and each step takes \eqn{c_s = (E^\top A_s
+#' E)^{+} E^\top g_s}{c_s = (E' A_s E)^+ E' g_s}, \eqn{x_s = E c_s}: the
+#' minimum of \eqn{\tau} over \eqn{X = E C} (Borg and Groenen 2005, eq.
+#' 10.3), the start projected onto \eqn{X = E C}. Stress never increases.
+#' At \eqn{p = 2} the result splits the raw stress (eq. 10.2) into
+#' `lackfit` \eqn{= \eta_\delta^2 - \mathrm{tr}\,\bar X^\top V \bar X}{=
+#' eta_delta^2 - tr Xb'V Xb} and `lackcon` \eqn{= \mathrm{tr}(X - \bar
+#' X)^\top V (X - \bar X)}{= tr (X - Xb)'V(X - Xb)}, \eqn{\bar X}{Xb} the
+#' Guttman transform of the solution. Each start is a normal configuration
+#' drawn from `seed` (the first is `init` when given); `starts` holds the
+#' stress of each, `nlocal` the number of distinct values (relative
+#' \eqn{10^{-6}}) and `nexp` the estimate \eqn{n_m (n_s - 1) / (n_s - n_m -
+#' 2)}{nm (ns - 1) / (ns - nm - 2)} of the number of local minima (Boender
+#' 1984; Borg and Groenen 2005, eq. 13.1), `NA` unless \eqn{n_s > n_m +
+#' 2}{ns > nm + 2}. Exponents above 2 (whose majorisation differs) and
+#' ordinal transformations in this form are not done.
+#' @return A list of class `smacf`: `coords`, `stress` (raw stress), `iter`
+#'   and `conv`; with the options also `p`, with `cons` `C` (and at
+#'   \eqn{p = 2} `lackfit` and `lackcon`), with `nstart > 1` `starts`,
+#'   `nlocal` and `nexp`.
 #' @references de Leeuw, J. (1977). Applications of convex analysis to
 #'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
 #'   Developments in Statistics*, 133-145. North-Holland.
 #'
 #'   Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional
 #'   Scaling*, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
+#'
+#'   De Leeuw, J. and Heiser, W. J. (1980). Multidimensional scaling with
+#'   restrictions on the configuration. In P. R. Krishnaiah (ed.),
+#'   *Multivariate Analysis*, Vol. V, 501-522. North-Holland.
+#'
+#'   Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The
+#'   majorization approach to multidimensional scaling for Minkowski
+#'   distances. *Journal of Classification*, 12(1), 3-19.
 #' @examples
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(40), 10)))
 #' smacf(D)$stress
+#' # confirmatory: coordinates linear in two external scales
+#' E <- matrix(rnorm(20), 10)
+#' smacf(D, cons = E)$C
+#' smacf(D, p = 1, nstart = 3)$starts
 #' @family scaling
 #' @export
 smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
-                  init = NULL) {
+                  init = NULL, cons = NULL, nstart = 1, p = 2, seed = 42) {
   .sv(
     "smacf",
-    list(D = D, ndim = ndim, maxit = maxit, tol = tol, w = w, init = init)
+    list(D = D, ndim = ndim, maxit = maxit, tol = tol, w = w, init = init,
+         cons = cons, nstart = nstart, p = p, seed = seed)
   )
 }
 
@@ -743,9 +807,54 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #' @param D A respondent-by-stimulus matrix of dissimilarities, `NA` for
 #'   missing.
 #' @inheritParams smacf
+#' @param type `"ratio"` (the dissimilarities are fitted as they are) or
+#'   `"interval"` (d-hats \eqn{\hat d_{ij} = b(\delta_{ij} + t)}{dhat_ij =
+#'   b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated).
+#' @param pen `NULL`, or `c(lambda, omega)` for the PREFSCAL penalty of
+#'   Busing, Groenen and Heiser (2005) with `type = "interval"`;
+#'   `c(0.5, 0.5)` is their recommendation.
+#' @param xs `NULL`, or the stimulus coordinates (stimuli by `ndim`) held
+#'   fixed: external unfolding, only the respondents are placed.
+#' @section Options:
+#' With `type = "interval"`, `pen` or `xs` the fit is a
+#' block relaxation over the observed cells \eqn{(i, j)}. The configuration
+#' step is one Guttman transform of the joint configuration for the
+#' current d-hats (weights 1 on observed respondent-stimulus cells and 0
+#' elsewhere); with `xs` fixed it is the majorisation update of each
+#' respondent, \eqn{x_i \leftarrow m_i^{-1} \sum_j (z_j + \hat d_{ij} (x_i -
+#' z_j) / d_{ij})}{x_i <- (1/m_i) sum_j (z_j + dhat_ij (x_i - z_j) / d_ij)},
+#' \eqn{m_i} its observed cells (Borg and Groenen 2005, section 16.1). The
+#' transformation step (interval) chooses \eqn{t \ge -\min \delta}{t >=
+#' -min delta} (d-hats non-negative) and \eqn{b = \sum d^2 / \sum (\delta +
+#' t) d}{b = sum d^2 / sum (delta + t) d}, which minimises normalised stress
+#' \deqn{\sigma_n = \frac{\sum (\hat d_{ij} - d_{ij})^2}{\sum \hat
+#' d_{ij}^2} = 1 - \frac{(\sum g_{ij} d_{ij})^2}{\sum g_{ij}^2 \sum
+#' d_{ij}^2}, \quad g = \delta + t,}{sigma_n = sum (dhat - d)^2 / sum dhat^2
+#' = 1 - (sum g d)^2 / (sum g^2 sum d^2), g = delta + t,} and with `pen`
+#' the penalised stress (Borg and Groenen 2005, eq. 15.5)
+#' \deqn{\sigma_p = \sigma_n^\lambda \left(1 + \frac{\omega}{\nu^2(\hat
+#' d)}\right),}{sigma_p = sigma_n^lambda (1 + omega / nu(dhat)^2),}
+#' \eqn{\nu}{nu} the variation coefficient of the d-hats (standard deviation
+#' with divisor \eqn{K}, the number of observed cells, over the mean, eq.
+#' 15.4), which grows without bound as the d-hats become constant, the
+#' degenerate solution. \eqn{t} is searched on 201 points of
+#' \eqn{[-\min\delta, -\min\delta + 100\,\mathrm{range}(\delta)]}{[-min
+#' delta, -min delta + 100 range(delta)]} (quadratic spacing) and refined
+#' by golden section; the current \eqn{t} is kept unless a lower value is
+#' found, so the criterion never increases. Iteration stops when it
+#' changes by a relative `tol`. Without `pen`, interval unfolding tends to
+#' the degenerate solution of constant d-hats (Borg and Groenen 2005,
+#' section 14.4); the penalty is there to prevent it. This is the
+#' unconditional penalty (one transformation for all cells); the
+#' row-conditional form (eq. 15.6), ordinal and spline transformations of
+#' PREFSCAL are not done, and the iterations are not those of the PREFSCAL
+#' program, which minimises the same criterion by another majorisation.
 #' @return A list of class `smunf`: `xr` (respondents by dimensions),
 #'   `xs` (stimuli by dimensions), `stress` (\eqn{\sigma}{sigma}), `iter`
-#'   and `conv`.
+#'   and `conv`. With the options also `nstress` (\eqn{\sigma_n}{sigma_n}),
+#'   `pstress` (\eqn{\sigma_p}{sigma_p}, `NA` without `pen`), `dhat`,
+#'   `int` (\eqn{b t}), `slope` (\eqn{b}) and `nu`; `stress` is then the raw
+#'   stress of the d-hats.
 #' @references de Leeuw, J. (1977). Applications of convex analysis to
 #'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
 #'   Developments in Statistics*, 133-145. North-Holland.
@@ -758,8 +867,10 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #' smunf(matrix(runif(12), 3), maxit = 20)$stress
 #' @family scaling
 #' @export
-smunf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
-  .sv("smunf", list(D = D, ndim = ndim, maxit = maxit, tol = tol))
+smunf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, type = "ratio",
+                  pen = NULL, xs = NULL) {
+  .sv("smunf", list(D = D, ndim = ndim, maxit = maxit, tol = tol,
+                    type = type, pen = pen, xs = xs))
 }
 
 #' Ideal points from an unfolding
