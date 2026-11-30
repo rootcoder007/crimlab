@@ -102,7 +102,8 @@
 #'   fold of each row: whole numbers from 1 to the number of folds, each
 #'   used.
 #' @param disc `TRUE` for the discrete super learner (all the weight on the
-#'   learner of least risk), `FALSE` for the non-negative weights.
+#'   learner of least risk), `FALSE` for the non-negative weights
+#'   (default `FALSE`).
 #' @param newx `NULL` to predict the rows of `x`, or the rows to predict: a
 #'   numeric matrix with the columns of `x`.
 #' @param alpha,nlam The mixing parameter of `"enet"`, from 0 to 1, and

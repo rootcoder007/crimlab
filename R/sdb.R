@@ -63,7 +63,7 @@
 #' @param n The side of the grid: one whole number from 3 (at most 2000).
 #' @param steps The number of steps: one whole number from 0 to 67108864
 #'   (2^26).
-#' @param mode `"agent"` or `"pde"`.
+#' @param mode `"agent"` or `"pde"` (default `"agent"`).
 #' @param a0 The static attractiveness: one positive number (default `1/30`).
 #' @param omega The decay rate of `b`: one number from 0 (`omega dt` at
 #'   most 1). Default `1/15`.

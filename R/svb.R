@@ -92,7 +92,8 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #' @param D A square matrix of dissimilarities.
 #' @inheritParams bamscl
 #' @inheritParams optcls
-#' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.
+#' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}
+#'   (default 1).
 #' @details
 #' \strong{Notation.} Objects \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
 #' dissimilarities \eqn{\delta_{ij}}{delta_ij} (`D`, upper triangle),
@@ -212,7 +213,7 @@ bunfld <- function(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42) {
 #' @inheritParams bamscl
 #' @param bvar The prior variance \eqn{v} of the vote parameters (default 25).
 #' @param start `NULL`, or starting ideal points.
-#' @param seed The Philox key, a whole number from 0.
+#' @param seed The Philox key, a whole number from 0 (default 0).
 #' @param chains Whether to return the draws as well (default `TRUE`).
 #' @details
 #' \strong{Notation.} Legislators \eqn{i = 1, \dots, n}{i = 1, ..., n}, votes
@@ -379,7 +380,7 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' @inheritParams bamscl
 #' @inheritParams optcls
 #' @param lprec The prior precision \eqn{L_0} of the loadings and
-#'   intercepts (0, flat).
+#'   intercepts (0, flat). Default 0.
 #' @details
 #' \strong{Notation.} Respondents \eqn{i}, items \eqn{j}, categories \eqn{c = 1,
 #' \dots, C_j}{c = 1, ..., C_j} (the ordered levels of item \eqn{j}),
