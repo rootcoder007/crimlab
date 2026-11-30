@@ -328,6 +328,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   out.add("rate", ra);
   out.add("win", ival(win(rs)));
   out.add("kind", str(x.r.kind == 0 ? "sin" : "grid"));
+  out.add("ncell", ival(static_cast<double>(x.r.g.size())));
   out.add("lbar", num(x.r.mean()));
   out.add("ra", num(fra));
   out.add("ph", num(fph));

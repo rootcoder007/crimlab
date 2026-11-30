@@ -577,6 +577,7 @@ from ._mdl import mlvlgt, mnlogt, qntreg
 from ._evt import cmprk, coxphr, dynprb, rskval
 from ._plc import itsreg, locqt, snapln, sndcmp, vodprp
 from ._ops import (erlq, erlstf, erlcmp, srfac, ptstaf, shmin, rotcov, howprf, rtpct, hwfc, fcacc, fcroll, opspre, opsreg, opsdel, opswr, trfx, crtrt, ebsafe, trfgr, ptintv, erlpri, enfal, mtord)
+from ._cyc import erlcyc, erlinf, erlrel, erlisa
 from ._rfp import rfprd
 from ._lrp import lrprd
 from ._lrn import bartfx, cartr, mlpfit, rfcls, sgbst, svmfit
@@ -613,6 +614,10 @@ _upd.notify(__version__)
 __all__ = [
     "erlq",
     "erlstf",
+    "erlcyc",
+    "erlinf",
+    "erlrel",
+    "erlisa",
     "erlcmp",
     "srfac",
     "ptstaf",
