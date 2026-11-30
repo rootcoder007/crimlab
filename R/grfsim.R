@@ -75,7 +75,9 @@
 #'   `nugget`, `psill`, `range`.
 #' @param nsim The number of draws, from 1. Default `1`.
 #' @param krig `"ordinary"` or `"simple"`. Default `"ordinary"`.
-#' @param mean The known mean for simple kriging.
+#' @param mean The known mean for simple kriging. `NULL` (the default) is
+#'   accepted with `krig = "ordinary"`, which does not read it; with
+#'   `krig = "simple"` it must be one number.
 #' @param seed The seed of the normal draws. Default `42`.
 #' @return A list of class `grfsim`: `sim` (a matrix, one row per target
 #'   and one column per draw), `pred`, `var` (the kriging predictor and

@@ -13,7 +13,7 @@
 #' one statistics column (\code{Statistics}, \code{Characteristics},
 #' \code{Statistics (3)}, ...). This puts them side by side, one row per cell of
 #' the table and measure, ready for \code{\link{indgap}}, \code{\link{ordcmp}},
-#' \code{\link{stdprev}} and the rest. Every table reads: one without a
+#' \code{\link{stdprev}} and the rest. Any table is accepted: one without a
 #' statistics column (a census count) gives each value as its own estimate, with
 #' no limits.
 #'
@@ -196,7 +196,9 @@ scests <- function(x) .igc("scests", x = x)
 #' @return A data frame of class \code{ordcmp}: \code{group},
 #'   \code{reference}, \code{probbet}, \code{lower}, \code{upper}, \code{delta},
 #'   \code{neff}, \code{neffref}, \code{usewithcau}, \code{poogrp}; the
-#'   attribute \code{shares} is the matrix of shares (groups by levels), which
+#'   attribute \code{shares} is the matrix of shares (groups, the reference
+#'   among them, by levels; each row sums to one, \code{NA} for a group not
+#'   compared) and \code{conflvl} the confidence level.
 #'
 #' @references Agresti A (1980). Generalized odds ratios for ordinal data.
 #' Biometrics 36(1):59-67. \doi{10.2307/2530495}
@@ -653,12 +655,14 @@ format.welprof <- function(x, ...) {
 #' @param reps Monte Carlo draws for the intervals (default 10,000).
 #' @param seed Seed for the draws, so the intervals are reproducible (default
 #'   1).
-#' @param conflvl Confidence level of the balance intervals (default 0.95).
+#' @param conflvl Confidence level of the published limits and of the
+#'   intervals (default 0.95).
 #' @return A data frame of class \code{holbal}: \code{group},
-#'   \code{level}, \code{lvllo}, \code{lvlup}, \code{balance}, \code{ballo},
-#'   \code{balup}, \code{weadom}, \code{usewithcau}; the attributes
-#'   \code{domains} (the matrix of domain levels, groups by domains) and
-#'   \code{weights}.
+#'   \code{level}, \code{lvllo}, \code{lvlup} (percent), \code{balance},
+#'   \code{ballo}, \code{balup}, \code{weadom} (the domain with the lowest
+#'   level), \code{usewithcau}; the attributes \code{domains} (the matrix of
+#'   domain levels in percent, groups by domains), \code{weights} (rescaled
+#'   to sum to one) and \code{conflvl}.
 #' @section Acknowledgement: This estimator puts to quantitative use the
 #' framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,
 #' University of Toronto).
@@ -805,7 +809,8 @@ format.holbal <- function(x, ...) {
 #' @return A data frame of class \code{dualcont} with \code{group},
 #'   \code{wellness}, \code{wello}, \code{welup}, \code{distress},
 #'   \code{distrlo}, \code{distrup}, \code{strratio},
-#'   \code{ratiolo}, \code{ratioup} and \code{usewithcau}.
+#'   \code{ratiolo}, \code{ratioup} and \code{usewithcau}; the attribute
+#'   \code{labels} names the two indicators.
 #' @section Acknowledgement: This estimator puts to quantitative use the
 #' framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,
 #' University of Toronto).

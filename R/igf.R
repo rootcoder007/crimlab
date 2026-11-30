@@ -75,14 +75,15 @@
 #' @param hope,belong,meaning,purp The indicators taken as proxies for each
 #'   direction, or \code{NULL} where the tables have none.
 #' @param qual Optional column of quality flags: \code{"E"} rows are marked use
-#'   with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."})
-#'   get no estimate.
+#'   with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."},
+#'   \code{"..."}) get no estimate.
 #' @param conflvl Confidence level of the published intervals (default 0.95).
 #' @return A data frame with the classes \code{mhcont} and
 #'   \code{welprof}. Its columns are \code{group},
 #'   \code{indicator} (the direction), \code{side} (\code{"wellness"}),
 #'   \code{domain} (the proxies), \code{estimate}, \code{lower}, \code{upper},
-#'   \code{usewithcau}, \code{shared}, \code{proxy} (always \code{TRUE}).
+#'   \code{usewithcau}, \code{shared}, \code{proxy} (always \code{TRUE});
+#'   attribute \code{conflvl}.
 #' @references Health Canada, Assembly of First Nations (2015). First Nations
 #' Mental Wellness Continuum Framework. Ottawa: Health Canada. Summary
 #' report:\cr sac-isc.gc.ca/eng/1576093687903/1576093725971
@@ -224,8 +225,9 @@ format.mhcont <- function(x, ...) {
 #' @param partic,empl Percentages for labour force activity.
 #' @param bounds The income bounds (default the 2016 and 2021 series: 2650 and
 #'   75000).
-#' @return A data frame, one row per community: \code{income}, \code{education},
-#'   \code{housing}, \code{labour}, \code{cwb}.
+#' @return A data frame of class \code{cwbscr}, one row per community:
+#'   \code{income}, \code{education}, \code{housing}, \code{labour},
+#'   \code{cwb} (\code{NA} where any component is \code{NA}).
 #' @references Penney C, O'Sullivan E, Senecal S (2012). The Community
 #' Well-Being Index (CWB): Examining Well-Being in Inuit Communities, 1981-2006.
 #' Aboriginal Affairs and Northern Development Canada.
@@ -502,7 +504,8 @@ format.connassoc <- function(x, ...) {
 #' @param conflvl Confidence level of each change's interval (default 0.95).
 #' @return A data frame of class \code{healchg}: \code{group},
 #'   \code{indicator}, \code{side}, \code{from}, \code{to}, \code{change},
-#'   \code{lower}, \code{upper}, \code{usewithcau}.
+#'   \code{lower}, \code{upper}, \code{usewithcau}; the attribute
+#'   \code{periods} holds \code{from} and \code{to}.
 #' @section Acknowledgement: This estimator puts to quantitative use the
 #' framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,
 #' University of Toronto).
@@ -646,7 +649,10 @@ format.healchg <- function(x, ...) {
 #'   scale (percent, for example: a rate per 1,000 beside a percentage makes the
 #'   weights meaningless).
 #' @param w Named weights, one per indicator used: positive for a protective
-#'   factor, negative for a risk factor.
+#'   factor, negative for a risk factor. Required: the default \code{NULL} is
+#'   refused with an error, since the function does not choose weights. A
+#'   group missing one of these indicators, or with it suppressed, gets an
+#'   \code{NA} index.
 #' @inheritParams mhcont
 #' @param conflvl Confidence level of each group's index limits (default 0.95).
 #' @return A data frame of class \code{commidx}: \code{group},

@@ -184,9 +184,11 @@ print.hwkfit <- function(x, ...) {
 #'
 #' @param times A fit from [hwkfit()], or event times as there.
 #' @param hor,kernel,base,per As for [hwkfit()] (not read with a fit); one
-#'   kernel and one baseline.
+#'   kernel and one baseline. `hor` has no usable default: with event
+#'   times it must be given.
 #'   Defaults `kernel = "exp"`, `base = "const"`, `per = 365.25`.
-#' @param par The parameters, as `par` of [hwkfit()] (not read with a fit).
+#' @param par The parameters, as `par` of [hwkfit()] (not read with a fit;
+#'   with event times the default `NULL` is an error).
 #' @return An object of class `hwkres`, a list: `tau`, the rescaled gaps;
 #'   `u`, their uniform transforms; `d` and `p`, the Kolmogorov-Smirnov
 #'   statistic and p-value; and `n`.
@@ -300,7 +302,9 @@ print.hwkres <- function(x, ...) {
 #' @param win `NULL`, or the rectangle `c(xmin, xmax, ymin, ymax)` of a
 #'   space-time process.
 #' @param sigma The spread of offspring in space with `win`: one positive
-#'   number.
+#'   number. `NULL` (the default) is accepted only without `win`, where
+#'   `sigma` is not read; with `win` it must be given. With a [sthwk()] fit
+#'   the fit's `sigma` and `win` are used and these arguments are not read.
 #' @param seed `NULL` to draw the seed from R's generator, or one whole
 #'   number from 0.
 #' @param nmax The most events simulated: one whole number from 1 to

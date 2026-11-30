@@ -76,14 +76,15 @@
 #' `narm = TRUE`.
 #'
 #' @param idx The index of baseline risk: numbers, one per case.
-#' @param len `NULL`, or the leniency group of each case: labels.
+#' @param len `NULL` (the groups are then formed from `dm` and `rel`), or
+#'   the leniency group of each case: labels.
 #' @param strata `NULL` (one cell), or the cell of each case: labels.
 #' @param dm `NULL`, or the decision-maker of each case: labels (to form
 #'   the groups with `rel`).
 #' @param rel `NULL`, or the decisions (released: `TRUE`/`FALSE`), to
 #'   form the groups.
 #' @param nperm The most arrangements enumerated, and the random
-#'   permutations otherwise: a whole number from 1. Default `1000`.
+#'   permutations otherwise: a whole number from 1 to 1e6. Default `1000`.
 #' @param seed `NULL` (drawn from R's generator) or a whole number from 0.
 #' @inheritParams cntrct
 #' @return A list of class `jdgbal`: `cells`, a data frame with a row per
