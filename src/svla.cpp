@@ -801,6 +801,37 @@ bool geti(const Node &a, const char *nm, int &x, std::string &err, int lo) {
   return true;
 }
 
+bool getch(const Node &a, const char *nm, const std::vector<std::string> &ch, std::string &v, std::string &err) {
+  const Node *n = a.at(nm);
+  if (!n || n->k == Node::NUL) {
+    v = ch[0];
+    return true;
+  }
+  int hit = -1, nh = 0;
+  if (n->k == Node::STR && n->s.size() == 1 && !n->s[0].empty()) {
+    for (std::size_t i = 0; i < ch.size(); ++i) {
+      if (ch[i] == n->s[0]) {
+        hit = static_cast<int>(i);
+        nh = 1;
+        break;
+      }
+      if (ch[i].compare(0, n->s[0].size(), n->s[0]) == 0) {
+        hit = static_cast<int>(i);
+        ++nh;
+      }
+    }
+  }
+  if (nh == 1) {
+    v = ch[static_cast<std::size_t>(hit)];
+    return true;
+  }
+  std::string l;
+  for (const std::string &c : ch) l += (l.empty() ? "\"" : ", \"") + c + "\"";
+  const std::string got = n->k == Node::STR && n->s.size() == 1 ? "\"" + n->s[0] + "\"" : "that";
+  err = "`" + std::string(nm) + "` must be one of " + l + ", not " + got + ".";
+  return false;
+}
+
 bool getnms(const Node &a, const char *nm, int p, std::vector<std::string> &v, std::string &err) {
   const Node *n = a.at(nm);
   v.clear();

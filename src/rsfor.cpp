@@ -271,8 +271,15 @@ bool k_rsfor(const Node &a, Node &out, std::string &err) {
   if (!ok) err = msg("`time` (positive) and `event` (0 or 1) must have one value per row, %d.", n);
   else if (!any) err = "`event` has no event.";
   mtry = static_cast<int>(std::ceil(std::sqrt(static_cast<double>(p))));
-  if (err.empty() && a.at("mtry") && (!geti(a, "mtry", mtry, err, 1) || mtry > p)) {
-    err = msg("`mtry` must be one whole number from 1 to %d.", p);
+  double md = mtry;
+  if (err.empty() && a.at("mtry") && a.at("mtry")->k != Node::NUL && getd(a, "mtry", md, err, -HUGE_VAL, HUGE_VAL)) {
+    // in the words of R's checks: the range, then wholeness
+    if (!(md >= 1 && md <= p)) {
+      err = msg("`mtry` must be between 1 and %d.", p);
+    } else if (md != std::floor(md)) {
+      err = "`mtry` must be a whole number.";
+    }
+    mtry = static_cast<int>(md);
   }
   if (!err.empty() || !cap(static_cast<double>(n) * nt, 2147483647.0, "`ntree` times the rows", err)) return false;
   std::vector<double> grid;

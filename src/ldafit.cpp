@@ -166,11 +166,8 @@ bool k_ldafit(const Node &a, Node &out, std::string &err) {
   if (!getm(a, "x", X, err) || !lrn2k::ycode(a, "y", X.r, K, y, err)) return false;
   const int n = X.r;
   p = X.c;
-  const std::string type = lrn2k::gstr(a, "type", "lda");
-  if (type != "lda" && type != "qda") {
-    err = "`type` must be \"lda\" or \"qda\".";
-    return false;
-  }
+  std::string type;
+  if (!getch(a, "type", {"lda", "qda"}, type, err)) return false;
   std::vector<int> nk(static_cast<std::size_t>(K), 0);
   for (int c : y) ++nk[static_cast<std::size_t>(c)];
   if (has(a, "prior")) {

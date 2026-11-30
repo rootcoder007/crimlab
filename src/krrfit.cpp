@@ -42,16 +42,9 @@ bool k_krrfit(const Node &a, Node &out, std::string &err) {
       !getd(a, "sigma", sg, err, 0.0, HUGE_VAL) || !geti(a, "degree", dg, err, 1)) {
     return false;
   }
-  const Node *kn = a.at("kern");
-  static const char *const ks[] = {"radial", "anova", "linear"};
-  int kind = -1;
-  for (int k = 0; k < 3; ++k) {
-    if (kn && kn->k == Node::STR && kn->s.size() == 1 && kn->s[0] == ks[k]) kind = k;
-  }
-  if (kind < 0) {
-    err = "`kern` must be one of \"radial\", \"anova\", \"linear\".";
-    return false;
-  }
+  std::string kc;
+  if (!getch(a, "kern", {"radial", "anova", "linear"}, kc, err)) return false;
+  const int kind = kc == "radial" ? 0 : kc == "anova" ? 1 : 2;
   if (kind < 2 && !(sg > 0)) {
     err = "`sigma` must be positive.";
     return false;
