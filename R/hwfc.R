@@ -93,14 +93,15 @@
 #'   hours in a week, 52 for weeks in a year): one whole number from 2.
 #' @param type `"additive"` (the default) or `"multiplicative"`.
 #' @param h The steps to forecast: one whole number from 1, for `hwfc()`.
+#'   Default `per`.
 #' @param alpha,beta,gamma `NULL` (estimated) or the smoothing parameter
 #'   of the level, trend and season: one number in \[0, 1\] (`alpha` above 0).
 #' @param trend `TRUE` (the default) for a trend term, `FALSE` without.
-#' @param level The level of the prediction intervals.
+#' @param level The level of the prediction intervals. Default `0.95`.
 #' @param nsim The simulated paths of the multiplicative intervals: one
-#'   whole number from 10 to 1e6.
+#'   whole number from 10 to 1e6. Default `2000`.
 #' @param seed The seed of those paths: one whole number (R's generator;
-#'   the caller's random stream is left as it was).
+#'   the caller's random stream is left as it was). Default `42`.
 #' @return A list of class `hwfc`: `fc`, a data frame (`h`, `fit`, `lo`,
 #'   `hi`); `y`, the series; `fit` and `res`, the one-step forecasts and
 #'   errors for \eqn{t =

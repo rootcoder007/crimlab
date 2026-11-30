@@ -117,10 +117,10 @@
 #' @param lam The arrival rate of each period: numbers from 0 (calls per
 #'   unit of time).
 #' @param mu The service rate: positive numbers (1 over the mean handling
-#'   time, in the unit of `lam`).
+#'   time, in the unit of `lam`). Default `1`.
 #' @param c The servers of each period: whole numbers from 1.
 #' @param t The answer-time target of the service level: one number from 0,
-#'   in the unit of time of `lam`.
+#'   in the unit of time of `lam`. Default `0`.
 #' @param pat `NULL` (no abandonment: Erlang C), or the mean patience of a
 #'   waiting caller: positive numbers (Erlang A).
 #' @return A list of class `erlq`: `tab`, a data frame with a row per

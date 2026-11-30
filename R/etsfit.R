@@ -87,17 +87,18 @@
 #'
 #' @param y The series, oldest first: finite numbers, at least 4.
 #' @param per The season length: one whole number from 1 (1: no season).
+#'   Default `1`.
 #' @param model `"ZZZ"` (default: choose every letter) or three letters,
 #'   each of error `A`/`M`/`Z`, trend `N`/`A`/`Z` and season `N`/`A`/`M`/`Z`
 #'   (`Z` chooses).
 #' @param damped `NULL` (both), `TRUE` or `FALSE`: whether the trend is
 #'   damped (only with a trend).
 #' @param ic `"aicc"` (default), `"aic"` or `"bic"`.
-#' @param h The steps to forecast: one whole number from 1.
+#' @param h The steps to forecast: one whole number from 1. Default `10`.
 #' @param level The level of the prediction intervals: one number in (0,
-#'   1).
+#'   1). Default `0.95`.
 #' @param nsim The simulated paths for the intervals: one whole number
-#'   from 10.
+#'   from 10. Default `1000`.
 #' @param seed `NULL` (drawn) or the seed of the simulated paths.
 #' @return A list of class `etsfit`: `model` the chosen name (as
 #'   `"ETS(A,Ad,N)"`); `par` (`alpha`, `beta`, `gamma`, `phi`, `NA` where
@@ -148,10 +149,12 @@ print.etsfit <- function(x, ...) {
 
 #' @rdname etsfit
 #' @param pal A palette name for the colours, for `plot.etsfit()`.
+#'   `NULL` (the default) is the session palette.
 #' @param ... Graphical parameters passed to `plot()`, for `plot.etsfit()`.
 #' @param x An `etsfit` result.
 #' @param main The title (default the model name).
 #' @param col Three colours: data, fit and forecast.
+#'   `NULL` (the default) takes them from `pal`.
 #' @details `plot()` draws the series with the one-step fit and the
 #'   forecasts with their interval shaded; it returns the forecasts.
 #' @export

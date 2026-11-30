@@ -125,10 +125,10 @@
 #' the target in a period (named).
 #'
 #' @param lam The arrival rate of each period: numbers from 0.
-#' @param mu The service rate: positive numbers.
+#' @param mu The service rate: positive numbers. Default `1`.
 #' @param tgt The target: one number (a share for `"sl"`, `"pw"`, `"pab"`,
-#'   a time for `"wq"`).
-#' @param t The answer-time target of `"sl"`: one number from 0.
+#'   a time for `"wq"`). Default `0.8`.
+#' @param t The answer-time target of `"sl"`: one number from 0. Default `0`.
 #' @param by `"sl"` (share answered within `t`, the default), `"pw"`
 #'   (probability of waiting), `"wq"` (mean wait) or `"pab"` (share
 #'   abandoning, with `pat`).
@@ -136,12 +136,13 @@
 #' @param lag `"none"` (plain SIPP), `"mean"`, `"max"` or `"mix"` (the
 #'   rate lagged by a mean service time: average, largest, or the mixed
 #'   rule) or `"inf"` (infinite-server offered load): see the section.
+#'   Default `"none"`.
 #' @param plen The length of each period in the unit of time of `lam`
-#'   (with `lag`): one positive number.
+#'   (with `lag`): one positive number. Default `1`.
 #' @param tv `TRUE` to evaluate the staffing on the time-varying queue
 #'   (see the section; needs one `mu`).
 #' @param nstep The Runge-Kutta steps per period of that evaluation: one
-#'   whole number from 4 to 1e4.
+#'   whole number from 4 to 1e4. Default `60`.
 #' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
 #'   list of values: the values are used for the arguments the call does
 #'   not give.

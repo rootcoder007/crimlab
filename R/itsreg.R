@@ -162,13 +162,13 @@
 #'   increasing numbers.
 #' @param at The interruptions: one or more values on the scale of `t`,
 #'   each the last period before a change (a value between two periods
-#'   does as well).
+#'   does as well). `NULL`, the default, is refused.
 #' @param expo `NULL`, or the exposure of each period for the count
 #'   models (population, days): positive numbers.
 #' @param seas `NULL`, or the season of each period (month, quarter):
 #'   labels.
 #' @param harm The number of pairs of sine and cosine terms: a whole
-#'   number from 0; needs `per`.
+#'   number from 0; needs `per`. Default `0`.
 #' @param per `NULL`, or the length of the seasonal cycle on the scale
 #'   of `t`: one positive number.
 #' @param ctl `NULL`, or a control series, one value per period.
