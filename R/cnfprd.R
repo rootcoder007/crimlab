@@ -68,7 +68,12 @@
 #' Lei et al. 2018, Theorem 2.2). The ceiling is taken of
 #' \eqn{(n + 1)(1 - \alpha) - 10^{-9}}{(n + 1)(1 - alpha) - 1e-9}, so
 #' that a product such as \eqn{10 \times 0.7}{10 x 0.7}, which floating
-#' point makes slightly larger than 7, is not rounded up to 8.
+#' point makes slightly larger than 7, is not rounded up to 8. The
+#' guarantee as computed is therefore
+#' \eqn{k/(n + 1) \ge 1 - \alpha - 10^{-9}/(n + 1)}{k/(n + 1) >= 1 - alpha
+#' - 1e-9/(n + 1)}: it equals \eqn{1 - \alpha}{1 - alpha} unless
+#' \eqn{(n + 1)(1 - \alpha)}{(n + 1)(1 - alpha)} lies within
+#' \eqn{10^{-9}}{1e-9} above a whole number.
 #' }
 #' \section{CV+}{
 #' With folds \eqn{k(i)}, \eqn{\hat\mu_{-k}}{mu_-k} the model fitted
