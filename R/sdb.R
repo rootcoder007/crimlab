@@ -64,13 +64,15 @@
 #' @param steps The number of steps: one whole number from 0 to 67108864
 #'   (2^26).
 #' @param mode `"agent"` or `"pde"`.
-#' @param a0 The static attractiveness: one positive number.
+#' @param a0 The static attractiveness: one positive number (default `1/30`).
 #' @param omega The decay rate of `b`: one number from 0 (`omega dt` at
-#'   most 1).
-#' @param eta The spread of `b` to neighbours: one number from 0 to 1.
-#' @param gam The arrival rate of offenders per site: one number from 0.
+#'   most 1). Default `1/15`.
+#' @param eta The spread of `b` to neighbours: one number from 0 to 1
+#'   (default 0.03).
+#' @param gam The arrival rate of offenders per site: one number from 0
+#'   (default 0.002).
 #' @param theta The rise of `b` per burglary (`"agent"`): one number from
-#'   0.
+#'   0 (default 1).
 #' @param dt The time step: one positive number; `NULL` for 1 (`"agent"`)
 #'   or 0.01 (`"pde"`).
 #' @param b,rho `NULL` or `n` by `n` matrices of numbers from 0: the

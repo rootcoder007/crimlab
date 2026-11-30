@@ -52,13 +52,13 @@
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()`, an `svrfit` object.
 #' @inheritParams adlas
-#' @param kern `"radial"`, `"linear"` or `"polynomial"`.
+#' @param kern `"radial"`, `"linear"` or `"polynomial"` (default `"radial"`).
 #' @inheritParams svmfit
 #' @param epsilon The half width of the insensitive tube: one number from
-#'   0.
+#'   0 (default 0.1).
 #' @param gamma `NULL` (\eqn{1/p}) or one positive number.
 #' @param coef0,degree \eqn{c_0} and \eqn{d} of the polynomial kernel.
-#' @param maxit The most iterations, for `svrfit()`.
+#' @param maxit The most iterations, for `svrfit()` (default 1e6).
 #' @param newx `NULL`, or rows at which to predict, for `svrfit()`.
 #' @param object An `svrfit` object.
 #' @return An object of class `svrfit`, a list: `fit`, `pred` (or

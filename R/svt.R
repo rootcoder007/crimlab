@@ -148,9 +148,9 @@ amscal <- function(Z) .sv("amscal", list(Z = Z))
 #'
 #' @param X A respondent-by-issue matrix of responses, `NA` for missing.
 #' @param ndim The number of dimensions (at most one fewer than the
-#'   issues and than the scaled respondents).
+#'   issues and than the scaled respondents). Default 2.
 #' @param minscale The fewest responses a respondent needs to be scaled
-#'   (capped at the number of issues).
+#'   (capped at the number of issues). Default 8.
 #' @return A list of class `bbscal`: `ideal` (respondents by dimensions,
 #'   `NA` rows for those not scaled), `weights` (issues by dimensions),
 #'   `eigen` and `singular` (of the fitted \eqn{\Psi W'}{Psi W'}), `fit`
@@ -262,9 +262,9 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' @param votes A legislator-by-vote matrix: 1 yea, 0 nay, `NA` absent.
 #' @param ndim The number of dimensions; `ndim` times the points scaled
 #'   must be at most 67108864 (2^26).
-#' @param maxit The sweeps per start.
+#' @param maxit The sweeps per start (default 500).
 #' @param nstart The random starts.
-#' @param seed The seed of the starts, as [set.seed()] takes it.
+#' @param seed The seed of the starts, as [set.seed()] takes it (default 42).
 #' @return A list of class `optcls`: `ideal`, `normals` (votes by
 #'   dimensions), `pre` (the proportional reduction in error), `errors`,
 #'   `null` (the errors of voting with the majority on every vote) and
@@ -376,7 +376,7 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' \eqn{B}, no iteration.
 #'
 #' @inheritParams dblctr
-#' @param ndim The number of dimensions.
+#' @param ndim The number of dimensions (default 2).
 #' @return A list of class `cmdsf`: `coords`, `eigen` (the first `ndim`
 #'   eigenvalues), `stress`, `fit`, `B` and `ev` (every eigenvalue of `B`,
 #'   decreasing: negative ones show that `D` is not Euclidean, Borg and
@@ -430,14 +430,14 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'
 #' @param D A symmetric matrix of dissimilarities.
 #' @inheritParams optcls
-#' @param maxit The most steps.
-#' @param tol The convergence tolerance on the change in stress.
+#' @param maxit The most steps (default 300).
+#' @param tol The convergence tolerance on the change in stress (default 1e-6).
 #' @param w `NULL` for equal weights, or a matrix of weights.
 #' @param init `NULL` for a random start (normal, from seed 42 as
 #'   [set.seed()] takes it), or a starting configuration.
 #' @param cons `NULL`, or an n by q matrix \eqn{E} of external variables:
 #'   the configuration is restricted to \eqn{X = E C} (confirmatory MDS).
-#' @param nstart The number of starts; the lowest stress is kept.
+#' @param nstart The number of starts; the lowest stress is kept (default 1).
 #' @param p The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (2 is
 #'   Euclidean, 1 city block, `Inf` the dominance metric).
 #' @param smooth The number \eqn{R} of distance-smoothing stages run
@@ -578,7 +578,8 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'   (with `smooth`).
 #' @param upd `"exact"`, `"bound"` (their eq. 22) or `"auto"` (eq. 22 when
 #'   \eqn{n > 50}{n > 50}).
-#' @param relax `TRUE` to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}.
+#' @param relax `TRUE` to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}
+#'   (default `FALSE`).
 #' @return A list of class `smacf`: `coords`, `stress` (raw stress), `iter`
 #'   and `conv`; with the options also `p` (and `smooth` and the
 #'   \eqn{\varepsilon_0}{e0} used, `eps0`, when above 0), with `cons` `C` (and
@@ -682,7 +683,7 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #'
 #' @inheritParams smacf
 #' @param tol The convergence tolerance on the largest change of a
-#'   coordinate.
+#'   coordinate (default 1e-6).
 #' @return A list of class `nmdsf`: `coords`, `stress`, `iter` and
 #'   `conv`.
 #' @references Kruskal, J. B. (1964). Nonmetric multidimensional scaling:
@@ -844,9 +845,9 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #'
 #' @inheritParams optcls
 #' @inheritParams smunf
-#' @param maxit The most sweeps per start.
+#' @param maxit The most sweeps per start (default 200).
 #' @param tol The convergence tolerance on the relative decrease in
-#'   stress.
+#'   stress (default 1e-6).
 #' @return A list of class `mlsmu`: `xr` (respondents by dimensions),
 #'   `xs` (stimuli by dimensions), `stress` (\eqn{S}), `iter` (the sweeps
 #'   made) and `conv`.
@@ -1089,7 +1090,7 @@ ipsrec <- function(xr, xs = NULL) .sv("ipsrec", list(xr = xr, xs = xs))
 #' @param x Legislators' ideal points (legislators by dimensions).
 #' @param zy The yea outcomes (votes by dimensions).
 #' @param zn The nay outcomes (votes by dimensions).
-#' @param beta The signal-to-noise ratio.
+#' @param beta The signal-to-noise ratio (default 15).
 #' @param w `NULL` for weights of 1, or one weight per dimension.
 #' @return A list of class `nomutl`: `uyea`, `unay`, `udiff` and `prob`
 #'   (legislators by votes).
@@ -1303,7 +1304,7 @@ irtlik <- function(votes, x, alpha, beta) {
 #'
 #' @param chain An array of draws by legislators by dimensions (a matrix
 #'   for one dimension).
-#' @param std Whether to standardise each draw.
+#' @param std Whether to standardise each draw (default `TRUE`).
 #' @return A list of class `irtpst`: `mean`, `sd`, `lo` and `hi`
 #'   (legislators by dimensions), `nsamp` and `std`.
 #' @references Jackman, S. (2009). *Bayesian Analysis for the Social
@@ -1418,7 +1419,7 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 #'   vignettes, in the assumed order of increasing level), `NA` for
 #'   missing.
 #' @param ncat The number of ordered response categories: every rating
-#'   must be a whole number from 1 to `ncat`.
+#'   must be a whole number from 1 to `ncat` (default 5).
 #' @return A list of class `anchv`: `scores` (\eqn{C}, `NA` when it is an
 #'   interval), `cs` and `ce` (\eqn{C_s}{Cs} and \eqn{C_e}{Ce}, integers
 #'   from 1 to \eqn{2J + 1}), `incons` (logical), `order` (the vignettes
@@ -1526,7 +1527,7 @@ anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 #' @inheritParams ordocl
 #' @inheritParams optcls
 #' @param tol The convergence tolerance on the relative decrease of the
-#'   loss.
+#'   loss (default 1e-6).
 #' @return A list of class `indscl`: `config` (stimuli by dimensions),
 #'   `weights` (individuals by dimensions), `strain`, `stress`, `hist`
 #'   (the loss after each sweep), `iter`, `conv`, `nind` and `nstim`.
@@ -1603,7 +1604,7 @@ nrmvec <- function(x, y) .sv("nrmvec", list(x = x, y = y))
 #'
 #' @param normals The normal vectors of the votes (votes by 2).
 #' @param cuts Each vote's cutpoint \eqn{c}.
-#' @param xlim The horizontal range.
+#' @param xlim The horizontal range (default `c(-1, 1)`).
 #' @return A list of class `cutlns`: `ends` (votes by 4: x1, y1, x2,
 #'   y2), `angles` (degrees), `mids` (votes by 2) and `nlines`.
 #' @references Poole, K. T. (2005). *Spatial Models of Parliamentary
@@ -1645,7 +1646,7 @@ cutlns <- function(normals, cuts, xlim = c(-1, 1)) {
 #' and reflection.
 #'
 #' @inheritParams optcls
-#' @param maxit The sweeps.
+#' @param maxit The sweeps (default 100).
 #' @return A list of class `dwnom`: `ideal`, `weights`, `normals`, `mids`
 #'   (the outcome midpoints), `cuts`, `loglik`, `gmp` and `ndim`.
 #' @references Poole, K. T. and Rosenthal, H. (1997). *Congress: A
@@ -1687,7 +1688,7 @@ dwnom <- function(votes, ndim = 2, maxit = 100) {
 #' @param x Fitted ideal points.
 #' @param normals Fitted normal vectors (votes by dimensions).
 #' @param cuts Fitted cutpoints, one per vote.
-#' @param nboot The bootstrap replicates.
+#' @param nboot The bootstrap replicates (default 100).
 #' @inheritParams bamscl
 #' @inheritParams optcls
 #' @return A list of class `nombt`: `se` and `mean` (legislators by
@@ -1736,11 +1737,12 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #' and slopes \eqn{\beta_j}{beta_j}, latent \eqn{y^*_{ij}}{y*_ij}.
 #'
 #' @inheritParams optcls
-#' @param maxit The most iterations, for `irtem()`.
-#' @param tol The convergence threshold.
-#' @param xprior The prior mean and variance of the ideal points.
+#' @param maxit The most iterations, for `irtem()` (default 500).
+#' @param tol The convergence threshold (default 1e-6).
+#' @param xprior The prior mean and variance of the ideal points
+#'   (default `c(0, 1)`).
 #' @param bprior The prior mean and variance of the intercepts and
-#'   slopes.
+#'   slopes (default `c(0, 25)`).
 #' @param start `NULL`, or a list of the starting intercepts, slopes and
 #'   ideal points.
 #' @param conv `"cor"` (1 minus the smallest correlation of old and new
@@ -1847,7 +1849,7 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' @param Z A respondent-by-stimulus (or issue) matrix, `NA` for missing.
 #' @param method `"am"`, `"blackbox"` or `"blackbox_t"`.
 #' @param nboot The replicates; `nboot` times the positions (rows and
-#'   columns of `Z`) must be at most 67108864 (2^26).
+#'   columns of `Z`) must be at most 67108864 (2^26). Default 200.
 #' @param align `TRUE` (the default) to align each replicate as above;
 #'   `FALSE` summarises the replicates as they come, as before 0.1.0 and as
 #'   rmorie's nonparametric bootstrap does (a dimension whose sign or scale
@@ -1909,7 +1911,7 @@ scboot <- function(Z, method = "am", nboot = 200, seed = 42, align = TRUE) {
 #'
 #' @param dtm A document-by-term matrix of counts.
 #' @inheritParams ordocl
-#' @param tol The convergence tolerance.
+#' @param tol The convergence tolerance (default 1e-6).
 #' @return A list of class `wrdfsh`: `pos` (\eqn{\omega}{omega}), `beta`,
 #'   `alpha`, `psi`, `loglik` and `iter`.
 #' @references Slapin, J. B. and Proksch, S.-O. (2008). A scaling model

@@ -94,9 +94,9 @@
 #' @inheritParams enpath
 #' @param lrns The learners to stack, each named once: from `"glm"`,
 #'   `"lasso"`, `"ridge"`, `"enet"`, `"forest"`, `"cart"` and `"boost"`, as in
-#'   [dmlx()].
+#'   [dmlx()] (default `c("glm", "lasso", "forest")`).
 #' @param nfold The number of folds when `fold` is `NULL`: one whole number
-#'   from 2 to the rows of `x`.
+#'   from 2 to the rows of `x` (default 5).
 #' @param fold `NULL` to draw the folds from `seed` (a shuffle of the rows
 #'   dealt round robin, so that fold sizes differ by at most one), or the
 #'   fold of each row: whole numbers from 1 to the number of folds, each
@@ -108,13 +108,13 @@
 #' @param alpha,nlam The mixing parameter of `"enet"`, from 0 to 1, and
 #'   the number of penalties on each elastic net path, as in [dmlx()].
 #' @param nfin The number of inner folds that choose the penalty of the
-#'   elastic net, at least 2 and at most the rows of `x`.
+#'   elastic net, at least 2 and at most the rows of `x` (default 5).
 #' @param ntree The number of trees of `"forest"` and of `"boost"`: a whole
-#'   number, at least 1.
+#'   number, at least 1 (default 500).
 #' @param mtry The columns tried at each split of `"forest"`: `NULL` for
 #'   the default of [dmlx()], or a whole number.
 #' @param seed The seed of the folds, the inner folds and the forests: one
-#'   number, at least 0.
+#'   number, at least 0 (default 1).
 #' @param w `NULL` (every row 1), or the case weight of each row of `x`:
 #'   positive finite numbers.
 #' @return A list: `wt`, the meta-weights (non-negative, summing to 1) and

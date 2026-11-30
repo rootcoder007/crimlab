@@ -141,7 +141,7 @@
 #' @param clus `NULL` (resample units) or the cluster of each row, constant
 #'   within units.
 #' @param reps The bootstrap samples: a whole number from 0 (no standard
-#'   errors).
+#'   errors). Default 499.
 #' @param seed The seed of the bootstrap: `NULL` to draw it from R's
 #'   generator (so [set.seed()] fixes it), or a whole number from 0.
 #' @return An object of class `stgdid`, a list: `att`, the group-time

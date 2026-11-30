@@ -65,7 +65,7 @@
 #'   account (`NULL`: none).
 #' @inheritParams alfreq
 #' @inheritParams gmixlr
-#' @param d The drop-out chance per allele copy: from 0, below 1.
+#' @param d The drop-out chance per allele copy: from 0, below 1 (default 0.1).
 #' @return A list: `lr`, `log10lr` and `locus`, a data frame (`locus`, `lp`,
 #'   `ld`, the likelihoods under each account, and `log10lr`).
 #'
