@@ -29,8 +29,8 @@ test_that("mgq equals the formulas computed from the definitions", {
   expect_equal(a$l, lam * (wq + 1 / mu), tolerance = 1e-12)
   # Pollaczek-Khinchine through E[S^2]
   s2 <- 0.7 / mu^2
-  b <- mgq(lam, mu, cs2 = 0.7)
-  expect_equal(b$wq, lam * (s2 + 1 / mu^2) / (2 * (1 - lam / mu)),
+  b <- mgq(0.1, mu, cs2 = 0.7)
+  expect_equal(b$wq, 0.1 * (s2 + 1 / mu^2) / (2 * (1 - 0.1 / mu)),
                tolerance = 1e-12)
   # c = 1: Kingman's G/G/1 form
   k <- mgq(0.1, 0.25, cs2 = 0.5, ca2 = 2)

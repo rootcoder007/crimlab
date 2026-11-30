@@ -9,7 +9,7 @@ test_that("erlcost minimises c cs + cw L computed from the definitions", {
                  r^k / (factorial(k) * (1 - rho)))
     p0 * r^k * rho / (factorial(k) * (1 - rho)^2) + r
   }
-  cc <- 4:23
+  cc <- 4:24
   cost <- cc * 30 + 40 * vapply(cc, lmmc, 0)
   expect_equal(a$tab$c, cc)
   expect_equal(a$tab$cost, cost, tolerance = 1e-12)
