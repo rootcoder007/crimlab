@@ -158,7 +158,7 @@ print.etasf <- function(x, ...) {
 #'   number.
 #' @param start `NULL` or the starting parameters in the order of `par`
 #'   (positive).
-#' @param maxit The most BFGS steps: one whole number from 1.
+#' @param maxit The most BFGS steps: one whole number from 1. Default 500.
 #' @return An object of class `mvhwk`, a list: `par`, `se` and `cov` (named
 #'   `mu.<type>`, `a.<to>.<from>`, `beta`); `mu`, the rates; `a`, the
 #'   matrix (rows the triggered type, columns the triggering type);

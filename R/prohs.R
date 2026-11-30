@@ -71,12 +71,13 @@
 #' @param bw `NULL` for 8 cells, or the distance within which an incident
 #'   raises a cell's risk: one positive number.
 #' @param tw The time before `at` within which an incident counts: one
-#'   positive number.
-#' @param tunit The unit of age in the weight (7 for weeks when `t` is in
-#'   days): one positive number.
+#'   positive number. Default 60.
+#' @param tunit The unit of age in the weight (7, the default, for weeks
+#'   when `t` is in days): one positive number.
 #' @param top The share of the cells marked hot: above 0 and at most 1.
+#'   Default 0.1.
 #' @param ahead The time after `at` whose incidents test the forecast: one
-#'   number from 0.
+#'   number from 0. Default 7.
 #' @return An object of class `prohs`, a list: `x`, `y`, the centres of the
 #'   grid's columns and rows; `z`, the risk, a matrix with one row per `x`
 #'   and one column per `y`; `hot`, a logical matrix of the hot cells (the

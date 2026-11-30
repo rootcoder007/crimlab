@@ -84,9 +84,9 @@
 #' @param cons `TRUE` to add a column of ones (named `(Intercept)`).
 #' @param bw `NULL` to search, or one whole number of neighbours per
 #'   column (intercept first).
-#' @param nmin The smallest number of neighbours searched.
+#' @param nmin The smallest number of neighbours searched. Default 10.
 #' @param tol,maxit The convergence tolerance and the most rounds of each
-#'   backfitting run.
+#'   backfitting run: `1e-5` and 200 by default.
 #' @return A list of class `mgwreg`: `coef`, `se` (matrices, one row per
 #'   observation and one column per covariate), `bw`, `enp` (named by
 #'   covariate), `fitted`, `resid`, `trs`, `sigma2`, `rss`, `r2`, `aicc`,
@@ -139,7 +139,7 @@ mgwreg <- function(y, x, u, v, cons = TRUE, bw = NULL, nmin = 10,
 #' @rdname mgwreg
 #' @inheritParams plot.lnnidx
 #' @param which The covariate whose local coefficients are drawn: a name
-#'   or number.
+#'   or number; by default the last.
 #' @inheritParams plot.grvty
 #' @return `plot()`: what [ptmap()] returns, invisibly.
 #' @export

@@ -161,7 +161,7 @@ print.pinpl <- function(x, ...) {
 #' @param id The labels of the source units, one per value of `x`, each
 #'   once; by default `names(x)`.
 #' @param top The numbers of largest targets whose share is reported:
-#'   whole numbers from 1.
+#'   whole numbers from 1. Default `c(10, 20)`.
 #' @return A list of class `arwt`: `out`, a data frame of `to` and `value`
 #'   (every target in a pair, in sorted order); `map`, a data frame of
 #'   `from`, `to` (its main target) and `share`; `exact`; `lost`; and
