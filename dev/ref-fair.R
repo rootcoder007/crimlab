@@ -100,5 +100,5 @@ o <- morie_disparity_decomposition(sen ~ sc + pr, od, group = "g",
                                    reference = "B")
 r$oax <- list(d = od, o = o[c("gap", "twofold_B", "twofold_A", "threefold",
                               "by_variable")])
-saveRDS(r, "tests/testthat/ref-fair.rds", version = 2)
+saveRDS(r, "tests/testthat/ref-fair.rds", version = 2, compress = "xz")
 cat("recorded with R", r$R, "and rmorie", r$rmorie, "\n")

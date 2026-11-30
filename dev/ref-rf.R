@@ -28,4 +28,4 @@ saveRDS(list(x = x, xt = xt, y = y, yb = yb, ft = f(xt),
              pt = plogis(f(xt)), reg = reg, prob = prob,
              made = list(R = R.version.string,
                          ranger = as.character(packageVersion("ranger")))),
-        "tests/testthat/ref-rf.rds", version = 2)
+        "tests/testthat/ref-rf.rds", version = 2, compress = "xz")

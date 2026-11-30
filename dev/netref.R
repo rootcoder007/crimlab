@@ -129,4 +129,4 @@ ref$pa <- one(paste0("n", e[, 1]), paste0("n", e[, 2]),
 attr(ref, "made") <- c(igraph = as.character(packageVersion("igraph")),
                        sna = as.character(packageVersion("sna")),
                        R = as.character(getRversion()))
-saveRDS(ref, "tests/testthat/netref.rds", version = 2)
+saveRDS(ref, "tests/testthat/netref.rds", version = 2, compress = "xz")

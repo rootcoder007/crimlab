@@ -177,4 +177,4 @@ ref$made <- list(R = R.version.string,
                  pkgs = vapply(c("DoubleML", "AIPW", "tmle", "DRDID",
                                  "rmoriebricklayer"),
                                function(p) as.character(packageVersion(p)), ""))
-saveRDS(ref, "tests/testthat/ref-dml.rds", version = 2)
+saveRDS(ref, "tests/testthat/ref-dml.rds", version = 2, compress = "xz")
