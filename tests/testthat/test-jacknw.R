@@ -13,7 +13,9 @@ test_that("jacknw reproduces Shortle et al. (2018) Example 5.2", {
 })
 
 test_that("jacknw agrees with the definitions", {
-  gam <- c(2, 1); rt <- rbind(c(0, 0.5), c(0.2, 0)); mu <- c(5, 4)
+  gam <- c(2, 1)
+  rt <- rbind(c(0, 0.5), c(0.2, 0))
+  mu <- c(5, 4)
   a <- jacknw(gam, rt, mu, c = c(1, 2))
   lam <- drop(gam %*% solve(diag(2) - rt))
   expect_equal(a$tab$lam, lam, tolerance = 1e-12)

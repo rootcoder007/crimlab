@@ -2,7 +2,8 @@
 
 test_that("erltr keeps the Erlang C law of a constant day", {
   e <- erltr(rep(6, 4), mu = 1, c = 8, days = 1)
-  r <- 6; cc <- 8
+  r <- 6
+  cc <- 8
   pc <- (r^cc / factorial(cc) * cc / (cc - r)) /
     (sum(r^(0:(cc - 1)) / factorial(0:(cc - 1))) +
        r^cc / factorial(cc) * cc / (cc - r))
@@ -13,7 +14,10 @@ test_that("erltr keeps the Erlang C law of a constant day", {
 })
 
 test_that("erltr agrees with uniformisation of the generator", {
-  lam <- c(1, 3); mu <- 1; cc <- c(2, 3); nm <- 40
+  lam <- c(1, 3)
+  mu <- 1
+  cc <- c(2, 3)
+  nm <- 40
   e <- erltr(lam, mu, cc, plen = 1, days = 1, nmax = nm)
   n <- 0:nm
   gen <- function(l, s) {
@@ -24,15 +28,19 @@ test_that("erltr agrees with uniformisation of the generator", {
     q
   }
   unif <- function(p, q, t) {
-    lb <- max(-diag(q)); pm <- diag(nm + 1) + q / lb
-    out <- 0 * p; v <- p
+    lb <- max(-diag(q))
+    pm <- diag(nm + 1) + q / lb
+    out <- 0 * p
+    v <- p
     for (k in 0:200) {
-      out <- out + stats::dpois(k, lb * t) * v; v <- drop(v %*% pm)
+      out <- out + stats::dpois(k, lb * t) * v
+      v <- drop(v %*% pm)
     }
     out
   }
   lp <- c(0, cumsum(log(1) - log(pmin(n[-1], 2) * mu)))
-  p <- exp(lp - max(lp)); p <- p / sum(p)
+  p <- exp(lp - max(lp))
+  p <- p / sum(p)
   p1 <- unif(p, gen(1, 2), 1)
   p2 <- unif(p1, gen(3, 3), 1)
   path <- e$path

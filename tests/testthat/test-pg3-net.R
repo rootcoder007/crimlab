@@ -26,7 +26,8 @@ test_that("ntevc(), ntcore(), ntcmp(), ntmod() follow their help", {
     A[to[k], fr[k]] <- A[fr[k], to[k]]
   }
   ev <- eigen(A, symmetric = TRUE)
-  x <- abs(ev$vectors[, 1]); x <- x / max(x)
+  x <- abs(ev$vectors[, 1])
+  x <- x / max(x)
   r <- ntevc(fr, to)
   expect_equal(r$cent$evc[match(u, r$cent$node)], x, tolerance = 1e-8)
   expect_equal(r$value, ev$values[1], tolerance = 1e-10)
@@ -60,7 +61,8 @@ test_that("ntbrk() roles and ntchg() bounds follow their help", {
   expect_true(bd[["sweep"]] <= bd[["upper"]] + 1e-12)
   w <- matrix(0, 6, 6)
   for (k in 1:7) {
-    i <- c(1, 1, 2, 3, 4, 4, 5)[k]; j <- c(2, 3, 3, 4, 5, 6, 6)[k]
+    i <- c(1, 1, 2, 3, 4, 4, 5)[k]
+    j <- c(2, 3, 3, 4, 5, 6, 6)[k]
     w[i, j] <- w[j, i] <- 1
   }
   dg <- rowSums(w)

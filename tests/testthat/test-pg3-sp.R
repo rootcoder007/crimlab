@@ -13,7 +13,9 @@ test_that("hvdist(), eqproj(), cgstat(), cgmedn() follow their help", {
   expect_equal(hvdist(f, t), unname(c(hv(f[1, ], t[1, ]), hv(f[2, ], t[2, ]))),
                tolerance = 1e-10)
   p <- eqproj(-79.3, 43.7, lon0 = -79.4, lat0 = 43.6)
-  l0 <- 43.6 * rd; l <- 43.7 * rd; dl <- 0.1 * rd
+  l0 <- 43.6 * rd
+  l <- 43.7 * rd
+  dl <- 0.1 * rd
   k <- sqrt(2 / (1 + sin(l0) * sin(l) + cos(l0) * cos(l) * cos(dl)))
   expect_equal(c(p$x, p$y), 6371008.8 * k *
                  c(cos(l) * sin(dl), cos(l0) * sin(l) - sin(l0) * cos(l) *
@@ -44,7 +46,8 @@ test_that("webpt(), sdell(), cvhull(), nnidx() follow their help", {
   expect_equal(h$area, 6)
   expect_equal(h$perim, 10)
   set.seed(2)
-  px <- runif(50); py <- runif(50)
+  px <- runif(50)
+  py <- runif(50)
   r <- nnidx(px, py, win = c(0, 1, 0, 1))
   d <- as.matrix(dist(cbind(px, py)))
   diag(d) <- Inf
@@ -54,7 +57,8 @@ test_that("webpt(), sdell(), cvhull(), nnidx() follow their help", {
 
 test_that("ripk(), fzmode(), kmpart(), stacel() follow their help", {
   set.seed(3)
-  x <- runif(30); y <- runif(30)
+  x <- runif(30)
+  y <- runif(30)
   d <- as.matrix(dist(cbind(x, y)))
   r <- ripk(x, y, win = c(0, 1, 0, 1), r = c(0.1, 0.2), corr = "none")
   kk <- sapply(c(0.1, 0.2), function(s) sum(d[row(d) != col(d)] <= s)) /
@@ -75,7 +79,9 @@ test_that("ripk(), fzmode(), kmpart(), stacel() follow their help", {
 
 test_that("mantst(), stmavg(), jtdecay(), jtsurf() follow their help", {
   set.seed(4)
-  x <- runif(20); y <- runif(20); tt <- runif(20, 0, 30)
+  x <- runif(20)
+  y <- runif(20)
+  tt <- runif(20, 0, 30)
   m <- mantst(x, y, t = tt, nsim = 0)
   a <- as.vector(dist(cbind(x, y)))
   b <- as.vector(dist(tt))

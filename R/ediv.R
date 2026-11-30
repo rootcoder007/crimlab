@@ -139,7 +139,8 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
   cs <- rbind(0, apply(d, 2L, cumsum))
   best <- c(NA_real_, -Inf)
   for (g in seq_len(length(sg) / 2)) {
-    a <- sg[2 * g - 1]; b <- sg[2 * g]
+    a <- sg[2 * g - 1]
+    b <- sg[2 * g]
     if (b - a + 1 < 2 * ms) next
     wx <- 0
     for (tau in a:(b - ms)) {

@@ -10,7 +10,8 @@ test_that("cnftab() rates and Wilson limits are those of its help", {
   expect_equal(cl$facc, unname(diag(tb) / colSums(tb)))
   expect_equal(cl$base, unname(rowSums(tb) / 12))
   z <- qnorm(0.975)
-  x <- diag(tb)[1]; m <- sum(tb[1, ])
+  x <- diag(tb)[1]
+  m <- sum(tb[1, ])
   lo <- (x + z^2 / 2) / (m + z^2) - z / (m + z^2) *
     sqrt(x * (m - x) / m + z^2 / 4)
   expect_equal(cl$cacclo[1], unname(lo), tolerance = 1e-12)

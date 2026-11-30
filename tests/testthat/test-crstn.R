@@ -5,9 +5,11 @@ y20 <- c(0, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0)
 test_that("crstn follows the Croston and SBA recursions by hand", {
   # first demand 3 at period 3: z = 3, p = 3; then 1 after 4 periods,
   # 2 after 2, 4 after 5, 1 after 3 (a = 0.2)
-  z <- 3; p <- 3
+  z <- 3
+  p <- 3
   for (v in list(c(1, 4), c(2, 2), c(4, 5), c(1, 3))) {
-    z <- z + 0.2 * (v[1] - z); p <- p + 0.2 * (v[2] - p)
+    z <- z + 0.2 * (v[1] - z)
+    p <- p + 0.2 * (v[2] - p)
   }
   a <- crstn(y20, a = 0.2, h = 3)
   expect_equal(a$z, z, tolerance = 1e-12)
@@ -22,7 +24,8 @@ test_that("crstn follows the Croston and SBA recursions by hand", {
 })
 
 test_that("crstn follows the TSB recursion by hand", {
-  d <- 1 / 3; z <- 3
+  d <- 1 / 3
+  z <- 3
   for (t in 4:20) {
     d <- d + 0.1 * ((y20[t] > 0) - d)
     if (y20[t] > 0) z <- z + 0.2 * (y20[t] - z)

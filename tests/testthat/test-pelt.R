@@ -4,13 +4,15 @@
 .opref <- function(y, pen, s2, ms = 1) {
   n <- length(y)
   cs <- function(s, t) sum((y[(s + 1):t] - mean(y[(s + 1):t]))^2) / s2
-  f <- c(-pen, rep(Inf, n)); la <- integer(n + 1)
+  f <- c(-pen, rep(Inf, n))
+  la <- integer(n + 1)
   for (t in seq_len(n)) for (s in 0:(t - 1)) {
     if (t - s < ms) next
     v <- f[s + 1] + cs(s, t) + pen
     if (v < f[t + 1]) { f[t + 1] <- v; la[t + 1] <- s }
   }
-  cp <- integer(0); t <- n
+  cp <- integer(0)
+  t <- n
   while (t > 0) { s <- la[t + 1]; if (s > 0) cp <- c(s, cp); t <- s }
   list(cp = cp, cost = f[n + 1])
 }

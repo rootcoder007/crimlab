@@ -53,8 +53,10 @@ test_that("tfarim forecasts of pure ARIMA noise use psi weights", {
   # psi of 1 / ((1 - phi B)(1 - B)): 1, 1 + phi, 1 + phi + phi^2
   ps <- c(1, 1 + ph, 1 + ph + ph^2)
   expect_equal(m$fc$se, sqrt(m$sigma2 * cumsum(ps^2)), tolerance = 1e-12)
-  w <- diff(y); n <- 120
-  w1 <- ph * w[n - 1]; w2 <- ph * w1
+  w <- diff(y)
+  n <- 120
+  w1 <- ph * w[n - 1]
+  w2 <- ph * w1
   expect_equal(m$fc$mean[1:2], c(y[n] + w1, y[n] + w1 + w2),
                tolerance = 1e-10)
 })

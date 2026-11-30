@@ -23,16 +23,20 @@ test_that("qsamp reproduces Shortle et al. (2018) Table 1.6", {
 
 test_that("qsamp follows Lindley's equation and the c-server rule", {
   set.seed(3)
-  at <- cumsum(stats::rexp(40)); st <- stats::rexp(40, 1.2)
+  at <- cumsum(stats::rexp(40))
+  st <- stats::rexp(40, 1.2)
   q <- qsamp(at, st)
   w <- numeric(40)
   for (i in 2:40) w[i] <- max(w[i - 1] + st[i - 1] - (at[i] - at[i - 1]), 0)
   expect_equal(q$tab$wq, w, tolerance = 1e-12)
   # two servers, brute force: each takes the server free first
   q2 <- qsamp(at, st, c = 2)
-  f <- c(-Inf, -Inf); u <- numeric(40)
+  f <- c(-Inf, -Inf)
+  u <- numeric(40)
   for (i in 1:40) {
-    k <- which.min(f); u[i] <- max(at[i], f[k]); f[k] <- u[i] + st[i]
+    k <- which.min(f)
+    u[i] <- max(at[i], f[k])
+    f[k] <- u[i] + st[i]
   }
   expect_equal(q2$tab$u, u, tolerance = 1e-12)
   expect_true(all(q2$tab$wq <= q$tab$wq + 1e-12))

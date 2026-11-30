@@ -5,7 +5,8 @@ test_that("semilr() is the drop-out/drop-in sum of its help", {
   freq <- data.frame(locus = "L", allele = c("a", "b", "c"),
                      freq = c(0.2, 0.3, 0.5))
   ref <- data.frame(id = "S", locus = "L", a1 = "a", a2 = "b")
-  D <- 0.1; C <- 0.05
+  D <- 0.1
+  C <- 0.05
   r <- semilr(alle, freq, ref, hp = "S", nc = 1, d = D, pc = C)
   p <- c(a = 0.2, b = 0.3, Q = 0.5)
   pe <- function(g) {

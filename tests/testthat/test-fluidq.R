@@ -17,7 +17,10 @@ test_that("fluidq reproduces Shortle et al. (2018) Example 8.5", {
 })
 
 test_that("fluidq reproduces Example 8.6 (a signal)", {
-  r <- 5; g <- 10; l <- 5; m <- 10
+  r <- 5
+  g <- 10
+  l <- 5
+  m <- 10
   f <- fluidq(tb = c(0, r, r + g), lam = l, mu = c(0, m))
   expect_equal(f$tot, l * m * r^2 / (2 * (m - l)), tolerance = 1e-12)
   expect_equal(f$mean, r / (2 * (1 - l / m) * (1 + g / r)),
@@ -26,12 +29,18 @@ test_that("fluidq reproduces Example 8.6 (a signal)", {
 })
 
 test_that("fluidq agrees with a fine numerical integration", {
-  tb <- c(0, 3, 7, 9, 15); lam <- c(2, 6, 1, 3); mu <- c(4, 3, 3.5, 2.5)
+  tb <- c(0, 3, 7, 9, 15)
+  lam <- c(2, 6, 1, 3)
+  mu <- c(4, 3, 3.5, 2.5)
   f <- fluidq(tb, lam, mu)
-  h <- 1e-4; tt <- seq(0, 15, by = h); q <- 0; ar <- 0
+  h <- 1e-4
+  tt <- seq(0, 15, by = h)
+  q <- 0
+  ar <- 0
   for (s in tt[-1] - h / 2) {
     j <- findInterval(s, tb, rightmost.closed = TRUE)
-    q <- max(q + (lam[j] - mu[j]) * h, 0); ar <- ar + q * h
+    q <- max(q + (lam[j] - mu[j]) * h, 0)
+    ar <- ar + q * h
   }
   expect_equal(f$tot, ar, tolerance = 1e-3)
   expect_equal(f$qend, q, tolerance = 1e-3)

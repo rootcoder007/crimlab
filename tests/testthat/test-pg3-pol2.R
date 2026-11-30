@@ -6,7 +6,9 @@ test_that("polval() score estimate and se are those of its help", {
   x <- runif(n)
   d <- rbinom(n, 1, 0.5)
   y <- x * d + rnorm(n)
-  m1 <- x; m0 <- rep(0, n); ps <- rep(0.4, n)
+  m1 <- x
+  m0 <- rep(0, n)
+  ps <- rep(0.4, n)
   pol <- as.numeric(x > 0.3)
   r <- polval(y, d, pol, m1 = m1, m0 = m0, ps = ps, cost = 0.1)
   g1 <- m1 + d * (y - m1) / ps

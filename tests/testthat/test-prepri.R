@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 test_that("prepri gives the White-Christie two-class result", {
-  l1 <- 5 / 3; l2 <- 10 / 3; m1 <- 12; m2 <- 24 / 5
-  r1 <- l1 / m1; r2 <- l2 / m2
+  l1 <- 5 / 3
+  l2 <- 10 / 3
+  m1 <- 12
+  m2 <- 24 / 5
+  r1 <- l1 / m1
+  r2 <- l2 / m2
   a <- prepri(c(l1, l2), c(m1, m2))
   expect_equal(a$tab$l[1], r1 / (1 - r1), tolerance = 1e-12)
   expect_equal(a$tab$l[2], (r2 - r1 * r2 + r1 * r2 * m2 / m1) /

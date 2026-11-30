@@ -14,8 +14,13 @@ test_that("mgq reproduces Shortle et al. (2018) Example 6.2", {
 })
 
 test_that("mgq equals the formulas computed from the definitions", {
-  lam <- 0.5; mu <- 0.2; c <- 3; cs2 <- 0.6; ca2 <- 0.8
-  r <- lam / mu; rho <- r / c
+  lam <- 0.5
+  mu <- 0.2
+  c <- 3
+  cs2 <- 0.6
+  ca2 <- 0.8
+  r <- lam / mu
+  rho <- r / c
   p0 <- 1 / (sum(r^(0:(c - 1)) / factorial(0:(c - 1))) +
                r^c / (factorial(c) * (1 - rho)))
   cc <- r^c / (factorial(c) * (1 - rho)) * p0

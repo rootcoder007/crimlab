@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 .qref <- function(x, y, a = 1) {
-  n <- length(x); m <- length(y)
+  n <- length(x)
+  m <- length(y)
   e <- 2 * mean(abs(outer(x, y, "-"))^a) -
     sum(stats::dist(x)^a) / choose(n, 2) -
     sum(stats::dist(y)^a) / choose(m, 2)

@@ -1,7 +1,12 @@
 # The steady state and determinant of sdbthr(); the decay of sdbsim().
 
 test_that("sdbthr() and sdbsim() follow their formulas", {
-  a0 <- 1 / 30; om <- 1 / 15; ep <- 2; D <- 1; g <- 0.02; et <- 0.03
+  a0 <- 1 / 30
+  om <- 1 / 15
+  ep <- 2
+  D <- 1
+  g <- 0.02
+  et <- 0.03
   r <- sdbthr(a0, om, ep, D, g, et)
   B <- ep * D * g / om
   A <- a0 + B

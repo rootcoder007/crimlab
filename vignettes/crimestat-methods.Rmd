@@ -62,7 +62,8 @@ normal and permutation inference; `gearc()` Geary's C; `gorg()` the general
 G. Here on counts in a 5 by 5 grid of cells.
 
 ```{r autocorr}
-cx <- cut(p[, 1], 0:5 * 2); cy <- cut(p[, 2], 0:5 * 2)
+cx <- cut(p[, 1], 0:5 * 2)
+cy <- cut(p[, 2], 0:5 * 2)
 cnt <- as.vector(table(cx, cy))
 g <- as.matrix(expand.grid(x = 1:5, y = 1:5))
 w <- spwt(g, k = 4)
