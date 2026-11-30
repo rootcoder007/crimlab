@@ -31,3 +31,30 @@ def mgq(lam: float, mu: float, cs2: float = 1, c: int = 1, ca2: float = 1) -> An
     :math:`L_q=\lambda W_q`, :math:`L=\lambda W`.
     """
     return jcall("mgq", lam=lam, mu=mu, cs2=cs2, c=c, ca2=ca2)
+
+
+def bdq(lam: float, mu: float, c: int = 1, k: float = float("inf"), src: float = float("inf"),
+        mu0: Any = None, ks: int = 0) -> Any:
+    r"""Markovian queues with a waiting-room limit, a finite source or
+    state-dependent service (M/M/c/K, M/M/c//M).
+
+    The arguments and the result are those of R's ``bdq()``: ``k`` the most
+    people the station holds, ``src`` the calling population (``inf``: no
+    limit), ``mu0`` the service rate while fewer than ``ks`` are present
+    (default ``mu``). The result has ``p``, ``ptail``, ``l``, ``lq``, ``w``,
+    ``wq``, ``leff``, ``pk``, ``lost``, ``idle`` and ``rho``.
+
+    Notes
+    -----
+    Birth-death chain on :math:`0..N`, :math:`N=\min(K,M)`, with
+    :math:`\lambda_n=\lambda` (or :math:`(M-n)\lambda`) and
+    :math:`\mu_n=\min(n,c)\mu^{(n)}`:
+    :math:`p_n=p_0\prod_{i=1}^n\lambda_{i-1}/\mu_i`; :math:`L=\sum np_n`,
+    :math:`L_q=\sum(n-c)^+p_n`, :math:`\lambda_e=\sum\lambda_np_n`,
+    :math:`W=L/\lambda_e`. With no limit the geometric tail beyond
+    :math:`\max(c,k_s)` (ratio :math:`\rho=\lambda/(c\mu)<1`) is summed in
+    closed form (Shortle et al. 2018, sections 3.5, 3.7, 3.8).
+    """
+    inf = float("inf")
+    return jcall("bdq", lam=lam, mu=mu, c=c, k=None if k == inf else k,
+                 src=None if src == inf else src, mu0=mu0, ks=ks)
