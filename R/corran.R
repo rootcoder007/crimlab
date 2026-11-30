@@ -141,9 +141,9 @@ corran <- function(tbl) {
 #' @param X A numeric matrix, cases by variables.
 #' @param D The dissimilarities between the rows of `X` (a square matrix).
 #' @param mass `NULL` for equal masses, or one non-negative mass per row.
-#' @param maxit The most majorisation steps.
+#' @param maxit The most majorisation steps. Default `1000`.
 #' @param tol The convergence tolerance on the relative change of
-#'   \eqn{\sigma^2}{sigma^2}.
+#'   \eqn{\sigma^2}{sigma^2}. Default `1e-10`.
 #' @return A list of class `webip`: `w`, `stress` (\eqn{\sigma^2}{sigma^2}),
 #'   `tucker`, `iter`, `conv`, `dw` (the weighted distances), `mass`, `sv`,
 #'   `inertia`, `share`, `rowp`, `axes`, `cols`, `colc`, `rctr`, `rcor`,
@@ -225,13 +225,14 @@ webip <- function(X, D, mass = NULL, maxit = 1000, tol = 1e-10) {
 #' Ordinal preferences are not done.
 #'
 #' @param P A numeric matrix of preferences, objects by individuals.
-#' @param ndim The dimensions.
-#' @param ctr `TRUE` to centre each individual's preferences.
+#' @param ndim The dimensions. Default `2`.
+#' @param ctr `TRUE` to centre each individual's preferences. Default `FALSE`.
 #' @param xs `NULL`, or a given object configuration (objects by
 #'   dimensions).
 #' @param unit `TRUE` for unit-length individual vectors (eq. 16.2).
+#'   Default `FALSE`.
 #' @param maxit,tol With `unit = TRUE`, the step limit and the relative
-#'   tolerance on the loss.
+#'   tolerance on the loss. Defaults `maxit = 500`, `tol = 1e-10`.
 #' @return A list of class `vecunf`: `coords`, `vectors`, `sv` (the
 #'   singular values, internal analysis), `rss` and `fit`; with
 #'   `unit = TRUE` also `rss0`, `iter` and `conv`.

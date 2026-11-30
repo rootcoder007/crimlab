@@ -7,9 +7,9 @@
 #' Inline histogram for a numeric vector
 #'
 #' Draws a one-line sketch of a column's distribution, as block characters
-#' (or ASCII where the console cannot render them). The point is density of
-#' information: a mean and a standard deviation cannot tell you a column is
-#' bimodal, skewed or has a gap, and this can, in the width of a table cell.
+#' (or ASCII where the console cannot render them). A mean and a standard
+#' deviation cannot show that a column is bimodal, skewed or has a gap; the
+#' sketch shows it in the width of a table cell.
 #' \code{\link{profcols}} shows one for every numeric column.
 #'
 #' @details
@@ -72,11 +72,10 @@ inlhist <- function(x, bins = 10L) {
 #' region, a response category).
 #'
 #' @details
-#' Two percentage columns, because both questions get asked and conflating
-#' them is how missingness gets hidden: \code{pct} is the share of ALL rows,
-#' \code{pctvalid} the share of rows where the value is present. When a column
-#' is 40% missing those two differ enormously, and only the second describes
-#' the values that are actually there.
+#' There are two percentage columns: \code{pct} is the share of all rows,
+#' \code{pctvalid} the share of rows where the value is present. Mixing them
+#' up hides missingness. When a column is 40% missing the two differ a lot,
+#' and only the second describes the values that are there.
 #'
 #' With \eqn{N} values in all, \eqn{N_{NA}} of them missing, and
 #' \eqn{n_v} occurrences of value \eqn{v},
@@ -203,8 +202,8 @@ print.freqtbl <- function(x, ...) {
 #' Full pairwise correlation table
 #'
 #' Computes the correlation of every pair of numeric columns and returns it
-#' in long form -- one row per pair, which is easier to sort, filter and join
-#' than a matrix -- with the number of complete pairs each figure rests on.
+#' in long form (one row per pair, which is easier to sort, filter and join
+#' than a matrix), with the number of complete pairs each figure rests on.
 #'
 #' @details
 #' Non-numeric columns are ignored. For each pair, rows where either value is
@@ -316,11 +315,10 @@ print.cortbl <- function(x, ...) {
 #' closer look.
 #'
 #' @details
-#' Spearman is the default deliberately. Pearson measures LINEAR association
-#' only, so it understates a relationship that is perfectly monotone but
-#' curved, and a single outlier can manufacture or destroy it. On data you
-#' have not yet inspected -- which is the situation this function is for --
-#' the rank correlation is the safer question to ask.
+#' Spearman is the default. Pearson measures linear association only, so it
+#' understates a relationship that is perfectly monotone but curved, and a
+#' single outlier can manufacture or destroy it. On data not yet inspected,
+#' the case this function is for, the rank correlation is the safer measure.
 #'
 #' Non-numeric columns are ignored. Each pair uses the rows where both values
 #' are present; a pair with fewer than three such rows, or with a constant
@@ -433,9 +431,9 @@ print.topcors <- function(x, ...) {
 #'
 #' @details
 #' A constant column carries no information and breaks anything that scales
-#' by variance, so it is worth removing -- but it is also a FINDING. A column
-#' that was informative in an earlier release and is constant in a fresh one
-#' means the source changed, so check that before deleting it and moving on.
+#' by variance, so it can go; it is also a finding. A column that was
+#' informative in an earlier release and is constant in a fresh one means
+#' the source changed, so check that before deleting it and moving on.
 #'
 #' \code{drpempty()} removes all-\code{NA} columns first, then all-\code{NA}
 #' rows among the remaining columns, and resets the row names. An empty
@@ -596,8 +594,8 @@ drpconst <- function(data, naasval = FALSE, quiet = FALSE) {
 #'
 #' Record the mapping with the data. Cleaning names changes what a
 #' downstream script must refer to, so an unrecorded cleaning is itself a
-#' reproducibility hazard -- the returned object carries the original names
-#' in its \code{"orignms"} attribute for exactly that.
+#' reproducibility hazard; the returned object carries the original names
+#' in its \code{"orignms"} attribute for that reason.
 #'
 #' @param data A data frame, or a character vector of names.
 #' @param case \code{"snake"} (default, \code{total_pop}),
@@ -682,16 +680,16 @@ clncolnms <- function(
 
 #' Multivariate outliers by Mahalanobis distance
 #'
-#' Finds the rows of a numeric table that are unusual as a combination of
-#' values, not just on one variable at a time, and gives each row a
+#' Finds the rows of a numeric table whose combination of values is
+#' unusual, even when no single value is, and gives each row a
 #' distance, a p-value and an outlier flag. Use it before modelling to find
 #' records that are probably data-entry or linkage errors.
 #'
 #' @details
-#' Ranks rows by how far they sit from the centre of the data ONCE THE
-#' CORRELATIONS ARE ACCOUNTED FOR, which is what a per-column check cannot
-#' do: a row can be unremarkable on every variable separately and still be
-#' impossible jointly -- a person 1.5 m tall weighing 140 kg is inside both
+#' Ranks rows by how far they sit from the centre of the data once the
+#' correlations are accounted for, which a per-column check cannot do: a
+#' row can be unremarkable on every variable separately and still be
+#' impossible jointly. A person 1.5 m tall weighing 140 kg is inside both
 #' marginal ranges and outside the cloud.
 #'
 #' With centre \eqn{c} and scatter matrix \eqn{S}, the squared distance of
@@ -703,21 +701,20 @@ clncolnms <- function(
 #'
 #' \code{robust = TRUE} centres each column on its median and scales it by
 #' its MAD (the 1.4826-scaled median absolute deviation; a column whose MAD
-#' is zero falls back to its standard deviation), then takes \eqn{S} as the
+#' is zero falls back to its standard deviation, and to 1 when that is zero
+#' too), then takes \eqn{S} as the
 #' sample covariance of the standardised data. \code{robust = FALSE} uses the
 #' column means and the sample covariance. The robust centre and scales
 #' resist outliers; the correlation shape in \eqn{S} is still a classical
 #' estimate, so this is not a high-breakdown estimator such as the minimum
-#' covariance determinant. The choice matters more than it sounds: outliers
-#' inflate the very covariance used to judge them, so with several of them
-#' the classical distance hides exactly the rows it is meant to find (the
-#' masking effect).
+#' covariance determinant. Outliers inflate the covariance used to judge
+#' them, so with several of them the classical distance hides the rows it
+#' is meant to find (the masking effect).
 #'
 #' Exactly collinear columns are refused rather than repaired: the distance
 #' is undefined there, and flooring the covariance's eigenvalues to make it
 #' invertible would return numbers governed by the floor rather than by the
-#' data. Drop the redundant column first -- \code{\link{topcors}} will
-#' identify it.
+#' data. Drop the redundant column first; \code{\link{topcors}} finds it.
 #'
 #' Errors: \code{data} neither a data frame nor a matrix; no numeric columns;
 #' no more complete rows than columns; collinear columns (smallest eigenvalue
@@ -850,10 +847,10 @@ print.mahaoutl <- function(x, ...) {
 #' Finds the maximal stretches of consecutive \code{NA} in each column, with
 #' where each begins and how long it is.
 #'
-#' Row order carries meaning in a table far more often than people allow for
-#' -- a time series, an ordered export, a paginated download -- and a long
-#' unbroken run of missingness means something different from the same count
-#' scattered about. A run says an instrument was down, a page failed to
+#' Row order often carries meaning (a time series, an ordered export, a
+#' paginated download), and a long unbroken run of missingness means
+#' something different from the same count scattered about. A run says an
+#' instrument was down, a page failed to
 #' fetch, or a period was never collected; scattered gaps say individual
 #' records failed. The rate cannot distinguish them.
 #'
@@ -924,9 +921,9 @@ print.missruns <- function(x, ...) {
 #' terminal connection, in a log, and in a plain-text summary.
 #'
 #' Rows are binned so the map fits \code{height} lines; a block is drawn at
-#' the shade its missing proportion falls in. Seeing the table at once is the
-#' point: a diagonal band, a block of rows, or a single ragged column are all
-#' instantly recognisable shapes that a column of percentages is not.
+#' the shade its missing proportion falls in. A diagonal band, a block of
+#' rows or a single ragged column is plain on the map and hidden in a column
+#' of percentages.
 #'
 #' @details
 #' The \eqn{n} rows are split at the cut points
@@ -941,10 +938,8 @@ print.missruns <- function(x, ...) {
 #' share \eqn{m / k} in \eqn{(0, 1/4]}, medium (2) in \eqn{(1/4, 1/2]},
 #' dark (3) in \eqn{(1/2, 3/4]} and full (4) in \eqn{(3/4, 1]}, as the
 #' legend line states. So a single missing cell in a block is always
-#' visible, and a full block need not be all missing. (Before 0.1.0 the
-#' shade was \code{round(4 * m / k)}, and a block with at most one eighth
-#' of its cells missing was drawn blank.) Where the console cannot show
-#' Unicode the
+#' visible, and a full block need not be all missing. Where the console
+#' cannot show Unicode the
 #' shades are \code{" .-+#"}. Column names are written vertically above the
 #' map, cut to \code{width} characters. A table with no rows prints
 #' \code{"(no rows)"}. Errors: \code{data} not a data frame or without
@@ -995,10 +990,10 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #' Tests the MCAR assumption: that whether a value is missing is unrelated to
 #' any value in the data, observed or not.
 #'
-#' The assumption matters because it is what licenses the easy options.
-#' Dropping incomplete rows is unbiased under MCAR and biased otherwise; mean
-#' imputation understates variance under MCAR and distorts the centre as well
-#' otherwise. A small p-value here says the easy options are not available.
+#' The easy options rest on it. Dropping incomplete rows is unbiased under
+#' MCAR and biased otherwise; mean imputation understates variance under
+#' MCAR and distorts the centre as well otherwise. A small p-value here says
+#' the easy options are not available.
 #' Run it on the numeric columns of a table before deciding how to handle its
 #' missing values.
 #'
@@ -1016,17 +1011,17 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #' \eqn{\sum_j p_j - p}{sum_j p_j - p} degrees of freedom (Little 1988).
 #'
 #' The overall \eqn{\hat\mu}{mu} and \eqn{\hat\Sigma}{Sigma} are the
-#' MAXIMUM-LIKELIHOOD estimates under multivariate normality WITH the missing
-#' data, obtained by expectation-maximisation -- not the complete-case
-#' estimates, which would already embed the bias the test is looking for.
+#' maximum-likelihood estimates under multivariate normality from all rows,
+#' incomplete ones included, obtained by expectation-maximisation. The
+#' complete-case estimates would already carry the bias the test looks for.
 #'
-#' A large p-value is NOT evidence that the data are MCAR; it is a failure to
+#' A large p-value is not evidence that the data are MCAR, only a failure to
 #' detect a departure, and the test has little power on small samples or
 #' with many patterns. The test also assumes multivariate normality, so on
-#' markedly non-normal columns a rejection may be telling you about the
-#' distribution rather than the missingness. Neither this test nor any other
-#' can distinguish missing-at-random from missing-NOT-at-random, because that
-#' distinction depends on the values that were never observed.
+#' markedly non-normal columns a rejection may reflect the distribution
+#' rather than the missingness. No test, this one included, can distinguish
+#' missing at random from missing not at random, because that distinction
+#' depends on the values that were never observed.
 #'
 #' Collinear or constant columns are refused rather than worked around: the
 #' likelihood is degenerate there, and the EM step's eigenvalue floor would
@@ -1067,7 +1062,7 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #'   iterations), \code{mu} (named ML means), \code{sigma} (ML covariance
 #'   matrix), and \code{note} (a caveat when the test is degenerate or a
 #'   pattern was skipped, else \code{NA}). With complete data \code{df} is 0
-#'   and \code{p_value} is \code{NA} -- there is nothing to test.
+#'   and \code{p_value} is \code{NA}: there is nothing to test.
 #' @references Little, R. J. A. (1988). A test of missing completely at
 #'   random for multivariate data with missing values. \emph{Journal of the
 #'   American Statistical Association}, 83(404), 1198-1202.
@@ -1091,7 +1086,7 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #' mcar$y[sample(n, 90)] <- NA
 #' mcartst(mcar)
 #'
-#' # Missing depending on the OTHER, observed variable: not MCAR, and
+#' # Missing depending on the other, observed variable: not MCAR, and
 #' # detectable, because the pattern's mean of x is shifted.
 #' mar <- data.frame(x = x, y = y)
 #' mar$y[x > 0.4] <- NA
@@ -1155,19 +1150,18 @@ print.mcartst <- function(x, ...) {
 
 #' Which columns are missing together
 #'
-#' Counts the distinct PATTERNS of missingness across rows -- which
-#' combination of columns is missing in each row -- rather than the
-#' per-column rates \code{\link{profcols}} reports. Use it before deciding how
+#' Counts the distinct patterns of missingness across rows (which
+#' combination of columns is missing in each row); \code{\link{profcols}}
+#' reports the per-column rates. Use it before deciding how
 #' to handle gaps (drop rows, impute, model separately), because the right
 #' choice depends on whether columns are missing together.
 #'
 #' @details
-#' The distinction decides what to do about the gaps. Two columns each 30%
-#' missing at random need different handling from two columns 30% missing in
-#' THE SAME rows -- the second is one structural gap (a join that failed, a
-#' form section nobody filled in) and often means those rows should be
-#' dropped or modelled separately, while the first does not. A per-column
-#' rate cannot tell the two apart; this can.
+#' Two columns each 30% missing at random need different handling from two
+#' columns 30% missing in the same rows. The second is one structural gap
+#' (a join that failed, a form section nobody filled in) and often means
+#' those rows should be dropped or modelled separately; the first does not.
+#' A per-column rate cannot tell the two apart.
 #'
 #' Each row is coded as a string with one character per column, \code{X}
 #' where \code{is.na()} is true and \code{.} otherwise, and the codes are
@@ -1208,7 +1202,7 @@ print.mcartst <- function(x, ...) {
 #'   pattern). Carries the column order as the \code{"columns"} attribute.
 #' @seealso \code{\link{profcols}} for per-column rates.
 #' @examples
-#' # Two columns missing in the SAME rows: one structural gap.
+#' # Two columns missing in the same rows: one structural gap.
 #' structural <- data.frame(
 #'   id = 1:10,
 #'   a = c(rep(NA, 3), 4:10),
@@ -1262,10 +1256,9 @@ print.misspat <- function(x, ...) {
 #' Duplicated rows, with their groups
 #'
 #' Returns the rows that share a combination of \code{cols} with at least one
-#' other row, grouped so the duplicates sit together. A duplicate is usually
-#' a join that fanned out or a re-release appended rather than replaced,
-#' both of which are visible only once the offending rows are in front of
-#' you.
+#' other row, grouped so the duplicates sit together. A duplicate usually
+#' comes from a join that fanned out or from a re-release appended to the
+#' old one instead of replacing it; the rows themselves show which.
 #'
 #' @details
 #' Two rows are duplicates when their values, converted to text, are equal in
@@ -1415,14 +1408,12 @@ misssmry <- function(data) {
 #' Column report for a data frame
 #'
 #' One row per column: type, missingness, and the summaries that suit the
-#' column's type -- mean and standard deviation alongside their robust
+#' column's type: mean and standard deviation beside their robust
 #' counterparts (median, MAD) for a numeric column, and the number of
-#' distinct levels plus the most common one for a categorical column.
+#' distinct levels and the most common one for a categorical column.
 #'
-#' Reporting the classical and robust centres side by side is the point:
-#' where they disagree, the column has outliers or a heavy tail, and the mean
-#' is not describing it. That is visible in one glance here and in no single
-#' number.
+#' Where the classical and robust centres disagree, the column has outliers
+#' or a heavy tail, and the mean does not describe it.
 #'
 #' @details
 #' A column is numeric when \code{is.numeric()} is \code{TRUE}; every other
@@ -1486,7 +1477,7 @@ misssmry <- function(data) {
 #' profcols(df)
 #'
 #' # The mean and the median agree on `clean` and disagree sharply on
-#' # `skewed`, which is the outlier announcing itself.
+#' # `skewed`, because of its outlier.
 #' p <- profcols(df)
 #' p[p$column %in% c("clean", "skewed"), c("column", "mean", "median")]
 #'
@@ -1608,8 +1599,9 @@ print.profcols <- function(x, ...) {
 #' @param x A result of \code{dstntst()}.
 #' @inheritParams freqtbl
 #' @return A list of class \code{dstntst}: \code{groups} (the estimates used,
-#'   with their standard errors), \code{pooled} (the inverse-variance mean)
-#'   and \code{poose}, \code{q}, \code{df}, \code{p_value}, \code{i2},
+#'   with their standard errors), \code{pooled} (the inverse-variance mean),
+#'   \code{poose} (its standard error, \eqn{(\sum_g w_g)^{-1/2}}{(sum
+#'   w_g)^(-1/2)}), \code{q}, \code{df}, \code{p_value}, \code{i2},
 #'   \code{leftout} (the rows not used) and \code{conflvl}. \code{print()}
 #'   shows it.
 #' @references Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying

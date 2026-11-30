@@ -52,10 +52,11 @@
 #' @param cnt The database counts: a data frame with columns `locus`,
 #'   `allele` and `n` (whole numbers from 0); every marker of `prof` must
 #'   appear.
-#' @param theta The coancestry coefficient: from 0, below 1.
-#' @param a The Dirichlet prior parameter: one positive number.
+#' @param theta The coancestry coefficient: from 0, below 1. Default `0`.
+#' @param a The Dirichlet prior parameter: one positive number. Default `0.5`.
 #' @param q The quantile of the match probability reported: in (0, 1).
-#' @param nsim The number of posterior draws: 100 to 1e6.
+#'   Default `0.99`.
+#' @param nsim The number of posterior draws: 100 to 1e6. Default `10000`.
 #' @param seed `NULL` (one is drawn from R's generator) or a whole number
 #'   from 0 to 2147483647.
 #' @return A list: `mp`, `mean`, `up`, `log10lr`, `log10lo`; `locus`, a
