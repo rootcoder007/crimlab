@@ -122,7 +122,8 @@ two frequencies; each transmission a table over the child's allele and
 the parent's two), summed by variable elimination: at each step the
 variable whose elimination builds the smallest table is multiplied out
 and summed (greedy minimum size; ties to the lower variable), the
-tables rescaled with the logarithm of the scale kept, so \eqn{\log_{10} L_m}{log10 L_m} does not underflow. Exact, not
+tables rescaled with the logarithm of the scale kept, so \eqn{\log_{10}
+L_m}{log10 L_m} does not underflow. Exact, not
 iterative; a first or intermediate table of more than
 \eqn{2^{26}}{2^26} cells is refused before it is built.
 

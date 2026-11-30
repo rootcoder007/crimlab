@@ -115,12 +115,12 @@ Elements \code{svg}, \code{g}, \code{a}, \code{clipPath} (of \code{rect}s: their
 \code{stroke-linecap}, \code{stroke-linejoin}, \code{stroke-miterlimit},
 \code{font-size}, \code{font-weight}, \code{text-anchor}, \code{transform}, \code{clip-path},
 also inside \code{style}; colours \verb{#rgb}, \verb{#rrggbb}, \code{none}, \code{black},
-\code{white}, \code{grey}; \code{<style>} sheets of rules whose selectors are \code{*},
+\code{white}, \code{grey}; \verb{<style>} sheets of rules whose selectors are \code{*},
 an element name or \code{.class} (and lists of them), applied to the
 elements after the sheet by CSS specificity (attributes, \code{*}, names,
 classes, then \code{style}). Not read: curves (C, Q, S, T, A: the path ends
 there), gradients, patterns, masks, filters, images, other CSS
-selectors and @-rules (a dark-scheme \code{@media} block: the light scheme
+selectors and @-rules (a dark-scheme \verb{@media} block: the light scheme
 is drawn), fonts (every font family is the stroke font), group opacity as
 a layer (it multiplies the opacity of each element), kerning. The
 result is therefore close to, not identical with, what a browser draws

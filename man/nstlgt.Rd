@@ -138,15 +138,16 @@ the multinomial logit fitted by the same code (every \eqn{\lambda =
 
 \section{Algorithm}{
 
-BFGS (\code{stats::optim()}, relative tolerance \eqn{10^{-12}}, at most
-\code{maxit} steps): the multinomial logit from \eqn{\beta = 0}{beta = 0}, then
-the
-nested model from its estimate and \eqn{\lambda = 1}{lambda = 1}. Inclusive
-values
-and \eqn{\log\sum_h e^{\lambda_h I_{ih}}}{log sum_h e^(lambda_h I_ih)} as
-log-sum-exp. The C++
-mirror uses the package BFGS from the same starts: agreement to the
-optimiser's tolerance. \code{conv} is \code{FALSE} when the steps ran out.
+The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+Hessian with a backtracking line search; R and the command line run
+the same compiled fit, so they agree to rounding), until the largest
+score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+\code{maxit} steps: the multinomial logit from
+\eqn{\beta = 0}, then the
+nested model from its estimate and \eqn{\lambda = 1}. Inclusive values
+and \eqn{\log\sum_h e^{\lambda_h I_{ih}}} as log-sum-exp. \code{conv} is
+\code{FALSE} when the steps ran out; \code{iter} counts the steps of the second
+fit (of the first when there is no free \eqn{\lambda}).
 }
 
 \section{Assumptions}{

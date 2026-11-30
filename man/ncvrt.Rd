@@ -380,7 +380,8 @@ its person, household and victimisation weights, as BJS builds its
 replicate prevalence weights (Berg and Tapp 2024, Methodology). The
 interval of \code{ci = "log"} is the logit interval of \code{\link[=ncvpc]{ncvpc()}}; \code{ci = "wald"} is \eqn{P \pm q s}{P +/- q s} with \eqn{q} from Student's t,
 and \code{ci = "bjs"} that of BJS's report (\eqn{P \pm 1.96 s}{P +/- 1.96
-s}, Berg and Tapp 2024, Methodology); \code{rse} and the flag are those of \code{\link[=ncvpc]{ncvpc()}},
+s}, Berg and Tapp 2024, Methodology); \code{rse} and the flag are those of
+\code{\link[=ncvpc]{ncvpc()}},
 \code{nvic} there the victims of the sample.
 
 The Taylor standard errors from the public file are the direct method
