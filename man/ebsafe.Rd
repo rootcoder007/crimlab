@@ -50,7 +50,8 @@ overdispersion parameter \eqn{k} of its negative binomial model: \eqn{
   \qquad \mathrm{Var}(N_i) = (1 - w_i) N_i,}{w = 1 / (1 + k P), N = w P
   + (1 - w) X, Var(N) = (1 - w) N,}
 the mean and variance of the gamma posterior of the site's mean over
-the period (HSM equations C-8, C-9 and 4-26). The final-year
+the period (HSM equations C-8, C-9 and 4-26; Lord, Qin and Geedipally
+2021, section 7.4.1, equations 7.20 to 7.22). The final-year
 estimate follows the HSM's yearly form
 (equations 4-25 to 4-32): \eqn{C_t = P_{it}/P_{i1}}, \eqn{N_{i1} = w_i
 P_{i1} + (1 - w_i) X_i / \sum_t C_t}, \eqn{N_{iY} = N_{i1} C_Y}, with
@@ -115,6 +116,10 @@ ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
        after = d$year >= 2021)
 }
 \references{
+Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety
+Analytics and Modeling}. Elsevier, Cambridge, MA.
+ISBN 978-0-12-816818-9 (chapter 7, section 7.4.1).
+
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
 screening), section 4.4.2.11, and chapter 9 (safety effectiveness

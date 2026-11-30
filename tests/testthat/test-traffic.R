@@ -41,6 +41,13 @@ test_that("crtrt: the HSM worked case and the definition", {
   expect_equal(crtrt(1, 1, p = 2)$rc, 1 + 2 + 0.5)
   expect_error(crtrt(1:2, 1), "one value per value of `n`, 2")
   expect_error(crtrt(1, 1, level = 0.1), "`level` must be above 0.5")
+  # Lord, Qin and Geedipally (2021), exercise 8.3: R_r = 1.19, AADT 53,896,
+  # 2 years: R_c = 1.49
+  m <- 53896 * 2 * 365 / 1e6
+  expect_equal(round(1.19 + qnorm(0.95) * sqrt(1.19 / m) + 1 / (2 * m), 2),
+               1.49)
+  expect_equal(crtrt(c(4, 6), c(2, 2))$rel, c(4 / 2, 6 / 2) / 2.5)
+  expect_s3_class(crtrt(1, 1), "crtrt")
   expect_error(crtrt(1, 1, level = 0.5), "`level` must be above 0.5")
   # an upper limit: above the average rate at every level allowed
   for (lv in c(0.51, 0.9, 0.95, 0.99)) {

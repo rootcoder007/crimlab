@@ -20,8 +20,10 @@ site: labels.}
 is not used).}
 }
 \value{
-A data frame with a row per site: \code{grp}, \code{n}, \code{expo}, \code{rate},
-\code{ra}, \code{rc}, \code{flag}, \code{ratio} (\code{rate / rc}).
+A data frame of class \code{crtrt} with a row per site: \code{grp}, \code{n},
+\code{expo}, \code{rate}, \code{ra}, \code{rc}, \code{flag}, \code{ratio} (\code{rate / rc}) and \code{rel}
+(\code{rate / ra}: the crash rate method of Lord, Qin and Geedipally (2021,
+section 8.2.2) flags sites above twice the reference rate, \code{rel > 2}).
 }
 \description{
 Flags the road sections or intersections whose observed collision rate
@@ -78,6 +80,11 @@ different lengths; \code{grp} not one label per site; \code{level} outside
 crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
 }
 \references{
+Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety
+Analytics and Modeling}. Elsevier, Cambridge, MA.
+ISBN 978-0-12-816818-9 (sections 8.2.2 and 8.2.3, equations 8.1 to
+8.3, exercise 8.3).
+
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
 screening), section 4.4.2.5. AASHTO, Washington, DC.
