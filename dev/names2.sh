@@ -11,8 +11,13 @@
 # rmoriedata or rmorie (NAMESPACE files under $WORK, default ~/work);
 # (v) not declared in another branch's header unless both inherit it from
 # the base header BASE. Needs pkgcheck installed and network
-# access for the CRAN package list. Prints one line per clash and exits 1
-# if there is any.
+# access for the CRAN package list. Then dev/namespy.py checks every
+# export of NAMESPACE against Python (keywords, builtins, standard-library
+# modules, numpy, scipy.stats, scipy.optimize, pandas, scikit-learn,
+# statsmodels.api and PyPI project names), run with $PY (default python3;
+# give one whose environment has those libraries) and its PyPI cache
+# $PYPI_CACHE. Prints one line per clash and exits 1 if there is an R
+# clash or a Python keyword, builtin or standard-library module.
 set -u
 hdr=${1:-src/crimlab.h}
 [ $# -gt 0 ] && shift
@@ -53,3 +58,6 @@ cat(sprintf("names checked: %d\n", length(x)))
 if (length(bad)) { writeLines(bad); quit(status = 1) }
 cat("all free\n")
 ' "$work" "$(echo $dups)" $names
+rc=$?
+"${PY:-python3}" -I dev/namespy.py || rc=1
+exit $rc
