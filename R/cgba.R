@@ -63,7 +63,7 @@
 #' @param cmp The comparison sites: a data frame with the same columns.
 #' @param yrs The lengths of the periods in years: `c(tb, ta, cb, ca)`,
 #'   treated before and after, comparison before and after.
-#' @param level The level of the interval of OR.
+#' @param level The level of the interval of OR. Default `0.95`.
 #' @return A list of class `cgba`: `tab`, one row per treated site (`xb`,
 #'   `xa`, `cb`, `ca`, `r`, `exa`, `or`, `lor`, `s2`, `w`); `or`, `lor`,
 #'   `eff`, `se`, `z`, `lo`, `hi` (interval of OR), `sw` (sum of weights),

@@ -96,8 +96,8 @@
 #' @param expo The population at risk of each cell: a matrix of the same
 #'   dimensions, positive.
 #' @param level The confidence level of the Wald intervals: one number
-#'   strictly between 0 and 1.
-#' @param maxit The steps of the fit: one whole number from 1.
+#'   strictly between 0 and 1. Default `0.95`.
+#' @param maxit The steps of the fit: one whole number from 1. Default `100`.
 #' @return An object of class `apcie`, a list: `coef`, one row for the
 #'   intercept and for every age group, period and cohort (`term`, `level`,
 #'   `est`, `se`, `lo`, `hi`; cohorts numbered from 1, the oldest, the

@@ -75,6 +75,7 @@
 #'   (row names name them) and one column per SNP, values 0, 1 or 2, or
 #'   `NULL`. Give exactly one of `cnt` and `dose`.
 #' @param narm With `dose`: `TRUE` to drop SNPs with a missing dosage.
+#'   Default `FALSE`.
 #' @return With `cnt`, a list: `pop`, a data frame (`pop`, `beta`);
 #'   `betaw`; `locus`, a data frame (`locus`, `mb`). With `dose`, a list:
 #'   `beta`, the symmetric matrix of \eqn{\hat\beta_{jj'}}{beta_jj'}; `mb`,

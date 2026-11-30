@@ -90,8 +90,9 @@
 #'   numbers when `obs` is one number). Each draws its parameters from
 #'   their prior and then the data.
 #' @param n \eqn{N}{N}, the number of iterations: a whole number at least 2.
+#'   Default `10000`.
 #' @param q The share of all draws accepted: one number strictly between 0
-#'   and 1 (not read when `tol` is given).
+#'   and 1 (not read when `tol` is given). Default `0.01`.
 #' @param tol `NULL`, or the tolerance \eqn{t}{t}: one number at least 0.
 #' @param prior \eqn{(\pi_0, \pi_1)}{(pi0, pi1)}: two positive numbers,
 #'   scaled to sum to 1.

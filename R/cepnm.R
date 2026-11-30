@@ -112,7 +112,7 @@ print.cepnm <- function(x, ...) {
 }
 
 #' @rdname cepnm
-#' @param dim The dimension (column) to draw.
+#' @param dim The dimension (column) to draw. Default `1`.
 #' @export
 plot.cepnm <- function(x, dim = 1, ...) {
   .pck(x, "cepnm", "x")

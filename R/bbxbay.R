@@ -61,7 +61,7 @@
 #' @inheritParams bbxerr
 #' @param examiner The examiner of each response: labels.
 #' @param ngrid The grid points per parameter: a whole number from 20 to
-#'   2000.
+#'   2000. Default `100`.
 #' @return A list: `tab`, a data frame with one row per truth class and
 #'   conclusion (`truth` `"mated"`/`"nonmated"`, `call` in byte order, `x`,
 #'   `n`, `nexam` (examiners with responses in the class), `raw`, `est`,

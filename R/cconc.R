@@ -97,7 +97,7 @@
 #' @param nsim The number of Poisson samples at the observed mean for the
 #'   null distribution of the Gini (0 for none): a whole number, at most
 #'   67108864 (2^26). It needs a
-#'   whole number of units.
+#'   whole number of units. Default `2000`.
 #' @inheritParams agemix
 #' @return An object of class `cconc`, a list: `stat`, a named vector
 #'   (`units`, `total`, `mean`, `var`, `disp`, `ivar`, `isd`, `zero`,
@@ -218,11 +218,11 @@ cconc <- function(
 #' @param x The values: numbers from 0.
 #' @param xmin `NULL` (the 50th largest value, or the smallest when there
 #'   are fewer than 50) or the threshold: one positive number.
-#' @param discrete `TRUE` for counts, `FALSE` for measurements.
+#' @param discrete `TRUE` for counts, `FALSE` for measurements. Default `TRUE`.
 #' @param approx `TRUE` for the closed form for counts instead of the
-#'   maximum likelihood estimate.
+#'   maximum likelihood estimate. Default `FALSE`.
 #' @param mintl The fewest tail values to fit to: a whole number (at least
-#'   2 are always needed).
+#'   2 are always needed). Default `3`.
 #' @return An object of class `hilltl`, a list: `alpha` and its standard
 #'   error `se` (the observed information for the discrete estimate,
 #'   `(alpha - 1) / sqrt(n)` otherwise; both `NA` when no fit is made),

@@ -80,12 +80,13 @@
 #' @param call The conclusion of each response: labels.
 #' @param examiner `NULL`, or the examiner of each response: labels.
 #' @param pos,neg The labels of an identification and of an exclusion.
+#'   Defaults `pos = "id"`, `neg = "excl"`.
 #' @param inc How inconclusives count: `"exclude"`, `"include"` or
 #'   `"error"`.
-#' @param level The confidence level.
-#' @param nboot The number of examiner resamples, 0 for none.
+#' @param level The confidence level. Default `0.95`.
+#' @param nboot The number of examiner resamples, 0 for none. Default `0`.
 #' @inheritParams alfreq
-#' @param narm `TRUE` to drop responses with a missing value.
+#' @param narm `TRUE` to drop responses with a missing value. Default `FALSE`.
 #' @return A list: `rate`, a data frame (`kind` `"fpr"`/`"fnr"`, `x`, `n`,
 #'   `est`, `lo`, `hi`, `up`, and `blo`, `bhi` with resampling); `lr`, a data
 #'   frame (`kind` `"lr+"`/`"lr-"`, `est`, `lo`, `hi`, `meth`); `cat`, a data

@@ -115,9 +115,9 @@
 #'
 #' @param temp Temperatures (degrees Celsius), oldest first, one per step,
 #'   the last step ending at collection: finite numbers.
-#' @param dt Step length in hours: positive.
+#' @param dt Step length in hours: positive. Default `1`.
 #' @param ldt,udt Lower and upper developmental thresholds (`"adh"`):
-#'   numbers, `ldt` below `udt` (`udt` may be `Inf`).
+#'   numbers, `ldt` below `udt` (`udt` may be `Inf`). Default `udt = Inf`.
 #' @param req Required ADH for the stage observed (`"adh"`): positive
 #'   numbers.
 #' @param method `"adh"` or `"curve"`.
@@ -130,7 +130,7 @@
 #' @param y Larval lengths measured at collection (`"curve"`), in the units
 #'   of `curv`.
 #' @param post `TRUE`, `FALSE` or `NA`: whether the larvae were seen to be
-#'   post-feeding (see the growth-curve section).
+#'   post-feeding (see the growth-curve section). Default `NA`.
 #' @param nmax `NULL` for every step as a candidate start, or the number of
 #'   most recent steps to consider.
 #' @return A list of class `adhpmi` (plot method [plot.adhpmi()]). For

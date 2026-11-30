@@ -92,8 +92,9 @@
 #' @param paths `NULL` (every path), or the names (modelled variables and
 #'   possibly `a`) whose paths carry the change.
 #' @param link For coefficients `f`: `"identity"` or `"logit"`.
-#' @param tol The size of a difference counted in `share`.
+#' @param tol The size of a difference counted in `share`. Default `0.01`.
 #' @param nboot,seed,level,narm As in [gelbd()].
+#'   Defaults `nboot = 0`, `level = 0.95`, `narm = FALSE`.
 #' @return An object of class `cfair`, a list: `rows`, one row per input
 #'   row: `group`, `to`, `fact` and `cf` (the scores), `diff` (`NA` for
 #'   rows already at `to`); `sum`, a data frame: `group` (`"all"` first),

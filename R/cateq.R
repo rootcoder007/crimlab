@@ -92,11 +92,11 @@
 #'   each row (numbers, text or a factor): rows are ranked within folds.
 #' @inheritParams blproj
 #' @inheritParams polval
-#' @param q The number of groups: a whole number, at least 2.
+#' @param q The number of groups: a whole number, at least 2. Default `5`.
 #' @param nrep The draws for the adjusted p-values: a whole number, 0
-#'   for none.
+#'   for none. Default `10000`.
 #' @param seed The seed of the draws; the random number state is
-#'   restored afterwards.
+#'   restored afterwards. Default `1`.
 #' @return An object of class `cateq`, a list: `grp`, a data frame with
 #'   a row per group: `group`, `n`, `tau` (the mean predicted effect),
 #'   `est`, `se`, `lo`, `hi`; `dif`, a data frame with a row per group
