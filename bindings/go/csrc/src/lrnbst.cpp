@@ -241,8 +241,46 @@ struct Run {
     // the leaf values from the rows of the bag
     for (const Leaf &l : lv) {
       rows.assign(idx.begin() + l.lo, idx.begin() + l.hi);
-      one.val[l.node] = in.shr * best(in, rows, F.data(), vw);
+      one.val[l.node] = in.shr * (in.dist == 6 ? mleaf(rows) : best(in, rows, F.data(), vw));
     }
+  }
+
+  // Friedman's leaf of class k of K: (K - 1) / K sum w r / sum w |r| (1 - |r|)
+  double mleaf(const std::vector<int> &rows) const {
+    double a = 0.0, b = 0.0;
+    for (int i : rows) {
+      a += in.w[i] * r[i];
+      b += in.w[i] * std::fabs(r[i]) * (1.0 - std::fabs(r[i]));
+    }
+    return b > 0.0 ? (in.K - 1.0) / in.K * a / b : 0.0;
+  }
+
+  // the bag: the first m of a shuffle of tr, then in row order
+  void bagof(const std::vector<int> &tr, int m, kutil::rng &g) {
+    const int N = static_cast<int>(tr.size());
+    if (m < N) {
+      pool = tr;
+      for (int q = 0; q < m; ++q) std::swap(pool[q], pool[q + g.below(N - q)]);
+      idx.assign(pool.begin(), pool.begin() + m);
+      std::sort(idx.begin(), idx.end());
+    } else {
+      idx = tr;
+    }
+  }
+
+  // the tree just grown appended to keep
+  void keepone(BstMdl *keep) const {
+    const int base = keep->off.back(), cb = static_cast<int>(keep->cs.size());
+    for (std::size_t q = 0; q < one.var.size(); ++q) {
+      keep->var.push_back(one.var[q]);
+      keep->cut.push_back(one.cut[q]);
+      keep->cat.push_back(one.cat[q] < 0 ? -1 : one.cat[q] + cb);
+      keep->lft.push_back(one.lft[q] < 0 ? -1 : one.lft[q] + base);
+      keep->rgt.push_back(one.rgt[q] < 0 ? -1 : one.rgt[q] + base);
+      keep->val.push_back(one.val[q]);
+    }
+    keep->cs.insert(keep->cs.end(), one.cs.begin(), one.cs.end());
+    keep->off.push_back(base + static_cast<int>(one.var.size()));
   }
 
   int leaf(const double *x, std::int64_t ld, int i) const {
@@ -272,15 +310,7 @@ struct Run {
     for (int t = 0; t < in.ntree; ++t) {
       if (kutil::stop(static_cast<double>(N) * in.p * (in.nsplit + 1))) return CLAB_EINTR;
       kutil::rng g(str + static_cast<std::uint64_t>(t));
-      // the bag: the first m of a shuffle of tr, then in row order
-      if (m < N) {
-        pool = tr;
-        for (int q = 0; q < m; ++q) std::swap(pool[q], pool[q + g.below(N - q)]);
-        idx.assign(pool.begin(), pool.begin() + m);
-        std::sort(idx.begin(), idx.end());
-      } else {
-        idx = tr;
-      }
+      bagof(tr, m, g);
       for (int i : idx) r[i] = grad(in.dist, in.alpha, in.y[i], F[i]);
       grow(infl);
       for (int i : tr) F[i] += one.val[leaf(in.x, in.n, i)];
@@ -295,18 +325,85 @@ struct Run {
         for (int i : ev) a += in.w[i] * loss1(in.dist, in.alpha, in.y[i], F[i]);
         (*dev)[t] += a;
       }
-      if (keep) {
-        const int base = keep->off.back(), cb = static_cast<int>(keep->cs.size());
-        for (std::size_t q = 0; q < one.var.size(); ++q) {
-          keep->var.push_back(one.var[q]);
-          keep->cut.push_back(one.cut[q]);
-          keep->cat.push_back(one.cat[q] < 0 ? -1 : one.cat[q] + cb);
-          keep->lft.push_back(one.lft[q] < 0 ? -1 : one.lft[q] + base);
-          keep->rgt.push_back(one.rgt[q] < 0 ? -1 : one.rgt[q] + base);
-          keep->val.push_back(one.val[q]);
+      if (keep) keepone(keep);
+    }
+    return CLAB_OK;
+  }
+
+  // dist 6: K trees a round on the rows tr (w > 0); Fk (n x K) at tr and
+  // ev; the losses are the summed w (-log p_y); keep: the trees class by
+  // class (K x ntree of them)
+  std::vector<double> Fk, f0k;
+  static double nlp(const double *f, int K, int n, int i, int y) {
+    double mx = f[i];
+    for (int k = 1; k < K; ++k) mx = std::fmax(mx, f[static_cast<std::size_t>(k) * n + i]);
+    double s = 0.0;
+    for (int k = 0; k < K; ++k) s += std::exp(f[static_cast<std::size_t>(k) * n + i] - mx);
+    return mx + std::log(s) - f[static_cast<std::size_t>(y) * n + i];
+  }
+  int runm(const std::vector<int> &tr, const std::vector<int> &ev, std::uint64_t str, std::vector<double> *dtr,
+           std::vector<double> *dev, BstMdl *keep, std::vector<double> *infl) {
+    const int K = in.K, n = in.n, N = static_cast<int>(tr.size());
+    const int m = in.bag >= 1.0 ? N : static_cast<int>(std::floor(in.bag * N));
+    if (m < 1) return CLAB_EARG;
+    f0k.assign(static_cast<std::size_t>(K), 0.0);
+    double W = 0.0;
+    for (int i : tr) {
+      f0k[static_cast<int>(in.y[i])] += in.w[i];
+      W += in.w[i];
+    }
+    for (double &f : f0k) f = f > 0.0 ? std::log(f / W) : -19.0;
+    Fk.assign(static_cast<std::size_t>(n) * K, 0.0);
+    for (int k = 0; k < K; ++k) {
+      for (int i : tr) Fk[static_cast<std::size_t>(k) * n + i] = f0k[k];
+      for (int i : ev) Fk[static_cast<std::size_t>(k) * n + i] = f0k[k];
+    }
+    std::vector<BstMdl> per(static_cast<std::size_t>(K));
+    for (BstMdl &b : per) b.off.push_back(0);
+    std::vector<double> P(static_cast<std::size_t>(n) * K);
+    for (int t = 0; t < in.ntree; ++t) {
+      if (kutil::stop(static_cast<double>(N) * in.p * (in.nsplit + 1) * K)) return CLAB_EINTR;
+      kutil::rng g(str + static_cast<std::uint64_t>(t));
+      bagof(tr, m, g);
+      for (int i : idx) {
+        for (int k = 0; k < K; ++k) {
+          P[static_cast<std::size_t>(k) * n + i] = std::exp(-nlp(Fk.data(), K, n, i, k));
         }
-        keep->cs.insert(keep->cs.end(), one.cs.begin(), one.cs.end());
-        keep->off.push_back(base + static_cast<int>(one.var.size()));
+      }
+      for (int k = 0; k < K; ++k) {
+        for (int i : idx) r[i] = (static_cast<int>(in.y[i]) == k ? 1.0 : 0.0) - P[static_cast<std::size_t>(k) * n + i];
+        grow(infl);
+        double *f = Fk.data() + static_cast<std::size_t>(k) * n;
+        for (int i : tr) f[i] += one.val[leaf(in.x, in.n, i)];
+        for (int i : ev) f[i] += one.val[leaf(in.x, in.n, i)];
+        if (keep) keepone(&per[k]);
+      }
+      if (dtr) {
+        double a = 0.0;
+        for (int i : tr) a += in.w[i] * nlp(Fk.data(), K, n, i, static_cast<int>(in.y[i]));
+        (*dtr)[t] += a;
+      }
+      if (dev) {
+        double a = 0.0;
+        for (int i : ev) a += in.w[i] * nlp(Fk.data(), K, n, i, static_cast<int>(in.y[i]));
+        (*dev)[t] += a;
+      }
+    }
+    if (keep) {
+      *keep = BstMdl();
+      keep->off.push_back(0);
+      for (const BstMdl &b : per) {
+        const int base = keep->off.back(), cb = static_cast<int>(keep->cs.size());
+        for (std::size_t q = 0; q < b.var.size(); ++q) {
+          keep->var.push_back(b.var[q]);
+          keep->cut.push_back(b.cut[q]);
+          keep->cat.push_back(b.cat[q] < 0 ? -1 : b.cat[q] + cb);
+          keep->lft.push_back(b.lft[q] < 0 ? -1 : b.lft[q] + base);
+          keep->rgt.push_back(b.rgt[q] < 0 ? -1 : b.rgt[q] + base);
+          keep->val.push_back(b.val[q]);
+        }
+        keep->cs.insert(keep->cs.end(), b.cs.begin(), b.cs.end());
+        for (std::size_t t = 1; t < b.off.size(); ++t) keep->off.push_back(base + b.off[t]);
       }
     }
     return CLAB_OK;
@@ -326,10 +423,13 @@ double bstloss(int dist, double alpha, const double *y, const double *w, const d
 }
 
 int sgbst(const BstIn &in, BstOut &o) {
-  if (in.n < 2 || in.p < 1 || in.dist < 0 || in.dist > 5 || in.ntree < 1 || in.nsplit < 1 || in.minnode < 1 ||
+  if (in.n < 2 || in.p < 1 || in.dist < 0 || in.dist > 6 || (in.dist == 6 && in.K < 2) || in.ntree < 1 || in.nsplit < 1 || in.minnode < 1 ||
       in.maxcat < 2 || in.maxcat > 15 || !(in.shr > 0.0) || !(in.bag > 0.0 && in.bag <= 1.0) ||
       !(in.alpha > 0.0 && in.alpha < 1.0) || in.nf < 0 || in.nf == 1) {
     return CLAB_EARG;
+  }
+  for (int i = 0; in.dist == 6 && i < in.n; ++i) {
+    if (!(in.y[i] >= 0 && in.y[i] < in.K && in.y[i] == std::floor(in.y[i]))) return CLAB_EARG;
   }
   Cod cd;
   const int rc = code(in.x, in.n, in.p, in.ncat, 256, cd);
@@ -351,7 +451,9 @@ int sgbst(const BstIn &in, BstOut &o) {
       }
       if (tr.empty() || ev.empty()) return CLAB_EARG;
       double f0 = 0.0;
-      const int e = R.run(tr, ev, base + (static_cast<std::uint64_t>(k + 1) << 40), f0, nullptr, &num, nullptr, nullptr);
+      const std::uint64_t sk = base + (static_cast<std::uint64_t>(k + 1) << 40);
+      const int e = in.dist == 6 ? R.runm(tr, ev, sk, nullptr, &num, nullptr, nullptr)
+                                 : R.run(tr, ev, sk, f0, nullptr, &num, nullptr, nullptr);
       if (e != CLAB_OK) return e;
     }
     o.cv.resize(num.size());
@@ -370,10 +472,12 @@ int sgbst(const BstIn &in, BstOut &o) {
   if (tr.empty()) return CLAB_EARG;
   o.dev.assign(static_cast<std::size_t>(in.ntree), 0.0);
   o.infl.assign(static_cast<std::size_t>(in.p), 0.0);
-  const int e = R.run(tr, ev, base, o.f0, &o.dev, nullptr, &o.m, &o.infl);
+  const int e = in.dist == 6 ? R.runm(tr, ev, base, &o.dev, nullptr, &o.m, &o.infl)
+                             : R.run(tr, ev, base, o.f0, &o.dev, nullptr, &o.m, &o.infl);
   if (e != CLAB_OK) return e;
   for (double &d : o.dev) d /= W;
-  o.fit = R.F;
+  o.fit = in.dist == 6 ? R.Fk : R.F;
+  if (in.dist == 6) o.f0k = R.f0k;
   return CLAB_OK;
 }
 

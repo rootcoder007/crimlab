@@ -153,23 +153,50 @@ inline void nocat(Val &m, int p) {
 bool cartr(Ctx &c, Val &out) {
   int n = 0, p = 0, nt = 0;
   std::vector<double> xv, tv, w;
-  CK(lmat(c, c["x"], "x", n, p, xv));
+  int sur = 0;
+  CK(wholed(c, "sur", 0, 0, sur));
+  if (sur > 100) return c.fail("`sur` must be at most 100.");
+  CK(lmat(c, c["x"], "x", n, p, xv, sur > 0));
   if (n < 2) return c.fail("`x` must be a numeric matrix or a data frame with at least two rows and one column.");
   CK(jlrn::wts(c, n, w));
+  // with surrogates, a row with a missing y is dropped (weight 0), its value
+  // replaced by one present; R says so in a message, the bridge in the
+  // result's warnings
+  Val yin = c["y"];
+  if (sur > 0 && yin.t == Val::ARR && yin.a.size() == sat<std::size_t>(n)) {
+    auto miss = [](const Val &e) { return e.t == Val::NUL || (e.t == Val::NUM && std::isnan(e.n)); };
+    const Val *fill1 = nullptr;
+    for (const Val &e : yin.a) {
+      if (!miss(e) && !fill1) fill1 = &e;
+    }
+    const Val f1v = fill1 ? *fill1 : Val();
+    int nd = 0;
+    for (int i = 0; fill1 && i < n; ++i) {
+      if (!miss(yin.a[sat<std::size_t>(i)])) continue;
+      yin.a[sat<std::size_t>(i)] = f1v;
+      w[sat<std::size_t>(i)] = 0.0;
+      ++nd;
+    }
+    if (nd > 0) {
+      char wb[96];
+      std::snprintf(wb, sizeof wb, "cartr: %d row(s) with a missing `y` dropped", nd);
+      c.warn.push_back(wb);
+    }
+  }
   Dv yd;
-  const bool reg = readd(c["y"], yd) == NUM;
+  const bool reg = readd(yin, yd) == NUM;
   std::vector<int> k;
   std::vector<std::string> lev;
   int K = 0;
   std::vector<double> prior, loss;
   if (reg) {
-    CK(num(c, c["y"], "y", yd, n));
+    CK(num(c, yin, "y", yd, n));
     bool diff = false;
     for (int i = 0; i < n; ++i) diff = diff || (w[i] > 0.0 && yd[i] != yd[0]);
     if (!diff) return c.fail("`y` is constant.");
     if (c.has("prior") || c.has("loss")) return c.fail("`prior` and `loss` are for classes, not for a numeric `y`.");
   } else {
-    CK(jlrn::cls(c, c["y"], n, k, lev));
+    CK(jlrn::cls(c, yin, n, k, lev));
     K = sat<int>(lev.size());
     std::vector<double> nk(sat<std::size_t>(K), 0.0);
     double W = 0.0;
@@ -242,9 +269,10 @@ bool cartr(Ctx &c, Val &out) {
     if (nf) f1.push_back(fd[i]);
   }
   std::vector<int> nc(sat<std::size_t>(p), 0);
-  const lrx::CartIn in = {x1.data(), m, p, nc.data(), reg ? 1 : 0, K, reg ? nullptr : k1.data(),
-                          reg ? y1.data() : nullptr, w1.data(), reg ? nullptr : prior.data(),
-                          reg ? nullptr : loss.data(), crit, ms, mb, md, mc, cp[0], nf, nf ? f1.data() : nullptr};
+  lrx::CartIn in = {x1.data(), m, p, nc.data(), reg ? 1 : 0, K, reg ? nullptr : k1.data(),
+                    reg ? y1.data() : nullptr, w1.data(), reg ? nullptr : prior.data(),
+                    reg ? nullptr : loss.data(), crit, ms, mb, md, mc, cp[0], nf, nf ? f1.data() : nullptr};
+  in.sur = sur;
   lrx::CartOut o;
   CK(kchk(c, lrx::cart(in, o)));
   // the subtree chosen: the last row of the table, or by xerr
@@ -358,6 +386,18 @@ bool cartr(Ctx &c, Val &out) {
   put(mo, "wt", vauto(o.wt));
   put(mo, "risk", vauto(o.risk));
   put(mo, "gain", vauto(gz));
+  if (sur > 0) {
+    // the surrogate splits (src/lrn.h, CartOut), indices from 0
+    auto ivs = [](const std::vector<int> &v) { return vnums(std::vector<double>(v.begin(), v.end())); };
+    put(mo, "soff", ivs(o.soff));
+    put(mo, "svar", ivs(o.svar));
+    put(mo, "scut", vnums(o.scut));
+    put(mo, "sdir", ivs(o.sdir));
+    put(mo, "sagr", vnums(o.sagr));
+    put(mo, "maj", ivs(o.maj));
+    put(mo, "scat", ivs(o.scat));
+    put(mo, "scs", ivs(o.scs));
+  }
   if (!reg) {
     std::vector<double> pm(sat<std::size_t>(nn) * K);
     for (int i = 0; i < nn; ++i) {
@@ -523,14 +563,30 @@ bool sgbst(Ctx &c, Val &out) {
   std::vector<double> xv, tv, w;
   CK(lmat(c, c["x"], "x", n, p, xv));
   if (n < 2) return c.fail("`x` must be a numeric matrix or a data frame with at least two rows and one column.");
-  static const char *const fm[] = {"binomial", "gaussian", "poisson", "laplace", "quantile", "adaboost"};
+  static const char *const fm[] = {"binomial", "gaussian", "poisson", "laplace", "quantile", "adaboost", "multinom"};
   int f = 0;
-  CK(pickd(c, "fam", fm, 6, 0, f));
+  CK(pickd(c, "fam", fm, 7, 0, f));
   const int d = f == 0 ? 1 : (f == 1 ? 0 : f);
   CK(jlrn::wts(c, n, w));
   std::vector<double> y(sat<std::size_t>(n));
   std::vector<std::string> lev;
-  if (d == 1 || d == 5) {
+  int K = 0;
+  if (d == 6) {
+    // several classes: the codes 0..K-1, two of them with positive weight
+    std::vector<int> k;
+    CK(jlrn::cls(c, c["y"], n, k, lev));
+    K = sat<int>(lev.size());
+    std::vector<char> seen(sat<std::size_t>(K), 0);
+    int ns2 = 0;
+    for (int i = 0; i < n; ++i) {
+      y[i] = k[i];
+      if (w[i] > 0.0 && !seen[sat<std::size_t>(k[i])]) {
+        seen[sat<std::size_t>(k[i])] = 1;
+        ++ns2;
+      }
+    }
+    if (ns2 < 2) return c.fail("two classes of `y` need a row of positive weight.");
+  } else if (d == 1 || d == 5) {
     std::vector<int> k;
     CK(jlrn::cls(c, c["y"], n, k, lev));
     if (lev.size() != 2) return c.fail("`y` must have two classes for `fam = \"%s\"`.", fm[f]);
@@ -593,6 +649,7 @@ bool sgbst(Ctx &c, Val &out) {
       for (double q : ns.v) {
         lrx::BstIn in = {xv.data(), n, p, nc.data(), d, al, y.data(), w.data(), ntr, sat<int>(q), mn, 10, s, bag, sd, nf,
                          fd.data()};
+        in.K = K;
         lrx::BstOut o;
         CK(kchk(c, lrx::sgbst(in, o)));
         int m = 0;
@@ -617,13 +674,30 @@ bool sgbst(Ctx &c, Val &out) {
     put(cvt, "ntree", vnums(gm));
     put(cvt, "err", vnums(ge));
   }
-  const lrx::BstIn in = {xv.data(), n, p, nc.data(), d, al, y.data(), w.data(), mbest, nsp, mn, 10, shr, bag, sd, 0,
-                         nullptr};
+  lrx::BstIn in = {xv.data(), n, p, nc.data(), d, al, y.data(), w.data(), mbest, nsp, mn, 10, shr, bag, sd, 0,
+                   nullptr};
+  in.K = K;
   lrx::BstOut o;
   CK(kchk(c, lrx::sgbst(in, o)));
-  std::vector<double> pf(sat<std::size_t>(nt));
-  lrx::bstrun(tv.data(), nt, nc.data(), o.f0, mbest, o.m.off.data(), o.m.var.data(), o.m.cut.data(), o.m.cat.data(),
-              o.m.cs.data(), o.m.lft.data(), o.m.rgt.data(), o.m.val.data(), pf.data());
+  std::vector<double> pf(sat<std::size_t>(nt) * sat<std::size_t>(d == 6 ? K : 1));
+  for (int k = 0; k < (d == 6 ? K : 1); ++k) {
+    // fam multinom: the trees class by class (src/lrn.h)
+    lrx::bstrun(tv.data(), nt, nc.data(), d == 6 ? o.f0k[sat<std::size_t>(k)] : o.f0, mbest,
+                o.m.off.data() + sat<std::size_t>(k) * sat<std::size_t>(mbest), o.m.var.data(), o.m.cut.data(),
+                o.m.cat.data(), o.m.cs.data(), o.m.lft.data(), o.m.rgt.data(), o.m.val.data(),
+                pf.data() + sat<std::size_t>(k) * sat<std::size_t>(nt));
+  }
+  for (int i = 0; d == 6 && i < nt; ++i) {
+    // the softmax of the K links
+    double mx = -HUGE_VAL, sm = 0.0;
+    for (int k = 0; k < K; ++k) mx = std::fmax(mx, pf[sat<std::size_t>(k) * sat<std::size_t>(nt) + sat<std::size_t>(i)]);
+    for (int k = 0; k < K; ++k) {
+      double &e = pf[sat<std::size_t>(k) * sat<std::size_t>(nt) + sat<std::size_t>(i)];
+      e = std::exp(e - mx);
+      sm += e;
+    }
+    for (int k = 0; k < K; ++k) pf[sat<std::size_t>(k) * sat<std::size_t>(nt) + sat<std::size_t>(i)] /= sm;
+  }
   for (double &e : pf) {
     if (d == 1) e = 1.0 / (1.0 + std::exp(-e));
     else if (d == 2) e = std::exp(e);
@@ -635,9 +709,9 @@ bool sgbst(Ctx &c, Val &out) {
     for (double &e : o.infl) e = 100.0 * e / s;
   }
   out = vobj();
-  put(out, "f0", vnum(o.f0));
-  put(out, "fit", vauto(o.fit));
-  put(out, "pred", vauto(pf));
+  put(out, "f0", d == 6 ? vauto(o.f0k) : vnum(o.f0));
+  put(out, "fit", d == 6 ? vmat(o.fit, n, K) : vauto(o.fit));
+  put(out, "pred", d == 6 ? vmat(pf, nt, K) : vauto(pf));
   put(out, "dev", vauto(o.dev));
   put(out, "cvtab", nf ? cvt : Val());
   put(out, "cvpath", nf ? vmat(cvp, ntr, sat<int>(cvp.size() / sat<std::size_t>(ntr))) : Val());
@@ -651,7 +725,7 @@ bool sgbst(Ctx &c, Val &out) {
   jlrn::nocat(md, p);
   put(md, "fam", vstr(fm[f]));
   put(md, "lev", vstrs(lev));
-  put(md, "f0", vnum(o.f0));
+  put(md, "f0", d == 6 ? vauto(o.f0k) : vnum(o.f0));
   put(md, "ntree", vnum(mbest));
   put(md, "off", jlrn::ivs(o.m.off));
   put(md, "var", jlrn::ivs(o.m.var));
@@ -920,8 +994,15 @@ bool bartfx(Ctx &c, Val &out) {
   CK(jlrn::seedd(c, sd));
   const bool hx = c.has("newx");
   if (hx) CK(jlrn::newx(c, p, xv, n, tv, nt));
-  const lrx::BartIn in = {xv.data(), n, p, y.data(), w.data(), f, ntr, nd, nsk, ncut, bs[0], pw[0], kk[0], nu[0], q[0],
-                          sg, sd, hx ? tv.data() : nullptr, hx ? nt : 0};
+  static const char *const mvs[] = {"bd", "all"};
+  int mv = 0;
+  CK(pickd(c, "moves", mvs, 2, 0, mv));
+  lrx::BartIn in = {xv.data(), n, p, y.data(), w.data(), f, ntr, nd, nsk, ncut, bs[0], pw[0], kk[0], nu[0], q[0],
+                    sg, sd, hx ? tv.data() : nullptr, hx ? nt : 0};
+  if (mv == 1) {
+    in.pchg = 0.4;
+    in.pswp = 0.1;
+  }
   lrx::BartOut o;
   CK(kchk(c, lrx::bartfx(in, o)));
   out = vobj();
@@ -930,5 +1011,22 @@ bool bartfx(Ctx &c, Val &out) {
   put(out, "sigma", f == 0 ? vauto(o.sig) : Val());
   put(out, "acc", vnum(static_cast<double>(o.acc) / (static_cast<double>(ntr) * (nd + nsk))));
   put(out, "off", vnum(o.off));
+  put(out, "moves", vstr(mvs[mv]));
+  {
+    // the splits on each column per kept draw and the inclusion proportions
+    std::vector<double> vc(o.vcnt.size()), vp(sat<std::size_t>(p), 0.0);
+    for (int d = 0; d < nd; ++d) {
+      double s = 0.0;
+      for (int j = 0; j < p; ++j) s += o.vcnt[sat<std::size_t>(d) * p + j];
+      for (int j = 0; j < p; ++j) {
+        const double v = o.vcnt[sat<std::size_t>(d) * p + j];
+        vc[sat<std::size_t>(j) * nd + d] = v;
+        vp[j] += v / (s > 0.0 ? s : 1.0);
+      }
+    }
+    for (double &v : vp) v /= nd;
+    put(out, "varcount", vmat(vc, nd, p));
+    put(out, "vip", vauto(vp));
+  }
   return true;
 }

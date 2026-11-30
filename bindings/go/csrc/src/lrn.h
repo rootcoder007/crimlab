@@ -48,8 +48,9 @@ struct Cod {
     return m < q[b] ? m : q[a];
   }
 };
-// CLAB_EDOM for a categorical value outside 0..L-1.
-int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o);
+// CLAB_EDOM for a categorical value outside 0..L-1. na: a missing value
+// (NaN) is allowed and coded -1, which best1() leaves out.
+int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o, bool na = false);
 
 // What a split is judged on. crit 0: Gini, 1: entropy (K classes, cls the
 // class of each row); 2: the sum of squares of y. wt: the weight of each
@@ -91,7 +92,9 @@ struct Spl {
 // The best split of the rows idx[lo..hi) on column j, each child holding
 // at least minb rows, kept in sp when its gain passes sp.gain by more than
 // tol (so of equal splits the first found stays). s, cnt: the sums and the
-// rows of the node.
+// rows of the node. Rows missing column j (code -1) are left out: the gain
+// is then that of the rows observed, times their share of the node's
+// weight, and minb counts the rows observed (rpart's rule).
 void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
            int minb, const double *s, int cnt, double tol, Spl &sp, Wk &w);
 // idx[lo..hi) with the rows that go left first, in their order; returns
@@ -127,6 +130,7 @@ struct CartIn {
   double cp;
   int nf;               // folds (0: no cross-validation)
   const int *fold;      // the fold of each row, 0..nf-1
+  int sur = 0;          // the most surrogate splits kept per split (0: none)
 };
 struct CartOut {
   // the nodes in depth-first order, the left child of node i at i + 1
@@ -135,8 +139,21 @@ struct CartOut {
   // the table of nested subtrees
   std::vector<double> cp, rel, xerr, xstd;
   std::vector<int> nsplit;
+  // with sur > 0: the surrogate splits of node i at soff[i]..soff[i + 1)
+  // (numeric columns, scat -1: x <= scut goes left when sdir is 1, x > scut
+  // when 0; categorical columns: level c goes as scs[scat[q] + c] says, 1
+  // left, 0 right, -1 a level the node did not hold: the next surrogate),
+  // best agreement first (sagr: the share of the node's weight sent as the
+  // primary split sends it); maj 1 when the left child holds at least half
+  std::vector<int> soff, svar, sdir, maj, scat, scs;
+  std::vector<double> scut, sagr;
 };
 int cart(const CartIn &in, CartOut &o);
+// cartrun() where a missing value (NaN) of a split's column sends the row
+// by the first surrogate whose column is not missing, else the majority way
+void cartruns(const double *x, int n, const int *ncat, int nn, const int *var, const double *cut, const int *cat,
+              const int *cs, const int *rgt, const double *cmpl, double cp, const int *soff, const int *svar,
+              const double *scut, const int *sdir, const int *maj, const int *scat, const int *scs, int *node);
 // The node each row of x (n rows) reaches in the subtree kept at
 // complexity cp (a node is split further while its cmpl > cp).
 void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,
@@ -174,6 +191,7 @@ struct RfOut {
   std::vector<double> pvote;  // nt x K
   std::vector<double> imp;    // p x (K + 1)
   RfMdl m;
+  std::vector<int> inb;       // with keep, n x ntree: the draws of each row in each tree's bag
 };
 int rfcls(const RfIn &in, RfOut &o);
 // The vote shares (n x K, column-major) of a stored forest at n rows.
@@ -197,6 +215,9 @@ struct BstIn {
   unsigned int seed;
   int nf;           // folds (0: none)
   const int *fold;  // the fold of each row, 0..nf-1
+  // dist 6, multinomial (Friedman 2001, algorithm 6): y the class codes
+  // 0..K-1; each round grows K trees on y_k - p_k, softmax p
+  int K = 0;
 };
 // A stored ensemble: tree t at nodes off[t]..off[t + 1); lft, rgt the
 // children (-1 at a leaf); val the leaf value times the shrinkage.
@@ -211,7 +232,8 @@ struct BstOut {
   std::vector<double> cv;    // ntree: mean loss of each fold's rows under the
                              // trees grown without them (nf > 0)
   std::vector<double> infl;  // p: the summed gains of the splits on a column
-  BstMdl m;
+  BstMdl m;                  // dist 6: K x ntree trees, class by class
+  std::vector<double> f0k;   // dist 6: the K starting values; fit is then n x K
 };
 // nf > 0: the cross-validated path only (o.cv); nf 0: the fit on all rows
 int sgbst(const BstIn &in, BstOut &o);
@@ -233,6 +255,11 @@ struct SvmIn {
   const double *c;
   double gamma, eps;
   int maxit;
+  // the kernel: 0 radial, 1 linear u'v, 2 polynomial (gamma u'v + coef0)^degree,
+  // 3 sigmoid tanh(gamma u'v + coef0)
+  int kern = 0;
+  double coef0 = 0.0;
+  int degree = 3;
 };
 struct SvmOut {
   double rho = 0.0, obj = 0.0;
@@ -245,6 +272,9 @@ int svmfit(const SvmIn &in, SvmOut &o);
 // sum_q coef_q K(x_sv[q], z_k) - rho at the nz rows of z
 void svmrun(const double *x, int n, int p, const int *sv, int ns, const double *coef, double rho, double gamma,
             const double *z, int nz, double *dec);
+// svmrun() for any kernel of SvmIn (kern, gamma, coef0, degree)
+void svmrunk(const double *x, int n, int p, const int *sv, int ns, const double *coef, double rho, int kern,
+             double gamma, double coef0, int degree, const double *z, int nz, double *dec);
 
 // mlpfit(): one hidden layer of h logistic units; ent 1: logistic output
 // and entropy, 0: linear output and squares; w0 the starting weights
@@ -263,6 +293,14 @@ struct MlpOut {
   int iter = 0, conv = 0;
 };
 int mlpfit(const MlpIn &in, MlpOut &o);
+// The BFGS of R's optim() (vmmin), used by mlpfit() and dnnfit(): fg(b, g, ctx)
+// returns the objective at b and, when g is not null, writes its gradient;
+// b (n0 values) is overwritten with the minimum, fv its value, it the
+// gradients evaluated (0 when maxit is 0); work, one evaluation's work for
+// kutil::stop. CLAB_OK, CLAB_EDOM (not finite at the start) or CLAB_EINTR.
+using Fg = double (*)(const double *b, double *g, void *ctx);
+int vmmin(int n0, double *b, Fg fg, void *ctx, int maxit, double abstol, double reltol, double work, double &fv,
+          int &it);
 void mlprun(int p, int h, int ent, const double *w, const double *z, int nz, double *f);
 
 // bartfx(): Bayesian additive regression trees; bin 1: y is 0/1 (probit).
@@ -275,9 +313,13 @@ struct BartIn {
   unsigned int seed;
   const double *xt;
   int nt;
+  // the probabilities of a change and of a swap proposal (Chipman, George
+  // and McCulloch 1998); birth or death otherwise. 0, 0: birth and death only
+  double pchg = 0.0, pswp = 0.0;
 };
 struct BartOut {
   std::vector<double> ftr, fte, sig;  // draws: ndpost x n, ndpost x nt (row by row), ndpost
+  std::vector<double> vcnt;           // ndpost x p (row by row): the splits on each column in a kept draw
   double off = 0.0;
   long acc = 0;
 };

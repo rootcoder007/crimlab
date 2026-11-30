@@ -145,6 +145,13 @@ int forest(const double *x, int n, int p, const double *y, const int *tr,
         bag[r] = s;
       }
     }
+    // the bag kept: the draws of each row of x (honest: into the half
+    // that sets the leaf means)
+    if (f.inb != nullptr) {
+      int *ib = f.inb + static_cast<std::int64_t>(t) * n;
+      for (int i = 0; i < n; ++i) ib[i] = f.hon ? 0 : cnt[i];
+      for (int k = mg; f.hon && k < m; ++k) ++ib[bag[k]];
+    }
     // grow: a node is the range [lo, hi) of bag, kept on a stack
     int nn = 1, sp = 0;
     node[0].l = 0;

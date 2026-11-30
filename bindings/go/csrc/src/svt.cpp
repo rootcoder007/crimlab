@@ -741,6 +741,7 @@ bool k_cmdsf(const Node &a, Node &out, std::string &err) {
   out.add("stress", num(de > 0 ? std::sqrt(nu / de) : 0.0));
   out.add("fit", num(ta > 0 ? ps / ta : 0.0));
   out.add("B", mnode(B));
+  out.add("ev", vec(ev));  // every eigenvalue of B, the negative ones too
   return true;
 }
 
@@ -825,6 +826,7 @@ Sm smacof(const Mat &D, Mat W, Mat X, int mi, double tol) {
 }  // namespace
 
 bool k_smacf(const Node &a, Node &out, std::string &err) {
+  if (smxwant(a)) return smacx(a, out, err);
   Mat D, W, X;
   int nd, mi;
   double tol;
@@ -1122,6 +1124,7 @@ bool k_mlsmu(const Node &a, Node &out, std::string &err) {
 }
 
 bool k_smunf(const Node &a, Node &out, std::string &err) {
+  if (smuxwant(a)) return smunfx(a, out, err);
   Mat D;
   int nd, mi;
   double tol;

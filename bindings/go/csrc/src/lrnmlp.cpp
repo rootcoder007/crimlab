@@ -39,6 +39,7 @@ struct Net {
     return in.ent ? lgs(o) : o;
   }
   // the objective, and its gradient into g when g is not null
+  static double cfg(const double *w, double *g, void *c) { return static_cast<Net *>(c)->fg(w, g); }
   double fg(const double *w, double *g) {
     const int p = in.p, h = in.h, nw = h * (p + 2) + 1;
     double f = 0.0;
@@ -76,24 +77,23 @@ struct Net {
 
 }  // namespace
 
-int mlpfit(const MlpIn &in, MlpOut &o) {
-  const int n0 = in.h * (in.p + 2) + 1;
-  if (in.n < 1 || in.p < 1 || in.h < 1 || !(in.decay >= 0.0) || in.maxit < 0) return CLAB_EARG;
-  Net net(in);
-  std::vector<double> b(in.w0, in.w0 + n0), g(static_cast<std::size_t>(n0)), t(g), X(g), c(g);
+// vmmin of R (src/appl/optim.c): BFGS from b (n0 values, overwritten with
+// the minimum), every parameter free, as optim(method = "BFGS") runs it
+int vmmin(int n0, double *b, Fg fg, void *ctx, int maxit, double abstol, double reltol, double work, double &fv,
+          int &it) {
+  std::vector<double> g(static_cast<std::size_t>(n0)), t(g), X(g), c(g);
   std::vector<double> B(static_cast<std::size_t>(n0) * n0);
-  // vmmin of R (src/appl/optim.c), every parameter free
   const double stepredn = 0.2, acctol = 0.0001, reltest = 10.0;
-  double f = net.fg(b.data(), nullptr);
+  double f = fg(b, nullptr, ctx);
   if (!std::isfinite(f)) return CLAB_EDOM;
   double fmin = f;
   int fc = 1, gc = 1, iter = 0, count = 0, ilast = 0;
-  net.fg(b.data(), g.data());
-  if (in.maxit > 0) {
+  fg(b, g.data(), ctx);
+  if (maxit > 0) {
     ++iter;
     ilast = gc;
     do {
-      if (kutil::stop(static_cast<double>(in.n) * n0)) return CLAB_EINTR;
+      if (kutil::stop(work)) return CLAB_EINTR;
       if (ilast == gc) {
         for (int i = 0; i < n0; ++i) {
           for (int j = 0; j < i; ++j) B[static_cast<std::size_t>(i) * n0 + j] = 0.0;
@@ -122,20 +122,20 @@ int mlpfit(const MlpIn &in, MlpOut &o) {
             if (reltest + X[i] == reltest + b[i]) ++count;
           }
           if (count < n0) {
-            f = net.fg(b.data(), nullptr);
+            f = fg(b, nullptr, ctx);
             ++fc;
             acc = std::isfinite(f) && (f <= fmin + gp * sl * acctol);
             if (!acc) sl *= stepredn;
           }
         } while (!(count == n0 || acc));
-        const bool enough = (f > in.abstol) && std::fabs(f - fmin) > in.reltol * (std::fabs(fmin) + in.reltol);
+        const bool enough = (f > abstol) && std::fabs(f - fmin) > reltol * (std::fabs(fmin) + reltol);
         if (!enough) {
           count = n0;
           fmin = f;
         }
         if (count < n0) {
           fmin = f;
-          net.fg(b.data(), g.data());
+          fg(b, g.data(), ctx);
           ++gc;
           ++iter;
           double D1 = 0.0;
@@ -171,10 +171,26 @@ int mlpfit(const MlpIn &in, MlpOut &o) {
         if (ilast == gc) count = n0;
         else ilast = gc;
       }
-      if (iter >= in.maxit) break;
+      if (iter >= maxit) break;
       if (gc - ilast > 2 * n0) ilast = gc;
     } while (count != n0 || ilast != gc);
   }
+  fv = fmin;
+  it = iter;
+  (void)fc;
+  return CLAB_OK;
+}
+
+int mlpfit(const MlpIn &in, MlpOut &o) {
+  const int n0 = in.h * (in.p + 2) + 1;
+  if (in.n < 1 || in.p < 1 || in.h < 1 || !(in.decay >= 0.0) || in.maxit < 0) return CLAB_EARG;
+  Net net(in);
+  std::vector<double> b(in.w0, in.w0 + n0);
+  double fmin = 0.0;
+  int iter = 0;
+  const int rc = vmmin(n0, b.data(), &Net::cfg, &net, in.maxit, in.abstol, in.reltol, static_cast<double>(in.n) * n0,
+                       fmin, iter);
+  if (rc != CLAB_OK) return rc;
   o = MlpOut();
   o.wts = b;
   o.value = fmin;
@@ -182,7 +198,6 @@ int mlpfit(const MlpIn &in, MlpOut &o) {
   o.conv = in.maxit == 0 || iter < in.maxit;  // maxit 0: no iteration was asked
   o.fit.resize(static_cast<std::size_t>(in.n));
   mlprun(in.p, in.h, in.ent, b.data(), in.x, in.n, o.fit.data());
-  (void)fc;
   return CLAB_OK;
 }
 
