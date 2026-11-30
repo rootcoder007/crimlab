@@ -66,8 +66,13 @@ can shift the allele frequencies slightly. Markers are taken as
 independent (no linkage); the alleles not listed in \code{freq} at a marker
 are taken together as one more allele (under \code{"equal"}, one more
 allele to mutate to), which leaves the ratio unchanged without
-mutation; under \code{"step"} the frequencies must sum to 1. Frequencies
-summing to within 1e-6 of 1 are divided by their sum.
+mutation. At each marker a sum of the frequencies above
+\eqn{1 + 10^{-9}}{1 + 1e-9} is refused. Under \code{"step"} a sum below
+\eqn{1 - 10^{-6}}{1 - 1e-6} is refused and the frequencies are divided
+by their sum. Under \code{"none"} and \code{"equal"} a sum \eqn{s < 1 - 10^{-9}}{s
+< 1 - 1e-9} gets the rest \eqn{1 - s} as one more allele, however small
+(so it adds an allele to mutate to under \code{"equal"}), and a sum within
+\eqn{10^{-9}}{1e-9} of 1 is divided by its sum.
 
 The sum over the untyped people is exact: the alleles each person
 received from the father and from the mother are eliminated one at a
