@@ -1745,6 +1745,10 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' @param method `"am"`, `"blackbox"` or `"blackbox_t"`.
 #' @param nboot The replicates; `nboot` times the positions (rows and
 #'   columns of `Z`) must be at most 67108864 (2^26).
+#' @param align `TRUE` (the default) to align each replicate as above;
+#'   `FALSE` summarises the replicates as they come, as before 0.1.0 and as
+#'   rmorie's nonparametric bootstrap does (a dimension whose sign or scale
+#'   changes between replicates then inflates `se`).
 #' @inheritParams bamscl
 #' @return A list of class `scboot`: `se`, `mean`, `lo`, `hi` (2.5% and
 #'   97.5%), `est` (the full-data positions), `elo`, `ehi` (the 95% region
@@ -1767,8 +1771,9 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' scboot(Z, nboot = 10)$se
 #' @family scaling
 #' @export
-scboot <- function(Z, method = "am", nboot = 200, seed = 42) {
-  .sv("scboot", list(Z = Z, method = method, nboot = nboot, seed = seed))
+scboot <- function(Z, method = "am", nboot = 200, seed = 42, align = TRUE) {
+  .sv("scboot", list(Z = Z, method = method, nboot = nboot, seed = seed,
+                     align = align))
 }
 
 #' Wordfish: positions from word counts

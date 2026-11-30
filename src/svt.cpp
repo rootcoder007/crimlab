@@ -2297,6 +2297,8 @@ bool k_scboot(const Node &a, Node &out, std::string &err) {
     return false;
   }
   const std::string &me = mt->s[0];
+  bool al = true;
+  if (!getb(a, "align", al, err)) return false;
   const int n = Z.r;
   if (!cap(static_cast<double>(nb) * (n + Z.c), kutil::maxcell, "`nboot` times the positions", err)) return false;
   // one replicate's positions; the full-data fit is the reference each
@@ -2346,7 +2348,9 @@ bool k_scboot(const Node &a, Node &out, std::string &err) {
     }
     const double tt = ip.val() < 0 ? -1.0 : 1.0;
     const double sc = yy.val() > 0 ? std::fabs(ip.val()) / yy.val() : 1.0;
-    for (double &e : th) e = sc * tt * (e - tm) + rm;
+    if (al) {
+      for (double &e : th) e = sc * tt * (e - tm) + rm;
+    }
     bs.push_back(th);
   }
   const std::size_t p = bs[0].size();
