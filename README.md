@@ -138,7 +138,8 @@ person, case, incident, transaction or interview):
   safety evaluation (`trfx()`, `trfgr()`, `crtrt()`, `ebsafe()`), with a
   reader for the Ontario Ministry of Transportation's traffic volumes
   (`mtord()`). `erlcyc()` reproduces Green, Kolesar and Soares (2001) on
-  cyclic demand.
+  cyclic demand. Staffing can be checked by simulation when call lengths
+  are not exponential (`qdes()`, `erlisa(eval = "sim")`).
 * Hot spots: the Short-D'Orsogna-Brantingham model of repeat burglary,
   simulated as agents or as its continuum limit (`sdbsim()`), and the
   threshold at which hot spots form (`sdbthr()`).
