@@ -109,25 +109,24 @@ test_that("mlvlgt() maximises the exact marginal likelihood", {
   expect_equal(unname(r$vcov), solve(h), tolerance = 1e-4)
 })
 
-test_that("mlvlgt() agrees with lme4::glmer()", {
-  skip_if_not_installed("lme4")
+test_that("mlvlgt() agrees with glmer() of lme4", {
+  # glmer(nAGQ = 7) and glmer(nAGQ = 1) of lme4, stored in ref/mlvlgt.txt
+  # by dev/ref/mlvlgt.R
   d <- mlu()
-  ct <- lme4::glmerControl(optimizer = "bobyqa",
-                           optCtrl = list(rhobeg = 1e-3, rhoend = 1e-9))
+  s <- refget("mlvlgt")
+  expect_equal(c(sum(d$x), sum(d$y)), s$inp, tolerance = 1e-12,
+               info = "inputs changed")
   r <- mlvlgt(d$y, d["x"], d$g, nq = 7)
-  f <- lme4::glmer(y ~ x + (1 | g), d, binomial, nAGQ = 7, control = ct)
-  expect_equal(r$coef$est, unname(lme4::fixef(f)), tolerance = 1e-6)
-  expect_equal(r$sigma[["est"]],
-               unname(sqrt(unlist(lme4::VarCorr(f)))), tolerance = 1e-6)
-  expect_equal(r$fit[["loglik"]], as.numeric(logLik(f)), tolerance = 1e-9)
-  expect_equal(r$coef$se, unname(sqrt(diag(as.matrix(vcov(f))))),
-               tolerance = 1e-5)
-  expect_equal(r$re$mode, lme4::ranef(f)$g[, 1], tolerance = 1e-5)
+  f <- s$q7
+  expect_equal(r$coef$est, f$est, tolerance = 1e-6)
+  expect_equal(r$sigma[["est"]], f$sigma, tolerance = 1e-6)
+  expect_equal(r$fit[["loglik"]], f$ll, tolerance = 1e-9)
+  expect_equal(r$coef$se, f$se, tolerance = 1e-5)
+  expect_equal(r$re$mode, f$mode, tolerance = 1e-5)
   # Laplace
   r1 <- suppressWarnings(mlvlgt(d$y, d["x"], d$g, nq = 1))
-  f1 <- lme4::glmer(y ~ x + (1 | g), d, binomial, nAGQ = 1, control = ct)
-  expect_equal(r1$coef$est, unname(lme4::fixef(f1)), tolerance = 1e-4)
-  expect_equal(r1$fit[["loglik"]], as.numeric(logLik(f1)), tolerance = 1e-6)
+  expect_equal(r1$coef$est, s$q1$est, tolerance = 1e-4)
+  expect_equal(r1$fit[["loglik"]], s$q1$ll, tolerance = 1e-6)
   expect_equal(r1$nq, 1)
 })
 
