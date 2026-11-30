@@ -502,3 +502,89 @@ test_that("fair(): fnfp, a cut per group and the stratified bootstrap", {
   expect_error(fair(s, y, g, nboot = -1), "nboot")
   expect_error(fair(s, y, g, nboot = 1e8), "at most")
 })
+
+test_that("chmb() takes the last full validation window, as the first", {
+  # the Chumbley score written out: trim to the central 98%, detrend by
+  # lowess, the best pair of wopt-windows, then wval-windows stepped from
+  # it in both directions while a whole window fits: forward to the
+  # window flush with the end (start nr), backward to start 1
+  ref <- function(a, b, wopt, wval, coarse = 0.25, last = TRUE) {
+    dt <- function(v) {
+      n <- length(v)
+      y <- v[max(1, round(0.01 * n)):round(0.99 * n)]
+      m <- length(y)
+      y - stats::lowess(seq_len(m), y, f = coarse, iter = 3,
+                        delta = 0.01 * (m - 1))$y
+    }
+    y1 <- dt(a)
+    y2 <- dt(b)
+    w <- function(y, i, k) y[i:(i + k - 1)]
+    c1 <- length(y1) - wopt + 1
+    c2 <- length(y2) - wopt + 1
+    cc <- outer(seq_len(c1), seq_len(c2), Vectorize(function(i, j) {
+      stats::cor(w(y1, i, wopt), w(y2, j, wopt))
+    }))
+    k <- which(cc == max(cc), arr.ind = TRUE)[1, ]
+    col0 <- k[[1]]
+    r0 <- k[[2]]
+    nr <- length(y2) - wval + 1
+    nc <- length(y1) - wval + 1
+    fits <- function(r, c) if (last) r <= nr && c <= nc else r < nr && c < nc
+    wc <- function(r, c) stats::cor(w(y2, r, wval), w(y1, c, wval))
+    s <- d <- numeric(0)
+    r <- r0 + wopt - wval
+    c <- col0 + wopt - wval
+    while (fits(r + wval, c + wval)) {
+      r <- r + wval
+      c <- c + wval
+      s <- c(s, wc(r, c))
+    }
+    r <- r0
+    c <- col0
+    while (r - wval > 0 && c - wval > 0) {
+      r <- r - wval
+      c <- c - wval
+      s <- c(s, wc(r, c))
+    }
+    r <- r0 + wopt - wval
+    c <- col0
+    while (fits(r + wval, 1) && c - wval > 0) {
+      r <- r + wval
+      c <- c - wval
+      d <- c(d, wc(r, c))
+    }
+    r <- r0
+    c <- col0 + wopt - wval
+    while (r - wval > 0 && fits(1, c + wval)) {
+      r <- r - wval
+      c <- c + wval
+      d <- c(d, wc(r, c))
+    }
+    rk <- rank(c(s, d))
+    n <- length(s)
+    m <- length(d)
+    nt <- n + m
+    v <- n * m / (nt * (nt - 1)) * sum(rk^2) -
+      n * m * (nt + 1)^2 / (4 * (nt - 1))
+    c(nsame = n, ndiff = m, u = (sum(rk[seq_len(n)]) - n * (nt + 1) / 2) /
+        sqrt(v))
+  }
+  set.seed(3)
+  mk <- cumsum(rnorm(260))
+  for (len in c(141, 142, 151)) {
+    a <- mk[1:len] + rnorm(len, sd = 0.2)
+    b <- mk[31:(30 + len)] + rnorm(len, sd = 0.2)
+    r <- chmb(a, b, wopt = 30, wval = 10)
+    e <- ref(a, b, 30, 10)
+    expect_identical(unname(r[c("nsame", "ndiff")]), unname(e[1:2]))
+    expect_equal(unname(r[["u"]]), unname(e[["u"]]), tolerance = 1e-10)
+  }
+  # with 141 points the last window is flush with the end: 8 same-shift
+  # windows with it, 7 (and another u) when the forward steps stop short
+  set.seed(3)
+  mk <- cumsum(rnorm(260))
+  a <- mk[1:141] + rnorm(141, sd = 0.2)
+  b <- mk[31:171] + rnorm(141, sd = 0.2)
+  expect_identical(unname(chmb(a, b, 30, 10)[["nsame"]]), 8)
+  expect_identical(unname(ref(a, b, 30, 10, last = FALSE)[["nsame"]]), 7)
+})

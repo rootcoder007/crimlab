@@ -136,8 +136,10 @@ int clab_chmb(const double *a, int na, const double *b, int nb, int wopt,
   const int r0 = bj + 1, col0 = bi + 1;
   int ns = 0, nd = 0;
   double *sv = vals, *dv = vals + nmax;
-  // same shift: forward from the end of the best window, then backward
-  for (int r = r0 + (wopt - wval), c = col0 + (wopt - wval); r + wval < nr && c + wval < nc;) {
+  // same shift: forward from the end of the best window, then backward;
+  // a window is taken while it fits, so forward to the one flush with
+  // the end (start nr) as backward to start 1
+  for (int r = r0 + (wopt - wval), c = col0 + (wopt - wval); r + wval <= nr && c + wval <= nc;) {
     r += wval;
     c += wval;
     sv[ns++] = wcor(y2, r - 1, y1, c - 1, wval);
@@ -148,12 +150,12 @@ int clab_chmb(const double *a, int na, const double *b, int nb, int wopt,
     sv[ns++] = wcor(y2, r - 1, y1, c - 1, wval);
   }
   // different shift: along the anti-diagonal through the best pair
-  for (int r = r0 + (wopt - wval), c = col0; r + wval < nr && c - wval > 0;) {
+  for (int r = r0 + (wopt - wval), c = col0; r + wval <= nr && c - wval > 0;) {
     r += wval;
     c -= wval;
     dv[nd++] = wcor(y2, r - 1, y1, c - 1, wval);
   }
-  for (int r = r0, c = col0 + (wopt - wval); r - wval > 0 && c + wval < nc;) {
+  for (int r = r0, c = col0 + (wopt - wval); r - wval > 0 && c + wval <= nc;) {
     r -= wval;
     c += wval;
     dv[nd++] = wcor(y2, r - 1, y1, c - 1, wval);

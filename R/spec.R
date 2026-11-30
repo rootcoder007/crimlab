@@ -1038,7 +1038,11 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' trimmed and detrended by its lowess smooth, the pair of windows of
 #' `wopt` points with the largest correlation fixes the shift, and windows
 #' of `wval` points at that shift are compared with windows at other
-#' shifts by a standardised Wilcoxon rank-sum statistic.
+#' shifts by a standardised Wilcoxon rank-sum statistic. The validation
+#' windows are stepped by `wval` from the best pair in both directions
+#' while a whole window fits, so the windows flush with either end of a
+#' profile are used (before 0.1.0 the forward steps stopped one window
+#' short of the end while the backward ones reached the start).
 #'
 #' VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
 #' methods that measure the similarity of two marks from 2D and 3D images.
