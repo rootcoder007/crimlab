@@ -65,13 +65,15 @@
 #'   `"agency"`.
 #' @param place `NULL` (the nation), a state's postal abbreviation
 #'   (`"VT"`) or an agency's ORI (`"VT0090200"`, as `"agency"` lists).
-#' @param offense The offense (or bias) code, as above.
+#' @param offense The offense (or bias) code, as above. `NULL` (the
+#'   default) means `"all"` for `"arrest"` and `"hate"` and is refused
+#'   for the other groups that need a code.
 #' @param from,to The first and last years (`to` is `from` by default);
 #'   not used for `"agency"`.
 #' @param type `"counts"` (the default) or `"totals"`, for the groups that
 #'   take it.
 #' @param key The api.data.gov key; `NULL` reads `FBI_API_KEY`.
-#' @param wait The seconds to wait for the answer.
+#' @param wait The seconds to wait for the answer. Default `60`.
 #' @return A data frame: for `"agency"` a row per agency with the fields
 #'   the interface gives (`ori`, `agency_name`, `agency_type_name`,
 #'   `counties`, `is_nibrs`, `nibrs_start_date`, `latitude`, `longitude`,

@@ -85,10 +85,10 @@
 #'   trial, 0 outside it (or `TRUE`, `FALSE`), both present.
 #' @param x The names of the covariate columns (numbers) of the sampling
 #'   model; for `print()`, an object of class `gensw`.
-#' @param target `"generalize"` or `"transport"`.
-#' @param trim The bound of the scores, from 0 to below 0.5.
+#' @param target `"generalize"` or `"transport"`. Default `"generalize"`.
+#' @param trim The bound of the scores, from 0 to below 0.5. Default `0`.
 #' @param bins The bins of Tipton's index: a whole number from 1 to
-#'   10000.
+#'   10000. Default `10`.
 #' @return An object of class `gensw`, a list: `ps` (the score
 #'   \eqn{e_i}) and `w` (the weight, 0 outside the trial), one per row;
 #'   `coef`, the sampling model's coefficients; `diag`, a named vector

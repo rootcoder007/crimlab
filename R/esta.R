@@ -125,6 +125,7 @@
 #'   `"garwood"`, `"byar"` (without).
 #' @inheritParams cmprk
 #' @param per The scale of a rate or a proportion: one positive number.
+#'   Default `1`.
 #' @return A data frame with a row per count: `x`, `est` (the proportion,
 #'   the count or the rate) and the interval `lo`, `hi`, on the scale of
 #'   `est`. `NA` where an input is missing.
@@ -332,7 +333,7 @@ smlci <- function(
 #' @param lim `NULL`, or the least and the greatest possible outcome, for
 #'   the worst-case bounds.
 #' @param null The value of the mean or the difference against which the
-#'   conclusion is drawn: one number.
+#'   conclusion is drawn: one number. Default `0`.
 #' @inheritParams cmprk
 #' @return A list: `tab`, a data frame with a row per shift (`delta`,
 #'   `est`, `se`, `lo`, `hi`); `tip`, the tipping points (`down`, `up`);
@@ -510,7 +511,7 @@ mnarsn <- function(
 #' @param tgt `"ate"` (the default), the average effect, or `"att"`, the
 #'   effect on the treated.
 #' @param trim The scores are kept within `trim` of 0 and 1 (as
-#'   [cipw()] does): one number in (0, 0.5).
+#'   [cipw()] does): one number in (0, 0.5). Default `0.01`.
 #' @return A data frame of six rows, `method` (`"ht"`, `"hajek"`) by
 #'   `term` (`"mu1"`, `"mu0"`, and `"ate"` or `"att"`): `est`, `se`, `lo`,
 #'   `hi`.
@@ -682,8 +683,9 @@ hjkipw <- function(
 #'   not given.
 #' @param fam The outcome models fitted from `x`: `"gaussian"` (least
 #'   squares) or `"binomial"` (logistic, for an outcome of 0 and 1).
+#'   Default `"gaussian"`.
 #' @param trim The scores are kept within `trim` of 0 and 1: one number in
-#'   (0, 0.5).
+#'   (0, 0.5). Default `0.025`.
 #' @return A list: `tab`, a data frame with rows `mu1`, `mu0`, `ate`
 #'   (`term`, `est`, `se`, `lo`, `hi`); and `ps`, `m1`, `m0`, the
 #'   nuisances used (`ps` before trimming).
@@ -850,7 +852,7 @@ aipwx <- function(
 #' @param y `NULL` (the matching only) or the outcome: finite numbers, one
 #'   per unit.
 #' @param k The controls matched to each treated unit: a whole number from
-#'   1.
+#'   1. Default `1`.
 #' @param calip `NULL` (no caliper) or the caliper in standard deviations
 #'   of the logit of the score: one positive number.
 #' @inheritParams hjkipw
@@ -1025,8 +1027,9 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #'   an intercept is always added.
 #' @param expo `NULL` or the exposure of each count (population,
 #'   person-years): positive numbers; its logarithm is the offset.
-#' @param tol The convergence threshold: one positive number.
+#' @param tol The convergence threshold: one positive number. Default `1e-10`.
 #' @param maxit The most steps of each stage: a whole number from 1.
+#'   Default `100`.
 #' @inheritParams hjkipw
 #' @return A list: `coef`, a data frame with a row per term (`term`,
 #'   `est`, `se`, `z`, `p`, `irr` the rate ratio, `lo`, `hi` its

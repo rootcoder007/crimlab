@@ -100,9 +100,10 @@
 #' @param r `NULL` (cross-validation) or the number of factors, a whole
 #'   number from 0.
 #' @param rmax The largest number of factors cross-validation tries.
-#' @param se `"boot"` (the bootstrap of units) or `"none"`.
-#' @param tol The convergence tolerance of `b`.
-#' @param maxit The most alternations of Bai's estimator.
+#'   Default `5`.
+#' @param se `"boot"` (the bootstrap of units) or `"none"`. Default `"boot"`.
+#' @param tol The convergence tolerance of `b`. Default `1e-08`.
+#' @param maxit The most alternations of Bai's estimator. Default `1000`.
 #' @param object An object of class `ifesc`.
 #' @inheritParams ppmlcf
 #' @inheritParams ppmlfe
