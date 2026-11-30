@@ -51,9 +51,10 @@ test_that("pmeta fixed and DerSimonian-Laird pooling by hand", {
   z <- stats::qnorm(0.975)
   expect_equal(c(r$pool$lo, r$pool$hi), r$pool$est + c(-z, z) * r$pool$se,
                tolerance = 1e-14)
-  skip_if_not_installed("metafor")
-  mr <- metafor::rma(y, sei = s, method = "DL")
-  expect_equal(r$pool$est, as.numeric(mr$b), tolerance = 1e-10)
+  # rma(method = "DL") of metafor, stored in ref/pmeta.txt by
+  # dev/ref/pmeta.R
+  mr <- refget("pmeta")
+  expect_equal(r$pool$est, mr$est, tolerance = 1e-10)
   expect_equal(r$het$tau2, mr$tau2, tolerance = 1e-10)
 })
 

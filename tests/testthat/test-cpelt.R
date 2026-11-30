@@ -44,14 +44,14 @@ test_that("cpelt finds the optimal partition of the definition", {
   expect_equal(d$pen, 2 * log(90))
 })
 
-test_that("cpelt agrees with changepoint where installed", {
-  skip_if_not_installed("changepoint")
+test_that("cpelt agrees with changepoint", {
   set.seed(9)
   y <- c(rnorm(50, 0), rnorm(50, 2), rnorm(50, 0.5))
-  cp <- changepoint::cpt.mean(y, method = "PELT", penalty = "Manual",
-                              pen.value = 10)
-  expect_equal(cpelt(y, pen = 10, s2 = 1)$cpts,
-               as.integer(changepoint::cpts(cp)))
+  # cpt.mean(method = "PELT", pen.value = 10) of changepoint, stored in
+  # ref/cpelt.txt by dev/ref/cpelt.R
+  cp <- refget("cpelt")
+  expect_equal(sum(y), cp$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(cpelt(y, pen = 10, s2 = 1)$cpts, cp$cpts)
 })
 
 test_that("cpelt edge cases, refusals and plot", {

@@ -339,3 +339,8 @@ erlq,sl,equal,1e-10,test-erlq.R
 fcacc,inp,equal,1e-12,test-fcacc.R
 fcacc,acc,equal,1e-12,test-fcacc.R
 fcroll,snaive,exact,0,test-fcroll.R
+cpelt,inp,equal,1e-12,test-cpelt.R
+cpelt,cpts,exact,0,test-cpelt.R
+pmeta,est,equal,1e-10,test-pmeta.R
+pmeta,tau2,equal,1e-10,test-pmeta.R
+ppssmp,pik,equal,1e-14,test-ppssmp.R
