@@ -670,114 +670,267 @@ double e0of(const Mat &D, double p, int nd, const Mat *W = nullptr) {
   return std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
 }
 
-// The tunnelling method (Borg and Groenen 2005, section 13.7; Groenen and
-// Heiser 1996): lam the pole strength lambda, om the pole width omega
-// (0: n / 2), nt the number of tunnelling steps, tmax the descent steps of
-// one tunnelling step, g the generator of the perturbations.
+// The tunnelling method of Groenen and Heiser (1996) for Minkowski
+// exponents 1 <= p <= 2 (their q). lam the pole strength lambda, om the
+// pole width omega (0: n / 4, their section 5), nt the most tunnelling
+// steps, tmax the most iterations of one step (1000, their section 5), np
+// the most poles of one step (10, Groenen 1993, p. 79), g the generator
+// of the start perturbations. When set: tr receives a row per local
+// search (step, iterations, poles, stress where the step ended, stress of
+// the local minimum after it, its SMACOF iterations, success 1/0); y0 and
+// xo the start and end of the first tunnelling step, x1 the first local
+// minimum (input scale).
 struct Tun {
   double lam = 1.0 / 3, om = 0;
-  int nt = 10, tmax = 1000;
+  int nt = 100, tmax = 1000, np = 10;
   rng *g = nullptr;
+  std::vector<double> *tr = nullptr;
+  Mat *y0 = nullptr, *xo = nullptr, *x1 = nullptr;
 };
 
-// tau(X) = |s(X) - s*|^lam (1 + om / sum w (d*_ij - d_ij(X))^2), s the raw
-// stress (Euclidean); G its gradient when G is given; a = s(X) - s*.
-double tauf(const Mat &X, const Mat &D, const Mat &W, const Mat &Ds, double ss, double lam, double om, double &a,
-            Mat *G) {
-  const int n = X.r, m = X.c;
-  double s = 0, q = 0;
-  Mat gs(n, m), gq(n, m);
-  for (int j = 1; j < n; ++j) {
-    for (int i = 0; i < j; ++i) {
-      if (W(i, j) == 0) continue;
-      const double d = mdist(X, i, j, 2), w = W(i, j);
-      s += w * (D(i, j) - d) * (D(i, j) - d);
-      q += w * (Ds(i, j) - d) * (Ds(i, j) - d);
-      if (!G || !(d > 0)) continue;
-      for (int k = 0; k < m; ++k) {
-        const double u = (X(i, k) - X(j, k)) / d;
-        gs(i, k) += 2 * w * (d - D(i, j)) * u;
-        gs(j, k) -= 2 * w * (d - D(i, j)) * u;
-        gq(i, k) += 2 * w * (d - Ds(i, j)) * u;
-        gq(j, k) -= 2 * w * (d - Ds(i, j)) * u;
-      }
-    }
+// The n x n Minkowski distances of X.
+Mat dmat(const Mat &X, double p) {
+  Mat E(X.r, X.r);
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) E(i, j) = E(j, i) = mdist(X, i, j, p);
   }
-  a = s - ss;
-  const double aa = std::fabs(a), f = q > 0 ? 1 + om / q : HUGE_VAL;
-  if (G && q > 0 && aa > 0) {
-    *G = Mat(n, m);
-    const double c1 = lam * std::pow(aa, lam - 1) * (a > 0 ? 1 : -1) * f, c2 = std::pow(aa, lam) * om / (q * q);
-    for (std::size_t k = 0; k < G->v.size(); ++k) G->v[k] = c1 * gs.v[k] - c2 * gq.v[k];
-  }
-  return std::pow(aa, lam) * f;
+  return E;
 }
 
-// The two steps alternated: a local minimum X* by SMACOF; a tunnelling
-// step descends tau from X* plus N(0, h^2) noise (h = .1 times the root
-// mean square coordinate of X*), normalised gradient steps doubled after
-// a success and halved until tau falls, until a configuration with
-// s(X) <= s* + 1e-9 eta_delta^2 appears (success) or tmax steps (failure);
-// after a success SMACOF from there gives the next X* when its stress is
-// lower. nt tunnelling steps in all; stops early at zero stress. The
-// result never has a higher stress than the first X*.
-Mat tunnel(const Mat &D, const Mat &W, const Mat &X0, int mi, double eta, double eps, int up, bool rx, Tun &tn,
-           bool &stop) {
-  const int n = X0.r, m = X0.c;
-  Fit f = fit(D, W, X0, 2, Mat(), mi, 1e-8 * eta, eps, 0, up, rx);
-  stop = f.stop;
-  if (f.stop || f.it < 0) return Mat();
-  Mat Xs = f.X, Ds(n, n);
-  double ss = rstress(Xs, D, W, 2);
-  // omega for dissimilarities scaled to sum w delta^2 = sum w (i < j)
+// The factor c that scales D to eta_delta^2 = sum_{i<j} w_ij delta_ij^2
+// = sum_{i<j} w_ij (Groenen 1993, p. 79: n (n - 1) / 2 for unit weights);
+// sw = sum_{i<j} w_ij.
+double tscale(const Mat &D, const Mat &W, double &sw) {
+  double e2 = 0;
+  sw = 0;
+  for (int j = 1; j < D.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      sw += W(i, j);
+      e2 += W(i, j) * D(i, j) * D(i, j);
+    }
+  }
+  return e2 > 0 && sw > 0 ? std::sqrt(sw / e2) : 1.0;
+}
+
+// The tunnelling function with r poles X*_k (their eq. 12; Table 1, item
+// 8) at X, D scaled by tscale(): s = sigma(X) / eta_delta^2, P[k] =
+// sum_{i<j} w_ij (d_ij(X*_k) - d_ij(X))^2 (Dk[k] the distances of X*_k)
+// and lt = log tau = lam log|s - ss| + (1/r) sum_k log(1 + om / P_k):
+// -Inf at a zero, +Inf on a pole (some P_k = 0).
+struct Tv {
+  double s = 0, lt = 0;
+  std::vector<double> P;
+};
+
+Tv tauv(const Mat &X, const Mat &D, const Mat &W, double p, const std::vector<Mat> &Dk, double ss, double lam,
+        double om) {
+  Tv v;
+  double sw = 0;
+  v.P.assign(Dk.size(), 0.0);
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double d = mdist(X, i, j, p), w = W(i, j);
+      sw += w;
+      v.s += w * (D(i, j) - d) * (D(i, j) - d);
+      for (std::size_t k = 0; k < Dk.size(); ++k) v.P[k] += w * (Dk[k](i, j) - d) * (Dk[k](i, j) - d);
+    }
+  }
+  v.s /= sw;
+  const double r = static_cast<double>(Dk.size());
+  double lp = 0;
+  bool pole = false;
+  for (double q : v.P) {
+    pole = pole || !(q > 0);
+    if (q > 0) lp += std::log1p(om / q) / r;
+  }
+  v.lt = pole ? HUGE_VAL : lam * std::log(std::fabs(v.s - ss)) + lp;
+  return v;
+}
+
+// The weights w_ij t_ij and dissimilarities u_ij / t_ij whose SMACOF
+// matrices (their eq. 5, as mstep() builds them) are A_s(T, Y) and
+// B_s(U, Y) of their eq. 25: t_ij = alpha + sum_k [beta_k + phi_k +
+// phi~_k d_ij(X*_k) / d_ij(Y)], u_ij = alpha delta_ij + sum_k [(beta_k +
+// phi_k) d_ij(X*_k) + phi~_k d_ij(Y)], alpha = lam / ((s(Y) - ss)
+// eta_delta^2), beta_k = 1 / (r (om + P_k(Y))), phi_k = 2 (1 - 1/r) /
+// P_k(Y), phi~_k = (2 - 1/r) / P_k(Y); d_ij(Y) = 0 is replaced by 1e-8 in
+// t_ij (Heiser 1991, as the paper says). Needs s(Y) > ss and P_k(Y) > 0.
+void tuw(const Mat &D, const Mat &W, const Mat &Y, double p, const std::vector<Mat> &Dk, const Tv &v, double ss,
+         double lam, double om, Mat &W2, Mat &D2) {
+  const int n = Y.r;
+  const double r = static_cast<double>(Dk.size());
   double sw = 0;
   for (int j = 1; j < n; ++j) {
     for (int i = 0; i < j; ++i) sw += W(i, j);
   }
-  const double om = (tn.om > 0 ? tn.om : n / 2.0) * eta / sw, thr = 1e-9 * eta;
-  for (int t = 1; t <= tn.nt && ss > 1e-14 * eta; ++t) {
-    double h = 0;
-    for (double e : Xs.v) h += e * e / static_cast<double>(Xs.v.size());
-    h = 0.1 * std::sqrt(h);
-    for (int j = 0; j < n; ++j) {
-      for (int i = 0; i < n; ++i) Ds(i, j) = mdist(Xs, i, j, 2);
-    }
-    Mat Y = Xs, G;
-    for (double &e : Y.v) e += h * tn.g->norm();
-    double a, az = 0, tv = tauf(Y, D, W, Ds, ss, tn.lam, om, a, &G), st = h;
-    bool hit = a <= thr;
-    for (int it = 0; it < tn.tmax && !hit; ++it) {
-      if (kutil::stop(static_cast<double>(n) * n * m)) {
-        stop = true;
-        return Mat();
+  const double al = lam / ((v.s - ss) * sw);
+  W2 = Mat(n, n);
+  D2 = Mat(n, n);
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double dy = mdist(Y, i, j, p), de = std::max(dy, 1e-8);
+      double t = al, u = al * D(i, j);
+      for (std::size_t k = 0; k < Dk.size(); ++k) {
+        const double q = v.P[k], be = 1 / (r * (om + q)), ph = 2 * (1 - 1 / r) / q, pt = (2 - 1 / r) / q;
+        t += be + ph + pt * Dk[k](i, j) / de;
+        u += (be + ph) * Dk[k](i, j) + pt * dy;
       }
-      double gn = 0;
-      for (double e : G.v) gn += e * e;
-      if (!(gn > 0)) break;
-      Mat Z = Y;
-      double tz = tv;
-      for (int k = 0; k < 60; ++k) {
-        for (std::size_t e = 0; e < Z.v.size(); ++e) Z.v[e] = Y.v[e] - st * G.v[e] / std::sqrt(gn);
-        tz = tauf(Z, D, W, Ds, ss, tn.lam, om, az, nullptr);
-        if (az <= thr || tz < tv) break;
-        st /= 2;
-      }
-      if (!(az <= thr || tz < tv)) break;
-      Y = Z;
-      hit = az <= thr;
-      if (!hit) tv = tauf(Y, D, W, Ds, ss, tn.lam, om, a, &G);
-      st *= 2;
+      W2(i, j) = W2(j, i) = W(i, j) * t;
+      D2(i, j) = D2(j, i) = u / t;
     }
-    if (!hit) continue;
-    Fit f2 = fit(D, W, Y, 2, Mat(), mi, 1e-8 * eta, eps, 0, up, rx);
+  }
+}
+
+// The part of the SMACOF majorizer at Y (their eq. 4) that depends on X,
+// with the coefficients of mstep() (1 <= p <= 2): sum_{i<j} w_ij sum_s
+// [a_ijs (x_is - x_js)^2 - 2 delta_ij g_ijs (x_is - x_js)], a_ijs =
+// |y_is - y_js|^(p-2) / d_ij(Y)^(p-2) (1 for p = 2), g_ijs = sign(y_is -
+// y_js) |y_is - y_js|^(p-1) / d_ij(Y)^(p-1) (0 when d_ij(Y) = 0). With
+// the weights and dissimilarities of tuw() it is the quadratic of their
+// eq. 25; a majorizer at Y is f(Y) + mjq(X) - mjq(Y).
+double mjq(const Mat &X, const Mat &Y, const Mat &D, const Mat &W, double p, double eps) {
+  const int n = Y.r, m = Y.c;
+  const double fl = std::pow(static_cast<double>(m), 2.0 / p - 1.0);
+  double q = 0;
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double d = mdist(Y, i, j, p);
+      double dh = 0;
+      for (int k = 0; k < m && p != 2.0; ++k) dh += std::pow(std::max(std::fabs(Y(i, k) - Y(j, k)), eps), p);
+      dh = std::pow(dh, 1.0 / p);
+      for (int s = 0; s < m; ++s) {
+        const double e = Y(i, s) - Y(j, s), x = X(i, s) - X(j, s), ae = std::fabs(e);
+        double a = 1, g = 0;
+        if (p != 2.0) a = d > 0 ? std::pow(std::max(ae, eps), p - 2.0) * std::pow(dh, 2.0 - p) : fl;
+        if (d > 0) g = (e > 0 ? 1.0 : e < 0 ? -1.0 : 0.0) * (p == 2.0 ? ae / d : std::pow(ae / d, p - 1.0));
+        q += W(i, j) * (a * x * x - 2 * D(i, j) * g * x);
+      }
+    }
+  }
+  return q;
+}
+
+// The start of a tunnelling step from B: B plus independent N(0, h^2)
+// noise, h one tenth of the root mean square coordinate of B (neither
+// source gives the size of the perturbation: this implementation's
+// choice).
+Mat tpert(const Mat &B, rng &g) {
+  double h = 0;
+  for (double e : B.v) h += e * e / static_cast<double>(B.v.size());
+  h = 0.1 * std::sqrt(h);
+  Mat Z = B;
+  for (double &e : Z.v) e += h * g.norm();
+  return Z;
+}
+
+// One tunnelling step from the local minimum Xs (stress ss = sigma /
+// eta_delta^2), D scaled by tscale(): from Y = tpert(Xs) the update of
+// their eq. 27 (A_s(T, Y)^- B_s(U, Y) y_s by mstep() with tuw()) is
+// iterated. Ends: s(Y) <= ss, a configuration with the stress of Xs or
+// lower (success, 1); |F(q, Y)| < 1e-7 with s(Y) > ss, F(q, X) = H(X)^(1/2)
+// (tau(X)^(1/2) - tau(Y_prev)^(1/2)), H = prod_k P_k^(1/r) (their eq. 14
+// for tau^(1/2)): a stationary point of tau, where a pole is added and the
+// step goes on from tpert() of it (Table 1, item 8; Groenen 1993, p. 79);
+// failure (0) after tmax iterations or when more than np poles are needed;
+// -1 when interrupted, -2 when a system fails. it, npo: iterations and
+// poles used; Y the end.
+int tstep(const Mat &D, const Mat &W, const Mat &Xs, double ss, double p, double eps, const Tun &tn, Mat &Y,
+          int &it, int &npo) {
+  std::vector<Mat> Dk{dmat(Xs, p)};
+  Y = tpert(Xs, *tn.g);
+  if (tn.y0 && tn.y0->v.empty()) *tn.y0 = Y;
+  Tv v = tauv(Y, D, W, p, Dk, ss, tn.lam, tn.om);
+  it = 0;
+  npo = 1;
+  while (v.s > ss) {
+    if (it >= tn.tmax) return 0;
+    if (kutil::stop(static_cast<double>(Y.r) * Y.r * Y.c * static_cast<double>(npo))) return -1;
+    Mat W2, D2, X, C;
+    tuw(D, W, Y, p, Dk, v, ss, tn.lam, tn.om, W2, D2);
+    if (!mstep(D2, W2, Y, p, Mat(), X, C, eps)) return -2;
+    ++it;
+    const Tv u = tauv(X, D, W, p, Dk, ss, tn.lam, tn.om);
+    double lh = 0;
+    for (double q : u.P) lh += std::log(q) / static_cast<double>(u.P.size());
+    const double F = std::exp(lh / 2) * (std::exp(u.lt / 2) - std::exp(v.lt / 2));
+    Y = X;
+    v = u;
+    if (v.s > ss && std::fabs(F) < 1e-7) {
+      if (npo >= tn.np) return 0;
+      Dk.push_back(dmat(Y, p));
+      ++npo;
+      Y = tpert(Y, *tn.g);
+      v = tauv(Y, D, W, p, Dk, ss, tn.lam, tn.om);
+    }
+  }
+  return 1;
+}
+
+// The tunnelling method (Groenen and Heiser 1996, sections 3-4): D scaled
+// by tscale() (sigma / eta_delta^2 does not change; omega is the pole
+// width on this scale), SMACOF (fit(), tolerance 1e-8 on sigma /
+// eta_delta^2) from X0 gives the local minimum X*; then tunnelling steps
+// (tstep()), each success followed by SMACOF from its end, which gives the
+// next X* (not higher: majorization does not raise the stress); stops at
+// the first failed step (X* is the candidate global minimum), at zero
+// stress or after nt steps. Returns X* on the input scale (empty when an
+// iteration fails; stop when interrupted).
+Mat tunnel(const Mat &D0, const Mat &W, const Mat &X0, double p, int mi, double eps0, int up, bool rx,
+           const Tun &tn, bool &stop) {
+  double sw;
+  const double c = tscale(D0, W, sw), eps = eps0 * c;
+  Mat D = D0, Xc = X0;
+  for (double &e : D.v) e *= c;
+  for (double &e : Xc.v) e *= c;
+  Tun t2 = tn;
+  if (!(t2.om > 0)) t2.om = X0.r / 4.0;
+  auto row = [&](double st, double a, double b, double s1, double s2, double li, double ok) {
+    if (tn.tr) tn.tr->insert(tn.tr->end(), {st, a, b, s1, s2, li, ok});
+  };
+  Fit f = fit(D, W, Xc, p, Mat(), mi, 1e-8 * sw, eps, 0, up, rx);
+  stop = f.stop;
+  if (f.stop || f.it < 0) return Mat();
+  Mat Xs = f.X;
+  double ss = rstress(Xs, D, W, p) / sw;
+  if (tn.x1) {
+    *tn.x1 = Xs;
+    for (double &e : tn.x1->v) e /= c;
+  }
+  row(0, 0, 0, std::numeric_limits<double>::quiet_NaN(), ss, f.it, 1);
+  for (int t = 1; t <= t2.nt && ss > 1e-14; ++t) {
+    Mat Y;
+    int it, np;
+    const int ok = tstep(D, W, Xs, ss, p, eps, t2, Y, it, np);
+    if (ok < 0) {
+      stop = ok == -1;
+      return Mat();
+    }
+    if (t == 1 && tn.y0) {
+      for (double &e : tn.y0->v) e /= c;
+    }
+    const double sy = rstress(Y, D, W, p) / sw;
+    if (ok == 0) {
+      row(t, it, np, sy, std::numeric_limits<double>::quiet_NaN(), 0, 0);
+      break;
+    }
+    if (tn.xo && tn.xo->v.empty()) {
+      *tn.xo = Y;
+      for (double &e : tn.xo->v) e /= c;
+    }
+    Fit f2 = fit(D, W, Y, p, Mat(), mi, 1e-8 * sw, eps, 0, up, rx);
     stop = f2.stop;
-    if (f2.stop) return Mat();
-    const double s2 = f2.it < 0 ? HUGE_VAL : rstress(f2.X, D, W, 2);
-    if (s2 < ss * (1 - 1e-9)) {
+    if (f2.stop || f2.it < 0) return Mat();
+    const double s2 = rstress(f2.X, D, W, p) / sw;
+    row(t, it, np, sy, s2, f2.it, 1);
+    if (s2 <= ss) {
       Xs = f2.X;
       ss = s2;
     }
   }
+  for (double &e : Xs.v) e /= c;
   return Xs;
 }
 
@@ -805,7 +958,7 @@ Mat cstart(const Mat &D, int nd) {
   return X;
 }
 
-// One start X0 by method k (0 smoothing, 1 SMACOF, 2 descent): Kruskal's
+// One start X0 by method k (0 smoothing, 1 SMACOF, 2 descent, 3 tunnelling): Kruskal's
 // stress-1; their stopping rules (p. 238), the tolerances on sigma^2 /
 // eta_delta^2. -1 when the iteration fails.
 double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, double e0, int mi, int up, bool rx,
@@ -815,8 +968,8 @@ double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, 
   Fit f;
   if (k == 2) return kst1(kdesc(D, X0, std::isinf(p) ? 21.0 : p, mi), D, p);
   if (k == 3) {
-    const Mat T = tunnel(D, W, X0, mi, eta, eps, up, rx, tn, stop);
-    return stop || T.v.empty() ? -1 : kst1(T, D, 2, &W);
+    const Mat T = tunnel(D, W, X0, p, mi, eps, up, rx, tn, stop);
+    return stop || T.v.empty() ? -1 : kst1(T, D, p, &W);
   }
   for (int r = 1; k == 0 && r <= sr; ++r) {
     f = fit(D, W, X, p, Mat(), mi, 1e-6 * eta, eps, e0 * (sr - r + 1) / sr, up, rx);
@@ -1056,9 +1209,9 @@ bool k_smxcmp(const Node &a, Node &out, std::string &err) {
     return false;
   }
   for (int k : mk) {
-    if ((k == 2 && miss) || (k == 3 && pv.size() != 1) || (k == 3 && pv[0] != 2) || (o.cls && miss)) {
+    if ((k == 2 && miss) || (k == 3 && *std::max_element(pv.begin(), pv.end()) > 2) || (o.cls && miss)) {
       err = k == 2 || o.cls ? "`D` must be complete for the kyst method and the classical start."
-                            : "the tunnel method needs `p` = 2 (Euclidean distances).";
+                            : "the tunnel method needs 1 <= `p` <= 2.";
       return false;
     }
   }
@@ -1219,8 +1372,8 @@ bool k_smxsim(const Node &a, Node &out, std::string &err) {
   }
   for (int k : mk) {
     for (double v : pv) {
-      if (k == 3 && v != 2) {
-        err = "the tunnel method needs `p` = 2 (Euclidean distances).";
+      if (k == 3 && v > 2) {
+        err = "the tunnel method needs 1 <= `p` <= 2.";
         return false;
       }
     }

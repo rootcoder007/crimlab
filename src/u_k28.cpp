@@ -16,4 +16,5 @@
 #include "scx.cpp"
 #include "srf.cpp"
 #include "losx.cpp"
+#include "tnl.cpp"
 #include "shps.cpp"
