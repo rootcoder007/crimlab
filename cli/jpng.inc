@@ -56,7 +56,9 @@ bool plotpng(Ctx &c, Val &out) {
   int wh[2] = {0, 0};
   const int r = rast::svgpng(s.data(), s.size(), sc, dpi, png, wh);
   if (r == CLAB_EDOM) {
-    return c.fail("the image would be larger than 2^25 pixels: lower `scale`, `width` or `height`.");
+    return c.fail(
+        "the image would be larger than 2^25 pixels: lower `scale`, `width` or "
+        "`height`.");
   }
   CK(kchk(c, r));
   if (dpi <= 0) dpi = 96 * sc;
@@ -67,7 +69,8 @@ bool plotpng(Ctx &c, Val &out) {
     std::FILE *h = std::fopen(f.c_str(), "wb");
     if (h == nullptr) return c.fail("cannot open file '%s'.", f.c_str());
     const bool ok = std::fwrite(png.data(), 1, png.size(), h) == png.size();
-    if (std::fclose(h) != 0 || !ok) return c.fail("cannot write file '%s'.", f.c_str());
+    if (std::fclose(h) != 0 || !ok)
+      return c.fail("cannot write file '%s'.", f.c_str());
     put(out, "png", vstr(f));
   }
   unsigned char dg[32];
