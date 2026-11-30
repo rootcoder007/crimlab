@@ -83,10 +83,12 @@
 #'   `NA`; observed values finite).
 #' @param x `NULL` or the names of complete numeric columns that predict
 #'   them; for `print()`, an object of class `mipmm`.
-#' @param m The imputations: a whole number from 2 to 1000.
-#' @param k The donors to draw from: a whole number from 1 to 10000.
+#' @param m The imputations: a whole number from 2 to 1000. Default 5.
+#' @param k The donors to draw from: a whole number from 1 to 10000. Default 5.
 #' @param maxit The rounds of each chain: a whole number from 1 to 1000.
+#'   Default 5.
 #' @param ridge The ridge, as a share of the diagonal: a number from 0.
+#'   Default `1e-5`.
 #' @param fy `NULL` or the outcome of the analysis: a column of `y` or `x`.
 #' @param fx `NULL` or its predictors: columns of `y` or `x` other than
 #'   `fy`.

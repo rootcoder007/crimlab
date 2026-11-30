@@ -40,9 +40,10 @@
 #'   numbers (gives the interval).
 #' @param speed The patrol speed per hour, in the unit of `miles`.
 #' @param fu The share of time on uncommitted patrol: numbers in (0, 1].
+#'   Default 1.
 #' @param pi `NULL`, or the target interval in hours (gives the units).
-#' @param wc The hours of cover a week: numbers in (0, 168].
-#' @param slen The shift length in hours: numbers in (0, 24].
+#' @param wc The hours of cover a week: numbers in (0, 168]. Default 168.
+#' @param slen The shift length in hours: numbers in (0, 24]. Default 8.
 #' @return A data frame with a row per case: `miles`, `speed`, `fu`, and
 #'   `units` and `pi` (one of them computed), and with `pi` given also
 #'   `npp`, the on-duty officers per day.

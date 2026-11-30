@@ -198,9 +198,9 @@
 #'   a server removed while busy finishes or releases its call.
 #' @param room `NULL` (unlimited) or the waiting places: one whole number
 #'   from 0.
-#' @param tau The service-level threshold: one number from 0.
+#' @param tau The service-level threshold: one number from 0 (0).
 #' @param plen The planning period of the summaries: one number dividing
-#'   `cyc`.
+#'   `cyc`. Default 1.
 #' @param nrec The record points of the cycle: one whole number, a
 #'   multiple of the periods (288).
 #' @param nrep The replications: one whole number from 2 (20).

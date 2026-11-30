@@ -58,9 +58,8 @@
 #' checked.
 #'
 #' Errors: neither or both of `pat` and `runs`; `pat` not a 0/1 vector
-#' with a day on; `runs` not an even count of whole positive numbers; `len` not
-#' a
-#' whole number from 1 to 24; `start` not whole hours from 0 to 23; `off`
+#' with a day on; `runs` not an even count of whole positive numbers; `len`
+#' not a whole number from 1 to 24; `start` not whole hours from 0 to 23; `off`
 #' not whole numbers from 0; `size` below 0; lengths of `start`, `off`
 #' and `size` that do not recycle; `need` not of length 1, 24 or 168 or
 #' below 0.
@@ -69,11 +68,12 @@
 #' @param runs `NULL`, or the cycle as runs of days on and off, starting
 #'   with days on: whole positive numbers, an even count.
 #' @param len The shift length: one whole number of hours from 1 to 24.
+#'   Default 12.
 #' @param start The start hour of each squad's shift: whole numbers from 0
-#'   to 23.
+#'   to 23. Default 7.
 #' @param off The day of the pattern each squad is on at day 0: whole
-#'   numbers from 0.
-#' @param size The officers in each squad: numbers from 0.
+#'   numbers from 0. Default 0.
+#' @param size The officers in each squad: numbers from 0. Default 1.
 #' @param need `NULL`, or the officers required on duty: one number, 24
 #'   (by hour of day) or 168 (by hour of week).
 #' @param pre `NULL`, the name of a user's preset (see [opspre()]) or a

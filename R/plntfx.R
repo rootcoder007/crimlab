@@ -85,9 +85,10 @@
 #'   `print()`, an object of class `plntfx`.
 #' @param eff The effects to plant, in the outcome's units: finite numbers.
 #' @param nrep The shuffles per effect: a whole number from 2 to 1000000.
-#' @param se `"hc1"` or `"iid"`.
+#'   Default 200.
+#' @param se `"hc1"` (the default) or `"iid"`.
 #' @param level The level of the intervals: one number strictly between 0
-#'   and 1.
+#'   and 1. Default 0.95.
 #' @param tol `NULL` (three Monte Carlo standard errors) or the largest
 #'   `|bias|` accepted: one number from 0.
 #' @return An object of class `plntfx`, a list: `tab`, a data frame with

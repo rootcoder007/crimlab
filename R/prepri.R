@@ -50,7 +50,8 @@
 #'   numbers from 0, at least one above 0.
 #' @param mu The service rate of each class: numbers above 0 (recycled).
 #' @param cs2 The squared coefficient of variation of service of each
-#'   class: numbers from 0 (recycled; 1 exponential, `1/k` Erlang-k).
+#'   class: numbers from 0 (recycled; 1, the default, exponential; `1/k`
+#'   Erlang-k).
 #' @return A list of class `prepri`: `tab`, a data frame with a row per
 #'   class (`cls`, `lam`, `mu`, `cs2`, `rho`, `sig`, `l`, `w`, `wq`);
 #'   `l` the total number present; `w` the mean time in system over all
@@ -62,10 +63,11 @@
 #'
 #' Avi-Itzhak, B. and Naor, P. (1963). Some queuing problems with the
 #' service station subject to breakdown. *Operations Research* 11,
-#' 303-320.
+#' 303-320. \doi{10.1287/opre.11.3.303}
 #'
 #' White, H. and Christie, L. S. (1958). Queuing with preemptive
 #' priorities or with breakdown. *Operations Research* 6, 79-95.
+#' \doi{10.1287/opre.6.1.79}
 #' @seealso [erlpri()], [mgq()].
 #' @examples
 #' # trims (5 min) interrupt full cuts (12.5 min), 5 customers an hour

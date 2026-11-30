@@ -70,24 +70,26 @@
 #' @param n The control arm sizes to try: whole numbers from 2 to 1000000.
 #' @param eff The effects to try: differences in means (in the outcome's
 #'   units; risk differences for `"binary"`).
-#' @param fam The outcome: `"normal"`, `"binary"` or `"poisson"`.
-#' @param sd The standard deviation of a normal outcome: positive.
+#' @param fam The outcome: `"normal"` (the default), `"binary"` or
+#'   `"poisson"`.
+#' @param sd The standard deviation of a normal outcome: positive. Default 1.
 #' @param p0 The control arm's chance of a binary outcome, from 0 to 1;
-#'   `p0 + eff` must be too.
+#'   `p0 + eff` must be too. Default 0.5.
 #' @param mu0 The control arm's mean of a Poisson outcome: positive;
-#'   `mu0 + eff` must be at least 0.
+#'   `mu0 + eff` must be at least 0. Default 1.
 #' @param ratio The treated arm's size over the control arm's: positive.
-#' @param test `"welch"` or `"perm"`.
-#' @param alt The alternative: `"two.sided"`, `"greater"` (the treated
-#'   higher) or `"less"`.
+#'   Default 1.
+#' @param test `"welch"` (the default) or `"perm"`.
+#' @param alt The alternative: `"two.sided"` (the default), `"greater"`
+#'   (the treated higher) or `"less"`.
 #' @param alpha The level of the test: one number strictly between 0 and
-#'   1.
+#'   1. Default 0.05.
 #' @param nsim The trials drawn per design: a whole number from 1 to
-#'   1000000.
+#'   1000000. Default 1000.
 #' @param nperm The relabellings of the permutation test: a whole number
-#'   from 1 to 100000 with `1 / (nperm + 1)` at most `alpha`.
+#'   from 1 to 100000 with `1 / (nperm + 1)` at most `alpha`. Default 199.
 #' @param level The level of Wilson's interval: one number strictly
-#'   between 0 and 1.
+#'   between 0 and 1. Default 0.95.
 #' @inheritParams rndalc
 #' @return An object of class `pwrsim`, a list: `tab`, a data frame with
 #'   one row per design (`n` varying fastest): `n`, `n1` (the treated

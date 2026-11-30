@@ -75,7 +75,7 @@
 #'
 #' Kiefer, J. and Wolfowitz, J. (1955). On the theory of queues with
 #' many servers. *Transactions of the American Mathematical Society* 78,
-#' 1-18.
+#' 1-18. \doi{10.1090/s0002-9947-1955-0066587-3}
 #' @seealso [bdq()], [mgq()] for the models a log can be compared with.
 #' @examples
 #' # Table 1.4 of Shortle et al. (2018)

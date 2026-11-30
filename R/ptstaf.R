@@ -68,15 +68,15 @@
 #'   data: numbers from 0 (or the obligated hours, with `tpc = 1`).
 #' @param tpc The mean time per call, in hours: numbers from 0.
 #' @param bkup The share of calls with a back-up unit: numbers from 0
-#'   (0.25 in Wilson and Weiss's examples).
+#'   (0.25 in Wilson and Weiss's examples). Default 0.
 #' @param plen The hours of the period in a day: numbers in (0, 24] (8 for
-#'   a shift, 1 for an hour).
+#'   a shift, 1 for an hour). Default 8.
 #' @param days The days the counts cover: positive numbers (365 for a
-#'   year, 1 for a day's or an hour's average).
+#'   year, 1 for a day's or an hour's average). Default 365.
 #' @param share The share of on-duty time to be spent on calls: numbers in
-#'   (0, 1].
-#' @param srf The shift-relief factor: positive numbers (1 for officers on
-#'   duty only).
+#'   (0, 1]. Default `1/3`.
+#' @param srf The shift-relief factor: positive numbers (1, the default,
+#'   for officers on duty only).
 #' @inheritParams erlstf
 #' @param on `NULL`, or the officers on duty now in each period: positive
 #'   numbers (for the saturation index).
