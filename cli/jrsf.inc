@@ -1728,9 +1728,8 @@ bool nbmix(Ctx &c, Val &out) {
   for (std::size_t j = 0; j < k; ++j) thx = std::max(thx, std::exp(t[k * p + j]));
   if (thx > 1e6) {
     return ckstop(c,
-                  "a component reaches the Poisson boundary (theta %.3g > 1e6): its counts show no "
-                  "overdispersion; fit fewer components or a Poisson model for it",
-                  thx);
+                  "a component reaches the Poisson boundary (theta > 1e6): its counts show no "
+                  "overdispersion; fit fewer components or a Poisson model for it");
   }
   if (qn::hcov(sat<int>(q), t.data(), nmnll, &d, v.data(), w3.data()) != 0) {
     return ckstop(c, "the information matrix is not positive definite at the fit");

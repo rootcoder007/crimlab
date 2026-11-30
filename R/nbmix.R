@@ -191,9 +191,8 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
   th <- exp(o$par[k * p + seq_len(k)])
   if (any(th > 1e6)) {
     .ckstop(fn, paste("a component reaches the Poisson boundary (theta",
-                      "%.3g > 1e6): its counts show no overdispersion; fit",
-                      "fewer components or a Poisson model for it"),
-            max(th))
+                      "> 1e6): its counts show no overdispersion; fit",
+                      "fewer components or a Poisson model for it"))
   }
   v <- .rshcov(o$par, function(t) -ev(t)$g)
   if (is.null(v)) {
