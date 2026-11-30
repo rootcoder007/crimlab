@@ -27,6 +27,15 @@ int clab_fft(double *re, double *im, int n, int inv);
  * (float), 5 no data chunk, 6 truncated, 7 no channels or no rate. */
 int clab_wavrd(const unsigned char *b, long long n, double *x, double *info, int *why);
 
+/* Framed power spectra of x (n values): pre-emphasis y_0 = x_0, y_t =
+ * x_t - pre x_(t-1); frames f = 0..nf-1 of len values from f * hop,
+ * nf = 1 + (n - len) / hop (the caller checks n >= len); each frame times
+ * the Hamming window w_i = 0.54 - 0.46 cos(2 pi i / (len - 1)), zero
+ * padded to nfft (a power of 2 >= len); P (nf by nfft / 2 + 1, column
+ * major) gets |X_k|^2, k = 0..nfft/2. win (len) gets the window. CLAB_EARG
+ * for bad sizes; CLAB_EDOM for a value that is not finite. */
+int clab_spgrm(const double *x, long long n, int len, int hop, int nfft, double pre, double *P, double *win);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

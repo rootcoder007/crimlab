@@ -28,3 +28,23 @@ def wavrd(file: Any) -> Any:
     Morrison et al. (2021), sec. 20.2.
     """
     return jcall("wavrd", file=file)
+
+
+def spgrm(x: Any, rate: Any = None, wlen: Any = 0.02, step: Any = 0.01, pre: Any = 0,
+          nfft: Any = None) -> Any:
+    r"""Framed power spectra (spectrogram) of a signal.
+
+    The arguments and the result are those of R's ``spgrm()``; ``x`` is a
+    numeric vector (for a ``wavrd()`` result pass its ``x`` and ``rate``).
+
+    Notes
+    -----
+    Pre-emphasis :math:`y_t = x_t - a x_{t-1}`; frames of
+    :math:`L = \mathrm{round}(wlen \cdot f_s)` samples advanced by
+    :math:`H`; Hamming window :math:`w_i = 0.54 - 0.46\cos(2\pi i/(L-1))`;
+    zero padding to :math:`K` (a power of 2) and
+    :math:`P_{fk} = |\sum_i w_i y_{fH+i} e^{-2\pi \mathrm{i} k i/K}|^2`,
+    :math:`k = 0, \dots, K/2`, by a radix-2 FFT. Morrison et al. (2021),
+    sec. 20.2.1; Harris (1978).
+    """
+    return jcall("spgrm", x=x, rate=rate, wlen=wlen, step=step, pre=pre, nfft=nfft)

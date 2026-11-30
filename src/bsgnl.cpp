@@ -66,4 +66,25 @@ SEXP C_clab_r_wavrd(SEXP raw) {
   return out;
 }
 
+// spgrm(): x checked and finite in R; len, hop, nfft whole numbers.
+SEXP C_clab_r_spgrm(SEXP x, SEXP len, SEXP hop, SEXP nfft, SEXP pre) {
+  clab::who = "spgrm";
+  const int L = Rf_asInteger(len), H = Rf_asInteger(hop), N = Rf_asInteger(nfft);
+  const R_xlen_t n = XLENGTH(x);
+  if (n < L) fail("the signal is shorter than one frame.");
+  const R_xlen_t nf = 1 + (n - L) / H;
+  SEXP P = PROTECT(Rf_allocMatrix(REALSXP, static_cast<int>(nf), N / 2 + 1));
+  SEXP w = PROTECT(Rf_allocVector(REALSXP, L));
+  const int rc = clab_spgrm(REAL(x), n, L, H, N, Rf_asReal(pre), REAL(P), REAL(w));
+  if (rc == CLAB_EDOM) fail("`x` must hold finite numbers.");
+  if (rc != CLAB_OK) fail("the frame sizes are not valid.");
+  static const char *const nm[] = {"P", "win", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, P);
+  SET_VECTOR_ELT(out, 1, w);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"
