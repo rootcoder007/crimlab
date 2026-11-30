@@ -30,9 +30,9 @@
 The data drawn, invisibly.
 }
 \description{
-`plot()` methods for [erlcyc()], [erlinf()] and [erlisa()], drawn with
+\code{plot()} methods for \code{\link[=erlcyc]{erlcyc()}}, \code{\link[=erlinf]{erlinf()}} and \code{\link[=erlisa]{erlisa()}}, drawn with
 the package's plotting layer as the figures of Green, Kolesar and Soares
-(2001) and Green, Kolesar and Whitt (2007) show them; `plotsvg()` draws
+(2001) and Green, Kolesar and Whitt (2007) show them; \code{plotsvg()} draws
 the same in the other languages.
 }
 \section{What each draws}{

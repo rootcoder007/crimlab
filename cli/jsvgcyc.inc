@@ -61,11 +61,11 @@ inline bool rerlcyc(In s) {
     }
     d.g.assign(d.x.size(), "P(delay)");
     d.type = 'l';
-    d.ref = tgt;
     titled(d, cyctl(s.d, labs[k]), "Time (Hour)", "Probability of Delay");
     Pan p = grp(s.f, d);
     p.y0 = 0;
     p.y1 = std::max(p.y1, 1.25 * tgt);
+    p.it.insert(p.it.begin(), line({0, cyc}, {tgt, tgt}, cl[1], 1, 2.5));  // the target, solid
     // the label where the curve leaves most room (.erlcyl() of R)
     double bx = 0, bm = HUGE_VAL;
     for (int k = 0; k < 39; ++k) {
