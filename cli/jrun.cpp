@@ -2019,6 +2019,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jlrp.inc"
 #include "jweb.inc"
 #include "jops.inc"
+#include "jrsf.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2234,6 +2235,15 @@ const Ent ents[] = {
     {"hwksim", "par hor kernel? base? per? win? sigma? seed? nmax?", hwksim},
     {"stpcp", "y x? minseg? nperm? seed?", stpcp},
     {"cntreg", "y grp? adj? expo? clus? ref? gee? cadj? level?", cntreg},
+    {"pexcs", "x n grp? pstar? lim? site?", rs::pexcs},
+    {"slwin", "pos from to win? step? w? meth? spf? k? kper? cv? stat?", rs::slwin},
+    {"cgba", "trt cmp yrs level?", rs::cgba},
+    {"shfpr", "xb nb xa na level?", rs::shfpr},
+    {"safbc", "ben cost i? y? red? proj?", rs::safbc},
+    {"spfprd", "nspf cmf? cal? obs? k?", rs::spfprd},
+    {"curepl", "y mu x? z? adj?", rs::curepl},
+    {"ttcpet", "gap? vf? vl? dt? thr? tout? tin?", rs::ttcpet},
+    {"gpdfit", "x u? type? rp? level?", rs::gpdfit},
     {"grprr", "x n? grp? ref? type? per? level?", grprr},
     {"dastd", "x n strat grp? std ref? per? level?", dastd},
     {"sirex", "x n strat grp rates? level?", sirex},
