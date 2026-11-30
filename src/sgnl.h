@@ -137,6 +137,17 @@ int clab_shprep(const double *I, int h, int w, int inv, int mthd, int blk, doubl
  * outside [0, 1] or an image of one grey level. */
 int clab_thrbin(const double *I, long long N, int mthd, int *bin, double *crit, double *thr);
 
+/* Connected regions of the white pixels of bin (h by w, column major,
+ * non-zero white), conn 4 or 8: lab (h by w) gets 0 for black and 1..K
+ * for the regions, numbered in the order of their first pixel in column
+ * major order; *K their number. CLAB_EARG for bad sizes or conn. */
+int clab_cclab(const int *bin, int h, int w, int conn, int *lab, int *K);
+/* Statistics of the regions 1..K of lab: st (K by 9, column major):
+ * area (pixels), centroid row and column, first and last row and column
+ * (0-based), area of the convex hull of the pixel squares, solidity =
+ * area / hull area. CLAB_EARG for a label outside 0..K. */
+int clab_ccstat(const int *lab, int h, int w, int K, double *st);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

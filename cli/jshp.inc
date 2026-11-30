@@ -103,4 +103,66 @@ bool thrbin(Ctx &c, Val &out) {
   return true;
 }
 
+// A binary image: true/false or 0/1 values.
+inline bool bimg(Ctx &c, const char *nm, int &h, int &w, std::vector<int> &b) {
+  const Val &o = c[nm];
+  if (o.t != Val::ARR || o.a.empty() || o.a[0].t != Val::ARR) {
+    return c.fail("`%s` must be a binary image: a logical or 0/1 matrix", nm);
+  }
+  h = static_cast<int>(o.a.size());
+  w = static_cast<int>(o.a[0].a.size());
+  b.assign(static_cast<std::size_t>(h) * w, 0);
+  for (int r = 0; r < h; ++r) {
+    const Val &row = o.a[r];
+    if (row.t != Val::ARR || static_cast<int>(row.a.size()) != w || w < 1) {
+      return c.fail("`%s` must be a binary image: a logical or 0/1 matrix", nm);
+    }
+    for (int k = 0; k < w; ++k) {
+      const Val &e = row.a[k];
+      int v = -1;
+      if (e.t == Val::BOOL) v = e.b;
+      if (e.t == Val::NUM && (e.n == 0 || e.n == 1)) v = static_cast<int>(e.n);
+      if (v < 0) return c.fail("`%s` must be a binary image: a logical or 0/1 matrix", nm);
+      b[r + static_cast<std::size_t>(h) * k] = v;
+    }
+  }
+  return true;
+}
+
+// The regions of a binary image as cclab() in R returns them (1-based).
+inline Val regs(const std::vector<int> &lab, int h, int w, int K) {
+  std::vector<double> st(static_cast<std::size_t>(K) * 9);
+  clab_ccstat(lab.data(), h, w, K, st.data());
+  Val f = vobj();
+  static const char *const nm[] = {"area", "row", "col", "rmin", "rmax", "cmin", "cmax", "hull", "solid"};
+  std::vector<double> id(K);
+  for (int i = 0; i < K; ++i) id[i] = i + 1;
+  put(f, "id", vnums(id));
+  for (int j = 0; j < 9; ++j) {
+    std::vector<double> v(st.begin() + static_cast<long long>(K) * j, st.begin() + static_cast<long long>(K) * (j + 1));
+    if (j >= 1 && j <= 6) {
+      for (double &e : v) e += 1;
+    }
+    put(f, nm[j], vnums(v));
+  }
+  return f;
+}
+
+bool cclab(Ctx &c, Val &out) {
+  int h = 0, w = 0, K = 0;
+  std::vector<int> b;
+  CK(bimg(c, "x", h, w, b));
+  double cn;
+  CK(sg::nd(c, "conn", 8, cn));
+  if (cn != 4 && cn != 8) return c.fail("`conn` must be 4 or 8");
+  std::vector<int> lab(b.size());
+  clab_cclab(b.data(), h, w, static_cast<int>(cn), lab.data(), &K);
+  std::vector<double> ld(lab.begin(), lab.end());
+  out = vobj();
+  put(out, "lab", vmat(ld, h, w));
+  put(out, "reg", regs(lab, h, w, K));
+  put(out, "conn", vnum(cn));
+  return true;
+}
+
 }  // namespace sh
