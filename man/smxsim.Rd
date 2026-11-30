@@ -21,7 +21,7 @@ smxsim(
   init = "random",
   lambda = 1/3,
   omega = NULL,
-  ntun = 10
+  ntun = 100
 )
 }
 \arguments{

@@ -7,7 +7,7 @@
 shpsrf(
   z,
   p = 2,
-  T = NULL,
+  rot = NULL,
   w = NULL,
   xlim = NULL,
   ylim = NULL,
@@ -20,9 +20,9 @@ shpsrf(
 
 \item{p}{The Minkowski exponent \eqn{p \ge 1}{p >= 1} (\code{Inf} allowed).}
 
-\item{T, w}{\code{NULL} (identity, weights 1) or the rotation and weights of a
-\code{\link[=shpfit]{shpfit()}} result: the distances are taken between
-\eqn{W T^\top z_i}{W T'z_i} and \eqn{W T^\top c}{W T'c}.}
+\item{rot, w}{\code{NULL} (identity, weights 1) or the rotation \eqn{T} and
+weights of a \code{\link[=shpfit]{shpfit()}} result (its \code{T} and \code{w}): the distances are
+taken between \eqn{W T^\top z_i}{W T'z_i} and \eqn{W T^\top c}{W T'c}.}
 
 \item{xlim, ylim}{\code{NULL} (the range of \code{z} widened by a quarter of its
 width) or the range of the grid of centres.}

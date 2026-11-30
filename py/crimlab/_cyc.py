@@ -229,6 +229,20 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     and of ``nint``; a rule not among those above; no number of servers up to
     :math:`10^6` meeting the target; more than :math:`2\times 10^5` states.
 
+    **Evaluation by simulation**
+
+    The rules choose staffing by Erlang C or A, that is for exponential service and
+    patience. With ``eval = "sim"`` the staffing of each rule is also run through the
+    simulation of ``qdes()`` with the service law ``svc`` and the patience law
+    ``patd``, so a rule can be judged when calls are not exponential. Added components:
+    ``sim`` (a row per rule: the measures of ``qdes()`` over the cycle, each with its
+    ``lo`` and ``hi`` limits), ``simper`` (a row per rule and period), ``simcurve`` (a
+    row per rule and record point: ``pd``, ``pdlo``, ``pdhi`` estimating
+    :math:`P(N(t_j) \ge s(t_j))`, ``en``, ``enlo``, ``enhi``, and ``px``, ``ex`` when the
+    model is Markov) and ``simcfg`` (the settings). ``tab`` and ``curve`` stay the
+    Markov evaluation; with exponential laws and ``rel = "pre"`` the two agree up to the
+    simulation error, which the tests check.
+
     **References**
 
     Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP approach for
@@ -518,7 +532,8 @@ def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     maxit
         The most iterations: one whole number from 1 (50).
     tol
-        The largest change that stops: one whole number from 0.
+        The largest change that stops: one whole number from 0 (``NULL``: 0 with
+        ``eval = "exact"``, 1 with ``eval = "sim"``).
 
     Returns
     -------
@@ -565,8 +580,29 @@ def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     Those of ``erlcyc()``. Feldman et al. prove convergence for the :math:`M_t/M/s_t+M`
     model; without abandonment the iteration may stop at ``maxit``. Feldman et al.
     simulate a day from a given start; here the periodic regime of an endless cycle is
-    used, as Green, Kolesar and Soares (2001) do. Not done: non-exponential service or
-    patience (that needs the simulation).
+    used, as Green, Kolesar and Soares (2001) do. Non-exponential service or patience:
+    ``eval = "sim"`` (section Simulation).
+
+    **Simulation**
+
+    With ``eval = "sim"`` the algorithm runs as Feldman et al. propose it: given
+    :math:`s_n` (on the ``nrec`` cells), ``nrep`` replications of ``ncyc`` cycles (the
+    first ``nwarm`` discarded) of the :math:`M_t/GI/s_t+GI` queue of ``qdes()`` with
+    the service law ``svc`` and the patience law ``patd`` give the empirical law of
+    :math:`Q_n(t_j)` over the replications and measured cycles, and
+    :math:`s_{n+1}(t_j)` is the least :math:`s \ge 1` with estimated
+    :math:`P(Q_n(t_j) \ge s) \le \alpha`. Each iteration replays the same ``seed`` (common
+    random numbers, so a change of staffing and not new noise moves the estimate). The
+    stopping rule is the one of Green, Kolesar and Whitt (2007, section 4.4): a change
+    of at most one server (``tol = 1``, the default with ``eval = "sim"``). The final
+    staffing is simulated once more: ``curve$pd`` (with ``pdlo``, ``pdhi``) estimates
+    :math:`P(Q(t_j) \ge s(t_j))`, ``avg`` its mean over the record points with the t
+    interval ``avglo``, ``avghi`` over the replications; with exponential laws ``avgx``
+    and ``curve$px`` are the exact values of the Markov chain under that staffing
+    (``NaN`` otherwise). ``simper``, ``simtot`` and ``simcfg`` are the tables and
+    settings of ``qdes()``; ``lq`` is not given (``en``, the mean number in system,
+    is). In the exponential case the exact and the simulated algorithm agree within the
+    simulation interval: the tests check it.
 
     **References**
 

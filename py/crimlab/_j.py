@@ -59736,13 +59736,13 @@ def shpsrf(z: Any, p: Any = 2, rot: Any = None, w: Any = None, xlim: Any = None,
     p
         The Minkowski exponent :math:`p \\ge 1` (``Inf`` allowed).
     rot
-        ``NULL`` (identity, weights 1) or the rotation and weights of a ``shpfit()``
-        result: the distances are taken between :math:`W T^\\top z_i` and
-        :math:`W T^\\top c`.
+        ``NULL`` (identity, weights 1) or the rotation :math:`T` and weights of a
+        ``shpfit()`` result (its ``T`` and ``w``): the distances are taken between
+        :math:`W T^\\top z_i` and :math:`W T^\\top c`.
     w
-        ``NULL`` (identity, weights 1) or the rotation and weights of a ``shpfit()``
-        result: the distances are taken between :math:`W T^\\top z_i` and
-        :math:`W T^\\top c`.
+        ``NULL`` (identity, weights 1) or the rotation :math:`T` and weights of a
+        ``shpfit()`` result (its ``T`` and ``w``): the distances are taken between
+        :math:`W T^\\top z_i` and :math:`W T^\\top c`.
     xlim
         ``NULL`` (the range of ``z`` widened by a quarter of its width) or the range of
         the grid of centres.
@@ -59816,15 +59816,19 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     Parameters
     ----------
     D
-        An :math:`n \\times n` matrix of dissimilarities.
+        An :math:`n \\times n` matrix of dissimilarities; ``NA`` for a missing one (weight
+        0).
     ndim
         The dimensionality :math:`p` of the solution (their :math:`p`).
     p
         The Minkowski exponent (their :math:`q`; ``Inf`` allowed).
     nstart
-        The number of random starts (standard normal coordinates).
+        The number of random starts (standard normal coordinates), or one number per
+        method: method :math:`k` uses the first ``nstart[k]`` of the same starts (their
+        Table 6: 10 and 100).
     methods
-        Any of ``"smooth"`` (distance smoothing), ``"smacof"`` and ``"kyst"``.
+        Any of ``"smooth"`` (distance smoothing), ``"smacof"``, ``"kyst"`` and
+        ``"tunnel"``.
     smooth
         The number of smoothing steps :math:`r_{\\max}` (20 in the paper).
     maxit
@@ -59839,13 +59843,33 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
         relaxed update (both used in the paper).
     btol
         A start reaches the lowest stress when its stress-1 is within ``btol`` of it.
+    w
+        ``NULL``, or a symmetric matrix of non-negative weights :math:`w_{ij}` (0:
+        missing).
+    init
+        ``"random"``, or ``"classical"``: one start, the classical scaling of ``D``
+        (Torgerson 1958; Gower 1966), as their Table 4.
+    lambda_
+        The tunnelling method (``smxtnl()``): pole strength :math:`\\lambda` (1/3), pole
+        width :math:`\\omega` (``NULL``: :math:`n/4`, both recommended by Groenen and
+        Heiser 1996, section 5) and the most tunnelling steps.
+    omega
+        The tunnelling method (``smxtnl()``): pole strength :math:`\\lambda` (1/3), pole
+        width :math:`\\omega` (``NULL``: :math:`n/4`, both recommended by Groenen and
+        Heiser 1996, section 5) and the most tunnelling steps.
+    ntun
+        The tunnelling method (``smxtnl()``): pole strength :math:`\\lambda` (1/3), pole
+        width :math:`\\omega` (``NULL``: :math:`n/4`, both recommended by Groenen and
+        Heiser 1996, section 5) and the most tunnelling steps.
 
     Returns
     -------
-    A list of class ``smxcmp``: ``methods``, ``stress`` (``nstart`` by methods),
-    ``mean``, ``sd``, ``min``, ``nbest`` (starts within ``btol`` of ``best``), ``box``
-    (5 by methods: whisker ends, quartiles and median, as ``graphics::boxplot()`` draws
-    them), ``best`` and ``eps0``.
+    A list of class ``smxcmp``: ``methods``, ``stress`` (starts by methods, ``NA`` for
+    a start a method did not use), ``mean``, ``sd``, ``min``, ``nbest`` (starts within
+    ``btol`` of ``best``), ``box`` (5 by methods: whisker ends, quartiles and median,
+    as ``graphics::boxplot()`` draws them), ``best`` and ``eps0`` (all for ``p[1]``),
+    ``p``, ``ptab`` (``p`` by methods: the minimum stress) and ``qtab`` (9 by methods:
+    max, q90, q75, q50, q25, q10, min, mean, sd).
 
     .. rdoc end
 
@@ -59876,8 +59900,30 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     ratio of successive values lies in :math:`[.999999, 1]`; for the dominance metric
     with :math:`q = 21`, as the paper ran KYST. This is a heuristic in the manner of KYST
     (Kruskal 1964; Kruskal, Young and Seery 1977), not that program: its numbers are
-    not the paper's. Tunnelling and other strategies the paper cites are not specified
-    there and are not done.
+    not the paper's.
+
+    **Tunnelling** (``"tunnel"``, Minkowski :math:`1 \\le q \\le 2`): the method of Groenen
+    and Heiser (1996), exactly as ``smxtnl()`` runs it from each start: SMACOF to a
+    local minimum :math:`X^*`, then tunnelling steps, each minimising their tunnelling
+    function (eq. 12) by iterative majorization (eq. 27) until a configuration with the
+    stress of :math:`X^*` or lower is found (SMACOF from there gives the next, not
+    higher, :math:`X^*`); the method stops at the first failed step (1000 iterations or
+    more than 10 poles) or after ``ntun`` steps. See ``smxtnl()`` for the formulas. The
+    stress-1 of the last :math:`X^*` is reported; it is never above that of the SMACOF
+    solution from the same start.
+
+    **Missing dissimilarities** (``NA`` or weight 0): the stress sums run over the
+    observed pairs, weighted; ``"kyst"`` and the classical start need complete data
+    (the paper, section 5.5, did not run KYST there).
+
+    **Tables.** ``ptab``: with several ``p``, the minimum stress-1 per exponent and
+    method over the same starts (Table 5, cola data with :math:`q = 1, 1.33, 1.66, 2`);
+    ``qtab``: per method the maximum, the 90, 75, 50, 25 and 10 percent quantiles (type
+    7 of ``stats::quantile()``; the paper does not say which definition it used), the
+    minimum, mean and standard deviation of the stress-1 over the starts (Table 6,
+    telecommunication data). The paper's cola (Green, Carmone and Smith 1989) and
+    telecommunication (R. Mathar, personal communication) dissimilarities are not
+    printed in it: the examples use synthetic data.
 
     **References**
 
@@ -59890,19 +59936,22 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     Psychometrika, 29(2), 115-129. `https://doi.org/10.1007/BF02289694
     <https://doi.org/10.1007/BF02289694>`__
 
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__
+
+    Borg, I. and Groenen, P. J. F. (2005). Modern Multidimensional Scaling: Theory and
+    Applications, 2nd ed. Springer, New York, section 13.7 (pp. 283-284).
+    `https://doi.org/10.1007/0-387-28981-X <https://doi.org/10.1007/0-387-28981-X>`__
+
+    Torgerson, W. S. (1958). Theory and Methods of Scaling. Wiley, New York.
+
+    Gower, J. C. (1966). Some distance properties of latent root and vector methods
+    used in multivariate analysis. Biometrika, 53(3-4), 325-338.
+    `https://doi.org/10.1093/biomet/53.3-4.325
+    <https://doi.org/10.1093/biomet/53.3-4.325>`__
+
     .. rdoc end
-    Stress-1 at the optimal dilation, (1 - (sum delta d)^2 / (sum d^2 sum
-    delta^2))^(1/2), per start and method; mean, sd, min and the starts within
-    btol of the best (Groenen, Heiser and Meulman 1999, section 5). "kyst" is a
-    steepest-descent heuristic in the manner of KYST, q = 21 for the dominance
-    metric, not that program. Several p: ``ptab`` the best stress per p and
-    method (their Table 5); ``qtab`` max, q90, q75, q50, q25, q10, min, mean,
-    sd per method (Table 6); missing D (None) or w = 0 weight the pairs out.
-    "tunnel" (1 <= p <= 2): the method of Groenen and Heiser (1996) as in
-    ``smxtnl()``: SMACOF alternating with tunnelling steps that minimise
-    tau(X) = |s(X) - s*|^lambda prod_k (1 + omega / P_k(X))^(1/r) by their
-    iterative majorization (eq. 27); stops at the first failed step; never
-    above the SMACOF result.
 
     Examples
     --------
@@ -59953,31 +60002,52 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
         :math:`q`) and error variances :math:`e` (their 0.15 and 0.30; 0 for error-free
         data).
     nstart
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
     nrep
         Configurations per cell (one in the paper).
     methods
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
     smooth
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
     maxit
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
     seed
         The seed of the whole design.
     upd
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
     relax
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
     btol
-        As for ``smxcmp()``.
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
+    init
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
+    lambda_
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
+    omega
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
+    ntun
+        As for ``smxcmp()`` (``init = "classical"``: one run per cell from the classical
+        scaling start, their Table 4).
 
     Returns
     -------
     A list of class ``smxsim``: ``cells`` (a data frame: ``n``, ``ndim``, ``p``,
     ``err``, ``rep``, ``method``, ``mean``, ``sd``, ``min``, ``nbest``), ``box`` (5 by
     cells: the box-plot statistics of the starts), ``out`` and ``outc`` (the starts
-    beyond the whiskers and their row of ``cells``) and ``starts`` (``cell``, the row
-    of ``cells``, and ``stress``).
+    beyond the whiskers and their row of ``cells``), ``starts`` (``cell``, the row of
+    ``cells``, and ``stress``), ``aov`` (a data frame: ``source``, ``ss``, ``df``,
+    ``ms``, ``F``) and ``wide`` (``ndim``, ``n``, ``err`` of the rows, ``p``,
+    ``method`` of the columns, matrices ``mean``, ``sd``, ``min``).
 
     .. rdoc end
 
@@ -60003,8 +60073,29 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
     (their eq. 15), a new perturbation for each :math:`i, j, s`; they used
     :math:`n = 10, 20`, :math:`p = 2, 3`, :math:`q = 1, 2, \\infty`, :math:`e = .15, .30`.
 
-    Their analysis of variance (Table 2) and the empirical data sets (Tables 4-6: cola,
-    telecommunication and ethnic-group data, not printed) are not reproduced.
+    **Analysis of variance** (``aov``, their Table 2). The stress-1 :math:`y_o` of
+    every start is the response; the factors are ``n``, ``err``, ``method``, ``p``
+    (their :math:`q`) and ``ndim`` (their :math:`p`); the terms are the five main
+    effects and the interactions method by ``p`` and ``ndim`` by ``p``, as in their
+    table. The design is crossed and balanced, so the sums of squares are orthogonal:
+
+    .. math::
+
+       SS_A = \\sum_a N_a(\\bar y_a - \\bar y)^2,\\quad SS_{AB} = \\sum_{a,b} N_{ab}(\\bar y_{ab} - \\bar y_a - \\bar y_b + \\bar y)^2
+
+    with degrees of freedom :math:`L_A - 1` and :math:`(L_A - 1)(L_B - 1)`; the residual is
+    the total minus the model, :math:`F = MS/MS_{res}`. A factor with one level drops out
+    with its terms. With 2 by 2 by 3 by 2 by 2 cells and 100 starts (their design) the
+    degrees of freedom are theirs: 13 for the model, 7186 for the residual.
+
+    **Tables in the paper's layout** (``wide``): rows ``ndim``, ``n``, ``err`` (their
+    :math:`p, n, e\\%`), columns ``p`` by ``method``; ``mean``, ``sd`` and ``min`` of the
+    stress over the starts of a cell (Tables 1 and 3; Table 4 with
+    ``init = "classical"``, one start per cell). ``print.smxsim()`` prints them.
+
+    The empirical data sets of their section 5 (cola, ethnic groups, telecommunication)
+    are not printed in the paper: see ``smxcmp()`` for their tables' shape on other
+    data.
 
     **References**
 
@@ -60051,8 +60142,9 @@ def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
     Returns
     -------
     A list of class ``losgeo``: ``R``, ``dif``, ``sum``, ``dab`` (:math:`d(C_a, C_b)`),
-    ``imax``, ``imin``, ``lx``, ``ly`` (the line's ends), ``dtrue``, ``diss``, ``rho``,
-    ``rtrue``; the inputs in the attribute ``in``.
+    ``imax``, ``imin``, ``lx``, ``ly`` (the line's ends), ``lv`` (the anchors of the
+    labels of ``V``), ``box`` (the range of all points: x0, x1, y0, y1), ``dtrue``,
+    ``diss``, ``rho``, ``rtrue``; the inputs in the attribute ``in``.
 
     .. rdoc end
 
@@ -60076,9 +60168,13 @@ def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
     same pair order, ``rtrue`` their Spearman correlation and ``rho`` ``losord()``'s
     goodness of fit.
 
-    Figures 4-6 of the paper (the proof's construction, the three schematic
-    distributions, the rating thermometer) are diagrams without data; Figures 7-12 plot
-    the 1968 election study, which the paper does not print.
+    Figure 5 (the three distributions of the simulation) and Tables 2 and 3 are
+    ``lossim()``; Figures 7-13 and Table 4 (the 1968 election study, whose data the
+    paper does not print) are ``losjnt()`` on other data. Figure 4 (the construction of
+    the proof of the line-of-sight theorem: a conceptual drawing of points named in the
+    proof, no data or computation behind it) and Figure 6 (a picture of the
+    interviewers' feeling-thermometer card) are not displays of a procedure and are not
+    drawn.
 
     **References**
 
@@ -60103,18 +60199,83 @@ def lossim(nind: Any = 1000, nobj: Any = 12, ndim: Any = 2, expo: Any = 3, shift
 
     The arguments and the result are those of R's ``lossim()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    nind
+        Individuals and objects (his 1000 and 12).
+    nobj
+        Individuals and objects (his 1000 and 12).
+    ndim
+        The dimensionality of the nonmetric scaling (``nmdsf()``).
+    expo
+        Passed to ``losord()``.
+    shift
+        The shift of the individuals' first coordinate (1.5) and the stretch factor (2)
+        of his shifted and stretched distributions.
+    stretch
+        The shift of the individuals' first coordinate (1.5) and the stretch factor (2)
+        of his shifted and stretched distributions.
+    seed
+        The seed.
+
+    Returns
+    -------
+    A list of class ``lossim``: ``R1`` (the coded ratings of the first condition),
+    ``O`` (the objects as drawn), ``cond`` (the 12 conditions), ``tab`` (12 by 7:
+    ``los_rho``, ``los_det``, ``ssd_rho``, ``ssd_det``, ``cor_rho``, ``cor_det``,
+    ``dsrho``) and ``ell`` (``x``, ``y``, ``panel`` 1-3, ``who`` 0 objects, 1
+    individuals).
+
+    .. rdoc end
+
     Notes
     -----
-    Objects and individuals N(0, I) in the plane; overlapping, shifted
-    (individuals' first coordinate + shift), stretched (objects' first and
-    individuals' second coordinate times stretch); distances or their logs,
-    with or without N(0, s^2) error (s the sd of the set), coded 1..9 from
-    standard scores at -1.75, -1.25, ..., 1.75. ``tab`` per condition: Spearman
-    rho of the pair order with the true distances and the squared Pearson r of
-    the true and nmdsf() distances for line of sight, sums of squared
-    differences and 1 - Pearson r; the difference-sum rho (Tables 2, 3).
-    ``ell`` the ellipses with probability 1/2 (semi-axes sqrt(2 ln 2) sd,
-    Figure 5).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Data.** Objects :math:`o_j` and individuals :math:`v_i` with independent
+    :math:`N(0, 1)` coordinates in two dimensions. Overlapping: as drawn; shifted:
+    :math:`v_{i1} + 1.5`; stretched: :math:`2 o_{j1}` and :math:`2 v_{i2}`. The values
+    :math:`y_{ij} = \\lVert v_i - o_j\\rVert` or :math:`\\ln y_{ij}` ("LN"); "+ E" adds
+    independent :math:`N(0, s^2)` errors, :math:`s` the standard deviation of the set
+    (half the variance unexplained, as his). Each set is put in standard scores
+    :math:`z` and coded 1 to 9 at the cut points :math:`-1.75, -1.25, \\dots, 1.75` (a
+    value on a cut point goes to the higher code). Twelve conditions in his row order.
+
+    **Methods.** Line of sight: ``losord()`` (``rev = FALSE``: small is near), its
+    :math:`\\hat b` matrix; sums of squared differences :math:`\\sum_i (r_{ia} - r_{ib})^2`;
+    Pearson: :math:`1 - \\mathrm{cor}(r_{\\cdot a}, r_{\\cdot b})`. For each, ``rho`` is
+    Spearman's correlation of its order of the pairs with the true distances
+    :math:`\\lVert o_a - o_b\\rVert` (average ranks for ties), and ``det`` the coefficient
+    of metric determinacy (Young 1970), the squared Pearson correlation of the true
+    distances and those of the ``nmdsf()`` solution in ``ndim`` dimensions. ``dsrho``
+    (Table 3) is ``losord()``'s ``rho``, Spearman's correlation of the orders by the
+    largest differences and by the smallest sums.
+
+    **Figure 5.** ``ell`` holds the ellipses with probability 1/2 of each distribution:
+    semi-axes :math:`\\sqrt{2\\ln 2}` times the standard deviations
+    (:math:`P(\\chi^2_2 \\le 2\\ln 2) = 1/2`), as his caption states.
+
+    Random numbers come from the package's generator and his nonmetric scaling program
+    is not specified, so his numbers are not reproduced; the design is his. The paper
+    does not say how values on a cut point are coded.
+
+    **References**
+
+    Rabinowitz, G. (1976). A procedure for ordering object pairs consistent with the
+    multidimensional unfolding model. Psychometrika, 41(3), 349-373.
+    `https://doi.org/10.1007/BF02293560 <https://doi.org/10.1007/BF02293560>`__
+
+    Young, F. W. (1970). Nonmetric multidimensional scaling: recovery of metric
+    information. Psychometrika, 35(4), 455-473. `https://doi.org/10.1007/BF02291820
+    <https://doi.org/10.1007/BF02291820>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -60133,13 +60294,101 @@ def losjnt(R: Any, C: Any = None, X: Any = None, vote: Any = None, grp: Any = No
     The arguments and the result are those of R's ``losjnt()`` (``grp`` as
     integers from 1).
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    R
+        An :math:`n \\times q` matrix of ratings, individuals in rows, ``NA`` for a
+        missing rating.
+    C
+        ``NULL``, or the object configuration (:math:`q` by ``ndim``).
+    X
+        ``NULL``, or the ideal points (:math:`n` by ``ndim``).
+    vote
+        ``NULL``, or each individual's vote: a column of ``R``, ``NA`` for none.
+    grp
+        ``NULL``, or a group per individual (factor, or integers from 1), ``NA`` for
+        none.
+    ndim
+        The dimensionality.
+    expo
+        Passed to ``losord()`` (``rev = TRUE``: high ratings are favourable, as a feeling
+        thermometer).
+    rev
+        Passed to ``losord()`` (``rev = TRUE``: high ratings are favourable, as a feeling
+        thermometer).
+
+    Returns
+    -------
+    A list of class ``losjnt``: ``C``, ``X``, ``rho`` (``losord()``'s, ``NA`` when
+    ``C`` was given), ``box`` (the range of all points); with ``vote``: ``cand`` (the
+    objects voted for), ``off`` (:math:`k_j`), ``pred``, ``pcor``, ``seg`` (the
+    boundaries within ``box``: x0, y0, x1, y1 and the two objects); with ``grp``:
+    ``groups`` (``grp``, ``n``, ``pct``, ``x``, ``r``, ``r2``).
+
+    .. rdoc end
+
     Notes
     -----
-    C = nmdsf() of losord()'s order; X = smunf(xs=C, type="ordinal",
-    cond="row") of max(R) - R (rev); votes: predicted argmin_j ||x - c_j||^2 -
-    k_j, boundaries parallel to the bisectors, offsets k by coordinate ascent
-    on the correct predictions (pcor); groups: mean ideal point and Pearson r
-    of the mean ratings with minus the distances (Table 4).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Objects** (unless ``C`` is given): :math:`\\hat b` of ``losord()`` scaled by
+    ``nmdsf()`` (Kruskal's nonmetric scaling) in ``ndim`` dimensions.
+
+    **Ideal points** (unless ``X`` is given): with dissimilarities
+    :math:`\\delta_{ij} = \\max r - r_{ij}` (``rev``) or :math:`r_{ij} - \\min r`, each individual
+    is placed in the fixed configuration by ``smunf()`` with ``xs = C``,
+    ``type = "ordinal"``, ``cond = "row"``: the row-conditional ordinal SMACOF unfolding
+    (an external unfolding in the sense of Carroll 1972). Rabinowitz minimised
+    Kruskal's stress formula two per individual by a negative gradient; the model (a
+    monotone function of each individual's distances) is the same, the loss is not.
+
+    **Regions of the vote.** For the objects :math:`K` voted for, an individual at
+    :math:`x` is predicted to vote for
+
+    .. math::
+
+       \\arg\\min_{j \\in K} \\lVert x - c_j\\rVert^2 - k_j
+
+    so the boundary of :math:`j` and :math:`l` is a line perpendicular to
+    :math:`c_l - c_j`, parallel to their bisector and shifted by
+    :math:`(k_l - k_j)/(2\\lVert c_l - c_j\\rVert)` towards :math:`c_j` (Rabinowitz:
+    "restricted to run parallel to the actual bisector, but placed to allow for optimal
+    prediction"). With :math:`k` of the first object 0, the offsets are chosen by
+    coordinate ascent on the number of correct predictions: for one :math:`k_j` the
+    count is a step function whose maximum is found exactly over the midpoints between
+    its jumps (the current value kept on ties); sweeps stop when no offset gains. This
+    is a local optimum. His three lines had three free shifts and need not meet in a
+    point; here they meet (the regions are those of a power diagram), so every point
+    has one predicted vote. ``pcor`` is the share of correct predictions among the
+    individuals with a vote (his 84.2 percent).
+
+    **Groups** (Table 4). For a group :math:`G` (and the population, ``grp`` 0): the
+    mean ideal point :math:`\\bar x_G`, the mean rating :math:`\\bar r_{Gj}` of each object
+    over the members who rated it, and the Pearson correlation of
+    :math:`\\bar r_{G\\cdot}` with :math:`-\\lVert \\bar x_G - c_j\\rVert` (with ``rev``; plus
+    the distance otherwise), so a good fit is a positive value as in his table; ``r2``
+    its square, ``pct`` the group's share of the individuals.
+
+    The 1968 election study the paper analyses is not printed in it; the example uses
+    synthetic ratings.
+
+    **References**
+
+    Rabinowitz, G. (1976). A procedure for ordering object pairs consistent with the
+    multidimensional unfolding model. Psychometrika, 41(3), 349-373.
+    `https://doi.org/10.1007/BF02293560 <https://doi.org/10.1007/BF02293560>`__
+
+    Carroll, J. D. (1972). Individual differences and multidimensional scaling. In R.
+    N. Shepard, A. K. Romney and S. B. Nerlove (Eds.), Multidimensional Scaling, Volume
+    1, Theory. Seminar Press, New York.
+
+    .. rdoc end
 
     Examples
     --------
@@ -60164,21 +60413,184 @@ def smxtnl(D: Any, ndim: Any = 2, p: Any = 2, X: Any = None, init: Any = "random
     The arguments and the result are those of R's ``smxtnl()`` (``lambda_``
     is R's ``lambda``; ``omega=None`` is n / 4).
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    D
+        An :math:`n \\times n` symmetric matrix of dissimilarities :math:`\\delta_{ij}`;
+        ``NA`` for a missing one (weight 0).
+    ndim
+        The dimensionality (their :math:`p`).
+    p
+        The Minkowski exponent (their :math:`q`), from 1 to 2.
+    X
+        ``NULL``, or a start configuration (:math:`n` rows; its columns fix the
+        dimensionality).
+    init
+        Without ``X``: ``"random"`` (standard normal coordinates) or ``"classical"``
+        (classical scaling of ``D``).
+    lambda_
+        The pole strength :math:`\\lambda`, in (0, 1]; 1/3 as the paper recommends.
+    omega
+        The pole width :math:`\\omega` on the normalised scale below; ``NULL`` for
+        :math:`n/4`, as the paper recommends.
+    ntun
+        The most tunnelling steps (a safeguard: the method stops at its first failed
+        step).
+    maxit
+        The most iterations of each SMACOF local search.
+    seed
+        The seed of the random start and the perturbations.
+    relax
+        The relaxed SMACOF update (De Leeuw and Heiser 1980) when it gives the lower
+        stress.
+    tmax
+        The most iterations of one tunnelling step (1000 in the paper, section 5).
+    npole
+        The most poles of one tunnelling step (10: Groenen 1993, p. 79).
+    w
+        ``NULL``, or a symmetric matrix of non-negative weights :math:`w_{ij}` (0:
+        missing).
+
+    Returns
+    -------
+    A list of class ``smxtnl``: ``X`` (the candidate global minimum), ``stress``
+    (:math:`s`), ``stress1``, ``trace`` (a matrix: ``step``, ``iter``, ``poles``,
+    ``stun`` (stress where the step ended), ``sloc`` (stress of the local minimum after
+    it), ``lit`` (its SMACOF iterations), ``ok``; step 0 is the first local search),
+    ``x1`` (the first local minimum), ``y0``, ``xo`` (start and end of the first
+    tunnelling step; ``xo`` only after a success), ``elements`` (Table 1), ``slice``
+    (columns ``t``, ``ltau``, ``s``, ``mu0``, ``mu1``), ``tsup`` (:math:`t_0, t_1`),
+    ``lambda``, ``omega`` and ``scale``.
+
+    .. rdoc end
+
     Notes
     -----
-    s(X) = sum w (delta - d(X))^2 / eta_delta^2 with delta, X scaled so that
-    eta_delta^2 = sum_{i<j} w_ij. Tunnelling function (their eq. 12, poles
-    X*_k): :math:`\\tau(X) = |s(X) - s^*|^\\lambda \\prod_k (1 + \\omega /
-    P_k(X))^{1/r}`, P_k(X) = sum w (d(X*_k) - d(X))^2. Update (eq. 27):
-    x_s = A_s(T, Y)^- B_s(U, Y) y_s, t_ij = alpha + sum_k [beta_k + phi_k +
-    phi~_k d_ij(X*_k) / d_ij(Y)], u_ij = alpha delta_ij + sum_k [(beta_k +
-    phi_k) d_ij(X*_k) + phi~_k d_ij(Y)], alpha = lambda / ((s(Y) - s*)
-    eta^2), beta_k = 1 / (r (omega + P_k)), phi_k = 2 (1 - 1/r) / P_k, phi~_k
-    = (2 - 1/r) / P_k. A step starts at X* plus N(0, h^2) noise (h = .1 RMS
-    coordinate, own choice), succeeds at s <= s*, adds a pole where |F(q, X)| <
-    1e-7, fails after tmax iterations or npole poles; SMACOF follows each
-    success; the method stops at the first failure. ``trace``, ``elements``
-    (Table 1) and ``slice`` (Figures 1-2) as in R.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Notation.** Objects :math:`i, j = 1, \\dots, n`; :math:`X` an :math:`n \\times` ``ndim``
+    configuration; :math:`d_{ij}(X) = (\\sum_s |x_{is} - x_{js}|^q)^{1/q}` with :math:`q` =
+    ``p``. The paper's :math:`p` (dimensionality) is ``ndim`` here and its :math:`q` is
+    ``p``. The raw stress
+
+    .. math::
+
+       \\sigma(X) = \\sum_{i<j} w_{ij}(\\delta_{ij} - d_{ij}(X))^2
+
+    (their eq. 1) is reported as :math:`\\sigma(X)/\\eta_\\delta^2`,
+    :math:`\\eta_\\delta^2 = \\sum_{i<j} w_{ij} \\delta_{ij}^2` (``stress``; the paper's
+    STRESS), with Kruskal's stress-1 as ``smxcmp()`` (``stress1``). Internally
+    :math:`\\delta` and :math:`X` are multiplied by
+    :math:`c = (\\sum_{i<j} w_{ij}/\\eta_\\delta^2)^{1/2}` (``scale``), so that
+    :math:`\\eta_\\delta^2 = \\sum_{i<j} w_{ij}` (:math:`n(n-1)/2` for unit weights, the
+    normalisation of Groenen 1993, p. 79); :math:`\\omega` and the poles below are on
+    this scale; the stress ratio is unchanged.
+
+    **Tunnelling function** (their eq. 12 with :math:`r` poles, Table 1 item 8). With
+    the local minimum :math:`X^*_1 = X^*`, further poles :math:`X^*_2, \\dots, X^*_r`,
+    :math:`s(X) = \\sigma(X)/\\eta_\\delta^2` and
+    :math:`P_k(X) = \\sum_{i<j} w_{ij}(d_{ij}(X^*_k) - d_{ij}(X))^2`,
+
+    .. math::
+
+       \\tau(X) = |s(X) - s(X^*)|^\\lambda \\prod_{k=1}^r \\Big(1 + \\frac{\\omega}{P_k(X)}\\Big)^{1/r}.
+
+    Its zeros are the configurations with the stress of :math:`X^*`; it is infinite on
+    the poles (also at rotations, reflections and translations of them, as :math:`P_k`
+    uses distances only) and tends to :math:`|s - s^*|^\\lambda` for large configurations.
+    ``smxtau()`` evaluates it and the elements of their Table 1.
+
+    **Majorization** (their section 4). With :math:`N(X) = |s(X) - s^*|^\\lambda`,
+    :math:`\\tau` is the ratio :math:`M(X)/P(X)`, and :math:`\\tau^{1/2}` is decreased by
+    decreasing :math:`F(q, X) = M(X)^{1/2} - q P(X)^{1/2}` below 0 for
+    :math:`q = \\tau(Y)^{1/2}` (their eqs. 13-14, Dinkelbach's fractional programming).
+    For :math:`s(X) > s^*` it is majorized at :math:`Y` by a quadratic (their eqs.
+    15-25), and the update (their eq. 27), for every dimension :math:`s`, is
+
+    .. math::
+
+       x_s = A_s(T, Y)^{-} B_s(U, Y)\\, y_s,
+
+    with the SMACOF matrices of their eq. 5 (weights :math:`w_{ij}t_{ij}` and
+    dissimilarities :math:`u_{ij}/t_{ij}`) and
+
+    .. math::
+
+       t_{ij} = \\alpha + \\sum_k \\Big[\\beta_k + \\phi_k + \\tilde\\phi_k \\frac{d_{ij}(X^*_k)}{d_{ij}(Y)}\\Big],\\quad u_{ij} = \\alpha\\delta_{ij} + \\sum_k \\big[(\\beta_k + \\phi_k) d_{ij}(X^*_k) + \\tilde\\phi_k d_{ij}(Y)\\big],
+
+    :math:`\\alpha = \\lambda / ((s(Y) - s^*)\\eta_\\delta^2)`,
+    :math:`\\beta_k = 1/(r(\\omega + P_k(Y)))`, :math:`\\phi_k = 2(1 - 1/r)/P_k(Y)`,
+    :math:`\\tilde\\phi_k = (2 - 1/r)/P_k(Y)`; :math:`A^- = (A + 11'/n)^{-1}` on centred
+    right-hand sides. Two printed slips were corrected by re-deriving eq. 24: the
+    factor :math:`e` has :math:`\\omega + P_k(Y)` (printed :math:`1 + P_k(Y)`) and
+    :math:`\\tilde\\phi_k` has no sum over :math:`k`. :math:`d_{ij}(Y) = 0` is replaced by
+    :math:`10^{-8}` in :math:`t_{ij}` (Heiser 1991, as the paper says). For
+    :math:`q < 2`, a zero coordinate difference uses the bound of ``smacf()`` (the
+    difference raised to :math:`\\max(|y_{is} - y_{js}|, \\epsilon)`).
+
+    **Algorithm.** (1) SMACOF (``smacf()`` updates for :math:`1 \\le q \\le 2`) from the
+    start until :math:`s` changes by less than :math:`10^{-8}` or ``maxit`` iterations:
+    :math:`X^*`. (2) A tunnelling step starts at :math:`X^*` plus independent
+    :math:`N(0, h^2)` noise, :math:`h` one tenth of the root mean square coordinate of
+    :math:`X^*` (the paper adds "a small random perturbation" of unstated size: this
+    size is the package's choice), and iterates the update. It succeeds as soon as
+    :math:`s(X) \\le s^*` (their step 3b). When :math:`|F(q, X)| < 10^{-7}` with
+    :math:`s(X) > s^*` (a stationary point of :math:`\\tau` that is not a zero) a pole is
+    added there and the step goes on from it plus a new perturbation (their Table 1
+    item 8; the threshold is Groenen 1993, p. 79). It fails after ``tmax`` iterations
+    or when more than ``npole`` poles would be needed. (3) After a success, SMACOF from
+    the step's end gives the next :math:`X^*`, whose stress is not higher. (4) The
+    method stops at the first failed step (the last :math:`X^*` is the candidate global
+    minimum), at zero stress or after ``ntun`` steps. Each update costs
+    :math:`O(n^2 r\\,` ``ndim``:math:`)` plus a linear system of order :math:`n` per
+    dimension. The acceleration of Groenen (1993, section 3.2.5) is not part of the
+    paper and is not used.
+
+    **Assumptions and limits.** Metric scaling, :math:`1 \\le q \\le 2`, an irreducible
+    weight matrix. The result is a local minimum not above the first; it is not
+    guaranteed to be global, and the paper shows that success depends on :math:`\\omega`
+    and the data (their Cases 2-4). Nonmetric scaling is not done.
+
+    **Figures and tables.** ``trace`` reports the paper's case studies (iterations of
+    each tunnelling step, the stress where it ended and the stress of the local minimum
+    after it); ``elements`` is their Table 1 at the start :math:`Y_0` of the first
+    tunnelling step: :math:`s - s^*`, :math:`|s - s^*|`, :math:`|s - s^*|/P`, :math:`P`,
+    :math:`|s - s^*|^\\lambda/P`, :math:`|s - s^*|^\\lambda(1 + 1/P)`,
+    :math:`|s - s^*|^\\lambda(1 + \\omega/P)` and :math:`\\tau` (:math:`P = P_1(Y_0)`);
+    ``slice`` holds, on the line :math:`X(t) = X^* + t(X^o - X^*)` from the first local
+    minimum to the end :math:`X^o` of the first successful step (or to :math:`Y_0`),
+    :math:`t \\in [-0.5, 2.5]`: :math:`\\log\\tau` (their Figure 2), :math:`s` and the SMACOF
+    majorizers :math:`s(Y) + \\mu(X, Y) - \\mu(Y, Y)` at :math:`Y = X(t_0)`, :math:`t_0 = 2`, and
+    at :math:`X(t_1)`, :math:`t_1` the minimum of the first on the line (their Figure
+    1); see ``plot.smxtnl()``. Reproduces Groenen and Heiser (1996), Case 1 (de Leeuw's
+    four objects: the square, stress .02859548, from the line, .16666667).
+
+    **References**
+
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__
+
+    Groenen, P. J. F. (1993). The Majorization Approach to Multidimensional Scaling:
+    Some Problems and Extensions. DSWO Press, Leiden, chapter 3.
+
+    Heiser, W. J. (1991). A generalized majorization method for least squares
+    multidimensional scaling of pseudodistances that may be negative. Psychometrika,
+    56(1), 7-27. `https://doi.org/10.1007/BF02294582
+    <https://doi.org/10.1007/BF02294582>`__
+
+    Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The majorization approach
+    to multidimensional scaling for Minkowski distances. Journal of Classification,
+    12(1), 3-19. `https://doi.org/10.1007/BF01202265
+    <https://doi.org/10.1007/BF01202265>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -60204,12 +60616,67 @@ def smxtau(D: Any, X: Any, Xs: Any, Y: Any = None, p: Any = 2, lambda_: Any = 1 
 
     The arguments and the result are those of R's ``smxtau()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    D
+        As for ``smxtnl()``.
+    X
+        The configuration where the function is evaluated.
+    Xs
+        The poles: one configuration (the local minimum :math:`X^*`, which also gives
+        :math:`s^*`) or several stacked by rows (:math:`rn` rows, :math:`X^*` first).
+    Y
+        ``NULL``, or a supporting configuration with a stress above :math:`s^*`.
+    p
+        As for ``smxtnl()``.
+    lambda_
+        Pole strength and width (``NULL``: :math:`n/4`).
+    omega
+        Pole strength and width (``NULL``: :math:`n/4`).
+    w
+        As for ``smxtnl()``.
+
+    Returns
+    -------
+    A list: ``s``, ``sstar``, ``P`` (one per pole), ``tau``, ``ltau``, ``elements``
+    (their Table 1 at ``X``, as ``elements`` of ``smxtnl()``); with ``Y`` also ``ef``,
+    ``dq``, ``tauy``, ``taun`` and ``upd`` (the update, on the input scale).
+
+    .. rdoc end
+
     Notes
     -----
-    tau, its Table 1 elements at X for the poles Xs (stacked, X* first); with
-    Y: e F(q, X) = 2 [(N(X) G(X) / (N(Y) G(Y)))^(1/2) - (H(X) / H(Y))^(1/2)],
-    dq = Q(X) - Q(Y) of the quadratic of eq. 25 (e F <= dq when s(X) > s*),
-    the update of eq. 27 (``upd``) and tau before and after it.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    All quantities are on the normalised scale of ``smxtnl()`` (:math:`\\delta` and the
+    configurations multiplied by :math:`c = (\\sum w_{ij} / \\eta_\\delta^2)^{1/2}`). With
+    :math:`N = |s - s^*|^\\lambda`, :math:`G = \\prod_k(\\omega + P_k)^{1/r}` and
+    :math:`H = \\prod_k P_k^{1/r}`,
+
+    .. math::
+
+       eF(q, X) = 2\\Big[\\Big(\\frac{N(X)G(X)}{N(Y)G(Y)}\\Big)^{1/2} - \\Big(\\frac{H(X)}{H(Y)}\\Big)^{1/2}\\Big]
+
+    (their :math:`F(q, X)` for :math:`\\tau^{1/2}`, :math:`q = \\tau(Y)^{1/2}`, times
+    :math:`e = 2 N(Y)^{-1/2} G(Y)^{-1/2}`); it is 0 at :math:`X = Y` and negative exactly
+    when :math:`\\tau(X) < \\tau(Y)`. ``dq`` is :math:`Q(X) - Q(Y)` for the quadratic
+    :math:`Q(X) = \\sum_s [x_s' A_s(T, Y) x_s - 2 x_s' B_s(U, Y) y_s]` of their eq. 25; the
+    majorization says :math:`eF(q, X) \\le Q(X) - Q(Y)` whenever :math:`s(X) > s^*`. ``upd``
+    minimises :math:`Q` (eq. 27), so ``taun`` is at most ``tauy``.
+
+    **References**
+
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -60235,11 +60702,64 @@ def smxtun(D: Any, X: Any, lambda_: Any = tuple(1 / (1.5 + 0.5 * k) for k in ran
 
     The arguments and the result are those of R's ``smxtun()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    D
+        As for ``smxtnl()``.
+    X
+        The start of the local search.
+    lambda_
+        Pole strengths in (0, 1] (the paper: :math:`1/1.5, 1/2, \\dots, 1/10`).
+    omega
+        Pole widths (the paper: .5, 1, 2, ..., 8), on the normalised scale of
+        ``smxtnl()``.
+    p
+        As for ``smxtnl()``.
+    maxit
+        As for ``smxtnl()``.
+    seed
+        As for ``smxtnl()``.
+    relax
+        As for ``smxtnl()``.
+    tmax
+        As for ``smxtnl()``.
+    npole
+        As for ``smxtnl()``.
+    w
+        As for ``smxtnl()``.
+
+    Returns
+    -------
+    A list of class ``smxtun``: ``x`` (:math:`1/\\lambda`), ``y`` (:math:`\\omega`),
+    ``z`` (iterations, ``lambda`` by ``omega``), ``ok`` (1 success, 0 failure),
+    ``poles``, ``send`` (the stress where each step ended) and ``sstar`` (the stress of
+    :math:`X^*`).
+
+    .. rdoc end
+
     Notes
     -----
-    SMACOF from X gives X*; for every (lambda, omega) one tunnelling step of
-    ``smxtnl()`` from the same perturbed start; ``z`` the iterations (lambda by
-    omega), ``ok``, ``poles``, ``send``; ``x`` = 1 / lambda, ``y`` = omega.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    The paper's data are the Mani collection (Robinson 1951; not printed in the paper)
+    and nine points on a regular 3 by 3 grid (Figure 3b; global minimum stress 0, a
+    local minimum .05670459); the grid is in the examples. Each cell repeats the
+    tunnelling step of ``smxtnl()`` exactly; see there for the update and the stopping
+    rules.
+
+    **References**
+
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -60265,13 +60785,73 @@ def smxloc(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100, maxit: Any = 10
 
     The arguments and the result are those of R's ``smxloc()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    D
+        As for ``smxtnl()``.
+    ndim
+        As for ``smxtnl()``.
+    p
+        As for ``smxtnl()``.
+    nstart
+        The number of random starts (standard normal coordinates; the paper does not
+        state the distribution).
+    maxit
+        As for ``smxtnl()``.
+    seed
+        As for ``smxtnl()``.
+    tol
+        Two solutions are one local minimum when the congruence of their distances
+        exceeds ``1 - tol`` (:math:`10^{-7}` in the paper).
+    anchor
+        ``NULL``, or up to three object numbers :math:`a, b, c` (two dimensions):
+        :math:`a` is placed at the origin, :math:`b` on the positive first axis and
+        :math:`c` on the positive side of the second (their Figure 5); otherwise the
+        configurations are centred.
+    w
+        As for ``smxtnl()``.
+
+    Returns
+    -------
+    A list of class ``smxloc``: ``stress`` and ``class`` (per start), ``mstress``,
+    ``count``, ``pct`` (per minimum, by increasing stress), ``conf`` (the
+    configurations stacked: rows :math:`(k-1)n + 1, \\dots, kn` for minimum :math:`k`),
+    ``nmin`` and ``nbest`` (starts in the lowest minimum).
+
+    .. rdoc end
+
     Notes
     -----
-    Two solutions are one minimum when Tucker's congruence of their distances,
-    sum w d1 d2 / (sum w d1^2 sum w d2^2)^(1/2) (their eq. 28), exceeds
-    1 - tol; minima ordered by stress with their starts and percentages
-    (Figures 4-6); ``anchor`` a, b, c: a at the origin, b on the positive first
-    axis, c above it.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    Every start is iterated by SMACOF (the updates of ``smacf()``, the relaxed update
+    when it is lower) until :math:`s = \\sigma/\\eta_\\delta^2` changes by less than
+    :math:`10^{-10}` or ``maxit`` iterations. Two solutions :math:`X_1, X_2` are the
+    same minimum when Tucker's congruence of their distances (their eq. 28)
+
+    .. math::
+
+       \\frac{\\sum_{i<j} w_{ij} d_{ij}(X_1) d_{ij}(X_2)}{(\\sum_{i<j} w_{ij} d_{ij}^2(X_1))^{1/2} (\\sum_{i<j} w_{ij} d_{ij}^2(X_2))^{1/2}}
+
+    exceeds ``1 - tol``; a solution joins the first minimum (in order of discovery) it
+    matches. Minima are numbered by increasing stress; the stress of a minimum is the
+    lowest of its starts, its configuration the first. With few starts the count is a
+    lower bound and the best minimum need not be global.
+
+    **References**
+
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__ (eq. 28
+    cites Tucker 1951 for the congruence coefficient).
+
+    .. rdoc end
 
     Examples
     --------
@@ -60295,11 +60875,63 @@ def smxlsm(n: Any = (5, 10, 20, 40), ndim: Any = (1, 2, 3, 5, 10),
     The arguments and the result are those of R's ``smxlsm()`` (the cells as
     columns ndim, n, err, nmin, nbest, best).
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    n
+        Numbers of objects (the paper: 5, 10, 20, 40; city-block 5, 10).
+    ndim
+        Dimensionalities (the paper: 1, 2, 3, 5, 10).
+    err
+        Error levels :math:`a` in percent (the paper: 0, 50, 100, 250).
+    p
+        2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2.
+    nstart
+        As for ``smxloc()`` (100 starts in the paper).
+    maxit
+        As for ``smxloc()`` (100 starts in the paper).
+    seed
+        As for ``smxloc()`` (100 starts in the paper).
+    tol
+        As for ``smxloc()`` (100 starts in the paper).
+
+    Returns
+    -------
+    A list of class ``smxlsm``: a data frame ``cells`` (``ndim``, ``n``, ``err``,
+    ``nmin``, ``nbest``, ``best`` the lowest stress) and ``p``. ``print.smxlsm()``
+    prints it in the layout of their Tables 2 and 3.
+
+    .. rdoc end
+
     Notes
     -----
-    Gauge: n points uniform on [0, 1)^ndim, Minkowski distances times
-    exp(err e / 100), e standard normal per pair; nstart SMACOF starts; minima
-    counted as ``smxloc()``.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    A gauge: coordinates uniform on :math:`[0, 1)` (:math:`n \\times` ``ndim``), their
+    Minkowski distances, each multiplied by :math:`e^{a\\varepsilon/100}` with
+    :math:`\\varepsilon` standard normal per pair (log-normal error, Wagenaar and Padmos
+    1971, as the paper uses). Minima are counted as in ``smxloc()``. The cells are run
+    in the order ``ndim``, ``n``, ``err`` from one generator, so the paper's random
+    gauges are not reproduced: the design is theirs, the numbers differ.
+
+    **References**
+
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__
+
+    Wagenaar, W. A. and Padmos, P. (1971). Quantitative interpretation of stress in
+    Kruskal's multidimensional scaling technique. British Journal of Mathematical and
+    Statistical Psychology, 24(1), 101-110.
+    `https://doi.org/10.1111/j.2044-8317.1971.tb00452.x
+    <https://doi.org/10.1111/j.2044-8317.1971.tb00452.x>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -60316,10 +60948,49 @@ def smxgrv(N: Any) -> Any:
 
     The arguments and the result are those of R's ``smxgrv()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    N
+        A square matrix of non-negative counts (rows cited, columns citing); the
+        diagonal (self-citations) is ignored.
+
+    Returns
+    -------
+    A list: ``D`` (dissimilarities, ``NA`` where :math:`s_{ij} = 0`), ``w``, ``S`` (the
+    symmetric part) and ``m`` (the masses), with the names of ``N``.
+
+    .. rdoc end
+
     Notes
     -----
-    S = (N + N') / 2 off the diagonal, m_i = sum_j S_ij, delta_ij = (m_i m_j /
-    S_ij)^(1/2), w_ij = 1 where S_ij > 0, else w_ij = 0 and delta_ij missing.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    The model :math:`d_{ij}^2(X) = m_i m_j / n_{ij}` (the force between two masses falls
+    with the squared distance) gives, on the symmetric part
+    :math:`s_{ij} = (n_{ij} + n_{ji})/2` without the diagonal, with
+    :math:`m_i = \\sum_{j \\ne i} s_{ij}`,
+
+    .. math::
+
+       \\delta_{ij} = \\Big(\\frac{m_i m_j}{s_{ij}}\\Big)^{1/2},\\quad w_{ij} = 1 \\ (s_{ij} > 0),\\quad w_{ij} = 0,\\ \\delta_{ij} = \\mathrm{NA} \\ (s_{ij} = 0).
+
+    The paper symmetrises the table before applying the model but does not print how;
+    the mean of the two directions is used here. Its citation table (Table 4, 28
+    journals, CWTS) is not shipped.
+
+    **References**
+
+    Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for global
+    optimization in multidimensional scaling. Psychometrika, 61(3), 529-550.
+    `https://doi.org/10.1007/BF02294553 <https://doi.org/10.1007/BF02294553>`__
+
+    .. rdoc end
 
     Examples
     --------

@@ -52759,9 +52759,9 @@ public final class Fns {
    *
    *        p: The Minkowski exponent p &gt;= 1 ('Inf' allowed).
    *
-   *     T, w: 'NULL' (identity, weights 1) or the rotation and weights
-   *           of a 'shpfit()' result: the distances are taken between W
-   *           T'z_i and W T'c.
+   *   rot, w: 'NULL' (identity, weights 1) or the rotation T and
+   *           weights of a 'shpfit()' result (its 'T' and 'w'): the
+   *           distances are taken between W T'z_i and W T'c.
    *
    * xlim, ylim: 'NULL' (the range of 'z' widened by a quarter of its
    *           width) or the range of the grid of centres.
@@ -52810,33 +52810,40 @@ public final class Fns {
   }
 
   /**
-   * {@code smxcmp()} of the R package (arguments: D ndim? p? nstart? methods? smooth? maxit? seed? upd? relax? btol?; ? marks an optional one).
+   * {@code smxcmp()} of the R package (arguments: D w? ndim? p? nstart? methods? smooth? maxit? seed? upd? relax? btol? init? lambda? omega? ntun?; ? marks an optional one).
    *
-   * Compare distance smoothing, SMACOF and steepest descent over random starts.
+   * Compare distance smoothing, SMACOF, descent and tunnelling over starts.
    *
    * <pre>
    * Description:
    *
-   * Runs each method from the same 'nstart' random starts and reports,
-   * per method, the mean, standard deviation and minimum of Kruskal's
-   * stress-1 and how many starts reach the lowest stress found by any
-   * method: the comparison of Groenen, Heiser and Meulman (1999,
-   * section 5; their Tables 1 and 3 and Figures 6-8 have this shape).
-   * Computed in the C++ core.
+   * Runs each method from the same random starts (or from the classical
+   * scaling start) and reports, per method, the mean, standard
+   * deviation, quantiles and minimum of Kruskal's stress-1 and how many
+   * starts reach the lowest stress found by any method: the comparison
+   * of Groenen, Heiser and Meulman (1999, section 5). Their Tables 5
+   * (best stress of 10 starts for several Minkowski exponents: 'ptab')
+   * and 6 (quantiles of the stress over the starts with missing
+   * dissimilarities: 'qtab') have this shape; the tunnelling method of
+   * Groenen and Heiser (1996, the algorithm of 'smxtnl()') is a fourth
+   * strategy. Computed in the C++ core.
    *
    * Arguments:
    *
-   *        D: An n x n matrix of dissimilarities.
+   *        D: An n x n matrix of dissimilarities; 'NA' for a missing
+   *           one (weight 0).
    *
    *     ndim: The dimensionality p of the solution (their p).
    *
    *        p: The Minkowski exponent (their q; 'Inf' allowed).
    *
    *   nstart: The number of random starts (standard normal
-   *           coordinates).
+   *           coordinates), or one number per method: method k uses the
+   *           first 'nstart[k]' of the same starts (their Table 6: 10
+   *           and 100).
    *
-   *  methods: Any of '"smooth"' (distance smoothing), '"smacof"' and
-   *           '"kyst"'.
+   *  methods: Any of '"smooth"' (distance smoothing), '"smacof"',
+   *           '"kyst"' and '"tunnel"'.
    *
    *   smooth: The number of smoothing steps r_max (20 in the paper).
    *
@@ -52849,6 +52856,18 @@ public final class Fns {
    *
    *     btol: A start reaches the lowest stress when its stress-1 is
    *           within 'btol' of it.
+   *
+   *        w: 'NULL', or a symmetric matrix of non-negative weights
+   *           w_ij (0: missing).
+   *
+   *     init: '"random"', or '"classical"': one start, the classical
+   *           scaling of 'D' (Torgerson 1958; Gower 1966), as their
+   *           Table 4.
+   *
+   * lambda, omega, ntun: The tunnelling method ('smxtnl()'): pole
+   *           strength lambda (1/3), pole width omega ('NULL': n/4,
+   *           both recommended by Groenen and Heiser 1996, section 5)
+   *           and the most tunnelling steps.
    *
    * Details:
    *
@@ -52872,15 +52891,44 @@ public final class Fns {
    * [.999999, 1]; for the dominance metric with q = 21, as the paper
    * ran KYST. This is a heuristic in the manner of KYST (Kruskal 1964;
    * Kruskal, Young and Seery 1977), not that program: its numbers are
-   * not the paper's. Tunnelling and other strategies the paper cites
-   * are not specified there and are not done.
+   * not the paper's.
+   *
+   * *Tunnelling* ('"tunnel"', Minkowski 1 &lt;= q &lt;= 2): the method of
+   * Groenen and Heiser (1996), exactly as 'smxtnl()' runs it from each
+   * start: SMACOF to a local minimum X*, then tunnelling steps, each
+   * minimising their tunnelling function (eq. 12) by iterative
+   * majorization (eq. 27) until a configuration with the stress of X*
+   * or lower is found (SMACOF from there gives the next, not higher,
+   * X*); the method stops at the first failed step (1000 iterations or
+   * more than 10 poles) or after 'ntun' steps. See 'smxtnl()' for the
+   * formulas. The stress-1 of the last X* is reported; it is never
+   * above that of the SMACOF solution from the same start.
+   *
+   * *Missing dissimilarities* ('NA' or weight 0): the stress sums run
+   * over the observed pairs, weighted; '"kyst"' and the classical start
+   * need complete data (the paper, section 5.5, did not run KYST
+   * there).
+   *
+   * *Tables.* 'ptab': with several 'p', the minimum stress-1 per
+   * exponent and method over the same starts (Table 5, cola data with q
+   * = 1, 1.33, 1.66, 2); 'qtab': per method the maximum, the 90, 75,
+   * 50, 25 and 10 percent quantiles (type 7 of 'stats::quantile()'; the
+   * paper does not say which definition it used), the minimum, mean and
+   * standard deviation of the stress-1 over the starts (Table 6,
+   * telecommunication data). The paper's cola (Green, Carmone and Smith
+   * 1989) and telecommunication (R. Mathar, personal communication)
+   * dissimilarities are not printed in it: the examples use synthetic
+   * data.
    *
    * Value:
    *
-   * A list of class 'smxcmp': 'methods', 'stress' ('nstart' by
-   * methods), 'mean', 'sd', 'min', 'nbest' (starts within 'btol' of
-   * 'best'), 'box' (5 by methods: whisker ends, quartiles and median,
-   * as 'graphics::boxplot()' draws them), 'best' and 'eps0'.
+   * A list of class 'smxcmp': 'methods', 'stress' (starts by methods,
+   * 'NA' for a start a method did not use), 'mean', 'sd', 'min',
+   * 'nbest' (starts within 'btol' of 'best'), 'box' (5 by methods:
+   * whisker ends, quartiles and median, as 'graphics::boxplot()' draws
+   * them), 'best' and 'eps0' (all for 'p[1]'), 'p', 'ptab' ('p' by
+   * methods: the minimum stress) and 'qtab' (9 by methods: max, q90,
+   * q75, q50, q25, q10, min, mean, sd).
    *
    * References:
    *
@@ -52892,6 +52940,21 @@ public final class Fns {
    * Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a
    * numerical method. Psychometrika, 29(2), 115-129.
    * &lt;https://doi.org/10.1007/BF02289694&gt;
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt;
+   *
+   * Borg, I. and Groenen, P. J. F. (2005). Modern Multidimensional
+   * Scaling: Theory and Applications, 2nd ed. Springer, New York,
+   * section 13.7 (pp. 283-284). &lt;https://doi.org/10.1007/0-387-28981-X&gt;
+   *
+   * Torgerson, W. S. (1958). Theory and Methods of Scaling. Wiley, New
+   * York.
+   *
+   * Gower, J. C. (1966). Some distance properties of latent root and
+   * vector methods used in multivariate analysis. Biometrika, 53(3-4),
+   * 325-338. &lt;https://doi.org/10.1093/biomet/53.3-4.325&gt;
    *
    * See Also:
    *
@@ -52906,7 +52969,7 @@ public final class Fns {
   }
 
   /**
-   * {@code smxsim()} of the R package (arguments: n? ndim? p? err? nstart? nrep? methods? smooth? maxit? seed? upd? relax? btol?; ? marks an optional one).
+   * {@code smxsim()} of the R package (arguments: n? ndim? p? err? nstart? nrep? methods? smooth? maxit? seed? upd? relax? btol? init? lambda? omega? ntun?; ? marks an optional one).
    *
    * Simulation design of distance smoothing against SMACOF and descent.
    *
@@ -52930,8 +52993,10 @@ public final class Fns {
    *           dimensions, Minkowski exponents (their q) and error
    *           variances e (their 0.15 and 0.30; 0 for error-free data).
    *
-   * nstart, methods, smooth, maxit, upd, relax, btol: As for
-   *           'smxcmp()'.
+   * nstart, methods, smooth, maxit, upd, relax, btol, init, lambda,
+   *           omega, ntun: As for 'smxcmp()' ('init = "classical"': one
+   *           run per cell from the classical scaling start, their
+   *           Table 4).
    *
    *     nrep: Configurations per cell (one in the paper).
    *
@@ -52953,17 +53018,42 @@ public final class Fns {
    * (their eq. 15), a new perturbation for each i, j, s; they used n =
    * 10, 20, p = 2, 3, q = 1, 2, Inf, e = .15, .30.
    *
-   * Their analysis of variance (Table 2) and the empirical data sets
-   * (Tables 4-6: cola, telecommunication and ethnic-group data, not
-   * printed) are not reproduced.
+   * *Analysis of variance* ('aov', their Table 2). The stress-1 y_o of
+   * every start is the response; the factors are 'n', 'err', 'method',
+   * 'p' (their q) and 'ndim' (their p); the terms are the five main
+   * effects and the interactions method by 'p' and 'ndim' by 'p', as in
+   * their table. The design is crossed and balanced, so the sums of
+   * squares are orthogonal:
+   *
+   * SS_A = sum_a N_a (ybar_a - ybar)^2, SS_AB = sum_ab N_ab (ybar_ab -
+   * ybar_a - ybar_b + ybar)^2
+   *
+   * with degrees of freedom L_A - 1 and (L_A - 1)(L_B - 1); the
+   * residual is the total minus the model, F = MS / MS_res. A factor
+   * with one level drops out with its terms. With 2 by 2 by 3 by 2 by 2
+   * cells and 100 starts (their design) the degrees of freedom are
+   * theirs: 13 for the model, 7186 for the residual.
+   *
+   * *Tables in the paper's layout* ('wide'): rows 'ndim', 'n', 'err'
+   * (their p, n, e%), columns 'p' by 'method'; 'mean', 'sd' and 'min'
+   * of the stress over the starts of a cell (Tables 1 and 3; Table 4
+   * with 'init = "classical"', one start per cell). 'print.smxsim()'
+   * prints them.
+   *
+   * The empirical data sets of their section 5 (cola, ethnic groups,
+   * telecommunication) are not printed in the paper: see 'smxcmp()' for
+   * their tables' shape on other data.
    *
    * Value:
    *
    * A list of class 'smxsim': 'cells' (a data frame: 'n', 'ndim', 'p',
    * 'err', 'rep', 'method', 'mean', 'sd', 'min', 'nbest'), 'box' (5 by
    * cells: the box-plot statistics of the starts), 'out' and 'outc'
-   * (the starts beyond the whiskers and their row of 'cells') and
-   * 'starts' ('cell', the row of 'cells', and 'stress').
+   * (the starts beyond the whiskers and their row of 'cells'), 'starts'
+   * ('cell', the row of 'cells', and 'stress'), 'aov' (a data frame:
+   * 'source', 'ss', 'df', 'ms', 'F') and 'wide' ('ndim', 'n', 'err' of
+   * the rows, 'p', 'method' of the columns, matrices 'mean', 'sd',
+   * 'min').
    *
    * References:
    *
@@ -52982,6 +53072,531 @@ public final class Fns {
    */
   public static String smxsim(String args) {
     return Crimlab.jrun("smxsim", args);
+  }
+
+  /**
+   * {@code smxtnl()} of the R package (arguments: D w? X? ndim? p? init? lambda? omega? ntun? maxit? seed? relax? tmax? npole?; ? marks an optional one).
+   *
+   * Tunnelling method for the global minimum of Minkowski stress.
+   *
+   * <pre>
+   * Description:
+   *
+   * Minimises the raw stress of metric multidimensional scaling by the
+   * tunnelling method of Groenen and Heiser (1996): a local search by
+   * SMACOF alternates with a tunnelling step that looks for another
+   * configuration with the same stress as the last local minimum, so
+   * that the local minima found never increase. The tunnelling step
+   * minimises their tunnelling function by their iterative
+   * majorization. Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   *        D: An n x n symmetric matrix of dissimilarities delta_ij;
+   *           'NA' for a missing one (weight 0).
+   *
+   *     ndim: The dimensionality (their p).
+   *
+   *        p: The Minkowski exponent (their q), from 1 to 2.
+   *
+   *        X: 'NULL', or a start configuration (n rows; its columns fix
+   *           the dimensionality).
+   *
+   *     init: Without 'X': '"random"' (standard normal coordinates) or
+   *           '"classical"' (classical scaling of 'D').
+   *
+   *   lambda: The pole strength lambda, in (0, 1]; 1/3 as the paper
+   *           recommends.
+   *
+   *    omega: The pole width omega on the normalised scale below;
+   *           'NULL' for n/4, as the paper recommends.
+   *
+   *     ntun: The most tunnelling steps (a safeguard: the method stops
+   *           at its first failed step).
+   *
+   *    maxit: The most iterations of each SMACOF local search.
+   *
+   *     seed: The seed of the random start and the perturbations.
+   *
+   *    relax: The relaxed SMACOF update (De Leeuw and Heiser 1980) when
+   *           it gives the lower stress.
+   *
+   *     tmax: The most iterations of one tunnelling step (1000 in the
+   *           paper, section 5).
+   *
+   *    npole: The most poles of one tunnelling step (10: Groenen 1993,
+   *           p. 79).
+   *
+   *        w: 'NULL', or a symmetric matrix of non-negative weights
+   *           w_ij (0: missing).
+   *
+   * Details:
+   *
+   * *Notation.* Objects i, j = 1, ..., n; X an n x 'ndim'
+   * configuration; d_ij(X) = (sum_s |x_is - x_js|^q)^(1/q) with q =
+   * 'p'. The paper's p (dimensionality) is 'ndim' here and its q is
+   * 'p'. The raw stress
+   *
+   *           sigma(X) = sum_{i&lt;j} w_ij (delta_ij - d_ij(X))^2
+   *
+   * (their eq. 1) is reported as sigma(X) / eta_delta^2, eta_delta^2 =
+   * sum_{i&lt;j} w_ij delta_ij^2 ('stress'; the paper's STRESS), with
+   * Kruskal's stress-1 as 'smxcmp()' ('stress1'). Internally delta and
+   * X are multiplied by c = (sum w / eta_delta^2)^(1/2) ('scale'), so
+   * that eta_delta^2 = sum w (n(n-1)/2 for unit weights, the
+   * normalisation of Groenen 1993, p. 79); omega and the poles below
+   * are on this scale; the stress ratio is unchanged.
+   *
+   * *Tunnelling function* (their eq. 12 with r poles, Table 1 item 8).
+   * With the local minimum X*_1 = X*, further poles X*_2, ..., X*_r,
+   * s(X) = sigma(X) / eta_delta^2 and P_k(X) = sum_{i&lt;j} w_ij
+   * (d_ij(X*_k) - d_ij(X))^2,
+   *
+   *  tau(X) = |s(X) - s(X*)|^lambda prod_k (1 + omega / P_k(X))^(1/r).
+   *
+   * Its zeros are the configurations with the stress of X*; it is
+   * infinite on the poles (also at rotations, reflections and
+   * translations of them, as P_k uses distances only) and tends to |s -
+   * s*|^lambda for large configurations. 'smxtau()' evaluates it and
+   * the elements of their Table 1.
+   *
+   * *Majorization* (their section 4). With N(X) = |s(X) - s*|^lambda,
+   * tau is the ratio M(X) / P(X), and tau^(1/2) is decreased by
+   * decreasing F(q, X) = M(X)^(1/2) - q P(X)^(1/2) below 0 for q =
+   * tau(Y)^(1/2) (their eqs. 13-14, Dinkelbach's fractional
+   * programming). For s(X) &gt; s* it is majorized at Y by a quadratic
+   * (their eqs. 15-25), and the update (their eq. 27), for every
+   * dimension s, is
+   *
+   *                   x_s = A_s(T, Y)^- B_s(U, Y) y_s,
+   *
+   * with the SMACOF matrices of their eq. 5 (weights w_ij t_ij and
+   * dissimilarities u_ij / t_ij) and
+   *
+   * t_ij = alpha + sum_k [beta_k + phi_k +
+   * phi~_k d_ij(X*_k) / d_ij(Y)], u_ij = alpha delta_ij + sum_k [(beta_k +
+   * phi_k) d_ij(X*_k) + phi~_k d_ij(Y)],
+   *
+   * alpha = lambda / ((s(Y) - s*) eta_delta^2), beta_k = 1 / (r (omega
+   * + P_k(Y))), phi_k = 2 (1 - 1/r) / P_k(Y), phi~_k = (2 - 1/r) /
+   * P_k(Y); A^- = (A + 11'/n)^-1 on centred right-hand sides. Two
+   * printed slips were corrected by re-deriving eq. 24: the factor e
+   * has omega + P_k(Y) (printed 1 + P_k(Y)) and phi~_k has no sum over
+   * k. d_ij(Y) = 0 is replaced by 1e-8 in t_ij (Heiser 1991, as the
+   * paper says). For q &lt; 2, a zero coordinate difference uses the bound
+   * of 'smacf()' (the difference raised to max(|y_is - y_js|, eps)).
+   *
+   * *Algorithm.* (1) SMACOF ('smacf()' updates for 1 &lt;= q &lt;= 2) from
+   * the start until s changes by less than 1e-8 or 'maxit' iterations:
+   * X*. (2) A tunnelling step starts at X* plus independent N(0, h^2)
+   * noise, h one tenth of the root mean square coordinate of X* (the
+   * paper adds "a small random perturbation" of unstated size: this
+   * size is the package's choice), and iterates the update. It succeeds
+   * as soon as s(X) &lt;= s* (their step 3b). When |F(q, X)| &lt; 1e-7 with
+   * s(X) &gt; s* (a stationary point of tau that is not a zero) a pole is
+   * added there and the step goes on from it plus a new perturbation
+   * (their Table 1 item 8; the threshold is Groenen 1993, p. 79). It
+   * fails after 'tmax' iterations or when more than 'npole' poles would
+   * be needed. (3) After a success, SMACOF from the step's end gives
+   * the next X*, whose stress is not higher. (4) The method stops at
+   * the first failed step (the last X* is the candidate global
+   * minimum), at zero stress or after 'ntun' steps. Each update costs
+   * O(n^2 r 'ndim') plus a linear system of order n per dimension. The
+   * acceleration of Groenen (1993, section 3.2.5) is not part of the
+   * paper and is not used.
+   *
+   * *Assumptions and limits.* Metric scaling, 1 &lt;= q &lt;= 2, an
+   * irreducible weight matrix. The result is a local minimum not above
+   * the first; it is not guaranteed to be global, and the paper shows
+   * that success depends on omega and the data (their Cases 2-4).
+   * Nonmetric scaling is not done.
+   *
+   * *Figures and tables.* 'trace' reports the paper's case studies
+   * (iterations of each tunnelling step, the stress where it ended and
+   * the stress of the local minimum after it); 'elements' is their
+   * Table 1 at the start Y0 of the first tunnelling step: s - s*, |s -
+   * s*|, |s - s*| / P, P, |s - s*|^lambda / P, |s - s*|^lambda (1 +
+   * 1/P), |s - s*|^lambda (1 + omega/P) and tau (P = P_1(Y0)); 'slice'
+   * holds, on the line X(t) = X* + t (Xo - X*) from the first local
+   * minimum to the end Xo of the first successful step (or to Y0), t in
+   * [-0.5, 2.5]: log tau (their Figure 2), s and the SMACOF majorizers
+   * s(Y) + mu(X, Y) - mu(Y, Y) at Y = X(t0), t0 = 2, and at X(t1), t1
+   * the minimum of the first on the line (their Figure 1); see
+   * 'plot.smxtnl()'. Reproduces Groenen and Heiser (1996), Case 1 (de
+   * Leeuw's four objects: the square, stress .02859548, from the line,
+   * .16666667).
+   *
+   * Value:
+   *
+   * A list of class 'smxtnl': 'X' (the candidate global minimum),
+   * 'stress' (s), 'stress1', 'trace' (a matrix: 'step', 'iter',
+   * 'poles', 'stun' (stress where the step ended), 'sloc' (stress of
+   * the local minimum after it), 'lit' (its SMACOF iterations), 'ok';
+   * step 0 is the first local search), 'x1' (the first local minimum),
+   * 'y0', 'xo' (start and end of the first tunnelling step; 'xo' only
+   * after a success), 'elements' (Table 1), 'slice' (columns 't',
+   * 'ltau', 's', 'mu0', 'mu1'), 'tsup' (t0, t1), 'lambda', 'omega' and
+   * 'scale'.
+   *
+   * References:
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt;
+   *
+   * Groenen, P. J. F. (1993). The Majorization Approach to
+   * Multidimensional Scaling: Some Problems and Extensions. DSWO Press,
+   * Leiden, chapter 3.
+   *
+   * Heiser, W. J. (1991). A generalized majorization method for least
+   * squares multidimensional scaling of pseudodistances that may be
+   * negative. Psychometrika, 56(1), 7-27.
+   * &lt;https://doi.org/10.1007/BF02294582&gt;
+   *
+   * Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The
+   * majorization approach to multidimensional scaling for Minkowski
+   * distances. Journal of Classification, 12(1), 3-19.
+   * &lt;https://doi.org/10.1007/BF01202265&gt;
+   *
+   * See Also:
+   *
+   * 'smxtau()', 'smxtun()', 'smxloc()', 'smxcmp()', 'smacf()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxtnl(String args) {
+    return Crimlab.jrun("smxtnl", args);
+  }
+
+  /**
+   * {@code smxtun()} of the R package (arguments: D w? X p? lambda omega maxit? seed? relax? tmax? npole?; ? marks an optional one).
+   *
+   * Iterations of a tunnelling step over pole strengths and widths.
+   *
+   * <pre>
+   * Description:
+   *
+   * The tuning experiment of Groenen and Heiser (1996, section 5,
+   * Figure 3): SMACOF from 'X' gives a local minimum X*; for every pole
+   * strength lambda and width omega one tunnelling step of 'smxtnl()'
+   * is made from the same perturbed start (the generator restarted from
+   * 'seed' in every cell), and its iterations are counted ('tmax' when
+   * it fails by iterations). Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   * D, w, p, maxit, seed, relax, tmax, npole: As for 'smxtnl()'.
+   *
+   *        X: The start of the local search.
+   *
+   *   lambda: Pole strengths in (0, 1] (the paper: 1/1.5, 1/2, ...,
+   *           1/10).
+   *
+   *    omega: Pole widths (the paper: .5, 1, 2, ..., 8), on the
+   *           normalised scale of 'smxtnl()'.
+   *
+   * Details:
+   *
+   * The paper's data are the Mani collection (Robinson 1951; not
+   * printed in the paper) and nine points on a regular 3 by 3 grid
+   * (Figure 3b; global minimum stress 0, a local minimum .05670459);
+   * the grid is in the examples. Each cell repeats the tunnelling step
+   * of 'smxtnl()' exactly; see there for the update and the stopping
+   * rules.
+   *
+   * Value:
+   *
+   * A list of class 'smxtun': 'x' (1/lambda), 'y' (omega), 'z'
+   * (iterations, 'lambda' by 'omega'), 'ok' (1 success, 0 failure),
+   * 'poles', 'send' (the stress where each step ended) and 'sstar' (the
+   * stress of X*).
+   *
+   * References:
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt;
+   *
+   * See Also:
+   *
+   * 'smxtnl()', 'plot.smxtun()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxtun(String args) {
+    return Crimlab.jrun("smxtun", args);
+  }
+
+  /**
+   * {@code smxtau()} of the R package (arguments: D w? p? X Xs Y? lambda? omega?; ? marks an optional one).
+   *
+   * Tunnelling function, its majorizer and one update.
+   *
+   * <pre>
+   * Description:
+   *
+   * Evaluates the tunnelling function of Groenen and Heiser (1996, eq.
+   * 12, with the poles of their Table 1, item 8) at a configuration,
+   * the elements of their Table 1, and, given a supporting
+   * configuration Y, the majorization of their eqs. 24-25 and the
+   * update of their eq. 27, exactly as 'smxtnl()' uses them. Computed
+   * in the C++ core.
+   *
+   * Arguments:
+   *
+   *  D, w, p: As for 'smxtnl()'.
+   *
+   *        X: The configuration where the function is evaluated.
+   *
+   *       Xs: The poles: one configuration (the local minimum X*, which
+   *           also gives s*) or several stacked by rows (r n rows, X*
+   *           first).
+   *
+   *        Y: 'NULL', or a supporting configuration with a stress above
+   *           s*.
+   *
+   * lambda, omega: Pole strength and width ('NULL': n/4).
+   *
+   * Details:
+   *
+   * All quantities are on the normalised scale of 'smxtnl()' (delta and
+   * the configurations multiplied by c = (sum w / eta_delta^2)^(1/2)).
+   * With N = |s - s*|^lambda, G = prod_k (omega + P_k)^(1/r) and H =
+   * prod_k P_k^(1/r),
+   *
+   * e F(q, X) = 2 [(N(X) G(X) /
+   * (N(Y) G(Y)))^(1/2) - (H(X) / H(Y))^(1/2)]
+   *
+   * (their F(q, X) for tau^(1/2), q = tau(Y)^(1/2), times e = 2
+   * N(Y)^(-1/2) G(Y)^(-1/2)); it is 0 at X = Y and negative exactly
+   * when tau(X) &lt; tau(Y). 'dq' is Q(X) - Q(Y) for the quadratic Q(X) =
+   * sum_s [x_s' A_s(T, Y) x_s - 2 x_s' B_s(U, Y) y_s] of their eq. 25;
+   * the majorization says e F(q, X) &lt;= Q(X) - Q(Y) whenever s(X) &gt; s*.
+   * 'upd' minimises Q (eq. 27), so 'taun' is at most 'tauy'.
+   *
+   * Value:
+   *
+   * A list: 's', 'sstar', 'P' (one per pole), 'tau', 'ltau', 'elements'
+   * (their Table 1 at 'X', as 'elements' of 'smxtnl()'); with 'Y' also
+   * 'ef', 'dq', 'tauy', 'taun' and 'upd' (the update, on the input
+   * scale).
+   *
+   * References:
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt;
+   *
+   * See Also:
+   *
+   * 'smxtnl()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxtau(String args) {
+    return Crimlab.jrun("smxtau", args);
+  }
+
+  /**
+   * {@code smxloc()} of the R package (arguments: D w? ndim? p? nstart? maxit? seed? tol? anchor?; ? marks an optional one).
+   *
+   * Local minima of SMACOF from random starts.
+   *
+   * <pre>
+   * Description:
+   *
+   * Runs SMACOF from 'nstart' random starts and groups the solutions
+   * into distinct local minima, as Groenen and Heiser (1996, section 6
+   * and Case 4) do: the number of local minima, how many starts end in
+   * each, and the configuration of each (placed as their Figure 5).
+   * Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   * D, w, ndim, p, maxit, seed: As for 'smxtnl()'.
+   *
+   *   nstart: The number of random starts (standard normal coordinates;
+   *           the paper does not state the distribution).
+   *
+   *      tol: Two solutions are one local minimum when the congruence
+   *           of their distances exceeds '1 - tol' (1e-7 in the paper).
+   *
+   *   anchor: 'NULL', or up to three object numbers a, b, c (two
+   *           dimensions): a is placed at the origin, b on the positive
+   *           first axis and c on the positive side of the second
+   *           (their Figure 5); otherwise the configurations are
+   *           centred.
+   *
+   * Details:
+   *
+   * Every start is iterated by SMACOF (the updates of 'smacf()', the
+   * relaxed update when it is lower) until s = sigma / eta_delta^2
+   * changes by less than 1e-10 or 'maxit' iterations. Two solutions X1,
+   * X2 are the same minimum when Tucker's congruence of their distances
+   * (their eq. 28)
+   *
+   *  sum w d(X1) d(X2) / ((sum w d(X1)^2)^(1/2) (sum w d(X2)^2)^(1/2))
+   *
+   * exceeds '1 - tol'; a solution joins the first minimum (in order of
+   * discovery) it matches. Minima are numbered by increasing stress;
+   * the stress of a minimum is the lowest of its starts, its
+   * configuration the first. With few starts the count is a lower bound
+   * and the best minimum need not be global.
+   *
+   * Value:
+   *
+   * A list of class 'smxloc': 'stress' and 'class' (per start),
+   * 'mstress', 'count', 'pct' (per minimum, by increasing stress),
+   * 'conf' (the configurations stacked: rows (k-1) n + 1, ..., k n for
+   * minimum k), 'nmin' and 'nbest' (starts in the lowest minimum).
+   *
+   * References:
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt; (eq. 28 cites
+   * Tucker 1951 for the congruence coefficient).
+   *
+   * See Also:
+   *
+   * 'smxlsm()', 'smxtnl()', 'plot.smxloc()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxloc(String args) {
+    return Crimlab.jrun("smxloc", args);
+  }
+
+  /**
+   * {@code smxlsm()} of the R package (arguments: n? ndim? err? p? nstart? maxit? seed? tol?; ? marks an optional one).
+   *
+   * Simulation of the number of local minima of SMACOF.
+   *
+   * <pre>
+   * Description:
+   *
+   * The experiment of Groenen and Heiser (1996, section 6, Tables 2 and
+   * 3): for every dimensionality, number of objects and error level a
+   * gauge is generated and SMACOF is run from 'nstart' random starts;
+   * the table reports the number of distinct local minima and, in
+   * parentheses, the starts that ended in the lowest. Computed in the
+   * C++ core.
+   *
+   * Arguments:
+   *
+   *        n: Numbers of objects (the paper: 5, 10, 20, 40; city-block
+   *           5, 10).
+   *
+   *     ndim: Dimensionalities (the paper: 1, 2, 3, 5, 10).
+   *
+   *      err: Error levels a in percent (the paper: 0, 50, 100, 250).
+   *
+   *        p: 2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2.
+   *
+   * nstart, maxit, seed, tol: As for 'smxloc()' (100 starts in the
+   *           paper).
+   *
+   * Details:
+   *
+   * A gauge: coordinates uniform on [0, 1) (n x 'ndim'), their
+   * Minkowski distances, each multiplied by exp(a e / 100) with e
+   * standard normal per pair (log-normal error, Wagenaar and Padmos
+   * 1971, as the paper uses). Minima are counted as in 'smxloc()'. The
+   * cells are run in the order 'ndim', 'n', 'err' from one generator,
+   * so the paper's random gauges are not reproduced: the design is
+   * theirs, the numbers differ.
+   *
+   * Value:
+   *
+   * A list of class 'smxlsm': a data frame 'cells' ('ndim', 'n', 'err',
+   * 'nmin', 'nbest', 'best' the lowest stress) and 'p'.
+   * 'print.smxlsm()' prints it in the layout of their Tables 2 and 3.
+   *
+   * References:
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt;
+   *
+   * Wagenaar, W. A. and Padmos, P. (1971). Quantitative interpretation
+   * of stress in Kruskal's multidimensional scaling technique. British
+   * Journal of Mathematical and Statistical Psychology, 24(1), 101-110.
+   * &lt;https://doi.org/10.1111/j.2044-8317.1971.tb00452.x&gt;
+   *
+   * See Also:
+   *
+   * 'smxloc()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxlsm(String args) {
+    return Crimlab.jrun("smxlsm", args);
+  }
+
+  /**
+   * {@code smxgrv()} of the R package (arguments: N; ? marks an optional one).
+   *
+   * Gravity-model dissimilarities from a table of counts.
+   *
+   * <pre>
+   * Description:
+   *
+   * Turns a square table of counts n_ij (for example citations of
+   * journal i by journal j) into dissimilarities and weights for metric
+   * scaling by the gravity model of Groenen and Heiser (1996, eqs.
+   * 29-30, Case 4). Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   *        N: A square matrix of non-negative counts (rows cited,
+   *           columns citing); the diagonal (self-citations) is
+   *           ignored.
+   *
+   * Details:
+   *
+   * The model d_ij^2(X) = m_i m_j / n_ij (the force between two masses
+   * falls with the squared distance) gives, on the symmetric part s_ij
+   * = (n_ij + n_ji) / 2 without the diagonal, with m_i = sum_{j != i}
+   * s_ij,
+   *
+   * delta_ij = (m_i m_j / s_ij)^(1/2), w_ij =
+   * 1 if s_ij &gt; 0; w_ij = 0 and delta_ij = NA if s_ij = 0.
+   *
+   * The paper symmetrises the table before applying the model but does
+   * not print how; the mean of the two directions is used here. Its
+   * citation table (Table 4, 28 journals, CWTS) is not shipped.
+   *
+   * Value:
+   *
+   * A list: 'D' (dissimilarities, 'NA' where s_ij = 0), 'w', 'S' (the
+   * symmetric part) and 'm' (the masses), with the names of 'N'.
+   *
+   * References:
+   *
+   * Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method
+   * for global optimization in multidimensional scaling. Psychometrika,
+   * 61(3), 529-550. &lt;https://doi.org/10.1007/BF02294553&gt;
+   *
+   * See Also:
+   *
+   * 'smxloc()', 'smxtnl()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String smxgrv(String args) {
+    return Crimlab.jrun("smxgrv", args);
   }
 
   /**
@@ -53025,16 +53640,22 @@ public final class Fns {
    * same pair order, 'rtrue' their Spearman correlation and 'rho'
    * 'losord()''s goodness of fit.
    *
-   * Figures 4-6 of the paper (the proof's construction, the three
-   * schematic distributions, the rating thermometer) are diagrams
-   * without data; Figures 7-12 plot the 1968 election study, which the
-   * paper does not print.
+   * Figure 5 (the three distributions of the simulation) and Tables 2
+   * and 3 are 'lossim()'; Figures 7-13 and Table 4 (the 1968 election
+   * study, whose data the paper does not print) are 'losjnt()' on other
+   * data. Figure 4 (the construction of the proof of the line-of-sight
+   * theorem: a conceptual drawing of points named in the proof, no data
+   * or computation behind it) and Figure 6 (a picture of the
+   * interviewers' feeling-thermometer card) are not displays of a
+   * procedure and are not drawn.
    *
    * Value:
    *
    * A list of class 'losgeo': 'R', 'dif', 'sum', 'dab' (d(C_a, C_b)),
-   * 'imax', 'imin', 'lx', 'ly' (the line's ends), 'dtrue', 'diss',
-   * 'rho', 'rtrue'; the inputs in the attribute in.
+   * 'imax', 'imin', 'lx', 'ly' (the line's ends), 'lv' (the anchors of
+   * the labels of 'V'), 'box' (the range of all points: x0, x1, y0,
+   * y1), 'dtrue', 'diss', 'rho', 'rtrue'; the inputs in the attribute
+   * in.
    *
    * References:
    *
@@ -53052,6 +53673,207 @@ public final class Fns {
    */
   public static String losgeo(String args) {
     return Crimlab.jrun("losgeo", args);
+  }
+
+  /**
+   * {@code lossim()} of the R package (arguments: nind? nobj? ndim? expo? shift? stretch? seed?; ? marks an optional one).
+   *
+   * Monte Carlo design of the line-of-sight method.
+   *
+   * <pre>
+   * Description:
+   *
+   * The simulation of Rabinowitz (1976, pp. 361-364): ratings of 'nobj'
+   * objects by 'nind' individuals generated from distances in the plane
+   * under three distributions, scored by three ways of ordering object
+   * pairs (line of sight, sums of squared differences, Pearson
+   * correlations), each followed by nonmetric scaling: his Tables 2 and
+   * 3, and the densities of his Figure 5. Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   * nind, nobj: Individuals and objects (his 1000 and 12).
+   *
+   *     ndim: The dimensionality of the nonmetric scaling ('nmdsf()').
+   *
+   *     expo: Passed to 'losord()'.
+   *
+   * shift, stretch: The shift of the individuals' first coordinate
+   *           (1.5) and the stretch factor (2) of his shifted and
+   *           stretched distributions.
+   *
+   *     seed: The seed.
+   *
+   * Details:
+   *
+   * *Data.* Objects o_j and individuals v_i with independent N(0, 1)
+   * coordinates in two dimensions. Overlapping: as drawn; shifted: v_i1
+   * + 1.5; stretched: 2 o_j1 and 2 v_i2. The values y_ij = ||v_i -
+   * o_j|| or ln y_ij ("LN"); "+ E" adds independent N(0, s^2) errors, s
+   * the standard deviation of the set (half the variance unexplained,
+   * as his). Each set is put in standard scores z and coded 1 to 9 at
+   * the cut points -1.75, -1.25, ..., 1.75 (a value on a cut point goes
+   * to the higher code). Twelve conditions in his row order.
+   *
+   * *Methods.* Line of sight: 'losord()' ('rev = FALSE': small is
+   * near), its bhat matrix; sums of squared differences sum_i (r_ia -
+   * r_ib)^2; Pearson: 1 - cor(r_.a, r_.b). For each, 'rho' is
+   * Spearman's correlation of its order of the pairs with the true
+   * distances ||o_a - o_b|| (average ranks for ties), and 'det' the
+   * coefficient of metric determinacy (Young 1970), the squared Pearson
+   * correlation of the true distances and those of the 'nmdsf()'
+   * solution in 'ndim' dimensions. 'dsrho' (Table 3) is 'losord()''s
+   * 'rho', Spearman's correlation of the orders by the largest
+   * differences and by the smallest sums.
+   *
+   * *Figure 5.* 'ell' holds the ellipses with probability 1/2 of each
+   * distribution: semi-axes sqrt(2 ln 2) times the standard deviations
+   * (P(chi2_2 &lt;= 2 ln 2) = 1/2), as his caption states.
+   *
+   * Random numbers come from the package's generator and his nonmetric
+   * scaling program is not specified, so his numbers are not
+   * reproduced; the design is his. The paper does not say how values on
+   * a cut point are coded.
+   *
+   * Value:
+   *
+   * A list of class 'lossim': 'R1' (the coded ratings of the first
+   * condition), 'O' (the objects as drawn), 'cond' (the 12 conditions),
+   * 'tab' (12 by 7: 'los_rho', 'los_det', 'ssd_rho', 'ssd_det',
+   * 'cor_rho', 'cor_det', 'dsrho') and 'ell' ('x', 'y', 'panel' 1-3,
+   * 'who' 0 objects, 1 individuals).
+   *
+   * References:
+   *
+   * Rabinowitz, G. (1976). A procedure for ordering object pairs
+   * consistent with the multidimensional unfolding model.
+   * Psychometrika, 41(3), 349-373. &lt;https://doi.org/10.1007/BF02293560&gt;
+   *
+   * Young, F. W. (1970). Nonmetric multidimensional scaling: recovery
+   * of metric information. Psychometrika, 35(4), 455-473.
+   * &lt;https://doi.org/10.1007/BF02291820&gt;
+   *
+   * See Also:
+   *
+   * 'losord()', 'losjnt()', 'nmdsf()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String lossim(String args) {
+    return Crimlab.jrun("lossim", args);
+  }
+
+  /**
+   * {@code losjnt()} of the R package (arguments: R C? X? vote? grp? ndim? expo? rev?; ? marks an optional one).
+   *
+   * Joint space of individuals and objects from line-of-sight ratings.
+   *
+   * <pre>
+   * Description:
+   *
+   * The empirical analysis of Rabinowitz (1976, pp. 364-371) for any
+   * ratings: the objects' configuration from the line-of-sight order
+   * and nonmetric scaling (his Figure 7), the individuals placed in it
+   * by external unfolding (Figure 8), the regions of a vote with
+   * boundaries parallel to the bisectors placed for the most correct
+   * predictions (Figures 9-12), and the mean positions of groups with
+   * the correlation of their mean ratings and distances (Table 4,
+   * Figure 13). Computed in the C++ core.
+   *
+   * Arguments:
+   *
+   *        R: An n x q matrix of ratings, individuals in rows, 'NA' for
+   *           a missing rating.
+   *
+   *        C: 'NULL', or the object configuration (q by 'ndim').
+   *
+   *        X: 'NULL', or the ideal points (n by 'ndim').
+   *
+   *     vote: 'NULL', or each individual's vote: a column of 'R', 'NA'
+   *           for none.
+   *
+   *      grp: 'NULL', or a group per individual (factor, or integers
+   *           from 1), 'NA' for none.
+   *
+   *     ndim: The dimensionality.
+   *
+   * expo, rev: Passed to 'losord()' ('rev = TRUE': high ratings are
+   *           favourable, as a feeling thermometer).
+   *
+   * Details:
+   *
+   * *Objects* (unless 'C' is given): bhat of 'losord()' scaled by
+   * 'nmdsf()' (Kruskal's nonmetric scaling) in 'ndim' dimensions.
+   *
+   * *Ideal points* (unless 'X' is given): with dissimilarities delta_ij
+   * = max r - r_ij ('rev') or r_ij - min r, each individual is placed
+   * in the fixed configuration by 'smunf()' with 'xs = C', 'type =
+   * "ordinal"', 'cond = "row"': the row-conditional ordinal SMACOF
+   * unfolding (an external unfolding in the sense of Carroll 1972).
+   * Rabinowitz minimised Kruskal's stress formula two per individual by
+   * a negative gradient; the model (a monotone function of each
+   * individual's distances) is the same, the loss is not.
+   *
+   * *Regions of the vote.* For the objects K voted for, an individual
+   * at x is predicted to vote for
+   *
+   *                 argmin_{j in K} ||x - c_j||^2 - k_j
+   *
+   * so the boundary of j and l is a line perpendicular to c_l - c_j,
+   * parallel to their bisector and shifted by (k_l - k_j) / (2 ||c_l -
+   * c_j||) towards c_j (Rabinowitz: "restricted to run parallel to the
+   * actual bisector, but placed to allow for optimal prediction"). With
+   * k of the first object 0, the offsets are chosen by coordinate
+   * ascent on the number of correct predictions: for one k_j the count
+   * is a step function whose maximum is found exactly over the
+   * midpoints between its jumps (the current value kept on ties);
+   * sweeps stop when no offset gains. This is a local optimum. His
+   * three lines had three free shifts and need not meet in a point;
+   * here they meet (the regions are those of a power diagram), so every
+   * point has one predicted vote. 'pcor' is the share of correct
+   * predictions among the individuals with a vote (his 84.2 percent).
+   *
+   * *Groups* (Table 4). For a group G (and the population, 'grp' 0):
+   * the mean ideal point xbar_G, the mean rating rbar_Gj of each object
+   * over the members who rated it, and the Pearson correlation of
+   * rbar_G. with -||xbar_G - c_j|| (with 'rev'; plus the distance
+   * otherwise), so a good fit is a positive value as in his table; 'r2'
+   * its square, 'pct' the group's share of the individuals.
+   *
+   * The 1968 election study the paper analyses is not printed in it;
+   * the example uses synthetic ratings.
+   *
+   * Value:
+   *
+   * A list of class 'losjnt': 'C', 'X', 'rho' ('losord()''s, 'NA' when
+   * 'C' was given), 'box' (the range of all points); with 'vote':
+   * 'cand' (the objects voted for), 'off' (k_j), 'pred', 'pcor', 'seg'
+   * (the boundaries within 'box': x0, y0, x1, y1 and the two objects);
+   * with 'grp': 'groups' ('grp', 'n', 'pct', 'x', 'r', 'r2').
+   *
+   * References:
+   *
+   * Rabinowitz, G. (1976). A procedure for ordering object pairs
+   * consistent with the multidimensional unfolding model.
+   * Psychometrika, 41(3), 349-373. &lt;https://doi.org/10.1007/BF02293560&gt;
+   *
+   * Carroll, J. D. (1972). Individual differences and multidimensional
+   * scaling. In R. N. Shepard, A. K. Romney and S. B. Nerlove (Eds.),
+   * Multidimensional Scaling, Volume 1, Theory. Seminar Press, New
+   * York.
+   *
+   * See Also:
+   *
+   * 'losord()', 'nmdsf()', 'smunf()', 'lossim()'
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String losjnt(String args) {
+    return Crimlab.jrun("losjnt", args);
   }
 
   /**
@@ -96454,7 +97276,7 @@ public final class Fns {
   }
 
   /**
-   * {@code erlcyc()} of the R package (arguments: lam? interp? lbar? ra? mu tgt? plen? rules? lag? mx? pat? cyc? ph? nrec? nint?; ? marks an optional one).
+   * {@code erlcyc()} of the R package (arguments: lam? interp? lbar? ra? mu tgt? plen? rules? lag? mx? pat? cyc? ph? nrec? nint? eval? svc? patd? rel? room? tau? nrep? ncyc? nwarm? level? seed?; ? marks an optional one).
    *
    * Staffing for cyclic demand: SIPP and its variants, evaluated exactly.
    *
@@ -96508,6 +97330,17 @@ public final class Fns {
    *     nrec: The record points of the cycle: one whole number (288).
    *
    *     nint: The intervals of the error count: one whole number (48).
+   *
+   *     eval: '"exact"' (the default: the Markov evaluation above) or
+   *           '"sim"': also simulate the staffing of each rule with
+   *           'qdes()'.
+   *
+   * svc, patd, rel, room, tau, nrep, ncyc, nwarm, level, seed: With
+   *           'eval = "sim"': the simulation settings of 'qdes()'
+   *           (service law of mean 1 / mu, patience law of mean 'pat',
+   *           removal rule, waiting room, service-level threshold,
+   *           replications, cycles, cycles discarded, interval level,
+   *           seed); ignored with 'eval = "exact"'.
    *
    * Value:
    *
@@ -96665,6 +97498,21 @@ public final class Fns {
    * multiple of the periods and of 'nint'; a rule not among those
    * above; no number of servers up to 1e6 meeting the target; more than
    * 2e5 states.
+   *
+   * Evaluation by simulation:
+   *
+   * The rules choose staffing by Erlang C or A, that is for exponential
+   * service and patience. With 'eval = "sim"' the staffing of each rule
+   * is also run through the simulation of 'qdes()' with the service law
+   * 'svc' and the patience law 'patd', so a rule can be judged when
+   * calls are not exponential. Added components: 'sim' (a row per rule:
+   * the measures of 'qdes()' over the cycle, each with its 'lo' and
+   * 'hi' limits), 'simper' (a row per rule and period), 'simcurve' (a
+   * row per rule and record point: 'pd', 'pdlo', 'pdhi' estimating
+   * P(N(t_j) &gt;= s(t_j)), 'en', 'enlo', 'enhi', and 'px', 'ex' when the
+   * model is Markov) and 'simcfg' (the settings). 'tab' and 'curve'
+   * stay the Markov evaluation; with exponential laws and 'rel = "pre"'
+   * the two agree up to the simulation error, which the tests check.
    *
    * References:
    *
@@ -96885,7 +97733,7 @@ public final class Fns {
   }
 
   /**
-   * {@code erlisa()} of the R package (arguments: lam? interp? lbar? ra? mu tgt? plen? pat? cyc? ph? nrec? nint? maxit? tol?; ? marks an optional one).
+   * {@code erlisa()} of the R package (arguments: lam? interp? lbar? ra? mu tgt? plen? pat? cyc? ph? nrec? nint? maxit? tol? eval? svc? patd? rel? room? tau? nrep? ncyc? nwarm? level? seed?; ? marks an optional one).
    *
    * Iterative staffing for a time-varying queue, evaluated exactly.
    *
@@ -96932,7 +97780,16 @@ public final class Fns {
    *
    *    maxit: The most iterations: one whole number from 1 (50).
    *
-   *      tol: The largest change that stops: one whole number from 0.
+   *      tol: The largest change that stops: one whole number from 0
+   *           ('NULL': 0 with 'eval = "exact"', 1 with 'eval = "sim"').
+   *
+   *     eval: '"exact"' (the default) or '"sim"': the law of Q_n(t_j)
+   *           from the Kolmogorov equations or estimated by the
+   *           simulation of 'qdes()' (see Simulation).
+   *
+   * svc, patd, rel, room, tau, nrep, ncyc, nwarm, level, seed: With
+   *           'eval = "sim"': the simulation settings of 'qdes()';
+   *           ignored with 'eval = "exact"'.
    *
    * Value:
    *
@@ -96965,8 +97822,31 @@ public final class Fns {
    * Mt/M/st+M model; without abandonment the iteration may stop at
    * 'maxit'. Feldman et al. simulate a day from a given start; here the
    * periodic regime of an endless cycle is used, as Green, Kolesar and
-   * Soares (2001) do. Not done: non-exponential service or patience
-   * (that needs the simulation).
+   * Soares (2001) do. Non-exponential service or patience: 'eval =
+   * "sim"' (section Simulation).
+   *
+   * Simulation:
+   *
+   * With 'eval = "sim"' the algorithm runs as Feldman et al. propose
+   * it: given s_n (on the 'nrec' cells), 'nrep' replications of 'ncyc'
+   * cycles (the first 'nwarm' discarded) of the Mt/GI/st+GI queue of
+   * 'qdes()' with the service law 'svc' and the patience law 'patd'
+   * give the empirical law of Q_n(t_j) over the replications and
+   * measured cycles, and s_{n+1}(t_j) is the least s &gt;= 1 with
+   * estimated P(Q_n(t_j) &gt;= s) &lt;= alpha. Each iteration replays the
+   * same 'seed' (common random numbers, so a change of staffing and not
+   * new noise moves the estimate). The stopping rule is the one of
+   * Green, Kolesar and Whitt (2007, section 4.4): a change of at most
+   * one server ('tol = 1', the default with 'eval = "sim"'). The final
+   * staffing is simulated once more: 'curve$pd' (with 'pdlo', 'pdhi')
+   * estimates P(Q(t_j) &gt;= s(t_j)), 'avg' its mean over the record
+   * points with the t interval 'avglo', 'avghi' over the replications;
+   * with exponential laws 'avgx' and 'curve$px' are the exact values of
+   * the Markov chain under that staffing ('NaN' otherwise). 'simper',
+   * 'simtot' and 'simcfg' are the tables and settings of 'qdes()'; 'lq'
+   * is not given ('en', the mean number in system, is). In the
+   * exponential case the exact and the simulated algorithm agree within
+   * the simulation interval: the tests check it.
    *
    * References:
    *
@@ -96991,6 +97871,424 @@ public final class Fns {
    */
   public static String erlisa(String args) {
     return Crimlab.jrun("erlisa", args);
+  }
+
+  /**
+   * {@code qdes()} of the R package (arguments: lam? interp? lbar? ra? mu s svc? pat? patd? rel? room? tau? cyc? ph? plen? nrec? nrep? ncyc? nwarm? level? seed? trace?; ? marks an optional one).
+   *
+   * Simulation of a time-varying many-server queue.
+   *
+   * <pre>
+   * Description:
+   *
+   * A discrete-event simulation of the Gt/GI/st + GI queue in its
+   * periodic regime: calls arriving as a non-homogeneous Poisson
+   * process with a rate repeating every cycle, service and patience
+   * times of general laws, a staffing that changes on equal cells of
+   * the cycle, first come first served, a finite or unlimited waiting
+   * room. Independent replications give each measure per planning
+   * period and over the cycle with a confidence interval, and the delay
+   * probability over the cycle as a curve with its band. With
+   * exponential service and patience the exact curve of the Markov
+   * model ('erlcyc()') is given beside the simulated one.
+   *
+   * Arguments:
+   *
+   *      lam: 'NULL' or the arrival rate on equal cells of the cycle:
+   *           rates from 0 (a step function, or with 'interp =
+   *           "linear"' the rates at the cell starts).
+   *
+   *   interp: '"step"' (the default: 'lam' constant on each cell) or
+   *           '"linear"' ('lam' joined by straight lines, periodic).
+   *
+   * lbar, ra: With 'lam' 'NULL': the mean rate (above 0) and the
+   *           relative amplitude (from 0 to 1) of the sinusoid.
+   *
+   *       mu: The service rate: one number above 0; the service mean is
+   *           1 / mu unless 'svc' gives another.
+   *
+   *        s: The staffing: whole numbers from 0 on 'length(s)' equal
+   *           cells of the cycle (one number: constant); 'length(s)'
+   *           divides 'nrec'.
+   *
+   *      svc: 'NULL' (exponential) or the service law: a name, a list
+   *           'list(d = , cv2 = , m = )' or observed durations (see
+   *           Laws).
+   *
+   *      pat: 'NULL' (no abandonment) or the mean patience: one number
+   *           above 0.
+   *
+   *     patd: 'NULL' (exponential patience of mean 'pat') or the
+   *           patience law, as 'svc'.
+   *
+   *      rel: '"exh"' (exhaustive, the default) or '"pre"'
+   *           (pre-emptive): a server removed while busy finishes or
+   *           releases its call.
+   *
+   *     room: 'NULL' (unlimited) or the waiting places: one whole
+   *           number from 0.
+   *
+   *      tau: The service-level threshold: one number from 0.
+   *
+   *      cyc: The cycle length: one number above 0 (24).
+   *
+   *       ph: The shift of the sinusoid: one number (0).
+   *
+   *     plen: The planning period of the summaries: one number dividing
+   *           'cyc'.
+   *
+   *     nrec: The record points of the cycle: one whole number, a
+   *           multiple of the periods (288).
+   *
+   *     nrep: The replications: one whole number from 2 (20).
+   *
+   *     ncyc: The cycles of each replication: one whole number from 1
+   *           (3).
+   *
+   *    nwarm: The first cycles discarded: one whole number below 'ncyc'
+   *           (1).
+   *
+   *    level: The level of the intervals: one number in (0, 1) (0.95).
+   *
+   *     seed: The seed: one whole number (42).
+   *
+   *    trace: 'TRUE' to return the calls of the first replication.
+   *
+   * Value:
+   *
+   * A list of class 'qdes': 'per' (a row per period: 'per', 't0', and
+   * for each measure 'pd', 'wq', 'sl', 'pab', 'pbl', 'occ', 'en' its
+   * mean and the limits &lt;name&gt;lo, &lt;name&gt;hi); 'tot' (the same over the
+   * cycle, one row); 'curve' (a row per record point: 't', 'lam', 's',
+   * 'pd', 'pdlo', 'pdhi' for P(N(t_j) &gt;= s(t_j)), 'en', 'enlo', 'enhi'
+   * for E N(t_j), and 'px', 'ex' when exact values exist); 'pdavg' (the
+   * mean of 'curve$pd' over the record points, then the limits of its t
+   * interval over the replications, each replication giving its own
+   * mean: three numbers); 'trace' with 'trace = TRUE' (a row per call:
+   * 'a' arrival, 'svc', 'pat' the durations drawn, 'st' first service
+   * start, 'end' departure or abandonment, 'out' 2 served, 3 abandoned,
+   * 4 blocked, 0 or 1 still waiting or in service at the end); 'svc',
+   * 'pat' (the laws: 'd', 'm', 'cv2'), 'rel', 'room', 'tau', 'nrep',
+   * 'ncyc', 'nwarm', 'level', 'seed', 'narr' (measured arrivals),
+   * 'markov' (exact values given), 'cyc', 'plen', 'nrec'.
+   *
+   * Setting and notation:
+   *
+   * Time t &gt;= 0; the cycle [0, T) ('cyc') cut into I planning periods
+   * of length 'plen' and into J record points t_j = j T / J ('nrec').
+   * Arrivals: a Poisson process of rate lam(t) = lam(t + T) given as in
+   * 'erlcyc()': the sinusoid lbar (1 + ra sin(2 pi (t - ph) / T)) or
+   * the values 'lam' on equal cells, constant on each ('interp =
+   * "step"') or joined linearly. Service times S, independent with law
+   * F_S, mean E S = 1 / mu and squared coefficient of variation cS2 =
+   * Var(S) / (E S)^2; patience times G (how long a caller waits before
+   * hanging up) independent with law F_G of mean 'pat', or none (no one
+   * abandons). The staffing s(t) is 's[k]' on the k-th of 'length(s)'
+   * equal cells of the cycle. The waiting room holds K calls ('room';
+   * unlimited by default); a call finding every server busy and the
+   * room full is blocked (lost). N(t) is the number of calls in system,
+   * B(t) the busy servers. The wait of a call is the time from its
+   * arrival to the start of its service or to its abandonment.
+   *
+   * Laws:
+   *
+   * 'svc' and 'patd' take 'NULL' (exponential), a name ('"exp"',
+   * '"det"'), a list list(d = &lt;name&gt;, cv2 = &lt;c^2&gt;, m = &lt;mean&gt;) or a
+   * numeric vector of observed durations (the empirical law: a draw is
+   * one of them chosen uniformly, as 'sample(x, 1)'). The mean is 1 /
+   * mu for service and 'pat' for patience unless 'm' is given; for the
+   * empirical law it is the mean of the data. With mean m and c2:
+   *
+   *         * '"exp"': rate 1 / m, c2 = 1.
+   *
+   *         * '"erlang"': k = 1 / c2 phases (a whole number), gamma
+   *           with shape k and scale m / k.
+   *
+   *         * '"h2"': with probability p exponential of mean m / (2 p),
+   *           else of mean m / (2 (1 - p)), p = (1 + sqrt((c2 - 1) /
+   *           (c2 + 1))) / 2 (balanced means: each phase carries half
+   *           of the mean), c2 &gt;= 1.
+   *
+   *         * '"lnorm"': log S ~ N(log m - s2 / 2, s2), s2 = log(1 +
+   *           c2).
+   *
+   *         * '"gamma"': shape 1 / c2, scale m c2.
+   *
+   *         * '"weibull"': shape k solving G(1 + 2/k) / G(1 + 1/k)^2 =
+   *           1 + c2 (bisection on log k over [log 0.05, log 1e4], 200
+   *           halvings), scale m / G(1 + 1/k).
+   *
+   *         * '"det"': every duration equals m, c2 = 0.
+   *
+   * Random numbers come from the core generator, the Mersenne twister
+   * of R seeded as 'set.seed(seed)' seeds it, with the transformations
+   * of 'rexp', 'rgamma', 'rlnorm', 'rweibull', 'runif' and 'sample';
+   * R's own stream is not used or changed. The one generator serves
+   * every binding, so R, the command line and Python give the same
+   * result for a seed.
+   *
+   * Algorithm:
+   *
+   * Each replication starts empty at time 0 and runs 'ncyc' cycles; the
+   * first 'nwarm' are discarded (the start-up), the rest are measured,
+   * so the estimates are of the periodic regime when 'nwarm' cycles
+   * suffice to forget the empty start. Arrivals are made by thinning
+   * (Lewis and Shedler 1979): candidates of a Poisson process of rate
+   * lam* = max lam(t), a candidate at t kept when U lam* &lt;= lam(t) with
+   * U uniform; this is exact for every rate kind. A call draws its
+   * service time, then its patience. Pending departures and
+   * abandonments are kept in a binary heap ordered by time (ties by
+   * call number), so each event costs O(log n) in the number pending;
+   * the next arrival and the next record point are compared with its
+   * top. At a record point t_j the staffing of the cell starting there
+   * takes effect, then N(t_j) is recorded; simultaneous events run in
+   * the order record point, departure or abandonment, arrival.
+   *
+   * When the staffing falls below the busy servers, 'rel = "exh"'
+   * (exhaustive, the usual call-centre rule) lets each removed server
+   * finish the call in hand: no new call starts until B(t) &lt; s(t). 'rel
+   * = "pre"' (pre-emptive) releases at once the calls begun last; each
+   * returns to the head of the queue with its remaining service time
+   * and a newly drawn patience. With exponential service and patience
+   * the pre-emptive rule is the Markov chain of 'erlcyc()' (departure
+   * rate mu min(N, s), abandonment rate theta (N - s)+), so the exact
+   * curve is that of the pre-emptive rule; the two rules differ only in
+   * the minutes after a drop in staffing (in the example of the tests
+   * by less than the simulation error).
+   *
+   * The 'nrep' replications use consecutive stretches of one stream
+   * seeded by 'seed', so they are independent. The work is about lbar T
+   * 'ncyc' 'nrep' events times log of the calls pending.
+   *
+   * Estimators and their variance:
+   *
+   * In replication r = 1..R and period i (or the whole cycle), over the
+   * measured cycles: A arrivals, D of them finding B &gt;= s (delayed;
+   * blocked calls included), L blocked, Q abandoned, V ended waits
+   * (served or abandoned) of total sum W, H served within tau ('tau').
+   * A call belongs to the period of its arrival. The measures of the
+   * replication:
+   *
+   *  pd = D / A, wq = sum W / V, sl = H / A, pab = Q / A, pbl = L / A,
+   *
+   *   occ = int B dt / int s dt, en = (1 / |P|) int over P of N(t) dt,
+   *
+   * integrals over the measured part P of the period; and at each
+   * record point p(t_j) = mean over the C measured cycles of 1(N(t_j +
+   * c T) &gt;= s(t_j)) and the mean of N(t_j + c T). Under unlimited room,
+   * Poisson arrivals see time averages, so pd estimates the time
+   * average of P(N &gt;= s) over the period weighted by lam(t); p(t_j)
+   * estimates P(N(t_j) &gt;= s(t_j)), the quantity of 'erlcyc()' and
+   * 'erlisa()'. 'sl' counts a blocked or abandoning call as not served
+   * in time; with 'tau = 0' it is the share answered at once.
+   *
+   * Each measure x_r is one number per replication; the result is xbar
+   * = mean of x_r with the interval xbar +- t(R - 1, (1 + level) / 2)
+   * s_x / sqrt(R), s_x the sample standard deviation over the
+   * replications and level 'level'. The replications are independent
+   * and identically distributed, so the interval has its level
+   * asymptotically in R (exactly when the x_r are normal). A ratio is
+   * formed within each replication and so carries an O(1 / A) bias the
+   * interval does not cover; it is negligible when each replication has
+   * many arrivals in the period. A replication with no arrival (or no
+   * ended wait) in a period gives no value there and is left out of
+   * that mean; an interval needs two values or more (else 'NaN').
+   *
+   * Exact values for checking:
+   *
+   * With exponential service and patience (or none) and unlimited room
+   * the result's 'curve' also holds 'px' and 'ex', P(N(t_j) &gt;= s(t_j))
+   * and E N(t_j) in the periodic regime of the Mt/M/st(+M) chain, from
+   * the Kolmogorov forward equations of 'erlcyc()' (exact for 'rel =
+   * "pre"'; left out when the evaluation would pass 1e7 Runge-Kutta
+   * steps of one cycle times states, as for a large staff). Stationary
+   * checks used in the tests (Shortle et al. 2018): Erlang C for M/M/s,
+   * P(W &gt; 0) = C(s, a), E W = C(s, a) / (s mu - lam) (section 3.3); the
+   * birth-death law of M/M/s+M (section 3.10); Pollaczek-Khinchine for
+   * one server,
+   *
+   * E W
+   *   = lam E[S^2] / (2 (1 - rho)) = (1 + cS2) / 2 rho / (mu - lam), rho =
+   *   lam / mu &lt; 1
+   *
+   * (section 6.1); and for infinitely many servers N Poisson of mean
+   * lam E S whatever the service law (eq. 3.59 and the remark after
+   * it).
+   *
+   * Assumptions and limits:
+   *
+   * Poisson arrivals given by their rate (no renewal arrivals other
+   * than Poisson: no cited source in the package library defines the
+   * time-varying renewal input, so none is offered); independent
+   * service and patience times, independent of the arrivals; one class
+   * of calls; first come first served; no retrials (a blocked or
+   * abandoning call is gone); servers identical. The periodic regime is
+   * reached only if 'nwarm' cycles forget the empty start: check by
+   * raising 'nwarm'. A period whose arrival rate exceeds the departure
+   * rate of its staff with no abandonment builds a queue the next
+   * periods inherit. Not done: priorities, skills routing, call-backs,
+   * breaks inside a cell.
+   *
+   * Errors: no rate or both kinds; 's' not whole numbers from 0 to 1e7
+   * or of a length not dividing 'nrec'; an unknown law, a family
+   * needing 'cv2' without it, '"erlang"' with 1 / c2 not whole, '"h2"'
+   * with c2 &lt; 1; 'nrep' below 2; 'nwarm' not below 'ncyc'; more than
+   * 5e8 expected arrivals; with 'trace', more than 1e6 calls in a
+   * replication.
+   *
+   * References:
+   *
+   * Lewis, P. A. W. and Shedler, G. S. (1979). Simulation of
+   * nonhomogeneous Poisson processes by thinning. _Naval Research
+   * Logistics Quarterly_, 26(3), 403-413.
+   * &lt;https://doi.org/10.1002/nav.3800260304&gt;
+   *
+   * Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M.
+   * (2018). _Fundamentals of Queueing Theory_, 5th ed. Wiley. ISBN
+   * 9781118943526. Sections 3.3, 3.7 (eq. 3.59), 3.10 and 6.1.
+   *
+   * Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
+   * time-varying demand when setting staffing requirements for a
+   * service system. _Production and Operations Management_, 16(1),
+   * 13-39. &lt;https://doi.org/10.1111/j.1937-5956.2007.tb00164.x&gt;
+   * (section 4.4).
+   *
+   * See Also:
+   *
+   * 'qdesv()' for the effect of service variability, 'erlcyc()' and
+   * 'erlisa()' with 'eval = "sim"', qdesp for the plots, 'qsamp()' for
+   * the bookkeeping of an observed log.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String qdes(String args) {
+    return Crimlab.jrun("qdes", args);
+  }
+
+  /**
+   * {@code qdesv()} of the R package (arguments: lam? interp? lbar? ra? mu s cv2? law? pat? patd? rel? room? tau? cyc? ph? plen? nrec? nrep? ncyc? nwarm? level? seed?; ? marks an optional one).
+   *
+   * Why service-time variability matters: one queue, several cv2.
+   *
+   * <pre>
+   * Description:
+   *
+   * The queue of 'qdes()' simulated once for each squared coefficient
+   * of variation cS2 in 'cv2', the service mean held at 1 / mu: the
+   * measures over the cycle with their intervals, and for one server
+   * with a constant rate and no abandonment the exact
+   * Pollaczek-Khinchine mean wait beside them.
+   *
+   * Arguments:
+   *
+   *      lam: 'NULL' or the arrival rate on equal cells of the cycle:
+   *           rates from 0 (a step function, or with 'interp =
+   *           "linear"' the rates at the cell starts).
+   *
+   *   interp: '"step"' (the default: 'lam' constant on each cell) or
+   *           '"linear"' ('lam' joined by straight lines, periodic).
+   *
+   * lbar, ra: With 'lam' 'NULL': the mean rate (above 0) and the
+   *           relative amplitude (from 0 to 1) of the sinusoid.
+   *
+   *       mu: The service rate: one number above 0; the service mean is
+   *           1 / mu unless 'svc' gives another.
+   *
+   *        s: The staffing: whole numbers from 0 on 'length(s)' equal
+   *           cells of the cycle (one number: constant); 'length(s)'
+   *           divides 'nrec'.
+   *
+   *      cv2: The squared coefficients of variation: 1 to 50 numbers
+   *           from 0 ('c(0, 0.5, 1, 2, 4)').
+   *
+   *      law: The family: '"gamma"' (the default), '"lnorm"',
+   *           '"weibull"', '"h2"' (cv2 from 1) or '"erlang"' (1 / cv2
+   *           whole).
+   *
+   *      pat: 'NULL' (no abandonment) or the mean patience: one number
+   *           above 0.
+   *
+   *     patd: 'NULL' (exponential patience of mean 'pat') or the
+   *           patience law, as 'svc'.
+   *
+   *      rel: '"exh"' (exhaustive, the default) or '"pre"'
+   *           (pre-emptive): a server removed while busy finishes or
+   *           releases its call.
+   *
+   *     room: 'NULL' (unlimited) or the waiting places: one whole
+   *           number from 0.
+   *
+   *      tau: The service-level threshold: one number from 0.
+   *
+   *      cyc: The cycle length: one number above 0 (24).
+   *
+   *       ph: The shift of the sinusoid: one number (0).
+   *
+   *     plen: The planning period of the summaries: one number dividing
+   *           'cyc'.
+   *
+   *     nrec: The record points of the cycle: one whole number, a
+   *           multiple of the periods (288).
+   *
+   *     nrep: The replications: one whole number from 2 (20).
+   *
+   *     ncyc: The cycles of each replication: one whole number from 1
+   *           (3).
+   *
+   *    nwarm: The first cycles discarded: one whole number below 'ncyc'
+   *           (1).
+   *
+   *    level: The level of the intervals: one number in (0, 1) (0.95).
+   *
+   *     seed: The seed: one whole number (42).
+   *
+   * Value:
+   *
+   * A list of class 'qdesv': 'tab' (a row per 'cv2': 'cv2', the
+   * measures over the cycle with their limits as 'qdes()$tot', and
+   * 'pk'), 'law', 'mu', 'lbar', 's', and the settings as in 'qdes()'.
+   *
+   * Model and estimators:
+   *
+   * Those of 'qdes()', with the service law of the family 'law' of mean
+   * 1 / mu and squared coefficient of variation each value of 'cv2' in
+   * turn ('0': deterministic whatever 'law'). Every value is run with
+   * the same 'seed'. With s = 1, a constant rate lam, rho = lam / mu &lt;
+   * 1, no patience and unlimited room, 'pk' is (Shortle et al. 2018,
+   * section 6.1)
+   *
+   *              E Wq = lam (1 + cS2) / (2 mu^2 (1 - rho)),
+   *
+   * linear in cS2: at equal mean, the deterministic service halves the
+   * wait of the exponential one and cS2 = 4 multiplies it by 2.5. With
+   * several servers there is no exact formula and the table is the
+   * evidence; Erlang C fixes cS2 = 1, and the simulated rows show how
+   * far other values move the measures. 'pk' is 'NaN' outside the
+   * one-server case.
+   *
+   * Assumptions and limits:
+   *
+   * Those of 'qdes()'; only the second moment of the service law is
+   * varied (the family fixes the higher ones).
+   *
+   * References:
+   *
+   * Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M.
+   * (2018). _Fundamentals of Queueing Theory_, 5th ed. Wiley. ISBN
+   * 9781118943526. Section 6.1.
+   *
+   * See Also:
+   *
+   * 'qdes()', 'mgq()' for the moment formulas, qdesp.
+   * </pre>
+   *
+   * @param args the named arguments, a JSON object
+   * @return the result as JSON
+   */
+  public static String qdesv(String args) {
+    return Crimlab.jrun("qdesv", args);
   }
 
   /**
@@ -97632,8 +98930,9 @@ public final class Fns {
    *
    * Value:
    *
-   * A list of class 'qmlfit': 'tab', a data frame with rows 'lam', 'mu',
-   * 'rho' and columns 'par', 'est', 'lo', 'hi'; and the arguments.
+   * A list of class 'qmlfit': 'tab', a data frame with rows 'lam',
+   * 'mu', 'rho' and columns 'par', 'est', 'lo', 'hi'; and the
+   * arguments.
    *
    * Setting and notation:
    *
@@ -97842,9 +99141,9 @@ public final class Fns {
    *
    * Value:
    *
-   * A list of class 'cpelt': 'cpts' the last period of every segment but
-   * the final one; 'seg', a data frame ('start', 'end', 'n', 'mean');
-   * 'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.
+   * A list of class 'cpelt': 'cpts' the last period of every segment
+   * but the final one; 'seg', a data frame ('start', 'end', 'n',
+   * 'mean'); 'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.
    *
    * Setting and notation:
    *
