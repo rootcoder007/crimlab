@@ -11036,4 +11036,6 @@ test_that("every exported function answers one valid call in its shape", {
   for (k in seq_along(calls)) {
     expect_named(eval(calls[[k]][[1L]]), calls[[k]][[2L]], info = fns[k])
   }
+  # the preset the opsreg() call registered leaves the session as it came
+  opsdel("our223")
 })
