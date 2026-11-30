@@ -1,0 +1,233 @@
+# Scaling, biplots: correspondence analysis, the weighted Euclidean biplot
+# and the vector model of unfolding (kernels in src/scx.cpp).
+
+#' Correspondence analysis
+#'
+#' Correspondence analysis of a two-way table of counts (offences by area,
+#' charges by court) or other non-negative numbers: the rows and columns
+#' as points whose distances are chi-square distances between profiles,
+#' with the inertia of each axis and the contributions of each point
+#' (Borg and Groenen 2005, section 24.2; Greenacre 1984). `plot()` draws
+#' the map.
+#'
+#' @details
+#' \strong{Notation.} \eqn{F = (f_{ij})}{F = (f_ij)} the \eqn{I \times J}{I by
+#' J} table, \eqn{n = \sum f_{ij}}{n = sum f_ij}, \eqn{P = F/n}, masses
+#' \eqn{r = P1}, \eqn{c = P^\top 1}{c = P'1}, \eqn{D_r}, \eqn{D_c} their
+#' diagonal matrices.
+#'
+#' \strong{Estimator.} The SVD \deqn{D_r^{-1/2} (P - r c^\top) D_c^{-1/2} =
+#' U \Phi V^\top}{Dr^-1/2 (P - r c') Dc^-1/2 = U Phi V'} (eq. 24.5), with
+#' the \eqn{K \le \min(I, J) - 1}{K <= min(I, J) - 1} dimensions of
+#' positive singular value \eqn{\phi_k}{phi_k} kept. Row standard
+#' coordinates \eqn{D_r^{-1/2} U}{Dr^-1/2 U} (`rows`), principal
+#' \eqn{D_r^{-1/2} U \Phi}{Dr^-1/2 U Phi} (`rowp`); columns likewise with
+#' \eqn{D_c} and \eqn{V} (`cols`, `colp`). Borg and Groenen's row
+#' principal map (eq. 24.6) is `rowp` with `cols`. Principal inertias
+#' \eqn{\phi_k^2}{phi_k^2} sum to the total inertia \eqn{\chi^2/n}{chisq /
+#' n}, \eqn{\chi^2}{chisq} Pearson's statistic of independence on \eqn{(I -
+#' 1)(J - 1)} degrees of freedom (`chisq`, `df`; the statistic is a test
+#' only for counts).
+#'
+#' \strong{Contributions.} Row \eqn{i}: inertia `rin` \eqn{= r_i
+#' d_i^2}{= r_i d_i^2}, \eqn{d_i^2 = \sum_k f_{ik}^2}{d_i^2 = sum_k
+#' f_ik^2} its squared chi-square distance to the centroid (\eqn{f} the
+#' principal coordinates); contribution to axis \eqn{k} `rctr` \eqn{= r_i
+#' f_{ik}^2 / \phi_k^2}{= r_i f_ik^2 / phi_k^2}; share of its inertia on
+#' axis \eqn{k} `rcor` \eqn{= f_{ik}^2 / d_i^2}{= f_ik^2 / d_i^2}. Columns
+#' likewise (`cin`, `cctr`, `ccor`).
+#'
+#' \strong{Conventions.} The sign of each axis is arbitrary. Rows
+#' and columns with equal profiles get equal coordinates (distributional
+#' equivalence). A row or column of zeros is refused. Supplementary
+#' points, multiple and joint correspondence analysis are not done.
+#'
+#' Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of
+#' 10 U.S. states): singular values .195, .143, .123, .086, .014, .002.
+#'
+#' @param F A non-negative numeric matrix (a two-way table).
+#' @return A list of class `corran`: `sv`, `inertia`, `share`, `total`,
+#'   `chisq`, `df`, `rmass`, `cmass`, `rowp`, `rows`, `colp`, `cols`,
+#'   `rin`, `cin`, `rctr`, `rcor`, `cctr` and `ccor`.
+#' @references Borg, I. and Groenen, P. J. F. (2005). *Modern
+#'   Multidimensional Scaling: Theory and Applications*, 2nd ed. Springer,
+#'   section 24.2, pp. 526-537. \doi{10.1007/0-387-28981-X}
+#'
+#'   Greenacre, M. J. (1984). *Theory and Applications of Correspondence
+#'   Analysis*. Academic Press.
+#' @examples
+#' # Borg and Groenen (2005), Table 24.3: seats by country and faction
+#' F <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
+#'             dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
+#'                             c("CD", "Soc", "Other")))
+#' ca <- corran(F)
+#' ca$share
+#' plot(ca)
+#' @seealso [ctabx()] for the table and its residuals.
+#' @family scaling
+#' @export
+corran <- function(F) {
+  r <- .sv("corran", list(F = F))
+  .svnames(r, F)
+}
+
+#' Weighted Euclidean biplot
+#'
+#' Approximates any dissimilarity between the rows (cases) of a data
+#' matrix by a weighted Euclidean distance, estimating one weight per
+#' variable, and then draws the biplot of the weighted data with the
+#' decomposition of its inertia into axes, cases and variables (Greenacre
+#' and Groenen 2016). The weights show how much each variable counts in
+#' the dissimilarity chosen.
+#'
+#' @details
+#' \strong{Notation.} \eqn{X} the \eqn{n \times m}{n by m} data,
+#' \eqn{\delta_{ij}}{delta_ij} the given dissimilarities, masses \eqn{r_i
+#' \ge 0}{r_i >= 0} scaled to sum to 1 (equal by default), \eqn{d_{ij}(w)
+#' = (\sum_k w_k^2 (x_{ik} - x_{jk})^2)^{1/2}}{d_ij(w) = sqrt(sum_k w_k^2
+#' (x_ik - x_jk)^2)}.
+#'
+#' \strong{Weights.} Minimise \deqn{\sigma^2(w) = \frac{\sum_{i<j} r_i r_j
+#' (\delta_{ij} - d_{ij}(w))^2}{\sum_{i<j} r_i r_j \delta_{ij}^2}}{sigma^2(w)
+#' = sum_(i<j) r_i r_j (delta_ij - d_ij(w))^2 / sum_(i<j) r_i r_j
+#' delta_ij^2} (eq. 10) by majorisation (Appendix 1): from \eqn{w = 1},
+#' \eqn{w_k \leftarrow b_k(w) / a_k}{w_k <- b_k(w) / a_k} with \eqn{a_k =
+#' \sum_{i<j} r_i r_j (x_{ik} - x_{jk})^2}{a_k = sum_(i<j) r_i r_j (x_ik -
+#' x_jk)^2} and \eqn{b_k(w) = w_k \sum_{i<j} r_i r_j \delta_{ij} (x_{ik} -
+#' x_{jk})^2 / d_{ij}(w)}{b_k(w) = w_k sum_(i<j) r_i r_j delta_ij (x_ik -
+#' x_jk)^2 / d_ij(w)} (terms with \eqn{d_{ij} = 0} dropped), until
+#' \eqn{\sigma^2}{sigma^2} changes by a relative `tol`; it never increases.
+#' `tucker` is the squared congruence \eqn{(\sum r_i r_j \delta_{ij}
+#' d_{ij})^2 / (\sum r_i r_j \delta_{ij}^2 \sum r_i r_j d_{ij}^2)}{(sum r r
+#' delta d)^2 / (sum r r delta^2 sum r r d^2)} (eq. 11). The weights are in
+#' the units of \eqn{\delta / x}{delta / x}.
+#'
+#' \strong{Biplot.} \eqn{Y = (I - 1 r^\top) X}{Y = (I - 1r')X}, \eqn{D_w =
+#' \mathrm{diag}(w^2)}{Dw = diag(w^2)}, the SVD \eqn{D_r^{1/2} Y D_w^{1/2} =
+#' U D_\alpha V^\top}{Dr^1/2 Y Dw^1/2 = U Dalpha V'} (eqs. 4-5); row
+#' principal coordinates \eqn{F = D_r^{-1/2} U D_\alpha}{F = Dr^-1/2 U
+#' Dalpha} (`rowp`), principal axes \eqn{D_w^{-1/2} V}{Dw^-1/2 V} (`axes`),
+#' column standard coordinates \eqn{D_w^{1/2} V}{Dw^1/2 V} (`cols`) and
+#' contribution coordinates \eqn{V} (`colc`) (eqs. 6-9). Inertias
+#' \eqn{\alpha_k^2}{alpha_k^2}; `rctr` \eqn{= r_i f_{ik}^2 /
+#' \alpha_k^2}{= r_i f_ik^2 / alpha_k^2}, `rcor` \eqn{= r_i f_{ik}^2 /
+#' \sum_l r_i f_{il}^2}{= r_i f_ik^2 / sum_l r_i f_il^2}, `cctr` \eqn{=
+#' v_{jk}^2}{= v_jk^2}, `ccor` \eqn{= \alpha_k^2 v_{jk}^2 / \sum_l
+#' \alpha_l^2 v_{jl}^2}{= alpha_k^2 v_jk^2 / sum_l alpha_l^2 v_jl^2}. At the
+#' optimum the weighted sum of squared dissimilarities splits into the
+#' inertia and the error (Greenacre and Groenen 2016, section 4).
+#'
+#' \strong{Assumptions.} A constant column is refused (it gets no weight).
+#' For Euclidean distances of standardised data the weights are the
+#' inverse standard deviations and the biplot is that of principal
+#' components; for chi-square distances it is correspondence analysis.
+#' Calibrated biplot axes are not drawn.
+#'
+#' @param X A numeric matrix, cases by variables.
+#' @param D The dissimilarities between the rows of `X` (a square matrix).
+#' @param mass `NULL` for equal masses, or one non-negative mass per row.
+#' @param maxit The most majorisation steps.
+#' @param tol The convergence tolerance on the relative change of
+#'   \eqn{\sigma^2}{sigma^2}.
+#' @return A list of class `webip`: `w`, `stress` (\eqn{\sigma^2}{sigma^2}),
+#'   `tucker`, `iter`, `conv`, `dw` (the weighted distances), `mass`, `sv`,
+#'   `inertia`, `share`, `rowp`, `axes`, `cols`, `colc`, `rctr`, `rcor`,
+#'   `cctr` and `ccor`.
+#' @references Greenacre, M. J. and Groenen, P. J. F. (2016). Weighted
+#'   Euclidean biplots. *Journal of Classification*, 33(3), 442-459.
+#'   \doi{10.1007/s00357-016-9213-7}
+#'
+#'   Gabriel, K. R. (1971). The biplot graphic display of matrices with
+#'   application to principal component analysis. *Biometrika*, 58(3),
+#'   453-467. \doi{10.1093/biomet/58.3.453}
+#' @examples
+#' set.seed(1)
+#' P <- prop.table(matrix(rpois(60, 20), 12), 1)
+#' D <- acos(pmin(1, sqrt(P) %*% t(sqrt(P))))  # Bhattacharyya distance
+#' b <- webip(P, D)
+#' b$w
+#' plot(b)
+#' @seealso [corran()]; [smacf()] with `cons` for constrained MDS.
+#' @family scaling
+#' @export
+webip <- function(X, D, mass = NULL, maxit = 1000, tol = 1e-10) {
+  r <- .sv("webip", list(X = X, D = D, mass = mass, maxit = maxit,
+                         tol = tol))
+  .svnames(r, X)
+}
+
+#' Vector model of unfolding
+#'
+#' Tucker's vector model for preferences or ratings of objects by
+#' individuals: the objects are points and each individual a direction,
+#' so that the projections of the points on an individual's direction
+#' reproduce that individual's preferences (Borg and Groenen 2005, section
+#' 16.2). With `xs` the object configuration is given and only the
+#' directions are fitted (external analysis).
+#'
+#' @details
+#' \strong{Estimator.} With \eqn{P} the \eqn{n \times N}{n by N}
+#' preferences (objects by individuals; larger = more preferred) minimise
+#' \deqn{L(X; Y) = \lVert X Y^\top - P \rVert^2}{L(X; Y) = ||X Y' - P||^2}
+#' (eq. 16.1). Internal: \eqn{P = K \Lambda L^\top}{P = K Lambda L'}, \eqn{X}
+#' the first `ndim` columns of \eqn{K \Lambda}{K Lambda} (`coords`),
+#' \eqn{Y} those of \eqn{L} (`vectors`, unit length), the Eckart-Young
+#' solution; any \eqn{X M}, \eqn{Y M^{-\top}}{Y M^-T} fits as well, so only
+#' the rotation is fixed by taking unit vectors. External: \eqn{Y =
+#' P^\top X (X^\top X)^{-1}}{Y = P'X (X'X)^-1}. `fit` \eqn{= 1 - L /
+#' \lVert P \rVert^2}{= 1 - L / ||P||^2}. With `ctr = TRUE` each
+#' individual's column is centred first (the usual MDPREF practice; the
+#' book's loss is on \eqn{P} as given).
+#'
+#' The unit-length restricted model (eq. 16.2) and ordinal preferences are
+#' not done.
+#'
+#' @param P A numeric matrix of preferences, objects by individuals.
+#' @param ndim The dimensions.
+#' @param ctr `TRUE` to centre each individual's preferences.
+#' @param xs `NULL`, or a given object configuration (objects by
+#'   dimensions).
+#' @return A list of class `vecunf`: `coords`, `vectors`, `sv` (the
+#'   singular values, internal analysis), `rss` and `fit`.
+#' @references Borg, I. and Groenen, P. J. F. (2005). *Modern
+#'   Multidimensional Scaling: Theory and Applications*, 2nd ed. Springer,
+#'   section 16.2, pp. 336-342. \doi{10.1007/0-387-28981-X}
+#'
+#'   Tucker, L. R. (1960). Intra-individual and inter-individual
+#'   multidimensionality. In H. Gulliksen and S. Messick (eds.),
+#'   *Psychological Scaling: Theory and Applications*, 155-167. Wiley.
+#' @examples
+#' set.seed(1)
+#' P <- matrix(rnorm(40), 8)
+#' v <- vecunf(P, ctr = TRUE)
+#' v$fit
+#' plot(v)
+#' @seealso [smunf()] for the ideal-point model.
+#' @family scaling
+#' @export
+vecunf <- function(P, ndim = 2, ctr = FALSE, xs = NULL) {
+  r <- .sv("vecunf", list(P = P, ndim = ndim, ctr = ctr, xs = xs))
+  .svnames(r, P)
+}
+
+#' Row and column names from the input onto the parts of a result.
+#' @noRd
+.svnames <- function(r, M) {
+  rn <- rownames(M)
+  cn <- colnames(M)
+  rk <- c("rowp", "rows", "rctr", "rcor", "coords")
+  ck <- c("colp", "cols", "colc", "cctr", "ccor", "axes", "vectors")
+  for (k in intersect(rk, names(r))) {
+    if (!is.null(rn) && is.matrix(r[[k]])) rownames(r[[k]]) <- rn
+  }
+  for (k in intersect(ck, names(r))) {
+    if (!is.null(cn) && is.matrix(r[[k]])) rownames(r[[k]]) <- cn
+  }
+  for (k in intersect(c("rmass", "rin", "mass"), names(r))) {
+    names(r[[k]]) <- rn
+  }
+  for (k in intersect(c("cmass", "cin", "w"), names(r))) {
+    names(r[[k]]) <- cn
+  }
+  r
+}
