@@ -71,8 +71,9 @@
 #' @param nn The number of nearest neighbours searched: from 2 to the
 #'   number of points less 1 (default 8).
 #' @param ang The smallest angle at `i` of a triple, in degrees, from 90 to
-#'   180 (135 by convention).
-#' @param ntrip The most triples used per unit, nearest first; 0 for all.
+#'   180 (135 by convention). Default 135.
+#' @param ntrip The most triples used per unit, nearest first; 0 for all
+#'   (default 0).
 #' @param iter The number of passes: a whole number from 0 (default 1).
 #' @param grid `NULL`, or the interpolated head-bang of CrimeStat IV
 #'   (Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
@@ -194,7 +195,7 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' and two successive equal locations (no heading) are refused.
 #'
 #' @inheritParams cgstat
-#' @param h The number of steps ahead: a whole number from 1.
+#' @param h The number of steps ahead: a whole number from 1 (default 1).
 #' @param nsim The number of simulated continuations: a whole number from 1
 #'   (default 999).
 #' @inheritParams nnidx

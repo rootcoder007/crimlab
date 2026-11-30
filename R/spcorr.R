@@ -85,8 +85,9 @@
 #' @param breaks `NULL` or increasing band limits from 0 (at least two).
 #' @param nb The number of equal bands up to the largest distance when
 #'   `breaks` is `NULL` (default 10).
-#' @param stat `"moran"`, `"geary"` or `"getis"`.
-#' @param wt `"binary"` or `"inverse"` (distance) weights within a band.
+#' @param stat `"moran"`, `"geary"` or `"getis"` (default `"moran"`).
+#' @param wt `"binary"` or `"inverse"` (distance) weights within a band
+#'   (default `"binary"`).
 #' @param dmin Distances below `dmin` count as `dmin` in inverse weights
 #'   (default 0).
 #' @param cum `TRUE` for cumulative bands (all pairs up to each limit).

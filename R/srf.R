@@ -16,7 +16,7 @@
 #' @param theta,phi Viewing angles in degrees: the turn about the vertical
 #'   axis and the elevation above the floor (0 to 90).
 #' @param shade `TRUE` for grey facets lit from `ltheta`, `lphi`; `FALSE`
-#'   for a white wireframe.
+#'   for a white wireframe (default `TRUE`).
 #' @param ltheta,lphi The light, in degrees, turned and raised from the
 #'   direction of the viewer.
 #' @param expand The height of the box relative to its width (default 0.6).
@@ -32,6 +32,7 @@
 #'   (default `FALSE`).
 #' @param box `TRUE` for the whole box; `FALSE` for the floor and the three
 #'   far vertical edges (the look of Groenen, Heiser and Meulman 1999).
+#'   Default `TRUE`.
 #' @details
 #' \strong{Projection.} With \eqn{(u, v, w)}{(u, v, w)} the box coordinates,
 #' \eqn{u = 2(x - x_{\min})/(x_{\max} - x_{\min}) - 1}{u = 2 (x - xmin) /
@@ -118,14 +119,14 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' @param j `NULL`, or one other point: only the error term of the pair
 #'   \eqn{(k, j)}{(k, j)} (their Figures 1 and 4).
 #' @param eps Smoothing values \eqn{\varepsilon \ge 0}{eps >= 0}, one surface
-#'   each (0: no smoothing).
+#'   each (0: no smoothing). Default 0.
 #' @param p The Minkowski exponent \eqn{q \ge 1}{q >= 1} (`Inf` allowed).
 #'   Default 2.
 #' @param xlim,ylim `NULL` (the range of `X` widened by half its width) or
 #'   the grid's range for the two coordinates of point `k`.
 #' @param ngrid Grid points per axis (at most 401). Default 41.
 #' @param full `FALSE`: the terms of the pairs with `k` (the part of Stress
-#'   that varies, as the paper plots it); `TRUE`: all pairs.
+#'   that varies, as the paper plots it); `TRUE`: all pairs (default `FALSE`).
 #' @param root `TRUE` for the square root of the sum, \eqn{\sigma}{sigma}
 #'   itself (their Figures 2 and 5 plot \eqn{\sigma(x_{41},
 #'   x_{42})}{sigma(x41, x42)}, whose square is the sum). Default `FALSE`.
@@ -281,7 +282,9 @@ shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
 #'
 #' @param x A [srf3d()], [smxsrf()], [shpsrf()] or [smxcrv()] result.
 #' @param type `"surface"` (perspective) or `"contour"` (default `"surface"`).
-#' @param theta,phi,shade Viewing angles and shading, as for [srf3d()].
+#' @param theta,phi,shade Viewing angles and shading, as for [srf3d()]
+#'   (defaults `theta = -30` and `shade = FALSE` for an [smxsrf()] result,
+#'   `theta = 40` and `shade = TRUE` for a [shpsrf()] one; `phi = 25`).
 #' @inheritParams plot.losgeo
 #' @inheritParams adlas
 #' @return Invisibly, the geometry drawn (a list of [srf3d()] results for

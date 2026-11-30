@@ -78,7 +78,7 @@
 #' @param maxd The greatest distance at which a point is assigned: one
 #'   number from 0, `Inf` (the default) for no limit.
 #' @param lonlat `FALSE` (planar coordinates) or `TRUE` (longitude and
-#'   latitude in degrees).
+#'   latitude in degrees). Default `FALSE`.
 #' @return A list of class `snapln`: `pts`, a data frame with a row per
 #'   point in input order (`seg` the label of its line, `NA` beyond
 #'   `maxd`; `dist`; `pos`; `ties`; `fx` and `fy`, the foot on the line,
