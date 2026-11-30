@@ -157,7 +157,8 @@
 #' @export
 lrprd <- function(mdl, newx, type = NULL) {
   fn <- "lrprd"
-  if (!is.null(m2 <- .lr2get(mdl))) {
+  m2 <- .lr2get(mdl)
+  if (!is.null(m2)) {
     return(.lr2prd(m2, newx, type, fn))
   }
   if (.lrisfr(mdl)) {

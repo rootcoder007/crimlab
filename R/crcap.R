@@ -217,7 +217,7 @@ dkfig <- function(
   if (length(e)) {
     warning(
       "dkfig: `r` exceeds `v / (1 - bmax)` in row(s) ",
-      paste(e, collapse = ", "),
+      toString(e),
       ": the assumptions contradict the data, the set is empty (NA bounds).",
       call. = FALSE
     )

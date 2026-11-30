@@ -141,7 +141,7 @@ fmreg <- function(a, b, na = 256, nr = 128) {
 
 #' @rdname fmreg
 #' @param x An `"fmreg"` object.
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.fmreg <- function(x, ...) {
   cat(sprintf("Fourier-Mellin: rotation %.2f degrees, scale %.4f, then shift",
@@ -158,7 +158,7 @@ print.fmreg <- function(x, ...) {
 plot.fmreg <- function(x, ...) {
   .pck(x, "fmreg", "a")
   op <- graphics::par(mfrow = c(1, 3), mar = c(1, 1, 2, 1))
-  on.exit(graphics::par(op))
+  on.exit(graphics::par(op), add = TRUE)
   .shimg(x$a, main = "a", ...)
   .shimg(x$b, main = "b", ...)
   .shimg(x$aligned, main = "b rotated and scaled back", ...)

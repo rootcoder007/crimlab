@@ -59,16 +59,15 @@
 #'
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()`, an `ssinf` object.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param frac The share of the rows that selects: from 0 to 1, leaving at
 #'   least 3 rows on each side.
 #' @param crit `"aic"` or `"bic"`.
 #' @param maxp `NULL`, or the most predictors to choose: one whole number
 #'   from 0.
-#' @param level The level of the intervals, between 0 and 1.
+#' @inheritParams rspfit
 #' @param seed The seed of the split: one whole number from 0 to
 #'   2147483647.
-#' @param ... Not used.
 #' @return An object of class `ssinf`, a list: `sel`, the chosen columns
 #'   in the order they entered (names when `x` has them); `crit`, \eqn{C}
 #'   after each step (the first for the intercept alone); `split` and
@@ -125,7 +124,7 @@ ssinf <- function(x, y, frac = 0.5, crit = c("aic", "bic"), maxp = NULL,
 #' @export
 print.ssinf <- function(x, ...) {
   cat("Chosen on ", length(x$rowsa), " rows: ",
-      if (length(x$sel)) paste(names(x$sel), collapse = ", ") else "none",
+      if (length(x$sel)) toString(names(x$sel)) else "none",
       "\nInference on the other rows (", attr(x$split, "df"), " df):\n",
       sep = "")
   print(x$split, digits = 4)

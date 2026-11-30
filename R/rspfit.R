@@ -50,7 +50,7 @@
 #' @param x The predictors: a numeric vector or matrix (or data frame of
 #'   numeric columns), no missing values, no constant column. For
 #'   `print()` and `plot()`, an `rspfit` object.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param deg The degree: 1 (piecewise linear) or 3 (cubic).
 #' @param k The number of knots of each column at its quantiles, from 0
 #'   (a global polynomial), when `knots` is `NULL`.
@@ -60,7 +60,6 @@
 #'   `x`.
 #' @param level The level of the intervals, between 0 and 1.
 #' @param main,col,pal For `plot()`: title, colour of the fit, palette.
-#' @param ... Not used.
 #' @return An object of class `rspfit`, a list: `coef` and `se`;
 #'   `fit`, a data frame (`fit`, `se`, `lo`, `hi`) for the rows; `pred`,
 #'   the same at `newx` (or `NULL`); `sigma`; `df`, \eqn{n - q}; `rss`;
@@ -115,7 +114,7 @@ rspfit <- function(x, y, deg = 1, k = 3, knots = NULL, newx = NULL,
 #' @export
 print.rspfit <- function(x, ...) {
   cat("Regression spline, degree ", x$deg, ", knots per column: ",
-      paste(lengths(x$knots), collapse = ", "), "; sigma ",
+      toString(lengths(x$knots)), "; sigma ",
       format(x$sigma, digits = 4), " on ", x$df, " df\n", sep = "")
   invisible(x)
 }

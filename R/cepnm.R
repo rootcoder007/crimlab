@@ -119,7 +119,7 @@ plot.cepnm <- function(x, dim = 1, ...) {
   dim <- .cknum(dim, "dim", "plot.cepnm", whole = TRUE, min = 1,
                 max = ncol(x$x))
   op <- graphics::par(mfrow = c(1, 2))
-  on.exit(graphics::par(op))
+  on.exit(graphics::par(op), add = TRUE)
   graphics::hist(x$raw[, dim], breaks = 30, main = "before",
                  xlab = "value", ...)
   graphics::hist(x$x[, dim], breaks = 30, main = paste("after", x$mthd),

@@ -387,8 +387,8 @@ plot.ppssmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     s <- d[seq_len(q + 1L)]
     v <- .ppnull(t(z[s, seq_len(q), drop = FALSE]))
     ps <- p[s]
-    l1 <- min(ifelse(v > 0, (1 - ps) / v, ifelse(v < 0, ps / -v, Inf)))
-    l2 <- min(ifelse(v > 0, ps / v, ifelse(v < 0, (1 - ps) / -v, Inf)))
+    l1 <- min(((1 - ps) / v)[v > 0], (ps / -v)[v < 0], Inf)
+    l2 <- min((ps / v)[v > 0], ((1 - ps) / -v)[v < 0], Inf)
     p[s] <- .ppsnap(if (u[k] < l2 / (l1 + l2)) ps + l1 * v else ps - l2 * v)
     k <- k + 1L
   }

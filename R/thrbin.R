@@ -79,7 +79,7 @@ thrbin <- function(x, mthd = c("li", "otsu")) {
 }
 
 #' @rdname thrbin
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.thrbin <- function(x, ...) {
   cat(sprintf("Binary image %d x %d, %s threshold %.4f: %.1f%% white\n",
@@ -94,7 +94,7 @@ print.thrbin <- function(x, ...) {
 plot.thrbin <- function(x, ...) {
   .pck(x, "thrbin", "img")
   op <- graphics::par(mfrow = c(1, 2))
-  on.exit(graphics::par(op))
+  on.exit(graphics::par(op), add = TRUE)
   .shimg(x$img + 0, col = c("black", "white"), ...)
   graphics::plot((1:255) / 255, x$crit, type = "l", xlab = "threshold",
                  ylab = if (x$mthd == "li") "cross entropy" else

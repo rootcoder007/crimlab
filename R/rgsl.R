@@ -85,7 +85,7 @@ rgsl <- function(x, h = NULL) {
 }
 
 #' @rdname rgsl
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot).
+#' @inheritParams print.cepnm
 #' @export
 print.rgsl <- function(x, ...) {
   cat(sprintf("%d regions in %d single-linkage clusters, cut at %g px\n",
@@ -101,7 +101,7 @@ print.rgsl <- function(x, ...) {
 plot.rgsl <- function(x, ...) {
   .pck(x, "rgsl", "mst")
   op <- graphics::par(mfrow = c(1, 2))
-  on.exit(graphics::par(op))
+  on.exit(graphics::par(op), add = TRUE)
   d <- sort(x$mst$dist)
   graphics::plot(seq_along(d), d, type = "h", xlab = "merge",
                  ylab = "single-linkage distance (px)", ...)

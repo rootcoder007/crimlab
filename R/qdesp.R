@@ -22,7 +22,7 @@
 #' @param x A result of [qdes()] or [qdesv()].
 #' @param tgt `NULL` or the target delay probability drawn as a line.
 #' @param what `"wq"` (mean wait) or `"pd"` (delay probability).
-#' @param ... Passed to the plotting layer.
+#' @inheritParams plot.grvty
 #' @param main `NULL` or the title.
 #' @param pal `NULL` or a palette name.
 #' @return The plotted data, invisibly.
@@ -57,7 +57,7 @@ plot.qdesv <- function(x, what = c("wq", "pd"), ..., main = NULL,
   what <- match.arg(what)
   d <- x$tab
   n <- nrow(d)
-  pk <- what == "wq" && any(!is.na(d$pk))
+  pk <- what == "wq" && !all(is.na(d$pk))
   g <- rep(c("simulated", "Pollaczek-Khinchine"), c(n, if (pk) n else 0L))
   na <- rep(NA_real_, if (pk) n else 0L)
   yl <- if (what == "wq") "Mean wait" else "Probability of delay"

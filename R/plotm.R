@@ -1158,6 +1158,10 @@ plot.enpath <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   nm <- rownames(b)
   if (is.null(nm)) nm <- paste0("x", seq_len(nrow(b)))
   ll <- log(x$lambda)
+  if (!any(is.finite(ll))) {
+    stop("plot: the path has no positive `lambda` to draw on a log scale.",
+         call. = FALSE)
+  }
   cv <- !is.null(x$cvm)
   op <- .ppanels(if (cv) 2L else 1L)
   on.exit(graphics::par(op), add = TRUE)
