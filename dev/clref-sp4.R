@@ -21,3 +21,9 @@ ok("lnnidx", x = c(9, 10, 2, 4), y = c(0, 1, 0, 0.3), sx = c(0, 10, 10, 10),
    sy = c(0, 0, 0, 10), sid = c(1, 1, 2, 2))
 ok("lnnidx", x = c(0, 3, 3), y = c(0, 0, 4), len = 50, dist = "manhattan")
 bad("lnnidx", x = c(0, 3, 3), y = c(0, 0, 4))
+ok("grvty", o = c(40, 10, 25), d = c(20, 30, 20),
+   cost = matrix(c(0.5, 1.5, 2.7, 1.5, 0.5, 1.9, 2.7, 1.9, 0.5), 3), par = 0.8)
+ok("grvty", o = c(40, 10, 25), d = c(20, 30, 20),
+   cost = matrix(c(0.5, 1.5, 2.7, 1.5, 0.5, 1.9, 2.7, 1.9, 0.5), 3), par = 1.5,
+   fun = "power", cons = "origin", tau = 0.8)
+bad("grvty", o = c(40, 10, 25), d = c(20, 30, 20))
