@@ -1354,8 +1354,17 @@ print.bayord <- function(x, ...) {
 }
 
 # Rank-normalised values: the normal quantiles of (rank - 3/8) / (N + 1/4).
+# Values within 1e-12 of the largest magnitude of one another share their
+# average rank: the folded draws |x - median| of the two middle draws are
+# equal in exact arithmetic and differ by rounding, so that an exact tie
+# test ranked them by the processor (R-hat moved by 0.3% between builds)
 .lanzs <- function(m) {
-  r <- rank(as.vector(m), ties.method = "average")
+  v <- as.vector(m)
+  o <- order(v, method = "radix")
+  s <- v[o]
+  g <- cumsum(c(TRUE, diff(s) > 1e-12 * max(abs(s))))
+  r <- numeric(length(v))
+  r[o] <- stats::ave(seq_along(s), g)
   matrix(stats::qnorm((r - 3 / 8) / (length(r) - 2 * 3 / 8 + 1)), nrow(m))
 }
 
