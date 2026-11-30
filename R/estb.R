@@ -636,7 +636,7 @@ kalfl <- function(
   )
 }
 
-#' Spline regression: natural cubic spline or penalised B-spline
+#' Spline regression: natural cubic, penalised B- or smoothing spline
 #'
 #' Fits a smooth curve of `y` on one `x` (offences on age, say, or a
 #' risk on a score) by least squares, with pointwise standard errors and
@@ -682,6 +682,45 @@ kalfl <- function(
 #' Student's t on \eqn{n - tr H} degrees of freedom. A P-spline is not defined
 #' outside the range of `x`; a natural spline goes on as a straight line.
 #'
+#' `"ss"`: the exact cubic smoothing spline (Berk 2016, sec. 2.4; Reinsch
+#' 1967; Green and Silverman 1994, chs. 2-3), the minimiser over all twice
+#' differentiable \eqn{f} of
+#' \deqn{\sum_i (y_i - f(x_i))^2 + \lambda \int f''(t)^2 \, dt,}{sum_i
+#'   (y_i - f(x_i))^2 + lambda int f''(t)^2 dt,}
+#' a natural cubic spline with a knot at each of the \eqn{m} distinct
+#' values \eqn{u_1 < \dots < u_m}{u_1 < ... < u_m} of `x`. With
+#' \eqn{W = \mathrm{diag}(n_j)}{W = diag(n_j)} (the rows at each knot),
+#' \eqn{\bar y}{ybar} their means, \eqn{h_j = u_{j+1} - u_j} and the band
+#' matrices \eqn{Q} (\eqn{m \times (m-2)}{m x (m-2)}) and \eqn{R} of
+#' Green and Silverman (1994, sec. 2.1.2), the values \eqn{f = (f(u_j))}
+#' and second derivatives \eqn{\gamma}{gamma} solve
+#' \deqn{(R + \lambda Q' W^{-1} Q) \gamma = Q' \bar y, \quad f = \bar y -
+#'   \lambda W^{-1} Q \gamma,}{(R + lambda Q' W^-1 Q) gamma = Q' ybar, f =
+#'   ybar - lambda W^-1 Q gamma,}
+#' that is \eqn{f = (W + \lambda K)^{-1} W \bar y}{f = (W + lambda K)^-1 W
+#' ybar} with \eqn{K = Q R^{-1} Q'}{K = Q R^-1 Q'}. The pentadiagonal
+#' system is solved by \eqn{LDL'} in \eqn{O(m)}; the degrees of freedom
+#' \eqn{tr H = \sum_j [(W + \lambda K)^{-1}]_{jj} n_j}{tr H = sum_j [(W +
+#' lambda K)^-1]_jj n_j} come from the band of the inverse by the
+#' recursion of Hutchinson and de Hoog (1985), also \eqn{O(m)}. `lambda`
+#' given: that \eqn{\lambda}{lambda}; `df` given: the \eqn{\lambda}{lambda}
+#' with \eqn{tr H = df}{tr H = df} (bisection on \eqn{\log
+#' \lambda}{log lambda}, \eqn{tr H} falls from \eqn{m} to 2); neither:
+#' GCV, \eqn{n\,RSS/(n - tr H)^2}{n RSS / (n - tr H)^2}, on the grid
+#' \eqn{\lambda = \lambda_0 10^{t}}{lambda = lambda0 10^t},
+#' \eqn{t = -6, -5.75, \dots, 6}{t = -6, -5.75, ..., 6}, \eqn{\lambda_0 =
+#' \bar n \bar h^3}{lambda0 = mean(n_j) mean(h)^3}, refined by
+#' golden-section search on \eqn{t} between the neighbours of the grid
+#' minimum (to \eqn{10^{-6}}). Standard errors at the data are the
+#' Bayesian ones, \eqn{\hat\sigma \sqrt{[(W + \lambda K)^{-1}]_{jj}}}{sigma
+#' sqrt([(W + lambda K)^-1]_jj)} (Wahba 1983; Nychka 1988), with
+#' \eqn{\hat\sigma^2 = RSS/(n - tr H)}{sigma^2 = RSS/(n - tr H)}; at
+#' `newx` the spline is evaluated (straight beyond the ends) without a
+#' standard error (`se`, `lo`, `hi` are `NA`). `coef` holds \eqn{f} at
+#' the knots. With `lambda = 0` the spline interpolates the means.
+#' `smooth.spline(x, y, all.knots = TRUE, df = )` fits the same spline
+#' (its \eqn{\lambda}{lambda} is on another scale).
+#'
 #' Errors: `y` or `x` not finite numbers of one length; too few points
 #' for the basis (`n` must be above its functions, `k` or `nseg + 3`);
 #' `x` with too few distinct values for its knots; `type` not one of the
@@ -715,12 +754,15 @@ kalfl <- function(
 #'
 #' @param y The response: finite numbers.
 #' @param x The predictor: finite numbers, one per value of `y`.
-#' @param type `"ns"` (the default) or `"ps"`.
+#' @param type `"ns"` (the default), `"ps"` or `"ss"` (the exact
+#'   smoothing spline).
 #' @param k The knots of `"ns"`: 3 to 7, 5 by default.
 #' @param nseg The segments of the B-spline basis of `"ps"`.
 #' @param lambda `NULL` (chosen by GCV), or the smoothing parameter of
-#'   `"ps"`: one number from 0.
+#'   `"ps"` or `"ss"`: one number from 0.
 #' @param newx `NULL`, or values of `x` at which to predict.
+#' @param df `NULL`, or for `"ss"` the degrees of freedom to fit, above 2
+#'   and at most the distinct values of `x` (instead of `lambda`).
 #' @inheritParams ppmlfe
 #' @return A list: `fit`, a data frame with a row per point (`x`, `y`,
 #'   `fit`, `se`, `lo`, `hi`); `pred`, the same for `newx` without `y`
@@ -750,6 +792,23 @@ kalfl <- function(
 #'
 #'   Wood, S. N. (2017). *Generalized Additive Models: An Introduction
 #'   with R*, 2nd ed. Chapman and Hall/CRC. \doi{10.1201/9781315370279}
+#'
+#'   Berk, R. A. (2016). *Statistical Learning from a Regression
+#'   Perspective*, 2nd ed. Springer, Cham, secs. 2.2-2.4.
+#'   \doi{10.1007/978-3-319-44048-4}
+#'
+#'   Reinsch, C. H. (1967). Smoothing by spline functions. *Numerische
+#'   Mathematik*, 10, 177-183.
+#'
+#'   Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression
+#'   and Generalized Linear Models*. Chapman and Hall, London.
+#'
+#'   Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with
+#'   spline functions. *Numerische Mathematik*, 47, 99-106.
+#'
+#'   Wahba, G. (1983). Bayesian "confidence intervals" for the
+#'   cross-validated smoothing spline. *Journal of the Royal Statistical
+#'   Society, Series B*, 45(1), 133-150.
 #' @seealso [jntx()] for the tensor product of two restricted cubic
 #'   splines in a count model.
 #' @examples
@@ -762,16 +821,19 @@ kalfl <- function(
 #' p <- splfit(y, age, "ps")
 #' c(edf = p$edf, lambda = p$lambda)
 #' try(splfit(y, age, "ps", newx = 70))
+#' q <- splfit(y, age, "ss", newx = c(15, 70))
+#' c(edf = q$edf, lambda = q$lambda)
 #' @export
 splfit <- function(
   y,
   x,
-  type = c("ns", "ps"),
+  type = c("ns", "ps", "ss"),
   k = 5,
   nseg = 20,
   lambda = NULL,
   newx = NULL,
-  level = 0.95
+  level = 0.95,
+  df = NULL
 ) {
   fn <- "splfit"
   y <- .cknum(y, "y", fn, scalar = FALSE)
@@ -780,6 +842,12 @@ splfit <- function(
     .ckstop(fn, "`y` and `x` must have one length")
   }
   type <- .ckmarg("type", fn)
+  if (type == "ss") {
+    if (!is.null(lambda)) lambda <- .cknum(lambda, "lambda", fn, min = 0)
+    if (!is.null(newx)) newx <- .cknum(newx, "newx", fn, scalar = FALSE)
+    .eblev(level, fn)
+    return(.splss(y, x, lambda, df, newx, level, fn))
+  }
   b <- .ebbas(x, type, k, nseg, fn)
   if (!is.null(lambda)) {
     lambda <- .cknum(lambda, "lambda", fn, min = 0)

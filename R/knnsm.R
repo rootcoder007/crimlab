@@ -31,7 +31,7 @@
 #'   tr S = sum_i 1 / |N_k(x_i)|,}
 #' and with \eqn{RSS = \sum_i (y_i - \hat y_i)^2}{RSS = sum_i (y_i -
 #' yhat_i)^2}, \eqn{GCV = n \, RSS / (n - df)^2}{GCV = n RSS / (n -
-#' df)^2} (Craven and Wahba 1979), a criterion for choosing \eqn{k}.
+#' df)^2} (Craven and Wahba 1978), a criterion for choosing \eqn{k}.
 #' No standard errors: \eqn{S} is not symmetric and the bias is not
 #' estimated.
 #'
@@ -70,8 +70,8 @@
 #'   Hastie, T. J. and Tibshirani, R. J. (1990). *Generalized Additive
 #'   Models*. Chapman and Hall, London, secs. 2.3, 3.5.
 #'
-#'   Craven, P. and Wahba, G. (1979). Smoothing noisy data with spline
-#'   functions. *Numerische Mathematik*, 31, 377-403.
+#'   Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline
+#'   functions. *Numerische Mathematik*, 31(4), 377-403.
 #'   \doi{10.1007/BF01404567}
 #' @seealso [lwss()], [splfit()], [knnfit()] for classification.
 #' @examples
