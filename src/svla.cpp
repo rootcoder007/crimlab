@@ -824,7 +824,7 @@ const Fn table[] = {
     {"mdsfit", "ev", k_mdsfit},
     {"unfstr", "xr xs D w?", k_unfstr},
     {"mlsmu", "D ndim=2 maxit=200 tol=1e-6 nstart=5", k_mlsmu},
-    {"smunf", "D ndim=2 maxit=300 tol=1e-6 type=ratio pen? xs?", k_smunf},
+    {"smunf", "D ndim=2 maxit=300 tol=1e-6 type=ratio pen? xs? cond=matrix", k_smunf},
     {"ipsrec", "xr xs?", k_ipsrec},
     {"nomutl", "x zy zn beta=15 w?", k_nomutl},
     {"nompr", "x zy zn beta=15 w?", k_nompr},

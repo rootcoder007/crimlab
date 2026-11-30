@@ -2436,7 +2436,7 @@ const Ent ents[] = {
     {"mdsfit", "ev", mdsfit},
     {"unfstr", "xr xs D w?", unfstr},
     {"mlsmu", "D ndim? maxit? tol? nstart?", mlsmu},
-    {"smunf", "D ndim? maxit? tol? type? pen? xs?", smunf},
+    {"smunf", "D ndim? maxit? tol? type? pen? xs? cond?", smunf},
     {"ipsrec", "xr xs?", ipsrec},
     {"nomutl", "x zy zn beta? w?", nomutl},
     {"nompr", "x zy zn beta? w?", nompr},

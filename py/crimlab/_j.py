@@ -32930,7 +32930,7 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
 
 
 def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06, type: Any = "ratio",
-          pen: Any = None, xs: Any = None) -> Any:
+          pen: Any = None, xs: Any = None, cond: Any = "matrix") -> Any:
     """SMACOF unfolding.
 
     With type="interval", pen=[lambda, omega] or xs (fixed stimuli), a block
@@ -33002,6 +33002,15 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06, type: Any =
     SMACOF step and could increase the stress, and missing cells were refused: results
     differ from 0.0.4.
 
+    **Ordinal unfolding.** type="ordinal" (cond="matrix" or "row"): d-hats g non-negative and
+    non-decreasing in delta per group (all cells or each row; tied deltas share
+    one d-hat). Each transformation step is one projected-gradient step on
+    F(g) = sigma_n(g)^lambda (1/G) sum_h (1 + omega / nu(g_h)^2) (eq. 15.5, G = 1;
+    eq. 15.6, G = rows), sigma_n = 1 - (g'd)^2 / (g'g d'd), nu^2 = m sum g^2 /
+    (sum g)^2 - 1; without pen F = sigma_n. The projection is pool-adjacent-
+    violators per group then max(0, .); the step halves until F falls. int and
+    slope are NaN; cond="row" adds nur (nu per row).
+
     **Assumptions.** Those of ``mlsmu()``: distances in one common space with errors of
     equal variance; a local minimum from one start.
 
@@ -33024,7 +33033,8 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06, type: Any =
     >>> list(r)
     ['xr', 'xs', 'stress', 'iter', 'conv']
     """
-    return jcall("smunf", D=D, ndim=ndim, maxit=maxit, tol=tol, type=type, pen=pen, xs=xs)
+    return jcall("smunf", D=D, ndim=ndim, maxit=maxit, tol=tol, type=type, pen=pen, xs=xs,
+                 cond=cond)
 
 
 def ipsrec(xr: Any, xs: Any = None) -> Any:
