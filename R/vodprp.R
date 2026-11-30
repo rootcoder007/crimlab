@@ -191,7 +191,7 @@
 #'   the reference group.
 #' @param win `"evening"` (the default) or `"morning"`.
 #' @param zen The zenith distance of the sun that ends twilight, in
-#'   degrees: above 90.833 and at most 108; 96 is civil twilight.
+#'   degrees: above 90.833 and at most 108; 96 is civil twilight (default 96).
 #' @param drop `TRUE` (the default) leaves out the stops in twilight;
 #'   `FALSE` counts them as daylight.
 #' @param k The knots of the spline in clock time: 3 to 7 (default 5).

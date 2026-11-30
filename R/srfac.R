@@ -73,13 +73,14 @@
 #'   hours of the average week (Police Allocation Manual: \eqn{A = D W/7 -
 #'   T}): positive numbers.
 #' @param days The days in the year: one number in \[1, 366\] (default 365).
-#' @param cover The hours a day a post is covered: numbers in (0, 24].
+#' @param cover The hours a day a post is covered: numbers in (0, 24]
+#'   (default 24).
 #' @param posts The posts: numbers from 0 (default 1).
 #' @param wage `NULL`, or the hourly wage: numbers from 0.
-#' @param otx The overtime premium: numbers from 0 (1.5).
+#' @param otx The overtime premium: numbers from 0 (1.5). Default 1.5.
 #' @inheritParams erlstf
 #' @param short The hours a year to be covered beyond the roster: numbers
-#'   from 0 (with `wage`).
+#'   from 0 (with `wage`). Default 0.
 #' @return A list of class `srfac`: `tab`, a data frame with a row per
 #'   scheme: `len`, `off`, `need` (\eqn{H}, hours a post needs a year),
 #'   `avail` (\eqn{A}), `srf`, `nper` (officers per post at `cover` hours a

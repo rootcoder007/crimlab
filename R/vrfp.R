@@ -76,6 +76,7 @@
 #'   (default `"allcause"`).
 #' @param reg,years Labels for the report.
 #' @param demo Use simulated demo data (\code{TRUE} or \code{FALSE}).
+#'   Default `FALSE`.
 #' @param expcsv Path of a CSV with an \code{exposure} column in micrograms
 #'   per cubic metre, or a NAPS pull with a \code{value} column and a
 #'   \code{unit} column (required with \code{value}): each row is converted by

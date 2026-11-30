@@ -69,7 +69,8 @@
 #' @param x The names of the covariate columns (numbers), complete in
 #'   every row; for `print()`, an object of class `trnsp`.
 #' @param target `"transport"` or `"generalize"` (default `"transport"`).
-#' @param trim The bound of the sampling scores, from 0 to below 0.5.
+#' @param trim The bound of the sampling scores, from 0 to below 0.5
+#'   (default 0).
 #' @param nboot The bootstrap draws: a whole number from 0 (no standard
 #'   errors) to 100000 (default 200).
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)

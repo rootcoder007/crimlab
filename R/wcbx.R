@@ -75,13 +75,13 @@
 #'   `"perm"` it must stay on, from one period within each cluster); `NULL`
 #'   for `"power"`.
 #' @param clus `NULL` (cluster by unit) or the cluster of each row.
-#' @param mthd `"wild"`, `"perm"` or `"power"`.
+#' @param mthd `"wild"`, `"perm"` or `"power"` (default `"wild"`).
 #' @param reps The draws: a whole number from 9; `NULL` for 9999 (200 for
 #'   `"power"`). `reps` times the clusters and outcomes must be at most
 #'   67108864 (2^26).
-#' @param wtype `"rad"` (Rademacher) or `"webb"`.
-#' @param ties `"count"` or `"strict"`.
-#' @param stat `"t"` or `"est"`: the statistic permuted.
+#' @param wtype `"rad"` (Rademacher) or `"webb"` (default `"rad"`).
+#' @param ties `"count"` or `"strict"` (default `"count"`).
+#' @param stat `"t"` or `"est"`: the statistic permuted (default `"t"`).
 #' @param ntrt The clusters treated in each power draw (default 1).
 #' @param adopt The adoption periods drawn from, periods of `time`.
 #' @param eff `NULL` (0 to two standard deviations of `y` in five steps) or
