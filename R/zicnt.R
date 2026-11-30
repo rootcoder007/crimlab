@@ -64,7 +64,14 @@
 #' \eqn{\log\theta = 0}; the C++ mirror uses the package's BFGS with the
 #' same start and score, so the two agree to the optimiser's tolerance
 #' (about \eqn{10^{-6}}), not to rounding. `conv` is `FALSE` when the steps
-#' ran out. Cost \eqn{O(n q)} per evaluation.
+#' ran out. Cost \eqn{O(n q)} per evaluation. Points with \eqn{|\log
+#' \theta| \ge 230} are outside the domain. For \eqn{\theta > 10^3
+#' \max(y_i, 1)} the differences \eqn{\log\Gamma(y + \theta) -
+#' \log\Gamma(\theta)} and \eqn{\psi(y + \theta) - \psi(\theta)} are
+#' taken from \eqn{\sum_{j<y}\log(\theta + j)} and \eqn{\sum_{j<y}
+#' 1/(\theta + j)} expanded in \eqn{j/\theta} to \eqn{\theta^{-3}}
+#' (error below \eqn{y(y/\theta)^4}), as the direct differences lose
+#' their digits there.
 #'
 #' @section Assumptions and cautions:
 #' Independent units given the covariates; the count model right for the
@@ -201,12 +208,27 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
     return(list(lf = y * eta - mu - lgamma(y + 1), lf0 = -mu, d = y - mu,
                 d0 = -mu, dt = 0, dt0 = 0, mu = mu))
   }
-  lr <- log(th / (th + mu))
-  list(lf = lgamma(y + th) - lgamma(th) - lgamma(y + 1) + th * lr +
-         y * (eta - log(th + mu)),
+  # note: lgamma(y + th) - lgamma(th) and digamma(y + th) - digamma(th)
+  # lose all precision for a huge theta; above 1e3 max(y, 1) they are
+  # (unit by unit)
+  # taken from sum_{j < y} log(th + j) and 1 / (th + j) expanded in j / th
+  # (terms to 1 / th^3; error below y (y / th)^4)
+  lr <- -log1p(mu / th)
+  s1 <- y * (y - 1) / 2
+  s2 <- (y - 1) * y * (2 * y - 1) / 6
+  s3 <- s1^2
+  big <- th > 1e3 * pmax(y, 1)
+  sl <- y * log(th) + s1 / th - s2 / (2 * th^2) + s3 / (3 * th^3)
+  si <- y / th - s1 / th^2 + s2 / th^3 - s3 / th^4
+  sm <- !big
+  if (any(sm)) {
+    sl[sm] <- lgamma(y[sm] + th) - lgamma(th)
+    si[sm] <- digamma(y[sm] + th) - digamma(th)
+  }
+  list(lf = sl - lgamma(y + 1) + th * lr + y * (eta - log(th + mu)),
        lf0 = th * lr, d = th * (y - mu) / (th + mu),
        d0 = -th * mu / (th + mu),
-       dt = th * (digamma(y + th) - digamma(th) + lr + (mu - y) / (th + mu)),
+       dt = th * (si + lr + (mu - y) / (th + mu)),
        dt0 = th * (lr + mu / (th + mu)), mu = mu)
 }
 
@@ -217,6 +239,9 @@ zicnt <- function(y, x = NULL, z = NULL, expo = NULL,
   pz <- ncol(zm)
   eta <- off + drop(xm %*% t[seq_len(px)])
   ze <- drop(zm %*% t[px + seq_len(pz)])
+  if (nb && !(abs(t[px + pz + 1L]) < 230)) {
+    return(list(l = -Inf, g = rep(NaN, length(t))))
+  }
   cp <- .zicp(y, eta, if (nb) exp(t[px + pz + 1L]))
   pi <- stats::plogis(ze)
   lq <- stats::plogis(ze, lower.tail = FALSE, log.p = TRUE)

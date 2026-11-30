@@ -208,7 +208,8 @@ def cmpreg(y: Any, x: Any = None, z: Any = None, expo: Any = None, level: Any = 
     return jcall("cmpreg", y=y, x=x, z=z, expo=expo, level=level, maxit=maxit)
 
 
-def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, level: Any = 0.95, maxit: Any = 1000) -> Any:
+def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, nstart: Any = 10, seed: Any = 1,
+          level: Any = 0.95, maxit: Any = 1000) -> Any:
     r"""Finite mixture of negative binomial (NB2) regressions (FMNB-K).
 
     Notes
@@ -218,9 +219,10 @@ def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, level: Any = 0.95
     \mu_k`, :math:`\mathrm{Var}(y) = E + \sum_k w_k\mu_k^2(1 + 1/\theta_k)
     - E^2` (Lord, Qin and Geedipally 2021, ISBN 978-0-12-816818-9,
     sec. 3.7.1, eq. 3.10-3.12; Park and Lord 2009). Weights by softmax;
-    BFGS with the analytic score from one deterministic start (a local
-    maximum); covariance from a central-difference Hessian of the score;
+    BFGS with the analytic score from ``nstart`` starts (a quantile start
+    and random ones after ``set.seed(seed)``), best kept, ``starts`` the
+    log-likelihood of each; covariance from a central-difference Hessian of the score;
     components ordered by intercept. The arguments and result are those of
     R's ``nbmix()``.
     """
-    return jcall("nbmix", y=y, x=x, k=k, expo=expo, level=level, maxit=maxit)
+    return jcall("nbmix", y=y, x=x, k=k, expo=expo, nstart=nstart, seed=seed, level=level, maxit=maxit)

@@ -65,3 +65,28 @@ test_that("nbmix refusals and print", {
   expect_error(nbmix(d$y, x = 1:3), "`x` must be numeric")
   expect_output(print(nbmix(d$y, d$x)), "mixture of 2")
 })
+
+test_that("nbmix multiple starts recover a 3-component mixture", {
+  set.seed(21)
+  n <- 900
+  x <- round(runif(n), 3)
+  g <- sample(1:3, n, TRUE, c(0.5, 0.3, 0.2))
+  b0 <- c(0, 3, 6)[g]
+  y <- rnbinom(n, mu = exp(b0 + 0.5 * x), size = 4)
+  r <- nbmix(y, x, k = 3, nstart = 8, seed = 3)
+  expect_length(r$starts, 8)
+  expect_equal(r$loglik, max(r$starts, na.rm = TRUE), tolerance = 1e-12)
+  b <- matrix(r$coef$est, 2)
+  expect_equal(b[1, ], c(0, 3, 6), tolerance = 0.05)
+  expect_equal(b[2, ], rep(0.5, 3), tolerance = 0.5)
+  expect_equal(r$w$est, c(0.5, 0.3, 0.2), tolerance = 0.1)
+  expect_true(all(diff(b[1, ]) > 0))
+  # the caller's random-number state is untouched
+  set.seed(9)
+  u <- runif(1)
+  set.seed(9)
+  nbmix(y, x, k = 3, nstart = 3, seed = 4)
+  expect_identical(runif(1), u)
+  expect_error(nbmix(y, x, nstart = 0), "`nstart` must be")
+  expect_error(nbmix(y, x, seed = -1), "`seed` must be")
+})
