@@ -503,7 +503,6 @@ yoymd <- function(x, file = NULL, digits = 1L, align = TRUE, meta = NULL) {
           `13` = "\\r", `27` = "\\033")
   for (i in hit) {
     cp <- utf8ToInt(enc2utf8(s[i]))
-    if (anyNA(cp)) next
     s[i] <- paste(vapply(cp, function(k) {
       if (ws && k %in% c(9L, 10L)) {
         intToUtf8(k)

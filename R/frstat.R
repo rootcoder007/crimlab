@@ -85,9 +85,6 @@ frstat <- function(x, same, diff, mthd = c("emp", "gauss"),
   x <- .cknum(x, "x", fn, scalar = FALSE)
   same <- .cknum(same, "same", fn, scalar = FALSE)
   diff <- .cknum(diff, "diff", fn, scalar = FALSE)
-  if (anyNA(c(x, same, diff)) || !all(is.finite(c(x, same, diff)))) {
-    .ckstop(fn, "the scores must be finite numbers")
-  }
   if (length(same) < 2L || length(diff) < 2L) {
     .ckstop(fn, "`same` and `diff` must have at least two scores each")
   }

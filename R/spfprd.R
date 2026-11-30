@@ -129,6 +129,44 @@ spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL,
   .spfprd2(obs, k, fn, n0, m, cf, np, tab, r)
 }
 
+#' @export
+print.spfprd <- function(x, ...) {
+  cat("spfprd: predicted crashes of", nrow(x$tab), "sites, C =",
+      format(x$cal), "\n")
+  print(format(x$tab, digits = 4), row.names = FALSE)
+  if (!is.null(x$chat)) {
+    cat("calibration factor of these sites:", format(x$chat, digits = 4),
+        "\n")
+  }
+  invisible(x)
+}
+
+#' The project-level EB method (HSM Part C, A.2.5, eq. A-8 to A-14).
+#' @noRd
+.spproj <- function(tab, r, n0, cf, np, obs, k, fn) {
+  m <- length(np)
+  if (is.null(obs) || is.null(k)) .ckstop(fn, "`proj` needs `obs` and `k`")
+  x <- .cknum(obs, "obs", fn, min = 0)
+  kk <- as.vector(.cknum(k, "k", fn, scalar = FALSE, min = 0))
+  if (!length(kk) %in% c(1L, m)) {
+    .ckstop(fn, "`k` must be one number or one per site, %d", m)
+  }
+  kk <- rep_len(kk, m)
+  tab$k <- kk
+  tab$nw0 <- kk * np^2
+  tab$nw1 <- sqrt(kk * np)
+  sp <- sum(np)
+  w0 <- 1 / (1 + sum(tab$nw0) / sp)
+  w1 <- 1 / (1 + sum(tab$nw1) / sp)
+  n0e <- w0 * sp + (1 - w0) * x
+  n1e <- w1 * sp + (1 - w1) * x
+  r$chat <- x / sum(n0 * cf)
+  r$proj <- data.frame(npred = sp, obs = x, nw0 = sum(tab$nw0),
+                       nw1 = sum(tab$nw1), w0 = w0, n0 = n0e, w1 = w1,
+                       n1 = n1e, nexp = (n0e + n1e) / 2)
+  structure(c(list(tab = tab), r), class = "spfprd")
+}
+
 #' spfprd() from here on, split off to keep it short.
 #' @noRd
 .spfprd2 <- function(obs, k, fn, n0, m, cf, np, tab, r) {
@@ -150,44 +188,5 @@ spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL,
   } else if (!is.null(k)) {
     .ckstop(fn, "`k` needs `obs`")
   }
-  structure(c(list(tab = tab), r), class = "spfprd")
-}
-
-#' @export
-print.spfprd <- function(x, ...) {
-  cat("spfprd: predicted crashes of", nrow(x$tab), "sites, C =",
-      format(x$cal), "\n")
-  print(format(x$tab, digits = 4), row.names = FALSE)
-  if (!is.null(x$chat)) {
-    cat("calibration factor of these sites:", format(x$chat, digits = 4),
-        "\n")
-  }
-  invisible(x)
-}
-
-#' The project-level EB method (HSM Part C, A.2.5, eq. A-8 to A-14).
-#' @noRd
-.spproj <- function(tab, r, n0, cf, np, obs, k, fn) {
-  m <- length(np)
-  if (is.null(obs) || is.null(k)) .ckstop(fn, "`proj` needs `obs` and `k`")
-  x <- .cknum(obs, "obs", fn, min = 0)
-  if (length(x) != 1L) .ckstop(fn, "`obs` must be one number with `proj`")
-  kk <- as.vector(.cknum(k, "k", fn, scalar = FALSE, min = 0))
-  if (!length(kk) %in% c(1L, m)) {
-    .ckstop(fn, "`k` must be one number or one per site, %d", m)
-  }
-  kk <- rep_len(kk, m)
-  tab$k <- kk
-  tab$nw0 <- kk * np^2
-  tab$nw1 <- sqrt(kk * np)
-  sp <- sum(np)
-  w0 <- 1 / (1 + sum(tab$nw0) / sp)
-  w1 <- 1 / (1 + sum(tab$nw1) / sp)
-  n0e <- w0 * sp + (1 - w0) * x
-  n1e <- w1 * sp + (1 - w1) * x
-  r$chat <- x / sum(n0 * cf)
-  r$proj <- data.frame(npred = sp, obs = x, nw0 = sum(tab$nw0),
-                       nw1 = sum(tab$nw1), w0 = w0, n0 = n0e, w1 = w1,
-                       n1 = n1e, nexp = (n0e + n1e) / 2)
   structure(c(list(tab = tab), r), class = "spfprd")
 }

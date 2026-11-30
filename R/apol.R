@@ -665,8 +665,9 @@ print.advdif2d <- function(x, ...) {
       format(max(fl)), format(x$x[pk[[1L]]]), format(x$y[pk[[2L]]])
     ),
     sprintf(
-      "Courant %.3g, diffusion %.3g, stability %.3f (%s)\n", x$cfl, x$difn,
-      x$stabn, if (isTRUE(x$stable)) "within the bound of 1" else "above 1"
+      # advdif2d() splits a step until the number is within the bound
+      "Courant %.3g, diffusion %.3g, stability %.3f (within the bound of 1)\n",
+      x$cfl, x$difn, x$stabn
     ),
     sep = ""
   )

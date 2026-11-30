@@ -81,9 +81,6 @@ spgrm <- function(x, rate = NULL, wlen = 0.02, step = 0.01, pre = 0,
     x <- x$x
   }
   x <- .cknum(x, "x", fn, scalar = FALSE)
-  if (anyNA(x) || !all(is.finite(x))) {
-    .ckstop(fn, "`x` must hold finite numbers")
-  }
   rate <- .cknum(rate, "rate", fn, positive = TRUE)
   wlen <- .cknum(wlen, "wlen", fn, positive = TRUE)
   step <- .cknum(step, "step", fn, positive = TRUE)
@@ -114,7 +111,7 @@ spgrm <- function(x, rate = NULL, wlen = 0.02, step = 0.01, pre = 0,
 }
 
 #' @rdname spgrm
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.spgrm <- function(x, ...) {
   cat(sprintf(paste0(

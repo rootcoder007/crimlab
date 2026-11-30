@@ -56,7 +56,7 @@
 #'
 #' @param at The arrival times, in order: finite numbers, not decreasing.
 #' @param st The service times: finite numbers from 0, one per arrival.
-#' @param c The servers: one whole number from 1.
+#' @inheritParams bdq
 #' @return A list of class `qsamp`: `tab`, a data frame with a row per
 #'   customer (`n`, `a`, `s`, `t` (NA for the last), `u`, `d`, `wq`, `w`,
 #'   `srv` the server); `path`, a data frame (`t`, `n`) of the sample path
@@ -90,7 +90,6 @@ qsamp <- function(at, st, c = 1) {
   st <- .cknum(st, "st", fn, scalar = FALSE, min = 0)
   c <- .cknum(c, "c", fn, min = 1, whole = TRUE)
   m <- length(at)
-  if (m < 1L) .ckstop(fn, "`at` must hold at least one arrival")
   if (length(st) != m) {
     .ckstop(fn, "`st` must have one value per arrival (%d), not %d", m,
             length(st))
@@ -141,8 +140,7 @@ print.qsamp <- function(x, ...) {
 
 #' @rdname qsamp
 #' @param x A `qsamp` result.
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default a description).
+#' @inheritParams plot.cpelt
 #' @param col One colour for the path.
 #' @param pal A palette name for the colour.
 #' @details `plot()` draws the sample path \eqn{N(t)} as a step function

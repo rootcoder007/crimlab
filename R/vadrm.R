@@ -34,7 +34,7 @@
 #' speakers (diarization) is not done.
 #'
 #' @param x A numeric signal or a [wavrd()] result.
-#' @param rate Sampling rate (Hz) of a numeric signal.
+#' @inheritParams mfccx
 #' @param thr Threshold \eqn{\theta}{theta} in dB below the loudest frame
 #'   (at most 0).
 #' @param wlen,step Frame length and advance in seconds, as [spgrm()].
@@ -68,7 +68,6 @@ vadrm <- function(x, rate = NULL, thr = -30, wlen = 0.02, step = 0.01) {
     x <- x$x
   }
   x <- .cknum(x, "x", fn, scalar = FALSE)
-  if (!all(is.finite(x))) .ckstop(fn, "`x` must hold finite numbers")
   rate <- .cknum(rate, "rate", fn, positive = TRUE)
   thr <- .cknum(thr, "thr", fn, max = 0)
   wlen <- .cknum(wlen, "wlen", fn, positive = TRUE)
@@ -88,7 +87,8 @@ vadrm <- function(x, rate = NULL, thr = -30, wlen = 0.02, step = 0.01) {
 }
 
 #' @rdname vadrm
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot).
+#' @param ... Ignored (print) or passed to [graphics::plot()] (plot), for
+#'   `print.vadrm()`.
 #' @export
 print.vadrm <- function(x, ...) {
   cat(sprintf("RMS voice activity: %d of %d frames kept (%.1f%%), %g dB\n",

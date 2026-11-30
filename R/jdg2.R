@@ -239,7 +239,7 @@
     return(xs[[1L]])
   }
   d <- ys[[j]] - ys[[j - 1L]]
-  f <- if (d == 0) 1 else min(1, max(0, (v - ys[[j - 1L]]) / d))
+  f <- min(1, max(0, (v - ys[[j - 1L]]) / d))
   xs[[j - 1L]] + f * (xs[[j]] - xs[[j - 1L]])
 }
 

@@ -1564,7 +1564,6 @@ print.typefx <- function(x, ...) {
   if (anyNA(bn)) .ckstop(f, "some values of `%s` fall outside `brk`", var)
   lv <- levels(bn)
   nbin <- length(lv)
-  if (nbin < 2L) .ckstop(f, "`%s` gives fewer than two bins", var)
   list(bn = bn, lv = lv, nbin = nbin)
 }
 

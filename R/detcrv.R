@@ -95,12 +95,6 @@ detcrv <- function(same, diff) {
   fn <- "detcrv"
   same <- .cknum(same, "same", fn, scalar = FALSE)
   diff <- .cknum(diff, "diff", fn, scalar = FALSE)
-  if (!length(same) || !length(diff)) {
-    .ckstop(fn, "`same` and `diff` must hold at least one score each")
-  }
-  if (anyNA(c(same, diff)) || !all(is.finite(c(same, diff)))) {
-    .ckstop(fn, "the scores must be finite numbers")
-  }
   ns <- length(same)
   nd <- length(diff)
   thr <- c(-Inf, sort(unique(c(same, diff))))
@@ -125,9 +119,7 @@ detcrv <- function(same, diff) {
 #'   scales, with the EER marked), `"hist"` (histograms of the scores of
 #'   the two classes) or `"pr"` (precision and recall against the
 #'   threshold).
-#' @param ... Further graphical arguments.
-#' @param main,col,pal The title, colours and palette, as for the package's
-#'   other plots.
+#' @inheritParams plot.cjpost
 #' @export
 plot.detcrv <- function(x, type = c("det", "hist", "pr"), ..., main = NULL,
                         col = NULL, pal = NULL) {

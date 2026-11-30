@@ -896,14 +896,18 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #'
 #' @section Algorithm:
 #' (1) The first stages by least squares with the absorbed effects, as in
-#' [ivfe()]. (2) The second stage by the iteratively reweighted least
-#' squares of [ppmlfe()] (the same start, demeaning, separation rule and
-#' convergence test, at most `maxit` steps), with \eqn{\hat v}{v_hat}
-#' (`"cf"`) or \eqn{\hat e}{e_hat} (`"plug"`) as a column; for `family =
-#' "nb"` the negative binomial fit with the effects as indicator columns.
+#' [ivfe()].
+#'
+#' (2) The second stage by the iteratively reweighted least squares of
+#' [ppmlfe()] (the same start, demeaning, separation rule and convergence
+#' test, at most `maxit` steps), with \eqn{\hat v}{v_hat} (`"cf"`) or
+#' \eqn{\hat e}{e_hat} (`"plug"`) as a column; for `family = "nb"` the
+#' negative binomial fit with the effects as indicator columns.
+#'
 #' (3) For `se = "boot"`, the cluster draws are made in R, `nboot` times
 #' `sample.int(G, G, replace = TRUE)`, and steps (1) and (2) rerun with
 #' each row weighted by \eqn{m_{bc}}{m_bc}; a draw that fails is left out.
+#'
 #' Cost \eqn{B + 1}{B + 1} fits of both stages.
 #'
 #' @section Assumptions:
@@ -2398,7 +2402,6 @@ summary.expjn <- function(object, ...) {
 #' @noRd
 .axsep <- function(y, d, fe, fn) {
   k <- .axfesep(y, .axfe(d, fe))
-  if (!any(k)) .ckstop(fn, "every group of the fixed effects has no counts")
   if (!all(k)) {
     warning(fn, ": ", sum(!k), " row(s) dropped: a group of `",
             paste(fe, collapse = "` or `"), "` with no counts at all ",

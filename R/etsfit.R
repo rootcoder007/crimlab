@@ -135,6 +135,47 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   .etsfit2(y, per, model, damped, ic, h, level, nsim, seed, fn)
 }
 
+#' @export
+print.etsfit <- function(x, ...) {
+  cat("etsfit: ", x$model, " chosen by ", x$ic, " among ", nrow(x$tab),
+      " models; sigma2 = ", format(x$sigma2, digits = 4), "\n", sep = "")
+  p <- x$par[!is.na(x$par)]
+  cat(paste(names(p), format(p, digits = 4), sep = " = ",
+            collapse = ", "), "\n")
+  print(format(utils::head(x$fc, 6L), digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname etsfit
+#' @param pal A palette name for the colours, for `plot.etsfit()`.
+#' @param ... Graphical parameters passed to `plot()`, for `plot.etsfit()`.
+#' @param x An `etsfit` result.
+#' @param main The title (default the model name).
+#' @param col Three colours: data, fit and forecast.
+#' @details `plot()` draws the series with the one-step fit and the
+#'   forecasts with their interval shaded; it returns the forecasts.
+#' @export
+plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "etsfit", c("fc", "y"))
+  fn <- "etsfit"
+  f <- x[["fc"]]
+  n <- length(x$y)
+  cl <- .pcols(3L, col, pal, fn)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  tf <- n + f$h
+  graphics::plot(c(1, max(tf)), range(x$y, f$lo, f$hi, na.rm = TRUE),
+                 type = "n", xlab = "Time", ylab = "Value", ...)
+  graphics::polygon(c(tf, rev(tf)), c(f$lo, rev(f$hi)), border = NA,
+                    col = grDevices::adjustcolor(cl[3], alpha.f = 0.25))
+  graphics::lines(seq_len(n), x$y, col = cl[1])
+  graphics::lines(seq_len(n), x$fit, col = cl[2], lty = 2)
+  graphics::lines(tf, f$mean, col = cl[3], lwd = 2)
+  graphics::title(main = .pmain(main, x$model, fn), font.main = 2,
+                  cex.main = 1.05)
+  invisible(f)
+}
+
 #' etsfit() from here on, split off to keep it short.
 #' @noRd
 .etsfit2 <- function(y, per, model, damped, ic, h, level, nsim, seed, fn) {
@@ -142,7 +183,11 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   if (n < 4L) .ckstop(fn, "`y` must have at least 4 values")
   per <- .cknum(per, "per", fn, min = 1, whole = TRUE)
   ok <- is.character(model) && length(model) == 1L && nchar(model) == 3L
-  ch <- if (ok) strsplit(toupper(model), "")[[1]] else character(3)
+  ch <- if (ok) {
+    strsplit(toupper(model), "", fixed = TRUE)[[1]]
+  } else {
+    character(3)
+  }
   if (!ok || !ch[1] %in% c("A", "M", "Z") || !ch[2] %in% c("N", "A", "Z") ||
       !ch[3] %in% c("N", "A", "M", "Z")) {
     .ckstop(fn, paste("`model` must be three letters: error A, M or Z;",
@@ -229,7 +274,8 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
       return(list(m2l = Inf))
     }
     ep <- if (e == "A") y[i] - mu else (y[i] - mu) / mu
-    q <- if (e == "A") (if (s == "M") 1 / sm else 1) else
+    # .etscand() never pairs additive errors with a multiplicative season
+    q <- if (e == "A") 1 else
       (if (s == "A") bb + sm else bb)
     fit[i] <- mu
     res[i] <- ep
@@ -238,7 +284,7 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
     if (t != "N") b <- ph * b + bt * q * ep
     if (s == "A") sv[j] <- sm + g * (if (e == "A") ep else (bb + sm) * ep)
     if (s == "M") {
-      sv[j] <- if (e == "A") sm + g * ep / bb else sm * (1 + g * ep)
+      sv[j] <- sm * (1 + g * ep)
     }
   }
   s2 <- max(sum(res^2) / n, 1e-300)
@@ -251,39 +297,11 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
 .etsfit1 <- function(y, m, e, t, d, s) {
   n <- length(y)
   mm <- if (s == "N") 1 else m
-  if (s != "N") {
-    st <- .hwstart(y, m, s == "M")
-    l0 <- st$l
-    b0 <- st$b
-    s0 <- st$s
-  } else {
-    k <- seq_len(min(10L, n))
-    cf <- stats::coef(stats::lm.fit(cbind(1, k), y[k]))
-    l0 <- cf[[1]]
-    b0 <- cf[[2]]
-    s0 <- 0
-    if (t == "N") l0 <- mean(y[k])
-  }
-  lg <- function(v) 1 / (1 + exp(-v))
-  unp <- function(z) {
-    a <- lg(z[1])
-    # the free parameters after alpha: beta, gamma, phi as the model has them
-    ib <- 1 + (t != "N")
-    ig <- ib + (s != "N")
-    ip <- ig + d
-    bt <- if (t != "N") a * lg(z[ib]) else NA_real_
-    g <- if (s != "N") (1 - a) * lg(z[ig]) else NA_real_
-    ph <- if (d) {
-      0.8 + 0.18 * lg(z[ip])
-    } else if (t != "N") {
-      1
-    } else {
-      NA_real_
-    }
-    i <- ip + 1
-    list(p = c(a, bt, g, ph), l0 = z[i] * sc,
-         b0 = if (t != "N") z[i + 1] * sc else 0)
-  }
+  st <- .etsini(y, m, t, s)
+  l0 <- st$l
+  b0 <- st$b
+  s0 <- st$s
+  unp <- function(z) .etsunp(z, t, s, d, sc)
   # note: the starting states enter the search scaled by sc
   sc <- max(abs(y)) + 1
   z0 <- c(stats::qlogis(0.2), if (t != "N") stats::qlogis(0.25),
@@ -322,14 +340,14 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   sm <- if (f$s == "N") 0 else st$s[j]
   mu <- if (f$s == "M") bb * sm else bb + sm
   yv <- if (f$e == "A") mu + ep else mu * (1 + ep)
-  q <- if (f$e == "A") (if (f$s == "M") 1 / sm else 1) else
+  q <- if (f$e == "A") 1 else
     (if (f$s == "A") bb + sm else bb)
   st$l <- bb + f$par[["alpha"]] * q * ep
   if (f$t != "N") st$b <- ph * st$b + f$par[["beta"]] * q * ep
   g <- f$par[["gamma"]]
   if (f$s == "A") st$s[j] <- sm + g * (if (f$e == "A") ep else (bb + sm) * ep)
   if (f$s == "M") {
-    st$s[j] <- if (f$e == "A") sm + g * ep / bb else sm * (1 + g * ep)
+    st$s[j] <- sm * (1 + g * ep)
   }
   list(y = yv, st = st)
 }
@@ -363,43 +381,38 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   data.frame(h = seq_len(h), mean = mn, lo = q[1, ], hi = q[2, ])
 }
 
-#' @export
-print.etsfit <- function(x, ...) {
-  cat("etsfit: ", x$model, " chosen by ", x$ic, " among ", nrow(x$tab),
-      " models; sigma2 = ", format(x$sigma2, digits = 4), "\n", sep = "")
-  p <- x$par[!is.na(x$par)]
-  cat(paste(names(p), format(p, digits = 4), sep = " = ",
-            collapse = ", "), "\n")
-  print(format(utils::head(x$fc, 6L), digits = 4), row.names = FALSE)
-  invisible(x)
+#' The starting states of .etsfit1(): by .hwstart() with a season, else a
+#' line through the first ten values (their mean without a trend).
+#' @noRd
+.etsini <- function(y, m, t, s) {
+  if (s != "N") {
+    return(.hwstart(y, m, s == "M"))
+  }
+  k <- seq_len(min(10L, length(y)))
+  cf <- stats::coef(stats::lm.fit(cbind(1, k), y[k]))
+  list(l = if (t == "N") mean(y[k]) else cf[[1]], b = cf[[2]], s = 0)
 }
 
-#' @rdname etsfit
-#' @param x An `etsfit` result.
-#' @param ... Graphical parameters passed to `plot()`.
-#' @param main The title (default the model name).
-#' @param col Three colours: data, fit and forecast.
-#' @param pal A palette name for the colours.
-#' @details `plot()` draws the series with the one-step fit and the
-#'   forecasts with their interval shaded; it returns the forecasts.
-#' @export
-plot.etsfit <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "etsfit", c("fc", "y"))
-  fn <- "etsfit"
-  f <- x[["fc"]]
-  n <- length(x$y)
-  cl <- .pcols(3L, col, pal, fn)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  tf <- n + f$h
-  graphics::plot(c(1, max(tf)), range(x$y, f$lo, f$hi, na.rm = TRUE),
-                 type = "n", xlab = "Time", ylab = "Value", ...)
-  graphics::polygon(c(tf, rev(tf)), c(f$lo, rev(f$hi)), border = NA,
-                    col = grDevices::adjustcolor(cl[3], alpha.f = 0.25))
-  graphics::lines(seq_len(n), x$y, col = cl[1])
-  graphics::lines(seq_len(n), x$fit, col = cl[2], lty = 2)
-  graphics::lines(tf, f$mean, col = cl[3], lwd = 2)
-  graphics::title(main = .pmain(main, x$model, fn), font.main = 2,
-                  cex.main = 1.05)
-  invisible(f)
+#' The parameters of .etsfit1() from the search's free values z: alpha,
+#' then beta, gamma and phi as the model has them, then the starting
+#' level and trend (scaled by sc).
+#' @noRd
+.etsunp <- function(z, t, s, d, sc) {
+  lg <- function(v) 1 / (1 + exp(-v))
+  a <- lg(z[1])
+  ib <- 1 + (t != "N")
+  ig <- ib + (s != "N")
+  ip <- ig + d
+  bt <- if (t != "N") a * lg(z[ib]) else NA_real_
+  g <- if (s != "N") (1 - a) * lg(z[ig]) else NA_real_
+  ph <- if (d) {
+    0.8 + 0.18 * lg(z[ip])
+  } else if (t != "N") {
+    1
+  } else {
+    NA_real_
+  }
+  i <- ip + 1
+  list(p = c(a, bt, g, ph), l0 = z[i] * sc,
+       b0 = if (t != "N") z[i + 1] * sc else 0)
 }

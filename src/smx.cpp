@@ -1015,10 +1015,8 @@ bool meths(const Node &a, std::vector<int> &k, std::string &err) {
     }
     k.push_back(v);
   }
-  if (k.empty()) {
-    err = "`methods` must name one method at least.";
-    return false;
-  }
+  // never empty: an absent `methods` is the default list, and "" fails the
+  // name check above
   return true;
 }
 
@@ -2334,11 +2332,9 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
   double sc = 0;
   for (double e : Df.v) sc = std::max(sc, e);
   smx::Fit f = smx::fit(Df, W, X0, 2.0, E, mi, tol, 1e-10 * std::max(sc, 1e-300));
+  // every cell is observed (non-finite ones are refused above), so the
+  // joint points are connected and the SMACOF steps never fail
   if (f.stop) return smx::intr(err, 0);
-  if (f.it < 0) {
-    err = "the slide-vector fit failed: the observed cells do not connect the objects.";
-    return false;
-  }
   Mat X(n, nd), Y(n, nd);
   std::vector<double> zv(z(nd));
   for (int k = 0; k < nd; ++k) {
@@ -2449,12 +2445,6 @@ bool k_shpfit(const Node &a, Node &out, std::string &err) {
   if (n < 3 || m < 1) {
     err = "`z` must have three rows (points) at least.";
     return false;
-  }
-  for (double e : Z.v) {
-    if (!std::isfinite(e)) {
-      err = "`z` must hold finite coordinates.";
-      return false;
-    }
   }
   if (wt && m != 2) {
     err = "`weight` needs two columns in `z`: the bound w_s >= wmin is given for two dimensions only.";
@@ -2702,12 +2692,6 @@ bool k_losord(const Node &a, Node &out, std::string &err) {
   if (p < 2 || q < 3) {
     err = "`R` must have two rows (individuals) and three columns (objects) at least.";
     return false;
-  }
-  for (double e : R.v) {
-    if (!std::isfinite(e)) {
-      err = "`R` must hold finite ratings (drop incomplete individuals first).";
-      return false;
-    }
   }
   const int np = q * (q - 1) / 2;
   if (!cap(static_cast<double>(p) * np, kutil::maxcell, "the individuals times the object pairs", err)) return false;

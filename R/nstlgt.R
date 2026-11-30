@@ -119,8 +119,7 @@
 #' row per unit; `level` outside (0, 1); an information matrix that is not
 #' positive definite at the fit.
 #'
-#' @param y The outcome: a factor, or text or numbers taken as categories
-#'   (sorted), no missing values, 3 categories or more.
+#' @inheritParams mxlgt
 #' @param x `NULL` (intercepts only) or the unit covariates: a numeric
 #'   vector, matrix or data frame, one row per unit; an intercept is
 #'   added.
@@ -130,8 +129,7 @@
 #'   level by default.
 #' @param common `TRUE` for one \eqn{\lambda}{lambda} shared by all nests of two
 #'   or more categories.
-#' @param level The level of the intervals.
-#' @param maxit The most BFGS steps of each fit: a whole number from 1.
+#' @inheritParams cmpreg
 #' @return A list of class `nstlgt`: `coef` (`cat`, `term`, `est`, `se`,
 #'   `z`, `p`, `lo`, `hi`), `lambda` (`nest`, `est`, `se`, `lo`, `hi`, `t`,
 #'   `p`, `rum`), `lr`, `df`, `plr`, `llmnl`, `loglik`, `aic`, `npar`,
@@ -167,10 +165,27 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
   lv <- levels(f)
   jj <- length(lv)
   if (jj < 3L) .ckstop(fn, "`y` needs 3 categories or more")
-  if (any(tabulate(f, jj) == 0L)) {
-    .ckstop(fn, "every category of `y` needs units")
-  }
   .nstlgt2(x, nest, ref, common, level, maxit, fn, f, lv)
+}
+
+#' @export
+print.nstlgt <- function(x, ...) {
+  cat("nstlgt: nested logit,", x$n, "units; log-likelihood",
+      format(x$loglik, digits = 6), "(multinomial logit",
+      format(x$llmnl, digits = 6), ")\n")
+  print(format(x$coef, digits = 4), row.names = FALSE)
+  if (nrow(x$lambda)) {
+    cat("nest parameters (test of lambda = 1 against < 1):\n")
+    print(format(x$lambda, digits = 4), row.names = FALSE)
+    cat("LR test of the multinomial logit:", format(x$lr, digits = 4),
+        "on", x$df, "df, p", format(x$plr, digits = 4), "\n")
+    if (!all(x$lambda$rum)) {
+      cat("note: lambda above 1 is not consistent with utility",
+          "maximisation\n")
+    }
+  }
+  if (!x$conv) cat("note: the optimiser did not converge\n")
+  invisible(x)
 }
 
 #' nstlgt() from here on, split off to keep it short.
@@ -227,7 +242,7 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
   id <- rep(NA_integer_, length(lv))
   for (h in seq_along(nest)) {
     k <- match(as.character(nest[[h]]), lv)
-    if (!length(k) || anyNA(k) || any(!is.na(id[k])) || anyDuplicated(k)) {
+    if (!length(k) || anyNA(k) || !all(is.na(id[k])) || anyDuplicated(k)) {
       .ckstop(fn, "`nest` must name categories of `y`, each at most once")
     }
     id[k] <- h
@@ -289,24 +304,4 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
     nests = stats::setNames(nm$names[nm$id], lv), cov = v,
     n = nrow(st$xm), conv = o$conv, iter = o$iter, level = lvl
   ), class = "nstlgt")
-}
-
-#' @export
-print.nstlgt <- function(x, ...) {
-  cat("nstlgt: nested logit,", x$n, "units; log-likelihood",
-      format(x$loglik, digits = 6), "(multinomial logit",
-      format(x$llmnl, digits = 6), ")\n")
-  print(format(x$coef, digits = 4), row.names = FALSE)
-  if (nrow(x$lambda)) {
-    cat("nest parameters (test of lambda = 1 against < 1):\n")
-    print(format(x$lambda, digits = 4), row.names = FALSE)
-    cat("LR test of the multinomial logit:", format(x$lr, digits = 4),
-        "on", x$df, "df, p", format(x$plr, digits = 4), "\n")
-    if (!all(x$lambda$rum)) {
-      cat("note: lambda above 1 is not consistent with utility",
-          "maximisation\n")
-    }
-  }
-  if (!x$conv) cat("note: the optimiser did not converge\n")
-  invisible(x)
 }

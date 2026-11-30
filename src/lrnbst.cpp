@@ -412,16 +412,6 @@ struct Run {
 
 }  // namespace
 
-double bstloss(int dist, double alpha, const double *y, const double *w, const double *f, int n) {
-  double a = 0.0, b = 0.0;
-  for (int i = 0; i < n; ++i) {
-    if (!(w[i] > 0.0)) continue;
-    a += w[i] * loss1(dist, alpha, y[i], f[i]);
-    b += w[i];
-  }
-  return b > 0.0 ? a / b : kutil::nan();
-}
-
 int sgbst(const BstIn &in, BstOut &o) {
   if (in.n < 2 || in.p < 1 || in.dist < 0 || in.dist > 6 || (in.dist == 6 && in.K < 2) || in.ntree < 1 || in.nsplit < 1 || in.minnode < 1 ||
       in.maxcat < 2 || in.maxcat > 15 || !(in.shr > 0.0) || !(in.bag > 0.0 && in.bag <= 1.0) ||
