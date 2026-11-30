@@ -126,7 +126,8 @@ for \code{indscl} \code{"weights"} or \code{"config"}.}
 
 \item{col, pal}{Colours, as for every plot of the package (\code{\link[=plotopt]{plotopt()}}).}
 
-\item{k, eps, ngrid}{For \code{smacf} \code{"surface"}: the point moved, the
+\item{k, eps, ngrid}{For \code{smacf} \code{"surface"} and \code{"contour"}: the point
+moved, the
 smoothing values (one panel each) and the grid points per axis;
 \code{eps} also sets the curves of \code{"smooth"}.}
 
@@ -175,11 +176,14 @@ largest (best point), as in Figure 3.5.
 For \code{smacf} also (Groenen, Heiser and Meulman 1999): \code{"smooth"}, the
 curves of \eqn{|t|}{|t|}, Pliner's \eqn{g_\varepsilon(t)}{g_e(t)} and
 the smoother \eqn{h_\varepsilon(t)}{h_e(t)} the fit uses, at
-\eqn{\varepsilon}{e} = the last of \code{eps} (their Figure 3); \code{"surface"},
-contours of the stress of the distances smoothed with each of \code{eps}
-(0: unsmoothed) as point \code{k} moves and the others stay at the solution,
-one panel per value (their Figures 1, 4 and 5, as contours; the stars are
-the other points); \code{"starts"}, a box plot of the raw stress of each
+\eqn{\varepsilon}{e} = the last of \code{eps} (their Figure 3, two panels,
+through \code{\link[=smxcrv]{smxcrv()}}); \code{"contour"}, contours of the stress of the
+distances smoothed with each of \code{eps} (0: unsmoothed) as point \code{k} moves
+and the others stay at the solution, one panel per value (the stars are
+the other points); \code{"surface"}, the same stress (the terms with point
+\code{k}) as perspective wireframes with the contours on the floor, one panel
+per value stacked (their Figures 1, 2, 4 and 5, through \code{\link[=smxsrf]{smxsrf()}});
+\code{"starts"}, a box plot of the raw stress of each
 start (\code{nstart} above 1; their Figures 6-8 compare such distributions
 between methods).
 

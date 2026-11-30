@@ -38,11 +38,14 @@
 #' For `smacf` also (Groenen, Heiser and Meulman 1999): `"smooth"`, the
 #' curves of \eqn{|t|}{|t|}, Pliner's \eqn{g_\varepsilon(t)}{g_e(t)} and
 #' the smoother \eqn{h_\varepsilon(t)}{h_e(t)} the fit uses, at
-#' \eqn{\varepsilon}{e} = the last of `eps` (their Figure 3); `"surface"`,
-#' contours of the stress of the distances smoothed with each of `eps`
-#' (0: unsmoothed) as point `k` moves and the others stay at the solution,
-#' one panel per value (their Figures 1, 4 and 5, as contours; the stars are
-#' the other points); `"starts"`, a box plot of the raw stress of each
+#' \eqn{\varepsilon}{e} = the last of `eps` (their Figure 3, two panels,
+#' through [smxcrv()]); `"contour"`, contours of the stress of the
+#' distances smoothed with each of `eps` (0: unsmoothed) as point `k` moves
+#' and the others stay at the solution, one panel per value (the stars are
+#' the other points); `"surface"`, the same stress (the terms with point
+#' `k`) as perspective wireframes with the contours on the floor, one panel
+#' per value stacked (their Figures 1, 2, 4 and 5, through [smxsrf()]);
+#' `"starts"`, a box plot of the raw stress of each
 #' start (`nstart` above 1; their Figures 6-8 compare such distributions
 #' between methods).
 #'
@@ -78,7 +81,8 @@
 #' @param D The dissimilarities the fit was made from (see Details).
 #' @param dims The two dimensions drawn.
 #' @param kmax The largest dimensionality of the scree.
-#' @param k,eps,ngrid For `smacf` `"surface"`: the point moved, the
+#' @param k,eps,ngrid For `smacf` `"surface"` and `"contour"`: the point
+#'   moved, the
 #'   smoothing values (one panel each) and the grid points per axis;
 #'   `eps` also sets the curves of `"smooth"`.
 #' @param target For `procrs`: the target configuration.
@@ -285,10 +289,20 @@ plot.smacf <- function(x, which = "config", D = NULL, dims = 1:2, kmax = 5,
                        pal = NULL, k = 1, eps = c(0, 1), ngrid = 41) {
   .pck(x, "smacf", "coords")
   if (identical(which, "smooth")) {
-    return(.smxcurv(eps[length(eps)], main, col, pal, ...))
+    return(invisible(plot(smxcrv(eps[length(eps)]), main = main)))
   }
-  if (identical(which, "surface")) {
-    return(.smxsurf(x, D, k, eps, ngrid, main, col, pal, ...))
+  if (which %in% c("surface", "contour")) {
+    if (is.null(D) || !all(dim(as.matrix(D)) == nrow(x$coords))) {
+      stop("plot: `D` must be the dissimilarities of the fit.", call. = FALSE)
+    }
+    if (ncol(x$coords) != 2L) {
+      stop("plot: the surface needs two dimensions.", call. = FALSE)
+    }
+    s <- smxsrf(x$coords, D, k = k, eps = eps,
+                p = if (is.null(x$p)) 2 else x$p, ngrid = ngrid,
+                full = which == "contour", root = which == "surface")
+    plot(s, type = which, main = main, col = col, pal = pal)
+    return(invisible(s))
   }
   if (identical(which, "starts")) return(.smxstarts(x, main, col, pal, ...))
   .mdsplot(x, which, D, dims, kmax, labels, main, col, pal, ...)

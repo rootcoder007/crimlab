@@ -7,12 +7,15 @@
 \method{plot}{shpfit}(
   x,
   z,
-  which = c("fit", "surface"),
+  which = c("fit", "contour", "surface"),
   ngrid = 61,
   ...,
   main = NULL,
   col = NULL,
-  pal = NULL
+  pal = NULL,
+  x0 = NULL,
+  xlim = NULL,
+  ylim = NULL
 )
 }
 \arguments{
@@ -20,26 +23,33 @@
 
 \item{z}{The points the shape was fitted to.}
 
-\item{which}{\code{"fit"} or \code{"surface"}.}
+\item{which}{\code{"fit"}, \code{"contour"} or \code{"surface"}.}
 
-\item{ngrid}{Grid points per axis for \code{"surface"}.}
+\item{ngrid}{Grid points per axis for \code{"contour"} and \code{"surface"}.}
 
 \item{...}{Passed to the plotting frame.}
 
 \item{main}{Title, or \code{NULL} for the default.}
 
 \item{col, pal}{Colours, as for the package's other plots.}
+
+\item{x0}{\code{NULL} or a supporting point: \code{"surface"} adds the majoriser.}
+
+\item{xlim, ylim}{\code{NULL} or the range of the grid of centres.}
 }
 \value{
 Invisibly, the shape outline (\code{"fit"}) or the grid and values
-(\code{"surface"}).
+(the \code{\link[=srf3d]{srf3d()}} geometry for \code{"contour"} and \code{"surface"}).
 }
 \description{
 \code{which = "fit"} draws the points with the fitted circle, ellipse, square,
 rectangle or rhombus and its centre (as in Figures 7 and 8 of Van Deun
-and Groenen 2005); \code{"surface"} draws the contours of the variance of the
+and Groenen 2005); \code{"contour"} draws the contours of the variance of the
 distances, \eqn{L(x)/n}{L(x) / n}, over the centre with the weights and
-rotation held at the fit (their Figure 2, as contours).
+rotation held at the fit; \code{"surface"} the same as a shaded perspective
+surface with the contours on the floor and the points as stars (their
+Figure 2), and with \code{x0} also the quadratic majoriser at \code{x0} (their
+Figure 3); both through \code{\link[=shpsrf]{shpsrf()}}.
 }
 \examples{
 z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
