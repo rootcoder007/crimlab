@@ -458,6 +458,97 @@ bool cgba(Ctx &c, Val &out) {
   return true;
 }
 
+// -------------------------------------------------------------- shfpr
+
+// R's rank() of v: average ranks of ties.
+inline std::vector<double> avrank(const std::vector<double> &v) {
+  const std::size_t n = v.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return v[a] < v[b]; });
+  std::vector<double> r(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && v[o[j + 1]] == v[o[i]]) ++j;
+    for (std::size_t q = i; q <= j; ++q) r[o[q]] = (static_cast<double>(i + j) + 2) / 2;
+    i = j + 1;
+  }
+  return r;
+}
+
+// .srexact()
+inline double srexact(const std::vector<double> &r, double t) {
+  std::vector<std::size_t> h;
+  std::size_t s = 0;
+  for (double x : r) {
+    h.push_back(static_cast<std::size_t>(std::llround(2 * x)));
+    s += h.back();
+  }
+  std::vector<double> f(s + 1, 0.0);
+  f[0] = 1;
+  for (std::size_t v : h) {
+    std::vector<double> g = f;
+    for (std::size_t q = v; q <= s; ++q) g[q] += f[q - v];
+    for (std::size_t q = 0; q <= s; ++q) f[q] = g[q] / 2;
+  }
+  const std::size_t k = static_cast<std::size_t>(std::llround(2 * t));
+  double up = 0, lo = 0;
+  for (std::size_t q = k; q <= s; ++q) up += f[q];
+  for (std::size_t q = 0; q <= k; ++q) lo += f[q];
+  return std::min(1.0, 2 * std::min(up, lo));
+}
+
+bool shfpr(Ctx &c, Val &out) {
+  Nv xb, v[3];
+  CK(numv(c, "xb", xb, 0));
+  const std::size_t n = xb.n();
+  const char *nm[] = {"nb", "xa", "na"};
+  for (int j = 0; j < 3; ++j) {
+    CK(numv(c, nm[j], v[j], 0));
+    if (v[j].n() != n) return ckstop(c, "`%s` must have one value per value of `xb`, %d", nm[j], static_cast<int>(n));
+  }
+  double lv = 0.9;
+  CK(lev01(c, lv));
+  for (std::size_t i = 0; i < n; ++i) {
+    if (v[0][i] == 0 || v[2][i] == 0) return ckstop(c, "every site needs collisions in both periods");
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    if (xb[i] > v[0][i] || v[1][i] > v[2][i]) return ckstop(c, "target collisions must not exceed all collisions");
+  }
+  std::vector<double> pb(n), pa(n), d(n), rk(n, nan()), ad, rz;
+  double sd = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    pb[i] = xb[i] / v[0][i];
+    pa[i] = v[1][i] / v[2][i];
+    d[i] = pa[i] - pb[i];
+    sd += d[i];
+    if (d[i] != 0) ad.push_back(std::fabs(d[i]));
+  }
+  if (ad.empty()) return ckstop(c, "every difference is zero: no test");
+  rz = avrank(ad);
+  double tp = 0;
+  for (std::size_t i = 0, q = 0; i < n; ++i) {
+    if (d[i] != 0) {
+      rk[i] = rz[q++];
+      if (d[i] > 0) tp += rk[i];
+    }
+  }
+  const double p = srexact(rz, tp);
+  Val tab;
+  put(tab, "pb", col(pb));
+  put(tab, "pa", col(pa));
+  put(tab, "d", col(d));
+  put(tab, "rank", col(rk));
+  put(out, "tab", tab);
+  put(out, "dbar", vnum(sd / static_cast<double>(n)));
+  put(out, "tplus", vnum(tp));
+  put(out, "nstar", vnum(static_cast<double>(ad.size())));
+  put(out, "p", vnum(p));
+  put(out, "sig", vbool(p <= 1 - lv));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

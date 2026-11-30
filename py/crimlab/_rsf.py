@@ -66,3 +66,18 @@ def cgba(trt: Any, cmp: Any, yrs: Any, level: Any = 0.95) -> Any:
     pb, pa``. The arguments and result are those of R's ``cgba()``.
     """
     return jcall("cgba", trt=trt, cmp=cmp, yrs=yrs, level=level)
+
+
+def shfpr(xb: Any, nb: Any, xa: Any, na: Any, level: Any = 0.9) -> Any:
+    r"""Shift of proportions of a target collision type after a treatment.
+
+    Notes
+    -----
+    :math:`d_i = x_{iA}/N_{iA} - x_{iB}/N_{iB}`, average :math:`\bar d`;
+    :math:`T^+` = sum of the (average) ranks of :math:`|d_i|` over the
+    positive :math:`d_i \ne 0`; exact two-sided p-value from the
+    conditional law of :math:`T^+` given the ranks (signs + or - with
+    probability 1/2). Highway Safety Manual (2010), appendix 9A.3. The
+    arguments and result are those of R's ``shfpr()``.
+    """
+    return jcall("shfpr", xb=xb, nb=nb, xa=xa, na=na, level=level)
