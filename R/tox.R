@@ -72,7 +72,7 @@
 #'   one per calibrator.
 #' @param unk `NULL`, or the responses of unknown samples: numbers or `NA`.
 #' @param k The multipliers of the limits of detection and quantitation:
-#'   two positive numbers.
+#'   two positive numbers (default `c(3.3, 10)`).
 #' @return A list: `fit`, a named vector (`int` and `slope` of the line,
 #'   `r2` the weighted R squared, `sigma` the weighted residual standard
 #'   error on `n - 2` degrees of freedom, `lod` and `loq` the limits, in
@@ -180,7 +180,8 @@ lodimp <- function(x, lod, mthd = "half") {
 #'
 #' @param cen,per The central and peripheral blood concentrations: positive
 #'   numbers, one per case.
-#' @param cut The two cut points of the ratio: positive, increasing.
+#' @param cut The two cut points of the ratio: positive, increasing
+#'   (default `c(1, 2)`).
 #' @return A data frame with one row per case: `cen`, `per`, `ratio` (`cen /
 #'   per`) and `redist`, a factor (`minimal`, `modest`, `significant`).
 #' @references

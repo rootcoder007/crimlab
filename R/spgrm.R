@@ -124,7 +124,7 @@ print.spgrm <- function(x, ...) {
 }
 
 #' @rdname spgrm
-#' @param db Floor of the plot in decibels below the largest power.
+#' @param db Floor of the plot in decibels below the largest power (default 80).
 #' @export
 plot.spgrm <- function(x, db = 80, ...) {
   .pck(x, "spgrm", "P")

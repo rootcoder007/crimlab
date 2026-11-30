@@ -62,14 +62,15 @@
 #'   1]}, or a [pnmrd()] result.
 #' @param inv `NA` (decide as above), `TRUE` or `FALSE`.
 #' @param mthd `"local"`, `"global"` or `"none"` (no contrast step).
-#' @param blk Block size in pixels (local contrast).
+#'   Default `"local"`.
+#' @param blk Block size in pixels (local contrast). Default 32.
 #' @param dmin Minimal contrast \eqn{d_{min}}{dmin}, in \eqn{(0, 1]}{(0,
-#'   1]}.
+#'   1]} (default 0.1).
 #' @param L Interpolation length in pixels (default `blk`).
 #' @param sig Standard deviation of the Gaussian filter in pixels (0:
 #'   none).
 #' @param lap Laplacian magnitude \eqn{\lambda}{lambda} (0: none).
-#' @param ord `"gl"` (Gaussian first) or `"lg"`.
+#' @param ord `"gl"` (Gaussian first) or `"lg"` (default `"gl"`).
 #' @return An object of class `"shprep"`: `img` (the processed image),
 #'   `orig`, `lo` and `hi` (the maps \eqn{I_-, I_+}{I-, I+}; 0 and 1 for
 #'   `"none"`), `inv` (whether inverted), and the settings.

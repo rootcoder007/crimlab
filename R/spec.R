@@ -105,11 +105,11 @@
 #' @param grp Group labels: numbers, text or a factor, one per case, no
 #'   missing values. Groups are ordered as the factor's levels, or sorted.
 #' @param cut The cut: one number, or one number per group in the order of
-#'   the groups.
+#'   the groups (default 0.5).
 #' @param base The group the ratios are taken against: its label, or its
 #'   position from 1.
 #' @param conf The confidence level of the intervals, strictly between 0
-#'   and 1.
+#'   and 1 (default 0.95).
 #' @param nboot The bootstrap replicates: a whole number from 0 (none).
 #' @param seed `NULL` to draw the seed of the bootstrap from R's generator,
 #'   so that [set.seed()] fixes it, or one whole number from 0.
@@ -321,19 +321,19 @@ tlvlr <- function(xa, xb, na, nb, bg) {
 #' @param from,to The start and end of each event's interval: date-times
 #'   (POSIXct) or seconds since 1970-01-01 UTC; `NA` allowed as above, not
 #'   infinite values.
-#' @param bw The bin width in seconds, positive.
+#' @param bw The bin width in seconds, positive (default 3600).
 #' @param nb The number of bins in a period: one whole number from 1 to
-#'   67108864 (2^26).
+#'   67108864 (2^26). Default 168.
 #' @param origin The local clock time at which bin 1 starts, in the same
 #'   units (the default is Sunday 1970-01-04 00:00).
 #' @param off The offset of the local clock from UTC in seconds, before
-#'   `tt[1]` (for a fixed offset, the only one).
+#'   `tt[1]` (for a fixed offset, the only one). Default 0.
 #' @param tt,toff `NULL`, or the instants at which the local clock's
 #'   offset changes (strictly increasing) and the new offsets.
 #' @param lo,hi The lengths in seconds below which an interval counts at its
 #'   start and from which it counts everywhere, `0 <= lo < hi` (`lo = 0`,
 #'   `hi = Inf` spread every interval exactly).
-#' @param each `TRUE` to return each event's weights.
+#' @param each `TRUE` to return each event's weights (default `FALSE`).
 #' @return A list: `tot` (the summed weights by bin), `w` (`NULL`, or a
 #'   matrix with one row per event and one column per bin, rows summing to
 #'   1, 0 for events left out) and `cnt` (events left out, without end,
@@ -508,9 +508,10 @@ bnft <- function(dig, nd = 1, nsim = 0, seed = NULL) {
 #'
 #' @param x Measurements: finite numbers (refractive indices, say).
 #' @param s2 The variance of one measurement, on the scale of `x`: positive.
-#' @param alpha The level of each split's test, strictly between 0 and 1.
+#' @param alpha The level of each split's test, strictly between 0 and 1
+#'   (default 0.05).
 #' @param nsim The number of simulated samples per test: a whole number from
-#'   1.
+#'   1 (default 999).
 #' @inheritParams nnidx
 #' @return An integer vector of group labels, one per measurement in input
 #'   order, numbered from 1 in increasing order of the values.
@@ -569,7 +570,7 @@ skp <- function(x, s2, alpha = 0.05, nsim = 999, seed = NULL) {
 #' @param rep The months reported in each record: whole numbers.
 #' @param y0,y1 The first and last years, `y0 <= y1`, from 0.
 #' @param minrep The fewest months that count as reporting: a whole number
-#'   from 0.
+#'   from 0 (default 12).
 #' @return A data frame with one row per unit (sorted): `unit` and `const`
 #'   (`TRUE` for a constant reporter).
 #' @references Maltz, M. D. (1999). *Bridging Gaps in Police Crime Data*.
@@ -649,7 +650,7 @@ rptc <- function(unit, year, rep, y0, y1, minrep = 12) {
 #'   pair.
 #' @param gam Values of Gamma: numbers from 1.
 #' @param alpha The level for the critical Gamma, strictly between 0 and
-#'   0.5.
+#'   0.5 (default 0.05).
 #' @return `rswp()`: a list of `p` (a data frame of `gam`, `plo`, `pup`),
 #'   `gcrit` (the critical Gamma, below 1 when the test is not significant
 #'   without bias) and `t` (the signed-rank statistic). `rshl()`: a data
@@ -755,8 +756,9 @@ rshl <- function(d, gam = 1) {
 #'   (then of `z`) and one column per group.
 #' @param prob The group shares: positive numbers summing to 1.
 #' @param off `NULL`, or log exposures with the dimensions of `y`.
-#' @param maxit The most iterations: a whole number from 1.
-#' @param tol Stop when an iteration gains at most `tol (1 + |ll|)`.
+#' @param maxit The most iterations: a whole number from 1 (default 500).
+#' @param tol Stop when an iteration gains at most `tol (1 + |ll|)`
+#'   (default 1e-8).
 #' @return `zgll()`: a list of `ll` and `post` (a matrix of posterior
 #'   memberships, one row per unit). `zgem()`: a list of the fitted `par`,
 #'   `prob`, `post`, `ll` and `iter` (iterations made).
@@ -961,8 +963,9 @@ mvtem <- function(y, x, beta, sig, prob, maxit = 500, tol = 1e-8) {
 #'   (that law on `floor(lt)` to `ceiling(ut)`) or `"unif"` (uniform on those
 #'   hours).
 #' @param ymax The largest count reported: a whole number from 0, below
-#'   67108864 (2^26).
-#' @param nsim The Monte Carlo draws of the rates: a whole number from 1.
+#'   67108864 (2^26). Default 20.
+#' @param nsim The Monte Carlo draws of the rates: a whole number from 1
+#'   (default 1000).
 #' @inheritParams nnidx
 #' @param hl,nq The quadrature's grid step (1e-4 to 1) and panels (1 to
 #'   100000); the defaults resolve the model's usual settings.
@@ -1026,8 +1029,9 @@ tfrp <- function(par, deffect = TRUE, tdist = "nb", ymax = 20, nsim = 1000,
 #' standard errors or bands are returned.
 #'
 #' @param x,y The points: finite numbers of equal length.
-#' @param f The share of points in each neighbourhood: positive.
-#' @param iter The number of robustness steps: a whole number from 0.
+#' @param f The share of points in each neighbourhood: positive (default `2/3`).
+#' @param iter The number of robustness steps: a whole number from 0
+#'   (default 3).
 #' @param delta Points within `delta` of the last fitted one are
 #'   interpolated: `NULL` for 1 per cent of the range of `x`, or a number
 #'   from 0.
@@ -1121,7 +1125,7 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' @param a,b The two profiles: finite numbers (heights along the mark).
 #' @param wopt,wval The window lengths of the optimisation and validation
 #'   steps: whole numbers from 2 with `wval <= wopt`.
-#' @param coarse The lowess span of the detrending: positive.
+#' @param coarse The lowess span of the detrending: positive (default 0.25).
 #' @return A named numeric vector: `nsame`, `ndiff` (window pairs used),
 #'   `u` (the statistic) and `p` (its upper normal tail; `NaN` when either
 #'   set is empty).
@@ -1290,9 +1294,11 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' @param a,b The counts of the base and the test pattern by unit: whole
 #'   numbers from 0; `NA` in either leaves the unit out (counted, never
 #'   taken as 0).
-#' @param nboot The number of bootstrap resamples: a whole number from 1.
+#' @param nboot The number of bootstrap resamples: a whole number from 1
+#'   (default 200).
 #' @inheritParams nnidx
-#' @param alpha The level of each unit's test, strictly between 0 and 1.
+#' @param alpha The level of each unit's test, strictly between 0 and 1
+#'   (default 0.05).
 #' @param scale The multiplier of the differences (100: percentage points).
 #' @return A list: `units`, a data frame with one row per unit of `diff`, `p`
 #'   and `flag` (the sign of a significant difference, 0 otherwise; `NaN`

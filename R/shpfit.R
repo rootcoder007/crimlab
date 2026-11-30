@@ -11,13 +11,17 @@
 #' @param z An \eqn{n \times m}{n x m} matrix of points, \eqn{n \ge 3}{n >= 3}
 #'   (two columns with `weight = TRUE`).
 #' @param p The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (`Inf` allowed).
-#' @param weight `TRUE` to estimate dimension weights \eqn{w_s}{w_s}.
-#' @param rotate `TRUE` to estimate an orthonormal matrix \eqn{T}{T}.
+#'   Default 2.
+#' @param weight `TRUE` to estimate dimension weights \eqn{w_s}{w_s}
+#'   (default `FALSE`).
+#' @param rotate `TRUE` to estimate an orthonormal matrix \eqn{T}{T}
+#'   (default `FALSE`).
 #' @param wmin The smallest weight allowed (their \eqn{w_{\min}}{w_min}).
+#'   Default 0.01.
 #' @param init `NULL` (the centroid of `z`) or a starting centre.
-#' @param maxit The most iterations.
+#' @param maxit The most iterations (default 1000).
 #' @param tol The convergence tolerance on the largest change of a
-#'   parameter between iterations.
+#'   parameter between iterations (default 1e-10).
 #' @details
 #' \strong{Notation.} Points \eqn{z_i}{z_i}, \eqn{i = 1, \dots, n}{i = 1,
 #' ..., n}, in \eqn{m}{m} dimensions; \eqn{T}{T} orthonormal with columns

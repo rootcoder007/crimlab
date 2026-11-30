@@ -13,10 +13,10 @@
 #'   20 by 2).
 #' @param tol The convergence tolerance: on the change of \eqn{L}{L} for the
 #'   grid, on the move of the centre for the disc starts (theirs:
-#'   \eqn{10^{-5}}{1e-5} each).
+#'   \eqn{10^{-5}}{1e-5} each). Default 1e-5.
 #' @inheritParams shpfit
 #' @param nstart,rad The disc starts (theirs: 1000 on radius 1).
-#' @param seed The seed of the disc starts.
+#' @param seed The seed of the disc starts (default 42).
 #' @details
 #' \strong{Newton-Raphson.} With \eqn{u_i = x - z_i}{u_i = x - z_i},
 #' \eqn{d_i = \lVert u_i\rVert}{d_i = |u_i|}, \eqn{S = \sum_i d_i}{S = sum
@@ -125,7 +125,7 @@ shpsim <- function(n = c(3, 4, 6, 10, 20), err = c(0, 0.05),
 #' scale, for one error level (their Figures 5 and 6).
 #'
 #' @param x A [shpnr()] or [shpsim()] result.
-#' @param err For `shpsim`: the error level drawn.
+#' @param err For `shpsim`: the error level drawn (default `x$cells$err[1]`).
 #' @param theta,phi Viewing angles, as for [srf3d()].
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo

@@ -36,7 +36,7 @@
 #' @param x A numeric signal or a [wavrd()] result.
 #' @inheritParams mfccx
 #' @param thr Threshold \eqn{\theta}{theta} in dB below the loudest frame
-#'   (at most 0).
+#'   (at most 0). Default -30.
 #' @param wlen,step Frame length and advance in seconds, as [spgrm()].
 #' @return An object of class `"vadrm"`: `db` (\eqn{D_t}{D_t}), `keep`
 #'   (logical \eqn{a_t}{a_t}), `time` (frame centres, s), `thr`, `rate`,

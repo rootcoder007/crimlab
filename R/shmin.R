@@ -63,7 +63,7 @@
 #' @param dem The staff needed in each hour of the cycle, starting at hour
 #'   0: numbers from 0 (24 for a day, 168 for a week).
 #' @param len The shift length in hours: one whole number from 1 to the
-#'   length of `dem`.
+#'   length of `dem` (default 8).
 #' @param start `NULL` (a shift may start at any hour), or the hours at
 #'   which shifts may start (whole numbers from 0), or a logical vector, one
 #'   value per hour.
