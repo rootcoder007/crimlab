@@ -134,6 +134,15 @@
 #' The bootstrap treats the forecasts as given: it does not carry the
 #' uncertainty of fitting the tool (see [optbs()] for that).
 #'
+#' @section Algorithm and assumptions:
+#' One pass tabulates the \eqn{K \times K}{K x K} counts of each group;
+#' every statistic is a closed form of the counts; a bootstrap replicate
+#' is a multinomial draw of the cells from R's generator at `seed`
+#' (restored afterwards). Nothing is iterated. The intervals assume the
+#' cases are independent draws and the forecasts fixed (see Setting);
+#' with clustered cases (several per person or officer) they are too
+#' narrow.
+#'
 #' @section Conventions:
 #' Missing values are refused. Classes are the union of the values of `y`
 #' and `pred`: a factor's levels in their order (those of `y` first),
