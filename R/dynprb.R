@@ -622,13 +622,15 @@ print.dynprb <- function(x, ...) {
     par <- g[["par"]]
     f <- g[["f"]]
   }
-  if (par[length(par)] < 0) {
-    k <- length(par)
-    par[k] <- -par[k]
-    f[["G"]][, k] <- -f[["G"]][, k]
-    f[["H"]][k, -k] <- -f[["H"]][k, -k]
-    f[["H"]][-k, k] <- -f[["H"]][-k, k]
-  }
+  # sigma enters as sigma^2 only: the fit at -sigma is the fit at sigma,
+  # with the sign of its score and cross derivatives flipped (no branch:
+  # a sigma that converges to about -1e-16 is a matter of rounding)
+  k <- length(par)
+  sg <- sign(par[k]) + (par[k] == 0)
+  par[k] <- sg * par[k]
+  f[["G"]][, k] <- sg * f[["G"]][, k]
+  f[["H"]][k, -k] <- sg * f[["H"]][k, -k]
+  f[["H"]][-k, k] <- sg * f[["H"]][-k, k]
   c(f, list(par = par, iter = iter, conv = conv))
 }
 
