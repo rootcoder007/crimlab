@@ -1,5 +1,5 @@
 # knnfit(): nearest-neighbour votes and means against direct computation
-# and class::knn().
+# and knn() of class (stored in ref/knnfit.txt).
 
 set.seed(13)
 kx <- cbind(a = runif(40), b = runif(40) * 10)
@@ -32,11 +32,13 @@ test_that("rows tied with the k-th are all neighbours", {
   expect_equal(g$mse, mean((g$fit - y)^2))
 })
 
-test_that("knnfit agrees with class::knn without ties", {
-  skip_if_not_installed("class")
-  te <- cbind(a = runif(10), b = runif(10) * 10)
-  f <- knnfit(kx, ky, k = 3, scale = FALSE, newx = te)
-  expect_equal(f$pred, class::knn(kx, te, ky, k = 3))
+test_that("knnfit agrees with knn() of class without ties", {
+  # ten new rows and the classes of knn(k = 3) of class, stored in
+  # ref/knnfit.txt by dev/ref/knnfit.R
+  r <- refget("knnfit")
+  expect_equal(sum(kx), r$inp, tolerance = 1e-12, info = "inputs changed")
+  f <- knnfit(kx, ky, k = 3, scale = FALSE, newx = r$te)
+  expect_equal(f$pred, factor(r$pred, levels(ky)))
 })
 
 test_that("knnfit refuses impossible input", {

@@ -1,5 +1,6 @@
 # marsfit(): the first forward step by brute force over all hinge pairs,
-# the GCV of the backward path, predict(), and earth.
+# the GCV of the backward path, predict(), and earth's fit (stored in
+# ref/marsfit.txt).
 
 test_that("the first pair is the best of all candidate pairs", {
   set.seed(3)
@@ -41,11 +42,13 @@ test_that("backward path, GCV, coefficients and predict()", {
   expect_equal(unname(f$coef), unname(coef(m)), tolerance = 1e-9)
   expect_equal(f$rss, sum(resid(m)^2), tolerance = 1e-9)
   expect_setequal(unique(f$terms$var), c("x1", "x2"))
-  skip_if_not_installed("earth")
-  e <- earth::earth(x, y, degree = 1, nk = 11, thresh = 0, minspan = 1,
-                    endspan = 1, pmethod = "backward")
+  # earth() of earth (degree 1, nk 11, backward), stored in
+  # ref/marsfit.txt by dev/ref/marsfit.R
+  e <- refget("marsfit")
+  expect_equal(c(sum(x), sum(y)), e$inp, tolerance = 1e-12,
+               info = "inputs changed")
   expect_lte(f$rss, e$rss + 1e-8)
-  expect_equal(length(f$coef), length(e$selected.terms))
+  expect_equal(length(f$coef), e$nterm)
 })
 
 test_that("interactions, refusals, print", {

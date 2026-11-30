@@ -306,3 +306,15 @@ mnlogt,ll,equal,1e-9,test-mnlogt.R
 mnlogt,ll0,equal,1e-9,test-mnlogt.R
 nstlgt,inp,equal,1e-12,test-nstlgt.R
 nstlgt,ll,equal,1e-6,test-nstlgt.R
+lrnbst,inp,equal,1e-12,test-lrnbst.R
+lrnbst,*,maxabs,1e-9,test-lrnbst.R
+lrnrf,inp,equal,1e-12,test-lrnrf.R
+lrnrf,conf,maxabs,40,test-lrnrf.R
+lrnrf,imp,maxabs,0.02,test-lrnrf.R
+marsfit,inp,equal,1e-12,test-marsfit.R
+marsfit,rss,maxabs,1e-8,test-marsfit.R
+marsfit,nterm,exact,0,test-marsfit.R
+knnfit,inp,equal,1e-12,test-knnfit.R
+knnfit,te,exact,0,test-knnfit.R
+knnfit,pred,exact,0,test-knnfit.R
+lrperf,se,equal,1e-12,test-lrperf.R

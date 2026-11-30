@@ -180,17 +180,16 @@ test_that("rfcls: importance by class", {
   expect_null(rfcls(x, rep(c("a", "b"), 200), ntree = 5)$imp)
 })
 
-test_that("rfcls: randomForest, live", {
-  skip_if_not_installed("randomForest")
+test_that("rfcls: randomForest's forest", {
+  # randomForest() of randomForest (300 trees, 300 per class), stored in
+  # ref/lrnrf.txt by dev/ref/lrnrf.R
   d <- rdat()
+  r <- refget("lrnrf")
+  expect_equal(sum(d$x), r$inp, tolerance = 1e-12, info = "inputs changed")
   set.seed(1)
-  r <- randomForest::randomForest(d$x, d$y, ntree = 300, importance = TRUE,
-                                  strata = d$y, sampsize = c(300, 300))
   f <- rfcls(d$x, d$y, nbag = c(300, 300), ntree = 300, imp = TRUE)
-  near(as.numeric(f$conf) / 2000, as.numeric(r$confusion[, 1:2]) / 2000,
-       0.02)
-  near(unname(f$imp),
-       unname(randomForest::importance(r, scale = FALSE)[, 1:3]), 0.02)
+  near(as.numeric(f$conf) / 2000, r$conf / 2000, 0.02)
+  near(unname(f$imp), r$imp, 0.02)
 })
 
 test_that("rfcls: seeds, classes and refusals", {
