@@ -2029,6 +2029,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jwp1.inc"
 #include "jw6a.inc"
 #include "jw6b.inc"
+#include "jpng.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2644,6 +2645,7 @@ const Ent ents[] = {
     {"plotevgrid", "x", plotevgrid},
     {"plotcoh", "y unit time first win? ma? norm?", plotcoh},
     {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term?", plotsvg},
+    {"plotpng", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? scale? dpi? file?", plotpng},
     {"rvwtim", "days first due by? cuts? level?", rvwtim},
     {"entcmp", "miss days? by? hours? ref? cuts? level?", entcmp},
     {"dmvar", "dec dm out nmin? level?", dmvar},
