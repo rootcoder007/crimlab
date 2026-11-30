@@ -88,4 +88,22 @@ SEXP C_clab_r_thrbin(SEXP I, SEXP mthd) {
   return out;
 }
 
+// cclab(): bin a logical matrix, conn 4 or 8, checked in R.
+SEXP C_clab_r_cclab(SEXP bin, SEXP conn) {
+  clab::who = "cclab";
+  const int h = Rf_nrows(bin), w = Rf_ncols(bin);
+  SEXP lab = PROTECT(Rf_allocMatrix(INTSXP, h, w));
+  int K = 0;
+  if (clab_cclab(LOGICAL(bin), h, w, Rf_asInteger(conn), INTEGER(lab), &K) != CLAB_OK) fail("the image is empty.");
+  SEXP st = PROTECT(Rf_allocMatrix(REALSXP, K, 9));
+  clab_ccstat(INTEGER(lab), h, w, K, REAL(st));
+  static const char *const nm[] = {"lab", "st", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, lab);
+  SET_VECTOR_ELT(out, 1, st);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"

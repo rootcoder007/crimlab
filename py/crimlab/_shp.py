@@ -62,3 +62,19 @@ def thrbin(x: Any, mthd: Any = "li") -> Any:
     17.7.1; Li and Lee (1993); Otsu (1979).
     """
     return jcall("thrbin", x=x, mthd=mthd)
+
+
+def cclab(x: Any, conn: Any = 8) -> Any:
+    r"""Connected regions of a binary image with size, centroid, hull, solidity.
+
+    The arguments and the result are those of R's ``cclab()`` (``reg`` a
+    dict of columns).
+
+    Notes
+    -----
+    Regions are maximal sets of white pixels joined through 4- or
+    8-neighbours, numbered by their first pixel in column-major order;
+    solidity :math:`|R|/A_H`, :math:`A_H` the area of the convex hull of
+    the region's unit squares. Wiesner et al. (2021), sec. 17.7.2.
+    """
+    return jcall("cclab", x=x, conn=conn)

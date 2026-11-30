@@ -297,3 +297,113 @@ int clab_thrbin(const double *I, long long N, int mthd, int *bin, double *crit, 
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_cclab(const int *bin, int h, int w, int conn, int *lab, int *K) CLAB_TRY {
+  if (h < 1 || w < 1 || (conn != 4 && conn != 8)) return CLAB_EARG;
+  const long long N = static_cast<long long>(h) * w;
+  for (long long k = 0; k < N; ++k) lab[k] = 0;
+  int nk = 0;
+  std::vector<long long> st;
+  for (long long k = 0; k < N; ++k) {
+    if (!bin[k] || lab[k]) continue;
+    lab[k] = ++nk;
+    st.assign(1, k);
+    while (!st.empty()) {
+      const long long q = st.back();
+      st.pop_back();
+      const int r = static_cast<int>(q % h), c = static_cast<int>(q / h);
+      for (int dc = -1; dc <= 1; ++dc) {
+        for (int dr = -1; dr <= 1; ++dr) {
+          if ((dr == 0 && dc == 0) || (conn == 4 && dr != 0 && dc != 0)) continue;
+          const int rr = r + dr, cc = c + dc;
+          if (rr < 0 || rr >= h || cc < 0 || cc >= w) continue;
+          const long long p = rr + static_cast<long long>(h) * cc;
+          if (bin[p] && !lab[p]) {
+            lab[p] = nk;
+            st.push_back(p);
+          }
+        }
+      }
+    }
+  }
+  *K = nk;
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+// Area of the convex hull of points (x, y) by the monotone chain.
+double hullarea(std::vector<std::pair<double, double>> &p) {
+  std::sort(p.begin(), p.end());
+  p.erase(std::unique(p.begin(), p.end()), p.end());
+  const std::size_t n = p.size();
+  if (n < 3) return 0;
+  auto cr = [](const std::pair<double, double> &o, const std::pair<double, double> &a,
+               const std::pair<double, double> &b) {
+    return (a.first - o.first) * (b.second - o.second) - (a.second - o.second) * (b.first - o.first);
+  };
+  std::vector<std::pair<double, double>> hl(2 * n);
+  std::size_t k = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    while (k >= 2 && cr(hl[k - 2], hl[k - 1], p[i]) <= 0) --k;
+    hl[k++] = p[i];
+  }
+  for (std::size_t i = n - 1, t = k + 1; i-- > 0;) {
+    while (k >= t && cr(hl[k - 2], hl[k - 1], p[i]) <= 0) --k;
+    hl[k++] = p[i];
+  }
+  double a = 0;
+  for (std::size_t i = 0; i + 1 < k; ++i) a += hl[i].first * hl[i + 1].second - hl[i + 1].first * hl[i].second;
+  return std::fabs(a) / 2;
+}
+
+}  // namespace
+
+int clab_ccstat(const int *lab, int h, int w, int K, double *st) CLAB_TRY {
+  if (h < 1 || w < 1 || K < 0) return CLAB_EARG;
+  const std::size_t KK = static_cast<std::size_t>(K);
+  std::vector<double> n(KK, 0.0), sr(KK, 0.0), sc(KK, 0.0);
+  std::vector<int> r0(KK, h), r1(KK, -1), c0(KK, w), c1(KK, -1);
+  // per region and row: the leftmost and rightmost columns (enough for the hull)
+  std::vector<std::vector<std::pair<double, double>>> pts(KK);
+  for (int c = 0; c < w; ++c) {
+    for (int r = 0; r < h; ++r) {
+      const int l = lab[r + static_cast<long long>(h) * c];
+      if (l < 0 || l > K) return CLAB_EARG;
+      if (!l) continue;
+      const std::size_t i = static_cast<std::size_t>(l - 1);
+      n[i] += 1;
+      sr[i] += r;
+      sc[i] += c;
+      r0[i] = std::min(r0[i], r);
+      r1[i] = std::max(r1[i], r);
+      c0[i] = std::min(c0[i], c);
+      c1[i] = std::max(c1[i], c);
+    }
+  }
+  for (int r = 0; r < h; ++r) {
+    std::vector<int> first(KK, -1), last(KK, -1);
+    for (int c = 0; c < w; ++c) {
+      const int l = lab[r + static_cast<long long>(h) * c];
+      if (!l) continue;
+      if (first[l - 1] < 0) first[l - 1] = c;
+      last[l - 1] = c;
+    }
+    for (std::size_t i = 0; i < KK; ++i) {
+      if (first[i] < 0) continue;
+      for (double dr : {-0.5, 0.5}) {
+        pts[i].push_back({r + dr, first[i] - 0.5});
+        pts[i].push_back({r + dr, last[i] + 0.5});
+      }
+    }
+  }
+  for (std::size_t i = 0; i < KK; ++i) {
+    const double ha = hullarea(pts[i]);
+    const double v[9] = {n[i], sr[i] / n[i], sc[i] / n[i], double(r0[i]), double(r1[i]), double(c0[i]), double(c1[i]),
+                         ha, n[i] / ha};
+    for (int j = 0; j < 9; ++j) st[i + KK * j] = v[j];
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
