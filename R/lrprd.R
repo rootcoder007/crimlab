@@ -530,18 +530,26 @@ lrmdl <- function(x, file = NULL) {
   m <- .lrcat(mdl, m, fn)
   fm <- .frv(mdl$fam)
   fs <- c("binomial", "gaussian", "poisson", "laplace", "quantile",
-          "adaboost")
+          "adaboost", "multinom")
   if (!is.character(fm) || length(fm) != 1L || !fm %in% fs) {
     .ckstop(fn, "`mdl$fam` must be one of %s",
             paste0("\"", fs, "\"", collapse = ", "))
   }
   m$fam <- fm
-  m$lev <- .lrlev(mdl, fn, if (fm %in% fs[c(1L, 6L)]) "two" else "none")
-  m$f0 <- .lrdbl(mdl, "f0", 1L, fn)
+  mn <- fm == "multinom"
+  m$lev <- .lrlev(mdl, fn, if (fm %in% fs[c(1L, 6L)]) "two" else if (mn)
+    "some" else "none")
+  K <- if (mn) length(m$lev) else 1L
+  if (mn && K < 2L) .ckstop(fn, "`mdl$lev` must name at least two classes")
+  m$f0 <- .lrdbl(mdl, "f0", K, fn)
   im <- .Machine$integer.max
   off <- .frint(mdl, "off", 0, im, fn)
   B <- length(off) - 1L
-  nt <- .frint(mdl, "ntree", 0, max(B, 0L), fn)
+  # several classes: K sequences of B / K trees, class by class
+  if (B %% K != 0L) {
+    .ckstop(fn, "`mdl$off` must hold %d sequences of trees, one per class", K)
+  }
+  nt <- .frint(mdl, "ntree", 0, max(B %/% K, 0L), fn)
   if (length(nt) != 1L) .ckstop(fn, "`mdl$ntree` must be one whole number")
   m$ntree <- nt
   var <- .frint(mdl, "var", -1, m$p - 1, fn)

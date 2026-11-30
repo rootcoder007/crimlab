@@ -192,7 +192,8 @@
 #'   start \eqn{F_k = \log \hat\pi_k}{F_k = log pi_k}, the loss
 #'   \eqn{-\log p_{y}}{-log p_y}; `fit` and the `"link"` forecasts are then
 #'   matrices of the \eqn{F_k}{F_k}, `"response"` of the probabilities,
-#'   `"class"` the largest. Its kept model is not read by [lrprd()] yet).
+#'   `"class"` the largest; its kept model holds the \eqn{K}{K} tree
+#'   sequences one after another, for [lrprd()]).
 #' @param alpha For `"quantile"`, the quantile: one number strictly
 #'   between 0 and 1.
 #' @param w Case weights: `NULL` for 1, or one number per row, none
@@ -501,7 +502,7 @@ plot.sgbst <- function(x, ...) {
   m <- object$mdl
   lev <- object$lev
   K <- length(lev)
-  T <- as.integer(m$ntree)
+  T <- (length(m$off) - 1L) %/% K
   F <- vapply(seq_len(K), function(k) {
     .Call(C_clab_r_sgbsp, newx, object$xi$ncat, object$f0[k],
           as.integer(ntree), as.integer(m$off[(k - 1L) * T + seq_len(T)]),
