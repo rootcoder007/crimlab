@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Learners and risk tools of crimlab 0.1.0 (work package 2): cnfprd()."""
+"""Learners and risk tools of crimlab 0.1.0 (work package 2)."""
 
 from typing import Any
 
@@ -39,3 +39,30 @@ def cnfprd(pcal: Any, ycal: Any, pnew: Any, level: Any = 0.9, grp: Any = None, n
     """
     return jcall("cnfprd", pcal=pcal, ycal=ycal, pnew=pnew, level=level, grp=grp, newgrp=newgrp, fold=fold,
                  bycls=bycls, ynew=ynew, lev=lev)
+
+
+def rcalib(score: Any, y: Any, newscore: Any = None, method: Any = "platt", link: Any = "logit", w: Any = None,
+           ynew: Any = None) -> Any:
+    r"""Recalibrate a risk score: logistic (Platt), isotonic or beta.
+
+    The arguments and the result are those of R's ``rcalib()`` (see its
+    help page).
+
+    Notes
+    -----
+    Platt: :math:`\hat g(s) = 1 / (1 + \exp\{-(a + b\,h(s))\})` with
+    :math:`h` the logit or the identity; beta:
+    :math:`\hat g(s) = 1 / (1 + \exp\{-(c + a \log s - b \log(1 - s))\})`
+    with a term of negative coefficient dropped and the model refitted
+    (Kull et al. 2017); both by weighted maximum likelihood. Isotonic: pool
+    adjacent violators over the distinct scores, a step function at new
+    scores. Brier score, log loss and the calibration intercept and slope
+    (logistic regression of :math:`y` on :math:`\operatorname{logit} p`)
+    before and after.
+
+    Examples
+    --------
+    >>> rcalib(score=[0.1, 0.2, 0.3, 0.4, 0.5, 0.6], y=[0, 1, 0, 0, 1, 1], method="isotonic")["knots"]["n"]
+    [1, 3, 2]
+    """
+    return jcall("rcalib", score=score, y=y, newscore=newscore, method=method, link=link, w=w, ynew=ynew)
