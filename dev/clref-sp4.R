@@ -36,3 +36,7 @@ ok("grfsim", x = c(0, 1, 0, 1, 0.5), y = c(0, 0, 1, 1, 0.2), v = c(1, 2, 2, 3, 1
    psill = 1, range = 1, nsim = 3, seed = 5)
 bad("grfsim", x = c(0, 1, 0, 1), y = c(0, 0, 1, 1), v = c(1, 2, 2, 3), ax = 0.5,
     ay = 0.5, model = "exponential", nugget = 0, psill = 1, range = 1, krig = "simple")
+ok("mgwreg", y = c(1, 2, 3, 2, 4, 3, 5, 4, 6, 5),
+   x = cbind(1, c(0, 1, 2, 1, 3, 2, 4, 3, 5, 4)), u = 0:9,
+   v = c(0, 1, 0, 1, 0, 1, 0, 1, 0, 1), bw = c(10, 6))
+bad("mgwreg", y = 1:4, x = cbind(1, 1:4), u = 1:4, v = 1:4)
