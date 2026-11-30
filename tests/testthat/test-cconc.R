@@ -202,6 +202,10 @@ test_that("hilltl() matches the estimators written out", {
   ap <- hilltl(k, xmin = 2, approx = TRUE)
   tk <- k[k >= 2]
   expect_equal(ap$alpha, 1 + length(tk) / sum(log(tk / 1.5)), tolerance = 1e-14)
+  # ks: the continuous law at u + 1/2 against the empirical function
+  u <- sort(unique(tk))
+  pu <- 1 - ((u + 0.5) / 1.5)^(1 - ap$alpha)
+  expect_equal(ap$ks, max(abs(ecdf(tk)(u) - pu)), tolerance = 1e-12)
 })
 
 test_that("the discrete estimate maximises the zeta likelihood", {
