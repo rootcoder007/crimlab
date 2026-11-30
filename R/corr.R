@@ -100,7 +100,7 @@ incap <- function(lam, q, s, share = NULL) {
 #' @param t0 The career age at which the sentence starts: a whole number
 #'   from 0, with `t0 + s` at most `length(lam) - 1`.
 #' @param s The sentence in periods: a whole number from 1.
-#' @param r The replacement share: one number from 0 to 1.
+#' @param r The replacement share: one number from 0 to 1. Default `0`.
 #' @return A named numeric vector: `prev` (crimes prevented), `net` (net of
 #'   replacement), `upper` (`s * lam` at age `t0`), `lower` (`s * lam` at age
 #'   `t0 + s`) and `later` (crimes prevented by the same sentence from age

@@ -151,8 +151,9 @@ drftks <- function(x, y) {
 #'
 #' @param bins The number of quantile bins of the reference, one whole
 #'   number from 2 to 1,000,000; fewer are used when quantiles tie.
+#'   Default `10`.
 #' @param eps The floor of an empty bin in the index, in (0, 1). It is part
-#'   of the statistic: compare runs at one `eps`.
+#'   of the statistic: compare runs at one `eps`. Default `1e-6`.
 #' @return A named numeric vector of class `drftpsi`: `psi` and `jsdiv`,
 #'   with the inputs in the attribute `lakner`.
 #' @references
@@ -323,7 +324,7 @@ drftchisq <- function(obs, expd) {
 #' @param x,y Factors or text (or named count vectors): the reference and
 #'   the new sample.
 #' @param seed The seed of the Monte Carlo branch, one whole number from
-#'   -2147483647 to 2147483647.
+#'   -2147483647 to 2147483647. Default `1`.
 #' @return A named numeric vector of class `drfthomog`: `statistic`, `df`,
 #'   `p_value` and `logpvalue`, with the attribute `method` and the inputs
 #'   in the attribute `lakner`.

@@ -65,19 +65,20 @@
 #'   (rounded to whole numbers when the values are expanded).
 #' @param rule Where in a band its value sits: `"midpoint"`, `"lower"`,
 #'   `"upper"` or `"geometric"` (the midpoint where the lower end is 0).
+#'   Default `"midpoint"`.
 #' @param cap `NULL`, or the end assumed for an open top band.
 #' @param fac Without `cap`, the open top band ends at `fac` times its
-#'   start: one positive number.
+#'   start: one positive number. Default `2`.
 #' @param floor `NULL`, or the start assumed for an open bottom band.
-#' @param clsup `TRUE` when `"60+"` includes 60.
+#' @param clsup `TRUE` when `"60+"` includes 60. Default `TRUE`.
 #' @param intsca `TRUE` when the bands hold whole numbers, so that `"over
-#'   60"` starts at 61 and `"under 10"` ends at 9.
+#'   60"` starts at 61 and `"under 10"` ends at 9. Default `TRUE`.
 #' @param caps `NULL`, or the caps at which to recompute `stat` (by
 #'   default 12 caps from 1.05 to 20 times the open band's start).
 #' @param stat `NULL`, or a function of the expanded values giving one
 #'   number (with `cnts`, and an open top band).
 #' @param drop `TRUE` to leave out the units of bands that cannot be read;
-#'   otherwise they are an error.
+#'   otherwise they are an error. Default `FALSE`.
 #' @return An object of class `bandx`, a list: `bands`, a data frame
 #'   (`label`, `lower`, `upper`, `openlo`, `openup`, `value`, `lo`, `hi` the
 #'   ends used); `vals`, the expanded values (with `cnts`); `sens` (with
@@ -196,7 +197,7 @@ bandx <- function(
 #' @param x The published cells: numbers from 0, or text holding numbers
 #'   (with thousands separators), `"<k"` and suppression markers.
 #' @param rnd `NULL`, or the rounding base: one number above 0.
-#' @param kind `"nearest"` or `"random"` rounding.
+#' @param kind `"nearest"` or `"random"` rounding. Default `"nearest"`.
 #' @param suplim `NULL`, or the suppression limit of the cells marked as
 #'   suppressed without one.
 #' @param supmar The text markers of a suppressed cell.
@@ -323,15 +324,16 @@ pbbnd <- function(
 #' @param prd The period of each row: numbers (a year, a month index); the
 #'   earlier period is `prd - lag`.
 #' @param by `NULL`, or the group of each row: labels.
-#' @param lag How many periods back: one positive number.
-#' @param units `"count"`, `"continuous"` or `"percent"`.
+#' @param lag How many periods back: one positive number. Default `1`.
+#' @param units `"count"`, `"continuous"` or `"percent"`. Default `"count"`.
 #' @param minbase Changes from an earlier value below this are flagged: one
-#'   number from 0.
+#'   number from 0. Default `0`.
 #' @inheritParams dktflw
 #' @param rnd `NULL`, or the rounding base of the counts.
 #' @inheritParams jmono
 #' @inheritParams pbbnd
 #' @param alpha The level at which `signif` marks an adjusted p-value.
+#'   Default `0.05`.
 #' @return A data frame of class `yoypx` with one row per group and period
 #'   (in that order): `group` (with `by`), `prd`, `value`, `prev`,
 #'   `change`, `pctchg` (`ppchg` for percentages), `flag`; for counts also

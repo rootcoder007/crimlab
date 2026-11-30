@@ -86,18 +86,19 @@
 #'
 #' @param ref,cur The reference and the current table: data frames. Only
 #'   the columns named in both are compared.
-#' @param alpha The level of each column's test, in (0, 1).
+#' @param alpha The level of each column's test, in (0, 1). Default `0.01`.
 #' @param psithr The population stability index above which a numeric
 #'   column is flagged; 0.25 is the conventional "material shift".
+#'   Default `0.25`.
 #' @param psiminn The fewest values each sample needs for `psithr` to
-#'   count.
+#'   count. Default `100`.
 #' @inheritParams drftpsi
 #' @param seed The seed of the Monte Carlo p-value [drfthomog()] uses for
 #'   small expected counts, and in `drftcal()` of the random splits too
 #'   (there a whole number from 0: [cunif()] draws a seed for each split
 #'   from it, and a split takes the rows of the smaller half of the
 #'   uniforms drawn at its seed, so a seed gives the same splits in every
-#'   language of the package).
+#'   language of the package). Default `1`.
 #' @return `drfttab()` an object of class `drfttab`, a data frame with a
 #'   row per shared column: `column`, `type` (`"numeric"` or `"label"`),
 #'   `test`, `statistic`, `p`, `psi` (`NA` for a label column), `nref`,
@@ -176,7 +177,7 @@ drfttab <- function(
 
 #' @rdname drfttab
 #' @param data One table, known not to have drifted (one release).
-#' @param n The number of random half-splits, from 1 to 1,000,000.
+#' @param n The number of random half-splits, from 1 to 1,000,000. Default `50`.
 #' @export
 drftcal <- function(
   data,

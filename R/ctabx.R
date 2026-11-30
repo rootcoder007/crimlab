@@ -72,7 +72,7 @@
 #' @param correct `TRUE` for the continuity correction of a 2 x 2
 #'   chi-square, as [stats::chisq.test()]'s default; `FALSE` (here the
 #'   default) for Pearson's statistic.
-#' @param exact `TRUE` for Fisher's exact test.
+#' @param exact `TRUE` for Fisher's exact test. Default `FALSE`.
 #' @inheritParams cntreg
 #' @return An object of class `ctabx`, a list: `tab`, the table (all labels);
 #'   `expd` and `res`, the expected counts and Pearson residuals of the

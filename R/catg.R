@@ -369,7 +369,7 @@ vrfrcd <- function(orig, recd, decl) {
 #' @param x The recoded labels.
 #' @param pub The published counts, a named numeric vector (label = count).
 #' @param tol The largest difference counted as agreement, one number from
-#'   0.
+#'   0. Default `0`.
 #' @param strict `TRUE` (default) stops at a failure; `FALSE` returns it.
 #' @return A list of class `vrfmrg` (invisibly when the counts agree):
 #'   `counts`, `published`, `ok`, `permutation` (the labels that would fit,

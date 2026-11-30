@@ -116,6 +116,9 @@ crsev <- function(
 #' The composite ranks units against one another in this set; it has no
 #' unit, and adding or removing a unit changes every value.
 #'
+#' Errors: `x` below 0; `unit` with fewer than two units; `cat` not one
+#' label per row; `w` below 0, or unnamed and not one per category.
+#'
 #' @section Setting and notation:
 #' Units \eqn{u = 1, \dots, m}{u = 1, ..., m}, categories \eqn{c}{c},
 #' counts \eqn{x_{uc}}{x_uc} (summed over rows, 0 when absent), weights
@@ -132,9 +135,6 @@ crsev <- function(
 #' excess in a common one; with skewed counts a single extreme unit
 #' dominates the standard deviation. Counts are not divided by population
 #' here: give rates for units of different sizes.
-#'
-#' Errors: `x` below 0; `unit` with fewer than two units; `cat` not one
-#' label per row; `w` below 0, or unnamed and not one per category.
 #'
 #' @inheritParams crsev
 #' @param unit The unit of each row: labels, at least two units.
