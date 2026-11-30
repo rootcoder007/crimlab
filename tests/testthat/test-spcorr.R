@@ -14,6 +14,13 @@ sc_band <- function(p, lo, hi, first) {
   w * 1
 }
 
+# a weight matrix as the list spwt() returns (gearc() takes no matrix)
+sc_wl <- function(w) {
+  k <- which(t(w) != 0, arr.ind = TRUE)
+  list(n = nrow(w), i = k[, 2], j = k[, 1], d = rep(NA_real_, nrow(k)),
+       w = t(w)[k])
+}
+
 test_that("spcorr: Moran, Geary, G by band equal their definitions", {
   s <- sc_pts()
   br <- c(0, 0.2, 0.45, 0.9, 1.5)
@@ -37,8 +44,8 @@ test_that("spcorr: Moran, Geary, G by band equal their definitions", {
       expect_equal(r$tab$e[k], ee, tolerance = 1e-12)
       zr <- switch(st,
         moran = gmoran(v, w)$zr,
-        geary = gearc(v, w)[["zr"]],
-        getis = gorg(v, w)[["z"]])
+        geary = gearc(v, sc_wl(w))[["zr"]],
+        getis = gorg(v, sc_wl(w))[["z"]])
       expect_equal(r$tab$z[k], zr, tolerance = 1e-10)
     }
     expect_true(all(is.na(r$tab$pperm)))
