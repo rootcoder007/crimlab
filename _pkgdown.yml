@@ -15,16 +15,21 @@ articles:
       - crimlab
       - disparities-and-checks
       - forensics
+      - forensic-statistics
       - eyewitness-and-toxicology
       - policing-and-deterrence
+      - queues-and-staffing
+      - road-safety
       - corrections-and-custody
       - placement-and-alerts
       - courts-and-life-course
       - networks
       - spatial-geometry
       - spatial-crime-analysis
+      - crimestat-methods
       - geostatistics-and-epidemiology
       - risk-tools
+      - risk-forecasts
       - counts-rates-and-tables
       - change-tables-and-drift
       - describing-a-table
@@ -38,6 +43,7 @@ articles:
       - exposure-and-crime
       - environmental-crime-and-rescue
       - scaling
+      - mds-configurations
       - oversight-reports
       - plots-and-proofs
 
@@ -308,6 +314,10 @@ reference:
       - plotcal
       - plotevgrid
       - plotcoh
+      - plotmds
+      - erlcycp
+      - opsplot
+      - frplot
   - title: Checks
     desc: Which labelling of a table reproduces a reported contrast, an
       audit of categorical inputs, and rules a table must satisfy, declared
@@ -1030,6 +1040,19 @@ reference:
       - udscl
       - vecunf
       - webip
+      - plot.smxcmp
+      - plot.smxtnl
+      - plot.smxtun
+      - plot.smxloc
+      - print.smxsim
+      - print.smxlsm
+      - plot.srf3d
+      - plot.shpfit
+      - plot.shpnr
+      - plot.losord
+      - plot.losgeo
+      - plot.lossim
+      - plot.losjnt
   - title: Counts over time and across categories
     desc: General methods for counts over time and across categories, usable
       on the data of any agency - ARIMA and seasonal ARIMA forecasts, the

@@ -6,6 +6,7 @@
 #' under it, and count how often the pseudo-observations fall within a
 #' tolerance of the observed summary under each proposition (Neumann,
 #' Hendricks and Ausdemore 2021, sec. 13.4.3, eq. 13.13 and Algorithm 1).
+#' \if{latex}{\out{\global\emergencystretch=8em}}
 #'
 #' @section Setting and notation:
 #' Two propositions \eqn{H_0}{H0} and \eqn{H_1}{H1} (for fingerprints, the

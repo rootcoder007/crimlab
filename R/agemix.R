@@ -14,7 +14,6 @@
 #' types of their curves at the two ages, which `cov` gives for every pair
 #' of ages. With a panel of individuals observed at two ages, the observed
 #' covariance and its permutation test say whether one type is enough.
-#' \if{latex}{\out{\global\emergencystretch=8em}}
 #' See `proof("agemix")`.
 #'
 #' With \eqn{f_k(a)} the curve of type \eqn{k} at age \eqn{a} and
