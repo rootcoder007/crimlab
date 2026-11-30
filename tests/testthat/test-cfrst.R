@@ -1,6 +1,6 @@
 # cfrst(): honesty across folds and within trees, the estimate and the
 # little-bag variance recomputed in R from the stored forest by the
-# formulas of the help, the AIPW scores, 'grf' where installed, the
+# formulas of the help, the AIPW scores, grf's values (ref/cfrst.txt), the
 # refusals.
 
 # The forest of one fold as cfrst() grows it, for the checks below.
@@ -187,16 +187,16 @@ test_that("cfrst: nuisance forests, scores and R's random state", {
 })
 
 test_that("cfrst: grf", {
-  skip_if_not_installed("grf")
   z <- cfdat(1500, seed = 11)
+  # the predictions and average effect of a causal_forest() of grf (600
+  # trees, seed 1), stored in ref/cfrst.txt by dev/ref/cfrst.R
+  cf <- refget("cfrst")
+  expect_equal(c(sum(z$x), sum(z$y)), cf$inp, tolerance = 1e-12,
+               info = "inputs changed")
   fo <- rep(1:5, length.out = 1500)
   r <- cfrst(z$y, z$d, z$x, fo, ntree = 300)
-  cf <- grf::causal_forest(z$x, z$y, z$d, num.trees = 600, seed = 1,
-                           num.threads = 1)
-  pg <- predict(cf)$predictions
-  expect_gt(cor(r$tau, pg), 0.9)
-  ag <- grf::average_treatment_effect(cf)
-  expect_lt(abs(r$ate$est - ag[["estimate"]]), 3 * ag[["std.err"]])
+  expect_gt(cor(r$tau, cf$tau), 0.9)
+  expect_lt(abs(r$ate$est - cf$ate[1]), 3 * cf$ate[2])
 })
 
 test_that("cfrst: refusals", {

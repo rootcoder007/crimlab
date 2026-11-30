@@ -263,3 +263,15 @@ lrncart,fac/inp,equal,1e-12,test-lrncart.R
 lrncart,fac,equal,1e-10,test-lrncart.R
 lrncart,fac/p3,equal,1e-12,test-lrncart.R
 lrncart,fac/pr,equal,1e-12,test-lrncart.R
+catcal,inp,equal,1e-12,test-catcal.R
+catcal,fit,report,0,test-catcal.R
+catcal,tc,equal,1e-9,test-catcal.R
+catcal,bl,equal,1e-9,test-catcal.R
+cfrst,inp,equal,1e-12,test-cfrst.R
+cfrst,tau,report,0,test-cfrst.R
+cfrst,ate,report,0,test-cfrst.R
+ratetc,inp,equal,1e-12,test-ratetc.R
+ratetc,AUTOC,equal,1e-10,test-ratetc.R
+ratetc,QINI,equal,1e-10,test-ratetc.R
+ratetc,toc,equal,1e-10,test-ratetc.R
+ratetc,round,equal,1e-10,test-ratetc.R

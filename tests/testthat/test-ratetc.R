@@ -1,5 +1,5 @@
 # ratetc(): the TOC, AUTOC and Qini of six scores by hand, the
-# definitions written out, ties, grf's fit where installed, the
+# definitions written out, ties, grf's fit (ref/ratetc.txt), the
 # half-sample standard error against its definition, and the refusals.
 
 test_that("ratetc: six scores by hand", {
@@ -81,20 +81,19 @@ test_that("ratetc: scores from nuisances, bootstrap, grf", {
     dev.off()
   })
   expect_output(print(r), "ratetc: rank-weighted average treatment")
-  skip_if_not_installed("grf")
-  for (tg in c("AUTOC", "QINI")) {
-    set.seed(2)
-    f <- grf::rank_average_treatment_effect.fit(g, x, target = tg)
-    k <- if (tg == "AUTOC") 1 else 2
-    expect_equal(r$est$est[k], f$estimate, tolerance = 1e-10)
-    expect_lt(abs(r$est$se[k] / f$std.err - 1), 0.3)
-    if (k == 1) {
-      expect_equal(r$toc$est, f$TOC$estimate, tolerance = 1e-10)
-    }
+  # rank_average_treatment_effect.fit() of grf (estimate and bootstrap
+  # error), stored in ref/ratetc.txt by dev/ref/ratetc.R
+  f <- refget("ratetc")
+  expect_equal(c(sum(x), sum(g)), f$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  for (k in 1:2) {
+    e <- f[[c("AUTOC", "QINI")[k]]]
+    expect_equal(r$est$est[k], e[1], tolerance = 1e-10)
+    expect_lt(abs(r$est$se[k] / e[2] - 1), 0.3)
   }
+  expect_equal(r$toc$est, f$toc, tolerance = 1e-10)
   xt <- round(x, 1)
-  f <- grf::rank_average_treatment_effect.fit(g, xt)
-  expect_equal(ratetc(xt, score = g, nboot = 0)$est$est[1], f$estimate,
+  expect_equal(ratetc(xt, score = g, nboot = 0)$est$est[1], f$round,
                tolerance = 1e-10)
 })
 

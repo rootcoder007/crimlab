@@ -1,6 +1,6 @@
 # blproj(): coefficients and the HC3 covariance against a hand
 # computation on three rows and the formula written out, lm() and
-# 'sandwich' where installed, recovery of a known linear effect, and the
+# sandwich's HC3 (stored), recovery of a known linear effect, and the
 # refusals.
 
 test_that("blproj: three rows by hand", {
