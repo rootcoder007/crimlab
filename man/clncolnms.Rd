@@ -40,10 +40,10 @@ right after reading an open-data file, so the rest of the script can refer
 to columns without backticks.
 }
 \details{
-Open-data extracts arrive with names like \code{"Total Population
-(2021)"} and \code{"\% change"}, which need backticks everywhere and break
-silently when a re-release renames \code{"% change"} to \code{"%
-Change"} or adds a trailing space. Normalising once at ingestion makes the
+Open-data extracts arrive with names like \code{"Total Population (2021)"}
+and \code{"\% change"}, which need backticks everywhere and break silently
+when a re-release renames \code{"\% change"} to \code{"\% Change"} or adds a
+trailing space. Normalising once at ingestion makes the
 schema stable against that.
 
 The steps, in order: transliterate to ASCII with \code{\link[=toascii]{toascii()}}, which
