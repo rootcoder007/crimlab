@@ -149,7 +149,10 @@ bool curve(const qds::Cfg &c, const qds::Out &o, Node &cv, std::string &err) {
   for (int x : c.s) smx = std::max(smx, x);
   const double mu = 1 / c.svc.m, th = c.pat.k == 0 ? 1 / c.pat.m : 0;
   const int N = cyq::topn(c.r, mu, std::min(smx, 1000000));
-  if (N > 200000) return true;  // note: no exact curve past 2e5 states
+  // note: no exact curve when the Runge-Kutta work (steps of the cycle
+  // times states) passes 1e7 (some seconds), as for a large staff
+  const double rmax = c.r.top() + smx * mu + N * th;
+  if (N > 200000 || c.r.T * rmax * (N + 1.0) > 1e7) return true;
   const cyq::Ev e = cyq::eval(c.r, mu, th, c.s, n, N, false);
   if (e.cyc < 0) {
     err = "";

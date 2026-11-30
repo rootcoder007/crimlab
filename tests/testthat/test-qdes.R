@@ -72,11 +72,13 @@ test_that("M_t/M/s_t: simulation agrees with the exact evaluation", {
 })
 
 test_that("ISA: simulated and exact algorithms agree (exponential)", {
+  # 200 replications: with fewer the estimation noise of the 0.2 tail
+  # moves the staffing by more than one server between iterations
   a <- list(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 1, nrec = 96,
             nint = 48)
   x <- do.call(erlisa, a)
   s <- do.call(erlisa, c(a, list(eval = "sim", rel = "pre",
-                                 nrep = nr(40), level = 0.99, seed = 5)))
+                                 nrep = nr(200), level = 0.99, seed = 5)))
   expect_true(x$conv)
   expect_true(s$conv)
   # the simulation estimate covers the exact value of its own staffing
@@ -95,9 +97,9 @@ test_that("ISA: simulated and exact algorithms agree (exponential)", {
 test_that("ISA with lognormal service runs and meets the target", {
   s <- erlisa(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 1, nrec = 48,
               nint = 24, eval = "sim", svc = list(d = "lnorm", cv2 = 3),
-              nrep = nr(20), seed = 7)
+              nrep = nr(200), seed = 7)
   expect_true(s$conv)
-  expect_true(is.nan(s$avgx))
+  expect_true(is.na(s$avgx))
   expect_lte(s$pmax, 0.35)
   expect_equal(s$simcfg$svc$d, "lnorm")
   expect_equal(s$simcfg$svc$cv2, 3)
