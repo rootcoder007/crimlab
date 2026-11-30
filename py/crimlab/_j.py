@@ -32578,6 +32578,7 @@ def smacf(
     sign(z_is - z_js) |z_is - z_js|^(p-1) / d_ij^(p-1) (De Leeuw and Heiser 1980;
     Groenen, Mathar and Heiser 1995); the best of nstart normal starts from seed;
     extra parts p, C, lackfit, lackcon, starts, nlocal, nexp.
+    p > 2 and the dominance metric are refused: the bound used holds for p <= 2.
 
     .. rdoc begin
 

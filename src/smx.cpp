@@ -254,7 +254,13 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   if (!getm(a, "D", D, err) || !smx::square(D, "D", err) || !geti(a, "ndim", nd, err, 1) ||
       !geti(a, "maxit", mi, err, 1) || !getd(a, "tol", tol, err, 0, HUGE_VAL) || !getm(a, "w", W, err, false, true) ||
       !getm(a, "init", X0, err, false, true) || !getm(a, "cons", E, err, false, true) ||
-      !geti(a, "nstart", ns, err, 1) || !getd(a, "p", p, err, 1, 2) || !geti(a, "seed", seed, err, -2147483647)) {
+      !geti(a, "nstart", ns, err, 1) || !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "seed", seed, err, -2147483647)) {
+    return false;
+  }
+  if (p > 2) {
+    // note: Borg and Groenen (2005) give the majorisation for 1 <= p <= 2
+    // only and cite Groenen, Heiser and Meulman (1999) for p > 2.
+    err = "`p` above 2 (and the dominance metric, p -> Inf) is not supported: the majorisation used holds for 1 <= p <= 2.";
     return false;
   }
   const int n = D.r;
