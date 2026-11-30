@@ -71,8 +71,9 @@ test_that("shprep inverts a bright background and filters", {
   k <- dnorm(-3:3, sd = s)
   k <- k / sum(k)
   pad <- function(v) c(rep(v[1], 3), v, rep(v[length(v)], 3))
-  sm <- function(v) vapply(seq_along(v), function(i) sum(k * pad(v)[i + 0:6]),
-                           0)
+  sm <- function(v) {
+    vapply(seq_along(v), function(i) sum(k * pad(v)[i + 0:6]), 0)
+  }
   J <- 1 - I
   ref <- t(apply(apply(J, 2, sm), 1, sm))
   g <- shprep(I, mthd = "none", sig = s)

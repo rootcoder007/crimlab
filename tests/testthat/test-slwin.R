@@ -32,8 +32,9 @@ test_that("slwin EB measures follow their formulas", {
   r <- slwin(x, 0, 1, win = 0.2, step = 0.1, spf = 5, k = 0.4)
   t <- r$tab
   p <- 5 * (t$hi - t$lo)
-  n <- vapply(seq_len(nrow(t)), function(i)
-    sum(x >= t$lo[i] & x <= t$hi[i]), 1)
+  n <- vapply(seq_len(nrow(t)), function(i) {
+    sum(x >= t$lo[i] & x <= t$hi[i])
+  }, 1)
   v <- 1 / (1 + 0.4 * p)
   e <- v * p + (1 - v) * n
   expect_equal(t$eb, e, tolerance = 1e-12)

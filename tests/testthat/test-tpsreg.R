@@ -13,8 +13,9 @@ tpsdense <- function(x, y, lam, z = NULL) {
   list(fit = drop(y - lam * s[1:n]), d = s[1:n], a = s[n + 1:3],
        df = n - lam * sum(diag(H)),
        pred = if (!is.null(z)) {
-         apply(z, 1, function(p) sum(s[1:n] * eta(colSums((t(x) - p)^2))) +
-                 sum(s[n + 1:3] * c(1, p)))
+         apply(z, 1, function(p) {
+           sum(s[1:n] * eta(colSums((t(x) - p)^2))) + sum(s[n + 1:3] * c(1, p))
+         })
        })
 }
 

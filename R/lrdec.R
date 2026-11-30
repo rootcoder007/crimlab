@@ -69,7 +69,8 @@
 #'   of a false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
 #'   alpha* < 1}.
 #' @return A list of class `lrdec` (plot method: expected utilities
-#'   against the posterior, [plot.lrdec()]): `tab`, a data frame with one row per ratio: `lr`,
+#'   against the posterior, [plot.lrdec()]): `tab`, a data frame with one row
+#'   per ratio: `lr`,
 #'   `prior`, `post`, `eu1`, `eu2`, `eu3` (expected utilities of
 #'   identification, inconclusive, exclusion) and `dec` (`"id"`, `"inc"`,
 #'   `"excl"`), and, with `rl`, `lrmin` and `act` (`TRUE` where

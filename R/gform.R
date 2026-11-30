@@ -303,8 +303,9 @@ print.gform <- function(x, ...) {
 
 #' least squares
 #' @noRd
-.gfls <- function(m, y, stp) .gfsol(crossprod(m), crossprod(m, y),
-                                    colnames(m), stp)
+.gfls <- function(m, y, stp) {
+  .gfsol(crossprod(m), crossprod(m, y), colnames(m), stp)
+}
 
 #' logistic regression by Newton-Raphson from 0
 #' @noRd

@@ -15,7 +15,8 @@
 #'   axes), points labelled by the row names of `D` or 1 to n.
 #' * `"shepard"`: the Shepard diagram (Borg and Groenen 2005, section
 #'   3.3): each pair \eqn{i < j} at (\eqn{\delta_{ij}}{delta_ij},
-#'   \eqn{d_{ij}}{d_ij}), with the d-hats as the line: \eqn{\hat d = \delta}{dhat
+#'   \eqn{d_{ij}}{d_ij}), with the d-hats as the line: \eqn{\hat d =
+#'   \delta}{dhat
 #'   = delta} for metric fits, the monotone (pool-adjacent-violators)
 #'   regression of \eqn{d} on \eqn{\delta}{delta} as a step line for
 #'   `nmdsf`.
@@ -252,7 +253,7 @@ NULL
   invisible(d)
 }
 
-# ---- MDS fits -----------------------------------------------------------------
+# ---- MDS fits ----------------------------------------------------------------
 
 #' @rdname plotmds
 #' @export
@@ -281,7 +282,7 @@ plot.nmdsf <- function(x, which = "config", D = NULL, dims = 1:2, kmax = 5,
   .mdsplot(x, which, D, dims, kmax, labels, main, col, pal, ...)
 }
 
-# ---- Procrustes, three-way -----------------------------------------------------
+# ---- Procrustes, three-way ---------------------------------------------------
 
 #' @rdname plotmds
 #' @export
@@ -374,7 +375,7 @@ plot.gproc <- function(x, dims = 1:2, labels = NULL, ..., main = NULL,
                        y = as.vector(fm[, b, ]), stringsAsFactors = FALSE))
 }
 
-# ---- bootstrap ------------------------------------------------------------------
+# ---- bootstrap ---------------------------------------------------------------
 
 #' @rdname plotmds
 #' @export
@@ -443,7 +444,7 @@ plot.mdsbt <- function(x, dims = 1:2, reps = FALSE, labels = NULL, ...,
                        stringsAsFactors = FALSE))
 }
 
-# ---- biplots and others ---------------------------------------------------------
+# ---- biplots and others ------------------------------------------------------
 
 #' two sets of points (rows filled, columns open) and optional arrows
 #' @noRd

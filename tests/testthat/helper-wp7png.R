@@ -18,8 +18,9 @@ wp7crc <- function(r) {
   as.raw(c(v %/% 2^24, (v %/% 2^16) %% 256, (v %/% 256) %% 256, v %% 256))
 }
 
-wp7be <- function(v) as.raw(c(v %/% 2^24, (v %/% 2^16) %% 256,
-                             (v %/% 256) %% 256, v %% 256))
+wp7be <- function(v) {
+  as.raw(c(v %/% 2^24, (v %/% 2^16) %% 256, (v %/% 256) %% 256, v %% 256))
+}
 
 wp7adler <- function(r) {
   a <- 1

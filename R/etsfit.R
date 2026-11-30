@@ -154,8 +154,9 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
     .ckstop(fn, paste("no model fits: a multiplicative part needs `y` > 0",
                       "and a season needs `per` > 1 and 2 * `per` values"))
   }
-  fits <- lapply(seq_len(nrow(cand)), function(i)
-    .etsfit1(y, per, cand$e[i], cand$t[i], cand$d[i], cand$s[i]))
+  fits <- lapply(seq_len(nrow(cand)), function(i) {
+    .etsfit1(y, per, cand$e[i], cand$t[i], cand$d[i], cand$s[i])
+  })
   tab <- data.frame(model = vapply(fits, `[[`, "", "model"),
                     loglik = vapply(fits, `[[`, 0, "loglik"),
                     aic = vapply(fits, `[[`, 0, "aic"),
@@ -260,12 +261,20 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
   lg <- function(v) 1 / (1 + exp(-v))
   unp <- function(z) {
     a <- lg(z[1])
-    i <- 1
-    bt <- if (t != "N") { i <- i + 1; a * lg(z[i]) } else NA_real_
-    g <- if (s != "N") { i <- i + 1; (1 - a) * lg(z[i]) } else NA_real_
-    ph <- if (d) { i <- i + 1; 0.8 + 0.18 * lg(z[i]) } else
-      if (t != "N") 1 else NA_real_
-    i <- i + 1
+    # the free parameters after alpha: beta, gamma, phi as the model has them
+    ib <- 1 + (t != "N")
+    ig <- ib + (s != "N")
+    ip <- ig + d
+    bt <- if (t != "N") a * lg(z[ib]) else NA_real_
+    g <- if (s != "N") (1 - a) * lg(z[ig]) else NA_real_
+    ph <- if (d) {
+      0.8 + 0.18 * lg(z[ip])
+    } else if (t != "N") {
+      1
+    } else {
+      NA_real_
+    }
+    i <- ip + 1
     list(p = c(a, bt, g, ph), l0 = z[i] * sc,
          b0 = if (t != "N") z[i + 1] * sc else 0)
   }

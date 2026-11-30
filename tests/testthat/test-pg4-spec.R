@@ -223,12 +223,14 @@ test_that("mvtll() and one mvtem() step are those of its help", {
     r <- v - m
     -0.5 * (2 * log(2 * pi) + log(det(sg)) + sum(r * solve(sg, r)))
   }
-  lk <- sapply(1:2, function(k) sapply(1:10, function(i) {
-    sum(sapply(1:4, function(t) {
-      v <- y[i, t, ]
-      if (anyNA(v)) 0 else dn(v, drop(t(b[, , k]) %*% x[t, ]), s[, , k])
-    }))
-  }))
+  lk <- sapply(1:2, function(k) {
+    sapply(1:10, function(i) {
+      sum(sapply(1:4, function(t) {
+        v <- y[i, t, ]
+        if (anyNA(v)) 0 else dn(v, drop(t(b[, , k]) %*% x[t, ]), s[, , k])
+      }))
+    })
+  })
   a <- sweep(exp(lk), 2, pr, "*")
   r <- mvtll(y, x, b, s, pr)
   expect_equal(r$ll, sum(log(rowSums(a))), tolerance = 1e-12)

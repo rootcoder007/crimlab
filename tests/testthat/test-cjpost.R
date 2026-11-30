@@ -34,8 +34,10 @@ test_that("cjpost gamma-Poisson matches sec. 3.2.2", {
   expect_equal(r$thr$pthr, stats::pgamma(4, 25, 5, lower.tail = FALSE),
                tolerance = 1e-14)
   # P[x deaths] = b^a Gamma(a + x) / (x! Gamma(a) (b + 1)^(a + x))
-  px <- function(k) exp(16 * log(4) + lgamma(16 + k) - lfactorial(k) -
-                          lgamma(16) - (16 + k) * log(5))
+  px <- function(k) {
+    exp(16 * log(4) + lgamma(16 + k) - lfactorial(k) - lgamma(16) -
+          (16 + k) * log(5))
+  }
   expect_equal(r$tab$ptail, 1 - sum(px(0:8)), tolerance = 1e-12)
   expect_equal(cjpost(0, 2, "pois")$tab$ptail, 1)
 })

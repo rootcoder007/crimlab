@@ -50,8 +50,9 @@ test_that("ousim(), fpdens() and lvfit() fits are those of their help", {
   cnt <- c(30, 34, 29, 40, 45, 38, 33, 41)
   l <- lvfit(cnt)
   x <- pmax(cnt, 1)
-  yy <- sapply(seq_along(x), function(t) if (t < 3) x[t] else
-    mean(x[(t - 2):t]))
+  yy <- sapply(seq_along(x), function(t) {
+    if (t < 3) x[t] else mean(x[(t - 2):t])
+  })
   al <- median(log(x[-1] / x[-8])) + 0.05
   ga <- -median(log(yy[-1] / yy[-8])) + 0.05
   expect_equal(l$alpha, al, tolerance = 1e-12)

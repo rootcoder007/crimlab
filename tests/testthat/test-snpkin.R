@@ -62,8 +62,10 @@ test_that("snpkin separates sibs, twins and unrelated on simulated data", {
   p <- runif(L, 0.2, 0.8)
   h1 <- rbind(rbinom(L, 1, p), rbinom(L, 1, p))
   h2 <- rbind(rbinom(L, 1, p), rbinom(L, 1, p))
-  kid <- function() h1[cbind(sample(2, L, TRUE), seq_len(L))] +
-    h2[cbind(sample(2, L, TRUE), seq_len(L))]
+  kid <- function() {
+    h1[cbind(sample(2, L, TRUE), seq_len(L))] +
+      h2[cbind(sample(2, L, TRUE), seq_len(L))]
+  }
   s1 <- kid()
   g <- rbind(s1, kid(), s1, t(replicate(20, rbinom(L, 2, p))))
   k <- snpkin(g, "king")$kin

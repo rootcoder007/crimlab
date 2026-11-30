@@ -10874,8 +10874,9 @@ test_that("every exported function answers one valid call in its shape", {
             d <- expand.grid(alt = 1:4, case = 1:40)
             d$dist <- runif(nrow(d), 0, 5)
             u <- -0.8 * d$dist - log(-log(runif(nrow(d))))
-            d$y <- as.numeric(ave(u, d$case, FUN = function(v) v ==
-                max(v)))
+            d$y <- as.numeric(ave(u, d$case, FUN = function(v) {
+              v == max(v)
+            }))
             d
         }), "y", "dist", "case")),
       c("coef", "vcov", "ll", "ll0", "rho2", "aic", "ncase",
@@ -10903,8 +10904,9 @@ test_that("every exported function answers one valid call in its shape", {
       quote(ivtrn(list(w = c(0.5, 0.5), mu = rbind(c(0, -1), c(1,
             -1)), var = matrix(1, 2, 2)), local({
             set.seed(1)
-            lapply(1:6, function(j) matrix(rnorm(80, rep(c(j%%2,
-                -1), each = 40)), 40))
+            lapply(1:6, function(j) {
+              matrix(rnorm(80, rep(c(j %% 2, -1), each = 40)), 40)
+            })
         }), r = 2, maxit = 3)),
       c("T", "iv", "new", "ubm", "r", "maxit", "md")
     ),
@@ -10923,9 +10925,11 @@ test_that("every exported function answers one valid call in its shape", {
             "from")
     ),
     list(
-      quote(phcorr(outer(1:24, 1:24, function(i, j) sin(i / 3) +
-            cos(j / 4)), outer(1:24, 1:24, function(i, j) sin(i / 3) +
-            cos(j / 4))[c(3:24, 1:2), ])),
+      quote(phcorr(outer(1:24, 1:24, function(i, j) {
+        sin(i / 3) + cos(j / 4)
+      }), outer(1:24, 1:24, function(i, j) {
+        sin(i / 3) + cos(j / 4)
+      })[c(3:24, 1:2), ])),
       c("peak", "shift", "surf", "mthd", "dim")
     ),
     list(
@@ -10963,8 +10967,9 @@ test_that("every exported function answers one valid call in its shape", {
             "nfft", "pre")
     ),
     list(
-      quote(thrbin((outer(1:24, 1:24, function(i, j) sin(i / 3) +
-            cos(j / 4)) + 2) / 4)),
+      quote(thrbin((outer(1:24, 1:24, function(i, j) {
+        sin(i / 3) + cos(j / 4)
+      }) + 2) / 4)),
       c("img", "crit", "thr", "mthd")
     ),
     list(

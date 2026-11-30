@@ -91,8 +91,9 @@ pelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   yc <- y - mean(y)
   s1 <- c(0, cumsum(yc))
   sq <- c(0, cumsum(yc^2))
-  cst <- function(s, t) (sq[t + 1] - sq[s + 1] -
-                           (s1[t + 1] - s1[s + 1])^2 / (t - s)) / s2
+  cst <- function(s, t) {
+    (sq[t + 1] - sq[s + 1] - (s1[t + 1] - s1[s + 1])^2 / (t - s)) / s2
+  }
   f <- c(-pen, rep(Inf, n))
   last <- integer(n + 1)
   r <- 0L

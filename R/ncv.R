@@ -437,7 +437,8 @@ ncvjn <- function(
 #' interval of `ci = "log"` is the logit interval of [ncvpc()]; `ci =
 #' "wald"` is \eqn{P \pm q s}{P +/- q s} with \eqn{q} from Student's t,
 #' and `ci = "bjs"` that of BJS's report (\eqn{P \pm 1.96 s}{P +/- 1.96
-#' s}, Berg and Tapp 2024, Methodology); `rse` and the flag are those of [ncvpc()],
+#' s}, Berg and Tapp 2024, Methodology); `rse` and the flag are those of
+#' [ncvpc()],
 #' `nvic` there the victims of the sample.
 #'
 #' The Taylor standard errors from the public file are the direct method

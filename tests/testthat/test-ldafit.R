@@ -37,8 +37,9 @@ test_that("QDA uses one covariance per class", {
   M <- t(sapply(levels(ly), function(k) colMeans(lx[ly == k, ])))
   Sk <- lapply(levels(ly), function(k) cov(lx[ly == k, ]))
   i <- 33
-  d <- sapply(1:3, function(k) dens(lx[i, ], M[k, ], Sk[[k]],
-                                    c(0.2, 0.3, 0.5)[k]))
+  d <- sapply(1:3, function(k) {
+    dens(lx[i, ], M[k, ], Sk[[k]], c(0.2, 0.3, 0.5)[k])
+  })
   expect_equal(unname(f$post[i, ]), exp(d) / sum(exp(d)), tolerance = 1e-12)
   expect_equal(unname(f$prior), c(0.2, 0.3, 0.5))
 })

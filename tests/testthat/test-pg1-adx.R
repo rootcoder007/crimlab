@@ -43,7 +43,7 @@ test_that("auditc, dast10, cudit, canast: T_i = sum_j s_j(x_ij)", {
   b <- rbind(c(4, 4, 4, 4, 4, 0, 0, 0, 0, 0), c(4, 4, 4, 4, 0, 0, 0, 0, 0, 0))
   expect_equal(auditc(b)$zone, c("dependence", "harmful"))
   dx <- rbind(c(0, 0, 1, 0, 0, 0, 0, 0, 0, 0), c(1, 1, 0, 1, 1, 0, 0, 0, 0, 0))
-  # s_3(x) = 1 - x
+  # s_3 of x is 1 - x
   expect_equal(dast10(dx)$total, c(0, 5))
   expect_equal(dast10(dx)$level, c("none", "moderate"))
   cu <- rbind(c(4, 3, 1, 0, 0, 0, 0, 0), c(4, 3, 2, 1, 2, 1, 2, 4))
@@ -52,8 +52,9 @@ test_that("auditc, dast10, cudit, canast: T_i = sum_j s_j(x_ij)", {
   w <- list(c(0, 2, 3, 4, 6), c(0, 3, 4, 5, 6), c(0, 4, 5, 6, 7),
             c(0, 5, 6, 7, 8), c(0, 3, 6), c(0, 3, 6))
   ca <- rbind(c(3, 2, 0, 0, 0, 0), c(4, 4, 3, 3, 2, 2))
-  tot <- apply(ca, 1, function(v) sum(mapply(function(x, j) w[[j]][x + 1],
-                                             v, 1:6)))
+  tot <- apply(ca, 1, function(v) {
+    sum(mapply(function(x, j) w[[j]][x + 1], v, 1:6))
+  })
   expect_equal(canast(ca)$total, tot)
   expect_equal(canast(ca)$level, c("moderate", "high"))
   a[2, 4] <- NA

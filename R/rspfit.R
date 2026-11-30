@@ -99,8 +99,9 @@ rspfit <- function(x, y, deg = 1, k = 3, knots = NULL, newx = NULL,
   r <- .sv(fn, list(x = x, y = y, deg = deg, k = k, knots = knots,
                     newx = newx, level = level))
   tq <- stats::qt((1 + level) / 2, r$df)
-  ci <- function(f, s) data.frame(fit = f, se = s, lo = f - tq * s,
-                                  hi = f + tq * s)
+  ci <- function(f, s) {
+    data.frame(fit = f, se = s, lo = f - tq * s, hi = f + tq * s)
+  }
   o <- list(coef = r$coef, se = r$se, fit = ci(r$fit, r$sefit),
             pred = if (!is.null(newx)) ci(r$pred, r$sepred),
             sigma = r$sigma, df = r$df, rss = r$rss, knots = r$knots,
