@@ -19,15 +19,16 @@ test_that("plncar: same seed same chain; posterior near the Poisson fit", {
   expect_s3_class(a, "plncar")
   g <- glm(s$y ~ s$x1, family = poisson, offset = rep(log(200), 36))
   expect_equal(a$coef$mean[2], unname(coef(g)[2]), tolerance = 0.1)
-  expect_equal(a$coef$term, c("(Intercept)", "x1"))
-  expect_equal(a$coef$rr, exp(a$coef$mean))
+  expect_identical(a$coef$term, c("(Intercept)", "x1"))
+  expect_equal(a$coef$rr, exp(a$coef$mean), tolerance = testthat_tolerance())
   expect_equal(a$coef$mean, unname(colMeans(a$draws)), tolerance = 1e-10)
   q <- apply(a$draws, 2, quantile, c(0.025, 0.975))
   expect_equal(a$coef$lo, unname(q[1, ]), tolerance = 1e-10)
-  expect_equal(unname(a$dic[["dic"]]), a$dic[["dbar"]] + a$dic[["pd"]])
+  expect_equal(unname(a$dic[["dic"]]), a$dic[["dbar"]] + a$dic[["pd"]],
+      tolerance = testthat_tolerance())
   expect_true(all(a$acc > 0.05 & a$acc < 0.95))
-  expect_equal(nrow(a$rr), 36L)
-  expect_equal(a$nsamp, 800)
+  expect_equal(nrow(a$rr), 36L, tolerance = testthat_tolerance())
+  expect_equal(a$nsamp, 800, tolerance = testthat_tolerance())
 })
 
 test_that("plncar: weights as spwt-style list and as a matrix agree", {
@@ -37,7 +38,7 @@ test_that("plncar: weights as spwt-style list and as a matrix agree", {
   a <- plncar(s$y, NULL, s$w, nsamp = 50, burn = 50, seed = 1)
   b <- plncar(s$y, NULL, wl, nsamp = 50, burn = 50, seed = 1)
   expect_identical(a$draws, b$draws)
-  expect_equal(ncol(a$draws), 1L)
+  expect_equal(ncol(a$draws), 1L, tolerance = testthat_tolerance())
 })
 
 test_that("plncar: refusals in words", {

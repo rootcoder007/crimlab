@@ -8,13 +8,13 @@ test_that("lnnidx: points on one line, every statistic by hand", {
   expect_s3_class(r, "lnnidx")
   d <- c(1, 1, 2, 3)
   expect_equal(r$nnd, d, tolerance = 1e-12)
-  expect_equal(r$nn, c(2L, 1L, 2L, 3L))
+  expect_equal(r$nn, c(2L, 1L, 2L, 3L), tolerance = testthat_tolerance())
   expect_equal(r$snap, c(0, 0.5, 0, 0.2), tolerance = 1e-12)
   e <- 0.5 * 10 / 3
   s <- sd(d)
   tt <- (mean(d) - e) / (s / 2)
   st <- r$stat
-  expect_equal(st[["len"]], 10)
+  expect_equal(st[["len"]], 10, tolerance = testthat_tolerance())
   expect_equal(st[["mean"]], 1.75, tolerance = 1e-12)
   expect_equal(st[["exp"]], e, tolerance = 1e-12)
   expect_equal(st[["index"]], 1.75 / e, tolerance = 1e-12)
@@ -24,7 +24,8 @@ test_that("lnnidx: points on one line, every statistic by hand", {
   expect_equal(st[["pclu"]], pt(tt, 3), tolerance = 1e-10)
   expect_equal(st[["ptwo"]], 2 * min(pt(tt, 3), 1 - pt(tt, 3)),
                tolerance = 1e-10)
-  expect_equal(c(st[["min"]], st[["max"]]), c(1, 3))
+  expect_equal(c(st[["min"]], st[["max"]]), c(1, 3),
+      tolerance = testthat_tolerance())
 })
 
 test_that("lnnidx: the path goes round a corner, not across it", {
@@ -33,13 +34,13 @@ test_that("lnnidx: the path goes round a corner, not across it", {
   p <- cbind(c(9, 10, 2), c(0, 1, 0))
   r <- lnnidx(p, seg = rd)
   expect_equal(r$nnd, c(2, 2, 7), tolerance = 1e-12)
-  expect_equal(r$stat[["len"]], 20)
+  expect_equal(r$stat[["len"]], 20, tolerance = testthat_tolerance())
   m <- lnnidx(p, seg = rd, dist = "manhattan")
   expect_equal(m$nnd, c(2, 2, 7), tolerance = 1e-12)
   q <- cbind(c(0, 3, 3), c(0, 0, 4))
   mm <- lnnidx(q, len = 50, dist = "manhattan")
-  expect_equal(mm$nnd, c(3, 3, 4))
-  expect_equal(mm$stat[["exp"]], 0.5 * 50 / 2)
+  expect_equal(mm$nnd, c(3, 3, 4), tolerance = testthat_tolerance())
+  expect_equal(mm$stat[["exp"]], 0.5 * 50 / 2, tolerance = testthat_tolerance())
 })
 
 test_that("lnnidx: lines without a shared vertex do not join", {

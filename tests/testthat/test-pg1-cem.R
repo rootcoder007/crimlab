@@ -12,9 +12,10 @@ test_that("cemtch: strata of bins, weights m_T^s / m_C^s m_C / m_T, L1", {
   mc <- tapply(1 - d$t, st, sum)
   ok <- names(mt)[mt > 0 & mc > 0]
   kp <- st %in% ok
-  expect_equal(r$keep, kp)
+  expect_equal(r$keep, kp, tolerance = testthat_tolerance())
   MT <- sum(mt[ok])
   MC <- sum(mc[ok])
-  w <- ifelse(!kp, 0, ifelse(d$t == 1, 1, (mt[st] / mc[st]) * (MC / MT)))
+  w1 <- ifelse(d$t == 1, 1, (mt[st] / mc[st]) * (MC / MT))
+  w <- ifelse(kp, w1, 0)
   expect_equal(r$w, unname(w), tolerance = 1e-14)
 })

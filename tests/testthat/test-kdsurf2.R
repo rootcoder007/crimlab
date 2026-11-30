@@ -12,8 +12,8 @@ test_that("kdsurf2: surfaces equal the product normal kernel sums", {
   r <- kdsurf2(s$a, x2 = s$b, w = wa, h = c(0.1, 0.2), nx = 7, ny = 5,
                win = c(0, 1, 0, 1), op = "diff")
   expect_s3_class(r, "kdsurf2")
-  expect_equal(r$x, seq(0, 1, length.out = 7))
-  expect_equal(r$y, seq(0, 1, length.out = 5))
+  expect_equal(r$x, seq(0, 1, length.out = 7), tolerance = testthat_tolerance())
+  expect_equal(r$y, seq(0, 1, length.out = 5), tolerance = testthat_tolerance())
   by <- function(p, w, u, v) {
     sum(w * dnorm(u - p[, 1], sd = 0.1) * dnorm(v - p[, 2], sd = 0.2))
   }
@@ -59,7 +59,7 @@ test_that("kdsurf2: zero denominator gives NA; refusals in words", {
   a <- cbind(c(0, 0.1, 0.2), c(0, 0.1, 0.2))
   b <- cbind(c(50, 50.1), c(50, 50.2))
   r <- kdsurf2(a, x2 = b, h = 0.05, nx = 3, win = c(0, 0.2, 0, 0.2))
-  expect_true(any(is.na(r$z)))
+  expect_true(anyNA(r$z))
   s <- k2_pts()
   expect_error(kdsurf2(s$a, x2 = s$b, op = "prod"), "one of")
   expect_error(kdsurf2(s$a, x2 = s$b, w = -seq_len(30)), "from 0")

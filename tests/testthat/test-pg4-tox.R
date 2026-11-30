@@ -23,9 +23,10 @@ test_that("txcal() line and limits are those of its help", {
 test_that("lodimp(), pmrrat(), etohlr() and mtxrel() follow their rules", {
   l <- lodimp(c(0.2, 1.5, NA, 0.9), lod = 1, mthd = "sqrt2")
   expect_equal(l$tab$imp, c(1 / sqrt(2), 1.5, NA, 1 / sqrt(2)))
-  expect_equal(l$frac, 2 / 3)
+  expect_equal(l$frac, 2 / 3, tolerance = testthat_tolerance())
   p <- pmrrat(c(1, 3, 5), c(1.2, 2, 2))
-  expect_equal(p$ratio, c(1, 3, 5) / c(1.2, 2, 2))
+  expect_equal(p$ratio, c(1, 3, 5) / c(1.2, 2, 2),
+      tolerance = testthat_tolerance())
   e <- etohlr(c(0.5, 0.5, 0.5), prop = c(0, 0.02, 0), etg = c(0.1, 0, NA))
   expect_identical(as.character(e$verdict),
                    c("antemortem", "postmortem", "indeterminate"))

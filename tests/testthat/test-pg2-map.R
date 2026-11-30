@@ -15,7 +15,8 @@ test_that("chomap() breaks and classes; prpmap() radii", {
   b <- stats::quantile(v, (0:3) / 3, type = 7, names = FALSE)
   expect_equal(q$breaks, b, tolerance = 1e-14)
   expect_equal(q$areas$cls,
-               findInterval(v, b, rightmost.closed = TRUE, all.inside = TRUE))
+               findInterval(v, b, rightmost.closed = TRUE, all.inside = TRUE),
+                   tolerance = testthat_tolerance())
   expect_equal(e$breaks, seq(1, 30, length.out = 4), tolerance = 1e-14)
   expect_equal(r$pts$r, 2 * sqrt(c(4, 1, 0, 9) / 9), tolerance = 1e-14)
 })

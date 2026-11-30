@@ -7,7 +7,7 @@ test_that("bbxerr: rates, Clopper-Pearson, LR and the Simel interval", {
   r <- bbxerr(truth, call)
   fpr <- 4 / (4 + 76)
   fnr <- 15 / (15 + 60)
-  expect_equal(r$rate$est, c(fpr, fnr))
+  expect_equal(r$rate$est, c(fpr, fnr), tolerance = testthat_tolerance())
   cp <- function(x, n) c(qbeta(0.025, x, n - x + 1), qbeta(0.975, x + 1, n - x))
   expect_equal(c(r$rate$lo[1], r$rate$hi[1]), cp(4, 80), tolerance = 1e-12)
   expect_equal(r$rate$up[1], qbeta(0.95, 5, 76), tolerance = 1e-12)
@@ -17,9 +17,10 @@ test_that("bbxerr: rates, Clopper-Pearson, LR and the Simel interval", {
   expect_equal(r$lr$lo[1], exp(log(lp) - qnorm(0.975) * se),
                tolerance = 1e-10)
   i <- bbxerr(truth, call, inc = "error")
-  expect_equal(i$rate$est, c((4 + 20) / 100, (15 + 25) / 100))
+  expect_equal(i$rate$est, c((4 + 20) / 100, (15 + 25) / 100),
+      tolerance = testthat_tolerance())
   k <- r$cat[r$cat$call == "inc", ]
-  expect_equal(k$lr, (25 / 100) / (20 / 100))
+  expect_equal(k$lr, (25 / 100) / (20 / 100), tolerance = testthat_tolerance())
 })
 
 test_that("betaw: matching proportions and their ratio of sums", {

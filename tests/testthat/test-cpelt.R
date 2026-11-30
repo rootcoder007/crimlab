@@ -30,18 +30,18 @@ test_that("cpelt finds the optimal partition of the definition", {
   for (pen in c(2, 2 * log(80), 30)) {
     p <- cpelt(y, pen = pen, s2 = 1)
     r <- .opref(y, pen, 1)
-    expect_equal(p$cpts, r$cp)
+    expect_equal(p$cpts, r$cp, tolerance = testthat_tolerance())
     expect_equal(p$cost, r$cost, tolerance = 1e-9)
   }
   p3 <- cpelt(y, pen = 5, s2 = 1, minseg = 4)
   r3 <- .opref(y, 5, 1, 4)
-  expect_equal(p3$cpts, r3$cp)
+  expect_equal(p3$cpts, r3$cp, tolerance = testthat_tolerance())
   expect_true(all(p3$seg$n >= 4))
   # the default finds the two changes of a clear signal
   d <- cpelt(c(rep(0, 30), rep(5, 30), rep(1, 30)) + rnorm(90, sd = 0.3))
-  expect_equal(d$cpts, c(30L, 60L))
+  expect_equal(d$cpts, c(30L, 60L), tolerance = testthat_tolerance())
   expect_equal(d$seg$mean[2], 5, tolerance = 0.1)
-  expect_equal(d$pen, 2 * log(90))
+  expect_equal(d$pen, 2 * log(90), tolerance = testthat_tolerance())
 })
 
 test_that("cpelt agrees with changepoint", {
@@ -51,12 +51,15 @@ test_that("cpelt agrees with changepoint", {
   # ref/cpelt.txt by dev/ref/cpelt.R
   cp <- refget("cpelt")
   expect_equal(sum(y), cp$inp, tolerance = 1e-12, info = "inputs changed")
-  expect_equal(cpelt(y, pen = 10, s2 = 1)$cpts, cp$cpts)
+  expect_equal(cpelt(y, pen = 10, s2 = 1)$cpts, cp$cpts,
+      tolerance = testthat_tolerance())
 })
 
 test_that("cpelt edge cases, refusals and plot", {
-  expect_equal(cpelt(rep(2, 10))$cpts, integer(0))
-  expect_equal(cpelt(c(1, 2), pen = 0, s2 = 1)$cpts, 1L)
+  expect_equal(cpelt(rep(2, 10))$cpts, integer(0),
+      tolerance = testthat_tolerance())
+  expect_equal(cpelt(c(1, 2), pen = 0, s2 = 1)$cpts, 1L,
+      tolerance = testthat_tolerance())
   expect_error(cpelt(1), "at least two")
   expect_error(cpelt(c(1, NA, 2)), "y")
   expect_error(cpelt(1:5, s2 = 0), "s2")

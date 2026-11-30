@@ -22,9 +22,9 @@ test_that("ncpost() is the normalised product of P_x(U_l)", {
   r <- ncpost(mx, fq, rf, known = "V", xmax = 3)
   fa <- c(a = 0.2, b = 0.3, c = 0.1)
   fb <- c(p = 0.25, q = 0.15, r = 0.3)
-  lik <- sapply(0:3, function(x) {
+  lik <- vapply(0:3, function(x) {
     pxbf(names(fa), fa, c("b", "c"), x) * pxbf(names(fb), fb, "r", x)
-  })
+  }, FUN.VALUE = 0)
   expect_equal(r$log10lik, log10(lik), tolerance = 1e-12)
   expect_equal(r$post, lik / sum(lik), tolerance = 1e-12)
   pr <- c(1, 2, 3, 4)
@@ -35,7 +35,7 @@ test_that("ncpost() is the normalised product of P_x(U_l)", {
 test_that("ncntst() exact tail is the sum over genotypes of its help", {
   fa <- c(a = 0.2, b = 0.3, c = 0.1)
   fb <- c(p = 0.25, q = 0.15, r = 0.3)
-  ka <- list(c("a"), c("p", "q"))
+  ka <- list("a", c("p", "q"))
   fs <- list(fa, fb)
   lrl <- function(l, g, xp, xd) {
     e <- names(fs[[l]])
@@ -62,7 +62,7 @@ test_that("ncntst() exact tail is the sum over genotypes of its help", {
   expect_equal(r$p, sum(p[v >= lpoi * (1 - 1e-9)]), tolerance = 1e-12)
   expect_equal(r$mean, sum(g1$v * g1$p) * sum(g2$v * g2$p),
                tolerance = 1e-12)
-  expect_equal(r$bound, min(1, 1 / lpoi))
+  expect_equal(r$bound, min(1, 1 / lpoi), tolerance = testthat_tolerance())
   # simulation: share of draws and the Clopper-Pearson interval
   s <- ncntst(mx, fq, rf, poi = "S", known = "V", xp = 1, xd = 2,
               nsim = 500, seed = 3, emax = 1)

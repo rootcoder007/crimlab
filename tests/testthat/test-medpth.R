@@ -36,9 +36,10 @@ test_that("medpth: Berkeley 1973, natural effects by hand and the map", {
   cd <- r$eff[r$eff$effect == "cde", ]
   expect_identical(cd$mval, LETTERS[1:6])
   expect_equal(cd$est, pw - pm, tolerance = 1e-13)
-  expect_equal(r$eff$pm[r$eff$effect == "nie1"], e[["nie1"]] / e[["te"]])
+  expect_equal(r$eff$pm[r$eff$effect == "nie1"], e[["nie1"]] / e[["te"]],
+      tolerance = testthat_tolerance())
   expect_identical(r$ref, "men")
-  expect_equal(r$n, sum(bk$app))
+  expect_equal(r$n, sum(bk$app), tolerance = testthat_tolerance())
   expect_output(print(r), "medpth: plug, 4486 people, reference group men")
 })
 
@@ -66,7 +67,8 @@ test_that("medpth: delta-method variances in closed form", {
   z <- qnorm(0.95)
   r9 <- medpth(bk$app * bk$rate, bk$sex, bk$dep, n = bk$app, ref = "men",
                level = 0.9)
-  expect_equal(r9$eff$hi, r9$eff$est + z * r9$eff$se)
+  expect_equal(r9$eff$hi, r9$eff$est + z * r9$eff$se,
+      tolerance = testthat_tolerance())
 })
 
 test_that("medpth: a covariate, the formula by hand", {
@@ -120,7 +122,8 @@ test_that("medpth: regression forms against lm()", {
                unname(fo["gt"] + fo["gt:m"] * (b + fm["gt"])),
                tolerance = 1e-10)
   expect_equal(tt$est[tt$effect == "te"],
-               tt$est[tt$effect == "nde0"] + tt$est[tt$effect == "nie1"])
+               tt$est[tt$effect == "nde0"] + tt$est[tt$effect == "nie1"],
+                   tolerance = testthat_tolerance())
   # the controlled effect's se: HC0 of the outcome fit alone
   X <- model.matrix(~ g * m + c1)
   e <- resid(lm(y ~ g * m + c1))

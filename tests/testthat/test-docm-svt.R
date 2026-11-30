@@ -91,10 +91,10 @@ test_that("optcls() sweeps and error counts are those of its help", {
       cnt <- (!is.na(v)) %*% (rowSums(abs(nr)) > 0)
       x <- ifelse(cnt > 0, (s %*% nr) / cnt, 0)
     }
-    e <- sapply(1:9, function(j) {
+    e <- vapply(1:9, function(j) {
       i <- !is.na(v[, j])
       ocerr(drop(x[i, , drop = FALSE] %*% nr[j, ]), v[i, j])
-    })
+    }, FUN.VALUE = numeric(2))
     if (sum(e[1, ]) < best) {
       best <- sum(e[1, ])
       ref <- list(x = x, nr = nr, te = sum(e[1, ]), ne = sum(e[2, ]))
@@ -202,7 +202,7 @@ test_that("nompr(), irtpst() and anchv() are the formulas of their help", {
     st[s, , k] <- (ch[s, , k] - mean(ch[s, , k])) / sd(ch[s, , k])
   }
   p <- irtpst(ch)
-  expect_equal(unname(p$mean), apply(st, 2:3, mean), tolerance = 1e-12)
+  expect_equal(unname(p$mean), colMeans(st), tolerance = 1e-12)
   expect_equal(unname(p$sd), apply(st, 2:3, sd), tolerance = 1e-12)
   expect_equal(unname(p$lo), apply(st, 2:3, quantile, 0.025, names = FALSE),
                tolerance = 1e-12)
@@ -308,6 +308,7 @@ test_that("scboot() takes the steps of its help", {
     amscal(z[sample.int(15, 15, replace = TRUE), ])$zhat
   }, numeric(4)))
   sb <- scboot(z, nboot = 6, seed = 11, align = FALSE)
+  expect_no_error(drw(plot(sb)))
   expect_equal(sb$se, apply(bs, 2, sd), tolerance = 1e-10)
   expect_equal(sb$mean, colMeans(bs), tolerance = 1e-10)
   expect_equal(sb$lo, apply(bs, 2, quantile, 0.025, names = FALSE),

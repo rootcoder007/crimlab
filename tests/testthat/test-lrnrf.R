@@ -29,8 +29,9 @@ test_that("rfcls: margins by hand", {
   d <- rdat()
   f <- rfcls(d$x[1:300, ], d$y[1:300], ntree = 40)
   k <- as.integer(d$y[1:300])
-  expect_equal(f$margin, 2 * f$vote[cbind(1:300, k)] - 1)
-  expect_equal(rowSums(f$vote), rep(1, 300))
+  expect_equal(f$margin, 2 * f$vote[cbind(1:300, k)] - 1,
+      tolerance = testthat_tolerance())
+  expect_equal(rowSums(f$vote), rep(1, 300), tolerance = testthat_tolerance())
   expect_identical(f$class == d$y[1:300],
                    f$margin > 0 | (f$margin == 0 & k == 1L))
 })
@@ -75,10 +76,11 @@ test_that("rfcls: out-of-bag votes, table and errors from definitions", {
   f <- rfcls(d$x[i, ], d$y[i], nbag = nk %/% 2, repl = FALSE, ntree = 1,
              keep = TRUE)
   out <- f$noob == 1L
-  expect_equal(sum(out), sum(nk - nk %/% 2))
+  expect_equal(sum(out), sum(nk - nk %/% 2), tolerance = testthat_tolerance())
   expect_equal(as.numeric(tapply(out, d$y[i], sum)),
-               as.numeric(nk - nk %/% 2))
-  expect_equal(f$vote[out, ], predict(f, d$x[i, ][out, ], "vote"))
+               as.numeric(nk - nk %/% 2), tolerance = testthat_tolerance())
+  expect_equal(f$vote[out, ], predict(f, d$x[i, ][out, ], "vote"),
+      tolerance = testthat_tolerance())
   expect_true(all(is.na(f$vote[!out, ])))
   # a forest: the forecast, the table and its two readings
   f <- rfcls(d$x[i, ], d$y[i], ntree = 60, newx = d$x[401:420, ],
@@ -87,15 +89,19 @@ test_that("rfcls: out-of-bag votes, table and errors from definitions", {
                                    levels = c("none", "fail")))
   tb <- table(d$y[i], f$class)
   expect_equal(unclass(f$conf), unclass(tb), ignore_attr = TRUE)
-  expect_equal(f$err$cerr, c(tb[1, 2] / sum(tb[1, ]), tb[2, 1] / sum(tb[2, ])))
-  expect_equal(f$err$ferr, c(tb[2, 1] / sum(tb[, 1]), tb[1, 2] / sum(tb[, 2])))
+  expect_equal(f$err$cerr, c(tb[1, 2] / sum(tb[1, ]), tb[2, 1] / sum(tb[2, ])),
+      tolerance = testthat_tolerance())
+  expect_equal(f$err$ferr, c(tb[2, 1] / sum(tb[, 1]), tb[1, 2] / sum(tb[, 2])),
+      tolerance = testthat_tolerance())
   # new rows: shares over all trees, the same from the kept forest
-  expect_equal(f$pvote, predict(f, d$x[401:420, ], "vote"))
+  expect_equal(f$pvote, predict(f, d$x[401:420, ], "vote"),
+      tolerance = testthat_tolerance())
   expect_identical(f$pred, predict(f, d$x[401:420, ]))
   expect_true(all(abs(f$pvote * 60 - round(f$pvote * 60)) < 1e-9))
   v <- predict(f, d$x[401:403, ], "vote")
   l <- log(pmax(v, .Machine$double.eps))
-  expect_equal(predict(f, d$x[401:403, ], "clogit"), l - rowMeans(l))
+  expect_equal(predict(f, d$x[401:403, ], "clogit"), l - rowMeans(l),
+      tolerance = testthat_tolerance())
   expect_error(predict(rfcls(d$x[i, ], d$y[i], ntree = 2), d$x),
                "fit it with `keep = TRUE`")
 })

@@ -9,14 +9,15 @@ nmdat <- function() {
 test_that("nbmix reaches a maximum of the mixture likelihood", {
   d <- nmdat()
   r <- nbmix(d$y, d$x)
+  expect_output(print(r))
   expect_true(r$conv)
   b <- matrix(r$coef$est, 2)
   th <- r$theta$est
   w <- r$w$est
   ll <- function(b, th, w) {
-    f <- sapply(1:2, function(j) {
+    f <- vapply(1:2, function(j) {
       w[j] * dnbinom(d$y, mu = exp(b[1, j] + b[2, j] * d$x), size = th[j])
-    })
+    }, FUN.VALUE = numeric(length(d$y)))
     sum(log(rowSums(f)))
   }
   expect_equal(r$loglik, ll(b, th, w), tolerance = 1e-10)
@@ -47,9 +48,9 @@ test_that("nbmix moments (eq. 3.11-3.12) and posteriors", {
   expect_equal(r$mean, e, tolerance = 1e-10)
   expect_equal(r$var, e + drop(mu^2 %*% (w * (1 + 1 / th))) - e^2,
                tolerance = 1e-10)
-  f <- sapply(1:2, function(j) {
+  f <- vapply(1:2, function(j) {
     w[j] * dnbinom(d$y, mu = mu[, j], size = th[j])
-  })
+  }, FUN.VALUE = numeric(length(d$y)))
   expect_equal(unname(r$post), unname(f / rowSums(f)), tolerance = 1e-10)
   expect_equal(r$bic, -2 * r$loglik + 7 * log(400), tolerance = 1e-12)
   # delta-method SE of the weight: w (1 - w) se(a_2) with K = 2

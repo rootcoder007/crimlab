@@ -26,7 +26,8 @@ test_that("mhcont() levels and frmaud() shares follow their help", {
   w <- welprof(d, "g", "i", "e", "l", "u", well = c("h1", "b1"),
                distress = "b2")
   f <- frmaud(w)
-  expect_equal(f$bygrp$shrdef, c(1 / 3, 1 / 3))
-  expect_equal(f$shrdef, 2 / 6)
+  expect_equal(f$bygrp$shrdef, c(1 / 3, 1 / 3),
+      tolerance = testthat_tolerance())
+  expect_equal(f$shrdef, 2 / 6, tolerance = testthat_tolerance())
   expect_length(f$defonly, 0)
 })

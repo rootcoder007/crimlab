@@ -13,8 +13,10 @@ test_that("bufexp() counts, sums and nearest distances", {
   }
   d <- outer(1:2, 1:3, Vectorize(function(i, j) hv(rec[i, ], src[j, ])))
   r <- bufexp(rec, src = src, r = 1500, w = w, lonlat = TRUE)
-  expect_equal(r$count, unname(rowSums(d <= 1500)))
-  expect_equal(r$wsum, unname(drop((d <= 1500) %*% w)))
+  expect_equal(r$count, unname(rowSums(d <= 1500)),
+      tolerance = testthat_tolerance())
+  expect_equal(r$wsum, unname(drop((d <= 1500) %*% w)),
+      tolerance = testthat_tolerance())
   expect_equal(r$near, apply(d, 1, min), tolerance = 1e-9)
 })
 
@@ -24,5 +26,5 @@ test_that("spbias() looks the bias up by distance", {
   r <- spbias(d, b, ub = -9)
   ref <- matrix(b[pmin(pmax(d, 0), 2) + 1], 2)
   ref[d == -1] <- -9
-  expect_equal(r$bias, ref)
+  expect_equal(r$bias, ref, tolerance = testthat_tolerance())
 })

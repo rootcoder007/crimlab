@@ -65,7 +65,7 @@ test_that("the log-rank statistic matches its definition and survdiff", {
     u <- u + dL - YL * dt / Y
     if (Y > 1) v <- v + YL / Y * (1 - YL / Y) * (Y - dt) / (Y - 1) * dt
   }
-  expect_equal(.tlr(t, d, g), u / sqrt(v))
+  expect_equal(.tlr(t, d, g), u / sqrt(v), tolerance = testthat_tolerance())
   # survdiff() of survival, stored in ref/rsfor.txt by dev/ref/rsfor.R
   expect_equal(.tlr(t, d, g)^2, refget("rsfor")$chisq, tolerance = 1e-10)
 })
@@ -74,7 +74,8 @@ test_that("leaves hold the Nelson-Aalen hazard", {
   t <- c(1, 2, 2, 4, 5)
   d <- c(1, 1, 1, 0, 1)
   h <- .tna(t, d, c(0.5, 1, 2, 3, 5))
-  expect_equal(h, c(0, 1 / 5, 1 / 5 + 2 / 4, 1 / 5 + 2 / 4, 0.7 + 1))
+  expect_equal(h, c(0, 1 / 5, 1 / 5 + 2 / 4, 1 / 5 + 2 / 4, 0.7 + 1),
+      tolerance = testthat_tolerance())
 })
 
 test_that("Harrell's concordance counts usable pairs", {
@@ -82,7 +83,7 @@ test_that("Harrell's concordance counts usable pairs", {
   d <- c(1, 0, 1, 1)
   m <- c(4, 3, 3, 1)
   # usable: (1,2) (1,3) (1,4) (3,4): concordant 1, 1, 1, 1
-  expect_equal(.tcon(t, d, m), 1)
+  expect_equal(.tcon(t, d, m), 1, tolerance = testthat_tolerance())
   expect_equal(.tcon(t, d, c(1, 1, 1, 1)), 0.5)
 })
 
@@ -93,14 +94,15 @@ test_that("a forest of root leaves is the hazard of the bootstrap samples", {
   d <- rbinom(40, 1, 0.8)
   f <- rsfor(t, d, x, ntree = 2, minnode = 40, seed = 5,
              newx = cbind(a = 0.5))
+  expect_no_error(drw(plot(f, rows = 1)))
   set.seed(5)
   s1 <- sample.int(40, 40, replace = TRUE)
   s2 <- sample.int(40, 40, replace = TRUE)
   g <- sort(unique(t[d == 1]))
   h <- (.tna(t[s1], d[s1], g) + .tna(t[s2], d[s2], g)) / 2
-  expect_equal(drop(f$pchf), h)
-  expect_equal(f$times, g)
-  expect_equal(f$pmort, sum(h))
+  expect_equal(drop(f$pchf), h, tolerance = testthat_tolerance())
+  expect_equal(f$times, g, tolerance = testthat_tolerance())
+  expect_equal(f$pmort, sum(h), tolerance = testthat_tolerance())
 })
 
 test_that("rsfor ranks risk and refuses impossible input", {
@@ -112,7 +114,7 @@ test_that("rsfor ranks risk and refuses impossible input", {
              imp = TRUE)
   expect_gt(f$cindex, 0.6)
   expect_gt(f$imp[["a"]], f$imp[["z"]])
-  expect_equal(f$surv, exp(-f$chf))
+  expect_equal(f$surv, exp(-f$chf), tolerance = testthat_tolerance())
   expect_error(rsfor(1:3, c(0, 0, 0), cbind(1:3)), "no event")
   expect_error(rsfor(c(1, -1, 2), c(1, 1, 1), cbind(1:3)), "positive")
   expect_output(print(f), "Random survival forest")
@@ -145,8 +147,8 @@ test_that("the root split has the largest log-rank statistic", {
     }
   }
   expect_identical(f$port$var[1], 0L)
-  expect_equal(f$port$cut[1], cb)
-  expect_equal(f$cindex, .tcon(t, d, f$mort))
+  expect_equal(f$port$cut[1], cb, tolerance = testthat_tolerance())
+  expect_equal(f$cindex, .tcon(t, d, f$mort), tolerance = testthat_tolerance())
 })
 
 test_that("the kept model forecasts as predict() does, from JSON too", {
@@ -156,8 +158,10 @@ test_that("the kept model forecasts as predict() does, from JSON too", {
   d <- rbinom(60, 1, 0.8)
   f <- rsfor(t, d, x, ntree = 5, minnode = 8, newx = x[1:3, ])
   expect_identical(lrprd(lrmdl(f), x[1:3, ], "chf")$pred, f$pchf)
-  expect_equal(lrprd(f, x[1:3, ])$pred, predict(f, x[1:3, ])$surv)
-  expect_equal(predict(f, x[1:3, ])$mort, f$pmort)
+  expect_equal(lrprd(f, x[1:3, ])$pred, predict(f, x[1:3, ])$surv,
+      tolerance = testthat_tolerance())
+  expect_equal(predict(f, x[1:3, ])$mort, f$pmort,
+      tolerance = testthat_tolerance())
   g <- rsfor(t, d, x, ntree = 5, minnode = 8, newx = x[1:3, ])
   expect_identical(g$pchf, f$pchf)
 })

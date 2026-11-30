@@ -18,7 +18,7 @@ test_that("cfair: the worked example", {
   expect_equal(r$sum$meanabs[1], mean(abs(hand)), tolerance = 1e-12)
   expect_equal(r$sum$maxabs, rep(max(abs(hand)), 3), tolerance = 1e-12)
   expect_identical(r$sum$group, c("all", "0", "1"))
-  expect_equal(r$sum$share, c(1, 1, 1))
+  expect_equal(r$sum$share, c(1, 1, 1), tolerance = testthat_tolerance())
   expect_identical(r$rows$to, as.character(1 - cd$g))
   expect_output(print(r), "cfair: 6 rows, model order x")
   # the same score as a function: same answer
@@ -48,7 +48,7 @@ test_that("cfair: path-specific changes on a chain", {
   expect_equal(p2$rows$diff, -s * b2["gq"], tolerance = 1e-10,
                ignore_attr = TRUE)
   p1 <- cfair(dd, dag, "g", f, paths = "v1")
-  expect_equal(p1$rows$diff, rep(0, n))
+  expect_equal(p1$rows$diff, rep(0, n), tolerance = testthat_tolerance())
   # a score reading the group directly: only the path a -> f with "g"
   fg <- function(x) x$v2 + 0.7 * (x$g == "q")
   pg <- cfair(dd, dag, "g", fg, paths = "g")
@@ -80,7 +80,7 @@ test_that("cfair: three groups, bootstrap, missing values", {
   dn <- rbind(dd, data.frame(g = "a", x = NA))
   expect_error(cfair(dn, list(x = "g"), "g", c(x = 2), to = "a"), "narm")
   rn <- cfair(dn, list(x = "g"), "g", c(x = 2), to = "a", narm = TRUE)
-  expect_equal(rn$rows$diff, r$rows$diff)
+  expect_equal(rn$rows$diff, r$rows$diff, tolerance = testthat_tolerance())
   expect_identical(rn$ndrop, 1L)
 })
 

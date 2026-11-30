@@ -31,6 +31,7 @@ test_that("a user's rotation: written, loaded, same cover as the call", {
                "ww8\tsrfac\toff\t1000\tour leave\tours"), f)
   a <- rotcov(pre = "our223", pfile = f, start = c(7, 7, 19, 19),
               off = c(0, 7, 0, 7))
+  expect_output(print(a))
   b <- rotcov(runs = c(2, 2, 3, 2, 2, 3), len = 12, start = c(7, 7, 19, 19),
               off = c(0, 7, 0, 7))
   expect_identical(a$cov, b$cov)

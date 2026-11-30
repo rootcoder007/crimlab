@@ -5,7 +5,8 @@ test_that("wavrd reads 16-bit stereo as the channel mean", {
   w <- wavrd(f)
   expect_s3_class(w, "wavrd")
   expect_equal(w$x, rowMeans(v) / 32768, tolerance = 0)
-  expect_equal(c(w$rate, w$chan, w$bits), c(16000, 2, 16))
+  expect_equal(c(w$rate, w$chan, w$bits), c(16000, 2, 16),
+      tolerance = testthat_tolerance())
   expect_identical(w$enc, "pcm")
   expect_output(print(w), "4 samples at 16000 Hz")
 })

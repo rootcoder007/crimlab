@@ -18,30 +18,32 @@ test_that("the least number meeting the target, by a separate search", {
       c <- c + 1
     }
     expect_identical(s$c[i], c)
-    expect_true(s$sl[i] >= 0.9)
+    expect_gte(s$sl[i], 0.9)
   }
 })
 
 test_that("probability of waiting, mean wait and abandonment targets", {
   s <- erlstf(80, 15, tgt = 0.2, by = "pw")$tab
-  expect_true(s$pw <= 0.2)
-  expect_true(erlq(80, 15, s$c - 1)$tab$pw > 0.2)
+  expect_lte(s$pw, 0.2)
+  expect_gt(erlq(80, 15, s$c - 1)$tab$pw, 0.2)
   w <- erlstf(80, 15, tgt = 10 / 3600, by = "wq")$tab
-  expect_true(w$wq <= 10 / 3600)
-  expect_true(erlq(80, 15, w$c - 1)$tab$wq > 10 / 3600)
+  expect_lte(w$wq, 10 / 3600)
+  expect_gt(erlq(80, 15, w$c - 1)$tab$wq, 10 / 3600)
   p <- erlstf(80, 15, tgt = 0.05, by = "pab", pat = 1 / 60)$tab
-  expect_true(p$pab <= 0.05)
-  expect_true(erlq(80, 15, p$c - 1, pat = 1 / 60)$tab$pab > 0.05)
+  expect_lte(p$pab, 0.05)
+  expect_gt(erlq(80, 15, p$c - 1, pat = 1 / 60)$tab$pab, 0.05)
 })
 
 test_that("the Halfin-Whitt beta solves its equation", {
   s <- erlstf(c(100, 400), 1, tgt = 0.2, by = "pw")$tab
   b <- uniroot(function(b) 1 / (1 + b * pnorm(b) / dnorm(b)) - 0.2,
                c(0, 5), tol = 1e-13)$root
-  expect_equal(s$csr, ceiling(c(100, 400) + b * sqrt(c(100, 400))))
+  expect_equal(s$csr, ceiling(c(100, 400) + b * sqrt(c(100, 400))),
+      tolerance = testthat_tolerance())
   # at large loads the rule and the exact search are close
   expect_lte(abs(s$c[2] - s$csr[2]), 2)
-  expect_equal(s$beta, (s$c - c(100, 400)) / sqrt(c(100, 400)))
+  expect_equal(s$beta, (s$c - c(100, 400)) / sqrt(c(100, 400)),
+      tolerance = testthat_tolerance())
 })
 
 test_that("an idle period needs the least number", {
@@ -63,7 +65,8 @@ test_that("lagged rates by their definitions", {
   a <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "mean", plen = 1)$tab
   # lam(u - 1/2) averaged over each hour: half of the previous hour's rate
   # and half of its own
-  expect_equal(a$leff, (l + l[c(4, 1, 2, 3)]) / 2)
+  expect_equal(a$leff, (l + l[c(4, 1, 2, 3)]) / 2,
+      tolerance = testthat_tolerance())
   b <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "inf", plen = 1)$tab
   # m' = lam - mu m over many cycles by small Euler steps
   m <- 0
@@ -83,10 +86,11 @@ test_that("lagged rates by their definitions", {
   expect_error(erlstf(l, mu = 1:4, lag = "mean"), "one service rate")
   # lagged by half an hour: hour i covers half of hour i - 1 and half of i
   mx <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "max")$tab$leff
-  expect_equal(mx, pmax(l, l[c(4, 1, 2, 3)]))
+  expect_equal(mx, pmax(l, l[c(4, 1, 2, 3)]), tolerance = testthat_tolerance())
   mi <- erlstf(l, mu = 2, tgt = 0.3, by = "pw", lag = "mix")$tab$leff
   pr <- l[c(4, 1, 2, 3)]
-  expect_equal(mi, ifelse(l > pr, (l + pr) / 2, pmax(l, pr)))
+  expect_equal(mi, ifelse(l > pr, (l + pr) / 2, pmax(l, pr)),
+      tolerance = testthat_tolerance())
 })
 
 test_that("lagged SIPP meets the target where plain SIPP fails", {
@@ -160,7 +164,7 @@ test_that("tv: the time-varying delay by its Kolmogorov equations", {
     }
   }
   expect_equal(s$tab$pdmax, mx, tolerance = 2e-3)
-  expect_equal(nrow(s$tv), 160L)
+  expect_equal(nrow(s$tv), 160L, tolerance = testthat_tolerance())
   expect_error(erlstf(lam, mu = 1:4, tv = TRUE), "one service rate")
   expect_error(erlstf(lam, mu = 2, tv = NA), "`tv` must be TRUE or FALSE")
 })
@@ -169,14 +173,17 @@ test_that("erlcmp tabulates the rules as the paper does", {
   lam <- 20 + 15 * sin(2 * pi * (0:11) / 12)
   r <- erlcmp(lam, mu = 0.5, tgt = 0.2, rules = c("none", "inf"),
               nstep = 10)
+  expect_output(print(r))
   for (u in c("none", "inf")) {
     s <- erlstf(lam, 0.5, tgt = 0.2, by = "pw", lag = u, tv = TRUE,
                 nstep = 10)
     w <- r$tab$rule == u
-    expect_equal(r$tab$shrs[w], sum(s$tab$c))
-    expect_equal(r$tab$nover[w], sum(s$tab$pdmax > 0.22))
-    expect_equal(r$tab$pdmax[w], max(s$tv$pd))
-    expect_equal(r$curve$pd[r$curve$rule == u], s$tv$pd)
+    expect_equal(r$tab$shrs[w], sum(s$tab$c), tolerance = testthat_tolerance())
+    expect_equal(r$tab$nover[w], sum(s$tab$pdmax > 0.22),
+        tolerance = testthat_tolerance())
+    expect_equal(r$tab$pdmax[w], max(s$tv$pd), tolerance = testthat_tolerance())
+    expect_equal(r$curve$pd[r$curve$rule == u], s$tv$pd,
+        tolerance = testthat_tolerance())
   }
   expect_error(erlcmp(lam, 0.5, rules = "x"), "`rules` must be among")
   expect_error(erlcmp(lam, 0.5, tgt = 2), "erlcmp: `tgt` must be a share")

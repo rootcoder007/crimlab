@@ -6,15 +6,16 @@ test_that("bayout(), bufexp(), kerexp() follow their help", {
   x <- c(3, 5, 2, 4, 6, 3, 4, 12)
   r <- bayout(x, w = 6, at = 8)
   s <- sum(x[2:7])
-  expect_equal(r$ub, qnbinom(0.95, size = s + 0.5, prob = 6 / 7))
-  expect_equal(r$alarm, x[8] > r$ub)
+  expect_equal(r$ub, qnbinom(0.95, size = s + 0.5, prob = 6 / 7),
+      tolerance = testthat_tolerance())
+  expect_equal(r$alarm, x[8] > r$ub, tolerance = testthat_tolerance())
   rec <- cbind(x = c(0, 1, 5), y = c(0, 1, 5))
   src <- cbind(x = c(0.5, 4), y = c(0.5, 4))
   b <- bufexp(rec, src = src, r = 1.5)
   d <- sqrt(outer(rec[, 1], src[, 1], "-")^2 +
               outer(rec[, 2], src[, 2], "-")^2)
-  expect_equal(b$count, rowSums(d <= 1.5))
-  expect_equal(b$near, apply(d, 1, min))
+  expect_equal(b$count, rowSums(d <= 1.5), tolerance = testthat_tolerance())
+  expect_equal(b$near, apply(d, 1, min), tolerance = testthat_tolerance())
   k <- kerexp(rec, src = src, h = 2)
   expect_equal(k, rowSums(exp(-(d / 2)^2 / 2) / (2 * pi)) / 4,
                tolerance = 1e-14)
@@ -67,7 +68,7 @@ test_that("spsir() conserves each patch; sfrail() pll is its objective", {
   tot <- s$S + s$I + s$R
   expect_equal(tot[nrow(tot), ], rep(1000, 3), tolerance = 1e-8)
   expect_equal(s$attack, sum(s$R[nrow(s$R), ]) / 3000, tolerance = 1e-12)
-  expect_equal(s$r0, 3)
+  expect_equal(s$r0, 3, tolerance = testthat_tolerance())
   i <- 0:29
   x <- sin(i)
   t <- 0.5 + ((i * 7) %% 11) / 5 * exp(-0.5 * x - 0.3 * (i %% 3))

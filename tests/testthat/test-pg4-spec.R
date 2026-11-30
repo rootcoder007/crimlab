@@ -23,7 +23,8 @@ test_that("fair() counts, rates, Wilson ends and mcc are those of its help", {
     fn <- sum(!p & y[i] == 1)
     n <- sum(i)
     expect_equal(unlist(r$cnt[k, c("tp", "fp", "tn", "fn", "n")]),
-                 c(tp = tp, fp = fp, tn = tn, fn = fn, n = n))
+                 c(tp = tp, fp = fp, tn = tn, fn = fn, n = n),
+                     tolerance = testthat_tolerance())
     xm <- rbind(c(tp + tn, n), c(tp, tp + fn), c(tn, tn + fp),
                 c(fp, fp + tn), c(fn, fn + tp), c(tp, tp + fp),
                 c(tn, tn + fn), c(tp + fp, n))
@@ -36,7 +37,7 @@ test_that("fair() counts, rates, Wilson ends and mcc are those of its help", {
     mcc <- (tp * tn - fp * fn) /
       sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
     expect_equal(r$met$mcc[k], mcc, tolerance = 1e-12)
-    expect_equal(r$met$fnfp[k], fn / fp)
+    expect_equal(r$met$fnfp[k], fn / fp, tolerance = testthat_tolerance())
   }
   expect_equal(r$rat$tpr, r$met$tpr / r$met$tpr[1], tolerance = 1e-14)
 })
@@ -80,19 +81,21 @@ test_that("aorwt() weights are the overlaps of its help", {
   e <- c(3600 * 26, 3600 * 34.5, NA, 5000 + 60)
   a <- aorwt(f, e, bw = 3600, nb = 24, origin = 0, each = TRUE)
   ov <- function(s, t) {
-    sapply(0:23, function(b) {
+    vapply(0:23, function(b) {
       tot <- 0
       for (d in floor(s / 86400):floor(t / 86400)) {
         lo <- d * 86400 + b * 3600
         tot <- tot + max(0, min(t, lo + 3600) - max(s, lo))
       }
       tot / (t - s)
-    })
+    }, FUN.VALUE = 0)
   }
   expect_equal(a$w[1, ], ov(f[1], e[1]), tolerance = 1e-12)
   expect_equal(a$w[2, ], ov(f[2], e[2]), tolerance = 1e-12)
-  expect_equal(a$w[3, ], replace(numeric(24), 1, 1))
-  expect_equal(a$w[4, ], replace(numeric(24), 2, 1))
+  expect_equal(a$w[3, ], replace(numeric(24), 1, 1),
+      tolerance = testthat_tolerance())
+  expect_equal(a$w[4, ], replace(numeric(24), 2, 1),
+      tolerance = testthat_tolerance())
   expect_equal(a$tot, colSums(a$w), tolerance = 1e-12)
   # a fixed offset of +2 h moves the clock bins by two
   a2 <- aorwt(f[1], e[1], bw = 3600, nb = 24, origin = 0, off = 7200)
@@ -109,7 +112,7 @@ test_that("bnft() statistics are those of its help", {
   pd <- log10(1 + 1 / (1:9))
   ex <- 300 * pd
   x2 <- sum((o - ex)^2 / ex)
-  expect_equal(r$obs$count, o)
+  expect_equal(r$obs$count, o, tolerance = testthat_tolerance())
   expect_equal(r$obs$exp, ex, tolerance = 1e-12)
   expect_equal(r$stat[["chisq"]], x2, tolerance = 1e-12)
   expect_equal(r$stat[["p"]], pchisq(x2, 8, lower.tail = FALSE),
@@ -152,7 +155,7 @@ test_that("rswp() and rshl() bounds are those of their help", {
   pp <- gm / (1 + gm)
   pm <- 1 / (1 + gm)
   r <- rswp(d, gam = gm, alpha = 0.05)
-  expect_equal(r$t, tt)
+  expect_equal(r$t, tt, tolerance = testthat_tolerance())
   up <- function(v) pnorm(v, lower.tail = FALSE)
   expect_equal(r$p$pup, up((tt - pp * s1) / sqrt(pp * pm * s2)),
                tolerance = 1e-12)
@@ -171,8 +174,11 @@ test_that("rswp() and rshl() bounds are those of their help", {
   mm <- length(w)
   hl <- function(a) (w[ceiling(a)] + w[floor(a) + 1]) / 2
   h <- rshl(d, gam = gm)
-  expect_equal(h$hi, sapply(gm, function(g) hl(mm * g / (1 + g))))
-  expect_equal(h$lo, sapply(gm, function(g) hl(mm / (1 + g))))
+  expect_equal(h$hi, vapply(gm, function(g) hl(mm * g / (1 + g)),
+      FUN.VALUE = 0),
+      tolerance = testthat_tolerance())
+  expect_equal(h$lo, vapply(gm, function(g) hl(mm / (1 + g)), FUN.VALUE = 0),
+      tolerance = testthat_tolerance())
 })
 
 test_that("zgll() log-likelihood and posteriors are those of its help", {
@@ -186,8 +192,8 @@ test_that("zgll() log-likelihood and posteriors are those of its help", {
   pr <- c(0.3, 0.7)
   of <- matrix(log(runif(40, 0.5, 2)), 8)
   r <- zgll(y, x, z, par, pr, off = of)
-  lk <- sapply(1:2, function(k) {
-    sapply(1:8, function(i) {
+  lk <- vapply(1:2, function(k) {
+    vapply(1:8, function(i) {
       s <- 0
       for (t in 1:5) {
         v <- y[i, t]
@@ -199,8 +205,8 @@ test_that("zgll() log-likelihood and posteriors are those of its help", {
           log(1 - rho) + v * et - lam - lgamma(v + 1)
       }
       s
-    })
-  })
+    }, FUN.VALUE = 0)
+  }, FUN.VALUE = numeric(8))
   a <- sweep(exp(lk), 2, pr, "*")
   expect_equal(r$ll, sum(log(rowSums(a))), tolerance = 1e-12)
   expect_equal(unname(r$post), unname(a / rowSums(a)), tolerance = 1e-12)
@@ -223,14 +229,14 @@ test_that("mvtll() and one mvtem() step are those of its help", {
     r <- v - m
     -0.5 * (2 * log(2 * pi) + log(det(sg)) + sum(r * solve(sg, r)))
   }
-  lk <- sapply(1:2, function(k) {
-    sapply(1:10, function(i) {
-      sum(sapply(1:4, function(t) {
+  lk <- vapply(1:2, function(k) {
+    vapply(1:10, function(i) {
+      sum(vapply(1:4, function(t) {
         v <- y[i, t, ]
         if (anyNA(v)) 0 else dn(v, drop(t(b[, , k]) %*% x[t, ]), s[, , k])
-      }))
-    })
-  })
+      }, FUN.VALUE = 0))
+    }, FUN.VALUE = 0)
+  }, FUN.VALUE = numeric(10))
   a <- sweep(exp(lk), 2, pr, "*")
   r <- mvtll(y, x, b, s, pr)
   expect_equal(r$ll, sum(log(rowSums(a))), tolerance = 1e-12)
@@ -346,7 +352,8 @@ test_that("chmb() follows the steps of its help", {
     ns * nd * (nn + 1)^2 / (4 * (nn - 1))
   u <- (w - ns * (nn + 1) / 2) / sqrt(vr)
   h <- chmb(a, b, wopt = wo, wval = wv)
-  expect_equal(unname(h[c("nsame", "ndiff")]), c(ns, nd))
+  expect_equal(unname(h[c("nsame", "ndiff")]), c(ns, nd),
+      tolerance = testthat_tolerance())
   expect_equal(h[["u"]], u, tolerance = 1e-8)
   expect_equal(h[["p"]], 1 - pnorm(u), tolerance = 1e-8)
 })
@@ -400,7 +407,7 @@ test_that("sptst() differences and global summary are those of its help", {
   e <- sum(el)
   f <- sum(r$units$p[el] <= 0.1)
   s <- 1 - f / e
-  expect_equal(r$glob[["elig"]], e)
+  expect_equal(r$glob[["elig"]], e, tolerance = testthat_tolerance())
   expect_equal(r$glob[["s"]], s, tolerance = 1e-12)
   expect_equal(r$glob[["z"]], (s - 0.9) / sqrt(0.1 * 0.9 / e),
                tolerance = 1e-12)

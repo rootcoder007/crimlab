@@ -55,6 +55,7 @@ test_that("hetfx: interactions equal a hand fit, split equals subsets", {
   d$pm <- rnorm(nrow(d), 20, 5)
   d$crimes <- rpois(nrow(d), exp(0.5 + 0.04 * d$pm * (d$poor == "poor")))
   h <- hetfx(d, "pm", "poor", y = "crimes", x = "pm", fe = c("area", "day"))
+  expect_output(print(h))
   d$a <- d$pm * (d$poor == "poor")
   d$b <- d$pm * (d$poor == "rich")
   f <- ppmlfe(d, "crimes", c("a", "b"), fe = c("area", "day"))
@@ -386,6 +387,7 @@ test_that("hetfx with ppmlcf: instruments by level, covariance from draws", {
   }
   p <- ppmlcf(e, "crimes", endo = c("x:a", "x:b"), inst = c("z:a", "z:b"),
               fe = fe, nboot = 5, seed = 1)
+  expect_output(print(p))
   expect_equal(h$tab$est, p$coef$est[1:2], tolerance = 1e-12)
   v <- stats::cov(p$draws, use = "complete.obs")[1:2, 1:2]
   w <- (p$coef$est[1] - p$coef$est[2])^2 / (v[1, 1] + v[2, 2] - 2 * v[1, 2])

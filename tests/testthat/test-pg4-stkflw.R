@@ -23,7 +23,8 @@ test_that("lostay() mean, interval and fits are those of its help", {
   expect_equal(r$stay[["sd"]], sd(v), tolerance = 1e-12)
   expect_equal(r$stay[["lo"]], mean(v) - qt(0.95, n - 1) * sd(v) / sqrt(n),
                tolerance = 1e-12)
-  expect_equal(r$stay[["median"]], unname(quantile(v, 0.5)))
+  expect_equal(r$stay[["median"]], unname(quantile(v, 0.5)),
+      tolerance = testthat_tolerance())
   u <- v[v > 0]
   m <- length(u)
   mu <- mean(log(u))
@@ -43,7 +44,7 @@ test_that("bklog() rate, wait and backlog are those of its help", {
   r <- bklog(a, d, horizon = 8, target = 2)
   e <- pmin(ifelse(is.na(d), Inf, d), 8)
   dz <- !is.na(d) & d <= 8
-  expect_equal(r$est[["rate"]], 5 / 8)
+  expect_equal(r$est[["rate"]], 5 / 8, tolerance = testthat_tolerance())
   expect_equal(r$est[["wait"]], mean((d - a)[dz]), tolerance = 1e-12)
   expect_equal(r$est[["occup"]], sum(e - a), tolerance = 1e-12)
   expect_equal(r$est[["backlog"]], sum(e - a) / 8, tolerance = 1e-12)
@@ -60,7 +61,7 @@ test_that("dktflw() clearance and its exact interval are those of its help", {
   pu <- qbeta(0.95, dp + 1, rc)
   expect_equal(f$lo, pl / (1 - pl), tolerance = 1e-10)
   expect_equal(f$hi, pu / (1 - pu), tolerance = 1e-10)
-  expect_equal(f$net, rc - dp)
+  expect_equal(f$net, rc - dp, tolerance = testthat_tolerance())
 })
 
 test_that("lftab() is the actuarial table of its help", {
@@ -75,7 +76,7 @@ test_that("lftab() is the actuarial table of its help", {
   s <- cumprod(1 - q)
   v <- s^2 * cumsum(ev / (np * (np - ev)))
   tb <- r$tab
-  expect_equal(tb$entering, nj)
+  expect_equal(tb$entering, nj, tolerance = testthat_tolerance())
   expect_equal(tb$surv, s, tolerance = 1e-12)
   expect_equal(tb$se, sqrt(v), tolerance = 1e-12)
   expect_equal(tb$hazard, ev / (30 * (np - ev / 2)), tolerance = 1e-12)
@@ -95,7 +96,7 @@ test_that("trnmat() probabilities, stationary law and Theil index", {
   for (k in 2:11) if (id[k] == id[k - 1]) {
     cn[st[k - 1], st[k]] <- cn[st[k - 1], st[k]] + 1
   }
-  expect_equal(unname(r$count), unname(cn))
+  expect_equal(unname(r$count), unname(cn), tolerance = testthat_tolerance())
   p <- cn / rowSums(cn)
   expect_equal(unname(r$prob), unname(p), tolerance = 1e-14)
   e <- eigen(t(p))

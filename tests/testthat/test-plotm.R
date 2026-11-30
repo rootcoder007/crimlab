@@ -125,6 +125,7 @@ test_that("paths over time", {
   pn <- d[is.na(d$first), ]
   pw <- wcbx(pn$rate, pn$town, pn$year, mthd = "power", ntrt = 2,
              adopt = 2020, reps = 60, seed = 1)
+  expect_output(print(pw))
   expect_identical(drw(plot(pw)), pw$res)
   wb <- wcbx(d$rate, d$town, d$year, d$bylaw)
   expect_error(plot(wb), "drawn for mthd = \"perm\"")

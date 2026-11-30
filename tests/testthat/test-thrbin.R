@@ -2,6 +2,7 @@ test_that("thrbin minimises the Li-Lee cross entropy over all levels", {
   set.seed(51)
   I <- matrix(c(rbeta(300, 2, 8), rbeta(200, 8, 3)), 25)
   b <- thrbin(I, "li")
+  expect_no_error(drw(plot(b)))
   lv <- floor(I * 255) + 1
   h <- tabulate(lv, 256)
   i <- 1:256
@@ -16,7 +17,7 @@ test_that("thrbin minimises the Li-Lee cross entropy over all levels", {
   }, 0)
   expect_equal(b$crit, eta, tolerance = 1e-12)
   t <- which.min(eta) + 1
-  expect_equal(b$thr, (t - 1) / 255)
+  expect_equal(b$thr, (t - 1) / 255, tolerance = testthat_tolerance())
   expect_identical(b$img, lv >= t)
 })
 

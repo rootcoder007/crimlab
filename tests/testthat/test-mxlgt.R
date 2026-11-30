@@ -57,7 +57,7 @@ test_that("mxlgt matches a direct maximisation of the simulated likelihood", {
              method = "BFGS", control = list(reltol = 1e-14, maxit = 2000))
   expect_equal(r$loglik, -o$value, tolerance = 1e-8)
   expect_equal(r$coef$est, o$par, tolerance = 1e-4)
-  expect_equal(r$coef$type, c("fixed", "mean", "fixed", "fixed", "mean",
+  expect_identical(r$coef$type, c("fixed", "mean", "fixed", "fixed", "mean",
                               "fixed", "sd", "sd"))
   expect_gt(r$loglik, r$llmnl)
   m <- r$coef$est[c(2, 5)]

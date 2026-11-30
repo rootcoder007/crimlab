@@ -34,8 +34,8 @@ test_that("the tunnelling function is the stress-based definition", {
   set.seed(11)
   D <- as.matrix(dist(matrix(runif(14), 7)))
   Xs <- smxtnl(D, ntun = 0)$X
-  X <- Xs + matrix(rnorm(14, sd = .2), 7)
-  X2 <- Xs + matrix(rnorm(14, sd = .2), 7)
+  X <- Xs + matrix(rnorm(14, sd = 0.2), 7)
+  X2 <- Xs + matrix(rnorm(14, sd = 0.2), 7)
   cc <- sqrt(length(lt(D)) / sum(lt(D)^2))
   s <- function(Y) {
     sum((cc * lt(D) - lt(as.matrix(dist(cc * Y))))^2) / length(lt(D))
@@ -51,8 +51,8 @@ test_that("the tunnelling function is the stress-based definition", {
   expect_equal(r$s, s(X), tolerance = 1e-12)
   expect_equal(r$P, P(X, Xs), tolerance = 1e-12)
   # two poles: the geometric mean of the pole factors
-  r2 <- smxtau(D, X, rbind(Xs, X2), lambda = .5, omega = 2)
-  ref2 <- abs(s(X) - s(Xs))^.5 *
+  r2 <- smxtau(D, X, rbind(Xs, X2), lambda = 0.5, omega = 2)
+  ref2 <- abs(s(X) - s(Xs))^0.5 *
     sqrt((1 + 2 / P(X, Xs)) * (1 + 2 / P(X, X2)))
   expect_equal(r2$tau, ref2, tolerance = 1e-10)
   # Table 1 elements
@@ -75,14 +75,14 @@ test_that("the majorizer of eq. 25 lies above e F(q, X) and touches at Y", {
     set.seed(20 + k)
     n <- 6 + k
     D <- as.matrix(dist(matrix(runif(2 * n), n)))
-    D <- D * exp(matrix(rnorm(n * n, sd = .2), n))
+    D <- D * exp(matrix(rnorm(n * n, sd = 0.2), n))
     D <- (D + t(D)) / 2
     q <- if (k %% 2 == 0) 1.5 else 2
     Xs <- smxtnl(D, p = q, ntun = 0)$X
-    Y <- Xs + matrix(rnorm(2 * n, sd = .3), n)
-    X <- Xs + matrix(rnorm(2 * n, sd = .3), n)
+    Y <- Xs + matrix(rnorm(2 * n, sd = 0.3), n)
+    X <- Xs + matrix(rnorm(2 * n, sd = 0.3), n)
     r <- smxtau(D, X, Xs, Y, p = q, lambda = 1 / (k + 1), omega = k)
-    expect_true(r$s > r$sstar)
+    expect_gt(r$s, r$sstar)
     expect_lte(r$ef, r$dq + 1e-10)
     r0 <- smxtau(D, Y, Xs, Y, p = q, lambda = 1 / (k + 1), omega = k)
     expect_equal(r0$ef, 0, tolerance = 1e-12)
@@ -95,7 +95,7 @@ test_that("the majorizer of eq. 25 lies above e F(q, X) and touches at Y", {
 test_that("tunnelling never ends above the local minimum it left", {
   set.seed(31)
   D <- as.matrix(dist(matrix(runif(20), 10)))
-  D <- D * exp(matrix(rnorm(100, sd = .3), 10))
+  D <- D * exp(matrix(rnorm(100, sd = 0.3), 10))
   D <- (D + t(D)) / 2
   for (q in c(1, 2)) {
     r <- smxtnl(D, ndim = 1 + (q == 1), p = q, ntun = 5, tmax = 300)
@@ -107,7 +107,12 @@ test_that("tunnelling never ends above the local minimum it left", {
     expect_true(all(tr[ok, "stun"] <= prev[ok] + 1e-12))
     expect_true(all(tr[ok, "sloc"] <= tr[ok, "stun"] + 1e-10))
     expect_lte(r$stress, tr[1, "sloc"] + 1e-12)
-    expect_equal(r$stress, min(tr[, "sloc"], na.rm = TRUE), tolerance = 1e-12)
+    # the result is the lowest minimum, iterated on until its stress no
+    # longer falls: at most the lowest stress the trace records, and within the
+    # reach of the stopping rule (1.6e-6 relative here)
+    m <- min(tr[, "sloc"], na.rm = TRUE)
+    expect_lte(r$stress, m + 1e-12)
+    expect_equal(r$stress, m, tolerance = 1e-5)
   }
 })
 
@@ -142,11 +147,11 @@ test_that("smxloc counts minima by congruence and anchors as Figure 5", {
   X <- matrix(runif(12), 6)
   D <- as.matrix(dist(X))
   r <- smxloc(D, nstart = 10, anchor = c(2, 4, 5))
-  expect_equal(sum(r$count), 10)
+  expect_equal(sum(r$count), 10, tolerance = testthat_tolerance())
   expect_length(r$stress, 10)
-  expect_equal(r$mstress[1], min(r$stress))
+  expect_equal(r$mstress[1], min(r$stress), tolerance = testthat_tolerance())
   expect_lt(r$mstress[1], 1e-8)
-  expect_equal(r$pct, 100 * r$count / 10)
+  expect_equal(r$pct, 100 * r$count / 10, tolerance = testthat_tolerance())
   expect_true(all(diff(r$mstress) > 0))
   B <- r$conf[1:6, ]
   expect_equal(unname(B[2, ]), c(0, 0), tolerance = 1e-12)
@@ -159,15 +164,17 @@ test_that("smxloc counts minima by congruence and anchors as Figure 5", {
 
 test_that("smxlsm runs the design of Tables 2 and 3", {
   s <- smxlsm(n = c(5, 6), ndim = 1:2, err = c(0, 50), nstart = 8)
-  expect_equal(nrow(s$cells), 8)
-  expect_equal(s$cells$ndim, rep(1:2, each = 4))
+  expect_equal(nrow(s$cells), 8, tolerance = testthat_tolerance())
+  expect_equal(s$cells$ndim, rep(1:2, each = 4),
+      tolerance = testthat_tolerance())
   expect_true(all(s$cells$nmin >= 1 & s$cells$nbest >= 1))
   expect_true(all(s$cells$nbest <= 8))
   # error-free gauges: SMACOF reaches stress 0 in two dimensions
   z <- s$cells$err == 0 & s$cells$ndim == 2
   expect_true(all(s$cells$best[z] < 1e-8))
   expect_output(print(s), "0%")
-  expect_equal(smxlsm(n = 5, ndim = 2, p = 1, nstart = 3)$p, 1)
+  expect_equal(smxlsm(n = 5, ndim = 2, p = 1, nstart = 3)$p, 1,
+      tolerance = testthat_tolerance())
 })
 
 test_that("smxgrv is the gravity model of eqs. 29-30", {
@@ -179,12 +186,15 @@ test_that("smxgrv is the gravity model of eqs. 29-30", {
   S <- (N + t(N)) / 2
   diag(S) <- 0
   m <- rowSums(S)
-  expect_equal(unname(g$m), m)
-  expect_equal(g$D[1, 2], sqrt(m[1] * m[2] / S[1, 2]))
-  expect_equal(g$D[3, 4], sqrt(m[3] * m[4] / S[3, 4]))
+  expect_equal(unname(g$m), m, tolerance = testthat_tolerance())
+  expect_equal(g$D[1, 2], sqrt(m[1] * m[2] / S[1, 2]),
+      tolerance = testthat_tolerance())
+  expect_equal(g$D[3, 4], sqrt(m[3] * m[4] / S[3, 4]),
+      tolerance = testthat_tolerance())
   expect_true(is.na(g$D[1, 3]))
-  expect_equal(g$w[1, 3], 0)
-  expect_equal(sum(g$w), 2 * sum(S[lower.tri(S)] > 0))
+  expect_equal(g$w[1, 3], 0, tolerance = testthat_tolerance())
+  expect_equal(sum(g$w), 2 * sum(S[lower.tri(S)] > 0),
+      tolerance = testthat_tolerance())
   expect_error(smxgrv(matrix(-1, 2, 2)), "non-negative")
 })
 
@@ -194,9 +204,9 @@ test_that("smxtun reports the iterations of each cell", {
   set.seed(61)
   X0 <- matrix(rnorm(18), 9)
   r <- smxtun(D, X = X0, lambda = 1 / c(2, 3), omega = c(1, 2), tmax = 100)
-  expect_equal(dim(r$z), c(2L, 2L))
-  expect_equal(r$x, c(2, 3))
-  expect_equal(r$y, c(1, 2))
+  expect_equal(dim(r$z), c(2L, 2L), tolerance = testthat_tolerance())
+  expect_equal(r$x, c(2, 3), tolerance = testthat_tolerance())
+  expect_equal(r$y, c(1, 2), tolerance = testthat_tolerance())
   expect_true(all(r$z <= 100))
   expect_true(all(r$send[r$ok == 1] <= r$sstar + 1e-12))
   r2 <- smxtun(D, X = X0, lambda = 1 / c(2, 3), omega = c(1, 2), tmax = 100)
@@ -206,7 +216,7 @@ test_that("smxtun reports the iterations of each cell", {
 test_that("tunnelling in smxcmp is never above SMACOF from the same start", {
   set.seed(71)
   D <- as.matrix(dist(matrix(runif(16), 8)))
-  D <- (D * exp(matrix(rnorm(64, sd = .3), 8)))
+  D <- (D * exp(matrix(rnorm(64, sd = 0.3), 8)))
   D <- (D + t(D)) / 2
   r <- smxcmp(D, ndim = 1, p = 1, nstart = 4, methods = c("smacof", "tunnel"),
               ntun = 3)

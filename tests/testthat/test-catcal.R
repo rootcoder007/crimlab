@@ -24,7 +24,7 @@ test_that("catcal: four rows by hand", {
   # m from the arm regressions: e m1 + (1 - e) m0
   r2 <- catcal(c(1, -1, 3, -1) + 1, c(1, 0, 1, 0), c(1, 1, 3, 3),
                ps = 0.5, m1 = 1.5, m0 = 0.5)
-  expect_equal(r2$coef, r$coef)
+  expect_equal(r2$coef, r$coef, tolerance = testthat_tolerance())
 })
 
 test_that("catcal: the formulas written out and grf", {
@@ -112,7 +112,7 @@ test_that("catcal: from doubly robust scores, four rows by hand", {
                tolerance = 1e-13)
   expect_identical(r$tbar, 2)
   expect_equal(catcal(tau = c(1, 1, 3, 3), score = cbind(0, g))$coef,
-               r$coef)
+               r$coef, tolerance = testthat_tolerance())
   expect_error(catcal(tau = c(1, 1, 1, 1), score = g), "`dif`")
   expect_error(catcal(c(1, 2), c(0, 1), c(1, 2)), "`ps` must be given")
 })

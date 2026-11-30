@@ -95,6 +95,7 @@ test_that("xfrvrf accepts a faithful import, names a rotated one", {
     c(White = 3, Black = 1, Unknown = 1),
     codebook = c("1" = "White", "2" = "Black", "3" = "Other", "4" = "Unknown")
   )
+  expect_output(print(ok))
   expect_true(ok$ok)
   expect_true(ok$codebook)
   expect_identical(levels(ok$decoded), c("White", "Black", "Other", "Unknown"))

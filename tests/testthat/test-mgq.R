@@ -2,6 +2,7 @@
 
 test_that("mgq reproduces Shortle et al. (2018) Example 6.2", {
   a <- mgq(lam = 10 / 60, mu = 1 / 5.5, cs2 = (4 / 5.5)^2)
+  expect_output(print(a))
   expect_identical(a$method, "PK")
   expect_equal(a$l, 8.625, tolerance = 1e-10)
   expect_equal(a$w, 51.75, tolerance = 1e-10)

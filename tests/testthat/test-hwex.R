@@ -15,7 +15,7 @@ test_that("hwex gives p = 0.1998 for AA 1, Aa 8, aa 1", {
                tolerance = 1e-12)
   expect_equal(round(r[["p"]], 4), 0.1998)
   expect_identical(r[["mthd"]], "exact")
-  expect_equal(r[["ehet"]], 10 * (1 - 0.5))
+  expect_equal(r[["ehet"]], 10 * (1 - 0.5), tolerance = testthat_tolerance())
 })
 
 test_that("Levene's probability counts the pairings of the alleles", {
@@ -54,7 +54,8 @@ test_that("hwex permutation p-value agrees with all pairings", {
   expect_lt(pex, 0.5)
   expect_lt(abs(r[["p"]] - pex), 4 * sqrt(pex * (1 - pex) / 5000))
   expect_identical(r[["mthd"]], "perm")
-  expect_equal(r[["se"]], sqrt(r[["p"]] * (1 - r[["p"]]) / 5000))
+  expect_equal(r[["se"]], sqrt(r[["p"]] * (1 - r[["p"]]) / 5000),
+      tolerance = testthat_tolerance())
   expect_identical(hwex(g, nsim = 500, seed = 3), hwex(g, nsim = 500, seed = 3))
 })
 
@@ -64,7 +65,7 @@ test_that("hwex handles markers, a single allele and missing values", {
   r <- hwex(g, seed = 1)$tab
   expect_identical(r[["locus"]], c("A", "B"))
   expect_identical(r[["mthd"]], c("mono", "exact"))
-  expect_equal(r[["p"]][1], 1)
+  expect_equal(r[["p"]][1], 1, tolerance = testthat_tolerance())
   g[2, "a2"] <- NA
   expect_error(hwex(g), "hwex: missing alleles", fixed = TRUE)
   expect_identical(hwex(g, narm = TRUE, seed = 1)$tab[["n"]], c(1, 2))

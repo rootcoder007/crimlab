@@ -13,10 +13,10 @@ kn1 <- function() {
 test_that("cntrct reproduces the hand example of Kleinberg et al.", {
   k <- kn1()
   r <- cntrct(k$y, k$rel, k$pri, len = k$len)
-  expect_equal(r$ref, "a")
+  expect_identical(r$ref, "a")
   expect_equal(c(r$rl, r$cl), c(0.8, 0.3), tolerance = 1e-15)
   m <- r$cmp
-  expect_equal(m$grp, "b")
+  expect_identical(m$grp, "b")
   expect_equal(c(m$rel, m$crime, m$djail, m$dcrime), c(0.6, 0.2, 0.2, 0.1),
                tolerance = 1e-14)
   # same jail: jail 0.9 and 0.8, both failures: 0.10, a drop of 0.20
@@ -86,7 +86,7 @@ test_that("cntrct agrees with a literal computation, weights and ties", {
   # row order does not matter
   o <- sample(n)
   expect_equal(cntrct(y[o], rel[o], pri[o], len = len[o], w = w[o])$cmp,
-               r$cmp)
+               r$cmp, tolerance = testthat_tolerance())
   # weights 2 = the cases twice
   i <- rep(seq_len(n), w)
   expect_equal(cntrct(y[i], rel[i], pri[i], len = len[i])$cmp, r$cmp,
@@ -104,16 +104,17 @@ test_that("cntrct forms groups from decision-makers within cells", {
   y <- ifelse(rel, rep(c(0, 1), 25), NA)
   pri <- seq_along(rel) / 100
   r <- cntrct(y, rel, pri, dm = dm, strata = cell)
-  expect_equal(r$ncell, 1L)
-  expect_equal(r$nout, 20L)
-  expect_equal(r$ref, "1")
+  expect_equal(r$ncell, 1L, tolerance = testthat_tolerance())
+  expect_equal(r$nout, 20L, tolerance = testthat_tolerance())
+  expect_identical(r$ref, "1")
   expect_equal(r$cmp$rel, c(0.8, 0.6, 0.4, 0.2), tolerance = 1e-15)
   # ten judges in a cell, q = 5: positions 1..10 -> groups ceiling(p / 2)
   g <- .j2len(rep(1:10, each = 2), rep(c(1, 0), 10),
                          rep(1L, 20), rep(1, 20), 5, 5)
   expect_false(anyNA(g$g))
   # equal rates: ties by label, so groups 1..5 two judges each
-  expect_equal(as.numeric(table(g$g)), rep(4, 5))
+  expect_equal(as.numeric(table(g$g)), rep(4, 5),
+      tolerance = testthat_tolerance())
 })
 
 test_that("cntrct with a followed group (Table VI)", {
@@ -137,13 +138,14 @@ test_that("cntrct marg, intervals and refusals", {
   k <- kn1()
   r <- cntrct(k$y, k$rel, k$pri, len = k$len, bins = 2)
   mg <- r$marg
-  expect_equal(nrow(mg), 4L)
+  expect_equal(nrow(mg), 4L, tolerance = testthat_tolerance())
   # bins of the 20 pooled priorities: 8 at or below 0.3, 12 above
-  expect_equal(sum(mg$n), 20)
-  expect_equal(sum(mg$n[mg$bin == 1]), 8)
+  expect_equal(sum(mg$n), 20, tolerance = testthat_tolerance())
+  expect_equal(sum(mg$n[mg$bin == 1]), 8, tolerance = testthat_tolerance())
   a1 <- mg[mg$grp == "a" & mg$bin == 1, ]
-  expect_equal(a1$rate, 5 / 5)
-  expect_equal(mg$diff[mg$grp == "a"], c(0, 0))
+  expect_equal(a1$rate, 5 / 5, tolerance = testthat_tolerance())
+  expect_equal(mg$diff[mg$grp == "a"], c(0, 0),
+      tolerance = testthat_tolerance())
   set.seed(3)
   n <- 600
   dm <- sample(paste0("j", 1:10), n, TRUE)
@@ -151,7 +153,7 @@ test_that("cntrct marg, intervals and refusals", {
   pri <- runif(n)
   y <- ifelse(rel, rbinom(n, 1, pri), NA)
   b <- cntrct(y, rel, pri, dm = dm, nboot = 30, seed = 9)
-  expect_equal(nrow(b$ci), 4L * 4L)
+  expect_equal(nrow(b$ci), 4L * 4L, tolerance = testthat_tolerance())
   expect_true(all(b$ci$lo <= b$ci$hi, na.rm = TRUE))
   expect_identical(cntrct(y, rel, pri, dm = dm, nboot = 30, seed = 9)$ci,
                    b$ci)
@@ -163,7 +165,8 @@ test_that("cntrct marg, intervals and refusals", {
   yb[1] <- NA
   expect_error(cntrct(yb, k$rel, k$pri, len = k$len),
                "cntrct: `y` has missing values")
-  expect_equal(cntrct(yb, k$rel, k$pri, len = k$len, narm = TRUE)$ndrop, 1L)
+  expect_equal(cntrct(yb, k$rel, k$pri, len = k$len, narm = TRUE)$ndrop, 1L,
+      tolerance = testthat_tolerance())
   expect_error(cntrct(k$y, k$rel, k$pri, len = k$len, ref = "z"),
                "cntrct: `ref` must be one of the leniency groups")
   expect_error(cntrct(k$y, k$rel, k$pri, len = k$len, grp = rep("u", 20)),

@@ -34,10 +34,10 @@ test_that("PAM state version and Fritsch, Liederbach and Taylor (2009)", {
 
 test_that("costs of a shortfall", {
   r <- srfac(8, 1222.5, wage = 50, short = 2000, posts = 4)$tab
-  expect_equal(r$ot, 2000 * 50 * 1.5)
-  expect_equal(r$st, 2000 * 50)
+  expect_equal(r$ot, 2000 * 50 * 1.5, tolerance = testthat_tolerance())
+  expect_equal(r$st, 2000 * 50, tolerance = testthat_tolerance())
   expect_equal(r$fte, 2000 / 1697.5, tolerance = 1e-15)
-  expect_equal(r$nall, 4 * r$nper)
+  expect_equal(r$nall, 4 * r$nper, tolerance = testthat_tolerance())
 })
 
 test_that("refusals in words", {

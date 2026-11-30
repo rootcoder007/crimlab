@@ -22,12 +22,13 @@ test_that("jmono() bound and mmshr() shares", {
   m <- jmono(judge, d, y = y, lo = 0, hi = 1)
   s <- m$slope
   expect_equal(abs(s$dp), 0.25)
-  expect_equal(abs(s$dy), 0)
+  expect_equal(abs(s$dy), 0, tolerance = testthat_tolerance())
   expect_equal(s$bound, 0.25)
   r <- mmshr(c(12, 12, 10, 15, 20), 12, c("x", "x", "y", "y", "y"))
   a <- r[r$group == "all", ]
-  expect_equal(c(a$at, a$below, a$above), c(2, 1, 2) / 5)
-  expect_equal(a$mexcess, mean(c(3, 8)))
+  expect_equal(c(a$at, a$below, a$above), c(2, 1, 2) / 5,
+      tolerance = testthat_tolerance())
+  expect_equal(a$mexcess, mean(c(3, 8)), tolerance = testthat_tolerance())
 })
 
 test_that("itsreg() ols coefficients and Newey-West variance", {

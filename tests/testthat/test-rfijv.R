@@ -19,14 +19,15 @@ test_that("bags, trees and the infinitesimal jackknife", {
     fr <- if (repl) 1 else 0.5
     f <- rfor(x, y, ntree = 60, mtry = 2, frac = fr, repl = repl, seed = 7,
               ijv = TRUE)
-    k <- crimlab:::.sv("rfijv", list(x = x, y = y, newx = x, ntree = 60,
+    k <- .sv("rfijv", list(x = x, y = y, newx = x, ntree = 60,
                                      mtry = 2, minnode = 5, frac = fr,
                                      repl = repl, hon = FALSE, imb = 0,
                                      seed = 7))
     N <- t(matrix(k$inbag, 50))
     tb <- k$trees
-    expect_equal(rowSums(N), rep(round(fr * 50), 60))
-    ob <- sapply(1:50, function(i) mean(tb[i, N[, i] == 0]))
+    expect_equal(rowSums(N), rep(round(fr * 50), 60),
+        tolerance = testthat_tolerance())
+    ob <- vapply(1:50, function(i) mean(tb[i, N[, i] == 0]), FUN.VALUE = 0)
     ok <- is.finite(f$oob)
     expect_equal(ob[ok], f$oob[ok], tolerance = 1e-12)
     expect_equal(rowMeans(tb), f$pred, tolerance = 1e-12)
@@ -42,5 +43,6 @@ test_that("ijv refuses weights; plain calls are unchanged", {
   expect_error(rfor(x, y, ntree = 5, w = rep(1, 30), ijv = TRUE), "w")
   a <- rfor(x, y, ntree = 5)
   expect_null(a$se)
-  expect_equal(rfor(x, y, ntree = 5, ijv = TRUE)$pred, a$pred)
+  expect_equal(rfor(x, y, ntree = 5, ijv = TRUE)$pred, a$pred,
+      tolerance = testthat_tolerance())
 })

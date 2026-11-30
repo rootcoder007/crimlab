@@ -171,7 +171,7 @@ test_that("stacel() equals a direct search-circle implementation", {
                 minpts = 4)
     e <- ref(tp, 4)
     expect_identical(unname(part(r$cl)), unname(part(e)))
-    if (any(!is.na(e))) {
+    if (!all(is.na(e))) {
       k <- r$cl[!is.na(r$cl)]
       expect_equal(r$clusters$mx[sort(unique(k))],
                    as.vector(tapply(x, r$cl, mean)), tolerance = 1e-12)

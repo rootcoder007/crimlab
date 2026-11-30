@@ -7,6 +7,7 @@ gy <- sin(2 * pi * gx[, 1]) + gx[, 2]^2 + rnorm(120, sd = 0.3)
 
 test_that("a fixed penalty gives the penalised least squares fit", {
   f <- gamfit(gx, gy, nseg = 8, lambda = c(2, 5))
+  expect_no_error(drw(plot(f)))
   Xs <- lapply(1:2, function(j) {
     B <- .ebbsp(gx[, j], min(gx[, j]), max(gx[, j]), 8)
     Z <- qr.Q(qr(colSums(B)), complete = TRUE)[, -1]

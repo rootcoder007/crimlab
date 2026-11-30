@@ -71,7 +71,8 @@ test_that("ewacc at the boundary and row order", {
 
 test_that("ewacc missing values and refusals", {
   r <- ewacc(c(1, NA, 0, 1), 0.6, 0.1, 0.7, narm = TRUE)
-  expect_equal(r[["theta"]], ewacc(c(1, 0, 1), 0.6, 0.1, 0.7)[["theta"]])
+  expect_equal(r[["theta"]], ewacc(c(1, 0, 1), 0.6, 0.1, 0.7)[["theta"]],
+      tolerance = testthat_tolerance())
   e <- function(m, ...) expect_error(ewacc(...), m, fixed = TRUE)
   e("ewacc: missing values: give `narm = TRUE` to drop those witnesses.",
     c(1, NA), 0.6, 0.1, 0.7)

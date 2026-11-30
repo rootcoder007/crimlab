@@ -2,6 +2,8 @@ test_that("gpdmle GPD matches an independent maximisation", {
   set.seed(11)
   x <- c(rexp(400, 0.4), 10 + rexp(30, 0.1))
   r <- gpdmle(x, u = 4, rp = c(50, 500))
+  expect_output(print(r))
+  expect_no_error(drw(plot(r)))
   y <- x[x > 4] - 4
   nl <- function(t) {
     s <- exp(t[1])

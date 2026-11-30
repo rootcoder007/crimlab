@@ -13,7 +13,7 @@ test_that("limfrom() and indgap() follow their formulas", {
   r <- indgap(d, "g", "e", "lo", "hi", ref = "Non-Indigenous")
   s <- (d$hi - d$lo) / (2 * z)
   sg <- (log(d$hi) - log(d$lo)) / (2 * z)
-  expect_equal(r$difference, 10)
+  expect_equal(r$difference, 10, tolerance = testthat_tolerance())
   expect_equal(r$diflo, 10 - z * sqrt(sum(s^2)), tolerance = 1e-12)
   expect_equal(r$ratiolo, exp(log(1.5) - z * sqrt(sum(sg^2))),
                tolerance = 1e-12)

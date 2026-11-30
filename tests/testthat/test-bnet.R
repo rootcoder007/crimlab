@@ -16,7 +16,9 @@ cabnet <- function(prior = c(white = 0.62, blue = 0.38), fleet = FALSE) {
 
 test_that("bnet reproduces the cab example", {
   r <- bnet(cabnet())
-  expect_equal(r$marg$witness[["blue"]], 0.2 * 0.62 + 0.7 * 0.38)
+  expect_output(print(r))
+  expect_equal(r$marg$witness[["blue"]], 0.2 * 0.62 + 0.7 * 0.38,
+      tolerance = testthat_tolerance())
   expect_equal(round(r$marg$witness[["blue"]], 2), 0.39)
   expect_equal(round(r$marg$flake[["blue"]], 4), 0.404)
   expect_identical(r$pev, 1)
@@ -25,7 +27,8 @@ test_that("bnet reproduces the cab example", {
                0.38 * 0.7 / (0.2 * 0.62 + 0.7 * 0.38), tolerance = 1e-14)
   expect_equal(round(100 * r$marg$cab, 2), c(white = 31.79, blue = 68.21))
   expect_equal(r$pev, 0.39, tolerance = 1e-14)
-  expect_equal(r$marg$witness, c(white = 0, blue = 1))
+  expect_equal(r$marg$witness, c(white = 0, blue = 1),
+      tolerance = testthat_tolerance())
   r <- bnet(cabnet(c(white = 0.5, blue = 0.5)), ev = list(witness = "blue"))
   expect_equal(r$pev, 0.45, tolerance = 1e-14)
   expect_equal(r$marg$cab[["blue"]] / r$marg$cab[["white"]], 3.5,
@@ -43,7 +46,7 @@ test_that("bnet reproduces the cab example", {
   pw <- 0.8 * (0.7 * w / 0.62 + 0.3 * b / 0.38)
   expect_equal(r$marg$fleet[["WHITE"]], pw / (b + w), tolerance = 1e-13)
   expect_equal(round(100 * bnet(cabnet(fleet = TRUE))$marg$cab, 2),
-               c(white = 62, blue = 38))
+               c(white = 62, blue = 38), tolerance = testthat_tolerance())
 })
 
 test_that("bnet parent states in another order and node order", {

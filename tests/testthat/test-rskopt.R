@@ -26,8 +26,8 @@ test_that("the optimism is the mean over resamples of the definition", {
   expect_equal(r$perf$corr, unname(a - colMeans(o)), tolerance = 1e-14)
   expect_equal(r$perf$se, unname(apply(o, 2, sd) / sqrt(30)),
                tolerance = 1e-14)
-  expect_equal(r$perf$measure, c("mse", "r2"))
-  expect_equal(r$nok, 30)
+  expect_identical(r$perf$measure, c("mse", "r2"))
+  expect_equal(r$nok, 30, tolerance = testthat_tolerance())
   # the least squares fit looks better on its own cases
   expect_lt(r$perf$opt[1], 0)
   expect_output(print(r), "30 of 30 resamples")
@@ -57,13 +57,13 @@ test_that("a model that cannot overfit has optimism 0", {
     mean((p > 0) + 0.5 * (p == 0))
   }
   r <- optbs(fit, auc, d, nboot = 50, seed = 1)
-  expect_equal(r$perf$opt, 0)
+  expect_equal(r$perf$opt, 0, tolerance = testthat_tolerance())
   expect_equal(r$perf$corr, 0.5)
   # matrices work as data
   m <- cbind(y = d$y)
   r2 <- optbs(function(d) mean(d[, "y"]),
               function(f, d) mean((d[, "y"] - f)^2), m, nboot = 5, seed = 1)
-  expect_equal(r2$nok, 5)
+  expect_equal(r2$nok, 5, tolerance = testthat_tolerance())
 })
 
 test_that("failed resamples are dropped and counted; refusals", {
@@ -76,7 +76,8 @@ test_that("failed resamples are dropped and counted; refusals", {
   r <- optbs(fit, perf, d, nboot = 40, seed = 5)
   expect_lt(r$nok, 40)
   expect_gt(r$nok, 0)
-  expect_equal(sum(is.na(r$rep[, 1])), 40 - r$nok)
+  expect_equal(sum(is.na(r$rep[, 1])), 40 - r$nok,
+      tolerance = testthat_tolerance())
   expect_equal(r$perf$opt, mean(r$rep[!is.na(r$rep[, 1]), 1]),
                tolerance = 1e-14)
   expect_error(optbs(function(d) stop("x"), perf, d, nboot = 2),
@@ -97,5 +98,5 @@ test_that("failed resamples are dropped and counted; refusals", {
   u <- runif(1)
   set.seed(9)
   optbs(fit, perf, d, nboot = 3, seed = 1)
-  expect_equal(runif(1), u)
+  expect_equal(runif(1), u, tolerance = testthat_tolerance())
 })

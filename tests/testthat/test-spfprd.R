@@ -2,6 +2,7 @@ test_that("spfprd reproduces HSM sample problem 10.12.1", {
   n0 <- 10000 * 1.5 * 365 * 1e-6 * exp(-0.312)
   expect_equal(round(n0, 3), 4.008)
   r <- spfprd(n0, cmf = c(1.17, 1.09, 1.01, 1.07), cal = 1.10)
+  expect_output(print(r))
   expect_equal(round(r$tab$npred, 1), 6.1)
   expect_equal(r$tab$npred, n0 * 1.17 * 1.09 * 1.01 * 1.07 * 1.1,
                tolerance = 1e-12)
@@ -17,8 +18,9 @@ test_that("spfprd EB and calibration follow their formulas", {
   e <- w * np + (1 - w) * x
   expect_equal(r$tab$nexp, e, tolerance = 1e-12)
   expect_equal(r$tab$var, (1 - w) * e, tolerance = 1e-12)
-  expect_equal(r$chat, sum(x) / sum(n0 * apply(cm, 1, prod)))
-  expect_equal(spfprd(1:2)$tab$npred, 1:2)
+  expect_equal(r$chat, sum(x) / sum(n0 * apply(cm, 1, prod)),
+      tolerance = testthat_tolerance())
+  expect_equal(spfprd(1:2)$tab$npred, 1:2, tolerance = testthat_tolerance())
 })
 
 test_that("spfprd refusals", {

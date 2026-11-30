@@ -4,7 +4,7 @@ test_that("erlmap staffs by SIPP and evaluates with erltr", {
   m <- erlmap(lbar = 6, ra = c(0, 0.6), mu = 1, tgt = 0.2, np = 6,
               plen = 2)
   # amplitude 0: a constant day, stationary staffing meets the target
-  expect_equal(m$tab$rel[1], 1)
+  expect_equal(m$tab$rel[1], 1, tolerance = testthat_tolerance())
   sh <- 6 / (2 * pi) * (cos(2 * pi * (0:5) / 6) - cos(2 * pi * (1:6) / 6))
   lam <- 6 * (1 + 0.6 * sh)
   # the period means of the sinusoid average to lbar
@@ -15,8 +15,8 @@ test_that("erlmap staffs by SIPP and evaluates with erltr", {
     k
   }, 0)
   e <- erltr(lam, 1, s, plen = 2, tgt = 0.2)
-  expect_equal(m$tab$need[2], sum(s))
-  expect_equal(m$tab$rel[2], e$rel)
+  expect_equal(m$tab$need[2], sum(s), tolerance = testthat_tolerance())
+  expect_equal(m$tab$rel[2], e$rel, tolerance = testthat_tolerance())
   expect_equal(m$tab$pdmax[2], e$pdmax, tolerance = 1e-12)
   expect_output(print(m), "reliability")
   pdf(NULL)

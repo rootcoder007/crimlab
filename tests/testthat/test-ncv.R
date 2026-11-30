@@ -61,32 +61,6 @@ test_that("ncvjn() refuses what it cannot join", {
   expect_error(ncvjn(f$inc, unit = "street"), "`unit` must be one of")
 })
 
-# A survey of 2 years, 4 strata of 2 first-stage units, 6 people each.
-survey <- function() {
-  n <- 96
-  i <- seq_len(n)
-  pop <- data.frame(
-    IDPER = sprintf("p%02d", (i - 1) %% 48 + 1), IDHH = sprintf("h%02d", i),
-    YEARQ = rep(c(2021.1, 2022.2), each = 48),
-    WGTPERCY = 1000 + 10 * ((i * 7) %% 13), WGTHHCY = 2000 + i,
-    V2117 = rep(rep(1:4, each = 12), 2), V2118 = rep(rep(1:2, each = 6), 8),
-    V3018 = rep(c("(1) Male", "(2) Female"), 48)
-  )
-  pop$WGTPERCY[[3L]] <- 0
-  v <- c(1, 5, 9, 14, 20, 27, 33, 40, 49, 50, 58, 66, 77, 90, 3)
-  inc <- data.frame(
-    IDPER = pop$IDPER[v], IDHH = pop$IDHH[v], YEARQ = pop$YEARQ[v],
-    WGTVICCY = 2 * pop$WGTPERCY[v] + 1, V4016 = c(rep(1, 14), 1),
-    V4017 = 1, V4018 = NA, V4019 = NA,
-    V4529 = c(17, 11, 5, 20, 1, 56, 31, 17, 17, 14, 40, 20, 13, 12, 17),
-    V4022 = c(3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3)
-  )
-  inc$V4016[[2L]] <- 12
-  inc$V4017[[2L]] <- 2
-  inc$V4019[[2L]] <- 2
-  list(pop = pop, inc = inc)
-}
-
 # The rate and its design-based standard error of one year, by hand.
 byhand <- function(s, t, codes, abroad = FALSE, dom = NULL) {
   pop <- s$pop[s$pop$WGTPERCY > 0, ]
@@ -446,7 +420,7 @@ test_that("ncvpc() by BRR is near Taylor's, NaN where a half-sample is empty", {
   s <- tiny()
   t <- ncvpc(s$inc, s$pop, "V4399", 1)
   b <- ncvpc(s$inc, s$pop, "V4399", 1, var = "brr", fay = 0.5)
-  expect_equal(b$pc, t$pc)
+  expect_equal(b$pc, t$pc, tolerance = testthat_tolerance())
   expect_equal(b$se, t$se, tolerance = 0.3)
   e <- ncvpc(s$inc, s$pop, "V4399", 1, type = "robbery", var = "brr")
   expect_identical(e$se, NaN)
@@ -551,17 +525,17 @@ test_that("ncvgvf() reproduces the examples of the GVF guide", {
   expect_equal(round(e9$se, 2), c(0.96, 0.38))
   e10 <- ncvgvf(c(18.2, 3.80), 261996322, b = 6439, c = 3.704, est = "rate",
                 test = TRUE)
-  expect_equal(round(e10$z), 14)
+  expect_equal(round(e10$z), 14, tolerance = testthat_tolerance())
   # examples 11 and 12: property crimes reported to police, 2010 to 2012
   e11 <- ncvgvf(50.9, 371844199, b = list(c(2450, 4182, 2345)),
                 c = list(c(2.035, 2.809, 2.116)), rhoy = 0.47, est = "rate")
-  expect_equal(round(e11$b), 5336)
+  expect_equal(round(e11$b), 5336, tolerance = testthat_tolerance())
   expect_equal(round(e11$c, 2), 2.39)
   expect_equal(round(e11$se, 2), 1.34)
   e12 <- ncvgvf(c(36.0, 53.1), c(68462070, 85397321),
                 b = list(c(3297, 2981, 2810)), c = list(c(1.687, 3.852, 2.057)),
                 rhoy = 0.47, est = "rate")
-  expect_equal(round(e12$b), c(5402, 5402))
+  expect_equal(round(e12$b), c(5402, 5402), tolerance = testthat_tolerance())
   expect_equal(round(e12$c, 2), c(2.61, 2.61))
   expect_equal(round(e12$se, 2), c(2.12, 2.42))
   z12 <- ncvgvf(c(36.0, 53.1), c(68462070, 85397321),
@@ -659,7 +633,8 @@ ideal <- function() {
 test_that("prevalence: OVAM and the old method agree in the ideal case", {
   f <- ideal()
   # table 3, ideal: 22,832 victimisations, 16,356 victims by both
-  expect_equal(ncvrt(f$inc, f$pop, est = "total")$total, 22832)
+  expect_equal(ncvrt(f$inc, f$pop, est = "total")$total, 22832,
+      tolerance = testthat_tolerance())
   o <- ncvrt(f$inc, f$pop, est = "prev", prev = "old")
   v <- ncvrt(f$inc, f$pop, est = "prev")
   expect_named(v, c("year", "prev", "se", "lo", "hi", "cv", "rse", "vict",
@@ -729,7 +704,7 @@ test_that("prevalence: OVAM reproduces the 2021 steps of NCJ 308745", {
   expect_equal(round(f1, 5), 1.31812)
   expect_equal(v$vict, 2574066 + 373160 * f1, tolerance = 1e-14)
   # the report prints 3,065,934 victims
-  expect_equal(round(v$vict), 3065934)
+  expect_equal(round(v$vict), 3065934, tolerance = testthat_tolerance())
   expect_equal(round((279188572 - v$vict) / 276453869, 5), 0.9988)
   expect_equal(round(v$prev, 2), 1.10)
 })
@@ -778,7 +753,7 @@ test_that("prevalence: OIAM reproduces the 2021 steps of NCJ 308745", {
   expect_equal(round(bf, 3), 0.486)
   vic <- oi * (sum(vt[2:7]) + bf * vt[[1L]])
   expect_equal(v$vict, vic, tolerance = 1e-10)
-  expect_equal(round(vic / 1e3), 2520)
+  expect_equal(round(vic / 1e3), 2520, tolerance = testthat_tolerance())
   expect_equal(round(v$prev, 2), 0.90)
   expect_equal(round((sum(pt) - vic) / sum(nt), 4), 1.0008)
 })
@@ -818,7 +793,7 @@ test_that("prevalence: the old method of tables 9 to 11 of NCJ 308745", {
   expect_equal(o$vict, vy + 1345.3 + 2 * 344.3, tolerance = 1e-14)
   # table 10: VICTIMQ, the series-adjusted violent victimisations
   r <- ncvrt(inc, pop, est = "total")
-  expect_equal(r$total, 3 + 1 + 2 + 3 + 1)
+  expect_equal(r$total, 3 + 1 + 2 + 3 + 1, tolerance = testthat_tolerance())
 })
 
 test_that("prevalence: pools, domains, replication and the test", {
@@ -913,17 +888,20 @@ test_that("ncvgvf() holds the published parameters and correlations", {
   expect_equal(round(z$z, 3), 0.226)
   # NCJ 251442, appendix F, illustrations 1 to 4
   expect_equal(round(ncvgvf(400000, a = -0.00020489, b = 3510,
-                            c = 2.048)$se), 43466)
+                            c = 2.048)$se), 43466,
+                                tolerance = testthat_tolerance())
   expect_equal(round(ncvgvf(26, 42e6, b = 3105, c = 2.282,
                             est = "rate")$se / 1000, 4), 0.0018)
   i3 <- ncvgvf(c(2.2, 2.1), c(130e6, 140e6), b = 3682, c = 13.251,
                est = "rate", test = TRUE)
   expect_equal(round(c(i3$sea, i3$seb, i3$se), 3), c(0.420, 0.397, 0.578))
-  expect_equal(round(ncvgvf(5.4e6, year = 2014, set = "person")$se), 327958)
+  expect_equal(round(ncvgvf(5.4e6, year = 2014, set = "person")$se), 327958,
+      tolerance = testthat_tolerance())
   i4 <- ncvgvf(c(5.4e6, 5e6), a = c(-0.00050049, -0.000482),
                b = c(4230, 4840), c = c(7.914, 7.618), year = 2014:2015,
                crime = "violent", test = TRUE)
-  expect_equal(round(c(i4$seb, i4$se)), c(311964, 429198))
+  expect_equal(round(c(i4$seb, i4$se)), c(311964, 429198),
+      tolerance = testthat_tolerance())
   # given values win; the refusals
   expect_identical(ncvgvf(1e6, year = 2012, set = "person", b = 1)$b, 1)
   expect_error(ncvgvf(1, year = 2015, set = "person"),
@@ -1313,8 +1291,8 @@ test_that("ncvpc(val = NULL) gives every code of the column", {
   w <- 2 * d$per$WGTPERCY[c(2, 5, 8, 11, 14, 17, 21, 26, 29)] + 10 * (1:9)
   cd <- c(1, 2, NA, 1, 2, 1, 2, 1, 1)
   o <- ncvpc(d$inc, d$per, "V4399", val = NULL, year = 2022)
-  expect_equal(o$pc, 100 * c(sum(w[cd %in% 1]), sum(w[cd %in% 2])) / sum(w),
-               tolerance = 1e-15)
+  sw <- c(sum(w[.naeq(cd, 1)]), sum(w[.naeq(cd, 2)]))
+  expect_equal(o$pc, 100 * sw / sum(w), tolerance = 1e-15)
   # the distribution sums to 100 once the record without a code is dropped
   expect_equal(sum(ncvpc(d$inc, d$per, "V4399", val = NULL, year = 2022,
                          na = "drop")$pc), 100, tolerance = 1e-14)

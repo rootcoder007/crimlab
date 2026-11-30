@@ -37,21 +37,23 @@ test_that("nstlgt matches a direct maximisation of the nested logit", {
              control = list(reltol = 1e-14, maxit = 2000))
   expect_equal(r$loglik, -o$value, tolerance = 1e-8)
   expect_equal(c(r$coef$est, log(r$lambda$est)), o$par, tolerance = 1e-4)
-  expect_equal(r$lambda$nest, c("n1", "n2"))
+  expect_identical(r$lambda$nest, c("n1", "n2"))
   expect_true(all(r$lambda$rum))
-  expect_equal(r$lambda$t, (r$lambda$est - 1) / r$lambda$se)
+  expect_equal(r$lambda$t, (r$lambda$est - 1) / r$lambda$se,
+      tolerance = testthat_tolerance())
   expect_equal(r$lr, 2 * (r$loglik - r$llmnl), tolerance = 1e-12)
-  expect_equal(r$plr, pchisq(r$lr, 2, lower.tail = FALSE))
+  expect_equal(r$plr, pchisq(r$lr, 2, lower.tail = FALSE),
+      tolerance = testthat_tolerance())
   expect_equal(rowSums(r$prob), rep(1, 1200), tolerance = 1e-12)
-  expect_equal(colnames(r$prob), c("a", "b", "c", "d"))
+  expect_identical(colnames(r$prob), c("a", "b", "c", "d"))
 })
 
 test_that("nstlgt with one-category nests is the multinomial logit", {
   d <- nldat(600)
   r <- nstlgt(d$y, d$x, nest = list("a"))
-  expect_equal(nrow(r$lambda), 0L)
+  expect_equal(nrow(r$lambda), 0L, tolerance = testthat_tolerance())
   expect_true(is.na(r$lr))
-  expect_equal(r$loglik, r$llmnl)
+  expect_equal(r$loglik, r$llmnl, tolerance = testthat_tolerance())
   m <- mnlogt(data.frame(y = d$y, d$x), "y", c("x1", "x2"))
   expect_equal(r$loglik, m$fit[["loglik"]], tolerance = 1e-9)
   expect_equal(r$coef$est, m$coef$est, tolerance = 1e-5)
@@ -65,8 +67,8 @@ test_that("nstlgt common lambda, probabilities and refusals", {
   d <- nldat(600)
   r <- nstlgt(d$y, d$x, nest = list(n1 = c("a", "b"), n2 = c("c", "d")),
               common = TRUE)
-  expect_equal(r$lambda$nest, "common")
-  expect_equal(r$df, 1)
+  expect_identical(r$lambda$nest, "common")
+  expect_equal(r$df, 1, tolerance = testthat_tolerance())
   b <- matrix(r$coef$est, 3)
   v <- cbind(0, cbind(1, d$x$x1, d$x$x2) %*% b)
   l <- r$lambda$est

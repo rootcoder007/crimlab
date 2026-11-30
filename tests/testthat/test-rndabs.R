@@ -11,7 +11,7 @@ test_that("rndtst abs reproduces the glass permutation test by enumeration", {
   r <- rndtst(y, tr, alt = "abs", nperm = 5000)
   expect_true(r$exact)
   expect_identical(r$alt, "abs")
-  expect_equal(r$nassign, 3003)
+  expect_equal(r$nassign, 3003, tolerance = testthat_tolerance())
   # 0.4462 by enumeration; the book's 0.44 is from 9,999 random
   # permutations, within three of their standard errors of it
   expect_equal(round(r$tab$p, 4), 0.4462)
@@ -26,8 +26,9 @@ test_that("rndtst abs reproduces the glass permutation test by enumeration", {
   r2 <- rndtst(y, tr, nperm = 5000)
   expect_equal(r2$tab$p, 2 * min(mean(ts >= t0 - tol), mean(ts <= t0 + tol)),
                tolerance = 1e-12)
-  expect_equal(r$tab[c("lo", "hi")], r2$tab[c("lo", "hi")])
-  expect_equal(r$tab$est, r2$tab$est)
+  expect_equal(r$tab[c("lo", "hi")], r2$tab[c("lo", "hi")],
+      tolerance = testthat_tolerance())
+  expect_equal(r$tab$est, r2$tab$est, tolerance = testthat_tolerance())
 })
 
 test_that("rndtst abs with random draws counts the observed once", {

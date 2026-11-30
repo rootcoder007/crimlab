@@ -13,6 +13,8 @@ hsm45 <- data.frame(
 test_that("pexcs reproduces the HSM 4.4.2.9-10 sample problem", {
   r <- pexcs(hsm45$ang, hsm45$tot, grp = hsm45$ctl, site = hsm45$site,
              lim = 0.6)
+  expect_output(print(r))
+  expect_no_error(drw(plot(r)))
   pp <- r$pop
   expect_equal(round(pp$pstar, 2), c(0.34, 0.22))
   # the HSM prints 0.037 for 0.0376 (truncated)
@@ -24,12 +26,12 @@ test_that("pexcs reproduces the HSM 4.4.2.9-10 sample problem", {
   # with the printed data (see the help page)
   hs <- c(`2` = 1.00, `17` = 0.25, `7` = 0.13, `10` = 0.13, `3` = 0.04)
   got <- t$prob[match(names(hs), t$site)]
-  expect_equal(round(got, 2), unname(hs))
-  expect_equal(t$site[order(t$rank)][1:4], c("2", "11", "9", "12"))
+  expect_equal(round(got, 2), unname(hs), tolerance = testthat_tolerance())
+  expect_identical(t$site[order(t$rank)][1:4], c("2", "11", "9", "12"))
   expect_true(all(is.na(t$prob[t$site %in% c("8", "14", "15", "19")])))
   ex <- t[!is.na(t$excess), ]
   ex <- ex[order(-ex$excess), ]
-  expect_equal(ex$site, c("2", "11", "9", "12"))
+  expect_identical(ex$site, c("2", "11", "9", "12"))
   # the HSM subtracts proportions already rounded to two decimals
   expect_true(all(abs(ex$excess - c(0.38, 0.27, 0.12, 0.10)) < 0.011))
 })
@@ -59,7 +61,8 @@ test_that("pexcs edge cases and refusals", {
   expect_equal(unique(r$tab$pstar), 0.3)
   rr <- pexcs(rev(c(21, 5, 2, 2, 2)), rev(c(35, 34, 23, 17, 13)),
               pstar = 0.3)
-  expect_equal(sort(rr$tab$prob), sort(r$tab$prob))
+  expect_equal(sort(rr$tab$prob), sort(r$tab$prob),
+      tolerance = testthat_tolerance())
   expect_error(pexcs(c(2, 3), c(1, 5)), "at least `x`")
   expect_error(pexcs(c(2, 1), c(5, 5)), "two sites")
   expect_error(pexcs(c(2, 2, 2), c(4, 4, 4)), "no beta prior")

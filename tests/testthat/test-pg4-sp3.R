@@ -38,16 +38,17 @@ test_that("crwalk() fit and displacement are those of its help", {
   l <- sqrt(dx^2 + dy^2)
   ph <- atan2(dy, dx)
   tu <- diff(ph)
-  tu <- ifelse(tu > pi, tu - 2 * pi, ifelse(tu <= -pi, tu + 2 * pi, tu))
+  t0 <- ifelse(tu <= -pi, tu + 2 * pi, tu)
+  tu <- ifelse(tu > pi, tu - 2 * pi, t0)
   r <- crwalk(p, h = 16, nsim = 50, seed = 3)
   expect_equal(unname(r$fit), c(n - 1, mean(l), mean(l^2), mean(cos(tu)),
                                 mean(sin(tu)), ph[n - 1]),
                tolerance = 1e-12)
-  ob <- sapply(1:16, function(k) {
+  ob <- vapply(1:16, function(k) {
     if (k >= n) return(NA_real_)
     mean((p[(k + 1):n, 1] - p[1:(n - k), 1])^2 +
            (p[(k + 1):n, 2] - p[1:(n - k), 2])^2)
-  })
+  }, FUN.VALUE = 0)
   expect_equal(r$msd$obs, ob, tolerance = 1e-12)
   cc <- mean(cos(tu))
   k <- 1:16
@@ -95,5 +96,5 @@ test_that("rnnhcl() thresholds and links are those of its help", {
   keep <- keep[sz[keep] >= 3]
   cl <- match(asg, keep)
   expect_identical(r$cl, cl)
-  expect_equal(r$clusters$points, sz[keep])
+  expect_equal(r$clusters$points, sz[keep], tolerance = testthat_tolerance())
 })

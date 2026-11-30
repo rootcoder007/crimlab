@@ -8,16 +8,17 @@ test_that("curepl follows its formulas literally", {
   mu <- c(2.5, 1, 3, 2.2, 4, 1.5)
   x <- c(5, 1, 4, 2, 6, 3)
   r <- curepl(y, mu, x)
+  expect_no_error(drw(plot(r)))
   o <- order(x)
   e <- (y - mu)[o]
-  expect_equal(r$x, sort(x))
+  expect_equal(r$x, sort(x), tolerance = testthat_tolerance())
   expect_equal(r$cum, cumsum(e), tolerance = 1e-12)
   s2 <- cumsum(e^2)
   expect_equal(r$hi, 2 * sqrt(s2 * (1 - s2 / s2[6])), tolerance = 1e-12)
-  expect_equal(r$sd[6], 0)
+  expect_equal(r$sd[6], 0, tolerance = testthat_tolerance())
   a <- curepl(y, mu, x, adj = TRUE)
   expect_equal(a$cum[c(1, 6)], c(0, 0), tolerance = 1e-12)
-  expect_equal(curepl(y, mu)$x, sort(mu))
+  expect_equal(curepl(y, mu)$x, sort(mu), tolerance = testthat_tolerance())
 })
 
 test_that("curepl refusals", {

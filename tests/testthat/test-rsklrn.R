@@ -33,11 +33,11 @@ test_that("no prediction that is reported or tunes uses its own cases", {
   r <- lrncmp(d$x, d$y, list(s = spy(log)), test = te, nfold = 3,
               fold = rep_len(1:3, 45))
   expect_s3_class(r, "lrncmp")
-  expect_equal(r$test, 46:60)
+  expect_equal(r$test, 46:60, tolerance = testthat_tolerance())
   # every call predicts cases the model did not see, except the one
   # reported as `train` (the refitted model on all training cases)
   own <- vapply(log$calls, function(k) any(k$new %in% k$fit), TRUE)
-  expect_equal(sum(own), 1L)
+  expect_equal(sum(own), 1L, tolerance = testthat_tolerance())
   k <- log$calls[own][[1]]
   expect_setequal(k$new, 1:45)
   expect_setequal(k$fit, 1:45)
@@ -87,8 +87,8 @@ test_that("the figures are those of the protocol written out", {
                  ignore_attr = TRUE)
     expect_equal(unlist(tb[tb$set == "test", 4:7]),
                  met(as.numeric(x[te, 1] > g), y[te]), ignore_attr = TRUE)
-    expect_equal(tb$par[1], match(g, grid))
-    expect_equal(tb$cw, rep(cw, 3))
+    expect_equal(tb$par[1], match(g, grid), tolerance = testthat_tolerance())
+    expect_equal(tb$cw, rep(cw, 3), tolerance = testthat_tolerance())
   }
 })
 
@@ -106,12 +106,13 @@ test_that("the built-in glm is weighted logistic regression", {
   tb <- r$tab[r$tab$set == "test", ]
   expect_equal(tb$auc, mean((pp > 0) + (pp == 0) / 2), tolerance = 1e-12)
   expect_equal(tb$tpr, mean(p[y[te] == 1] > 0.5), tolerance = 1e-12)
-  expect_equal(tb$size, 2)
-  expect_equal(nrow(r$tab), 3L)
+  expect_equal(tb$size, 2, tolerance = testthat_tolerance())
+  expect_equal(nrow(r$tab), 3L, tolerance = testthat_tolerance())
   # the random split: the share and the seed
   r2 <- lrncmp(x, y, "glm", nfold = 3, seed = 3)
   expect_length(r2$test, round(200 / 3))
-  expect_equal(lrncmp(x, y, "glm", nfold = 3, seed = 3)$tab, r2$tab)
+  expect_equal(lrncmp(x, y, "glm", nfold = 3, seed = 3)$tab, r2$tab,
+      tolerance = testthat_tolerance())
 })
 
 test_that("lrncmp refuses in words", {
@@ -163,7 +164,8 @@ test_that("the three built-in learners run", {
   x <- matrix(rnorm(120 * 3), 120)
   y <- rbinom(120, 1, plogis(x[, 1]))
   r <- lrncmp(x, y, nfold = 2, seed = 5)
-  expect_equal(r$tab$lrn, rep(c("glm", "lasso", "forest"), each = 3))
+  expect_equal(r$tab$lrn, rep(c("glm", "lasso", "forest"), each = 3),
+      tolerance = testthat_tolerance())
   expect_true(all(r$tab$auc >= 0 & r$tab$auc <= 1))
   expect_true(is.na(r$tab$size[r$tab$lrn == "forest"][1]))
   expect_lte(r$tab$size[r$tab$lrn == "lasso"][1], 3)

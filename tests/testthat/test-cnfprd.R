@@ -4,17 +4,19 @@
 
 test_that("split conformal takes the k-th smallest score", {
   r <- cnfprd(rep(0, 9), 1:9, c(0, 5), level = 0.8)
+  expect_output(print(r))
+  expect_no_error(drw(plot(r)))
   # k is the ceiling of 10 times 0.8, that is 8
-  expect_equal(unname(r$q), 8)
-  expect_equal(r$lo, c(-8, -3))
-  expect_equal(r$hi, c(8, 13))
-  expect_equal(r$type, "split")
+  expect_equal(unname(r$q), 8, tolerance = testthat_tolerance())
+  expect_equal(r$lo, c(-8, -3), tolerance = testthat_tolerance())
+  expect_equal(r$hi, c(8, 13), tolerance = testthat_tolerance())
+  expect_identical(r$type, "split")
   # k = ceiling(10 * 0.95) = 10 > 9: an infinite interval
   r <- cnfprd(rep(0, 9), 1:9, 0, level = 0.95)
   expect_identical(r$hi, Inf)
   # 10 * 0.7 is 7.000000000000001 in floating point: k stays 7
   r <- cnfprd(rep(0, 9), 1:9, 0, level = 0.7)
-  expect_equal(unname(r$q), 7)
+  expect_equal(unname(r$q), 7, tolerance = testthat_tolerance())
 })
 
 test_that("split intervals match a plain computation", {
@@ -27,7 +29,7 @@ test_that("split intervals match a plain computation", {
   r <- cnfprd(p, y, pn, level = 0.9)
   expect_equal(r$lo, pn - q, tolerance = 1e-15)
   expect_equal(r$hi, pn + q, tolerance = 1e-15)
-  expect_equal(r$fit, pn)
+  expect_equal(r$fit, pn, tolerance = testthat_tolerance())
 })
 
 test_that("Mondrian conformal is split conformal within each group", {
@@ -40,10 +42,12 @@ test_that("Mondrian conformal is split conformal within each group", {
   r <- cnfprd(p, y, pn, grp = g, newgrp = gn)
   ra <- cnfprd(p[g == "a"], y[g == "a"], pn[2], level = 0.9)
   rb <- cnfprd(p[g == "b"], y[g == "b"], pn[c(1, 3)], level = 0.9)
-  expect_equal(r$lo, c(rb$lo[1], ra$lo, rb$lo[2]))
-  expect_equal(r$hi, c(rb$hi[1], ra$hi, rb$hi[2]))
-  expect_equal(unname(r$ncal), c(20, 20))
-  expect_equal(names(r$q), c("a", "b"))
+  expect_equal(r$lo, c(rb$lo[1], ra$lo, rb$lo[2]),
+      tolerance = testthat_tolerance())
+  expect_equal(r$hi, c(rb$hi[1], ra$hi, rb$hi[2]),
+      tolerance = testthat_tolerance())
+  expect_equal(unname(r$ncal), c(20, 20), tolerance = testthat_tolerance())
+  expect_named(r$q, c("a", "b"))
 })
 
 test_that("CV+ intervals follow Barber et al. (2021)", {
@@ -57,14 +61,17 @@ test_that("CV+ intervals follow Barber et al. (2021)", {
   R <- abs(y - oof)
   for (j in 1:3) {
     mu <- pn[j, f]
-    expect_equal(r$lo[j], sort(mu - R)[floor(0.2 * 21)])
-    expect_equal(r$hi[j], sort(mu + R)[ceiling(0.8 * 21)])
+    expect_equal(r$lo[j], sort(mu - R)[floor(0.2 * 21)],
+        tolerance = testthat_tolerance())
+    expect_equal(r$hi[j], sort(mu + R)[ceiling(0.8 * 21)],
+        tolerance = testthat_tolerance())
   }
-  expect_equal(r$fit, rowMeans(pn))
-  expect_equal(r$type, "cvplus")
+  expect_equal(r$fit, rowMeans(pn), tolerance = testthat_tolerance())
+  expect_identical(r$type, "cvplus")
   # floor(alpha (n + 1)) = 0: no finite lower end
   r <- cnfprd(oof, y, pn, level = 0.99, fold = f)
-  expect_true(all(r$lo == -Inf) && all(r$hi == Inf))
+  expect_true(all(r$lo == -Inf))
+  expect_true(all(r$hi == Inf))
 })
 
 test_that("sets of classes use one minus the probability of the class", {
@@ -77,10 +84,11 @@ test_that("sets of classes use one minus the probability of the class", {
   r <- cnfprd(pc, yc, pn, level = 0.5)
   expect_equal(unname(r$q), 0.6)
   expect_equal(unname(r$set), rbind(c(TRUE, TRUE, FALSE),
-                                    c(FALSE, FALSE, TRUE)))
-  expect_equal(r$size, c(2, 1))
+                                    c(FALSE, FALSE, TRUE)),
+                                        tolerance = testthat_tolerance())
+  expect_equal(r$size, c(2, 1), tolerance = testthat_tolerance())
   r <- cnfprd(pc, yc, pn, level = 0.5, ynew = c("b", "a"))
-  expect_equal(r$hit, c(TRUE, FALSE))
+  expect_equal(r$hit, c(TRUE, FALSE), tolerance = testthat_tolerance())
   expect_equal(r$cover$cover, 0.5)
 })
 
@@ -92,7 +100,8 @@ test_that("class-conditional thresholds are computed per class", {
   r <- cnfprd(pc, yc, pc[1:2, ], level = 0.5, bycls = TRUE)
   # class no: scores 0.1, 0.2, 0.4, k = 2 -> 0.2; yes: 0.3, 0.4, 0.45 -> 0.4
   expect_equal(unname(r$q[1, ]), c(0.2, 0.4))
-  expect_equal(unname(r$set[1, ]), c(TRUE, FALSE))
+  expect_equal(unname(r$set[1, ]), c(TRUE, FALSE),
+      tolerance = testthat_tolerance())
 })
 
 test_that("split conformal covers at the level in repeated samples", {

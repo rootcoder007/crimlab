@@ -39,7 +39,8 @@ test_that("the queueing package agrees on M/M/c", {
 test_that("large numbers of servers stay finite", {
   r <- erlq(9500, 1, 10000, t = 0.01)$tab
   expect_true(all(is.finite(unlist(r[, -1]))))
-  expect_true(r$pw > 0 && r$pw < 1e-3)
+  expect_true(r$pw > 0)
+  expect_true(r$pw < 1e-3)
   # the probability of waiting falls as servers are added
   p <- erlq(50, 1, 51:70)$tab$pw
   expect_true(all(diff(p) < 0))
@@ -96,15 +97,18 @@ test_that("Erlang A service level by integration of its definition", {
 
 test_that("Erlang A runs above full load", {
   r <- erlq(30, 1, 20, t = 0.1, pat = 0.5)$tab
-  expect_true(r$pab > 0.3 && r$pab < 1)
-  expect_true(r$sl > 0 && r$sl < 1)
+  expect_true(r$pab > 0.3)
+  expect_true(r$pab < 1)
+  expect_true(r$sl > 0)
+  expect_true(r$sl < 1)
 })
 
 test_that("periods are vectorised and named", {
   r <- erlq(c(a = 5, b = 0, c = 9), 1, c(7, 7, 12), t = 0.2)$tab
   expect_identical(r$per, c("a", "b", "c"))
   expect_identical(r$sl[2], 1)
-  expect_equal(r$pw[3], erlq(9, 1, 12, t = 0.2)$tab$pw)
+  expect_equal(r$pw[3], erlq(9, 1, 12, t = 0.2)$tab$pw,
+      tolerance = testthat_tolerance())
 })
 
 test_that("refusals in words", {

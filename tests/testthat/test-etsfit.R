@@ -54,8 +54,8 @@ test_that("etsfit computes its criteria and chooses a seasonal model", {
   expect_equal(e$aicc, e$aic + 2 * e$k * (e$k + 1) / (72 - e$k - 1),
                tolerance = 1e-12)
   expect_equal(e$bic, -2 * e$loglik + e$k * log(72), tolerance = 1e-12)
-  expect_equal(e$aicc, min(e$tab$aicc))
-  expect_equal(nrow(e$fc), 12L)
+  expect_equal(e$aicc, min(e$tab$aicc), tolerance = testthat_tolerance())
+  expect_equal(nrow(e$fc), 12L, tolerance = testthat_tolerance())
   expect_true(all(e$fc$lo <= e$fc$mean & e$fc$mean <= e$fc$hi))
   expect_identical(etsfit(y, per = 12, h = 12, nsim = 200, seed = 1)$fc,
                    e$fc)
@@ -68,11 +68,12 @@ test_that("etsfit forecasts, restricted families and refusals", {
   a <- etsfit(y, model = "ANN", h = 5, nsim = 100, seed = 4)
   expect_identical(a$model, "ETS(A,N,N)")
   expect_equal(a$fc$mean, rep(a$last$l, 5), tolerance = 1e-12)
-  expect_equal(nrow(a$tab), 1L)
+  expect_equal(nrow(a$tab), 1L, tolerance = testthat_tolerance())
   d <- etsfit(y, model = "AZN", damped = TRUE, h = 2, nsim = 50, seed = 1)
   expect_identical(d$model, "ETS(A,Ad,N)")
-  expect_true(d$par[["phi"]] >= 0.8 && d$par[["phi"]] <= 0.98)
-  expect_true(all(!grepl("M", etsfit(y - 25, h = 1, nsim = 10,
+  expect_true(d$par[["phi"]] >= 0.8)
+  expect_true(d$par[["phi"]] <= 0.98)
+  expect_false(any(grepl("M", fixed = TRUE, x = etsfit(y - 25, h = 1, nsim = 10,
                                      seed = 1)$tab$model)))
   expect_error(etsfit(y - 25, model = "MNN"), "no model fits")
   expect_error(etsfit(y, model = "AAM", per = 4), "no model fits")

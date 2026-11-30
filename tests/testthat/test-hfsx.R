@@ -32,7 +32,7 @@ test_that("gtmp(rel =) is the match probability with a relative", {
                 theta = th, rel = k)
       expect_equal(r$locus$mp, c(he, hh), tolerance = 1e-13)
       expect_equal(r$log10mp, log10(he) + log10(hh), tolerance = 1e-13)
-      expect_equal(r$log10lr, -r$log10mp)
+      expect_equal(r$log10lr, -r$log10mp, tolerance = testthat_tolerance())
     }
   }
   # worked values: p = 0.1 homozygote, full sibling (Weir 2021, 12.2.2:
@@ -50,7 +50,8 @@ test_that("gtmp(rel =) is the match probability with a relative", {
   expect_identical(gtmp(c(L1 = 0.1, L2 = 0.3), c(0.2, 0.4), theta = 0.02,
                         rel = c(1, 0, 0)), a)
   # identical twins: a match is certain
-  expect_equal(gtmp(0.1, 0.2, theta = 0.02, rel = c(0, 0, 1))$locus$mp, 1)
+  expect_equal(gtmp(0.1, 0.2, theta = 0.02, rel = c(0, 0, 1))$locus$mp, 1,
+      tolerance = testthat_tolerance())
   # the relationship of kinidx(): 1 / KI of a match against the relative
   ki <- kinidx(c(12, 14), c(12, 14), c(0.1, 0.2), rel = "half")$locus$idx
   m0 <- gtmp(0.1, 0.2)$locus$mp
@@ -68,7 +69,8 @@ test_that("gtmp(f =) is the genotype probability with inbreeding", {
   expect_equal(r$log10mp, log10(0.057) + log10(0.048), tolerance = 1e-14)
   expect_identical(gtmp(0.1, 0.3, f = 0), gtmp(0.1, 0.3))
   expect_equal(gtmp(0.2, hom = TRUE, f = 1)$locus$mp, 0.2)
-  expect_equal(gtmp(0.2, 0.3, f = 1)$locus$mp, 0)
+  expect_equal(gtmp(0.2, 0.3, f = 1)$locus$mp, 0,
+      tolerance = testthat_tolerance())
   expect_error(gtmp(0.1, 0.3, f = 0.1, theta = 0.01),
                "`f` applies only with `theta = 0` and no `rel`")
   expect_error(gtmp(0.1, 0.3, f = 0.1, rel = "sibling"),
@@ -101,7 +103,8 @@ test_that("gtmp(w =) mixes subpopulations over the whole profile", {
   expect_gt(abs(r$log10mp - gtmp(pa, qa, hom = hom)$log10mp), 0.01)
   # one subpopulation: the plain value; with f, per subpopulation
   r1 <- gtmp(p[, 1, drop = FALSE], q[, 1, drop = FALSE], hom = hom, w = 1)
-  expect_equal(r1$log10mp, gtmp(p[, 1], q[, 1], hom = hom)$log10mp)
+  expect_equal(r1$log10mp, gtmp(p[, 1], q[, 1], hom = hom)$log10mp,
+      tolerance = testthat_tolerance())
   rf <- gtmp(p, q, hom = hom, w = w, f = 0.1)
   pf <- c(gtmp(p[, 1], q[, 1], hom = hom, f = 0.1)$log10mp,
           gtmp(p[, 2], q[, 2], hom = hom, f = 0.1)$log10mp)
@@ -172,7 +175,7 @@ test_that("kinidx(theta =) follows the sampling formula", {
   expect_equal(r$locus$idx, 0.5 + 0.5 * 1.06 / (4 * 0.127),
                tolerance = 1e-14)
   expect_equal(r$locus$idx, 1.5433, tolerance = 1e-4)
-  expect_equal(r$log10idx, log10(r$locus$idx))
+  expect_equal(r$log10idx, log10(r$locus$idx), tolerance = testthat_tolerance())
   expect_equal(r$post, r$locus$idx / (1 + r$locus$idx), tolerance = 1e-14)
   # theta 0 is the index without coancestry; names of loci kept
   g1 <- rbind(L1 = c(12, 14), L2 = c(8, 8))
@@ -182,7 +185,8 @@ test_that("kinidx(theta =) follows the sampling formula", {
                    kinidx(g1, g2, fq, "sibling"))
   a <- kinidx(g1, g2, fq, "sibling", theta = 0.02)
   expect_identical(a$locus$locus, c("L1", "L2"))
-  expect_equal(a$log10idx, sum(log10(a$locus$idx)))
+  expect_equal(a$log10idx, sum(log10(a$locus$idx)),
+      tolerance = testthat_tolerance())
   # a larger theta moves the index of a shared rare allele towards 1
   i <- vapply(c(0, 0.01, 0.05, 0.2), function(t) {
     kinidx(c(12, 14), c(12, 15), c(0.1, 0.2), rel = "half", theta = t)$
@@ -504,7 +508,7 @@ test_that("rndtst(stat = \"ratio\") is the exact McNemar test", {
   bl <- rep(1:40, each = 2)
   r <- rndtst(y, tr, block = bl, stat = "ratio")
   expect_equal(r$tab$est, 30 / 18, tolerance = 1e-15)
-  expect_equal(r$tab$stat, 20 / 8)
+  expect_equal(r$tab$stat, 20 / 8, tolerance = testthat_tolerance())
   expect_equal(r$tab$p,
                2 * stats::pbinom(19, 28, 0.5, lower.tail = FALSE),
                tolerance = 1e-14)
@@ -514,7 +518,8 @@ test_that("rndtst(stat = \"ratio\") is the exact McNemar test", {
   expect_equal(c(r$tab$lo, r$tab$hi), ci / (1 - ci), tolerance = 1e-10,
                ignore_attr = TRUE)
   expect_equal(r$tab$p, stats::binom.test(20, 28)$p.value, tolerance = 1e-12)
-  expect_equal(r$dist, stats::dbinom(0:28, 28, 0.5))
+  expect_equal(r$dist, stats::dbinom(0:28, 28, 0.5),
+      tolerance = testthat_tolerance())
   expect_identical(r$design, "paired")
   expect_true(r$exact)
   g <- rndtst(y, tr, block = bl, stat = "ratio", alt = "greater", level = 0.9)
@@ -539,7 +544,8 @@ test_that("rndtst(stat = \"ratio\") is the exact McNemar test", {
   # pairs given in another order
   o <- sample(40)
   ix <- as.vector(rbind(2 * o - 1, 2 * o))
-  expect_equal(rndtst(y[ix], tr[ix], bl[ix], stat = "ratio")$tab, r$tab)
+  expect_equal(rndtst(y[ix], tr[ix], bl[ix], stat = "ratio")$tab, r$tab,
+      tolerance = testthat_tolerance())
   # no discordant pairs: nothing to test
   z <- rndtst(rep(1, 6), rep(c(1, 0), 3), rep(1:3, each = 2), stat = "ratio")
   expect_identical(z$tab$p, 1)

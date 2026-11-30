@@ -4,10 +4,12 @@
 test_that("co2int() returns the table's row, or the number given", {
   tab <- co2inttab()
   i <- match("CA-ON", tab$location)
-  expect_equal(co2int("ca-on")$g_per_kwh, tab$g_per_kwh[i])
+  expect_equal(co2int("ca-on")$g_per_kwh, tab$g_per_kwh[i],
+      tolerance = testthat_tolerance())
   expect_equal(co2int(123.5)$g_per_kwh, 123.5)
   f <- co2int("CA-XX")
-  expect_equal(f$g_per_kwh, tab$g_per_kwh[match("CA", tab$location)])
+  expect_equal(f$g_per_kwh, tab$g_per_kwh[match("CA", tab$location)],
+      tolerance = testthat_tolerance())
   expect_length(f$note, 1L)
 })
 

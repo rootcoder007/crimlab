@@ -8,6 +8,7 @@ test_that("fbloop: one day, exact expectations", {
   e0 <- 0.15 * 2 / 3 + 0.3 * 1 / 3 + 0.55 * 0.5
   e1 <- 0.15 * 3 / 4 + 0.3 * 1 / 4 + 0.55 * 0.5
   a <- fbloop(lam, days = 1, nrep = 40000, seed = 1)
+  expect_output(print(a))
   b <- fbloop(lam, days = 1, nrep = 40000, seed = 1, fix = TRUE)
   expect_lt(abs(a$tab$mean[1] - e0), 4 * a$tab$sd[1] / 200)
   expect_lt(abs(b$tab$mean[1] - e1), 4 * b$tab$sd[1] / 200)
@@ -16,7 +17,8 @@ test_that("fbloop: one day, exact expectations", {
   expect_true(all(abs(b$final[, 1] - c(1 / 4, 1 / 2, 3 / 4)[
     match(round(b$final[, 1], 12), round(c(1 / 4, 1 / 2, 3 / 4), 12))]) <
       1e-12))
-  expect_equal(rowSums(a$final), rep(1, 40000))
+  expect_equal(rowSums(a$final), rep(1, 40000),
+      tolerance = testthat_tolerance())
 })
 
 test_that("fbloop: equal rates spread, unequal rates run away", {
@@ -30,7 +32,7 @@ test_that("fbloop: equal rates spread, unequal rates run away", {
   unf <- fbloop(c(0.6, 0.3), days = 2000, nrep = 200, seed = 3, fix = TRUE)
   expect_gt(un$tab$mean[1], 2 / 3 + 0.1)
   expect_lt(abs(unf$tab$mean[1] - 2 / 3), 0.03)
-  expect_equal(unf$tab$target, c(2, 1) / 3)
+  expect_equal(unf$tab$target, c(2, 1) / 3, tolerance = testthat_tolerance())
 })
 
 test_that("fbloop: output, seed, refusals", {
@@ -40,7 +42,8 @@ test_that("fbloop: output, seed, refusals", {
   expect_identical(dim(r$final), c(7L, 3L))
   expect_identical(nrow(r$share), 15L)
   expect_identical(r$tab$region, c("a", "b", "c"))
-  expect_equal(r$share$mean[r$share$day == 5], unname(colMeans(r$final)))
+  expect_equal(r$share$mean[r$share$day == 5], unname(colMeans(r$final)),
+      tolerance = testthat_tolerance())
   expect_identical(r, fbloop(c(a = 0.1, b = 0.2, c = 0.3), days = 5,
                              nrep = 7, seed = 4, prior = c(1, 2, 3)))
   set.seed(1)

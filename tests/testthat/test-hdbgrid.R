@@ -9,13 +9,14 @@ test_that("hdbang grid: kernel surface of the smoothed values", {
   s <- hdbang(g, v = v)
   r <- hdbang(g, v = v, grid = list(h = c(1, 1.5), nx = 6, ny = 4,
                                     win = c(0, 6, 0, 6)))
-  expect_equal(r$v, s)
+  expect_equal(r$v, s, tolerance = testthat_tolerance())
   expect_s3_class(r$surf, "kdsurf")
   u <- r$surf$x[3]
   w <- r$surf$y[2]
   ex <- sum(s * dnorm(u - g$x, sd = 1) * dnorm(w - g$y, sd = 1.5))
   expect_equal(r$surf$z[3, 2], ex, tolerance = 1e-12)
-  expect_equal(hdbang(g, v = v, grid = NULL), s)
+  expect_equal(hdbang(g, v = v, grid = NULL), s,
+      tolerance = testthat_tolerance())
 })
 
 test_that("hdbang grid: refusals", {

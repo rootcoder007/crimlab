@@ -51,7 +51,7 @@ test_that("polbrdn and polbrdarea: PAF(RR) y0 N, sorted", {
   ra <- exp(log(1.02) * pmax(0, t$exposure - 10) / 10)
   at <- (1 - 1 / ra) * t$brate * t$population
   o <- order(-at)
-  expect_equal(r$fsa, t$fsa[o])
+  expect_equal(r$fsa, t$fsa[o], tolerance = testthat_tolerance())
   expect_equal(r$attrcases, at[o], tolerance = 1e-12)
   expect_equal(r$basecases, (t$brate * t$population)[o], tolerance = 1e-15)
 })
@@ -68,5 +68,6 @@ test_that("expconcidx: 2 cov(h, R) / mu with mid-ranks, and the curve", {
   o <- order(u, h)
   expect_equal(r$extra$curve$exposure, cumsum(h[o]) / sum(h),
                tolerance = 1e-14)
-  expect_equal(r$extra$curve$population, (1:6) / 6)
+  expect_equal(r$extra$curve$population, (1:6) / 6,
+      tolerance = testthat_tolerance())
 })

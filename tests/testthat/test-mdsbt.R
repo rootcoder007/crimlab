@@ -36,7 +36,8 @@ test_that("mdsbt() is the bootstrap of Jacoby and Armstrong (2014)", {
     S <- cov(R[, i, ])
     expect_equal(b$cov[, , i], S, tolerance = 1e-10)
     m2 <- mahalanobis(R[, i, ], b$est[i, ], S)
-    expect_equal(b$inside[i], mean(m2 <= qchisq(0.95, 2)))
+    expect_equal(b$inside[i], mean(m2 <= qchisq(0.95, 2)),
+        tolerance = testthat_tolerance())
   }
   expect_equal(b$crit, qchisq(0.95, 2), tolerance = 1e-10)
   expect_equal(b$se, sqrt(t(apply(R, 2, function(m) diag(cov(m))))),
@@ -51,7 +52,7 @@ test_that("mdsbt() aligns away a reflection and other methods run", {
   expect_true(all(apply(b$reps[, , 1], 1, order) == order(b$est)))
   s <- mdsbt(matrix(rnorm(120), 20) + rep(1:6, each = 20), method = "smacof",
              nboot = 5)
-  expect_equal(dim(s$reps), c(5L, 6L, 2L))
+  expect_equal(dim(s$reps), c(5L, 6L, 2L), tolerance = testthat_tolerance())
   expect_error(mdsbt(V, ndim = 3), "less than")
   expect_error(mdsbt(V, level = 1), "between 0 and 1")
   expect_error(mdsbt(V, diss = "x"), "one of")
@@ -102,7 +103,7 @@ test_that("gproc() loss is its definition and falls", {
   A <- array(unlist(X), c(10, 3, 3))
   expect_equal(gproc(A)$gpa, g$gpa, tolerance = 1e-12)
   g1 <- gproc(X, scale = FALSE)
-  expect_equal(g1$scale, rep(1, 3))
+  expect_equal(g1$scale, rep(1, 3), tolerance = testthat_tolerance())
   expect_error(gproc(X[1]), "two configurations")
   expect_error(gproc(list(Z, Z[1:5, ])), "one size")
 })

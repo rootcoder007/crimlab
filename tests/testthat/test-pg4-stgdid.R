@@ -64,5 +64,5 @@ test_that("stgdid() dcdh is DID_M of its help", {
   }
   o <- r$overall
   expect_equal(o$est[o$term == "effect"], num / den, tolerance = 1e-10)
-  expect_equal(o$n[o$term == "effect"], den)
+  expect_equal(o$n[o$term == "effect"], den, tolerance = testthat_tolerance())
 })

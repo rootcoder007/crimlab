@@ -19,7 +19,7 @@ test_that("cconc: Gini by the Lorenz sum, its split, top shares, growth", {
   expect_equal(g, z + (1 - z) * gp, tolerance = 1e-14)
   expect_equal(unname(r$stat["disp"]), var(x) / mean(x), tolerance = 1e-14)
   t1 <- r$top[r$top$frac == 0.1, ]
-  expect_equal(t1$share, 8 / 20)
+  expect_equal(t1$share, 8 / 20, tolerance = testthat_tolerance())
   ev <- c("a", "b", "a", "c", "a", "b", "d", "a")
   q <- cconc(ev, nsim = 0)
   K <- 4

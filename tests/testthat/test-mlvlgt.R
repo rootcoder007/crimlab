@@ -51,34 +51,45 @@ test_that("mlvlgt() reproduces the worked example", {
   expect_named(r, c("coef", "sigma", "icc", "mor", "lr", "re", "fit",
                     "stab", "prob", "vcov", "n", "ngrp", "nq", "level",
                     "notes"))
-  expect_equal(c(r$n, r$ngrp, r$nq), c(1200, 30, 12))
-  expect_equal(r$fit[["conv"]], 1)
+  expect_equal(c(r$n, r$ngrp, r$nq), c(1200, 30, 12),
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["conv"]], 1, tolerance = testthat_tolerance())
   expect_length(r$notes, 0)
   # the pieces that follow from the estimates
   s <- r$sigma[["est"]]
   z <- qnorm(0.975)
   st <- sqrt(r$vcov[3, 3])
-  expect_equal(r$sigma[["se"]], s * st)
-  expect_equal(unname(r$sigma[c("lo", "hi")]), s * exp(c(-z, z) * st))
+  expect_equal(r$sigma[["se"]], s * st, tolerance = testthat_tolerance())
+  expect_equal(unname(r$sigma[c("lo", "hi")]), s * exp(c(-z, z) * st),
+      tolerance = testthat_tolerance())
   ci <- unname(r$sigma[c("est", "lo", "hi")])
-  expect_equal(unname(r$icc), ci^2 / (ci^2 + pi^2 / 3))
-  expect_equal(unname(r$mor), exp(sqrt(2 * ci^2) * qnorm(0.75)))
-  expect_equal(r$coef$or, exp(r$coef$est))
-  expect_equal(r$coef$hi, exp(r$coef$est + z * r$coef$se))
-  expect_equal(r$coef$se, unname(sqrt(diag(r$vcov))[1:2]))
-  expect_equal(rownames(r$vcov), c("(Intercept)", "x", "log(sigma)"))
+  expect_equal(unname(r$icc), ci^2 / (ci^2 + pi^2 / 3),
+      tolerance = testthat_tolerance())
+  expect_equal(unname(r$mor), exp(sqrt(2 * ci^2) * qnorm(0.75)),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$or, exp(r$coef$est), tolerance = testthat_tolerance())
+  expect_equal(r$coef$hi, exp(r$coef$est + z * r$coef$se),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$se, unname(sqrt(diag(r$vcov))[1:2]),
+      tolerance = testthat_tolerance())
+  expect_identical(rownames(r$vcov), c("(Intercept)", "x", "log(sigma)"))
   # against the logistic regression: half the chi-square tail
   g0 <- glm(y ~ x, binomial, d)
   expect_equal(r$fit[["ll0"]], as.numeric(logLik(g0)), tolerance = 1e-10)
-  expect_equal(r$lr[["stat"]], 2 * (r$fit[["loglik"]] - r$fit[["ll0"]]))
+  expect_equal(r$lr[["stat"]], 2 * (r$fit[["loglik"]] - r$fit[["ll0"]]),
+      tolerance = testthat_tolerance())
   expect_equal(r$lr[["p"]],
-               0.5 * pchisq(r$lr[["stat"]], 1, lower.tail = FALSE))
-  expect_equal(r$fit[["aic"]], -2 * r$fit[["loglik"]] + 6)
-  expect_equal(r$fit[["bic"]], -2 * r$fit[["loglik"]] + 3 * log(1200))
+               0.5 * pchisq(r$lr[["stat"]], 1, lower.tail = FALSE),
+                   tolerance = testthat_tolerance())
+  expect_equal(r$fit[["aic"]], -2 * r$fit[["loglik"]] + 6,
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["bic"]], -2 * r$fit[["loglik"]] + 3 * log(1200),
+      tolerance = testthat_tolerance())
   r9 <- mlvlgt(d$y, d["x"], d$j, level = 0.9)
-  expect_equal(r9$coef$lo, exp(r$coef$est - qnorm(0.95) * r$coef$se))
+  expect_equal(r9$coef$lo, exp(r$coef$est - qnorm(0.95) * r$coef$se),
+      tolerance = testthat_tolerance())
   # twice the nodes change nothing here
-  expect_equal(r$stab[["nq"]], 24)
+  expect_equal(r$stab[["nq"]], 24, tolerance = testthat_tolerance())
   expect_lt(abs(r$stab[["dll"]]), 1e-7)
   expect_lt(r$stab[["dmax"]], 1e-6)
 })
@@ -127,7 +138,7 @@ test_that("mlvlgt() agrees with glmer() of lme4", {
   r1 <- suppressWarnings(mlvlgt(d$y, d["x"], d$g, nq = 1))
   expect_equal(r1$coef$est, s$q1$est, tolerance = 1e-4)
   expect_equal(r1$fit[["loglik"]], s$q1$ll, tolerance = 1e-6)
-  expect_equal(r1$nq, 1)
+  expect_equal(r1$nq, 1, tolerance = testthat_tolerance())
 })
 
 test_that("mlvlgt() log-likelihood is the quadrature formula", {
@@ -151,7 +162,7 @@ test_that("mlvlgt() log-likelihood is the quadrature formula", {
     b
   }
   om <- 2^(nq - 1) * factorial(nq) * sqrt(pi) / (nq^2 * H(nq - 1, z)^2)
-  expect_equal(sum(om), sqrt(pi))
+  expect_equal(sum(om), sqrt(pi), tolerance = testthat_tolerance())
   s <- r$sigma[["est"]]
   e <- drop(cbind(1, d$x) %*% r$coef$est)
   ll <- sum(vapply(unique(d$g), function(j) {
@@ -172,7 +183,8 @@ test_that("mlvlgt() log-likelihood is the quadrature formula", {
   # the stability report: the fit with twice the nodes
   r2 <- mlvlgt(d$y, d["x"], d$g, nq = 2 * nq)
   expect_equal(r$stab[["loglik"]], r2$fit[["loglik"]], tolerance = 1e-9)
-  expect_equal(r$stab[["dll"]], r$stab[["loglik"]] - r$fit[["loglik"]])
+  expect_equal(r$stab[["dll"]], r$stab[["loglik"]] - r$fit[["loglik"]],
+      tolerance = testthat_tolerance())
   th <- c(r$coef$est, log(s))
   th2 <- c(r2$coef$est, log(r2$sigma[["est"]]))
   expect_equal(r$stab[["dmax"]], max(abs(th2 - th) / sqrt(diag(r$vcov))),
@@ -202,7 +214,7 @@ test_that("mlvlgt() with one node is the Laplace approximation", {
   expect_match(r$notes, "with 2 nodes an estimate moves by .* raise `nq`")
   expect_match(capture.output(print(r))[2], "1 node \\(Laplace\\)")
   # the posterior of a group under Laplace: its mode and curvature
-  expect_equal(r$re$mean, r$re$mode)
+  expect_equal(r$re$mean, r$re$mode, tolerance = testthat_tolerance())
   expect_true(all(r$re$sd > 0 & r$re$sd < s))
 })
 
@@ -211,8 +223,8 @@ test_that("mlvlgt() group effects are the posterior means", {
   r <- mlvlgt(d$y, d["x"], d$g, nq = 25)
   s <- r$sigma[["est"]]
   e <- drop(cbind(1, d$x) %*% r$coef$est)
-  expect_equal(r$re$grp, as.character(1:40))
-  expect_equal(r$re$n, as.vector(table(d$g)))
+  expect_equal(r$re$grp, as.character(1:40), tolerance = testthat_tolerance())
+  expect_equal(r$re$n, as.vector(table(d$g)), tolerance = testthat_tolerance())
   for (j in c(1, 7, 23)) {
     i <- d$g == j
     f <- function(u, k) {
@@ -230,8 +242,10 @@ test_that("mlvlgt() group effects are the posterior means", {
                   tol = 1e-10)$maximum
     expect_equal(r$re$mode[j], u, tolerance = 1e-6)
   }
-  expect_equal(r$re$lo, r$re$mean - qnorm(0.975) * r$re$sd)
-  expect_equal(r$re$hi, r$re$mean + qnorm(0.975) * r$re$sd)
+  expect_equal(r$re$lo, r$re$mean - qnorm(0.975) * r$re$sd,
+      tolerance = testthat_tolerance())
+  expect_equal(r$re$hi, r$re$mean + qnorm(0.975) * r$re$sd,
+      tolerance = testthat_tolerance())
   # groups of one row, and groups all 0 or all 1: finite, shrunk
   n1 <- r$re$n == 1
   expect_true(any(n1))
@@ -264,9 +278,9 @@ test_that("mlvlgt() weights are case weights; order is immaterial", {
   r3 <- mlvlgt(d$y, d["x"], d$g, w = w0, nq = 5)
   k <- d$g != 3
   r4 <- mlvlgt(d$y[k], d[k, "x", drop = FALSE], d$g[k], nq = 5)
-  expect_equal(r3$coef, r4$coef)
-  expect_equal(r3$ngrp, 39)
-  expect_equal(r3$n, sum(k))
+  expect_equal(r3$coef, r4$coef, tolerance = testthat_tolerance())
+  expect_equal(r3$ngrp, 39, tolerance = testthat_tolerance())
+  expect_equal(r3$n, sum(k), tolerance = testthat_tolerance())
   # rows shuffled, groups relabelled
   set.seed(4)
   o <- sample(nrow(d))
@@ -278,9 +292,11 @@ test_that("mlvlgt() weights are case weights; order is immaterial", {
   # groups are reported in the order of their labels' bytes: J..., j...
   lb <- paste0(ifelse(d$g %% 2 == 0, "J", "j"), d$g)
   r6 <- mlvlgt(d$y, d["x"], lb, w = d$w, nq = 5)
-  expect_equal(r6$re$grp, sort(unique(lb), method = "radix"))
+  expect_equal(r6$re$grp, sort(unique(lb), method = "radix"),
+      tolerance = testthat_tolerance())
   expect_equal(r6$re$grp, as.character(mlvlgt(d$y, d["x"], factor(lb),
-                                              w = d$w, nq = 5)$re$grp))
+                                              w = d$w, nq = 5)$re$grp),
+    tolerance = testthat_tolerance())
   expect_equal(r6$coef$est, r$coef$est, tolerance = 1e-8)
   m <- match(paste0("j", r$re$grp), r5$re$grp)
   expect_equal(r5$re$mean[m], r$re$mean, tolerance = 1e-7)
@@ -293,17 +309,17 @@ test_that("mlvlgt() reports sigma = 0 when the groups do not differ", {
   r <- mlvlgt(y, d["x"], d$g, at = data.frame(x = 1))
   g0 <- glm(y ~ d$x, binomial,
             control = glm.control(epsilon = 1e-13, maxit = 100))
-  expect_equal(r$sigma[["est"]], 0)
+  expect_equal(r$sigma[["est"]], 0, tolerance = testthat_tolerance())
   expect_true(all(is.na(r$sigma[c("se", "lo", "hi")])))
   expect_equal(r$coef$est, unname(coef(g0)), tolerance = 1e-8)
   expect_equal(r$coef$se, unname(sqrt(diag(vcov(g0)))), tolerance = 1e-7)
   expect_equal(r$fit[["loglik"]], as.numeric(logLik(g0)), tolerance = 1e-10)
-  expect_equal(unname(r$lr), c(0, 1, 1))
-  expect_equal(r$icc[["est"]], 0)
-  expect_equal(r$mor[["est"]], 1)
+  expect_equal(unname(r$lr), c(0, 1, 1), tolerance = testthat_tolerance())
+  expect_equal(r$icc[["est"]], 0, tolerance = testthat_tolerance())
+  expect_equal(r$mor[["est"]], 1, tolerance = testthat_tolerance())
   expect_true(all(r$re$mean == 0))
   expect_match(r$notes, "sigma is 0")
-  expect_equal(r$prob$p, r$prob$cond)
+  expect_equal(r$prob$p, r$prob$cond, tolerance = testthat_tolerance())
   expect_equal(r$prob$p, plogis(sum(coef(g0))), tolerance = 1e-8)
   out <- capture.output(print(r))
   expect_true(any(grepl("^sigma 0; intraclass", out)))
@@ -314,7 +330,7 @@ test_that("mlvlgt() population-averaged probabilities are integrals", {
   d$f <- rep(c("a", "b", "c"), length.out = nrow(d))
   at <- data.frame(x = c(-1, 0.5), f = c("a", "c"))
   r <- mlvlgt(d$y, d[c("x", "f")], d$g, nq = 9, at = at)
-  expect_equal(r$coef$term, c("(Intercept)", "x", "fb", "fc"))
+  expect_identical(r$coef$term, c("(Intercept)", "x", "fb", "fc"))
   xa <- cbind(1, at$x, 0, c(0, 1))
   pa <- function(th) {
     vapply(drop(xa %*% th[1:4]), function(a) {
@@ -324,7 +340,8 @@ test_that("mlvlgt() population-averaged probabilities are integrals", {
   }
   th <- c(r$coef$est, log(r$sigma[["est"]]))
   expect_equal(r$prob$p, pa(th), tolerance = 1e-10)
-  expect_equal(r$prob$cond, plogis(drop(xa %*% th[1:4])))
+  expect_equal(r$prob$cond, plogis(drop(xa %*% th[1:4])),
+      tolerance = testthat_tolerance())
   # averaged over the groups a probability is nearer one half
   expect_true(all(abs(r$prob$p - 0.5) < abs(r$prob$cond - 0.5)))
   J <- vapply(1:5, function(i) {
@@ -333,11 +350,13 @@ test_that("mlvlgt() population-averaged probabilities are integrals", {
   }, numeric(2))
   se <- sqrt(diag(J %*% r$vcov %*% t(J)))
   expect_equal(r$prob$se, se, tolerance = 1e-6)
-  expect_equal(r$prob$lo, r$prob$p - qnorm(0.975) * r$prob$se)
+  expect_equal(r$prob$lo, r$prob$p - qnorm(0.975) * r$prob$se,
+      tolerance = testthat_tolerance())
   expect_null(mlvlgt(d$y, d["x"], d$g, nq = 3)$prob)
   # a matrix of covariates is a data frame of its columns
   m <- mlvlgt(d$y, cbind(x = d$x), d$g, nq = 3)
-  expect_equal(m$coef, mlvlgt(d$y, d["x"], d$g, nq = 3)$coef)
+  expect_equal(m$coef, mlvlgt(d$y, d["x"], d$g, nq = 3)$coef,
+      tolerance = testthat_tolerance())
 })
 
 test_that("mlvlgt() refuses bad input in words", {
@@ -383,10 +402,13 @@ test_that("plot.mlvlgt() draws the groups in order", {
   d <- mlw()
   r <- mlvlgt(d$y, d["x"], d$j, nq = 5)
   p <- drw(plot(r))
-  expect_equal(nrow(p), 30)
-  expect_equal(p$est, sort(r$re$mean, decreasing = TRUE))
-  expect_equal(p$label, r$re$grp[order(r$re$mean, decreasing = TRUE)])
-  expect_equal(p$lo, r$re$lo[order(r$re$mean, decreasing = TRUE)])
+  expect_equal(nrow(p), 30, tolerance = testthat_tolerance())
+  expect_equal(p$est, sort(r$re$mean, decreasing = TRUE),
+      tolerance = testthat_tolerance())
+  expect_equal(p$label, r$re$grp[order(r$re$mean, decreasing = TRUE)],
+      tolerance = testthat_tolerance())
+  expect_equal(p$lo, r$re$lo[order(r$re$mean, decreasing = TRUE)],
+      tolerance = testthat_tolerance())
   expect_error(drw(plot(structure(list(), class = "mlvlgt"))),
                "not a complete mlvlgt result")
   expect_error(drw(plot(r, main = 1)), "`main` must be one string")

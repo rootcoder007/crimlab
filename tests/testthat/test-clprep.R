@@ -220,6 +220,7 @@ test_that("person-level OTIS descriptives through the recipes", {
 test_that("clprep() reproduces the SIU and ARSAU analyses", {
   s <- portref("siusvc")
   g <- grprr(clprep(pin$siu, "siu-svc-rr"))
+  expect_output(print(g))
   expect_equal(
     g$rates$n[match(names(s$counts), g$rates$group)],
     as.numeric(s$counts),

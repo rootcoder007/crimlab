@@ -2,6 +2,7 @@
 
 test_that("bdq reproduces Shortle et al. (2018) Example 3.6 (M/M/3/7)", {
   a <- bdq(lam = 1, mu = 1 / 6, c = 3, k = 7)
+  expect_output(print(a))
   expect_equal(a$p[1], 1 / 1141, tolerance = 1e-12)
   expect_equal(a$lq, 3528 / 1141, tolerance = 1e-12)
   # the book prints L = 9606/1141 but its value 6.06 is 6918/1141; its
@@ -12,8 +13,8 @@ test_that("bdq reproduces Shortle et al. (2018) Example 3.6 (M/M/3/7)", {
   expect_equal(60 * a$lost, 60 * 576 / 1141, tolerance = 1e-12)
   expect_equal(a$w, 12.3, tolerance = 0.01)
   expect_equal(60 * a$lost, 30.4, tolerance = 0.01)
-  expect_equal(length(a$p), 8L)
-  expect_equal(a$ptail, 0)
+  expect_length(a$p, 8L)
+  expect_equal(a$ptail, 0, tolerance = testthat_tolerance())
 })
 
 test_that("bdq reproduces Example 3.9 (five robots, two repairers)", {
@@ -30,7 +31,7 @@ test_that("bdq reproduces Example 3.10 (switching speeds)", {
   expect_equal(a$l, 2.4, tolerance = 1e-12)
   expect_equal(a$w, 72, tolerance = 1e-12)
   b <- bdq(lam = 1 / 30, mu = 1 / 20, mu0 = 1 / 40, ks = 3)
-  expect_equal(round(b$w), 89)
+  expect_equal(round(b$w), 89, tolerance = testthat_tolerance())
 })
 
 test_that("bdq agrees with the definitions on small cases", {
@@ -52,7 +53,7 @@ test_that("bdq agrees with the definitions on small cases", {
   b <- bdq(lam, mu, c = c, k = c)
   eb <- r^c / factorial(c) / sum(r^(0:c) / factorial(0:c))
   expect_equal(b$pk, eb, tolerance = 1e-12)
-  expect_equal(b$lq, 0)
+  expect_equal(b$lq, 0, tolerance = testthat_tolerance())
   # a long truncated chain approaches the unlimited one
   d <- bdq(lam, mu, c = c, k = 400)
   expect_equal(d$l, a$l, tolerance = 1e-10)

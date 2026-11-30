@@ -11,7 +11,8 @@ test_that("lrdec plot draws the three expected utility lines", {
   i <- d[d$series == "inconclusive", ]
   expect_equal(unique(i$y), 0.998)
   expect_equal(d$y[d$series == "identification"], d$x[d$series ==
-                                                        "identification"])
+                                                        "identification"],
+    tolerance = testthat_tolerance())
   # printing is that of the plain list
   expect_identical(capture.output(print(r)), capture.output(print(unclass(r))))
 })
@@ -25,7 +26,7 @@ test_that("bnet plot shows every node state", {
             ev = c(witness = "blue"))
   expect_s3_class(r, "bnet")
   d <- plot(r)
-  expect_equal(d$label, c("cab: white", "cab: blue", "witness: white",
+  expect_identical(d$label, c("cab: white", "cab: blue", "witness: white",
                           "witness: blue"))
   expect_equal(d$value[2], 0.38 * 0.7 / (0.38 * 0.7 + 0.62 * 0.2),
                tolerance = 1e-12)
@@ -37,7 +38,7 @@ test_that("adhpmi plot of degree hours", {
   r <- adhpmi(rep(16, 240), ldt = 1, req = c(3600, 1800))
   expect_s3_class(r, "adhpmi")
   d <- plot(r)
-  expect_equal(d$y, r$adh$adh)
+  expect_equal(d$y, r$adh$adh, tolerance = testthat_tolerance())
   expect_identical(capture.output(print(r)), capture.output(print(unclass(r))))
 })
 
@@ -47,11 +48,12 @@ test_that("glsmch plot needs simulated match rates", {
   set.seed(1)
   k <- matrix(rnorm(15, 5, 0.1), 5)
   r <- glsmch(k, k[1:3, ] + 0.01)
+  expect_output(print(r))
   expect_s3_class(r, "glsmch")
   expect_error(plot(r), "rate")
   s <- glsmch(k, k[1:3, ] + 0.01,
               sim = list(v = diag(0.01, 3), nsim = 200, seed = 2))
   d <- plot(s)
-  expect_equal(d$y, s$rate$rate)
+  expect_equal(d$y, s$rate$rate, tolerance = testthat_tolerance())
   expect_true(all(d$lo >= 0 & d$hi <= 1))
 })

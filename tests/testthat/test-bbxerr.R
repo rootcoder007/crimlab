@@ -11,7 +11,8 @@ ul <- function() {
 test_that("bbxerr reproduces the conclusive-only rates and ratios", {
   u <- ul()
   r <- bbxerr(u$t, u$c)
-  expect_equal(r$rate$est, c(6 / 3628, 450 / 4113))
+  expect_equal(r$rate$est, c(6 / 3628, 450 / 4113),
+      tolerance = testthat_tolerance())
   expect_equal(round(r$rate$est[1] * 100, 2), 0.17) # p = 6/3628 = 0.17%
   # Table 2.3, Wilson is not used here; the exact upper bound of PCAST
   expect_equal(r$rate$up[1], stats::qbeta(0.95, 7, 3622), tolerance = 1e-12)
@@ -34,9 +35,9 @@ test_that("bbxerr reproduces the conclusive-only rates and ratios", {
 test_that("bbxerr counts inconclusives three ways", {
   u <- ul()
   expect_equal(bbxerr(u$t, u$c, inc = "include")$rate$est,
-               c(6 / 4083, 450 / 5969))
+               c(6 / 4083, 450 / 5969), tolerance = testthat_tolerance())
   expect_equal(bbxerr(u$t, u$c, inc = "error")$rate$est,
-               c(461 / 4083, 2306 / 5969))
+               c(461 / 4083, 2306 / 5969), tolerance = testthat_tolerance())
   ct <- bbxerr(u$t, u$c)$cat
   expect_identical(ct$call, c("excl", "id", "inc"))
   expect_equal(ct$lr[3], (1856 / 5969) / (455 / 4083), tolerance = 1e-13)
@@ -82,8 +83,10 @@ test_that("bbxerr resamples examiners reproducibly", {
     v <- cl[i][!t[i]]
     q[k, ] <- c(mean(v == "id"), mean(m == "excl"))
   }
-  expect_equal(a$rate$blo, apply(q, 2, stats::quantile, 0.025, names = FALSE))
-  expect_equal(a$rate$bhi, apply(q, 2, stats::quantile, 0.975, names = FALSE))
+  expect_equal(a$rate$blo, apply(q, 2, stats::quantile, 0.025, names = FALSE),
+      tolerance = testthat_tolerance())
+  expect_equal(a$rate$bhi, apply(q, 2, stats::quantile, 0.975, names = FALSE),
+      tolerance = testthat_tolerance())
 })
 
 test_that("bbxerr handles missing values and refuses bad input", {

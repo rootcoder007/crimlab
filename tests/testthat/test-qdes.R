@@ -27,8 +27,8 @@ test_that("M/M/s: delay probability and mean wait are Erlang C", {
   expect_lte(abs(t$pd - c0), hw(t$pdlo, t$pdhi))
   expect_lte(abs(t$wq - c0 / (2 - 1.5)), hw(t$wqlo, t$wqhi))
   expect_true(q$markov)
-  expect_equal(t$pab, 0)
-  expect_equal(t$pbl, 0)
+  expect_equal(t$pab, 0, tolerance = testthat_tolerance())
+  expect_equal(t$pbl, 0, tolerance = testthat_tolerance())
 })
 
 test_that("M/M/s+M: delay and abandonment are the birth-death law", {
@@ -72,7 +72,7 @@ test_that("M_t/M/s_t: simulation agrees with the exact evaluation", {
   q <- qdes(lbar = 20, ra = 0.8, mu = 2, s = e$stf$s, nrec = 96,
             rel = "pre", nrep = nr(40), level = 0.99, seed = 4)
   expect_lte(abs(q$pdavg[1] - mean(e$curve$pd)), hw(q$pdavg[2], q$pdavg[3]))
-  expect_equal(q$curve$pd, sc$pd)
+  expect_equal(q$curve$pd, sc$pd, tolerance = testthat_tolerance())
 })
 
 test_that("ISA: simulated and exact algorithms agree (exponential)", {
@@ -105,8 +105,8 @@ test_that("ISA with lognormal service runs and meets the target", {
   expect_true(s$conv)
   expect_true(is.na(s$avgx))
   expect_lte(s$pmax, 0.35)
-  expect_equal(s$simcfg$svc$d, "lnorm")
-  expect_equal(s$simcfg$svc$cv2, 3)
+  expect_identical(s$simcfg$svc$d, "lnorm")
+  expect_equal(s$simcfg$svc$cv2, 3, tolerance = testthat_tolerance())
 })
 
 test_that("M/G/1: mean waits are Pollaczek-Khinchine (det, exp, gamma)", {
@@ -114,7 +114,7 @@ test_that("M/G/1: mean waits are Pollaczek-Khinchine (det, exp, gamma)", {
   mu <- 1
   c2 <- c(0, 1, 4)
   pk <- lam * (1 + c2) / (2 * mu^2 * (1 - lam / mu))
-  expect_equal(pk, c(2, 4, 10))
+  expect_equal(pk, c(2, 4, 10), tolerance = testthat_tolerance())
   v <- qdesv(lbar = lam, ra = 0, mu = mu, s = 1, cv2 = c2, cyc = 500,
              plen = 500, nrec = 50, nrep = nr(20), level = 0.99, seed = 8)
   t <- v$tab
@@ -130,7 +130,7 @@ test_that("M/G/infinity: mean number in system is lam E S for any law", {
     q <- st(lbar = 5, mu = 1, s = 1e4, svc = sv, nrep = nr(20), seed = 9)
     t <- q$tot
     expect_lte(abs(t$en - 5), hw(t$enlo, t$enhi))
-    expect_equal(t$pd, 0)
+    expect_equal(t$pd, 0, tolerance = testthat_tolerance())
   }
 })
 
@@ -179,6 +179,7 @@ test_that("deterministic service: every call as computed by hand", {
   }
   # and the same waits as the log bookkeeping of qsamp()
   b <- qsamp(tr$a[done], tr$svc[done], c = 2)
+  expect_output(print(b))
   expect_equal(b$tab$wq, tr$st[done] - tr$a[done], tolerance = 1e-12)
 })
 
@@ -194,7 +195,7 @@ test_that("same seed, same result; another seed, another", {
   expect_false(identical(q1$tot, q3$tot))
   # the measures are probabilities and sensible
   expect_true(all(q1$per$pd >= 0 & q1$per$pd <= 1, na.rm = TRUE))
-  expect_true(q1$tot$pab > 0)
+  expect_gt(q1$tot$pab, 0)
   expect_false(q1$markov)
 })
 
@@ -210,7 +211,7 @@ test_that("both removal rules run; exhaustive never releases a call", {
   okp <- tp$out == 2
   # pre-emption lengthens some sojourns in service beyond their need
   expect_true(any(tp$end[okp] - tp$st[okp] > tp$svc[okp] + 1e-9))
-  expect_equal(qp$rel, "pre")
+  expect_identical(qp$rel, "pre")
 })
 
 test_that("refusals name the argument", {

@@ -15,16 +15,20 @@ test_that("moments, robust statistics and ranks follow their formulas", {
     if (h == j) v[j] else v[j] + (h - j) * (v[j + 1] - v[j])
   }
   expect_equal(unname(cqnt(x, c(0.1, 0.25, 0.9))),
-               sapply(c(0.1, 0.25, 0.9), q7))
-  expect_equal(cmad(x), 1.4826 * median(abs(x - median(x))))
+               vapply(c(0.1, 0.25, 0.9), q7, FUN.VALUE = 0),
+                   tolerance = testthat_tolerance())
+  expect_equal(cmad(x), 1.4826 * median(abs(x - median(x))),
+      tolerance = testthat_tolerance())
   f <- ctkyfnc(x, k = 2)
   expect_equal(unname(f), c(q7(0.25) - 2 * (q7(0.75) - q7(0.25)),
-                            q7(0.75) + 2 * (q7(0.75) - q7(0.25))))
+                            q7(0.75) + 2 * (q7(0.75) - q7(0.25))),
+                                tolerance = testthat_tolerance())
   g <- floor(n * 0.2)
   v <- sort(x)
-  expect_equal(ctrmmean(x, 0.2), mean(v[(g + 1):(n - g)]))
+  expect_equal(ctrmmean(x, 0.2), mean(v[(g + 1):(n - g)]),
+      tolerance = testthat_tolerance())
   vw <- pmin(pmax(v, v[g + 1]), v[n - g])
-  expect_equal(cwinsmean(x, 0.2), mean(vw))
+  expect_equal(cwinsmean(x, 0.2), mean(vw), tolerance = testthat_tolerance())
   w <- c(1, 2, 1, 3, 1, 1, 2, 1, 0.5)
   W <- sum(w)
   mw <- sum(w * x) / W
@@ -32,7 +36,7 @@ test_that("moments, robust statistics and ranks follow their formulas", {
                c(mw, sum(w * (x - mw)^2) / (W - sum(w^2) / W)),
                tolerance = 1e-13)
   y <- c(3, 1, 1, 4, 4, 9, 2, 6, 5)
-  expect_equal(cmidrk(y), rank(y))
+  expect_equal(cmidrk(y), rank(y), tolerance = testthat_tolerance())
   expect_equal(cspr(x, y), cor(rank(x), rank(y)), tolerance = 1e-13)
   X <- cbind(a = x, b = y)
   expect_equal(ccovm(X), cov(X), tolerance = 1e-13)
@@ -45,7 +49,8 @@ test_that("cipw(), cgamcdf() and cunif() follow their definitions", {
   e <- c(0.001, 0.3, 0.995, 0.5)
   t <- c(1, 0, 0, 1)
   et <- pmin(pmax(e, 0.01), 0.99)
-  expect_equal(cipw(t, e), ifelse(t == 1, 1 / et, 1 / (1 - et)))
+  expect_equal(cipw(t, e), ifelse(t == 1, 1 / et, 1 / (1 - et)),
+      tolerance = testthat_tolerance())
   a <- 0.6
   x <- 0.4
   nn <- 1:60
@@ -58,6 +63,6 @@ test_that("cipw(), cgamcdf() and cunif() follow their definitions", {
   # practical; the stream property and the range are checked instead
   u <- cunif(20, 7)
   expect_true(all(u >= 0 & u < 1))
-  expect_equal(cunif(5, 7), u[1:5])
-  expect_equal(u * 2^53, round(u * 2^53))
+  expect_equal(cunif(5, 7), u[1:5], tolerance = testthat_tolerance())
+  expect_equal(u * 2^53, round(u * 2^53), tolerance = testthat_tolerance())
 })

@@ -6,7 +6,7 @@ wgref <- function(g) {
   mb <- vapply(seq_len(ncol(g)), function(l) {
     x <- g[, l]
     ok <- which(!is.na(x))
-    v <- c()
+    v <- NULL
     for (i in ok) for (j in ok) if (i != j) v <- c(v, (1 + (x[i] - 1) *
                                                          (x[j] - 1)) / 2)
     mean(v)
@@ -41,10 +41,12 @@ g0 <- rbind(a = c(0, 1, 2, 1, 1), b = c(1, 1, 2, 0, NA), c = c(2, 1, 0, 1, 1),
 test_that("snpkin wg equals the definition on a small set", {
   r <- snpkin(g0)
   expect_equal(unname(r$kin), wgref(g0), tolerance = 1e-14)
-  expect_equal(rownames(r$kin), c("a", "b", "c", "d"))
-  expect_equal(nrow(r$pairs), 6)
-  expect_equal(r$pairs$nsnp[r$pairs$id1 == "a" & r$pairs$id2 == "b"], 4)
-  expect_equal(r$pairs$kin, r$kin[upper.tri(r$kin)][c(1, 2, 4, 3, 5, 6)])
+  expect_identical(rownames(r$kin), c("a", "b", "c", "d"))
+  expect_equal(nrow(r$pairs), 6, tolerance = testthat_tolerance())
+  expect_equal(r$pairs$nsnp[r$pairs$id1 == "a" & r$pairs$id2 == "b"], 4,
+      tolerance = testthat_tolerance())
+  expect_equal(r$pairs$kin, r$kin[upper.tri(r$kin)][c(1, 2, 4, 3, 5, 6)],
+      tolerance = testthat_tolerance())
 })
 
 test_that("snpkin king equals the definition", {
@@ -53,7 +55,8 @@ test_that("snpkin king equals the definition", {
     expect_equal(r$kin[i, j], kgref(g0, i, j), tolerance = 1e-14)
     expect_equal(r$kin[j, i], r$kin[i, j], tolerance = 1e-14)
   }
-  expect_equal(unname(diag(r$kin)), rep(0.5, 4))
+  expect_equal(unname(diag(r$kin)), rep(0.5, 4),
+      tolerance = testthat_tolerance())
 })
 
 test_that("snpkin separates sibs, twins and unrelated on simulated data", {

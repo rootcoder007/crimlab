@@ -7,11 +7,11 @@ test_that("cxyoy: rates per 1000 with Garwood's gamma limits", {
   r <- cxyoy(p, level = 0.9)
   n <- c(2, 4)
   e <- c(6, 9)
-  expect_equal(r$rnp, 1000 * n / e)
+  expect_equal(r$rnp, 1000 * n / e, tolerance = testthat_tolerance())
   expect_equal(r$rnplo, 1000 * qgamma(0.05, n) / e, tolerance = 1e-14)
   expect_equal(r$rnphi, 1000 * qgamma(0.95, n + 1) / e, tolerance = 1e-14)
-  expect_equal(r$rpy, 1000 * n / c(2, 3))
-  expect_equal(r$dvm, c(NA, 100))
+  expect_equal(r$rpy, 1000 * n / c(2, 3), tolerance = testthat_tolerance())
+  expect_equal(r$dvm, c(NA, 100), tolerance = testthat_tolerance())
 })
 
 test_that("dagcol: the colliders and their shielding", {
@@ -19,8 +19,8 @@ test_that("dagcol: the colliders and their shielding", {
   co <- g$col
   pr <- paste(co$a, co$c, co$b)
   expect_setequal(pr, c("a c b", "a c d", "b c d"))
-  expect_equal(co$shielded[pr == "a c b"], TRUE)
-  expect_equal(co$shielded[pr == "a c d"], FALSE)
+  expect_true(co$shielded[pr == "a c b"])
+  expect_false(co$shielded[pr == "a c d"])
 })
 
 test_that("dbscn: core points and clusters by the definition", {
@@ -29,8 +29,8 @@ test_that("dbscn: core points and clusters by the definition", {
   r <- dbscn(x, y, eps = 1.5, minpts = 2)
   d <- as.matrix(dist(cbind(x, y)))
   core <- rowSums(d <= 1.5) >= 2
-  expect_equal(r$core, unname(core))
-  expect_equal(r$cl, c(1, 1, 1, 2, 2, NA))
+  expect_equal(r$core, unname(core), tolerance = testthat_tolerance())
+  expect_equal(r$cl, c(1, 1, 1, 2, 2, NA), tolerance = testthat_tolerance())
 })
 
 test_that("dstfit: AIC, BIC and the KS distance of a normal fit", {

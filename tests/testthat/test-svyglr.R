@@ -16,6 +16,7 @@ cs <- function(r) c(r$coef$est, r$coef$se)
 
 test_that("the worked example is reproduced", {
   r <- svyglr(s$z, s["x"], s$w, s$st, s$psu)
+  expect_output(print(r))
   expect_equal(cs(r), c(1.119685, 0.972205, 0.108771, 0.049064),
                tolerance = 1e-5)
   expect_identical(r$df, 4)

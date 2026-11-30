@@ -38,6 +38,7 @@ test_that("zicnt reproduces pscl fits (values from pscl 1.5)", {
   expect_equal(c(sum(d$y), sum(d$x$x1)), m$inp, tolerance = 1e-12,
                info = "inputs changed")
   r <- zicnt(d$y, d$x, d$z, dist = "negbin")
+  expect_output(print(r))
   expect_equal(r$coef$est, m$est, tolerance = 1e-4)
 })
 
@@ -73,8 +74,8 @@ test_that("zicnt with exposure, no covariates and refusals", {
   r <- zicnt(d$y, expo = rep(2, 200))
   r1 <- zicnt(d$y)
   expect_equal(r$coef$est[1], r1$coef$est[1] - log(2), tolerance = 1e-6)
-  expect_equal(r$coef$term, c("(Intercept)", "(Intercept)"))
-  expect_equal(zicnt(d$y, d$x$x1)$coef$term[2], "x1")
+  expect_identical(r$coef$term, c("(Intercept)", "(Intercept)"))
+  expect_identical(zicnt(d$y, d$x$x1)$coef$term[2], "x1")
   expect_error(zicnt(c(1, 2, 3, 4)), "zeros and positive")
   expect_error(zicnt(c(0, 1.5, 2)), "whole numbers")
   expect_error(zicnt(d$y, z = 1:3), "`z` must be numeric")

@@ -19,6 +19,7 @@ test_that("lateral range, POD, optimal circle and the figure list", {
   s <- srchscs(c(0.5, 0.3, 0.2), c(0.8, 0.5, 0))
   pos <- sum(c(0.5, 0.3, 0.2) * c(0.8, 0.5, 0))
   expect_equal(s$pos, pos, tolerance = 1e-14)
-  expect_equal(nrow(srchfig()), 36)
-  expect_equal(sum(srchfig()$how == "model"), 28)
+  expect_equal(nrow(srchfig()), 36, tolerance = testthat_tolerance())
+  expect_equal(sum(srchfig()$how == "model"), 28,
+      tolerance = testthat_tolerance())
 })

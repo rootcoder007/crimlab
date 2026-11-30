@@ -5,19 +5,18 @@
 pg <- function(n) {
   db <- tools::Rd_db("crimlab")
   al <- lapply(db, function(rd) {
-    tg <- vapply(rd, function(x) attr(x, "Rd_tag"), "")
+    tg <- vapply(rd, attr, "", which = "Rd_tag")
     unlist(lapply(rd[tg == "\\alias"], as.character))
   })
   db[[which(vapply(al, function(a) n %in% a, NA))[1L]]]
 }
 dq <- function(rd) {
-  r <- list()
   walk <- function(e) {
-    if (identical(attr(e, "Rd_tag"), "\\deqn")) r[[length(r) + 1L]] <<- e
-    else if (is.list(e)) for (k in e) walk(k)
+    if (identical(attr(e, "Rd_tag"), "\\deqn")) return(list(e))
+    if (is.list(e)) return(do.call(c, lapply(e, walk)))
+    list()
   }
   walk(rd)
-  r
 }
 
 test_that("sample pages carry formulas in LaTeX and ASCII and a DOI", {
@@ -30,7 +29,7 @@ test_that("sample pages carry formulas in LaTeX and ASCII and a DOI", {
     eq <- dq(rd)
     expect_gt(length(eq), 0L)
     expect_true(all(lengths(eq) == 2L), info = n)
-    tg <- vapply(rd, function(x) attr(x, "Rd_tag"), "")
+    tg <- vapply(rd, attr, "", which = "Rd_tag")
     rf <- paste(capture.output(print(rd[tg == "\\references"])),
                 collapse = " ")
     expect_true(grepl(ref[[n]], rf, fixed = TRUE), info = n)

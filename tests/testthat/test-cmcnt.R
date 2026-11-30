@@ -11,9 +11,10 @@ shifted <- function() {
 test_that("cmcnt finds the common registration of a shifted copy", {
   s <- shifted()
   r <- cmcnt(s$a, s$b, cell = 10, ang = c(-3, 0, 3), maxs = 3)
+  expect_no_error(drw(plot(r)))
   expect_s3_class(r, "cmcnt")
-  expect_equal(nrow(r$cells), 16)
-  expect_equal(unname(r$reg), c(0, 0, -2))
+  expect_equal(nrow(r$cells), 16, tolerance = testthat_tolerance())
+  expect_equal(unname(r$reg), c(0, 0, -2), tolerance = testthat_tolerance())
   low <- r$cells[r$cells$row >= 2, ]
   expect_true(all(low$cmc))
   expect_true(all(low$dy == -2 & low$dx == 0 & low$ang == 0))
@@ -35,9 +36,9 @@ test_that("cmcnt counts few cells for unrelated surfaces", {
 
 test_that("cmcnt rotation is an exact quarter turn at 90 degrees", {
   b <- matrix(as.numeric(1:25), 5)
-  expect_equal(.cmrot(b, 90), t(b)[, 5:1])
+  expect_equal(.cmrot(b, 90), t(b)[, 5:1], tolerance = testthat_tolerance())
   expect_identical(.cmrot(b, 0), b)
-  expect_equal(.cmrot(b, 360), b)
+  expect_equal(.cmrot(b, 360), b, tolerance = testthat_tolerance())
 })
 
 test_that("cmcnt skips cells without valid pixels", {
@@ -47,7 +48,8 @@ test_that("cmcnt skips cells without valid pixels", {
   r <- cmcnt(a, s$b, cell = 10, ang = 0, maxs = 3)
   expect_true(is.na(r$cells$ccf[1]))
   expect_false(r$cells$cmc[1])
-  expect_equal(r$ncell, sum(!is.na(r$cells$ccf)))
+  expect_equal(r$ncell, sum(!is.na(r$cells$ccf)),
+      tolerance = testthat_tolerance())
 })
 
 test_that("cmcnt refuses impossible inputs and plots", {
@@ -60,6 +62,6 @@ test_that("cmcnt refuses impossible inputs and plots", {
   pdf(NULL)
   on.exit(dev.off())
   d <- plot(cmcnt(a, a, 5, ang = 0, maxs = 1))
-  expect_equal(nrow(d), 4)
+  expect_equal(nrow(d), 4, tolerance = testthat_tolerance())
   expect_true(all(d$cmc))
 })

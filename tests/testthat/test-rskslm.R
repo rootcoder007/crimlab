@@ -25,7 +25,7 @@ brute <- function(x, y, lv, bv, c0, lgt, wpos = 1) {
 test_that("the specification's example: (-2, 2, 2), loss 0.4100376", {
   r <- rskslm(sx, sy, size = 2, cmax = 2, imax = 3, c0 = 0.01)
   expect_s3_class(r, "rskslm")
-  expect_equal(unname(r$points), c(-2, 2, 2))
+  expect_equal(unname(r$points), c(-2, 2, 2), tolerance = testthat_tolerance())
   expect_named(r$points, c("(Intercept)", "a", "b"))
   # three cases at score 2 (all events), six at 0, three at -2 (none)
   lh <- (6 * log(1 + exp(-2)) + 6 * log(2)) / 12
@@ -33,15 +33,15 @@ test_that("the specification's example: (-2, 2, 2), loss 0.4100376", {
   expect_equal(round(r$loss, 7), 0.4100376)
   expect_equal(r$obj, lh + 0.02, tolerance = 1e-14)
   expect_equal(round(r$obj, 7), 0.4300376)
-  expect_equal(r$ncand, 175)
-  expect_equal(r$mthd, "enum")
-  expect_equal(c(r$lower, r$gap), c(r$obj, 0))
-  expect_equal(r$nnz, 2)
+  expect_equal(r$ncand, 175, tolerance = testthat_tolerance())
+  expect_identical(r$mthd, "enum")
+  expect_equal(c(r$lower, r$gap), c(r$obj, 0), tolerance = testthat_tolerance())
+  expect_equal(r$nnz, 2, tolerance = testthat_tolerance())
   g <- brute(sx, sy, -2:2, -3:3, 0.01, TRUE)
-  expect_equal(nrow(g), 175)
+  expect_equal(nrow(g), 175, tolerance = testthat_tolerance())
   expect_equal(r$obj, min(g$obj), tolerance = 1e-14)
-  expect_equal(r$tab$score, c(-2, 0, 2))
-  expect_equal(r$tab$n, c(3, 6, 3))
+  expect_equal(r$tab$score, c(-2, 0, 2), tolerance = testthat_tolerance())
+  expect_equal(r$tab$n, c(3, 6, 3), tolerance = testthat_tolerance())
   expect_equal(r$tab$obs, c(0, 0.5, 1))
   expect_equal(r$tab$risk, 1 / (1 + exp(c(2, 0, -2))), tolerance = 1e-15)
   # AUC: 6 events, 6 non-events; pairs (2 vs 0: 3 x 3), (2 vs -2: 3 x 3),
@@ -58,15 +58,17 @@ test_that("SLIM's 0-1 loss: least error 2/12 with one point", {
   g <- brute(sx, sy, -2:2, -3:3, 0.01, FALSE)
   expect_equal(r$obj, min(g$obj), tolerance = 1e-15)
   expect_equal(r$loss, 2 / 12, tolerance = 1e-15)
-  expect_equal(r$nnz, 1)
+  expect_equal(r$nnz, 1, tolerance = testthat_tolerance())
   # a score of 0 is an error (SLIM): (0, 0, 1) leaves six cases at 0 and
   # errs on them; (-1, 0, 2) is the tie with the least sum of |points|
   m <- 2 * sy - 1
-  expect_equal(mean(m * (sx %*% c(0, 1)) <= 0), 7 / 12)
+  expect_equal(mean(m * (sx %*% c(0, 1)) <= 0), 7 / 12,
+      tolerance = testthat_tolerance())
   ties <- g[abs(g$obj - min(g$obj)) < 1e-12, ]
   expect_equal(unname(unlist(ties[which.min(rowSums(abs(ties[, 1:3]))),
-                                  1:3])), c(-1, 0, 2))
-  expect_equal(unname(r$points), c(-1, 0, 2))
+                                  1:3])), c(-1, 0, 2),
+                                      tolerance = testthat_tolerance())
+  expect_equal(unname(r$points), c(-1, 0, 2), tolerance = testthat_tolerance())
   expect_true(all(is.nan(r$tab$risk)))
   expect_true(is.nan(r$ece))
 })
@@ -97,7 +99,7 @@ test_that("the heuristic never beats the optimum and its bound holds", {
                  exact = TRUE)
     he <- rskslm(x, y, size = sz, cmax = 3, imax = 4, c0 = 0.002,
                  exact = FALSE)
-    expect_equal(he$mthd, "heuristic")
+    expect_identical(he$mthd, "heuristic")
     expect_gte(he$obj, ex$obj - 1e-12)
     expect_lte(he$lower, ex$obj + 1e-12)
     expect_equal(he$gap, (he$obj - he$lower) / he$obj, tolerance = 1e-14)
@@ -134,7 +136,7 @@ test_that("cross-validated scores are those of the fits without each fold", {
                 c0 = 0.01)
     z[fo == k] <- f$points[1] + x[fo == k, ] %*% f$points[-1]
   }
-  expect_equal(r$cv$z, z)
+  expect_equal(r$cv$z, z, tolerance = testthat_tolerance())
   pairs <- outer(z[y == 1], z[y == 0], "-")
   expect_equal(r$cv$auc, mean((pairs > 0) + 0.5 * (pairs == 0)),
                tolerance = 1e-14)
@@ -142,7 +144,7 @@ test_that("cross-validated scores are those of the fits without each fold", {
   o <- sample(80)
   r2 <- rskslm(as.data.frame(x)[o, ], y[o], size = 2, cmax = 2, imax = 3,
                c0 = 0.01)
-  expect_equal(r2$points, r$points)
+  expect_equal(r2$points, r$points, tolerance = testthat_tolerance())
   expect_equal(r2$obj, r$obj, tolerance = 1e-14)
 })
 
@@ -151,7 +153,8 @@ test_that("constant columns and size above the columns", {
   r <- rskslm(x, sy, size = 9, cmax = 2, imax = 3, c0 = 0.01)
   expect_equal(r$obj, 0.4300376, tolerance = 1e-7)
   expect_equal(unname(rskslm(unname(sx), sy, size = 2, cmax = 2, imax = 3,
-                             c0 = 0.01)$points), c(-2, 2, 2))
+                             c0 = 0.01)$points), c(-2, 2, 2),
+                                 tolerance = testthat_tolerance())
   expect_named(rskslm(unname(sx), sy, size = 0, cmax = 1, imax = 1)$points,
                c("(Intercept)", "x1", "x2"))
 })

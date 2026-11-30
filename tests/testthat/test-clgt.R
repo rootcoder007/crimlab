@@ -19,6 +19,7 @@ cg_ll <- function(b, d) {
 test_that("clgt: the maximum, information and summaries by hand", {
   d <- cg_dat()
   r <- clgt(d, "y", c("dist", "tg"), "case")
+  expect_output(print(r))
   expect_s3_class(r, "clgt")
   expect_true(r$conv)
   o <- optim(c(0, 0), cg_ll, d = d, method = "BFGS",
@@ -39,15 +40,15 @@ test_that("clgt: the maximum, information and summaries by hand", {
   expect_equal(unname(r$vcov), solve(info), tolerance = 1e-8)
   se <- sqrt(diag(solve(info)))
   expect_equal(r$coef$se, se, tolerance = 1e-8)
-  expect_equal(r$coef$or, exp(r$coef$est))
+  expect_equal(r$coef$or, exp(r$coef$est), tolerance = testthat_tolerance())
   expect_equal(r$coef$lo, exp(r$coef$est - qnorm(0.975) * se),
                tolerance = 1e-8)
   expect_equal(r$coef$p, 2 * pnorm(-abs(r$coef$est / se)), tolerance = 1e-8)
-  expect_equal(r$ll0, -60 * log(4))
-  expect_equal(r$rho2, 1 - r$ll / r$ll0)
-  expect_equal(r$aic, -2 * r$ll + 4)
-  expect_equal(c(r$ncase, r$nobs), c(60, 240))
-  expect_equal(r$coef$term, c("dist", "tg"))
+  expect_equal(r$ll0, -60 * log(4), tolerance = testthat_tolerance())
+  expect_equal(r$rho2, 1 - r$ll / r$ll0, tolerance = testthat_tolerance())
+  expect_equal(r$aic, -2 * r$ll + 4, tolerance = testthat_tolerance())
+  expect_equal(c(r$ncase, r$nobs), c(60, 240), tolerance = testthat_tolerance())
+  expect_identical(r$coef$term, c("dist", "tg"))
 })
 
 test_that("clgt: row order, case labels and unequal choice sets", {

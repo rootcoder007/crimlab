@@ -39,5 +39,5 @@ test_that("ncvrt() log, wald and bjs intervals follow the help", {
     expect_equal(r$hi, hi, tolerance = 1e-12)
   }
   j <- ncvjn(s$inc, s$pop, unit = "incident")
-  expect_equal(j$wser, j$wvic * j$nser)
+  expect_equal(j$wser, j$wvic * j$nser, tolerance = testthat_tolerance())
 })

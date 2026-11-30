@@ -12,18 +12,20 @@ test_that("rvwtim() and entcmp() shares and intervals", {
   r <- rvwtim(days, first, due = 5)
   past <- days > 5
   k <- sum(past & is.na(first))
-  expect_equal(r$sum$share, k / sum(past))
+  expect_equal(r$sum$share, k / sum(past), tolerance = testthat_tolerance())
   expect_equal(c(r$sum$lo, r$sum$hi), cpi(k, sum(past)), tolerance = 1e-12)
-  expect_equal(r$sum$late, sum(first > 5, na.rm = TRUE))
-  expect_equal(r$sum$med, median(first, na.rm = TRUE))
+  expect_equal(r$sum$late, sum(first > 5, na.rm = TRUE),
+      tolerance = testthat_tolerance())
+  expect_equal(r$sum$med, median(first, na.rm = TRUE),
+      tolerance = testthat_tolerance())
   miss <- c(0, 10, 100, 60, 100, 30)
   dd <- c(5, 10, 3, 20, 8, 4)
   e <- entcmp(miss, days = dd)
   s <- e$sum[e$sum$group == "all", ]
-  expect_equal(s$share, 2 / 6)
+  expect_equal(s$share, 2 / 6, tolerance = testthat_tolerance())
   expect_equal(c(s$lo, s$hi), cpi(2, 6), tolerance = 1e-12)
   expect_equal(s$dayshr, sum(miss * dd) / (100 * sum(dd)), tolerance = 1e-12)
-  expect_equal(s$half, 3)
+  expect_equal(s$half, 3, tolerance = testthat_tolerance())
 })
 
 test_that("canast() and hvydrk() follow their help", {
@@ -31,7 +33,7 @@ test_that("canast() and hvydrk() follow their help", {
             c(0, 5, 6, 7, 8), c(0, 3, 6), c(0, 3, 6))
   x <- rbind(c(4, 2, 1, 0, 2, 1), c(0, 0, 0, 0, 0, 0))
   tot <- apply(x, 1, function(r) sum(mapply(function(v, wt) wt[v + 1], r, w)))
-  expect_equal(canast(x)$total, tot)
+  expect_equal(canast(x)$total, tot, tolerance = testthat_tolerance())
   expect_identical(hvydrk(c(3, 4, 4, 5), c("female", "female", "male",
                                            "male")),
                    c(FALSE, TRUE, FALSE, TRUE))

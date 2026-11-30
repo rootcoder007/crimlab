@@ -93,13 +93,14 @@ test_that("gologt() maximises the stated cumulative likelihood", {
 
 test_that("hapmp() three estimates of pi and theta + (1 - theta) pi", {
   r <- hapmp(c(0, 3), 500, theta = 1e-3, mthd = "aug")
-  expect_equal(r$pi, c(1, 4) / 501)
+  expect_equal(r$pi, c(1, 4) / 501, tolerance = testthat_tolerance())
   expect_equal(r$mp, 1e-3 + (1 - 1e-3) * c(1, 4) / 501, tolerance = 1e-14)
   expect_equal(r$lr, 1 / r$mp, tolerance = 1e-14)
   c1 <- hapmp(c(0, 3), 500, mthd = "cp", level = 0.95)
   expect_equal(c1$pi, c(1 - 0.05^(1 / 500), stats::qbeta(0.95, 4, 497)),
                tolerance = 1e-12)
-  expect_equal(hapmp(3, 500, mthd = "count")$pi, 3 / 500)
+  expect_equal(hapmp(3, 500, mthd = "count")$pi, 3 / 500,
+      tolerance = testthat_tolerance())
 })
 
 test_that("hsacc() hit rate, PAI, PEI and RRI", {
@@ -108,10 +109,10 @@ test_that("hsacc() hit rate, PAI, PEI and RRI", {
   prev <- c(4, 1, 2, 1, 1, 1, 1, 1)
   r <- hsacc(pred, obs, top = 0.25, prev = prev)
   n <- 3
-  expect_equal(r$hit, n / 12)
-  expect_equal(r$pai, (n / 12) / 0.25)
-  expect_equal(r$pei, n / 8)
-  expect_equal(r$rri, (n / 5) / (12 / 12))
+  expect_equal(r$hit, n / 12, tolerance = testthat_tolerance())
+  expect_equal(r$pai, (n / 12) / 0.25, tolerance = testthat_tolerance())
+  expect_equal(r$pei, n / 8, tolerance = testthat_tolerance())
+  expect_equal(r$rri, (n / 5) / (12 / 12), tolerance = testthat_tolerance())
 })
 
 test_that("hsper() hot cells and Jaccard overlap", {
@@ -120,9 +121,10 @@ test_that("hsper() hot cells and Jaccard overlap", {
   p <- c(1, 1, 1, 1, 1, 2, 2, 2, 2)
   h <- hsper(x, y, p, cell = 1, top = 0.3, org = c(0, 0))
   # three active cells, k = 1: period 1 cell (0, 0), period 2 cell (1, 0)
-  expect_equal(h$k, 1)
-  expect_equal(h$periods$jacc, c(NA, 0))
-  expect_equal(h$periods$hotshr, c(3 / 5, 2 / 4))
+  expect_equal(h$k, 1, tolerance = testthat_tolerance())
+  expect_equal(h$periods$jacc, c(NA, 0), tolerance = testthat_tolerance())
+  expect_equal(h$periods$hotshr, c(3 / 5, 2 / 4),
+      tolerance = testthat_tolerance())
 })
 
 test_that("hwex() two-allele exact p-value from Levene's probabilities", {

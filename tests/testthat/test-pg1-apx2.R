@@ -15,7 +15,8 @@ test_that("smkiv: S = h 1{p > mean + z sd} by place and season", {
   mu <- tapply(d$pm[cl], k[cl], mean)[k]
   sdv <- tapply(d$pm[cl], k[cl], sd)[k]
   ex <- d$plume * (d$pm > mu + 1.64 * sdv)
-  expect_equal(s$smoke, unname(as.numeric(ex)))
+  expect_equal(s$smoke, unname(as.numeric(ex)),
+      tolerance = testthat_tolerance())
   expect_equal(s$spm, as.numeric(ex * pmax(d$pm - mu, 0)),
                tolerance = 1e-12)
 })
@@ -23,8 +24,9 @@ test_that("smkiv: S = h 1{p > mean + z sd} by place and season", {
 test_that("exprun: r_it = e_it (1 + r_i,t-step)", {
   d <- data.frame(area = 1, day = c(1:5, 7, 8), x = c(0, 1, 1, 1, 1, 1, 1))
   r <- exprun(d, "x", "area", "day")
-  expect_equal(r$run, c(0, 1, 2, 3, 4, 1, 2))
-  expect_equal(r$run3p, as.numeric(r$run >= 3))
+  expect_equal(r$run, c(0, 1, 2, 3, 4, 1, 2), tolerance = testthat_tolerance())
+  expect_equal(r$run3p, as.numeric(r$run >= 3),
+      tolerance = testthat_tolerance())
 })
 
 test_that("hetfx and dosebin: the Wald statistics (R b)'(R V R')^-1 (R b)", {
@@ -44,8 +46,10 @@ test_that("hetfx and dosebin: the Wald statistics (R b)'(R V R')^-1 (R b)", {
   db <- dosebin(d, "crimes", "pm", nq = 4, fe = c("area", "day"))
   br <- quantile(d$pm, 0:4 / 4)
   bn <- cut(d$pm, br, include.lowest = TRUE)
-  expect_equal(db$tab$n, as.integer(table(bn)))
-  expect_equal(db$tab$mid, as.numeric(tapply(d$pm, bn, median)))
+  expect_equal(db$tab$n, as.integer(table(bn)),
+      tolerance = testthat_tolerance())
+  expect_equal(db$tab$mid, as.numeric(tapply(d$pm, bn, median)),
+      tolerance = testthat_tolerance())
   b <- db$tab$est[-1]
   v <- db$fit$vcov[paste0("bin:", levels(bn))[-1],
                    paste0("bin:", levels(bn))[-1]]
@@ -71,5 +75,6 @@ test_that("typefx: the adjusted p-values are p.adjust's", {
   d$pm <- rnorm(nrow(d), 20, 5)
   for (k in 1:3) d[[paste0("c", k)]] <- rpois(nrow(d), 2)
   r <- typefx(d, paste0("c", 1:3), "pm", x = "pm", fe = c("area", "day"))
-  expect_equal(r$tab$padj, p.adjust(r$tab$p, "holm"))
+  expect_equal(r$tab$padj, p.adjust(r$tab$p, "holm"),
+      tolerance = testthat_tolerance())
 })

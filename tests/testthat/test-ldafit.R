@@ -14,19 +14,21 @@ dens <- function(x, m, S, p) {
 
 test_that("LDA posteriors are those of the pooled Gaussian model", {
   f <- ldafit(lx, ly, newx = lx[1:4, ])
-  M <- t(sapply(levels(ly), function(k) colMeans(lx[ly == k, ])))
+  expect_output(print(f))
+  M <- t(vapply(levels(ly), function(k) colMeans(lx[ly == k, ]),
+      FUN.VALUE = numeric(ncol(lx))))
   R <- lx - M[as.integer(ly), ]
   S <- crossprod(R) / (90 - 3)
   pr <- as.numeric(table(ly)) / 90
   expect_equal(unname(f$cov), unname(S), tolerance = 1e-12)
   for (i in c(1, 17, 50)) {
-    d <- sapply(1:3, function(k) dens(lx[i, ], M[k, ], S, pr[k]))
+    d <- vapply(1:3, function(k) dens(lx[i, ], M[k, ], S, pr[k]), FUN.VALUE = 0)
     expect_equal(unname(f$post[i, ]), exp(d) / sum(exp(d)),
                  tolerance = 1e-12)
   }
-  expect_equal(f$ppost, f$post[1:4, ])
+  expect_equal(f$ppost, f$post[1:4, ], tolerance = testthat_tolerance())
   expect_equal(predict(f, lx[5, , drop = FALSE])$post,
-               f$post[5, , drop = FALSE])
+               f$post[5, , drop = FALSE], tolerance = testthat_tolerance())
   # the scaling is whitened: a' S a = I
   expect_equal(unname(crossprod(f$scaling, S %*% f$scaling)), diag(2),
                tolerance = 1e-10)
@@ -34,12 +36,13 @@ test_that("LDA posteriors are those of the pooled Gaussian model", {
 
 test_that("QDA uses one covariance per class", {
   f <- ldafit(lx, ly, "qda", prior = c(p = 0.2, q = 0.3, r = 0.5))
-  M <- t(sapply(levels(ly), function(k) colMeans(lx[ly == k, ])))
+  M <- t(vapply(levels(ly), function(k) colMeans(lx[ly == k, ]),
+      FUN.VALUE = numeric(ncol(lx))))
   Sk <- lapply(levels(ly), function(k) cov(lx[ly == k, ]))
   i <- 33
-  d <- sapply(1:3, function(k) {
+  d <- vapply(1:3, function(k) {
     dens(lx[i, ], M[k, ], Sk[[k]], c(0.2, 0.3, 0.5)[k])
-  })
+  }, FUN.VALUE = 0)
   expect_equal(unname(f$post[i, ]), exp(d) / sum(exp(d)), tolerance = 1e-12)
   expect_equal(unname(f$prior), c(0.2, 0.3, 0.5))
 })

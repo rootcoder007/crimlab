@@ -7,6 +7,7 @@ test_that("Platt scaling is the logistic regression on the logit", {
   s <- runif(200, 0.02, 0.98)
   y <- rbinom(200, 1, plogis(0.3 + 0.6 * qlogis(s)))
   r <- rcalib(s, y, c(0.1, 0.9))
+  expect_output(print(r))
   g <- glm(y ~ qlogis(s), family = binomial())
   expect_equal(unname(r$coef), unname(coef(g)), tolerance = 1e-8)
   expect_equal(r$prob, unname(fitted(g)), tolerance = 1e-8)
@@ -35,7 +36,7 @@ test_that("beta calibration drops a term of negative coefficient", {
   # a = -1 in truth: the probability falls with s near 0
   y <- rbinom(400, 1, plogis(-1 * log(s) - 1 * log(1 - s) - 2))
   r <- rcalib(s, y, method = "beta")
-  expect_equal(r$coef[["a"]], 0)
+  expect_equal(r$coef[["a"]], 0, tolerance = testthat_tolerance())
   g <- glm(y ~ I(-log(1 - s)), family = binomial())
   expect_equal(unname(r$coef[c("c", "b")]), unname(coef(g)),
                tolerance = 1e-8)
@@ -47,11 +48,12 @@ test_that("isotonic recalibration is pool adjacent violators", {
   r <- rcalib(s, y, method = "isotonic")
   # blocks: {0.1} 0, {0.2, 0.3, 0.4} 1/3, {0.5, 0.6} 1
   expect_equal(r$knots$lo, c(0.1, 0.2, 0.5))
-  expect_equal(r$knots$prob, c(0, 1 / 3, 1))
-  expect_equal(r$knots$n, c(1, 3, 2))
-  expect_equal(r$prob, isoreg(s, y)$yf)
+  expect_equal(r$knots$prob, c(0, 1 / 3, 1), tolerance = testthat_tolerance())
+  expect_equal(r$knots$n, c(1, 3, 2), tolerance = testthat_tolerance())
+  expect_equal(r$prob, isoreg(s, y)$yf, tolerance = testthat_tolerance())
   # a step function: below the first score, the first block
-  expect_equal(predict(r, c(0.05, 0.25, 0.49, 0.7)), c(0, 1 / 3, 1 / 3, 1))
+  expect_equal(predict(r, c(0.05, 0.25, 0.49, 0.7)), c(0, 1 / 3, 1 / 3, 1),
+      tolerance = testthat_tolerance())
   set.seed(4)
   s <- runif(100)
   y <- rbinom(100, 1, s)
@@ -65,7 +67,7 @@ test_that("weights and tied scores pool as one block", {
   r <- rcalib(s, y, method = "isotonic", w = c(3, 1, 1, 1))
   # {0.2}: 3/4 > {0.5}: 0, pooled (3 + 0) / 5 = 0.6, then {0.8} 1
   expect_equal(r$knots$prob, c(0.6, 1))
-  expect_equal(r$knots$n, c(3, 1))
+  expect_equal(r$knots$n, c(3, 1), tolerance = testthat_tolerance())
 })
 
 test_that("the measures follow their definitions", {
@@ -74,11 +76,13 @@ test_that("the measures follow their definitions", {
   y <- rbinom(150, 1, s^2)
   r <- rcalib(s[1:100], y[1:100], s[101:150], ynew = y[101:150])
   f <- r$fit
-  expect_equal(f$rows, c("calibration", "calibration", "new", "new"))
-  expect_equal(f$brier[1], mean((y[1:100] - s[1:100])^2))
+  expect_identical(f$rows, c("calibration", "calibration", "new", "new"))
+  expect_equal(f$brier[1], mean((y[1:100] - s[1:100])^2),
+      tolerance = testthat_tolerance())
   p <- r$pnew
   yn <- y[101:150]
-  expect_equal(f$logloss[4], -mean(yn * log(p) + (1 - yn) * log(1 - p)))
+  expect_equal(f$logloss[4], -mean(yn * log(p) + (1 - yn) * log(1 - p)),
+      tolerance = testthat_tolerance())
   g <- glm(yn ~ qlogis(s[101:150]), family = binomial(),
            control = glm.control(epsilon = 1e-14, maxit = 100))
   expect_equal(c(f$cint[3], f$cslope[3]), unname(coef(g)), tolerance = 1e-8)

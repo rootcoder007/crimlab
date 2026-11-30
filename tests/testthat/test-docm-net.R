@@ -20,7 +20,7 @@ test_that("ntcore() is the largest k whose k-core holds the node", {
     max(c(0, Filter(function(k) core(k)[v], 1:8)))
   }, 0)
   r <- ntcore(e[, 1], e[, 2], nodes = 1:9)
-  expect_equal(r$core, ref)
+  expect_equal(r$core, ref, tolerance = testthat_tolerance())
 })
 
 test_that("ntcmp() components are the mutual-reachability classes", {
@@ -33,11 +33,12 @@ test_that("ntcmp() components are the mutual-reachability classes", {
   for (k in 1:9) reach <- reach | (reach %*% reach > 0)
   s <- reach & t(reach)
   first <- apply(s, 1, which.max)
-  expect_equal(r$strong, match(first, unique(first)))
+  expect_equal(r$strong, match(first, unique(first)),
+      tolerance = testthat_tolerance())
   w <- (a | t(a)) | diag(9) > 0
   for (k in 1:9) w <- w | (w %*% w > 0)
   fw <- apply(w, 1, which.max)
-  expect_equal(r$weak, match(fw, unique(fw)))
+  expect_equal(r$weak, match(fw, unique(fw)), tolerance = testthat_tolerance())
 })
 
 test_that("ntbrk() counts the two-paths of its help by role", {
@@ -66,8 +67,9 @@ test_that("ntbrk() counts the two-paths of its help by role", {
     }
   }
   expect_equal(unname(as.matrix(r[, c("coord", "itin", "repr", "gate",
-                                      "liais")])), unname(cnt))
-  expect_equal(r$total, unname(rowSums(cnt)))
+                                      "liais")])), unname(cnt),
+                                          tolerance = testthat_tolerance())
+  expect_equal(r$total, unname(rowSums(cnt)), tolerance = testthat_tolerance())
 })
 
 test_that("ntlvn() local moves and modularity are those of its help", {
@@ -114,7 +116,7 @@ test_that("ntlvn() local moves and modularity are those of its help", {
   ref <- match(cm, unique(cm))
   r <- ntlvn(f, t, w = w, nodes = 1:9)
   expect_identical(r$levels, 1L)
-  expect_equal(r$memb$comm, ref)
+  expect_equal(r$memb$comm, ref, tolerance = testthat_tolerance())
   q <- sum(vapply(unique(ref), function(c) {
     s <- ref == c
     sum(a[s, s]) / m2 - (sum(k[s]) / m2)^2

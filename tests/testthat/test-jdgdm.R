@@ -27,7 +27,7 @@ test_that("jdgdm reproduces a hand example", {
   sdp <- function(v) sqrt(mean((v - mean(v))^2))
   expect_equal(sp$mean, c(mean(lo), mean(hi)), tolerance = 1e-15)
   expect_equal(sp$sd, c(sdp(lo), sdp(hi)), tolerance = 1e-15)
-  expect_equal(sp$n, c(3, 3))
+  expect_equal(sp$n, c(3, 3), tolerance = testthat_tolerance())
 })
 
 test_that("jdgdm: alpha, weights, order, refusals", {
@@ -44,7 +44,7 @@ test_that("jdgdm: alpha, weights, order, refusals", {
   }
   o <- sample(n)
   expect_equal(jdgdm(y[o], rel[o], x[o], jh[o], alpha = 2, cells = 10,
-                     bins = 5)$c, r$c)
+                     bins = 5)$c, r$c, tolerance = testthat_tolerance())
   w <- sample(1:3, n, TRUE)
   i <- rep(seq_len(n), w)
   expect_equal(jdgdm(y, rel, x, jh, w = w, cells = 10, bins = 5)$c,

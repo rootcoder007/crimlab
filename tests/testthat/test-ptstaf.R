@@ -3,6 +3,7 @@
 test_that("Delaware, Ohio (Wilson and Weiss 2014, tables 3.10 to 3.12)", {
   r <- ptstaf(c(one = 3673, two = 5280, three = 2124), tpc = 1,
               days = 365, share = 0.25, srf = 1.8)
+  expect_output(print(r))
   t <- r$tab
   expect_equal(t$busy, c(3673, 5280, 2124) / 2920, tolerance = 1e-15)
   # the report's columns, rounded to two decimals

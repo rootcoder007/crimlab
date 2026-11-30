@@ -7,7 +7,7 @@ test_that("cateq: groups, effects and differences by hand", {
   r <- cateq(1:6, score = g, q = 3, nrep = 0)
   expect_s3_class(r, "cateq")
   expect_identical(r$group, c(1L, 1L, 2L, 2L, 3L, 3L))
-  expect_equal(r$grp$n, c(2, 2, 2))
+  expect_equal(r$grp$n, c(2, 2, 2), tolerance = testthat_tolerance())
   expect_equal(r$grp$tau, c(1.5, 3.5, 5.5))
   expect_equal(r$grp$est, c(2, 4, 7), tolerance = 1e-14)
   # variances 2, 8, 8 over 2 rows
@@ -21,10 +21,10 @@ test_that("cateq: groups, effects and differences by hand", {
   expect_true(all(is.na(r$dif$padj)))
   # the same from the two-column scores, the nuisances, another order
   expect_equal(cateq(1:6, score = cbind(1, 1 + g), q = 3, nrep = 0)$grp,
-               r$grp)
+               r$grp, tolerance = testthat_tolerance())
   o <- c(4, 1, 6, 2, 5, 3)
   r2 <- cateq((1:6)[o], score = g[o], q = 3, nrep = 0)
-  expect_equal(r2$grp, r$grp)
+  expect_equal(r2$grp, r$grp, tolerance = testthat_tolerance())
   expect_identical(r2$group, r$group[o])
   # ranking within folds: fold 1 rows 1-3, fold 2 rows 4-6
   rf <- cateq(1:6, c("a", "a", "a", "b", "b", "b"), score = g, q = 3,
@@ -49,7 +49,7 @@ test_that("cateq: scores from nuisances and the stepdown written out", {
     i <- fold == k
     grp[i] <- ceiling(5 * rank(tau[i]) / 100)
   }
-  expect_equal(r$group, grp)
+  expect_equal(r$group, grp, tolerance = testthat_tolerance())
   est <- unname(tapply(g, grp, mean))
   se <- unname(sqrt(tapply(g, grp, var) / 80))
   expect_equal(r$grp$est, as.vector(est), tolerance = 1e-12)

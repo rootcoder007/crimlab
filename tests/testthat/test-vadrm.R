@@ -2,6 +2,7 @@ test_that("vadrm is the frame RMS level in plain R", {
   set.seed(4)
   x <- c(rnorm(800, sd = 0.001), rnorm(1600, sd = 0.5), rnorm(800, sd = 0.01))
   v <- vadrm(x, 8000, thr = -30)
+  expect_no_error(drw(plot(v)))
   L <- 160
   H <- 80
   nf <- 1 + (length(x) - L) %/% H

@@ -51,6 +51,7 @@ test_that("ppmlfe, ivfe, ppmlcf and expgmm draw their estimates", {
                "plot: `terms` must be NULL or names of terms of the fit: pm, w")
   iv <- ivfe(d, "yl", endo = "pm", inst = c("z1", "z2"), x = "w",
              fe = c("area", "day"))
+  expect_output(print(iv))
   q <- chk(iv)
   expect_named(q, c("coef", "fstab", "first"))
   expect_identical(q$coef$est, iv$coef$est)
@@ -67,6 +68,7 @@ test_that("ppmlfe, ivfe, ppmlcf and expgmm draw their estimates", {
   expect_equal(r$coef$est, exp(cf$coef$est), tolerance = 1e-14)
   g <- expgmm(d, "crimes", endo = "pm", inst = c("z1", "z2"), fe = "day",
               se = "hc1")
+  expect_output(print(g))
   expect_equal(chk(g)$lo, exp(g$coef$lo), tolerance = 1e-14)
 })
 

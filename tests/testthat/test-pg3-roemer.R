@@ -9,11 +9,12 @@ test_that("roemer() iop and value are those of its help", {
   wq <- function(v, ww, pp) {
     o <- order(v)
     cw <- cumsum(ww[o]) / sum(ww)
-    sapply(pp, function(z) v[o][which(cw >= z - 1e-12)[1]])
+    vapply(pp, function(z) v[o][which(cw >= z - 1e-12)[1]], FUN.VALUE = 0)
   }
   qa <- wq(y[1:4], w[1:4], p)
   qb <- wq(y[5:8], w[5:8], p)
   rg <- pmax(qa, qb) - pmin(qa, qb)
-  expect_equal(unname(r$sum["iop"]), mean(rg))
-  expect_equal(unname(r$sum["value"]), mean(pmin(qa, qb)))
+  expect_equal(unname(r$sum["iop"]), mean(rg), tolerance = testthat_tolerance())
+  expect_equal(unname(r$sum["value"]), mean(pmin(qa, qb)),
+      tolerance = testthat_tolerance())
 })

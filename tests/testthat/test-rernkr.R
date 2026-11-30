@@ -85,16 +85,17 @@ test_that("rernkr: several outcomes, by, ties, order, weights", {
   ym <- cbind(fta = ifelse(rel, y1, NA), arr = ifelse(rel, y2, NA))
   im <- cbind(risk, risk / 3)
   r <- rernkr(ym, rel, risk, imp = im, alpha = c(1, 2))$tab
-  expect_equal(r$y, rep(c("fta", "arr"), each = 2))
+  expect_equal(r$y, rep(c("fta", "arr"), each = 2),
+      tolerance = testthat_tolerance())
   expect_equal(r[r$y == "arr", -1],
                rernkr(ym[, 2], rel, risk, imp = risk / 3,
                       alpha = c(1, 2))$tab[, -1], ignore_attr = TRUE)
   o <- sample(n)
   expect_equal(rernkr(ym[o, ], rel[o], risk[o], imp = im[o, ],
-                      alpha = c(1, 2))$tab, r)
+                      alpha = c(1, 2))$tab, r, tolerance = testthat_tolerance())
   by <- sample(c("j1", "j2"), n, TRUE)
   b <- rernkr(ym[, 1], rel, risk, alpha = 2, by = by)$tab
-  expect_equal(b$by, c("j1", "j2"))
+  expect_identical(b$by, c("j1", "j2"))
   i <- by == "j2"
   expect_equal(b[2, -1], rernkr(ym[i, 1], rel[i], risk[i], alpha = 2)$tab,
                ignore_attr = TRUE)
@@ -104,6 +105,7 @@ test_that("rernkr: several outcomes, by, ties, order, weights", {
   rk <- k$risk
   rk[c(8, 9)] <- 0.3
   t <- rernkr(k$y, k$rel, rk, imp = c(rep(0, 7), 0.3, 0.5, 0.9), alpha = 1)
+  expect_output(print(t))
   expect_equal(t$tab$crel, 0.18, tolerance = 1e-15)
   w <- sample(1:3, n, TRUE)
   ii <- rep(seq_len(n), w)
@@ -138,7 +140,8 @@ test_that("rernkr: intervals and refusals", {
   yb <- k$y
   yb[2] <- NA
   expect_error(rernkr(yb, k$rel, k$risk), "rernkr: `y` has missing values")
-  expect_equal(rernkr(yb, k$rel, k$risk, narm = TRUE)$ndrop, 1L)
+  expect_equal(rernkr(yb, k$rel, k$risk, narm = TRUE)$ndrop, 1L,
+      tolerance = testthat_tolerance())
   expect_output(print(rernkr(k$y, k$rel, k$risk, alpha = 1)),
                 "rernkr: 10 cases")
 })

@@ -17,6 +17,7 @@ test_that("Hernan and Robins Table 2.2: standardised risks 0.5 and 0.5", {
   expect_equal(g$est, c(0.5, 0.5, 0), tolerance = 1e-12)
   # g-estimation: psi = 0 (propensities 1/2 and 3/4)
   e <- gform(hy, ha, hl, est = "gest", reps = 0)
+  expect_output(print(e))
   expect_equal(e$res$est, c(0, 0), tolerance = 1e-9)
   expect_equal(unname(plogis(cumsum(e$coef))), c(0.5, 0.75), tolerance = 1e-9)
 })
@@ -29,7 +30,7 @@ test_that("the outcome models equal glm() and lm()", {
   r <- gform(yb, d, x, fam = "binom", reps = 0)
   fb <- glm(yb ~ d + x, family = binomial)
   expect_equal(unname(r$coef), unname(coef(fb)), tolerance = 1e-8)
-  expect_identical(names(r$coef), c("(int)", "d", "age", "prior"))
+  expect_named(r$coef, c("(int)", "d", "age", "prior"))
   p1 <- mean(plogis(cbind(1, 1, x) %*% coef(fb)))
   p0 <- mean(plogis(cbind(1, 0, x) %*% coef(fb)))
   expect_equal(r$res$est, c(p1, p0, p1 - p0, p1 / p0), tolerance = 1e-8)
@@ -76,7 +77,8 @@ test_that("the bootstrap: draws from cunif(), refits, reproducible", {
   }, 0)
   expect_equal(r$res$se[3], sd(bt2), tolerance = 1e-8)
   z <- qnorm(0.975)
-  expect_equal(r$res$lo[3], r$res$est[3] - z * r$res$se[3])
+  expect_equal(r$res$lo[3], r$res$est[3] - z * r$res$se[3],
+      tolerance = testthat_tolerance())
   expect_identical(r, gform(y, d, x, reps = 30, seed = 5))
   # a sample with one arm empty is refused and counted, not fatal
   d2 <- c(1, rep(0, 39))

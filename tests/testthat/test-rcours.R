@@ -14,8 +14,8 @@ test_that("rcours: the worked example", {
   expect_true(r$tab$feasible)
   s <- rcours(c(prior = 4, prog = 0), c(prior = 0.3, prog = -0.8), b = -1,
               act = "prog", step = c(0, 1))
-  expect_equal(unname(s$delta[1, ]), c(0, 1))
-  expect_equal(s$tab$cost, 1)
+  expect_equal(unname(s$delta[1, ]), c(0, 1), tolerance = testthat_tolerance())
+  expect_equal(s$tab$cost, 1, tolerance = testthat_tolerance())
   expect_output(print(r), "rcours: 1 people, 1 flagged, 0 without recourse")
 })
 
@@ -55,7 +55,7 @@ test_that("rcours: whole steps against a brute-force search", {
     g <- as.matrix(expand.grid(sq(1), sq(2), sq(3)))
     ok <- s + g %*% w <= 1e-12
     if (s <= 0) {
-      expect_equal(r$tab$cost, 0)
+      expect_equal(r$tab$cost, 0, tolerance = testthat_tolerance())
     } else if (any(ok)) {
       expect_equal(r$tab$cost, min(abs(g[ok, , drop = FALSE]) %*% cc),
                    tolerance = 1e-12)

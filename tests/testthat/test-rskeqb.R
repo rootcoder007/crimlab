@@ -57,12 +57,12 @@ test_that("prior weights enter the base rates and the result", {
   g <- c("a", "a", "a", "b", "b", "b")
   w <- c(2, 1, 1, 1, 1, 2)
   # a: 2 / 4 = 0.5, b: 2 / 4 = 0.5 already equal: factors 1
-  expect_equal(eqbase(y, g, w = w)$w, w)
+  expect_equal(eqbase(y, g, w = w)$w, w, tolerance = testthat_tolerance())
   w <- c(1, 1, 2, 3, 1, 1)
   # a: 1 / 4, b: 4 / 5; pooled 5 / 9
   r <- eqbase(y, g, w = w)
   expect_equal(r$fac$base, c(0.25, 0.8))
-  expect_equal(r$target, 5 / 9)
+  expect_equal(r$target, 5 / 9, tolerance = testthat_tolerance())
   expect_equal(r$w, w * c((5 / 9) / 0.25, rep((4 / 9) / 0.75, 2),
                           rep((5 / 9) / 0.8, 2), (4 / 9) / 0.2),
                tolerance = 1e-14)
@@ -101,7 +101,7 @@ test_that("the before and after tables are those of fair()", {
 test_that("edge cases", {
   # one group: the pooled rate is its own, factors 1
   r <- eqbase(c(0, 1, 1, 0), rep("a", 4))
-  expect_equal(r$w, rep(1, 4))
+  expect_equal(r$w, rep(1, 4), tolerance = testthat_tolerance())
   # two cases in a group, one of each outcome
   r <- eqbase(c(0, 1, 0, 0, 0, 1), c("a", "a", "b", "b", "b", "b"))
   expect_equal(r$fac$base, c(0.5, 0.25))

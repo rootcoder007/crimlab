@@ -24,7 +24,7 @@ test_that("apcie: P0 b and P0 V P0 from an effect-coded Poisson glm", {
                control = glm.control(epsilon = 1e-12, maxit = 100))
   b <- g$coefficients
   al <- is.na(b)
-  expect_equal(sum(al), 1L)
+  expect_equal(sum(al), 1L, tolerance = testthat_tolerance())
   b[al] <- 0
   q <- ncol(X)
   V <- matrix(0, q, q)
@@ -32,7 +32,7 @@ test_that("apcie: P0 b and P0 V P0 from an effect-coded Poisson glm", {
   V[!al, !al] <- solve(crossprod(xr, xr * g$weights))
   B0 <- c(0, (1:(na - 1)) - (na + 1) / 2, -((1:(np - 1)) - (np + 1) / 2),
           (1:(nc - 1)) - (nc + 1) / 2)
-  expect_equal(max(abs(X %*% B0)), 0)
+  expect_equal(max(abs(X %*% B0)), 0, tolerance = testthat_tolerance())
   P <- diag(q) - tcrossprod(B0) / sum(B0^2)
   bi <- drop(P %*% b)
   Vi <- P %*% V %*% P
@@ -50,6 +50,7 @@ test_that("apcie: P0 b and P0 V P0 from an effect-coded Poisson glm", {
   expect_equal(r$coef$est, est, tolerance = 1e-7)
   expect_equal(r$coef$se, se, tolerance = 1e-7)
   expect_equal(r$coef$lo, est - qnorm(0.95) * se, tolerance = 1e-7)
-  expect_equal(unname(r$fit[["df"]]), na * np - (q - 1))
+  expect_equal(unname(r$fit[["df"]]), na * np - (q - 1),
+      tolerance = testthat_tolerance())
   expect_equal(unname(r$fit[["deviance"]]), g$deviance, tolerance = 1e-8)
 })

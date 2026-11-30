@@ -83,8 +83,8 @@ test_that("ncvst() gives the guide's rates, totals and percentages", {
   # the series of 7 counts 7; the victimisation abroad and the property
   # crime are left out
   expect_identical(e$nvic, c(11, 3, 1))
-  expect_equal(e$n, c(15, 12, 6))
-  expect_equal(e$df, rep(3, 3))
+  expect_equal(e$n, c(15, 12, 6), tolerance = testthat_tolerance())
+  expect_equal(e$df, rep(3, 3), tolerance = testthat_tolerance())
   expect_identical(e$ny, rep(3L, 3))
   # the same as ncvrt(by = ) where the rules coincide (one Year Group)
   n <- ncvrt(f$inc, p, by = "AREA", pool = 2017:2019, ygrp = c(2016, 2026))
@@ -141,7 +141,7 @@ test_that("ncvst() keeps the guide's strata where ncvrt() needs Year Groups", {
              ygrp = c(2016, 2018, 2026))
   n <- n[n$group != "(missing)", ]
   expect_equal(g$se, n$se, tolerance = 1e-13)
-  expect_equal(g$df, n$df)
+  expect_equal(g$df, n$df, tolerance = testthat_tolerance())
   expect_false(isTRUE(all.equal(g$se, a$se)))
 })
 
@@ -182,7 +182,7 @@ test_that("ncvst() flags small samples, high RSEs and outliers at the bounds", {
   expect_true(e(cvmax = cv * (1 - 1e-12))$hirse[[1L]])
   # section 2.6: the largest interview's share
   y <- hy(f)
-  ar <- f$pop$AREA %in% "A"
+  ar <- .naeq(f$pop$AREA, "A")
   expect_equal(e()$top[[1L]], 100 * max(y[ar]) / sum(y[ar]),
                tolerance = 1e-15)
   expect_identical(e()$top[[1L]], 100 * 11200 / 19100)
@@ -315,7 +315,7 @@ test_that("ncvst() tests areas against each other and periods over time", {
   expect_equal(r$diff[[1L]], 1000 * (a$r - b$r), tolerance = 1e-13)
   expect_equal(r$se[[1L]], se, tolerance = 1e-12)
   expect_equal(r$t[[1L]], r$diff[[1L]] / r$se[[1L]], tolerance = 1e-14)
-  expect_equal(r$df[[1L]], 3)
+  expect_equal(r$df[[1L]], 3, tolerance = testthat_tolerance())
   expect_equal(r$p[[1L]], 2 * pt(-abs(r$t[[1L]]), 3), tolerance = 1e-14)
   # the difference and its standard error are those of ncvdf()
   n <- ncvdf(f$inc, p, 2017:2019, 2017:2019, by = "AREA",

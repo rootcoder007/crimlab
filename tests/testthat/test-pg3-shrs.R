@@ -6,7 +6,7 @@ test_that("shrs() share and limits are Wilson's in percent", {
   z <- qnorm(0.975)
   lo <- (p + z^2 / 20 - z * sqrt(p * (1 - p) / 10 + z^2 / 400)) /
     (1 + z^2 / 10)
-  expect_equal(r$share, 100 * p)
+  expect_equal(r$share, 100 * p, tolerance = testthat_tolerance())
   expect_equal(r$lower, pmax(0, 100 * lo), tolerance = 1e-12)
-  expect_equal(r$lower[3], 0)
+  expect_equal(r$lower[3], 0, tolerance = testthat_tolerance())
 })

@@ -33,7 +33,8 @@ test_that("lckbox() sizes by largest remainder", {
   b <- lckbox(n = 103, hold = c(clus = 0, case = 0),
               parts = c(train = 0.4, imp = 0.4, test = 0.2), seed = 1)
   tab <- table(b$part)
-  expect_equal(as.vector(tab[c("train", "imp", "test")]), c(41, 41, 21))
+  expect_equal(as.vector(tab[c("train", "imp", "test")]), c(41, 41, 21),
+      tolerance = testthat_tolerance())
 })
 
 test_that("ldasrc() near-optimal set and least disparity", {

@@ -127,6 +127,7 @@ test_that("the forecasts are the help page's formulas", {
   expect_equal(lrprd(m, z)$pred, fz, tolerance = 1e-14)
   # poltr: the action of the leaf reached
   p <- poltr(d$x, d$yr, d$d, m1 = 0, m0 = 0, ps = 0.5)
+  expect_output(print(p))
   m <- p$mdl
   lf <- apply(z, 1L, function(r) {
     k <- 0L

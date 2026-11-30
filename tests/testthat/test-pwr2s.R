@@ -8,7 +8,8 @@ test_that("pwr2s reproduces Handbook Table 2.7", {
   expect_equal(round(r$power, c(2, 3, 3)), c(0.17, 0.058, 0.011))
   expect_equal(round(r$beta, 2), c(0.83, 0.94, 0.99))
   # sigma_d = 2.19e-5; rejection regions 4.29e-5, 5.65e-5, 7.21e-5
-  expect_equal(round(r$se, 7), rep(2.19e-5, 3))
+  expect_equal(round(r$se, 7), rep(2.19e-5, 3),
+      tolerance = testthat_tolerance())
   expect_equal(round(r$dcrit, 7), c(4.29e-5, 5.64e-5, 7.21e-5))
   # from the definition
   z <- stats::qnorm(1 - c(0.05, 0.01, 0.001) / 2)
@@ -31,15 +32,15 @@ test_that("pwr2s t test agrees with stats::power.t.test", {
 test_that("pwr2s solves the smallest sample size", {
   r <- pwr2s(1, 2, power = 0.9, test = "t")
   n <- stats::power.t.test(delta = 1, sd = 2, power = 0.9, strict = TRUE)$n
-  expect_equal(r$n1, ceiling(n))
+  expect_equal(r$n1, ceiling(n), tolerance = testthat_tolerance())
   expect_gte(r$power, 0.9)
   expect_lt(pwr2s(1, 2, r$n1 - 1, test = "t")$power, 0.9)
   # z: the closed form 2 (z_a + z_b)^2 sigma^2 / delta^2, rounded up
   z <- pwr2s(1, 2, power = 0.8, alt = "greater")
   nz <- 2 * (stats::qnorm(0.95) + stats::qnorm(0.8))^2 * 4
-  expect_equal(z$n1, ceiling(nz))
+  expect_equal(z$n1, ceiling(nz), tolerance = testthat_tolerance())
   q <- pwr2s(1, 2, power = 0.8, ratio = 2)
-  expect_equal(q$n2, ceiling(2 * q$n1))
+  expect_equal(q$n2, ceiling(2 * q$n1), tolerance = testthat_tolerance())
 })
 
 test_that("pwr2s one-sided and symmetric cases", {

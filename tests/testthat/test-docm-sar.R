@@ -10,7 +10,7 @@ test_that("optsqr() first search maximises the success of its help", {
     r <- optsqr(16, model = md, E = 2)
     expect_equal(r$factor, o$maximum, tolerance = 1e-6)
     expect_equal(r$pos, o$objective, tolerance = 1e-10)
-    expect_equal(r$side, 2 * r$factor * 2)
+    expect_equal(r$side, 2 * r$factor * 2, tolerance = testthat_tolerance())
     expect_equal(r$coverage, 4 / (2 * r$factor)^2, tolerance = 1e-12)
   }
   # a second search: the density inside the first square is scaled

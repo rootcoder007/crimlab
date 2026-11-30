@@ -51,7 +51,8 @@ test_that("the cut is the brute-force choice, for each rule", {
   expect_equal(as.matrix(p[, c("cut", "tp", "fp", "tn", "fn")]), b,
                ignore_attr = TRUE)
   expect_equal(p$loss, (b[, "fp"] + 3 * b[, "fn"]) / 400, tolerance = 1e-14)
-  expect_equal(p$fpfn, unname(b[, "fp"] / b[, "fn"]))
+  expect_equal(p$fpfn, unname(b[, "fp"] / b[, "fn"]),
+      tolerance = testthat_tolerance())
 })
 
 test_that("a hand example", {
@@ -63,15 +64,16 @@ test_that("a hand example", {
   r <- cstcut(s, y, ratio = 3)
   expect_identical(r$cut, 0.4)
   expect_equal(unlist(r$tab[1, c("n", "tp", "fp", "tn", "fn")]),
-               c(n = 10, tp = 3, fp = 3, tn = 3, fn = 1))
-  expect_equal(r$tab$fpfn, 3)
-  expect_equal(r$tab$fpt, 1)
-  expect_equal(r$tab$ppv, 1 / (1 + r$tab$fpt))
+               c(n = 10, tp = 3, fp = 3, tn = 3, fn = 1),
+                   tolerance = testthat_tolerance())
+  expect_equal(r$tab$fpfn, 3, tolerance = testthat_tolerance())
+  expect_equal(r$tab$fpt, 1, tolerance = testthat_tolerance())
+  expect_equal(r$tab$ppv, 1 / (1 + r$tab$fpt), tolerance = testthat_tolerance())
   expect_equal(r$tab$use, 0.6)
   expect_equal(r$tab$tpr, 0.75)
   expect_equal(r$tab$fpr, 0.5)
   expect_equal(r$tab$npv, 0.75)
-  expect_equal(r$tab$loss, (3 + 3 * 1) / 10)
+  expect_equal(r$tab$loss, (3 + 3 * 1) / 10, tolerance = testthat_tolerance())
   expect_equal(r$bayes, 0.25)
   expect_false(r$capped)
   # ratio 1 is met at cuts 0.5 (2:... ) and 0.6: the highest such cut
@@ -124,11 +126,11 @@ test_that("the table by group is at the one cut, as fair() gives it", {
   expect_equal(r$tab$npv[-1], f$met$npv, tolerance = 1e-12)
   expect_equal(r$tab$use[-1], f$met$ppos, tolerance = 1e-12)
   expect_equal(r$tab$fpfn[-1], f$cnt$fp / f$cnt$fn, tolerance = 1e-12)
-  expect_equal(r$tab$fp[1], sum(r$tab$fp[-1]))
+  expect_equal(r$tab$fp[1], sum(r$tab$fp[-1]), tolerance = testthat_tolerance())
   # the order of the cases does not matter
   o <- sample(400)
   r2 <- cstcut(ss[o], yy[o], ratio = 4, grp = gg[o])
-  expect_equal(r2$tab, r$tab)
+  expect_equal(r2$tab, r$tab, tolerance = testthat_tolerance())
   expect_identical(r2$cut, r$cut)
 })
 
@@ -138,7 +140,7 @@ test_that("the bootstrap repeats the choice in each resample", {
   r <- cstcut(ss, yy, ratio = 4, grp = gg, nboot = 60, seed = 5)
   expect_identical(.Random.seed, old)
   expect_equal(cstcut(ss, yy, ratio = 4, grp = gg, nboot = 60, seed = 5)$lo,
-               r$lo)
+               r$lo, tolerance = testthat_tolerance())
   # by hand: the same resamples, the brute-force choice on each
   set.seed(5L)
   bt <- vapply(1:60, function(b) {
@@ -152,7 +154,8 @@ test_that("the bootstrap repeats the choice in each resample", {
   }, numeric(5))
   q <- function(v) quantile(v, c(0.025, 0.975), names = FALSE)
   expect_equal(c(r$cutlo, r$cuthi),
-               quantile(bt[1, ], c(0.025, 0.975), names = FALSE, type = 1))
+               quantile(bt[1, ], c(0.025, 0.975), names = FALSE, type = 1),
+                   tolerance = testthat_tolerance())
   expect_equal(c(r$lo$use[1], r$hi$use[1]), q(bt[2, ]), tolerance = 1e-12)
   expect_equal(c(r$lo$tpr[1], r$hi$tpr[1]), q(bt[3, ]), tolerance = 1e-12)
   w <- q(bt[4, ])
@@ -171,8 +174,8 @@ test_that("edge cases", {
   y <- c(0, 0, 1, 0, 1, 1)
   r <- cstcut(s, y, ratio = 1)
   expect_identical(r$cut, 1)
-  expect_equal(nrow(r$path), 3L)
-  expect_equal(r$tab$fpfn, 1)
+  expect_equal(nrow(r$path), 3L, tolerance = testthat_tolerance())
+  expect_equal(r$tab$fpfn, 1, tolerance = testthat_tolerance())
   # constant score: flag all or none; neither has both errors
   expect_error(cstcut(rep(1, 4), c(0, 1, 0, 1), ratio = 2),
                "no cut leaves both false positives and false negatives")
@@ -189,7 +192,7 @@ test_that("edge cases", {
   r <- cstcut(c(1, 2, 3, 4), c(0, 1, 0, 1), cap = 0.5,
               grp = factor(c("b", "b", "b", "a"), c("b", "a")))
   expect_identical(r$tab$group, c("all", "b", "a"))
-  expect_equal(r$tab$n, c(4, 3, 1))
+  expect_equal(r$tab$n, c(4, 3, 1), tolerance = testthat_tolerance())
   expect_true(is.nan(r$tab$fpr[3]))
 })
 

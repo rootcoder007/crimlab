@@ -15,7 +15,7 @@ test_that("adhpmi: A_j and the interpolated start are the page's", {
   }, 0)
   r <- adhpmi(tp, dt = dt, ldt = 8, udt = 25, req = req)
   expect_equal(r$adh$adh, a, tolerance = 1e-14)
-  expect_equal(r$adh$before, seq_len(n) * dt)
+  expect_equal(r$adh$before, seq_len(n) * dt, tolerance = testthat_tolerance())
   expect_equal(r$start, h, tolerance = 1e-14)
   # by hand: g = 0 4 17 10 1 14, A_1 = 28 >= 10: h = 10 / 14
   expect_equal(r$start[1], 10 / 14, tolerance = 1e-15)
@@ -35,7 +35,7 @@ test_that("adhpmi: Euler steps on a rising curve give l_s + k dt slope", {
   expect_equal(r$prof$len, len, tolerance = 1e-12)
   q <- vapply(len, function(l) sum((l - c(2, 2.4))^2), 0)
   expect_equal(r$prof$crit, q, tolerance = 1e-12)
-  expect_equal(r$start, which.min(q) * 1)
+  expect_equal(r$start, which.min(q) * 1, tolerance = testthat_tolerance())
   # a temperature between columns: weights (T*_(k+1) - T) and (T - T*_k)
   r2 <- adhpmi(rep(15, 4), method = "curve", curv = cv, tc = c(10, 20),
                tg = tg, y = 2)

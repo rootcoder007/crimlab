@@ -40,7 +40,7 @@ test_that("linear kernel by hand and e1071", {
     # libsvm keeps its kernel cache in single precision (Qfloat): its rho
     # is good to about 1e-6 relative
     expect_equal(f$b, -m$rho, tolerance = 1e-5)
-    expect_equal(sort(f$sv), m$sv)
+    expect_equal(sort(f$sv), m$sv, tolerance = testthat_tolerance())
   }
 })
 

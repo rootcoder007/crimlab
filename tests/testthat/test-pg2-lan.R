@@ -48,6 +48,7 @@ test_that("enpath() with no penalty is least squares", {
   x <- matrix(rnorm(300), 100, 3)
   y <- drop(x %*% c(1, -1, 0.5)) + rnorm(100)
   e <- enpath(x, y, lambda = 0, tol = 1e-14, maxit = 1e5)
+  expect_error(drw(plot(e)), "no positive `lambda`")
   b <- stats::coef(stats::lm(y ~ x))
   expect_equal(unname(drop(e$beta)), unname(b[-1]), tolerance = 1e-6)
 })

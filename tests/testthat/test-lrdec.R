@@ -36,7 +36,7 @@ test_that("lrdec gives the minimum ratios of Table 5.4", {
 test_that("lrdec skips the inconclusive when it is never best", {
   r <- lrdec(c(0.5, 2), 0.5, alpha = 0.3, astar = 0.35)
   expect_true(is.na(r[["cut"]][["lo"]]))
-  expect_equal(r[["cut"]][["mid"]], 1 / 1.35)
+  expect_equal(r[["cut"]][["mid"]], 1 / 1.35, tolerance = testthat_tolerance())
   expect_identical(r[["tab"]][["dec"]], c("excl", "excl"))
   expect_identical(lrdec(Inf, 0.1)[["tab"]][["post"]], 1)
 })

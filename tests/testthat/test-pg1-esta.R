@@ -28,7 +28,7 @@ test_that("smlci: Wilson, Clopper-Pearson, AC, Jeffreys, Garwood, Byar", {
   expect_equal(pbinom(x - 1, n, r$hi) + 0.5 * dbinom(x, n, r$hi), 0.025,
                tolerance = 1e-10)
   r <- smlci(4, expo = 2e4, per = 1e5)
-  expect_equal(r$est, 4 / 2e4 * 1e5)
+  expect_equal(r$est, 4 / 2e4 * 1e5, tolerance = testthat_tolerance())
   expect_equal(c(r$lo, r$hi), qchisq(c(0.025, 0.975), c(8, 10)) / 2 /
                  2e4 * 1e5, tolerance = 1e-10)
   r <- smlci(4, method = "byar")
@@ -93,7 +93,7 @@ test_that("hjkipw: HT and Hajek means, effects and influence SEs", {
   pj <- a1 * (y - j1) - a0 * (y - j0)
   expect_equal(r$est, c(h1, h0, h1 - h0, j1, j0, j1 - j0),
                tolerance = 1e-12)
-  expect_equal(r$se[c(3, 6)], c(sqrt(sum(ph^2)), sqrt(sum(pj^2))) / n,
+  expect_equal(r$se[c(3, 6)], sqrt(c(sum(ph^2), sum(pj^2))) / n,
                tolerance = 1e-12)
   r <- hjkipw(y, d, ps = e, tgt = "att", trim = 0.01)
   n1 <- sum(d)
@@ -160,9 +160,9 @@ test_that("psmtch: k nearest on the logit and the Abadie-Imbens SE", {
   }
   expect_equal(r$res$est, tau, tolerance = 1e-12)
   expect_equal(r$res$se, sqrt(v) / length(tr), tolerance = 1e-12)
-  expect_equal(r$w[co], kw[co])
+  expect_equal(r$w[co], kw[co], tolerance = testthat_tolerance())
   rc <- psmtch(d, e, y, k = 1, calip = 0.01)
-  expect_equal(rc$width, 0.01 * sd(l))
+  expect_equal(rc$width, 0.01 * sd(l), tolerance = testthat_tolerance())
   expect_true(all(rc$pairs$dist <= rc$width))
 })
 
@@ -186,7 +186,7 @@ test_that("nbreg: the NB2 maximum, its expected-information SEs, LR", {
   X <- cbind(1, s)
   se <- sqrt(diag(solve(crossprod(X * (mu / (1 + r$alpha * mu)), X))))
   expect_equal(r$coef$se, unname(se), tolerance = 1e-8)
-  expect_equal(r$coef$irr, exp(b))
+  expect_equal(r$coef$irr, exp(b), tolerance = testthat_tolerance())
   lp <- sum(dpois(y, exp(log(tapply(y, s, mean))[s + 1]), log = TRUE))
   expect_equal(r$llpois, lp, tolerance = 1e-8)
   expect_equal(r$plr, 0.5 * pchisq(2 * (ll - lp), 1, lower.tail = FALSE),

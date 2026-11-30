@@ -91,7 +91,8 @@ test_that("clprep() pct, pop, the 99th-percentile cap and gent rule", {
   }
   el <- g$inc <= q7(g$inc, 0.5) & g$rent <= q7(g$rent, 0.5)
   gr <- el & g$colg >= q7(g$colg, 0.667) & g$rentg >= q7(g$rentg, 0.667)
-  want <- ifelse(gr, "gentrified", ifelse(el, "eligible", "ineligible"))
+  w0 <- ifelse(el, "eligible", "ineligible")
+  want <- ifelse(gr, "gentrified", w0)
   expect_identical(as.character(p$y), want)
 })
 

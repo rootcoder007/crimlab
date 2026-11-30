@@ -10,7 +10,7 @@ test_that("mtrbnd() bounds are the plug-in Manski-Pepper bounds", {
   lo <- 0
   hi <- 1
   bd <- function(as) {
-    t(sapply(1:3, function(t) {
+    t(vapply(1:3, function(t) {
       b <- sum(P[seq_len(t - 1)])
       a <- sum(P[-seq_len(t)])
       mb <- sum((m * P)[seq_len(t - 1)])
@@ -21,7 +21,7 @@ test_that("mtrbnd() bounds are the plug-in Manski-Pepper bounds", {
         mtr = c(mb + m[t] * P[t] + lo * a, hi * b + m[t] * P[t] + ma),
         mts = c(lo * b + m[t] * (P[t] + a), m[t] * (b + P[t]) + hi * a),
         both = c(mb + m[t] * (P[t] + a), m[t] * (b + P[t]) + ma))
-    }))
+    }, FUN.VALUE = numeric(2)))
   }
   for (as in c("none", "mtr", "mts", "both")) {
     r <- mtrbnd(y, z, assume = as, w = w)$bnd

@@ -6,6 +6,7 @@ test_that("snapln() distance, foot and position follow the help", {
   px <- c(3, 9, 12, 5)
   py <- c(2, 1, 4, -1)
   r <- snapln(px, py, seg = seg)
+  expect_output(print(r))
   foot <- function(p, a, b) {
     u <- min(1, max(0, sum((p - a) * (b - a)) / sum((b - a)^2)))
     q <- a + u * (b - a)
@@ -19,6 +20,6 @@ test_that("snapln() distance, foot and position follow the help", {
     expect_equal(r$pts$dist[i], min(d1[1], d2[1]), tolerance = 1e-12)
     expect_equal(r$pts$pos[i], c(d1[2], d2[2])[k], tolerance = 1e-12)
   }
-  expect_equal(r$cnt$len, c(10, 8))
-  expect_equal(r$cnt$rate, r$cnt$n / c(10, 8))
+  expect_equal(r$cnt$len, c(10, 8), tolerance = testthat_tolerance())
+  expect_equal(r$cnt$rate, r$cnt$n / c(10, 8), tolerance = testthat_tolerance())
 })

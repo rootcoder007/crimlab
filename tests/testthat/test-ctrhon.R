@@ -42,7 +42,8 @@ test_that("ctrhon: depth 1 against every cut by the definition", {
                tolerance = 1e-14)
   expect_equal(lv$lo, lv$est - qnorm(0.975) * lv$se, tolerance = 1e-14)
   expect_equal(f$crit, ctq(g, le, 10, 10), tolerance = 1e-12)
-  expect_equal(f$tau, ifelse(c(le, le), lv$est[1], lv$est[2]))
+  expect_equal(f$tau, ifelse(c(le, le), lv$est[1], lv$est[2]),
+      tolerance = testthat_tolerance())
   expect_identical(lv$nest, c(4L, 6L))
 })
 
@@ -95,7 +96,8 @@ test_that("ctrhon: a known split, inputs, predict, order", {
               minnode = 50)
   q <- ctrhon(x, score = g, split = f$split, depth = 2, minnode = 50)
   expect_equal(p$tree[c("col", "cut", "n", "nest")],
-               q$tree[c("col", "cut", "n", "nest")])
+               q$tree[c("col", "cut", "n", "nest")],
+                   tolerance = testthat_tolerance())
   expect_equal(p$tree$est, q$tree$est, tolerance = 1e-12)
   # depth 0 is one leaf; on noise the greedy search still splits, and
   # the honest leaf estimates stay centred on the truth, 0

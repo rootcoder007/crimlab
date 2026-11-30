@@ -1,5 +1,7 @@
 test_that("slwin forms the windows of HSM Table 4-18 and section 4.2.2", {
   r <- slwin(numeric(), 1.2, 2, win = 0.3, step = 0.1)
+  expect_output(print(r))
+  expect_no_error(drw(plot(r)))
   expect_equal(r$tab$lo, c(1.2, 1.3, 1.4, 1.5, 1.6, 1.7), tolerance = 1e-12)
   expect_equal(r$tab$hi, c(1.5, 1.6, 1.7, 1.8, 1.9, 2.0), tolerance = 1e-12)
   # peak searching on 0.47 miles: 0.1-mile windows, last 0.37-0.47; then
@@ -22,9 +24,9 @@ test_that("slwin computes the RSI mean of window 1d of HSM 4.4.2", {
   pos <- seq(1.55, 1.75, length.out = 11)
   r <- slwin(pos, 1.2, 2, win = 0.3, step = 0.1, w = cost)
   d <- r$tab[abs(r$tab$lo - 1.5) < 1e-12, ]
-  expect_equal(d$sum, 1635700)
-  expect_equal(round(d$mean, -2), 148700)
-  expect_equal(r$stat, "mean")
+  expect_equal(d$sum, 1635700, tolerance = testthat_tolerance())
+  expect_equal(round(d$mean, -2), 148700, tolerance = testthat_tolerance())
+  expect_identical(r$stat, "mean")
 })
 
 test_that("slwin EB measures follow their formulas", {
@@ -41,20 +43,20 @@ test_that("slwin EB measures follow their formulas", {
   ex <- e - p
   expect_equal(t$cv, ifelse(ex > 0, sqrt((1 - v) * e) / ex, NA),
                tolerance = 1e-12)
-  expect_equal(r$best, which.max(ex))
+  expect_equal(r$best, which.max(ex), tolerance = testthat_tolerance())
   rk <- slwin(x, 0, 1, win = 0.2, step = 0.1, spf = 5, k = 0.08,
               kper = TRUE)
   expect_equal(rk$tab$eb, t$eb, tolerance = 1e-12)
   # peak searching picks the largest excess among precise windows
   pk <- slwin(x, 0, 1, win = 0.1, meth = "peak", spf = 5, k = 0.4, cv = 0.9)
   ok <- pk$tab[pk$tab$ok, ]
-  expect_equal(pk$value, max(ok$excess))
+  expect_equal(pk$value, max(ok$excess), tolerance = testthat_tolerance())
 })
 
 test_that("slwin edge cases and refusals", {
   r <- slwin(c(0.01, 0.02), 0, 0.05, win = 0.1)
-  expect_equal(nrow(r$tab), 1L)
-  expect_equal(r$tab$n, 2)
+  expect_equal(nrow(r$tab), 1L, tolerance = testthat_tolerance())
+  expect_equal(r$tab$n, 2, tolerance = testthat_tolerance())
   expect_error(slwin(3, 0, 1), "between")
   expect_error(slwin(0.5, 1, 0), "after")
   expect_error(slwin(0.5, 0, 1, meth = "peak"), "needs `spf`")

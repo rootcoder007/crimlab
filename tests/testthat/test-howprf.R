@@ -5,14 +5,16 @@ test_that("hours of the week, exposure and means", {
   # three events on Monday 00:xx, one on Sunday 23:xx, over two weeks
   tt <- t0 + c(60, 120, 7 * 86400 + 30, 6 * 86400 + 23 * 3600 + 5)
   p <- howprf(tt)
+  expect_output(print(p))
   expect_identical(p$weeks, 2)
   expect_identical(p$tab$n[1], 3)
   expect_identical(p$tab$n[168], 1)
   expect_identical(p$tab$expo, rep(2L, 168))
   expect_equal(p$tab$mean[1], 1.5)
   expect_identical(p$tab$day[c(1, 168)], c("Mon", "Sun"))
-  expect_equal(p$tab$share[1], 3 / 4)
-  expect_equal(p$tab$ratio[1], 1.5 / (4 / 336))
+  expect_equal(p$tab$share[1], 3 / 4, tolerance = testthat_tolerance())
+  expect_equal(p$tab$ratio[1], 1.5 / (4 / 336),
+      tolerance = testthat_tolerance())
   # Garwood limits by the chi-square form
   expect_equal(p$tab$lo[1], qchisq(0.025, 6) / 2 / 2, tolerance = 1e-12)
   expect_equal(p$tab$hi[1], qchisq(0.975, 8) / 2 / 2, tolerance = 1e-12)
@@ -35,7 +37,7 @@ test_that("a window that is not whole weeks has unequal exposure", {
   p <- howprf(t0 + 3600, from = t0, to = t0 + 8 * 86400)
   expect_identical(p$tab$expo[1:24], rep(2L, 24))
   expect_identical(p$tab$expo[25:48], rep(1L, 24))
-  expect_equal(p$weeks, 8 / 7)
+  expect_equal(p$weeks, 8 / 7, tolerance = testthat_tolerance())
 })
 
 test_that("weights, missing times and refusals", {

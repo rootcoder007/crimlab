@@ -30,7 +30,7 @@ test_that("grvty: doubly constrained equals IPF and a Furness loop", {
   r <- grvty(g$o, g$d, g$cst, par = 0.5, tol = 1e-13)
   expect_true(r$conv)
   ds <- g$d * sum(g$o) / sum(g$d)
-  expect_equal(r$scale, sum(g$o) / sum(g$d))
+  expect_equal(r$scale, sum(g$o) / sum(g$d), tolerance = testthat_tolerance())
   expect_equal(r$orig, g$o, tolerance = 1e-10)
   expect_equal(r$dest, ds, tolerance = 1e-10)
   ip <- loglin(outer(g$o, ds) / sum(g$o), list(1, 2), start = f,
@@ -60,11 +60,11 @@ test_that("grvty: zero rows, no convergence, refusals", {
   o <- g$o
   o[2] <- 0
   r <- grvty(o, g$d, g$cst, par = 0.5)
-  expect_equal(sum(r$trips[2, ]), 0)
+  expect_equal(sum(r$trips[2, ]), 0, tolerance = testthat_tolerance())
   expect_warning(w <- grvty(g$o, g$d, g$cst, par = 0.5, maxit = 1,
                             tol = 1e-15), "did not converge")
   expect_false(w$conv)
-  expect_equal(w$iter, 1)
+  expect_equal(w$iter, 1, tolerance = testthat_tolerance())
   f <- diag(5)
   expect_error(grvty(g$o, c(0, 30, 20, 10, 40), imp = f), "origin 1")
   expect_error(grvty(-g$o, g$d, g$cst, par = 1), "from 0")

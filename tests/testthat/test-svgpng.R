@@ -62,16 +62,16 @@ test_that("edge coverage is the area inside, to 1/16 across rows", {
   # the 1/32 of the 16 sub-scanlines and the rounding to 8 bits
   d <- grey(doc('<path d="M0 0L1 1L0 1Z"/>'))
   expect_lt(abs(d[1, 1] - 0.5), 1 / 32 + 1 / 255)
-  expect_equal(d[1, 2], 1)
+  expect_equal(d[1, 2], 1, tolerance = testthat_tolerance())
 })
 
 test_that("even-odd and non-zero rules differ on a ring", {
   ring <- "M1 1H9V9H1Z M3 3H7V7H3Z"
   nz <- grey(doc(paste0('<path d="', ring, '"/>')))
   eo <- grey(doc(paste0('<path d="', ring, '" fill-rule="evenodd"/>')))
-  expect_equal(nz[5, 5], 0)
-  expect_equal(eo[5, 5], 1)
-  expect_equal(eo[2, 2], 0)
+  expect_equal(nz[5, 5], 0, tolerance = testthat_tolerance())
+  expect_equal(eo[5, 5], 1, tolerance = testthat_tolerance())
+  expect_equal(eo[2, 2], 0, tolerance = testthat_tolerance())
 })
 
 test_that("text is drawn at its anchor, rotated when asked", {
@@ -101,14 +101,14 @@ test_that("text is drawn at its anchor, rotated when asked", {
 test_that("dashes leave gaps, clip paths cut, opacity mixes", {
   g <- grey(doc(paste0('<path d="M0 5.5H40" stroke="#000000"',
     ' stroke-width="1" stroke-dasharray="4 4"/>'), 40, 10))
-  expect_equal(g[6, 1:4], rep(0, 4))
-  expect_equal(g[6, 5:8], rep(1, 4))
-  expect_equal(g[6, 9:12], rep(0, 4))
+  expect_equal(g[6, 1:4], rep(0, 4), tolerance = testthat_tolerance())
+  expect_equal(g[6, 5:8], rep(1, 4), tolerance = testthat_tolerance())
+  expect_equal(g[6, 9:12], rep(0, 4), tolerance = testthat_tolerance())
   c <- grey(doc(paste0('<clipPath id="k"><rect x="0" y="0" width="5"',
     ' height="10"/></clipPath><g clip-path="url(#k)"><rect width="10"',
     ' height="10"/></g>')))
-  expect_equal(c[5, 1:5], rep(0, 5))
-  expect_equal(c[5, 6:10], rep(1, 5))
+  expect_equal(c[5, 1:5], rep(0, 5), tolerance = testthat_tolerance())
+  expect_equal(c[5, 6:10], rep(1, 5), tolerance = testthat_tolerance())
   o <- grey(doc('<rect width="10" height="10" fill-opacity="0.5"/>'))
   expect_equal(o[5, 5], 127 / 255, tolerance = 1e-12)
 })
@@ -172,7 +172,7 @@ test_that("every covered code point has its own glyph in the em box", {
     for (u in fcov) {
       g <- txt(hx(u), bold = b)
       ink <- which(g < 0.9, arr.ind = TRUE)
-      expect_true(nrow(ink) > 0, label = sprintf("U+%04X ink", u))
+      expect_gt(nrow(ink), 0, label = sprintf("U+%04X ink", u))
       expect_false(identical(g, box), label = sprintf("U+%04X box", u))
       # rows: cap accents reach 14.5 units over the baseline, tails 3.6
       expect_true(all(ink[, 1] >= 20 - 15 & ink[, 1] <= 20 + 4),
@@ -253,7 +253,7 @@ test_that("ill-formed UTF-8 draws one box per maximal bad part", {
     list(c(0xED, 0xA0, 0x80), 3),       # a surrogate
     list(c(0xF4, 0x90, 0x80, 0x80), 4), # over 10FFFF
     list(c(0xF5, 0x80), 2),             # F5 never starts
-    list(c(0x80), 1),                   # stray continuation
+    list(0x80, 1),                   # stray continuation
     list(c(0xE2, 0x82), 1),             # truncated tail
     list(c(0xF0, 0x9F, 0x98), 1),       # truncated tail
     list(c(0xE2, 0x82, 0x41), 1))       # tail cut by an ASCII byte
@@ -286,14 +286,18 @@ test_that("<style> rules: names, classes, order, and what is left out", {
   white <- matrix(1, 10, 10)
   expect_equal(sty(".a{fill:#000}", r), want, tolerance = 0)
   expect_equal(sty(".b{fill:#000}", r), want, tolerance = 0)
-  expect_equal(sty(".c{fill:#000}", r), sty("", r))  # no class c: black
+  expect_equal(sty(".c{fill:#000}", r), sty("", r),
+      tolerance = testthat_tolerance())  # no class c: black
   # the class over the element name over "*", whatever their order;
   # style="" over the class; the class over the attribute
   expect_equal(sty(".a{fill:none} rect{fill:#000} *{fill:#000}", r), white,
                tolerance = 0)
-  expect_equal(sty(".a{fill:none}", sub("/>", ' style="fill:#000"/>', r)),
+  expect_equal(sty(".a{fill:none}",
+                   sub("/>", ' style="fill:#000"/>', r, fixed = TRUE)),
                want, tolerance = 0)
-  expect_equal(sty(".a{fill:none}", sub("/>", ' fill="#000"/>', r)), white,
+  expect_equal(sty(".a{fill:none}",
+                   sub("/>", ' fill="#000"/>', r, fixed = TRUE)),
+               white,
                tolerance = 0)
   # selector lists, comments, CDATA, !important
   expect_equal(sty("<![CDATA[/* x */ p, .a {fill:#000 !important}]]>", r),
@@ -313,4 +317,40 @@ test_that("<style> rules: names, classes, order, and what is left out", {
     expect_identical(dim(sty(css, r)), c(10L, 10L))
   }
   expect_identical(dim(grey(doc("<style>.a{fill:none}"))), c(10L, 10L))
+})
+
+test_that("equivalent spellings of one drawing give the same pixels", {
+  same <- function(a, b, w = 20) {
+    expect_identical(grey(doc(a, w, w)), grey(doc(b, w, w)), label = a)
+  }
+  # numbers with exponents and signs
+  same("<rect x=\"2e0\" y=\"+2\" width=\"0.1e2\" height=\"1E1\"/>",
+       "<rect x=\"2\" y=\"2\" width=\"10\" height=\"10\"/>")
+  # a line, a polyline and a polygon as their paths
+  same("<line x1=\"2\" y1=\"3\" x2=\"17\" y2=\"15\" stroke=\"#000\"/>",
+       "<path d=\"M2 3L17 15\" stroke=\"#000\"/>")
+  same("<polyline points=\"2,3 17,15 4,16\" fill=\"none\" stroke=\"red\"/>",
+       "<path d=\"M2 3L17 15L4 16\" fill=\"none\" stroke=\"red\"/>")
+  same("<polygon points=\"2,3 17,15 4,16\"/>", "<path d=\"M2 3 17 15 4 16Z\"/>")
+  # a scale as a matrix, and a one-number scale
+  r5 <- "<rect width=\"5\" height=\"5\"/>"
+  same(paste0("<g transform=\"matrix(2 0 0 2 0 0)\">", r5, "</g>"),
+       paste0("<g transform=\"scale(2)\">", r5, "</g>"))
+  # opacities multiply; dash offset and miter limit are read
+  same("<rect width=\"10\" height=\"10\" fill-opacity=\".5\" opacity=\".5\"/>",
+       "<rect width=\"10\" height=\"10\" fill-opacity=\"0.25\"/>")
+  same(paste0("<path d=\"M2 10H18\" stroke=\"#000\" stroke-width=\"2\" ",
+              "stroke-dasharray=\"4 2\" stroke-dashoffset=\"0\" ",
+              "stroke-miterlimit=\"10\" stroke-opacity=\"1\"/>"),
+       paste0("<path d=\"M2 10H18\" stroke=\"#000\" stroke-width=\"2\" ",
+              "stroke-dasharray=\"4 2\"/>"))
+  # comments, processing instructions, CDATA and entities in text
+  same("<!-- a note --><?pi x?><text x=\"2\" y=\"15\"><![CDATA[a<b]]></text>",
+       "<text x=\"2\" y=\"15\">a&lt;b</text>", w = 40)
+  same("<text x=\"2\" y=\"15\">&amp;&quot;&apos;&gt;</text>",
+       "<text x=\"2\" y=\"15\">&#38;&#34;&#39;&#62;</text>", w = 40)
+  same("<text x=\"2\" y=\"15\">a  \n b</text>",
+       "<text x=\"2\" y=\"15\">a b</text>", w = 40)
+  # an unknown element is skipped whole, with its children
+  same("<foo><rect width=\"9\" height=\"9\"/></foo>", "")
 })

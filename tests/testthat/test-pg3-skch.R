@@ -16,9 +16,9 @@ test_that("smrymrg() is the moments of the pooled data", {
 
 test_that("rsvidx() keeps k sorted positions; dstncnt() is the estimator", {
   i <- rsvidx(100, 7, seed = 3)
-  expect_equal(length(i), 7)
+  expect_length(i, 7)
   expect_false(is.unsorted(i))
-  expect_equal(rsvidx(5, 9), 1:5)
+  expect_equal(rsvidx(5, 9), 1:5, tolerance = testthat_tolerance())
   r <- dstnskch(1:50000, p = 6)
   m <- 64
   e <- 0.709 * m^2 / sum(2^-r)

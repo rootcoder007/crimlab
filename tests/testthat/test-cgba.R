@@ -36,8 +36,8 @@ test_that("cgba reproduces the HSM 9.11 sample problem", {
   expect_equal(round(r$sw, 2), 17.78)
   expect_equal(round(r$or, 3), 1.391)
   expect_equal(round(r$eff, 1), -39.1)
-  expect_true(abs(r$z) < 1.7)
-  expect_equal(r$used, 10L)
+  expect_lt(abs(r$z), 1.7)
+  expect_equal(r$used, 10L, tolerance = testthat_tolerance())
   expect_true(all(is.na(t$or[8:10])))
 })
 
@@ -46,6 +46,8 @@ test_that("cgba follows its formulas literally", {
   cm <- data.frame(xb = c(20, 8, 5), xa = c(9, 2, 3), pb = c(10, 4, 3),
                    pa = c(4, 2, 1))
   r <- cgba(tr, cm, yrs = c(3, 1, 4, 2))
+  expect_output(print(r))
+  expect_no_error(drw(plot(r)))
   cb <- ca <- numeric(2)
   for (i in 1:2) {
     cb[i] <- sum(cm$xb * tr$pb[i] / cm$pb * 3 / 4)

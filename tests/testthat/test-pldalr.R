@@ -1,5 +1,7 @@
 test_that("pldalr reproduces the chapter's example (eq. 20.16): LR 2.4", {
   p <- pldalr(-1, -1.5, par = list(mu = 0, sw = 0.25, sb = 1))
+  expect_output(print(p))
+  expect_no_error(drw(plot(p)))
   expect_equal(round(p$lr, 1), 2.4)
   # by hand: bivariate normal with variances 1.25 and covariance 1
   S <- matrix(c(1.25, 1, 1, 1.25), 2)

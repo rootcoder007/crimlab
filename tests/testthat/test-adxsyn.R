@@ -89,7 +89,8 @@ test_that("synthetic AUDIT and AUDIT-C agree with the WHO manual scorer", {
   expect_identical(got$cpos, exp$cpos)
   g3 <- auditc(a[, 1:3], sex = sx_a)
   expect_identical(g3$auditc, exp$auditc)
-  expect_true(all(is.na(g3$total)) && all(is.na(g3$zone)))
+  expect_true(all(is.na(g3$total)))
+  expect_true(all(is.na(g3$zone)))
 })
 
 test_that("AUDIT items skipped by the questionnaire must be entered as 0", {
@@ -160,7 +161,8 @@ cu <- rbind(
 ) # 11, 12
 ref_cudit <- function(m) {
   tot <- rowSums(m)
-  lev <- ifelse(tot >= 12, "disorder", ifelse(tot >= 8, "hazardous", "low"))
+  lo <- ifelse(tot >= 8, "hazardous", "low")
+  lev <- ifelse(tot >= 12, "disorder", lo)
   data.frame(total = as.numeric(tot), level = lev, stringsAsFactors = FALSE)
 }
 
@@ -238,15 +240,17 @@ lab <- expand.grid(
   stringsAsFactors = FALSE
 )
 ref_assist <- function(lab) {
-  tot <- rowSums(sapply(names(card), function(q) card[[q]][lab[[q]]]))
-  lev <- ifelse(tot >= 27, "high", ifelse(tot >= 4, "moderate", "low"))
+  tot <- rowSums(vapply(names(card), function(q) card[[q]][lab[[q]]],
+      FUN.VALUE = numeric(length(lab[[1]]))))
+  lo <- ifelse(tot >= 4, "moderate", "low")
+  lev <- ifelse(tot >= 27, "high", lo)
   data.frame(total = unname(tot), level = unname(lev), stringsAsFactors = FALSE)
 }
 # crimlab codes: frequency items 0-4 in the order above; the last two
 # 0 never, 1 yes not in the past 3 months, 2 yes in the past 3 months
 codes <- cbind(
-  sapply(lab[1:4], match, table = freq),
-  sapply(lab[5:6], match, table = ever)
+  vapply(lab[1:4], match, table = freq, FUN.VALUE = integer(length(lab[[1]]))),
+  vapply(lab[5:6], match, table = ever, FUN.VALUE = integer(length(lab[[1]])))
 ) -
   1
 
@@ -331,15 +335,17 @@ test_that("ebac with height uses each person's Seidl factor", {
   expect_equal(
     ebac(4, w, 1, sex = rep("male", 3), height = h),
     hand(rm)
-  )
+  , tolerance = testthat_tolerance())
   expect_equal(
     ebac(4, w, 1, sex = rep("female", 3), height = h),
     hand(rf)
-  )
+  , tolerance = testthat_tolerance())
   # one sex for all rows must give the same (fails on cl010 e7715bfc:
   # R/adx.R .adxr() ifelse() takes the length of `sex`)
-  expect_equal(ebac(4, w, 1, sex = "male", height = h), hand(rm))
-  expect_equal(ebac(4, w, 1, sex = "female", height = h), hand(rf))
+  expect_equal(ebac(4, w, 1, sex = "male", height = h), hand(rm),
+      tolerance = testthat_tolerance())
+  expect_equal(ebac(4, w, 1, sex = "female", height = h), hand(rf),
+      tolerance = testthat_tolerance())
 })
 
 test_that("ebac reproduces the CPADS ebac_tot construction", {
@@ -357,16 +363,18 @@ test_that("ebac reproduces the CPADS ebac_tot construction", {
       grams = 13.6
     ),
     cp
-  )
+  , tolerance = testthat_tolerance())
 })
 
 # ---- standard drinks ------------------------------------------------------
 test_that("stddrk agrees with the national definitions", {
-  expect_equal(stddrk(17.05, 100), 17.05 * 0.789 / 13.45) # Canada: 17.05 mL
+  expect_equal(stddrk(17.05, 100), 17.05 * 0.789 / 13.45,
+      tolerance = testthat_tolerance()) # Canada: 17.05 mL
   expect_equal(stddrk(341, 5), 1, tolerance = 2e-4) # 341 mL beer at 5%
-  expect_equal(stddrk(10, 100, std = "uk"), 10 * 0.789 / 8) # UK unit 8 g
+  expect_equal(stddrk(10, 100, std = "uk"), 10 * 0.789 / 8,
+      tolerance = testthat_tolerance()) # UK unit 8 g
   expect_equal(
     stddrk(0.6 * 29.5735, 100, std = "us"),
     0.6 * 29.5735 * 0.789 / 14
-  )
+  , tolerance = testthat_tolerance())
 })

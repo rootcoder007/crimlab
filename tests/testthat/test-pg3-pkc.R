@@ -26,9 +26,11 @@ test_that("pkconc() is the superposed Bateman function of its help", {
 test_that("psydose() conversions are those of its help", {
   r <- psydose(weight = 150, dose = 25, mush = 2, unit = "lb")
   w <- 150 * 0.45359237
-  expect_equal(r$conv$perkg, 25 / w)
+  expect_equal(r$conv$perkg, 25 / w, tolerance = testthat_tolerance())
   b <- r$tab$basis
   f <- c(fixed = 1, "per kg" = w, "per 70 kg" = w / 70)[b]
-  expect_equal(r$tab$atwt, r$tab$dose * unname(f))
-  expect_equal(c(r$mush$lo, r$mush$hi), c(2, 40))
+  expect_equal(r$tab$atwt, r$tab$dose * unname(f),
+      tolerance = testthat_tolerance())
+  expect_equal(c(r$mush$lo, r$mush$hi), c(2, 40),
+      tolerance = testthat_tolerance())
 })

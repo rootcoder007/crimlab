@@ -50,7 +50,7 @@ test_that("grfsim: ordinary kriging weights sum to one", {
   expect_equal(r$pred, as.vector(t(W[1:12, ]) %*% s$v), tolerance = 1e-10)
   expect_equal(r$var, 0.32 - colSums(W[1:12, ] * K[1:12, 13:15]) - W[13, ],
                tolerance = 1e-10)
-  expect_equal(dim(r$sim), c(3L, 2L))
+  expect_equal(dim(r$sim), c(3L, 2L), tolerance = testthat_tolerance())
 })
 
 test_that("grfsim: without nugget a target at a datum reproduces it", {
@@ -58,7 +58,7 @@ test_that("grfsim: without nugget a target at a datum reproduces it", {
   s$vg$nugget <- 0
   s$vg$model <- "exponential"
   r <- grfsim(s$p, v = s$v, at = rbind(c(0.3, 0.3)), vgm = s$vg, nsim = 2)
-  expect_equal(dim(r$sim), c(1L, 2L))
+  expect_equal(dim(r$sim), c(1L, 2L), tolerance = testthat_tolerance())
   expect_error(grfsim(s$p, v = s$v, at = s$p[1:2, ], vgm = s$vg),
                "nugget")
 })

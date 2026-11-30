@@ -2,12 +2,12 @@ test_that("the FFT kernel agrees with R's fft", {
   set.seed(3)
   for (n in c(1L, 2L, 8L, 64L, 1024L)) {
     z <- complex(real = rnorm(n), imaginary = rnorm(n))
-    f <- .Call(crimlab:::C_clab_r_fft, z, FALSE)
+    f <- .Call(C_clab_r_fft, z, FALSE)
     expect_equal(f, stats::fft(z), tolerance = 1e-12)
-    g <- .Call(crimlab:::C_clab_r_fft, z, TRUE)
+    g <- .Call(C_clab_r_fft, z, TRUE)
     expect_equal(g, stats::fft(z, inverse = TRUE), tolerance = 1e-12)
   }
-  expect_error(.Call(crimlab:::C_clab_r_fft, complex(6), FALSE),
+  expect_error(.Call(C_clab_r_fft, complex(6), FALSE),
                "power of 2")
 })
 
@@ -26,11 +26,12 @@ test_that("spgrm is the windowed periodogram computed in plain R", {
     seg <- y[(f - 1) * H + seq_len(L)]
     Mod(stats::fft(c(w * seg, rep(0, K - L))))^2
   }, numeric(K)))[, 1:(K / 2 + 1)]
-  expect_equal(dim(s$P), c(nf, K / 2 + 1))
+  expect_equal(dim(s$P), c(nf, K / 2 + 1), tolerance = testthat_tolerance())
   expect_equal(s$P, P, tolerance = 1e-10)
   expect_equal(s$win, w, tolerance = 1e-15)
-  expect_equal(s$freq, (0:128) * rate / K)
-  expect_equal(s$time, ((0:(nf - 1)) * H + (L - 1) / 2) / rate)
+  expect_equal(s$freq, (0:128) * rate / K, tolerance = testthat_tolerance())
+  expect_equal(s$time, ((0:(nf - 1)) * H + (L - 1) / 2) / rate,
+      tolerance = testthat_tolerance())
 })
 
 test_that("a sum of sinusoids peaks at its frequencies", {
@@ -49,7 +50,9 @@ test_that("spgrm takes a wavrd result and refuses bad framing", {
   f <- wp7wav(round(1000 * sin(1:400)), rate = 8000)
   on.exit(unlink(f))
   w <- wavrd(f)
-  expect_equal(spgrm(w)$P, spgrm(w$x, 8000)$P)
+  expect_output(print(w))
+  expect_no_error(drw(plot(w)))
+  expect_equal(spgrm(w)$P, spgrm(w$x, 8000)$P, tolerance = testthat_tolerance())
   expect_output(print(spgrm(w)), "Spectrogram: 4 frames")
   expect_error(spgrm(1:10, 8000), "shorter than one frame")
   expect_error(spgrm(c(1, NA, 3), 1), "finite")

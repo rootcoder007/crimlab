@@ -28,7 +28,7 @@ test_that("sgbst: stumps by hand", {
   # values -1.2 / 0.48 and 1.2 / 0.72 (Newton), times 0.1
   x <- cbind(x = 1:5)
   f <- sgbst(x, c(0, 0, 1, 1, 1), ntree = 2, bag = 1, minnode = 1)
-  expect_equal(f$f0, log(1.5))
+  expect_equal(f$f0, log(1.5), tolerance = testthat_tolerance())
   near(predict(f, x, "link", ntree = 1),
        log(1.5) + 0.1 * c(-2.5, -2.5, 5 / 3, 5 / 3, 5 / 3), 1e-12)
   near(f$fit, c(-0.0613550, -0.0613550, 0.7285639, 0.7285639, 0.7285639),
@@ -41,10 +41,10 @@ test_that("sgbst: stumps by hand", {
   x <- cbind(x = 1:4)
   y <- c(1, 2, 3, 10)
   f <- sgbst(x, y, "gaussian", ntree = 1, shr = 1, bag = 1, minnode = 1)
-  expect_equal(f$f0, 4)
-  expect_equal(f$fit, c(2, 2, 2, 10))
+  expect_equal(f$f0, 4, tolerance = testthat_tolerance())
+  expect_equal(f$fit, c(2, 2, 2, 10), tolerance = testthat_tolerance())
   expect_equal(f$mdl$cut[1], 3.5)
-  expect_equal(f$infl, c(x = 100))
+  expect_equal(f$infl, c(x = 100), tolerance = testthat_tolerance())
   # laplace: F_0 the median 2.5; signs -1, -1, 1, 1 cut after x = 2; the
   # leaf medians of y - F_0, (-1.5, -0.5) and (0.5, 7.5): -1 and 4
   f <- sgbst(x, y, "laplace", ntree = 1, shr = 1, bag = 1, minnode = 1)
@@ -53,13 +53,14 @@ test_that("sgbst: stumps by hand", {
   # quantile at 0.25: the least y with more than a quarter of the weight
   # at or below it is 2; with weights 2, 1, 1, 1 it is 1
   f <- sgbst(x, y, "quantile", alpha = 0.25, ntree = 1, bag = 1, minnode = 1)
-  expect_equal(f$f0, 2)
+  expect_equal(f$f0, 2, tolerance = testthat_tolerance())
   expect_equal(sgbst(x, y, "quantile", alpha = 0.25, w = c(2, 1, 1, 1),
-                     ntree = 1, bag = 1, minnode = 1)$f0, 1)
+                     ntree = 1, bag = 1, minnode = 1)$f0, 1,
+                         tolerance = testthat_tolerance())
   # poisson: F_0 = log(mean y); a leaf without counts gets -19
   f <- sgbst(x, c(0, 0, 3, 5), "poisson", ntree = 1, shr = 1, bag = 1,
              minnode = 1)
-  expect_equal(f$f0, log(2))
+  expect_equal(f$f0, log(2), tolerance = testthat_tolerance())
   near(f$fit, c(log(2) - 19, log(2) - 19, log(4), log(4)), 1e-12)
   near(f$pred, exp(f$fit), 1e-15)
   # adaboost: F_0 = log(3/2) / 2, leaf values sum w r / sum w exp(-sF)
@@ -67,7 +68,7 @@ test_that("sgbst: stumps by hand", {
   f <- sgbst(x, c(0, 0, 1, 1, 1), "adaboost", ntree = 1, shr = 1, bag = 1,
              minnode = 1)
   f0 <- log(1.5) / 2
-  expect_equal(f$f0, f0)
+  expect_equal(f$f0, f0, tolerance = testthat_tolerance())
   near(f$fit, f0 + c(-1, -1, 1, 1, 1), 1e-12)
   near(f$pred, plogis(2 * f$fit), 1e-15)
 })
@@ -81,11 +82,14 @@ test_that("sgbst: the training loss, weights and bags from definitions", {
                bag = 0.7, minnode = 4, seed = 3)
     for (m in c(1, 7, 15)) {
       fm <- predict(f, d$x, "link", ntree = m)
-      expect_equal(f$dev[m], sum(d$w * lfn(fam, y, fm, 0.3)) / sum(d$w))
+      expect_equal(f$dev[m], sum(d$w * lfn(fam, y, fm, 0.3)) / sum(d$w),
+          tolerance = testthat_tolerance())
     }
-    expect_equal(predict(f, d$x, "link", ntree = 0), rep(f$f0, 200))
-    expect_equal(predict(f, d$x, "link"), f$fit)
-    expect_equal(sum(f$infl), 100)
+    expect_equal(predict(f, d$x, "link", ntree = 0), rep(f$f0, 200),
+        tolerance = testthat_tolerance())
+    expect_equal(predict(f, d$x, "link"), f$fit,
+        tolerance = testthat_tolerance())
+    expect_equal(sum(f$infl), 100, tolerance = testthat_tolerance())
   }
   # whole weights are copies of rows (all rows in every bag)
   y <- d$yg[1:60]

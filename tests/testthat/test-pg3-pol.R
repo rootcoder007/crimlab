@@ -18,16 +18,17 @@ test_that("clrsmp() rate and mix effects are Kitagawa's", {
   expect_equal(r$parts$rateeff, re, tolerance = 1e-14)
   expect_equal(r$parts$mixeff, me, tolerance = 1e-14)
   expect_equal(unname(r$total["change"]), Rb - Ra, tolerance = 1e-14)
-  expect_equal(unname(r$total["simpson"]), 2)
+  expect_equal(unname(r$total["simpson"]), 2, tolerance = testthat_tolerance())
 })
 
 test_that("expbnd() and misrd() are their closed forms", {
   e <- expbnd(y = c(a = 100, b = 300), m = c(1000, 1500), gamma = 1.5)
   rho <- (300 / 1500) / (100 / 1000)
-  expect_equal(e$rlo[2], rho / 1.5^2)
-  expect_equal(e$rhi[2], rho * 1.5^2)
-  expect_equal(e$lo, c(100, 300) / (1.5 * c(1000, 1500)))
-  expect_equal(e$sign[2], 0)
+  expect_equal(e$rlo[2], rho / 1.5^2, tolerance = testthat_tolerance())
+  expect_equal(e$rhi[2], rho * 1.5^2, tolerance = testthat_tolerance())
+  expect_equal(e$lo, c(100, 300) / (1.5 * c(1000, 1500)),
+      tolerance = testthat_tolerance())
+  expect_equal(e$sign[2], 0, tolerance = testthat_tolerance())
   r1 <- 0.3
   r0 <- 0.1
   p <- 0.4
@@ -52,11 +53,14 @@ test_that("rtmhs() statistics are the weighted means of its help", {
   dl <- x2 - x1
   s1 <- x1 > cc
   s2 <- x2 > cc
-  expect_equal(unname(r["change"]), sum(w[s1] * dl[s1]) / sum(w[s1]))
+  expect_equal(unname(r["change"]), sum(w[s1] * dl[s1]) / sum(w[s1]),
+      tolerance = testthat_tolerance())
   expect_equal(unname(r["sym"]), (sum(w[s1] * dl[s1]) - sum(w[s2] * dl[s2])) /
-                 (sum(w[s1]) + sum(w[s2])))
-  expect_equal(unname(r["mirror"]), sum(w[s2] * -dl[s2]) / sum(w[s2]))
-  expect_equal(unname(r["nsel"]), sum(w[s1]))
+                 (sum(w[s1]) + sum(w[s2])), tolerance = testthat_tolerance())
+  expect_equal(unname(r["mirror"]), sum(w[s2] * -dl[s2]) / sum(w[s2]),
+      tolerance = testthat_tolerance())
+  expect_equal(unname(r["nsel"]), sum(w[s1]), tolerance = testthat_tolerance())
   lo <- x1 < cc
-  expect_equal(unname(r["low"]), sum(w[lo] * dl[lo]) / sum(w[lo]))
+  expect_equal(unname(r["low"]), sum(w[lo] * dl[lo]) / sum(w[lo]),
+      tolerance = testthat_tolerance())
 })

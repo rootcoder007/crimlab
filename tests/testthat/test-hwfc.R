@@ -9,6 +9,7 @@ mk <- function(seed, n = 24 * 6, f = 24) {
 test_that("additive: recursion, coefficients and intervals as stats", {
   y <- mk(1)
   r <- hwfc(y, 24, h = 30, alpha = 0.4, beta = 0.05, gamma = 0.3)
+  expect_output(print(r))
   s <- stats::HoltWinters(ts(y, frequency = 24), alpha = 0.4, beta = 0.05,
                           gamma = 0.3)
   expect_equal(r$sse, s$SSE, tolerance = 1e-10)

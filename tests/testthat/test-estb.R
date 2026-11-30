@@ -313,9 +313,9 @@ test_that("jdgdsp(q = ) gives the leniency groups of cntrct()", {
     o <- names(rr)[order(-rr, names(rr), method = "radix")]
     e <- stats::setNames(ceiling(3 * seq_along(o) / 6 - 1e-9), o)
     g <- r$lgrp[r$lgrp$strata == cc, ]
-    expect_equal(g$len, unname(e[g$judge]))
+    expect_equal(g$len, unname(e[g$judge]), tolerance = testthat_tolerance())
     expect_equal(g$rate, as.vector(rr[g$judge]), tolerance = 1e-15)
-    expect_equal(r$len[i], unname(e[jd[i]]))
+    expect_equal(r$len[i], unname(e[jd[i]]), tolerance = testthat_tolerance())
   }
   # leave one out by hand
   k <- which(jd == "j1")[1:3]
@@ -786,12 +786,12 @@ test_that("jdgdsp() warns when decision makers are nested in strata", {
   cell <- rep(c("x", "x", "y", "z"), each = 5)
   # judges a and b share stratum x: a test on 1 df, no warning
   r <- jdgdsp(judge, d, strata = cell)
-  expect_equal(r$test$df, 1)
+  expect_equal(r$test$df, 1, tolerance = testthat_tolerance())
   # each judge alone in a stratum: nothing to compare
   one <- rep(c("w", "x", "y", "z"), each = 5)
   expect_warning(s <- jdgdsp(judge, d, strata = one),
                  "jdgdsp: the test has 0 degrees of freedom", fixed = TRUE)
-  expect_equal(s$test$df, 0)
+  expect_equal(s$test$df, 0, tolerance = testthat_tolerance())
   expect_true(is.na(s$test$q))
   expect_true(is.na(s$test$p))
   expect_identical(nrow(s$judges), 4L)

@@ -6,6 +6,7 @@ test_that("rdloc() with a window is the OLS jump with HC1 errors", {
   d$y <- 1 + 0.8 * d$r + 0.5 * (d$r >= 0) + rnorm(400, 0, 0.3)
   f <- rdloc(d, "y", "r", bw = "user", h = 0.4, kern = "uni",
              ci = "conventional")
+  expect_output(print(f))
   w <- abs(d$r) <= 0.4
   s <- d[w, ]
   D <- as.numeric(s$r >= 0)

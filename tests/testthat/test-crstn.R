@@ -12,6 +12,7 @@ test_that("crstn follows the Croston and SBA recursions by hand", {
     p <- p + 0.2 * (v[2] - p)
   }
   a <- crstn(y20, a = 0.2, h = 3)
+  expect_output(print(a))
   expect_equal(a$z, z, tolerance = 1e-12)
   expect_equal(a$p, p, tolerance = 1e-12)
   expect_equal(a$fc, rep(z / p, 3), tolerance = 1e-12)
@@ -37,12 +38,12 @@ test_that("crstn follows the TSB recursion by hand", {
   # TSB decays through a run of zeros; Croston does not move
   y <- c(2, 0, 3, rep(0, 10))
   expect_lt(crstn(y, type = "tsb")$fc, crstn(y[1:3], type = "tsb")$fc)
-  expect_equal(crstn(y)$fc, crstn(y[1:3])$fc)
+  expect_equal(crstn(y)$fc, crstn(y[1:3])$fc, tolerance = testthat_tolerance())
 })
 
 test_that("crstn edge cases and refusals", {
   one <- crstn(c(0, 0, 5))
-  expect_equal(one$fc, 5 / 3)
+  expect_equal(one$fc, 5 / 3, tolerance = testthat_tolerance())
   expect_true(is.na(one$mse))
   expect_error(crstn(c(0, 0)), "above 0")
   expect_error(crstn(c(1, -1)), "y")

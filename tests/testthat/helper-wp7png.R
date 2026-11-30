@@ -74,7 +74,8 @@ wp7filt <- function(B, f, bpp) {
       pa <- abs(p - a)
       pb <- abs(p - prev)
       pc <- abs(p - cc)
-      ifelse(pa <= pb & pa <= pc, a, ifelse(pb <= pc, prev, cc))
+      bc <- ifelse(pb <= pc, prev, cc)
+      ifelse(pa <= pb & pa <= pc, a, bc)
     })
     out <- c(out, f[r], (x - pr) %% 256L)
     prev <- x

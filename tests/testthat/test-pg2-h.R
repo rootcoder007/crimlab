@@ -30,7 +30,8 @@ test_that("hwksim() count agrees with E N(T) of the page", {
   en <- 0.5 * 4000 / 0.5 - 0.5 * 0.5 / (1 * 0.25) * (1 - exp(-0.5 * 4000))
   sdn <- sqrt(0.5 * 4000 / 0.5^3)
   expect_lt(abs(nrow(s) - en), 5 * sdn)
-  expect_true(all(diff(s$t) >= 0) && all(s$t < 4000))
+  expect_true(all(diff(s$t) >= 0))
+  expect_true(all(s$t < 4000))
 })
 
 test_that("hypq() is the stationary law of the stated chain", {
@@ -91,7 +92,7 @@ test_that("ifesc() with r = 0 is the two-way model carried by pre-means", {
   f <- ifesc(d, "y", "d", "unit", "time", r = 0, se = "none")
   ym <- matrix(d$y, 8, 6)
   tm <- rowMeans(ym[, 1:4])
-  eff <- c()
+  eff <- NULL
   for (u in 5:6) {
     a <- mean(ym[1:5, u] - tm[1:5])
     eff <- c(eff, ym[6:8, u] - (tm[6:8] + a))

@@ -35,8 +35,10 @@ test_that("sndcmp: the classical decomposition is decompose()'s", {
   ok <- !is.na(d$comp$remainder)
   rr <- d$comp$remainder[ok]
   expect_equal(d$strength[["trend"]],
-               max(0, 1 - var(rr) / var(d$comp$trend[ok] + rr)))
-  expect_equal(d$comp$adjusted, sx - d$comp$seasonal)
+               max(0, 1 - var(rr) / var(d$comp$trend[ok] + rr)),
+                   tolerance = testthat_tolerance())
+  expect_equal(d$comp$adjusted, sx - d$comp$seasonal,
+      tolerance = testthat_tolerance())
   # missing values inside the series (which decompose() refuses): the
   # trend is missing where its window holds one, the figure averages what
   # is left
@@ -82,32 +84,34 @@ test_that("sndcmp: STL equals stl() step for step", {
     r <- do.call(sndcmp, c(list(g$y, mthd = "stl"), g$a))
     s <- do.call(stl, c(list(g$y), g$b))
     expect_equal(r$comp$trend, as.vector(s$time.series[, "trend"]),
-                 tolerance = 1e-12, info = k)
+                 tolerance = 1e-12, info = paste("case", k))
     expect_equal(r$comp$seasonal, as.vector(s$time.series[, "seasonal"]),
-                 tolerance = 1e-12, info = k)
+                 tolerance = 1e-12, info = paste("case", k))
     expect_equal(r$comp$remainder, as.vector(s$time.series[, "remainder"]),
-                 tolerance = 1e-10, info = k)
-    expect_equal(r$rw, s$weights, tolerance = 1e-12, info = k)
+                 tolerance = 1e-10, info = paste("case", k))
+    expect_equal(r$rw, s$weights, tolerance = 1e-12, info = paste("case", k))
     expect_equal(unname(r$par[c("ns", "nt", "nl", "sdeg", "tdeg", "ldeg",
                                 "sjump", "tjump", "ljump", "ni", "no")]),
                  unname(c(s$win, s$deg, s$jump, s$inner, s$outer)),
-                 info = k)
+                 info = paste("case", k))
   }
   # multiplicative STL: the decomposition of the logarithm, as factors
   m <- sndcmp(AirPassengers, mthd = "stl", type = "mult", ns = 13)
   s <- stl(log(AirPassengers), 13)
-  expect_equal(m$comp$trend, exp(as.vector(s$time.series[, "trend"])))
+  expect_equal(m$comp$trend, exp(as.vector(s$time.series[, "trend"])),
+      tolerance = testthat_tolerance())
   expect_equal(m$comp$remainder, exp(as.vector(s$time.series[, 3])),
                tolerance = 1e-10)
-  expect_equal(m$comp$adjusted, as.vector(AirPassengers) / m$comp$seasonal)
+  expect_equal(m$comp$adjusted, as.vector(AirPassengers) / m$comp$seasonal,
+      tolerance = testthat_tolerance())
 })
 
 test_that("sndcmp: constants, row order of seasons, print, plot, errors", {
   c0 <- sndcmp(rep(5, 12), per = 4)
   expect_true(all(is.na(c0$strength)))
-  expect_equal(c0$figure$effect, rep(0, 4))
+  expect_equal(c0$figure$effect, rep(0, 4), tolerance = testthat_tolerance())
   s0 <- sndcmp(rep(5, 12), per = 4, mthd = "stl", ns = 7)
-  expect_equal(s0$comp$trend, rep(5, 12))
+  expect_equal(s0$comp$trend, rep(5, 12), tolerance = testthat_tolerance())
   expect_output(print(sndcmp(sx, per = 4)), "sndcmp: 16 periods")
   pdf(NULL)
   p <- plot(sndcmp(nottem, mthd = "stl"))

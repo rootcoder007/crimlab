@@ -7,21 +7,22 @@ test_that("crcar() person and period summaries follow their definitions", {
   )
   r <- crcar(d, id = "id", y = "n", time = "age", k = 2)
   p <- r$per
-  expect_equal(p$onset, c(15, NA, 14))
-  expect_equal(p$lastoff, c(16, NA, 19))
-  expect_equal(p$gap, c(1, NA, 3))
-  expect_equal(p$lambda, c(3 / 2, NA, 6 / 3))
-  expect_equal(p$status, c("desisted", "never", "active"))
+  expect_equal(p$onset, c(15, NA, 14), tolerance = testthat_tolerance())
+  expect_equal(p$lastoff, c(16, NA, 19), tolerance = testthat_tolerance())
+  expect_equal(p$gap, c(1, NA, 3), tolerance = testthat_tolerance())
+  expect_equal(p$lambda, c(3 / 2, NA, 6 / 3), tolerance = testthat_tolerance())
+  expect_identical(p$status, c("desisted", "never", "active"))
   ob <- !is.na(d$n)
   for (a in 14:19) {
     s <- ob & d$age == a
     row <- r$pop[r$pop$time == a, ]
-    ev <- sapply(d$id[s], function(i) {
+    ev <- vapply(d$id[s], function(i) {
       any(d$n[d$id == i & d$age <= a & ob] > 0)
-    })
-    expect_equal(row$n, sum(s))
-    expect_equal(row$cum, mean(ev))
-    expect_equal(row$rate, sum(d$n[s]) / sum(s))
+    }, FUN.VALUE = logical(1))
+    expect_equal(row$n, sum(s), tolerance = testthat_tolerance())
+    expect_equal(row$cum, mean(ev), tolerance = testthat_tolerance())
+    expect_equal(row$rate, sum(d$n[s]) / sum(s),
+        tolerance = testthat_tolerance())
   }
 })
 
@@ -42,7 +43,7 @@ test_that("gbtrj() posteriors, entropy and bic follow their formulas", {
                r$stat["npar"] * log(30)), tolerance = 1e-12)
   g <- r$post$group
   expect_equal(r$groups$avepp,
-               sapply(1:2, function(j) mean(tau[g == j, j])),
+               vapply(1:2, function(j) mean(tau[g == j, j]), FUN.VALUE = 0),
                tolerance = 1e-12)
   pp <- r$groups$avepp
   sh <- r$groups$share

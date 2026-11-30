@@ -3,10 +3,10 @@
 knnref <- function(x, y, k, z = x) {
   x <- as.matrix(x)
   z <- as.matrix(z)
-  sapply(seq_len(nrow(z)), function(i) {
+  vapply(seq_len(nrow(z)), function(i) {
     d <- colSums((t(x) - z[i, ])^2)
     mean(y[d <= sort(d)[k]])
-  })
+  }, FUN.VALUE = 0)
 }
 
 test_that("fit, prediction, df and GCV follow the definition", {
@@ -14,6 +14,7 @@ test_that("fit, prediction, df and GCV follow the definition", {
   x <- cbind(runif(40), runif(40))
   y <- x[, 1] - x[, 2]^2 + rnorm(40, sd = 0.1)
   s <- knnsm(x, y, k = 6, newx = rbind(c(0.5, 0.5), c(0.1, 0.9)))
+  expect_error(drw(plot(s)), "one predictor only")
   expect_equal(s$fit, knnref(x, y, 6), tolerance = 1e-12)
   expect_equal(s$pred, knnref(x, y, 6, rbind(c(0.5, 0.5), c(0.1, 0.9))),
                tolerance = 1e-12)
@@ -27,13 +28,16 @@ test_that("one predictor by hand, ties kept, span", {
   s <- knnsm(c(1, 2, 3, 4, 10), c(1, 2, 3, 4, 10), k = 2)
   # row 2 has rows 1 and 3 at distance 1: all three are kept
   expect_equal(s$fit, c(1.5, 2, 3, 3.5, 7))
-  expect_equal(s$nn, c(2L, 3L, 3L, 2L, 2L))
-  expect_equal(knnsm(1:10, (1:10)^2, span = 0.3)$k, 3L)
-  expect_equal(knnsm(1:5, 1:5, k = 1)$fit, 1:5)
-  expect_equal(knnsm(1:5, c(2, 4, 6, 8, 10), k = 5)$fit, rep(6, 5))
+  expect_equal(s$nn, c(2L, 3L, 3L, 2L, 2L), tolerance = testthat_tolerance())
+  expect_equal(knnsm(1:10, (1:10)^2, span = 0.3)$k, 3L,
+      tolerance = testthat_tolerance())
+  expect_equal(knnsm(1:5, 1:5, k = 1)$fit, 1:5,
+      tolerance = testthat_tolerance())
+  expect_equal(knnsm(1:5, c(2, 4, 6, 8, 10), k = 5)$fit, rep(6, 5),
+      tolerance = testthat_tolerance())
   p <- sample(5)
   expect_equal(knnsm(c(1, 2, 3, 4, 10)[p], c(1, 2, 3, 4, 10)[p], k = 2)$fit,
-               s$fit[p])
+               s$fit[p], tolerance = testthat_tolerance())
 })
 
 test_that("refusals and methods", {

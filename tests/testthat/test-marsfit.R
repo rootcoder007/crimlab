@@ -15,7 +15,7 @@ test_that("the first pair is the best of all candidate pairs", {
     }
   }
   expect_equal(f$path$rss[1], best, tolerance = 1e-9)
-  expect_equal(f$nfwd, 3L)
+  expect_equal(f$nfwd, 3L, tolerance = testthat_tolerance())
 })
 
 test_that("backward path, GCV, coefficients and predict()", {
@@ -27,17 +27,17 @@ test_that("backward path, GCV, coefficients and predict()", {
   C <- f$path$size + 2 * (f$path$size - 1) / 2
   expect_equal(f$path$gcv, f$path$rss / 80 / (1 - C / 80)^2,
                tolerance = 1e-12)
-  expect_equal(f$gcv, min(f$path$gcv))
+  expect_equal(f$gcv, min(f$path$gcv), tolerance = testthat_tolerance())
   expect_equal(predict(f, x), f$fit, tolerance = 1e-10)
   expect_equal(predict(f, rbind(c(0.5, 0.5, 0.5))), f$pred, tolerance = 1e-10)
-  B <- sapply(seq_along(f$coef), function(k) {
+  B <- vapply(seq_along(f$coef), function(k) {
     h <- f$terms[f$terms$term == k, ]
     v <- rep(1, 80)
     for (q in seq_len(nrow(h))) {
       v <- v * pmax(0, h$sign[q] * (x[, match(h$var[q], f$nm)] - h$knot[q]))
     }
     v
-  })
+  }, FUN.VALUE = numeric(80))
   m <- lm(y ~ B - 1)
   expect_equal(unname(f$coef), unname(coef(m)), tolerance = 1e-9)
   expect_equal(f$rss, sum(resid(m)^2), tolerance = 1e-9)
@@ -48,7 +48,7 @@ test_that("backward path, GCV, coefficients and predict()", {
   expect_equal(c(sum(x), sum(y)), e$inp, tolerance = 1e-12,
                info = "inputs changed")
   expect_lte(f$rss, e$rss + 1e-8)
-  expect_equal(length(f$coef), e$nterm)
+  expect_length(f$coef, e$nterm)
 })
 
 test_that("interactions, refusals, print", {

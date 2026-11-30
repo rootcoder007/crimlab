@@ -8,20 +8,20 @@
 test_that("erlcyc reproduces the example of section 2.1", {
   e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
               rules = c("savg", "smax"))
-  expect_equal(e$tab$shrs, c(496, 532))
+  expect_equal(e$tab$shrs, c(496, 532), tolerance = testthat_tolerance())
   expect_lte(abs(e$tab$avg[1] - 0.18), 0.005)
   expect_lte(abs(e$tab$wavg[1] - 0.18), 0.005)
   expect_gt(e$tab$pmax[1], 0.44)
-  expect_equal(e$tab$nab[1], 16L)
+  expect_equal(e$tab$nab[1], 16L, tolerance = testthat_tolerance())
   expect_true(e$tab$n110[1] %in% 11:12)
   # figure 3: SIPP Max meets the target at every point of the cycle
   expect_lte(e$tab$pmax[2], 0.2)
-  expect_equal(e$tab$n110[2], 0L)
+  expect_equal(e$tab$n110[2], 0L, tolerance = testthat_tolerance())
   expect_lt(e$tab$ptop[1], 1e-8)
   # the exact supremum in place of the 5-minute points: 536
   x <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2, rules = "smax",
               mx = "exact")
-  expect_equal(x$tab$shrs, 536)
+  expect_equal(x$tab$shrs, 536, tolerance = testthat_tolerance())
 })
 
 # plain R: the rule rates and the Erlang C search from their definitions
@@ -69,9 +69,10 @@ test_that("erlcyc rules follow their definitions on a sinusoid", {
     integrate(lam, a - L, a + pl - L, rel.tol = 1e-12)$value / pl
   }, 0)
   expect_equal(st$leff[st$rule == "lavg"], lag, tolerance = 1e-10)
-  expect_equal(e$lag, L)
+  expect_equal(e$lag, L, tolerance = testthat_tolerance())
   expect_equal(st$s[st$rule == "savg"],
-               vapply(avg, .ecs, 0, mu = mu, tgt = 0.1))
+               vapply(avg, .ecs, 0, mu = mu, tgt = 0.1),
+                   tolerance = testthat_tolerance())
 })
 
 # plain R: the forward equations by Runge-Kutta with small fixed steps,
@@ -118,8 +119,8 @@ test_that("erlcyc solves the forward equations (plain R check)", {
   expect_lt(abs(e$tab$avg - mean(pd)), 1e-5)
   hh <- colMeans(matrix(pd, 2))
   expect_lt(abs(e$tab$pimax - max(hh)), 1e-5)
-  expect_equal(e$tab$nab, sum(hh > 0.3))
-  expect_equal(e$tab$n110, sum(hh > 0.33))
+  expect_equal(e$tab$nab, sum(hh > 0.3), tolerance = testthat_tolerance())
+  expect_equal(e$tab$n110, sum(hh > 0.33), tolerance = testthat_tolerance())
 })
 
 test_that("erlcyc with amplitude 0 is the stationary Erlang C result", {
@@ -132,15 +133,15 @@ test_that("erlcyc with amplitude 0 is the stationary Erlang C result", {
   for (k in seq_len(s)) b <- a * b / (k + a * b)
   pc <- s * b / (s - a * (1 - b))
   expect_equal(e$curve$pd, rep(pc, nrow(e$curve)), tolerance = 1e-9)
-  expect_equal(e$tab$shrs, rep(24 * s, 3))
+  expect_equal(e$tab$shrs, rep(24 * s, 3), tolerance = testthat_tolerance())
 })
 
 test_that("with very fast service lagged and unlagged rules agree", {
   e <- erlcyc(lbar = 2000, ra = 0.5, mu = 500, tgt = 0.2,
               rules = c("savg", "lavg", "smax", "lmax"), nrec = 48)
   st <- split(e$stf$s, e$stf$rule)
-  expect_equal(st$savg, st$lavg)
-  expect_equal(st$smax, st$lmax)
+  expect_equal(st$savg, st$lavg, tolerance = testthat_tolerance())
+  expect_equal(st$smax, st$lmax, tolerance = testthat_tolerance())
   expect_lt(e$lag, 0.0021)
 })
 
@@ -149,9 +150,10 @@ test_that("rates constant in periods give erlstf(tv = TRUE)", {
   e <- erlcyc(lam = lam, mu = 15, tgt = 0.2, cyc = 12, rules = "savg",
               nrec = 120, nint = 12)
   s <- erlstf(lam, mu = 15, tgt = 0.2, by = "pw", tv = TRUE, nstep = 10)
-  expect_equal(e$stf$s, s$tab$c)
+  expect_output(print(s))
+  expect_equal(e$stf$s, s$tab$c, tolerance = testthat_tolerance())
   expect_equal(e$curve$pd, s$tv$pd, tolerance = 1e-10)
-  expect_equal(e$stf$leff, lam)
+  expect_equal(e$stf$leff, lam, tolerance = testthat_tolerance())
 })
 
 test_that("erlinf: the closed form equals the solved ODE m' = lam - mu m", {
@@ -160,6 +162,7 @@ test_that("erlinf: the closed form equals the solved ODE m' = lam - mu m", {
   mu <- 2
   tc <- 48
   i <- erlinf(lbar = lb, ra = ra, mu = mu, cyc = tc, n = 96)
+  expect_output(print(i))
   w <- 2 * pi / tc
   lam <- function(t) lb * (1 + ra * sin(w * t))
   # Runge-Kutta over five cycles from m = lbar / mu
@@ -185,10 +188,11 @@ test_that("erlinf: the closed form equals the solved ODE m' = lam - mu m", {
   t <- i$curve$t
   f45 <- lb / mu + lb * ra / (mu * (1 + g^2)) * (sin(w * t) - g * cos(w * t))
   expect_equal(i$curve$m, f45, tolerance = 1e-12)
-  expect_equal(i$lag, atan(w / mu) / w)
-  expect_equal(i$damp, mu / sqrt(mu^2 + w^2))
-  expect_equal(i$tpk, tc / 4 + i$lag)
-  expect_equal(i$curve$lpsa, lam(t - 1 / mu) / mu)
+  expect_equal(i$lag, atan(w / mu) / w, tolerance = testthat_tolerance())
+  expect_equal(i$damp, mu / sqrt(mu^2 + w^2), tolerance = testthat_tolerance())
+  expect_equal(i$tpk, tc / 4 + i$lag, tolerance = testthat_tolerance())
+  expect_equal(i$curve$lpsa, lam(t - 1 / mu) / mu,
+      tolerance = testthat_tolerance())
   # steps: exponential within cells, periodic
   s <- erlinf(lam = c(10, 30, 20, 5), mu = 0.7, cyc = 8, n = 8)
   m0 <- s$curve$m[1]
@@ -207,9 +211,9 @@ test_that("erlcyc reproduces the staff-hours of Table 8", {
   skip_on_cran()
   e <- erlcyc(lbar = 948, ra = 1, mu = 10, tgt = 0.2,
               rules = c("savg", "lavg", "smax", "lmax"), ph = 6)
-  expect_equal(e$tab$shrs[1:2], c(2520, 2519))
+  expect_equal(e$tab$shrs[1:2], c(2520, 2519), tolerance = testthat_tolerance())
   expect_lte(max(abs(e$tab$shrs[3:4] - c(2706, 2707))), 2)
-  expect_equal(e$tab$n110[3:4], c(0L, 0L))
+  expect_equal(e$tab$n110[3:4], c(0L, 0L), tolerance = testthat_tolerance())
   expect_equal(e$tab$pimax[3:4], c(0.186, 0.186), tolerance = 0.0005 / 0.186)
   expect_true(all(e$tab$n110[1:2] >= 20))
 })
@@ -217,10 +221,13 @@ test_that("erlcyc reproduces the staff-hours of Table 8", {
 test_that("erlisa converges and meets the target at every point", {
   s <- erlisa(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 0.5,
               nrec = 96, nint = 48)
+  expect_output(print(s))
   expect_true(s$conv)
   expect_true(all(s$curve$pd <= 0.2 + 1e-12))
-  expect_equal(s$shrs, sum(s$curve$s) * 24 / 96)
-  expect_equal(s$per$cp, apply(matrix(s$curve$s, 4), 2, max))
+  expect_equal(s$shrs, sum(s$curve$s) * 24 / 96,
+      tolerance = testthat_tolerance())
+  expect_equal(s$per$cp, apply(matrix(s$curve$s, 4), 2, max),
+      tolerance = testthat_tolerance())
   # stationary input: the ISA staffing is the Erlang A number throughout
   z <- erlisa(lbar = 20, ra = 0, mu = 2, tgt = 0.2, pat = 0.5, nrec = 24,
               nint = 24)
@@ -238,7 +245,7 @@ test_that("erlcyc with patience: Erlang A staffing, abandonment share", {
     while (erlq(x, mu = 5, c = c, pat = 0.2)$tab$pw > 0.2) c <- c + 1
     c
   }, 0)
-  expect_equal(e$stf$s, s)
+  expect_equal(e$stf$s, s, tolerance = testthat_tolerance())
   expect_gt(e$tab$pab, 0)
   expect_lt(e$tab$pab, 0.2)
   # endless patience is the model without abandonment
@@ -254,8 +261,8 @@ test_that("SPHA is SIPP Max, MOL uses the infinite-server load", {
               rules = c("smax", "spha", "lmax", "lspha", "mavg", "mmax"),
               nrec = 96, nint = 48)
   st <- split(e$stf$leff, e$stf$rule)
-  expect_equal(st$spha, st$smax)
-  expect_equal(st$lspha, st$lmax)
+  expect_equal(st$spha, st$smax, tolerance = testthat_tolerance())
+  expect_equal(st$lspha, st$lmax, tolerance = testthat_tolerance())
   # mu m(t) = lbar (1 + ra d sin(w (t - L))) integrated over each period
   i <- erlinf(lbar = 60, ra = 0.7, mu = 1)
   w <- 2 * pi / 24
@@ -272,26 +279,31 @@ test_that("Table 9 winner and the reliability grid", {
   pr <- c("savg", "smax", "lavg", "lmax", "smix", "lmix")
   ok <- ok[order(ok$shrs, match(ok$rule, pr)), ]
   code <- c(savg = 4, smax = 5, smix = 6, lavg = 7, lmax = 8, lmix = 9)
-  expect_equal(e$win, if (nrow(ok)) unname(code[ok$rule[1]]) else 0)
+  expect_equal(e$win, if (nrow(ok)) unname(code[ok$rule[1]]) else 0,
+      tolerance = testthat_tolerance())
   r <- erlrel(mu = c(4, 8), rho = 2, ra = c(0.5, 1), plen = 2, tgt = 0.2,
               rules = c("savg", "smax"))
-  expect_equal(nrow(r$tab), 8L)
+  expect_output(print(r))
+  expect_equal(nrow(r$tab), 8L, tolerance = testthat_tolerance())
   one <- erlcyc(lbar = 16, ra = 1, mu = 8, tgt = 0.2, plen = 2,
                 rules = c("savg", "smax"))
   k <- r$tab$ra == 1 & r$tab$mu == 8
-  expect_equal(r$tab$n110[k], one$tab$n110)
-  expect_equal(r$tab$shrs[k], one$tab$shrs)
+  expect_equal(r$tab$n110[k], one$tab$n110, tolerance = testthat_tolerance())
+  expect_equal(r$tab$shrs[k], one$tab$shrs, tolerance = testthat_tolerance())
   m <- r$main[r$main$rule == "savg" & r$main$par == "ra", ]
   expect_equal(m$nun, c(sum(r$tab$n110[r$tab$rule == "savg" &
                                          r$tab$ra == 0.5] > 0),
                         sum(r$tab$n110[r$tab$rule == "savg" &
-                                         r$tab$ra == 1] > 0)))
+                                         r$tab$ra == 1] > 0)),
+                                             tolerance = testthat_tolerance())
   expect_equal(sum(r$two$n[r$two$rule == "savg" & r$two$p1 == "ra" &
-                             r$two$p2 == "mu"]), 4)
+                             r$two$p2 == "mu"]), 4,
+                                 tolerance = testthat_tolerance())
   expect_true(all(r$win$win == -1))
   expect_output(print(r, what = "n110"), "rho 2 mu 4")
   expect_output(print(r, what = "meas"), "Mu 4")
-  expect_equal(summary(r)$main$pct, 100 * r$main$nun / r$main$n)
+  expect_equal(summary(r)$main$pct, 100 * r$main$nun / r$main$n,
+      tolerance = testthat_tolerance())
 })
 
 test_that("erlcyc refuses impossible input in words", {
@@ -319,16 +331,17 @@ test_that("print and plot draw the paper's layouts and figures", {
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   d <- plot(e, type = "rate", rule = "smax")
-  expect_equal(d$s, e$stf$s[e$stf$rule == "smax"])
+  expect_equal(d$s, e$stf$s[e$stf$rule == "smax"],
+      tolerance = testthat_tolerance())
   d <- plot(e, rule = "lmax")
   p <- e$curve$pd[e$curve$rule == "lmax"]
-  expect_equal(d$pd, c(p, p[1]))
+  expect_equal(d$pd, c(p, p[1]), tolerance = testthat_tolerance())
   d <- plot(g, type = "rate")
-  expect_equal(nrow(d), 48L)
+  expect_equal(nrow(d), 48L, tolerance = testthat_tolerance())
   expect_silent(plot(g))
   expect_error(plot(e, rule = "nope"), "rule")
   i <- plot(erlinf(lbar = 10, ra = 0.5, mu = 1))
-  expect_equal(unique(i$series), c("PSA", "lagged PSA", "Exact = MOL"))
+  expect_identical(unique(i$series), c("PSA", "lagged PSA", "Exact = MOL"))
   s <- erlisa(lbar = 10, ra = 0.5, mu = 2, tgt = 0.2, nrec = 48)
   expect_named(plot(s), c("staff", "delay"))
 })
@@ -343,7 +356,8 @@ test_that("linear interpolation of a grid: rule rates and the exact load", {
   # trapezoids: the period [2i, 2i + 2] is one linear cell
   expect_equal(st$savg, (g + c(g[-1], g[1])) / 2, tolerance = 1e-12)
   expect_equal(st$smax, pmax(g, c(g[-1], g[1])), tolerance = 1e-12)
-  expect_equal(st$smix, ifelse(c(g[-1], g[1]) > g, st$savg, st$smax))
+  expect_equal(st$smix, ifelse(c(g[-1], g[1]) > g, st$savg, st$smax),
+      tolerance = testthat_tolerance())
   # the infinite-server mean against Runge-Kutta in plain R
   i <- erlinf(lam = g, interp = "linear", mu = 0.8, cyc = 12, n = 12)
   h <- 0.005

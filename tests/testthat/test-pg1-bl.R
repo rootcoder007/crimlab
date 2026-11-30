@@ -15,7 +15,7 @@ test_that("blfeat: r_l over the overlap, D at the best shift, SAM", {
   cc <- vapply(-6:6, rl, 0)
   expect_equal(r$prof$ccf, cc, tolerance = 1e-12)
   l <- (-6:6)[which.max(cc)]
-  expect_equal(r$lag, l)
+  expect_equal(r$lag, l, tolerance = testthat_tolerance())
   i <- seq_along(a)
   ok <- (i - l) >= 1 & (i - l) <= 40
   expect_equal(r$d, sqrt(mean((a[ok] - b[i[ok] - l])^2)), tolerance = 1e-12)
@@ -25,7 +25,7 @@ test_that("blfeat: r_l over the overlap, D at the best shift, SAM", {
     mean(vapply(1:3, function(i) m[i, ((i - 1 + k) %% 3) + 1], 0))
   }, 0)
   expect_equal(unname(s$sa), sa, tolerance = 1e-15)
-  expect_equal(s$sam, max(sa))
+  expect_equal(s$sam, max(sa), tolerance = testthat_tolerance())
 })
 
 test_that("blkprm: exact p over all within-block arrangements", {
@@ -45,7 +45,7 @@ test_that("blkprm: exact p over all within-block arrangements", {
   tt <- vapply(arr, st, 0)
   t0 <- st(d$t)
   expect_equal(r$est, t0, tolerance = 1e-14)
-  expect_equal(r$nperm, 12)
+  expect_equal(r$nperm, 12, tolerance = testthat_tolerance())
   expect_equal(r$p, mean(abs(tt) >= abs(t0) - 1e-9), tolerance = 1e-14)
   rs <- blkprm(d, "y", "t", "b", stat = "strat", exact = TRUE)
   ts <- sum(c(2, 4) / 6 * c(5 - 3, mean(c(8, 6)) - mean(c(2, 9))))
@@ -95,8 +95,8 @@ test_that("bufas: treated, comparison, excluded by the distances", {
   r <- bufas(p, site = site, comp = comp, r = 150, buf = 1000)
   ds <- abs(p[, 1])
   dc <- abs(p[, 1] - 2000)
-  g <- ifelse(ds <= 150, "treated",
-              ifelse(dc <= 150 & ds > 1000, "comparison", "excluded"))
-  expect_equal(as.character(r$pts$grp), g)
-  expect_equal(r$pts$dsite, ds)
+  g0 <- ifelse(dc <= 150 & ds > 1000, "comparison", "excluded")
+  g <- ifelse(ds <= 150, "treated", g0)
+  expect_equal(as.character(r$pts$grp), g, tolerance = testthat_tolerance())
+  expect_equal(r$pts$dsite, ds, tolerance = testthat_tolerance())
 })

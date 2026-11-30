@@ -110,11 +110,12 @@ test_that("optcls() errors are the criterion, and can exceed its minimum", {
     V[sample(48, 3)] <- NA
     f <- optcls(V, maxit = 50, nstart = 5, seed = r)
     best <- min(apply(P, 1L, function(o) octot(order(o), V)))
-    expect_equal(f$errors, octot(f$ideal[, 1L], V))
+    expect_equal(f$errors, octot(f$ideal[, 1L], V),
+        tolerance = testthat_tolerance())
     expect_equal(f$null,
                      sum(apply(V, 2L, function(y) {
                        min(sum(y == 1, na.rm = TRUE), sum(y == 0, na.rm = TRUE))
-                     })))
+                     })), tolerance = testthat_tolerance())
     expect_gte(f$errors, best)
     gaps <- c(gaps, f$errors - best)
   }
@@ -124,6 +125,6 @@ test_that("optcls() errors are the criterion, and can exceed its minimum", {
   x <- c(-1.2, -0.4, 0.1, 0.5, 1.3, 2)
   V <- outer(x, c(-1, -0.2, 0.3, 0.8, 1.5, 0, 0.9, -0.5), ">") * 1
   f <- optcls(V, maxit = 50, nstart = 5)
-  expect_equal(f$errors, 0)
+  expect_equal(f$errors, 0, tolerance = testthat_tolerance())
   expect_identical(octot(f$ideal[, 1L], V), 0)
 })

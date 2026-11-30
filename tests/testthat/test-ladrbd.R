@@ -20,7 +20,8 @@ test_that("ladrbd: the mechanism by hand on random losses", {
     if (L[t] < R - eta) R <- round(L[t] / eta) * eta
     out[t] <- R
   }
-  expect_equal(ladrbd(L, eta)$tab$released, out)
+  expect_equal(ladrbd(L, eta)$tab$released, out,
+      tolerance = testthat_tolerance())
   expect_equal(ladrbd(0.123, 0.05)$tab$released, 0.1)
 })
 

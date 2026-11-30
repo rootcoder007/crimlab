@@ -91,7 +91,12 @@ test_that("a seeded bootstrap leaves no generator state behind", {
   env <- globalenv()
   had <- exists(".Random.seed", envir = env, inherits = FALSE)
   old <- if (had) get(".Random.seed", envir = env, inherits = FALSE)
-  on.exit(if (had) assign(".Random.seed", old, envir = env))
+  # the generator state as it was, whatever the test does
+  on.exit(if (had) {
+    assign(".Random.seed", old, envir = env)
+  } else if (exists(".Random.seed", envir = env, inherits = FALSE)) {
+    rm(".Random.seed", envir = env)
+  })
   if (had) rm(".Random.seed", envir = env)
   f <- ivfe(d, "yl", x = "w", fe = "unit", se = "boot", nboot = 5, seed = 3)
   expect_false(exists(".Random.seed", envir = env, inherits = FALSE))

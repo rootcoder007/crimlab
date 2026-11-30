@@ -30,7 +30,7 @@ test_that("jacknw agrees with the definitions", {
   expect_equal(a$w, sum(a$tab$l) / 3, tolerance = 1e-12)
   # series of two M/M/1 nodes
   s <- jacknw(c(1, 0), rbind(c(0, 1), c(0, 0)), c(2, 3))
-  expect_equal(s$tab$lam, c(1, 1))
+  expect_equal(s$tab$lam, c(1, 1), tolerance = testthat_tolerance())
   expect_equal(s$l, 1 + 0.5, tolerance = 1e-12)
   expect_output(print(s), "2 nodes")
 })
