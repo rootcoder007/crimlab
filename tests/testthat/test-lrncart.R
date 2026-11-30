@@ -1,6 +1,6 @@
 # cartr(): hand-computed trees, every documented formula computed from its
 # definition, and the trees, tables and cross-validated errors of 'rpart'
-# 4.1.27 (hard-coded, and compared live when 'rpart' is installed).
+# 4.1.27 (hard-coded, and stored in ref/lrncart.txt by dev/ref/lrncart.R).
 
 # the data of the 'rpart' comparisons
 cdat <- function() {
@@ -231,48 +231,35 @@ test_that("cartr: the trees and tables of rpart (hard-coded)", {
                  5.146052743, 5.353532404), tolerance = 1e-9)
 })
 
-test_that("cartr: rpart, live", {
-  skip_if_not_installed("rpart")
+test_that("cartr: rpart's trees", {
+  # rpart() (maxcompete = 0, maxsurrogate = 0) with the same folds,
+  # weights, priors, losses and limits: cp tables, split points and
+  # predictions stored in ref/lrncart.txt by dev/ref/lrncart.R
   d <- cdat()
-  ctl <- function(...) {
-    utils::modifyList(rpart::rpart.control(maxcompete = 0, maxsurrogate = 0,
-                                           xval = 0), list(...))
-  }
-  same <- function(f, r, dd, reg = FALSE) {
-    k <- ncol(r$cptable)
-    expect_equal(unname(as.matrix(f$cptab[, seq_len(k)])),
-                 unname(r$cptable), tolerance = 1e-10)
-    expect_equal(sort(f$mdl$cut[f$mdl$var >= 0]),
-                 sort(unname(r$splits[, "index"])))
+  rp <- refget("lrncart")
+  expect_equal(c(sum(d$x), sum(d$yr), sum(d$w)), rp$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  same <- function(f, r, reg = FALSE) {
+    k <- ncol(r$cp)
+    expect_equal(unname(as.matrix(f$cptab[, seq_len(k)])), r$cp,
+                 tolerance = 1e-10)
+    expect_equal(sort(f$mdl$cut[f$mdl$var >= 0]), r$cut)
     if (reg) {
-      expect_equal(predict(f, d$x, cp = 0), unname(predict(r, dd)),
-                   tolerance = 1e-12)
+      expect_equal(predict(f, d$x, cp = 0), r$pred, tolerance = 1e-12)
     } else {
-      expect_equal(unname(predict(f, d$x, "prob", cp = 0)),
-                   unname(predict(r, dd, type = "prob")), tolerance = 1e-12)
+      expect_equal(unname(predict(f, d$x, "prob", cp = 0)), r$pred,
+                   tolerance = 1e-12)
     }
   }
-  dc <- data.frame(y = d$y3, d$x)
-  dr <- data.frame(y = d$yr, d$x)
-  same(cartr(d$x, d$y3, fold = d$fd),
-       rpart::rpart(y ~ ., dc, control = ctl(xval = d$fd)), dc)
+  r <- rp$live
+  same(cartr(d$x, d$y3, fold = d$fd), r[[1]])
   same(cartr(d$x, d$y3, w = d$w, prior = d$pr, loss = d$L, cp = 0.005),
-       rpart::rpart(y ~ ., dc, weights = d$w,
-                    parms = list(prior = d$pr, loss = d$L),
-                    control = ctl(cp = 0.005)), dc)
-  same(cartr(d$x, d$y3, prior = d$pr, loss = d$Ls, fold = d$fd),
-       rpart::rpart(y ~ ., dc, parms = list(prior = d$pr, loss = d$Ls),
-                    control = ctl(xval = d$fd)), dc)
-  same(cartr(d$x, d$y3, crit = "entropy", cp = 0.005),
-       rpart::rpart(y ~ ., dc, parms = list(split = "information"),
-                    control = ctl(cp = 0.005)), dc)
-  same(cartr(d$x, d$yr, w = d$w, fold = d$fd, cp = 0.02),
-       rpart::rpart(y ~ ., dr, weights = d$w,
-                    control = ctl(xval = d$fd, cp = 0.02)), dr, TRUE)
+       r[[2]])
+  same(cartr(d$x, d$y3, prior = d$pr, loss = d$Ls, fold = d$fd), r[[3]])
+  same(cartr(d$x, d$y3, crit = "entropy", cp = 0.005), r[[4]])
+  same(cartr(d$x, d$yr, w = d$w, fold = d$fd, cp = 0.02), r[[5]], TRUE)
   same(cartr(d$x, d$yr, minsplit = 6, minbkt = 2, maxdepth = 4, cp = 0),
-       rpart::rpart(y ~ ., dr, control = ctl(minsplit = 6, minbucket = 2,
-                                             maxdepth = 4, cp = 0)), dr,
-       TRUE)
+       r[[6]], TRUE)
 })
 
 test_that("cartr: the cross-validated error from its definition", {
@@ -386,8 +373,7 @@ test_that("cartr: categories split into the best two sets", {
   expect_error(predict(f, cbind(1:2, 0)), "must be a data frame")
 })
 
-test_that("cartr: rpart with factors, live", {
-  skip_if_not_installed("rpart")
+test_that("cartr: rpart with factors", {
   set.seed(7)
   n <- 400
   d <- data.frame(g = factor(sample(letters[1:8], n, TRUE)),
@@ -397,19 +383,16 @@ test_that("cartr: rpart with factors, live", {
   eta <- eff[as.integer(d$g)] + d$z + (d$h == "w")
   y3 <- cut(eta + rlogis(n), c(-Inf, -1, 1, Inf), labels = c("l", "m", "h"))
   yr <- round(eta + rnorm(n), 3)
-  ctl <- rpart::rpart.control(maxcompete = 0, maxsurrogate = 0, xval = 0,
-                              cp = 0.005)
+  # rpart(cp = 0.005) on these data, ref/lrncart.txt
+  r <- refget("lrncart")$fac
+  expect_equal(c(sum(d$z), sum(yr)), r$inp, tolerance = 1e-12,
+               info = "inputs changed")
   f <- cartr(d, y3, cp = 0.005)
-  r <- rpart::rpart(y ~ ., cbind(y = y3, d), control = ctl)
-  expect_equal(unname(as.matrix(f$cptab[, 1:3])), unname(r$cptable),
-               tolerance = 1e-10)
-  expect_equal(unname(predict(f, d, "prob")),
-               unname(predict(r, d, type = "prob")), tolerance = 1e-12)
+  expect_equal(unname(as.matrix(f$cptab[, 1:3])), r$cp3, tolerance = 1e-10)
+  expect_equal(unname(predict(f, d, "prob")), r$p3, tolerance = 1e-12)
   f <- cartr(d, yr, cp = 0.005)
-  r <- rpart::rpart(y ~ ., cbind(y = yr, d), control = ctl)
-  expect_equal(unname(as.matrix(f$cptab[, 1:3])), unname(r$cptable),
-               tolerance = 1e-10)
-  expect_equal(predict(f, d), unname(predict(r, d)), tolerance = 1e-12)
+  expect_equal(unname(as.matrix(f$cptab[, 1:3])), r$cpr, tolerance = 1e-10)
+  expect_equal(predict(f, d), r$pr, tolerance = 1e-12)
 })
 
 test_that("cartr: order of rows, ties, constant columns, seeds", {

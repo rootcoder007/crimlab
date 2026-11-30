@@ -1,5 +1,5 @@
-# adlas(): the optimality (KKT) conditions, Zou's weights, glmnet, and
-# the cross-validation folds computed in plain R.
+# adlas(): the optimality (KKT) conditions, Zou's weights, glmnet's values
+# (ref/adlas.txt), and the cross-validation folds computed in plain R.
 
 kkt <- function(x, y, a0, b, lam, w) {
   r <- y - a0 - drop(x %*% b)
@@ -36,12 +36,14 @@ test_that("penalty factors: a zero keeps a column, glmnet agrees", {
     expect_true(all(kkt(x, y, f$a0[k], f$beta[, k], f$lambda[k],
                         c(0, 1, 1, 2))))
   }
-  skip_if_not_installed("glmnet")
+  # glmnet(penalty.factor = w, standardize = FALSE) of glmnet at
+  # 0.1 sum(w) / 4, stored in ref/adlas.txt by dev/ref/adlas.R
+  h <- refget("adlas")
+  expect_equal(c(sum(x), sum(y)), h$inp, tolerance = 1e-12,
+               info = "inputs changed")
   w <- c(0.5, 1, 1, 2)
   g <- adlas(x, y, pf = w, lambda = 0.1, fold = 0, tol = 1e-14)
-  h <- glmnet::glmnet(x, y, penalty.factor = w, standardize = FALSE,
-                      lambda = 0.1 * sum(w) / 4, thresh = 1e-14)
-  expect_equal(unname(coef(g, 1)), as.vector(coef(h)), tolerance = 1e-6)
+  expect_equal(unname(coef(g, 1)), h$coef, tolerance = 1e-6)
 })
 
 test_that("cross-validation folds and errors as defined", {
