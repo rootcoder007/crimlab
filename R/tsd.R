@@ -193,8 +193,10 @@ catcor <- function(units) {
 #' \eqn{\sigma}{sigma} come from the least-squares line \eqn{y_{t+1} - y_t
 #' = a + b y_t}{y_(t+1) - y_t = a + b y_t}: \eqn{\theta = -b}{theta = -b}
 #' (at least \eqn{10^{-6}}{1e-6}), \eqn{\mu = -a/b}{mu = -a / b}, and
-#' \eqn{\sigma}{sigma} the standard deviation of the residuals (on
-#' \eqn{n - 2}), the time step of `y` taken as 1. The paths follow the
+#' \eqn{\sigma}{sigma} the root of the residual sum of squares over
+#' \eqn{n - 2}, \eqn{n} the length of `y` (the line has \eqn{n - 1}
+#' pairs, so this is not the residual standard error on \eqn{n - 3}
+#' that `lm()` reports), the time step of `y` taken as 1. The paths follow the
 #' Euler-Maruyama scheme (Kloeden and Platen 1992)
 #' \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
 #'   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
@@ -269,7 +271,8 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #' sub-steps \eqn{h} that keep \eqn{\sigma^2 h / (2 \Delta^2)}{sigma^2 h /
 #' (2 d^2)} and \eqn{\max |v| h / \Delta}{max |v| h / d} at or below 0.4,
 #' within the stability limit of the explicit scheme (Press et al. 2007,
-#' section 20.2). The density is kept non-negative and of total 1. It
+#' section 20.2). The density is kept non-negative and integrates to 1
+#' (\eqn{\sum_i p_i \Delta = 1}{sum p_i d = 1}). It
 #' starts as a normal curve at the last count with standard deviation
 #' \eqn{\sigma + 1}{sigma + 1} and tends to the stationary normal density of
 #' mean
