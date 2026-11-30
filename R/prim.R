@@ -108,7 +108,7 @@ ccorr <- function(x, y) {
 #' @param x,a,b Numeric (or logical) vectors; `a` and `b` of the same
 #'   length.
 #' @param ddof The delta degrees of freedom, one whole number from 0: the
-#'   divisor is `n - ddof`.
+#'   divisor is `n - ddof`. Default 1.
 #' @return A number: the standard deviation in the units of `x`, or the
 #'   distance in the units of `a` and `b`.
 #' @references Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
@@ -168,9 +168,9 @@ cdistm <- function(a, b) {
 #' about the data (the density of a normal is evaluated, not fitted).
 #'
 #' @param x Numeric vector of quantiles.
-#' @param mean The mean \eqn{\mu}{mu}, one finite number.
+#' @param mean The mean \eqn{\mu}{mu}, one finite number, 0 by default.
 #' @param sd The standard deviation \eqn{\sigma}{sigma}, one positive finite
-#'   number.
+#'   number, 1 by default.
 #' @return A numeric vector the length of `x`.
 #' @seealso [stats::dnorm()].
 #' @examples
@@ -206,7 +206,7 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #' moment ratios \deqn{g_1 = m_3 / m_2^{3/2}, \qquad g_2 = m_4 / m_2^2 - 3,}{g_1
 #' = m_3 / m_2^(3/2), g_2 = m_4 / m_2^2 - 3,}
 #' with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
-#' n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
+#' n}, so kurtosis is excess kurtosis (a normal sample sits near zero). These
 #' are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
 #'
 #' Notation: \eqn{x_i} the values, \eqn{\bar x}{xbar} the mean of [cmn()],
@@ -284,12 +284,13 @@ cmom <- function(x) {
 #' \eqn{[0, 1]} or missing.
 #'
 #' @inheritParams cmom
-#' @param probs Probabilities, each in \eqn{[0, 1]}.
+#' @param probs Probabilities, each in \eqn{[0, 1]}. Default
+#'   `c(0, 0.25, 0.5, 0.75, 1)`.
 #' @param const The scale factor of `cmad()`, one number from 0: the
 #'   default 1.4826 is the rounded constant [stats::mad()] uses, so the two
 #'   agree exactly; `1` gives the unscaled median deviation.
-#' @param k The fence width in IQRs, one number from 0 (1.5 is Tukey's
-#'   convention, 3 the usual far-out cut).
+#' @param k The fence width in IQRs, one number from 0: 1.5 by default,
+#'   Tukey's convention (3 is the usual far-out cut).
 #' @return `cqnt()`: a numeric vector the length of `probs`, named as
 #'   [stats::quantile()] names it. `cmed()`, `cmad()`, `ciqr()`: a number.
 #'   `ctkyfnc()`: a named numeric vector, `lower` and `upper`.
@@ -360,11 +361,11 @@ ctkyfnc <- function(x, k = 1.5) {
 #' Trimmed and winsorized means (C backend)
 #'
 #' Two ways to stop a handful of extreme rows dominating a column's
-#' centre. `ctrmmean()` DISCARDS the `floor(n * trim)` largest and
+#' centre. `ctrmmean()` drops the `floor(n * trim)` largest and
 #' smallest values, as `mean(x, trim = )` does. `cwinsmean()` instead
-#' PULLS THEM IN to the most extreme surviving values, so every
-#' observation still counts, usually the better choice when the extremes
-#' are real measurements rather than errors.
+#' sets them to the most extreme remaining values, so every observation
+#' still counts; it is usually the better choice when the extremes are
+#' real measurements and not errors.
 #'
 #' With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor}{g = floor(n trim)} and
 #' the sorted values \eqn{x_{(1)} \le \dots \le x_{(n)}}{x_(1) <= ... <= x_(n)},
@@ -385,7 +386,7 @@ ctkyfnc <- function(x, k = 1.5) {
 #'
 #' @inheritParams cmom
 #' @param trim The proportion trimmed (or winsorized) at each end, one
-#'   number from 0 to 0.5.
+#'   number from 0 to 0.5. Default 0.1.
 #' @return A number in the units of `x`.
 #' @seealso [cmed()], [cmad()], [cmom()].
 #' @examples
@@ -417,7 +418,7 @@ cwinsmean <- function(x, trim = 0.1) {
 #' weighted by population, or measurements weighted by their precision.
 #'
 #' The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}{xbar_w = sum_i w_i
-#' x_i / sum_i w_i}. The weights are read as RELIABILITY weights, so the
+#' x_i / sum_i w_i}. The weights are read as reliability weights, so the
 #' variance is \deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
 #'   {\sum_i w_i - \sum_i w_i^2 / \sum_i w_i},}{s_w^2 = ((sum_i w_i (x_i -
 #' xbar_w)^2) / (sum_i w_i - sum_i w_i^2 / sum_i w_i)),}
@@ -616,9 +617,10 @@ ccovm <- function(x) {
 #' replicates understate the spread.
 #'
 #' @param x Numeric (or logical) vector to resample.
-#' @param B The number of replicates, one whole number from 1.
+#' @param B The number of replicates, one whole number from 1: 1000 by
+#'   default.
 #' @param seed The seed of the core's generator, one whole number from 0,
-#'   below \eqn{2^{53}}.
+#'   below \eqn{2^{53}}; 42 by default.
 #' @return A numeric vector of `B` replicate means.
 #' @references Efron, B. and Tibshirani, R. J. (1993). *An Introduction to
 #'   the Bootstrap*. Chapman and Hall, New York.
@@ -669,7 +671,8 @@ cbootmean <- function(x, B = 1000L, seed = 42L) {
 #' @param treat Treatment indicator, 0/1 or `TRUE`/`FALSE`; `NA` allowed.
 #' @param ps Propensity scores in \eqn{[0, 1]}, the length of `treat`;
 #'   `NA` allowed.
-#' @param trimlo,trimhi The clamp bounds, `0 < trimlo < trimhi < 1`.
+#' @param trimlo,trimhi The clamp bounds, `0 < trimlo < trimhi < 1`:
+#'   0.01 and 0.99 by default.
 #' @return The weights, the length of `treat`.
 #' @references Rosenbaum, P. R. and Rubin, D. B. (1983). The central role
 #'   of the propensity score in observational studies for causal effects.

@@ -475,8 +475,8 @@ ncvjn <- function(
 #' @param pop The person file (for personal crimes: `IDPER`, `YEARQ`,
 #'   `WGTPERCY`, `V2117`, `V2118`) or the household file (for property
 #'   crimes: `IDHH`, `YEARQ`, `WGTHHCY`, `V2117`, `V2118`).
-#' @param type The type of crime: one of the names above, or `V4529`
-#'   codes.
+#' @param type The type of crime: one of the names above (`"violent"` by
+#'   default), or `V4529` codes.
 #' @param by `NULL` or the name of a column of `pop` whose values are the
 #'   domains (sex, age group, region): a characteristic of the person or
 #'   household. A characteristic of the incident (a weapon, the place) is
@@ -509,7 +509,7 @@ ncvjn <- function(
 #' @param ci `"log"` (the default), `"wald"` or `"bjs"` (BJS's printed limits).
 #' @param ygrp The first year of each Year Group and the year after the
 #'   last: increasing whole numbers, the last `Inf` for a group without
-#'   an end.
+#'   an end. Default `c(1993, 1997, 2006, 2016, Inf)`.
 #' @inheritParams ncvjn
 #' @inheritParams svymx
 #' @return A data frame with a row per year (or pool) and domain: `year`
@@ -737,7 +737,7 @@ ncvrt <- function(
 #'   labelled value `"(1) Yes"` is read as its code). `NULL` (or `"all"`,
 #'   the form the command line and the other languages take) gives the
 #'   whole distribution: the percentage of each code found in the
-#'   victimisations of the type, one after the other.
+#'   victimisations of the type, one after the other. 1 by default.
 #' @param est `"vic"` (the default), percentages of victimisations, or
 #'   `"incident"`, percentages of incidents.
 #' @param na `"denominator"` (the default): a victimisation whose `chr`
@@ -1041,7 +1041,8 @@ ncvdf <- function(
 #' and \eqn{c} the Census Bureau's parameters of the year, the type of
 #' crime (personal or property) and the kind of estimate (overall or
 #' domain). The standard error is \eqn{\sqrt{V}}{sqrt(V)}: `NaN` when
-#' \eqn{V} is negative, which a negative \eqn{a} gives a very large total.
+#' \eqn{V} is negative, as a negative \eqn{a} makes it for a very large
+#' total.
 #' `cv` is its percent relative standard error, \eqn{100 \sqrt{V} /
 #' \hat\theta}{100 sqrt(V) / theta}.
 #'
@@ -1061,7 +1062,7 @@ ncvdf <- function(
 #' and its standard error divided by \eqn{n_Y}).
 #'
 #' The interval: with \eqn{q} the normal quantile at `level` (1.96 at
-#' 95%), `ci = "wald"` is \eqn{\hat\theta \pm q \sqrt{V}}{theta +/- q
+#' 95\%), `ci = "wald"` is \eqn{\hat\theta \pm q \sqrt{V}}{theta +/- q
 #' sqrt(V)}, the interval of BJS's bulletins (Tapp and Coen 2025,
 #' Methodology), and `ci = "log"` (the default) the range-preserving one
 #' that Williams et al. (2015, section 4.1) recommend: the log-transform
@@ -1148,7 +1149,7 @@ ncvdf <- function(
 #'   estimate: one per estimate (or one for all).
 #' @param test `TRUE` to test the difference between the two estimates.
 #' @param rho The correlation \eqn{\hat\rho}{rho} of the test.
-#' @param level The confidence level of the interval.
+#' @param level The confidence level of the interval. Default 0.95.
 #' @param ci `"log"` (the default) or `"wald"`.
 #' @param year `NULL`, or the collection year of each estimate (one for
 #'   all), a list of the years of each pooled estimate: the year of the

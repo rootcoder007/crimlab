@@ -108,18 +108,19 @@
 #' @param by `NULL`, or the group of each stay: labels.
 #' @param w `NULL`, or the count each row stands for: numbers from 0.
 #' @param thr The days beyond which a stay is prolonged: one number from 0.
+#'   Default 15.
 #' @param hours,miss `NULL`, or the average hours out of cell (from 0) and
 #'   the percentage of days without four hours out (0 to 100) of each stay.
 #' @param alert `NULL`, or alerts on each stay: one column or several (a
 #'   matrix, data frame or list), each `TRUE`/`FALSE`, 0/1 or
 #'   `"yes"`/`"no"`.
 #' @param amin The alerts at which a stay qualifies whatever its length:
-#'   a whole number from 1.
+#'   a whole number from 1. Default 2.
 #' @param elig,excl `NULL`, or for each stay `TRUE` when it may qualify
 #'   (`elig`) or when contact meeting the rules was recorded (`excl`), in
 #'   the forms `alert` takes.
 #' @param level The level of the exact intervals: one number between 0 and
-#'   1.
+#'   1. Default 0.95.
 #' @return An object of class `mndla`, a list: `tab`, a data frame with
 #'   one row per group (then `"all"`) and denominator (`group`, `den`, `n`,
 #'   `k` those that qualify, `share`, `lo` and `hi` the Clopper-Pearson

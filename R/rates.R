@@ -84,9 +84,11 @@
 #'   per row (proportions only).
 #' @param grp `NULL` (each row is a group, named by the names of `x`) or
 #'   the group of each row: labels.
-#' @param type `"rate"` (events over exposure) or `"prop"` (a proportion).
+#' @param type `"rate"` (events over exposure, the default) or `"prop"`
+#'   (a proportion).
 #' @param per The rates and differences are given per `per` units of `n`
 #'   (1e5 for rates per 100,000, 100 for percentages): one positive number.
+#'   Default 1.
 #' @inheritParams cntreg
 #' @return An object of class `grprr`, a list: `rates`, a data frame with
 #'   one row per group (`group`, `x`, `n`, `rate`, `lo`, `hi` the

@@ -58,8 +58,8 @@
 #'   frame (one row per person).
 #' @param w The score's weights: one per column of `x` (matched by name when
 #'   both are named).
-#' @param b The score's constant.
-#' @param t The cut: a person is flagged when the score is above it.
+#' @param b The score's constant. Default 0.
+#' @param t The cut: a person is flagged when the score is above it. Default 0.
 #' @param act `NULL` (all features actionable), or the actionable features:
 #'   names, positions or one logical per feature.
 #' @param lo,hi `NULL` (no bound), or one bound per feature (`-Inf`, `Inf`
@@ -69,6 +69,7 @@
 #' @param cost `NULL` (1 each), or one cost per unit per feature, from 0.
 #' @param grp `NULL`, or group labels for the summary.
 #' @param maxcomb The most step combinations enumerated for one person.
+#'   Default `1e6`.
 #' @return An object of class `rcours`, a list: `tab`, one row per person:
 #'   `group`, `score`, `flag`, `feasible`, `cost`, `new` (the score after
 #'   the change); `delta`, the changes (people by features); `sum`, by

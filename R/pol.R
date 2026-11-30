@@ -126,7 +126,7 @@ clrsmp <- function(clra, reca, clrb, recb) {
 #'   `y`; named inputs are matched to `y` by name, unnamed ones by position
 #'   (only names protect against a mismatch).
 #' @param ref The reference group, by name (matched exactly, case included;
-#'   a factor by its label) or by position in `y` as given.
+#'   a factor by its label) or by position in `y` as given. Default 1.
 #' @param gamma The factor within which true exposure lies around the
 #'   proxy: one number, at least 1.
 #' @return A data frame with one row per group, in the order of `y`:

@@ -51,8 +51,8 @@
 #'   numbers), compared as text.
 #' @param id The person-year of each record: one label, or a list of labels
 #'   (person and year) combined.
-#' @param ord `"region"` or `"given"`, the order of the records within a
-#'   person-year.
+#' @param ord `"region"` (the default) or `"given"`, the order of the
+#'   records within a person-year.
 #' @return A data frame of class `plcvol`, one row per person-year in the
 #'   order of first appearance: `id` (the labels, one column each when
 #'   `id` is a list), `n` (records), `within`, `across` and `vm` (their

@@ -278,9 +278,9 @@ ovrsoc <- function(x, tag = "SO", term = c("subject official",
 #'
 #' @inheritParams ovrtxt
 #' @param x The reports: pages (HTML) or texts, a character vector.
-#' @param vocab The keyword groups: the name of a preset (`"mhr"`), a
-#'   named list of character vectors (one group each), or a character
-#'   vector (each word a group of its own).
+#' @param vocab The keyword groups: the name of a preset (`"mhr"`, the
+#'   default), a named list of character vectors (one group each), or a
+#'   character vector (each word a group of its own).
 #' @return A data frame with one row per report: a logical column per
 #'   group, named by the group (`TRUE` when the report holds a word of it;
 #'   `NA` for a report that is `NA`) and `terms` (character), the words
@@ -335,7 +335,7 @@ ovrkwd <- function(x, vocab = "mhr", html = NA) {
 #'
 #' @param data The coded table: a data frame, one row per report.
 #' @param schema The fields, as [ovrsch()] gives them; only `name` and
-#'   `rule` are read.
+#'   `rule` are read. Default `ovrsch()`, the SIU preset.
 #' @param shape `NULL`, or patterns named by column: a named character
 #'   vector.
 #' @return A data frame with one row per row of `data`: `row` (integer,

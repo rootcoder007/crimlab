@@ -240,12 +240,14 @@ wdlng <- function(
 #' @param y The name of the column of offences in the period: counts
 #'   from 0, or 0 and 1; `NA` for a period not observed.
 #' @param time The name of the column of periods (years or ages):
-#'   numbers.
+#'   numbers. Default `"time"`.
 #' @param k The clean periods at the end of observation that make a
-#'   person a desister: a whole number from 1.
-#' @param chr The offences that make a person chronic: a number from 1.
+#'   person a desister: a whole number from 1, 3 by default.
+#' @param chr The offences that make a person chronic: a number from 1, 5
+#'   by default.
 #' @param top The fractions of people, from the most active, whose share
-#'   of the offences is reported: numbers above 0, at most 1.
+#'   of the offences is reported: numbers above 0, at most 1. Default
+#'   `c(0.05, 0.1, 0.2)`.
 #' @return An object of class `crcar`, a list: `per`, one row per person
 #'   in the order of their first row (`id`, `nobs`, `first`, `last`,
 #'   `ever`, `onset`, `lastoff`, `career`, `active`, `total`, `lambda`,
@@ -468,16 +470,19 @@ print.crcar <- function(x, ...) {
 #' outside `lo` to `hi` for `"cnorm"`; `lo` not below `hi`.
 #'
 #' @inheritParams crcar
-#' @param k The number of groups: a whole number from 1 to 10.
-#' @param deg The degree of the polynomials: a whole number from 0 to 5.
+#' @param k The number of groups: a whole number from 1 to 10, 2 by
+#'   default.
+#' @param deg The degree of the polynomials: a whole number from 0 to 5,
+#'   2 by default.
 #' @param model `"poisson"` (the default), `"zip"`, `"logit"` or
 #'   `"cnorm"`.
 #' @param lo,hi For `"cnorm"`, the censoring points: `NULL` for the
 #'   smallest and the largest `y`.
-#' @param starts The number of starts: a whole number from 1 to 5.
-#' @param maxit The most iterations of each start.
+#' @param starts The number of starts: a whole number from 1 to 5, 1 by
+#'   default.
+#' @param maxit The most iterations of each start: 500 by default.
 #' @param tol The relative change of the log-likelihood that ends the
-#'   iterations.
+#'   iterations: `1e-10` by default.
 #' @return An object of class `gbtrj`, a list: `groups` (`group`,
 #'   `share`, `se`, `n` assigned, `avepp`, `occ`); `coef` (`group`,
 #'   `term`: `b0` to `b<deg>`, `gamma` for `"zip"`, `logsigma` for
@@ -485,7 +490,7 @@ print.crcar <- function(x, ...) {
 #'   observed period (`id`, `p1` to `p<k>`, `group`); `fit`, one row per
 #'   period and group (`time`, `group`, `fit` the expected outcome:
 #'   \eqn{e^\eta}{e^eta}, \eqn{(1 - \omega) e^\eta}{(1 - omega) e^eta}, the
-#' probability, or
+#'   probability, or
 #'   \eqn{\eta}{eta} for `"cnorm"`; `obs`, the mean outcome of those assigned
 #'   to the group, `NA` where none is observed); `stat`, a named vector
 #'   (`loglik`, `npar`, `n` persons, `nobs` periods observed, `bic`,
