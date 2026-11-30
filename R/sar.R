@@ -111,6 +111,16 @@
 #' the tracks are not laid evenly; a plan searched by parallel sweeps does
 #' at least as well.
 #'
+#' Notation: \eqn{W} sweep width, \eqn{z} track length, \eqn{A} area,
+#' \eqn{S} track spacing, \eqn{C} coverage, \eqn{p(x)} the lateral range
+#' curve, \eqn{\mathrm{POC}_i}{POC_i}, \eqn{\mathrm{POD}_i}{POD_i} the
+#' containment and detection probabilities of area or cell \eqn{i},
+#' \eqn{\sigma}{sigma} the datum's standard deviation. Assumptions: the
+#' object is stationary during the search, detections on different
+#' tracks or searches are independent given its position, and the
+#' sweep width describes the sensor in the conditions searched; POD and
+#' POS are model probabilities, not frequencies observed.
+#'
 #' All distances (\code{x}, \code{W}, \code{S}, \code{navsd}, the grid
 #' edges, \code{center}, \code{end}, \code{sigma}, \code{effort}) are in one
 #' unit of the user's choice, and areas in its square.
@@ -701,7 +711,7 @@ print.opteffort <- function(x, ...) {
 #' it.
 #'
 #' @details
-#' \strong{Setting.} The object lies at \eqn{X \sim N_2(0, \sigma^2
+#' \strong{Setting and notation.} The object lies at \eqn{X \sim N_2(0, \sigma^2
 #' I)}{X ~ N2(0, sigma^2 I)} about the datum; \eqn{E = \sqrt{2 \log
 #' 2}\,\sigma \approx 1.1774\,\sigma}{E = sqrt(2 log 2) sigma = 1.1774
 #' sigma} is the radius of the circle holding half of it. Search \eqn{s}
@@ -742,6 +752,11 @@ print.opteffort <- function(x, ...) {
 #' ones before (a greedy sequence), which need not be optimal for the
 #' total effort; for that, see [opteffort()]. The answer depends on the
 #' effort only through \eqn{z_s}, so `E` scales `side` alone.
+#'
+#' \strong{Assumptions.} A stationary object with a circular normal
+#' position, effort spread evenly over each square, detection by the
+#' chosen POD curve with independent searches; the square shape and the
+#' greedy order are Frost's simplification.
 #'
 #' @param effort Positive numeric vector: the effort (sweep width times
 #'   track length) of each search in turn, in the square of the units of
@@ -876,6 +891,12 @@ print.optsqr <- function(x, ...) {
 #' definite range sensor, two tracks drawn as the curve shifted by half
 #' the spacing either way); before 0.1.0 22 of the lines called
 #' \code{plot()} methods that do not exist.
+#'
+#' Notation, algorithm and assumptions: the figures are indexed \eqn{c-k}
+#' (chapter \eqn{c}, figure \eqn{k}); the result is a fixed table, so
+#' nothing is computed or assumed beyond what each \code{yours} line
+#' computes with the functions it names (their pages give the formulas
+#' and assumptions). Frost (1996) has no DOI.
 #' @param fig A figure number as text, \code{"5-7"}, or the chapter as a
 #'   number with \code{num}; \code{NULL} (the default) lists every figure.
 #' @param num The figure's number within chapter \code{fig}, or \code{NULL}.
