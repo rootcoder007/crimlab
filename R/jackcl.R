@@ -124,6 +124,14 @@ jackcl <- function(rt, mu, c = 1, n) {
   .jackcl2(rt, mu, c, n, k, v, j, marg)
 }
 
+#' @export
+print.jackcl <- function(x, ...) {
+  cat("jackcl: closed Jackson network of ", nrow(x$tab), " nodes and ",
+      x$n, " customers\n", sep = "")
+  print(format(x$tab, digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
 #' jackcl() from here on, split off to keep it short.
 #' @noRd
 .jackcl2 <- function(rt, mu, c, n, k, v, j, marg) {
@@ -133,12 +141,4 @@ jackcl <- function(rt, mu, c = 1, n) {
   tab <- data.frame(node = seq_len(k), v = v, c = c, mu = mu, x = x, l = l,
                     w = l / x, util = x / (mu * c))
   structure(list(tab = tab, marg = marg, n = n, rt = rt), class = "jackcl")
-}
-
-#' @export
-print.jackcl <- function(x, ...) {
-  cat("jackcl: closed Jackson network of ", nrow(x$tab), " nodes and ",
-      x$n, " customers\n", sep = "")
-  print(format(x$tab, digits = 4), row.names = FALSE)
-  invisible(x)
 }

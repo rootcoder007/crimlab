@@ -99,6 +99,16 @@ shfpr <- function(xb, nb, xa, na, level = 0.9) {
                  sig = p <= 1 - level, level = level), class = "shfpr")
 }
 
+#' @export
+print.shfpr <- function(x, ...) {
+  cat("shfpr: shift of proportions at", nrow(x$tab), "sites\n")
+  cat("average shift ", format(x$dbar, digits = 4), "; T+ = ",
+      format(x$tplus), " of n* = ", x$nstar, "; exact p = ",
+      format(x$p, digits = 3), if (x$sig) " (significant)" else
+        " (not significant)", " at ", 100 * x$level, "%\n", sep = "")
+  invisible(x)
+}
+
 #' Exact two-sided p-value of T+ given (mid)ranks r.
 #' @noRd
 .srexact <- function(r, t) {
@@ -114,14 +124,4 @@ shfpr <- function(xb, nb, xa, na, level = 0.9) {
   up <- sum(f[(k + 1L):length(f)])
   lo <- sum(f[1:(k + 1L)])
   min(1, 2 * min(up, lo))
-}
-
-#' @export
-print.shfpr <- function(x, ...) {
-  cat("shfpr: shift of proportions at", nrow(x$tab), "sites\n")
-  cat("average shift ", format(x$dbar, digits = 4), "; T+ = ",
-      format(x$tplus), " of n* = ", x$nstar, "; exact p = ",
-      format(x$p, digits = 3), if (x$sig) " (significant)" else
-        " (not significant)", " at ", 100 * x$level, "%\n", sep = "")
-  invisible(x)
 }

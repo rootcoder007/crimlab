@@ -115,6 +115,18 @@ bdq <- function(lam, mu, c = 1, k = Inf, src = Inf, mu0 = mu, ks = 0) {
   .bdq2(lam, mu, c, k, src, mu0, ks, top, rho)
 }
 
+#' @export
+print.bdq <- function(x, ...) {
+  cat("bdq: M/M/", x$c, "/", format(x$k), "/", format(x$src),
+      if (x$ks > 0) paste0(", rate ", format(x$mu0, digits = 4),
+                           " below ", x$ks, " present"),
+      "; rho = ", format(x$rho, digits = 4), "\n", sep = "")
+  d <- data.frame(l = x$l, lq = x$lq, w = x$w, wq = x$wq, leff = x$leff,
+                  pk = x$pk, lost = x$lost, idle = x$idle)
+  print(format(d, digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
 #' bdq() from here on, split off to keep it short.
 #' @noRd
 .bdq2 <- function(lam, mu, c, k, src, mu0, ks, top, rho) {
@@ -141,16 +153,4 @@ bdq <- function(lam, mu, c = 1, k = Inf, src = Inf, mu0 = mu, ks = 0) {
                  idle = 1 - bs / c, rho = rho, lam = lam, mu = mu, c = c,
                  k = k, src = src, mu0 = mu0, ks = ks),
             class = "bdq")
-}
-
-#' @export
-print.bdq <- function(x, ...) {
-  cat("bdq: M/M/", x$c, "/", format(x$k), "/", format(x$src),
-      if (x$ks > 0) paste0(", rate ", format(x$mu0, digits = 4),
-                           " below ", x$ks, " present"),
-      "; rho = ", format(x$rho, digits = 4), "\n", sep = "")
-  d <- data.frame(l = x$l, lq = x$lq, w = x$w, wq = x$wq, leff = x$leff,
-                  pk = x$pk, lost = x$lost, idle = x$idle)
-  print(format(d, digits = 4), row.names = FALSE)
-  invisible(x)
 }
