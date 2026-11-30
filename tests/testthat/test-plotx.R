@@ -86,6 +86,10 @@ test_that("series over time", {
   expect_s3_class(drw(plotcal(as.character(days[1:3]), c(1, 1, 1),
                               col = "black")), "data.frame")
   expect_error(plotcal("not a date", 1), "^plotcal: `x` must be dates")
+  # nine equal steps from the least to the greatest value
+  expect_identical(crimlab:::.calsh(c(0, 7.99, 8, NA, 0.9, 0.88)),
+                   c(1, 9, 9, NA, 2, 1))
+  expect_identical(crimlab:::.calsh(0:9 / 2), c(1:9, 9))
   d <- expand.grid(year = 2015:2020, area = c("n", "s", "e"))
   d$v <- c(1:6, 6:1, rep(3, 6))
   hz <- drw(plothrz(d$v, d$year, d$area, bands = 2))

@@ -71,7 +71,10 @@ the largest \eqn{|d_t|} over all series, each band covers \eqn{D /}
 \code{bands} and \code{band} is \eqn{\lceil |d_t| \, \mathrm{bands} / D
 \rceil}{ceiling(|d_t| bands / D)}, so the darkest shade marks the
 largest distances. The calendar shades each day by its value in nine
-equal steps between the least and the greatest value.
+equal steps between the least value \eqn{m} and the greatest \eqn{M}:
+shade \eqn{1 + \min(8, \lfloor 9 (y - m) / (M - m) \rfloor)}{1 +
+min(8, floor(9 (y - m) / (M - m)))}, the greatest value in the ninth
+step with the others of the top ninth.
 }
 \examples{
 days <- seq(as.Date("2024-01-01"), as.Date("2024-03-31"), by = "day")
