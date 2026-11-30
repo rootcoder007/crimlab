@@ -190,7 +190,11 @@ int clab_calaud(const int *area, const double *risk, const double *outc,
     g2[a] = 2.0 * A(6, a);
   }
   const double rho = pear(ar + 4 * static_cast<long long>(na), ar + 5 * static_cast<long long>(na), na);
-  const double nn = na, s = (nn * nn * nn - nn) * (1.0 - rho) / 6.0;
+  // S = sum (R - Q)^2 of the mid-ranks; with ties rho (the correlation of
+  // the mid-ranks) is no longer 1 - 6 S / (m^3 - m), and no p-value is given
+  kutil::ksum ss;
+  for (int a = 0; a < na; ++a) ss.add(A(6, a) * A(6, a));
+  const double s = ss.val();
   st[0] = na;
   st[1] = rho;
   st[2] = s;
