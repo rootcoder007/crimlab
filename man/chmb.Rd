@@ -26,10 +26,15 @@ trimmed and detrended by its lowess smooth, the pair of windows of
 \code{wopt} points with the largest correlation fixes the shift, and windows
 of \code{wval} points at that shift are compared with windows at other
 shifts by a standardised Wilcoxon rank-sum statistic. The validation
-windows are stepped by \code{wval} from the best pair in both directions
-while a whole window fits, so the windows flush with either end of a
-profile are used (before 0.1.0 the forward steps stopped one window
-short of the end while the backward ones reached the start).
+windows are stepped by \code{wval} from the best pair as the authors' own
+implementation steps them (toolmaRk 0.0.2, \code{chumbley_non_random()},
+whose values this function reproduces): with windows numbered from 1 to
+\eqn{n_r}{nr} by their start, a step backward is taken while the next
+start is at least 1, a step forward while it is below
+\eqn{n_r}{nr}, so the window flush with the end of a profile is never
+used while the one flush with its start is. The asymmetry is that of
+the reference software; the papers were not available to check whether
+the method itself intends it, so it is kept, and stated here.
 }
 \details{
 VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
