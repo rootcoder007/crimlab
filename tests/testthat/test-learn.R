@@ -95,30 +95,28 @@ test_that("enpath(w = ) is the fit to copies of rows, and glmnet's", {
 })
 
 test_that("enpath(w = ) agrees with glmnet(weights = ) and cv.glmnet", {
-  skip_if_not_installed("glmnet")
+  # glmnet() and cv.glmnet() of glmnet at the penalties of its own
+  # weighted path, stored in ref/learn.txt by dev/ref/learn.R
+  gl <- refget("learn")
   x <- ref$x[1:80, ]
   fd <- rep(1:4, 20)
   v <- 0.5 + (seq_len(80) %% 7) / 3
+  expect_equal(c(sum(x), sum(ref$y[1:80]), sum(ref$yb[1:80])), gl$inp,
+               tolerance = 1e-12, info = "inputs changed")
   for (fam in c("gaussian", "binomial")) {
     yy <- if (fam == "gaussian") ref$y[1:80] else ref$yb[1:80]
     for (a in c(1, 0.3)) {
       info <- paste(fam, a)
+      g <- gl[[paste0(substr(fam, 1, 3), a)]]
       lam <- enpath(x, yy, fam, a, nlam = 6, lmr = 0.05, w = v)$lambda
+      # glmnet's own path from the weighted data: the same penalties
+      expect_equal(lam, g$lam, tolerance = 1e-10, info = info)
       r <- enpath(x, yy, fam, a, lambda = lam, fold = fd, w = v,
                   tol = 1e-20, maxit = 1e7)
-      ctl <- list(thresh = 1e-20, maxit = 1e7)
-      g <- glmnet::glmnet(x, yy, family = fam, alpha = a, lambda = lam,
-                          weights = v, control = ctl)
-      cv <- glmnet::cv.glmnet(x, yy, family = fam, alpha = a, lambda = lam,
-                              weights = v, foldid = fd, control = ctl)
-      expect_lt(max(abs(r$beta - as.matrix(g$beta))), 1e-8, label = info)
-      expect_lt(max(abs(r$a0 - unname(g$a0))), 1e-8, label = info)
-      expect_lt(max(abs(r$cvm - cv$cvm)), 1e-8, label = info)
-      expect_lt(max(abs(r$cvsd - cv$cvsd)), 1e-8, label = info)
-      # glmnet's own path from the weighted data starts at the same penalty
-      g0 <- glmnet::glmnet(x, yy, family = fam, alpha = a, weights = v,
-                           nlambda = 6, lambda.min.ratio = 0.05)
-      expect_equal(lam[1L], g0$lambda[1L], tolerance = 1e-10, info = info)
+      expect_lt(max(abs(r$beta - g$beta)), 1e-8, label = info)
+      expect_lt(max(abs(r$a0 - g$a0)), 1e-8, label = info)
+      expect_lt(max(abs(r$cvm - g$cvm)), 1e-8, label = info)
+      expect_lt(max(abs(r$cvsd - g$cvsd)), 1e-8, label = info)
     }
   }
 })
