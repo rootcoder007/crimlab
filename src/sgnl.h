@@ -148,6 +148,18 @@ int clab_cclab(const int *bin, int h, int w, int conn, int *lab, int *K);
  * area / hull area. CLAB_EARG for a label outside 0..K. */
 int clab_ccstat(const int *lab, int h, int w, int K, double *st);
 
+/* Single-linkage clusters of the regions 1..K of lab (h by w): the
+ * distance of two regions is the least Euclidean distance between their
+ * pixel centres; the minimum spanning tree by Prim's algorithm (mst,
+ * K - 1 rows by 3, column major: the two regions (1-based) and the
+ * length, in the order added); clusters are the components joined by
+ * edges shorter than the cut *hc: given (finite, > 0) or, when NaN, the
+ * midpoint of the largest gap between consecutive sorted edge lengths
+ * (with fewer than 2 edges no cut: every region alone, *hc = 0). memb
+ * (K) the cluster of each region, 1.. in order of the lowest region.
+ * CLAB_EARG for bad sizes or labels. */
+int clab_rgsl(const int *lab, int h, int w, int K, double *hc, int *memb, double *mst);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

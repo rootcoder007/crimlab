@@ -78,3 +78,20 @@ def cclab(x: Any, conn: Any = 8) -> Any:
     the region's unit squares. Wiesner et al. (2021), sec. 17.7.2.
     """
     return jcall("cclab", x=x, conn=conn)
+
+
+def rgsl(x: Any, h: Any = None) -> Any:
+    r"""Single-linkage clusters of the regions of a binary image.
+
+    The arguments and the result are those of R's ``rgsl()`` for a binary
+    image ``x`` (8-adjacency); ``mst`` a matrix (from, to, dist) and
+    ``clus`` without ``nreg``.
+
+    Notes
+    -----
+    Region distance: the least distance between pixel centres; minimum
+    spanning tree by Prim; cut :math:`h^*` at the middle of the largest
+    gap between sorted tree edge lengths unless ``h`` is given. Wiesner et
+    al. (2021), sec. 17.7.2; Gower and Ross (1969).
+    """
+    return jcall("rgsl", x=x, h=h)

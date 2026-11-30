@@ -106,4 +106,30 @@ SEXP C_clab_r_cclab(SEXP bin, SEXP conn) {
   return out;
 }
 
+// rgsl(): lab an integer matrix of regions 1..K (cclab()), cut h or NaN.
+SEXP C_clab_r_rgsl(SEXP lab, SEXP K, SEXP hcut) {
+  clab::who = "rgsl";
+  const int h = Rf_nrows(lab), w = Rf_ncols(lab), k = Rf_asInteger(K);
+  SEXP mb = PROTECT(Rf_allocVector(INTSXP, k));
+  SEXP ms = PROTECT(Rf_allocMatrix(REALSXP, k - 1, 3));
+  double hc = Rf_asReal(hcut);
+  if (clab_rgsl(INTEGER(lab), h, w, k, &hc, INTEGER(mb), REAL(ms)) != CLAB_OK) fail("the labels are not valid.");
+  // the clusters as regions: hulls of their union
+  int nc = 0;
+  for (int i = 0; i < k; ++i) nc = std::max(nc, INTEGER(mb)[i]);
+  std::vector<int> l2(static_cast<std::size_t>(h) * w);
+  for (std::size_t p = 0; p < l2.size(); ++p) l2[p] = INTEGER(lab)[p] ? INTEGER(mb)[INTEGER(lab)[p] - 1] : 0;
+  SEXP st = PROTECT(Rf_allocMatrix(REALSXP, nc, 9));
+  clab_ccstat(l2.data(), h, w, nc, REAL(st));
+  static const char *const nm[] = {"memb", "mst", "h", "st", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 4));
+  SET_VECTOR_ELT(out, 0, mb);
+  SET_VECTOR_ELT(out, 1, ms);
+  SET_VECTOR_ELT(out, 2, Rf_ScalarReal(hc));
+  SET_VECTOR_ELT(out, 3, st);
+  out = clab::nlist(out, nm);
+  UNPROTECT(4);
+  return out;
+}
+
 }  // extern "C"
