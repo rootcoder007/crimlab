@@ -14,11 +14,11 @@
 #' @param z2 `NULL` or a second surface over the same grid, drawn with the
 #'   first in one back-to-front order (a majoriser over a loss).
 #' @param theta,phi Viewing angles in degrees: the turn about the vertical
-#'   axis and the elevation above the floor (0 to 90).
+#'   axis and the elevation above the floor (0 to 90). Defaults -30 and 25.
 #' @param shade `TRUE` for grey facets lit from `ltheta`, `lphi`; `FALSE`
 #'   for a white wireframe (default `TRUE`).
 #' @param ltheta,lphi The light, in degrees, turned and raised from the
-#'   direction of the viewer.
+#'   direction of the viewer (defaults -60 and 20).
 #' @param expand The height of the box relative to its width (default 0.6).
 #' @param levels `NULL` or the contour levels for the floor.
 #' @param nlev About how many round contour levels when `levels` is `NULL`

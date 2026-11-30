@@ -301,7 +301,8 @@ print.gtwreg <- function(x, ...) {
 #'
 #' @param x,y The two variables: factors (their levels, in order) or
 #'   vectors (their sorted values), one value per observation, no `NA`.
-#' @param minsup,minconf The least support and confidence, from 0 to 1.
+#' @param minsup,minconf The least support and confidence, from 0 to 1
+#'   (defaults 0.1 and 0.2).
 #' @param empty `TRUE` to keep the rules with an empty left-hand side
 #'   (default `TRUE`).
 #' @param nm The names of the two variables in the items

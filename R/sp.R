@@ -431,8 +431,8 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   `sqrt(pi / 2)` times the Euclidean expectation and `E R_k^2 = k / (2
 #'   lambda)`; no edge-corrected (Donnelly) expectation is published for it,
 #'   so `ce` holds `NaN` except `z`, about the uncorrected expectation with
-#'   `Var R_1 = (4 - pi) / (8 lambda)`. The Monte Carlo test is unchanged
-#'   (default `"euclid"`).
+#'   `Var R_1 = (4 - pi) / (8 lambda)`. The Monte Carlo test is unchanged.
+#'   Default `"euclid"`.
 #' @return A list. `order`, a data frame with one row per order `k`:
 #'   `mean` (the mean k-th neighbour distance), `exp` (its expectation under
 #'   CSR without edge effects, `c_k / sqrt(lambda)`), `ratio`, `pclu` and
@@ -514,7 +514,7 @@ nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
 #'   corrections carry over (a Manhattan ball of radius `r` lies in the
 #'   rectangle exactly when its centre is at least `r` from every edge),
 #'   while the isotropic correction, the share of a circle, has no
-#'   Manhattan form and is refused (default `"euclid"`).
+#'   Manhattan form and is refused. Default `"euclid"`.
 #' @return A data frame with one row per radius: `r`, `k` (in the square of
 #'   the coordinates' unit) and `l` (`sqrt(k / pi)`, or `sqrt(k / 2)` under
 #'   Manhattan distance).
@@ -804,7 +804,8 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 #' @param p The one-tailed probability that a pair is as close by chance:
 #'   one number strictly between 0 and 1 (default 0.5).
 #' @param minpts,minhi The fewest points (order 1) and member units (higher
-#'   orders) a cluster keeps: whole numbers from 2.
+#'   orders) a cluster keeps: whole numbers from 2 (default 10; `minhi`
+#'   defaults to `minpts`).
 #' @param maxord The highest order: one whole number from 1 to 20 (default 3).
 #' @param c The multiplier of each cluster's standard deviational ellipse
 #'   (see [sdell()]). Default 1.
@@ -884,7 +885,7 @@ nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
 #' @param win The rectangle the grid spans, `c(xmin, xmax, ymin, ymax)`;
 #'   points may lie outside it.
 #' @param nx,ny The numbers of grid nodes across and up: whole numbers from
-#'   2 to 10000.
+#'   2 to 10000 (default 20 each).
 #' @param r The search radius, positive, in the unit of the coordinates.
 #' @param top The number of busiest circles kept: one whole number from 1
 #'   (more than the cells of the grid keeps them all). Default 25.
@@ -947,8 +948,8 @@ stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
 #'   (default 999).
 #' @inheritParams nnidx
 #' @param metric The spatial distance: `"euclid"` or `"manhattan"`; the
-#'   test permutes times and needs no expectation, so both are exact
-#'   (default `"euclid"`).
+#'   test permutes times and needs no expectation, so both are exact.
+#'   Default `"euclid"`.
 #' @return A named numeric vector: `r` (the correlation), `pairs`, and the
 #'   permutation p-values `pup` (`(1 + #{r_perm >= r}) / (nsim + 1)`, large
 #'   r: events close in space are close in time when both are raw
