@@ -125,7 +125,7 @@ cmpreg <- function(y, x = NULL, z = NULL, expo = NULL, level = 0.95,
   px <- ncol(xm)
   pz <- ncol(zm)
   th0 <- c(log(mean(y)) - mean(off), rep(0, px + pz - 1L))
-  ev <- function(t) .cmll(t, y, xm, zm, off)
+  ev <- function(t) .cmpll(t, y, xm, zm, off)
   o <- stats::optim(th0, function(t) -ev(t)$l, function(t) -ev(t)$g,
                     method = "BFGS",
                     control = list(reltol = 1e-12, maxit = maxit))
@@ -181,7 +181,7 @@ cmpreg <- function(y, x = NULL, z = NULL, expo = NULL, level = 0.95,
 
 #' Log-likelihood `l`, score `g`, nu and moments at t = (b, g).
 #' @noRd
-.cmll <- function(t, y, xm, zm, off) {
+.cmpll <- function(t, y, xm, zm, off) {
   px <- ncol(xm)
   eta <- off + drop(xm %*% t[seq_len(px)])
   nu <- exp(drop(zm %*% t[-seq_len(px)]))
