@@ -9,8 +9,8 @@
 #' Table 2, without computing times). Computed in the core.
 #'
 #' @param z An \eqn{n \times 2}{n x 2} matrix of points.
-#' @param lim,step The grid of starts for both coordinates (theirs: -20 to
-#'   20 by 2).
+#' @param lim,step The grid of starts for both coordinates (theirs and the
+#'   defaults: -20 to 20 by 2).
 #' @param tol The convergence tolerance: on the change of \eqn{L}{L} for the
 #'   grid, on the move of the centre for the disc starts (theirs:
 #'   \eqn{10^{-5}}{1e-5} each). Default 1e-5.
@@ -73,11 +73,11 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' paper does not say how "radius one plus e" draws the error; a normal
 #' radial error with standard deviation `err` is assumed.
 #'
-#' @param n,err,angle The design factors (theirs: 3, 4, 6, 10, 20; 0 and
-#'   5%; 90, 180 and 360 degrees).
+#' @param n,err,angle The design factors (theirs and the defaults: 3, 4,
+#'   6, 10, 20; 0 and 5%; 90, 180 and 360 degrees).
 #' @param nrep Replications per cell (theirs: 100). Default 100.
 #' @param tol,maxit The stopping rule (theirs: the centre moves less than
-#'   \eqn{10^{-5}}{1e-5}).
+#'   \eqn{10^{-5}}{1e-5}). Defaults 1e-5 and 10000.
 #' @inheritParams lossim
 #' @details
 #' \strong{Analysis of variance.} For \eqn{y = \log(\mathrm{distance})}{y =
@@ -126,7 +126,7 @@ shpsim <- function(n = c(3, 4, 6, 10, 20), err = c(0, 0.05),
 #'
 #' @param x A [shpnr()] or [shpsim()] result.
 #' @param err For `shpsim`: the error level drawn (default `x$cells$err[1]`).
-#' @param theta,phi Viewing angles, as for [srf3d()].
+#' @param theta,phi Viewing angles, as for [srf3d()] (defaults 40 and 25).
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.

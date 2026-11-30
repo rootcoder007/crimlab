@@ -30,6 +30,7 @@
 #' @param seed The seed of the random starts (default 42).
 #' @param upd,relax The update of [smacf()] (`"auto"`: their eq. 22 when
 #'   \eqn{n > 50}{n > 50}) and the relaxed update (both used in the paper).
+#'   Defaults `"auto"` and `TRUE`.
 #' @param btol A start reaches the lowest stress when its stress-1 is
 #'   within `btol` of it (default 1e-4).
 #' @param init `"random"`, or `"classical"`: one start, the classical
@@ -38,7 +39,8 @@
 #' @param lambda,omega,ntun The tunnelling method ([smxtnl()]): pole
 #'   strength \eqn{\lambda}{lambda} (1/3), pole width
 #'   \eqn{\omega}{omega} (`NULL`: \eqn{n/4}{n/4}, both recommended by
-#'   Groenen and Heiser 1996, section 5) and the most tunnelling steps.
+#'   Groenen and Heiser 1996, section 5) and the most tunnelling steps
+#'   (default 100).
 #' @details
 #' \strong{Stress reported.} For a solution \eqn{X}{X} with distances
 #' \eqn{d_{ij}}{d_ij} (\eqn{q}{q}-Minkowski), Kruskal's stress-1 at the

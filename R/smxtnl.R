@@ -388,7 +388,8 @@ smxtun <- function(D, X, lambda = 1 / seq(1.5, 10, by = 0.5),
 #' and \eqn{\omega}{omega}, as Groenen and Heiser (1996), Figure 3.
 #'
 #' @param x A [smxtun()] result.
-#' @param theta,phi Viewing angles of [graphics::persp()].
+#' @param theta,phi Viewing angles of [graphics::persp()] (defaults 40
+#'   and 25).
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
