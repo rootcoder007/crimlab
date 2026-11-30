@@ -503,12 +503,12 @@ test_that("fair(): fnfp, a cut per group and the stratified bootstrap", {
   expect_error(fair(s, y, g, nboot = 1e8), "at most")
 })
 
-test_that("chmb() takes the last full validation window, as the first", {
+test_that("chmb() steps its validation windows as toolmaRk does", {
   # the Chumbley score written out: trim to the central 98%, detrend by
   # lowess, the best pair of wopt-windows, then wval-windows stepped from
-  # it in both directions while a whole window fits: forward to the
-  # window flush with the end (start nr), backward to start 1
-  ref <- function(a, b, wopt, wval, coarse = 0.25, last = TRUE) {
+  # it: backward to start 1, forward while the next start is below nr
+  # (toolmaRk's bound; last = TRUE would take the window flush with the end)
+  ref <- function(a, b, wopt, wval, coarse = 0.25, last = FALSE) {
     dt <- function(v) {
       n <- length(v)
       y <- v[max(1, round(0.01 * n)):round(0.99 * n)]
@@ -579,12 +579,12 @@ test_that("chmb() takes the last full validation window, as the first", {
     expect_identical(unname(r[c("nsame", "ndiff")]), unname(e[1:2]))
     expect_equal(unname(r[["u"]]), unname(e[["u"]]), tolerance = 1e-10)
   }
-  # with 141 points the last window is flush with the end: 8 same-shift
-  # windows with it, 7 (and another u) when the forward steps stop short
+  # with 141 points the window flush with the end is the one left out: 7
+  # same-shift windows here, 8 with it
   set.seed(3)
   mk <- cumsum(rnorm(260))
   a <- mk[1:141] + rnorm(141, sd = 0.2)
   b <- mk[31:171] + rnorm(141, sd = 0.2)
-  expect_identical(unname(chmb(a, b, 30, 10)[["nsame"]]), 8)
-  expect_identical(unname(ref(a, b, 30, 10, last = FALSE)[["nsame"]]), 7)
+  expect_identical(unname(chmb(a, b, 30, 10)[["nsame"]]), 7)
+  expect_identical(unname(ref(a, b, 30, 10, last = TRUE)[["nsame"]]), 8)
 })
