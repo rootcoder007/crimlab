@@ -11,7 +11,7 @@ test_that("vgemp() is half the mean squared difference per bin", {
   b <- cut(d[up], seq(0, 0.5, length.out = 6), include.lowest = TRUE)
   sq <- outer(v, v, "-")[up]^2
   g <- tapply(sq, b, function(z) mean(z) / 2)
-  expect_equal(e$gamma, unname(g[!is.na(g)]), tolerance = 1e-12)
+  expect_equal(e$gamma, as.vector(g[!is.na(g)]), tolerance = 1e-12)
 })
 
 test_that("okrge() solves the ordinary kriging system", {
@@ -27,7 +27,8 @@ test_that("okrge() solves the ordinary kriging system", {
   d0 <- sqrt((p[, 1] - 0.5)^2 + (p[, 2] - 0.5)^2)
   s <- solve(a, c(gam(d0), 1))
   expect_equal(k$pred, sum(s[1:12] * v), tolerance = 1e-10)
-  expect_equal(k$var, sum(s[1:12] * gam(d0)) + s[13], tolerance = 1e-10)
+  expect_equal(k$var, unname(sum(s[1:12] * gam(d0)) + s[13]),
+               tolerance = 1e-10)
 })
 
 test_that("trsurf() is lm on the monomials", {

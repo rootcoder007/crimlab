@@ -13,7 +13,7 @@ test_that("lgtreg() is the logistic maximum likelihood fit; goprob() on it", {
   at <- data.frame(a = c(0, 1), b = c(0, 1))
   p <- goprob(f, at, x = x)
   eta <- stats::coef(g)[1] + c(0, sum(stats::coef(g)[2:3]))
-  pr <- p$prob[p$level == "1"]
+  pr <- p$prob$p[p$prob$lev == "1"]
   expect_equal(pr, unname(plogis(eta)), tolerance = 1e-8)
 })
 
@@ -40,7 +40,7 @@ test_that("lmspd() LM error statistic", {
   s2 <- sum(e^2) / n
   tt <- sum(diag(crossprod(w) + w %*% w))
   de <- drop(t(e) %*% w %*% e) / s2
-  expect_equal(r$lmerr, de^2 / tt, tolerance = 1e-10)
+  expect_equal(r$lm$stat[r$lm$test == "lmerr"], de^2 / tt, tolerance = 1e-10)
 })
 
 test_that("enpath() with no penalty is least squares", {
