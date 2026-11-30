@@ -63,3 +63,14 @@ test_that("subsampling uses the seed and the caller's stream is kept", {
   expect_error(xgbst(bx, rep(1, 50), "binomial"), "both present")
   expect_output(print(f1), "Second-order boosting")
 })
+
+test_that("the kept model forecasts as predict() does, from JSON too", {
+  y3 <- factor(cut(bx[, 2], c(-Inf, 0.4, Inf), labels = c("lo", "hi")))
+  m <- xgbst(bx, y3, "multinom", ntree = 4, depth = 2, subsample = 0.7)
+  js <- lrmdl(m)
+  expect_identical(lrprd(js, bx)$pred, unname(predict(m, bx)))
+  expect_equal(lrprd(m, bx, "link")$pred, unname(predict(m, bx, "link")))
+  f <- xgbst(bx, by, ntree = 3, depth = 2)
+  expect_identical(lrprd(lrmdl(f), bx)$pred, predict(f, bx))
+  expect_equal(predict(f, bx), f$fit)
+})

@@ -37,3 +37,32 @@ def svmkr(x: Any, y: Any, kernel: Any = "radial", cost: Any = 1, gamma: Any = No
     """
     return jcall("svmkr", x=x, y=y, kernel=kernel, cost=cost, gamma=gamma, coef0=coef0, degree=degree, eps=eps,
                  maxit=maxit, lev=lev, nm=nm, newx=newx)
+
+
+def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.3, depth: Any = 6,
+          lambda_: Any = 1, alpha: Any = 0, gamma: Any = 0, minchild: Any = 1, subsample: Any = 1,
+          colsample: Any = 1, lev: Any = None, nm: Any = None, newx: Any = None, seed: Any = 1) -> Any:
+    r"""Second-order (XGBoost-style) gradient boosting with penalties.
+
+    The arguments and the result are those of R's ``xgbst()`` (see its help
+    page; ``lambda_`` is R's ``lambda``); for ``fam="multinom"`` the classes
+    of ``y`` are in the order of ``lev`` (default: the sorted labels).
+
+    Notes
+    -----
+    At a node with gradient and hessian sums :math:`G, H` the leaf is
+    :math:`-T_\alpha(G) / (H + \lambda)` and a cut gains
+    :math:`\frac12 [S(G_L, H_L) + S(G_R, H_R) - S(G, H)] - \gamma`,
+    :math:`S(G, H) = T_\alpha(G)^2 / (H + \lambda)`, :math:`T_\alpha` the
+    soft threshold (Chen and Guestrin 2016). Subsamples are drawn as R's
+    ``sample.int()`` after ``set.seed(seed)``.
+
+    Examples
+    --------
+    >>> r = xgbst(x=[[1], [2], [3], [4]], y=[0, 0, 2, 2], ntree=1, depth=1, eta=1, lambda_=0)
+    >>> r["fit"]
+    [0, 0, 2, 2]
+    """
+    return jcall("xgbst", x=x, y=y, fam=fam, ntree=ntree, eta=eta, depth=depth, lambda_=lambda_, alpha=alpha,
+                 gamma=gamma, minchild=minchild, subsample=subsample, colsample=colsample, lev=lev, nm=nm,
+                 newx=newx, seed=seed)
