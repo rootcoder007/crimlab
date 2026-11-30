@@ -979,6 +979,12 @@ reference:
       - smxcrv
       - smxsim
       - smxcmp
+      - smxtnl
+      - smxtau
+      - smxtun
+      - smxloc
+      - smxlsm
+      - smxgrv
       - srf3d
       - shpfit
       - shpsrf

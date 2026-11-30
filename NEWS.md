@@ -10,7 +10,11 @@
   order object pairs by the line of sight of Rabinowitz (1976), and
   `lossim()` and `losjnt()` give his simulation and joint space; the
   tables of Groenen, Heiser and Meulman come from `smxsim()` and
-  `smxcmp()`, with tunnelling (Borg and Groenen 2005, section 13.7);
+  `smxcmp()`; `smxcmp(methods = "tunnel")` runs the tunnelling method of
+  Groenen and Heiser (1996) as published (iterative majorization of the
+  tunnelling function, Minkowski 1 <= p <= 2, pole width n/4, stop at the
+  first failed step), and `smxtnl()`, `smxtau()`, `smxtun()`, `smxloc()`,
+  `smxlsm()` and `smxgrv()` give the paper's figures and tables;
   `srf3d()` draws their perspective surfaces in R, on the command line
   (`plotsvg`, `plotpng`) and in Python; `patidx(mu = )` allows one
   mutation at an inconsistent trio locus.
