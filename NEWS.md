@@ -620,6 +620,25 @@
   the inspection cost at each of the four encounters, the form that
   reproduces the paper's Fig. 3; `"once"` charges it once, as the
   paper's equation 3 is printed.
+* Police operations and traffic: `erlq()` (Erlang B, C and A queue
+  measures by period), `erlcmp()` (staffing rules for cyclic demand
+  compared on the time-varying queue, as Green, Kolesar and Soares
+  2001), plot methods for the ops results, `erlstf()` (staff per period
+  to an answer-time, waiting or abandonment target; square-root rule),
+  `erlpri()` (waits by priority class), `srfac()` (shift-relief factor),
+  `ptstaf()` (patrol officers from calls-for-service workload,
+  saturation index), `ptintv()` (patrol interval), `rotcov()` (cover and
+  hours of a rotation), `shmin()` (fewest shifts covering an hourly
+  demand curve, exact), `howprf()` (demand by hour of week), `rtpct()`
+  (response-time percentiles with distribution-free intervals), `hwfc()`
+  (Holt-Winters forecasts), `fcacc()` and `fcroll()` (forecast accuracy
+  and rolling-origin backtests), `opspre()`, `opsreg()`, `opsdel()`,
+  `opswr()` (named settings: shipped with sources, a user's file, or
+  registered in code), `mtord()` (reader of the Ontario MTO traffic
+  volumes), `trfx()` (vehicle-km, design-hour volumes, collision rates),
+  `trfgr()` (traffic growth and forecasts), `crtrt()` (critical crash
+  rate), `ebsafe()` (empirical Bayes expected crashes and before-after
+  index), `enfal()` (enforcement hours by risk or exposure).
 
 # crimlab 0.0.4
 

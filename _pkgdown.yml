@@ -955,6 +955,38 @@ reference:
       - fbiget
       - fbiblk
       - nibjn
+  - title: Police operations and traffic
+    desc: Queues of call-taking and dispatch and staffing to an answer-time
+      target, relief factors and workload staffing, patrol intervals, shift
+      coverage and the fewest shifts for a demand curve, demand profiles,
+      Holt-Winters forecasts and backtests, named settings, and the
+      exposure, design volumes, growth, critical rates and empirical Bayes
+      safety of road sections.
+    contents:
+      - erlq
+      - erlcmp
+      - erlstf
+      - srfac
+      - ptstaf
+      - shmin
+      - rotcov
+      - howprf
+      - rtpct
+      - hwfc
+      - fcacc
+      - fcroll
+      - opspre
+      - opsreg
+      - opsdel
+      - opswr
+      - trfx
+      - crtrt
+      - ebsafe
+      - trfgr
+      - ptintv
+      - erlpri
+      - enfal
+      - mtord
   - title: Placement volatility and alert complexity
     desc: Counts of regional changes and of alert configurations per
       person-year of a restrictive confinement release, the person-year table

@@ -2018,6 +2018,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jrfp.inc"
 #include "jlrp.inc"
 #include "jweb.inc"
+#include "jops.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2618,6 +2619,27 @@ const Ent ents[] = {
     {"itsreg", "y t? at? expo? seas? harm? per? ctl? cexpo? mthd? lag? k? level?", pl::itsreg},
     {"sndcmp", "y per? mthd? type? ns? nt? nl? ni? no? robust? sdeg? tdeg? ldeg? sjump? tjump? ljump? start?", pl::sndcmp},
     {"locqt", "area type? w? ref? pop? ci? level?", pl::locqt},
+    {"erlq", "lam mu? c t? pat?", op::erlq},
+    {"erlstf", "lam mu? tgt? t? by? pat? cmax? lag? plen? tv? nstep? pre? pfile? presets?", op::erlstf},
+    {"srfac", "len? off? aww? days? cover? posts? wage? otx? short? pre? pfile? presets?", op::srfac},
+    {"ptstaf", "cfs tpc? bkup? plen? days? share? srf? on? pre? pfile? presets?", op::ptstaf},
+    {"shmin", "dem len? start? srf?", op::shmin},
+    {"rotcov", "pat? len? start? off? size? need? runs? pre? pfile? presets?", op::rotcov},
+    {"howprf", "time w? tz? from? to? level? narm?", op::howprf},
+    {"rtpct", "x p? tgt? grp? type? level? narm?", op::rtpct},
+    {"hwfc", "y per type? h? alpha? beta? gamma? trend? level? nsim? seed?", op::hwfc},
+    {"fcacc", "y f ins? per? lo? hi? level? q? tau?", op::fcacc},
+    {"opspre", "generic? pfile?", op::opspre},
+    {"fcroll", "y per h? mthd? n0? step?", op::fcroll},
+    {"trfx", "aadt? len? year? days? dhv? dsplit? trk? sadt? sawdt? wadt? n? yrs? tev?", op::trfx},
+    {"crtrt", "n expo grp? level? p?", op::crtrt},
+    {"ebsafe", "obs pred k site? year? after? level?", op::ebsafe},
+    {"trfgr", "aadt year grp? h? level?", op::trfgr},
+    {"ptintv", "miles units? speed fu? pi? wc? slen?", op::ptintv},
+    {"erlpri", "lam mu c", op::erlpri},
+    {"enfal", "w total min?", op::enfal},
+    {"mtord", "file keep9999?", op::mtord},
+    {"erlcmp", "lam mu tgt? rules? plen? nstep?", op::erlcmp},
     {"snapln", "x y? seg? maxd? lonlat?", pl::snapln},
     {"cnftab", "y pred grp? loss? base? level? nboot? seed?", rk::cnftab},
     {"cstcut", "score y ratio? cap? grp? mthd? level? nboot? seed?", rk::cstcut},
