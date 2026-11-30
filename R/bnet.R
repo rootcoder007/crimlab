@@ -75,7 +75,8 @@
 #'   A parent's states must be those of its own table (any order).
 #' @param ev `NULL`, or evidence: a named list or named character vector
 #'   from node to observed state.
-#' @return A list:
+#' @return A list of class `bnet` (plot method: the marginals as bars,
+#'   [plot.bnet()]):
 #'   \item{marg}{A named list, one named numeric vector per node: its
 #'     distribution given the evidence (the prior marginal without
 #'     evidence).}
@@ -141,7 +142,7 @@ bnet <- function(cpt, ev = NULL) {
                 function(s) sum(p[keep & ix[, v] == s]), 0) / pe
     stats::setNames(m, g$st[[v]])
   })
-  list(marg = stats::setNames(mg, nd), pev = pe)
+  structure(list(marg = stats::setNames(mg, nd), pev = pe), class = "bnet")
 }
 
 #' The checked network of bnet(): the states of each node and each table as

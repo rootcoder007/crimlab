@@ -68,7 +68,8 @@
 #' @param alpha,astar The indifference probabilities of an inconclusive and
 #'   of a false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
 #'   alpha* < 1}.
-#' @return A list: `tab`, a data frame with one row per ratio: `lr`,
+#' @return A list of class `lrdec` (plot method: expected utilities
+#'   against the posterior, [plot.lrdec()]): `tab`, a data frame with one row per ratio: `lr`,
 #'   `prior`, `post`, `eu1`, `eu2`, `eu3` (expected utilities of
 #'   identification, inconclusive, exclusion) and `dec` (`"id"`, `"inc"`,
 #'   `"excl"`), and, with `rl`, `lrmin` and `act` (`TRUE` where
@@ -125,5 +126,5 @@ lrdec <- function(lr, prior, rl = NULL, alpha = 0.001, astar = 0.01) {
   } else {
     c(lo = NA, hi = NA, mid = 1 / (1 + astar))
   }
-  list(tab = tab, cut = cut)
+  structure(list(tab = tab, cut = cut), class = "lrdec")
 }
