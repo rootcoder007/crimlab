@@ -299,12 +299,12 @@
 #'   numbers.
 #' @param score2 `NULL` or a second score of the same cases, compared
 #'   with `score` by the paired test.
-#' @param bins The number of bins: one whole number from 2.
+#' @param bins The number of bins: one whole number from 2 (default 10).
 #' @param cut `NULL` or the cuts at which to classify: finite numbers.
 #' @param cuts `NULL` or the limits between risk bands: increasing
 #'   finite numbers.
 #' @param cost The cost of a missed outcome relative to a false alarm:
-#'   one positive number.
+#'   one positive number (default 1).
 #' @param time,event,at `NULL`, or the time of each case (finite
 #'   numbers from 0), whether it ended in the event (1 or `TRUE`) or was
 #'   censored (0 or `FALSE`), and the horizon (one positive number): the

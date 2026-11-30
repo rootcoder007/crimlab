@@ -73,11 +73,11 @@
 #'   `"lasso"`, `"ridge"`, `"enet"`, `"forest"` or `"stack"`, as in
 #'   [dmlx()].
 #' @param lrnd The learner of the propensity `e`, from the same choices (a
-#'   probability: logistic for `"glm"`).
+#'   probability: logistic for `"glm"`). Default `lrn`.
 #' @param lrnt The learner that fits `tau` to the pseudo-outcome, from the
 #'   same choices; `"glm"` gives an effect linear in the covariates.
 #' @param clip The smallest size of `d - e`: one number above 0 and below
-#'   0.5.
+#'   0.5 (default 0.01).
 #' @param pred `NULL` to learn `m` and `e`, or their predictions: a matrix
 #'   with one row per observation and two columns, `m` then `e`.
 #' @param oof `FALSE` to fit `tau` on all the rows and predict the same

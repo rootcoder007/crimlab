@@ -103,7 +103,7 @@
 #' @param x The case scores: finite numbers, for `scrlr()`.
 #' @param same,diff Calibration scores of same-source and different-source
 #'   pairs: finite numbers, at least two each.
-#' @param mthd `"logit"`, `"gauss"` or `"kde"`.
+#' @param mthd `"logit"`, `"gauss"` or `"kde"` (default `"logit"`).
 #' @param bw For `"kde"`: `NULL`, or one or two positive bandwidths (same,
 #'   different).
 #' @inheritParams ncvgvf

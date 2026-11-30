@@ -89,17 +89,19 @@
 #' @param lrns The learners: built-in names (`"glm"`, `"lasso"`,
 #'   `"forest"`), or a named list whose elements are such a name or a list
 #'   with functions `fit(x, y, w, par)` and `pred(m, newx)` and optionally
-#'   `grid` (a list of tuning values) and `size(m)`.
+#'   `grid` (a list of tuning values) and `size(m)`
+#'   (default `c("glm", "lasso", "forest")`).
 #' @param test The test cases: a share of the cases in (0, 1) drawn at
-#'   random, or a logical vector, one per case.
+#'   random, or a logical vector, one per case (default `1/3`).
 #' @param nfold The number of inner and outer folds: one whole number, at
-#'   least 2.
-#' @param cw The weights of the positive class: positive numbers.
+#'   least 2 (default 5).
+#' @param cw The weights of the positive class: positive numbers (default 1).
 #' @param fold `NULL`, or the outer fold of each training case (in the order
 #'   of the training cases): whole numbers from 1 to the number of folds,
 #'   each used.
-#' @param cut The cut on the probabilities: a number in (0, 1).
-#' @param seed The seed of the split and the outer folds: one whole number.
+#' @param cut The cut on the probabilities: a number in (0, 1). Default 0.5.
+#' @param seed The seed of the split and the outer folds: one whole number
+#'   (default 1).
 #' @return A list of class `"lrncmp"`:
 #'   \item{tab}{A data frame with one row per learner, class weight and set
 #'     (`train`, `cv`, `test`): `lrn`, `cw`, `set`, `tpr`, `fpr`, `auc`,

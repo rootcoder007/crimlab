@@ -54,11 +54,13 @@
 #'
 #' @param x The times: numbers from 0.
 #' @param p The probabilities of the percentiles: numbers in (0, 1).
+#'   Default `c(0.5, 0.9)`.
 #' @param tgt `NULL`, or the target time: one number from 0.
 #' @param grp `NULL` (one group), or the group of each time: labels.
 #' @param type The quantile type of [stats::quantile()]: 7 or 1.
 #' @inheritParams cmpreg
 #' @param narm `TRUE` to drop missing times (and their groups' labels).
+#'   Default `FALSE`.
 #' @return A list of class `rtpct`: `tab`, a data frame with a row per
 #'   group and percentile (`grp`, `p`, `n`, `q`, `lo`, `hi`, `l` and `u`
 #'   the ranks of the limits, `cover`); with `tgt`, `tgt`, a data frame
