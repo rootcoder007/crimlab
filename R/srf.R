@@ -19,15 +19,17 @@
 #'   for a white wireframe.
 #' @param ltheta,lphi The light, in degrees, turned and raised from the
 #'   direction of the viewer.
-#' @param expand The height of the box relative to its width.
+#' @param expand The height of the box relative to its width (default 0.6).
 #' @param levels `NULL` or the contour levels for the floor.
-#' @param nlev About how many round contour levels when `levels` is `NULL`.
+#' @param nlev About how many round contour levels when `levels` is `NULL`
+#'   (default 10).
 #' @param floor How far the floor lies below the lowest value, as a
-#'   fraction of the range of the values (0: at the lowest value).
+#'   fraction of the range of the values (0: at the lowest value). Default 0.5.
 #' @param px,py `NULL` or points marked on the floor (as stars).
 #' @param zlim `NULL` or the range of heights of the box; cells with a
 #'   corner outside it are left out (the surface is cut at the box).
-#' @param grid `TRUE` for dotted grid lines on the back walls and floor.
+#' @param grid `TRUE` for dotted grid lines on the back walls and floor
+#'   (default `FALSE`).
 #' @param box `TRUE` for the whole box; `FALSE` for the floor and the three
 #'   far vertical edges (the look of Groenen, Heiser and Meulman 1999).
 #' @details
@@ -112,20 +114,21 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' @param X An \eqn{n \times 2}{n x 2} configuration.
 #' @param D The \eqn{n \times n}{n x n} dissimilarities
 #'   \eqn{\delta_{ij}}{delta_ij}.
-#' @param k The point moved.
+#' @param k The point moved (default 1).
 #' @param j `NULL`, or one other point: only the error term of the pair
 #'   \eqn{(k, j)}{(k, j)} (their Figures 1 and 4).
 #' @param eps Smoothing values \eqn{\varepsilon \ge 0}{eps >= 0}, one surface
 #'   each (0: no smoothing).
 #' @param p The Minkowski exponent \eqn{q \ge 1}{q >= 1} (`Inf` allowed).
+#'   Default 2.
 #' @param xlim,ylim `NULL` (the range of `X` widened by half its width) or
 #'   the grid's range for the two coordinates of point `k`.
-#' @param ngrid Grid points per axis (at most 401).
+#' @param ngrid Grid points per axis (at most 401). Default 41.
 #' @param full `FALSE`: the terms of the pairs with `k` (the part of Stress
 #'   that varies, as the paper plots it); `TRUE`: all pairs.
 #' @param root `TRUE` for the square root of the sum, \eqn{\sigma}{sigma}
 #'   itself (their Figures 2 and 5 plot \eqn{\sigma(x_{41},
-#'   x_{42})}{sigma(x41, x42)}, whose square is the sum).
+#'   x_{42})}{sigma(x41, x42)}, whose square is the sum). Default `FALSE`.
 #' @details
 #' \strong{Definition.} With \eqn{h_\varepsilon(t) = t^2/(2\varepsilon) +
 #' \varepsilon/2}{h_e(t) = t^2 / (2 e) + e / 2} for \eqn{|t| < \varepsilon}{|t|
@@ -181,12 +184,12 @@ smxsrf <- function(X, D, k = 1, j = NULL, eps = 0, p = 2, xlim = NULL,
 #' with \eqn{\gamma = .6922\varepsilon}{gamma = .6922 e}: the curves of
 #' Groenen, Heiser and Meulman (1999), Figure 3 (computed in the core).
 #'
-#' @param eps \eqn{\varepsilon > 0}{e > 0}.
+#' @param eps \eqn{\varepsilon > 0}{e > 0} (default 1).
 #' @param gamma The ratio \eqn{\gamma/\varepsilon}{gamma / e}; .692258 by
 #'   default, the minimiser of their eq. 6.
-#' @param n Points on the curve.
+#' @param n Points on the curve (default 401).
 #' @param lim The curves are drawn for \eqn{|t| \le}{|t| <=} `lim` \eqn{\cdot
-#'   \varepsilon}{* e}.
+#'   \varepsilon}{* e} (default 1.6).
 #' @details
 #' \deqn{g_\varepsilon(t) = \begin{cases} t^2(3\varepsilon - |t|)/(3
 #' \varepsilon^2) + \varepsilon/3 & |t| < \varepsilon \\ |t| &
@@ -223,12 +226,13 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #'
 #' @inheritParams shpnr
 #' @param p The Minkowski exponent \eqn{p \ge 1}{p >= 1} (`Inf` allowed).
+#'   Default 2.
 #' @param rot,w `NULL` (identity, weights 1) or the rotation \eqn{T} and
 #'   weights of a [shpfit()] result (its `T` and `w`): the distances are
 #'   taken between \eqn{W T^\top z_i}{W T'z_i} and \eqn{W T^\top c}{W T'c}.
 #' @param xlim,ylim `NULL` (the range of `z` widened by a quarter of its
 #'   width) or the range of the grid of centres.
-#' @param ngrid Grid points per axis (at most 401).
+#' @param ngrid Grid points per axis (at most 401). Default 41.
 #' @param x0 `NULL` or the supporting point of the majoriser.
 #' @details
 #' \strong{Loss.} \eqn{L(x) = \sum_i d_i^2 - (\sum_i d_i)^2/n}{L(x) = sum_i
@@ -276,7 +280,7 @@ shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
 #' draws. `type = "contour"` draws the contour lines in the plane instead.
 #'
 #' @param x A [srf3d()], [smxsrf()], [shpsrf()] or [smxcrv()] result.
-#' @param type `"surface"` (perspective) or `"contour"`.
+#' @param type `"surface"` (perspective) or `"contour"` (default `"surface"`).
 #' @param theta,phi,shade Viewing angles and shading, as for [srf3d()].
 #' @inheritParams plot.losgeo
 #' @inheritParams adlas

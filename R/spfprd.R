@@ -69,12 +69,12 @@
 #' @param nspf The SPF prediction of each site: positive numbers.
 #' @param cmf `NULL` (all 1), the combined CMF of each site, or a matrix
 #'   of CMFs with a row per site (with one site: a vector of its CMFs).
-#' @param cal The calibration factor: positive.
+#' @param cal The calibration factor: positive (default 1).
 #' @param obs `NULL`, or the observed collisions of each site.
 #' @param k `NULL`, or the overdispersion (one, or one per site) for the
 #'   EB estimate.
 #' @param proj `TRUE` for the project-level EB method: `obs` is then the
-#'   project's observed total (one number) and `k` is needed.
+#'   project's observed total (one number) and `k` is needed (default `FALSE`).
 #' @return A list of class `spfprd`: `tab` with one row per site
 #'   (`nspf`, `cmf`, `npred`, and with `obs`: `obs`, and with `k`: `w`,
 #'   `nexp`, `var`; with `proj`: `k`, `nw0`, `nw1`); `cal`; `chat` (with

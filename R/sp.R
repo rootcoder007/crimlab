@@ -243,8 +243,9 @@ cgmedn <- function(x, y = NULL, lonlat = FALSE) {
 #' @param start `NULL` to start at the mean centre, or `c(x, y)` (in
 #'   degrees when `lonlat = TRUE`).
 #' @param tol Stop when a step is at most `tol` times the root mean squared
-#'   distance to the mean centre: one positive number.
-#' @param maxit The largest number of steps: one whole number from 0.
+#'   distance to the mean centre: one positive number (default 1e-10).
+#' @param maxit The largest number of steps: one whole number from 0
+#'   (default 1000).
 #' @return A named numeric vector: `x`, `y` (the centre, in degrees when
 #'   `lonlat = TRUE`), `obj` (the weighted sum of distances), `gap` (the
 #'   optimality gap, 0 at a minimiser), `iter` (steps taken) and `code`: 2
@@ -293,7 +294,8 @@ webpt <- function(x, y = NULL, w = NULL, start = NULL, tol = 1e-10,
 #' see `proof("sdell")`.
 #'
 #' @inheritParams cgstat
-#' @param c The multiplier of the standard deviations: one positive number.
+#' @param c The multiplier of the standard deviations: one positive number
+#'   (default 1).
 #' @return A named numeric vector: `mx`, `my` (the mean centre, in degrees
 #'   when `lonlat = TRUE`), `a` and `b` (the semi-major and semi-minor axes,
 #'   `a >= b`, in the unit of the coordinates or metres), `angle` (of the
@@ -419,7 +421,8 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   one whole number from 0 (no test).
 #' @param seed `NULL` to draw the simulations' seed from R's generator (so
 #'   [set.seed()] fixes them), or one whole number from 0.
-#' @param dist `TRUE` to return every point's neighbour distances.
+#' @param dist `TRUE` to return every point's neighbour distances
+#'   (default `FALSE`).
 #' @param metric The distance: `"euclid"` or `"manhattan"` (`|dx| + |dy|`,
 #'   a street grid aligned with the axes), as in [spwt()] and [jtsurf()].
 #'   Under Manhattan distance the expectations use the area of the
@@ -550,7 +553,8 @@ ripk <- function(x, y = NULL, win, r, corr = "iso", metric = "euclid") {
 #'
 #' @inheritParams ripk
 #' @inheritParams nnidx
-#' @param nsim The number of simulated patterns: one whole number from 1.
+#' @param nsim The number of simulated patterns: one whole number from 1
+#'   (default 99).
 #' @details Euclidean distance only; [ripk()] takes `metric`.
 #' @return A list. `env`, a data frame with one row per radius: `r`, `obs`
 #'   (`L(r) - r` of the data), `lo`, `hi` (the pointwise envelope) and
@@ -693,7 +697,8 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #' @param cell For `init = "cells"`: `c(side, separation)`, the side
 #'   positive and the separation from 0, in the unit of the coordinates.
 #' @param upd The centre update: `"mean"` or `"weber"`.
-#' @param maxit The largest number of iterations: one whole number from 0.
+#' @param maxit The largest number of iterations: one whole number from 0
+#'   (default 100).
 #' @param count `NULL` for points, or for zones: one whole count from 0
 #'   per zone, the points `x`, `y` being the zones' centroids. A zone is
 #'   taken as `count` incidents at its centroid, which these hot-spot rules
@@ -795,12 +800,12 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 #'   Give `area` or `fixd`, not both.
 #' @param fixd A fixed threshold distance instead, positive.
 #' @param p The one-tailed probability that a pair is as close by chance:
-#'   one number strictly between 0 and 1.
+#'   one number strictly between 0 and 1 (default 0.5).
 #' @param minpts,minhi The fewest points (order 1) and member units (higher
 #'   orders) a cluster keeps: whole numbers from 2.
-#' @param maxord The highest order: one whole number from 1 to 20.
+#' @param maxord The highest order: one whole number from 1 to 20 (default 3).
 #' @param c The multiplier of each cluster's standard deviational ellipse
-#'   (see [sdell()]).
+#'   (see [sdell()]). Default 1.
 #' @param count `NULL` for points, or for zones: one whole count from 0
 #'   per zone, the points `x`, `y` being the zones' centroids. A zone is
 #'   taken as `count` incidents at its centroid, which these hot-spot rules
@@ -880,9 +885,9 @@ nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
 #'   2 to 10000.
 #' @param r The search radius, positive, in the unit of the coordinates.
 #' @param top The number of busiest circles kept: one whole number from 1
-#'   (more than the cells of the grid keeps them all).
+#'   (more than the cells of the grid keeps them all). Default 25.
 #' @param minpts The fewest points a hot-spot area keeps: a whole number
-#'   from 2.
+#'   from 2 (default 5).
 #' @inheritParams nnhclu
 #' @return A list. `cl`, the hot-spot area of each point (zone) (a row of
 #'   `clusters`) or `NA`, in input order. `clusters`, a data frame with one
@@ -936,7 +941,8 @@ stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
 #'   of them, in days or seconds).
 #' @param cs,ct The constants of the reciprocal transforms: numbers from 0
 #'   (0 uses the raw distance or interval).
-#' @param nsim The number of permutations: one whole number from 0.
+#' @param nsim The number of permutations: one whole number from 0
+#'   (default 999).
 #' @inheritParams nnidx
 #' @param metric The spatial distance: `"euclid"` or `"manhattan"`; the
 #'   test permutes times and needs no expectation, so both are exact.

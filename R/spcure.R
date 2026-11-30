@@ -100,7 +100,7 @@
 #'   data frame or list of numeric columns, or one numeric vector, one row
 #'   per person.
 #' @param dist The time to failure: `"weibull"`, `"exp"` or `"lognormal"`.
-#' @param maxit The quasi-Newton steps: one whole number from 1.
+#' @param maxit The quasi-Newton steps: one whole number from 1 (default 500).
 #' @inheritParams apcie
 #' @return An object of class `spcure`, a list: `coef`, one row per
 #'   parameter (`part`: `"fail"`, `"time"` or `"shape"`; `term`, `est`,

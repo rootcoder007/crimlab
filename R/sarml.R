@@ -44,7 +44,7 @@
 #'   one row per unit (no intercept column when `int = TRUE`).
 #' @inheritParams gmoran
 #' @param model `"lag"`, `"error"` or `"sac"`.
-#' @param durbin `TRUE` to add the lagged covariates.
+#' @param durbin `TRUE` to add the lagged covariates (default `FALSE`).
 #' @param method `"ml"` or `"2sls"` (the lag model only).
 #' @param int `TRUE` to add an intercept.
 #' @return A list of class `sarml`: `coef`, a data frame of `term` (the
