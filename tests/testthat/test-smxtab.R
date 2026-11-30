@@ -13,7 +13,7 @@ test_that("tunnel: never above SMACOF from the same start", {
   r <- smxcmp(D, ndim = 1, nstart = 12, methods = c("smacof", "tunnel"),
               seed = 4)
   # stress-1 is a square root: a zero stress comes out at about
-  # sqrt(.Machine$double.eps) = 1.5e-8
+  # the square root of the machine epsilon, 1.5e-8
   expect_true(all(r$stress[, 2] <= r$stress[, 1] + 1e-7))
   # unidimensional, error-free: the global minimum is stress 0; the
   # published method (a failed step after tmax iterations ends the search)
