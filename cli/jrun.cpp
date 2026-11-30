@@ -2021,6 +2021,7 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jweb.inc"
 #include "jops.inc"
 #include "jrsf.inc"
+#include "jwp1.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2715,6 +2716,10 @@ const Ent ents[] = {
     {"cnsamp", "z n thr? a? b? loss? nc? prob?", fb::cnsamp},
     {"ewacc", "x p1 p2 a1 level? narm?", fb::ewacc},
     {"glsmch", "k r nsd? rsd? mthd? level? log? sim?", fb::glsmch},
+    {"frstat", "x same diff mthd? dir?", wp1::frstat},
+    {"detcrv", "same diff", wp1::detcrv},
+    {"cjpost", "x n fam? a? b? level? thr?", wp1::cjpost},
+    {"pwr2s", "delta sd n1? n2? alpha? power? ratio? alt? test?", wp1::pwr2s},
     {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
     {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
