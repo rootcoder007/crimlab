@@ -186,8 +186,8 @@
 #' bag; `dev` here on all rows.
 #'
 #' @section What is not done:
-#' Missing values are refused (no surrogate or missing-value branch). No
-#' multinomial loss: with more than two classes use [rfcls()]. No offset,
+#' Missing values are refused (no surrogate or missing-value branch).
+#' More than two classes need `fam = "multinom"` (or `"adam1"`). No offset,
 #' no monotone constraints, no early stop on rows held out other than
 #' through `fold`. The relative influence `infl` (Friedman 2001, sec.
 #' 8.1) sums the gains \eqn{\Delta}{D} of the splits on each column, in
