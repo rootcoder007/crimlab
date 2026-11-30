@@ -542,13 +542,13 @@ const char *past(const char *p, const char *e, const char *s) {
 void text(Dr &d, const St &s, double x, double y, const std::string &raw) {
   const std::string t = squash(raw);
   if (t.empty() || s.fnone || s.skip || d.cv == nullptr || !(s.fs > 0)) return;
-  const double sh = s.anc * tadv(t, s.fs) / 2;
+  const double sh = s.anc * tadv(t, s.fs, s.bold) / 2;
   double m[6];
   std::memcpy(m, s.m, sizeof m);
   const double tr[6] = {1, 0, 0, 1, x - sh, y};
   mul(m, tr);
   Path c;
-  tpath(t, s.fs, m, c);
+  tpath(t, s.fs, s.bold, m, c);
   std::size_t n = 0;
   for (const Sub &u : c) n += u.p.size();
   if (d.npt + n > kMaxPt) return;

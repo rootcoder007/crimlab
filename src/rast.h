@@ -56,11 +56,13 @@ Path stroke(const Path &p, const Pen &e);
 // A circle of radius r about (x, y) as a closed subpath.
 Sub circle(double x, double y, double r);
 
-// Text in the stroke font: the advance of s (UTF-8) at size sz (the em in
+// Text in the stroke font (bold: each glyph 0.05 em wider, as its stroke
+// is): the advance of s (UTF-8) at size sz (the em in
 // pixels) and its centre lines, the start of the baseline at (0, 0), y
 // down, mapped by m (x' = m0 x + m2 y + m4, y' = m1 x + m3 y + m5).
-double tadv(const std::string &s, double sz);
-void tpath(const std::string &s, double sz, const double *m, Path &out);
+double tadv(const std::string &s, double sz, bool bold);
+void tpath(const std::string &s, double sz, bool bold, const double *m,
+           Path &out);
 // The stroke width of the font at size sz: bold or not.
 double tpen(double sz, bool bold);
 
