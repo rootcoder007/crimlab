@@ -132,4 +132,109 @@ bool bdq(Ctx &c, Val &out) {
   return true;
 }
 
+// A numeric vector argument of numbers from mn (positive: above 0).
+inline bool vec(Ctx &c, const char *nm, Nv &d, double mn, bool pos = false, bool whole = false) {
+  return cknum(c, c[nm], nm, d, false, mn, HUGE_VAL, pos, whole);
+}
+
+// x solving a x = b, a column-major k by k, by Gaussian elimination with
+// partial pivoting; false when a pivot is below tol (singular).
+inline bool gsolve(std::vector<double> a, std::vector<double> b, std::size_t k, std::vector<double> &x) {
+  for (std::size_t j = 0; j < k; ++j) {
+    std::size_t p = j;
+    for (std::size_t i = j + 1; i < k; ++i) {
+      if (std::fabs(a[i + j * k]) > std::fabs(a[p + j * k])) p = i;
+    }
+    if (std::fabs(a[p + j * k]) < 1e-12) return false;
+    for (std::size_t m = 0; m < k; ++m) std::swap(a[j + m * k], a[p + m * k]);
+    std::swap(b[j], b[p]);
+    for (std::size_t i = j + 1; i < k; ++i) {
+      const double f = a[i + j * k] / a[j + j * k];
+      for (std::size_t m = j; m < k; ++m) a[i + m * k] -= f * a[j + m * k];
+      b[i] -= f * b[j];
+    }
+  }
+  x.assign(k, 0.0);
+  for (std::size_t j = k; j-- > 0;) {
+    double s = b[j];
+    for (std::size_t m = j + 1; m < k; ++m) s -= a[j + m * k] * x[m];
+    x[j] = s / a[j + j * k];
+  }
+  return true;
+}
+
+bool jacknw(Ctx &c, Val &out) {
+  Nv gam, mv, cv;
+  CK(vec(c, "gam", gam, 0));
+  const std::size_t k = gam.n();
+  long double sg = 0;
+  for (double e : gam.v) sg += e;
+  if (sg <= 0) return ckstop(c, "`gam` must not be all 0");
+  int nr = 0, nc = 0;
+  std::vector<double> rt;
+  if (!c.has("rt") || !nmat(c, c["rt"], "rt", nr, nc, rt) || nr != static_cast<int>(k) ||
+      nc != static_cast<int>(k)) {
+    return ckstop(c, "`rt` must be a %d by %d matrix", static_cast<int>(k), static_cast<int>(k));
+  }
+  for (double e : rt) {
+    if (e < 0 || e > 1) return ckstop(c, "`rt` must be between 0 and 1");
+  }
+  for (std::size_t i = 0; i < k; ++i) {
+    long double s = 0;
+    for (std::size_t j = 0; j < k; ++j) s += rt[i + j * k];
+    if (s > 1 + 1e-12) return ckstop(c, "the rows of `rt` must sum to at most 1");
+  }
+  CK(vec(c, "mu", mv, -HUGE_VAL, true));
+  if (c.has("c")) {
+    CK(vec(c, "c", cv, 1, false, true));
+  } else {
+    cv.v.assign(1, 1.0);
+  }
+  // t(I - rt), column-major
+  std::vector<double> a(k * k), lam;
+  for (std::size_t i = 0; i < k; ++i) {
+    for (std::size_t j = 0; j < k; ++j) a[j + i * k] = (i == j ? 1.0 : 0.0) - rt[i + j * k];
+  }
+  if (!gsolve(a, gam.v, k, lam)) return ckstop(c, "`I - rt` is singular: some customers never leave");
+  std::vector<double> mu(k), cc(k), r(k), rho(k), pw(k), lq(k), l(k), wq(k), w(k), nd(k);
+  for (std::size_t i = 0; i < k; ++i) {
+    mu[i] = mv[i % mv.n()];
+    cc[i] = cv[i % cv.n()];
+    r[i] = lam[i] / mu[i];
+    rho[i] = r[i] / cc[i];
+    if (rho[i] >= 1) {
+      return ckstop(c, "node %d is not stable: `lam / (c mu)` = %.15g", static_cast<int>(i + 1), rho[i]);
+    }
+  }
+  long double sl = 0;
+  for (std::size_t i = 0; i < k; ++i) {
+    pw[i] = erc(r[i], cc[i]);
+    lq[i] = pw[i] * rho[i] / (1 - rho[i]);
+    l[i] = lq[i] + r[i];
+    wq[i] = lq[i] / lam[i];
+    w[i] = l[i] / lam[i];
+    nd[i] = static_cast<double>(i + 1);
+    sl += l[i];
+  }
+  Frame fr;
+  fr.num("node", nd);
+  fr.num("gam", gam.v);
+  fr.num("lam", lam);
+  fr.num("c", cc);
+  fr.num("mu", mu);
+  fr.num("r", r);
+  fr.num("rho", rho);
+  fr.num("pw", pw);
+  fr.num("lq", lq);
+  fr.num("l", l);
+  fr.num("wq", wq);
+  fr.num("w", w);
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "l", vnum(static_cast<double>(sl)));
+  put(out, "w", vnum(static_cast<double>(sl / sg)));
+  put(out, "rt", vmat(rt, static_cast<int>(k), static_cast<int>(k)));
+  return true;
+}
+
 }  // namespace w6a

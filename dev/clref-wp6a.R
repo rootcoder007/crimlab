@@ -17,3 +17,9 @@ ok("bdq", lam = 2, mu = 1, c = 3)
 ok("bdq", lam = 3, mu = 1, k = 5)
 bad("bdq", lam = 3, mu = 1)
 bad("bdq", lam = 1, mu = 1, c = 3, k = 2)
+
+# jacknw()
+ok("jacknw", gam = c(35, 0, 0), rt = rbind(c(0, 0.55, 0.45), c(0, 0, 0.02), c(0, 0.01, 0)),
+   mu = c(120, 10, 3), c = c(1, 3, 7))
+ok("jacknw", gam = c(1, 0), rt = rbind(c(0, 1), c(0, 0)), mu = c(2, 3))
+bad("jacknw", gam = c(1, 0), rt = rbind(c(0, 1), c(1, 0)), mu = c(9, 9))
