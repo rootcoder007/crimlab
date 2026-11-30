@@ -75,15 +75,16 @@ was built with it, else through the libcurl of the system, loaded when
 first needed; the variable
 .B CRIMLAB_TRANSPORT
 .RB ( noqtis " or " curl )
-picks one of the two. A build with neither refuses: built without HTTPS
-support: install noqtis and rebuild, or pass a saved response. Each
+picks one of the two. A build with neither refuses with the message
+\(dqbuilt without HTTPS support: install noqtis and rebuild, or pass a
+saved response\(dq. Each
 request sends the User-Agent crimlab/\fIversion\fR (+https://crimlab.dev)
 and no other header of its own (for
 .B fbiget
 the key, to api.usa.gov only), verifies certificates and host names,
 follows redirects only to the same host and never from https to http,
 and keeps nothing. noqtis speaks TLS 1.3 only, so it cannot reach a
-server that offers nothing newer (Statistics Canada and the Socrata
+server that offers TLS 1.2 at most (Statistics Canada and the Socrata
 portals of New York City, Chicago and Los Angeles in November 2026);
 libcurl can.
 .TP
