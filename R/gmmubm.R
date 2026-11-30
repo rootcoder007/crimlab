@@ -23,9 +23,11 @@
 #'
 #' @section EM for the UBM:
 #' Start: means from k-means of the background vectors into \eqn{G}{G}
-#' clusters (`stats::kmeans`, one start, Hartigan-Wong) or the user's `init`;
-#' every variance the sample variance of its dimension over all background
-#' vectors; weights \eqn{1/G}{1/G}. E step (eq. 20.2):
+#' clusters (`stats::kmeans`, one start, Hartigan-Wong, at most 50
+#' iterations; the overall mean when \eqn{G = 1}{G = 1}) or the user's
+#' `init`; every variance the variance (divisor \eqn{N}{N}) of its
+#' dimension over all background vectors; weights \eqn{1/G}{1/G}. E step
+#' (eq. 20.2):
 #' \deqn{\gamma_{gi} = \frac{w_g p_g(x_i)}{\sum_h w_h p_h(x_i)},}{gamma_gi =
 #' w_g p_g(x_i) / sum_h w_h p_h(x_i),}
 #' computed on the log scale (log-sum-exp). M step (eq. 20.3-20.5), with
@@ -91,8 +93,8 @@
 #'   Default `1e-08`.
 #' @param vfl Variance floor as a share of each dimension's overall
 #'   variance: at least 0 and below 1. Default `0.001`.
-#' @param seed `NULL`, or a seed for the k-means start (the caller's random
-#'   stream is restored).
+#' @param seed `NULL` (k-means draws from the caller's random stream), or a
+#'   seed for the k-means start (the caller's random stream is restored).
 #' @return A list: `score` (\eqn{S}{S}), `llr` (the \eqn{\lambda_i}{lambda_i}),
 #'   `ubm` (a list of `w`, `mu` (g by d), `var` (g by d)), `mu` (the adapted
 #'   means, g by d), `alpha`, `loglik` (\eqn{\bar\ell}{lbar} at the end),

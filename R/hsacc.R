@@ -75,9 +75,7 @@
 #'   be fractional. The sources cited do not say how ties are broken. With
 #'   any of the three the result does not depend on the order of the
 #'   cells; with no tie across the cut-off all three give the first cells
-#'   by score whose areas reach `top`, as before `ties` was added (when ties
-#'   were broken by position, so that reordering the cells could change
-#'   the result).
+#'   by score whose areas reach `top`.
 #' @return A data frame with one row per `top`: `top`, `cells`, `area`
 #'   (hot), `ashare`, `n`, `N`, `hit`, `pai`, `nmax`, `pei` and `rri` (`NA`
 #'   without `prev`): `ashare` is \eqn{a / A}, `hit` is \eqn{n / N}.

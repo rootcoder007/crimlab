@@ -92,7 +92,10 @@
 #' when \eqn{\xi < 0}{xi < 0}. The standard errors and intervals returned are
 #' not valid when \eqn{\hat\xi \le -0.5}{xi_hat <= -0.5}; such fits are not
 #' refused.
-#' Fewer than 5 excesses or maxima are refused.
+#' Fewer than 5 excesses or maxima are refused, as are return periods
+#' not above the mean spacing of the excesses \eqn{n/k} (GPD) or not
+#' above 1 block (GEV), and a fit whose information matrix is not
+#' positive definite.
 #'
 #' @param x The series (GPD) or the block maxima (GEV).
 #' @param u The threshold (GPD); `NULL`, the default, is refused for GPD.
@@ -101,8 +104,9 @@
 #'   Default `c(10, 100)`.
 #' @inheritParams cmpreg
 #' @return A list of class `gpdmle`: `par` (a data frame of `est`, `se`,
-#'   `lo`, `hi` by parameter), `cov`, `loglik`, `rl` (return levels with
-#'   `se`, `lo`, `hi`), `n`, `k` (excesses), `zeta`, `u`, `type`, `conv`,
+#'   `lo`, `hi` by parameter), `cov`, `loglik`, `rl` (a data frame of
+#'   `rp`, `est`, `se`, `lo`, `hi`), `n`, `k` (excesses), `zeta`, `u`,
+#'   `type`, `conv`,
 #'   `iter`, `y` (the excesses or maxima), `level`.
 #' @references
 #'   Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme
