@@ -198,13 +198,18 @@ could be fitted.
 \section{Algorithm}{
 
 (1) The first stages by least squares with the absorbed effects, as in
-\code{\link[=ivfe]{ivfe()}}. (2) The second stage by the iteratively reweighted least
-squares of \code{\link[=ppmlfe]{ppmlfe()}} (the same start, demeaning, separation rule and
-convergence test, at most \code{maxit} steps), with \eqn{\hat v}{v_hat}
-(\code{"cf"}) or \eqn{\hat e}{e_hat} (\code{"plug"}) as a column; for \code{family = "nb"} the negative binomial fit with the effects as indicator columns.
+\code{\link[=ivfe]{ivfe()}}.
+
+(2) The second stage by the iteratively reweighted least squares of
+\code{\link[=ppmlfe]{ppmlfe()}} (the same start, demeaning, separation rule and convergence
+test, at most \code{maxit} steps), with \eqn{\hat v}{v_hat} (\code{"cf"}) or
+\eqn{\hat e}{e_hat} (\code{"plug"}) as a column; for \code{family = "nb"} the
+negative binomial fit with the effects as indicator columns.
+
 (3) For \code{se = "boot"}, the cluster draws are made in R, \code{nboot} times
 \code{sample.int(G, G, replace = TRUE)}, and steps (1) and (2) rerun with
 each row weighted by \eqn{m_{bc}}{m_bc}; a draw that fails is left out.
+
 Cost \eqn{B + 1}{B + 1} fits of both stages.
 }
 

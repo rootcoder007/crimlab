@@ -46,7 +46,7 @@ relative amplitude (from 0 to 1) of the sinusoid.}
 
 \item{mu}{The service rate: one number above 0 (per unit of \code{cyc}).}
 
-\item{tgt}{The target probability of delay: one number in (0, 1).}
+\item{tgt}{The target probability that a call waits: one number in (0, 1).}
 
 \item{plen}{The planning period: one number dividing \code{cyc}.}
 

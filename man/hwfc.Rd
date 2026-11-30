@@ -26,7 +26,7 @@ hours in a week, 52 for weeks in a year): one whole number from 2.}
 
 \item{type}{\code{"additive"} (the default) or \code{"multiplicative"}.}
 
-\item{h}{The steps to forecast: one whole number from 1.}
+\item{h}{The steps to forecast: one whole number from 1, for \code{hwfc()}.}
 
 \item{alpha, beta, gamma}{\code{NULL} (estimated) or the smoothing parameter
 of the level, trend and season: one number in [0, 1] (\code{alpha} above 0).}

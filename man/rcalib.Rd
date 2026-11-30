@@ -55,7 +55,7 @@ calibration before and after on them.}
 
 \item{bins}{The number of equal-count bins of the reliability diagram.}
 
-\item{main, col, pal}{Title, colours and palette of the plot.}
+\item{main, col, pal}{Title, colours and palette of the plot, for \code{rcalib()}.}
 }
 \value{
 An object of class \code{rcalib}, a list: \code{method}, \code{link}; \code{coef}

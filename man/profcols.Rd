@@ -19,7 +19,7 @@ empty vector adds none.}
 
 \item{x}{A result of \code{profcols()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("profcols", "data.frame")}, one row

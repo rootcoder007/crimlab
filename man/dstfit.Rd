@@ -25,7 +25,7 @@ interval level.}
 \item{k}{Whole number or \code{NULL}: the upper order statistics of the
 Hill estimate.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{c("dstfit", "list")}:

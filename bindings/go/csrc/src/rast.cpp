@@ -341,9 +341,11 @@ Path stroke(const Path &p, const Pen &e) {
       std::vector<Pt> &q = d.p;
       const std::size_t n = q.size();
       if (n == 1 || (n == 2 && q[0].x == q[1].x && q[0].y == q[1].y)) {
-        // a dash or subpath of length 0: only round and square caps draw
-        const Pt a{q[0].x - 1, q[0].y};
-        ends(o, a, q[0], r, e);
+        // a dash or subpath of length 0: only round and square caps draw;
+        // a square cap is the 2r by 2r square centred on the point (SVG),
+        // the caps of both directions along x
+        ends(o, Pt{q[0].x - 1, q[0].y}, q[0], r, e);
+        if (e.cap == 2) ends(o, Pt{q[0].x + 1, q[0].y}, q[0], r, e);
         continue;
       }
       const bool cl = d.closed && n > 2;

@@ -80,7 +80,7 @@ anything else is refused with an R error.}
 
 \item{x}{A result of \code{vrfpol()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 \code{vrfpol()}: the report as a list of class \code{vrfpol}; its

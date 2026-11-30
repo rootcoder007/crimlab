@@ -20,7 +20,7 @@ computed, a whole number of at least 2 (default 3). Below it the pair is
 
 \item{x}{A result of \code{cortbl()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("cortbl", "data.frame")} with one

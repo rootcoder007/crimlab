@@ -49,7 +49,7 @@ data frame in \code{x} with \code{y = NULL}; planar, finite.}
 
 \item{...}{Passed to the plotting layer (\code{xlim}, \code{ylim}, ...).}
 
-\item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
+\item{main, col, pal}{The title, colours and palette, as for \link{plotm}.}
 }
 \value{
 A list of class \code{spcorr}: \code{tab}, a data frame with one row per

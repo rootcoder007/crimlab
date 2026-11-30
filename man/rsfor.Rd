@@ -64,7 +64,7 @@ same forest (R's own stream is not touched).}
 \item{rows}{For \code{plot()}: the rows of \code{newx} (or, without \code{newx}, of
 \code{x}, out of bag) whose survival curves are drawn.}
 
-\item{main, col, pal}{Title, colours and palette of the plot.}
+\item{main, col, pal}{Title, colours and palette of the plot, for \code{rsfor()}.}
 }
 \value{
 An object of class \code{rsfor}, a list: \code{times}, the event-time

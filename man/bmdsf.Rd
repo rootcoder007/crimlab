@@ -20,7 +20,7 @@ most 2147483647.}
 
 \item{sigma}{The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.}
 
-\item{seed}{The seed.}
+\item{seed}{The seed of the random draws.}
 }
 \value{
 A list of class \code{bmdsf}: \code{pos} (aligned posterior means), \code{sd},

@@ -576,6 +576,10 @@ int clab_dfit(int f, const double *x0, int n, double *par) CLAB_TRY {
       par[0] = z[0];
       par[1] = std::exp(z[1]);
       par[2] = std::exp(z[2]);
+      // a scale that collapsed to nothing (a value repeated often enough
+      // makes the likelihood unbounded there): no maximum, and where the
+      // search stopped is rounding
+      if (!(par[1] > 1e-8 * sd)) return CLAB_EDOM;
       break;
     }
     case 6: {
@@ -591,7 +595,13 @@ int clab_dfit(int f, const double *x0, int n, double *par) CLAB_TRY {
       break;
     case 9: {
       const double m = rmean(x);
-      const double zz = fmin(-10, 15, [&](double u) {
+      double s2 = 0;
+      for (double v : x) s2 += (v - m) * (v - m);
+      // with a variance at most the mean the likelihood rises with the size
+      // up to the Poisson limit: no finite maximum, the size is the end of
+      // the search, exp(15), and not where a search on that flat slope
+      // happened to stop (machines differed by 1%)
+      const double zz = s2 / (n - 1) <= m ? 15 : fmin(-10, 15, [&](double u) {
         const double p[2] = {std::exp(u), m};
         return nllsum(9, x, p);
       });

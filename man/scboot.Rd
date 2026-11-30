@@ -14,7 +14,7 @@ scboot(Z, method = "am", nboot = 200, seed = 42, align = TRUE)
 \item{nboot}{The replicates; \code{nboot} times the positions (rows and
 columns of \code{Z}) must be at most 67108864 (2^26).}
 
-\item{seed}{The seed.}
+\item{seed}{The seed of the random draws.}
 
 \item{align}{\code{TRUE} (the default) to align each replicate as above;
 \code{FALSE} summarises the replicates as they come, as before 0.1.0 and as

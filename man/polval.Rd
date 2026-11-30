@@ -56,7 +56,7 @@ matrix as \code{score}.}
 
 \item{x}{A result of \code{polval()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{polval}, a list: \code{est}, a data frame with

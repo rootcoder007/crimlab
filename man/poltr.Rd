@@ -63,7 +63,7 @@ then the covariates of the rows to assign.}
 \item{newx}{The rows to assign an action: a matrix or data frame with
 the columns of the \code{x} of the fit, in its order.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{poltr}, a list: \code{tree}, a data frame with

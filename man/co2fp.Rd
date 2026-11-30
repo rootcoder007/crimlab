@@ -75,7 +75,7 @@ devices' measured energy, one row per device: \code{kind},
 
 \item{x}{A result of \code{co2fp()} or \code{fpeqv()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{co2fp} with elements \code{value} (the

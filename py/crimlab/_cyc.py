@@ -45,7 +45,7 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     mu
         The service rate: one number above 0 (per unit of ``cyc``).
     tgt
-        The target probability of delay: one number in (0, 1).
+        The target probability that a call waits: one number in (0, 1).
     plen
         The planning period: one number dividing ``cyc``.
     rules

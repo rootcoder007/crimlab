@@ -4,7 +4,7 @@
 \alias{snapln}
 \title{Snap points to street segments and count them per segment}
 \usage{
-snapln(x, y = NULL, seg, maxd = Inf, lonlat = FALSE)
+snapln(x, y = NULL, seg = NULL, maxd = Inf, lonlat = FALSE)
 }
 \arguments{
 \item{x, y}{The points: \code{x} and \code{y} numeric vectors, or \code{x} a matrix or

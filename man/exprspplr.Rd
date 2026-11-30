@@ -28,7 +28,7 @@ partially linear regression, or a function (or the name of one)
 
 \item{x}{A result of \code{exprspplr()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{exprspplr} with \code{ate} (the

@@ -22,7 +22,7 @@ number in \eqn{[0, 1]} (default 0).}
 
 \item{x}{A result of \code{topcors()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("topcors", "data.frame")} with

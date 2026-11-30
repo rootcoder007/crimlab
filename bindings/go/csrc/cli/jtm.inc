@@ -344,7 +344,7 @@ bool trndrr(Ctx &c, Val &out) {
         o[g] = g;
         v[g] = std::strtod(l.lev[g].c_str(), nullptr);
       }
-      std::stable_sort(o.begin(), o.end(), [&v](std::size_t a, std::size_t b) { return v[a] < v[b]; });
+      std::stable_sort(o.begin(), o.end(), [&v](std::size_t ia, std::size_t b) { return v[ia] < v[b]; });
       std::vector<double> n2(sg);
       for (std::size_t g = 0; g < sg; ++g) {
         lev[g] = l.lev[o[g]];

@@ -6,7 +6,7 @@
 \usage{
 srfac(
   len = 8,
-  off,
+  off = NULL,
   aww = NULL,
   days = 365,
   cover = 24,

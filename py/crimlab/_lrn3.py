@@ -184,7 +184,7 @@ def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.
         The shares of rows (drawn without replacement for each tree) and of columns
         (for each tree): in (0, 1].
     newx
-        ``NULL``, or rows to forecast, with the columns of ``x``.
+        ``NULL``, or rows to forecast, with the columns of ``x``, for ``xgbst()``.
     seed
         The seed of the subsamples: the core's generator draws them as R's
         ``sample.int()`` draws after ``set.seed(seed)``, so R, the command line and
@@ -329,7 +329,7 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
         The iterations and relative tolerance of the BFGS of ``stats::optim()`` (the
         core's copy of it).
     newx
-        ``NULL``, or rows to forecast.
+        ``NULL``, or rows to forecast, for ``dnnfit()``.
     seed
         The range and seed of the starting weights.
 

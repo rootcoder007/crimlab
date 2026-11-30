@@ -491,7 +491,7 @@ inline double erlhw(double a) {
   double lo = 0, hi = 40;
   while (hi - lo > 1e-12) {
     const double m = (lo + hi) / 2;
-    const double phi = std::exp(-m * m / 2) / std::sqrt(2 * M_PI);
+    const double phi = std::exp(-m * m / 2) / std::sqrt(2 * 3.14159265358979323846);  // pi (MSVC has no M_PI)
     const double f = 1 / (1 + m * clab_pnorm(m) / phi);
     if (f > a) {
       lo = m;

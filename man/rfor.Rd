@@ -71,7 +71,7 @@ variance of each prediction at \code{newx} and its square root (needs \code{w = 
 
 \item{object}{An \code{rfor} result fitted with \code{keep = TRUE}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list: \code{pred}, the predictions at the rows of \code{newx}, and
@@ -81,7 +81,7 @@ trees (\code{off}, the first node of each tree and one past the last;
 \code{var}, the column of each node from 0, -1 for a leaf; \code{cut}; \code{lft}
 and \code{rgt}, the children from 0; \code{val}, the leaf values; \code{p}, the
 columns; and first \code{fmt}, \code{ver} and \code{kind}, as \code{\link[=rfprd]{rfprd()}} documents
-them), and the class \code{rfor}. \code{predict()} returns the forecasts at
+them); kept or not, the class \code{rfor}. \code{predict()} returns the forecasts at
 the rows of \code{newx}, one number per row.
 }
 \description{
@@ -188,8 +188,8 @@ weights are not a sampling design: no variance is computed from them.
 
 \section{Kept forest}{
 
-With \code{keep = TRUE} the result also holds \code{mdl}, the trees, and has
-class \code{rfor}, so that \code{predict(f, newx)} forecasts new rows (Berk 2019,
+With \code{keep = TRUE} the result also holds \code{mdl}, the trees, so that
+\code{predict(f, newx)} forecasts new rows (Berk 2019,
 ch. 8, forecasts in production) without growing the forest again. A
 tree's node \eqn{k} with column \eqn{j_k \ge 0}{j_k >= 0} sends a row
 \eqn{x} to its left child when \eqn{x_{j_k} \le c_k}{x_(j_k) <= c_k},

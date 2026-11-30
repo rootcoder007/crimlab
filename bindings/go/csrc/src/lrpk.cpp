@@ -136,6 +136,20 @@ bool mnum(const Node &m, const char *f, int n, std::vector<double> &v, std::stri
   return ok;
 }
 
+bool mint(const Node &m, const char *f, int n, std::vector<int> &v, std::string &err) {
+  std::vector<double> d;
+  if (!mnum(m, f, n, d, err)) return false;
+  v.resize(d.size());
+  for (std::size_t i = 0; i < d.size(); ++i) {
+    if (d[i] != std::floor(d[i]) || std::fabs(d[i]) > 2147483647.0) {
+      err = msg("`mdl$%s` must hold whole numbers.", f);
+      return false;
+    }
+    v[i] = static_cast<int>(d[i]);
+  }
+  return true;
+}
+
 }  // namespace lr2
 
 namespace svk {

@@ -8,7 +8,7 @@
 itsreg(
   y,
   t = NULL,
-  at,
+  at = NULL,
   expo = NULL,
   seas = NULL,
   harm = 0,

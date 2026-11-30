@@ -52,7 +52,7 @@ whole numbers from 1 to the number of folds, each used, at least two.}
 
 \item{digits}{The number of significant digits printed.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{"rskslm"}:

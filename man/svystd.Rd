@@ -7,7 +7,7 @@
 svystd(
   y,
   w = NULL,
-  strat,
+  strat = NULL,
   grp = NULL,
   std = NULL,
   strata = NULL,

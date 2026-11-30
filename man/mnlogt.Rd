@@ -42,11 +42,11 @@ judges, courts) for the cluster-robust covariance.}
 with a column for every covariate in \code{x}, for predicted
 probabilities.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The confidence level of each interval.}
 
 \item{maxit}{The most Newton steps.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{mnlogt}, a list: \code{coef}, one row per

@@ -37,13 +37,13 @@ per period; with no inputs, \code{matrix(0, h, 0)} for \code{h} periods).}
 \item{level}{The level of the forecast intervals: one number in (0,
 1).}
 
-\item{...}{Graphical parameters passed to \code{plot()}.}
+\item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.tfarim()}.}
 
-\item{main}{The title (default a description).}
+\item{main}{The title (default a description), for \code{plot.tfarim()}.}
 
 \item{col}{Colours: the series, the fit, then one per input effect.}
 
-\item{pal}{A palette name for the colours.}
+\item{pal}{A palette name for the colours, for \code{plot.tfarim()}.}
 }
 \value{
 A list of class \code{tfarim}: \code{coef}, a data frame (\code{term}, \code{est},

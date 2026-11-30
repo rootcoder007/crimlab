@@ -11,6 +11,7 @@
 // asymmetric proximities (asymds()). Borg and Groenen (2005), chapters 10,
 // 13, 15, 16, 17 and 23.
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <functional>
 #include <limits>
@@ -242,7 +243,12 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
         }
         A(i, j) -= W(i, j) * a;
         A(i, i) += W(i, j) * a;
-        if (d > 0) {
+        // two points closer than eps (1e-10 of the largest dissimilarity
+        // where the callers set it) coincide: a distance of rounding size
+        // would give the pair the full pull of D(i, j) in a direction its
+        // rounding picked (in one dimension SMACOF then ended in another
+        // local minimum on another processor)
+        if (d > eps) {
           const double ae = std::fabs(e);
           const double sg = e > 0 ? 1.0 : (e < 0 ? -1.0 : 0.0);
           g[z(i)] += W(i, j) * D(i, j) * sg * (p == 2.0 ? ae / d : std::pow(ae, p - 1.0) / std::pow(d, p - 1.0));
@@ -581,7 +587,11 @@ double kst1(const Mat &X, const Mat &D, double p, const Mat *W) {
       c += w * D(i, j) * D(i, j);
     }
   }
-  return b > 0 && c > 0 ? std::sqrt(std::max(0.0, 1 - a * a / (b * c))) : 1.0;
+  // 1 - a^2 / (b c) of an exact fit is 0 or a few epsilons by the order
+  // of the sums, and its square root 0 or 1.5e-8 by the processor: below
+  // 16 epsilons it is 0
+  const double q = 1 - a * a / (b * c);
+  return b > 0 && c > 0 ? std::sqrt(q > 16 * DBL_EPSILON ? q : 0.0) : 1.0;
 }
 
 // Steepest descent on S(X) = 1 - (sum delta d)^2 / (sum d^2 sum delta^2)
@@ -1005,10 +1015,8 @@ bool meths(const Node &a, std::vector<int> &k, std::string &err) {
     }
     k.push_back(v);
   }
-  if (k.empty()) {
-    err = "`methods` must name one method at least.";
-    return false;
-  }
+  // never empty: an absent `methods` is the default list, and "" fails the
+  // name check above
   return true;
 }
 
@@ -1202,7 +1210,12 @@ bool k_smxcmp(const Node &a, Node &out, std::string &err) {
     okn = okn && v >= 1 && v == std::floor(v) && v <= 1e6;
     ns.push_back(okn ? static_cast<int>(v) : 1);
   }
-  if (nv.size() == 1) ns.assign(smx::z(nm), ns[0]);
+  if (nv.size() == 1) {
+    // by value: assign() frees the storage ns[0] lives in before it copies
+    // (libc++ read it after the free: a crash on macOS and Windows)
+    const int n0 = ns[0];
+    ns.assign(smx::z(nm), n0);
+  }
   if (!okn || static_cast<int>(ns.size()) != nm) {
     err = "`nstart` must be one whole number >= 1, or one per method.";
     return false;
@@ -2238,6 +2251,26 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
         X(i, 2 * k + 1) = r * y / f;
       }
     }
+    // the two singular values of a bimension are equal, so the plane is
+    // fixed but its axes are any rotation of each other: the SVD picks one
+    // by rounding (other processors gave other axes). Rotated (which keeps
+    // every n_ij) so that the farthest object from the origin lies on the
+    // positive first axis; of objects equally far up to rounding, the first.
+    for (int k = 0; k < nb; ++k) {
+      double mx = 0;
+      for (int i = 0; i < n; ++i) mx = std::max(mx, std::hypot(X(i, 2 * k), X(i, 2 * k + 1)));
+      if (!(mx > 0)) continue;
+      int a = 0;
+      while (std::hypot(X(a, 2 * k), X(a, 2 * k + 1)) < mx * (1 - 1e-9)) ++a;
+      const double c = X(a, 2 * k) / std::hypot(X(a, 2 * k), X(a, 2 * k + 1)),
+                   sn = X(a, 2 * k + 1) / std::hypot(X(a, 2 * k), X(a, 2 * k + 1));
+      for (int i = 0; i < n; ++i) {
+        const double x1 = X(i, 2 * k), x2 = X(i, 2 * k + 1);
+        X(i, 2 * k) = c * x1 + sn * x2;
+        X(i, 2 * k + 1) = c * x2 - sn * x1;
+      }
+      X(a, 2 * k + 1) = 0;
+    }
     out.add("M", mnode(M));
     out.add("N", mnode(N));
     out.add("sstot", num(sp));
@@ -2299,11 +2332,9 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
   double sc = 0;
   for (double e : Df.v) sc = std::max(sc, e);
   smx::Fit f = smx::fit(Df, W, X0, 2.0, E, mi, tol, 1e-10 * std::max(sc, 1e-300));
+  // every cell is observed (non-finite ones are refused above), so the
+  // joint points are connected and the SMACOF steps never fail
   if (f.stop) return smx::intr(err, 0);
-  if (f.it < 0) {
-    err = "the slide-vector fit failed: the observed cells do not connect the objects.";
-    return false;
-  }
   Mat X(n, nd), Y(n, nd);
   std::vector<double> zv(z(nd));
   for (int k = 0; k < nd; ++k) {
@@ -2414,12 +2445,6 @@ bool k_shpfit(const Node &a, Node &out, std::string &err) {
   if (n < 3 || m < 1) {
     err = "`z` must have three rows (points) at least.";
     return false;
-  }
-  for (double e : Z.v) {
-    if (!std::isfinite(e)) {
-      err = "`z` must hold finite coordinates.";
-      return false;
-    }
   }
   if (wt && m != 2) {
     err = "`weight` needs two columns in `z`: the bound w_s >= wmin is given for two dimensions only.";
@@ -2667,12 +2692,6 @@ bool k_losord(const Node &a, Node &out, std::string &err) {
   if (p < 2 || q < 3) {
     err = "`R` must have two rows (individuals) and three columns (objects) at least.";
     return false;
-  }
-  for (double e : R.v) {
-    if (!std::isfinite(e)) {
-      err = "`R` must hold finite ratings (drop incomplete individuals first).";
-      return false;
-    }
   }
   const int np = q * (q - 1) / 2;
   if (!cap(static_cast<double>(p) * np, kutil::maxcell, "the individuals times the object pairs", err)) return false;

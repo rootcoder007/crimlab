@@ -22,7 +22,7 @@ sndcmp(
   sjump = NULL,
   tjump = NULL,
   ljump = NULL,
-  start = 1
+  start = NULL
 )
 
 \method{plot}{sndcmp}(x, ..., main = NULL, col = NULL, pal = NULL)
@@ -58,7 +58,8 @@ loop (from 1) and of the outer, robustness loop (from 0).}
 the three loess fits are computed at every that many points and
 joined by straight lines: whole numbers from 1 (1 fits every point).}
 
-\item{start}{The season of the first value, from 1 to \code{per}.}
+\item{start}{The season of the first value, from 1 to \code{per}; \code{NULL}:
+that of a \code{ts} \code{y}, else 1.}
 
 \item{x}{A \code{sndcmp} result.}
 

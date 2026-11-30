@@ -20,13 +20,13 @@ from 0 (recycled).}
 
 \item{x}{A \code{fluidq} result.}
 
-\item{...}{Graphical parameters passed to \code{plot()}.}
+\item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.fluidq()}.}
 
-\item{main}{The title (default a description).}
+\item{main}{The title (default a description), for \code{plot.fluidq()}.}
 
 \item{col}{Two colours: arrivals and departures.}
 
-\item{pal}{A palette name for the colours.}
+\item{pal}{A palette name for the colours, for \code{plot.fluidq()}.}
 }
 \value{
 A list of class \code{fluidq}: \code{path}, a data frame of the vertices

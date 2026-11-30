@@ -4,7 +4,7 @@
 \alias{bbxbay}
 \title{Bayesian population rates of a black-box study with examiner effects}
 \usage{
-bbxbay(truth, call, examiner, level = 0.95, ngrid = 100, narm = FALSE)
+bbxbay(truth, call, examiner = NULL, level = 0.95, ngrid = 100, narm = FALSE)
 }
 \arguments{
 \item{truth}{Whether each pair is mated: \code{TRUE}/\code{FALSE} or 1/0.}

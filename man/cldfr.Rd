@@ -23,7 +23,8 @@ S - 1)}).}
 
 \item{new}{\code{NULL} or a matrix of further vectors to project.}
 
-\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot).}
+\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot), for
+\code{print.cldfr()}.}
 }
 \value{
 An object of class \code{"cldfr"}: \code{W} (\eqn{p \times k}{p x k}),

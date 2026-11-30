@@ -11,7 +11,7 @@ gproc(X, maxit = 100, tol = 1e-10, scale = TRUE)
 (points by dimensions, the rows the same points), or an \eqn{n \times m
 \times K}{n by m by K} array.}
 
-\item{maxit}{The most sweeps.}
+\item{maxit}{The most sweeps, for \code{gproc()}.}
 
 \item{tol}{The convergence tolerance on the relative fall of the loss.}
 

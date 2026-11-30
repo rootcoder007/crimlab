@@ -17,7 +17,7 @@ missruns(data, minrun = 2L)
 
 \item{x}{A result of \code{missruns()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("missruns", "data.frame")} with

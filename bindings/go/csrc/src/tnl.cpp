@@ -10,6 +10,7 @@
 // Tables 2-3) and smxgrv() (the gravity model, eqs. 29-30). It uses
 // tunnel(), tstep(), tauv(), tuw() and fit() of smx.cpp (smx.h).
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -198,7 +199,13 @@ Node nmd(const std::vector<double> &v) {
 std::vector<double> elem(const Mat &X, const std::vector<Mat> &Dk, const Mat &D, const Mat &W, double p, double ss,
                          double lam, double om) {
   const smx::Tv v = smx::tauv(X, D, W, p, Dk, ss, lam, om);
-  const double a = v.s - ss, b = std::fabs(a), q = v.P[0], bl = std::pow(b, lam);
+  // a stress equal to ss up to rounding (64 epsilons of the larger) is ss:
+  // at the pole itself s - ss is 0 or one unit in the last place by the
+  // order of the sums, and the elements divided by P (itself rounding
+  // there) would carry that unit up to 1e15
+  double a = v.s - ss;
+  if (std::fabs(a) <= 64 * DBL_EPSILON * std::max(std::fabs(v.s), std::fabs(ss))) a = 0;
+  const double b = std::fabs(a), q = v.P[0], bl = std::pow(b, lam);
   return {a, b, b / q, q, bl / q, bl * (1 + 1 / q), bl * (1 + om / q), fin(std::exp(v.lt))};
 }
 
@@ -243,6 +250,39 @@ Mat slice(const Mat &X1, const Mat &Xo, const Mat &D, const Mat &W, double p, do
 // smxtnl(): the tunnelling method from one start (X, or a random or the
 // classical start), its trace, Table 1 at the first tunnelling start and
 // the slice of Figures 1-2.
+namespace tnl {
+// A two-dimensional Euclidean configuration in one orientation: its stress
+// is the same under every rotation and reflection, and where the stress is
+// flat the minimiser stops at a rotation that rounding picks (machines
+// differed in the fourth digit). Rotated about the origin so that the
+// object farthest from it (the first of those equally far up to rounding)
+// lies on the positive first axis, and reflected so that the first object
+// off that axis has a positive second coordinate.
+void orient(Mat &X) {
+  if (X.c != 2) return;
+  double mx = 0;
+  for (int i = 0; i < X.r; ++i) mx = std::max(mx, std::hypot(X(i, 0), X(i, 1)));
+  if (!(mx > 0)) return;
+  int a = 0;
+  while (std::hypot(X(a, 0), X(a, 1)) < mx * (1 - 1e-9)) ++a;
+  const double r = std::hypot(X(a, 0), X(a, 1)), c = X(a, 0) / r, s = X(a, 1) / r;
+  for (int i = 0; i < X.r; ++i) {
+    const double x1 = X(i, 0), x2 = X(i, 1);
+    X(i, 0) = c * x1 + s * x2;
+    X(i, 1) = c * x2 - s * x1;
+  }
+  X(a, 1) = 0;
+  for (int i = 0; i < X.r; ++i) {
+    if (std::fabs(X(i, 1)) > 1e-9 * mx) {
+      if (X(i, 1) < 0) {
+        for (int k = 0; k < X.r; ++k) X(k, 1) = -X(k, 1);
+      }
+      break;
+    }
+  }
+}
+}  // namespace tnl
+
 bool k_smxtnl(const Node &a, Node &out, std::string &err) {
   Mat D, W, X0;
   int nd, mi, seed, nt, tm, np;
@@ -278,8 +318,18 @@ bool k_smxtnl(const Node &a, Node &out, std::string &err) {
   double sc = 0, sw;
   for (double e : D.v) sc = std::max(sc, e);
   bool stop;
-  const Mat X = smx::tunnel(D, W, X0, p, mi, 1e-10 * std::max(sc, 1e-300), 0, rx, tn, stop);
+  Mat X = smx::tunnel(D, W, X0, p, mi, 1e-10 * std::max(sc, 1e-300), 0, rx, tn, stop);
   if (stop) return smx::intr(err, 0);
+  if (!X.v.empty()) {
+    // the minimum where tunnelling ended, iterated on until the stress no
+    // longer falls (tolerance 0, at most maxit steps): stopped at a change
+    // of 1e-8 its points were known to about 1e-5 only, which rounding
+    // moved between processors
+    const smx::Fit f = smx::fit(D, W, X, p, Mat(), mi, 0, 1e-10 * std::max(sc, 1e-300), 0, 0, rx);
+    if (f.stop) return smx::intr(err, 0);
+    if (f.it >= 0) X = f.X;
+  }
+  if (p == 2 && !X.v.empty()) tnl::orient(X);
   if (X.v.empty()) {
     err = "an iteration failed (a singular system).";
     return false;

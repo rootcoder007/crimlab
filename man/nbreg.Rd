@@ -7,7 +7,7 @@
 nbreg(y, x = NULL, expo = NULL, level = 0.95, tol = 1e-10, maxit = 100)
 }
 \arguments{
-\item{y}{The counts: whole numbers from 0, not all 0.}
+\item{y}{The counts: whole numbers from 0, not all 0, for \code{nbreg()}.}
 
 \item{x}{\code{NULL} (an intercept only) or the covariates: a numeric
 vector, matrix or data frame of numeric columns, one row per count;

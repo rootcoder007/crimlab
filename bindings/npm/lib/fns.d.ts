@@ -4280,7 +4280,8 @@ export interface Fns {
    *
    * Arguments:
    *
-   *        y: The counts: whole numbers from 0, not all 0.
+   *        y: The counts: whole numbers from 0, not all 0, for
+   *           'nbreg()'.
    *
    *        x: 'NULL' (an intercept only) or the covariates: a numeric
    *           vector, matrix or data frame of numeric columns, one row
@@ -9302,7 +9303,7 @@ export interface Fns {
    *        x: For a fit of 'lgtreg()' only: the matrix of predictors it
    *           was given.
    *
-   *    level: The level of the intervals.
+   *    level: The confidence level of each interval.
    *
    *     nsim: 0 for delta-method intervals, or the number of simulated
    *           coefficient vectors (from 2).
@@ -23130,8 +23131,8 @@ export interface Fns {
    * the column of each node from 0, -1 for a leaf; 'cut'; 'lft' and
    * 'rgt', the children from 0; 'val', the leaf values; 'p', the
    * columns; and first 'fmt', 'ver' and 'kind', as 'rfprd()' documents
-   * them), and the class 'rfor'. 'predict()' returns the forecasts at
-   * the rows of 'newx', one number per row.
+   * them); kept or not, the class 'rfor'. 'predict()' returns the
+   * forecasts at the rows of 'newx', one number per row.
    *
    * Setting, notation and algorithm:
    *
@@ -23197,14 +23198,14 @@ export interface Fns {
    *
    * Kept forest:
    *
-   * With 'keep = TRUE' the result also holds 'mdl', the trees, and has
-   * class 'rfor', so that 'predict(f, newx)' forecasts new rows (Berk
-   * 2019, ch. 8, forecasts in production) without growing the forest
-   * again. A tree's node k with column j_k >= 0 sends a row x to its
-   * left child when x_(j_k) <= c_k, c_k the cut point of the bin the
-   * split was found at; a leaf carries its value v_k (with 'hon =
-   * TRUE', the estimation mean of its deepest ancestor, itself
-   * included, that holds estimation rows). The forecast is
+   * With 'keep = TRUE' the result also holds 'mdl', the trees, so that
+   * 'predict(f, newx)' forecasts new rows (Berk 2019, ch. 8, forecasts
+   * in production) without growing the forest again. A tree's node k
+   * with column j_k >= 0 sends a row x to its left child when x_(j_k)
+   * <= c_k, c_k the cut point of the bin the split was found at; a leaf
+   * carries its value v_k (with 'hon = TRUE', the estimation mean of
+   * its deepest ancestor, itself included, that holds estimation rows).
+   * The forecast is
    *
    *              f(x) = (1 / B) sum_(b = 1..B) v_(l_b(x)),
    *
@@ -24763,10 +24764,11 @@ export interface Fns {
    * Arguments:
    *
    *     newx: 'NULL', or rows to forecast: a matrix with the columns of
-   *           'x'.
+   *           'x', for 'bartfx()'.
    *
    *        x: The predictors: a numeric matrix (or a data frame of
-   *           numeric columns), at least two rows, no missing values.
+   *           numeric columns), at least two rows, no missing values,
+   *           for 'bartfx()'.
    *
    *        y: The outcome: numbers ('"gaussian"'), two classes
    *           ('"binomial"': a factor, its second level the class 1; or
@@ -25255,9 +25257,8 @@ export interface Fns {
    * it is the covariance across types of their curves at the two ages,
    * which 'cov' gives for every pair of ages. With a panel of
    * individuals observed at two ages, the observed covariance and its
-   * permutation test say whether one type is enough.
-   *
-   * See 'proof("agemix")'.
+   * permutation test say whether one type is enough. See
+   * 'proof("agemix")'.
    *
    * Arguments:
    *
@@ -54089,7 +54090,7 @@ export interface Fns {
    *
    *    nboot: The bootstrap replicates.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    * Details:
    *
@@ -54164,7 +54165,7 @@ export interface Fns {
    *     ndim: The number of dimensions; 'ndim' times the points scaled
    *           must be at most 67108864 (2^26).
    *
-   *    maxit: The most iterations.
+   *    maxit: The most iterations, for 'irtem()'.
    *
    *      tol: The convergence threshold.
    *
@@ -54250,7 +54251,7 @@ export interface Fns {
    *    nboot: The replicates; 'nboot' times the positions (rows and
    *           columns of 'Z') must be at most 67108864 (2^26).
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    *    align: 'TRUE' (the default) to align each replicate as above;
    *           'FALSE' summarises the replicates as they come, as before
@@ -54486,7 +54487,7 @@ export interface Fns {
    *
    * polarity: The column of the stimulus placed on the left.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    * Details:
    *
@@ -54591,7 +54592,7 @@ export interface Fns {
    *
    *    sigma: The starting sigma = tau^(-1/2).
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    * Details:
    *
@@ -54682,7 +54683,7 @@ export interface Fns {
    *     burn: The sweeps discarded first; 'burn' plus 'nsamp' must be
    *           at most 2147483647.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    * Details:
    *
@@ -54883,7 +54884,7 @@ export interface Fns {
    *     burn: The sweeps discarded first; 'burn' plus 'nsamp' times
    *           'thin' must be at most 2147483647.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    *     thin: Keep every 'thin'-th sweep after 'burn'.
    *
@@ -55000,7 +55001,7 @@ export interface Fns {
    *     burn: The sweeps discarded first; 'burn' plus 'nsamp' must be
    *           at most 2147483647.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    *    lprec: The prior precision L_0 of the loadings and intercepts
    *           (0, flat).
@@ -55107,7 +55108,7 @@ export interface Fns {
    *     burn: The sweeps discarded first; 'burn' plus 'nsamp' times
    *           'thin' must be at most 2147483647.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    *     thin: Keep every 'thin'-th sweep.
    *
@@ -55481,7 +55482,7 @@ export interface Fns {
    *
    *       dt: The step.
    *
-   *     seed: The seed.
+   *     seed: The seed of the random draws.
    *
    * Details:
    *
@@ -59131,10 +59132,13 @@ export interface Fns {
    * = 2 n I - (2 / n) (a a' + S Q),
    *
    * and x <- x - Hess^-1 grad, full steps, no safeguard: a singular
-   * Hessian or a non-finite value gives 'NA' (the gaps of their
-   * figure). Drezner, Steiner and Wesolowsky (2002) apply Newton's
-   * method to the same criterion; the paper does not give their
-   * safeguards, so this is the plain iteration.
+   * Hessian, a non-finite value or an iterate farther from the centroid
+   * than 1000 times the spread of the points and the start (where L
+   * flattens towards its limit and the stop by 'tol' would fall where
+   * rounding puts it) gives 'NA' (the gaps of their figure). Drezner,
+   * Steiner and Wesolowsky (2002) apply Newton's method to the same
+   * criterion; the paper does not give their safeguards, so this is the
+   * plain iteration.
    *
    * *Majorisation.* x+ = mean_i (z_i + mean(d0) u_i0 / d_i0) (their eq.
    * 16), the relaxed step 2 x+ - x0 taken when it does not raise L.
@@ -59406,7 +59410,7 @@ export interface Fns {
    *           dimensions, the rows the same points), or an n by m by K
    *           array.
    *
-   *    maxit: The most sweeps.
+   *    maxit: The most sweeps, for 'gproc()'.
    *
    *      tol: The convergence tolerance on the relative fall of the
    *           loss.
@@ -59889,7 +59893,7 @@ export interface Fns {
    *
    * Arguments:
    *
-   *        D: A symmetric matrix of dissimilarities.
+   *        D: A symmetric matrix of dissimilarities, for 'addcst()'.
    *
    *     type: '"cailliez"' (the smallest Euclidean constant) or '"ma"'
    *           (Messick-Abelson).
@@ -60851,7 +60855,8 @@ export interface Fns {
    * subsample, colsample: The shares of rows (drawn without replacement
    *           for each tree) and of columns (for each tree): in (0, 1].
    *
-   *     newx: 'NULL', or rows to forecast, with the columns of 'x'.
+   *     newx: 'NULL', or rows to forecast, with the columns of 'x', for
+   *           'xgbst()'.
    *
    *     seed: The seed of the subsamples: the core's generator draws
    *           them as R's 'sample.int()' draws after 'set.seed(seed)',
@@ -60995,7 +61000,7 @@ export interface Fns {
    * maxit, reltol: The iterations and relative tolerance of the BFGS of
    *           'stats::optim()' (the core's copy of it).
    *
-   *     newx: 'NULL', or rows to forecast.
+   *     newx: 'NULL', or rows to forecast, for 'dnnfit()'.
    *
    * Value:
    *
@@ -66298,15 +66303,20 @@ export interface Fns {
    * Algorithm:
    *
    * (1) The first stages by least squares with the absorbed effects, as
-   * in 'ivfe()'. (2) The second stage by the iteratively reweighted
-   * least squares of 'ppmlfe()' (the same start, demeaning, separation
-   * rule and convergence test, at most 'maxit' steps), with v_hat
-   * ('"cf"') or e_hat ('"plug"') as a column; for 'family = "nb"' the
-   * negative binomial fit with the effects as indicator columns. (3)
-   * For 'se = "boot"', the cluster draws are made in R, 'nboot' times
-   * 'sample.int(G, G, replace = TRUE)', and steps (1) and (2) rerun
-   * with each row weighted by m_bc; a draw that fails is left out. Cost
-   * B + 1 fits of both stages.
+   * in 'ivfe()'.
+   *
+   * (2) The second stage by the iteratively reweighted least squares of
+   * 'ppmlfe()' (the same start, demeaning, separation rule and
+   * convergence test, at most 'maxit' steps), with v_hat ('"cf"') or
+   * e_hat ('"plug"') as a column; for 'family = "nb"' the negative
+   * binomial fit with the effects as indicator columns.
+   *
+   * (3) For 'se = "boot"', the cluster draws are made in R, 'nboot'
+   * times 'sample.int(G, G, replace = TRUE)', and steps (1) and (2)
+   * rerun with each row weighted by m_bc; a draw that fails is left
+   * out.
+   *
+   * Cost B + 1 fits of both stages.
    *
    * Assumptions:
    *
@@ -77175,7 +77185,7 @@ export interface Fns {
    *
    * Arguments:
    *
-   *        y: The outcome: numbers, one per row.
+   *        y: The outcome: numbers, one per row, for 'plotcoh()'.
    *
    * unit, time: The unit and the period of each row; 'time' numbers.
    *
@@ -79708,7 +79718,7 @@ export interface Fns {
    *           row, with a column for every covariate in 'x', for
    *           predicted probabilities.
    *
-   *    level: The level of the intervals.
+   *    level: The confidence level of each interval.
    *
    *    maxit: The most Newton steps.
    *
@@ -80016,7 +80026,7 @@ export interface Fns {
    *           row, with a column for every covariate, for predicted
    *           probabilities.
    *
-   *    level: The level of the intervals.
+   *    level: The confidence level of each interval.
    *
    * Details:
    *
@@ -80403,7 +80413,7 @@ export interface Fns {
    *     seed: The seed of the bootstrap, a whole number from 0 below
    *           2^53; 'NULL' draws one from R's generator.
    *
-   *    level: The level of the intervals.
+   *    level: The confidence level of each interval.
    *
    * Details:
    *
@@ -82997,7 +83007,8 @@ export interface Fns {
    *           points and joined by straight lines: whole numbers from 1
    *           (1 fits every point).
    *
-   *    start: The season of the first value, from 1 to 'per'.
+   *    start: The season of the first value, from 1 to 'per'; 'NULL':
+   *           that of a 'ts' 'y', else 1.
    *
    * Details:
    *
@@ -84627,7 +84638,8 @@ export interface Fns {
    *
    *     type: '"additive"' (the default) or '"multiplicative"'.
    *
-   *        h: The steps to forecast: one whole number from 1.
+   *        h: The steps to forecast: one whole number from 1, for
+   *           'hwfc()'.
    *
    * alpha, beta, gamma: 'NULL' (estimated) or the smoothing parameter
    *           of the level, trend and season: one number in [0, 1]
@@ -89068,7 +89080,7 @@ export interface Fns {
    *           The forests draw from their own generator: R's random
    *           state is not used.
    *
-   *    level: The level of the intervals.
+   *    level: The confidence level of each interval.
    *
    * Details:
    *
@@ -89385,7 +89397,7 @@ export interface Fns {
    *     seed: The seed of the draw of the training rows; R's random
    *           state is restored afterwards.
    *
-   *    level: The level of the intervals.
+   *    level: The confidence level of each interval.
    *
    * Details:
    *
@@ -91744,7 +91756,7 @@ export interface Fns {
    *
    * Arguments:
    *
-   *        x: The case scores: finite numbers.
+   *        x: The case scores: finite numbers, for 'scrlr()'.
    *
    * same, diff: Calibration scores of same-source and different-source
    *           pairs: finite numbers, at least two each.
@@ -102937,10 +102949,11 @@ export interface Fns {
    *
    *        y: The outcome: numbers (0 and 1 for '"binom"').
    *
-   *        d: The treatment: 0 and 1 (or 'FALSE' and 'TRUE').
+   *        d: The treatment: 0 and 1 (or 'FALSE' and 'TRUE'), for
+   *           'gform()'.
    *
    *        x: The covariates: a numeric matrix, data frame or vector,
-   *           one row per unit.
+   *           one row per unit, for 'gform()'.
    *
    *      est: '"gform"' (the default) or '"gest"'.
    *
@@ -103141,7 +103154,7 @@ export interface Fns {
    *
    *      tol: The largest imbalance allowed, in standard deviations.
    *
-   *    maxit: The most Newton steps.
+   *    maxit: The most Newton steps, for 'ebwt()'.
    *
    * Value:
    *
@@ -106007,9 +106020,9 @@ export interface Fns {
    *
    *      eps: The stopping tolerance: one positive number.
    *
-   *    maxit: The most iterations.
+   *    maxit: The most iterations, for 'svrfit()'.
    *
-   *     newx: 'NULL', or rows at which to predict.
+   *     newx: 'NULL', or rows at which to predict, for 'svrfit()'.
    *
    * Value:
    *
@@ -106415,7 +106428,8 @@ export interface Fns {
    *
    *       mu: The service rate: one number above 0 (per unit of 'cyc').
    *
-   *      tgt: The target probability of delay: one number in (0, 1).
+   *      tgt: The target probability that a call waits: one number in
+   *           (0, 1).
    *
    *     plen: The planning period: one number dividing 'cyc'.
    *

@@ -36,7 +36,7 @@ a positive number.}
 
 \item{digits}{The number of significant digits printed.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{"fairfr"}:

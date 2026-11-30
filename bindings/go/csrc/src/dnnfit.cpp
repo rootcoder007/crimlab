@@ -174,7 +174,8 @@ bool pdnnfit(const Node &m, const Mat &z, const std::string &type, Node &out, st
     err = msg("`mdl$dims` must start at the %d columns and `mdl$wts` hold the weights of those layers.", z.c);
     return false;
   }
-  d.dims.assign(dm.begin(), dm.end());
+  d.dims.clear();
+  for (double v : dm) d.dims.push_back(static_cast<int>(v));  // whole numbers in [1, 1e6], checked above
   const Node *lv = m.at("lev");
   const int K = d.dims.back();
   const bool cls = d.fam > 0 && lv && lv->k == Node::STR && static_cast<int>(lv->s.size()) == (d.fam == 1 ? 2 : K);

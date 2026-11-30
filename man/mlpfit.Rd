@@ -61,7 +61,7 @@ to 4294967295.}
 \item{type}{For \code{predict()}: \code{"response"} (\eqn{\hat f}{f}) or
 \code{"class"} (two classes: the second when \eqn{\hat f > 1/2}{f > 1/2}).}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 
 \item{digits}{The significant digits printed.}
 }

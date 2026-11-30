@@ -71,7 +71,8 @@ never guessed.}
 \item{pts}{\code{NULL}, or the points that were grouped, drawn in the colour
 of their group.}
 
-\item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
+\item{main, col, pal}{Title, colours and palette as in \link{plotm}, for
+\code{plot.kmpart()}.}
 }
 \value{
 A list. \code{cl}, the group of each point (1 to \code{k}, input order).

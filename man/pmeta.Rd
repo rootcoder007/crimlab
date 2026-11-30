@@ -40,10 +40,10 @@ interactions).}
 
 \item{x}{A \code{pmeta} result.}
 
-\item{...}{Further graphical arguments.}
+\item{...}{Further graphical arguments, for \code{plot.pmeta()}.}
 
 \item{main, col, pal}{The title, colours and palette, as for the package's
-other plots.}
+other plots, for \code{plot.pmeta()}.}
 }
 \value{
 A list of class \code{pmeta}: \code{pool}, a data frame of one row: \code{est},

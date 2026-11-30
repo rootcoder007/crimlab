@@ -18,7 +18,7 @@ column for every covariate of the fit (other columns are ignored).}
 \item{x}{For a fit of \code{\link[=lgtreg]{lgtreg()}} only: the matrix of predictors it was
 given.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The confidence level of each interval.}
 
 \item{nsim}{0 for delta-method intervals, or the number of simulated
 coefficient vectors (from 2).}

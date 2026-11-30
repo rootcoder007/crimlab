@@ -20,7 +20,7 @@ a user-supplied value; or \code{NULL} to detect the location with
 
 \item{x}{A result of \code{co2int()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 \code{co2int()}: a list of class \code{co2int} with

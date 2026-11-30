@@ -9199,8 +9199,8 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     tree and one past the last; ``var``, the column of each node from 0, -1 for a leaf;
     ``cut``; ``lft`` and ``rgt``, the children from 0; ``val``, the leaf values; ``p``,
     the columns; and first ``fmt``, ``ver`` and ``kind``, as ``rfprd()`` documents
-    them), and the class ``rfor``. ``predict()`` returns the forecasts at the rows of
-    ``newx``, one number per row.
+    them); kept or not, the class ``rfor``. ``predict()`` returns the forecasts at the
+    rows of ``newx``, one number per row.
 
     .. rdoc end
 
@@ -9294,13 +9294,13 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
 
     **Kept forest**
 
-    With ``keep = TRUE`` the result also holds ``mdl``, the trees, and has class
-    ``rfor``, so that ``predict(f, newx)`` forecasts new rows (Berk 2019, ch. 8,
-    forecasts in production) without growing the forest again. A tree's node :math:`k`
-    with column :math:`j_k \\ge 0` sends a row :math:`x` to its left child when
-    :math:`x_{j_k} \\le c_k`, :math:`c_k` the cut point of the bin the split was found at;
-    a leaf carries its value :math:`v_k` (with ``hon = TRUE``, the estimation mean of its
-    deepest ancestor, itself included, that holds estimation rows). The forecast is
+    With ``keep = TRUE`` the result also holds ``mdl``, the trees, so that
+    ``predict(f, newx)`` forecasts new rows (Berk 2019, ch. 8, forecasts in production)
+    without growing the forest again. A tree's node :math:`k` with column
+    :math:`j_k \\ge 0` sends a row :math:`x` to its left child when :math:`x_{j_k} \\le c_k`,
+    :math:`c_k` the cut point of the bin the split was found at; a leaf carries its
+    value :math:`v_k` (with ``hon = TRUE``, the estimation mean of its deepest ancestor,
+    itself included, that holds estimation rows). The forecast is
 
     .. math::
 
@@ -36667,7 +36667,7 @@ def nombt(votes: Any, x: Any, normals: Any, cuts: Any, nboot: Any = 100, seed: A
     nboot
         The bootstrap replicates.
     seed
-        The seed.
+        The seed of the random draws.
 
     Returns
     -------
@@ -36738,7 +36738,7 @@ def irtem(
         The number of dimensions; ``ndim`` times the points scaled must be at most
         67108864 (2^26).
     maxit
-        The most iterations.
+        The most iterations, for ``irtem()``.
     tol
         The convergence threshold.
     xprior
@@ -37000,7 +37000,7 @@ def bamscl(Z: Any, nsamp: Any = 1000, burn: Any = 200, polarity: Any = 1, seed: 
     polarity
         The column of the stimulus placed on the left.
     seed
-        The seed.
+        The seed of the random draws.
 
     Returns
     -------
@@ -37083,7 +37083,7 @@ def bmdsf(
     sigma
         The starting :math:`\\sigma = \\tau^{-1/2}`.
     seed
-        The seed.
+        The seed of the random draws.
 
     Returns
     -------
@@ -37158,7 +37158,7 @@ def bunfld(D: Any, ndim: Any = 2, nsamp: Any = 1000, burn: Any = 200, seed: Any 
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
     seed
-        The seed.
+        The seed of the random draws.
 
     Returns
     -------
@@ -37350,7 +37350,7 @@ def anomin(
         The sweeps discarded first; ``burn`` plus ``nsamp`` times ``thin`` must be at
         most 2147483647.
     seed
-        The seed.
+        The seed of the random draws.
     thin
         Keep every ``thin``-th sweep after ``burn``.
     lop
@@ -37463,7 +37463,7 @@ def ordirt(
     burn
         The sweeps discarded first; ``burn`` plus ``nsamp`` must be at most 2147483647.
     seed
-        The seed.
+        The seed of the random draws.
     lprec
         The prior precision :math:`L_0` of the loadings and intercepts (0, flat).
 
@@ -37561,7 +37561,7 @@ def dynirt(
         The sweeps discarded first; ``burn`` plus ``nsamp`` times ``thin`` must be at
         most 2147483647.
     seed
-        The seed.
+        The seed of the random draws.
     thin
         Keep every ``thin``-th sweep.
     tau2
@@ -37884,7 +37884,7 @@ def ousim(y: Any, npath: Any = 100, days: Any = 365, dt: Any = 1, seed: Any = 42
     dt
         The step.
     seed
-        The seed.
+        The seed of the random draws.
 
     Returns
     -------
@@ -38800,14 +38800,18 @@ def ppmlcf(data: Any, y: Any, endo: Any, inst: Any, x: Any = None, fe: Any = Non
     **Algorithm**
 
     (1) The first stages by least squares with the absorbed effects, as in ``ivfe()``.
+
     (2) The second stage by the iteratively reweighted least squares of ``ppmlfe()``
     (the same start, demeaning, separation rule and convergence test, at most ``maxit``
     steps), with :math:`\\hat v` (``"cf"``) or :math:`\\hat e` (``"plug"``) as a column;
     for ``family = "nb"`` the negative binomial fit with the effects as indicator
-    columns. (3) For ``se = "boot"``, the cluster draws are made in R, ``nboot`` times
+    columns.
+
+    (3) For ``se = "boot"``, the cluster draws are made in R, ``nboot`` times
     ``sample.int(G, G, replace = TRUE)``, and steps (1) and (2) rerun with each row
-    weighted by :math:`m_{bc}`; a draw that fails is left out. Cost :math:`B + 1` fits of
-    both stages.
+    weighted by :math:`m_{bc}`; a draw that fails is left out.
+
+    Cost :math:`B + 1` fits of both stages.
 
     **Assumptions**
 
@@ -45817,7 +45821,7 @@ def plotcoh(
     Parameters
     ----------
     y
-        The outcome: numbers, one per row.
+        The outcome: numbers, one per row, for ``plotcoh()``.
     unit
         The unit and the period of each row; ``time`` numbers.
     time
@@ -53619,7 +53623,7 @@ def nbreg(y: Any, x: Any = None, expo: Any = None, level: Any = 0.95, tol: Any =
     Parameters
     ----------
     y
-        The counts: whole numbers from 0, not all 0.
+        The counts: whole numbers from 0, not all 0, for ``nbreg()``.
     x
         ``NULL`` (an intercept only) or the covariates: a numeric vector, matrix or
         data frame of numeric columns, one row per count; an intercept is always added.
@@ -57907,7 +57911,7 @@ def goprob(fit: Any, at: Any, ref: Any = 1, x: Any = None, level: Any = 0.95,
     x
         For a fit of ``lgtreg()`` only: the matrix of predictors it was given.
     level
-        The level of the intervals.
+        The confidence level of each interval.
     nsim
         0 for delta-method intervals, or the number of simulated coefficient vectors
         (from 2).
@@ -58860,7 +58864,7 @@ def addcst(D: Any, type: Any = "cailliez", ndim: Any = 2, c0: Any = None,
     Parameters
     ----------
     D
-        A symmetric matrix of dissimilarities.
+        A symmetric matrix of dissimilarities, for ``addcst()``.
     type
         ``"cailliez"`` (the smallest Euclidean constant) or ``"ma"`` (Messick-Abelson).
     ndim
@@ -59116,7 +59120,7 @@ def gproc(X: Any, maxit: Any = 100, tol: Any = 1e-10, scale: Any = True) -> Any:
         A list of :math:`K \\ge 2` numeric matrices of one size (points by dimensions, the
         rows the same points), or an :math:`n \\times m \\times K` array.
     maxit
-        The most sweeps.
+        The most sweeps, for ``gproc()``.
     tol
         The convergence tolerance on the relative fall of the loss.
     scale
@@ -61089,9 +61093,12 @@ def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: 
        \\nabla L = 2\\sum_i u_i - \\frac{2}{n} S a, \\qquad \\nabla^2 L = 2nI - \\frac{2}{n}(a a^\\top + S Q),
 
     and :math:`x \\leftarrow x - (\\nabla^2 L)^{-1} \\nabla L`, full steps, no safeguard: a
-    singular Hessian or a non-finite value gives ``NA`` (the gaps of their figure).
-    Drezner, Steiner and Wesolowsky (2002) apply Newton's method to the same criterion;
-    the paper does not give their safeguards, so this is the plain iteration.
+    singular Hessian, a non-finite value or an iterate farther from the centroid than
+    1000 times the spread of the points and the start (where :math:`L` flattens towards
+    its limit and the stop by ``tol`` would fall where rounding puts it) gives ``NA``
+    (the gaps of their figure). Drezner, Steiner and Wesolowsky (2002) apply Newton's
+    method to the same criterion; the paper does not give their safeguards, so this is
+    the plain iteration.
 
     **Majorisation.** :math:`x^+ = n^{-1}\\sum_i (z_i + \\bar d_0 u_{i0} / d_{i0})` (their eq.
     16), the relaxed step :math:`2x^+ - x_0` taken when it does not raise :math:`L`.

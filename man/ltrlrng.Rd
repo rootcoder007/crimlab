@@ -158,7 +158,7 @@ weights, one row per \code{y} cell and one column per \code{x} cell.}
 
 \item{tol}{Positive number: the bisection tolerance on log lambda.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 \code{ltrlrng()}: a numeric vector of class \code{ltrlrng} (the

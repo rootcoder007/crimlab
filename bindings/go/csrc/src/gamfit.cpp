@@ -397,7 +397,8 @@ bool k_gamfit(const Node &a, Node &out, std::string &err) {
       err = msg("`lambda` must be 1 or %d numbers of at least 0.", p);
       return false;
     }
-    lam.resize(static_cast<std::size_t>(p), lam[0]);
+    const double l0 = lam[0];  // by value: resize() may move the storage
+    lam.resize(static_cast<std::size_t>(p), l0);
   } else {
     std::vector<double> u(static_cast<std::size_t>(p), 0.0), wk(static_cast<std::size_t>(p) * p + 5 * p);
     double fv = 0;

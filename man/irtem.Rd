@@ -21,7 +21,7 @@ irtem(
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
 must be at most 67108864 (2^26).}
 
-\item{maxit}{The most iterations.}
+\item{maxit}{The most iterations, for \code{irtem()}.}
 
 \item{tol}{The convergence threshold.}
 

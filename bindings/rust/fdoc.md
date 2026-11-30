@@ -2693,7 +2693,7 @@ groups and cluster-robust errors.
 
 ### Arguments
 
-- `y`: The counts: whole numbers from 0, not all 0.
+- `y`: The counts: whole numbers from 0, not all 0, for `nbreg()`.
 - `x`: `NULL` (an intercept only) or the covariates: a numeric vector, matrix or data frame of numeric columns, one row per count; an intercept is always added.
 - `expo`: `NULL` or the exposure of each count (population, person-years): positive numbers; its logarithm is the offset.
 - `level`: The confidence level: one number strictly between 0 and 1.
@@ -5735,7 +5735,7 @@ at the mean age, and ratios of those probabilities between groups.
 - `at`: A data frame of covariate profiles, one per row, with a column for every covariate of the fit (other columns are ignored).
 - `ref`: The row of `at` the others are compared with.
 - `x`: For a fit of `lgtreg()` only: the matrix of predictors it was given.
-- `level`: The level of the intervals.
+- `level`: The confidence level of each interval.
 - `nsim`: 0 for delta-method intervals, or the number of simulated coefficient vectors (from 2).
 - `seed`: The seed of the simulation, a whole number from 0 below \\\(2\^\{53\}\\\); `NULL` draws one from R's generator.
 
@@ -14006,8 +14006,8 @@ at each row of `x` (`NaN` for a row that every tree's bag holds); with `keep = T
 `mdl`, the trees (`off`, the first node of each tree and one past the last; `var`, the
 column of each node from 0, -1 for a leaf; `cut`; `lft` and `rgt`, the children from 0;
 `val`, the leaf values; `p`, the columns; and first `fmt`, `ver` and `kind`, as `rfprd()`
-documents them), and the class `rfor`. `predict()` returns the forecasts at the rows of
-`newx`, one number per row.
+documents them); kept or not, the class `rfor`. `predict()` returns the forecasts at the
+rows of `newx`, one number per row.
 
 Each column is cut once, at its own order statistics, into at most 256 bins: every split
 between neighbouring values when a column has at most 256 distinct values (as an exact
@@ -14085,13 +14085,13 @@ them.
 
 ### Kept forest
 
-With `keep = TRUE` the result also holds `mdl`, the trees, and has class `rfor`, so that
-`predict(f, newx)` forecasts new rows (Berk 2019, ch. 8, forecasts in production) without
-growing the forest again. A tree's node \\\(k\\\) with column \\\(j\_k \\ge 0\\\) sends a
-row \\\(x\\\) to its left child when \\\(x\_\{j\_k\} \\le c\_k\\\), \\\(c\_k\\\) the cut
-point of the bin the split was found at; a leaf carries its value \\\(v\_k\\\) (with `hon =
-TRUE`, the estimation mean of its deepest ancestor, itself included, that holds estimation
-rows). The forecast is
+With `keep = TRUE` the result also holds `mdl`, the trees, so that `predict(f, newx)`
+forecasts new rows (Berk 2019, ch. 8, forecasts in production) without growing the forest
+again. A tree's node \\\(k\\\) with column \\\(j\_k \\ge 0\\\) sends a row \\\(x\\\) to its
+left child when \\\(x\_\{j\_k\} \\le c\_k\\\), \\\(c\_k\\\) the cut point of the bin the
+split was found at; a leaf carries its value \\\(v\_k\\\) (with `hon = TRUE`, the
+estimation mean of its deepest ancestor, itself included, that holds estimation rows). The
+forecast is
 
 \$\$\\hat f\(x\) \= \\frac\{1\}\{B\} \\sum\_\{b \= 1\}\^\{B\} v\_\{\\ell\_b\(x\)\}\,\$\$
 
@@ -14935,8 +14935,8 @@ BART over forests for risk forecasts; it is here for comparison.
 
 ### Arguments
 
-- `newx`: `NULL`, or rows to forecast: a matrix with the columns of `x`.
-- `x`: The predictors: a numeric matrix (or a data frame of numeric columns), at least two rows, no missing values.
+- `newx`: `NULL`, or rows to forecast: a matrix with the columns of `x`, for `bartfx()`.
+- `x`: The predictors: a numeric matrix (or a data frame of numeric columns), at least two rows, no missing values, for `bartfx()`.
 - `y`: The outcome: numbers (`"gaussian"`), two classes (`"binomial"`: a factor, its second level the class 1; or values, sorted) or two or more classes (`"multinom"`, levels in the order of a factor's levels, else sorted).
 - `fam`: `"gaussian"` or `"binomial"`.
 - `w`: `NULL` for 1, or one weight per row, none negative.
@@ -15217,9 +15217,7 @@ and Hirschi 1990). What does tell them apart is the covariance of an individual'
 at two ages: with one type it is 0 (given the type, ages are independent), with several it
 is the covariance across types of their curves at the two ages, which `cov` gives for every
 pair of ages. With a panel of individuals observed at two ages, the observed covariance and
-its permutation test say whether one type is enough.
-
-See `proof("agemix")`.
+its permutation test say whether one type is enough. See `proof("agemix")`.
 
 ### Arguments
 
@@ -32340,7 +32338,7 @@ come from `seed`, as `set.seed()` takes it.
 - `normals`: Fitted normal vectors (votes by dimensions).
 - `cuts`: Fitted cutpoints, one per vote.
 - `nboot`: The bootstrap replicates.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 
 ### Value
 
@@ -32379,7 +32377,7 @@ point is the posterior mode. The default start is \\\(\\alpha \= \\beta \= 0\\\)
 
 - `votes`: A legislator-by-vote matrix: 1 yea, 0 nay, `NA` absent.
 - `ndim`: The number of dimensions; `ndim` times the points scaled must be at most 67108864 (2^26).
-- `maxit`: The most iterations.
+- `maxit`: The most iterations, for `irtem()`.
 - `tol`: The convergence threshold.
 - `xprior`: The prior mean and variance of the ideal points.
 - `bprior`: The prior mean and variance of the intercepts and slopes.
@@ -32416,7 +32414,7 @@ come from `seed`, as `set.seed()` takes it.
 - `Z`: A respondent-by-stimulus (or issue) matrix, `NA` for missing.
 - `method`: `"am"`, `"blackbox"` or `"blackbox_t"`.
 - `nboot`: The replicates; `nboot` times the positions (rows and columns of `Z`) must be at most 67108864 (2^26).
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 - `align`: `TRUE` (the default) to align each replicate as above; `FALSE` summarises the replicates as they come, as before 0.1.0 and as rmorie's nonparametric bootstrap does (a dimension whose sign or scale changes between replicates then inflates `se`).
 
 ### Value
@@ -32552,7 +32550,7 @@ Draws come from `seed`, as `set.seed()` takes it; rows with no placement are dro
 - `nsamp`: The draws kept; `nsamp` times the values kept per draw must be at most 67108864 (2^26).
 - `burn`: The sweeps discarded first; `burn` plus `nsamp` must be at most 2147483647.
 - `polarity`: The column of the stimulus placed on the left.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 
 ### Value
 
@@ -32601,7 +32599,7 @@ dissimilarities are left out. Draws come from `seed`, as `set.seed()` takes it.
 - `nsamp`: The draws kept; `nsamp` times the values kept per draw must be at most 67108864 (2^26).
 - `burn`: The sweeps discarded first; `burn` plus `nsamp` must be at most 2147483647.
 - `sigma`: The starting \\\(\\sigma \= \\tau\^\{\-1\/2\}\\\).
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 
 ### Value
 
@@ -32646,7 +32644,7 @@ Draws come from `seed`, as `set.seed()` takes it.
 - `ndim`: The number of dimensions; `ndim` times the points scaled must be at most 67108864 (2^26).
 - `nsamp`: The draws kept; `nsamp` times the values kept per draw must be at most 67108864 (2^26).
 - `burn`: The sweeps discarded first; `burn` plus `nsamp` must be at most 2147483647.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 
 ### Value
 
@@ -32752,7 +32750,7 @@ takes it.
 - `ndim`: The number of dimensions; `ndim` times the points scaled must be at most 67108864 (2^26).
 - `nsamp`: The draws kept; `nsamp` times the values kept per draw must be at most 67108864 (2^26).
 - `burn`: The sweeps discarded first; `burn` plus `nsamp` times `thin` must be at most 2147483647.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 - `thin`: Keep every `thin`-th sweep after `burn`.
 - `lop`: The smallest minority share of a kept roll call.
 - `minvotes`: The fewest kept roll calls of a kept legislator.
@@ -32810,7 +32808,7 @@ dimensions). Draws come from `seed`, as `set.seed()` takes it.
 - `ndim`: The number of dimensions; `ndim` times the points scaled must be at most 67108864 (2^26).
 - `nsamp`: The draws kept; `nsamp` times the values kept per draw must be at most 67108864 (2^26).
 - `burn`: The sweeps discarded first; `burn` plus `nsamp` must be at most 2147483647.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 - `lprec`: The prior precision \\\(L\_0\\\) of the loadings and intercepts (0, flat).
 
 ### Value
@@ -32864,7 +32862,7 @@ votes. Draws come from `seed`, as `set.seed()` takes it.
 - `period`: The period (term) of each vote, one per column.
 - `nsamp`: The draws kept; `nsamp` times the values kept per draw must be at most 67108864 (2^26).
 - `burn`: The sweeps discarded first; `burn` plus `nsamp` times `thin` must be at most 2147483647.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 - `thin`: Keep every `thin`-th sweep.
 - `tau2`: The evolution variance (its start when estimated).
 - `c0, d0`: The inverse-gamma prior of \\\(\\tau\^2\\\), held at `tau2` unless both are positive.
@@ -33087,7 +33085,7 @@ plausible levels, not a forecast interval with a stated coverage.
 - `npath`: The paths.
 - `days`: The horizon, in the time unit of `y`.
 - `dt`: The step.
-- `seed`: The seed.
+- `seed`: The seed of the random draws.
 
 ### Value
 
@@ -35204,9 +35202,11 @@ and `pts`.
 \\frac\{2\}\{n\}\(a a\^\\top \+ S Q\)\,\$\$
 
 and \\\(x \\leftarrow x \- \(\\nabla\^2 L\)\^\{\-1\} \\nabla L\\\), full steps, no
-safeguard: a singular Hessian or a non-finite value gives `NA` (the gaps of their figure).
-Drezner, Steiner and Wesolowsky (2002) apply Newton's method to the same criterion; the
-paper does not give their safeguards, so this is the plain iteration.
+safeguard: a singular Hessian, a non-finite value or an iterate farther from the centroid
+than 1000 times the spread of the points and the start (where \\\(L\\\) flattens towards
+its limit and the stop by `tol` would fall where rounding puts it) gives `NA` (the gaps of
+their figure). Drezner, Steiner and Wesolowsky (2002) apply Newton's method to the same
+criterion; the paper does not give their safeguards, so this is the plain iteration.
 
 **Majorisation.** \\\(x\^\+ \= n\^\{\-1\}\\sum\_i \(z\_i \+ \\bar d\_0 u\_\{i0\} \/
 d\_\{i0\}\)\\\) (their eq. 16), the relaxed step \\\(2x\^\+ \- x\_0\\\) taken when it does
@@ -35345,7 +35345,7 @@ that each is as close as possible to the others; the centroid is their common co
 ### Arguments
 
 - `X`: A list of \\\(K \\ge 2\\\) numeric matrices of one size (points by dimensions, the rows the same points), or an \\\(n \\times m \\times K\\\) array.
-- `maxit`: The most sweeps.
+- `maxit`: The most sweeps, for `gproc()`.
 - `tol`: The convergence tolerance on the relative fall of the loss.
 - `scale`: `TRUE` to fit the dilations, `FALSE` for rigid motions only.
 
@@ -35605,7 +35605,7 @@ statistical constant of Messick and Abelson (1956) for fallible data in `ndim` d
 
 ### Arguments
 
-- `D`: A symmetric matrix of dissimilarities.
+- `D`: A symmetric matrix of dissimilarities, for `addcst()`.
 - `type`: `"cailliez"` (the smallest Euclidean constant) or `"ma"` (Messick-Abelson).
 - `ndim`: With `type = "ma"`, the dimensionality \\\(r\\\), from 1 to \\\(n \- 2\\\).
 - `c0`: With `type = "ma"`, the start \\\(c\^\{\[0\]\}\\\); `NULL` for the triangle-inequality constant.
@@ -36175,7 +36175,7 @@ classes, one tree per class and round (Friedman 2001, Algorithm 6; Boehmke and G
 - `gamma`: The least gain of a split (the cost of a leaf): from 0.
 - `minchild`: The least sum of hessians in a child: from 0.
 - `subsample, colsample`: The shares of rows (drawn without replacement for each tree) and of columns (for each tree): in (0, 1\].
-- `newx`: `NULL`, or rows to forecast, with the columns of `x`.
+- `newx`: `NULL`, or rows to forecast, with the columns of `x`, for `xgbst()`.
 - `seed`: The seed of the subsamples: the core's generator draws them as R's `sample.int()` draws after `set.seed(seed)`, so R, the command line and Python give the same trees (R's own stream is not touched).
 
 ### Value
@@ -36254,7 +36254,7 @@ compiled) for comparison with deeper networks (Berk 2016, ch. 8; James et al. 20
 - `wts`: `NULL` for starting weights drawn uniformly on \\\(\[\-rang\, rang\]\\\) by the core's generator from `seed` (R's `runif()` after `set.seed(seed)`), or the starting weights (layer by layer, each a matrix with the bias in the first row, by columns).
 - `rang, seed`: The range and seed of the starting weights.
 - `maxit, reltol`: The iterations and relative tolerance of the BFGS of `stats::optim()` (the core's copy of it).
-- `newx`: `NULL`, or rows to forecast.
+- `newx`: `NULL`, or rows to forecast, for `dnnfit()`.
 
 ### Value
 
@@ -39442,14 +39442,18 @@ fitted.
 
 ### Algorithm
 
-(1) The first stages by least squares with the absorbed effects, as in `ivfe()`. (2) The
-second stage by the iteratively reweighted least squares of `ppmlfe()` (the same start,
-demeaning, separation rule and convergence test, at most `maxit` steps), with \\\(\\hat
-v\\\) (`"cf"`) or \\\(\\hat e\\\) (`"plug"`) as a column; for `family = "nb"` the negative
-binomial fit with the effects as indicator columns. (3) For `se = "boot"`, the cluster
-draws are made in R, `nboot` times `sample.int(G, G, replace = TRUE)`, and steps (1) and
-(2) rerun with each row weighted by \\\(m\_\{bc\}\\\); a draw that fails is left out. Cost
-\\\(B \+ 1\\\) fits of both stages.
+(1) The first stages by least squares with the absorbed effects, as in `ivfe()`.
+
+(2) The second stage by the iteratively reweighted least squares of `ppmlfe()` (the same
+start, demeaning, separation rule and convergence test, at most `maxit` steps), with
+\\\(\\hat v\\\) (`"cf"`) or \\\(\\hat e\\\) (`"plug"`) as a column; for `family = "nb"` the
+negative binomial fit with the effects as indicator columns.
+
+(3) For `se = "boot"`, the cluster draws are made in R, `nboot` times `sample.int(G, G,
+replace = TRUE)`, and steps (1) and (2) rerun with each row weighted by \\\(m\_\{bc\}\\\);
+a draw that fails is left out.
+
+Cost \\\(B \+ 1\\\) fits of both stages.
 
 ### Assumptions
 
@@ -46140,7 +46144,7 @@ the cohorts moved together before the policy. The period before adoption is shad
 
 ### Arguments
 
-- `y`: The outcome: numbers, one per row.
+- `y`: The outcome: numbers, one per row, for `plotcoh()`.
 - `unit, time`: The unit and the period of each row; `time` numbers.
 - `first`: The period the unit of each row is first treated, `NA` for a unit never treated (those are not drawn).
 - `win`: The periods before and after adoption to show: two whole numbers, the first -1 or below and the second 0 or above.
@@ -47701,7 +47705,7 @@ given profiles.
 - `clus`: `NULL`, or the name of the column of clusters (officers, judges, courts) for the cluster-robust covariance.
 - `w`: `NULL`, or the name of the column of case weights, from 0.
 - `at`: `NULL`, or a data frame of covariate profiles, one per row, with a column for every covariate in `x`, for predicted probabilities.
-- `level`: The level of the intervals.
+- `level`: The confidence level of each interval.
 - `maxit`: The most Newton steps.
 
 ### Value
@@ -47903,7 +47907,7 @@ decision makers without covariates.
 - `w`: `NULL` or a case weight from 0 for each row.
 - `nq`: The number of quadrature nodes, 1 (Laplace) to 100.
 - `at`: `NULL`, or a data frame of covariate profiles, one per row, with a column for every covariate, for predicted probabilities.
-- `level`: The level of the intervals.
+- `level`: The confidence level of each interval.
 
 ### Value
 
@@ -48152,7 +48156,7 @@ against `tau`.
 - `clus`: `NULL`, or the cluster of each row, for the cluster bootstrap (`se = "boot"` only).
 - `w`: `NULL` or a case weight from 0 for each row.
 - `seed`: The seed of the bootstrap, a whole number from 0 below \\\(2\^\{53\}\\\); `NULL` draws one from R's generator.
-- `level`: The level of the intervals.
+- `level`: The confidence level of each interval.
 
 ### Value
 
@@ -49858,7 +49862,7 @@ robust version for series with outliers.
 - `robust`: `TRUE` for the robust fit: sets the defaults of `ni` and `no`.
 - `sdeg, tdeg, ldeg`: The degrees of the three loess fits: 0 or 1.
 - `sjump, tjump, ljump`: `NULL` (a tenth of the span, rounded up), or the three loess fits are computed at every that many points and joined by straight lines: whole numbers from 1 (1 fits every point).
-- `start`: The season of the first value, from 1 to `per`.
+- `start`: The season of the first value, from 1 to `per`; `NULL`: that of a `ts` `y`, else 1.
 
 ### Value
 
@@ -50848,7 +50852,7 @@ searched by a Nelder-Mead simplex that this package runs the same way in every l
 - `y`: The series: numbers, oldest first.
 - `per`: The period of the season (24 for hours in a day, 168 for hours in a week, 52 for weeks in a year): one whole number from 2.
 - `type`: `"additive"` (the default) or `"multiplicative"`.
-- `h`: The steps to forecast: one whole number from 1.
+- `h`: The steps to forecast: one whole number from 1, for `hwfc()`.
 - `alpha, beta, gamma`: `NULL` (estimated) or the smoothing parameter of the level, trend and season: one number in \[0, 1\] (`alpha` above 0).
 - `trend`: `TRUE` (the default) for a trend term, `FALSE` without.
 - `level`: The level of the prediction intervals.
@@ -53594,7 +53598,7 @@ scores, the scores and a variable importance.
 - `imb`: The smallest share of a node each child must hold, at least 0 and below 0.5.
 - `trim`: The clipping of the forest propensities, at least 0 and below 0.5 (not applied to `ps`).
 - `seed`: A whole number: the seeds of the nuisance forests are `seed + k` and of the causal forests `seed + 1000 + k`. The forests draw from their own generator: R's random state is not used.
-- `level`: The level of the intervals.
+- `level`: The confidence level of each interval.
 
 ### Value
 
@@ -53794,7 +53798,7 @@ leaf's effect, so the leaf estimates and their intervals are valid conditional o
 - `depth`: The largest depth, a whole number from 0 (one leaf).
 - `minnode`: The fewest training rows of a leaf, at least 2.
 - `seed`: The seed of the draw of the training rows; R's random state is restored afterwards.
-- `level`: The level of the intervals.
+- `level`: The confidence level of each interval.
 
 ### Value
 
@@ -55273,7 +55277,7 @@ calibration set gives it one, and only for cases like those in the set.
 
 ### Arguments
 
-- `x`: The case scores: finite numbers.
+- `x`: The case scores: finite numbers, for `scrlr()`.
 - `same, diff`: Calibration scores of same-source and different-source pairs: finite numbers, at least two each.
 - `mthd`: `"logit"`, `"gauss"` or `"kde"`.
 - `bw`: For `"kde"`: `NULL`, or one or two positive bandwidths (same, different).
@@ -62462,8 +62466,8 @@ model of the treatment. Standard errors by the nonparametric bootstrap from a se
 ### Arguments
 
 - `y`: The outcome: numbers (0 and 1 for `"binom"`).
-- `d`: The treatment: 0 and 1 (or `FALSE` and `TRUE`).
-- `x`: The covariates: a numeric matrix, data frame or vector, one row per unit.
+- `d`: The treatment: 0 and 1 (or `FALSE` and `TRUE`), for `gform()`.
+- `x`: The covariates: a numeric matrix, data frame or vector, one row per unit, for `gform()`.
 - `est`: `"gform"` (the default) or `"gest"`.
 - `fam`: The outcome model of `"gform"`: `"gauss"` (linear, the default) or `"binom"` (logistic).
 - `int`: `TRUE` for products of the treatment with every column of `x` (in the outcome model, or as effect modifiers of `"gest"`).
@@ -62588,7 +62592,7 @@ weights and the balance table, for use in any weighted analysis.
 - `q`: `NULL` (uniform), or base weights: positive numbers, one per unit (those of the treated are not used).
 - `y`: `NULL`, or the outcome, one per unit, for the effect on the treated.
 - `tol`: The largest imbalance allowed, in standard deviations.
-- `maxit`: The most Newton steps.
+- `maxit`: The most Newton steps, for `ebwt()`.
 
 ### Value
 
@@ -64374,8 +64378,8 @@ days in custody, response times.
 - `gamma`: `NULL` (\\\(1\/p\\\)) or one positive number.
 - `coef0, degree`: \\\(c\_0\\\) and \\\(d\\\) of the polynomial kernel.
 - `eps`: The stopping tolerance: one positive number.
-- `maxit`: The most iterations.
-- `newx`: `NULL`, or rows at which to predict.
+- `maxit`: The most iterations, for `svrfit()`.
+- `newx`: `NULL`, or rows at which to predict, for `svrfit()`.
 
 ### Value
 
@@ -64610,7 +64614,7 @@ paper's reliability measures and the staff-hours.
 - `interp`: `"step"` (the default: `lam` constant on each cell) or `"linear"` (`lam` joined by straight lines, periodic).
 - `lbar, ra`: With `lam` `NULL`: the mean rate (above 0) and the relative amplitude (from 0 to 1) of the sinusoid.
 - `mu`: The service rate: one number above 0 (per unit of `cyc`).
-- `tgt`: The target probability of delay: one number in (0, 1).
+- `tgt`: The target probability that a call waits: one number in (0, 1).
 - `plen`: The planning period: one number dividing `cyc`.
 - `rules`: `NULL` (the paper's six: `"savg"`, `"smax"`, `"smix"`, `"lavg"`, `"lmax"`, `"lmix"`) or names among those and `"spha"`, `"lspha"`, `"mavg"`, `"mmax"`.
 - `lag`: `"emw"` (the default), `"mu"` or the lag: one number.

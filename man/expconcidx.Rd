@@ -17,7 +17,7 @@ non-negative concentration) and the income measure (numeric).}
 
 \item{x}{An object of class \code{expconcidx}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{expconcidx} with \code{concidx} (a number

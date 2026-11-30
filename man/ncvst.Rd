@@ -7,7 +7,7 @@
 ncvst(
   inc,
   pop,
-  by,
+  by = NULL,
   type = "violent",
   est = c("rate", "total", "pc"),
   chr = NULL,

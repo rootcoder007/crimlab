@@ -20,7 +20,7 @@ neither.}
 
 \item{x}{An \code{attrfrac} result.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A single number of class \code{attrfrac}, the attributable

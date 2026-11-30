@@ -2023,10 +2023,10 @@ bool ncvdf(Ctx &c, Val &out) {
           std::vector<double> f(s.size());
           for (std::size_t j = 0; j < s.size(); ++j) f[j] = hs.fr[r * hs.np + sat<std::size_t>(hs.pi[j])];
           const std::vector<double> pw = ncvpwy(d, s, prev, f);
-          long double na = 0, da = 0, nb = 0, db = 0;
+          long double sna = 0, da = 0, nb = 0, db = 0;
           for (std::size_t j = 0; j < s.size(); ++j) {
             if (ina[j]) {
-              na += pw[j] * y[j];
+              sna += pw[j] * y[j];
               da += pw[j];
             }
             if (inb[j]) {
@@ -2034,7 +2034,7 @@ bool ncvdf(Ctx &c, Val &out) {
               db += pw[j];
             }
           }
-          ta.push_back(static_cast<double>(na) / static_cast<double>(da));
+          ta.push_back(static_cast<double>(sna) / static_cast<double>(da));
           tb.push_back(static_cast<double>(nb) / static_cast<double>(db));
         }
       } else {

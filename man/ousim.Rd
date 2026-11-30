@@ -15,7 +15,7 @@ ousim(y, npath = 100, days = 365, dt = 1, seed = 42)
 
 \item{dt}{The step.}
 
-\item{seed}{The seed.}
+\item{seed}{The seed of the random draws.}
 }
 \value{
 A list of class \code{ousim}: \code{theta}, \code{mu}, \code{sigma}, \code{halflife}

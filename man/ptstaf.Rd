@@ -6,7 +6,7 @@
 \usage{
 ptstaf(
   cfs,
-  tpc,
+  tpc = NULL,
   bkup = 0,
   plen = 8,
   days = 365,

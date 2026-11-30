@@ -61,7 +61,7 @@
 
 \method{plot}{procrs}(
   x,
-  target,
+  target = NULL,
   dims = 1:2,
   labels = NULL,
   ...,

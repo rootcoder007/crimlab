@@ -1699,14 +1699,21 @@ inline bool itpw(Ctx& c, const Itx& X, const Its& d, Fit& F) {
   Qr f;
   for (int it = 0; it < 200; ++it) {
     const std::vector<double> fv = xb(X, b);
-    double num = 0, den = 0;
+    double num = 0, den = 0, su = 0, sy = 0;
+    for (int i = 0; i < n; ++i) {
+      const double u = y[sat<std::size_t>(i)] - fv[sat<std::size_t>(i)];
+      su += u * u;
+      sy += y[sat<std::size_t>(i)] * y[sat<std::size_t>(i)];
+    }
     for (int i = 1; i < n; ++i) {
       const double u1 = y[sat<std::size_t>(i)] - fv[sat<std::size_t>(i)];
       const double u0 = y[sat<std::size_t>(i - 1)] - fv[sat<std::size_t>(i - 1)];
       num += u1 * u0;
       den += u0 * u0;
     }
-    const double nw = den > 0 ? num / den : 0;
+    // an exact fit (as in itols): rounding residuals have no
+    // autocorrelation to estimate
+    const double nw = den > 0 && su > 1e-20 * sy ? num / den : 0;
     if (std::fabs(nw) >= 1) {
       return ckstop(c, "the autocorrelation of the residuals reached 1: \"pw\" does not fit this series");
     }
@@ -2363,7 +2370,7 @@ bool vodprp(Ctx& c, Val& out) {
   double nlight = 0, ndark = 0, ntw = 0, nout = 0, nmiss = 0, nnod = 0, nm0 = 0, ntm = 0;
   for (std::size_t j = 0; j < nu; ++j) {
     dark[j] = lt[use[j]] == 1;
-    (dark[j] ? ndark : nlight) += 1;
+    (dark[j] != 0 ? ndark : nlight) += 1;
   }
   for (std::size_t i = 0; i < n; ++i) {
     ntw += lt[i] == 2;
@@ -2404,7 +2411,7 @@ bool vodprp(Ctx& c, Val& out) {
       r = sat<int>(it - G.lev.begin());
     }
     std::vector<double> dy(sat<std::size_t>(ng), 0.0), nt(sat<std::size_t>(ng), 0.0);
-    for (std::size_t j = 0; j < nu; ++j) (dark[j] ? nt : dy)[sat<std::size_t>(G.code[j])] += 1;
+    for (std::size_t j = 0; j < nu; ++j) (dark[j] != 0 ? nt : dy)[sat<std::size_t>(G.code[j])] += 1;
     // .vdx()
     std::vector<double> ut(nu);
     for (std::size_t j = 0; j < nu; ++j) ut[j] = tm[use[j]];

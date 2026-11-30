@@ -43,9 +43,9 @@ values. For \code{print()}, an \code{svrfit} object.}
 
 \item{eps}{The stopping tolerance: one positive number.}
 
-\item{maxit}{The most iterations.}
+\item{maxit}{The most iterations, for \code{svrfit()}.}
 
-\item{newx}{\code{NULL}, or rows at which to predict.}
+\item{newx}{\code{NULL}, or rows at which to predict, for \code{svrfit()}.}
 
 \item{object}{An \code{svrfit} object.}
 

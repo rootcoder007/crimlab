@@ -42,7 +42,8 @@ never guessed.}
 \item{pts}{\code{NULL}, or the points the ellipse was computed from, drawn
 under it.}
 
-\item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
+\item{main, col, pal}{Title, colours and palette as in \link{plotm}, for
+\code{plot.sdell()}.}
 }
 \value{
 A named numeric vector: \code{mx}, \code{my} (the mean centre, in degrees

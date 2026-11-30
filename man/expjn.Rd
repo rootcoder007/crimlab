@@ -21,7 +21,7 @@ one or more value columns.}
 \item{by}{The names of the key columns, in both tables (default
 \code{c("area", "day")}).}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 
 \item{object, x}{An object of class \code{expjn}.}
 }

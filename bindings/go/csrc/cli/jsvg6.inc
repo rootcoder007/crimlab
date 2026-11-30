@@ -192,7 +192,7 @@ inline bool type3d(In s, bool &sf) {
 
 // The (smoothed) stress as point k moves: one panel per epsilon, stacked.
 inline bool rsmxsrf(In s) {
-  bool sf;
+  bool sf = false;
   CK(type3d(s, sf));
   const std::vector<double> x = nv(s.d, "x"), y = nv(s.d, "y"), ep = nv(s.d, "eps");
   const Val &z = get(s.d, "z");
@@ -220,7 +220,7 @@ inline bool rsmxsrf(In s) {
   for (std::size_t m = 0; m < ep.size(); ++m) {
     std::vector<double> v(x.size() * y.size());
     for (std::size_t i = 0; i < x.size(); ++i) {
-      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = num0(z.a[i].a[j].a[m]);
+      for (std::size_t jy = 0; jy < y.size(); ++jy) v[jy * x.size() + i] = num0(z.a[i].a[jy].a[m]);
     }
     Val g;
     CK(geo(s, x, y, v, nullptr, sf ? std::vector<double>() : px, sf ? std::vector<double>() : py, 0.5, sf ? 10 : 15,
@@ -300,7 +300,7 @@ inline bool rsmxcrv(In s) {
 // Van Deun and Groenen (2005), Figures 2 and 3: the variance of the
 // distances over the centre (and its majoriser at x0), the points as stars.
 inline bool rshpsrf(In s) {
-  bool sf;
+  bool sf = false;
   CK(type3d(s, sf));
   const std::vector<double> x = nv(s.d, "x"), y = nv(s.d, "y");
   const Val &Z = get(s.d, "z"), &Z2 = get(s.d, "z2");

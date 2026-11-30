@@ -32,7 +32,8 @@ from with the trained \eqn{T}{T}.}
 
 \item{x}{An \code{"ivtrn"} object.}
 
-\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot).}
+\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot), for
+\code{print.ivtrn()}.}
 }
 \value{
 An object of class \code{"ivtrn"}: \code{T} (\eqn{GM \times R}{GM x R},

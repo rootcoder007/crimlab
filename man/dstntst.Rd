@@ -32,7 +32,7 @@ of the verdict printed (default 0.95).}
 
 \item{x}{A result of \code{dstntst()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{dstntst}: \code{groups} (the estimates used,

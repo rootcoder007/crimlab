@@ -78,9 +78,9 @@ below 0.5 (not applied to \code{ps}).}
 \code{seed + k} and of the causal forests \code{seed + 1000 + k}. The forests
 draw from their own generator: R's random state is not used.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The confidence level of each interval.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{cfrst}, a list: \code{tau}, \code{var}, \code{lo}, \code{hi}

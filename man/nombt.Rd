@@ -17,7 +17,7 @@ nombt(votes, x, normals, cuts, nboot = 100, seed = 42)
 
 \item{nboot}{The bootstrap replicates.}
 
-\item{seed}{The seed.}
+\item{seed}{The seed of the random draws.}
 }
 \value{
 A list of class \code{nombt}: \code{se} and \code{mean} (legislators by

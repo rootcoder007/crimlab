@@ -43,7 +43,7 @@ pollutant's default (PM2.5 5.8, NO2 10).}
 
 \item{x}{An object of class \code{polbrdn}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{polbrdn} with: \code{paf},
