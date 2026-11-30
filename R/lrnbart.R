@@ -75,21 +75,31 @@
 #' longer chains, or several seeds, to judge their error; no convergence
 #' diagnostic is computed. The intervals are credible intervals under the
 #' prior above; with few trees, or `power` small, the prior matters.
+#' Prediction at new rows after the fit: with `keep = TRUE` the data and
+#' settings are kept, and `predict()` runs the same chain again (same
+#' seed) with the new rows; the chain does not depend on `newx` (cut
+#' points come from `x`, and forecasting draws nothing), so the draws at
+#' the new rows are exactly those that stored trees would give, at the
+#' cost of a second run.
 #' Tested: with one tree that cannot split the chain reproduces the exact
 #' posterior mean of the conjugate model (numeric and probit); with no
 #' information in the data the trees follow the prior. Not done: no
 #' change or swap moves (birth and death only, as the 'BART' package),
-#' no stored trees and so no `predict()` (give `newx` at the fit), no
-#' variable selection prior, no missing values, numeric columns only.
+#' no stored trees (`predict()` reruns the chain), no variable inclusion
+#' proportions, no variable selection prior, no missing values, numeric
+#' columns only.
 #' The defaults are those of Chipman et al. (2010) except `sigest`, whose
 #' default in 'BART' and 'dbarts' is the residual standard deviation of a
 #' linear regression; no BART package was installed to compare with.
 #'
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
 #'   columns), at least two rows, no missing values.
-#' @param y The outcome: numbers (`"gaussian"`) or two classes
+#' @param y The outcome: numbers (`"gaussian"`), two classes
 #'   (`"binomial"`: a factor, its second level the class 1; or values,
-#'   sorted).
+#'   sorted) or two or more classes (`"multinom"`, levels in the order of
+#'   a factor's levels, else sorted).
+#' @param keep `TRUE` to keep the data and settings, for `predict()`.
+#' @param object A `bartfx` object fitted with `keep = TRUE`.
 #' @inheritParams mlpfit
 #' @inheritParams ctrhon
 #' @param ntree The trees \eqn{m}.
@@ -112,7 +122,14 @@
 #'   `newx`; `dtr`, `dte`, the kept draws (one row per draw); `sigma`, the
 #'   draws of \eqn{\sigma}{sigma} (numeric outcome); `acc`, the share of
 #'   accepted birth or death proposals; `off`, \eqn{c}; `fam`, `lev`,
-#'   `ntree`, `ndpost`, `level`. `print()` returns it invisibly.
+#'   `ntree`, `ndpost`, `level`; with `keep = TRUE`, `keep`, the data
+#'   and settings. With `fam = "multinom"`: `fit`, `pred`, `dtr` and
+#'   `dte` are lists by class (of the class probabilities); `prob`, the
+#'   posterior mean probabilities of the rows of `x`; `class`, the class
+#'   of the largest; `off` and `acc` of the \eqn{K - 1}{K - 1} binary
+#'   fits (`acc` their mean); with `keep = TRUE`, `sub`, those fits.
+#'   `predict()` returns the summaries (a data frame, or a list by class)
+#'   or the draws at `newx`. `print()` returns the object invisibly.
 #' @references
 #'   Chipman, H. A., George, E. I. and McCulloch, R. E. (2010). BART:
 #'   Bayesian additive regression trees. *The Annals of Applied
@@ -137,12 +154,18 @@
 #' f
 #' f$pred
 #' @export
-bartfx <- function(x, y, fam = c("gaussian", "binomial"), w = NULL,
-                   ntree = 200, ndpost = 1000, nskip = 100, base = 0.95,
-                   power = 2, k = 2, nu = 3, q = 0.9, sigest = NULL,
-                   numcut = 100, level = 0.95, newx = NULL, seed = 1) {
+bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
+                   w = NULL, ntree = 200, ndpost = 1000, nskip = 100,
+                   base = 0.95, power = 2, k = 2, nu = 3, q = 0.9,
+                   sigest = NULL, numcut = 100, level = 0.95, newx = NULL,
+                   seed = 1, keep = FALSE) {
   fn <- "bartfx"
   fam <- .ckmarg("fam", fn)
+  keep <- .ckflag(keep, "keep", fn)
+  if (fam == "multinom") {
+    a <- as.list(environment())
+    return(.bartmn(a[setdiff(names(a), c("fn", "fam"))]))
+  }
   xi <- .lrnx(x, fn, cat = FALSE)
   x <- xi$x
   w <- .lrnw(w, nrow(x), fn)
@@ -180,6 +203,14 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial"), w = NULL,
             acc = r$acc / (ctl[2L] * (ctl[3L] + ctl[4L])), off = r$off,
             fam = fam, lev = a$lev, ntree = ctl[2L], ndpost = ctl[3L],
             level = level)
+  # note: the chain does not depend on newx (its cut points come from x
+  # and newx draws nothing), so keeping the data and settings lets
+  # predict() run the same chain again with new rows: the draws at newx
+  # are those stored trees would give
+  if (keep) {
+    o$keep <- list(x = x, y = a$y, w = w, ctl = as.integer(ctl), par = par,
+                   seed = seed, xi = xi)
+  }
   class(o) <- "bartfx"
   o
 }
