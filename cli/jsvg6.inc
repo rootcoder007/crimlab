@@ -163,6 +163,7 @@ inline bool geo(In s, const std::vector<double> &x, const std::vector<double> &y
   put(a, "nlev", vnum(nl));
   put(a, "grid", vbool(gd));
   put(a, "box", vbool(bx));
+  if (opt(s, "zlim").t != Val::NUL) put(a, "zlim", opt(s, "zlim"));
   Ctx q = s.c;
   q.fn = "srf3d";
   q.in = &a;
@@ -371,13 +372,14 @@ inline bool rlosgeo(In s) {
 
 // Boxes at x = 1, 2, ... from the 5 by k statistics b (column-major): the
 // box from the quartiles, the median, the whiskers, as bxp() draws them.
-inline void boxes(Pan &p, const std::vector<double> &b, const std::vector<std::size_t> &cols) {
+inline void boxes(Pan &p, const std::vector<double> &b, const std::vector<std::size_t> &cols, bool blk = false) {
   for (std::size_t k = 0; k < cols.size(); ++k) {
     const double *v = &b[5 * cols[k]], x = static_cast<double>(k + 1);
-    p.it.push_back(poly({x - 0.3, x + 0.3, x + 0.3, x - 0.3}, {v[1], v[1], v[3], v[3]}, "#FFFFFF", 1, "#000000"));
-    p.it.push_back(line({x - 0.3, x + 0.3}, {v[2], v[2]}, "#000000", 1, 2.6));
-    p.it.push_back(line({x, x}, {v[0], v[1]}, "#000000", 2, 1));
-    p.it.push_back(line({x, x}, {v[3], v[4]}, "#000000", 2, 1));
+    p.it.push_back(poly({x - 0.3, x + 0.3, x + 0.3, x - 0.3}, {v[1], v[1], v[3], v[3]}, blk ? "#000000" : "#FFFFFF", 1,
+                        "#000000"));
+    p.it.push_back(line({x - 0.3, x + 0.3}, {v[2], v[2]}, blk ? "#FFFFFF" : "#000000", 1, 2.6));
+    p.it.push_back(line({x, x}, {v[0], v[1]}, "#000000", blk ? 3 : 2, 1));
+    p.it.push_back(line({x, x}, {v[3], v[4]}, "#000000", blk ? 3 : 2, 1));
     p.it.push_back(line({x - 0.15, x + 0.15}, {v[0], v[0]}, "#000000", 1, 1));
     p.it.push_back(line({x - 0.15, x + 0.15}, {v[4], v[4]}, "#000000", 1, 1));
   }
@@ -482,7 +484,7 @@ inline bool rshpsim(In s) {
     if (std::find(as.begin(), as.end(), a) == as.end()) as.push_back(a);
   }
   double y0, y1;
-  rng(b, y0, y1);
+  rng(cat(b, nv(s.d, "out")), y0, y1);
   for (double a : as) {
     std::vector<std::size_t> cl;
     std::vector<double> at;
@@ -504,10 +506,21 @@ inline bool rshpsim(In s) {
     ax::Cols tl;
     for (double k = p.y0; k <= p.y1; k += 2) {
       ty.push_back(k);
-      tl.push_back(k == 0 ? "1" : "1e" + gfmt(k, 3));
+      tl.push_back("1.0e" + gfmt(k, 3));
     }
     labs(p.ay, tl, ty, true);
-    boxes(p, b, cl);
+    boxes(p, b, cl, true);
+    // the values beyond the whiskers as short dashes
+    const std::vector<double> ov = nv(s.d, "out"), oc = nv(s.d, "outc");
+    std::vector<double> dx, dy;
+    for (std::size_t q = 0; q < ov.size(); ++q) {
+      const auto it = std::find(cl.begin(), cl.end(), sat<std::size_t>(oc[q] - 1));
+      if (it == cl.end()) continue;
+      const double xx = static_cast<double>(it - cl.begin() + 1);
+      dx.insert(dx.end(), {xx - 0.12, xx + 0.12});
+      dy.insert(dy.end(), {ov[q], ov[q]});
+    }
+    p.it.push_back(segs(dx, dy, "#000000", 1, 1));
     push(s, p);
   }
   s.f.nc = sat<int>(s.f.p.size());

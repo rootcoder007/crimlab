@@ -61,7 +61,7 @@ c(g$dab, max(g$dif), min(g$sum))
 plot(g)
 }
 \references{
-Rabinowitz, G. B. (1976). A procedure for ordering object pairs
+Rabinowitz, G. (1976). A procedure for ordering object pairs
 consistent with the multidimensional unfolding model. Psychometrika,
 41(3), 349-373. \doi{10.1007/BF02293560}
 }

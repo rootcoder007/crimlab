@@ -54,7 +54,8 @@ fraction of the range of the values (0: at the lowest value).}
 
 \item{px, py}{\code{NULL} or points marked on the floor (as stars).}
 
-\item{zlim}{\code{NULL} or the range of heights of the box.}
+\item{zlim}{\code{NULL} or the range of heights of the box; cells with a
+corner outside it are left out (the surface is cut at the box).}
 
 \item{grid}{\code{TRUE} for dotted grid lines on the back walls and floor.}
 

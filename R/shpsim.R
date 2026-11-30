@@ -90,7 +90,8 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' denominators.
 #' @return A list of class `shpsim`: `runs` (`n`, `err`, `angle`, `dist`),
 #'   `cells` and `box` (box statistics of \eqn{\log_{10}}{log10} distance
-#'   per cell) and `table` (`source`, `SS`, `df`, `MS`, `F`, `effect`).
+#'   per cell), `out` and `outc` (the values beyond the whiskers and their
+#'   cell) and `table` (`source`, `SS`, `df`, `MS`, `F`, `effect`).
 #' @references
 #' Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for
 #' inspecting circles, ellipses, squares, rectangles, and rhombi. Operations
@@ -148,16 +149,19 @@ plot.shpsim <- function(x, err = x$cells$err[1], ..., main = NULL) {
   an <- unique(ce$angle)
   op <- .ppar(mfrow = c(1L, length(an)))
   on.exit(graphics::par(op), add = TRUE)
-  yl <- c(floor(min(x$box)), ceiling(max(x$box)))
+  yl <- c(floor(min(x$box, x$out)), ceiling(max(x$box, x$out)))
   for (a in an) {
     i <- which(ce$err == err & ce$angle == a)
+    o <- x$outc %in% i
     graphics::bxp(list(stats = x$box[, i, drop = FALSE], n = rep(1, length(i)),
-                       names = format(ce$n[i])), ylim = yl, yaxt = "n",
+                       names = format(ce$n[i]), out = x$out[o],
+                       group = match(x$outc[o], i)), ylim = yl, yaxt = "n",
                   xlab = "Number of points", ylab = "Distance to (0,0)",
                   main = .pmain(main, sprintf("%g degrees", a)),
-                  boxfill = "white")
+                  boxfill = "black", medcol = "white", outpch = "-",
+                  whisklty = 3)
     k <- seq(yl[1], yl[2], by = 2)
-    graphics::axis(2, at = k, labels = ifelse(k == 0, "1", paste0("1e", k)))
+    graphics::axis(2, at = k, labels = sprintf("1.0e%d", k))
   }
   invisible(x)
 }

@@ -308,12 +308,19 @@ bool k_shpsim(const Node &a, Node &out, std::string &err) {
   cs.add("n", ivec(cn)); cs.add("err", vec(ce)); cs.add("angle", vec(ca)); cs.add("dist", vec(cd));
   out.add("runs", cs);
   // box statistics of log10 distance per cell (their Figures 5, 6)
-  std::vector<double> bn, be, ba, bx;
+  std::vector<double> bn, be, ba, bx, ov, oc;
   for (std::size_t c0 = 0; c0 < cd.size(); c0 += sz(nr)) {
     std::vector<double> v;
     for (int q = 0; q < nr; ++q) v.push_back(std::log10(cd[c0 + sz(q)]));
     double b[5];
     smx::box5(v, b);
+    // the values beyond the whiskers, drawn one by one as boxplot() does
+    for (double e : v) {
+      if (e < b[0] || e > b[4]) {
+        ov.push_back(e);
+        oc.push_back(static_cast<double>(bn.size() + 1));
+      }
+    }
     bx.insert(bx.end(), b, b + 5);
     bn.push_back(cn[c0]);
     be.push_back(ce[c0]);
@@ -325,6 +332,8 @@ bool k_shpsim(const Node &a, Node &out, std::string &err) {
   BX.v = bx;
   out.add("cells", bc);
   out.add("box", mnode(BX));
+  out.add("out", vec(ov));
+  out.add("outc", ivec(oc));
   return shpaov(y, A, B, C, nr, out);
 }
 
