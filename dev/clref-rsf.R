@@ -28,3 +28,8 @@ bad("shfpr", xb = 1, nb = 2, xa = 1, na = 2)
 ok("safbc", ben = c(33437850, 7829600, 7e6, 6.5e6, 3517400, 2936700, 1.8e6, 1.4e6, 1.2e6), cost = c(695000, 3.5e6, 3.1e6, 2.75e6, 250000, 225000, 1e5, 230000, 2e5))
 ok("safbc", ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20, red = c(2, 4), proj = c("a", "b"))
 bad("safbc", ben = 1, cost = 0)
+
+# spfprd()
+ok("spfprd", nspf = 4.0080249, cmf = c(1.17, 1.09, 1.01, 1.07), cal = 1.1)
+ok("spfprd", nspf = c(2.1, 3.4, 0.8), cmf = matrix(c(1, 1.1, 0.9, 1.2, 1, 1), 3), cal = 1.2, obs = c(4, 2, 1), k = c(0.2, 0.3, 0.4))
+bad("spfprd", nspf = 1, k = 1)
