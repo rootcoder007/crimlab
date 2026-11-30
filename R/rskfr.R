@@ -196,7 +196,7 @@ print.fairfr <- function(x, digits = 4, ...) {
 }
 
 #' The best rule of one group (path p with vertex costs cv) whose rate
-#' lies in [lo, hi]: the cost FP + ratio FN at the candidate positions (the
+#' lies in \[lo, hi\]: the cost FP + ratio FN at the candidate positions (the
 #' first point at rate lo, the vertices after it, the last point at rate
 #' hi), the first least. Returns tau and the cost.
 #' @noRd
@@ -217,7 +217,7 @@ print.fairfr <- function(x, digits = 4, ...) {
 }
 
 #' The least total cost over groups when every group's rate lies in
-#' [a, a + d], over the candidate values of a; returns a and each group's
+#' \[a, a + d\], over the candidate values of a; returns a and each group's
 #' tau.
 #' @noRd
 .rkfr1 <- function(ps, d, ratio) {

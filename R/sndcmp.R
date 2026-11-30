@@ -523,7 +523,7 @@ plot.sndcmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   }
 }
 
-#' The median of three of .sdpsort(): a[i], a[(i + j) %/% 2] and a[j]
+#' The median of three of .sdpsort(): a\[i\], a\[(i + j) %/% 2\] and a\[j\]
 #' ordered in place, the median in the middle.
 #' @keywords internal
 #' @noRd

@@ -52,7 +52,7 @@
 #' theta)^2]}; `NA` when \eqn{\hat\theta}{theta^} is 0 or 1. The interval
 #' `ci` is the likelihood-ratio interval \eqn{\{\theta \in [0, 1] :
 #' 2(\ell(\hat\theta) - \ell(\theta)) \le \chi^2_{1, \mathrm{level}}\}}{{theta
-#' in [0, 1]: 2 (l(theta^) - l(theta)) <= qchisq(level, 1)}}, its ends found
+#' in \[0, 1\]: 2 (l(theta^) - l(theta)) <= qchisq(level, 1)}}, its ends found
 #' by root finding (tolerance 1e-12), cut at 0 and 1; it is asymptotic
 #' (the handbook gives no interval). `acc` carries no interval.
 #'
@@ -185,7 +185,7 @@ ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {
   )
 }
 
-#' The maximum of ewacc() on [0, 1]: an end when the score `sc` does not
+#' The maximum of ewacc() on \[0, 1\]: an end when the score `sc` does not
 #' change sign, else bisection on the score to width 1e-14.
 #' @keywords internal
 #' @noRd
