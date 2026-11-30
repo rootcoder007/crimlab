@@ -29,7 +29,7 @@
 #' all pairwise distances between boundaries, Prim's algorithm on the
 #' \eqn{K \times K}{K x K} distances, union-find for the clusters:
 #' \eqn{O(B^2 + K^2)}{O(B^2 + K^2)} for \eqn{B}{B} boundary pixels in all.
-#' note: quadratic in the boundary pixels; for large images with many
+#' The cost is quadratic in the boundary pixels; for large images with many
 #' regions crop to the area of interest first.
 #'
 #' @section Assumptions and limits:

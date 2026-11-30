@@ -87,13 +87,14 @@
 #' @param poi The id of the person of interest in `ref`.
 #' @param known The ids of undisputed contributors in `ref` (`NULL`: none).
 #' @param xp,xd The numbers of unknown contributors under \eqn{H_p}{Hp} and
-#'   \eqn{H_d}{Hd}: whole numbers from 0 to 10.
+#'   \eqn{H_d}{Hd}: whole numbers from 0 to 10; 0 and 1 by default.
 #' @param nsim The number of draws when the exact distribution is too
-#'   large.
+#'   large. Default 10000.
 #' @inheritParams alfreq
 #' @param level The confidence level of the interval of a simulated
-#'   \eqn{p}.
+#'   \eqn{p}. Default 0.95.
 #' @param emax The largest number of combinations enumerated exactly.
+#'   Default `1e6`.
 #' @return A list: `lr` and `log10lr` (the person of interest's), `p`,
 #'   `lo`, `hi`, `bound` (\eqn{\min(1, 1/\mathrm{LR})}{min(1, 1 / LR)}),
 #'   `mean`, `mthd`, `nsim` (0 when exact), `seed` (`NULL` when exact) and

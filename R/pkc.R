@@ -86,9 +86,8 @@
 #' * `"lsd"`: \eqn{t_{1/2}} 2.6 h, \eqn{V/F} 46 L in all (not per kg; the
 #'   subjects weighed 68 kg on average) and \eqn{k_a} 1.4 per hour, so
 #'   \eqn{t_{1/2,a} = \ln 2 / 1.4}{t_(1/2,a) = ln 2 / 1.4} h: the geometric
-#' means of the
-#'   one-compartment fit after 100 \eqn{\mu}{mu}g by mouth (Dolder et al.
-#'   2017, table 1).
+#'   means of the one-compartment fit after 100 \eqn{\mu}{mu}g by mouth
+#'   (Dolder et al. 2017, table 1).
 #' * `"mdma"`: \eqn{t_{1/2}} 6.9 h and \eqn{V/F} 5.5 L/kg after 1.0 mg/kg
 #'   by mouth (Kolbrich et al. 2008, tables 2-3); `tabs`: not given (the
 #'   analysis had no compartments). MDMA's kinetics are not linear: the
@@ -114,16 +113,21 @@
 #'   when the volume is per kilogram.
 #' @param sub `NULL` or a substance of the table: `"psilocin"`, `"lsd"`,
 #'   `"mdma"` or `"ketamine"`.
-#' @param route `"oral"` (first-order absorption) or `"iv"` (a bolus).
+#' @param route `"oral"` (first-order absorption, the default) or `"iv"`
+#'   (a bolus).
 #' @param f The bioavailability: one number above 0 and at most 1; not
-#'   used for `"iv"`.
-#' @param vd The volume of distribution, litres per kilogram.
-#' @param tabs The absorption half-life, hours (`"oral"`).
-#' @param thalf The elimination half-life, hours.
-#' @param tdose The times of the doses, hours: numbers from 0.
+#'   used for `"iv"`. `NULL` takes it from the table of `sub`.
+#' @param vd The volume of distribution, litres per kilogram; `NULL` takes
+#'   it (or the table's total volume) from the table of `sub`.
+#' @param tabs The absorption half-life, hours (`"oral"`); `NULL` takes it
+#'   from the table of `sub`.
+#' @param thalf The elimination half-life, hours; `NULL` takes it from the
+#'   table of `sub`.
+#' @param tdose The times of the doses, hours: numbers from 0. Default 0,
+#'   one dose at the start.
 #' @param thr `NULL` or a concentration (unit of `dose` per litre) whose
 #'   crossing on the way down is wanted.
-#' @param unit `"kg"` or `"lb"`: the unit of `weight`.
+#' @param unit `"kg"` (the default) or `"lb"`: the unit of `weight`.
 #' @return A list: `conc`, a data frame of `t` and `conc`; `tmax` and
 #'   `cmax`, the peak; `auc`, the area under the curve to infinity (unit
 #'   of `dose` times hours per litre); `tbelow` (`NA` without `thr`); and

@@ -121,11 +121,13 @@
 #'   marker). Every allele of `geno` must be listed at its marker.
 #' @param alt The second tree, laid out as `ped`; `NULL` (the default) for
 #'   every typed person unrelated to every other.
-#' @param mut The mutation model: `"none"`, `"equal"` or `"step"`.
+#' @param mut The mutation model: `"none"` (the default), `"equal"` or
+#'   `"step"`.
 #' @param rate The mutation rate per transmission: one number for both
-#'   parents, or two, the maternal and the paternal rate.
+#'   parents, or two, the maternal and the paternal rate. Default 0.001.
 #' @param range The ratio of the chance of a mutation of `d + 1` steps to
 #'   that of `d` steps under `"step"`: one number strictly between 0 and 1.
+#'   Default 0.5.
 #' @return An object of class `pedlr`, a list: `locus`, a data frame with
 #'   `locus`, `l1` and `l2` (the base-10 log likelihoods under `ped` and
 #'   `alt`) and `lr`, their ratio, for each marker of `freq` that someone

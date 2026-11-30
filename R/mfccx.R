@@ -58,14 +58,16 @@
 #'
 #' @param x A numeric signal, a [wavrd()] result or a [spgrm()] result.
 #' @param rate Sampling rate (Hz) of a numeric signal.
-#' @param nfilt Number of mel filters \eqn{J}{J} (26 in the chapter).
+#' @param nfilt Number of mel filters \eqn{J}{J}: 26 by default, as in the
+#'   chapter.
 #' @param band `NULL` (0 to the Nyquist frequency) or two frequencies in
 #'   Hz, e.g. `c(300, 3400)` for landline telephone speech.
 #' @param ncep Number of coefficients \eqn{R}{R} kept, below `nfilt`.
+#'   Default 14.
 #' @param ord 0 (coefficients only), 1 (with deltas) or 2 (with deltas and
-#'   double deltas).
+#'   double deltas, the default).
 #' @param k Half-width of the delta regression window (2 or 3 in the
-#'   chapter).
+#'   chapter). Default 2.
 #' @param ... Framing arguments of [spgrm()] (`wlen`, `step`, `pre`,
 #'   `nfft`) for a signal; ignored for a [spgrm()] result.
 #' @return An object of class `"mfccx"`: `c` (frames by \eqn{R(1 +

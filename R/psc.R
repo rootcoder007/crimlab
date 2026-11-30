@@ -39,7 +39,7 @@
 #'
 #' @param days The days held in custody before sentence: numbers from 0.
 #' @param ratio The credit for each day: one number, or one per value of
-#'   `days`, from 0 to 1.5.
+#'   `days`, from 0 to 1.5. Default 1.5.
 #' @param sentence `NULL`, or the sentence imposed, in days: one number, or
 #'   one per value of `days`, from 0.
 #' @return A data frame with one row per value of `days`: `days`, `ratio`,
