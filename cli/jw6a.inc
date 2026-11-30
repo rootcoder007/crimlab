@@ -801,62 +801,28 @@ inline void trcore(const std::vector<double> &lam, double mu, const std::vector<
   } else {
     p[0] = 1;
   }
+  // the engine of erlstf(tv): m points a period, one RK4 step each
+  op::Rk r;
+  op::erlrk(lam, mu, c, plen, static_cast<int>(m), nmax, p, static_cast<int>(days), r);
   pd.assign(np, 0.0);
   lq.assign(np, 0.0);
-  big = 0;
   pt.clear();
   pp.clear();
   pl.clear();
-  std::vector<double> dr(N), k1(N), k2(N), k3(N), k4(N), q(N);
-  for (std::size_t d = 1; d <= days; ++d) {
-    for (std::size_t j = 0; j < np; ++j) {
-      for (std::size_t n = 0; n < N; ++n) dr[n] = std::min(static_cast<double>(n), c[j]) * mu;
-      const double br = lam[j];
-      auto rhs = [&](const std::vector<double> &x, std::vector<double> &o) {
-        for (std::size_t n = 0; n < N; ++n) {
-          const double b = n < nmax ? br : 0;
-          double v = -(b + dr[n]) * x[n];
-          if (n > 0) v += br * x[n - 1];
-          if (n + 1 < N) v += dr[n + 1] * x[n + 1];
-          o[n] = v;
-        }
-      };
-      auto fw = [&](const std::vector<double> &x, double &a, double &b) {
-        long double s = 0, t = 0;
-        for (std::size_t n = 0; n < N; ++n) {
-          if (static_cast<double>(n) >= c[j]) s += x[n];
-          t += std::max(static_cast<double>(n) - c[j], 0.0) * x[n];
-        }
-        a = static_cast<double>(s);
-        b = static_cast<double>(t);
-      };
-      double a, b;
-      fw(p, a, b);
-      double aa = a / 2, ab = b / 2;
-      for (std::size_t s = 1; s <= m; ++s) {
-        rhs(p, k1);
-        for (std::size_t n = 0; n < N; ++n) q[n] = p[n] + h / 2 * k1[n];
-        rhs(q, k2);
-        for (std::size_t n = 0; n < N; ++n) q[n] = p[n] + h / 2 * k2[n];
-        rhs(q, k3);
-        for (std::size_t n = 0; n < N; ++n) q[n] = p[n] + h * k3[n];
-        rhs(q, k4);
-        for (std::size_t n = 0; n < N; ++n) {
-          p[n] = std::max(p[n] + h / 6 * (k1[n] + 2 * k2[n] + 2 * k3[n] + k4[n]), 0.0);
-        }
-        big = std::max(big, p[nmax]);
-        fw(p, a, b);
-        aa += s < m ? a : a / 2;
-        ab += s < m ? b : b / 2;
-        if (d == days) {
-          pt.push_back(static_cast<double>(j * m + s) * h);
-          pp.push_back(a);
-          pl.push_back(b);
-        }
-      }
-      pd[j] = aa / static_cast<double>(m);
-      lq[j] = ab / static_cast<double>(m);
+  big = r.big;
+  for (std::size_t j = 0; j < np; ++j) {
+    // period means by the trapezoid rule over the m + 1 points
+    double aa = r.pd[j * m] / 2, ab = r.lq[j * m] / 2;
+    for (std::size_t s = 1; s <= m; ++s) {
+      const double a = s < m ? r.pd[j * m + s] : r.pde[j], b = s < m ? r.lq[j * m + s] : r.lqe[j];
+      aa += s < m ? a : a / 2;
+      ab += s < m ? b : b / 2;
+      pt.push_back(static_cast<double>(j * m + s) * h);
+      pp.push_back(a);
+      pl.push_back(b);
     }
+    pd[j] = aa / static_cast<double>(m);
+    lq[j] = ab / static_cast<double>(m);
   }
 }
 

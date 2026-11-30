@@ -306,27 +306,24 @@ print.erlstf <- function(x, ...) {
   out
 }
 
-#' The probability of delay over one cycle of the M_t/M/c_t queue: the
-#' Kolmogorov forward equations of the number in system (states 0..N, no
-#' arrivals at N) by fourth-order Runge-Kutta, nstep steps a period,
-#' cycles repeated from an empty system until the state at the start of
-#' a cycle changes by less than 1e-10 (at most 200), then one cycle
-#' recorded. Returns the curve and each period's maximum and mean.
+#' The transient M_t/M/c_t queue, the one engine of erlstf(tv = TRUE),
+#' erlcmp() and erltr(): the Kolmogorov forward equations of the number
+#' in system (states 0..top, no arrivals at top) by fourth-order
+#' Runge-Kutta, nstep points a period, each split in sub steps so that h
+#' times twice the largest rate of the chain is at most 1 (inside the
+#' stability region of the method). From p0 (NULL: an empty system) the
+#' day is repeated `cycles` times, or with cycles NULL until the state at
+#' the start of a day changes by less than 1e-10 (at most 200 days, then
+#' one more recorded). Returns, for the recorded day, P(N >= c) and Lq at
+#' the nstep points of each period (`pd`, `lq`: nstep x periods), at the
+#' end of each period (`pde`, `lqe`), and the largest P(N = top) seen.
 #' @noRd
-.erltv <- function(lam, mu, cs, plen, nstep, fn) {
-  if (length(unique(mu)) != 1L) {
-    .ckstop(fn, "`tv` needs one service rate `mu` for all periods")
-  }
-  plen <- .cknum(plen, "plen", fn, positive = TRUE)
-  nstep <- .cknum(nstep, "nstep", fn, min = 4, max = 1e4, whole = TRUE)
-  mu <- mu[1L]
+.erlrk <- function(lam, mu, cs, plen, nstep, top, p0 = NULL, cycles = NULL) {
   n <- length(lam)
-  top <- ceiling(max(cs) + max(lam) / mu + 10 * sqrt(max(lam) / mu + 1) + 20)
   k <- 0:top
-  # sub-steps keep h times twice the largest rate of the chain at most 1,
-  # inside the stability region of the method
   sub <- max(1, ceiling(2 * (max(lam) + max(cs) * mu) * plen / nstep))
   h <- plen / nstep / sub
+  big <- 0
   f <- function(p, l, c) {
     d <- pmin(k, c) * mu * p
     b <- l * p
@@ -337,29 +334,60 @@ print.erlstf <- function(x, ...) {
     q
   }
   run <- function(p, rec) {
-    pd <- matrix(NA_real_, nstep, n)
+    pd <- lq <- matrix(NA_real_, nstep, n)
+    pde <- lqe <- numeric(n)
     for (i in seq_len(n)) {
       for (j in seq_len(nstep)) {
-        if (rec) pd[j, i] <- sum(p[k >= cs[i]])
+        if (rec) {
+          pd[j, i] <- sum(p[k >= cs[i]])
+          lq[j, i] <- sum(pmax(k - cs[i], 0) * p)
+        }
         for (u in seq_len(sub)) {
           k1 <- f(p, lam[i], cs[i])
           k2 <- f(p + h / 2 * k1, lam[i], cs[i])
           k3 <- f(p + h / 2 * k2, lam[i], cs[i])
           k4 <- f(p + h * k3, lam[i], cs[i])
           p <- p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+          big <<- max(big, p[top + 1L])
         }
       }
+      if (rec) {
+        pde[i] <- sum(p[k >= cs[i]])
+        lqe[i] <- sum(pmax(k - cs[i], 0) * p)
+      }
     }
-    list(p = p, pd = pd)
+    list(p = p, pd = pd, lq = lq, pde = pde, lqe = lqe)
   }
-  p <- c(1, rep(0, top))
-  for (cy in seq_len(200)) {
-    p1 <- run(p, FALSE)$p
-    done <- max(abs(p1 - p)) < 1e-10
-    p <- p1
-    if (done) break
+  p <- if (is.null(p0)) c(1, rep(0, top)) else p0
+  if (is.null(cycles)) {
+    for (cy in seq_len(200)) {
+      p1 <- run(p, FALSE)$p
+      done <- max(abs(p1 - p)) < 1e-10
+      p <- p1
+      if (done) break
+    }
+  } else {
+    for (cy in seq_len(cycles - 1)) p <- run(p, FALSE)$p
   }
   r <- run(p, TRUE)
+  r$big <- big
+  r
+}
+
+#' The probability of delay over one cycle of the M_t/M/c_t queue in its
+#' periodic regime (.erlrk() from an empty system until the day repeats).
+#' Returns the curve and each period's maximum and mean.
+#' @noRd
+.erltv <- function(lam, mu, cs, plen, nstep, fn) {
+  if (length(unique(mu)) != 1L) {
+    .ckstop(fn, "`tv` needs one service rate `mu` for all periods")
+  }
+  plen <- .cknum(plen, "plen", fn, positive = TRUE)
+  nstep <- .cknum(nstep, "nstep", fn, min = 4, max = 1e4, whole = TRUE)
+  mu <- mu[1L]
+  n <- length(lam)
+  top <- ceiling(max(cs) + max(lam) / mu + 10 * sqrt(max(lam) / mu + 1) + 20)
+  r <- .erlrk(lam, mu, cs, plen, nstep, top)
   tt <- rep((seq_len(n) - 1) * plen, each = nstep) +
     rep(seq_len(nstep) - 1, n) * plen / nstep
   list(curve = data.frame(t = tt, pd = as.vector(r$pd)),

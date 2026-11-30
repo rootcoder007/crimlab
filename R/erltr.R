@@ -103,6 +103,7 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
   } else {
     .cknum(nmax, "nmax", fn, min = max(c), whole = TRUE)
   }
+  # m steps a period, each one RK4 step of .erlrk() (sub is 1 here)
   m <- max(1, ceiling(4 * plen * (max(lam) + max(c) * mu)))
   h <- plen / m
   n <- 0:nmax
@@ -111,36 +112,16 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
   lp <- c(0, cumsum(log(lam[1]) - log(pmin(n[-1], c[1]) * mu)))
   p <- if (lam[1] > 0) exp(lp - max(lp)) else c(1, rep(0, nmax))
   p <- p / sum(p)
-  big <- 0
-  pd <- lq <- numeric(np)
-  pt <- pp <- pl <- numeric(0)
-  for (d in seq_len(days)) {
-    for (j in seq_len(np)) {
-      dr <- pmin(n, c[j]) * mu
-      br <- c(rep(lam[j], nmax), 0)
-      rhs <- function(q) {
-        -(br + dr) * q + c(0, br[-(nmax + 1)] * q[-(nmax + 1)]) +
-          c(dr[-1] * q[-1], 0)
-      }
-      fw <- function(q) c(sum(q[n >= c[j]]), sum(pmax(n - c[j], 0) * q))
-      v <- fw(p)
-      acc <- v / 2
-      for (s in seq_len(m)) {
-        k1 <- rhs(p); k2 <- rhs(p + h / 2 * k1)
-        k3 <- rhs(p + h / 2 * k2); k4 <- rhs(p + h * k3)
-        p <- pmax(p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4), 0)
-        big <- max(big, p[nmax + 1])
-        v <- fw(p)
-        acc <- acc + if (s < m) v else v / 2
-        if (d == days) {
-          pt <- c(pt, ((j - 1) * m + s) * h); pp <- c(pp, v[1])
-          pl <- c(pl, v[2])
-        }
-      }
-      pd[j] <- acc[1] / m
-      lq[j] <- acc[2] / m
-    }
-  }
+  r <- .erlrk(lam, mu, c, plen, m, nmax, p0 = p, cycles = days)
+  # period means by the trapezoid rule over the m + 1 points of a period
+  e1 <- rbind(r$pd[-1L, , drop = FALSE], r$pde)
+  e2 <- rbind(r$lq[-1L, , drop = FALSE], r$lqe)
+  pd <- (colSums(r$pd) - r$pd[1L, ] / 2 + r$pde / 2) / m
+  lq <- (colSums(r$lq) - r$lq[1L, ] / 2 + r$lqe / 2) / m
+  pt <- seq_len(m * np) * h
+  pp <- as.vector(e1)
+  pl <- as.vector(e2)
+  big <- r$big
   .erltrout(lam, mu, c, pd, lq, tgt, big, pt, pp, pl)
 }
 
