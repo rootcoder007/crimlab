@@ -53,7 +53,7 @@
 #' k_e)} (\eqn{1 / k_e} when \eqn{k_a = k_e}; 0 for `"iv"`); a weight in
 #' pounds is multiplied by 0.45359237.
 #'
-#' \strong{Algorithm.} The peak: in each window from \eqn{\tau_j} to
+#' \strong{Algorithm.} The peak: in each window from \eqn{\tau_j}{tau_j} to
 #' \eqn{\min(\tau_j + t^*, \tau_{j+1})}{min(tau_j + t*, tau_j+1)}, 100
 #' bisections on the sign of \eqn{C'(t)} when it is positive at the start
 #' and negative at the end, else the window's two ends are candidates;
