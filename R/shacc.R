@@ -73,11 +73,11 @@
 #'   Kaplan Damary, N., Mandel, M., Wiesner, S., Yekutieli, Y., Shor, Y.
 #'   and Spiegelman, C. (2018). Dependence among randomly acquired
 #'   characteristics on shoeprints and their features. *Forensic Science
-#'   International*, 283, 173-179.
+#'   International*, 283, 173-179. \doi{10.1016/j.forsciint.2017.11.038}
 #'
 #'   Stone, R. S. (2006). Footwear examinations: mathematical
 #'   probabilities of theoretical individual characteristics. *Journal of
-#'   Forensic Identification*, 56(4), 577-599.
+#'   Forensic Identification*, 56(4), 577.
 #' @seealso [cclab()], [rgsl()], [shprep()], [thrbin()]
 #' @examples
 #' # a synthetic tread: two bars, one with a nick and a hole
