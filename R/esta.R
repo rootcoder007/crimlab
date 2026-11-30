@@ -19,6 +19,16 @@
 #' deaths in custody, the escapes of one year or the complaints against one
 #' unit are such counts. Every argument is vectorised.
 #'
+#' \strong{Setting and notation.} For a proportion, \eqn{x} is the
+#' observed value of \eqn{X \sim \mathrm{Bin}(n, p)}{X ~ Bin(n, p)} with
+#' \eqn{n} fixed and \eqn{p} the estimand; for a count, of
+#' \eqn{X \sim \mathrm{Poisson}(\mu)}{X ~ Poisson(mu)} with \eqn{\mu}
+#' the estimand, and with an exposure \eqn{E} (`expo`) the rate
+#' \eqn{\lambda = \mu / E}{lambda = mu / E}, \eqn{E} fixed. The estimate
+#' `est` is \eqn{\hat p \cdot}{p_hat *} `per`, \eqn{x}, or
+#' \eqn{x \cdot}{x *} `per` \eqn{/ E}{/ E}; the limits are those below on
+#' the same scale.
+#'
 #' With \eqn{\alpha = 1 - }{alpha = 1 -} `level`, \eqn{z} the normal quantile at
 #' \eqn{1 - \alpha / 2}{1 - alpha / 2}, \eqn{\hat p = x / n}{p_hat = x / n} and
 #' \eqn{B(q; a, b)} the
@@ -82,6 +92,13 @@
 #' ratios; [svypci()] gives the intervals of a proportion estimated from a
 #' complex survey; the Wilson and Clopper-Pearson intervals here are
 #' computed by the same code as those of [svypci()], at the sample size.
+#'
+#' \strong{Assumptions.} Independent trials with one success chance
+#' \eqn{p} (binomial), or events from a Poisson process whose mean is
+#' proportional to the exposure; the exposure is known without error.
+#' With overdispersion (clustered events, a rate that varies over the
+#' exposure) every interval here is too narrow; a count in a period
+#' chosen because it was high is not a sample from \eqn{\mu} at all.
 #'
 #' An interval describes the uncertainty of a count as a sample of a
 #' process; it says nothing about why the events happened.
@@ -210,6 +227,16 @@ smlci <- function(
 #' the observed data can tell by how much. The analysis here assumes a
 #' difference and shows what it does.
 #'
+#' \strong{Setting and notation.} Units \eqn{i = 1, \dots, n}{i = 1,
+#' ..., n} of an arm (or of the one sample), the outcome \eqn{Y_i} and
+#' \eqn{R_i = 1} when it is observed; the estimand is the arm's mean
+#' \eqn{\mu = E[Y]}{mu = E[Y]} over all its units, observed or not, and
+#' with `d` the difference \eqn{\mu_1 - \mu_0}{mu_1 - mu_0} of the treated
+#' and the control arm. The pattern-mixture assumption indexed by the
+#' fixed, chosen \eqn{\delta}{delta} is
+#' \deqn{E[Y \mid R = 0] = E[Y \mid R = 1] + \delta.}{E[Y | R = 0] =
+#' E[Y | R = 1] + delta.}
+#'
 #' The delta adjustment of a pattern-mixture model (Rubin 1977; Little
 #' 1993; National Research Council 2010; Cro et al. 2020): the
 #' missing outcomes of an arm are taken to have the mean of its observed
@@ -230,6 +257,21 @@ smlci <- function(
 #' arm, the control arm, or both by the same amount (`arm`), and the
 #' variances add. The interval is normal.
 #'
+#' \strong{Algorithm.} Closed form, no iteration. For the difference,
+#' \eqn{e = \bar y_1 - \bar y_0}{e = ybar_1 - ybar_0},
+#' \eqn{V = s_1^2 / r_1 + s_0^2 / r_0}{V = s_1^2 / r_1 + s_0^2 / r_0},
+#' \eqn{C = w_1 (1 - \pi_1) - w_0 (1 - \pi_0)}{C = w_1 (1 - pi_1) -
+#' w_0 (1 - pi_0)} and
+#' \eqn{Q = w_1 \pi_1 (1 - \pi_1) / n_1 + w_0 \pi_0 (1 - \pi_0) / n_0}{Q =
+#' w_1 pi_1 (1 - pi_1) / n_1 + w_0 pi_0 (1 - pi_0) / n_0}, with
+#' \eqn{(w_1, w_0)}{(w_1, w_0)} = (1, 0), (0, 1) or (1, 1) for `arm` =
+#' `"treated"`, `"control"`, `"both"`; for one mean \eqn{e = \bar y}{e =
+#' ybar}, \eqn{V = s^2 / r}, \eqn{C = 1 - \pi}{C = 1 - pi},
+#' \eqn{Q = \pi (1 - \pi) / n}{Q = pi (1 - pi) / n}. Each row is
+#' \eqn{e + C\delta \pm z \sqrt{V + Q\delta^2}}{e + C delta +/- z sqrt(V +
+#' Q delta^2)}. The default `delta` uses the standard deviation of all
+#' observed outcomes, both arms pooled.
+#'
 #' The tipping points are the shifts nearest 0, below (`down`) and above
 #' (`up`), at which an end of the interval reaches `null`: where the
 #' interval starts or stops excluding it. With the estimate
@@ -237,7 +279,12 @@ smlci <- function(
 #' delta^2} they are the roots of \eqn{(e - m + C\delta)^2 = z^2 (V +
 #' Q\delta^2)}{(e - m + C delta)^2 = z^2 (V + Q delta^2)}, \eqn{m} the null and
 #' \eqn{z} the normal quantile; `NA` where there is none (no missing outcomes,
-#' say).
+#' say). The quadratic \eqn{A\delta^2 + B\delta + K = 0}{A delta^2 +
+#' B delta + K = 0}, \eqn{A = C^2 - z^2 Q}{A = C^2 - z^2 Q},
+#' \eqn{B = 2C(e - m)}{B = 2 C (e - m)}, \eqn{K = (e - m)^2 - z^2 V}{K =
+#' (e - m)^2 - z^2 V}, is solved directly (as a line when \eqn{A = 0});
+#' `down` is the largest negative root and `up` the smallest positive
+#' one, so a root at exactly 0 is not reported.
 #'
 #' With `lim`, the known least and greatest outcome (0 and 1 for a
 #' reoffence), the worst-case bounds of Manski (1990): each arm's mean lies
@@ -386,6 +433,16 @@ mnarsn <- function(
 #' covariates when `ps` is not given. This function gives both estimates
 #' and the two arm means side by side from given scores.
 #'
+#' \strong{Setting and notation.} Units \eqn{i = 1, \dots, n}{i = 1,
+#' ..., n}, the treatment \eqn{d_i \in \{0, 1\}}{d_i in \{0, 1\}},
+#' \eqn{n_1 = \sum_i d_i}{n_1 = sum_i d_i}, the potential outcomes
+#' \eqn{Y_i(1)}, \eqn{Y_i(0)} and the score \eqn{e_i = P(D_i = 1 \mid
+#' X_i)}{e_i = P(D_i = 1 | X_i)}, taken as known. The estimands are
+#' \eqn{\mu_a = E[Y(a)]}{mu_a = E[Y(a)]} and \eqn{\tau = \mu_1 - \mu_0}{tau
+#' = mu_1 - mu_0} (`"ate"`), or \eqn{\mu_a = E[Y(a) \mid D = 1]}{mu_a =
+#' E[Y(a) | D = 1]} and their difference (`"att"`); the rows are named
+#' `mu1`, `mu0` and `ate` or `att`.
+#'
 #' With \eqn{n} units, the treatment \eqn{d_i}, the outcome \eqn{y_i} and
 #' the score \eqn{e_i} kept within `trim` of 0 and 1, the weights are
 #' those of [cipw()], \eqn{w_i = 1 / e_i} for the treated and \eqn{1 / (1
@@ -414,6 +471,20 @@ mnarsn <- function(
 #' Ridder 2003; Lunceford and Davidian 2004), so these errors are then
 #' conservative; for the effect on the treated there is no such guarantee.
 #' Intervals are normal.
+#'
+#' \strong{Algorithm.} Closed form, no iteration: the scores are kept
+#' within \eqn{[t, 1 - t]}{[t, 1 - t]}, \eqn{t} = `trim`, by [cipw()]
+#' (given weights `w` are used as they are); the six estimates and their
+#' influence functions are computed as above; each interval is
+#' \eqn{\hat\mu \pm z\,\mathrm{se}}{mu +/- z se}, \eqn{z} the normal
+#' quantile at \eqn{1 - \alpha/2}{1 - alpha/2}.
+#'
+#' \strong{Assumptions.} Consistency and no interference between units
+#' (SUTVA); unconfoundedness, \eqn{Y(a) \perp D \mid X}{Y(a) indep. D |
+#' X}; overlap, \eqn{0 < e_i < 1}{0 < e_i < 1} (for `"att"`, \eqn{e_i < 1}
+#' suffices); and correct scores. Scores near 0 or 1 give weights that
+#' make the estimate rest on a few units; `trim` caps that and, by
+#' changing the weights, the estimand too.
 #'
 #' The estimate is that of a causal effect only if the scores hold every
 #' common cause of treatment and outcome; it is a weighted comparison,
@@ -540,6 +611,15 @@ hjkipw <- function(
 #' or with many covariates, where fitting and evaluating on the same units
 #' biases the estimate.
 #'
+#' \strong{Setting and notation.} As in [hjkipw()]: units \eqn{i = 1,
+#' \dots, n}{i = 1, ..., n}, the treatment \eqn{d_i}, the outcome
+#' \eqn{y_i}, the potential outcomes \eqn{Y(1)}, \eqn{Y(0)}, the score
+#' \eqn{e_i = P(D_i = 1 \mid X_i)}{e_i = P(D_i = 1 | X_i)}, and the
+#' outcome regressions \eqn{m_a(x) = E[Y \mid D = a, X = x]}{m_a(x) =
+#' E[Y | D = a, X = x]}, \eqn{m_{ai} = m_a(X_i)}{m_ai = m_a(X_i)}. The
+#' estimands are \eqn{\mu_a = E[Y(a)]}{mu_a = E[Y(a)]} and
+#' \eqn{\tau = \mu_1 - \mu_0}{tau = mu_1 - mu_0}.
+#'
 #' With \eqn{w_i} the weights of [cipw()] (the score kept within `trim`
 #' of 0 and 1), \eqn{m_1}, \eqn{m_0} the predicted outcomes under
 #' treatment and control:
@@ -561,6 +641,24 @@ hjkipw <- function(
 #' of `y` on `x` among the treated and among the controls (`fam =
 #' "gaussian"`) or by logistic regression (`"binomial"`), predicted for
 #' every unit. The nuisances fitted are returned.
+#'
+#' \strong{Algorithm.} (1) Each nuisance not given is fitted once on
+#' the whole sample: the logistic fits by [lgtreg()] (its Newton-Raphson
+#' and its convergence rule), least squares by the Cholesky factor of
+#' \eqn{X^\top X}{X'X} (with an intercept), refused when a pivot is not
+#' above \eqn{10^{-10}}{1e-10} of its diagonal element. (2) The scores
+#' are kept within \eqn{[t, 1 - t]}{[t, 1 - t]}, \eqn{t} = `trim`, by
+#' [cipw()]; scores given are kept within it too. (3) The means and
+#' \eqn{\mathrm{se} = \mathrm{sd}(\psi) / \sqrt n}{se = sd(psi) /
+#' sqrt(n)}; intervals \eqn{\hat\mu \pm z\,\mathrm{se}}{mu +/- z se}.
+#' The nuisances are not refitted out of fold and their estimation is
+#' not added to the variance.
+#'
+#' \strong{Assumptions.} SUTVA, unconfoundedness given \eqn{X},
+#' overlap, and either the score model or both outcome models correct
+#' (double robustness); the standard error is valid when both are
+#' correct, or under the conditions of the cross-fitted estimator
+#' ([dmlx()]) when the nuisances converge fast enough.
 #'
 #' The estimate is that of a causal effect only if `x` holds every common
 #' cause of treatment and outcome; it is an estimate, not a finding about
@@ -683,6 +781,13 @@ aipwx <- function(
 #' table and the weights returned here. Check the balance of the matched
 #' sample with [smdbal()] and the weights `w`.
 #'
+#' \strong{Setting and notation.} Units \eqn{i = 1, \dots, n}{i = 1,
+#' ..., n}, the treatment \eqn{d_i}, the score \eqn{e_i \in (0, 1)}{e_i
+#' in (0, 1)} taken as known, \eqn{l_i = \log(e_i / (1 - e_i))}{l_i =
+#' log(e_i / (1 - e_i))}, the outcome \eqn{y_i}; the estimand is the
+#' effect on the treated, \eqn{\tau = E[Y(1) - Y(0) \mid D = 1]}{tau =
+#' E[Y(1) - Y(0) | D = 1]}, among the treated that are matched.
+#'
 #' With \eqn{l_i} the logit of the score, the distance of a treated unit
 #' \eqn{i} from a control \eqn{j} is \eqn{|l_i - l_j|}; \eqn{i} takes the
 #' `k` nearest controls (ties by the lower row), only those within
@@ -710,6 +815,25 @@ aipwx <- function(
 #' one match). The scores are treated as known (Abadie and Imbens 2016 adjust
 #' for estimated ones; not done here), and their theory does not cover a
 #' caliper. The interval is normal.
+#'
+#' \strong{Algorithm.} Exact search, no iteration: for each treated
+#' unit the absolute logit distances to all controls are sorted (stable,
+#' so ties go to the lower row) and the first \eqn{\min(k, \cdot)}{min(k,
+#' .)} within the caliper width \eqn{c\,\mathrm{sd}(l)}{c sd(l)} (the
+#' standard deviation over all units, divisor \eqn{n - 1}) are kept, so
+#' \eqn{k_i \le k}{k_i <= k}; controls tied with the \eqn{k}-th are
+#' dropped, where Abadie and Imbens (2006) keep them all. The weights `w`
+#' are 1 for each treated unit matched and \eqn{K_j} for each control.
+#' \eqn{\hat\sigma_j^2}{sigma_j^2} uses the nearest other control in
+#' \eqn{l} (the lower row on a tie) and enters only where
+#' \eqn{K_j^2 - K'_j > 0}{K_j^2 - K'_j > 0}. Work \eqn{O(n_1 n_0 \log
+#' n_0)}{O(n_1 n_0 log n_0)}.
+#'
+#' \strong{Assumptions.} SUTVA, unconfoundedness of \eqn{Y(0)} given the
+#' score, \eqn{e_i < 1} for the treated (controls near every treated
+#' score), and correct scores. With a caliper the estimand is the effect
+#' on the treated that have a match, not on all treated (`nun` counts
+#' those dropped).
 #'
 #' The estimate is that of a causal effect only if the scores hold every
 #' common cause of treatment and outcome; matching compares like with
@@ -826,6 +950,12 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' covariates and the full table of coefficients, and [cntreg()] for rate
 #' ratios between groups and cluster-robust errors.
 #'
+#' \strong{Setting and notation.} Counts \eqn{y_i}, \eqn{i = 1, \dots,
+#' n}{i = 1, ..., n}, independent given the covariate row \eqn{x_i}
+#' (with a leading 1 for the intercept) and the exposure \eqn{E_i}
+#' (1 without `expo`), both fixed; \eqn{\beta} the log rate ratios,
+#' \eqn{\alpha \ge 0}{alpha >= 0} the NB2 dispersion.
+#'
 #' The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}{mu_i = exp(x_i'beta) E_i},
 #' \eqn{E_i} the exposure, and the variance \eqn{\mu_i + \alpha \mu_i^2}{mu_i +
 #' alpha mu_i^2}
@@ -862,6 +992,23 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' data show no
 #' overdispersion: \eqn{\alpha}{alpha} is 0, the fit is the Poisson one and the
 #' p-value 1.
+#'
+#' The Wald statistic is \eqn{z_j = \hat\beta_j / \mathrm{se}_j}{z_j =
+#' b_j / se_j} with the two-sided normal p-value; the rate ratio is
+#' \eqn{\exp(\hat\beta_j)}{exp(b_j)} with the interval
+#' \eqn{\exp(\hat\beta_j \pm z\,\mathrm{se}_j)}{exp(b_j +/- z se_j)};
+#' \eqn{\mathrm{se}(\hat\alpha) =
+#' \hat\alpha\,\mathrm{se}(\log\hat\alpha)}{se(alpha) = alpha se(log
+#' alpha)} and \eqn{\mathrm{se}(\hat\theta) =
+#' \hat\theta\,\mathrm{se}(\log\hat\alpha)}{se(theta) = theta se(log
+#' alpha)} by the delta method. A fit that reaches `maxit` steps is
+#' returned with `conv = FALSE`.
+#'
+#' \strong{Assumptions.} The log-linear mean is right, the counts are
+#' independent (no clustering; see [cntreg()] for it), and the variance
+#' is quadratic in the mean with one \eqn{\alpha} for all counts. Excess
+#' zeros beyond those of the negative binomial are not modelled. The
+#' standard errors of \eqn{\beta} are model-based, not robust.
 #'
 #' Rate ratios describe associations in the data; a count regression is
 #' not by itself a causal model.
