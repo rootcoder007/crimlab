@@ -37,7 +37,8 @@
 #' equation 3.46); it is solved by bisection on \eqn{[0, 40]} to
 #' \eqn{10^{-12}} and given as `csr` when `by = "pw"` (else `NA`). For
 #' every period `beta` is \eqn{(c^* - a)/\sqrt{a}}{(c* - a)/sqrt(a)}, the
-#' safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}.
+#' safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}
+#' (`NA` in a period without load).
 #'
 #' @section Assumptions and limits:
 #' Those of [erlq()], period by period. SIPP treats each period as if it
@@ -122,7 +123,9 @@
 #' Errors: those of [erlq()]; `by` not one of the four; `tgt` outside (0,
 #' 1) for `"sl"`, `"pw"`, `"pab"` or not positive for `"wq"`; `by = "pab"`
 #' without `pat`; `cmax` below 1; no number of servers up to `cmax` meeting
-#' the target in a period (named).
+#' the target in a period (named); `lag` other than `"none"`, or `tv`, with
+#' more than one service rate; `plen` not positive; `nstep` not a whole
+#' number from 4 to 1e4.
 #'
 #' @param lam The arrival rate of each period: numbers from 0.
 #' @param mu The service rate: positive numbers. Default `1`.
@@ -140,7 +143,7 @@
 #' @param plen The length of each period in the unit of time of `lam`
 #'   (with `lag`): one positive number. Default `1`.
 #' @param tv `TRUE` to evaluate the staffing on the time-varying queue
-#'   (see the section; needs one `mu`).
+#'   (see the section; needs one `mu`). Default `FALSE`.
 #' @param nstep The Runge-Kutta steps per period of that evaluation: one
 #'   whole number from 4 to 1e4. Default `60`.
 #' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
@@ -153,9 +156,10 @@
 #'   50}{ceiling(a) + 10 ceiling(sqrt(a)) + 50} in the busiest period) or
 #'   the most servers to try: one whole number from 1.
 #' @return A list of class `erlstf`: `tab`, the [erlq()] table at the
-#'   chosen numbers (`c` is \eqn{c^*}) with `beta` and `csr` (and with
+#'   chosen numbers (`c` is \eqn{c^*}) with `leff` (the arrival rate
+#'   staffed for, `lam` itself without `lag`), `beta` and `csr` (and with
 #'   `tv`, `pdmax` and `pdavg`); with `tv` also `tv`, the curve (`t`,
-#'   `pd`) and `plen`; `tgt`, `by`,
+#'   `pd`) and `plen`; `tgt`, `by`, `lag`,
 #'   `t`, `pat`, `model` and `need`, the sum of \eqn{c^*} over the periods
 #'   (staff-periods).
 #' @references

@@ -61,14 +61,15 @@
 #' @param c The servers of each period: whole numbers from 1 (recycled).
 #' @param plen The length of a period in the time unit of `lam`: one
 #'   number above 0. Default `1`.
-#' @param tgt `NULL`, or the target probability of delay: one number in
-#'   (0, 1).
+#' @param tgt `NULL` (no target: `rel` and `ok` are `NA`), or the target
+#'   probability of delay: one number in (0, 1).
 #' @param days The repeats of the day computed: one whole number from 1.
 #'   Default `2`.
 #' @param nmax `NULL` (the default above) or the truncation of the state.
 #' @return A list of class `erltr`: `tab`, a data frame with a row per
 #'   period (`per`, `lam`, `c`, `pd` the probability of delay, `lq`, `pst`
-#'   the stationary Erlang C probability of the period, `ok`); `rel` the
+#'   the stationary Erlang C probability of the period, 1 when its load is
+#'   not below its servers, `ok`); `rel` the
 #'   reliability (`NA` without `tgt`); `pdmax`, `pdavg`; `path`, a data
 #'   frame (`t`, `pd`, `lq`) on the step grid of the last day; `tgt`.
 #' @references

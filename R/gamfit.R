@@ -21,11 +21,11 @@
 #'   Default `20`.
 #' @param lambda `NULL` to choose the penalties by GCV, or one number from
 #'   0 (recycled) or one per column.
-#' @param w `NULL`, or prior weights, positive.
+#' @param w `NULL` (every weight 1), or prior weights, positive.
 #' @param newx `NULL`, or rows to forecast, inside the range of `x`.
 #' @param level The probability of the pointwise bands. Default `0.95`.
 #' @param object A `gamfit` object (for `predict()`).
-#' @param type For `predict()`: `"response"` or `"link"`.
+#' @param type For `predict()`: `"response"` (the default) or `"link"`.
 #' @inheritParams cnfprd
 #' @param main,col,pal Title, colours and palette of the plot.
 #' @inheritParams adlas

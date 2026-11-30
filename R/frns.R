@@ -94,7 +94,8 @@
 #'   list of single numbers or a one-row data frame.
 #' @param q Frequency of the second allele at each locus; not read where
 #'   `hom` is `TRUE`. Named inputs are matched to `p` by locus name, unnamed
-#'   ones by position (only names protect against a mismatch).
+#'   ones by position (only names protect against a mismatch). `NULL`, the
+#'   default, gives no second allele, which suits homozygous loci only.
 #' @param hom `TRUE` where the genotype is homozygous: one value, or one per
 #'   locus, matched to `p` by name when both are named.
 #' @param theta The coancestry coefficient: one number from 0 up to, not

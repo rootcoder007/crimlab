@@ -3,7 +3,7 @@
 #' Plot methods for the results of [glsmch()], [adhpmi()], [lrdec()] and
 #' [bnet()], drawing the figure types of the Handbook of Forensic
 #' Statistics with the package's plotting layer. Their print methods print
-#' the result as the plain list it was before it had a class.
+#' the result without its class, as a plain list, and return it invisibly.
 #'
 #' \describe{
 #'   \item{`plot.glsmch`}{The simulated match rate against the relative

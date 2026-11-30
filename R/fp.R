@@ -1,4 +1,4 @@
-#' Carbon intensity of electricity by location, offline, anywhere
+#' Carbon intensity of electricity by location, offline
 #'
 #' The grams of CO2-equivalent emitted per kilowatt-hour of electricity at a
 #' location, with the year and source of the figure. The table is compiled
@@ -19,8 +19,7 @@
 #' falls back to its country and says so in \code{note}. \code{NULL} detects
 #' the location with \code{\link{dtctloc}}.
 #'
-#' Computing has a footprint of its own, and research that reports one
-#' (as journals and funders increasingly ask) needs the grid's intensity:
+#' The footprint of a computation needs the grid's intensity:
 #' \code{\link{co2fp}} multiplies a computation's energy by it.
 #'
 #' @section Setting and notation:
@@ -260,8 +259,8 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #' Evaluates \code{expr} and reports the electricity it used and the
 #' CO2-equivalent that electricity implies, by one of two methods, for the
 #' grid it ran on, offline. Use it to report the energy and emissions of an
-#' analysis next to its results (as journals and funders increasingly ask),
-#' or to compare two ways of running the same computation. The result keeps
+#' analysis next to its results, or to compare two ways of running the same
+#' computation. The result keeps
 #' the value of \code{expr}, and lists every figure that was assumed rather
 #' than measured.
 #'
@@ -288,7 +287,7 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #' running time whatever the measured utilisation (the utilisation is still
 #' reported, but not applied).
 #'
-#' \strong{Utilisation} is measured, not assumed, in one of two ways.
+#' \strong{Utilisation} is measured in one of two ways.
 #' \code{usage = "process"} (the default) is this R process's own CPU time,
 #' children included, divided by the wall time and the core count:
 #' codecarbon's process tracking mode, which charges only what the
@@ -300,7 +299,7 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #' say so. A number between 0 and 1 fixes the utilisation, as the Green
 #' Algorithms calculator asks for it. \code{loadcur} chooses how power scales
 #' with that utilisation: linearly (Green Algorithms) or along codecarbon's
-#' curves, a floor at 10% of \eqn{P_{cpu}} for a process and
+#' curves, a floor at 10% of \eqn{P_{cpu}} for a process or a fixed number and
 #' \eqn{0.1 + 0.9 u^3} for a machine, so a figure can be made comparable with
 #' either tool.
 #'
@@ -386,14 +385,15 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #'   \eqn{P_{cpu}}); \code{NULL} uses codecarbon's unknown-CPU fallback.
 #' @param usage \code{"process"} (measured from this process's CPU time),
 #'   \code{"machine"} (measured from the whole machine's CPU accounting), or a
-#'   number in between 0 and 1. \code{NULL} means \code{"process"}.
+#'   number between 0 and 1. \code{NULL} means \code{"process"}.
 #'   Default `"process"`.
 #' @param loadcur Character scalar: \code{"linear"} (the default; power
 #'   proportional to utilisation, as Green Algorithms) or \code{"codecarbon"}
 #'   (codecarbon's curves, see Details). Applies only when \code{cpupwrw} is
 #'   given.
 #' @param cores Number of logical cores the process utilisation is measured
-#'   against; \code{NULL} detects it.
+#'   against; \code{NULL} detects it (1, recorded as an assumption, when the
+#'   count cannot be read).
 #' @param memgb Memory charged to the computation in GB; \code{NULL} detects
 #'   the machine's total memory where it can, else assumes 8 GB.
 #' @param mempwrwpergb Memory power per GB (default 0.3725 W/GB, Green
