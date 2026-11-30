@@ -23,7 +23,7 @@ set_option linter.style.longLine false
 
 open Finset
 
-namespace Tpt
+namespace Crimlab.Tpt
 
 /-- (1 + t)^q (1 − q t) ≤ (1 − t)^q (1 + q t) for q ≥ 1 and t in [0, 1]: the
 difference vanishes at 0 and has derivative q(q + 1) t ((1 + t)^(q−1) −
@@ -320,4 +320,4 @@ theorem pair_maj (w δ d L Q : ℝ) (hw : 0 ≤ w) (hδ : 0 ≤ δ) (hL : L ≤ 
     w * (δ - d) ^ 2 ≤ w * (δ ^ 2 - 2 * δ * L + Q) :=
   mul_le_mul_of_nonneg_left (by nlinarith [mul_le_mul_of_nonneg_left hL hδ]) hw
 
-end Tpt
+end Crimlab.Tpt

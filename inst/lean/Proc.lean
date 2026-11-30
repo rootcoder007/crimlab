@@ -45,7 +45,7 @@ lemma diag_tr {O : Matrix (Fin m) (Fin m) ℝ} (hO : Oᵀ * O = 1) (φ : Fin m �
 variable {n : ℕ}
 
 /-- ‖Y Q − X‖² = ‖Y‖² + ‖X‖² − 2 tr(Xᵀ Y Q) when Q Qᵀ = 1 (‖Z‖² = tr(Zᵀ Z)). -/
-lemma frob_rot (X Y : Matrix (Fin n) (Fin m) ℝ) {Q : Matrix (Fin m) (Fin m) ℝ} (hQ : Q * Qᵀ = 1) :
+theorem frob_rot (X Y : Matrix (Fin n) (Fin m) ℝ) {Q : Matrix (Fin m) (Fin m) ℝ} (hQ : Q * Qᵀ = 1) :
     trace ((Y * Q - X)ᵀ * (Y * Q - X)) = trace (Yᵀ * Y) + trace (Xᵀ * X) - 2 * trace (Xᵀ * Y * Q) := by
   have h1 : trace ((Y * Q)ᵀ * (Y * Q)) = trace (Yᵀ * Y) := by
     rw [transpose_mul, show Qᵀ * Yᵀ * (Y * Q) = Qᵀ * (Yᵀ * Y * Q) by simp only [Matrix.mul_assoc],

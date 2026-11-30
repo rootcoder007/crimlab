@@ -16,7 +16,7 @@ import Mathlib
 
 open Finset
 
-namespace Det
+namespace Crimlab.Det
 
 /-- Increasing slopes s with positive steps dx: the partial sum after i steps
 lies below the chord of the whole chain (cross-multiplied). -/
@@ -111,4 +111,4 @@ theorem eer_vtx (x y : ℕ → ℝ) (N : ℕ) (h0 : x 0 = 0) (hN : x N = 1)
   · rw [h0]; norm_num
   · have := hull_below x y N h0 hN hyN hy0 hx ht k hk; linarith
 
-end Det
+end Crimlab.Det
