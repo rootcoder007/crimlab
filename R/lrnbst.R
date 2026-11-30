@@ -236,7 +236,9 @@
 #'   tree: one number in (0, 1]. Default `0.5`.
 #' @param minnode The fewest rows of the bag in a child: one whole number,
 #'   at least 1. Default `10`.
-#' @param fold `NULL`; one whole number \eqn{K \ge 2}{K >= 2} to deal the
+#' @param fold `NULL` (the default) for no cross-validation: one `shr`
+#'   and one `nsplit`, `ntree` trees; one whole number
+#'   \eqn{K \ge 2}{K >= 2} to deal the
 #'   rows of positive weight into \eqn{K} folds from `seed`; or the fold
 #'   of each row (whole numbers from 1).
 #' @param newx The rows to forecast in `pred`: `NULL` for the rows of

@@ -19,12 +19,14 @@
 #' @details
 #' \strong{Data.} Objects \eqn{o_j}{o_j} and individuals \eqn{v_i}{v_i}
 #' with independent \eqn{N(0, 1)}{N(0, 1)} coordinates in two dimensions.
-#' Overlapping: as drawn; shifted: \eqn{v_{i1} + 1.5}{v_i1 + 1.5};
-#' stretched: \eqn{2 o_{j1}}{2 o_j1} and \eqn{2 v_{i2}}{2 v_i2}. The values
+#' Overlapping: as drawn; shifted: \eqn{v_{i1}}{v_i1} plus `shift` (his
+#' 1.5); stretched: \eqn{o_{j1}}{o_j1} and \eqn{v_{i2}}{v_i2} times
+#' `stretch` (his 2). The values
 #' \eqn{y_{ij} = \lVert v_i - o_j\rVert}{y_ij = ||v_i - o_j||} or
 #' \eqn{\ln y_{ij}}{ln y_ij} ("LN"); "+ E" adds independent \eqn{N(0,
 #' s^2)}{N(0, s^2)} errors, \eqn{s}{s} the standard deviation of the set
-#' (half the variance unexplained, as his). Each set is put in standard
+#' (half the variance unexplained, as in his design). Each set is put in
+#' standard
 #' scores \eqn{z}{z} and coded 1 to 9 at the cut points \eqn{-1.75, -1.25,
 #' \dots, 1.75}{-1.75, -1.25, ..., 1.75} (a value on a cut point goes to
 #' the higher code). Twelve conditions in his row order.
@@ -132,15 +134,20 @@ plot.lossim <- function(x, ...) {
 #'
 #' @param R An \eqn{n \times q}{n x q} matrix of ratings, individuals in
 #'   rows, `NA` for a missing rating.
-#' @param C `NULL`, or the object configuration (\eqn{q}{q} by `ndim`).
-#' @param X `NULL`, or the ideal points (\eqn{n}{n} by `ndim`).
-#' @param vote `NULL`, or each individual's vote: a column of `R`, `NA`
+#' @param C `NULL` (the default) to find it as in Details, or the object
+#'   configuration (\eqn{q}{q} by `ndim`).
+#' @param X `NULL` (the default) to find them as in Details, or the ideal
+#'   points (\eqn{n}{n} by `ndim`).
+#' @param vote `NULL` (the default) for no regions of a vote, or each
+#'   individual's vote: a column of `R`, `NA`
 #'   for none.
-#' @param grp `NULL`, or a group per individual (factor, or integers from
+#' @param grp `NULL` (the default) for no groups, or a group per
+#'   individual (factor, or integers from
 #'   1), `NA` for none.
 #' @param ndim The dimensionality. Default `2`.
 #' @param expo,rev Passed to [losord()] (`rev = TRUE`: high ratings are
-#'   favourable, as a feeling thermometer). Default `3`.
+#'   favourable, as a feeling thermometer). Defaults `expo = 3`,
+#'   `rev = TRUE`.
 #' @details
 #' \strong{Objects} (unless `C` is given): \eqn{\hat b}{bhat} of [losord()]
 #' scaled by [nmdsf()] (Kruskal's nonmetric scaling) in `ndim` dimensions.

@@ -184,11 +184,16 @@
 #' @param maxcat With more than two classes, the most levels of a
 #'   categorical column for which every division into two sets is tried
 #'   (see [cartr()]): one whole number from 2 to 15. Default `10`.
-#' @param imp `TRUE` to compute the importance of each column.
+#' @param imp `TRUE` to compute the importance of each column. Default
+#'   `FALSE`.
 #' @param keep `TRUE` to keep the forest in the result, for `predict()`.
-#' @param prox `TRUE` for the proximities of the rows of `x`.
-#' @param gini `TRUE` for the Gini importance of each column.
-#' @param newx `NULL`, or rows to forecast now: a numeric matrix with the
+#'   Default `FALSE`.
+#' @param prox `TRUE` for the proximities of the rows of `x`. Default
+#'   `FALSE`.
+#' @param gini `TRUE` for the Gini importance of each column. Default
+#'   `FALSE`.
+#' @param newx `NULL` (the default) for no forecasts, or rows to forecast
+#'   now: a numeric matrix with the
 #'   columns of `x` (a data frame when some are categories).
 #' @param seed The seed of the draws: one whole number from 0 to
 #'   4294967295. The same seed and data give the same forest on every

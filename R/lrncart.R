@@ -142,9 +142,10 @@
 #' treats the rows as independent.
 #'
 #' @section What is not done:
-#' Missing values are refused: there are no surrogate splits, so rows with
-#' a missing predictor must be dropped, imputed (see [mipmm()]) or given
-#' an indicator column before the call. No splits on linear combinations
+#' With `sur = 0` (the default) missing values are refused: rows with a
+#' missing predictor must be dropped, imputed (see [mipmm()]) or given an
+#' indicator column before the call, or `sur` set above 0. No splits on
+#' linear combinations
 #' of columns, no Poisson or survival trees.
 #'
 #' @section Relation to rpart:
@@ -223,28 +224,26 @@
 #' @param seed The seed of the folds: one whole number from 0 to
 #'   4294967295. The same seed and data give the same folds on every
 #'   platform. Default `1`.
-#' @param sur The most surrogate splits kept per split (0: none, the
-#'   default; `TRUE` for 5, `FALSE` for 0). With `sur > 0` `x` may have
-#'   missing values (`NA`) and rows with a missing `y` are dropped with a
-#'   message. The split of a node on a column is then searched on the rows
-#'   that column observes, and its decrease of impurity is that of those
-#'   rows in units of weight, not scaled by the share of the node they
-#'   hold (as rpart's code computes its improvement; Therneau and
-#'   Atkinson, "An Introduction to Recursive Partitioning Using the RPART
-#'   Routines", sec. 5; `minbkt` counts the rows observed); the rows
-#'   missing the chosen column are then sent down by
-#'   its first surrogate they have, else the majority way (rpart's
-#'   `usesurrogate = 2`), and count in the children. Each split keeps,
-#'   among the other columns,
-#'   the splits that best mimic it (CART's surrogate splits: a cut of a
-#'   numeric column, or the best two-way partition of a categorical
-#'   column's levels, each level to the side the split sends most of its
-#'   weight), computed on the rows observed on both columns and kept when
-#'   they agree more than the majority rule on those rows, ranked by the
-#'   agreeing weight over the weight observed on the primary column, and
-#'   rows with missing values (`NA`) are accepted by `predict()`, `newx`
-#'   and [lrprd()]: a row missing the split's column follows the first
-#'   surrogate whose column it has, else the majority of the node.
+#' @param sur The most surrogate splits kept per split: one whole number
+#'   from 0 to 100 (0, the default, for none), or `TRUE` for 5 and `FALSE`
+#'   for 0. With `sur > 0`, `x` may have missing values (`NA`), and rows
+#'   with a missing `y` are dropped with a message. The split of a node on
+#'   a column is then searched on the rows that column observes, and its
+#'   decrease of impurity is that of those rows in units of weight, not
+#'   scaled by the share of the node they hold (as rpart's code computes
+#'   its improvement; Therneau and Atkinson, "An Introduction to Recursive
+#'   Partitioning Using the RPART Routines", sec. 5); `minbkt` counts the
+#'   rows observed. Each split keeps, among the other columns, the splits
+#'   that best mimic it (CART's surrogate splits): a cut of a numeric
+#'   column, or the best two-way partition of a categorical column's
+#'   levels, each level going to the side to which the split sends most of
+#'   its weight. They are computed on the rows observed on both columns,
+#'   kept when they agree more than the majority rule on those rows, and
+#'   ranked by the agreeing weight over the weight observed on the primary
+#'   column. A row missing the chosen column goes down by the first
+#'   surrogate whose column it has, else the majority way (rpart's
+#'   `usesurrogate = 2`), and counts in the children. `predict()`, `newx`
+#'   and [lrprd()] accept rows with missing values by the same rule.
 #' @param object A `cartr` object.
 #' @param type For `predict()`: `"class"`, the forecast class (a factor;
 #'   for a numeric outcome the node mean, whatever `type`); `"prob"`, the
