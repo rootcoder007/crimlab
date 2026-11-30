@@ -216,7 +216,10 @@ bool rdgrid(const Node &a, ecy::In &x, std::string &err) {
   }
   return true;
 }
-// periods and cycle of one run into out (per, tot, curve, trace)
+void avgci(const qds::Cfg &c, const qds::Out &o, double lev, double *r);
+
+// periods and cycle of one run into out (per, tot, curve, pdavg, trace):
+// pdavg the mean of the curve pd over the record points, its interval
 bool runout(const qds::Cfg &c, double lev, Node &out, std::string &err,
             qds::Out *keep = nullptr) {
   qds::Out o0;
@@ -244,6 +247,9 @@ bool runout(const qds::Cfg &c, double lev, Node &out, std::string &err,
   out.add("per", per);
   out.add("tot", tot);
   out.add("curve", cv);
+  double av[3];
+  avgci(c, o, lev, av);
+  out.add("pdavg", vec({av[0], av[1], av[2]}));
   if (c.trace) {
     Node tr = list();
     tr.add("a", vec(o.tr.a));

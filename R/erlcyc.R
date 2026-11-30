@@ -179,6 +179,26 @@
 #' @param ph The shift of the sinusoid: one number (0).
 #' @param nrec The record points of the cycle: one whole number (288).
 #' @param nint The intervals of the error count: one whole number (48).
+#' @param eval `"exact"` (the default: the Markov evaluation above) or
+#'   `"sim"`: also simulate the staffing of each rule with [qdes()].
+#' @param svc,patd,rel,room,tau,nrep,ncyc,nwarm,level,seed With
+#'   `eval = "sim"`: the simulation settings of [qdes()] (service law of
+#'   mean \eqn{1/\mu}{1 / mu}, patience law of mean `pat`, removal rule,
+#'   waiting room, service-level threshold, replications, cycles, cycles
+#'   discarded, interval level, seed); ignored with `eval = "exact"`.
+#' @section Evaluation by simulation:
+#' The rules choose staffing by Erlang C or A, that is for exponential
+#' service and patience. With `eval = "sim"` the staffing of each rule is
+#' also run through the simulation of [qdes()] with the service law `svc`
+#' and the patience law `patd`, so a rule can be judged when calls are
+#' not exponential. Added components: `sim` (a row per rule: the measures
+#' of [qdes()] over the cycle, each with its `lo` and `hi` limits), `simper`
+#' (a row per rule and period), `simcurve` (a row per rule and record
+#' point: `pd`, `pdlo`, `pdhi` estimating \eqn{P(N(t_j) \ge s(t_j))}{P(N(t_j)
+#' >= s(t_j))}, `en`, `enlo`, `enhi`, and `px`, `ex` when the model is
+#' Markov) and `simcfg` (the settings). `tab` and `curve` stay the Markov
+#' evaluation; with exponential laws and `rel = "pre"` the two agree up
+#' to the simulation error, which the tests check.
 #' @return A list of class `erlcyc`: `tab` (a row per rule: `rule`, `lab`,
 #'   `avg`, `wavg`, `pmax`, `pimax`, `nab`, `n110`, `rel`, `shrs`, `pab`,
 #'   `cycles`, `ptop`); `stf` (a row per rule and period: `rule`, `per`,
@@ -230,13 +250,20 @@
 erlcyc <- function(lam = NULL, interp = "step", lbar = NULL,
                    ra = NULL, mu, tgt = 0.2,
                    plen = 1, rules = NULL, lag = "emw", mx = "grid",
-                   pat = NULL, cyc = 24, ph = 0, nrec = 288, nint = 48) {
+                   pat = NULL, cyc = 24, ph = 0, nrec = 288, nint = 48,
+                   eval = "exact", svc = NULL, patd = NULL, rel = "exh",
+                   room = NULL, tau = 0, nrep = 20, ncyc = 3, nwarm = 1,
+                   level = 0.95, seed = 42) {
   r <- .sv("erlcyc", list(lam = lam, interp = interp,
                           lbar = lbar, ra = ra, mu = mu,
                           tgt = tgt, plen = plen, rules = rules, lag = lag,
                           mx = mx, pat = pat, cyc = cyc, ph = ph,
-                          nrec = nrec, nint = nint))
-  for (k in c("tab", "stf", "curve", "rate")) {
+                          nrec = nrec, nint = nint,
+                          eval = eval, svc = svc, patd = patd, rel = rel,
+                          room = room, tau = tau, nrep = nrep, ncyc = ncyc,
+                          nwarm = nwarm, level = level, seed = seed))
+  for (k in intersect(c("tab", "stf", "curve", "rate", "sim", "simper",
+                        "simcurve"), names(r))) {
     r[[k]] <- as.data.frame(r[[k]], stringsAsFactors = FALSE)
   }
   class(r) <- "erlcyc"
@@ -530,14 +557,44 @@ summary.erlrel <- function(object, ...) {
 #' \eqn{M_t/M/s_t+M}{Mt/M/st+M} model; without abandonment the iteration
 #' may stop at `maxit`. Feldman et al. simulate a day from a given start;
 #' here the periodic regime of an endless cycle is used, as Green,
-#' Kolesar and Soares (2001) do. Not done: non-exponential service or
-#' patience (that needs the simulation).
+#' Kolesar and Soares (2001) do. Non-exponential service or patience:
+#' `eval = "sim"` (section Simulation).
 #'
 #' @inheritParams erlcyc
 #' @param tgt The target \eqn{\alpha}{alpha}: one number in (0, 1).
 #' @param plen The planning period of `per`: one number dividing `cyc`.
 #' @param maxit The most iterations: one whole number from 1 (50).
-#' @param tol The largest change that stops: one whole number from 0.
+#' @param tol The largest change that stops: one whole number from 0
+#'   (`NULL`: 0 with `eval = "exact"`, 1 with `eval = "sim"`).
+#' @param eval `"exact"` (the default) or `"sim"`: the law of
+#'   \eqn{Q_n(t_j)}{Q_n(t_j)} from the Kolmogorov equations or estimated
+#'   by the simulation of [qdes()] (see Simulation).
+#' @param svc,patd,rel,room,tau,nrep,ncyc,nwarm,level,seed With
+#'   `eval = "sim"`: the simulation settings of [qdes()]; ignored with
+#'   `eval = "exact"`.
+#' @section Simulation:
+#' With `eval = "sim"` the algorithm runs as Feldman et al. propose it:
+#' given \eqn{s_n}{s_n} (on the `nrec` cells), `nrep` replications of
+#' `ncyc` cycles (the first `nwarm` discarded) of the
+#' \eqn{M_t/GI/s_t+GI}{Mt/GI/st+GI} queue of [qdes()] with the service law
+#' `svc` and the patience law `patd` give the empirical law of
+#' \eqn{Q_n(t_j)}{Q_n(t_j)} over the replications and measured cycles, and
+#' \eqn{s_{n+1}(t_j)}{s_{n+1}(t_j)} is the least \eqn{s \ge 1}{s >= 1}
+#' with estimated \eqn{P(Q_n(t_j) \ge s) \le \alpha}{P(Q_n(t_j) >= s) <=
+#' alpha}. Each iteration replays the same `seed` (common random numbers,
+#' so a change of staffing and not new noise moves the estimate). The
+#' stopping rule is the one of Green, Kolesar and Whitt (2007, section
+#' 4.4): a change of at most one server (`tol = 1`, the default with
+#' `eval = "sim"`). The final staffing is simulated once more: `curve$pd`
+#' (with `pdlo`, `pdhi`) estimates \eqn{P(Q(t_j) \ge s(t_j))}{P(Q(t_j) >=
+#' s(t_j))}, `avg` its mean over the record points with the t interval
+#' `avglo`, `avghi` over the replications; with exponential laws `avgx`
+#' and `curve$px` are the exact values of the Markov chain under that
+#' staffing (`NaN` otherwise). `simper`, `simtot` and `simcfg` are the
+#' tables and settings of [qdes()]; `lq` is not given (`en`, the mean
+#' number in system, is). In the exponential case the exact and the
+#' simulated algorithm agree within the simulation interval: the tests
+#' check it.
 #' @return A list of class `erlisa`: `curve` (`t`, `lam`, `s`, `pd`, `lq`),
 #'   `per` (`t0`, `cp`), `it`, `conv`, `shrs`, `avg`, `pmax`, `pimax`,
 #'   `n110`, `tgt`, `mu`, `th`, `cyc`, `plen`, `ptop`.
@@ -560,14 +617,23 @@ summary.erlrel <- function(object, ...) {
 erlisa <- function(lam = NULL, interp = "step", lbar = NULL,
                    ra = NULL, mu, tgt = 0.2,
                    plen = 1, pat = NULL, cyc = 24, ph = 0, nrec = 288,
-                   nint = 48, maxit = 50, tol = 0) {
+                   nint = 48, maxit = 50, tol = NULL,
+                   eval = "exact", svc = NULL, patd = NULL, rel = "exh",
+                   room = NULL, tau = 0, nrep = 20, ncyc = 3, nwarm = 1,
+                   level = 0.95, seed = 42) {
   r <- .sv("erlisa", list(lam = lam, interp = interp,
                           lbar = lbar, ra = ra, mu = mu,
                           tgt = tgt, plen = plen, pat = pat, cyc = cyc,
                           ph = ph, nrec = nrec, nint = nint, maxit = maxit,
-                          tol = tol))
+                          tol = tol,
+                          eval = eval, svc = svc, patd = patd, rel = rel,
+                          room = room, tau = tau, nrep = nrep, ncyc = ncyc,
+                          nwarm = nwarm, level = level, seed = seed))
   r$curve <- as.data.frame(r$curve)
   r$per <- as.data.frame(r$per)
+  for (k in intersect(c("simper", "simtot"), names(r))) {
+    r[[k]] <- as.data.frame(r[[k]])
+  }
   class(r) <- "erlisa"
   r
 }

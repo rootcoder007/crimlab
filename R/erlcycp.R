@@ -167,7 +167,8 @@ plot.erlisa <- function(x, ..., main = NULL, pal = NULL) {
                  pal = pal, type = "s", ...)
   b <- .pgrp(d$t, d$pd, rep("P(delay)", nrow(d)),
              "Probability of delay under the staffing", "Time",
-             "Probability of Delay", pal = pal, type = "l", ref = x$tgt)
+             "Probability of Delay", pal = pal, type = "l", ref = x$tgt,
+             lo = d$pdlo, hi = d$pdhi)
   invisible(list(staff = a, delay = b))
 }
 
