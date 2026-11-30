@@ -206,6 +206,20 @@ int clab_phcorr(const double *a, const double *b, int h, int w, int mthd, double
  * not finite. */
 int clab_fmreg(const double *a, const double *b, int n, int na, int nr, double *est, double *bw);
 
+/* A PNG image held in memory (b, n bytes): non-interlaced, colour types
+ * 0 (grey, 1-16 bits), 2 (RGB, 8/16), 3 (palette, 1-8), 4 (grey+alpha,
+ * 8/16), 6 (RGBA, 8/16). info: [0] width, [1] height, [2] bit depth,
+ * [3] colour type. With img NULL only the chunks and CRCs are checked and
+ * info filled; else img (height by width, column major, row 0 the top)
+ * gets grey values in [0, 1]: v / (2^bits - 1), BT.601 luma 0.299 R +
+ * 0.587 G + 0.114 B for colour and palette entries; alpha is ignored.
+ * At most 2^25 pixels. why: 0 or the reason of CLAB_EDOM: 1 not a PNG,
+ * 2 a truncated chunk or bad CRC, 3 a bad header or chunk order, 4
+ * Adam7-interlaced, 5 more than 2^25 pixels, 6 bad zlib/DEFLATE data
+ * (header, Huffman codes, length, Adler-32), 7 a bad filter type, 8 a
+ * palette image without PLTE, 9 a palette index beyond the palette. */
+int clab_pngrd(const unsigned char *b, long long n, double *img, double *info, int *why);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus
