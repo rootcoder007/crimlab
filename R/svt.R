@@ -351,8 +351,8 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #' The book defines three measures: raw stress \eqn{\sigma_r(X) = \sum
 #' (\delta_{ij} - d_{ij}(X))^2}{sigma_r = sum (delta_ij - d_ij)^2} (section
 #' 3.2, eq. 3.9, p. 42, there with transformed proximities
-#' \eqn{f(p_{ij})}), normalised stress \eqn{\sigma_n} above (no square root
-#' is taken in the book), and Kruskal's Stress-1,
+#' \eqn{f(p_{ij})}), normalised stress \eqn{\sigma_n}{sigma_n} above
+#' (no square root is taken in the book), and Kruskal's Stress-1,
 #' \eqn{\sigma_1 = \sqrt{\sigma_r / \sum d_{ij}^2(X)}}{sigma_1 =
 #' sqrt(sigma_r / sum d_ij(X)^2)} (eq. 3.11, p. 42), normalised by the
 #' fitted distances. The value returned is \eqn{\sqrt{\sigma_n}}{sqrt(sigma_n)}
