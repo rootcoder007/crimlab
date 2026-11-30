@@ -17,3 +17,7 @@ ok("kdsurf2", x = sp4p[1:10, 1], y = sp4p[1:10, 2], x2 = sp4p[, 1],
    edge = "uniform")
 bad("kdsurf2", x = sp4p[, 1], y = sp4p[, 2], x2 = sp4p[, 1], y2 = sp4p[, 2],
     edge = "uniform")
+ok("lnnidx", x = c(9, 10, 2, 4), y = c(0, 1, 0, 0.3), sx = c(0, 10, 10, 10),
+   sy = c(0, 0, 0, 10), sid = c(1, 1, 2, 2))
+ok("lnnidx", x = c(0, 3, 3), y = c(0, 0, 4), len = 50, dist = "manhattan")
+bad("lnnidx", x = c(0, 3, 3), y = c(0, 0, 4))

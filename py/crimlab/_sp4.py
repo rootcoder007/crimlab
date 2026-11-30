@@ -77,3 +77,29 @@ def kdsurf2(x: Any, y: Any, x2: Any, y2: Any, w: Any = None, w2: Any = None, h: 
     """
     return jcall("kdsurf2", x=x, y=y, x2=x2, y2=y2, w=w, w2=w2, h=h, win=win, nx=nx, ny=ny, op=op,
                  rel=rel, edge=edge)
+
+
+def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len: Any = None,
+           dist: Any = "network") -> Any:
+    r"""Linear nearest-neighbour index along a street network.
+
+    The arguments and the result are those of R's ``lnnidx()``: see its help
+    page. The lines come as flat vertex vectors ``sx``, ``sy`` with a line
+    label ``sid`` per vertex (consecutive vertices of one label are a
+    segment); R also takes them as a data frame or a list of matrices.
+
+    Notes
+    -----
+    With :math:`d_i` the nearest-neighbour distance along the network (or
+    Manhattan), :math:`\bar d` their mean and :math:`L` the network length,
+    :math:`E = 0.5 L/(N-1)`, index :math:`\bar d / E`, and
+    :math:`t = (\bar d - E)/(s/\sqrt N)` on :math:`N-1` degrees of freedom
+    (Levine 2015, CrimeStat IV, eq. 6.11-6.15; Hammond and McCullagh 1978).
+
+    Examples
+    --------
+    >>> r = lnnidx(x=[1, 2, 4, 7], y=[0, 0, 0, 0], sx=[0, 10], sy=[0, 0], sid=[1, 1])
+    >>> r["nnd"]
+    [1, 1, 2, 3]
+    """
+    return jcall("lnnidx", x=x, y=y, sx=sx, sy=sy, sid=sid, len=len, dist=dist)
