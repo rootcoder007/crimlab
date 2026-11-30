@@ -173,10 +173,10 @@
 #'   `[a, b]` the loss of forecasting class `b` for a case of class `a`,
 #'   non-negative, 0 on the diagonal.
 #' @param base The group the differences are taken against: its label or
-#'   its position from 1.
-#' @param level The confidence level, strictly between 0 and 1.
-#' @param nboot 0 for Wilson and Newcombe intervals, or the number of
-#'   bootstrap replicates for percentile intervals.
+#'   its position from 1. Default 1, the first group.
+#' @param level The confidence level, strictly between 0 and 1. Default 0.95.
+#' @param nboot 0 (the default) for Wilson and Newcombe intervals, or the
+#'   number of bootstrap replicates for percentile intervals.
 #' @param seed `NULL` to draw from R's generator (so that [set.seed()]
 #'   fixes the draws), or one whole number: the generator is set from it
 #'   and restored afterwards.
@@ -272,7 +272,7 @@ cnftab <- function(y, pred, grp = NULL, loss = NULL, base = 1, level = 0.95,
 }
 
 #' @param x A result of `cnftab()`.
-#' @param digits The number of decimals printed.
+#' @param digits The number of decimals printed. Default 4.
 #' @inheritParams ctrhon
 #' @rdname cnftab
 #' @export

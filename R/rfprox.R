@@ -14,10 +14,10 @@
 #'   frame (numeric, factor, text or logical columns), at least two rows.
 #' @param y The class of each row, no missing values.
 #' @param iter The rounds of growing and imputing: one whole number, at
-#'   least 1.
-#' @param ntree The trees of each forest.
+#'   least 1. Default 5.
+#' @param ntree The trees of each forest. Default 300.
 #' @param seed The seed of the first forest; round \eqn{r} uses `seed + r
-#'   - 1`.
+#'   - 1`. Default 1.
 #' @param ... Further arguments of [rfcls()] (not `prox`, `keep`,
 #'   `newx`).
 #' @section Notation and algorithm:

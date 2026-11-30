@@ -96,7 +96,8 @@
 #' two cuts per group reaches the convex hull of the group's ROC curve and
 #' can do better where the curve is not concave; that, and constraints on
 #' two rates at once (equalised odds, Hardt, Price and Srebro 2016), are
-#' searched here (see [eqthr()] for equalised odds at least cost). It
+#' not searched for the frontier; only the policies `opp` and `odds` use
+#' the ROC hulls (see [eqthr()] for equalised odds at least cost). It
 #' does not refit the score: remedies before or within fitting
 #' ([eqbase()]) can move the frontier itself; training under a fairness
 #' constraint is not provided.
@@ -106,11 +107,12 @@
 #' @inheritParams eqbase
 #' @inheritParams cstcut
 #' @inheritParams ctrhon
-#' @param crit The rate whose gap between groups is constrained: `"fpr"`,
-#'   `"tpr"` or `"use"` (the share flagged).
+#' @param crit The rate whose gap between groups is constrained: `"fpr"`
+#'   (the default), `"tpr"` or `"use"` (the share flagged).
 #' @param ratio The cost of a false negative relative to a false positive:
-#'   a positive number.
-#' @param grid `NULL`, or the tolerated gaps: numbers in \[0, 1\].
+#'   a positive number. Default 1.
+#' @param grid `NULL` (11 gaps from 0 to that of the unconstrained rules),
+#'   or the tolerated gaps: numbers in \[0, 1\].
 #' @return A list of class `"fairfr"`:
 #'   \item{front}{A data frame with one row per gap: `delta`, `gap` (the
 #'     largest difference of rates of the rule found), `loss` (expected

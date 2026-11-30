@@ -88,14 +88,14 @@
 #' @param grp The protected attribute: labels, exactly two groups.
 #' @param drop `NULL` (each column in turn), or the columns to drop: names
 #'   or numbers, each dropped in turn, or a list of such sets.
-#' @param lrn The learner: `"forest"` or `"logit"`.
-#' @param nfold The folds: a whole number from 2 to `n`.
+#' @param lrn The learner: `"forest"` (the default) or `"logit"`.
+#' @param nfold The folds: a whole number from 2 to `n`. Default 5.
 #' @param cut `NULL` (the share of `y` equal to 1), or the cut: one number.
-#' @param ntree The trees of the forest: a whole number from 1.
+#' @param ntree The trees of the forest: a whole number from 1. Default 500.
 #' @param seed The seed of the folds, the forest and the permutations: a
-#'   whole number from 0.
+#'   whole number from 0. Default 1.
 #' @param nperm The permutations of the test of recovery: a whole number
-#'   from 0 (no test).
+#'   from 0 (no test, the default).
 #' @param strata `NULL`, or the strata within which `grp` is permuted
 #'   (precinct, say): labels.
 #' @inheritParams cntrct
@@ -120,7 +120,7 @@
 #'
 #'   Datta, A., Tschantz, M. C. and Datta, A. (2015). Automated
 #'   experiments on ad privacy settings. *Proceedings on Privacy Enhancing
-#'   Technologies*, 2015(1), 92-112.
+#'   Technologies*, 2015(1), 92-112. \doi{10.1515/popets-2015-0007}
 #'
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.

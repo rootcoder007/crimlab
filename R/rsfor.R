@@ -12,25 +12,25 @@
 #' @param event 1 (or `TRUE`) for an event at `time`, 0 for censoring.
 #' @param x The predictors: a numeric matrix (or data frame of numeric
 #'   columns), one row per time, no missing values.
-#' @param ntree The trees.
+#' @param ntree The trees. Default 200.
 #' @param mtry The columns tried at each split; `NULL` for
 #'   \eqn{\lceil \sqrt p \rceil}{ceiling(sqrt(p))}.
 #' @param minnode The fewest rows of a node that may be split is
-#'   `2 * minnode`, and each child keeps at least `minnode` rows.
+#'   `2 * minnode`, and each child keeps at least `minnode` rows. Default 15.
 #' @param nsplit The cut points tried per column at a node, drawn at
-#'   random among its distinct values (0: every distinct value).
+#'   random among its distinct values (0: every distinct value). Default 10.
 #' @param imp `TRUE` for the permutation importance of each column.
 #' @inheritParams nbfit
 #' @param seed The seed of the bootstrap samples, the columns and the
 #'   cuts: the core's generator draws them as R's `sample.int()` draws
 #'   after `set.seed(seed)`, so R, the command line and Python grow the
-#'   same forest (R's own stream is not touched).
+#'   same forest (R's own stream is not touched). Default 1.
 #' @param object A `rsfor` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
 #' @inheritParams cnfprd
 #' @param main,col,pal Title, colours and palette of the plot, for `rsfor()`.
 #' @param rows For `plot()`: the rows of `newx` (or, without `newx`, of
-#'   `x`, out of bag) whose survival curves are drawn.
+#'   `x`, out of bag) whose survival curves are drawn. Default `1:3`.
 #' @inheritParams adlas
 #' @section Splits and leaves:
 #' At a node, for a column \eqn{j} and cut \eqn{c}, the rows with
