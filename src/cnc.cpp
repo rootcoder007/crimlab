@@ -373,7 +373,10 @@ int clab_hilltl(const double *x, int n, double xmin, int discrete, int approx, d
     for (int i = 0; i < m; ++i) l.add(std::log(work[i] / den));
     alpha = 1 + m / l.val();
     se = (alpha - 1) / std::sqrt(static_cast<double>(m));
-    out[2] = ks([&](double u) { return 1 - std::pow(u / den, 1 - alpha); }, !discrete);
+    // counts: the mass at k is the density on [k - 1/2, k + 1/2], so
+    // P(X <= u) is the continuous law at u + 1/2
+    const double hf = discrete && xmin > 0.5 ? 0.5 : 0.0;
+    out[2] = ks([&](double u) { return 1 - std::pow((u + hf) / den, 1 - alpha); }, !discrete);
   }
   out[0] = alpha;
   out[1] = se;

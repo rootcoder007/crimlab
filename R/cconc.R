@@ -182,7 +182,12 @@ cconc <- function(
 #' \eqn{(\hat\alpha - 1) / \sqrt n}{(alpha - 1) / sqrt(n)}. `ks` is
 #' \eqn{\max_x |S(x) - P(x)|}{max |S(x) - P(x)|} over the tail values,
 #' \eqn{S} the empirical and \eqn{P} the fitted distribution function of
-#' the tail (Clauset, Shalizi and Newman 2009, section 3).
+#' the tail (Clauset, Shalizi and Newman 2009, section 3). With
+#' `approx = TRUE` the count \eqn{k} carries the mass of the continuous law
+#' on \eqn{[k - 1/2, k + 1/2]}{[k - 1/2, k + 1/2]}, so
+#' \eqn{P(u) = 1 - ((u + 1/2) / (x_{min} - 1/2))^{1 - \hat\alpha}}{P(u) =
+#' 1 - ((u + 1/2) / (xmin - 1/2))^(1 - alpha)} (Clauset, Shalizi and Newman
+#' 2009, appendix B).
 #'
 #' @section Setting and notation:
 #' The symbols above; \eqn{n}{n} the tail size (`ntl`), \eqn{\alpha}{alpha}
