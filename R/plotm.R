@@ -80,7 +80,16 @@
 #'   estimate with its interval) or `"hist"` (their histogram, with the
 #'   estimate from every unit and a summary). For `wcbx(mthd = "perm")`:
 #'   `"hist"` or `"density"`. For `smdbal`: `"dots"` (the differences) or
-#'   `"hist"` (the densities by arm, with `data`).
+#'   `"hist"` (the densities by arm, with `data`). For `ctabx`: `"res"`
+#'   (the residuals as shaded cells, the default) or `"mosaic"` (the mosaic
+#'   display: the width of each row's strip is its share of the total, the
+#'   height of each tile in it the column's share of the row, so each area
+#'   is the cell's share \eqn{n_{ij}/n}{n_ij / n} less the gaps of 0.02;
+#'   tiles shaded by the Pearson residual \eqn{(n_{ij} - E_{ij}) /
+#'   \sqrt{E_{ij}}}{(n_ij - E_ij) / sqrt(E_ij)} in the bins beyond 2 and
+#'   4 either way, Friendly's (1994) shading, borders dashed where the
+#'   residual is negative; empty rows and columns are left out and an
+#'   empty cell is a dotted line; Friendly and Meyer 2016, section 5.2).
 #' @param data For `smdbal(type = "hist")`: a list of `x`, `d` and, if
 #'   used, `w` and `ps`, as given to [smdbal()].
 #' @param what For `yoypx`: `"pctchg"` (the percent change with its
@@ -92,6 +101,14 @@
 #' @srrstats {EA5.0a} Text follows plotopt(cex = ); no typeface is set.
 #' @srrstats {EA5.4} Axes are drawn by base graphics from pretty().
 #' @name plotm
+#' @references
+#'   Friendly, M. (1994). Mosaic displays for multi-way contingency
+#'   tables. *Journal of the American Statistical Association*, 89(425),
+#'   190-200. \doi{10.1080/01621459.1994.10476460}
+#'
+#'   Friendly, M. and Meyer, D. (2016). *Discrete Data Analysis with R:
+#'   Visualization and Modeling Techniques for Categorical and Count Data*.
+#'   Chapman and Hall/CRC, Boca Raton. Chapter 5, section 5.2.
 #' @examples
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)
@@ -872,8 +889,14 @@ plot.rptvic <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' @rdname plotm
 #' @export
-plot.ctabx <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+plot.ctabx <- function(x, ..., main = NULL, col = NULL, pal = NULL,
+                       type = c("res", "mosaic")) {
   .pck(x, "ctabx", c("tab", "res"))
+  type <- .ckmarg("type", "plot")
+  if (type == "mosaic") {
+    return(.pmosaic(x, .pmain(main, "Mosaic of the table, shaded by residual"),
+                    pal, ...))
+  }
   r <- x$res
   dimnames(r) <- dimnames(x$tab)
   .pmat(r, .pmain(main, "Residuals of the table (cells show counts)"),
