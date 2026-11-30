@@ -59,6 +59,12 @@
 #' exports (`"(1) 1-5 incidents (not a \"series\")"`): the number in
 #' brackets is the code.
 #'
+#' Notation, algorithm and assumptions: records \eqn{l} of `inc`
+#' matched to interviews by (`IDHH`, `IDPER`, `YEARQ`) or (`IDHH`,
+#' `YEARQ`); one keyed merge, nothing estimated.
+#' It assumes the keys identify interviews as the codebook says and that
+#' the series rule above is BJS's for the years joined.
+#'
 #' Errors: a table that is not a data frame; a key or weight column
 #' missing; `per` missing for `unit = "person"`, `hh` for `unit =
 #' "household"`; `cap` not a whole number from 6.
@@ -440,6 +446,18 @@ ncvjn <- function(
 #' functions ([ncvgvf()]), which differ from these in the second digit.
 #' Rates are estimates of a survey of victims' reports, not counts of
 #' crime (Lohr 2019).
+#'
+#' Notation, algorithm and assumptions: interviews \eqn{i} in strata
+#' \eqn{h} and first-stage units \eqn{j}, victimisations \eqn{l}, as
+#' above. The estimate is one weighted pass; the Taylor variance one pass
+#' over the units; BRR and the jackknife recompute the estimate on each
+#' replicate (\eqn{G} or \eqn{\sum_h n_h}{sum n_h} of them); nothing is
+#' iterated. The variances assume the design as the variables describe
+#' it (with-replacement sampling of first-stage units within strata) and
+#' the weights as given (the nonresponse and calibration adjustments are
+#' taken as fixed); the intervals are asymptotic. The counts assume
+#' victims report as the survey records, with series counted by the
+#' rule of [ncvjn()].
 #'
 #' Errors: a table that is not a data frame or lacks a column needed;
 #' `type` not one of the names nor codes of one kind; `by` not a column
@@ -1111,7 +1129,8 @@ ncvdf <- function(
 #' @param test `TRUE` to test the difference between the two estimates.
 #' @param rho The correlation \eqn{\hat\rho}{rho} of the test.
 #' @param level The confidence level of the interval.
-#' @param ci `"log"` (the default) or `"wald"`.
+#' @param ci `"log"` (the default), `"wald"` or `"bjs"` (BJS's printed
+#'   limits).
 #' @param year `NULL`, or the collection year of each estimate (one for
 #'   all), a list of the years of each pooled estimate: the year of the
 #'   bundled parameters and correlations.
@@ -1326,6 +1345,12 @@ ncvgvf <- function(
 #'   respondents \eqn{r} (`resp`), the response rate is \eqn{100 r / e},
 #'   on the scale of tables A.3 and A.4 (p. 32): 1 below 50%, 2 from 50 to
 #'   below 60, 3 from 60 to below 70, 4 from 70 to below 80, 5 from 80. It
+#' Notation, algorithm and assumptions: those of [ncvrt()], with the
+#' ratio \eqn{\hat p}{p} linearised as \eqn{z_i = (y_i - \hat p x_i) /
+#' X}{z_i = (y_i - p x_i) / X}, \eqn{x_i} the victimisations of the type
+#' of interview \eqn{i} and \eqn{X} their total; a missing code is
+#' assumed missing at random within the domain under `na = "drop"`.
+#'
 #'   is flagged below `rrmin`, 70 by default: the guide finds rates "70% or
 #'   higher for most states and subdomains" and asks for caution with low
 #'   ones, without a bound of its own. Person-level rates within responding
@@ -1488,6 +1513,13 @@ ncvgvf <- function(
 #'
 #'   Fay, R. E. (2021). *Constructing and Disseminating Small Area
 #'   Estimates from the National Crime Victimization Survey, 2007-2018*.
+#' Notation, algorithm and assumptions: the two estimates and their
+#' difference are linearised on one file of the interviews of both
+#' periods (or groups), so their covariance through shared first-stage
+#' units enters \eqn{\mathrm{Var}(\hat\theta_a - \hat\theta_b)}{Var(a - b)};
+#' one pass, no iteration; the z test is asymptotic and assumes the
+#' design of [ncvrt()].
+#'
 #'   NCJ 300603. Office of Justice Programs, U.S. Department of Justice.
 #' @seealso [ncvrt()], [ncvpc()] and [ncvdf()] for national estimates and
 #'   tests; [ncvplt()] draws `est` over the periods, the flagged ones
@@ -1709,6 +1741,12 @@ ncvplt <- function(
   personal = 1:23,
   property = c(31:33, 40L, 41L, 54:59),
   burglary = 31:33,
+#' Notation, algorithm and assumptions: \eqn{x} the estimate, \eqn{a,
+#' b, c} the parameters, closed forms (the interval and test as above).
+#' A generalised variance function assumes the estimate's relative
+#' variance follows the fitted curve of the year's estimates; it is a
+#' smoothed approximation, not the design variance of this estimate.
+#'
   mvt = 40:41,
   theft = 54:59
 )
@@ -2058,6 +2096,12 @@ ncvplt <- function(
   dom <- e[["dom"]]
   se <- e[["se"]]
   sv <- tt[["se"]]
+#' Notation, algorithm and assumptions: areas \eqn{g} of `by` as domains
+#' of [ncvrt()] and [ncvpc()], the criteria computed from their estimates
+#' in one pass; the evaluation assumes the national design yields valid
+#' area variances (enough first-stage units in the area), which is what
+#' the coverage criteria check.
+#'
   if (o[["var"]] != "tsl") {
     b <- .ncvpvb(d, s, st, ps, o, y, g, dom, e[["est"]], tt[["est"]], fn)
     se <- b[[1L]]
