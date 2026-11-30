@@ -205,7 +205,7 @@
 svystd <- function(
   y,
   w = NULL,
-  strat,
+  strat = NULL,
   grp = NULL,
   std = NULL,
   strata = NULL,
@@ -278,7 +278,7 @@ print.svystd <- function(x, ...) {
   if (!is.null(den) && (!is.numeric(den) || length(den) != n)) {
     .ckstop(fn, "`den` must be numeric, one value per value of `y`")
   }
-  if (missing(strat) || is.null(strat)) {
+  if (is.null(strat)) {
     .ckstop(fn, "`strat`, the standardising variable, must be given")
   }
   a <- .srlab(strat, n, "strat", fn, na = TRUE)

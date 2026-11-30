@@ -1213,14 +1213,14 @@ ncvdf <- function(
 ncvgvf <- function(
   x,
   n = NULL,
-  a = 0,
-  b,
-  c,
+  a = NULL,
+  b = NULL,
+  c = NULL,
   est = c("total", "pc", "rate"),
   np = 1000,
-  rhoy = 0,
+  rhoy = NULL,
   test = FALSE,
-  rho = 0,
+  rho = NULL,
   level = 0.95,
   ci = c("log", "wald"),
   year = NULL,
@@ -1229,12 +1229,6 @@ ncvgvf <- function(
   table = FALSE
 ) {
   fn <- "ncvgvf"
-  # c() in this frame needs the argument c bound: a missing one is NULL
-  if (missing(a)) a <- NULL
-  if (missing(b)) b <- NULL
-  if (missing(c)) c <- NULL
-  if (missing(rhoy)) rhoy <- NULL
-  if (missing(rho)) rho <- NULL
   if (.ckflag(table, "table", fn)) {
     return(.ncvgtab())
   }
@@ -1572,7 +1566,7 @@ ncvgvf <- function(
 ncvst <- function(
   inc,
   pop,
-  by,
+  by = NULL,
   type = "violent",
   est = c("rate", "total", "pc"),
   chr = NULL,
@@ -1593,7 +1587,7 @@ ncvst <- function(
   var = c("tsl", "jkn")
 ) {
   fn <- "ncvst"
-  if (missing(by) || is.null(by)) {
+  if (is.null(by)) {
     .ckstop(fn, "`by` must name the area column of `pop`")
   }
   .pnltxt(by, "by", fn)
@@ -1866,7 +1860,7 @@ ncvplt <- function(
 # Inf for a last group without an end.
 .ncvyg <- function(ygrp, fn) {
   open <- is.numeric(ygrp) && length(ygrp) > 1L &&
-    ygrp[[length(ygrp)]] %in% Inf
+    .naeq(ygrp[[length(ygrp)]], Inf)
   y <- .cknum(if (open) ygrp[-length(ygrp)] else ygrp, "ygrp", fn,
               scalar = FALSE, whole = TRUE)
   if (open) y <- c(y, Inf)
@@ -2082,7 +2076,7 @@ ncvplt <- function(
   } else {
     1
   }
-  p0 * ifelse(vic & tis %in% 1, bf, 1)
+  p0 * ifelse(vic & .naeq(tis, 1), bf, 1)
 }
 
 # A prevalence of the interviews s (est = "prev" of ncvrt()): the
@@ -2316,7 +2310,7 @@ ncvplt <- function(
   }
   out[["df"]] <- NA_real_
   out[["flag"]] <- ifelse(nv <= 10, TRUE, NA)
-  if (k == "pc") out[["zero"]] <- out[["pc"]] %in% 0
+  if (k == "pc") out[["zero"]] <- .naeq(out[["pc"]], 0)
   out
 }
 
@@ -2874,7 +2868,7 @@ ncvplt <- function(
   lo <- as.numeric(x[["lo"]])
   hi <- as.numeric(x[["hi"]])
   g <- if (is.null(x[["group"]])) rep("", n) else as.character(x[["group"]])
-  fl <- if (is.null(x[["flag"]])) logical(n) else x[["flag"]] %in% TRUE
+  fl <- if (is.null(x[["flag"]])) logical(n) else .nat(x[["flag"]])
   gf <- factor(g, levels = unique(g))
   k <- nlevels(gf)
   cl <- .pcols(k, col, pal, fn)
@@ -3051,7 +3045,7 @@ ncvplt <- function(
   }
   vapply(a, function(k) {
     i <- tab[["area"]] %in% k
-    if (any(i)) any(tab[[col]][i] %in% TRUE) else NA
+    if (any(i)) any(.nat(tab[[col]][i])) else NA
   }, NA, USE.NAMES = FALSE)
 }
 
@@ -3089,14 +3083,14 @@ ncvplt <- function(
   # section 2.6, pp. 8-9: "20% or more", "50% or more"
   top <- e[["top"]]
   e[["outl"]] <- ifelse(is.na(top), NA, top >= 20)
-  e[["flag"]] <- e[["small"]] | e[["hirse"]] | e[["outl"]] %in% TRUE
-  cau <- e[["cov"]] %in% TRUE | e[["rr"]] %in% TRUE | e[["rb"]] %in% TRUE
+  e[["flag"]] <- e[["small"]] | e[["hirse"]] | .nat(e[["outl"]])
+  cau <- .nat(e[["cov"]]) | .nat(e[["rr"]]) | .nat(e[["rb"]])
   pause <- !is.na(top) & top >= 50
   vrd <- ifelse(cau, "caution", "none")
   vrd <- ifelse(e[["flag"]], "flag", vrd)
   e[["vrd"]] <- ifelse(pause, "pause", vrd)
-  x <- cbind(e[["cov"]] %in% TRUE, e[["rr"]] %in% TRUE, e[["rb"]] %in% TRUE,
-             e[["small"]], e[["hirse"]], e[["outl"]] %in% TRUE)
+  x <- cbind(.nat(e[["cov"]]), .nat(e[["rr"]]), .nat(e[["rb"]]),
+             e[["small"]], e[["hirse"]], .nat(e[["outl"]]))
   e[["mit"]] <- vapply(seq_len(nrow(e)), function(i) .ncvmit(x[i, ]), "")
   e[["asd"]] <- vapply(seq_len(nrow(e)), function(i) {
     paste(c("2.1"[!is.na(e[["cov"]][[i]])], "2.2"[!is.na(e[["rr"]][[i]])],
@@ -3303,7 +3297,7 @@ ncvplt <- function(
   # a percentage of 0 is not flagged by its relative standard error, which
   # it does not have: it is marked as rounding to zero (the guide's
   # appendix F, table F-2)
-  zero <- out[["pc"]] %in% 0
+  zero <- .naeq(out[["pc"]], 0)
   out[["flag"]] <- (!zero & (is.na(out[["rse"]]) |
                                out[["rse"]] > cvmax)) |
     out[["nvic"]] <= 10
@@ -3357,3 +3351,7 @@ ncvplt <- function(
   tt <- dd / se[[3L]]
   list(se = se, tt = tt, pv = 2 * stats::pt(-abs(tt), df))
 }
+
+# x == v and TRUE, x and TRUE, with FALSE where x is NA (x %in% v for one v)
+.naeq <- function(x, v) !is.na(x) & x == v
+.nat <- function(x) !is.na(x) & x

@@ -89,11 +89,11 @@
 #'                ifelse(runif(600) < 0.5, "inc", "excl"))
 #' bbxbay(truth, call, ex)$tab
 #' @export
-bbxbay <- function(truth, call, examiner, level = 0.95, ngrid = 100,
+bbxbay <- function(truth, call, examiner = NULL, level = 0.95, ngrid = 100,
                    narm = FALSE) {
   fn <- "bbxbay"
   narm <- .ckflag(narm, "narm", fn)
-  if (missing(examiner) || is.null(examiner)) {
+  if (is.null(examiner)) {
     .ckstop(fn, "`examiner` must give the examiner of each response")
   }
   d <- .bbin(truth, call, examiner, narm, fn)
