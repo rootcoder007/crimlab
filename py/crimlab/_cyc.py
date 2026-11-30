@@ -17,10 +17,13 @@ from ._util import jcall
 
 def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None, mu: Any = None, tgt: Any = 0.2,
            plen: Any = 1, rules: Any = None, lag: Any = "emw", mx: Any = "grid", pat: Any = None,
-           cyc: Any = 24, ph: Any = 0, nrec: Any = 288, nint: Any = 48) -> Any:
+           cyc: Any = 24, ph: Any = 0, nrec: Any = 288, nint: Any = 48, **sim: Any) -> Any:
     r"""Staffing for cyclic demand: SIPP and its variants, evaluated exactly.
 
     The arguments and the result are those of R's ``erlcyc()``.
+    ``**sim``: ``eval="sim"`` and the simulation settings ``svc``, ``patd``,
+    ``rel``, ``room``, ``tau``, ``nrep``, ``ncyc``, ``nwarm``, ``level``,
+    ``seed`` as in R (see ``qdes``).
 
 
     .. rdoc begin
@@ -267,7 +270,7 @@ def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
     [496.0, 532.0]
     """
     return jcall("erlcyc", lam=lam, interp=interp, lbar=lbar, ra=ra, mu=mu, tgt=tgt, plen=plen, rules=rules, lag=lag,
-                 mx=mx, pat=pat, cyc=cyc, ph=ph, nrec=nrec, nint=nint)
+                 mx=mx, pat=pat, cyc=cyc, ph=ph, nrec=nrec, nint=nint, **sim)
 
 
 def erlinf(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None, mu: Any = None, cyc: Any = 24, ph: Any = 0,
@@ -471,10 +474,13 @@ def erlrel(mu: Any, rho: Any, ra: Any = 1, plen: Any = 1, tgt: Any = 0.2, rules:
 
 def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None, mu: Any = None, tgt: Any = 0.2, plen: Any = 1,
            pat: Any = None, cyc: Any = 24, ph: Any = 0, nrec: Any = 288, nint: Any = 48, maxit: Any = 50,
-           tol: Any = 0) -> Any:
+           tol: Any = None, **sim: Any) -> Any:
     r"""Iterative staffing for a time-varying queue, evaluated exactly.
 
     The arguments and the result are those of R's ``erlisa()``.
+    ``**sim``: ``eval="sim"`` and the simulation settings ``svc``, ``patd``,
+    ``rel``, ``room``, ``tau``, ``nrep``, ``ncyc``, ``nwarm``, ``level``,
+    ``seed`` as in R (see ``qdes``).
 
 
     .. rdoc begin
@@ -578,4 +584,4 @@ def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = No
 
     """
     return jcall("erlisa", lam=lam, interp=interp, lbar=lbar, ra=ra, mu=mu, tgt=tgt, plen=plen, pat=pat, cyc=cyc, ph=ph,
-                 nrec=nrec, nint=nint, maxit=maxit, tol=tol)
+                 nrec=nrec, nint=nint, maxit=maxit, tol=tol, **sim)

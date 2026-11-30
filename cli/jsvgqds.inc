@@ -2,8 +2,8 @@
 //
 // plotsvg(): plot() of the results of qdes and qdesv as their R methods
 // draw them (R/qdesp.R). Included by jsvg.inc inside namespace sv, after
-// jsvgcyc.inc. Options: qdes `tgt` (the target line); qdesv `what` "wq"
-// (default) or "pd".
+// jsvgcyc.inc. Option: qdesv `what` "wq" (default) or "pd". (The target
+// line of the R method plot.qdes(tgt = ) is not an option of plotsvg.)
 
 // x, y, band and group of a series appended to a
 inline void qdsadd(Grp &a, const std::vector<double> &x, const std::vector<double> &y,
@@ -24,7 +24,6 @@ inline bool rqdes(In s) {
   qdsadd(a, t, nv(c, "pd"), nv(c, "pdlo"), nv(c, "pdhi"), "simulated");
   if (has(c, "px")) qdsadd(a, t, nv(c, "px"), {}, {}, "exact (Markov)");
   a.type = 'l';
-  a.ref = s.c.in->t == Val::OBJ ? opt(*s.c.in, "tgt", NA) : NA;
   titled(a, "Probability of delay over the cycle", "Time", "P(N(t) >= s(t))");
   a.corner = wcorner(a);
   push(s, grp(s.f, a));
