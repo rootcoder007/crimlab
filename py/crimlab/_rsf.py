@@ -248,3 +248,23 @@ def nstlgt(y: Any, x: Any = None, nest: Any = None, ref: Any = None, common: Any
     arguments and result are those of R's ``nstlgt()``.
     """
     return jcall("nstlgt", y=y, x=x, nest=nest, ref=ref, common=common, level=level, maxit=maxit)
+
+
+def mxlgt(y: Any, x: Any, rand: Any, dist: Any = "n", ref: Any = None, ndraw: Any = 100, level: Any = 0.95,
+          maxit: Any = 1000) -> Any:
+    r"""Mixed (random-parameters) logit by maximum simulated likelihood with Halton draws.
+
+    Notes
+    -----
+    :math:`P_{ij} = \int e^{x_i^\top\beta_j} / \sum_l e^{x_i^\top\beta_l}
+    f(\beta\mid\phi)\,d\beta` (Lord, Qin and Geedipally 2021, ISBN
+    978-0-12-816818-9, sec. 4.4.3, eq. 4.9), simulated with ``ndraw``
+    Halton draws per unit (prime bases, first 10 elements dropped,
+    :math:`z = \Phi^{-1}(u)`); random coefficients normal
+    :math:`\mu + \sigma z` or lognormal :math:`e^{\mu + \sigma z}`. BFGS
+    with the exact score of the simulated log-likelihood from the
+    multinomial-logit fit and :math:`\sigma = 0.1`; covariance from a
+    central-difference Hessian of the score, conditional on the draws.
+    The arguments and result are those of R's ``mxlgt()``.
+    """
+    return jcall("mxlgt", y=y, x=x, rand=rand, dist=dist, ref=ref, ndraw=ndraw, level=level, maxit=maxit)
