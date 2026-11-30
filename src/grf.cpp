@@ -139,6 +139,13 @@ bool k_grfsim(const Node &a, Node &out, std::string &err) {
   out.add("var", vec(kv));
   out.add("krig", str(kn));
   out.add("nsim", num(ns));
+  // the targets, x and y in the columns
+  Mat at(m, 2);
+  for (int i = 0; i < m; ++i) {
+    at(i, 0) = ax[static_cast<std::size_t>(i)];
+    at(i, 1) = ay[static_cast<std::size_t>(i)];
+  }
+  out.add("at", mnode(at));
   return true;
 }
 

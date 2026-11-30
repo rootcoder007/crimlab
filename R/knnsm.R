@@ -91,9 +91,6 @@ knnsm <- function(x, y, k = NULL, span = 0.25, newx = NULL) {
   if (!is.numeric(x)) .ckstop(fn, "`x` must be a numeric vector or matrix")
   if (!is.null(k)) k <- .cknum(k, "k", fn, min = 1, whole = TRUE)
   r <- .sv(fn, list(x = x, y = y, k = k, span = span, newx = newx), fn)
-  r$pred <- if (is.null(newx)) NULL else r$pred
-  r$x <- x
-  r$y <- y
   class(r) <- fn
   r
 }

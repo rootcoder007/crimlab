@@ -117,6 +117,16 @@ SEXP tor(const Node &n) {
         Rf_setAttrib(o, R_NamesSymbol, nm);
         UNPROTECT(1);
       }
+      if (n.df) {
+        // a data frame: class and compact row names c(NA, -rows)
+        const R_xlen_t nr = n.l.empty() ? 0 : Rf_xlength(VECTOR_ELT(o, 0));
+        SEXP rn = PROTECT(Rf_allocVector(INTSXP, 2));
+        INTEGER(rn)[0] = NA_INTEGER;
+        INTEGER(rn)[1] = -static_cast<int>(nr);
+        Rf_setAttrib(o, R_RowNamesSymbol, rn);
+        Rf_setAttrib(o, R_ClassSymbol, Rf_mkString("data.frame"));
+        UNPROTECT(1);
+      }
       UNPROTECT(1);
       return o;
     }

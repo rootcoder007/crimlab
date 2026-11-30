@@ -63,6 +63,13 @@ Node vec(const std::vector<double> &x) {
   return n;
 }
 
+Node strs(const std::vector<std::string> &x) {
+  Node n;
+  n.k = Node::STR;
+  n.s = x;
+  return n;
+}
+
 Node ivec(const std::vector<double> &x) {
   Node n = vec(x);
   n.k = Node::INT;
@@ -794,6 +801,21 @@ bool geti(const Node &a, const char *nm, int &x, std::string &err, int lo) {
   return true;
 }
 
+bool getnms(const Node &a, const char *nm, int p, std::vector<std::string> &v, std::string &err) {
+  const Node *n = a.at(nm);
+  v.clear();
+  if (!n || n->k == Node::NUL) {
+    for (int j = 1; j <= p; ++j) v.push_back("x" + std::to_string(j));
+    return true;
+  }
+  if (n->k != Node::STR || static_cast<int>(n->s.size()) != p) {
+    err = msg("`%s` must be %d names, one per column.", nm, p);
+    return false;
+  }
+  v = n->s;
+  return true;
+}
+
 bool cap(double n, double lim, const char *what, std::string &err) {
   if (n <= lim) return true;
   err = msg("%s must be at most %.0f.", what, lim);
@@ -864,8 +886,8 @@ const Fn table[] = {
     {"grvty", "o d cost? par? fun=negexp imp? cons=both lam=1 tau=1 tol=1e-10 maxit=1000", k_grvty},
     {"clgt", "y x case level=0.95 tol=1e-10 maxit=100 xn?", k_clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig=ordinary mean? nsim=1 seed=42", k_grfsim},
-    {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200", k_mgwreg},
-    {"plncar", "y x e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95", k_plncar},
+    {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200 nm?", k_mgwreg},
+    {"plncar", "y x e? w nsamp=2000 burn=1000 thin=1 seed=42 a0=1 b0=0.01 level=0.95 nm?", k_plncar},
     {"udscl", "D w? nstart=10 seed=42 exact=FALSE", k_udscl},
     {"asymds", "P model=gower ndim=2 maxit=300 tol=1e-6", k_asymds},
     {"mdsbt", "V diss=rms method=cmds ndim=2 nboot=200 level=0.95 seed=42 maxit=300 tol=1e-6", k_mdsbt},

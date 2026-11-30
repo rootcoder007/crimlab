@@ -38,7 +38,8 @@ or number.}
 A list of class \code{mgwreg}: \code{coef}, \code{se} (matrices, one row per
 observation and one column per covariate), \code{bw}, \code{enp} (named by
 covariate), \code{fitted}, \code{resid}, \code{trs}, \code{sigma2}, \code{rss}, \code{r2}, \code{aicc},
-\code{iter} (rounds of the two runs), \code{conv}.
+\code{iter} (rounds of the two runs), \code{conv}, and \code{u}, \code{v} (the
+coordinates, for the map).
 
 \code{plot()}: what \code{\link[=ptmap]{ptmap()}} returns, invisibly.
 }
