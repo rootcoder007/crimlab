@@ -82,7 +82,7 @@ test_that("a model that fails a check is refused before a walk", {
   m <- k$mdl
   expect_error(rfprd(list(a = 1), d$x), "rfprd: `mdl` must be a kept forest")
   expect_error(rfprd(rfor(d$x, d$y, ntree = 2), d$x),
-               "must be a kept forest")
+               "the forest was not kept")
   b <- m
   b$ver <- 2L
   expect_error(rfprd(b, d$x), "format version 2; this crimlab reads version 1")

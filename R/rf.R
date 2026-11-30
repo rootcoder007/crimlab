@@ -122,8 +122,8 @@
 #' @param seed The seed of the draws: one number, at least 0. The same
 #'   seed and data give the same forest.
 #' @section Kept forest:
-#' With `keep = TRUE` the result also holds `mdl`, the trees, and has
-#' class `rfor`, so that `predict(f, newx)` forecasts new rows (Berk 2019,
+#' With `keep = TRUE` the result also holds `mdl`, the trees, so that
+#' `predict(f, newx)` forecasts new rows (Berk 2019,
 #' ch. 8, forecasts in production) without growing the forest again. A
 #' tree's node \eqn{k} with column \eqn{j_k \ge 0}{j_k >= 0} sends a row
 #' \eqn{x} to its left child when \eqn{x_{j_k} \le c_k}{x_(j_k) <= c_k},
@@ -194,7 +194,7 @@
 #'   `var`, the column of each node from 0, -1 for a leaf; `cut`; `lft`
 #'   and `rgt`, the children from 0; `val`, the leaf values; `p`, the
 #'   columns; and first `fmt`, `ver` and `kind`, as [rfprd()] documents
-#'   them), and the class `rfor`. `predict()` returns the forecasts at
+#'   them); kept or not, the class `rfor`. `predict()` returns the forecasts at
 #'   the rows of `newx`, one number per row.
 #' @references Breiman, L. (2001). Random forests. *Machine Learning*,
 #'   45(1), 5-32. \doi{10.1023/A:1010933404324}
@@ -246,8 +246,10 @@ rfor <- function(x, y, newx = x, ntree = 500, mtry = NULL, minnode = 5,
     # the model in the order of the portable form (see rfprd())
     r$mdl <- c(.frhead("rfor", r$mdl$p),
                r$mdl[c("off", "var", "cut", "lft", "rgt", "val")])
-    class(r) <- "rfor"
   }
+  # kept or not, as rfcls(): rfprd() and predict() then say the forest was
+  # not kept
+  class(r) <- "rfor"
   r
 }
 
