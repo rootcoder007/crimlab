@@ -49,8 +49,9 @@ outcome is steep.
 \details{
 With estimates \eqn{p_i}, standard errors \eqn{s_i = (u_i - l_i) /
 (2z)} and standard weights \eqn{w_i} (the standard's shares), the
-standardised estimate is \eqn{\sum w_i p_i} with standard error
-\eqn{\sqrt{\sum w_i^2 s_i^2}}, the age groups being disjoint domains of the
+standardised estimate is \eqn{\sum w_i p_i}{sum w_i p_i} with standard error
+\eqn{\sqrt{\sum w_i^2 s_i^2}}{sqrt(sum w_i^2 s_i^2)}, the age groups being
+disjoint domains of the
 survey (treated as independent: see \code{\link{indgap}}). The interval is
 normal, cut at 0 and at \code{scale}. A group with a suppressed or missing
 age group, or one whose published interval misses its own estimate, has no

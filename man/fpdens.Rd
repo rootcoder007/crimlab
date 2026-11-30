@@ -37,8 +37,10 @@ sub-steps \eqn{h} that keep \eqn{\sigma^2 h / (2 \Delta^2)}{sigma^2 h /
 within the stability limit of the explicit scheme (Press et al. 2007,
 section 20.2). The density is kept non-negative and of total 1. It
 starts as a normal curve at the last count with standard deviation
-\eqn{\sigma + 1} and tends to the stationary normal density of mean
-\eqn{\mu} and variance \eqn{\sigma^2 / (2 \theta)} (\code{statvar}).
+\eqn{\sigma + 1}{sigma + 1} and tends to the stationary normal density of
+mean
+\eqn{\mu}{mu} and variance \eqn{\sigma^2 / (2 \theta)}{sigma^2 / (2 theta)}
+(\code{statvar}).
 A grid so fine that the steps would exceed \eqn{10^{10}}{1e10} point
 updates is refused.
 }

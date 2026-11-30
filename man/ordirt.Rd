@@ -31,10 +31,14 @@ dimensions), \code{icept}, \code{cuts} (one vector per item, the first 0),
 }
 \description{
 Each ordinal response is a thresholded latent normal, \eqn{y^*_{ij} =
-\lambda_{j0} + \lambda_j' \phi_i + e_{ij}}, \eqn{y_{ij} = c} when
-\eqn{\gamma_{j,c-1} < y^*_{ij} \le \gamma_{j,c}}, with
-\eqn{\gamma_{j1} = 0}, \eqn{\phi_i \sim N(0, I)}, loadings
-\eqn{\lambda_j \sim N(0, I / L_0)} and a flat prior on the free
+\lambda_{j0} + \lambda_j' \phi_i + e_{ij}}{y^(*)_ij = lambda_j0 + lambda_j'
+phi_i + e_ij}, \eqn{y_{ij} = c} when
+\eqn{\gamma_{j,c-1} < y^*_{ij} \le \gamma_{j,c}}{gamma_(j,c-1) < y^(*)_ij <=
+gamma_(j,c)}, with
+\eqn{\gamma_{j1} = 0}{gamma_j1 = 0}, \eqn{\phi_i \sim N(0, I)}{phi_i ~ N(0,
+I)}, loadings
+\eqn{\lambda_j \sim N(0, I / L_0)}{lambda_j ~ N(0, I / L_0)} and a flat prior
+on the free
 cutpoints (Quinn 2004). Each sweep updates the free cutpoints of every
 item by the Metropolis-Hastings step of Cowles (1996) with \eqn{y^*}
 integrated out (step sizes tuned during the burn-in only), then draws

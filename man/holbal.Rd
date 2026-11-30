@@ -67,7 +67,7 @@ p_k,} one less Atkinson's (1970) index with inequality aversion 1. \eqn{B =
 1} exactly when every domain with a positive weight is at the same level, and
 it falls toward 0 as one domain falls behind the others; it does not depend
 on the overall level, which is reported beside it (\code{level}, \eqn{\sum_k
-w_k p_k}) with the weakest domain.
+w_k p_k}{sum_k w_k p_k}) with the weakest domain.
 
 The weights \code{w} say how much each domain counts. They are equal by
 default; a community that holds its own view of the domains sets its own (the
@@ -80,10 +80,13 @@ is too small). The interval for \eqn{B} comes from \code{reps} draws of every
 domain level from a normal distribution on the logit scale with the standard
 error of its published interval, the domains independent. \eqn{B} is at most
 1 and reaches 1 only at equal levels, so noise in the levels tends to pull
-the draws below \eqn{\hat B} (\eqn{B} is not concave; the direction of the
+the draws below \eqn{\hat B}{B_hat} (\eqn{B} is not concave; the direction of
+the
 bias is seen in the draws, not guaranteed): the percentile interval is
-shifted back by the draws' mean bias (\eqn{\bar B^* - \hat B}), kept inside
-\eqn{(0, 1]} and widened if need be to contain \eqn{\hat B}. The level's
+shifted back by the draws' mean bias (\eqn{\bar B^* - \hat B}{Bbar^(*) -
+B_hat}), kept inside
+\eqn{(0, 1]} and widened if need be to contain \eqn{\hat B}{B_hat}. The
+level's
 interval is normal. A group with a suppressed or missing domain, or one whose
 published interval misses its own estimate, has no balance: the domain is not
 imputed.

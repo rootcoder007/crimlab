@@ -74,20 +74,22 @@ or one below \code{minbase}.
 With \eqn{x_1} the value now and \eqn{x_0} the value \code{lag} periods
 before in the same group, \code{change} is \eqn{x_1 - x_0} and \code{pctchg} is
 \eqn{100 (x_1 - x_0) / x_0}. For counts, the two are taken as Poisson
-with means \eqn{\lambda_1} and \eqn{\lambda_0}; given their sum,
+with means \eqn{\lambda_1}{lambda_1} and \eqn{\lambda_0}{lambda_0}; given
+their sum,
 \eqn{x_1} is binomial with \eqn{\pi = \lambda_1 / (\lambda_1 +
 \lambda_0)}{pi = lambda_1 / (lambda_1 + lambda_0)} (Przyborowski and
-Wilenski 1940). The Clopper and Pearson (1934) limits of \eqn{\pi} at
-level \eqn{1 - \alpha},
+Wilenski 1940). The Clopper and Pearson (1934) limits of \eqn{\pi}{pi} at
+level \eqn{1 - \alpha}{1 - alpha},
 \deqn{\pi_L = B(\alpha/2; x_1, x_0 + 1), \quad
   \pi_U = B(1 - \alpha/2; x_1 + 1, x_0),}{pi_L = B(alpha/2; x_1, x_0 + 1),
   pi_U = B(1 - alpha/2; x_1 + 1, x_0),}
 with \eqn{B(q; a, b)} the \eqn{q} quantile of the beta distribution
-(\eqn{\pi_L = 0} when \eqn{x_1 = 0}, \eqn{\pi_U = 1} when
+(\eqn{\pi_L = 0}{pi_L = 0} when \eqn{x_1 = 0}, \eqn{\pi_U = 1}{pi_U = 1} when
 \eqn{x_0 = 0}), give \code{pctlo} and \code{pctup} as
 \eqn{100 (\pi / (1 - \pi) - 1)}{100 (pi / (1 - pi) - 1)}, an upper end
-of \code{Inf} when \eqn{\pi_U = 1}. \code{p} is the exact two-sided binomial
-p-value of \eqn{\pi = 1/2} (no change), as \code{\link[stats:binom.test]{stats::binom.test()}}. The
+of \code{Inf} when \eqn{\pi_U = 1}{pi_U = 1}. \code{p} is the exact two-sided binomial
+p-value of \eqn{\pi = 1/2}{pi = 1/2} (no change), as \code{\link[stats:binom.test]{stats::binom.test()}}.
+The
 interval and the test assume the two periods have the same exposure
 (population, length): for a change in rate, compare rates, not counts.
 \code{padj} adjusts the p-values of all the changes together, by \code{adj}

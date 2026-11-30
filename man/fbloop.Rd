@@ -50,10 +50,12 @@ shares proportional to the true rates.
 }
 \section{Model}{
 
-Regions \eqn{r = 1, \dots, R} with discovery rates \eqn{\lambda_r \in [0,
+Regions \eqn{r = 1, \dots, R}{r = 1, ..., R} with discovery rates
+\eqn{\lambda_r \in [0,
 1]}{lambda_r in [0, 1]} (\code{lambda}: the chance that a patrol in region
 \eqn{r} discovers an incident on a day). The urn holds weights
-\eqn{n_r(0)} (\code{prior}). On day \eqn{t = 1, \dots, T} (\code{days}) one patrol
+\eqn{n_r(0)} (\code{prior}). On day \eqn{t = 1, \dots, T}{t = 1, ..., T} (\code{days})
+one patrol
 goes to region \eqn{r} with probability \eqn{p_r(t) = n_r(t-1) / \sum_k
 n_k(t-1)}{p_r(t) = n_r(t-1) / sum_k n_k(t-1)}; it discovers an incident
 with probability \eqn{\lambda_r}{lambda_r}, and a discovery adds to the

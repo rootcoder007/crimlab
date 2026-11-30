@@ -41,7 +41,8 @@ area \eqn{i} and \eqn{x_i} its covariates (an intercept first),
 \deqn{\log \mu_i = \log e_i + x_i^\top \beta,}{log mu_i = log e_i + x_i'
   beta,}
 so that \eqn{e^{\beta_k}}{exp(beta_k)} multiplies the standardised
-ratio \eqn{\mu_i / e_i} per unit of covariate \eqn{k}. The negative
+ratio \eqn{\mu_i / e_i}{mu_i / e_i} per unit of covariate \eqn{k}. The
+negative
 binomial has variance \eqn{\mu_i + \mu_i^2 / \theta}{mu_i + mu_i^2 /
 theta}, as \code{MASS::glm.nb()} (whose estimates it reproduces); the
 zero-inflated Poisson has

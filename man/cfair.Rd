@@ -64,9 +64,11 @@ named variables carry the change.
 }
 \section{Setting and notation}{
 
-Rows \eqn{i = 1, \dots, n} of \code{data}; \eqn{A} the group (column \code{a},
-\eqn{K \ge 2} levels, the first the reference of its indicators
-\eqn{d(A)}); \eqn{V_1, \dots, V_J} the modelled variables (the names of
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} of \code{data}; \eqn{A} the group
+(column \code{a},
+\eqn{K \ge 2}{K >= 2} levels, the first the reference of its indicators
+\eqn{d(A)}); \eqn{V_1, \dots, V_J}{V_1, ..., V_J} the modelled variables (the
+names of
 \code{dag}), each numeric, with parents \eqn{\mathrm{pa}(j)}{pa(j)} among
 \eqn{A}, the other modelled variables and observed root columns. The
 structural causal model is

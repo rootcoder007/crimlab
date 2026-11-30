@@ -62,13 +62,16 @@ To build one, give \code{k}. The square starts as the cyclic square
 symbols are then permuted at random (the orders of uniforms from \code{\link[=cunif]{cunif()}} at
 \code{seed}: rows, columns, Latin symbols, Greek symbols, \eqn{k} each). The
 result is a random square isotopic to the cyclic one, the usual practical
-randomisation; for \eqn{k \ge 4} it is not a uniform draw from all the
+randomisation; for \eqn{k \ge 4}{k >= 4} it is not a uniform draw from all
+the
 Latin squares of order \eqn{k} (at \eqn{k = 4}, the 144 squares of the
 Klein group are never drawn; Fisher and Yates 1934 enumerate the
 squares of order 6). A Graeco-Latin square needs two
 orthogonal squares. For odd \eqn{k} they are \eqn{(i + j)} and
-\eqn{(2i + j) \bmod k}; for \eqn{k = 2^a}, \eqn{a \ge 2}, \eqn{i + j} and
-\eqn{\alpha i + j} in the field of \eqn{2^a} elements (\eqn{\alpha} the
+\eqn{(2i + j) \bmod k}{(2i + j) mod k}; for \eqn{k = 2^a}, \eqn{a \ge 2}{a >=
+2}, \eqn{i + j} and
+\eqn{\alpha i + j}{alpha i + j} in the field of \eqn{2^a} elements
+(\eqn{\alpha}{alpha} the
 class of \eqn{x}); for \eqn{k = 2^a o} the product of the two. These
 cover every order from 3 to 26 that is odd or a multiple of 4. No pair
 exists of order 2 or 6; pairs exist of every other order (Bose,
@@ -76,19 +79,23 @@ Shrikhande and Parker 1960), but those of orders 10, 14, 18, 22 and 26
 need constructions not built here.
 
 To analyse one, give \code{y} with its \code{row}, \code{col} and \code{trt} (and \code{greek}).
-With \eqn{\bar y} the grand mean and \eqn{\bar y_{r}}, \eqn{\bar y_{c}},
-\eqn{\bar y_{t}} the means of a row, a column and a treatment, each
-factor's sum of squares is \eqn{k \sum (\bar y_{\cdot} - \bar y)^2} on
+With \eqn{\bar y}{ybar} the grand mean and \eqn{\bar y_{r}}{ybar_r},
+\eqn{\bar y_{c}}{ybar_c},
+\eqn{\bar y_{t}}{ybar_t} the means of a row, a column and a treatment, each
+factor's sum of squares is \eqn{k \sum (\bar y_{\cdot} - \bar y)^2}{k sum
+(ybar_(.) - ybar)^2} on
 \eqn{k - 1} degrees of freedom, and the error is what is left of the
 total, on \eqn{(k - 1)(k - 2)} degrees of freedom
 (\eqn{(k - 1)(k - 3)} with Greek symbols). Each factor is tested by
 \eqn{F = MS / MS_E}. Tukey's intervals for every pair of treatments
 (Montgomery 2013, ch. 3) are
 \eqn{\bar y_{t'} - \bar y_t \pm q_{1 - \alpha; k, \nu}
-\sqrt{MS_E / k}}, with \eqn{q} the quantile of the studentised range
-and \eqn{\nu} the error's degrees of freedom; the adjusted p-value is
+\sqrt{MS_E / k}}{ybar_t' - ybar_t +/- q_(1 - alpha; k, nu) sqrt(MS_E / k)},
+with \eqn{q} the quantile of the studentised range
+and \eqn{\nu}{nu} the error's degrees of freedom; the adjusted p-value is
 the upper tail of the range at \eqn{|\bar y_{t'} - \bar y_t| /
-\sqrt{MS_E / k}}. The distribution of the range is computed here by
+\sqrt{MS_E / k}}{|ybar_t' - ybar_t| / sqrt(MS_E / k)}. The distribution of
+the range is computed here by
 Gauss-Legendre quadrature of its double integral (16 points on each of
 16 panels of \eqn{[-8, 8]} for the normal range, 32 panels for the
 scale), and its quantile by 60 bisections, so that every language gives

@@ -74,7 +74,8 @@ residuals \eqn{(n_{ij} - E_{ij}) / \sqrt{E_{ij}}}{(n_ij - E_ij) /
 sqrt(E_ij)}. V uses the uncorrected statistic even when
 \code{correct} is \code{TRUE}; its interval inverts the noncentral chi-square
 distribution, \eqn{\sqrt{\lambda / (n (k - 1))}}{sqrt(ncp / (n (k -
-1)))} at the limits \eqn{\lambda} of the noncentrality, as the default of
+1)))} at the limits \eqn{\lambda}{lambda} of the noncentrality, as the
+default of
 \code{DescTools::CramerV()}; the bias-corrected V is Bergsma's. The exact
 test enumerates every table with the observed margins and refuses one
 that would take more than 1e7 tables. With \code{agg} other than \code{"n"},

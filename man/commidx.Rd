@@ -50,7 +50,8 @@ cultural continuity, social equity, family strength, healthy child
 development). How much each matters is a judgement for the people the index
 describes, so the function takes the weights as given: positive for
 protective, negative for risk. The index is \eqn{\sum_i w_i p_i / \sum_i
-|w_i|}, with standard error \eqn{\sqrt{\sum_i w_i^2 s_i^2} / \sum_i |w_i|}
+|w_i|}{sum_i w_i p_i / sum_i |w_i|}, with standard error \eqn{\sqrt{\sum_i
+w_i^2 s_i^2} / \sum_i |w_i|}{sqrt(sum_i w_i^2 s_i^2) / sum_i |w_i|}
 from the published intervals (independent estimates). It is a summary of the
 indicators under the weights given; with other weights it ranks places
 otherwise, and it is never a ranking of Nations or communities on their

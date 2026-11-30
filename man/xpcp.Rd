@@ -69,7 +69,7 @@ it is not a counterfactual of a structural causal model, in which the change
 carries over to the group's consequences (Barocas, Hardt and Narayanan 2023,
 ch. 5).
 
-In symbols, with \eqn{\hat f} the prediction function, \eqn{v} the
+In symbols, with \eqn{\hat f}{f_hat} the prediction function, \eqn{v} the
 column profiled, grid \eqn{z_1, \dots, z_G}{z_1, ..., z_G} and
 \eqn{x_r} a row of \code{newx},
 \deqn{\mathrm{prof}_{rg} = \hat f\big(x_r \text{ with } x_{rv} :=

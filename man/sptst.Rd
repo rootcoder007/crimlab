@@ -44,10 +44,13 @@ resample draws \eqn{N_a} points over the units with probabilities
 \deqn{p_i = \frac{1 + \#\{|D_i^* - \bar D_i^*| \ge |D_i|\}}{nboot +
   1}.}{p_i = (1 + #(|D_i* - mean D_i*| >= |D_i|)) / (nboot + 1).}
 Over the \eqn{E} eligible units (not empty in both) with \eqn{F}
-flagged at \eqn{p_i \le \alpha}, \eqn{S = 1 - F / E},
-\eqn{z = (S - (1 - \alpha)) / \sqrt{\alpha (1 - \alpha) / E}} and
-\eqn{p = P(X \ge F)}, \eqn{X} Binomial\eqn{(E, \alpha)}. Units are
-tested one by one, so about \eqn{\alpha E} flags are expected when the
+flagged at \eqn{p_i \le \alpha}{p_i <= alpha}, \eqn{S = 1 - F / E},
+\eqn{z = (S - (1 - \alpha)) / \sqrt{\alpha (1 - \alpha) / E}}{z = (S - (1 -
+alpha)) / sqrt(alpha (1 - alpha) / E)} and
+\eqn{p = P(X \ge F)}{p = P(X >= F)}, \eqn{X} Binomial\eqn{(E, \alpha)}{(E,
+alpha)}. Units are
+tested one by one, so about \eqn{\alpha E}{alpha E} flags are expected when
+the
 patterns are alike.
 
 Errors: counts that are not whole numbers from 0, \code{nboot} below 1,

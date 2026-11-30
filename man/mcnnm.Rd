@@ -147,7 +147,8 @@ iteration costs one SVD, \eqn{O(N T \min(N, T))}{O(N T min(N, T))}.
 
 Without \code{lam}: \eqn{\lambda_{max} = 2 \sigma_1\{P_{\mathcal{O}}(Y -
 \hat\Gamma^0 1^\top - 1 \hat\Delta^{0\top})\} / |\mathcal{O}|}{lambda_max
-= 2 sigma_1(P_O(Y - G0 1' - 1 D0')) / |O|}, \eqn{\sigma_1} the largest
+= 2 sigma_1(P_O(Y - G0 1' - 1 D0')) / |O|}, \eqn{\sigma_1}{sigma_1} the
+largest
 singular value and \eqn{\hat\Gamma^0, \hat\Delta^0}{G0, D0} the
 effects fitted with \eqn{L = 0}, the smallest penalty at which \eqn{L
 = 0} solves the problem for those effects; the grid is \code{nlam} values

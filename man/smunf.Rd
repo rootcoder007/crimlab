@@ -38,8 +38,8 @@ stimulus \eqn{j = 1, \dots, c}{j = 1, ..., c}, observed on the cells
 rows \eqn{x_i} over the \eqn{c} stimulus rows \eqn{z_j} (\eqn{N = r +
 c}{N = r + c} points in \eqn{d} = \code{ndim} dimensions); \eqn{W} is the
 symmetric \eqn{N \times N}{N x N} matrix with \eqn{w = 1} for a
-respondent-stimulus pair in \eqn{O} and 0 otherwise, \eqn{\Delta}
-holds \eqn{\delta} in those cells, and \eqn{V = \mathrm{diag}(W
+respondent-stimulus pair in \eqn{O} and 0 otherwise, \eqn{\Delta}{Delta}
+holds \eqn{\delta}{delta} in those cells, and \eqn{V = \mathrm{diag}(W
 \mathbf{1}) - W}{V = diag(W 1) - W}.
 
 \strong{Objective and step.} The raw stress
@@ -66,7 +66,7 @@ less than \code{tol} in absolute value, or after \code{maxit} steps; \code{conv}
 and no random restarts; the solution is a local minimum from one start
 and is defined up to rotation, reflection and translation. A
 respondent or stimulus with no observed cell, and a negative or
-infinite \eqn{\delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
+infinite \eqn{\delta}{delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
 d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse. Before 0.1.0 the
 step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
 instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could

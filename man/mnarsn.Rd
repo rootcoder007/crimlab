@@ -57,16 +57,20 @@ difference and shows what it does.
 The delta adjustment of a pattern-mixture model (Rubin 1977; Little
 1993; National Research Council 2010; Cro et al. 2020): the
 missing outcomes of an arm are taken to have the mean of its observed
-outcomes shifted by \eqn{\delta}; \eqn{\delta = 0} is missing at
+outcomes shifted by \eqn{\delta}{delta}; \eqn{\delta = 0}{delta = 0} is
+missing at
 random. With \eqn{n} units, \eqn{r} of them observed, \eqn{\pi = r /
-n}, observed mean \eqn{\bar y} and variance \eqn{s^2}, the mean of the
+n}{pi = r / n}, observed mean \eqn{\bar y}{ybar} and variance \eqn{s^2}, the
+mean of the
 arm is
-\deqn{\mu(\delta) = \bar y + (1 - \pi)\,\delta,}
-with the variance \eqn{s^2 / r + \delta^2 \pi (1 - \pi) / n} by the
-delta method (\eqn{\delta} fixed, the share observed estimated). It is
+\deqn{\mu(\delta) = \bar y + (1 - \pi)\,\delta,}{mu(delta) = ybar + (1 - pi)
+delta,}
+with the variance \eqn{s^2 / r + \delta^2 \pi (1 - \pi) / n}{s^2 / r +
+delta^2 pi (1 - pi) / n} by the
+delta method (\eqn{\delta}{delta} fixed, the share observed estimated). It is
 the estimate that delta-adjusted imputation without covariates
 approaches as the imputations grow. With \code{d}, the estimate is the
-difference of the two arms' means, \eqn{\delta} shifting the treated
+difference of the two arms' means, \eqn{\delta}{delta} shifting the treated
 arm, the control arm, or both by the same amount (\code{arm}), and the
 variances add. The interval is normal.
 
@@ -81,8 +85,10 @@ say).
 
 With \code{lim}, the known least and greatest outcome (0 and 1 for a
 reoffence), the worst-case bounds of Manski (1990): each arm's mean lies
-between \eqn{\pi \bar y + (1 - \pi) L} and \eqn{\pi \bar y + (1 - \pi)
-U}, whatever the missing outcomes are, computed by \code{\link[=mtrbnd]{mtrbnd()}} with no
+between \eqn{\pi \bar y + (1 - \pi) L}{pi ybar + (1 - pi) L} and \eqn{\pi
+\bar y + (1 - \pi)
+U}{pi ybar + (1 - pi) U}, whatever the missing outcomes are, computed by
+\code{\link[=mtrbnd]{mtrbnd()}} with no
 assumption on the observed and the missing as its two groups; the
 difference lies between the lower bound of the treated less the upper
 of the controls and the upper less the lower. The bounds are estimates,
@@ -91,7 +97,8 @@ without sampling error.
 How it relates to the other functions: \code{\link[=mcartst]{mcartst()}} tests whether the
 values are missing completely at random, which, when rejected, says the
 complete cases mislead, but not by how much; \code{\link[=mipmm]{mipmm()}} imputes under
-missing at random given covariates, the \eqn{\delta = 0} case of an
+missing at random given covariates, the \eqn{\delta = 0}{delta = 0} case of
+an
 analysis with covariates; this function asks how wrong missing at
 random may be before it matters, without covariates. \code{\link[=misrd]{misrd()}} is about
 a group recorded wrongly, not about a value missing.

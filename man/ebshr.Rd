@@ -40,7 +40,8 @@ never does worse than no shrinkage is proved in Lean: see
 \code{proof("ebshr")}.
 }
 \details{
-With weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}, the
+With weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}{W = sum_i
+w_i}, the
 code computes
 \deqn{\bar y = \frac{1}{W} \sum_i w_i y_i, \qquad S_y = \frac{1}{W}
   \sum_i w_i (y_i - \bar y)^2, \qquad \hat S_\theta = \max(S_y - v,

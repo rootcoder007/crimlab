@@ -129,7 +129,8 @@ P(d_i = 1 | x_i)}, the IPW estimate is
 the other targets changing the weights as listed. Entropy balancing
 chooses control weights \eqn{w_i \propto \exp(\lambda^\top x_i)}{w_i
 proportional to exp(l' x_i)} with \eqn{\sum_{d_i = 0} w_i x_i =
-\bar x_1}{sum over controls of w_i x_i = xbar_1}, \eqn{\sum w_i = 1}.
+\bar x_1}{sum over controls of w_i x_i = xbar_1}, \eqn{\sum w_i = 1}{sum w_i
+= 1}.
 
 Every estimator here assumes no unmeasured confounding given \code{x} and
 overlap (each unit could have been in either arm); check the second

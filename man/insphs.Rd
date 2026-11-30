@@ -47,8 +47,10 @@ from 2 (the lattices and the shares over time of the grid at most
 \code{\link[=set.seed]{set.seed()}} fixes it) or a whole number from 0 to 2147483647.}
 
 \item{pay}{For \code{"perc"}: \code{"each"}, the inspection cost paid at each of
-the four encounters (\eqn{\gamma N_C - 4 \alpha}), or \code{"once"}, the
-paper's equation 3 as printed (\eqn{\gamma N_C - \alpha}).}
+the four encounters (\eqn{\gamma N_C - 4 \alpha}{gamma N_C - 4 alpha}), or
+\code{"once"}, the
+paper's equation 3 as printed (\eqn{\gamma N_C - \alpha}{gamma N_C -
+alpha}).}
 }
 \value{
 A list: \code{crime}, \code{coop} and \code{insp}, the final shares of P, C and
@@ -75,7 +77,7 @@ source's. Discrete replicator steps
 \eqn{x_k \leftarrow x_k + \eta\, x_k (f_k - \bar f)}{x_k <- x_k + rate
 x_k (f_k - fbar)}, \eqn{f_k} the payoff of strategy \eqn{k} against the
 current shares, \eqn{\bar f = \sum_k x_k f_k}{fbar = sum x_k f_k} and
-\eqn{\eta} = \code{rate} (negative shares set to 0, the shares
+\eqn{\eta}{eta} = \code{rate} (negative shares set to 0, the shares
 normalised) run from \code{x0} at each point of a grid of temptations and
 costs; the final shares map the phases of the game, the criminals'
 share standing for the crime rate.
@@ -85,17 +87,21 @@ share standing for the crime rate.
 Helbing (2013) on a \code{size} by \code{size} square lattice with periodic
 boundaries, each player meeting its four nearest neighbours. With
 \eqn{N_O}, \eqn{N_C}, \eqn{N_I} the ordinary people, criminals and
-inspectors among them, \eqn{\beta} the temptation \code{temp}, \eqn{\alpha}
-the inspection cost \code{cost} and \eqn{\gamma} the inspection incentive
+inspectors among them, \eqn{\beta}{beta} the temptation \code{temp},
+\eqn{\alpha}{alpha}
+the inspection cost \code{cost} and \eqn{\gamma}{gamma} the inspection incentive
 \code{rew} (all relative to the fine), the payoffs are
 \deqn{\pi_O = -\beta N_C, \quad \pi_I = \gamma N_C - 4 \alpha, \quad
-  \pi_C = \beta N_O + (\beta - 1) N_I:}
-an ordinary person loses \eqn{\beta} to each criminal met, a criminal
-gains \eqn{\beta} from each ordinary person and \eqn{\beta - 1} (the
+  \pi_C = \beta N_O + (\beta - 1) N_I:}{pi_O = -beta N_C, pi_I = gamma N_C -
+4 alpha, pi_C = beta N_O + (beta - 1) N_I:}
+an ordinary person loses \eqn{\beta}{beta} to each criminal met, a criminal
+gains \eqn{\beta}{beta} from each ordinary person and \eqn{\beta - 1}{beta -
+1} (the
 temptation less the fine, 1) from each inspector, and an inspector
 pays the cost at each encounter and
 is rewarded for each criminal met. The paper's equation 3 prints
-\eqn{\pi_I = \gamma N_C - \alpha}, the cost charged once; its text
+\eqn{\pi_I = \gamma N_C - \alpha}{pi_I = gamma N_C - alpha}, the cost charged
+once; its text
 charges it at every encounter (\eqn{r - c} with a criminal, \eqn{-c}
 otherwise), which sums to the form above, as equations 2 and 4 are
 sums of its encounters. \code{pay = "each"} (the default) charges the cost
@@ -110,7 +116,8 @@ with the probabilities \code{x0} (C, P, O). A step is \code{size^2} updates in
 random sequence: a random player \eqn{x} and a random neighbour
 \eqn{y}; when their strategies differ, \eqn{y} takes \eqn{x}'s with
 the Fermi probability
-\deqn{q = 1 / (1 + \exp((\pi_y - \pi_x) / K)),}
+\deqn{q = 1 / (1 + \exp((\pi_y - \pi_x) / K)),}{q = 1 / (1 + exp((pi_y -
+pi_x) / K)),}
 \eqn{K} the \code{noise} (the paper's 0.5). Every uniform draw is the next
 of \code{\link[=cunif]{cunif()}} at \code{seed}, one stream for the whole grid, so a run is the
 same in every language. The result adds the shares after each step

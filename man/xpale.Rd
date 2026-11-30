@@ -58,8 +58,10 @@ taken as linear within each interval, is 0: the centring of the
 authors' 'ALEPlot'. The rows are written and the effects accumulated in
 the compiled core; \code{f} is called once on all the rows.
 
-With edges \eqn{z_0 < \ldots < z_K}, \eqn{N_k} the rows in interval
-\eqn{(z_{k-1}, z_k]} and \eqn{\hat f(x_i; z)} the prediction at row
+With edges \eqn{z_0 < \ldots < z_K}{z_0 < ... < z_K}, \eqn{N_k} the rows in
+interval
+\eqn{(z_{k-1}, z_k]} and \eqn{\hat f(x_i; z)}{f_hat(x_i; z)} the prediction
+at row
 \eqn{i} with the input set to \eqn{z},
 \deqn{eff_k = \frac{1}{|N_k|} \sum_{i \in N_k} [\hat f(x_i; z_k) -
   \hat f(x_i; z_{k-1})], \quad A_k = \sum_{l \le k} eff_l,}{eff_k =

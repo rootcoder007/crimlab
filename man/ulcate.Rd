@@ -119,8 +119,10 @@ near 1 or an untreated row with one near 0, where \code{u} explodes: it is
 moved to \code{clip} (or \code{-clip}) when nearer 0 than that. The learners, the
 folds, the clipping and the final fit are all compiled.
 
-With \eqn{\hat m_{-k}}{mhat_-k} and \eqn{\hat e_{-k}} the learners fitted
-without fold \eqn{k} and \eqn{r_i = d_i - \hat e_{-k(i)}(x_i)},
+With \eqn{\hat m_{-k}}{mhat_-k} and \eqn{\hat e_{-k}}{e_hat_(-k)} the
+learners fitted
+without fold \eqn{k} and \eqn{r_i = d_i - \hat e_{-k(i)}(x_i)}{r_i = d_i -
+e_hat_(-k(i))(x_i)},
 \deqn{u_i = \frac{y_i - \hat m_{-k(i)}(x_i)}{\tilde r_i}, \quad
   \tilde r_i = r_i \; (|r_i| \ge c), \quad \tilde r_i = c \,
   sign(r_i) \; (|r_i| < c),}{u_i = (y_i - m_-k(i)(x_i)) / r~_i, r~_i =

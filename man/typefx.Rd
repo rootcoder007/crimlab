@@ -63,7 +63,7 @@ Corrections that use the correlation of the estimates (Romano-Wolf) are
 not offered.
 
 With the \eqn{m} p-values sorted, \eqn{p_{(1)} \le \dots \le
-p_{(m)}}, the adjusted values are
+p_{(m)}}{p_(1) <= ... <= p_(m)}, the adjusted values are
 \deqn{\tilde p_{(i)}^{\mbox{Holm}} = \max_{j \le i} \min\{1, (m - j + 1)
   p_{(j)}\}, \qquad \tilde p_{(i)}^{\mbox{BH}} = \min_{j \ge i}
   \min\{1, m \, p_{(j)} / j\},}{p~_(i)(Holm) = max_j<=i min(1, (m - j

@@ -59,9 +59,10 @@ sum_(g in M) 1(g in C) (n_y theta + (1 - theta) p_y) / (1 + 3 theta),
 y = C minus g,}
 with \eqn{n_y} the copies of \eqn{y} among those four alleles. Every
 row of Table 12.4 follows; the row with mother \eqn{uv}, child
-\eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v} where the
-derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}, give
-\eqn{\pi_u}. Without the mother, \code{theta} goes to \code{\link[=kinidx]{kinidx()}}.
+\eqn{uu} and alleged father \eqn{uv} prints \eqn{\pi_v}{pi_v} where the
+derivation, and its value \eqn{1/(2 p_u)} at \eqn{\theta = 0}{theta = 0},
+give
+\eqn{\pi_u}{pi_u}. Without the mother, \code{theta} goes to \code{\link[=kinidx]{kinidx()}}.
 
 Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
 marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir

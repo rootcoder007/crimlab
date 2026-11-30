@@ -83,7 +83,7 @@ the median exposure of bin \eqn{j}, the model is
   \dots}{log E(y) = sum_j!=r b_j 1{x in bin j} + ...}
 (the identity link with \code{\link[=ivfe]{ivfe()}}); \eqn{\exp(\beta_j)}{exp(b_j)} is the rate
 ratio of bin \eqn{j} against the reference. \code{all} tests \eqn{\beta_j =
-0}{b_j = 0} for every \eqn{j \ne r} (\eqn{K - 1} degrees of freedom);
+0}{b_j = 0} for every \eqn{j \ne r}{j != r} (\eqn{K - 1} degrees of freedom);
 \code{linear} tests
 \deqn{\frac{\beta_j}{m_j - m_r} = \frac{\beta_{j_1}}{m_{j_1} - m_r}}{b_j
   / (m_j - m_r) = b_j1 / (m_j1 - m_r)}

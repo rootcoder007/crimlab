@@ -59,13 +59,16 @@ with published intervals.
 Each published interval gives a standard error, \eqn{s = (u - l) /
 (2 z)}, on the scale of the estimate for the difference and on the log scale,
 \eqn{\sigma = (\log u - \log l) / (2 z)}{sigma = (log u - log l) / (2 z)},
-for the ratio, with \eqn{z = \Phi^{-1}(1 - \alpha/2)}. This takes the
+for the ratio, with \eqn{z = \Phi^{-1}(1 - \alpha/2)}{z = Phi^(-1)(1 -
+alpha/2)}. This takes the
 interval as symmetric on that scale; for asymmetric (gamma, logit, Wilson)
 limits it averages the two sides. With a standard error, a coefficient of
 variation or a margin of error instead of limits, make limits with
 \code{\link{limfrom}} first. The groups are treated as independent samples,
-so the standard error of a difference is \eqn{\sqrt{s_g^2 + s_r^2}} and of a
-log ratio \eqn{\sqrt{\sigma_g^2 + \sigma_r^2}}. Disjoint domains of one
+so the standard error of a difference is \eqn{\sqrt{s_g^2 +
+s_r^2}}{sqrt(s_g^2 + s_r^2)} and of a
+log ratio \eqn{\sqrt{\sigma_g^2 + \sigma_r^2}}{sqrt(sigma_g^2 + sigma_r^2)}.
+Disjoint domains of one
 survey are nearly independent but not exactly (they share the design's strata
 and clusters): the intervals are approximations, and the exact ones need the
 survey's replicate weights (for Statistics Canada's surveys, in its Research

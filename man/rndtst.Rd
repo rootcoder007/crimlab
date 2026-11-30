@@ -56,7 +56,8 @@ same test on a data frame: with every assignment enumerated, its
 \code{stat = "strat"} and \code{"rank"} with \code{ci = TRUE} give the statistic and
 interval of \code{stat = "diff"} and \code{"rank"} here, and twice the smaller of
 its \code{pone} is the two-sided \code{p} here; its own \code{p} counts
-\eqn{|T^*| \ge |T|}, and it draws assignments with another generator.
+\eqn{|T^*| \ge |T|}{|T^(*)| >= |T|}, and it draws assignments with another
+generator.
 }
 \details{
 The test of Fisher (1935) and Pitman (1937) for an experiment that
@@ -66,8 +67,8 @@ compared with them. Nothing is assumed about the outcome's distribution;
 the randomisation itself is the basis of the inference (Ernst 2004;
 Taback 2022, ch. 3).
 The interval inverts the test under a constant additive effect: it
-holds the effects \eqn{\tau} for which the outcomes with \eqn{\tau}
-taken from the treated, \eqn{y_i - \tau z_i}, are not rejected
+holds the effects \eqn{\tau}{tau} for which the outcomes with \eqn{\tau}{tau}
+taken from the treated, \eqn{y_i - \tau z_i}{y_i - tau z_i}, are not rejected
 (Rosenbaum 2002, ch. 2).
 
 The design is read from \code{block}: none, a completely randomised
@@ -80,7 +81,8 @@ with its number of treated units. With \eqn{m_b} units in block
 values \eqn{v} is the block-weighted difference in means
 \deqn{T(z, v) = \sum_b \frac{m_b}{N} \left( \frac{1}{n_{1b}}
   \sum_{i \in b} z_i v_i - \frac{1}{n_{0b}} \sum_{i \in b}
-  (1 - z_i) v_i \right),}
+  (1 - z_i) v_i \right),}{T(z, v) = sum_b (m_b / N) ((1 / n_1b) sum_(i in b)
+z_i v_i - (1 / n_0b) sum_(i in b) (1 - z_i) v_i),}
 the difference in means of the two arms without blocks, the mean of the
 pairs' differences with pairs. \code{stat = "diff"} takes \eqn{v = y};
 \code{"rank"} takes the aligned ranks of Hodges and Lehmann (1962): the
@@ -88,25 +90,30 @@ ranks over all units of \eqn{y} less its block's mean (the plain ranks,
 and the Wilcoxon rank-sum test, without blocks).
 
 When the design has at most \code{nperm} assignments
-(\eqn{\prod_b \binom{m_b}{n_{1b}}}) all are enumerated and the p-value
+(\eqn{\prod_b \binom{m_b}{n_{1b}}}{prod_b choose(m_b, n_1b)}) all are
+enumerated and the p-value
 is the share at least as extreme as the observed one, the observed
 assignment included. Otherwise \code{nperm} assignments are drawn, block by
 block the units with the smallest of uniforms from \code{\link[=cunif]{cunif()}} at \code{seed}
 (the same draws in every language), and
 \eqn{p = (1 + k) / (1 + nperm)} with \eqn{k} of them at least as
 extreme (Phipson and Smyth 2010). Values within
-\eqn{10^{-9}(|T| + \max|v|)} of the observed one count as at least as
+\eqn{10^{-9}(|T| + \max|v|)}{10^(-9)(|T| + max|v|)} of the observed one count
+as at least as
 extreme. The two-sided p-value is twice the smaller one-sided one, at
 most 1.
 
-With \code{stat = "diff"} the statistic of \eqn{y - \tau z} under an
-assignment \eqn{\pi} is \eqn{a_\pi - \tau b_\pi}, with
-\eqn{a_\pi = T(\pi, y)} and \eqn{b_\pi = T(\pi, z) \le 1}, so each
-one-sided p-value is a step function of \eqn{\tau} that jumps at
-\eqn{\tau_\pi = (a_\pi - T_0) / (b_\pi - 1)}: the ends of the interval
-are order statistics of the \eqn{\tau_\pi}, exactly. With
+With \code{stat = "diff"} the statistic of \eqn{y - \tau z}{y - tau z} under an
+assignment \eqn{\pi}{pi} is \eqn{a_\pi - \tau b_\pi}{a_pi - tau b_pi}, with
+\eqn{a_\pi = T(\pi, y)}{a_pi = T(pi, y)} and \eqn{b_\pi = T(\pi, z) \le
+1}{b_pi = T(pi, z) <= 1}, so each
+one-sided p-value is a step function of \eqn{\tau}{tau} that jumps at
+\eqn{\tau_\pi = (a_\pi - T_0) / (b_\pi - 1)}{tau_pi = (a_pi - T_0) / (b_pi -
+1)}: the ends of the interval
+are order statistics of the \eqn{\tau_\pi}{tau_pi}, exactly. With
 \code{stat = "rank"} they are found by 60 bisections between
-\eqn{\pm 2 (\max y - \min y)}. The interval at \code{level} is two-sided for
+\eqn{\pm 2 (\max y - \min y)}{+/- 2 (max y - min y)}. The interval at \code{level}
+is two-sided for
 \code{alt = "two.sided"} (each end at \eqn{(1 - level) / 2}) and one-sided
 otherwise. When too few assignments exist to reject anything, an end is
 infinite: the honest answer.
@@ -138,12 +145,12 @@ smaller, at most 1, for \code{"two.sided"}, exactly, whatever \code{nperm}.
 of the two kinds of discordant pairs (the conditional odds ratio of
 matched pairs), and \code{lo}, \code{hi} the interval for \eqn{\psi = \pi / (1 -
 \pi)}{psi = pi / (1 - pi)} that inverts the same test for every
-\eqn{\pi}, the chance that a discordant pair favours the treated unit:
-the Clopper and Pearson (1934) interval for \eqn{\pi},
+\eqn{\pi}{pi}, the chance that a discordant pair favours the treated unit:
+the Clopper and Pearson (1934) interval for \eqn{\pi}{pi},
 \eqn{[B_{\alpha/2}(n_{10}, n_{01} + 1), B_{1 - \alpha/2}(n_{10} + 1,
 n_{01})]}{(B_(alpha / 2)(n10, n01 + 1), B_(1 - alpha / 2)(n10 + 1,
-n01))} with \eqn{B_q} the beta quantile (one-sided at \eqn{\alpha} for
-the one-sided alternatives), mapped to \eqn{\psi}. It is not an
+n01))} with \eqn{B_q} the beta quantile (one-sided at \eqn{\alpha}{alpha} for
+the one-sided alternatives), mapped to \eqn{\psi}{psi}. It is not an
 interval for the ratio of callback rates: that ratio,
 \eqn{(p_{11} + p_{10}) / (p_{11} + p_{01})}{(p11 + p10) / (p11 + p01)},
 depends on the concordant pairs too, and no interval is given for it.

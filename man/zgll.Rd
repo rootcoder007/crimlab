@@ -51,7 +51,7 @@ choice (compare the log-likelihoods with a penalty such as BIC).
 With \eqn{\eta_{it} = o_{it} + x_t'\beta_k}{eta_it = o_it + x_t'
 beta_k}, \eqn{\lambda = e^\eta}{lambda = exp(eta)} and \eqn{\rho_t =
 1 / (1 + e^{-z_t'\gamma_k})}{rho_t = plogis(z_t' gamma_k)} (\eqn{\rho =
-0} without \code{z}), a count has log-probability
+0}{rho = 0} without \code{z}), a count has log-probability
 \deqn{\ell(0) = \log(\rho + (1 - \rho) e^{-\lambda}), \quad \ell(y) =
   \log(1 - \rho) + y \eta - \lambda - \log y! \; (y > 0),}{l(0) =
   log(rho + (1 - rho) exp(-lambda)), l(y) = log(1 - rho) + y eta -
@@ -59,9 +59,9 @@ beta_k}, \eqn{\lambda = e^\eta}{lambda = exp(eta)} and \eqn{\rho_t =
 and the log-likelihood over units \eqn{i} and their observed periods is
 \deqn{LL = \sum_i \log \sum_k \pi_k \exp\left(\sum_t \ell_k(y_{it})
   \right),}{LL = sum_i log sum_k pi_k exp(sum_t l_k(y_it)),}
-\eqn{\pi_k} = \code{prob[k]}; \code{post} holds \eqn{\pi_k \exp(\sum_t
+\eqn{\pi_k}{pi_k} = \code{prob[k]}; \code{post} holds \eqn{\pi_k \exp(\sum_t
 \ell_k) / \sum_l \pi_l \exp(\sum_t \ell_l)}{pi_k exp(sum_t l_k) / sum_l
-pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k} to the mean
+pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k}{pi_k} to the mean
 posterior and raises each group's expected log-likelihood by up to four
 damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
 |LL|)}. Group membership is a summary of the data, not a label for a

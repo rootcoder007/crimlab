@@ -35,8 +35,8 @@ function used in regulatory benefit assessments.
 The BenMAP-CE health-impact function (US EPA 2018; Anenberg et al.
 2010): \deqn{\Delta Y = y_0 N (1 - e^{-\beta \Delta x}),}{dY = y0 N (1 -
   exp(-beta dx)),} with \eqn{y_0}
-the baseline rate per person-year, \eqn{N} the population, \eqn{\beta}
-the log relative risk per unit of exposure and \eqn{\Delta x} the
+the baseline rate per person-year, \eqn{N} the population, \eqn{\beta}{beta}
+the log relative risk per unit of exposure and \eqn{\Delta x}{Delta x} the
 reduction. A negative \code{expdel} (an increase) gives a negative
 number, the extra cases. A coefficient published per 10 units must be
 divided by 10 first (for example \code{log(1.08) / 10} for the PM2.5

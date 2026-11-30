@@ -107,7 +107,8 @@ as Bondy, Roth and Sager (2020, equation 3, p. 565) write it, with
 is offered to reproduce the paper's specification.
 
 In symbols, with \eqn{e_{it}} the endogenous column, \eqn{z_{it}} the
-instruments, \eqn{w_{it}} the controls and \eqn{\alpha}, \eqn{\gamma}
+instruments, \eqn{w_{it}} the controls and \eqn{\alpha}{alpha},
+\eqn{\gamma}{gamma}
 the fixed effects, the first stage is the least-squares fit
 \deqn{e_{it} = z_{it}'\pi + w_{it}'\delta + \alpha^1_i + \gamma^1_t +
   v_{it}, \quad \hat v_{it} = e_{it} - \hat e_{it},}{e_it = z_it' pi +
@@ -116,9 +117,10 @@ and the second stage is the Poisson pseudo-likelihood fit of
 \deqn{E[y_{it} | \cdot] = \exp(\log o_{it} + \beta e_{it} + w_{it}'\theta
   + \rho \hat v_{it} + \alpha_i + \gamma_t)}{E[y_it | .] = exp(log o_it
   + beta e_it + w_it' theta + rho vhat_it + a_i + g_t)}
-for \code{"cf"} (\eqn{\rho} is the \verb{vhat:} row; \eqn{\rho = 0} is the test of
-exogeneity), or of the same mean with \eqn{\hat e_{it}} in place of
-\eqn{e_{it}} and no \eqn{\hat v} for \code{"plug"}; \eqn{o_{it}} is \code{expo}
+for \code{"cf"} (\eqn{\rho}{rho} is the \verb{vhat:} row; \eqn{\rho = 0}{rho = 0} is
+the test of
+exogeneity), or of the same mean with \eqn{\hat e_{it}}{e_hat_it} in place of
+\eqn{e_{it}} and no \eqn{\hat v}{v_hat} for \code{"plug"}; \eqn{o_{it}} is \code{expo}
 (1 without it). \code{rr} is \eqn{\exp(\hat\beta)}{exp(beta)}, the rate ratio of
 one unit of exposure. With \code{se = "boot"} the standard error is the standard
 deviation of the \eqn{B} fitted draws and the interval and p-value are

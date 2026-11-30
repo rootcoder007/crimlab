@@ -342,7 +342,7 @@ evaluated and did not recommend (sections 3.2 and 5.3): with the
 halves of the year (quarters 1-2 and 3-4 of \code{YEARQ}), \eqn{\hat
   p_2}{phat_2} the weighted share, among those interviewed in both halves and
 not victimised in the first, of those victimised in the second, and
-\eqn{\hat p_8} the share, among those interviewed in both and not
+\eqn{\hat p_8}{p_hat_8} the share, among those interviewed in both and not
 victimised in the second, of those victimised in the first, the
 victims' weights are multiplied by \eqn{(T_1 + \hat p_2 W_2 + \hat
   p_8 W_8) / T_1}{(T1 + p2 W2 + p8 W8) / T1}, \eqn{T_1} the weights of

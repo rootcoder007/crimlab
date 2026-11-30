@@ -32,7 +32,9 @@ With \eqn{n} values,
 \deqn{\bar x = \frac{1}{n}\sum_i x_i, \qquad
   s^2 = \frac{1}{n - 1}\sum_i (x_i - \bar x)^2, \qquad
   r = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}
-  {\sqrt{\sum_i (x_i - \bar x)^2 \sum_i (y_i - \bar y)^2}}.}
+  {\sqrt{\sum_i (x_i - \bar x)^2 \sum_i (y_i - \bar y)^2}}.}{xbar = (1 / n)
+sum_i x_i, s^2 = (1 / (n - 1)) sum_i (x_i - xbar)^2, r = ((sum_i (x_i -
+xbar)(y_i - ybar)) / (sqrt(sum_i (x_i - xbar)^2 sum_i (y_i - ybar)^2))).}
 The variance uses the \eqn{n - 1} (sample) denominator, as
 \code{\link[stats:var]{stats::var()}} does. The mean is base R's (an extended-precision sum
 and one corrective pass), and a sum of finite values that would

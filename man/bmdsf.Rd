@@ -18,7 +18,7 @@ must be at most 67108864 (2^26).}
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} must be at
 most 2147483647.}
 
-\item{sigma}{The starting \eqn{\sigma = \tau^{-1/2}}.}
+\item{sigma}{The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.}
 
 \item{seed}{The seed.}
 }
@@ -30,9 +30,11 @@ objects by dimensions) and \code{nsamp}.
 \description{
 Each observed dissimilarity is lognormal about the distance between
 the two objects' coordinates, \eqn{\log \delta_{ij} \sim N(\log
-d_{ij}, 1 / \tau)}, with \eqn{x_{ik} \sim N(0, 10^2)} and \eqn{\tau
-\sim U(0, 10)} (Bakker and Poole 2013). Coordinates are slice sampled
-one at a time (Neal 2003), \eqn{\tau} drawn from its truncated gamma;
+d_{ij}, 1 / \tau)}{log delta_ij ~ N(log d_ij, 1 / tau)}, with \eqn{x_{ik}
+\sim N(0, 10^2)}{x_ik ~ N(0, 10^2)} and \eqn{\tau
+\sim U(0, 10)}{tau ~ U(0, 10)} (Bakker and Poole 2013). Coordinates are slice
+sampled
+one at a time (Neal 2003), \eqn{\tau}{tau} drawn from its truncated gamma;
 the chain starts from classical scaling plus small normal noise. The
 likelihood is unchanged by translation, rotation and reflection, so
 every draw is aligned (translation and rotation) onto the posterior

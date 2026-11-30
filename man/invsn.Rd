@@ -107,7 +107,8 @@ to place-by-month fixed effects; (9) validate the exposure against
 ground monitors at the scale of the contrasts used.
 
 In symbols, with \eqn{T^{up}} and \eqn{T^{low}} the two temperatures,
-\eqn{\Delta = T^{up} - T^{low}} (\code{"upper"}) or \eqn{-\Delta}
+\eqn{\Delta = T^{up} - T^{low}}{Delta = T^up - T^low} (\code{"upper"}) or
+\eqn{-\Delta}{-Delta}
 (\code{"ground"}) is \code{diff} and \eqn{inv = 1(\Delta > 0)}{inv = 1 when Delta >
 0}. With \code{by}, over the \eqn{n_g} readings of group \eqn{g} with both
 temperatures, \code{diff} is the mean difference and \eqn{inv_g =

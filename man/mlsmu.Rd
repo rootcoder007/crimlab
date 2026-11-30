@@ -91,7 +91,7 @@ stop at a local minimum. No starting values from a double-centred
 matrix, no weights, no transformation of the data (such as feeling
 thermometers to distances) and no standard errors. The solution is
 defined up to rotation and reflection. A respondent or stimulus with
-no observed cell, and a negative or infinite \eqn{\delta}, are
+no observed cell, and a negative or infinite \eqn{\delta}{delta}, are
 refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}. Before 0.1.0 the steps
 were gradient steps against row-centred dissimilarities while the
 stress was measured against the raw ones, each set was centred on its

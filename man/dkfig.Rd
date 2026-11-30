@@ -71,7 +71,7 @@ between 1 and \code{max(k)} offences.
 
 See \code{proof("dkfig")}.
 
-\strong{Rates.} Let \eqn{\theta} be the true victimisation rate,
+\strong{Rates.} Let \eqn{\theta}{theta} be the true victimisation rate,
 \eqn{v} the survey's rate and \eqn{r} the recorded rate, and assume
 \eqn{r \le \theta}{r <= theta} (recording never exceeds what happened)
 and \eqn{v = \theta(1 - \beta) + (1 - \theta)\alpha}{v = theta (1 -

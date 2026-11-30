@@ -68,7 +68,7 @@ within it, by the pair of causes in that order. The compiled kernel
 refuses a graph with a cycle (Kahn's algorithm), a self-loop
 included.
 
-In symbols, \eqn{(a, c, b)} with \eqn{a \ne b} is a collider when
+In symbols, \eqn{(a, c, b)} with \eqn{a \ne b}{a != b} is a collider when
 \eqn{a \to c}{a -> c} and \eqn{b \to c}{b -> c} are edges; it is
 shielded when \eqn{a \to b}{a -> b} or \eqn{b \to a}{b -> a} is an
 edge too. Each unordered pair of causes is listed once.

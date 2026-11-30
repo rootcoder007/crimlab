@@ -238,7 +238,7 @@ s)}{V + s dnorm(V / s) / pnorm(V / s)} (the debiasing of 'grf'). It is
 known. The interval is \eqn{\hat\tau \pm z_{1 - (1 - level)/2}
 \sqrt{\widehat{var}}}{tau +- qnorm(1 - (1 - level) / 2) sqrt(var)};
 its coverage is asymptotic and in practice below nominal where
-\eqn{\tau} varies sharply (the forest's bias is not in the variance).
+\eqn{\tau}{tau} varies sharply (the forest's bias is not in the variance).
 }
 
 \section{Average effect and scores}{

@@ -60,8 +60,8 @@ and the inputs before it (\code{w}'s on the rest) less the prediction with
 standard error their standard deviation over \code{sqrt(nsamp)}. Over all the
 inputs the values add up, in expectation, to the person's prediction
 less the mean prediction over \code{x}. In symbols, for sample \eqn{t} with
-order \eqn{\pi_t} and reference row \eqn{w_t}, let \eqn{b_1} take the
-person's values on \eqn{j} and the inputs before it in \eqn{\pi_t}
+order \eqn{\pi_t}{pi_t} and reference row \eqn{w_t}, let \eqn{b_1} take the
+person's values on \eqn{j} and the inputs before it in \eqn{\pi_t}{pi_t}
 and \eqn{w_t}'s elsewhere, and \eqn{b_2} the same with \eqn{j} from
 \eqn{w_t}; then
 \deqn{\hat\phi_j = \frac{1}{M} \sum_{t=1}^M [\hat f(b_1) - \hat

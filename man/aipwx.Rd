@@ -67,11 +67,14 @@ With \eqn{w_i} the weights of \code{\link[=cipw]{cipw()}} (the score kept within
 of 0 and 1), \eqn{m_1}, \eqn{m_0} the predicted outcomes under
 treatment and control:
 \deqn{\psi_{1i} = m_{1i} + d_i w_i (y_i - m_{1i}), \quad
-  \psi_{0i} = m_{0i} + (1 - d_i) w_i (y_i - m_{0i}),}
-the arm means are the means of \eqn{\psi_1} and \eqn{\psi_0} and the
-effect the mean of \eqn{\psi_1 - \psi_0}, the score of \code{\link[=dmlx]{dmlx()}} with
+  \psi_{0i} = m_{0i} + (1 - d_i) w_i (y_i - m_{0i}),}{psi_1i = m_1i + d_i w_i
+(y_i - m_1i), psi_0i = m_0i + (1 - d_i) w_i (y_i - m_0i),}
+the arm means are the means of \eqn{\psi_1}{psi_1} and \eqn{\psi_0}{psi_0}
+and the
+effect the mean of \eqn{\psi_1 - \psi_0}{psi_1 - psi_0}, the score of
+\code{\link[=dmlx]{dmlx()}} with
 \code{model = "aipw"}. Each standard error is the standard deviation of its
-\eqn{\psi} over \eqn{\sqrt n} (the influence function, with the
+\eqn{\psi}{psi} over \eqn{\sqrt n}{sqrt(n)} (the influence function, with the
 \eqn{n - 1} divisor of the 'AIPW' package and of \code{\link[=dmlx]{dmlx()}}); intervals
 are normal. The default \code{trim}, 0.025, is that of \code{\link[=dmlx]{dmlx()}} for
 \code{"aipw"}.

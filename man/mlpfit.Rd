@@ -86,7 +86,8 @@ rows.
 }
 \section{Model}{
 
-Rows \eqn{i = 1, \dots, n} have predictors \eqn{x_i \in R^p}, an
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
+R^p}{x_i in R^p}, an
 outcome \eqn{y_i} (0/1 for two classes: 1 the second class) and a
 weight \eqn{w_i \ge 0}{w_i >= 0}. With \eqn{h} hidden units
 (\code{size}) and \eqn{\sigma(a) = 1 / (1 + e^{-a})}{s(a) = 1 / (1 +

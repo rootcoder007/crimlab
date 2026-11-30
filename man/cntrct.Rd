@@ -71,7 +71,7 @@ A list of class \code{cntrct}: \code{curve}, a data frame (\code{jail}
 \eqn{x}, \code{release}, \code{crime} \eqn{C(x)}, \code{random}, and with \code{grp}
 \code{fjail} \eqn{B(x)}); \code{cmp}, a data frame with a row per other group
 (\code{grp}, \code{n} its weight, \code{rel} \eqn{R_h}, \code{crime} \eqn{C_h}, \code{djail}
-\eqn{\Delta_h}, \code{dcrime} \eqn{C_L - C_h}, \code{cjail}, \code{rcrime},
+\eqn{\Delta_h}{Delta_h}, \code{dcrime} \eqn{C_L - C_h}, \code{cjail}, \code{rcrime},
 \code{xcrime}, \code{jratio}, \code{cratio}, \code{random}, \code{tail}, \code{intail}, and with
 \code{grp} \code{fjail}, \code{fshare}, \code{frule}, \code{fcrime}, \code{xcap}, \code{ccap}); \code{marg},
 a data frame (\code{bin}, \code{grp}, \code{n}, \code{rate}, \code{diff} the reference rate
@@ -96,7 +96,8 @@ groups are given (\code{len}) or formed within cells from \code{dm} and \code{st
 }
 \section{Setting and notation}{
 
-Cases \eqn{i = 1, \dots, n} with weights \eqn{w_i \ge 0}{w_i >= 0}
+Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with weights \eqn{w_i \ge 0}{w_i
+>= 0}
 (1 when \code{w} is \code{NULL}), the decision \eqn{r_i = 1}{r_i = 1} for
 released (\code{rel}), the outcome \eqn{y_i \in \{0, 1\}}{y_i = 0 or 1}
 (failure: a new arrest, a missed court date) seen when \eqn{r_i = 1},
@@ -143,7 +144,7 @@ for \eqn{h}'s outcome rate, and their ratios to what \eqn{h} achieved
 (Table III: a \code{jratio} below 1 or a \code{cratio} above 1 means the rule
 does better than \eqn{h}). Since \eqn{C(R_L) = 0}, \code{xcrime} always
 exists. Misranking (Figure VI): with \eqn{c_h} the priority of the
-block at which the contraction reaches \eqn{\Delta_h} and \eqn{T_h =
+block at which the contraction reaches \eqn{\Delta_h}{Delta_h} and \eqn{T_h =
 \{i : s_i \ge c_h\}}{T_h = (i : s_i >= c_h)}, \code{tail} is the share
 \eqn{N_L^{-1} \sum_{i \in L \cap T_h} w_i}{sum over L and T_h of w_i /
 N_L} of \eqn{L}'s caseload in that top tail of priority, and \code{intail}

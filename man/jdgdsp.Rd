@@ -65,17 +65,21 @@ With \eqn{n_{js}} the cases of judge \eqn{j} in stratum \eqn{s} (the
 cell within which assignment is random; one stratum without
 \code{strata}), \eqn{p_s} the decision rate of the stratum and \eqn{O_j}
 the judge's decisions, the expected decisions under equal treatment
-are \eqn{E_j = \sum_s n_{js} p_s}. The judge's rate \eqn{O_j / n_j}
+are \eqn{E_j = \sum_s n_{js} p_s}{E_j = sum_s n_js p_s}. The judge's rate
+\eqn{O_j / n_j}
 has a Wilson interval; its effect is \eqn{a_j = (O_j - E_j) / n_j},
 the rate less the rate expected from the judge's mix of strata, with
-sampling variance \eqn{v_j = \sum_s n_{js} p_s (1 - p_s) / n_j^2}
+sampling variance \eqn{v_j = \sum_s n_{js} p_s (1 - p_s) / n_j^2}{v_j = sum_s
+n_js p_s (1 - p_s) / n_j^2}
 under equal treatment.
 
 The test of equal treatment within strata is the generalised
 Cochran-Mantel-Haenszel statistic (Landis, Heyman and Koch 1978)
 \eqn{Q = u' V^{-} u} with
 \eqn{u = O - E} and \eqn{V = \sum_s \frac{D_s (n_s - D_s)}{n_s^2 (n_s
-- 1)} (n_s\, \mathrm{diag}(n_{\cdot s}) - n_{\cdot s} n_{\cdot s}')},
+- 1)} (n_s\, \mathrm{diag}(n_{\cdot s}) - n_{\cdot s} n_{\cdot s}')}{V =
+sum_s ((D_s (n_s - D_s)) / (n_s^2 (n_s - 1))) (n_s diag(n_(.s)) - n_(.s)
+n_(.s)')},
 the hypergeometric variance of the judges' decisions given the margins
 of each stratum (\eqn{D_s} its decisions), on as many degrees of
 freedom as the rank of \eqn{V} (the judges less one when the strata
@@ -87,7 +91,8 @@ that passes over a pivot below \eqn{10^{-10}} times the largest
 diagonal element. With \code{nperm}, the decisions are also permuted within
 strata \code{nperm} times, each from a seed of its own drawn from \code{seed}
 by \code{\link[=cunif]{cunif()}} (as \code{\link[=drftcal]{drftcal()}} draws them), and the permutation p-value
-is \eqn{(1 + \#\{Q^* \ge Q\}) / (1 + nperm)}, values within
+is \eqn{(1 + \#\{Q^* \ge Q\}) / (1 + nperm)}{(1 + #{Q^(*) >= Q}) / (1 +
+nperm)}, values within
 \eqn{10^{-9} (1 + Q)} of \eqn{Q} counting as ties: exact in small
 strata, where the chi-square law is poor.
 
@@ -109,13 +114,17 @@ reference), each judge's gap is \eqn{g_j = r_{2j} - r_{1j}}, with
 \eqn{r_{gj}} the share of the \eqn{n_{gj}} cases of group \eqn{g}
 before judge \eqn{j} that got the decision, and its standard error is
 \deqn{s_j = \sqrt{r_{1j} (1 - r_{1j}) / n_{1j} +
-  r_{2j} (1 - r_{2j}) / n_{2j}};}
+  r_{2j} (1 - r_{2j}) / n_{2j}};}{s_j = sqrt(r_1j (1 - r_1j) / n_1j + r_2j (1
+- r_2j) / n_2j);}
 the judges with both groups and \eqn{s_j > 0} give the weighted mean
-gap \eqn{\bar g = \sum w_j g_j / \sum w_j} (\code{pooled}),
+gap \eqn{\bar g = \sum w_j g_j / \sum w_j}{gbar = sum w_j g_j / sum w_j}
+(\code{pooled}),
 \eqn{w_j = 1 / s_j^2}, Cochran's heterogeneity statistic
-\eqn{Q_g = \sum w_j (g_j - \bar g)^2} on their number less one
+\eqn{Q_g = \sum w_j (g_j - \bar g)^2}{Q_g = sum w_j (g_j - gbar)^2} on their
+number less one
 degrees of freedom, and the between-judge variance of the gap
-\eqn{\max(0, (Q_g - df) / (\sum w - \sum w^2 / \sum w))}.
+\eqn{\max(0, (Q_g - df) / (\sum w - \sum w^2 / \sum w))}{max(0, (Q_g - df) /
+(sum w - sum w^2 / sum w))}.
 Gaps that differ across judges, all of whom see the same mix of cases,
 are the evidence of differential treatment that Abrams, Bertrand and
 Mullainathan (2012) look for; the gaps are within judges, not adjusted

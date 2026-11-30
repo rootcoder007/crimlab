@@ -27,7 +27,7 @@ fallacy. See \code{proof("lrpost")}.
 }
 \details{
 By Bayes' rule in odds form, posterior odds are prior odds times the
-ratio, so with \eqn{\pi} the prior and \eqn{\mathrm{LR}}{LR} the ratio,
+ratio, so with \eqn{\pi}{pi} the prior and \eqn{\mathrm{LR}}{LR} the ratio,
 \deqn{P = \frac{\pi\,\mathrm{LR}}{\pi\,\mathrm{LR} + 1 - \pi} =
 \frac{1}{1 + (1 - \pi) / (\pi\,\mathrm{LR})}.}{P = pi LR / (pi LR + 1
 - pi) = 1 / (1 + (1 - pi) / (pi LR)).}

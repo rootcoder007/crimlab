@@ -27,8 +27,11 @@ is what makes the result agree with \code{\link[stats:cor]{stats::cor()}} on tie
 \details{
 With \eqn{r_i} and \eqn{s_i} the midranks of \eqn{x_i} and \eqn{y_i},
 \deqn{\rho = \frac{\sum_i (r_i - \bar r)(s_i - \bar s)}
-  {\sqrt{\sum_i (r_i - \bar r)^2 \sum_i (s_i - \bar s)^2}}}
-(Spearman, 1904); the shortcut \eqn{1 - 6 \sum d_i^2 / (n(n^2 - 1))}
+  {\sqrt{\sum_i (r_i - \bar r)^2 \sum_i (s_i - \bar s)^2}}}{rho = ((sum_i
+(r_i - rbar)(s_i - sbar)) / (sqrt(sum_i (r_i - rbar)^2 sum_i (s_i -
+sbar)^2)))}
+(Spearman, 1904); the shortcut \eqn{1 - 6 \sum d_i^2 / (n(n^2 - 1))}{1 - 6
+sum d_i^2 / (n(n^2 - 1))}
 is not used, so ties are handled correctly. \code{cspr()} gives \code{NaN} for an
 \code{NA} in either vector and for a constant vector. \code{cmidrk()} keeps an
 \code{NA} in place and ranks the rest, as \code{rank(x, na.last = "keep")} does.

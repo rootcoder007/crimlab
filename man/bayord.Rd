@@ -88,17 +88,21 @@ that maximum likelihood would send to infinity.
 The sampler is Hamiltonian Monte Carlo (Neal 2011) on the coefficients
 standardised at the posterior mode: the mode \eqn{m} is found by
 Newton's method as in \code{\link[=acatlg]{acatlg()}} (with the expected information for the
-cumulative family), \eqn{\Sigma} is the inverse of the information plus
-the prior precision there, \eqn{\theta = m + Lz} with
-\eqn{LL' = \Sigma}, and the leapfrog runs in \eqn{z} with the step
-\eqn{\epsilon = \min(1, P^{-1/4})} (\eqn{P} coefficients) times a
+cumulative family), \eqn{\Sigma}{Sigma} is the inverse of the information
+plus
+the prior precision there, \eqn{\theta = m + Lz}{theta = m + Lz} with
+\eqn{LL' = \Sigma}{LL' = Sigma}, and the leapfrog runs in \eqn{z} with the
+step
+\eqn{\epsilon = \min(1, P^{-1/4})}{epsilon = min(1, P^(-1/4))} (\eqn{P}
+coefficients) times a
 uniform factor from 0.8 to 1.2 drawn at each iteration, and
-\eqn{\lceil 1.5 / \epsilon \rceil} steps. Each chain starts at
+\eqn{\lceil 1.5 / \epsilon \rceil}{ceiling(1.5 / epsilon)} steps. Each chain
+starts at
 \eqn{z} drawn from \eqn{N(0, 4I)}, overdispersed about the mode. A
 trajectory that reaches an impossible point (a negative probability of
 the cumulative model) is rejected and counted in \code{div}. Every random
 number comes from \code{\link[=cunif]{cunif()}}: the seed of chain \eqn{c} is
-\eqn{\lfloor 2^{52} u_c \rfloor}, \eqn{u} = \code{cunif(chains, seed)}, and
+\eqn{\lfloor 2^{52} u_c \rfloor}{floor(2^52 u_c)}, \eqn{u} = \code{cunif(chains, seed)}, and
 the normals are the Box-Muller transforms of its uniforms, so a seed
 gives the same draws in every language.
 

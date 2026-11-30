@@ -84,7 +84,7 @@ where \eqn{m} is 2 for a heterozygous \eqn{G_2}{G2} and 1 otherwise,
 the sum runs over the orderings \eqn{(x, y)} of \eqn{G_2}{G2} (one
 for a homozygote: \eqn{x} the allele shared by descent, \eqn{y} the
 other), and \eqn{n_x(ab)} counts \eqn{x} in \eqn{G_1}{G1}. With
-\eqn{\theta = 0} this is the index above. For example
+\eqn{\theta = 0}{theta = 0} this is the index above. For example
 \eqn{G_1 = uv}{G1 = uv}, \eqn{G_2 = uw}{G2 = uw} gives
 \eqn{k_0 + k_1 (1 + 2\theta) / (4 [\theta + (1 - \theta) p_u])}{k0 +
 k1 (1 + 2 theta) / (4 (theta + (1 - theta) p_u))}. The frequency of an

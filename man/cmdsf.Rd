@@ -25,7 +25,8 @@ the squared positive dissimilarities (see Details). The sign
 of each dimension is fixed as described below.
 }
 \details{
-With \eqn{\delta_{ij}} the entries of \code{D} (\eqn{n \times n}{n x n}),
+With \eqn{\delta_{ij}}{delta_ij} the entries of \code{D} (\eqn{n \times n}{n x
+n}),
 \eqn{B = -\tfrac12 H \Delta^{(2)} H}{B = -(1/2) H D^(2) H} as in
 \code{\link[=dblctr]{dblctr()}}, and \eqn{B = \sum_k \lambda_k u_k u_k^\top}{B = sum_k
 lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
@@ -38,13 +39,13 @@ lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
 \delta_{ij}^2}},}{X_ik = sqrt(max(lambda_k, 0)) u_ik (k <= d), fit =
 sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|, stress =
 sqrt(sum (dhat_ij - delta_ij)^2 / sum delta_ij^2) over delta_ij > 0,}
-\eqn{\hat d_{ij}} the Euclidean distances of \eqn{X} and \eqn{d} =
+\eqn{\hat d_{ij}}{d_hat_ij} the Euclidean distances of \eqn{X} and \eqn{d} =
 \code{ndim}. The stress is normalised by the dissimilarities, not by the
 fitted distances as in Kruskal's original stress-1; \code{fit} is 0 when
 every eigenvalue is 0. \code{D} need not be Euclidean: negative eigenvalues
 (a non-Euclidean \code{D}) lower \code{fit}. The sign of each \eqn{u_k} is fixed
 so that its entry of largest absolute value (the first such) is
-positive. If \eqn{\delta} is a Euclidean distance matrix of a
+positive. If \eqn{\delta}{delta} is a Euclidean distance matrix of a
 configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
 rotation and translation and the stress is 0. The coordinates equal
 \code{stats::cmdscale(D, k = ndim)} up to the sign of each column. The

@@ -17,7 +17,8 @@ A named vector: \code{imor}, \code{mclu}, \code{muni}, \code{imst}, \code{chi} a
 (its upper chi-square tail).
 }
 \description{
-Morisita's (1959) index of the counts \eqn{x_1, \dots, x_n} in \eqn{n}
+Morisita's (1959) index of the counts \eqn{x_1, \dots, x_n}{x_1, ..., x_n} in
+\eqn{n}
 equal quadrats,
 \deqn{I = n \, \frac{\sum_i x_i^2 - S}{S^2 - S}, \qquad S = \sum_i
   x_i,}{I = n (sum x_i^2 - S) / (S^2 - S), S = sum x_i,}
@@ -32,7 +33,8 @@ distribution above them, the uniform and clumped indices are
 and the standardised index of Smith-Gill (1975) maps \eqn{I} onto
 \eqn{[-1, 1]} with \eqn{M_u} at \eqn{-0.5} and \eqn{M_c} at
 \eqn{0.5}: \eqn{0.5 + 0.5 (I - M_c) / (n - M_c)} when \eqn{I \ge M_c >
-1}, \eqn{0.5 (I - 1) / (M_c - 1)} when \eqn{M_c > I \ge 1}, \eqn{-0.5
+1}{I >= M_c > 1}, \eqn{0.5 (I - 1) / (M_c - 1)} when \eqn{M_c > I \ge 1}{M_c
+> I >= 1}, \eqn{-0.5
 (I - 1) / (M_u - 1)} when \eqn{1 > I > M_u}, and \eqn{-0.5 + 0.5 (I -
 M_u) / M_u} when \eqn{1 > M_u > I}. \eqn{\chi^2 = I (S - 1) + n -
 S}{chi = I (S - 1) + n - S} has the chi-square distribution on \eqn{n -

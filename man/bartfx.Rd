@@ -87,7 +87,8 @@ for comparison.
 }
 \section{Model and prior}{
 
-Rows \eqn{i = 1, \dots, n} have predictors \eqn{x_i}, an outcome
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i}, an
+outcome
 \eqn{y_i} and a weight \eqn{w_i > 0}. Numeric outcome: \eqn{y_i =
 f(x_i) + \epsilon_i}{y_i = f(x_i) + e_i}, \eqn{\epsilon_i \sim N(0,
 \sigma^2 / w_i)}{e_i ~ N(0, sigma^2 / w_i)}; classes: \eqn{P(y_i = 1)

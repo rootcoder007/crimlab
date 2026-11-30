@@ -61,7 +61,7 @@ of \code{\link[=gtmp]{gtmp()}} at \eqn{\theta}{theta}.
 \code{mp}: the match probability at the sample proportions \eqn{n_{lu} /
 N_l}{n_lu / N_l} (0, and the ratio infinite, for an allele unseen).
 \code{mean} and \code{up}: the mean and the \code{q} quantile (type 7) of
-\eqn{\mathrm{MP}} over \code{nsim} posterior draws; \code{log10lr} is
+\eqn{\mathrm{MP}}{MP} over \code{nsim} posterior draws; \code{log10lr} is
 \eqn{-\log_{10} \mathrm{mp}}{-log10 mp} and \code{log10lo} \eqn{-\log_{10}
 \mathrm{up}}{-log10 up}, the ratio not exceeded with posterior
 probability \code{q}. For \eqn{\theta = 0}{theta = 0} the posterior mean is

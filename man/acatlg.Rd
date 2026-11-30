@@ -37,7 +37,8 @@ An object of class \code{acatlg}, a list laid out as \code{\link[=gologt]{gologt
 The adjacent-category logit compares each level of an ordered outcome
 with the level just below it:
 \deqn{\log\{P(y = j + 1) / P(y = j)\} = a_j + x'b_j, \quad
-  j = 1, \dots, M - 1.}
+  j = 1, \dots, M - 1.}{log{P(y = j + 1) / P(y = j)} = a_j + x'b_j, j = 1,
+..., M - 1.}
 It is the model of \code{\link[=gologt]{gologt()}} with \code{fam = "acat"}, which gives the same
 estimates and standard errors; here it is fitted by Newton's method,
 \code{fit} adds \code{bic}, and the result has class \code{acatlg}. \code{\link[=gologt]{gologt()}} by
@@ -67,7 +68,8 @@ method (the log-likelihood is concave): every intercept starts at the
 log of the ratio of the counts of its two levels and every slope at 0, a
 step is halved until the log-likelihood does not fall (at most 30
 times), and the steps stop when none moves a coefficient by more than
-\eqn{10^{-10} (1 + |\theta|)}. Standard errors come from the inverse of
+\eqn{10^{-10} (1 + |\theta|)}{10^(-10) (1 + |theta|)}. Standard errors come
+from the inverse of
 the information matrix. \code{wald} tests, for each free covariate, that its
 slopes are equal at every threshold, \eqn{W = (Cb)'(CVC')^{-1}(Cb)} on
 \eqn{M - 2} degrees of freedom with \eqn{C} the differences of
@@ -76,7 +78,8 @@ against the model with every slope held equal.
 
 With all slopes free the model is the baseline-category logit
 (\code{nnet::multinom()}) written in other coefficients: the log odds of
-level \eqn{m} against level 1 is \eqn{\sum_{l < m}(a_l + x'b_l)}. A
+level \eqn{m} against level 1 is \eqn{\sum_{l < m}(a_l + x'b_l)}{sum_(l <
+m)(a_l + x'b_l)}. A
 covariate that separates two neighbouring levels has no finite estimate:
 its coefficient runs off with a vast standard error and \code{conv} 0 (the
 steps have not settled within \code{maxit}), or the fit is refused once the

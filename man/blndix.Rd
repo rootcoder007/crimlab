@@ -33,15 +33,18 @@ the main techniques of ICH E9 against bias (1998, sec. 2.3.1).
 control) and one column per guess (treatment, control, don't know).
 With \eqn{P_{gj}} the share of all participants who guessed \eqn{g} in
 arm \eqn{j}, \eqn{P_{g+}} the share who guessed \eqn{g},
-\eqn{Q_j = \sum_g P_{gj}} the share of all participants who are in arm
+\eqn{Q_j = \sum_g P_{gj}}{Q_j = sum_g P_gj} the share of all participants who
+are in arm
 \eqn{j} and gave a guess, \eqn{P_{dk}} the
 share who did not know, and weights \eqn{w_{gj}} of 0 for a correct and
 1/2 for a wrong guess, James, Bloch, Lee, Kraemer and Fuller (1996)
 compare the observed and expected disagreement among those who guessed,
 \deqn{P_o = \sum w_{gj} P_{gj} / (1 - P_{dk}), \quad
   P_e = \sum w_{gj} P_{g+} Q_j / (1 - P_{dk})^2, \quad
-  \kappa = (P_o - P_e) / P_e,}
-and the index is \eqn{BI = (1 + P_{dk} + (1 - P_{dk}) \kappa) / 2}, with
+  \kappa = (P_o - P_e) / P_e,}{P_o = sum w_gj P_gj / (1 - P_dk), P_e = sum
+w_gj P_(g+) Q_j / (1 - P_dk)^2, kappa = (P_o - P_e) / P_e,}
+and the index is \eqn{BI = (1 + P_{dk} + (1 - P_{dk}) \kappa) / 2}{BI = (1 +
+P_dk + (1 - P_dk) kappa) / 2}, with
 the large-sample variance of their paper. It runs from 0 (every guess
 right) through 0.5 (guesses no better than chance) to 1 (no one knows);
 James et al. read a value whose upper confidence limit is below 0.5 as

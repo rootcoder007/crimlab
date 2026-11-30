@@ -30,10 +30,11 @@ no coordinate moves by \code{tol}. The stress is Kruskal's stress-1 of the
 last step. The start is normal from seed 42, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
 \details{
-\strong{Notation.} Dissimilarities \eqn{\delta_{ij}}, \eqn{i < j}, of
+\strong{Notation.} Dissimilarities \eqn{\delta_{ij}}{delta_ij}, \eqn{i < j},
+of
 \eqn{n} objects (only the upper triangle of \code{D} is read); the
 \eqn{P = n(n - 1)/2}{P = n (n - 1) / 2} pairs ordered by increasing
-\eqn{\delta}, ties kept in the order of the pairs (column by column of
+\eqn{\delta}{delta}, ties kept in the order of the pairs (column by column of
 the upper triangle); \eqn{X} the \eqn{n \times d}{n x d} configuration
 and \eqn{d_{ij}(X)} its Euclidean distances.
 
@@ -41,7 +42,7 @@ and \eqn{d_{ij}(X)} its Euclidean distances.
 \code{set.seed(42)}, step \eqn{t} computes the disparities
 \eqn{\hat d = \mathrm{PAVA}(d(X^{(t)}))}{dhat = PAVA(d(X))}, the least
 squares nondecreasing fit to the distances in the order of
-\eqn{\delta} (pool-adjacent-violators, equal weights), and one Guttman
+\eqn{\delta}{delta} (pool-adjacent-violators, equal weights), and one Guttman
 transform towards them with unit weights,
 \deqn{X^{(t+1)} = \frac{1}{n} B(X^{(t)}) X^{(t)}, \quad
 B_{ij} = -\frac{\hat d_{ij}}{d_{ij}(X^{(t)})}\ (i \ne j,\ d_{ij} >
@@ -55,7 +56,8 @@ Kruskal's stress-1 of the distances before the step,
 \deqn{S = \sqrt{\frac{\sum_{i<j} (d_{ij}(X^{(t)}) - \hat
 d_{ij})^2}{\sum_{i<j} d_{ij}(X^{(t)})^2}}.}{S = sqrt(sum (d_ij - dhat_ij)^2
 / sum d_ij^2).}
-The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <} \code{tol} or
+The iteration stops when \eqn{\max |X^{(t+1)} - X^{(t)}| <}{max |X^(t+1) -
+X^(t)| <} \code{tol} or
 after \code{maxit} steps; the configuration returned is \eqn{X^{(t+1)}},
 one step after the one whose stress is reported. \code{conv} is \code{TRUE}
 exactly when the criterion stopped the iteration, also at step \code{maxit}

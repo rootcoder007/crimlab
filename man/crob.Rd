@@ -53,9 +53,11 @@ order statistics \eqn{x_{(j)}} and \eqn{x_{(j+1)}} with \eqn{h = (n -
 1)p + 1}, \eqn{j = \lfloor h \rfloor}{j = floor(h)}:
 \eqn{Q(p) = x_{(j)} + (h - j) (x_{(j+1)} - x_{(j)})} (Hyndman and Fan,
 1996). The MAD is \eqn{c \cdot
-\mathrm{median}_i |x_i - \mathrm{median}(x)|}; the IQR \eqn{Q(0.75) -
-Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}} and
-\eqn{Q(0.75) + k \cdot \mathrm{IQR}} (Tukey, 1977).
+\mathrm{median}_i |x_i - \mathrm{median}(x)|}{c * median_i |x_i -
+median(x)|}; the IQR \eqn{Q(0.75) -
+Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}}{Q(0.25) - k * IQR}
+and
+\eqn{Q(0.75) + k \cdot \mathrm{IQR}}{Q(0.75) + k * IQR} (Tukey, 1977).
 
 Missing values are not removed: an \code{NA} or \code{NaN} anywhere makes every
 result \code{NaN} (where \code{\link[stats:quantile]{stats::quantile()}} stops). An empty \code{x} gives

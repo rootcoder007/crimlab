@@ -75,7 +75,8 @@ by two linear regressions.
 }
 \section{Setting and notation}{
 
-Cases \eqn{i = 1, \dots, n} with outcome \eqn{y_i}, group \eqn{A_i}
+Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i}, group
+\eqn{A_i}
 (\code{a}), mediator \eqn{M_i} (\code{m}) and pre-group covariates \eqn{C_i} (\code{x}),
 each case standing for \eqn{w_i} people (\code{w}: frequency weights, 1 by
 default; \eqn{N = \sum_i w_i}{N = sum w_i}). \eqn{a_0} is the reference
@@ -136,7 +137,7 @@ squares fits of
   \beta_1' d + \beta_2' c,}{E[Y | a, m, c] = th0 + th1'd + th2 m + th3'd m
   + th4'c, E[M | a, c] = b0 + b1'd + b2'c,}
 \eqn{d} the indicators of the non-reference groups. For group \eqn{g}
-with \eqn{\bar c} the weighted mean of \eqn{C} and \eqn{b = \beta_0 +
+with \eqn{\bar c}{cbar} the weighted mean of \eqn{C} and \eqn{b = \beta_0 +
 \beta_2'\bar c}{b = b0 + b2'cbar} (VanderWeele 2015, ch. 2, averaged
 over \eqn{C} at its mean because the formulas are linear in \eqn{c}):
 \deqn{\begin{aligned}
@@ -177,7 +178,7 @@ C_i))(y_i - \mu(a_1, m, C_i))}{1{A_i = a1, M_i = m} / P(a1, m | C_i) (y_i
 C_i) - \mu(a_0, m, C_i) - \mathrm{cde}(m)}{mu(a1, m, C_i) - mu(a0, m,
 C_i) - cde(m)}), and \eqn{\widehat{\mathrm{Var}} = \sum_i w_i \hat\phi_i^2
 / N^2}{Var = sum w_i phi_i^2 / N^2}. For \code{"reg"}, the influence rows of
-the two fits, \eqn{(X'WX)^{-1} x_i w_i e_i}, and of \eqn{\bar c},
+the two fits, \eqn{(X'WX)^{-1} x_i w_i e_i}, and of \eqn{\bar c}{cbar},
 \eqn{w_i (c_i - \bar c) / N}{w_i (c_i - cbar) / N}, are stacked and
 multiplied by the gradient of each effect (HC0: no small-sample factor;
 the two fits' covariance is kept). Intervals \eqn{\hat\theta \pm

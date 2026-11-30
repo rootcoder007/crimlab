@@ -53,7 +53,7 @@ pooled: give one row per group, or one per case (0/1 outcomes with
 For group \eqn{g} write \eqn{x_g} for its events, \eqn{n_g} for its
 exposure (or trials) and \eqn{r_g = x_g / n_g} for its rate (or
 proportion); the reference group is \eqn{0}, \eqn{z} is the normal
-quantile of \code{level} and \eqn{\alpha = 1 - } \code{level}.
+quantile of \code{level} and \eqn{\alpha = 1 - }{alpha = 1 -} \code{level}.
 
 For a rate the approximate interval is
 \eqn{r_g \exp(\mp z / \sqrt{x_g})}{r_g exp(-+ z / sqrt(x_g))} and the

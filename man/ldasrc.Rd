@@ -64,7 +64,8 @@ how far the disparity ranges among models that predict equally well
 }
 \section{Setting and notation}{
 
-Cases \eqn{i = 1, \dots, n} with outcome \eqn{y_i \in \{0, 1\}}{y_i in
+Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i \in \{0,
+1\}}{y_i in
 {0, 1}}, group \eqn{g_i} (base group \eqn{b}), and \eqn{J} candidate
 models with predictions \eqn{p_{ij}} (column \eqn{j} of \code{pred};
 probabilities, or 0/1 decisions), decisions \eqn{\delta_{ij} = 1\{p_{ij}

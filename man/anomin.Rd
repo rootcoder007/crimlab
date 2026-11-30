@@ -40,28 +40,31 @@ must be at most 67108864 (2^26).}
 \item{polarity}{The row of the legislator placed on the positive side
 of each dimension (recycled).}
 
-\item{fixalpha}{Whether to fix \eqn{\alpha = 1}.}
+\item{fixalpha}{Whether to fix \eqn{\alpha = 1}{alpha = 1}.}
 }
 \value{
 A list of class \code{anomin}: \code{ideal} and \code{sd} (kept legislators
 by dimensions), \code{yea} and \code{nay} (outcome locations), \code{alpha},
-\code{interval} (2.5\% and 97.5\% of \eqn{\alpha}), \code{beta}, \code{draws} (\code{X},
+\code{interval} (2.5\% and 97.5\% of \eqn{\alpha}{alpha}), \code{beta}, \code{draws} (\code{X},
 \code{Y}, \code{N} arrays, draws first, and \code{beta}, \code{alpha}), \code{legis} and
 \code{votes} (the kept rows and columns) and \code{ndim}.
 }
 \description{
 Legislator \eqn{i} votes yea on roll call \eqn{j} with probability
-\eqn{\Phi(u_{ij})}, \eqn{u_{ij} = Q_{ij} + \alpha (G_{ij} - Q_{ij})},
+\eqn{\Phi(u_{ij})}{Phi(u_ij)}, \eqn{u_{ij} = Q_{ij} + \alpha (G_{ij} -
+Q_{ij})}{u_ij = Q_ij + alpha (G_ij - Q_ij)},
 where \eqn{Q} is the quadratic and \eqn{G} the Gaussian utility
 difference of the distances to the yea and nay outcomes, with weight
-0.5 (Carroll et al. 2013): \eqn{\alpha = 1} is Gaussian utility,
-\eqn{\alpha = 0} quadratic. \eqn{\beta} has a flat prior on
-\eqn{(0, \infty)}, \eqn{\alpha} on \eqn{[0, 1]}; coordinates carry the
+0.5 (Carroll et al. 2013): \eqn{\alpha = 1}{alpha = 1} is Gaussian utility,
+\eqn{\alpha = 0}{alpha = 0} quadratic. \eqn{\beta}{beta} has a flat prior on
+\eqn{(0, \infty)}{(0, Inf)}, \eqn{\alpha}{alpha} on \eqn{[0, 1]}; coordinates
+carry the
 hierarchical penalty \eqn{-x'Sx/2} with \eqn{S} redrawn each sweep
-from an inverse Wishart. Every coordinate, \eqn{\beta} and
-\eqn{\alpha} are slice sampled (Neal 2003: width 8, at most 3 steps
-out); starts are uniform on \eqn{(-1, 1)}, \eqn{\beta = 10},
-\eqn{\alpha = 0.7}. Each draw is then centred on its legislators and
+from an inverse Wishart. Every coordinate, \eqn{\beta}{beta} and
+\eqn{\alpha}{alpha} are slice sampled (Neal 2003: width 8, at most 3 steps
+out); starts are uniform on \eqn{(-1, 1)}, \eqn{\beta = 10}{beta = 10},
+\eqn{\alpha = 0.7}{alpha = 0.7}. Each draw is then centred on its legislators
+and
 rotated onto the posterior mean, the \code{polarity} legislator positive.
 Roll calls whose minority side is below \code{lop} and legislators with
 fewer than \code{minvotes} votes are dropped first. Draws come from \code{seed},

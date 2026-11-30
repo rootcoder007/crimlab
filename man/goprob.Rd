@@ -45,24 +45,33 @@ probabilities between groups.
 }
 \details{
 A profile is a row of \code{at}: one value for each covariate of the fit.
-With \eqn{\eta_j = a_j + x'b_j} for the thresholds \eqn{j = 1, \dots,
-M - 1} and \eqn{F(t) = 1 / (1 + e^{-t})}: for a cumulative fit
+With \eqn{\eta_j = a_j + x'b_j}{eta_j = a_j + x'b_j} for the thresholds
+\eqn{j = 1, \dots,
+M - 1}{j = 1, ..., M - 1} and \eqn{F(t) = 1 / (1 + e^{-t})}: for a cumulative
+fit
 (\code{\link[=gologt]{gologt()}}, or \code{\link[=bayord]{bayord()}} with \code{fam = "cum"}),
-\eqn{p_1 = 1 - F(\eta_1)}, \eqn{p_m = F(\eta_{m-1}) - F(\eta_m)} and
-\eqn{p_M = F(\eta_{M-1})}; for an adjacent-category fit (\code{\link[=acatlg]{acatlg()}},
+\eqn{p_1 = 1 - F(\eta_1)}{p_1 = 1 - F(eta_1)}, \eqn{p_m = F(\eta_{m-1}) -
+F(\eta_m)}{p_m = F(eta_(m-1)) - F(eta_m)} and
+\eqn{p_M = F(\eta_{M-1})}{p_M = F(eta_(M-1))}; for an adjacent-category fit
+(\code{\link[=acatlg]{acatlg()}},
 \code{\link[=bayord]{bayord()}} with \code{fam = "acat"}),
 \deqn{p_m = \exp(s_m) / \sum_{k=1}^M \exp(s_k), \quad
-  s_m = \sum_{l < m} \eta_l;}
-for \code{\link[=lgtreg]{lgtreg()}}, \eqn{p = F(\eta_1)} for the level \code{"1"} and \eqn{1 - p}
+  s_m = \sum_{l < m} \eta_l;}{p_m = exp(s_m) / sum_(k=1)^M exp(s_k), s_m =
+sum_(l < m) eta_l;}
+for \code{\link[=lgtreg]{lgtreg()}}, \eqn{p = F(\eta_1)}{p = F(eta_1)} for the level \code{"1"} and
+\eqn{1 - p}
 for \code{"0"}.
 
-Standard errors are by the delta method: \eqn{se(p) = \sqrt{g'Vg}}, with
+Standard errors are by the delta method: \eqn{se(p) = \sqrt{g'Vg}}{se(p) =
+sqrt(g'Vg)}, with
 \eqn{g} the gradient of \eqn{p} in the coefficients and \eqn{V} their
-covariance, and the interval \eqn{p \pm z\,se} is kept within 0 and 1.
+covariance, and the interval \eqn{p \pm z\,se}{p +/- z se} is kept within 0
+and 1.
 A difference between a profile \eqn{a} and the reference \eqn{r} is
 \eqn{100 (p_a - p_r)} percentage points, gradient \eqn{100 (g_a - g_r)};
 a ratio \eqn{p_a / p_r} has its interval
-\eqn{\exp(\log(p_a / p_r) \pm z s)}, \eqn{s^2 = h'Vh},
+\eqn{\exp(\log(p_a / p_r) \pm z s)}{exp(log(p_a / p_r) +/- z s)}, \eqn{s^2 =
+h'Vh},
 \eqn{h = g_a / p_a - g_r / p_r}, and \code{se} is \eqn{(p_a / p_r) s}. With
 \code{nsim > 0} the intervals are instead the quantiles (\code{quantile()}'s type
 7) of the quantities computed at \code{nsim} coefficient vectors

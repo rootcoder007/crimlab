@@ -86,7 +86,7 @@ counts that entered it. In symbols, column \eqn{c} is flagged when
   \ \min(n^{ref}_c, n^{cur}_c) \ge n_{min}\Big),}{p_c < alpha or (PSI_c >
   psithr and min(nref_c, ncur_c) >= psiminn),}
 \eqn{p_c} the p-value of its test, \eqn{PSI_c} its population
-stability index (numeric columns only), \eqn{\psi} the \code{psithr} and
+stability index (numeric columns only), \eqn{\psi}{psi} the \code{psithr} and
 \eqn{n_{min}}{psiminn} the \code{psiminn}.
 
 Many columns mean many tests: at \code{alpha} 0.01, one column in a hundred

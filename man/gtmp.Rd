@@ -61,7 +61,7 @@ heterozygote match rarer when both alleles are common. See
 \code{proof("gtmp")}.
 }
 \details{
-With \eqn{p} and \eqn{q} the allele frequencies and \eqn{\theta} the
+With \eqn{p} and \eqn{q} the allele frequencies and \eqn{\theta}{theta} the
 coancestry coefficient, the match probability at a locus is
 \deqn{\frac{[2\theta + (1 - \theta) p]\,[3\theta + (1 - \theta)
 p]}{(1 + \theta)(1 + 2\theta)}}{[2 theta + (1 - theta) p] [3 theta +
@@ -73,7 +73,7 @@ q]}{(1 + \theta)(1 + 2\theta)}}{2 [theta + (1 - theta) p] [theta + (1
 for a heterozygote (Balding and Nichols 1994; National Research Council
 1996, equations 4.10). The profile's match probability is the product
 over loci, which assumes the loci independent. Values of
-\eqn{\theta} from 0.01 to 0.03 are usual for large populations, higher
+\eqn{\theta}{theta} from 0.01 to 0.03 are usual for large populations, higher
 for small or isolated ones.
 
 The match probability is the chance of the profile in an unrelated
@@ -106,7 +106,8 @@ with \eqn{M_{uu}}{M_uu} and \eqn{M_{uv}}{M_uv} the unrelated match
 probabilities above (Weir 2021, sec. 12.2.2.1; checked by derivation
 from the sampling formula). \code{mp} is then the chance that the relative
 has the profile, and \code{log10lr} the weight of the evidence for the
-person against the relative as the source. With \eqn{\theta = 0} and
+person against the relative as the source. With \eqn{\theta = 0}{theta = 0}
+and
 full siblings a homozygote gives \eqn{(1 + p)^2 / 4}, the ratio
 \eqn{4 / (1 + p)^2} of Weir (2021, sec. 12.2.2). \code{rel = c(1, 0, 0)}
 gives the unrelated values. The loci are still multiplied, which
@@ -115,14 +116,14 @@ assumes that the relationship acts independently at each locus.
 
 \section{Inbreeding}{
 
-With \code{f} above 0 (and \eqn{\theta = 0}, no \code{rel}), \code{mp} is the
+With \code{f} above 0 (and \eqn{\theta = 0}{theta = 0}, no \code{rel}), \code{mp} is the
 genotype probability within a population with inbreeding coefficient
 \eqn{f} (also written \eqn{F_{IS}}), Weir (2021, eq. 12.1):
 \deqn{P_{uu} = p^2 + f p (1 - p), \quad P_{uv} = 2 p q (1 - f).}{P_uu
 = p^2 + f p (1 - p), P_uv = 2 p q (1 - f).}
 It is the chance of the genotype in a person of that population, not a
 match probability conditional on the matching person's genotype; the
-combination of \code{f} with \eqn{\theta} or \code{rel} is not provided.
+combination of \code{f} with \eqn{\theta}{theta} or \code{rel} is not provided.
 }
 
 \section{A reference population of subpopulations}{
@@ -144,7 +145,7 @@ is the mixed probability of each locus alone, \eqn{\sum_s w_s
 P_l(s)}{sum_s w_s P_l(s)}, whose product is not \eqn{P}; \code{sub} gives
 \eqn{L_s} and the posterior \eqn{w_s 10^{L_s} / \sum_t w_t
 10^{L_t}}{w_s 10^L_s / sum_t w_t 10^L_t} of each subpopulation given
-the profile. \code{w} is not combined with \eqn{\theta} or \code{rel} here.
+the profile. \code{w} is not combined with \eqn{\theta}{theta} or \code{rel} here.
 }
 
 \examples{

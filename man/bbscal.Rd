@@ -18,20 +18,22 @@ issues and than the scaled respondents).}
 \value{
 A list of class \code{bbscal}: \code{ideal} (respondents by dimensions,
 \code{NA} rows for those not scaled), \code{weights} (issues by dimensions),
-\code{eigen} and \code{singular} (of the fitted \eqn{\Psi W'}), \code{fit}
+\code{eigen} and \code{singular} (of the fitted \eqn{\Psi W'}{Psi W'}), \code{fit}
 (\eqn{1 - SSE/SS}, SS about the grand mean of the observed cells), \code{cmeans}
 (the issue intercepts \eqn{c}) and \code{ndim}.
 }
 \description{
 Recovers respondents' positions from a respondent-by-issue matrix of
 responses by the decomposition of Poole (1998), \eqn{X_0 = \Psi W' +
-J_n c' + E_0} over the observed cells. Each dimension starts from the
+J_n c' + E_0}{X_0 = Psi W' + J_n c' + E_0} over the observed cells. Each
+dimension starts from the
 sign-corrected respondent means (column polarities from the pairwise
 correlations) and is refined by four alternating least-squares sweeps
 on the residuals of the earlier dimensions; up to five joint sweeps
 follow, stopping once the two half-step error sums of squares differ
-by less than 0.01; the fitted \eqn{\Psi W'} is then re-expressed by
-its singular value decomposition, \eqn{\Psi = U D^{1/2}}, \eqn{W = V
+by less than 0.01; the fitted \eqn{\Psi W'}{Psi W'} is then re-expressed by
+its singular value decomposition, \eqn{\Psi = U D^{1/2}}{Psi = U D^(1/2)},
+\eqn{W = V
 D^{1/2}}. Respondents with fewer than \code{minscale} responses are not
 scaled. The sign of each dimension is arbitrary.
 }

@@ -90,7 +90,7 @@ symmetric). The raw and row-standardised weights are
 N(i)} w^0_{ik}}\ (\text{row}), \quad w_{ij} = w^0_{ij}\
 (\text{raw}),}{w0_ij = 1 (alpha = 0) or d_ij^(-alpha) (alpha > 0); w_ij
 = w0_ij / sum_(k in N(i)) w0_ik (row), w_ij = w0_ij (raw),}
-for \eqn{j \in N(i)}{j in N(i)} and 0 otherwise, \eqn{\alpha} =
+for \eqn{j \in N(i)}{j in N(i)} and 0 otherwise, \eqn{\alpha}{alpha} =
 \code{idw}. With row standardisation each unit with neighbours has weights
 summing to 1, so \eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum w_ij} is the
 number of such units. Inverse-distance weights need every neighbour

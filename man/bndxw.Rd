@@ -43,7 +43,8 @@ With \eqn{X_s} the total of the records of source \eqn{s} and
 \deqn{V_t = \sum_{links\ (s,t)} w_{st} X_s, \quad wsum_s = \sum_t
   w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t
   w_st;}
-a source with \eqn{wsum_s \ne 1} loses or double-counts part of its
+a source with \eqn{wsum_s \ne 1}{wsum_s != 1} loses or double-counts part of
+its
 value. Area weights assume the counts are spread evenly over a source,
 which crime rarely is: a crosswalked count is an estimate.
 

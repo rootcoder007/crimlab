@@ -40,7 +40,7 @@ The model and the covariance \eqn{C(h) = c_1 e^{-h/a} + c_0
 \mathbf{1}\{h = 0\}}{C(h) = c1 exp(-h / a) + c0 [h = 0]} are those of
 \code{\link[=bkrig]{bkrig()}} (\eqn{c_0} = \code{nugget}, \eqn{c_1} = \code{sill - nugget}, \eqn{a} =
 \code{range}). For each \eqn{i}, the ordinary kriging weights
-\eqn{\lambda^{(-i)}} of the other \eqn{n - 1} points solve
+\eqn{\lambda^{(-i)}}{lambda^(-i)} of the other \eqn{n - 1} points solve
 \deqn{\begin{pmatrix} \mathbf{C}_{-i} & \mathbf{1} \\ \mathbf{1}^\top
 & 0 \end{pmatrix} \begin{pmatrix} \lambda^{(-i)} \\ m \end{pmatrix} =
 \begin{pmatrix} c_{-i}(s_i) \\ 1 \end{pmatrix},}{[C_-i 1; 1' 0]

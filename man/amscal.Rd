@@ -21,8 +21,10 @@ scale from respondents' placements of them, each respondent allowed
 an own shift and stretch of the scale: \eqn{z_{ij} = a_i + b_i \hat
 z_j + \epsilon_{ij}}{z_ij = a_i + b_i zhat_j + epsilon_ij}. The positions are
 the least-squares solution of Aldrich and McKelvey (1977): with \eqn{X_i =
-[1, z_i]} and \eqn{P_i} the projection onto its columns, \eqn{\hat z} is the
-eigenvector of \eqn{\sum_i (I - P_i)} with the smallest eigenvalue orthogonal
+[1, z_i]} and \eqn{P_i} the projection onto its columns, \eqn{\hat z}{z_hat}
+is the
+eigenvector of \eqn{\sum_i (I - P_i)}{sum_i (I - P_i)} with the smallest
+eigenvalue orthogonal
 to the constant. Respondents with a missing placement, or who place every
 stimulus at the same point, are left out of that sum. The positions
 are standardised to mean 0 and standard deviation 1, the first

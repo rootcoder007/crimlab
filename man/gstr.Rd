@@ -46,7 +46,8 @@ sum_j x_j^2 / m - xbar^2}, let \eqn{G_i} be the total count of the
 and the window). The classic statistic is
 \deqn{z_i = \frac{G_i - W_i \bar x}{s \sqrt{(m W_i - W_i^2) / (m -
   1)}},}{z_i = (G_i - W_i xbar) / (s sqrt((m W_i - W_i^2) / (m - 1))),}
-\code{pz} its two-sided normal p-value. With \eqn{N = \sum_j x_j} and
+\code{pz} its two-sided normal p-value. With \eqn{N = \sum_j x_j}{N = sum_j x_j}
+and
 \eqn{P_i} the neighbourhood's share of the exposure,
 \eqn{ze = (G_i - N P_i) / \sqrt{N P_i (1 - P_i)}}{ze = (G_i - N P_i) /
 sqrt(N P_i (1 - P_i))} and \code{pe} is twice the smaller exact

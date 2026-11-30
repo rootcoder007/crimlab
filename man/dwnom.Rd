@@ -26,7 +26,8 @@ the mean positions of its two sides, and each legislator moves to the
 mean of the outcome locations (midpoint plus or minus half the normal)
 of the sides taken, the cloud shrunk into the unit ball, for \code{maxit}
 sweeps. The log-likelihood and the share classified correctly use the
-probit of the Gaussian utility difference with \eqn{\beta = 15} and
+probit of the Gaussian utility difference with \eqn{\beta = 15}{beta = 15}
+and
 equal dimension weights.
 }
 \examples{

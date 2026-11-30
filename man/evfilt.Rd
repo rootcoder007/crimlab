@@ -46,7 +46,7 @@ lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and
 Griffith 2007). The Moran eigenvectors are the eigenvectors of the
 symmetrised weights \eqn{(W + W^\top) / 2}{(W + W') / 2} orthogonal to
 the constant (computed in the Helmert basis), each with Moran's I
-\eqn{(n / S_0) \lambda_k}{(n / S0) lambda_k}, \eqn{\lambda_k} its
+\eqn{(n / S_0) \lambda_k}{(n / S0) lambda_k}, \eqn{\lambda_k}{lambda_k} its
 eigenvalue and \eqn{S_0} the sum of the weights; the candidates are
 those with Moran's I above \eqn{-1 / (n - 1)} (\code{"positive"},
 the usual choice), below it, or all. Selection by \code{method}: \code{"moran"}

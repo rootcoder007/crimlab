@@ -28,9 +28,11 @@ of the same length.
 }
 \details{
 \code{csdev()} computes \deqn{s = \sqrt{\frac{1}{n - \mathrm{ddof}}
-\sum_{i=1}^n (x_i - \bar x)^2},} so \code{ddof = 1} is the sample standard
+\sum_{i=1}^n (x_i - \bar x)^2},}{s = sqrt((1 / (n - ddof)) sum_(i=1)^n (x_i -
+xbar)^2),} so \code{ddof = 1} is the sample standard
 deviation of \code{\link[stats:sd]{stats::sd()}} and \code{ddof = 0} the population figure.
-\code{cdistm()} computes \eqn{\sqrt{\sum_i (a_i - b_i)^2}}.
+\code{cdistm()} computes \eqn{\sqrt{\sum_i (a_i - b_i)^2}}{sqrt(sum_i (a_i -
+b_i)^2)}.
 
 Missing values propagate: one \code{NA} makes the result \code{NA}. A vector with
 no more than \code{ddof} values has no defined spread and gives \code{NaN}. Two

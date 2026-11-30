@@ -73,7 +73,7 @@ the standard deviation of the increases are reported.
 }
 \details{
 With \eqn{\ell(e) = e^2}{l(e) = e^2} (\code{"se"}) or \eqn{|e|} (\code{"ae"}), the loss
-of predictions \eqn{\hat f} is \eqn{L = n^{-1} \sum_i \ell(y_i - \hat
+of predictions \eqn{\hat f}{f_hat} is \eqn{L = n^{-1} \sum_i \ell(y_i - \hat
 f_i)}{L = mean of l(y_i - f_i)}. With \eqn{L_0} the loss at \code{x} and
 \eqn{L_{jr}} after shuffle \eqn{r} of column \eqn{j}, each repetition
 gives \eqn{L_{jr} - L_0} (or \eqn{L_{jr} / L_0} with \code{ratio}), and

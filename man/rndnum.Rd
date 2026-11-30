@@ -51,21 +51,23 @@ amount is a multiple of \eqn{m} when \eqn{\mathrm{round}(x 10^{dp})}{round(x
 smoothly over many multiples of \eqn{m}, each is one with probability
 \eqn{p_0 = 1 / (m 10^{dp})}, so with \eqn{k} multiples among \eqn{n}
 amounts the p-value is the upper binomial tail
-\eqn{P(K \ge k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}.
+\eqn{P(K \ge k)}{P(K >= k)}, \eqn{K \sim \mathrm{Binomial}(n, p_0)}{K ~
+Binomial(n, p_0)}.
 
 The limit test, with a limit \eqn{L} and a band of width \eqn{w}:
 \eqn{n_b} amounts in \eqn{[L - w, L)} and \eqn{n_a} in
 \eqn{[L, L + w)}. A smooth density gives about as many in each narrow
-band, so the p-value is \eqn{P(B \ge n_b)},
-\eqn{B \sim \mathrm{Binomial}(n_b + n_a, 1/2)} (\code{NA} with both
+band, so the p-value is \eqn{P(B \ge n_b)}{P(B >= n_b)},
+\eqn{B \sim \mathrm{Binomial}(n_b + n_a, 1/2)}{B ~ Binomial(n_b + n_a, 1/2)}
+(\code{NA} with both
 bands empty). The band is \code{w}, a
 tenth of the limit by default (9,000 to 9,999.99 under 10,000): a choice
 of the analyst, not a rule of law; a band too wide holds the slope of
 the density as well. The density test of McCrary (2008), \code{\link[=rddens]{rddens()}}
 with its own binsize and bandwidth on the logarithms of the amounts at
-\eqn{\log L} (amounts spread over orders of magnitude have a smooth
+\eqn{\log L}{log L} (amounts spread over orders of magnitude have a smooth
 density on that scale, and a gap on either), asks the same of the whole
-spread of the amounts: \eqn{\theta}, the log of the density just above
+spread of the amounts: \eqn{\theta}{theta}, the log of the density just above
 the limit less the log just below, is negative when amounts are held
 under it; its p-value is two-sided. It is \code{NA} where the density
 cannot be estimated (fewer than 10 amounts, or a side of the limit with
