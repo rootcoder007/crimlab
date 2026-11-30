@@ -64,9 +64,9 @@
 #' (1) The breaks of each numeric covariate (`cut`, or Sturges's number of
 #' equal-width bins over its range) and `findInterval()`-style binning,
 #' left-closed with the last bin closed. (2) The strata as the distinct
-#' combinations of bins. (3) Strata with both arms kept; weights as
-#' above. (4) The \eqn{L_1}{L1} on the coarsening of `lcut`, unweighted before and
-#' weighted after. No iteration; \eqn{O(n p)}{O(n p)} plus a sort.
+#' combinations of bins. (3) Strata with both arms kept; weights as above. (4)
+#' The \eqn{L_1}{L1} on the coarsening of `lcut`, unweighted before and weighted
+#' after. No iteration; \eqn{O(n p)}{O(n p)} plus a sort.
 #'
 #' Errors: `data` not a data frame, or with fewer than two rows; `d` not
 #' one column of 0 and 1; `x` not columns of `data`, or a numeric one not

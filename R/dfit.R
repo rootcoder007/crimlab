@@ -79,12 +79,13 @@
 #' @param k Whole number or \code{NULL}: the upper order statistics of the
 #'   Hill estimate.
 #' @section Setting and notation:
-#' Values \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (the non-missing ones),
-#' taken as independent draws from one distribution; a family \eqn{F(\cdot;
+#' Values \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (the non-missing ones), taken as
+#' independent draws from one distribution; a family \eqn{F(\cdot;
 #' \vartheta)}{F(.; theta)} with \eqn{p}{p} parameters,
 #' \eqn{\hat\vartheta}{theta_hat} its maximum likelihood estimate,
-#' \eqn{\ell}{loglik} the maximised log-likelihood, \eqn{x_{(i)}}{x_(i)} the order statistics, \eqn{F_n}{Fn}
-#' the empirical distribution function, \eqn{B}{B} = `nboot` resamples.
+#' \eqn{\ell}{loglik} the maximised log-likelihood, \eqn{x_{(i)}}{x_(i)} the
+#' order statistics, \eqn{F_n}{Fn} the empirical distribution function,
+#' \eqn{B}{B} = `nboot` resamples.
 #'
 #' @section Assumptions:
 #' The values are independent and identically distributed; AIC and BIC
