@@ -64,7 +64,7 @@
 #' @param diss `"rms"`, `"abs"` or `"cor"`.
 #' @param method `"cmds"` ([cmdsf()]), `"smacof"` ([smacf()]) or `"nmds"`
 #'   ([nmdsf()]).
-#' @param ndim The dimensions.
+#' @inheritParams vecunf
 #' @param nboot The bootstrap replicates (2 at least).
 #' @param level The confidence level of the regions.
 #' @param seed The seed of the resampling, as [set.seed()] takes it.
@@ -138,7 +138,7 @@ mdsbt <- function(V, diss = "rms", method = "cmds", ndim = 2, nboot = 200,
 #' @param X A list of \eqn{K \ge 2}{K >= 2} numeric matrices of one size
 #'   (points by dimensions, the rows the same points), or an \eqn{n \times m
 #'   \times K}{n by m by K} array.
-#' @param maxit The most sweeps.
+#' @param maxit The most sweeps, for `gproc()`.
 #' @param tol The convergence tolerance on the relative fall of the loss.
 #' @param scale `TRUE` to fit the dilations, `FALSE` for rigid motions
 #'   only.

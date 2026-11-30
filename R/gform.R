@@ -97,9 +97,9 @@
 #' 2147483647.
 #'
 #' @param y The outcome: numbers (0 and 1 for `"binom"`).
-#' @param d The treatment: 0 and 1 (or `FALSE` and `TRUE`).
+#' @param d The treatment: 0 and 1 (or `FALSE` and `TRUE`), for `gform()`.
 #' @param x The covariates: a numeric matrix, data frame or vector, one
-#'   row per unit.
+#'   row per unit, for `gform()`.
 #' @param est `"gform"` (the default) or `"gest"`.
 #' @param fam The outcome model of `"gform"`: `"gauss"` (linear, the
 #'   default) or `"binom"` (logistic).

@@ -1019,7 +1019,7 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' `maxit` not a whole number from 1; `level` outside (0, 1); a fit that
 #' leaves the finite range.
 #'
-#' @param y The counts: whole numbers from 0, not all 0.
+#' @param y The counts: whole numbers from 0, not all 0, for `nbreg()`.
 #' @param x `NULL` (an intercept only) or the covariates: a numeric
 #'   vector, matrix or data frame of numeric columns, one row per count;
 #'   an intercept is always added.

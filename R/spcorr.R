@@ -81,7 +81,7 @@
 #'
 #' @param x,y Coordinates: `x` and `y` vectors, or a two-column matrix or
 #'   data frame in `x` with `y = NULL`; planar, finite.
-#' @param v The values: finite numbers, one per point.
+#' @inheritParams vgemp
 #' @param breaks `NULL` or increasing band limits from 0 (at least two).
 #' @param nb The number of equal bands up to the largest distance when
 #'   `breaks` is `NULL`.
@@ -134,7 +134,7 @@ spcorr <- function(x, y = NULL, v, breaks = NULL, nb = 10, stat = "moran",
 
 #' @rdname spcorr
 #' @param ... Passed to the plotting layer (`xlim`, `ylim`, ...).
-#' @param main,col,pal Title, colours and palette as in [plotm].
+#' @inheritParams plot.lnnidx
 #' @return `plot()`: the drawn data, invisibly.
 #' @export
 plot.spcorr <- function(x, ..., main = NULL, col = NULL, pal = NULL) {

@@ -89,7 +89,7 @@ wavrd <- function(file) {
 
 #' @rdname wavrd
 #' @param x A `"wavrd"` object.
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot).
+#' @inheritParams print.cepnm
 #' @export
 print.wavrd <- function(x, ...) {
   n <- length(x$x)

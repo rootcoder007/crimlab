@@ -51,7 +51,7 @@
 #' slopes (see [lwss()] for local regression).
 #'
 #' @param x The predictors: a numeric vector or matrix, no missing values.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param k `NULL`, or the number of neighbours: one whole number from 1
 #'   to \eqn{n}.
 #' @param span Used when `k` is `NULL`: the share of the rows in each
@@ -59,7 +59,6 @@
 #' @param newx `NULL`, or points at which to smooth: a vector (one
 #'   predictor) or a matrix with the columns of `x`.
 #' @param main,col,pal For `plot()`: title, colour of the smooth, palette.
-#' @param ... Not used.
 #' @return An object of class `knnsm`, a list: `fit`, \eqn{\hat
 #'   f(x_i)}{f_hat(x_i)};
 #'   `nn`, \eqn{|N_k(x_i)|}; `pred`, \eqn{\hat f}{f_hat} at `newx` (or `NULL`);

@@ -54,12 +54,12 @@
 #' model of `erlq()`. Reproduces Shortle et al. (2018) Example 6.2 (Table
 #' 6.2).
 #'
-#' @param lam The arrival rate: one number above 0.
+#' @inheritParams erlcost
 #' @param mu The service rate (1 over the mean service time): one number
 #'   above 0, in the time unit of `lam`.
 #' @param cs2 The squared coefficient of variation of the service time
 #'   (variance times `mu^2`): one number from 0; 1 is exponential service.
-#' @param c The servers: one whole number from 1.
+#' @inheritParams bdq
 #' @param ca2 The squared coefficient of variation of the interarrival
 #'   time: one number from 0; 1 (the default) is Poisson arrivals.
 #' @return A list of class `mgq`: `lam`, `mu`, `c`, `cs2`, `ca2`; `rho`

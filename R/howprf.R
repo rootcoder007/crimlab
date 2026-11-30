@@ -55,7 +55,7 @@
 #'   for Eastern Standard Time).
 #' @param from,to `NULL`, or the start and end of the window: date-times or
 #'   seconds (the end excluded).
-#' @param level The level of the intervals.
+#' @inheritParams cmpreg
 #' @param narm `TRUE` to drop events with a missing time (counted in
 #'   `miss`); `FALSE` (the default) refuses them.
 #' @return A list of class `howprf`: `tab`, a data frame of 168 rows,

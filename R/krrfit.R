@@ -52,7 +52,7 @@
 #'
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()` and `predict()`, a `krrfit` object.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param kern The kernel: `"radial"`, `"anova"` or `"linear"`.
 #' @param sigma `NULL` (\eqn{1/p}), or the kernel's \eqn{\sigma}{sigma}:
 #'   one positive number.
@@ -63,7 +63,6 @@
 #' @param newx `NULL`, or rows at which to predict, with the columns of
 #'   `x`.
 #' @param object A `krrfit` object.
-#' @param ... Not used.
 #' @return An object of class `krrfit`, a list: `fit`, `pred` (at
 #'   `newx`, or `NULL`), `alpha`, `b`, `lambda`, `df`, `rss`, `sigma`
 #'   (\eqn{\sqrt{RSS/(n - df)}}{sqrt(RSS/(n - df))}), `gcv`, `grid` (the GCV

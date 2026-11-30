@@ -50,8 +50,7 @@
 #'   all 0.
 #' @param rt The routing matrix: `length(gam)` square, entries from 0,
 #'   rows summing to at most 1.
-#' @param mu The service rate of one server at each node: numbers above 0.
-#' @param c The servers of each node: whole numbers from 1 (default 1).
+#' @inheritParams jackcl
 #' @return A list of class `jacknw`: `tab`, a data frame with a row per
 #'   node (`node`, `gam`, `lam`, `c`, `mu`, `r`, `rho`, `pw`, `lq`, `l`,
 #'   `wq`, `w`); `l` the mean number in the network; `w` the mean time a

@@ -663,7 +663,7 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' the plot shows the observed paths, not the untreated counterfactual
 #' after adoption.
 #'
-#' @param y The outcome: numbers, one per row.
+#' @param y The outcome: numbers, one per row, for `plotcoh()`.
 #' @param unit,time The unit and the period of each row; `time` numbers.
 #' @param first The period the unit of each row is first treated, `NA` for
 #'   a unit never treated (those are not drawn).

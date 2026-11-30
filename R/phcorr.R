@@ -98,7 +98,7 @@ phcorr <- function(a, b, mthd = c("poc", "ncc")) {
 
 #' @rdname phcorr
 #' @param x A `"phcorr"` object.
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.phcorr <- function(x, ...) {
   cat(sprintf("%s: peak %.4f at a shift of %g rows, %g columns (%d x %d)\n",

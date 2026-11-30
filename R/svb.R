@@ -27,7 +27,7 @@
 #' @param burn The sweeps discarded first; `burn` plus `nsamp` must be at
 #'   most 2147483647.
 #' @param polarity The column of the stimulus placed on the left.
-#' @param seed The seed.
+#' @param seed The seed of the random draws.
 #' @details
 #' \strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n}, stimuli
 #' \eqn{j = 1, \dots, J}{j = 1, ..., J}, placements \eqn{z_{ij}} (`Z`,

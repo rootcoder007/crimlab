@@ -51,18 +51,16 @@
 #'
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()`, an `svrfit` object.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param kern `"radial"`, `"linear"` or `"polynomial"`.
-#' @param cost The bound \eqn{C}: one positive number.
+#' @inheritParams svmfit
 #' @param epsilon The half width of the insensitive tube: one number from
 #'   0.
 #' @param gamma `NULL` (\eqn{1/p}) or one positive number.
 #' @param coef0,degree \eqn{c_0} and \eqn{d} of the polynomial kernel.
-#' @param eps The stopping tolerance: one positive number.
-#' @param maxit The most iterations.
-#' @param newx `NULL`, or rows at which to predict.
+#' @param maxit The most iterations, for `svrfit()`.
+#' @param newx `NULL`, or rows at which to predict, for `svrfit()`.
 #' @param object An `svrfit` object.
-#' @param ... Not used.
 #' @return An object of class `svrfit`, a list: `fit`, `pred` (or
 #'   `NULL`), `coef` (\eqn{\alpha_i - \alpha_i^*}{a_i - a*_i}, one per
 #'   row), `sv` (the rows with a non-zero coefficient), `b`, `obj` (the

@@ -95,8 +95,8 @@ lnnidx <- function(x, y = NULL, seg = NULL, len = NULL, dist = "network") {
 }
 
 #' @rdname lnnidx
-#' @param ... Passed to [ptmap()].
-#' @param main,col,pal Title, colours and palette as in [plotm].
+#' @param ... Passed on to [ptmap()].
+#' @param main,col,pal The title, colours and palette, as for [plotm].
 #' @return `plot()`: what [ptmap()] returns, invisibly.
 #' @export
 plot.lnnidx <- function(x, ..., main = NULL, col = NULL, pal = NULL) {

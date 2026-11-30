@@ -77,7 +77,7 @@ pngrd <- function(file) {
 
 #' @rdname pngrd
 #' @param x A `"pngrd"` object.
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.pngrd <- function(x, ...) {
   ct <- c("grey", "", "RGB to grey", "palette to grey",

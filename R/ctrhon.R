@@ -184,7 +184,7 @@ ctrhon <- function(x, y = NULL, d = NULL, m1 = NULL, m0 = NULL, ps = NULL,
 #' @rdname ctrhon
 #' @param object A result of `ctrhon()`.
 #' @param newx A matrix or data frame with the columns of the fit.
-#' @param ... Not used.
+#' @param ... Not used here.
 #' @export
 predict.ctrhon <- function(object, newx, ...) {
   x <- .pqx("ctrhon", newx, NA, "newx")

@@ -256,7 +256,7 @@ smxsim <- function(n = 10, ndim = 2, p = c(1, 2, Inf), err = 0, nstart = 100,
 #' @param table `"mean"` (mean and sd: Table 1), `"min"` (Tables 3 and 4),
 #'   or `"aov"` (Table 2).
 #' @param digits Digits printed.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @return Invisibly, `x`.
 #' @examples
 #' print(smxsim(n = 6, p = c(1, 2), nstart = 3, smooth = 3), table = "min")
@@ -300,8 +300,8 @@ print.smxcmp <- function(x, ...) {
 #'
 #' @param x A [smxcmp()] or [smxsim()] result.
 #' @param ndim For `smxsim`: the dimensionality drawn.
-#' @param ... Not used.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams adlas
+#' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
 #' @examples
 #' set.seed(2)

@@ -78,7 +78,7 @@ losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
 #'   of the ideal points.
 #' @param clab The labels of the objects (`NULL`: `C1`, `C2`, ...).
 #' @param line Draw the line and segment of the pair.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @param main Title, or `NULL` for the default.
 #' @return Invisibly, `x`.
 #' @examples

@@ -14,7 +14,7 @@
 #' @param tol The convergence tolerance: on the change of \eqn{L}{L} for the
 #'   grid, on the move of the centre for the disc starts (theirs:
 #'   \eqn{10^{-5}}{1e-5} each).
-#' @param maxit The most iterations.
+#' @inheritParams shpfit
 #' @param nstart,rad The disc starts (theirs: 1000 on radius 1).
 #' @param seed The seed of the disc starts.
 #' @details
@@ -78,7 +78,7 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' @param nrep Replications per cell (theirs: 100).
 #' @param tol,maxit The stopping rule (theirs: the centre moves less than
 #'   \eqn{10^{-5}}{1e-5}).
-#' @param seed The seed.
+#' @inheritParams lossim
 #' @details
 #' \strong{Analysis of variance.} For \eqn{y = \log(\mathrm{distance})}{y =
 #' log(distance)} in the balanced \eqn{e \times a \times n}{e x a x n}
@@ -127,9 +127,13 @@ shpsim <- function(n = c(3, 4, 6, 10, 20), err = c(0, 0.05),
 #' @param x A [shpnr()] or [shpsim()] result.
 #' @param err For `shpsim`: the error level drawn.
 #' @param theta,phi Viewing angles, as for [srf3d()].
-#' @param ... Not used.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams adlas
+#' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
+#' @examples
+#' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
+#'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
+#' plot(shpnr(z, step = 4, nstart = 50))
 #' @export
 plot.shpnr <- function(x, theta = 40, phi = 25, ..., main = NULL) {
   .pck(x, "shpnr", c("x", "y", "znr", "zmaj", "pts"))

@@ -77,7 +77,7 @@
 #' examples standardise them first), and as
 #' `GWmodel::gwr.multiscale()` with adaptive bisquare kernels.
 #'
-#' @param y The response: finite numbers.
+#' @inheritParams splfit
 #' @param x The covariates: a numeric matrix or data frame, one row per
 #'   value of `y`.
 #' @param u,v The planar coordinates of the observations.
@@ -137,10 +137,10 @@ mgwreg <- function(y, x, u, v, cons = TRUE, bw = NULL, nmin = 10,
 }
 
 #' @rdname mgwreg
-#' @param ... Passed to [ptmap()].
+#' @inheritParams plot.lnnidx
 #' @param which The covariate whose local coefficients are drawn: a name
 #'   or number.
-#' @param main,pal Title and palette as in [plotm].
+#' @inheritParams plot.grvty
 #' @return `plot()`: what [ptmap()] returns, invisibly.
 #' @export
 plot.mgwreg <- function(x, ..., which = ncol(x$coef), main = NULL,
