@@ -3,8 +3,8 @@
 #' Asks whether an officer stops more people of a group (or searches,
 #' arrests, uses force more often) than other officers do in the same
 #' circumstances. Officers work different places and hours, so each
-#' officer's stops are compared not with all other stops but with the
-#' other officers' stops weighted to look like this officer's: the
+#' officer's stops are compared with the other officers' stops,
+#' weighted to look like this officer's: the
 #' propensity `e(x)` that a stop with circumstances `x` (place, hour, day,
 #' reason) is this officer's comes from a logistic regression on `x`
 #' (over all stops), and each other officer's stop gets the weight `e /
@@ -80,10 +80,9 @@
 #' (circumstances that separate this officer's stops from all others), is
 #' not tested (`NA`).
 #'
-#' A flag is a screen that says where to look, never a finding of bias by
-#' an officer: assignments, partners, calls dispatched and other
-#' circumstances outside `x` can produce it, and it should lead to a
-#' review of the stops, not to a conclusion.
+#' A flag says where to look. Assignments, partners, calls dispatched and
+#' other circumstances outside `x` can produce it, so it calls for a
+#' review of the stops before any conclusion about bias by the officer.
 #'
 #' @section Setting and notation:
 #' Stops \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i \in
@@ -112,8 +111,8 @@
 #'   from 1. Default `20`.
 #' @param fdr The false discovery rate at which an officer is flagged: one
 #'   number strictly between 0 and 1. Default `0.05`.
-#' @param dr `TRUE` for the doubly robust benchmark, `FALSE` for the
-#'   propensity weights alone.
+#' @param dr `TRUE` for the doubly robust benchmark, `FALSE` (the
+#'   default) for the propensity weights alone.
 #' @param local `TRUE` to estimate the local false discovery rate and flag
 #'   by it.
 #' @return An object of class `ibench`, a list: `tab`, one row per officer
