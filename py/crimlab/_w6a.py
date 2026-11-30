@@ -283,3 +283,27 @@ def ediv(x: Any, sig: float = 0.05, nperm: int = 199, minseg: int = 30, alpha: f
     (Matteson and James 2014).
     """
     return jcall("ediv", x=x, sig=sig, nperm=nperm, minseg=minseg, alpha=alpha, seed=seed)
+
+
+def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str = "aicc",
+           h: int = 10, level: float = 0.95, nsim: int = 1000, seed: Any = None) -> Any:
+    r"""Exponential smoothing state-space models (ETS) with automatic
+    selection by information criterion.
+
+    The arguments and the result are those of R's ``etsfit()``; outside R
+    ``seed`` is needed. The result has ``model``, ``par``, ``init``,
+    ``fit``, ``res``, ``sigma2``, ``loglik``, ``aic``, ``aicc``, ``bic``,
+    ``k``, ``tab`` (every candidate) and ``fc`` (``h``, ``mean``, ``lo``,
+    ``hi``).
+
+    Notes
+    -----
+    Innovations form (Hyndman et al. 2008, Table 2.3): :math:`\mu_t` from
+    :math:`B=\ell_{t-1}+\phi b_{t-1}` and :math:`S=s_{t-m}`;
+    :math:`\varepsilon_t=y_t-\mu_t` or :math:`(y_t-\mu_t)/\mu_t`;
+    :math:`-2\ell=n\log(2\pi\hat\sigma^2)+n+2\sum\log|r_t|`; AICc
+    selection as Hyndman and Khandakar (2008); intervals from simulated
+    paths.
+    """
+    return jcall("etsfit", y=y, per=per, model=model, damped=damped, ic=ic, h=h, level=level,
+                 nsim=nsim, seed=seed)

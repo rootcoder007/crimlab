@@ -1153,4 +1153,465 @@ bool ediv(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- etsfit
+
+inline double lmean(const std::vector<double> &x) {
+  long double s = 0;
+  for (double e : x) s += e;
+  return static_cast<double>(s / static_cast<long double>(x.size()));
+}
+
+// Nelder-Mead of hwfc's .nmin(): unit steps from z0, deterministic.
+template <class F> inline std::vector<double> nmin(F f, std::vector<double> z0, bool &conv, double tol = 1e-10,
+                                                    std::size_t maxf = 2000) {
+  const std::size_t k = z0.size();
+  std::vector<std::vector<double>> sx(k + 1, z0);
+  for (std::size_t i = 0; i < k; ++i) sx[i + 1][i] += 1;
+  std::vector<double> fv(k + 1);
+  for (std::size_t i = 0; i <= k; ++i) fv[i] = f(sx[i]);
+  std::size_t ne = k + 1;
+  for (;;) {
+    std::vector<std::size_t> o(k + 1);
+    for (std::size_t i = 0; i <= k; ++i) o[i] = i;
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return fv[a] < fv[b]; });
+    std::vector<std::vector<double>> s2(k + 1);
+    std::vector<double> f2(k + 1);
+    for (std::size_t i = 0; i <= k; ++i) {
+      s2[i] = sx[o[i]];
+      f2[i] = fv[o[i]];
+    }
+    sx.swap(s2);
+    fv.swap(f2);
+    if (std::fabs(fv[k] - fv[0]) <= tol * (std::fabs(fv[0]) + tol)) {
+      conv = true;
+      return sx[0];
+    }
+    if (ne >= maxf) {
+      conv = false;
+      return sx[0];
+    }
+    std::vector<double> cen(k, 0.0), xr(k), xe(k), xc(k);
+    for (std::size_t j = 0; j < k; ++j) {
+      long double s = 0;
+      for (std::size_t i = 0; i < k; ++i) s += sx[i][j];
+      cen[j] = static_cast<double>(s / k);
+    }
+    for (std::size_t j = 0; j < k; ++j) xr[j] = cen[j] + (cen[j] - sx[k][j]);
+    const double fr = f(xr);
+    ++ne;
+    if (fr < fv[0]) {
+      for (std::size_t j = 0; j < k; ++j) xe[j] = cen[j] + 2 * (cen[j] - sx[k][j]);
+      const double fe = f(xe);
+      ++ne;
+      if (fe < fr) {
+        sx[k] = xe;
+        fv[k] = fe;
+      } else {
+        sx[k] = xr;
+        fv[k] = fr;
+      }
+    } else if (fr < fv[k - 1]) {
+      sx[k] = xr;
+      fv[k] = fr;
+    } else {
+      for (std::size_t j = 0; j < k; ++j) {
+        xc[j] = fr < fv[k] ? cen[j] + 0.5 * (xr[j] - cen[j]) : cen[j] + 0.5 * (sx[k][j] - cen[j]);
+      }
+      const double fc = f(xc);
+      ++ne;
+      if (fc < std::min(fr, fv[k])) {
+        sx[k] = xc;
+        fv[k] = fc;
+      } else {
+        for (std::size_t i = 1; i <= k; ++i) {
+          for (std::size_t j = 0; j < k; ++j) sx[i][j] = sx[0][j] + 0.5 * (sx[i][j] - sx[0][j]);
+          fv[i] = f(sx[i]);
+        }
+        ne += k;
+      }
+    }
+  }
+}
+
+// hwfc's .hwstart(): level, trend and seasonal starts from the first two
+// seasons (centred moving average, mean seasonal deviations).
+inline void hwstart(const std::vector<double> &y, std::size_t f, bool mult, double &l, double &b,
+                    std::vector<double> &fig) {
+  const std::vector<double> x(y.begin(), y.begin() + static_cast<std::ptrdiff_t>(2 * f));
+  std::vector<double> w;
+  if (f % 2 == 0) {
+    w.push_back(0.5 / static_cast<double>(f));
+    for (std::size_t i = 1; i < f; ++i) w.push_back(1.0 / static_cast<double>(f));
+    w.push_back(0.5 / static_cast<double>(f));
+  } else {
+    w.assign(f, 1.0 / static_cast<double>(f));
+  }
+  const std::ptrdiff_t nf = static_cast<std::ptrdiff_t>(w.size()), o = nf / 2, L = static_cast<std::ptrdiff_t>(x.size());
+  std::vector<double> tr(x.size(), NAN), se(x.size(), NAN);
+  for (std::ptrdiff_t i = 0; i < L; ++i) {
+    bool ok = true;
+    long double s = 0;
+    for (std::ptrdiff_t q = 0; q < nf; ++q) {
+      const std::ptrdiff_t j = i + o - q;
+      if (j < 0 || j >= L) {
+        ok = false;
+        break;
+      }
+      s += w[static_cast<std::size_t>(q)] * x[static_cast<std::size_t>(j)];
+    }
+    if (ok) tr[static_cast<std::size_t>(i)] = static_cast<double>(s);
+  }
+  for (std::size_t i = 0; i < x.size(); ++i) se[i] = mult ? x[i] / tr[i] : x[i] - tr[i];
+  fig.assign(f, 0.0);
+  for (std::size_t i = 0; i < f; ++i) {
+    std::vector<double> v;
+    if (!std::isnan(se[i])) v.push_back(se[i]);
+    if (!std::isnan(se[i + f])) v.push_back(se[i + f]);
+    fig[i] = v.empty() ? NAN : lmean(v);
+  }
+  const double mf = lmean(fig);
+  for (double &e : fig) e = mult ? e / mf : e - mf;
+  std::vector<double> d, k;
+  for (double e : tr) {
+    if (!std::isnan(e)) {
+      d.push_back(e);
+      k.push_back(static_cast<double>(d.size()));
+    }
+  }
+  const double md = lmean(d), mk = lmean(k);
+  long double sxy = 0, sxx = 0;
+  for (std::size_t i = 0; i < d.size(); ++i) {
+    sxy += (k[i] - mk) * (d[i] - md);
+    sxx += (k[i] - mk) * (k[i] - mk);
+  }
+  b = static_cast<double>(sxy / sxx);
+  l = md - b * mk;
+}
+
+struct Ets {
+  char e, t, s;
+  bool d;
+  std::size_t m;
+};
+
+struct Run {
+  double m2l = HUGE_VAL, s2 = NAN, l = NAN, b = 0;
+  std::vector<double> fit, res, s;
+};
+
+// The recursion of .etsrun(); p = alpha, beta, gamma, phi.
+inline Run etsrun(const std::vector<double> &y, const Ets &md, const double *p, double l0, double b0,
+                  const std::vector<double> &s0) {
+  Run r;
+  const std::size_t n = y.size();
+  const double a = p[0], bt = p[1], g = p[2], ph = md.t == 'N' ? 0 : p[3];
+  double l = l0, b = md.t == 'N' ? 0 : b0;
+  std::vector<double> sv = s0, fit(n), res(n);
+  long double lr = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const std::size_t j = i % md.m;
+    const double bb = l + ph * b, sm = md.s == 'N' ? 0 : sv[j];
+    const double mu = md.s == 'M' ? bb * sm : bb + sm;
+    const bool mul = md.e == 'M' || md.s == 'M';
+    if (!std::isfinite(mu) || (mul && (mu <= 0 || bb <= 0))) return Run();
+    const double ep = md.e == 'A' ? y[i] - mu : (y[i] - mu) / mu;
+    const double q = md.e == 'A' ? (md.s == 'M' ? 1 / sm : 1) : (md.s == 'A' ? bb + sm : bb);
+    fit[i] = mu;
+    res[i] = ep;
+    if (md.e == 'M') lr += std::log(std::fabs(mu));
+    l = bb + a * q * ep;
+    if (md.t != 'N') b = ph * b + bt * q * ep;
+    if (md.s == 'A') sv[j] = sm + g * (md.e == 'A' ? ep : (bb + sm) * ep);
+    if (md.s == 'M') sv[j] = md.e == 'A' ? sm + g * ep / bb : sm * (1 + g * ep);
+  }
+  long double ss = 0;
+  for (double e : res) ss += e * e;
+  const double dn = static_cast<double>(n);
+  r.s2 = std::max(static_cast<double>(ss / dn), 1e-300);
+  r.m2l = dn * std::log(2 * 3.14159265358979323846 * r.s2) + dn + 2 * static_cast<double>(lr);
+  r.fit = fit;
+  r.res = res;
+  r.l = l;
+  r.b = b;
+  r.s = sv;
+  return r;
+}
+
+struct Fit1 {
+  Ets md;
+  std::string name;
+  double par[4] = {NAN, NAN, NAN, NAN};
+  double l0 = NAN, b0 = NAN, loglik = NAN, aic = HUGE_VAL, aicc = HUGE_VAL, bic = HUGE_VAL, k = 0;
+  bool conv = false;
+  std::vector<double> s0;
+  Run r;
+};
+
+inline double lgs(double v) { return 1 / (1 + std::exp(-v)); }
+inline double qlg(double p) { return std::log(p / (1 - p)); }
+
+// .etsfit1(): one model by maximum likelihood.
+inline Fit1 etsfit1(const std::vector<double> &y, std::size_t m, const Ets &in) {
+  Fit1 o;
+  o.md = in;
+  o.md.m = in.s == 'N' ? 1 : m;
+  const std::size_t n = y.size();
+  const bool tr = in.t != 'N', se = in.s != 'N';
+  double l0, b0;
+  if (se) {
+    hwstart(y, m, in.s == 'M', l0, b0, o.s0);
+  } else {
+    const std::size_t k = std::min<std::size_t>(10, n);
+    std::vector<double> kk(k), yy(y.begin(), y.begin() + static_cast<std::ptrdiff_t>(k));
+    for (std::size_t i = 0; i < k; ++i) kk[i] = static_cast<double>(i + 1);
+    const double mk = lmean(kk), my = lmean(yy);
+    long double sxy = 0, sxx = 0;
+    for (std::size_t i = 0; i < k; ++i) {
+      sxy += (kk[i] - mk) * (yy[i] - my);
+      sxx += (kk[i] - mk) * (kk[i] - mk);
+    }
+    b0 = static_cast<double>(sxy / sxx);
+    l0 = my - b0 * mk;
+    if (!tr) l0 = my;
+    o.s0.assign(1, 0.0);
+  }
+  double mx = 0;
+  for (double e : y) mx = std::max(mx, std::fabs(e));
+  const double sc = mx + 1;
+  auto unp = [&](const std::vector<double> &z, double *p, double &l, double &b) {
+    std::size_t i = 0;
+    p[0] = lgs(z[i]);
+    p[1] = tr ? p[0] * lgs(z[++i]) : NAN;
+    p[2] = se ? (1 - p[0]) * lgs(z[++i]) : NAN;
+    p[3] = in.d ? 0.8 + 0.18 * lgs(z[++i]) : (tr ? 1 : NAN);
+    l = z[++i] * sc;
+    b = tr ? z[i + 1] * sc : 0;
+  };
+  std::vector<double> z0{qlg(0.2)};
+  if (tr) z0.push_back(qlg(0.25));
+  if (se) z0.push_back(qlg(0.1));
+  if (in.d) z0.push_back(0);
+  z0.push_back(l0 / sc);
+  if (tr) z0.push_back(b0 / sc);
+  auto obj = [&](const std::vector<double> &z) {
+    double p[4], l, b;
+    unp(z, p, l, b);
+    return etsrun(y, o.md, p, l, b, o.s0).m2l;
+  };
+  const std::vector<double> z = nmin(obj, z0, o.conv);
+  double l, b;
+  unp(z, o.par, l, b);
+  o.l0 = l;
+  o.b0 = tr ? b : NAN;
+  o.r = etsrun(y, o.md, o.par, l, b, o.s0);
+  const double nz = static_cast<double>(z.size()), dn = static_cast<double>(n);
+  o.k = nz + (se ? static_cast<double>(m) - 1 : 0) + 1;
+  o.name = std::string("ETS(") + in.e + "," + in.t + (in.d ? "d" : "") + "," + in.s + ")";
+  const double m2l = o.r.m2l;
+  o.loglik = -m2l / 2;
+  o.aic = m2l + 2 * o.k;
+  o.aicc = dn - o.k - 1 > 0 ? o.aic + 2 * o.k * (o.k + 1) / (dn - o.k - 1) : HUGE_VAL;
+  o.bic = m2l + o.k * std::log(dn);
+  return o;
+}
+
+// .etsstep(): one step from states (l, b, s) with innovation ep.
+inline double etsstep(const Fit1 &f, double &l, double &b, std::vector<double> &s, std::size_t j, double ep) {
+  const Ets &md = f.md;
+  const double ph = md.t == 'N' ? 0 : f.par[3];
+  const double bb = l + ph * b, sm = md.s == 'N' ? 0 : s[j];
+  const double mu = md.s == 'M' ? bb * sm : bb + sm;
+  const double yv = md.e == 'A' ? mu + ep : mu * (1 + ep);
+  const double q = md.e == 'A' ? (md.s == 'M' ? 1 / sm : 1) : (md.s == 'A' ? bb + sm : bb);
+  l = bb + f.par[0] * q * ep;
+  if (md.t != 'N') b = ph * b + f.par[1] * q * ep;
+  const double g = f.par[2];
+  if (md.s == 'A') s[j] = sm + g * (md.e == 'A' ? ep : (bb + sm) * ep);
+  if (md.s == 'M') s[j] = md.e == 'A' ? sm + g * ep / bb : sm * (1 + g * ep);
+  return yv;
+}
+
+// quantile(type = 7) of the finite values of x at p.
+inline double q7(std::vector<double> x, double p) {
+  x.erase(std::remove_if(x.begin(), x.end(), [](double v) { return std::isnan(v); }), x.end());
+  if (x.empty()) return NAN;
+  std::sort(x.begin(), x.end());
+  const double hh = (static_cast<double>(x.size()) - 1) * p;
+  const std::size_t lo = static_cast<std::size_t>(std::floor(hh));
+  const std::size_t hi = std::min(lo + 1, x.size() - 1);
+  return x[lo] + (hh - static_cast<double>(lo)) * (x[hi] - x[lo]);
+}
+
+// The result of etsfit(): the chosen model, forecasts and simulated
+// intervals (.etsfc), the table of candidates.
+inline bool etsout(Ctx &c, const std::vector<double> &y, const std::vector<Fit1> &fits, std::size_t bi, int ic,
+                   std::size_t h, double level, std::size_t nsim, unsigned int seed, double per, Val &out) {
+  (void)c;
+  const Fit1 &f = fits[bi];
+  const std::size_t n = y.size();
+  std::vector<double> mn(h), lo(h), hi(h), hh(h);
+  {
+    double l = f.r.l, b = f.r.b;
+    std::vector<double> s = f.r.s;
+    for (std::size_t i = 0; i < h; ++i) mn[i] = etsstep(f, l, b, s, (n + i) % f.md.m, 0);
+  }
+  std::vector<double> u(nsim * h);
+  clab_unif(static_cast<double>(seed), sat<int>(nsim * h), u.data());
+  const double sd = std::sqrt(f.r.s2);
+  std::vector<std::vector<double>> sim(h, std::vector<double>(nsim));
+  for (std::size_t k = 0; k < nsim; ++k) {
+    double l = f.r.l, b = f.r.b;
+    std::vector<double> s = f.r.s;
+    for (std::size_t i = 0; i < h; ++i) sim[i][k] = etsstep(f, l, b, s, (n + i) % f.md.m, qnorm(u[k * h + i]) * sd);
+  }
+  const double a = (1 - level) / 2;
+  for (std::size_t i = 0; i < h; ++i) {
+    hh[i] = static_cast<double>(i + 1);
+    lo[i] = q7(sim[i], a);
+    hi[i] = q7(sim[i], 1 - a);
+  }
+  Frame ff, ft;
+  ff.num("h", hh);
+  ff.num("mean", mn);
+  ff.num("lo", lo);
+  ff.num("hi", hi);
+  std::vector<std::string> nm;
+  std::vector<double> ll, aic, aicc, bic;
+  for (const Fit1 &g : fits) {
+    nm.push_back(g.name);
+    ll.push_back(g.loglik);
+    aic.push_back(g.aic);
+    aicc.push_back(g.aicc);
+    bic.push_back(g.bic);
+  }
+  ft.str("model", nm);
+  ft.num("loglik", ll);
+  ft.num("aic", aic);
+  ft.num("aicc", aicc);
+  ft.num("bic", bic);
+  Val par = vobj(), ini = vobj(), last = vobj();
+  const char *pn[] = {"alpha", "beta", "gamma", "phi"};
+  for (int i = 0; i < 4; ++i) put(par, pn[i], numna(f.par[i]));
+  put(ini, "l", vnum(f.l0));
+  put(ini, "b", numna(f.b0));
+  if (f.md.s != 'N') {
+    for (std::size_t i = 0; i < f.s0.size(); ++i) put(ini, ("s" + std::to_string(i + 1)).c_str(), vnum(f.s0[i]));
+  }
+  put(last, "l", vnum(f.r.l));
+  put(last, "b", vnum(f.r.b));
+  put(last, "s", vnums(f.r.s));
+  static const char *icn[] = {"aicc", "aic", "bic"};
+  out = vobj();
+  put(out, "model", vstr(f.name));
+  put(out, "e", vstr(std::string(1, f.md.e)));
+  put(out, "t", vstr(std::string(1, f.md.t)));
+  put(out, "d", vbool(f.md.d));
+  put(out, "s", vstr(std::string(1, f.md.s)));
+  put(out, "m", vnum(static_cast<double>(f.md.m)));
+  put(out, "par", par);
+  put(out, "init", ini);
+  put(out, "fit", vnums(f.r.fit));
+  put(out, "res", vnums(f.r.res));
+  put(out, "sigma2", vnum(f.r.s2));
+  put(out, "loglik", vnum(f.loglik));
+  put(out, "aic", vnum(f.aic));
+  put(out, "aicc", vnum(f.aicc));
+  put(out, "bic", vnum(f.bic));
+  put(out, "k", vnum(f.k));
+  put(out, "conv", vbool(f.conv));
+  put(out, "last", last);
+  put(out, "fc", ff.o);
+  put(out, "tab", ft.o);
+  put(out, "y", vnums(y));
+  put(out, "per", vnum(per));
+  put(out, "level", vnum(level));
+  put(out, "seed", vnum(seed));
+  put(out, "ic", vstr(icn[ic]));
+  return true;
+}
+
+bool etsfit(Ctx &c, Val &out) {
+  Nv yv;
+  CK(vec(c, "y", yv, -HUGE_VAL));
+  const std::vector<double> &y = yv.v;
+  const std::size_t n = y.size();
+  if (n < 4) return ckstop(c, "`y` must have at least 4 values");
+  double per, h, level, nsim;
+  CK(one(c, "per", 1, false, per, 1, false, true));
+  std::string mod = "ZZZ";
+  if (c.has("model")) {
+    const Val &o = c["model"];
+    mod = o.t == Val::STR ? o.s : "";
+  }
+  for (char &ch : mod) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+  const bool okm = mod.size() == 3 && std::strchr("AMZ", mod[0]) && std::strchr("NAZ", mod[1]) &&
+                   std::strchr("NAMZ", mod[2]);
+  if (!okm) {
+    return ckstop(c, "`model` must be three letters: error A, M or Z; trend N, A or Z; season N, A, M or Z");
+  }
+  int dmp = -1;
+  if (c.has("damped")) {
+    bool bd;
+    CK(flag(c, c["damped"], "damped", bd));
+    dmp = bd ? 1 : 0;
+  }
+  int ic = 0;
+  CK(ckarg(c, "ic", {"aicc", "aic", "bic"}, ic));
+  CK(one(c, "h", 10, false, h, 1, false, true));
+  {
+    Nv d;
+    CK(cknumd(c, "level", 0.95, d, -HUGE_VAL, 1, true));
+    level = d[0];
+  }
+  if (level >= 1) return ckstop(c, "`level` must be below 1");
+  CK(one(c, "nsim", 1000, false, nsim, 10, false, true));
+  unsigned int seed;
+  CK(ax::xseed(c, seed));
+  bool pos = true;
+  for (double e : y) pos = pos && e > 0;
+  const std::size_t m = static_cast<std::size_t>(per);
+  const bool cs = m > 1 && n >= 2 * m;
+  std::vector<char> es, ss;
+  if (mod[0] == 'Z') es = {'A', 'M'}; else es = {mod[0]};
+  if (mod[2] == 'Z') {
+    ss = {'N'};
+    if (cs) {
+      ss.push_back('A');
+      ss.push_back('M');
+    }
+  } else if (mod[2] == 'N' || cs) {
+    ss = {mod[2]};
+  }
+  std::vector<std::pair<char, bool>> trs{{'N', false}, {'A', false}, {'A', true}}, tk;
+  for (const auto &t : trs) {
+    if (mod[1] != 'Z' && t.first != mod[1]) continue;
+    if (dmp >= 0 && t.second != (dmp == 1)) continue;
+    tk.push_back(t);
+  }
+  std::vector<Fit1> fits;
+  for (char s : ss) {
+    for (const auto &t : tk) {
+      for (char e : es) {
+        if (e == 'A' && s == 'M') continue;
+        if (!pos && (e == 'M' || s == 'M')) continue;
+        fits.push_back(etsfit1(y, m, Ets{e, t.first, s, t.second, 1}));
+      }
+    }
+  }
+  if (fits.empty()) {
+    return ckstop(c, "no model fits: a multiplicative part needs `y` > 0 and a season needs `per` > 1 and 2 * `per` values");
+  }
+  std::size_t bi = 0;
+  bool anyf = false;
+  for (std::size_t i = 0; i < fits.size(); ++i) {
+    const double v = ic == 0 ? fits[i].aicc : ic == 1 ? fits[i].aic : fits[i].bic;
+    const double bv = ic == 0 ? fits[bi].aicc : ic == 1 ? fits[bi].aic : fits[bi].bic;
+    if (std::isfinite(v)) anyf = true;
+    if (v < bv) bi = i;
+  }
+  if (!anyf) return ckstop(c, "no candidate model could be fitted to `y`");
+  return etsout(c, y, fits, bi, ic, static_cast<std::size_t>(h), level, static_cast<std::size_t>(nsim), seed, per,
+                out);
+}
+
 }  // namespace w6a
