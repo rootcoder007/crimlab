@@ -55,8 +55,8 @@
 #' P(u)} (likewise for the other inequalities); the returned `lower`
 #' and `upper` are the formulas above with these plugged in.
 #'
-#' \strong{Algorithm.} One pass over the people gives \eqn{\hat P} and
-#' \eqn{\hat m}; for each \eqn{t} the sums over \eqn{u < t} and
+#' \strong{Algorithm.} One pass over the people gives \eqn{\hat P}{P} and
+#' \eqn{\hat m}{m}; for each \eqn{t} the sums over \eqn{u < t} and
 #' \eqn{u > t} follow in \eqn{O(K)}, \eqn{O(n + K^2)}{O(n + K^2)} in all.
 #' Nothing is iterated or optimised, and the bounds are not intersected
 #' with the no-assumption bound (under each assumption they already lie

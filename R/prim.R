@@ -97,7 +97,7 @@ ccorr <- function(x, y) {
 #' is refused, and so are `a` and `b` of different lengths; logical input
 #' counts as 0 and 1.
 #'
-#' Notation: \eqn{x_i}, \eqn{a_i}, \eqn{b_i} the values, \eqn{\bar x} the
+#' Notation: \eqn{x_i}, \eqn{a_i}, \eqn{b_i} the values, \eqn{\bar x}{xbar} the
 #' mean of [cmn()]. Algorithm: `csdev()` is the square root of the
 #' two-pass sum of squared deviations (Chan, Golub and LeVeque 1983) over
 #' \eqn{n - \mathrm{ddof}}{n - ddof}; `cdistm()` one pass of squared
@@ -209,7 +209,7 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #' n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
 #' are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
 #'
-#' Notation: \eqn{x_i} the values, \eqn{\bar x} the mean of [cmn()],
+#' Notation: \eqn{x_i} the values, \eqn{\bar x}{xbar} the mean of [cmn()],
 #' \eqn{s = \max_i |x_i - \bar x|}{s = max_i |x_i - xbar|} the scale and
 #' \eqn{z_i = (x_i - \bar x) / s}{z_i = (x_i - xbar) / s}; then
 #' \eqn{m_k = s^k n^{-1} \sum_i z_i^k}{m_k = s^k sum_i z_i^k / n} with the

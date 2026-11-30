@@ -104,7 +104,7 @@
 #' \eqn{r} there (no manipulation, no other rule changing at `cut`); the
 #' fuzzy ratio further needs monotone take-up and exclusion. With
 #' \eqn{X} the weighted design, \eqn{W = \mathrm{diag}\{K(r_i / h)\}}{W =
-#' diag(K(r_i / h))} and \eqn{\hat e_i} the residuals, the `"hc1"`
+#' diag(K(r_i / h))} and \eqn{\hat e_i}{e_i} the residuals, the `"hc1"`
 #' variance is \eqn{c\, [(X^\top W X)^{-1} X^\top W
 #' \mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{c
 #' [(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = G / (G -

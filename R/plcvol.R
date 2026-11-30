@@ -22,7 +22,8 @@
 #' an injective relabelling of the regions and can fall when two regions
 #' are merged.
 #'
-#' \strong{Setting and notation.} Records \eqn{r = 1, \dots, R} of one
+#' \strong{Setting and notation.} Records \eqn{r = 1, \dots, R}{r = 1,
+#' ..., R} of one
 #' person-year, \eqn{A_r} = `ra` and \eqn{B_r} = `rb` compared as text;
 #' \eqn{1(\cdot)}{1(.)} the indicator. Under `ord = "region"` the records
 #' are sorted by \eqn{A_r} (radix order, bytewise, ties in the order
@@ -146,7 +147,8 @@ print.plcvol <- function(x, ...) {
 #' \eqn{\mathrm{anyal} = 1(\max_r \sum_j f_{rj} > 0)}{anyal = 1(some
 #' record has a flag 1)}.
 #'
-#' \strong{Setting and notation.} Records \eqn{r = 1, \dots, R} of one
+#' \strong{Setting and notation.} Records \eqn{r = 1, \dots, R}{r = 1,
+#' ..., R} of one
 #' person-year with flags \eqn{f_{rj} \in \{0, 1\}}{f_rj in {0, 1}}, \eqn{j
 #' = 1, \dots, J}{j = 1, ..., J} (the columns of `flags`), and
 #' \eqn{c_r} the code \eqn{f_{r1} f_{r2} \cdots f_{rJ}}{f_r1 f_r2 ...

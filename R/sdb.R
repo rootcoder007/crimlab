@@ -39,7 +39,7 @@
 #' visits the sites in order and each offender in turn (one uniform for
 #' the burglary, a second for the move, from one xorshift64* stream at
 #' `seed`), then updates every \eqn{B_s} from the old values (a Jacobi
-#' step), and sets \eqn{\rho_s} to the arrivals by moves plus a Poisson
+#' step), and sets \eqn{\rho_s}{rho_s} to the arrivals by moves plus a Poisson
 #' draw; offenders who burgled leave. \eqn{O(n^2 + \text{offenders})}{O(n^2
 #' + offenders)} per step. Assumptions: the model's own (homogeneous
 #' constants, nearest-neighbour moves, a torus without edges).

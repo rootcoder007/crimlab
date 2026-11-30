@@ -54,7 +54,7 @@
 #' permutation) with one xorshift64* stream from `seed`, and the residual
 #' of \eqn{y^*} is that of the shuffled \eqn{y} plus \eqn{\delta \tilde
 #' d}{eff d~}, so one projection serves every effect. Since \eqn{\tilde
-#' d} is fixed, \eqn{\hat\beta_r(\delta) = \hat\beta_r(0) + \delta}{b_r(eff)
+#' d}{d~} is fixed, \eqn{\hat\beta_r(\delta) = \hat\beta_r(0) + \delta}{b_r(eff)
 #' = b_r(0) + eff} and \eqn{V_r} does not depend on \eqn{\delta}{eff}:
 #' `bias`, `sd`, `rmse` and `cover` are the same for every effect up to
 #' rounding, and only `rej` changes. Means and variances by Welford's
