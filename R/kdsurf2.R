@@ -60,7 +60,7 @@
 #' @param h `NULL`, or one or two positive standard deviations of the
 #'   kernel, used for both sets.
 #' @param win `NULL`, or the study rectangle `c(xmin, xmax, ymin, ymax)`.
-#' @param nx,ny The grid's number of columns and rows: whole numbers from 2.
+#' @inheritParams kdsurf
 #' @param op `"ratio"`, `"logratio"`, `"diff"` or `"sum"`.
 #' @param rel `TRUE` to divide each surface by its total weight first.
 #' @param edge `"none"`, `"uniform"` or `"diggle"`, as in [kdsurf()].
@@ -100,8 +100,7 @@ kdsurf2 <- function(x, y = NULL, x2, y2 = NULL, w = NULL, w2 = NULL,
 }
 
 #' @rdname kdsurf2
-#' @param ... Passed to the plotting layer.
-#' @param main,pal Title and palette as in [plotm].
+#' @inheritParams plot.grvty
 #' @return `plot()`: what the surface plot returns, invisibly.
 #' @export
 plot.kdsurf2 <- function(x, ..., main = NULL, pal = NULL) {

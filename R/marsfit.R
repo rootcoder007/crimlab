@@ -54,7 +54,7 @@
 #'
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()`, a `marsfit` object.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param degree The most factors in a term (1: additive).
 #' @param nk `NULL` (\eqn{\min(200, \max(20, 2p)) + 1}{min(200, max(20, 2
 #'   p)) + 1}, as 'earth'), or the most terms of the forward pass, from 3.
@@ -64,7 +64,6 @@
 #' @param penalty `NULL`, or \eqn{d} of the GCV, from 0.
 #' @param newx `NULL`, or rows at which to predict.
 #' @param object A `marsfit` object.
-#' @param ... Not used.
 #' @return An object of class `marsfit`, a list: `coef` (named by the
 #'   terms); `terms`, a data frame of the hinges of the kept terms
 #'   (`term`, `var`, `knot`, `sign`); `fit`; `pred` (or `NULL`); `rss`;

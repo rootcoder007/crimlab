@@ -9,7 +9,7 @@
 #'
 #' @param nind,nobj Individuals and objects (his 1000 and 12).
 #' @param ndim The dimensionality of the nonmetric scaling ([nmdsf()]).
-#' @param expo Passed to [losord()].
+#' @inheritParams losgeo
 #' @param shift,stretch The shift of the individuals' first coordinate
 #'   (1.5) and the stretch factor (2) of his shifted and stretched
 #'   distributions.
@@ -91,7 +91,7 @@ print.lossim <- function(x, digits = 3, ...) {
 #' (dashed), from the core result.
 #'
 #' @param x A [lossim()] result.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @return Invisibly, `x`.
 #' @examples
 #' plot(lossim(nind = 50, nobj = 6))
@@ -254,8 +254,8 @@ print.losjnt <- function(x, digits = 3, ...) {
 #' @param clab The labels of the objects (`NULL`: column names or numbers).
 #' @param glab The labels of the groups (`NULL`: `"*"` for the population,
 #'   then the group labels).
-#' @param ... Not used.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams adlas
+#' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
 #' @examples
 #' set.seed(7)

@@ -88,11 +88,11 @@
 #' number from 1; `alpha` not in (0, 1], `beta`, `gamma` not in \[0, 1\];
 #' `level` outside (0, 1).
 #'
-#' @param y The series: numbers, oldest first.
+#' @inheritParams fcroll
 #' @param per The period of the season (24 for hours in a day, 168 for
 #'   hours in a week, 52 for weeks in a year): one whole number from 2.
 #' @param type `"additive"` (the default) or `"multiplicative"`.
-#' @param h The steps to forecast: one whole number from 1.
+#' @param h The steps to forecast: one whole number from 1, for `hwfc()`.
 #' @param alpha,beta,gamma `NULL` (estimated) or the smoothing parameter
 #'   of the level, trend and season: one number in \[0, 1\] (`alpha` above 0).
 #' @param trend `TRUE` (the default) for a trend term, `FALSE` without.

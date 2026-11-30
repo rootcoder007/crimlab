@@ -84,7 +84,7 @@
 #' @param y `NULL`, or the outcome, one per unit, for the effect on the
 #'   treated.
 #' @param tol The largest imbalance allowed, in standard deviations.
-#' @param maxit The most Newton steps.
+#' @param maxit The most Newton steps, for `ebwt()`.
 #' @return An object of class `ebwt`, a list: `w` (one per unit); `lam`,
 #'   the multipliers named by balance function; `bal`, a data frame
 #'   (`var`, `m1` the treated mean, `m0` the control mean, `m0w` the

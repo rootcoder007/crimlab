@@ -20,18 +20,18 @@
 #' @param nsplit The cut points tried per column at a node, drawn at
 #'   random among its distinct values (0: every distinct value).
 #' @param imp `TRUE` for the permutation importance of each column.
-#' @param newx `NULL`, or rows to forecast, with the columns of `x`.
+#' @inheritParams nbfit
 #' @param seed The seed of the bootstrap samples, the columns and the
 #'   cuts: the core's generator draws them as R's `sample.int()` draws
 #'   after `set.seed(seed)`, so R, the command line and Python grow the
 #'   same forest (R's own stream is not touched).
 #' @param object A `rsfor` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
-#' @param digits Significant digits printed.
-#' @param main,col,pal Title, colours and palette of the plot.
+#' @inheritParams cnfprd
+#' @param main,col,pal Title, colours and palette of the plot, for `rsfor()`.
 #' @param rows For `plot()`: the rows of `newx` (or, without `newx`, of
 #'   `x`, out of bag) whose survival curves are drawn.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @section Splits and leaves:
 #' At a node, for a column \eqn{j} and cut \eqn{c}, the rows with
 #' \eqn{x_j \le c}{x_j <= c} go left. With distinct event times

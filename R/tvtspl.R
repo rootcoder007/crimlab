@@ -50,7 +50,7 @@
 #' @param seed The seed of the draws: one whole number from 0 to
 #'   2147483647.
 #' @param x A `tvtspl` object (for `print()`).
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @return An object of class `tvtspl`, a list: `set`, a factor with
 #'   levels `train`, `eval`, `test`, one value per row; `idx`, a list of
 #'   the row numbers of each set; `count`, the sizes of the three sets;

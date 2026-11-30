@@ -33,7 +33,7 @@
 #' notes travel time to the facility is not modelled).
 #'
 #' @param lam The arrival rate: one number above 0.
-#' @param mu The service rate of one server: one number above 0.
+#' @inheritParams bdq
 #' @param cs The cost of one server per unit time: one number from 0.
 #' @param cw The cost of one customer per unit time: one number from 0.
 #' @param on `"l"` (default: customers present) or `"lq"` (waiting).

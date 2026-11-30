@@ -231,7 +231,7 @@
 #' @param w `NULL` or a case weight from 0 for each row.
 #' @param seed The seed of the bootstrap, a whole number from 0 below
 #'   \eqn{2^{53}}{2^53}; `NULL` draws one from R's generator.
-#' @param level The level of the intervals.
+#' @param level The confidence level of each interval.
 #' @return An object of class `qntreg`, a list: `coef`, one row per `tau`
 #'   and term (`tau`, `term`, `est`, `se`, `z`, `p`, `lo`, `hi`); `fit`,
 #'   one row per `tau` (`tau`, `obj`, `obj0`, `r1`, `iter` the simplex

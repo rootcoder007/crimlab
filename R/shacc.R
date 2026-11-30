@@ -112,7 +112,7 @@ shacc <- function(x, shape = c("hull", "ellipse"), minpx = 4, swear = 0.8,
 }
 
 #' @rdname shacc
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.shacc <- function(x, ...) {
   cat(sprintf(paste0("%d accidental candidates (%d missing, %d excess; ",

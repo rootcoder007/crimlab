@@ -65,7 +65,7 @@
 #' @param x The two predictors: a numeric matrix or data frame with two
 #'   columns, no missing values. For `print()` and `plot()`, a `tpsreg`
 #'   object.
-#' @param y The response: one number per row of `x`.
+#' @inheritParams adlas
 #' @param lambda `NULL`, or the smoothing parameter: one positive number.
 #' @param df `NULL`, or the degrees of freedom to fit, above 3 and below
 #'   \eqn{n} (instead of `lambda`).
@@ -73,7 +73,6 @@
 #'   matrix with two columns.
 #' @param ngrid For `plot()`: the grid points on each axis.
 #' @param main,pal For `plot()`: title and palette.
-#' @param ... Not used.
 #' @return An object of class `tpsreg`, a list: `fit`, \eqn{\hat
 #'   f(t_i)}{f_hat(t_i)};
 #'   `pred` (at `newx`, or `NULL`); `delta` and `a`; `lambda`; `df`;

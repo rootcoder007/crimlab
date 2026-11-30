@@ -37,8 +37,7 @@
 #'
 #' @param x The result.
 #' @param ... Further graphical arguments (print: passed to [print()]).
-#' @param main,col,pal The title, colours and palette, as for the package's
-#'   other plots.
+#' @inheritParams plot.cjpost
 #' @return The plot methods return the drawn data invisibly: a data frame.
 #' @references
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.) (2021).

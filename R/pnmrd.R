@@ -68,7 +68,7 @@ pnmrd <- function(file) {
 
 #' @rdname pnmrd
 #' @param x A `"pnmrd"` object.
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.pnmrd <- function(x, ...) {
   cat(sprintf("Image %d x %d pixels (width x height), %s, maxval %d\n",

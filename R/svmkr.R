@@ -10,7 +10,7 @@
 #'   columns), no missing values.
 #' @param y The classes: a factor, text, logical or numeric values.
 #' @param kernel `"radial"`, `"linear"`, `"polynomial"` or `"sigmoid"`.
-#' @param cost The bound \eqn{C}: one positive number.
+#' @inheritParams svmfit
 #' @param gamma,coef0,degree The kernel's parameters: `gamma` `NULL` for
 #'   \eqn{1/p}, `coef0` a number, `degree` a whole number from 1.
 #' @param eps The tolerance of the optimality conditions.
@@ -20,7 +20,7 @@
 #'   `plot()` is one too).
 #' @param type For `predict()`: `"class"` or `"dec"` (the decision values,
 #'   one column per pair).
-#' @param ... Not used.
+#' @param ... Ignored.
 #' @section Kernels and estimator:
 #' \eqn{K(u, v)} is \eqn{u^\top v}{u'v} (linear), \eqn{(\gamma u^\top v +
 #' c_0)^d}{(gamma u'v + coef0)^degree} (polynomial), \eqn{\exp(-\gamma

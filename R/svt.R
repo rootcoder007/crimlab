@@ -751,7 +751,7 @@ mdsfit <- function(ev) .sv("mdsfit", list(ev = ev))
 #' @param xr Respondent coordinates (respondents by dimensions).
 #' @param xs Stimulus coordinates (stimuli by dimensions).
 #' @param D The respondent-by-stimulus dissimilarities, `NA` for missing.
-#' @param w `NULL` for equal weights, or a matrix of weights like `D`.
+#' @inheritParams udscl
 #' @return A list of class `unfstr` with `stress`.
 #' @references Coombs, C. H. (1964). *A Theory of Data*. Wiley.
 #' @examples
@@ -1736,7 +1736,7 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #' and slopes \eqn{\beta_j}{beta_j}, latent \eqn{y^*_{ij}}{y*_ij}.
 #'
 #' @inheritParams optcls
-#' @param maxit The most iterations.
+#' @param maxit The most iterations, for `irtem()`.
 #' @param tol The convergence threshold.
 #' @param xprior The prior mean and variance of the ideal points.
 #' @param bprior The prior mean and variance of the intercepts and

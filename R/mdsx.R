@@ -243,7 +243,7 @@ asymds <- function(P, model = "gower", ndim = 2, maxit = 300, tol = 1e-6) {
 #' = 4} and \eqn{r = 2} one step gives the roots \eqn{-0.55} and
 #' \eqn{0.997}, and the iteration reaches the true \eqn{c = 1}.
 #'
-#' @param D A symmetric matrix of dissimilarities.
+#' @param D A symmetric matrix of dissimilarities, for `addcst()`.
 #' @param type `"cailliez"` (the smallest Euclidean constant) or `"ma"`
 #'   (Messick-Abelson).
 #' @param ndim With `type = "ma"`, the dimensionality \eqn{r}, from 1 to
