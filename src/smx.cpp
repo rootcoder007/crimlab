@@ -721,14 +721,20 @@ double tauf(const Mat &X, const Mat &D, const Mat &W, const Mat &Ds, double ss, 
 // after a success SMACOF from there gives the next X* when its stress is
 // lower. nt tunnelling steps in all; stops early at zero stress. The
 // result never has a higher stress than the first X*.
-Mat tunnel(const Mat &D, const Mat &W, const Mat &X0, int mi, double eta, double eps, Tun &tn, bool &stop) {
+Mat tunnel(const Mat &D, const Mat &W, const Mat &X0, int mi, double eta, double eps, int up, bool rx, Tun &tn,
+           bool &stop) {
   const int n = X0.r, m = X0.c;
-  Fit f = fit(D, W, X0, 2, Mat(), mi, 1e-8 * eta, eps);
+  Fit f = fit(D, W, X0, 2, Mat(), mi, 1e-8 * eta, eps, 0, up, rx);
   stop = f.stop;
   if (f.stop || f.it < 0) return Mat();
   Mat Xs = f.X, Ds(n, n);
   double ss = rstress(Xs, D, W, 2);
-  const double om = tn.om > 0 ? tn.om : n / 2.0, thr = 1e-9 * eta;
+  // omega for dissimilarities scaled to sum w delta^2 = sum w (i < j)
+  double sw = 0;
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) sw += W(i, j);
+  }
+  const double om = (tn.om > 0 ? tn.om : n / 2.0) * eta / sw, thr = 1e-9 * eta;
   for (int t = 1; t <= tn.nt && ss > 1e-14 * eta; ++t) {
     double h = 0;
     for (double e : Xs.v) h += e * e / static_cast<double>(Xs.v.size());
@@ -763,7 +769,7 @@ Mat tunnel(const Mat &D, const Mat &W, const Mat &X0, int mi, double eta, double
       st *= 2;
     }
     if (!hit) continue;
-    Fit f2 = fit(D, W, Y, 2, Mat(), mi, 1e-8 * eta, eps);
+    Fit f2 = fit(D, W, Y, 2, Mat(), mi, 1e-8 * eta, eps, 0, up, rx);
     stop = f2.stop;
     if (f2.stop) return Mat();
     const double s2 = f2.it < 0 ? HUGE_VAL : rstress(f2.X, D, W, 2);
@@ -809,7 +815,7 @@ double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, 
   Fit f;
   if (k == 2) return kst1(kdesc(D, X0, std::isinf(p) ? 21.0 : p, mi), D, p);
   if (k == 3) {
-    const Mat T = tunnel(D, W, X0, mi, eta, eps, tn, stop);
+    const Mat T = tunnel(D, W, X0, mi, eta, eps, up, rx, tn, stop);
     return stop || T.v.empty() ? -1 : kst1(T, D, 2, &W);
   }
   for (int r = 1; k == 0 && r <= sr; ++r) {

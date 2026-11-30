@@ -90,7 +90,14 @@
 #' majorisation by which Groenen and Heiser (1996) minimise
 #' \eqn{\tau}{tau}; the gradient descent here and the perturbed start of
 #' each tunnelling step are this implementation's choices, and their
-#' Minkowski extension is not implemented.
+#' Minkowski extension is not implemented. The effect of
+#' \eqn{\omega}{omega} depends on the scale of the dissimilarities (the
+#' book gives \eqn{\omega \approx n/2}{omega ~ n/2} without one): here
+#' \eqn{\omega}{omega} is the pole width for dissimilarities scaled to
+#' \eqn{\sum_{i<j} w_{ij}\delta_{ij}^2 = \sum_{i<j} w_{ij}}{sum w
+#' delta^2 = sum w}, that is \eqn{\omega \eta_\delta^2 / \sum_{i<j}
+#' w_{ij}}{omega eta^2 / sum w} enters \eqn{\tau}{tau}, so the method is
+#' invariant to the unit of \eqn{\delta}{delta}.
 #'
 #' \strong{Missing dissimilarities} (`NA` or weight 0): the stress sums
 #' run over the observed pairs, weighted; `"kyst"` and the classical start

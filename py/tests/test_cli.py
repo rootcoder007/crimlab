@@ -20,6 +20,7 @@ MODS = (_j, _cbk, _evt, _fml, _fra, _frb, _jdg2, _lrn, _mdl, _otp, _plc, _pq,
 NATIVE = {"opsreg", "opsdel", "opswr"}
 # the functions of those modules on the bridge
 NJ = 655
+NJ = 645
 
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative
