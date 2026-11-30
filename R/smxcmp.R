@@ -1,0 +1,198 @@
+#' Compare distance smoothing, SMACOF and steepest descent over random starts
+#'
+#' Runs each method from the same `nstart` random starts and reports, per
+#' method, the mean, standard deviation and minimum of Kruskal's stress-1
+#' and how many starts reach the lowest stress found by any method: the
+#' comparison of Groenen, Heiser and Meulman (1999, section 5; their
+#' Tables 1 and 3 and Figures 6-8 have this shape). Computed in the C++
+#' core.
+#'
+#' @param D An \eqn{n \times n}{n x n} matrix of dissimilarities.
+#' @param ndim The dimensionality \eqn{p}{p} of the solution (their
+#'   \eqn{p}{p}).
+#' @param p The Minkowski exponent (their \eqn{q}{q}; `Inf` allowed).
+#' @param nstart The number of random starts (standard normal coordinates).
+#' @param methods Any of `"smooth"` (distance smoothing), `"smacof"` and
+#'   `"kyst"`.
+#' @param smooth The number of smoothing steps \eqn{r_{\max}}{r_max} (20 in
+#'   the paper).
+#' @param maxit The most iterations of each fit (1000 in the paper).
+#' @param seed The seed of the random starts.
+#' @param upd,relax The update of [smacf()] (`"auto"`: their eq. 22 when
+#'   \eqn{n > 50}{n > 50}) and the relaxed update (both used in the paper).
+#' @param btol A start reaches the lowest stress when its stress-1 is
+#'   within `btol` of it.
+#' @details
+#' \strong{Stress reported.} For a solution \eqn{X}{X} with distances
+#' \eqn{d_{ij}}{d_ij} (\eqn{q}{q}-Minkowski), Kruskal's stress-1 at the
+#' optimal dilation \deqn{\sigma = \Big(1 - \frac{(\sum_{i<j} \delta_{ij}
+#' d_{ij})^2}{\sum_{i<j} d_{ij}^2 \sum_{i<j} \delta_{ij}^2}\Big)^{1/2} =
+#' \Big(\frac{\sigma^2(bX)}{\eta_\delta^2}\Big)^{1/2}}{sigma = (1 - (sum
+#' delta d)^2 / (sum d^2 sum delta^2))^(1/2) = (sigma^2(b X) /
+#' eta_delta^2)^(1/2)}
+#' with \eqn{b = \sum \delta d/\sum d^2}{b = sum delta d / sum d^2} (their
+#' p. 238).
+#'
+#' \strong{Methods.} `"smooth"`: \eqn{r_{\max}}{r_max} smoothed fits with
+#' \eqn{\varepsilon_r = \varepsilon_0 (r_{\max} - r + 1)/r_{\max}}{e_r = e0
+#' (r_max - r + 1) / r_max}, each stopped after `maxit` iterations or when
+#' \eqn{\sigma^2_\varepsilon/\eta_\delta^2}{sigma_e^2 / eta^2} changes by
+#' less than \eqn{10^{-6}}{1e-6}, then the unsmoothed fit (as [smacf()]
+#' with `smooth`). `"smacof"`: the majorisation of [smacf()] for the
+#' Minkowski exponent, stopped when \eqn{\sigma^2/\eta_\delta^2}{sigma^2 /
+#' eta^2} changes by less than \eqn{10^{-8}}{1e-8}. `"kyst"`: steepest
+#' descent on \eqn{\sigma^2}{sigma^2} of the line above (the step doubled
+#' after a success, halved until the stress falls), stopped when the ratio
+#' of successive values lies in \eqn{[.999999, 1]}{[.999999, 1]}; for the
+#' dominance metric with \eqn{q = 21}{q = 21}, as the paper ran KYST. This
+#' is a heuristic in the manner of KYST (Kruskal 1964; Kruskal, Young and
+#' Seery 1977), not that program: its numbers are not the paper's.
+#' Tunnelling and other strategies the paper cites are not specified there
+#' and are not done.
+#' @return A list of class `smxcmp`: `methods`, `stress` (`nstart` by
+#'   methods), `mean`, `sd`, `min`, `nbest` (starts within `btol` of
+#'   `best`), `box` (5 by methods: whisker ends, quartiles and median, as
+#'   [graphics::boxplot()] draws them), `best` and `eps0`.
+#' @references
+#' Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+#' optimization in least-squares multidimensional scaling by distance
+#' smoothing. Journal of Classification, 16(2), 225-254.
+#' \doi{10.1007/s003579900055}
+#'
+#' Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a numerical
+#' method. Psychometrika, 29(2), 115-129. \doi{10.1007/BF02289694}
+#' @seealso [smacf()], [smxsim()]
+#' @examples
+#' set.seed(2)
+#' D <- as.matrix(dist(matrix(runif(20), 10)))
+#' r <- smxcmp(D, nstart = 5, smooth = 5)
+#' r$mean
+#' @export
+smxcmp <- function(D, ndim = 2, p = 2, nstart = 100,
+                   methods = c("smooth", "smacof", "kyst"), smooth = 20,
+                   maxit = 1000, seed = 42, upd = "auto", relax = TRUE,
+                   btol = 1e-4) {
+  .sv("smxcmp", list(D = as.matrix(D), ndim = ndim, p = p, nstart = nstart,
+                     methods = methods, smooth = smooth, maxit = maxit,
+                     seed = seed, upd = upd, relax = relax, btol = btol),
+      "list")
+}
+
+#' Simulation design of distance smoothing against SMACOF and descent
+#'
+#' The simulation studies of Groenen, Heiser and Meulman (1999, sections
+#' 5.1 and 5.2): for every number of objects `n`, dimensionality `ndim`,
+#' Minkowski exponent `p` and error level `err` (and `nrep` configurations
+#' each), a configuration is drawn, its (perturbed) distances are scaled by
+#' each method from `nstart` random starts ([smxcmp()]), and the stress-1
+#' values are summarised per cell: the shape of their Tables 1 and 3 and
+#' Figures 6-8. Random numbers come from the package's generator, so the
+#' paper's own random data (not published) are not reproduced and the
+#' numbers differ; the design is theirs.
+#'
+#' @param n,ndim,p,err The design factors: numbers of objects, dimensions,
+#'   Minkowski exponents (their \eqn{q}{q}) and error variances
+#'   \eqn{e}{e} (their 0.15 and 0.30; 0 for error-free data).
+#' @param nstart,methods,smooth,maxit,upd,relax,btol As for [smxcmp()].
+#' @param nrep Configurations per cell (one in the paper).
+#' @param seed The seed of the whole design.
+#' @details
+#' \strong{Error-free data} (`err = 0`, section 5.1): coordinates uniform
+#' on \eqn{[0, 1]}{[0, 1]}, \eqn{\delta_{ij}}{delta_ij} the
+#' \eqn{q}{q}-Minkowski distances, so the global minimum is stress 0; they
+#' used \eqn{n = 10}{n = 10}, \eqn{p = 1, 2, 3}{p = 1, 2, 3}, \eqn{q = 1, 2,
+#' 3, 4, 5, \infty}{q = 1, 2, 3, 4, 5, Inf} and 100 starts.
+#'
+#' \strong{Error-perturbed data} (`err > 0`, section 5.2): points uniform
+#' in the unit ball and \deqn{\delta_{ij} = \Big(\sum_{s=1}^p |x_{is}^{(e)}
+#' - x_{js}^{(e)}|^q\Big)^{1/q},\quad x_{is}^{(e)} = x_{is} +
+#' N(0, e)}{delta_ij = (sum_s |x_is(e) - x_js(e)|^q)^(1/q), x_is(e) = x_is +
+#' N(0, e)} (their eq. 15), a new perturbation for each \eqn{i, j, s}{i, j,
+#' s}; they used \eqn{n = 10, 20}{n = 10, 20}, \eqn{p = 2, 3}{p = 2, 3},
+#' \eqn{q = 1, 2, \infty}{q = 1, 2, Inf}, \eqn{e = .15, .30}{e = .15, .30}.
+#'
+#' Their analysis of variance (Table 2) and the empirical data sets
+#' (Tables 4-6: cola, telecommunication and ethnic-group data, not
+#' printed) are not reproduced.
+#' @return A list of class `smxsim`: `cells` (a data frame: `n`, `ndim`,
+#'   `p`, `err`, `rep`, `method`, `mean`, `sd`, `min`, `nbest`), `box` (5
+#'   by cells: the box-plot statistics of the starts) and `starts` (`cell`,
+#'   the row of `cells`, and `stress`).
+#' @references
+#' Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+#' optimization in least-squares multidimensional scaling by distance
+#' smoothing. Journal of Classification, 16(2), 225-254.
+#' \doi{10.1007/s003579900055}
+#' @seealso [smxcmp()]
+#' @examples
+#' s <- smxsim(n = 6, p = c(1, 2), nstart = 4, smooth = 4)
+#' s$cells
+#' @export
+smxsim <- function(n = 10, ndim = 2, p = c(1, 2, Inf), err = 0, nstart = 100,
+                   nrep = 1, methods = c("smooth", "smacof", "kyst"),
+                   smooth = 20, maxit = 1000, seed = 42, upd = "auto",
+                   relax = TRUE, btol = 1e-4) {
+  r <- .sv("smxsim", list(n = n, ndim = ndim, p = p, err = err,
+                          nstart = nstart, nrep = nrep, methods = methods,
+                          smooth = smooth, maxit = maxit, seed = seed,
+                          upd = upd, relax = relax, btol = btol), "list")
+  r$cells <- as.data.frame(r$cells, stringsAsFactors = FALSE)
+  r$starts <- as.data.frame(r$starts)
+  r
+}
+
+#' @export
+print.smxcmp <- function(x, ...) {
+  print(data.frame(method = x$methods, mean = x$mean, sd = x$sd,
+                   min = x$min, nbest = x$nbest))
+  invisible(x)
+}
+
+#' Plot a comparison of minimisation methods
+#'
+#' Box plots of the stress-1 of the random starts, one box per method
+#' (`smxcmp`), or per Minkowski exponent in one panel per method for one
+#' dimensionality (`smxsim`; the layout of Groenen, Heiser and Meulman
+#' 1999, Figures 6-8), from the box statistics the core computed.
+#'
+#' @param x A [smxcmp()] or [smxsim()] result.
+#' @param ndim For `smxsim`: the dimensionality drawn.
+#' @param ... Not used.
+#' @param main Title, or `NULL` for the default.
+#' @return Invisibly, `x`.
+#' @examples
+#' set.seed(2)
+#' D <- as.matrix(dist(matrix(runif(20), 10)))
+#' plot(smxcmp(D, nstart = 5, smooth = 5))
+#' @export
+plot.smxcmp <- function(x, ..., main = NULL) {
+  .pck(x, "smxcmp", c("box", "methods"))
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  graphics::bxp(list(stats = x$box, n = rep(nrow(x$stress), ncol(x$box)),
+                     names = x$methods), ylab = "Stress",
+                main = .pmain(main, "Stress over random starts"),
+                boxfill = "white")
+  invisible(x)
+}
+
+#' @rdname plot.smxcmp
+#' @export
+plot.smxsim <- function(x, ndim = x$cells$ndim[1], ..., main = NULL) {
+  .pck(x, "smxsim", c("cells", "box"))
+  ce <- x$cells
+  ms <- unique(ce$method)
+  op <- .ppar(mfrow = c(1L, length(ms)))
+  on.exit(graphics::par(op), add = TRUE)
+  yl <- range(x$box[, ce$ndim == ndim])
+  for (m in ms) {
+    i <- which(ce$method == m & ce$ndim == ndim)
+    graphics::bxp(list(stats = x$box[, i, drop = FALSE], n = rep(1, length(i)),
+                       names = ifelse(is.infinite(ce$p[i]), "Inf",
+                                      format(ce$p[i]))),
+                  ylim = yl, ylab = "Stress", xlab = "Minkowski parameter",
+                  main = .pmain(main, sprintf("%s, %d dim", m, ndim)),
+                  boxfill = "white")
+  }
+  invisible(x)
+}

@@ -14,7 +14,8 @@ smxsrf(
   xlim = NULL,
   ylim = NULL,
   ngrid = 41,
-  full = FALSE
+  full = FALSE,
+  root = FALSE
 )
 }
 \arguments{
@@ -39,10 +40,15 @@ the grid's range for the two coordinates of point \code{k}.}
 
 \item{full}{\code{FALSE}: the terms of the pairs with \code{k} (the part of Stress
 that varies, as the paper plots it); \code{TRUE}: all pairs.}
+
+\item{root}{\code{TRUE} for the square root of the sum, \eqn{\sigma}{sigma}
+itself (their Figures 2 and 5 plot \eqn{\sigma(x_{41},
+x_{42})}{sigma(x41, x42)}, whose square is the sum).}
 }
 \value{
 A list of class \code{smxsrf}: \code{x}, \code{y} (the grid), \code{z} (an \code{ngrid}
-by \code{ngrid} by \code{length(eps)} array) and \code{eps}.
+by \code{ngrid} by \code{length(eps)} array) and \code{eps}; the inputs the plot
+needs in the attribute \verb{in}.
 }
 \description{
 The (smoothed) raw Stress of a configuration as a function of the
@@ -62,7 +68,8 @@ x_k2)} is \deqn{\sigma_\varepsilon(x_{k1}, x_{k2}) = \sum_{j \ne k}
 (\delta_{kj} - d_{kj}(X \mid \varepsilon))^2}{sigma_e(x_k1, x_k2) =
 sum_(j != k) (delta_kj - d_kj(X | e))^2}
 (eq. 8 without weights, the terms not involving \eqn{k}{k} dropped),
-over one pair with \code{j}, over all pairs \eqn{i < j}{i < j} with \code{full}.
+over one pair with \code{j}, over all pairs \eqn{i < j}{i < j} with \code{full};
+with \code{root} its square root.
 The paper's example (p. 227): \eqn{n = 4}{n = 4}, \eqn{x_1 = (0, 0)}{x1 =
 (0, 0)}, \eqn{x_2 = (5, 0)}{x2 = (5, 0)}, \eqn{x_3 = (2, -1)}{x3 = (2,
 -1)}, \eqn{\delta_{14} = 5}{delta_14 = 5}, \eqn{\delta_{24} = 3}{delta_24
@@ -77,7 +84,7 @@ X <- rbind(c(0, 0), c(5, 0), c(2, -1), c(3, 1))
 D <- matrix(0, 4, 4)
 D[4, 1:3] <- D[1:3, 4] <- c(5, 3, 2)
 s <- smxsrf(X, D, k = 4, eps = c(2, 5), xlim = c(-2, 8),
-            ylim = c(-4, 4), ngrid = 21)
+            ylim = c(-4, 4), ngrid = 21, root = TRUE)
 plot(s)
 }
 \references{

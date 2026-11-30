@@ -563,6 +563,368 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+// --- smxcmp(), smxsim(): the comparisons of Groenen, Heiser and Meulman --------
+// (1999, section 5): distance smoothing, SMACOF and a steepest-descent
+// method in the manner of KYST from the same random starts.
+
+namespace smx {
+
+double lpn(const std::vector<double> &u, double p);
+
+// Kruskal's stress-1 at the optimal dilation b of X: sqrt(1 - (sum delta
+// d)^2 / (sum d^2 sum delta^2)) over i < j (their sigma, p. 238).
+double kst1(const Mat &X, const Mat &D, double p) {
+  double a = 0, b = 0, c = 0;
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      const double d = mdist(X, i, j, p);
+      a += D(i, j) * d;
+      b += d * d;
+      c += D(i, j) * D(i, j);
+    }
+  }
+  return b > 0 && c > 0 ? std::sqrt(std::max(0.0, 1 - a * a / (b * c))) : 1.0;
+}
+
+// Steepest descent on S(X) = 1 - (sum delta d)^2 / (sum d^2 sum delta^2)
+// with q-Minkowski distances (q = 21 for the dominance metric, as their
+// KYST runs), step doubled after a success and halved until S falls;
+// stops when S_new / S_old lies in [.999999, 1] or after mi steps. A
+// heuristic in the manner of KYST (Kruskal 1964), not the KYST program.
+Mat kdesc(const Mat &D, Mat X, double q, int mi) {
+  const int n = X.r, m = X.c;
+  auto val = [&](const Mat &Y, Mat *G) {
+    double a = 0, b = 0, c = 0;
+    Mat ga(n, m), gb(n, m);
+    for (int j = 1; j < n; ++j) {
+      for (int i = 0; i < j; ++i) {
+        const double d = mdist(Y, i, j, q);
+        a += D(i, j) * d;
+        b += d * d;
+        c += D(i, j) * D(i, j);
+        if (!G || !(d > 0)) continue;
+        for (int s = 0; s < m; ++s) {
+          const double u = Y(i, s) - Y(j, s), au = std::fabs(u);
+          const double dd = (u > 0 ? 1 : u < 0 ? -1 : 0) * std::pow(au / d, q - 1);
+          ga(i, s) += D(i, j) * dd;
+          ga(j, s) -= D(i, j) * dd;
+          gb(i, s) += 2 * d * dd;
+          gb(j, s) -= 2 * d * dd;
+        }
+      }
+    }
+    if (!(b > 0 && c > 0)) return 1.0;
+    if (G) {
+      *G = Mat(n, m);
+      for (std::size_t k = 0; k < G->v.size(); ++k) G->v[k] = -(2 * a * ga.v[k] * b - a * a * gb.v[k]) / (b * b * c);
+    }
+    return 1 - a * a / (b * c);
+  };
+  Mat G;
+  double S = val(X, &G), st = 1e-2;
+  for (int it = 0; it < mi; ++it) {
+    double gn = 0;
+    for (double e : G.v) gn += e * e;
+    if (!(gn > 0)) break;
+    Mat Y = X;
+    double Sn = S;
+    for (int h = 0; h < 60; ++h) {
+      for (std::size_t k = 0; k < Y.v.size(); ++k) Y.v[k] = X.v[k] - st * G.v[k] / std::sqrt(gn);
+      Sn = val(Y, nullptr);
+      if (Sn < S) break;
+      st /= 2;
+    }
+    if (!(Sn < S)) break;
+    const double r = Sn / S;
+    X = Y;
+    S = val(X, &G);
+    st *= 2;
+    if (r >= 0.999999) break;
+  }
+  return X;
+}
+
+}  // namespace smx
+
+namespace smx {
+
+// e0 of section 2 (as smacx()): .6922 sqrt(p) max_i mean_j delta_ij, at
+// most e_max = 2 m^(-1/p) max delta; e_max for p = Inf.
+double e0of(const Mat &D, double p, int nd) {
+  double e0 = 0, sc = 0;
+  for (int i = 0; i < D.r; ++i) {
+    double sd = 0;
+    for (int j = 0; j < D.r; ++j) {
+      sd += i == j ? 0 : D(i, j);
+      sc = std::max(sc, D(i, j));
+    }
+    e0 = std::max(e0, sd / (D.r - 1));
+  }
+  const double em = 2.0 * std::pow(static_cast<double>(nd), std::isinf(p) ? 0.0 : -1.0 / p) * sc;
+  return std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
+}
+
+// One start X0 by method k (0 smoothing, 1 SMACOF, 2 descent): Kruskal's
+// stress-1; their stopping rules (p. 238), the tolerances on sigma^2 /
+// eta_delta^2. -1 when the iteration fails.
+double run1(int k, const Mat &D, const Mat &W, const Mat &X0, double p, int sr, double e0, int mi, int up, bool rx,
+            double eta, double eps, bool &stop) {
+  stop = false;
+  Mat X = X0;
+  Fit f;
+  if (k == 2) return kst1(kdesc(D, X0, std::isinf(p) ? 21.0 : p, mi), D, p);
+  for (int r = 1; k == 0 && r <= sr; ++r) {
+    f = fit(D, W, X, p, Mat(), mi, 1e-6 * eta, eps, e0 * (sr - r + 1) / sr, up, rx);
+    if (f.stop || f.it < 0) {
+      stop = f.stop;
+      return -1;
+    }
+    X = f.X;
+  }
+  f = fit(D, W, X, p, Mat(), mi, (k == 0 ? 1e-6 : 1e-8) * eta, eps, 0, up, rx);
+  stop = f.stop;
+  return f.it < 0 || f.stop ? -1 : kst1(f.X, D, p);
+}
+
+// The methods named in a (a string vector), as 0, 1, 2.
+bool meths(const Node &a, std::vector<int> &k, std::string &err) {
+  const Node *m = a.at("methods");
+  k.clear();
+  for (const std::string &s : m ? m->s : std::vector<std::string>{"smooth", "smacof", "kyst"}) {
+    const int v = s == "smooth" ? 0 : s == "smacof" ? 1 : s == "kyst" ? 2 : -1;
+    if (v < 0 || std::find(k.begin(), k.end(), v) != k.end()) {
+      err = "`methods` must be distinct names among smooth, smacof, kyst.";
+      return false;
+    }
+    k.push_back(v);
+  }
+  if (k.empty()) {
+    err = "`methods` must name one method at least.";
+    return false;
+  }
+  return true;
+}
+
+// Mean, sd (divisor nr - 1), minimum and the count within btol of best.
+void summ(const std::vector<double> &v, double best, double btol, double &mu, double &sd, double &mn, double &nb) {
+  mu = sd = nb = 0;
+  mn = HUGE_VAL;
+  for (double e : v) {
+    mu += e / v.size();
+    mn = std::min(mn, e);
+    nb += e <= best + btol;
+  }
+  for (double e : v) sd += v.size() > 1 ? (e - mu) * (e - mu) / (v.size() - 1) : 0;
+  sd = std::sqrt(sd);
+}
+
+}  // namespace smx
+
+namespace smx {
+
+// The stress-1 of each start (rows) by each method (columns).
+bool cmps(const Mat &D, int nd, double p, int ns, const std::vector<int> &mk, int sr, int mi, int up, bool rx, rng &g,
+          Mat &S, double &e0, std::string &err) {
+  const int n = D.r, nm = static_cast<int>(mk.size());
+  if (!cap(static_cast<double>(n) * n * nd * ns * nm, kutil::maxcell, "points^2 times `ndim`, `nstart` and methods",
+           err)) {
+    return false;
+  }
+  Mat W(n, n, 1.0);
+  double eta = 0, sc = 0;
+  for (int i = 0; i < n; ++i) {
+    W(i, i) = 0;
+    for (int j = i + 1; j < n; ++j) eta += D(i, j) * D(i, j);
+  }
+  for (double e : D.v) sc = std::max(sc, e);
+  const double eps = 1e-10 * std::max(sc, 1e-300);
+  e0 = e0of(D, p, nd);
+  S = Mat(ns, nm);
+  for (int s = 0; s < ns; ++s) {
+    const Mat X0 = rnormm(g, n, nd);
+    for (int k = 0; k < nm; ++k) {
+      bool stop;
+      S(s, k) = run1(mk[z(k)], D, W, X0, p, sr, e0, mi, up, rx, eta, eps, stop);
+      if (stop) return intr(err, 0);
+      if (S(s, k) < 0) {
+        err = "an iteration failed (a singular system).";
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+// The box of v as boxplot() draws it (boxplot.stats()): Tukey's hinges and
+// median (fivenum()) and the whisker ends, the most extreme values within
+// 1.5 times the hinge spread of the hinges.
+void box5(std::vector<double> v, double *b) {
+  std::sort(v.begin(), v.end());
+  const double n = static_cast<double>(v.size()), n4 = std::floor((n + 3) / 2) / 2;
+  const double d[3] = {n4, (n + 1) / 2, n + 1 - n4};
+  for (int k = 0; k < 3; ++k) {
+    b[k + 1] = 0.5 * (v[static_cast<std::size_t>(std::floor(d[k])) - 1] + v[static_cast<std::size_t>(std::ceil(d[k])) - 1]);
+  }
+  const double r = 1.5 * (b[3] - b[1]);
+  b[0] = b[1];
+  b[4] = b[3];
+  for (double e : v) {
+    if (e >= b[1] - r) b[0] = std::min(b[0], e);
+    if (e <= b[3] + r) b[4] = std::max(b[4], e);
+  }
+}
+
+Node mnames(const std::vector<int> &mk) {
+  Node nmz;
+  nmz.k = Node::STR;
+  for (int k : mk) nmz.s.push_back(k == 0 ? "smooth" : k == 1 ? "smacof" : "kyst");
+  return nmz;
+}
+
+}  // namespace smx
+
+// smxcmp(): each method from the same nstart random starts.
+bool k_smxcmp(const Node &a, Node &out, std::string &err) {
+  Mat D;
+  int nd, ns, sr, mi, seed;
+  double p, btol;
+  bool rx;
+  std::string us;
+  std::vector<int> mk;
+  if (!getm(a, "D", D, err) || !smx::square(D, "D", err) || !geti(a, "ndim", nd, err, 1) ||
+      !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "nstart", ns, err, 1) || !smx::meths(a, mk, err) ||
+      !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
+      !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
+      !getd(a, "btol", btol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const int nm = static_cast<int>(mk.size());
+  rng g(seed);
+  Mat S;
+  double e0;
+  if (!smx::cmps(D, nd, p, ns, mk, sr, mi, us == "bound" || (us == "auto" && D.r > 50), rx, g, S, e0, err)) {
+    return false;
+  }
+  double best = HUGE_VAL;
+  for (double e : S.v) best = std::min(best, e);
+  std::vector<double> mu(smx::z(nm)), sd(mu), mn(mu), nb(mu), bx;
+  for (int k = 0; k < nm; ++k) {
+    std::vector<double> v(S.v.begin() + static_cast<std::ptrdiff_t>(k) * ns,
+                          S.v.begin() + static_cast<std::ptrdiff_t>(k + 1) * ns);
+    smx::summ(v, best, btol, mu[smx::z(k)], sd[smx::z(k)], mn[smx::z(k)], nb[smx::z(k)]);
+    double b[5];
+    smx::box5(v, b);
+    bx.insert(bx.end(), b, b + 5);
+  }
+  out.add("methods", smx::mnames(mk));
+  out.add("stress", mnode(S));
+  out.add("mean", vec(mu));
+  out.add("sd", vec(sd));
+  out.add("min", vec(mn));
+  out.add("nbest", ivec(nb));
+  Mat B(5, nm);
+  B.v = bx;
+  out.add("box", mnode(B));
+  out.add("best", num(best));
+  out.add("eps0", num(e0));
+  return true;
+}
+
+// smxsim(): the design of their section 5 over every n, ndim, p and err
+// given, nrep configurations each. err = 0 (5.1): coordinates uniform on
+// [0, 1], delta the true distances; err > 0 (5.2): points uniform in the
+// unit ball, delta_ij = (sum_s |x_is + e_ijs - x_js - f_ijs|^p)^(1/p) with
+// e, f independent N(0, err) for each i, j, s (their eq. 15).
+bool k_smxsim(const Node &a, Node &out, std::string &err) {
+  std::vector<double> nv, dv, pv, ev;
+  int ns, nr, sr, mi, seed;
+  double btol;
+  bool rx;
+  std::string us;
+  std::vector<int> mk;
+  if (!getv(a, "n", nv, err) || !getv(a, "ndim", dv, err) || !getv(a, "p", pv, err) || !getv(a, "err", ev, err) ||
+      !geti(a, "nstart", ns, err, 1) || !geti(a, "nrep", nr, err, 1) || !smx::meths(a, mk, err) ||
+      !geti(a, "smooth", sr, err, 1) || !geti(a, "maxit", mi, err, 1) || !geti(a, "seed", seed, err, -2147483647) ||
+      !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err) || !getb(a, "relax", rx, err) ||
+      !getd(a, "btol", btol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  for (double v : nv) {
+    if (!(v >= 3 && v <= 500 && v == std::floor(v))) { err = "`n` must be whole numbers from 3 to 500."; return false; }
+  }
+  for (double v : dv) {
+    if (!(v >= 1 && v <= 10 && v == std::floor(v))) { err = "`ndim` must be whole numbers from 1 to 10."; return false; }
+  }
+  for (double v : pv) {
+    if (!(v >= 1)) { err = "`p` must be at least 1 (Inf allowed)."; return false; }
+  }
+  for (double v : ev) {
+    if (!(v >= 0 && std::isfinite(v))) { err = "`err` must be finite and >= 0."; return false; }
+  }
+  rng g(seed);
+  const int nm = static_cast<int>(mk.size());
+  std::vector<double> cn, cd, cp, ce, cr, cm, mu, sd, mn, nb, bx, sc, sv;
+  for (double n : nv) for (double nd : dv) for (double p : pv) for (double e : ev) for (int r = 1; r <= nr; ++r) {
+    const int ni = static_cast<int>(n), di = static_cast<int>(nd);
+    Mat X(ni, di), D(ni, ni);
+    for (int i = 0; i < ni; ++i) {
+      double q;
+      do {
+        q = 0;
+        for (int s = 0; s < di; ++s) {
+          X(i, s) = e > 0 ? 2 * g.unif() - 1 : g.unif();
+          q += X(i, s) * X(i, s);
+        }
+      } while (e > 0 && q > 1);
+    }
+    for (int j = 1; j < ni; ++j) {
+      for (int i = 0; i < j; ++i) {
+        std::vector<double> u(smx::z(di));
+        for (int s = 0; s < di; ++s) {
+          u[smx::z(s)] = X(i, s) - X(j, s);
+          if (e > 0) u[smx::z(s)] += std::sqrt(e) * (g.norm() - g.norm());
+        }
+        D(i, j) = D(j, i) = smx::lpn(u, p);
+      }
+    }
+    Mat S;
+    double e0;
+    if (!smx::cmps(D, di, p, ns, mk, sr, mi, us == "bound" || (us == "auto" && ni > 50), rx, g, S, e0, err)) {
+      return false;
+    }
+    double best = HUGE_VAL;
+    for (double v : S.v) best = std::min(best, v);
+    for (int k = 0; k < nm; ++k) {
+      std::vector<double> v(S.v.begin() + static_cast<std::ptrdiff_t>(k) * ns,
+                            S.v.begin() + static_cast<std::ptrdiff_t>(k + 1) * ns);
+      double m1, s1, n1, b1, b[5];
+      smx::summ(v, best, btol, m1, s1, n1, b1);
+      smx::box5(v, b);
+      cn.push_back(n); cd.push_back(nd); cp.push_back(p); ce.push_back(e); cr.push_back(r);
+      cm.push_back(mk[smx::z(k)]);
+      mu.push_back(m1); sd.push_back(s1); mn.push_back(n1); nb.push_back(b1);
+      bx.insert(bx.end(), b, b + 5);
+      for (double x : v) { sc.push_back(static_cast<double>(cn.size())); sv.push_back(x); }
+    }
+  }
+  Node cs = list();
+  cs.add("n", ivec(cn)); cs.add("ndim", ivec(cd)); cs.add("p", vec(cp)); cs.add("err", vec(ce)); cs.add("rep", ivec(cr));
+  Node ms;
+  ms.k = Node::STR;
+  for (double k : cm) ms.s.push_back(k == 0 ? "smooth" : k == 1 ? "smacof" : "kyst");
+  cs.add("method", ms);
+  cs.add("mean", vec(mu)); cs.add("sd", vec(sd)); cs.add("min", vec(mn)); cs.add("nbest", ivec(nb));
+  Mat B(5, static_cast<int>(cn.size()));
+  B.v = bx;
+  out.add("cells", cs);
+  out.add("box", mnode(B));
+  Node st = list();
+  st.add("cell", ivec(sc));
+  st.add("stress", vec(sv));
+  out.add("starts", st);
+  return true;
+}
+
 // --- smunf(type =, pen =, xs =) --------------------------------------------------
 
 namespace smx {

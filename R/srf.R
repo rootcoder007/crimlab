@@ -54,9 +54,9 @@
 #'
 #' \strong{Shading.} With \eqn{n}{n} the normal of a cell (the cross product
 #' of its diagonals) and \eqn{\ell}{l} the unit light vector, the grey level
-#' is \eqn{((1 + |n^\top\ell|/\lVert n\rVert)/2)^{0.75}}{((1 + |n'l| / |n|)
-#' / 2)^0.75} (1 = white): `persp(shade = 0.75)`'s rule with the absolute
-#' cosine, so that both sides of the surface are lit.
+#' is \eqn{0.2 + 0.8\,|n^\top\ell|/\lVert n\rVert}{0.2 + 0.8 |n'l| / |n|}
+#' (1 = white; Lambert's cosine law with an ambient fifth; the absolute
+#' cosine lights both sides of the surface).
 #'
 #' \strong{Contours.} Marching squares on each cell: the crossings of a
 #' level on the four edges by linear interpolation; at a saddle (four
@@ -147,7 +147,8 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' \eqn{n_g \times n_g}{ng x ng} grid, \eqn{O(n_g^2 n)}{O(ng^2 n)} per
 #' \eqn{\varepsilon}{e} (\eqn{O(n_g^2 n^2)}{O(ng^2 n^2)} with `full`).
 #' @return A list of class `smxsrf`: `x`, `y` (the grid), `z` (an `ngrid`
-#'   by `ngrid` by `length(eps)` array) and `eps`.
+#'   by `ngrid` by `length(eps)` array) and `eps`; the inputs the plot
+#'   needs in the attribute `in`.
 #' @references
 #' Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 #' optimization in least-squares multidimensional scaling by distance
@@ -167,10 +168,7 @@ smxsrf <- function(X, D, k = 1, j = NULL, eps = 0, p = 2, xlim = NULL,
   r <- .sv("smxsrf", list(X = as.matrix(X), D = as.matrix(D), k = k, j = j,
                           eps = eps, p = p, xlim = xlim, ylim = ylim,
                           ngrid = ngrid, full = full, root = root), "list")
-  r$X <- as.matrix(X)
-  r$k <- k
-  r$j <- j
-  r$root <- root
+  attr(r, "in") <- list(X = as.matrix(X), k = k, j = j, root = root)
   r
 }
 
@@ -261,7 +259,7 @@ shpsrf <- function(z, p = 2, T = NULL, w = NULL, xlim = NULL, ylim = NULL,
                    ngrid = 41, x0 = NULL) {
   r <- .sv("shpsrf", list(z = as.matrix(z), p = p, T = T, w = w, xlim = xlim,
                           ylim = ylim, ngrid = ngrid, x0 = x0), "list")
-  r$pts <- as.matrix(z)
+  attr(r, "in") <- list(pts = as.matrix(z))
   r
 }
 
@@ -308,10 +306,11 @@ shpsrf <- function(z, p = 2, T = NULL, w = NULL, xlim = NULL, ylim = NULL,
   .psg(g$tx, g$ty, lwd = 0.9)
   for (a in 0:2) {
     i <- g$lanc == a
-    if (any(i)) graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.8)
+    if (any(i)) graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.95)
   }
   for (q in 1:3) {
-    graphics::text(g$ttx[q], g$tty[q], .pmx(c(xl, yl, zl)[q]))
+    graphics::text(g$ttx[q], g$tty[q], .pmx(c(xl, yl, zl)[q]),
+                   srt = if (q == 3L) 90 else 0)
   }
   graphics::title(main = main, font.main = 2, cex.main = 1.05)
 }
@@ -344,21 +343,22 @@ plot.srf3d <- function(x, ..., main = NULL) {
 
 # the z title of a smxsrf() surface, in plot notation
 .smxzl <- function(x, e) {
-  k <- x$k
-  if (!is.null(x$j)) {
-    kj <- paste0(min(k, x$j), max(k, x$j))
+  a <- attr(x, "in")
+  k <- a$k
+  if (!is.null(a$j)) {
+    kj <- paste0(min(k, a$j), max(k, a$j))
     return(sprintf("(delta[%s] - d[%s]%s)^2", kj, kj,
                    if (e > 0) "(epsilon)" else ""))
   }
   s <- if (e > 0) "sigma[epsilon]" else "sigma"
-  if (isTRUE(x$root)) sprintf("%s(x[%d1], x[%d2])", s, k, k) else
+  if (isTRUE(a$root)) sprintf("%s(x[%d1], x[%d2])", s, k, k) else
     paste0(s, "^2")
 }
 
 # the surface (or its contours) of one slice m of a smxsrf() result
 .psmx <- function(x, m, type, theta, phi, shade, main, col, pal) {
-  k <- x$k
-  X <- x$X
+  k <- attr(x, "in")$k
+  X <- attr(x, "in")$X
   e <- x$eps[m]
   sf <- type == "surface"
   g <- srf3d(x$x, x$y, x$z[, , m], theta = theta, phi = phi, shade = shade,
@@ -386,7 +386,10 @@ plot.srf3d <- function(x, ..., main = NULL) {
 plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
                         phi = 25, shade = FALSE, ..., main = NULL,
                         col = NULL, pal = NULL) {
-  .pck(x, "smxsrf", c("x", "y", "z", "eps", "X", "k"))
+  .pck(x, "smxsrf", c("x", "y", "z", "eps"))
+  if (is.null(attr(x, "in"))) {
+    stop("plot: `x` must be a smxsrf() result.", call. = FALSE)
+  }
   type <- match.arg(type)
   ne <- length(x$eps)
   op <- if (type == "surface") {
@@ -403,15 +406,17 @@ plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
 
 #' @rdname plot.srf3d
 #' @export
-plot.shpsrf <- function(x, type = c("surface", "contour"), theta = -30,
+plot.shpsrf <- function(x, type = c("surface", "contour"), theta = 40,
                         phi = 25, shade = TRUE, ..., main = NULL,
                         col = NULL, pal = NULL) {
-  .pck(x, "shpsrf", c("x", "y", "z", "pts"))
+  .pck(x, "shpsrf", c("x", "y", "z"))
+  pts <- attr(x, "in")$pts
+  if (is.null(pts)) stop("plot: `x` must be a shpsrf() result.", call. = FALSE)
   type <- match.arg(type)
   sf <- type == "surface"
   g <- srf3d(x$x, x$y, x$z, z2 = x$z2, theta = theta, phi = phi,
              shade = shade, nlev = if (sf) 10 else 20, floor = 0,
-             px = x$pts[, 1], py = x$pts[, 2], grid = sf)
+             px = pts[, 1], py = pts[, 2], grid = sf, box = !sf)
   op <- if (sf) .ppar(mar = c(0.5, 0.5, 2.5, 0.5)) else .ppar()
   on.exit(graphics::par(op), add = TRUE)
   if (sf) {
@@ -421,7 +426,7 @@ plot.shpsrf <- function(x, type = c("surface", "contour"), theta = -30,
     .pfrm(range(x$x), range(x$y), .pmain(main, "Variance of the distances"),
           "x1", "x2", asp = 1)
     .psg(g$cx, g$cy, col = .pcols(1L, col, pal))
-    graphics::points(x$pts, pch = 8)
+    graphics::points(pts, pch = 8)
   }
   invisible(g)
 }
@@ -429,17 +434,17 @@ plot.shpsrf <- function(x, type = c("surface", "contour"), theta = -30,
 #' @rdname plot.srf3d
 #' @export
 plot.smxcrv <- function(x, ..., main = NULL) {
-  .pck(x, "smxcrv", c("t", "abs", "g", "h", "hg", "eps", "gamma"))
+  .pck(x, "smxcrv", c("t", "abs", "g", "h", "hg", "eps", "gamma", "lx"))
   e <- x$eps
   gm <- x$gamma
   t <- x$t
   at <- function(v, u) v[which.min(abs(t - u))]
-  op <- .ppar(mfrow = c(1L, 2L), mar = c(3.2, 1, 3, 1))
+  op <- .ppar(mfrow = c(1L, 2L), mar = c(2.6, 1, 3, 1))
   on.exit(graphics::par(op), add = TRUE)
   ttl <- list(quote(group("|", t, "|") * ", " * g[epsilon] * " (Pliner) and " *
                       h[epsilon] * " (Huber)"),
-              quote(h[gamma] * " (" * gamma == .6922 * epsilon * ") over " *
-                      g[epsilon]))
+              quote(h[gamma] * " with " * gamma == .6922 * epsilon *
+                      ", and " * g[epsilon]))
   for (r in 1:2) {
     hh <- if (r == 1L) x$h else x$hg
     graphics::plot(range(t), c(0, max(t)), type = "n", axes = FALSE,
@@ -449,30 +454,22 @@ plot.smxcrv <- function(x, ..., main = NULL) {
     kl <- if (r == 1L) expression(-epsilon, 0, epsilon) else
       expression(-epsilon, -gamma, 0, gamma, epsilon)
     graphics::axis(1, at = kn, labels = kl)
-    graphics::mtext("t", 1, line = 2.1)
     graphics::title(main = if (is.null(main)) ttl[[r]] else main,
-                    font.main = 2, cex.main = 1)
+                    font.main = 2, cex.main = 1.1)
     graphics::segments(0, 0, 0, max(t), col = "#636363", lty = 3)
-    graphics::segments(c(-e, e), 0, c(-e, e), c(at(x$abs, -e), at(x$abs, e)))
-    if (r == 2L) {
-      graphics::segments(c(-gm, gm), 0, c(-gm, gm), c(at(hh, -gm), at(hh, gm)),
-                         col = "#636363", lty = 2)
-    }
+    v <- if (r == 1L) c(-e, e) else c(-e, -gm, gm, e)
+    graphics::segments(v, 0, v, vapply(v, function(u) {
+      if (abs(u) < e) at(hh, u) else at(x$abs, u)
+    }, 0))
     graphics::lines(t, x$abs, lwd = 1.2)
-    graphics::lines(t, x$g, lty = 2, lwd = 1.6)
-    graphics::lines(t, hh, lty = 3, lwd = 2)
-    u <- c(-0.75, 0.75, -0.3) * e
-    graphics::segments(u[1] - 0.15 * e, at(x$g, u[1]) + 0.3 * e, u[1],
-                       at(x$g, u[1]), lwd = 0.8)
-    graphics::text(u[1] - 0.17 * e, at(x$g, u[1]) + 0.36 * e,
-                   quote(g[epsilon](t)), adj = 1)
-    graphics::segments(u[2] + 0.15 * e, at(hh, u[2]) + 0.3 * e, u[2],
-                       at(hh, u[2]), lwd = 0.8)
-    graphics::text(u[2] + 0.17 * e, at(hh, u[2]) + 0.36 * e, if (r == 1L)
-      quote(h[epsilon](t)) else quote(h[gamma](t)), adj = 0)
-    graphics::segments(u[3] - 0.2 * e, 0.08 * e, u[3], at(x$abs, u[3]),
-                       lwd = 0.8)
-    graphics::text(u[3] - 0.22 * e, 0.06 * e, "|t|", adj = 1)
+    graphics::lines(t, x$g, lty = if (r == 1L) 1 else 2, lwd = 1.7)
+    graphics::lines(t, hh, lty = if (r == 1L) 2 else 1, lwd = 1.7)
+    k <- which(x$lpan == r)
+    for (q in k) {
+      graphics::text(x$lx[q], x$ly[q], .pmx(x$ltxt[q]), adj = x$lanc[q] / 2)
+      i <- 6L * (q - 1L) + c(1L, 3L, 5L)
+      graphics::segments(x$sx[i], x$sy[i], x$sx[i + 1L], x$sy[i + 1L])
+    }
   }
   invisible(x)
 }
