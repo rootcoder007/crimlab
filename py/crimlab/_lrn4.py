@@ -107,3 +107,26 @@ def rspfit(x: Any, y: Any, deg: Any = 1, k: Any = 3, knots: Any = None, newx: An
     Berk (2016), secs. 2.2.1-2.2.2, doi:10.1007/978-3-319-44048-4.
     """
     return jcall("rspfit", x=x, y=y, deg=deg, k=k, knots=knots, newx=newx, level=level)
+
+
+def tpsreg(x: Any, y: Any, lambda_: Any = None, df: Any = None, newx: Any = None) -> Any:
+    r"""Thin-plate spline regression surface of two predictors (Berk 2016, sec. 2.6.1).
+
+    Returns ``fit``, ``pred``, ``delta``, ``a``, ``lambda``, ``df``,
+    ``rss``, ``gcv`` and ``grid``.
+
+    Notes
+    -----
+    Minimises :math:`\sum_i (y_i - f(t_i))^2 + \lambda \iint f_{11}^2 +
+    2 f_{12}^2 + f_{22}^2`: :math:`f(t) = a_0 + a_1 t_1 + a_2 t_2 + \sum_i
+    \delta_i \eta(\lVert t - t_i \rVert)`, :math:`\eta(r) = r^2 \log r /
+    (8\pi)`, :math:`(E + \lambda I)\delta + T a = y`, :math:`T^\top\delta =
+    0`; :math:`df = n - \lambda\,\operatorname{tr}(Q_2^\top E Q_2 + \lambda
+    I)^{-1}`; :math:`\lambda` given, by ``df`` or by GCV.
+
+    References
+    ----------
+    Berk (2016), sec. 2.6.1; Wahba (1990), Spline Models for Observational
+    Data, SIAM, doi:10.1137/1.9781611970128.
+    """
+    return jcall("tpsreg", x=x, y=y, lambda_=lambda_, df=df, newx=newx)
