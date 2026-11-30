@@ -285,3 +285,29 @@ def rfijv(x: Any, y: Any, newx: Any, ntree: Any = 500, mtry: Any = None, minnode
     """
     return jcall("rfijv", x=x, y=y, newx=newx, ntree=ntree, mtry=mtry, minnode=minnode, frac=frac,
                  repl=repl, hon=hon, imb=imb, seed=seed)
+
+
+def marsfit(x: Any, y: Any, degree: Any = 1, nk: Any = None, nknot: Any = 50, thresh: Any = 0.001,
+            penalty: Any = None, newx: Any = None) -> Any:
+    r"""Multivariate adaptive regression splines (Friedman 1991; Berk 2016, sec. 3.14).
+
+    Returns ``coef``, the hinges of the kept terms (``tid``, ``var`` from
+    1, ``knot``, ``sign``), ``fit``, ``pred``, ``rss``, ``gcv``, ``rsq``,
+    ``nfwd`` and ``path``. ``nk`` None: :math:`\min(200, \max(20, 2p)) + 1`.
+
+    Notes
+    -----
+    Forward: add the hinge pair :math:`B_m(x)\max(0, \pm(x_v - t))` of
+    largest fall in RSS (scored exactly by projection); backward: drop the
+    term of least RSS rise; keep the subset of least
+    :math:`GCV = (RSS/n)/(1 - C/n)^2`, :math:`C = |S| + d(|S| - 1)/2`.
+
+    References
+    ----------
+    Friedman (1991), Ann. Statist. 19(1), 1-67, doi:10.1214/aos/1176347963.
+    """
+    if nk is None:
+        p = len(x[0]) if hasattr(x[0], "__len__") else 1
+        nk = min(200, max(20, 2 * p)) + 1
+    return jcall("marsfit", x=x, y=y, degree=degree, nk=nk, nknot=nknot, thresh=thresh, penalty=penalty,
+                 newx=newx)
