@@ -38,3 +38,7 @@ bad("spfprd", nspf = 1, k = 1)
 ok("curepl", y = c(3, 0, 5, 2, 7, 1), mu = c(2.5, 1, 3, 2.2, 4, 1.5), x = c(5, 1, 4, 2, 6, 3))
 ok("curepl", y = c(3, 0, 5, 2, 7, 1), mu = c(2.5, 1, 3, 2.2, 4, 1.5), adj = TRUE)
 bad("curepl", y = 1:3, mu = 1:3)
+
+# ttcpet()
+ok("ttcpet", gap = c(30, 25, 20, 15, 12, 10, 11, 13), vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8), dt = 0.5, thr = 3, tout = c(10.2, 33), tin = c(11.5, 33.8))
+bad("ttcpet", tout = 2, tin = 1)
