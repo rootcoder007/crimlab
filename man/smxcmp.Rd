@@ -2,7 +2,7 @@
 % Please edit documentation in R/smxcmp.R
 \name{smxcmp}
 \alias{smxcmp}
-\title{Compare distance smoothing, SMACOF and steepest descent over random starts}
+\title{Compare distance smoothing, SMACOF, descent and tunnelling over starts}
 \usage{
 smxcmp(
   D,
@@ -15,21 +15,29 @@ smxcmp(
   seed = 42,
   upd = "auto",
   relax = TRUE,
-  btol = 1e-04
+  btol = 1e-04,
+  w = NULL,
+  init = "random",
+  lambda = 1/3,
+  omega = NULL,
+  ntun = 10
 )
 }
 \arguments{
-\item{D}{An \eqn{n \times n}{n x n} matrix of dissimilarities.}
+\item{D}{An \eqn{n \times n}{n x n} matrix of dissimilarities; \code{NA}
+for a missing one (weight 0).}
 
 \item{ndim}{The dimensionality \eqn{p}{p} of the solution (their
 \eqn{p}{p}).}
 
 \item{p}{The Minkowski exponent (their \eqn{q}{q}; \code{Inf} allowed).}
 
-\item{nstart}{The number of random starts (standard normal coordinates).}
+\item{nstart}{The number of random starts (standard normal coordinates),
+or one number per method: method \eqn{k}{k} uses the first
+\code{nstart[k]} of the same starts (their Table 6: 10 and 100).}
 
-\item{methods}{Any of \code{"smooth"} (distance smoothing), \code{"smacof"} and
-\code{"kyst"}.}
+\item{methods}{Any of \code{"smooth"} (distance smoothing), \code{"smacof"},
+\code{"kyst"} and \code{"tunnel"}.}
 
 \item{smooth}{The number of smoothing steps \eqn{r_{\max}}{r_max} (20 in
 the paper).}
@@ -43,20 +51,39 @@ the paper).}
 
 \item{btol}{A start reaches the lowest stress when its stress-1 is
 within \code{btol} of it.}
+
+\item{w}{\code{NULL}, or a symmetric matrix of non-negative weights
+\eqn{w_{ij}}{w_ij} (0: missing).}
+
+\item{init}{\code{"random"}, or \code{"classical"}: one start, the classical
+scaling of \code{D} (Torgerson 1958; Gower 1966), as their Table 4.}
+
+\item{lambda, omega, ntun}{The tunnelling method: pole strength
+\eqn{\lambda}{lambda}, pole width \eqn{\omega}{omega} (\code{NULL}:
+\eqn{n/2}{n/2}, the value Borg and Groenen 2005, p. 284, report as
+suggested by Groenen and Heiser 1996) and the number of tunnelling
+steps.}
 }
 \value{
-A list of class \code{smxcmp}: \code{methods}, \code{stress} (\code{nstart} by
-methods), \code{mean}, \code{sd}, \code{min}, \code{nbest} (starts within \code{btol} of
-\code{best}), \code{box} (5 by methods: whisker ends, quartiles and median, as
-\code{\link[graphics:boxplot]{graphics::boxplot()}} draws them), \code{best} and \code{eps0}.
+A list of class \code{smxcmp}: \code{methods}, \code{stress} (starts by
+methods, \code{NA} for a start a method did not use), \code{mean}, \code{sd}, \code{min},
+\code{nbest} (starts within \code{btol} of \code{best}), \code{box} (5 by methods: whisker
+ends, quartiles and median, as \code{\link[graphics:boxplot]{graphics::boxplot()}} draws them),
+\code{best} and \code{eps0} (all for \code{p[1]}), \code{p}, \code{ptab} (\code{p} by methods: the
+minimum stress) and \code{qtab} (9 by methods: max, q90, q75, q50, q25,
+q10, min, mean, sd).
 }
 \description{
-Runs each method from the same \code{nstart} random starts and reports, per
-method, the mean, standard deviation and minimum of Kruskal's stress-1
-and how many starts reach the lowest stress found by any method: the
-comparison of Groenen, Heiser and Meulman (1999, section 5; their
-Tables 1 and 3 and Figures 6-8 have this shape). Computed in the C++
-core.
+Runs each method from the same random starts (or from the classical
+scaling start) and reports, per method, the mean, standard deviation,
+quantiles and minimum of Kruskal's stress-1 and how many starts reach
+the lowest stress found by any method: the comparison of Groenen,
+Heiser and Meulman (1999, section 5). Their Tables 5 (best stress of 10
+starts for several Minkowski exponents: \code{ptab}) and 6 (quantiles of the
+stress over the starts with missing dissimilarities: \code{qtab}) have this
+shape; the tunnelling method of Groenen and Heiser (1996) as Borg and
+Groenen (2005, section 13.7) define it is a fourth strategy. Computed
+in the C++ core.
 }
 \details{
 \strong{Stress reported.} For a solution \eqn{X}{X} with distances
@@ -83,14 +110,62 @@ of successive values lies in \eqn{[.999999, 1]}{[.999999, 1]}; for the
 dominance metric with \eqn{q = 21}{q = 21}, as the paper ran KYST. This
 is a heuristic in the manner of KYST (Kruskal 1964; Kruskal, Young and
 Seery 1977), not that program: its numbers are not the paper's.
-Tunnelling and other strategies the paper cites are not specified there
-and are not done.
+
+\strong{Tunnelling} (\code{"tunnel"}, Euclidean \code{p = 2} only). With the raw
+stress \eqn{\sigma_r(X) = \sum_{i<j} w_{ij}(\delta_{ij} -
+d_{ij}(X))^2}{sigma_r(X) = sum_{i<j} w_ij (delta_ij - d_ij(X))^2} and a
+local minimum \eqn{X^*}{X*}, the tunnelling function (Borg and Groenen
+2005, eq. 13.8) is \deqn{\tau(X) = |\sigma_r(X) -
+\sigma_r(X^*)|^\lambda \Big(1 + \frac{\omega}{\sum_{i<j} w_{ij}
+[d_{ij}(X^*) - d_{ij}(X)]^2}\Big)}{tau(X) = |sigma_r(X) -
+sigma_r(X*)|^lambda (1 + omega / sum_{i<j} w_ij (d_ij(X*) -
+d_ij(X))^2)} with a pole at \eqn{X^*}{X*} (and at its rotations,
+reflections and translations) and zeros where the stress equals that
+of \eqn{X^*}{X*}. The method alternates (1) a local minimum
+\eqn{X^*}{X*} by SMACOF (stopped as \code{"smacof"}) and (2) the tunnelling
+step, a minimisation of \eqn{\tau}{tau}: from \eqn{X^*}{X*} plus
+independent \eqn{N(0, h^2)}{N(0, h^2)} noise, \eqn{h}{h} one tenth of
+the root mean square coordinate of \eqn{X^*}{X*}, normalised gradient
+steps on \eqn{\tau}{tau} (the step doubled after a success, halved
+until \eqn{\tau}{tau} falls) until a configuration with
+\eqn{\sigma_r(X) \le \sigma_r(X^*) + 10^{-9}\eta_\delta^2}{sigma_r(X)
+<= sigma_r(X*) + 1e-9 eta^2} is found (then step 1 from there, kept
+when its stress is lower) or 1000 steps pass (a failed step). \code{ntun}
+tunnelling steps are made, fewer when the stress is zero. The result
+never has a higher stress than the first local minimum, the SMACOF
+solution from the same start. The book does not print the iterative
+majorisation by which Groenen and Heiser (1996) minimise
+\eqn{\tau}{tau}; the gradient descent here and the perturbed start of
+each tunnelling step are this implementation's choices, and their
+Minkowski extension is not implemented.
+
+\strong{Missing dissimilarities} (\code{NA} or weight 0): the stress sums
+run over the observed pairs, weighted; \code{"kyst"} and the classical start
+need complete data (the paper, section 5.5, did not run KYST there).
+
+\strong{Tables.} \code{ptab}: with several \code{p}, the minimum stress-1 per
+exponent and method over the same starts (Table 5, cola data with
+\eqn{q = 1, 1.33, 1.66, 2}{q = 1, 1.33, 1.66, 2}); \code{qtab}: per method
+the maximum, the 90, 75, 50, 25 and 10 percent quantiles (type 7 of
+\code{\link[stats:quantile]{stats::quantile()}}; the paper does not say which definition it used),
+the minimum, mean and standard deviation of the stress-1 over the
+starts (Table 6, telecommunication data). The paper's cola (Green,
+Carmone and Smith 1989) and telecommunication (R. Mathar, personal
+communication) dissimilarities are not printed in it: the examples use
+synthetic data.
 }
 \examples{
 set.seed(2)
 D <- as.matrix(dist(matrix(runif(20), 10)))
 r <- smxcmp(D, nstart = 5, smooth = 5)
 r$mean
+# Table 5 shape: best of the same starts for several exponents
+smxcmp(D, p = c(1, 1.5, 2), nstart = 3, smooth = 3,
+       methods = c("smooth", "smacof"))$ptab
+# tunnelling in one dimension
+t1 <- smxcmp(as.matrix(dist(1:6)), ndim = 1, nstart = 3,
+             methods = c("smacof", "tunnel"))
+t1$min
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
@@ -100,6 +175,20 @@ smoothing. Journal of Classification, 16(2), 225-254.
 
 Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a numerical
 method. Psychometrika, 29(2), 115-129. \doi{10.1007/BF02289694}
+
+Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for
+global optimization in multidimensional scaling. Psychometrika, 61(3),
+529-550. \doi{10.1007/BF02294553}
+
+Borg, I. and Groenen, P. J. F. (2005). Modern Multidimensional Scaling:
+Theory and Applications, 2nd ed. Springer, New York, section 13.7
+(pp. 283-284). \doi{10.1007/0-387-28981-X}
+
+Torgerson, W. S. (1958). Theory and Methods of Scaling. Wiley, New York.
+
+Gower, J. C. (1966). Some distance properties of latent root and vector
+methods used in multivariate analysis. Biometrika, 53(3-4), 325-338.
+\doi{10.1093/biomet/53.3-4.325}
 }
 \seealso{
 \code{\link[=smacf]{smacf()}}, \code{\link[=smxsim]{smxsim()}}
