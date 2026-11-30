@@ -75,6 +75,14 @@ bool k_grfsim(const Node &a, Node &out, std::string &err) {
       K(j, i) = c;
     }
   }
+  for (int i = 0; i < N && !(c0 > 0); ++i) {
+    for (int j = 0; j < i; ++j) {
+      if (px[z(i)] == px[z(j)] && py[z(i)] == py[z(j)]) {
+        err = "coincident points make the covariance matrix singular: they need a nugget.";
+        return false;
+      }
+    }
+  }
   Mat R;
   if (!chol(K, R)) {
     err = "the covariance matrix is not positive definite: coincident points need a nugget.";
@@ -102,15 +110,13 @@ bool k_grfsim(const Node &a, Node &out, std::string &err) {
   const double s2 = c0 + c1, m0 = sk ? mu[0] : 0.0;
   std::vector<double> pr(z(m)), kv(z(m));
   for (int t = 0; t < m; ++t) {
-    double p = 0, lc = 0, ls = 0;
+    double p = 0, lc = 0;
     for (int i = 0; i < n; ++i) {
       p += L(i, t) * (v[z(i)] - m0);
       lc += L(i, t) * K(i, n + t);
-      ls += L(i, t);
     }
     pr[z(t)] = sk ? m0 + p : p;
     kv[z(t)] = s2 - lc - (sk ? 0.0 : L(n, t));
-    (void)ls;
   }
   Mat S(m, ns);
   rng r(sd);
