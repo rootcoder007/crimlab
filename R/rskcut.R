@@ -89,6 +89,14 @@
 #' given: refitting the model is not repeated (see [optbs()]).
 #' Wilson intervals of the rates at a fixed cut are in [cnftab()].
 #'
+#' @section Algorithm and assumptions:
+#' The scores are sorted once and the counts \eqn{TP(c)}, \eqn{FP(c)} at
+#' every candidate cut follow by cumulative sums (\eqn{O(n \log n)}{O(n
+#' log n)}); the chosen cut is found by a scan of the candidates. The
+#' resamples are drawn by R's generator at `seed`. The intervals assume
+#' independent cases and a score fixed in advance; `"bayes"` assumes the
+#' score is a calibrated probability.
+#'
 #' @section Conventions:
 #' Missing values are refused. Tied scores fall on the same side of any
 #' cut. `"ratio"` needs a candidate with both kinds of error and refuses
