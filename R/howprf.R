@@ -45,7 +45,7 @@
 #'
 #' Errors: `time` not date-times or numbers; a missing time without
 #' `narm`; `w` not one count from 0 per time; `tz` not one number in
-#' [-24, 24]; `from` not before `to`, or events outside the window;
+#' \[-24, 24\]; `from` not before `to`, or events outside the window;
 #' `level` outside (0, 1).
 #'
 #' @param time The times of the events: date-times (`POSIXct`) or seconds

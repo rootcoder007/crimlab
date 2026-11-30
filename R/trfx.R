@@ -47,7 +47,7 @@
 #'
 #' Errors: an argument not numeric or below 0 (missing values are allowed
 #' and propagate, as `N/A` in the MTO file does); neither `aadt` with `len`
-#' nor `tev`, or both; lengths that differ; `days` not in [1, 366]; `yrs`
+#' nor `tev`, or both; lengths that differ; `days` not in \[1, 366\]; `yrs`
 #' not positive; `year` not whole numbers.
 #'
 #' @param aadt Average annual daily traffic: numbers from 0 (or `NA`).

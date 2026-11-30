@@ -36,7 +36,7 @@
 #' y_t)^2}{SSE = sum_{t>m} (y_t - yhat_t)^2}.
 #'
 #' @section Estimation:
-#' Parameters given as numbers in [0, 1] are fixed; those left `NULL` are
+#' Parameters given as numbers in \[0, 1\] are fixed; those left `NULL` are
 #' found by minimising the SSE over \eqn{(0, 1)}{(0, 1)} on the logit scale
 #' with the Nelder-Mead simplex (reflection 1, expansion 2, contraction
 #' 1/2, shrink 1/2; start at \eqn{(0.3, 0.1, 0.1)}, initial steps of 1 on
@@ -85,7 +85,7 @@
 #' Errors: `nsim` not a whole number from 10 to 1e6; `seed` not a whole
 #' number; `y` not finite numbers, or (multiplicative) with a 0; `per` not
 #' a whole number from 2; fewer than \eqn{2m + 2} values; `h` not a whole
-#' number from 1; `alpha` not in (0, 1], `beta`, `gamma` not in [0, 1];
+#' number from 1; `alpha` not in (0, 1], `beta`, `gamma` not in \[0, 1\];
 #' `level` outside (0, 1).
 #'
 #' @param y The series: numbers, oldest first.
@@ -94,7 +94,7 @@
 #' @param type `"additive"` (the default) or `"multiplicative"`.
 #' @param h The steps to forecast: one whole number from 1.
 #' @param alpha,beta,gamma `NULL` (estimated) or the smoothing parameter
-#'   of the level, trend and season: one number in [0, 1] (`alpha` above 0).
+#'   of the level, trend and season: one number in \[0, 1\] (`alpha` above 0).
 #' @param trend `TRUE` (the default) for a trend term, `FALSE` without.
 #' @param level The level of the prediction intervals.
 #' @param nsim The simulated paths of the multiplicative intervals: one
