@@ -10,7 +10,7 @@ test_that("drfttab: p < alpha or a large PSI on enough values", {
   ru <- r[r$column == "u", ]
   fl <- k[["p_value"]] < 0.01 || (ps[["psi"]] > 0.25 && 200 >= 100)
   expect_equal(ru$p, k[["p_value"]], tolerance = 1e-12)
-  expect_equal(isTRUE(ru$flag), fl)
+  expect_equal(isTRUE(ru$flag), fl, tolerance = testthat_tolerance())
   h <- drfthomog(a$g, b$g)
   expect_equal(r$p[r$column == "g"], h[["p_value"]], tolerance = 1e-12)
 })

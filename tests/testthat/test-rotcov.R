@@ -13,7 +13,7 @@ test_that("2-2-3 rotation, four 12-hour squads: every hour covered once", {
 test_that("five on, two off: hours, squads and the cover by hand", {
   r <- rotcov(runs = c(5, 2), len = 8, start = 8, off = 0)
   expect_identical(r$wkh, 40)
-  expect_equal(r$nsq, 7 / 5 * 3)
+  expect_equal(r$nsq, 7 / 5 * 3, tolerance = testthat_tolerance())
   # day 0..4 on from 08:00 to 16:00, days 5 and 6 off
   m <- matrix(r$cov, 24)
   expect_identical(colSums(m), c(8, 8, 8, 8, 8, 0, 0))
@@ -33,8 +33,8 @@ test_that("staff-hours short and in surplus against a requirement", {
   r <- rotcov(runs = c(5, 2), len = 8, start = 8, off = 0:4, size = 2,
               need = 8)
   cov <- r$cov
-  expect_equal(r$short, sum(pmax(8 - cov, 0)))
-  expect_equal(r$surp, sum(pmax(cov - 8, 0)))
+  expect_equal(r$short, sum(pmax(8 - cov, 0)), tolerance = testthat_tolerance())
+  expect_equal(r$surp, sum(pmax(cov - 8, 0)), tolerance = testthat_tolerance())
   w <- rotcov(c(1, 0), 24, start = 0, need = rep(1, 168))
   expect_identical(w$short, 84)
 })

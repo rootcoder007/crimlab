@@ -78,7 +78,7 @@ test_that("trsurf() is least squares on the monomials of its help", {
                tolerance = 1e-8)
   expect_equal(t3$r2, 1 - sum(e^2) / sum((k$v - mean(k$v))^2),
                tolerance = 1e-10)
-  expect_identical(names(t3$coef),
+  expect_named(t3$coef,
                    c("1", "x", "y", "x2", "y2", "xy", "x3", "y3", "x2y",
                      "xy2"))
 })
@@ -106,7 +106,7 @@ test_that("sglmx() maximises the profile likelihood of its help", {
     0.5 * (n * log(2 * pi * g$q / n) + g$ld + n)
   }
   hm <- max(d)
-  o <- optimize(nll, c(log(max(hm / 100, 1e-3)), log(max(3 * hm, 1))))
+  o <- optimize(nll, log(c(max(hm / 100, 1e-3), max(3 * hm, 1))))
   s <- sglmx(v, z, p)
   expect_equal(log(s$phi), o$minimum, tolerance = 1e-6)
   g <- dgls(exp(-d / s$phi) + diag(1e-8, n), z, v)
@@ -130,11 +130,11 @@ test_that("smixm() minimises the restricted likelihood of its help", {
     s2 <- g$q / (n - 2)
     0.5 * (g$ld + g$lda + (n - 2) * log(2 * pi * s2) + (n - 2))
   }
-  o <- optim(c(log(max(max(d), 1) / 3), log(0.1)), nlr,
+  o <- optim(log(c(max(max(d), 1) / 3, 0.1)), nlr,
              control = list(reltol = 1e-6, maxit = 400))
   m <- smixm(v, z, p)
   expect_true(m$conv)
-  expect_equal(c(log(m$phi), log(m$tau2 / m$sigma2)), o$par,
+  expect_equal(log(c(m$phi, m$tau2 / m$sigma2)), o$par,
                tolerance = 1e-6)
   g <- dgls(exp(-d / m$phi) + diag(m$tau2 / m$sigma2, n), z, v)
   expect_equal(unname(m$coef), g$b, tolerance = 1e-8)

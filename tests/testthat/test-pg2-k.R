@@ -44,6 +44,6 @@ test_that("knxnr() counts and expectations of the Knox table", {
   sk <- table(cut(dd[up], c(0, 0.2, 0.5), include.lowest = TRUE))
   tl <- table(cut(tg[up], c(0, 5, 15), include.lowest = TRUE))
   e <- outer(as.vector(sk), as.vector(tl)) / p
-  expect_equal(r$tab$obs, as.vector(o))
+  expect_equal(r$tab$obs, as.vector(o), tolerance = testthat_tolerance())
   expect_equal(r$tab$exp, as.vector(e), tolerance = 1e-12)
 })

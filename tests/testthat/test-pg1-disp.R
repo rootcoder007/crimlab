@@ -27,8 +27,9 @@ test_that("outtst, dspbm, dyadrt: closed forms", {
   q <- c(0.1, 0.4, 0.6, 0.9)
   w <- c(1, 2, 1, 1)
   r <- outtst(q, 0.5, w)
-  expect_equal(unname(r["stop"]), 2 / 5)
-  expect_equal(unname(r["hit"]), (0.6 + 0.9) / 2)
+  expect_equal(unname(r["stop"]), 2 / 5, tolerance = testthat_tolerance())
+  expect_equal(unname(r["hit"]), (0.6 + 0.9) / 2,
+      tolerance = testthat_tolerance())
   b <- dspbm(c(1000, 500), c(100, 80), c(10, 12))
   rd <- (12 / 500) / (10 / 1000)
   expect_equal(b$rd[2], rd, tolerance = 1e-14)

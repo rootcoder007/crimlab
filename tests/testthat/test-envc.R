@@ -117,6 +117,7 @@ test_that("fepnl() is lm() with dummies and its error CR1", {
   d <- envpan()
   r <- fepnl(d$cases, d[c("cper", "eipa", "ur")], d$prov, d$year,
              int = c("cper", "ur"))
+  expect_no_error(drw(plot(r)))
   m <- lm(cases ~ cper + eipa + ur + I(cper * ur) + factor(prov) +
             factor(year), d)
   expect_equal(r$coef$est, unname(coef(m)[2:5]), tolerance = 1e-9)

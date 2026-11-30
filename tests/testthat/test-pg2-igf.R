@@ -30,7 +30,7 @@ test_that("commidx(), healchg() and connassoc() follow their pages", {
                   to = "2021")
   s1 <- 4 / z
   s2 <- 5 / z
-  expect_equal(c1$change, 6)
+  expect_equal(c1$change, 6, tolerance = testthat_tolerance())
   expect_equal(c1$lower, 6 - z * sqrt(s1^2 + s2^2), tolerance = 1e-12)
   p <- data.frame(pl = letters[1:6], x = c(1, 3, 2, 5, 4, 6),
                   y = c(2, 1, 4, 3, 6, 5))

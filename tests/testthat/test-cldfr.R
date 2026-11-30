@@ -4,6 +4,7 @@ test_that("cldfr solves Sb v = lambda Sw v with v' Sw v = 1", {
   x <- matrix(rnorm(90), 30) + matrix(rnorm(15, sd = 2), 5)[as.integer(
     factor(spk)), ]
   f <- cldfr(x, spk)
+  expect_no_error(drw(plot(f)))
   gm <- rowsum(x, spk) / 6
   m <- colMeans(x)
   Sw <- crossprod(x - gm[spk, ]) / (30 - 5)
@@ -24,7 +25,8 @@ test_that("cldfr projects new vectors and refuses too few rows", {
   x <- matrix(rnorm(40), 20)
   spk <- rep(1:4, 5)
   f <- cldfr(x, spk, k = 1, new = x[1:3, ])
-  expect_equal(f$new, f$z[1:3, , drop = FALSE])
+  expect_equal(f$new, f$z[1:3, , drop = FALSE],
+      tolerance = testthat_tolerance())
   expect_output(print(f), "1 of 2 dimensions")
   expect_error(cldfr(x[1:5, ], spk[1:5]), "at least")
   expect_error(cldfr(x, rep(1, 20)), "two speakers")

@@ -56,6 +56,7 @@ test_that("fmreg recovers a shift applied with rotation and scale", {
 
 test_that("fmreg flags an unrelated image and refuses bad input", {
   g <- fmreg(wp7fm(0, 1), wp7fm(25, 1, seed = 11))
+  expect_no_error(drw(plot(g)))
   expect_lt(g$qual, 0.85)
   a <- matrix(runif(64), 8)
   expect_error(fmreg(a, a[, 1:7]), "same size")

@@ -39,6 +39,7 @@ test_that("a day of hourly demand: cover, bounds and wrap-around", {
   d <- c(6, 5, 5, 4, 4, 4, 5, 7, 9, 10, 10, 10,
          11, 11, 10, 10, 11, 12, 12, 12, 11, 10, 9, 7)
   s <- shmin(d, 8)
+  expect_output(print(s))
   expect_true(all(s$cov >= d))
   expect_gte(s$tot, s$lb)
   expect_identical(s$lb, max(12, ceiling(sum(d) / 8)))

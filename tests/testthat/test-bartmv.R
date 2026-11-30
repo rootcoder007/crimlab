@@ -14,8 +14,8 @@ test_that("the default chain is unchanged and counts its splits", {
   expect_identical(dim(f$varcount), c(60L, 3L))
   expect_identical(colnames(f$varcount), c("a", "b", "c"))
   expect_true(all(f$varcount >= 0 & f$varcount == round(f$varcount)))
-  expect_equal(sum(f$vip), 1)
-  expect_identical(names(which.max(f$vip)), "a")
+  expect_equal(sum(f$vip), 1, tolerance = testthat_tolerance())
+  expect_named(which.max(f$vip), "a")
 })
 
 test_that("change and swap moves keep the posterior", {
@@ -27,7 +27,7 @@ test_that("change and swap moves keep the posterior", {
   expect_lt(abs(mean(f$sigma) - mean(g$sigma)), 0.05)
   expect_gt(g$acc, 0)
   expect_lte(g$acc, 1)
-  expect_identical(names(which.max(g$vip)), "a")
+  expect_named(which.max(g$vip), "a")
   expect_error(bartfx(mx, my, moves = "cs"), "moves")
 })
 
@@ -36,5 +36,5 @@ test_that("several classes sum the counts of their binary fits", {
   f <- bartfx(mx, y3, "multinom", ntree = 5, ndpost = 30, nskip = 20,
               moves = "all")
   expect_identical(dim(f$varcount), c(30L, 3L))
-  expect_equal(sum(f$vip), 1)
+  expect_equal(sum(f$vip), 1, tolerance = testthat_tolerance())
 })

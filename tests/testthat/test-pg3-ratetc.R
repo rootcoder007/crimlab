@@ -21,6 +21,7 @@ test_that("ratetc() TOC, AUTOC and Qini are the means of its help", {
     (sum(gs[seq_len(k)]) + (n * u - k) * if (k < n) gs[k + 1] else 0) /
       (n * u) - gb
   }
-  expect_equal(r$toc$est, sapply(c(0.25, 0.5, 1), tu), tolerance = 1e-12)
-  expect_equal(r$ate, gb)
+  expect_equal(r$toc$est, vapply(c(0.25, 0.5, 1), tu,
+      FUN.VALUE = 0), tolerance = 1e-12)
+  expect_equal(r$ate, gb, tolerance = testthat_tolerance())
 })

@@ -48,8 +48,10 @@ test_that("gelbd: standard errors are the literal delta-method rows", {
   expect_equal(r$parts$se, sqrt(cc * c(sum(ps1^2), sum(ps2^2))),
                tolerance = 1e-10)
   z <- qnorm(0.975)
-  expect_equal(r$parts$lo, r$parts$delta - z * r$parts$se)
-  expect_equal(r$parts$p, 2 * pnorm(-abs(r$parts$delta / r$parts$se)))
+  expect_equal(r$parts$lo, r$parts$delta - z * r$parts$se,
+      tolerance = testthat_tolerance())
+  expect_equal(r$parts$p, 2 * pnorm(-abs(r$parts$delta / r$parts$se)),
+      tolerance = testthat_tolerance())
 })
 
 test_that("gelbd: sandwich's HC1 and cluster variances", {
@@ -137,7 +139,8 @@ test_that("gelbd: order of rows and labels, missing values, bootstrap", {
   expect_identical(b1$vce, "boot")
   expect_lt(b1$parts$lo, b1$parts$delta)
   expect_lt(b1$parts$delta, b1$parts$hi)
-  expect_equal(b1$parts$delta, gelbd(y, g, a)$parts$delta)
+  expect_equal(b1$parts$delta, gelbd(y, g, a)$parts$delta,
+      tolerance = testthat_tolerance())
 })
 
 test_that("gelbd: refusals", {

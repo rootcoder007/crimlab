@@ -19,8 +19,10 @@ test_that("hapmp counts and bounds an observed haplotype", {
   r <- hapmp(3, 1000, mthd = "cp", level = 0.99)
   # the bound is where the exact one-sided test of x <= 3 has p = 0.01
   expect_equal(stats::pbinom(3, 1000, r[["pi"]]), 0.01, tolerance = 1e-8)
-  expect_equal(hapmp(5, 5, mthd = "cp")[["pi"]], 1)
-  expect_equal(r[["log10lr"]], -log10(r[["mp"]]))
+  expect_equal(hapmp(5, 5, mthd = "cp")[["pi"]], 1,
+      tolerance = testthat_tolerance())
+  expect_equal(r[["log10lr"]], -log10(r[["mp"]]),
+      tolerance = testthat_tolerance())
 })
 
 test_that("hapmp refuses bad input", {

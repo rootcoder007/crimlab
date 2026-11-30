@@ -3,6 +3,8 @@
 
 test_that("Rosenbaum 20.2.4 and 20.2.6: Fisher and truncated products", {
   f <- evfac(c(1.134e-8, 0.00174))
+  expect_output(print(f))
+  expect_no_error(drw(plot(f)))
   expect_equal(f$grid$comb, 5.072e-10, tolerance = 0.005)
   f <- evfac(c(0.0505, 0.0601))
   expect_equal(round(f$grid$comb, 4), 0.0206)
@@ -27,7 +29,7 @@ test_that("Rosenbaum Table 20.4: truncated at 0.1", {
                 c(0.0015, 0.0054, 0.0101, 0.0165, 0.1507),
                 c(0.0119, 0.0345, 0.0647, 0.1163, 1.0000))
   # the inputs are printed to four decimals: agreement to one unit there
-  expect_true(max(abs(f$tab - want)) <= 1.5e-4)
+  expect_lte(max(abs(f$tab - want)), 1.5e-4)
   expect_identical(dimnames(f$tab), list(names(x), names(u)))
   # closed testing at (3.5, 1.6) and (3.7, 1.8), as in the text
   g <- f$grid
@@ -66,20 +68,22 @@ test_that("the truncated product equals its distribution by simulation", {
   p <- c(0.01, 0.3, 0.04)
   expect_equal(evfac(p, trunc = 0.2)$grid$comb,
                mean(w <= prod(p[p <= 0.2])), tolerance = 0.03)
-  expect_equal(evfac(c(0.5, 0.7), trunc = 0.2)$grid$comb, 1)
-  expect_equal(evfac(c(0, 0.7))$grid$comb, 0)
+  expect_equal(evfac(c(0.5, 0.7), trunc = 0.2)$grid$comb, 1,
+      tolerance = testthat_tolerance())
+  expect_equal(evfac(c(0, 0.7))$grid$comb, 0, tolerance = testthat_tolerance())
 })
 
 test_that("partial ranks: the tannery moments and a direct computation", {
   set.seed(3)
   y <- cbind(e1 = rnorm(30, 2), e2 = rnorm(30, 1), c = rnorm(30))
   f <- evfac(y = y)
-  expect_equal(f$fac$mean, c(60, 45))
+  expect_equal(f$fac$mean, c(60, 45), tolerance = testthat_tolerance())
   expect_equal(f$fac$var, c(20, 7.5))
   r3 <- sum(apply(y, 1, function(r) rank(r)[3]))
   r2 <- sum(apply(y[, 1:2], 1, function(r) rank(r)[2]))
-  expect_equal(f$fac$stat, c(r3, r2))
-  expect_equal(f$fac$p, pnorm(c((r3 - 60) / sqrt(20), (r2 - 45) / sqrt(7.5))))
+  expect_equal(f$fac$stat, c(r3, r2), tolerance = testthat_tolerance())
+  expect_equal(f$fac$p, pnorm(c((r3 - 60) / sqrt(20), (r2 - 45) / sqrt(7.5))),
+      tolerance = testthat_tolerance())
   expect_equal(f$grid$comb,
                pchisq(-2 * sum(log(f$fac$p)), 4, lower.tail = FALSE),
                tolerance = 1e-12)
@@ -90,9 +94,11 @@ test_that("partial ranks: the tannery moments and a direct computation", {
   yt <- rbind(c(1, 1, 0), c(2, 3, 3), c(5, 4, 6))
   ft <- evfac(y = yt)
   a <- t(apply(yt, 1, rank))
-  expect_equal(ft$fac$var[1], sum(apply(a, 1, function(r) mean((r - 2)^2))))
+  expect_equal(ft$fac$var[1], sum(apply(a, 1, function(r) mean((r - 2)^2))),
+      tolerance = testthat_tolerance())
   # block order does not matter
-  expect_equal(evfac(y = y[30:1, ])$fac, f$fac)
+  expect_equal(evfac(y = y[30:1, ])$fac, f$fac,
+      tolerance = testthat_tolerance())
 })
 
 test_that("refusals and missing values", {
@@ -105,7 +111,8 @@ test_that("refusals and missing values", {
   expect_error(evfac(y = matrix(1:6, 3)), "three")
   y <- matrix(c(1, 2, NA, 3, 4, 5, 6, 7, 8), 3)
   expect_error(evfac(y = y), "narm")
-  expect_equal(nrow(evfac(y = y, narm = TRUE)$fac), 2)
+  expect_equal(nrow(evfac(y = y, narm = TRUE)$fac), 2,
+      tolerance = testthat_tolerance())
   expect_error(evfac(y = matrix(1, 3, 3)), "no variance")
   expect_output(print(evfac(c(0.01, 0.02))), "Fisher")
 })

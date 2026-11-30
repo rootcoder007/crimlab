@@ -37,10 +37,10 @@ test_that("the book's table is reproduced", {
   expect_equal(1 / (1 + r$cls$fpt), r$cls$facc, tolerance = 1e-14)
   # Berk and Hyatt (2015): two false positives per true positive, 0.333
   bh <- cnftab(rep(c(0, 1, 0), c(5, 3, 6)), rep(c(0, 1), c(5, 9)))
-  expect_equal(bh$cls$fpt[2], 2)
+  expect_equal(bh$cls$fpt[2], 2, tolerance = testthat_tolerance())
   expect_equal(round(bh$cls$facc[2], 3), 0.333)
-  expect_equal(r$cls$n, c(14210, 252))
-  expect_equal(r$cls$nf, c(12773, 1689))
+  expect_equal(r$cls$n, c(14210, 252), tolerance = testthat_tolerance())
+  expect_equal(r$cls$nf, c(12773, 1689), tolerance = testthat_tolerance())
   expect_equal(r$cls$skill,
                1 - c(99 / 12773, 1536 / 1689) / c(252, 14210) * 14462,
                tolerance = 1e-13)
@@ -111,8 +111,8 @@ test_that("three classes by hand, with a loss matrix", {
   expect_equal(r$cls$use, c(55, 35, 20) / 110, tolerance = 1e-14)
   expect_identical(paste(r$pair$a, r$pair$b), c("lo mid", "lo hi", "mid hi"))
   expect_equal(r$pair$ratio, c(10 / 4, 2 / 1, 6 / 5), tolerance = 1e-14)
-  expect_equal(r$pair$nab, c(10, 2, 6))
-  expect_equal(r$pair$nba, c(4, 1, 5))
+  expect_equal(r$pair$nab, c(10, 2, 6), tolerance = testthat_tolerance())
+  expect_equal(r$pair$nba, c(4, 1, 5), tolerance = testthat_tolerance())
   # the loss is 41: 4 times 2, 1 times 5, 10, 5 times 2, 2 and 6
   expect_equal(r$sum$loss, 41 / 110, tolerance = 1e-14)
   # one forecast for all: lo 30*2 + 18*5 = 150, mid 62 + 36 = 98,
@@ -158,7 +158,7 @@ test_that("group differences have Newcombe limits", {
   # the other base group, by label and by position
   r2 <- cnftab(y, p, g, base = "b")
   r3 <- cnftab(y, p, g, base = 2)
-  expect_equal(r2$dif, r3$dif)
+  expect_equal(r2$dif, r3$dif, tolerance = testthat_tolerance())
   expect_equal(r2$dif$est, -d$est, tolerance = 1e-14)
   # factor, character and numeric groups, and the order of the cases
   gf <- factor(g, levels = c("b", "a"))
@@ -168,9 +168,10 @@ test_that("group differences have Newcombe limits", {
   o <- sample(length(y))
   r5 <- cnftab(y[o], p[o], g[o])
   expect_equal(r5[c("cls", "pair", "sum", "dif")],
-               r[c("cls", "pair", "sum", "dif")])
+               r[c("cls", "pair", "sum", "dif")],
+                   tolerance = testthat_tolerance())
   r6 <- cnftab(y, p, ifelse(g == "a", 1, 2))
-  expect_equal(r6$dif$est, d$est)
+  expect_equal(r6$dif$est, d$est, tolerance = testthat_tolerance())
 })
 
 test_that("the bootstrap is the multinomial resampling it documents", {
@@ -181,7 +182,8 @@ test_that("the bootstrap is the multinomial resampling it documents", {
   r <- cnftab(d$y, d$p, nboot = 400, seed = 7)
   expect_identical(.Random.seed, old)
   expect_identical(r$ci, "bootstrap")
-  expect_equal(cnftab(d$y, d$p, nboot = 400, seed = 7)$cls, r$cls)
+  expect_equal(cnftab(d$y, d$p, nboot = 400, seed = 7)$cls, r$cls,
+      tolerance = testthat_tolerance())
   # by hand: 400 multinomial tables with the generator set the same way
   set.seed(7L)
   dr <- rmultinom(400, 70, as.vector(n))
@@ -204,7 +206,7 @@ test_that("the bootstrap is the multinomial resampling it documents", {
   a <- cnftab(d$y, d$p, nboot = 50)
   set.seed(5)
   b <- cnftab(d$y, d$p, nboot = 50)
-  expect_equal(a$cls, b$cls)
+  expect_equal(a$cls, b$cls, tolerance = testthat_tolerance())
   # with groups: each resampled apart, limits of the difference
   g <- rep(c("a", "b"), length.out = 70)
   rg <- cnftab(d$y, d$p, g, nboot = 200, seed = 1)
@@ -224,17 +226,17 @@ test_that("bootstrap and Wilson limits agree in a large sample", {
 test_that("edge cases", {
   # one case
   r <- cnftab(1, 1)
-  expect_equal(r$sum$acc, 1)
+  expect_equal(r$sum$acc, 1, tolerance = testthat_tolerance())
   expect_identical(r$lev, "1")
-  expect_equal(nrow(r$pair), 0L)
+  expect_equal(nrow(r$pair), 0L, tolerance = testthat_tolerance())
   # constant forecast: a class never forecast has no forecasting accuracy
   r <- cnftab(c(0, 0, 1, 1), c(0, 0, 0, 0))
-  expect_equal(r$cls$cacc, c(1, 0))
+  expect_equal(r$cls$cacc, c(1, 0), tolerance = testthat_tolerance())
   expect_true(is.nan(r$cls$facc[2]))
   expect_true(is.nan(r$cls$fpt[2]))
   expect_equal(r$cls$facc[1], 0.5)
   expect_identical(r$pair$ratio, 0)
-  expect_equal(r$sum$skill, 0)
+  expect_equal(r$sum$skill, 0, tolerance = testthat_tolerance())
   # no errors either way: the ratio is undefined; one way only: infinite
   expect_true(is.nan(cnftab(c(0, 1), c(0, 1))$pair$ratio))
   expect_identical(cnftab(c(0, 0, 1), c(0, 1, 1))$pair$ratio, Inf)
@@ -242,7 +244,7 @@ test_that("edge cases", {
   r <- cnftab(c("a", "a", "b"), c("a", "c", "b"))
   expect_identical(r$lev, c("a", "b", "c"))
   expect_true(is.nan(r$cls$cacc[3]))
-  expect_equal(r$cls$facc[3], 0)
+  expect_equal(r$cls$facc[3], 0, tolerance = testthat_tolerance())
   # logical and factor labels; labels sort as text, as in fair()
   r <- cnftab(c(TRUE, FALSE, TRUE), c(TRUE, TRUE, FALSE))
   expect_identical(r$lev, c("FALSE", "TRUE"))
@@ -252,7 +254,7 @@ test_that("edge cases", {
   )
   # a group of one case
   r <- cnftab(c(0, 1, 1), c(0, 1, 0), c("a", "a", "b"))
-  expect_equal(r$sum$n, c(2, 1))
+  expect_equal(r$sum$n, c(2, 1), tolerance = testthat_tolerance())
   expect_output(print(r), "Group b")
   expect_output(print(cnftab(bk$y, bk$p)), "15.5152")
 })

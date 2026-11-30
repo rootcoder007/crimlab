@@ -8,9 +8,10 @@ test_that("cnsamp: beta posterior, expected losses, nreq", {
   expect_equal(unname(r$el["d1"]), ph2 * 2, tolerance = 1e-12)
   expect_equal(unname(r$el["d2"]), (1 - ph2) * 1, tolerance = 1e-12)
   u <- cnsamp(0, 0, thr = 0.95, prob = 0.95)
-  expect_equal(u$nreq, 58)
+  expect_equal(u$nreq, 58, tolerance = testthat_tolerance())
   m <- 0:200
-  expect_equal(u$nreq, min(m[1 - 0.95^(m + 1) >= 0.95]))
+  expect_equal(u$nreq, min(m[1 - 0.95^(m + 1) >= 0.95]),
+      tolerance = testthat_tolerance())
 })
 
 test_that("cntreg: the Poisson fit is glm's; the overdispersion LR", {
@@ -67,13 +68,17 @@ test_that("corr: incap, incapr, sellab, losbnd, sntbnd, hzdsel", {
   rel <- c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE)
   rule <- c(TRUE, FALSE, TRUE, TRUE, TRUE, FALSE)
   s <- sellab(y, rel, rule)
-  expect_equal(unname(s[c("lower", "upper", "width")]), c(2, 3, 1) / 4)
+  expect_equal(unname(s[c("lower", "upper", "width")]), c(2, 3, 1) / 4,
+      tolerance = testthat_tolerance())
   l <- losbnd(c(2, 4, 6), c(10, 1))
-  expect_equal(unname(l[c("lower", "bias")]), c(23 / 5, 2 / 5 * (5.5 - 4)))
+  expect_equal(unname(l[c("lower", "bias")]), c(23 / 5, 2 / 5 * (5.5 - 4)),
+      tolerance = testthat_tolerance())
   z <- c("a", "a", "b", "b", "b")
   sb <- sntbnd(c(1, 0, 1, 1, 0), z, treat = "b")
-  expect_equal(sb$lower[1:2], c(0.5 * 0.4, (2 / 3) * 0.6))
-  expect_equal(sb$upper[1:2], c(0.5 * 0.4 + 0.6, (2 / 3) * 0.6 + 0.4))
+  expect_equal(sb$lower[1:2], c(0.5 * 0.4, (2 / 3) * 0.6),
+      tolerance = testthat_tolerance())
+  expect_equal(sb$upper[1:2], c(0.5 * 0.4 + 0.6, (2 / 3) * 0.6 + 0.4),
+      tolerance = testthat_tolerance())
   hz <- hzdsel(0.3, 0.5, 0.1, c(0.5, 0.7), c(0.9, 0.9))
   sh <- 0.3 * c(0.5, 0.7) / (0.3 * c(0.5, 0.7) + 0.7 * 0.9)
   expect_equal(unname(hz[c("share0", "share1")]), sh, tolerance = 1e-15)
@@ -87,8 +92,8 @@ test_that("cmpsc: a signature against a shifted copy of itself", {
   b <- c(rnorm(30), a)
   r <- cmpsc(a, b, len = 50)
   # b[t + 30] = a[t]: every basis segment is congruent at lag 30
-  expect_equal(r$nseg, floor(600 / 50))
-  expect_equal(r$pos, 30)
-  expect_equal(r$score, r$nseg)
-  expect_equal(r$scaled, 1)
+  expect_equal(r$nseg, floor(600 / 50), tolerance = testthat_tolerance())
+  expect_equal(r$pos, 30, tolerance = testthat_tolerance())
+  expect_equal(r$score, r$nseg, tolerance = testthat_tolerance())
+  expect_equal(r$scaled, 1, tolerance = testthat_tolerance())
 })

@@ -36,8 +36,10 @@ test_that("polval: sample means by cells match the hand computation", {
                c(4.25 - 1, 3.875 - 1, 0.375), tolerance = 1e-14)
   # treat-all against treat-none is the difference in means
   a <- polval(y, d, 1, 0)$est
-  expect_equal(a$est[3], mean(y[d == 1]) - mean(y[d == 0]))
-  expect_equal(a$se[3], sqrt(var(y[d == 1]) / 4 + var(y[d == 0]) / 4))
+  expect_equal(a$est[3], mean(y[d == 1]) - mean(y[d == 0]),
+      tolerance = testthat_tolerance())
+  expect_equal(a$se[3], sqrt(var(y[d == 1]) / 4 + var(y[d == 0]) / 4),
+      tolerance = testthat_tolerance())
 })
 
 test_that("polval: AIPW scores and their value match the hand numbers", {
@@ -47,7 +49,8 @@ test_that("polval: AIPW scores and their value match the hand numbers", {
   m0 <- c(0.5, 0.5, 1, 2)
   # g1 = 0.5, 1, 3, 2; g0 = 0.5, -0.5, 1, 4 at ps = 0.5
   g <- .pqsc("polval", y, d, m1, m0, 0.5)
-  expect_equal(unname(g), cbind(c(0.5, -0.5, 1, 4), c(0.5, 1, 3, 2)))
+  expect_equal(unname(g), cbind(c(0.5, -0.5, 1, 4), c(0.5, 1, 3, 2)),
+      tolerance = testthat_tolerance())
   r <- polval(y, d, c(1, 0, 1, 0), m1 = m1, m0 = m0, ps = 0.5)
   expect_identical(r$mthd, "scores")
   expect_equal(r$est$est, 1.75, tolerance = 1e-14)
@@ -62,8 +65,10 @@ test_that("polval: AIPW scores and their value match the hand numbers", {
   # unequal propensities
   ps <- c(0.2, 0.4, 0.5, 0.8)
   g2 <- .pqsc("polval", y, d, m1, m0, ps)
-  expect_equal(g2[, "g1"], m1 + d * (y - m1) / ps)
-  expect_equal(g2[, "g0"], m0 + (1 - d) * (y - m0) / (1 - ps))
+  expect_equal(g2[, "g1"], m1 + d * (y - m1) / ps,
+      tolerance = testthat_tolerance())
+  expect_equal(g2[, "g0"], m0 + (1 - d) * (y - m0) / (1 - ps),
+      tolerance = testthat_tolerance())
 })
 
 test_that("polval: several actions from a score matrix", {

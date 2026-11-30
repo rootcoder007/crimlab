@@ -13,9 +13,11 @@ test_that("calaud: ranks, gaps, Spearman and the between sum of squares", {
   R <- rank(-rs)
   Q <- rank(-rt)
   g <- Q - R
-  expect_equal(r$areas$gap, unname(g[r$areas$area]))
+  expect_equal(r$areas$gap, unname(g[r$areas$area]),
+      tolerance = testthat_tolerance())
   expect_equal(unname(r$spear["rho"]), cor(R, Q), tolerance = 1e-14)
-  expect_equal(unname(r$spear["s"]), sum((R - Q)^2))
+  expect_equal(unname(r$spear["s"]), sum((R - Q)^2),
+      tolerance = testthat_tolerance())
   ga <- tapply(rep(c("x", "y"), 4), letters[1:8], identity)
   gh <- tapply(g, ga[names(g)], mean)
   mh <- table(ga)
@@ -78,7 +80,7 @@ test_that("cateq: groups by ranks within folds, means and HC2 errors", {
     i <- fold == k
     gr[i] <- pmin(4, ceiling(4 * rank(tau[i]) / sum(i)))
   }
-  expect_equal(r$group, gr)
+  expect_equal(r$group, gr, tolerance = testthat_tolerance())
   th <- tapply(sc, gr, mean)
   se <- sqrt(tapply(sc, gr, var) / table(gr))
   expect_equal(r$grp$est, unname(as.numeric(th)), tolerance = 1e-14)

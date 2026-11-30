@@ -6,9 +6,12 @@ test_that("cnftab() rates and Wilson limits are those of its help", {
   r <- cnftab(y, p)
   tb <- table(factor(y, 1:3), factor(p, 1:3))
   cl <- r$cls
-  expect_equal(cl$cacc, unname(diag(tb) / rowSums(tb)))
-  expect_equal(cl$facc, unname(diag(tb) / colSums(tb)))
-  expect_equal(cl$base, unname(rowSums(tb) / 12))
+  expect_equal(cl$cacc, unname(diag(tb) / rowSums(tb)),
+      tolerance = testthat_tolerance())
+  expect_equal(cl$facc, unname(diag(tb) / colSums(tb)),
+      tolerance = testthat_tolerance())
+  expect_equal(cl$base, unname(rowSums(tb) / 12),
+      tolerance = testthat_tolerance())
   z <- qnorm(0.975)
   x <- diag(tb)[1]
   m <- sum(tb[1, ])
@@ -23,14 +26,14 @@ test_that("cstcut() cost rule is the argmin of FP + r FN", {
   y <- rbinom(60, 1, s)
   r <- cstcut(s, y, ratio = 3, mthd = "cost")
   cand <- c(-Inf, sort(unique(s)))
-  cost <- sapply(cand, function(c) {
+  cost <- vapply(cand, function(c) {
     sum(s > c & y == 0) + 3 * sum(s <= c & y == 1)
-  })
+  }, FUN.VALUE = 0)
   best <- max(cand[cost == min(cost)])
-  expect_equal(r$cut, best)
-  expect_equal(r$bayes, 1 / 4)
+  expect_equal(r$cut, best, tolerance = testthat_tolerance())
+  expect_equal(r$bayes, 1 / 4, tolerance = testthat_tolerance())
   t <- r$tab[r$tab$group == "all", ]
-  expect_equal(t$loss, min(cost) / 60)
+  expect_equal(t$loss, min(cost) / 60, tolerance = testthat_tolerance())
 })
 
 test_that("eqbase() weights give each group the target and keep totals", {

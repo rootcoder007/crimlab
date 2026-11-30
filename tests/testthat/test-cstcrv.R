@@ -74,6 +74,7 @@ test_that("cstcrv: definitions, bootstrap and the Qini identity", {
   expect_gt(r$curve$se[10], 0)
   # equal costs: area times the mean score is ratetc()'s Qini
   q1 <- ratetc(x, score = g, nboot = 0)
+  expect_no_error(drw(plot(q1)))
   a1 <- cstcrv(x, score = g, nboot = 0)
   expect_equal(a1$est$est * a1$tot[["gain"]], q1$est$est[2],
                tolerance = 1e-12)

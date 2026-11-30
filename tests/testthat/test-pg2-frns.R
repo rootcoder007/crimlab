@@ -80,7 +80,8 @@ test_that("lrcal(), cllrmin(), tipplt() and eceplt() follow their pages", {
   grDevices::dev.off()
   unlink(f)
   expect_equal(t$same$share,
-               vapply(t$same$log10lr, function(v) mean(log10(s) >= v), 0))
+               vapply(t$same$log10lr, function(v) mean(log10(s) >= v), 0),
+                   tolerance = testthat_tolerance())
   pr <- 10 / 11
   ece <- pr * mean(log2(1 + 1 / (s * 10))) + (1 - pr) * mean(log2(1 + d * 10))
   expect_equal(e$ece[3], ece, tolerance = 1e-12)

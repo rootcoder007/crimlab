@@ -9,6 +9,7 @@ gy <- c(0, 1, 2)
 test_that("srf3d projects, orders and shades as documented", {
   z <- outer(gx, gy, function(a, b) a^2 + b)
   s <- srf3d(gx, gy, z, theta = 30, phi = 20, expand = 0.5, floor = 0.5)
+  expect_no_error(drw(plot(s)))
   expect_length(s$fs, (length(gx) - 1) * (length(gy) - 1))
   # the corners of a facet from the formula of the help
   z0 <- min(z) - 0.5 * diff(range(z))
@@ -30,7 +31,8 @@ test_that("srf3d projects, orders and shades as documented", {
   f <- srf3d(gx, gy, matrix(1, 4, 3), phi = 25, lphi = 20)
   expect_equal(f$fs, rep(0.2 + 0.8 * sin(45 * pi / 180), 6),
                tolerance = 1e-12)
-  expect_equal(unique(srf3d(gx, gy, z, shade = FALSE)$fs), 1)
+  expect_equal(unique(srf3d(gx, gy, z, shade = FALSE)$fs), 1,
+      tolerance = testthat_tolerance())
   expect_length(srf3d(gx, gy, z)$bf, 12)
   expect_length(srf3d(gx, gy, z, box = FALSE)$bf, 7)
   # the contour of z = x at 0.75: segments at x = 0.75 only
@@ -83,7 +85,7 @@ test_that("smxcrv gives eqs. 3 and 5 and labels touching the curves", {
   expect_equal(r$h, ifelse(abs(t) < e, t^2 / (2 * e) + e / 2, abs(t)),
                tolerance = 1e-14)
   gm <- 0.692258 * e
-  expect_equal(r$gamma, gm)
+  expect_equal(r$gamma, gm, tolerance = testthat_tolerance())
   expect_equal(r$hg, ifelse(abs(t) < gm, t^2 / (2 * gm) + gm / 2, abs(t)),
                tolerance = 1e-14)
   # eq. 6: tau(gamma) is smallest near .6922 e
@@ -155,12 +157,13 @@ test_that("smxcmp reports stress-1 and the paper's table shape", {
   X <- matrix(runif(20), 10)
   D <- as.matrix(dist(X, method = "manhattan"))
   r <- smxcmp(D, p = 1, nstart = 6, smooth = 10, seed = 3)
-  expect_equal(dim(r$stress), c(6L, 3L))
-  expect_equal(r$methods, c("smooth", "smacof", "kyst"))
+  expect_equal(dim(r$stress), c(6L, 3L), tolerance = testthat_tolerance())
+  expect_identical(r$methods, c("smooth", "smacof", "kyst"))
   expect_equal(r$mean, colMeans(r$stress), tolerance = 1e-14)
   expect_equal(r$sd, apply(r$stress, 2, stats::sd), tolerance = 1e-12)
-  expect_equal(r$min, apply(r$stress, 2, min))
-  expect_equal(r$nbest, colSums(r$stress <= r$best + 1e-4))
+  expect_equal(r$min, apply(r$stress, 2, min), tolerance = testthat_tolerance())
+  expect_equal(r$nbest, colSums(r$stress <= r$best + 1e-4),
+      tolerance = testthat_tolerance())
   bx <- apply(r$stress, 2, function(v) grDevices::boxplot.stats(v)$stats)
   expect_equal(r$box, bx, tolerance = 1e-14)
   # error-free city-block data (their section 5.1): smoothing reaches the
@@ -177,7 +180,7 @@ test_that("smxcmp reports stress-1 and the paper's table shape", {
 test_that("smxsim follows the design and summarises each cell", {
   s <- smxsim(n = 6, ndim = 2, p = c(1, 2), err = c(0, 0.15), nstart = 4,
               smooth = 4, seed = 9)
-  expect_equal(nrow(s$cells), 2 * 2 * 3)
+  expect_equal(nrow(s$cells), 2 * 2 * 3, tolerance = testthat_tolerance())
   expect_setequal(unique(s$cells$err), c(0, 0.15))
   for (i in seq_len(nrow(s$cells))) {
     v <- s$starts$stress[s$starts$cell == i]
@@ -194,15 +197,17 @@ test_that("losgeo: the line of sight attains the pair's distance", {
   V <- rbind(c(-2, 0), c(3, 0), c(0, 0), c(0, 2), c(1, -1))
   C <- rbind(c(-1, 0), c(1, 0), c(0, 1))
   g <- losgeo(V, C, pair = c(1, 2))
-  expect_equal(g$dab, 2)
-  expect_equal(max(g$dif), 2)
-  expect_equal(min(g$sum), 2)
-  expect_equal(g$imax, 1L)
-  expect_equal(g$imin, 3L)
-  expect_true(all(g$dif <= g$dab + 1e-12) && all(g$sum >= g$dab - 1e-12))
-  expect_equal(g$dtrue, c(2, sqrt(2), sqrt(2)))
+  expect_equal(g$dab, 2, tolerance = testthat_tolerance())
+  expect_equal(max(g$dif), 2, tolerance = testthat_tolerance())
+  expect_equal(min(g$sum), 2, tolerance = testthat_tolerance())
+  expect_equal(g$imax, 1L, tolerance = testthat_tolerance())
+  expect_equal(g$imin, 3L, tolerance = testthat_tolerance())
+  expect_true(all(g$dif <= g$dab + 1e-12))
+  expect_true(all(g$sum >= g$dab - 1e-12))
+  expect_equal(g$dtrue, c(2, sqrt(2), sqrt(2)),
+      tolerance = testthat_tolerance())
   B <- losord(as.matrix(g$R))$diss
-  expect_equal(g$diss, B[upper.tri(B)])
+  expect_equal(g$diss, B[upper.tri(B)], tolerance = testthat_tolerance())
   expect_error(losgeo(V, C, pair = c(1, 1)), "pair")
 })
 
@@ -221,7 +226,7 @@ test_that("shpsim: the analysis of variance adds up and matches lm()", {
   s <- shpsim(n = c(3, 6), err = c(0, 0.05), angle = c(90, 360), nrep = 4,
               seed = 1)
   ru <- s$runs
-  expect_equal(nrow(ru), 2 * 2 * 2 * 4)
+  expect_equal(nrow(ru), 2 * 2 * 2 * 4, tolerance = testthat_tolerance())
   tb <- s$table
   expect_equal(sum(tb$SS[1:8]), tb$SS[9], tolerance = 1e-10)
   y <- log(ru$dist)

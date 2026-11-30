@@ -67,7 +67,8 @@ test_that("scrlr kde is the ratio of the two kernel densities", {
   expect_equal(r[["lr"]], want, tolerance = 1e-13)
   expect_true(all(is.na(r[["lo"]])))
   r <- scrlr(0, s, d, "kde")
-  expect_equal(unname(r[["par"]]), c(stats::bw.nrd0(s), stats::bw.nrd0(d)))
+  expect_equal(unname(r[["par"]]), c(stats::bw.nrd0(s), stats::bw.nrd0(d)),
+      tolerance = testthat_tolerance())
 })
 
 test_that("scrlr does not depend on the order of the scores", {

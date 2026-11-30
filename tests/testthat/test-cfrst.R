@@ -83,12 +83,13 @@ test_that("cfrst: honest trees fill leaves with the other half only", {
     f <- cfone(z$x, z$y - z$m, z$d - 0.5, ntree = 6, hon = hon)
     s <- floor(0.5 * 200)
     root <- f$st[5L * f$off[1:6] + 1L]
-    expect_equal(root, rep(if (hon) s - ceiling(s / 2) else s, 6))
+    expect_equal(root, rep(if (hon) s - ceiling(s / 2) else s, 6),
+        tolerance = testthat_tolerance())
     # every estimation row reaches exactly one leaf of each tree
     lf <- which(f$var < 0L)
     tr <- findInterval(lf - 1L, f$off)
     expect_equal(as.vector(tapply(f$st[5L * (lf - 1L) + 1L], tr, sum)),
-                 root)
+                 root, tolerance = testthat_tolerance())
   }
   # one row's outcome moved far: in no honest tree does it both move a
   # split and enter the leaf sums (the root's sum of outcomes); without
@@ -119,6 +120,7 @@ test_that("cfrst: no row's effect uses an outcome of its own fold", {
   z <- cfdat(400)
   fo <- rep(1:2, length.out = 400)
   a <- cfrst(z$y, z$d, z$x, fo, m = z$m, ps = 0.5, ntree = 40)
+  expect_output(print(a))
   y2 <- z$y
   y2[fo == 1] <- y2[fo == 1] + rnorm(200, sd = 3)
   b <- cfrst(y2, z$d, z$x, fo, m = z$m, ps = 0.5, ntree = 40)
@@ -163,7 +165,7 @@ test_that("cfrst: effects, scores and average effect", {
   r2 <- cfrst(z$y, z$d, z$x, fo, m = z$m, ps = 0.5, ntree = 200,
               newx = z$x[1:5, ])
   expect_identical(r2$tau, r$tau)
-  expect_equal(dim(r2$new), c(5L, 2L))
+  expect_equal(dim(r2$new), c(5L, 2L), tolerance = testthat_tolerance())
   expect_output(print(r), "cfrst: causal forest, 1200 rows in 3 folds")
 })
 

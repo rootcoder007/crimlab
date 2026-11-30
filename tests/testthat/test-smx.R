@@ -17,7 +17,8 @@ test_that("smacf(nstart =) keeps the best of the starts drawn from seed", {
   expect_equal(f$starts, st, tolerance = 1e-8)
   expect_equal(f$stress, min(st), tolerance = 1e-10)
   expect_equal(f$stress, rstress(f$coords, D), tolerance = 1e-10)
-  expect_true(f$nlocal >= 1 && f$nlocal <= 3)
+  expect_true(f$nlocal >= 1)
+  expect_true(f$nlocal <= 3)
   # the default call is unchanged by the new arguments
   expect_identical(smacf(D)$coords, smacf(D, nstart = 1, p = 2)$coords)
 })
@@ -62,7 +63,7 @@ test_that("smacf(p =) lowers Minkowski stress at every step", {
   expect_equal(f$stress, rstress(f$coords, D, 1), tolerance = 1e-10)
   # better in city-block stress than the Euclidean solution
   expect_lt(f$stress, rstress(smacf(D)$coords, D, 1))
-  expect_equal(f$p, 1)
+  expect_equal(f$p, 1, tolerance = testthat_tolerance())
   # p > 2 and the dominance metric are fitted since refs2 (test-smacfp.R)
   expect_identical(smacf(D, p = 3)$p, 3)
   expect_identical(smacf(D, p = Inf)$p, Inf)
@@ -75,7 +76,7 @@ test_that("smunf(xs =) places respondents among fixed stimuli", {
   xr <- matrix(rnorm(8), 4)
   D <- as.matrix(dist(rbind(xr, zs)))[1:4, 5:10]
   u <- smunf(D, xs = zs, maxit = 3000, tol = 1e-15)
-  expect_equal(u$xs, zs)
+  expect_equal(u$xs, zs, tolerance = testthat_tolerance())
   expect_equal(u$xr, xr, tolerance = 1e-5)
   expect_lt(u$stress, 1e-10)
   D[2, 3] <- NA
@@ -141,8 +142,9 @@ test_that("smunf(type = \"ordinal\", cond = \"row\") is PREFSCAL-type", {
     o <- order(D[i, ])
     expect_true(all(diff(u$dhat[i, o]) >= -1e-12))
   }
-  expect_equal(u$dhat[2, 3], u$dhat[2, 4])
-  expect_true(is.na(u$int) && is.na(u$slope))
+  expect_equal(u$dhat[2, 3], u$dhat[2, 4], tolerance = testthat_tolerance())
+  expect_true(is.na(u$int))
+  expect_true(is.na(u$slope))
   u1 <- smunf(D, type = "ordinal", cond = "row", pen = c(0.5, 0.5),
               maxit = 1)
   expect_lt(u$pstress, u1$pstress)

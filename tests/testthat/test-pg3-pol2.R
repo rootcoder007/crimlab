@@ -11,6 +11,7 @@ test_that("polval() score estimate and se are those of its help", {
   ps <- rep(0.4, n)
   pol <- as.numeric(x > 0.3)
   r <- polval(y, d, pol, m1 = m1, m0 = m0, ps = ps, cost = 0.1)
+  expect_output(print(r))
   g1 <- m1 + d * (y - m1) / ps
   g0 <- m0 + (1 - d) * (y - m0) / (1 - ps)
   v <- pol * (g1 - 0.1) + (1 - pol) * g0

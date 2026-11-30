@@ -2,8 +2,9 @@
 
 test_that("cjpost beta-binomial matches the closed forms of sec. 3.2.1", {
   r <- cjpost(3, 50, a = 2, b = 5, level = 0.9, thr = c(0.03, 0.1))
+  expect_output(print(r))
   expect_s3_class(r, "cjpost")
-  expect_equal(unname(r$post), c(5, 52))
+  expect_equal(unname(r$post), c(5, 52), tolerance = testthat_tolerance())
   m <- 5 / 57
   expect_equal(r$tab$mean, m, tolerance = 1e-14)
   expect_equal(r$tab$var, 5 * 52 / (57^2 * 58), tolerance = 1e-14)
@@ -27,7 +28,7 @@ test_that("cjpost beta-binomial matches the closed forms of sec. 3.2.1", {
 
 test_that("cjpost gamma-Poisson matches sec. 3.2.2", {
   r <- cjpost(9, 1, "pois", a = 16, b = 4, thr = 4)
-  expect_equal(unname(r$post), c(25, 5))
+  expect_equal(unname(r$post), c(25, 5), tolerance = testthat_tolerance())
   expect_equal(r$tab$mean, 5, tolerance = 1e-14)
   expect_equal(r$tab$var, 1, tolerance = 1e-14)
   expect_equal(r$tab$wt, 0.8, tolerance = 1e-14)
@@ -39,14 +40,16 @@ test_that("cjpost gamma-Poisson matches sec. 3.2.2", {
           (16 + k) * log(5))
   }
   expect_equal(r$tab$ptail, 1 - sum(px(0:8)), tolerance = 1e-12)
-  expect_equal(cjpost(0, 2, "pois")$tab$ptail, 1)
+  expect_equal(cjpost(0, 2, "pois")$tab$ptail, 1,
+      tolerance = testthat_tolerance())
 })
 
 test_that("cjpost edge cases", {
   r <- cjpost(0, 0)
   expect_equal(r$tab$mean, 0.5)
-  expect_equal(r$tab$wt, 1)
-  expect_equal(cjpost(10, 10)$tab$median, stats::qbeta(0.5, 11, 1))
+  expect_equal(r$tab$wt, 1, tolerance = testthat_tolerance())
+  expect_equal(cjpost(10, 10)$tab$median, stats::qbeta(0.5, 11, 1),
+      tolerance = testthat_tolerance())
   expect_equal(cjpost(2, 0.5, "pois")$post[["b"]], 1.5)
 })
 

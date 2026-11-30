@@ -54,12 +54,15 @@ test_that("dtamet likelihood and maximum by brute force", {
   cf <- r$coef
   cf[["rho"]] <- cf[["rho"]] * 0.8
   expect_lt(brute(cf), r$loglik)
-  expect_equal(r$se[["est"]], plogis(r$coef[["muA"]]))
+  expect_equal(r$se[["est"]], plogis(r$coef[["muA"]]),
+      tolerance = testthat_tolerance())
   expect_equal(unname(r$se[c("lo", "hi")]),
                plogis(r$coef[["muA"]] + c(-1, 1) * qnorm(0.975) *
                         r$se[["sterr"]]), tolerance = 1e-14)
-  expect_equal(r$lrpos, r$se[["est"]] / (1 - r$sp[["est"]]))
-  expect_equal(r$lrneg, (1 - r$se[["est"]]) / r$sp[["est"]])
+  expect_equal(r$lrpos, r$se[["est"]] / (1 - r$sp[["est"]]),
+      tolerance = testthat_tolerance())
+  expect_equal(r$lrneg, (1 - r$se[["est"]]) / r$sp[["est"]],
+      tolerance = testthat_tolerance())
   # quadrature converges in the number of nodes
   expect_equal(dtamet(tp, fn, tn, fp, nq = 7)$loglik, r$loglik,
                tolerance = 1e-6)
@@ -89,8 +92,8 @@ test_that("dtamet nonparametric estimator from eq. 21.12-21.15", {
     v <- v + d %o% d
   }
   v <- m^2 / (m - 1) * v
-  expect_equal(r$se[["est"]], se)
-  expect_equal(r$sp[["est"]], sp)
+  expect_equal(r$se[["est"]], se, tolerance = testthat_tolerance())
+  expect_equal(r$sp[["est"]], sp, tolerance = testthat_tolerance())
   expect_equal(unname(r$vcov), v / m, tolerance = 1e-14)
   expect_equal(r$se[["lo"]], se - qnorm(0.95) * sqrt(v[1, 1] / m),
                tolerance = 1e-14)

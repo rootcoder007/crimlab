@@ -10,9 +10,10 @@ test_that("pinpl() is the even-odd rule with edges inside", {
   pl$ring <- rep(c(1, 2, 1), each = 4)
   pts <- cbind(x = c(0.1, 0.5, 1, 1.5, 3), y = c(0.1, 0.5, 0.5, 0.5, 3))
   r <- pinpl(pts, poly = pl, pop = c(100, 300))
-  expect_equal(r$reg, c("A", NA, "A", "B", NA))
-  expect_equal(r$nreg, c(1, 0, 2, 1, 0))
-  expect_equal(unname(r$cov["covshr"]), 1)
+  expect_equal(r$reg, c("A", NA, "A", "B", NA),
+      tolerance = testthat_tolerance())
+  expect_equal(r$nreg, c(1, 0, 2, 1, 0), tolerance = testthat_tolerance())
+  expect_equal(unname(r$cov["covshr"]), 1, tolerance = testthat_tolerance())
   expect_equal(r$regs$popshr, c(0.25, 0.75))
 })
 
@@ -22,14 +23,15 @@ test_that("arwt() shares, Gini and top share are those of its help", {
             to = c("N1", "N1", "N2", "N2", "N3"), area = c(1, 1, 1, 7, 3),
             top = 1)
   y <- c(N1 = 160, N2 = 60 + 70, N3 = 30)
-  expect_equal(r$out$value, unname(y))
+  expect_equal(r$out$value, unname(y), tolerance = testthat_tolerance())
   v <- sort(y)
   cs <- cumsum(v)
   n <- 3
   gi <- unname((n + 1 - 2 * sum(cs) / cs[n]) / n)
   expect_equal(unname(r$conc["gini"]), gi,
                tolerance = 1e-14)
-  expect_equal(unname(r$conc["top1"]), 160 / 320)
+  expect_equal(unname(r$conc["top1"]), 160 / 320,
+      tolerance = testthat_tolerance())
   expect_false(r$exact)
-  expect_equal(r$map$to[r$map$from == "d"], "N2")
+  expect_identical(r$map$to[r$map$from == "d"], "N2")
 })

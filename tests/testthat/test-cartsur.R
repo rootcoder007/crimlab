@@ -23,7 +23,7 @@ test_that("perfect surrogates come first and stand in for the split", {
   expect_identical(m$var[1], 0L)
   s <- seq(m$soff[1] + 1L, m$soff[2])
   expect_identical(m$svar[s][1:2], c(1L, 2L))
-  expect_equal(m$sagr[s][1:2], c(1, 1))
+  expect_equal(m$sagr[s][1:2], c(1, 1), tolerance = testthat_tolerance())
   expect_identical(m$sdir[s][1:2], c(1L, 0L))
   left <- sx[, "a"] <= m$cut[1]
   if (length(s) > 2L) {
@@ -67,7 +67,7 @@ test_that("a categorical surrogate is the best partition of its levels", {
   s <- seq(m$soff[1] + 1L, m$soff[2])
   expect_identical(m$svar[s], 1L)
   # by hand: u 8 left 1 right, w 4 left 2 right, v 9 right: 21 of 24
-  expect_equal(m$sagr[s], 21 / 24)
+  expect_equal(m$sagr[s], 21 / 24, tolerance = testthat_tolerance())
   expect_identical(m$scs[m$scat[s] + 1:3], c(1L, 0L, 1L))
   z <- data.frame(a = NA_real_, g = factor(c("u", "v", "w"), levels(d$g)))
   expect_identical(as.character(predict(f, z)), c("lo", "hi", "lo"))
@@ -83,7 +83,7 @@ test_that("a missing category follows its surrogate", {
   m <- f$mdl
   expect_identical(m$var[1], 0L)
   expect_identical(m$svar[1], 1L)
-  expect_equal(m$sagr[1], 23 / 24)
+  expect_equal(m$sagr[1], 23 / 24, tolerance = testthat_tolerance())
   z <- data.frame(h = factor(c(NA, NA, "q"), c("p", "q")), b = c(1, 20, 1))
   expect_identical(as.character(predict(f, z)), c("lo", "hi", "hi"))
   expect_identical(lrprd(lrmdl(f), z)$pred, predict(f, z))
@@ -100,14 +100,16 @@ test_that("training rows missing the split's column go by the surrogate", {
   f <- cartr(d, y, sur = TRUE, maxdepth = 1, cp = 0)
   m <- f$mdl
   expect_identical(m$var[1], 0L)
-  expect_equal(m$gain[1], 600)
+  expect_equal(m$gain[1], 600, tolerance = testthat_tolerance())
   expect_identical(m$svar[1], 1L)
-  expect_equal(m$yval[2:3], c(6 / 13, 10))
+  expect_equal(m$yval[2:3], c(6 / 13, 10), tolerance = testthat_tolerance())
   expect_identical(m$n[2:3], c(13L, 12L))
-  expect_equal(f$pred[25], 6 / 13)
+  expect_equal(f$pred[25], 6 / 13, tolerance = testthat_tolerance())
   z <- cbind(a = c(NA, NA, 5), b = c(3, 20, NA))
-  expect_equal(predict(f, z), c(6 / 13, 10, 6 / 13))
-  expect_equal(lrprd(lrmdl(f), z)$pred, predict(f, z))
+  expect_equal(predict(f, z), c(6 / 13, 10, 6 / 13),
+      tolerance = testthat_tolerance())
+  expect_equal(lrprd(lrmdl(f), z)$pred, predict(f, z),
+      tolerance = testthat_tolerance())
   expect_error(cartr(d, y), "missing")
   expect_message(g <- cartr(d, c(y[-1], NA), sur = 2, maxdepth = 1),
                  "1 row\\(s\\) with a missing `y` dropped")

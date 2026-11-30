@@ -3,12 +3,13 @@
 
 test_that("inclusion probabilities: proportional, certainties capped", {
   s <- ppssmp(c(100, 1, 1, 1, 1), 2, seed = 1)
+  expect_output(print(s))
   expect_equal(s$pik$pik, c(1, 0.25, 0.25, 0.25, 0.25))
   a <- c(3, 0, 5, 2, 10, 4)
   s <- ppssmp(a, 3, seed = 2)
   # 10 is taken whole (3 x 10 / 24 > 1); the rest share 2 by size
   expect_equal(s$pik$pik, c(6, 0, 10, 4, 14, 8) / 14, tolerance = 1e-14)
-  expect_equal(sum(s$pik$pik), 3)
+  expect_equal(sum(s$pik$pik), 3, tolerance = testthat_tolerance())
   # inclusionprobabilities(a, 3) of sampling, stored in ref/ppssmp.txt
   # by dev/ref/ppssmp.R
   expect_equal(s$pik$pik, refget("ppssmp")$pik, tolerance = 1e-14)
@@ -21,15 +22,16 @@ test_that("systematic: the units at u + 0, 1, ... by findInterval", {
     pik <- 3 * a / sum(a)
     u <- cunif(1, sd)
     want <- findInterval(u + 0:2, c(0, cumsum(pik)))
-    expect_equal(s$draw$row, want)
-    expect_equal(s$draw$w, 1 / pik[want])
+    expect_equal(s$draw$row, want, tolerance = testthat_tolerance())
+    expect_equal(s$draw$w, 1 / pik[want], tolerance = testthat_tolerance())
   }
 })
 
 test_that("pivotal on two units: one duel with the first uniform", {
   for (sd in 1:20) {
     s <- ppssmp(c(1, 1), 1, "pivot", seed = sd)
-    expect_equal(s$draw$row, if (cunif(1, sd) < 0.5) 1 else 2)
+    expect_equal(s$draw$row, if (cunif(1, sd) < 0.5) 1 else 2,
+        tolerance = testthat_tolerance())
   }
   # s < 1: the first unit takes the sum with probability pi_a / s
   for (sd in 1:20) {
@@ -37,7 +39,7 @@ test_that("pivotal on two units: one duel with the first uniform", {
     u <- cunif(2, sd)
     a <- if (u[1] < 1 / 3) 1 else 2
     want <- if (u[2] < (1 - 0.7) / (2 - 1)) a else 3
-    expect_equal(s$draw$row, want)
+    expect_equal(s$draw$row, want, tolerance = testthat_tolerance())
   }
 })
 
@@ -50,7 +52,7 @@ test_that("every design keeps the inclusion probabilities and the size", {
     hit <- numeric(8)
     for (sd in seq_len(B)) {
       s <- ppssmp(a, 3, m, x = if (m %in% c("lpm", "cube")) xy, seed = sd)
-      expect_equal(nrow(s$draw), 3)
+      expect_equal(nrow(s$draw), 3, tolerance = testthat_tolerance())
       hit[s$draw$row] <- hit[s$draw$row] + 1
     }
     se <- sqrt(pik * (1 - pik) / B)
@@ -60,14 +62,14 @@ test_that("every design keeps the inclusion probabilities and the size", {
 
 test_that("cube: balanced on x; the null vector solves the constraints", {
   b <- matrix(c(1, 2, 3, 1, 0, 1, 2, 5), 2)
-  v <- crimlab:::.ppnull(b)
+  v <- .ppnull(b)
   expect_equal(c(b %*% v), c(0, 0), tolerance = 1e-12)
   expect_true(any(v != 0))
   set.seed(5)
   x <- cbind(calls = rpois(120, 30) + 1, area = runif(120, 1, 3))
   s <- ppssmp(rep(1, 120), 24, "cube", x = x, seed = 9)
-  expect_equal(s$bal$var, c("pik", "calls", "area"))
-  expect_equal(s$bal$ht[1], 24)
+  expect_identical(s$bal$var, c("pik", "calls", "area"))
+  expect_equal(s$bal$ht[1], 24, tolerance = testthat_tolerance())
   expect_true(all(abs(s$bal$rel) < 0.02))
   ht <- colSums(x[s$draw$row, ] / s$draw$pik)
   expect_equal(unname(s$bal$ht[-1]), unname(ht), tolerance = 1e-12)

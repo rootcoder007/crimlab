@@ -9,8 +9,8 @@ test_that("plntfx() summaries follow from b_r(eff) = b_r(0) + eff", {
               se = "iid")$tab
   expect_equal(r$mean - r$eff, rep(r$bias[1], 3), tolerance = 1e-10)
   expect_equal(r$sd, rep(r$sd[1], 3), tolerance = 1e-10)
-  expect_equal(r$cover, rep(r$cover[1], 3))
+  expect_equal(r$cover, rep(r$cover[1], 3), tolerance = testthat_tolerance())
   expect_equal(r$rmse^2, r$bias^2 + r$sd^2 * 49 / 50, tolerance = 1e-10)
-  expect_equal(r$tol, 3 * r$sd / sqrt(50))
-  expect_true(r$rej[3] >= r$rej[1])
+  expect_equal(r$tol, 3 * r$sd / sqrt(50), tolerance = testthat_tolerance())
+  expect_gte(r$rej[3], r$rej[1])
 })

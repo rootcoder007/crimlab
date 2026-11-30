@@ -2,16 +2,17 @@
 
 test_that("fluidq reproduces Shortle et al. (2018) Example 8.5", {
   f <- fluidq(tb = c(0, 20, 40, 80), lam = c(10, 40, 5), mu = 20)
+  expect_no_error(drw(plot(f)))
   expect_equal(f$tot, 28000 / 3, tolerance = 1e-12)
   expect_equal(f$mean, 70 / 9, tolerance = 1e-12)
   expect_equal(round(f$mean, 2), 7.78)
   expect_equal(f$clear, 200 / 3, tolerance = 1e-12)
-  expect_equal(c(f$qmax, f$tmax), c(400, 40))
-  expect_equal(f$n, 1200)
+  expect_equal(c(f$qmax, f$tmax), c(400, 40), tolerance = testthat_tolerance())
+  expect_equal(f$n, 1200, tolerance = testthat_tolerance())
   # the vertices b, c, d of the book's triangle on A(t)
   p <- f$path
-  expect_equal(p$a[p$t == 20], 200)
-  expect_equal(p$a[p$t == 40], 1000)
+  expect_equal(p$a[p$t == 20], 200, tolerance = testthat_tolerance())
+  expect_equal(p$a[p$t == 40], 1000, tolerance = testthat_tolerance())
   expect_equal(p$d[abs(p$t - 200 / 3) < 1e-9], 3400 / 3,
                tolerance = 1e-12)
 })
@@ -44,20 +45,20 @@ test_that("fluidq agrees with a fine numerical integration", {
   }
   expect_equal(f$tot, ar, tolerance = 1e-3)
   expect_equal(f$qend, q, tolerance = 1e-3)
-  expect_equal(f$path$a - f$path$d, f$path$q)
+  expect_equal(f$path$a - f$path$d, f$path$q, tolerance = testthat_tolerance())
   # no queue: nothing waits, nothing clears
   z <- fluidq(c(0, 1, 2), c(1, 2), 3)
-  expect_equal(c(z$tot, z$qmax), c(0, 0))
+  expect_equal(c(z$tot, z$qmax), c(0, 0), tolerance = testthat_tolerance())
   expect_true(is.na(z$clear))
   # still queued at the end
   e <- fluidq(c(0, 10), 5, 2)
-  expect_equal(c(e$qend, e$tot), c(30, 150))
+  expect_equal(c(e$qend, e$tot), c(30, 150), tolerance = testthat_tolerance())
   expect_true(is.na(e$clear))
   expect_output(print(e), "clears at -")
 })
 
 test_that("fluidq refuses impossible inputs and plots", {
-  expect_error(fluidq(c(0), 1, 1), "at least two")
+  expect_error(fluidq(0, 1, 1), "at least two")
   expect_error(fluidq(c(0, 2, 1), 1, 1), "increasing")
   expect_error(fluidq(c(0, 1), -1, 1), "lam")
   pdf(NULL)

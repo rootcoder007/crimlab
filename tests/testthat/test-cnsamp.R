@@ -12,7 +12,7 @@ test_that("cnsamp reproduces the handbook's prior expected losses", {
   # "approximately 0.6"; 1 - pbeta(.95, 3, .3) = 0.59497...
   expect_equal(round(r[["prior"]][["h2"]], 3), 0.595)
   expect_identical(r[["dec0"]], "d2")
-  expect_equal(r[["evpi"]], r[["el"]][["d2"]])
+  expect_equal(r[["evpi"]], r[["el"]][["d2"]], tolerance = testthat_tolerance())
 })
 
 test_that("cnsamp posterior is Beta(a + z, b + n - z)", {
@@ -23,7 +23,8 @@ test_that("cnsamp posterior is Beta(a + z, b + n - z)", {
   expect_equal(r[["post"]][["h2"]], p2, tolerance = 1e-10)
   expect_equal(r[["el"]], c(d1 = 3 * p2, d2 = 1 - p2), tolerance = 1e-10)
   expect_identical(r[["dec"]], if (3 * p2 < 1 - p2) "d1" else "d2")
-  expect_equal(r[["vsi"]], min(r[["el0"]]) - min(r[["el"]]))
+  expect_equal(r[["vsi"]], min(r[["el0"]]) - min(r[["el"]]),
+      tolerance = testthat_tolerance())
 })
 
 test_that("cnsamp sample size under the uniform prior is 58", {
@@ -52,7 +53,7 @@ test_that("cnsamp finite consignment equals the hypergeometric posterior", {
   expect_equal(r[["prior"]][["h2"]], sum(pr[x > th * nn]), tolerance = 1e-12)
   # 0.95 * 100 is 95: theta = 95 / 100 is H1, not H2
   r <- cnsamp(95, 100, nc = 100)
-  expect_equal(r[["post"]][["h2"]], 0)
+  expect_equal(r[["post"]][["h2"]], 0, tolerance = testthat_tolerance())
 })
 
 test_that("cnsamp finite sample size is the first m found by a scan", {

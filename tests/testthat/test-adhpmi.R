@@ -3,15 +3,16 @@
 
 test_that("adhpmi degree hours by hand", {
   r <- adhpmi(rep(16, 240), ldt = 1, req = c(3600, 1800))
-  expect_equal(r$adh$adh[240], 3600)
+  expect_equal(r$adh$adh[240], 3600, tolerance = testthat_tolerance())
   expect_equal(r$start, c(240, 120), tolerance = 1e-12)
   # steps of 2 h at 5, 10, 20 with ldt 4: g = 1, 6, 16; backwards 32, 44, 46
   r <- adhpmi(c(5, 10, 20), dt = 2, ldt = 4, req = c(40, 50, 32))
-  expect_equal(r$adh$adh, c(32, 44, 46))
-  expect_equal(r$adh$before, c(2, 4, 6))
+  expect_equal(r$adh$adh, c(32, 44, 46), tolerance = testthat_tolerance())
+  expect_equal(r$adh$before, c(2, 4, 6), tolerance = testthat_tolerance())
   expect_equal(r$start, c(2 + 8 / 6, NA, 2), tolerance = 1e-12)
   # the upper threshold caps the temperature: (25 - 1) per hour
-  expect_equal(adhpmi(rep(30, 3), ldt = 1, udt = 25)$adh$adh, c(24, 48, 72))
+  expect_equal(adhpmi(rep(30, 3), ldt = 1, udt = 25)$adh$adh, c(24, 48, 72),
+      tolerance = testthat_tolerance())
   expect_null(adhpmi(1:3, ldt = 0)$start)
 })
 
@@ -32,7 +33,7 @@ test_that("adhpmi reconstruction interpolates rates in temperature", {
   expect_equal(r$prof$crit, (len - 4)^2 + (len - 4.2)^2, tolerance = 1e-12)
   expect_identical(r$start, j[which.min(r$prof$crit)] * 1)
   # mean length 4.1: 3.6 + 0.12 (j - 20) = 4.1 at j = 24.2
-  expect_equal(r$start, 24)
+  expect_equal(r$start, 24, tolerance = testthat_tolerance())
   r2 <- adhpmi(tmp, method = "curve", curv = g$cv, tc = c(10, 20),
                tg = g$tg, y = c(4, 4.2), nmax = 10)
   expect_identical(nrow(r2$prof), 10L)
@@ -53,11 +54,11 @@ test_that("adhpmi post-feeding phase restricts the starts", {
   len <- ifelse(j <= 100, 0.1 * j, pmax(8, 10 - 0.04 * (j - 100)))
   expect_equal(r$prof$len, len, tolerance = 1e-9)
   expect_identical(r$prof$post, j > 100)
-  expect_equal(r$start, 125)
+  expect_equal(r$start, 125, tolerance = testthat_tolerance())
   expect_equal(r$len, 9, tolerance = 1e-9)
-  expect_equal(a(FALSE)$start, 90)
+  expect_equal(a(FALSE)$start, 90, tolerance = testthat_tolerance())
   # both fit exactly: the latest start wins
-  expect_equal(a(NA)$start, 90)
+  expect_equal(a(NA)$start, 90, tolerance = testthat_tolerance())
   # no admissible start: NA
   r <- adhpmi(rep(15, 50), method = "curve", curv = cv, tc = c(10, 20),
               tg = tg, y = 3, post = TRUE)

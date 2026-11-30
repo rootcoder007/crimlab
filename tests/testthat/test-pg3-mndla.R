@@ -16,16 +16,17 @@ test_that("mndla() classes, shares and intervals are those of its help", {
     k1 <- sum(cl[s])
     n1 <- sum(s)
     row <- tb[tb$group == gg & tb$den == "stays", ]
-    expect_equal(c(row$n, row$k), c(n1, k1))
+    expect_equal(c(row$n, row$k), c(n1, k1), tolerance = testthat_tolerance())
     lo <- if (k1 > 0) qbeta(0.025, k1, n1 - k1 + 1) else 0
     hi <- if (k1 < n1) qbeta(0.975, k1 + 1, n1 - k1) else 1
     expect_equal(c(row$lo, row$hi), c(lo, hi), tolerance = 1e-12)
     pp <- tapply(cl[s], id[s], max)
     row <- tb[tb$group == gg & tb$den == "people", ]
-    expect_equal(c(row$n, row$k), c(length(pp), sum(pp)))
+    expect_equal(c(row$n, row$k), c(length(pp), sum(pp)),
+        tolerance = testthat_tolerance())
     dp <- tapply(d[s], id[s], sum)
     row <- tb[tb$group == gg & tb$den == "cumul", ]
-    expect_equal(row$k, sum(dp > 15))
+    expect_equal(row$k, sum(dp > 15), tolerance = testthat_tolerance())
   }
 })
 
@@ -33,8 +34,8 @@ test_that("mndla() Rule 44 classes and the cumulative days with w", {
   r <- mndla(c(5, 20, 30, 16), hours = c(1, 2, 3, 0), miss = c(100, 100,
              40, 99))
   expect_identical(r$cls, c(1L, 2L, 0L, 0L))
-  expect_equal(r$tab$sol, 1)
-  expect_equal(r$tab$tor, 1)
+  expect_equal(r$tab$sol, 1, tolerance = testthat_tolerance())
+  expect_equal(r$tab$tor, 1, tolerance = testthat_tolerance())
   # D_p = sum of w_i d_i over rows with w_i > 0, elig and not excl
   d <- c(6, 4, 10, 30)
   id <- c(1, 2, 2, 3)
@@ -45,7 +46,7 @@ test_that("mndla() Rule 44 classes and the cumulative days with w", {
   dp <- tapply((w * d)[ok], id[ok], sum)
   cu <- r$tab[r$tab$den == "cumul", ]
   # person 3 has only a w = 0 row: no stay, outside the people counts
-  expect_equal(cu$n, 2)
-  expect_equal(cu$k, sum(dp > 15))
-  expect_equal(cu$k, 1)
+  expect_equal(cu$n, 2, tolerance = testthat_tolerance())
+  expect_equal(cu$k, sum(dp > 15), tolerance = testthat_tolerance())
+  expect_equal(cu$k, 1, tolerance = testthat_tolerance())
 })

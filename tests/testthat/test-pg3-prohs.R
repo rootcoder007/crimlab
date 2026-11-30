@@ -20,12 +20,15 @@ test_that("prohs() risk, hot cells and PAI follow their definitions", {
   expect_equal(unclass(r$hot), hot, ignore_attr = TRUE)
   te <- tt >= 100 & tt < 107
   hc <- hot[cbind(floor(p[te, 1] / 100) + 1, floor(p[te, 2] / 100) + 1)]
-  expect_equal(unname(r$eval[c("n", "hits")]), c(sum(te), sum(hc)))
-  expect_equal(unname(r$eval["pai"]), (sum(hc) / sum(te)) / (sum(hot) / 25))
+  expect_equal(unname(r$eval[c("n", "hits")]), c(sum(te), sum(hc)),
+      tolerance = testthat_tolerance())
+  expect_equal(unname(r$eval["pai"]), (sum(hc) / sum(te)) / (sum(hot) / 25),
+      tolerance = testthat_tolerance())
 })
 
 test_that("pscred() is ratio times days and the remainder", {
   r <- pscred(c(10, 30, 45), ratio = c(1, 1.5, 1.5), sentence = 60)
   expect_equal(r$credit, c(10, 45, 67.5))
-  expect_equal(r$remain, pmax(60 - c(10, 45, 67.5), 0))
+  expect_equal(r$remain, pmax(60 - c(10, 45, 67.5), 0),
+      tolerance = testthat_tolerance())
 })

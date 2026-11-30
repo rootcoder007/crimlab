@@ -9,8 +9,10 @@ test_that("ulcate() pseudo-outcome, final fit and ate are those of its help", {
   y <- x[, 2] + d * (1 + x[, 1]) + rnorm(n)
   fd <- rep(1:4, length.out = n)
   r <- ulcate(y, d, x, fold = fd, lrn = "glm", lrnt = "glm", clip = 0.05)
+  expect_output(print(r))
   rr <- d - r$pred[, "e"]
-  rt <- ifelse(abs(rr) >= 0.05, rr, ifelse(rr < 0, -0.05, 0.05))
+  r5 <- ifelse(rr < 0, -0.05, 0.05)
+  rt <- ifelse(abs(rr) >= 0.05, rr, r5)
   u <- (y - r$pred[, "m"]) / rt
   expect_equal(r$u, u, tolerance = 1e-10)
   f <- lm.fit(cbind(1, x), u)
@@ -40,7 +42,7 @@ test_that("wystep() is the stepdown of its help", {
 
 test_that("wdqx() gives Guerette's worked example", {
   r <- wdqx(c(207, 110), c(178, 157), c(308, 318))
-  expect_equal(r[["ge"]], 97)
+  expect_equal(r[["ge"]], 97, tolerance = testthat_tolerance())
   expect_equal(r[["ne"]], 207 / 308 - 110 / 318, tolerance = 1e-12)
   sm <- 110 / 318 - 207 / 308
   bdm <- 157 / 318 - 178 / 308
@@ -57,7 +59,9 @@ test_that("vrfpol() demo report runs and vodprp() classes every stop", {
   tm <- rep(c(17.5, 18.5, 19.5, 20.5), 15)
   g <- rep(c("a", "b", "a"), 20)
   v <- vodprp(d, tm, g, lat = 43.65, lon = -79.38, tz = -5)
+  expect_output(print(v))
   w <- v$win
-  expect_equal(unname(w[["n"]]), 60)
-  expect_equal(sum(v$tab), unname(w[["light"]] + w[["dark"]]))
+  expect_equal(unname(w[["n"]]), 60, tolerance = testthat_tolerance())
+  expect_equal(sum(v$tab), unname(w[["light"]] + w[["dark"]]),
+      tolerance = testthat_tolerance())
 })

@@ -67,7 +67,7 @@ test_that("glsmch Hotelling T2 from its definition", {
   f <- (m + n - 3 - 1) / ((m + n - 2) * 3) * t2
   expect_equal(g$t2[["stat"]], t2, tolerance = 1e-12)
   expect_equal(g$t2[["f"]], f, tolerance = 1e-12)
-  expect_equal(g$t2[["df2"]], 10)
+  expect_equal(g$t2[["df2"]], 10, tolerance = testthat_tolerance())
   expect_equal(g$t2[["p"]], pf(f, 3, 10, lower.tail = FALSE),
                tolerance = 1e-12)
   expect_identical(g$match, g$t2[["p"]] > 0.05)
@@ -90,7 +90,8 @@ test_that("glsmch simulated rates match closed forms", {
   # s* = max(0.05, s): s exceeds 0.05 with probability P(chisq_2 > 2 * 2)
   # = exp(-2) when sigma = 0.05; the rate then only grows: bound below
   expect_true(all(g$rate$rate >= rt - 4 * g$rate$se))
-  expect_equal(g$rate$se, sqrt(g$rate$rate * (1 - g$rate$rate) / 10000))
+  expect_equal(g$rate$se, sqrt(g$rate$rate * (1 - g$rate$rate) / 10000),
+      tolerance = testthat_tolerance())
   # T2 is exact: at delta = 0 the match rate is the level
   set.seed(1)
   a <- matrix(rnorm(4), 2)

@@ -59,7 +59,7 @@ test_that("corran() is the SVD of the standardised residuals", {
                ignore_attr = TRUE)
   expect_equal(ca$chisq, unname(suppressWarnings(
     stats::chisq.test(tb)$statistic)), tolerance = 1e-10)
-  expect_equal(ca$df, 54)
+  expect_equal(ca$df, 54, tolerance = testthat_tolerance())
   expect_equal(colSums(ca$rctr), rep(1, 6), tolerance = 1e-10)
   expect_equal(colSums(ca$cctr), rep(1, 6), tolerance = 1e-10)
   expect_equal(sum(ca$rin), ca$total, tolerance = 1e-12)
@@ -177,7 +177,8 @@ test_that("vecunf(unit = TRUE) fits unit vectors (eq. 16.2)", {
   # external, one dimension: y_j = sign(x'p_j)
   x <- matrix(1:8 - 4.5, 8)
   e <- vecunf(P, xs = x, unit = TRUE)
-  expect_equal(c(e$vectors), sign(c(crossprod(x, P))))
+  expect_equal(c(e$vectors), sign(c(crossprod(x, P))),
+      tolerance = testthat_tolerance())
   expect_equal(e$rss0, vecunf(P, xs = x)$rss, tolerance = 1e-12)
   # external, two dimensions
   X2 <- cbind(x, (1:8)^2 / 10)

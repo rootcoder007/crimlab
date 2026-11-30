@@ -8,6 +8,7 @@ test_that("two predictors, linear pieces: coefficients, se, intervals", {
   y <- pmax(30 - a, 0) / 5 + 0.4 * b + rnorm(60)
   f <- rspfit(cbind(a, b), y, 1, knots = list(c(25, 35), 2.5),
               newx = cbind(c(20, 50), c(1, 6)))
+  expect_error(drw(plot(f)), "one predictor only")
   sa <- diff(range(a))
   sb <- diff(range(b))
   za <- function(v) {
@@ -43,7 +44,7 @@ test_that("cubic pieces at quantile knots, one predictor", {
   expect_equal(f$fit$fit, unname(fitted(m)), tolerance = 1e-8)
   p <- predict(m, interval = "confidence", level = 0.9)
   expect_equal(f$fit$hi, unname(p[, 3]), tolerance = 1e-8)
-  expect_equal(f$df, 44L)
+  expect_equal(f$df, 44L, tolerance = testthat_tolerance())
 })
 
 test_that("exact on a line, refusals, methods", {

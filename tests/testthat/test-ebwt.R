@@ -9,7 +9,7 @@ test_that("one binary covariate: the closed form", {
   w <- e$w[d == 0]
   expect_equal(w[x[d == 0] == 1], rep(4 * 0.75 / 2, 2), tolerance = 1e-8)
   expect_equal(w[x[d == 0] == 0], rep(4 * 0.25 / 4, 4), tolerance = 1e-8)
-  expect_equal(e$w[d == 1], rep(1, 4))
+  expect_equal(e$w[d == 1], rep(1, 4), tolerance = testthat_tolerance())
   expect_equal(e$bal$m0w, 0.75, tolerance = 1e-8)
   expect_equal(unname(e$lam), log((0.75 / 2) / (0.25 / 4)), tolerance = 1e-6)
 })
@@ -21,7 +21,7 @@ test_that("moments balanced exactly, the KL optimum, base weights", {
   e <- ebwt(d, x, mom = 2)
   c0 <- cbind(x, x^2)[d == 0, ]
   w <- e$w[d == 0]
-  expect_equal(sum(w), sum(d))
+  expect_equal(sum(w), sum(d), tolerance = testthat_tolerance())
   expect_equal(unname(colSums(c0 * w) / sum(d)),
                unname(colMeans(cbind(x, x^2)[d == 1, ])), tolerance = 1e-7)
   expect_identical(e$bal$var, c("a", "b", "a^2", "b^2"))

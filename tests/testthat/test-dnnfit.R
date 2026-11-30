@@ -68,15 +68,17 @@ test_that("a fit from given weights lowers the objective", {
   y <- sin(dx[, 1]) + dx[, 2]
   th0 <- rnorm(nw, sd = 0.3)
   f <- dnnfit(dx, y, size = c(3, 2), wts = th0, maxit = 300, decay = 0.01)
+  expect_output(print(f))
   expect_lt(f$value, .tobj(th0, dx, cbind(y), rep(1, 20), dims,
                             "gaussian", "logistic", 0.01))
   expect_equal(f$value, .tobj(unlist(f$wts), dx, cbind(y), rep(1, 20),
-                               dims, "gaussian", "logistic", 0.01))
-  expect_equal(predict(f, dx), f$fit)
+                               dims, "gaussian", "logistic", 0.01),
+                                   tolerance = testthat_tolerance())
+  expect_equal(predict(f, dx), f$fit, tolerance = testthat_tolerance())
   yc <- factor(sample(c("a", "b", "c"), 20, TRUE))
   m <- suppressWarnings(dnnfit(dx, yc, size = 3, fam = "multinom",
               wts = rnorm((2 + 1) * 3 + (3 + 1) * 3), maxit = 50))
-  expect_equal(rowSums(m$fit), rep(1, 20))
+  expect_equal(rowSums(m$fit), rep(1, 20), tolerance = testthat_tolerance())
   expect_identical(levels(m$class), c("a", "b", "c"))
   expect_error(dnnfit(dx, y, size = 3, wts = 1:3), "must have 13 values")
   expect_output(print(f), "hidden layers of 3, 2 units")

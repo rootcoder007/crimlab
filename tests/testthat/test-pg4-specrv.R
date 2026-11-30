@@ -34,7 +34,7 @@ test_that("specrv() specifications and summaries are those of its help", {
     }
     est <- s$spec$est
     sg <- if (median(est) >= 0) 1 else -1
-    expect_equal(s$sign, sg)
+    expect_equal(s$sign, sg, tolerance = testthat_tolerance())
     ob <- c(median(est), sum(s$spec$p < 0.1 & sg * est > 0),
             sum(s$spec$stat) / sqrt(8))
     expect_equal(s$test$obs, ob, tolerance = 1e-12)

@@ -11,8 +11,8 @@ test_that("order-statistic interval and its exact coverage", {
     cdf <- cumsum(dbinom(0:60, 60, p))
     l <- min(which(cdf >= 0.025)) - 1
     u <- min(which(cdf >= 0.975))
-    expect_equal(r$l[i], l)
-    expect_equal(r$u[i], u)
+    expect_equal(r$l[i], l, tolerance = testthat_tolerance())
+    expect_equal(r$u[i], u, tolerance = testthat_tolerance())
     expect_equal(r$cover[i], sum(dbinom(l:(u - 1), 60, p)), tolerance = 1e-12)
     expect_gte(r$cover[i], 0.95)
     expect_identical(r$lo[i], v[l])
@@ -46,10 +46,12 @@ test_that("share within target is Clopper-Pearson", {
 test_that("groups, small samples and missing values", {
   r <- rtpct(c(1, 2, 3, NA, 5), p = 0.5, grp = c("b", "a", "b", "a", "b"),
              narm = TRUE)
+  expect_output(print(r))
   expect_identical(r$tab$grp, c("a", "b"))
   expect_identical(r$miss, 1L)
   # one time: no two-sided interval
-  expect_true(is.na(r$tab$lo[1]) && is.na(r$tab$hi[1]))
+  expect_true(is.na(r$tab$lo[1]))
+  expect_true(is.na(r$tab$hi[1]))
   expect_error(rtpct(c(1, NA)), "1 times or groups are missing")
   expect_error(rtpct(-1), "finite numbers from 0")
   expect_error(rtpct(1:3, p = 1), "`p` must lie in")

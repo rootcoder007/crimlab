@@ -13,9 +13,9 @@ t214 <- function() {
 test_that("pmeta reproduces Handbook Table 21.5 from Table 21.4", {
   d <- t214()
   a <- pmeta(d$y, w = d$w, mod = d$m, ord = 2)$anova
-  expect_equal(a$term, c("proc", "weapon", "feature", "proc:weapon",
+  expect_identical(a$term, c("proc", "weapon", "feature", "proc:weapon",
                          "proc:feature", "weapon:feature", "Residuals"))
-  expect_equal(a$df, c(2, 1, 1, 2, 2, 1, 2))
+  expect_equal(a$df, c(2, 1, 1, 2, 2, 1, 2), tolerance = testthat_tolerance())
   # printed sums of squares (two decimals, from rounded inputs)
   expect_lt(max(abs(a$ss - c(8.04, 2.94, 14.72, 0.59, 10.41, 34.80,
                               7.12))), 0.03)
@@ -36,6 +36,7 @@ test_that("pmeta fixed and DerSimonian-Laird pooling by hand", {
   s <- c(0.1, 0.2, 0.15, 0.1, 0.3)
   v <- 1 / s^2
   f <- pmeta(y, se = s)
+  expect_no_error(drw(plot(f)))
   m <- sum(v * y) / sum(v)
   expect_equal(f$pool$est, m, tolerance = 1e-14)
   expect_equal(f$pool$se, sqrt(1 / sum(v)), tolerance = 1e-14)
@@ -78,7 +79,8 @@ test_that("pmeta meta-regression with known variances", {
 })
 
 test_that("pmeta edge cases and refusals", {
-  expect_equal(pmeta(c(1, 1, 1), se = c(1, 2, 3))$het$tau2, 0)
+  expect_equal(pmeta(c(1, 1, 1), se = c(1, 2, 3))$het$tau2, 0,
+      tolerance = testthat_tolerance())
   expect_error(pmeta(1, se = 1), "at least two")
   expect_error(pmeta(c(1, 2)), "one of")
   expect_error(pmeta(c(1, 2), se = c(1, 1), w = c(1, 1)), "one of")
@@ -98,6 +100,6 @@ test_that("pmeta forest plot", {
   r <- pmeta(c(0.2, 0.5, 0.1), se = c(0.1, 0.2, 0.15),
              lab = c("A", "B", "C"))
   d <- plot(r)
-  expect_equal(d$label, c("A", "B", "C", "Pooled"))
+  expect_identical(d$label, c("A", "B", "C", "Pooled"))
   expect_equal(d$hi[1], 0.2 + stats::qnorm(0.975) * 0.1, tolerance = 1e-14)
 })

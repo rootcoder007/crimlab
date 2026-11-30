@@ -45,23 +45,34 @@ test_that("mnlogt() reproduces the worked example", {
                c(3.01753, 1.15624, 1.63235, 4.65721, 1.39726, 2.20936),
                tolerance = 1e-5)
   expect_equal(r$fit[["loglik"]], -10.93618, tolerance = 1e-6)
-  expect_equal(r$coef$out, rep(c("b", "c"), each = 3))
-  expect_equal(r$coef$term, rep(c("(Intercept)", "x", "z"), 2))
-  expect_equal(r$fit[["conv"]], 1)
+  expect_equal(r$coef$out, rep(c("b", "c"), each = 3),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$term, rep(c("(Intercept)", "x", "z"), 2),
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["conv"]], 1, tolerance = testthat_tolerance())
   expect_s3_class(r, "mnlogt")
   # the null model: 6 rows in each of 3 categories
-  expect_equal(r$fit[["null"]], 18 * log(1 / 3))
-  expect_equal(r$fit[["r2"]], 1 - r$fit[["loglik"]] / (18 * log(1 / 3)))
-  expect_equal(r$fit[["aic"]], -2 * r$fit[["loglik"]] + 12)
-  expect_equal(r$fit[["bic"]], -2 * r$fit[["loglik"]] + 6 * log(18))
-  expect_equal(r$lr[["stat"]], 2 * (r$fit[["loglik"]] - 18 * log(1 / 3)))
-  expect_equal(r$lr[["df"]], 4)
-  expect_equal(r$lr[["p"]], pchisq(r$lr[["stat"]], 4, lower.tail = FALSE))
-  expect_equal(r$coef$rrr, exp(r$coef$est))
-  expect_equal(r$coef$lo, exp(r$coef$est - qnorm(0.975) * r$coef$se))
-  expect_equal(r$coef$p, 2 * pnorm(-abs(r$coef$est / r$coef$se)))
+  expect_equal(r$fit[["null"]], 18 * log(1 / 3),
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["r2"]], 1 - r$fit[["loglik"]] / (18 * log(1 / 3)),
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["aic"]], -2 * r$fit[["loglik"]] + 12,
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["bic"]], -2 * r$fit[["loglik"]] + 6 * log(18),
+      tolerance = testthat_tolerance())
+  expect_equal(r$lr[["stat"]], 2 * (r$fit[["loglik"]] - 18 * log(1 / 3)),
+      tolerance = testthat_tolerance())
+  expect_equal(r$lr[["df"]], 4, tolerance = testthat_tolerance())
+  expect_equal(r$lr[["p"]], pchisq(r$lr[["stat"]], 4, lower.tail = FALSE),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$rrr, exp(r$coef$est), tolerance = testthat_tolerance())
+  expect_equal(r$coef$lo, exp(r$coef$est - qnorm(0.975) * r$coef$se),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$p, 2 * pnorm(-abs(r$coef$est / r$coef$se)),
+      tolerance = testthat_tolerance())
   r9 <- mnlogt(d, "y", c("x", "z"), level = 0.9)
-  expect_equal(r9$coef$hi, exp(r$coef$est + qnorm(0.95) * r$coef$se))
+  expect_equal(r9$coef$hi, exp(r$coef$est + qnorm(0.95) * r$coef$se),
+      tolerance = testthat_tolerance())
 })
 
 test_that("mnlogt() is at the maximum of a hand-coded likelihood", {
@@ -69,7 +80,8 @@ test_that("mnlogt() is at the maximum of a hand-coded likelihood", {
   r <- mnlogt(d, "y", c("x", "z"))
   X <- cbind(1, d$x, d$z)
   yc <- match(d$y, c("a", "b", "c"))
-  expect_equal(mnll(r$coef$est, X, yc), r$fit[["loglik"]])
+  expect_equal(mnll(r$coef$est, X, yc), r$fit[["loglik"]],
+      tolerance = testthat_tolerance())
   # the gradient vanishes
   gr <- vapply(1:6, function(i) {
     e <- replace(numeric(6), i, 1e-5)
@@ -83,7 +95,7 @@ test_that("mnlogt() is at the maximum of a hand-coded likelihood", {
   # the covariance is the inverse of the Hessian of that likelihood
   h <- optimHess(r$coef$est, function(th) -mnll(th, X, yc))
   expect_equal(unname(r$vcov), solve(h), tolerance = 1e-5)
-  expect_equal(rownames(r$vcov)[c(1, 5)], c("b:(Intercept)", "c:x"))
+  expect_identical(rownames(r$vcov)[c(1, 5)], c("b:(Intercept)", "c:x"))
   # the score and the information of the help page, block by block
   e <- exp(cbind(0, X %*% matrix(r$coef$est, 3)))
   P <- e / rowSums(e)
@@ -111,12 +123,12 @@ test_that("mnlogt() agrees with multinom() of nnet", {
   expect_equal(r$coef$se, f$se, tolerance = 1e-4)
   expect_equal(r$fit[["loglik"]], f$ll, tolerance = 1e-9)
   expect_gte(r$fit[["loglik"]], f$ll - 1e-10)
-  expect_equal(r$coef$term[1:5],
+  expect_identical(r$coef$term[1:5],
                c("(Intercept)", "age", "night", "areasouth", "areawest"))
   # the test of a covariate: the fit without it
   t3 <- r$test[r$test$term == "area", ]
   expect_equal(t3$lr, 2 * (f$ll - f$ll0), tolerance = 1e-7)
-  expect_equal(t3$df, 4)
+  expect_equal(t3$df, 4, tolerance = testthat_tolerance())
 })
 
 test_that("mnlogt() with two categories is the logistic regression", {
@@ -128,22 +140,26 @@ test_that("mnlogt() with two categories is the logistic regression", {
   expect_equal(r$coef$est, unname(coef(g)), tolerance = 1e-8)
   expect_equal(r$coef$se, unname(sqrt(diag(vcov(g)))), tolerance = 1e-7)
   expect_equal(r$fit[["loglik"]], as.numeric(logLik(g)), tolerance = 1e-10)
-  expect_equal(r$lev, c("0", "1"))
+  expect_identical(r$lev, c("0", "1"))
   g0 <- glm(arr ~ night, binomial, d)
   expect_equal(r$test$lr[1], 2 * as.numeric(logLik(g) - logLik(g0)),
                tolerance = 1e-8)
-  expect_equal(r$test$wald[1], (r$coef$est[2] / r$coef$se[2])^2)
-  expect_equal(r$test$p, pchisq(r$test$lr, r$test$df, lower.tail = FALSE))
-  expect_equal(r$test$pw, pchisq(r$test$wald, 1, lower.tail = FALSE))
+  expect_equal(r$test$wald[1], (r$coef$est[2] / r$coef$se[2])^2,
+      tolerance = testthat_tolerance())
+  expect_equal(r$test$p, pchisq(r$test$lr, r$test$df, lower.tail = FALSE),
+      tolerance = testthat_tolerance())
+  expect_equal(r$test$pw, pchisq(r$test$wald, 1, lower.tail = FALSE),
+      tolerance = testthat_tolerance())
 })
 
 test_that("mnlogt() re-expresses the fit with another reference", {
   d <- mns()
   a <- mnlogt(d, "out", c("age", "night"))
   b <- mnlogt(d, "out", c("age", "night"), ref = "warn")
-  expect_equal(a$lev, c("arrest", "cite", "warn"))
-  expect_equal(b$lev, c("warn", "arrest", "cite"))
-  expect_equal(a$fit[["loglik"]], b$fit[["loglik"]])
+  expect_identical(a$lev, c("arrest", "cite", "warn"))
+  expect_identical(b$lev, c("warn", "arrest", "cite"))
+  expect_equal(a$fit[["loglik"]], b$fit[["loglik"]],
+      tolerance = testthat_tolerance())
   # warn against arrest is minus arrest against warn
   expect_equal(a$coef$est[a$coef$out == "warn"],
                -b$coef$est[b$coef$out == "arrest"], tolerance = 1e-8)
@@ -174,18 +190,20 @@ test_that("mnlogt() weights are case weights; row order is immaterial", {
   r2 <- mnlogt(d2, "out", c("age", "night"))
   expect_equal(r$coef$est, r2$coef$est, tolerance = 1e-9)
   expect_equal(r$coef$se, r2$coef$se, tolerance = 1e-9)
-  expect_equal(r$fit[["loglik"]], r2$fit[["loglik"]])
-  expect_equal(r$fit[["bic"]], r2$fit[["bic"]])
+  expect_equal(r$fit[["loglik"]], r2$fit[["loglik"]],
+      tolerance = testthat_tolerance())
+  expect_equal(r$fit[["bic"]], r2$fit[["bic"]],
+      tolerance = testthat_tolerance())
   expect_equal(r$ame$est, r2$ame$est, tolerance = 1e-9)
   expect_equal(r$ame$se, r2$ame$se, tolerance = 1e-8)
-  expect_equal(r$n, 120)
-  expect_equal(r2$n, 240)
+  expect_equal(r$n, 120, tolerance = testthat_tolerance())
+  expect_equal(r2$n, 240, tolerance = testthat_tolerance())
   # rows of weight 0 are left out
   d$w0 <- rep(c(1, 0), 60)
   r3 <- mnlogt(d, "out", c("age", "night"), w = "w0")
   r4 <- mnlogt(d[d$w0 > 0, ], "out", c("age", "night"))
-  expect_equal(r3$coef, r4$coef)
-  expect_equal(r3$n, 60)
+  expect_equal(r3$coef, r4$coef, tolerance = testthat_tolerance())
+  expect_equal(r3$n, 60, tolerance = testthat_tolerance())
   # rows shuffled
   set.seed(2)
   r5 <- mnlogt(d[sample(120), ], "out", c("age", "night"), w = "w")
@@ -198,8 +216,8 @@ test_that("mnlogt() cluster sandwich matches the scores by hand", {
   d <- mns()
   r <- mnlogt(d, "out", c("age", "night"), ref = "warn", clus = "off")
   r0 <- mnlogt(d, "out", c("age", "night"), ref = "warn")
-  expect_equal(r$coef$est, r0$coef$est)
-  expect_equal(r$ncl, 25)
+  expect_equal(r$coef$est, r0$coef$est, tolerance = testthat_tolerance())
+  expect_equal(r$ncl, 25, tolerance = testthat_tolerance())
   expect_true(is.na(r0$ncl))
   X <- cbind(1, d$age, d$night)
   yc <- match(d$out, c("warn", "arrest", "cite"))
@@ -217,15 +235,16 @@ test_that("mnlogt() cluster sandwich matches the scores by hand", {
   expect_equal(unname(r$vcov), v, tolerance = 1e-6)
   expect_equal(r$coef$se, sqrt(diag(v)), tolerance = 1e-6)
   # the Wald test uses the clustered covariance, the LR test does not
-  expect_equal(r$test$lr, r0$test$lr)
+  expect_equal(r$test$lr, r0$test$lr, tolerance = testthat_tolerance())
   expect_false(isTRUE(all.equal(r$test$wald, r0$test$wald)))
   i <- c(2, 5)
   expect_equal(r$test$wald[1],
-               sum(th[i] * solve(r$vcov[i, i], th[i])))
+               sum(th[i] * solve(r$vcov[i, i], th[i])),
+                   tolerance = testthat_tolerance())
   # labels of any type: text clusters give the same
   d$offc <- paste0("o", d$off)
   rc <- mnlogt(d, "out", c("age", "night"), ref = "warn", clus = "offc")
-  expect_equal(rc$coef$se, r$coef$se)
+  expect_equal(rc$coef$se, r$coef$se, tolerance = testthat_tolerance())
 })
 
 test_that("mnlogt() marginal effects and probabilities are right", {
@@ -243,8 +262,8 @@ test_that("mnlogt() marginal effects and probabilities are right", {
   X <- Xf(d)
   # the effects of a column sum to 0 over the categories
   expect_lt(max(abs(tapply(r$ame$est, r$ame$term, sum))), 1e-12)
-  expect_equal(r$ame$lev[1:3], c("warn", "arrest", "cite"))
-  expect_equal(unique(r$ame$term),
+  expect_identical(r$ame$lev[1:3], c("warn", "arrest", "cite"))
+  expect_identical(unique(r$ame$term),
                c("age", "night", "areasouth", "areawest"))
   # by hand: derivative for age, differences for night and area
   am <- function(th) {
@@ -274,13 +293,17 @@ test_that("mnlogt() marginal effects and probabilities are right", {
   }, numeric(12))
   se <- sqrt(diag(J %*% r$vcov %*% t(J)))
   expect_equal(r$ame$se, se, tolerance = 1e-6)
-  expect_equal(r$ame$lo, r$ame$est - qnorm(0.975) * r$ame$se)
-  expect_equal(r$ame$p, 2 * pnorm(-abs(r$ame$z)))
+  expect_equal(r$ame$lo, r$ame$est - qnorm(0.975) * r$ame$se,
+      tolerance = testthat_tolerance())
+  expect_equal(r$ame$p, 2 * pnorm(-abs(r$ame$z)),
+      tolerance = testthat_tolerance())
   # the probabilities at the profiles
   xa <- Xf(at)
   expect_equal(r$prob$p, as.vector(t(pr(B, xa))), tolerance = 1e-12)
-  expect_equal(r$prob$prof, rep(1:2, each = 3))
-  expect_equal(r$prob$lev, rep(c("warn", "arrest", "cite"), 2))
+  expect_equal(r$prob$prof, rep(1:2, each = 3),
+      tolerance = testthat_tolerance())
+  expect_equal(r$prob$lev, rep(c("warn", "arrest", "cite"), 2),
+      tolerance = testthat_tolerance())
   Jp <- vapply(seq_along(th), function(i) {
     e <- replace(numeric(10), i, 1e-5)
     as.vector(t(pr(matrix(th + e, 5), xa) - pr(matrix(th - e, 5), xa))) /
@@ -298,26 +321,29 @@ test_that("mnlogt() takes factors, text and logicals as covariates", {
   d$west <- as.numeric(d$area == "west")
   a <- mnlogt(d, "out", c("age", "area"))
   b <- mnlogt(d, "out", c("age", "south", "west"))
-  expect_equal(a$coef$est, b$coef$est)
-  expect_equal(a$test$df, c(2, 4))
+  expect_equal(a$coef$est, b$coef$est, tolerance = testthat_tolerance())
+  expect_equal(a$test$df, c(2, 4), tolerance = testthat_tolerance())
   # a factor's level order sets its reference level
   d$af <- factor(d$area, c("west", "north", "south"))
   f <- mnlogt(d, "out", c("age", "af"))
-  expect_equal(f$coef$term[3:4], c("afnorth", "afsouth"))
-  expect_equal(f$fit[["loglik"]], a$fit[["loglik"]])
+  expect_identical(f$coef$term[3:4], c("afnorth", "afsouth"))
+  expect_equal(f$fit[["loglik"]], a$fit[["loglik"]],
+      tolerance = testthat_tolerance())
   # an unused level of a factor is no column
   d$ag <- factor(d$area, c("north", "south", "west", "east"))
-  expect_equal(mnlogt(d, "out", c("age", "ag"))$coef$est, a$coef$est)
+  expect_equal(mnlogt(d, "out", c("age", "ag"))$coef$est, a$coef$est,
+      tolerance = testthat_tolerance())
   # text levels are in the order of their bytes in every locale: B, a
   d$cs <- ifelse(d$area == "north", "a", "B")
-  expect_equal(mnlogt(d, "out", "cs")$coef$term[2], "csa")
+  expect_identical(mnlogt(d, "out", "cs")$coef$term[2], "csa")
   d$nl <- d$night == 1
   expect_equal(mnlogt(d, "out", "nl")$coef$est,
-               mnlogt(d, "out", "night")$coef$est)
+               mnlogt(d, "out", "night")$coef$est,
+                   tolerance = testthat_tolerance())
   # an outcome that is a factor with an empty level: dropped with a note
   d$of <- factor(d$out, c("warn", "cite", "arrest", "none"))
   e <- mnlogt(d, "of", "age")
-  expect_equal(e$lev, c("warn", "cite", "arrest"))
+  expect_identical(e$lev, c("warn", "cite", "arrest"))
   expect_match(e$notes, "category with no rows dropped: none")
 })
 
@@ -325,18 +351,18 @@ test_that("mnlogt() names what separates the outcome", {
   d <- mnd()
   d$s <- as.numeric(d$y == "c")
   expect_warning(r <- mnlogt(d, "y", c("x", "s")), "separated: .*c:s")
-  expect_equal(r$fit[["conv"]], 0)
+  expect_equal(r$fit[["conv"]], 0, tolerance = testthat_tolerance())
   expect_match(r$notes, "c:s")
   expect_lt(r$fit[["iter"]], 100)
   # quasi-separation: x above 4 is always c, but c also occurs below
   q <- data.frame(y = c("a", "b", "a", "b", "c", "a", "b", "c", "c", "c"),
                   h = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 1))
   expect_warning(r <- mnlogt(q, "y", "h"), "separated")
-  expect_equal(r$fit[["conv"]], 0)
+  expect_equal(r$fit[["conv"]], 0, tolerance = testthat_tolerance())
   # too few steps: said so
   expect_warning(r <- mnlogt(mnd(), "y", c("x", "z"), maxit = 2),
                  "no convergence in 2 steps")
-  expect_equal(r$fit[["iter"]], 2)
+  expect_equal(r$fit[["iter"]], 2, tolerance = testthat_tolerance())
   out <- capture.output(print(r))
   expect_match(out[1], "not converged")
 })

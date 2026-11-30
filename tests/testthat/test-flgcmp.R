@@ -6,8 +6,10 @@ test_that("flgcmp reproduces the hand example", {
   expect_equal(r$ovl, 2 / 3, tolerance = 1e-14)
   expect_equal(c(r$both, r$aonly, r$bonly, r$a, r$b),
                c(0.5, 1, 1, 2 / 3, 2 / 3), tolerance = 1e-14)
-  expect_equal(c(r$na, r$nb, r$nab), c(3, 3, 2))
-  expect_equal(c(r$oboth, r$oaonly, r$obonly), c(2L, 1L, 1L))
+  expect_equal(c(r$na, r$nb, r$nab), c(3, 3, 2),
+      tolerance = testthat_tolerance())
+  expect_equal(c(r$oboth, r$oaonly, r$obonly), c(2L, 1L, 1L),
+      tolerance = testthat_tolerance())
 })
 
 test_that("flgcmp agrees with the definition, weights and unknowns", {
@@ -35,11 +37,11 @@ test_that("flgcmp agrees with the definition, weights and unknowns", {
     expect_equal(c(r$both, r$aonly, r$bonly, r$a, r$b),
                  c(yb(fa & fb), yb(fa & !fb), yb(fb & !fa), yb(fa), yb(fb)),
                  tolerance = 1e-14)
-    expect_equal(r$na, sum(w[fa]))
+    expect_equal(r$na, sum(w[fa]), tolerance = testthat_tolerance())
   }
   # the whole population: every case flagged by both
   r <- flgcmp(a, b, y, top = 1, w = w)$tab
-  expect_equal(r$ovl, 1)
+  expect_equal(r$ovl, 1, tolerance = testthat_tolerance())
   expect_true(is.nan(r$aonly))
   expect_true(is.nan(r$bonly))
 })
@@ -50,14 +52,14 @@ test_that("flgcmp: ties, row order, constant scores, obs, narm", {
   y <- c(1, 0, 1, 0, 1, 1)
   r <- flgcmp(a, b, y, top = 1 / 6)
   # three cases tie at the top of a: all flagged
-  expect_equal(r$tab$na, 3)
-  expect_equal(r$tab$nb, 1)
-  expect_equal(r$tab$ovl, 0)
+  expect_equal(r$tab$na, 3, tolerance = testthat_tolerance())
+  expect_equal(r$tab$nb, 1, tolerance = testthat_tolerance())
+  expect_equal(r$tab$ovl, 0, tolerance = testthat_tolerance())
   o <- c(4, 2, 6, 1, 5, 3)
   expect_equal(flgcmp(a[o], b[o], y[o], top = 0.5)$tab,
-               flgcmp(a, b, y, top = 0.5)$tab)
+               flgcmp(a, b, y, top = 0.5)$tab, tolerance = testthat_tolerance())
   k <- flgcmp(rep(1, 6), b, y, top = 0.1)$tab
-  expect_equal(k$na, 6)
+  expect_equal(k$na, 6, tolerance = testthat_tolerance())
   # obs marks the released; y elsewhere is ignored
   ob <- c(TRUE, TRUE, FALSE, TRUE, TRUE, TRUE)
   expect_equal(flgcmp(a, b, y, top = 0.5, obs = ob)$tab$a, 0.5)
@@ -66,8 +68,9 @@ test_that("flgcmp: ties, row order, constant scores, obs, narm", {
                "flgcmp: `obs` must be TRUE or FALSE, and `y` known")
   expect_error(flgcmp(c(NA, a[-1]), b, y), "flgcmp: `a` has missing values")
   d <- flgcmp(c(NA, a[-1]), b, y, top = 0.5, narm = TRUE)
-  expect_equal(d$ndrop, 1L)
-  expect_equal(d$tab, flgcmp(a[-1], b[-1], y[-1], top = 0.5)$tab)
+  expect_equal(d$ndrop, 1L, tolerance = testthat_tolerance())
+  expect_equal(d$tab, flgcmp(a[-1], b[-1], y[-1], top = 0.5)$tab,
+      tolerance = testthat_tolerance())
   # factor outcome and labels are refused in the caller's terms
   expect_error(flgcmp(a, b, factor(y)), "flgcmp: `y` must be 0 or 1")
   expect_error(flgcmp(a, b[-1], y), "flgcmp: `b` must be numbers, one per")
@@ -78,7 +81,8 @@ test_that("flgcmp: ties, row order, constant scores, obs, narm", {
                "flgcmp: `w` must have a positive total")
   expect_error(flgcmp(a, b, y, w = rep(0, 6)), "positive total")
   # one case
-  expect_equal(flgcmp(1, 2, 1, top = 0.5)$tab$both, 1)
+  expect_equal(flgcmp(1, 2, 1, top = 0.5)$tab$both, 1,
+      tolerance = testthat_tolerance())
   expect_output(print(flgcmp(a, b, y)), "flgcmp: 6 cases")
 })
 
@@ -88,8 +92,8 @@ test_that("flgcmp: systemic failure across three systems (worked example)", {
   m3 <- c(1, 1, 0, 1, 0, 0, 0, 0, 0, 0)
   r <- flgcmp(m1, m2, rep(0, 10), top = 0.3, more = m3)
   s <- r$sys
-  expect_equal(s$grp, "all")
-  expect_equal(s$k, 3)
+  expect_identical(s$grp, "all")
+  expect_equal(s$k, 3, tolerance = testthat_tolerance())
   expect_equal(s$all, 0.1, tolerance = 1e-15)
   expect_equal(s$indep, 0.027, tolerance = 1e-15)
   expect_equal(s$ratio, 0.1 / 0.027, tolerance = 1e-14)
@@ -99,9 +103,11 @@ test_that("flgcmp: systemic failure across three systems (worked example)", {
   s <- flgcmp(m1, m2, rep(0, 10), top = 0.3, more = m3, grp = g)$sys
   for (h in c("u", "v")) {
     i <- g == h
-    expect_equal(s$all[s$grp == h], mean((m1 & m2 & m3)[i]))
+    expect_equal(s$all[s$grp == h], mean((m1 & m2 & m3)[i]),
+        tolerance = testthat_tolerance())
     expect_equal(s$indep[s$grp == h],
-                 mean(m1[i]) * mean(m2[i]) * mean(m3[i]))
+                 mean(m1[i]) * mean(m2[i]) * mean(m3[i]),
+                     tolerance = testthat_tolerance())
   }
 })
 
@@ -128,10 +134,10 @@ test_that("flgcmp: the permutation test of sys, by hand", {
     pb[order(sc, u[n + 1:n])] <- fb[o0]
     hit <- hit + (mean(pa & pb) >= al - 1e-9)
   }
-  expect_equal(r$sys$all, al)
+  expect_equal(r$sys$all, al, tolerance = testthat_tolerance())
   expect_equal(r$sys$p, (1 + hit) / 51, tolerance = 1e-15)
   expect_lt(r$sys$p, 0.05)
-  expect_equal(r$seed, 3)
+  expect_equal(r$seed, 3, tolerance = testthat_tolerance())
   expect_error(flgcmp(a, b, rep(0, n), more = cbind(a[-1])),
                "flgcmp: `more` must be numbers, one column per score")
   expect_error(flgcmp(a, b, rep(0, n), nperm = -1),

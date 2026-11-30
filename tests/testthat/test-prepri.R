@@ -30,7 +30,7 @@ test_that("prepri reduces to M/G/1 for the top class and one class", {
   # a class with no arrivals
   z <- prepri(c(0.5, 0), c(1, 1))
   expect_true(is.na(z$tab$w[2]))
-  expect_equal(z$tab$l[2], 0)
+  expect_equal(z$tab$l[2], 0, tolerance = testthat_tolerance())
 })
 
 test_that("prepri refuses impossible inputs", {

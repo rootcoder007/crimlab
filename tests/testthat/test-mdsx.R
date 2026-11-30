@@ -56,10 +56,10 @@ test_that("asymds(\"gower\") reproduces Borg and Groenen eq. 23.4", {
   M <- (P + t(P)) / 2
   N <- (P - t(P)) / 2
   diag(M) <- 0
-  expect_equal(g$M, M)
-  expect_equal(g$N, N)
+  expect_equal(g$M, M, tolerance = testthat_tolerance())
+  expect_equal(g$N, N, tolerance = testthat_tolerance())
   o <- row(P) != col(P)
-  expect_equal(g$sstot, sum(P[o]^2))
+  expect_equal(g$sstot, sum(P[o]^2), tolerance = testthat_tolerance())
   expect_equal(g$sstot, g$sssym + g$ssskew, tolerance = 1e-12)
   # all bimensions together give N: n_ij = x_i1 x_j2 - x_i2 x_j1
   X <- g$coords
@@ -105,7 +105,7 @@ test_that("addcst() reproduces Borg and Groenen section 19.3", {
   # the book prints 5.61, 2.22, 0.00 and -1.21; the last is -1.204 to the
   # four decimals of Table 19.1, so the print rounds it up
   expect_equal(round(a$ev0, 2), c(5.61, 2.22, 0, -1.20))
-  expect_equal(a$D, (D + a$c) * (1 - diag(n)))
+  expect_equal(a$D, (D + a$c) * (1 - diag(n)), tolerance = testthat_tolerance())
   expect_false(a$floor)
   expect_error(addcst(D[1:2, 1:2]), "three rows")
   D2 <- D
@@ -134,9 +134,9 @@ test_that("addcst(type = \"ma\") reproduces Borg and Groenen section 19.4", {
   # the book prints c1 = 0.997 and c2 = -0.55 after one step
   expect_equal(round(a$roots[2], 3), 0.997)
   expect_equal(round(a$roots[1], 2), -0.55)
-  expect_equal(a$c, a$roots[2])
-  expect_equal(a$cs, c(4, a$c))
-  expect_equal(a$iter, 1)
+  expect_equal(a$c, a$roots[2], tolerance = testthat_tolerance())
+  expect_equal(a$cs, c(4, a$c), tolerance = testthat_tolerance())
+  expect_equal(a$iter, 1, tolerance = testthat_tolerance())
   # eq. 19.7 written out in plain R
   n <- 9
   J <- diag(n) - 1 / n
@@ -157,7 +157,7 @@ test_that("addcst(type = \"ma\") reproduces Borg and Groenen section 19.4", {
   expect_equal(sum(abs(f$ev[3:9])), 0, tolerance = 1e-7)
   # the default start is the triangle-inequality constant, here 1
   g <- addcst(D, type = "ma")
-  expect_equal(g$c0, 1)
+  expect_equal(g$c0, 1, tolerance = testthat_tolerance())
   expect_equal(g$c, 1, tolerance = 1e-8)
   expect_false(g$floor)
   expect_error(addcst(D, type = "ma", ndim = 8), "at most 7")

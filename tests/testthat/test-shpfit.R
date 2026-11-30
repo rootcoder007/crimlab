@@ -18,10 +18,10 @@ test_that("shpfit reproduces Table 2 of Van Deun and Groenen (2005)", {
                     control = list(reltol = 1e-16))
   expect_equal(f$center, o$par, tolerance = 1e-5)
   # the gradient of eq. 4 vanishes at the centre found (central differences)
-  gr <- sapply(1:2, function(s) {
+  gr <- vapply(1:2, function(s) {
     h <- replace(c(0, 0), s, 1e-6)
     (.lv(zdr, f$center + h, 2) - .lv(zdr, f$center - h, 2)) / 2e-6
-  })
+  }, FUN.VALUE = 0)
   expect_lt(max(abs(gr)), 1e-6)
   expect_equal(f$loss, .lv(zdr, f$center, 2), tolerance = 1e-10)
   expect_equal(f$radius, mean(sqrt(colSums((t(zdr) - f$center)^2))),

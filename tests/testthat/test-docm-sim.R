@@ -42,7 +42,7 @@ test_that("svyqual() grades by the rule of its help", {
   cv <- c(8, 20, 40, 8, 8, NA)
   n <- c(120, 60, 30, 6, 40, 50)
   d <- c(900, 500, 300, 200, 45, 60)
-  g <- ifelse(n < 10 | d < 50 | cv > 33.3, "unacceptable",
-              ifelse(cv > 16.6, "marginal", "acceptable"))
+  g0 <- ifelse(cv > 16.6, "marginal", "acceptable")
+  g <- ifelse(n < 10 | d < 50 | cv > 33.3, "unacceptable", g0)
   expect_identical(svyqual(cv, n, d), g)
 })

@@ -5,6 +5,7 @@ test_that("xpcp() profiles are predictions with one input moved", {
   x <- cbind(a = rnorm(20), b = rnorm(20))
   f <- function(m) 1 + 2 * m[, "a"] - 0.5 * m[, "b"]^2
   p <- xpcp(x, f, "a", newx = x[1:2, ], grid = 4)
+  expect_output(print(p))
   ref <- t(vapply(1:2, function(r) {
     vapply(p$grid, function(z) {
       m <- x[r, , drop = FALSE]

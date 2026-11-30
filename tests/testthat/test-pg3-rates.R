@@ -16,7 +16,8 @@ test_that("grprr() intervals are those of its help", {
                tolerance = 1e-10)
   dv <- sqrt(95 / n[2]^2 + 120 / n[1]^2)
   expect_equal(r$cmp$dlo, unname(rt[2] - rt[1] - z * dv), tolerance = 1e-12)
-  expect_equal(r$rates$rep, unname((x / sum(x)) / (n / sum(n))))
+  expect_equal(r$rates$rep, unname((x / sum(x)) / (n / sum(n))),
+      tolerance = testthat_tolerance())
 })
 
 test_that("dastd() rate, variance and gamma interval follow Fay-Feuer", {

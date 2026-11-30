@@ -12,5 +12,5 @@ test_that("rfor() of unsplit trees predicts the bag mean", {
   y2 <- (1:10)^2
   r2 <- rfor(x2, y2, ntree = 1, minnode = 1, frac = 1, repl = FALSE,
              mtry = 1)
-  expect_equal(r2$pred, y2)
+  expect_equal(r2$pred, y2, tolerance = testthat_tolerance())
 })

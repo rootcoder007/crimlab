@@ -4,8 +4,10 @@
 test_that("crcap: Lincoln-Petersen, Chapman, Seber and the bounds", {
   r <- crcap(c(120, 80, 30), kappa = 2)
   e <- r$est
-  expect_equal(unname(e["petersen"]), 120 * 80 / 30)
-  expect_equal(unname(e[c("lower", "upper")]), c(320 / 2, 320 * 2))
+  expect_equal(unname(e["petersen"]), 120 * 80 / 30,
+      tolerance = testthat_tolerance())
+  expect_equal(unname(e[c("lower", "upper")]), c(320 / 2, 320 * 2),
+      tolerance = testthat_tolerance())
   expect_equal(unname(e["chapman"]), 121 * 81 / 31 - 1, tolerance = 1e-14)
   expect_equal(unname(e["se"]), sqrt(121 * 81 * 90 * 50 / (31^2 * 32)),
                tolerance = 1e-14)
@@ -21,7 +23,8 @@ test_that("dkfig: the rate bounds and the hierarchy arithmetic", {
   expect_equal(r$bnd$dhi, hi - c(0.05, 0.1), tolerance = 1e-15)
   expect_equal(r$bnd$brk, 1 - c(0.2, 0.3) / 0.5, tolerance = 1e-15)
   h <- r$hier
-  expect_equal(unname(unlist(h[c("offen", "lower", "upper")])), c(7, 4, 12))
+  expect_equal(unname(unlist(h[c("offen", "lower", "upper")])), c(7, 4, 12),
+      tolerance = testthat_tolerance())
 })
 
 test_that("crossk: K_ij without edge effects far from the edges", {
@@ -77,9 +80,9 @@ test_that("crsev and zcomp: weighted sums, rates, index; z scores", {
   r <- crsev(c(10, 2, 8, 3), c("t", "r", "t", "r"), c(t = 1, r = 50),
              unit = c("A", "A", "B", "B"), pop = rep(1000, 4), base = 1)
   sev <- c(10 + 100, 8 + 150)
-  expect_equal(r$tab$sev, sev)
-  expect_equal(r$tab$srate, 1e5 * sev / 1000)
-  expect_equal(r$tab$idx, 100 * sev / sev[1])
+  expect_equal(r$tab$sev, sev, tolerance = testthat_tolerance())
+  expect_equal(r$tab$srate, 1e5 * sev / 1000, tolerance = testthat_tolerance())
+  expect_equal(r$tab$idx, 100 * sev / sev[1], tolerance = testthat_tolerance())
   z <- zcomp(c(5, 9, 1, 30, 22, 41), rep(c("a", "b", "c"), 2),
              rep(c("as", "th"), each = 3))
   za <- (c(5, 9, 1) - 5) / sd(c(5, 9, 1))

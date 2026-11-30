@@ -46,15 +46,18 @@ test_that("blproj: the formulas written out, lm() and sandwich", {
   f <- lm(g ~ x)
   expect_equal(r$coef$est, unname(coef(f)), tolerance = 1e-10)
   # the same from scores in either form, a data frame, and other rows
-  expect_equal(blproj(as.data.frame(x), score = g)$coef$est, r$coef$est)
-  expect_equal(blproj(x, score = cbind(0, g))$vcov, r$vcov)
+  expect_equal(blproj(as.data.frame(x), score = g)$coef$est, r$coef$est,
+      tolerance = testthat_tolerance())
+  expect_equal(blproj(x, score = cbind(0, g))$vcov, r$vcov,
+      tolerance = testthat_tolerance())
   o <- sample(n)
   expect_equal(blproj(x[o, ], score = g[o])$coef$se, r$coef$se,
                tolerance = 1e-10)
   # the constant alone: the mean score, HC3 = sum(u^2/(1-1/n)^2)/n^2
   r0 <- blproj(score = g)
-  expect_equal(r0$coef$est, mean(g))
-  expect_equal(r0$coef$se, sqrt(sum((g - mean(g))^2) / (n - 1)^2))
+  expect_equal(r0$coef$est, mean(g), tolerance = testthat_tolerance())
+  expect_equal(r0$coef$se, sqrt(sum((g - mean(g))^2) / (n - 1)^2),
+      tolerance = testthat_tolerance())
   # the HC3 covariance of sandwich's vcovHC() for lm(g ~ x), stored in
   # ref/blproj.txt by dev/ref/blproj.R
   s <- refget("blproj")

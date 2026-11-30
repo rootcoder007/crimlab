@@ -19,17 +19,19 @@ R1 <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
 test_that("losord reproduces the cumulative B of Table 1", {
   tb <- rbind(c(100, 90, 70), c(200, 150, 150), c(290, 230, 250),
               c(410, 370, 360), c(540, 500, 480))
-  expect_equal(.los(R1)$Bc, tb)
+  expect_equal(.los(R1)$Bc, tb, tolerance = testthat_tolerance())
   f <- losord(R1)
+  expect_no_error(drw(plot(f)))
   expect_identical(f$row, 1L)
-  expect_equal(f$bhat, tb[1, ])
-  expect_equal(f$pairs, rbind(c(1, 2), c(1, 3), c(2, 3)))
+  expect_equal(f$bhat, tb[1, ], tolerance = testthat_tolerance())
+  expect_equal(f$pairs, rbind(c(1, 2), c(1, 3), c(2, 3)),
+      tolerance = testthat_tolerance())
   # pair (2, 3) most similar, then (1, 3), then (1, 2)
-  expect_equal(f$rank[2, 3], 1)
-  expect_equal(f$rank[1, 3], 2)
-  expect_equal(f$rank[1, 2], 3)
-  expect_equal(f$diss[1, 2], 100)
-  expect_equal(diag(f$rank), rep(0, 3))
+  expect_equal(f$rank[2, 3], 1, tolerance = testthat_tolerance())
+  expect_equal(f$rank[1, 3], 2, tolerance = testthat_tolerance())
+  expect_equal(f$rank[1, 2], 3, tolerance = testthat_tolerance())
+  expect_equal(f$diss[1, 2], 100, tolerance = testthat_tolerance())
+  expect_equal(diag(f$rank), rep(0, 3), tolerance = testthat_tolerance())
 })
 
 test_that("losord adequacy follows DISCRIM * DENSE^expo", {
@@ -38,15 +40,16 @@ test_that("losord adequacy follows DISCRIM * DENSE^expo", {
   f <- losord(R)
   B <- .los(R)$Bc
   P <- ncol(B)
-  ad <- sapply(seq_along(f$adequ), function(g) {
+  ad <- vapply(seq_along(f$adequ), function(g) {
     (length(unique(B[g, ])) - 1) / (P - 1) * ((60 - g) / 59)^3
-  })
-  expect_equal(f$adequ, ad)
+  }, FUN.VALUE = 0)
+  expect_equal(f$adequ, ad, tolerance = testthat_tolerance())
   g <- f$row
   expect_identical(g, which.max(ad))
-  expect_equal(f$bhat, B[g, ])
+  expect_equal(f$bhat, B[g, ], tolerance = testthat_tolerance())
   expect_equal(f$rho, stats::cor(.los(R)$Sc[g, ], .los(R)$Dc[g, ],
-                                 method = "spearman"))
+                                 method = "spearman"),
+                                     tolerance = testthat_tolerance())
   # the stop rule: no increase over the last max(4, p/150) rows examined
   expect_gte(length(ad) - g, 4)
 })
@@ -63,7 +66,8 @@ test_that("losord recovers the order of distances from ideal-point data", {
 })
 
 test_that("losord rev and refusals", {
-  expect_equal(losord(100 - R1, rev = TRUE)$rank, losord(R1)$rank)
+  expect_equal(losord(100 - R1, rev = TRUE)$rank, losord(R1)$rank,
+      tolerance = testthat_tolerance())
   expect_error(losord(R1[, 1:2]), "three columns")
   expect_error(losord(R1[1, , drop = FALSE]), "two rows")
   R2 <- R1

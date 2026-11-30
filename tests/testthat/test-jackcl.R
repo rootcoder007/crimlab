@@ -9,7 +9,8 @@ test_that("jackcl reproduces Shortle et al. (2018) Example 5.4", {
   expect_equal(a$marg[1, "2"], (2 / 9) / g, tolerance = 1e-12)
   expect_equal(a$marg[3, "2"], (4 / 81) / g, tolerance = 1e-12)
   expect_equal(round(sum(a$marg[1, 2:3]), 4), 0.4492)
-  expect_equal(rowSums(a$marg), c(`1` = 1, `2` = 1, `3` = 1))
+  expect_equal(rowSums(a$marg), c(`1` = 1, `2` = 1, `3` = 1),
+      tolerance = testthat_tolerance())
   # flow balance: X_j = sum_i X_i r_ij
   expect_equal(a$tab$x, drop(a$tab$x %*% rt), tolerance = 1e-12)
   expect_equal(sum(a$tab$l), 2, tolerance = 1e-12)

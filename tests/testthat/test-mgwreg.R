@@ -19,8 +19,9 @@ mg_w <- function(u, v, i, b) {
 test_that("mgwreg: one covariate is the local weighted mean, AICc", {
   s <- mg_dat()
   r <- mgwreg(s$y, matrix(0, 30, 0), s$u, s$v)
+  expect_no_error(drw(plot(r)))
   b <- r$bw[[1]]
-  w <- sapply(1:30, function(i) mg_w(s$u, s$v, i, b))
+  w <- vapply(1:30, function(i) mg_w(s$u, s$v, i, b), FUN.VALUE = numeric(30))
   bi <- colSums(w * s$y) / colSums(w)
   expect_equal(as.vector(r$coef), bi, tolerance = 1e-8)
   tr <- sum(1 / colSums(w))
@@ -39,10 +40,10 @@ test_that("mgwreg: at convergence each surface smooths its partial residual", {
   X <- cbind(1, s$x1)
   for (j in 1:2) {
     pr <- s$y - X[, -j] * r$coef[, -j]
-    bj <- sapply(1:30, function(i) {
+    bj <- vapply(1:30, function(i) {
       w <- mg_w(s$u, s$v, i, r$bw[[j]])
       sum(w * X[, j] * pr) / sum(w * X[, j]^2)
-    })
+    }, FUN.VALUE = 0)
     expect_equal(unname(r$coef[, j]), bj, tolerance = 1e-6)
   }
   expect_equal(r$fitted, rowSums(X * r$coef), tolerance = 1e-6)
@@ -54,11 +55,11 @@ test_that("mgwreg: standard errors from the operator of the fit", {
   s <- mg_dat(20)
   X <- cbind(x1 = s$x1)
   r <- mgwreg(s$y, X, s$u, s$v, bw = c(15, 8), tol = 1e-12, maxit = 5000)
-  C1 <- sapply(1:20, function(k) {
+  C1 <- vapply(1:20, function(k) {
     e <- replace(numeric(20), k, 1)
     suppressWarnings(mgwreg(e, X, s$u, s$v, bw = c(15, 8), tol = 1e-12,
                             maxit = 5000))$coef[, 2]
-  })
+  }, FUN.VALUE = numeric(20))
   expect_equal(unname(r$coef[, 2]), as.vector(C1 %*% s$y), tolerance = 1e-6)
   expect_equal(unname(r$se[, 2]), sqrt(r$sigma2 * rowSums(C1^2)),
                tolerance = 1e-6)

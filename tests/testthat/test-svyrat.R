@@ -9,17 +9,19 @@ py <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12, 9,
 test_that("Lohr Example 4.9: regression estimate of dead trees", {
   r <- svyrat(py, px, tx = 1130, w = rep(4, 25), fpc = rep(100, 25),
               type = "reg", N = 100)
+  expect_output(print(r))
   e <- r$est
   expect_equal(round(e$est[e$par == "mean"], 2), 11.99)
   expect_equal(round(e$se[e$par == "mean"], 3), 0.408)
-  expect_equal(round(e$est[e$par == "total"]), 1199)
+  expect_equal(round(e$est[e$par == "total"]), 1199,
+      tolerance = testthat_tolerance())
   expect_equal(round(e$se[e$par == "total"], 1), 40.8)
   expect_equal(round(r$coef[["b0"]], 6), 5.059292)
   expect_equal(round(r$coef[["b1"]], 6), 0.613274)
   # eq. 4.20 by hand
   se <- sqrt((1 - 25 / 100) / 25 * var(py) * (1 - cor(px, py)^2))
   expect_equal(e$se[e$par == "mean"], se, tolerance = 1e-12)
-  expect_equal(r$df, 24)
+  expect_equal(r$df, 24, tolerance = testthat_tolerance())
 })
 
 test_that("ratio estimator: eq. 4.2 and 4.11 in a simple random sample", {
@@ -58,7 +60,7 @@ test_that("a stratified cluster design: linearisation by hand", {
   }, 0))
   expect_equal(r$est$est[2], b * 9000, tolerance = 1e-12)
   expect_equal(r$est$se[2], sqrt(v), tolerance = 1e-12)
-  expect_equal(r$df, 12 - 3)
+  expect_equal(r$df, 12 - 3, tolerance = testthat_tolerance())
   # regression form: t = ty + B1 (tx - tx^) with N not given
   g <- svyrat(d$y, d$x, tx = 9000, w = d$w, strata = d$h, psu = d$j,
               type = "reg")
@@ -88,8 +90,8 @@ test_that("two-phase ratio estimator: eq. 12.9 and 12.11", {
   expect_equal(r$est$est[2], 100 * mean(x1) * b, tolerance = 1e-12)
   expect_equal(r$est$se[2], sqrt(v), tolerance = 1e-12)
   expect_true(is.na(r$est$se[1]))
-  expect_equal(r$phase, 2)
-  expect_equal(r$xu, mean(x1))
+  expect_equal(r$phase, 2, tolerance = testthat_tolerance())
+  expect_equal(r$xu, mean(x1), tolerance = testthat_tolerance())
 })
 
 test_that("refusals, missing values, plot", {
@@ -112,11 +114,11 @@ test_that("refusals, missing values, plot", {
   expect_error(svyrat(y2, px, tx = 1130), "narm")
   a <- svyrat(y2, px, tx = 1130, narm = TRUE)
   b <- svyrat(py[-3], px[-3], tx = 1130)
-  expect_equal(a$est, b$est)
+  expect_equal(a$est, b$est, tolerance = testthat_tolerance())
   # row order does not matter
   o <- 25:1
   expect_equal(svyrat(py[o], px[o], tx = 1130)$est,
-               svyrat(py, px, tx = 1130)$est)
+               svyrat(py, px, tx = 1130)$est, tolerance = testthat_tolerance())
   r <- svyrat(py, px, tx = 1130, N = 100, type = "reg")
   expect_output(print(r), "regression estimator")
   f <- tempfile(fileext = ".pdf")

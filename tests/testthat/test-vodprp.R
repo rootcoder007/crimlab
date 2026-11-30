@@ -47,7 +47,7 @@ test_that("vodprp: sunrise, sunset and dusk agree with the hand values", {
   expect_lt(max(abs(v$rise - c(10.4967, 12.9030, 11.8691))), 2 / 60)
   # local clock time is UTC plus the offset
   w <- vodprp(d, rep(12, 3), rep("a", 3), nash[1], nash[2], tz = -5)$stops
-  expect_equal(w$set, v$set - 5)
+  expect_equal(w$set, v$set - 5, tolerance = testthat_tolerance())
   # polar day at Tromso: no sunset, no dusk
   p <- vodprp("2018-06-21", 12, "a", 69.65, 18.96, tz = 2)$stops
   expect_true(all(is.na(unlist(p[1:4]))))
@@ -77,10 +77,12 @@ test_that("vodprp: the window and the light of each stop", {
   expect_identical(s$light, want)
   expect_identical(s$light, c("day", "twilight", "outside", "outside",
                               "night", "night", "outside", "outside"))
-  expect_equal(unname(v$win[c("lo", "hi")]), c(lo, hi))
+  expect_equal(unname(v$win[c("lo", "hi")]), c(lo, hi),
+      tolerance = testthat_tolerance())
   expect_equal(unname(v$win[c("n", "kept", "light", "dark", "twil",
-                              "outside", "miss")]), c(8, 3, 1, 2, 1, 4, 0))
-  expect_equal(v$win[["midn"]], 1 / 8)
+                              "outside", "miss")]), c(8, 3, 1, 2, 1, 4, 0),
+                                  tolerance = testthat_tolerance())
+  expect_equal(v$win[["midn"]], 1 / 8, tolerance = testthat_tolerance())
   # drop = FALSE counts twilight as daylight
   f <- suppressWarnings(vodprp(d, tm, g, nash[1], nash[2], tz = tz,
                                drop = FALSE))
@@ -88,7 +90,7 @@ test_that("vodprp: the window and the light of each stop", {
   # a missing time, date or group is left out and counted
   m <- suppressWarnings(vodprp(c(d, NA), c(tm, "19:00"), c(g, "a"),
                                nash[1], nash[2], tz = c(tz, -5)))
-  expect_equal(m$win[["miss"]], 1)
+  expect_equal(m$win[["miss"]], 1, tolerance = testthat_tolerance())
   expect_true(is.na(m$stops$light[9]))
   # the morning window: dark at or before dawn, light from sunrise
   mt <- c("04:00", "05:00", "06:00", "12:00", "06:00", "07:00", "05:00",
@@ -124,11 +126,14 @@ test_that("vodprp: the raw ratio is vodtst's, with Woolf's interval", {
   r <- (tb[, "day"] / tb["w", "day"]) / (tb[, "night"] / tb["w", "night"])
   se <- sqrt(1 / tb[, "day"] + 1 / tb["w", "day"] + 1 / tb[, "night"] +
                1 / tb["w", "night"])
-  expect_equal(v$or$raw, unname(r))
+  expect_equal(v$or$raw, unname(r), tolerance = testthat_tolerance())
   z <- qnorm(0.95)
-  expect_equal(v$or$rlo[1:2], unname(r * exp(-z * se))[1:2])
-  expect_equal(v$or$rhi[1:2], unname(r * exp(z * se))[1:2])
-  expect_equal(v$or$raw, vodtst(v$tab, ref = "w")$ratio)
+  expect_equal(v$or$rlo[1:2], unname(r * exp(-z * se))[1:2],
+      tolerance = testthat_tolerance())
+  expect_equal(v$or$rhi[1:2], unname(r * exp(z * se))[1:2],
+      tolerance = testthat_tolerance())
+  expect_equal(v$or$raw, vodtst(v$tab, ref = "w")$ratio,
+      tolerance = testthat_tolerance())
   # row order does not matter
   o <- sample(length(s$d))
   v2 <- vodprp(s$d[o], s$h[o], s$g[o], nash[1], nash[2], tz = s$tz[o],
@@ -144,7 +149,8 @@ test_that("vodprp: the adjusted ratio is the logit with a natural spline", {
   expect_length(kn, 4L)
   dd <- data.frame(g = s$g, h = s$h, dark = v$stops$light == "night",
                    date = s$d)[kept, ]
-  expect_equal(kn, unname(quantile(dd$h, c(0.05, 0.35, 0.65, 0.95))))
+  expect_equal(kn, unname(quantile(dd$h, c(0.05, 0.35, 0.65, 0.95))),
+      tolerance = testthat_tolerance())
   for (gg in c("b", "h")) {
     sub <- dd[dd$g %in% c(gg, "w"), ]
     f <- glm(I(g == gg) ~ dark + nsb(h, kn[2:3], kn[c(1, 4)]),
@@ -153,12 +159,12 @@ test_that("vodprp: the adjusted ratio is the logit with a natural spline", {
     expect_equal(v$or$b[i], unname(coef(f)["darkTRUE"]), tolerance = 1e-8)
     se <- sqrt(vcov(f)["darkTRUE", "darkTRUE"])
     expect_equal(v$or$se[i], se, tolerance = 1e-6)
-    expect_equal(v$or$adj[i], exp(-v$or$b[i]))
+    expect_equal(v$or$adj[i], exp(-v$or$b[i]), tolerance = testthat_tolerance())
     expect_equal(v$or$lo[i], exp(-v$or$b[i] - qnorm(0.975) * se),
                  tolerance = 1e-6)
     expect_equal(v$or$p[i], 2 * pnorm(-abs(v$or$b[i] / se)),
                  tolerance = 1e-6)
-    expect_equal(v$or$n[i], nrow(sub))
+    expect_equal(v$or$n[i], nrow(sub), tolerance = testthat_tolerance())
   }
   # day of the week, strata and clustering by date
   st <- rep(c("n", "s"), length.out = length(s$d))
@@ -217,10 +223,10 @@ test_that("vodprp: separation, Olson zones, factors and errors", {
   # an Olson name gives the offsets with their daylight saving
   a <- vodprp(s$d, s$h, s$g, nash[1], nash[2], tz = "America/Chicago")
   b <- vodprp(s$d, s$h, s$g, nash[1], nash[2], tz = s$tz)
-  expect_equal(a$or, b$or)
+  expect_equal(a$or, b$or, tolerance = testthat_tolerance())
   # factors and numbers as groups
   f <- vodprp(s$d, s$h, factor(s$g), nash[1], nash[2], tz = s$tz)
-  expect_equal(f$or, b$or)
+  expect_equal(f$or, b$or, tolerance = testthat_tolerance())
   # nothing in the window: the solar times only
   e <- vodprp("2018-06-21", 3, "a", nash[1], nash[2], tz = -5)
   expect_null(e$tab)

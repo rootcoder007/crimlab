@@ -4,15 +4,16 @@
 test_that("Gibbons and Chakraborti Example 3.2.1", {
   x <- c("A", "A", "B", "A", "B", "B", "A", "A", "A", "B")
   r <- runtst(x, alt = "greater")
-  expect_equal(r$stat, 6)
-  expect_equal(c(r$n1, r$n2), c(6, 4))
+  expect_output(print(r))
+  expect_equal(r$stat, 6, tolerance = testthat_tolerance())
+  expect_equal(c(r$n1, r$n2), c(6, 4), tolerance = testthat_tolerance())
   expect_equal(r$mean, 5.8)
   expect_equal(r$sd, 1.424, tolerance = 5e-4 / 1.424)
   expect_equal(round(r$p, 4), 0.5952)
   expect_equal(round(r$dist$prob[r$dist$r == 6], 4), 0.2857)
   expect_equal(round(r$pz, 3), 0.583)
   expect_equal(round(abs(r$z), 4), 0.2107)
-  expect_equal(runtst(x)$p, 1)
+  expect_equal(runtst(x)$p, 1, tolerance = testthat_tolerance())
   # P(R <= 2) = 0.010 and P(R >= 9) = 0.024 (Table D)
   d <- r$dist
   expect_equal(round(sum(d$prob[d$r <= 2]), 3), 0.010)
@@ -23,13 +24,14 @@ test_that("Example 3.4.1: runs up and down of the tourist counts", {
   x <- c(12362, 12739, 13057, 13955, 14123, 15698, 17523, 18610, 19842,
          20310, 22500, 23080, 21916)
   r <- runtst(x, type = "ud", alt = "less")
-  expect_equal(r$stat, 2)
-  expect_equal(r$n, 13)
+  expect_equal(r$stat, 2, tolerance = testthat_tolerance())
+  expect_equal(r$n, 13, tolerance = testthat_tolerance())
   d <- r$dist
   expect_equal(round(sum(d$prob[d$r <= 4]), 4), 0.0026)
-  expect_equal(r$p, sum(d$prob[d$r <= 2]))
-  expect_equal(r$mean, 25 / 3)
-  expect_equal(r$sd, sqrt((16 * 13 - 29) / 90))
+  expect_equal(r$p, sum(d$prob[d$r <= 2]), tolerance = testthat_tolerance())
+  expect_equal(r$mean, 25 / 3, tolerance = testthat_tolerance())
+  expect_equal(r$sd, sqrt((16 * 13 - 29) / 90),
+      tolerance = testthat_tolerance())
 })
 
 test_that("the exact law of R equals the count of all arrangements", {
@@ -80,13 +82,15 @@ test_that("numbers are split at the median, ties to it dropped", {
   r <- runtst(x)
   # median 4: below/above = 0 1 0 1 1 0 ... computed by hand
   a <- x[x != 4] > 4
-  expect_equal(r$thr, 4)
-  expect_equal(r$stat, 1 + sum(a[-1] != a[-length(a)]))
+  expect_equal(r$thr, 4, tolerance = testthat_tolerance())
+  expect_equal(r$stat, 1 + sum(a[-1] != a[-length(a)]),
+      tolerance = testthat_tolerance())
   r2 <- runtst(c(1, 5, 3, 5, 9), thr = 5)
-  expect_equal(c(r2$n1, r2$n2), c(2, 1))
-  expect_equal(r2$stat, 2)
+  expect_equal(c(r2$n1, r2$n2), c(2, 1), tolerance = testthat_tolerance())
+  expect_equal(r2$stat, 2, tolerance = testthat_tolerance())
   # a two-valued numeric sequence is used as it is
-  expect_equal(runtst(c(0, 0, 1, 1, 0))$stat, 3)
+  expect_equal(runtst(c(0, 0, 1, 1, 0))$stat, 3,
+      tolerance = testthat_tolerance())
   expect_identical(runtst(c(TRUE, FALSE, TRUE))$lab, c("FALSE", "TRUE"))
 })
 
@@ -109,7 +113,8 @@ test_that("normal approximation as eq. 3.2.11", {
 
 test_that("missing values, refusals, invariance", {
   expect_error(runtst(c(1, NA, 2, 3)), "narm")
-  expect_equal(runtst(c(1, NA, 0, 1), narm = TRUE)$stat, 3)
+  expect_equal(runtst(c(1, NA, 0, 1), narm = TRUE)$stat, 3,
+      tolerance = testthat_tolerance())
   expect_error(runtst(c("a", "b", "c")), "two kinds")
   expect_error(runtst(c(1, 1, 1)), "two kinds")
   expect_error(runtst(c(1, 2, 3), thr = 5), "both kinds")
@@ -122,6 +127,6 @@ test_that("missing values, refusals, invariance", {
   # swapping the kinds changes nothing
   x <- c("a", "b", "b", "a", "a", "a", "b")
   y <- ifelse(x == "a", "b", "a")
-  expect_equal(runtst(x)$p, runtst(y)$p)
+  expect_equal(runtst(x)$p, runtst(y)$p, tolerance = testthat_tolerance())
   expect_output(print(runtst(x)), "runs above and below")
 })

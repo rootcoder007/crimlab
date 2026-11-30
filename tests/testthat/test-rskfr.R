@@ -28,15 +28,16 @@ test_that("a frontier worked by hand", {
   # unconstrained: a flags two, b one, no error, gap 0.25; with gap d the
   # least is (1 - 4 d) errors in 8 cases
   d <- seq(0, 0.25, length.out = 11)
-  expect_equal(r$front$delta, d)
+  expect_equal(r$front$delta, d, tolerance = testthat_tolerance())
   expect_equal(r$front$loss, (1 - 4 * d) / 8, tolerance = 1e-14)
   expect_equal(r$front$acc, 1 - (1 - 4 * d) / 8, tolerance = 1e-14)
-  expect_equal(r$front$unc, c(rep(FALSE, 10), TRUE))
+  expect_equal(r$front$unc, c(rep(FALSE, 10), TRUE),
+      tolerance = testthat_tolerance())
   expect_true(all(r$front$gap <= r$front$delta + 1e-14))
   # at gap 0 the first window: both flag one case
   r0 <- r$rule[r$rule$delta == 0, ]
   expect_equal(r0$use, c(0.25, 0.25))
-  expect_equal(r0$cut, c(3, 3))
+  expect_equal(r0$cut, c(3, 3), tolerance = testthat_tolerance())
   for (k in seq_along(d)) {
     rk <- r$rule[r$rule$delta == d[k], ]
     v <- frcost(s, y, g, rk$cut, rk$q, 1, "use")
@@ -86,18 +87,20 @@ test_that("one group, three groups, row order and refusals", {
   s <- c(0.2, 0.4, 0.6, 0.8, 0.3, 0.7)
   y <- c(0, 0, 1, 1, 0, 1)
   r <- fairfr(s, y, rep("z", 6))
-  expect_equal(r$front$loss, 0)
-  expect_equal(r$front$gap, 0)
+  expect_equal(r$front$loss, 0, tolerance = testthat_tolerance())
+  expect_equal(r$front$gap, 0, tolerance = testthat_tolerance())
   set.seed(4)
   g <- sample(c("x", "y", "z"), 90, TRUE)
   y <- rbinom(90, 1, 0.4)
   s <- round(runif(90) + 0.3 * y, 2)
   r <- fairfr(s, y, g, crit = "tpr", grid = c(0, 0.2))
-  expect_equal(nrow(r$rule), 3L * nrow(r$front))
+  expect_equal(nrow(r$rule), 3L * nrow(r$front),
+      tolerance = testthat_tolerance())
   expect_true(all(diff(r$front$loss[order(r$front$delta)]) <= 1e-14))
   o <- sample(90)
   expect_equal(fairfr(s[o], y[o], g[o], crit = "tpr",
-                      grid = c(0, 0.2))$front, r$front)
+                      grid = c(0, 0.2))$front, r$front,
+                          tolerance = testthat_tolerance())
   expect_error(fairfr(s, NULL, g), "`y` must be given for crit = \"fpr\"")
   expect_error(fairfr(s, y, g, crit = "use"), NA)
   expect_error(fairfr(s, NULL, g, crit = "use"), "`y` must be given")
@@ -119,7 +122,7 @@ test_that("the five policies on calibrated scores (costs 1 and 2)", {
   y <- c(a$y, b$y)
   g <- rep(c("a", "b"), each = 100)
   r <- fairfr(s, y, g, ratio = 2)
-  expect_equal(r$tot$policy, c("maxutil", "single", "parity", "opp",
+  expect_identical(r$tot$policy, c("maxutil", "single", "parity", "opp",
                                "odds"))
   # the Bayes cut 1/3 flags the scores 0.4 and above: cost 44 + 36
   expect_equal(r$tot$loss[1:2] * 200, c(80, 80), tolerance = 1e-12)

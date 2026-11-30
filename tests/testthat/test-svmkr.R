@@ -42,10 +42,11 @@ test_that("several classes vote over the pairs", {
   x <- ctr[g, ] + matrix(rnorm(120, sd = 0.5), 60)
   y <- factor(c("p", "q", "r")[g])
   f <- svmkr(x, y, "linear", newx = ctr)
-  expect_equal(nrow(f$pairs), 3L)
+  expect_equal(nrow(f$pairs), 3L, tolerance = testthat_tolerance())
   expect_identical(as.character(f$pred), c("p", "q", "r"))
   expect_true(all(f$class == y))
-  expect_equal(ncol(predict(f, ctr, "dec")), 3L)
+  expect_equal(ncol(predict(f, ctr, "dec")), 3L,
+      tolerance = testthat_tolerance())
   expect_output(print(f), "linear kernel")
 })
 

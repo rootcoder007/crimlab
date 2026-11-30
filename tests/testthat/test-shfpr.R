@@ -8,8 +8,8 @@ test_that("shfpr reproduces the HSM 9.12 sample problem", {
   r <- with(hsm912, shfpr(xb, nb, xa, na))
   expect_equal(round(sum(r$tab$d), 3), 1.247)
   expect_equal(round(r$dbar, 2), 0.10)
-  expect_equal(r$tplus, 54)
-  expect_equal(r$nstar, 13L)
+  expect_equal(r$tplus, 54, tolerance = testthat_tolerance())
+  expect_equal(r$nstar, 13L, tolerance = testthat_tolerance())
   expect_false(r$sig)
   expect_equal(r$p, wilcox.test(r$tab$d, exact = TRUE)$p.value,
                tolerance = 1e-12)
@@ -22,13 +22,14 @@ test_that("shfpr exact law with ties matches enumeration", {
   na <- rep(20, 7)
   xa <- (xb / 10 + d) * 20
   r <- shfpr(xb, nb, xa, na)
+  expect_output(print(r))
   nz <- d != 0
   rk <- rank(abs(d[nz]))
   s <- as.matrix(expand.grid(rep(list(0:1), length(rk))))
   tt <- drop(s %*% rk)
   tp <- sum(rk[d[nz] > 0])
   p <- min(1, 2 * min(mean(tt >= tp - 1e-9), mean(tt <= tp + 1e-9)))
-  expect_equal(r$tplus, tp)
+  expect_equal(r$tplus, tp, tolerance = testthat_tolerance())
   expect_equal(r$p, p, tolerance = 1e-12)
   expect_true(is.na(r$tab$rank[7]))
 })

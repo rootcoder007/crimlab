@@ -39,8 +39,8 @@ test_that("lnroc() rates and lnsize() effective sizes", {
   f <- vapply(roc$conf, function(c) {
     sum(tp == 0 & pick == "suspect" & conf >= c) / 4
   }, 0)
-  expect_equal(roc$hr, h)
-  expect_equal(roc$far, f)
+  expect_equal(roc$hr, h, tolerance = testthat_tolerance())
+  expect_equal(roc$far, f, tolerance = testthat_tolerance())
   ch <- c(1, 1, 1, 2, 2, 3, 4, 4, 4, 4, 0)
   z <- lnsize(ch, k = 5, susp = 4)
   o <- tabulate(ch[ch > 0], 5)
@@ -50,7 +50,7 @@ test_that("lnroc() rates and lnsize() effective sizes", {
   expect_equal(z$stat[["esize"]], ka - sum(abs(o[o > 0] - ea)) / (2 * ea),
                tolerance = 1e-12)
   expect_equal(z$stat[["etr"]], 1 / sum((o / m)^2), tolerance = 1e-12)
-  expect_equal(z$stat[["fsize"]], 11 / 4)
+  expect_equal(z$stat[["fsize"]], 11 / 4, tolerance = testthat_tolerance())
   expect_equal(z$stat[["pbin"]],
                stats::pbinom(3, m, 1 / 5, lower.tail = FALSE),
                tolerance = 1e-12)

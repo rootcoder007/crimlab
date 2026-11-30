@@ -3,11 +3,11 @@ wp7iv <- function(ubm, rec, R, it, md, seed) {
   G <- length(ubm$w)
   M <- ncol(ubm$mu)
   st <- lapply(rec, function(x) {
-    lp <- sapply(seq_len(G), function(g) {
+    lp <- vapply(seq_len(G), function(g) {
       log(ubm$w[g]) + rowSums(dnorm(sweep(x, 2, ubm$mu[g, ]), 0,
                                     rep(sqrt(ubm$var[g, ]), each = nrow(x)),
                                     log = TRUE))
-    })
+    }, FUN.VALUE = numeric(nrow(x)))
     ga <- exp(lp - apply(lp, 1, max))
     ga <- ga / rowSums(ga)
     list(n = colSums(ga), f = lapply(seq_len(G), function(g) {
@@ -39,7 +39,8 @@ wp7iv <- function(ubm, rec, R, it, md, seed) {
     }
     if (md) tm <- tm %*% t(chol(Reduce(`+`, E) / length(E)))
   }
-  list(T = tm, iv = t(sapply(st, function(s) pst(tm, s)$ph)))
+  list(T = tm, iv = t(vapply(st, function(s) pst(tm, s)$ph,
+      FUN.VALUE = numeric(ncol(tm)))))
 }
 
 test_that("ivtrn follows appendix 20A computed in plain R", {
@@ -58,6 +59,7 @@ test_that("ivtrn follows appendix 20A computed in plain R", {
   # new recordings are extracted with the trained T: the training ones
   # give back their own i-vectors
   f <- ivtrn(ubm, rec, r = 2, maxit = 4, new = rec[2:3], seed = 3)
+  expect_no_error(drw(plot(f)))
   expect_equal(f$new, f$iv[2:3, ], tolerance = 1e-12)
   expect_output(print(f), "6 training recordings, 4 EM iterations")
   # zero iterations extract with the start

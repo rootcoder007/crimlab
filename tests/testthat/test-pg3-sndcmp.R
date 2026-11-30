@@ -3,6 +3,7 @@
 test_that("sndcmp() parts and strength follow the help", {
   y <- ts(c(5, 7, 9, 6, 6, 8, 11, 7, 7, 10, 12, 8, 9, 11, 14, 10), freq = 4)
   r <- sndcmp(y)
+  expect_output(print(r))
   d <- decompose(y)
   expect_equal(r$comp$trend, as.numeric(d$trend), tolerance = 1e-12)
   expect_equal(r$comp$seasonal, as.numeric(d$seasonal), tolerance = 1e-12)

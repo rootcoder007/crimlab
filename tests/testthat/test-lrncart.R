@@ -35,14 +35,14 @@ test_that("cartr: a two-split Gini tree by hand", {
   expect_identical(f$tree$var, c("x", "<leaf>", "x", "<leaf>", "<leaf>"))
   expect_equal(f$tree$cut, c(3.5, NA, 6.5, NA, NA))
   expect_equal(f$tree$gain, c(1.35, NA, 2.4, NA, NA), tolerance = 1e-12)
-  expect_equal(f$tree$risk, c(3, 0, 2, 0, 0))
+  expect_equal(f$tree$risk, c(3, 0, 2, 0, 0), tolerance = testthat_tolerance())
   expect_identical(f$tree$yval, c("a", "a", "b", "b", "a"))
   expect_equal(f$tree$a, c(5 / 8, 1, 0.4, 0, 1))
   # complexities: node 3 (2 - 0) / 1 = 2, root (3 - 0) / 2 = 1.5, so the
   # whole tree goes at once: cp 1.5 / 3
   expect_equal(f$cptab$cp, c(0.5, 0))
   expect_identical(f$cptab$nsplit, c(0L, 2L))
-  expect_equal(f$cptab$relerr, c(1, 0))
+  expect_equal(f$cptab$relerr, c(1, 0), tolerance = testthat_tolerance())
   expect_identical(as.character(f$pred), y)
   expect_identical(predict(f, x, cp = 0.5),
                    factor(rep("a", 8), levels = c("a", "b")))
@@ -54,7 +54,7 @@ test_that("cartr: a regression split by hand", {
   f <- cartr(x, c(1, 2, 6, 7), minsplit = 2, minbkt = 1, cp = 0.5)
   # SS 26 about the mean 4; x <= 2.5 leaves 0.5 + 0.5: gain 25
   expect_equal(f$tree$risk, c(26, 0.5, 0.5))
-  expect_equal(f$tree$gain[1], 25)
+  expect_equal(f$tree$gain[1], 25, tolerance = testthat_tolerance())
   expect_equal(f$tree$cut[1], 2.5)
   expect_equal(f$tree$yval, c(4, 1.5, 6.5))
   expect_equal(f$cptab$cp, c(25 / 26, 0.5))
@@ -99,7 +99,7 @@ test_that("cartr: shares, risk and the gain from their definitions", {
     }
     expect_equal(f$tree$gain[1], best[1], tolerance = 1e-10)
     expect_identical(f$tree$var[1], colnames(d$x)[best[2]])
-    expect_equal(f$tree$cut[1], best[3])
+    expect_equal(f$tree$cut[1], best[3], tolerance = testthat_tolerance())
   }
 })
 
@@ -143,7 +143,8 @@ test_that("cartr: the table is the weakest-link sequence", {
   ex <- rev(out[, 1])
   expect_equal(f$cptab$cp[-n][-c(6, 11)], ex[-c(6, 11)], tolerance = 1e-12)
   expect_true(all(f$cptab$cp[-n] <= ex + 1e-12))
-  expect_equal(f$cptab$nsplit, c(rev(out[, 2]), sum(!lf)))
+  expect_equal(f$cptab$nsplit, c(rev(out[, 2]), sum(!lf)),
+      tolerance = testthat_tolerance())
   expect_equal(f$cptab$relerr, c(rev(out[, 3]), sum(t$risk[lf]) / R0),
                tolerance = 1e-12)
   # and each subtree minimises R + alpha |T| among those of the sequence
@@ -174,9 +175,9 @@ test_that("cartr: the trees and tables of rpart (hard-coded)", {
                  0.04543419338), tolerance = 1e-9)
   # least xerr 0.7211 first met at row 6; 0.7211 + 0.0454 admits row 5
   # (0.7263) and not row 4 (0.7684)
-  expect_equal(f1$cp, f1$cptab$cp[6])
+  expect_equal(f1$cp, f1$cptab$cp[6], tolerance = testthat_tolerance())
   expect_equal(cartr(d$x, d$y3, fold = d$fd, rule = "1se")$cp,
-               f1$cptab$cp[5])
+               f1$cptab$cp[5], tolerance = testthat_tolerance())
   # weights, priors and an asymmetric loss matrix
   f2 <- cartr(d$x, d$y3, w = d$w, prior = d$pr, loss = d$L, cp = 0.005)
   expect_equal(f2$cptab$cp,
@@ -243,7 +244,8 @@ test_that("cartr: rpart's trees", {
     k <- ncol(r$cp)
     expect_equal(unname(as.matrix(f$cptab[, seq_len(k)])), r$cp,
                  tolerance = 1e-10)
-    expect_equal(sort(f$mdl$cut[f$mdl$var >= 0]), r$cut)
+    expect_equal(sort(f$mdl$cut[f$mdl$var >= 0]), r$cut,
+        tolerance = testthat_tolerance())
     if (reg) {
       expect_equal(predict(f, d$x, cp = 0), r$pred, tolerance = 1e-12)
     } else {
@@ -309,7 +311,8 @@ test_that("cartr: whole weights are copies of rows", {
   # weight 0 leaves a row out
   w0 <- c(rep(1, 100), rep(0, 20))
   expect_equal(cartr(d$x[i, ], d$yr[i], w = w0)$cptab,
-               cartr(d$x[1:100, ], d$yr[1:100])$cptab)
+               cartr(d$x[1:100, ], d$yr[1:100])$cptab,
+                   tolerance = testthat_tolerance())
 })
 
 test_that("cartr: categories split into the best two sets", {
@@ -418,7 +421,8 @@ test_that("cartr: order of rows, ties, constant columns, seeds", {
                          a$cptab$xerr))
   # classes as a factor, text or logical: the same tree
   b <- cartr(d$x, as.character(d$y3))
-  expect_equal(cartr(d$x, d$y3)$cptab, b$cptab)
+  expect_equal(cartr(d$x, d$y3)$cptab, b$cptab,
+      tolerance = testthat_tolerance())
   expect_identical(levels(b$pred), c("hi", "lo", "mid"))
   expect_identical(levels(cartr(d$x, d$y3 == "lo")$pred), c("FALSE", "TRUE"))
   # one tree, printed and drawn

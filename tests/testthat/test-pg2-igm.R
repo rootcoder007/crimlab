@@ -45,7 +45,7 @@ test_that("holbal() balance and dualcont() ratio", {
   z <- stats::qnorm(0.975)
   sw <- (log(65) - log(55)) / (2 * z)
   sd <- (log(25) - log(16)) / (2 * z)
-  expect_equal(dc$strratio, 3)
+  expect_equal(dc$strratio, 3, tolerance = testthat_tolerance())
   expect_equal(dc$ratiolo, exp(log(3) - z * sqrt(sw^2 + sd^2)),
                tolerance = 1e-12)
 })

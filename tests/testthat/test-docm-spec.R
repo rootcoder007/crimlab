@@ -108,7 +108,8 @@ test_that("chmb() statistic is the standardised rank sum of its help", {
     dv <- c(dv, wc(r, c))
   }
   r <- chmb(a, b, wopt = wo, wval = wv)
-  expect_equal(unname(r[c("nsame", "ndiff")]), c(length(sv), length(dv)))
+  expect_equal(unname(r[c("nsame", "ndiff")]), c(length(sv), length(dv)),
+      tolerance = testthat_tolerance())
   expect_equal(unname(r["u"]), rs(sv, dv), tolerance = 1e-10)
   expect_equal(unname(r["p"]), pnorm(unname(r["u"]), lower.tail = FALSE),
                tolerance = 1e-12)

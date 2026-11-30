@@ -49,6 +49,8 @@ test_that("shprep local and global contrast follow sec. 17.7.1", {
   I[2:4, 5:9] <- 0.9
   I[8:10, 1:3] <- 0.12  # a flat block: the d_min rule
   r <- shprep(I, inv = FALSE, mthd = "local", blk = 4, dmin = 0.2, L = 3)
+  expect_output(print(r))
+  expect_no_error(drw(plot(r)))
   ref <- wp7con(I, 4, 0.2, 3)
   expect_equal(r$lo, ref$lo, tolerance = 1e-12)
   expect_equal(r$hi, ref$hi, tolerance = 1e-12)
@@ -64,7 +66,7 @@ test_that("shprep inverts a bright background and filters", {
   I[4:8, 4:8] <- 0.1
   r <- shprep(I, mthd = "none")
   expect_true(r$inv)
-  expect_equal(r$img, 1 - I)
+  expect_equal(r$img, 1 - I, tolerance = testthat_tolerance())
   expect_false(shprep(1 - I, mthd = "none")$inv)
   # Gaussian filter: separable, weights summing to 1, edges replicated
   s <- 1
@@ -80,7 +82,7 @@ test_that("shprep inverts a bright background and filters", {
   expect_equal(g$img, ref, tolerance = 1e-12)
   # Laplacian sharpening of a constant image changes nothing
   expect_equal(shprep(matrix(0.4, 5, 5), FALSE, "none", lap = 2)$img,
-               matrix(0.4, 5, 5))
+               matrix(0.4, 5, 5), tolerance = testthat_tolerance())
 })
 
 test_that("shprep refuses values outside [0, 1] and bad settings", {

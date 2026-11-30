@@ -8,8 +8,8 @@ wp7fb <- function(J, lo, hi, fq) {
     a <- e[j]
     b <- e[j + 1]
     c <- e[j + 2]
-    ifelse(fq >= a & fq <= b, (fq - a) / (b - a),
-           ifelse(fq > b & fq <= c, (c - fq) / (c - b), 0))
+    dn <- ifelse(fq > b & fq <= c, (c - fq) / (c - b), 0)
+    ifelse(fq >= a & fq <= b, (fq - a) / (b - a), dn)
   }, numeric(length(fq))))
 }
 
@@ -17,7 +17,9 @@ test_that("two filters: c1 is (E1 - E2) / sqrt(2), computed by hand", {
   set.seed(2)
   x <- rnorm(800)
   s <- spgrm(x, 8000)
+  expect_no_error(drw(plot(s)))
   m <- mfccx(s, nfilt = 2, ncep = 1, ord = 0)
+  expect_no_error(drw(plot(m)))
   H <- wp7fb(2, 0, 4000, s$freq)
   expect_equal(m$fb, H, tolerance = 1e-12)
   E <- log(s$P %*% t(H))
@@ -50,7 +52,7 @@ test_that("mfccx is the DCT of the log mel energies, with deltas", {
   expect_identical(colnames(m$c)[c(1, 13, 25)], c("c1", "d1", "dd1"))
   # the deltas of a linear trend are its slope away from the ends
   a <- matrix(3 * (1:10), 10, 1)
-  expect_equal(dl(a, 2)[3:8], rep(3, 6))
+  expect_equal(dl(a, 2)[3:8], rep(3, 6), tolerance = testthat_tolerance())
 })
 
 test_that("mfccx takes signals and refuses bad settings", {
@@ -58,7 +60,8 @@ test_that("mfccx takes signals and refuses bad settings", {
   x <- sin(2 * pi * 300 * t) + 0.3 * sin(2 * pi * 1200 * t)
   m <- mfccx(x, 8000)
   expect_s3_class(m, "mfccx")
-  expect_equal(dim(m$c), c(nrow(spgrm(x, 8000)$P), 42))
+  expect_equal(dim(m$c), c(nrow(spgrm(x, 8000)$P), 42),
+      tolerance = testthat_tolerance())
   expect_output(print(m), "14 coefficients \\+ deltas \\+ double deltas")
   expect_error(mfccx(x, 8000, ncep = 26), "below `nfilt`")
   expect_error(mfccx(x, 8000, band = c(300, 5000)), "band")

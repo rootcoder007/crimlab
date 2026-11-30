@@ -94,8 +94,8 @@ test_that("drpempty() and drpconst() drop what the reference drops", {
                tolerance = testthat_tolerance())
   # at most one distinct value: k and z (one), b (none) go
   dd <- data.frame(a = c(1, NA, 2), b = NA, k = 5, z = c(NA, NA, 3))
-  expect_identical(names(drpconst(dd, quiet = TRUE)), "a")
-  expect_identical(names(drpconst(dd, naasval = TRUE, quiet = TRUE)),
+  expect_named(drpconst(dd, quiet = TRUE), "a")
+  expect_named(drpconst(dd, naasval = TRUE, quiet = TRUE),
                    c("a", "z"))
   c1 <- drpconst(de, quiet = TRUE)
   expect_equal(cols(c1), dsref$dc1, tolerance = testthat_tolerance())
@@ -141,6 +141,7 @@ maha_data <- function() {
 test_that("mahaoutl() gives the reference distances", {
   m <- maha_data()
   r1 <- mahaoutl(m)
+  expect_output(print(r1))
   expect_s3_class(r1, "mahaoutl")
   expect_named(r1,
                    c("row", "distance", "p_value", "logpvalue", "outlier"))

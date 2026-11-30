@@ -178,7 +178,12 @@ test_that("the seed is drawn when there is none; invalid text refused", {
   ge <- globalenv()
   had <- exists(".Random.seed", envir = ge, inherits = FALSE)
   if (had) s <- get(".Random.seed", envir = ge)
-  on.exit(if (had) assign(".Random.seed", s, envir = ge))
+  # the generator state as it was: drawn here, removed again
+  on.exit(if (had) {
+    assign(".Random.seed", s, envir = ge)
+  } else if (exists(".Random.seed", envir = ge, inherits = FALSE)) {
+    rm(".Random.seed", envir = ge)
+  })
   if (had) rm(".Random.seed", envir = ge)
   .cbrs()
   expect_true(exists(".Random.seed", envir = ge, inherits = FALSE))

@@ -57,7 +57,7 @@ test_that("erltr agrees with uniformisation of the generator", {
 test_that("erltr reliability, warnings, refusals and plot", {
   lam <- 10 * (1 + 0.5 * sin(2 * pi * (1:24 - 0.5) / 24))
   e <- erltr(lam, mu = 2, c = ceiling(lam / 2) + 2, tgt = 0.2)
-  expect_equal(e$rel, mean(e$tab$pd <= 0.2))
+  expect_equal(e$rel, mean(e$tab$pd <= 0.2), tolerance = testthat_tolerance())
   expect_equal(e$pdavg, sum(lam * e$tab$pd) / sum(lam), tolerance = 1e-12)
   expect_output(print(e), "reliability")
   expect_warning(erltr(c(5, 5), 1, c = 2, nmax = 4), "nmax")

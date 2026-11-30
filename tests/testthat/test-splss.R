@@ -64,7 +64,7 @@ test_that("edges: interpolation, a straight line, ties, refusals", {
   expect_equal(b$fit$fit, 2 + 3 * x, tolerance = 1e-10)
   expect_equal(b$pred$fit, c(2, 32), tolerance = 1e-10)
   t2 <- splfit(c(1, 3, 2, 5, 4), c(1, 1, 2, 3, 4), "ss", lambda = 1)
-  expect_equal(t2$fit$fit[1], t2$fit$fit[2])
+  expect_equal(t2$fit$fit[1], t2$fit$fit[2], tolerance = testthat_tolerance())
   expect_error(splfit(1:2, 1:2, "ss"), "three distinct")
   expect_error(splfit(y, x, "ss", df = 1), "df")
   expect_error(splfit(y, x, "ss", lambda = 1, df = 3), "not both")

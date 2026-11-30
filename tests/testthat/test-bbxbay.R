@@ -35,15 +35,19 @@ bbref <- function(y, n) {
 test_that("bbxbay agrees with direct quadrature of the posterior", {
   d <- bbdata()
   r <- bbxbay(d$truth, d$call, d$ex, ngrid = 400)$tab
-  expect_equal(r$truth, rep(c("mated", "nonmated"), each = 3))
-  expect_equal(r$call, rep(c("excl", "id", "inc"), 2))
+  expect_equal(r$truth, rep(c("mated", "nonmated"), each = 3),
+      tolerance = testthat_tolerance())
+  expect_equal(r$call, rep(c("excl", "id", "inc"), 2),
+      tolerance = testthat_tolerance())
   m <- r[r$truth == "mated" & r$call == "id", ]
-  expect_equal(c(m$x, m$n, m$nexam), c(14, 24, 3))
-  expect_equal(m$raw, 14 / 24)
+  expect_equal(c(m$x, m$n, m$nexam), c(14, 24, 3),
+      tolerance = testthat_tolerance())
+  expect_equal(m$raw, 14 / 24, tolerance = testthat_tolerance())
   ref <- bbref(c(7, 2, 5), c(10, 8, 6))
   expect_equal(m$mean, ref[["mean"]], tolerance = 2e-3)
   expect_equal(m$est, ref[["med"]], tolerance = 2e-3)
-  expect_true(m$lo < m$est && m$est < m$hi)
+  expect_true(m$lo < m$est)
+  expect_true(m$est < m$hi)
 })
 
 test_that("bbxbay is wider than the binomial when examiners differ", {
@@ -64,7 +68,7 @@ test_that("bbxbay probabilities are in range and order-invariant", {
   expect_true(all(r$lo >= 0 & r$hi <= 1 & r$lo <= r$est & r$est <= r$hi))
   o <- rev(seq_along(d$ex))
   r2 <- bbxbay(d$truth[o], d$call[o], d$ex[o])$tab
-  expect_equal(r, r2)
+  expect_equal(r, r2, tolerance = testthat_tolerance())
 })
 
 test_that("bbxbay refuses impossible inputs", {

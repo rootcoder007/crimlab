@@ -14,15 +14,17 @@ test_that("Zou's weights and the optimality conditions on a path", {
   x <- matrix(rnorm(200), 50)
   y <- 1 + 2 * x[, 1] - x[, 3] + rnorm(50)
   f <- adlas(x, y, nlam = 20, lmr = 0.01, fold = 0, tol = 1e-14)
+  expect_output(print(f))
   b0 <- coef(lm(y ~ x))[-1]
   expect_equal(unname(f$w), unname(1 / abs(b0)), tolerance = 1e-10)
   expect_equal(f$lambda[1], max(abs(crossprod(scale(x, scale = FALSE),
-                                               y - mean(y))) / 50 / f$w))
+                                               y - mean(y))) / 50 / f$w),
+    tolerance = testthat_tolerance())
   expect_true(all(f$beta[, 1] == 0))
   for (k in c(5, 12, 20)) {
     expect_true(all(kkt(x, y, f$a0[k], f$beta[, k], f$lambda[k], f$w)))
   }
-  expect_equal(f$df, colSums(f$beta != 0))
+  expect_equal(f$df, colSums(f$beta != 0), tolerance = testthat_tolerance())
 })
 
 test_that("penalty factors: a zero keeps a column, glmnet agrees", {
@@ -58,15 +60,15 @@ test_that("cross-validation folds and errors as defined", {
   p <- sample.int(50)
   fo <- integer(50)
   fo[p] <- (seq_len(50) - 1) %% 5
-  e <- sapply(0:4, function(k) {
+  e <- vapply(0:4, function(k) {
     g <- adlas(x[fo != k, ], y[fo != k], init = f$init, lambda = f$lambda,
                fold = 0, tol = 1e-14)
     colMeans((y[fo == k] - (rep(g$a0, each = sum(fo == k)) +
                               x[fo == k, ] %*% g$beta))^2)
-  })
+  }, FUN.VALUE = numeric(length(f$lambda)))
   expect_equal(f$cvm, rowMeans(e), tolerance = 1e-8)
   expect_equal(f$cvse, apply(e, 1, sd) / sqrt(5), tolerance = 1e-8)
-  expect_equal(f$best[1], which.min(f$cvm))
+  expect_equal(f$best[1], which.min(f$cvm), tolerance = testthat_tolerance())
   expect_equal(predict(f, x[1:2, ]), drop(cbind(1, x[1:2, ]) %*%
                                             coef(f)), tolerance = 1e-12)
 })

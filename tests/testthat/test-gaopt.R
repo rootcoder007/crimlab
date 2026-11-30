@@ -20,22 +20,26 @@ test_that("gasel finds the subset brute force finds", {
   x <- matrix(rnorm(360), 60)
   y <- 1 + x[, 2] - 0.7 * x[, 5] + 0.4 * x[, 6] + rnorm(60)
   s <- gasel(x, y, popsize = 20, maxgen = 30, stall = 10, seed = 4)
+  expect_output(print(s))
   set.seed(4)
   p <- sample.int(60)
   fo <- integer(60)
   fo[p] <- (seq_len(60) - 1) %% 5
-  expect_equal(s$fold, fo)
+  expect_equal(s$fold, fo, tolerance = testthat_tolerance())
   all <- as.matrix(expand.grid(rep(list(0:1), 6)))
   l <- apply(all, 1, function(r) cvols(x, y, fo, which(r == 1)))
-  expect_equal(unname(s$sel), unname(which(all[which.min(l), ] == 1)))
+  expect_equal(unname(s$sel), unname(which(all[which.min(l), ] == 1)),
+      tolerance = testthat_tolerance())
   expect_equal(s$loss, min(l), tolerance = 1e-10)
   expect_identical(gasel(x, y, popsize = 20, maxgen = 30, stall = 10,
                          seed = 4)$hist, s$hist)
   g <- gaopt(function(c) -cvols(x, y, fo, which(c == 1)), 6, popsize = 20,
              maxgen = 30, stall = 10, seed = 4)
+  expect_output(print(g))
   expect_equal(g$hist, -s$hist, tolerance = 1e-10)
-  expect_equal(which(g$par == 1), unname(s$sel))
-  expect_equal(g$pop, s$pop)
+  expect_equal(which(g$par == 1), unname(s$sel),
+      tolerance = testthat_tolerance())
+  expect_equal(g$pop, s$pop, tolerance = testthat_tolerance())
 })
 
 test_that("logit selection and a real-coded maximum", {

@@ -8,7 +8,7 @@ test_that("tabrpt() pooled rates are per x sum of counts over population", {
   ra <- 1000 * sum(d$n[1:4]) / sum(d$pop[1:4])
   rb <- 1000 * sum(d$n[5:8]) / sum(d$pop[5:8])
   rt <- r$rates
-  v <- unlist(rt[vapply(rt, is.data.frame, NA)][[1]][, c("rate")])
+  v <- unlist(rt[vapply(rt, is.data.frame, NA)][[1]][, "rate"])
   expect_equal(sort(unname(v)), sort(c(ra, rb)), tolerance = 1e-12)
 })
 

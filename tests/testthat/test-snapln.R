@@ -27,13 +27,13 @@ brute <- function(px, py, ln) {
 test_that("snapln: the worked example", {
   r <- snapln(c(3, 9, 12, 5), c(2, 1, 4, -1), seg = sseg)
   expect_identical(r$pts$seg, c("s1", "s1", "s2", "s1"))
-  expect_equal(r$pts$dist, c(2, 1, 2, 1))
+  expect_equal(r$pts$dist, c(2, 1, 2, 1), tolerance = testthat_tolerance())
   expect_equal(r$pts$pos, c(0.3, 0.9, 0.5, 0.5))
-  expect_equal(r$pts$ties, c(1L, 2L, 1L, 1L))
-  expect_equal(r$pts$fx, c(3, 9, 10, 5))
-  expect_equal(r$pts$fy, c(0, 0, 4, 0))
-  expect_equal(r$cnt$n, c(3, 1))
-  expect_equal(r$cnt$len, c(10, 8))
+  expect_equal(r$pts$ties, c(1L, 2L, 1L, 1L), tolerance = testthat_tolerance())
+  expect_equal(r$pts$fx, c(3, 9, 10, 5), tolerance = testthat_tolerance())
+  expect_equal(r$pts$fy, c(0, 0, 4, 0), tolerance = testthat_tolerance())
+  expect_equal(r$cnt$n, c(3, 1), tolerance = testthat_tolerance())
+  expect_equal(r$cnt$len, c(10, 8), tolerance = testthat_tolerance())
   expect_equal(r$cnt$rate, c(0.3, 1 / 8))
   expect_identical(r$ties, 1L)
   expect_equal(r$conc[["half"]], 0.5)
@@ -41,12 +41,13 @@ test_that("snapln: the worked example", {
   ln <- list(s1 = cbind(c(0, 10), c(0, 0)), s2 = cbind(c(10, 10), c(0, 8)))
   m <- snapln(cbind(x = c(3, 30, NA), y = c(2, 2, 1)), seg = ln, maxd = 5)
   expect_identical(m$pts$seg, c("s1", NA, NA))
-  expect_equal(m$pts$dist[1:2], c(2, 20))
+  expect_equal(m$pts$dist[1:2], c(2, 20), tolerance = testthat_tolerance())
   expect_identical(c(m$out, m$miss), c(1L, 1L))
-  expect_equal(m$cnt$n, c(1, 0))
+  expect_equal(m$cnt$n, c(1, 0), tolerance = testthat_tolerance())
   # the place along a polyline of several pieces
   pl <- list(a = cbind(c(0, 4, 4), c(0, 0, 6)))
-  expect_equal(snapln(5, 3, seg = pl)$pts$pos, 7 / 10)
+  expect_equal(snapln(5, 3, seg = pl)$pts$pos, 7 / 10,
+      tolerance = testthat_tolerance())
 })
 
 test_that("snapln: the grid search equals the brute-force search", {
@@ -72,12 +73,14 @@ test_that("snapln: the grid search equals the brute-force search", {
     expect_identical(r$pts$seg, names(ln)[b[, 1]], info = rep)
     expect_equal(r$pts$dist, b[, 2], tolerance = 1e-12, info = rep)
     expect_equal(r$pts$ties, as.integer(b[, 3]), info = rep)
-    expect_equal(r$pts$dist, sqrt((px - r$pts$fx)^2 + (py - r$pts$fy)^2))
+    expect_equal(r$pts$dist, sqrt((px - r$pts$fx)^2 + (py - r$pts$fy)^2),
+        tolerance = testthat_tolerance())
   }
   # one line made of many collinear pieces and a grid of points on it
   g <- list(z = cbind(0:50, rep(0, 51)))
   r <- snapln(seq(0, 50, 0.5), rep(1, 101), seg = g)
-  expect_equal(r$pts$pos, seq(0, 50, 0.5) / 50)
+  expect_equal(r$pts$pos, seq(0, 50, 0.5) / 50,
+      tolerance = testthat_tolerance())
   expect_true(all(r$pts$ties == 1L))
 })
 

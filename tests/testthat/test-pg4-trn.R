@@ -11,12 +11,12 @@ test_that("trndrr() rate ratio, Mann-Kendall and Theil-Sen", {
   expect_equal(r$rr$disp, ph, tolerance = 1e-8)
   s <- 0
   for (i in 1:9) for (j in (i + 1):10) s <- s + sign(y[j] - y[i])
-  expect_equal(r$mk$s, s)
+  expect_equal(r$mk$s, s, tolerance = testthat_tolerance())
   expect_equal(r$mk$tau, s / 45, tolerance = 1e-14)
   g <- table(y)
   v <- (10 * 9 * 25 - sum(g * (g - 1) * (2 * g + 5))) / 18
   expect_equal(r$mk$var, v, tolerance = 1e-12)
-  sl <- c()
+  sl <- NULL
   for (i in 1:9) for (j in (i + 1):10) sl <- c(sl, (y[j] - y[i]) / (j - i))
   expect_equal(r$sen$slope, median(sl), tolerance = 1e-12)
   expect_equal(r$sen$int, median(y - median(sl) * x), tolerance = 1e-12)
@@ -26,15 +26,15 @@ test_that("stpcp() step statistic and Pettitt's K", {
   y <- c(5, 6, 5, 7, 6, 10, 11, 9, 12, 10)
   r <- stpcp(y, nperm = 99, seed = 1)
   n <- 10
-  tk <- sapply(2:8, function(k) {
+  tk <- vapply(2:8, function(k) {
     k * (n - k) / n * (mean(y[1:k]) - mean(y[(k + 1):n]))^2
-  })
-  ut <- sapply(1:9, function(t) {
+  }, FUN.VALUE = 0)
+  ut <- vapply(1:9, function(t) {
     sum(sign(outer(y[(t + 1):n], y[1:t], "-")))
-  })
+  }, FUN.VALUE = 0)
   st <- r$tab$stat
   expect_equal(st[1], max(tk), tolerance = 1e-12)
-  expect_equal(st[2], max(abs(ut)))
+  expect_equal(st[2], max(abs(ut)), tolerance = testthat_tolerance())
 })
 
 test_that("cusrv() is the recursion of its help", {
@@ -49,7 +49,7 @@ test_that("cusrv() is the recursion of its help", {
   }
   expect_equal(r$z, z, tolerance = 1e-12)
   expect_equal(r$s, s, tolerance = 1e-12)
-  expect_equal(r$alarm, s >= 3)
+  expect_equal(r$alarm, s >= 3, tolerance = testthat_tolerance())
 })
 
 test_that("xcser() matches cor.test() and ccf()", {
@@ -74,6 +74,7 @@ test_that("trnsp() outcome-model estimate is the target mean of fits", {
   d$d <- ifelse(d$s == 1, rbinom(n, 1, 0.5), NA)
   d$y <- ifelse(d$s == 1, 1 + d$x1 + d$d * (1 + 0.5 * d$x1) + rnorm(n), NA)
   r <- trnsp(d, "y", "d", "s", "x1", nboot = 5, seed = 1)
+  expect_output(print(r))
   tr <- d[d$s == 1, ]
   f1 <- lm(y ~ x1, tr[tr$d == 1, ])
   f0 <- lm(y ~ x1, tr[tr$d == 0, ])

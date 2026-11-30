@@ -8,7 +8,8 @@ test_that("votagr() is the share of common votes cast alike", {
   r <- votagr(v)
   for (i in 1:6) for (j in 1:6) {
     m <- !is.na(v[i, ]) & !is.na(v[j, ])
-    expect_equal(r$agree[i, j], mean(v[i, m] == v[j, m]))
+    expect_equal(r$agree[i, j], mean(v[i, m] == v[j, m]),
+        tolerance = testthat_tolerance())
   }
   expect_equal(r$mean, mean(r$agree[upper.tri(r$agree)]), tolerance = 1e-14)
 })
@@ -77,7 +78,8 @@ test_that("nomutl() and nomll() are the NOMINATE formulas", {
   ok <- !is.na(v)
   expect_equal(l$loglik, sum((v * log(q) + (1 - v) * log(1 - q))[ok]),
                tolerance = 1e-12)
-  expect_equal(l$correct, sum(((v == 1 & q > 0.5) | (v == 0 & q < 0.5))[ok]))
+  expect_equal(l$correct, sum(((v == 1 & q > 0.5) | (v == 0 & q < 0.5))[ok]),
+      tolerance = testthat_tolerance())
 })
 
 test_that("procrs() is the proper orthogonal Procrustes rotation", {

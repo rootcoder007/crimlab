@@ -18,7 +18,8 @@ test_that("dkfig() bounds are those of its help", {
   expect_equal(d$bnd$ratio, hi / r, tolerance = 1e-12)
   expect_equal(d$bnd$brk, 1 - v / 0.15, tolerance = 1e-12)
   # the third case contradicts the assumptions: no bounds
-  expect_true(is.nan(d$bnd$lo[3]) && is.nan(d$bnd$hi[3]))
+  expect_true(is.nan(d$bnd$lo[3]))
+  expect_true(is.nan(d$bnd$hi[3]))
   expect_true(is.nan(d$bnd$ratio[3]))
   k <- 0.5 * 300 / 900
   m <- dkfig(va = 900, ra = 300, rb = 450, lam = 0.5)$cmp

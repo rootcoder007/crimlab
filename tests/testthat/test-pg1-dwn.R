@@ -23,7 +23,7 @@ test_that("dwnexp: the sector rule and tailwd's component", {
               rx = c(100, -100, 100), ry = c(0, 0, 100), rule = "sector",
               half = 30, rad = 500, from = TRUE)
   # wind from 270 blows to 90 (east): only the place due east is reached
-  expect_equal(r$n, c(1, 0, 0))
+  expect_equal(r$n, c(1, 0, 0), tolerance = testthat_tolerance())
   tw <- tailwd(c(70, 160, 250), c(5, 5, 5), course = 250)
   expect_equal(tw, 5 * cos((c(70, 160, 250) + 180 - 250) * pi / 180),
                tolerance = 1e-14)

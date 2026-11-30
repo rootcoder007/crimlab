@@ -29,6 +29,7 @@ test_that("weights, alphas and votes follow Freund and Schapire", {
   k <- as.integer(x[, 1] + x[, 2] + rnorm(60, sd = 0.3) > 1)
   y <- factor(c("no", "yes")[k + 1])
   f <- sgbst(x, y, fam = "adam1", ntree = 6, nsplit = 1, minnode = 1)
+  expect_output(print(f))
   w <- rep(1 / 60, 60)
   V <- matrix(0, 60, 2)
   al <- er <- numeric(0)
@@ -57,8 +58,8 @@ test_that("three classes, early stop, refusals", {
   y <- factor(cut(x[, 1], c(0, 0.3, 0.7, 1), labels = c("a", "b", "c")))
   f <- sgbst(x, y, fam = "adam1", ntree = 20, nsplit = 2, minnode = 1)
   # a depth-2 tree separates the three intervals: no error, one tree
-  expect_equal(f$ntree, 1L)
-  expect_equal(f$err, 0)
+  expect_equal(f$ntree, 1L, tolerance = testthat_tolerance())
+  expect_equal(f$err, 0, tolerance = testthat_tolerance())
   expect_identical(f$class, y)
   expect_output(print(f), "AdaBoost.M1")
   expect_error(sgbst(x, rep("a", 90), fam = "adam1"), "constant")

@@ -555,3 +555,58 @@ test_that("hwpwr() refuses an interval past a week and a pid past an int", {
   expect_error(hwpwr(1e300), "from 0 to 604800")
   expect_error(hwpwr(0, pid = 2^31), "from 0 to 2147483647")
 })
+
+test_that("NVML: GPUs read through the driver library, a stand-in one", {
+  skip_on_os("windows")
+  d <- tree()
+  src <- file.path(d, "nvfake.c")
+  writeLines(c(
+    "#include <string.h>",
+    "struct u { unsigned int gpu, memory; };",
+    "struct s { unsigned int pid; unsigned long long ts;",
+    "  unsigned int sm, mem, enc, dec; };",
+    "static int dev[3];",
+    "static unsigned long long mj = 1000000;",
+    "int nvmlInit_v2(void) { return 0; }",
+    "int nvmlDeviceGetCount_v2(unsigned int *n) { *n = 3; return 0; }",
+    "int nvmlDeviceGetHandleByIndex_v2(unsigned int i, void **h) {",
+    "  *h = &dev[i]; return 0; }",
+    "int nvmlDeviceGetName(void *h, char *nm, unsigned int n) {",
+    "  if (h == &dev[2]) return 1;",
+    "  strncpy(nm, h == &dev[0] ? \"Stand-in A\" : \"Stand-in B\", n);",
+    "  return 0; }",
+    "int nvmlDeviceGetTotalEnergyConsumption(void *h,",
+    "  unsigned long long *e) {",
+    "  if (h != &dev[0]) return 1;",
+    "  *e = mj; mj += 30000; return 0; }",
+    "int nvmlDeviceGetPowerUsage(void *h, unsigned int *mw) {",
+    "  if (h != &dev[1]) return 1;",
+    "  *mw = 75000; return 0; }",
+    "int nvmlDeviceGetUtilizationRates(void *h, struct u *r) {",
+    "  r->gpu = h == &dev[0] ? 40 : 10; r->memory = 5; return 0; }",
+    "int nvmlDeviceGetProcessUtilization(void *h, struct s *v,",
+    "  unsigned int *m, unsigned long long since) {",
+    "  (void)since;",
+    "  if (h != &dev[0]) { *m = 0; return 1; }",
+    "  if (!v) { *m = 2; return 0; }",
+    "  v[0].pid = 4242; v[0].sm = 30; v[1].pid = 7; v[1].sm = 10;",
+    "  return 0; }"), src)
+  r <- file.path(R.home("bin"), "R")
+  o <- suppressWarnings(system2(r, c("CMD", "SHLIB", "-o",
+                                     shQuote(file.path(d, "nvfake.so")),
+                                     shQuote(src)),
+                                stdout = TRUE, stderr = TRUE,
+                                env = "R_TESTS="))
+  lib <- file.path(d, "nvfake.so")
+  skip_if_not(file.exists(lib), "no compiler for the stand-in library")
+  sk <- setdiff(off, "nvml")
+  s1 <- snap(d, nvml = lib, skip = sk, pid = 4242L)
+  Sys.sleep(0.05)
+  s2 <- snap(d, nvml = lib, skip = sk, pid = 4242L)
+  g <- rows(c(s1, s2))
+  g <- g[g$kind == "gpu" & g$scope == "device", , drop = FALSE]
+  expect_identical(nrow(g), 3L)
+  expect_true(all(c("Stand-in A", "Stand-in B", "NVIDIA GPU 2") %in% g$name))
+  expect_match(row(g, "NVIDIA GPU 2")$why, "no energy or power")
+  expect_equal(row(g, "Stand-in B")$util, 0.1)
+})

@@ -41,7 +41,8 @@ test_that("qntreg() reproduces the worked example", {
   X <- cbind(1, d$x, d$g)
   for (k in 1:3) {
     tau <- c(0.25, 0.5, 0.75)[k]
-    expect_equal(rho(d$y - X %*% cf[, k], tau), r$fit$obj[k])
+    expect_equal(rho(d$y - X %*% cf[, k], tau), r$fit$obj[k],
+        tolerance = testthat_tolerance())
     expect_equal(r$fit$obj[k], qnbf(X, d$y, tau), tolerance = 1e-10)
   }
   expect_false(r$fit$uniq[2])
@@ -49,13 +50,17 @@ test_that("qntreg() reproduces the worked example", {
   expect_s3_class(r, "qntreg")
   expect_named(r, c("coef", "fit", "eq", "ols", "vcov", "n", "se", "nboot",
                     "seed", "ncl", "level", "notes"))
-  expect_equal(r$coef$tau, rep(c(0.25, 0.5, 0.75), each = 3))
-  expect_equal(r$coef$term, rep(c("(Intercept)", "x", "g"), 3))
-  expect_equal(unname(r$ols), unname(coef(lm(y ~ x + g, d))))
-  expect_equal(rownames(r$vcov)[c(1, 5)], c("0.25:(Intercept)", "0.5:x"))
+  expect_equal(r$coef$tau, rep(c(0.25, 0.5, 0.75), each = 3),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$term, rep(c("(Intercept)", "x", "g"), 3),
+      tolerance = testthat_tolerance())
+  expect_equal(unname(r$ols), unname(coef(lm(y ~ x + g, d))),
+      tolerance = testthat_tolerance())
+  expect_identical(rownames(r$vcov)[c(1, 5)], c("0.25:(Intercept)", "0.5:x"))
   # tau in any order is reported sorted
   r2 <- qntreg(d$y, d[c("x", "g")], tau = c(0.75, 0.25), se = "iid")
-  expect_equal(matrix(r2$coef$est, 3), cf[, c(1, 3)])
+  expect_equal(matrix(r2$coef$est, 3), cf[, c(1, 3)],
+      tolerance = testthat_tolerance())
 })
 
 test_that("qntreg() finds the minimum over all vertices", {
@@ -69,7 +74,8 @@ test_that("qntreg() finds the minimum over all vertices", {
     for (tau in c(0.2, 0.5, 0.8)) {
       r <- qntreg(y, X[, -1], tau = tau, se = "iid")
       expect_equal(r$fit$obj, qnbf(X, y, tau), tolerance = 1e-10)
-      expect_equal(rho(y - X %*% r$coef$est, tau), r$fit$obj)
+      expect_equal(rho(y - X %*% r$coef$est, tau), r$fit$obj,
+          tolerance = testthat_tolerance())
     }
   }
   # one indicator: the quantiles of the two groups, by order statistics
@@ -84,8 +90,9 @@ test_that("qntreg() finds the minimum over all vertices", {
     expect_true(r$fit$uniq)
     # the intercept alone: the quantile of all
     q <- sort(y)[ceiling(41 * tau)]
-    expect_equal(r$fit$obj0, rho(y - q, tau))
-    expect_equal(r$fit$r1, 1 - r$fit$obj / r$fit$obj0)
+    expect_equal(r$fit$obj0, rho(y - q, tau), tolerance = testthat_tolerance())
+    expect_equal(r$fit$r1, 1 - r$fit$obj / r$fit$obj0,
+        tolerance = testthat_tolerance())
   }
 })
 
@@ -107,13 +114,17 @@ test_that("qntreg() equals rq() of quantreg on data without ties", {
   # anova.rq(..., se = "nid"): F times its numerator df
   expect_equal(r$eq$stat, c(0.50337905755, 0.15798651331, 2 * 0.25531231123),
                tolerance = 1e-7)
-  expect_equal(r$eq$term, c("x1", "x2", "(all)"))
-  expect_equal(r$eq$df, c(1, 1, 2))
-  expect_equal(r$eq$p, pchisq(r$eq$stat, r$eq$df, lower.tail = FALSE))
+  expect_identical(r$eq$term, c("x1", "x2", "(all)"))
+  expect_equal(r$eq$df, c(1, 1, 2), tolerance = testthat_tolerance())
+  expect_equal(r$eq$p, pchisq(r$eq$stat, r$eq$df, lower.tail = FALSE),
+      tolerance = testthat_tolerance())
   z <- qnorm(0.975)
-  expect_equal(r$coef$lo, r$coef$est - z * r$coef$se)
-  expect_equal(r$coef$p, 2 * pnorm(-abs(r$coef$est / r$coef$se)))
-  expect_equal(r$coef$se, unname(sqrt(diag(r$vcov))))
+  expect_equal(r$coef$lo, r$coef$est - z * r$coef$se,
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$p, 2 * pnorm(-abs(r$coef$est / r$coef$se)),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$se, unname(sqrt(diag(r$vcov))),
+      tolerance = testthat_tolerance())
   set.seed(12)
   n <- 157
   x <- data.frame(a = rnorm(n), b = rexp(n), c = rbinom(n, 1, 0.37))
@@ -211,7 +222,8 @@ test_that("qntreg() standard errors follow their formulas", {
                tolerance = 1e-9)
   # the level
   r9 <- qntreg(d$y, d[c("x1", "x2")], tau = 0.3, se = "nid", level = 0.9)
-  expect_equal(r9$coef$hi, r2$coef$est + qnorm(0.95) * r2$coef$se)
+  expect_equal(r9$coef$hi, r2$coef$est + qnorm(0.95) * r2$coef$se,
+      tolerance = testthat_tolerance())
 })
 
 test_that("qntreg() bootstrap is the refits of the drawn rows", {
@@ -219,9 +231,9 @@ test_that("qntreg() bootstrap is the refits of the drawn rows", {
   x <- d[c("x1", "x2")]
   tau <- c(0.3, 0.7)
   r <- qntreg(d$y, x, tau = tau, nboot = 25, seed = 7)
-  expect_equal(r$se, "boot")
-  expect_equal(r$nboot, 25)
-  expect_equal(r$seed, 7)
+  expect_identical(r$se, "boot")
+  expect_equal(r$nboot, 25, tolerance = testthat_tolerance())
+  expect_equal(r$seed, 7, tolerance = testthat_tolerance())
   u <- cunif(25 * 61, 7)
   est <- t(vapply(1:25, function(k) {
     i <- floor(u[(k - 1) * 61 + 1:61] * 61) + 1
@@ -230,7 +242,8 @@ test_that("qntreg() bootstrap is the refits of the drawn rows", {
   expect_equal(unname(r$vcov), cov(est), tolerance = 1e-9)
   expect_equal(r$coef$se, sqrt(diag(cov(est))), tolerance = 1e-9)
   expect_equal(r$coef$est,
-               qntreg(d$y, x, tau = tau, se = "iid")$coef$est)
+               qntreg(d$y, x, tau = tau, se = "iid")$coef$est,
+                   tolerance = testthat_tolerance())
   # the seed is honoured, and R's generator when there is none
   expect_identical(qntreg(d$y, x, tau = tau, nboot = 25, seed = 7)$coef,
                    r$coef)
@@ -241,12 +254,12 @@ test_that("qntreg() bootstrap is the refits of the drawn rows", {
   set.seed(3)
   b <- qntreg(d$y, x, tau = 0.5, nboot = 10)
   expect_identical(a$coef, b$coef)
-  expect_equal(a$seed, b$seed)
+  expect_equal(a$seed, b$seed, tolerance = testthat_tolerance())
   # whole clusters are drawn with `clus`
   cl <- rep(letters[1:12], length.out = 61)
   x1 <- d["x1"]
   rc <- qntreg(d$y, x1, tau = 0.5, nboot = 20, clus = cl, seed = 5)
-  expect_equal(rc$ncl, 12)
+  expect_equal(rc$ncl, 12, tolerance = testthat_tolerance())
   rows <- split(1:61, match(cl, unique(cl)))
   uc <- cunif(20 * 12, 5)
   ec <- t(vapply(1:20, function(k) {
@@ -280,14 +293,16 @@ test_that("qntreg() weights are case weights; order is immaterial", {
   expect_equal(r$fit$obj0, r2$fit$obj0, tolerance = 1e-10)
   X <- cbind(1, d$x1, d$x2)
   expect_equal(sum(w * (d$y - X %*% r$coef$est) *
-                     (tau - (d$y - X %*% r$coef$est < 0))), r$fit$obj)
-  expect_equal(unname(r$ols), unname(coef(lm(d$y ~ d$x1 + d$x2, weights = w))))
+                     (tau - (d$y - X %*% r$coef$est < 0))), r$fit$obj,
+                         tolerance = testthat_tolerance())
+  expect_equal(unname(r$ols), unname(coef(lm(d$y ~ d$x1 + d$x2, weights = w))),
+      tolerance = testthat_tolerance())
   # rows of weight 0 are left out
   w0 <- as.numeric(seq_len(61) %% 5 != 0)
   r3 <- qntreg(d$y, x, tau = tau, se = "nid", w = w0)
   r4 <- qntreg(d$y[w0 > 0], x[w0 > 0, ], tau = tau, se = "nid")
-  expect_equal(r3$coef, r4$coef)
-  expect_equal(r3$n, sum(w0))
+  expect_equal(r3$coef, r4$coef, tolerance = testthat_tolerance())
+  expect_equal(r3$n, sum(w0), tolerance = testthat_tolerance())
   # rows shuffled: the unique minimum and its errors do not move
   set.seed(6)
   o <- sample(61)
@@ -302,11 +317,11 @@ test_that("qntreg() takes factors and matrices; exact fits", {
   d <- qnd()
   d$f <- rep(c("lo", "mid", "hi"), length.out = 61)
   r <- qntreg(d$y, d[c("x1", "f")], tau = 0.45, se = "iid")
-  expect_equal(r$coef$term, c("(Intercept)", "x1", "flo", "fmid"))
+  expect_identical(r$coef$term, c("(Intercept)", "x1", "flo", "fmid"))
   m <- cbind(x1 = d$x1, flo = d$f == "lo", fmid = d$f == "mid")
   r2 <- qntreg(d$y, m, tau = 0.45, se = "iid")
-  expect_equal(r2$coef$est, r$coef$est)
-  expect_equal(qntreg(d$y, cbind(d$x1), 0.5, se = "iid")$coef$term,
+  expect_equal(r2$coef$est, r$coef$est, tolerance = testthat_tolerance())
+  expect_identical(qntreg(d$y, cbind(d$x1), 0.5, se = "iid")$coef$term,
                c("(Intercept)", "V1"))
   # an outcome that is exactly linear: fitted exactly, no density to
   # estimate
@@ -314,7 +329,7 @@ test_that("qntreg() takes factors and matrices; exact fits", {
   p <- qntreg(y, d["x1"], tau = c(0.2, 0.8), se = "iid")
   expect_equal(p$coef$est, c(1, 2, 1, 2), tolerance = 1e-10)
   expect_equal(p$fit$obj, c(0, 0), tolerance = 1e-10)
-  expect_equal(p$fit$r1, c(1, 1))
+  expect_equal(p$fit$r1, c(1, 1), tolerance = testthat_tolerance())
   expect_true(all(is.na(p$coef$se)))
   expect_true(any(grepl("no standard errors", p$notes, fixed = TRUE)))
   pn <- qntreg(y, d["x1"], tau = 0.5, se = "nid")
@@ -373,12 +388,13 @@ test_that("plot.qntreg() and print.qntreg() show the process", {
   p <- drw(plot(r))
   expect_equal(p$tau, c(0.2, 0.4, 0.6, 0.8))
   k <- r$coef[r$coef$term == "x1", ]
-  expect_equal(p$est, k$est)
-  expect_equal(p$lo, k$lo)
-  expect_equal(p$hi, k$hi)
-  expect_equal(p$ols, rep(r$ols[["x1"]], 4))
+  expect_equal(p$est, k$est, tolerance = testthat_tolerance())
+  expect_equal(p$lo, k$lo, tolerance = testthat_tolerance())
+  expect_equal(p$hi, k$hi, tolerance = testthat_tolerance())
+  expect_equal(p$ols, rep(r$ols[["x1"]], 4), tolerance = testthat_tolerance())
   p2 <- drw(plot(r, term = "x2", main = "trial"))
-  expect_equal(p2$est, r$coef$est[r$coef$term == "x2"])
+  expect_equal(p2$est, r$coef$est[r$coef$term == "x2"],
+      tolerance = testthat_tolerance())
   expect_error(drw(plot(r, term = "zz")), "`term` must be one of")
   expect_error(drw(plot(structure(list(), class = "qntreg"))),
                "not a complete qntreg result")

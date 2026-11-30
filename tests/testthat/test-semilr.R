@@ -66,7 +66,8 @@ test_that("semilr multiplies markers and counts a marker with nothing seen", {
   ldm <- 0.3^2 * 0.95
   expect_equal(r$locus$lp[2], lpm, tolerance = 1e-14)
   expect_equal(r$locus$ld[2], ldm, tolerance = 1e-14)
-  expect_equal(r$log10lr, sum(r$locus$log10lr))
+  expect_equal(r$log10lr, sum(r$locus$log10lr),
+      tolerance = testthat_tolerance())
 })
 
 test_that("semilr refuses bad input", {

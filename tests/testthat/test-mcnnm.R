@@ -40,9 +40,10 @@ test_that("mcnnm: the fit solves the penalised problem", {
   # the effects of the treated cells
   tr <- p[p$trt == 1, ]
   tr <- tr[order(tr$unit, tr$time), ]
-  expect_equal(f$eff$y, tr$y)
-  expect_equal(f$eff$eff, tr$y - f$y0[cbind(tr$unit, tr$time)])
-  expect_equal(f$att, mean(f$eff$eff))
+  expect_equal(f$eff$y, tr$y, tolerance = testthat_tolerance())
+  expect_equal(f$eff$eff, tr$y - f$y0[cbind(tr$unit, tr$time)],
+      tolerance = testthat_tolerance())
+  expect_equal(f$att, mean(f$eff$eff), tolerance = testthat_tolerance())
 })
 
 test_that("mcnnm: a large penalty is two-way fixed effects", {
@@ -65,7 +66,8 @@ test_that("mcnnm: cross-validation recovers a known effect", {
              tol = 1e-6)
   expect_equal(f$att, 2, tolerance = 0.05)
   expect_identical(nrow(f$cv), 6L)
-  expect_equal(f$lam, f$cv$lam[which.min(f$cv$rmse)])
+  expect_equal(f$lam, f$cv$lam[which.min(f$cv$rmse)],
+      tolerance = testthat_tolerance())
   # the RMSE of the chosen penalty beats fixed effects alone (the first)
   expect_lt(min(f$cv$rmse), f$cv$rmse[1])
   # the order of the rows does not matter; R's random state is kept

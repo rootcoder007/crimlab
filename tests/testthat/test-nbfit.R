@@ -9,17 +9,20 @@ ny <- factor(ifelse(nx$a + (nx$g == "u") + rnorm(60, sd = 0.5) > 0.5,
 
 test_that("posteriors follow Bayes' rule with independent columns", {
   f <- nbfit(nx, ny, laplace = 1)
+  expect_output(print(f))
   i <- 7
-  sc <- sapply(levels(ny), function(k) {
+  sc <- vapply(levels(ny), function(k) {
     r <- ny == k
     pg <- (sum(nx$g[r] == nx$g[i]) + 1) / (sum(r) + 3)
     log(mean(r)) + dnorm(nx$a[i], mean(nx$a[r]), sd(nx$a[r]), log = TRUE) +
       log(pg)
-  })
+  }, FUN.VALUE = 0)
   expect_equal(unname(f$post[i, ]), unname(exp(sc) / sum(exp(sc))),
                tolerance = 1e-12)
-  expect_equal(unname(f$tab$a[, "sd"]), as.numeric(tapply(nx$a, ny, sd)))
-  expect_equal(predict(f, nx[1:3, ])$post, f$post[1:3, ])
+  expect_equal(unname(f$tab$a[, "sd"]), as.numeric(tapply(nx$a, ny, sd)),
+      tolerance = testthat_tolerance())
+  expect_equal(predict(f, nx[1:3, ])$post, f$post[1:3, ],
+      tolerance = testthat_tolerance())
 })
 
 test_that("nbfit agrees with e1071 away from its density floor", {
@@ -49,5 +52,5 @@ test_that("the kept model forecasts as the fit, in R, lrprd() and JSON", {
   h <- lrprd(lrmdl(f), nx[1:9, ])
   expect_identical(h$pred, f$pred)
   expect_equal(h$prob, f$ppost, tolerance = 1e-14)
-  expect_equal(unname(f$mdl$ncat), c(0, 3))
+  expect_equal(unname(f$mdl$ncat), c(0, 3), tolerance = testthat_tolerance())
 })

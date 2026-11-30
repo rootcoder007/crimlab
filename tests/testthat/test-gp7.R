@@ -90,6 +90,7 @@ test_that("cstcut bootstrap replicates without a usable cut are NaN", {
   s <- c(0.1, 0.4, 0.35, 0.8, 0.6, 0.2)
   y <- c(0, 0, 1, 1, 1, 0)
   r <- cstcut(s, y, ratio = 1, nboot = 50, seed = 1)
+  expect_output(print(r))
   expect_identical(r$cutlo, 0.35)
   expect_identical(r$cuthi, 0.35)
   expect_identical(r$nboot, 50L)

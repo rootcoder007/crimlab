@@ -7,16 +7,17 @@ rt <- rep(c("t1", "t2"), each = 4)
 test_that("roemer: the worked example", {
   r <- roemer(ry, rt, probs = c(0.25, 0.5, 0.75, 1))
   expect_s3_class(r, "roemer")
-  expect_equal(r$q$t1, c(10, 12, 15, 20))
-  expect_equal(r$q$t2, c(5, 8, 9, 14))
-  expect_equal(r$q$range, c(5, 4, 6, 6))
-  expect_equal(r$q$low, c(5, 8, 9, 14))
+  expect_equal(r$q$t1, c(10, 12, 15, 20), tolerance = testthat_tolerance())
+  expect_equal(r$q$t2, c(5, 8, 9, 14), tolerance = testthat_tolerance())
+  expect_equal(r$q$range, c(5, 4, 6, 6), tolerance = testthat_tolerance())
+  expect_equal(r$q$low, c(5, 8, 9, 14), tolerance = testthat_tolerance())
   expect_equal(r$sum, c(iop = 5.25, value = 9))
   expect_equal(r$q$t1, unname(quantile(ry[1:4], c(0.25, 0.5, 0.75, 1),
-                                       type = 1)))
+                                       type = 1)),
+                                           tolerance = testthat_tolerance())
   expect_output(print(r), "roemer: 2 types; iop 5.25, value 9")
   r1 <- roemer(ry, rt, probs = 0.5)
-  expect_equal(r1$sum, c(iop = 4, value = 8))
+  expect_equal(r1$sum, c(iop = 4, value = 8), tolerance = testthat_tolerance())
 })
 
 test_that("roemer: effort measure, weights, quantile() agreement", {
@@ -29,18 +30,20 @@ test_that("roemer: effort measure, weights, quantile() agreement", {
   w <- c(1, 1, 1, 3, 2, 1, 1, 1)
   rw <- roemer(ry, rt, w = w, probs = c(0.3, 0.5, 0.7))
   # t1 cumulative weights 1/6, 2/6, 3/6, 1; t2 0.4, 0.6, 0.8, 1
-  expect_equal(rw$q$t1, c(12, 15, 20))
-  expect_equal(rw$q$t2, c(5, 8, 9))
+  expect_equal(rw$q$t1, c(12, 15, 20), tolerance = testthat_tolerance())
+  expect_equal(rw$q$t2, c(5, 8, 9), tolerance = testthat_tolerance())
   set.seed(4)
   y <- rexp(300)
   g <- sample(c("a", "b", "c"), 300, TRUE)
   p <- (1:19) / 20
   r <- roemer(y, g, probs = p)
   for (l in c("a", "b", "c")) {
-    expect_equal(r$q[[l]], unname(quantile(y[g == l], p, type = 1)))
+    expect_equal(r$q[[l]], unname(quantile(y[g == l], p, type = 1)),
+        tolerance = testthat_tolerance())
   }
   o <- sample(300)
-  expect_equal(roemer(y[o], g[o], probs = p)$q, r$q)
+  expect_equal(roemer(y[o], g[o], probs = p)$q, r$q,
+      tolerance = testthat_tolerance())
 })
 
 test_that("roemer: bootstrap, missing values, refusals", {

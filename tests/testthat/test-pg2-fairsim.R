@@ -12,7 +12,8 @@ test_that("nordet() probability is 1 - (1 - p)^k with k in range", {
   expect_identical(as.numeric(r$k), k)
   expect_equal(r$prob, 1 - 0.3^k, tolerance = 1e-14)
   d <- nordet(inc, off, radius = 0.3, p = 0.7, draw = TRUE, seed = 5)
-  expect_true(all(d$det %in% 0:1) && all(d$det[d$prob == 0] == 0))
+  expect_true(all(d$det %in% 0:1))
+  expect_true(all(d$det[d$prob == 0] == 0))
   expect_true(all(d$det[d$prob == 1] == 1))
 })
 

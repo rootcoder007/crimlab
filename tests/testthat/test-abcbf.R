@@ -7,10 +7,10 @@ test_that("abcbf counts follow eq. 13.13", {
   r <- abcbf(0, s0, s1, n = 1000, tol = 0.3, prior = c(1, 3), seed = 4)
   n0 <- r$n[["h0"]]
   n1 <- r$n[["h1"]]
-  expect_equal(n0 + n1, 1000)
+  expect_equal(n0 + n1, 1000, tolerance = testthat_tolerance())
   a0 <- sum(seq_len(n0) / n0 <= 0.3)
   a1 <- sum(abs(seq_len(n1) / n1 - 0.1) <= 0.3)
-  expect_equal(r$acc, c(h0 = a0, h1 = a1))
+  expect_equal(r$acc, c(h0 = a0, h1 = a1), tolerance = testthat_tolerance())
   expect_equal(r$bf, a0 / a1 * 0.75 / 0.25, tolerance = 1e-14)
   expect_equal(r$rr, (a0 / n0) / (a1 / n1), tolerance = 1e-14)
   expect_identical(r$tol, 0.3)

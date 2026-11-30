@@ -10,13 +10,14 @@ test_that("rptvic() statistics, Poisson expectation and gaps follow", {
   lam <- I / N
   st <- r$stat
   expect_equal(unname(st[c("incid", "prev", "conc", "repeats", "rshare")]),
-               c(I / N, V / N, I / V, I - V, (I - V) / I))
+               c(I / N, V / N, I / V, I - V, (I - V) / I),
+                   tolerance = testthat_tolerance())
   erep <- N * (1 - exp(-lam) - lam * exp(-lam))
   expect_equal(unname(st["erep"]), erep, tolerance = 1e-12)
   expect_equal(unname(st["ratio"]), 2 / erep, tolerance = 1e-12)
   g <- c(4, 35, 2)
   sh <- c(sum(g >= 0 & g < 7), sum(g >= 7 & g < 30), sum(g >= 30 & g < 90))
-  expect_equal(r$lag$n, sh)
+  expect_equal(r$lag$n, sh, tolerance = testthat_tolerance())
 })
 
 test_that("rscchi() Pearson statistic is the weighted formula", {
@@ -26,6 +27,7 @@ test_that("rscchi() Pearson statistic is the weighted formula", {
   y <- sample(1:3, n, TRUE)
   w <- runif(n, 1, 3)
   r <- rscchi(x, y, w)
+  expect_output(print(r))
   p <- tapply(w, list(x, y), sum) / sum(w)
   e <- outer(rowSums(p), colSums(p))
   x2 <- n * sum((p - e)^2 / e)

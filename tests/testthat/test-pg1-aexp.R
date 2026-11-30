@@ -32,7 +32,7 @@ test_that("exprspplr: cross-fitted theta, sandwich se, type-7 interval", {
     sample.int(n, n, replace = TRUE)
   }))
   bt <- vapply(idx, function(i) fit(i[ok[i]])[1], 0)
-  expect_equal(r$nboot, 12L)
+  expect_equal(r$nboot, 12L, tolerance = testthat_tolerance())
   expect_equal(r$seboot, sqrt(sum((bt - mean(bt))^2) / 11),
                tolerance = 1e-10)
   q7 <- function(p) {

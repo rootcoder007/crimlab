@@ -24,7 +24,8 @@ test_that("spwt() knn and band weights are those of its help", {
     expect_equal(m[i, ], v / sum(v), tolerance = 1e-12)
   }
   b <- pg4wm(spwt(p, type = "band", d = 0.3, style = "raw"))
-  expect_equal(b, unname((d <= 0.3 & d > 0) * 1))
+  expect_equal(b, unname((d <= 0.3 & d > 0) * 1),
+      tolerance = testthat_tolerance())
 })
 
 test_that("gearc() statistic and variances are those of its help", {
@@ -64,7 +65,7 @@ test_that("gorg() moments are those of its help", {
   W <- s[["s0"]]
   S1 <- s[["s1"]]
   S2 <- s[["s2"]]
-  mk <- sapply(1:4, function(k) sum(x^k))
+  mk <- vapply(1:4, function(k) sum(x^k), FUN.VALUE = 0)
   den <- mk[1]^2 - mk[2]
   g <- sum(m * outer(x, x)) / den
   e <- W / (n * (n - 1))
@@ -104,9 +105,12 @@ test_that("lmorn() moments and quadrants are those of its help", {
   expect_equal(r$e, e, tolerance = 1e-12)
   expect_equal(r$v, v, tolerance = 1e-12)
   expect_equal(r$p, 2 * pnorm(-abs((ii - e) / sqrt(v))), tolerance = 1e-12)
-  q <- ifelse(z > 0 & lag > 0, 1, ifelse(z < 0 & lag < 0, 2,
-              ifelse(z < 0 & lag > 0, 3, ifelse(z > 0 & lag < 0, 4, 0))))
-  expect_equal(r$quad, q)
+  q <- numeric(length(z))
+  q[z > 0 & lag < 0] <- 4
+  q[z < 0 & lag > 0] <- 3
+  q[z < 0 & lag < 0] <- 2
+  q[z > 0 & lag > 0] <- 1
+  expect_equal(r$quad, q, tolerance = testthat_tolerance())
 })
 
 test_that("locgi() z values are those of its help", {

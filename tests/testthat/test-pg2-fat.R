@@ -17,8 +17,8 @@ test_that("nigtst() sums, last-two digits, second digit MAD, duplicates", {
   ed <- vapply(0:9, function(d) sum(log10(1 + 1 / (10 * (1:9) + d))), 0)
   mad2 <- mean(abs(tabulate(sd + 1, 10) / length(sd) - ed))
   expect_equal(r$conf$mad[r$conf$test == "second"], mad2, tolerance = 1e-12)
-  expect_equal(r$dup$amount[1], 4999)
-  expect_equal(r$dup$share[1], 7 / length(v))
+  expect_equal(r$dup$amount[1], 4999, tolerance = testthat_tolerance())
+  expect_equal(r$dup$share[1], 7 / length(v), tolerance = testthat_tolerance())
   expect_identical(r$n, length(v))
 })
 
@@ -27,8 +27,9 @@ test_that("rsfac() factors are the ratios of the sorted amounts", {
   v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")
   r <- rsfac(x, v, cut = 5)
   a <- r[r$group == "a", ]
-  expect_equal(a$rsf, 1250 / 135)
-  expect_equal(a$rsfm, 1250 / mean(c(120, 135, 110)))
+  expect_equal(a$rsf, 1250 / 135, tolerance = testthat_tolerance())
+  expect_equal(a$rsfm, 1250 / mean(c(120, 135, 110)),
+      tolerance = testthat_tolerance())
   expect_true(a$flag)
   expect_identical(r$group[1], "c")
 })
@@ -42,7 +43,7 @@ test_that("rndnum() binomial tails of the round and limit tests", {
   for (m in c(100, 1000)) {
     k <- sum(round(x * 100) %% (m * 100) == 0)
     rr <- r$round[r$round$mult == m, ]
-    expect_equal(rr$k, k)
+    expect_equal(rr$k, k, tolerance = testthat_tolerance())
     expect_equal(rr$p, sum(stats::dbinom(k:n, n, 1 / (m * 100))),
                  tolerance = 1e-10)
   }

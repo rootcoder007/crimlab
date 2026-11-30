@@ -43,8 +43,8 @@ test_that("blfeat finds a known displacement", {
   # identical signatures: correlation 1 at 0, distance 0
   r <- blfeat(a, a, maxlag = 3)
   expect_identical(r$lag, 0L)
-  expect_equal(r$ccf, 1)
-  expect_equal(r$d, 0)
+  expect_equal(r$ccf, 1, tolerance = testthat_tolerance())
+  expect_equal(r$d, 0, tolerance = testthat_tolerance())
 })
 
 test_that("blfeat sequence averages by hand", {
@@ -54,9 +54,9 @@ test_that("blfeat sequence averages by hand", {
   # k = 1: m[1,2], m[2,3], m[3,4], m[4,1] = 5, 10, 15, 4
   sa <- c(mean(c(1, 6, 11, 16)), mean(c(5, 10, 15, 4)),
           mean(c(9, 14, 3, 8)), mean(c(13, 2, 7, 12)))
-  expect_equal(unname(r$sa), sa)
+  expect_equal(unname(r$sa), sa, tolerance = testthat_tolerance())
   expect_named(r$sa, as.character(0:3))
-  expect_equal(r$sam, max(sa))
+  expect_equal(r$sam, max(sa), tolerance = testthat_tolerance())
   scr <- matrix(0.1, 6, 6)
   scr[cbind(1:6, c(3:6, 1:2))] <- 0.8
   r <- blfeat(scr = scr)

@@ -61,7 +61,8 @@ test_that("jpipe: lagged window sums and their ratio, by group", {
   expect_equal(r$rate, rt, tolerance = 1e-14)
   g <- c("b", "a", "b", "a", "b", "a")
   r2 <- jpipe(y, x, win = 2, lag = 0, grp = g)
-  expect_equal(r2$group, rep(c("a", "b"), each = 3))
+  expect_equal(r2$group, rep(c("a", "b"), each = 3),
+      tolerance = testthat_tolerance())
   ya <- y[g == "a"]
   xa <- x[g == "a"]
   expect_equal(r2$rate[1:3], c(NA, sum(ya[1:2]) / sum(xa[1:2]),

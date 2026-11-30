@@ -29,7 +29,7 @@ test_that("ppmlfe: the Poisson score equations with the effects as dummies", {
   V <- solve(A) %*% B %*% solve(A)
   expect_equal(f$coef$se, sqrt(diag(V))[c("e", "w")], tolerance = 1e-6,
                ignore_attr = TRUE)
-  expect_equal(f$coef$rr, exp(f$coef$est))
+  expect_equal(f$coef$rr, exp(f$coef$est), tolerance = testthat_tolerance())
 })
 
 test_that("ivfe: (X'P_Z X)^-1 X'P_Z y after demeaning by the effects", {
@@ -88,7 +88,7 @@ test_that("windiv: sectors floor(a / w) + 1, base dropped, vector mean", {
   m <- windiv(th, width = 90, base = 1)
   sec <- floor((th %% 360) / 90) + 1
   ex <- outer(sec, 2:4, "==") * 1
-  expect_equal(unname(m), ex)
+  expect_equal(unname(m), ex, tolerance = testthat_tolerance())
   g <- windiv(c(350, 10, 100, 120), by = c(1, 1, 2, 2))
   r <- c(350, 10, 100, 120) * pi / 180
   v1 <- (atan2(mean(sin(r[1:2])), mean(cos(r[1:2]))) * 180 / pi) %% 360
@@ -100,12 +100,14 @@ test_that("invsn: Delta, the indicator and the day rules", {
   lo <- c(1, 2, 3, 1, 2, 3)
   up <- c(4, 5, 6, 4, 1, 6)
   r <- invsn(lo, up)
-  expect_equal(r$diff, up - lo)
-  expect_equal(r$inv, as.integer(up > lo))
+  expect_equal(r$diff, up - lo, tolerance = testthat_tolerance())
+  expect_equal(r$inv, as.integer(up > lo), tolerance = testthat_tolerance())
   b <- invsn(lo, up, by = rep(1:2, each = 3))
-  expect_equal(b$diff, c(mean((up - lo)[1:3]), mean((up - lo)[4:6])))
+  expect_equal(b$diff, c(mean((up - lo)[1:3]), mean((up - lo)[4:6])),
+      tolerance = testthat_tolerance())
   expect_equal(b$inv, c(1, 0), ignore_attr = TRUE)
-  expect_equal(invsn(lo, up, sign = "ground")$diff, lo - up)
+  expect_equal(invsn(lo, up, sign = "ground")$diff, lo - up,
+      tolerance = testthat_tolerance())
 })
 
 test_that("plcday: the exposure of day t + s, unmatched rows dropped", {
@@ -119,7 +121,8 @@ test_that("plcday: the exposure of day t + s, unmatched rows dropped", {
   e$pm <- d$pm[match(paste(e$area, e$day + 3), paste(d$area, d$day))]
   f <- ppmlfe(e, "crimes", "pm", fe = c("area", "day"))
   expect_equal(p$tab$est[p$tab$shift == 3], f$coef$est, tolerance = 1e-10)
-  expect_equal(p$tab$n[p$tab$shift == 3], nrow(e))
+  expect_equal(p$tab$n[p$tab$shift == 3], nrow(e),
+      tolerance = testthat_tolerance())
 })
 
 test_that("updwn: the angle rule for one road", {
@@ -137,7 +140,7 @@ test_that("updwn: the angle rule for one road", {
   ))
   skip_if(is.null(u), "a constant outcome cannot be fitted")
   cl <- u$class
-  expect_equal(unname(cl[["downwind"]]), 2L)
-  expect_equal(unname(cl[["upwind"]]), 2L)
-  expect_equal(unname(cl[["along"]]), 4L)
+  expect_equal(unname(cl[["downwind"]]), 2L, tolerance = testthat_tolerance())
+  expect_equal(unname(cl[["upwind"]]), 2L, tolerance = testthat_tolerance())
+  expect_equal(unname(cl[["along"]]), 4L, tolerance = testthat_tolerance())
 })

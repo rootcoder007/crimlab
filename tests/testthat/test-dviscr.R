@@ -51,7 +51,7 @@ test_that("dviscr screens every pair over shared markers and ranks them", {
                  rbind(L = c(0.1, 0.6), M = c(0.2, 0.2)), "parent")
   j <- r$rem == "R1" & r$ref == "F1"
   expect_equal(r$log10lr[j], want$log10idx, tolerance = 1e-12)
-  expect_equal(r$nfp, pmin(4, 4 / r$lr))
+  expect_equal(r$nfp, pmin(4, 4 / r$lr), tolerance = testthat_tolerance())
 })
 
 test_that("dviscr refuses bad input", {

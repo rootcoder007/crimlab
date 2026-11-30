@@ -5,7 +5,8 @@ test_that("pnmrd reads binary and ASCII greymaps row by row", {
     p <- pnmrd(f)
     unlink(f)
     expect_equal(p$img, m / 255, tolerance = 0)
-    expect_equal(c(p$maxval, p$chan), c(255, 1))
+    expect_equal(c(p$maxval, p$chan), c(255, 1),
+        tolerance = testthat_tolerance())
   }
   m16 <- matrix(c(0, 300, 65535, 1000), 2)
   f <- wp7pnm(m16, "P5", mx = 65535)
@@ -21,7 +22,7 @@ test_that("pnmrd turns colour into BT.601 luma", {
     unlink(f)
     ref <- (0.299 * a[, , 1] + 0.587 * a[, , 2] + 0.114 * a[, , 3]) / 255
     expect_equal(p$img, ref, tolerance = 1e-15)
-    expect_equal(p$chan, 3)
+    expect_equal(p$chan, 3, tolerance = testthat_tolerance())
     expect_output(print(p), "colour to grey")
   }
 })

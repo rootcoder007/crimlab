@@ -388,7 +388,7 @@ test_that("gbtrj() warns when it has not converged and gives no false se", {
                  fixed = TRUE)
   expect_identical(unname(g$stat[c("iter", "conv")]), c(3, 0))
   s <- g$coef$se
-  expect_false(any(s %in% 0))
+  expect_false(any(.naeq(s, 0)))
   expect_identical(is.na(g$coef$z), is.na(s))
   expect_false(any(is.infinite(g$coef$z)))
   # converged: no warning

@@ -19,7 +19,7 @@ test_that("strsmp() allocation, weights and draw follow the page", {
   # Neyman: a_h = N_h S_h, a stratum that would pass N_h taken whole
   ny <- strsmp(st, 40, "neyman", sd = c(0.1, 0.1, 5), seed = 4)
   a <- big * c(0.1, 0.1, 5)
-  expect_true(40 * a[3] / sum(a) > 20)
+  expect_gt(40 * a[3] / sum(a), 20)
   r <- (40 - 20) * a[1:2] / sum(a[1:2])
   expect_equal(ny$alloc$x, c(r, 20), tolerance = 1e-14)
 })
@@ -30,7 +30,7 @@ test_that("clssmp() first stage, weights and design effect", {
   u <- cunif(10 + length(cl), 9)
   sel <- sort(order(u[1:10])[1:4])
   expect_identical(s$clus$psu, sprintf("c%02d", sel))
-  expect_equal(s$clus$pi1, rep(0.4, 4))
+  expect_equal(s$clus$pi1, rep(0.4, 4), tolerance = testthat_tolerance())
   expect_equal(s$clus$pi2, 2 / (3:12)[sel], tolerance = 1e-14)
   expect_equal(s$draw$w, 1 / (s$draw$pi1 * s$draw$pi2), tolerance = 1e-14)
   expect_equal(s$des$deff, 1 + (8 / 4 - 1) * 0.1, tolerance = 1e-14)
@@ -84,7 +84,7 @@ test_that("splfit() fits are the least squares and penalised formulas", {
   kn <- s$knots
   f <- stats::lm(y ~ nsb(x, kn[2:3], kn[c(1, 4)]))
   expect_equal(s$fit$fit, unname(fitted(f)), tolerance = 1e-9)
-  expect_equal(s$edf, 4)
+  expect_equal(s$edf, 4, tolerance = testthat_tolerance())
   p <- splfit(y, x, "ps", nseg = 8, lambda = 3)
   dx <- diff(range(x)) / 8
   knots <- min(x) + dx * (-3:11)
@@ -126,7 +126,8 @@ test_that("jdgdsp() effects, CMH test, spread and gap test", {
                tolerance = 1e-12)
   mh <- stats::mantelhaen.test(table(j, d, s))
   expect_equal(r$test$q, unname(mh$statistic), tolerance = 1e-8)
-  expect_equal(r$test$df, unname(mh$parameter))
+  expect_equal(r$test$df, unname(mh$parameter),
+      tolerance = testthat_tolerance())
   r1 <- tapply(d[g == "x"], j[g == "x"], mean)[jl]
   r2 <- tapply(d[g == "y"], j[g == "y"], mean)[jl]
   n1 <- as.vector(table(j[g == "x"])[jl])

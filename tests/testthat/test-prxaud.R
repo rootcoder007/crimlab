@@ -38,12 +38,12 @@ test_that("prxaud with the logit agrees with glm() on the same folds", {
                  mean(fl[a == 0 & y == 0]), tolerance = 1e-15)
   expect_equal(r$tab$gfnr[1], mean(!fl[a == 1 & y == 1]) -
                  mean(!fl[a == 0 & y == 1]), tolerance = 1e-15)
-  expect_equal(r$tab$drop, c("", "prior", "age", "noise"))
+  expect_identical(r$tab$drop, c("", "prior", "age", "noise"))
   # a noise column costs nothing beyond fold noise
   expect_lt(abs(r$tab$dbrier[4]), 0.01)
   s <- prxaud(x, y, a, drop = list(c("prior", "age")), lrn = "logit",
               nfold = 4, seed = 7)
-  expect_equal(s$tab$drop, c("", "prior+age"))
+  expect_identical(s$tab$drop, c("", "prior+age"))
   expect_equal(s$tab$brier[2], mean((oof(3, y) - y)^2), tolerance = 1e-8)
 })
 
@@ -55,7 +55,7 @@ test_that("prxaud: a copy of the attribute is recovered; forest; refusals", {
   y <- rbinom(n, 1, 0.3 + 0.3 * a)
   r <- prxaud(x, y, ifelse(a == 1, "b", "w"), ntree = 50, nfold = 3)
   # grp "w" is second in sorted order, so recovery is of a == 0: AUC 1
-  expect_equal(r$auc, 1)
+  expect_equal(r$auc, 1, tolerance = testthat_tolerance())
   expect_identical(prxaud(x, y, a, ntree = 50, nfold = 3)$tab,
                    prxaud(x, y, a, ntree = 50, nfold = 3)$tab)
   expect_error(prxaud(cbind(x, d = 2 * x[, 2]), y, a, lrn = "logit"),
@@ -70,7 +70,8 @@ test_that("prxaud: a copy of the attribute is recovered; forest; refusals", {
   xn <- x
   xn[1, 2] <- NA
   expect_error(prxaud(xn, y, a), "prxaud: `x` has missing values")
-  expect_equal(prxaud(xn, y, a, narm = TRUE, ntree = 20)$ndrop, 1L)
+  expect_equal(prxaud(xn, y, a, narm = TRUE, ntree = 20)$ndrop, 1L,
+      tolerance = testthat_tolerance())
   expect_output(print(r), "prxaud: 200 cases")
 })
 

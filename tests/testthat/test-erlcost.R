@@ -13,9 +13,9 @@ test_that("erlcost minimises c cs + cw L computed from the definitions", {
   }
   cc <- 4:24
   cost <- cc * 30 + 40 * vapply(cc, lmmc, 0)
-  expect_equal(a$tab$c, cc)
+  expect_equal(a$tab$c, cc, tolerance = testthat_tolerance())
   expect_equal(a$tab$cost, cost, tolerance = 1e-12)
-  expect_equal(a$cstar, cc[which.min(cost)])
+  expect_equal(a$cstar, cc[which.min(cost)], tolerance = testthat_tolerance())
   expect_equal(a$cost, min(cost), tolerance = 1e-12)
   # the same through bdq()
   expect_equal(a$tab$l[2], bdq(lam, mu, c = 5)$l, tolerance = 1e-12)
@@ -25,7 +25,8 @@ test_that("erlcost minimises c cs + cw L computed from the definitions", {
                tolerance = 1e-12)
   expect_warning(erlcost(lam, mu, cs = 0, cw = 1, cmax = 6), "cmax")
   # costly servers, free waiting: the smallest stable number
-  expect_equal(erlcost(lam, mu, cs = 1, cw = 0)$cstar, 4)
+  expect_equal(erlcost(lam, mu, cs = 1, cw = 0)$cstar, 4,
+      tolerance = testthat_tolerance())
   expect_output(print(a), "c\\* =")
 })
 
