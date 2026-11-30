@@ -9,7 +9,7 @@
 #' Read a Statistics Canada table as published
 #'
 #' Tidies a Statistics Canada full-table download (the \dQuote{CSV for database
-#' loading} form, ): \code{VALUE} as a number, and the
+#' loading} form): \code{VALUE} as a number, and the
 #' quality flags kept beside it in \code{quality}. The function reads a
 #' table the user has downloaded; it serves no data. Statistics Canada
 #' publishes its tables under the Statistics Canada Open Licence.
@@ -158,7 +158,8 @@ qltyrcd <- function(x, suppr = c("F", "x", "..", "..."), caution = "E") {
 #'   (relative standard errors, in percent), or margins of error.
 #' @param moelev The confidence level of the margins of error (default 0.90).
 #' @param conflvl The level of the limits returned (default 0.95).
-#' @return A data frame: \code{estimate}, \code{lower}, \code{upper}, \code{se}.
+#' @return A data frame of class \code{c("limfrom", "data.frame")}:
+#'   \code{estimate}, \code{lower}, \code{upper}, \code{se}.
 #' @seealso \code{\link{qltyrcd}}, \code{\link{indgap}}.
 #' @examples
 #' limfrom(c(24.1, 31.5), cv = c(8, 12))
@@ -503,12 +504,13 @@ genexpo <- function(parent, gparent, partial = c("na", "lowerbnd")) {
 #'
 #' @param cases Number with the outcome at each exposure level.
 #' @param n Number of people at each level.
-#' @param dose The exposure levels, in order (default \code{0, 1, 2, ...}); the
-#'   trend test scores them.
+#' @param dose The exposure levels, strictly increasing (default
+#'   \code{0, 1, 2, ...}); the trend test scores them.
 #' @param conflvl Confidence level of the odds ratios' intervals (default 0.95).
-#' @return A data frame with \code{dose}, \code{cases}, \code{n},
-#'   \code{proportion}, \code{orratio}, \code{lower}, \code{upper}; the trend
-#'   test is the attribute \code{trend} (an \code{htest}).
+#' @return A data frame of class \code{c("exptrnd", "data.frame")} with
+#'   \code{dose}, \code{cases}, \code{n}, \code{proportion}, \code{orratio},
+#'   \code{lower}, \code{upper} (1 on the lowest level); the trend test is the
+#'   attribute \code{trend} (an \code{htest}).
 #' @details With \eqn{a_k} cases and \eqn{b_k = n_k - a_k} non-cases at level
 #' \eqn{k}, the odds ratio against the lowest level is
 #' \eqn{(a_k/b_k)/(a_1/b_1)}, with Woolf's interval \eqn{\exp\{\log OR \pm
@@ -659,7 +661,7 @@ trccmpl <- function() .igc("trccmpl")
 #' A Poisson process of constant rate from `start`, as said above.
 #'
 #' @param done Cumulative number completed at each date (default:
-#'   \code{\link{trccmpl}}).
+#'   \code{trccmpl()$cumulative}, see \code{\link{trccmpl}}).
 #' @param yearend The year each count was made to (end of year).
 #'   Default `trccmpl()$yearend`.
 #' @param total Number of Calls to Action (94). Default `94`.
@@ -669,7 +671,10 @@ trccmpl <- function() .igc("trccmpl")
 #' @return A one-row data frame of class \code{trcprog} with the
 #'   columns \code{completed}, \code{remaining}, \code{years}, \code{rate},
 #'   \code{ratelo}, \code{rateup}, \code{cmplby}, \code{cmplbyearly} and
-#'   \code{cmplbylate};
+#'   \code{cmplbylate} (the projected year at the rate, at its upper limit
+#'   and at its lower limit; \code{Inf} at a rate of 0); the attributes
+#'   \code{history} (the counts by year, from \code{start}) and
+#'   \code{total}.
 #' @seealso \code{\link{trccmpl}}.
 #' @examples
 #' p <- trcprog()

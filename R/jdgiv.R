@@ -11,8 +11,8 @@
 #' and their effect is `(wald * fs + s * e) / (fs + s)`; `sens` gives it
 #' over a grid, so a reader sees how far the conclusion rests on
 #' monotonicity (de Chaisemartin 2017). Code `z` so that the first stage
-#' is positive (1 for the judge whose decision is more often 1); with a
-#' negative one the complier share is negative and `ceff` is `NA`.
+#' is positive (1 for the judge whose decision is more often 1); `ceff` is
+#' `NA` wherever the complier share `fs + s` is not above 0.
 #'
 #' In symbols, with \eqn{\bar y_z}{ybar_z} and \eqn{\bar d_z}{dbar_z} the
 #' (weighted)
@@ -57,8 +57,10 @@
 #' for `wald` to be the compliers' effect, monotonicity (no defiers); the
 #' grid shows what a violation of the last does.
 #'
-#' @param z `NULL`, or the instrument of each case: 0 for the strict judge,
-#'   1 for the lenient (or `FALSE`, `TRUE`).
+#' @param z `NULL`, or the instrument of each case: 0 or 1 (or `FALSE`,
+#'   `TRUE`), 1 for the judge whose decision is more often 1 (the lenient
+#'   judge when the decision is release, the strict one when it is
+#'   detention).
 #' @param d The decision of each case: 0 or 1; with `z = NULL`, two
 #'   columns (a matrix or data frame), the decisions under the strict and
 #'   under the lenient judge.

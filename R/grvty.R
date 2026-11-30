@@ -60,7 +60,9 @@
 #' @param d The attractions: one number from 0 per destination zone.
 #' @param cost `NULL` or the `length(o)` by `length(d)` matrix of costs
 #'   (needed unless `imp` is given; also used for `mcost`).
-#' @param par The decay parameter \eqn{\beta}{beta}, from 0.
+#' @param par The decay parameter \eqn{\beta}{beta}: one number from 0.
+#'   `NULL` (the default) is accepted only with `imp`, which makes it
+#'   unused; without `imp` it must be given.
 #' @param fun `"negexp"` or `"power"`. Default `"negexp"`.
 #' @param imp `NULL`, or the impedance matrix itself (from 0); then `fun`
 #'   and `par` are ignored.
