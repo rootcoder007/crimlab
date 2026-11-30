@@ -4,7 +4,15 @@
 \alias{smunf}
 \title{SMACOF unfolding}
 \usage{
-smunf(D, ndim = 2, maxit = 300, tol = 1e-06)
+smunf(
+  D,
+  ndim = 2,
+  maxit = 300,
+  tol = 1e-06,
+  type = "ratio",
+  pen = NULL,
+  xs = NULL
+)
 }
 \arguments{
 \item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
@@ -16,11 +24,25 @@ must be at most 67108864 (2^26).}
 \item{maxit}{The most steps.}
 
 \item{tol}{The convergence tolerance on the change in stress.}
+
+\item{type}{\code{"ratio"} (the dissimilarities are fitted as they are) or
+\code{"interval"} (d-hats \eqn{\hat d_{ij} = b(\delta_{ij} + t)}{dhat_ij =
+b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated).}
+
+\item{pen}{\code{NULL}, or \code{c(lambda, omega)} for the PREFSCAL penalty of
+Busing, Groenen and Heiser (2005) with \code{type = "interval"};
+\code{c(0.5, 0.5)} is their recommendation.}
+
+\item{xs}{\code{NULL}, or the stimulus coordinates (stimuli by \code{ndim}) held
+fixed: external unfolding, only the respondents are placed.}
 }
 \value{
 A list of class \code{smunf}: \code{xr} (respondents by dimensions),
 \code{xs} (stimuli by dimensions), \code{stress} (\eqn{\sigma}{sigma}), \code{iter}
-and \code{conv}.
+and \code{conv}. With the options also \code{nstress} (\eqn{\sigma_n}{sigma_n}),
+\code{pstress} (\eqn{\sigma_p}{sigma_p}, \code{NA} without \code{pen}), \code{dhat},
+\code{int} (\eqn{b t}), \code{slope} (\eqn{b}) and \code{nu}; \code{stress} is then the raw
+stress of the d-hats.
 }
 \description{
 Unfolding by SMACOF (Borg and Groenen 2005, chapter 14): respondents
@@ -76,6 +98,43 @@ from 0.0.4.
 \strong{Assumptions.} Those of \code{\link[=mlsmu]{mlsmu()}}: distances in one common space
 with errors of equal variance; a local minimum from one start.
 }
+\section{Options}{
+
+With \code{type = "interval"}, \code{pen} or \code{xs} the fit is a
+block relaxation over the observed cells \eqn{(i, j)}. The configuration
+step is one Guttman transform of the joint configuration for the
+current d-hats (weights 1 on observed respondent-stimulus cells and 0
+elsewhere); with \code{xs} fixed it is the majorisation update of each
+respondent, \eqn{x_i \leftarrow m_i^{-1} \sum_j (z_j + \hat d_{ij} (x_i -
+z_j) / d_{ij})}{x_i <- (1/m_i) sum_j (z_j + dhat_ij (x_i - z_j) / d_ij)},
+\eqn{m_i} its observed cells (Borg and Groenen 2005, section 16.1). The
+transformation step (interval) chooses \eqn{t \ge -\min \delta}{t >=
+-min delta} (d-hats non-negative) and \eqn{b = \sum d^2 / \sum (\delta +
+t) d}{b = sum d^2 / sum (delta + t) d}, which minimises normalised stress
+\deqn{\sigma_n = \frac{\sum (\hat d_{ij} - d_{ij})^2}{\sum \hat
+d_{ij}^2} = 1 - \frac{(\sum g_{ij} d_{ij})^2}{\sum g_{ij}^2 \sum
+d_{ij}^2}, \quad g = \delta + t,}{sigma_n = sum (dhat - d)^2 / sum dhat^2
+= 1 - (sum g d)^2 / (sum g^2 sum d^2), g = delta + t,} and with \code{pen}
+the penalised stress (Borg and Groenen 2005, eq. 15.5)
+\deqn{\sigma_p = \sigma_n^\lambda \left(1 + \frac{\omega}{\nu^2(\hat
+d)}\right),}{sigma_p = sigma_n^lambda (1 + omega / nu(dhat)^2),}
+\eqn{\nu}{nu} the variation coefficient of the d-hats (standard deviation
+with divisor \eqn{K}, the number of observed cells, over the mean, eq.
+15.4), which grows without bound as the d-hats become constant, the
+degenerate solution. \eqn{t} is searched on 201 points of
+\eqn{[-\min\delta, -\min\delta + 100\,\mathrm{range}(\delta)]}{[-min
+delta, -min delta + 100 range(delta)]} (quadratic spacing) and refined
+by golden section; the current \eqn{t} is kept unless a lower value is
+found, so the criterion never increases. Iteration stops when it
+changes by a relative \code{tol}. Without \code{pen}, interval unfolding tends to
+the degenerate solution of constant d-hats (Borg and Groenen 2005,
+section 14.4); the penalty is there to prevent it. This is the
+unconditional penalty (one transformation for all cells); the
+row-conditional form (eq. 15.6), ordinal and spline transformations of
+PREFSCAL are not done, and the iterations are not those of the PREFSCAL
+program, which minimises the same criterion by another majorisation.
+}
+
 \examples{
 set.seed(1)
 smunf(matrix(runif(12), 3), maxit = 20)$stress
@@ -91,24 +150,29 @@ Multidimensional Scaling}, 2nd ed. Springer.
 }
 \seealso{
 Other scaling:
+\code{\link[=addcst]{addcst()}},
 \code{\link[=amscal]{amscal()}},
 \code{\link[=anchv]{anchv()}},
 \code{\link[=anomin]{anomin()}},
+\code{\link[=asymds]{asymds()}},
 \code{\link[=bamscl]{bamscl()}},
 \code{\link[=bbscal]{bbscal()}},
 \code{\link[=bmdsf]{bmdsf()}},
 \code{\link[=bunfld]{bunfld()}},
 \code{\link[=cjrirt]{cjrirt()}},
 \code{\link[=cmdsf]{cmdsf()}},
+\code{\link[=corran]{corran()}},
 \code{\link[=cutlns]{cutlns()}},
 \code{\link[=dblctr]{dblctr()}},
 \code{\link[=dwnom]{dwnom()}},
 \code{\link[=dynirt]{dynirt()}},
+\code{\link[=gproc]{gproc()}},
 \code{\link[=indscl]{indscl()}},
 \code{\link[=ipsrec]{ipsrec()}},
 \code{\link[=irtem]{irtem()}},
 \code{\link[=irtlik]{irtlik()}},
 \code{\link[=irtpst]{irtpst()}},
+\code{\link[=mdsbt]{mdsbt()}},
 \code{\link[=mdsfit]{mdsfit()}},
 \code{\link[=mlsmu]{mlsmu()}},
 \code{\link[=nmdsf]{nmdsf()}},
@@ -123,8 +187,11 @@ Other scaling:
 \code{\link[=procrs]{procrs()}},
 \code{\link[=scboot]{scboot()}},
 \code{\link[=smacf]{smacf()}},
+\code{\link[=udscl]{udscl()}},
 \code{\link[=unfstr]{unfstr()}},
+\code{\link[=vecunf]{vecunf()}},
 \code{\link[=votagr]{votagr()}},
+\code{\link[=webip]{webip()}},
 \code{\link[=wrdfsh]{wrdfsh()}}
 }
 \concept{scaling}

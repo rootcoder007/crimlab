@@ -4,7 +4,18 @@
 \alias{smacf}
 \title{SMACOF stress minimisation}
 \usage{
-smacf(D, ndim = 2, maxit = 300, tol = 1e-06, w = NULL, init = NULL)
+smacf(
+  D,
+  ndim = 2,
+  maxit = 300,
+  tol = 1e-06,
+  w = NULL,
+  init = NULL,
+  cons = NULL,
+  nstart = 1,
+  p = 2,
+  seed = 42
+)
 }
 \arguments{
 \item{D}{A symmetric matrix of dissimilarities.}
@@ -20,10 +31,24 @@ must be at most 67108864 (2^26).}
 
 \item{init}{\code{NULL} for a random start (normal, from seed 42 as
 \code{\link[=set.seed]{set.seed()}} takes it), or a starting configuration.}
+
+\item{cons}{\code{NULL}, or an n by q matrix \eqn{E} of external variables:
+the configuration is restricted to \eqn{X = E C} (confirmatory MDS).}
+
+\item{nstart}{The number of starts; the lowest stress is kept.}
+
+\item{p}{The Minkowski exponent, \eqn{1 \le p \le 2}{1 <= p <= 2} (2 is
+Euclidean, 1 city block).}
+
+\item{seed}{The seed of the random starts (as \code{\link[=set.seed]{set.seed()}} takes it);
+with \code{nstart = 1}, \code{p = 2} and no \code{cons} the start is the normal one
+from seed 42 as before.}
 }
 \value{
-A list of class \code{smacf}: \code{coords}, \code{stress}, \code{iter} and
-\code{conv}.
+A list of class \code{smacf}: \code{coords}, \code{stress} (raw stress), \code{iter}
+and \code{conv}; with the options also \code{p}, with \code{cons} \code{C} (and at
+\eqn{p = 2} \code{lackfit} and \code{lackcon}), with \code{nstart > 1} \code{starts},
+\code{nlocal} and \code{nexp}.
 }
 \description{
 Metric scaling by majorisation (de Leeuw 1977): each step is the
@@ -51,10 +76,53 @@ stress decreases by less than \code{tol} or after \code{maxit} steps.
 \strong{Assumptions.} A local minimum from one start; the solution is
 defined up to rotation, reflection and translation.
 }
+\details{
+\strong{Options.} With \code{cons}, \code{p} other than 2 or \code{nstart} above 1 the
+fit is the majorisation of De Leeuw and Heiser (1980) and Groenen,
+Mathar and Heiser (1995), as Borg and Groenen (2005, sections 10.3, 13.4
+and 17.2) present it. With \eqn{d_{ij}(X) = (\sum_s |x_{is} -
+x_{js}|^p)^{1/p}}{d_ij(X) = (sum_s |x_is - x_js|^p)^(1/p)}, the raw stress
+\eqn{\sigma_r(X) = \sum_{i<j} w_{ij} (\delta_{ij} - d_{ij}(X))^2}{sigma_r(X)
+= sum_(i<j) w_ij (delta_ij - d_ij(X))^2} is majorised at the current
+\eqn{Z} by \deqn{\tau(X, Z) = \eta_\delta^2 + \sum_s x_s^\top A_s x_s - 2
+\sum_s x_s^\top g_s,}{tau(X, Z) = eta_delta^2 + sum_s x_s' A_s x_s - 2
+sum_s x_s' g_s,} \eqn{A_s} the weighted Laplacian of \eqn{a_{ijs} =
+|z_{is} - z_{js}|^{p-2} d_{ij}(Z)^{2-p}}{a_ijs = |z_is - z_js|^(p-2)
+d_ij(Z)^(2-p)} (by Hoelder, \eqn{d_{ij}(X)^2 \le \sum_s a_{ijs} (x_{is} -
+x_{js})^2}{d_ij(X)^2 <= sum_s a_ijs (x_is - x_js)^2}) and \eqn{g_{is} =
+\sum_j w_{ij} \delta_{ij} \mathrm{sign}(z_{is} - z_{js}) |z_{is} -
+z_{js}|^{p-1} / d_{ij}(Z)^{p-1}}{g_is = sum_j w_ij delta_ij sign(z_is -
+z_js) |z_is - z_js|^(p-1) / d_ij(Z)^(p-1)} (the supporting hyperplane of
+the norm at Z). Each step takes \eqn{x_s = (A_s + 11^\top/n)^{-1} g_s}{x_s
+= (A_s + 11'/n)^-1 g_s}; at \eqn{p = 2}, \eqn{A_s = V} and this is the
+Guttman transform. Coordinate differences below \eqn{10^{-10}} times the
+largest dissimilarity enter \eqn{a_{ijs}} as that bound (the bound stays
+valid). With \code{cons}, \eqn{E} is column-centred (a constant column is
+refused: it moves no point) and each step takes \eqn{c_s = (E^\top A_s
+E)^{+} E^\top g_s}{c_s = (E' A_s E)^+ E' g_s}, \eqn{x_s = E c_s}: the
+minimum of \eqn{\tau} over \eqn{X = E C} (Borg and Groenen 2005, eq.
+10.3), the start projected onto \eqn{X = E C}. Stress never increases.
+At \eqn{p = 2} the result splits the raw stress (eq. 10.2) into
+\code{lackfit} \eqn{= \eta_\delta^2 - \mathrm{tr}\,\bar X^\top V \bar X}{=
+eta_delta^2 - tr Xb'V Xb} and \code{lackcon} \eqn{= \mathrm{tr}(X - \bar
+X)^\top V (X - \bar X)}{= tr (X - Xb)'V(X - Xb)}, \eqn{\bar X}{Xb} the
+Guttman transform of the solution. Each start is a normal configuration
+drawn from \code{seed} (the first is \code{init} when given); \code{starts} holds the
+stress of each, \code{nlocal} the number of distinct values (relative
+\eqn{10^{-6}}) and \code{nexp} the estimate \eqn{n_m (n_s - 1) / (n_s - n_m -
+2)}{nm (ns - 1) / (ns - nm - 2)} of the number of local minima (Boender
+1984; Borg and Groenen 2005, eq. 13.1), \code{NA} unless \eqn{n_s > n_m +
+2}{ns > nm + 2}. Exponents above 2 (whose majorisation differs) and
+ordinal transformations in this form are not done.
+}
 \examples{
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))
 smacf(D)$stress
+# confirmatory: coordinates linear in two external scales
+E <- matrix(rnorm(20), 10)
+smacf(D, cons = E)$C
+smacf(D, p = 1, nstart = 3)$starts
 }
 \references{
 de Leeuw, J. (1977). Applications of convex analysis to
@@ -63,27 +131,40 @@ Developments in Statistics}, 133-145. North-Holland.
 
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern Multidimensional
 Scaling}, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
+
+De Leeuw, J. and Heiser, W. J. (1980). Multidimensional scaling with
+restrictions on the configuration. In P. R. Krishnaiah (ed.),
+\emph{Multivariate Analysis}, Vol. V, 501-522. North-Holland.
+
+Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The
+majorization approach to multidimensional scaling for Minkowski
+distances. \emph{Journal of Classification}, 12(1), 3-19.
 }
 \seealso{
 Other scaling:
+\code{\link[=addcst]{addcst()}},
 \code{\link[=amscal]{amscal()}},
 \code{\link[=anchv]{anchv()}},
 \code{\link[=anomin]{anomin()}},
+\code{\link[=asymds]{asymds()}},
 \code{\link[=bamscl]{bamscl()}},
 \code{\link[=bbscal]{bbscal()}},
 \code{\link[=bmdsf]{bmdsf()}},
 \code{\link[=bunfld]{bunfld()}},
 \code{\link[=cjrirt]{cjrirt()}},
 \code{\link[=cmdsf]{cmdsf()}},
+\code{\link[=corran]{corran()}},
 \code{\link[=cutlns]{cutlns()}},
 \code{\link[=dblctr]{dblctr()}},
 \code{\link[=dwnom]{dwnom()}},
 \code{\link[=dynirt]{dynirt()}},
+\code{\link[=gproc]{gproc()}},
 \code{\link[=indscl]{indscl()}},
 \code{\link[=ipsrec]{ipsrec()}},
 \code{\link[=irtem]{irtem()}},
 \code{\link[=irtlik]{irtlik()}},
 \code{\link[=irtpst]{irtpst()}},
+\code{\link[=mdsbt]{mdsbt()}},
 \code{\link[=mdsfit]{mdsfit()}},
 \code{\link[=mlsmu]{mlsmu()}},
 \code{\link[=nmdsf]{nmdsf()}},
@@ -98,8 +179,11 @@ Other scaling:
 \code{\link[=procrs]{procrs()}},
 \code{\link[=scboot]{scboot()}},
 \code{\link[=smunf]{smunf()}},
+\code{\link[=udscl]{udscl()}},
 \code{\link[=unfstr]{unfstr()}},
+\code{\link[=vecunf]{vecunf()}},
 \code{\link[=votagr]{votagr()}},
+\code{\link[=webip]{webip()}},
 \code{\link[=wrdfsh]{wrdfsh()}}
 }
 \concept{scaling}
