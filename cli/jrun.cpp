@@ -2481,7 +2481,7 @@ const Ent ents[] = {
     {"optcls", "votes ndim? maxit? nstart? seed?", optcls},
     {"dblctr", "D", dblctr},
     {"cmdsf", "D ndim?", cmdsf},
-    {"smacf", "D ndim? maxit? tol? w? init? cons? nstart? p? seed? smooth?", smacf},
+    {"smacf", "D ndim? maxit? tol? w? init? cons? nstart? p? seed? smooth? eps0? upd? relax?", smacf},
     {"nmdsf", "D ndim? maxit? tol?", nmdsf},
     {"mdsfit", "ev", mdsfit},
     {"unfstr", "xr xs D w?", unfstr},

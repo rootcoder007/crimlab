@@ -872,7 +872,7 @@ const Fn table[] = {
     {"optcls", "votes ndim=1 maxit=500 nstart=10 seed=42", k_optcls},
     {"dblctr", "D", k_dblctr},
     {"cmdsf", "D ndim=2", k_cmdsf},
-    {"smacf", "D ndim=2 maxit=300 tol=1e-6 w? init? cons? nstart=1 p=2 seed=42 smooth=0", k_smacf},
+    {"smacf", "D ndim=2 maxit=300 tol=1e-6 w? init? cons? nstart=1 p=2 seed=42 smooth=0 eps0? upd=exact relax=FALSE", k_smacf},
     {"nmdsf", "D ndim=2 maxit=300 tol=1e-6", k_nmdsf},
     {"mdsfit", "ev", k_mdsfit},
     {"unfstr", "xr xs D w?", k_unfstr},

@@ -546,16 +546,36 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' uses \eqn{g = \varepsilon}{g = e} (Appendix C). The constants are the
 #' tight ones (\eqn{p - 1}{p - 1} and 2; the paper writes \eqn{\lambda}{lambda}
 #' and \eqn{\kappa}{kappa}, twice as large, in Appendix C), which give the
-#' same fixed points with larger steps. The relaxed update and the
-#' \eqn{n > 50}{n > 50} shortcut (eq. 22) are not used. `stress` and
+#' same fixed points with larger steps. `stress` and
 #' `iter` are those of the final, unsmoothed fit. Smoothing raises the
 #' chance of the global minimum; it does not guarantee it: for the
 #' dominance metric on a five-object example in the tests, 100 smoothed
 #' starts end at stress 0.304 (100 plain starts: 0.379) while the global
 #' minimum, 0.098, which the iteration keeps once near it, has a narrow
 #' basin.
+#' @section Faster updates:
+#' `upd = "bound"` replaces the solve of \eqn{x_s = (A_s +
+#' 11^\top/n)^{-1} g_s}{x_s = (A_s + 11'/n)^-1 g_s} by one more
+#' majorisation (their Appendix B, eqs. 19-22): with \eqn{\lambda = 2
+#' \max_i a_{ii}}{lambda = 2 max_i a_ii}, an upper bound of the largest
+#' eigenvalue of \eqn{A_s}{A_s} by Gerschgorin's theorem, \deqn{x_s =
+#' \lambda^{-1}\big(g_s + (\lambda I - A_s) y_s\big),}{x_s = (g_s +
+#' (lambda I - A_s) y_s) / lambda,} \eqn{y_s}{y_s} the current coordinates:
+#' no linear system, more iterations, stress still non-increasing. `"auto"`
+#' takes it when \eqn{n > 50}{n > 50}, as their algorithm does. `relax =
+#' TRUE` tries the relaxed update \eqn{2X^+ - Y}{2 X+ - Y} (De Leeuw and
+#' Heiser 1980) at each step and keeps it when its stress is the lower (so
+#' the descent property is kept). Neither applies with `cons`. `eps0` sets
+#' \eqn{\varepsilon_0}{e0} of the smoothing schedule in place of the rule
+#' above.
+#' @param eps0 `NULL` or the first smoothing value \eqn{\varepsilon_0}{e0}
+#'   (with `smooth`).
+#' @param upd `"exact"`, `"bound"` (their eq. 22) or `"auto"` (eq. 22 when
+#'   \eqn{n > 50}{n > 50}).
+#' @param relax `TRUE` to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}.
 #' @return A list of class `smacf`: `coords`, `stress` (raw stress), `iter`
-#'   and `conv`; with the options also `p` (and `smooth` when above 0), with `cons` `C` (and at
+#'   and `conv`; with the options also `p` (and `smooth` and the
+#'   \eqn{\varepsilon_0}{e0} used, `eps0`, when above 0), with `cons` `C` (and at
 #'   \eqn{p = 2} `lackfit` and `lackcon`), with `nstart > 1` `starts`,
 #'   `nlocal` and `nexp`.
 #' @references de Leeuw, J. (1977). Applications of convex analysis to
@@ -590,11 +610,12 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' @export
 smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
                   init = NULL, cons = NULL, nstart = 1, p = 2, seed = 42,
-                  smooth = 0) {
+                  smooth = 0, eps0 = NULL, upd = "exact", relax = FALSE) {
   .sv(
     "smacf",
     list(D = D, ndim = ndim, maxit = maxit, tol = tol, w = w, init = init,
-         cons = cons, nstart = nstart, p = p, seed = seed, smooth = smooth)
+         cons = cons, nstart = nstart, p = p, seed = seed, smooth = smooth,
+         eps0 = eps0, upd = upd, relax = relax)
   )
 }
 

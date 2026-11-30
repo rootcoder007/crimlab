@@ -187,7 +187,7 @@ void pcoef(const std::vector<double> &u, double p, double e, double del, double 
 // supporting hyperplane). With E (centred, q columns) X = E C and c_s =
 // (E' A_s E)^+ E' g_s; else x_s = (A_s + 11'/n)^-1 g_s, which is centred.
 bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps,
-           double sm = 0) {
+           double sm = 0, int up = 0) {
   const int n = Z.r, m = Z.c;
   // p > 2, p = Inf or smoothing: the coefficients of pcoef(), per pair
   const bool gen = p > 2 || sm > 0;
@@ -254,7 +254,18 @@ bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat
         }
       }
     }
-    if (E.v.empty()) {
+    // up = 1: one more majorisation with lambda = 2 max_i a_ii >= the
+    // largest eigenvalue of A (Gerschgorin): x = (g + (lambda I - A) y) /
+    // lambda (their eqs. 19-22), no system solved
+    double lam = 0;
+    for (int i = 0; i < n && up == 1; ++i) lam = std::max(lam, 2 * A(i, i));
+    if (E.v.empty() && lam > 0) {
+      for (int i = 0; i < n; ++i) {
+        double ay = 0;
+        for (int j = 0; j < n; ++j) ay += A(i, j) * Z(j, s);
+        X(i, s) = (g[z(i)] + lam * Z(i, s) - ay) / lam;
+      }
+    } else if (E.v.empty()) {
       Mat Aj = A, b(n, 1), x;
       for (double &v : Aj.v) v += 1.0 / n;
       for (int i = 0; i < n; ++i) b(i, 0) = g[z(i)];
@@ -299,7 +310,10 @@ Mat eproj(const Mat &E, const Mat &X0, Mat &C) {
 // sm > 0: the stress of the distances smoothed by h_sm (eq. 8). With p > 2,
 // p = Inf or sm > 0 the lowest stress met is kept (a gap repair for Inf
 // may let one step rise).
-Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm = 0) {
+// up: the update of mstep(); rx: the relaxed update 2 X+ - X (De Leeuw and
+// Heiser 1980), taken when its stress is the lower.
+Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps, double sm = 0,
+        int up = 0, bool rx = false) {
   Fit f;
   if (!E.v.empty()) X = eproj(E, ccen(X), f.C);
   const bool gen = p > 2 || sm > 0;
@@ -313,11 +327,20 @@ Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, doubl
       return f;
     }
     Mat Xn, Cn;
-    if (!mstep(D, W, X, p, E, Xn, Cn, eps, sm)) {
+    if (!mstep(D, W, X, p, E, Xn, Cn, eps, sm, up)) {
       f.it = -1;
       return f;
     }
-    const double sn = rstress(Xn, D, W, p, sm);
+    double sn = rstress(Xn, D, W, p, sm);
+    if (rx && E.v.empty()) {
+      Mat Xr = Xn;
+      for (std::size_t q = 0; q < Xr.v.size(); ++q) Xr.v[q] = 2 * Xn.v[q] - X.v[q];
+      const double sr = rstress(Xr, D, W, p, sm);
+      if (sr < sn) {
+        Xn = Xr;
+        sn = sr;
+      }
+    }
     const bool done = std::fabs(st - sn) < tol;
     X = Xn;
     if (!E.v.empty()) f.C = Cn;
@@ -391,8 +414,10 @@ using smx::z;
 
 bool smxwant(const Node &a) {
   const Node *c = a.at("cons"), *ns = a.at("nstart"), *p = a.at("p"), *sm = a.at("smooth");
+  const Node *e0 = a.at("eps0"), *up = a.at("upd"), *rx = a.at("relax");
   return c || (ns && !(ns->d.size() == 1 && ns->d[0] == 1)) || (p && !(p->d.size() == 1 && p->d[0] == 2)) ||
-         (sm && !(sm->d.size() == 1 && sm->d[0] == 0));
+         (sm && !(sm->d.size() == 1 && sm->d[0] == 0)) || (e0 && e0->k != Node::NUL) ||
+         (up && !(up->s.size() == 1 && up->s[0] == "exact")) || (rx && rx->d.size() == 1 && rx->d[0] != 0);
 }
 
 bool smacx(const Node &a, Node &out, std::string &err) {
@@ -407,6 +432,14 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   }
   int sr = 0;
   if (has(a, "smooth") && !geti(a, "smooth", sr, err, 0)) return false;
+  std::string us = "exact";
+  bool rx = false;
+  double e0u = -1;
+  if ((has(a, "upd") && !smx::getstr(a, "upd", us, {"exact", "bound", "auto"}, err)) ||
+      (has(a, "relax") && !getb(a, "relax", rx, err)) ||
+      (has(a, "eps0") && a.at("eps0")->k != Node::NUL && !getd(a, "eps0", e0u, err, 1e-300, HUGE_VAL))) {
+    return false;
+  }
   const int n = D.r;
   if (W.v.empty()) {
     W = Mat(n, n, 1.0);
@@ -458,7 +491,9 @@ bool smacx(const Node &a, Node &out, std::string &err) {
     }
     const double em = 2.0 * std::pow(static_cast<double>(nd), std::isinf(p) ? 0.0 : -1.0 / p) * sc;
     e0 = std::isinf(p) ? em : std::min(std::sqrt(p) * 0.6922 * e0, em);
+    if (e0u > 0) e0 = e0u;
   }
+  const int up = us == "bound" || (us == "auto" && n > 50) ? 1 : 0;
   rng g(seed);
   smx::Fit best;
   std::vector<double> st;
@@ -470,12 +505,12 @@ bool smacx(const Node &a, Node &out, std::string &err) {
     // e_r = e0 (R - r + 1) / R, r = 1..R, each fit started from the last,
     // then the unsmoothed fit
     for (int r = 1; r <= sr; ++r) {
-      f = smx::fit(D, W, Xr, p, E, mi, tol, eps, e0 * (sr - r + 1) / sr);
+      f = smx::fit(D, W, Xr, p, E, mi, tol, eps, e0 * (sr - r + 1) / sr, up, rx);
       if (f.stop) return smx::intr(err, 0);
       if (f.it < 0) break;
       Xr = f.X;
     }
-    if (f.it >= 0) f = smx::fit(D, W, Xr, p, E, mi, tol, eps);
+    if (f.it >= 0) f = smx::fit(D, W, Xr, p, E, mi, tol, eps, 0, up, rx);
     if (f.stop) return smx::intr(err, 0);
     if (f.it < 0) {
       err = "`w` must connect all the objects (a zero weight pattern splits them).";
@@ -489,7 +524,10 @@ bool smacx(const Node &a, Node &out, std::string &err) {
   out.add("iter", ival(best.it));
   out.add("conv", lgl(best.conv));
   out.add("p", num(p));
-  if (sr > 0) out.add("smooth", ival(sr));
+  if (sr > 0) {
+    out.add("smooth", ival(sr));
+    out.add("eps0", num(e0));
+  }
   if (!E.v.empty()) {
     out.add("C", mnode(best.C));
     if (p == 2.0) {
