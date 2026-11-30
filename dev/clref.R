@@ -2422,6 +2422,21 @@ bad("plotcdfs", x = "a")
 ok("plotlrnz", x = c(5, 1, 3, 0, 8))
 ok("plotlrnz", x = data.frame(pop = c(1, 0.5), share = c(1, 0.2)))
 bad("plotlrnz", x = c(-1, 2))
+# plotsvg() is the bridge's own (no R function): its refusal of a plot it
+# does not know lists the plots of the table in cli/jsvg.inc, read here
+plotsvg <- function(plot, args) {
+  s <- readLines(file.path("cli", "jsvg.inc"))
+  a <- grep("^const Plot plots\\[\\] = \\{", s)
+  b <- a - 1L + grep("};", s[a:length(s)], fixed = TRUE)[1L]
+  nm <- unlist(regmatches(s[a:b], gregexpr('\\{"[a-z0-9]+",', s[a:b])))
+  nm <- gsub('[{",]', "", nm)
+  if (!plot %in% nm) {
+    stop("plotsvg: `plot` must be one of ", paste(nm, collapse = ", "), ".",
+         call. = FALSE)
+  }
+  stop("plotsvg: only the refusal is made here", call. = FALSE)
+}
+bad("plotsvg", plot = "nope", args = list(x = c(1, 2)))
 ok("plotgain", x = c(5, 1, 3, 0, 8, 2), grp = rep(c("u", "v"), 3))
 bad("plotgain", x = c(5, -1, 3))
 ok("plotmult", y = c(3, 4, 5, 6), prd = c(2, 1, 2, 1), grp = c("a", "a", "b", "b"))
