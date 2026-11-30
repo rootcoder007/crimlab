@@ -60,7 +60,7 @@
 #' @section Assumptions and limits:
 #' Resolution: one log-polar step is \eqn{180/n_a}{180 / na} degrees and a
 #' factor \eqn{(n/2 - 1)^{1/n_r}}{(n/2 - 1)^(1 / nr)} of scale (0.70
-#' degrees and 3.3\% with the defaults at \eqn{n = 128}{n = 128}); the
+#' degrees and 3.3% with the defaults at \eqn{n = 128}{n = 128}); the
 #' parabolic refinement usually does better, but errors of half a step
 #' remain possible, more for small or low-texture images. Scales far from
 #' 1 (beyond about 2) and large translations lose common content and fail.
