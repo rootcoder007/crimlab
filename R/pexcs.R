@@ -110,11 +110,15 @@ pexcs <- function(x, n, grp = NULL, pstar = NULL, lim = 0.9, site = NULL) {
   }
   if (any(n < x)) .ckstop(fn, "`n` must be at least `x` at every site")
   .cknum(lim, "lim", fn, min = 0, max = 1)
-  g <- if (is.null(grp)) rep("all", m) else {
+  g <- if (is.null(grp)) {
+    rep("all", m)
+  } else {
     l <- .eblab(grp, "grp", fn, m)
     l$lev[l$code]
   }
-  s <- if (is.null(site)) as.character(seq_len(m)) else {
+  s <- if (is.null(site)) {
+    as.character(seq_len(m))
+  } else {
     l <- .eblab(site, "site", fn, m)
     l$lev[l$code]
   }

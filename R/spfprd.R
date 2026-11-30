@@ -101,7 +101,9 @@ spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL,
   fn <- "spfprd"
   n0 <- as.vector(.cknum(nspf, "nspf", fn, scalar = FALSE, positive = TRUE))
   m <- length(n0)
-  cf <- if (is.null(cmf)) rep(1, m) else {
+  cf <- if (is.null(cmf)) {
+    rep(1, m)
+  } else {
     v <- .cknum(cmf, "cmf", fn, scalar = FALSE, positive = TRUE)
     if (is.matrix(v)) {
       if (nrow(v) != m) .ckstop(fn, "`cmf` must have a row per site, %d", m)

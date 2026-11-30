@@ -132,7 +132,9 @@ cjpost <- function(x, n, fam = c("binom", "pois"), a = 1, b = 1,
     mu <- pa / pb
     v <- pa / pb^2
     wt <- b / (b + n)
-    pt <- if (x == 0) 1 else {
+    pt <- if (x == 0) {
+      1
+    } else {
       stats::pnbinom(x - 1, size = a, prob = b / (b + n), lower.tail = FALSE)
     }
   }

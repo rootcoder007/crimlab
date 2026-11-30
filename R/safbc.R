@@ -92,7 +92,9 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
     }
     ce <- k / r
   }
-  p <- if (is.null(proj)) as.character(seq_len(m)) else {
+  p <- if (is.null(proj)) {
+    as.character(seq_len(m))
+  } else {
     if (length(proj) != m) .ckstop(fn, "`proj` must name each project, %d", m)
     as.character(proj)
   }

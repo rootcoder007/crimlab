@@ -129,7 +129,9 @@ ldafit <- function(x, y, type = c("lda", "qda"), prior = NULL,
             means = matrix(r$means, K, p, dimnames = list(lev, xi$nm)),
             nm = xi$nm, ch = lapply(rep(seq_len(G), length.out = K),
                                     function(g) blk(r$ch, g)), xi = xi)
-  o$cov <- if (type == "lda") nmd(blk(r$cov, 1L)) else {
+  o$cov <- if (type == "lda") {
+    nmd(blk(r$cov, 1L))
+  } else {
     stats::setNames(lapply(seq_len(K), function(g) nmd(blk(r$cov, g))), lev)
   }
   o$post <- .l2pm(r$post, lev)

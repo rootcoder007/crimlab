@@ -209,15 +209,17 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
 #' The parameter vector split into its parts.
 #' @noRd
 .tfunp <- function(z, sp) {
-  i <- 0
-  take <- function(m) { v <- z[i + seq_len(m)]; i <<- i + m; v }
-  w <- dl <- vector("list", nrow(sp$tf))
-  for (k in seq_len(nrow(sp$tf))) {
-    w[[k]] <- take(sp$tf[k, 2] + 1)
-    dl[[k]] <- take(sp$tf[k, 1])
-  }
-  mu <- if (sp$mean) take(1) else 0
-  list(w = w, dl = dl, mu = mu, ar = take(sp$p), ma = take(sp$q))
+  nt <- nrow(sp$tf)
+  # lengths of the parts in order: omega and delta of each input, mu, ar, ma
+  len <- c(rbind(sp$tf[, 2] + 1, sp$tf[, 1]), if (sp$mean) 1, sp$p, sp$q)
+  st <- cumsum(len) - len
+  pt <- lapply(seq_along(len), function(j) z[st[j] + seq_len(len[j])])
+  w <- pt[2 * seq_len(nt) - 1]
+  dl <- pt[2 * seq_len(nt)]
+  r <- pt[seq_along(pt) > 2 * nt]
+  mu <- if (sp$mean) r[[1]] else 0
+  if (sp$mean) r <- r[-1]
+  list(w = w, dl = dl, mu = mu, ar = r[[1]], ma = r[[2]])
 }
 
 #' The effect path of input k: delta recursion of omega-filtered x.

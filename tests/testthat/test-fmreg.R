@@ -2,14 +2,14 @@
 # a linear congruential generator from `seed`, on a pattern of bars.
 wp7blobs <- function(seed) {
   s <- seed
-  u <- function() {  # (1103515245 s + 12345) mod 2^31, exact in doubles
-    s <<- ((1103515245 %/% 65536 * s) %% 2^31 * 65536 +
-             (1103515245 %% 65536) * s + 12345) %% 2^31
-    s / 2^31
+  u <- numeric(160)
+  for (i in seq_along(u)) {  # (1103515245 s + 12345) mod 2^31, exact
+    s <- ((1103515245 %/% 65536 * s) %% 2^31 * 65536 +
+            (1103515245 %% 65536) * s + 12345) %% 2^31
+    u[i] <- s / 2^31
   }
-  t(vapply(1:40, function(k) {
-    c(10 + 108 * u(), 10 + 108 * u(), 2 + 5 * u(), u() - 0.5)
-  }, numeric(4)))
+  m <- matrix(u, 4)
+  t(rbind(10 + 108 * m[1, ], 10 + 108 * m[2, ], 2 + 5 * m[3, ], m[4, ] - 0.5))
 }
 
 # b(p) = b0(p - t), b0 the tread rotated by th degrees and scaled by s

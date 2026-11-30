@@ -149,7 +149,9 @@ gamfit <- function(x, y, fam = c("gaussian", "binomial", "poisson"),
   if (fam == "poisson" && any(y < 0 | y != round(y))) {
     .ckstop(fn, "`y` must be counts, whole numbers from 0")
   }
-  w <- if (is.null(w)) rep(1, n) else {
+  w <- if (is.null(w)) {
+    rep(1, n)
+  } else {
     .cknum(w, "w", fn, scalar = FALSE, positive = TRUE)
   }
   if (length(w) != n) {
