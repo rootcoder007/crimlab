@@ -34,7 +34,9 @@ test_that("linear kernel by hand and e1071", {
                     gamma = 0.5, coef0 = 1, degree = 2, cost = 2,
                     epsilon = 0.1, scale = FALSE, tolerance = 1e-8)
     expect_equal(f$fit, unname(fitted(m)), tolerance = 1e-6)
-    expect_equal(f$b, -m$rho, tolerance = 1e-6)
+    # libsvm keeps its kernel cache in single precision (Qfloat): its rho
+    # is good to about 1e-6 relative
+    expect_equal(f$b, -m$rho, tolerance = 1e-5)
     expect_equal(sort(f$sv), sort(m$index))
   }
 })
