@@ -583,6 +583,7 @@ from ._rsk import cnftab, cstcut, eqbase, eqthr, fairfr, optbs, rskslm, tripod
 from ._pq import blproj, catcal, cateq, cfrst, cstcrv, ctrhon, mcnnm, poltr, polval, ratetc
 from ._jdg2 import cntrct, flgcmp, jdgbal, jdgdm, lckbox, prxaud, rernkr
 from ._fra import alfreq, bbxerr, betaw, dviscr, hapmp, hwex, lrdec, lrfpp, lrperf, lrverb, ncntst, ncpost, scrlr, semilr, sslr
+from ._wp1 import bbxbay, cjpost, cmcnt, detcrv, frstat, pmeta, pwr2s, snpkin
 from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
 from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, medpth, rcours, roemer
 from ._otp import alrtcx, bnet, cntmix, cxdml, cxvol, cxyoy, lrncmp, ncvjn, nibjn, otpyr, plcvol
@@ -1319,6 +1320,14 @@ __all__ = [
     "cxsim",
     "ncvplt",
     "rul",
+    "bbxbay",
+    "cjpost",
+    "cmcnt",
+    "detcrv",
+    "frstat",
+    "pmeta",
+    "pwr2s",
+    "snpkin",
 ]
 
 
