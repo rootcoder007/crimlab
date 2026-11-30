@@ -87,11 +87,14 @@ bool k_knnsm(const Node &a, Node &out, std::string &err) {
   }
   out.add("fit", vec(fit));
   out.add("nn", ivec(nn));
-  out.add("pred", vec(pr));
+  if (z.r > 0) out.add("pred", vec(pr));
   out.add("k", ival(k));
   out.add("df", num(df));
   out.add("rss", num(rss));
   out.add("gcv", num(df < n ? n * rss / ((n - df) * (n - df)) : NAN));
+  // the data as given, for the plot
+  out.add("x", *a.at("x"));
+  out.add("y", *a.at("y"));
   return true;
 }
 

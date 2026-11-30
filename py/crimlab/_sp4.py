@@ -866,12 +866,13 @@ def grfsim(x: Any, y: Any, v: Any, ax: Any, ay: Any, model: Any, nugget: Any, ps
 
 
 def mgwreg(y: Any, x: Any, u: Any, v: Any, bw: Any = None, nmin: Any = 10, tol: Any = 1e-5,
-           maxit: Any = 200) -> Any:
+           maxit: Any = 200, nm: Any = None) -> Any:
     r"""Multiscale geographically weighted regression.
 
     The arguments and the result are those of R's ``mgwreg()``, except that
     ``x`` is passed as given (add the column of ones yourself: R's
-    ``cons=TRUE``).
+    ``cons=TRUE``) and ``nm`` names its columns (``x1``, ``x2``, ... when
+    not given) in ``bw`` and ``enp``.
 
 
     .. rdoc begin
@@ -1022,16 +1023,17 @@ def mgwreg(y: Any, x: Any, u: Any, v: Any, bw: Any = None, nmin: Any = 10, tol: 
     >>> sorted(r)[:3]
     ['aicc', 'bw', 'coef']
     """
-    return jcall("mgwreg", y=y, x=x, u=u, v=v, bw=bw, nmin=nmin, tol=tol, maxit=maxit)
+    return jcall("mgwreg", y=y, x=x, u=u, v=v, bw=bw, nmin=nmin, tol=tol, maxit=maxit, nm=nm)
 
 
 def plncar(y: Any, x: Any, w: Any, e: Any = None, nsamp: Any = 2000, burn: Any = 1000, thin: Any = 1,
-           seed: Any = 42, a0: Any = 1, b0: Any = 0.01, level: Any = 0.95) -> Any:
+           seed: Any = 42, a0: Any = 1, b0: Any = 0.01, level: Any = 0.95, nm: Any = None) -> Any:
     r"""Poisson-lognormal regression with an intrinsic CAR area effect by MCMC.
 
     The arguments are those of R's ``plncar()``, except that ``x`` must
-    include the intercept column (all 1) first and ``w`` is the symmetric
-    binary neighbour matrix.
+    include the intercept column (all 1) first, ``w`` is the symmetric
+    binary neighbour matrix and ``nm`` names the columns of ``x`` (the
+    ``term`` of ``coef``; ``x1``, ``x2``, ... when not given).
 
 
     .. rdoc begin
@@ -1171,4 +1173,4 @@ def plncar(y: Any, x: Any, w: Any, e: Any = None, nsamp: Any = 2000, burn: Any =
     ['acc', 'coef', 'dic']
     """
     return jcall("plncar", y=y, x=x, w=w, e=e, nsamp=nsamp, burn=burn, thin=thin, seed=seed, a0=a0,
-                 b0=b0, level=level)
+                 b0=b0, level=level, nm=nm)

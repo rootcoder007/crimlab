@@ -110,6 +110,6 @@ grfsim <- function(x, y = NULL, v, at, vgm, nsim = 1, krig = "ordinary",
                    model = vgm$model, nugget = vgm$nugget,
                    psill = vgm$psill, range = vgm$range, krig = krig,
                    mean = mean, nsim = nsim, seed = seed), "spfit")
-  r$at <- cbind(x = a$x, y = a$y)
+  colnames(r$at) <- c("x", "y")
   r
 }

@@ -31,8 +31,9 @@ length of \code{seg}).}
 A list of class \code{lnnidx}: \code{stat}, a named vector (\code{n}, \code{mean},
 \code{min}, \code{max}, \code{exp}, \code{index}, \code{sd}, \code{se}, \code{t}, \code{df}, \code{pclu}, \code{ptwo},
 \code{len}); \code{nnd} and \code{nn} (each incident's nearest-neighbour distance and
-neighbour, 1-based); \code{snap} (0 for Manhattan); \code{dist}; and \code{x}, \code{y},
-\code{seg} as given, for the plot.
+neighbour, 1-based); \code{snap} (0 for Manhattan); \code{dist}; and \code{x}, \code{y}
+and \code{seg} (the lines as a data frame of vertices \code{x}, \code{y} and line
+\code{id}; absent without lines), for the plot.
 
 \code{plot()}: what \code{\link[=ptmap]{ptmap()}} returns, invisibly.
 }

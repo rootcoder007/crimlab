@@ -63,8 +63,9 @@
 #' @return A list of class `lnnidx`: `stat`, a named vector (`n`, `mean`,
 #'   `min`, `max`, `exp`, `index`, `sd`, `se`, `t`, `df`, `pclu`, `ptwo`,
 #'   `len`); `nnd` and `nn` (each incident's nearest-neighbour distance and
-#'   neighbour, 1-based); `snap` (0 for Manhattan); `dist`; and `x`, `y`,
-#'   `seg` as given, for the plot.
+#'   neighbour, 1-based); `snap` (0 for Manhattan); `dist`; and `x`, `y`
+#'   and `seg` (the lines as a data frame of vertices `x`, `y` and line
+#'   `id`; absent without lines), for the plot.
 #' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
 #'   Program for the Analysis of Crime Incident Locations*, version 4.02,
 #'   ch. 6, pp. 6.13-6.21. Ned Levine & Associates, Houston, and the
@@ -90,9 +91,6 @@ lnnidx <- function(x, y = NULL, seg = NULL, len = NULL, dist = "network") {
   s <- .p4seg(seg, "lnnidx")
   r <- .sv("lnnidx", list(x = p$x, y = p$y, sx = s$x, sy = s$y, sid = s$id,
                           len = len, dist = dist), "spfit")
-  r$x <- p$x
-  r$y <- p$y
-  r$seg <- seg
   r
 }
 

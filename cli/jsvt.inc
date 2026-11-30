@@ -125,10 +125,17 @@ Val toval(const svk::Node &n) {
     case svk::Node::LIST: {
       Val o = n.nm.empty() ? varr() : vobj();
       for (std::size_t i = 0; i < n.l.size(); ++i) {
+        // a column of a table stays an array at one row, as R writes it
+        Val e = toval(n.l[i]);
+        if (n.df && e.t != Val::ARR) {
+          Val a = varr();
+          a.a.push_back(e);
+          e = a;
+        }
         if (n.nm.empty()) {
-          o.a.push_back(toval(n.l[i]));
+          o.a.push_back(e);
         } else {
-          put(o, n.nm[i].c_str(), toval(n.l[i]));
+          put(o, n.nm[i].c_str(), e);
         }
       }
       return o;

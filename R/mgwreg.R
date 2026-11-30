@@ -90,7 +90,8 @@
 #' @return A list of class `mgwreg`: `coef`, `se` (matrices, one row per
 #'   observation and one column per covariate), `bw`, `enp` (named by
 #'   covariate), `fitted`, `resid`, `trs`, `sigma2`, `rss`, `r2`, `aicc`,
-#'   `iter` (rounds of the two runs), `conv`.
+#'   `iter` (rounds of the two runs), `conv`, and `u`, `v` (the
+#'   coordinates, for the map).
 #' @references Fotheringham, A. S., Yang, W. and Kang, W. (2017).
 #'   Multiscale geographically weighted regression (MGWR). *Annals of the
 #'   American Association of Geographers*, 107(6), 1247-1265.
@@ -126,11 +127,8 @@ mgwreg <- function(y, x, u, v, cons = TRUE, bw = NULL, nmin = 10,
   if (isTRUE(cons)) x <- cbind(`(Intercept)` = 1, x)
   storage.mode(x) <- "double"
   r <- .sv(f, list(y = y, x = x, u = u, v = v, bw = bw, nmin = nmin,
-                   tol = tol, maxit = maxit), "spfit")
+                   tol = tol, maxit = maxit, nm = colnames(x)), "spfit")
   colnames(r$coef) <- colnames(r$se) <- colnames(x)
-  names(r$bw) <- names(r$enp) <- colnames(x)
-  r$u <- u
-  r$v <- v
   if (!isTRUE(r$conv)) {
     warning("mgwreg: the backfitting did not converge in ", maxit,
             " rounds.", call. = FALSE)

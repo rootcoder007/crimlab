@@ -268,11 +268,29 @@ bool k_plncar(const Node &a, Node &out, std::string &err) {
   std::vector<double> acc(z(p + 2 * n));
   for (int j = 0; j < p; ++j) acc[z(j)] = static_cast<double>(tab[z(j)]) / static_cast<double>(tot);
   for (int i = 0; i < 2 * n; ++i) acc[z(p + i)] = static_cast<double>(tav[z(i)]) / static_cast<double>(tot);
-  out.add("coef", std::move(cb));
+  // tables as R gives them: coefficients by term with rr = exp(mean),
+  // the area risks, the precisions by name
+  std::vector<std::string> tm;
+  if (!getnms(a, "nm", p, tm, err)) return false;
+  Node cf = list();
+  cf.df = true;
+  cf.add("term", strs(tm));
+  for (std::size_t j = 0; j < cb.l.size(); ++j) cf.add(cb.nm[j].c_str(), cb.l[j]);
+  std::vector<double> er = cb.at("mean")->d;
+  for (double &e : er) e = std::exp(e);
+  cf.add("rr", vec(er));
+  rrn.df = true;
+  Node tf = list();
+  tf.df = true;
+  tf.add("par", strs({"tau_e", "tau_phi"}));
+  for (std::size_t j = 0; j < tn.l.size(); ++j) tf.add(tn.nm[j].c_str(), tn.l[j]);
+  Node dc = vec({dbar + (dbar - dhat), dbar - dhat, dbar});
+  dc.nm = {"dic", "pd", "dbar"};
+  out.add("coef", std::move(cf));
   out.add("rr", std::move(rrn));
-  out.add("tau", std::move(tn));
+  out.add("tau", std::move(tf));
   out.add("draws", mnode(DB));
-  out.add("dic", vec({dbar + (dbar - dhat), dbar - dhat, dbar}));
+  out.add("dic", std::move(dc));
   out.add("acc", vec(acc));
   out.add("nsamp", num(kept));
   return true;

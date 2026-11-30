@@ -18,8 +18,9 @@ from ._util import jcall
 def tvtspl(n: Any, frac: Any = (0.5, 0.25, 0.25), strata: Any = None, seed: Any = 1) -> Any:
     r"""Training, evaluation and test sets (Berk 2016, sec. 1.6.2).
 
-    Returns ``set`` (1 training, 2 evaluation, 3 test, one per row) and
-    ``count``.
+    Returns ``set`` (``"train"``, ``"eval"`` or ``"test"``, one per row),
+    ``idx`` (the 1-based rows of each set), ``count`` (the size of each
+    set) and ``frac`` (the shares scaled to sum 1), as R gives them.
 
 
     .. rdoc begin
@@ -121,7 +122,8 @@ def tvtspl(n: Any, frac: Any = (0.5, 0.25, 0.25), strata: Any = None, seed: Any 
 def knnsm(x: Any, y: Any, k: Any = None, span: Any = 0.25, newx: Any = None) -> Any:
     r"""Nearest-neighbour smoother (Berk 2016, sec. 2.5.1).
 
-    Returns ``fit``, ``nn``, ``pred``, ``k``, ``df``, ``rss`` and ``gcv``.
+    Returns ``fit``, ``nn``, ``pred`` (with ``newx`` only), ``k``, ``df``,
+    ``rss``, ``gcv`` and ``x``, ``y`` as given.
 
 
     .. rdoc begin

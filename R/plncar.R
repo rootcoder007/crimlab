@@ -123,14 +123,8 @@ plncar <- function(y, x = NULL, w, e = NULL, nsamp = 2000, burn = 1000,
   storage.mode(X) <- "double"
   r <- .sv(f, list(y = y, x = X, e = e, w = .p4w(w, n, f), nsamp = nsamp,
                    burn = burn, thin = thin, seed = seed, a0 = a0, b0 = b0,
-                   level = level), "spfit")
-  cf <- as.data.frame(r$coef)
-  r$coef <- data.frame(term = colnames(X), cf, rr = exp(cf$mean),
-                       stringsAsFactors = FALSE)
-  r$rr <- as.data.frame(r$rr)
-  r$tau <- data.frame(par = c("tau_e", "tau_phi"), as.data.frame(r$tau))
+                   level = level, nm = colnames(X)), "spfit")
   colnames(r$draws) <- colnames(X)
-  names(r$dic) <- c("dic", "pd", "dbar")
   r
 }
 

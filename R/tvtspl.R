@@ -76,7 +76,8 @@ tvtspl <- function(n, frac = c(0.5, 0.25, 0.25), strata = NULL, seed = 1) {
   n <- .cknum(n, "n", fn, min = 3, whole = TRUE)
   frac <- .cknum(frac, "frac", fn, scalar = FALSE, min = 0)
   if (length(frac) != 3L || frac[1L] <= 0) {
-    .ckstop(fn, "`frac` must be three shares, the first positive")
+    .ckstop(fn, paste("`frac` must be three shares, the first positive,",
+                      "none negative"))
   }
   seed <- .cknum(seed, "seed", fn, min = 0, max = 2147483647, whole = TRUE)
   if (!is.null(strata)) {
@@ -87,12 +88,9 @@ tvtspl <- function(n, frac = c(0.5, 0.25, 0.25), strata = NULL, seed = 1) {
     strata <- as.numeric(factor(strata))
   }
   r <- .sv(fn, list(n = n, frac = frac, strata = strata, seed = seed), fn)
-  lv <- c("train", "eval", "test")
-  set <- factor(lv[r$set], levels = lv)
-  o <- list(set = set, idx = split(seq_len(n), set),
-            count = stats::setNames(r$count, lv), frac = frac / sum(frac))
-  class(o) <- "tvtspl"
-  o
+  r$set <- factor(r$set, levels = c("train", "eval", "test"))
+  class(r) <- "tvtspl"
+  r
 }
 
 #' @rdname tvtspl

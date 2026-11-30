@@ -56,8 +56,23 @@ bool k_tvtspl(const Node &a, Node &out, std::string &err) {
       cnt[static_cast<std::size_t>(k - 1)] += 1;
     }
   }
-  out.add("set", ivec(set));
-  out.add("count", ivec(cnt));
+  // as R gives them: the set of each row by name, the rows of each set
+  // (1-based), the counts by set and the shares scaled to sum 1
+  static const char *const lv[] = {"train", "eval", "test"};
+  std::vector<std::string> sn;
+  std::vector<std::vector<double>> ix(3);
+  for (int i = 0; i < n; ++i) {
+    const int k = static_cast<int>(set[static_cast<std::size_t>(i)]) - 1;
+    sn.push_back(lv[k]);
+    ix[static_cast<std::size_t>(k)].push_back(i + 1);
+  }
+  Node idx = list(), cn = ivec(cnt);
+  for (int k = 0; k < 3; ++k) idx.add(lv[k], ivec(ix[static_cast<std::size_t>(k)]));
+  cn.nm = {lv[0], lv[1], lv[2]};
+  out.add("set", strs(sn));
+  out.add("idx", std::move(idx));
+  out.add("count", std::move(cn));
+  out.add("frac", vec(f));
   return true;
 }
 
