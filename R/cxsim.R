@@ -12,6 +12,7 @@
 #' treatment and the count (by `conf` on the logit and on the log mean):
 #' ignorability given the observed covariates then fails.
 #'
+#' @section Setting and notation:
 #' Person-year \eqn{i} falls in cluster \eqn{c(i)}, drawn uniformly from
 #' the `ncl`, with intercept \eqn{u_c \sim N(0, \sigma^2)}{u_c ~ N(0,
 #' sigma^2)}, \eqn{\sigma}{sigma} = `sdcl`; its age group is 18 to 24, 25 to 49
@@ -45,6 +46,17 @@
 #' \eqn{R - 1}) and \eqn{\mathrm{rmse} = \sqrt{R^{-1} \sum_r
 #' (\hat\beta_r - \beta)^2}}{rmse = sqrt(mean((b_r - beta)^2))}.
 #'
+#' @section Algorithm:
+#' For \eqn{r = 1, \dots, R}{r = 1, ..., R} (`reps`): draw a table as
+#' above (the draws of the section Random draws), fit the three
+#' estimators, record \eqn{\hat\beta_r}{b_r} and whether the interval
+#' holds \eqn{\beta}{beta}; a replicate whose fit fails is skipped and
+#' counted. Then the summaries above over the fitted replicates. Cost
+#' \eqn{R}{R} times three fits of [cntmix()] (the matched one on the
+#' smaller frame). The Monte Carlo standard error of `bias` is about `sd /
+#' sqrt(R)` and of `cover` about `sqrt(cover (1 - cover) / R)`.
+#'
+#' @section Assumptions:
 #' The results hold for this model only. They show how the estimators
 #' behave when the model is true (or, with `conf`, wrong in one known
 #' way); they do not show that the model fits a real table.
