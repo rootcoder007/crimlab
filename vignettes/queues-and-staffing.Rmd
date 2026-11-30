@@ -280,3 +280,60 @@ h <- hypq(lam = c(0.6, 0.4, 0.5, 0.3), pref = pref, mu = 1)
 h
 plot(h)
 ```
+
+## When calls are not exponential
+
+Erlang C and A, and every staffing rule above, assume exponential call
+lengths and patience. Real call lengths are usually more variable (a few
+long incidents) or less (scripted calls). `qdes()` simulates the queue
+with any of eight laws for service and patience and gives every measure
+with a confidence interval over independent replications.
+
+First, the same mean with different variability. With one server the
+Pollaczek-Khinchine line is exact, and the simulation sits on it:
+
+```{r qdesv}
+v <- qdesv(lbar = 0.8, ra = 0, mu = 1, s = 1, cyc = 500, plen = 500,
+           nrec = 50, nrep = 10, cv2 = c(0, 0.5, 1, 2, 4))
+v
+plot(v)
+```
+
+At the same mean, calls with squared coefficient of variation 4 wait
+2.5 times as long as exponential ones. A planner who staffs by Erlang C
+assumes 1.
+
+Second, a day. Staff by the SIPP rule (Erlang C per hour), then check
+that staffing when call lengths are lognormal with `cv2 = 2`:
+
+```{r erlsim}
+e <- erlcyc(lbar = 40, ra = 0.6, mu = 2, tgt = 0.2, rules = "savg",
+            nrec = 96, nint = 48, eval = "sim",
+            svc = list(d = "lnorm", cv2 = 2), nrep = 10)
+e$tab[, c("rule", "avg", "pmax")]
+e$sim[, c("rule", "pd", "pdlo", "pdhi", "wq", "wqlo", "wqhi")]
+```
+
+`tab` is the exponential model's verdict; `sim` is what the staffing
+does with the variable calls. If they differ, let the iterative staffing
+algorithm choose the staffing for the real law:
+
+```{r isasim}
+s <- erlisa(lbar = 40, ra = 0.6, mu = 2, tgt = 0.2, nrec = 96, nint = 48,
+            eval = "sim", svc = list(d = "lnorm", cv2 = 2), nrep = 10)
+c(iterations = s$it, staffhours = s$shrs, mean = s$avg, lo = s$avglo,
+  hi = s$avghi)
+plot(s)
+```
+
+The delay probability now holds near the target over the whole day, with
+its band from the replications. With exponential laws the simulated
+algorithm and the exact one agree within that band, which the package
+tests check; `qdes()` with `rel = "pre"` also draws the exact curve over
+the simulated one:
+
+```{r qdesplot}
+q <- qdes(lbar = 40, ra = 0.6, mu = 2, s = s$per$cp, nrec = 96,
+          rel = "pre", nrep = 10)
+plot(q, tgt = 0.2)
+```
