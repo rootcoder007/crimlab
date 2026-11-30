@@ -85,7 +85,7 @@ lemma fp_scale {τ w : ℝ} (ht : 0 < τ) (hw : 0 < w) (k : ℕ) :
   rw [fp, hl, ← mul_assoc, mul_div_cancel₀ _ hk.ne']
 
 /-- The term of .eftpm(): exp(lw + s log q − log s!) = e^lw q^s / s! for q > 0. -/
-lemma tm_eq (lw q : ℝ) (hq : 0 < q) (s : ℕ) :
+theorem tm_eq (lw q : ℝ) (hq : 0 < q) (s : ℕ) :
     exp (lw + s * log q - log s.factorial) = exp lw * (q ^ s / s.factorial) := by
   have hf : (0 : ℝ) < s.factorial := by exact_mod_cast s.factorial_pos
   rw [exp_sub, exp_add, exp_log hf, ← log_pow, exp_log (pow_pos hq s)]
