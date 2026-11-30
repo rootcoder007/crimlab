@@ -436,13 +436,18 @@ struct Fit {
 // Stone 1984, sec. 5.3; rpart's rule): for each other numeric column the
 // cut and direction that send the most weight of the node's rows the way
 // the primary split sends them, kept when that agreement beats the
-// majority rule; at most in.sur per node, best first.
+// majority rule; for a categorical column the two-way partition of its
+// levels of most agreement, each level to the side where the primary split
+// sends most of its weight (the agreement is a sum over the levels, so this
+// is the best of all partitions, the best cut of the levels ordered by the
+// share sent left); at most in.sur per node, best first.
 void surr(const CartIn &in, const Fit &f, CartOut &o) {
   const int nn = static_cast<int>(f.nd.size());
   std::vector<char> lf(static_cast<std::size_t>(in.n), 0);
   struct Sg {
     int j, dir;
     double c, a;
+    std::vector<int> lv;  // categorical: 1 left, 0 right, -1 not at the node
   };
   o.soff.assign(1, 0);
   for (int me = 0; me < nn; ++me) {
@@ -460,11 +465,35 @@ void surr(const CartIn &in, const Fit &f, CartOut &o) {
       const double base = std::fmax(wl, W - wl);
       std::vector<int> r(f.idx.begin() + z.lo, f.idx.begin() + z.hi);
       for (int j = 0; j < in.p; ++j) {
-        if (j == z.var || in.ncat[j] > 0) continue;
+        if (j == z.var) continue;
+        if (in.ncat[j] > 0) {
+          const int L = in.ncat[j];
+          std::vector<double> wL(static_cast<std::size_t>(L), 0.0), wt(wL);
+          for (int i : r) {
+            const int c = static_cast<int>(in.x[static_cast<std::int64_t>(j) * in.n + i]);
+            if (c < 0 || c >= L) continue;
+            wt[c] += in.w[i];
+            if (lf[i]) wL[c] += in.w[i];
+          }
+          Sg b = {j, 1, 0.0, 0.0, std::vector<int>(static_cast<std::size_t>(L), -1)};
+          double ag = 0.0;
+          bool two[2] = {false, false};
+          for (int c = 0; c < L; ++c) {
+            if (!(wt[c] > 0.0)) continue;
+            b.lv[c] = wL[c] > wt[c] - wL[c] ? 1 : 0;
+            two[b.lv[c]] = true;
+            ag += std::fmax(wL[c], wt[c] - wL[c]);
+          }
+          if (two[0] && two[1] && ag > base) {
+            b.a = ag / W;
+            sg.push_back(b);
+          }
+          continue;
+        }
         const double *xj = in.x + static_cast<std::int64_t>(j) * in.n;
         std::stable_sort(r.begin(), r.end(), [&](int u, int v) { return xj[u] < xj[v]; });
         double al = 0.0, best = base;  // al: the agreement of "x <= c goes left"
-        Sg b = {-1, 1, 0.0, 0.0};
+        Sg b = {-1, 1, 0.0, 0.0, {}};
         double wlo = 0.0, wll = 0.0;
         for (std::size_t q = 0; q + 1 < r.size(); ++q) {
           wlo += in.w[r[q]];
@@ -476,7 +505,7 @@ void surr(const CartIn &in, const Fit &f, CartOut &o) {
           if (al > best || a2 > best) {
             const bool d = al >= a2;
             best = d ? al : a2;
-            b = {j, d ? 1 : 0, xj[r[q]] + 0.5 * (xj[r[q + 1]] - xj[r[q]]), 0.0};
+            b = {j, d ? 1 : 0, xj[r[q]] + 0.5 * (xj[r[q + 1]] - xj[r[q]]), 0.0, {}};
           }
         }
         if (b.j >= 0) {
@@ -492,6 +521,8 @@ void surr(const CartIn &in, const Fit &f, CartOut &o) {
       o.sdir.push_back(e.dir);
       o.scut.push_back(e.c);
       o.sagr.push_back(e.a);
+      o.scat.push_back(e.lv.empty() ? -1 : static_cast<int>(o.scs.size()));
+      o.scs.insert(o.scs.end(), e.lv.begin(), e.lv.end());
     }
     o.soff.push_back(static_cast<int>(o.svar.size()));
     o.maj.push_back(wl >= W - wl ? 1 : 0);
@@ -633,7 +664,7 @@ void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,
 
 void cartruns(const double *x, int n, const int *ncat, int nn, const int *var, const double *cut, const int *cat,
               const int *cs, const int *rgt, const double *cmpl, double cp, const int *soff, const int *svar,
-              const double *scut, const int *sdir, const int *maj, int *node) {
+              const double *scut, const int *sdir, const int *maj, const int *scat, const int *scs, int *node) {
   for (int i = 0; i < n; ++i) {
     int at = 0;
     while (at < nn && var[at] >= 0 && cmpl[at] > cp) {
@@ -646,7 +677,14 @@ void cartruns(const double *x, int n, const int *ncat, int nn, const int *var, c
         for (int q = soff[at]; q < soff[at + 1]; ++q) {
           const double u = x[static_cast<std::int64_t>(svar[q]) * n + i];
           if (std::isnan(u)) continue;
-          l = (u <= scut[q]) == (sdir[q] == 1);
+          if (scat[q] >= 0) {
+            // a level the node did not hold, or not seen at all: the next surrogate
+            const int L = ncat[svar[q]], c = u >= 0.0 && u < L ? static_cast<int>(u) : -1;
+            if (c < 0 || scs[scat[q] + c] < 0) continue;
+            l = scs[scat[q] + c] == 1;
+          } else {
+            l = (u <= scut[q]) == (sdir[q] == 1);
+          }
           break;
         }
       }

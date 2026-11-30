@@ -137,10 +137,12 @@ struct CartOut {
   std::vector<double> cp, rel, xerr, xstd;
   std::vector<int> nsplit;
   // with sur > 0: the surrogate splits of node i at soff[i]..soff[i + 1)
-  // (numeric columns: x <= scut goes left when sdir is 1, x > scut when 0),
+  // (numeric columns, scat -1: x <= scut goes left when sdir is 1, x > scut
+  // when 0; categorical columns: level c goes as scs[scat[q] + c] says, 1
+  // left, 0 right, -1 a level the node did not hold: the next surrogate),
   // best agreement first (sagr: the share of the node's weight sent as the
   // primary split sends it); maj 1 when the left child holds at least half
-  std::vector<int> soff, svar, sdir, maj;
+  std::vector<int> soff, svar, sdir, maj, scat, scs;
   std::vector<double> scut, sagr;
 };
 int cart(const CartIn &in, CartOut &o);
@@ -148,7 +150,7 @@ int cart(const CartIn &in, CartOut &o);
 // by the first surrogate whose column is not missing, else the majority way
 void cartruns(const double *x, int n, const int *ncat, int nn, const int *var, const double *cut, const int *cat,
               const int *cs, const int *rgt, const double *cmpl, double cp, const int *soff, const int *svar,
-              const double *scut, const int *sdir, const int *maj, int *node);
+              const double *scut, const int *sdir, const int *maj, const int *scat, const int *scs, int *node);
 // The node each row of x (n rows) reaches in the subtree kept at
 // complexity cp (a node is split further while its cmpl > cp).
 void cartrun(const double *x, int n, const int *ncat, int nn, const int *var,

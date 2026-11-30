@@ -222,8 +222,11 @@
 #'   4294967295. The same seed and data give the same folds on every
 #'   platform.
 #' @param sur The most surrogate splits kept per split (0: none, the
-#'   default). With `sur > 0` each split keeps, among the other numeric
-#'   columns, the cuts that best mimic it (CART's surrogate splits), and
+#'   default). With `sur > 0` each split keeps, among the other columns,
+#'   the splits that best mimic it (CART's surrogate splits: a cut of a
+#'   numeric column, or the best two-way partition of a categorical
+#'   column's levels, each level to the side the split sends most of its
+#'   weight), when they agree more than the majority rule, and
 #'   rows with missing values (`NA`) are accepted by `predict()`, `newx`
 #'   and [lrprd()]: a row missing the split's column follows the first
 #'   surrogate whose column it has, else the majority of the node.
@@ -518,8 +521,8 @@ plot.cartr <- function(x, digits = 3L, ...) {
               cmpl = r$cmpl, yval = r$yval, n = r$n, wt = r$wt,
               risk = r$risk, gain = ifelse(sp, r$gain, 0)))
   if (!is.null(r$soff)) {
-    m[c("soff", "svar", "scut", "sdir", "sagr", "maj")] <-
-      r[c("soff", "svar", "scut", "sdir", "sagr", "maj")]
+    f <- c("soff", "svar", "scut", "sdir", "sagr", "maj", "scat", "scs")
+    m[f] <- r[f]
   }
   if (!a$reg) {
     pr <- sweep(r$cnt, 2L, a$prior / r$cnt[1L, ], `*`)
@@ -595,7 +598,8 @@ plot.cartr <- function(x, digits = 3L, ...) {
     .Call(C_clab_r_cartps, newx, m$ncat, m$var + 1L, m$cut, m$cat + 1L,
           m$cs, m$rgt + 1L, m$cmpl, cp,
           list(as.integer(m$soff), as.integer(m$svar), as.double(m$scut),
-               as.integer(m$sdir), as.integer(m$maj)))
+               as.integer(m$sdir), as.integer(m$maj), as.integer(m$scat),
+               as.integer(m$scs)))
   }
   if (type == "node") {
     return(m$id[at])

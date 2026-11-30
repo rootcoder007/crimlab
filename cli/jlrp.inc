@@ -107,7 +107,7 @@ struct Mdl {
   std::vector<int> ncat;
   std::vector<std::vector<std::string>> xlev;
   double cp = 0.0, f0 = 0.0, gamma = 0.0, rho = 0.0;
-  std::vector<int> var, cat, cs, rgt, lft, off, n, act, soff, svar, sdir, maj;
+  std::vector<int> var, cat, cs, rgt, lft, off, n, act, soff, svar, sdir, maj, scat, scs;
   std::vector<double> scut, f0k;  // f0k: the K starting values of a multinomial sgbst()
   std::vector<double> id, cut, cmpl, yval, wt, risk, gain, prob, val, coef, x, wts, est;
 };
@@ -194,6 +194,14 @@ inline bool cart(Ctx &c, const Val &m, Mdl &d) {
       CK(intn(c, m, "sdir", 0, 1, S, d.sdir));
     }
     CK(intn(c, m, "maj", 0, 1, nn, d.maj));
+    if (vlen(col(m, "scs")) > 0) CK(ints(c, m, "scs", -1, 1, d.scs));
+    if (S > 0) CK(intn(c, m, "scat", -1, im, S, d.scat));
+    for (std::size_t q = 0; q < S; ++q) {
+      const int L = d.ncat[sat<std::size_t>(d.svar[q])], a = d.scat[q];
+      if ((a >= 0) != (L > 0) || (a >= 0 && sat<std::size_t>(a) + sat<std::size_t>(L) > d.scs.size())) {
+        return c.fail("`mdl$scat` must place a block of levels per categorical surrogate.");
+      }
+    }
   }
   if (d.K) CK(mat(c, m, "prob", sat<int>(nn), d.K, d.prob));
   return nodes(c, d, {0, sat<int>(nn)}, true);
@@ -478,7 +486,7 @@ bool lrprd(Ctx &c, Val &out) {
       } else {
         lrx::cartruns(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
                       d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, d.soff.data(), d.svar.data(), d.scut.data(),
-                      d.sdir.data(), d.maj.data(), at.data());
+                      d.sdir.data(), d.maj.data(), d.scat.data(), d.scs.data(), at.data());
       }
       for (std::size_t i = 0; i < N; ++i) {
         f[i] = tk == 2 ? d.id[sat<std::size_t>(at[i])] : d.yval[sat<std::size_t>(at[i])];
