@@ -136,7 +136,11 @@ detcrv <- function(same, diff) {
     hx <- c(hx, x[i])
     hy <- c(hy, y[i])
   }
-  data.frame(pfa = hx, pmiss = hy)
+  # the chain ends with the vertical edge up from (1, 0) when the lowest
+  # scores are same source: that end is not on the lower hull
+  k <- length(hx)
+  while (k >= 2L && hx[k] == hx[k - 1L]) k <- k - 1L
+  data.frame(pfa = hx[seq_len(k)], pmiss = hy[seq_len(k)])
 }
 
 #' The EER where the hull crosses pmiss = pfa.

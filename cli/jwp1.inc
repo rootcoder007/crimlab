@@ -125,6 +125,12 @@ bool detcrv(Ctx &c, Val &out) {
     hx.push_back(pf[i]);
     hy.push_back(pm[i]);
   }
+  // the chain ends with the vertical edge up from (1, 0) when the lowest
+  // scores are same source: that end is not on the lower hull
+  while (hx.size() >= 2 && hx[hx.size() - 1] == hx[hx.size() - 2]) {
+    hx.pop_back();
+    hy.pop_back();
+  }
   double eer = hx.back();
   for (std::size_t k = 0; k < hx.size(); ++k) {
     const double dk = hy[k] - hx[k];
