@@ -1,6 +1,6 @@
 # The random-intercept logistic regression (mlvlgt()), checked against
-# lme4::glmer() (values kept here as numbers, and the package itself when
-# installed), the exact marginal likelihood by stats::integrate(), and
+# glmer() of lme4 (values kept here as numbers, and in ref/mlvlgt.txt),
+# the exact marginal likelihood by stats::integrate(), and
 # numerical derivatives.
 
 # the worked example: 30 groups of 40, intercept -0.5, slope 0.8, sigma 0.6

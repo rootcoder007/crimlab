@@ -331,3 +331,11 @@ mlvlgt,q1/est,equal,1e-4,test-mlvlgt.R
 mlvlgt,q1/ll,equal,1e-6,test-mlvlgt.R
 xchk,inp,equal,1e-12,test-xchk.R
 xchk,irr,equal,1e-4,test-xchk.R
+ebwt,inp,equal,1e-12,test-ebwt.R
+ebwt,w,equal,1e-10,test-ebwt.R
+erlq,wq,equal,1e-10,test-erlq.R
+erlq,lq,equal,1e-10,test-erlq.R
+erlq,sl,equal,1e-10,test-erlq.R
+fcacc,inp,equal,1e-12,test-fcacc.R
+fcacc,acc,equal,1e-12,test-fcacc.R
+fcroll,snaive,exact,0,test-fcroll.R

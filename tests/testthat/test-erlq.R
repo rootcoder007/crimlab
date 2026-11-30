@@ -27,13 +27,13 @@ test_that("10 Erlangs on 12 servers: B by the series, C from B", {
 })
 
 test_that("the queueing package agrees on M/M/c", {
-  skip_if_not_installed("queueing")
-  m <- queueing::QueueingModel(queueing::NewInput.MMC(lambda = 7, mu = 1.5,
-                                                      c = 6))
+  # Wq(), Lq() and FWq(0.5) of queueing's M/M/c model, stored in
+  # ref/erlq.txt by dev/ref/erlq.R
+  m <- refget("erlq")
   r <- erlq(7, 1.5, 6, t = 0.5)$tab
-  expect_equal(r$wq, queueing::Wq(m), tolerance = 1e-10)
-  expect_equal(r$lq, queueing::Lq(m), tolerance = 1e-10)
-  expect_equal(r$sl, m$FWq(0.5), tolerance = 1e-10)
+  expect_equal(r$wq, m$wq, tolerance = 1e-10)
+  expect_equal(r$lq, m$lq, tolerance = 1e-10)
+  expect_equal(r$sl, m$sl, tolerance = 1e-10)
 })
 
 test_that("large numbers of servers stay finite", {

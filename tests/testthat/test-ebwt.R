@@ -46,14 +46,14 @@ test_that("the effect on the treated equals cbatt(est = \"ebal\")", {
   expect_equal(e$att, cb, tolerance = 1e-6)
   expect_equal(e$att, mean(y[d == 1]) - sum(e$w[d == 0] * y[d == 0]) / sum(d),
                tolerance = 1e-12)
-  skip_if_not_installed("ebal")
   # ebal stops by default when the means are within 1 of each other
   # (constraint.tolerance = 1): here 6.5e-5 apart; ebwt() balances them to
-  # 1e-13, so ask ebal for the same
-  eb <- ebal::ebalance(Treatment = d, X = x, print.level = -1,
-                       constraint.tolerance = 1e-10)
-  expect_equal(e$w[d == 0] / sum(e$w[d == 0]), eb$w / sum(eb$w),
-               tolerance = 1e-10)
+  # 1e-13, so ebalance() of ebal was asked for the same (1e-10); its
+  # weights stored in ref/ebwt.txt by dev/ref/ebwt.R
+  eb <- refget("ebwt")
+  expect_equal(c(sum(x), sum(d)), eb$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(e$w[d == 0] / sum(e$w[d == 0]), eb$w, tolerance = 1e-10)
 })
 
 test_that("refusals", {
