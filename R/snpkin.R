@@ -55,7 +55,7 @@
 #'   per individual and one column per SNP, values 0, 1, 2 or `NA`; at
 #'   least two rows.
 #' @param method `"wg"` (Weir-Goudet allele matching) or `"king"`
-#'   (KING-robust).
+#'   (KING-robust). Default `"wg"`.
 #' @return A list: `kin`, the \eqn{n \times n}{n by n} matrix of estimates
 #'   (row names of `g` as dimnames); `pairs`, a data frame with one row per
 #'   pair \eqn{j < j'}{j < j'}: `id1`, `id2`, `kin`, `nsnp` (SNPs typed in

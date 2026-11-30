@@ -9,17 +9,18 @@
 #' @param x The predictors: a numeric matrix (or data frame of numeric
 #'   columns), no missing values.
 #' @param y The classes: a factor, text, logical or numeric values.
-#' @param kernel `"radial"`, `"linear"`, `"polynomial"` or `"sigmoid"`.
+#' @param kernel `"radial"`, `"linear"`, `"polynomial"` or `"sigmoid"`
+#'   (default `"radial"`).
 #' @inheritParams svmfit
 #' @param gamma,coef0,degree The kernel's parameters: `gamma` `NULL` for
 #'   \eqn{1/p}, `coef0` a number, `degree` a whole number from 1.
-#' @param eps The tolerance of the optimality conditions.
-#' @param maxit The most iterations of each machine.
+#' @param eps The tolerance of the optimality conditions (default 0.001).
+#' @param maxit The most iterations of each machine (default 1e5).
 #' @param newx `NULL`, or rows to forecast.
 #' @param object A `svmkr` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
 #' @param type For `predict()`: `"class"` or `"dec"` (the decision values,
-#'   one column per pair).
+#'   one column per pair). Default `"class"`.
 #' @param ... Ignored.
 #' @section Kernels and estimator:
 #' \eqn{K(u, v)} is \eqn{u^\top v}{u'v} (linear), \eqn{(\gamma u^\top v +

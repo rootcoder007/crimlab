@@ -97,10 +97,10 @@
 #' @param opt `NULL` or the names of the optional covariates (numbers), at
 #'   most ten.
 #' @param level The level of the intervals and of significance: one
-#'   number strictly between 0 and 1.
-#' @param null `"perm"` or `"boot"`.
+#'   number strictly between 0 and 1 (default 0.95).
+#' @param null `"perm"` or `"boot"` (default `"perm"`).
 #' @param nsim The data sets under the null: a whole number from 1 to
-#'   100000.
+#'   100000 (default 500).
 #' @return An object of class `specrv`, a list: `spec`, one row per
 #'   specification (`outcome`, `ctrl`, the optional covariates in it or
 #'   `"none"`, `est`, `se`, `stat`, `p`, `lo`, `hi`, `sig`); `test`, one

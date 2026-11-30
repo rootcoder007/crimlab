@@ -30,9 +30,9 @@
 #' @param x The counts: numbers from 0, `NA` for a missing count.
 #' @param freq The counts per year: one whole number from 1 (52 for weeks).
 #' @param b The number of past years: one whole number from 0.
-#' @param w The half-width of the window: one whole number from 0.
+#' @param w The half-width of the window: one whole number from 0 (default 6).
 #' @param acty `TRUE` to use the `w` counts just before `t`.
-#' @param alpha The level: one number strictly between 0 and 1.
+#' @param alpha The level: one number strictly between 0 and 1 (default 0.05).
 #' @param at `NULL` for every time from `b freq + w + 1` on, or the times
 #'   to evaluate (from 1).
 #' @return A data frame with one row per time: `t`, `ub` (the upper bound)
@@ -97,7 +97,7 @@ bayout <- function(
 #' @param w `NULL` for a weight of 1 per source, or one weight from 0 per
 #'   source.
 #' @param lonlat `TRUE` when the receptors and sources are longitude and
-#'   latitude in degrees.
+#'   latitude in degrees (default `FALSE`).
 #' @return A data frame with one row per receptor: `count`, `wsum` and
 #'   `near`.
 #' @references Nuckols, J. R., Ward, M. H. and Jarup, L. (2004). Using
@@ -163,7 +163,7 @@ kerexp <- function(x, y = NULL, src, h, w = NULL, kern = "gaussian") {
 #'   `n x n` matrix of weights from 0 (its non-zero entries off the
 #'   diagonal).
 #' @param rho The spatial parameter: one number from 0 to 1.
-#' @param tau The precision: one positive number.
+#' @param tau The precision: one positive number (default 1).
 #' @return The `n x n` precision matrix.
 #' @references Leroux, B. G., Lei, X. and Breslow, N. (2000). Estimation of
 #'   disease rates in small areas: a new mixed model for spatial
@@ -202,9 +202,9 @@ lerprc <- function(w, rho, tau = 1) {
 #'
 #' @inheritParams lerprc
 #' @param phi The share of the variance that is structured: one number from
-#'   0 to 1.
+#'   0 to 1 (default 0.5).
 #' @param tol The relative eigenvalue tolerance: one number strictly
-#'   between 0 and 1.
+#'   between 0 and 1 (default 1e-10).
 #' @return A list: `scale`, `ginv` and `cov`.
 #' @references Riebler, A., Sorbye, S. H., Simpson, D. and Rue, H. (2016).
 #'   An intuitive Bayesian spatial model for disease mapping that accounts
@@ -263,8 +263,8 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #' @param family `"poisson"`, `"negbin"` or `"zip"`.
 #' @param z For `"zip"`: `NULL`, or the covariates of the zero part, as `x`.
 #' @param tol The convergence tolerance of `theta` and of the zero-inflated
-#'   log-likelihood: one number strictly between 0 and 1.
-#' @param maxit The rounds: one whole number from 1.
+#'   log-likelihood: one number strictly between 0 and 1 (default 1e-12).
+#' @param maxit The rounds: one whole number from 1 (default 500).
 #' @return A list of class `ecolrg`: `coef` (the intercept first), `theta`
 #'   (negative binomial), `zcoef` (zero-inflated), `fitted` (the means of
 #'   the count part) and `loglik`.
@@ -342,7 +342,7 @@ print.ecolrg <- function(x, ...) {
 #' @param d The hop distances: a matrix of whole numbers from 0, `-1` for
 #'   an unreachable pair.
 #' @param b The bias table, indexed by distance from 0.
-#' @param ub The bias of an unreachable pair: one number.
+#' @param ub The bias of an unreachable pair: one number (default -10).
 #' @return A list: `bias` (a matrix the shape of `d`) and `ub`.
 #' @references Ying, C., Cai, T., Luo, S., Zheng, S., Ke, G., He, D.,
 #'   Shen, Y. and Liu, T.-Y. (2021). Do transformers really perform badly
@@ -388,7 +388,8 @@ spbias <- function(d, b, ub = -10) {
 #' @param pop `NULL` for 1000 per patch, or the populations (positive, at
 #'   least `i0`).
 #' @param beta,gamma The transmission and recovery rates: numbers from 0.
-#' @param kappa The share of the pressure from neighbours: from 0 to 1.
+#' @param kappa The share of the pressure from neighbours: from 0 to 1
+#'   (default 0.1).
 #' @param tmax,dt The horizon and the step: positive; at most 1e6 steps.
 #' @return A list of class `spsir`: `attack` (the final attack rate, `sum
 #'   R / sum N`), `r0` (`beta / gamma`), `t` (the times) and `S`, `I`, `R`
@@ -485,9 +486,9 @@ print.spsir <- function(x, ...) {
 #' @param reg The area of each subject: whole numbers from 1 to the number
 #'   of areas of `w`.
 #' @inheritParams lerprc
-#' @param tau The precision of the area effects: one number from 0.
+#' @param tau The precision of the area effects: one number from 0 (default 1).
 #' @param tol The convergence tolerance: one number strictly between 0 and
-#'   1.
+#'   1 (default 1e-10).
 #' @return For `sfrail()`, a list of class `sfrail`: `pll` (the penalised
 #'   log-likelihood), `shape`, `coef`, `frail`, `se`, `iter`, `tau`. For
 #'   `sfcure()`, of class `sfcure`: `pll`, `shape`, `lscale`, `coef`,
@@ -618,7 +619,7 @@ summary.sfcure <- function(object, ...) {
 #'   is refused.
 #' @param method `"moran"`, `"aic"`, `"press"` or `"r2"`.
 #' @param cand `"positive"`, `"negative"` or `"all"`.
-#' @param tol The stopping tolerance: one positive number.
+#' @param tol The stopping tolerance: one positive number (default 0.1).
 #' @param maxv `NULL`, or the largest number of vectors.
 #' @return A list of class `evfilt`: `sel` (the selected eigenvectors in
 #'   the order they were added, numbered by decreasing eigenvalue), `coef`

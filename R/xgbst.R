@@ -14,13 +14,13 @@
 #'   counts (`"poisson"`) or classes (`"multinom"`: a factor, text or
 #'   values).
 #' @param fam The loss: `"gaussian"`, `"binomial"`, `"poisson"` or
-#'   `"multinom"`.
-#' @param ntree The rounds of boosting.
-#' @param eta The shrinkage of each tree: in (0, 1].
-#' @param depth The largest depth of a tree: from 1 to 20.
+#'   `"multinom"` (default `"gaussian"`).
+#' @param ntree The rounds of boosting (default 100).
+#' @param eta The shrinkage of each tree: in (0, 1] (default 0.3).
+#' @param depth The largest depth of a tree: from 1 to 20 (default 6).
 #' @param lambda,alpha The L2 and L1 penalties on the leaf values: from 0.
 #' @param gamma The least gain of a split (the cost of a leaf): from 0.
-#' @param minchild The least sum of hessians in a child: from 0.
+#' @param minchild The least sum of hessians in a child: from 0 (default 1).
 #' @param subsample,colsample The shares of rows (drawn without
 #'   replacement for each tree) and of columns (for each tree): in (0, 1].
 #' @param newx `NULL`, or rows to forecast, with the columns of `x`, for
@@ -28,10 +28,11 @@
 #' @param seed The seed of the subsamples: the core's generator draws them
 #'   as R's `sample.int()` draws after `set.seed(seed)`, so R, the command
 #'   line and Python give the same trees (R's own stream is not touched).
+#'   Default 1.
 #' @param object A `xgbst` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
 #' @param type For `predict()`: `"response"` (means, probabilities;
-#'   for classes a matrix) or `"link"`.
+#'   for classes a matrix) or `"link"` (default `"response"`).
 #' @inheritParams cnfprd
 #' @param main Title of the plot.
 #' @param ... Not used by `xgbst()`.

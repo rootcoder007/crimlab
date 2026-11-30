@@ -71,18 +71,20 @@
 #'   returning one finite number per row, or the names of learners of
 #'   [suplrn()] (`"glm"`, `"lasso"`, `"ridge"`, `"enet"`, `"forest"`).
 #' @param y The outcome at the rows of `x`: one finite number per row.
-#' @param nrep The shuffles of each column: one whole number from 1.
+#' @param nrep The shuffles of each column: one whole number from 1
+#'   (default 10).
 #' @param loss `"se"`, the squared error (the Brier score for a 0/1
 #'   outcome), `"ae"`, the absolute error, or `"ce"`, the classification
-#'   error at 1/2 (a 0/1 `y`).
+#'   error at 1/2 (a 0/1 `y`). Default `"se"`.
 #' @param by `NULL`, or a group for each row of `x` (labels, no missing
 #'   values; `by = y` for the importance within each outcome class).
 #' @param ratio `FALSE` for the increase of the loss, the loss after
 #'   shuffling less the loss before; `TRUE` for their ratio.
-#' @param seed The seed of the shuffles: one number, at least 0.
+#' @param seed The seed of the shuffles: one number, at least 0 (default 1).
 #' @param lctl The settings of the learners named in `f`: a list named by
 #'   arguments of [suplrn()] (`fam`, `nfold`, `fold`, `disc`, `alpha`,
-#'   `nlam`, `nfin`, `ntree`, `mtry`, `seed`); empty for a function.
+#'   `nlam`, `nfin`, `ntree`, `mtry`, `seed`); empty for a function
+#'   (default `list()`).
 #' @return An object of class `xpimp`, a list: `imp`, a data frame with
 #'   one row per column of `x` (`term`, `imp` the mean increase or ratio,
 #'   `sd` its standard deviation over the shuffles); `base`, the loss
@@ -216,11 +218,12 @@ print.xpimp <- function(x, ...) {
 #' @param y The outcome at the rows of `x`, needed only to fit the learners
 #'   named in `f`.
 #' @param grid The number of grid points, one whole number from 2, or the
-#'   values of the grid (at least two).
+#'   values of the grid (at least two). Default 20.
 #' @param gtype `"even"` for points evenly spaced over the column's range,
-#'   `"quant"` for its quantiles.
+#'   `"quant"` for its quantiles (default `"even"`).
 #' @param scale `"resp"`, the predictions as they are, or `"clogit"`,
-#'   probabilities of one of two classes on the centred logit scale.
+#'   probabilities of one of two classes on the centred logit scale
+#'   (default `"resp"`).
 #' @return An object of class `xppdp`, a list: `pd`, a data frame with the
 #'   grid (`grid`) and the partial dependence there (`pd`); `term`, the
 #'   input's name; `n`, the rows averaged; and `scale`.
@@ -518,8 +521,9 @@ print.xpale <- function(x, ...) {
 #'   to).
 #' @param newx The rows to explain: a numeric matrix with the columns of
 #'   `x` (by default its first row).
-#' @param nsamp The samples of each value: one whole number from 1.
-#' @param seed The seed of the draws: one number, at least 0.
+#' @param nsamp The samples of each value: one whole number from 1
+#'   (default 200).
+#' @param seed The seed of the draws: one number, at least 0 (default 1).
 #' @return An object of class `xpshap`, a list: `phi` and `se`, the values
 #'   and their standard errors (one row per row of `newx`, one column per
 #'   input); `pred`, the prediction at each row of `newx`; `base`, the mean

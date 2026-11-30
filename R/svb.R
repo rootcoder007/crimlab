@@ -26,8 +26,8 @@
 #'   must be at most 67108864 (2^26).
 #' @param burn The sweeps discarded first; `burn` plus `nsamp` must be at
 #'   most 2147483647.
-#' @param polarity The column of the stimulus placed on the left.
-#' @param seed The seed of the random draws.
+#' @param polarity The column of the stimulus placed on the left (default 1).
+#' @param seed The seed of the random draws (default 42).
 #' @details
 #' \strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n}, stimuli
 #' \eqn{j = 1, \dots, J}{j = 1, ..., J}, placements \eqn{z_{ij}} (`Z`,
@@ -210,10 +210,10 @@ bunfld <- function(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42) {
 #'
 #' @inheritParams optcls
 #' @inheritParams bamscl
-#' @param bvar The prior variance \eqn{v} of the vote parameters.
+#' @param bvar The prior variance \eqn{v} of the vote parameters (default 25).
 #' @param start `NULL`, or starting ideal points.
 #' @param seed The Philox key, a whole number from 0.
-#' @param chains Whether to return the draws as well.
+#' @param chains Whether to return the draws as well (default `TRUE`).
 #' @details
 #' \strong{Notation.} Legislators \eqn{i = 1, \dots, n}{i = 1, ..., n}, votes
 #' \eqn{j = 1, \dots, m}{j = 1, ..., m}, \eqn{y_{ij} \in \{0, 1\}}{y_ij in
@@ -291,13 +291,13 @@ cjrirt <- function(votes, ndim = 1, nsamp = 1000, burn = 200, bvar = 25,
 #' @inheritParams bamscl
 #' @inheritParams optcls
 #' @param burn The sweeps discarded first; `burn` plus `nsamp` times
-#'   `thin` must be at most 2147483647.
-#' @param thin Keep every `thin`-th sweep after `burn`.
-#' @param lop The smallest minority share of a kept roll call.
-#' @param minvotes The fewest kept roll calls of a kept legislator.
+#'   `thin` must be at most 2147483647 (default 100).
+#' @param thin Keep every `thin`-th sweep after `burn` (default 1).
+#' @param lop The smallest minority share of a kept roll call (default 0.025).
+#' @param minvotes The fewest kept roll calls of a kept legislator (default 20).
 #' @param polarity The row of the legislator placed on the positive side
-#'   of each dimension (recycled).
-#' @param fixalpha Whether to fix \eqn{\alpha = 1}{alpha = 1}.
+#'   of each dimension (recycled). Default 1.
+#' @param fixalpha Whether to fix \eqn{\alpha = 1}{alpha = 1} (default `FALSE`).
 #' @details
 #' \strong{Notation.} Legislators \eqn{i}, roll calls \eqn{j}, yea and nay
 #' outcome locations \eqn{y_j}, \eqn{n_j}, ideal points \eqn{x_i}; the
@@ -458,8 +458,8 @@ ordirt <- function(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #' @param period The period (term) of each vote, one per column.
 #' @inheritParams anomin
 #' @inheritParams bamscl
-#' @param thin Keep every `thin`-th sweep.
-#' @param tau2 The evolution variance (its start when estimated).
+#' @param thin Keep every `thin`-th sweep (default 1).
+#' @param tau2 The evolution variance (its start when estimated). Default 1.
 #' @param c0,d0 The inverse-gamma prior of \eqn{\tau^2}{tau^2}, held at `tau2`
 #'   unless both are positive.
 #' @param e0,E0 The prior mean and variance of the first ideal point.
