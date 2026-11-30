@@ -136,7 +136,7 @@ hitscr <- function(s, home) {
 #'   one row per cell.
 #' @param rad With `cell`: the distance within which features count, or the
 #'   kernel bandwidth: one positive number.
-#' @param kind With `cell`: `"prox"`, `"dens"` or `"kde"`.
+#' @param kind With `cell`: `"prox"`, `"dens"` or `"kde"` (default `"prox"`).
 #' @inheritParams cntreg
 #' @return A list: `coef`, a data frame with one row per term (`term`, `est`
 #'   the coefficient, `se`, `z`, `p`, `rrv` the relative risk value

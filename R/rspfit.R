@@ -51,7 +51,7 @@
 #'   numeric columns), no missing values, no constant column. For
 #'   `print()` and `plot()`, an `rspfit` object.
 #' @inheritParams adlas
-#' @param deg The degree: 1 (piecewise linear) or 3 (cubic).
+#' @param deg The degree: 1 (piecewise linear) or 3 (cubic). Default 1.
 #' @param k The number of knots of each column at its quantiles, from 0
 #'   (a global polynomial), when `knots` is `NULL` (default 3).
 #' @param knots `NULL`, or a list of one vector of knots per column (a

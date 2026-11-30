@@ -145,9 +145,9 @@
 #' @param off `NULL` or the group of the officers of each row: labels, two
 #'   groups at least.
 #' @param rank `"pair"` or `"joint"`: the rank-order test by pairs of officer
-#'   groups or for all of them at once.
+#'   groups or for all of them at once (default `"pair"`).
 #' @param fit `"ml"` or `"bayes"`: the threshold model by maximum likelihood
-#'   or by Bayesian inference.
+#'   or by Bayesian inference (default `"ml"`).
 #' @param chains The chains of the Bayesian fit: one whole number from 2
 #'   (default 4).
 #' @param iter The steps of each chain, half of them warm-up: one whole
