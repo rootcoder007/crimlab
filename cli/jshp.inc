@@ -360,7 +360,7 @@ bool fmreg(Ctx &c, Val &out) {
   put(out, "angle", vnum(e[0]));
   put(out, "scale", vnum(e[1]));
   put(out, "shift", nvec(2, sn, e + 2));
-  put(out, "peak", vnum(e[4]));
+  put(out, "qual", vnum(e[4]));
   put(out, "lpeak", vnum(e[5]));
   put(out, "res", nvec(2, rn, rv));
   put(out, "aligned", vmat(bw, n, n));

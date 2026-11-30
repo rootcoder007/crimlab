@@ -876,34 +876,72 @@ int clab_fmreg(const double *a, const double *b, int n, int na, int nr, double *
   if (u > na / 2.0) u -= na;
   if (v > nr / 2.0) v -= nr;
   const double th = -u * 180.0 / na, sc = std::exp(v * std::log(n / 2 - 1.0) / nr);
-  const std::vector<double> bv(b, b + N), wa = wnd(a, n);
+  // Translation: b warped back (bilinear, only where its source lies in
+  // b's frame), both images centred and multiplied by the same window on
+  // their common support, cross-correlated; the angle (theta or theta +
+  // 180) with the higher normalised peak is kept.
+  const std::vector<double> bv(b, b + N);
   const double h = n / 2.0, pi = 3.14159265358979323846;
   double best = -HUGE_VAL;
-  std::vector<double> wb(N), ss(N);
+  std::vector<double> wb(N), M(N), ar(N), ai(N), br(N), bi(N);
   for (int f = 0; f < 2; ++f) {
     const double t = (th + 180.0 * f) * pi / 180;
     const double ct = sc * std::cos(t), st = sc * std::sin(t);
+    double sw = 0, sa = 0, sb = 0;
     for (int c = 0; c < n; ++c) {
       for (int r = 0; r < n; ++r) {  // x = column, y = row; (x', y') = T (x, y)
-        const double x = c - h, y = r - h;
-        wb[r + static_cast<std::size_t>(n) * c] = bil(bv, n, st * x + ct * y + h, ct * x - st * y + h, mb);
+        const double x = c - h, y = r - h, rr = st * x + ct * y + h, cc = ct * x - st * y + h;
+        const std::size_t k = r + static_cast<std::size_t>(n) * c;
+        const bool in = rr >= 0 && rr <= n - 1 && cc >= 0 && cc <= n - 1;
+        wb[k] = in ? bil(bv, n, rr, cc, 0) : 0;
+        M[k] = in ? hann(r, n) * hann(c, n) : 0;
+        sw += M[k];
+        sa += M[k] * a[k];
+        sb += M[k] * wb[k];
       }
     }
-    const std::vector<double> ww = wnd(wb.data(), n);
-    double q[3];
-    if (clab_phcorr(wa.data(), ww.data(), n, n, 1, ss.data(), q) != CLAB_OK) return CLAB_EDOM;
-    if (q[0] > best) {
-      best = q[0];
+    if (!(sw > 0)) continue;
+    double qa = 0, qb = 0;
+    for (std::size_t k = 0; k < N; ++k) {
+      ar[k] = (a[k] - sa / sw) * M[k];
+      br[k] = (wb[k] - sb / sw) * M[k];
+      ai[k] = bi[k] = 0;
+      qa += ar[k] * ar[k];
+      qb += br[k] * br[k];
+    }
+    if (!(qa > 0) || !(qb > 0)) continue;
+    fft2(ar, ai, n, n, 0);
+    fft2(br, bi, n, n, 0);
+    for (std::size_t k = 0; k < N; ++k) {  // A conj(B)
+      const double re = ar[k] * br[k] + ai[k] * bi[k], im = ai[k] * br[k] - ar[k] * bi[k];
+      ar[k] = re;
+      ai[k] = im;
+    }
+    fft2(ar, ai, n, n, 1);
+    std::size_t bk = 0;
+    for (std::size_t k = 1; k < N; ++k) {
+      if (ar[k] > ar[bk]) bk = k;
+    }
+    const double q = ar[bk] / static_cast<double>(N) / std::sqrt(qa * qb);
+    if (q > best) {
+      best = q;
+      const int pr = static_cast<int>(bk % n), pc = static_cast<int>(bk / n);
+      auto at = [&](int r, int c) { return ar[((r % n + n) % n) + static_cast<std::size_t>(n) * ((c % n + n) % n)]; };
+      double ey = pr + parab(at(pr - 1, pc), at(pr, pc), at(pr + 1, pc));
+      double ex = pc + parab(at(pr, pc - 1), at(pr, pc), at(pr, pc + 1));
+      if (ey > h) ey -= n;
+      if (ex > h) ex -= n;
       double ang = th + 180.0 * f;
       while (ang > 180) ang -= 360;
       while (ang <= -180) ang += 360;
       est[0] = ang;
-      est[2] = q[1] > h ? q[1] - n : q[1];
-      est[3] = q[2] > h ? q[2] - n : q[2];
-      est[4] = q[0];
+      est[2] = -(st * ex + ct * ey);  // t = -T e: the shift of b in its own frame
+      est[3] = -(ct * ex - st * ey);
+      est[4] = q;
       for (std::size_t k = 0; k < N; ++k) bw[k] = wb[k];
     }
   }
+  if (best == -HUGE_VAL) return CLAB_EDOM;
   est[1] = sc;
   est[5] = pk[0];
   return CLAB_OK;
