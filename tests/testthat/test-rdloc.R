@@ -57,7 +57,7 @@ fitref <- function(y, r, h, p, tt = NULL) {
   a <- solve(crossprod(z, w * x))
   b <- a %*% crossprod(z, w * y[k])
   e <- drop(y[k] - x %*% b)
-  v <- a %*% crossprod(z * (w * e)) %*% t(a) * sum(k) / (sum(k) - 1)
+  v <- a %*% crossprod(z * (w * e)) %*% t(a) * sum(k) / (sum(k) - ncol(x))
   c(b[2], sqrt(v[2, 2]))
 }
 
@@ -90,9 +90,48 @@ test_that("rdloc: the IK bandwidth, the two fits and their errors", {
   g <- rdloc(d, "y2", "r", trt = "t", bw = "user", h = 0.4,
              ci = "conventional")
   expect_equal(c(g$coef$est[1], g$coef$se[1]),
-               c(0.735200363501564, 0.0744309194340123), tolerance = 1e-8)
+               fitref(d$y2, d$r, 0.4, 1, d$t), tolerance = 1e-8)
+  expect_equal(g$coef$est[1], 0.735200363501564, tolerance = 1e-8)
   expect_output(print(f), "Imbens-Kalyanaraman")
   expect_identical(summary(f), f$coef)
+})
+
+test_that("rdloc(se = ) has the HC1 and CR1 factors of sandwich::vcovCL", {
+  d <- simrd()
+  h <- 0.3
+  w <- pmax(1 - abs(d$r / h), 0)
+  k <- w > 0
+  dd <- as.numeric(d$r >= 0)
+  x <- cbind(1, dd, d$r, dd * d$r)[k, ]
+  wk <- w[k]
+  a <- solve(crossprod(x, wk * x))
+  e <- drop(d$y[k] - x %*% (a %*% crossprod(x, wk * d$y[k])))
+  m <- sum(k)
+  u <- x * (wk * e)
+  # cluster sums of the scores, the CR1 factor G / (G - 1) (m - 1) / (m - 4)
+  gk <- d$g[k]
+  ug <- rowsum(u, gk)
+  ng <- nrow(ug)
+  vc <- a %*% crossprod(ug) %*% a * ng / (ng - 1) * (m - 1) / (m - 4)
+  vh <- a %*% crossprod(u) %*% a * m / (m - 4)
+  f <- rdloc(d, "y", "r", bw = "user", h = h, ci = "conventional")
+  fc <- rdloc(d, "y", "r", bw = "user", h = h, ci = "conventional",
+              se = "cluster", clus = "g")
+  f0 <- rdloc(d, "y", "r", bw = "user", h = h, ci = "conventional",
+              ssc = "none")
+  expect_equal(f$coef$se[1], sqrt(vh[2, 2]), tolerance = 1e-10)
+  expect_equal(fc$coef$se[1], sqrt(vc[2, 2]), tolerance = 1e-10)
+  expect_equal(f0$coef$se[1], sqrt(vh[2, 2] * (m - 4) / m), tolerance = 1e-10)
+  skip_if_not_installed("sandwich")
+  dk <- data.frame(y = d$y[k], dd = dd[k], r = d$r[k], g = gk)
+  l <- stats::lm(y ~ dd * r, dk, weights = wk)
+  expect_equal(f$coef$se[1],
+               sqrt(sandwich::vcovCL(l, cluster = seq_len(m),
+                                     type = "HC1")["dd", "dd"]),
+               tolerance = 1e-10)
+  expect_equal(fc$coef$se[1],
+               sqrt(sandwich::vcovCL(l, cluster = ~g, type = "HC1")["dd", "dd"]),
+               tolerance = 1e-10)
 })
 
 test_that("rdloc: placebo cutoffs use one side only; errors", {

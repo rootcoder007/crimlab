@@ -157,9 +157,19 @@ is what is computed: the row \code{"robust"} gives the local-quadratic
 estimate, its standard error and interval (\code{b != h} is not built).
 \code{"conventional"}: the local-linear estimate with its own standard
 error, which ignores the smoothing bias. Standard errors (\code{se}) from
-the rows' scores: \code{"hc1"}, heteroskedasticity-robust, or \code{"cluster"}
-by \code{clus}; \code{ssc = "G"} multiplies by \code{G / (G - 1)} (\code{G} the clusters or
-the rows), \code{"none"} does not. The normal gives the intervals.
+the rows' scores of the weighted least-squares fit on the \eqn{m} rows
+in the window, \eqn{k = 2(p + 1)} coefficients (intercept, jump and
+\eqn{p} powers on each side): \code{"hc1"}, heteroskedasticity-robust, or
+\code{"cluster"} by \code{clus}. \code{ssc = "G"} multiplies the sandwich by
+\eqn{\frac{G}{G - 1} \frac{m - 1}{m - k}}{(G / (G - 1)) (m - 1) / (m -
+k)}, \eqn{G} the clusters in the window (for \code{"hc1"} \eqn{G = m}, so
+the factor is \eqn{m / (m - k)}{m / (m - k)}), the factor of
+\code{sandwich::vcovCL(type = "HC1")} on that regression (Zeileis, Koll and
+Graham 2020) and of Stata's \verb{regress, vce(robust)} and \code{vce(cluster)};
+\code{"none"} gives the plain sandwich (HC0, CR0). \code{rdrobust} applies its
+HC1 factor on each side separately, \eqn{m_s / (m_s - p - 1)}{m_s /
+(m_s - p - 1)}, so its standard errors differ slightly. The normal gives
+the intervals.
 
 Placebo cutoffs (\code{plac}): at each false cutoff the same sharp fit of
 \code{y} (the same \code{h} and kernel, conventional errors) on the rows of that
@@ -196,6 +206,11 @@ rdloc(d, "y2", "r", trt = "t")$coef
 Imbens, G. and Kalyanaraman, K. (2012). Optimal bandwidth choice for
 the regression discontinuity estimator. \emph{Review of Economic Studies},
 79(3), 933-959. \doi{10.1093/restud/rdr043}
+
+Zeileis, A., Koll, S. and Graham, N. (2020). Various versatile
+variances: an object-oriented implementation of clustered covariances
+in R. \emph{Journal of Statistical Software}, 95(1), 1-36.
+\doi{10.18637/jss.v095.i01}
 
 Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust
 nonparametric confidence intervals for regression-discontinuity

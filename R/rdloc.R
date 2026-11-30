@@ -74,9 +74,19 @@
 #' estimate, its standard error and interval (`b != h` is not built).
 #' `"conventional"`: the local-linear estimate with its own standard
 #' error, which ignores the smoothing bias. Standard errors (`se`) from
-#' the rows' scores: `"hc1"`, heteroskedasticity-robust, or `"cluster"`
-#' by `clus`; `ssc = "G"` multiplies by `G / (G - 1)` (`G` the clusters or
-#' the rows), `"none"` does not. The normal gives the intervals.
+#' the rows' scores of the weighted least-squares fit on the \eqn{m} rows
+#' in the window, \eqn{k = 2(p + 1)} coefficients (intercept, jump and
+#' \eqn{p} powers on each side): `"hc1"`, heteroskedasticity-robust, or
+#' `"cluster"` by `clus`. `ssc = "G"` multiplies the sandwich by
+#' \eqn{\frac{G}{G - 1} \frac{m - 1}{m - k}}{(G / (G - 1)) (m - 1) / (m -
+#' k)}, \eqn{G} the clusters in the window (for `"hc1"` \eqn{G = m}, so
+#' the factor is \eqn{m / (m - k)}{m / (m - k)}), the factor of
+#' `sandwich::vcovCL(type = "HC1")` on that regression (Zeileis, Koll and
+#' Graham 2020) and of Stata's `regress, vce(robust)` and `vce(cluster)`;
+#' `"none"` gives the plain sandwich (HC0, CR0). `rdrobust` applies its
+#' HC1 factor on each side separately, \eqn{m_s / (m_s - p - 1)}{m_s /
+#' (m_s - p - 1)}, so its standard errors differ slightly. The normal gives
+#' the intervals.
 #'
 #' Placebo cutoffs (`plac`): at each false cutoff the same sharp fit of
 #' `y` (the same `h` and kernel, conventional errors) on the rows of that
@@ -113,6 +123,11 @@
 #'   Imbens, G. and Kalyanaraman, K. (2012). Optimal bandwidth choice for
 #'   the regression discontinuity estimator. *Review of Economic Studies*,
 #'   79(3), 933-959. \doi{10.1093/restud/rdr043}
+#'
+#'   Zeileis, A., Koll, S. and Graham, N. (2020). Various versatile
+#'   variances: an object-oriented implementation of clustered covariances
+#'   in R. *Journal of Statistical Software*, 95(1), 1-36.
+#'   \doi{10.18637/jss.v095.i01}
 #'
 #'   Calonico, S., Cattaneo, M. D. and Titiunik, R. (2014). Robust
 #'   nonparametric confidence intervals for regression-discontinuity

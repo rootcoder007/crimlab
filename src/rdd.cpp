@@ -353,7 +353,13 @@ int clab_rdfit(const double *y, const double *r, const double *t, int n, double 
       return CLAB_OK;
     }
   }
-  const double fac = ssc ? static_cast<double>(g) / (g - 1) : 1.0;
+  // the HC1 / CR1 factor of sandwich::vcovCL(type = "HC1"): G / (G - 1)
+  // (m - 1) / (m - k), k = q + 1 with the absorbed intercept; G = m for
+  // the row-level errors, where it is m / (m - k)
+  // note: m >= 2 (p + 2) > k from the side check above
+  const int kp = q + 1;
+  const double fac =
+      ssc ? static_cast<double>(g) / (g - 1) * (mi - 1.0) / static_cast<double>(mi - kp) : 1.0;
   rc = clab_vcx(sco.data(), mi, q, brd.data(), cl == nullptr ? 2 : 0,
                 cl == nullptr ? nullptr : cc.data(), cl == nullptr ? 0 : g, nullptr, 0, nullptr, 0,
                 fac, vc.data());
