@@ -186,3 +186,20 @@ test_that("vecunf(unit = TRUE) fits unit vectors (eq. 16.2)", {
   }
   expect_null(vecunf(P)$rss0)
 })
+
+test_that("webip() rows in all dimensions keep the fitted distances", {
+  # D_w = diag(w^2): the row principal coordinates reproduce d_ij(w); the
+  # printed shares of Greenacre and Groenen (2016, Figure 2) come from
+  # D_w = diag(w) instead (see the help page)
+  set.seed(5)
+  X <- matrix(runif(40), 10)
+  D <- as.matrix(dist(X %*% diag(c(1, 2, 0.5, 3)))) + 0.05 * (1 - diag(10))
+  b <- webip(X, D, tol = 1e-13, maxit = 5000)
+  expect_equal(unname(as.matrix(dist(b$rowp))), unname(b$dw),
+               tolerance = 1e-8)
+  Y <- sweep(X, 2, colMeans(X))
+  a2 <- svd(Y %*% diag(b$w))$d^2
+  expect_equal(b$share, a2 / sum(a2), tolerance = 1e-8)
+  a1 <- svd(Y %*% diag(sqrt(b$w)))$d^2
+  expect_gt(max(abs(b$share - a1 / sum(a1))), 1e-3)
+})
