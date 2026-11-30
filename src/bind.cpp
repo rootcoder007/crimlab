@@ -3356,6 +3356,19 @@ const Thm thms[] = {
     {"corran", "Eck", "eck_lower"},
     {"corran", "Eck", "eck_attain"},
     {"corran", "Eck", "ky_fan"},
+    {"smacf", "Ref2", "he_bounds"},
+    {"smacf", "Ref2", "he_tangent"},
+    {"smacf", "Ref2", "he_sq"},
+    {"smacf", "Ref2", "maj_step"},
+    {"shpfit", "Ref2", "sh_loss"},
+    {"shpfit", "Ref2", "maj_step"},
+    {"shpfit", "Base", "mean_minimises"},
+    {"losord", "Ref2", "los_sight"},
+    {"losord", "Ref2", "los_adequ"},
+    {"patidx", "Ref2", "pm_bounds"},
+    {"smacf", "Hld", "mink_dual"},
+    {"smacf", "Hld", "mink_touch"},
+    {"smacf", "Hld", "mink_quad"},
 };
 constexpr int nthm = sizeof thms / sizeof thms[0];
 }  // namespace
