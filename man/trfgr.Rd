@@ -21,7 +21,8 @@ trfgr(aadt, year, grp = NULL, h = NULL, level = 0.95)
 \value{
 A list of class \code{trfgr}: \code{tab}, a data frame with a row per
 station (\code{grp}, \code{n}, \code{y0}, \code{y1}, \code{b}, \code{se}, \code{gr}, \code{lo}, \code{hi}, \code{cagr},
-\code{miss}); with \code{h}, \code{fc} (\code{grp}, \code{year}, \code{fit}, \code{lo}, \code{hi}); \code{level}.
+\code{miss}); \code{dat}, the data used (\code{grp}, \code{year}, \code{aadt}); with \code{h}, \code{fc}
+(\code{grp}, \code{year}, \code{fit}, \code{lo}, \code{hi}); \code{level}.
 }
 \description{
 The yearly growth of traffic at each counting station (or section), by

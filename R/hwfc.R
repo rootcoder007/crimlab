@@ -101,7 +101,8 @@
 #' @param seed The seed of those paths: one whole number (R's generator;
 #'   the caller's random stream is left as it was).
 #' @return A list of class `hwfc`: `fc`, a data frame (`h`, `fit`, `lo`,
-#'   `hi`); `fit` and `res`, the one-step forecasts and errors for \eqn{t =
+#'   `hi`); `y`, the series; `fit` and `res`, the one-step forecasts and
+#'   errors for \eqn{t =
 #'   m + 1, \dots, n}; `coef` (`a`, `b`, then the seasonal values `s1` to
 #'   `sm`);
 #'   `par` (`alpha`, `beta`, `gamma`); `sse`; `sigma2`; `conv`; `type`,
@@ -153,7 +154,7 @@ hwfc <- function(y, per, type = c("additive", "multiplicative"), h = per,
   conv <- e$conv
   r <- .hwrun(y, per, p, st, mult, trend)
   fc <- .hwpred(r, p, per, h, mult, trend, level, nsim, seed)
-  structure(list(fc = fc, fit = r$fit, res = r$res,
+  structure(list(fc = fc, y = y, fit = r$fit, res = r$res,
                  coef = c(a = r$a, b = r$b,
                           stats::setNames(r$s, paste0("s", seq_len(per)))),
                  par = c(alpha = p[1L], beta = p[2L], gamma = p[3L]),
