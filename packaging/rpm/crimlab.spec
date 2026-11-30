@@ -52,6 +52,7 @@ make -C cli check WERROR=
 %{_bindir}/crimlab
 %{_libdir}/libcrimlab.so.0
 %{_mandir}/man1/crimlab.1*
+%{_mandir}/man7/crimlab-fn.7*
 
 %files devel
 %{_includedir}/crimlab/
