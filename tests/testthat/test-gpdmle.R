@@ -1,7 +1,7 @@
-test_that("gpdfit GPD matches an independent maximisation", {
+test_that("gpdmle GPD matches an independent maximisation", {
   set.seed(11)
   x <- c(rexp(400, 0.4), 10 + rexp(30, 0.1))
-  r <- gpdfit(x, u = 4, rp = c(50, 500))
+  r <- gpdmle(x, u = 4, rp = c(50, 500))
   y <- x[x > 4] - 4
   nl <- function(t) {
     s <- exp(t[1])
@@ -29,17 +29,17 @@ test_that("gpdfit GPD matches an independent maximisation", {
   expect_equal(r$par$se, sqrt(diag(solve(h))), tolerance = 1e-3)
 })
 
-test_that("gpdfit exponential excesses give a shape near 0", {
+test_that("gpdmle exponential excesses give a shape near 0", {
   set.seed(5)
-  r <- gpdfit(rexp(5000, 2), u = 0.5, rp = 100)
+  r <- gpdmle(rexp(5000, 2), u = 0.5, rp = 100)
   expect_lt(abs(r$par$est[2]), 0.06)
   expect_equal(r$par$est[1], 0.5, tolerance = 0.06)
 })
 
-test_that("gpdfit GEV matches an independent maximisation", {
+test_that("gpdmle GEV matches an independent maximisation", {
   set.seed(7)
   m <- apply(matrix(rexp(50 * 60), 60), 1, max)
-  r <- gpdfit(m, type = "gev", rp = c(10, 100))
+  r <- gpdmle(m, type = "gev", rp = c(10, 100))
   nl <- function(t) {
     s <- exp(t[2])
     z <- (m - t[1]) / s
@@ -56,15 +56,15 @@ test_that("gpdfit GEV matches an independent maximisation", {
                tolerance = 1e-12)
 })
 
-test_that("gpdfit refusals", {
-  expect_error(gpdfit(1:10), "`u` is needed")
-  expect_error(gpdfit(1:10, u = 8), "fewer than 5")
-  expect_error(gpdfit(1:4, type = "gev"), "fewer than 5")
-  expect_error(gpdfit(rep(2, 6), type = "gev"), "constant")
-  expect_error(gpdfit(1:100, u = 50, rp = 1), "mean spacing")
+test_that("gpdmle refusals", {
+  expect_error(gpdmle(1:10), "`u` is needed")
+  expect_error(gpdmle(1:10, u = 8), "fewer than 5")
+  expect_error(gpdmle(1:4, type = "gev"), "fewer than 5")
+  expect_error(gpdmle(rep(2, 6), type = "gev"), "constant")
+  expect_error(gpdmle(1:100, u = 50, rp = 1), "mean spacing")
 })
 
-test_that("gpdfit return-level gradient at xi = 0 is the limit", {
+test_that("gpdmle return-level gradient at xi = 0 is the limit", {
   v <- matrix(c(0.1, 0.01, 0.01, 0.02), 2)
   a <- .gprl(c(sigma = 2, xi = 0), v, 200, "gpd", 1, 0.1, 1000)
   b <- .gprl(c(sigma = 2, xi = 1e-5), v, 200, "gpd", 1, 0.1, 1000)

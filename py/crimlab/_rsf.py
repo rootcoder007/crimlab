@@ -854,7 +854,7 @@ def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: 
     path, distances and speeds in consistent units (metres and metres per second give
     seconds). Missing values are refused. Threshold values in the literature range from
     1 to 3 s (Lord et al. 2021, p. 377). Peaks over a threshold of these measures can
-    be modelled with ``gpdfit()``.
+    be modelled with ``gpdmle()``.
 
     **References**
 
@@ -871,7 +871,7 @@ def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: 
     return jcall("ttcpet", gap=gap, vf=vf, vl=vl, dt=dt, thr=thr, tout=tout, tin=tin)
 
 
-def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any = 0.95) -> Any:  # noqa: A002
+def gpdmle(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any = 0.95) -> Any:  # noqa: A002
     r"""Generalised Pareto (peaks over threshold) and GEV (block maxima) fits.
 
 
@@ -879,7 +879,7 @@ def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
 
     Returns
     -------
-    A list of class ``gpdfit``: ``par`` (a data frame of ``est``, ``se``, ``lo``,
+    A list of class ``gpdmle``: ``par`` (a data frame of ``est``, ``se``, ``lo``,
     ``hi`` by parameter), ``cov``, ``loglik``, ``rl`` (return levels with ``se``,
     ``lo``, ``hi``), ``n``, ``k`` (excesses), ``zeta``, ``u``, ``type``, ``conv``,
     ``iter``, ``y`` (the excesses or maxima), ``level``.
@@ -899,7 +899,7 @@ def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     Coles 2001, sec. 3.3.1). Coles, S. (2001), *An Introduction to
     Statistical Modeling of Extreme Values*, Springer, ISBN
     978-1-84996-874-4, sections 3.3 and 4.3.
-    The arguments and result are those of R's ``gpdfit()``.
+    The arguments and result are those of R's ``gpdmle()``.
 
     .. rdoc begin
 
@@ -987,7 +987,7 @@ def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     .. rdoc end
 
     """
-    return jcall("gpdfit", x=x, u=u, type=type, rp=rp, level=level)
+    return jcall("gpdmle", x=x, u=u, type=type, rp=rp, level=level)
 
 
 def zicnt(y: Any, x: Any = None, z: Any = None, expo: Any = None, dist: Any = None, type: Any = None,  # noqa: A002

@@ -604,11 +604,11 @@ from ._lrn2 import cnfprd, rcalib
 from ._lrn2b import ldafit, knnfit, nbfit, qrfor, gamfit
 from ._lrn3 import svmkr, xgbst, dnnfit, rsfor
 from ._lrn4 import tvtspl, knnsm, splss, rspfit, tpsreg, krrfit, ssinf, adlas, svrfit, adbm1, rfijv, marsfit, gastep, gasel
-from ._rsf import pexcs, slwin, cgba, shfpr, safbc, spfprd, curepl, ttcpet, gpdfit, zicnt, cmpreg, nbmix, nstlgt, mxlgt
+from ._rsf import pexcs, slwin, cgba, shfpr, safbc, spfprd, curepl, ttcpet, gpdmle, zicnt, cmpreg, nbmix, nstlgt, mxlgt
 from ._sgnl import wavrd, spgrm, mfccx, vadrm, cepnm, ivtrn, cldfr, pldalr
 from ._shp import pnmrd, shprep, thrbin, cclab, rgsl, shacc, phcorr, fmreg, pngrd
 from ._sp4 import spcorr, kdsurf2, lnnidx, grvty, clgt, grfsim, mgwreg, plncar
-from ._w6a import mgq, bdq, jacknw, fluidq, qsamp, erlcost, qmle, crstn, pelt, prepri, jackcl, erltr, erlmap, ediv, etsfit, tfarim
+from ._w6a import mgq, bdq, jacknw, fluidq, qsamp, erlcost, qmlfit, crstn, cpelt, prepri, jackcl, erltr, erlmap, ediv, etsfit, tfarim
 from ._w6b import runtst, evfac, svyrat, ppssmp, gform, ebwt
 from ._frb import adhpmi, blfeat, cnsamp, dtamet, ewacc, glsmch, gmmubm
 from ._fml import cfair, fbloop, fdrep, gelbd, ladrbd, ldasrc, medpth, rcours, roemer
@@ -1408,7 +1408,7 @@ __all__ = [
     "spfprd",
     "curepl",
     "ttcpet",
-    "gpdfit",
+    "gpdmle",
     "zicnt",
     "cmpreg",
     "nbmix",
@@ -1445,9 +1445,9 @@ __all__ = [
     "fluidq",
     "qsamp",
     "erlcost",
-    "qmle",
+    "qmlfit",
     "crstn",
-    "pelt",
+    "cpelt",
     "prepri",
     "jackcl",
     "erltr",

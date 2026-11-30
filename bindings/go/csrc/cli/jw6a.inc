@@ -440,7 +440,7 @@ bool erlcost(Ctx &c, Val &out) {
   return true;
 }
 
-bool qmle(Ctx &c, Val &out) {
+bool qmlfit(Ctx &c, Val &out) {
   double na, nc, t, tb, lv;
   CK(one(c, "na", 0, true, na, 1, false, true));
   CK(one(c, "nc", 0, true, nc, 1, false, true));
@@ -533,7 +533,7 @@ inline double rmed(std::vector<double> x) {
   return static_cast<double>((static_cast<long double>(x[h - 1]) + x[h]) / 2);
 }
 
-bool pelt(Ctx &c, Val &out) {
+bool cpelt(Ctx &c, Val &out) {
   Nv y;
   CK(vec(c, "y", y, -HUGE_VAL));
   const std::size_t n = y.n();

@@ -99,7 +99,7 @@
 #' @param type `"gpd"` or `"gev"`.
 #' @param rp Return periods: observations (GPD) or blocks (GEV).
 #' @param level The level of the intervals.
-#' @return A list of class `gpdfit`: `par` (a data frame of `est`, `se`,
+#' @return A list of class `gpdmle`: `par` (a data frame of `est`, `se`,
 #'   `lo`, `hi` by parameter), `cov`, `loglik`, `rl` (return levels with
 #'   `se`, `lo`, `hi`), `n`, `k` (excesses), `zeta`, `u`, `type`, `conv`,
 #'   `iter`, `y` (the excesses or maxima), `level`.
@@ -122,12 +122,12 @@
 #' @examples
 #' set.seed(3)
 #' x <- rexp(500, 0.5)
-#' gpdfit(x, u = 3, rp = c(100, 1000))
-#' gpdfit(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
+#' gpdmle(x, u = 3, rp = c(100, 1000))
+#' gpdmle(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
 #' @export
-gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
+gpdmle <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
                    level = 0.95) {
-  fn <- "gpdfit"
+  fn <- "gpdmle"
   type <- match.arg(type)
   x <- as.vector(.cknum(x, "x", fn, scalar = FALSE))
   rp <- as.vector(.cknum(rp, "rp", fn, scalar = FALSE, positive = TRUE))
@@ -162,7 +162,7 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
   .gpdfit2(u, type, rp, level, n, y, k, o, est)
 }
 
-#' gpdfit() from here on, split off to keep it short.
+#' gpdmle() from here on, split off to keep it short.
 #' @noRd
 .gpdfit2 <- function(u, type, rp, level, n, y, k, o, est) {
   v <- o$cov
@@ -176,7 +176,7 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
   rl$hi <- rl$est + z * rl$se
   structure(list(par = par, cov = v, loglik = -o$value, rl = rl, n = n,
                  k = k, zeta = zeta, u = u, type = type, conv = o$conv,
-                 iter = o$iter, y = y, level = level), class = "gpdfit")
+                 iter = o$iter, y = y, level = level), class = "gpdmle")
 }
 
 #' Return levels with delta-method standard errors.
@@ -211,8 +211,8 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
 }
 
 #' @export
-print.gpdfit <- function(x, ...) {
-  cat("gpdfit:", toupper(x$type), "fit to", x$k, "values",
+print.gpdmle <- function(x, ...) {
+  cat("gpdmle:", toupper(x$type), "fit to", x$k, "values",
       if (x$type == "gpd") paste0("above u = ", format(x$u)) else "",
       "; log-likelihood", format(x$loglik, digits = 6), "\n")
   print(format(x$par, digits = 4))
@@ -223,8 +223,8 @@ print.gpdfit <- function(x, ...) {
 }
 
 #' @export
-plot.gpdfit <- function(x, ...) {
-  .pck(x, "gpdfit", "y")
+plot.gpdmle <- function(x, ...) {
+  .pck(x, "gpdmle", "y")
   y <- sort(x$y)
   m <- length(y)
   p <- (seq_len(m) - 0.5) / m

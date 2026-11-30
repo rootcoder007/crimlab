@@ -23496,7 +23496,7 @@ leader-follower pair on one path, distances and speeds in
 consistent units (metres and metres per second give seconds).
 Missing values are refused. Threshold values in the literature
 range from 1 to 3 s (Lord et al. 2021, p. 377). Peaks over a
-threshold of these measures can be modelled with 'gpdfit()'.
+threshold of these measures can be modelled with 'gpdmle()'.
 
 References:
 
@@ -23511,12 +23511,12 @@ al.; not read here).
 
 See Also:
 
-\&'gpdfit()'.
+\&'gpdmle()'.
 .fi
 .SS
-gpdfit
+gpdmle
 .nf
-gpdfit: Generalised Pareto and extreme-value fits with return levels
+gpdmle: Generalised Pareto and extreme-value fits with return levels
 (arguments: x u? type? rp? level?; ? marks an optional one)
 
 Description:
@@ -23543,7 +23543,7 @@ Arguments:
 
 Value:
 
-A list of class 'gpdfit': 'par' (a data frame of 'est', 'se', 'lo',
+A list of class 'gpdmle': 'par' (a data frame of 'est', 'se', 'lo',
 \&'hi' by parameter), 'cov', 'loglik', 'rl' (return levels with 'se',
 \&'lo', 'hi'), 'n', 'k' (excesses), 'zeta', 'u', 'type', 'conv',
 \&'iter', 'y' (the excesses or maxima), 'level'.
@@ -91075,9 +91075,9 @@ See Also:
 \&'bdq()', 'erlq()'.
 .fi
 .SS
-qmle
+qmlfit
 .nf
-qmle: Maximum-likelihood rates of an observed M/M/1 queue
+qmlfit: Maximum-likelihood rates of an observed M/M/1 queue
 (arguments: na nc t tb level?; ? marks an optional one)
 
 Description:
@@ -91101,7 +91101,7 @@ Arguments:
 
 Value:
 
-A list of class 'qmle': 'tab', a data frame with rows 'lam', 'mu',
+A list of class 'qmlfit': 'tab', a data frame with rows 'lam', 'mu',
 \&'rho' and columns 'par', 'est', 'lo', 'hi'; and the arguments.
 
 Setting and notation:
@@ -91263,9 +91263,9 @@ See Also:
 \&'fcacc()' and 'fcroll()' to score the forecasts.
 .fi
 .SS
-pelt
+cpelt
 .nf
-pelt: Multiple changes in mean by PELT
+cpelt: Multiple changes in mean by PELT
 (arguments: y pen? s2? minseg?; ? marks an optional one)
 
 Description:
@@ -91295,7 +91295,7 @@ change-point display); it returns the segments.
 
 Value:
 
-A list of class 'pelt': 'cpts' the last period of every segment but
+A list of class 'cpelt': 'cpts' the last period of every segment but
 the final one; 'seg', a data frame ('start', 'end', 'n', 'mean');
 \&'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.
 
@@ -91829,7 +91829,7 @@ method. _Journal of Classification_ 22, 151-183.
 
 See Also:
 
-\&'pelt()' for changes in mean with a penalty.
+\&'cpelt()' for changes in mean with a penalty.
 .fi
 .SS
 etsfit

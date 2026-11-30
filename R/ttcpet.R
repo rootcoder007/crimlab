@@ -36,7 +36,7 @@
 #' units (metres and metres per second give seconds). Missing values are
 #' refused. Threshold values in the literature range from 1 to 3 s
 #' (Lord et al. 2021, p. 377). Peaks over a threshold of these measures
-#' can be modelled with [gpdfit()].
+#' can be modelled with [gpdmle()].
 #'
 #' @param gap The gap \eqn{D_t} at each time step (`NULL` with only PET).
 #' @param vf,vl The speeds of the follower and the leader.
@@ -54,7 +54,7 @@
 #'   Hayward, J. C. (1971). Near misses as a measure of safety at urban
 #'   intersections. Pennsylvania State University (cited from Lord et al.;
 #'   not read here).
-#' @seealso [gpdfit()].
+#' @seealso [gpdmle()].
 #' @examples
 #' g <- c(30, 25, 20, 15, 12, 10, 11, 13)
 #' ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),

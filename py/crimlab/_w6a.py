@@ -655,10 +655,10 @@ def erlcost(lam: float, mu: float, cs: float, cw: float, on: str = "l", cmax: An
     return jcall("erlcost", lam=lam, mu=mu, cs=cs, cw=cw, on=on, cmax=cmax)
 
 
-def qmle(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
+def qmlfit(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
     r"""Maximum-likelihood rates of an observed M/M/1 queue.
 
-    The arguments and the result are those of R's ``qmle()``: ``na``
+    The arguments and the result are those of R's ``qmlfit()``: ``na``
     arrivals and ``nc`` completions in time ``t``, server busy ``tb``.
     The result has ``tab`` (rows ``lam``, ``mu``, ``rho``: ``est``,
     ``lo``, ``hi``).
@@ -681,7 +681,7 @@ def qmle(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
 
     Returns
     -------
-    A list of class ``qmle``: ``tab``, a data frame with rows ``lam``, ``mu``, ``rho``
+    A list of class ``qmlfit``: ``tab``, a data frame with rows ``lam``, ``mu``, ``rho``
     and columns ``par``, ``est``, ``lo``, ``hi``; and the arguments.
 
     .. rdoc end
@@ -757,7 +757,7 @@ def qmle(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
     .. rdoc end
 
     """
-    return jcall("qmle", na=na, nc=nc, t=t, tb=tb, level=level)
+    return jcall("qmlfit", na=na, nc=nc, t=t, tb=tb, level=level)
 
 
 def crstn(y: Any, a: float = 0.1, b: Any = None, type: str = "croston", h: int = 1) -> Any:
@@ -876,10 +876,10 @@ def crstn(y: Any, a: float = 0.1, b: Any = None, type: str = "croston", h: int =
     return jcall("crstn", y=y, a=a, b=b, type=type, h=h)
 
 
-def pelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
+def cpelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
     r"""Multiple changes in mean by PELT.
 
-    The arguments and the result are those of R's ``pelt()``: ``pen`` the
+    The arguments and the result are those of R's ``cpelt()``: ``pen`` the
     penalty per change (default :math:`2\log n`), ``s2`` the noise
     variance (default :math:`(\mathrm{MAD}(\Delta y)/\sqrt2)^2`),
     ``minseg`` the shortest segment. The result has ``cpts``, ``seg``,
@@ -901,7 +901,7 @@ def pelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
 
     Returns
     -------
-    A list of class ``pelt``: ``cpts`` the last period of every segment but the final
+    A list of class ``cpelt``: ``cpts`` the last period of every segment but the final
     one; ``seg``, a data frame (``start``, ``end``, ``n``, ``mean``); ``cost`` the
     penalised cost; ``pen``, ``s2``, ``minseg``; ``y``.
 
@@ -973,7 +973,7 @@ def pelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
     .. rdoc end
 
     """
-    return jcall("pelt", y=y, pen=pen, s2=s2, minseg=minseg)
+    return jcall("cpelt", y=y, pen=pen, s2=s2, minseg=minseg)
 
 
 def prepri(lam: Any, mu: Any, cs2: Any = 1) -> Any:

@@ -50,7 +50,7 @@
 #' @param t The length of the observation: one number above 0.
 #' @param tb The time the server was busy: a number above 0, not above `t`.
 #' @param level The confidence level: one number in (0, 1).
-#' @return A list of class `qmle`: `tab`, a data frame with rows `lam`,
+#' @return A list of class `qmlfit`: `tab`, a data frame with rows `lam`,
 #'   `mu`, `rho` and columns `par`, `est`, `lo`, `hi`; and the arguments.
 #' @references
 #' Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
@@ -71,10 +71,10 @@
 #' *Operations Research* 14, 723-727.
 #' @examples
 #' # Example 7.7: 60 served in 400 hours, server busy 300 hours
-#' qmle(na = 60, nc = 60, t = 400, tb = 300)
+#' qmlfit(na = 60, nc = 60, t = 400, tb = 300)
 #' @export
-qmle <- function(na, nc, t, tb, level = 0.95) {
-  fn <- "qmle"
+qmlfit <- function(na, nc, t, tb, level = 0.95) {
+  fn <- "qmlfit"
   na <- .cknum(na, "na", fn, min = 1, whole = TRUE)
   nc <- .cknum(nc, "nc", fn, min = 1, whole = TRUE)
   t <- .cknum(t, "t", fn, positive = TRUE)
@@ -95,12 +95,12 @@ qmle <- function(na, nc, t, tb, level = 0.95) {
                     hi = c(ql[2], qm[2], qr[2]), stringsAsFactors = FALSE)
   structure(list(tab = tab, na = na, nc = nc, t = t, tb = tb,
                  level = level),
-            class = "qmle")
+            class = "qmlfit")
 }
 
 #' @export
-print.qmle <- function(x, ...) {
-  cat("qmle: M/M/1 rates from ", x$na, " arrivals and ", x$nc,
+print.qmlfit <- function(x, ...) {
+  cat("qmlfit: M/M/1 rates from ", x$na, " arrivals and ", x$nc,
       " completions in ", format(x$t), " (busy ", format(x$tb), "); ",
       format(100 * x$level), "% intervals\n", sep = "")
   print(format(x$tab, digits = 4), row.names = FALSE)

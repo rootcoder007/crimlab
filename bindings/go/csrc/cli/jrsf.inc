@@ -854,9 +854,9 @@ bool ttcpet(Ctx &c, Val &out) {
   return true;
 }
 
-// ------------------------------------------------------------- gpdfit
+// ------------------------------------------------------------- gpdmle
 
-bool gpdfit(Ctx &c, Val &out) {
+bool gpdmle(Ctx &c, Val &out) {
   int ty = 0;
   CK(ckarg(c, "type", {"gpd", "gev"}, ty));
   Nv xv, rpv;

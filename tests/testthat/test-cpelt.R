@@ -24,45 +24,45 @@
   list(cp = cp, cost = f[n + 1])
 }
 
-test_that("pelt finds the optimal partition of the definition", {
+test_that("cpelt finds the optimal partition of the definition", {
   set.seed(7)
   y <- c(rnorm(25, 0), rnorm(20, 3), rnorm(15, -1), rnorm(20, 2))
   for (pen in c(2, 2 * log(80), 30)) {
-    p <- pelt(y, pen = pen, s2 = 1)
+    p <- cpelt(y, pen = pen, s2 = 1)
     r <- .opref(y, pen, 1)
     expect_equal(p$cpts, r$cp)
     expect_equal(p$cost, r$cost, tolerance = 1e-9)
   }
-  p3 <- pelt(y, pen = 5, s2 = 1, minseg = 4)
+  p3 <- cpelt(y, pen = 5, s2 = 1, minseg = 4)
   r3 <- .opref(y, 5, 1, 4)
   expect_equal(p3$cpts, r3$cp)
   expect_true(all(p3$seg$n >= 4))
   # the default finds the two changes of a clear signal
-  d <- pelt(c(rep(0, 30), rep(5, 30), rep(1, 30)) + rnorm(90, sd = 0.3))
+  d <- cpelt(c(rep(0, 30), rep(5, 30), rep(1, 30)) + rnorm(90, sd = 0.3))
   expect_equal(d$cpts, c(30L, 60L))
   expect_equal(d$seg$mean[2], 5, tolerance = 0.1)
   expect_equal(d$pen, 2 * log(90))
 })
 
-test_that("pelt agrees with changepoint where installed", {
+test_that("cpelt agrees with changepoint where installed", {
   skip_if_not_installed("changepoint")
   set.seed(9)
   y <- c(rnorm(50, 0), rnorm(50, 2), rnorm(50, 0.5))
   cp <- changepoint::cpt.mean(y, method = "PELT", penalty = "Manual",
                               pen.value = 10)
-  expect_equal(pelt(y, pen = 10, s2 = 1)$cpts,
+  expect_equal(cpelt(y, pen = 10, s2 = 1)$cpts,
                as.integer(changepoint::cpts(cp)))
 })
 
-test_that("pelt edge cases, refusals and plot", {
-  expect_equal(pelt(rep(2, 10))$cpts, integer(0))
-  expect_equal(pelt(c(1, 2), pen = 0, s2 = 1)$cpts, 1L)
-  expect_error(pelt(1), "at least two")
-  expect_error(pelt(c(1, NA, 2)), "y")
-  expect_error(pelt(1:5, s2 = 0), "s2")
-  expect_output(print(pelt(rep(2, 10))), "0 changes")
+test_that("cpelt edge cases, refusals and plot", {
+  expect_equal(cpelt(rep(2, 10))$cpts, integer(0))
+  expect_equal(cpelt(c(1, 2), pen = 0, s2 = 1)$cpts, 1L)
+  expect_error(cpelt(1), "at least two")
+  expect_error(cpelt(c(1, NA, 2)), "y")
+  expect_error(cpelt(1:5, s2 = 0), "s2")
+  expect_output(print(cpelt(rep(2, 10))), "0 changes")
   pdf(NULL)
   on.exit(grDevices::dev.off())
-  expect_named(plot(pelt(c(1, 1, 1, 5, 5, 5), s2 = 1)),
+  expect_named(plot(cpelt(c(1, 1, 1, 5, 5, 5), s2 = 1)),
                c("start", "end", "n", "mean"))
 })

@@ -54,7 +54,7 @@
 #' @param s2 The noise variance: one number above 0 (default the robust
 #'   estimate above).
 #' @param minseg The shortest segment: one whole number from 1.
-#' @return A list of class `pelt`: `cpts` the last period of every
+#' @return A list of class `cpelt`: `cpts` the last period of every
 #'   segment but the final one; `seg`, a data frame (`start`, `end`, `n`,
 #'   `mean`); `cost` the penalised cost; `pen`, `s2`, `minseg`; `y`.
 #' @references
@@ -70,12 +70,12 @@
 #' @examples
 #' set.seed(1)
 #' y <- c(rnorm(40, 10), rnorm(30, 14), rnorm(30, 11))
-#' p <- pelt(y)
+#' p <- cpelt(y)
 #' p
 #' plot(p)
 #' @export
-pelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
-  fn <- "pelt"
+cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
+  fn <- "cpelt"
   y <- .cknum(y, "y", fn, scalar = FALSE)
   n <- length(y)
   if (n < 2L) .ckstop(fn, "`y` must have at least two values")
@@ -113,7 +113,7 @@ pelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   .pelt2(y, pen, s2, minseg, n, f, last, i, cp)
 }
 
-#' pelt() from here on, split off to keep it short.
+#' cpelt() from here on, split off to keep it short.
 #' @noRd
 .pelt2 <- function(y, pen, s2, minseg, n, f, last, i, cp) {
   t <- n
@@ -129,20 +129,20 @@ pelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
                                              n = en - st + 1L, mean = mn),
                  cost = f[n + 1], pen = pen, s2 = s2, minseg = minseg,
                  y = y),
-            class = "pelt")
+            class = "cpelt")
 }
 
 #' @export
-print.pelt <- function(x, ...) {
-  cat("pelt: ", length(x$cpts), " change", if (length(x$cpts) != 1) "s",
+print.cpelt <- function(x, ...) {
+  cat("cpelt: ", length(x$cpts), " change", if (length(x$cpts) != 1) "s",
       " in mean (pen = ", format(x$pen, digits = 4), ", s2 = ",
       format(x$s2, digits = 4), ")\n", sep = "")
   print(format(x$seg, digits = 4), row.names = FALSE)
   invisible(x)
 }
 
-#' @rdname pelt
-#' @param x A `pelt` result.
+#' @rdname cpelt
+#' @param x A `cpelt` result.
 #' @param ... Graphical parameters passed to `plot()`.
 #' @param main The title (default a description).
 #' @param col Two colours: the series and the segment means.
@@ -151,9 +151,9 @@ print.pelt <- function(x, ...) {
 #'   horizontal line and the changes as dotted vertical lines (the usual
 #'   change-point display); it returns the segments.
 #' @export
-plot.pelt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
-  .pck(x, "pelt", "seg")
-  fn <- "pelt"
+plot.cpelt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
+  .pck(x, "cpelt", "seg")
+  fn <- "cpelt"
   s <- x[["seg"]]
   cl <- .pcols(2L, col, pal, fn)
   op <- .ppar()

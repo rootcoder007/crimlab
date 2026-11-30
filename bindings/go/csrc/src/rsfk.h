@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // The likelihoods and fits of the road-safety models with an optimiser:
-// zicnt(), cmpreg(), nbmix(), nstlgt(), mxlgt() and gpdfit() (rsfk.cpp).
+// zicnt(), cmpreg(), nbmix(), nstlgt(), mxlgt() and gpdmle() (rsfk.cpp).
 // R reaches the fits through the kernel table (svk.h: rszi, rscm,
 // rsnm, rsnl, rsmx, rsgp) and the command line (cli/jrsf.inc) calls
 // them directly, so both start from the same point, minimise with the
@@ -21,7 +21,7 @@ namespace rsk {
 // normalising sum of cmpreg needs more than 131072 terms, 3 when no start
 // of nbmix gives a finite likelihood, 4 when a component of nbmix reaches
 // the Poisson boundary (mu / theta below 1e-4 for every unit) or the
-// data of gpdfit are constant.
+// data of gpdmle are constant.
 struct Fit {
   std::vector<double> t, v;
   double fv = 0, f0 = 0;
@@ -103,7 +103,7 @@ double mxnll(const double *t, double *g, void *vp);
 // every standard deviation 0.1.
 void mxfit(const Mxd &d, int maxit, Fit &f);
 
-// gpdfit: the negative log-likelihoods of the excesses y (scale s, shape
+// gpdmle: the negative log-likelihoods of the excesses y (scale s, shape
 // xi) and of the maxima y (location mu); HUGE_VAL outside the support.
 double gpnl(const std::vector<double> &y, double s, double xi);
 double gvnl(const std::vector<double> &y, double mu, double s, double xi);

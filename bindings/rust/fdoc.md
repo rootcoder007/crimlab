@@ -16621,7 +16621,7 @@ Constant speeds over the prediction (TTC ignores acceleration and evasive action
 modified TTC of eq. 11.4 is not computed), one leader-follower pair on one path, distances
 and speeds in consistent units (metres and metres per second give seconds). Missing values
 are refused. Threshold values in the literature range from 1 to 3 s (Lord et al. 2021, p.
-377). Peaks over a threshold of these measures can be modelled with `gpdfit()`.
+377). Peaks over a threshold of these measures can be modelled with `gpdmle()`.
 
 ### References
 
@@ -16631,7 +16631,7 @@ equations 11.1 to 11.3.
 
 Hayward, J. C. (1971). Near misses as a measure of safety at urban intersections.
 Pennsylvania State University (cited from Lord et al.; not read here).
-@@ gpdfit
+@@ gpdmle
 Generalised Pareto and extreme-value fits with return levels.
 
 Maximum likelihood fit of the generalised Pareto distribution (GPD) to the excesses of a
@@ -16650,7 +16650,7 @@ negated values), the largest daily counts of calls or collisions, or response de
 
 ### Value
 
-A list of class `gpdfit`: `par` (a data frame of `est`, `se`, `lo`, `hi` by parameter),
+A list of class `gpdmle`: `par` (a data frame of `est`, `se`, `lo`, `hi` by parameter),
 `cov`, `loglik`, `rl` (return levels with `se`, `lo`, `hi`), `n`, `k` (excesses), `zeta`,
 `u`, `type`, `conv`, `iter`, `y` (the excesses or maxima), `level`.
 
@@ -64818,7 +64818,7 @@ design problems).
 
 Hillier, F. S. and Lieberman, G. J. (1967). *Introduction to Operations Research*.
 Holden-Day, San Francisco.
-@@ qmle
+@@ qmlfit
 Maximum-likelihood rates of an observed M/M/1 queue.
 
 The arrival and service rates and the traffic intensity of a single-server exponential
@@ -64835,7 +64835,7 @@ laws.
 
 ### Value
 
-A list of class `qmle`: `tab`, a data frame with rows `lam`, `mu`, `rho` and columns `par`,
+A list of class `qmlfit`: `tab`, a data frame with rows `lam`, `mu`, `rho` and columns `par`,
 `est`, `lo`, `hi`; and the arguments.
 
 ### Setting and notation
@@ -64967,7 +64967,7 @@ Syntetos, A. A. and Boylan, J. E. (2005). The accuracy of intermittent demand es
 Teunter, R. H., Syntetos, A. A. and Babai, M. Z. (2011). Intermittent demand: linking
 forecasting to inventory obsolescence. *European Journal of Operational Research* 214,
 606-615. <https://doi.org/10.1016/j.ejor.2011.05.018>
-@@ pelt
+@@ cpelt
 Multiple changes in mean by PELT.
 
 The exact penalised least-squares segmentation of a series into stretches of constant mean
@@ -64983,7 +64983,7 @@ pruned exact linear time (PELT) search of Killick, Fearnhead and Eckley (2012).
 
 ### Value
 
-A list of class `pelt`: `cpts` the last period of every segment but the final one; `seg`, a
+A list of class `cpelt`: `cpts` the last period of every segment but the final one; `seg`, a
 data frame (`start`, `end`, `n`, `mean`); `cost` the penalised cost; `pen`, `s2`, `minseg`;
 `y`.
 

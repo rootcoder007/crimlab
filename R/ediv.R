@@ -77,7 +77,7 @@
 #' Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via
 #' joint between-within distances: extending Ward's minimum variance
 #' method. *Journal of Classification* 22, 151-183.
-#' @seealso [pelt()] for changes in mean with a penalty.
+#' @seealso [cpelt()] for changes in mean with a penalty.
 #' @examples
 #' set.seed(2)
 #' x <- c(rnorm(60), rnorm(60, 0, 3), rnorm(60, 2))

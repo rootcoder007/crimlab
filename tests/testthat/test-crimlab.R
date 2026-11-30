@@ -5604,7 +5604,7 @@ test_that("every exported function answers one valid call in its shape", {
             "seed", "level")
     ),
     list(
-      quote(gpdfit(c(3.46125314367895, 1.23006559628993, 2.46583317211809,
+      quote(gpdmle(c(3.46125314367895, 1.23006559628993, 2.46583317211809,
             2.00816889843884, 0.408402699045837, 0.417576216161251,
             4.56728668342005, 0.0200956566259265, 0.13614141382277,
             0.228997742757201, 0.154501332903587, 0.81475343555212,
@@ -7785,7 +7785,7 @@ test_that("every exported function answers one valid call in its shape", {
             "from")
     ),
     list(
-      quote(pelt(c(9.37354618925767, 10.1836433242221, 9.16437138758995,
+      quote(cpelt(c(9.37354618925767, 10.1836433242221, 9.16437138758995,
             11.5952808021378, 10.3295077718154, 9.17953161588198,
             10.4874290524285, 10.7383247051292, 10.5757813516535,
             9.69461161284364, 11.5117811684508, 10.3898432364114,
@@ -8103,7 +8103,7 @@ test_that("every exported function answers one valid call in its shape", {
             "dcrit", "power", "beta")
     ),
     list(
-      quote(qmle(na = 60, nc = 60, t = 400, tb = 300)),
+      quote(qmlfit(na = 60, nc = 60, t = 400, tb = 300)),
       c("tab", "na", "nc", "t", "tb", "level")
     ),
     list(
