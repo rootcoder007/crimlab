@@ -246,7 +246,7 @@
 #' plot(r)
 #' par(op)
 #' @export
-itsreg <- function(y, t = NULL, at, expo = NULL, seas = NULL, harm = 0,
+itsreg <- function(y, t = NULL, at = NULL, expo = NULL, seas = NULL, harm = 0,
                    per = NULL, ctl = NULL, cexpo = NULL,
                    mthd = c("ols", "pw", "poisson", "quasi"), lag = NULL,
                    k = NULL, level = 0.95) {
@@ -353,7 +353,7 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   if (length(t) != n || any(diff(t) <= 0)) {
     .ckstop(fn, "`t` must be strictly increasing, one period per value of `y`")
   }
-  if (missing(at)) .ckstop(fn, "`at` is missing: give the interruption")
+  if (is.null(at)) .ckstop(fn, "`at` is missing: give the interruption")
   at <- sort(unique(.cknum(at, "at", fn, scalar = FALSE)))
   if (at[1L] < t[1L] || at[length(at)] >= t[n]) {
     .ckstop(fn, "`at` must lie within the periods, before the last")
@@ -532,6 +532,9 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   conv <- FALSE
   for (it in 1:200) {
     u <- y - as.vector(xx %*% b)
+    # an exact fit (as in .itols()): rounding residuals have no
+    # autocorrelation to estimate
+    if (sum(u^2) <= 1e-20 * sum(y^2)) u[] <- 0
     den <- sum(u[-n]^2)
     new <- if (den > 0) sum(u[-1L] * u[-n]) / den else 0
     if (abs(new) >= 1) {

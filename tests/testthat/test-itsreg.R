@@ -8,6 +8,7 @@ its <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
 
 test_that("itsreg: least squares with the Newey-West variance", {
   r <- itsreg(its, at = 12, lag = 2)
+  expect_output(print(r))
   expect_identical(r$coef$term, c("(const)", "trend", "level", "slope"))
   expect_equal(r$coef$est, c(50.318182, 1.181818, -15.757576, -1.821678),
                tolerance = 1e-6)
@@ -19,7 +20,7 @@ test_that("itsreg: least squares with the Newey-West variance", {
   # the automatic lag is 2 here (bandwidth 2.376)
   a <- itsreg(its, at = 12)
   expect_identical(a$lag, 2)
-  expect_equal(a$coef$se, r$coef$se)
+  expect_equal(a$coef$se, r$coef$se, tolerance = testthat_tolerance())
   # lag 0 is White's HC1
   t <- 1:24
   p <- as.numeric(t > 12)
@@ -43,8 +44,9 @@ test_that("itsreg: least squares with the Newey-West variance", {
   # t intervals on n - k degrees of freedom
   q <- qt(0.95, 20)
   expect_equal(itsreg(its, at = 12, lag = 2, level = 0.9)$coef$lo,
-               r$coef$est - q * r$coef$se)
-  expect_equal(r$coef$p, 2 * pt(-abs(r$coef$est / r$coef$se), 20))
+               r$coef$est - q * r$coef$se, tolerance = testthat_tolerance())
+  expect_equal(r$coef$p, 2 * pt(-abs(r$coef$est / r$coef$se), 20),
+      tolerance = testthat_tolerance())
   # the covariances of sandwich's NeweyWest() (prewhite = FALSE, adjust =
   # TRUE) and its bandwidth, stored in ref/itsreg.txt by dev/ref/itsreg.R
   nw <- refget("itsreg")
@@ -69,25 +71,31 @@ test_that("itsreg: effects, fitted values and the counterfactual", {
   b <- r$coef$est
   for (k in c(0, 1, 6)) {
     i <- match(k, r$eff$k)
-    expect_equal(r$eff$est[i], b[3] + k * b[4])
-    expect_equal(r$eff$se[i], sqrt(v[3, 3] + 2 * k * v[3, 4] + k^2 * v[4, 4]))
+    expect_equal(r$eff$est[i], b[3] + k * b[4],
+        tolerance = testthat_tolerance())
+    expect_equal(r$eff$se[i], sqrt(v[3, 3] + 2 * k * v[3, 4] + k^2 * v[4, 4]),
+        tolerance = testthat_tolerance())
   }
   x <- cbind(1, 1:24, 1:24 > 12, (1:24 - 12) * (1:24 > 12))
-  expect_equal(r$fit$fit, as.vector(x %*% b))
+  expect_equal(r$fit$fit, as.vector(x %*% b), tolerance = testthat_tolerance())
   x0 <- x
   x0[, 3:4] <- 0
-  expect_equal(r$fit$cf, as.vector(x0 %*% b))
+  expect_equal(r$fit$cf, as.vector(x0 %*% b), tolerance = testthat_tolerance())
   se <- sqrt(rowSums((x0 %*% v) * x0))
-  expect_equal(r$fit$cfhi, r$fit$cf + qt(0.975, 20) * se)
+  expect_equal(r$fit$cfhi, r$fit$cf + qt(0.975, 20) * se,
+      tolerance = testthat_tolerance())
   # default horizons: 1 and the periods to the end
-  expect_equal(itsreg(its, at = 12)$eff$k, c(1, 12))
+  expect_equal(itsreg(its, at = 12)$eff$k, c(1, 12),
+      tolerance = testthat_tolerance())
   # Durbin-Watson and Ljung-Box from their definitions
   e <- its - r$fit$fit
-  expect_equal(r$chk[["dw"]], sum(diff(e)^2) / sum(e^2))
+  expect_equal(r$chk[["dw"]], sum(diff(e)^2) / sum(e^2),
+      tolerance = testthat_tolerance())
   ac <- acf(e, lag.max = 4, plot = FALSE)$acf[-1]
-  expect_equal(r$acf, ac)
+  expect_equal(r$acf, ac, tolerance = testthat_tolerance())
   expect_equal(r$chk[["lb"]],
-               Box.test(e, 4, type = "Ljung-Box")$statistic[[1]])
+               Box.test(e, 4, type = "Ljung-Box")$statistic[[1]],
+                   tolerance = testthat_tolerance())
   expect_output(print(r), "itsreg: 24 periods")
 })
 
@@ -109,10 +117,13 @@ test_that("itsreg: Poisson and quasi-Poisson", {
   # rate ratios and the fitted counts with the exposure
   r <- itsreg(its, at = 12, mthd = "poisson", expo = ex, lag = 1)
   b <- r$coef$est
-  expect_equal(r$eff$est, exp(b[3] + c(1, 12) * b[4]))
+  expect_equal(r$eff$est, exp(b[3] + c(1, 12) * b[4]),
+      tolerance = testthat_tolerance())
   expect_equal(r$fit$fit, unname(fitted(f)), tolerance = 1e-9)
-  expect_equal(r$fit$cf, ex * exp(b[1] + b[2] * t))
-  expect_equal(r$coef$p, 2 * pnorm(-abs(b / r$coef$se)))
+  expect_equal(r$fit$cf, ex * exp(b[1] + b[2] * t),
+      tolerance = testthat_tolerance())
+  expect_equal(r$coef$p, 2 * pnorm(-abs(b / r$coef$se)),
+      tolerance = testthat_tolerance())
   # the sandwich from its definition
   x <- model.matrix(f)
   g <- x * (its - fitted(f))
@@ -175,7 +186,8 @@ test_that("itsreg: seasons, harmonics and two interruptions", {
   # the counterfactual keeps the seasons
   b <- h$coef$est
   expect_equal(h$fit$cf, unname(b[1] + b[2] * t + model.matrix(fh)[, 7:10] %*%
-                                  b[7:10])[, 1])
+                                  b[7:10])[, 1],
+                                      tolerance = testthat_tolerance())
   nw <- refget("itsreg")$harm
   expect_equal(sum(y), nw$inp, tolerance = 1e-12, info = "inputs changed")
   expect_equal(h$vcov, nw$nw, ignore_attr = TRUE, tolerance = 1e-9)
@@ -208,11 +220,11 @@ test_that("itsreg: a control series", {
   bi <- solve(crossprod(x))
   expect_equal(r$vcov, bi %*% m %*% bi * 60 / 52, ignore_attr = TRUE,
                tolerance = 1e-10)
-  expect_equal(r$eff$est[1], b[7] + b[8])
+  expect_equal(r$eff$est[1], b[7] + b[8], tolerance = testthat_tolerance())
   # the counterfactual drops the series' own changes only
   x0 <- x[1:30, ]
   x0[, 7:8] <- 0
-  expect_equal(r$fit$cf, as.vector(x0 %*% b))
+  expect_equal(r$fit$cf, as.vector(x0 %*% b), tolerance = testthat_tolerance())
   rp <- itsreg(y, at = 15, ctl = cy, mthd = "poisson", lag = 0)
   fp <- suppressWarnings(glm(yy ~ x - 1, poisson,
                             control = glm.control(epsilon = 1e-14)))
@@ -223,16 +235,19 @@ test_that("itsreg: edge cases and errors", {
   # an exact line: standard errors 0, no tests
   y <- c(1:6, 10:15)
   r <- itsreg(y, at = 6, lag = 1)
-  expect_equal(r$coef$se, rep(0, 4))
+  expect_equal(r$coef$se, rep(0, 4), tolerance = testthat_tolerance())
   expect_true(all(is.na(r$coef$p)))
   # periods need not start at 1
   r1 <- itsreg(its, t = 2001:2024, at = 2012, lag = 2)
   r2 <- itsreg(its, at = 12, lag = 2)
-  expect_equal(r1$coef$est[3:4], r2$coef$est[3:4])
-  expect_equal(r1$coef$se[3:4], r2$coef$se[3:4])
+  expect_equal(r1$coef$est[3:4], r2$coef$est[3:4],
+      tolerance = testthat_tolerance())
+  expect_equal(r1$coef$se[3:4], r2$coef$se[3:4],
+      tolerance = testthat_tolerance())
   # `at` between two periods: the level change is measured at `at`
   r3 <- itsreg(its, at = 12.5, lag = 2)
-  expect_equal(r3$coef$est[3], r2$coef$est[3] + 0.5 * r2$coef$est[4])
+  expect_equal(r3$coef$est[3], r2$coef$est[3] + 0.5 * r2$coef$est[4],
+      tolerance = testthat_tolerance())
   expect_warning(itsreg(its, at = 12, seas = c(rep(c("a", "b"), 6),
                                                rep(c("a", "b", "c"), 4)),
                         lag = 1),
@@ -262,4 +277,12 @@ test_that("itsreg: edge cases and errors", {
     list("linear combination", its, at = 12, harm = 1, per = 1),
     list("`level`", its, at = 12, level = 0)
   ))
+})
+
+test_that("Prais-Winsten takes a series the segments fit exactly", {
+  # rounding residuals of an exact fit have no autocorrelation to estimate
+  for (y in list(rep(5, 24), c(1:12, 18:29))) {
+    r <- itsreg(y, at = 12, mthd = "pw")
+    expect_identical(r$rho, 0)
+  }
 })
