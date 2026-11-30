@@ -307,7 +307,7 @@ test_that("scboot() takes the steps of its help", {
   bs <- t(vapply(1:6, function(b) {
     amscal(z[sample.int(15, 15, replace = TRUE), ])$zhat
   }, numeric(4)))
-  sb <- scboot(z, nboot = 6, seed = 11)
+  sb <- scboot(z, nboot = 6, seed = 11, align = FALSE)
   expect_equal(sb$se, apply(bs, 2, sd), tolerance = 1e-10)
   expect_equal(sb$mean, colMeans(bs), tolerance = 1e-10)
   expect_equal(sb$lo, apply(bs, 2, quantile, 0.025, names = FALSE),
