@@ -11,6 +11,16 @@
 #' is used. A point lies within the circle when its distance from the
 #' centre is at most \eqn{r + 10^{-12} \max(1, r)}{r + 1e-12 max(1, r)}.
 #'
+#' Notation: sites \eqn{s_1, \dots, s_n}{s_1, ..., s_n} in the plane,
+#' \eqn{(j, k) = \arg\max_{j < k} \lVert s_j - s_k \rVert}{(j, k) = argmax
+#' over j < k of ||s_j - s_k||} (Euclidean), centre \eqn{(s_j + s_k) / 2},
+#' \eqn{r = \lVert s_j - s_k \rVert / 2}{r = ||s_j - s_k|| / 2}.
+#' Algorithm: all \eqn{n(n-1)/2} pairs, \eqn{O(n^2)}{O(n^2)}, no
+#' iteration. Assumptions: the sites belong to one offender, are complete
+#' (an unrecorded offence can move the circle), and the projection keeps
+#' distances; the hypothesis itself is an empirical generalisation that
+#' fails for many offenders.
+#'
 #' @param x,y The coordinates of the crime sites: finite numbers, at least
 #'   two sites, in a planar projection (metres, feet).
 #' @param home `NULL`, or the home of the offender: `c(x, y)`, or a matrix of
@@ -48,7 +58,10 @@ crchyp <- function(x, y, home = NULL) {
 #' favourable order of ties and `hitt` includes the home's cell and every
 #' tie. Compare [jtacc()], whose `hitbest` is \eqn{(a_h + 1)/N} as a share.
 #' The score depends only on the ranks of \eqn{s}; cells of unequal area
-#' are counted equally.
+#' are counted equally. Algorithm: one pass over the cells per home,
+#' \eqn{O(N)}, exact comparisons (no tolerance for ties). Assumptions: the
+#' home is in the search area; the score measures the ranking, not its
+#' uncertainty.
 #'
 #' @param s The scores of the cells: finite numbers, higher searched first
 #'   (a profile from [jtsurf()], say).
@@ -93,6 +106,14 @@ hitscr <- function(s, home) {
 #' \deqn{y_i \sim \mathrm{Poisson}(\mu_i), \qquad \log \mu_i = \beta_0 +
 #'   \sum_l \beta_l z_{il},}{y_i ~ Poisson(mu_i), log mu_i = b0 + sum_l b_l
 #'   z_il,}
+#' (notation: cells \eqn{i = 1, \dots, n}{i = 1, ..., n}, layers \eqn{l
+#' = 1, \dots, L}{l = 1, ..., L}, \eqn{z} the normal quantile of `level`;
+#' built layers: \eqn{z_{il} = 1\{\min_f d_{if} \le \mathrm{rad}\}}{z_il =
+#' 1{min_f d_if <= rad}}, \eqn{\sum_f 1\{d_{if} \le \mathrm{rad}\}}{sum_f
+#' 1{d_if <= rad}}, or the standardised \eqn{\sum_f \exp\{-d_{if}^2 / (2
+#' \mathrm{rad}^2)\}}{sum_f exp(-d_if^2 / (2 rad^2))}, mean 0 and
+#' standard deviation 1 with divisor \eqn{n - 1}, \eqn{d_{if}}{d_if} the
+#' Euclidean distance from cell \eqn{i} to feature \eqn{f}),
 #' the relative risk value of layer \eqn{l} is \eqn{e^{\beta_l}}{exp(b_l)},
 #' with the Wald interval \eqn{e^{\beta_l \mp z\,\mathrm{se}_l}}{exp(b_l -+
 #' z se_l)}, and the relative risk of a cell is
@@ -100,7 +121,10 @@ hitscr <- function(s, home) {
 #' exp(b_l)^z_il} (aliased layers left out); `score` is
 #' \eqn{\mathrm{rr}_i / \min_j \mathrm{rr}_j}{rr_i / min rr}. A cell with a
 #' score of 4 has four times the expected count of the least risky cell,
-#' all else in the model equal. The scores rank places by their features,
+#' all else in the model equal. Assumptions: the counts are independent
+#' Poisson given the layers (no overdispersion, no spatial dependence of
+#' the residuals; both make the standard errors too small), and the
+#' layers are measured without error. The scores rank places by their features,
 #' not people; a high score is a reason to look at a place, and the counts
 #' are of recorded crime, which follows where police look.
 #'
