@@ -262,3 +262,24 @@ def erlmap(lbar: float, ra: Any, mu: Any, tgt: float, np: int = 24, plen: float 
     :math:`\le\alpha`; then ``erltr``.
     """
     return jcall("erlmap", lbar=lbar, ra=ra, mu=mu, tgt=tgt, np=np, plen=plen, days=days)
+
+
+def ediv(x: Any, sig: float = 0.05, nperm: int = 199, minseg: int = 30, alpha: float = 1,
+         seed: Any = None) -> Any:
+    r"""Multiple change points in distribution by energy statistics
+    (e-divisive).
+
+    The arguments and the result are those of R's ``ediv()``; outside R
+    ``seed`` is needed. The result has ``cpts``, ``seg``, ``found``
+    (``cpt``, ``q``, ``p``) and ``seed``.
+
+    Notes
+    -----
+    :math:`\hat E=\frac{2}{nm}\sum|X_i-Y_j|^\alpha-\binom n2^{-1}\sum_{i<k}
+    |X_i-X_k|^\alpha-\binom m2^{-1}\sum_{j<k}|Y_j-Y_k|^\alpha`,
+    :math:`\hat Q=\frac{nm}{n+m}\hat E`, maximised over
+    :math:`\tau,\kappa`; splits kept while the within-segment permutation
+    p-value :math:`(1+\#\{\hat Q^{(r)}\ge\hat Q\})/(R+1)\le` ``sig``
+    (Matteson and James 2014).
+    """
+    return jcall("ediv", x=x, sig=sig, nperm=nperm, minseg=minseg, alpha=alpha, seed=seed)
