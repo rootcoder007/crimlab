@@ -39,9 +39,9 @@
 #' @param ra The relative amplitudes: numbers in \[0, 1\].
 #' @param mu The service rates: numbers above 0.
 #' @inheritParams erlcmp
-#' @param np The periods of the day: one whole number from 2.
-#' @param plen The period length: one number above 0.
-#' @param days The repeats of the day: one whole number from 1.
+#' @param np The periods of the day: one whole number from 2. Default `24`.
+#' @param plen The period length: one number above 0. Default `1`.
+#' @param days The repeats of the day: one whole number from 1. Default `2`.
 #' @return A list of class `erlmap`: `tab`, a data frame with a row per
 #'   grid point (`ra`, `mu`, `rel`, `pdmax`, `pdavg`, `need` the
 #'   server-periods of the staffing); `tgt`; `lbar`.

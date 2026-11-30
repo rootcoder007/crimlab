@@ -52,7 +52,7 @@
 #' @param expo The exposure of each site (MEV or MVKM): positive numbers.
 #' @param grp `NULL` (one population), or the reference population of each
 #'   site: labels.
-#' @param level The one-sided confidence level of \eqn{P}.
+#' @param level The one-sided confidence level of \eqn{P}. Default `0.95`.
 #' @param p `NULL`, or \eqn{P} itself: one positive number (then `level`
 #'   is not used).
 #' @return A data frame of class `crtrt` with a row per site: `grp`, `n`,
@@ -67,9 +67,9 @@
 #'
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
-#'   screening), section 4.4.2.5. AASHTO, Washington, DC.
-#'   Checked against the published edition: chapter 4, equations 4-10
-#'   and 4-11 and exhibit 4-46, sample problem pp. 4-36 to 4-39.
+#'   screening), section 4.4.2.5. AASHTO, Washington, DC. Chapter 4,
+#'   equations 4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to
+#'   4-39.
 #' @seealso [trfx()] for exposures, [ebsafe()] for expected crashes with
 #'   regression to the mean, [enfal()].
 #' @examples

@@ -43,8 +43,8 @@
 #' @param eps The neighbourhood radius: positive, in the unit of the
 #'   coordinates (metres when `lonlat = TRUE`).
 #' @param minpts The fewest points (the point itself included) within `eps`
-#'   of a core point: a whole number from 1.
-#' @param border `TRUE` to put border points in clusters.
+#'   of a core point: a whole number from 1. Default `5`.
+#' @param border `TRUE` to put border points in clusters. Default `TRUE`.
 #' @return A list of class `dbscn`: `cl` (each point's cluster from 1, `NA`
 #'   for noise), `core` (whether each point is a core point) and `sizes`
 #'   (the points in each cluster).

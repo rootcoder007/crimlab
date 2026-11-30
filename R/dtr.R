@@ -87,6 +87,7 @@ detrsp <- function(x, ben, sanc, p) {
 #' @param y `NULL`, or the response of each regime: finite numbers (the
 #'   design must then have full rank).
 #' @param log `TRUE` for the log design, `FALSE` for the plain one.
+#'   Default `FALSE`.
 #' @param rho `NULL`, or a discount rate at which to give the expected cost
 #'   of each regime: one finite number.
 #' @return A list: `rank`; `ident` and `const`, for `certainty`,
@@ -147,8 +148,8 @@ dtrid <- function(p, s, c, y = NULL, log = FALSE, rho = NULL) {
 #' @param a The stake: one finite number, not 0.
 #' @param x The starting shares: three numbers from 0 summing to 1.
 #' @param steps The Runge-Kutta steps: one whole number from 0, at most
-#'   1e7.
-#' @param dt The step size: one positive number.
+#'   1e7. Default `1000`.
+#' @param dt The step size: one positive number. Default `0.01`.
 #' @return A list: `traj`, the shares after each step (`steps + 1` rows);
 #'   `inv`, the invariant `x1 x2 x3` along the path; `drift`, its largest
 #'   departure from the start; `dvdt`, its exact derivative at the start
@@ -269,19 +270,19 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #' @param temp,cost The temptations and inspection costs of the grid:
 #'   finite numbers.
 #' @param steps The replicator steps at each point: one whole number from
-#'   0.
-#' @param rate The step size: one positive number.
+#'   0. Default `600`.
+#' @param rate The step size: one positive number. Default `0.05`.
 #' @param x0 The starting shares of C, P and O: three numbers from 0 with a
 #'   positive sum.
 #' @param model `"mixed"` (the replicator steps) or `"perc"` (the lattice
 #'   of Perc, Donnay and Helbing 2013).
 #' @param rew For `"perc"`: the inspection incentive, the reward for a
-#'   criminal met relative to the fine: one number from 0.
+#'   criminal met relative to the fine: one number from 0. Default `0.5`.
 #' @param noise For `"perc"`: the noise \eqn{K} of the Fermi rule: one
-#'   positive number.
+#'   positive number. Default `0.5`.
 #' @param size For `"perc"`: the side of the lattice: one whole number
 #'   from 2 (the lattices and the shares over time of the grid at most
-#'   1e8 values each).
+#'   1e8 values each). Default `200`.
 #' @param seed For `"perc"`: `NULL` (drawn from R's generator, so
 #'   [set.seed()] fixes it) or a whole number from 0 to 2147483647.
 #' @param pay For `"perc"`: `"each"`, the inspection cost paid at each of

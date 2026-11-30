@@ -73,7 +73,7 @@
 #' @param r The distances: increasing, from 0.
 #' @param sigma `NULL` for no segregation test, or the kernel's standard
 #'   deviation, positive.
-#' @param nsim The number of relabellings: a whole number from 0.
+#' @param nsim The number of relabellings: a whole number from 0. Default `99`.
 #' @inheritParams nnidx
 #' @return A list of class `crossk`: `k`, a data frame of `r`, `k`, `l` and
 #'   `theo` (`pi r^2`); `seg`, `NULL` or a named vector of `t`, `p` (`NaN`
@@ -231,6 +231,7 @@ print.qdrtst <- function(x, ...) {
 #' @param counts The counts: numbers from 0, at least two, adding up to
 #'   more than 1 (a [qdrtst()] count matrix will do).
 #' @param crit The level of the critical indices, above 0 and below 1.
+#'   Default `0.05`.
 #' @return A named vector: `imor`, `mclu`, `muni`, `imst`, `chi` and `p`
 #'   (its upper chi-square tail).
 #' @references Morisita, M. (1959). Measuring of the dispersion of
@@ -310,7 +311,7 @@ morsta <- function(counts, crit = 0.05) {
 #'
 #' @param x The counts: a matrix or data frame of numbers from 0, units by
 #'   groups (named columns), every group with a positive total.
-#' @param delta Atkinson's shape, above 0 and below 1.
+#' @param delta Atkinson's shape, above 0 and below 1. Default `0.5`.
 #' @param w `NULL`, or weights between the units (as [gmoran()] takes
 #'   them), with a positive total.
 #' @return A list of class `dissix`: `d`, the matrix of `D`; `grp`, a data

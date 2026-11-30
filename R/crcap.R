@@ -52,7 +52,7 @@
 #'   by membership: `"100"`, `"010"`, `"001"`, `"110"`, `"101"`, `"011"`,
 #'   `"111"`. Counts from 0.
 #' @param kappa The largest factor by which being on one list changes the
-#'   odds of being on the other: one number from 1 (two lists).
+#'   odds of being on the other: one number from 1 (two lists). Default `1`.
 #' @param int `NULL`, or three-way log interactions at which to give the
 #'   missing cell (three lists).
 #' @return An object of class `crcap`, a list: `type` (`"two"` or
@@ -127,8 +127,8 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' `ratio` is `hi / r` (`NA` when \eqn{r = 0}). When the data contradict
 #' the assumptions (\eqn{r > v / (1 - \beta_{\max})}{r > v / (1 - bmax)})
 #' the set is empty: `lo`, `hi`, `dlo`, `dhi` and `ratio` are then `NaN`
-#' for that row and a warning names the rows (before 0.1.0 a point
-#' \eqn{[lo, lo]} was returned silently). `brk` \eqn{= 1 - v/\mathrm{thr}}{= 1 -
+#' for that row and a warning names the rows. `brk` \eqn{= 1 -
+#' v/\mathrm{thr}}{= 1 -
 #' v / thr} is
 #' the supremum of \eqn{\beta_{\max}}{bmax} for which \eqn{v / (1 -
 #' \beta_{\max}) < \mathrm{thr}}{v / (1 - bmax) < thr}, so the conclusion
@@ -178,12 +178,13 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #' @param r The recorded rates: one number or one per `v`, from 0 to 1.
 #' @param amax,bmax The largest false-positive and false-negative rates of
 #'   the survey: numbers from 0, with a sum below 1.
+#'   Defaults `amax = 0`, `bmax = 0`.
 #' @param thr `NULL`, or a threshold above every `v`.
 #' @param va,ra,rb `NULL`, or the survey's offences of the covered type,
 #'   the recorded ones of that type (both above 0, `ra` at most `va`) and
 #'   the recorded offences of the uncovered type (from 0).
 #' @param lam The least ratio of the uncovered type's recording rate to the
-#'   covered type's: above 0, at most 1.
+#'   covered type's: above 0, at most 1. Default `1`.
 #' @param k `NULL`, or the number of offences in each incident: whole
 #'   numbers from 1.
 #' @return An object of class `dkfig`, a list: `bnd` (with `v`: `v`, `r`,

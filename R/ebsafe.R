@@ -87,6 +87,7 @@
 #'   each row.
 #' @param after `NULL`, or `TRUE` for the rows of the after period.
 #' @param level The level of the interval of \eqn{\theta}{theta}.
+#'   Default `0.95`.
 #' @return A list of class `ebsafe`: `tab`, a data frame with a row per
 #'   site (`site`, `pred`, `obs`, `w`, `eb`, `var`, `last`, `vlast`,
 #'   `excess`, of the before period when `after` is given, and then
@@ -100,8 +101,7 @@
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
 #'   screening), section 4.4.2.11, and chapter 9 (safety effectiveness
-#'   evaluation). AASHTO, Washington, DC.
-#'   Checked against the published edition: chapter 4, equations 4-25 to
+#'   evaluation). AASHTO, Washington, DC. Chapter 4, equations 4-25 to
 #'   4-32; Part C introduction, equations C-8 and C-9; Part C appendix,
 #'   equations A-4 and A-5; chapter 9, section 9.10 and appendix 9A
 #'   (equations 9A.1-1 to 9A.1-13).
