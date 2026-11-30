@@ -61,7 +61,7 @@
 #' (`ww8`, `ww10`, `ww12`, `pam93`: see [opspre()]) or a user's own.
 #'
 #' Errors: an argument not numeric or not finite; `len` not in (0, 24];
-#' `off` below 0; `aww` not positive; `days` not in [1, 366]; `cover` not in
+#' `off` below 0; `aww` not positive; `days` not in \[1, 366\]; `cover` not in
 #' (0, 24]; `posts`, `wage`, `otx` or `short` below 0; lengths that do not
 #' recycle; available hours \eqn{A \le 0}{A <= 0} for a scheme (named).
 #'
@@ -71,7 +71,7 @@
 #' @param aww `NULL` (Wilson and Weiss: \eqn{A = D L - T}), or the paid
 #'   hours of the average week (Police Allocation Manual: \eqn{A = D W/7 -
 #'   T}): positive numbers.
-#' @param days The days in the year: one number in [1, 366].
+#' @param days The days in the year: one number in \[1, 366\].
 #' @param cover The hours a day a post is covered: numbers in (0, 24].
 #' @param posts The posts: numbers from 0.
 #' @param wage `NULL`, or the hourly wage: numbers from 0.
