@@ -36,4 +36,26 @@ def tvtspl(n: Any, frac: Any = (0.5, 0.25, 0.25), strata: Any = None, seed: Any 
     Berk, R. A. (2016). Statistical Learning from a Regression Perspective,
     2nd ed. Springer, sec. 1.6.2. doi:10.1007/978-3-319-44048-4
     """
-    return jcall("tvtspl", n=n, frac=list(frac), strata=strata, seed=seed)
+    return jcall("tvtspl", n=n, frac=None if frac is None else list(frac), strata=strata, seed=seed)
+
+
+def knnsm(x: Any, y: Any, k: Any = None, span: Any = 0.25, newx: Any = None) -> Any:
+    r"""Nearest-neighbour smoother (Berk 2016, sec. 2.5.1).
+
+    Returns ``fit``, ``nn``, ``pred``, ``k``, ``df``, ``rss`` and ``gcv``.
+
+    Notes
+    -----
+    With :math:`d_i(z) = \lVert x_i - z \rVert` and :math:`d_{(k)}(z)` the
+    :math:`k`-th smallest, :math:`N_k(z) = \{i : d_i(z) \le d_{(k)}(z)\}`
+    (ties kept) and :math:`\hat f(z) = |N_k(z)|^{-1} \sum_{i \in N_k(z)} y_i`;
+    :math:`k = \max(1, \lfloor span\, n + 1/2 \rfloor)` without ``k``.
+    :math:`df = \operatorname{tr} S = \sum_i 1/|N_k(x_i)|`,
+    :math:`GCV = n\,RSS/(n - df)^2`.
+
+    References
+    ----------
+    Berk (2016), sec. 2.5.1; Craven and Wahba (1979), Numer. Math. 31,
+    377-403, doi:10.1007/BF01404567.
+    """
+    return jcall("knnsm", x=x, y=y, k=k, span=span, newx=newx)
