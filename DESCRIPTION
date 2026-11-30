@@ -64,28 +64,8 @@ Imports:
     grDevices,
     stats
 Suggests:
-    cmprsk,
-    e1071,
-    forecast,
-    gbm,
-    glmnet,
-    grf,
     knitr,
-    lme4,
-    lpSolve,
-    nnet,
-    pROC,
-    prodlim,
-    quadprog,
-    quantreg,
-    queueing,
-    randomForest,
     rmarkdown,
-    rpart,
-    sandwich,
-    statmod,
-    survey,
-    survival,
     testthat (>= 3.1.5)
 VignetteBuilder: knitr
 SystemRequirements: C++17
