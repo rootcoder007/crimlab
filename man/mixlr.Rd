@@ -35,7 +35,8 @@ are not modelled. See \code{proof("mixlr")}.
 With no alleles to explain and one unknown, the denominator is the chance
 a random person is not excluded from the mixture.
 
-With \eqn{P = \sum_i p_i} the summed frequency of the alleles in the
+With \eqn{P = \sum_i p_i}{P = sum_i p_i} the summed frequency of the alleles
+in the
 mixture, \eqn{U} the alleles left unexplained and \eqn{x} the number of
 unknown contributors, the chance that \eqn{x} unrelated people carry
 only alleles of the mixture and between them every allele of \eqn{U}

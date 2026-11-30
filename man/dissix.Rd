@@ -44,7 +44,7 @@ x_{ik} / t_i}, \eqn{P = X_k / T} and \eqn{E(p) = -p \log p - (1 - p)
   (sum_i (1 - p_i)^(1 - delta) p_i^delta t_i / (P T))^(1 / (1 - delta)),
   G = sum_i sum_j t_i t_j |p_i - p_j| / (2 T^2 P (1 - P)),}
 the segregation index, Theil's entropy index, Atkinson's index with
-shape \eqn{\delta} (\code{delta}) and the Gini index; all four are 0 when
+shape \eqn{\delta}{delta} (\code{delta}) and the Gini index; all four are 0 when
 every unit has the group's overall share and 1 at complete separation
 (\code{NA} when the group is everyone). With weights \eqn{w_{ij}} between
 the units, Morrill's (1991) adjusted

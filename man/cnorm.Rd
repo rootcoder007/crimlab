@@ -13,9 +13,9 @@ cnormlpdf(x, mean = 0, sd = 1)
 \arguments{
 \item{x}{Numeric vector of quantiles.}
 
-\item{mean}{The mean \eqn{\mu}, one finite number.}
+\item{mean}{The mean \eqn{\mu}{mu}, one finite number.}
 
-\item{sd}{The standard deviation \eqn{\sigma}, one positive finite
+\item{sd}{The standard deviation \eqn{\sigma}{sigma}, one positive finite
 number.}
 }
 \value{

@@ -42,10 +42,13 @@ dimensions), \code{achain} and \code{bchain}.
 }
 \description{
 The probit ideal-point model \eqn{P(y_{ij} = 1) = \Phi(\beta_j' x_i -
-\alpha_j)} with priors \eqn{x_i \sim N(0, I)} and \eqn{(\alpha_j,
-\beta_j) \sim N(0, v I)} (Clinton, Jackman and Rivers 2004), by the
+\alpha_j)}{P(y_ij = 1) = Phi(beta_j' x_i - alpha_j)} with priors \eqn{x_i
+\sim N(0, I)}{x_i ~ N(0, I)} and \eqn{(\alpha_j,
+\beta_j) \sim N(0, v I)}{(alpha_j, beta_j) ~ N(0, v I)} (Clinton, Jackman and
+Rivers 2004), by the
 Gibbs sampler of Albert and Chib (1993): latent utilities from
-truncated normals, then every \eqn{(\alpha_j, \beta_j)} and every
+truncated normals, then every \eqn{(\alpha_j, \beta_j)}{(alpha_j, beta_j)}
+and every
 \eqn{x_i} from its normal full conditional. Every draw is an inverse
 normal of a uniform of Philox4x32-10 (Salmon et al. 2011), sweep
 \eqn{t} on stream \eqn{t} of key \code{seed}, so a chain is the same on

@@ -114,7 +114,7 @@ Rows \eqn{i = 1, \dots, n}{i = 1..n} carry covariates \eqn{X_i \in
 \Gamma_{i1} - \Gamma_{i0}}{G_i = G_i1 - G_i0} with \eqn{E[\Gamma_i
 \mid X_i] = \tau(X_i)}{E[G_i | X_i] = tau(X_i)}, the conditional
 average treatment effect, when the nuisances are right (the scores of
-\code{\link[=polval]{polval()}}: unconfoundedness and overlap). A tree \eqn{\Pi} is a
+\code{\link[=polval]{polval()}}: unconfoundedness and overlap). A tree \eqn{\Pi}{Pi} is a
 partition of the covariate space into leaves \eqn{\ell}{l}; its
 estimand in leaf \eqn{\ell}{l} is \eqn{\tau_\ell = E[\Gamma_i \mid X_i
 \in \ell]}{tau_l = E[G_i | X_i in l]}, the average effect there. The
@@ -125,7 +125,7 @@ estimation rows \eqn{S^{est}}{S_est} (\eqn{N^{est}}{N_est}).
 
 \section{Criterion and algorithm}{
 
-For a partition \eqn{\Pi} with, over the training rows of leaf
+For a partition \eqn{\Pi}{Pi} with, over the training rows of leaf
 \eqn{\ell}{l}, \eqn{n_\ell}{n_l} rows, mean \eqn{\bar\Gamma_\ell}{
 Gbar_l} and variance \eqn{S^2_\ell}{S2_l} (divisor \eqn{n_\ell -
 1}{n_l - 1}), the honest criterion of Athey and Imbens (2016) is

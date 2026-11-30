@@ -22,7 +22,8 @@ rate; the p-value of a chi-square statistic \eqn{q} on \eqn{k} degrees
 of freedom is \eqn{1 - P(k/2, q/2)}.
 }
 \details{
-\deqn{P(a, x) = \frac{1}{\Gamma(a)} \int_0^x t^{a-1} e^{-t} \, dt,}
+\deqn{P(a, x) = \frac{1}{\Gamma(a)} \int_0^x t^{a-1} e^{-t} \, dt,}{P(a, x) =
+(1 / Gamma(a)) int_0^x t^(a-1) e^(-t) dt,}
 computed by the package's own gamma kernel, which agrees with
 \code{stats::pgamma(x, shape)} to rounding. For a rate \eqn{r}, pass \code{x * r}.
 A negative \code{x} gives 0, \code{NA} gives \code{NA} and \code{Inf} gives 1; \code{shape = Inf}

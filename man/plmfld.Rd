@@ -38,7 +38,7 @@ wide the affected area is.
 Every grid point \eqn{(x_i, y_j, z)} is passed to \code{\link{gplume}}
 in one call, with the source at the origin and the wind along \eqn{+x};
 the field is therefore zero (or vanishingly small) upwind and at
-\eqn{x \le 0}. The concentration is in the mass unit of \code{q} per
+\eqn{x \le 0}{x <= 0}. The concentration is in the mass unit of \code{q} per
 cubic metre (grams per cubic metre for \code{q} in grams per second).
 \code{dx} and \code{dy} are the median grid spacings. The cost is one
 plume evaluation per grid point.

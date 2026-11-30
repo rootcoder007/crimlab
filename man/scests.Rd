@@ -46,7 +46,8 @@ unmatched (said in the attribute \code{unmatched}) if no single measure fits.
 A coefficient of variation \eqn{c} (in percent) gives log-normal limits
 \eqn{e \exp(\mp z \sqrt{\log(1 + (c/100)^2)})}{e exp(-/+ z sqrt(log(1 +
 (c/100)^2)))}, which stay positive however large \eqn{c} is; a standard error
-\eqn{s} the limits \eqn{e \mp z s}; the column \code{cisou} says which
+\eqn{s} the limits \eqn{e \mp z s}{e -/+ z s}; the column \code{cisou} says
+which
 (\code{"published"}, \code{"cv"} or \code{"se"}). When the unit of measure
 (\code{UOM}) of the estimate starts with "Percent", the limits computed so
 are cut at 0 and 100, the range of a percentage; other units are left as they

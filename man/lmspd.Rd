@@ -39,14 +39,19 @@ independent normal errors (Cliff and Ord 1981, as
 \code{spdep::lm.morantest()}):
 \deqn{E(I) = \frac{n}{S_0} \frac{tr(MW)}{n - k}, \quad
   Var(I) = \left(\frac{n}{S_0}\right)^2 \frac{tr(MWMW') + tr(MWMW) +
-  tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,}
-and \eqn{z = (I - E(I)) / \sqrt{Var(I)}} with its upper normal tail
+  tr(MW)^2}{(n - k)(n - k + 2)} - E(I)^2,}{E(I) = (n / S_0) (tr(MW) / (n -
+k)), Var(I) = (n / S_0)^2 ((tr(MWMW') + tr(MWMW) + tr(MW)^2) / ((n - k)(n - k
++ 2))) - E(I)^2,}
+and \eqn{z = (I - E(I)) / \sqrt{Var(I)}}{z = (I - E(I)) / sqrt(Var(I))} with
+its upper normal tail
 (residuals of neighbours alike). These are not the moments of
 \code{\link[=gmoran]{gmoran()}}, which are those of a raw variable.
 
 The Lagrange multiplier tests (Anselin 1988; Anselin, Bera, Florax and
-Yoon 1996), with \eqn{\sigma^2 = e'e / n}, \eqn{T = tr(W'W + W^2)},
-\eqn{d_e = e'We / \sigma^2}, \eqn{d_l = e'Wy / \sigma^2} and
+Yoon 1996), with \eqn{\sigma^2 = e'e / n}{sigma^2 = e'e / n}, \eqn{T = tr(W'W
++ W^2)},
+\eqn{d_e = e'We / \sigma^2}{d_e = e'We / sigma^2}, \eqn{d_l = e'Wy /
+\sigma^2}{d_l = e'Wy / sigma^2} and
 \eqn{nJ = [(WX\hat\beta)'M(WX\hat\beta) + T\sigma^2] / \sigma^2}{nJ = [(W X
 beta)' M (W X beta) + T sigma^2] / sigma^2}: \code{lmerr} \eqn{= d_e^2 / T}, the
 test of a spatial error (Burridge 1980 showed it is the score test that
@@ -61,7 +66,8 @@ suffices and a model with both lags, such as the spatial Durbin model, is the
 usual next step.
 
 The traces are computed from the weights' pairs without forming an
-\eqn{n \times n} matrix. The weights are used as given: row-standardise
+\eqn{n \times n}{n x n} matrix. The weights are used as given:
+row-standardise
 them first (\code{\link[=spwt]{spwt()}}'s default) to test as most applied work does.
 
 Errors: \code{y} or \code{x} not finite numbers; \code{x} with another number of rows

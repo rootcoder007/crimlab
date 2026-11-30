@@ -29,7 +29,8 @@ goodness-of-fit test. When the reference is itself a sample, use
 \details{
 Categories present in one argument and not the other are aligned by
 name, so a vanished category registers as a shortfall. With \eqn{O_j}
-the observed counts and \eqn{E_j = N e_j / \sum e} the reference scaled
+the observed counts and \eqn{E_j = N e_j / \sum e}{E_j = N e_j / sum e} the
+reference scaled
 to the observed total, \deqn{X^2 = \sum_j \frac{(O_j - E_j)^2}{E_j}}{X2 =
 sum_j (O_j - E_j)^2 / E_j}
 over the categories with \eqn{E_j > 0}, on \eqn{k - 1} degrees of

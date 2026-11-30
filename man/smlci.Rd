@@ -43,31 +43,41 @@ deaths in custody, the escapes of one year or the complaints against one
 unit are such counts. Every argument is vectorised.
 }
 \details{
-With \eqn{\alpha = 1 - } \code{level}, \eqn{z} the normal quantile at
-\eqn{1 - \alpha / 2}, \eqn{\hat p = x / n} and \eqn{B(q; a, b)} the
+With \eqn{\alpha = 1 - }{alpha = 1 -} \code{level}, \eqn{z} the normal quantile at
+\eqn{1 - \alpha / 2}{1 - alpha / 2}, \eqn{\hat p = x / n}{p_hat = x / n} and
+\eqn{B(q; a, b)} the
 \eqn{q} quantile of the beta distribution, the methods for a
 proportion:
 \itemize{
 \item \code{"wilson"} (the default with \code{n}): the score interval of Wilson
 (1927),
 \deqn{\frac{\hat p + z^2 / (2n) \pm z \sqrt{\hat p (1 - \hat p) / n +
-  z^2 / (4 n^2)}}{1 + z^2 / n};}
+  z^2 / (4 n^2)}}{1 + z^2 / n};}{((p_hat + z^2 / (2n) +/- z sqrt(p_hat (1 -
+p_hat) / n + z^2 / (4 n^2))) / (1 + z^2 / n));}
 \item \code{"cp"}: the exact interval of Clopper and Pearson (1934),
-\eqn{B(\alpha / 2; x, n - x + 1)} to \eqn{B(1 - \alpha / 2; x + 1,
-  n - x)}, 0 below when \eqn{x = 0} and 1 above when \eqn{x = n};
+\eqn{B(\alpha / 2; x, n - x + 1)}{B(alpha / 2; x, n - x + 1)} to \eqn{B(1 -
+\alpha / 2; x + 1,
+  n - x)}{B(1 - alpha / 2; x + 1, n - x)}, 0 below when \eqn{x = 0} and 1
+above when \eqn{x = n};
 \item \code{"ac"}: the interval of Agresti and Coull (1998), the Wald interval
-at \eqn{\tilde n = n + z^2} and \eqn{\tilde p = (x + z^2 / 2) /
-  \tilde n}, \eqn{\tilde p \pm z \sqrt{\tilde p (1 - \tilde p) /
-  \tilde n}}, kept within 0 and 1;
+at \eqn{\tilde n = n + z^2}{n_tilde = n + z^2} and \eqn{\tilde p = (x + z^2
+/ 2) /
+  \tilde n}{p_tilde = (x + z^2 / 2) / n_tilde}, \eqn{\tilde p \pm z
+\sqrt{\tilde p (1 - \tilde p) /
+  \tilde n}}{p_tilde +/- z sqrt(p_tilde (1 - p_tilde) / n_tilde)}, kept
+within 0 and 1;
 \item \code{"jeffreys"}: the quantiles of the Jeffreys posterior,
-\eqn{B(\alpha / 2; x + 1/2, n - x + 1/2)} to
-\eqn{B(1 - \alpha / 2; x + 1/2, n - x + 1/2)}, with the lower end 0
+\eqn{B(\alpha / 2; x + 1/2, n - x + 1/2)}{B(alpha / 2; x + 1/2, n - x +
+1/2)} to
+\eqn{B(1 - \alpha / 2; x + 1/2, n - x + 1/2)}{B(1 - alpha / 2; x + 1/2, n -
+x + 1/2)}, with the lower end 0
 when \eqn{x = 0} and the upper end 1 when \eqn{x = n}, as Brown, Cai
 and DasGupta (2001) set it;
 \item \code{"midp"}: the mid-p interval (Berry and Armitage 1995), the
 proportions \eqn{p} at which \eqn{P(X > x) + P(X = x) / 2} and
 \eqn{P(X < x) + P(X = x) / 2}, for \eqn{X} binomial on \eqn{n} and
-\eqn{p}, equal \eqn{\alpha / 2}: the exact interval with half the
+\eqn{p}, equal \eqn{\alpha / 2}{alpha / 2}: the exact interval with half
+the
 chance of the count observed, less conservative than \code{"cp"}. Each end
 is found by bisection on \eqn{[0, 1]} until the halves meet in the
 last digit of a double.
@@ -76,7 +86,8 @@ last digit of a double.
 For a count, without \code{n}:
 \itemize{
 \item \code{"garwood"} (the default without \code{n}): the exact interval of Garwood
-(1936), \eqn{G(\alpha / 2; x)} to \eqn{G(1 - \alpha / 2; x + 1)},
+(1936), \eqn{G(\alpha / 2; x)}{G(alpha / 2; x)} to \eqn{G(1 - \alpha / 2; x
++ 1)}{G(1 - alpha / 2; x + 1)},
 \eqn{G(q; a)} the \eqn{q} quantile of the gamma distribution of shape
 \eqn{a} (half the chi-square quantiles on \eqn{2x} and \eqn{2x + 2}
 degrees of freedom), 0 below when \eqn{x = 0};
@@ -85,7 +96,8 @@ give it and the SEER*Stat help of the National Cancer Institute
 writes it out,
 \deqn{x \left(1 - \frac{1}{9x} - \frac{z}{3 \sqrt x}\right)^3
   \quad\textrm{to}\quad (x + 1) \left(1 - \frac{1}{9(x + 1)} +
-  \frac{z}{3 \sqrt{x + 1}}\right)^3,}
+  \frac{z}{3 \sqrt{x + 1}}\right)^3,}{x (1 - (1 / (9x)) - (z / (3
+sqrt(x))))^3 to (x + 1) (1 - (1 / (9(x + 1))) + (z / (3 sqrt(x + 1))))^3,}
 the lower end 0 when \eqn{x = 0} (and when the cube would be below 0,
 at a level far above 0.99).
 }

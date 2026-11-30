@@ -240,15 +240,19 @@ treatment and under control, whose difference is \code{coef}. For the
 average effect (\code{"irm"} with \code{"ate"}, \code{"aipw"}), with \eqn{g_0},
 \eqn{g_1} the outcome regressions and \eqn{m} the propensity,
 \deqn{\psi_{1i} = g_{1i} + d_i (y_i - g_{1i}) / m_i, \quad
-  \psi_{0i} = g_{0i} + (1 - d_i) (y_i - g_{0i}) / (1 - m_i),}
-each mean the mean of its \eqn{\psi}; for the effect on the treated
+  \psi_{0i} = g_{0i} + (1 - d_i) (y_i - g_{0i}) / (1 - m_i),}{psi_1i = g_1i +
+d_i (y_i - g_1i) / m_i, psi_0i = g_0i + (1 - d_i) (y_i - g_0i) / (1 - m_i),}
+each mean the mean of its \eqn{\psi}{psi}; for the effect on the treated
 (\code{"atte"}), with \eqn{q} the treated share of the row's fold,
 \deqn{\mu_1 = \frac{\sum_i d_i y_i / q_i}{\sum_i d_i / q_i}, \quad
   \mu_0 = \frac{\sum_i \{d_i g_{0i} + m_i (1 - d_i) (y_i - g_{0i}) /
-  (1 - m_i)\} / q_i}{\sum_i d_i / q_i},}
+  (1 - m_i)\} / q_i}{\sum_i d_i / q_i},}{mu_1 = ((sum_i d_i y_i / q_i) /
+(sum_i d_i / q_i)), mu_0 = ((sum_i {d_i g_0i + m_i (1 - d_i) (y_i - g_0i) /
+(1 - m_i)} / q_i) / (sum_i d_i / q_i)),}
 the mean among the treated and the mean they would have had untreated.
 Each standard error is the effect's rule applied to the arm's score
-(the standard deviation over \eqn{\sqrt n} for \code{"aipw"}, as \code{\link[=aipwx]{aipwx()}}
+(the standard deviation over \eqn{\sqrt n}{sqrt(n)} for \code{"aipw"}, as
+\code{\link[=aipwx]{aipwx()}}
 and the 'AIPW' package). For \code{"tmle"} the means are the plug-in means
 of the fluctuated outcome predictions, each with the standard deviation
 of its arm's influence function.

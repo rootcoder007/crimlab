@@ -59,8 +59,9 @@ and 500. So \code{\link[=fairdf]{fairdf()}} on \code{det} should find a ratio ne
 \code{\link[=scrdsp]{scrdsp()}} on \code{risk} a gap near \verb{100 bias}, and \code{\link[=calaud]{calaud()}} the other
 groups' areas ranked as riskier than their recorded outcomes.
 
-In symbols, for a record of group \eqn{g} with \eqn{\beta} = \code{bias},
-\eqn{p_0} = \code{base} and \eqn{\delta_g = 0} for the reference group and
+In symbols, for a record of group \eqn{g} with \eqn{\beta}{beta} = \code{bias},
+\eqn{p_0} = \code{base} and \eqn{\delta_g = 0}{delta_g = 0} for the reference
+group and
 1 for the others: \eqn{P(\mathrm{truth} = 1) = p_0}{P(truth = 1) =
 p0}, \eqn{P(\mathrm{det} = 1) = \min(1, \max(0, p_0 (1 - \delta_g
 \beta)))}{P(det = 1) = min(1, max(0, p0 (1 - d_g beta)))} and

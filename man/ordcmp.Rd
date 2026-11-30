@@ -59,17 +59,23 @@ one category cut from it.
 \details{
 With shares \eqn{p_i} in the group and \eqn{q_j} in the reference
 over categories ordered from lowest to highest, the probability of a higher
-rating, ties counted half, is \eqn{A = \sum_i p_i (Q_{i-1} + q_i / 2)} with
+rating, ties counted half, is \eqn{A = \sum_i p_i (Q_{i-1} + q_i / 2)}{A =
+sum_i p_i (Q_(i-1) + q_i / 2)} with
 \eqn{Q_i} the reference's cumulative shares and \eqn{Q_0 = 0}: the
-Mann-Whitney probability, equal to \eqn{\alpha / (1 + \alpha)} for Agresti's
-(1980) generalized odds ratio \eqn{\alpha} with ties split equally, and to
+Mann-Whitney probability, equal to \eqn{\alpha / (1 + \alpha)}{alpha / (1 +
+alpha)} for Agresti's
+(1980) generalized odds ratio \eqn{\alpha}{alpha} with ties split equally,
+and to
 the mean ridit of the group with the reference as the standard (Bross 1958).
-0.5 is no difference; \eqn{2A - 1} is Cliff's \eqn{\delta}, the share rating
+0.5 is no difference; \eqn{2A - 1} is Cliff's \eqn{\delta}{delta}, the share
+rating
 higher less the share rating lower.
 
 Its variance is that of the two-sample U statistic, \eqn{\sigma_1^2 / n_1 +
-\sigma_0^2 / n_0}, with \eqn{\sigma_1^2} the variance over the group of each
-category's placement in the reference and \eqn{\sigma_0^2} the converse
+\sigma_0^2 / n_0}{sigma_1^2 / n_1 + sigma_0^2 / n_0}, with
+\eqn{\sigma_1^2}{sigma_1^2} the variance over the group of each
+category's placement in the reference and \eqn{\sigma_0^2}{sigma_0^2} the
+converse
 (Brunner and Munzel 2000). The sample sizes are the effective ones the
 published limits imply: for each category, \eqn{n = p(1 - p) / s^2} with
 \eqn{s} the standard error from the limits' width, taking the median over the

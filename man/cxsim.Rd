@@ -61,10 +61,10 @@ ignorability given the observed covariates then fails.
 \details{
 Person-year \eqn{i} falls in cluster \eqn{c(i)}, drawn uniformly from
 the \code{ncl}, with intercept \eqn{u_c \sim N(0, \sigma^2)}{u_c ~ N(0,
-sigma^2)}, \eqn{\sigma} = \code{sdcl}; its age group is 18 to 24, 25 to 49
+sigma^2)}, \eqn{\sigma}{sigma} = \code{sdcl}; its age group is 18 to 24, 25 to 49
 or 50+ with chances 0.15, 0.74 and 0.11, it is male with chance 0.9,
 and \eqn{z_i \sim N(0, 1)}{z_i ~ N(0, 1)} is the unobserved trait. With
-\eqn{\gamma} = \code{conf},
+\eqn{\gamma}{gamma} = \code{conf},
 \deqn{\mathrm{logit}\, P(x_i = 1) = -2 + 0.3\, a_i + 0.2\, m_i +
   0.5\, u_{c(i)} + \gamma z_i,}{logit P(x_i = 1) = -2 + 0.3 a_i +
   0.2 m_i + 0.5 u_c(i) + gamma z_i,}
@@ -73,8 +73,8 @@ and \eqn{z_i \sim N(0, 1)}{z_i ~ N(0, 1)} is the unobserved trait. With
   u_c(i) + gamma z_i,}
 with \eqn{x_i} the treatment \code{cx}, \eqn{a_i} and \eqn{o_i} 1 for the
 groups 18 to 24 and 50+, \eqn{m_i} 1 for male; the count is negative
-binomial with mean \eqn{\mu_i} and variance \eqn{\mu_i +
-\mu_i^2 / \theta}{mu_i + mu_i^2 / theta}, \eqn{\theta} = \code{theta}.
+binomial with mean \eqn{\mu_i}{mu_i} and variance \eqn{\mu_i +
+\mu_i^2 / \theta}{mu_i + mu_i^2 / theta}, \eqn{\theta}{theta} = \code{theta}.
 
 The estimators: \code{crude}, the Poisson log rate ratio of \code{cx} alone; \code{mixed},
 \code{\link[=cntmix]{cntmix()}} on the full table with the covariates (log rate ratio,

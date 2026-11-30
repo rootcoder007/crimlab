@@ -49,12 +49,16 @@ intervals, and predicts it at new values.
 }
 \details{
 \code{"ns"}: the natural (restricted) cubic spline with \code{k} knots
-\eqn{t_1 < \dots < t_k} at the quantiles of \code{x} that Harrell (2015,
+\eqn{t_1 < \dots < t_k}{t_1 < ... < t_k} at the quantiles of \code{x} that Harrell
+(2015,
 section 2.4.6, table 2.3) recommends, linear beyond the outer knots.
-Its basis is \eqn{1}, \eqn{x} and, for \eqn{j = 1, \dots, k - 2},
+Its basis is \eqn{1}, \eqn{x} and, for \eqn{j = 1, \dots, k - 2}{j = 1, ...,
+k - 2},
 \deqn{\frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3
   \frac{t_k - t_j}{t_k - t_{k-1}} + (x - t_k)_+^3
-  \frac{t_{k-1} - t_j}{t_k - t_{k-1}}}{(t_k - t_1)^2},}
+  \frac{t_{k-1} - t_j}{t_k - t_{k-1}}}{(t_k - t_1)^2},}{(((x - t_j)_(+)^3 -
+(x - t_(k-1))_(+)^3 ((t_k - t_j) / (t_k - t_(k-1))) + (x - t_k)_(+)^3
+((t_(k-1) - t_j) / (t_k - t_(k-1)))) / ((t_k - t_1)^2)),}
 the truncated-power form (the basis of \code{\link[=jntx]{jntx()}}); it spans the same
 curves as \code{splines::ns()} with those knots, so the fitted values are
 those of \code{lm(y ~ ns(x, knots = t[2:(k - 1)], Boundary.knots = t[c(1, k)]))}. The effective degrees of freedom are \eqn{k}.
@@ -64,16 +68,20 @@ those of \code{lm(y ~ ns(x, knots = t[2:(k - 1)], Boundary.knots = t[c(1, k)]))}
 (\code{nseg + 3} functions), with a penalty on the second differences of
 adjacent coefficients, \eqn{\hat\beta = (B'B + \lambda D'D)^{-1} B'y}{beta =
 (B'B + lambda D'D)^-1 B'y}. The effective degrees of freedom are the trace of
-the hat matrix \eqn{H = B (B'B + \lambda D'D)^{-1} B'}. Without \code{lambda} it
-is chosen on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots, 10^{8}} by
+the hat matrix \eqn{H = B (B'B + \lambda D'D)^{-1} B'}{H = B (B'B + lambda
+D'D)^(-1) B'}. Without \code{lambda} it
+is chosen on the grid \eqn{\lambda = 10^{-4}, 10^{-3.75}, \dots,
+10^{8}}{lambda = 10^(-4), 10^(-3.75), ..., 10^8} by
 generalised cross-validation, \eqn{GCV = n\,RSS / (n - tr H)^2}
-(Craven and Wahba 1978), the first smallest on a tie. As \eqn{\lambda}
+(Craven and Wahba 1978), the first smallest on a tie. As
+\eqn{\lambda}{lambda}
 grows the fit goes to a straight line.
 
 With \eqn{\hat\sigma^2 = RSS / (n - tr H)}{sigma^2 = RSS / (n - tr H)}, the
 standard error of the fit at \eqn{x} with basis row \eqn{b} is
 \eqn{\hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}}{sigma sqrt(b' (B'B +
-lambda D'D)^-1 b)}: the usual one for \code{"ns"} (\eqn{\lambda = 0}) and the
+lambda D'D)^-1 b)}: the usual one for \code{"ns"} (\eqn{\lambda = 0}{lambda = 0})
+and the
 Bayesian one of a penalised fit for \code{"ps"}, whose intervals hold their level
 on average over \code{x} (Nychka 1988; Wood 2017, section 6.10). The intervals use
 Student's t on \eqn{n - tr H} degrees of freedom. A P-spline is not defined

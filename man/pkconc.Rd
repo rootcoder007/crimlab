@@ -69,26 +69,30 @@ the result is not a basis for a finding about one person without a
 toxicologist.
 }
 \details{
-After a dose \eqn{D} taken at time \eqn{\tau} by mouth (\code{route = "oral"}), with bioavailability \eqn{F}, volume of distribution \eqn{V}
-(litres), absorption rate \eqn{k_a = \ln 2 / t_{1/2,a}} and elimination
-rate \eqn{k_e = \ln 2 / t_{1/2}}, the concentration at
-\eqn{s = t - \tau \ge 0} is Bateman's function
-\deqn{C(t) = \frac{F D k_a}{V (k_a - k_e)} (e^{-k_e s} - e^{-k_a s}),}
+After a dose \eqn{D} taken at time \eqn{\tau}{tau} by mouth (\code{route = "oral"}), with bioavailability \eqn{F}, volume of distribution \eqn{V}
+(litres), absorption rate \eqn{k_a = \ln 2 / t_{1/2,a}}{k_a = ln 2 /
+t_(1/2,a)} and elimination
+rate \eqn{k_e = \ln 2 / t_{1/2}}{k_e = ln 2 / t_(1/2)}, the concentration at
+\eqn{s = t - \tau \ge 0}{s = t - tau >= 0} is Bateman's function
+\deqn{C(t) = \frac{F D k_a}{V (k_a - k_e)} (e^{-k_e s} - e^{-k_a s}),}{C(t) =
+((F D k_a) / (V (k_a - k_e))) (e^(-k_e s) - e^(-k_a s)),}
 or \eqn{F D k_e s e^{-k_e s} / V} when \eqn{k_a = k_e}; after an
 intravenous bolus (\code{"iv"}) it is \eqn{D e^{-k_e s} / V} (Gibaldi and
 Perrier 1982). Doses add
 (superposition). \eqn{V} is \code{vd} times the body weight, or the total
 volume of the table when it gives one. The area under the curve to
-infinity is \eqn{\sum F D / (V k_e)}. The peak is the highest
+infinity is \eqn{\sum F D / (V k_e)}{sum F D / (V k_e)}. The peak is the
+highest
 concentration after a dose (found by bisection on the derivative
 between each dose and the single-dose peak time
-\eqn{\ln(k_a / k_e) / (k_a - k_e)} after it). \code{tbelow} is the time at
+\eqn{\ln(k_a / k_e) / (k_a - k_e)}{ln(k_a / k_e) / (k_a - k_e)} after it).
+\code{tbelow} is the time at
 which the concentration, falling after the last dose's single-dose
 peak time, reaches \code{thr}; \code{NA} when it is below \code{thr} there already
 (it may have crossed \code{thr} earlier: read \code{conc}).
 
 The concentration is in the unit of \code{dose} per litre: a dose in mg
-gives mg/L (= \eqn{\mu}g/mL), in \eqn{\mu}g gives \eqn{\mu}g/L
+gives mg/L (= \eqn{\mu}{mu}g/mL), in \eqn{\mu}{mu}g gives \eqn{\mu}{mu}g/L
 (= ng/mL).
 
 \code{sub} fills, from published averages, the parameters not given; a
@@ -104,8 +108,9 @@ psilocybin (Becker et al. 2022, table 2; 1.8, 1.4 and 1.8 h after
 3 h). \code{f}, \code{vd} and \code{tabs}: not given there.
 \item \code{"lsd"}: \eqn{t_{1/2}} 2.6 h, \eqn{V/F} 46 L in all (not per kg; the
 subjects weighed 68 kg on average) and \eqn{k_a} 1.4 per hour, so
-\eqn{t_{1/2,a} = \ln 2 / 1.4} h: the geometric means of the
-one-compartment fit after 100 \eqn{\mu}g by mouth (Dolder et al.
+\eqn{t_{1/2,a} = \ln 2 / 1.4}{t_(1/2,a) = ln 2 / 1.4} h: the geometric
+means of the
+one-compartment fit after 100 \eqn{\mu}{mu}g by mouth (Dolder et al.
 2017, table 1).
 \item \code{"mdma"}: \eqn{t_{1/2}} 6.9 h and \eqn{V/F} 5.5 L/kg after 1.0 mg/kg
 by mouth (Kolbrich et al. 2008, tables 2-3); \code{tabs}: not given (the

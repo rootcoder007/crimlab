@@ -38,7 +38,7 @@ cost of an offence \eqn{p s e^{-\rho c}}{p s exp(-rho c)} has the log
 \eqn{\log p + \log s - \rho c}{log p + log s - rho c}, linear on that
 scale, so a response to the expected cost has \eqn{\beta_3 = -\rho
 \beta_1}{b3 = -rho b1}, and \eqn{-\beta_3 / \beta_1}{-b3 / b1} is the
-discount rate \eqn{\rho} the response implies. The rate is identified
+discount rate \eqn{\rho}{rho} the response implies. The rate is identified
 only under that model of the response.
 }
 \examples{

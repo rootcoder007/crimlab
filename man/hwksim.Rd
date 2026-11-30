@@ -59,7 +59,7 @@ nu(t) + eta sum_(t_j < t) g(t - t_j)}, with \eqn{g} the exponential,
 Weibull or Lomax density there. It is simulated as a cluster process:
 \enumerate{
 \item immigrants (generation 0): a Poisson process of rate
-\eqn{\nu(t)} on \eqn{[0, \mathrm{hor})}{[0, hor)}, drawn as a
+\eqn{\nu(t)}{nu(t)} on \eqn{[0, \mathrm{hor})}{[0, hor)}, drawn as a
 homogeneous process of rate \eqn{\bar\nu = e^{a_0 + \max(0, a_1) +
 \sqrt{a_2^2 + a_3^2}}}{nubar = exp(a0 + max(0, a1) + sqrt(a2^2 +
 a3^2))} (an upper bound of the cyclic baseline; \eqn{e^{a_0}}{exp(a0)}
@@ -76,7 +76,7 @@ With \code{win}, immigrants are uniform on the rectangle and a child lies
 at its parent's position plus \eqn{N_2(0, \sigma^2 I)}{N2(0, sigma^2
 I)}, so the space-time intensity is \eqn{\nu + \eta \sum_j g(t - t_j)
 \phi_\sigma(s - s_j)}{nu + eta sum_j g(t - t_j) phi_sigma(s - s_j)}
-with \eqn{\nu} per unit area. Discarding the children outside the
+with \eqn{\nu}{nu} per unit area. Discarding the children outside the
 window is the edge effect of a window cut from a larger process.
 
 \strong{Properties.} For \eqn{\eta < 1}{eta < 1} the clusters are a.s.

@@ -56,8 +56,8 @@ adventitious match.
 
 Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
 \eqn{E} is that one person, Smith, of the \eqn{n} in the database
-matches and the others do not; \eqn{\pi} = \code{prior} is the prior
-probability that Smith is the donor and \eqn{\delta} = \code{delta} that
+matches and the others do not; \eqn{\pi}{pi} = \code{prior} is the prior
+probability that Smith is the donor and \eqn{\delta}{delta} = \code{delta} that
 the donor is in the database (\eqn{\pi \le \delta}{pi <= delta}).
 For \eqn{H_1}{H1}: Smith is the donor, against \eqn{H_2}{H2}: he is
 not, and for \eqn{H_1'}{H1'}: the donor is in the database, against
@@ -72,7 +72,8 @@ m)}{pi / ((1 - delta) m)}, so \code{post} \eqn{= 1 / (1 + (1 - \delta)
 m / \pi)}{= 1 / (1 + (1 - delta) m / pi)}. \code{fac}, at most 1, is the
 factor moved from the prior odds to the likelihood ratio when the
 second pair replaces the first: \code{lrd = fac * lrs}. With \code{pop} the
-priors are uniform, \eqn{\pi = 1/N} and \eqn{\delta = n/N}, which
+priors are uniform, \eqn{\pi = 1/N}{pi = 1/N} and \eqn{\delta = n/N}{delta =
+n/N}, which
 gives \eqn{\mathrm{lrs} = (N - 1)/((N - n) m)}{lrs = (N - 1) / ((N - n)
 m)}, \eqn{\mathrm{lrd} = 1/(n m)}{lrd = 1 / (n m)} and the \code{post}
 above. With \eqn{n = N} (\code{delta} of 1), \code{lrs} is infinite and \code{post}

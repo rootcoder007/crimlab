@@ -27,8 +27,10 @@ limits. Agencies that publish a standard error, a relative standard error
 information; this turns it into limits at the level wanted.
 }
 \details{
-With an estimate \eqn{e} and \eqn{z = \Phi^{-1}(1 - \alpha/2)} for
-the level wanted, a standard error \eqn{s} gives \eqn{e \pm z s}; a
+With an estimate \eqn{e} and \eqn{z = \Phi^{-1}(1 - \alpha/2)}{z =
+Phi^(-1)(1 - alpha/2)} for
+the level wanted, a standard error \eqn{s} gives \eqn{e \pm z s}{e +/- z s};
+a
 coefficient of variation \eqn{c} (in percent) gives \eqn{s = e c / 100}; a
 margin of error \eqn{m} at level \code{moelev} (the American Community Survey
 publishes 90\% margins) gives \eqn{s = m / z_{moe}}. The limits are symmetric

@@ -132,7 +132,8 @@ groups share no row), \eqn{z_g = \hat\delta_g /
 \code{p} of \eqn{H_0: \theta_g = \theta_1}{H0: theta_g = theta_1}
 (asymptotic). The adjusted p-values \code{padj} control the family-wise
 error rate over the \eqn{q - 1} differences by the stepdown of Romano
-and Wolf (2005) as \code{\link[=wystep]{wystep()}} computes it: \code{nrep} draws \eqn{\delta^*}
+and Wolf (2005) as \code{\link[=wystep]{wystep()}} computes it: \code{nrep} draws
+\eqn{\delta^*}{delta^(*)}
 from the estimated joint null distribution of the differences,
 \deqn{\delta^* \sim N(0, \Sigma), \quad \Sigma_{gg} =
   \widehat{se}_g^2 + \widehat{se}_1^2, \quad \Sigma_{gh} =

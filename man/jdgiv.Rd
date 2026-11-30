@@ -48,7 +48,8 @@ is positive (1 for the judge whose decision is more often 1); with a
 negative one the complier share is negative and \code{ceff} is \code{NA}.
 }
 \details{
-In symbols, with \eqn{\bar y_z}{ybar_z} and \eqn{\bar d_z} the (weighted)
+In symbols, with \eqn{\bar y_z}{ybar_z} and \eqn{\bar d_z}{dbar_z} the
+(weighted)
 mean outcome and decision of the cases of judge \eqn{z},
 \deqn{\mathrm{fs} = \bar d_1 - \bar d_0, \quad \mathrm{itt} = \bar
 y_1 - \bar y_0, \quad \mathrm{wald} = \frac{\mathrm{itt}}{\mathrm{fs}},

@@ -82,13 +82,14 @@ no all-cause form. \code{crfno2()} is the log-linear function of the WHO
 micrograms per cubic metre for all-cause mortality),
 \deqn{RR(z) = \exp(\beta (z - z_{cf}) / 10),}{RR(z) = exp(beta (z -
   z_cf) / 10),}
-\eqn{z} the exposure, \eqn{z_{cf}}{z_cf} the \code{refconc} and \eqn{\beta}
+\eqn{z} the exposure, \eqn{z_{cf}}{z_cf} the \code{refconc} and \eqn{\beta}{beta}
 the log RR per 10 micrograms per cubic metre.
 A vector of exposures gives the mean RR and log-RR; the per-unit
 relative risks are then in \code{extra$rrperunit}.
 
 Every function has zero excess risk at and below the reference
-concentration (\eqn{z \le z_{cf}} gives RR 1). The published 95\% limits
+concentration (\eqn{z \le z_{cf}}{z <= z_cf} gives RR 1). The published 95\%
+limits
 of the log-linear coefficients are carried through the same curve into
 \code{rrlo} and \code{rrup}; the IER parameters come without an interval,
 so those are \code{NA} for \code{"ihd"} and \code{"stroke"}, and also

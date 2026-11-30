@@ -30,7 +30,7 @@ slopes the log odds ratios of each level against the one below.
 No new estimate is computed. With the fit of \code{\link[=gologt]{gologt()}}, thresholds
 \eqn{j = 1, \dots, M - 1}{j = 1, ..., M - 1} (rows, named by the two
 levels they separate) and terms \eqn{k} (columns: the intercept
-\eqn{\alpha_j} and the covariates), the tables are
+\eqn{\alpha_j}{alpha_j} and the covariates), the tables are
 \deqn{\mathrm{est}_{jk} = \hat\beta_{jk}, \qquad \mathrm{se}_{jk} =
 \sqrt{\hat V(\hat\beta_{jk})},}{est_jk = b_jk, se_jk = sqrt(Var(b_jk)),}
 read from the fit's \code{coef}; a parallel covariate (in \code{par}) has one

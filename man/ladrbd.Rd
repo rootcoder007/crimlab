@@ -25,7 +25,8 @@ of a risk tool on one holdout set, from overfitting the holdout.
 }
 \section{Mechanism}{
 
-Losses \eqn{L_1, \dots, L_T} of the submissions in order (\code{loss}, each
+Losses \eqn{L_1, \dots, L_T}{L_1, ..., L_T} of the submissions in order
+(\code{loss}, each
 computed on the same holdout set) and a margin \eqn{\eta > 0}{eta > 0}
 (\code{eta}). With \eqn{R_0 = \infty}{R_0 = Inf} and \eqn{[x]_\eta = \eta\,
 \mathrm{round}(x / \eta)}{[x]_eta = eta round(x / eta)},

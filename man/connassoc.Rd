@@ -53,15 +53,18 @@ instrumental part of all aspects of Indigenous life including health and
 well-being}; Mashford-Pringle (2016) describes Indigenous health and
 education as interconnected. Across places, that connection has a testable
 shadow: where more people are on the land (or belong, or finish school), do
-more report wellness? This function measures it by Spearman's \eqn{\rho}. Its
+more report wellness? This function measures it by Spearman's
+\eqn{\rho}{rho}. Its
 p-value is exact when there are at most 8 places (over all \eqn{n!}
 orderings) and a Monte Carlo estimate otherwise (\eqn{(b + 1)/(R + 1)} for
 \eqn{b} of \eqn{R} = \code{reps} random orderings at least as extreme). Each
 estimate carries sampling error, so \code{rholo} and \code{rhoup} are the
-quantiles of \eqn{\rho} over \code{reps} draws of both indicators from normal
+quantiles of \eqn{\rho}{rho} over \code{reps} draws of both indicators from
+normal
 distributions with their published standard errors. That is a sensitivity
 band, not a confidence interval for a correlation across places: it shows how
-much the published sampling error alone moves \eqn{\rho} for these places, it
+much the published sampling error alone moves \eqn{\rho}{rho} for these
+places, it
 is pulled toward 0 (noise is added to estimates that are already noisy), and
 it ignores the sampling of the places themselves. Quality flags are not
 carried: filter suppressed rows out first.

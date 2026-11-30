@@ -147,7 +147,7 @@ and no network is used.
 In symbols, over an interval of length \eqn{\Delta}{dt}: a counter read
 as \eqn{c_0, c_1} with range \eqn{M} gives \eqn{E = c_1 - c_0}{E = c1 -
 c0}, plus \eqn{M} when it wrapped; power samples \eqn{P_0, \dots,
-P_K} at times \eqn{t_k} give \eqn{E = \sum_k \tfrac12 (P_k +
+P_K}{P_0, ..., P_K} at times \eqn{t_k} give \eqn{E = \sum_k \tfrac12 (P_k +
 P_{k+1})(t_{k+1} - t_k)}{E = sum (P_k + P_(k+1)) / 2 (t_(k+1) - t_k)};
 an estimate is \eqn{E = P_{\mathrm{rated}}\, u\, \Delta}{E = rated u
 dt} with \eqn{u} the mean utilisation, within \eqn{[0.4E, 2.9E]}; the

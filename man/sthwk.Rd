@@ -52,7 +52,7 @@ x, y) = mu + eta sum_(t_j < t) beta exp(-beta (t - t_j)) phi_sigma(x -
 x_j, y - y_j),} with \eqn{\phi_\sigma(u, v) = e^{-(u^2 + v^2) / (2
 \sigma^2)} / (2 \pi \sigma^2)}{phi_sigma(u, v) = exp(-(u^2 + v^2) / (2
 sigma^2)) / (2 pi sigma^2)} the circular normal density: a constant
-background \eqn{\mu} per unit area and time over the window and, after
+background \eqn{\mu}{mu} per unit area and time over the window and, after
 each event, \code{eta} expected offspring at exponential lags (rate \code{beta})
 and normal offsets (standard deviation \code{sigma}, in the units of \code{x} and
 \code{y}). The log-likelihood is \deqn{\ell = \sum_i \log \lambda(t_i, x_i,

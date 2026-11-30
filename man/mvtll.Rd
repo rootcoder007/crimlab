@@ -44,8 +44,9 @@ indicator is left out for that unit.
 The log-likelihood is
 \deqn{LL = \sum_i \log \sum_k \pi_k \prod_t \phi_r(y_{it}; B_k' x_t,
   S_k),}{LL = sum_i log sum_k pi_k prod_t phi_r(y_it; B_k' x_t, S_k),}
-\eqn{\phi_r} the \eqn{r}-variate normal density and the product over the
-unit's complete periods. The M-step sets \eqn{\pi_k} to the mean
+\eqn{\phi_r}{phi_r} the \eqn{r}-variate normal density and the product over
+the
+unit's complete periods. The M-step sets \eqn{\pi_k}{pi_k} to the mean
 posterior \eqn{w_{ik}}, \eqn{B_k} by least squares with weights
 \eqn{w_{ik}} (one fit for all indicators, as the design is shared) and
 \eqn{S_k} to the \eqn{w_{ik}}-weighted mean of the residual cross

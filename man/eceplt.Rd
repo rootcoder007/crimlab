@@ -31,7 +31,8 @@ theorem for this plot.
 }
 \details{
 With prior log10 odds \eqn{o}, prior odds \eqn{O = 10^o} and prior
-probability \eqn{\pi = O / (1 + O)}, the empirical cross-entropy is
+probability \eqn{\pi = O / (1 + O)}{pi = O / (1 + O)}, the empirical
+cross-entropy is
 \deqn{\mathrm{ECE}(o) = \frac{\pi}{N_s} \sum_i \log_2\Big(1 +
 \frac{1}{\mathrm{LR}_i O}\Big) + \frac{1 - \pi}{N_d} \sum_j
 \log_2(1 + \mathrm{LR}_j O),}{ECE(o) = (pi / N_s) sum_i log2(1 + 1 /

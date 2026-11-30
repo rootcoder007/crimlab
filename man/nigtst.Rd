@@ -39,16 +39,20 @@ tests); \eqn{n} is their number. With \eqn{D(x)} the first two digits
 of \eqn{x} (\code{\link[=bdig]{bdig()}} with \code{nd = 2}):
 
 The summation test. \eqn{S_d} is the sum of the amounts whose first two
-digits are \eqn{d}, \eqn{d = 10, \ldots, 99}; under Benford's law the
-90 sums are equal, so each share \eqn{S_d / \sum_k S_k} is expected to
+digits are \eqn{d}, \eqn{d = 10, \ldots, 99}{d = 10, ..., 99}; under
+Benford's law the
+90 sums are equal, so each share \eqn{S_d / \sum_k S_k}{S_d / sum_k S_k} is
+expected to
 be \eqn{1 / 90}. A share well above it is a few large amounts, or many
 amounts of one size.
 
-The last-two digits test. \eqn{L(x) = \lfloor x \rfloor \bmod 100}, of
+The last-two digits test. \eqn{L(x) = \lfloor x \rfloor \bmod 100}{L(x) =
+floor(x) mod 100}, of
 the amounts from 10 to \eqn{2^{53}} (where doubles stop holding every
 whole number); the 100 values are expected to be equally
 frequent, and
-\deqn{\chi^2 = \sum_{l=0}^{99} (O_l - m / 100)^2 / (m / 100),}
+\deqn{\chi^2 = \sum_{l=0}^{99} (O_l - m / 100)^2 / (m / 100),}{chi^2 =
+sum_(l=0)^99 (O_l - m / 100)^2 / (m / 100),}
 with \eqn{m} amounts, on 99 degrees of freedom. Invented amounts tend
 to end in 00, 50 or a favourite pair.
 
@@ -57,11 +61,13 @@ the most frequent first (equal counts by amount), the first \code{top}, with
 their count and their share of \eqn{n}.
 
 The conformity of the first, second and first-two digits by the mean
-absolute deviation \eqn{MAD = (1 / K) \sum_d |p_d - e_d|} over the
+absolute deviation \eqn{MAD = (1 / K) \sum_d |p_d - e_d|}{MAD = (1 / K) sum_d
+|p_d - e_d|} over the
 \eqn{K} digits: for the first and first-two digits the \code{mad} of
 \code{\link[=bnft]{bnft()}}; for the second digit, with \eqn{p_d} the share of second
-digits \eqn{d = 0, \ldots, 9} and
-\eqn{e_d = \sum_{k=1}^{9} \log_{10}(1 + 1 / (10 k + d))}.
+digits \eqn{d = 0, \ldots, 9}{d = 0, ..., 9} and
+\eqn{e_d = \sum_{k=1}^{9} \log_{10}(1 + 1 / (10 k + d))}{e_d = sum_(k=1)^9
+log_10(1 + 1 / (10 k + d))}.
 The labels are Nigrini's (2012, table 7.1): first digits below 0.006
 close conformity, below 0.012 acceptable, below 0.015 marginally
 acceptable, from 0.015 nonconformity; second digits 0.008, 0.010 and

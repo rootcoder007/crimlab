@@ -22,7 +22,8 @@ A list of class \code{irtlik}: \code{loglik}, \code{prob} (0 where absent),
 \description{
 The log-likelihood of the votes under the probit item response model
 of Clinton, Jackman and Rivers (2004), \eqn{P(y_{ij} = 1) =
-\Phi(\beta_j' x_i - \alpha_j)} (clamped to \eqn{[10^{-10}, 1 -
+\Phi(\beta_j' x_i - \alpha_j)}{P(y_ij = 1) = Phi(beta_j' x_i - alpha_j)}
+(clamped to \eqn{[10^{-10}, 1 -
 10^{-10}]}), with the share of votes classified correctly.
 }
 \examples{

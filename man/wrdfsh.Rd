@@ -14,15 +14,16 @@ wrdfsh(dtm, maxit = 100, tol = 1e-06)
 \item{tol}{The convergence tolerance.}
 }
 \value{
-A list of class \code{wrdfsh}: \code{pos} (\eqn{\omega}), \code{beta},
+A list of class \code{wrdfsh}: \code{pos} (\eqn{\omega}{omega}), \code{beta},
 \code{alpha}, \code{psi}, \code{loglik} and \code{iter}.
 }
 \description{
 The Poisson scaling model of Slapin and Proksch (2008),
 \eqn{y_{ij} \sim \mathrm{Poisson}(\exp(\psi_i + \alpha_j + \beta_j
-\omega_i))}, for documents (judgments, briefs, platforms) by their
+\omega_i))}{y_ij ~ Poisson(exp(psi_i + alpha_j + beta_j omega_i))}, for
+documents (judgments, briefs, platforms) by their
 word counts: alternating Newton steps on the document positions
-\eqn{\omega} (standardised after each sweep, the word parameters
+\eqn{\omega}{omega} (standardised after each sweep, the word parameters
 adjusted to keep the linear predictor) and on the word parameters,
 from normal starts (seed 42, as \code{\link[=set.seed]{set.seed()}} takes it), until the
 positions change by a relative \code{tol}. The sign of the scale is

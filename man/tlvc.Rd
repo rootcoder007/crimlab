@@ -41,13 +41,15 @@ that atypical or distant items give a finite value.
 }
 \details{
 With \eqn{m} items, \eqn{n_i} measurements of item \eqn{i},
-\eqn{n = \sum_i n_i}, item means \eqn{\bar x_i} and overall mean
-\eqn{\mu = \bar x}, the background is
+\eqn{n = \sum_i n_i}{n = sum_i n_i}, item means \eqn{\bar x_i}{xbar_i} and
+overall mean
+\eqn{\mu = \bar x}{mu = xbar}, the background is
 \deqn{U = \frac{1}{n - m} \sum_i \sum_j (x_{ij} - \bar x_i)(x_{ij} -
   \bar x_i)', \quad C = \frac{S_B - (m - 1) U}{n - \sum_i n_i^2 / n},}{U
   = sum_ij (x_ij - xbar_i)(x_ij - xbar_i)' / (n - m), C = (S_B - (m - 1)
   U) / (n - sum_i n_i^2 / n),}
-with \eqn{S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i - \mu)'}. For item
+with \eqn{S_B = \sum_i n_i (\bar x_i - \mu)(\bar x_i - \mu)'}{S_B = sum_i n_i
+(xbar_i - mu)(xbar_i - mu)'}. For item
 means \eqn{a}, \eqn{b} from \eqn{n_a}, \eqn{n_b} replicates,
 \eqn{n_t = n_a + n_b} and \eqn{w = (n_a a + n_b b) / n_t}, write
 \eqn{Q(r, M) = r' M^{-1} r + \log\det M}{Q(r, M) = r' M^-1 r + log det M}.

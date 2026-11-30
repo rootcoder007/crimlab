@@ -41,12 +41,14 @@ vbar)}; \eqn{B_0 = \max_i B_i}{B_0 = max_i B_i} (the first maximum on
 ties) and the statistic is
 \deqn{\lambda = \frac{\pi}{2 (\pi - 2)} \frac{B_0}{\sigma^2},}{lambda =
   pi / (2 (pi - 2)) B_0 / sigma^2,}
-\eqn{\sigma^2 = } \code{s2}. The split is made when \eqn{(1 + \#\{\lambda^*
+\eqn{\sigma^2 = }{sigma^2 =} \code{s2}. The split is made when \eqn{(1 +
+\#\{\lambda^*
 \ge \lambda\}) / (nsim + 1) \le \alpha}{(1 + #(lambda* >= lambda)) /
-(nsim + 1) <= alpha}, \eqn{\lambda^*} computed on \eqn{k} independent
-normal values of variance \eqn{\sigma^2}; the two parts are then
-examined in turn. Scott and Knott compare \eqn{\lambda} with a
-chi-square law on \eqn{k / (\pi - 2)} degrees of freedom; the
+(nsim + 1) <= alpha}, \eqn{\lambda^*}{lambda^(*)} computed on \eqn{k}
+independent
+normal values of variance \eqn{\sigma^2}{sigma^2}; the two parts are then
+examined in turn. Scott and Knott compare \eqn{\lambda}{lambda} with a
+chi-square law on \eqn{k / (\pi - 2)}{k / (pi - 2)} degrees of freedom; the
 simulation replaces that approximation. Two fragments in one group are
 consistent with a common source; the grouping does not say they share
 one.

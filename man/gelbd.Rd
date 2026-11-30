@@ -73,14 +73,17 @@ not depend on the order in which the blocks enter.
 }
 \section{Setting and notation}{
 
-Cases \eqn{i = 1, \dots, n} with outcome \eqn{y_i}, group \eqn{g_i} among
-\eqn{K} groups (the levels of \code{grp}), weights \eqn{w_i \ge 0} (\code{w}, 1 by
+Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i}, group
+\eqn{g_i} among
+\eqn{K} groups (the levels of \code{grp}), weights \eqn{w_i \ge 0}{w_i >= 0} (\code{w},
+1 by
 default). \eqn{D} is the \eqn{n \times (K - 1)}{n x (K - 1)} matrix of
 indicators of the groups other than the base group \code{base}; \eqn{X_1}
 holds the constant and the columns of \code{keep} (always included);
 \eqn{X_2} (\eqn{n \times p}{n x p}) the columns of \code{x}, a factor or text
 column expanded into indicators of every level but its first, each
-column in one block \eqn{k = 1, \dots, B} (\code{blocks}; by default each
+column in one block \eqn{k = 1, \dots, B}{k = 1, ..., B} (\code{blocks}; by
+default each
 input column is its own block). \eqn{Z = [D, X_1]} and
 \eqn{X = [Z, X_2]}. All fits are weighted least squares with weights
 \eqn{w_i}; the regressors are fixed, the outcomes random.

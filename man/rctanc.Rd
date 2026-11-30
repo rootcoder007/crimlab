@@ -40,7 +40,8 @@ with a bootstrap standard error.
 Lin (2013) answers Freedman's (2008) critique of regression adjustment
 in experiments: with \eqn{x} centred at its mean over all participants,
 the least-squares fit of
-\deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}
+\deqn{y_i = a + \tau z_i + x_i' b + z_i x_i' c + e_i}{y_i = a + tau z_i +
+x_i' b + z_i x_i' c + e_i}
 (\eqn{z_i} the arm \code{tr}) gives in \eqn{\hat\tau}{tau} an estimate of the
 average effect that is consistent, and never less precise
 asymptotically than the difference
@@ -48,25 +49,28 @@ in means, whatever the true model; its standard error is the HC2
 sandwich (MacKinnon and White 1985) with hat values \eqn{h_i},
 \deqn{\widehat{V}(\hat\tau) = \sum_i a_i^2 \hat e_i^2 / (1 - h_i),}{
   V(tau) = sum_i a_i^2 e_i^2 / (1 - h_i),}
-\eqn{a_i} the element for \eqn{\tau} of \eqn{(Z'Z)^{-1} Z_i},
+\eqn{a_i} the element for \eqn{\tau}{tau} of \eqn{(Z'Z)^{-1} Z_i},
 \eqn{Z} the design matrix of the fit and \eqn{Z_i} its \eqn{i}th row.
 Without covariates it is Neyman's (Samii and Aronow 2012). The unadjusted row
 is the difference in means with Neyman's standard error
-\eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}.
+\eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}{sqrt(s_1^2 / n_1 + s_0^2 / n_0)}.
 
 With \code{fam = "binomial"} a third row standardises a logistic model of
 \eqn{y} on \eqn{z} and \eqn{x} (fitted by \code{\link[=lgtreg]{lgtreg()}}): with
-\eqn{\hat m_1(x)} and \eqn{\hat m_0(x)} its predictions for every
+\eqn{\hat m_1(x)}{m_hat_1(x)} and \eqn{\hat m_0(x)}{m_hat_0(x)} its
+predictions for every
 participant as treated and as control, the risk difference is
 \eqn{\hat\Delta = \frac{1}{n} \sum (\hat m_1(x_i) - \hat m_0(x_i))}{Delta =
 sum (m1(x_i) - m0(x_i)) / n} (Tsiatis, Davidian, Zhang and Lu 2008; Ye, Shao,
-Yi and Zhao 2023), and its standard error is \eqn{\sqrt{\sum \phi_i^2} / n}
+Yi and Zhao 2023), and its standard error is \eqn{\sqrt{\sum \phi_i^2} /
+n}{sqrt(sum phi_i^2) / n}
 with the influence function
 \deqn{\phi_i = \frac{z_i}{\pi} (y_i - \hat m_1) + \hat m_1 -
   \frac{1 - z_i}{1 - \pi} (y_i - \hat m_0) - \hat m_0 - \hat\Delta,}{
   phi_i = z_i / pi (y_i - m1) + m1 - (1 - z_i) / (1 - pi) (y_i - m0) - m0 -
   Delta,}
-\eqn{\pi = n_1 / n}. The rows of Lin and of the difference in means are
+\eqn{\pi = n_1 / n}{pi = n_1 / n}. The rows of Lin and of the difference in
+means are
 then risk differences too. Intervals and p-values are normal.
 
 The adjustment is pre-specified in a trial, covariates measured before

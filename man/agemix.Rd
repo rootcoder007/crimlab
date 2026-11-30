@@ -54,7 +54,8 @@ See \code{proof("agemix")}.
 }
 \details{
 With \eqn{f_k(a)} the curve of type \eqn{k} at age \eqn{a} and
-\eqn{w_k} its share (\eqn{\sum_k w_k = 1}), the aggregate curve and the
+\eqn{w_k} its share (\eqn{\sum_k w_k = 1}{sum_k w_k = 1}), the aggregate
+curve and the
 covariance across types are
 \deqn{\bar f(a) = \sum_k w_k f_k(a), \qquad
   C(a, b) = \sum_k w_k \{f_k(a) - \bar f(a)\}\{f_k(b) - \bar f(b)\}.}{

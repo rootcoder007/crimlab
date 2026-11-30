@@ -26,7 +26,7 @@ dimensions) and \code{nboot}.
 \description{
 Standard errors of ideal points by the parametric bootstrap of Lewis
 and Poole (2004): votes are simulated from the fitted logistic
-probabilities (\eqn{\beta = 15} times the projection minus the
+probabilities (\eqn{\beta = 15}{beta = 15} times the projection minus the
 cutpoint), absences kept, and each legislator re-estimated by 20
 gradient steps from the fitted point plus normal noise of standard
 deviation 0.1. Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.

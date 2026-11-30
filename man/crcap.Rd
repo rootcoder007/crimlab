@@ -33,7 +33,7 @@ survey). With \eqn{n_1} and \eqn{n_2} on the two lists and \eqn{m} on
 both, the Lincoln-Petersen estimate \eqn{\hat N = n_1 n_2 / m}{N = n1
 n2 / m} (Lincoln 1930) assumes the lists are independent; when being on
 one list changes the odds of being on the other by at most a factor
-\eqn{\kappa} = \code{kappa}, the truth lies within
+\eqn{\kappa}{kappa} = \code{kappa}, the truth lies within
 \eqn{[n_1 n_2 / (\kappa m), \kappa n_1 n_2 / m]}{[n1 n2 / (kappa m),
 kappa n1 n2 / m]} (\code{lower}, \code{upper}), and no data can narrow that box.
 Chapman's estimate and Seber's standard error are

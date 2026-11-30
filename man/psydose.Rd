@@ -46,8 +46,8 @@ fixed, in ten studies of 288 participants, where body weight (49 to
 113 kg) did not change the subjective effects (Garcia-Romeu et al.
 2021).
 \item Psilocybin 15, 25 and 30 mg fixed (Holze et al. 2023).
-\item LSD 25, 50, 100 and 200 \eqn{\mu}g by mouth (Holze et al. 2021) and
-100 and 200 \eqn{\mu}g (Dolder et al. 2017).
+\item LSD 25, 50, 100 and 200 \eqn{\mu}{mu}g by mouth (Holze et al. 2021) and
+100 and 200 \eqn{\mu}{mu}g (Dolder et al. 2017).
 }
 
 Mushrooms: psilocybin and psilocin together ran from 0.1\% to nearly 2\%

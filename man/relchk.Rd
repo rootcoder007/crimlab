@@ -86,7 +86,8 @@ A reading matches when \eqn{|y - v| \le t + 4 \epsilon m}{|y - v| <=
 t + 4 eps m}, with \eqn{y} the reading, \eqn{v} the reported \code{value},
 \eqn{m = \max(|y|, |v|)}{m = max(|y|, |v|)}, \eqn{t} the tolerance
 (half a unit of the last decimal, \eqn{0.5 \times 10^{-k}}{0.5 * 10^-k}
-for \eqn{k} = \code{digits}, or \code{tol}) and \eqn{\epsilon} the machine epsilon.
+for \eqn{k} = \code{digits}, or \code{tol}) and \eqn{\epsilon}{epsilon} the machine
+epsilon.
 
 No correction is made for zero cells: a reading whose denominator is 0
 is \code{Inf} (a positive numerator) or \code{NaN} (0 over 0) and matches nothing.

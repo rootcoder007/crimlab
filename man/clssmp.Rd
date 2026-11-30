@@ -59,19 +59,23 @@ its \code{w}, \code{psu} and \code{fpc} arguments.
 First stage, with \eqn{G} clusters in the frame of which \eqn{g} are
 drawn and \eqn{M_i} the size of cluster \eqn{i} (its units in the
 frame, or the measure \code{msize}): \code{"equal"}, a simple random sample of
-clusters without replacement, \eqn{\pi_{1i} = g / G}; \code{"pps"},
+clusters without replacement, \eqn{\pi_{1i} = g / G}{pi_1i = g / G}; \code{"pps"},
 systematic sampling with probability proportional to size: the
 clusters in the order of their sorted labels, the cumulated sizes
 \eqn{C_i} up to the total \eqn{M}, the interval \eqn{k = M / g}, a
 start \eqn{r = u k} from one uniform \eqn{u}, and the cluster drawn at
-each point \eqn{r + (j - 1) k}, \eqn{j = 1, \dots, g}, the one with
-\eqn{C_{i-1} \le r + (j - 1) k < C_i}; \eqn{\pi_{1i} = g M_i / M}
+each point \eqn{r + (j - 1) k}, \eqn{j = 1, \dots, g}{j = 1, ..., g}, the one
+with
+\eqn{C_{i-1} \le r + (j - 1) k < C_i}{C_(i-1) <= r + (j - 1) k < C_i};
+\eqn{\pi_{1i} = g M_i / M}{pi_1i = g M_i / M}
 (Hansen and Hurwitz 1943; Lohr 2021, section 6.2). Second stage, in
 each drawn cluster: all its units (a one-stage cluster sample), \code{m} of
 them (all when it has fewer) or a fraction \code{frac}, \eqn{m_i =
-\lceil frac\, M_i \rceil}, drawn without replacement;
-\eqn{\pi_{2i} = m_i / M_i}. The weight of a unit is
-\eqn{1 / (\pi_{1i} \pi_{2i})}. The uniforms come from the package's
+\lceil frac\, M_i \rceil}{m_i = ceiling(frac M_i)}, drawn without
+replacement;
+\eqn{\pi_{2i} = m_i / M_i}{pi_2i = m_i / M_i}. The weight of a unit is
+\eqn{1 / (\pi_{1i} \pi_{2i})}{1 / (pi_1i pi_2i)}. The uniforms come from the
+package's
 generator (\code{\link[=cunif]{cunif()}}, splitmix64, from \code{seed}): the first \eqn{G} for
 the clusters (in label order), the next for the units (in frame
 order).
@@ -83,10 +87,10 @@ two-stage design (Lohr 2021, section 6.3). For \code{"pps"} \code{fpc} is \code{
 leave it out, and the clusters are treated as drawn with replacement
 (Hansen and Hurwitz 1943), a slight overstatement of the variance.
 
-Given an intracluster correlation \eqn{\rho} (Killip, Mahfoud and
+Given an intracluster correlation \eqn{\rho}{rho} (Killip, Mahfoud and
 Pearce 2004 explain it and give typical values), the design effect of
-clusters of mean take \eqn{\bar m} is
-\deqn{deff = 1 + (\bar m - 1) \rho}
+clusters of mean take \eqn{\bar m}{mbar} is
+\deqn{deff = 1 + (\bar m - 1) \rho}{deff = 1 + (mbar - 1) rho}
 (Kish 1965, section 5.4), the factor by which clustering raises the
 variance of a mean over a simple random sample of the same size, and
 the effective sample size is \eqn{n / deff}. Kish's formula is for

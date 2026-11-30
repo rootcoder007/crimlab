@@ -29,7 +29,8 @@ R's random stream is left untouched.
 }
 \details{
 Replicate \eqn{b} draws \eqn{n} indices uniformly from \eqn{1, \dots,
-n} (\code{std::mt19937_64} seeded with \code{seed}, an unbiased draw by Lemire's
+n}{1, ..., n} (\code{std::mt19937_64} seeded with \code{seed}, an unbiased draw by
+Lemire's
 multiply-and-reject) and returns the mean of the values drawn,
 accumulated in extended precision. The replicates are one stream: the
 first \code{B} for a seed are the same whatever larger \code{B} is asked for. An

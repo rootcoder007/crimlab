@@ -63,8 +63,10 @@ effect on the treated in the population,
   \hat\tau)^2 + \sum_j (K_j^2 - K'_j) \hat\sigma_j^2\right],}{
   V = [sum_i (y_i - yhat_i(0) - tau)^2 + sum_j (K_j^2 - K'_j) sigma_j^2] /
   N_1^2,}
-with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i} the weight of control
-\eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2} (with every
+with \eqn{K_j = \sum_i 1\{j \in J(i)\} / k_i}{K_j = sum_i 1{j in J(i)} / k_i}
+the weight of control
+\eqn{j}, \eqn{K'_j = \sum_i 1\{j \in J(i)\} / k_i^2}{K'_j = sum_i 1{j in
+J(i)} / k_i^2} (with every
 \eqn{k_i = M}, \eqn{K_j^2 - K'_j = K_M(j)(K_M(j) - 1) / M^2}, their
 form), and \eqn{\hat\sigma_j^2 = (y_j - y_{l})^2 / 2}{sigma_j^2 = (y_j -
 y_l)^2 / 2} from the control \eqn{l} nearest to \eqn{j} (their estimator with

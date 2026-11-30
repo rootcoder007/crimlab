@@ -62,8 +62,9 @@ of true and false positives and negatives and \eqn{n} the group's size,
   (TN + FP)(TN + FN)}}.}{mcc = (TP TN - FP FN) / sqrt((TP + FP)(TP + FN)
   (TN + FP)(TN + FN)).}
 Each of the first eight is a proportion \eqn{x / m}; its Wilson interval
-is the set of \eqn{p} with \eqn{(x - m p)^2 \le z^2 m p (1 - p)}, that
-is \eqn{c \pm h} with \eqn{c = (x + z^2/2) / (m + z^2)} and
+is the set of \eqn{p} with \eqn{(x - m p)^2 \le z^2 m p (1 - p)}{(x - m p)^2
+<= z^2 m p (1 - p)}, that
+is \eqn{c \pm h}{c +/- h} with \eqn{c = (x + z^2/2) / (m + z^2)} and
 \eqn{h = \frac{z}{m + z^2} \sqrt{x (m - x) / m + z^2 / 4}}{h = z / (m +
 z^2) sqrt(x (m - x) / m + z^2 / 4)}, \eqn{z} the normal quantile of
 \eqn{(1 + conf) / 2}. The ratios are plain divisions by the base group's

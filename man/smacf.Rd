@@ -27,9 +27,12 @@ A list of class \code{smacf}: \code{coords}, \code{stress}, \code{iter} and
 }
 \description{
 Metric scaling by majorisation (de Leeuw 1977): each step is the
-Guttman transform \eqn{X \leftarrow V^{+} B(X) X} with \eqn{V =
-\mathrm{diag}(W 1) - W}, until the raw stress \eqn{\frac{1}{2} \sum
-w_{ij} (d_{ij} - \delta_{ij})^2} changes by less than \code{tol}.
+Guttman transform \eqn{X \leftarrow V^{+} B(X) X}{X <- V^(+) B(X) X} with
+\eqn{V =
+\mathrm{diag}(W 1) - W}{V = diag(W 1) - W}, until the raw stress
+\eqn{\frac{1}{2} \sum
+w_{ij} (d_{ij} - \delta_{ij})^2}{(1 / 2) sum w_ij (d_ij - delta_ij)^2}
+changes by less than \code{tol}.
 }
 \examples{
 set.seed(1)

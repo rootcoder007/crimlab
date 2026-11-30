@@ -49,7 +49,7 @@ that discretise it.
 \strong{Setting.} Values \eqn{Z(s_1), \dots, Z(s_n)}{Z(s_1), ...,
 Z(s_n)} at points \eqn{s_i \in \mathbb{R}^2}{s_i in R^2} (planar
 coordinates, Euclidean distance \eqn{h}) follow \eqn{Z(s) = \mu +
-\varepsilon(s)}{Z(s) = mu + e(s)} with \eqn{\mu} an unknown constant
+\varepsilon(s)}{Z(s) = mu + e(s)} with \eqn{\mu}{mu} an unknown constant
 and the isotropic covariance, known and not estimated,
 \deqn{C(h) = c_1 e^{-h/a} + c_0 \mathbf{1}\{h = 0\}, \qquad c_0 =
 \mathrm{nugget},\ c_1 = \mathrm{sill} - \mathrm{nugget},\ a =
@@ -79,7 +79,7 @@ M) sum_m C(|s_i - u_m|)} and the block-to-block covariance
 \rVert)}{C_BB = (1 / M^2) sum_m sum_l C(|u_m - u_l|)} (the nugget
 enters it through the \eqn{M} terms \eqn{m = l}, and enters
 \eqn{c_{B,i}}{c_B,i} only where a data point coincides with a grid
-point), the weights \eqn{\lambda} and the Lagrange multiplier
+point), the weights \eqn{\lambda}{lambda} and the Lagrange multiplier
 \eqn{\kappa}{kappa} solve
 \deqn{\begin{pmatrix} \mathbf{C} & \mathbf{1} \\ \mathbf{1}^\top & 0
 \end{pmatrix} \begin{pmatrix} \lambda \\ \kappa \end{pmatrix} =

@@ -30,7 +30,7 @@ Scores a node high when it is tied to nodes that themselves score
 high: well connected to the well connected. The scores are the leading
 eigenvector of the (weighted) adjacency matrix \eqn{A} of the
 undirected graph, \deqn{A x = \lambda x, \quad \max_v x_v = 1,}{A x =
-lambda x, max_v x_v = 1,} with \eqn{\lambda} the largest eigenvalue
+lambda x, max_v x_v = 1,} with \eqn{\lambda}{lambda} the largest eigenvalue
 (\code{value}) and \eqn{x_v} the score of node \eqn{v} (Bonacich 1972). It
 is found by power iteration on \verb{A + c I}, \code{c} the largest weight, which has
 the

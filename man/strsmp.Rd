@@ -60,10 +60,13 @@ there, the share of stratum \eqn{h} is proportional to \eqn{a_h}:
 \code{"prop"}, \eqn{a_h = N_h} (proportional allocation); \code{"neyman"},
 \eqn{a_h = N_h S_h}, the allocation of least variance of the
 stratified mean for a fixed \eqn{n} (Neyman 1934); \code{"optimal"},
-\eqn{a_h = N_h S_h / \sqrt{c_h}}, least variance for a fixed cost
+\eqn{a_h = N_h S_h / \sqrt{c_h}}{a_h = N_h S_h / sqrt(c_h)}, least variance
+for a fixed cost
 (Cochran 1977, section 5.5); \code{"equal"}, \eqn{a_h = 1}. The real
-allocation \eqn{x_h = n a_h / \sum_g a_g} is kept between
-\eqn{\min(n_{min}, N_h)} and \eqn{N_h}: a stratum that would pass its
+allocation \eqn{x_h = n a_h / \sum_g a_g}{x_h = n a_h / sum_g a_g} is kept
+between
+\eqn{\min(n_{min}, N_h)}{min(n_min, N_h)} and \eqn{N_h}: a stratum that would
+pass its
 population is taken whole, one that would fall below the minimum gets
 the minimum, and the rest is shared again among the others, until none
 is out of bounds (Lohr 2021, section 3.4). Where every remaining

@@ -35,7 +35,8 @@ to event times of several types (offence types, gangs, areas):
 \deqn{\lambda_c(t) = \mu_c + \beta \sum_l A_{cl} \sum_{t_j < t, \,
 \mathrm{type}_j = l} e^{-\beta (t - t_j)},}{lambda_c(t) = mu_c + beta
 sum_l A_cl sum_(t_j < t, type_j = l) exp(-beta (t - t_j)),} with
-\eqn{\mu_c} the background rate of type \eqn{c}, \eqn{\beta} the decay
+\eqn{\mu_c}{mu_c} the background rate of type \eqn{c}, \eqn{\beta}{beta} the
+decay
 rate shared by all pairs, and \eqn{A_{cl}} the expected number of events
 of type \eqn{c} triggered by one event of type \eqn{l}. The
 log-likelihood over \verb{[0, hor]} is \deqn{\ell = \sum_i \log

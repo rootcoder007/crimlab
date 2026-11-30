@@ -104,12 +104,13 @@ ratio per unit of exposure, and \eqn{100(\exp(\beta \Delta) - 1)}{100 (exp(b
 D) - 1)} the
 percent change per \eqn{\Delta}{D} units (an interquartile range, say).
 A spline of \eqn{d} degrees of freedom in \code{ns} has \eqn{d + 1} knots,
-at the minimum, the quantiles \eqn{1/d, \dots, (d-1)/d} and the
+at the minimum, the quantiles \eqn{1/d, \dots, (d-1)/d}{1/d, ..., (d-1)/d}
+and the
 maximum (the knots of \code{splines::ns(x, df = d)}), written in the
 restricted cubic basis of \code{\link[=jntx]{jntx()}}, which spans the same functions.
 Exposures in a stratum are compared with each other only, so anything
 constant within a stratum (season, the trend across months, a place's
-fixed traits) cannot bias \eqn{\beta}; what varies by day within a
+fixed traits) cannot bias \eqn{\beta}{beta}; what varies by day within a
 month (weather, holidays) must be among the controls.
 
 The choices: \code{strat = "ymw"} (place, year, month and weekday) or \code{"ym"}

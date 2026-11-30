@@ -46,13 +46,13 @@ sill is \eqn{\sigma^2}{sigma2}, the nugget \eqn{\tau^2 = \nu
 \sigma^2}{tau2 = nu sigma2} and the total sill \eqn{\sigma^2 +
 \tau^2}{sigma2 + tau2}; \code{phi} is a scale, as in \code{\link[=sglmx]{sglmx()}}.
 
-\strong{Estimator.} For fixed \eqn{\theta}, \eqn{\hat\beta(\theta) =
+\strong{Estimator.} For fixed \eqn{\theta}{theta}, \eqn{\hat\beta(\theta) =
 (Z^\top V^{-1} Z)^{-1} Z^\top V^{-1} v}{beta(theta) = (Z' V^-1 Z)^-1 Z'
 V^-1 v}, \eqn{Q(\theta) = (v - Z\hat\beta)^\top V^{-1} (v -
 Z\hat\beta)}{Q = (v - Z beta)' V^-1 (v - Z beta)} and
 \eqn{\hat\sigma^2(\theta) = Q/(n - p)}{sigma2(theta) = Q / (n - p)},
 the restricted (residual) maximum likelihood value. The objective is
-the negative restricted log-likelihood with \eqn{\sigma^2} profiled
+the negative restricted log-likelihood with \eqn{\sigma^2}{sigma^2} profiled
 out, up to the constant \eqn{-\tfrac12 \log|Z^\top Z|}{-(1/2)
 log|Z'Z|}:
 \deqn{-\ell_R(\theta) = \tfrac{1}{2}\big[\log|V_\theta| + \log|Z^\top
@@ -79,7 +79,7 @@ n)} (\eqn{L} the Cholesky factor of \eqn{V}), is given the value
 \deqn{\mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2 [(Z^\top
 V_{\hat\theta}^{-1} Z)^{-1}]_{jj}},}{se_j = sqrt(sigma2 [(Z' V^-1
 Z)^-1]_jj),}
-which treats \eqn{\theta} as known (no Kenward-Roger or similar
+which treats \eqn{\theta}{theta} as known (no Kenward-Roger or similar
 correction). \code{summary()} gives the Wald ratio \code{z = est / se}; no
 p-value, interval, likelihood or standard error of
 \eqn{\hat\theta}{theta} is returned.

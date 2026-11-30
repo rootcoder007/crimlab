@@ -244,7 +244,7 @@ light wind) through \code{"D"} (neutral, overcast or windy) to \code{"F"}
 (stable, clear night with light wind). Units are SI: metres, seconds,
 kelvin; with \code{q} in g/s, \code{gplume()} returns g/m^3, and with
 \code{mass} in g, \code{gspuff()} returns g/m^3. The plume is not defined
-at or upwind of the source: a receptor with \eqn{x \le 0} gets 0. The
+at or upwind of the source: a receptor with \eqn{x \le 0}{x <= 0} gets 0. The
 plume's \code{h} is the effective height, the stack height plus the rise
 from \code{briggs()}.
 

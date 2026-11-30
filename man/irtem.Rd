@@ -42,12 +42,16 @@ intercepts), \code{loglik}, \code{iter} and \code{conv}.
 }
 \description{
 The EM algorithm of Imai, Lo and Olmsted (2016) for the probit model
-\eqn{y^*_{ij} = \alpha_j + \beta_j' x_i + e_{ij}}, yea when
-\eqn{y^*_{ij} > 0}, with priors \eqn{x_i \sim N(\mu_x, s^2_x I)} and
-\eqn{(\alpha_j, \beta_j) \sim N(\mu_b, s^2_b I)}. The E-step replaces
+\eqn{y^*_{ij} = \alpha_j + \beta_j' x_i + e_{ij}}{y^(*)_ij = alpha_j +
+beta_j' x_i + e_ij}, yea when
+\eqn{y^*_{ij} > 0}, with priors \eqn{x_i \sim N(\mu_x, s^2_x I)}{x_i ~
+N(mu_x, s^2_x I)} and
+\eqn{(\alpha_j, \beta_j) \sim N(\mu_b, s^2_b I)}{(alpha_j, beta_j) ~ N(mu_b,
+s^2_b I)}. The E-step replaces
 \eqn{y^*} by its truncated-normal mean (untruncated when absent); the
 M-step is the pair of ridge regressions; the fixed point is the
-posterior mode. The default start is \eqn{\alpha = \beta = 0} and
+posterior mode. The default start is \eqn{\alpha = \beta = 0}{alpha = beta =
+0} and
 \eqn{x} from 50 steps of orthogonal iteration on the cross-product of
 the column-centred +1/-1 votes.
 }

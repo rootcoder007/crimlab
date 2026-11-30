@@ -29,7 +29,8 @@ of changes per 1,000 placements and per 1,000 person-years with exact
 Poisson intervals, each year's share of all changes, and the percent
 changes from the previous year of the count and of both rates. With
 \eqn{n} the year's changes, \eqn{E} its placements (or person-years)
-and \eqn{\alpha = 1 - level}, the rate and its exact (Garwood 1936)
+and \eqn{\alpha = 1 - level}{alpha = 1 - level}, the rate and its exact
+(Garwood 1936)
 interval are
 \deqn{1000 \, \frac{n}{E}, \qquad \Big[\, 1000 \,
   \frac{G^{-1}(\alpha/2; n)}{E}, \ 1000 \, \frac{G^{-1}(1 - \alpha/2;

@@ -80,7 +80,7 @@ times 1(A_l(K) and g within E_l),}
 and \eqn{\mathrm{LR}(g) = \prod_l \mathrm{LR}_l(g_l)}{LR(g) = prod_l
 LR_l(g_l)}. The test statistic is \eqn{\mathrm{LR}_{\mathrm{POI}} =
 \mathrm{LR}(G)}{LR_POI = LR(G)}, and its reference distribution that of
-\eqn{\mathrm{LR}(g)} for a random unrelated genotype \eqn{g}, drawn in
+\eqn{\mathrm{LR}(g)}{LR(g)} for a random unrelated genotype \eqn{g}, drawn in
 Hardy-Weinberg proportions independently across markers.
 }
 

@@ -41,14 +41,14 @@ must be at most 67108864 (2^26).}
 
 \item{tau2}{The evolution variance (its start when estimated).}
 
-\item{c0, d0}{The inverse-gamma prior of \eqn{\tau^2}, held at \code{tau2}
+\item{c0, d0}{The inverse-gamma prior of \eqn{\tau^2}{tau^2}, held at \code{tau2}
 unless both are positive.}
 
 \item{e0, E0}{The prior mean and variance of the first ideal point.}
 
-\item{a0, A0}{The prior mean and precision of \eqn{\alpha}.}
+\item{a0, A0}{The prior mean and precision of \eqn{\alpha}{alpha}.}
 
-\item{b0, B0}{The prior mean and precision of \eqn{\beta}.}
+\item{b0, B0}{The prior mean and precision of \eqn{\beta}{beta}.}
 
 \item{anchor}{\code{NULL} (the largest first principal component score) or
 the row kept on the positive side.}
@@ -60,11 +60,16 @@ periods), \code{alpha}, \code{beta}, \code{tau2}, \code{periods}, \code{nsamp} a
 \description{
 The one-dimensional dynamic item response model of Martin and Quinn
 (2002), made for courts: a vote is cast when \eqn{z_{jk} = -\alpha_k +
-\beta_k \theta_{j,t(k)} + \varepsilon_{jk} > 0}; the ideal points
-follow a random walk, \eqn{\theta_{j,0} \sim N(e_0, E_0)},
-\eqn{\theta_{j,t} \sim N(\theta_{j,t-1}, \tau^2_j)}; \eqn{\alpha_k
-\sim N(a_0, 1/A_0)}, \eqn{\beta_k \sim N(b_0, 1/B_0)}. Each sweep
-draws the latent utilities, every case's \eqn{(\alpha, \beta)}, every
+\beta_k \theta_{j,t(k)} + \varepsilon_{jk} > 0}{z_jk = -alpha_k + beta_k
+theta_(j,t(k)) + epsilon_jk > 0}; the ideal points
+follow a random walk, \eqn{\theta_{j,0} \sim N(e_0, E_0)}{theta_(j,0) ~
+N(e_0, E_0)},
+\eqn{\theta_{j,t} \sim N(\theta_{j,t-1}, \tau^2_j)}{theta_(j,t) ~
+N(theta_(j,t-1), tau^2_j)}; \eqn{\alpha_k
+\sim N(a_0, 1/A_0)}{alpha_k ~ N(a_0, 1/A_0)}, \eqn{\beta_k \sim N(b_0,
+1/B_0)}{beta_k ~ N(b_0, 1/B_0)}. Each sweep
+draws the latent utilities, every case's \eqn{(\alpha, \beta)}{(alpha,
+beta)}, every
 justice's path by forward filtering and backward sampling and, when
 \code{c0} and \code{d0} are positive, the evolution variances from
 \eqn{IG((c_0 + T)/2, (d_0 + SS)/2)}. A draw is reflected whenever the

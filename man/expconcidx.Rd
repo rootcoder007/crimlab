@@ -39,7 +39,7 @@ it next to the burden.
 Wagstaff, Paci and van Doorslaer (1991):
 \deqn{CI = \frac{2}{\mu} \, \mbox{cov}(h_i, R_i) = \frac{2}{n \mu} \sum_i
   (h_i - \mu)(R_i - \bar R)}{CI = (2 / mu) cov(h_i, R_i)}
-with \eqn{h_i} the exposure, \eqn{\mu} its mean, \eqn{R_i = (rank_i -
+with \eqn{h_i} the exposure, \eqn{\mu}{mu} its mean, \eqn{R_i = (rank_i -
 0.5) / n}{R_i = (rank_i - 0.5) / n} the fractional income rank (tied
 incomes share their average rank, so the index does not depend on row
 order) and the population covariance. Negative values mean lower-income

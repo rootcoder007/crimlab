@@ -93,17 +93,19 @@ the same pattern. Use \code{\link[=ccross]{ccross()}}'s
 the paper's spline of calendar time and day of week (or give them in
 \code{...}).
 
-The basis: with knots \eqn{t_1 < \dots < t_k} at fixed quantiles of
+The basis: with knots \eqn{t_1 < \dots < t_k}{t_1 < ... < t_k} at fixed
+quantiles of
 the exposure (3 knots: 0.10, 0.50, 0.90; 4: 0.05, 0.35, 0.65, 0.95; 5:
 0.05, 0.275, 0.5, 0.725, 0.95; Harrell 2015, sec. 2.4.6), the
 restricted cubic spline of \eqn{x} is \eqn{x} and, for \eqn{j = 1,
-\dots, k - 2},
+\dots, k - 2}{j = 1, ..., k - 2},
 \deqn{B_j(x) = \frac{(x - t_j)_+^3 - (x - t_{k-1})_+^3 \frac{t_k -
   t_j}{t_k - t_{k-1}} + (x - t_k)_+^3 \frac{t_{k-1} - t_j}{t_k -
   t_{k-1}}}{(t_k - t_1)^2},}{B_j(x) = [(x - t_j)+^3 - (x - t_(k-1))+^3
   (t_k - t_j) / (t_k - t_(k-1)) + (x - t_k)+^3 (t_(k-1) - t_j) / (t_k -
   t_(k-1))] / (t_k - t_1)^2,}
-\eqn{u_+ = \max(u, 0)}, linear beyond the outer knots. With
+\eqn{u_+ = \max(u, 0)}{u_(+) = max(u, 0)}, linear beyond the outer knots.
+With
 \eqn{a(x_1)} and \eqn{c(x_2)} the two bases (\eqn{k_1 - 1} and
 \eqn{k_2 - 1} columns), the regressors are \eqn{f(x_1, x_2) = (a, c,
 a \otimes c)}{f(x1, x2) = (a, c, a x c)}, every product of a column of

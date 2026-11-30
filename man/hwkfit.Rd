@@ -66,7 +66,7 @@ background.
 The intensity is \deqn{\lambda(t) = \nu(t) + \eta \sum_{t_j < t} g(t -
 t_j)}{lambda(t) = nu(t) + eta sum_(t_j < t) g(t - t_j)} over the window
 \verb{[0, hor]}, with a normalised kernel \code{g} (it integrates to 1, so
-\eqn{\eta} is the mean number of events one event triggers):
+\eqn{\eta}{eta} is the mean number of events one event triggers):
 exponential (\code{"exp"}, rate \code{beta}: a Markovian process), Weibull
 (\code{"weibull"}, \code{shape} and \code{scale}) or Lomax (\code{"lomax"}, the power-law
 kernel of seismology's modified Omori law, \code{shape} and \code{scale}),
@@ -104,7 +104,7 @@ Several kernels or baselines fit every combination: \code{cmp} compares them
 Markovian with a non-Markovian process) and the one with the least AIC
 is returned. \code{branch} holds the arithmetic of the branching process:
 a cluster started by one background event has \code{1 / (1 - eta)} events on
-average, a constant baseline \eqn{\nu} gives the stationary rate
+average, a constant baseline \eqn{\nu}{nu} gives the stationary rate
 \eqn{\nu / (1 - \eta)}{nu / (1 - eta)}, and the share of events that
 are triggered is \code{eta} (\code{proof("hwkfit")}).
 

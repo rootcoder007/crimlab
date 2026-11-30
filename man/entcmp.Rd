@@ -70,7 +70,8 @@ under 100". In \code{sum}, \code{share} is the share \eqn{k/n} of stays with
 B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big],}{[qbeta(a / 2,
 k, n - k + 1), qbeta(1 - a / 2, k + 1, n - k)],}
 \eqn{B^{-1}(\cdot; a, b)}{qbeta(., a, b)} the beta quantile, \eqn{\alpha =
-1 -} \code{level}, the lower limit 0 when \eqn{k = 0} and the upper 1 when
+1 -}{alpha = 1 -} \code{level}, the lower limit 0 when \eqn{k = 0} and the upper 1
+when
 \eqn{k = n} (\code{NA} for \eqn{n = 0}); exact in coverage at least
 \code{level}, and conservative.
 \code{half} counts \eqn{m_i \ge 50}{m_i >= 50}, and, with stay lengths

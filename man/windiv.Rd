@@ -117,10 +117,11 @@ are one form, and the choice should be reported.
 
 In symbols, with \eqn{a = (\theta - start) \bmod 360}{a = (theta -
 start) mod 360} and \eqn{w} = \code{width}, the sector of direction
-\eqn{\theta} is \eqn{\lfloor a / w \rfloor + 1}{floor(a / w) + 1}
+\eqn{\theta}{theta} is \eqn{\lfloor a / w \rfloor + 1}{floor(a / w) + 1}
 (\code{"halfopen"}) or \eqn{\lceil a / w \rceil}{ceiling(a / w)}, with
 \eqn{a = 0} in the first (\code{"paper"}). The vector average of the
-directions \eqn{\theta_h} of a group, with speeds \eqn{s_h} (1 without
+directions \eqn{\theta_h}{theta_h} of a group, with speeds \eqn{s_h} (1
+without
 \code{spd}), is
 \deqn{\bar\theta = atan2\left(\frac{1}{H} \sum_h s_h \sin\theta_h,
   \frac{1}{H} \sum_h s_h \cos\theta_h\right) \bmod 360,}{theta-bar =
