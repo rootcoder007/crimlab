@@ -48,3 +48,17 @@ test_that("several classes vote over the pairs", {
   expect_equal(ncol(predict(f, ctr, "dec")), 3L)
   expect_output(print(f), "linear kernel")
 })
+
+test_that("the kept model forecasts as predict() does, from JSON too", {
+  set.seed(24)
+  x <- cbind(a = rnorm(45), b = rnorm(45))
+  y <- factor(rep(c("u", "v", "w"), 15))
+  x[y == "v", 1] <- x[y == "v", 1] + 3
+  f <- svmkr(x, y, "polynomial", degree = 2, cost = 3)
+  expect_identical(f$port$kind, "svmkr")
+  js <- lrmdl(f)
+  expect_identical(lrprd(js, x)$pred, predict(f, x))
+  expect_equal(lrprd(f, x, "dec")$pred, unname(predict(f, x, "dec")),
+               tolerance = 1e-12)
+  expect_error(lrprd(f, x, "prob"), "must be one of")
+})

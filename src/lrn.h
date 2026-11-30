@@ -234,6 +234,11 @@ struct SvmIn {
   const double *c;
   double gamma, eps;
   int maxit;
+  // the kernel: 0 radial, 1 linear u'v, 2 polynomial (gamma u'v + coef0)^degree,
+  // 3 sigmoid tanh(gamma u'v + coef0)
+  int kern = 0;
+  double coef0 = 0.0;
+  int degree = 3;
 };
 struct SvmOut {
   double rho = 0.0, obj = 0.0;
@@ -246,6 +251,9 @@ int svmfit(const SvmIn &in, SvmOut &o);
 // sum_q coef_q K(x_sv[q], z_k) - rho at the nz rows of z
 void svmrun(const double *x, int n, int p, const int *sv, int ns, const double *coef, double rho, double gamma,
             const double *z, int nz, double *dec);
+// svmrun() for any kernel of SvmIn (kern, gamma, coef0, degree)
+void svmrunk(const double *x, int n, int p, const int *sv, int ns, const double *coef, double rho, int kern,
+             double gamma, double coef0, int degree, const double *z, int nz, double *dec);
 
 // mlpfit(): one hidden layer of h logistic units; ent 1: logistic output
 // and entropy, 0: linear output and squares; w0 the starting weights
