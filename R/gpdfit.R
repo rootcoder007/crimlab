@@ -206,7 +206,7 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
       }
     }
   }
-  list(par = xs[1, ], value = fv[1], conv = conv, iter = it)
+  list(par = unname(xs[1, ]), value = unname(fv[1]), conv = conv, iter = it)
 }
 
 #' Central-difference Hessian of g at p.

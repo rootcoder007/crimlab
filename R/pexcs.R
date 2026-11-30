@@ -59,7 +59,15 @@
 #' excess proportions of section 4.4.2.10 (0.38, 0.27, 0.12, 0.10 at a
 #' limit of 0.6). The manual's table of step 4 prints \eqn{s^2} 0.034,
 #' \eqn{\alpha} 0.91, \eqn{\beta} 3.2, its worked line 0.037, 0.80, 2.84:
-#' the latter agree with equation 4-20 and are what is computed.
+#' the latter agree with equation 4-20 and are what is computed. The
+#' manual's probabilities of the two-way stop-controlled sites are
+#' reproduced; those of its signalised sites (0.99, 0.81, 0.71, ... at
+#' intersections 11, 9, 12) are not obtained from equations 4-20 to 4-24
+#' with the data of Table 4-5 under any reading tried (sample or
+#' population variance, \eqn{\bar p} or \eqn{p^*} in eq. 4-22): this
+#' function gives 0.96, 0.72, 0.62 there, with the same ranking of the top
+#' four sites. The manual's excess proportions subtract proportions already
+#' rounded to two decimals (0.61 - 0.34 = 0.27 for 0.262).
 #'
 #' @param x Target crashes of each site: whole numbers from 0.
 #' @param n All crashes of each site: whole numbers, at least `x`.

@@ -72,7 +72,9 @@ curepl <- function(y, mu, x = NULL, z = 2, adj = FALSE) {
     .ckstop(fn, "`mu` must have one value per value of `y`, %d", n)
   }
   x <- if (is.null(x)) mu else as.vector(.cknum(x, "x", fn, scalar = FALSE))
-  if (length(x) != n) .ckstop(fn, "`x` must have one value per value of `y`, %d", n)
+  if (length(x) != n) {
+    .ckstop(fn, "`x` must have one value per value of `y`, %d", n)
+  }
   .cknum(z, "z", fn, positive = TRUE)
   o <- order(x)
   r <- (y - mu)[o]
