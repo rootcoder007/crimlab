@@ -10,7 +10,7 @@
 // exactly along: an edge is placed to 1/256 pixel across and 1/16 down.
 // Points are snapped to 1/256 pixel first, so coverage is integer
 // arithmetic and the same on every platform. Compositing is "source over"
-// (Porter and Duff 1984, doi:10.1145/964965.808606) with straight alpha,
+// (Porter and Duff 1984, Computer Graphics 18(3), 253-259) with straight alpha,
 // source alpha a_s = opacity * c:
 //   a_o = a_s + a_d (1 - a_s),  C_o = (C_s a_s + C_d a_d (1 - a_s)) / a_o.
 #include "rast.h"
