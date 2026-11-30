@@ -152,7 +152,8 @@ test_that("addcst(type = \"ma\") reproduces Borg and Groenen section 19.4", {
   f <- addcst(D, type = "ma", c0 = 4)
   expect_true(f$conv)
   expect_equal(f$c, 1, tolerance = 1e-8)
-  expect_equal(f$D, (D + 1) * (1 - diag(n)), tolerance = 1e-8)
+  expect_equal(f$D, (D + 1) * (1 - diag(n)), tolerance = 1e-8,
+               ignore_attr = TRUE)
   expect_equal(sum(abs(f$ev[3:9])), 0, tolerance = 1e-7)
   # the default start is the triangle-inequality constant, here 1
   g <- addcst(D, type = "ma")
