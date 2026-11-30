@@ -31,13 +31,20 @@
 #' -\log(1 - p)} (\eqn{\mu - \sigma\log y_p} at \eqn{\xi = 0}; eq. 3.10).
 #' GPD: the level exceeded once in \eqn{T} observations, \eqn{x_T = u +
 #' \frac{\sigma}{\xi}[(T\zeta_u)^\xi - 1]} with \eqn{\zeta_u = k/n}
-#' (\eqn{u + \sigma\log(T\zeta_u)} at \eqn{\xi = 0}; eq. 4.13), with
-#' \eqn{\mathrm{Var}(\hat\zeta_u) = \hat\zeta_u(1 - \hat\zeta_u)/n} added
-#' as an independent component (section 4.3.3). Variances: the inverse of
+#' (eq. 4.13; \eqn{u + \sigma\log(T\zeta_u)} at \eqn{\xi = 0}, eq.
+#' 4.14), with \eqn{\mathrm{Var}(\hat\zeta_u) = \hat\zeta_u(1 -
+#' \hat\zeta_u)/n} added as an independent component (section 4.3.3).
+#' Variances: the inverse of
 #' the observed information, a central-difference Hessian of
 #' \eqn{-\ell} at the estimate (steps \eqn{10^{-4}\max(1, |\theta_j|)}),
 #' on the scale \eqn{(\mu, \sigma, \xi)}; return-level standard errors by
-#' the delta method with the analytic gradient; intervals are estimate
+#' the delta method \eqn{\mathrm{Var}(\hat z) \approx \nabla z^\top V
+#' \nabla z}{Var(z) = grad' V grad} (eq. 3.11 and 4.15) with the analytic
+#' gradient printed there; at \eqn{\xi = 0} its \eqn{\xi} component is
+#' the limit \eqn{\sigma(\log y_p)^2/2}{sigma log(yp)^2 / 2} (GEV) or
+#' \eqn{\sigma\log^2(T\zeta_u)/2}{sigma log(T zeta)^2 / 2} (GPD), not
+#' zero, so \eqn{\mathrm{Var}(\hat\xi)} still enters. Intervals are
+#' estimate
 #' \eqn{\pm z_{1-\alpha/2}} SE (normal; profile-likelihood intervals,
 #' better for return levels, are not computed).
 #'
@@ -54,9 +61,15 @@
 #' Independent, identically distributed exceedances (decluster dependent
 #' peaks first) or block maxima of long enough blocks; the threshold high
 #' enough that the GPD holds (check the stability of \eqn{\xi} over
-#' thresholds). Maximum likelihood is regular for \eqn{\xi > -0.5}
-#' (Smith 1985); below, the standard errors are not valid. Fewer than 5
-#' excesses or maxima are refused.
+#' thresholds). Coles (2001, section 3.3.1) reports from Smith (1985): for
+#' \eqn{\xi > -0.5} the maximum likelihood estimators are regular (the
+#' usual asymptotic normality); for \eqn{-1 < \xi < -0.5} they are
+#' obtainable but not asymptotically standard; for \eqn{\xi < -1} they
+#' are unlikely to be obtainable. The statement is made for the GEV; the
+#' GPD has the same kind of finite upper end point \eqn{u - \sigma/\xi}
+#' when \eqn{\xi < 0}. The standard errors and intervals returned are
+#' not valid when \eqn{\hat\xi \le -0.5}; such fits are not refused.
+#' Fewer than 5 excesses or maxima are refused.
 #'
 #' @param x The series (GPD) or the block maxima (GEV).
 #' @param u The threshold (GPD).
@@ -69,8 +82,10 @@
 #'   `iter`, `y` (the excesses or maxima), `level`.
 #' @references
 #'   Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme
-#'   Values*. Springer, London. doi:10.1007/978-1-4471-3675-0. Sections
-#'   3.3 and 4.3 (equations 3.7 to 3.10, 4.10 to 4.13).
+#'   Values*. Springer, London. ISBN 978-1-84996-874-4 (eBook ISBN
+#'   978-1-4471-3675-0), doi:10.1007/978-1-4471-3675-0. Chapter 3,
+#'   sections 3.3.1 to 3.3.3 (equations 3.7 to 3.11), pp. 54-56; chapter
+#'   4, sections 4.3.2 and 4.3.3 (equations 4.10 to 4.15), pp. 80-82.
 #'
 #'   Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety
 #'   Analytics and Modeling*. Elsevier, Amsterdam. ISBN 978-0-12-816818-9.
@@ -78,7 +93,8 @@
 #'
 #'   Smith, R. L. (1985). Maximum likelihood estimation in a class of
 #'   nonregular cases. *Biometrika*, 72(1), 67-90.
-#'   doi:10.1093/biomet/72.1.67.
+#'   doi:10.1093/biomet/72.1.67. (The regularity conditions on \eqn{\xi},
+#'   as reported by Coles 2001, section 3.3.1.)
 #' @seealso [ttcpet()], [hilltl()].
 #' @examples
 #' set.seed(3)
@@ -245,7 +261,7 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
     r <- if (sm) est[["mu"]] - s * log(yp) else
       est[["mu"]] - s / xi * (1 - yp^(-xi))
     se <- vapply(seq_along(rp), function(j) {
-      gr <- if (sm) c(1, -log(yp[j]), 0) else
+      gr <- if (sm) c(1, -log(yp[j]), s * log(yp[j])^2 / 2) else
         c(1, -(1 - yp[j]^(-xi)) / xi,
           s / xi^2 * (1 - yp[j]^(-xi)) - s / xi * yp[j]^(-xi) * log(yp[j]))
       sqrt(drop(t(gr) %*% v %*% gr))
@@ -256,7 +272,7 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
     vz <- zeta * (1 - zeta) / n
     vv <- rbind(c(vz, 0, 0), cbind(0, v))
     se <- vapply(seq_along(rp), function(j) {
-      gr <- if (sm) c(s / zeta, log(m[j]), 0) else
+      gr <- if (sm) c(s / zeta, log(m[j]), s * log(m[j])^2 / 2) else
         c(s * rp[j]^xi * zeta^(xi - 1), (m[j]^xi - 1) / xi,
           -s / xi^2 * (m[j]^xi - 1) + s / xi * m[j]^xi * log(m[j]))
       sqrt(drop(t(gr) %*% vv %*% gr))

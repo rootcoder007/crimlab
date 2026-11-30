@@ -57,3 +57,18 @@ test_that("gpdfit refusals", {
   expect_error(gpdfit(rep(2, 6), type = "gev"), "constant")
   expect_error(gpdfit(1:100, u = 50, rp = 1), "mean spacing")
 })
+
+test_that("gpdfit return-level gradient at xi = 0 is the limit", {
+  v <- matrix(c(0.1, 0.01, 0.01, 0.02), 2)
+  a <- .gprl(c(sigma = 2, xi = 0), v, 200, "gpd", 1, 0.1, 1000)
+  b <- .gprl(c(sigma = 2, xi = 1e-5), v, 200, "gpd", 1, 0.1, 1000)
+  expect_equal(a$se, b$se, tolerance = 1e-4)
+  m <- log(20)
+  g <- c(2 / 0.1, m, 2 * m^2 / 2)
+  vv <- rbind(c(0.1 * 0.9 / 1000, 0, 0), cbind(0, v))
+  expect_equal(a$se, sqrt(drop(g %*% vv %*% g)), tolerance = 1e-12)
+  w <- diag(c(0.05, 0.1, 0.02))
+  a <- .gprl(c(mu = 1, sigma = 2, xi = 0), w, 50, "gev", NULL, 1, 1)
+  b <- .gprl(c(mu = 1, sigma = 2, xi = 1e-5), w, 50, "gev", NULL, 1, 1)
+  expect_equal(a$se, b$se, tolerance = 1e-4)
+})
