@@ -103,6 +103,16 @@ int clab_pldafit(const double *x, int n, int p, const int *grp, int S, double *m
 int clab_pldalr(const double *mu, const double *Sw, const double *Sb, int p, const double *vq, const double *vk,
                 int m, double *llr);
 
+/* A PGM or PPM image held in memory (b, n bytes): P2/P5 grey, P3/P6
+ * colour, ASCII or binary, maxval up to 65535 (two bytes big-endian
+ * above 255). info: [0] width, [1] height, [2] maxval, [3] channels.
+ * With img NULL only info; else img (height by width, column major, row
+ * 0 the top row of the file) gets grey values in [0, 1]: v / maxval, or
+ * (0.299 R + 0.587 G + 0.114 B) / maxval for colour. why: 0 or the
+ * reason of CLAB_EDOM: 1 not a PNM file, 2 PBM or PAM (P1, P4, P7), 3 a
+ * bad header, 4 too few values (truncated), 5 a value above maxval. */
+int clab_pnmrd(const unsigned char *b, long long n, double *img, double *info, int *why);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

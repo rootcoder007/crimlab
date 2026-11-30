@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// The R entry points of the shoeprint image family (pnmrd, shprep,
+// thrbin, cclab, rgsl, shacc): the R functions check the arguments in
+// their own words and pass plain doubles and integers; these call the
+// kernels of shp.cpp and build the results. Nothing calls back into R.
+#include <algorithm>
+#include <climits>
+#include <cmath>
+#include <vector>
+
+#include "bcol.h"
+#include "rchk.h"
+#include "sgnl.h"
+
+using clab::fail;
+
+extern "C" {
+
+SEXP C_clab_r_pnmrd(SEXP raw) {
+  clab::who = "pnmrd";
+  static const char *const why[] = {
+      "",
+      "the file is not a PGM or PPM image (convert PNG, JPEG or TIFF to PGM first).",
+      "PBM bitmaps (P1, P4) and PAM (P7) files are not read: convert to PGM.",
+      "the header (width, height, maxval) is not valid.",
+      "the file is truncated: fewer values than width times height.",
+      "a value is above the stated maxval."};
+  if (TYPEOF(raw) != RAWSXP) fail("internal: the bytes must be raw.");
+  double info[4];
+  int w = 0;
+  const unsigned char *b = RAW(raw);
+  if (clab_pnmrd(b, XLENGTH(raw), nullptr, info, &w) != CLAB_OK) fail("%s", why[w]);
+  if (info[0] * info[1] > R_XLEN_T_MAX || info[0] > INT_MAX || info[1] > INT_MAX) fail("the image is too large.");
+  SEXP m = PROTECT(Rf_allocMatrix(REALSXP, static_cast<int>(info[1]), static_cast<int>(info[0])));
+  if (clab_pnmrd(b, XLENGTH(raw), REAL(m), info, &w) != CLAB_OK) fail("%s", why[w]);
+  static const char *const nm[] = {"img", "maxval", "chan", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, m);
+  SET_VECTOR_ELT(out, 1, Rf_ScalarReal(info[2]));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarReal(info[3]));
+  out = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return out;
+}
+
+}  // extern "C"

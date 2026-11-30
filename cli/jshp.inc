@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// The shoeprint image family (src/shp.cpp; R/pnmrd.R, R/shprep.R,
+// R/thrbin.R, R/cclab.R, R/rgsl.R, R/shacc.R) for clab_jrun(): the checks
+// of the R functions in their words, then the kernels. Included after
+// jsgnl.inc (sg::str1, sg::slurp, sg::nd).
+
+namespace sh {
+
+// An image argument: a matrix of finite numbers (h rows, w columns),
+// column major.
+inline bool img(Ctx &c, const char *nm, int &h, int &w, std::vector<double> &v) {
+  CK(nmat(c, c[nm], nm, h, w, v));
+  if (h < 1 || w < 1) return c.fail("`%s` must be an image: a numeric matrix", nm);
+  return true;
+}
+
+bool pnmrd(Ctx &c, Val &out) {
+  static const char *const why[] = {
+      "",
+      "the file is not a PGM or PPM image (convert PNG, JPEG or TIFF to PGM first).",
+      "PBM bitmaps (P1, P4) and PAM (P7) files are not read: convert to PGM.",
+      "the header (width, height, maxval) is not valid.",
+      "the file is truncated: fewer values than width times height.",
+      "a value is above the stated maxval."};
+  std::string p;
+  CK(sg::str1(c, "file", p));
+  std::vector<unsigned char> b;
+  CK(sg::slurp(c, p, b));
+  double info[4];
+  int k = 0;
+  const long long n = static_cast<long long>(b.size());
+  if (clab_pnmrd(b.data(), n, nullptr, info, &k) != CLAB_OK) return c.fail("%s", why[k]);
+  if (info[0] * info[1] > 1e9) return c.fail("the image is too large.");
+  std::vector<double> m(static_cast<std::size_t>(info[0] * info[1]));
+  if (clab_pnmrd(b.data(), n, m.data(), info, &k) != CLAB_OK) return c.fail("%s", why[k]);
+  out = vobj();
+  put(out, "img", vmat(m, static_cast<int>(info[1]), static_cast<int>(info[0])));
+  put(out, "maxval", vnum(info[2]));
+  put(out, "chan", vnum(info[3]));
+  return true;
+}
+
+}  // namespace sh
