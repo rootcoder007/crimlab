@@ -866,6 +866,7 @@ SEXP C_clab_r_shacc(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_phcorr(SEXP, SEXP, SEXP);
 SEXP C_clab_r_fmreg(SEXP, SEXP, SEXP, SEXP);
 SEXP C_clab_r_pngrd(SEXP);
+SEXP C_clab_r_svgpng(SEXP, SEXP, SEXP);
 
 // For the tests: on TRUE every poll of a kernel reads as an interrupt
 // (the stop paths run on small inputs, in this process); on FALSE R's
@@ -1329,6 +1330,7 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_phcorr", fn<&C_clab_r_phcorr>(), 3},
     {"C_clab_r_fmreg", fn<&C_clab_r_fmreg>(), 4},
     {"C_clab_r_pngrd", fn<&C_clab_r_pngrd>(), 1},
+    {"C_clab_r_svgpng", fn<&C_clab_r_svgpng>(), 3},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {
