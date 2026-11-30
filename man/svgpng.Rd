@@ -75,11 +75,19 @@ joins; the miter wedge while the miter length is at most
 \code{stroke-miterlimit} times \eqn{\omega}{omega}, else the bevel) and at
 each end (butt, round or square caps), after a dash pattern has cut
 the line. Text is drawn in a stroke font of the package's own: centre
-lines of ASCII 32 to 126 stroked with round ends at width
+lines of ASCII 32 to 126, Latin-1 (U+00A0 to U+00FF), Latin
+Extended-A (U+0100 to U+017F), the Greek alphabet (U+0391 to U+03C9),
+spaces, dashes, typographic quotes, bullet, ellipsis, per mille,
+euro, arrows, superscript and subscript digits and the common
+mathematical signs, stroked with round ends at width
 \eqn{0.08\,f}{0.08 f} for the font size \eqn{f}{f}
 (\eqn{0.13\,f}{0.13 f} bold, each glyph then
-\eqn{0.05\,f}{0.05 f} wider), cap height \eqn{10 f / 14}{10 f / 14};
-any other character is an open box.
+\eqn{0.05\,f}{0.05 f} wider), cap height \eqn{10 f / 14}{10 f / 14}.
+An accented letter is its base letter with a mark, at the base's
+width ("e" with an acute accent sets as wide as "e"); any other
+character, and each ill-formed UTF-8 sequence (Unicode's maximal
+subparts: overlong forms, surrogates, values over U+10FFFF,
+truncated tails), is an open box.
 }
 
 \section{Algorithm}{
@@ -107,9 +115,13 @@ Elements \code{svg}, \code{g}, \code{a}, \code{clipPath} (of \code{rect}s: their
 \code{stroke-linecap}, \code{stroke-linejoin}, \code{stroke-miterlimit},
 \code{font-size}, \code{font-weight}, \code{text-anchor}, \code{transform}, \code{clip-path},
 also inside \code{style}; colours \verb{#rgb}, \verb{#rrggbb}, \code{none}, \code{black},
-\code{white}, \code{grey}. Not read: curves (C, Q, S, T, A: the path ends there),
-gradients, patterns, masks, filters, images, CSS classes and style
-sheets, fonts (every font family is the stroke font), group opacity as
+\code{white}, \code{grey}; \code{<style>} sheets of rules whose selectors are \code{*},
+an element name or \code{.class} (and lists of them), applied to the
+elements after the sheet by CSS specificity (attributes, \code{*}, names,
+classes, then \code{style}). Not read: curves (C, Q, S, T, A: the path ends
+there), gradients, patterns, masks, filters, images, other CSS
+selectors and @-rules (a dark-scheme \code{@media} block: the light scheme
+is drawn), fonts (every font family is the stroke font), group opacity as
 a layer (it multiplies the opacity of each element), kerning. The
 result is therefore close to, not identical with, what a browser draws
 with its fonts: lines, areas, points and colours match; text has the

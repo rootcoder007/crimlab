@@ -268,3 +268,41 @@ test_that("ill-formed UTF-8 draws one box per maximal bad part", {
   # an entity for a surrogate is a box too
   expect_identical(txt(hx(0xD800)), txt(hx(0xFFFD)))
 })
+
+test_that("<style> rules: names, classes, order, and what is left out", {
+  sty <- function(css, body) {
+    grey(doc(paste0("<style>", css, "</style>", body)))
+  }
+  r <- '<rect class="a b" x="2" y="3" width="4" height="5"/>'
+  want <- grey(doc('<rect x="2" y="3" width="4" height="5" fill="#000000"/>'))
+  white <- matrix(1, 10, 10)
+  expect_equal(sty(".a{fill:#000}", r), want, tolerance = 0)
+  expect_equal(sty(".b{fill:#000}", r), want, tolerance = 0)
+  expect_equal(sty(".c{fill:#000}", r), sty("", r))  # no class c: black
+  # the class over the element name over "*", whatever their order;
+  # style="" over the class; the class over the attribute
+  expect_equal(sty(".a{fill:none} rect{fill:#000} *{fill:#000}", r), white,
+               tolerance = 0)
+  expect_equal(sty(".a{fill:none}", sub("/>", ' style="fill:#000"/>', r)),
+               want, tolerance = 0)
+  expect_equal(sty(".a{fill:none}", sub("/>", ' fill="#000"/>', r)), white,
+               tolerance = 0)
+  # selector lists, comments, CDATA, !important
+  expect_equal(sty("<![CDATA[/* x */ p, .a {fill:#000 !important}]]>", r),
+               want, tolerance = 0)
+  # left out: ids, descendants, pseudo-classes, @-rules with their blocks,
+  # unknown properties; the light scheme is drawn
+  for (css in c("#q{fill:none}", "g .a{fill:none}", ".a:hover{fill:none}",
+                "@media (prefers-color-scheme:dark){.a{fill:none}}",
+                "@import url(x.css); .a{font-family:serif;zz:1}")) {
+    expect_equal(sty(css, r), sty("", r), tolerance = 0, label = css)
+  }
+  # a sheet applies to what follows it; broken sheets end quietly
+  expect_equal(grey(doc(paste0(r, "<style>.a{fill:none}</style>"))),
+               sty("", r), tolerance = 0)
+  for (css in c(".a{fill:none", ".a{", "{}}}", "@media{", ".a{{fill:x}}",
+                "/*", "<![CDATA[")) {
+    expect_identical(dim(sty(css, r)), c(10L, 10L))
+  }
+  expect_identical(dim(grey(doc("<style>.a{fill:none}"))), c(10L, 10L))
+})
