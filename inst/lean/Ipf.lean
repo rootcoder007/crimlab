@@ -96,7 +96,7 @@ def kv {m : ℕ} (o r : Fin m → ℝ) : ℝ := ∑ i, (o i * (log (o i) - log (
 lemma kv_nonneg {m : ℕ} (o r : Fin m → ℝ) (ho : ∀ i, 0 ≤ o i) (hr : ∀ i, 0 < r i) : 0 ≤ kv o r := by
   refine sum_nonneg fun i _ => ?_
   rcases (ho i).eq_or_lt with h | h
-  · rw [← h]; simp; exact (hr i).le
+  · rw [← h]; simp only [log_zero, zero_sub, mul_neg, zero_mul, neg_zero, sub_self, zero_add]; exact (hr i).le
   · have := log_le_sub_one_of_pos (div_pos (hr i) h)
     rw [log_div (hr i).ne' h.ne'] at this
     have h2 : o i * (log (r i) - log (o i)) ≤ o i * (r i / o i - 1) := mul_le_mul_of_nonneg_left this h.le

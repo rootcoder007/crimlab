@@ -191,7 +191,7 @@ lemma wq_two {a : ℝ} (ha : 0 < a) {c : ℕ} {e : ℝ} (he : 0 < e) (hc : (c : 
     wq a (c + 2) = a ^ 3 * eb a c / ((e + 2) *
       (a ^ 2 * eb a c + a * eb a c * e + 2 * a * eb a c + a * e + 2 * a + e ^ 2 + 3 * e + 2)) := by
   have hb := (eb_mem ha.le c).1
-  show wq a (c + 1 + 1) = _
+  change wq a (c + 1 + 1) = _
   rw [wq_eq ha (by push_cast; linarith), eb_next a (c + 1)]
   have hs1 : sg a (c + 1) + a = a + e + 2 + a * eb a (c + 1) := by
     unfold sg; push_cast; rw [hc]; ring
