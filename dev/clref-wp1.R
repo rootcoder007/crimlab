@@ -68,3 +68,22 @@ ok("cmcnt", a = ca, b = t(ca), cell = 6, ang = 90, maxs = 1)
 bad("cmcnt", a = ca, b = ca[1:11, ], cell = 4)
 bad("cmcnt", a = ca, b = ca, cell = 13)
 bad("cmcnt", a = ca, b = ca, cell = 4, minv = 0)
+
+py <- c(1.31112, 1.72983, 0.92546, 1.87643, 1.49344, 1.22774, 1.08798, 1.58875, 1.70316, 0.98262, 0.65719,
+        1.49344)
+pw <- c(47.6, 33.3, 55.6, 45.5, 47.6, 47.6, 52.6, 41.7, 38.5, 58.8, 66.7, 55.6)
+pm <- data.frame(proc = rep(c("sim", "seq2", "seq5"), each = 4), weapon = rep(rep(c("yes", "no"), each = 2), 3),
+                 feature = rep(c("yes", "no"), 6), stringsAsFactors = FALSE)
+ok("pmeta", y = py, w = pw, mod = pm, ord = 2)
+ok("pmeta", y = py, w = pw)
+ok("pmeta", y = c(0.2, 0.5, 0.1, 0.4, 0.9), se = c(0.1, 0.2, 0.15, 0.1, 0.3))
+ok("pmeta", y = c(0.2, 0.5, 0.1, 0.4, 0.9), se = c(0.1, 0.2, 0.15, 0.1, 0.3), method = "dl", level = 0.9,
+   lab = c("a", "b", "c", "d", "e"))
+ok("pmeta", y = c(0.2, 0.5, 0.1, 0.4, 0.9, 0.3), se = c(0.1, 0.2, 0.15, 0.1, 0.3, 0.2),
+   mod = data.frame(g = c("a", "a", "b", "b", "c", "c"), x = c(1, 2, 3, 1, 2, 4)), method = "dl")
+bad("pmeta", y = 1, se = 1)
+bad("pmeta", y = c(1, 2))
+bad("pmeta", y = c(1, 2), w = c(1, 1), method = "dl")
+bad("pmeta", y = c(1, 2), se = c(1, 0))
+bad("pmeta", y = c(1, 2, 3), w = c(1, 1, 1), mod = data.frame(a = c("x", "y", "z")))
+bad("pmeta", y = c(1, 2, 3, 4), se = rep(1, 4), mod = data.frame(a = 1:4, b = 2 * (1:4)))
