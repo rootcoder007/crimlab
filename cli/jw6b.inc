@@ -186,7 +186,7 @@ bool runtst(Ctx &c, Val &out) {
   const bool hasthr = c.has("thr");
   double thr = NAN;
   if (hasthr) {
-    if (!num || type == 1) return ckstop(c, "`thr` is only for numbers and `type = \"ud\"`");
+    if (!num || type == 1) return ckstop(c, "`thr` is only for numbers and `type = \"ab\"`");
     Nv q;
     CK(cknum(c, c["thr"], "thr", q));
     thr = q[0];
