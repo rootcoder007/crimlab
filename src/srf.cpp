@@ -817,7 +817,8 @@ bool k_losgeo(const Node &a, Node &out, std::string &err) {
   la.add("R", mnode(R));
   la.add("expo", num(ex));
   la.add("rev", lgl(false));
-  if (!run("losord", la, lr, err)) return false;
+  // losord() needs three objects; with two (his Figure 1) no order
+  if (q >= 3 && !run("losord", la, lr, err)) return false;
   out.add("dtrue", vec(td));
   // losord()'s diss is the q by q matrix of bhat: its pairs in the same order
   std::vector<double> bh;
