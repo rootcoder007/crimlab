@@ -32,7 +32,7 @@ ok("smacf", D = r3_dm, p = 1, smooth = 2, eps0 = 1, maxit = 20)
 bad("smacf", D = r3_dm, upd = "fast")
 # smxcmp(), smxsim()
 ok("smxcmp", D = r3_dm, nstart = 2, smooth = 2, maxit = 50)
-bad("smxcmp", D = r3_dm, p = 1, methods = "tunnel")
+bad("smxcmp", D = r3_dm, p = 3, methods = "tunnel")
 ok("smxsim", n = 5, p = c(1, Inf), nstart = 2, smooth = 2, maxit = 50)
 # losgeo()
 ok("losgeo", V = rbind(c(-2, 0), c(3, 0), c(0, 0), c(0, 2), c(1, -1), c(2, 2)),

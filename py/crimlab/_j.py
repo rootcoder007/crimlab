@@ -59804,11 +59804,11 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
            methods: Any = ("smooth", "smacof", "kyst"), smooth: Any = 20, maxit: Any = 1000,
            seed: Any = 42, upd: Any = "auto", relax: Any = True, btol: Any = 0.0001,
            w: Any = None, init: Any = "random", lambda_: Any = 1 / 3, omega: Any = None,
-           ntun: Any = 10) -> Any:
+           ntun: Any = 100) -> Any:
     """Distance smoothing, SMACOF, descent and tunnelling from the same starts.
 
     The arguments and the result are those of R's ``smxcmp()`` (``lambda_``
-    is R's ``lambda``; ``omega=None`` is n / 2).
+    is R's ``lambda``; ``omega=None`` is n / 4).
 
 
     .. rdoc begin
@@ -59891,6 +59891,18 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     <https://doi.org/10.1007/BF02289694>`__
 
     .. rdoc end
+    Stress-1 at the optimal dilation, (1 - (sum delta d)^2 / (sum d^2 sum
+    delta^2))^(1/2), per start and method; mean, sd, min and the starts within
+    btol of the best (Groenen, Heiser and Meulman 1999, section 5). "kyst" is a
+    steepest-descent heuristic in the manner of KYST, q = 21 for the dominance
+    metric, not that program. Several p: ``ptab`` the best stress per p and
+    method (their Table 5); ``qtab`` max, q90, q75, q50, q25, q10, min, mean,
+    sd per method (Table 6); missing D (None) or w = 0 weight the pairs out.
+    "tunnel" (1 <= p <= 2): the method of Groenen and Heiser (1996) as in
+    ``smxtnl()``: SMACOF alternating with tunnelling steps that minimise
+    tau(X) = |s(X) - s*|^lambda prod_k (1 + omega / P_k(X))^(1/r) by their
+    iterative majorization (eq. 27); stops at the first failed step; never
+    above the SMACOF result.
 
     Examples
     --------
@@ -59914,7 +59926,7 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
            nrep: Any = 1, methods: Any = ("smooth", "smacof", "kyst"), smooth: Any = 20,
            maxit: Any = 1000, seed: Any = 42, upd: Any = "auto", relax: Any = True,
            btol: Any = 0.0001, init: Any = "random", lambda_: Any = 1 / 3, omega: Any = None,
-           ntun: Any = 10) -> Any:
+           ntun: Any = 100) -> Any:
     """Simulation design of Groenen, Heiser and Meulman (1999, section 5).
 
     The arguments and the result are those of R's ``smxsim()``.
@@ -60141,6 +60153,181 @@ def losjnt(R: Any, C: Any = None, X: Any = None, vote: Any = None, grp: Any = No
         if v is not None:
             a[k] = v
     return jcall("losjnt", **a)
+
+
+def smxtnl(D: Any, ndim: Any = 2, p: Any = 2, X: Any = None, init: Any = "random",
+           lambda_: Any = 1 / 3, omega: Any = None, ntun: Any = 100, maxit: Any = 1000,
+           seed: Any = 42, relax: Any = True, tmax: Any = 1000, npole: Any = 10,
+           w: Any = None) -> Any:
+    """Tunnelling method for the global minimum of Minkowski stress (Groenen and Heiser 1996).
+
+    The arguments and the result are those of R's ``smxtnl()`` (``lambda_``
+    is R's ``lambda``; ``omega=None`` is n / 4).
+
+    Notes
+    -----
+    s(X) = sum w (delta - d(X))^2 / eta_delta^2 with delta, X scaled so that
+    eta_delta^2 = sum_{i<j} w_ij. Tunnelling function (their eq. 12, poles
+    X*_k): :math:`\\tau(X) = |s(X) - s^*|^\\lambda \\prod_k (1 + \\omega /
+    P_k(X))^{1/r}`, P_k(X) = sum w (d(X*_k) - d(X))^2. Update (eq. 27):
+    x_s = A_s(T, Y)^- B_s(U, Y) y_s, t_ij = alpha + sum_k [beta_k + phi_k +
+    phi~_k d_ij(X*_k) / d_ij(Y)], u_ij = alpha delta_ij + sum_k [(beta_k +
+    phi_k) d_ij(X*_k) + phi~_k d_ij(Y)], alpha = lambda / ((s(Y) - s*)
+    eta^2), beta_k = 1 / (r (omega + P_k)), phi_k = 2 (1 - 1/r) / P_k, phi~_k
+    = (2 - 1/r) / P_k. A step starts at X* plus N(0, h^2) noise (h = .1 RMS
+    coordinate, own choice), succeeds at s <= s*, adds a pole where |F(q, X)| <
+    1e-7, fails after tmax iterations or npole poles; SMACOF follows each
+    success; the method stops at the first failure. ``trace``, ``elements``
+    (Table 1) and ``slice`` (Figures 1-2) as in R.
+
+    Examples
+    --------
+    >>> d = 6 ** -0.5
+    >>> D = [[0 if i == j else d for j in range(4)] for i in range(4)]
+    >>> r = smxtnl(D=D, X=[[-0.5, 0], [-1 / 6, 0], [1 / 6, 0], [0.5, 0]], ntun=3)
+    >>> round(r["stress"], 6)
+    0.028595
+    """
+    a = dict(D=D, ndim=ndim, p=p, init=init, ntun=ntun, maxit=maxit, seed=seed,
+             relax=relax, tmax=tmax, npole=npole)
+    a["lambda"] = lambda_
+    a["omega"] = 0 if omega is None else omega
+    for k, v in (("X", X), ("w", w)):
+        if v is not None:
+            a[k] = v
+    return jcall("smxtnl", **a)
+
+
+def smxtau(D: Any, X: Any, Xs: Any, Y: Any = None, p: Any = 2, lambda_: Any = 1 / 3,
+           omega: Any = None, w: Any = None) -> Any:
+    """Tunnelling function, its majorizer and one update (Groenen and Heiser 1996).
+
+    The arguments and the result are those of R's ``smxtau()``.
+
+    Notes
+    -----
+    tau, its Table 1 elements at X for the poles Xs (stacked, X* first); with
+    Y: e F(q, X) = 2 [(N(X) G(X) / (N(Y) G(Y)))^(1/2) - (H(X) / H(Y))^(1/2)],
+    dq = Q(X) - Q(Y) of the quadratic of eq. 25 (e F <= dq when s(X) > s*),
+    the update of eq. 27 (``upd``) and tau before and after it.
+
+    Examples
+    --------
+    >>> D = [[0, 1, 2, 1], [1, 0, 1, 2], [2, 1, 0, 1], [1, 2, 1, 0]]
+    >>> Xs = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    >>> r = smxtau(D=D, X=[[0, 0], [1, 0.2], [1, 1], [0, 1]], Xs=Xs)
+    >>> r["tau"] > 0
+    True
+    """
+    a = dict(D=D, X=X, Xs=Xs, p=p, omega=0 if omega is None else omega)
+    a["lambda"] = lambda_
+    for k, v in (("Y", Y), ("w", w)):
+        if v is not None:
+            a[k] = v
+    return jcall("smxtau", **a)
+
+
+def smxtun(D: Any, X: Any, lambda_: Any = tuple(1 / (1.5 + 0.5 * k) for k in range(18)),
+           omega: Any = (0.5, 1, 2, 3, 4, 5, 6, 7, 8), p: Any = 2, maxit: Any = 1000,
+           seed: Any = 42, relax: Any = True, tmax: Any = 1000, npole: Any = 10,
+           w: Any = None) -> Any:
+    """Iterations of one tunnelling step over pole strengths and widths (Figure 3).
+
+    The arguments and the result are those of R's ``smxtun()``.
+
+    Notes
+    -----
+    SMACOF from X gives X*; for every (lambda, omega) one tunnelling step of
+    ``smxtnl()`` from the same perturbed start; ``z`` the iterations (lambda by
+    omega), ``ok``, ``poles``, ``send``; ``x`` = 1 / lambda, ``y`` = omega.
+
+    Examples
+    --------
+    >>> g = [(i, j) for j in range(3) for i in range(3)]
+    >>> D = [[((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for b in g] for a in g]
+    >>> X = [[0.3, -1], [1, 0.2], [-0.4, 0.5], [0.8, 1], [-1, -0.2], [0.1, 0.9],
+    ...      [0.5, -0.6], [-0.7, 0.4], [0.2, 0.1]]
+    >>> r = smxtun(D=D, X=X, lambda_=[0.5], omega=[1, 2], tmax=50)
+    >>> len(r["y"])
+    2
+    """
+    a = dict(D=D, X=X, p=p, omega=list(omega), maxit=maxit, seed=seed, relax=relax,
+             tmax=tmax, npole=npole)
+    a["lambda"] = list(lambda_)
+    if w is not None:
+        a["w"] = w
+    return jcall("smxtun", **a)
+
+
+def smxloc(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100, maxit: Any = 1000,
+           seed: Any = 42, tol: Any = 1e-7, anchor: Any = None, w: Any = None) -> Any:
+    """Local minima of SMACOF from random starts (Groenen and Heiser 1996, section 6).
+
+    The arguments and the result are those of R's ``smxloc()``.
+
+    Notes
+    -----
+    Two solutions are one minimum when Tucker's congruence of their distances,
+    sum w d1 d2 / (sum w d1^2 sum w d2^2)^(1/2) (their eq. 28), exceeds
+    1 - tol; minima ordered by stress with their starts and percentages
+    (Figures 4-6); ``anchor`` a, b, c: a at the origin, b on the positive first
+    axis, c above it.
+
+    Examples
+    --------
+    >>> D = [[0, 1, 2, 1], [1, 0, 1, 2], [2, 1, 0, 1], [1, 2, 1, 0]]
+    >>> r = smxloc(D=D, nstart=4)
+    >>> sum(r["count"])
+    4
+    """
+    a = dict(D=D, ndim=ndim, p=p, nstart=nstart, maxit=maxit, seed=seed, tol=tol)
+    for k, v in (("anchor", anchor), ("w", w)):
+        if v is not None:
+            a[k] = list(v) if k == "anchor" else v
+    return jcall("smxloc", **a)
+
+
+def smxlsm(n: Any = (5, 10, 20, 40), ndim: Any = (1, 2, 3, 5, 10),
+           err: Any = (0, 50, 100, 250), p: Any = 2, nstart: Any = 100, maxit: Any = 1000,
+           seed: Any = 42, tol: Any = 1e-7) -> Any:
+    """Simulation of the number of local minima (Groenen and Heiser 1996, Tables 2-3).
+
+    The arguments and the result are those of R's ``smxlsm()`` (the cells as
+    columns ndim, n, err, nmin, nbest, best).
+
+    Notes
+    -----
+    Gauge: n points uniform on [0, 1)^ndim, Minkowski distances times
+    exp(err e / 100), e standard normal per pair; nstart SMACOF starts; minima
+    counted as ``smxloc()``.
+
+    Examples
+    --------
+    >>> s = smxlsm(n=[5], ndim=[2], err=[0], nstart=3)
+    >>> s["nmin"][0] >= 1
+    True
+    """
+    return jcall("smxlsm", n=list(n), ndim=list(ndim), err=list(err), p=p, nstart=nstart,
+                 maxit=maxit, seed=seed, tol=tol)
+
+
+def smxgrv(N: Any) -> Any:
+    """Gravity-model dissimilarities from counts (Groenen and Heiser 1996, eqs. 29-30).
+
+    The arguments and the result are those of R's ``smxgrv()``.
+
+    Notes
+    -----
+    S = (N + N') / 2 off the diagonal, m_i = sum_j S_ij, delta_ij = (m_i m_j /
+    S_ij)^(1/2), w_ij = 1 where S_ij > 0, else w_ij = 0 and delta_ij missing.
+
+    Examples
+    --------
+    >>> g = smxgrv(N=[[0, 2, 4], [2, 0, 1], [4, 1, 0]])
+    >>> [round(x) for x in g["m"]]
+    [6, 3, 5]
+    """
+    return jcall("smxgrv", N=N)
 
 
 def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: Any = 1000,
