@@ -568,7 +568,9 @@ inline void wbbpost(const std::vector<double> &y, const std::vector<double> &n, 
     }
     mu[u] += 1;
   }
-  const double lr0 = std::log(1e-7 / (1 - 1e-7)), lr1 = std::log((1 - 1e-7) / 1e-7), h = (lr1 - lr0) / m;
+  // the ends as R's qlogis(c(1e-7, 1 - 1e-7)) computes them: p / (1 - p)
+  // with p = 1 - 1e-7 rounded (log((1 - 1e-7) / 1e-7) is 1e-10 apart)
+  const double p1 = 1 - 1e-7, lr0 = std::log(1e-7 / (1 - 1e-7)), lr1 = std::log(p1 / (1 - p1)), h = (lr1 - lr0) / m;
   const double kr0 = std::log(1e-3), kr1 = std::log(1e6);
   std::vector<double> t(m), mv(m), lwm(m), ka(m), lwk(m);
   for (int i = 0; i < m; ++i) {
