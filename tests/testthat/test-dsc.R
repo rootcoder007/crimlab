@@ -92,6 +92,11 @@ test_that("drpempty() and drpconst() drop what the reference drops", {
   expect_equal(cols(drpempty(data.frame(a = c(1, NA), b = c(2, NA)),
                              which = "rows", quiet = TRUE)), dsref$de2,
                tolerance = testthat_tolerance())
+  # at most one distinct value: k and z (one), b (none) go
+  dd <- data.frame(a = c(1, NA, 2), b = NA, k = 5, z = c(NA, NA, 3))
+  expect_identical(names(drpconst(dd, quiet = TRUE)), "a")
+  expect_identical(names(drpconst(dd, naasval = TRUE, quiet = TRUE)),
+                   c("a", "z"))
   c1 <- drpconst(de, quiet = TRUE)
   expect_equal(cols(c1), dsref$dc1, tolerance = testthat_tolerance())
   expect_identical(attr(c1, "dropped"), c("allna", "constant"))
