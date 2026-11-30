@@ -12,8 +12,10 @@ test_that("rndtst abs reproduces the glass permutation test by enumeration", {
   expect_true(r$exact)
   expect_identical(r$alt, "abs")
   expect_equal(r$nassign, 3003)
-  # the book's 0.44 (9,999 random permutations); 0.4462 by enumeration
-  expect_equal(round(r$tab$p, 2), 0.44)
+  # 0.4462 by enumeration; the book's 0.44 is from 9,999 random
+  # permutations, within three of their standard errors of it
+  expect_equal(round(r$tab$p, 4), 0.4462)
+  expect_lt(abs(r$tab$p - 0.44), 3 * sqrt(0.44 * 0.56 / 9999))
   # independent: every choice of the 5 questioned among 15
   cb <- utils::combn(15, 5)
   t0 <- mean(gq) - mean(gk)
