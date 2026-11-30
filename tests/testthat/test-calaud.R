@@ -42,6 +42,9 @@ test_that("the ranks, gaps and Spearman test follow base R", {
   expect_equal(r$spear[["rho"]], unname(ct$estimate), tolerance = 1e-14)
   expect_equal(r$spear[["pt"]], ct$p.value, tolerance = 1e-12)
   expect_identical(r$areas$riskrk, rank(-x))
+  # S, the sum of squared mid-rank gaps, by hand: R = (7, 5.5, 5.5, 4, 2.5,
+  # 2.5, 1), Q = (6, 7, 4.5, 4.5, 2, 1, 3), gaps^2 sum to 11
+  expect_identical(r$spear[["s"]], 11)
   # a constant ranking has no correlation
   r <- calaud(1:4, c(1, 1, 1, 1), 1:4, c(1, 1, 2, 2), nperm = 0)
   expect_true(all(is.nan(r$spear[c("rho", "pex", "t", "pt")])))
