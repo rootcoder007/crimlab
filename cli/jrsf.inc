@@ -16,7 +16,14 @@ inline bool numv(Ctx &c, const char *nm, Nv &d, double mn = -HUGE_VAL, bool pos 
   return cknum(c, c[nm], nm, d, false, mn, HUGE_VAL, pos, whole);
 }
 
-inline Val col(const std::vector<double> &x) { return vnums(x); }
+// A numeric column; NaN (R's NA here) is written null, as R writes NA.
+inline Val col(const std::vector<double> &x) {
+  Val v = vnums(x);
+  for (Val &e : v.a) {
+    if (std::isnan(e.n)) e = Val();
+  }
+  return v;
+}
 
 inline double nan() { return std::numeric_limits<double>::quiet_NaN(); }
 
@@ -341,8 +348,8 @@ bool slwin(Ctx &c, Val &out) {
   put(tab, "cv", col(T.cv));
   put(tab, "ok", ok);
   put(out, "tab", tab);
-  put(out, "best", vnum(best));
-  put(out, "value", vnum(val));
+  put(out, "best", std::isnan(best) ? Val() : vnum(best));
+  put(out, "value", std::isnan(val) ? Val() : vnum(val));
   put(out, "meth", vstr(mk == 0 ? "slide" : "peak"));
   put(out, "stat", vstr(sn[sk]));
   put(out, "from", vnum(a));
@@ -1064,8 +1071,10 @@ bool gpdfit(Ctx &c, Val &out) {
   put(par, "se", col(se));
   put(par, "lo", col(lo));
   put(par, "hi", col(hi));
-  put(par, "_row", vstrs(pn));
-  for (std::size_t i = 0; i < q; ++i) put(cv, pn[i].c_str(), col(std::vector<double>(v.begin() + static_cast<long>(i * q), v.begin() + static_cast<long>((i + 1) * q))));
+  cv = varr();
+  for (std::size_t i = 0; i < q; ++i) {
+    cv.a.push_back(col(std::vector<double>(v.begin() + static_cast<long>(i * q), v.begin() + static_cast<long>((i + 1) * q))));
+  }
   put(rv, "rp", col(rp));
   put(rv, "est", col(rl));
   put(rv, "se", col(rs));
