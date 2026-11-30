@@ -116,8 +116,9 @@ smxcmp <- function(D, ndim = 2, p = 2, nstart = 100,
 #' printed) are not reproduced.
 #' @return A list of class `smxsim`: `cells` (a data frame: `n`, `ndim`,
 #'   `p`, `err`, `rep`, `method`, `mean`, `sd`, `min`, `nbest`), `box` (5
-#'   by cells: the box-plot statistics of the starts) and `starts` (`cell`,
-#'   the row of `cells`, and `stress`).
+#'   by cells: the box-plot statistics of the starts), `out` and `outc`
+#'   (the starts beyond the whiskers and their row of `cells`) and `starts`
+#'   (`cell`, the row of `cells`, and `stress`).
 #' @references
 #' Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 #' optimization in least-squares multidimensional scaling by distance
@@ -184,15 +185,21 @@ plot.smxsim <- function(x, ndim = x$cells$ndim[1], ..., main = NULL) {
   ms <- unique(ce$method)
   op <- .ppar(mfrow = c(1L, length(ms)))
   on.exit(graphics::par(op), add = TRUE)
-  yl <- range(x$box[, ce$ndim == ndim])
+  graphics::par(cex = 1)
+  w <- which(ce$ndim == ndim)
+  yl <- range(0, x$box[, w], x$out[x$outc %in% w])
+  lab <- c(smooth = "Smooth", smacof = "SMACOF", kyst = "KYST")
   for (m in ms) {
     i <- which(ce$method == m & ce$ndim == ndim)
+    o <- x$outc %in% i
     graphics::bxp(list(stats = x$box[, i, drop = FALSE], n = rep(1, length(i)),
                        names = ifelse(is.infinite(ce$p[i]), "Inf",
-                                      format(ce$p[i]))),
+                                      format(ce$p[i])),
+                       out = x$out[o], group = match(x$outc[o], i)),
                   ylim = yl, ylab = "Stress", xlab = "Minkowski parameter",
-                  main = .pmain(main, sprintf("%s, %d dim", m, ndim)),
-                  boxfill = "white")
+                  main = .pmain(main, sprintf("%s, %d dim", lab[[m]], ndim)),
+                  boxfill = "white", boxwex = 0.4, medlty = "blank",
+                  medpch = 15, medcex = 1.1, outpch = 1, outcex = 0.7)
   }
   invisible(x)
 }

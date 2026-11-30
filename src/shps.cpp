@@ -54,7 +54,15 @@ double lgh(const Mat &Z, const double *x, double *g, double *H) {
   if (H) {
     for (int k = 0; k < 4; ++k) H[k] = (k == 0 || k == 3 ? 2.0 * n : 0.0) - 2.0 / n * (a[k / 2] * a[k % 2] + s1 * Q[k]);
   }
-  return s2 - s1 * s1 / n;
+  // L as the sum of squared deviations from the mean distance: s2 - s1^2 / n
+  // cancels far from the points
+  (void)s2;
+  double L = 0;
+  for (int i = 0; i < n; ++i) {
+    const double e = std::hypot(x[0] - Z(i, 0), x[1] - Z(i, 1)) - s1 / n;
+    L += e * e;
+  }
+  return L;
 }
 
 // Newton-Raphson from x: x <- x - H^-1 g until the centre moves less than

@@ -144,7 +144,7 @@ inline Val vmat(const std::vector<double> &v, std::size_t nr, std::size_t nc) {
 // srf3d() of z (and z2) over x by y with the plot options and marks.
 inline bool geo(In s, const std::vector<double> &x, const std::vector<double> &y, const std::vector<double> &z,
                 const std::vector<double> *z2, const std::vector<double> &px, const std::vector<double> &py,
-                double fl, int nl, bool gd, bool sh, bool bx, double th, Val &g) {
+                double fl, int nl, bool gd, bool sh, bool bx, double th, Val &g, double zh = 0) {
   Val a = vobj();
   put(a, "x", vnums(x));
   put(a, "y", vnums(y));
@@ -164,6 +164,7 @@ inline bool geo(In s, const std::vector<double> &x, const std::vector<double> &y
   put(a, "grid", vbool(gd));
   put(a, "box", vbool(bx));
   if (opt(s, "zlim").t != Val::NUL) put(a, "zlim", opt(s, "zlim"));
+  else if (zh > 0) put(a, "zlim", vnums(std::vector<double>{0, zh}));
   Ctx q = s.c;
   q.fn = "srf3d";
   q.in = &a;
@@ -425,7 +426,7 @@ inline bool rsmxsim(In s) {
   double w = nd.empty() ? 1 : nd[0];
   if (opt(s, "what").t != Val::NUL) w = num1(opt(s, "what"));
   double y0, y1;
-  rng(b, y0, y1);
+  rng(cat(cat(b, nv(s.d, "out")), {0.0}), y0, y1);
   for (const std::string &m : lvls(me)) {
     std::vector<std::size_t> cl;
     std::vector<double> at;
@@ -437,13 +438,24 @@ inline bool rsmxsim(In s) {
       lb.push_back(std::isinf(pp[i]) ? "Inf" : gfmt(pp[i], 6));
     }
     Pan p = frame("", "Minkowski parameter", "Stress");
-    p.main = m + ", " + gfmt(w, 3) + " dim";
+    p.main = (m == "smooth" ? std::string("Smooth") : m == "smacof" ? std::string("SMACOF") : std::string("KYST")) +
+             ", " + gfmt(w, 3) + " dim";
     p.x0 = 0.4;
     p.x1 = cl.size() + 0.6;
     p.y0 = y0;
     p.y1 = y1;
     labs(p.ax, lb, at, true);
     boxes(p, b, cl);
+    // the starts beyond the whiskers as rings
+    const std::vector<double> ov = nv(s.d, "out"), oc = nv(s.d, "outc");
+    std::vector<double> qx, qy;
+    for (std::size_t q = 0; q < ov.size(); ++q) {
+      const auto it = std::find(cl.begin(), cl.end(), sat<std::size_t>(oc[q] - 1));
+      if (it == cl.end()) continue;
+      qx.push_back(static_cast<double>(it - cl.begin() + 1));
+      qy.push_back(ov[q]);
+    }
+    p.it.push_back(pts(qx, qy, "#000000", 2, 2.6));
     push(s, p);
   }
   s.f.nc = sat<int>(s.f.p.size());
@@ -456,6 +468,16 @@ inline bool rshpnr(In s) {
   const std::vector<double> x = nv(s.d, "x"), y = nv(s.d, "y"), pz = flatm(get(s.d, "pts"));
   const std::vector<double> px(pz.begin(), pz.begin() + pz.size() / 2), py(pz.begin() + pz.size() / 2, pz.end());
   const char *nm[2] = {"znr", "zmaj"}, *tt[2] = {"(a) Newton-Raphson", "(b) Majorisation"};
+  // one height scale for both panels, from 0 (as the paper draws them)
+  double zh = 0;
+  for (const char *k : nm) {
+    for (const Val &r : get(s.d, k).a) {
+      for (const Val &e : r.a) {
+        const std::vector<double> v = ax::nums(e);
+        if (!v.empty() && std::isfinite(v[0])) zh = std::max(zh, v[0]);
+      }
+    }
+  }
   for (int m = 0; m < 2; ++m) {
     const Val &Z = get(s.d, nm[m]);
     std::vector<double> v(x.size() * y.size());
@@ -463,7 +485,7 @@ inline bool rshpnr(In s) {
       for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = ax::nums(Z.a[i].a[j])[0];
     }
     Val g;
-    CK(geo(s, x, y, v, nullptr, px, py, 0, 10, true, true, false, 40, g));
+    CK(geo(s, x, y, v, nullptr, px, py, 0, 10, true, true, false, 40, g, zh));
     push(s, pan3d(g, tt[m], "x[1]", "x[2]", "Variance"));
   }
   s.f.nc = 1;
@@ -506,7 +528,7 @@ inline bool rshpsim(In s) {
     ax::Cols tl;
     for (double k = p.y0; k <= p.y1; k += 2) {
       ty.push_back(k);
-      tl.push_back("1.0e" + gfmt(k, 3));
+      tl.push_back(k == 0 ? "1.0" : "1.0e" + gfmt(k, 3));
     }
     labs(p.ay, tl, ty, true);
     boxes(p, b, cl, true);
