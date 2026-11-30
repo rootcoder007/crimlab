@@ -91,6 +91,25 @@ pinv <- function(f, args, rows) {
   .axdraw1(g, b)
 }
 
+# expr evaluated after set.seed(seed) with R's default generators (as
+# withr's with_seed() does); the generators and their state are put back.
+wseed <- function(seed, expr) {
+  env <- globalenv()
+  had <- exists(".Random.seed", envir = env, inherits = FALSE)
+  old <- if (had) get(".Random.seed", envir = env, inherits = FALSE)
+  kind <- RNGkind()
+  on.exit({
+    do.call(RNGkind, as.list(kind))
+    if (had) {
+      assign(".Random.seed", old, envir = env)
+    } else {
+      rm(".Random.seed", envir = env)
+    }
+  }, add = TRUE)
+  set.seed(seed, "Mersenne-Twister", "Inversion", "Rejection")
+  expr
+}
+
 # A natural cubic spline basis without the constant (Hastie, Tibshirani
 # and Friedman 2009, eqs. 5.4-5.5): x and d_k - d_{K-1}, k = 1..K-2, over
 # the K knots c(bk, kn) sorted; linear beyond the boundary knots bk. It

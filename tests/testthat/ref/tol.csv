@@ -359,3 +359,5 @@ synthc,w,equal,1e-5,test-synthc.R
 rsfor,chisq,equal,1e-10,test-rsfor.R
 runtst,inp,exact,0,test-runtst.R
 runtst,z,equal,1e-10,test-runtst.R
+zicnt,inp,equal,1e-12,test-zicnt.R
+zicnt,est,equal,1e-4,test-zicnt.R

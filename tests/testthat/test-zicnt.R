@@ -32,10 +32,13 @@ test_that("zicnt reproduces pscl fits (values from pscl 1.5)", {
   }
   expect_equal(zicnt(d$y, d$x, d$z, dist = "negbin")$theta, 1.934225,
                tolerance = 1e-4)
-  skip_if_not_installed("pscl")
-  m <- pscl::zeroinfl(d$y ~ d$x$x1 | d$z$z1, dist = "negbin")
+  # zeroinfl(dist = "negbin") of pscl, stored in ref/zicnt.txt by
+  # dev/ref/zicnt.R
+  m <- refget("zicnt")
+  expect_equal(c(sum(d$y), sum(d$x$x1)), m$inp, tolerance = 1e-12,
+               info = "inputs changed")
   r <- zicnt(d$y, d$x, d$z, dist = "negbin")
-  expect_equal(r$coef$est, unname(coef(m)), tolerance = 1e-4)
+  expect_equal(r$coef$est, m$est, tolerance = 1e-4)
 })
 
 test_that("zicnt log-likelihood, fitted zeros and means from the formulas", {

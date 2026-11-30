@@ -10,7 +10,7 @@ test_that("exprspplr: cross-fitted theta, sandwich se, type-7 interval", {
   # theta and se on a sample of rows, folds by position
   fit <- function(rows) {
     m <- length(rows)
-    k <- withr::with_seed(1, sample(rep_len(1:5, m)))
+    k <- wseed(1, sample(rep_len(1:5, m)))
     s <- d[rows, ]
     u <- v <- numeric(m)
     for (f in 1:5) {
@@ -28,7 +28,7 @@ test_that("exprspplr: cross-fitted theta, sandwich se, type-7 interval", {
   f0 <- fit(which(ok))
   expect_equal(r$ate, f0[1], tolerance = 1e-10)
   expect_equal(r$seana, f0[2], tolerance = 1e-10)
-  idx <- withr::with_seed(7, lapply(1:12, function(b) {
+  idx <- wseed(7, lapply(1:12, function(b) {
     sample.int(n, n, replace = TRUE)
   }))
   bt <- vapply(idx, function(i) fit(i[ok[i]])[1], 0)
