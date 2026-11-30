@@ -41,9 +41,9 @@ test_that("erltr agrees with uniformisation of the generator", {
   expect_equal(path$pd[which.min(abs(path$t - 2))], sum(p2[n >= 3]),
                tolerance = 1e-6)
   # period means are the time averages of the path
-  m <- path$t > 1
-  expect_equal(e$tab$pd[2], mean(c(sum(p1[n >= 3]), path$pd[m])),
-               tolerance = 1e-3)
+  v <- c(sum(p1[n >= 3]), path$pd[path$t > 1 + 1e-9])
+  expect_equal(e$tab$pd[2], (sum(v) - (v[1] + v[length(v)]) / 2) /
+                 (length(v) - 1), tolerance = 1e-8)
 })
 
 test_that("erltr reliability, warnings, refusals and plot", {
