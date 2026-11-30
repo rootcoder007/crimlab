@@ -46,9 +46,10 @@
 #' @param x The signal: a numeric vector, or a [wavrd()] result (its
 #'   rate is then used).
 #' @param rate Sampling rate in Hz (ignored for a [wavrd()] result).
-#' @param wlen Frame length in seconds (0.02 in the chapter).
-#' @param step Frame advance in seconds (0.01: 50% overlap).
-#' @param pre Pre-emphasis coefficient \eqn{a}{a}, from 0 to below 1.
+#' @param wlen Frame length in seconds (0.02 in the chapter). Default 0.02.
+#' @param step Frame advance in seconds (0.01: 50% overlap). Default 0.01.
+#' @param pre Pre-emphasis coefficient \eqn{a}{a}, from 0 to below 1
+#'   (default 0).
 #' @param nfft `NULL` for the smallest power of 2 at least the frame
 #'   length, or a power of 2 at least that.
 #' @return An object of class `"spgrm"`: `P` (frames by `nfft / 2 + 1`

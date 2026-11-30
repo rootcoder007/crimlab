@@ -20,19 +20,21 @@
 #' @param p The Minkowski exponent (their \eqn{q}{q}; `Inf` allowed). Default 2.
 #' @param nstart The number of random starts (standard normal coordinates),
 #'   or one number per method: method \eqn{k}{k} uses the first
-#'   `nstart[k]` of the same starts (their Table 6: 10 and 100).
+#'   `nstart[k]` of the same starts (their Table 6: 10 and 100). Default 100.
 #' @param methods Any of `"smooth"` (distance smoothing), `"smacof"`,
 #'   `"kyst"` and `"tunnel"` (default `c("smooth", "smacof", "kyst")`).
 #' @param smooth The number of smoothing steps \eqn{r_{\max}}{r_max} (20 in
-#'   the paper).
+#'   the paper). Default 20.
 #' @param maxit The most iterations of each fit (1000 in the paper).
+#'   Default 1000.
 #' @param seed The seed of the random starts (default 42).
 #' @param upd,relax The update of [smacf()] (`"auto"`: their eq. 22 when
 #'   \eqn{n > 50}{n > 50}) and the relaxed update (both used in the paper).
 #' @param btol A start reaches the lowest stress when its stress-1 is
 #'   within `btol` of it (default 1e-4).
 #' @param init `"random"`, or `"classical"`: one start, the classical
-#'   scaling of `D` (Torgerson 1958; Gower 1966), as their Table 4.
+#'   scaling of `D` (Torgerson 1958; Gower 1966), as their Table 4
+#'   (default `"random"`).
 #' @param lambda,omega,ntun The tunnelling method ([smxtnl()]): pole
 #'   strength \eqn{\lambda}{lambda} (1/3), pole width
 #'   \eqn{\omega}{omega} (`NULL`: \eqn{n/4}{n/4}, both recommended by
@@ -254,7 +256,7 @@ smxsim <- function(n = 10, ndim = 2, p = c(1, 2, Inf), err = 0, nstart = 100,
 #'
 #' @param x A [smxsim()] result.
 #' @param table `"mean"` (mean and sd: Table 1), `"min"` (Tables 3 and 4),
-#'   or `"aov"` (Table 2).
+#'   or `"aov"` (Table 2). Default `"mean"`.
 #' @param digits Digits printed (default 3).
 #' @inheritParams adlas
 #' @return Invisibly, `x`.

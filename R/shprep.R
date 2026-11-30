@@ -68,8 +68,8 @@
 #'   1]} (default 0.1).
 #' @param L Interpolation length in pixels (default `blk`).
 #' @param sig Standard deviation of the Gaussian filter in pixels (0:
-#'   none).
-#' @param lap Laplacian magnitude \eqn{\lambda}{lambda} (0: none).
+#'   none). Default 0.
+#' @param lap Laplacian magnitude \eqn{\lambda}{lambda} (0: none). Default 0.
 #' @param ord `"gl"` (Gaussian first) or `"lg"` (default `"gl"`).
 #' @return An object of class `"shprep"`: `img` (the processed image),
 #'   `orig`, `lo` and `hi` (the maps \eqn{I_-, I_+}{I-, I+}; 0 and 1 for
