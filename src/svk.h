@@ -170,9 +170,17 @@ bool emfit(const Mat &Y, int D, int mi, double tol, const double *xp, const doub
   X(mlsmu) X(smunf) X(ipsrec) X(nomutl) X(nompr) X(nomll) X(procrs) X(irtlik) X(irtpst) X(ordocl)       \
   X(anchv) X(indscl) X(nrmvec) X(cutlns) X(dwnom) X(nombt) X(irtem) X(scboot) X(wrdfsh) X(bamscl)       \
   X(bmdsf) X(bunfld) X(cjrirt) X(anomin) X(ordirt) X(dynirt) X(arimfc) X(sarfc) X(catcor) X(ousim)      \
-  X(fpdens) X(lvfit) X(spcorr) X(kdsurf2) X(lnnidx) X(grvty) X(clgt) X(grfsim) X(mgwreg) X(plncar)
+  X(fpdens) X(lvfit) X(spcorr) X(kdsurf2) X(lnnidx) X(grvty) X(clgt) X(grfsim) X(mgwreg) X(plncar)       \
+  X(udscl) X(asymds) X(mdsbt) X(gproc) X(corran) X(webip) X(vecunf) X(addcst)
 SVK_ALL(SVK_DECL)
 #undef SVK_DECL
+
+// smacf() with cons, p or nstart and smunf() with type, pen or xs (smx.cpp):
+// the existing kernels pass to these when one of the options is used.
+bool smxwant(const Node &a);
+bool smacx(const Node &a, Node &out, std::string &err);
+bool smuxwant(const Node &a);
+bool smunfx(const Node &a, Node &out, std::string &err);
 
 }  // namespace svk
 
