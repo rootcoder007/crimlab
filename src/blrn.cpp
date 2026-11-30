@@ -5,6 +5,7 @@
 // here calls one kernel and builds the R result. The result of a kernel
 // lives in an object owned by an external pointer, so that R frees it when
 // an allocation of the R result fails and R jumps.
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -250,14 +251,16 @@ SEXP C_clab_r_sgbst(SEXP x, SEXP ncat, SEXP dist, SEXP alpha, SEXP y, SEXP w, SE
   int np = 0;
   const int *c = INTEGER_RO(ctl);
   const int n = nr(x), p = nc(x);
-  const lrx::BstIn in = {REAL_RO(x), n, p, INTEGER_RO(ncat), i1(dist), d1(alpha), REAL_RO(y), REAL_RO(w), c[0], c[1], c[2],
-                         c[3], d1(shr), d1(bag), static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), i1(nf),
-                         ip(fold)};
+  lrx::BstIn in = {REAL_RO(x), n, p, INTEGER_RO(ncat), i1(dist), d1(alpha), REAL_RO(y), REAL_RO(w), c[0], c[1], c[2],
+                   c[3], d1(shr), d1(bag), static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), i1(nf),
+                   ip(fold)};
+  // dist 6: y the class codes 0..K-1, K one more than the largest
+  for (int i = 0; in.dist == 6 && i < n; ++i) in.K = std::max(in.K, static_cast<int>(in.y[i]) + 1);
   lrx::BstOut *o = held<lrx::BstOut>(&np);
   clab::kchk(lrx::sgbst(in, *o), nullptr);
   static const char *const nm[] = {"f0", "fit", "dev", "cv", "infl", "mdl"};
   SEXP r = lst(6, nm, &np);
-  SET_VECTOR_ELT(r, 0, Rf_ScalarReal(o->f0));
+  SET_VECTOR_ELT(r, 0, in.dist == 6 ? dv(o->f0k, &np) : Rf_ScalarReal(o->f0));
   SET_VECTOR_ELT(r, 1, dv(o->fit, &np));
   SET_VECTOR_ELT(r, 2, dv(o->dev, &np));
   SET_VECTOR_ELT(r, 3, dv(o->cv, &np));

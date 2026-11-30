@@ -210,6 +210,9 @@ struct BstIn {
   unsigned int seed;
   int nf;           // folds (0: none)
   const int *fold;  // the fold of each row, 0..nf-1
+  // dist 6, multinomial (Friedman 2001, algorithm 6): y the class codes
+  // 0..K-1; each round grows K trees on y_k - p_k, softmax p
+  int K = 0;
 };
 // A stored ensemble: tree t at nodes off[t]..off[t + 1); lft, rgt the
 // children (-1 at a leaf); val the leaf value times the shrinkage.
@@ -224,7 +227,8 @@ struct BstOut {
   std::vector<double> cv;    // ntree: mean loss of each fold's rows under the
                              // trees grown without them (nf > 0)
   std::vector<double> infl;  // p: the summed gains of the splits on a column
-  BstMdl m;
+  BstMdl m;                  // dist 6: K x ntree trees, class by class
+  std::vector<double> f0k;   // dist 6: the K starting values; fit is then n x K
 };
 // nf > 0: the cross-validated path only (o.cv); nf 0: the fit on all rows
 int sgbst(const BstIn &in, BstOut &o);
