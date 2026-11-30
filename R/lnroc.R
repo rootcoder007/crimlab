@@ -86,7 +86,8 @@
 #'
 #' No intervals are given for these columns, and the simultaneous
 #' confidence bands and the over/underconfidence statistic that chapter
-#' reviews are not computed: it does not print their formulas.
+#' reviews are not computed, because the chapter does not print their
+#' formulas.
 #'
 #' The curves compare procedures over many witnesses; they do not say
 #' whether one witness's identification is correct, and the accuracy of
@@ -124,27 +125,32 @@
 #'   `"none"`.
 #' @param conf The confidence of each witness: numbers, higher for surer;
 #'   `NA` is allowed where `pick` is `"none"`.
-#' @param proc `NULL` or the procedure of each witness (simultaneous,
-#'   sequential): labels.
-#' @param size `NULL` when target-absent lineups hold a designated innocent
-#'   suspect, or the number of people in a lineup: one whole number from 2.
-#' @param far `NULL` or the false alarm rate up to which the partial area
-#'   runs: one number above 0, at most 1.
+#' @param proc `NULL` (the default) for one procedure, or the procedure
+#'   of each witness (simultaneous, sequential): labels.
+#' @param size `NULL` (the default) when target-absent lineups hold a
+#'   designated innocent suspect, or the number of people in a lineup:
+#'   one whole number from 2.
+#' @param far `NULL` (the default) for the smallest of the procedures'
+#'   largest false alarm rates, or the false alarm rate up to which the
+#'   partial area runs: one number above 0, at most 1.
 #' @param nboot The bootstrap samples: one whole number from 0 (none).
 #'   Default `0`.
-#' @param seed The seed of the bootstrap: `NULL` to draw it from R's
-#'   generator, or one whole number from 0.
+#' @param seed The seed of the bootstrap: `NULL` (the default) to draw it
+#'   from R's generator, or one whole number from 0.
 #' @inheritParams cntreg
-#' @param prev `NULL`, or the prior chance that the suspect is the culprit,
+#' @param prev `NULL` (the default) for no predictive values, or the
+#'   prior chance that the suspect is the culprit,
 #'   for the predictive values: one number strictly between 0 and 1.
 #' @return An object of class `lnroc`, a list: `roc`, one row per
 #'   procedure (`proc`, when given) and cut (`conf`, `hr`, `far`, `dr`,
 #'   `dprime`, `dpp`, and with `prev` `ppv` and `npv`);
 #'   `cac`, one row per procedure and confidence level (`conf`, `hr`,
-#'   `far`, `acc`); `pauc`, one row per procedure (`pauc`, `se`, `lo`,
-#'   `hi`, and `diff`, `dse`, `p` against the first procedure; the
-#'   standard errors `NA` without the bootstrap; `dpp`, the mean deviation
-#'   from perfect performance); `far`, the false alarm rate used; `size`;
+#'   `far`, `acc`); `pauc`, one row per procedure (`pauc`, `se`, `lo` and
+#'   `hi`, the normal interval `pauc` \eqn{\pm z}{+/- z} `se` at `level`;
+#'   `diff`, `dse` and `p`, the two-sided normal p-value of
+#'   `diff / dse`, against the first procedure; the standard errors `NA`
+#'   without the bootstrap; `dpp`, the mean deviation from perfect
+#'   performance); `far`, the false alarm rate used; `size`;
 #'   and `nboot`.
 #' @references
 #'   Mickes, L., Flowe, H. D. and Wixted, J. T. (2012). Receiver operating

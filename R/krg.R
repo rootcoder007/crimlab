@@ -4,8 +4,9 @@
 #' difference of the values over the pairs of points whose distance falls
 #' in each of `nbins` equal bins of `(0, cutoff]` (the first bin closed at
 #' 0). Bins without pairs are left out. The semivariogram describes how
-#' dissimilar values become with distance, the first step of kriging:
-#' rates of a crime, a disease or a survey outcome measured at places.
+#' dissimilar values become with distance and is the first step of
+#' kriging, for example of the rates of a crime, a disease or a survey
+#' outcome measured at places.
 #'
 #' In symbols, with \eqn{N(h)} the pairs \eqn{(i, j)} whose distance falls
 #' in the bin centred at \eqn{h},
@@ -56,7 +57,7 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #'
 #' Fits the nugget, partial sill and range of a spherical, exponential or
 #' Gaussian covariance model by maximising the Gaussian log-likelihood of
-#' the values about a constant mean (Mardia and Marshall 1984). The search
+#' the values about their mean (Mardia and Marshall 1984). The search
 #' is the Nelder-Mead simplex of R's `optim()` (at most 800 evaluations)
 #' on the logarithms of the three parameters, from 0.1 and 0.9 of the
 #' variance of the values and a quarter of the largest distance. The
@@ -73,14 +74,16 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #' (Gaussian)}
 #' for the spherical, exponential and Gaussian models; the covariance is
 #' \eqn{c_0 + c_1 - \gamma(h)}{c0 + c1 - gamma(h)}. For the exponential
-#' and Gaussian models `range` is a scale: the semivariance reaches 95%
-#' of the sill at about \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
+#' and Gaussian models `range` is a scale: \eqn{s(h)} reaches 0.95 (the
+#' semivariance 95% of the way from the nugget to the sill) at about
+#' \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
 #'
 #' @inheritParams vgemp
 #' @section Setting and notation:
 #' As in [vgemp()]; \eqn{c_0}, \eqn{c_1}, \eqn{a} the nugget, partial sill
-#' and range, \eqn{\mu}{mu} the constant mean (profiled by generalised
-#' least squares), \eqn{\ell}{l} the Gaussian log-likelihood.
+#' and range, \eqn{\mu}{mu} the constant mean (fixed at the mean of the
+#' values, not estimated with the covariance), \eqn{\ell}{l} the Gaussian
+#' log-likelihood.
 #'
 #' @section Assumptions:
 #' A Gaussian, second-order stationary, isotropic process with the chosen
@@ -90,7 +93,8 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #' @param model `"exponential"`, `"spherical"` or `"gaussian"`.
 #'   Default `"exponential"`.
 #' @return A list of class `vgfit`: `model`, `nugget`, `psill`, `range`,
-#'   `loglik` (the log-likelihood less `n / 2 log(2 pi)`), `conv` (`TRUE`
+#'   `loglik` (the log-likelihood without its constant term
+#'   `-(n / 2) log(2 pi)`), `conv` (`TRUE`
 #'   when the simplex converged) and `nfn` (the evaluations).
 #' @references Mardia, K. V. and Marshall, R. J. (1984). Maximum likelihood
 #'   estimation of models for residual covariance in spatial regression.
@@ -159,9 +163,10 @@ print.vgfit <- function(x, ...) {
 #'
 #' @param at The prediction locations: a matrix or data frame of two
 #'   coordinate columns, as `x`.
-#' @param vgm `NULL`, or a list with `model` (`"exponential"`,
-#'   `"spherical"` or `"gaussian"`), `nugget`, `psill` (from 0) and `range`
-#'   (positive).
+#' @param vgm `NULL` (the default) for the exponential model fitted by
+#'   weighted least squares as described above, or a list with `model`
+#'   (`"exponential"`, `"spherical"` or `"gaussian"`), `nugget`, `psill`
+#'   (from 0) and `range` (positive).
 #' @return A data frame with one row per prediction location: `pred` and
 #'   `var` (the kriging variance, at least 0).
 #' @references Cressie, N. (1985). Fitting variogram models by weighted

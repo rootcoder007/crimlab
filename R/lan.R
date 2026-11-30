@@ -357,10 +357,11 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #' @param w The weights: [spwt()]'s list, an spdep `listw` object, or an
 #'   `n x n` matrix of weights from 0 (zero diagonal).
 #' @inheritParams sarml
-#' @return A list: `moran`, a named vector (`i`, `e`, `v`, `z`, `p`);
-#'   `lm`, a data frame of the five Lagrange multiplier tests (`test`,
-#'   `stat`, `df`, `p`, the upper chi-squared tail); `fit` (`n`, `k`,
-#'   `s2`, `s0`).
+#' @return A list: `moran`, a named vector (`i`, `e`, `v`, `z`, `p`, the
+#'   upper normal tail of `z`); `lm`, a data frame of the five Lagrange
+#'   multiplier tests (`test`, `stat`, `df`, `p`, the upper chi-squared
+#'   tail); `fit` (`n`, `k`, `s2` the residual variance \eqn{e'e/n}{e'e /
+#'   n}, `s0` the sum of the weights).
 #' @references
 #'   Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes: Models and
 #'   Applications*. Pion, London. ISBN 0-85086-081-4.
@@ -469,7 +470,8 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' uniform factor from 0.8 to 1.2 drawn at each iteration, and
 #' \eqn{\lceil 1.5 / \epsilon \rceil}{ceiling(1.5 / epsilon)} steps. Each chain
 #' starts at
-#' \eqn{z} drawn from \eqn{N(0, 4I)}, overdispersed about the mode. A
+#' \eqn{z} drawn from \eqn{N(0, 4I)}, overdispersed about the mode (at
+#' the mode itself when that draw is an impossible point). A
 #' trajectory that reaches an impossible point (a negative probability of
 #' the cumulative model) is rejected and counted in `div`. Every random
 #' number comes from [cunif()]: the seed of chain \eqn{c} is
@@ -521,8 +523,8 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' @param iter The draws kept per chain, from 4. Default `1000`.
 #' @param warm The draws discarded at the start of each chain. Default `500`.
 #' @param seed The seed, a whole number from 0 below \eqn{2^{53}}; `NULL`
-#'   draws one from R's generator.
-#' @param keep `TRUE` to return the draws.
+#'   (the default) draws one from R's generator.
+#' @param keep `TRUE` to return the draws. Default `FALSE`.
 #' @return An object of class `bayord`, a list: `coef`, one row per
 #'   parameter (`term`, `thr` as in [gologt()], `est` the posterior mean,
 #'   `med`, `sd`, `lo`, `hi`, `rhat`, `ess`); `mode`, the posterior mode

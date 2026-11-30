@@ -135,7 +135,8 @@
 #'   to write it to.
 #' @return `lrprd()`: a list with `pred`, the forecasts (one value per
 #'   row, or for `type = "prob"` a matrix with one column per class), and
-#'   for a model with classes `lev`, the classes. `lrmdl()` writing: the
+#'   for a model with classes `lev`, the classes; for a forest, the result
+#'   of [rfprd()]. `lrmdl()` writing: the
 #'   JSON text (invisibly the file, with `file`); reading: a result of the
 #'   learner's class holding `mdl` and what its [predict()] method reads.
 #' @references Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C.

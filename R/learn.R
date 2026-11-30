@@ -94,8 +94,8 @@
 #' |b|_1)}.
 #'
 #' @section Assumptions:
-#' The path is an algorithm, not a model: the penalised fit is defined
-#' for any data. Its use for prediction assumes new rows like the old;
+#' The penalised fit is an algorithm, defined for any data. Its use for
+#' prediction assumes new rows like the old;
 #' the coefficients are not effects (see below), and no standard errors
 #' or tests are given.
 #'
@@ -105,7 +105,8 @@
 #'   binomial family.
 #' @inheritParams mlpfit
 #' @param alpha The mixing parameter, from 0 (ridge) to 1 (lasso). Default `1`.
-#' @param lambda `NULL`, or the penalties to fit: non-negative numbers in
+#' @param lambda `NULL` (the default) for a path chosen here (see `nlam`
+#'   and `lmr`), or the penalties to fit: non-negative numbers in
 #'   decreasing order.
 #' @param nlam When `lambda` is `NULL`, the number of penalties on the
 #'   path: one whole number from 1 to 67108864 (2^26). Default `100`.
@@ -116,8 +117,9 @@
 #'   times it, evenly spaced on the log scale, and stops early as 'glmnet'
 #'   does: from the fifth penalty on, once the share of the deviance
 #'   explained grows by less than 1e-5 of itself or exceeds 0.999.
-#' @param fold `NULL`, or the fold of each row: whole numbers from 1 to the
-#'   number of folds (at least 2), each fold used.
+#' @param fold `NULL` (the default) for no cross-validation, or the fold
+#'   of each row: whole numbers from 1 to the number of folds (at least
+#'   2), each fold used.
 #' @param tol The convergence threshold: a pass that moves no standardised
 #'   coefficient by more than `sqrt(tol)` (weighted by the curvature, for
 #'   the binomial family) ends the descent. One positive number.
@@ -238,8 +240,8 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'
 #' @section Algorithm:
 #' Newton-Raphson as above, on centred columns, stopping when no
-#' step moves a coefficient by more than `tol` (or an error after
-#' `maxit` steps).
+#' step moves a coefficient by more than `tol (1 + |coefficient|)` (or an
+#' error after `maxit` steps).
 #'
 #' @section Assumptions:
 #' Independent rows (given the predictors) with a logistic mean; the

@@ -4,7 +4,9 @@
 #'
 #' Fits a sum-of-trees model by Bayesian backfitting MCMC (Chipman, George
 #' and McCulloch 2010) for a numeric outcome or, through a probit link,
-#' two classes, and returns posterior means, standard deviations and
+#' two classes (`fam = "multinom"`: two or more classes, through
+#' \eqn{K - 1}{K - 1} binary fits), and returns posterior means, standard
+#' deviations and
 #' intervals of the regression function (or of the probability of the
 #' second class) at the rows of `x` and `newx`. Berk (2019, sec. 5.7)
 #' finds no advantage of BART over forests for risk forecasts; it is here
@@ -95,7 +97,8 @@
 #' numeric columns only.
 #' The defaults are those of Chipman et al. (2010) except `sigest`, whose
 #' default in 'BART' and 'dbarts' is the residual standard deviation of a
-#' linear regression; no BART package was installed to compare with.
+#' linear regression; the results have not been compared with those
+#' packages.
 #'
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
 #'   columns), at least two rows, no missing values, for `bartfx()`.
@@ -104,7 +107,8 @@
 #'   sorted) or two or more classes (`"multinom"`, levels in the order of
 #'   a factor's levels, else sorted).
 #' @param keep `TRUE` to keep the data and settings, for `predict()`.
-#' @param moves `"bd"` (birth and death proposals only, as before) or
+#'   Default `FALSE`.
+#' @param moves `"bd"` (birth and death proposals only) or
 #'   `"all"`: also change (probability 0.4) and swap (0.1) proposals,
 #'   birth or death otherwise (Chipman, George and McCulloch 1998).
 #'   Default `"bd"`.
@@ -122,11 +126,13 @@
 #' @param nu,q The prior of \eqn{\sigma^2}{sigma^2}: degrees of freedom and
 #'   the quantile at `sigest` (numeric outcome only).
 #'   Defaults `nu = 3`, `q = 0.9`.
-#' @param sigest \eqn{\hat\sigma}{sigma^}: `NULL` for the standard
-#'   deviation of `y`, or one positive number.
+#' @param sigest \eqn{\hat\sigma}{sigma^}: `NULL` (the default) for the
+#'   standard deviation of `y`, or one positive number (numeric outcome
+#'   only; ignored for classes).
 #' @param numcut The most cut points of a column. Default `100`.
 #' @param level The probability of the intervals. Default `0.95`.
-#' @param newx `NULL`, or rows to forecast: a matrix with the columns of
+#' @param newx `NULL` (the default) for no forecasts, or rows to forecast:
+#'   a matrix with the columns of
 #'   `x`, for `bartfx()`.
 #' @param seed The seed of the chain: one whole number from 0 to
 #'   4294967295. Default `1`.
