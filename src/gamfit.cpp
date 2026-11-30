@@ -439,7 +439,7 @@ bool k_gamfit(const Node &a, Node &out, std::string &err) {
     if (!fore(z, lo, hi, nseg, Zs, r.b, f, o2, err)) return false;
     out.add("pred", *o2.at("pred"));
   }
-  Node m = lrn2k::mhead("gamfit", p);
+  Node m = lrn2k::mhead("gamfit", p, a);
   m.add("fam", str(lrn2k::gstr(a, "fam", "gaussian")));
   m.add("nseg", ival(nseg));
   m.add("lo", vec(lo));

@@ -12,10 +12,11 @@
   .Call(C_clab_r_svk, fn, args[!vapply(args, is.null, NA)])
 }
 
-#' The kernel's model with `nm` after its head and the labels `lev`.
+#' The kernel's model with R's column names `nm` and class labels `lev`
+#' in place of the kernel's defaults.
 #' @noRd
 .l2nm <- function(m, nm, lev = NULL) {
-  m <- c(m[1:4], list(nm = nm), m[-(1:4)])
+  m$nm <- nm
   if (length(lev)) m$lev <- lev
   m
 }
