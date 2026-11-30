@@ -99,6 +99,20 @@ inlhist <- function(x, bins = 10L) {
 #' Errors: a data frame without \code{col}; a \code{col} that is not in
 #' \code{data}; \code{maxlvl} not one positive whole number.
 #'
+#' @section Setting and notation:
+#' A column of \eqn{N}{N} values; distinct values \eqn{v}{v} (as text) with
+#' counts \eqn{n_v}{n_v}; \eqn{N_{NA}}{N_NA} missing.
+#'
+#' @section Algorithm:
+#' `table()` of the text values, the stable sort, the fold of the rows past
+#' `maxlvl` into one, the missing row appended, and the two shares. No
+#' estimation.
+#'
+#' @section Assumptions:
+#' None: the table describes the values given. The shares of non-missing
+#' values describe the population only if the values are missing at
+#' random.
+#'
 #' @param data A data frame, or a vector.
 #' @param col Column name (a string), when \code{data} is a data frame;
 #'   ignored for a vector.
@@ -205,6 +219,22 @@ print.freqtbl <- function(x, ...) {
 #' Errors: \code{data} not a data frame; fewer than two numeric columns;
 #' \code{minprs} not a whole number of at least 2; an invalid \code{mthd}.
 #'
+#' @section Setting and notation:
+#' Numeric columns \eqn{j, k}{j, k}; for a pair, the rows with both
+#' present (\eqn{n_{jk}}{n_jk} of them, `nprs`); \eqn{r_{jk}}{r_jk} Pearson's
+#' correlation of the values (`"pearson"`) or of their mid-ranks within
+#' the pair's rows (`"spearman"`).
+#'
+#' @section Algorithm:
+#' For each pair in `combn()` order: the complete rows, the ranks when
+#' asked, and the correlation by `stats::cor()`. \eqn{O(p^2 n \log
+#' n)}{O(p^2 n log n)}.
+#'
+#' @section Assumptions:
+#' Descriptive: no test or interval. Pairwise deletion gives figures on
+#' different rows, which need not form a valid correlation matrix and can
+#' mislead when missingness is related to the values.
+#'
 #' @param data A data frame; its numeric columns are correlated in pairs.
 #' @param mthd \code{"spearman"} (default) or \code{"pearson"}.
 #' @param minprs Minimum complete pairs required before a correlation is
@@ -302,6 +332,19 @@ print.cortbl <- function(x, ...) {
 #' Errors: \code{data} not a data frame; fewer than two numeric columns;
 #' \code{n} not one positive whole number; \code{minabs} not one number in
 #' \eqn{[0, 1]}; an invalid \code{mthd}.
+#'
+#' @section Setting and notation:
+#' As in [cortbl()]: \eqn{r_{jk}}{r_jk} over the complete rows of each
+#' pair; the pairs ranked by \eqn{|r_{jk}|}{|r_jk|}.
+#'
+#' @section Algorithm:
+#' The correlations of [cortbl()] with three complete pairs at least, the
+#' pairs with \eqn{|r| \ge}{|r| >=} `minabs` kept, sorted by
+#' \eqn{|r|}{|r|} decreasing, the first `n` returned.
+#'
+#' @section Assumptions:
+#' Descriptive; the largest of many correlations is biased upwards (a
+#' selection effect), so a strong pair on few rows may be chance.
 #'
 #' @param data A data frame; its numeric pairs are ranked by correlation.
 #' @param n Number of pairs to return, one positive whole number (default
@@ -403,6 +446,21 @@ print.topcors <- function(x, ...) {
 #'
 #' Errors: \code{data} not a data frame (or with missing or duplicated
 #' names); \code{which} other than \code{"rows"} and/or \code{"cols"}.
+#'
+#' @section Setting and notation:
+#' A table of \eqn{n}{n} rows and \eqn{p}{p} columns, \eqn{x_{ij}}{x_ij} its
+#' cells; column \eqn{j}{j} is empty when \eqn{x_{ij}}{x_ij} is missing for
+#' every \eqn{i}{i}, constant when it has one distinct non-missing value
+#' (\eqn{|\{x_{ij}\}| = 1}{#distinct(x_.j) = 1}, `NA` counted as a value
+#' with `naasval`); a row is empty when every remaining cell is missing.
+#'
+#' @section Algorithm:
+#' One pass over the columns (and, for rows, over the rows) testing those
+#' definitions, then the subset. No estimation.
+#'
+#' @section Assumptions:
+#' None; the functions remove what carries no information in this table,
+#' which may carry information when tables are compared (see above).
 #'
 #' @param data A data frame whose empty rows or columns are dropped.
 #' @param which \code{"rows"}, \code{"cols"}, or both (the default,
@@ -662,6 +720,25 @@ clncolnms <- function(
 #' no more complete rows than columns; collinear columns (smallest eigenvalue
 #' of \eqn{S} at most \eqn{10^{-8}} times the largest); \code{alpha} outside
 #' (0, 1).
+#'
+#' @section Setting and notation:
+#' Rows \eqn{x_i \in \mathbb{R}^p}{x_i} of the numeric columns (complete
+#' rows), centre \eqn{c}{c} and scatter \eqn{S}{S} as above, \eqn{d^2_i}{d2_i}
+#' the squared distance, \eqn{p_i = P(\chi^2_p \ge d^2_i)}{p_i = P(chi2_p >=
+#' d2_i)} and the flag \eqn{p_i < \alpha}{p_i < alpha} (`alpha`).
+#'
+#' @section Algorithm:
+#' Centre and scales (medians and MADs, or means and standard
+#' deviations), the covariance of the standardised data and its inverse
+#' (fewer complete rows than columns, or a singular \eqn{S}{S}, refused), the
+#' distances and the
+#' chi-square tail. Closed forms, \eqn{O(n p^2 + p^3)}{O(n p^2 + p^3)}.
+#'
+#' @section Assumptions:
+#' The chi-square reference holds for multivariate normal rows with known
+#' centre and scatter; with estimated ones and heavy tails it is
+#' approximate, and several outliers can mask one another (the scatter is
+#' not high-breakdown).
 #'
 #' @param data A data frame or numeric matrix; non-numeric columns are
 #'   dropped. Rows with any missing value are skipped, and reported as
@@ -964,6 +1041,13 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #' estimates that cannot be inverted.
 #' Non-numeric columns are dropped with a warning.
 #'
+#' @section Setting and notation:
+#' Rows \eqn{i}{i} of the \eqn{p}{p} numeric columns; missingness patterns
+#' \eqn{j = 1, \dots, J}{j = 1, ..., J} with \eqn{n_j}{n_j} rows and
+#' \eqn{p_j}{p_j} observed variables; \eqn{\hat\mu, \hat\Sigma}{mu, Sigma}
+#' the maximum likelihood estimates under multivariate normality from all
+#' rows (EM); \eqn{H_0}{H0}: the data are missing completely at random.
+#'
 #' @param data A data frame or numeric matrix. Non-numeric columns are
 #'   dropped with a warning, since the statistic is defined on moments.
 #' @param maxit Whole number, default 500: the maximum number of EM
@@ -1093,6 +1177,19 @@ print.mcartst <- function(x, ...) {
 #'
 #' Errors: \code{data} not a data frame, without columns, or with missing or
 #' duplicated names; \code{maxpat} not one positive whole number.
+#'
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, N}{i = 1, ..., N}; the pattern of a row is the
+#' vector \eqn{(1\{x_{i1}\ \mathrm{missing}\}, \dots)}{(1{x_i1 missing},
+#' ...)} written as a code; \eqn{n_p}{n_p} the rows with pattern \eqn{p}{p}.
+#'
+#' @section Algorithm:
+#' The codes by `is.na()` row by row, `table()`, the sort above and the
+#' cut at `maxpat`. No estimation.
+#'
+#' @section Assumptions:
+#' None; a pattern describes these rows. Whether a pattern is ignorable
+#' (missing at random) cannot be read from it.
 #'
 #' @param data A data frame whose missingness patterns are counted.
 #' @param maxpat Maximum patterns to return, most frequent first, one
@@ -1269,6 +1366,16 @@ duprows <- function(data, cols = NULL, quiet = FALSE) {
 #' by position, so duplicate or empty column names are fine. Errors when
 #' \code{data} is not a data frame or has no columns.
 #'
+#' @section Setting and notation:
+#' \eqn{n}{n} rows, \eqn{p}{p} columns, \eqn{M}{M} missing cells,
+#' \eqn{C}{C} complete rows, as above.
+#'
+#' @section Algorithm:
+#' Counts by `is.na()` and `complete.cases()`; closed forms.
+#'
+#' @section Assumptions:
+#' None: the summaries describe the table.
+#'
 #' @param data A data frame with at least one column.
 #' @return A named numeric vector: \code{n_rows}, \code{n_cols},
 #'   \code{n_missing} (missing cells), \code{pct_missing} (percent of cells),
@@ -1330,6 +1437,22 @@ misssmry <- function(data) {
 #' range, and a column with no finite value has \code{NA} statistics. Errors
 #' when \code{data} is not a data frame, has no columns, or has duplicate or
 #' empty column names.
+#'
+#' @section Setting and notation:
+#' For a numeric column, its finite values \eqn{x_1, \dots, x_m}{x_1, ...,
+#' x_m}, \eqn{m_k = m^{-1} \sum (x_i - \bar x)^k}{m_k = mean((x - xbar)^k)}
+#' the central moments, \eqn{Q_1, Q_3}{Q1, Q3} the quartiles; outliers are
+#' values outside \eqn{[Q_1 - 1.5 (Q_3 - Q_1), Q_3 + 1.5 (Q_3 -
+#' Q_1)]}{[Q1 - 1.5 IQR, Q3 + 1.5 IQR]}.
+#'
+#' @section Algorithm:
+#' One pass per column computing the counts, the moments, the median and
+#' MAD (`stats::mad()`), the type-7 quantiles (`qnts`) and, for other
+#' columns, the frequency table. Closed forms.
+#'
+#' @section Assumptions:
+#' Descriptive; the Tukey fences flag values unusual for a normal-like
+#' column and flag many in a skewed one.
 #'
 #' @param data A data frame whose columns are profiled.
 #' @param qnts Numeric vector of quantile probabilities to include for
@@ -1456,6 +1579,22 @@ print.profcols <- function(x, ...) {
 #' not compared, with a warning. With two or three groups the test has little
 #' power and \eqn{I^2} is imprecise; a large \eqn{p} is not evidence that the
 #' groups are the same.
+#'
+#' @section Setting and notation:
+#' Groups \eqn{g = 1, \dots, G}{g = 1, ..., G} (the rows kept), estimates
+#' \eqn{y_g}{y_g} with published limits \eqn{lo_g, hi_g}{lo_g, hi_g};
+#' \eqn{H_0}{H0}: one common value for every group.
+#'
+#' @section Algorithm:
+#' The rows kept by the rules above, \eqn{s_g}{s_g} and \eqn{w_g}{w_g}, then
+#' \eqn{\bar y_w}{ybar_w}, \eqn{Q}{Q}, \eqn{p = P(\chi^2_{G-1} \ge
+#' Q)}{p = P(chi2_(G-1) >= Q)} and \eqn{I^2}{I2}. Closed forms.
+#'
+#' @section Assumptions:
+#' Independent groups (no overlap of people), estimates approximately
+#' normal with the standard error implied by a symmetric interval, and
+#' standard errors taken as known; the test is asymptotic and weak with
+#' few groups.
 #'
 #' @param data A data frame, one row per group.
 #' @param grp,est,lower,upper Column names.
