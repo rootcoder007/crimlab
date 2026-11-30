@@ -258,4 +258,46 @@ bool shacc(Ctx &c, Val &out) {
   return true;
 }
 
+bool phcorr(Ctx &c, Val &out) {
+  int h = 0, w = 0, h2 = 0, w2 = 0;
+  std::vector<double> a, b;
+  CK(img(c, "a", h, w, a));
+  CK(img(c, "b", h2, w2, b));
+  if (h != h2 || w != w2) return c.fail("`a` and `b` must have the same size");
+  std::string m = "poc";
+  if (c.has("mthd")) CK(sg::str1(c, "mthd", m));
+  if (m != "poc" && m != "ncc") return c.fail("`mthd` must be one of \"poc\", \"ncc\"");
+  int H = 1, W = 1;
+  while (H < h) H *= 2;
+  while (W < w) W *= 2;
+  if (static_cast<double>(H) * W > 268435456.0) return c.fail("the images are too large");
+  auto pad = [&](const std::vector<double> &v) {
+    double mn = 0;
+    for (double e : v) mn += e;
+    mn /= static_cast<double>(v.size());
+    std::vector<double> o(static_cast<std::size_t>(H) * W, mn);
+    for (int cc = 0; cc < w; ++cc) {
+      for (int r = 0; r < h; ++r) o[r + static_cast<std::size_t>(H) * cc] = v[r + static_cast<std::size_t>(h) * cc];
+    }
+    return o;
+  };
+  const std::vector<double> pa = pad(a), pb = pad(b);
+  std::vector<double> s(pa.size());
+  double pk[3];
+  if (clab_phcorr(pa.data(), pb.data(), H, W, m == "ncc", s.data(), pk) != CLAB_OK) {
+    return c.fail("an image is constant: its correlation is not defined.");
+  }
+  const double sr = pk[1] > H / 2.0 ? pk[1] - H : pk[1], sc = pk[2] > W / 2.0 ? pk[2] - W : pk[2];
+  static const char *const sn[] = {"row", "col"};
+  const double sv[2] = {sr, sc};
+  const double dm[2] = {static_cast<double>(H), static_cast<double>(W)};
+  out = vobj();
+  put(out, "peak", vnum(pk[0]));
+  put(out, "shift", nvec(2, sn, sv));
+  put(out, "surf", vmat(s, H, W));
+  put(out, "mthd", vstr(m));
+  put(out, "dim", vnums(dm, 2));
+  return true;
+}
+
 }  // namespace sh

@@ -154,4 +154,22 @@ SEXP C_clab_r_shacc(SEXP lab, SEXP K, SEXP shape, SEXP minpx) {
   return out;
 }
 
+// phcorr(): a, b double matrices of one size, powers of 2 (padded in R).
+SEXP C_clab_r_phcorr(SEXP a, SEXP b, SEXP mthd) {
+  clab::who = "phcorr";
+  const int h = Rf_nrows(a), w = Rf_ncols(a);
+  SEXP s = PROTECT(Rf_allocMatrix(REALSXP, h, w));
+  SEXP pk = PROTECT(Rf_allocVector(REALSXP, 3));
+  const int rc = clab_phcorr(REAL(a), REAL(b), h, w, Rf_asInteger(mthd), REAL(s), REAL(pk));
+  if (rc == CLAB_EDOM) fail("an image is constant: its correlation is not defined.");
+  if (rc != CLAB_OK) fail("internal: the sizes must be powers of 2.");
+  static const char *const nm[] = {"surf", "pk", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, s);
+  SET_VECTOR_ELT(out, 1, pk);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"

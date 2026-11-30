@@ -178,6 +178,19 @@ int clab_rgsl(const int *lab, int h, int w, int K, double *hc, int *memb, double
 int clab_shacc(const int *lab, int h, int w, int K, int shape, int minpx, int *cand, int *typ, int *own, int *nc);
 int clab_shaccst(const int *cand, const int *typ, const int *own, int h, int w, int nc, double *st);
 
+/* Circular correlation surfaces of two images a and b (h by w each, h
+ * and w powers of 2: the caller pads): mthd 0 normalised
+ * cross-correlation, s(u, v) = sum_x (a(x) - abar)(b(x - (u, v)) - bbar) /
+ * (h w sd_a sd_b) (sd with divisor h w): the Pearson correlation of a
+ * with b shifted circularly by (u, v); mthd 1 phase-only correlation,
+ * s = inverse DFT of A conj(B) / |A conj(B)| / (h w) (terms with
+ * |A conj(B)| < 1e-12 max set to 0). s (h by w, column major) indexed
+ * by the shift (u, v), u = 0..h-1, v = 0..w-1; pk[0..2] the peak value
+ * and its shift (the first maximum in column major order). CLAB_EARG
+ * for sizes not powers of 2; CLAB_EDOM for values not finite or a
+ * constant image (NCC). */
+int clab_phcorr(const double *a, const double *b, int h, int w, int mthd, double *s, double *pk);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus
