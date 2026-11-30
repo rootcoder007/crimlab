@@ -52,7 +52,7 @@
 #' None: the words are a convention attached to the number.
 #'
 #' @param lr Likelihood ratios: numbers from 0 (`Inf` allowed, `NA` kept).
-#' @param scale `"enfsi"`, `"nordgaard"` or `"jeffreys"`.
+#' @param scale `"enfsi"` (the default), `"nordgaard"` or `"jeffreys"`.
 #' @return A data frame, one row per ratio: `lr`, `log10lr`, `grade` (the
 #'   band, signed by direction where the scale is), `words` (the verbal
 #'   expression) and `favours` (`"first"`, `"second"` or `"neither"`).

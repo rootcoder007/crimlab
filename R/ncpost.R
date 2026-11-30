@@ -58,7 +58,7 @@
 #'   `locus`, `a1` and `a2`.
 #' @param known The ids of `ref` taken as contributors (`NULL`: none).
 #' @param xmax The largest number of unknown contributors: a whole number
-#'   from 1 to 10.
+#'   from 1 to 10. Default 4.
 #' @param prior `NULL` (uniform) or the prior of \eqn{x_0, \dots,
 #'   x_{\max}}{x0, ..., xmax}: non-negative numbers with a positive sum.
 #' @return A data frame: `x` (unknowns), `nc` (all contributors),

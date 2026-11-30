@@ -5,8 +5,8 @@
 #' each file compiles against 'Mathlib'.
 #'
 #' A function may rest on several theorems, one row each. The table is
-#' fixed in the package (this release lists 1076 theorems for 529
-#' functions); nothing is compiled or checked when it is called.
+#' fixed in the package (`nrow(proof())` gives the number of theorems of
+#' this release); nothing is compiled or checked when it is called.
 #'
 #' @param fn `NULL` (the default) for every function, or a character
 #'   vector of function names; a name with no recorded proof is an error

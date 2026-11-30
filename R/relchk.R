@@ -67,7 +67,7 @@
 #'   "1", "2", ... .
 #' @param value The reported value: one finite number.
 #' @param type The kind of contrast the report claims: `"or"` (odds ratio),
-#'   `"rr"` (risk ratio) or `"rd"` (risk difference).
+#'   `"rr"` (risk ratio) or `"rd"` (risk difference). Default `"or"`.
 #' @param group,ref,event The labelling the report claims, each `NULL` (not
 #'   stated) or a label (matched exactly, case included; a factor by its
 #'   label) or a position: `group` and `ref` name rows of `x`, `event` a

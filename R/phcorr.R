@@ -50,7 +50,7 @@
 #'
 #' @param a,b Two grey images of the same size: numeric matrices, or
 #'   [pnmrd()], [shprep()] or [thrbin()] results.
-#' @param mthd `"poc"` (phase-only) or `"ncc"`.
+#' @param mthd `"poc"` (phase-only, the default) or `"ncc"`.
 #' @return An object of class `"phcorr"`: `peak` (the score), `shift`
 #'   (rows, columns), `surf` (the surface, shifts \eqn{0, 1, \dots}{0, 1,
 #'   ...} along each side), `mthd`, `dim` (the padded size).
