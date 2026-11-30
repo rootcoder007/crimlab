@@ -420,7 +420,8 @@ person, case, incident, transaction or interview):
   and biplots; Minkowski and dominance SMACOF with distance smoothing
   (`smacf()`), shapes fitted to points (`shpfit()`) and the
   line-of-sight ordering of pairs (`losord()`), with the papers'
-  perspective surfaces (`srf3d()`).
+  perspective surfaces (`srf3d()`); the tunnelling method of Groenen and
+  Heiser (1996) for the global minimum of Minkowski stress (`smxtnl()`).
 * Queues and operations: finite and state-dependent queues, cost-optimal
   staffing, the transient queue, fluid and Jackson networks, general service,
   priorities and queues estimated from records.
