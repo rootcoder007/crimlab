@@ -3296,7 +3296,7 @@ const Thm thms[] = {
     {"jacknw", "Que", "jk_sol"},
     {"fluidq", "Que", "fl_trap"},
     {"qsamp", "Que", "lindley"},
-    {"pelt", "Que", "pelt_prune"},
+    {"cpelt", "Que", "pelt_prune"},
     {"prepri", "Que", "pp_one"},
     {"ppssmp", "Svc", "duel_lo"},
     {"ppssmp", "Svc", "duel_hi"},

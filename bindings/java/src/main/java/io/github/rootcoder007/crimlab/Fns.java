@@ -25211,7 +25211,7 @@ public final class Fns {
    * consistent units (metres and metres per second give seconds).
    * Missing values are refused. Threshold values in the literature
    * range from 1 to 3 s (Lord et al. 2021, p. 377). Peaks over a
-   * threshold of these measures can be modelled with 'gpdfit()'.
+   * threshold of these measures can be modelled with 'gpdmle()'.
    *
    * References:
    *
@@ -25226,7 +25226,7 @@ public final class Fns {
    *
    * See Also:
    *
-   * 'gpdfit()'.
+   * 'gpdmle()'.
    * </pre>
    *
    * @param args the named arguments, a JSON object
@@ -25237,7 +25237,7 @@ public final class Fns {
   }
 
   /**
-   * {@code gpdfit()} of the R package (arguments: x u? type? rp? level?; ? marks an optional one).
+   * {@code gpdmle()} of the R package (arguments: x u? type? rp? level?; ? marks an optional one).
    *
    * Generalised Pareto and extreme-value fits with return levels.
    *
@@ -25266,7 +25266,7 @@ public final class Fns {
    *
    * Value:
    *
-   * A list of class 'gpdfit': 'par' (a data frame of 'est', 'se', 'lo',
+   * A list of class 'gpdmle': 'par' (a data frame of 'est', 'se', 'lo',
    * 'hi' by parameter), 'cov', 'loglik', 'rl' (return levels with 'se',
    * 'lo', 'hi'), 'n', 'k' (excesses), 'zeta', 'u', 'type', 'conv',
    * 'iter', 'y' (the excesses or maxima), 'level'.
@@ -25358,8 +25358,8 @@ public final class Fns {
    * @param args the named arguments, a JSON object
    * @return the result as JSON
    */
-  public static String gpdfit(String args) {
-    return Crimlab.jrun("gpdfit", args);
+  public static String gpdmle(String args) {
+    return Crimlab.jrun("gpdmle", args);
   }
 
   /**
@@ -97606,7 +97606,7 @@ public final class Fns {
   }
 
   /**
-   * {@code qmle()} of the R package (arguments: na nc t tb level?; ? marks an optional one).
+   * {@code qmlfit()} of the R package (arguments: na nc t tb level?; ? marks an optional one).
    *
    * Maximum-likelihood rates of an observed M/M/1 queue.
    *
@@ -97632,7 +97632,7 @@ public final class Fns {
    *
    * Value:
    *
-   * A list of class 'qmle': 'tab', a data frame with rows 'lam', 'mu',
+   * A list of class 'qmlfit': 'tab', a data frame with rows 'lam', 'mu',
    * 'rho' and columns 'par', 'est', 'lo', 'hi'; and the arguments.
    *
    * Setting and notation:
@@ -97696,8 +97696,8 @@ public final class Fns {
    * @param args the named arguments, a JSON object
    * @return the result as JSON
    */
-  public static String qmle(String args) {
-    return Crimlab.jrun("qmle", args);
+  public static String qmlfit(String args) {
+    return Crimlab.jrun("qmlfit", args);
   }
 
   /**
@@ -97810,7 +97810,7 @@ public final class Fns {
   }
 
   /**
-   * {@code pelt()} of the R package (arguments: y pen? s2? minseg?; ? marks an optional one).
+   * {@code cpelt()} of the R package (arguments: y pen? s2? minseg?; ? marks an optional one).
    *
    * Multiple changes in mean by PELT.
    *
@@ -97842,7 +97842,7 @@ public final class Fns {
    *
    * Value:
    *
-   * A list of class 'pelt': 'cpts' the last period of every segment but
+   * A list of class 'cpelt': 'cpts' the last period of every segment but
    * the final one; 'seg', a data frame ('start', 'end', 'n', 'mean');
    * 'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.
    *
@@ -97906,8 +97906,8 @@ public final class Fns {
    * @param args the named arguments, a JSON object
    * @return the result as JSON
    */
-  public static String pelt(String args) {
-    return Crimlab.jrun("pelt", args);
+  public static String cpelt(String args) {
+    return Crimlab.jrun("cpelt", args);
   }
 
   /**
@@ -98416,7 +98416,7 @@ public final class Fns {
    *
    * See Also:
    *
-   * 'pelt()' for changes in mean with a penalty.
+   * 'cpelt()' for changes in mean with a penalty.
    * </pre>
    *
    * @param args the named arguments, a JSON object

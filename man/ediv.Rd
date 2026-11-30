@@ -125,5 +125,5 @@ joint between-within distances: extending Ward's minimum variance
 method. \emph{Journal of Classification} 22, 151-183.
 }
 \seealso{
-\code{\link[=pelt]{pelt()}} for changes in mean with a penalty.
+\code{\link[=cpelt]{cpelt()}} for changes in mean with a penalty.
 }

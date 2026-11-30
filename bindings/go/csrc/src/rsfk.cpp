@@ -2,7 +2,7 @@
 //
 // libcrimlab, road safety: the likelihoods, starts, minimisation and
 // covariance of zicnt(), cmpreg(), nbmix(), nstlgt(), mxlgt() and
-// gpdfit() (rsfk.h), and their kernels in the table of svk.h. The
+// gpdmle() (rsfk.h), and their kernels in the table of svk.h. The
 // formulas are those of the help pages of the R functions of these names.
 #include <algorithm>
 #include <cmath>
@@ -56,7 +56,7 @@ double gvnl(const std::vector<double> &y, double mu, double s, double xi) {
   return m * std::log(s) + (1 + 1 / xi) * a + b;
 }
 
-// .gpnm(): Nelder-Mead as in R/gpdfit.R.
+// .gpnm(): Nelder-Mead as in R/gpdmle.R.
 static std::vector<double> gpnm(const std::function<double(const std::vector<double> &)> &f, std::vector<double> x0,
                                 double &val, bool &conv, int &it) {
   const std::size_t p = x0.size();
@@ -1014,7 +1014,7 @@ bool k_rsmx(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
-// gpdfit(): y type (0 GPD, 1 GEV).
+// gpdmle(): y type (0 GPD, 1 GEV).
 bool k_rsgp(const Node &a, Node &out, std::string &err) {
   std::vector<double> y;
   int ty = 0;

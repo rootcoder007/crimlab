@@ -2,7 +2,7 @@
   crimlab: inst/lean/Que.lean
 
   Queueing and change-point functions of the book packages: mgq(), bdq(),
-  jacknw(), fluidq(), qsamp(), pelt(), prepri(), as coded.
+  jacknw(), fluidq(), qsamp(), cpelt(), prepri(), as coded.
 
     * mgq(): with c = 1 the recursion of .w6erc gives P(wait) = r (mg_pw1),
       and the Allen-Cunneen wait with ca2 = 1 is the Pollaczek-Khinchine
@@ -15,7 +15,7 @@
       exact integral (fl_trap).
     * qsamp(c = 1): U_{n+1} = max(D_n, A_{n+1}) is Lindley's
       W_{n+1} = max(W_n + S_n − T_n, 0) (lindley).
-    * pelt(): a candidate s dropped at t (F(s) + C(s..t) > F(t)) loses to t
+    * cpelt(): a candidate s dropped at t (F(s) + C(s..t) > F(t)) loses to t
       at every later T when costs are superadditive (pelt_prune).
     * prepri(): with one class the formula is the Pollaczek-Khinchine L
       (pp_one).
@@ -94,7 +94,7 @@ theorem lindley (U A S A' : ℝ) :
     max (U + S) A' - A' = max ((U - A) + S - (A' - A)) 0 := by
   rw [← max_sub_sub_right, sub_self]; congr 1; ring
 
-/-- pelt(): if s was dropped at t, F(s) + C(s..t) > F(t), and costs satisfy
+/-- cpelt(): if s was dropped at t, F(s) + C(s..t) > F(t), and costs satisfy
 C(s..T) ≥ C(s..t) + C(t..T), then at every T > t the candidate s costs
 more than t, so pruning never drops the optimal last change. -/
 theorem pelt_prune (Fs Ft Cst CsT CtT pen : ℝ) (hp : Fs + Cst > Ft) (hc : CsT ≥ Cst + CtT) :

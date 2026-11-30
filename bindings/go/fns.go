@@ -22952,7 +22952,7 @@ func Curepl(args string) (string, error) { return Jrun("curepl", args) }
 // consistent units (metres and metres per second give seconds).
 // Missing values are refused. Threshold values in the literature
 // range from 1 to 3 s (Lord et al. 2021, p. 377). Peaks over a
-// threshold of these measures can be modelled with 'gpdfit()'.
+// threshold of these measures can be modelled with 'gpdmle()'.
 //
 // References:
 //
@@ -22967,10 +22967,10 @@ func Curepl(args string) (string, error) { return Jrun("curepl", args) }
 //
 // See Also:
 //
-// 'gpdfit()'.
+// 'gpdmle()'.
 func Ttcpet(args string) (string, error) { return Jrun("ttcpet", args) }
 
-// Gpdfit runs gpdfit() of the R package (arguments: x u? type? rp? level?; ? marks an optional one).
+// Gpdfit runs gpdmle() of the R package (arguments: x u? type? rp? level?; ? marks an optional one).
 //
 // Description:
 //
@@ -22996,7 +22996,7 @@ func Ttcpet(args string) (string, error) { return Jrun("ttcpet", args) }
 //
 // Value:
 //
-// A list of class 'gpdfit': 'par' (a data frame of 'est', 'se', 'lo',
+// A list of class 'gpdmle': 'par' (a data frame of 'est', 'se', 'lo',
 // 'hi' by parameter), 'cov', 'loglik', 'rl' (return levels with 'se',
 // 'lo', 'hi'), 'n', 'k' (excesses), 'zeta', 'u', 'type', 'conv',
 // 'iter', 'y' (the excesses or maxima), 'level'.
@@ -23084,7 +23084,7 @@ func Ttcpet(args string) (string, error) { return Jrun("ttcpet", args) }
 // See Also:
 //
 // 'ttcpet()', 'hilltl()'.
-func Gpdfit(args string) (string, error) { return Jrun("gpdfit", args) }
+func Gpdfit(args string) (string, error) { return Jrun("gpdmle", args) }
 
 // Zicnt runs zicnt() of the R package (arguments: y x? z? expo? dist? type? level? maxit?; ? marks an optional one).
 //
@@ -89195,7 +89195,7 @@ func Qsamp(args string) (string, error) { return Jrun("qsamp", args) }
 // 'bdq()', 'erlq()'.
 func Erlcost(args string) (string, error) { return Jrun("erlcost", args) }
 
-// Qmle runs qmle() of the R package (arguments: na nc t tb level?; ? marks an optional one).
+// Qmle runs qmlfit() of the R package (arguments: na nc t tb level?; ? marks an optional one).
 //
 // Description:
 //
@@ -89218,7 +89218,7 @@ func Erlcost(args string) (string, error) { return Jrun("erlcost", args) }
 //
 // Value:
 //
-// A list of class 'qmle': 'tab', a data frame with rows 'lam', 'mu',
+// A list of class 'qmlfit': 'tab', a data frame with rows 'lam', 'mu',
 // 'rho' and columns 'par', 'est', 'lo', 'hi'; and the arguments.
 //
 // Setting and notation:
@@ -89278,7 +89278,7 @@ func Erlcost(args string) (string, error) { return Jrun("erlcost", args) }
 //
 // Lilliefors, H. W. (1966). Some confidence intervals for queues.
 // _Operations Research_ 14, 723-727.
-func Qmle(args string) (string, error) { return Jrun("qmle", args) }
+func Qmle(args string) (string, error) { return Jrun("qmlfit", args) }
 
 // Crstn runs crstn() of the R package (arguments: y a? b? type? h?; ? marks an optional one).
 //
@@ -89378,7 +89378,7 @@ func Qmle(args string) (string, error) { return Jrun("qmle", args) }
 // 'fcacc()' and 'fcroll()' to score the forecasts.
 func Crstn(args string) (string, error) { return Jrun("crstn", args) }
 
-// Pelt runs pelt() of the R package (arguments: y pen? s2? minseg?; ? marks an optional one).
+// Pelt runs cpelt() of the R package (arguments: y pen? s2? minseg?; ? marks an optional one).
 //
 // Description:
 //
@@ -89407,7 +89407,7 @@ func Crstn(args string) (string, error) { return Jrun("crstn", args) }
 //
 // Value:
 //
-// A list of class 'pelt': 'cpts' the last period of every segment but
+// A list of class 'cpelt': 'cpts' the last period of every segment but
 // the final one; 'seg', a data frame ('start', 'end', 'n', 'mean');
 // 'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.
 //
@@ -89467,7 +89467,7 @@ func Crstn(args string) (string, error) { return Jrun("crstn", args) }
 // See Also:
 //
 // 'stpcp()' for a single change.
-func Pelt(args string) (string, error) { return Jrun("pelt", args) }
+func Pelt(args string) (string, error) { return Jrun("cpelt", args) }
 
 // Prepri runs prepri() of the R package (arguments: lam mu cs2?; ? marks an optional one).
 //
@@ -89932,7 +89932,7 @@ func Erlmap(args string) (string, error) { return Jrun("erlmap", args) }
 //
 // See Also:
 //
-// 'pelt()' for changes in mean with a penalty.
+// 'cpelt()' for changes in mean with a penalty.
 func Ediv(args string) (string, error) { return Jrun("ediv", args) }
 
 // Etsfit runs etsfit() of the R package (arguments: y per? model? damped? ic? h? level? nsim? seed?; ? marks an optional one).

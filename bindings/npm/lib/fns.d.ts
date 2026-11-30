@@ -27500,7 +27500,7 @@ export interface Fns {
    * consistent units (metres and metres per second give seconds).
    * Missing values are refused. Threshold values in the literature
    * range from 1 to 3 s (Lord et al. 2021, p. 377). Peaks over a
-   * threshold of these measures can be modelled with 'gpdfit()'.
+   * threshold of these measures can be modelled with 'gpdmle()'.
    *
    * References:
    *
@@ -27515,7 +27515,7 @@ export interface Fns {
    *
    * See Also:
    *
-   * 'gpdfit()'.
+   * 'gpdmle()'.
    *
    * The formulas in LaTeX:
    *
@@ -27534,7 +27534,7 @@ export interface Fns {
    */
   ttcpet(args?: Record<string, unknown> | string): Json;
   /**
-   * `gpdfit()` of the R package (arguments: x u? type? rp? level?; ? marks an optional one).
+   * `gpdmle()` of the R package (arguments: x u? type? rp? level?; ? marks an optional one).
    *
    * Generalised Pareto and extreme-value fits with return levels.
    *
@@ -27562,7 +27562,7 @@ export interface Fns {
    *
    * Value:
    *
-   * A list of class 'gpdfit': 'par' (a data frame of 'est', 'se', 'lo',
+   * A list of class 'gpdmle': 'par' (a data frame of 'est', 'se', 'lo',
    * 'hi' by parameter), 'cov', 'loglik', 'rl' (return levels with 'se',
    * 'lo', 'hi'), 'n', 'k' (excesses), 'zeta', 'u', 'type', 'conv',
    * 'iter', 'y' (the excesses or maxima), 'level'.
@@ -27695,7 +27695,7 @@ export interface Fns {
    * \hat\xi \le -0.5
    * ```
    */
-  gpdfit(args?: Record<string, unknown> | string): Json;
+  gpdmle(args?: Record<string, unknown> | string): Json;
   /**
    * `zicnt()` of the R package (arguments: y x? z? expo? dist? type? level? maxit?; ? marks an optional one).
    *
@@ -106726,7 +106726,7 @@ export interface Fns {
    */
   erlcost(args?: Record<string, unknown> | string): Json;
   /**
-   * `qmle()` of the R package (arguments: na nc t tb level?; ? marks an optional one).
+   * `qmlfit()` of the R package (arguments: na nc t tb level?; ? marks an optional one).
    *
    * Maximum-likelihood rates of an observed M/M/1 queue.
    *
@@ -106751,7 +106751,7 @@ export interface Fns {
    *
    * Value:
    *
-   * A list of class 'qmle': 'tab', a data frame with rows 'lam', 'mu',
+   * A list of class 'qmlfit': 'tab', a data frame with rows 'lam', 'mu',
    * 'rho' and columns 'par', 'est', 'lo', 'hi'; and the arguments.
    *
    * Setting and notation:
@@ -106830,7 +106830,7 @@ export interface Fns {
    * \hat\rho = 3/4
    * ```
    */
-  qmle(args?: Record<string, unknown> | string): Json;
+  qmlfit(args?: Record<string, unknown> | string): Json;
   /**
    * `crstn()` of the R package (arguments: y a? b? type? h?; ? marks an optional one).
    *
@@ -106949,7 +106949,7 @@ export interface Fns {
    */
   crstn(args?: Record<string, unknown> | string): Json;
   /**
-   * `pelt()` of the R package (arguments: y pen? s2? minseg?; ? marks an optional one).
+   * `cpelt()` of the R package (arguments: y pen? s2? minseg?; ? marks an optional one).
    *
    * Multiple changes in mean by PELT.
    *
@@ -106980,7 +106980,7 @@ export interface Fns {
    *
    * Value:
    *
-   * A list of class 'pelt': 'cpts' the last period of every segment but
+   * A list of class 'cpelt': 'cpts' the last period of every segment but
    * the final one; 'seg', a data frame ('start', 'end', 'n', 'mean');
    * 'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.
    *
@@ -107056,7 +107056,7 @@ export interface Fns {
    * O(n^2)
    * ```
    */
-  pelt(args?: Record<string, unknown> | string): Json;
+  cpelt(args?: Record<string, unknown> | string): Json;
   /**
    * `prepri()` of the R package (arguments: lam mu cs2?; ? marks an optional one).
    *
@@ -107616,7 +107616,7 @@ export interface Fns {
    *
    * See Also:
    *
-   * 'pelt()' for changes in mean with a penalty.
+   * 'cpelt()' for changes in mean with a penalty.
    *
    * The formulas in LaTeX:
    *

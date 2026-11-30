@@ -68,7 +68,7 @@ leader-follower pair on one path, distances and speeds in consistent
 units (metres and metres per second give seconds). Missing values are
 refused. Threshold values in the literature range from 1 to 3 s
 (Lord et al. 2021, p. 377). Peaks over a threshold of these measures
-can be modelled with \code{\link[=gpdfit]{gpdfit()}}.
+can be modelled with \code{\link[=gpdmle]{gpdmle()}}.
 }
 
 \examples{
@@ -87,5 +87,5 @@ intersections. Pennsylvania State University (cited from Lord et al.;
 not read here).
 }
 \seealso{
-\code{\link[=gpdfit]{gpdfit()}}.
+\code{\link[=gpdmle]{gpdmle()}}.
 }

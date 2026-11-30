@@ -295,7 +295,7 @@ reference:
       - fdrep
       - ladrbd
       - fbloop
-      - gpdfit
+      - gpdmle
   - title: Plots
     desc: A plot() method for every result with something to draw, the
       palettes and session look they share, and general plots of
@@ -607,7 +607,7 @@ reference:
       - crstn
       - ediv
       - etsfit
-      - pelt
+      - cpelt
       - tfarim
   - title: Deterrence
     desc: Offending under the certainty and severity of sanction, what a
@@ -1102,7 +1102,7 @@ reference:
       - jacknw
       - mgq
       - prepri
-      - qmle
+      - qmlfit
       - qsamp
   - title: Road safety and crash models
     desc: Crash-frequency models (Conway-Maxwell-Poisson, zero-inflated and

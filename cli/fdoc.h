@@ -23060,7 +23060,7 @@ static const Fdoc fdoc[] = {
     "consistent units (metres and metres per second give seconds).\n"
     "Missing values are refused. Threshold values in the literature\n"
     "range from 1 to 3 s (Lord et al. 2021, p. 377). Peaks over a\n"
-    "threshold of these measures can be modelled with 'gpdfit()'.\n"
+    "threshold of these measures can be modelled with 'gpdmle()'.\n"
     "\n"
     "References:\n"
     "\n"
@@ -23075,10 +23075,10 @@ static const Fdoc fdoc[] = {
     "\n"
     "See Also:\n"
     "\n"
-    "'gpdfit()'.\n"
+    "'gpdmle()'.\n"
   },
-  {"gpdfit",
-    "gpdfit: Generalised Pareto and extreme-value fits with return levels\n"
+  {"gpdmle",
+    "gpdmle: Generalised Pareto and extreme-value fits with return levels\n"
     "(arguments: x u? type? rp? level?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
@@ -23105,7 +23105,7 @@ static const Fdoc fdoc[] = {
     "\n"
     "Value:\n"
     "\n"
-    "A list of class 'gpdfit': 'par' (a data frame of 'est', 'se', 'lo',\n"
+    "A list of class 'gpdmle': 'par' (a data frame of 'est', 'se', 'lo',\n"
     "'hi' by parameter), 'cov', 'loglik', 'rl' (return levels with 'se',\n"
     "'lo', 'hi'), 'n', 'k' (excesses), 'zeta', 'u', 'type', 'conv',\n"
     "'iter', 'y' (the excesses or maxima), 'level'.\n"
@@ -89458,8 +89458,8 @@ static const Fdoc fdoc[] = {
     "\n"
     "'bdq()', 'erlq()'.\n"
   },
-  {"qmle",
-    "qmle: Maximum-likelihood rates of an observed M/M/1 queue\n"
+  {"qmlfit",
+    "qmlfit: Maximum-likelihood rates of an observed M/M/1 queue\n"
     "(arguments: na nc t tb level?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
@@ -89483,7 +89483,7 @@ static const Fdoc fdoc[] = {
     "\n"
     "Value:\n"
     "\n"
-    "A list of class 'qmle': 'tab', a data frame with rows 'lam', 'mu',\n"
+    "A list of class 'qmlfit': 'tab', a data frame with rows 'lam', 'mu',\n"
     "'rho' and columns 'par', 'est', 'lo', 'hi'; and the arguments.\n"
     "\n"
     "Setting and notation:\n"
@@ -89642,8 +89642,8 @@ static const Fdoc fdoc[] = {
     "\n"
     "'fcacc()' and 'fcroll()' to score the forecasts.\n"
   },
-  {"pelt",
-    "pelt: Multiple changes in mean by PELT\n"
+  {"cpelt",
+    "cpelt: Multiple changes in mean by PELT\n"
     "(arguments: y pen? s2? minseg?; ? marks an optional one)\n"
     "\n"
     "Description:\n"
@@ -89673,7 +89673,7 @@ static const Fdoc fdoc[] = {
     "\n"
     "Value:\n"
     "\n"
-    "A list of class 'pelt': 'cpts' the last period of every segment but\n"
+    "A list of class 'cpelt': 'cpts' the last period of every segment but\n"
     "the final one; 'seg', a data frame ('start', 'end', 'n', 'mean');\n"
     "'cost' the penalised cost; 'pen', 's2', 'minseg'; 'y'.\n"
     "\n"
@@ -90197,7 +90197,7 @@ static const Fdoc fdoc[] = {
     "\n"
     "See Also:\n"
     "\n"
-    "'pelt()' for changes in mean with a penalty.\n"
+    "'cpelt()' for changes in mean with a penalty.\n"
   },
   {"etsfit",
     "etsfit: Exponential smoothing state-space models with automatic selection\n"

@@ -739,15 +739,15 @@
   population cycling through stages), `jacknw()` (open Jackson network
   of service stages), `mgq()` (waits with general service: M/G/1
   exactly, G/G/c approximately), `prepri()` (preemptive-resume priority
-  queue with one server), `qmle()` (maximum-likelihood rates of an
+  queue with one server), `qmlfit()` (maximum-likelihood rates of an
   observed M/M/1 queue) and `qsamp()` (queue bookkeeping from observed
   arrival and service times).
 * Forecasts and change points: `crstn()` (intermittent-demand forecasts:
   Croston, SBA and TSB), `etsfit()` (exponential smoothing state-space
   models with automatic selection), `tfarim()` (transfer-function and
   intervention ARIMA models), `ediv()` (multiple change points in
-  distribution by energy statistics), `pelt()` (multiple changes in mean
-  by PELT) and `gpdfit()` (generalised Pareto and extreme-value fits
+  distribution by energy statistics), `cpelt()` (multiple changes in mean
+  by PELT) and `gpdmle()` (generalised Pareto and extreme-value fits
   with return levels).
 * Road safety and crash models: `cmpreg()` (Conway-Maxwell-Poisson
   regression of counts), `zicnt()` (zero-inflated and hurdle Poisson and
