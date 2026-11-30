@@ -25,6 +25,19 @@
 #' number from 1 to \eqn{2^{26}}{2^26}; a series that is constant once
 #' differenced; a fit that fails.
 #'
+#' @details
+#' \strong{Notation.} Counts \eqn{y_1, \dots, y_n}{y_1, ..., y_n};
+#' \eqn{\phi}{phi}, \eqn{\theta}{theta}, \eqn{\sigma^2}{sigma2} as above;
+#' \eqn{L} the exact Gaussian likelihood of the differenced series.
+#'
+#' \strong{Algorithm.} A conditional-sum-of-squares fit gives the start;
+#' the exact likelihood is then maximised with the Kalman filter on the
+#' state-space form, as `stats::arima(method = "CSS-ML")`; forecasts and
+#' their standard errors come from the filter's predictions.
+#'
+#' \strong{Assumptions.} A stationary, invertible ARMA(1,1) after one
+#' difference, with Gaussian white noise; counts treated as continuous.
+#'
 #' @param y The counts, in time order, 24 at least.
 #' @param h The periods to forecast, at most 67108864 (2^26).
 #' @return A list of class `arimfc`: `fc` and `se` (forecasts and their
@@ -71,6 +84,16 @@ arimfc <- function(y, h = 12) .sv("arimfc", list(y = y, h = h), "tsfit")
 #' Errors: `y` with fewer than 36 values, or fewer than 24 before the last
 #' `h`; a seasonal period below 1; no differencing; orders that are not
 #' whole numbers from 0; a fit that fails.
+#'
+#' @details
+#' \strong{Notation.} As above: orders \eqn{(p, d, q)(P, D, Q)_s}, the
+#' last \eqn{h} values held out.
+#'
+#' \strong{Algorithm.} The fit of [arimfc()] on the training values, the
+#' \eqn{h}-step forecast, then the two scores in closed form.
+#'
+#' \strong{Assumptions.} Those of the SARIMA model with Gaussian noise;
+#' one hold-out window.
 #'
 #' @param y The counts, in time order, 36 at least.
 #' @param h The values held out.
@@ -120,6 +143,16 @@ sarfc <- function(y, h = 12, order = c(1, 1, 1), seasonal = c(0, 1, 1, 12)) {
 #'
 #' Errors: `units` not a named list of two categories at least, of
 #' character vectors; fewer than two units in all.
+#'
+#' @details
+#' \strong{Notation.} Units \eqn{u = 1, \dots, U}{u = 1, ..., U},
+#' categories \eqn{p}, counts \eqn{c_{up}}{c_up} as above.
+#'
+#' \strong{Algorithm.} One tabulation of the units by category, then
+#' Pearson's correlations in closed form (`NA` for a category whose
+#' counts do not vary).
+#'
+#' \strong{Assumptions.} Descriptive only (no test, as said above).
 #'
 #' @param units A named list, one element per category: the unit of each
 #'   event (`NA` dropped).
@@ -180,6 +213,18 @@ catcor <- function(units) {
 #' whole number from 1; `days` outside 0 to \eqn{10^7}{1e7}; `dt` not
 #' positive; `npath` times the steps above \eqn{10^8}{1e8}.
 #'
+#' @details
+#' \strong{Notation.} Values \eqn{y_t}, \eqn{t = 1, \dots, n}{t = 1, ...,
+#' n}; \eqn{a}, \eqn{b} the least-squares line above; \eqn{X} a path.
+#'
+#' \strong{Algorithm.} Closed-form fit; `npath` Euler-Maruyama paths with
+#' normal draws from R's generator after `set.seed(seed)`; the quantiles
+#' of the path values at the last time.
+#'
+#' \strong{Assumptions.} A linear mean reversion with constant noise,
+#' the discretely observed series approximated by its Euler step at unit
+#' time; a stand-in for a count, as said above.
+#'
 #' @param y The counts, in time order, three at least.
 #' @param npath The paths.
 #' @param days The horizon, in the time unit of `y`.
@@ -237,6 +282,17 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #' whole number from 3 to \eqn{2^{26}}{2^26}; `nstep` not a whole number
 #' from 0.
 #'
+#' @details
+#' \strong{Notation.} Grid points \eqn{x_i}, density values \eqn{p_i},
+#' \eqn{\theta}{theta}, \eqn{\mu}{mu}, \eqn{\sigma}{sigma} as in
+#' [ousim()].
+#'
+#' \strong{Algorithm.} The explicit conservative scheme above, `nstep`
+#' steps of 0.05 in stable sub-steps.
+#'
+#' \strong{Assumptions.} Those of [ousim()]; the zero-flux edges and the
+#' grid from 0 truncate the density.
+#'
 #' @inheritParams ousim
 #' @param ngrid The grid points, at most 67108864 (2^26).
 #' @param nstep The steps.
@@ -285,6 +341,15 @@ fpdens <- function(y, ngrid = 64, nstep = 200) {
 #'
 #' Errors: `y` with fewer than five values or below 0; `year` of another
 #' length.
+#'
+#' @details
+#' \strong{Notation.} Years \eqn{t}, \eqn{x_t}, \eqn{y_t} as above.
+#'
+#' \strong{Algorithm.} Closed form (medians of log ratios); no fit of the
+#' differential equations is made.
+#'
+#' \strong{Assumptions.} None that would make the rates estimates of a
+#' dynamical system: they are descriptive conventions, as said above.
 #'
 #' @param y The yearly counts (counts below 1 count as 1), five at least.
 #' @param year `NULL` or the year of each count.
