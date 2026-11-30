@@ -67,9 +67,10 @@ test_that("corran() is the SVD of the standardised residuals", {
   # barycentric: rows principal = row profiles times column standard
   expect_equal(ca$rowp, (tb / rowSums(tb)) %*% ca$cols, tolerance = 1e-10,
                ignore_attr = TRUE)
-  skip_if_not_installed("MASS")
-  m <- suppressWarnings(MASS::corresp(tb, nf = 2))
-  expect_equal(abs(m$cor), ca$sv[1:2], tolerance = 1e-10)
+  # corresp(nf = 2) of MASS, stored in ref/corran.txt by dev/ref/corran.R
+  m <- refget("corran")
+  expect_equal(sum(tb), m$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(m$cor, ca$sv[1:2], tolerance = 1e-10)
 })
 
 test_that("corran() keeps equal profiles together and refuses zeros", {

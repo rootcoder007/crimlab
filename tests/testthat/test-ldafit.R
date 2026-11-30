@@ -1,5 +1,5 @@
 # ldafit(): LDA and QDA against the Gaussian discriminant written out and
-# against MASS::lda() / MASS::qda().
+# against lda() and qda() of MASS (stored in ref/ldafit.txt).
 
 set.seed(12)
 lx <- cbind(a = rnorm(90), b = rnorm(90), c = rnorm(90))
@@ -45,15 +45,13 @@ test_that("QDA uses one covariance per class", {
 })
 
 test_that("ldafit agrees with MASS", {
-  skip_if_not_installed("MASS")
-  m <- MASS::lda(lx, ly)
-  expect_equal(unname(ldafit(lx, ly)$post),
-               unname(predict(m, lx)$posterior), tolerance = 1e-8)
-  expect_equal(abs(unname(ldafit(lx, ly)$scaling)), abs(unname(m$scaling)),
+  # lda() and qda() of MASS, stored in ref/ldafit.txt by dev/ref/ldafit.R
+  m <- refget("ldafit")
+  expect_equal(sum(lx), m$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(unname(ldafit(lx, ly)$post), m$lda, tolerance = 1e-8)
+  expect_equal(abs(unname(ldafit(lx, ly)$scaling)), m$scal,
                tolerance = 1e-8)
-  q <- MASS::qda(lx, ly)
-  expect_equal(unname(ldafit(lx, ly, "qda")$post),
-               unname(predict(q, lx)$posterior), tolerance = 1e-8)
+  expect_equal(unname(ldafit(lx, ly, "qda")$post), m$qda, tolerance = 1e-8)
 })
 
 test_that("ldafit refuses what it cannot fit", {
