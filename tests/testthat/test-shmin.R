@@ -53,19 +53,14 @@ test_that("a day of hourly demand: cover, bounds and wrap-around", {
   expect_identical(f$tot, sum(f$x))
 })
 
-test_that("against an integer program when lpSolve is installed", {
-  skip_if_not_installed("lpSolve")
+test_that("against an integer program", {
+  # the optima of lp(all.int = TRUE) of lpSolve for shifts of 4, 8, 10
+  # and 12 hours, stored in ref/shmin.txt by dev/ref/shmin.R
   d <- c(3, 2, 2, 2, 3, 5, 7, 8, 8, 7, 6, 6, 6, 7, 8, 9, 9, 8, 7, 6, 5, 4,
          4, 3)
-  for (len in c(4, 8, 10, 12)) {
-    a <- t(vapply(0:23, function(h) {
-      v <- numeric(24)
-      v[(h - 0:(len - 1)) %% 24 + 1] <- 1
-      v
-    }, numeric(24)))
-    lp <- lpSolve::lp("min", rep(1, 24), a, rep(">=", 24), d,
-                      all.int = TRUE)
-    expect_identical(shmin(d, len)$tot, lp$objval)
+  tot <- refget("shmin")$tot
+  for (k in 1:4) {
+    expect_identical(shmin(d, c(4, 8, 10, 12)[k])$tot, tot[k])
   }
 })
 

@@ -193,12 +193,12 @@ test_that("synthc(x =): the weights solve the augmented problem", {
   on <- w > 1e-9
   expect_lt(diff(range(gr[on])), 1e-7 * max(1, abs(gr)))
   expect_true(all(gr[!on] >= min(gr[on]) - 1e-7))
-  if (requireNamespace("quadprog", quietly = TRUE)) {
-    D <- crossprod(a) + diag(1e-10, 7)
-    q <- quadprog::solve.QP(D, crossprod(a, b), cbind(1, diag(7)),
-                            c(1, rep(0, 7)), meq = 1)
-    expect_equal(w, q$solution, tolerance = 1e-5)
-  }
+  # solve.QP() of quadprog on the same problem (weights summing to 1, at
+  # least 0), stored in ref/synthc.txt by dev/ref/synthc.R
+  q <- refget("synthc")
+  expect_equal(c(sum(a), sum(b)), q$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(w, q$w, tolerance = 1e-5)
   # gaps are the outcomes' only; without x nothing changes
   expect_equal(s$path$gap, s$path$treated - s$path$synth, tolerance = 1e-12)
   s0 <- synthc(d$rate, d$town, d$year, d$first)

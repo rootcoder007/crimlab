@@ -100,10 +100,11 @@ test_that("normal approximation as eq. 3.2.11", {
   mu <- 1 + 2 * n1 * n2 / n
   s <- sqrt(2 * n1 * n2 * (2 * n1 * n2 - n) / (n^2 * (n - 1)))
   expect_equal(r$pz, pnorm((r$stat + 0.5 - mu) / s), tolerance = 1e-12)
-  skip_if_not_installed("tseries")
-  # tseries: no continuity correction
-  tr <- tseries::runs.test(factor(x), alternative = "less")
-  expect_equal(unname(tr$statistic), (r$stat - mu) / s, tolerance = 1e-10)
+  # runs.test() of tseries (no continuity correction), stored in
+  # ref/runtst.txt by dev/ref/runtst.R
+  tr <- refget("runtst")
+  expect_equal(sum(x), tr$inp, info = "inputs changed")
+  expect_equal(tr$z, (r$stat - mu) / s, tolerance = 1e-10)
 })
 
 test_that("missing values, refusals, invariance", {

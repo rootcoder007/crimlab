@@ -66,9 +66,8 @@ test_that("the log-rank statistic matches its definition and survdiff", {
     if (Y > 1) v <- v + YL / Y * (1 - YL / Y) * (Y - dt) / (Y - 1) * dt
   }
   expect_equal(.tlr(t, d, g), u / sqrt(v))
-  skip_if_not_installed("survival")
-  sd <- survival::survdiff(survival::Surv(t, d) ~ g)
-  expect_equal(.tlr(t, d, g)^2, sd$chisq, tolerance = 1e-10)
+  # survdiff() of survival, stored in ref/rsfor.txt by dev/ref/rsfor.R
+  expect_equal(.tlr(t, d, g)^2, refget("rsfor")$chisq, tolerance = 1e-10)
 })
 
 test_that("leaves hold the Nelson-Aalen hazard", {
