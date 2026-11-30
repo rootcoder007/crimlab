@@ -94,3 +94,23 @@ def fluidq(tb: Any, lam: Any, mu: Any) -> Any:
     queue; mean delay = total / :math:`A(t_m)`.
     """
     return jcall("fluidq", tb=tb, lam=lam, mu=mu)
+
+
+def qsamp(at: Any, st: Any, c: int = 1) -> Any:
+    r"""Queue bookkeeping from observed arrival and service times.
+
+    The arguments and the result are those of R's ``qsamp()``: ``at`` the
+    arrival times in order, ``st`` the service times, ``c`` the servers.
+    The result has ``tab`` (a row per customer), ``path`` (:math:`N(t)`),
+    ``wq``, ``w``, ``lq``, ``l``, ``lam``, ``util``, ``pwait``, ``wqmax``,
+    ``h`` and ``c``.
+
+    Notes
+    -----
+    One server: Lindley's equation
+    :math:`W_q^{(n+1)}=\max\{W_q^{(n)}+S^{(n)}-T^{(n)},0\}`; :math:`c`
+    servers: :math:`U^{(n)}=\max\{A^{(n)},\min_kF_k\}`. Over the horizon
+    :math:`H=\max D-A^{(1)}`: :math:`\bar L=\sum W^{(n)}/H`,
+    :math:`\bar L_q=\sum W_q^{(n)}/H` (Shortle et al. 2018, section 1.6).
+    """
+    return jcall("qsamp", at=at, st=st, c=c)
