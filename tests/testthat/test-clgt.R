@@ -1,5 +1,5 @@
 # clgt(): the log likelihood, its maximum by optim() in plain R, the
-# information matrix by hand, survival::clogit() when installed, refusals.
+# information matrix by hand, clogit() of survival (ref/clgt.txt), refusals.
 
 cg_dat <- function() {
   set.seed(4)
@@ -63,16 +63,17 @@ test_that("clgt: row order, case labels and unequal choice sets", {
   expect_equal(a$ll0, -sum(log(ns)), tolerance = 1e-12)
 })
 
-test_that("clgt: agrees with survival::clogit", {
-  skip_if_not_installed("survival")
+test_that("clgt: agrees with clogit() of survival", {
   d <- cg_dat()
   r <- clgt(d, "y", c("dist", "tg"), "case")
-  # the call clogit() builds (it evaluates coxph() unqualified, so it
-  # needs survival attached): an exact conditional likelihood
-  s <- survival::coxph(survival::Surv(rep(1, nrow(d)), y) ~ dist + tg +
-                         survival::strata(case), data = d, method = "exact")
-  expect_equal(r$coef$est, unname(coef(s)), tolerance = 1e-6)
-  expect_equal(r$coef$se, unname(sqrt(diag(vcov(s)))), tolerance = 1e-5)
+  # the call clogit() builds, coxph(method = "exact") with strata(case):
+  # an exact conditional likelihood; stored in ref/clgt.txt by
+  # dev/ref/clgt.R
+  s <- refget("clgt")
+  expect_equal(c(sum(d$dist), sum(d$tg), sum(d$y)), s$inp,
+               tolerance = 1e-12, info = "inputs changed")
+  expect_equal(r$coef$est, s$est, tolerance = 1e-6)
+  expect_equal(r$coef$se, s$se, tolerance = 1e-5)
 })
 
 test_that("clgt: refusals in words", {
