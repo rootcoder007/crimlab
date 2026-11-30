@@ -159,8 +159,9 @@ bool cartr(Ctx &c, Val &out) {
   CK(lmat(c, c["x"], "x", n, p, xv, sur > 0));
   if (n < 2) return c.fail("`x` must be a numeric matrix or a data frame with at least two rows and one column.");
   CK(jlrn::wts(c, n, w));
-  // with surrogates, a row with a missing y is dropped (weight 0; R says so
-  // in a message), its value replaced by one present
+  // with surrogates, a row with a missing y is dropped (weight 0), its value
+  // replaced by one present; R says so in a message, the bridge in the
+  // result's warnings
   Val yin = c["y"];
   if (sur > 0 && yin.t == Val::ARR && yin.a.size() == sat<std::size_t>(n)) {
     auto miss = [](const Val &e) { return e.t == Val::NUL || (e.t == Val::NUM && std::isnan(e.n)); };
@@ -169,10 +170,17 @@ bool cartr(Ctx &c, Val &out) {
       if (!miss(e) && !fill1) fill1 = &e;
     }
     const Val f1v = fill1 ? *fill1 : Val();
+    int nd = 0;
     for (int i = 0; fill1 && i < n; ++i) {
       if (!miss(yin.a[sat<std::size_t>(i)])) continue;
       yin.a[sat<std::size_t>(i)] = f1v;
       w[sat<std::size_t>(i)] = 0.0;
+      ++nd;
+    }
+    if (nd > 0) {
+      char wb[96];
+      std::snprintf(wb, sizeof wb, "cartr: %d row(s) with a missing `y` dropped", nd);
+      c.warn.push_back(wb);
     }
   }
   Dv yd;
