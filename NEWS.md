@@ -639,6 +639,110 @@
   `trfgr()` (traffic growth and forecasts), `crtrt()` (critical crash
   rate), `ebsafe()` (empirical Bayes expected crashes and before-after
   index), `enfal()` (enforcement hours by risk or exposure).
+* Forensic statistics: `bbxbay()` (Bayesian population rates of a
+  black-box study with examiner effects), `cjpost()` (conjugate
+  posterior of a proportion or a rate), `cmcnt()` (congruent matching
+  cells of two cartridge-case surfaces), `detcrv()` (detection error
+  trade-off (DET) curve and equal error rate), `fmreg()` (rotation- and
+  scale-invariant registration (Fourier-Mellin)), `frstat()` (FRStat:
+  the ratio of the two error rates at an observed score), `phcorr()`
+  (phase-only and normalised cross-correlation of two images), `pmeta()`
+  (inverse-variance meta-analysis and weighted analysis of variance),
+  `pwr2s()` (power and sample size of a two-sample comparison of means),
+  `runtst()` (runs test of randomness: above and below, or up and down)
+  and `snpkin()` (kinship of pairs of individuals from SNP genotypes).
+* Shoeprints and images: `pngrd()` (read a PNG image), `pnmrd()` (read a
+  PGM or PPM image), `shprep()` (preprocessing of shoeprint images:
+  contrast and filters), `thrbin()` (binarisation by minimum cross
+  entropy or Otsu thresholds), `cclab()` (connected regions of a binary
+  shoeprint image), `rgsl()` (single-linkage clusters of image regions
+  ("cluster elements")) and `shacc()` (candidates for accidentals and
+  wear on a shoeprint).
+* Voice comparison: `wavrd()` (read a PCM WAV recording), `vadrm()`
+  (voice activity detection by RMS amplitude), `spgrm()` (framed power
+  spectra (spectrogram) of a recording), `mfccx()` (mel-frequency
+  cepstral coefficients with deltas), `cepnm()` (cepstral mean and
+  variance normalisation and feature warping), `ivtrn()` (i-vectors:
+  total variability matrix and extraction), `cldfr()` (canonical linear
+  discriminant functions for i-vectors) and `pldalr()` (two-covariance
+  PLDA likelihood ratio for pairs of i-vectors).
+* Learning: `adlas()` (adaptive lasso and lasso with penalty factors),
+  `cnfprd()` (conformal prediction intervals and sets for risk
+  forecasts), `dnnfit()` (feed-forward neural network with several
+  hidden layers), `gamfit()` (generalised additive model with a
+  penalised spline for every column), `gaopt()` (genetic algorithm: a
+  general maximiser and predictor selection), `knnfit()`
+  (k-nearest-neighbour classification and regression), `knnsm()`
+  (nearest-neighbour smoother), `krrfit()` (kernelised regression with
+  radial and ANOVA kernels), `ldafit()` (linear and quadratic
+  discriminant analysis), `marsfit()` (multivariate adaptive regression
+  splines (MARS)), `nbfit()` (naive Bayes classifier), `qrfor()`
+  (quantile regression forests), `rcalib()` (recalibrate a risk score:
+  logistic (Platt), isotonic or beta), `rfimp()` (impute missing
+  predictors with a classification forest's proximities), `rsfor()`
+  (random survival forests), `rspfit()` (regression splines of several
+  predictors), `ssinf()` (inference after model selection by sample
+  splitting), `svmkr()` (support vector machines with a choice of kernel
+  and several classes), `svrfit()` (support vector regression),
+  `tpsreg()` (thin-plate spline regression surface of two predictors),
+  `tvtspl()` (training, evaluation and test sets) and `xgbst()`
+  (second-order (XGBoost-style) gradient boosting, two or more classes).
+* Spatial crime analysis: `clgt()` (conditional logit of crime location
+  choice), `grvty()` (gravity model of crime trip distribution),
+  `kdsurf2()` (dual kernel density: ratio, log ratio, difference or sum
+  of two surfaces), `lnnidx()` (linear nearest-neighbour index along a
+  street network), `mgwreg()` (multiscale geographically weighted
+  regression), `spcorr()` (Moran, Geary and Getis-Ord correlograms by
+  distance band), `grfsim()` (conditional simulation of a Gaussian
+  random field) and `plncar()` (Poisson-lognormal regression with a CAR
+  area effect by MCMC).
+* Scaling: `addcst()` (additive constant for Euclidean dissimilarities),
+  `asymds()` (models of asymmetric proximities), `corran()`
+  (correspondence analysis), `gproc()` (generalised Procrustes
+  analysis), `mdsbt()` (bootstrap confidence regions for an MDS
+  solution), `udscl()` (unidimensional scaling), `vecunf()` (vector
+  model of unfolding) and `webip()` (weighted Euclidean biplot).
+* Queues and operations: `bdq()` (Markovian queues with a waiting-room
+  limit, a finite source or state-dependent service), `erlcost()`
+  (cost-optimal number of servers of an M/M/c queue), `erlmap()`
+  (reliability of stationary staffing over a grid of cyclic demands),
+  `erltr()` (transient M(t)/M/s(t) queue: the delay a staffing plan
+  achieves), `fluidq()` (deterministic fluid queue: cumulative arrival
+  and departure curves), `jackcl()` (closed Jackson network: a fixed
+  population cycling through stages), `jacknw()` (open Jackson network
+  of service stages), `mgq()` (waits with general service: M/G/1
+  exactly, G/G/c approximately), `prepri()` (preemptive-resume priority
+  queue with one server), `qmle()` (maximum-likelihood rates of an
+  observed M/M/1 queue) and `qsamp()` (queue bookkeeping from observed
+  arrival and service times).
+* Forecasts and change points: `crstn()` (intermittent-demand forecasts:
+  Croston, SBA and TSB), `etsfit()` (exponential smoothing state-space
+  models with automatic selection), `tfarim()` (transfer-function and
+  intervention ARIMA models), `ediv()` (multiple change points in
+  distribution by energy statistics), `pelt()` (multiple changes in mean
+  by PELT) and `gpdfit()` (generalised Pareto and extreme-value fits
+  with return levels).
+* Road safety and crash models: `cmpreg()` (Conway-Maxwell-Poisson
+  regression of counts), `zicnt()` (zero-inflated and hurdle Poisson and
+  negative binomial regression), `nbmix()` (finite mixture of negative
+  binomial regressions), `nstlgt()` (nested logit for an unordered
+  outcome (crash severity)), `mxlgt()` (mixed (random-parameters) logit
+  for an unordered outcome), `spfprd()` (predictive method: SPF times
+  crash modification factors and calibration), `slwin()` (sliding-window
+  and peak-searching screening along a route), `pexcs()` (probability
+  that a crash type is over-represented, and its excess), `shfpr()`
+  (shift of proportions of a target collision type after a treatment),
+  `cgba()` (before-after evaluation with a comparison group), `curepl()`
+  (cumulative residual (CURE) plot of a crash-frequency model),
+  `safbc()` (economic appraisal and priority of safety projects) and
+  `ttcpet()` (time to collision and post-encroachment time (surrogate
+  safety)).
+* Surveys and causal estimates: `ppssmp()`
+  (probability-proportional-to-size, balanced and spread samples),
+  `svyrat()` (ratio and regression estimators, one- and two-phase),
+  `ebwt()` (entropy balancing weights), `evfac()` (evidence factors:
+  combine independent tests, with partial-rank factors) and `gform()`
+  (parametric g-formula and g-estimation for a point treatment).
 
 # crimlab 0.0.4
 
