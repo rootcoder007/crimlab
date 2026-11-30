@@ -46,3 +46,19 @@ def shprep(x: Any, inv: Any = None, mthd: Any = "local", blk: Any = 32, dmin: An
     """
     return jcall("shprep", x=x, inv=inv, mthd=mthd, blk=blk, dmin=dmin, L=L, sig=sig, lap=lap,
                  ord=ord)
+
+
+def thrbin(x: Any, mthd: Any = "li") -> Any:
+    r"""Binarisation by the minimum cross entropy (Li-Lee) or Otsu threshold.
+
+    The arguments and the result are those of R's ``thrbin()``.
+
+    Notes
+    -----
+    Levels :math:`i = \lfloor 255 I\rfloor + 1`; Li-Lee minimises
+    :math:`-\sum_{i<t} i h_i\log\mu_1(t) - \sum_{i\ge t} i h_i\log\mu_2(t)`;
+    Otsu maximises :math:`\omega_1\omega_2(\mu_1 - \mu_2)^2`; white when
+    the level is at least :math:`t^*`. Wiesner et al. (2021), sec.
+    17.7.1; Li and Lee (1993); Otsu (1979).
+    """
+    return jcall("thrbin", x=x, mthd=mthd)

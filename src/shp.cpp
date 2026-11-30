@@ -257,3 +257,43 @@ int clab_shprep(const double *I, int h, int w, int inv, int mthd, int blk, doubl
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_thrbin(const double *I, long long N, int mthd, int *bin, double *crit, double *thr) CLAB_TRY {
+  if (N < 1 || mthd < 0 || mthd > 1) return CLAB_EARG;
+  std::vector<double> hs(257, 0.0);
+  for (long long k = 0; k < N; ++k) {
+    if (!(I[k] >= 0 && I[k] <= 1)) return CLAB_EDOM;
+    hs[static_cast<int>(std::floor(I[k] * 255)) + 1] += 1;
+  }
+  // prefix sums of h_i and i h_i
+  std::vector<double> c0(258, 0.0), c1(258, 0.0);
+  for (int i = 1; i <= 256; ++i) {
+    c0[i + 1] = c0[i] + hs[i];
+    c1[i + 1] = c1[i] + i * hs[i];
+  }
+  int best = 0;
+  double bv = 0;
+  for (int t = 2; t <= 256; ++t) {
+    const double n1 = c0[t], n2 = c0[257] - c0[t], s1 = c1[t], s2 = c1[257] - c1[t];
+    double v = NAN;
+    if (n1 > 0 && n2 > 0) {
+      const double m1 = s1 / n1, m2 = s2 / n2;
+      if (mthd == 0) {
+        v = -s1 * std::log(m1) - s2 * std::log(m2);
+      } else {
+        const double w1 = n1 / N, w2 = n2 / N;
+        v = w1 * w2 * (m1 - m2) * (m1 - m2);
+      }
+      if (best == 0 || (mthd == 0 ? v < bv : v > bv)) {
+        best = t;
+        bv = v;
+      }
+    }
+    crit[t - 2] = v;
+  }
+  if (best == 0) return CLAB_EDOM;
+  for (long long k = 0; k < N; ++k) bin[k] = static_cast<int>(std::floor(I[k] * 255)) + 1 >= best;
+  *thr = (best - 1) / 255.0;
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

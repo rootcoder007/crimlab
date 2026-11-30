@@ -79,4 +79,28 @@ bool shprep(Ctx &c, Val &out) {
   return true;
 }
 
+bool thrbin(Ctx &c, Val &out) {
+  int h = 0, w = 0;
+  std::vector<double> I;
+  CK(img(c, "x", h, w, I));
+  for (double e : I) {
+    if (!(e >= 0 && e <= 1)) return c.fail("`x` must have values in [0, 1]");
+  }
+  std::string m = "li";
+  if (c.has("mthd")) CK(sg::str1(c, "mthd", m));
+  if (m != "li" && m != "otsu") return c.fail("`mthd` must be one of \"li\", \"otsu\"");
+  std::vector<int> b(I.size());
+  std::vector<double> cr(255);
+  double t = 0;
+  if (clab_thrbin(I.data(), static_cast<long long>(I.size()), m == "otsu", b.data(), cr.data(), &t) != CLAB_OK) {
+    return c.fail("the image has a single grey level: there is nothing to threshold.");
+  }
+  out = vobj();
+  put(out, "img", vlmat(b.data(), h, w));
+  put(out, "crit", vnums(cr));
+  put(out, "thr", vnum(t));
+  put(out, "mthd", vstr(m));
+  return true;
+}
+
 }  // namespace sh
