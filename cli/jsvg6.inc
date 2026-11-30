@@ -41,6 +41,12 @@ inline std::string grey(double s) {
   return b;
 }
 
+// One number of a result (NaN for null, as the core writes NA).
+inline double num0(const Val &e) {
+  const std::vector<double> q = ax::nums(e);
+  return q.empty() ? std::numeric_limits<double>::quiet_NaN() : q[0];
+}
+
 inline It segs(std::vector<double> x, std::vector<double> y, const std::string &col, int lty, double lw) {
   It i = line(std::move(x), std::move(y), col, lty, lw);
   i.kind = SEG;
@@ -214,7 +220,7 @@ inline bool rsmxsrf(In s) {
   for (std::size_t m = 0; m < ep.size(); ++m) {
     std::vector<double> v(x.size() * y.size());
     for (std::size_t i = 0; i < x.size(); ++i) {
-      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = ax::nums(z.a[i].a[j].a[m])[0];
+      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = num0(z.a[i].a[j].a[m]);
     }
     Val g;
     CK(geo(s, x, y, v, nullptr, sf ? std::vector<double>() : px, sf ? std::vector<double>() : py, 0.5, sf ? 10 : 15,
@@ -301,7 +307,7 @@ inline bool rshpsrf(In s) {
   auto flat = [&](const Val &m) {
     std::vector<double> v(x.size() * y.size());
     for (std::size_t i = 0; i < x.size(); ++i) {
-      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = ax::nums(m.a[i].a[j])[0];
+      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = num0(m.a[i].a[j]);
     }
     return v;
   };
@@ -392,7 +398,7 @@ inline std::vector<double> flatm(const Val &m) {
   if (m.a.empty()) return o;
   const std::size_t nc = m.a[0].a.size();
   for (std::size_t j = 0; j < nc; ++j) {
-    for (const Val &r : m.a) o.push_back(ax::nums(r.a[j])[0]);
+    for (const Val &r : m.a) o.push_back(num0(r.a[j]));
   }
   return o;
 }
@@ -482,7 +488,7 @@ inline bool rshpnr(In s) {
     const Val &Z = get(s.d, nm[m]);
     std::vector<double> v(x.size() * y.size());
     for (std::size_t i = 0; i < x.size(); ++i) {
-      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = ax::nums(Z.a[i].a[j])[0];
+      for (std::size_t j = 0; j < y.size(); ++j) v[j * x.size() + i] = num0(Z.a[i].a[j]);
     }
     Val g;
     CK(geo(s, x, y, v, nullptr, px, py, 0, 10, true, true, false, 40, g, zh));
