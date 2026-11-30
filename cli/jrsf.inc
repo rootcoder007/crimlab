@@ -1186,6 +1186,16 @@ bool cmpreg(Ctx &c, Val &out) {
   CK(vr::eslev(c, lv));
   const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 500;
   if (!(mx >= 1 && mx == std::floor(mx) && mx <= INT_MAX)) return ckstop(c, "`maxit` must be one whole number from 1");
+  // .mdlrk() of each design, as cmpreg() in R
+  for (int w = 0; w < 2; ++w) {
+    vr::md::Ix bad;
+    vr::md::indep(w ? zm : xm, n, sat<std::size_t>(w ? pz : px), bad);
+    if (bad.empty()) continue;
+    const std::vector<std::string> tn = zinm(w ? zn : xn, w ? pz : px, w ? "z" : "x");
+    std::string s;
+    for (std::size_t j : bad) s += (s.empty() ? "" : ", ") + tn[j];
+    return ckstop(c, "column(s) %s of the design: constant, or a combination of the others", s.c_str());
+  }
   const std::size_t q = sat<std::size_t>(px + pz);
   Zid d{&y, &xm, &zm, &off, px, pz, false, false};
   rsk::Fit f;
