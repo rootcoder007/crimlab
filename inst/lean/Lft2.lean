@@ -12,6 +12,8 @@
       (v_q, v_k) (pl_swap).
     * ivtrn(): T ↦ T Q with φ ↦ Q⁻¹ φ leaves T φ and its covariance T Σ T'
       unchanged (iv_reparam).
+    * erlcost(): for a convex cost sequence the first grid point where the
+      cost stops falling is a global minimum (disc_min).
 -/
 import Mathlib
 import Base
@@ -76,5 +78,34 @@ theorem iv_reparam {d r : ℕ} (T : Matrix (Fin d) (Fin r) ℝ) (Q S : Matrix (F
     have h2 : Q⁻¹ᵀ * Qᵀ = 1 := by rw [← Matrix.transpose_mul, h1, Matrix.transpose_one]
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc Q Q⁻¹, h1, Matrix.one_mul, ← Matrix.mul_assoc Q⁻¹ᵀ Qᵀ, h2, Matrix.one_mul]
+
+/-- erlcost(): for a cost sequence with non-decreasing increments (convex in
+c), the first c where the cost stops falling, f(k) ≤ f(k + 1) with
+f(i + 1) < f(i) before it, is a global minimum on the whole grid; the
+convexity of the M/M/c mean queue in c itself (Dyer and Proll 1977) is
+assumed, not proved. -/
+theorem disc_min (f : ℕ → ℝ) (hc : ∀ n, f (n + 1) - f n ≤ f (n + 2) - f (n + 1)) (k : ℕ)
+    (hk : f k ≤ f (k + 1)) (hb : ∀ i < k, f (i + 1) < f i) (j : ℕ) : f k ≤ f j := by
+  have hinc : ∀ m, 0 ≤ f (k + m + 1) - f (k + m) := by
+    intro m
+    induction m with
+    | zero => simpa using hk
+    | succ m ih => have := hc (k + m); rw [show k + (m + 1) = k + m + 1 by ring]; linarith
+  rcases le_or_gt k j with h | h
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
+    induction m with
+    | zero => simp
+    | succ m ih => have := hinc m; rw [show k + (m + 1) = k + m + 1 by ring]; linarith [ih (by omega)]
+  · have hd : ∀ d, d ≤ k → f k ≤ f (k - d) := by
+      intro d
+      induction d with
+      | zero => intro _; simp
+      | succ d ih =>
+        intro hdk
+        have h1 := hb (k - (d + 1)) (by omega)
+        rw [show k - (d + 1) + 1 = k - d by omega] at h1
+        linarith [ih (by omega)]
+    have := hd (k - j) (by omega)
+    rwa [show k - (k - j) = j by omega] at this
 
 end Crimlab.Lft2
