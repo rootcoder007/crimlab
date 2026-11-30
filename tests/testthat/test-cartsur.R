@@ -94,13 +94,13 @@ test_that("training rows missing the split's column go by the surrogate", {
   b <- c(1:24, 3)
   y <- c(rep(0, 12), rep(10, 12), 6)
   d <- cbind(a = a, b = b)
-  # a: perfect on its 24 rows, gain 600 x 24/25 = 576; b on all 25 rows:
-  # 600.96 - (36 - 36/13) = 567.7; so a splits, and row 25 (b = 3) goes
-  # left by its surrogate b
+  # a: perfect on its 24 rows, gain 600 (on the rows it observes, as
+  # rpart's improve); b on all 25 rows: 600.96 - (36 - 36/13) = 567.7; so
+  # a splits, and row 25 (b = 3) goes left by its surrogate b
   f <- cartr(d, y, sur = TRUE, maxdepth = 1, cp = 0)
   m <- f$mdl
   expect_identical(m$var[1], 0L)
-  expect_equal(m$gain[1], 576)
+  expect_equal(m$gain[1], 600)
   expect_identical(m$svar[1], 1L)
   expect_equal(m$yval[2:3], c(6 / 13, 10))
   expect_identical(m$n[2:3], c(13L, 12L))

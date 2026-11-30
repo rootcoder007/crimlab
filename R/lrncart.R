@@ -226,10 +226,11 @@
 #'   missing values (`NA`) and rows with a missing `y` are dropped with a
 #'   message. The split of a node on a column is then searched on the rows
 #'   that column observes, and its decrease of impurity is that of those
-#'   rows times the share of the node's weight they hold (rpart's rule,
-#'   Therneau and Atkinson, "An Introduction to Recursive Partitioning
-#'   Using the RPART Routines", sec. 5; `minbkt` counts the rows
-#'   observed); the rows missing the chosen column are then sent down by
+#'   rows in units of weight, not scaled by the share of the node they
+#'   hold (as rpart's code computes its improvement; Therneau and
+#'   Atkinson, "An Introduction to Recursive Partitioning Using the RPART
+#'   Routines", sec. 5; `minbkt` counts the rows observed); the rows
+#'   missing the chosen column are then sent down by
 #'   its first surrogate they have, else the majority way (rpart's
 #'   `usesurrogate = 2`), and count in the children. Each split keeps,
 #'   among the other columns,

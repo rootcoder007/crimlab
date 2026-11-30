@@ -153,10 +153,10 @@ void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
   }
   const int m = static_cast<int>(w.tch.size());
   const bool cat = cd.ex[j] == 2;
-  // with missing values: the sums and rows of the observed rows, and the
-  // share of the node's weight they hold
+  // with missing values: the sums and rows of the observed rows; the gain
+  // is theirs, in units of weight (as rpart's improvement, which is not
+  // scaled by the share of the node the rows hold)
   std::vector<double> so;
-  double fr = 1.0;
   if (miss && m > 0) {
     so.assign(static_cast<std::size_t>(S), 0.0);
     int co = 0;
@@ -165,12 +165,6 @@ void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
       for (int k = 0; k < H; ++k) so[k] += h[k];
       co += w.hn[c];
     }
-    double Wn = 0.0, Wo = 0.0;
-    for (int k = 0; k < (t.crit == 2 ? 1 : S); ++k) {
-      Wn += s[k];
-      Wo += so[k];
-    }
-    fr = Wn > 0.0 ? Wo / Wn : 0.0;
     s = so.data();
     cnt = co;
   }
@@ -180,7 +174,7 @@ void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
     // the right side from the left, and the gain of the division
     auto gain = [&]() {
       for (int k = 0; k < H; ++k) w.rt[k] = std::fmax(s[k] - w.lf[k], t.crit == 2 && k == 1 ? -HUGE_VAL : 0.0);
-      return fr * (half(t, w.lf.data()) + half(t, w.rt.data()) - base);
+      return half(t, w.lf.data()) + half(t, w.rt.data()) - base;
     };
     // the codes in the order ord, cut after each in turn; a categorical
     // column keeps the levels to the left of the best cut
