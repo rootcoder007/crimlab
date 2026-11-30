@@ -8,8 +8,10 @@ here is its R help page: what it computes, its notation, estimator,
 variance, algorithm, assumptions and references, the formulas set by
 MathJax. The package imports nothing outside the standard library.
 
-Install from a clone of the repository (a C++17 compiler is needed)::
+Install from PyPI, or from a clone of the repository (a C++17 compiler is
+needed)::
 
+    pip install crimlab
     pip install ./py
 
 A first call, the relative risk of an exposure from its odds ratio:
