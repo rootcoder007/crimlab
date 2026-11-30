@@ -104,3 +104,26 @@ def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
     Viikki and Laurila (1998); Pelecanos and Sridharan (2001).
     """
     return jcall("cepnm", x=x, mthd=mthd, win=win)
+
+
+def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new: Any = None,
+          seed: Any = 1) -> Any:
+    r"""i-vectors: total variability matrix by EM and extraction.
+
+    The arguments and the result are those of R's ``ivtrn()``: ``ubm`` a
+    dict of ``w``, ``mu``, ``var`` (as ``gmmubm()["ubm"]``), ``trn`` and
+    ``new`` lists of matrices (frames by dimensions).
+
+    Notes
+    -----
+    Baum-Welch statistics :math:`n_{g,j}`, :math:`f_{g,j}`;
+    :math:`L_j = I + \sum_g n_{g,j} T_g^\top\Sigma_g^{-1}T_g`,
+    :math:`\langle\phi_j\rangle = L_j^{-1}\sum_g T_g^\top\Sigma_g^{-1}
+    f_{g,j}`; :math:`T_g \leftarrow (\sum_j f_{g,j}\langle\phi_j\rangle^\top)
+    (\sum_j n_{g,j}\langle\phi_j\phi_j^\top\rangle)^{-1}`; minimum
+    divergence :math:`T_g \leftarrow T_g Q`, :math:`QQ^\top =
+    J^{-1}\sum_j\langle\phi_j\phi_j^\top\rangle`. Start: standard normal
+    draws of R's generator set by ``seed``. Morrison et al. (2021), app.
+    20A; Dehak et al. (2011).
+    """
+    return jcall("ivtrn", ubm=ubm, trn=trn, r=r, maxit=maxit, md=md, new=new, seed=seed)
