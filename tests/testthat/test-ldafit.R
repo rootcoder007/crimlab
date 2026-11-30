@@ -78,3 +78,21 @@ test_that("print and plot return the object", {
   two <- ldafit(lx, factor(ly == "p"))
   expect_identical(plot(two), two)
 })
+
+test_that("the kept model forecasts as the fit, in R, lrprd() and JSON", {
+  for (ty in c("lda", "qda")) {
+    f <- ldafit(lx, ly, ty, newx = lx[1:7, ])
+    expect_identical(f$mdl$kind, "ldafit")
+    expect_identical(f$mdl$nm, colnames(lx))
+    expect_equal(f$ppost, f$post[1:7, ], tolerance = 0)
+    g <- lrprd(f, lx[1:7, ])
+    expect_identical(g$pred, f$pred)
+    expect_equal(g$prob, f$ppost, tolerance = 0)
+    h <- lrprd(lrmdl(f), lx[1:7, ])
+    expect_identical(h$pred, f$pred)
+    expect_equal(h$prob, f$ppost, tolerance = 1e-14)
+  }
+  m <- f$mdl
+  m$ch[1, 1] <- -1
+  expect_error(lrprd(m, lx[1:2, ]), "positive diagonal")
+})

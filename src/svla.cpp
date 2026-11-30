@@ -874,6 +874,7 @@ const Fn table[] = {
     {"webip", "X D mass? maxit=1000 tol=1e-10", k_webip},
     {"vecunf", "P ndim=2 ctr=FALSE xs? unit=FALSE maxit=500 tol=1e-10", k_vecunf},
     {"addcst", "D type=cailliez ndim=2 c0? maxit=100 tol=1e-10", k_addcst},
+    {"ldafit", "x? y? type=lda prior? newx? mdl?", k_ldafit},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

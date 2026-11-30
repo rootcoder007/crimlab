@@ -150,6 +150,10 @@ lrprd <- function(mdl, newx, type = NULL) {
   if (.lrisfr(mdl)) {
     return(if (is.null(type)) rfprd(mdl, newx) else rfprd(mdl, newx, type))
   }
+  m2 <- .l2is(mdl)
+  if (!is.null(m2)) {
+    return(.l2prd(m2, newx))
+  }
   o <- .lrobj(mdl, fn)
   m <- o$mdl
   type <- .lrtype(type, m, fn)
@@ -165,6 +169,18 @@ lrmdl <- function(x, file = NULL) {
   fn <- "lrmdl"
   if (.lrisfr(x)) {
     return(frmdl(x, file))
+  }
+  m2 <- .l2is(x)
+  if (!is.null(m2)) {
+    if (is.character(x)) {
+      return(m2)
+    }
+    txt <- .frjs(m2)
+    if (is.null(file)) {
+      return(txt)
+    }
+    writeLines(txt, file, useBytes = TRUE)
+    return(invisible(file))
   }
   if (is.character(x)) {
     return(.lrobj(x, fn))

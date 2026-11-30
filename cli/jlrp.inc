@@ -394,6 +394,18 @@ bool lrprd(Ctx &c, Val &out) {
   using namespace jlrp;
   const Val &m = c["mdl"];
   if (m.t == Val::OBJ && col(m, "fmt").t == Val::STR && col(m, "fmt").s == "crimlab forest") return rfprd(c, out);
+  // the baseline learners forecast by their own kernels (src/svk.h)
+  static const char *const k2[] = {"ldafit", "knnfit", "nbfit", "qrfor", "gamfit"};
+  if (m.t == Val::OBJ && col(m, "kind").t == Val::STR && one(col(m, "kind"), k2, 5) >= 0) {
+    svk::Node a = svk::list(), mn, zn, r;
+    if (!tonode(m, mn) || !tonode(c["newx"], zn)) return c.fail("`mdl` and `newx` must be numbers, strings or lists.");
+    a.add("mdl", std::move(mn));
+    a.add("newx", std::move(zn));
+    std::string err;
+    if (!svk::run(col(m, "kind").s.c_str(), a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+    out = toval(r);
+    return true;
+  }
   Mdl d;
   CK(read(c, m, d));
   // type: the choices of the learner's predict(), its default first

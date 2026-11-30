@@ -74,7 +74,11 @@
 #'   `scaling` (the directions, columns), `scores` and `eig` (the
 #'   eigenvalues); `act`, the class of each row (from 1); `ch`, `nm` and
 #'   `xi`, the parts `predict()` uses; with `newx`,
-#'   `ppost` and `pred`. `predict()` returns a list of `class` and
+#'   `ppost` and `pred`; `mdl`, the kept model (format "crimlab model",
+#'   kind "ldafit": `type`, `prior`, `means`, `ch` the upper Cholesky
+#'   factors side by side, `lev`), from which `predict()`, [lrprd()], the
+#'   command line and Python forecast without a refit, by the same kernel
+#'   in every language. `predict()` returns a list of `class` and
 #'   `post` at `newx`; `print()` and `plot()` (LDA: the first two
 #'   canonical variates by class, or the histogram of the first when
 #'   there is one; QDA: the posterior of the forecast class by class)
@@ -110,62 +114,51 @@ ldafit <- function(x, y, type = c("lda", "qda"), prior = NULL,
   n <- nrow(X)
   p <- ncol(X)
   cl <- .lrncls(y, n, fn)
-  K <- length(cl$lev)
+  lev <- cl$lev
+  K <- length(lev)
   nk <- tabulate(cl$k + 1L, K)
-  pr <- if (is.null(prior)) nk / n else .ldapri(prior, cl$lev, fn)
-  M <- rowsum(X, cl$k) / nk
-  dimnames(M) <- list(cl$lev, xi$nm)
-  R <- X - M[cl$k + 1L, , drop = FALSE]
-  if (type == "lda") {
-    if (n <= K) .ckstop(fn, "`x` needs more rows than classes")
-    S <- crossprod(R) / (n - K)
-    cv <- list(.ldachol(S, xi$nm, fn))[rep(1L, K)]
-  } else {
-    cv <- lapply(seq_len(K), function(k) {
-      if (nk[k] <= p) {
-        .ckstop(fn, "class %s has %d rows, no more than the %d columns",
-                cl$lev[k], nk[k], p)
-      }
-      Rk <- R[cl$k == k - 1L, , drop = FALSE]
-      .ldachol(crossprod(Rk) / (nk[k] - 1), xi$nm, fn)
-    })
+  pr <- if (is.null(prior)) nk / n else .ldapri(prior, lev, fn)
+  if (type == "lda" && n <= K) .ckstop(fn, "`x` needs more rows than classes")
+  if (type == "qda" && any(nk <= p)) {
+    k <- which(nk <= p)[1L]
+    .ckstop(fn, "class %s has %d rows, no more than the %d columns",
+            lev[k], nk[k], p)
   }
-  o <- list(type = type, lev = cl$lev, prior = stats::setNames(pr, cl$lev),
-            means = M, nm = xi$nm, ch = cv, xi = xi)
-  o$cov <- if (type == "lda") crossprod(cv[[1L]]) else {
-    stats::setNames(lapply(cv, crossprod), cl$lev)
+  nx <- if (!is.null(newx)) .lrnnew(newx, xi, fn)
+  r <- .l2k(fn, list(x = X, y = cl$k, type = type, prior = pr, newx = nx))
+  G <- if (type == "lda") 1L else K
+  blk <- function(M, g) M[, (g - 1L) * p + seq_len(p), drop = FALSE]
+  nmd <- function(S) .ldanm(S, xi$nm)
+  o <- list(type = type, lev = lev, prior = stats::setNames(r$prior, lev),
+            means = matrix(r$means, K, p, dimnames = list(lev, xi$nm)),
+            nm = xi$nm, ch = lapply(rep(seq_len(G), length.out = K),
+                                    function(g) blk(r$ch, g)), xi = xi)
+  o$cov <- if (type == "lda") nmd(blk(r$cov, 1L)) else {
+    stats::setNames(lapply(seq_len(K), function(g) nmd(blk(r$cov, g))), lev)
   }
-  if (type == "lda") o$cov <- .ldanm(o$cov, xi$nm) else {
-    o$cov <- lapply(o$cov, .ldanm, nm = xi$nm)
-  }
-  o$post <- .ldapost(o, X)
-  o$class <- factor(cl$lev[max.col(o$post, "first")], cl$lev)
+  o$post <- .l2pm(r$post, lev)
+  o$class <- .l2fac(r$class, lev)
   o$act <- cl$k + 1L
-  o$conf <- table(actual = factor(cl$lev[cl$k + 1L], cl$lev),
-                  forecast = o$class)
-  if (type == "lda") o <- .ldacan(o, X, nk, cl)
-  if (!is.null(newx)) {
-    nx <- .lrnnew(newx, xi, fn)
-    o$ppost <- .ldapost(o, nx)
-    o$pred <- factor(cl$lev[max.col(o$ppost, "first")], cl$lev)
+  o$conf <- table(actual = factor(lev[cl$k + 1L], lev), forecast = o$class)
+  if (type == "lda") {
+    q <- ncol(r$scaling)
+    o$scaling <- matrix(r$scaling, p, q,
+                        dimnames = list(xi$nm, paste0("LD", seq_len(q))))
+    o$scores <- matrix(r$scores, n, q,
+                       dimnames = list(rownames(X), colnames(o$scaling)))
+    o$eig <- r$eig
   }
+  if (!is.null(nx)) {
+    o$ppost <- .l2pm(r$ppost, lev)
+    o$pred <- .l2fac(r$pred, lev)
+  }
+  o$mdl <- .l2nm(r$mdl, xi$nm, lev)
   class(o) <- "ldafit"
   o
 }
 
-#' a covariance matrix: its upper Cholesky factor, or a refusal
+#' column names on a matrix (or an array of columns)
 #' @noRd
-.ldachol <- function(S, nm, fn) {
-  ch <- suppressWarnings(tryCatch(chol(S), error = function(e) NULL))
-  # diag(ch)_j / sd_j = sqrt(1 - R^2) of column j on the ones before it
-  if (any(diag(S) <= 0) || is.null(ch) ||
-        min(diag(ch) / sqrt(diag(S))) < 1e-6) {
-    .ckstop(fn, paste("the covariance matrix is not positive definite:",
-                      "collinear or constant columns of `x`"))
-  }
-  ch
-}
-
 .ldanm <- function(S, nm) {
   dimnames(S) <- list(nm, nm)
   S
@@ -181,54 +174,12 @@ ldafit <- function(x, y, type = c("lda", "qda"), prior = NULL,
   pr
 }
 
-#' posterior probabilities at the rows of X (log-sum-exp)
-#' @noRd
-.ldapost <- function(o, X) {
-  K <- length(o$lev)
-  d <- vapply(seq_len(K), function(k) {
-    ch <- o$ch[[k]]
-    z <- backsolve(ch, t(X) - o$means[k, ], transpose = TRUE)
-    log(o$prior[[k]]) - sum(log(diag(ch))) - colSums(z^2) / 2
-  }, numeric(nrow(X)))
-  d <- matrix(d, nrow(X), K)
-  e <- exp(d - apply(d, 1L, max))
-  P <- e / rowSums(e)
-  dimnames(P) <- list(NULL, o$lev)
-  P
-}
-
-#' canonical variates of LDA
-#' @noRd
-.ldacan <- function(o, X, nk, cl) {
-  K <- length(o$lev)
-  xb <- colMeans(X)
-  D <- sweep(o$means, 2L, xb)
-  SB <- crossprod(D * sqrt(nk)) / (K - 1)
-  ch <- o$ch[[1L]]
-  # Sigma^-1 SB = solve(R) solve(R') SB: symmetric form R'^-1 SB R^-1
-  A <- backsolve(ch, t(backsolve(ch, SB, transpose = TRUE)),
-                 transpose = TRUE)
-  e <- eigen((A + t(A)) / 2, symmetric = TRUE)
-  q <- min(ncol(X), K - 1L)
-  V <- backsolve(ch, e$vectors[, seq_len(q), drop = FALSE])
-  for (j in seq_len(q)) {
-    f <- V[which(abs(V[, j]) > 0)[1L], j]
-    if (f < 0) V[, j] <- -V[, j]
-  }
-  dimnames(V) <- list(o$nm, paste0("LD", seq_len(q)))
-  o$scaling <- V
-  o$scores <- sweep(X, 2L, xb) %*% V
-  o$eig <- e$values[seq_len(q)]
-  o
-}
-
 #' @rdname ldafit
 #' @export
 predict.ldafit <- function(object, newx, ...) {
   nx <- .lrnnew(newx, object$xi, "predict.ldafit")
-  P <- .ldapost(object, nx)
-  list(class = factor(object$lev[max.col(P, "first")], object$lev),
-       post = P)
+  r <- .l2k("ldafit", list(mdl = object$mdl, newx = nx))
+  list(class = .l2fac(r$class, object$lev), post = .l2pm(r$post, object$lev))
 }
 
 #' @rdname ldafit
