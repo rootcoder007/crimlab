@@ -8,8 +8,8 @@
 // comes back as base64 text (RFC 4648) in `png`; with `file` it is written
 // there and `png` is the path. Beside it: `width` and `height` in pixels,
 // `dpi`, `bytes` (the length of the file), `sha256` (its digest, hex) and
-// `data` (the rows drawn, as plotsvg() returns them).
-#include "rast.h"
+// `data` (the rows drawn, as plotsvg() returns them). rast.h is included
+// by jrun.cpp, outside its unnamed namespace.
 
 namespace pn {
 

@@ -7,7 +7,7 @@
 #include "rast.h"
 #include "rchk.h"
 
-SEXP C_clab_r_svgpng(SEXP svg, SEXP scale, SEXP dpi) {
+extern "C" SEXP C_clab_r_svgpng(SEXP svg, SEXP scale, SEXP dpi) {
   clab::who = "svgpng";
   if (TYPEOF(svg) != STRSXP || XLENGTH(svg) != 1) {
     clab::fail("internal: the document must be one string.");
