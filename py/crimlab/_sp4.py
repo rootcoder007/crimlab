@@ -103,3 +103,31 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
     ['stat', 'nnd', 'nn', 'snap', 'dist']
     """
     return jcall("lnnidx", x=x, y=y, sx=sx, sy=sy, sid=sid, len=len, dist=dist)
+
+
+def grvty(o: Any, d: Any, cost: Any = None, par: Any = None, fun: Any = "negexp", imp: Any = None,
+          cons: Any = "both", lam: Any = 1, tau: Any = 1, tol: Any = 1e-10, maxit: Any = 1000) -> Any:
+    r"""Gravity model of crime trip distribution.
+
+    The arguments and the result are those of R's ``grvty()``: see its help
+    page (R also warns when the balancing does not converge; here read
+    ``conv``).
+
+    Notes
+    -----
+    :math:`T_{ij} = a_i O_i^{\lambda} b_j D_j^{\tau} f_{ij}` with
+    :math:`f_{ij} = e^{-\beta c_{ij}}` or :math:`c_{ij}^{-\beta}`;
+    singly constrained in closed form, doubly constrained by the Furness
+    iteration :math:`a_i = 1/\sum_j b_j D^*_j f_{ij}`,
+    :math:`b_j = 1/\sum_i a_i O_i f_{ij}` with :math:`D^*` scaled to the
+    total productions. Reference: Levine (2015), CrimeStat IV, ch. 28;
+    Wilson (1970).
+
+    Examples
+    --------
+    >>> r = grvty(o=[10, 20], d=[15, 15], cost=[[1, 2], [2, 1]], par=0.5)
+    >>> r["conv"]
+    True
+    """
+    return jcall("grvty", o=o, d=d, cost=cost, par=par, fun=fun, imp=imp, cons=cons, lam=lam,
+                 tau=tau, tol=tol, maxit=maxit)

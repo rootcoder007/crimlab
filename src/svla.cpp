@@ -861,6 +861,7 @@ const Fn table[] = {
     {"spcorr", "x y v breaks? nb=10 stat=moran wt=binary dmin=0 cum=FALSE nsim=99 seed=42 level=0.95", k_spcorr},
     {"kdsurf2", "x y x2 y2 w? w2? h? win? nx=100 ny? op=ratio rel=FALSE edge=none", k_kdsurf2},
     {"lnnidx", "x y sx? sy? sid? len? dist=network", k_lnnidx},
+    {"grvty", "o d cost? par? fun=negexp imp? cons=both lam=1 tau=1 tol=1e-10 maxit=1000", k_grvty},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
