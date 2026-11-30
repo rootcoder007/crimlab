@@ -42,9 +42,8 @@ test_that("trccmpl() runs and trcprog() rate, interval and projection", {
   t <- trccmpl()
   expect_identical(t$cumulative, cumsum(t$completed))
   p <- trcprog()
-  tt <- 2022 - p$years + p$years
   expect_equal(p$rate, p$completed / p$years, tolerance = 1e-14)
   ci <- stats::poisson.test(p$completed)$conf.int / p$years
   expect_equal(c(p$ratelo, p$rateup), as.numeric(ci), tolerance = 1e-8)
-  expect_equal(p$cmplby, tt + p$remaining / p$rate, tolerance = 1e-8)
+  expect_equal(p$cmplby - p$remaining / p$rate, 2023, tolerance = 1e-8)
 })

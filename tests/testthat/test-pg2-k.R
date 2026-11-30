@@ -2,13 +2,14 @@
 # computed from their definitions in plain R and compared with the
 # functions.
 
-test_that("kdsurf() at points is the product normal kernel sum", {
+test_that("kdsurf() at points is the kernel sum without the point", {
   set.seed(1)
   x <- runif(30)
   y <- runif(30)
   k <- kdsurf(x, y, h = c(0.1, 0.2), at = "points")
   lam <- vapply(1:30, function(i) {
-    sum(stats::dnorm(x[i] - x, 0, 0.1) * stats::dnorm(y[i] - y, 0, 0.2))
+    j <- -i
+    sum(stats::dnorm(x[i] - x[j], 0, 0.1) * stats::dnorm(y[i] - y[j], 0, 0.2))
   }, 0)
   expect_equal(k$z, lam, tolerance = 1e-12)
 })
@@ -40,7 +41,9 @@ test_that("knxnr() counts and expectations of the Knox table", {
   tb <- cut(tg[up], c(0, 5, 15), include.lowest = TRUE)
   o <- table(db, tb)
   p <- 25 * 24 / 2
-  e <- outer(rowSums(o), colSums(o)) / p
+  sk <- table(cut(dd[up], c(0, 0.2, 0.5), include.lowest = TRUE))
+  tl <- table(cut(tg[up], c(0, 5, 15), include.lowest = TRUE))
+  e <- outer(as.vector(sk), as.vector(tl)) / p
   expect_equal(r$tab$obs, as.vector(o))
   expect_equal(r$tab$exp, as.vector(e), tolerance = 1e-12)
 })

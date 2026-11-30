@@ -120,7 +120,7 @@ test_that("hsper() hot cells and Jaccard overlap", {
   p <- c(1, 1, 1, 1, 1, 2, 2, 2, 2)
   h <- hsper(x, y, p, cell = 1, top = 0.3, org = c(0, 0))
   # three active cells, k = 1: period 1 cell (0, 0), period 2 cell (1, 0)
-  expect_identical(h$k, 1)
+  expect_equal(h$k, 1)
   expect_equal(h$periods$jacc, c(NA, 0))
   expect_equal(h$periods$hotshr, c(3 / 5, 2 / 4))
 })

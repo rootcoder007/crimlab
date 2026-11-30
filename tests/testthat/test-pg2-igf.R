@@ -26,7 +26,8 @@ test_that("commidx(), healchg() and connassoc() follow their pages", {
   expect_equal(r$lower[r$group == "a"], ia - z * sa, tolerance = 1e-12)
   h <- data.frame(g = "a", i = "p", t = c(2017, 2021), e = c(60, 66),
                   lo = c(56, 61), hi = c(64, 71))
-  c1 <- healchg(h, "g", "i", "t", "e", "lo", "hi", from = 2017, to = 2021)
+  c1 <- healchg(h, "g", "i", "t", "e", "lo", "hi", from = "2017",
+                  to = "2021")
   s1 <- 4 / z
   s2 <- 5 / z
   expect_equal(c1$change, 6)
@@ -42,7 +43,9 @@ test_that("commidx(), healchg() and connassoc() follow their pages", {
       lapply(perms(v[-i]), function(q) c(v[i], q))
     }))
   }
-  rr <- vapply(perms(p$y), function(q) stats::cor(p$x, q, method = "spearman"), 0)
+  rr <- vapply(perms(p$y), function(q) {
+    stats::cor(p$x, q, method = "spearman")
+  }, 0)
   expect_equal(a$p_value, mean(abs(rr) >= abs(a$rho) - 1e-12),
                tolerance = 1e-12)
 })

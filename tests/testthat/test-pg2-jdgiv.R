@@ -38,7 +38,7 @@ test_that("itsreg() ols coefficients and Newey-West variance", {
   dd <- as.numeric(tt > 15)
   x <- cbind(1, tt, dd, (tt - 15) * dd)
   b <- solve(crossprod(x), crossprod(x, y))
-  expect_equal(r$coef$est, drop(b), tolerance = 1e-10)
+  expect_equal(r$coef$est, unname(drop(b)), tolerance = 1e-10)
   u <- drop(y - x %*% b)
   g <- x * u
   m <- crossprod(g)
