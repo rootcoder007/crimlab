@@ -9,6 +9,14 @@
 #' (1990), as [stats::stl()], with its robust version for series with
 #' outliers.
 #'
+#' **Notation.** Values \eqn{y_t}, \eqn{t = 1, \dots, n}{t = 1, ..., n},
+#' trend \eqn{T_t}, seasonal part \eqn{S_t}, remainder \eqn{R_t}.
+#' **Assumptions.** The seasonal pattern repeats with a known period
+#' (fixed, for the classical method and `ns = "periodic"`), the parts
+#' combine additively (or multiplicatively), and the trend is smooth on
+#' the scale of the spans; the decomposition is descriptive, with no
+#' standard errors.
+#'
 #' **Classical.** With period \eqn{p} = `per`, the trend \eqn{T_t} is the
 #' centred moving average of length \eqn{p} (for even \eqn{p}, of
 #' \eqn{p + 1} terms with weights \eqn{1 / (2p)} at the two ends and
