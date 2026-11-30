@@ -17,7 +17,11 @@ smxsim(
   seed = 42,
   upd = "auto",
   relax = TRUE,
-  btol = 1e-04
+  btol = 1e-04,
+  init = "random",
+  lambda = 1/3,
+  omega = NULL,
+  ntun = 10
 )
 }
 \arguments{
@@ -25,7 +29,8 @@ smxsim(
 Minkowski exponents (their \eqn{q}{q}) and error variances
 \eqn{e}{e} (their 0.15 and 0.30; 0 for error-free data).}
 
-\item{nstart, methods, smooth, maxit, upd, relax, btol}{As for \code{\link[=smxcmp]{smxcmp()}}.}
+\item{nstart, methods, smooth, maxit, upd, relax, btol, init, lambda, omega, ntun}{As for \code{\link[=smxcmp]{smxcmp()}} (\code{init = "classical"}: one run per cell from the
+classical scaling start, their Table 4).}
 
 \item{nrep}{Configurations per cell (one in the paper).}
 
@@ -35,8 +40,10 @@ Minkowski exponents (their \eqn{q}{q}) and error variances
 A list of class \code{smxsim}: \code{cells} (a data frame: \code{n}, \code{ndim},
 \code{p}, \code{err}, \code{rep}, \code{method}, \code{mean}, \code{sd}, \code{min}, \code{nbest}), \code{box} (5
 by cells: the box-plot statistics of the starts), \code{out} and \code{outc}
-(the starts beyond the whiskers and their row of \code{cells}) and \code{starts}
-(\code{cell}, the row of \code{cells}, and \code{stress}).
+(the starts beyond the whiskers and their row of \code{cells}), \code{starts}
+(\code{cell}, the row of \code{cells}, and \code{stress}), \code{aov} (a data frame:
+\code{source}, \code{ss}, \code{df}, \code{ms}, \code{F}) and \code{wide} (\code{ndim}, \code{n}, \code{err} of the
+rows, \code{p}, \code{method} of the columns, matrices \code{mean}, \code{sd}, \code{min}).
 }
 \description{
 The simulation studies of Groenen, Heiser and Meulman (1999, sections
@@ -64,13 +71,42 @@ N(0, e)} (their eq. 15), a new perturbation for each \eqn{i, j, s}{i, j,
 s}; they used \eqn{n = 10, 20}{n = 10, 20}, \eqn{p = 2, 3}{p = 2, 3},
 \eqn{q = 1, 2, \infty}{q = 1, 2, Inf}, \eqn{e = .15, .30}{e = .15, .30}.
 
-Their analysis of variance (Table 2) and the empirical data sets
-(Tables 4-6: cola, telecommunication and ethnic-group data, not
-printed) are not reproduced.
+\strong{Analysis of variance} (\code{aov}, their Table 2). The stress-1
+\eqn{y_o}{y_o} of every start is the response; the factors are \code{n},
+\code{err}, \code{method}, \code{p} (their \eqn{q}{q}) and \code{ndim} (their
+\eqn{p}{p}); the terms are the five main effects and the interactions
+method by \code{p} and \code{ndim} by \code{p}, as in their table. The design is
+crossed and balanced, so the sums of squares are orthogonal:
+\deqn{SS_A = \sum_a N_a(\bar y_a - \bar y)^2,\quad SS_{AB} =
+\sum_{a,b} N_{ab}(\bar y_{ab} - \bar y_a - \bar y_b + \bar
+y)^2}{SS_A = sum_a N_a (ybar_a - ybar)^2, SS_AB = sum_ab N_ab (ybar_ab -
+ybar_a - ybar_b + ybar)^2} with degrees of freedom \eqn{L_A - 1}{L_A -
+1} and \eqn{(L_A - 1)(L_B - 1)}{(L_A - 1)(L_B - 1)}; the residual is
+the total minus the model, \eqn{F = MS/MS_{res}}{F = MS / MS_res}. A
+factor with one level drops out with its terms. With 2 by 2 by 3 by 2
+by 2 cells and 100 starts (their design) the degrees of freedom are
+theirs: 13 for the model, 7186 for the residual.
+
+\strong{Tables in the paper's layout} (\code{wide}): rows \code{ndim}, \code{n},
+\code{err} (their \eqn{p, n, e\%}{p, n, e\%}), columns \code{p} by \code{method};
+\code{mean}, \code{sd} and \code{min} of the stress over the starts of a cell
+(Tables 1 and 3; Table 4 with \code{init = "classical"}, one start per
+cell). \code{\link[=print.smxsim]{print.smxsim()}} prints them.
+
+The empirical data sets of their section 5 (cola, ethnic groups,
+telecommunication) are not printed in the paper: see \code{\link[=smxcmp]{smxcmp()}} for
+their tables' shape on other data.
 }
 \examples{
 s <- smxsim(n = 6, p = c(1, 2), nstart = 4, smooth = 4)
 s$cells
+# Table 2 and Table 4 shapes on a small design
+s2 <- smxsim(n = c(6, 8), p = c(1, 2), err = c(.15, .3), nstart = 3,
+             smooth = 3, methods = c("smooth", "smacof"))
+print(s2, table = "aov")
+s4 <- smxsim(n = 6, p = c(1, 2), err = .15, smooth = 3,
+             init = "classical")
+print(s4, table = "min")
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
