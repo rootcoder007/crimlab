@@ -272,6 +272,14 @@ struct MlpOut {
   int iter = 0, conv = 0;
 };
 int mlpfit(const MlpIn &in, MlpOut &o);
+// The BFGS of R's optim() (vmmin), used by mlpfit() and dnnfit(): fg(b, g, ctx)
+// returns the objective at b and, when g is not null, writes its gradient;
+// b (n0 values) is overwritten with the minimum, fv its value, it the
+// gradients evaluated (0 when maxit is 0); work, one evaluation's work for
+// kutil::stop. CLAB_OK, CLAB_EDOM (not finite at the start) or CLAB_EINTR.
+using Fg = double (*)(const double *b, double *g, void *ctx);
+int vmmin(int n0, double *b, Fg fg, void *ctx, int maxit, double abstol, double reltol, double work, double &fv,
+          int &it);
 void mlprun(int p, int h, int ent, const double *w, const double *z, int nz, double *f);
 
 // bartfx(): Bayesian additive regression trees; bin 1: y is 0/1 (probit).
