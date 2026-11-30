@@ -45,3 +45,15 @@ test_that("knnfit refuses impossible input", {
   expect_error(knnfit(cbind(rep(1, 5)), 1:5, k = 1), "constant")
   expect_output(print(knnfit(kx, ky)), "Leave-one-out error")
 })
+
+test_that("the kept model forecasts as the fit, in R, lrprd() and JSON", {
+  te <- cbind(a = runif(6), b = runif(6) * 10)
+  f <- knnfit(kx, ky, k = 4, newx = te)
+  expect_identical(predict(f, te)$class, f$pred)
+  g <- lrprd(lrmdl(f), te)
+  expect_identical(g$pred, f$pred)
+  expect_equal(g$prob, f$pprob, tolerance = 0)
+  h <- knnfit(kx, kx[, 2], k = 3, newx = te)
+  expect_equal(lrprd(h, te)$pred, h$pred, tolerance = 0)
+  expect_equal(h$mdl$scl, unname(apply(kx, 2, sd)))
+})

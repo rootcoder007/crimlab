@@ -38,3 +38,30 @@ def ldafit(x: Any = None, y: Any = None, type: Any = "lda", prior: Any = None,  
     [0, 0, 0, 1, 1, 1]
     """
     return jcall("ldafit", x=x, y=y, type=type, prior=prior, newx=newx, mdl=mdl)
+
+
+def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale: Any = True,
+           newx: Any = None, mdl: Any = None) -> Any:
+    r"""k nearest neighbours for classes or numbers.
+
+    The arguments and the result are those of R's ``knnfit()`` (see its
+    help page), with ``y`` the class codes from 0 (``task="class"``) or
+    numbers (``task="numeric"``). Given ``mdl`` and ``newx`` it forecasts
+    without a refit: ``prob`` and ``class``, or ``pred``.
+
+    Notes
+    -----
+    With columns standardised, :math:`d_i(x) = \sum_j (x_{ij} - x_j)^2`;
+    the neighbours are the rows with :math:`d_i \le d_{(k)} (1 + 10^{-12})`
+    (ties kept), the forecast the share of each class among them or their
+    mean. On the rows of ``x`` each row is left out of its own neighbours.
+
+    Examples
+    --------
+    >>> import crimlab
+    >>> f = crimlab.knnfit([[0], [1], [-1], [2], [5]], [10, 20, 30, 40, 50], task="numeric",
+    ...                    k=1, scale=False, newx=[[0]])
+    >>> f["pred"]
+    10.0
+    """
+    return jcall("knnfit", x=x, y=y, task=task, k=k, scale=scale, newx=newx, mdl=mdl)

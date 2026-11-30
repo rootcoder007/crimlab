@@ -49,7 +49,11 @@
 #'   the rows of `x`) and `class`, and `conf`, the table of classes and
 #'   forecasts; for numbers `fit` and `mse`, the leave-one-out mean
 #'   squared error; with `newx`, `pprob` and `pred` (or `pred` alone);
-#'   and `x`, `y`, `ctr`, `scl`, `lev` for `predict()`. `predict()`
+#'   `x`, `y`, `ctr`, `scl`, `lev`; and `mdl`, the kept model (format
+#'   "crimlab model", kind "knnfit": `k`, `K` (0 for numbers), `ctr`,
+#'   `scl` (0 for a column left out), `x`, `y` (class codes from 0),
+#'   `lev`), from which `predict()`, [lrprd()], the command line and
+#'   Python forecast by the same kernel. `predict()`
 #'   returns the forecasts at `newx` (a list of `class` and `prob` for
 #'   classes); `print()` returns the object invisibly.
 #' @references
@@ -88,73 +92,50 @@ knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL) {
       .ckstop(fn, "`y` must have one value per row of `x`, %d", n)
     }
     lev <- character(0)
+    yk <- y
   } else {
     cl <- .lrncls(y, n, fn)
     lev <- cl$lev
+    yk <- cl$k
     y <- cl$k + 1L
   }
-  ctr <- if (scale) colMeans(X) else rep(0, ncol(X))
-  s <- if (scale) apply(X, 2L, stats::sd) else rep(1, ncol(X))
-  use <- s > 0
-  if (!any(use)) .ckstop(fn, "every column of `x` is constant")
+  nx <- if (!is.null(newx)) .lrnnew(newx, xi, fn)
+  r <- .l2k(fn, list(x = X, y = yk, task = if (num) "numeric" else "class",
+                     k = k, scale = scale, newx = nx))
   o <- list(task = if (num) "numeric" else "class", k = k, x = X, y = y,
-            ctr = ctr, scl = ifelse(use, s, Inf), lev = lev, xi = xi)
-  f <- .knnrun(o, X, TRUE)
+            ctr = r$ctr, scl = ifelse(r$scl > 0, r$scl, Inf), lev = lev,
+            xi = xi)
   if (num) {
-    o$fit <- f
-    o$mse <- mean((f - y)^2)
+    o$fit <- r$fit
+    o$mse <- r$mse
   } else {
-    o$prob <- f
-    o$class <- factor(lev[max.col(f, "first")], lev)
+    o$prob <- .l2pm(r$prob, lev)
+    o$class <- .l2fac(r$class, lev)
     o$conf <- table(actual = factor(lev[y], lev), forecast = o$class)
   }
-  if (!is.null(newx)) {
-    p <- predict.knnfit(o, newx)
-    if (num) o$pred <- p else {
-      o$pprob <- p$prob
-      o$pred <- p$class
+  if (!is.null(nx)) {
+    if (num) o$pred <- r$pred else {
+      o$pprob <- .l2pm(r$pprob, lev)
+      o$pred <- .l2fac(r$pred, lev)
     }
   }
+  o$mdl <- .l2nm(r$mdl, xi$nm, lev)
   class(o) <- "knnfit"
   o
-}
-
-#' forecasts at the rows of Z from the k nearest rows of o$x (loo: Z is
-#' o$x and each row leaves itself out)
-#' @noRd
-.knnrun <- function(o, Z, loo) {
-  X <- sweep(sweep(o$x, 2L, o$ctr), 2L, o$scl, "/")
-  Z <- sweep(sweep(Z, 2L, o$ctr), 2L, o$scl, "/")
-  m <- nrow(Z)
-  K <- length(o$lev)
-  out <- if (K) matrix(0, m, K, dimnames = list(NULL, o$lev)) else numeric(m)
-  tX <- t(X)
-  for (r in seq_len(m)) {
-    # squared distances summed directly, not by norm expansion
-    d <- colSums((tX - Z[r, ])^2)
-    if (loo) d[r] <- Inf
-    dk <- sort(d, partial = o$k)[o$k]
-    nb <- which(d <= dk + 1e-12 * max(dk, 1))
-    if (K) {
-      out[r, ] <- tabulate(o$y[nb], K) / length(nb)
-    } else {
-      out[r] <- mean(o$y[nb])
-    }
-  }
-  out
 }
 
 #' @rdname knnfit
 #' @export
 predict.knnfit <- function(object, newx, ...) {
   Z <- .lrnnew(newx, object$xi, "predict.knnfit")
-  f <- .knnrun(object, Z, FALSE)
+  r <- .l2k("knnfit", list(mdl = object$mdl, newx = Z))
   if (!length(object$lev)) {
-    return(f)
+    return(r$pred)
   }
-  list(class = factor(object$lev[max.col(f, "first")], object$lev),
-       prob = f)
+  list(class = .l2fac(r$class, object$lev),
+       prob = .l2pm(r$prob, object$lev))
 }
+
 
 #' @rdname knnfit
 #' @export
