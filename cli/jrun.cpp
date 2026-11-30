@@ -58,6 +58,7 @@
 #include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
+#include "sgnl.h"
 #include "csvrd.h"
 #include "dpnd.h"
 #include "dscd.h"
@@ -1891,6 +1892,8 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 }
 
 #include "jx.inc"
+#include "jsgnl.inc"
+#include "jshp.inc"
 
 // .kmw(): the rows repeated by their frequencies w (kmrec(), rptvic()),
 // whole numbers from 1, one per row; rep holds the row of each copy.
@@ -1927,6 +1930,8 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jxw.inc"
 #include "jlearn.inc"
 #include "jlrn.inc"
+#include "jcnfprd.inc"
+#include "jrcalib.inc"
 #include "jrtm.inc"
 #include "jcba.inc"
 #include "jjdg.inc"
@@ -2022,6 +2027,8 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jops.inc"
 #include "jrsf.inc"
 #include "jwp1.inc"
+#include "jw6a.inc"
+#include "jw6b.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2780,6 +2787,61 @@ const Ent ents[] = {
     {"updchk", "resp?", web::updchk},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
+    {"cnfprd", "pcal ycal pnew level? grp? newgrp? fold? bycls? ynew? lev?", cnfprd},
+    {"rcalib", "score y newscore? method? link? w? ynew?", rcalib},
+    {"runtst", "x thr? type? alt? narm?", w6::runtst},
+    {"evfac", "p? y? trunc? alpha? alt? narm?", w6::evfac},
+    {"svyrat", "y x tx? w? strata? psu? fpc? type? N? x1? level? lonely? narm?", w6::svyrat},
+    {"ppssmp", "size n method? x? seed?", w6::ppssmp},
+    {"gform", "y d x est? fam? int? reps? seed? level?", w6::gform},
+    {"ebwt", "d x mom? q? y? tol? maxit?", w6::ebwt},
+    {"wavrd", "file", sg::wavrd},
+    {"spgrm", "x rate? wlen? step? pre? nfft?", sg::spgrm},
+    {"mfccx", "x rate? nfilt? band? ncep? ord? k? wlen? step? pre? nfft?", sg::mfccx},
+    {"vadrm", "x rate? thr? wlen? step?", sg::vadrm},
+    {"cepnm", "x mthd? win?", sg::cepnm},
+    {"ivtrn", "ubm trn r? maxit? md? new? seed?", sg::ivtrn},
+    {"cldfr", "x spk k? new?", sg::cldfr},
+    {"pldalr", "vq vk x? spk? par?", sg::pldalr},
+    {"pnmrd", "file", sh::pnmrd},
+    {"shprep", "x inv? mthd? blk? dmin? L? sig? lap? ord?", sh::shprep},
+    {"thrbin", "x mthd?", sh::thrbin},
+    {"cclab", "x conn?", sh::cclab},
+    {"rgsl", "x h?", sh::rgsl},
+    {"shacc", "x shape? minpx? swear? minwear? conn?", sh::shacc},
+    {"phcorr", "a b mthd?", sh::phcorr},
+    {"fmreg", "a b na? nr?", sh::fmreg},
+    {"pngrd", "file", sh::pngrd},
+    {"tvtspl", "n frac=0.5,0.25,0.25 strata? seed=1", tvtspl},
+    {"knnsm", "x y k? span=0.25 newx?", knnsm},
+    {"splss", "x y w? lambda? df? newx?", splss},
+    {"rspfit", "x y deg=1 k=3 knots? newx? level=0.95", rspfit},
+    {"tpsreg", "x y lambda? df? newx?", tpsreg},
+    {"krrfit", "x y kern=radial sigma=1 degree=1 lambda? df? newx?", krrfit},
+    {"ssinf", "x y frac=0.5 crit=aic maxp? level=0.95 seed=1", ssinf},
+    {"adlas", "x y gamma=1 init? pf? lambda? nlam=100 lmr=0.001 fold=10 seed=1 tol=1e-10 maxit=100000", adlas},
+    {"svrfit", "x y kern=radial cost=1 epsilon=0.1 gamma=1 coef0=0 degree=3 eps=0.001 maxit=1000000 newx?", svrfit},
+    {"adbm1", "x y w? ntree=100 depth=1 minnode=10 newx?", adbm1},
+    {"rfijv", "x y newx ntree=500 mtry? minnode=5 frac=1 repl=TRUE hon=FALSE imb=0 seed=1", rfijv},
+    {"marsfit", "x y degree=1 nk=21 nknot=50 thresh=0.001 penalty? newx?", marsfit},
+    {"gastep", "nv pop? fit? gen=0 seed=1 type=binary lo? hi? popsize=50 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1", gastep},
+    {"gasel", "x y lrn=ols fold=5 popsize=50 maxgen=100 stall=20 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1 type=binary seed=1", gasel},
+    {"mgq", "lam mu cs2? c? ca2?", w6a::mgq},
+    {"bdq", "lam mu c? k? src? mu0? ks?", w6a::bdq},
+    {"jacknw", "gam rt mu c?", w6a::jacknw},
+    {"fluidq", "tb lam mu", w6a::fluidq},
+    {"qsamp", "at st c?", w6a::qsamp},
+    {"erlcost", "lam mu cs cw on? cmax?", w6a::erlcost},
+    {"qmle", "na nc t tb level?", w6a::qmle},
+    {"crstn", "y a? b? type? h?", w6a::crstn},
+    {"pelt", "y pen? s2? minseg?", w6a::pelt},
+    {"prepri", "lam mu cs2?", w6a::prepri},
+    {"jackcl", "rt mu c? n", w6a::jackcl},
+    {"erltr", "lam mu c plen? tgt? days? nmax?", w6a::erltr},
+    {"erlmap", "lbar ra mu tgt np? plen? days?", w6a::erlmap},
+    {"ediv", "x sig? nperm? minseg? alpha? seed?", w6a::ediv},
+    {"etsfit", "y per? model? damped? ic? h? level? nsim? seed?", w6a::etsfit},
+    {"tfarim", "y x? tf? order? mean? xnew? level?", w6a::tfarim},
 };
 
 std::vector<std::string> words(const char *s) {

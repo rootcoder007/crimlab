@@ -846,6 +846,24 @@ SEXP C_clab_r_bz2end(SEXP);
 SEXP C_clab_r_gzend(SEXP, SEXP);
 SEXP C_clab_r_txtenc(SEXP);
 SEXP C_clab_r_rdfit(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_fft(SEXP, SEXP);
+SEXP C_clab_r_wavrd(SEXP);
+SEXP C_clab_r_spgrm(SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_mfccx(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_vadrm(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cepnm(SEXP, SEXP, SEXP);
+SEXP C_clab_r_ivtrn(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_cldfr(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_pldalr(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_pnmrd(SEXP);
+SEXP C_clab_r_shprep(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_thrbin(SEXP, SEXP);
+SEXP C_clab_r_cclab(SEXP, SEXP);
+SEXP C_clab_r_rgsl(SEXP, SEXP, SEXP);
+SEXP C_clab_r_shacc(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_phcorr(SEXP, SEXP, SEXP);
+SEXP C_clab_r_fmreg(SEXP, SEXP, SEXP, SEXP);
+SEXP C_clab_r_pngrd(SEXP);
 
 // For the tests: on TRUE every poll of a kernel reads as an interrupt
 // (the stop paths run on small inputs, in this process); on FALSE R's
@@ -1289,6 +1307,24 @@ static const R_CallMethodDef calls[] = {
     {"C_clab_r_gzend", fn<&C_clab_r_gzend>(), 2},
     {"C_clab_r_txtenc", fn<&C_clab_r_txtenc>(), 1},
     {"C_clab_r_rdfit", fn<&C_clab_r_rdfit>(), 8},
+    {"C_clab_r_fft", fn<&C_clab_r_fft>(), 2},
+    {"C_clab_r_wavrd", fn<&C_clab_r_wavrd>(), 1},
+    {"C_clab_r_spgrm", fn<&C_clab_r_spgrm>(), 5},
+    {"C_clab_r_mfccx", fn<&C_clab_r_mfccx>(), 7},
+    {"C_clab_r_vadrm", fn<&C_clab_r_vadrm>(), 4},
+    {"C_clab_r_cepnm", fn<&C_clab_r_cepnm>(), 3},
+    {"C_clab_r_ivtrn", fn<&C_clab_r_ivtrn>(), 10},
+    {"C_clab_r_cldfr", fn<&C_clab_r_cldfr>(), 4},
+    {"C_clab_r_pldalr", fn<&C_clab_r_pldalr>(), 8},
+    {"C_clab_r_pnmrd", fn<&C_clab_r_pnmrd>(), 1},
+    {"C_clab_r_shprep", fn<&C_clab_r_shprep>(), 9},
+    {"C_clab_r_thrbin", fn<&C_clab_r_thrbin>(), 2},
+    {"C_clab_r_cclab", fn<&C_clab_r_cclab>(), 2},
+    {"C_clab_r_rgsl", fn<&C_clab_r_rgsl>(), 3},
+    {"C_clab_r_shacc", fn<&C_clab_r_shacc>(), 4},
+    {"C_clab_r_phcorr", fn<&C_clab_r_phcorr>(), 3},
+    {"C_clab_r_fmreg", fn<&C_clab_r_fmreg>(), 4},
+    {"C_clab_r_pngrd", fn<&C_clab_r_pngrd>(), 1},
     {nullptr, nullptr, 0}};
 
 void R_init_crimlab(DllInfo *dll) {
