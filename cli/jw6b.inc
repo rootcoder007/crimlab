@@ -1323,8 +1323,14 @@ inline bool gfone(Ctx *c, const std::vector<std::size_t> &k, const std::vector<d
 }
 
 // .gfdat()
-inline bool gfdat(Ctx &c, int fam, int est, std::vector<double> &y, std::vector<double> &d, Mat &x) {
-  const Val &oy = c["y"];
+inline bool gfdat(Ctx &c, int fam, int est, std::vector<double> &y, std::vector<double> &d, Mat &x,
+                  bool opty = false) {
+  Val zy;
+  if (opty && !c.has("y")) {
+    zy = varr();
+    for (std::size_t i = 0; i < vlen(c["d"]); ++i) zy.a.push_back(vnum(0));
+  }
+  const Val &oy = opty && !c.has("y") ? zy : c["y"];
   if (!isnum(oy) || oy.t == Val::OBJ || vlen(oy) == 0 || (oy.t == Val::ARR && !oy.a.empty() && oy.a[0].t == Val::ARR)) {
     return ckstop(c, "`y` must be numbers");
   }
@@ -1454,6 +1460,154 @@ bool gform(Ctx &c, Val &out) {
   put(out, "reps", vnum(reps));
   put(out, "seed", vnum(sd));
   put(out, "level", vnum(level));
+  return true;
+}
+
+
+// --------------------------------------------------------------- ebal
+
+struct Ed {
+  double L = 0;
+  std::vector<double> w, g;
+};
+
+// .ebdual()
+inline Ed ebdual(const Dm &g, const std::vector<double> &qc, const std::vector<double> &l) {
+  Ed r;
+  const std::vector<double> e = mv(g, l);
+  double mx = -HUGE_VAL;
+  for (double v : e) mx = std::fmax(mx, v);
+  std::vector<double> a(e.size());
+  for (std::size_t i = 0; i < e.size(); ++i) a[i] = qc[i] * std::exp(e[i] - mx);
+  const double sa = lsum(a);
+  r.w.resize(a.size());
+  for (std::size_t i = 0; i < a.size(); ++i) r.w[i] = a[i] / sa;
+  r.L = mx + std::log(sa);
+  r.g = xtz(g, r.w);
+  return r;
+}
+
+bool ebal(Ctx &c, Val &out) {
+  Nv q;
+  CK(cknumd(c, "mom", 1, q, 1, 3, false, true));
+  const int mom = static_cast<int>(q[0]);
+  CK(cknumd(c, "tol", 1e-8, q, -HUGE_VAL, HUGE_VAL, true));
+  const double tol = q[0];
+  CK(cknumd(c, "maxit", 200, q, 1, HUGE_VAL, false, true));
+  const int maxit = static_cast<int>(std::fmin(q[0], 1e9));
+  std::vector<double> y, d;
+  Mat x;
+  CK(gfdat(c, 0, 1, y, d, x, true));
+  const std::size_t n = d.size();
+  std::vector<double> qq(n, 1.0);
+  if (c.has("q")) {
+    Nv b;
+    CK(cknum(c, c["q"], "q", b, false, -HUGE_VAL, HUGE_VAL, true));
+    if (b.n() != n) return ckstop(c, "`q` must have one value per unit, %d", sat<int>(n));
+    qq = b.v;
+  }
+  const std::size_t p = x.nc, K = p * static_cast<std::size_t>(mom);
+  std::vector<std::string> nm;
+  for (int k = 1; k <= mom; ++k)
+    for (std::size_t j = 0; j < p; ++j) nm.push_back(k == 1 ? x.nm[j] : x.nm[j] + "^" + std::to_string(k));
+  auto cx = [&](std::size_t i, std::size_t k) {
+    const double v = x(i, k % p);
+    const std::size_t e = k / p;
+    return e == 0 ? v : e == 1 ? v * v : v * v * v;
+  };
+  std::vector<std::size_t> T, C;
+  for (std::size_t i = 0; i < n; ++i) (d[i] == 1 ? T : C).push_back(i);
+  std::vector<double> m(K), s(K);
+  for (std::size_t k = 0; k < K; ++k) {
+    std::vector<double> a, b;
+    for (std::size_t i : T) a.push_back(cx(i, k));
+    for (std::size_t i = 0; i < n; ++i) b.push_back(cx(i, k));
+    m[k] = lmean(a);
+    s[k] = std::sqrt(rvar(b));
+  }
+  for (std::size_t k = 0; k < K; ++k) {
+    if (s[k] == 0) return ckstop(c, "the balance function `%s` is constant", nm[k].c_str());
+  }
+  Dm g(C.size(), K);
+  for (std::size_t r = 0; r < C.size(); ++r)
+    for (std::size_t k = 0; k < K; ++k) g(r, k) = (cx(C[r], k) - m[k]) / s[k];
+  std::vector<double> qc;
+  for (std::size_t i : C) qc.push_back(qq[i]);
+  const double sq = lsum(qc);
+  for (double &v : qc) v /= sq;
+  std::vector<double> l(K, 0.0);
+  Ed cur = ebdual(g, qc, l);
+  int iter = -1;
+  double maxg = 0;
+  for (int it = 0; it <= maxit; ++it) {
+    double mg = 0;
+    for (double v : cur.g) mg = std::fmax(mg, std::fabs(v));
+    if (mg < tol) {
+      iter = it;
+      maxg = mg;
+      break;
+    }
+    if (it == maxit) break;
+    Dm h = xtwx(g, cur.w);
+    for (std::size_t i = 0; i < K; ++i)
+      for (std::size_t j = 0; j < K; ++j) h(i, j) = h(i, j) - cur.g[i] * cur.g[j];
+    std::vector<double> st;
+    if (!gfsol(it == 0 ? &c : nullptr, h, cur.g, nm, st)) {
+      if (it == 0) return false;
+      break;
+    }
+    for (double &v : st) v = -v;
+    double sl = 0;
+    for (std::size_t k = 0; k < K; ++k) sl += cur.g[k] * st[k];
+    double t = 1;
+    Ed nx;
+    for (int k = 0; k < 61; ++k) {
+      std::vector<double> lt(K);
+      for (std::size_t j = 0; j < K; ++j) lt[j] = l[j] + t * st[j];
+      nx = ebdual(g, qc, lt);
+      if (std::isfinite(nx.L) && nx.L <= cur.L + 1e-4 * t * sl) break;
+      t = t / 2;
+    }
+    for (std::size_t j = 0; j < K; ++j) l[j] = l[j] + t * st[j];
+    cur = nx;
+  }
+  if (iter < 0) {
+    return ckstop(c, "the treated moments cannot be met by weights on the controls (no convergence in `maxit` steps)");
+  }
+  const double n1 = static_cast<double>(T.size());
+  std::vector<double> w(n, 1.0);
+  for (std::size_t r = 0; r < C.size(); ++r) w[C[r]] = n1 * cur.w[r];
+  std::vector<double> m0(K), m0w(K);
+  for (std::size_t k = 0; k < K; ++k) {
+    std::vector<double> a, b;
+    for (std::size_t r = 0; r < C.size(); ++r) {
+      a.push_back(cx(C[r], k));
+      b.push_back(cx(C[r], k) * cur.w[r]);
+    }
+    m0[k] = lmean(a);
+    m0w[k] = lsum(b);
+  }
+  double att = NAN;
+  if (c.has("y")) {
+    std::vector<double> a, b;
+    for (std::size_t i : T) a.push_back(y[i]);
+    for (std::size_t r = 0; r < C.size(); ++r) b.push_back(cur.w[r] * y[C[r]]);
+    att = lmean(a) - lsum(b);
+  }
+  Val lam = varr();
+  for (std::size_t k = 0; k < K; ++k) put(lam, nm[k].c_str(), vnum(l[k] / s[k]));
+  Frame bal;
+  bal.str("var", nm);
+  bal.num("m1", m);
+  bal.num("m0", m0);
+  bal.num("m0w", m0w);
+  out = vobj();
+  put(out, "w", vnums(w));
+  put(out, "lam", lam);
+  put(out, "bal", bal.o);
+  put(out, "att", numna(att));
+  put(out, "iter", vnum(iter));
+  put(out, "maxg", vnum(maxg));
   return true;
 }
 

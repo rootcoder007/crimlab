@@ -171,3 +171,30 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
     [0.5, 0.5, 0.0, 1.0]
     """
     return jcall("gform", y=y, d=d, x=x, est=est, fam=fam, int=int, reps=reps, seed=seed, level=level)
+
+
+def ebal(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float = 1e-8, maxit: int = 200) -> Any:
+    r"""Entropy balancing weights for the controls.
+
+    The arguments and the result are those of R's ``ebal()``: 0/1
+    treatment ``d``, covariates ``x``, ``mom`` 1 to 3 moments balanced,
+    base weights ``q``, outcome ``y`` for the effect on the treated.
+
+    Notes
+    -----
+    :math:`\min_w \sum_C w_i\log(w_i/q_i)` subject to :math:`\sum_C
+    w_ic(x_i) = m` (the treated moments) and :math:`\sum_C w_i = 1`;
+    :math:`w_i \propto q_i\exp(\lambda^\top(c(x_i)-m))`, :math:`\lambda`
+    minimising :math:`\log\sum_C q_i\exp(\lambda^\top(c_i-m))` by Newton
+    with backtracking on standardised moments, stopped at imbalance below
+    ``tol`` standard deviations (Hainmueller 2012). Control weights are
+    returned summing to :math:`n_1`; :math:`\widehat{ATT} = \bar y_T -
+    \sum_C w_iy_i`.
+
+    Examples
+    --------
+    >>> e = ebal([1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0, 0, 1])
+    >>> round(e["w"][4], 6)
+    1.5
+    """
+    return jcall("ebal", d=d, x=x, mom=mom, q=q, y=y, tol=tol, maxit=maxit)
