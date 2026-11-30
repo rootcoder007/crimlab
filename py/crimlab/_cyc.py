@@ -15,7 +15,7 @@ from typing import Any
 from ._util import jcall
 
 
-def erlcyc(lam: Any = None, lbar: Any = None, ra: Any = None, mu: Any = None, tgt: Any = 0.2,
+def erlcyc(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None, mu: Any = None, tgt: Any = 0.2,
            plen: Any = 1, rules: Any = None, lag: Any = "emw", mx: Any = "grid", pat: Any = None,
            cyc: Any = 24, ph: Any = 0, nrec: Any = 288, nint: Any = 48) -> Any:
     r"""Staffing for cyclic demand: SIPP and its variants, evaluated exactly.
@@ -51,11 +51,11 @@ def erlcyc(lam: Any = None, lbar: Any = None, ra: Any = None, mu: Any = None, tg
     >>> e["tab"]["shrs"]
     [496.0, 532.0]
     """
-    return jcall("erlcyc", lam=lam, lbar=lbar, ra=ra, mu=mu, tgt=tgt, plen=plen, rules=rules, lag=lag,
+    return jcall("erlcyc", lam=lam, interp=interp, lbar=lbar, ra=ra, mu=mu, tgt=tgt, plen=plen, rules=rules, lag=lag,
                  mx=mx, pat=pat, cyc=cyc, ph=ph, nrec=nrec, nint=nint)
 
 
-def erlinf(lam: Any = None, lbar: Any = None, ra: Any = None, mu: Any = None, cyc: Any = 24, ph: Any = 0,
+def erlinf(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None, mu: Any = None, cyc: Any = 24, ph: Any = 0,
            n: Any = 288) -> Any:
     r"""The infinite-server offered load of a periodic arrival rate.
 
@@ -76,7 +76,7 @@ def erlinf(lam: Any = None, lbar: Any = None, ra: Any = None, mu: Any = None, cy
     >>> round(i["lag"], 4)
     0.4993
     """
-    return jcall("erlinf", lam=lam, lbar=lbar, ra=ra, mu=mu, cyc=cyc, ph=ph, n=n)
+    return jcall("erlinf", lam=lam, interp=interp, lbar=lbar, ra=ra, mu=mu, cyc=cyc, ph=ph, n=n)
 
 
 def erlrel(mu: Any, rho: Any, ra: Any = 1, plen: Any = 1, tgt: Any = 0.2, rules: Any = None,
@@ -93,7 +93,7 @@ def erlrel(mu: Any, rho: Any, ra: Any = 1, plen: Any = 1, tgt: Any = 0.2, rules:
                  nrec=nrec, nint=nint)
 
 
-def erlisa(lam: Any = None, lbar: Any = None, ra: Any = None, mu: Any = None, tgt: Any = 0.2, plen: Any = 1,
+def erlisa(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None, mu: Any = None, tgt: Any = 0.2, plen: Any = 1,
            pat: Any = None, cyc: Any = 24, ph: Any = 0, nrec: Any = 288, nint: Any = 48, maxit: Any = 50,
            tol: Any = 0) -> Any:
     r"""Iterative staffing for a time-varying queue, evaluated exactly.
@@ -108,5 +108,5 @@ def erlisa(lam: Any = None, lbar: Any = None, ra: Any = None, mu: Any = None, tg
     2008, with the exact evaluator in place of simulation); stop when the
     largest change is at most ``tol``.
     """
-    return jcall("erlisa", lam=lam, lbar=lbar, ra=ra, mu=mu, tgt=tgt, plen=plen, pat=pat, cyc=cyc, ph=ph,
+    return jcall("erlisa", lam=lam, interp=interp, lbar=lbar, ra=ra, mu=mu, tgt=tgt, plen=plen, pat=pat, cyc=cyc, ph=ph,
                  nrec=nrec, nint=nint, maxit=maxit, tol=tol)

@@ -66,7 +66,9 @@ bool rdrate(const Node &a, In &x, std::string &err) {
         return false;
       }
     }
-    x.r.kind = 1;
+    std::string ip = "step";
+    if (!str1(a, "interp", ip, {"step", "linear"}, err)) return false;
+    x.r.kind = ip == "step" ? 1 : 3;
     x.r.g = g;
     if (has(a, "lbar") || has(a, "ra")) {
       err = "give either `lam` or `lbar` with `ra`, not both.";
@@ -210,20 +212,22 @@ int win(const std::vector<Res> &r) {
   return b ? b->k + 4 : 0;
 }
 
-// The sinusoid nearest a step rate: its mean, and from the first Fourier
-// coefficients b = (2/T) int lam sin(w t), a = (2/T) int lam cos(w t) the
-// amplitude R = sqrt(a^2 + b^2) and the shift ph with lam ~ mean (1 + ra
-// sin(w (t - ph))), ra = min(1, R / mean).
+// The sinusoid nearest a rate given on a grid: its mean, and from the first
+// Fourier coefficients b = (2/T) int lam sin(w t), a = (2/T) int lam cos(w
+// t) (midpoint rule, 64 points a cell) the amplitude R = sqrt(a^2 + b^2)
+// and the shift ph with lam ~ mean (1 + ra sin(w (t - ph))), ra = min(1,
+// R / mean).
 void fit1(const cyq::Rate &r, double &ra, double &ph) {
-  const double w = r.w(), d = r.dt();
+  const double w = r.w();
+  const int n = 64 * static_cast<int>(r.g.size());
   double a = 0, b = 0;
-  for (std::size_t j = 0; j < r.g.size(); ++j) {
-    const double c0 = j * d, c1 = c0 + d;
-    b += r.g[j] * (std::cos(w * c0) - std::cos(w * c1)) / w;
-    a += r.g[j] * (std::sin(w * c1) - std::sin(w * c0)) / w;
+  for (int i = 0; i < n; ++i) {
+    const double t = r.T * (i + 0.5) / n, v = r.at(t);
+    b += v * std::sin(w * t);
+    a += v * std::cos(w * t);
   }
-  a *= 2 / r.T;
-  b *= 2 / r.T;
+  a *= 2.0 / n;
+  b *= 2.0 / n;
   const double m = r.mean();
   ra = m > 0 ? std::min(1.0, std::sqrt(a * a + b * b) / m) : 0;
   ph = -std::atan2(a, b) / w;
@@ -308,7 +312,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   // the rate at the record points and, for steps, the nearest sinusoid
   std::vector<double> rt, rv, rf;
   double fra = x.r.ra, fph = x.r.ph;
-  if (x.r.kind == 1) fit1(x.r, fra, fph);
+  if (x.r.kind != 0) fit1(x.r, fra, fph);
   cyq::Rate f = x.r;
   f.kind = 0;
   f.lbar = x.r.mean();
@@ -328,6 +332,7 @@ bool k_erlcyc(const Node &a, Node &out, std::string &err) {
   out.add("rate", ra);
   out.add("win", ival(win(rs)));
   out.add("kind", str(x.r.kind == 0 ? "sin" : "grid"));
+  out.add("interp", str(x.r.kind == 3 ? "linear" : "step"));
   out.add("ncell", ival(static_cast<double>(x.r.g.size())));
   out.add("lbar", num(x.r.mean()));
   out.add("ra", num(fra));
