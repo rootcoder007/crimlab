@@ -14,22 +14,29 @@ permissions:
   contents: read
 
 concurrency:
-  group: bench-${{ github.ref }}
-  cancel-in-progress: false
+  group: bench-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   bench:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      # forensim depends on tkrplot, which builds against Tk
-      - name: Tk headers
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq tk-dev
+      # forensim depends on tkrplot, which builds against Tk, and loads Tk
+      # while it is installed: with no display that never returned (the
+      # runs of 11-16, 11-23 and 11-30 sat 83 minutes in "Building
+      # forensim" until the job's limit cancelled them). A virtual display
+      # for the whole job.
+      - name: Tk headers and a virtual display
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tk-dev xvfb
+          Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           r-version: release
