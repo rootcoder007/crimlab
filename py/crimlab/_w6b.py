@@ -173,10 +173,10 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
     return jcall("gform", y=y, d=d, x=x, est=est, fam=fam, int=int, reps=reps, seed=seed, level=level)
 
 
-def ebal(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float = 1e-8, maxit: int = 200) -> Any:
+def ebwt(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float = 1e-8, maxit: int = 200) -> Any:
     r"""Entropy balancing weights for the controls.
 
-    The arguments and the result are those of R's ``ebal()``: 0/1
+    The arguments and the result are those of R's ``ebwt()``: 0/1
     treatment ``d``, covariates ``x``, ``mom`` 1 to 3 moments balanced,
     base weights ``q``, outcome ``y`` for the effect on the treated.
 
@@ -193,8 +193,8 @@ def ebal(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float 
 
     Examples
     --------
-    >>> e = ebal([1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0, 0, 1])
+    >>> e = ebwt([1, 1, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 0, 1, 0, 0, 0, 0, 1])
     >>> round(e["w"][4], 6)
     1.5
     """
-    return jcall("ebal", d=d, x=x, mom=mom, q=q, y=y, tol=tol, maxit=maxit)
+    return jcall("ebwt", d=d, x=x, mom=mom, q=q, y=y, tol=tol, maxit=maxit)

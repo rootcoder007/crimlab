@@ -84,7 +84,7 @@
 #'   treated.
 #' @param tol The largest imbalance allowed, in standard deviations.
 #' @param maxit The most Newton steps.
-#' @return An object of class `ebal`, a list: `w` (one per unit); `lam`,
+#' @return An object of class `ebwt`, a list: `w` (one per unit); `lam`,
 #'   the multipliers named by balance function; `bal`, a data frame
 #'   (`var`, `m1` the treated mean, `m0` the control mean, `m0w` the
 #'   weighted control mean); `att` (`NA` without `y`); `iter`, the steps
@@ -110,14 +110,14 @@
 #' x <- cbind(age = rnorm(300, 30, 8), prior = rpois(300, 2))
 #' d <- rbinom(300, 1, plogis(-1 + 0.05 * (x[, 1] - 30) + 0.3 * x[, 2]))
 #' y <- 2 * d + 0.1 * x[, 1] + x[, 2] + rnorm(300)
-#' e <- ebal(d, x, mom = 2, y = y)
+#' e <- ebwt(d, x, mom = 2, y = y)
 #' e$bal
 #' e$att
-#' try(ebal(d, cbind(x, again = x[, 1])))
+#' try(ebwt(d, cbind(x, again = x[, 1])))
 #' @export
-ebal <- function(d, x, mom = 1, q = NULL, y = NULL, tol = 1e-8,
+ebwt <- function(d, x, mom = 1, q = NULL, y = NULL, tol = 1e-8,
                  maxit = 200) {
-  fn <- "ebal"
+  fn <- "ebwt"
   mom <- .cknum(mom, "mom", fn, min = 1, max = 3, whole = TRUE)
   tol <- .cknum(tol, "tol", fn, positive = TRUE)
   maxit <- .cknum(maxit, "maxit", fn, min = 1, whole = TRUE)
@@ -164,12 +164,12 @@ ebal <- function(d, x, mom = 1, q = NULL, y = NULL, tol = 1e-8,
                                                           drop = FALSE])),
                                   m0w = unname(m0w),
                                   stringsAsFactors = FALSE),
-                 att = att, iter = f$iter, maxg = f$maxg), class = "ebal")
+                 att = att, iter = f$iter, maxg = f$maxg), class = "ebwt")
 }
 
 #' @export
-print.ebal <- function(x, ...) {
-  cat("ebal: entropy balancing, ", nrow(x$bal), " balance functions, ",
+print.ebwt <- function(x, ...) {
+  cat("ebwt: entropy balancing, ", nrow(x$bal), " balance functions, ",
       x$iter, " steps, largest imbalance ", format(x$maxg, digits = 3),
       "\n", sep = "")
   print(x$bal, row.names = FALSE)
