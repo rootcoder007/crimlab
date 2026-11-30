@@ -431,6 +431,7 @@ plotcal <- function(x, y, ..., main = NULL, col = NULL, pal = NULL) {
   } else {
     .pcols(9L, col, NULL, "plotcal")
   }
+  r <- .prange(d$y)
   lvl <- .calsh(d$y)
   op <- .ppar()
   on.exit(graphics::par(op), add = TRUE)
