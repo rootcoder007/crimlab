@@ -167,7 +167,7 @@ bool runtst(Ctx &c, Val &out) {
   const bool num = isnum(o);
   std::vector<double> xv;
   std::vector<std::string> xs;
-  const Val a = asarr(o);
+  const Val a = ax::asarr(o);
   bool anyna = false;
   for (const Val &e : a.a) anyna = anyna || e.t == Val::NUL;
   if (anyna && !narm) return ckstop(c, "`x` has missing values: give `narm = TRUE` to drop them");
@@ -296,6 +296,252 @@ bool runtst(Ctx &c, Val &out) {
   put(out, "dist", d.o);
   put(out, "type", vstr(type == 0 ? "ab" : "ud"));
   put(out, "alt", vstr(an[alt]));
+  return true;
+}
+
+
+// -------------------------------------------------------------- evfac
+
+// .eftpm(): the truncated product P-value of p at tau.
+inline double eftpm(const std::vector<double> &p, double tau) {
+  std::vector<double> lg;
+  bool zero = false;
+  for (double v : p) {
+    if (v <= tau) {
+      if (v == 0) zero = true;
+      lg.push_back(std::log(v));
+    }
+  }
+  if (lg.empty()) return 1;
+  if (zero) return 0;
+  const std::size_t k = p.size();
+  const double lw = lsum(lg);
+  long double tot = 0;
+  for (std::size_t j = 1; j <= k; ++j) {
+    const double dj = static_cast<double>(j);
+    const double cf = std::exp(lch(static_cast<double>(k), dj)) * std::pow(1 - tau, static_cast<double>(k - j));
+    if (lw <= dj * std::log(tau)) {
+      const double q = dj * std::log(tau) - lw;
+      std::vector<double> tm(j);
+      for (std::size_t s = 0; s < j; ++s) {
+        const double ds = static_cast<double>(s);
+        tm[s] = std::exp(lw + (s == 0 ? 0.0 : ds * std::log(q)) - std::lgamma(ds + 1));
+      }
+      tot = tot + cf * lsum(tm);
+    } else {
+      tot = tot + cf * std::pow(tau, dj);
+    }
+  }
+  return std::fmin(1.0, static_cast<double>(tot));
+}
+
+// A numeric matrix that may hold missing values (NaN): an array of rows
+// or an object of columns; names "g1".. when it has none.
+inline bool matna(Ctx &c, const char *nm, const char *pre, Mat &m, const char *msg) {
+  const Val &o = c[nm];
+  m = Mat();
+  auto cell = [](const Val &e, double &x) {
+    if (e.t == Val::NUL) {
+      x = NAN;
+      return true;
+    }
+    if (e.t != Val::NUM) return false;
+    x = e.n;
+    return true;
+  };
+  if (o.t == Val::OBJ) {
+    m.nc = o.a.size();
+    for (std::size_t j = 0; j < m.nc; ++j) {
+      const Val col = ax::asarr(o.a[j]);
+      if (j == 0) m.nr = col.a.size();
+      if (col.a.size() != m.nr) return ckstop(c, "%s", msg);
+      for (const Val &e : col.a) {
+        double x = 0;
+        if (!cell(e, x)) return ckstop(c, "%s", msg);
+        m.v.push_back(x);
+      }
+      m.nm.push_back(o.k[j]);
+    }
+    return true;
+  }
+  if (o.t != Val::ARR || o.a.empty() || o.a[0].t != Val::ARR) return ckstop(c, "%s", msg);
+  m.nr = o.a.size();
+  m.nc = o.a[0].a.size();
+  std::vector<double> rm;
+  for (const Val &r : o.a) {
+    if (r.t != Val::ARR || r.a.size() != m.nc) return ckstop(c, "%s", msg);
+    for (const Val &e : r.a) {
+      double x = 0;
+      if (!cell(e, x)) return ckstop(c, "%s", msg);
+      rm.push_back(x);
+    }
+  }
+  m.v.assign(m.nr * m.nc, 0.0);
+  for (std::size_t i = 0; i < m.nr; ++i)
+    for (std::size_t j = 0; j < m.nc; ++j) m.v[i + m.nr * j] = rm[i * m.nc + j];
+  for (std::size_t j = 0; j < m.nc; ++j) m.nm.push_back(std::string(pre) + std::to_string(j + 1));
+  return true;
+}
+
+// rank() of R with mid-ranks on ties.
+inline std::vector<double> rrank(const std::vector<double> &x) {
+  const std::size_t n = x.size();
+  std::vector<std::size_t> o(n);
+  for (std::size_t i = 0; i < n; ++i) o[i] = i;
+  std::stable_sort(o.begin(), o.end(), [&x](std::size_t a, std::size_t b) { return x[a] < x[b]; });
+  std::vector<double> r(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && x[o[j + 1]] == x[o[i]]) ++j;
+    const double v = (static_cast<double>(i) + static_cast<double>(j)) / 2 + 1;
+    for (std::size_t k = i; k <= j; ++k) r[o[k]] = v;
+    i = j + 1;
+  }
+  return r;
+}
+
+bool evfac(Ctx &c, Val &out) {
+  int alt = 0;
+  CK(choice(c, "alt", {"less", "greater"}, alt));
+  bool narm = false;
+  CK(flg(c, "narm", false, narm));
+  if (c.has("p") == c.has("y")) return ckstop(c, "give one of `p` and `y`");
+  Nv q;
+  CK(cknumd(c, "trunc", 1, q, 0, 1));
+  const double tau = q[0];
+  if (tau == 0) return ckstop(c, "`trunc` must be above 0");
+  CK(cknumd(c, "alpha", 0.05, q, 0, 1));
+  const double alpha = q[0];
+  std::vector<std::vector<double>> p;
+  std::vector<std::vector<std::string>> g;
+  Val fac;
+  if (c.has("y")) {
+    Mat m;
+    CK(matna(c, "y", "g", m, "`y` must be a numeric matrix of blocks by three or more groups"));
+    if (m.nc < 3 || m.nr < 1) return ckstop(c, "`y` must be a numeric matrix of blocks by three or more groups");
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < m.nr; ++i) {
+      bool ok = true;
+      for (std::size_t j = 0; j < m.nc; ++j) ok = ok && !std::isnan(m(i, j));
+      if (ok) keep.push_back(i);
+    }
+    if (keep.size() < m.nr) {
+      if (!narm) return ckstop(c, "`y` has missing values: give `narm = TRUE` to drop blocks");
+      if (keep.empty()) return ckstop(c, "`y` has no complete block");
+    }
+    for (std::size_t i : keep)
+      for (std::size_t j = 0; j < m.nc; ++j) {
+        if (!std::isfinite(m(i, j))) return ckstop(c, "`y` must be finite");
+      }
+    std::vector<std::string> fn;
+    std::vector<double> st, mn, vr, zz, pp;
+    for (std::size_t j = m.nc; j >= 2; --j) {
+      std::vector<double> sa, sm, sv;
+      for (std::size_t i : keep) {
+        std::vector<double> row(j);
+        for (std::size_t k = 0; k < j; ++k) row[k] = m(i, k);
+        const std::vector<double> a = rrank(row);
+        const double am = lmean(a);
+        std::vector<double> d(j);
+        for (std::size_t k = 0; k < j; ++k) d[k] = (a[k] - am) * (a[k] - am);
+        sa.push_back(a[j - 1]);
+        sm.push_back(am);
+        sv.push_back(lsum(d) / static_cast<double>(j));
+      }
+      const double t = lsum(sa), e = lsum(sm), v = lsum(sv), z = (t - e) / std::sqrt(v);
+      fn.push_back(m.nm[j - 1] + " vs " + m.nm[0] + ".." + m.nm[j - 1]);
+      st.push_back(t);
+      mn.push_back(e);
+      vr.push_back(v);
+      zz.push_back(z);
+      pp.push_back(alt == 0 ? clab_pnorm(z) : clab_pnorm(-z));
+    }
+    for (double v : vr) {
+      if (v == 0) return ckstop(c, "a factor has no variance: every block is tied");
+    }
+    Frame f;
+    f.str("fac", fn);
+    f.num("stat", st);
+    f.num("mean", mn);
+    f.num("var", vr);
+    f.num("z", zz);
+    f.num("p", pp);
+    fac = f.o;
+    for (double v : pp) p.push_back({v});
+  } else {
+    const Val &o = c["p"];
+    bool lst = o.t == Val::ARR && !o.a.empty();
+    for (const Val &e : o.a) lst = lst && (e.t == Val::ARR || e.t == Val::OBJ);
+    auto okv = [](const std::vector<double> &v) {
+      if (v.empty()) return false;
+      for (double x : v) {
+        if (std::isnan(x) || x < 0 || x > 1) return false;
+      }
+      return true;
+    };
+    if (lst) {
+      if (o.a.size() < 2) return ckstop(c, "`p` must be a list of two or more vectors of P-values from 0 to 1");
+      for (const Val &e : o.a) {
+        if (!isnum(e)) return ckstop(c, "`p` must be a list of two or more vectors of P-values from 0 to 1");
+        std::vector<double> v = dbl(e);
+        if (!okv(v)) return ckstop(c, "`p` must be a list of two or more vectors of P-values from 0 to 1");
+        p.push_back(v);
+      }
+    } else {
+      if (!isnum(o) || o.t == Val::OBJ) return ckstop(c, "`p` must be two or more P-values from 0 to 1");
+      std::vector<double> v = dbl(o);
+      if (!okv(v) || v.size() < 2) return ckstop(c, "`p` must be two or more P-values from 0 to 1");
+      for (double x : v) p.push_back({x});
+    }
+  }
+  for (std::size_t j = 0; j < p.size(); ++j) {
+    const Val *e = c.has("p") && c["p"].t == Val::ARR && j < c["p"].a.size() ? &c["p"].a[j] : nullptr;
+    std::vector<std::string> l;
+    if (e != nullptr && e->t == Val::OBJ) {
+      l = e->k;
+    } else {
+      for (std::size_t i = 0; i < p[j].size(); ++i) l.push_back(std::to_string(i + 1));
+    }
+    g.push_back(l);
+  }
+  const std::size_t k = p.size();
+  std::size_t nrow = 1;
+  for (const auto &v : p) nrow *= v.size();
+  std::vector<std::vector<std::string>> gl(k);
+  std::vector<std::vector<double>> pl(k);
+  std::vector<double> comb(nrow);
+  std::vector<char> rej(nrow);
+  std::vector<std::string> corr(nrow);
+  for (std::size_t r = 0; r < nrow; ++r) {
+    std::size_t rest = r;
+    std::vector<double> pv(k);
+    std::string cs;
+    for (std::size_t j = 0; j < k; ++j) {
+      const std::size_t i = rest % p[j].size();
+      rest /= p[j].size();
+      pv[j] = p[j][i];
+      gl[j].push_back(g[j][i]);
+      pl[j].push_back(pv[j]);
+      if (pv[j] <= alpha) cs += (cs.empty() ? "" : ",") + std::to_string(j + 1);
+    }
+    comb[r] = eftpm(pv, tau);
+    rej[r] = comb[r] <= alpha;
+    corr[r] = cs;
+  }
+  Frame gr;
+  for (std::size_t j = 0; j < k; ++j) gr.str(("g" + std::to_string(j + 1)).c_str(), gl[j]);
+  for (std::size_t j = 0; j < k; ++j) gr.num(("p" + std::to_string(j + 1)).c_str(), pl[j]);
+  gr.num("comb", comb);
+  gr.add("rej", fb::vbools(rej));
+  gr.str("corr", corr);
+  Val tab;
+  if (k == 2) tab = vmat(comb, sat<int>(p[0].size()), sat<int>(p[1].size()));
+  out = vobj();
+  put(out, "fac", fac);
+  put(out, "grid", gr.o);
+  put(out, "tab", tab);
+  put(out, "trunc", vnum(tau));
+  put(out, "alpha", vnum(alpha));
   return true;
 }
 

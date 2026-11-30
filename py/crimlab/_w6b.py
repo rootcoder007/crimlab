@@ -41,3 +41,32 @@ def runtst(x: Any, thr: Any = None, type: str = "ab", alt: str = "two", narm: bo
     (True, 0.5952)
     """
     return jcall("runtst", x=x, thr=thr, type=type, alt=alt, narm=narm)
+
+
+def evfac(p: Any = None, y: Any = None, trunc: float = 1, alpha: float = 0.05, alt: str = "less",
+          narm: bool = False) -> Any:
+    r"""Evidence factors: independent tests of one null combined.
+
+    The arguments and the result are those of R's ``evfac()``: ``p`` one
+    P-value per factor, or a list of one vector of sensitivity bounds per
+    factor (named by the biases); or ``y``, blocks (rows) by groups from the
+    most exposed to the control, for Renyi's partial-rank factors.
+
+    Notes
+    -----
+    Truncated product (Zaykin et al. 2002): :math:`W = \prod_{p_k\le\tau}
+    p_k`, :math:`P(W\le w) = \sum_{k=1}^K \binom{K}{k}(1-\tau)^{K-k}
+    [w\sum_{s<k}(k\log\tau-\log w)^s/s!` if :math:`w\le\tau^k`, else
+    :math:`\tau^k]`; Fisher's method at :math:`\tau=1`. Closed testing:
+    reject when the combination is at most ``alpha``, corroborated by each
+    factor at most ``alpha``. Partial ranks: in each block the rank of group
+    :math:`j` among groups :math:`1..j`, summed; mean and variance the
+    within-block randomisation moments; normal p-value. Rosenbaum (2020),
+    *Design of Observational Studies*, ch. 20.
+
+    Examples
+    --------
+    >>> round(evfac([0.0505, 0.0601])["grid"]["comb"][0], 4)
+    0.0206
+    """
+    return jcall("evfac", p=p, y=y, trunc=trunc, alpha=alpha, alt=alt, narm=narm)
