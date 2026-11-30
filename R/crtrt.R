@@ -55,9 +55,16 @@
 #' @param level The one-sided confidence level of \eqn{P}.
 #' @param p `NULL`, or \eqn{P} itself: one positive number (then `level`
 #'   is not used).
-#' @return A data frame with a row per site: `grp`, `n`, `expo`, `rate`,
-#'   `ra`, `rc`, `flag`, `ratio` (`rate / rc`).
+#' @return A data frame of class `crtrt` with a row per site: `grp`, `n`,
+#'   `expo`, `rate`, `ra`, `rc`, `flag`, `ratio` (`rate / rc`) and `rel`
+#'   (`rate / ra`: the crash rate method of Lord, Qin and Geedipally (2021,
+#'   section 8.2.2) flags sites above twice the reference rate, `rel > 2`).
 #' @references
+#'   Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety
+#'   Analytics and Modeling*. Elsevier, Cambridge, MA.
+#'   ISBN 978-0-12-816818-9 (sections 8.2.2 and 8.2.3, equations 8.1 to
+#'   8.3, exercise 8.3).
+#'
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network
 #'   screening), section 4.4.2.5. AASHTO, Washington, DC.
@@ -89,6 +96,9 @@ crtrt <- function(n, expo, grp = NULL, level = 0.95, p = NULL) {
   ra <- ave(n, g, FUN = sum) / ave(expo, g, FUN = sum)
   rc <- ra + pp * sqrt(ra / expo) + 1 / (2 * expo)
   r <- n / expo
-  data.frame(grp = g, n = n, expo = expo, rate = r, ra = ra, rc = rc,
-             flag = r > rc, ratio = r / rc, stringsAsFactors = FALSE)
+  d <- data.frame(grp = g, n = n, expo = expo, rate = r, ra = ra, rc = rc,
+             flag = r > rc, ratio = r / rc, rel = r / ra,
+                  stringsAsFactors = FALSE)
+  class(d) <- c("crtrt", "data.frame")
+  d
 }
