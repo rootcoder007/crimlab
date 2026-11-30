@@ -59,7 +59,7 @@
 #'   distances.
 #' @param len `NULL`, or the network length \eqn{L}{L} (overrides the
 #'   length of `seg`).
-#' @param dist `"network"` or `"manhattan"`.
+#' @param dist `"network"` or `"manhattan"`. Default `"network"`.
 #' @return A list of class `lnnidx`: `stat`, a named vector (`n`, `mean`,
 #'   `min`, `max`, `exp`, `index`, `sd`, `se`, `t`, `df`, `pclu`, `ptwo`,
 #'   `len`); `nnd` and `nn` (each incident's nearest-neighbour distance and
@@ -97,6 +97,8 @@ lnnidx <- function(x, y = NULL, seg = NULL, len = NULL, dist = "network") {
 #' @rdname lnnidx
 #' @param ... Passed on to [ptmap()].
 #' @param main,col,pal The title, colours and palette, as for [plotm].
+#'   `NULL`, the defaults, give the default title, colours from `pal` and
+#'   the session palette.
 #' @return `plot()`: what [ptmap()] returns, invisibly.
 #' @export
 plot.lnnidx <- function(x, ..., main = NULL, col = NULL, pal = NULL) {

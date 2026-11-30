@@ -79,6 +79,7 @@
 #' @param end With `unit`, `NULL` or the end of observation: one number at
 #'   or after every time.
 #' @param level The confidence level: one number strictly between 0 and 1.
+#'   Default `0.95`.
 #' @param w `NULL`, or the number of durations each row stands for: whole
 #'   numbers from 1, one per row (not with `unit`).
 #' @return An object of class `kmrec`, a list: `km`, one row per group and

@@ -50,7 +50,7 @@
 #' @param cell The side of a cell: positive, in the unit of the coordinates
 #'   (metres when `lonlat = TRUE`).
 #' @param top The share of the active cells counted hot, above 0 and at
-#'   most 1.
+#'   most 1. Default `0.05`.
 #' @param org `NULL` for the lowest `x` and `y`, or the grid's corner
 #'   `c(x, y)` (projected, as the coordinates are, in metres when `lonlat =
 #'   TRUE`).

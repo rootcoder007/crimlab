@@ -79,10 +79,11 @@
 #'   `[0, hor]`; at least 10 of them.
 #' @param hor The end of the observation window: one positive number.
 #' @param kernel The triggering kernel: one or more of `"exp"`,
-#'   `"weibull"` and `"lomax"`.
+#'   `"weibull"` and `"lomax"`. Default `"exp"`.
 #' @param base The baseline: one or both of `"const"` and `"cycle"`.
+#'   Default `"const"`.
 #' @param per The length of the cycle of the `"cycle"` baseline, in the
-#'   unit of `times` (365.25 for a yearly cycle in days).
+#'   unit of `times` (365.25 for a yearly cycle in days). Default `365.25`.
 #' @param start `NULL`, or the starting parameters of a single kernel and
 #'   baseline in the order of `par` (`eta` between 0 and 1).
 #' @param res `NULL`, or the resolution the times were recorded to: one
@@ -90,6 +91,7 @@
 #' @param seed `NULL` to draw the seed of `res`'s spreading from R's
 #'   generator, or one whole number from 0.
 #' @param maxit The most BFGS steps per start: one whole number from 1.
+#'   Default `500`.
 #' @return An object of class `hwkfit`, a list: `par`, the estimates
 #'   (`a0` or `a0` to `a3` on the log scale, `eta`, then `beta` or `shape`
 #'   and `scale`); `se` and `cov`, their standard errors and covariance;
@@ -183,6 +185,7 @@ print.hwkfit <- function(x, ...) {
 #' @param times A fit from [hwkfit()], or event times as there.
 #' @param hor,kernel,base,per As for [hwkfit()] (not read with a fit); one
 #'   kernel and one baseline.
+#'   Defaults `kernel = "exp"`, `base = "const"`, `per = 365.25`.
 #' @param par The parameters, as `par` of [hwkfit()] (not read with a fit).
 #' @return An object of class `hwkres`, a list: `tau`, the rescaled gaps;
 #'   `u`, their uniform transforms; `d` and `p`, the Kolmogorov-Smirnov
@@ -293,6 +296,7 @@ print.hwkres <- function(x, ...) {
 #' @param hor The end of the window: one positive number.
 #' @param kernel,base,per As for [hwkfit()]; one kernel and one baseline
 #'   (not read with a fit).
+#'   Defaults `kernel = "exp"`, `base = "const"`, `per = 365.25`.
 #' @param win `NULL`, or the rectangle `c(xmin, xmax, ymin, ymax)` of a
 #'   space-time process.
 #' @param sigma The spread of offspring in space with `win`: one positive
@@ -300,7 +304,7 @@ print.hwkres <- function(x, ...) {
 #' @param seed `NULL` to draw the seed from R's generator, or one whole
 #'   number from 0.
 #' @param nmax The most events simulated: one whole number from 1 to
-#'   67108864 (2^26; more events than `nmax` are an error).
+#'   67108864 (2^26; more events than `nmax` are an error). Default `1e5`.
 #' @return A data frame in time order: `t`, with `x` and `y` in space, and
 #'   `gen`, the generation (0 for a background event).
 #' @references

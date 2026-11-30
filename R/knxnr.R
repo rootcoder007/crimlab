@@ -48,6 +48,7 @@
 #' @param dt The upper edges of the time bands: positive and increasing, in
 #'   the unit of `t`.
 #' @param nsim The number of permutations: a whole number from 0 (none).
+#'   Default `999`.
 #' @inheritParams nnidx
 #' @return A list of class `knxnr`: `tab`, a data frame with one row per
 #'   cell, distance bands varying fastest: `dlo`, `dhi`, `tlo`, `thi`,
