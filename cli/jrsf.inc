@@ -198,6 +198,158 @@ bool pexcs(Ctx &c, Val &out) {
   return true;
 }
 
+// -------------------------------------------------------------- slwin
+
+struct Slw {
+  std::vector<double> len, lo, hi, n, sm, mn, p, eb, ex, cv;
+  std::vector<char> ok;
+};
+
+// .slw(): windows of one length and their measures.
+inline void slw(const std::vector<double> &x, const std::vector<double> &w, double a, double b, double l, double s,
+                bool hs, double spf, double k, bool kper, Slw &t) {
+  const double e = 1e-9 * (b - a);
+  std::vector<double> lo;
+  if (l >= b - a - e) {
+    lo.push_back(a);
+  } else {
+    const double nf = std::floor((b - a) / s);
+    for (double j = 0; j <= nf; j += 1) {
+      const double z = a + s * j;
+      if (z + l < b - e) lo.push_back(z);
+    }
+    lo.push_back(b - l);
+  }
+  for (double z : lo) {
+    const double h = std::min(z + l, b), ln = h - z;
+    double n = 0, sm = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) {
+      if (x[i] >= z && x[i] <= h) {
+        n += 1;
+        sm += w[i];
+      }
+    }
+    t.len.push_back(ln);
+    t.lo.push_back(z);
+    t.hi.push_back(h);
+    t.n.push_back(n);
+    t.sm.push_back(sm);
+    t.mn.push_back(n > 0 ? sm / n : nan());
+    if (!hs) {
+      t.p.push_back(nan());
+      t.eb.push_back(nan());
+      t.ex.push_back(nan());
+      t.cv.push_back(nan());
+    } else {
+      const double kk = kper ? k / ln : k, p = spf * ln, v = 1 / (1 + kk * p), eb = v * p + (1 - v) * n, ex = eb - p;
+      t.p.push_back(p);
+      t.eb.push_back(eb);
+      t.ex.push_back(ex);
+      t.cv.push_back(ex > 0 ? std::sqrt((1 - v) * eb) / ex : nan());
+    }
+  }
+}
+
+bool slwin(Ctx &c, Val &out) {
+  int mk = 0;
+  CK(ckarg(c, "meth", {"slide", "peak"}, mk));
+  Nv f, t, wn, st, sp, kv, cvv;
+  CK(cknum(c, c["from"], "from", f));
+  CK(cknum(c, c["to"], "to", t));
+  if (t[0] <= f[0]) return ckstop(c, "`to` must be after `from`");
+  CK(cknum(c, c["win"].t == Val::NUL ? vnum(0.1) : c["win"], "win", wn, true, -HUGE_VAL, HUGE_VAL, true));
+  if (c.has("step")) {
+    CK(cknum(c, c["step"], "step", st, true, -HUGE_VAL, HUGE_VAL, true));
+  } else {
+    st = wn;
+  }
+  std::vector<double> x;
+  const Val &po = c["pos"];
+  if (!(po.t == Val::ARR && po.a.empty())) {
+    Nv xv;
+    CK(numv(c, "pos", xv));
+    x = xv.v;
+  }
+  const double a = f[0], b = t[0];
+  for (double z : x) {
+    if (z < a || z > b) return ckstop(c, "`pos` must lie between `from` and `to`");
+  }
+  std::vector<double> w(x.size(), 1);
+  const bool hw = c.has("w");
+  if (hw) {
+    Nv wv;
+    CK(numv(c, "w", wv, 0));
+    if (wv.n() != x.size()) return ckstop(c, "`w` must have one value per collision, %d", static_cast<int>(x.size()));
+    w = wv.v;
+  }
+  const bool hs = c.has("spf");
+  double spf = 0, k = 0;
+  if (hs) {
+    CK(cknum(c, c["spf"], "spf", sp, true, -HUGE_VAL, HUGE_VAL, true));
+    if (!c.has("k")) return ckstop(c, "`k` is needed with `spf`");
+    CK(cknum(c, c["k"], "k", kv, true, 0));
+    spf = sp[0];
+    k = kv[0];
+  }
+  CK(cknumd(c, "cv", 0.5, cvv, -HUGE_VAL, HUGE_VAL, true));
+  if (mk == 1 && !hs) return ckstop(c, "peak searching needs `spf` and `k` (it tests the CV)");
+  const bool kper = c["kper"].t == Val::BOOL && c["kper"].b;
+  int sk = hs ? 3 : (hw ? 2 : 0);
+  if (c.has("stat")) CK(ckarg(c, "stat", {"n", "sum", "mean", "excess"}, sk));
+  const char *sn[] = {"n", "sum", "mean", "excess"};
+  if (sk == 3 && !hs) return ckstop(c, "`stat` excess needs `spf`");
+  if ((sk == 1 || sk == 2) && !hw) return ckstop(c, "`stat` %s needs `w`", sn[sk]);
+  Slw T;
+  auto stv = [&](std::size_t i) { return sk == 0 ? T.n[i] : sk == 1 ? T.sm[i] : sk == 2 ? T.mn[i] : T.ex[i]; };
+  if (mk == 0) {
+    slw(x, w, a, b, wn[0], st[0], hs, spf, k, kper, T);
+    for (std::size_t i = 0; i < T.lo.size(); ++i) T.ok.push_back(!std::isnan(stv(i)));
+  } else {
+    const double rl = b - a;
+    for (double j = 1;; j += 1) {
+      const double l = std::min(j * wn[0], rl);
+      const std::size_t s0 = T.lo.size();
+      slw(x, w, a, b, l, wn[0], hs, spf, k, kper, T);
+      bool any = false;
+      for (std::size_t i = s0; i < T.lo.size(); ++i) {
+        const bool o = !std::isnan(T.cv[i]) && T.cv[i] <= cvv[0];
+        T.ok.push_back(o);
+        any = any || o;
+      }
+      if (any || l >= rl) break;
+    }
+  }
+  double best = nan(), val = nan(), bv = -HUGE_VAL;
+  for (std::size_t i = 0; i < T.lo.size(); ++i) {
+    if (T.ok[i] && stv(i) > bv) {
+      bv = stv(i);
+      best = static_cast<double>(i + 1);
+      val = stv(i);
+    }
+  }
+  Val tab, ok = varr();
+  for (char o : T.ok) ok.a.push_back(vbool(o));
+  put(tab, "len", col(T.len));
+  put(tab, "lo", col(T.lo));
+  put(tab, "hi", col(T.hi));
+  put(tab, "n", col(T.n));
+  put(tab, "sum", col(T.sm));
+  put(tab, "mean", col(T.mn));
+  put(tab, "pred", col(T.p));
+  put(tab, "eb", col(T.eb));
+  put(tab, "excess", col(T.ex));
+  put(tab, "cv", col(T.cv));
+  put(tab, "ok", ok);
+  put(out, "tab", tab);
+  put(out, "best", vnum(best));
+  put(out, "value", vnum(val));
+  put(out, "meth", vstr(mk == 0 ? "slide" : "peak"));
+  put(out, "stat", vstr(sn[sk]));
+  put(out, "from", vnum(a));
+  put(out, "to", vnum(b));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

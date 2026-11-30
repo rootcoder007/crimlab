@@ -28,3 +28,23 @@ def pexcs(x: Any, n: Any, grp: Any = None, pstar: Any = None, lim: Any = 0.9, si
     The arguments and result are those of R's ``pexcs()``.
     """
     return jcall("pexcs", x=x, n=n, grp=grp, pstar=pstar, lim=lim, site=site)
+
+
+def slwin(pos: Any, from_: Any, to: Any, win: Any = 0.1, step: Any = None, w: Any = None, meth: Any = None,
+          spf: Any = None, k: Any = None, kper: Any = False, cv: Any = 0.5, stat: Any = None) -> Any:
+    r"""Sliding-window and peak-searching screening along a route.
+
+    Notes
+    -----
+    Windows of length :math:`L` start at :math:`a, a+s, \dots` while they
+    end before :math:`b`, the last is :math:`[b-L, b]`; per window the
+    count, the sum and mean of ``w``, and with an SPF rate ``spf`` and
+    overdispersion :math:`k`: :math:`P = \mathrm{spf}\,\ell`,
+    :math:`v = 1/(1+kP)`, :math:`E = vP + (1-v)n`, excess :math:`E-P`,
+    :math:`\mathrm{CV} = \sqrt{(1-v)E}/(E-P)` (HSM eq. 4-1). Peak searching
+    grows windows :math:`L, 2L, \dots` until some CV is at most ``cv``.
+    Highway Safety Manual (2010), section 4.2.2. The arguments and result
+    are those of R's ``slwin()`` (``from`` is ``from_``).
+    """
+    return jcall("slwin", pos=pos, **{"from": from_}, to=to, win=win, step=step, w=w, meth=meth, spf=spf, k=k,
+                 kper=kper, cv=cv, stat=stat)
