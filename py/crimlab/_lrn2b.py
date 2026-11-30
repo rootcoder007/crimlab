@@ -65,3 +65,30 @@ def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale:
     10.0
     """
     return jcall("knnfit", x=x, y=y, task=task, k=k, scale=scale, newx=newx, mdl=mdl)
+
+
+def nbfit(x: Any = None, ncat: Any = None, y: Any = None, laplace: Any = 0, prior: Any = None,
+          newx: Any = None, mdl: Any = None) -> Any:
+    r"""Naive Bayes with normal numeric and multinomial categorical columns.
+
+    The arguments and the result are those of R's ``nbfit()`` (see its help
+    page), with ``y`` the class codes from 0 and a categorical column given
+    as level codes 0..L-1 with ``ncat`` its number of levels (0 for a
+    numeric column). Given ``mdl`` and ``newx`` it forecasts without a
+    refit: ``post`` and ``class``.
+
+    Notes
+    -----
+    :math:`\log P(k \mid x) = \log \pi_k + \sum_j \log f_{kj}(x_j) +
+    \text{const}`, :math:`f_{kj}` the normal density of class :math:`k`'s
+    mean and standard deviation, or :math:`(n_{kjl} + a) / (n_k + L_j a)`
+    for level :math:`l`.
+
+    Examples
+    --------
+    >>> import crimlab
+    >>> f = crimlab.nbfit([[1.0], [1.5], [2.0], [6.0], [6.5], [7.5]], y=[0, 0, 0, 1, 1, 1])
+    >>> [int(v) for v in f["class"]]
+    [0, 0, 0, 1, 1, 1]
+    """
+    return jcall("nbfit", x=x, ncat=ncat, y=y, laplace=laplace, prior=prior, newx=newx, mdl=mdl)

@@ -2486,6 +2486,7 @@ const Ent ents[] = {
     {"addcst", "D type? ndim? c0? maxit? tol?", addcst},
     {"ldafit", "x? y? type? prior? newx? mdl?", ldafit},
     {"knnfit", "x? y? task? k? scale? newx? mdl?", knnfit},
+    {"nbfit", "x? ncat? y? laplace? prior? newx? mdl?", nbfit},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
