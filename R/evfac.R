@@ -260,7 +260,7 @@ plot.evfac <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
       .ckstop(fn, paste("`p` must be a list of two or more vectors of",
                         "P-values from 0 to 1"))
     }
-    return(lapply(p, as.numeric))
+    return(lapply(p, function(v) stats::setNames(as.numeric(v), names(v))))
   }
   if (!ok(p) || length(p) < 2L) {
     .ckstop(fn, "`p` must be two or more P-values from 0 to 1")

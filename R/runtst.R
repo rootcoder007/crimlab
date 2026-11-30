@@ -66,7 +66,8 @@
 #' for `"ab"` (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8) and
 #' \eqn{E R = (2m - 1)/3}{E R = (2m - 1) / 3}, \eqn{\mathrm{Var}\, R = (16 m
 #' - 29) / 90}{Var R = (16 m - 29) / 90} for `"ud"` (Levene and Wolfowitz
-#' 1944), with the continuity correction of eq. 3.2.11: \eqn{z_l = (r +
+#' 1944; exact for \eqn{m \ge 4}{m >= 4}, and 2/9 is used at \eqn{m =
+#' 3}), with the continuity correction of eq. 3.2.11: \eqn{z_l = (r +
 #' 0.5 - E R) / \mathrm{sd}}{z_l = (r + 0.5 - E R) / sd} and
 #' \eqn{p_z = \Phi(z_l)}{pz = Phi(z_l)} for `"less"`, \eqn{z_g = (r - 0.5 -
 #' E R) / \mathrm{sd}}{z_g = (r - 0.5 - E R) / sd} and \eqn{p_z = 1 -
@@ -164,7 +165,7 @@ runtst <- function(x, thr = NULL, type = c("ab", "ud"),
     n <- length(s$a) + 1
     dist <- .rtud(n)
     mu <- (2 * n - 1) / 3
-    v <- (16 * n - 29) / 90
+    v <- if (n == 3) 2 / 9 else (16 * n - 29) / 90
   }
   sd <- sqrt(v)
   pl <- sum(dist$prob[dist$r <= r])
