@@ -25,7 +25,11 @@ score (Chumbley et al. 2010; Hadler and Morris 2018): each profile is
 trimmed and detrended by its lowess smooth, the pair of windows of
 \code{wopt} points with the largest correlation fixes the shift, and windows
 of \code{wval} points at that shift are compared with windows at other
-shifts by a standardised Wilcoxon rank-sum statistic.
+shifts by a standardised Wilcoxon rank-sum statistic. The validation
+windows are stepped by \code{wval} from the best pair in both directions
+while a whole window fits, so the windows flush with either end of a
+profile are used (before 0.1.0 the forward steps stopped one window
+short of the end while the backward ones reached the start).
 }
 \details{
 VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
