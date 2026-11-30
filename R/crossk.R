@@ -40,6 +40,30 @@
 #' small p-value says the mix of types varies over the area more than
 #' random labels would make it.
 #'
+#' @section Setting and notation:
+#' Points \eqn{a = 1, \dots, n}{a = 1, ..., n} in the rectangle
+#' \eqn{D}{D} of area \eqn{A}{A}, marks \eqn{m(a)}{m(a)}; types
+#' \eqn{i}{i} and \eqn{j}{j} with \eqn{n_i, n_j}{n_i, n_j} points;
+#' \eqn{d_{ab}}{d_ab}, \eqn{e_{ab}}{e_ab} and \eqn{k_{ab}}{k_ab} as above;
+#' \eqn{T^*}{T*} the statistic of a relabelling (the marks permuted over
+#' the points).
+#'
+#' @section Algorithm:
+#' All pairs \eqn{(a, b)}{(a, b)} of types \eqn{(i, j)}{(i, j)}, their
+#' distances and corrections (the arcs of the circle cut by each edge of
+#' the rectangle, exact), accumulated into the radii by sorting;
+#' \eqn{O(n_i n_j)}{O(n_i n_j)}. The test: the \eqn{n \times n}{n x n}
+#' kernel once, then for each relabelling (drawn at `seed`) the shares and
+#' \eqn{T^*}{T*}, \eqn{O(n^2)}{O(n^2)} each.
+#'
+#' @section Assumptions:
+#' The pattern is stationary and isotropic in the rectangle (the K
+#' function's premise), and the window is the region where points could
+#' have occurred: points missing near the edges, or a window that includes
+#' areas where none could fall (water, parks), bias \eqn{K}{K} upwards. The
+#' relabelling test conditions on the locations: it tests random labelling,
+#' not independence of two processes.
+#'
 #' @inheritParams kdsurf
 #' @param marks The type of each point: labels with no missing values.
 #' @param i,j The two types, by label or number (of the sorted labels, or
@@ -111,6 +135,24 @@ print.crossk <- function(x, ...) {
 #' tile inside. These are the values of `spatstat.explore::quadrat.test()`.
 #' The counts feed [morsta()].
 #'
+#' @section Setting and notation:
+#' Tiles \eqn{k = 1, \dots, K}{k = 1, ..., K} of equal area, counts
+#' \eqn{n_k}{n_k}, \eqn{n = \sum_k n_k}{n = sum_k n_k}, \eqn{e = n / K}{e =
+#' n / K}; \eqn{H_0}{H0}: complete spatial randomness (the points
+#' independent and uniform in the rectangle, given \eqn{n}{n}).
+#'
+#' @section Algorithm:
+#' Each point's tile by its coordinates (the boundary rule above), the
+#' counts, \eqn{X^2}{X2} and the two p-values from the chi-square on
+#' \eqn{K - 1}{K - 1} degrees of freedom: the upper tail, and twice the
+#' smaller tail (at most 1). \eqn{O(n + K)}{O(n + K)}.
+#'
+#' @section Assumptions:
+#' The chi-square reference is asymptotic: it needs expected counts of
+#' about 5 or more per tile; with fewer use a simulated reference. The
+#' result depends on the tile size, and inhomogeneity (a varying intensity)
+#' and clustering are not told apart.
+#'
 #' @inheritParams crossk
 #' @param nx,ny The tiles across and up: whole numbers from 1, at least 2
 #'   tiles.
@@ -171,6 +213,20 @@ print.qdrtst <- function(x, ...) {
 #' standardised index beyond \eqn{\pm 0.5}{+-0.5} marks clumping (above)
 #' or an even spread (below) at level `crit`. These are the values of
 #' `vegan::dispindmorisita()`.
+#'
+#' @section Setting and notation:
+#' Quadrats \eqn{i = 1, \dots, n}{i = 1, ..., n} with counts
+#' \eqn{x_i}{x_i}, \eqn{S = \sum_i x_i}{S = sum_i x_i}; the symbols above.
+#'
+#' @section Algorithm:
+#' Closed forms with the two chi-square quantiles (`qchisq()`), the
+#' standardised index by the four cases above, and \eqn{p = P(\chi^2_{n-1}
+#' \ge \chi^2)}{p = P(chi2_(n-1) >= chi)}.
+#'
+#' @section Assumptions:
+#' Equal quadrats, counts of individuals (not measurements), and under
+#' randomness a multinomial allocation of the \eqn{S}{S} points; the
+#' chi-square reference is asymptotic and poor for small \eqn{S}{S}.
 #'
 #' @param counts The counts: numbers from 0, at least two, adding up to
 #'   more than 1 (a [qdrtst()] count matrix will do).
@@ -235,6 +291,22 @@ morsta <- function(counts, crit = 0.05) {
 #' why, and they change with the size and the boundaries of the units. That `D`
 #' lies between 0 and 1 is
 #' proved in Lean: see `proof("dissix")`.
+#'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, n}{i = 1, ..., n} (rows of `x`), groups
+#' \eqn{k}{k} (columns), \eqn{x_{ik}}{x_ik}, \eqn{X_k}{X_k}, \eqn{t_i}{t_i},
+#' \eqn{T}{T}, \eqn{p_i}{p_i}, \eqn{P}{P} and \eqn{w_{ij}}{w_ij} as above.
+#'
+#' @section Algorithm:
+#' Closed forms over the units with a positive total: \eqn{O(n K^2)}{O(n
+#' K^2)} for the pairwise indices, \eqn{O(n^2)}{O(n^2)} for the Gini index
+#' and for Morrill's adjustment.
+#'
+#' @section Assumptions:
+#' The indices are descriptive; computed from samples (not full counts)
+#' they are biased upwards, most in small units, and no correction or
+#' standard error is given. They depend on the unit boundaries (the
+#' modifiable areal unit problem).
 #'
 #' @param x The counts: a matrix or data frame of numbers from 0, units by
 #'   groups (named columns), every group with a positive total.
