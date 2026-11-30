@@ -119,158 +119,6 @@ NULL
 
 # ---- helpers ----------------------------------------------------------------
 
-#' the configuration frame: equal units, labelled points
-#' @noRd
-.mdsfrm <- function(X, dims, lab, main, col, pal, ..., cex = 1, pch = 19) {
-  if (!is.matrix(X) || ncol(X) < max(dims) || length(dims) != 2L) {
-    stop("plot: `dims` must be two of the ", NCOL(X), " dimensions.",
-         call. = FALSE)
-  }
-  x <- X[, dims[1L]]
-  y <- X[, dims[2L]]
-  cl <- .pcols(1L, col, pal)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  .pfrm(.prange(x), .prange(y), main, paste("Dimension", dims[1L]),
-        paste("Dimension", dims[2L]), asp = 1, ...)
-  graphics::points(x, y, pch = pch, col = cl, cex = cex)
-  graphics::text(x, y, lab, pos = 3, cex = 0.8, xpd = NA)
-  invisible(data.frame(label = lab, x = x, y = y, stringsAsFactors = FALSE))
-}
-
-#' labels: given, else row names, else 1..n
-#' @noRd
-.mdslab <- function(labels, X, D = NULL) {
-  n <- NROW(X)
-  if (!is.null(labels)) {
-    if (length(labels) != n) {
-      stop("plot: `labels` must have one label per point (", n, ").",
-           call. = FALSE)
-    }
-    return(as.character(labels))
-  }
-  rn <- rownames(X)
-  if (is.null(rn) && !is.null(D)) rn <- rownames(D)
-  if (is.null(rn)) as.character(seq_len(n)) else rn
-}
-
-#' the dissimilarities of a fit: D given, else from cmdsf's B
-#' @noRd
-.mdsdel <- function(x, D) {
-  if (is.null(D) && inherits(x, "cmdsf") && !is.null(x$B)) {
-    B <- x$B
-    d2 <- outer(diag(B), diag(B), "+") - 2 * B
-    D <- sqrt(pmax(d2, 0))
-  }
-  if (is.null(D)) {
-    stop("plot: this picture needs `D`, the dissimilarities fitted.",
-         call. = FALSE)
-  }
-  D <- as.matrix(D)
-  if (nrow(D) != nrow(x$coords) || ncol(D) != nrow(D)) {
-    stop("plot: `D` must be the square matrix the fit was made from.",
-         call. = FALSE)
-  }
-  D
-}
-
-#' Minkowski distances between the rows of X
-#' @noRd
-.mdsdist <- function(X, p = 2) {
-  as.matrix(stats::dist(X, method = "minkowski", p = p))
-}
-
-#' pairs i < j: delta, distance and d-hat (identity, or monotone for nmdsf)
-#' @noRd
-.mdspairs <- function(x, D) {
-  X <- x$coords
-  p <- if (is.null(x$p)) 2 else x$p
-  dx <- .mdsdist(X, p)
-  u <- upper.tri(D)
-  de <- D[u]
-  dd <- dx[u]
-  dh <- de
-  if (inherits(x, "nmdsf")) {
-    o <- order(de)
-    dh <- numeric(length(de))
-    dh[o] <- stats::isoreg(seq_along(o), dd[o])$yf
-  }
-  data.frame(i = row(D)[u], j = col(D)[u], delta = de, dist = dd,
-             dhat = dh)
-}
-
-#' stress per point (Borg and Groenen 2005, section 3.4)
-#' @noRd
-.mdsspp <- function(pr, n) {
-  f <- sqrt(n * (n - 1) / 2 / sum(pr$dhat^2))
-  e2 <- (f * (pr$dhat - pr$dist))^2
-  s <- numeric(n)
-  for (k in seq_along(e2)) {
-    s[pr$i[k]] <- s[pr$i[k]] + e2[k]
-    s[pr$j[k]] <- s[pr$j[k]] + e2[k]
-  }
-  s / (n - 1)
-}
-
-.mdsplot <- function(x, which, D, dims, kmax, labels, main, col, pal, ...) {
-  which <- match.arg(which, c("config", "shepard", "scree", "spp"))
-  X <- x$coords
-  if (is.null(X)) stop("plot: `x` has no `coords`.", call. = FALSE)
-  if (which == "config") {
-    if (ncol(X) < 2L) dims <- c(1L, 1L)
-    return(.mdsfrm(X, dims, .mdslab(labels, X, D),
-                   .pmain(main, "MDS configuration"), col, pal, ...))
-  }
-  D <- .mdsdel(x, D)
-  if (which == "scree") return(.mdsscree(x, D, kmax, main, col, pal, ...))
-  pr <- .mdspairs(x, D)
-  if (which == "shepard") return(.mdsshep(x, pr, main, col, pal, ...))
-  s <- .mdsspp(pr, nrow(X))
-  fp <- 1 - s
-  r <- if (diff(range(fp)) > 0) {
-    0.5 + 0.5 * (fp - min(fp)) / diff(range(fp))
-  } else {
-    rep(1, length(fp))
-  }
-  d <- .mdsfrm(X, dims, .mdslab(labels, X, D),
-               .pmain(main, "Fit per point"), col, pal, ..., cex = 0.6)
-  graphics::symbols(d$x, d$y, circles = r * 0.06 * diff(range(d$x, d$y)),
-                    inches = FALSE, add = TRUE, fg = .pcols(1L, col, pal),
-                    xpd = NA)
-  d$spp <- s
-  d$fpp <- fp
-  invisible(d)
-}
-
-.mdsshep <- function(x, pr, main, col, pal, ...) {
-  cl <- .pcols(1L, col, pal)
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  .pfrm(.prange(pr$delta), .prange(pr$dist, pr$dhat),
-        .pmain(main, "Shepard diagram"), "Dissimilarities",
-        "Distances and d-hats", ...)
-  graphics::points(pr$delta, pr$dist, pch = 1, col = cl)
-  o <- order(pr$delta)
-  graphics::lines(pr$delta[o], pr$dhat[o],
-                  type = if (inherits(x, "nmdsf")) "s" else "l", lwd = 2,
-                  col = cl)
-  invisible(pr)
-}
-
-.mdsscree <- function(x, D, kmax, main, col, pal, ...) {
-  n <- nrow(D)
-  k <- seq_len(max(1L, min(as.integer(kmax), n - 1L)))
-  st <- vapply(k, function(m) {
-    if (inherits(x, "cmdsf")) return(cmdsf(D, m)$stress)
-    if (inherits(x, "nmdsf")) return(nmdsf(D, m)$stress)
-    sqrt(smacf(D, m)$stress / sum(D[upper.tri(D)]^2))
-  }, 0)
-  d <- data.frame(ndim = k, stress = st)
-  .pgrp(k, st, rep("", length(k)), .pmain(main, "Stress by dimensionality"),
-        "Dimensions", "Stress", col, pal, ...)
-  invisible(d)
-}
-
 # ---- MDS fits ----------------------------------------------------------------
 
 #' @rdname plotmds
@@ -321,11 +169,11 @@ plot.nmdsf <- function(x, which = "config", D = NULL, dims = 1:2, kmax = 5,
 
 #' @rdname plotmds
 #' @export
-plot.procrs <- function(x, target, dims = 1:2, labels = NULL, ...,
+plot.procrs <- function(x, target = NULL, dims = 1:2, labels = NULL, ...,
                         main = NULL, col = NULL, pal = NULL) {
   .pck(x, "procrs", "rotated")
   R <- x$rotated
-  if (missing(target) || !all(dim(as.matrix(target)) == dim(R))) {
+  if (is.null(target) || !all(dim(as.matrix(target)) == dim(R))) {
     stop("plot: `target` must be the target configuration of the fit.",
          call. = FALSE)
   }
@@ -430,15 +278,6 @@ plot.scboot <- function(x, labels = NULL, ..., main = NULL, col = NULL,
          col, pal, ...)
 }
 
-#' points of the ellipse (z - m)' S^-1 (z - m) = crit
-#' @noRd
-.mdsell <- function(m, S, crit, np = 100) {
-  e <- eigen(S, symmetric = TRUE)
-  a <- seq(0, 2 * pi, length.out = np)
-  u <- cbind(cos(a), sin(a)) %*% diag(sqrt(pmax(e$values, 0) * crit), 2)
-  sweep(u %*% t(e$vectors), 2, m, "+")
-}
-
 #' @rdname plotmds
 #' @export
 plot.mdsbt <- function(x, dims = 1:2, reps = FALSE, labels = NULL, ...,
@@ -480,42 +319,6 @@ plot.mdsbt <- function(x, dims = 1:2, reps = FALSE, labels = NULL, ...,
 }
 
 # ---- biplots and others ------------------------------------------------------
-
-#' two sets of points (rows filled, columns open) and optional arrows
-#' @noRd
-.mdsbi <- function(A, B, la, lb, dims, main, col, pal, arrows, ...) {
-  cl <- .pcols(2L, col, pal)
-  a <- dims[1L]
-  b <- dims[2L]
-  op <- .ppar()
-  on.exit(graphics::par(op), add = TRUE)
-  .pfrm(.prange(A[, a], B[, a], 0), .prange(A[, b], B[, b], 0), main,
-        paste("Dimension", a), paste("Dimension", b), asp = 1, ...)
-  graphics::abline(h = 0, v = 0, col = "#BDBDBD", lty = 3)
-  graphics::points(A[, a], A[, b], pch = 19, col = cl[1L])
-  graphics::text(A[, a], A[, b], la, pos = 3, cex = 0.8, xpd = NA)
-  if (arrows) {
-    graphics::arrows(0, 0, B[, a], B[, b], length = 0.08, col = cl[2L])
-  } else {
-    graphics::points(B[, a], B[, b], pch = 2, col = cl[2L])
-  }
-  graphics::text(B[, a], B[, b], lb, pos = 1, cex = 0.8, col = cl[2L],
-                 xpd = NA)
-  invisible(list(
-    rows = data.frame(label = la, x = A[, a], y = A[, b],
-                      stringsAsFactors = FALSE),
-    cols = data.frame(label = lb, x = B[, a], y = B[, b],
-                      stringsAsFactors = FALSE)
-  ))
-}
-
-.mdsdims <- function(M, dims) {
-  if (ncol(M) < max(dims)) {
-    stop("plot: `dims` must be two of the ", ncol(M), " dimensions.",
-         call. = FALSE)
-  }
-  invisible(dims)
-}
 
 #' @rdname plotmds
 #' @export
@@ -597,4 +400,202 @@ plot.asymds <- function(x, dims = 1:2, labels = NULL, ..., main = NULL,
   z <- x$slide[dims]
   graphics::arrows(0, 0, z[1L], z[2L], length = 0.1, lwd = 2)
   invisible(d)
+}
+
+#' the configuration frame: equal units, labelled points
+#' @noRd
+.mdsfrm <- function(X, dims, lab, main, col, pal, ..., cex = 1, pch = 19) {
+  if (!is.matrix(X) || ncol(X) < max(dims) || length(dims) != 2L) {
+    stop("plot: `dims` must be two of the ", NCOL(X), " dimensions.",
+         call. = FALSE)
+  }
+  x <- X[, dims[1L]]
+  y <- X[, dims[2L]]
+  cl <- .pcols(1L, col, pal)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  .pfrm(.prange(x), .prange(y), main, paste("Dimension", dims[1L]),
+        paste("Dimension", dims[2L]), asp = 1, ...)
+  graphics::points(x, y, pch = pch, col = cl, cex = cex)
+  graphics::text(x, y, lab, pos = 3, cex = 0.8, xpd = NA)
+  invisible(data.frame(label = lab, x = x, y = y, stringsAsFactors = FALSE))
+}
+
+#' labels: given, else row names, else 1..n
+#' @noRd
+.mdslab <- function(labels, X, D = NULL) {
+  n <- NROW(X)
+  if (!is.null(labels)) {
+    if (length(labels) != n) {
+      stop("plot: `labels` must have one label per point (", n, ").",
+           call. = FALSE)
+    }
+    return(as.character(labels))
+  }
+  rn <- rownames(X)
+  if (is.null(rn) && !is.null(D)) rn <- rownames(D)
+  if (is.null(rn)) as.character(seq_len(n)) else rn
+}
+
+#' the dissimilarities of a fit: D given, else from cmdsf's B
+#' @noRd
+.mdsdel <- function(x, D) {
+  if (is.null(D) && inherits(x, "cmdsf") && !is.null(x$B)) {
+    B <- x$B
+    d2 <- outer(diag(B), diag(B), "+") - 2 * B
+    D <- sqrt(pmax(d2, 0))
+  }
+  if (is.null(D)) {
+    stop("plot: this picture needs `D`, the dissimilarities fitted.",
+         call. = FALSE)
+  }
+  D <- as.matrix(D)
+  if (nrow(D) != nrow(x$coords) || ncol(D) != nrow(D)) {
+    stop("plot: `D` must be the square matrix the fit was made from.",
+         call. = FALSE)
+  }
+  D
+}
+
+#' Minkowski distances between the rows of X
+#' @noRd
+.mdsdist <- function(X, p = 2) {
+  as.matrix(stats::dist(X, method = "minkowski", p = p))
+}
+
+#' pairs i < j: delta, distance and d-hat (identity, or monotone for nmdsf)
+#' @noRd
+.mdspairs <- function(x, D) {
+  X <- x$coords
+  p <- if (is.null(x$p)) 2 else x$p
+  dx <- .mdsdist(X, p)
+  u <- upper.tri(D)
+  de <- D[u]
+  dd <- dx[u]
+  dh <- de
+  if (inherits(x, "nmdsf")) {
+    o <- order(de)
+    dh <- numeric(length(de))
+    dh[o] <- stats::isoreg(seq_along(o), dd[o])$yf
+  }
+  data.frame(i = row(D)[u], j = col(D)[u], delta = de, dist = dd,
+             dhat = dh)
+}
+
+#' stress per point (Borg and Groenen 2005, section 3.4)
+#' @noRd
+.mdsspp <- function(pr, n) {
+  f <- sqrt(n * (n - 1) / 2 / sum(pr$dhat^2))
+  e2 <- (f * (pr$dhat - pr$dist))^2
+  s <- numeric(n)
+  for (k in seq_along(e2)) {
+    s[pr$i[k]] <- s[pr$i[k]] + e2[k]
+    s[pr$j[k]] <- s[pr$j[k]] + e2[k]
+  }
+  s / (n - 1)
+}
+
+.mdsplot <- function(x, which, D, dims, kmax, labels, main, col, pal, ...) {
+  which <- match.arg(which, c("config", "shepard", "scree", "spp"))
+  X <- x$coords
+  if (is.null(X)) stop("plot: `x` has no `coords`.", call. = FALSE)
+  # a one-dimensional fit: its dimension against itself ("config", "spp")
+  if (ncol(X) < 2L) dims <- c(1L, 1L)
+  if (which == "config") {
+    return(.mdsfrm(X, dims, .mdslab(labels, X, D),
+                   .pmain(main, "MDS configuration"), col, pal, ...))
+  }
+  D <- .mdsdel(x, D)
+  if (which == "scree") return(.mdsscree(x, D, kmax, main, col, pal, ...))
+  pr <- .mdspairs(x, D)
+  if (which == "shepard") return(.mdsshep(x, pr, main, col, pal, ...))
+  s <- .mdsspp(pr, nrow(X))
+  fp <- 1 - s
+  r <- if (diff(range(fp)) > 0) {
+    0.5 + 0.5 * (fp - min(fp)) / diff(range(fp))
+  } else {
+    rep(1, length(fp))
+  }
+  d <- .mdsfrm(X, dims, .mdslab(labels, X, D),
+               .pmain(main, "Fit per point"), col, pal, ..., cex = 0.6)
+  graphics::symbols(d$x, d$y, circles = r * 0.06 * diff(range(d$x, d$y)),
+                    inches = FALSE, add = TRUE, fg = .pcols(1L, col, pal),
+                    xpd = NA)
+  d$spp <- s
+  d$fpp <- fp
+  invisible(d)
+}
+
+.mdsshep <- function(x, pr, main, col, pal, ...) {
+  cl <- .pcols(1L, col, pal)
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  .pfrm(.prange(pr$delta), .prange(pr$dist, pr$dhat),
+        .pmain(main, "Shepard diagram"), "Dissimilarities",
+        "Distances and d-hats", ...)
+  graphics::points(pr$delta, pr$dist, pch = 1, col = cl)
+  o <- order(pr$delta)
+  graphics::lines(pr$delta[o], pr$dhat[o],
+                  type = if (inherits(x, "nmdsf")) "s" else "l", lwd = 2,
+                  col = cl)
+  invisible(pr)
+}
+
+.mdsscree <- function(x, D, kmax, main, col, pal, ...) {
+  n <- nrow(D)
+  k <- seq_len(max(1L, min(as.integer(kmax), n - 1L)))
+  st <- vapply(k, function(m) {
+    if (inherits(x, "cmdsf")) return(cmdsf(D, m)$stress)
+    if (inherits(x, "nmdsf")) return(nmdsf(D, m)$stress)
+    sqrt(smacf(D, m)$stress / sum(D[upper.tri(D)]^2))
+  }, 0)
+  d <- data.frame(ndim = k, stress = st)
+  .pgrp(k, st, rep("", length(k)), .pmain(main, "Stress by dimensionality"),
+        "Dimensions", "Stress", col, pal, ...)
+  invisible(d)
+}
+
+#' points of the ellipse (z - m)' S^-1 (z - m) = crit
+#' @noRd
+.mdsell <- function(m, S, crit, np = 100) {
+  e <- eigen(S, symmetric = TRUE)
+  a <- seq(0, 2 * pi, length.out = np)
+  u <- cbind(cos(a), sin(a)) %*% diag(sqrt(pmax(e$values, 0) * crit), 2)
+  sweep(u %*% t(e$vectors), 2, m, "+")
+}
+
+#' two sets of points (rows filled, columns open) and optional arrows
+#' @noRd
+.mdsbi <- function(A, B, la, lb, dims, main, col, pal, arrows, ...) {
+  cl <- .pcols(2L, col, pal)
+  a <- dims[1L]
+  b <- dims[2L]
+  op <- .ppar()
+  on.exit(graphics::par(op), add = TRUE)
+  .pfrm(.prange(A[, a], B[, a], 0), .prange(A[, b], B[, b], 0), main,
+        paste("Dimension", a), paste("Dimension", b), asp = 1, ...)
+  graphics::abline(h = 0, v = 0, col = "#BDBDBD", lty = 3)
+  graphics::points(A[, a], A[, b], pch = 19, col = cl[1L])
+  graphics::text(A[, a], A[, b], la, pos = 3, cex = 0.8, xpd = NA)
+  if (arrows) {
+    graphics::arrows(0, 0, B[, a], B[, b], length = 0.08, col = cl[2L])
+  } else {
+    graphics::points(B[, a], B[, b], pch = 2, col = cl[2L])
+  }
+  graphics::text(B[, a], B[, b], lb, pos = 1, cex = 0.8, col = cl[2L],
+                 xpd = NA)
+  invisible(list(
+    rows = data.frame(label = la, x = A[, a], y = A[, b],
+                      stringsAsFactors = FALSE),
+    cols = data.frame(label = lb, x = B[, a], y = B[, b],
+                      stringsAsFactors = FALSE)
+  ))
+}
+
+.mdsdims <- function(M, dims) {
+  if (ncol(M) < max(dims)) {
+    stop("plot: `dims` must be two of the ", ncol(M), " dimensions.",
+         call. = FALSE)
+  }
+  invisible(dims)
 }

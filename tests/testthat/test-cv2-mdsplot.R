@@ -27,7 +27,8 @@ test_that("MDS plots check labels and D and draw 1-D and p fits", {
 
 test_that("stress per point of an exact fit gives equal circles", {
   D <- as.matrix(dist(c(0, 1)))
-  p <- drw(plot(cmdsf(D, 1), "spp", dims = c(1, 1)))
+  # a one-dimensional fit needs no `dims`, as for "config"
+  p <- drw(plot(cmdsf(D, 1), "spp"))
   expect_equal(p$fpp, c(1, 1))
   expect_identical(p$fpp[1], p$fpp[2])
 })
