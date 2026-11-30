@@ -17,7 +17,7 @@
 package crimlab
 
 /*
-#cgo CXXFLAGS: -std=c++17 -O2 -I${SRCDIR}/csrc/src -I${SRCDIR}/csrc/cli
+#cgo CXXFLAGS: -std=c++17 -ffp-contract=off -O2 -I${SRCDIR}/csrc/src -I${SRCDIR}/csrc/cli
 #cgo linux LDFLAGS: -ldl -lpthread
 #include <stdint.h>
 #include <stdlib.h>

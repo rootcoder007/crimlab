@@ -71,7 +71,10 @@ class Build(build_ext):
 
     def build_extensions(self):
         msvc = self.compiler.compiler_type == "msvc"
-        flags = ["/std:c++17", "/EHsc", "/bigobj", "/W3"] if msvc else ["-std=c++17", "-Wall", "-Wextra", "-g0"]
+        # -ffp-contract=off: no fused multiply-add (g++ and clang contract a
+        # product and a sum otherwise), so every processor rounds as x86-64
+        flags = (["/std:c++17", "/EHsc", "/bigobj", "/W3"] if msvc
+                 else ["-std=c++17", "-ffp-contract=off", "-Wall", "-Wextra", "-g0"])
         if os.environ.get("CLAB_WERROR") == "1":
             flags.append("/WX" if msvc else "-Werror")
         for e in self.extensions:

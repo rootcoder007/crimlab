@@ -119,7 +119,9 @@ void t_svt(tk &T, int big) {
   const double h2[] = {0.5, 0.25, 0.75, 0.125, 0.625, 0.375, 0.875};
   bool hok = true;
   for (int k = 1; k <= 7; ++k) hok = hok && rsk::mxhal(k, 2) == h2[k - 1];
-  hok = hok && rsk::mxhal(1, 3) == 1.0 / 3 && rsk::mxhal(2, 3) == 2.0 / 3;
+  // base 3 within 1e-16: with x87 arithmetic (32-bit x86 without SSE2) the
+  // returned value keeps its extended precision, which 1.0 / 3 lacks
+  hok = hok && std::fabs(rsk::mxhal(1, 3) - 1.0 / 3) < 1e-16 && std::fabs(rsk::mxhal(2, 3) - 2.0 / 3) < 1e-16;
   hok = hok && std::fabs(rsk::mxhal(3, 3) - 1.0 / 9) < 1e-16 && std::fabs(rsk::mxhal(4, 3) - 4.0 / 9) < 1e-16;
   tk_true(T, "sv.halton", hok);
 }

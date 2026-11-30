@@ -175,8 +175,9 @@ emu)
     i386) p=linux/386; x="-msse2 -mfpmath=sse" ;;
     i387) p=linux/386; x="-mfpmath=387" ;;
     armv7) p=linux/arm/v7 ;;
-    # these have fused multiply-add; -std=c++17 leaves contraction off, so
-    # one run turns it on
+    # these have fused multiply-add; g++ contracts in C++ even with
+    # -std=c++17 (only ISO C turns it off) and the command builds with
+    # -ffp-contract=off, so one run here turns it on
     aarch64) p=linux/arm64; x="-ffp-contract=fast" ;;
     riscv64) p=linux/riscv64; x="-ffp-contract=fast" ;;
     ppc64le) p=linux/ppc64le; x="-ffp-contract=fast" ;;

@@ -23,7 +23,7 @@ ks=$(grep -L -E '#[[:space:]]*include[[:space:]]*[<"](R\.h|Rinternals\.h|Rmath\.
 mkdir -p "$here/dist"
 # shellcheck disable=SC2086 # the source list is split into words on purpose
 "$sdk/bin/clang++" --target=wasm32-wasip1 --sysroot="$sdk/share/wasi-sysroot" \
-  -mexec-model=reactor -std=c++17 -O2 -fno-exceptions \
+  -mexec-model=reactor -std=c++17 -ffp-contract=off -O2 -fno-exceptions \
   -Wall -Wextra -pedantic -Werror -ffile-prefix-map="$root"=. \
   -I"$root/src" -I"$root/cli" -DCLAB_VER="\"$v\"" -DCLAB_CMAIN -DCLAB_HOSTCB \
   $ks "$root/cli/jrun.cpp" "$root/cli/web.cpp" "$root/cli/main.cpp" \
