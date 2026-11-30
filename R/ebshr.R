@@ -39,6 +39,23 @@
 #' not one weight from 0 per place, or with a sum of 0; `b` not from 0 to
 #' 1.
 #'
+#' @section Setting and notation:
+#' Places \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{y_i = \theta_i +
+#' e_i}{y_i = theta_i + e_i}, weights \eqn{w_i}{w_i}; \eqn{S_e}{S_e} the
+#' noise variance (`v`) and \eqn{S_\theta}{S_theta} the weighted scatter
+#' of the true rates; the symbols above.
+#'
+#' @section Algorithm:
+#' Closed forms in one pass: \eqn{\bar y}{ybar}, \eqn{S_y}{S_y},
+#' \eqn{\hat S_\theta}{S_theta}, \eqn{B^*}{B*} (or `b`), the shrunk values
+#' and the falls. No iteration.
+#'
+#' @section Assumptions:
+#' The noise has weighted mean 0, equal variance \eqn{v}{v} at every place
+#' and is uncorrelated with the rates; with Poisson counts of different
+#' means the variance differs by place, which a single \eqn{v}{v} ignores
+#' (places with large counts are shrunk too much, small ones too little).
+#'
 #' @param y The first-period counts (or rates): finite numbers, at least
 #'   two.
 #' @param v `NULL` for the weighted mean of `y` (Poisson noise), or the
