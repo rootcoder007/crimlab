@@ -71,7 +71,7 @@
 #'   \eqn{n} (instead of `lambda`).
 #' @param newx `NULL`, or points at which to evaluate the surface: a
 #'   matrix with two columns.
-#' @param ngrid For `plot()`: the grid points on each axis.
+#' @param ngrid For `plot()`: the grid points on each axis (default 40).
 #' @param main,pal For `plot()`: title and palette.
 #' @return An object of class `tpsreg`, a list: `fit`, \eqn{\hat
 #'   f(t_i)}{f_hat(t_i)};

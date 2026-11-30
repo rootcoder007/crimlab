@@ -123,7 +123,8 @@
 #'   regression estimator's intercept term, and needed with `x1`.
 #' @param x1 `NULL`, or the `x` values of the whole first-phase sample
 #'   (two-phase ratio estimation).
-#' @param narm `TRUE` to drop respondents with a missing value.
+#' @param narm `TRUE` to drop respondents with a missing value
+#'   (default `FALSE`).
 #' @inheritParams svymx
 #' @return An object of class `svyrat`, a list: `est`, a data frame with
 #'   rows `"ratio"` or `"slope"`, `"total"` and `"mean"` (the mean `NA`

@@ -58,7 +58,7 @@
 #'   directional split percentage and the truck percentage of each row.
 #' @param sadt,sawdt,wadt `NULL`, or the seasonal volumes of each row.
 #' @param n `NULL`, or the collisions of each row over `yrs` years.
-#' @param yrs The years the collisions cover: one positive number.
+#' @param yrs The years the collisions cover: one positive number (default 1).
 #' @param tev `NULL`, or the total entering vehicles per day of each
 #'   intersection (in place of `aadt` and `len`).
 #' @return A data frame with a row per section: for sections `vkt`,

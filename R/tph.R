@@ -36,7 +36,8 @@
 #'   from 0, one row per sample and one column per part, at least two
 #'   parts.
 #' @param type `"clr"` or `"ilr"`.
-#' @param ps The pseudocount added to every part: one number from 0.
+#' @param ps The pseudocount added to every part: one number from 0
+#'   (default 1e-6).
 #' @return A matrix with one row per sample: `d` columns named as the parts
 #'   (`"clr"`), or `d - 1` columns `ilr1`, `ilr2`, ... (`"ilr"`).
 #' @references
@@ -170,12 +171,13 @@ preslr <- function(x, m1, s1, m2, s2) {
 #'
 #' @param pres The preservation: one number from 0 to 1.
 #' @param decay The chance to advance a stage without preservation: one
-#'   number above 0, at most 1.
+#'   number above 0, at most 1 (default 0.5).
 #' @param mum The chance to mummify at full preservation: one number from 0
-#'   to 1.
-#' @param states The names of the transient stages, in order.
+#'   to 1 (default 0.5).
+#' @param states The names of the transient stages, in order
+#'   (default `c("fresh", "bloat", "active", "advanced")`).
 #' @param start The stage a drawn path starts from: a name of `states` or
-#'   its number.
+#'   its number (default 1).
 #' @param steps The longest path drawn (it stops when absorbed): one whole
 #'   number from 0 to 67108864 (2^26), 0 for none.
 #' @inheritParams agemix

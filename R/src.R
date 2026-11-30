@@ -558,7 +558,7 @@ indtabs <- function(
 #'
 #' @param name The subject: `"health"`, `"mentalhealth"`, `"wellbeing"`,
 #'   `"suicide"`, `"censuspop"`, `"censushh"`, `"lifeexp"` or
-#'   `"infantmort"`.
+#'   `"infantmort"` (default `"health"`).
 #' The rule: the rows of [indtabs()] whose description matches, without
 #' regard to case, the regular expression of the subject: `health`
 #' `"health indicator|chronic condition|health characteristic"`,
