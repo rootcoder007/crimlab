@@ -91,7 +91,7 @@
 #'   \eqn{\nu}{nu}, as `x`.
 #' @param expo `NULL` or positive exposures; their logarithm is the
 #'   offset of \eqn{\log\mu}{logmu}.
-#' @param level The level of the intervals.
+#' @param level The level of the intervals. Default `0.95`.
 #' @param maxit The most BFGS steps: a whole number from 1.
 #' @return A list of class `cmpreg`: `coef` (`part` `"mu"` or `"nu"`,
 #'   `term`, `est`, `se`, `z`, `p`, `lo`, `hi`), `nu` (the fitted

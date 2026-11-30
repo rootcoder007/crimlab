@@ -78,6 +78,7 @@
 #' @param case The name of the column identifying the case.
 #' @inheritParams ppmlfe
 #' @param tol,maxit The convergence tolerance and the most Newton steps.
+#'   Defaults `tol = 1e-10`, `maxit = 100`.
 #' @return A list of class `clgt`: `coef` (a data frame: `term`, `est`,
 #'   `se`, `z`, `p`, `or`, `lo`, `hi`), `vcov`, `ll`, `ll0`, `rho2`,
 #'   `aic`, `ncase`, `nobs` (rows), `iter`, `conv`, `level`.

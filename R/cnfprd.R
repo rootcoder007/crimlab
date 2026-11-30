@@ -22,7 +22,7 @@
 #'   column per fold, column `k` the forecasts of the model fitted
 #'   without fold `k`.
 #' @param level The coverage asked for, \eqn{1 - \alpha}{1 - alpha}: one
-#'   number strictly between 0 and 1.
+#'   number strictly between 0 and 1. Default `0.9`.
 #' @param grp `NULL`, or the group of each calibration row (Mondrian
 #'   conformal): a vector without missing values.
 #' @param newgrp The group of each new row, among those of `grp`; needed
@@ -31,6 +31,7 @@
 #'   calibration row, whole numbers 1 to K (CV+, numeric outcome only).
 #' @param bycls For a categorical outcome, `TRUE` to calibrate each class
 #'   on its own rows (class-conditional coverage); `FALSE`, one threshold.
+#'   Default `FALSE`.
 #' @param ynew `NULL`, or the outcomes of the new rows, to report the
 #'   coverage achieved (overall and by group).
 #' @param x A `cnfprd` object.

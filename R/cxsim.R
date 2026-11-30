@@ -86,19 +86,21 @@
 #' R's to the stopping rule of BFGS (about \eqn{10^{-5}}{1e-5}), not to the
 #' last digit.
 #'
-#' @param reps The replicates: a whole number from 1 to 10000000.
+#' @param reps The replicates: a whole number from 1 to 10000000. Default `200`.
 #' @param n The person-years of each table: a whole number from 50 to
-#'   10000000.
+#'   10000000. Default `2000`.
 #' @param beta The log rate ratio of `cx`, from -20 to 20.
 #' @param ncl,sdcl The clusters (a whole number from 2 to `n / 10`) and the
 #'   standard deviation of their intercepts (from 0 to 10).
+#'   Defaults `ncl = 24`, `sdcl = 1`.
 #' @param theta The negative binomial dispersion (the size): above 0; a
-#'   larger value is closer to Poisson.
+#'   larger value is closer to Poisson. Default `2`.
 #' @param b0 The intercept of the log mean, from -20 to 20.
 #' @param conf 0, or the effect of the unobserved trait, from -20 to 20.
+#'   Default `0`.
 #' @param seed The seed of the whole run, set once before the first table is
 #'   drawn: one whole number. The session's own random stream is left as it
-#'   was.
+#'   was. Default `1`.
 #' @return An object of class `cxsim`, a list: `res`, one row per estimator
 #'   (`est`, `bias`, `sd`, `rmse`, `cover`, `ok` the replicates fitted);
 #'   `draws`, every replicate's estimates (`est` the estimator, `b` the

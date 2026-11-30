@@ -115,8 +115,9 @@
 #' @param ref The reference group: a label or a position; the first group
 #'   by default. Only with `grp`.
 #' @param gee `TRUE` to fit the exchangeable GEE as well (needs `clus`).
+#'   Default `FALSE`.
 #' @param cadj `TRUE` for the `G / (G - 1)` factor on the cluster-robust
-#'   variances.
+#'   variances. Default `TRUE`.
 #' @inheritParams svyrep
 #' @return An object of class `cntreg`, a list: `irr`, a data frame with one
 #'   row per fit and group (`fit`, `term`, `irr`, `lo`, `hi`, `p`, `sep`);

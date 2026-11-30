@@ -74,7 +74,7 @@
 #'   data frame of the release or a table key).
 #' @param by `"pool"` for the years together, `"year"` for each year.
 #' @param yterm `TRUE` to adjust for the fiscal year in the pooled
-#'   propensity and count models.
+#'   propensity and count models. Default `TRUE`.
 #' @param fam The family of [cntmix()].
 #' @param ... Passed to [otpyr()] when `x` is not a person-year table.
 #' @return An object of class `cxvol`, a list: `res`, one row per sample
@@ -231,11 +231,12 @@ print.cxvol <- function(x, ...) {
 #' `proof("cxdml")` names the machine-checked theorems behind this measure.
 #'
 #' @inheritParams cxvol
-#' @param lrn The learner of [dmlx()], for both nuisances.
-#' @param ntree The trees of a forest.
+#' @param lrn The learner of [dmlx()], for both nuisances. Default `"forest"`.
+#' @param ntree The trees of a forest. Default `500`.
 #' @param nfold The folds of the cross-fitting: a whole number from 2.
-#' @param trim Propensities are kept within `trim` of 0 and 1.
-#' @param seed The seed of the folds and of the learners.
+#'   Default `3`.
+#' @param trim Propensities are kept within `trim` of 0 and 1. Default `0.01`.
+#' @param seed The seed of the folds and of the learners. Default `1`.
 #' @return An object of class `cxdml`: a data frame with one row per sample
 #'   and estimand (`sample`, `n`, `estimand`, `est`, `se`, `lo`, `hi`).
 #' @references Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,
@@ -330,7 +331,7 @@ print.cxdml <- function(x, ...) {
 #'
 #' @inheritParams cxvol
 #' @param level The confidence level of the gamma intervals of both rates:
-#'   one number strictly between 0 and 1.
+#'   one number strictly between 0 and 1. Default `0.95`.
 #' @return A data frame of class `cxyoy`, one row per fiscal year: `year`,
 #'   `vm`, `np`, `py`, `rnp`, `rnplo`, `rnphi` (per 1,000 placements),
 #'   `rpy`, `rpylo`, `rpyhi` (per 1,000 person-years), `share`, `dvm`,

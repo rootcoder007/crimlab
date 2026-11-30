@@ -20,7 +20,7 @@
 #' part of the model); a different order is a different prior.
 #' @param draws For `predict()`: `TRUE` for the kept draws at `newx` (a
 #'   matrix, one row per draw; for several classes a list of them by
-#'   class), `FALSE` for their summaries.
+#'   class), `FALSE` for their summaries. Default `FALSE`.
 #' @export
 predict.bartfx <- function(object, newx, draws = FALSE, ...) {
   fn <- "predict.bartfx"
