@@ -19,7 +19,7 @@
 #' finite one, \eqn{n < N}; death rates
 #' \eqn{\mu_n = \min(n, c)\,\mu^{(n)}}{mu_n = min(n, c) mu(n)} with
 #' \eqn{\mu^{(n)} = \mu_0}{mu(n) = mu0} for \eqn{n < k_s}{n < ks} and
-#' \eqn{\mu} otherwise.
+#' \eqn{\mu}{mu} otherwise.
 #'
 #' @section Estimator:
 #' \deqn{p_n = p_0 \prod_{i=1}^{n} \frac{\lambda_{i-1}}{\mu_i},\qquad
@@ -39,7 +39,8 @@
 #' @section Algorithm:
 #' Logarithms of the products summed term by term and normalised by the
 #' largest (no overflow for large `c`, `k` or `src`). With no limit
-#' (\eqn{N = \infty}), above \eqn{N_0 = \max(c, k_s)}{N0 = max(c, ks)} the
+#' (\eqn{N = \infty}{N = Inf}), above \eqn{N_0 = \max(c, k_s)}{N0 = max(c, ks)}
+#' the
 #' law is geometric with ratio \eqn{\rho = \lambda/(c\mu)}{rho = lam/(c
 #' mu)}, so the sums are finished in closed form:
 #' \eqn{\sum_{j \ge 1}\rho^j = \rho/(1-\rho)}{sum rho^j = rho/(1-rho)},
@@ -50,7 +51,7 @@
 #' @section Assumptions:
 #' Poisson arrivals (each working unit fails at rate `lam` for a finite
 #' source), exponential service, first-come first-served, blocked arrivals
-#' lost. With no limit the queue is stable only when \eqn{\rho < 1}
+#' lost. With no limit the queue is stable only when \eqn{\rho < 1}{rho < 1}
 #' (refused otherwise); with a limit every rate is allowed.
 #'
 #' @section Relation to other software:

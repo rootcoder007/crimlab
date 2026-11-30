@@ -24,10 +24,13 @@
 #' @section Algorithm:
 #' With partial sums \eqn{y_t = \sum_{j \le t} x_j}{y_t = sum_{j<=t} x_j}
 #' (\eqn{y_{-1} = 0}, \eqn{y_{T-1} = S} the total) the cover of hour
-#' \eqn{h} is \eqn{y_h - y_{h-L}} for \eqn{h \ge L - 1} and \eqn{y_h + S -
+#' \eqn{h} is \eqn{y_h - y_{h-L}} for \eqn{h \ge L - 1}{h >= L - 1} and
+#' \eqn{y_h + S -
 #' y_{h-L+T}}{y_h + S - y_{h-L+T}} for \eqn{h < L - 1}, so for a fixed
-#' \eqn{S} the constraints, with \eqn{y_t - y_{t-1} \ge 0}, \eqn{y_j -
-#' y_{j-1} \le 0} for \eqn{j \notin J} and \eqn{y_{T-1} - y_{-1} = S}, are
+#' \eqn{S} the constraints, with \eqn{y_t - y_{t-1} \ge 0}{y_t - y_t-1 >= 0},
+#' \eqn{y_j -
+#' y_{j-1} \le 0}{y_j - y_j-1 <= 0} for \eqn{j \notin J}{j not in J} and
+#' \eqn{y_{T-1} - y_{-1} = S}, are
 #' all of the form \eqn{y_a - y_b \ge w}{y_a - y_b >= w}: a system of
 #' difference constraints, feasible exactly when its constraint graph has
 #' no negative cycle, and then the shortest-path distances from a source
@@ -70,7 +73,8 @@
 #'   (named by hour from 0); `cov` and `dem`, the cover and the demand (as
 #'   rounded up) of each hour; `surp`, the cover above demand; `tot`
 #'   (\eqn{S}); `lb`, the lower bound \eqn{\max(\max d, \lceil \sum d / L
-#'   \rceil)}; `len`; with `srf` also `ros`, \eqn{S} times `srf`.
+#'   \rceil)}{max(max d, ceiling( sum d / L ))}; `len`; with `srf` also `ros`,
+#'   \eqn{S} times `srf`.
 #' @references
 #'   Bartholdi, J. J., Orlin, J. B. and Ratliff, H. D. (1980). Cyclic
 #'   scheduling via integer programs with circular ones. *Operations

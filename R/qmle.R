@@ -23,24 +23,26 @@
 #' \eqn{2\mu t_b \sim \chi^2_{2n_c}}{2 mu tb ~ chisq(2 nc)}, so
 #' \eqn{\lambda \in [\chi^2_{2n_a, \alpha/2}, \chi^2_{2n_a, 1-\alpha/2}]
 #' / (2t)}{lam in [qchisq(a/2, 2 na), qchisq(1 - a/2, 2 na)] / (2 t)}, and
-#' likewise for \eqn{\mu}; and \eqn{(n_c/n_a)\hat\rho/\rho \sim F_{2n_c,
+#' likewise for \eqn{\mu}{mu}; and \eqn{(n_c/n_a)\hat\rho/\rho \sim F_{2n_c,
 #' 2n_a}}{(nc/na) rho.hat / rho ~ F(2 nc, 2 na)}, so
 #' \deqn{\rho_u = \frac{n_c\hat\rho}{n_a F_{2n_c,2n_a}(\alpha/2)},\qquad
 #'   \rho_l = \frac{n_c\hat\rho}{n_a F_{2n_c,2n_a}(1-\alpha/2)},}{rho_u =
 #'   nc rho.hat / (na qf(a/2, 2 nc, 2 na)), rho_l = nc rho.hat / (na
 #'   qf(1 - a/2, 2 nc, 2 na)),}
-#' with \eqn{F(p)} the lower \eqn{p} quantile and \eqn{\alpha = 1 -}
+#' with \eqn{F(p)} the lower \eqn{p} quantile and \eqn{\alpha = 1 -}{alpha = 1
+#' -}
 #' `level` (Cox 1965; Lilliefors 1966).
 #'
 #' @section Assumptions:
 #' Poisson arrivals and exponential service; the intervals are exact when
 #' the stopping rule makes \eqn{n_a} and \eqn{n_c} fixed and independent
 #' (for example, stop after given counts) and approximate otherwise.
-#' The interval for \eqn{\rho} may pass 1: the data do not then rule
+#' The interval for \eqn{\rho}{rho} may pass 1: the data do not then rule
 #' out an unstable queue.
 #'
 #' @section Relation to other software:
-#' Reproduces Shortle et al. (2018) Example 7.7 (\eqn{\hat\rho = 3/4},
+#' Reproduces Shortle et al. (2018) Example 7.7 (\eqn{\hat\rho = 3/4}{rho_hat =
+#' 3/4},
 #' interval (0.52, 1.07)).
 #'
 #' @param na The arrivals seen: one whole number from 1.

@@ -49,7 +49,8 @@
 #' \deqn{P_m(r) = \frac{r P_{m-1}(r) + 2 P_{m-1}(r - 1) + (m - r)
 #'   P_{m-1}(r - 2)}{m}, \quad r = 1, \dots, m - 1,}{P_m(r) = [r P_{m-1}(r)
 #'   + 2 P_{m-1}(r-1) + (m - r) P_{m-1}(r-2)] / m,}
-#' terms outside \eqn{1, \dots, m - 2} being 0 (the recursion of the counts
+#' terms outside \eqn{1, \dots, m - 2}{1, ..., m - 2} being 0 (the recursion of
+#' the counts
 #' of permutations by their runs up and down, André 1884, divided by
 #' \eqn{m!}{m!}); it takes \eqn{O(m^2)} operations.
 #'

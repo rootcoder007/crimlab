@@ -151,9 +151,10 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' `lonlat = TRUE` projected to metres as in [cgstat()]); steps
 #' \eqn{l_t = \lVert p_{t+1} - p_t \rVert}{l_t = ||p_(t+1) - p_t||} and
 #' headings \eqn{\phi_t = \operatorname{atan2}(y_{t+1} - y_t, x_{t+1} -
-#' x_t)}{phi_t = atan2(y_(t+1) - y_t, x_(t+1) - x_t)}, \eqn{t \le n - 1};
+#' x_t)}{phi_t = atan2(y_(t+1) - y_t, x_(t+1) - x_t)}, \eqn{t \le n - 1}{t <= n
+#' - 1};
 #' turns \eqn{\tau_t = \phi_{t+1} - \phi_t}{tau_t = phi_(t+1) - phi_t}
-#' wrapped to \eqn{(-\pi, \pi]}{(-pi, pi]}, \eqn{t \le n - 2}.
+#' wrapped to \eqn{(-\pi, \pi]}{(-pi, pi]}, \eqn{t \le n - 2}{t <= n - 2}.
 #'
 #' \strong{Fit.} The components of `fit` are
 #' \deqn{\mathrm{ml} = \frac{1}{n - 1} \sum_{t=1}^{n-1} l_t, \quad
@@ -175,7 +176,7 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' \eqn{p_n} with heading \eqn{\phi_{n-1}}{phi_(n-1)}; move
 #' \eqn{k = 1, \dots, h}{k = 1,
 #' ..., h} adds a turn drawn uniformly from the \eqn{n - 2} observed
-#' \eqn{\tau_t} to the heading and then moves a step drawn uniformly
+#' \eqn{\tau_t}{tau_t} to the heading and then moves a step drawn uniformly
 #' from the \eqn{n - 1} observed \eqn{l_t}, with replacement and
 #' independently. The draws use the package's own generator seeded by
 #' `seed` (from R's generator when `seed = NULL`), so they do not match
@@ -184,7 +185,8 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' with divisor `nsim` - 1 (`NA` when `nsim = 1`).
 #'
 #' \strong{Assumptions.} The expectation `exp` holds for independent,
-#' identically distributed steps and turns with \eqn{E \sin\tau = 0};
+#' identically distributed steps and turns with \eqn{E \sin\tau = 0}{E sintau =
+#' 0};
 #' a series that turns mostly one way (`s` far from 0), or whose steps
 #' and turns are related (long steps straight, short ones turning), is not
 #' described by it. The observed windows overlap, so `obs` for large
@@ -260,7 +262,7 @@ crwalk <- function(x, y = NULL, h = 1, nsim = 999, seed = NULL,
 #' qnorm(p)} for the argument `p` (so the default 0.5 gives \eqn{z = 0},
 #' the threshold at the expected mean distance).
 #'
-#' \strong{Algorithm.} (1) \eqn{\lambda_i} by the kernel sum above for
+#' \strong{Algorithm.} (1) \eqn{\lambda_i}{lambda_i} by the kernel sum above for
 #' every incident, and `thr` \eqn{= f / \sqrt{\lambda_i}}{= f /
 #' sqrt(lambda_i)} (`Inf` when \eqn{\lambda_i = 0}{lambda_i = 0}).
 #' (2) Each unit's number of links, by a scan of all
@@ -276,7 +278,7 @@ crwalk <- function(x, y = NULL, h = 1, nsim = 999, seed = NULL,
 #'
 #' \strong{Assumptions.} The threshold is calibrated to the
 #' nearest-neighbour distance of a Poisson process of intensity
-#' \eqn{\lambda_i} without edge correction (Clark and Evans 1954); the
+#' \eqn{\lambda_i}{lambda_i} without edge correction (Clark and Evans 1954); the
 #' baseline must be in the same coordinates as `x`, and the result depends
 #' on `h` as much as on the incidents. No significance is attached to a
 #' cluster. `bw` with a zero sum, a negative size, a non-positive `h`, and

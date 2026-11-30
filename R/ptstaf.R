@@ -88,7 +88,7 @@
 #' @return A list of class `ptstaf`: `tab`, a data frame with a row per
 #'   period: `per` (the names of `cfs`, or the period numbers), `work`
 #'   (\eqn{W}), `busy` (\eqn{B}), `duty` (\eqn{N}), `asgn` (\eqn{N \cdot
-#'   \mathrm{SRF}}), `nint` (it rounded up) and with `on` also `on` and
+#'   \mathrm{SRF}}{N * SRF}), `nint` (it rounded up) and with `on` also `on` and
 #'   `si`; `tot`, the sum of `nint`.
 #' @references
 #'   Wilson, J. M. and Weiss, A. (2014). *A Performance-Based Approach to

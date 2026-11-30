@@ -52,7 +52,7 @@
 #' day that repeats.
 #'
 #' @section Relation to other software:
-#' With constant \eqn{\lambda} and \eqn{s} the result converges to the
+#' With constant \eqn{\lambda}{lambda} and \eqn{s} the result converges to the
 #' Erlang C probability of `erlq()`. See [erlmap()] for reliability over
 #' a grid of sinusoidal arrival patterns.
 #'

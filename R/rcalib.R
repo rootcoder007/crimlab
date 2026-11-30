@@ -31,8 +31,9 @@
 #' \section{Notation}{
 #' Calibration rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with score
 #' \eqn{s_i}, outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}} and weight
-#' \eqn{w_i} (1 by default). The map \eqn{\hat g} gives the recalibrated
-#' probability \eqn{\hat g(s)}; it estimates \eqn{g(s) = P(Y = 1 \mid S =
+#' \eqn{w_i} (1 by default). The map \eqn{\hat g}{g_hat} gives the recalibrated
+#' probability \eqn{\hat g(s)}{g_hat(s)}; it estimates \eqn{g(s) = P(Y = 1 \mid
+#' S =
 #' s)}{g(s) = P(Y = 1 | S = s)}.
 #' }
 #' \section{Logistic (Platt) scaling}{
@@ -55,7 +56,7 @@
 #' it is logistic scaling on the logit.
 #' }
 #' \section{Isotonic regression}{
-#' \eqn{\hat g} is the non-decreasing step function minimising
+#' \eqn{\hat g}{g_hat} is the non-decreasing step function minimising
 #' \eqn{\sum_i w_i \{y_i - g(s_i)\}^2}{sum_i w_i (y_i - g(s_i))^2}
 #' (Zadrozny and Elkan 2002), computed by pool adjacent violators over
 #' the distinct scores in increasing order (rows with equal scores form

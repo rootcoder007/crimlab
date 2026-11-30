@@ -8,7 +8,8 @@
 #' so that it widens where the data are sparse.
 #'
 #' @section Setting and estimator:
-#' Rows \eqn{i = 1, \dots, n} with predictors \eqn{x_i \in R^p} (one
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with predictors \eqn{x_i \in
+#' R^p}{x_i in R^p} (one
 #' column: a scatterplot smoother) and response \eqn{y_i}. For a point
 #' \eqn{z} let \eqn{d_i(z) = \lVert x_i - z \rVert}{d_i(z) = |x_i - z|}
 #' (Euclidean, on the scales given) and \eqn{d_{(k)}(z)}{d_(k)(z)} the
@@ -23,8 +24,9 @@
 #' max(1, floor(span n + 1/2))}.
 #'
 #' @section Degrees of freedom and GCV:
-#' The fit at the data is \eqn{\hat y = S y} with \eqn{S_{ij} =
-#' 1/|N_k(x_i)|}{S_ij = 1/|N_k(x_i)|} for \eqn{j \in N_k(x_i)}; each row
+#' The fit at the data is \eqn{\hat y = S y}{y_hat = S y} with \eqn{S_{ij} =
+#' 1/|N_k(x_i)|}{S_ij = 1/|N_k(x_i)|} for \eqn{j \in N_k(x_i)}{j in N_k(x_i)};
+#' each row
 #' is its own neighbour (distance 0), so the effective degrees of freedom
 #' (Hastie and Tibshirani 1990, sec. 3.5) are
 #' \deqn{df = \operatorname{tr} S = \sum_i \frac{1}{|N_k(x_i)|},}{df =
@@ -58,8 +60,9 @@
 #'   predictor) or a matrix with the columns of `x`.
 #' @param main,col,pal For `plot()`: title, colour of the smooth, palette.
 #' @param ... Not used.
-#' @return An object of class `knnsm`, a list: `fit`, \eqn{\hat f(x_i)};
-#'   `nn`, \eqn{|N_k(x_i)|}; `pred`, \eqn{\hat f} at `newx` (or `NULL`);
+#' @return An object of class `knnsm`, a list: `fit`, \eqn{\hat
+#'   f(x_i)}{f_hat(x_i)};
+#'   `nn`, \eqn{|N_k(x_i)|}; `pred`, \eqn{\hat f}{f_hat} at `newx` (or `NULL`);
 #'   `k`; `df`; `rss`; `gcv`; `x`, `y`. `print()` and `plot()` (one
 #'   predictor: the data and the smooth) return their argument invisibly.
 #' @references

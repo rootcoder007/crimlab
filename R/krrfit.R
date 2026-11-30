@@ -10,7 +10,8 @@
 #' allows any smooth surface; the linear kernel gives ridge regression.
 #'
 #' @section Model and estimator:
-#' Rows \eqn{i = 1, \dots, n}, predictors \eqn{x_i \in R^p}, response
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, predictors \eqn{x_i \in R^p}{x_i
+#' in R^p}, response
 #' \eqn{y_i}; kernel \eqn{k}: radial \eqn{k(u, v) = \exp(-\sigma \lVert u
 #' - v \rVert^2)}{k(u, v) = exp(-sigma |u - v|^2)}; ANOVA \eqn{k(u, v) =
 #' (\sum_{j=1}^p \exp(-\sigma (u_j - v_j)^2))^D}{k(u, v) = (sum_j
@@ -65,8 +66,9 @@
 #' @param ... Not used.
 #' @return An object of class `krrfit`, a list: `fit`, `pred` (at
 #'   `newx`, or `NULL`), `alpha`, `b`, `lambda`, `df`, `rss`, `sigma`
-#'   (\eqn{\sqrt{RSS/(n - df)}}), `gcv`, `grid` (the GCV grid, or `NULL`),
-#'   `kern`, `ksig` (the kernel's \eqn{\sigma}), `degree`, `x`, `y`.
+#'   (\eqn{\sqrt{RSS/(n - df)}}{sqrt(RSS/(n - df))}), `gcv`, `grid` (the GCV
+#'   grid, or `NULL`),
+#'   `kern`, `ksig` (the kernel's \eqn{\sigma}{sigma}), `degree`, `x`, `y`.
 #'   `predict()` returns \eqn{\hat f}{f} at `newx`; `print()` its
 #'   argument invisibly.
 #' @references

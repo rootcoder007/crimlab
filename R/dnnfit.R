@@ -35,7 +35,7 @@
 #' [1, a^{(l-1)}])}{a_l = s(W_l' [1, a_(l-1)])} for \eqn{l = 1, \dots,
 #' L}{l = 1, ..., L} (\eqn{\sigma}{s} the logistic function or
 #' \eqn{\max(0, u)}{max(0, u)}), and the output \eqn{\eta = W_{L+1}^\top
-#' [1, a^{(L)}]}{eta = W_(L+1)' [1, a_L]}: the forecast is \eqn{\eta}
+#' [1, a^{(L)}]}{eta = W_(L+1)' [1, a_L]}: the forecast is \eqn{\eta}{eta}
 #' (`"gaussian"`), \eqn{1/(1 + e^{-\eta})}{1 / (1 + exp(-eta))}
 #' (`"binomial"`), or the softmax of the \eqn{K} outputs (`"multinom"`).
 #' The weights \eqn{\theta}{theta} minimise

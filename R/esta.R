@@ -22,7 +22,7 @@
 #' \strong{Setting and notation.} For a proportion, \eqn{x} is the
 #' observed value of \eqn{X \sim \mathrm{Bin}(n, p)}{X ~ Bin(n, p)} with
 #' \eqn{n} fixed and \eqn{p} the estimand; for a count, of
-#' \eqn{X \sim \mathrm{Poisson}(\mu)}{X ~ Poisson(mu)} with \eqn{\mu}
+#' \eqn{X \sim \mathrm{Poisson}(\mu)}{X ~ Poisson(mu)} with \eqn{\mu}{mu}
 #' the estimand, and with an exposure \eqn{E} (`expo`) the rate
 #' \eqn{\lambda = \mu / E}{lambda = mu / E}, \eqn{E} fixed. The estimate
 #' `est` is \eqn{\hat p \cdot}{p_hat *} `per`, \eqn{x}, or
@@ -98,7 +98,7 @@
 #' proportional to the exposure; the exposure is known without error.
 #' With overdispersion (clustered events, a rate that varies over the
 #' exposure) every interval here is too narrow; a count in a period
-#' chosen because it was high is not a sample from \eqn{\mu} at all.
+#' chosen because it was high is not a sample from \eqn{\mu}{mu} at all.
 #'
 #' An interval describes the uncertainty of a count as a sample of a
 #' process; it says nothing about why the events happened.
@@ -953,7 +953,7 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #' \strong{Setting and notation.} Counts \eqn{y_i}, \eqn{i = 1, \dots,
 #' n}{i = 1, ..., n}, independent given the covariate row \eqn{x_i}
 #' (with a leading 1 for the intercept) and the exposure \eqn{E_i}
-#' (1 without `expo`), both fixed; \eqn{\beta} the log rate ratios,
+#' (1 without `expo`), both fixed; \eqn{\beta}{beta} the log rate ratios,
 #' \eqn{\alpha \ge 0}{alpha >= 0} the NB2 dispersion.
 #'
 #' The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}{mu_i = exp(x_i'beta) E_i},
@@ -1006,9 +1006,9 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #'
 #' \strong{Assumptions.} The log-linear mean is right, the counts are
 #' independent (no clustering; see [cntreg()] for it), and the variance
-#' is quadratic in the mean with one \eqn{\alpha} for all counts. Excess
+#' is quadratic in the mean with one \eqn{\alpha}{alpha} for all counts. Excess
 #' zeros beyond those of the negative binomial are not modelled. The
-#' standard errors of \eqn{\beta} are model-based, not robust.
+#' standard errors of \eqn{\beta}{beta} are model-based, not robust.
 #'
 #' Rate ratios describe associations in the data; a count regression is
 #' not by itself a causal model.

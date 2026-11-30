@@ -42,7 +42,7 @@
 #'   = n log(2 pi s2) + n + 2 sum log |r_t|,}
 #' maximised over the smoothing parameters, \eqn{\phi}{phi} and the
 #' starting level and trend; with \eqn{k} the number of those, plus
-#' \eqn{m - 1} for the seasonal starts and one for \eqn{\sigma^2},
+#' \eqn{m - 1} for the seasonal starts and one for \eqn{\sigma^2}{sigma^2},
 #' \eqn{AIC = -2\ell + 2k}{AIC = -2 loglik + 2 k},
 #' \eqn{AICc = AIC + 2k(k+1)/(n-k-1)}{AICc = AIC + 2 k (k + 1) / (n - k -
 #' 1)}, \eqn{BIC = -2\ell + k\log n}{BIC = -2 loglik + k log(n)}.

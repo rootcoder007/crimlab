@@ -24,12 +24,13 @@
 #'   s_{t-m};}
 #' multiplicative form: \eqn{\hat y_t = (\ell_{t-1} + b_{t-1}) s_{t-m}}{
 #' yhat_t = (l_{t-1} + b_{t-1}) s_{t-m}}, with \eqn{y_t / s_{t-m}} and
-#' \eqn{y_t / \ell_t} in place of the differences. Without a trend
+#' \eqn{y_t / \ell_t}{y_t / l_t} in place of the differences. Without a trend
 #' (`trend = FALSE`) \eqn{b \equiv 0}{b = 0}. Start values as
 #' [stats::HoltWinters()] takes them: the classical decomposition
 #' ([stats::decompose()]) of the first two periods gives the seasonal
 #' figure \eqn{s_1, \dots, s_m}{s_1..s_m} and a centred moving-average
-#' trend, whose least-squares line on \eqn{1, 2, \dots} gives \eqn{\ell_m}
+#' trend, whose least-squares line on \eqn{1, 2, \dots}{1, 2, ...} gives
+#' \eqn{\ell_m}{l_m}
 #' (intercept) and \eqn{b_m} (slope); the recursion runs from \eqn{t = m +
 #' 1}. The criterion is \eqn{\mathrm{SSE} = \sum_{t>m} (y_t - \hat
 #' y_t)^2}{SSE = sum_{t>m} (y_t - yhat_t)^2}.
@@ -103,7 +104,8 @@
 #' @return A list of class `hwfc`: `fc`, a data frame (`h`, `fit`, `lo`,
 #'   `hi`); `y`, the series; `fit` and `res`, the one-step forecasts and
 #'   errors for \eqn{t =
-#'   m + 1, \dots, n}; `coef` (`a`, `b`, then the seasonal values `s1` to
+#'   m + 1, \dots, n}{t = m + 1, ..., n}; `coef` (`a`, `b`, then the seasonal
+#'   values `s1` to
 #'   `sm`);
 #'   `par` (`alpha`, `beta`, `gamma`); `sse`; `sigma2`; `conv`; `type`,
 #'   `per`, `level`.

@@ -59,7 +59,7 @@
 #' @section Lagged SIPP:
 #' With `lag`, the periods are taken as one cycle of equal periods of
 #' length \eqn{L} (`plen`, in the unit of time of the rates) with the rate
-#' constant within each and repeating, and one service rate \eqn{\mu}.
+#' constant within each and repeating, and one service rate \eqn{\mu}{mu}.
 #' `"mean"` staffs period \eqn{i} at the arrival rate shifted later by one
 #' mean service time, averaged over the period,
 #' \deqn{\tilde\lambda_i = \frac{1}{L}\int_{s_i}^{s_i + L} \lambda(u -
@@ -80,7 +80,7 @@
 #' lam(u) du} (their equation 4.1 for exponential service), averaged over
 #' the period, \eqn{\tilde\lambda_i = \mu \bar m_i}{lam~_i = mu mbar_i}:
 #' with \eqn{m} entering period \eqn{i} at \eqn{m_0} and rate
-#' \eqn{\lambda_i}, \eqn{m(\tau) = \lambda_i/\mu + (m_0 -
+#' \eqn{\lambda_i}{lambda_i}, \eqn{m(\tau) = \lambda_i/\mu + (m_0 -
 #' \lambda_i/\mu)e^{-\mu\tau}}{m = lam_i / mu + (m0 - lam_i / mu)
 #' exp(-mu tau)}, so \eqn{\bar m_i = \lambda_i/\mu + (m_0 -
 #' \lambda_i/\mu)(1 - e^{-\mu L})/(\mu L)}{mbar_i = lam_i / mu + (m0 -

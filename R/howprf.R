@@ -25,7 +25,7 @@
 #' \deqn{\hat m_h = x_h / e_h, \qquad \hat s_h = x_h / \sum_g x_g, \qquad
 #'   \hat r_h = \hat m_h \Big/ \frac{\sum_g x_g}{\sum_g e_g}.}{m_h = x_h /
 #'   e_h, s_h = x_h / sum x, r_h = m_h / (sum x / sum e).}
-#' The interval of \eqn{\hat m_h} is Garwood's exact Poisson interval,
+#' The interval of \eqn{\hat m_h}{m_hat_h} is Garwood's exact Poisson interval,
 #' \eqn{[\tfrac{1}{2}\chi^2_{2x,\alpha/2}, \tfrac{1}{2}\chi^2_{2x+2,
 #' 1-\alpha/2}] / e_h}{[qchisq(a/2, 2x)/2, qchisq(1 - a/2, 2x + 2)/2] /
 #' e_h} (lower limit 0 when \eqn{x = 0}), computed as gamma quantiles; with
@@ -62,7 +62,7 @@
 #'   Monday 00:00 first: `how` (0 to 167), `day` (`"Mon"` to `"Sun"`),
 #'   `hour`, `n` (\eqn{x_h}), `expo` (\eqn{e_h}, hours observed), `mean`,
 #'   `lo`, `hi`, `share` and `ratio`; `tot` (events), `weeks` (\eqn{\sum
-#'   e_h / 168}), `from`, `to` (seconds), `miss`, `level`.
+#'   e_h / 168}{sum e_h / 168}), `from`, `to` (seconds), `miss`, `level`.
 #' @references
 #'   Garwood, F. (1936). Fiducial limits for the Poisson distribution.
 #'   *Biometrika*, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}

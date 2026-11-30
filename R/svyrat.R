@@ -96,7 +96,8 @@
 #' @section Assumptions:
 #' Both estimators are consistent but biased in small samples (the bias of
 #' the ratio estimator is of order \eqn{1/n}, Lohr eq. 4.6); the
-#' linearisation variance needs a sample large enough that \eqn{\hat t_x}
+#' linearisation variance needs a sample large enough that \eqn{\hat
+#' t_x}{t_hat_x}
 #' is close to \eqn{t_x} (Lohr suggests \eqn{CV(\bar x) \le 0.1}{CV(xbar)
 #' <= 0.1}). Neither needs a model to be true for consistency, but they
 #' gain precision only when \eqn{y} is nearly proportional to \eqn{x}

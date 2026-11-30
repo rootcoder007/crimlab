@@ -30,9 +30,10 @@
 #'   \frac{2}{\alpha}(y - u) 1\{y > u\},}{S = (u - l) + (2/a)(l - y) 1(y <
 #'   l) + (2/a)(y - u) 1(y > u),}
 #' a proper scoring rule (Gneiting and Raftery 2007), lower being better.
-#' For quantile forecasts \eqn{q_{t,\tau}} the pinball (check) loss is
+#' For quantile forecasts \eqn{q_{t,\tau}}{q_(t,tau)} the pinball (check) loss
+#' is
 #' the mean of \eqn{(y_t - q_{t,\tau})(\tau - 1\{y_t < q_{t,\tau}\})}{(y -
-#' q)(tau - 1(y < q))}, the loss whose expectation the \eqn{\tau} quantile
+#' q)(tau - 1(y < q))}, the loss whose expectation the \eqn{\tau}{tau} quantile
 #' minimises (Koenker and Bassett 1978).
 #'
 #' @section Assumptions and use:

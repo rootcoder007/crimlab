@@ -12,8 +12,9 @@
 #' selection consistent under conditions Zou gives.
 #'
 #' @section Estimator:
-#' Rows \eqn{i = 1, \dots, n}, predictors \eqn{x_i \in R^p} on their own
-#' scales (not standardised), response \eqn{y_i}. For each \eqn{\lambda}
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, predictors \eqn{x_i \in R^p}{x_i
+#' in R^p} on their own
+#' scales (not standardised), response \eqn{y_i}. For each \eqn{\lambda}{lambda}
 #' of a decreasing path,
 #' \deqn{(\hat a_0, \hat b) = \arg\min_{a_0, b} \frac{1}{2n} \sum_i (y_i -
 #'   a_0 - x_i' b)^2 + \lambda \sum_j w_j |b_j|,}{(a0, b) = argmin (1/2n)

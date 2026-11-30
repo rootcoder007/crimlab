@@ -12,10 +12,12 @@
 #'
 #' @section Notation and model:
 #' Units \eqn{i}, counts \eqn{y_i}, covariates \eqn{x_i} (intercept added),
-#' exposure \eqn{E_i}; components \eqn{k = 1, \dots, K} with
-#' \eqn{\mu_{ki} = E_i\exp(x_i^\top\beta_k)}, inverse dispersion
-#' \eqn{\theta_k} (\eqn{\alpha_k = 1/\theta_k}) and weights \eqn{w_k > 0},
-#' \eqn{\sum_k w_k = 1}. Lord et al. (2021, eq. 3.10-3.12):
+#' exposure \eqn{E_i}; components \eqn{k = 1, \dots, K}{k = 1, ..., K} with
+#' \eqn{\mu_{ki} = E_i\exp(x_i^\top\beta_k)}{mu_ki = E_i exp(x_i^(')beta_k)},
+#' inverse dispersion
+#' \eqn{\theta_k}{theta_k} (\eqn{\alpha_k = 1/\theta_k}{alpha_k = 1/theta_k})
+#' and weights \eqn{w_k > 0},
+#' \eqn{\sum_k w_k = 1}{sum_k w_k = 1}. Lord et al. (2021, eq. 3.10-3.12):
 #' \deqn{P(y_i) = \sum_{k=1}^K w_k\,\frac{\Gamma(y_i + \theta_k)}{
 #'   \Gamma(y_i + 1)\Gamma(\theta_k)}\Big(\frac{\mu_{ki}}{\mu_{ki} +
 #'   \theta_k}\Big)^{y_i}\Big(\frac{\theta_k}{\mu_{ki} +
@@ -29,28 +31,41 @@
 #'
 #' @section Estimator and variance:
 #' \eqn{\vartheta = (\beta_1, \dots, \beta_K, \log\theta_1, \dots,
-#' \log\theta_K, a_2, \dots, a_K)} maximises \eqn{\ell = \sum_i \log
-#' P(y_i)}. With posterior probabilities \eqn{\tau_{ik} = w_k
-#' f_k(y_i)/P(y_i)}, the score is \eqn{\sum_i\tau_{ik}x_i\theta_k(y_i -
-#' \mu_{ki})/(\theta_k + \mu_{ki})} for \eqn{\beta_k}, \eqn{\sum_i
-#' \tau_{ik}\,\partial\log f_k/\partial\log\theta_k} for
-#' \eqn{\log\theta_k} (the NB2 derivative given in [zicnt()]) and
-#' \eqn{\sum_i(\tau_{ik} - w_k)} for \eqn{a_k}. Covariance: the inverse of
+#' \log\theta_K, a_2, \dots, a_K)}{vartheta = (beta_1, ..., beta_K, logtheta_1,
+#' ..., logtheta_K, a_2, ..., a_K)} maximises \eqn{\ell = \sum_i \log
+#' P(y_i)}{l = sum_i log P(y_i)}. With posterior probabilities \eqn{\tau_{ik} =
+#' w_k
+#' f_k(y_i)/P(y_i)}{tau_ik = w_k f_k(y_i)/P(y_i)}, the score is
+#' \eqn{\sum_i\tau_{ik}x_i\theta_k(y_i -
+#' \mu_{ki})/(\theta_k + \mu_{ki})}{sum_itau_ikx_itheta_k(y_i - mu_ki)/(theta_k
+#' + mu_ki)} for \eqn{\beta_k}{beta_k}, \eqn{\sum_i
+#' \tau_{ik}\,\partial\log f_k/\partial\log\theta_k}{sum_i tau_ik d log f_k/d
+#' logtheta_k} for
+#' \eqn{\log\theta_k}{logtheta_k} (the NB2 derivative given in [zicnt()]) and
+#' \eqn{\sum_i(\tau_{ik} - w_k)}{sum_i(tau_ik - w_k)} for \eqn{a_k}.
+#' Covariance: the inverse of
 #' a central-difference Hessian of the score (steps \eqn{10^{-5}\max(1,
-#' |\vartheta_j|)}); standard errors of \eqn{w_k} by the delta method
-#' through the softmax, of \eqn{\theta_k} as \eqn{\theta_k\,
-#' \mathrm{se}(\log\theta_k)}; Wald intervals, for \eqn{\theta_k} on
+#' |\vartheta_j|)}{10^(-5)max(1, |vartheta_j|)}); standard errors of \eqn{w_k}
+#' by the delta method
+#' through the softmax, of \eqn{\theta_k}{theta_k} as \eqn{\theta_k\,
+#' \mathrm{se}(\log\theta_k)}{theta_k se(logtheta_k)}; Wald intervals, for
+#' \eqn{\theta_k}{theta_k} on
 #' the log scale and for \eqn{w_k} on the logit scale (\eqn{\mathrm{se} =
-#' \mathrm{se}(w_k)/(w_k(1 - w_k))}), transformed back. AIC
-#' \eqn{= -2\ell + 2q}, BIC \eqn{= -2\ell + q\log n}.
+#' \mathrm{se}(w_k)/(w_k(1 - w_k))}{se = se(w_k)/(w_k(1 - w_k))}), transformed
+#' back. AIC
+#' \eqn{= -2\ell + 2q}{= -2 l + 2q}, BIC \eqn{= -2\ell + q\log n}{= -2 l + q
+#' log n}.
 #'
 #' @section Algorithm:
 #' BFGS (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most
 #' `maxit` steps) from `nstart` starts, the best log-likelihood kept.
 #' Start 1: units ranked by \eqn{y_i/E_i} (ties in input order) and cut
-#' into \eqn{K} groups of equal size; \eqn{\beta_k}'s intercept the log of
-#' group \eqn{k}'s rate \eqn{\sum y/\sum E} (floored at 0.1), slopes 0,
-#' \eqn{\theta_k = 1}, equal weights. Starts 2 to `nstart`: the same
+#' into \eqn{K} groups of equal size; \eqn{\beta_k}{beta_k}'s intercept the log
+#' of
+#' group \eqn{k}'s rate \eqn{\sum y/\sum E}{sum y/sum E} (floored at 0.1),
+#' slopes 0,
+#' \eqn{\theta_k = 1}{theta_k = 1}, equal weights. Starts 2 to `nstart`: the
+#' same
 #' intercepts plus standard normal draws and weight logits \eqn{a_k} of
 #' half a standard normal draw, from R's generator after
 #' `set.seed(seed)` (the C++ mirror draws the same numbers with the
@@ -63,7 +78,8 @@
 #' by Gibbs sampling); EM would reach the same maxima. The C++ mirror
 #' uses the package BFGS: agreement to the optimiser's tolerance. `conv`
 #' is `FALSE` when the steps of the best start ran out \eqn{\theta_k <
-#' 10^{-100}} is outside the domain; large \eqn{\theta_k} are computed as
+#' 10^{-100}}{theta_k < 10^(-100)} is outside the domain; large
+#' \eqn{\theta_k}{theta_k} are computed as
 #' in [zicnt()].
 #'
 #' @section Assumptions:
@@ -71,8 +87,9 @@
 #' component identified (enough units in each). Components whose weight
 #' runs to 0 give huge standard errors or a refused information matrix;
 #' a fit with a \eqn{\theta_k > 10^6}{theta_k > 1e6} (the Poisson
-#' boundary, no overdispersion left in that component) is refused. Lord et al. (2021) note that
-#' a zero-inflated model is the special case with a component of mean 0.
+#' boundary, no overdispersion left in that component) is refused. Lord
+#' et al. (2021) note that a zero-inflated model is the special case with
+#' a component of mean 0.
 #'
 #' Errors: `y` not whole numbers from 0 or all 0; `x` not finite numeric
 #' columns, one row per count; `k` not a whole number from 2 to n / 5;
@@ -83,7 +100,7 @@
 #' @param x `NULL` (intercepts only) or the covariates: a numeric vector,
 #'   matrix or data frame, one row per count; an intercept is added.
 #' @param k The number of components \eqn{K}: a whole number from 2.
-#' @param expo `NULL` or positive exposures (offset \eqn{\log E_i}).
+#' @param expo `NULL` or positive exposures (offset \eqn{\log E_i}{log E_i}).
 #' @param nstart The number of starts: a whole number from 1 (the
 #'   quantile start alone) to 1000.
 #' @param seed The seed of the random starts: a whole number from 0 to
@@ -93,8 +110,8 @@
 #' @return A list of class `nbmix`: `coef` (`comp`, `term`, `est`, `se`,
 #'   `z`, `p`, `lo`, `hi`), `w` (`comp`, `est`, `se`, `lo`, `hi`),
 #'   `theta` (`comp`, `est`, `se`, `lo`, `hi`), `post` (an n by K matrix of
-#'   \eqn{\tau_{ik}}), `mean` and `var` (eq. 3.11-3.12 per unit), `cov`
-#'   (of \eqn{\vartheta}), `loglik`, `aic`, `bic`, `npar`, `n`, `k`,
+#'   \eqn{\tau_{ik}}{tau_ik}), `mean` and `var` (eq. 3.11-3.12 per unit), `cov`
+#'   (of \eqn{\vartheta}{vartheta}), `loglik`, `aic`, `bic`, `npar`, `n`, `k`,
 #'   `conv`, `iter`, `level`; `starts`, the maximised log-likelihood of
 #'   each start (`NA` for a start where the likelihood is not finite).
 #' @references

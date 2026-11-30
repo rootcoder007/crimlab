@@ -10,10 +10,11 @@
 #' court) is split in the same shares.
 #'
 #' @section Setting and definition:
-#' Rows \eqn{i = 1, \dots, n}, shares \eqn{f = (f_1, f_2, f_3)} scaled to
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, shares \eqn{f = (f_1, f_2, f_3)}
+#' scaled to
 #' sum to one, strata \eqn{h} with \eqn{m_h} rows (one stratum when
 #' `strata` is `NULL`). In stratum \eqn{h} the rows are put in a random
-#' order \eqn{\pi_h}; with \eqn{r(v) = \lfloor v + 1/2 \rfloor}{r(v) =
+#' order \eqn{\pi_h}{pi_h}; with \eqn{r(v) = \lfloor v + 1/2 \rfloor}{r(v) =
 #' floor(v + 1/2)},
 #' \deqn{c_1 = r(f_1 m_h), \quad c_2 = r((f_1 + f_2) m_h),}{c1 = r(f1
 #'   m_h), c2 = r((f1 + f2) m_h),}

@@ -14,13 +14,14 @@
 #' Series \eqn{y_1, \dots, y_n}{y_1..y_n}, period \eqn{m} (`per`). Origins
 #' \eqn{T = n_0, n_0 + s, n_0 + 2s, \dots < n}{T = n0, n0 + s, ... < n}
 #' (`n0`, `step`); from origin \eqn{T}, forecasts \eqn{\hat y_{T+k \mid
-#' T}}{yhat(T + k | T)} for \eqn{k = 1, \dots, \min(h, n - T)}, each from
+#' T}}{yhat(T + k | T)} for \eqn{k = 1, \dots, \min(h, n - T)}{k = 1, ...,
+#' min(h, n - T)}, each from
 #' \eqn{y_1, \dots, y_T}{y_1..y_T} only (Tashman 2000). The methods:
 #' \describe{
 #'   \item{`naive`}{\eqn{y_T}.}
 #'   \item{`snaive`}{\eqn{y_{T + k - m\lceil k/m \rceil}}{y_{T + k - m
 #'     ceiling(k / m)}}, the value one season back.}
-#'   \item{`smean`}{the mean of \eqn{y_t}, \eqn{t \le T}, at the same
+#'   \item{`smean`}{the mean of \eqn{y_t}, \eqn{t \le T}{t <= T}, at the same
 #'     position \eqn{t \equiv T + k \pmod m}{t = T + k mod m} of the season.}
 #'   \item{`drift`}{\eqn{y_T + k (y_T - y_1)/(T - 1)}.}
 #'   \item{`hw`}{[hwfc()], additive, parameters estimated afresh at each

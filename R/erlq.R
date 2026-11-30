@@ -43,12 +43,14 @@
 #'
 #' @section Erlang A:
 #' The number in system is a birth-death process with birth rate
-#' \eqn{\lambda} and death rate \eqn{\mu_k = \min(k, c)\mu + \max(k - c,
+#' \eqn{\lambda}{lambda} and death rate \eqn{\mu_k = \min(k, c)\mu + \max(k - c,
 #' 0)\theta}{mu_k = min(k, c) mu + max(k - c, 0) theta}; its stationary
 #' law is \eqn{\pi_k \propto \prod_{j=1}^{k} \lambda / \mu_j}{pi_k
 #' proportional to prod_{j<=k} lam / mu_j}, which exists for every load
-#' (\eqn{\theta > 0}). The terms are summed in logarithms from \eqn{k = 0}
-#' up to the first \eqn{k > c} with \eqn{\mu_k > \lambda} whose log term
+#' (\eqn{\theta > 0}{theta > 0}). The terms are summed in logarithms from
+#' \eqn{k = 0}
+#' up to the first \eqn{k > c} with \eqn{\mu_k > \lambda}{mu_k > lambda} whose
+#' log term
 #' lies 40 below the largest (a relative tail below \eqn{10^{-17}}). Then
 #' \eqn{P(\mathrm{wait}) = \sum_{k \ge c} \pi_k}{P(wait) = sum_{k >= c}
 #' pi_k}, \eqn{L_q = \sum_{k > c} (k - c)\pi_k}{Lq = sum (k - c) pi_k},
@@ -57,7 +59,8 @@
 #' lam} (the abandonment rate over the arrival rate). An arrival that finds
 #' \eqn{k = c + j} in the system (PASTA) moves to the head of the queue and
 #' into service after \eqn{j + 1} steps whose rates are \eqn{r_i = c\mu +
-#' i\theta}{r_i = c mu + i theta}, \eqn{i = j, \dots, 0}, while its own
+#' i\theta}{r_i = c mu + i theta}, \eqn{i = j, \dots, 0}{i = j, ..., 0}, while
+#' its own
 #' patience \eqn{\tau \sim \mathrm{Exp}(\theta)}{tau ~ Exp(theta)} runs;
 #' with \eqn{T} the sum of those steps, \eqn{P(T \le t, T < \tau) =
 #' E[e^{-\theta T} 1\{T \le t\}]}{P(T <= t, T < tau) = E[exp(-theta T)
@@ -93,7 +96,7 @@
 #' The Erlang C measures are those of the M/M/c model of the `queueing`
 #' package (`QueueingModel(NewInput.MMC(lambda, mu, c))`: `Wq`, `Lq` and
 #' its waiting-time distribution); with \eqn{\theta = \mu}{theta = mu} the
-#' Erlang A chain is that of the infinite-server queue, \eqn{\pi_k} the
+#' Erlang A chain is that of the infinite-server queue, \eqn{\pi_k}{pi_k} the
 #' Poisson law of mean \eqn{a}, which the tests use. The Police Allocation
 #' Manual's "probability of saturation" (Stenzel 1991, appendix D.3,
 #' equations D.3.2 and D.3.3) is this Erlang C probability of waiting with
@@ -122,7 +125,7 @@
 #'   waiting caller: positive numbers (Erlang A).
 #' @return A list of class `erlq`: `tab`, a data frame with a row per
 #'   period: `per` (the names of `lam`, or the period numbers), `lam`, `mu`,
-#'   `c`, `load` (\eqn{a}), `occ` (\eqn{\rho}), `pb` (Erlang B), `pw`
+#'   `c`, `load` (\eqn{a}), `occ` (\eqn{\rho}{rho}), `pb` (Erlang B), `pw`
 #'   (probability of waiting), `wq` (mean wait in queue), `lq` (mean queue
 #'   length), `sl` (share answered within `t`) and `pab` (share abandoning,
 #'   0 without `pat`); `t`, `pat` and `model` (`"C"` or `"A"`).

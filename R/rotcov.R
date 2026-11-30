@@ -85,7 +85,7 @@
 #' @return A list of class `rotcov`: `cov`, the officers on duty in each
 #'   of the \eqn{24H} hours; `hod`, a data frame by hour of day (`hour`,
 #'   `min`, `mean`, `max`); `how`, the mean cover by hour of week (168
-#'   values); `pat`; `days` (\eqn{H}); `wkh` (\eqn{\bar w}); `nsq`
+#'   values); `pat`; `days` (\eqn{H}); `wkh` (\eqn{\bar w}{wbar}); `nsq`
 #'   (\eqn{n}); with `need`, `short` and `surp` (staff-hours a week).
 #' @references
 #'   Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and Slipka,

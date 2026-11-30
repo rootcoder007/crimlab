@@ -9,7 +9,8 @@
 #' cross-validation. A smooth relative of the regression tree.
 #'
 #' @section Model:
-#' Rows \eqn{i = 1, \dots, n}, \eqn{x_i \in R^p}, \eqn{y_i}. A hinge is
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{x_i \in R^p}{x_i in R^p},
+#' \eqn{y_i}. A hinge is
 #' \eqn{h(x) = \max(0, s(x_v - t))}{h(x) = max(0, s (x_v - t))}, \eqn{s
 #' = \pm 1}{s = +1 or -1}; a term \eqn{B_m} is the intercept or a product
 #' of hinges in distinct variables (at most `degree` of them); the fit is
