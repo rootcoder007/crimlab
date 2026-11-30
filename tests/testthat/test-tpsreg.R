@@ -4,7 +4,7 @@
 tpsdense <- function(x, y, lam, z = NULL) {
   n <- nrow(x)
   eta <- function(r2) ifelse(r2 > 0, r2 * log(r2) / (16 * pi), 0)
-  E <- eta(as.matrix(stats::dist(x))^2)
+  E <- eta(unname(as.matrix(stats::dist(x)))^2)
   T <- cbind(1, x)
   M <- rbind(cbind(E + lam * diag(n), T), cbind(t(T), matrix(0, 3, 3)))
   s <- solve(M, c(y, 0, 0, 0))

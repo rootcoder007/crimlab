@@ -13,7 +13,7 @@ test_that("the dual solution meets its conditions", {
   expect_true(all(f$coef[abs(r) < 0.1 - 1e-6] == 0))
   out <- abs(r) > 0.1 + 1e-6
   expect_equal(f$coef[out], 2 * sign(r[out]), tolerance = 1e-8)
-  K <- exp(-0.5 * as.matrix(stats::dist(x))^2)
+  K <- exp(-0.5 * unname(as.matrix(stats::dist(x)))^2)
   expect_equal(f$fit, drop(K %*% f$coef) + f$b, tolerance = 1e-10)
   expect_equal(predict(f, x[1:3, ]), f$fit[1:3], tolerance = 1e-10)
 })

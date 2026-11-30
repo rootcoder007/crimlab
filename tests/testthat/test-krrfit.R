@@ -14,7 +14,7 @@ test_that("radial and ANOVA kernels against the dense solution", {
   set.seed(2)
   x <- cbind(rnorm(30), rnorm(30))
   y <- x[, 1] - 2 * x[, 2] + rnorm(30)
-  K <- exp(-0.5 * as.matrix(stats::dist(x))^2)
+  K <- exp(-0.5 * unname(as.matrix(stats::dist(x)))^2)
   f <- krrfit(x, y, "radial", sigma = 0.5, lambda = 2,
               newx = rbind(c(0, 0), c(1, -1)))
   d <- krrdense(K, y, 2)

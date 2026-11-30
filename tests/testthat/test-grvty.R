@@ -5,7 +5,7 @@
 gv_dat <- function() {
   xy <- cbind(c(0, 1, 2, 0, 3), c(0, 0, 1, 2, 2))
   list(o = c(40, 10, 25, 5, 20), d = c(20, 30, 20, 10, 40),
-       cst = as.matrix(dist(xy)) + 0.5)
+       cst = unname(as.matrix(dist(xy))) + 0.5)
 }
 
 test_that("grvty: origin and destination constraints in closed form", {

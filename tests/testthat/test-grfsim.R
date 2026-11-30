@@ -11,7 +11,7 @@ gf_dat <- function() {
 }
 
 gf_cov <- function(q, vg) {
-  h <- as.matrix(dist(q)) / vg$range
+  h <- unname(as.matrix(dist(q))) / vg$range
   k <- vg$psill * ifelse(h < 1, 1 - 1.5 * h + 0.5 * h^3, 0)
   k + diag(vg$nugget, nrow(q))
 }
@@ -41,7 +41,7 @@ test_that("grfsim: ordinary kriging weights sum to one", {
   s$vg$model <- "exponential"
   r <- grfsim(s$p, v = s$v, at = s$g, vgm = s$vg, nsim = 2, seed = 1)
   q <- rbind(s$p, s$g)
-  K <- s$vg$psill * exp(-as.matrix(dist(q)) / s$vg$range) +
+  K <- s$vg$psill * exp(-unname(as.matrix(dist(q))) / s$vg$range) +
     diag(s$vg$nugget, 15)
   A <- rbind(cbind(K[1:12, 1:12], 1), c(rep(1, 12), 0))
   B <- rbind(K[1:12, 13:15], 1)
