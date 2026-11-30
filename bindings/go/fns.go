@@ -16740,8 +16740,9 @@ func Lgtreg(args string) (string, error) { return Jrun("lgtreg", args) }
 // ('off', the first node of each tree and one past the last; 'var',
 // the column of each node from 0, -1 for a leaf; 'cut'; 'lft' and
 // 'rgt', the children from 0; 'val', the leaf values; 'p', the
-// columns), and the class 'rfor'. 'predict()' returns the forecasts
-// at the rows of 'newx', one number per row.
+// columns; and first 'fmt', 'ver' and 'kind', as 'rfprd()' documents
+// them), and the class 'rfor'. 'predict()' returns the forecasts at
+// the rows of 'newx', one number per row.
 //
 // Case weights:
 //
@@ -16798,6 +16799,8 @@ func Lgtreg(args string) (string, error) { return Jrun("lgtreg", args) }
 // m the rows of a bag, so the kept forest takes up to 'ntree' (2 m +
 // 1) times 28 bytes while it is grown. No out-of-bag quantity is
 // computed for new rows, and the training data are not kept.
+// 'rfprd()' forecasts from the kept forest in every language, and
+// 'frmdl()' writes it as JSON and reads it back.
 //
 // Defaults:
 //
@@ -16931,9 +16934,11 @@ func Rfor(args string) (string, error) { return Jrun("rfor", args) }
 // 'fold'); 'cp', the complexity of the subtree kept; 'pred', the
 // forecasts at 'newx' (classes: a factor); 'type', '"class"' or
 // '"reg"'; and 'mdl', the whole tree grown at 'cp', which 'predict()'
-// reads. 'predict()' returns the forecasts at the rows of 'newx' from
-// the subtree kept at its 'cp' (default: the one chosen); 'print()'
-// and 'plot()' show the subtree kept and return the object invisibly.
+// reads, in the portable form of 'lrprd()' (which forecasts from it
+// here and outside R; the form keeps the 'cp' chosen). 'predict()'
+// returns the forecasts at the rows of 'newx' from the subtree kept
+// at its 'cp' (default: the one chosen); 'print()' and 'plot()' show
+// the subtree kept and return the object invisibly.
 //
 // Notation:
 //
@@ -17185,9 +17190,11 @@ func Cartr(args string) (string, error) { return Jrun("cartr", args) }
 // and 'pvote', with 'newx' its forecasts (a factor) and vote shares;
 // 'lev', the classes; 'nbag', 'ntree', 'mtry' as used; 'xi', the
 // names and levels of the columns; and 'mdl', with 'keep = TRUE' the
-// forest. 'predict()' returns the forecasts of a kept forest at
-// 'newx'; 'print()' shows the out-of-bag table and 'plot()' the
-// histogram of the margins, both returning the object invisibly.
+// forest in the portable form of 'rfprd()' (which also forecasts from
+// it outside R; 'frmdl()' writes it as JSON). 'predict()' returns the
+// forecasts of a kept forest at 'newx'; 'print()' shows the
+// out-of-bag table and 'plot()' the histogram of the margins, both
+// returning the object invisibly.
 //
 // Notation and algorithm:
 //
@@ -17405,10 +17412,11 @@ func Rfcls(args string) (string, error) { return Jrun("rfcls", args) }
 // matrix of CV(m) (one column per setting), both 'NULL' without;
 // 'ntree', 'shr', 'nsplit', as used; 'fam', 'alpha'; 'lev', the two
 // classes ('NULL' otherwise); 'infl', the relative influence of each
-// column; 'xi', the names and levels of the columns; 'mdl', the
-// trees. 'predict()' returns the forecasts of the first 'ntree' trees
-// (default: all) at 'newx'; 'print()' and 'plot()' (the loss against
-// the number of trees) return the object invisibly.
+// column; 'xi', the names and levels of the columns; 'mdl', the trees
+// in the portable form of 'lrprd()' (which forecasts from it here and
+// outside R). 'predict()' returns the forecasts of the first 'ntree'
+// trees (default: all) at 'newx'; 'print()' and 'plot()' (the loss
+// against the number of trees) return the object invisibly.
 //
 // Notation and model:
 //
@@ -17608,6 +17616,7 @@ func Sgbst(args string) (string, error) { return Jrun("sgbst", args) }
 //
 //	    x: The predictors: a numeric matrix (or a data frame of
 //	       numeric columns), at least two rows, no missing values.
+//	       For 'print()', an 'svmfit' object.
 //
 //	    y: The class of each row, two classes: a factor (its levels
 //	       in order), or text, logical or numeric values (sorted).
@@ -17638,9 +17647,10 @@ func Sgbst(args string) (string, error) { return Jrun("sgbst", args) }
 // fitted: optimistic); 'pred', the forecasts at 'newx'; 'sv', the
 // rows of 'x' that are support vectors; 'coef', y_i a_i at them;
 // 'rho'; 'obj'; 'iter'; 'conv'; 'cost', 'gamma', 'cw', 'lev'; 'xi'
-// and 'mdl', what 'predict()' reads. 'predict()' returns the
-// forecasts or decision values at 'newx'; 'print()' returns the
-// object invisibly.
+// and 'mdl', what 'predict()' reads: the support vectors in the
+// portable form of 'lrprd()' (which forecasts from it here and
+// outside R). 'predict()' returns the forecasts or decision values at
+// 'newx'; 'print()' returns the object invisibly.
 //
 // Model and estimator:
 //
@@ -17769,9 +17779,10 @@ func Svmfit(args string) (string, error) { return Jrun("svmfit", args) }
 //
 // An object of class 'mlpfit', a list: 'fit', f(x_i); 'pred', f at
 // 'newx'; 'wts', the weights; 'value', E(theta^); 'iter'; 'conv';
-// 'size', 'fam', 'decay', 'lev' (the two classes or 'NULL') and 'xi'.
-// 'predict()' returns the forecasts at 'newx'; 'print()' returns the
-// object invisibly.
+// 'size', 'fam', 'decay', 'lev' (the two classes or 'NULL'), 'xi' and
+// 'mdl', the network in the portable form of 'lrprd()' (which
+// forecasts from it here and outside R). 'predict()' returns the
+// forecasts at 'newx'; 'print()' returns the object invisibly.
 //
 // Model:
 //
@@ -30908,7 +30919,11 @@ func Dstntst(args string) (string, error) { return Jrun("dstntst", args) }
 // Nelder-Mead simplex (at most 4000 evaluations, relative tolerance
 // 1e-12) and then BFGS (at most 500 iterations, relative tolerance
 // 1e-14, central-difference gradients), the algorithms of 'optim()',
-// in the compiled core.
+// in the compiled core. For counts whose variance is at most their
+// mean the negative binomial likelihood rises with the size without
+// bound (the Poisson limit), so the maximum likelihood size is
+// infinite and the size reported is a large finite number near the
+// upper end of the search, exp(15) (about 3.3e6).
 //
 // With 'fams = NULL' every family the data allow is fitted: for whole
 // numbers of 0 or more the count families; otherwise the positive
@@ -57105,7 +57120,9 @@ func Ratetc(args string) (string, error) { return Jrun("ratetc", args) }
 // 'pred', the action of each row; 'total', the score sum of the tree;
 // 'value', 'total' over the rows; 'base', the score sum of the best
 // single action; 'depth'; 'exact', 'FALSE' when some covariate was
-// cut at quantiles; 'names', the covariates.
+// cut at quantiles; 'names', the covariates; 'mdl', the tree in the
+// portable form of 'lrprd()' (which forecasts from it here and
+// outside R).
 //
 // 'predict()' returns the action of each row of 'newx'.
 //
@@ -57640,8 +57657,9 @@ func Cfrst(args string) (string, error) { return Jrun("cfrst", args) }
 // 'nest' (estimation rows), and for leaves 'est', 'se', 'lo', 'hi';
 // 'tau', the estimate of each row's leaf; 'leaf', the leaf of each
 // row; 'split', the training rows; 'crit', Q of the tree; 'names';
-// 'level'. 'predict()' gives the estimated effect of the leaf of each
-// row of 'newx'.
+// 'level'; 'mdl', the tree in the portable form of 'lrprd()' (which
+// forecasts from it here and outside R). 'predict()' gives the
+// estimated effect of the leaf of each row of 'newx'.
 //
 // Setting and estimand:
 //
@@ -64108,57 +64126,2634 @@ func Optbs(args string) (string, error) { return Jrun("optbs", args) }
 func Lrncmp(args string) (string, error) { return Jrun("lrncmp", args) }
 
 // Rfprd runs rfprd() of the R package (arguments: mdl newx type?; ? marks an optional one).
+//
+// Description:
+//
+// 'rfprd()' forecasts new rows from a forest kept by 'rfor()' or
+// 'rfcls()' with 'keep = TRUE': the result itself, its 'mdl', or that
+// model as JSON text or a JSON file. The command line, Python and the
+// other bindings have the same function on the same model (crimlab
+// rfprd), and the forecasts are the same to the last bit. 'frmdl()'
+// writes the model as JSON (to 'file', when given) and reads JSON
+// back into a result that 'predict()' takes.
+//
+// Arguments:
+//
+//	 mdl: A kept forest: an 'rfor()' or 'rfcls()' result fitted
+//	      with 'keep = TRUE', its 'mdl', or that model as JSON text
+//	      or the path of a JSON file.
+//
+//	newx: The rows to forecast: a numeric matrix with the columns
+//	      of 'x' (for a forest with categories, a data frame, as
+//	      'x' was).
+//
+//	type: For 'rfcls()': '"class"', '"vote"' (the vote shares, one
+//	      column per class) or '"clogit"' (the centred log shares).
+//
+// Value:
+//
+// 'rfprd()': a list with 'pred', the forecasts (one number per row;
+// for 'rfcls()' the classes, or a matrix of one row per row and one
+// column per class), and for 'rfcls()' 'lev', the classes. 'frmdl()'
+// writing: the JSON text (invisibly the file, with 'file'); reading:
+// a result of class 'rfor' or 'rfcls' holding 'mdl' (and for 'rfcls'
+// the classes and columns) for 'predict()'.
+//
+// Setting and notation:
+//
+// A kept forest is B trees over p columns. Node k (from 0, over the
+// whole forest) is a split on column j_k >= 0 or a leaf (j_k = -1). A
+// numeric split sends a row x to its left child when x_(j_k) <= c_k;
+// a split of 'rfcls()' on a column of L categories sends category l
+// (from 0; -1 for one the forest did not see) left when 'cs[cat_k + l
+// + 1]' is 1. For 'rfor()' the forecast is the mean of the leaf
+// values reached,
+//
+//	f(x) = (1 / B) sum_(b = 1..B) v_(l_b(x)),
+//
+// (summed in tree order and then divided by B, as 'predict()' does).
+// For 'rfcls()' the vote share of class c is
+//
+//	s_c(x) = (1 / B) sum_(b = 1..B) 1(kappa_(l_b(x)) = c),
+//
+// kappa the class of a leaf; 'type = "class"' gives the class of the
+// largest share (the first of tied ones), 'type = "clogit"' the
+// centred log shares log(max(s_c, eps)) - (1 / K) sum_c'
+// log(max(s_c', eps)), eps the machine epsilon and the mean computed
+// as 'rowMeans()' computes it.
+//
+// The portable form (format "crimlab forest", version 1):
+//
+// One JSON object (in R a list) with the fields, in this order:
+// 'fmt', the text "crimlab forest"; 'ver', 1; 'kind', "rfor" or
+// "rfcls"; 'p', the number of columns; for "rfcls" also 'lev' (the
+// class labels, in the order of 'vote'), 'nm' (the column names),
+// 'ncat' (the categories of each column, 0 for a numeric one) and
+// 'xlev' (the labels of those categories, an empty array for a
+// numeric column); then the trees: 'off' (B + 1 whole numbers, tree b
+// at nodes 'off[b]' to 'off[b + 1] - 1'), 'var' (j_k), 'cut' (c_k, 0
+// at a leaf) and, for "rfor", 'lft' and 'rgt' (the children, -1 at a
+// leaf) and 'val' (the leaf values); for "rfcls", 'cat' (-1 for a
+// numeric split, else the start of the split's block in 'cs'), 'cs'
+// (0 or 1), 'rgt' (the right child; the left one is the next node)
+// and 'lc' (the class of a leaf, from 0). A one-value vector may be
+// written as that value. Doubles are written with 17 significant
+// digits (R) or the shortest digits that read back the same (the
+// command line), so the model reads back exactly. Every index is
+// checked when a model is read: each child lies after its node and
+// inside its tree, so a walk ends; a model that fails a check is
+// refused, not walked. A later version of the form is refused with
+// its number.
+//
+// What it does not do:
+//
+// Nothing is refitted: the forest forecasts only from its trees; the
+// training rows, out-of-bag quantities and importances are not in the
+// model. The command line fits 'rfcls()' on numeric columns only, but
+// forecasts from a model with categories that R wrote ('newx' as an
+// object of columns, text in the columns of categories).
+//
+// References:
+//
+// Breiman, L. (2001). Random forests. _Machine Learning_, 45(1),
+// 5-32. <https://doi.org/10.1023/A:1010933404324>
+//
+// See Also:
+//
+// 'rfor()', 'rfcls()'.
 func Rfprd(args string) (string, error) { return Jrun("rfprd", args) }
 
 // Lrprd runs lrprd() of the R package (arguments: mdl newx type?; ? marks an optional one).
+//
+// Description:
+//
+// 'lrprd()' forecasts new rows from the model a learner keeps: the
+// 'mdl' of a 'cartr()', 'sgbst()', 'svmfit()', 'mlpfit()', 'poltr()'
+// or 'ctrhon()' result (or the result itself), or that model as JSON
+// text or a JSON file. The command line, Python and the other
+// bindings have the same function on the same model (crimlab lrprd),
+// and the forecasts are those of 'predict()' on the fitted object, to
+// the last bit. A kept forest of 'rfor()' or 'rfcls()' is passed on
+// to 'rfprd()'. 'lrmdl()' writes the model as JSON (to 'file', when
+// given) and reads JSON back into a result that 'predict()' and
+// 'lrprd()' take.
+//
+// Arguments:
+//
+//	 mdl: A kept model: a result of one of the learners above, its
+//	      'mdl', or that model as JSON text or the path of a JSON
+//	      file (or a kept forest, for 'rfprd()').
+//
+//	newx: The rows to forecast: a numeric matrix with the columns
+//	      of 'x' (for a model with categories, a data frame, as 'x'
+//	      was).
+//
+//	type: 'NULL' (the learner's default) or the 'type' of the
+//	      learner's 'predict()' method: for 'cartr()' '"class"',
+//	      '"prob"' or '"node"'; for 'sgbst()' '"response"',
+//	      '"link"' or '"class"'; for 'svmfit()' '"class"' or
+//	      '"dec"'; for 'mlpfit()' '"response"' or '"class"'; none
+//	      for 'poltr()' and 'ctrhon()'; for a forest as in
+//	      'rfprd()'.
+//
+// Value:
+//
+// 'lrprd()': a list with 'pred', the forecasts (one value per row, or
+// for 'type = "prob"' a matrix with one column per class), and for a
+// model with classes 'lev', the classes. 'lrmdl()' writing: the JSON
+// text (invisibly the file, with 'file'); reading: a result of the
+// learner's class holding 'mdl' and what its 'predict()' method
+// reads.
+//
+// Setting and notation:
+//
+// The model of a learner fitted to n rows of p predictors x = (x_1,
+// ..., x_p) is a function f^ of a new row alone; nothing of the
+// training rows other than what f^ needs is kept. The six forms, with
+// the quantities of the learners' help pages:
+//
+//   - 'cartr()': a binary tree, node k (from 0, depth-first,
+//     the left child of a split at k + 1) a split on column j_k
+//     (j_k = -1: a leaf) with cut point c_k, or for a column of
+//     L categories the set of levels sent left (the entry
+//     'cs[cat_k + l + 1]' is 1 for level l from 0, and l = -1
+//     for a level the tree did not see). A row stops at the
+//     first node t on its path that is a leaf or whose
+//     complexity is g(t) / R(root) <= cp ('cmpl'), so the
+//     subtree pruned at the 'cp' chosen by the fit is walked.
+//     The forecast is ybar_t ('yval'), for classes the class of
+//     largest loss-weighted share; 'type = "prob"' gives p(k |
+//     t) ('prob'), 'type = "node"' the node number ('id').
+//
+//   - 'sgbst()': F_M(x) = F_0 + sum_(m = 1..M) nu h_m(x), the
+//     shrinkage nu already in the leaf values 'val' of the M =
+//     'ntree' trees (laid out as in 'rfprd()', 'lft' and 'rgt'
+//     explicit); the response is F, plogis(F) (binomial),
+//     exp(F) (poisson) or plogis(2 F) (adaboost); 'type =
+//     "link"' gives F, 'type = "class"' the second class where
+//     F > 0.
+//
+//   - 'svmfit()': f(x) = sum_s beta_s K(x_s, x) - rho with K(u,
+//     v) = exp(-gamma |u - v|^2), over the support vectors x_s
+//     (rows of 'x') and beta_s = y_s alpha_s ('coef'); the
+//     class is the second where f(x) > 0; 'type = "dec"' gives
+//     f(x).
+//
+//   - 'mlpfit()': one hidden layer of H = 'size' logistic
+//     units, the weights 'wts' in the order of 'mlpfit()”s
+//     help (H (p + 2) + 1 values); the output is linear
+//     (gaussian) or logistic (binomial, the second class where
+//     it exceeds 0.5 with 'type = "class"').
+//
+//   - 'poltr()', 'ctrhon()': a tree, node k (from 0) sending a
+//     row left when x_(j_k) <= c_k, its children 'lft' and
+//     'rgt' (-1 at a leaf); the forecast is the action of the
+//     leaf ('act', from 1) or its estimated effect ('est', 'NA'
+//     for a leaf without estimation rows).
+//
+// The forecasts are computed by the kernels 'predict()' calls, on the
+// same numbers, so they agree to the last bit with 'predict()' on the
+// fitted object, in R and in every other language.
+//
+// The portable form (format "crimlab model", version 1):
+//
+// One JSON object (in R a list, the 'mdl' of the result), with the
+// fields in this order: 'fmt', the text "crimlab model"; 'ver', 1;
+// 'kind', the learner; 'p', the number of columns; 'nm', their names;
+// then by kind
+//
+// cartr
+//
+//	'ncat' (the categories of each column, 0 for a numeric
+//	one), 'xlev' (their labels), 'lev' (the classes; empty
+//	for a regression tree), 'cp', and per node 'id', 'var'
+//	(j_k), 'cut', 'cat' (-1 or the start of the node's block
+//	in 'cs'), 'cs', 'rgt' (the right child, -1 at a leaf),
+//	'cmpl', 'yval' (the class from 0, or the mean), 'n',
+//	'wt', 'risk', 'gain' and, for classes, 'prob' (a matrix,
+//	a row per node and a column per class).
+//
+// sgbst
+//
+//	'ncat', 'xlev', 'fam', 'lev' (the two classes of
+//	"binomial" and "adaboost", else empty), 'f0', 'ntree',
+//	then 'off' (M + 1 offsets), 'var', 'cut', 'cat', 'cs',
+//	'lft', 'rgt', 'val'.
+//
+// svmfit
+//
+//	'lev', 'gamma', 'rho', 'coef', 'x' (the support vectors,
+//	a matrix of one row each).
+//
+// mlpfit
+//
+//	'fam', 'size', 'lev' (two classes for "binomial", else
+//	empty), 'wts'.
+//
+// poltr, ctrhon
+//
+//	per node 'var', 'cut' (0 at a leaf), 'lft', 'rgt', and
+//	'act' (0 at a split) or 'est' (0 at a split).
+//
+// A matrix is an array of its rows; a one-value vector may be written
+// as that value; 'NA' is 'null'. Doubles are written with 17
+// significant digits (R) or the shortest digits that read back the
+// same (the command line), so a model reads back exactly. Every field
+// is checked when a model is read, in the same words in R and on the
+// command line: types, lengths and ranges; each child lies after its
+// node and inside the tree (so a walk ends); a category block lies
+// inside 'cs'; every leaf has a class, an action or a value as its
+// kind needs. A model that fails a check is refused, not walked; a
+// later version of the form is refused with its number.
+//
+// What it does not do:
+//
+// Nothing is refitted and nothing about the training rows is kept
+// beyond what the forecasts need: 'sgbst()”s cross-validation table,
+// the support vector machine's dual objective, the honest tree's
+// standard errors and the policy tree's score totals are not in the
+// model. A 'cartr()' model forecasts from the subtree at its 'cp'
+// only (refit or use 'predict()' with cp = for another), an 'sgbst()'
+// model from all its trees. The command line fits 'cartr()' and
+// 'sgbst()' on numeric columns only, but forecasts from a model with
+// categories that R wrote ('newx' as an object of columns, text in
+// the columns of categories).
+//
+// References:
+//
+// Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J.
+// (1984). _Classification and Regression Trees_. Wadsworth, Belmont,
+// CA.
+//
+// Friedman, J. H. (2001). Greedy function approximation: a gradient
+// boosting machine. _The Annals of Statistics_, 29(5), 1189-1232.
+// <https://doi.org/10.1214/aos/1013203451>
+//
+// See Also:
+//
+// 'cartr()', 'sgbst()', 'svmfit()', 'mlpfit()', 'poltr()',
+// 'ctrhon()', 'rfprd()' for forests.
 func Lrprd(args string) (string, error) { return Jrun("lrprd", args) }
 
 // Ckanres runs ckanres() of the R package (arguments: portal id resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	portal: The address of a CKAN portal, such as
+//	        '"https://data.ontario.ca"'.
+//
+//	    id: A dataset's identifier on its portal: a CKAN package name
+//	        or id, a Socrata four-by-four ('"ijzp-q8t2"').
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Ckanres(args string) (string, error) { return Jrun("ckanres", args) }
 
 // Ckanls runs ckanls() of the R package (arguments: portal q rows? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	portal: The address of a CKAN portal, such as
+//	        '"https://data.ontario.ca"'.
+//
+//	     q: Search words, one string.
+//
+//	  rows: The most datasets 'ckanls()' returns, a whole number from
+//	        1 to 1000 (default 50).
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Ckanls(args string) (string, error) { return Jrun("ckanls", args) }
 
 // Socres runs socres() of the R package (arguments: domain id resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	    id: A dataset's identifier on its portal: a CKAN package name
+//	        or id, a Socrata four-by-four ('"ijzp-q8t2"').
+//
+//	domain: The host of a Socrata portal, such as
+//	        '"data.cityofchicago.org"'.
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Socres(args string) (string, error) { return Jrun("socres", args) }
 
 // Arcres runs arcres() of the R package (arguments: layer resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	layer: The address of an ArcGIS feature layer, ending in its
+//	       number ('.../FeatureServer/0').
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Arcres(args string) (string, error) { return Jrun("arcres", args) }
 
 // Scres runs scres() of the R package (arguments: pid lang? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	 pid: The number of a Statistics Canada table: eight digits,
+//	      with or without the hyphens of '"35-10-0177-01"' (the
+//	      last two digits, the view, are not part of it).
+//
+//	lang: '"en"' (the default) or '"fr"': the language of the file.
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Scres(args string) (string, error) { return Jrun("scres", args) }
 
 // Srcls runs srcls() of the R package (no arguments; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Srcls(args string) (string, error) { return Jrun("srcls", args) }
 
 // Srcurl runs srcurl() of the R package (arguments: key resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	key: A source's key, as 'srcls()' lists it.
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Srcurl(args string) (string, error) { return Jrun("srcurl", args) }
 
 // Srcget runs srcget() of the R package (arguments: url dest over? wait? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Police services, courts and corrections ministries publish through
+// a few kinds of portal. These functions ask a portal where a
+// dataset's files are now, and download one. 'ckanres()' lists the
+// files of a CKAN dataset and 'ckanls()' searches a CKAN portal;
+// 'socres()' describes a Socrata dataset and gives the address of its
+// CSV export; 'arcres()' describes an ArcGIS feature layer and gives
+// the address of a query for its rows; 'srcget()' downloads an
+// address to a file and returns its size and SHA-256, to be recorded
+// with the analysis; 'scres()' gives the address of a Statistics
+// Canada table. 'srcls()' lists sources the package knows by a short
+// key (see Details), and 'srcurl()' resolves one of them.
+//
+// Arguments:
+//
+//	 url: The address to download.
+//
+//	dest: The file to write.
+//
+//	over: 'TRUE' replaces 'dest' when it exists; 'FALSE' (default)
+//	      refuses.
+//
+//	wait: The seconds to wait for the file, one positive number
+//	      (default 600; 'getOption("timeout")' when that is
+//	      longer).
+//
+// Details:
+//
+// Nothing is cached and nothing about a dataset is fixed in the
+// package: a file the publisher has replaced is the one found. The
+// files are the publisher's, under the licence the publisher states
+// on its portal ('ckanls()' gives it for a CKAN dataset); read it
+// before redistributing a file. As stated by the publishers in
+// November 2026: the City of Toronto's datasets are under the Open
+// Government Licence - Toronto, Ontario's under the Open Government
+// Licence - Ontario, Montreal's under Creative Commons Attribution
+// 4.0, Statistics Canada's under the Statistics Canada Open Licence,
+// the United Kingdom's police data under the Open Government Licence
+// v3.0 and the Los Angeles crime data under the Creative Commons CC0
+// 1.0 public domain dedication; the Chicago data refer to the City of
+// Chicago's terms of use, and the New York City datasets name no
+// licence in their metadata (see the portal's terms). A licence can
+// change: the portal's statement is the one that applies.
+//
+// The sources of 'srcls()'. In Canada: the Toronto Police Service's
+// public safety data (ArcGIS layers: major crime indicators,
+// homicides, shootings, neighbourhood crime rates, race-based data on
+// use of force and on arrests and strip searches, Mental Health Act
+// apprehensions), the City of Toronto's police annual statistical
+// report and Montreal's criminal acts (CKAN), Ontario's data on
+// people in custody (the Jahn settlement data), on use of force in
+// correctional institutions and on people under correctional
+// supervision (CKAN), Statistics Canada's tables of police-reported
+// crime, the crime severity index, homicide, hate crime, adult
+// criminal courts and correctional services, the director's reports
+// of Ontario's Special Investigations Unit (one page each:
+// 'ovrget()') and the Vancouver Police Department's crime data, which
+// is behind a form that accepts its terms. In the United States: the
+// police departments of New York City, Chicago and Los Angeles
+// (Socrata), the Crime Data Explorer of the Federal Bureau of
+// Investigation and the National Crime Victimization Survey (pages).
+// Elsewhere: the latest archive of the United Kingdom's street-level
+// crime, outcomes and stop and search (over a gigabyte), Eurostat's
+// police-recorded offences, and the open datasets of the New South
+// Wales Bureau of Crime Statistics and Research (a page). The last
+// rows are portals to search with 'ckanls()': Canada, Ontario,
+// Toronto, Montreal, the United Kingdom and Australia. A source with
+// no file of its own (a page, a portal) resolves to its address.
+//
+// An ArcGIS layer returns at most 'max' rows to one query (the
+// layer's own limit, 1000 or 2000 as a rule): 'arcres()' reports that
+// limit and the layer's row count, and a larger layer is read in
+// pages by adding &resultOffset= to the address.
+//
+// Errors: a 'portal', 'domain', 'layer' or 'url' that is not one
+// http:// or https:// address (a 'domain' may be a bare host name);
+// an 'id', 'q' or 'key' that is not one non-empty string; a 'pid'
+// that is not a table number; a portal that cannot be reached, does
+// not answer in time or answers with an error; an answer that is not
+// what that kind of portal sends; a dataset the portal does not have;
+// a 'dest' that is not one file path, or that exists without 'over =
+// TRUE'; a 'key' 'srcls()' does not list.
+//
+// Value:
+//
+// 'ckanres()' a data frame with a row per file: 'name', 'format',
+// 'url' and 'modified' (character, as the portal writes them;
+// 'modified' is the last-modified time, else the creation time, as
+// text) and 'bytes' (numeric; 'NA' where the portal does not say).
+// 'ckanls()' a data frame with a row per dataset: 'id' and 'title'
+// (character), 'files' (integer, their number) and 'licence'
+// (character, the portal's licence title). 'socres()' and 'arcres()'
+// a list: 'name' (character), 'url' (the CSV export, or the GeoJSON
+// query of every row and field), 'columns' (character, their names),
+// 'updated' (a 'POSIXct', or 'NA'), and for a layer 'rows' and 'max'
+// (numeric: the row count and the most rows one query returns).
+// 'srcget()', invisibly, a list: 'path' (character), 'bytes'
+// (numeric, file size), 'sha256' (character, 64 hexadecimal digits)
+// and 'url'. 'scres()' the address of the table's zipped CSV file
+// (one string). 'srcls()' a data frame: 'key', 'publisher', 'what',
+// 'kind' ('"ckan"', '"socrata"', '"arcgis"', '"statcan"', '"url"' or
+// '"page"'), 'portal' and 'id'. 'srcurl()' one address: for a CKAN
+// dataset the first CSV file's (else the first file's), for a page or
+// a portal its own.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ckanres ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// Requests:
+//
+// Each call makes these HTTP GET requests and nothing else (no key,
+// no cookie, no cache): 'ckanres()'
+// <portal>/api/3/action/package_show?id=; 'ckanls()'
+// <portal>/api/3/action/package_search?q=&rows=; 'socres()'
+// https://<domain>/api/views/<id>.json; 'arcres()' <layer>?f=json and
+// <layer>/query?where=1=1&returnCountOnly=true&f=json; 'scres()'
+// https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/
+// <pid>/<lang>; 'srcurl()' the request of its source's kind (none for
+// a page or a portal); 'srcget()' 'url' itself, written to
+// 'dest.part' and renamed to 'dest' only when complete. A metadata
+// request waits at most 60 seconds. When a portal is unreachable,
+// slow or answers with an error or with something that is not its
+// JSON, the call stops with an error naming the host; nothing is
+// returned and no file is left at 'dest'. 'srcls()' makes no request.
+//
+// Large files and poor connections:
+//
+// 'srcget()' tries a failed request again and fetches a large file in
+// chunks that a later call continues; see this section of 'odtab()'.
+//
+// References:
+//
+// Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
+// et al. (2016). The FAIR Guiding Principles for scientific data
+// management and stewardship. _Scientific Data_, 3, 160018.
+// <https://doi.org/10.1038/sdata.2016.18>
+//
+// CKAN Association. _CKAN API guide_.
+// <https://docs.ckan.org/en/latest/api/>
+//
+// Tyler Technologies. _Socrata Open Data API: API endpoints_.
+// <https://dev.socrata.com/docs/endpoints>
+//
+// Esri. _ArcGIS REST APIs_. <https://developers.arcgis.com/rest/>
+//
+// Statistics Canada. _Web Data Service (WDS) user guide_.
+// <https://www.statcan.gc.ca/en/developers/wds/user-guide>
+//
+// Eurostat. _Web services: access to the data by API (SDMX 2.1)_.
+// <https://ec.europa.eu/eurostat/web/main/data/web-services>
+//
+// See Also:
+//
+// 'odtab()' for the tables the project's service mirrors and checks;
+// 'ovrget()' for one oversight report.
 func Srcget(args string) (string, error) { return Jrun("srcget", args) }
 
 // Ovrget runs ovrget() of the R package (arguments: drid dest lang? over? wait? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Downloads a director's report of Ontario's Special Investigations
+// Unit by its report number, as the page the Unit serves, to a file.
+// 'ovrtxt()' then gives its text and 'ovrpar()' codes it into fields.
+//
+// Arguments:
+//
+//	drid: The report number: one positive whole number.
+//
+//	dest: The file to write.
+//
+//	lang: '"en"' (the default) or '"fr"'.
+//
+//	over: 'TRUE' replaces 'dest' when it exists; 'FALSE' (default)
+//	      refuses.
+//
+//	wait: The seconds to wait for the page, one positive number
+//	      (default 120).
+//
+// Details:
+//
+// The report number is the 'drid' in the address of a report's page.
+// The Unit publishes each report in English and in French. The
+// request is one GET of
+// https://www.siu.on.ca/<lang>/directors_report_details.php?drid=
+// <drid>, through 'srcget()'; the page is saved as served, and
+// nothing checks that it holds a report (a number with no report
+// gives whatever page the Unit serves for it). The page is the
+// Unit's: its use is governed by the terms stated on the Unit's site;
+// the package holds no report. When the site cannot be reached, the
+// call stops with the error of 'srcget()' and leaves no file at
+// 'dest'.
+//
+// Errors: 'drid' not one positive whole number; 'lang' not '"en"' or
+// '"fr"'; those of 'srcget()'.
+//
+// Value:
+//
+// As 'srcget()': invisibly, a list of 'path', 'bytes', 'sha256' and
+// 'url'.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab ovrget ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own, verifies certificates and host
+// names, follows redirects only to the same host and never from https
+// to http, and keeps nothing but what R keeps. noqtis speaks TLS 1.3
+// only: until it speaks TLS 1.2 its transport cannot reach the hosts
+// that offer nothing newer (Statistics Canada's www150.statcan.gc.ca
+// and the Socrata portals of New York City, Chicago and Los Angeles,
+// as of November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
+//
+// References:
+//
+// Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5
+// (Ontario).
+//
+// Special Investigations Unit. _Director's reports_.
+// <https://www.siu.on.ca/en/directors_reports.php>
+//
+// See Also:
+//
+// 'ovrtxt()', 'ovrpar()'; 'srcls()' for other sources.
 func Ovrget(args string) (string, error) { return Jrun("ovrget", args) }
 
 // Odls runs odls() of the R package (arguments: base? resp?; ? marks an optional one).
+//
+// Description:
+//
+// 'odls()' lists the tables of the project's open data service and
+// 'odtab()' loads one by its key, as the service serves it at the
+// time of the call. Everything about a table (its address, rows,
+// columns and SHA-256) is read from the service's manifest at run
+// time, so a table that its publisher has replaced is loaded as it is
+// now, with no new release of crimlab.
+//
+// Arguments:
+//
+//	base: The address of the service, or of a mirror of it (a
+//	      folder holding 'manifest.json' and <db>/<table>.csv.gz,
+//	      which may be a file:// address). The default is
+//	      'getOption("crimlab.data")', or the project's service
+//	      when that is not set.
+//
+// Details:
+//
+// A downloaded file is used only when its SHA-256 is the one the
+// manifest lists. When it is not, the manifest is read once more (the
+// table may have been replaced between the two requests) and, if the
+// file still does not match, it is deleted and 'odtab()' stops. A
+// table the manifest lists without a SHA-256 cannot be checked and is
+// not loaded.
+//
+// Tables are kept in tools::R_user_dir("crimlab", "cache"). A kept
+// file is used again only while its SHA-256 is the one the manifest
+// lists now; otherwise, or with 'refresh = TRUE', the table is
+// downloaded again.
+//
+// The file is read as CSV (RFC 4180): fields separated by commas, a
+// field in double quotes may hold commas, line breaks and doubled
+// quotes, lines end in LF or CRLF, a byte order mark is skipped. A
+// blank line is a row of a table of one column (its value missing),
+// and is skipped in a wider table, as 'read.csv()' skips it. Bytes
+// that are not valid UTF-8 are kept as text, each written <xx> (its
+// value in hexadecimal), so no value is lost and none is in an
+// invalid encoding.
+//
+// The columns are those of the file, named as served (an empty or a
+// repeated name too). 'cols' picks some of them, matched without
+// regard to case or underscores ('"case_id"' finds '"CaseID"'), so
+// that a publisher's respelling of a name does not break a call; an
+// exact name is preferred.
+//
+// The values are those the file holds. Every column is read as text;
+// an empty field and the text 'NA' are missing values. A column
+// becomes numbers only when every value in it is a plain decimal
+// number that a number holds exactly as written: digits with at most
+// a leading minus, a decimal point and an exponent, no leading zero,
+// at most 15 significant digits, and not so large or so small that a
+// number cannot hold it ('"1e400"', '"1e-400"' and '"1e-320"' stay
+// text). So identifiers such as '"007"' (not the same as '"7"'), long
+// identifiers, dates and codes such as '"F"' stay text, and no column
+// becomes logical. A column of whole numbers within R's integer range
+// is integer, any other numeric column double.
+//
+// Errors: a key the manifest does not list; a table listed without a
+// SHA-256; a file that does not match it; a line with more or fewer
+// fields than the header, a quote inside a field that is not in
+// quotes, a quoted field never closed, text after a closing quote or
+// a NUL byte (each naming the line); a table whose number of rows is
+// not the one the manifest lists; a column the table does not have,
+// or a name that matches more than one; a service that cannot be
+// reached, answers with an error or does not answer in time (60
+// seconds for the manifest, 600 for a table, or
+// 'getOption("timeout")' if longer).
+//
+// Value:
+//
+// 'odls()' a data frame with a row per table: 'key' (character),
+// 'rows' (numeric, as the manifest lists it), 'bytes' (numeric, of
+// the gzip file; 'NA' where the manifest does not say), 'sha256'
+// (character, 64 lower-case hexadecimal digits; 'NA' for a table that
+// cannot be checked) and 'columns', a list of character vectors of
+// the column names. 'odtab()' the table as a data frame, its columns
+// character, integer or double as described above, in the file's
+// order (or in the order of 'cols').
+//
+// Other languages:
+//
+// The function is in the command line (crimlab odtab ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own, verifies certificates and host
+// names, follows redirects only to the same host and never from https
+// to http, and keeps nothing but what R keeps. noqtis speaks TLS 1.3
+// only: until it speaks TLS 1.2 its transport cannot reach the hosts
+// that offer nothing newer (Statistics Canada's www150.statcan.gc.ca
+// and the Socrata portals of New York City, Chicago and Los Angeles,
+// as of November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
+//
+// Large files and poor connections:
+//
+// Downloads made by 'odtab()', 'srcget()', 'ovrget()' and the other
+// functions that fetch data take care of themselves. A request that
+// times out, loses its connection or meets a busy server (429 or 5xx)
+// is tried again, after a pause that doubles each time, with some
+// randomness, up to a minute (longer if the server asks for it with
+// Retry-After); a request the server refuses outright (400, 401, 403,
+// 404, 410) is not. A file of more than one chunk (8 MiB) from a
+// server that serves byte ranges is fetched in chunks, four at a
+// time, into part files beside the destination (named .crimlab-*);
+// each is checked for its length, and the file appears only when all
+// are there and joined. When a download stops (an error, a lost
+// connection, 'Ctrl-C'), calling the function again continues it: the
+// chunks already complete are kept, also in a later session, unless
+// the server now serves another version of the file (another ETag or
+// size), which is then fetched from the start. Four options change
+// this: 'crimlab.dl.chunk' (bytes in a chunk; 'Inf' or '0' for no
+// chunks), 'crimlab.dl.pool' (chunks at once, 1 to 8; 1 for one after
+// the other), 'crimlab.dl.retries' (tries after the first, default 5)
+// and 'crimlab.dl.wait' (the longest pause in seconds, default 60),
+// as in 'options(crimlab.dl.chunk = Inf)'.
+//
+// Requests and licence:
+//
+// 'odls()' makes one GET of <base>/manifest.json; 'odtab()' that one
+// and, unless a matching copy is kept, a GET of
+// <base>/<db>/<table>.csv.gz ('db' and 'table' from the table's entry
+// in the manifest), written to a part file in the cache folder and
+// kept only when its SHA-256 matches. When the service cannot be
+// reached the call stops with an error and returns nothing; a kept
+// copy is not used without the manifest. The tables are their
+// publishers', mirrored under the licence each publisher states (the
+// manifest's 'meta' of a table names it, as 'indtabs()' shows); read
+// it before redistributing a table. The package itself holds no
+// table.
+//
+// References:
+//
+// National Institute of Standards and Technology (2015). _Secure Hash
+// Standard (SHS)_. Federal Information Processing Standards
+// Publication 180-4, section 6.2 (SHA-256).
+// <https://doi.org/10.6028/NIST.FIPS.180-4>
+//
+// Shafranovich, Y. (2005). _Common Format and MIME Type for
+// Comma-Separated Values (CSV) Files_. Request for Comments 4180. RFC
+// Editor. <https://doi.org/10.17487/RFC4180>
+//
+// Yergeau, F. (2003). _UTF-8, a transformation format of ISO 10646_.
+// Request for Comments 3629. RFC Editor.
+// <https://doi.org/10.17487/RFC3629>
 func Odls(args string) (string, error) { return Jrun("odls", args) }
 
 // Odtab runs odtab() of the R package (arguments: key cols? refresh? base? resp?; ? marks an optional one).
+//
+// Description:
+//
+// 'odls()' lists the tables of the project's open data service and
+// 'odtab()' loads one by its key, as the service serves it at the
+// time of the call. Everything about a table (its address, rows,
+// columns and SHA-256) is read from the service's manifest at run
+// time, so a table that its publisher has replaced is loaded as it is
+// now, with no new release of crimlab.
+//
+// Arguments:
+//
+//	    key: A table's key, as 'odls()' lists it.
+//
+//	   cols: The names of the columns to keep, or 'NULL' (all).
+//
+//	refresh: 'TRUE' downloads the table again even when the cache
+//	         holds a copy that matches.
+//
+//	   base: The address of the service, or of a mirror of it (a
+//	         folder holding 'manifest.json' and <db>/<table>.csv.gz,
+//	         which may be a file:// address). The default is
+//	         'getOption("crimlab.data")', or the project's service
+//	         when that is not set.
+//
+// Details:
+//
+// A downloaded file is used only when its SHA-256 is the one the
+// manifest lists. When it is not, the manifest is read once more (the
+// table may have been replaced between the two requests) and, if the
+// file still does not match, it is deleted and 'odtab()' stops. A
+// table the manifest lists without a SHA-256 cannot be checked and is
+// not loaded.
+//
+// Tables are kept in tools::R_user_dir("crimlab", "cache"). A kept
+// file is used again only while its SHA-256 is the one the manifest
+// lists now; otherwise, or with 'refresh = TRUE', the table is
+// downloaded again.
+//
+// The file is read as CSV (RFC 4180): fields separated by commas, a
+// field in double quotes may hold commas, line breaks and doubled
+// quotes, lines end in LF or CRLF, a byte order mark is skipped. A
+// blank line is a row of a table of one column (its value missing),
+// and is skipped in a wider table, as 'read.csv()' skips it. Bytes
+// that are not valid UTF-8 are kept as text, each written <xx> (its
+// value in hexadecimal), so no value is lost and none is in an
+// invalid encoding.
+//
+// The columns are those of the file, named as served (an empty or a
+// repeated name too). 'cols' picks some of them, matched without
+// regard to case or underscores ('"case_id"' finds '"CaseID"'), so
+// that a publisher's respelling of a name does not break a call; an
+// exact name is preferred.
+//
+// The values are those the file holds. Every column is read as text;
+// an empty field and the text 'NA' are missing values. A column
+// becomes numbers only when every value in it is a plain decimal
+// number that a number holds exactly as written: digits with at most
+// a leading minus, a decimal point and an exponent, no leading zero,
+// at most 15 significant digits, and not so large or so small that a
+// number cannot hold it ('"1e400"', '"1e-400"' and '"1e-320"' stay
+// text). So identifiers such as '"007"' (not the same as '"7"'), long
+// identifiers, dates and codes such as '"F"' stay text, and no column
+// becomes logical. A column of whole numbers within R's integer range
+// is integer, any other numeric column double.
+//
+// Errors: a key the manifest does not list; a table listed without a
+// SHA-256; a file that does not match it; a line with more or fewer
+// fields than the header, a quote inside a field that is not in
+// quotes, a quoted field never closed, text after a closing quote or
+// a NUL byte (each naming the line); a table whose number of rows is
+// not the one the manifest lists; a column the table does not have,
+// or a name that matches more than one; a service that cannot be
+// reached, answers with an error or does not answer in time (60
+// seconds for the manifest, 600 for a table, or
+// 'getOption("timeout")' if longer).
+//
+// Value:
+//
+// 'odls()' a data frame with a row per table: 'key' (character),
+// 'rows' (numeric, as the manifest lists it), 'bytes' (numeric, of
+// the gzip file; 'NA' where the manifest does not say), 'sha256'
+// (character, 64 lower-case hexadecimal digits; 'NA' for a table that
+// cannot be checked) and 'columns', a list of character vectors of
+// the column names. 'odtab()' the table as a data frame, its columns
+// character, integer or double as described above, in the file's
+// order (or in the order of 'cols').
+//
+// Other languages:
+//
+// The function is in the command line (crimlab odtab ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own, verifies certificates and host
+// names, follows redirects only to the same host and never from https
+// to http, and keeps nothing but what R keeps. noqtis speaks TLS 1.3
+// only: until it speaks TLS 1.2 its transport cannot reach the hosts
+// that offer nothing newer (Statistics Canada's www150.statcan.gc.ca
+// and the Socrata portals of New York City, Chicago and Los Angeles,
+// as of November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
+//
+// Large files and poor connections:
+//
+// Downloads made by 'odtab()', 'srcget()', 'ovrget()' and the other
+// functions that fetch data take care of themselves. A request that
+// times out, loses its connection or meets a busy server (429 or 5xx)
+// is tried again, after a pause that doubles each time, with some
+// randomness, up to a minute (longer if the server asks for it with
+// Retry-After); a request the server refuses outright (400, 401, 403,
+// 404, 410) is not. A file of more than one chunk (8 MiB) from a
+// server that serves byte ranges is fetched in chunks, four at a
+// time, into part files beside the destination (named .crimlab-*);
+// each is checked for its length, and the file appears only when all
+// are there and joined. When a download stops (an error, a lost
+// connection, 'Ctrl-C'), calling the function again continues it: the
+// chunks already complete are kept, also in a later session, unless
+// the server now serves another version of the file (another ETag or
+// size), which is then fetched from the start. Four options change
+// this: 'crimlab.dl.chunk' (bytes in a chunk; 'Inf' or '0' for no
+// chunks), 'crimlab.dl.pool' (chunks at once, 1 to 8; 1 for one after
+// the other), 'crimlab.dl.retries' (tries after the first, default 5)
+// and 'crimlab.dl.wait' (the longest pause in seconds, default 60),
+// as in 'options(crimlab.dl.chunk = Inf)'.
+//
+// Requests and licence:
+//
+// 'odls()' makes one GET of <base>/manifest.json; 'odtab()' that one
+// and, unless a matching copy is kept, a GET of
+// <base>/<db>/<table>.csv.gz ('db' and 'table' from the table's entry
+// in the manifest), written to a part file in the cache folder and
+// kept only when its SHA-256 matches. When the service cannot be
+// reached the call stops with an error and returns nothing; a kept
+// copy is not used without the manifest. The tables are their
+// publishers', mirrored under the licence each publisher states (the
+// manifest's 'meta' of a table names it, as 'indtabs()' shows); read
+// it before redistributing a table. The package itself holds no
+// table.
+//
+// References:
+//
+// National Institute of Standards and Technology (2015). _Secure Hash
+// Standard (SHS)_. Federal Information Processing Standards
+// Publication 180-4, section 6.2 (SHA-256).
+// <https://doi.org/10.6028/NIST.FIPS.180-4>
+//
+// Shafranovich, Y. (2005). _Common Format and MIME Type for
+// Comma-Separated Values (CSV) Files_. Request for Comments 4180. RFC
+// Editor. <https://doi.org/10.17487/RFC4180>
+//
+// Yergeau, F. (2003). _UTF-8, a transformation format of ISO 10646_.
+// Request for Comments 3629. RFC Editor.
+// <https://doi.org/10.17487/RFC3629>
 func Odtab(args string) (string, error) { return Jrun("odtab", args) }
 
 // Indtabs runs indtabs() of the R package (arguments: pat? base? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Lists the tables of the project's open data service drawn from
+// Statistics Canada's tables on Indigenous peoples and from the 2021
+// Census Indigenous Population Profile, with their descriptions,
+// sizes and licences, optionally those whose description matches a
+// pattern. 'odtab()' loads one by its key.
+//
+// Arguments:
+//
+//	 pat: A regular expression matched against the descriptions
+//	      without regard to case, or 'NULL' (the default: all
+//	      tables).
+//
+//	base: The address of the service, or of a mirror of it (a
+//	      folder holding 'manifest.json' and <db>/<table>.csv.gz,
+//	      which may be a file:// address). The default is
+//	      'getOption("crimlab.data")', or the project's service
+//	      when that is not set.
+//
+// Details:
+//
+// Only openly licensed tables of aggregates are mirrored. The data of
+// the First Nations Information Governance Centre (the First Nations
+// Regional Health Survey and its companions) are governed by the OCAP
+// principles of ownership, control, access and possession, and are
+// not; they are asked for from the Centre.
+//
+// Errors: 'pat' not one non-empty string or not a valid regular
+// expression; those of 'odls()'.
+//
+// The list is read from the service's manifest, one GET of
+// <base>/manifest.json (waiting at most 60 seconds), and filtered to
+// the keys starting statcan_indigenous/ or census2021_ipp/; when the
+// service cannot be reached the call stops with an error and returns
+// nothing. No table is downloaded.
+//
+// Value:
+//
+// A data frame with a row per table: 'key' (character, the 'odtab()'
+// key), 'rows' (numeric, the table's row count as the manifest states
+// it), 'description', 'licence' and 'source' (character, from the
+// manifest; '""' where it states none).
+//
+// Other languages:
+//
+// The function is in the command line (crimlab indtabs ...) and in
+// the Python, Go, Rust, Java and JavaScript bindings, by the same
+// name and arguments. There the request it makes and the reading of
+// each answer are the package's C++ code (cli/jweb.inc; R keeps its
+// own reading and base R's download functions, and reference cases
+// check that both give the same result from the same answers). The
+// bytes are moved by each language's standard library (Python
+// 'urllib', Go 'net/http', Java 'java.net.http', JavaScript
+// 'fetch()'); the command line and the Rust crate fetch over https
+// through noqtis when built with it, else through the system's
+// libcurl, loaded when needed, else refuse with "built without HTTPS
+// support: install noqtis and rebuild, or pass a saved response"
+// ('crimlab -V' names the transport). Each also runs from saved
+// answers (crimlab -r FILE, the argument 'resp') and from a fetch
+// function of the caller's. Each sends the User-Agent
+// crimlab/<version> (+https://crimlab.dev) and no other header of its
+// own, verifies certificates and host names, follows redirects only
+// to the same host and never from https to http, and keeps nothing
+// but what R keeps. noqtis speaks TLS 1.3 only: until it speaks TLS
+// 1.2 its transport cannot reach the hosts that offer nothing newer
+// (Statistics Canada's www150.statcan.gc.ca and the Socrata portals
+// of New York City, Chicago and Los Angeles, as of November 2026);
+// libcurl and the standard libraries can. R's fetching of a large
+// file in chunks that a later call continues is R's alone: elsewhere
+// a file comes in one request, tried again as R tries it.
+//
+// References:
+//
+// Statistics Canada. _Indigenous Population Profile, 2021 Census of
+// Population_. Ottawa.
+//
+// Statistics Canada. _Statistics Canada Open Licence_.
+// <https://www.statcan.gc.ca/en/reference/licence>
+//
+// See Also:
+//
+// 'odtab()' and 'odls()'; 'indiex()' for the tables by subject.
 func Indtabs(args string) (string, error) { return Jrun("indtabs", args) }
 
 // Indiex runs indiex() of the R package (arguments: name? load? base? resp?; ? marks an optional one).
+//
+// Description:
+//
+// The tables of the project's open data service that hold what is
+// most often asked for about First Nations people, Metis and Inuit:
+// health indicators, perceived mental health, wellbeing, suicidal
+// thoughts, the census counts of population and of households, life
+// expectancy and infant mortality. 'indiex()' finds the tables of one
+// subject among those 'indtabs()' lists, and with 'load = TRUE' loads
+// the first.
+//
+// Arguments:
+//
+//	name: The subject: '"health"', '"mentalhealth"', '"wellbeing"',
+//	      '"suicide"', '"censuspop"', '"censushh"', '"lifeexp"' or
+//	      '"infantmort"'. The rule: the rows of 'indtabs()' whose
+//	      description matches, without regard to case, the regular
+//	      expression of the subject: 'health' '"health
+//	      indicator|chronic condition|health characteristic"',
+//	      'mentalhealth' '"mental health"', 'wellbeing'
+//	      '"well-?being|life satisfaction"', 'suicide' '"suicid"',
+//	      'censuspop' '"population|identity"', 'censushh'
+//	      '"household|dwelling"', 'lifeexp' '"life expectancy"',
+//	      'infantmort' '"infant mortal"'; for 'censuspop' and
+//	      'censushh' only the keys starting census2021_ipp/ are
+//	      kept. "First" is the first in the manifest's order.
+//
+//	load: 'FALSE' (default) lists; 'TRUE' loads the first table
+//	      found, with 'odtab()'.
+//
+//	base: The address of the service, or of a mirror of it (a
+//	      folder holding 'manifest.json' and <db>/<table>.csv.gz,
+//	      which may be a file:// address). The default is
+//	      'getOption("crimlab.data")', or the project's service
+//	      when that is not set.
+//
+// Details:
+//
+// The package holds no data: the tables are Statistics Canada's,
+// mirrored by the service under the Statistics Canada Open Licence
+// and loaded and checked by 'odtab()'. A subject is matched by words
+// in a table's description, so a table the service adds later is
+// found without a new release; a subject with no table there gives a
+// data frame of no rows.
+//
+// Errors: 'name' not one of the subjects; 'load' not 'TRUE' or
+// 'FALSE'; with 'load', a subject with no table; those of 'indtabs()'
+// and 'odtab()'.
+//
+// Value:
+//
+// The rows of 'indtabs()' for the subject (same columns); with 'load
+// = TRUE', the first of those tables as 'odtab()' returns it.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab indiex ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own, verifies certificates and host
+// names, follows redirects only to the same host and never from https
+// to http, and keeps nothing but what R keeps. noqtis speaks TLS 1.3
+// only: until it speaks TLS 1.2 its transport cannot reach the hosts
+// that offer nothing newer (Statistics Canada's www150.statcan.gc.ca
+// and the Socrata portals of New York City, Chicago and Los Angeles,
+// as of November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
+//
+// References:
+//
+// Statistics Canada. _Indigenous Population Profile, 2021 Census of
+// Population_. Ottawa.
+//
+// Statistics Canada. _Statistics Canada Open Licence_.
+// <https://www.statcan.gc.ca/en/reference/licence>
+//
+// See Also:
+//
+// 'indtabs()', 'odtab()'; 'sctidy()' and 'scests()' to read a
+// Statistics Canada table once loaded.
 func Indiex(args string) (string, error) { return Jrun("indiex", args) }
 
 // Fbiget runs fbiget() of the R package (arguments: what? place? offense? from? to? type? key? wait? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Asks the interface (API) of the FBI's Crime Data Explorer for
+// counts and rates of crime by month, of the nation, a state or an
+// agency, and returns them as a tidy table. The counts are those the
+// FBI publishes; as works of the United States government they are
+// not subject to copyright in the United States (17 U.S.C. 105), and
+// the Explorer's own terms apply to the use of the interface. 'what'
+// is one of the interface's groups: '"summarized"' (offenses and
+// clearances of the Summary Reporting System), '"arrest"', '"hate"'
+// (hate crime by bias), '"nibrs"' (offenses of the National
+// Incident-Based Reporting System), '"shr"' (expanded homicide data),
+// '"property"' (expanded property data, the supplement to Return A),
+// '"pe"' (police employees, by year) and '"agency"' (the agencies of
+// a state, with their ORI codes).
+//
+// Arguments:
+//
+//	   what: The group of the interface: '"summarized"' (the default),
+//	         '"arrest"', '"hate"', '"nibrs"', '"shr"', '"property"',
+//	         '"pe"' or '"agency"'.
+//
+//	  place: 'NULL' (the nation), a state's postal abbreviation
+//	         ('"VT"') or an agency's ORI ('"VT0090200"', as '"agency"'
+//	         lists).
+//
+//	offense: The offense (or bias) code, as above.
+//
+// from, to: The first and last years ('to' is 'from' by default); not
+//
+//	      used for '"agency"'.
+//
+//	type: '"counts"' (the default) or '"totals"', for the groups
+//	      that take it.
+//
+//	 key: The api.data.gov key; 'NULL' reads 'FBI_API_KEY'.
+//
+//	wait: The seconds to wait for the answer.
+//
+// Details:
+//
+// The interface needs a key: a free one from api.data.gov
+// (<https://api.data.gov/signup/>), given as 'key' or, better, in the
+// environment variable 'FBI_API_KEY' (in ~/.Renviron). The key is
+// sent as the 'X-Api-Key' header, never in the address; it is not
+// printed, not kept, and not in any message or in the 'source'
+// attribute.
+//
+// The offense codes are those of the interface's documentation (its
+// OpenAPI description on the Explorer's "API" page): for
+// '"summarized"' '"V"' (violent crime), '"P"' (property crime),
+// '"HOM"', '"RPE"', '"ROB"', '"ASS"', '"BUR"', '"LAR"', '"MVT"',
+// '"ARS"'; for '"arrest"' '"all"' or an arrest offense code ('"11"'
+// murder and nonnegligent homicide, ...); for '"hate"' '"all"' or a
+// bias code ('"12"' anti-Black or African American, ...); for
+// '"nibrs"' a NIBRS offense code ('"13A"' aggravated assault, '"23H"'
+// all other larceny, ...); for '"property"' an expanded property
+// offense code. '"arrest"' and '"hate"' take '"all"' when 'offense'
+// is 'NULL'. A code the interface does not know is refused by it
+// (400).
+//
+// The answer is a set of series, each a value by month ('"01-2022"')
+// or by year: its rows are flattened to 'table' (where the series
+// sits in the answer, as '"offenses/rates"' or '"actuals"'), 'series'
+// (its name, as '"Vermont Offenses"'), 'period', 'year', 'month' and
+// 'value'. Rates are per 100,000 people, as the answer's own headers
+// say, and the answer carries the population covered by the reporting
+// agencies ('"tooltips/Percent of Population Coverage"',
+// '"populations/..."'): a count of a state where agencies do not all
+// report is a count of those that do (Maltz and Targonski 2002).
+//
+// Errors: 'what' or 'type' not one of the choices; 'place' not a
+// state abbreviation or an ORI, or not a state for '"agency"';
+// 'offense' missing where it is needed, given where it is not used,
+// or not a code; 'from' or 'to' not a year of four digits, or 'from'
+// after 'to'; no key, or a key that is not letters, digits, - and _;
+// the interface that refuses the key (403) or the request (400),
+// cannot be reached or answers with something that is not JSON.
+//
+// Offense is the FBI's spelling, in its codes, its names and the
+// tables of its files, and so in the argument 'offense'; the package
+// writes offence elsewhere.
+//
+// Value:
+//
+// A data frame: for '"agency"' a row per agency with the fields the
+// interface gives ('ori', 'agency_name', 'agency_type_name',
+// 'counties', 'is_nibrs', 'nibrs_start_date', 'latitude',
+// 'longitude', ...); otherwise 'table', 'series', 'period', 'year',
+// 'month' ('NA' for a year) and 'value'. The attribute 'source' holds
+// 'url' (without the key) and 'fetched' (the time, UTC).
+//
+// Other languages:
+//
+// The function is in the command line (crimlab fbiget ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own (and 'X-Api-Key', the key, sent to
+// api.usa.gov only), verifies certificates and host names, follows
+// redirects only to the same host and never from https to http, and
+// keeps nothing but what R keeps. noqtis speaks TLS 1.3 only: until
+// it speaks TLS 1.2 its transport cannot reach the hosts that offer
+// nothing newer (Statistics Canada's www150.statcan.gc.ca and the
+// Socrata portals of New York City, Chicago and Los Angeles, as of
+// November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
+//
+// References:
+//
+// Federal Bureau of Investigation. _Crime Data Explorer_, and its API
+// documentation (the "API" page of the Explorer).
+// <https://cde.ucr.cjis.gov/>
+//
+// api.data.gov. _Developer Manual_.
+// <https://api.data.gov/docs/developer-manual/>
+//
+// Maltz, M. D. and Targonski, J. (2002). A note on the use of
+// county-level UCR data. _Journal of Quantitative Criminology_,
+// 18(3), 297-318. <https://doi.org/10.1023/A:1016060020848>
+//
+// Kaplan, J. (2025). _Decoding FBI Crime Data: Uniform Crime
+// Reporting (UCR) Program Data: An Opinionated Guide to FBI Data_.
+// <https://ucrbook.com/>
+//
+// See Also:
+//
+// 'fbiblk()' for the bulk files; 'nibjn()' to join NIBRS tables;
+// 'srcls()' for other publishers.
 func Fbiget(args string) (string, error) { return Jrun("fbiget", args) }
 
 // Fbiblk runs fbiblk() of the R package (arguments: set? state? year? dir? over? wait? resp?; ? marks an optional one).
+//
+// Description:
+//
+// Lists, and with 'dir' downloads, the files of the FBI's Crime Data
+// Explorer (its "Documents & Downloads"; works of the United States
+// government, not subject to copyright in the United States, 17
+// U.S.C. 105; the copies listed by '"alt"' carry the terms of their
+// own publishers): the NIBRS incident files of a state and year
+// ('"nibrs"'), the master files of the Summary Reporting System
+// ('"srs"': Return A, arrests, arson, cargo theft, hate crime, human
+// trafficking, law enforcement employees, NIBRS flat files, the
+// Supplementary Homicide Reports and the Supplement to Return A), the
+// hate crime files ('"hate"') and the files of Law Enforcement
+// Officers Killed and Assaulted ('"leoka"'). '"alt"' lists, without
+// asking the internet, the research-ready copies kept elsewhere: the
+// series of the National Archive of Criminal Justice Data at ICPSR
+// and Jacob Kaplan's concatenated files at openICPSR. Those need the
+// user's own sign-in, and the package downloads none of them.
+//
+// Arguments:
+//
+//	  set: '"nibrs"' (the default), '"srs"', '"hate"', '"leoka"' or
+//	       '"alt"'.
+//
+//	state: 'NULL' (all), or the states of the NIBRS files: postal
+//	       abbreviations such as '"VT"'.
+//
+//	 year: 'NULL' (all), or the years.
+//
+//	  dir: 'NULL' (list only), or the folder to download the files
+//	       listed into.
+//
+//	 over: 'TRUE' replaces a file already in 'dir'.
+//
+//	 wait: The seconds to wait for the file, one positive number
+//	       (default 600; 'getOption("timeout")' when that is
+//	       longer).
+//
+// Details:
+//
+// The list is read at every call from the indexes the Crime Data
+// Explorer's page reads (assets/JSON/downloads/ and
+// 'assets/JSON/participation.json' of the web application), so a year
+// the FBI adds is listed without a new release. A NIBRS file is
+// listed for each year from a state's first year of NIBRS data (not
+// before 1985, as the page lists them) to the page's publication
+// year, less the years the page says have no data. The files
+// themselves are on the FBI's storage behind addresses signed for 15
+// minutes: 'url' is the address of the Explorer's service that signs
+// one, and a download asks it first. A listed file the service does
+// not hold is refused.
+//
+// The files are the FBI's, published as public information; the
+// copies at ICPSR and openICPSR are under their own terms. Data of
+// agencies that report part of the year, or not at all, are a known
+// trap of these files (Maltz and Targonski 2002): read the
+// documentation of each.
+//
+// Errors: 'set' not one of the five; 'state' not two-letter state
+// abbreviations, or given for a set other than '"nibrs"'; 'year' not
+// whole numbers; 'dir' not a folder that exists; the Explorer that
+// cannot be reached or answers with something else; those of
+// 'srcget()'.
+//
+// Value:
+//
+// A data frame with a row per file: 'set', 'file' (the collection:
+// '"incident"' for NIBRS, the master file's id, the LEOKA
+// collection), 'state' ('NA' but for NIBRS), 'year', 'key' (the
+// file's name on the FBI's storage), 'url' and 'bytes' ('NA' until
+// downloaded); with 'dir', also 'path' and 'sha256'. For '"alt"':
+// 'title', 'publisher', 'doi' and 'url'.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab fbiblk ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own, verifies certificates and host
+// names, follows redirects only to the same host and never from https
+// to http, and keeps nothing but what R keeps. noqtis speaks TLS 1.3
+// only: until it speaks TLS 1.2 its transport cannot reach the hosts
+// that offer nothing newer (Statistics Canada's www150.statcan.gc.ca
+// and the Socrata portals of New York City, Chicago and Los Angeles,
+// as of November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
+//
+// References:
+//
+// Federal Bureau of Investigation. _Crime Data Explorer: Documents &
+// Downloads_. <https://cde.ucr.cjis.gov/>
+//
+// Kaplan, J. (2025). _Decoding FBI Crime Data: Uniform Crime
+// Reporting (UCR) Program Data: An Opinionated Guide to FBI Data_.
+// <https://ucrbook.com/>
+//
+// Maltz, M. D. and Targonski, J. (2002). A note on the use of
+// county-level UCR data. _Journal of Quantitative Criminology_,
+// 18(3), 297-318. <https://doi.org/10.1023/A:1016060020848>
+//
+// See Also:
+//
+// 'nibjn()' to join the tables of a NIBRS file; 'fbiget()' for the
+// counts of the Explorer's interface; 'srcget()'.
 func Fbiblk(args string) (string, error) { return Jrun("fbiblk", args) }
 
 // Updchk runs updchk() of the R package (arguments: resp?; ? marks an optional one).
+//
+// Description:
+//
+// Asks the project's release page once, now, for the number of the
+// latest release, and says whether it is newer than the installed
+// package. Nothing is sent but that request (a limit of two seconds),
+// and nothing is kept.
+//
+// Details:
+//
+// The package never asks on its own: no request is made when it is
+// attached unless a notice has been turned on (see the section
+// "Notice of a newer release" of crimlab-package).
+//
+// The request is one HTTP HEAD of
+// https://github.com/rootcoder007/crimlab/releases/latest
+// ('curlGetHeaders()', redirects not followed, 'timeout' 2 seconds);
+// the version is read from the 'Location' header
+// (.../releases/tag/v<x.y.z>) and compared with
+// 'utils::compareVersion()'. Any failure (no network, a timeout, an
+// answer without that header) gives 'latest = NA' and no error or
+// warning.
+//
+// Value:
+//
+// Invisibly, a list: 'current' (character, the installed version),
+// 'latest' (character, the latest release, 'NA' when the page could
+// not be reached) and 'newer' (logical, 'TRUE' when 'latest' is above
+// 'current'; 'FALSE' when 'latest' is 'NA'). One line is printed.
+//
+// Other languages:
+//
+// The function is in the command line (crimlab updchk ...) and in the
+// Python, Go, Rust, Java and JavaScript bindings, by the same name
+// and arguments. There the request it makes and the reading of each
+// answer are the package's C++ code (cli/jweb.inc; R keeps its own
+// reading and base R's download functions, and reference cases check
+// that both give the same result from the same answers). The bytes
+// are moved by each language's standard library (Python 'urllib', Go
+// 'net/http', Java 'java.net.http', JavaScript 'fetch()'); the
+// command line and the Rust crate fetch over https through noqtis
+// when built with it, else through the system's libcurl, loaded when
+// needed, else refuse with "built without HTTPS support: install
+// noqtis and rebuild, or pass a saved response" ('crimlab -V' names
+// the transport). Each also runs from saved answers (crimlab -r FILE,
+// the argument 'resp') and from a fetch function of the caller's.
+// Each sends the User-Agent crimlab/<version> (+https://crimlab.dev)
+// and no other header of its own, verifies certificates and host
+// names, follows redirects only to the same host and never from https
+// to http, and keeps nothing but what R keeps. noqtis speaks TLS 1.3
+// only: until it speaks TLS 1.2 its transport cannot reach the hosts
+// that offer nothing newer (Statistics Canada's www150.statcan.gc.ca
+// and the Socrata portals of New York City, Chicago and Los Angeles,
+// as of November 2026); libcurl and the standard libraries can. R's
+// fetching of a large file in chunks that a later call continues is
+// R's alone: elsewhere a file comes in one request, tried again as R
+// tries it.
 func Updchk(args string) (string, error) { return Jrun("updchk", args) }
 
 // Selftest runs selftest() of the R package (no arguments; ? marks an optional one).

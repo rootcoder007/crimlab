@@ -8074,8 +8074,9 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     holds); with ``keep = TRUE`` also ``mdl``, the trees (``off``, the first node of each
     tree and one past the last; ``var``, the column of each node from 0, -1 for a leaf;
     ``cut``; ``lft`` and ``rgt``, the children from 0; ``val``, the leaf values; ``p``,
-    the columns), and the class ``rfor``. ``predict()`` returns the forecasts at the
-    rows of ``newx``, one number per row.
+    the columns; and first ``fmt``, ``ver`` and ``kind``, as ``rfprd()`` documents
+    them), and the class ``rfor``. ``predict()`` returns the forecasts at the rows of
+    ``newx``, one number per row.
 
     .. rdoc end
 
@@ -8160,7 +8161,8 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     that ``newx``, to the last bit (tests). A tree has at most :math:`2m + 1` nodes,
     :math:`m` the rows of a bag, so the kept forest takes up to ``ntree``
     :math:`(2m + 1)` times 28 bytes while it is grown. No out-of-bag quantity is computed
-    for new rows, and the training data are not kept.
+    for new rows, and the training data are not kept. ``rfprd()`` forecasts from the
+    kept forest in every language, and ``frmdl()`` writes it as JSON and reads it back.
 
     **Defaults**
 
@@ -30041,7 +30043,10 @@ def dstfit(x: Any, fams: Any = None, nboot: Any = 200, conflvl: Any = 0.95, seed
     on a log or logit scale by the Nelder-Mead simplex (at most 4000 evaluations,
     relative tolerance 1e-12) and then BFGS (at most 500 iterations, relative tolerance
     1e-14, central-difference gradients), the algorithms of ``optim()``, in the
-    compiled core.
+    compiled core. For counts whose variance is at most their mean the negative
+    binomial likelihood rises with the size without bound (the Poisson limit), so the
+    maximum likelihood size is infinite and the size reported is a large finite number
+    near the upper end of the search, :math:`e^{15}` (about 3.3e6).
 
     With ``fams = NULL`` every family the data allow is fitted: for whole numbers of 0 or
     more the count families; otherwise the positive families for values above 0
