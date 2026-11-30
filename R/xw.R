@@ -23,6 +23,18 @@
 #' Errors: link and record vectors of different lengths, negative or
 #' non-finite `w`, non-finite `x`.
 #'
+#' @details
+#' \strong{Notation.} Links \eqn{(s, t)} from source to target areas
+#' with shares \eqn{w_{st}}{w_st} (1 without `w`); records with value
+#' \eqn{x} in source area `unit`.
+#'
+#' \strong{Algorithm.} The records are totalled by source, then
+#' distributed over the links; closed form.
+#'
+#' \strong{Assumptions.} The value of a source is spread over its targets
+#' in proportion to the shares (area weights assume an even spread), as
+#' said above.
+#'
 #' @param from,to The correspondence: the source and target area of each
 #'   link, labels. A `clpre` list from [clprep()] is taken too (as `from`):
 #'   its elements fill the arguments by name.
@@ -69,6 +81,19 @@ bndxw <- function(from, to, x, unit, w = NULL) {
 #' spread of the covariates within an area (\eqn{E[g(x)] \ne g(E[x])}{E
 #' g(x) != g(E x)} for the logistic \eqn{g}), so the rates are a plug-in
 #' approximation; `se` describes the survey fit, not the area rates.
+#'
+#' @details
+#' \strong{Notation.} Respondents \eqn{i} with trait \eqn{y_i} and
+#' covariates \eqn{x_i}; areas \eqn{k} with covariates \eqn{a_k} (means
+#' or shares) and population \eqn{pop_k}.
+#'
+#' \strong{Algorithm.} The logistic fit by iteratively reweighted least
+#' squares, then the plug-in rates; `se` from the inverse information of
+#' the fit.
+#'
+#' \strong{Assumptions.} The individual-level model holds in every area
+#' (synthetic assumption); the survey is unweighted or its design ignored;
+#' the plug-in approximation above.
 #'
 #' @param y The trait of each survey respondent: 0 or 1, both present.
 #' @param x The respondents' covariates: a numeric matrix or data frame,
