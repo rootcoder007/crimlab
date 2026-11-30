@@ -130,6 +130,12 @@ dnnfit <- function(x, y, size = c(5, 5), fam = c("gaussian", "binomial",
             conv = r$conv, size = size, fam = fam, act = act,
             decay = args$decay, lev = args$lev, xi = xi, dims = dims,
             grad = r$grad, port = r$port)
+  .dnnfit2(fam, maxit, args, r, o)
+}
+
+#' dnnfit() from here on, split off to keep it short.
+#' @noRd
+.dnnfit2 <- function(fam, maxit, args, r, o) {
   if (!o$conv) warning("dnnfit: no convergence in ", args$maxit,
                        " iterations", call. = FALSE)
   class(o) <- "dnnfit"

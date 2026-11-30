@@ -147,6 +147,12 @@ xgbst <- function(x, y, fam = c("gaussian", "binomial", "poisson",
   o$lev <- if (is.null(o$lev)) character(0) else o$lev
   o$nm <- xi$nm
   o$xi <- xi
+  .xgbst2(fam, o)
+}
+
+#' xgbst() from here on, split off to keep it short.
+#' @noRd
+.xgbst2 <- function(fam, o) {
   if (fam == "multinom") {
     colnames(o$fit) <- o$lev
     o$class <- factor(o$class, o$lev)

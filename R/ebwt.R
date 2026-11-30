@@ -154,6 +154,12 @@ ebwt <- function(d, x, mom = 1, q = NULL, y = NULL, tol = 1e-8,
   n1 <- sum(t1)
   w <- rep(1, n)
   w[!t1] <- n1 * f$w
+  .ebwt2(y, dat, cx, nm, t1, m, s, f, w)
+}
+
+#' ebwt() from here on, split off to keep it short.
+#' @noRd
+.ebwt2 <- function(y, dat, cx, nm, t1, m, s, f, w) {
   m0w <- colSums(cx[!t1, , drop = FALSE] * f$w)
   att <- if (is.null(y)) NA_real_ else mean(dat$y[t1]) - sum(f$w * dat$y[!t1])
   lam <- f$lam / s

@@ -138,6 +138,12 @@ srfac <- function(len = 8, off, aww = NULL, days = 365, cover = 24,
                                      min = 0)
   otx <- .cknum(otx, "otx", fn, scalar = FALSE, min = 0)
   short <- .cknum(short, "short", fn, scalar = FALSE, min = 0)
+  .srfac2(len, off, aww, days, cover, posts, wage, otx, short, fn)
+}
+
+#' srfac() from here on, split off to keep it short.
+#' @noRd
+.srfac2 <- function(len, off, aww, days, cover, posts, wage, otx, short, fn) {
   l <- list(len = len, off = off, aww = aww, cover = cover, posts = posts,
             wage = wage, otx = otx, short = short)
   l <- l[!vapply(l, is.null, NA)]

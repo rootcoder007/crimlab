@@ -112,6 +112,12 @@ bdq <- function(lam, mu, c = 1, k = Inf, src = Inf, mu0 = mu, ks = 0) {
                       "with no limit: give `k` or `src`"),
             format(rho, digits = 15))
   }
+  .bdq2(lam, mu, c, k, src, mu0, ks, top, rho)
+}
+
+#' bdq() from here on, split off to keep it short.
+#' @noRd
+.bdq2 <- function(lam, mu, c, k, src, mu0, ks, top, rho) {
   nn <- if (is.finite(top)) top else max(c, ks)
   n <- 0:nn
   bir <- if (is.finite(src)) (src - n) * lam else rep(lam, nn + 1)

@@ -126,6 +126,12 @@ spfprd <- function(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL,
     .ckstop(fn, "`proj` must be TRUE or FALSE")
   }
   if (proj) return(.spproj(tab, r, n0, cf, np, obs, k, fn))
+  .spfprd2(obs, k, fn, n0, m, cf, np, tab, r)
+}
+
+#' spfprd() from here on, split off to keep it short.
+#' @noRd
+.spfprd2 <- function(obs, k, fn, n0, m, cf, np, tab, r) {
   if (!is.null(obs)) {
     x <- as.vector(.cknum(obs, "obs", fn, scalar = FALSE, min = 0))
     if (length(x) != m) .ckstop(fn, "`obs` must have one value per site, %d", m)

@@ -138,6 +138,12 @@ ldafit <- function(x, y, type = c("lda", "qda"), prior = NULL,
   o$class <- .l2fac(r$class, lev)
   o$act <- cl$k + 1L
   o$conf <- table(actual = factor(lev[cl$k + 1L], lev), forecast = o$class)
+  .ldafit2(type, xi, X, n, p, lev, nx, r, o)
+}
+
+#' ldafit() from here on, split off to keep it short.
+#' @noRd
+.ldafit2 <- function(type, xi, X, n, p, lev, nx, r, o) {
   if (type == "lda") {
     q <- ncol(r$scaling)
     o$scaling <- matrix(r$scaling, p, q,

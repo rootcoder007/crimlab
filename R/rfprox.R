@@ -161,6 +161,12 @@
 rfimp <- function(x, y, iter = 5, ntree = 300, seed = 1, ...) {
   fn <- "rfimp"
   df <- is.data.frame(x)
+  .rfimp2(x, y, iter, ntree, seed, fn, df, ...)
+}
+
+#' rfimp() from here on, split off to keep it short.
+#' @noRd
+.rfimp2 <- function(x, y, iter, ntree, seed, fn, df, ...) {
   if (!(df || (is.matrix(x) && (is.numeric(x) || is.logical(x)))) ||
         nrow(x) < 2L || !ncol(x)) {
     .ckstop(fn, paste("`x` must be a numeric matrix or a data frame with",

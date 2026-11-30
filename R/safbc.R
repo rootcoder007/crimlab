@@ -102,6 +102,12 @@ safbc <- function(ben, cost, i = NULL, y = NULL, red = NULL, proj = NULL) {
   bcr <- b / k
   rn <- rank(-npv, ties.method = "first")
   ri <- rep(NA_integer_, m)
+  .safbc2(b, k, ce, r, p, npv, bcr, rn, ri)
+}
+
+#' safbc() from here on, split off to keep it short.
+#' @noRd
+.safbc2 <- function(b, k, ce, r, p, npv, bcr, rn, ri) {
   left <- which(bcr > 1)
   left <- left[order(k[left], left)]
   r <- 1L

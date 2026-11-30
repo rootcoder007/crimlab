@@ -128,6 +128,13 @@ slwin <- function(pos, from, to, win = 0.1, step = win, w = NULL,
     stat <- if (!is.null(spf)) "excess" else if (!is.null(w)) "mean" else "n"
   }
   stat <- match.arg(stat, c("n", "sum", "mean", "excess"))
+  .slwin2(from, to, win, step, w, meth, spf, k, kper, cv, stat, fn, x)
+}
+
+#' slwin() from here on, split off to keep it short.
+#' @noRd
+.slwin2 <- function(from, to, win, step, w, meth, spf, k, kper, cv, stat, fn,
+                    x) {
   if (stat == "excess" && is.null(spf)) .ckstop(fn, "`stat` excess needs `spf`")
   if (stat %in% c("sum", "mean") && is.null(w)) {
     .ckstop(fn, "`stat` %s needs `w`", stat)

@@ -72,6 +72,12 @@ trfgr <- function(aadt, year, grp = NULL, h = NULL, level = 0.95) {
   lev <- sort(unique(g), method = "radix")
   rows <- list()
   fc <- list()
+  .trfgr2(h, level, fn, a, y, g, lev, rows, fc)
+}
+
+#' trfgr() from here on, split off to keep it short.
+#' @noRd
+.trfgr2 <- function(h, level, fn, a, y, g, lev, rows, fc) {
   for (u in lev) {
     i <- which(g == u)
     if (anyDuplicated(y[i])) .ckstop(fn, "station %s has a year twice", u)

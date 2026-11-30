@@ -110,6 +110,12 @@ pelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   }
   if (!is.finite(f[n + 1])) .ckstop(fn, "no segmentation with `minseg`")
   cp <- integer(0)
+  .pelt2(y, pen, s2, minseg, n, f, last, i, cp)
+}
+
+#' pelt() from here on, split off to keep it short.
+#' @noRd
+.pelt2 <- function(y, pen, s2, minseg, n, f, last, i, cp) {
   t <- n
   while (t > 0) {
     s <- last[t + 1]

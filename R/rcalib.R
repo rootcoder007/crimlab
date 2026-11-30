@@ -184,6 +184,12 @@ rcalib <- function(score, y, newscore = NULL,
   r$pnew <- if (!is.null(newscore)) .rcmap(r, ns)
   r$fit <- rbind(.rcmeas(s, y, w, "calibration", "before"),
                  .rcmeas(r$prob, y, w, "calibration", "after"))
+  .rcalib2(score, y, newscore, w, ynew, fn, s, ns, r)
+}
+
+#' rcalib() from here on, split off to keep it short.
+#' @noRd
+.rcalib2 <- function(score, y, newscore, w, ynew, fn, s, ns, r) {
   if (!is.null(ynew)) {
     if (is.null(newscore)) .ckstop(fn, "`ynew` needs `newscore`")
     yn <- .rcy(ynew, length(ns), "ynew", fn)

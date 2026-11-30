@@ -152,6 +152,12 @@ ebsafe <- function(obs, pred, k, site = NULL, year = NULL, after = NULL,
   })
   tab <- do.call(rbind, rows)
   r <- list(tab = tab)
+  .ebsafe2(after, level, fn, tab, r)
+}
+
+#' ebsafe() from here on, split off to keep it short.
+#' @noRd
+.ebsafe2 <- function(after, level, fn, tab, r) {
   if (!is.null(after)) {
     lam <- sum(tab$lam)
     v <- sum(tab$vlam)
