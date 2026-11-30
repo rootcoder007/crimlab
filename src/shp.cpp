@@ -407,3 +407,109 @@ int clab_ccstat(const int *lab, int h, int w, int K, double *st) CLAB_TRY {
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_rgsl(const int *lab, int h, int w, int K, double *hc, int *memb, double *mst) CLAB_TRY {
+  if (h < 1 || w < 1 || K < 1) return CLAB_EARG;
+  // boundary pixels of each region (a 4-neighbour outside the region or
+  // the image): the least distance between two regions is attained there
+  std::vector<std::vector<std::pair<int, int>>> bd(static_cast<std::size_t>(K));
+  for (int c = 0; c < w; ++c) {
+    for (int r = 0; r < h; ++r) {
+      const int l = lab[r + static_cast<long long>(h) * c];
+      if (l < 0 || l > K) return CLAB_EARG;
+      if (!l) continue;
+      bool e = r == 0 || c == 0 || r == h - 1 || c == w - 1;
+      if (!e) {
+        e = lab[r - 1 + static_cast<long long>(h) * c] != l || lab[r + 1 + static_cast<long long>(h) * c] != l ||
+            lab[r + static_cast<long long>(h) * (c - 1)] != l || lab[r + static_cast<long long>(h) * (c + 1)] != l;
+      }
+      if (e) bd[l - 1].push_back({r, c});
+    }
+  }
+  for (const auto &v : bd) {
+    if (v.empty()) return CLAB_EARG;
+  }
+  const std::size_t KK = static_cast<std::size_t>(K);
+  std::vector<double> D(KK * KK, 0.0);
+  for (std::size_t i = 0; i < KK; ++i) {
+    for (std::size_t j = i + 1; j < KK; ++j) {
+      double m = HUGE_VAL;
+      for (const auto &a : bd[i]) {
+        for (const auto &b : bd[j]) {
+          const double dr = a.first - b.first, dc = a.second - b.second;
+          m = std::min(m, dr * dr + dc * dc);
+        }
+      }
+      D[i + KK * j] = D[j + KK * i] = std::sqrt(m);
+    }
+  }
+  // Prim from region 1
+  std::vector<double> best(KK, HUGE_VAL);
+  std::vector<int> from(KK, -1);
+  std::vector<char> in(KK, 0);
+  std::vector<double> el;
+  std::vector<int> ea, eb;
+  int cur = 0;
+  in[0] = 1;
+  for (std::size_t s = 1; s < KK; ++s) {
+    for (std::size_t j = 0; j < KK; ++j) {
+      if (!in[j] && D[cur + KK * j] < best[j]) {
+        best[j] = D[cur + KK * j];
+        from[j] = cur;
+      }
+    }
+    int nx = -1;
+    for (std::size_t j = 0; j < KK; ++j) {
+      if (!in[j] && (nx < 0 || best[j] < best[nx])) nx = static_cast<int>(j);
+    }
+    in[nx] = 1;
+    ea.push_back(from[nx]);
+    eb.push_back(nx);
+    el.push_back(best[nx]);
+    cur = nx;
+  }
+  const std::size_t ne = el.size();
+  for (std::size_t e = 0; e < ne; ++e) {
+    mst[e] = ea[e] + 1;
+    mst[e + ne] = eb[e] + 1;
+    mst[e + 2 * ne] = el[e];
+  }
+  double cut = *hc;
+  if (!(cut > 0) || !std::isfinite(cut)) {
+    cut = 0;
+    if (ne >= 2) {
+      std::vector<double> s(el);
+      std::sort(s.begin(), s.end());
+      double g = -1;
+      for (std::size_t e = 0; e + 1 < ne; ++e) {
+        if (s[e + 1] - s[e] > g) {
+          g = s[e + 1] - s[e];
+          cut = (s[e] + s[e + 1]) / 2;
+        }
+      }
+    }
+  }
+  *hc = cut;
+  // components by union-find over the edges below the cut
+  std::vector<int> par(KK);
+  for (std::size_t i = 0; i < KK; ++i) par[i] = static_cast<int>(i);
+  auto root = [&](int x) {
+    while (par[x] != x) x = par[x] = par[par[x]];
+    return x;
+  };
+  for (std::size_t e = 0; e < ne; ++e) {
+    if (el[e] < cut) {
+      const int a = root(ea[e]), b = root(eb[e]);
+      if (a != b) par[std::max(a, b)] = std::min(a, b);
+    }
+  }
+  std::vector<int> id(KK, 0);
+  int nc = 0;
+  for (std::size_t i = 0; i < KK; ++i) {
+    const int r = root(static_cast<int>(i));
+    if (!id[r]) id[r] = ++nc;
+    memb[i] = id[r];
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

@@ -165,4 +165,32 @@ bool cclab(Ctx &c, Val &out) {
   return true;
 }
 
+bool rgsl(Ctx &c, Val &out) {
+  int h = 0, w = 0, K = 0;
+  std::vector<int> b;
+  CK(bimg(c, "x", h, w, b));
+  std::vector<int> lab(b.size());
+  clab_cclab(b.data(), h, w, 8, lab.data(), &K);
+  if (K < 1) return c.fail("the image has no white region");
+  double hc = NAN;
+  if (c.has("h")) {
+    CK(sg::nd(c, "h", 0, hc));
+    if (!(hc > 0)) return c.fail("`h` must be positive");
+  }
+  std::vector<int> mb(K);
+  std::vector<double> ms(static_cast<std::size_t>(K - 1) * 3);
+  if (clab_rgsl(lab.data(), h, w, K, &hc, mb.data(), ms.data()) != CLAB_OK) return c.fail("the labels are not valid.");
+  int nc = 0;
+  for (int e : mb) nc = std::max(nc, e);
+  std::vector<int> l2(lab.size());
+  for (std::size_t p = 0; p < l2.size(); ++p) l2[p] = lab[p] ? mb[lab[p] - 1] : 0;
+  std::vector<double> md(mb.begin(), mb.end());
+  out = vobj();
+  put(out, "memb", vnums(md));
+  put(out, "mst", vmat(ms, K - 1, 3));
+  put(out, "h", vnum(hc));
+  put(out, "clus", regs(l2, h, w, nc));
+  return true;
+}
+
 }  // namespace sh
