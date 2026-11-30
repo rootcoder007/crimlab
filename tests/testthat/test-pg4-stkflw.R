@@ -68,7 +68,7 @@ test_that("lftab() is the actuarial table of its help", {
   ev <- c(20, 15, 10, 5)
   ce <- c(4, 6, 2, 3)
   r <- lftab(br, events = ev, cens = ce, ci = "log")
-  n <- 60
+  n <- sum(ev + ce)
   nj <- n - c(0, cumsum(ev + ce))[1:4]
   np <- nj - ce / 2
   q <- ev / np
@@ -88,11 +88,11 @@ test_that("lftab() is the actuarial table of its help", {
 })
 
 test_that("trnmat() probabilities, stationary law and Theil index", {
-  st <- c("a", "b", "b", "c", "a", "a", "c", "b", "a", "c")
-  id <- c(1, 1, 1, 1, 2, 2, 2, 3, 3, 3)
+  st <- c("a", "b", "b", "c", "a", "a", "c", "b", "a", "c", "b")
+  id <- c(1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3)
   r <- trnmat(st, id)
   cn <- matrix(0, 3, 3, dimnames = list(c("a", "b", "c"), c("a", "b", "c")))
-  for (k in 2:10) if (id[k] == id[k - 1]) {
+  for (k in 2:11) if (id[k] == id[k - 1]) {
     cn[st[k - 1], st[k]] <- cn[st[k - 1], st[k]] + 1
   }
   expect_equal(unname(r$count), unname(cn))

@@ -16,8 +16,8 @@ test_that("tpsurf() solves the thin-plate system of its help", {
     sum(cf[1:12] * ph(sqrt((u - x)^2 + (v - y)^2))) + cf[13] + cf[14] * u +
       cf[15] * v
   }
-  expect_equal(r$fitted, mapply(fs, x, y), tolerance = 1e-8)
-  expect_equal(r$z[2, 3], fs(r$x[2], r$y[3]), tolerance = 1e-8)
+  expect_equal(r$fitted, unname(mapply(fs, x, y)), tolerance = 1e-8)
+  expect_equal(r$z[2, 3], unname(fs(r$x[2], r$y[3])), tolerance = 1e-8)
 })
 
 test_that("rndtst() exact p-value enumerates every assignment", {

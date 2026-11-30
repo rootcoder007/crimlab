@@ -24,7 +24,7 @@ test_that("spwt() knn and band weights are those of its help", {
     expect_equal(m[i, ], v / sum(v), tolerance = 1e-12)
   }
   b <- pg4wm(spwt(p, type = "band", d = 0.3, style = "raw"))
-  expect_equal(b, (d <= 0.3 & d > 0) * 1)
+  expect_equal(b, unname((d <= 0.3 & d > 0) * 1))
 })
 
 test_that("gearc() statistic and variances are those of its help", {

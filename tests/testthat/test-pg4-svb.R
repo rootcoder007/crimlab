@@ -35,10 +35,10 @@ test_that("cjrirt() summaries are those of its chains", {
 test_that("anomin(), ordirt(), dynirt() and bunfld() repeat with a seed", {
   set.seed(4)
   v <- (outer(rnorm(12), rnorm(14), "*") + matrix(rnorm(168), 12) > 0) * 1
-  a <- anomin(v, nsamp = 20, burn = 5, seed = 6)
+  a <- anomin(v, nsamp = 20, burn = 5, seed = 6, minvotes = 5)
   expect_equal(unname(a$ideal[, 1]), unname(colMeans(a$draws$X[, , 1])),
                tolerance = 1e-10)
-  expect_identical(anomin(v, nsamp = 20, burn = 5, seed = 6), a)
+  expect_identical(anomin(v, nsamp = 20, burn = 5, seed = 6, minvotes = 5), a)
   y <- matrix(sample(1:3, 120, TRUE), 30)
   expect_identical(ordirt(y, nsamp = 20, burn = 5, seed = 7),
                    ordirt(y, nsamp = 20, burn = 5, seed = 7))

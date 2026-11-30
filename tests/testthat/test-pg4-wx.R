@@ -33,7 +33,9 @@ test_that("wystep() is the stepdown of its help", {
   pt <- cummax(pt)
   p <- numeric(3)
   p[o] <- pt
-  expect_equal(r$p, p, tolerance = 1e-12)
+  expect_equal(r$padj, p, tolerance = 1e-12)
+  expect_equal(r$p, colMeans(abs(nl) >= rep(abs(obs), each = 100) - 1e-12),
+               tolerance = 1e-12)
 })
 
 test_that("wdqx() gives Guerette's worked example", {

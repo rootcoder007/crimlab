@@ -38,7 +38,7 @@ test_that("stpcp() step statistic and Pettitt's K", {
 
 test_that("cusrv() is the recursion of its help", {
   y <- c(4, 6, 5, 5, 9, 12, 7, 15)
-  r <- cusrv(y, expd = 5, k = 0.5, h = 3, trans = "rossi")
+  r <- cusrv(y, expd = rep(5, 8), k = 0.5, h = 3, trans = "rossi")
   z <- (y - 15 + 2 * sqrt(y * 5)) / (2 * sqrt(5))
   s <- numeric(8)
   p <- 0
