@@ -180,7 +180,8 @@ bad("erlpri", lam = c(5, 5), mu = 1, c = 10)
 ok("enfal", w = c(a = 10.2, b = 9.6, c = 6.1, d = 4.5), total = 100, min = 5)
 ok("enfal", w = c(1, 1, 1), total = 2)
 bad("enfal", w = c(1, 1), total = 3, min = 2)
-ok("mtord", file = file.path(Sys.getenv("HOME"), "tmp/rev4/wops/inst/extdata/mtosamp.csv"))
+# run in cli/, row in cli/testf.tsv (cli/vp/mtosamp.csv is inst/extdata/mtosamp.csv)
+ok("mtord", file = "vp/mtosamp.csv")
 ok("ebsafe", obs = c(16, 6, 4, 16, 1, 5, 17, 12, 8, 3, 9, 9, 16, 2, 2, 2, 1, 1, 1, 9, 0, 0, 0, 5, 6, 1),
    pred = c(13.18, 13.15, 7.16, 8.56, 3.93, 4.19, 8.26, 5.22, 6.49, 5.31, 5.75, 8.19, 6.79,
             5.26, 5.25, 2.86, 3.41, 1.57, 1.67, 3.30, 1.92, 2.36, 1.93, 2.09, 2.98, 2.47),
