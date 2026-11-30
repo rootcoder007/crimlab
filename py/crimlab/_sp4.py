@@ -156,3 +156,30 @@ def clgt(y: Any, x: Any, case: Any, level: Any = 0.95, tol: Any = 1e-10, maxit: 
     True
     """
     return jcall("clgt", y=y, x=x, case=case, level=level, tol=tol, maxit=maxit, xn=xn)
+
+
+def grfsim(x: Any, y: Any, v: Any, ax: Any, ay: Any, model: Any, nugget: Any, psill: Any, range: Any,
+           krig: Any = "ordinary", mean: Any = None, nsim: Any = 1, seed: Any = 42) -> Any:
+    r"""Conditional simulation of a Gaussian random field.
+
+    The arguments are those of R's ``grfsim()``, with the targets as ``ax``,
+    ``ay`` and the variogram spelled out (``model``, ``nugget``, ``psill``,
+    ``range``).
+
+    Notes
+    -----
+    Unconditional draw :math:`S = R^\top e` from the Cholesky factor of the
+    joint covariance, conditioned by kriging:
+    :math:`Z_c(s_0) = p(s_0; Z) + S(s_0) - p(s_0; S_n)` with simple or
+    ordinary kriging (Schabenberger and Gotway 2005, sec. 7.2.2, eq. 7.1).
+    Normal draws as R's ``rnorm()`` after ``set.seed(seed)``.
+
+    Examples
+    --------
+    >>> r = grfsim(x=[0, 1, 0, 1], y=[0, 0, 1, 1], v=[1, 2, 2, 3], ax=[0.5], ay=[0.5],
+    ...            model="exponential", nugget=0.1, psill=1, range=1, nsim=2)
+    >>> list(r)
+    ['sim', 'pred', 'var', 'krig', 'nsim']
+    """
+    return jcall("grfsim", x=x, y=y, v=v, ax=ax, ay=ay, model=model, nugget=nugget, psill=psill,
+                 range=range, krig=krig, mean=mean, nsim=nsim, seed=seed)

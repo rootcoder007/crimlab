@@ -2472,6 +2472,7 @@ const Ent ents[] = {
     {"lnnidx", "x y sx? sy? sid? len? dist?", lnnidx},
     {"grvty", "o d cost? par? fun? imp? cons? lam? tau? tol? maxit?", grvty},
     {"clgt", "y x case level? tol? maxit? xn?", clgt},
+    {"grfsim", "x y v ax ay model nugget psill range krig? mean? nsim? seed?", grfsim},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
