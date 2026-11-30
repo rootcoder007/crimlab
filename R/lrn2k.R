@@ -60,7 +60,16 @@
   if (!is.list(v) || !length(v)) {
     return(if (is.list(v) && !length(v)) NULL else v)
   }
-  num <- vapply(v, function(e) is.null(e) || (!is.list(e) && is.numeric(e)), NA)
+  sc <- function(e) is.null(e) || (!is.list(e) && is.numeric(e))
+  # .odjson() reads a JSON array as a list: a row is a list of numbers
+  rw <- vapply(v, function(e) is.list(e) && length(e) > 0L &&
+                 all(vapply(e, sc, NA)), NA)
+  if (all(rw) && length(unique(lengths(v))) == 1L) {
+    return(do.call(rbind, lapply(v, function(e) {
+      vapply(e, function(z) if (is.null(z)) NA_real_ else z, 0)
+    })))
+  }
+  num <- vapply(v, sc, NA)
   if (all(num) && length(unique(lengths(v))) == 1L && lengths(v)[1L] > 1L) {
     return(do.call(rbind, lapply(v, function(e) as.numeric(e))))
   }
