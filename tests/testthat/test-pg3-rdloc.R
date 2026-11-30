@@ -14,7 +14,7 @@ test_that("rdloc() with a window is the OLS jump with HC1 errors", {
   e <- s$y - X %*% b
   m <- nrow(X)
   B <- solve(crossprod(X))
-  V <- B %*% crossprod(X * c(e)) %*% B * m / (m - 4)
+  V <- B %*% crossprod(X * c(e)) %*% B
   cv <- f$coef[f$coef$method == "conventional", ]
   expect_equal(cv$est, b[2], tolerance = 1e-10)
   expect_equal(cv$se^2 / (m / (m - 1)), V[2, 2], tolerance = 1e-8)
