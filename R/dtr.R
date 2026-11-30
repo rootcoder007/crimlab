@@ -11,6 +11,21 @@
 #' unique and smooth response, not its direction. Gives the chosen level at
 #' each certainty; of tied optima (within `1e-12`), the largest.
 #'
+#' @section Setting and notation:
+#' Levels \eqn{x_1 < \dots < x_n}{x_1 < ... < x_n} with benefits
+#' \eqn{B(x_k)}{B(x_k)} and sanctions \eqn{S(x_k)}{S(x_k)} (increasing);
+#' certainties \eqn{p \ge 0}{p >= 0}.
+#'
+#' @section Algorithm:
+#' For each \eqn{p}{p}, the net benefit at every level, its maximum, and
+#' the largest level within \eqn{10^{-12}}{1e-12} of it. \eqn{O(n)}{O(n)}
+#' per certainty; exact on the menu.
+#'
+#' @section Assumptions:
+#' A risk-neutral offender who knows \eqn{p}{p} and \eqn{S}{S} and chooses
+#' from a finite menu; perceived and actual certainty are the same. It is
+#' the model's comparative static, not an estimate.
+#'
 #' @param x The levels of offending on the menu: finite numbers, no level
 #'   twice (any order).
 #' @param ben The benefit of each level: finite numbers.
@@ -48,6 +63,24 @@ detrsp <- function(x, ben, sanc, p) {
 #' \beta_1}{b3 = -rho b1}, and \eqn{-\beta_3 / \beta_1}{-b3 / b1} is the
 #' discount rate \eqn{\rho}{rho} the response implies. The rate is identified
 #' only under that model of the response.
+#'
+#' @section Setting and notation:
+#' Regimes \eqn{r = 1, \dots, n}{r = 1, ..., n} with \eqn{(p_r, s_r,
+#' c_r)}{(p_r, s_r, c_r)} and, when given, responses \eqn{y_r}{y_r};
+#' \eqn{X}{X} the \eqn{n \times 4}{n x 4} design.
+#'
+#' @section Algorithm:
+#' The rank of \eqn{X}{X} column by column, a column whose
+#' part not explained by those before it is below \eqn{10^{-7}}{1e-7} of
+#' its norm adding nothing; each dimension's identification by the rank
+#' with and without its column; with `y` and full rank, the least-squares
+#' coefficients and \eqn{\hat\rho = -\hat\beta_3 / \hat\beta_1}{rho =
+#' -b3 / b1}.
+#'
+#' @section Assumptions:
+#' A linear response in the design's terms; identification here is
+#' algebraic (rank), not statistical: collinear but not exactly so
+#' dimensions are reported identified while their estimates are imprecise.
 #'
 #' @param p,s,c The certainty, severity and delay of each regime: finite
 #'   numbers, one per regime (`p` and `s` positive with `log = TRUE`).
@@ -96,6 +129,20 @@ dtrid <- function(p, s, c, y = NULL, log = FALSE, rho = NULL) {
 #' from the payoffs and the spatial structure, while here it is imposed
 #' on a population without space. Integrated by fourth-order Runge-Kutta;
 #' the drift of the invariant measures the integration error.
+#'
+#' @section Setting and notation:
+#' Shares \eqn{x = (x_1, x_2, x_3)}{x = (x1, x2, x3)} on the simplex, stake
+#' \eqn{a}{a}, step \eqn{\Delta t}{dt} = `dt`, `steps` steps; the invariant
+#' \eqn{V(x) = x_1 x_2 x_3}{V(x) = x1 x2 x3}.
+#'
+#' @section Algorithm:
+#' Classical fourth-order Runge-Kutta with fixed step \eqn{\Delta t}{dt};
+#' `drift` reports how far \eqn{V}{V} moved, the measure of the integration
+#' error. \eqn{O(\mathrm{steps})}{O(steps)}.
+#'
+#' @section Assumptions:
+#' An infinite well-mixed population with deterministic replicator
+#' dynamics; it illustrates the cycle and does not model any population.
 #'
 #' @param a The stake: one finite number, not 0.
 #' @param x The starting shares: three numbers from 0 summing to 1.
@@ -203,6 +250,22 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #' criminals, as in the figure; its first-order transition at 0.5625
 #' falls lower on a lattice of 100 (0.55 already ends with inspectors).
 #'
+#' @section Setting and notation:
+#' Strategies C, P, O (ordinary, criminal, inspector) with shares
+#' \eqn{x_k}{x_k}; grid points \eqn{(T, g)}{(T, g)}; the symbols above.
+#'
+#' @section Algorithm:
+#' Mean field: `steps` discrete replicator steps at each grid point.
+#' Lattice: the random sequential updates above, every uniform from the
+#' package's generator at `seed`, then the shares after the last step.
+#' \eqn{O(\mathrm{steps}\, n_T n_g)}{O(steps nT ng)} or
+#' \eqn{O(\mathrm{steps}\, L^2 n_T n_g)}{O(steps L^2 nT ng)}.
+#'
+#' @section Assumptions:
+#' The payoffs above, relative to a fine of 1; the phases depend on the
+#' update rule and the lattice, and the mean-field map has no spatial
+#' structure. A simulation, not an estimate.
+#'
 #' @param temp,cost The temptations and inspection costs of the grid:
 #'   finite numbers.
 #' @param steps The replicator steps at each point: one whole number from
@@ -277,6 +340,19 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #'
 #' For the collider (Berkson) bias that selection on a common effect creates,
 #' see Barocas, Hardt and Narayanan (2023, ch. 5).
+#'
+#' @section Setting and notation:
+#' \eqn{a, e, b_g}{a, e, bg} as above; \eqn{c_{jk}}{c_jk} the share of
+#' arrestees with cause one \eqn{j}{j} and cause two \eqn{k}{k}, normalised to
+#' sum to 1.
+#'
+#' @section Algorithm:
+#' Closed forms per pair of prevalences.
+#'
+#' @section Assumptions:
+#' Independent causes in the population and arrest as the deterministic
+#' OR of the causes; any arrest model in which the causes add to the
+#' chance of arrest gives the same sign of association among arrestees.
 #'
 #' @param a,e The prevalences of the two causes: numbers strictly between 0
 #'   and 1, one per scenario or one for all.
