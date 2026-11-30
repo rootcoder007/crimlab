@@ -105,12 +105,12 @@ pldalr <- function(vq, vk, x = NULL, spk = NULL, par = NULL) {
     .ckstop(fn, "`vq` and `vk` must have the same size")
   }
   if (is.null(par) == is.null(x)) .ckstop(fn, "give `x` and `spk`, or `par`")
-  .pldalr2(vq, vk, x, spk, par, fn, pr, v, p)
+  .pldalr2(vq, vk, x, spk, par, fn, pr, p)
 }
 
 #' pldalr() from here on, split off to keep it short.
 #' @noRd
-.pldalr2 <- function(vq, vk, x, spk, par, fn, pr, v, p) {
+.pldalr2 <- function(vq, vk, x, spk, par, fn, pr, p) {
   if (!is.null(x)) {
     x <- pr(x, "x")
     if (ncol(x) != p) .ckstop(fn, "`x` must have %d columns", p)
