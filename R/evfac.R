@@ -54,7 +54,7 @@
 #' \eqn{\alpha}{alpha}. For \eqn{K = 2} this controls the family-wise
 #' error of the three statements; for \eqn{K > 2} the corroboration given
 #' here is that of the marginal tests and does not run the full closed
-#' procedure over subsets (it is not done).
+#' procedure over subsets.
 #'
 #' @section Partial-rank factors from `y`:
 #' `y` has one row per block \eqn{b = 1, \dots, B}{b = 1..B} and one
@@ -111,7 +111,8 @@
 #' @param alpha The level of the closed test. Default `0.05`.
 #' @param alt For `y`: `"less"` (each later group lower, the default) or
 #'   `"greater"`.
-#' @param narm `TRUE` to drop blocks of `y` with a missing value.
+#' @param narm `TRUE` to drop blocks of `y` with a missing value. Default
+#'   `FALSE`.
 #' @return An object of class `evfac`, a list: `fac`, a data frame of the
 #'   partial-rank factors (`fac`, `stat`, `mean`, `var`, `z`, `p`; `NULL`
 #'   when `p` is given); `grid`, a data frame with one row per combination

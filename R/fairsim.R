@@ -130,7 +130,8 @@ fairsim <- function(n = 2000, groups = c("A", "B"), props = NULL,
 #'   (distances are Euclidean; an officer exactly at `radius` counts).
 #' @param p The chance one officer in range sees an incident: one number
 #'   above 0 and at most 1. Default `0.85`.
-#' @param draw `TRUE` to draw whether each incident is detected.
+#' @param draw `TRUE` to draw whether each incident is detected. Default
+#'   `FALSE`.
 #' @param seed `NULL` to draw the seed of the detections from R's
 #'   generator, or one whole number from 0; read only with `draw`.
 #' @return A data frame with one row per incident: `k` (officers in range),

@@ -66,9 +66,11 @@
 #' outside that is no check.
 #'
 #' @inheritParams plntfx
-#' @param y `NULL` or the name of the outcome of interest (numbers).
+#' @param y `NULL` (the default: the controls only) or the name of the
+#'   outcome of interest (numbers).
 #' @param nc The names of the negative-control outcome columns (numbers).
-#' @param x `NULL` or the names of the covariate columns (numbers); for
+#' @param x `NULL` (the default: no covariates) or the names of the
+#'   covariate columns (numbers); for
 #'   `print()`, an object of class `falsctl`.
 #' @param nperm The permutations: a whole number from 0 (none) to
 #'   1000000. Default `0`.
