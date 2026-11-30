@@ -24,7 +24,7 @@ as numbers is taken as those numbers.}
 
 \item{acc, a, b}{Accumulators from \code{onlsmry()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 \code{onlsmry()}, \code{smryupd()} and \code{smrymrg()}: an

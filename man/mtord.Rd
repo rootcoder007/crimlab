@@ -4,7 +4,7 @@
 \alias{mtord}
 \title{Read the Ontario Ministry of Transportation's provincial traffic volumes}
 \usage{
-mtord(file, keep9999 = FALSE, text = NULL)
+mtord(file = NULL, keep9999 = FALSE, text = NULL)
 }
 \arguments{
 \item{file}{The path of the CSV file.}

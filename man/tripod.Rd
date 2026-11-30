@@ -18,7 +18,7 @@ vector or list, names the item identifiers.}
 
 \item{x}{A result of \code{tripod()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{"tripod"}:

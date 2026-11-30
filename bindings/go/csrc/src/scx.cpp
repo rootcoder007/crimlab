@@ -37,14 +37,6 @@ int tsvd(const Mat &a, int kmax, Mat &u, std::vector<double> &d, Mat &v) {
   return K;
 }
 
-Mat keep(const Mat &m, int K) {
-  Mat o(m.r, K);
-  for (int k = 0; k < K; ++k) {
-    for (int i = 0; i < m.r; ++i) o(i, k) = m(i, k);
-  }
-  return o;
-}
-
 }  // namespace scx
 
 using scx::zc;

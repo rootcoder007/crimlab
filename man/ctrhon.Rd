@@ -59,13 +59,13 @@ training, above 0 and below 1.}
 \item{seed}{The seed of the draw of the training rows; R's random
 state is restored afterwards.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The confidence level of each interval.}
 
 \item{object}{A result of \code{ctrhon()}.}
 
 \item{newx}{A matrix or data frame with the columns of the fit.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{ctrhon}, a list: \code{tree}, a data frame of

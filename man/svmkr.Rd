@@ -48,7 +48,7 @@ columns), no missing values.}
 \item{type}{For \code{predict()}: \code{"class"} or \code{"dec"} (the decision values,
 one column per pair).}
 
-\item{...}{Not used.}
+\item{...}{Ignored.}
 }
 \value{
 An object of class \code{svmkr}, a list: \code{class} (forecasts at the

@@ -392,7 +392,11 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
       }
     }
     const double nw = loss();
-    const bool done = old - nw <= tol * std::max(old, 1e-300);
+    // the loss is known to the rounding of the coordinates only (about
+    // eps^2 ta): at an exact fit its changes are rounding, so the fall is
+    // measured against 1e-20 ta at least and the sweep count does not
+    // depend on the platform
+    const bool done = old - nw <= tol * std::max(old, 1e-20 * ta);
     old = nw;
     if (done) {
       conv = true;

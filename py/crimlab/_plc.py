@@ -661,7 +661,8 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
         computed at every that many points and joined by straight lines: whole numbers
         from 1 (1 fits every point).
     start
-        The season of the first value, from 1 to ``per``.
+        The season of the first value, from 1 to ``per``; ``NULL``: that of a ``ts``
+        ``y``, else 1.
 
     Returns
     -------

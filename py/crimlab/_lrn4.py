@@ -915,9 +915,9 @@ def svrfit(x: Any, y: Any, kern: Any = "radial", cost: Any = 1, epsilon: Any = 0
     eps
         The stopping tolerance: one positive number.
     maxit
-        The most iterations.
+        The most iterations, for ``svrfit()``.
     newx
-        ``NULL``, or rows at which to predict.
+        ``NULL``, or rows at which to predict, for ``svrfit()``.
 
     Returns
     -------

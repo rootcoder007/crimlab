@@ -139,7 +139,7 @@ bool dstfit(Ctx &c, Val &out) {
   const int n = sat<int>(x.size());
   struct Row {
     int f, k;
-    bool ok;
+    bool ok = false;
     double ll, aic, bic, ks, ad;
     std::vector<double> p;
   };

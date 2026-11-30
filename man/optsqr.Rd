@@ -30,7 +30,7 @@ conditions), \code{"random"} (poor conditions), \code{"definite"} or
 
 \item{x}{An \code{optsqr} result.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{optsqr} with one row per search:

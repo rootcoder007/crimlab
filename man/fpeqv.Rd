@@ -16,7 +16,7 @@ non-negative (for example the \code{co2eg} element of a
 
 \item{x}{A result of \code{fpeqv()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{fpeqv} with \code{carkm} (numeric,

@@ -55,7 +55,7 @@ the bias in the first row, by columns).}
 \item{maxit, reltol}{The iterations and relative tolerance of the BFGS
 of \code{\link[stats:optim]{stats::optim()}} (the core's copy of it).}
 
-\item{newx}{\code{NULL}, or rows to forecast.}
+\item{newx}{\code{NULL}, or rows to forecast, for \code{dnnfit()}.}
 
 \item{object}{A \code{dnnfit} object (for \code{predict()}).}
 

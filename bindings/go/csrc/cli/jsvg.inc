@@ -268,9 +268,12 @@ inline void panel(std::string &o, Pan p, double cx, double cy, double cw, double
   }
   if (!p.ax.own && !p.ax.none) ticks(p.x0, p.x1, p.ax);
   if (!p.ay.own && !p.ay.none) ticks(p.y0, p.y1, p.ay);
+  // the left margin grows with the widest tick label at 8 px a character
+  // (0.64 em of 12.5 px, the width of a digit in the widest common sans
+  // serif fonts), so the axis title beside the labels never runs into them
   std::size_t wd = 0;
   for (const std::string &s : p.ay.lab) wd = std::max(wd, s.size());
-  const double ml = (p.ay.none ? 14 : 20 + 6.6 * static_cast<double>(wd)) + (p.ylab.empty() ? 0 : 20);
+  const double ml = (p.ay.none ? 14 : 20 + 8 * static_cast<double>(wd)) + (p.ylab.empty() ? 0 : 20);
   const Box b = {cx + ml, cy + 34, cx + cw - 14 - p.mr, cy + ch - (p.xlab.empty() ? 30 : 48), p.x0, p.x1, p.y0, p.y1};
   const std::string cid = "c" + std::to_string(id);
   o += "<clipPath id=\"" + cid + "\"><rect x=\"" + px(b.l) + "\" y=\"" + px(b.t) + "\" width=\"" + px(b.r - b.l) +
@@ -493,7 +496,8 @@ inline bool bcdfs(In s) {
   p.x1 = hi(x);
   for (std::size_t i = 0; i < lv.size(); ++i) {
     std::vector<double> v = rows(x, g, lv[i]), q = rows(y, g, lv[i]);
-    v.insert(v.begin(), v[0]);
+    const double v0 = v[0];  // by value, not a reference into v
+    v.insert(v.begin(), v0);
     q.insert(q.begin(), 0.0);
     It l = line(v, q, cl[i], sat<int>(i) + 1, 2);
     l.kind = STEP;

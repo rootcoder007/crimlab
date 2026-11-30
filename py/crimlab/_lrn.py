@@ -1185,7 +1185,7 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     ----------
     x
         The predictors: a numeric matrix (or a data frame of numeric columns), at least
-        two rows, no missing values.
+        two rows, no missing values, for ``bartfx()``.
     y
         The outcome: numbers (``"gaussian"``), two classes (``"binomial"``: a factor,
         its second level the class 1; or values, sorted) or two or more classes
@@ -1222,7 +1222,8 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     level
         The probability of the intervals.
     newx
-        ``NULL``, or rows to forecast: a matrix with the columns of ``x``.
+        ``NULL``, or rows to forecast: a matrix with the columns of ``x``, for
+        ``bartfx()``.
     seed
         The seed of the chain: one whole number from 0 to 4294967295.
 

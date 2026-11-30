@@ -23,9 +23,9 @@ length of \code{seg}).}
 
 \item{dist}{\code{"network"} or \code{"manhattan"}.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}.}
+\item{...}{Passed on to \code{\link[=ptmap]{ptmap()}}.}
 
-\item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
+\item{main, col, pal}{The title, colours and palette, as for \link{plotm}.}
 }
 \value{
 A list of class \code{lnnidx}: \code{stat}, a named vector (\code{n}, \code{mean},

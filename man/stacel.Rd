@@ -56,11 +56,12 @@ taken as \code{count} incidents at its centroid, which these hot-spot rules
 treat exactly as coincident points. Zones with count 0 get \code{NA}; the
 random-expectation threshold counts incidents, not zones.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}.}
+\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}, for \code{plot.stacel()}.}
 
 \item{pts}{\code{NULL}, or the points searched, drawn under the ellipses.}
 
-\item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
+\item{main, col, pal}{Title, colours and palette as in \link{plotm}, for
+\code{plot.stacel()}.}
 }
 \value{
 A list. \code{cl}, the hot-spot area of each point (zone) (a row of

@@ -19,7 +19,7 @@ plotcoh(
 )
 }
 \arguments{
-\item{y}{The outcome: numbers, one per row.}
+\item{y}{The outcome: numbers, one per row, for \code{plotcoh()}.}
 
 \item{unit, time}{The unit and the period of each row; \code{time} numbers.}
 

@@ -23,13 +23,13 @@ row per time.}
 
 \item{seed}{\code{NULL} (drawn) or the seed of the permutations.}
 
-\item{...}{Graphical parameters passed to \code{plot()}.}
+\item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.ediv()}.}
 
-\item{main}{The title (default a description).}
+\item{main}{The title (default a description), for \code{plot.ediv()}.}
 
 \item{col}{One colour per segment.}
 
-\item{pal}{A palette name for the colours.}
+\item{pal}{A palette name for the colours, for \code{plot.ediv()}.}
 }
 \value{
 A list of class \code{ediv}: \code{cpts} the last time of every segment

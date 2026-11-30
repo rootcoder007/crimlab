@@ -26,3 +26,8 @@ pairs by the cumulative sums against those by the cumulative
 differences at that row, whose Spearman correlation is \code{rho}
 (Rabinowitz 1976, "Goodness of fit"). The paper has no figure of these.
 }
+\examples{
+R <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
+           c(20, 60, 60, 60, 20))
+plot(losord(R))
+}

@@ -48,7 +48,7 @@ row if treated.}
 
 \item{x}{A result of \code{catcal()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{catcal}, a list: \code{coef}, a data frame

@@ -47,7 +47,7 @@ generator is set from it and restored afterwards.}
 
 \item{digits}{The number of significant digits printed.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{"cstcut"}:

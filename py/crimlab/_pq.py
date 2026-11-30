@@ -1212,7 +1212,7 @@ def cfrst(y: Any = None, d: Any = None, x: Any = None, fold: Any = None, m: Any 
         causal forests ``seed + 1000 + k``. The forests draw from their own generator: R's
         random state is not used.
     level
-        The level of the intervals.
+        The confidence level of each interval.
 
     .. rdoc end
 
@@ -1469,7 +1469,7 @@ def ctrhon(x: Any, y: Any = None, d: Any = None, m1: Any = None, m0: Any = None,
         The seed of the draw of the training rows; R's random state is restored
         afterwards.
     level
-        The level of the intervals.
+        The confidence level of each interval.
 
     .. rdoc end
 

@@ -34,7 +34,7 @@ outcome table; \code{NULL} (the default) uses the table.}
 
 \item{x}{An object of class \code{crf}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{crf} with: \code{rr} and \code{logrr}, the

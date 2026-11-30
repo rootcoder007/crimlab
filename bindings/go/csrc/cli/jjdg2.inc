@@ -543,17 +543,17 @@ bool flgcmp(Ctx &c, Val &out) {
   std::stable_sort(o0.begin(), o0.end(), [&](std::size_t x, std::size_t z) { return scd[x] < scd[z]; });
   const Dvec ea = np > 0 ? each(sat<std::size_t>(np), sd) : Dvec();
   auto shares = [&](const std::vector<std::vector<char>> &f) {
-    Dvec al(gs.size(), 0), tw(gs.size(), 0);
+    Dvec al(gs.size(), 0), tws(gs.size(), 0);
     for (std::size_t t = 0; t < m; ++t) {
       bool all = true;
       for (std::size_t j = 0; j < K; ++j) all = all && f[j][t];
       for (std::size_t h = 0; h < gs.size(); ++h) {
         if (h > 0 && gcd[t] != sat<int>(h)) continue;
-        tw[h] += w[ix[t]];
+        tws[h] += w[ix[t]];
         if (all) al[h] += w[ix[t]];
       }
     }
-    for (std::size_t h = 0; h < gs.size(); ++h) al[h] /= tw[h];
+    for (std::size_t h = 0; h < gs.size(); ++h) al[h] /= tws[h];
     return al;
   };
   Dvec st_, sg_, sn_, sk_, sa_, si_, sr_, sp_;
@@ -581,18 +581,18 @@ bool flgcmp(Ctx &c, Val &out) {
       for (std::size_t h = 0; h < gs.size(); ++h) hit[h] += ab[h] >= al[h] - 1e-9;
     }
     for (std::size_t h = 0; h < gs.size(); ++h) {
-      double tw = 0;
+      double twh = 0;
       Dvec fw(K, 0);
       for (std::size_t t = 0; t < m; ++t) {
         if (h > 0 && gcd[t] != sat<int>(h)) continue;
-        tw += w[ix[t]];
+        twh += w[ix[t]];
         for (std::size_t j = 0; j < K; ++j) fw[j] += w[ix[t]] * f[j][t];
       }
       double ind = 1;
-      for (std::size_t j = 0; j < K; ++j) ind *= fw[j] / tw;
+      for (std::size_t j = 0; j < K; ++j) ind *= fw[j] / twh;
       st_.push_back(q);
       sgn.push_back(gs[h]);
-      sn_.push_back(tw);
+      sn_.push_back(twh);
       sk_.push_back(static_cast<double>(K));
       sa_.push_back(al[h]);
       si_.push_back(ind);

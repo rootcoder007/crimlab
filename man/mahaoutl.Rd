@@ -22,7 +22,7 @@ construction).}
 
 \item{x}{A result of \code{mahaoutl()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("mahaoutl", "data.frame")} with

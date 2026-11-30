@@ -29,7 +29,7 @@ them with two rows or more.}
 \item{at}{\code{NULL}, or a data frame of covariate profiles, one per row,
 with a column for every covariate, for predicted probabilities.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The confidence level of each interval.}
 
 \item{...}{Not used by \code{print()}; passed to the plot by \code{plot()}.}
 

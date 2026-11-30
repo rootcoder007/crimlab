@@ -39,7 +39,7 @@ predictors.}
 \item{vif}{The variance inflation factor above which \code{print()} counts a
 predictor.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{olsdx}, a list: \code{coef}, one row per term

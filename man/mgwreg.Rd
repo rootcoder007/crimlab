@@ -27,7 +27,7 @@ column (intercept first).}
 \item{tol, maxit}{The convergence tolerance and the most rounds of each
 backfitting run.}
 
-\item{...}{Passed to \code{\link[=ptmap]{ptmap()}}.}
+\item{...}{Passed on to \code{\link[=ptmap]{ptmap()}}.}
 
 \item{which}{The covariate whose local coefficients are drawn: a name
 or number.}

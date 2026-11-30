@@ -865,12 +865,12 @@ bool fct2k(Ctx& c, Val& out) {
       dv[i] = x * x;
     }
     df = dn - nr;
-    const double s = 2 * std::sqrt(trlsum(dv) / df) / std::sqrt(dn);
+    const double sev = 2 * std::sqrt(trlsum(dv) / df) / std::sqrt(dn);
     for (std::size_t j = 0; j < m; ++j) {
-      se[j] = s;
-      pv[j] = 2 * clab_pt(-std::fabs(est[j] / s), df, 1);
+      se[j] = sev;
+      pv[j] = 2 * clab_pt(-std::fabs(est[j] / sev), df, 1);
     }
-    me = clab_qt(1 - (1 - level) / 2, df, 1) * s;
+    me = clab_qt(1 - (1 - level) / 2, df, 1) * sev;
   } else {
     std::vector<double> a(m), b;
     for (std::size_t j = 0; j < m; ++j) a[j] = std::fabs(est[j]);

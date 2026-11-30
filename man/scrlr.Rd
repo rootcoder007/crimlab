@@ -14,7 +14,7 @@ scrlr(
 )
 }
 \arguments{
-\item{x}{The case scores: finite numbers.}
+\item{x}{The case scores: finite numbers, for \code{scrlr()}.}
 
 \item{same, diff}{Calibration scores of same-source and different-source
 pairs: finite numbers, at least two each.}

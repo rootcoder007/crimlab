@@ -22,7 +22,8 @@ vadrm(x, rate = NULL, thr = -30, wlen = 0.02, step = 0.01)
 
 \item{wlen, step}{Frame length and advance in seconds, as \code{\link[=spgrm]{spgrm()}}.}
 
-\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot).}
+\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot), for
+\code{print.vadrm()}.}
 }
 \value{
 An object of class \code{"vadrm"}: \code{db} (\eqn{D_t}{D_t}), \code{keep}

@@ -378,7 +378,9 @@ bool cnftab(Ctx &c, Val &out) {
         pnba.push_back(ba);
         prat.push_back(ab / ba);
         plo.push_back(lo / (1 - lo));
-        phi.push_back(hi / (1 - hi));
+        // ba = 0 < ab: the upper limit of the share is 1 and the ratio Inf
+        // (computed, 1 - hi was 0 or one rounding unit by the processor)
+        phi.push_back(ba == 0 && ab > 0 ? HUGE_VAL : hi / (1 - hi));
       }
     }
     const std::size_t e = 5 * K + np;

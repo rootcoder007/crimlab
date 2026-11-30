@@ -17,7 +17,7 @@ positive whole number (default 20).}
 
 \item{x}{A result of \code{misspat()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("misspat", "data.frame")}, one row

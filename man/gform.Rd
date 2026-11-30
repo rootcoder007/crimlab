@@ -19,10 +19,10 @@ gform(
 \arguments{
 \item{y}{The outcome: numbers (0 and 1 for \code{"binom"}).}
 
-\item{d}{The treatment: 0 and 1 (or \code{FALSE} and \code{TRUE}).}
+\item{d}{The treatment: 0 and 1 (or \code{FALSE} and \code{TRUE}), for \code{gform()}.}
 
 \item{x}{The covariates: a numeric matrix, data frame or vector, one
-row per unit.}
+row per unit, for \code{gform()}.}
 
 \item{est}{\code{"gform"} (the default) or \code{"gest"}.}
 

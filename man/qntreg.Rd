@@ -45,7 +45,7 @@ bootstrap (\code{se = "boot"} only).}
 \item{seed}{The seed of the bootstrap, a whole number from 0 below
 \eqn{2^{53}}{2^53}; \code{NULL} draws one from R's generator.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The confidence level of each interval.}
 
 \item{...}{Not used by \code{print()}; passed to the plot by \code{plot()}.}
 

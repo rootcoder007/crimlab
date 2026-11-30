@@ -45,13 +45,13 @@ from 10.}
 
 \item{x}{An \code{etsfit} result.}
 
-\item{...}{Graphical parameters passed to \code{plot()}.}
+\item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.etsfit()}.}
 
 \item{main}{The title (default the model name).}
 
 \item{col}{Three colours: data, fit and forecast.}
 
-\item{pal}{A palette name for the colours.}
+\item{pal}{A palette name for the colours, for \code{plot.etsfit()}.}
 }
 \value{
 A list of class \code{etsfit}: \code{model} the chosen name (as

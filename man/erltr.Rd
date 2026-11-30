@@ -28,13 +28,13 @@ number above 0.}
 
 \item{x}{An \code{erltr} result.}
 
-\item{...}{Graphical parameters passed to \code{plot()}.}
+\item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.erltr()}.}
 
-\item{main}{The title (default a description).}
+\item{main}{The title (default a description), for \code{plot.erltr()}.}
 
 \item{col}{Two colours: transient and stationary probability.}
 
-\item{pal}{A palette name for the colours.}
+\item{pal}{A palette name for the colours, for \code{plot.erltr()}.}
 }
 \value{
 A list of class \code{erltr}: \code{tab}, a data frame with a row per

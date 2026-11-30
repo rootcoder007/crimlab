@@ -47,7 +47,7 @@ and restored afterwards.}
 
 \item{digits}{The number of decimals printed.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{"cnftab"}:

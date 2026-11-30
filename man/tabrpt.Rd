@@ -51,7 +51,7 @@ comparisons, as \code{\link[stats:p.adjust]{stats::p.adjust()}} names it (defaul
 
 \item{x}{A \code{tabrpt} result.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{tabrpt}, a list: \code{check} (the \code{\link[=catchk]{catchk()}}

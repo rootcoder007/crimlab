@@ -32,7 +32,7 @@ the label, exposure, population and rate; defaults \code{"fsa"},
 
 \item{x}{An object of class \code{polbrdarea}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{polbrdarea} with one row per area,

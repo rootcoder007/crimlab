@@ -42,7 +42,7 @@ result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).
 
 \item{level}{The level of the intervals: above 0, below 1.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{blproj}, a list: \code{coef}, a data frame

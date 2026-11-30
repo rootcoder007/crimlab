@@ -704,9 +704,10 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
     y
         The outcome: numbers (0 and 1 for ``"binom"``).
     d
-        The treatment: 0 and 1 (or ``FALSE`` and ``TRUE``).
+        The treatment: 0 and 1 (or ``FALSE`` and ``TRUE``), for ``gform()``.
     x
-        The covariates: a numeric matrix, data frame or vector, one row per unit.
+        The covariates: a numeric matrix, data frame or vector, one row per unit, for
+        ``gform()``.
     est
         ``"gform"`` (the default) or ``"gest"``.
     fam
@@ -889,7 +890,7 @@ def ebwt(d: Any, x: Any, mom: int = 1, q: Any = None, y: Any = None, tol: float 
     tol
         The largest imbalance allowed, in standard deviations.
     maxit
-        The most Newton steps.
+        The most Newton steps, for ``ebwt()``.
 
     Returns
     -------

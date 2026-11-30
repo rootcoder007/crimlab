@@ -37,7 +37,8 @@ in the unit of the coordinates.}
 
 \item{...}{Passed to the plotting of lines (as in \link{plotm}).}
 
-\item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
+\item{main, col, pal}{Title, colours and palette as in \link{plotm}, for
+\code{plot.ripenv()}.}
 }
 \value{
 A list. \code{env}, a data frame with one row per radius: \code{r}, \code{obs}

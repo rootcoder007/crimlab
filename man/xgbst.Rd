@@ -56,7 +56,8 @@ values).}
 \item{subsample, colsample}{The shares of rows (drawn without
 replacement for each tree) and of columns (for each tree): in (0, 1].}
 
-\item{newx}{\code{NULL}, or rows to forecast, with the columns of \code{x}.}
+\item{newx}{\code{NULL}, or rows to forecast, with the columns of \code{x}, for
+\code{xgbst()}.}
 
 \item{seed}{The seed of the subsamples: the core's generator draws them
 as R's \code{sample.int()} draws after \code{set.seed(seed)}, so R, the command
@@ -68,7 +69,7 @@ line and Python give the same trees (R's own stream is not touched).}
 \item{type}{For \code{predict()}: \code{"response"} (means, probabilities;
 for classes a matrix) or \code{"link"}.}
 
-\item{...}{Not used.}
+\item{...}{Not used by \code{xgbst()}.}
 
 \item{digits}{Significant digits printed.}
 

@@ -53,7 +53,7 @@ or a matrix with the columns of \code{x}.}
 \item{type}{For \code{predict()}: \code{"class"} (a factor) or \code{"dec"}, the
 decision values.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 
 \item{digits}{The significant digits printed.}
 }

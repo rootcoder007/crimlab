@@ -237,9 +237,6 @@ struct BstOut {
 };
 // nf > 0: the cross-validated path only (o.cv); nf 0: the fit on all rows
 int sgbst(const BstIn &in, BstOut &o);
-// The mean loss sum_i w_i l(y_i, f_i) / sum_i w_i over n rows.
-double bstloss(int dist, double alpha, const double *y, const double *w,
-               const double *f, int n);
 // F at n rows of x from the first ntree trees of a stored ensemble.
 void bstrun(const double *x, int n, const int *ncat, double f0, int ntree,
             const int *off, const int *var, const double *cut, const int *cat,

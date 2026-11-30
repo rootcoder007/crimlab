@@ -123,7 +123,7 @@ count particles into a concentration grid.}
 \code{(n, seed, stream)} returning \code{n} standard normals; step
 \code{k} (from 0) draws streams \code{2k} for x and \code{2k + 1} for y.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 \code{pgsig()}: a list with \code{sigmay} and \code{sigmaz}.

@@ -46,10 +46,10 @@ number.}
 
 \item{x}{A \code{pwr2s} result.}
 
-\item{...}{Further graphical arguments.}
+\item{...}{Further graphical arguments, for \code{plot.pwr2s()}.}
 
 \item{main, col, pal}{The title, colours and palette, as for the package's
-other plots.}
+other plots, for \code{plot.pwr2s()}.}
 }
 \value{
 A data frame of class \code{pwr2s}, one row per \code{delta} and \code{alpha}

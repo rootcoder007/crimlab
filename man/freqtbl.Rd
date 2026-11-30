@@ -24,7 +24,7 @@ percentages still sum to 100.}
 
 \item{x}{A result of \code{freqtbl()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A data frame of class \code{c("freqtbl", "data.frame")} with

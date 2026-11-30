@@ -36,16 +36,16 @@ bartfx(
 \item{object}{A \code{bartfx} object fitted with \code{keep = TRUE}.}
 
 \item{newx}{\code{NULL}, or rows to forecast: a matrix with the columns of
-\code{x}.}
+\code{x}, for \code{bartfx()}.}
 
 \item{draws}{For \code{predict()}: \code{TRUE} for the kept draws at \code{newx} (a
 matrix, one row per draw; for several classes a list of them by
 class), \code{FALSE} for their summaries.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 
 \item{x}{The predictors: a numeric matrix (or a data frame of numeric
-columns), at least two rows, no missing values.}
+columns), at least two rows, no missing values, for \code{bartfx()}.}
 
 \item{y}{The outcome: numbers (\code{"gaussian"}), two classes
 (\code{"binomial"}: a factor, its second level the class 1; or values,

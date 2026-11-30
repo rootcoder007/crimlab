@@ -18,7 +18,7 @@ crosswind coordinates of the grid, in metres from the source.}
 \item{z}{Numeric scalar, the receptor height in metres; default \code{0}
 (ground level).}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{plmfld}: \code{field} (a numeric matrix of

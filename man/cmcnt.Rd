@@ -36,7 +36,7 @@ T_theta, T_x}: correlation, degrees, pixels.}
 
 \item{x}{A \code{cmcnt} result.}
 
-\item{...}{Further graphical arguments.}
+\item{...}{Further graphical arguments, for \code{plot.cmcnt()}.}
 
 \item{main, col, pal}{The title, the colour of the CMC cells, and the
 palette of the surface.}

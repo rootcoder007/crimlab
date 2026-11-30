@@ -639,7 +639,7 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     Parameters
     ----------
     x
-        The case scores: finite numbers.
+        The case scores: finite numbers, for ``scrlr()``.
     same
         Calibration scores of same-source and different-source pairs: finite numbers,
         at least two each.

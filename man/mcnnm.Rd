@@ -47,7 +47,7 @@ lambda}, a positive number.}
 
 \item{x}{A result of \code{mcnnm()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 An object of class \code{mcnnm}, a list: \code{att}, the mean effect on

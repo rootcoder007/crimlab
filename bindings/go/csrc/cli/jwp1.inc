@@ -96,40 +96,46 @@ bool detcrv(Ctx &c, Val &out) {
   std::sort(sd.begin(), sd.end());
   const double ns = static_cast<double>(s.size()), nd = static_cast<double>(d.size());
   const std::size_t m = u.size() + 1;
-  std::vector<double> thr(m), pf(m), pm(m), pr(m), rc(m);
+  std::vector<double> thr(m), pf(m), pm(m), pr(m), rc(m), ca(m), cb(m);
   for (std::size_t k = 0; k < m; ++k) {
     thr[k] = k == 0 ? -Inf : u[k - 1];
     const double a = k == 0 ? 0 : static_cast<double>(std::upper_bound(ss.begin(), ss.end(), thr[k]) - ss.begin());
     const double b = k == 0 ? 0 : static_cast<double>(std::upper_bound(sd.begin(), sd.end(), thr[k]) - sd.begin());
+    ca[k] = a;
+    cb[k] = nd - b;
     pm[k] = a / ns;
     pf[k] = 1 - b / nd;
     const double tp = ns * (1 - pm[k]), fp = nd * pf[k];
     pr[k] = tp + fp > 0 ? tp / (tp + fp) : NA;
     rc[k] = 1 - pm[k];
   }
-  // the lower convex hull by the monotone chain, points by pfa then pmiss
+  // the lower convex hull by the monotone chain, points by pfa then pmiss;
+  // the turns are taken on the counts behind the rates (cb / nd, ca / ns):
+  // whole numbers, whose products are exact, so a point on an edge is
+  // collinear on every machine (with the rounded rates a fused multiply-add
+  // kept it on some)
   std::vector<std::size_t> o(m);
   for (std::size_t k = 0; k < m; ++k) o[k] = k;
   std::stable_sort(o.begin(), o.end(), [&](std::size_t i, std::size_t j) {
-    return pf[i] < pf[j] || (pf[i] == pf[j] && pm[i] < pm[j]);
+    return cb[i] < cb[j] || (cb[i] == cb[j] && ca[i] < ca[j]);
   });
-  std::vector<double> hx, hy;
+  std::vector<std::size_t> hv;
   for (std::size_t i : o) {
-    while (hx.size() >= 2) {
-      const std::size_t k = hx.size() - 1;
-      const double cr = (hx[k] - hx[k - 1]) * (pm[i] - hy[k - 1]) - (hy[k] - hy[k - 1]) * (pf[i] - hx[k - 1]);
+    while (hv.size() >= 2) {
+      const std::size_t q = hv[hv.size() - 1], r = hv[hv.size() - 2];
+      const double cr = (cb[q] - cb[r]) * (ca[i] - ca[r]) - (ca[q] - ca[r]) * (cb[i] - cb[r]);
       if (cr > 0) break;
-      hx.pop_back();
-      hy.pop_back();
+      hv.pop_back();
     }
-    hx.push_back(pf[i]);
-    hy.push_back(pm[i]);
+    hv.push_back(i);
   }
   // the chain ends with the vertical edge up from (1, 0) when the lowest
   // scores are same source: that end is not on the lower hull
-  while (hx.size() >= 2 && hx[hx.size() - 1] == hx[hx.size() - 2]) {
-    hx.pop_back();
-    hy.pop_back();
+  while (hv.size() >= 2 && cb[hv[hv.size() - 1]] == cb[hv[hv.size() - 2]]) hv.pop_back();
+  std::vector<double> hx, hy;
+  for (std::size_t i : hv) {
+    hx.push_back(pf[i]);
+    hy.push_back(pm[i]);
   }
   double eer = hx.back();
   for (std::size_t k = 0; k < hx.size(); ++k) {

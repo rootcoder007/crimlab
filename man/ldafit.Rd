@@ -36,7 +36,7 @@ class (by name when named), positive and summing to 1.}
 
 \item{digits}{Significant digits printed.}
 
-\item{main, col, pal}{Title, colours and palette of the plot.}
+\item{main, col, pal}{Title, colours and palette of the plot, for \code{ldafit()}.}
 }
 \value{
 An object of class \code{ldafit}, a list: \code{type}; \code{lev}, the

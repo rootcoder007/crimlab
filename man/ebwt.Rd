@@ -23,7 +23,7 @@ treated.}
 
 \item{tol}{The largest imbalance allowed, in standard deviations.}
 
-\item{maxit}{The most Newton steps.}
+\item{maxit}{The most Newton steps, for \code{ebwt()}.}
 }
 \value{
 An object of class \code{ebwt}, a list: \code{w} (one per unit); \code{lam},

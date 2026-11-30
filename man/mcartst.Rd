@@ -21,7 +21,7 @@ in any mean or covariance entry between iterations falls below it.}
 
 \item{x}{A result of \code{mcartst()}.}
 
-\item{...}{Not used.}
+\item{...}{Not used here.}
 }
 \value{
 A list of class \code{c("mcartst", "list")}: \code{statistic},

@@ -18,7 +18,7 @@ most 2147483647.}
 
 \item{polarity}{The column of the stimulus placed on the left.}
 
-\item{seed}{The seed.}
+\item{seed}{The seed of the random draws.}
 }
 \value{
 A list of class \code{bamscl}: \code{zeta}, \code{sd} and \code{interval} (2.5\%

@@ -1531,7 +1531,7 @@ def hwfc(y: Any, per: Any, type: Any = "additive", h: Any = None, alpha: Any = N
     type
         ``"additive"`` (the default) or ``"multiplicative"``.
     h
-        The steps to forecast: one whole number from 1.
+        The steps to forecast: one whole number from 1, for ``hwfc()``.
     alpha
         ``NULL`` (estimated) or the smoothing parameter of the level, trend and season:
         one number in [0, 1] (``alpha`` above 0).

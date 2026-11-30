@@ -7,7 +7,7 @@
 addcst(D, type = "cailliez", ndim = 2, c0 = NULL, maxit = 100, tol = 1e-10)
 }
 \arguments{
-\item{D}{A symmetric matrix of dissimilarities.}
+\item{D}{A symmetric matrix of dissimilarities, for \code{addcst()}.}
 
 \item{type}{\code{"cailliez"} (the smallest Euclidean constant) or \code{"ma"}
 (Messick-Abelson).}
