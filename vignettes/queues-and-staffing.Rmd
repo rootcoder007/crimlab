@@ -106,6 +106,109 @@ cycle with the staffing step curve, and the achieved probability of delay
 against the target. Not a reproduction of their numbers (their cases need
 their parameter grid).
 
+## Cyclic demand: the six figures of Green, Kolesar and Soares
+
+Calls for service rise and fall over the day, and a planner staffs in
+blocks (hours, half-hours, shifts). The usual method, SIPP, takes the
+average call rate of each block and asks an Erlang C table how many
+call-takers keep the chance of waiting under the target. Green, Kolesar
+and Soares (2001) showed that this often fails: the queue lags behind the
+calls, so the blocks just after a rise are short of staff. `erlcyc()`
+staffs a cycle by SIPP and by their remedies (SIPP Max: the busiest moment
+of the block; SIPP Mix; and the "lagged" forms that look one lag earlier)
+and then computes, exactly, how the queue behaves over the day with that
+staffing, as the paper did.
+
+Their example (section 2.1): a centre open 24 hours, 4-minute calls
+(`mu = 16` an hour), 256 calls an hour on average with a peak of 512 and
+almost none at the trough (`ra = 1`), one-hour blocks, a target of 20 per
+cent delayed. Figure 1 shows the call rate and the SIPP staffing as steps
+(right axis: call-takers on duty).
+
+```{r gks1, eval = ops, fig.height = 4.5}
+e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
+            rules = c("savg", "smax"))
+e
+plot(e, type = "rate", rule = "savg")
+```
+
+Figure 2: the chance that a caller waits, minute by minute, under SIPP.
+The day's average meets the target (about 0.18), but it swings far above
+it after each change of staff, in 16 of the 48 half-hours; staff-hours 496.
+
+```{r gks2, eval = ops, fig.height = 4}
+plot(e, rule = "savg")
+```
+
+Figure 3: with SIPP Max (staff each block for its busiest moment) the
+target holds all day, for 532 staff-hours instead of 496.
+
+```{r gks3, eval = ops, fig.height = 4}
+plot(e, rule = "smax")
+```
+
+Figures 4 to 6 use a financial services call centre's half-hourly call
+volumes. The paper draws them but does not print them, so the curve below
+is built to its description (low near 30 an hour at 1 a.m., a peak near
+2,100 at 8:30, a plateau near 1,900, a second peak at 1 p.m., a smooth
+fall to midnight, a daily mean of 948); its numbers are not the
+company's. Six-minute calls (`mu = 10`), one-hour blocks, target 0.2.
+Figure 4: the half-hourly rates and the sinusoid nearest them.
+
+```{r gks4, eval = ops, fig.height = 4.5}
+t <- seq(0.25, 23.75, by = 0.5)
+up <- 1 / (1 + exp(-(t - 6.2) / 0.55))
+dn <- pmin(1, pmax(0, 1 - (t - 13.6) / 9.2))^1.4
+g <- function(m) exp(-(t - m)^2 / 0.72)
+f <- 30 + 1850 * up * dn + 250 * (g(8.5) + g(13))
+lam <- f * 948 / mean(f)
+fc <- erlcyc(lam = lam, mu = 10, tgt = 0.2, rules = c("savg", "lmax"))
+fc
+plot(fc, type = "rate")
+```
+
+Figure 5: SIPP on that curve misses the target badly after the morning
+rise and through the afternoon. Figure 6: Lag Max (staff each block for
+the busiest moment one lag earlier) keeps under it, for about 9 per cent
+more staff-hours, as the paper found.
+
+```{r gks5, eval = ops, fig.height = 4}
+plot(fc, rule = "savg")
+plot(fc, rule = "lmax")
+```
+
+The paper's tables come from the same engine. `print(erlrel(...))`
+lays out the count of half-hours above 110 per cent of the target (Tables
+2, 6, 7; `what = "win"` gives Table 9's best rule, `what = "meas"` Table
+5); a small corner of their grid:
+
+```{r gks6, eval = ops}
+r <- erlrel(mu = c(2, 8), rho = c(2, 8), ra = 1, plen = 2, tgt = 0.2,
+            rules = "savg", nrec = 96)
+print(r, what = "n110")
+```
+
+`erlinf()` gives the infinite-server load behind the lag (the delay
+\(L = \arctan(\omega/\mu)/\omega\) of the peak and the damping of the
+swing), and `erlisa()` staffs every few minutes by the iterative staffing
+algorithm of Green, Kolesar and Whitt (2007), here with callers who hang
+up after 30 seconds on average.
+
+```{r gks7, eval = ops, fig.height = 6}
+erlinf(lbar = 256, ra = 1, mu = 16)
+s <- erlisa(lbar = 256, ra = 1, mu = 16, tgt = 0.2, pat = 0.5 / 60,
+            nrec = 96)
+s
+plot(s)
+```
+
+Reading the results: the paper's printed staff-hours for SIPP Avg and Lag
+Avg are reproduced exactly; SIPP Max and Lag Max within two staff-hours
+(their maximum appears to be taken over 5-minute points, the default
+`mx = "grid"`); the probabilities of delay agree to about 0.01 for the
+averages and to a few hundredths for the maxima (their solver is not
+described in the paper).
+
 ## Priorities (Shortle et al. section 4.4)
 
 `erlpri()`: non-preemptive priority classes in an M/M/c queue; class k waits

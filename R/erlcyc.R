@@ -44,7 +44,9 @@
 #' probability that all servers are busy), searched upwards from
 #' \eqn{\lfloor\tilde\lambda_i/\mu\rfloor + 1}{floor(lam~_i / mu) + 1}
 #' (from 1 with `pat`) as the paper's "iterative version of the Erlang
-#' delay equation". With \eqn{W_i = I_i}{W_i = I_i} (no lag) or
+#' delay equation" (with `pat`, a number \eqn{s}{s} with \eqn{s\mu <
+#' \lambda}{s mu < lam} whose queue would need more than \eqn{10^6}{1e6}
+#' states to settle is taken as always busy). With \eqn{W_i = I_i}{W_i = I_i} (no lag) or
 #' \eqn{W_i = I_i - L}{W_i = I_i - L} (lagged):
 #' \describe{
 #'   \item{`"savg"`, `"lavg"`}{SIPP Avg and Lag Avg: \eqn{\tilde\lambda_i
@@ -91,7 +93,9 @@
 #' times, between breakpoints (period starts, record points and the cells
 #' of a step rate), each gap cut into equal steps \eqn{h}{h} with
 #' \eqn{h(\max\lambda + \max_i s_i\mu + N\theta) \le 1}{h (max lam + max s
-#' mu + N theta) <= 1}. From an empty system the cycle is repeated until
+#' mu + N theta) <= 1} (inside the method's region of stability; against
+#' steps a thousand times smaller the probabilities agree to about
+#' \eqn{10^{-6}}{1e-6}). From an empty system the cycle is repeated until
 #' the state at the start of a cycle changes by less than
 #' \eqn{10^{-10}}{1e-10} in every probability (at most 200 cycles), the
 #' periodic steady state the paper studies; the last cycle is recorded.

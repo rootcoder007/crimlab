@@ -170,6 +170,10 @@ inline double erlc(double a, int s) {
 inline double erla(double lam, double mu, double th, int s) {
   if (lam <= 0) return 0;
   if (th <= 0) return erlc(lam / mu, s);
+  // note: the terms fall only past k = s + (lam - s mu) / th; when that is
+  // beyond 1e6 states (slow abandonment, s mu < lam) all servers are busy
+  // with probability 1 to the precision of this search
+  if (s * mu < lam && (lam - s * mu) / th > 1e6) return 1;
   double l = 0, mx = 0, tot = 0, hi = 0;
   std::vector<double> lt(1, 0.0);
   for (int k = 1;; ++k) {

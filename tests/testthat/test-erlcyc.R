@@ -105,10 +105,12 @@ test_that("erlcyc solves the forward equations (plain R check)", {
   top <- ceiling(max(s) + 3 * 1.9 / 1.5 + 10 * sqrt(3 * 1.9 / 1.5 + 1) + 20)
   lam <- function(t) 3 * (1 + 0.9 * sin(2 * pi * t / 4))
   pd <- .ecode(lam, 1.5, s, 4, 8, top)
-  expect_equal(e$curve$pd, pd, tolerance = 1e-7)
-  expect_equal(e$tab$avg, mean(pd), tolerance = 1e-7)
+  # the package's steps (h times the largest rate at most 1) against
+  # steps of 1e-3: the probabilities agree to about 1e-6
+  expect_lt(max(abs(e$curve$pd - pd)), 1e-5)
+  expect_lt(abs(e$tab$avg - mean(pd)), 1e-5)
   hh <- colMeans(matrix(pd, 2))
-  expect_equal(e$tab$pimax, max(hh), tolerance = 1e-7)
+  expect_lt(abs(e$tab$pimax - max(hh)), 1e-5)
   expect_equal(e$tab$nab, sum(hh > 0.3))
   expect_equal(e$tab$n110, sum(hh > 0.33))
 })
@@ -244,9 +246,13 @@ test_that("SPHA is SIPP Max, MOL uses the infinite-server load", {
   st <- split(e$stf$leff, e$stf$rule)
   expect_equal(st$spha, st$smax)
   expect_equal(st$lspha, st$lmax)
-  i <- erlinf(lbar = 60, ra = 0.7, mu = 1, n = 9600)
-  mm <- colMeans(matrix(i$curve$m, 3200))
-  expect_equal(st$mavg, mm, tolerance = 1e-4)
+  # mu m(t) = lbar (1 + ra d sin(w (t - L))) integrated over each period
+  i <- erlinf(lbar = 60, ra = 0.7, mu = 1)
+  w <- 2 * pi / 24
+  a <- c(0, 8, 16)
+  mm <- 60 * (8 - 0.7 * i$damp / w * (cos(w * (a + 8 - i$lag)) -
+                                        cos(w * (a - i$lag)))) / 8
+  expect_equal(st$mavg, mm, tolerance = 1e-12)
   expect_true(all(st$mmax >= st$mavg))
 })
 
