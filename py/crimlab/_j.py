@@ -58485,6 +58485,34 @@ def asymds(P: Any, model: Any = "gower", ndim: Any = 2, maxit: Any = 300, tol: A
     return jcall("asymds", P=P, model=model, ndim=ndim, maxit=maxit, tol=tol)
 
 
+def shpfit(z: Any, p: Any = 2, weight: Any = False, rotate: Any = False, wmin: Any = 0.01,
+           init: Any = None, maxit: Any = 1000, tol: Any = 1e-10) -> Any:
+    """Fit a circle, ellipse, square, rectangle or rhombus to points.
+
+    The arguments and the result are those of R's ``shpfit()``: see its help
+    page.
+
+    Notes
+    -----
+    Minimises L = sum_i d_i^2 - (sum_i d_i)^2 / n, d_i = (sum_s |u_is|^p)^(1/p),
+    u_is = x_s - w_s z_i't_s (sum_s w_s^2 = m, T orthonormal), by iterative
+    majorisation: x_s+ = sum_i (a_is w_s z_i't_s + b_is) / sum_i a_is with the
+    a_is, b_is of Van Deun and Groenen (2005, eqs. 10-13); relaxed update 2 x+ - x0
+    without weight/rotate; weights by eqs. 24-28, T = K L' from the SVD of P (eqs.
+    29-31). var = L / n, svar = L / (n R^2), R = mean d. Start: centroid, w = 1,
+    T = I. Van Deun and Groenen (2005), doi:10.1287/opre.1050.0253.
+
+    Examples
+    --------
+    >>> r = shpfit(z=[[-9, 2], [-11, -1], [2, 10], [-1, -10], [4, 9], [9, -5],
+    ... [7, 7], [7, -7], [10, 1]])
+    >>> round(r["var"], 8)
+    0.1988332
+    """
+    return jcall("shpfit", z=z, p=p, weight=weight, rotate=rotate, wmin=wmin, init=init,
+                 maxit=maxit, tol=tol)
+
+
 def addcst(D: Any, type: Any = "cailliez", ndim: Any = 2, c0: Any = None,
            maxit: Any = 100, tol: Any = 1e-10) -> Any:
     """Additive constant for Euclidean dissimilarities.

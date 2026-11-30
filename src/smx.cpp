@@ -1329,4 +1329,292 @@ bool k_asymds(const Node &a, Node &out, std::string &err) {
   return true;
 }
 
+
+// --- shpfit(): circles, ellipses, squares, rectangles, rhombi ------------------
+// Van Deun and Groenen (2005): the centre x (and dimension weights w and an
+// orthonormal T) minimising L = sum_i d_i^2 - (sum_i d_i)^2 / n, d_i the
+// l_p distance of x to the transformed point v_i (v_is = w_s z_i't_s),
+// by iterative majorisation (their eqs. 6-16 and the Appendix).
+
+namespace smx {
+
+// The coefficients a_is and b_is of their eqs. 10-12 and 13 at u (one point),
+// r0 the mean distance; ep the small constant of the repairs.
+void shcoef(const std::vector<double> &u, double p, double r0, double ep, std::vector<double> &a,
+            std::vector<double> &b) {
+  const std::size_t m = u.size();
+  std::vector<double> au(m);
+  double d = 0;
+  bool zero = true;
+  for (std::size_t s = 0; s < m; ++s) {
+    au[s] = std::fabs(u[s]);
+    if (au[s] > 0) zero = false;
+  }
+  // all |u| = 0: |u| replaced by ep (the paper's repair) and the linear
+  // terms dropped (their factor u_is0 is 0)
+  if (zero) std::fill(au.begin(), au.end(), ep);
+  if (std::isinf(p)) {
+    for (double t : au) d = std::max(d, t);
+  } else {
+    for (double t : au) d += std::pow(t, p);
+    d = std::pow(d, 1.0 / p);
+  }
+  std::vector<double> b1(m, 0.0), b2(m, 0.0);
+  if (std::isinf(p)) {
+    std::size_t k = 0;
+    for (std::size_t s = 1; s < m; ++s) {
+      if (au[s] > au[k]) k = s;
+    }
+    double u2 = 0;
+    for (std::size_t s = 0; s < m; ++s) {
+      if (s != k) u2 = std::max(u2, au[s]);
+    }
+    const double u1 = au[k];
+    const double aa = u1 - u2 > ep ? u1 / (u1 - u2) : (u1 + ep) / ep;
+    for (std::size_t s = 0; s < m; ++s) {
+      a[s] = aa;
+      b2[s] = s == k ? aa * u2 / u1 : aa;
+    }
+    b1[k] = 1.0 / u1;
+  } else {
+    for (std::size_t s = 0; s < m; ++s) {
+      if (p <= 2) {
+        a[s] = std::pow(std::max(au[s], ep), p - 2.0) / std::pow(d, p - 2.0);
+      } else {
+        a[s] = 2.0 * (p - 1.0);
+        if (au[s] > 0) b2[s] = a[s] - std::pow(au[s], p - 2.0) / std::pow(d, p - 2.0);
+      }
+      if (au[s] > 0) b1[s] = std::pow(au[s], p - 2.0) / std::pow(d, p - 1.0);
+    }
+  }
+  for (std::size_t s = 0; s < m; ++s) b[s] = zero ? 0.0 : (r0 * b1[s] + b2[s]) * u[s];
+}
+
+double lpn(const std::vector<double> &u, double p) {
+  double d = 0;
+  if (std::isinf(p)) {
+    for (double t : u) d = std::max(d, std::fabs(t));
+    return d;
+  }
+  if (p == 2.0) {
+    for (double t : u) d += t * t;
+    return std::sqrt(d);
+  }
+  for (double t : u) d += std::pow(std::fabs(t), p);
+  return std::pow(d, 1.0 / p);
+}
+
+}  // namespace smx
+
+bool k_shpfit(const Node &a, Node &out, std::string &err) {
+  Mat Z;
+  double p, wmin, tol;
+  int mi;
+  bool wt, rot;
+  std::vector<double> x0;
+  if (!getm(a, "z", Z, err) || !getd(a, "p", p, err, 1, HUGE_VAL) || !getb(a, "weight", wt, err) ||
+      !getb(a, "rotate", rot, err) || !getd(a, "wmin", wmin, err, 0, 1) || !geti(a, "maxit", mi, err, 1) ||
+      !getd(a, "tol", tol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const int n = Z.r, m = Z.c;
+  if (n < 3 || m < 1) {
+    err = "`z` must have three rows (points) at least.";
+    return false;
+  }
+  for (double e : Z.v) {
+    if (!std::isfinite(e)) {
+      err = "`z` must hold finite coordinates.";
+      return false;
+    }
+  }
+  if (wt && m != 2) {
+    err = "`weight` needs two columns in `z`: the bound w_s >= wmin is given for two dimensions only.";
+    return false;
+  }
+  if (has(a, "init") && a.at("init")->k != Node::NUL) {
+    if (!getv(a, "init", x0, err) || static_cast<int>(x0.size()) != m) {
+      err = msg("`init` must be a centre of %d coordinates.", m);
+      return false;
+    }
+  }
+  double sc = 0;
+  for (double e : Z.v) sc = std::max(sc, std::fabs(e));
+  const double ep = 1e-10 * std::max(sc, 1e-300);
+  // start: the centroid (their Step 1), w = 1 (sum w_s^2 = m), T = I
+  std::vector<double> x(z(m), 0.0), w(z(m), 1.0);
+  Mat T(m, m);
+  for (int s = 0; s < m; ++s) T(s, s) = 1.0;
+  if (!x0.empty()) {
+    x = x0;
+  } else {
+    for (int s = 0; s < m; ++s) {
+      for (int i = 0; i < n; ++i) x[z(s)] += Z(i, s) / n;
+    }
+  }
+  const bool app = wt || rot;  // the Appendix algorithm, else eqs. 15-16 relaxed
+  Mat A(n, m), B(n, m), V(n, m), Y(n, m);
+  std::vector<double> u(z(m)), ca(z(m)), cb(z(m)), dd(z(n));
+  auto proj = [&]() {
+    for (int i = 0; i < n; ++i) {
+      for (int s = 0; s < m; ++s) {
+        double y = 0;
+        for (int k = 0; k < m; ++k) y += Z(i, k) * T(k, s);
+        Y(i, s) = y;
+        V(i, s) = w[z(s)] * y;
+      }
+    }
+  };
+  auto loss = [&](const std::vector<double> &c, double &r) {
+    double s1 = 0, s2 = 0;
+    for (int i = 0; i < n; ++i) {
+      for (int s = 0; s < m; ++s) u[z(s)] = c[z(s)] - V(i, s);
+      dd[z(i)] = smx::lpn(u, p);
+      s1 += dd[z(i)];
+      s2 += dd[z(i)] * dd[z(i)];
+    }
+    r = s1 / n;
+    return std::max(0.0, s2 - s1 * s1 / n);
+  };
+  proj();
+  double r0 = 0;
+  double L = loss(x, r0);
+  int it = 0;
+  bool conv = false;
+  for (it = 1; it <= mi; ++it) {
+    if (kutil::stop(static_cast<double>(n) * m)) return smx::intr(err, 0);
+    for (int i = 0; i < n; ++i) {
+      for (int s = 0; s < m; ++s) u[z(s)] = x[z(s)] - V(i, s);
+      smx::shcoef(u, p, r0, ep, ca, cb);
+      for (int s = 0; s < m; ++s) {
+        A(i, s) = ca[z(s)];
+        B(i, s) = cb[z(s)];
+      }
+    }
+    // centre, eq. 22 (eq. 15 when w = 1 and T = I)
+    std::vector<double> xn(z(m));
+    for (int s = 0; s < m; ++s) {
+      double num = 0, den = 0;
+      for (int i = 0; i < n; ++i) {
+        num += A(i, s) * V(i, s) + B(i, s);
+        den += A(i, s);
+      }
+      xn[z(s)] = num / den;
+    }
+    double ch = 0;
+    if (!app) {
+      // relaxed update 2 x+ - x0 (their Step 4)
+      for (int s = 0; s < m; ++s) {
+        const double v = 2.0 * xn[z(s)] - x[z(s)];
+        ch = std::max(ch, std::fabs(v - x[z(s)]));
+        x[z(s)] = v;
+      }
+    } else {
+      for (int s = 0; s < m; ++s) ch = std::max(ch, std::fabs(xn[z(s)] - x[z(s)]));
+      x = xn;
+    }
+    if (wt) {
+      // weights, eqs. 24-28: c_s = sum_i a_is y_is^2, r_s = sum_i y_is (x_s
+      // a_is - b_is), q = w0 + (r - C w0) / max c, w = sqrt(m) q / |q|
+      std::vector<double> c(z(m), 0.0), r(z(m), 0.0), q(z(m));
+      double lw = 0, nq = 0;
+      for (int s = 0; s < m; ++s) {
+        for (int i = 0; i < n; ++i) {
+          c[z(s)] += A(i, s) * Y(i, s) * Y(i, s);
+          r[z(s)] += Y(i, s) * (x[z(s)] * A(i, s) - B(i, s));
+        }
+        lw = std::max(lw, c[z(s)]);
+      }
+      if (lw > 0) {
+        for (int s = 0; s < m; ++s) {
+          q[z(s)] = w[z(s)] + (r[z(s)] - c[z(s)] * w[z(s)]) / lw;
+          nq += q[z(s)] * q[z(s)];
+        }
+        if (nq > 0) {
+          std::vector<double> wn(z(m));
+          for (int s = 0; s < m; ++s) wn[z(s)] = std::sqrt(static_cast<double>(m)) * q[z(s)] / std::sqrt(nq);
+          const int k1 = wn[0] >= wn[1] ? 0 : 1, k2 = 1 - k1;
+          if (wn[z(k2)] < wmin) {
+            wn[z(k2)] = wmin;
+            wn[z(k1)] = std::sqrt(m - wmin * wmin);
+          }
+          for (int s = 0; s < m; ++s) ch = std::max(ch, std::fabs(wn[z(s)] - w[z(s)]));
+          w = wn;
+        }
+      }
+    }
+    if (rot) {
+      // rotation, eqs. 29-31: p_s = lambda_s t_s0 + r_s - C_s t_s0 with C_s =
+      // w_s^2 sum_i a_is z_i z_i', r_s = w_s sum_i z_i (x_s a_is - b_is);
+      // T = K L' from P = K Phi L'
+      Mat P(m, m);
+      for (int s = 0; s < m; ++s) {
+        Mat C(m, m);
+        std::vector<double> r(z(m), 0.0);
+        for (int i = 0; i < n; ++i) {
+          const double e = x[z(s)] * A(i, s) - B(i, s);
+          for (int k = 0; k < m; ++k) {
+            r[z(k)] += w[z(s)] * Z(i, k) * e;
+            for (int l = 0; l < m; ++l) C(k, l) += w[z(s)] * w[z(s)] * A(i, s) * Z(i, k) * Z(i, l);
+          }
+        }
+        Mat cu, cv;
+        std::vector<double> ce;
+        svd(C, cu, ce, cv);
+        double lt = 0;
+        for (double e : ce) lt = std::max(lt, e);
+        for (int k = 0; k < m; ++k) {
+          double ct = 0;
+          for (int l = 0; l < m; ++l) ct += C(k, l) * T(l, s);
+          P(k, s) = lt * T(k, s) + r[z(k)] - ct;
+        }
+      }
+      Mat K, Lm;
+      std::vector<double> ph;
+      svd(P, K, ph, Lm);
+      Mat Tn(m, m);
+      for (int k = 0; k < m; ++k) {
+        for (int l = 0; l < m; ++l) {
+          double t = 0;
+          for (int q = 0; q < m; ++q) t += K(k, q) * Lm(l, q);
+          Tn(k, l) = t;
+          ch = std::max(ch, std::fabs(t - T(k, l)));
+        }
+      }
+      T = Tn;
+    }
+    proj();
+    L = loss(x, r0);
+    if (ch < tol) {
+      conv = true;
+      break;
+    }
+  }
+  if (it > mi) it = mi;
+  // the centre in the coordinates of z: c = T W^-1 x
+  std::vector<double> c(z(m), 0.0);
+  for (int k = 0; k < m; ++k) {
+    for (int s = 0; s < m; ++s) c[z(k)] += T(k, s) * x[z(s)] / w[z(s)];
+  }
+  out.add("center", vec(c));
+  out.add("x", vec(x));
+  out.add("radius", num(r0));
+  out.add("loss", num(L));
+  out.add("var", num(L / n));
+  out.add("svar", num(r0 > 0 ? L / n / (r0 * r0) : std::numeric_limits<double>::quiet_NaN()));
+  out.add("d", vec(dd));
+  out.add("w", vec(w));
+  out.add("T", mnode(T));
+  double ang = std::numeric_limits<double>::quiet_NaN();
+  if (m == 2 && T(0, 0) * T(1, 1) - T(0, 1) * T(1, 0) > 0) {
+    ang = std::atan2(T(1, 0), T(0, 0)) * 180.0 / 3.14159265358979323846;
+    if (ang < 0) ang += 360.0;
+  }
+  out.add("angle", num(ang));
+  out.add("p", num(p));
+  out.add("iter", ival(it));
+  out.add("conv", lgl(conv));
+  return true;
+}
+
 }  // namespace svk
