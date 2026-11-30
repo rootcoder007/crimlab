@@ -33,6 +33,7 @@ bad("safbc", ben = 1, cost = 0)
 ok("spfprd", nspf = 4.0080249, cmf = c(1.17, 1.09, 1.01, 1.07), cal = 1.1)
 ok("spfprd", nspf = c(2.1, 3.4, 0.8), cmf = matrix(c(1, 1.1, 0.9, 1.2, 1, 1), 3), cal = 1.2, obs = c(4, 2, 1), k = c(0.2, 0.3, 0.4))
 bad("spfprd", nspf = 1, k = 1)
+ok("spfprd", nspf = c(6.084, 0.525, 2.857), obs = 15, k = c(0.16, 2.36, 0.54), proj = TRUE)
 
 # curepl()
 ok("curepl", y = c(3, 0, 5, 2, 7, 1), mu = c(2.5, 1, 3, 2.2, 4, 1.5), x = c(5, 1, 4, 2, 6, 3))

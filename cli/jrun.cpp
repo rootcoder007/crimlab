@@ -2241,7 +2241,7 @@ const Ent ents[] = {
     {"cgba", "trt cmp yrs level?", rs::cgba},
     {"shfpr", "xb nb xa na level?", rs::shfpr},
     {"safbc", "ben cost i? y? red? proj?", rs::safbc},
-    {"spfprd", "nspf cmf? cal? obs? k?", rs::spfprd},
+    {"spfprd", "nspf cmf? cal? obs? k? proj?", rs::spfprd},
     {"curepl", "y mu x? z? adj?", rs::curepl},
     {"ttcpet", "gap? vf? vl? dt? thr? tout? tin?", rs::ttcpet},
     {"gpdfit", "x u? type? rp? level?", rs::gpdfit},
