@@ -25,7 +25,7 @@
 #' 'causalTree': the criterion is that of an honest regression tree on
 #' the scores.
 #'
-#' @section Setting and estimand:
+#' @section Setting and notation:
 #' Rows \eqn{i = 1, \dots, n}{i = 1..n} carry covariates \eqn{X_i \in
 #' \mathbb{R}^p}{X_i in R^p} and an effect score \eqn{\Gamma_i =
 #' \Gamma_{i1} - \Gamma_{i0}}{G_i = G_i1 - G_i0} with \eqn{E[\Gamma_i
@@ -78,6 +78,14 @@
 #' smaller order). A leaf with no estimation row has `NA`, with one an
 #' `NA` standard error. The intervals are not adjusted for the number of
 #' leaves.
+#'
+#' @section Assumptions:
+#' The scores have conditional mean \eqn{\tau(X_i)}{tau(X_i)}
+#' (unconfoundedness, overlap, nuisances fitted without the rows'
+#' outcomes), the rows are independent, and the split between training
+#' and estimation rows is random. The leaf estimands are defined by the
+#' fitted tree: they are averages over leaves chosen by the data, not
+#' effects of the covariates that define them.
 #'
 #' @param x The covariates: a numeric matrix or data frame of numeric
 #'   columns, one row per observation. For `print()`, a result of
