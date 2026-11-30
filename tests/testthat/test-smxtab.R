@@ -24,7 +24,7 @@ test_that("tunnel: finds the zero-stress solution in two dimensions", {
   r <- smxcmp(D, nstart = 6, methods = c("smacof", "tunnel"), seed = 9)
   expect_true(all(r$stress[, 2] <= r$stress[, 1] + 1e-10))
   expect_lt(r$min[2], 1e-4)
-  expect_error(smxcmp(D, p = 1, methods = "tunnel"), "p` = 2")
+  expect_error(smxcmp(D, p = 3, methods = "tunnel"), "<= 2")
 })
 
 test_that("ptab, qtab and nstart per method (Tables 5, 6)", {
