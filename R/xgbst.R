@@ -34,8 +34,7 @@
 #' @param digits Significant digits printed.
 #' @param main Title of the plot.
 #' @param ... Not used.
-#' @details
-#' \section{Estimator}{
+#' @section Estimator:
 #' The score \eqn{F(x)} (one per class for `"multinom"`) starts at the
 #' constant minimising the loss (the mean, the logit of the share, the
 #' log of the mean, the log class shares) and after round \eqn{m} is
@@ -60,8 +59,7 @@
 #' trying every midpoint between distinct values of the sampled columns
 #' (the exact greedy algorithm); rows with \eqn{x_j \le c}{x_j <= c} go
 #' left.
-#' }
-#' \section{Algorithm, assumptions and what is not done}{
+#' @section Algorithm, assumptions and what is not done:
 #' In the compiled core; a tree costs \eqn{O(\mathrm{depth} \cdot p\, n \log
 #' n)}{O(depth p n log n)}. The training loss of each round is kept
 #' (`loss`), there is no early stopping on held-out rows: choose `ntree`
@@ -72,7 +70,6 @@
 #' kind of trees; its doubled softmax hessian, its default `base_score`
 #' and its handling of `colsample` differ, so forecasts agree closely,
 #' not exactly.
-#' }
 #' @return An object of class `xgbst`, a list: `fit` (fitted response:
 #'   a vector, or for classes a matrix of probabilities), `class` for
 #'   classes, `loss` (training loss per round, starting at round 0),
