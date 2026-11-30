@@ -150,7 +150,9 @@
 #' s(t_j))}{P(N(t_j) >= s(t_j))} and \eqn{E N(t_j)}{E N(t_j)} in the
 #' periodic regime of the \eqn{M_t/M/s_t(+M)}{Mt/M/st(+M)} chain, from
 #' the Kolmogorov forward equations of [erlcyc()] (exact for
-#' `rel = "pre"`). Stationary checks used in the tests (Shortle et al.
+#' `rel = "pre"`; left out when the evaluation would pass
+#' \eqn{10^7}{1e7} Runge-Kutta steps of one cycle times states, as for a
+#' large staff). Stationary checks used in the tests (Shortle et al.
 #' 2018): Erlang C for \eqn{M/M/s}{M/M/s}, \eqn{P(W > 0) = C(s, a)}{P(W >
 #' 0) = C(s, a)}, \eqn{E W = C(s, a)/(s\mu - \lambda)}{E W = C(s, a) / (s
 #' mu - lam)} (section 3.3); the birth-death law of
