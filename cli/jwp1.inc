@@ -882,4 +882,353 @@ bool cmcnt(Ctx &c, Val &out) {
   return true;
 }
 
+
+// ---- pmeta() -----------------------------------------------------------
+
+// The upper tail of F(d1, d2) at x, by R's two branches of pf().
+inline double wpfu(double x, double d1, double d2) {
+  if (d1 * x > d2) return clab_pbeta(d2 / (d2 + d1 * x), d2 / 2, d1 / 2, 1);
+  return clab_pbeta(d1 * x / (d2 + d1 * x), d1 / 2, d2 / 2, 0);
+}
+inline double wpchu(double x, double df) { return clab_pgamma(x / 2, df / 2, 0); }
+
+// Weighted least squares by the normal equations (Cholesky): b, rss and
+// (X'WX)^-1; x is k by p in R's order.
+struct Wls {
+  std::vector<double> b, ci;
+  double rss = 0;
+};
+inline Wls wwls(const std::vector<double> &x, std::size_t k, std::size_t p, const std::vector<double> &y,
+                const std::vector<double> &w) {
+  std::vector<double> a(p * p, 0.0), r(p, 0.0), l(p * p, 0.0);
+  for (std::size_t i = 0; i < p; ++i) {
+    for (std::size_t j = 0; j < p; ++j) {
+      double t = 0;
+      for (std::size_t m = 0; m < k; ++m) t += x[m + k * i] * w[m] * x[m + k * j];
+      a[i + p * j] = t;
+    }
+    for (std::size_t m = 0; m < k; ++m) r[i] += x[m + k * i] * w[m] * y[m];
+  }
+  for (std::size_t j = 0; j < p; ++j) {
+    double d = a[j + p * j];
+    for (std::size_t m = 0; m < j; ++m) d -= l[j + p * m] * l[j + p * m];
+    l[j + p * j] = std::sqrt(d);
+    for (std::size_t i = j + 1; i < p; ++i) {
+      double t = a[i + p * j];
+      for (std::size_t m = 0; m < j; ++m) t -= l[i + p * m] * l[j + p * m];
+      l[i + p * j] = t / l[j + p * j];
+    }
+  }
+  // the inverse of L, then (L L')^-1 = L^-T L^-1
+  std::vector<double> li(p * p, 0.0);
+  for (std::size_t j = 0; j < p; ++j) {
+    li[j + p * j] = 1 / l[j + p * j];
+    for (std::size_t i = j + 1; i < p; ++i) {
+      double t = 0;
+      for (std::size_t m = j; m < i; ++m) t += l[i + p * m] * li[m + p * j];
+      li[i + p * j] = -t / l[i + p * i];
+    }
+  }
+  Wls o;
+  o.ci.assign(p * p, 0.0);
+  for (std::size_t i = 0; i < p; ++i) {
+    for (std::size_t j = 0; j < p; ++j) {
+      double t = 0;
+      for (std::size_t m = std::max(i, j); m < p; ++m) t += li[m + p * i] * li[m + p * j];
+      o.ci[i + p * j] = t;
+    }
+  }
+  o.b.assign(p, 0.0);
+  for (std::size_t i = 0; i < p; ++i) {
+    for (std::size_t j = 0; j < p; ++j) o.b[i] += o.ci[i + p * j] * r[j];
+  }
+  for (std::size_t m = 0; m < k; ++m) {
+    double f = 0;
+    for (std::size_t i = 0; i < p; ++i) f += x[m + k * i] * o.b[i];
+    o.rss += w[m] * (y[m] - f) * (y[m] - f);
+  }
+  return o;
+}
+
+// One column of a term: name and values.
+struct Wcol {
+  std::string nm;
+  std::vector<double> v;
+};
+
+// .pmdes(): the design of the moderators (intercept, main effects in
+// column order, then pairs), the term of each column and the term names.
+inline bool wpmdes(Ctx &c, std::size_t k, int ord, std::vector<double> &x, std::size_t &p, std::vector<int> &asg,
+                   Strs &cn, Strs &tn) {
+  std::vector<std::vector<Wcol>> terms;
+  const Val &o = c["mod"];
+  const char *msg = "`mod` must be a data frame of one complete row per study";
+  if (o.t != Val::OBJ || o.a.empty()) return ckstop(c, msg);
+  Strs nm;
+  for (std::size_t j = 0; j < o.a.size(); ++j) {
+    const Val &col = o.a[j];
+    std::vector<Val> e;
+    for (const Val *pv : elems(col)) e.push_back(*pv);
+    if (e.size() != k) return ckstop(c, msg);
+    bool str = false, num = false;
+    for (const Val &v : e) {
+      if (v.t == Val::NUL) return ckstop(c, msg);
+      if (v.t == Val::STR) str = true;
+      else if (v.t == Val::NUM) num = true;
+      else return ckstop(c, msg);
+    }
+    std::vector<Wcol> t;
+    if (str && !num) {
+      Strs lv;
+      for (const Val &v : e) lv.push_back(v.s);
+      std::sort(lv.begin(), lv.end());
+      lv.erase(std::unique(lv.begin(), lv.end()), lv.end());
+      for (std::size_t q = 1; q < lv.size(); ++q) {
+        Wcol w;
+        w.nm = o.k[j] + lv[q];
+        for (const Val &v : e) w.v.push_back(v.s == lv[q] ? 1 : 0);
+        t.push_back(w);
+      }
+    } else if (num && !str) {
+      Wcol w;
+      w.nm = o.k[j];
+      for (const Val &v : e) w.v.push_back(v.n);
+      t.push_back(w);
+    } else {
+      return ckstop(c, msg);
+    }
+    terms.push_back(t);
+    nm.push_back(o.k[j]);
+    tn.push_back(o.k[j]);
+  }
+  const std::size_t nmain = terms.size();
+  if (ord == 2 && nmain > 1) {
+    for (std::size_t i = 0; i < nmain; ++i) {
+      for (std::size_t j = i + 1; j < nmain; ++j) {
+        std::vector<Wcol> t;
+        for (const Wcol &cb : terms[j]) {
+          for (const Wcol &ca : terms[i]) {
+            Wcol w;
+            w.nm = ca.nm + ":" + cb.nm;
+            for (std::size_t m = 0; m < k; ++m) w.v.push_back(ca.v[m] * cb.v[m]);
+            t.push_back(w);
+          }
+        }
+        terms.push_back(t);
+        tn.push_back(nm[i] + ":" + nm[j]);
+      }
+    }
+  }
+  x.assign(k, 1.0);
+  asg.assign(1, 0);
+  cn.assign(1, "(Intercept)");
+  for (std::size_t t = 0; t < terms.size(); ++t) {
+    for (const Wcol &w : terms[t]) {
+      x.insert(x.end(), w.v.begin(), w.v.end());
+      asg.push_back(static_cast<int>(t) + 1);
+      cn.push_back(w.nm);
+    }
+  }
+  p = asg.size();
+  // the rank as R's qr() sees it: a column whose part orthogonal to the
+  // columns before it is below 1e-7 of its length
+  std::vector<double> q(x);
+  for (std::size_t j = 0; j < p; ++j) {
+    double n0 = 0;
+    for (std::size_t m = 0; m < k; ++m) n0 += x[m + k * j] * x[m + k * j];
+    for (std::size_t i = 0; i < j; ++i) {
+      double d = 0, ni = 0;
+      for (std::size_t m = 0; m < k; ++m) {
+        d += q[m + k * i] * q[m + k * j];
+        ni += q[m + k * i] * q[m + k * i];
+      }
+      if (ni == 0) continue;
+      for (std::size_t m = 0; m < k; ++m) q[m + k * j] -= d / ni * q[m + k * i];
+    }
+    double n1 = 0;
+    for (std::size_t m = 0; m < k; ++m) n1 += q[m + k * j] * q[m + k * j];
+    if (n0 == 0 || std::sqrt(n1 / n0) < 1e-7) return ckstop(c, "the moderators are collinear: drop a column or a term");
+  }
+  return true;
+}
+
+
+bool pmeta(Ctx &c, Val &out) {
+  int meth = 0;
+  CK(ckarg(c, "method", {"fixed", "dl"}, meth));
+  Nv yv;
+  CK(cknum(c, c["y"], "y", yv, false));
+  const std::size_t k = yv.n();
+  if (k < 2) return ckstop(c, "`y` must be at least two finite numbers");
+  if (c.has("se") == c.has("w")) return ckstop(c, "give one of `se` and `w`");
+  const bool isw = !c.has("se");
+  std::vector<double> se, v;
+  auto pos = [&](const char *nm, std::vector<double> &o) {
+    Nv d;
+    if (!cknum(c, c[nm], nm, d, false)) return false;
+    bool good = d.n() == k;
+    for (double z : d.v) good = good && std::isfinite(z) && z > 0;
+    if (!good) return ckstop(c, "`%s` must be positive numbers, one per study", nm);
+    o = d.v;
+    return true;
+  };
+  if (!isw) {
+    CK(pos("se", se));
+    for (double z : se) v.push_back(1 / (z * z));
+  } else {
+    if (meth == 1) return ckstop(c, "random effects need `se`, not `w`");
+    CK(pos("w", v));
+  }
+  double level = 0;
+  CK(wopen(c, "level", 0.95, level));
+  Val lab;
+  if (c.has("lab")) {
+    lab = c["lab"];
+    if (elems(lab).size() != k) return ckstop(c, "`lab` must have one label per study");
+  }
+  Nv od;
+  CK(cknumd(c, "ord", 1, od, 1, 2, false, true));
+  std::vector<double> x;
+  std::size_t p = 1;
+  std::vector<int> asg{0};
+  Strs cn{"(Intercept)"}, tn;
+  if (c.has("mod")) {
+    CK(wpmdes(c, k, static_cast<int>(od[0]), x, p, asg, cn, tn));
+  } else {
+    x.assign(k, 1.0);
+  }
+  const std::vector<double> &y = yv.v;
+  const Wls fe = wwls(x, k, p, y, v);
+  const double dfr = static_cast<double>(k) - static_cast<double>(p);
+  double q = NA, hp = NA, i2 = NA, t2 = NA;
+  if (!isw) {
+    q = fe.rss;
+    hp = k > p ? wpchu(fe.rss, dfr) : NA;
+    i2 = fe.rss > 0 ? std::max(0.0, (fe.rss - dfr) / fe.rss) : 0;
+    // tr(V) - tr((X'VX)^-1 X'V^2 X)
+    std::vector<double> v2(k);
+    for (std::size_t m = 0; m < k; ++m) v2[m] = v[m] * v[m];
+    double tr = 0;
+    for (std::size_t i = 0; i < p; ++i) {
+      for (std::size_t j = 0; j < p; ++j) {
+        double b2 = 0;
+        for (std::size_t m = 0; m < k; ++m) b2 += x[m + k * j] * v2[m] * x[m + k * i];
+        tr += fe.ci[i + p * j] * b2;
+      }
+    }
+    double sv = 0;
+    for (double z : v) sv += z;
+    const double den = sv - tr;
+    t2 = den > 0 ? std::max(0.0, (fe.rss - dfr) / den) : 0;
+  }
+  std::vector<double> wt(v);
+  if (meth == 1) {
+    for (std::size_t m = 0; m < k; ++m) wt[m] = 1 / (se[m] * se[m] + t2);
+  }
+  const Wls ft = meth == 1 ? wwls(x, k, p, y, wt) : fe;
+  if (isw && k <= p) return ckstop(c, "the moderators leave no residual degree of freedom");
+  const double s2 = isw ? ft.rss / dfr : 1;
+  const double cq = isw ? clab_qt((1 + level) / 2, dfr, 1) : clab_qnorm((1 + level) / 2);
+  std::vector<double> ce(p), cs(p), clo(p), chi(p);
+  for (std::size_t i = 0; i < p; ++i) {
+    ce[i] = ft.b[i];
+    cs[i] = std::sqrt(s2 * ft.ci[i + p * i]);
+    clo[i] = ce[i] - cq * cs[i];
+    chi[i] = ce[i] + cq * cs[i];
+  }
+  // the pooled mean without moderators
+  double sw = 0, swy = 0;
+  for (std::size_t m = 0; m < k; ++m) {
+    sw += wt[m];
+    swy += wt[m] * y[m];
+  }
+  const double mu = swy / sw;
+  double s2p = 1;
+  if (isw) {
+    double t = 0;
+    for (std::size_t m = 0; m < k; ++m) t += wt[m] * (y[m] - mu) * (y[m] - mu);
+    s2p = t / static_cast<double>(k - 1);
+  }
+  const double pse = std::sqrt(s2p / sw);
+  const double kq = static_cast<double>(k - 1);
+  const double pq = isw ? clab_qt((1 + level) / 2, kq, 1) : clab_qnorm((1 + level) / 2);
+  const double z = mu / pse, plo = mu - pq * pse, phi = mu + pq * pse;
+  const double pp = isw ? 2 * clab_pt(-std::fabs(z), kq, 1) : 2 * clab_pnorm(-std::fabs(z));
+  Frame pf;
+  pf.num("est", &mu, 1);
+  pf.num("se", &pse, 1);
+  pf.num("lo", &plo, 1);
+  pf.num("hi", &phi, 1);
+  pf.num("stat", &z, 1);
+  pf.num("p", &pp, 1);
+  Frame hf;
+  hf.num("q", &q, 1);
+  hf.num("df", &dfr, 1);
+  hf.num("p", &hp, 1);
+  hf.num("i2", &i2, 1);
+  hf.num("tau2", &t2, 1);
+  Frame cf;
+  cf.str("term", cn);
+  cf.num("est", ce);
+  cf.num("se", cs);
+  cf.num("lo", clo);
+  cf.num("hi", chi);
+  Val an;
+  if (!tn.empty()) {
+    const std::size_t nt = tn.size();
+    std::vector<double> rs(nt + 1);
+    for (std::size_t j = 0; j <= nt; ++j) {
+      std::vector<double> xs;
+      std::size_t pj = 0;
+      for (std::size_t i = 0; i < p; ++i) {
+        if (asg[i] > static_cast<int>(j)) continue;
+        xs.insert(xs.end(), x.begin() + static_cast<std::ptrdiff_t>(k * i),
+                  x.begin() + static_cast<std::ptrdiff_t>(k * (i + 1)));
+        ++pj;
+      }
+      rs[j] = wwls(xs, k, pj, y, wt).rss;
+    }
+    Strs at(tn);
+    std::vector<double> df, ss, ms, st, pv;
+    for (std::size_t j = 0; j < nt; ++j) {
+      double d = 0;
+      for (int a : asg) d += a == static_cast<int>(j) + 1;
+      df.push_back(d);
+      ss.push_back(rs[j] - rs[j + 1]);
+      ms.push_back(ss.back() / d);
+      st.push_back(isw ? ms.back() / s2 : ss.back());
+      pv.push_back(isw ? wpfu(st.back(), d, dfr) : wpchu(st.back(), d));
+    }
+    if (isw) {
+      at.push_back("Residuals");
+      df.push_back(dfr);
+      ss.push_back(rs[nt]);
+      ms.push_back(s2);
+      st.push_back(NA);
+      pv.push_back(NA);
+    }
+    Frame af;
+    af.str("term", at);
+    af.num("df", df);
+    af.num("ss", ss);
+    af.num("ms", ms);
+    af.num("stat", st);
+    af.num("p", pv);
+    an = af.o;
+  }
+  out = vobj();
+  put(out, "pool", pf.o);
+  put(out, "het", hf.o);
+  put(out, "coef", cf.o);
+  put(out, "anova", an);
+  put(out, "test", vstr(isw ? "F" : "chisq"));
+  put(out, "method", vstr(meth == 1 ? "dl" : "fixed"));
+  put(out, "y", vnums(y));
+  put(out, "se", isw ? Val() : vnums(se));
+  put(out, "w", vnums(wt));
+  put(out, "lab", lab);
+  put(out, "level", vnum(level));
+  return true;
+}
+
 }  // namespace wp1

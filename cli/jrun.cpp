@@ -2723,6 +2723,7 @@ const Ent ents[] = {
     {"snpkin", "g method?", wp1::snpkin},
     {"bbxbay", "truth call examiner? level? ngrid? narm?", wp1::bbxbay},
     {"cmcnt", "a b cell ang? maxs? tccf? tang? ttr? minv?", wp1::cmcnt},
+    {"pmeta", "y se? w? mod? ord? method? level? lab?", wp1::pmeta},
     {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
     {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
