@@ -891,6 +891,20 @@ const Fn table[] = {
      k_dnnfit},
     {"svmkr", "x y kernel=radial cost=1 gamma? coef0=0 degree=3 eps=0.001 maxit=100000 lev? nm? newx?", k_svmkr},
     {"lrpk", "mdl newx type?", k_lrpk},
+    {"tvtspl", "n frac=0.5,0.25,0.25 strata? seed=1", k_tvtspl},
+    {"knnsm", "x y k? span=0.25 newx?", k_knnsm},
+    {"splss", "x y w? lambda? df? newx?", k_splss},
+    {"rspfit", "x y deg=1 k=3 knots? newx? level=0.95", k_rspfit},
+    {"tpsreg", "x y lambda? df? newx?", k_tpsreg},
+    {"krrfit", "x y kern=radial sigma=1 degree=1 lambda? df? newx?", k_krrfit},
+    {"ssinf", "x y frac=0.5 crit=aic maxp? level=0.95 seed=1", k_ssinf},
+    {"adlas", "x y gamma=1 init? pf? lambda? nlam=100 lmr=0.001 fold=10 seed=1 tol=1e-10 maxit=100000", k_adlas},
+    {"svrfit", "x y kern=radial cost=1 epsilon=0.1 gamma=1 coef0=0 degree=3 eps=0.001 maxit=1000000 newx?", k_svrfit},
+    {"adbm1", "x y w? ntree=100 depth=1 minnode=10 newx?", k_adbm1},
+    {"rfijv", "x y newx ntree=500 mtry? minnode=5 frac=1 repl=TRUE hon=FALSE imb=0 seed=1", k_rfijv},
+    {"marsfit", "x y degree=1 nk=21 nknot=50 thresh=0.001 penalty? newx?", k_marsfit},
+    {"gastep", "nv pop? fit? gen=0 seed=1 type=binary lo? hi? popsize=50 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1", k_gastep},
+    {"gasel", "x y lrn=ols fold=5 popsize=50 maxgen=100 stall=20 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1 type=binary seed=1", k_gasel},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
