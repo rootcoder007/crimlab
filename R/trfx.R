@@ -53,7 +53,7 @@
 #' @param aadt Average annual daily traffic: numbers from 0 (or `NA`).
 #' @param len Section length in km: numbers from 0.
 #' @param year `NULL`, or the year of each row (leap years have 366 days).
-#' @param days The days of a year without `year`: one number (365). Default 365.
+#' @param days The days of a year without `year`: one number (default 365).
 #' @param dhv,dsplit,trk `NULL`, or the DHV percentage, the design-hour
 #'   directional split percentage and the truck percentage of each row.
 #' @param sadt,sawdt,wadt `NULL`, or the seasonal volumes of each row.
