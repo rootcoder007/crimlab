@@ -77,7 +77,7 @@
 #'   (default 24).
 #' @param posts The posts: numbers from 0 (default 1).
 #' @param wage `NULL`, or the hourly wage: numbers from 0.
-#' @param otx The overtime premium: numbers from 0 (1.5). Default 1.5.
+#' @param otx The overtime premium: numbers from 0 (default 1.5).
 #' @inheritParams erlstf
 #' @param short The hours a year to be covered beyond the roster: numbers
 #'   from 0 (with `wage`). Default 0.
