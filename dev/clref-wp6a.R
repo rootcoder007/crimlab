@@ -87,3 +87,10 @@ bad("ediv", x = c(1, 2, 3), minseg = 2)
 ok("etsfit", y = c(10, 12, 11, 13, 12, 14, 13, 15, 14, 16, 15, 17), model = "AAN", h = 3, nsim = 50, seed = 1)
 ok("etsfit", y = c(5, 9, 6, 10, 6, 11, 7, 12, 7, 13, 8, 14, 8, 15), per = 2, h = 4, nsim = 50, seed = 2)
 bad("etsfit", y = c(1, -2, 3, 4, 5), model = "MNN", seed = 1)
+
+# tfarim()
+ok("tfarim", y = c(20.1, 19.6, 20.4, 20.2, 19.8, 25.3, 23.1, 23.9, 24.6, 25.4, 24.8, 25.6, 25.1, 24.7, 25.3, 25.2),
+   x = as.numeric(1:16 >= 6), tf = c(1, 0, 0), xnew = matrix(1, 3, 1))
+ok("tfarim", y = cumsum(c(0.3, -0.1, 0.4, 0.2, -0.3, 0.1, 0.5, -0.2, 0.3, 0.1, 0.2, -0.4, 0.3, 0.2)), order = c(1, 1, 0),
+   xnew = matrix(0, 2, 0))
+bad("tfarim", y = 1:20, order = c(1, 0))
