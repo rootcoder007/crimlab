@@ -151,7 +151,7 @@ def clgt(y: Any, x: Any, case: Any, level: Any = 0.95, tol: Any = 1e-10, maxit: 
 
     Examples
     --------
-    >>> r = clgt(y=[1, 0, 0, 1, 0, 1], x=[[1], [2], [2], [1], [3], [2]], case=[1, 1, 2, 2, 3, 3])
+    >>> r = clgt(y=[1, 0, 0, 1, 1, 0], x=[[1], [2], [2], [1], [3], [2]], case=[1, 1, 2, 2, 3, 3])
     >>> r["conv"]
     True
     """
