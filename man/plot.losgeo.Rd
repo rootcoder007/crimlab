@@ -4,10 +4,19 @@
 \alias{plot.losgeo}
 \title{Plot a line-of-sight geometry}
 \usage{
-\method{plot}{losgeo}(x, ..., main = NULL)
+\method{plot}{losgeo}(x, which = 1:2, vlab = NULL, clab = NULL, line = TRUE, ..., main = NULL)
 }
 \arguments{
 \item{x}{A \code{\link[=losgeo]{losgeo()}} result.}
+
+\item{which}{The panels drawn (1, 2 or both).}
+
+\item{vlab}{\code{NULL} (no labels), \code{TRUE} (\code{V1}, \code{V2}, ...) or the labels
+of the ideal points.}
+
+\item{clab}{The labels of the objects (\code{NULL}: \code{C1}, \code{C2}, ...).}
+
+\item{line}{Draw the line and segment of the pair.}
 
 \item{...}{Not used.}
 
@@ -17,15 +26,21 @@
 Invisibly, \code{x}.
 }
 \description{
-Left: the ideal points (dots), the objects (labelled circles), the line
-through the pair (dashed) and its segment (solid), the individuals with
-the largest difference and the smallest sum filled (the drawing of
-Rabinowitz 1976, Figures 1-3, on data). Right: \code{\link[=losord]{losord()}}'s order of the
-pairs against their true distances.
+Panel 1: the ideal points (dots, labelled with \code{vlab}), the objects
+(labelled circles), the line through the pair (dashed, with \code{line}) and
+its segment (solid), the individuals with the largest difference and
+the smallest sum filled: the drawing of Rabinowitz (1976), Figures 1-3,
+on data (his Figures 2 and 3 have no line: \code{line = FALSE}). Panel 2:
+\code{\link[=losord]{losord()}}'s order of the pairs against their true distances. Every
+position comes from the core result (\code{lx}, \code{ly}, \code{lv}, \code{box}).
 }
 \examples{
 set.seed(4)
 V <- matrix(runif(400, -2, 2), 200)
 C <- rbind(c(-1, 0), c(1, 0.5), c(0, -1), c(0.5, 1.2))
 plot(losgeo(V, C))
+# Rabinowitz's Figure 1: X, Y on the line through A and B
+g <- losgeo(rbind(c(-3, 3), c(-2.3, 2.6), c(1.2, 0.6), c(1, -1)),
+            rbind(c(-2, 2), c(2, -2)))
+plot(g, which = 1, vlab = c("X", "X'", "Y'", "Y"), clab = c("A", "B"))
 }
