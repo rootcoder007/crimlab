@@ -81,7 +81,8 @@
 #'   default).
 #' @param dx,dif,eps,z The grid spacing, the offenders' diffusion, the
 #'   rise of `b` per unit of crime and the lattice's neighbour count of
-#'   the `"pde"` model: positive numbers (`eps` from 0).
+#'   the `"pde"` model: positive numbers (`eps` from 0). Defaults 1, 1, 1
+#'   and 4.
 #' @param sup `NULL` or an `n` by `n` logical matrix of suppressed sites
 #'   (`"pde"`).
 #' @param seed `NULL` to draw the seed from R's generator, or one whole
@@ -175,7 +176,7 @@ print.sdbsim <- function(x, ...) {
 #'
 #' @param a0,omega,eps,dif,gam,eta,z The model's constants, as for
 #'   [sdbsim()]: one number each, `eps` and `eta` from 0, the others
-#'   positive.
+#'   positive. `z` has the default 1 here, 4 in [sdbsim()].
 #' @param k `NULL` or wavenumbers-squared (numbers from 0) at which to
 #'   tabulate the trace, the determinant and the growth rate.
 #' @return An object of class `sdbthr`, a list: `steady` (`b`, `a`,

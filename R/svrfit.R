@@ -57,7 +57,8 @@
 #' @param epsilon The half width of the insensitive tube: one number from
 #'   0 (default 0.1).
 #' @param gamma `NULL` (\eqn{1/p}) or one positive number.
-#' @param coef0,degree \eqn{c_0} and \eqn{d} of the polynomial kernel.
+#' @param coef0,degree \eqn{c_0} and \eqn{d} of the polynomial kernel
+#'   (`degree` default 3).
 #' @param maxit The most iterations, for `svrfit()` (default 1e6).
 #' @param newx `NULL`, or rows at which to predict, for `svrfit()`.
 #' @param object An `svrfit` object.

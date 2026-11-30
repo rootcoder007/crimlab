@@ -13,7 +13,8 @@
 #'   (default `"radial"`).
 #' @inheritParams svmfit
 #' @param gamma,coef0,degree The kernel's parameters: `gamma` `NULL` for
-#'   \eqn{1/p}, `coef0` a number, `degree` a whole number from 1.
+#'   \eqn{1/p}, `coef0` a number, `degree` a whole number from 1 (default
+#'   3).
 #' @param eps The tolerance of the optimality conditions (default 0.001).
 #' @param maxit The most iterations of each machine (default 1e5).
 #' @param newx `NULL`, or rows to forecast.
