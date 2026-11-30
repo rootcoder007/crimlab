@@ -132,7 +132,7 @@
 #'   (default 1e-6).
 #' @param loss `"logistic"` (RiskSLIM) or `"01"` (SLIM). Default `"logistic"`.
 #' @param wpos The weight of a case with \eqn{y = 1} (that of
-#'   \eqn{y = 0} is 1): one positive number.
+#'   \eqn{y = 0} is 1): one positive number (default 1).
 #' @param exact `NULL` to enumerate when there are at most `maxenum`
 #'   candidates, `TRUE` to enumerate, `FALSE` for the heuristic.
 #' @param maxenum The most candidates enumerated when `exact` is `NULL`

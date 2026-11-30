@@ -57,7 +57,7 @@
 #'   Default `c(0.5, 0.9)`.
 #' @param tgt `NULL`, or the target time: one number from 0.
 #' @param grp `NULL` (one group), or the group of each time: labels.
-#' @param type The quantile type of [stats::quantile()]: 7 or 1.
+#' @param type The quantile type of [stats::quantile()]: 7 or 1 (default 7).
 #' @inheritParams cmpreg
 #' @param narm `TRUE` to drop missing times (and their groups' labels).
 #'   Default `FALSE`.
