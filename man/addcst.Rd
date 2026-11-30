@@ -4,22 +4,38 @@
 \alias{addcst}
 \title{Additive constant for Euclidean dissimilarities}
 \usage{
-addcst(D)
+addcst(D, type = "cailliez", ndim = 2, c0 = NULL, maxit = 100, tol = 1e-10)
 }
 \arguments{
 \item{D}{A symmetric matrix of dissimilarities.}
+
+\item{type}{\code{"cailliez"} (the smallest Euclidean constant) or \code{"ma"}
+(Messick-Abelson).}
+
+\item{ndim}{With \code{type = "ma"}, the dimensionality \eqn{r}, from 1 to
+\eqn{n - 2}.}
+
+\item{c0}{With \code{type = "ma"}, the start \eqn{c^{[0]}}{c[0]}; \code{NULL}
+for the triangle-inequality constant.}
+
+\item{maxit, tol}{With \code{type = "ma"}, the step limit and relative
+tolerance of the iteration.}
 }
 \value{
 A list of class \code{addcst}: \code{c}, \code{D} (the dissimilarities plus
 \eqn{c} off the diagonal), \code{ev} (the eigenvalues of
 \eqn{B^*(c)}{B*(c)}, decreasing), \code{ev0} (those of \eqn{B^*(0)}{B*(0)})
-and \code{floor}.
+and \code{floor}; with \code{type = "ma"} also \code{type}, \code{ndim}, \code{c0}, \code{cs} (the
+path \eqn{c^{[0]}, c^{[1]}, \dots}{c[0], c[1], ...}), \code{roots} (both
+roots of the last quadratic), \code{iter} and \code{conv} (\code{floor} is \code{FALSE}).
 }
 \description{
 The smallest constant \eqn{c} that, added to every dissimilarity off
 the diagonal, makes the matrix Euclidean: the distances of points in at
 most \eqn{n - 2} dimensions (Cailliez 1983; Borg and Groenen 2005,
-section 19.3).
+section 19.3); or, with \code{type = "ma"}, the statistical constant of
+Messick and Abelson (1956) for fallible data in \code{ndim} dimensions
+(Borg and Groenen 2005, section 19.4).
 }
 \details{
 \strong{Notation.} \eqn{\Delta}{Delta} the dissimilarities,
@@ -50,12 +66,45 @@ tolerance of the test.
 
 \strong{Assumptions.} \eqn{\Delta}{Delta} symmetric (to \eqn{10^{-10}}),
 its diagonal ignored. The constant is algebraic (error-free data): with
-fallible data it is too large for the true dimensionality, and the
-Messick-Abelson estimate of Borg and Groenen (2005, section 19.4) is not
-done.
+fallible data it is too large for the true dimensionality: see
+\code{type = "ma"}.
+
+\strong{Messick-Abelson constant} (\code{type = "ma"}). With error the
+\eqn{n - r}{n - r} small eigenvalues of \eqn{B^*(c)}{B*(c)}, \eqn{r}
+= \code{ndim}, are assumed to scatter around zero, so their sum is zero and
+the trace equals the sum of the \eqn{r} largest (eq. 19.5-19.6):
+\deqn{\operatorname{tr} B^*(c) = \sum_{k=1}^{r} q_k^\top B^*(c)\, q_k,}{tr
+B*(c) = sum_(k=1..r) q_k' B*(c) q_k,} \eqn{q_k} the unit eigenvectors of
+the \eqn{r} largest eigenvalues (eq. 19.7). With the \eqn{q_k} held
+fixed this is the quadratic \eqn{a c^2 + b c + d = 0}{a c^2 + b c + d =
+0}, \deqn{a = \tfrac{1}{2}\bigl(n - 1 - \textstyle\sum_k q_k^\top J q_k
+\bigr),\; b = 2\bigl(\operatorname{tr} B_r - \textstyle\sum_k q_k^\top
+B_r q_k\bigr),\; d = \operatorname{tr} B - \textstyle\sum_k q_k^\top B
+q_k.}{a = (n - 1 - sum_k q_k' J q_k) / 2, b = 2 (tr B_r - sum_k q_k' B_r
+q_k), d = tr B - sum_k q_k' B q_k.}
+\strong{Algorithm} (as the book describes it): start at \eqn{c^{[0]}}{c[0]}
+= \code{c0}, by default the constant that removes every violation of the
+triangle inequality, \eqn{\max(0, \max_{i,j,k} \delta_{ij} - \delta_{ik}
+- \delta_{kj})}{max(0, max_(i,j,k) delta_ij - delta_ik - delta_kj)}
+(p. 424; the book advises a start too large rather than too small);
+take the eigenvectors of \eqn{B^*(c^{[k]})}{B*(c[k])} (cyclic Jacobi),
+solve the quadratic and keep its larger real root as
+\eqn{c^{[k+1]}}{c[k+1]} (the book discards the smaller root because it
+leaves triangle inequalities violated); stop when
+\eqn{|c^{[k+1]} - c^{[k]}| \le}{|c[k+1] - c[k]| <=} \code{tol}
+\eqn{\max(1, |c^{[k]}|)}{max(1, |c[k]|)} or after \code{maxit} steps
+(\code{conv}); \code{maxit = 1} is the single step of the book's example. No real
+root is refused with a request for a larger \code{c0}. The result is an
+estimate: \eqn{B^*(c)}{B*(c)} need not be positive semidefinite (see
+\code{ev}), and a start that is too small can pick the wrong eigenvectors.
+When the \eqn{r}-th and \eqn{(r+1)}-th eigenvalues tie, the
+\eqn{q_k} are not unique and the step depends on the Jacobi order.
 
 Reproduces Borg and Groenen (2005) section 19.3: for the distances on a
-circle of Table 19.1, \eqn{c = 1.291}.
+circle of Table 19.1, \eqn{c = 1.291}; and section 19.4: for the grid of
+Figure 19.3 with \eqn{\delta = d - 1}{delta = d - 1}, \eqn{c^{[0]} = 4}{c[0]
+= 4} and \eqn{r = 2} one step gives the roots \eqn{-0.55} and
+\eqn{0.997}, and the iteration reaches the true \eqn{c = 1}.
 }
 \examples{
 # Borg and Groenen (2005), Table 19.1: arcs on a unit circle
@@ -63,6 +112,11 @@ D <- matrix(c(0, pi, pi / 4, pi / 2, pi, 0, 3 * pi / 4, pi / 2,
               pi / 4, 3 * pi / 4, 0, 3 * pi / 4,
               pi / 2, pi / 2, 3 * pi / 4, 0), 4)
 addcst(D)$c
+# section 19.4: a grid of nine points, distances minus 1
+X <- expand.grid(1:3, 1:3)
+G <- as.matrix(dist(X)) - 1
+diag(G) <- 0
+addcst(G, type = "ma", c0 = 4, maxit = 1)$roots
 }
 \references{
 Cailliez, F. (1983). The analytical solution of the
@@ -71,7 +125,11 @@ additive constant problem. \emph{Psychometrika}, 48(2), 305-308.
 
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern Multidimensional
 Scaling: Theory and Applications}, 2nd ed. Springer, section 19.3,
-pp. 418-419. \doi{10.1007/0-387-28981-X}
+pp. 418-419, and section 19.4, pp. 420-424.
+\doi{10.1007/0-387-28981-X}
+
+Messick, S. J. and Abelson, R. P. (1956). The additive constant
+problem in multidimensional scaling. \emph{Psychometrika}, 21, 1-15.
 }
 \seealso{
 \code{\link[=cmdsf]{cmdsf()}} (its \code{ev} shows negative eigenvalues).

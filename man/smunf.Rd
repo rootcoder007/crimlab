@@ -11,7 +11,8 @@ smunf(
   tol = 1e-06,
   type = "ratio",
   pen = NULL,
-  xs = NULL
+  xs = NULL,
+  cond = "matrix"
 )
 }
 \arguments{
@@ -25,16 +26,22 @@ must be at most 67108864 (2^26).}
 
 \item{tol}{The convergence tolerance on the change in stress.}
 
-\item{type}{\code{"ratio"} (the dissimilarities are fitted as they are) or
+\item{type}{\code{"ratio"} (the dissimilarities are fitted as they are),
 \code{"interval"} (d-hats \eqn{\hat d_{ij} = b(\delta_{ij} + t)}{dhat_ij =
-b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated).}
+b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated) or \code{"ordinal"}
+(d-hats non-negative and non-decreasing in \eqn{\delta}{delta}).}
 
 \item{pen}{\code{NULL}, or \code{c(lambda, omega)} for the PREFSCAL penalty of
-Busing, Groenen and Heiser (2005) with \code{type = "interval"};
+Busing, Groenen and Heiser (2005) with \code{type = "interval"} or
+\code{"ordinal"};
 \code{c(0.5, 0.5)} is their recommendation.}
 
 \item{xs}{\code{NULL}, or the stimulus coordinates (stimuli by \code{ndim}) held
 fixed: external unfolding, only the respondents are placed.}
+
+\item{cond}{\code{"matrix"} (one transformation for all cells) or \code{"row"}
+(one per respondent, with \code{type = "ordinal"}; the penalty is then
+eq. 15.6).}
 }
 \value{
 A list of class \code{smunf}: \code{xr} (respondents by dimensions),
@@ -83,7 +90,7 @@ not increase}. The iteration stops when \eqn{\sigma}{sigma} changes by
 less than \code{tol} in absolute value, or after \code{maxit} steps; \code{conv} is
 \code{TRUE} exactly when the criterion stopped it.
 
-\strong{What is not done.} No penalty against degenerate solutions
+\strong{Without the options.} No penalty against degenerate solutions
 (PREFSCAL), no transformation of the data, no row-conditional stress
 and no random restarts; the solution is a local minimum from one start
 and is defined up to rotation, reflection and translation. A
@@ -100,7 +107,7 @@ with errors of equal variance; a local minimum from one start.
 }
 \section{Options}{
 
-With \code{type = "interval"}, \code{pen} or \code{xs} the fit is a
+With \code{type = "interval"} or \code{"ordinal"}, \code{pen}, \code{xs} or \code{cond} the fit is a
 block relaxation over the observed cells \eqn{(i, j)}. The configuration
 step is one Guttman transform of the joint configuration for the
 current d-hats (weights 1 on observed respondent-stimulus cells and 0
@@ -129,10 +136,40 @@ found, so the criterion never increases. Iteration stops when it
 changes by a relative \code{tol}. Without \code{pen}, interval unfolding tends to
 the degenerate solution of constant d-hats (Borg and Groenen 2005,
 section 14.4); the penalty is there to prevent it. This is the
-unconditional penalty (one transformation for all cells); the
-row-conditional form (eq. 15.6), ordinal and spline transformations of
-PREFSCAL are not done, and the iterations are not those of the PREFSCAL
-program, which minimises the same criterion by another majorisation.
+unconditional penalty (one transformation for all cells).
+
+\strong{Ordinal and row-conditional} (\code{type = "ordinal"}, \code{cond}).
+The d-hats \eqn{g} lie in the cone \eqn{C} of non-negative vectors
+that are non-decreasing in \eqn{\delta}{delta} within each group (all
+cells, or each row with \code{cond = "row"}), tied \eqn{\delta}{delta} in
+a group sharing one d-hat (the secondary approach to ties). The
+transformation step lowers
+\deqn{F(g) = \sigma_n(g)^\lambda \, \frac{1}{G} \sum_{h=1}^{G}
+\left(1 + \frac{\omega}{\nu^2(g_h)}\right),}{F(g) = sigma_n(g)^lambda
+(1/G) sum_h (1 + omega / nu(g_h)^2),}
+\eqn{G = 1} (eq. 15.5) or \eqn{G = r}{G = r}, \eqn{g_h} the d-hats of
+row \eqn{h} (eq. 15.6, \eqn{\sigma_n}{sigma_n} over all cells); without
+\code{pen}, \eqn{F = \sigma_n}{F = sigma_n} (\eqn{\lambda = 1}{lambda = 1},
+no penalty factor). \eqn{F} is scale free in \eqn{g}; with
+\eqn{\nu^2(g_h) = m_h \sum g^2 / (\sum g)^2 - 1}{nu^2 = m_h sum g^2 /
+(sum g)^2 - 1} over the \eqn{m_h} cells of the group, its gradient is
+taken in closed form and one projected-gradient step is made, \eqn{g
+\leftarrow \Pi_C(g - a \nabla F)}{g <- Pi_C(g - a grad F)}, the step
+\eqn{a} halved (at most 60 times) until \eqn{F} falls and doubled
+after each success; \eqn{\Pi_C}{Pi_C} is the least-squares projection,
+pool-adjacent-violators on the tie blocks of each group followed by
+\eqn{\max(0, \cdot)}{max(0, .)}. Then \eqn{g} is scaled by \eqn{\sum
+d^2 / \sum g d}{sum d^2 / sum g d}, as for interval d-hats. The start is
+\eqn{g = \delta}{g = delta}. This minimises the PREFSCAL criterion by
+block relaxation; the iterations are not those of the PREFSCAL
+program (Busing, Groenen and Heiser 2005), which uses another
+majorisation, and the solution is a local minimum. With \code{pen}, a row
+(\code{cond = "row"}) with fewer than two distinct observed
+\eqn{\delta}{delta} is refused (its \eqn{\nu}{nu} is 0). Without \code{pen}
+ordinal unfolding tends to the degenerate solution. \code{int} and
+\code{slope} are \code{NA}; with \code{cond = "row"} \code{nur} holds \eqn{\nu(g_h)}{nu(g_h)}
+per row. Spline transformations and row-conditional ratio or interval
+d-hats are not done.
 }
 
 \examples{

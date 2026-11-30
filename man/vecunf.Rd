@@ -4,7 +4,15 @@
 \alias{vecunf}
 \title{Vector model of unfolding}
 \usage{
-vecunf(P, ndim = 2, ctr = FALSE, xs = NULL)
+vecunf(
+  P,
+  ndim = 2,
+  ctr = FALSE,
+  xs = NULL,
+  unit = FALSE,
+  maxit = 500,
+  tol = 1e-10
+)
 }
 \arguments{
 \item{P}{A numeric matrix of preferences, objects by individuals.}
@@ -15,10 +23,16 @@ vecunf(P, ndim = 2, ctr = FALSE, xs = NULL)
 
 \item{xs}{\code{NULL}, or a given object configuration (objects by
 dimensions).}
+
+\item{unit}{\code{TRUE} for unit-length individual vectors (eq. 16.2).}
+
+\item{maxit, tol}{With \code{unit = TRUE}, the step limit and the relative
+tolerance on the loss.}
 }
 \value{
 A list of class \code{vecunf}: \code{coords}, \code{vectors}, \code{sv} (the
-singular values, internal analysis), \code{rss} and \code{fit}.
+singular values, internal analysis), \code{rss} and \code{fit}; with
+\code{unit = TRUE} also \code{rss0}, \code{iter} and \code{conv}.
 }
 \description{
 Tucker's vector model for preferences or ratings of objects by
@@ -43,8 +57,34 @@ P^\top X (X^\top X)^{-1}}{Y = P'X (X'X)^-1}. \code{fit} \eqn{= 1 - L /
 individual's column is centred first (the usual MDPREF practice; the
 book's loss is on \eqn{P} as given).
 
-The unit-length restricted model (eq. 16.2) and ordinal preferences are
-not done.
+\strong{Unit-length vectors} (\code{unit = TRUE}, eq. 16.2): minimise
+\eqn{L(X; Y)} subject to \eqn{\operatorname{diag}(Y Y^\top) =
+\operatorname{diag}(I)}{diag(Y Y') = diag(I)}, every individual a unit
+vector \eqn{y_j}; the indeterminacy is then a rotation only.
+Internal: the start is the sequential Mdpref solution (Chang and
+Carroll 1969) as the book describes it, the SVD fit above with each
+row of \eqn{Y} divided by its length; its loss is \code{rss0}. From there
+alternating least squares, each step lowering \eqn{L}: \eqn{X = P Y
+(Y^\top Y)^{-1}}{X = P Y (Y'Y)^-1}, then for every \eqn{j}
+\deqn{y_j = \arg\min_{\lVert y \rVert = 1} \lVert X y - p_j
+\rVert^2 = (X^\top X - \mu_j I)^{-1} X^\top p_j,}{y_j = argmin_(||y||
+= 1) ||X y - p_j||^2 = (X'X - mu_j I)^-1 X'p_j,} \eqn{\mu_j} below or
+at the smallest eigenvalue \eqn{\lambda_{\min}}{lambda_min} of
+\eqn{X^\top X}{X'X}, the root of \eqn{\sum_k g_k^2 / (\lambda_k -
+\mu)^2 = 1}{sum_k g_k^2 / (lambda_k - mu)^2 = 1}, \eqn{g = V^\top
+X^\top p_j}{g = V'X'p_j} in the eigenvectors \eqn{V} (bisection; when
+\eqn{g} has no weight on the eigenvectors of
+\eqn{\lambda_{\min}}{lambda_min} and the sum is at most 1 at
+\eqn{\mu = \lambda_{\min}}{mu = lambda_min}, those take the rest of
+the unit length), the global minimum on the sphere. Stop when
+\eqn{L} falls by at most \code{tol} times its value, or after \code{maxit}
+steps (\code{conv}, \code{iter}). The result is a local minimum; Schonemann and
+Borg (1983, cited by the book) show that the model is testable and
+that the sequential Mdpref solution can mislead: compare \code{rss0} and
+\code{rss}. External (\code{xs} given): only the \eqn{y_j} step, \code{rss0} being
+the unrestricted external loss. A column of \eqn{P} with no part in
+the first \code{ndim} dimensions has no direction and is refused.
+Ordinal preferences are not done.
 }
 \examples{
 set.seed(1)
@@ -52,6 +92,8 @@ P <- matrix(rnorm(40), 8)
 v <- vecunf(P, ctr = TRUE)
 v$fit
 plot(v)
+u <- vecunf(P, ctr = TRUE, unit = TRUE)
+c(u$rss0, u$rss)
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern
@@ -61,6 +103,10 @@ section 16.2, pp. 336-342. \doi{10.1007/0-387-28981-X}
 Tucker, L. R. (1960). Intra-individual and inter-individual
 multidimensionality. In H. Gulliksen and S. Messick (eds.),
 \emph{Psychological Scaling: Theory and Applications}, 155-167. Wiley.
+
+Chang, J. J. and Carroll, J. D. (1969). \emph{How to use MDPREF, a
+computer program for multidimensional analysis of preference data}.
+Computer manual. Bell Labs, Murray Hill, NJ.
 }
 \seealso{
 \code{\link[=smunf]{smunf()}} for the ideal-point model.

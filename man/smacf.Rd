@@ -38,7 +38,12 @@ the configuration is restricted to \eqn{X = E C} (confirmatory MDS).}
 \item{nstart}{The number of starts; the lowest stress is kept.}
 
 \item{p}{The Minkowski exponent, \eqn{1 \le p \le 2}{1 <= p <= 2} (2 is
-Euclidean, 1 city block).}
+Euclidean, 1 city block). Values above 2 and the dominance metric
+(\eqn{p \to \infty}{p -> Inf}) are refused: the majorisation coded
+(Groenen, Mathar and Heiser 1995) holds for \eqn{p \le 2}{p <= 2}
+only; Borg and Groenen (2005, sec. 17.2) define the distances for all
+\eqn{p \ge 1}{p >= 1} but give no algorithm for \eqn{p > 2}{p > 2}
+(they cite Groenen, Heiser and Meulman 1999, not coded here).}
 
 \item{seed}{The seed of the random starts (as \code{\link[=set.seed]{set.seed()}} takes it);
 with \code{nstart = 1}, \code{p = 2} and no \code{cons} the start is the normal one
