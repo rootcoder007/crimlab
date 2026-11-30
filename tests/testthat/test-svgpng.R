@@ -144,10 +144,18 @@ test_that("bytes are the same every time; files and refusals", {
 })
 
 # one line of text at font size 14 (1 font unit = 1 pixel), baseline 20
+# (s raw: its bytes as they are, through a file, as R strings must be
+# valid UTF-8)
 txt <- function(s, bold = FALSE, anc = "start", x = 5, w = 40) {
-  grey(doc(paste0('<text x="', x, '" y="20" font-size="14" text-anchor="',
-                  anc, '"', if (bold) ' font-weight="bold"', ">", s,
-                  "</text>"), w, 26))
+  d <- doc(paste0('<text x="', x, '" y="20" font-size="14" text-anchor="',
+                  anc, '"', if (bold) ' font-weight="bold"', ">\001",
+                  "</text>"), w, 26)
+  if (!is.raw(s)) return(grey(sub("\001", s, d, fixed = TRUE)))
+  p <- strsplit(d, "\001", fixed = TRUE)[[1]]
+  f <- tempfile(fileext = ".svg")
+  on.exit(unlink(f))
+  writeBin(c(charToRaw(p[1]), s, charToRaw(p[2])), f)
+  grey(f)
 }
 hx <- function(u) paste0("&#x", sprintf("%X", u), ";", collapse = "")
 # the code points the stroke font covers beyond ASCII (spaces apart)
@@ -237,7 +245,7 @@ test_that("e and é differ only above the x-height; widths agree", {
 })
 
 test_that("ill-formed UTF-8 draws one box per maximal bad part", {
-  raw <- function(...) rawToChar(as.raw(c(...)))
+  raw <- function(...) as.raw(c(...))
   bx <- function(k) txt(paste0("a", strrep(hx(0xFFFD), k), "b"), w = 80)
   cases <- list(
     list(c(0xC0, 0xAF), 2),             # overlong: C0 never starts
@@ -250,7 +258,7 @@ test_that("ill-formed UTF-8 draws one box per maximal bad part", {
     list(c(0xF0, 0x9F, 0x98), 1),       # truncated tail
     list(c(0xE2, 0x82, 0x41), 1))       # tail cut by an ASCII byte
   for (k in cases) {
-    s <- paste0("a", raw(k[[1]]), "b")
+    s <- c(charToRaw("a"), raw(k[[1]]), charToRaw("b"))
     want <- if (k[[1]][length(k[[1]])] == 0x41) {
       txt(paste0("a", hx(0xFFFD), "Ab"), w = 80)
     } else {

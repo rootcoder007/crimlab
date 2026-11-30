@@ -529,7 +529,7 @@ void cell(unsigned u, double s, double ox, double oy, P &put, Path &out) {
       cell(c->b, h, ox + 0.3 * s, oy + 4.6 * s, put, out);
       return;
     case 's':
-      cell(c->b, h, ox + 0.3 * s, oy - 1.8 * s, put, out);
+      cell(c->b, h, ox + 0.3 * s, oy - 1.4 * s, put, out);
       return;
     case 'F':
       cell(c->b, s / 2, ox + 0.4 * s, oy + 5 * s, put, out);
