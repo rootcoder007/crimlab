@@ -86,3 +86,21 @@ def vadrm(x: Any, rate: Any = None, thr: Any = -30, wlen: Any = 0.02, step: Any 
     kept. Morrison et al. (2021), sec. 20.2.3.
     """
     return jcall("vadrm", x=x, rate=rate, thr=thr, wlen=wlen, step=step)
+
+
+def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
+    r"""Cepstral mean (and variance) normalisation and feature warping.
+
+    The arguments and the result are those of R's ``cepnm()``; ``x`` a
+    matrix of frames by dimensions.
+
+    Notes
+    -----
+    Per dimension over a centred window :math:`W_t` (truncated at the
+    ends; ``win = 0`` the whole recording): CMS :math:`x - \bar x`, CMVN
+    :math:`(x - \bar x)/s` (divisor :math:`N_t`), warping
+    :math:`\Phi^{-1}((r - 1/2)/N_t)` with :math:`r` the mid-rank of the
+    value in its window. Morrison et al. (2021), sec. 20.3; Furui (1981);
+    Viikki and Laurila (1998); Pelecanos and Sridharan (2001).
+    """
+    return jcall("cepnm", x=x, mthd=mthd, win=win)

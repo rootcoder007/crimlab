@@ -56,6 +56,16 @@ int clab_mfccx(const double *P, int nf, int nb, double rate, int nfilt, double f
  * that is silent throughout. */
 int clab_vadrm(const double *x, long long n, int len, int hop, double thr, double *db, int *keep);
 
+/* Cepstral normalisation of x (n frames by d dimensions, column major)
+ * into out, per dimension over a window of win frames centred on the
+ * frame (truncated at the ends; win = 0: the whole recording): mthd 0
+ * mean subtraction (CMS), 1 mean and variance normalisation (CMVN,
+ * divisor the window size), 2 feature warping to N(0, 1): the mid-rank
+ * r of the value among the N window values, out = qnorm((r - 1/2) / N).
+ * CLAB_EARG for bad sizes or an even win; CLAB_EDOM for a value not
+ * finite or (CMVN) a window with no variation. */
+int clab_cepnm(const double *x, int n, int d, int mthd, int win, double *out);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

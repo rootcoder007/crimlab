@@ -226,4 +226,29 @@ bool vadrm(Ctx &c, Val &out) {
   return true;
 }
 
+bool cepnm(Ctx &c, Val &out) {
+  int n = 0, d = 0;
+  std::vector<double> x;
+  CK(nmat(c, c["x"], "x", n, d, x));
+  std::string m = "cms";
+  if (c.has("mthd")) CK(str1(c, "mthd", m));
+  const int mi = m == "cms" ? 0 : m == "cmvn" ? 1 : m == "warp" ? 2 : -1;
+  if (mi < 0) return c.fail("`mthd` must be one of \"cms\", \"cmvn\", \"warp\"");
+  double w;
+  CK(nd(c, "win", mi == 2 ? 301 : 0, w, 0));
+  if (w != std::floor(w) || w > 2147483647.0 || (w > 0 && std::fmod(w, 2) == 0)) {
+    return c.fail("`win` must be odd (or 0)");
+  }
+  std::vector<double> o(x.size());
+  const int rc = clab_cepnm(x.data(), n, d, mi, static_cast<int>(w), o.data());
+  if (rc == CLAB_EDOM) return c.fail("a column has no variation within a window (CMVN).");
+  if (rc != CLAB_OK) return c.fail("`x` must be a numeric matrix of frames by dimensions");
+  out = vobj();
+  put(out, "x", vmat(o, n, d));
+  put(out, "raw", vmat(x, n, d));
+  put(out, "mthd", vstr(m));
+  put(out, "win", vnum(w));
+  return true;
+}
+
 }  // namespace sg

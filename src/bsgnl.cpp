@@ -133,4 +133,19 @@ SEXP C_clab_r_vadrm(SEXP x, SEXP len, SEXP hop, SEXP thr) {
   return out;
 }
 
+// cepnm(): x a finite double matrix (frames by dimensions) from R.
+SEXP C_clab_r_cepnm(SEXP x, SEXP mthd, SEXP win) {
+  clab::who = "cepnm";
+  SEXP dm = Rf_getAttrib(x, R_DimSymbol);
+  if (TYPEOF(x) != REALSXP || TYPEOF(dm) != INTSXP || XLENGTH(dm) != 2) fail("internal: `x` must be a matrix.");
+  const int n = INTEGER(dm)[0], d = INTEGER(dm)[1];
+  SEXP o = PROTECT(Rf_allocMatrix(REALSXP, n, d));
+  const int rc = clab_cepnm(REAL(x), n, d, Rf_asInteger(mthd), Rf_asInteger(win), REAL(o));
+  if (rc == CLAB_EDOM) fail("a column has no variation within a window (CMVN).");
+  if (rc != CLAB_OK) fail("`win` must be an odd whole number.");
+  Rf_setAttrib(o, R_DimNamesSymbol, Rf_getAttrib(x, R_DimNamesSymbol));
+  UNPROTECT(1);
+  return o;
+}
+
 }  // extern "C"
