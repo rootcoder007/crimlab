@@ -208,3 +208,31 @@ def adlas(x: Any, y: Any, gamma: Any = 1, init: Any = None, pf: Any = None, lamb
     """
     return jcall("adlas", x=x, y=y, gamma=gamma, init=init, pf=pf, lambda_=lambda_, nlam=nlam, lmr=lmr,
                  fold=fold, seed=seed, tol=tol, maxit=maxit)
+
+
+def svrfit(x: Any, y: Any, kern: Any = "radial", cost: Any = 1, epsilon: Any = 0.1, gamma: Any = None,
+           coef0: Any = 0, degree: Any = 3, eps: Any = 0.001, maxit: Any = 1e6, newx: Any = None) -> Any:
+    r"""Epsilon support vector regression (Berk 2016, sec. 7.2.4).
+
+    Returns ``fit``, ``pred``, ``coef``, ``sv`` (from 1), ``b``, ``obj``,
+    ``iter`` and ``conv``. ``gamma`` None: :math:`1/p`, as R.
+
+    Notes
+    -----
+    Dual: :math:`\min \tfrac12 (\alpha-\alpha^*)^\top K (\alpha-\alpha^*) +
+    \epsilon \sum (\alpha_i + \alpha_i^*) - \sum y_i (\alpha_i -
+    \alpha_i^*)`, :math:`0 \le \alpha, \alpha^* \le C`,
+    :math:`\sum(\alpha_i - \alpha_i^*) = 0`; SMO with second-order working
+    sets (Fan, Chen and Lin 2005) as LIBSVM;
+    :math:`\hat f(x) = \sum_i (\alpha_i - \alpha_i^*) K(x_i, x) + b`.
+
+    References
+    ----------
+    Smola and Schoelkopf (2004), Stat. Comput. 14(3), 199-222,
+    doi:10.1023/B:STCO.0000035301.49549.88.
+    """
+    if gamma is None:
+        p = len(x[0]) if hasattr(x[0], "__len__") else 1
+        gamma = 1.0 / p
+    return jcall("svrfit", x=x, y=y, kern=kern, cost=cost, epsilon=epsilon, gamma=gamma, coef0=coef0,
+                 degree=degree, eps=eps, maxit=maxit, newx=newx)
