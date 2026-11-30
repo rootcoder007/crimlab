@@ -215,6 +215,33 @@
 #' (p. 1373) and as "Lag 2 and earlier lags" (table 3, note); `lagmin` and
 #' `lagmax` take either reading.
 #'
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, N}{i = 1, ..., N} (the clusters), periods
+#' \eqn{t}{t}; the coefficients \eqn{\beta = (a_1, \dots, a_L, b, d)}{beta =
+#' (a, b, d)}; for unit \eqn{i}{i} the stacked transformed (and, for the
+#' system, level) equations \eqn{y_i = X_i \beta + e_i}{y_i = X_i beta +
+#' e_i} with instruments \eqn{Z_i}{Z_i}; \eqn{H}{H} the one-step weight
+#' block; \eqn{\hat e_i}{e_i} the residuals. Asymptotics are in
+#' \eqn{N}{N} with \eqn{T}{T} fixed.
+#'
+#' @section Algorithm:
+#' The instrument matrix and the transformed data are built unit by unit;
+#' the one-step estimate \eqn{(X'Z W_1 Z'X)^{-1} X'Z W_1 Z'y}{(X'Z W1 Z'X)^-1
+#' X'Z W1 Z'y}, \eqn{W_1 = (\sum_i Z_i' H Z_i)^{-1}}{W1 = (sum Z_i' H
+#' Z_i)^-1}, then (with `steps = 2`) the same with \eqn{W_2 = (\sum_i Z_i'
+#' \hat e_i \hat e_i' Z_i)^{-1}}{W2 = (sum Z_i' e_i e_i' Z_i)^-1} at the
+#' one-step residuals; generalised inverses where the weight is singular,
+#' as xtabond2. Closed forms: no iteration beyond the two steps.
+#'
+#' @section Assumptions:
+#' \eqn{v_{it}}{v_it} serially uncorrelated (the AR(2) test checks it in
+#' differences), the instruments' lags predetermined or exogenous as
+#' declared, and for the system estimator the extra condition that the
+#' first differences of the instrumented variables are uncorrelated with
+#' \eqn{u_i}{u_i} (mean stationarity). Many instruments overfit the
+#' endogenous variables and weaken the Hansen test (Roodman 2009):
+#' `collapse` and `lagmax` limit them.
+#'
 #' @inheritParams lmdix
 #' @inheritParams fepnl
 #' @param x `NULL` or the regressors: a numeric matrix or data frame, one
@@ -424,6 +451,26 @@ plot.gmmpnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' constant; `cons = FALSE` (the default) leaves it out, since the
 #' residuals of the first have none to absorb.
 #'
+#' @section Setting and notation:
+#' Units \eqn{i}{i} (\eqn{G}{G} with a pair of consecutive differences),
+#' periods \eqn{t}{t}; \eqn{\Delta}{D} the first difference; \eqn{H_0}{H0}:
+#' the errors in levels are serially uncorrelated, so that \eqn{\rho =
+#' -0.5}{rho = -0.5}.
+#'
+#' @section Algorithm:
+#' (1) Least squares of \eqn{\Delta y}{Dy} on \eqn{\Delta x}{Dx}, no
+#' constant; (2) least squares of the residual on its lag (with `cons`, a
+#' constant too), the cluster-robust variance by unit with the factor of
+#' `ssc` (CR1: \eqn{G/(G-1) \cdot (n-1)/(n-k)}{G/(G-1) (n-1)/(n-k)}); (3)
+#' \eqn{F}{F} and \eqn{p = P(F_{1, G-1} \ge F)}{p = P(F(1, G-1) >= F)}.
+#' Closed forms.
+#'
+#' @section Assumptions:
+#' Strictly exogenous regressors, many units (the clustered variance is
+#' asymptotic in \eqn{G}{G}), and at least three periods per unit. The
+#' test has power against first-order autocorrelation; it is not a test
+#' of the model.
+#'
 #' @inheritParams gmmpnl
 #' @inheritParams fepnl
 #' @param x `NULL` or the regressors: a numeric matrix or data frame, one
@@ -481,6 +528,14 @@ print.wsctst <- function(x, ...) {
 #' the regressors averaged across units in each period (with the weights
 #' `w`) are added to each unit's regression, with the observed common
 #' factors `d_t` (a constant, with `cons = TRUE`, and the columns of `fac`).
+#' @section Setting and notation:
+#' Units \eqn{i = 1, \dots, N}{i = 1, ..., N} with \eqn{T_i}{T_i}
+#' periods, \eqn{y_i}{y_i} and \eqn{X_i}{X_i} the unit's outcome vector and
+#' regressor matrix, weights \eqn{w_i}{w_i} (`w`), the model \eqn{y_{it} =
+#' x_{it}'b_i + d_t'\alpha_i + f_t'\gamma_i + e_{it}}{y_it = x_it' b_i + d_t'
+#' alpha_i + f_t' gamma_i + e_it} with unobserved factors \eqn{f_t}{f_t};
+#' the estimand is \eqn{b = E[b_i]}{b = E[b_i]}.
+#'
 #' With \eqn{D} the observed factors, \eqn{\bar y_{wt} = \sum_j w_j
 #' y_{jt}}{ybar_wt = sum_j w_j y_jt} and \eqn{\bar X_{wt}}{Xbar_wt} the
 #' weighted averages of period \eqn{t},
@@ -621,6 +676,24 @@ print.wsctst <- function(x, ...) {
 #' `K` the commutation matrix (eq 33); it is for the static pooled
 #' estimator with equal weights on a balanced panel, and refused
 #' otherwise.
+#'
+#' @section Algorithm:
+#' (1) The weighted cross-section averages of each period (over the units
+#' observed then) and their lags (`lags`); (2) for each unit, \eqn{M}{M}
+#' from its rows of \eqn{H}{H} by a generalised inverse, and \eqn{\hat
+#' b_i}{b_i} by least squares on the projected data; (3) the mean group
+#' and pooled estimates and their variances above; (4) with `bias =
+#' "jack"`, the same on the two halves of the periods and \eqn{2 \hat b -
+#' (\hat b_{(1)} + \hat b_{(2)}) / 2}{2 b - (b1 + b2) / 2}. Closed forms;
+#' \eqn{O(\sum_i T_i k^2)}{O(sum_i T_i k^2)}.
+#'
+#' @section Assumptions:
+#' The factors enter through the averages (the rank condition of Pesaran
+#' 2006: at least as many averages as unobserved factors, or slopes that
+#' are random and independent), many units, errors independent across
+#' units given the factors; with a lagged dependent variable the
+#' estimators are biased in small \eqn{T}{T} (Chudik and Pesaran 2015 add
+#' lags of the averages, `lags`).
 #'
 #' @inheritParams gmmpnl
 #' @param x The regressors: a numeric matrix or data frame, one row per row
