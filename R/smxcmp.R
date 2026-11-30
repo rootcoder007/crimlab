@@ -16,21 +16,21 @@
 #' @param w `NULL`, or a symmetric matrix of non-negative weights
 #'   \eqn{w_{ij}}{w_ij} (0: missing).
 #' @param ndim The dimensionality \eqn{p}{p} of the solution (their
-#'   \eqn{p}{p}).
-#' @param p The Minkowski exponent (their \eqn{q}{q}; `Inf` allowed).
+#'   \eqn{p}{p}). Default 2.
+#' @param p The Minkowski exponent (their \eqn{q}{q}; `Inf` allowed). Default 2.
 #' @param nstart The number of random starts (standard normal coordinates),
 #'   or one number per method: method \eqn{k}{k} uses the first
 #'   `nstart[k]` of the same starts (their Table 6: 10 and 100).
 #' @param methods Any of `"smooth"` (distance smoothing), `"smacof"`,
-#'   `"kyst"` and `"tunnel"`.
+#'   `"kyst"` and `"tunnel"` (default `c("smooth", "smacof", "kyst")`).
 #' @param smooth The number of smoothing steps \eqn{r_{\max}}{r_max} (20 in
 #'   the paper).
 #' @param maxit The most iterations of each fit (1000 in the paper).
-#' @param seed The seed of the random starts.
+#' @param seed The seed of the random starts (default 42).
 #' @param upd,relax The update of [smacf()] (`"auto"`: their eq. 22 when
 #'   \eqn{n > 50}{n > 50}) and the relaxed update (both used in the paper).
 #' @param btol A start reaches the lowest stress when its stress-1 is
-#'   within `btol` of it.
+#'   within `btol` of it (default 1e-4).
 #' @param init `"random"`, or `"classical"`: one start, the classical
 #'   scaling of `D` (Torgerson 1958; Gower 1966), as their Table 4.
 #' @param lambda,omega,ntun The tunnelling method ([smxtnl()]): pole
@@ -167,8 +167,8 @@ smxcmp <- function(D, ndim = 2, p = 2, nstart = 100,
 #' @param nstart,methods,smooth,maxit,upd,relax,btol,init,lambda,omega,ntun
 #'   As for [smxcmp()] (`init = "classical"`: one run per cell from the
 #'   classical scaling start, their Table 4).
-#' @param nrep Configurations per cell (one in the paper).
-#' @param seed The seed of the whole design.
+#' @param nrep Configurations per cell (one in the paper). Default 1.
+#' @param seed The seed of the whole design (default 42).
 #' @details
 #' \strong{Error-free data} (`err = 0`, section 5.1): coordinates uniform
 #' on \eqn{[0, 1]}{[0, 1]}, \eqn{\delta_{ij}}{delta_ij} the
@@ -255,7 +255,7 @@ smxsim <- function(n = 10, ndim = 2, p = c(1, 2, Inf), err = 0, nstart = 100,
 #' @param x A [smxsim()] result.
 #' @param table `"mean"` (mean and sd: Table 1), `"min"` (Tables 3 and 4),
 #'   or `"aov"` (Table 2).
-#' @param digits Digits printed.
+#' @param digits Digits printed (default 3).
 #' @inheritParams adlas
 #' @return Invisibly, `x`.
 #' @examples
@@ -299,7 +299,8 @@ print.smxcmp <- function(x, ...) {
 #' 1999, Figures 6-8), from the box statistics the core computed.
 #'
 #' @param x A [smxcmp()] or [smxsim()] result.
-#' @param ndim For `smxsim`: the dimensionality drawn.
+#' @param ndim For `smxsim`: the dimensionality drawn
+#'   (default `x$cells$ndim[1]`).
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.

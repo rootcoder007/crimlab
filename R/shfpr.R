@@ -48,7 +48,7 @@
 #'
 #' @param xb,nb Target and all collisions of each site before.
 #' @param xa,na Target and all collisions of each site after.
-#' @param level The confidence level of the decision.
+#' @param level The confidence level of the decision (default 0.9).
 #' @return A list of class `shfpr`: `tab` (`pb`, `pa`, `d`, `rank`, the
 #'   rank `NA` at a zero difference), `dbar`, `tplus`, `nstar`, `p`,
 #'   `sig`, `level`.

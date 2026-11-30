@@ -54,11 +54,12 @@
 #' and their features are not justified (Kaplan Damary et al. 2018).
 #'
 #' @param x A [cclab()] result, or a binary image (labelled with `conn`).
-#' @param shape `"hull"` or `"ellipse"`, the element fitted to a region.
-#' @param minpx Least pixels of a candidate.
-#' @param swear Solidity below which a region is a wear candidate.
-#' @param minwear Least area (pixels) of a wear candidate.
-#' @param conn Adjacency used to label a binary image.
+#' @param shape `"hull"` or `"ellipse"`, the element fitted to a region
+#'   (default `"hull"`).
+#' @param minpx Least pixels of a candidate (default 4).
+#' @param swear Solidity below which a region is a wear candidate (default 0.8).
+#' @param minwear Least area (pixels) of a wear candidate (default 50).
+#' @param conn Adjacency used to label a binary image (default 8).
 #' @return An object of class `"shacc"`: `acc` (data frame `id`, `region`,
 #'   `type` (`"missing"`, `"excess"`), `area`, `row`, `col` (1-based),
 #'   `orient`, `elong`), `wear` (the [cclab()] rows of the wear

@@ -8,9 +8,10 @@
 #'
 #' @param D,w,ndim,p,maxit,seed As for [smxtnl()].
 #' @param nstart The number of random starts (standard normal
-#'   coordinates; the paper does not state the distribution).
+#'   coordinates; the paper does not state the distribution). Default 100.
 #' @param tol Two solutions are one local minimum when the congruence of
 #'   their distances exceeds `1 - tol` (\eqn{10^{-7}}{1e-7} in the paper).
+#'   Default 1e-7.
 #' @param anchor `NULL`, or up to three object numbers \eqn{a, b, c}{a, b,
 #'   c} (two dimensions): \eqn{a}{a} is placed at the origin, \eqn{b}{b} on
 #'   the positive first axis and \eqn{c}{c} on the positive side of the
@@ -75,7 +76,7 @@ print.smxloc <- function(x, ...) {
 #' one with labels (Figure 6).
 #'
 #' @param x A [smxloc()] result (two dimensions for the configurations).
-#' @param which `"hist"`, `"minima"` or `"config"`.
+#' @param which `"hist"`, `"minima"` or `"config"` (default `"hist"`).
 #' @param lab Object labels (default: the row names of `D`, else
 #'   numbers).
 #' @inheritParams adlas
@@ -128,10 +129,11 @@ plot.smxloc <- function(x, which = c("hist", "minima", "config"),
 #' starts that ended in the lowest. Computed in the C++ core.
 #'
 #' @param n Numbers of objects (the paper: 5, 10, 20, 40; city-block 5,
-#'   10).
+#'   10). Default `c(5, 10, 20, 40)`.
 #' @param ndim Dimensionalities (the paper: 1, 2, 3, 5, 10).
+#'   Default `c(1, 2, 3, 5, 10)`.
 #' @param err Error levels \eqn{a}{a} in percent (the paper: 0, 50, 100,
-#'   250).
+#'   250). Default `c(0, 50, 100, 250)`.
 #' @param p 2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2.
 #' @param nstart,maxit,seed,tol As for [smxloc()] (100 starts in the
 #'   paper).

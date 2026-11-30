@@ -10,7 +10,7 @@
 #'
 #' @param D An \eqn{n \times n}{n x n} symmetric matrix of dissimilarities
 #'   \eqn{\delta_{ij}}{delta_ij}; `NA` for a missing one (weight 0).
-#' @param ndim The dimensionality (their \eqn{p}{p}).
+#' @param ndim The dimensionality (their \eqn{p}{p}). Default 2.
 #' @param p The Minkowski exponent (their \eqn{q}{q}), from 1 to 2.
 #' @param X `NULL`, or a start configuration (\eqn{n}{n} rows; its
 #'   columns fix the dimensionality).
@@ -21,11 +21,11 @@
 #' @param omega The pole width \eqn{\omega}{omega} on the normalised scale
 #'   below; `NULL` for \eqn{n/4}{n/4}, as the paper recommends.
 #' @param ntun The most tunnelling steps (a safeguard: the method stops at
-#'   its first failed step).
-#' @param maxit The most iterations of each SMACOF local search.
-#' @param seed The seed of the random start and the perturbations.
+#'   its first failed step). Default 100.
+#' @param maxit The most iterations of each SMACOF local search (default 1000).
+#' @param seed The seed of the random start and the perturbations (default 42).
 #' @param relax The relaxed SMACOF update (De Leeuw and Heiser 1980) when
-#'   it gives the lower stress.
+#'   it gives the lower stress (default `TRUE`).
 #' @param tmax The most iterations of one tunnelling step (1000 in the
 #'   paper, section 5).
 #' @param npole The most poles of one tunnelling step (10: Groenen 1993,
@@ -224,7 +224,7 @@ print.smxtnl <- function(x, ...) {
 #' at \eqn{t_0}{t0} and at the minimum \eqn{t_1}{t1} of the first.
 #'
 #' @param x A [smxtnl()] result with at least one tunnelling step.
-#' @param which `"slice"` or `"major"`.
+#' @param which `"slice"` or `"major"` (default `"slice"`).
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
@@ -343,9 +343,9 @@ smxtau <- function(D, X, Xs, Y = NULL, p = 2, lambda = 1 / 3,
 #' @param D,w,p,maxit,seed,relax,tmax,npole As for [smxtnl()].
 #' @param X The start of the local search.
 #' @param lambda Pole strengths in (0, 1] (the paper: \eqn{1/1.5, 1/2,
-#'   \dots, 1/10}{1/1.5, 1/2, ..., 1/10}).
+#'   \dots, 1/10}{1/1.5, 1/2, ..., 1/10}). Default `1/seq(1.5, 10, by = 0.5)`.
 #' @param omega Pole widths (the paper: .5, 1, 2, ..., 8), on the
-#'   normalised scale of [smxtnl()].
+#'   normalised scale of [smxtnl()] (default `c(0.5, 1:8)`).
 #' @details The paper's data are the Mani collection (Robinson 1951; not
 #' printed in the paper) and nine points on a regular 3 by 3 grid
 #' (Figure 3b; global minimum stress 0, a local minimum .05670459); the
