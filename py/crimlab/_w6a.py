@@ -114,3 +114,20 @@ def qsamp(at: Any, st: Any, c: int = 1) -> Any:
     :math:`\bar L_q=\sum W_q^{(n)}/H` (Shortle et al. 2018, section 1.6).
     """
     return jcall("qsamp", at=at, st=st, c=c)
+
+
+def erlcost(lam: float, mu: float, cs: float, cw: float, on: str = "l", cmax: Any = None) -> Any:
+    r"""Cost-optimal number of servers of an M/M/c queue.
+
+    The arguments and the result are those of R's ``erlcost()``: ``cs``
+    the cost of a server and ``cw`` of a customer per unit time, ``on``
+    ``"l"`` (present) or ``"lq"`` (waiting). The result has ``tab``,
+    ``cstar`` and ``cost``.
+
+    Notes
+    -----
+    :math:`E[C](c)=cC_S+C_WL(c)`, :math:`L(c)=r+C(c,r)\rho/(1-\rho)`,
+    minimised over :math:`c=\lfloor r\rfloor+1,\dots,c_{max}` (Shortle et
+    al. 2018, section 7.6.1).
+    """
+    return jcall("erlcost", lam=lam, mu=mu, cs=cs, cw=cw, on=on, cmax=cmax)

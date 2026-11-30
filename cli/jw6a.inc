@@ -389,4 +389,49 @@ bool qsamp(Ctx &c, Val &out) {
   return true;
 }
 
+bool erlcost(Ctx &c, Val &out) {
+  double lam, mu, cs, cw;
+  CK(one(c, "lam", 0, true, lam, -HUGE_VAL, true));
+  CK(one(c, "mu", 0, true, mu, -HUGE_VAL, true));
+  CK(one(c, "cs", 0, true, cs, 0));
+  CK(one(c, "cw", 0, true, cw, 0));
+  int on = 0;
+  CK(ckarg(c, "on", {"l", "lq"}, on));
+  const double r = lam / mu, c0 = std::floor(r) + 1;
+  double cmax = c0 + 20;
+  if (c.has("cmax")) CK(one(c, "cmax", 0, true, cmax, c0, false, true));
+  std::vector<double> cc, l, lq, cost;
+  for (double k = c0; k <= cmax; ++k) {
+    const double q = erc(r, k) * (r / k) / (1 - r / k);
+    cc.push_back(k);
+    lq.push_back(q);
+    l.push_back(q + r);
+    cost.push_back(k * cs + cw * (on == 0 ? q + r : q));
+  }
+  std::size_t i = 0;
+  for (std::size_t j = 1; j < cost.size(); ++j) {
+    if (cost[j] < cost[i]) i = j;
+  }
+  if (i + 1 == cost.size() && cost.size() > 1) {
+    char b[160];
+    std::snprintf(b, sizeof b, "erlcost: the least cost is at `cmax` = %.15g: try a larger `cmax`", cmax);
+    c.warn.push_back(b);
+  }
+  Frame fr;
+  fr.num("c", cc);
+  fr.num("l", l);
+  fr.num("lq", lq);
+  fr.num("cost", cost);
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "cstar", vnum(cc[i]));
+  put(out, "cost", vnum(cost[i]));
+  put(out, "lam", vnum(lam));
+  put(out, "mu", vnum(mu));
+  put(out, "cs", vnum(cs));
+  put(out, "cw", vnum(cw));
+  put(out, "on", vstr(on == 0 ? "l" : "lq"));
+  return true;
+}
+
 }  // namespace w6a
