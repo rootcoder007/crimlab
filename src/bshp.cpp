@@ -190,4 +190,34 @@ SEXP C_clab_r_fmreg(SEXP a, SEXP b, SEXP na, SEXP nr) {
   return out;
 }
 
+SEXP C_clab_r_pngrd(SEXP raw) {
+  clab::who = "pngrd";
+  static const char *const why[] = {
+      "",
+      "the file is not a PNG image (no PNG signature).",
+      "the file is damaged: a chunk is truncated or fails its CRC check.",
+      "the PNG header or chunk order is not valid.",
+      "Adam7-interlaced PNG files are not read: save the image without interlacing.",
+      "the image is too large: more than 2^25 pixels.",
+      "the compressed image data are damaged (zlib/DEFLATE stream, length or Adler-32).",
+      "a scanline has an unknown filter type.",
+      "a palette image has no PLTE chunk.",
+      "a pixel refers to a palette entry that does not exist."};
+  if (TYPEOF(raw) != RAWSXP) fail("internal: the bytes must be raw.");
+  double info[4];
+  int w = 0;
+  const unsigned char *b = RAW(raw);
+  if (clab_pngrd(b, XLENGTH(raw), nullptr, info, &w) != CLAB_OK) fail("%s", why[w]);
+  SEXP m = PROTECT(Rf_allocMatrix(REALSXP, static_cast<int>(info[1]), static_cast<int>(info[0])));
+  if (clab_pngrd(b, XLENGTH(raw), REAL(m), info, &w) != CLAB_OK) fail("%s", why[w]);
+  static const char *const nm[] = {"img", "bits", "ctype", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, m);
+  SET_VECTOR_ELT(out, 1, Rf_ScalarReal(info[2]));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarReal(info[3]));
+  out = clab::nlist(out, nm);
+  UNPROTECT(2);
+  return out;
+}
+
 }  // extern "C"

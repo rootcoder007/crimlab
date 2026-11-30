@@ -9,8 +9,30 @@ namespace sh {
 
 // An image argument: a matrix of finite numbers (h rows, w columns),
 // column major.
+// A string is the path of a PNG or PGM/PPM file, read and decoded here.
 inline bool img(Ctx &c, const char *nm, int &h, int &w, std::vector<double> &v) {
-  CK(nmat(c, c[nm], nm, h, w, v));
+  const Val &o = c[nm];
+  if (o.t == Val::STR || (o.t == Val::ARR && o.a.size() == 1 && o.a[0].t == Val::STR)) {
+    std::vector<unsigned char> b;
+    CK(sg::slurp(c, o.t == Val::STR ? o.s : o.a[0].s, b));
+    static const unsigned char sig[8] = {137, 80, 78, 71, 13, 10, 26, 10};
+    const bool png = b.size() >= 8 && std::memcmp(b.data(), sig, 8) == 0;
+    const long long n = static_cast<long long>(b.size());
+    double info[4];
+    int k = 0;
+    auto rd = [&](double *m) {
+      return png ? clab_pngrd(b.data(), n, m, info, &k) : clab_pnmrd(b.data(), n, m, info, &k);
+    };
+    if (rd(nullptr) != CLAB_OK || info[0] * info[1] > 1e9) {
+      return c.fail("`%s`: the file is not a readable PNG, PGM or PPM image (reason %d)", nm, k);
+    }
+    v.assign(static_cast<std::size_t>(info[0] * info[1]), 0.0);
+    if (rd(v.data()) != CLAB_OK) return c.fail("`%s`: the image data are damaged (reason %d)", nm, k);
+    h = static_cast<int>(info[1]);
+    w = static_cast<int>(info[0]);
+    return true;
+  }
+  CK(nmat(c, o, nm, h, w, v));
   if (h < 1 || w < 1) return c.fail("`%s` must be an image: a numeric matrix", nm);
   return true;
 }
@@ -342,6 +364,35 @@ bool fmreg(Ctx &c, Val &out) {
   put(out, "lpeak", vnum(e[5]));
   put(out, "res", nvec(2, rn, rv));
   put(out, "aligned", vmat(bw, n, n));
+  return true;
+}
+
+bool pngrd(Ctx &c, Val &out) {
+  static const char *const why[] = {
+      "",
+      "the file is not a PNG image (no PNG signature).",
+      "the file is damaged: a chunk is truncated or fails its CRC check.",
+      "the PNG header or chunk order is not valid.",
+      "Adam7-interlaced PNG files are not read: save the image without interlacing.",
+      "the image is too large: more than 2^25 pixels.",
+      "the compressed image data are damaged (zlib/DEFLATE stream, length or Adler-32).",
+      "a scanline has an unknown filter type.",
+      "a palette image has no PLTE chunk.",
+      "a pixel refers to a palette entry that does not exist."};
+  std::string p;
+  CK(sg::str1(c, "file", p));
+  std::vector<unsigned char> b;
+  CK(sg::slurp(c, p, b));
+  double info[4];
+  int k = 0;
+  const long long n = static_cast<long long>(b.size());
+  if (clab_pngrd(b.data(), n, nullptr, info, &k) != CLAB_OK) return c.fail("%s", why[k]);
+  std::vector<double> m(static_cast<std::size_t>(info[0] * info[1]));
+  if (clab_pngrd(b.data(), n, m.data(), info, &k) != CLAB_OK) return c.fail("%s", why[k]);
+  out = vobj();
+  put(out, "img", vmat(m, static_cast<int>(info[1]), static_cast<int>(info[0])));
+  put(out, "bits", vnum(info[2]));
+  put(out, "ctype", vnum(info[3]));
   return true;
 }
 

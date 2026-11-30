@@ -152,3 +152,20 @@ def fmreg(a: Any, b: Any, na: Any = 256, nr: Any = 128) -> Any:
     :math:`(n/2-1)^{1/n_r}` per step. Reddy and Chatterji (1996).
     """
     return jcall("fmreg", a=a, b=b, na=na, nr=nr)
+
+
+def pngrd(file: Any) -> Any:
+    r"""Read a PNG image as a grey matrix in [0, 1], with the core's decoder.
+
+    The arguments and the result are those of R's ``pngrd()``: ``img``,
+    ``bits``, ``ctype``.
+
+    Notes
+    -----
+    CRC-32 checked chunks, zlib/DEFLATE inflated by the core (stored,
+    fixed and dynamic Huffman blocks, Adler-32 checked), the five
+    scanline filters undone; grey :math:`v/(2^b - 1)`, colour and palette
+    by BT.601 luma :math:`0.299R + 0.587G + 0.114B`, alpha ignored.
+    Non-interlaced only; at most :math:`2^{25}` pixels. RFC 2083, RFC 1951.
+    """
+    return jcall("pngrd", file=file)

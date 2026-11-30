@@ -93,10 +93,15 @@ plot.pnmrd <- function(x, ...) {
                   ...)
 }
 
-#' A grey image: a numeric matrix, or the img of a pnmrd(), shprep() or
-#' thrbin() result.
+#' A grey image: a numeric matrix, the img of a pnmrd(), pngrd(),
+#' shprep() or thrbin() result, or the path of a PNG or PGM/PPM file.
 #' @noRd
 .shmat <- function(x, what, fn) {
+  if (is.character(x) && length(x) == 1L && !is.na(x)) {
+    sg <- if (file.exists(x) && !dir.exists(x)) readBin(x, "raw", 8L)
+    png <- identical(sg, as.raw(c(137, 80, 78, 71, 13, 10, 26, 10)))
+    x <- if (png) pngrd(x) else pnmrd(x)
+  }
   if (is.list(x) && !is.null(x$img)) x <- x$img
   if (!is.matrix(x) || !(is.numeric(x) || is.logical(x)) || !length(x)) {
     .ckstop(fn, "`%s` must be an image: a numeric matrix", what)
