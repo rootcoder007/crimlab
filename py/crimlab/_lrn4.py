@@ -84,3 +84,26 @@ def splss(x: Any, y: Any, w: Any = None, lambda_: Any = None, df: Any = None, ne
     Berk (2016), sec. 2.4, doi:10.1007/978-3-319-44048-4.
     """
     return jcall("splss", x=x, y=y, w=w, lambda_=lambda_, df=df, newx=newx)
+
+
+def rspfit(x: Any, y: Any, deg: Any = 1, k: Any = 3, knots: Any = None, newx: Any = None,
+           level: Any = 0.95) -> Any:
+    r"""Regression splines of several predictors (Berk 2016, secs. 2.2.1-2.2.2).
+
+    Returns ``coef``, ``se``, ``fit``, ``sefit``, ``pred``, ``sepred``,
+    ``sigma``, ``df``, ``rss``, ``knots``, ``shift`` and ``scale`` (R adds
+    the intervals).
+
+    Notes
+    -----
+    :math:`E[y_i] = \beta_0 + \sum_j (\sum_{d \le D} \beta_{jd} z_{ij}^d +
+    \sum_l \theta_{jl} ((x_{ij} - \kappa_{jl})/s_j)_+^D)`,
+    :math:`z_{ij} = (x_{ij} - a_j)/s_j`, :math:`D \in \{1, 3\}`, knots at
+    the quantiles :math:`q/(k+1)` unless given; least squares, covariance
+    :math:`\hat\sigma^2 (X^\top X)^{-1}`, :math:`\hat\sigma^2 = RSS/(n-q)`.
+
+    References
+    ----------
+    Berk (2016), secs. 2.2.1-2.2.2, doi:10.1007/978-3-319-44048-4.
+    """
+    return jcall("rspfit", x=x, y=y, deg=deg, k=k, knots=knots, newx=newx, level=level)
