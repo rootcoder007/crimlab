@@ -58,9 +58,11 @@
 #' @param x The series: finite numbers in time order, or a matrix with a
 #'   row per time.
 #' @param sig The significance level of each split: one number in (0, 1).
+#'   Default `0.05`.
 #' @param nperm The permutations of each test: one whole number from 1.
-#' @param minseg The shortest segment: one whole number from 2.
-#' @param alpha The distance index: one number in (0, 2].
+#'   Default `199`.
+#' @param minseg The shortest segment: one whole number from 2. Default `30`.
+#' @param alpha The distance index: one number in (0, 2]. Default `1`.
 #' @param seed `NULL` (drawn) or the seed of the permutations.
 #' @return A list of class `ediv`: `cpts` the last time of every segment
 #'   but the final one, in time order; `seg`, a data frame (`start`,

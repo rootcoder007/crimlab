@@ -101,9 +101,9 @@
 #'   0 to `n`.
 #' @param n Number of units inspected: one whole number, at least 0.
 #' @param thr The threshold proportion \eqn{\theta^*}{thr}: one number
-#'   strictly between 0 and 1.
+#'   strictly between 0 and 1. Default `0.95`.
 #' @param a,b Parameters of the beta prior: positive numbers (1 and 1: the
-#'   uniform prior).
+#'   uniform prior). Defaults `a = 1`, `b = 1`.
 #' @param loss Two positive numbers: \eqn{l_1}{l1}, the loss of deciding
 #'   \eqn{\theta \le \theta^*}{theta <= thr} when it is not, and
 #'   \eqn{l_2}{l2}, the loss of deciding \eqn{\theta > \theta^*}{theta >
@@ -111,6 +111,7 @@
 #' @param nc `NULL` for a large consignment, or the number of units in it: a
 #'   whole number, at least 1 and `n` (and at most 1e6).
 #' @param prob The level for `nreq`: one number strictly between 0 and 1.
+#'   Default `0.95`.
 #' @return A list:
 #'   \item{prior}{Named numeric `h1`, `h2`: the prior probabilities.}
 #'   \item{post}{Named numeric `h1`, `h2`: the posterior probabilities.}

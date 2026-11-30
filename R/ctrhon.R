@@ -102,11 +102,12 @@
 #' @param split `NULL`, or `TRUE` for each training row and `FALSE` for
 #'   each estimation row.
 #' @param frac Without `split`, the share of rows drawn at random for
-#'   training, above 0 and below 1.
+#'   training, above 0 and below 1. Default `0.5`.
 #' @param depth The largest depth, a whole number from 0 (one leaf).
-#' @param minnode The fewest training rows of a leaf, at least 2.
+#'   Default `3`.
+#' @param minnode The fewest training rows of a leaf, at least 2. Default `10`.
 #' @param seed The seed of the draw of the training rows; R's random
-#'   state is restored afterwards.
+#'   state is restored afterwards. Default `1`.
 #' @inheritParams qntreg
 #' @return An object of class `ctrhon`, a list: `tree`, a data frame of
 #'   nodes (children after their parent) with `node`, `var`, `col`,
