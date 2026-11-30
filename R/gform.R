@@ -266,7 +266,7 @@ print.gform <- function(x, ...) {
 
 #' the Cholesky factor of a with a refusal naming a collinear column
 #' @noRd
-.gfchol <- function(a, nm, stp) {
+.gfchol <- function(a, nm, stp, fn = "gform") {
   k <- nrow(a)
   l <- matrix(0, k, k)
   tol <- 1e-10 * max(abs(diag(a)))
@@ -274,8 +274,7 @@ print.gform <- function(x, ...) {
     s <- a[j, j] - sum(l[j, seq_len(j - 1L)]^2)
     if (s <= tol) {
       if (stp) {
-        .ckstop("gform", "the column `%s` is collinear with those before it",
-                nm[j])
+        .ckstop(fn, "the column `%s` is collinear with those before it", nm[j])
       }
       return(NULL)
     }
