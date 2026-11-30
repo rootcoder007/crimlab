@@ -107,7 +107,8 @@ struct Mdl {
   std::vector<int> ncat;
   std::vector<std::vector<std::string>> xlev;
   double cp = 0.0, f0 = 0.0, gamma = 0.0, rho = 0.0;
-  std::vector<int> var, cat, cs, rgt, lft, off, n, act;
+  std::vector<int> var, cat, cs, rgt, lft, off, n, act, soff, svar, sdir, maj, scat, scs;
+  std::vector<double> scut, f0k;  // f0k: the K starting values of a multinomial sgbst()
   std::vector<double> id, cut, cmpl, yval, wt, risk, gain, prob, val, coef, x, wts, est;
 };
 
@@ -180,6 +181,28 @@ inline bool cart(Ctx &c, const Val &m, Mdl &d) {
   CK(dbl(c, m, "wt", nn, d.wt));
   CK(dbl(c, m, "risk", nn, d.risk));
   CK(dbl(c, m, "gain", nn, d.gain));
+  if (col(m, "soff").t != Val::NUL) {
+    // surrogate splits (R's .lrsur())
+    CK(intn(c, m, "soff", 0, im, nn + 1, d.soff));
+    const std::size_t S = sat<std::size_t>(d.soff.back());
+    for (std::size_t q = 0; q < nn; ++q) {
+      if (d.soff[0] != 0 || d.soff[q + 1] < d.soff[q]) return c.fail("`mdl$soff` must rise from 0.");
+    }
+    if (S > 0) {
+      CK(intn(c, m, "svar", 0, d.p - 1, S, d.svar));
+      CK(dbl(c, m, "scut", S, d.scut));
+      CK(intn(c, m, "sdir", 0, 1, S, d.sdir));
+    }
+    CK(intn(c, m, "maj", 0, 1, nn, d.maj));
+    if (vlen(col(m, "scs")) > 0) CK(ints(c, m, "scs", -1, 1, d.scs));
+    if (S > 0) CK(intn(c, m, "scat", -1, im, S, d.scat));
+    for (std::size_t q = 0; q < S; ++q) {
+      const int L = d.ncat[sat<std::size_t>(d.svar[q])], a = d.scat[q];
+      if ((a >= 0) != (L > 0) || (a >= 0 && sat<std::size_t>(a) + sat<std::size_t>(L) > d.scs.size())) {
+        return c.fail("`mdl$scat` must place a block of levels per categorical surrogate.");
+      }
+    }
+  }
   if (d.K) CK(mat(c, m, "prob", sat<int>(nn), d.K, d.prob));
   return nodes(c, d, {0, sat<int>(nn)}, true);
 }
@@ -188,20 +211,26 @@ const char *const fams[] = {"binomial", "gaussian", "poisson", "laplace", "quant
 
 inline bool bst(Ctx &c, const Val &m, Mdl &d) {
   CK(cats(c, m, d));
-  d.fam = one(col(m, "fam"), fams, 6);
+  d.fam = col(m, "fam").t == Val::STR && col(m, "fam").s == "multinom" ? 6 : one(col(m, "fam"), fams, 6);
   if (d.fam < 0) {
     return c.fail("`mdl$fam` must be one of \"binomial\", \"gaussian\", \"poisson\", \"laplace\", \"quantile\", "
-                  "\"adaboost\".");
+                  "\"adaboost\", \"multinom\".");
   }
-  CK(levs(c, m, d.fam == 0 || d.fam == 5 ? 2 : 0, d.lev));
+  CK(levs(c, m, d.fam == 0 || d.fam == 5 ? 2 : d.fam == 6 ? -1 : 0, d.lev));
+  const int K = d.fam == 6 ? sat<int>(d.lev.size()) : 1;
+  if (d.fam == 6 && K < 2) return c.fail("`mdl$lev` must name at least two classes.");
+  d.K = d.fam == 6 ? K : 0;
   std::vector<double> f0;
-  CK(dbl(c, m, "f0", 1, f0));
+  CK(dbl(c, m, "f0", sat<std::size_t>(K), f0));
   d.f0 = f0[0];
+  if (d.fam == 6) d.f0k = f0;
   const long long im = 2147483647LL;
   CK(ints(c, m, "off", 0, im, d.off));
   const int B = sat<int>(d.off.size()) - 1;
+  // several classes: K sequences of B / K trees, class by class
+  if (B % K != 0) return c.fail("`mdl$off` must hold %d sequences of trees, one per class.", K);
   std::vector<int> nt;
-  CK(ints(c, m, "ntree", 0, std::max(B, 0), nt));
+  CK(ints(c, m, "ntree", 0, std::max(B / K, 0), nt));
   if (nt.size() != 1) return c.fail("`mdl$ntree` must be one whole number.");
   d.ntree = nt[0];
   CK(ints(c, m, "var", -1, d.p - 1, d.var));
@@ -370,7 +399,7 @@ inline bool rows(Ctx &c, const Mdl &d, std::vector<double> &xv, int &nt) {
       } else {
         z = e->t == Val::NUL ? NaN : e->t == Val::NUM ? e->n : x;
       }
-      if (!std::isfinite(z)) {
+      if (!std::isfinite(z) && !(std::isnan(z) && !d.soff.empty())) {
         return c.fail("`newx` must have no missing or infinite value (column `%s` has some).", d.nm[sj].c_str());
       }
     }
@@ -394,6 +423,35 @@ bool lrprd(Ctx &c, Val &out) {
   using namespace jlrp;
   const Val &m = c["mdl"];
   if (m.t == Val::OBJ && col(m, "fmt").t == Val::STR && col(m, "fmt").s == "crimlab forest") return rfprd(c, out);
+  // the baseline learners forecast by their own kernels (src/svk.h)
+  static const char *const k2[] = {"ldafit", "knnfit", "nbfit", "qrfor", "gamfit"};
+  if (m.t == Val::OBJ && col(m, "kind").t == Val::STR && one(col(m, "kind"), k2, 5) >= 0) {
+    svk::Node a = svk::list(), mn, zn, r;
+    if (!tonode(m, mn) || !tonode(c["newx"], zn)) return c.fail("`mdl` and `newx` must be numbers, strings or lists.");
+    a.add("mdl", std::move(mn));
+    a.add("newx", std::move(zn));
+    std::string err;
+    if (!svk::run(col(m, "kind").s.c_str(), a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+    out = toval(r);
+    return true;
+  }
+  // the kinds of the learners of src/lrn2.h: the core's lrpk reads and forecasts them
+  if (m.t == Val::OBJ && col(m, "kind").t == Val::STR) {
+    const std::string &kd = col(m, "kind").s;
+    if (kd == "rsfor" || kd == "xgbst" || kd == "dnnfit" || kd == "svmkr") {
+      svk::Node a = svk::list(), r;
+      for (const char *k : {"mdl", "newx", "type"}) {
+        svk::Node n;
+        if (!c.has(k)) continue;
+        if (!tonode(c[k], n)) return c.fail("`%s` must be numbers, strings or a list of them.", k);
+        a.add(k, std::move(n));
+      }
+      std::string err;
+      if (!svk::run("lrpk", a, r, err)) return c.fail("%s", err.empty() ? "interrupted." : err.c_str());
+      out = toval(r);
+      return true;
+    }
+  }
   Mdl d;
   CK(read(c, m, d));
   // type: the choices of the learner's predict(), its default first
@@ -422,8 +480,14 @@ bool lrprd(Ctx &c, Val &out) {
     case 0: {
       // .cartprd(): the node reached in the subtree at cp
       std::vector<int> at(N);
-      lrx::cartrun(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
-                   d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, at.data());
+      if (d.soff.empty()) {
+        lrx::cartrun(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
+                     d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, at.data());
+      } else {
+        lrx::cartruns(xv.data(), nt, d.ncat.data(), sat<int>(d.var.size()), d.var.data(), d.cut.data(), d.cat.data(),
+                      d.cs.data(), d.rgt.data(), d.cmpl.data(), d.cp, d.soff.data(), d.svar.data(), d.scut.data(),
+                      d.sdir.data(), d.maj.data(), d.scat.data(), d.scs.data(), at.data());
+      }
       for (std::size_t i = 0; i < N; ++i) {
         f[i] = tk == 2 ? d.id[sat<std::size_t>(at[i])] : d.yval[sat<std::size_t>(at[i])];
         k[i] = sat<int>(f[i]);
@@ -443,6 +507,36 @@ bool lrprd(Ctx &c, Val &out) {
       break;
     }
     case 1: {
+      if (d.fam == 6) {
+        // .bstprm(): the link of each class from its trees, then the
+        // softmax, the links or the class of the largest
+        const int K = d.K, T = (sat<int>(d.off.size()) - 1) / K;
+        std::vector<double> F(N * sat<std::size_t>(K)), fk(N);
+        for (int q = 0; q < K; ++q) {
+          lrx::bstrun(xv.data(), nt, d.ncat.data(), d.f0k[sat<std::size_t>(q)], d.ntree,
+                      d.off.data() + sat<std::size_t>(q) * sat<std::size_t>(T), d.var.data(), d.cut.data(),
+                      d.cat.data(), d.cs.data(), d.lft.data(), d.rgt.data(), d.val.data(), fk.data());
+          std::copy(fk.begin(), fk.end(), F.begin() + static_cast<std::ptrdiff_t>(sat<std::size_t>(q) * N));
+        }
+        for (std::size_t i = 0; i < N; ++i) {
+          int b = 0;
+          double mx = F[i], s = 0.0;
+          for (int q = 1; q < K; ++q) {
+            const double v = F[sat<std::size_t>(q) * N + i];
+            if (v > mx) {
+              mx = v;
+              b = q;
+            }
+          }
+          k[i] = b;
+          if (tk != 0) continue;
+          for (int q = 0; q < K; ++q) s += (F[sat<std::size_t>(q) * N + i] = std::exp(F[sat<std::size_t>(q) * N + i] - mx));
+          for (int q = 0; q < K; ++q) F[sat<std::size_t>(q) * N + i] /= s;
+        }
+        if (tk == 2) put(out, "pred", unbox(jlrn::labs(d.lev, k)));
+        else put(out, "pred", vmat(F, nt, K));
+        break;
+      }
       // .bstprd(): F of the first ntree trees, then the inverse link
       lrx::bstrun(xv.data(), nt, d.ncat.data(), d.f0, d.ntree, d.off.data(), d.var.data(), d.cut.data(), d.cat.data(),
                   d.cs.data(), d.lft.data(), d.rgt.data(), d.val.data(), f.data());

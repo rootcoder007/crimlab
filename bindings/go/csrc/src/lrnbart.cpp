@@ -4,7 +4,9 @@
 // George and McCulloch 2010, doi:10.1214/09-AOAS285) for a numeric outcome
 // and, through latent normals (Albert and Chib 1993), for two classes.
 // Bayesian backfitting: each tree in turn gets a birth or death proposal
-// accepted by Metropolis-Hastings on the leaf parameters integrated out,
+// (or, with pchg and pswp, a change or swap proposal: Chipman, George and
+// McCulloch 1998, doi:10.1080/01621459.1998.10473750) accepted by
+// Metropolis-Hastings on the leaf parameters integrated out,
 // then its leaf means drawn; then sigma^2 (numeric) or the latent values
 // (classes). Every draw from kutil::rng.
 #include <algorithm>
@@ -116,6 +118,43 @@ struct Bart {
     }
   }
   double pg(int d) const { return in.base * std::pow(1.0 + d, -in.power); }
+  // the log prior of the rules in the subtree of k (each: 1 / (columns open
+  // at its node x cuts open to its column)); -inf when one is out of range
+  double lpr(const std::vector<Nd> &t, int k) const {
+    double s = 0.0;
+    std::vector<int> st{k};
+    while (!st.empty()) {
+      const int q = st.back();
+      st.pop_back();
+      if (t[q].v < 0) continue;
+      int lo, hi;
+      rng(t, q, t[q].v, lo, hi);
+      const int nv = nvar(t, q);
+      if (t[q].c < lo || t[q].c > hi || nv < 1) return -HUGE_VAL;
+      s -= std::log(static_cast<double>(nv)) + std::log(hi - lo + 1.0);
+      st.push_back(t[q].l);
+      st.push_back(t[q].r);
+    }
+    return s;
+  }
+  // the integrated log likelihood of the residuals r over the leaves of t;
+  // false when a leaf holds no row of positive weight
+  bool lik(const std::vector<Nd> &t, const std::vector<double> &r, double s2, double t2, double &L) const {
+    std::vector<double> W(t.size(), 0.0), S(t.size(), 0.0);
+    for (int i = 0; i < in.n; ++i) {
+      if (!(in.w[i] > 0.0)) continue;
+      const int q = leaf(t, in.x, in.n, i);
+      W[q] += in.w[i];
+      S[q] += in.w[i] * r[i];
+    }
+    L = 0.0;
+    for (std::size_t q = 0; q < t.size(); ++q) {
+      if (t[q].par == -2 || t[q].v >= 0) continue;
+      if (!(W[q] > 0.0)) return false;
+      L += ll(W[q], S[q], s2, t2);
+    }
+    return true;
+  }
   static double ll(double W, double S, double s2, double t2) {
     return 0.5 * std::log(s2 / (s2 + t2 * W)) + t2 * S * S / (2.0 * s2 * (s2 + t2 * W));
   }
@@ -206,7 +245,54 @@ int bartfx(const BartIn &in, BartOut &o) {
       int ngood = 0;
       B.lists(T, ngood);
       const double pb = ngood == 0 ? 0.0 : (B.bot.size() == 1 ? 1.0 : 0.5);
-      if (g.unif() < pb) {
+      const double pm = in.pchg + in.pswp;
+      const double um = pm > 0.0 ? g.unif() : 1.0;
+      if (um < pm) {
+        // change the rule of an internal node, or swap the rules of an
+        // internal node and an internal child; a move impossible in this
+        // tree leaves it as it is
+        std::vector<int> inn, pc;
+        for (int q = 0; q < static_cast<int>(T.size()); ++q) {
+          if (T[q].par == -2 || T[q].v < 0) continue;
+          inn.push_back(q);
+          if (T[q].par >= 0) pc.push_back(q);
+        }
+        const bool chg = um < in.pchg;
+        if (chg ? !inn.empty() : !pc.empty()) {
+          std::vector<Nd> T2 = T;
+          int k;
+          double lq = 0.0;
+          if (chg) {
+            k = inn[g.below(static_cast<int>(inn.size()))];
+            std::vector<int> vs;
+            int lo, hi;
+            for (int v = 0; v < p; ++v) {
+              B.rng(T, k, v, lo, hi);
+              if (lo <= hi) vs.push_back(v);
+            }
+            B.rng(T, k, T[k].v, lo, hi);
+            const double nold = hi - lo + 1.0;
+            const int v = vs[g.below(static_cast<int>(vs.size()))];
+            B.rng(T, k, v, lo, hi);
+            T2[k].v = v;
+            T2[k].c = lo + g.below(hi - lo + 1);
+            // the proposal ratio q(old | new) / q(new | old)
+            lq = std::log(hi - lo + 1.0) - std::log(nold);
+          } else {
+            const int ch = pc[g.below(static_cast<int>(pc.size()))];
+            k = T[ch].par;
+            std::swap(T2[k].v, T2[ch].v);
+            std::swap(T2[k].c, T2[ch].c);
+          }
+          double L1 = 0.0, L2 = 0.0;
+          const double lp2 = B.lpr(T2, k);
+          if (std::isfinite(lp2) && B.lik(T2, r, s2, t2, L2) && B.lik(T, r, s2, t2, L1) &&
+              std::log(1.0 - g.unif()) < L2 - L1 + lp2 - B.lpr(T, k) + lq) {
+            T = T2;
+            ++o.acc;
+          }
+        }
+      } else if (g.unif() < pb) {
         // birth at a leaf of positive choice among the good ones
         std::vector<int> gd;
         for (int k : B.bot) {
@@ -347,6 +433,14 @@ int bartfx(const BartIn &in, BartOut &o) {
       o.fte.push_back(in.bin ? off + f : (f + 0.5) * sc + ymin);
     }
     o.sig.push_back(in.bin ? 1.0 : std::sqrt(s2) * sc);
+    // the splits on each column in this draw (variable inclusion)
+    const std::size_t v0 = o.vcnt.size();
+    o.vcnt.resize(v0 + static_cast<std::size_t>(p), 0.0);
+    for (const std::vector<Nd> &T : B.tr) {
+      for (const Nd &e : T) {
+        if (e.par != -2 && e.v >= 0) o.vcnt[v0 + static_cast<std::size_t>(e.v)] += 1.0;
+      }
+    }
   }
   o.off = off;
   return CLAB_OK;

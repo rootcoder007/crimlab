@@ -1,0 +1,1158 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// libcrimlab, scaling: SMACOF with linear constraints on the configuration
+// (De Leeuw and Heiser 1980), Minkowski distances for 1 <= p <= 2
+// (Groenen, Mathar and Heiser 1995) and several random starts (smacf()
+// with cons, p or nstart); unfolding with an interval transformation, the
+// PREFSCAL penalty of Busing, Groenen and Heiser (2005) and fixed stimuli
+// (smunf() with type, pen or xs); unidimensional scaling by local pairwise
+// interchange (udscl()); and the Gower and slide-vector models of
+// asymmetric proximities (asymds()). Borg and Groenen (2005), chapters 10,
+// 13, 15, 16, 17 and 23.
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <numeric>
+#include <utility>
+
+#include "kutil.h"
+#include "svk.h"
+
+namespace svk {
+
+namespace smx {
+
+std::size_t z(int i) { return static_cast<std::size_t>(i); }
+
+bool intr(std::string &err, double w) {
+  if (!kutil::stop(w)) return false;
+  err.clear();
+  return true;
+}
+
+// Minkowski distance of rows i and j of x.
+double mdist(const Mat &x, int i, int j, double p) {
+  if (p == 2.0) {
+    double s = 0;
+    for (int k = 0; k < x.c; ++k) s += (x(i, k) - x(j, k)) * (x(i, k) - x(j, k));
+    return std::sqrt(s);
+  }
+  double s = 0;
+  for (int k = 0; k < x.c; ++k) s += std::pow(std::fabs(x(i, k) - x(j, k)), p);
+  return std::pow(s, 1.0 / p);
+}
+
+// Raw stress over i < j: sum w (delta - d)^2.
+double rstress(const Mat &X, const Mat &D, const Mat &W, double p) {
+  double s = 0;
+  for (int j = 1; j < X.r; ++j) {
+    for (int i = 0; i < j; ++i) {
+      if (W(i, j) == 0) continue;
+      const double e = D(i, j) - mdist(X, i, j, p);
+      s += W(i, j) * e * e;
+    }
+  }
+  return s;
+}
+
+// Column-centred copy.
+Mat ccen(Mat x) {
+  for (int k = 0; k < x.c; ++k) {
+    double m = 0;
+    for (int i = 0; i < x.r; ++i) m += x(i, k);
+    m /= x.r;
+    for (int i = 0; i < x.r; ++i) x(i, k) -= m;
+  }
+  return x;
+}
+
+Mat rnormm(rng &g, int r, int c) {
+  Mat m(r, c);
+  for (double &e : m.v) e = g.norm();
+  return m;
+}
+
+struct Fit {
+  Mat X, C;
+  double stress = 0;
+  int it = 0;
+  bool conv = false;
+  bool stop = false;
+};
+
+// One majorisation step of weighted Minkowski stress (1 <= p <= 2), per
+// dimension s: x_s minimises x' A_s x - 2 x' g_s, the upper bound
+// d(x)^2 <= dz^(2-p) sum_s |z_s|^(p-2) x_s^2 (Hoelder) and the lower bound
+// d(x) >= sum_s x_s sign(z_s) |z_s|^(p-1) / d(z)^(p-1) (the norm's
+// supporting hyperplane). With E (centred, q columns) X = E C and c_s =
+// (E' A_s E)^+ E' g_s; else x_s = (A_s + 11'/n)^-1 g_s, which is centred.
+bool mstep(const Mat &D, const Mat &W, const Mat &Z, double p, const Mat &E, Mat &X, Mat &C, double eps) {
+  const int n = Z.r, m = Z.c;
+  std::vector<double> dz(z(n) * z(n));
+  for (int j = 0; j < n; ++j) {
+    for (int i = 0; i < n; ++i) dz[z(i) + z(n) * z(j)] = i == j ? 0.0 : mdist(Z, i, j, p);
+  }
+  X = Mat(n, m);
+  if (!E.v.empty()) C = Mat(E.c, m);
+  const double fl = std::pow(static_cast<double>(m), 2.0 / p - 1.0);
+  for (int s = 0; s < m; ++s) {
+    Mat A(n, n);
+    std::vector<double> g(z(n));
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) {
+        if (i == j || W(i, j) == 0) continue;
+        const double d = dz[z(i) + z(n) * z(j)];
+        const double e = Z(i, s) - Z(j, s);
+        double a = 1.0;
+        if (p != 2.0) {
+          if (d > 0) {
+            double dh = 0;
+            for (int k = 0; k < m; ++k) dh += std::pow(std::max(std::fabs(Z(i, k) - Z(j, k)), eps), p);
+            dh = std::pow(dh, 1.0 / p);
+            a = std::pow(std::max(std::fabs(e), eps), p - 2.0) * std::pow(dh, 2.0 - p);
+          } else {
+            a = fl;
+          }
+        }
+        A(i, j) -= W(i, j) * a;
+        A(i, i) += W(i, j) * a;
+        if (d > 0) {
+          const double ae = std::fabs(e);
+          const double sg = e > 0 ? 1.0 : (e < 0 ? -1.0 : 0.0);
+          g[z(i)] += W(i, j) * D(i, j) * sg * (p == 2.0 ? ae / d : std::pow(ae, p - 1.0) / std::pow(d, p - 1.0));
+        }
+      }
+    }
+    if (E.v.empty()) {
+      Mat Aj = A, b(n, 1), x;
+      for (double &v : Aj.v) v += 1.0 / n;
+      for (int i = 0; i < n; ++i) b(i, 0) = g[z(i)];
+      if (!solve(Aj, b, x)) return false;
+      for (int i = 0; i < n; ++i) X(i, s) = x(i, 0);
+    } else {
+      const Mat AE = mul(A, E);
+      const Mat M = tmul(E, AE);
+      Mat u, v;
+      std::vector<double> dd;
+      svd(M, u, dd, v);
+      const Mat Mi = pinv(M, M.r * (dd.empty() ? 0.0 : dd[0]) * 1e-12);
+      std::vector<double> eg(z(E.c));
+      for (int q = 0; q < E.c; ++q) {
+        for (int i = 0; i < n; ++i) eg[z(q)] += E(i, q) * g[z(i)];
+      }
+      for (int q = 0; q < E.c; ++q) {
+        double c = 0;
+        for (int r = 0; r < E.c; ++r) c += Mi(q, r) * eg[z(r)];
+        C(q, s) = c;
+      }
+      for (int i = 0; i < n; ++i) {
+        double x = 0;
+        for (int q = 0; q < E.c; ++q) x += E(i, q) * C(q, s);
+        X(i, s) = x;
+      }
+    }
+  }
+  return true;
+}
+
+// The least-squares projection of X0 onto the span of E (centred).
+Mat eproj(const Mat &E, const Mat &X0, Mat &C) {
+  const Mat M = tmul(E, E);
+  Mat u, v;
+  std::vector<double> dd;
+  svd(M, u, dd, v);
+  C = mul(pinv(M, M.r * (dd.empty() ? 0.0 : dd[0]) * 1e-12), tmul(E, X0));
+  return mul(E, C);
+}
+
+Fit fit(const Mat &D, const Mat &W, Mat X, double p, const Mat &E, int mi, double tol, double eps) {
+  Fit f;
+  if (!E.v.empty()) X = eproj(E, ccen(X), f.C);
+  double st = rstress(X, D, W, p);
+  int it = 0;
+  for (it = 1; it <= mi; ++it) {
+    if (kutil::stop(static_cast<double>(X.r) * X.r * X.c)) {
+      f.stop = true;
+      return f;
+    }
+    Mat Xn, Cn;
+    if (!mstep(D, W, X, p, E, Xn, Cn, eps)) {
+      f.it = -1;
+      return f;
+    }
+    const double sn = rstress(Xn, D, W, p);
+    const bool done = std::fabs(st - sn) < tol;
+    X = Xn;
+    if (!E.v.empty()) f.C = Cn;
+    st = sn;
+    if (done) break;
+  }
+  if (it > mi) it = mi;
+  f.X = X;
+  f.stress = st;
+  f.it = it;
+  f.conv = it < mi;
+  return f;
+}
+
+bool getstr(const Node &a, const char *nm, std::string &s, std::initializer_list<const char *> ok, std::string &err) {
+  const Node *n = a.at(nm);
+  std::string all;
+  for (const char *o : ok) {
+    if (n && n->k == Node::STR && n->s.size() == 1 && n->s[0] == o) {
+      s = o;
+      return true;
+    }
+    all += all.empty() ? "" : ", ";
+    all += "\"";
+    all += o;
+    all += "\"";
+  }
+  err = msg("`%s` must be one of %s.", nm, all.c_str());
+  return false;
+}
+
+bool square(const Mat &d, const char *nm, std::string &err) {
+  if (d.r != d.c || d.r < 2) {
+    err = msg("`%s` must be a square matrix with two rows at least.", nm);
+    return false;
+  }
+  for (double e : d.v) {
+    if (!(e >= 0) || !std::isfinite(e)) {
+      err = msg("`%s` must hold finite non-negative dissimilarities.", nm);
+      return false;
+    }
+  }
+  return true;
+}
+
+// Distinct values of v up to a relative 1e-6.
+int ndist(std::vector<double> v) {
+  std::sort(v.begin(), v.end());
+  int k = 0;
+  for (std::size_t i = 0; i < v.size(); ++i) {
+    if (i == 0 || std::fabs(v[i] - v[i - 1]) > 1e-6 * std::max(1.0, std::fabs(v[i]))) ++k;
+  }
+  return k;
+}
+
+}  // namespace smx
+
+using smx::z;
+
+// --- smacf(cons =, p =, nstart =) ------------------------------------------------
+
+bool smxwant(const Node &a) {
+  const Node *c = a.at("cons"), *ns = a.at("nstart"), *p = a.at("p");
+  return c || (ns && !(ns->d.size() == 1 && ns->d[0] == 1)) || (p && !(p->d.size() == 1 && p->d[0] == 2));
+}
+
+bool smacx(const Node &a, Node &out, std::string &err) {
+  Mat D, W, X0, E;
+  int nd, mi, ns, seed;
+  double tol, p;
+  if (!getm(a, "D", D, err) || !smx::square(D, "D", err) || !geti(a, "ndim", nd, err, 1) ||
+      !geti(a, "maxit", mi, err, 1) || !getd(a, "tol", tol, err, 0, HUGE_VAL) || !getm(a, "w", W, err, false, true) ||
+      !getm(a, "init", X0, err, false, true) || !getm(a, "cons", E, err, false, true) ||
+      !geti(a, "nstart", ns, err, 1) || !getd(a, "p", p, err, 1, HUGE_VAL) || !geti(a, "seed", seed, err, -2147483647)) {
+    return false;
+  }
+  if (p > 2) {
+    // note: Borg and Groenen (2005) give the majorisation for 1 <= p <= 2
+    // only and cite Groenen, Heiser and Meulman (1999) for p > 2.
+    err = "`p` above 2 (and the dominance metric, p -> Inf) is not supported: the majorisation used holds for 1 <= p <= 2.";
+    return false;
+  }
+  const int n = D.r;
+  if (W.v.empty()) {
+    W = Mat(n, n, 1.0);
+  } else if (W.r != n || W.c != n) {
+    err = msg("`w` must be a %d by %d matrix.", n, n);
+    return false;
+  }
+  for (int i = 0; i < n; ++i) W(i, i) = 0;
+  if (!X0.v.empty() && (X0.r != n || X0.c != nd)) {
+    err = msg("`init` must be a %d by %d matrix.", n, nd);
+    return false;
+  }
+  if (!E.v.empty()) {
+    if (E.r != n) {
+      err = msg("`cons` must have %d rows, one per object.", n);
+      return false;
+    }
+    E = smx::ccen(E);
+    for (int q = 0; q < E.c; ++q) {
+      double s = 0;
+      for (int i = 0; i < n; ++i) s += E(i, q) * E(i, q);
+      if (!(s > 1e-24)) {
+        err = msg("`cons` column %d is constant: a constant moves no point.", q + 1);
+        return false;
+      }
+    }
+  }
+  if (!cap(static_cast<double>(n) * nd * ns, kutil::maxcell, "`ndim` times the points times `nstart`", err)) {
+    return false;
+  }
+  double sc = 0;
+  for (double e : D.v) sc = std::max(sc, e);
+  const double eps = 1e-10 * std::max(sc, 1e-300);
+  rng g(seed);
+  smx::Fit best;
+  std::vector<double> st;
+  for (int s = 0; s < ns; ++s) {
+    const Mat Xs = (s == 0 && !X0.v.empty()) ? X0 : smx::rnormm(g, n, nd);
+    smx::Fit f = smx::fit(D, W, Xs, p, E, mi, tol, eps);
+    if (f.stop) return smx::intr(err, 0);
+    if (f.it < 0) {
+      err = "`w` must connect all the objects (a zero weight pattern splits them).";
+      return false;
+    }
+    st.push_back(f.stress);
+    if (s == 0 || f.stress < best.stress) best = f;
+  }
+  out.add("coords", mnode(best.X));
+  out.add("stress", num(best.stress));
+  out.add("iter", ival(best.it));
+  out.add("conv", lgl(best.conv));
+  out.add("p", num(p));
+  if (!E.v.empty()) {
+    out.add("C", mnode(best.C));
+    if (p == 2.0) {
+      // Borg and Groenen (2005, eq. 10.2): sigma_r(X) = (eta_d^2 - tr Xb'VXb)
+      // + tr (X - Xb)'V(X - Xb), Xb the Guttman transform of X.
+      Mat Xb, Cb;
+      smx::mstep(D, W, best.X, 2.0, Mat(), Xb, Cb, eps);
+      double ed = 0, xv = 0, cv = 0;
+      for (int j = 1; j < n; ++j) {
+        for (int i = 0; i < j; ++i) {
+          ed += W(i, j) * D(i, j) * D(i, j);
+          double a = 0, b = 0;
+          for (int k = 0; k < nd; ++k) {
+            a += (Xb(i, k) - Xb(j, k)) * (Xb(i, k) - Xb(j, k));
+            const double e = (best.X(i, k) - Xb(i, k)) - (best.X(j, k) - Xb(j, k));
+            b += e * e;
+          }
+          xv += W(i, j) * a;
+          cv += W(i, j) * b;
+        }
+      }
+      out.add("lackfit", num(ed - xv));
+      out.add("lackcon", num(cv));
+    }
+  }
+  if (ns > 1) {
+    out.add("starts", vec(st));
+    const int nm = smx::ndist(st);
+    out.add("nlocal", ival(nm));
+    out.add("nexp", num(ns > nm + 2 ? static_cast<double>(nm) * (ns - 1) / (ns - nm - 2)
+                                    : std::numeric_limits<double>::quiet_NaN()));
+  }
+  return true;
+}
+
+// --- smunf(type =, pen =, xs =) --------------------------------------------------
+
+namespace smx {
+
+// Pearson's variation coefficient of the d-hats (sd with divisor K over the
+// mean) and the normalised stress over the observed cells.
+double vcoef(const std::vector<double> &h) {
+  double m = 0, s = 0;
+  for (double e : h) m += e;
+  m /= static_cast<double>(h.size());
+  for (double e : h) s += (e - m) * (e - m);
+  s = std::sqrt(s / static_cast<double>(h.size()));
+  return m > 0 ? s / m : 0.0;
+}
+
+struct Uf {
+  std::vector<double> del, dis;  // observed dissimilarities and distances
+  double lam = 0.5, om = 0.5;
+  bool pen = false;
+};
+
+// Penalised normalised stress of the d-hats b (delta + t), b chosen to
+// minimise normalised stress: sigma_n = 1 - (g'd)^2 / (g'g d'd).
+double pst(const Uf &u, double t, double &sn, double &nu, double &b) {
+  double gd = 0, gg = 0, dd = 0;
+  std::vector<double> gv(u.del.size());
+  for (std::size_t k = 0; k < u.del.size(); ++k) {
+    gv[k] = u.del[k] + t;
+    gd += gv[k] * u.dis[k];
+    gg += gv[k] * gv[k];
+    dd += u.dis[k] * u.dis[k];
+  }
+  if (!(gd > 0) || !(gg > 0) || !(dd > 0)) {
+    sn = 1;
+    nu = 0;
+    b = 1;
+    return HUGE_VAL;
+  }
+  sn = std::max(0.0, 1.0 - gd * gd / (gg * dd));
+  b = dd / gd;
+  nu = vcoef(gv);
+  if (!u.pen) return sn;
+  if (!(nu > 0)) return HUGE_VAL;
+  return std::pow(sn, u.lam) * (1.0 + u.om / (nu * nu));
+}
+
+// The intercept t in [lo, hi] minimising the criterion: a grid of 201
+// points (t = lo + (hi - lo) u^2) and golden-section search between the
+// neighbours of the best grid point; t0 (the current value) is kept unless
+// a value with a lower criterion is found.
+double tbest(const Uf &u, double lo, double hi, double t0) {
+  double sn, nu, b;
+  double bt = t0, bv = pst(u, t0, sn, nu, b);
+  int bk = -1;
+  const int K = 200;
+  auto tt = [&](int k) { return lo + (hi - lo) * (static_cast<double>(k) / K) * (static_cast<double>(k) / K); };
+  for (int k = 0; k <= K; ++k) {
+    const double v = pst(u, tt(k), sn, nu, b);
+    if (v < bv) {
+      bv = v;
+      bt = tt(k);
+      bk = k;
+    }
+  }
+  if (bk < 0) return bt;
+  double a = tt(std::max(bk - 1, 0)), c = tt(std::min(bk + 1, K));
+  const double r = 0.5 * (std::sqrt(5.0) - 1.0);
+  double x1 = c - r * (c - a), x2 = a + r * (c - a);
+  double f1 = pst(u, x1, sn, nu, b), f2 = pst(u, x2, sn, nu, b);
+  for (int it = 0; it < 100 && c - a > 1e-12 * (1.0 + std::fabs(c)); ++it) {
+    if (f1 < f2) {
+      c = x2;
+      x2 = x1;
+      f2 = f1;
+      x1 = c - r * (c - a);
+      f1 = pst(u, x1, sn, nu, b);
+    } else {
+      a = x1;
+      x1 = x2;
+      f1 = f2;
+      x2 = a + r * (c - a);
+      f2 = pst(u, x2, sn, nu, b);
+    }
+  }
+  const double xm = f1 < f2 ? x1 : x2, fm = std::min(f1, f2);
+  return fm < bv ? xm : bt;
+}
+
+}  // namespace smx
+
+namespace smx {
+
+// The cells of each transformation group (all cells, or one row each with
+// cond = "row") in increasing order of delta.
+std::vector<std::vector<int>> ogrp(const std::vector<double> &del, const std::vector<int> &oi, bool row, int nr) {
+  std::vector<std::vector<int>> gr(z(row ? nr : 1));
+  for (std::size_t k = 0; k < del.size(); ++k) gr[z(row ? oi[k] : 0)].push_back(static_cast<int>(k));
+  for (auto &v : gr) {
+    std::stable_sort(v.begin(), v.end(), [&](int x, int y) { return del[z(x)] < del[z(y)]; });
+  }
+  return gr;
+}
+
+// Least-squares projection of g onto the non-negative vectors that are
+// non-decreasing in delta within each group, tied deltas sharing one value
+// (secondary approach to ties): pool-adjacent-violators on the tie blocks.
+void iproj(const std::vector<double> &del, const std::vector<std::vector<int>> &gr, std::vector<double> &g) {
+  for (const auto &v : gr) {
+    std::vector<double> bv, bw;
+    std::vector<int> bs;  // first position of each pooled block in v
+    for (std::size_t p = 0; p < v.size(); ++p) {
+      const bool tie = p > 0 && del[z(v[p])] == del[z(v[p - 1])];
+      if (tie) {
+        bv.back() = (bv.back() * bw.back() + g[z(v[p])]) / (bw.back() + 1);
+        bw.back() += 1;
+      } else {
+        bv.push_back(g[z(v[p])]);
+        bw.push_back(1);
+        bs.push_back(static_cast<int>(p));
+      }
+      while (bv.size() > 1 && bv[bv.size() - 2] > bv.back()) {
+        const std::size_t e = bv.size() - 1;
+        bv[e - 1] = (bv[e - 1] * bw[e - 1] + bv[e] * bw[e]) / (bw[e - 1] + bw[e]);
+        bw[e - 1] += bw[e];
+        bv.pop_back();
+        bw.pop_back();
+        bs.pop_back();
+      }
+    }
+    for (std::size_t b = 0; b < bv.size(); ++b) {
+      const std::size_t e = b + 1 < bs.size() ? z(bs[b + 1]) : v.size();
+      for (std::size_t p = z(bs[b]); p < e; ++p) g[z(v[p])] = std::max(0.0, bv[b]);
+    }
+  }
+}
+
+// Penalised stress of d-hats g at the distances u.dis: sigma_n = 1 -
+// (g'd)^2 / (g'g d'd) times the mean over groups of 1 + omega / nu_G^2
+// (eq. 15.5, or 15.6 with one group per row), with its gradient in g when
+// gd is given; nur gets nu of each group.
+double ocrit(const Uf &u, const std::vector<double> &g, const std::vector<std::vector<int>> &gr,
+             std::vector<double> *gd, double &sn, std::vector<double> &nur) {
+  const std::size_t K = g.size();
+  double s = 0, q = 0, dd = 0;
+  for (std::size_t k = 0; k < K; ++k) {
+    s += g[k] * u.dis[k];
+    q += g[k] * g[k];
+    dd += u.dis[k] * u.dis[k];
+  }
+  nur.assign(gr.size(), 0.0);
+  if (!(s > 0) || !(q > 0) || !(dd > 0)) return HUGE_VAL;
+  // sigma_n = sum (b g - d)^2 / sum (b g)^2 with b = d'd / g'd, which
+  // equals 1 - (g'd)^2 / (g'g d'd) without its cancellation near 0
+  const double bb = dd / s;
+  double e2 = 0;
+  for (std::size_t k = 0; k < K; ++k) e2 += (bb * g[k] - u.dis[k]) * (bb * g[k] - u.dis[k]);
+  sn = e2 / (bb * bb * q);
+  std::vector<double> dp(K, 0.0);
+  double pb = 1;
+  if (u.pen) pb = 0;
+  for (std::size_t h = 0; h < gr.size(); ++h) {
+    double S = 0, Q = 0;
+    const double m = static_cast<double>(gr[h].size());
+    for (int k : gr[h]) {
+      S += g[z(k)];
+      Q += g[z(k)] * g[z(k)];
+    }
+    const double v2 = S > 0 ? m * Q / (S * S) - 1 : 0.0;
+    nur[h] = std::sqrt(std::max(0.0, v2));
+    if (!u.pen) continue;
+    if (!(v2 > 1e-300)) return HUGE_VAL;
+    pb += (1 + u.om / v2) / static_cast<double>(gr.size());
+    for (int k : gr[h]) {
+      const double dv = 2 * m * g[z(k)] / (S * S) - 2 * m * Q / (S * S * S);
+      dp[z(k)] = -u.om / (v2 * v2) * dv / static_cast<double>(gr.size());
+    }
+  }
+  const double lam = u.pen ? u.lam : 1.0, f = std::pow(sn, lam) * pb;
+  if (gd) {
+    gd->assign(K, 0.0);
+    if (sn > 0) {
+      for (std::size_t k = 0; k < K; ++k) {
+        const double ds = -2 * s * u.dis[k] / (q * dd) + 2 * s * s * g[k] / (q * q * dd);
+        (*gd)[k] = lam * std::pow(sn, lam - 1) * pb * ds + std::pow(sn, lam) * dp[k];
+      }
+    }
+  }
+  return f;
+}
+
+// One projected-gradient step on ocrit() over the monotone cone, step
+// length a halved until the criterion falls (at most 60 halvings) and
+// doubled after a success; then g is scaled by d'd / g'd. Returns ocrit().
+double ostep(const Uf &u, const std::vector<double> &del, const std::vector<std::vector<int>> &gr,
+             std::vector<double> &g, double &a, double &sn, std::vector<double> &nur) {
+  std::vector<double> gd, gn;
+  double f0 = ocrit(u, g, gr, &gd, sn, nur);
+  double gg = 0, nn = 0;
+  for (std::size_t k = 0; k < g.size(); ++k) {
+    gg += g[k] * g[k];
+    nn += gd[k] * gd[k];
+  }
+  if (std::isfinite(f0) && f0 > 0 && nn > 0) {
+    if (!(a > 0)) a = 0.1 * std::sqrt(gg / nn);
+    for (int h = 0; h < 60; ++h, a *= 0.5) {
+      gn = g;
+      for (std::size_t k = 0; k < g.size(); ++k) gn[k] -= a * gd[k];
+      iproj(del, gr, gn);
+      double s1, f1;
+      std::vector<double> n1;
+      f1 = ocrit(u, gn, gr, nullptr, s1, n1);
+      if (f1 < f0) {
+        g = gn;
+        a *= 2;
+        break;
+      }
+    }
+  }
+  double s = 0, dd = 0;
+  for (std::size_t k = 0; k < g.size(); ++k) {
+    s += g[k] * u.dis[k];
+    dd += u.dis[k] * u.dis[k];
+  }
+  if (s > 0) {
+    for (double &e : g) e *= dd / s;
+  }
+  return ocrit(u, g, gr, nullptr, sn, nur);
+}
+
+}  // namespace smx
+
+bool smuxwant(const Node &a) {
+  const Node *t = a.at("type");
+  const Node *c = a.at("cond");
+  return a.at("pen") || a.at("xs") || (t && !(t->k == Node::STR && t->s.size() == 1 && t->s[0] == "ratio")) ||
+         (c && !(c->k == Node::STR && c->s.size() == 1 && c->s[0] == "matrix"));
+}
+
+bool smunfx(const Node &a, Node &out, std::string &err) {
+  Mat D, XS;
+  std::vector<double> pv;
+  int nd, mi;
+  double tol;
+  std::string ty, cn = "matrix";
+  if (!getm(a, "D", D, err, true) || !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) ||
+      !getd(a, "tol", tol, err, 0, HUGE_VAL) || !smx::getstr(a, "type", ty, {"ratio", "interval", "ordinal"}, err) ||
+      (a.at("cond") && !smx::getstr(a, "cond", cn, {"matrix", "row"}, err)) ||
+      !getv(a, "pen", pv, err, false, true) || !getm(a, "xs", XS, err, false, true)) {
+    return false;
+  }
+  smx::Uf u;
+  if (!pv.empty()) {
+    if (pv.size() != 2 || !(pv[0] > 0 && pv[0] <= 1) || !(pv[1] > 0)) {
+      err = "`pen` must be NULL or two numbers: lambda in (0, 1] and omega > 0.";
+      return false;
+    }
+    if (ty == "ratio") {
+      err = "`pen` needs `type = \"interval\"` or `\"ordinal\"`: with ratio d-hats the penalty is a constant.";
+      return false;
+    }
+    u.pen = true;
+    u.lam = pv[0];
+    u.om = pv[1];
+  }
+  const bool row = cn == "row";
+  if (row && ty != "ordinal") {
+    err = "`cond = \"row\"` needs `type = \"ordinal\"`: row-conditional ratio and interval d-hats are not done.";
+    return false;
+  }
+  const int nr = D.r, nc = D.c, n = nr + nc;
+  for (int i = 0; i < nr; ++i) {
+    for (int j = 0; j < nc; ++j) {
+      const double e = D(i, j);
+      if (!std::isnan(e) && (!(e >= 0) || !std::isfinite(e))) {
+        err = "`D` must hold finite non-negative dissimilarities (NA for missing).";
+        return false;
+      }
+    }
+  }
+  const bool ext = !XS.v.empty();
+  if (ext && (XS.r != nc || XS.c != nd)) {
+    err = msg("`xs` must be a %d by %d matrix: a row per stimulus (column of `D`), a column per dimension.", nc, nd);
+    return false;
+  }
+  if (!cap(2.0 * n * nd, kutil::maxcell, "`ndim` times the points scaled", err)) return false;
+  rng g(42);
+  Mat xr = smx::rnormm(g, nr, nd);
+  Mat xs = ext ? XS : smx::rnormm(g, nc, nd);
+  std::vector<int> oi, oj;
+  for (int j = 0; j < nc; ++j) {
+    for (int i = 0; i < nr; ++i) {
+      if (std::isnan(D(i, j))) continue;
+      oi.push_back(i);
+      oj.push_back(j);
+      u.del.push_back(D(i, j));
+    }
+  }
+  const std::size_t K = u.del.size();
+  if (K < 2) {
+    err = "`D` must hold two observed dissimilarities at least.";
+    return false;
+  }
+  double dmn = HUGE_VAL, dmx = -HUGE_VAL;
+  for (double e : u.del) {
+    dmn = std::min(dmn, e);
+    dmx = std::max(dmx, e);
+  }
+  const std::vector<std::vector<int>> gr = smx::ogrp(u.del, oi, row, nr);
+  for (std::size_t h = 0; row && h < gr.size(); ++h) {
+    const bool flat = gr[h].size() < 2 || u.del[z(gr[h].front())] == u.del[z(gr[h].back())];
+    if (flat && u.pen) {
+      err = msg("row %d of `D` has fewer than two distinct observed dissimilarities: its penalty is infinite.", static_cast<int>(h) + 1);
+      return false;
+    }
+  }
+  if ((ty == "interval" || (ty == "ordinal" && u.pen)) && !(dmx > dmn)) {
+    err = "`D` must not be constant for `type = \"interval\"` or a penalised `\"ordinal\"`.";
+    return false;
+  }
+  const double tlo = -dmn, thi = -dmn + 100.0 * (dmx - dmn);
+  std::vector<double> dh = u.del;
+  double t = 0, b = 1, sn = 0, nu = 0, crit = 0, al = 0;
+  std::vector<double> nur;
+  auto dists = [&]() {
+    u.dis.assign(K, 0.0);
+    for (std::size_t k = 0; k < K; ++k) {
+      double s = 0;
+      for (int q = 0; q < nd; ++q) s += (xr(oi[k], q) - xs(oj[k], q)) * (xr(oi[k], q) - xs(oj[k], q));
+      u.dis[k] = std::sqrt(s);
+    }
+  };
+  auto raw = [&]() {
+    double s = 0;
+    for (std::size_t k = 0; k < K; ++k) s += (dh[k] - u.dis[k]) * (dh[k] - u.dis[k]);
+    return s;
+  };
+  auto setdh = [&]() {
+    if (ty == "ratio") {
+      dh = u.del;
+      double s1 = 0, s2 = 0;
+      for (std::size_t k = 0; k < K; ++k) {
+        s1 += (dh[k] - u.dis[k]) * (dh[k] - u.dis[k]);
+        s2 += dh[k] * dh[k];
+      }
+      sn = s2 > 0 ? s1 / s2 : 0;
+      nu = smx::vcoef(dh);
+      crit = s1;
+      return;
+    }
+    if (ty == "ordinal") {
+      crit = smx::ostep(u, u.del, gr, dh, al, sn, nur);
+      nu = smx::vcoef(dh);
+      return;
+    }
+    t = smx::tbest(u, tlo, thi, t);
+    crit = smx::pst(u, t, sn, nu, b);
+    for (std::size_t k = 0; k < K; ++k) dh[k] = b * (u.del[k] + t);
+  };
+  // The Guttman transform of the joint configuration (weights 1 on observed
+  // respondent-stimulus cells, 0 elsewhere) with V^+ computed once; with
+  // fixed stimuli each respondent's update is x_i <- (1 / m_i) sum_j (z_j +
+  // dhat_ij (x_i - z_j) / d_ij), m_i its observed cells.
+  Mat Vi;
+  if (!ext) {
+    Mat V(n, n);
+    for (std::size_t k = 0; k < K; ++k) {
+      const int i = oi[k], j = nr + oj[k];
+      V(i, j) -= 1;
+      V(j, i) -= 1;
+      V(i, i) += 1;
+      V(j, j) += 1;
+    }
+    Mat uu, vv;
+    std::vector<double> dd;
+    svd(V, uu, dd, vv);
+    Vi = pinv(V, n * dd[0] * std::numeric_limits<double>::epsilon());
+  }
+  dists();
+  setdh();
+  double old = crit;
+  int it = 0;
+  for (it = 1; it <= mi; ++it) {
+    if (smx::intr(err, static_cast<double>(n) * n * nd)) return false;
+    if (ext) {
+      Mat nx(nr, nd);
+      std::vector<double> m(z(nr));
+      for (std::size_t k = 0; k < K; ++k) {
+        const int i = oi[k], j = oj[k];
+        m[z(i)] += 1;
+        const double r = u.dis[k] > 1e-12 ? dh[k] / u.dis[k] : 0.0;
+        for (int q = 0; q < nd; ++q) nx(i, q) += xs(j, q) + r * (xr(i, q) - xs(j, q));
+      }
+      for (int i = 0; i < nr; ++i) {
+        for (int q = 0; q < nd; ++q) xr(i, q) = nx(i, q) / m[z(i)];
+      }
+    } else {
+      Mat X(n, nd), BX(n, nd);
+      for (int q = 0; q < nd; ++q) {
+        for (int i = 0; i < nr; ++i) X(i, q) = xr(i, q);
+        for (int j = 0; j < nc; ++j) X(nr + j, q) = xs(j, q);
+      }
+      for (std::size_t k = 0; k < K; ++k) {
+        const int i = oi[k], j = nr + oj[k];
+        if (!(u.dis[k] > 1e-12)) continue;
+        const double r = dh[k] / u.dis[k];
+        for (int q = 0; q < nd; ++q) {
+          const double e = r * (X(i, q) - X(j, q));
+          BX(i, q) += e;
+          BX(j, q) -= e;
+        }
+      }
+      const Mat Xn = mul(Vi, BX);
+      for (int q = 0; q < nd; ++q) {
+        for (int i = 0; i < nr; ++i) xr(i, q) = Xn(i, q);
+        for (int j = 0; j < nc; ++j) xs(j, q) = Xn(nr + j, q);
+      }
+    }
+    dists();
+    setdh();
+    const bool done = std::fabs(old - crit) <= tol * std::max(std::fabs(old), 1e-300);
+    old = crit;
+    if (done) break;
+  }
+  if (it > mi) it = mi;
+  Mat H(nr, nc, std::numeric_limits<double>::quiet_NaN());
+  for (std::size_t k = 0; k < K; ++k) H(oi[k], oj[k]) = dh[k];
+  out.add("xr", mnode(xr));
+  out.add("xs", mnode(xs));
+  out.add("stress", num(raw()));
+  out.add("iter", ival(it));
+  out.add("conv", lgl(it < mi));
+  out.add("nstress", num(sn));
+  const double na = std::numeric_limits<double>::quiet_NaN();
+  out.add("pstress", num(u.pen ? crit : na));
+  out.add("dhat", mnode(H));
+  out.add("int", num(ty == "ratio" ? 0.0 : ty == "ordinal" ? na : b * t));
+  out.add("slope", num(ty == "ratio" ? 1.0 : ty == "ordinal" ? na : b));
+  out.add("nu", num(nu));
+  if (row) out.add("nur", vec(nur));
+  return true;
+}
+
+// --- unidimensional scaling --------------------------------------------------------
+
+namespace smx {
+
+// s_i = sum_j w_ij delta_ij sign(rank_i - rank_j), t = s' V^+ s.
+double tpsi(const Mat &WD, const Mat &Vp, const std::vector<int> &rk, std::vector<double> &s) {
+  const int n = WD.r;
+  s.assign(z(n), 0.0);
+  for (int i = 0; i < n; ++i) {
+    double v = 0;
+    for (int j = 0; j < n; ++j) {
+      if (rk[z(j)] < rk[z(i)]) v += WD(i, j);
+      if (rk[z(j)] > rk[z(i)]) v -= WD(i, j);
+    }
+    s[z(i)] = v;
+  }
+  double t = 0;
+  for (int i = 0; i < n; ++i) {
+    double r = 0;
+    for (int j = 0; j < n; ++j) r += Vp(i, j) * s[z(j)];
+    t += s[z(i)] * r;
+  }
+  return t;
+}
+
+// Local pairwise interchange from the order ord (ord[r] = object at rank
+// r): the first interchange of two ranks that raises t is taken, until
+// none does.
+double lopi(const Mat &WD, const Mat &Vp, std::vector<int> &ord, std::string &err, bool &stop) {
+  const int n = WD.r;
+  std::vector<int> rk(z(n));
+  std::vector<double> s;
+  for (int r = 0; r < n; ++r) rk[z(ord[z(r)])] = r;
+  double t = tpsi(WD, Vp, rk, s);
+  bool imp = true;
+  while (imp) {
+    imp = false;
+    if (intr(err, static_cast<double>(n) * n * n * n)) {
+      stop = true;
+      return t;
+    }
+    for (int a = 0; a < n - 1 && !imp; ++a) {
+      for (int b = a + 1; b < n && !imp; ++b) {
+        std::swap(rk[z(ord[z(a)])], rk[z(ord[z(b)])]);
+        const double tn = tpsi(WD, Vp, rk, s);
+        if (tn > t * (1 + 1e-13) + 1e-300) {
+          std::swap(ord[z(a)], ord[z(b)]);
+          t = tn;
+          imp = true;
+        } else {
+          std::swap(rk[z(ord[z(a)])], rk[z(ord[z(b)])]);
+        }
+      }
+    }
+  }
+  return t;
+}
+
+}  // namespace smx
+
+bool k_udscl(const Node &a, Node &out, std::string &err) {
+  Mat D, W;
+  int ns, seed;
+  bool ex;
+  if (!getm(a, "D", D, err) || !smx::square(D, "D", err) || !getm(a, "w", W, err, false, true) ||
+      !geti(a, "nstart", ns, err, 0) || !geti(a, "seed", seed, err, -2147483647) || !getb(a, "exact", ex, err)) {
+    return false;
+  }
+  const int n = D.r;
+  if (W.v.empty()) {
+    W = Mat(n, n, 1.0);
+  } else if (W.r != n || W.c != n) {
+    err = msg("`w` must be a %d by %d matrix.", n, n);
+    return false;
+  }
+  if (ex && n > 10) {
+    err = "`exact = TRUE` tries every order: at most 10 objects.";
+    return false;
+  }
+  if (!cap(static_cast<double>(ns) * n, kutil::maxcell, "`nstart` times the objects", err)) return false;
+  Mat V(n, n), WD(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      if (i == j) continue;
+      const double w = 0.5 * (W(i, j) + W(j, i)), d = 0.5 * (D(i, j) + D(j, i));
+      V(i, j) = -w;
+      V(i, i) += w;
+      WD(i, j) = w * d;
+    }
+  }
+  Mat uu, vv;
+  std::vector<double> dd;
+  svd(V, uu, dd, vv);
+  if (!(dd[0] > 0)) {
+    err = "`w` must have a positive weight off the diagonal.";
+    return false;
+  }
+  const Mat Vp = pinv(V, n * dd[0] * std::numeric_limits<double>::epsilon() * 16);
+  std::vector<std::vector<int>> starts;
+  {
+    // the order of the first dimension of classical scaling
+    Mat B(n, n);
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) B(i, j) = D(i, j) * D(i, j);
+    }
+    std::vector<double> rm(z(n));
+    double gm = 0;
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) rm[z(i)] += B(i, j) / n;
+      gm += rm[z(i)] / n;
+    }
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (B(i, j) - rm[z(i)] - rm[z(j)] + gm);
+    }
+    std::vector<double> ev;
+    Mat vc;
+    eigsym(B, ev, vc);
+    std::vector<int> o(z(n));
+    std::iota(o.begin(), o.end(), 0);
+    std::stable_sort(o.begin(), o.end(), [&](int p, int q) { return vc(p, 0) < vc(q, 0); });
+    starts.push_back(o);
+  }
+  rng g(seed);
+  for (int s = 0; s < ns; ++s) {
+    // sample.int(n): R's partial Fisher-Yates with R_unif_index
+    std::vector<int> x(z(n)), o(z(n));
+    std::iota(x.begin(), x.end(), 0);
+    int m = n;
+    for (int i = 0; i < n; ++i) {
+      const int j = static_cast<int>(g.index(m));
+      o[z(i)] = x[z(j)];
+      x[z(j)] = x[z(--m)];
+    }
+    starts.push_back(o);
+  }
+  std::vector<int> bo;
+  double bt = -HUGE_VAL;
+  std::vector<double> sts;
+  auto xof = [&](const std::vector<int> &ord, std::vector<double> &x) {
+    std::vector<int> rk(z(n));
+    for (int r = 0; r < n; ++r) rk[z(ord[z(r)])] = r;
+    std::vector<double> s;
+    const double t = smx::tpsi(WD, Vp, rk, s);
+    x.assign(z(n), 0.0);
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) x[z(i)] += Vp(i, j) * s[z(j)];
+    }
+    return t;
+  };
+  auto rstr = [&](const std::vector<double> &x) {
+    double r = 0;
+    for (int j = 1; j < n; ++j) {
+      for (int i = 0; i < j; ++i) {
+        const double w = 0.5 * (W(i, j) + W(j, i)), d = 0.5 * (D(i, j) + D(j, i));
+        const double e = d - std::fabs(x[z(i)] - x[z(j)]);
+        r += w * e * e;
+      }
+    }
+    return r;
+  };
+  if (ex) {
+    std::vector<int> o(z(n));
+    std::iota(o.begin(), o.end(), 0);
+    do {
+      if (o[0] > o[z(n - 1)]) continue;  // an order and its reverse give one t
+      if (smx::intr(err, static_cast<double>(n) * n)) return false;
+      std::vector<double> x;
+      const double t = xof(o, x);
+      if (t > bt) {
+        bt = t;
+        bo = o;
+      }
+    } while (std::next_permutation(o.begin(), o.end()));
+  } else {
+    for (std::vector<int> o : starts) {
+      bool stop = false;
+      double t = 0;
+      for (int round = 0; round < 100; ++round) {
+        t = smx::lopi(WD, Vp, o, err, stop);
+        if (stop) return false;
+        std::vector<double> x;
+        xof(o, x);
+        std::vector<int> o2(o);
+        std::stable_sort(o2.begin(), o2.end(), [&](int p, int q) { return x[z(p)] < x[z(q)]; });
+        if (o2 == o) break;
+        o = o2;
+      }
+      std::vector<double> x;
+      t = xof(o, x);
+      sts.push_back(rstr(x));
+      if (t > bt) {
+        bt = t;
+        bo = o;
+      }
+    }
+  }
+  std::vector<double> x;
+  xof(bo, x);
+  double ed = 0;
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) ed += 0.5 * (W(i, j) + W(j, i)) * 0.25 * (D(i, j) + D(j, i)) * (D(i, j) + D(j, i));
+  }
+  const double rs = rstr(x);
+  std::vector<double> ord(z(n));
+  for (int r = 0; r < n; ++r) ord[z(r)] = bo[z(r)] + 1;
+  out.add("coords", vec(x));
+  out.add("stress", num(rs));
+  out.add("nstress", num(ed > 0 ? rs / ed : 0.0));
+  out.add("order", ivec(ord));
+  out.add("t", num(bt));
+  if (!ex) {
+    out.add("starts", vec(sts));
+    out.add("nlocal", ival(smx::ndist(sts)));
+  }
+  return true;
+}
+
+// --- asymmetric proximities -----------------------------------------------------------
+
+bool k_asymds(const Node &a, Node &out, std::string &err) {
+  Mat P;
+  int nd, mi;
+  double tol;
+  std::string md;
+  if (!getm(a, "P", P, err, true) || !smx::getstr(a, "model", md, {"gower", "slide"}, err) ||
+      !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) || !getd(a, "tol", tol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const int n = P.r;
+  if (P.c != n || n < 2) {
+    err = "`P` must be a square matrix with two rows at least.";
+    return false;
+  }
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      if (i != j && !std::isfinite(P(i, j))) {
+        err = "`P` must hold finite numbers off the diagonal (NA only on the diagonal).";
+        return false;
+      }
+    }
+  }
+  if (md == "gower") {
+    // P = M + N, M = (P + P')/2, N = (P - P')/2; the sums of squares off the
+    // diagonal add: sum p^2 = sum m^2 + sum n^2 (Borg and Groenen 2005,
+    // section 23.1). Bimension k of N: u the left singular vector 2k - 1,
+    // v = -N u / phi, coordinates sqrt(phi) (u, v), so that the bimension
+    // gives n_ij = x_i1 x_j2 - x_i2 x_j1 (twice the signed area of the
+    // triangle of the origin, i and j).
+    Mat M(n, n), N(n, n);
+    double sp = 0, sm = 0, sk = 0;
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) {
+        if (i == j) continue;
+        M(i, j) = 0.5 * (P(i, j) + P(j, i));
+        N(i, j) = 0.5 * (P(i, j) - P(j, i));
+        sp += P(i, j) * P(i, j);
+        sm += M(i, j) * M(i, j);
+        sk += N(i, j) * N(i, j);
+      }
+    }
+    Mat u, v;
+    std::vector<double> d;
+    svd(N, u, d, v);
+    const int nb = n / 2;
+    Mat X(n, 2 * nb);
+    std::vector<double> phi, sh;
+    for (int k = 0; k < nb; ++k) {
+      const double f = d[z(2 * k)];
+      phi.push_back(f);
+      sh.push_back(sk > 0 ? 2.0 * f * f / sk : 0.0);
+      if (!(f > 1e-14 * std::max(d[0], 1e-300))) continue;
+      const double r = std::sqrt(f);
+      for (int i = 0; i < n; ++i) {
+        double y = 0;
+        for (int j = 0; j < n; ++j) y -= N(i, j) * u(j, 2 * k);
+        X(i, 2 * k) = r * u(i, 2 * k);
+        X(i, 2 * k + 1) = r * y / f;
+      }
+    }
+    out.add("M", mnode(M));
+    out.add("N", mnode(N));
+    out.add("sstot", num(sp));
+    out.add("sssym", num(sm));
+    out.add("ssskew", num(sk));
+    out.add("sv", vec(phi));
+    out.add("share", vec(sh));
+    out.add("coords", mnode(X));
+    return true;
+  }
+  // slide vector: unfolding of the 2n joint points, rows x_i, columns
+  // y_j = x_j - z, X = E C with E = [I 0; I -1] (Borg and Groenen 2005,
+  // section 23.7); the start is classical scaling of M with z = 0.
+  const int m = 2 * n;
+  if (nd > n) {
+    err = msg("`ndim` must be at most the number of objects, %d.", n);
+    return false;
+  }
+  Mat Df(m, m), W(m, m), E(m, n + 1);
+  for (int i = 0; i < n; ++i) {
+    E(i, i) = 1;
+    E(n + i, i) = 1;
+    E(n + i, n) = -1;
+    for (int j = 0; j < n; ++j) {
+      if (std::isnan(P(i, j))) continue;
+      if (P(i, j) < 0) {
+        err = "`P` must hold non-negative dissimilarities for the slide-vector model.";
+        return false;
+      }
+      Df(i, n + j) = Df(n + j, i) = P(i, j);
+      W(i, n + j) = W(n + j, i) = 1;
+    }
+  }
+  E = smx::ccen(E);
+  Mat B(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      const double s = i == j ? 0.0 : 0.5 * (P(i, j) + P(j, i));
+      B(i, j) = s * s;
+    }
+  }
+  std::vector<double> rm(z(n));
+  double gm = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) rm[z(i)] += B(i, j) / n;
+    gm += rm[z(i)] / n;
+  }
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (B(i, j) - rm[z(i)] - rm[z(j)] + gm);
+  }
+  std::vector<double> ev;
+  Mat vc;
+  eigsym(B, ev, vc);
+  Mat X0(m, nd);
+  for (int k = 0; k < nd; ++k) {
+    const double r = std::sqrt(std::max(ev[z(k)], 0.0));
+    for (int i = 0; i < n; ++i) X0(i, k) = X0(n + i, k) = vc(i, k) * r;
+  }
+  double sc = 0;
+  for (double e : Df.v) sc = std::max(sc, e);
+  smx::Fit f = smx::fit(Df, W, X0, 2.0, E, mi, tol, 1e-10 * std::max(sc, 1e-300));
+  if (f.stop) return smx::intr(err, 0);
+  if (f.it < 0) {
+    err = "the slide-vector fit failed: the observed cells do not connect the objects.";
+    return false;
+  }
+  Mat X(n, nd), Y(n, nd);
+  std::vector<double> zv(z(nd));
+  for (int k = 0; k < nd; ++k) {
+    zv[z(k)] = f.C(n, k);
+    for (int i = 0; i < n; ++i) {
+      X(i, k) = f.X(i, k);
+      Y(i, k) = f.X(n + i, k);
+    }
+  }
+  out.add("coords", mnode(X));
+  out.add("cols", mnode(Y));
+  out.add("slide", vec(zv));
+  out.add("stress", num(f.stress));
+  out.add("iter", ival(f.it));
+  out.add("conv", lgl(f.conv));
+  return true;
+}
+
+}  // namespace svk

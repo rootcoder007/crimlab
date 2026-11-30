@@ -58,6 +58,7 @@
 #include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
+#include "sgnl.h"
 #include "csvrd.h"
 #include "dpnd.h"
 #include "dscd.h"
@@ -66,6 +67,8 @@
 #include "igk.h"
 #include "json.h"
 #include "kutil.h"
+#include "qn.h"
+#include "rast.h"
 #include "learn.h"
 #include "lrn.h"
 #include "pev.h"
@@ -1890,6 +1893,8 @@ bool ckpath(Ctx &c, const std::string &p, const char *nm) {
 }
 
 #include "jx.inc"
+#include "jsgnl.inc"
+#include "jshp.inc"
 
 // .kmw(): the rows repeated by their frequencies w (kmrec(), rptvic()),
 // whole numbers from 1, one per row; rep holds the row of each copy.
@@ -1926,6 +1931,8 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jxw.inc"
 #include "jlearn.inc"
 #include "jlrn.inc"
+#include "jcnfprd.inc"
+#include "jrcalib.inc"
 #include "jrtm.inc"
 #include "jcba.inc"
 #include "jjdg.inc"
@@ -2019,6 +2026,11 @@ bool fwts(Ctx &c, std::size_t n, std::vector<std::size_t> &rep) {
 #include "jlrp.inc"
 #include "jweb.inc"
 #include "jops.inc"
+#include "jrsf.inc"
+#include "jwp1.inc"
+#include "jw6a.inc"
+#include "jw6b.inc"
+#include "jpng.inc"
 
 // The table: name, arguments (? for an optional one), entry point.
 using Fn = bool (*)(Ctx &, Val &);
@@ -2214,12 +2226,12 @@ const Ent ents[] = {
     {"enpath", "x y fam? alpha? lambda? nlam? lmr? fold? tol? maxit? scr? w?", enpath},
     {"lgtreg", "x y tol? maxit? w?", lgtreg},
     {"rfor", "x y newx? ntree? mtry? minnode? frac? repl? hon? imb? seed? w? keep?", rfor},
-    {"cartr", "x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed?", cartr},
+    {"cartr", "x y w? prior? loss? crit? minsplit? minbkt? maxdepth? cp? maxcat? fold? rule? newx? seed? sur?", cartr},
     {"rfcls", "x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?", rfcls},
     {"sgbst", "x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?", sgbst},
     {"svmfit", "x y cost? gamma? cw? w? eps? maxit? newx?", svmfit},
     {"mlpfit", "x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed?", mlpfit},
-    {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed?", bartfx},
+    {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed? moves?", bartfx},
     {"crchyp", "x y home?", crchyp},
     {"hitscr", "s home", hitscr},
     {"rtmfit", "y lay cell? rad? kind? level?", rtmfit},
@@ -2234,6 +2246,20 @@ const Ent ents[] = {
     {"hwksim", "par hor kernel? base? per? win? sigma? seed? nmax?", hwksim},
     {"stpcp", "y x? minseg? nperm? seed?", stpcp},
     {"cntreg", "y grp? adj? expo? clus? ref? gee? cadj? level?", cntreg},
+    {"pexcs", "x n grp? pstar? lim? site?", rs::pexcs},
+    {"slwin", "pos from to win? step? w? meth? spf? k? kper? cv? stat?", rs::slwin},
+    {"cgba", "trt cmp yrs level?", rs::cgba},
+    {"shfpr", "xb nb xa na level?", rs::shfpr},
+    {"safbc", "ben cost i? y? red? proj?", rs::safbc},
+    {"spfprd", "nspf cmf? cal? obs? k? proj?", rs::spfprd},
+    {"curepl", "y mu x? z? adj?", rs::curepl},
+    {"ttcpet", "gap? vf? vl? dt? thr? tout? tin?", rs::ttcpet},
+    {"gpdfit", "x u? type? rp? level?", rs::gpdfit},
+    {"zicnt", "y x? z? expo? dist? type? level? maxit?", rs::zicnt},
+    {"cmpreg", "y x? z? expo? level? maxit?", rs::cmpreg},
+    {"nbmix", "y x? k? expo? nstart? seed? level? maxit?", rs::nbmix},
+    {"nstlgt", "y x? nest ref? common? level? maxit?", rs::nstlgt},
+    {"mxlgt", "y x rand dist? ref? ndraw? level? maxit?", rs::mxlgt},
     {"grprr", "x n? grp? ref? type? per? level?", grprr},
     {"dastd", "x n strat grp? std ref? per? level?", dastd},
     {"sirex", "x n strat grp rates? level?", sirex},
@@ -2415,12 +2441,12 @@ const Ent ents[] = {
     {"optcls", "votes ndim? maxit? nstart? seed?", optcls},
     {"dblctr", "D", dblctr},
     {"cmdsf", "D ndim?", cmdsf},
-    {"smacf", "D ndim? maxit? tol? w? init?", smacf},
+    {"smacf", "D ndim? maxit? tol? w? init? cons? nstart? p? seed?", smacf},
     {"nmdsf", "D ndim? maxit? tol?", nmdsf},
     {"mdsfit", "ev", mdsfit},
     {"unfstr", "xr xs D w?", unfstr},
     {"mlsmu", "D ndim? maxit? tol? nstart?", mlsmu},
-    {"smunf", "D ndim? maxit? tol?", smunf},
+    {"smunf", "D ndim? maxit? tol? type? pen? xs? cond?", smunf},
     {"ipsrec", "xr xs?", ipsrec},
     {"nomutl", "x zy zn beta? w?", nomutl},
     {"nompr", "x zy zn beta? w?", nompr},
@@ -2451,6 +2477,31 @@ const Ent ents[] = {
     {"ousim", "y npath? days? dt? seed?", ousim},
     {"fpdens", "y ngrid? nstep?", fpdens},
     {"lvfit", "y year?", lvfit},
+    {"spcorr", "x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?", spcorr},
+    {"kdsurf2", "x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?", kdsurf2},
+    {"lnnidx", "x y sx? sy? sid? len? dist?", lnnidx},
+    {"grvty", "o d cost? par? fun? imp? cons? lam? tau? tol? maxit?", grvty},
+    {"clgt", "y x case level? tol? maxit? xn?", clgt},
+    {"grfsim", "x y v ax ay model nugget psill range krig? mean? nsim? seed?", grfsim},
+    {"mgwreg", "y x u v bw? nmin? tol? maxit?", mgwreg},
+    {"plncar", "y x e? w nsamp? burn? thin? seed? a0? b0? level?", plncar},
+    {"udscl", "D w? nstart? seed? exact?", udscl},
+    {"asymds", "P model? ndim? maxit? tol?", asymds},
+    {"mdsbt", "V diss? method? ndim? nboot? level? seed? maxit? tol?", mdsbt},
+    {"gproc", "X maxit? tol? scale?", gproc},
+    {"corran", "F", corran},
+    {"webip", "X D mass? maxit? tol?", webip},
+    {"vecunf", "P ndim? ctr? xs? unit? maxit? tol?", vecunf},
+    {"addcst", "D type? ndim? c0? maxit? tol?", addcst},
+    {"ldafit", "x? y? type? prior? newx? mdl?", ldafit},
+    {"knnfit", "x? y? task? k? scale? newx? mdl?", knnfit},
+    {"nbfit", "x? ncat? y? laplace? prior? newx? mdl?", nbfit},
+    {"qrfor", "x? y? newx? tau? ntree? seed? mtry? minnode? frac? repl? hon? imb? w? mdl?", qrfor},
+    {"gamfit", "x? y? fam? nseg? lambda? w? newx? mdl?", gamfit},
+    {"rsfor", "time event x ntree? mtry? minnode? nsplit? imp? nm? newx? seed?", rsfor},
+    {"xgbst", "x y fam? ntree? eta? depth? lambda? alpha? gamma? minchild? subsample? colsample? lev? nm? newx? seed?", xgbst},
+    {"dnnfit", "x y size? fam? act? decay? w? wts? rang? maxit? reltol? lev? nm? newx? seed?", dnnfit},
+    {"svmkr", "x y kernel? cost? gamma? coef0? degree? eps? maxit? lev? nm? newx?", svmkr},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},
@@ -2595,6 +2646,8 @@ const Ent ents[] = {
     {"plotevgrid", "x", plotevgrid},
     {"plotcoh", "y unit time first win? ma? norm?", plotcoh},
     {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term?", plotsvg},
+    {"plotpng", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? scale? dpi? file?", plotpng},
+    {"svgpng", "svg scale? dpi? file?", svgpng},
     {"rvwtim", "days first due by? cuts? level?", rvwtim},
     {"entcmp", "miss days? by? hours? ref? cuts? level?", entcmp},
     {"dmvar", "dec dm out nmin? level?", dmvar},
@@ -2683,6 +2736,14 @@ const Ent ents[] = {
     {"cnsamp", "z n thr? a? b? loss? nc? prob?", fb::cnsamp},
     {"ewacc", "x p1 p2 a1 level? narm?", fb::ewacc},
     {"glsmch", "k r nsd? rsd? mthd? level? log? sim?", fb::glsmch},
+    {"frstat", "x same diff mthd? dir?", wp1::frstat},
+    {"detcrv", "same diff", wp1::detcrv},
+    {"cjpost", "x n fam? a? b? level? thr?", wp1::cjpost},
+    {"pwr2s", "delta sd n1? n2? alpha? power? ratio? alt? test?", wp1::pwr2s},
+    {"snpkin", "g method?", wp1::snpkin},
+    {"bbxbay", "truth call examiner? level? ngrid? narm?", wp1::bbxbay},
+    {"cmcnt", "a b cell ang? maxs? tccf? tang? ttr? minv?", wp1::cmcnt},
+    {"pmeta", "y se? w? mod? ord? method? level? lab?", wp1::pmeta},
     {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
     {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
@@ -2730,6 +2791,61 @@ const Ent ents[] = {
     {"updchk", "resp?", web::updchk},
     {"selftest", "", selftest},
     {"proof", "fn?", proof},
+    {"cnfprd", "pcal ycal pnew level? grp? newgrp? fold? bycls? ynew? lev?", cnfprd},
+    {"rcalib", "score y newscore? method? link? w? ynew?", rcalib},
+    {"runtst", "x thr? type? alt? narm?", w6::runtst},
+    {"evfac", "p? y? trunc? alpha? alt? narm?", w6::evfac},
+    {"svyrat", "y x tx? w? strata? psu? fpc? type? N? x1? level? lonely? narm?", w6::svyrat},
+    {"ppssmp", "size n method? x? seed?", w6::ppssmp},
+    {"gform", "y d x est? fam? int? reps? seed? level?", w6::gform},
+    {"ebwt", "d x mom? q? y? tol? maxit?", w6::ebwt},
+    {"wavrd", "file", sg::wavrd},
+    {"spgrm", "x rate? wlen? step? pre? nfft?", sg::spgrm},
+    {"mfccx", "x rate? nfilt? band? ncep? ord? k? wlen? step? pre? nfft?", sg::mfccx},
+    {"vadrm", "x rate? thr? wlen? step?", sg::vadrm},
+    {"cepnm", "x mthd? win?", sg::cepnm},
+    {"ivtrn", "ubm trn r? maxit? md? new? seed?", sg::ivtrn},
+    {"cldfr", "x spk k? new?", sg::cldfr},
+    {"pldalr", "vq vk x? spk? par?", sg::pldalr},
+    {"pnmrd", "file", sh::pnmrd},
+    {"shprep", "x inv? mthd? blk? dmin? L? sig? lap? ord?", sh::shprep},
+    {"thrbin", "x mthd?", sh::thrbin},
+    {"cclab", "x conn?", sh::cclab},
+    {"rgsl", "x h?", sh::rgsl},
+    {"shacc", "x shape? minpx? swear? minwear? conn?", sh::shacc},
+    {"phcorr", "a b mthd?", sh::phcorr},
+    {"fmreg", "a b na? nr?", sh::fmreg},
+    {"pngrd", "file", sh::pngrd},
+    {"tvtspl", "n frac? strata? seed?", tvtspl},
+    {"knnsm", "x y k? span? newx?", knnsm},
+    {"splss", "x y w? lambda? df? newx?", splss},
+    {"rspfit", "x y deg? k? knots? newx? level?", rspfit},
+    {"tpsreg", "x y lambda? df? newx?", tpsreg},
+    {"krrfit", "x y kern? sigma? degree? lambda? df? newx?", krrfit},
+    {"ssinf", "x y frac? crit? maxp? level? seed?", ssinf},
+    {"adlas", "x y gamma? init? pf? lambda? nlam? lmr? fold? seed? tol? maxit?", adlas},
+    {"svrfit", "x y kern? cost? epsilon? gamma? coef0? degree? eps? maxit? newx?", svrfit},
+    {"adbm1", "x y w? ntree? depth? minnode? newx?", adbm1},
+    {"rfijv", "x y newx ntree? mtry? minnode? frac? repl? hon? imb? seed?", rfijv},
+    {"marsfit", "x y degree? nk? nknot? thresh? penalty? newx?", marsfit},
+    {"gastep", "nv pop? fit? gen? seed? type? lo? hi? popsize? pc? pm? elite? tour? xover? sigma?", gastep},
+    {"gasel", "x y lrn? fold? popsize? maxgen? stall? pc? pm? elite? tour? xover? sigma? type? seed?", gasel},
+    {"mgq", "lam mu cs2? c? ca2?", w6a::mgq},
+    {"bdq", "lam mu c? k? src? mu0? ks?", w6a::bdq},
+    {"jacknw", "gam rt mu c?", w6a::jacknw},
+    {"fluidq", "tb lam mu", w6a::fluidq},
+    {"qsamp", "at st c?", w6a::qsamp},
+    {"erlcost", "lam mu cs cw on? cmax?", w6a::erlcost},
+    {"qmle", "na nc t tb level?", w6a::qmle},
+    {"crstn", "y a? b? type? h?", w6a::crstn},
+    {"pelt", "y pen? s2? minseg?", w6a::pelt},
+    {"prepri", "lam mu cs2?", w6a::prepri},
+    {"jackcl", "rt mu c? n", w6a::jackcl},
+    {"erltr", "lam mu c plen? tgt? days? nmax?", w6a::erltr},
+    {"erlmap", "lbar ra mu tgt np? plen? days?", w6a::erlmap},
+    {"ediv", "x sig? nperm? minseg? alpha? seed?", w6a::ediv},
+    {"etsfit", "y per? model? damped? ic? h? level? nsim? seed?", w6a::etsfit},
+    {"tfarim", "y x? tf? order? mean? xnew? level?", w6a::tfarim},
 };
 
 std::vector<std::string> words(const char *s) {

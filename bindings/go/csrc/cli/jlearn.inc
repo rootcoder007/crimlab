@@ -5,7 +5,8 @@
 
 // rl::mat(): a numeric matrix (an array of rows) with at least one row,
 // every value finite; column-major into v.
-bool lmat(Ctx &c, const Val &x, const char *nm, int &n, int &p, std::vector<double> &v) {
+// na: missing values (null) allowed, as NaN (cartr() with surrogates)
+bool lmat(Ctx &c, const Val &x, const char *nm, int &n, int &p, std::vector<double> &v, bool na = false) {
   int dim[2] = {-1, -1};
   if (x.t != Val::ARR || x.a.empty() || !shape(x, 2, dim, 0) || dim[0] < 1) {
     return c.fail("`%s` must be a numeric matrix with at least one row.", nm);
@@ -16,7 +17,9 @@ bool lmat(Ctx &c, const Val &x, const char *nm, int &n, int &p, std::vector<doub
   bool bad = false;
   fill(x, 2, dim, 0, 0, 1, v, bad, true);
   for (double e : v) {
-    if (!std::isfinite(e)) return c.fail("`%s` must be finite numbers with no missing values.", nm);
+    if (!std::isfinite(e) && !(na && std::isnan(e))) {
+      return c.fail("`%s` must be finite numbers with no missing values.", nm);
+    }
   }
   return true;
 }

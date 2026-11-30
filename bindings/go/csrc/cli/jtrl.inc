@@ -319,13 +319,14 @@ bool rndtst(Ctx& c, Val& out) {
   }
   int st = 0, alt = 0;
   CK(ckarg(c, "stat", {"diff", "rank", "ratio"}, st));
-  CK(ckarg(c, "alt", {"two.sided", "greater", "less"}, alt));
+  CK(ckarg(c, "alt", {"two.sided", "greater", "less", "abs"}, alt));
   double level = 0;
   CK(trlopen(c, "level", 0.95, level));
   Nv np;
   CK(cknumd(c, "nperm", 2000, np, 1, 1e6, false, true));
   if (static_cast<double>(n) * np[0] > 1e7)
     return ckstop(c, "`nperm` times the number of units must be at most 10000000");
+  if (st == 2 && alt == 3) return ckstop(c, "`alt = \"abs\"` is for `stat = \"diff\"` or `\"rank\"`");
   if (st == 2) return rndrat(c, yv.v, tr, b, blk, alt, level, out);
   double tot = 1;
   for (std::size_t k = 0; k < b.nb; ++k) tot *= trlchoose(b.m[k], b.n1[k]);
@@ -355,7 +356,16 @@ bool rndtst(Ctx& c, Val& out) {
   const double t0 = trlT(obs, 0, v, b), cc = exact ? 0 : 1;
   double pg = 0, pl = 0;
   trlp(a, t0, trlmaxabs(v), cc, pg, pl);
-  const double p = alt == 1 ? pg : (alt == 2 ? pl : std::min(1.0, 2 * std::min(pg, pl)));
+  bool ab = false;
+  double p = alt == 1 ? pg : (alt == 2 ? pl : std::min(1.0, 2 * std::min(pg, pl)));
+  if (alt == 3) {
+    const double tol = 1e-9 * (std::fabs(t0) + trlmaxabs(v));
+    double k = 0;
+    for (double x : a) k += std::fabs(x) >= std::fabs(t0) - tol;
+    p = (cc + k) / (static_cast<double>(a.size()) + cc);
+    ab = true;
+    alt = 0;  // the interval of "abs" is the two-sided one
+  }
   double lo = 0, hi = 0;
   if (st == 0) {
     std::vector<char> same(mt);
@@ -394,7 +404,7 @@ bool rndtst(Ctx& c, Val& out) {
   put(out, "tab", f.o);
   put(out, "design", vstr(b.nb == 1 ? "complete" : (pair ? "paired" : "blocked")));
   put(out, "stat", vstr(sn[st]));
-  put(out, "alt", vstr(an[alt]));
+  put(out, "alt", vstr(ab ? "abs" : an[alt]));
   put(out, "level", vnum(level));
   put(out, "exact", vbool(exact));
   put(out, "nassign", vnum(static_cast<double>(mt)));
