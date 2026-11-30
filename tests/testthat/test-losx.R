@@ -139,4 +139,6 @@ test_that("losgeo: label anchors and box come from the core", {
   expect_silent(plot(g, which = 1, vlab = c("X", "X'", "Y'", "Y"),
                      clab = c("A", "B")))
   expect_silent(plot(g, which = 1, vlab = TRUE, line = FALSE))
+  expect_true(is.na(g$rho))
+  expect_length(g$diss, 0L)
 })
