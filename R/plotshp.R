@@ -77,7 +77,7 @@ plot.shpfit <- function(x, z, which = c("fit", "contour", "surface"),
     return(invisible(B))
   }
   graphics::par(op)
-  s <- shpsrf(z, p = x$p, T = x$T, w = x$w, xlim = xlim, ylim = ylim,
+  s <- shpsrf(z, p = x$p, rot = x$T, w = x$w, xlim = xlim, ylim = ylim,
               ngrid = ngrid, x0 = x0)
   g <- plot(s, type = which, main = main, col = col, pal = pal)
   if (which == "contour") {

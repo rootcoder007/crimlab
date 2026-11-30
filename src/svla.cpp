@@ -926,7 +926,7 @@ const Fn table[] = {
     {"srf3d", "x y z z2? theta=-30 phi=25 shade=TRUE ltheta=-60 lphi=20 expand=0.6 levels? nlev=10 floor=0.5 px? py? zlim? grid=FALSE box=TRUE", k_srf3d},
     {"smxsrf", "X D k=1 j? eps=0 p=2 xlim? ylim? ngrid=41 full=FALSE root=FALSE", k_smxsrf},
     {"smxcrv", "eps=1 gamma=0.692258 n=401 lim=1.6", k_smxcrv},
-    {"shpsrf", "z p=2 T? w? xlim? ylim? ngrid=41 x0?", k_shpsrf},
+    {"shpsrf", "z p=2 rot? w? xlim? ylim? ngrid=41 x0?", k_shpsrf},
     {"smxcmp", "D w? ndim=2 p=2 nstart=100 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001 init=random lambda=0.3333333333333333 omega=0 ntun=10", k_smxcmp},
     {"smxsim", "n=10 ndim=2 p=1,2,Inf err=0 nstart=100 nrep=1 methods=smooth,smacof,kyst smooth=20 maxit=1000 seed=42 upd=auto relax=TRUE btol=0.0001 init=random lambda=0.3333333333333333 omega=0 ntun=10", k_smxsim},
     {"losgeo", "V C pair=1,2 expo=3", k_losgeo},

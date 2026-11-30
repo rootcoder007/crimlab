@@ -59720,7 +59720,7 @@ def smxcrv(eps: Any = 1, gamma: Any = 0.692258, n: Any = 401, lim: Any = 1.6) ->
     return jcall("smxcrv", eps=eps, gamma=gamma, n=n, lim=lim)
 
 
-def shpsrf(z: Any, p: Any = 2, T: Any = None, w: Any = None, xlim: Any = None, ylim: Any = None,
+def shpsrf(z: Any, p: Any = 2, rot: Any = None, w: Any = None, xlim: Any = None, ylim: Any = None,
            ngrid: Any = 41, x0: Any = None) -> Any:
     """Variance of l_p distances over the centre, and its majoriser.
 
@@ -59735,7 +59735,7 @@ def shpsrf(z: Any, p: Any = 2, T: Any = None, w: Any = None, xlim: Any = None, y
         An :math:`n \\times 2` matrix of points.
     p
         The Minkowski exponent :math:`p \\ge 1` (``Inf`` allowed).
-    T
+    rot
         ``NULL`` (identity, weights 1) or the rotation and weights of a ``shpfit()``
         result: the distances are taken between :math:`W T^\\top z_i` and
         :math:`W T^\\top c`.
@@ -59797,7 +59797,7 @@ def shpsrf(z: Any, p: Any = 2, T: Any = None, w: Any = None, xlim: Any = None, y
     >>> len(r["z"])
     3
     """
-    return jcall("shpsrf", z=z, p=p, T=T, w=w, xlim=xlim, ylim=ylim, ngrid=ngrid, x0=x0)
+    return jcall("shpsrf", z=z, p=p, rot=rot, w=w, xlim=xlim, ylim=ylim, ngrid=ngrid, x0=x0)
 
 
 def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
