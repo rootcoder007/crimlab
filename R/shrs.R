@@ -21,6 +21,12 @@
 #' count as a binomial draw from the total, an approximation when the total is
 #' the sum of the counts.
 #'
+#' Notation: groups \eqn{g} with counts \eqn{y_g} and the total \eqn{n}.
+#' Algorithm: the sums, then the closed form for each group; nothing is
+#' iterated. Assumption of the interval: each count binomial out of the
+#' total, independent of the others (it is not, when the total is their
+#' sum: the intervals are then individually, not jointly, valid).
+#'
 #' With a data frame, counts are summed within each combination of the
 #' `by` columns (missing values ignored), the groups sorted as
 #' [stats::aggregate()] sorts them. The default method treats each element
