@@ -3369,6 +3369,13 @@ const Thm thms[] = {
     {"smacf", "Hld", "mink_dual"},
     {"smacf", "Hld", "mink_touch"},
     {"smacf", "Hld", "mink_quad"},
+    {"detcrv", "Det", "hull_below"},
+    {"detcrv", "Det", "eer_half"},
+    {"detcrv", "Det", "eer_vtx"},
+    {"smacf", "Tpt", "desc"},
+    {"smacf", "Tpt", "smooth"},
+    {"smacf", "Tpt", "tp_two"},
+    {"smacf", "Tpt", "pair_maj"},
 };
 constexpr int nthm = sizeof thms / sizeof thms[0];
 }  // namespace
