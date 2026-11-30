@@ -440,9 +440,147 @@ double tbest(const Uf &u, double lo, double hi, double t0) {
 
 }  // namespace smx
 
+namespace smx {
+
+// The cells of each transformation group (all cells, or one row each with
+// cond = "row") in increasing order of delta.
+std::vector<std::vector<int>> ogrp(const std::vector<double> &del, const std::vector<int> &oi, bool row, int nr) {
+  std::vector<std::vector<int>> gr(z(row ? nr : 1));
+  for (std::size_t k = 0; k < del.size(); ++k) gr[z(row ? oi[k] : 0)].push_back(static_cast<int>(k));
+  for (auto &v : gr) {
+    std::stable_sort(v.begin(), v.end(), [&](int x, int y) { return del[z(x)] < del[z(y)]; });
+  }
+  return gr;
+}
+
+// Least-squares projection of g onto the non-negative vectors that are
+// non-decreasing in delta within each group, tied deltas sharing one value
+// (secondary approach to ties): pool-adjacent-violators on the tie blocks.
+void iproj(const std::vector<double> &del, const std::vector<std::vector<int>> &gr, std::vector<double> &g) {
+  for (const auto &v : gr) {
+    std::vector<double> bv, bw;
+    std::vector<int> bs;  // first position of each pooled block in v
+    for (std::size_t p = 0; p < v.size(); ++p) {
+      const bool tie = p > 0 && del[z(v[p])] == del[z(v[p - 1])];
+      if (tie) {
+        bv.back() = (bv.back() * bw.back() + g[z(v[p])]) / (bw.back() + 1);
+        bw.back() += 1;
+      } else {
+        bv.push_back(g[z(v[p])]);
+        bw.push_back(1);
+        bs.push_back(static_cast<int>(p));
+      }
+      while (bv.size() > 1 && bv[bv.size() - 2] > bv.back()) {
+        const std::size_t e = bv.size() - 1;
+        bv[e - 1] = (bv[e - 1] * bw[e - 1] + bv[e] * bw[e]) / (bw[e - 1] + bw[e]);
+        bw[e - 1] += bw[e];
+        bv.pop_back();
+        bw.pop_back();
+        bs.pop_back();
+      }
+    }
+    for (std::size_t b = 0; b < bv.size(); ++b) {
+      const std::size_t e = b + 1 < bs.size() ? z(bs[b + 1]) : v.size();
+      for (std::size_t p = z(bs[b]); p < e; ++p) g[z(v[p])] = std::max(0.0, bv[b]);
+    }
+  }
+}
+
+// Penalised stress of d-hats g at the distances u.dis: sigma_n = 1 -
+// (g'd)^2 / (g'g d'd) times the mean over groups of 1 + omega / nu_G^2
+// (eq. 15.5, or 15.6 with one group per row), with its gradient in g when
+// gd is given; nur gets nu of each group.
+double ocrit(const Uf &u, const std::vector<double> &g, const std::vector<std::vector<int>> &gr,
+             std::vector<double> *gd, double &sn, std::vector<double> &nur) {
+  const std::size_t K = g.size();
+  double s = 0, q = 0, dd = 0;
+  for (std::size_t k = 0; k < K; ++k) {
+    s += g[k] * u.dis[k];
+    q += g[k] * g[k];
+    dd += u.dis[k] * u.dis[k];
+  }
+  nur.assign(gr.size(), 0.0);
+  if (!(s > 0) || !(q > 0) || !(dd > 0)) return HUGE_VAL;
+  sn = std::max(0.0, 1.0 - s * s / (q * dd));
+  std::vector<double> dp(K, 0.0);
+  double pb = 1;
+  if (u.pen) pb = 0;
+  for (std::size_t h = 0; h < gr.size(); ++h) {
+    double S = 0, Q = 0;
+    const double m = static_cast<double>(gr[h].size());
+    for (int k : gr[h]) {
+      S += g[z(k)];
+      Q += g[z(k)] * g[z(k)];
+    }
+    const double v2 = S > 0 ? m * Q / (S * S) - 1 : 0.0;
+    nur[h] = std::sqrt(std::max(0.0, v2));
+    if (!u.pen) continue;
+    if (!(v2 > 1e-300)) return HUGE_VAL;
+    pb += (1 + u.om / v2) / static_cast<double>(gr.size());
+    for (int k : gr[h]) {
+      const double dv = 2 * m * g[z(k)] / (S * S) - 2 * m * Q / (S * S * S);
+      dp[z(k)] = -u.om / (v2 * v2) * dv / static_cast<double>(gr.size());
+    }
+  }
+  const double lam = u.pen ? u.lam : 1.0, f = std::pow(sn, lam) * pb;
+  if (gd) {
+    gd->assign(K, 0.0);
+    if (sn > 0) {
+      for (std::size_t k = 0; k < K; ++k) {
+        const double ds = -2 * s * u.dis[k] / (q * dd) + 2 * s * s * g[k] / (q * q * dd);
+        (*gd)[k] = lam * std::pow(sn, lam - 1) * pb * ds + std::pow(sn, lam) * dp[k];
+      }
+    }
+  }
+  return f;
+}
+
+// One projected-gradient step on ocrit() over the monotone cone, step
+// length a halved until the criterion falls (at most 60 halvings) and
+// doubled after a success; then g is scaled by d'd / g'd. Returns ocrit().
+double ostep(const Uf &u, const std::vector<double> &del, const std::vector<std::vector<int>> &gr,
+             std::vector<double> &g, double &a, double &sn, std::vector<double> &nur) {
+  std::vector<double> gd, gn;
+  double f0 = ocrit(u, g, gr, &gd, sn, nur);
+  double gg = 0, nn = 0;
+  for (std::size_t k = 0; k < g.size(); ++k) {
+    gg += g[k] * g[k];
+    nn += gd[k] * gd[k];
+  }
+  if (std::isfinite(f0) && f0 > 0 && nn > 0) {
+    if (!(a > 0)) a = 0.1 * std::sqrt(gg / nn);
+    for (int h = 0; h < 60; ++h, a *= 0.5) {
+      gn = g;
+      for (std::size_t k = 0; k < g.size(); ++k) gn[k] -= a * gd[k];
+      iproj(del, gr, gn);
+      double s1, f1;
+      std::vector<double> n1;
+      f1 = ocrit(u, gn, gr, nullptr, s1, n1);
+      if (f1 < f0) {
+        g = gn;
+        a *= 2;
+        break;
+      }
+    }
+  }
+  double s = 0, dd = 0;
+  for (std::size_t k = 0; k < g.size(); ++k) {
+    s += g[k] * u.dis[k];
+    dd += u.dis[k] * u.dis[k];
+  }
+  if (s > 0) {
+    for (double &e : g) e *= dd / s;
+  }
+  return ocrit(u, g, gr, nullptr, sn, nur);
+}
+
+}  // namespace smx
+
 bool smuxwant(const Node &a) {
   const Node *t = a.at("type");
-  return a.at("pen") || a.at("xs") || (t && !(t->k == Node::STR && t->s.size() == 1 && t->s[0] == "ratio"));
+  const Node *c = a.at("cond");
+  return a.at("pen") || a.at("xs") || (t && !(t->k == Node::STR && t->s.size() == 1 && t->s[0] == "ratio")) ||
+         (c && !(c->k == Node::STR && c->s.size() == 1 && c->s[0] == "matrix"));
 }
 
 bool smunfx(const Node &a, Node &out, std::string &err) {
@@ -450,9 +588,10 @@ bool smunfx(const Node &a, Node &out, std::string &err) {
   std::vector<double> pv;
   int nd, mi;
   double tol;
-  std::string ty;
+  std::string ty, cn = "matrix";
   if (!getm(a, "D", D, err, true) || !geti(a, "ndim", nd, err, 1) || !geti(a, "maxit", mi, err, 1) ||
-      !getd(a, "tol", tol, err, 0, HUGE_VAL) || !smx::getstr(a, "type", ty, {"ratio", "interval"}, err) ||
+      !getd(a, "tol", tol, err, 0, HUGE_VAL) || !smx::getstr(a, "type", ty, {"ratio", "interval", "ordinal"}, err) ||
+      (a.at("cond") && !smx::getstr(a, "cond", cn, {"matrix", "row"}, err)) ||
       !getv(a, "pen", pv, err, false, true) || !getm(a, "xs", XS, err, false, true)) {
     return false;
   }
@@ -462,13 +601,18 @@ bool smunfx(const Node &a, Node &out, std::string &err) {
       err = "`pen` must be NULL or two numbers: lambda in (0, 1] and omega > 0.";
       return false;
     }
-    if (ty != "interval") {
-      err = "`pen` needs `type = \"interval\"`: with ratio d-hats the penalty is a constant.";
+    if (ty == "ratio") {
+      err = "`pen` needs `type = \"interval\"` or `\"ordinal\"`: with ratio d-hats the penalty is a constant.";
       return false;
     }
     u.pen = true;
     u.lam = pv[0];
     u.om = pv[1];
+  }
+  const bool row = cn == "row";
+  if (row && ty != "ordinal") {
+    err = "`cond = \"row\"` needs `type = \"ordinal\"`: row-conditional ratio and interval d-hats are not done.";
+    return false;
   }
   const int nr = D.r, nc = D.c, n = nr + nc;
   for (int i = 0; i < nr; ++i) {
@@ -508,13 +652,22 @@ bool smunfx(const Node &a, Node &out, std::string &err) {
     dmn = std::min(dmn, e);
     dmx = std::max(dmx, e);
   }
-  if (ty == "interval" && !(dmx > dmn)) {
-    err = "`D` must not be constant for `type = \"interval\"`.";
+  const std::vector<std::vector<int>> gr = smx::ogrp(u.del, oi, row, nr);
+  for (std::size_t h = 0; row && h < gr.size(); ++h) {
+    const bool flat = gr[h].size() < 2 || u.del[z(gr[h].front())] == u.del[z(gr[h].back())];
+    if (flat && u.pen) {
+      err = msg("row %d of `D` has fewer than two distinct observed dissimilarities: its penalty is infinite.", static_cast<int>(h) + 1);
+      return false;
+    }
+  }
+  if ((ty == "interval" || (ty == "ordinal" && u.pen)) && !(dmx > dmn)) {
+    err = "`D` must not be constant for `type = \"interval\"` or a penalised `\"ordinal\"`.";
     return false;
   }
   const double tlo = -dmn, thi = -dmn + 100.0 * (dmx - dmn);
   std::vector<double> dh = u.del;
-  double t = 0, b = 1, sn = 0, nu = 0, crit = 0;
+  double t = 0, b = 1, sn = 0, nu = 0, crit = 0, al = 0;
+  std::vector<double> nur;
   auto dists = [&]() {
     u.dis.assign(K, 0.0);
     for (std::size_t k = 0; k < K; ++k) {
@@ -539,6 +692,11 @@ bool smunfx(const Node &a, Node &out, std::string &err) {
       sn = s2 > 0 ? s1 / s2 : 0;
       nu = smx::vcoef(dh);
       crit = s1;
+      return;
+    }
+    if (ty == "ordinal") {
+      crit = smx::ostep(u, u.del, gr, dh, al, sn, nur);
+      nu = smx::vcoef(dh);
       return;
     }
     t = smx::tbest(u, tlo, thi, t);
@@ -619,11 +777,13 @@ bool smunfx(const Node &a, Node &out, std::string &err) {
   out.add("iter", ival(it));
   out.add("conv", lgl(it < mi));
   out.add("nstress", num(sn));
-  out.add("pstress", num(u.pen ? crit : std::numeric_limits<double>::quiet_NaN()));
+  const double na = std::numeric_limits<double>::quiet_NaN();
+  out.add("pstress", num(u.pen ? crit : na));
   out.add("dhat", mnode(H));
-  out.add("int", num(ty == "ratio" ? 0.0 : b * t));
-  out.add("slope", num(ty == "ratio" ? 1.0 : b));
+  out.add("int", num(ty == "ratio" ? 0.0 : ty == "ordinal" ? na : b * t));
+  out.add("slope", num(ty == "ratio" ? 1.0 : ty == "ordinal" ? na : b));
   out.add("nu", num(nu));
+  if (row) out.add("nur", vec(nur));
   return true;
 }
 

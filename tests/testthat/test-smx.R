@@ -107,3 +107,62 @@ test_that("smunf(pen =) is penalised interval unfolding", {
   expect_error(smunf(D, type = "interval", pen = c(2, 0.5)), "lambda")
   expect_error(smunf(D, type = "x"), "one of")
 })
+
+test_that("smunf(type = \"ordinal\", cond = \"row\") is PREFSCAL-type", {
+  set.seed(7)
+  zt <- matrix(rnorm(12), 6)
+  xt <- matrix(rnorm(10), 5)
+  dt <- sqrt(outer(rowSums(xt^2), rowSums(zt^2), "+") - 2 * xt %*% t(zt))
+  D <- exp(dt) * (1:5)  # a different monotone transformation per row
+  D[2, 3] <- D[2, 4]     # a tie in row 2
+  # independent: the criterion of eq. 15.6 from the returned parts
+  crit <- function(u, lam, om, rows) {
+    d <- sqrt(outer(rowSums(u$xr^2), rowSums(u$xs^2), "+") -
+                2 * u$xr %*% t(u$xs))
+    h <- u$dhat
+    sn <- sum((h - d)^2) / sum(h^2)
+    v2 <- if (rows) {
+      apply(h, 1, function(g) mean(g^2) / mean(g)^2 - 1)
+    } else {
+      mean(h^2) / mean(h)^2 - 1
+    }
+    c(sn = sn, ps = sn^lam * mean(1 + om / v2), nu = sqrt(v2))
+  }
+  u <- smunf(D, type = "ordinal", cond = "row", pen = c(0.5, 0.5),
+             maxit = 500)
+  cr <- crit(u, 0.5, 0.5, TRUE)
+  expect_equal(u$nstress, unname(cr["sn"]), tolerance = 1e-8)
+  expect_equal(u$pstress, unname(cr["ps"]), tolerance = 1e-8)
+  expect_equal(u$nur, unname(cr[-(1:2)]), tolerance = 1e-8)
+  # d-hats non-negative, monotone in delta within each row, ties shared
+  expect_true(all(u$dhat >= 0))
+  for (i in 1:5) {
+    o <- order(D[i, ])
+    expect_true(all(diff(u$dhat[i, o]) >= -1e-12))
+  }
+  expect_equal(u$dhat[2, 3], u$dhat[2, 4])
+  expect_true(is.na(u$int) && is.na(u$slope))
+  u1 <- smunf(D, type = "ordinal", cond = "row", pen = c(0.5, 0.5),
+              maxit = 1)
+  expect_lt(u$pstress, u1$pstress)
+  # unconditional ordinal with the penalty of eq. 15.5
+  m <- smunf(D, type = "ordinal", pen = c(0.5, 0.5), maxit = 500)
+  cm <- crit(m, 0.5, 0.5, FALSE)
+  expect_equal(m$pstress, unname(cm["ps"]), tolerance = 1e-8)
+  expect_equal(m$nu, unname(cm["nu"]), tolerance = 1e-8)
+  o <- order(D)
+  expect_true(all(diff(m$dhat[o]) >= -1e-12))
+  expect_null(m$nur)
+  # without the penalty the criterion is normalised stress
+  n0 <- smunf(D, type = "ordinal", maxit = 50)
+  expect_true(is.na(n0$pstress))
+  expect_equal(n0$nstress, unname(crit(n0, 1, 0, FALSE)["sn"]),
+               tolerance = 1e-8)
+  # refusals
+  expect_error(smunf(D, type = "interval", cond = "row"), "needs `type")
+  D2 <- D
+  D2[3, ] <- 1
+  expect_error(smunf(D2, type = "ordinal", cond = "row", pen = c(0.5, 0.5)),
+               "row 3")
+  expect_error(smunf(D, type = "ordinal", cond = "col"), "`cond`")
+})
