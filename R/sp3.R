@@ -74,9 +74,25 @@
 #'   180 (135 by convention).
 #' @param ntrip The most triples used per unit, nearest first; 0 for all.
 #' @param iter The number of passes: a whole number from 0.
+#' @param grid `NULL`, or the interpolated head-bang of CrimeStat IV
+#'   (Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
+#'   [kdsurf()] (`h`, `win`, `nx`, `ny`, `edge`) for a kernel surface of
+#'   the smoothed values. The surface is
+#'   \eqn{\hat\lambda(u) = \sum_i \tilde v_i \phi_{h_x}(u_x - x_i)
+#'   \phi_{h_y}(u_y - y_i)}{lambda(u) = sum_i vs_i phi_hx(u_x - x_i)
+#'   phi_hy(u_y - y_i)}, [kdsurf()] with the smoothed values
+#'   \eqn{\tilde v_i}{vs_i} as weights (which must then be from 0), as
+#'   CrimeStat does with its normal kernel; its other kernels and adaptive
+#'   bandwidths are not offered, and longitude and latitude are refused.
 #' @return A numeric vector of smoothed values, one per point, in input
-#'   order.
-#' @references Hansen, K. M. (1991). Head-banging: robust smoothing in the
+#'   order; with `grid`, a list: `v` (that vector) and `surf` (the
+#'   [kdsurf()] result).
+#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
+#'   ch. 11. Ned Levine & Associates, Houston, and the National Institute
+#'   of Justice, Washington, DC.
+#'
+#'   Hansen, K. M. (1991). Head-banging: robust smoothing in the
 #'   plane. *IEEE Transactions on Geoscience and Remote Sensing*, 29(3),
 #'   369-378.
 #'   \doi{10.1109/36.79427}
@@ -90,10 +106,22 @@
 #' v <- rep(1, 36)
 #' v[15] <- 50
 #' hdbang(g, v = v)[15]
+#' # interpolated to a grid
+#' r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
+#' plot(r$surf)
 #' @export
 hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
-                   iter = 1, lonlat = FALSE) {
-  .Call(C_clab_r_hdbang, x, y, v, w, nn, ang, ntrip, iter, lonlat)
+                   iter = 1, lonlat = FALSE, grid = NULL) {
+  s <- .Call(C_clab_r_hdbang, x, y, v, w, nn, ang, ntrip, iter, lonlat)
+  if (is.null(grid)) {
+    return(s)
+  }
+  if (!is.list(grid) || isTRUE(lonlat) ||
+      !all(names(grid) %in% c("h", "win", "nx", "ny", "edge"))) {
+    .ckstop("hdbang", paste("`grid` must be a list of h, win, nx, ny and",
+                            "edge (planar coordinates only)."))
+  }
+  list(v = s, surf = do.call(kdsurf, c(list(x = x, y = y, w = s), grid)))
 }
 
 #' Correlated random walk of a series of events
