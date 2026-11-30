@@ -89,7 +89,7 @@
 #'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
 #'   new statistical approaches to eyewitness evidence. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
-#'   Statistics*, 499-571. Chapman and Hall/CRC, Boca Raton. Section 21.4.
+#'   Statistics*, 499-539. Chapman and Hall/CRC, Boca Raton. Section 21.4.
 #'
 #'   Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M.,
 #'   Bossuyt, P. M. and Zwinderman, A. H. (2005). Bivariate analysis of
