@@ -303,3 +303,14 @@ test_that("on data with one threshold per group the Bayesian fit sits below", {
   b <- bfit(st, sr, ht, d$g, area = d$a, chains = 2)$b
   expect_true(all(b$thr$thr < m$thr$thr))
 })
+
+test_that("chains that do not move are reported as such, not by R-hat", {
+  # 30 draws: the thresholds never leave their start, the within-chain
+  # variance is nil and the R-hat would be about 3e15
+  d <- bsym()
+  expect_error(
+    thrtst(d$stops, d$srch, d$hits, d$g, area = d$a, fit = "bayes",
+           iter = 30, chains = 2, seed = 1),
+    "did not move within the chains", fixed = TRUE
+  )
+})

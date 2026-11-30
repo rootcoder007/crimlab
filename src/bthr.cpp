@@ -219,6 +219,12 @@ SEXP C_clab_r_thrtst(SEXP stops, SEXP srch, SEXP hits, SEXP grp, SEXP area, SEXP
     const std::size_t uq = static_cast<std::size_t>(nq);
     for (int r = 0; r < nq; ++r) {
       const double rh = post[5 * uq + r];
+      if (!std::isnan(rh) && rh >= 1e6) {
+        // the within-chain variance is nil or nearly: an R-hat in the
+        // millions says only that the chains did not move
+        fail("the chains have not mixed: %s did not move within the chains; give more iterations (`iter`).",
+             pn[static_cast<std::size_t>(r)].c_str());
+      }
       if (!std::isnan(rh) && rh >= 1.05) {
         fail("the chains have not mixed: the R-hat of %s is %.3f, at least 1.05; give more iterations (`iter`).",
              pn[static_cast<std::size_t>(r)].c_str(), rh);
