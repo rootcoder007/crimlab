@@ -127,3 +127,20 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     20A; Dehak et al. (2011).
     """
     return jcall("ivtrn", ubm=ubm, trn=trn, r=r, maxit=maxit, md=md, new=new, seed=seed)
+
+
+def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
+    r"""Canonical linear discriminant functions ("LDA") for i-vectors.
+
+    The arguments and the result are those of R's ``cldfr()`` (without
+    ``spk`` in the result).
+
+    Notes
+    -----
+    :math:`S_w = (n - S)^{-1}\sum_i (x_i - \bar x_{s(i)})(x_i - \bar
+    x_{s(i)})^\top`, :math:`S_b = (S - 1)^{-1}\sum_s n_s(\bar x_s - \bar
+    x)(\bar x_s - \bar x)^\top`; :math:`S_b v = \lambda S_w v` with
+    :math:`v^\top S_w v = 1`; projections :math:`W^\top(x - \bar x)`.
+    Morrison et al. (2021), sec. 20.5.2; Fisher (1936).
+    """
+    return jcall("cldfr", x=x, spk=spk, k=k, new=new)

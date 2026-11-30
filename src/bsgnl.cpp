@@ -175,4 +175,24 @@ SEXP C_clab_r_ivtrn(SEXP w, SEXP mu, SEXP v, SEXP X, SEXP off, SEXP R, SEXP maxi
   return out;
 }
 
+// cldfr(): x a finite double matrix, g integer codes 0..S-1, checked in R.
+SEXP C_clab_r_cldfr(SEXP x, SEXP g, SEXP S, SEXP k) {
+  clab::who = "cldfr";
+  const int n = Rf_nrows(x), p = Rf_ncols(x), kk = Rf_asInteger(k);
+  SEXP W = PROTECT(Rf_allocMatrix(REALSXP, p, kk));
+  SEXP ev = PROTECT(Rf_allocVector(REALSXP, kk));
+  SEXP ct = PROTECT(Rf_allocVector(REALSXP, p));
+  const int rc = clab_cldfr(REAL(x), n, p, INTEGER(g), Rf_asInteger(S), kk, REAL(W), REAL(ev), REAL(ct));
+  if (rc == CLAB_EDOM) fail("the within-speaker covariance is singular: fewer dimensions or more recordings.");
+  if (rc != CLAB_OK) fail("the sizes are not valid.");
+  static const char *const nm[] = {"W", "ev", "ctr", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SET_VECTOR_ELT(out, 0, W);
+  SET_VECTOR_ELT(out, 1, ev);
+  SET_VECTOR_ELT(out, 2, ct);
+  out = clab::nlist(out, nm);
+  UNPROTECT(4);
+  return out;
+}
+
 }  // extern "C"

@@ -80,6 +80,16 @@ int clab_cepnm(const double *x, int n, int d, int mthd, int win, double *out);
 int clab_ivtrn(const double *w, const double *mu, const double *v, int G, int M, const double *X, long long nt,
                const long long *off, int J, int R, int maxit, int md, int seed, int init, double *T, double *iv);
 
+/* Canonical linear discriminant functions: x (n by p, column major),
+ * groups grp (0..S-1, each with a row; n > S). Sw = within-group SSCP /
+ * (n - S), Sb = sum_s n_s (m_s - m)(m_s - m)' / (S - 1), m the overall
+ * mean. W (p by k) the first k solutions of Sb v = lambda Sw v scaled to
+ * v' Sw v = 1 (sign: the largest component of the symmetric problem's
+ * vector positive), ev (k) the lambda, decreasing; ctr (p) = m.
+ * k <= min(p, S - 1). CLAB_EARG for bad sizes; CLAB_EDOM for values not
+ * finite or Sw not positive definite. */
+int clab_cldfr(const double *x, int n, int p, const int *grp, int S, int k, double *W, double *ev, double *ctr);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus
