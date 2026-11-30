@@ -2249,6 +2249,7 @@ const Ent ents[] = {
     {"cmpreg", "y x? z? expo? level? maxit?", rs::cmpreg},
     {"nbmix", "y x? k? expo? nstart? seed? level? maxit?", rs::nbmix},
     {"nstlgt", "y x? nest ref? common? level? maxit?", rs::nstlgt},
+    {"mxlgt", "y x rand dist? ref? ndraw? level? maxit?", rs::mxlgt},
     {"grprr", "x n? grp? ref? type? per? level?", grprr},
     {"dastd", "x n strat grp? std ref? per? level?", dastd},
     {"sirex", "x n strat grp rates? level?", sirex},

@@ -2036,6 +2036,262 @@ bool nstlgt(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- mxlgt (R/mxlgt.R)
+
+// The radical inverse of k in base b (.mxhal()).
+inline double mxhal(double k, double b) {
+  double h = 0, f = 1 / b;
+  while (k > 0) {
+    h += f * std::fmod(k, b);
+    k = std::floor(k / b);
+    f /= b;
+  }
+  return h;
+}
+
+struct Mxd {
+  const std::vector<int> *yi;
+  const std::vector<double> *x;
+  std::size_t n, p, jj, rr;
+  int r;
+  std::vector<std::size_t> rc;
+  std::vector<bool> ln;
+  std::vector<double> z;  // dimension d, unit i, draw k at (d n + i) rr + k
+};
+
+// The simulated log-likelihood (.mxll()); score of the negative into g,
+// probabilities (n x jj, row-major) into pr when not null.
+inline double mxll(const Mxd &d, const double *t, double *g, std::vector<double> *pr) {
+  const std::size_t n = d.n, p = d.p, jj = d.jj, nr = d.rc.size(), rr = d.rr;
+  const std::size_t qb = (jj - 1) * p, q = qb + (jj - 1) * nr;
+  const std::vector<double> &x = *d.x;
+  if (g) {
+    for (std::size_t j = 0; j < q; ++j) g[j] = 0;
+  }
+  if (pr) pr->assign(n * jj, 0.0);
+  std::vector<double> vv(jj), lk(jj), bm(p), a(q), dmv(jj * p), dsv(jj * (nr ? nr : 1));
+  double l = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    std::fill(a.begin(), a.end(), 0.0);
+    double s = 0;
+    const std::size_t y = sat<std::size_t>((*d.yi)[i]);
+    for (std::size_t k = 0; k < rr; ++k) {
+      for (std::size_t j = 0, a1 = 0; j < jj; ++j) {
+        vv[j] = 0;
+        if (static_cast<int>(j) == d.r) continue;
+        for (std::size_t c = 0; c < p; ++c) {
+          bm[c] = t[a1 * p + c];
+          dmv[j * p + c] = x[c * n + i];
+        }
+        for (std::size_t h = 0; h < nr; ++h) {
+          const std::size_t c = d.rc[h], dd = a1 * nr + h;
+          const double zz = d.z[(dd * n + i) * rr + k];
+          double bi = t[a1 * p + c] + t[qb + dd] * zz;
+          if (d.ln[h]) bi = std::exp(bi);
+          bm[c] = bi;
+          dmv[j * p + c] = x[c * n + i] * (d.ln[h] ? bi : 1.0);
+          dsv[j * nr + h] = dmv[j * p + c] * zz;
+        }
+        for (std::size_t c = 0; c < p; ++c) vv[j] += x[c * n + i] * bm[c];
+        ++a1;
+      }
+      double mx = -HUGE_VAL, se = 0;
+      for (double v : vv) mx = std::max(mx, v);
+      for (std::size_t j = 0; j < jj; ++j) se += (lk[j] = std::exp(vv[j] - mx));
+      for (double &v : lk) v /= se;
+      const double ly = lk[y];
+      s += ly;
+      if (pr) {
+        for (std::size_t j = 0; j < jj; ++j) (*pr)[i * jj + j] += lk[j] / static_cast<double>(rr);
+      }
+      if (!g) continue;
+      for (std::size_t j = 0, a1 = 0; j < jj; ++j) {
+        if (static_cast<int>(j) == d.r) continue;
+        const double w = -lk[j] * ly + (j == y ? ly : 0);
+        for (std::size_t c = 0; c < p; ++c) a[a1 * p + c] += w * dmv[j * p + c];
+        for (std::size_t h = 0; h < nr; ++h) a[qb + a1 * nr + h] += w * dsv[j * nr + h];
+        ++a1;
+      }
+    }
+    l += std::log(s / static_cast<double>(rr));
+    if (g) {
+      for (std::size_t j = 0; j < q; ++j) g[j] -= a[j] / s;
+    }
+  }
+  bool ok = std::isfinite(l);
+  for (std::size_t j = 0; g && j < q; ++j) ok = ok && std::isfinite(g[j]);
+  return ok ? l : -HUGE_VAL;
+}
+
+inline double mxnll(const double *t, double *g, void *vp) {
+  const double l = mxll(*static_cast<const Mxd *>(vp), t, g, nullptr);
+  return std::isfinite(l) ? -l : HUGE_VAL;
+}
+
+bool mxlgt(Ctx &c, Val &out) {
+  const Val &yo = c["y"];
+  const std::size_t n = vlen(yo);
+  bool miss = n == 0;
+  for (std::size_t i = 0; i < n && !miss; ++i) miss = (yo.t == Val::ARR ? yo.a[i] : yo).t == Val::NUL;
+  if (miss) return ckstop(c, "`y` must have no missing values");
+  std::vector<std::string> ys;
+  CK(labsof(c, "y", n, ys));
+  const std::vector<std::string> lv = levs(ys);
+  const std::size_t jj = lv.size();
+  if (jj < 3) return ckstop(c, "`y` needs 3 categories or more");
+  std::vector<int> yi(n);
+  for (std::size_t i = 0; i < n; ++i) yi[i] = static_cast<int>(std::find(lv.begin(), lv.end(), ys[i]) - lv.begin());
+  if (!c.has("x") || c["x"].t == Val::NUL) return ckstop(c, "`x` is needed to fit `x`");
+  std::vector<double> xm;
+  std::vector<std::string> xn;
+  int pi = 1;
+  CK(xmof(c, "x", n, xm, pi, xn));
+  const std::size_t p = sat<std::size_t>(pi);
+  const std::vector<std::string> tn = zinm(xn, pi, "x");
+  const Val &ro = c["rand"];
+  std::vector<std::size_t> rc;
+  for (std::size_t z = 0; z < vlen(ro); ++z) {
+    const Val &e = ro.t == Val::ARR ? ro.a[z] : ro;
+    const auto it = e.t == Val::STR ? std::find(tn.begin(), tn.end(), e.s) : tn.end();
+    if (it == tn.end() || std::find(rc.begin(), rc.end(), sat<std::size_t>(it - tn.begin())) != rc.end()) {
+      return ckstop(c, "`rand` must name columns of `x`");
+    }
+    rc.push_back(sat<std::size_t>(it - tn.begin()));
+  }
+  if (rc.empty()) return ckstop(c, "`rand` must name columns of `x`");
+  std::vector<std::string> dsv{"n"};
+  if (c.has("dist")) {
+    const Val &dv = c["dist"];
+    dsv.clear();
+    for (std::size_t z = 0; z < vlen(dv); ++z) {
+      const Val &e = dv.t == Val::ARR ? dv.a[z] : dv;
+      if (e.t != Val::STR || (e.s != "n" && e.s != "ln")) return ckstop(c, "`dist` must be \"n\" or \"ln\" for each `rand` term");
+      dsv.push_back(e.s);
+    }
+    if (dsv.empty()) return ckstop(c, "`dist` must be \"n\" or \"ln\" for each `rand` term");
+  }
+  // recycle to rand, then sort both by column position
+  std::vector<std::size_t> ord(rc.size());
+  for (std::size_t h = 0; h < ord.size(); ++h) ord[h] = h;
+  std::stable_sort(ord.begin(), ord.end(), [&](std::size_t a, std::size_t b) { return rc[a] < rc[b]; });
+  std::vector<std::size_t> rcs;
+  std::vector<std::string> ds;
+  for (std::size_t h : ord) {
+    rcs.push_back(rc[h]);
+    ds.push_back(dsv[h % dsv.size()]);
+  }
+  int r = 0;
+  if (c.has("ref") && c["ref"].t != Val::NUL) {
+    const Val &rf = c["ref"];
+    std::string s1;
+    if (rf.t == Val::NUM && rf.n == std::floor(rf.n) && rf.n >= 1 && rf.n <= static_cast<double>(jj)) {
+      r = static_cast<int>(rf.n) - 1;
+    } else if (vlen(rf) == 1 && lab(rf.t == Val::ARR ? rf.a[0] : rf, s1) && std::find(lv.begin(), lv.end(), s1) != lv.end()) {
+      r = static_cast<int>(std::find(lv.begin(), lv.end(), s1) - lv.begin());
+    } else {
+      return ckstop(c, "`ref` must be a category");
+    }
+  }
+  const double nd0 = c.has("ndraw") ? vr::adone(c["ndraw"]) : 100;
+  if (!(nd0 >= 10 && nd0 <= 10000 && nd0 == std::floor(nd0))) return ckstop(c, "`ndraw` must be one whole number from 10 to 10000");
+  double lvl = 0.95;
+  CK(vr::eslev(c, lvl));
+  const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 1000;
+  if (!(mx >= 1 && mx == std::floor(mx) && mx <= INT_MAX)) return ckstop(c, "`maxit` must be one whole number from 1");
+  const std::size_t rr = static_cast<std::size_t>(nd0), nr = rcs.size(), nd = (jj - 1) * nr;
+  std::vector<double> primes;
+  for (double k = 2; primes.size() < nd; ++k) {
+    bool pr = true;
+    for (double q0 : primes) pr = pr && std::fmod(k, q0) != 0;
+    if (pr) primes.push_back(k);
+  }
+  Mxd d{&yi, &xm, n, p, jj, rr, r, rcs, {}, std::vector<double>(nd * n * rr)};
+  for (const std::string &s1 : ds) d.ln.push_back(s1 == "ln");
+  for (std::size_t dd = 0; dd < nd; ++dd) {
+    for (std::size_t e = 0; e < n * rr; ++e) d.z[dd * n * rr + e] = clab_qnorm(mxhal(static_cast<double>(11 + e), primes[dd]));
+  }
+  std::vector<int> id0(jj);
+  for (std::size_t j = 0; j < jj; ++j) id0[j] = static_cast<int>(j);
+  Nld d0{&yi, &xm, pi, static_cast<int>(jj), r, static_cast<int>(jj), 0, id0, {}, {}};
+  const std::size_t qb = (jj - 1) * p, q = qb + nd;
+  std::vector<double> t(q, 0.0), work(q * q + 5 * q), v(q * q), w3(3 * q);
+  double f0 = 0, fv = 0;
+  int it0 = 0, it = 0;
+  const int rc0 = qn::min(sat<int>(qb), t.data(), nlnll, &d0, sat<int>(mx), 1e-8, &f0, &it0, work.data(),
+                          static_cast<double>(n * q));
+  for (std::size_t j = qb; j < q; ++j) t[j] = 0.1;
+  const int rc1 = qn::min(sat<int>(q), t.data(), mxnll, &d, sat<int>(mx), 1e-8, &fv, &it, work.data(),
+                          static_cast<double>(n * q * rr));
+  if (rc0 < 0 || rc1 < 0 || qn::hcov(sat<int>(q), t.data(), mxnll, &d, v.data(), w3.data()) != 0) {
+    return ckstop(c, "the information matrix is not positive definite at the fit");
+  }
+  std::vector<double> pr;
+  mxll(d, t.data(), nullptr, &pr);
+  const double zq = clab_qnorm(1 - (1 - lvl) / 2);
+  std::vector<std::string> cat, term, ty, dl;
+  for (std::size_t j = 0; j < jj; ++j) {
+    if (static_cast<int>(j) == r) continue;
+    for (std::size_t cc = 0; cc < p; ++cc) {
+      cat.push_back(lv[j]);
+      term.push_back(tn[cc]);
+      const auto h = std::find(rcs.begin(), rcs.end(), cc);
+      ty.push_back(h == rcs.end() ? "fixed" : "mean");
+      dl.push_back(h == rcs.end() ? "" : ds[sat<std::size_t>(h - rcs.begin())]);
+    }
+  }
+  std::vector<std::string> dcat, dterm, ddist;
+  std::vector<double> dmean, dsd, dpos;
+  std::size_t a1 = 0;
+  for (std::size_t j = 0; j < jj; ++j) {
+    if (static_cast<int>(j) == r) continue;
+    for (std::size_t h = 0; h < nr; ++h) {
+      cat.push_back(lv[j]);
+      term.push_back(tn[rcs[h]]);
+      ty.push_back("sd");
+      dl.push_back(ds[h]);
+      const double mu = t[a1 * p + rcs[h]], sg = std::fabs(t[qb + a1 * nr + h]), em = std::exp(mu + sg * sg / 2);
+      dcat.push_back(lv[j]);
+      dterm.push_back(tn[rcs[h]]);
+      ddist.push_back(ds[h]);
+      dmean.push_back(d.ln[h] ? em : mu);
+      dsd.push_back(d.ln[h] ? em * std::sqrt(std::expm1(sg * sg)) : sg);
+      dpos.push_back(d.ln[h] ? 1.0 : clab_pnorm(mu / sg));
+    }
+    ++a1;
+  }
+  Val cf, dst, pv = varr();
+  put(cf, "cat", vstrs(cat));
+  put(cf, "term", vstrs(term));
+  put(cf, "type", vstrs(ty));
+  put(cf, "dist", vstrs(dl));
+  const Val wt = wtab(t, v, q, q, zq);
+  for (std::size_t j = 0; j < wt.k.size(); ++j) put(cf, wt.k[j].c_str(), wt.a[j]);
+  put(dst, "cat", vstrs(dcat));
+  put(dst, "term", vstrs(dterm));
+  put(dst, "dist", vstrs(ddist));
+  put(dst, "mean", col(dmean));
+  put(dst, "sd", col(dsd));
+  put(dst, "pos", col(dpos));
+  for (std::size_t i = 0; i < n; ++i) {
+    pv.a.push_back(col(std::vector<double>(pr.begin() + static_cast<long>(i * jj), pr.begin() + static_cast<long>((i + 1) * jj))));
+  }
+  const double ll = -fv;
+  put(out, "coef", cf);
+  put(out, "dstat", dst);
+  put(out, "loglik", vnum(ll));
+  put(out, "llmnl", vnum(-f0));
+  put(out, "aic", vnum(-2 * ll + 2 * static_cast<double>(q)));
+  put(out, "npar", vnum(static_cast<double>(q)));
+  put(out, "prob", pv);
+  put(out, "cov", rows(v, q));
+  put(out, "ndraw", vnum(nd0));
+  put(out, "n", vnum(static_cast<double>(n)));
+  put(out, "conv", vbool(rc1 == 1));
+  put(out, "iter", vnum(it));
+  put(out, "level", vnum(lvl));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs
