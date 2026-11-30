@@ -40,7 +40,7 @@ test_that("ctrhon: honest leaf means and their standard errors", {
   x <- matrix(runif(n * 2), n)
   sc <- ifelse(x[, 1] > 0.5, 2, 0) + rnorm(n)
   r <- ctrhon(x, score = sc, depth = 1, minnode = 10, seed = 2)
-  est <- setdiff(seq_len(n), r$split)
+  est <- which(!r$split)
   lf <- r$leaf
   for (l in unique(lf[est])) {
     i <- est[lf[est] == l]

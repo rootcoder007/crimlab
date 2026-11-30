@@ -32,7 +32,7 @@ test_that("scrdsp: gaps with the pooled variance, ANOVA and Welch", {
   n <- table(g)
   sp2 <- sum((n - 1) * v) / (30 - 3)
   se <- sqrt(sp2 * (1 / n + 1 / n[["x"]]))
-  expect_equal(r$tab$gap[2:3], unname(m[2:3] - m[1]), tolerance = 1e-14)
+  expect_equal(r$tab$gap[2:3], as.numeric(m[2:3] - m[1]), tolerance = 1e-14)
   expect_equal(r$tab$lo[2], unname(m[2] - m[1] - qt(0.975, 27) * se[2]),
                tolerance = 1e-12)
   a <- anova(lm(s ~ g))

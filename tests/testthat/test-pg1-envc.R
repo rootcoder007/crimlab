@@ -1,8 +1,9 @@
 # The formulas of the envc pages, from their definitions.
 
 test_that("lmdix: the logarithmic-mean contributions add to the change", {
-  q <- cbind(p = c(100, 110), s = c(50, 50))
-  r <- lmdix(c(20, 26), q, unit = c("u", "u"), time = c(1, 2))
+  q <- cbind(p = c(100, 110, 80, 90), s = c(50, 50, 40, 44))
+  r <- lmdix(c(20, 26, 10, 12), q, unit = rep(c("u", "v"), each = 2),
+             time = c(1, 2, 1, 2))
   f0 <- c(20 / 100, 100 / 50, 50)
   f1 <- c(26 / 110, 110 / 50, 50)
   L <- (26 - 20) / (log(26) - log(20))

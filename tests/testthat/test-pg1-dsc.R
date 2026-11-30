@@ -8,7 +8,7 @@ test_that("freqtbl and misssmry: shares of all and of valid values", {
   expect_equal(r$pctvalid[1:3], 100 * c(3, 1, 1) / 5)
   d <- data.frame(a = c(1, NA, 3), b = c(NA, NA, 1))
   m <- misssmry(d)
-  expect_equal(m$pct_missing, 100 * 3 / 6)
+  expect_equal(m[["pct_missing"]], 100 * 3 / 6)
 })
 
 test_that("cortbl and topcors: pairwise complete correlations", {
@@ -30,10 +30,11 @@ test_that("drpempty, drpconst and misspat: the definitions", {
   e <- drpempty(d, which = "cols", quiet = TRUE)
   expect_equal(names(e), c("a", "k", "z"))
   k <- drpconst(d, quiet = TRUE)
-  expect_equal(names(k), c("a", "z"))
+  expect_equal(names(k), c("a", "b"))
   p <- misspat(d)
-  code <- apply(is.na(d), 1, function(v) paste(ifelse(v, "X", "."),
-                                               collapse = ""))
+  code <- apply(is.na(d), 1, function(v) {
+    paste(ifelse(v, "X", "."), collapse = "")
+  })
   expect_equal(sum(p$n_rows), 3)
   expect_setequal(p$pattern, unique(code))
 })

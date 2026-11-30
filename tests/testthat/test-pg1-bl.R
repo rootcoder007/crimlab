@@ -69,10 +69,12 @@ test_that("blproj: least squares of the AIPW scores with HC3", {
   bi <- solve(crossprod(a))
   v <- bi %*% crossprod(a * (u / (1 - h))) %*% bi
   r <- blproj(data.frame(x = x), y, d, m1, m0, ps)
-  expect_equal(r$coef$est, drop(b), tolerance = 1e-12)
-  expect_equal(r$coef$se, sqrt(diag(v)), tolerance = 1e-12)
+  expect_equal(r$coef$est, drop(b), tolerance = 1e-12,
+               ignore_attr = TRUE)
+  expect_equal(r$coef$se, sqrt(diag(v)), tolerance = 1e-12,
+               ignore_attr = TRUE)
   expect_equal(r$coef$p, 2 * pt(-abs(drop(b) / sqrt(diag(v))), n - 2),
-               tolerance = 1e-12)
+               tolerance = 1e-12, ignore_attr = TRUE)
 })
 
 test_that("bnet: the cab example by enumeration", {

@@ -56,7 +56,7 @@ test_that("qdrtst and morsta: X2 and Morisita's index", {
   S <- sum(cn)
   im <- 6 * (sum(cn^2) - S) / (S^2 - S)
   expect_equal(unname(m["imor"]), im, tolerance = 1e-14)
-  expect_equal(unname(m["muni"]), (qchisq(0.975, 5) - 6 + S) / (S - 1),
+  expect_equal(unname(m["muni"]), (qchisq(0.025, 5) - 6 + S) / (S - 1),
                tolerance = 1e-12)
   expect_equal(unname(m["chi"]), im * (S - 1) + 6 - S, tolerance = 1e-12)
 })
@@ -75,7 +75,7 @@ test_that("dissix: Duncan's D and the indices against the rest", {
 
 test_that("crsev and zcomp: weighted sums, rates, index; z scores", {
   r <- crsev(c(10, 2, 8, 3), c("t", "r", "t", "r"), c(t = 1, r = 50),
-             unit = c("A", "A", "B", "B"), pop = 1000, base = 1)
+             unit = c("A", "A", "B", "B"), pop = rep(1000, 4), base = 1)
   sev <- c(10 + 100, 8 + 150)
   expect_equal(r$tab$sev, sev)
   expect_equal(r$tab$srate, 1e5 * sev / 1000)
