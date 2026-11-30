@@ -1,6 +1,7 @@
 # dtamet(): the marginal likelihood checked by brute-force grid
-# integration, the maximum by perturbation, the Laplace fit against lme4,
-# quadrature nodes against statmod, and Zapf's estimator from eq. 21.12-21.15.
+# integration, the maximum by perturbation, the Laplace fit against lme4's
+# (stored in ref/dtamet.txt), quadrature nodes against the Golub-Welsch
+# eigenproblem, and Zapf's estimator from eq. 21.12-21.15.
 
 # simulated once from the model (muA 1.2, muB 1.8, sA 0.7, sB 0.5, rho -0.4)
 tp <- c(46, 23, 73, 59, 67, 29, 30, 58, 62, 39)
@@ -28,11 +29,17 @@ brute <- function(cf) {
 }
 
 test_that("dtamet Gauss-Hermite nodes", {
-  skip_if_not_installed("statmod")
+  # Golub and Welsch (1969): the nodes are the eigenvalues of the Jacobi
+  # matrix of the Hermite polynomials (off-diagonal sqrt(k / 2)), the
+  # weights sqrt(pi) times the squared first components of its unit
+  # eigenvectors
   g <- .dtgh(11)
-  s <- statmod::gauss.quad(11, "hermite")
-  expect_equal(g$x, s$nodes, tolerance = 1e-12)
-  expect_equal(g$w, s$weights, tolerance = 1e-12)
+  j <- diag(0, 11)
+  j[cbind(1:10, 2:11)] <- j[cbind(2:11, 1:10)] <- sqrt((1:10) / 2)
+  e <- eigen(j, symmetric = TRUE)
+  o <- order(e$values)
+  expect_equal(g$x, e$values[o], tolerance = 1e-12)
+  expect_equal(g$w, sqrt(pi) * e$vectors[1, o]^2, tolerance = 1e-12)
 })
 
 test_that("dtamet likelihood and maximum by brute force", {
@@ -59,20 +66,13 @@ test_that("dtamet likelihood and maximum by brute force", {
 })
 
 test_that("dtamet Laplace fit equals lme4's", {
-  skip_if_not_installed("lme4")
-  m <- length(tp)
-  long <- data.frame(
-    y = c(tp, tn), n = c(tp + fn, tn + fp), st = factor(rep(1:m, 2)),
-    a = rep(c(1, 0), each = m), b = rep(c(0, 1), each = m)
-  )
-  g <- lme4::glmer(cbind(y, n - y) ~ 0 + a + b + (0 + a + b | st),
-                   data = long, family = binomial, nAGQ = 1,
-                   control = lme4::glmerControl(optimizer = "bobyqa"))
+  # glmer(nAGQ = 1) of lme4 on the studies in long form, stored in
+  # ref/dtamet.txt by dev/ref/dtamet.R
+  g <- refget("dtamet")
   r <- dtamet(tp, fn, tn, fp, nq = 1)
-  expect_equal(unname(r$coef[1:2]), unname(lme4::fixef(g)), tolerance = 1e-4)
-  vc <- as.matrix(lme4::VarCorr(g)$st)
-  expect_equal(unname(r$coef[["sA2"]]), vc[1, 1], tolerance = 1e-3)
-  expect_equal(r$loglik, as.numeric(logLik(g)), tolerance = 1e-5)
+  expect_equal(unname(r$coef[1:2]), g$fix, tolerance = 1e-4)
+  expect_equal(unname(r$coef[["sA2"]]), g$sA2, tolerance = 1e-3)
+  expect_equal(r$loglik, g$ll, tolerance = 1e-5)
 })
 
 test_that("dtamet nonparametric estimator from eq. 21.12-21.15", {

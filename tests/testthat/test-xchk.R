@@ -1,7 +1,7 @@
 # Second, independent routes to results the real-data checks could only
 # check in part: each expected value is computed here from the definition
-# (a closed form, a direct implementation, or another package under
-# skip_if_not_installed()), never from the function's own output.
+# (a closed form, a direct implementation, or another package's values
+# stored in ref/), never from the function's own output.
 
 test_that("apcie() is the minimum-norm solution of the fitted predictor", {
   # the intrinsic estimator is the solution of X b = eta with no
@@ -117,10 +117,10 @@ test_that("cxvol()'s count model is the Laplace fit of the matched frame", {
              control = list(fnscale = -1, reltol = 1e-14, maxit = 1000))
   expect_identical(o$convergence, 0L)
   expect_equal(r$irr, exp(o$par[["cx"]]), tolerance = 1e-5)
-  skip_if_not_installed("lme4")
-  m <- lme4::glmer(vm ~ cx + age + gender + factor(year) + (1 | rc), p,
-                   poisson, nAGQ = 1)
-  expect_equal(r$irr, exp(lme4::fixef(m)[["cx"]]), tolerance = 1e-4)
+  # glmer(nAGQ = 1) of lme4, stored in ref/xchk.txt by dev/ref/xchk.R
+  m <- refget("xchk")
+  expect_equal(sum(p$vm), m$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(r$irr, m$irr, tolerance = 1e-4)
 })
 
 test_that("stacel() equals a direct search-circle implementation", {
