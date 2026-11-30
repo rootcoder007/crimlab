@@ -12,6 +12,7 @@
 // 13, 15, 16, 17 and 23.
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <numeric>
 #include <utility>
@@ -1614,6 +1615,142 @@ bool k_shpfit(const Node &a, Node &out, std::string &err) {
   out.add("p", num(p));
   out.add("iter", ival(it));
   out.add("conv", lgl(conv));
+  return true;
+}
+
+
+// --- losord(): the line-of-sight ordering of object pairs ----------------------
+// Rabinowitz (1976), section "Procedure": S* and D* (sums and absolute
+// differences of the two ratings, per individual and pair), S sorted up and
+// D sorted down within each pair, B = S + D cumulated over levels; the row
+// g of the cumulative B with the largest DISCRIM * DENSE^expo orders pairs.
+
+namespace smx {
+
+// Average ranks (1-based) of v, ties sharing the mean of their positions.
+std::vector<double> avrank(const std::vector<double> &v) {
+  const std::size_t n = v.size();
+  std::vector<std::size_t> o(n);
+  std::iota(o.begin(), o.end(), std::size_t{0});
+  std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return v[a] < v[b]; });
+  std::vector<double> r(n);
+  for (std::size_t i = 0; i < n;) {
+    std::size_t j = i;
+    while (j + 1 < n && v[o[j + 1]] == v[o[i]]) ++j;
+    for (std::size_t k = i; k <= j; ++k) r[o[k]] = 0.5 * static_cast<double>(i + j) + 1.0;
+    i = j + 1;
+  }
+  return r;
+}
+
+// The number of distinct values of v (exact equality).
+double ndist0(std::vector<double> v) {
+  std::sort(v.begin(), v.end());
+  return static_cast<double>(std::unique(v.begin(), v.end()) - v.begin());
+}
+
+double pcor(const std::vector<double> &a, const std::vector<double> &b) {
+  const double n = static_cast<double>(a.size());
+  double ma = 0, mb = 0, sab = 0, saa = 0, sbb = 0;
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    ma += a[i] / n;
+    mb += b[i] / n;
+  }
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    sab += (a[i] - ma) * (b[i] - mb);
+    saa += (a[i] - ma) * (a[i] - ma);
+    sbb += (b[i] - mb) * (b[i] - mb);
+  }
+  return saa > 0 && sbb > 0 ? sab / std::sqrt(saa * sbb) : std::numeric_limits<double>::quiet_NaN();
+}
+
+}  // namespace smx
+
+bool k_losord(const Node &a, Node &out, std::string &err) {
+  Mat R;
+  double ex;
+  bool rv;
+  if (!getm(a, "R", R, err) || !getd(a, "expo", ex, err, 0, HUGE_VAL) || !getb(a, "rev", rv, err)) return false;
+  const int p = R.r, q = R.c;
+  if (p < 2 || q < 3) {
+    err = "`R` must have two rows (individuals) and three columns (objects) at least.";
+    return false;
+  }
+  for (double e : R.v) {
+    if (!std::isfinite(e)) {
+      err = "`R` must hold finite ratings (drop incomplete individuals first).";
+      return false;
+    }
+  }
+  const int np = q * (q - 1) / 2;
+  if (!cap(static_cast<double>(p) * np, kutil::maxcell, "the individuals times the object pairs", err)) return false;
+  double top = 0;
+  if (rv) {
+    top = R.v[0];
+    for (double e : R.v) top = std::max(top, e);
+  }
+  // per pair m (j < k, column by column of the upper triangle): S and D
+  Mat S(p, np), D(p, np), Bc(p, np), Sc(p, np), Dc(p, np);
+  Mat pr(np, 2);
+  int m = 0;
+  for (int k = 1; k < q; ++k) {
+    for (int j = 0; j < k; ++j, ++m) {
+      std::vector<double> s(z(p)), d(z(p));
+      for (int i = 0; i < p; ++i) {
+        const double x = rv ? top - R(i, j) : R(i, j), y = rv ? top - R(i, k) : R(i, k);
+        s[z(i)] = x + y;
+        d[z(i)] = std::fabs(x - y);
+      }
+      std::sort(s.begin(), s.end());
+      std::sort(d.begin(), d.end(), std::greater<double>());
+      double cs = 0, cd = 0;
+      for (int h = 0; h < p; ++h) {
+        cs += s[z(h)];
+        cd += d[z(h)];
+        Sc(h, m) = cs;
+        Dc(h, m) = cd;
+        Bc(h, m) = cs + cd;
+      }
+      pr(m, 0) = j + 1;
+      pr(m, 1) = k + 1;
+    }
+  }
+  // rows g = 1, 2, ... until max(4, p/150) rows bring no increase
+  const double K = std::max(4.0, p / 150.0);
+  std::vector<double> ad;
+  int best = 0;
+  for (int g = 0; g < p; ++g) {
+    std::vector<double> b(z(np));
+    for (int t = 0; t < np; ++t) b[z(t)] = Bc(g, t);
+    const double dis = np > 1 ? (smx::ndist0(b) - 1.0) / (np - 1.0) : 1.0;
+    const double den = static_cast<double>(p - 1 - g) / (p - 1);
+    ad.push_back(dis * std::pow(den, ex));
+    if (ad.back() > ad[z(best)]) best = g;
+    if (g - best >= K) break;
+  }
+  std::vector<double> bh(z(np)), sh(z(np)), dh(z(np));
+  for (int t = 0; t < np; ++t) {
+    bh[z(t)] = Bc(best, t);
+    sh[z(t)] = Sc(best, t);
+    dh[z(t)] = Dc(best, t);
+  }
+  const std::vector<double> rk = smx::avrank(bh);
+  Mat Dm(q, q), Rm(q, q);
+  for (int t = 0; t < np; ++t) {
+    const int j = static_cast<int>(pr(t, 0)) - 1, k = static_cast<int>(pr(t, 1)) - 1;
+    Dm(j, k) = Dm(k, j) = bh[z(t)];
+    Rm(j, k) = Rm(k, j) = rk[z(t)];
+  }
+  out.add("rank", mnode(Rm));
+  out.add("diss", mnode(Dm));
+  out.add("pairs", mnode(pr));
+  out.add("bhat", vec(bh));
+  out.add("shat", vec(sh));
+  out.add("dhat", vec(dh));
+  out.add("row", ival(best + 1));
+  out.add("adequ", vec(ad));
+  out.add("rho", num(smx::pcor(smx::avrank(sh), smx::avrank(dh))));
+  out.add("expo", num(ex));
   return true;
 }
 

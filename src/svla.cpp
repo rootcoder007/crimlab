@@ -922,6 +922,7 @@ const Fn table[] = {
     {"udscl", "D w? nstart=10 seed=42 exact=FALSE", k_udscl},
     {"asymds", "P model=gower ndim=2 maxit=300 tol=1e-6", k_asymds},
     {"shpfit", "z p=2 weight=FALSE rotate=FALSE wmin=0.01 init? maxit=1000 tol=1e-10", k_shpfit},
+    {"losord", "R expo=3 rev=FALSE", k_losord},
     {"mdsbt", "V diss=rms method=cmds ndim=2 nboot=200 level=0.95 seed=42 maxit=300 tol=1e-6", k_mdsbt},
     {"gproc", "X maxit=100 tol=1e-10 scale=TRUE", k_gproc},
     {"corran", "tbl", k_corran},
