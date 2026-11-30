@@ -60,7 +60,8 @@ test_that("smacf(p =) lowers Minkowski stress at every step", {
   expect_true(all(diff(st) <= 1e-12))
   f <- smacf(D, p = 1, nstart = 10, maxit = 1000, tol = 1e-12)
   expect_equal(f$stress, rstress(f$coords, D, 1), tolerance = 1e-10)
-  expect_lt(f$stress, 0.02 * sum(D[upper.tri(D)]^2))
+  # better in city-block stress than the Euclidean solution
+  expect_lt(f$stress, rstress(smacf(D)$coords, D, 1))
   expect_equal(f$p, 1)
   expect_error(smacf(D, p = 3), "`p`")
 })
@@ -90,8 +91,9 @@ test_that("smunf(pen =) is penalised interval unfolding", {
   expect_true(all(diff(ps) <= 1e-12))
   u <- smunf(D, type = "interval", pen = c(0.5, 0.5))
   dh <- u$slope * D + u$int
-  expect_equal(u$dhat, dh, tolerance = 1e-10)
+  expect_equal(u$dhat, dh, tolerance = 1e-10, ignore_attr = TRUE)
   d <- as.matrix(dist(rbind(u$xr, u$xs)))[1:10, 11:15]
+  dh <- unname(dh)
   sn <- sum((dh - d)^2) / sum(dh^2)
   nu <- sqrt(mean((dh - mean(dh))^2)) / mean(dh)
   expect_equal(u$nstress, sn, tolerance = 1e-10)

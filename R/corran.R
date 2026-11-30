@@ -143,7 +143,7 @@ corran <- function(F) {
 #' @examples
 #' set.seed(1)
 #' P <- prop.table(matrix(rpois(60, 20), 12), 1)
-#' D <- acos(pmin(1, sqrt(P) %*% t(sqrt(P))))  # Bhattacharyya distance
+#' D <- acos(pmin(sqrt(P) %*% t(sqrt(P)), 1))  # Bhattacharyya distance
 #' b <- webip(P, D)
 #' b$w
 #' plot(b)
@@ -171,9 +171,10 @@ webip <- function(X, D, mass = NULL, maxit = 1000, tol = 1e-10) {
 #' \deqn{L(X; Y) = \lVert X Y^\top - P \rVert^2}{L(X; Y) = ||X Y' - P||^2}
 #' (eq. 16.1). Internal: \eqn{P = K \Lambda L^\top}{P = K Lambda L'}, \eqn{X}
 #' the first `ndim` columns of \eqn{K \Lambda}{K Lambda} (`coords`),
-#' \eqn{Y} those of \eqn{L} (`vectors`, unit length), the Eckart-Young
-#' solution; any \eqn{X M}, \eqn{Y M^{-\top}}{Y M^-T} fits as well, so only
-#' the rotation is fixed by taking unit vectors. External: \eqn{Y =
+#' \eqn{Y} those of \eqn{L} (`vectors`, orthonormal columns), the
+#' Eckart-Young solution; any \eqn{X M}, \eqn{Y M^{-\top}}{Y M^-T} fits as
+#' well (Borg and Groenen 2005, p. 340), so the scaling chosen here is a
+#' convention, not an estimate. External: \eqn{Y =
 #' P^\top X (X^\top X)^{-1}}{Y = P'X (X'X)^-1}. `fit` \eqn{= 1 - L /
 #' \lVert P \rVert^2}{= 1 - L / ||P||^2}. With `ctr = TRUE` each
 #' individual's column is centred first (the usual MDPREF practice; the

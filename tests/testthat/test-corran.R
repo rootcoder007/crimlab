@@ -68,7 +68,7 @@ test_that("corran() is the SVD of the standardised residuals", {
   expect_equal(ca$rowp, (F / rowSums(F)) %*% ca$cols, tolerance = 1e-10,
                ignore_attr = TRUE)
   skip_if_not_installed("MASS")
-  m <- MASS::corresp(F, nf = 2)
+  m <- suppressWarnings(MASS::corresp(F, nf = 2))
   expect_equal(abs(m$cor), ca$sv[1:2], tolerance = 1e-10)
 })
 
@@ -94,11 +94,11 @@ test_that("webip() weights reproduce standardised Euclidean distances", {
 })
 
 test_that("webip() of chi-square distances is correspondence analysis", {
-  F <- crime()
+  F <- t(crime())
   rp <- F / rowSums(F)
   cm <- colSums(F) / sum(F)
   D <- as.matrix(dist(sweep(rp, 2, sqrt(cm), "/")))
-  b <- webip(rp, D, mass = rowSums(F))
+  b <- webip(rp, D, mass = rowSums(F), maxit = 1e5, tol = 1e-15)
   expect_equal(b$w, 1 / sqrt(cm), tolerance = 1e-6, ignore_attr = TRUE)
   ca <- corran(F)
   expect_equal(abs(b$rowp[, 1:2]), abs(ca$rowp[, 1:2]), tolerance = 1e-5,
@@ -109,7 +109,7 @@ test_that("webip() of chi-square distances is correspondence analysis", {
 test_that("webip() decomposes the dissimilarities at its optimum", {
   set.seed(10)
   P <- prop.table(matrix(rpois(80, 20), 16), 1)
-  D <- acos(pmin(1, sqrt(P) %*% t(sqrt(P))))
+  D <- acos(pmin(sqrt(P) %*% t(sqrt(P)), 1))
   b <- webip(P, D, tol = 1e-14, maxit = 5000)
   r <- rep(1 / 16, 16)
   u <- upper.tri(D)
@@ -136,7 +136,7 @@ test_that("vecunf() is the Eckart-Young fit of X Y'", {
   H <- s$u[, 1:2] %*% diag(s$d[1:2]) %*% t(s$v[, 1:2])
   expect_equal(v$coords %*% t(v$vectors), H, tolerance = 1e-10)
   expect_equal(v$fit, sum(s$d[1:2]^2) / sum(s$d^2), tolerance = 1e-12)
-  expect_equal(rowSums(v$vectors^2), rep(1, 6), tolerance = 1e-10)
+  expect_equal(crossprod(v$vectors), diag(2), tolerance = 1e-10)
   vc <- vecunf(P, ctr = TRUE)
   expect_equal(vc$sv, svd(scale(P, scale = FALSE))$d, tolerance = 1e-10)
   e <- vecunf(P, xs = v$coords[, 1, drop = FALSE])

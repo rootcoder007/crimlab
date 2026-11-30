@@ -18,7 +18,7 @@ namespace svk {
 
 namespace mbt {
 
-std::size_t z(int i) { return static_cast<std::size_t>(i); }
+std::size_t zb(int i) { return static_cast<std::size_t>(i); }
 
 const double NaN = std::numeric_limits<double>::quiet_NaN();
 
@@ -96,18 +96,18 @@ bool runmds(const std::string &me, const Mat &D, int nd, int mi, double tol, con
 // / tr(Y~'Y~), Y* = s Y~ T + 1 mean(X)'. Reflections are allowed.
 Mat scfit(const Mat &X, const Mat &Y) {
   const int n = X.r, m = X.c;
-  std::vector<double> mx(z(m)), my(z(m));
+  std::vector<double> mx(zb(m)), my(zb(m));
   for (int k = 0; k < m; ++k) {
     for (int i = 0; i < n; ++i) {
-      mx[z(k)] += X(i, k) / n;
-      my[z(k)] += Y(i, k) / n;
+      mx[zb(k)] += X(i, k) / n;
+      my[zb(k)] += Y(i, k) / n;
     }
   }
   Mat Xc(n, m), Yc(n, m);
   for (int k = 0; k < m; ++k) {
     for (int i = 0; i < n; ++i) {
-      Xc(i, k) = X(i, k) - mx[z(k)];
-      Yc(i, k) = Y(i, k) - my[z(k)];
+      Xc(i, k) = X(i, k) - mx[zb(k)];
+      Yc(i, k) = Y(i, k) - my[zb(k)];
     }
   }
   Mat A, C;
@@ -123,7 +123,7 @@ Mat scfit(const Mat &X, const Mat &Y) {
   const double s = de > 0 ? nu / de : 1.0;
   Mat R(n, m);
   for (int k = 0; k < m; ++k) {
-    for (int i = 0; i < n; ++i) R(i, k) = s * YT(i, k) + mx[z(k)];
+    for (int i = 0; i < n; ++i) R(i, k) = s * YT(i, k) + mx[zb(k)];
   }
   return R;
 }
@@ -147,7 +147,7 @@ bool getstr(const Node &a, const char *nm, std::string &s, std::initializer_list
 
 }  // namespace mbt
 
-using mbt::z;
+using mbt::zb;
 
 bool k_mdsbt(const Node &a, Node &out, std::string &err) {
   Mat V;
@@ -180,20 +180,20 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
     }
   }
   if (!cap(static_cast<double>(nb) * k * nd, kutil::maxcell, "`nboot` times the coordinates", err)) return false;
-  std::vector<int> all(z(n));
-  for (int i = 0; i < n; ++i) all[z(i)] = i;
+  std::vector<int> all(zb(n));
+  for (int i = 0; i < n; ++i) all[zb(i)] = i;
   Mat D0, X;
   double st0;
   if (!mbt::vdiss(V, all, dv, D0, err) || !mbt::runmds(me, D0, nd, mi, tol, nullptr, X, st0, err)) return false;
   rng g(seed);
-  std::vector<double> reps(z(nb) * z(k) * z(nd)), sts(z(nb));
-  std::vector<int> idx(z(n));
+  std::vector<double> reps(zb(nb) * zb(k) * zb(nd)), sts(zb(nb));
+  std::vector<int> idx(zb(n));
   for (int b = 0; b < nb; ++b) {
     if (kutil::stop(static_cast<double>(n) * k * k)) {
       err.clear();
       return false;
     }
-    for (int i = 0; i < n; ++i) idx[z(i)] = static_cast<int>(g.index(n));
+    for (int i = 0; i < n; ++i) idx[zb(i)] = static_cast<int>(g.index(n));
     Mat Db, Y;
     double sb;
     if (!mbt::vdiss(V, idx, dv, Db, err)) {
@@ -202,9 +202,9 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
     }
     if (!mbt::runmds(me, Db, nd, mi, tol, &X, Y, sb, err)) return false;
     const Mat R = mbt::scfit(X, Y);
-    sts[z(b)] = sb;
+    sts[zb(b)] = sb;
     for (int q = 0; q < nd; ++q) {
-      for (int i = 0; i < k; ++i) reps[z(b) + z(nb) * (z(i) + z(k) * z(q))] = R(i, q);
+      for (int i = 0; i < k; ++i) reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(q))] = R(i, q);
     }
   }
   // per stimulus: mean, covariance (divisor B - 1), the ellipsoid
@@ -212,11 +212,11 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
   // replicates inside it
   const double crit = qgamma(lev, nd / 2.0, 0.5);
   Mat mn(k, nd), se(k, nd);
-  std::vector<double> cv(z(nd) * z(nd) * z(k)), ins(z(k));
+  std::vector<double> cv(zb(nd) * zb(nd) * zb(k)), ins(zb(k));
   for (int i = 0; i < k; ++i) {
     for (int q = 0; q < nd; ++q) {
       double s = 0;
-      for (int b = 0; b < nb; ++b) s += reps[z(b) + z(nb) * (z(i) + z(k) * z(q))];
+      for (int b = 0; b < nb; ++b) s += reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(q))];
       mn(i, q) = s / nb;
     }
     Mat S(nd, nd);
@@ -224,19 +224,19 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
       for (int r = 0; r <= q; ++r) {
         double s = 0;
         for (int b = 0; b < nb; ++b) {
-          s += (reps[z(b) + z(nb) * (z(i) + z(k) * z(q))] - mn(i, q)) *
-               (reps[z(b) + z(nb) * (z(i) + z(k) * z(r))] - mn(i, r));
+          s += (reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(q))] - mn(i, q)) *
+               (reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(r))] - mn(i, r));
         }
         S(q, r) = S(r, q) = s / (nb - 1);
       }
       se(i, q) = std::sqrt(S(q, q));
     }
     for (int q = 0; q < nd; ++q) {
-      for (int r = 0; r < nd; ++r) cv[z(q) + z(nd) * (z(r) + z(nd) * z(i))] = S(q, r);
+      for (int r = 0; r < nd; ++r) cv[zb(q) + zb(nd) * (zb(r) + zb(nd) * zb(i))] = S(q, r);
     }
     Mat Si;
     if (!inv(S, Si) || !(det(S) > 0)) {
-      ins[z(i)] = mbt::NaN;
+      ins[zb(i)] = mbt::NaN;
       continue;
     }
     int c = 0;
@@ -244,13 +244,13 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
       double m2 = 0;
       for (int q = 0; q < nd; ++q) {
         for (int r = 0; r < nd; ++r) {
-          m2 += (reps[z(b) + z(nb) * (z(i) + z(k) * z(q))] - X(i, q)) * Si(q, r) *
-                (reps[z(b) + z(nb) * (z(i) + z(k) * z(r))] - X(i, r));
+          m2 += (reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(q))] - X(i, q)) * Si(q, r) *
+                (reps[zb(b) + zb(nb) * (zb(i) + zb(k) * zb(r))] - X(i, r));
         }
       }
       c += m2 <= crit;
     }
-    ins[z(i)] = static_cast<double>(c) / nb;
+    ins[zb(i)] = static_cast<double>(c) / nb;
   }
   out.add("est", mnode(X));
   out.add("reps", anode(reps, nb, k, nd));
@@ -291,7 +291,7 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
     for (int k = 0; k < K; ++k) {
       Mat m(r, c);
       for (int j = 0; j < c; ++j) {
-        for (int i = 0; i < r; ++i) m(i, j) = xl->d[z(i) + z(r) * (z(j) + z(c) * z(k))];
+        for (int i = 0; i < r; ++i) m(i, j) = xl->d[zb(i) + zb(r) * (zb(j) + zb(c) * zb(k))];
       }
       X.push_back(m);
     }
@@ -318,18 +318,18 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
       for (int i = 0; i < n; ++i) x(i, k) -= s;
     }
   }
-  std::vector<double> nr(z(K));
+  std::vector<double> nr(zb(K));
   double ta = 0;
   for (int k = 0; k < K; ++k) {
-    for (double e : X[z(k)].v) nr[z(k)] += e * e;
-    if (!(nr[z(k)] > 0)) {
+    for (double e : X[zb(k)].v) nr[zb(k)] += e * e;
+    if (!(nr[zb(k)] > 0)) {
       err = msg("configuration %d has all its points at one place.", k + 1);
       return false;
     }
-    ta += nr[z(k)];
+    ta += nr[zb(k)];
   }
-  std::vector<Mat> T(z(K), eye(m)), F(X);
-  std::vector<double> s(z(K), 1.0);
+  std::vector<Mat> T(zb(K), eye(m)), F(X);
+  std::vector<double> s(zb(K), 1.0);
   auto loss = [&]() {
     // GPA (21.1) = sum_{k<l} ||F_k - F_l||^2 = K sum_k ||F_k - Z||^2
     Mat Zc(n, m);
@@ -355,26 +355,26 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
       Mat Y(n, m);
       for (int l = 0; l < K; ++l) {
         if (l == k) continue;
-        for (std::size_t e = 0; e < Y.v.size(); ++e) Y.v[e] += F[z(l)].v[e] / (K - 1);
+        for (std::size_t e = 0; e < Y.v.size(); ++e) Y.v[e] += F[zb(l)].v[e] / (K - 1);
       }
       Mat U, W;
       std::vector<double> ph;
-      svd(tmul(X[z(k)], Y), U, ph, W);
-      T[z(k)] = mult(U, W);
-      F[z(k)] = mul(X[z(k)], T[z(k)]);
-      for (double &e : F[z(k)].v) e *= s[z(k)];
+      svd(tmul(X[zb(k)], Y), U, ph, W);
+      T[zb(k)] = mult(U, W);
+      F[zb(k)] = mul(X[zb(k)], T[zb(k)]);
+      for (double &e : F[zb(k)].v) e *= s[zb(k)];
     }
     if (sc) {
       // s_k = sqrt(sum_l a_l / a_k) q_k, q the leading eigenvector of
       // r_kl = tr (X_k T_k)'(X_l T_l) / sqrt(a_k a_l), a_k = ||X_k||^2
       Mat R(K, K);
-      std::vector<Mat> XT(z(K));
-      for (int k = 0; k < K; ++k) XT[z(k)] = mul(X[z(k)], T[z(k)]);
+      std::vector<Mat> XT(zb(K));
+      for (int k = 0; k < K; ++k) XT[zb(k)] = mul(X[zb(k)], T[zb(k)]);
       for (int k = 0; k < K; ++k) {
         for (int l = 0; l < K; ++l) {
           double t = 0;
-          for (std::size_t e = 0; e < XT[z(k)].v.size(); ++e) t += XT[z(k)].v[e] * XT[z(l)].v[e];
-          R(k, l) = t / std::sqrt(nr[z(k)] * nr[z(l)]);
+          for (std::size_t e = 0; e < XT[zb(k)].v.size(); ++e) t += XT[zb(k)].v[e] * XT[zb(l)].v[e];
+          R(k, l) = t / std::sqrt(nr[zb(k)] * nr[zb(l)]);
         }
       }
       std::vector<double> ev;
@@ -384,9 +384,9 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
       for (int k = 0; k < K; ++k) sg += q(k, 0);
       sg = sg < 0 ? -1.0 : 1.0;
       for (int k = 0; k < K; ++k) {
-        s[z(k)] = std::sqrt(ta / nr[z(k)]) * sg * q(k, 0);
-        F[z(k)] = XT[z(k)];
-        for (double &e : F[z(k)].v) e *= s[z(k)];
+        s[zb(k)] = std::sqrt(ta / nr[zb(k)]) * sg * q(k, 0);
+        F[zb(k)] = XT[zb(k)];
+        for (double &e : F[zb(k)].v) e *= s[zb(k)];
       }
     }
     const double nw = loss();
@@ -402,11 +402,11 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
   for (const Mat &f : F) {
     for (std::size_t e = 0; e < Zc.v.size(); ++e) Zc.v[e] += f.v[e] / K;
   }
-  std::vector<double> fv, tv, rk(z(K));
+  std::vector<double> fv, tv, rk(zb(K));
   for (int k = 0; k < K; ++k) {
-    fv.insert(fv.end(), F[z(k)].v.begin(), F[z(k)].v.end());
-    tv.insert(tv.end(), T[z(k)].v.begin(), T[z(k)].v.end());
-    for (std::size_t e = 0; e < Zc.v.size(); ++e) rk[z(k)] += (F[z(k)].v[e] - Zc.v[e]) * (F[z(k)].v[e] - Zc.v[e]);
+    fv.insert(fv.end(), F[zb(k)].v.begin(), F[zb(k)].v.end());
+    tv.insert(tv.end(), T[zb(k)].v.begin(), T[zb(k)].v.end());
+    for (std::size_t e = 0; e < Zc.v.size(); ++e) rk[zb(k)] += (F[zb(k)].v[e] - Zc.v[e]) * (F[zb(k)].v[e] - Zc.v[e]);
   }
   out.add("fitted", anode(fv, n, m, K));
   out.add("centroid", mnode(Zc));

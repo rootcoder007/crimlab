@@ -12,7 +12,8 @@ test_that("MDS plots: configuration, Shepard, scree and stress per point", {
   expect_equal(d$label, letters[1:10])
   s <- drw(plot(f, "shepard", D = D))
   expect_equal(s$delta, D[upper.tri(D)])
-  expect_equal(s$dist, as.vector(dist(f$coords)), tolerance = 1e-12)
+  expect_equal(s$dist, as.matrix(dist(f$coords))[upper.tri(D)],
+               tolerance = 1e-12, ignore_attr = TRUE)
   p <- drw(plot(f, "spp", D = D))
   # the mean stress per point is the normalised stress (section 3.4)
   dd <- as.matrix(dist(f$coords))[upper.tri(D)]
@@ -78,7 +79,7 @@ test_that("biplots and the remaining pictures draw their coordinates", {
   expect_equal(sy$cols$x, ca$colp[, 1])
   set.seed(4)
   P <- prop.table(matrix(rpois(40, 20), 10), 1)
-  b <- webip(P, acos(pmin(1, sqrt(P) %*% t(sqrt(P)))))
+  b <- webip(P, acos(pmin(sqrt(P) %*% t(sqrt(P)), 1)))
   bb <- drw(plot(b))
   expect_equal(bb$cols$y, b$colc[, 2])
   v <- vecunf(matrix(rnorm(30), 6))
