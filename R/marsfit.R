@@ -55,12 +55,12 @@
 #' @param x The predictors: a numeric matrix or data frame, no missing
 #'   values. For `print()`, a `marsfit` object.
 #' @inheritParams adlas
-#' @param degree The most factors in a term (1: additive).
+#' @param degree The most factors in a term (1, the default: additive).
 #' @param nk `NULL` (\eqn{\min(200, \max(20, 2p)) + 1}{min(200, max(20, 2
 #'   p)) + 1}, as 'earth'), or the most terms of the forward pass, from 3.
-#' @param nknot The most knots tried per variable and parent.
+#' @param nknot The most knots tried per variable and parent. Default 50.
 #' @param thresh The forward pass stops when the best fall in RSS is
-#'   below `thresh` times the RSS: from 0 to 1.
+#'   below `thresh` times the RSS: from 0 to 1. Default 0.001.
 #' @param penalty `NULL`, or \eqn{d} of the GCV, from 0.
 #' @param newx `NULL`, or rows at which to predict.
 #' @param object A `marsfit` object.

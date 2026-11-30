@@ -230,7 +230,7 @@
 #' @inheritParams qntreg
 #' @param grp The group of each row: labels, at least two groups, one of
 #'   them with two rows or more.
-#' @param nq The number of quadrature nodes, 1 (Laplace) to 100.
+#' @param nq The number of quadrature nodes, 1 (Laplace) to 100. Default 12.
 #' @param at `NULL`, or a data frame of covariate profiles, one per row,
 #'   with a column for every covariate, for predicted probabilities.
 #' @return An object of class `mlvlgt`, a list: `coef`, a data frame

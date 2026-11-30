@@ -74,10 +74,11 @@
 #'   neighbours), an [spwt()] list or an spdep `listw` object.
 #' @param e `NULL` or the exposures: positive numbers, one per area.
 #' @param nsamp,burn,thin Draws kept, sweeps discarded first, and the
-#'   thinning.
-#' @param seed The seed of the chain.
-#' @param a0,b0 The shape and rate of the gamma priors of the precisions.
-#' @param level The level of the posterior intervals.
+#'   thinning: 2000, 1000 and 1 by default.
+#' @param seed The seed of the chain. Default 42.
+#' @param a0,b0 The shape and rate of the gamma priors of the precisions:
+#'   1 and 0.01 by default.
+#' @param level The level of the posterior intervals. Default 0.95.
 #' @return A list of class `plncar`: `coef` (a data frame: `term`, `mean`,
 #'   `sd`, `lo`, `hi`, and `rr = exp(mean)`), `rr` (the area relative
 #'   risks: `mean`, `sd`, `lo`, `hi`), `tau` (the two precisions), `draws`

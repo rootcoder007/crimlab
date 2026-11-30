@@ -107,9 +107,10 @@
 #' diag(K(r_i / h))} and \eqn{\hat e_i}{e_i} the residuals, the `"hc1"`
 #' variance is \eqn{c\, [(X^\top W X)^{-1} X^\top W
 #' \mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{c
-#' [(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = G / (G -
-#' 1)} under `ssc = "G"` (\eqn{G} the rows of positive weight) and 1
-#' under `"none"`; no further \eqn{m / (m - k)} factor is applied.
+#' [(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = \frac{G}{G -
+#' 1} \frac{m - 1}{m - k} = \frac{m}{m - k}}{c = (G / (G - 1)) (m - 1) /
+#' (m - k) = m / (m - k)} under `ssc = "G"` (\eqn{G = m}, the rows of
+#' positive weight) and 1 under `"none"`.
 #' Algorithm: weighted least squares in closed form; the IK
 #' bandwidth is the closed-form sequence of steps above, nothing is
 #' iterated.
@@ -120,15 +121,16 @@
 #' @inheritParams rddens
 #' @inheritParams dosebin
 #' @param run The name of the running-variable column.
-#' @param cut The cutoff (treated from `cut` on).
+#' @param cut The cutoff (treated from `cut` on). Default 0.
 #' @param trt `NULL` (sharp) or the name of the treatment column (fuzzy).
-#' @param bw `"ik"` or `"user"`.
+#' @param bw `"ik"` (the default) or `"user"`.
 #' @param h The bandwidth, for `bw = "user"`.
-#' @param kern `"tri"`, `"uni"` or `"epa"`.
-#' @param ci `"robust"` or `"conventional"`: the interval named first.
-#' @param se `"hc1"` or `"cluster"`.
+#' @param kern `"tri"` (the default), `"uni"` or `"epa"`.
+#' @param ci `"robust"` (the default) or `"conventional"`: the interval
+#'   named first.
+#' @param se `"hc1"` (the default) or `"cluster"`.
 #' @param clus The name of the cluster column, for `se = "cluster"`.
-#' @param ssc `"G"` or `"none"`.
+#' @param ssc `"G"` (the default) or `"none"`.
 #' @param plac `NULL` or false cutoffs, none equal to `cut`.
 #' @param x An object of class `rdloc`.
 #' @param object An object of class `rdloc`.
@@ -303,7 +305,7 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #' condition of that design.
 #'
 #' @param r The running variable (numbers).
-#' @param cut The cutoff.
+#' @param cut The cutoff. Default 0.
 #' @param b `NULL` (the rule above) or the binsize.
 #' @param h `NULL` (the rule above) or the bandwidth.
 #' @param x An object of class `rddens`.

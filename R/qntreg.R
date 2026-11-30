@@ -222,16 +222,16 @@
 #'   are, factors and text as indicators of each level but the first) or a
 #'   numeric matrix, one row per outcome; an intercept is added.
 #' @param tau The quantiles: distinct numbers strictly between 0 and 1
-#'   (reported in increasing order).
-#' @param se `"boot"`, `"iid"` or `"nid"`: how the standard errors are
-#'   found.
-#' @param nboot The bootstrap samples, for `se = "boot"`.
+#'   (reported in increasing order). Default `c(0.25, 0.5, 0.75)`.
+#' @param se `"boot"` (the default), `"iid"` or `"nid"`: how the standard
+#'   errors are found.
+#' @param nboot The bootstrap samples, for `se = "boot"`. Default 200.
 #' @param clus `NULL`, or the cluster of each row, for the cluster
 #'   bootstrap (`se = "boot"` only).
 #' @param w `NULL` or a case weight from 0 for each row.
 #' @param seed The seed of the bootstrap, a whole number from 0 below
 #'   \eqn{2^{53}}{2^53}; `NULL` draws one from R's generator.
-#' @param level The confidence level of each interval.
+#' @param level The confidence level of each interval. Default 0.95.
 #' @return An object of class `qntreg`, a list: `coef`, one row per `tau`
 #'   and term (`tau`, `term`, `est`, `se`, `z`, `p`, `lo`, `hi`); `fit`,
 #'   one row per `tau` (`tau`, `obj`, `obj0`, `r1`, `iter` the simplex
@@ -257,15 +257,17 @@
 #'   Hall, P. and Sheather, S. J. (1988). On the distribution of a
 #'   studentized quantile. *Journal of the Royal Statistical Society
 #'   Series B*, 50(3), 381-391. (The bandwidth.)
+#'   \doi{10.1111/j.2517-6161.1988.tb01735.x}
 #'
 #'   Hendricks, W. and Koenker, R. (1992). Hierarchical spline models for
 #'   conditional quantiles and the demand for electricity. *Journal of the
 #'   American Statistical Association*, 87(417), 58-68. (The densities of
-#'   `"nid"`.)
+#'   `"nid"`.) \doi{10.1080/01621459.1992.10475175}
 #'
 #'   Siddiqui, M. M. (1960). Distribution of quantiles in samples from a
 #'   bivariate population. *Journal of Research of the National Bureau of
 #'   Standards*, 64B(3), 145-150. (The sparsity estimate.)
+#'   \doi{10.6028/jres.064b.017}
 #'
 #'   Koenker, R. and Machado, J. A. F. (1999). Goodness of fit and related
 #'   inference processes for quantile regression. *Journal of the American
