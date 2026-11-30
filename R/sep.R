@@ -29,9 +29,10 @@
 #'
 #' @param x The counts: numbers from 0, `NA` for a missing count.
 #' @param freq The counts per year: one whole number from 1 (52 for weeks).
-#' @param b The number of past years: one whole number from 0.
+#'   Default 52.
+#' @param b The number of past years: one whole number from 0 (default 0).
 #' @param w The half-width of the window: one whole number from 0 (default 6).
-#' @param acty `TRUE` to use the `w` counts just before `t`.
+#' @param acty `TRUE` to use the `w` counts just before `t` (default `TRUE`).
 #' @param alpha The level: one number strictly between 0 and 1 (default 0.05).
 #' @param at `NULL` for every time from `b freq + w + 1` on, or the times
 #'   to evaluate (from 1).
@@ -131,7 +132,7 @@ bufexp <- function(x, y = NULL, src, r, w = NULL, lonlat = FALSE) {
 #'
 #' @inheritParams bufexp
 #' @param h The bandwidth: one positive number.
-#' @param kern `"gaussian"` or `"quartic"`.
+#' @param kern `"gaussian"` or `"quartic"` (default `"gaussian"`).
 #' @return A numeric vector, one value per receptor.
 #' @references Bailey, T. C. and Gatrell, A. C. (1995). *Interactive Spatial
 #'   Data Analysis*. Longman, Harlow.
@@ -260,7 +261,7 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #' @param x `NULL`, or the covariates: a numeric matrix (or vector) with one
 #'   row per count. An intercept is added, so a column that does not vary
 #'   is refused.
-#' @param family `"poisson"`, `"negbin"` or `"zip"`.
+#' @param family `"poisson"`, `"negbin"` or `"zip"` (default `"poisson"`).
 #' @param z For `"zip"`: `NULL`, or the covariates of the zero part, as `x`.
 #' @param tol The convergence tolerance of `theta` and of the zero-inflated
 #'   log-likelihood: one number strictly between 0 and 1 (default 1e-12).
@@ -617,8 +618,8 @@ summary.sfcure <- function(object, ...) {
 #' @param x `NULL`, or covariates: a numeric matrix (or vector) with one
 #'   row per area. An intercept is added, so a column that does not vary
 #'   is refused.
-#' @param method `"moran"`, `"aic"`, `"press"` or `"r2"`.
-#' @param cand `"positive"`, `"negative"` or `"all"`.
+#' @param method `"moran"`, `"aic"`, `"press"` or `"r2"` (default `"moran"`).
+#' @param cand `"positive"`, `"negative"` or `"all"` (default `"positive"`).
 #' @param tol The stopping tolerance: one positive number (default 0.1).
 #' @param maxv `NULL`, or the largest number of vectors.
 #' @return A list of class `evfilt`: `sel` (the selected eigenvectors in

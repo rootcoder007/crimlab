@@ -439,13 +439,13 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'   the configuration is restricted to \eqn{X = E C} (confirmatory MDS).
 #' @param nstart The number of starts; the lowest stress is kept (default 1).
 #' @param p The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (2 is
-#'   Euclidean, 1 city block, `Inf` the dominance metric).
+#'   Euclidean, 1 city block, `Inf` the dominance metric). Default 2.
 #' @param smooth The number \eqn{R} of distance-smoothing stages run
 #'   before the fit (Groenen, Heiser and Meulman 1999); 0 (the default)
 #'   for none, 20 as in their experiments.
 #' @param seed The seed of the random starts (as [set.seed()] takes it);
 #'   with `nstart = 1`, `p = 2` and no `cons` the start is the normal one
-#'   from seed 42 as before.
+#'   from seed 42 as before (default 42).
 #' @details
 #' \strong{Options.} With `cons`, `p` other than 2 or `nstart` above 1 the
 #' fit is the majorisation of De Leeuw and Heiser (1980) and Groenen,
@@ -577,7 +577,7 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' @param eps0 `NULL` or the first smoothing value \eqn{\varepsilon_0}{e0}
 #'   (with `smooth`).
 #' @param upd `"exact"`, `"bound"` (their eq. 22) or `"auto"` (eq. 22 when
-#'   \eqn{n > 50}{n > 50}).
+#'   \eqn{n > 50}{n > 50}). Default `"exact"`.
 #' @param relax `TRUE` to try the relaxed update \eqn{2X^+ - Y}{2 X+ - Y}
 #'   (default `FALSE`).
 #' @return A list of class `smacf`: `coords`, `stress` (raw stress), `iter`
@@ -936,6 +936,7 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #'   `"interval"` (d-hats \eqn{\hat d_{ij} = b(\delta_{ij} + t)}{dhat_ij =
 #'   b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated) or `"ordinal"`
 #'   (d-hats non-negative and non-decreasing in \eqn{\delta}{delta}).
+#'   Default `"ratio"`.
 #' @param pen `NULL`, or `c(lambda, omega)` for the PREFSCAL penalty of
 #'   Busing, Groenen and Heiser (2005) with `type = "interval"` or
 #'   `"ordinal"`;
@@ -944,7 +945,7 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #'   fixed: external unfolding, only the respondents are placed.
 #' @param cond `"matrix"` (one transformation for all cells) or `"row"`
 #'   (one per respondent, with `type = "ordinal"`; the penalty is then
-#'   eq. 15.6).
+#'   eq. 15.6). Default `"matrix"`.
 #' @section Options:
 #' With `type = "interval"` or `"ordinal"`, `pen`, `xs` or `cond` the fit is a
 #' block relaxation over the observed cells \eqn{(i, j)}. The configuration
@@ -1747,6 +1748,7 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #'   ideal points.
 #' @param conv `"cor"` (1 minus the smallest correlation of old and new
 #'   values, column by column) or `"abs"` (the largest absolute change).
+#'   Default `"cor"`.
 #' @return A list of class `irtem`: `ideal`, `disc`, `diff` (the
 #'   intercepts), `loglik`, `iter` and `conv`.
 #' @references Imai, K., Lo, J. and Olmsted, J. (2016). Fast estimation
@@ -1847,7 +1849,7 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' identically distributed.
 #'
 #' @param Z A respondent-by-stimulus (or issue) matrix, `NA` for missing.
-#' @param method `"am"`, `"blackbox"` or `"blackbox_t"`.
+#' @param method `"am"`, `"blackbox"` or `"blackbox_t"` (default `"am"`).
 #' @param nboot The replicates; `nboot` times the positions (rows and
 #'   columns of `Z`) must be at most 67108864 (2^26). Default 200.
 #' @param align `TRUE` (the default) to align each replicate as above;

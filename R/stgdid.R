@@ -133,11 +133,12 @@
 #'   within units; `NA`, 0 or `Inf` for never), or `NULL` with `trt`.
 #' @param trt The treatment of each row, 0 or 1, or `NULL` with `first`.
 #'   For `mthd = "csa"` and `"wool"` it must stay on once on.
-#' @param mthd `"csa"`, `"wool"` or `"dcdh"`.
-#' @param ctrl `"notyet"` or `"never"`: the comparison units of `"csa"`.
+#' @param mthd `"csa"`, `"wool"` or `"dcdh"` (default `"csa"`).
+#' @param ctrl `"notyet"` or `"never"`: the comparison units of `"csa"`
+#'   (default `"notyet"`).
 #' @param adj `NULL` or covariates for `"csa"`: a data frame or list of
 #'   columns, a numeric matrix or one vector, one value per row.
-#' @param est With `adj`: `"dr"`, `"ipw"` or `"reg"`.
+#' @param est With `adj`: `"dr"`, `"ipw"` or `"reg"` (default `"dr"`).
 #' @param clus `NULL` (resample units) or the cluster of each row, constant
 #'   within units.
 #' @param reps The bootstrap samples: a whole number from 0 (no standard

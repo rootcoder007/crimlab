@@ -79,7 +79,7 @@
 #' @param by `NULL`, or a group for each row of `x` (labels, no missing
 #'   values; `by = y` for the importance within each outcome class).
 #' @param ratio `FALSE` for the increase of the loss, the loss after
-#'   shuffling less the loss before; `TRUE` for their ratio.
+#'   shuffling less the loss before; `TRUE` for their ratio (default `FALSE`).
 #' @param seed The seed of the shuffles: one number, at least 0 (default 1).
 #' @param lctl The settings of the learners named in `f`: a list named by
 #'   arguments of [suplrn()] (`fam`, `nfold`, `fold`, `disc`, `alpha`,
@@ -418,7 +418,7 @@ print.xpcp <- function(x, ...) {
 #'
 #' @inheritParams xppdp
 #' @param nbin The intervals asked for: one whole number from 1 to
-#'   67108864.
+#'   67108864 (default 10).
 #' @return An object of class `xpale`, a list: `ale`, a data frame with
 #'   the edges (`z`) and the centred accumulated effect there (`ale`);
 #'   `bins`, a data frame with one row per interval (`lo`, `hi` its edges,
