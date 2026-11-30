@@ -969,7 +969,7 @@ const Fn table[] = {
     {"marsfit", "x y degree=1 nk=21 nknot=50 thresh=0.001 penalty? newx?", k_marsfit},
     {"gastep", "nv pop? fit? gen=0 seed=1 type=binary lo? hi? popsize=50 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1", k_gastep},
     {"gasel", "x y lrn=ols fold=5 popsize=50 maxgen=100 stall=20 pc=0.8 pm? elite=2 tour=3 xover=uniform sigma=0.1 type=binary seed=1", k_gasel},
-    {"erlcyc", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 rules? lag=emw mx=grid pat? cyc=24 ph=0 nrec=288 nint=48", k_erlcyc},
+    {"erlcyc", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 rules? lag=emw mx=grid pat? cyc=24 ph=0 nrec=288 nint=48 eval=exact svc? patd? rel=exh room? tau=0 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_erlcyc},
     {"erlinf", "lam? interp=step lbar? ra? mu cyc=24 ph=0 n=288", k_erlinf},
     {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
     {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol=0", k_erlisa},
@@ -985,6 +985,9 @@ const Fn table[] = {
     // the fits of gform() and ebwt() (gfk.h)
     {"rsgf", "y d x nm? est fam int reps seed", k_rsgf},
     {"rseb", "x nm? mom d q y? tol maxit", k_rseb},
+    {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol? eval=exact svc? patd? rel=exh room? tau=0 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_erlisa},
+    {"qdes", "lam? interp=step lbar? ra? mu s svc? pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42 trace=FALSE", k_qdes},
+    {"qdesv", "lam? interp=step lbar? ra? mu s cv2=0,0.5,1,2,4 law=gamma pat? patd? rel=exh room? tau=0 cyc=24 ph=0 plen=1 nrec=288 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_qdesv},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
