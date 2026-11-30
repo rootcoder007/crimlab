@@ -859,6 +859,7 @@ const Fn table[] = {
     {"fpdens", "y ngrid=64 nstep=200", k_fpdens},
     {"lvfit", "y year?", k_lvfit},
     {"spcorr", "x y v breaks? nb=10 stat=moran wt=binary dmin=0 cum=FALSE nsim=99 seed=42 level=0.95", k_spcorr},
+    {"kdsurf2", "x y x2 y2 w? w2? h? win? nx=100 ny? op=ratio rel=FALSE edge=none", k_kdsurf2},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

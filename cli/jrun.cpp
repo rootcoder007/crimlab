@@ -2468,6 +2468,7 @@ const Ent ents[] = {
     {"fpdens", "y ngrid? nstep?", fpdens},
     {"lvfit", "y year?", lvfit},
     {"spcorr", "x y v breaks? nb? stat? wt? dmin? cum? nsim? seed? level?", spcorr},
+    {"kdsurf2", "x y x2 y2 w? w2? h? win? nx? ny? op? rel? edge?", kdsurf2},
     {"mtrbnd", "y z ylo? yhi? assume? w?", mtrbnd},
     {"yoywr", "x file format? digits? na? meta? comment? pretty? align?", yoywr},
     {"yoymd", "x file? digits? align? meta?", yoymd},

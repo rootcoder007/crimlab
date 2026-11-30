@@ -10,3 +10,10 @@ ok("spcorr", x = sp4p[, 1], y = sp4p[, 2], v = sp4v - min(sp4v),
 ok("spcorr", x = sp4p[, 1], y = sp4p[, 2], v = sp4v, nb = 3, stat = "geary",
    wt = "inverse", dmin = 0.05, cum = TRUE, nsim = 0)
 bad("spcorr", x = sp4p[, 1], y = sp4p[, 2], v = rep(1, 20))
+ok("kdsurf2", x = sp4p[1:10, 1], y = sp4p[1:10, 2], x2 = sp4p[, 1],
+   y2 = sp4p[, 2], h = 0.2, nx = 4, op = "logratio", rel = TRUE)
+ok("kdsurf2", x = sp4p[1:10, 1], y = sp4p[1:10, 2], x2 = sp4p[, 1],
+   y2 = sp4p[, 2], nx = 3, ny = 4, op = "diff", win = c(0, 1, 0, 1),
+   edge = "uniform")
+bad("kdsurf2", x = sp4p[, 1], y = sp4p[, 2], x2 = sp4p[, 1], y2 = sp4p[, 2],
+    edge = "uniform")

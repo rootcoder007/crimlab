@@ -48,3 +48,32 @@ def spcorr(x: Any, y: Any, v: Any, breaks: Any = None, nb: Any = 10, stat: Any =
     """
     return jcall("spcorr", x=x, y=y, v=v, breaks=breaks, nb=nb, stat=stat, wt=wt, dmin=dmin,
                  cum=cum, nsim=nsim, seed=seed, level=level)
+
+
+def kdsurf2(x: Any, y: Any, x2: Any, y2: Any, w: Any = None, w2: Any = None, h: Any = None,
+            win: Any = None, nx: Any = 100, ny: Any = None, op: Any = "ratio", rel: Any = False,
+            edge: Any = "none") -> Any:
+    r"""Dual kernel density: ratio, log ratio, difference or sum of two surfaces.
+
+    The arguments and the result are those of R's ``kdsurf2()``: see its help
+    page (``ny=None`` means ``ny = nx``).
+
+    Notes
+    -----
+    Both surfaces use the product normal kernel of ``kdsurf()`` with one
+    bandwidth on one grid,
+    :math:`\hat\lambda_1(u) = \sum_j w_j \phi_{h_x}(u_x - p_{jx})\phi_{h_y}(u_y - p_{jy})`
+    and likewise :math:`\hat\lambda_2`; with ``rel`` each is divided by its
+    total weight. ``z`` is :math:`a/b`, :math:`\log(a/b)`, :math:`a-b` or
+    :math:`a+b` (NaN where a ratio's denominator is 0). Reference: Levine
+    (2015), CrimeStat IV, ch. 10, pp. 10.22-10.33; Kelsall and Diggle (1995).
+
+    Examples
+    --------
+    >>> r = kdsurf2(x=[0, 1, 0.5], y=[0, 1, 0.2], x2=[0.2, 0.8, 0.4, 0.6], y2=[0.1, 0.9, 0.5, 0.3],
+    ...             h=0.5, nx=3)
+    >>> list(r)
+    ['x', 'y', 'z', 'z1', 'z2', 'h', 'op', 'rel']
+    """
+    return jcall("kdsurf2", x=x, y=y, x2=x2, y2=y2, w=w, w2=w2, h=h, win=win, nx=nx, ny=ny, op=op,
+                 rel=rel, edge=edge)
