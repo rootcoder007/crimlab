@@ -303,7 +303,7 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #' grid from 0 truncate the density.
 #'
 #' @inheritParams ousim
-#' @param ngrid The grid points, at most 67108864 (2^26).
+#' @param ngrid The grid points, at most 67108864 (2^26). Default 64.
 #' @param nstep The steps (default 200).
 #' @return A list of class `fpdens`: `theta`, `mu`, `sigma`, `grid`,
 #'   `density`, `peak` (the grid point of the highest density) and

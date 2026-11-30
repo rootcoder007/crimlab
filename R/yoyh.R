@@ -154,7 +154,7 @@ yoypdf <- function(x, file, title = "Year-over-year change", sub = "",
 #' @inheritParams yoylbl
 #' @inheritParams yoyhtml
 #' @param format `"auto"` (from the extension), or one of `"html"`, `"pdf"`,
-#'   `"csv"`, `"tsv"`, `"json"`, `"markdown"`.
+#'   `"csv"`, `"tsv"`, `"json"`, `"markdown"` (default `"auto"`).
 #' @param ... The arguments of the chosen writer.
 #' @return What the chosen writer returns for a `file`: the path written
 #'   (one string, with its suffix), invisibly. The extension is read

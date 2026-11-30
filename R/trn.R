@@ -76,7 +76,7 @@
 #' @param seas `NULL` or the season of each count (month, day of week):
 #'   labels, two or more.
 #' @param alt The alternative of the Mann-Kendall test: `"both"`, `"up"`
-#'   or `"down"`.
+#'   or `"down"` (default `"both"`).
 #' @inheritParams kmrec
 #' @return An object of class `trndrr`, a list: `rr`, the rate ratio row
 #'   (`rr`, `lo`, `hi`, `p`, the log slope `b` and its `se`, the dispersion
@@ -262,7 +262,7 @@ print.stpcp <- function(x, ...) {
 #'   (default 1.04).
 #' @param h The decision limit: one positive number (default 2.26).
 #' @param trans The standardisation: `"std"`, `"rossi"`, `"anscombe"` or
-#'   `"none"`.
+#'   `"none"` (default `"std"`).
 #' @param reset `TRUE` to start again after each alarm (default `FALSE`).
 #' @return A data frame, one row per period watched: `i`, its position;
 #'   `y`; `expd`; `z`; the sum `s`; and `alarm`.

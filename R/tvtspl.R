@@ -49,7 +49,7 @@
 #' @param strata `NULL`, or one value per row (factor, text or numbers):
 #'   each stratum is split in the shares `frac`. No missing values.
 #' @param seed The seed of the draws: one whole number from 0 to
-#'   2147483647.
+#'   2147483647 (default 1).
 #' @param x A `tvtspl` object (for `print()`).
 #' @inheritParams adlas
 #' @return An object of class `tvtspl`, a list: `set`, a factor with
