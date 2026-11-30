@@ -240,18 +240,26 @@ inline int srch(double lam, double mu, double th, double tgt, int smax) {
   return -1;
 }
 
-// The M_t/M/s_t (+M) queue over one cycle in its periodic regime. Staffing
-// s[i] on the i-th of s.size() equal cells of the cycle. Kolmogorov forward
-// equations on states 0..N (no arrival at N), classical fourth-order
-// Runge-Kutta between breakpoints (cell, record and rate-cell bounds), each
-// gap split into equal sub-steps h with h (max lam + max s mu + N th) <= 1
-// (h times the Gershgorin bound of the generator's spectrum at most 2).
-// From an empty system, cycle after cycle until the state at the start of a
-// cycle moves by less than 1e-10 in every state (at most 200 cycles); the
-// last cycle is the one recorded. Record at t_j = j T / nrec, j < nrec, with
-// the staffing of the cell that starts there.
+// The M_t/M/s_t (+M) queue over one cycle in its periodic regime: the one
+// engine of erlcyc(), erlinf(), erlisa(), erlrel() and, through op::erlrk
+// (cli/jops.inc), of erlstf(tv = TRUE), erlcmp() and erltr(); .erlrk() is
+// its R mirror. Staffing s[i] on the i-th of s.size() equal cells of the
+// cycle r.T. Kolmogorov forward equations on states 0..N (no arrival at
+// N; each waiting customer abandons at rate th), classical fourth-order
+// Runge-Kutta between breakpoints (cell bounds, the record points t_j = j
+// T / nrec and the bounds of the rate's cells), each gap split into m
+// equal sub-steps: m = sub when sub > 0, else the least m with h times
+// twice (max lam + max s mu + N th) at most 1 (h times the Gershgorin
+// bound of the generator's spectrum at most 1). From p0 (empty: an empty
+// system) the cycle is run cycles - 1 times, or with cycles <= 0 until
+// the state at its start moves by less than 1e-10 in every state (at most
+// 200 cycles); one more cycle is then run and recorded: at t_j with the
+// staffing of the cell that starts there (pd = P(N >= s), lq, en, lam,
+// with keep the law) and at the end of each cell with its staffing (pde,
+// lqe). ptop is the largest P(N = N) seen, cyc the cycles run before the
+// recorded one (-1: stopped by the host), chg the last change.
 struct Ev {
-  std::vector<double> pd, lq, en, lam;
+  std::vector<double> pd, lq, en, lam, pde, lqe;
   std::vector<std::vector<double>> dist;  // with keep: p(t_j)
   double ptop = 0, chg = 0;
   int cyc = 0, N = 0;
@@ -260,7 +268,8 @@ inline int topn(const Rate &r, double mu, int smax) {
   const double a = r.top() / mu;
   return static_cast<int>(std::ceil(smax + a + 10 * std::sqrt(a + 1) + 20));
 }
-inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, int nrec, int N, bool keep) {
+inline Ev fwd(const Rate &r, double mu, double th, const std::vector<double> &s, int nrec, int N,
+              const std::vector<double> &p0, int cycles, int sub, bool keep) {
   Ev o;
   o.N = N;
   const double T = r.T;
@@ -278,18 +287,22 @@ inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, i
     if (b.empty() || x - b.back() > 1e-9 * T) b.push_back(x);
   }
   b.back() = T;
-  int smx = 0;
-  for (int x : s) smx = std::max(smx, x);
+  double smx = 0;
+  for (double x : s) smx = std::max(smx, x);
   const double rmax = r.top() + smx * mu + N * th;
   const int K = N + 1;
   std::vector<double> p(K, 0.0), k1(K), k2(K), k3(K), k4(K), q(K);
-  p[0] = 1;
-  auto f = [&](const std::vector<double> &x, double l, int c, std::vector<double> &d) {
+  if (static_cast<int>(p0.size()) == K) {
+    p = p0;
+  } else {
+    p[0] = 1;
+  }
+  auto f = [&](const std::vector<double> &x, double l, double c, std::vector<double> &d) {
     for (int k = 0; k < K; ++k) {
-      const double out = (k < N ? l : 0) + std::min(k, c) * mu + std::max(k - c, 0) * th;
-      double v = -out * x[k];
+      const double dk = std::min(static_cast<double>(k), c) * mu + std::max(k - c, 0.0) * th;
+      double v = -((k < N ? l : 0) + dk) * x[k];
       if (k > 0) v += l * x[k - 1];
-      if (k < N) v += (std::min(k + 1, c) * mu + std::max(k + 1 - c, 0) * th) * x[k + 1];
+      if (k < N) v += (std::min(k + 1.0, c) * mu + std::max(k + 1 - c, 0.0) * th) * x[k + 1];
       d[k] = v;
     }
   };
@@ -297,25 +310,24 @@ inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, i
     int i = static_cast<int>(std::floor(t / T * n + 1e-9));
     return std::min(std::max(i, 0), n - 1);
   };
-  o.pd.assign(nrec, 0);
-  o.lq.assign(nrec, 0);
-  o.en.assign(nrec, 0);
-  o.lam.assign(nrec, 0);
-  if (keep) o.dist.assign(nrec, std::vector<double>());
-  for (int cy = 1; cy <= 200; ++cy) {
-    const std::vector<double> p0 = p;
+  auto at = [&](double c, double &pdv, double &lqv, double &env) {
+    pdv = lqv = env = 0;
+    for (int k = 0; k < K; ++k) {
+      if (k >= c) pdv += p[k];
+      lqv += std::max(k - c, 0.0) * p[k];
+      env += k * p[k];
+    }
+  };
+  const int ng = static_cast<int>(b.size()) - 1;
+  auto run = [&](bool rec) {
     int jr = 0;
-    for (std::size_t g = 0; g + 1 < b.size(); ++g) {
+    for (int g = 0; g < ng; ++g) {
       const double t0 = b[g], t1 = b[g + 1], md = 0.5 * (t0 + t1);
-      const int c = s[cellof(md, ns)];
-      if (jr < nrec && std::fabs(t0 - T * jr / nrec) <= 1e-9 * T) {
-        const int cr = s[cellof(t0, ns)];
-        double pdv = 0, lqv = 0, env = 0;
-        for (int k = 0; k < K; ++k) {
-          if (k >= cr) pdv += p[k];
-          lqv += std::max(k - cr, 0) * p[k];
-          env += k * p[k];
-        }
+      const int ci = cellof(md, ns);
+      const double c = s[ci];
+      if (rec && jr < nrec && std::fabs(t0 - T * jr / nrec) <= 1e-9 * T) {
+        double pdv, lqv, env;
+        at(s[cellof(t0, ns)], pdv, lqv, env);
         o.pd[jr] = pdv;
         o.lq[jr] = lqv;
         o.en[jr] = env;
@@ -323,15 +335,12 @@ inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, i
         if (keep) o.dist[jr] = p;
         ++jr;
       }
-      const int m = std::max(1, static_cast<int>(std::ceil((t1 - t0) * rmax)));
+      const int m = sub > 0 ? sub : std::max(1, static_cast<int>(std::ceil(2 * (t1 - t0) * rmax)));
       const double h = (t1 - t0) / m;
-      if (halt && halt(16.0 * m * K)) {
-        o.cyc = -1;
-        return o;
-      }
+      if (halt && halt(16.0 * m * K)) return false;
+      const bool cst = r.kind == 1;  // steps: constant between breakpoints
       for (int u = 0; u < m; ++u) {
         const double t = t0 + u * h;
-        const bool cst = r.kind == 1;  // steps: constant between breakpoints
         const double la = cst ? r.at(md) : r.at(t), lb = cst ? la : r.at(t + h / 2), lc = cst ? la : r.at(t + h);
         f(p, la, c, k1);
         for (int k = 0; k < K; ++k) q[k] = p[k] + h / 2 * k1[k];
@@ -343,14 +352,49 @@ inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, i
         for (int k = 0; k < K; ++k) p[k] += h / 6 * (k1[k] + 2 * k2[k] + 2 * k3[k] + k4[k]);
         o.ptop = std::max(o.ptop, p[N]);
       }
+      if (rec && (g + 1 == ng || cellof(0.5 * (b[g + 1] + b[g + 2]), ns) != ci)) {
+        double pdv, lqv, env;
+        at(c, pdv, lqv, env);
+        o.pde.push_back(pdv);
+        o.lqe.push_back(lqv);
+      }
     }
-    double d = 0;
-    for (int k = 0; k < K; ++k) d = std::max(d, std::fabs(p[k] - p0[k]));
-    o.cyc = cy;
-    o.chg = d;
-    if (d < 1e-10) break;
+    return true;
+  };
+  if (cycles <= 0) {
+    for (int cy = 1; cy <= 200; ++cy) {
+      const std::vector<double> pa = p;
+      if (!run(false)) {
+        o.cyc = -1;
+        return o;
+      }
+      double d = 0;
+      for (int k = 0; k < K; ++k) d = std::max(d, std::fabs(p[k] - pa[k]));
+      o.cyc = cy;
+      o.chg = d;
+      if (d < 1e-10) break;
+    }
+  } else {
+    for (int cy = 1; cy < cycles; ++cy) {
+      if (!run(false)) {
+        o.cyc = -1;
+        return o;
+      }
+    }
+    o.cyc = cycles - 1;
   }
+  o.pd.assign(nrec, 0);
+  o.lq.assign(nrec, 0);
+  o.en.assign(nrec, 0);
+  o.lam.assign(nrec, 0);
+  if (keep) o.dist.assign(nrec, std::vector<double>());
+  if (!run(true)) o.cyc = -1;
   return o;
+}
+// the queue from an empty system to its periodic regime, staffing in whole
+// servers (the cyclic-staffing kernels)
+inline Ev eval(const Rate &r, double mu, double th, const std::vector<int> &s, int nrec, int N, bool keep) {
+  return fwd(r, mu, th, std::vector<double>(s.begin(), s.end()), nrec, N, {}, 0, 0, keep);
 }
 
 // The paper's measures of a recorded cycle: mean and largest pD over the

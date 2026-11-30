@@ -58,6 +58,7 @@
 #include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
+#include "cyq.h"
 #include "sgnl.h"
 #include "csvrd.h"
 #include "dpnd.h"

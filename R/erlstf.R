@@ -306,7 +306,8 @@ print.erlstf <- function(x, ...) {
   out
 }
 
-#' The transient M_t/M/c_t queue, the one engine of erlstf(tv = TRUE),
+#' The transient M_t/M/c_t queue, the R form of cyq::fwd (src/cyq.h), the
+#' one engine of erlcyc() and, with steps, of erlstf(tv = TRUE),
 #' erlcmp() and erltr(): the Kolmogorov forward equations of the number
 #' in system (states 0..top, no arrivals at top) by fourth-order
 #' Runge-Kutta, nstep points a period, each split in sub steps so that h
