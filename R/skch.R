@@ -25,7 +25,15 @@
 #' \deqn{M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} +
 #'   3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},}{M3 = M3_A + M3_B + d^3 n_A
 #'   n_B (n_A - n_B) / n^2 + 3 d (n_A M2_B - n_B M2_A) / n,}
-#' and \eqn{M_4} in the same way. \code{smrystat()} reports the sample
+#' \deqn{M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B
+#'   + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4
+#'   \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.}{M4 = M4_A + M4_B + d^4 n_A
+#'   n_B (n_A^2 - n_A n_B + n_B^2) / n^3 + 6 d^2 (n_A^2 M2_B + n_B^2 M2_A)
+#'   / n^2 + 4 d (n_A M3_B - n_B M3_A) / n.}
+#' Notation: \eqn{n_A}, \eqn{n_B} the counts of the two states. Algorithm:
+#' per block two passes, then one merge, \eqn{O(\text{block})}{O(block)}
+#' work and \eqn{O(1)} memory. No assumption about the data: these are
+#' descriptions. \code{smrystat()} reports the sample
 #' variance \eqn{M_2 / (n - 1)}{M2 / (n - 1)}, the moment skewness
 #' \eqn{g_1 = (M_3/n) / (M_2/n)^{3/2}}{g1 = (M3 / n) / (M2 / n)^(3/2)} and
 #' the excess kurtosis \eqn{g_2 = (M_4/n) / (M_2/n)^2 - 3}{g2 = (M4 / n) /
@@ -139,7 +147,11 @@ print.onlsmry <- function(x, ...) {
 #' \eqn{t} uniform on \eqn{1, \dots, i}{1, ..., i} replaces slot \eqn{t}
 #' when \eqn{t \le k}{t <= k}), so after
 #' \eqn{n} items every item is in the sample with probability \eqn{k / n}
-#' (Vitter 1985). The positions are returned sorted.
+#' (Vitter 1985). The positions are returned sorted. Notation: \eqn{n}
+#' the stream's length, \eqn{k} the sample size. Algorithm: one pass,
+#' \eqn{O(n)} time and \eqn{O(k)} memory. Assumption: the stream's length
+#' is the \code{n} given (the sample is uniform among all
+#' \eqn{\binom{n}{k}}{choose(n, k)} subsets only then).
 #'
 #' The stream is sampled with the package's own generator seeded by
 #' \code{seed}, not R's, so the sample is reproducible and R's random
@@ -215,6 +227,12 @@ rsvsmp <- function(x, k, seed = 42L) {
 #' the register values. When \eqn{\hat N \le 2.5 m}{N <= 2.5 m} and
 #' \eqn{V > 0} registers are 0, linear counting \eqn{m \log(m / V)}{m
 #' log(m / V)} is used instead.
+#'
+#' Notation: \eqn{m = 2^p} registers \eqn{M_1, \dots, M_m}{M_1, ...,
+#' M_m}, \eqn{V} the registers at 0. Algorithm: one SHA-256 per value and
+#' one comparison, \eqn{O(\text{length}(x))}{O(length(x))}; the merge is
+#' the elementwise maximum. Assumption: the hash behaves as a random
+#' function on distinct texts, under which the standard error below holds.
 #'
 #' The estimate carries a relative standard error of about
 #' \code{1.04 / sqrt(2^p)}, so 0.8% at the default. It is an estimate:
