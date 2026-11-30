@@ -286,9 +286,10 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
     r"""Dense neural networks with several hidden layers.
 
     The arguments and the result are those of R's ``dnnfit()`` (see its
-    help page), except that ``wts`` (given and returned) is one flat list,
-    layer by layer, each layer's :math:`(d_l + 1) \times d_{l+1}` matrix by
-    columns with the bias first, and ``dims`` gives the layer sizes.
+    help page), except that ``wts`` is given as one flat list, layer by
+    layer, each layer's :math:`(d_l + 1) \times d_{l+1}` matrix by columns
+    with the bias first (returned as those matrices, one per layer, as R
+    returns them), and ``dims`` gives the layer sizes.
 
 
     .. rdoc begin

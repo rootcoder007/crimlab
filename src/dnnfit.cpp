@@ -284,7 +284,14 @@ bool k_dnnfit(const Node &a, Node &out, std::string &err) {
   if (d.fam > 0) m.add("lev", lr2::svec(lev));
   Node f = list(), fc = list();
   if (!lr2::pdnnfit(m, d.X, "", f, err) || (d.fam > 0 && !lr2::pdnnfit(m, d.X, "class", fc, err))) return false;
-  out.add("wts", vec(th));
+  // the weights as R gives them: one (d_l + 1) x d_{l+1} matrix per layer
+  Node wl = list();
+  for (std::size_t l = 0, at = 0; l + 1 < d.dims.size(); ++l) {
+    Mat w(d.dims[l] + 1, d.dims[l + 1]);
+    for (double &e : w.v) e = th[at++];
+    wl.l.push_back(mnode(w));
+  }
+  out.add("wts", std::move(wl));
   out.add("value", num(fv));
   out.add("iter", ival(it));
   out.add("conv", lgl(mx == 0 || it < mx));
