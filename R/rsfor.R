@@ -83,7 +83,8 @@
 #'   `mort`, their out-of-bag mortality; `cindex` and `err`; with `imp =
 #'   TRUE`, `imp`; with `newx`, `pchf`, `psurv` and `pmort`; `ntree`, `nm`
 #'   and `port` (the kept model, "crimlab model" kind `"rsfor"`: trees,
-#'   leaf hazards, times) for `predict()`, [lrmdl()] and [lrprd()]. `predict()` returns a list of `chf`, `surv`
+#'   leaf hazards, times) for `predict()`, [lrmdl()] and [lrprd()]. `predict()`
+#'   returns a list of `chf`, `surv`
 #'   and `mort` at `newx`. `print()` and `plot()` (survival curves of
 #'   chosen rows) return the object invisibly.
 #' @references

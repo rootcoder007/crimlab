@@ -19,7 +19,8 @@
 #' @param w `NULL`, or case weights, none negative.
 #' @param wts `NULL` for starting weights drawn uniformly on
 #'   \eqn{[-rang, rang]}{[-rang, rang]} by the core's generator from
-#'   `seed` (R's `runif()` after `set.seed(seed)`), or the starting weights (layer by layer, each a matrix with
+#'   `seed` (R's `runif()` after `set.seed(seed)`), or the starting weights
+#'   (layer by layer, each a matrix with
 #'   the bias in the first row, by columns).
 #' @param rang,seed The range and seed of the starting weights.
 #' @param maxit,reltol The iterations and relative tolerance of the BFGS

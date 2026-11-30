@@ -133,7 +133,8 @@
 #'   `ntree`, `ndpost`, `level`, `moves`; `varcount`, the splits on each
 #'   column in each kept draw, and `vip`, the variable inclusion
 #'   proportions (each column's share of the splits, averaged over the
-#'   draws; Bleich, Kapelner, George and Jensen 2014); with `keep = TRUE`, `keep`, the data
+#'   draws; Bleich, Kapelner, George and Jensen 2014); with `keep = TRUE`,
+#'   `keep`, the data
 #'   and settings. With `fam = "multinom"`: `fit`, `pred`, `dtr` and
 #'   `dte` are lists by class (of the class probabilities); `prob`, the
 #'   posterior mean probabilities of the rows of `x`; `class`, the class
