@@ -898,10 +898,13 @@ namespace jlrn {
 inline Val bsum(const std::vector<double> &d, int nd, int nc, double lev, bool prob) {
   std::vector<double> es, sd, lo, hi, v(sat<std::size_t>(nd));
   const double a = (1.0 - lev) / 2.0;
+  // R's quantile(type = 7): index 1 + (n - 1) p, and (1 - h) x[lo] + h
+  // x[hi] where the two differ, in that order of operations
   auto qt = [&](double pr) {
-    const double h = (nd - 1) * pr;
-    const int f = sat<int>(std::floor(h));
-    return f + 1 < nd ? v[f] + (h - f) * (v[f + 1] - v[f]) : v[f];
+    const double ix = 1 + (nd - 1) * pr, fl = std::floor(ix), h = ix - fl;
+    const int f = sat<int>(fl) - 1;
+    if (f + 1 >= nd || v[f + 1] == v[f]) return v[f];
+    return (1 - h) * v[f] + h * v[f + 1];
   };
   for (int i = 0; i < nc; ++i) {
     double s = 0.0, ss = 0.0;
@@ -1014,7 +1017,9 @@ bool bartfx(Ctx &c, Val &out) {
   put(out, "moves", vstr(mvs[mv]));
   {
     // the splits on each column per kept draw and the inclusion proportions
-    std::vector<double> vc(o.vcnt.size()), vp(sat<std::size_t>(p), 0.0);
+    // vip as R's colMeans(): the sums in long double
+    std::vector<double> vc(o.vcnt.size());
+    std::vector<long double> vp(sat<std::size_t>(p), 0.0L);
     for (int d = 0; d < nd; ++d) {
       double s = 0.0;
       for (int j = 0; j < p; ++j) s += o.vcnt[sat<std::size_t>(d) * p + j];
@@ -1024,9 +1029,11 @@ bool bartfx(Ctx &c, Val &out) {
         vp[j] += v / (s > 0.0 ? s : 1.0);
       }
     }
-    for (double &v : vp) v /= nd;
+    // named by column, as R names them (x1, x2, ... in JSON)
+    Val vo = vobj();
+    for (int j = 0; j < p; ++j) put(vo, ("x" + std::to_string(j + 1)).c_str(), vnum(static_cast<double>(vp[j] / nd)));
     put(out, "varcount", vmat(vc, nd, p));
-    put(out, "vip", vauto(vp));
+    put(out, "vip", vo);
   }
   return true;
 }

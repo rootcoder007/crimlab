@@ -93,13 +93,13 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
     taken out. See ``proof("vodtst")``.
 
     With :math:`D_g` and :math:`N_g` the stops of group :math:`g` in daylight and
-    darkness, :math:`r` the reference group and :math:`\\sigma_g` = ``shift``,
+    darkness, :math:`r` the reference group and :math:`\sigma_g` = ``shift``,
 
     .. math::
 
-       \\mathrm{ratio}_g = \\frac{D_g / D_r}{N_g / N_r}, \\qquad \\mathrm{adj}_g = \\frac{\\mathrm{ratio}_g}{\\sigma_g / \\sigma_r},
+       \mathrm{ratio}_g = \frac{D_g / D_r}{N_g / N_r}, \qquad \mathrm{adj}_g = \frac{\mathrm{ratio}_g}{\sigma_g / \sigma_r},
 
-    and ``shday``, ``shnight`` are :math:`D_g / \\sum D` and :math:`N_g / \\sum N`. A ratio
+    and ``shday``, ``shnight`` are :math:`D_g / \sum D` and :math:`N_g / \sum N`. A ratio
     above 1 is consistent with the group being stopped more when it can be seen; it is
     a screen of a pattern of stops, not a finding about any officer or stop.
 
@@ -110,13 +110,13 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
 
     .. math::
 
-       \\widehat{\\mathrm{se}}_g = \\sqrt{\\frac{1}{D_g} + \\frac{1}{D_r} + \\frac{1}{N_g} + \\frac{1}{N_r}}, \\qquad \\exp\\left(\\log \\mathrm{ratio}_g \\pm z_{1 - \\alpha/2} \\widehat{\\mathrm{se}}_g\\right),
+       \widehat{\mathrm{se}}_g = \sqrt{\frac{1}{D_g} + \frac{1}{D_r} + \frac{1}{N_g} + \frac{1}{N_r}}, \qquad \exp\left(\log \mathrm{ratio}_g \pm z_{1 - \alpha/2} \widehat{\mathrm{se}}_g\right),
 
-    with :math:`z_{1-\\alpha/2}` the normal quantile at ``level``, and ``p`` the
-    two-sided Wald test of :math:`\\mathrm{ratio}_g = 1`,
-    :math:`2 \\Phi(-|\\log \\mathrm{ratio}_g| / \\widehat{\\mathrm{se}}_g)`, asymptotic (large
+    with :math:`z_{1-\alpha/2}` the normal quantile at ``level``, and ``p`` the
+    two-sided Wald test of :math:`\mathrm{ratio}_g = 1`,
+    :math:`2 \Phi(-|\log \mathrm{ratio}_g| / \widehat{\mathrm{se}}_g)`, asymptotic (large
     counts). ``shift`` is taken as known, so ``adjlo``, ``adjhi`` are ``lo``, ``hi``
-    divided by :math:`\\sigma_g / \\sigma_r`. The reference row, and a group with no
+    divided by :math:`\sigma_g / \sigma_r`. The reference row, and a group with no
     daylight stops (its ratio 0), have ``NA`` there. The test assumes stops independent
     of one another; stops clustered by officer or place make the interval too narrow.
     Clock-time adjustment and the restriction to the inter-twilight window (Grogger and
@@ -125,13 +125,13 @@ def vodtst(day: Vec, night: Vec | None = None, ref: Any = 1,
     **Setting and notation**
 
     Groups :math:`g` with stops :math:`D_g` (daylight) and :math:`N_g` (darkness),
-    reference :math:`r`, exposure shifts :math:`\\sigma_g`; :math:`\\alpha = 1 -` ``level``.
+    reference :math:`r`, exposure shifts :math:`\sigma_g`; :math:`\alpha = 1 -` ``level``.
 
     **Algorithm**
 
     Closed forms per group: the ratio, ``adj``, the shares, and with ``level`` Woolf's
     standard error, the interval
-    :math:`\\exp(\\log \\mathrm{ratio}_g \\pm z_{1-\\alpha/2} \\widehat{\\mathrm{se}}_g)` and the
+    :math:`\exp(\log \mathrm{ratio}_g \pm z_{1-\alpha/2} \widehat{\mathrm{se}}_g)` and the
     Wald p.
 
     **References**

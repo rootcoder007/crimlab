@@ -73,12 +73,9 @@ bool k_gasel(const Node &a, Node &out, std::string &err) {
       !geti(a, "maxgen", mg, err, 1) || !geti(a, "stall", stl, err, 1) || !geti(a, "seed", seed, err, 0)) {
     return false;
   }
-  const Node *ln = a.at("lrn");
-  if (!ln || ln->k != Node::STR || ln->s.size() != 1 || (ln->s[0] != "ols" && ln->s[0] != "logit")) {
-    err = "`lrn` must be \"ols\" or \"logit\".";
-    return false;
-  }
-  lg = ln->s[0] == "logit";
+  std::string lrn;
+  if (!getch(a, "lrn", {"ols", "logit"}, lrn, err)) return false;
+  lg = lrn == "logit";
   const int n = x.r, p = x.c;
   Ga g;
   if (!gaget(a, p, g, err)) return false;

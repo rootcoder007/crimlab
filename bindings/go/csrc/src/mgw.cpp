@@ -299,8 +299,12 @@ bool k_mgwreg(const Node &a, Node &out, std::string &err) {
   }
   out.add("coef", mnode(B));
   out.add("se", mnode(SE));
-  out.add("bw", vec(hv));
-  out.add("enp", vec(enp));
+  std::vector<std::string> cn;
+  if (!getnms(a, "nm", p, cn, err)) return false;
+  Node bn = vec(hv), en = vec(enp);
+  bn.nm = en.nm = cn;
+  out.add("bw", std::move(bn));
+  out.add("enp", std::move(en));
   out.add("fitted", vec(yh));
   out.add("resid", vec(res));
   out.add("trs", num(trs));
@@ -310,6 +314,9 @@ bool k_mgwreg(const Node &a, Node &out, std::string &err) {
   out.add("aicc", num(aicc(rss, trs, n)));
   out.add("iter", vec({static_cast<double>(it1), static_cast<double>(it2)}));
   out.add("conv", lgl(rc1 == 1 && conv));
+  // the coordinates, for the map
+  out.add("u", vec(u));
+  out.add("v", vec(v));
   return true;
 }
 

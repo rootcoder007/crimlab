@@ -53,16 +53,16 @@ using scx::zc;
 
 bool k_corran(const Node &a, Node &out, std::string &err) {
   Mat F;
-  if (!getm(a, "F", F, err)) return false;
+  if (!getm(a, "tbl", F, err)) return false;
   const int I = F.r, J = F.c;
   if (I < 2 || J < 2) {
-    err = "`F` must be a table of two rows and two columns at least.";
+    err = "`tbl` must be a table of two rows and two columns at least.";
     return false;
   }
   double n = 0;
   for (double e : F.v) {
     if (!(e >= 0)) {
-      err = "`F` must hold non-negative numbers (counts or rates).";
+      err = "`tbl` must hold non-negative numbers (counts or rates).";
       return false;
     }
     n += e;
@@ -76,13 +76,13 @@ bool k_corran(const Node &a, Node &out, std::string &err) {
   }
   for (int i = 0; i < I; ++i) {
     if (!(r[zc(i)] > 0)) {
-      err = msg("`F` row %d is all zero: it has no profile.", i + 1);
+      err = msg("`tbl` row %d is all zero: it has no profile.", i + 1);
       return false;
     }
   }
   for (int j = 0; j < J; ++j) {
     if (!(c[zc(j)] > 0)) {
-      err = msg("`F` column %d is all zero: it has no profile.", j + 1);
+      err = msg("`tbl` column %d is all zero: it has no profile.", j + 1);
       return false;
     }
   }
@@ -95,7 +95,7 @@ bool k_corran(const Node &a, Node &out, std::string &err) {
   std::vector<double> ph;
   const int K = scx::tsvd(S, std::min(I, J) - 1, U, ph, V);
   if (K == 0) {
-    err = "`F` has independent rows and columns exactly: no dimension to show.";
+    err = "`tbl` has independent rows and columns exactly: no dimension to show.";
     return false;
   }
   Mat rp(I, K), rs(I, K), cp(J, K), cs(J, K);

@@ -9317,10 +9317,9 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
 
     **Variance of a prediction (ijv = TRUE)**
 
-    The infinitesimal jackknife of Wager, Hastie and Efron (2014), as Berk (2016, sec.
-    5.12) presents inference for forests. With :math:`N_{bi}` the times row :math:`i`
-    is in the bag of tree :math:`b` (replayed from the forest's own draws),
-    :math:`t_b(x)` the tree's prediction and :math:`B` = ``ntree``,
+    The infinitesimal jackknife of Wager, Hastie and Efron (2014), as Berk (2016, ch. 5) presents inference for forests. With :math:`N_{bi}` the times row :math:`i` is
+    in the bag of tree :math:`b` (replayed from the forest's own draws), :math:`t_b(x)`
+    the tree's prediction and :math:`B` = ``ntree``,
 
     .. math::
 
@@ -9369,7 +9368,7 @@ def rfor(x: Any, y: Any, newx: Any = None, ntree: Any = 500, mtry: Any = None, m
     Learning Research*, 15, 1625-1651.
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 5.12. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 5, pp. 205-258. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice Settings*.
@@ -26360,41 +26359,6 @@ def scests(x: Any) -> Any:
     Notes
     -----
 
-    Each label of the statistics column is read as an estimate or as one of its
-    measures of precision, in every form the tables use:
-
-    - ``"Low 95% confidence interval"``;
-    - ``"High 95% confidence interval, age-standardized rate"``;
-    - ``"Confidence interval lower bound of count"``;
-    - ``"95% confidence interval (upper limit)"``;
-    - ``"95% confidence interval lower bound, 2020"``;
-    - ``"Coefficient of variation for percent"``;
-    - ``"Standard error"``.
-
-    A limit that names its measure is matched to it (ignoring case and spacing); one
-    that names none, or a name that fits several measures
-    (``"potential years of life lost"`` in a table with a number, a crude rate and an
-    age-standardised rate of them), is matched to the measure with the same unit
-    (``UOM``) whose estimates it contains in every cell, and left unmatched (said in
-    the attribute ``unmatched``) if no single measure fits. A coefficient of variation
-    :math:`c` (in percent) gives log-normal limits
-    :math:`e \\exp(\\mp z \\sqrt{\\log(1 + (c/100)^2)})`, which stay positive however large
-    :math:`c` is; a standard error :math:`s` the limits :math:`e \\mp z s`; the column
-    ``cisou`` says which (``"published"``, ``"cv"`` or ``"se"``). When the unit of
-    measure (``UOM``) of the estimate starts with "Percent", the limits computed so are
-    cut at 0 and 100, the range of a percentage; other units are left as they are, and
-    so are published limits. Published limits that do not contain their own estimate
-    (it happens: a 100% with limits 85.5 to 98.6 in table 41-10-0012) are kept as
-    published and marked ``"inconsistent"``; every comparison of the family warns and
-    leaves such a row out. A limit is matched to a measure when it fits 95% of the
-    cells. Labels are read in English: use the English-language tables.
-
-    Every other column but the metadata (``VECTOR``, ``COORDINATE``, ``UOM``, ...)
-    identifies the cell, ``DGUID`` among them (one place name can name several
-    geographies), with the spaces some labels end in trimmed. The quality flag is the
-    estimate's: an ``F`` or ``x`` estimate is ``NA`` (see ``sctidy``), and so are its
-    limits.
-
     **Setting and notation**
 
     For a cell and measure: :math:`e` the estimate, :math:`c` a published coefficient
@@ -33110,8 +33074,9 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
     -------
     A list of class ``exprspplr`` with ``ate`` (the full-sample estimate), ``seana``
     (the estimator's standard error), ``seboot`` (the standard deviation of the
-    replicates), ``cilobs`` and ``ciupbs`` (the 95\\\\ number of successful resamples)
-    and ``method`` (the estimator's method with ``" + percentile bootstrap"``).
+    replicates), ``cilobs`` and ``ciupbs`` (the 95% percentile interval), ``nboot``
+    (the number of successful resamples) and ``method`` (the estimator's method with
+    ``" + percentile bootstrap"``).
 
     .. rdoc end
 
@@ -33154,9 +33119,10 @@ def exprspplr(data: Any, y: Any, expo: Any, confs: Any, nboot: Any = 100,
     skipped, and the run stops if fewer than 10 succeed. With the built-in estimator
     the rows of a resample with a missing value are then left out (so resamples differ
     in size), and a resample with fewer than ten complete rows is skipped. The interval
-    is the 2.5\\\\ ``seboot`` their standard deviation. Resampling uses R's generator
-    seeded with ``rstate`` and restores R's own random stream afterwards. The cost is
-    ``nboot + 1`` estimator calls; the built-in estimator runs in the compiled core.
+    is the 2.5% and 97.5% type-7 quantiles of the replicate estimates, and ``seboot``
+    their standard deviation. Resampling uses R's generator seeded with ``rstate`` and
+    restores R's own random stream afterwards. The cost is ``nboot + 1`` estimator calls;
+    the built-in estimator runs in the compiled core.
 
     Refusals: column names that are not strings, an ``nboot`` that is not a single
     non-negative whole number, an estimator that is not a function, and the estimator's
@@ -33334,8 +33300,8 @@ def freqtbl(data: Any, col: Any = None, maxlvl: Any = 25, sort: Any = True) -> A
 
     Two percentage columns, because both questions get asked and conflating them is how
     missingness gets hidden: ``pct`` is the share of ALL rows, ``pctvalid`` the share
-    of rows where the value is present. When a column is 40\\\\ the values that are
-    actually there.
+    of rows where the value is present. When a column is 40% missing those two differ
+    enormously, and only the second describes the values that are actually there.
 
     With :math:`N` values in all, :math:`N_{NA}` of them missing, and :math:`n_v`
     occurrences of value :math:`v`,
@@ -33733,7 +33699,7 @@ def clncolnms(data: Any, case: Any = None, sep: Any = "_", quiet: Any = False) -
 
     Open-data extracts arrive with names like ``"Total Population (2021)"`` and
     ``"% change"``, which need backticks everywhere and break silently when a re-release
-    renames ``"% change"`` to ``"% Change"`` or adds a trailing space. Normalising once
+    renames ``"% change"} to \\code{"% Change"`` or adds a trailing space. Normalising once
     at ingestion makes the schema stable against that.
 
     The steps, in order: transliterate to ASCII with ``toascii()``, which gives the
@@ -34117,11 +34083,11 @@ def misspat(data: Any, maxpat: Any = 20) -> Any:
 
     From the R help page:
 
-    The distinction decides what to do about the gaps. Two columns each 30\\\\ missing at
-    random need different handling from two columns 30\\\\ THE SAME rows -- the second is
-    one structural gap (a join that failed, a form section nobody filled in) and often
-    means those rows should be dropped or modelled separately, while the first does
-    not. A per-column rate cannot tell the two apart; this can.
+    The distinction decides what to do about the gaps. Two columns each 30% missing at
+    random need different handling from two columns 30% missing in THE SAME rows -- the
+    second is one structural gap (a join that failed, a form section nobody filled in)
+    and often means those rows should be dropped or modelled separately, while the
+    first does not. A per-column rate cannot tell the two apart; this can.
 
     Each row is coded as a string with one character per column, ``X`` where
     ``is.na()`` is true and ``.`` otherwise, and the codes are tabulated. Patterns are
@@ -35106,49 +35072,33 @@ def smacf(
     nstart
         The number of starts; the lowest stress is kept.
     p
-        The Minkowski exponent, :math:`1 \\le p \\le 2` (2 is Euclidean, 1 city block).
-        Values above 2 and the dominance metric (:math:`p \\to \\infty`) are refused: the
-        majorisation coded (Groenen, Mathar and Heiser 1995) holds for :math:`p \\le 2`
-        only; Borg and Groenen (2005, sec. 17.2) define the distances for all
-        :math:`p \\ge 1` but give no algorithm for :math:`p > 2` (they cite Groenen, Heiser
-        and Meulman 1999, not coded here).
+        The Minkowski exponent, :math:`p \\ge 1` (2 is Euclidean, 1 city block, ``Inf``
+        the dominance metric).
     seed
         The seed of the random starts (as ``set.seed()`` takes it); with ``nstart = 1``,
         ``p = 2`` and no ``cons`` the start is the normal one from seed 42 as before.
+    smooth
+        The number :math:`R` of distance-smoothing stages run before the fit (Groenen,
+        Heiser and Meulman 1999); 0 (the default) for none, 20 as in their experiments.
+    eps0
+        ``NULL`` or the first smoothing value :math:`\\varepsilon_0` (with ``smooth``).
+    upd
+        ``"exact"``, ``"bound"`` (their eq. 22) or ``"auto"`` (eq. 22 when
+        :math:`n > 50`).
+    relax
+        ``TRUE`` to try the relaxed update :math:`2X^+ - Y`.
 
     Returns
     -------
     A list of class ``smacf``: ``coords``, ``stress`` (raw stress), ``iter`` and
-    ``conv``; with the options also ``p``, with ``cons`` ``C`` (and at :math:`p = 2`
-    ``lackfit`` and ``lackcon``), with ``nstart > 1`` ``starts``, ``nlocal`` and
-    ``nexp``.
+    ``conv``; with the options also ``p`` (and ``smooth`` and the :math:`\\varepsilon_0`
+    used, ``eps0``, when above 0), with ``cons`` ``C`` (and at :math:`p = 2` ``lackfit``
+    and ``lackcon``), with ``nstart > 1`` ``starts``, ``nlocal`` and ``nexp``.
 
     .. rdoc end
 
     Notes
     -----
-    Guttman transform X <- V^+ B(X) X with V = diag(W 1) - W, B_ij = -w_ij delta_ij /
-    d_ij(X) (i != j, d_ij > 1e-12), B_ii = -sum_(j != i) B_ij, until the raw stress
-    (1/2) sum w_ij (d_ij - delta_ij)^2 changes by less than tol or maxit steps;
-    conv says whether the criterion stopped it. Start: normal (seed 42) or init.
-    With cons (X = E C, E centred), p in [1, 2] (Minkowski) or nstart > 1: per
-    dimension s, x_s = (A_s + 11'/n)^-1 g_s (or c_s = (E'A_s E)^+ E'g_s), A_s the
-    Laplacian of w_ij |z_is - z_js|^(p-2) d_ij^(2-p), g_is = sum_j w_ij delta_ij
-    sign(z_is - z_js) |z_is - z_js|^(p-1) / d_ij^(p-1) (De Leeuw and Heiser 1980;
-    Groenen, Mathar and Heiser 1995); the best of nstart normal starts from seed;
-    extra parts p, C, lackfit, lackcon, starts, nlocal, nexp.
-    p > 2: d^2 <= (p - 1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) /
-    d^(p-2)) + c (Hessian bound 2(p - 1)); p = inf (dominance): a = v1 / (v1 - v2)
-    from the two largest |u_s| (gap kept at least 1e-3 max |u_s|), d^2 <= a sum t_s^2
-    - 2a (sum_(s != phi1) t_s u_s + t_phi1 v2 sign(u_phi1)) + c (Groenen, Heiser and
-    Meulman 1999, eqs. 11-12). smooth = R > 0: R stages minimising stress of the
-    distances with |t| replaced by h_e(t) = t^2/(2e) + e/2 (|t| < e), e_r = e0 (R - r
-    + 1)/R, e0 = min(0.6922 sqrt(p) max_i sum_j w_ij delta_ij / sum_j w_ij, 2 ndim^(-1/p)
-    max delta), then the ordinary fit (their section 2 and Appendix C); the lowest
-    stress met is kept. eps0 sets e0. upd = "bound" (or "auto" when n > 50): x_s =
-    (g_s + (lambda I - A_s) y_s) / lambda, lambda = 2 max_i a_ii (Gerschgorin; their
-    eqs. 19-22) instead of the solve; relax = True tries 2 X+ - Y and keeps it when
-    its stress is lower.
 
     .. rdoc begin
 
@@ -35198,8 +35148,92 @@ def smacf(
     first is ``init`` when given); ``starts`` holds the stress of each, ``nlocal`` the
     number of distinct values (relative :math:`10^{-6}`) and ``nexp`` the estimate
     :math:`n_m (n_s - 1) / (n_s - n_m - 2)` of the number of local minima (Boender 1984; Borg
-    and Groenen 2005, eq. 13.1), ``NA`` unless :math:`n_s > n_m + 2`. Exponents above 2
-    (whose majorisation differs) and ordinal transformations in this form are not done.
+    and Groenen 2005, eq. 13.1), ``NA`` unless :math:`n_s > n_m + 2`. Ordinal
+    transformations in this form are not done (see ``nmdsf()``).
+
+    **Exponents above 2 and the dominance metric**
+
+    For :math:`2 < p < \\infty` the Hessian of :math:`d^2(t) = (\\sum_s |t_s|^p)^{2/p}` has
+    largest eigenvalue at most :math:`2(p - 1)` (Groenen, Heiser and Meulman 1999, sec.
+    3.2), so with :math:`u = z_i - z_j`
+
+    .. math::
+
+       d_{ij}^2(X) \\le (p - 1) \\sum_s t_s^2 - 2 \\sum_s t_s u_s \\Big(p - 1 - \\frac{|u_s|^{p-2}}{d_{ij}^{p-2}(Z)}\\Big) + c_{ij}
+
+    (their eq. 11 with :math:`a = \\lambda/2`), :math:`t_s = x_{is} - x_{js}`. For
+    :math:`p = \\infty`, with :math:`v_1 \\ge v_2` the two largest :math:`|u_s|` (the first
+    on dimension :math:`\\phi_1`), :math:`a = v_1/(v_1 - v_2)` and
+
+    .. math::
+
+       d_{ij}^2(X) \\le a \\sum_s t_s^2 - 2 a \\Big(\\sum_{s \\ne \\phi_1} t_s u_s + t_{\\phi_1} v_2 \\operatorname{sign}(u_{\\phi_1})\\Big) + c_{ij}
+
+    (eq. 12), which touches :math:`d^2` at :math:`u` and at :math:`u` with its two
+    largest entries swapped; it is a valid bound for every :math:`t`. When
+    :math:`v_1 - v_2` is below :math:`g = 10^{-3} \\max_s |u_s|` (plus the tiny bound above),
+    :math:`v_1` is replaced by :math:`v_2 + g`: the bound is then tight at that point
+    instead of :math:`u` (the paper adds a small constant the same way), so a step may
+    raise stress slightly; the lowest stress met is returned. The term
+    :math:`-d_{ij}(X)` is bounded by its supporting hyperplane (eq. 9:
+    :math:`-\\sum_s t_s \\operatorname{sign}(u_s) |u_s|^{p-1}/d_{ij}^{p-1}(Z)`; for
+    :math:`p = \\infty` the term :math:`-t_{\\phi_1}\\operatorname{sign}(u_{\\phi_1})`). The
+    update is as above, :math:`x_s = (A_s + 11^\\top/n)^{-1} g_s` (their eq. 18).
+
+    **Distance smoothing**
+
+    With ``smooth`` :math:`= R > 0` each absolute coordinate difference is replaced by the
+    smoother (Groenen, Heiser and Meulman 1999, eq. 5)
+
+    .. math::
+
+       h_\\varepsilon(t) = \\begin{cases} t^2/(2\\varepsilon) + \\varepsilon/2, & |t| < \\varepsilon \\\\ |t|, & |t| \\ge \\varepsilon \\end{cases}
+
+    so that
+    :math:`d_{ij}(X \\mid \\varepsilon) = (\\sum_s h_\\varepsilon^p(x_{is} - x_{js}))^{1/p}` (eq. 7) and the smoothed stress
+    :math:`\\sum_{i<j} w_{ij} (\\delta_{ij} - d_{ij}(X \\mid \\varepsilon))^2` (eq. 8) has fewer
+    local minima for large :math:`\\varepsilon`. Stage :math:`r = 1, \\dots, R` minimises it
+    with :math:`\\varepsilon_r = \\varepsilon_0 (R - r + 1)/R` from the previous stage's
+    solution, and the ordinary fit follows from the last.
+    :math:`\\varepsilon_0 = 0.6922 \\sqrt{p} \\max_i \\sum_j w_{ij} \\delta_{ij} / \\sum_j w_{ij}`, at
+    most :math:`\\varepsilon_{\\max} = 2 m^{-1/p} \\max \\delta_{ij}` (:math:`m` = ``ndim``; for
+    :math:`p = \\infty`, :math:`\\varepsilon_{\\max}`), the paper's choice. Each stage is a
+    majorisation (Appendix C): the bounds above are applied to
+    :math:`v_s = h_\\varepsilon(u_s)` in place of :math:`|u_s|` (Hoelder for
+    :math:`p \\le 2`), then
+    :math:`h_\\varepsilon^2(t) \\le 2t^2 - 2t(2u - h_\\varepsilon(u) h_\\varepsilon'(u)) + c` (the
+    second derivative of :math:`h_\\varepsilon^2` is at most 4) and
+    :math:`-h_\\varepsilon(t) \\le -t h_\\varepsilon'(u) + c` (convexity); for :math:`p = \\infty`
+    the gap repair uses :math:`g = \\varepsilon` (Appendix C). The constants are the tight
+    ones (:math:`p - 1` and 2; the paper writes :math:`\\lambda` and :math:`\\kappa`, twice
+    as large, in Appendix C), which give the same fixed points with larger steps.
+    ``stress`` and ``iter`` are those of the final, unsmoothed fit. Smoothing raises
+    the chance of the global minimum; it does not guarantee it: for the dominance
+    metric on a five-object example in the tests, 100 smoothed starts end at stress
+    0.304 (100 plain starts: 0.379) while the global minimum, 0.098, which the
+    iteration keeps once near it, has a narrow basin. The paper reports the same for
+    this metric (section 5.2: with the dominance distance smoothing did worse than
+    KYST, which approximates it by :math:`p = 21`); here no :math:`\\varepsilon_0` from
+    0.08 to 1 times :math:`\\varepsilon_{\\max}` (``eps0``) changes it, while smoothing
+    with ``p = 21`` and refining with ``p = Inf`` from that solution (``init``) reaches
+    0.098: a remedy in the spirit of their remark, not a method of the paper.
+
+    **Faster updates**
+
+    ``upd = "bound"`` replaces the solve of :math:`x_s = (A_s + 11^\\top/n)^{-1} g_s` by one
+    more majorisation (their Appendix B, eqs. 19-22): with
+    :math:`\\lambda = 2 \\max_i a_{ii}`, an upper bound of the largest eigenvalue of
+    :math:`A_s` by Gerschgorin's theorem,
+
+    .. math::
+
+       x_s = \\lambda^{-1}\\big(g_s + (\\lambda I - A_s) y_s\\big),
+
+    :math:`y_s` the current coordinates: no linear system, more iterations, stress
+    still non-increasing. ``"auto"`` takes it when :math:`n > 50`, as their algorithm
+    does. ``relax = TRUE`` tries the relaxed update :math:`2X^+ - Y` (De Leeuw and Heiser 1980) at each step and keeps it when its stress is the lower (so the descent
+    property is kept). Neither applies with ``cons``. ``eps0`` sets
+    :math:`\\varepsilon_0` of the smoothing schedule in place of the rule above.
 
     **References**
 
@@ -35218,6 +35252,11 @@ def smacf(
     Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The majorization approach
     to multidimensional scaling for Minkowski distances. *Journal of Classification*,
     12(1), 3-19.
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. *Journal of
+    Classification*, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
 
     .. rdoc end
 
@@ -45228,9 +45267,9 @@ def co2fp(
     CPU's thermal design power in watts, :math:`u` its utilisation, :math:`M` the
     memory in GB, :math:`P_{mem} = 0.3725` W/GB, :math:`PUE` the data-centre overhead and
     :math:`I` the carbon intensity of the grid in gCO2e/kWh (``co2int()``). When the
-    CPU's power is unknown (``cpupwrw = NULL``) the fallback is codecarbon's: 50\\\\
-    running time whatever the measured utilisation (the utilisation is still reported,
-    but not applied).
+    CPU's power is unknown (``cpupwrw = NULL``) the fallback is codecarbon's: 50% of a
+    constant 85 W, that is 42.5 W charged for the whole running time whatever the
+    measured utilisation (the utilisation is still reported, but not applied).
 
     **Utilisation** is measured, not assumed, in one of two ways. ``usage = "process"``
     (the default) is this R process's own CPU time, children included, divided by the
@@ -45242,8 +45281,9 @@ def co2fp(
     process figure is used and the assumptions say so. A number between 0 and 1 fixes
     the utilisation, as the Green Algorithms calculator asks for it. ``loadcur``
     chooses how power scales with that utilisation: linearly (Green Algorithms) or
-    along codecarbon's curves, a floor at 10\\\\ :math:`0.1 + 0.9 u^3` for a machine, so a
-    figure can be made comparable with either tool.
+    along codecarbon's curves, a floor at 10% of :math:`P_{cpu}` for a process and
+    :math:`0.1 + 0.9 u^3` for a machine, so a figure can be made comparable with either
+    tool.
 
     **Other devices** (``devices``): the CPU counters and the model cover the CPU and
     memory only. The energy of a graphics card or another accelerator, measured by its
@@ -54255,8 +54295,8 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
     freedom. A P-spline is not defined outside the range of ``x``; a natural spline
     goes on as a straight line.
 
-    ``"ss"``: the exact cubic smoothing spline (Berk 2016, sec. 2.4; Reinsch 1967;
-    Green and Silverman 1994, chs. 2-3), the minimiser over all twice differentiable
+    ``"ss"``: the exact cubic smoothing spline (Berk 2016, ch. 2; Reinsch 1967; Green
+    and Silverman 1994, chs. 2-3), the minimiser over all twice differentiable
     :math:`f` of
 
     .. math::
@@ -54348,17 +54388,19 @@ def splfit(y: Any, x: Any, type: Any = "ns", k: Any = 5, nseg: Any = 20, lambda_
     <https://doi.org/10.1201/9781315370279>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, secs. 2.2-2.4. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
-    Reinsch, C. H. (1967). Smoothing by spline functions. *Numerische Mathematik*, 10,
-    177-183.
+    Reinsch, C. H. (1967). Smoothing by spline functions. *Numerische Mathematik*,
+    10(3), 177-183. `https://doi.org/10.1007/BF02162161
+    <https://doi.org/10.1007/BF02162161>`__
 
     Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression and Generalized
     Linear Models*. Chapman and Hall, London.
 
     Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with spline
-    functions. *Numerische Mathematik*, 47, 99-106.
+    functions. *Numerische Mathematik*, 47(1), 99-106.
+    `https://doi.org/10.1007/BF01389878 <https://doi.org/10.1007/BF01389878>`__
 
     Wahba, G. (1983). Bayesian "confidence intervals" for the cross-validated smoothing
     spline. *Journal of the Royal Statistical Society, Series B*, 45(1), 133-150.
@@ -58517,15 +58559,142 @@ def shpfit(z: Any, p: Any = 2, weight: Any = False, rotate: Any = False, wmin: A
     The arguments and the result are those of R's ``shpfit()``: see its help
     page.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    z
+        An :math:`n \\times m` matrix of points, :math:`n \\ge 3` (two columns with
+        ``weight = TRUE``).
+    p
+        The Minkowski exponent, :math:`p \\ge 1` (``Inf`` allowed).
+    weight
+        ``TRUE`` to estimate dimension weights :math:`w_s`.
+    rotate
+        ``TRUE`` to estimate an orthonormal matrix :math:`T`.
+    wmin
+        The smallest weight allowed (their :math:`w_{\\min}`).
+    init
+        ``NULL`` (the centroid of ``z``) or a starting centre.
+    maxit
+        The most iterations.
+    tol
+        The convergence tolerance on the largest change of a parameter between
+        iterations.
+
+    Returns
+    -------
+    A list of class ``shpfit``: ``center``, ``x``, ``radius`` (:math:`R`), ``loss``
+    (:math:`L`), ``var``, ``svar``, ``d`` (the distances), ``w``, ``T``, ``angle``,
+    ``p``, ``iter`` and ``conv``.
+
+    .. rdoc end
+
     Notes
     -----
-    Minimises L = sum_i d_i^2 - (sum_i d_i)^2 / n, d_i = (sum_s |u_is|^p)^(1/p),
-    u_is = x_s - w_s z_i't_s (sum_s w_s^2 = m, T orthonormal), by iterative
-    majorisation: x_s+ = sum_i (a_is w_s z_i't_s + b_is) / sum_i a_is with the
-    a_is, b_is of Van Deun and Groenen (2005, eqs. 10-13); relaxed update 2 x+ - x0
-    without weight/rotate; weights by eqs. 24-28, T = K L' from the SVD of P (eqs.
-    29-31). var = L / n, svar = L / (n R^2), R = mean d. Start: centroid, w = 1,
-    T = I. Van Deun and Groenen (2005), doi:10.1287/opre.1050.0253.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Notation.** Points :math:`z_i`, :math:`i = 1, \\dots, n`, in :math:`m` dimensions;
+    :math:`T` orthonormal with columns :math:`t_s`; weights :math:`w_s` with
+    :math:`\\sum_s w_s^2 = m`, :math:`w_s \\ge w_{\\min}`; :math:`u_{is} = x_s - w_s z_i^\\top t_s`
+    (their eq. 19) and :math:`d_i = (\\sum_s |u_{is}|^p)^{1/p}` (eq. 2;
+    :math:`\\max_s |u_{is}|` for ``p = Inf``). Without ``weight`` and ``rotate``,
+    :math:`w = 1` and :math:`T = I`.
+
+    **Criterion.**
+
+    .. math::
+
+       L(x, T, W) = \\sum_{i=1}^n d_i^2 - \\frac{1}{n} \\Big(\\sum_{i=1}^n d_i\\Big)^2 = \\sum_i (d_i - R)^2, \\quad R = \\frac{1}{n}\\sum_i d_i
+
+    (eqs. 4 and 18; Drezner, Steiner and Wesolowsky 2002): the least-squares fit of
+    :math:`d_i = R` over :math:`R` and the shape parameters. ``var`` is :math:`L/n` and
+    ``svar`` the scaled variance :math:`L/(n R^2)`, the variance of :math:`d_i / R` (their
+    Figure 8 measure).
+
+    **Majorisation.** At the current :math:`x_0`, with :math:`d_{i0}` and :math:`R_0`
+    its distances and mean, :math:`-(\\sum d_i)^2/n \\le -2 R_0 \\sum_i d_i + k` (eq. 6) and, per
+    point, :math:`d_i^2 \\le \\sum_s a_{is} u_{is}^2 - 2 \\sum_s u_{is} u_{is0} b^{(2)}_{is} + c` and
+    :math:`-d_i \\le -\\sum_s u_{is} u_{is0} b^{(1)}_{is}` (eqs. 7-12) with
+
+    .. math::
+
+       a_{is} = \\begin{cases} |u_{is0}|^{p-2}/d_{i0}^{p-2} & 1 \\le p \\le 2 \\\\ 2(p-1) & 2 < p < \\infty \\\\ |u_{i\\phi_1 0}|/(|u_{i\\phi_1 0}| - |u_{i\\phi_2 0}|) & p = \\infty \\end{cases}
+
+    :math:`b^{(1)}_{is} = |u_{is0}|^{p-2}/d_{i0}^{p-1}` (for ``p = Inf``,
+    :math:`1/|u_{is0}|` on the dimension of the largest :math:`|u_{is0}|`, else 0),
+    :math:`b^{(2)}_{is} = 0` for :math:`p \\le 2`,
+    :math:`a_{is} - |u_{is0}|^{p-2}/d_{i0}^{p-2}` for :math:`2 < p < \\infty`, and for
+    ``p = Inf`` :math:`a_{is}` except :math:`a_{is} |u_{i\\phi_2 0}|/|u_{i\\phi_1 0}|` on
+    :math:`\\phi_1`, :math:`\\phi_1, \\phi_2` the dimensions of the two largest
+    :math:`|u_{is0}|`. With :math:`b_{is} = (R_0 b^{(1)}_{is} + b^{(2)}_{is}) u_{is0}`,
+    :math:`L \\le \\sum_{is} a_{is} u_{is}^2 - 2 \\sum_{is} u_{is} b_{is} + k` (eqs. 13 and 20),
+    minimised over the centre by
+
+    .. math::
+
+       x_s^+ = \\frac{\\sum_i (a_{is} w_s z_i^\\top t_s + b_{is})}{\\sum_i a_{is}}
+
+    (eq. 22; eq. 15 when :math:`w = 1, T = I`). Without ``weight`` and ``rotate`` the
+    relaxed update :math:`2x^+ - x_0` is taken (their Step 4). With ``weight``,
+    :math:`c_s = \\sum_i a_{is} (z_i^\\top t_s)^2`,
+    :math:`r_s = \\sum_i z_i^\\top t_s (x_s a_{is} - b_{is})`, :math:`q = w_0 + (r - C w_0)/\\max_s c_s`
+    and :math:`w = \\sqrt{m}\\, q/\\lVert q \\rVert`; a weight below ``wmin`` is set to ``wmin``
+    and the other to :math:`\\sqrt{m - w_{\\min}^2}` (eqs. 24-28). With ``rotate``,
+    :math:`C_s = w_s^2 \\sum_i a_{is} z_i z_i^\\top`,
+    :math:`r_s = w_s \\sum_i z_i (x_s a_{is} - b_{is})`,
+    :math:`p_s = \\lambda_s t_{s0} + r_s - C_s t_{s0}` (:math:`\\lambda_s` the largest eigenvalue
+    of :math:`C_s`) and :math:`T = K L^\\top` from the singular value decomposition
+    :math:`P = K \\Phi L^\\top` (eqs. 29-31). The order per iteration is centre, weights,
+    rotation (the Appendix algorithm, the coefficients taken at the start of the
+    iteration).
+
+    **Algorithm and conventions**
+
+    Start: the centroid of ``z`` (or ``init``), :math:`w = 1`, :math:`T = I` (the paper
+    writes :math:`W^{(0)} = m^{1/2} I`, which breaks its own constraint
+    :math:`\\sum_s w_s^2 = m`; :math:`I` is used). The iteration stops when no coordinate
+    of the centre, weight or element of :math:`T` changes by ``tol`` (the paper checks
+    the centre only) or after ``maxit`` steps. Repairs as in the paper, with
+    :math:`\\epsilon = 10^{-10} \\max |z|`: for :math:`p \\le 2`, :math:`|u_{is0}| < \\epsilon`
+    enters :math:`a_{is}` as :math:`\\epsilon`; for ``p = Inf`` a gap of the two largest
+    :math:`|u|` at most :math:`\\epsilon` gives
+    :math:`a = (|u_{\\phi_1 0}| + \\epsilon)/\\epsilon`; a point at the centre has its
+    :math:`|u|` set to :math:`\\epsilon`. Each iteration is :math:`O(n m^2)`. For ``p = 1``
+    a point on a corner of the diamond has :math:`u_{is} = 0` on one axis, the repair
+    makes :math:`a_{is}` large and the steps short: tens of thousands of iterations may
+    be needed (raise ``maxit``). The criterion does not increase from step to step
+    (Groenen, Mathar and Heiser 1995 for the relaxed update), but the result is a
+    stationary point from one start: :math:`L` is not convex and with ``weight`` or
+    ``rotate`` several starts (``init``) are advised; the paper used 200. :math:`T` is
+    orthonormal, so it may be a reflection: ``angle`` (degrees, anticlockwise,
+    :math:`[0, 360)`) is ``NA`` then and for :math:`m \\ne 2`. The centre is reported both
+    in the transformed space (``x``) and in the coordinates of ``z`` (``center``,
+    :math:`T W^{-1} x`).
+
+    **References**
+
+    Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting
+    circles, ellipses, squares, rectangles, and rhombi. *Operations Research*, 53(6),
+    957-967. `https://doi.org/10.1287/opre.1050.0253
+    <https://doi.org/10.1287/opre.1050.0253>`__
+
+    Drezner, Z., Steiner, S. and Wesolowsky, G. O. (2002). On the circle closest to a
+    set of points. *Computers and Operations Research*, 29, 637-650.
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. *Journal of
+    Classification*, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
+
+    Reproduces Van Deun and Groenen (2005), Table 2 (the nine points of their Table 1:
+    minimum variance 0.19883320109211).
+
+    .. rdoc end
 
     Examples
     --------
@@ -58544,15 +58713,94 @@ def losord(R: Any, expo: Any = 3, rev: Any = False) -> Any:
     The arguments and the result are those of R's ``losord()``: see its help
     page. The result is an ordering of the pairs, not distances.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    R
+        A :math:`p \\times q` matrix of ratings, individuals in rows and objects in
+        columns, low values favourable (as in the paper).
+    expo
+        The exponent of DENSE in the adequacy measure (the paper's EXPO, 3).
+    rev
+        ``TRUE`` when high values are favourable: each rating is then subtracted from
+        the largest rating first.
+
+    Returns
+    -------
+    A list of class ``losord``: ``rank`` and ``diss`` (:math:`q \\times q`, zero
+    diagonal), ``pairs``, ``bhat``, ``shat``, ``dhat`` (row ``row`` of the cumulative
+    matrices, per pair), ``row``, ``adequ`` (ADEQU of each row examined), ``rho`` and
+    ``expo``.
+
+    .. rdoc end
+
     Notes
     -----
-    s*_im = r_ij + r_ik, d*_im = |r_ij - r_ik| (individual i, pair m = (j, k));
-    S sorts each column of S* up, D each column of D* down; Bhat = cumulative
-    sums of B = S + D over levels. Row g maximising ADEQU = DISCRIM * DENSE^expo,
-    DISCRIM = (distinct bhat_g - 1) / (pairs - 1), DENSE = (p - g) / (p - 1), the
-    search stopping after max(4, p / 150) rows without increase, orders the pairs
-    (rank, ties averaged). rho = Spearman(shat_g, dhat_g). Rabinowitz (1976),
-    Psychometrika 41(3), 349-373, doi:10.1007/BF02293560.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Notation** (the paper's). :math:`r_{ij}` the response of individual
+    :math:`i = 1, \\dots, p` to object :math:`j = 1, \\dots, q`; pairs :math:`m = (j, k)`,
+    :math:`j < k`, :math:`m = 1, \\dots, q(q-1)/2`, in the order of the upper triangle taken
+    column by column (``pairs``).
+
+    **Procedure** (section "Procedure", items 1-9):
+
+    .. math::
+
+       s^*_{im} = r_{ij} + r_{ik}, \\qquad d^*_{im} = |r_{ij} - r_{ik}|;
+
+    :math:`S` sorts each column of :math:`S^*` increasingly and :math:`D` each column
+    of :math:`D^*` decreasingly, so row :math:`h` is a level, not an individual;
+    :math:`B = S + D` and the cumulative matrices
+
+    .. math::
+
+       \\hat b_{gm} = \\sum_{h=1}^g b_{hm}, \\quad \\hat s_{gm} = \\sum_{h=1}^g s_{hm}, \\quad \\hat d_{gm} = \\sum_{h=1}^g d_{hm}.
+
+    For each row :math:`g` of :math:`\\hat B`,
+
+    .. math::
+
+       \\mathrm{DISCRIM}_g = \\frac{\\#\\{\\text{distinct } \\hat b_{gm}\\} - 1}{q(q-1)/2 - 1}, \\quad \\mathrm{DENSE}_g = \\frac{p - g}{p - 1}, \\quad \\mathrm{ADEQU}_g = \\mathrm{DISCRIM}_g \\, \\mathrm{DENSE}_g^{\\mathrm{EXPO}}.
+
+    Rows are examined in turn; when ADEQU has not increased for :math:`\\max(4, p/150)`
+    rows the search stops and the row :math:`g` with the largest ADEQU (the first such
+    row on ties) orders the pairs: the smaller :math:`\\hat b_{gm}`, the more similar the
+    pair. ``rank`` holds the ranks of the pairs (ties share their average rank),
+    ``diss`` the values :math:`\\hat b_{gm}` (any monotone transform carries the same
+    order). Distinct values are counted with exact equality.
+
+    **Goodness of fit.** ``rho`` is the Spearman correlation of :math:`\\hat s_{g\\cdot}`
+    and :math:`\\hat d_{g\\cdot}` (average ranks for ties): under the model both order the
+    pairs alike, with random data they are about uncorrelated.
+
+    **Assumptions and limits.** Ratings follow :math:`r_{ij} = f(d(V_i, C_j))` for one
+    increasing :math:`f` (or a few shared ones) and any norm, and the individuals'
+    ideal points fill the space around the lines through object pairs (the paper's
+    line-of-sight theorem); then the first rows of :math:`\\hat S` and :math:`\\hat D`
+    order the pairs correctly. Rankings (one monotone function per individual) are not
+    suitable data; the paper advises at least six response categories, many individuals
+    (it targets :math:`p > 500`), and repeating with a larger ``expo`` when the selected
+    row lies beyond :math:`p/25` (the result reports ``row`` for that check). Rows with
+    missing ratings are refused: drop them first. The procedure is heuristic beyond its
+    first row, as the paper says; it yields an ordering, not distances or a
+    configuration.
+
+    **References**
+
+    Rabinowitz, G. (1976). A procedure for ordering object pairs consistent with the
+    multidimensional unfolding model. *Psychometrika*, 41(3), 349-373.
+    `https://doi.org/10.1007/BF02293560 <https://doi.org/10.1007/BF02293560>`__
+
+    Reproduces Rabinowitz (1976), Table 1 (the cumulative matrix :math:`\\hat B` of five
+    individuals and three objects).
+
+    .. rdoc end
 
     Examples
     --------
@@ -59046,11 +59294,12 @@ def webip(X: Any, D: Any, mass: Any = None, maxit: Any = 1000, tol: Any = 1e-10)
     **The paper's printed shares.** For the 41 Catalan counties of their section 5 (arc
     cos distances of the proportions, equal masses) ``webip()`` gives the printed
     weights (1.61, 2.10, 2.23, 1.52, 1.47, 1.31, 0.90, 5.37) and the printed congruence
-    0.989, but the inertia shares 58.6\\\\ shares are those of the SVD with
-    :math:`D_w = \\mathrm{diag}(w)` (54.23\\\\ biplot puts the weights themselves, not their
-    squares, on the diagonal of :math:`D_w`, which does not reproduce the fitted
-    distances of its eq. 2. Masses (equal) and centring (columns, by the masses) are
-    not the cause: double centring gives the same split. This function keeps
+    0.989, but the inertia shares 58.6% and 29.6%, not the printed 54.2% and 37.1%. The
+    printed shares are those of the SVD with :math:`D_w = \\mathrm{diag}(w)` (54.23% and
+    37.06% with the estimated weights): the paper's biplot puts the weights themselves,
+    not their squares, on the diagonal of :math:`D_w`, which does not reproduce the
+    fitted distances of its eq. 2. Masses (equal) and centring (columns, by the masses)
+    are not the cause: double centring gives the same split. This function keeps
     :math:`D_w = \\mathrm{diag}(w^2)`, so that distances between rows of ``rowp`` (all
     dimensions) are the fitted :math:`d_{ij}(w)`.
 
@@ -59190,13 +59439,121 @@ def srf3d(x: Any, y: Any, z: Any, z2: Any = None, theta: Any = -30, phi: Any = 2
     The arguments and the result are those of R's ``srf3d()``: see its help
     page. ``plotsvg("srf3d", {...})`` draws it.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    x
+        Increasing grid values (at least two each).
+    y
+        Increasing grid values (at least two each).
+    z
+        A ``length(x)`` by ``length(y)`` matrix, ``z[i, j]`` the height at
+        ``(x[i], y[j])``; ``NA`` cells are left out.
+    z2
+        ``NULL`` or a second surface over the same grid, drawn with the first in one
+        back-to-front order (a majoriser over a loss).
+    theta
+        Viewing angles in degrees: the turn about the vertical axis and the elevation
+        above the floor (0 to 90).
+    phi
+        Viewing angles in degrees: the turn about the vertical axis and the elevation
+        above the floor (0 to 90).
+    shade
+        ``TRUE`` for grey facets lit from ``ltheta``, ``lphi``; ``FALSE`` for a white
+        wireframe.
+    ltheta
+        The light, in degrees, turned and raised from the direction of the viewer.
+    lphi
+        The light, in degrees, turned and raised from the direction of the viewer.
+    expand
+        The height of the box relative to its width.
+    levels
+        ``NULL`` or the contour levels for the floor.
+    nlev
+        About how many round contour levels when ``levels`` is ``NULL``.
+    floor
+        How far the floor lies below the lowest value, as a fraction of the range of
+        the values (0: at the lowest value).
+    px
+        ``NULL`` or points marked on the floor (as stars).
+    py
+        ``NULL`` or points marked on the floor (as stars).
+    zlim
+        ``NULL`` or the range of heights of the box; cells with a corner outside it are
+        left out (the surface is cut at the box).
+    grid
+        ``TRUE`` for dotted grid lines on the back walls and floor.
+    box
+        ``TRUE`` for the whole box; ``FALSE`` for the floor and the three far vertical
+        edges (the look of Groenen, Heiser and Meulman 1999).
+
+    Returns
+    -------
+    A list of class ``srf3d``: ``fx``, ``fy`` (four page corners per facet, back to
+    front), ``fs`` (grey level per facet), ``fk`` (1 or 2: the surface), ``bx``, ``by``
+    (12 box edges, two points each), ``bf`` (1 for an edge drawn over the surface),
+    ``gx``, ``gy`` (grid segments), ``tx``, ``ty`` (tick segments), ``lx``, ``ly``,
+    ``lab``, ``lanc`` (tick labels and their anchor: 0 left, 1 centre, 2 right),
+    ``ttx``, ``tty`` (places of the x, y and z titles), ``cx``, ``cy``, ``cl`` (contour
+    segments in data coordinates and their level), ``ux``, ``uy`` (the same on the
+    floor, on the page), ``mx``, ``my`` (the marked points on the page) and ``lim``
+    (the page extent).
+
+    .. rdoc end
+
     Notes
     -----
-    Box coordinates u, v in [-1, 1], w = expand (2 (z - z0) / (z1 - z0) - 1);
-    page sx = u cos(theta) - v sin(theta), sy = w cos(phi) + (u sin(theta) + v
-    cos(theta)) sin(phi); depth -b cos(phi) + w sin(phi). Facets sorted back to
-    front (painter's algorithm), grey ((1 + |n'l| / |n|) / 2)^0.75 (shade) or
-    white; floor contours by marching squares (saddles by the cell mean).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Projection.** With :math:`(u, v, w)` the box coordinates,
+    :math:`u = 2(x - x_{\\min})/(x_{\\max} - x_{\\min}) - 1`, :math:`v` likewise from :math:`y`
+    and :math:`w = e (2(z - z_0)/(z_1 - z_0) - 1)` (:math:`e` = ``expand``, :math:`z_0` the
+    floor, :math:`z_1` the top), the page coordinates are, for :math:`\\theta, \\varphi`
+    the angles,
+
+    .. math::
+
+       a = u\\cos\\theta - v\\sin\\theta,\\quad b = u\\sin\\theta + v\\cos\\theta, \\quad s_x = a,\\quad s_y = w\\cos\\varphi + b\\sin\\varphi
+
+    (an orthographic view) and the depth is :math:`\\delta = -b\\cos\\varphi + w\\sin\\varphi`,
+    larger nearer the viewer.
+
+    **Hidden surfaces.** The grid cells are drawn as quadrilaterals in increasing order
+    of the mean depth of their corners (the painter's algorithm), after the floor
+    contours and the back edges of the box and before the three edges at the nearest
+    top corner, so that the surface hides what lies behind it. Exact for a surface over
+    a grid seen from :math:`\\varphi > 0` with cells small against its curvature; two
+    surfaces (``z2``) that cross are sorted cell by cell, which can misorder cells near
+    the crossing.
+
+    **Shading.** With :math:`n` the normal of a cell (the cross product of its
+    diagonals) and :math:`\\ell` the unit light vector, the grey level is
+    :math:`0.2 + 0.8\\,|n^\\top\\ell|/\\lVert n\\rVert` (1 = white; Lambert's cosine law with
+    an ambient fifth; the absolute cosine lights both sides of the surface).
+
+    **Contours.** Marching squares on each cell: the crossings of a level on the four
+    edges by linear interpolation; at a saddle (four crossings) the pairs are joined by
+    the side of the mean of the four corners. The levels are ``levels`` or about
+    ``nlev`` values at 1, 2 or 5 times a power of 10 within the range of ``z``.
+
+    **References**
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. Journal of
+    Classification, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
+
+    Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting
+    circles, ellipses, squares, rectangles, and rhombi. Operations Research, 53(6),
+    957-967. `https://doi.org/10.1287/opre.1050.0253
+    <https://doi.org/10.1287/opre.1050.0253>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59215,12 +59572,82 @@ def smxsrf(X: Any, D: Any, k: Any = 1, j: Any = None, eps: Any = 0, p: Any = 2, 
 
     The arguments and the result are those of R's ``smxsrf()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    X
+        An :math:`n \\times 2` configuration.
+    D
+        The :math:`n \\times n` dissimilarities :math:`\\delta_{ij}`.
+    k
+        The point moved.
+    j
+        ``NULL``, or one other point: only the error term of the pair :math:`(k, j)`
+        (their Figures 1 and 4).
+    eps
+        Smoothing values :math:`\\varepsilon \\ge 0`, one surface each (0: no smoothing).
+    p
+        The Minkowski exponent :math:`q \\ge 1` (``Inf`` allowed).
+    xlim
+        ``NULL`` (the range of ``X`` widened by half its width) or the grid's range for
+        the two coordinates of point ``k``.
+    ylim
+        ``NULL`` (the range of ``X`` widened by half its width) or the grid's range for
+        the two coordinates of point ``k``.
+    ngrid
+        Grid points per axis (at most 401).
+    full
+        ``FALSE``: the terms of the pairs with ``k`` (the part of Stress that varies,
+        as the paper plots it); ``TRUE``: all pairs.
+    root
+        ``TRUE`` for the square root of the sum, :math:`\\sigma` itself (their Figures 2
+        and 5 plot :math:`\\sigma(x_{41}, x_{42})`, whose square is the sum).
+
+    Returns
+    -------
+    A list of class ``smxsrf``: ``x``, ``y`` (the grid), ``z`` (an ``ngrid`` by
+    ``ngrid`` by ``length(eps)`` array) and ``eps``; the inputs the plot needs in the
+    attribute ``in``.
+
+    .. rdoc end
+
     Notes
     -----
-    sigma_e(x_k1, x_k2) = sum_(j != k) (delta_kj - d_kj(X | e))^2, d_ij(X | e) =
-    (sum_s h_e(x_is - x_js)^q)^(1/q), h_e(t) = t^2 / (2 e) + e / 2 for |t| < e
-    (Groenen, Heiser and Meulman 1999, eqs. 5, 7, 8; Figures 1, 2, 4, 5);
-    root: its square root.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Definition.** With :math:`h_\\varepsilon(t) = t^2/(2\\varepsilon) + \\varepsilon/2` for
+    :math:`|t| < \\varepsilon` and :math:`|t|` otherwise (their eq. 5) and the smoothed
+    distance
+    :math:`d_{ij}(X \\mid \\varepsilon) = (\\sum_s h_\\varepsilon(x_{is} - x_{js})^q)^{1/q}` (eq.
+    7; :math:`\\max_s` for :math:`q = \\infty`; :math:`\\varepsilon = 0` the Minkowski
+    distance), the value at :math:`(x_{k1}, x_{k2})` is
+
+    .. math::
+
+       \\sigma_\\varepsilon(x_{k1}, x_{k2}) = \\sum_{j \\ne k} (\\delta_{kj} - d_{kj}(X \\mid \\varepsilon))^2
+
+    (eq. 8 without weights, the terms not involving :math:`k` dropped), over one pair
+    with ``j``, over all pairs :math:`i < j` with ``full``; with ``root`` its square
+    root. The paper's example (p. 227): :math:`n = 4`, :math:`x_1 = (0, 0)`,
+    :math:`x_2 = (5, 0)`, :math:`x_3 = (2, -1)`, :math:`\\delta_{14} = 5`,
+    :math:`\\delta_{24} = 3`, :math:`\\delta_{34} = 2`; see the examples.
+
+    **Algorithm.** Direct evaluation on the :math:`n_g \\times n_g` grid,
+    :math:`O(n_g^2 n)` per :math:`\\varepsilon` (:math:`O(n_g^2 n^2)` with ``full``).
+
+    **References**
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. Journal of
+    Classification, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59238,10 +59665,51 @@ def smxcrv(eps: Any = 1, gamma: Any = 0.692258, n: Any = 401, lim: Any = 1.6) ->
 
     The arguments and the result are those of R's ``smxcrv()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    eps
+        :math:`\\varepsilon > 0`.
+    gamma
+        The ratio :math:`\\gamma/\\varepsilon`; .692258 by default, the minimiser of
+        their eq. 6.
+    n
+        Points on the curve.
+    lim
+        The curves are drawn for :math:`|t| \\le` ``lim`` :math:`\\cdot \\varepsilon`.
+
+    Returns
+    -------
+    A list of class ``smxcrv``: ``t``, ``abs``, ``g``, ``h``, ``hg``
+    (:math:`h_\\gamma`), ``eps`` and ``gamma`` (:math:`\\gamma` itself).
+
+    .. rdoc end
+
     Notes
     -----
-    g_e(t) = t^2 (3 e - |t|) / (3 e^2) + e / 3, h_e(t) = t^2 / (2 e) + e / 2 for
-    |t| < e, |t| otherwise (eqs. 3, 5); gamma = .692258 e minimises eq. 6.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    .. math::
+
+       g_\\varepsilon(t) = \\begin{cases} t^2(3\\varepsilon - |t|)/(3 \\varepsilon^2) + \\varepsilon/3 & |t| < \\varepsilon \\\\ |t| & \\text{otherwise}\\end{cases}, \\qquad h_\\varepsilon(t) = \\begin{cases} t^2/(2\\varepsilon) + \\varepsilon/2 & |t| < \\varepsilon \\\\ |t| & \\text{otherwise}\\end{cases}
+
+    (their eqs. 3 and 5). They choose :math:`\\gamma` to minimise
+    :math:`\\tau(\\gamma) = \\int_0^\\varepsilon (h_\\gamma(t) - g_\\varepsilon(t))^2 dt` (eq. 6),
+    which gives :math:`\\gamma = .692258\\varepsilon`.
+
+    **References**
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. Journal of
+    Classification, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59258,11 +59726,70 @@ def shpsrf(z: Any, p: Any = 2, T: Any = None, w: Any = None, xlim: Any = None, y
 
     The arguments and the result are those of R's ``shpsrf()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    z
+        An :math:`n \\times 2` matrix of points.
+    p
+        The Minkowski exponent :math:`p \\ge 1` (``Inf`` allowed).
+    T
+        ``NULL`` (identity, weights 1) or the rotation and weights of a ``shpfit()``
+        result: the distances are taken between :math:`W T^\\top z_i` and
+        :math:`W T^\\top c`.
+    w
+        ``NULL`` (identity, weights 1) or the rotation and weights of a ``shpfit()``
+        result: the distances are taken between :math:`W T^\\top z_i` and
+        :math:`W T^\\top c`.
+    xlim
+        ``NULL`` (the range of ``z`` widened by a quarter of its width) or the range of
+        the grid of centres.
+    ylim
+        ``NULL`` (the range of ``z`` widened by a quarter of its width) or the range of
+        the grid of centres.
+    ngrid
+        Grid points per axis (at most 401).
+    x0
+        ``NULL`` or the supporting point of the majoriser.
+
+    Returns
+    -------
+    A list of class ``shpsrf``: ``x``, ``y``, ``z`` (``ngrid`` by ``ngrid``) and, with
+    ``x0``, ``z2``, ``x0`` and ``L0`` (:math:`L(x_0)/n`).
+
+    .. rdoc end
+
     Notes
     -----
-    L(x) / n, L(x) = sum d_i^2 - (sum d_i)^2 / n (Van Deun and Groenen 2005,
-    eq. 4); with x0, g(x | x0) / n = (sum a_is u_is^2 - 2 sum u_is b_is + k) / n
-    (eq. 13), g(x0 | x0) = L(x0).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Loss.** :math:`L(x) = \\sum_i d_i^2 - (\\sum_i d_i)^2/n` (their eq. 4), ``z`` the value
+    :math:`L/n`.
+
+    **Majoriser.** With :math:`u_{is} = x_s - v_{is}` and :math:`a_{is}, b_{is}` the
+    coefficients of ``shpfit()`` at :math:`x_0` (their eqs. 7-13),
+
+    .. math::
+
+       g(x \\mid x_0) = \\sum_{is} a_{is} u_{is}^2 - 2\\sum_{is} u_{is} b_{is} + k, \\quad k: g(x_0 \\mid x_0) = L(x_0),
+
+    and ``z2`` is :math:`g/n`: :math:`g \\ge L` everywhere, equal at :math:`x_0` (the
+    sandwich of their eq. 5). For :math:`p = 2`
+    :math:`g(x \\mid x_0) = \\sum_i d_i^2 - 2\\bar d_0 \\sum_i u_i^\\top u_{i0}/d_{i0} + k`.
+
+    **References**
+
+    Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting
+    circles, ellipses, squares, rectangles, and rhombi. Operations Research, 53(6),
+    957-967. `https://doi.org/10.1287/opre.1050.0253
+    <https://doi.org/10.1287/opre.1050.0253>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59280,13 +59807,87 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
 
     The arguments and the result are those of R's ``smxcmp()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    D
+        An :math:`n \\times n` matrix of dissimilarities.
+    ndim
+        The dimensionality :math:`p` of the solution (their :math:`p`).
+    p
+        The Minkowski exponent (their :math:`q`; ``Inf`` allowed).
+    nstart
+        The number of random starts (standard normal coordinates).
+    methods
+        Any of ``"smooth"`` (distance smoothing), ``"smacof"`` and ``"kyst"``.
+    smooth
+        The number of smoothing steps :math:`r_{\\max}` (20 in the paper).
+    maxit
+        The most iterations of each fit (1000 in the paper).
+    seed
+        The seed of the random starts.
+    upd
+        The update of ``smacf()`` (``"auto"``: their eq. 22 when :math:`n > 50`) and the
+        relaxed update (both used in the paper).
+    relax
+        The update of ``smacf()`` (``"auto"``: their eq. 22 when :math:`n > 50`) and the
+        relaxed update (both used in the paper).
+    btol
+        A start reaches the lowest stress when its stress-1 is within ``btol`` of it.
+
+    Returns
+    -------
+    A list of class ``smxcmp``: ``methods``, ``stress`` (``nstart`` by methods),
+    ``mean``, ``sd``, ``min``, ``nbest`` (starts within ``btol`` of ``best``), ``box``
+    (5 by methods: whisker ends, quartiles and median, as ``graphics::boxplot()`` draws
+    them), ``best`` and ``eps0``.
+
+    .. rdoc end
+
     Notes
     -----
-    Stress-1 at the optimal dilation, (1 - (sum delta d)^2 / (sum d^2 sum
-    delta^2))^(1/2), per start and method; mean, sd, min and the starts within
-    btol of the best (Groenen, Heiser and Meulman 1999, section 5). "kyst" is a
-    steepest-descent heuristic in the manner of KYST, q = 21 for the dominance
-    metric, not that program.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Stress reported.** For a solution :math:`X` with distances :math:`d_{ij}`
+    (:math:`q`-Minkowski), Kruskal's stress-1 at the optimal dilation
+
+    .. math::
+
+       \\sigma = \\Big(1 - \\frac{(\\sum_{i<j} \\delta_{ij} d_{ij})^2}{\\sum_{i<j} d_{ij}^2 \\sum_{i<j} \\delta_{ij}^2}\\Big)^{1/2} = \\Big(\\frac{\\sigma^2(bX)}{\\eta_\\delta^2}\\Big)^{1/2}
+
+    with :math:`b = \\sum \\delta d/\\sum d^2` (their p. 238).
+
+    **Methods.** ``"smooth"``: :math:`r_{\\max}` smoothed fits with
+    :math:`\\varepsilon_r = \\varepsilon_0 (r_{\\max} - r + 1)/r_{\\max}`, each stopped after
+    ``maxit`` iterations or when :math:`\\sigma^2_\\varepsilon/\\eta_\\delta^2` changes by
+    less than :math:`10^{-6}`, then the unsmoothed fit (as ``smacf()`` with
+    ``smooth``). ``"smacof"``: the majorisation of ``smacf()`` for the Minkowski
+    exponent, stopped when :math:`\\sigma^2/\\eta_\\delta^2` changes by less than
+    :math:`10^{-8}`. ``"kyst"``: steepest descent on :math:`\\sigma^2` of the line above
+    (the step doubled after a success, halved until the stress falls), stopped when the
+    ratio of successive values lies in :math:`[.999999, 1]`; for the dominance metric
+    with :math:`q = 21`, as the paper ran KYST. This is a heuristic in the manner of KYST
+    (Kruskal 1964; Kruskal, Young and Seery 1977), not that program: its numbers are
+    not the paper's. Tunnelling and other strategies the paper cites are not specified
+    there and are not done.
+
+    **References**
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. Journal of
+    Classification, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
+
+    Kruskal, J. B. (1964). Nonmetric multidimensional scaling: a numerical method.
+    Psychometrika, 29(2), 115-129. `https://doi.org/10.1007/BF02289694
+    <https://doi.org/10.1007/BF02289694>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59307,11 +59908,89 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
 
     The arguments and the result are those of R's ``smxsim()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    n
+        The design factors: numbers of objects, dimensions, Minkowski exponents (their
+        :math:`q`) and error variances :math:`e` (their 0.15 and 0.30; 0 for error-free
+        data).
+    ndim
+        The design factors: numbers of objects, dimensions, Minkowski exponents (their
+        :math:`q`) and error variances :math:`e` (their 0.15 and 0.30; 0 for error-free
+        data).
+    p
+        The design factors: numbers of objects, dimensions, Minkowski exponents (their
+        :math:`q`) and error variances :math:`e` (their 0.15 and 0.30; 0 for error-free
+        data).
+    err
+        The design factors: numbers of objects, dimensions, Minkowski exponents (their
+        :math:`q`) and error variances :math:`e` (their 0.15 and 0.30; 0 for error-free
+        data).
+    nstart
+        As for ``smxcmp()``.
+    nrep
+        Configurations per cell (one in the paper).
+    methods
+        As for ``smxcmp()``.
+    smooth
+        As for ``smxcmp()``.
+    maxit
+        As for ``smxcmp()``.
+    seed
+        The seed of the whole design.
+    upd
+        As for ``smxcmp()``.
+    relax
+        As for ``smxcmp()``.
+    btol
+        As for ``smxcmp()``.
+
+    Returns
+    -------
+    A list of class ``smxsim``: ``cells`` (a data frame: ``n``, ``ndim``, ``p``,
+    ``err``, ``rep``, ``method``, ``mean``, ``sd``, ``min``, ``nbest``), ``box`` (5 by
+    cells: the box-plot statistics of the starts), ``out`` and ``outc`` (the starts
+    beyond the whiskers and their row of ``cells``) and ``starts`` (``cell``, the row
+    of ``cells``, and ``stress``).
+
+    .. rdoc end
+
     Notes
     -----
-    err = 0: coordinates uniform on [0, 1], delta the q-Minkowski distances;
-    err > 0: points uniform in the unit ball, delta_ij = (sum_s |x_is + e - x_js
-    - f|^q)^(1/q), e, f independent N(0, err) per i, j, s (eq. 15).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Error-free data** (``err = 0``, section 5.1): coordinates uniform on :math:`[0, 1]`,
+    :math:`\\delta_{ij}` the :math:`q`-Minkowski distances, so the global minimum is
+    stress 0; they used :math:`n = 10`, :math:`p = 1, 2, 3`, :math:`q = 1, 2, 3, 4, 5, \\infty` and
+    100 starts.
+
+    **Error-perturbed data** (``err > 0``, section 5.2): points uniform in the unit ball
+    and
+
+    .. math::
+
+       \\delta_{ij} = \\Big(\\sum_{s=1}^p |x_{is}^{(e)} - x_{js}^{(e)}|^q\\Big)^{1/q},\\quad x_{is}^{(e)} = x_{is} + N(0, e)
+
+    (their eq. 15), a new perturbation for each :math:`i, j, s`; they used
+    :math:`n = 10, 20`, :math:`p = 2, 3`, :math:`q = 1, 2, \\infty`, :math:`e = .15, .30`.
+
+    Their analysis of variance (Table 2) and the empirical data sets (Tables 4-6: cola,
+    telecommunication and ethnic-group data, not printed) are not reproduced.
+
+    **References**
+
+    Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
+    least-squares multidimensional scaling by distance smoothing. Journal of
+    Classification, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
+    <https://doi.org/10.1007/s003579900055>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59329,11 +60008,59 @@ def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
 
     The arguments and the result are those of R's ``losgeo()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    V
+        An :math:`n \\times 2` matrix of ideal points.
+    C
+        A :math:`q \\times 2` matrix of objects.
+    pair
+        Two rows of ``C``.
+    expo
+        Passed to ``losord()``.
+
+    Returns
+    -------
+    A list of class ``losgeo``: ``R``, ``dif``, ``sum``, ``dab`` (:math:`d(C_a, C_b)`),
+    ``imax``, ``imin``, ``lx``, ``ly`` (the line's ends), ``dtrue``, ``diss``, ``rho``,
+    ``rtrue``; the inputs in the attribute ``in``.
+
+    .. rdoc end
+
     Notes
     -----
-    r_ij = d(V_i, C_j); |r_ia - r_ib| <= d(C_a, C_b) <= r_ia + r_ib, equality on
-    the line through the pair outside / inside the segment; losord() of the
-    ratings beside the true pair distances (Spearman rtrue).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Line of sight.** By the triangle inequality
+    :math:`|r_{ia} - r_{ib}| \\le d(C_a, C_b) \\le r_{ia} + r_{ib}`, the first an equality exactly
+    when :math:`V_i` lies on the line through the two objects outside the segment, the
+    second exactly on the segment (for the Euclidean norm): individuals near the line
+    "see" the distance of the pair, which is why the largest differences and smallest
+    sums order the pairs (their line-of-sight theorem). ``imax`` and ``imin`` are the
+    individuals attaining the largest difference and the smallest sum.
+
+    **Order.** ``diss`` is ``losord()``'s :math:`\\hat b_{gm}` of the ratings
+    (``rev = FALSE``: small is near), ``dtrue`` the distances :math:`d(C_j, C_k)` in the
+    same pair order, ``rtrue`` their Spearman correlation and ``rho`` ``losord()``'s
+    goodness of fit.
+
+    Figures 4-6 of the paper (the proof's construction, the three schematic
+    distributions, the rating thermometer) are diagrams without data; Figures 7-12 plot
+    the 1968 election study, which the paper does not print.
+
+    **References**
+
+    Rabinowitz, G. (1976). A procedure for ordering object pairs consistent with the
+    multidimensional unfolding model. Psychometrika, 41(3), 349-373.
+    `https://doi.org/10.1007/BF02293560 <https://doi.org/10.1007/BF02293560>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59350,11 +60077,68 @@ def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: 
 
     The arguments and the result are those of R's ``shpnr()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    z
+        An :math:`n \\times 2` matrix of points.
+    lim
+        The grid of starts for both coordinates (theirs: -20 to 20 by 2).
+    step
+        The grid of starts for both coordinates (theirs: -20 to 20 by 2).
+    tol
+        The convergence tolerance: on the change of :math:`L` for the grid, on the move
+        of the centre for the disc starts (theirs: :math:`10^{-5}` each).
+    maxit
+        The most iterations.
+    nstart
+        The disc starts (theirs: 1000 on radius 1).
+    rad
+        The disc starts (theirs: 1000 on radius 1).
+    seed
+        The seed of the disc starts.
+
+    Returns
+    -------
+    A list of class ``shpnr``: ``x``, ``y`` (the grid), ``znr``, ``zmaj`` (the final
+    :math:`L/n` per start), ``table`` (``method``, ``minfit``, ``range``, ``miniter``,
+    ``maxiter``), ``center`` (the optimum) and ``pts``.
+
+    .. rdoc end
+
     Notes
     -----
-    grad L = 2 sum u_i - (2 / n) S a, Hess L = 2 n I - (2 / n) (a a' + S Q), a = sum
-    u_i / d_i, Q = sum (I / d_i - u_i u_i' / d_i^3); plain full Newton steps beside
-    the majorisation x+ = mean_i (z_i + mean(d0) u_i0 / d_i0) (eq. 16, relaxed).
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Newton-Raphson.** With :math:`u_i = x - z_i`, :math:`d_i = \\lVert u_i\\rVert`,
+    :math:`S = \\sum_i d_i`, :math:`a = \\sum_i u_i/d_i` and
+    :math:`Q = \\sum_i (I/d_i - u_i u_i^\\top/d_i^3)`,
+
+    .. math::
+
+       \\nabla L = 2\\sum_i u_i - \\frac{2}{n} S a, \\qquad \\nabla^2 L = 2nI - \\frac{2}{n}(a a^\\top + S Q),
+
+    and :math:`x \\leftarrow x - (\\nabla^2 L)^{-1} \\nabla L`, full steps, no safeguard: a
+    singular Hessian or a non-finite value gives ``NA`` (the gaps of their figure).
+    Drezner, Steiner and Wesolowsky (2002) apply Newton's method to the same criterion;
+    the paper does not give their safeguards, so this is the plain iteration.
+
+    **Majorisation.** :math:`x^+ = n^{-1}\\sum_i (z_i + \\bar d_0 u_{i0} / d_{i0})` (their eq.
+    16), the relaxed step :math:`2x^+ - x_0` taken when it does not raise :math:`L`.
+
+    **References**
+
+    Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting
+    circles, ellipses, squares, rectangles, and rhombi. Operations Research, 53(6),
+    957-967. `https://doi.org/10.1287/opre.1050.0253
+    <https://doi.org/10.1287/opre.1050.0253>`__
+
+    .. rdoc end
 
     Examples
     --------
@@ -59372,11 +60156,62 @@ def shpsim(n: Any = (3, 4, 6, 10, 20), err: Any = (0, 0.05), angle: Any = (90, 1
 
     The arguments and the result are those of R's ``shpsim()``.
 
+
+    .. rdoc begin
+
+    Parameters
+    ----------
+    n
+        The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360
+        degrees).
+    err
+        The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360
+        degrees).
+    angle
+        The design factors (theirs: 3, 4, 6, 10, 20; 0 and 5%; 90, 180 and 360
+        degrees).
+    nrep
+        Replications per cell (theirs: 100).
+    tol
+        The stopping rule (theirs: the centre moves less than :math:`10^{-5}`).
+    maxit
+        The stopping rule (theirs: the centre moves less than :math:`10^{-5}`).
+    seed
+        The seed.
+
+    Returns
+    -------
+    A list of class ``shpsim``: ``runs`` (``n``, ``err``, ``angle``, ``dist``),
+    ``cells`` and ``box`` (box statistics of :math:`\\log_{10}` distance per cell),
+    ``out`` and ``outc`` (the values beyond the whiskers and their cell) and ``table``
+    (``source``, ``SS``, ``df``, ``MS``, ``F``, ``effect``).
+
+    .. rdoc end
+
     Notes
     -----
-    Points at angles uniform on [0, a] degrees, radius 1 + e Z; the distance of
-    the fitted centre to (0, 0); ANOVA of log distance, n random (F of e, a, e x
-    a against their interactions with n), effect SS / SS total.
+
+    .. rdoc begin
+
+    From the R help page:
+
+    **Analysis of variance.** For :math:`y = \\log(\\mathrm{distance})` in the balanced
+    :math:`e \\times a \\times n` design with :math:`r` replications, the sums of squares of
+    the main effects and interactions from the cell and margin means,
+    :math:`\\mathrm{df}` the products of (levels - 1), and, with :math:`n` random and
+    :math:`e, a` fixed, :math:`F_e = MS_e/MS_{e\\times n}`, :math:`F_a = MS_a/MS_{a\\times n}`,
+    :math:`F_{e\\times a} = MS_{e\\times a}/MS_{e\\times a\\times n}`, the others against the
+    residual mean square; the effect size is :math:`SS/SS_{\\mathrm{total}}`. Their F
+    values match these denominators.
+
+    **References**
+
+    Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for inspecting
+    circles, ellipses, squares, rectangles, and rhombi. Operations Research, 53(6),
+    957-967. `https://doi.org/10.1287/opre.1050.0253
+    <https://doi.org/10.1287/opre.1050.0253>`__
+
+    .. rdoc end
 
     Examples
     --------

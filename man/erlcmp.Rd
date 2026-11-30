@@ -69,9 +69,9 @@ Errors: those of \code{\link[=erlstf]{erlstf()}}; \code{rules} not among its \co
 }
 
 \examples{
-lam <- 20 + 15 * sin(2 * pi * (0:23) / 24)
-r <- erlcmp(lam, mu = 0.5, tgt = 0.2, rules = c("none", "mean", "inf"),
-            nstep = 20)
+lam <- 6 + 4 * sin(2 * pi * (0:23) / 24)
+r <- erlcmp(lam, mu = 1, tgt = 0.2, rules = c("none", "mean", "inf"),
+            nstep = 10)
 r$tab
 op <- par(no.readonly = TRUE)
 plot(r)

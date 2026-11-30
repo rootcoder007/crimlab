@@ -58,6 +58,7 @@
 #include "cfr.h"
 #include "ckey.h"
 #include "crimlab.h"
+#include "cyq.h"
 #include "sgnl.h"
 #include "csvrd.h"
 #include "dpnd.h"
@@ -69,6 +70,9 @@
 #include "kutil.h"
 #include "qn.h"
 #include "rast.h"
+#include "rsfk.h"
+#include "gfk.h"
+#include "tsfk.h"
 #include "learn.h"
 #include "lrn.h"
 #include "pev.h"
@@ -1394,7 +1398,43 @@ bool patidx(Ctx &c, Val &out) {
   CK(th01(c, th));
   const int nr = sat<int>(a.rows());
   std::vector<double> ix(a.rows());
-  if (hasm) {
+  if (c.has("mu")) {
+    if (!hasm) return c.fail("`mu` needs the mother's genotype.");
+    if (th > 0) return c.fail("`mu` and `theta` above 0 cannot be combined.");
+    // repeat numbers of the labels, the rates and the step shares
+    std::vector<double> rc, rf, rm;
+    const std::pair<decltype(&a), std::vector<double> *> prs[3] = {{&a, &rc}, {&b, &rf}, {&m, &rm}};
+    for (const auto &pr : prs) {
+      for (const std::string &l : pr.first->lab) {
+        char *e = nullptr;
+        const double v = std::strtod(l.c_str(), &e);
+        if (l.empty() || *e != 0 || !std::isfinite(v)) return c.fail("with `mu` the alleles must be repeat numbers.");
+        pr.second->push_back(v);
+      }
+      if (pr.first->lab.empty()) *pr.second = pr.first->x;
+    }
+    Dv dm, dw, ds;
+    const bool okm = readd(c["mu"], dm) == NUM;
+    const bool okw = !c.has("mum") || readd(c["mum"], dw) == NUM;
+    const bool oks = !c.has("steps") || readd(c["steps"], ds) == NUM;
+    const std::size_t n = a.rows();
+    if (!okm || !okw || (dm.n() != 1 && dm.n() != n) || (c.has("mum") && dw.n() != 1 && dw.n() != n)) {
+      return c.fail("`mu` and `mum` must have one value or one per locus.");
+    }
+    if (!oks || (c.has("steps") && ds.n() < 1)) return c.fail("`steps` must have one value at least.");
+    std::vector<double> mu(n), mm(n, 0.0), st;
+    for (std::size_t i = 0; i < n; ++i) {
+      mu[i] = dm[dm.n() == 1 ? 0 : i];
+      if (c.has("mum")) mm[i] = dw[dw.n() == 1 ? 0 : i];
+    }
+    if (c.has("steps")) {
+      for (std::size_t i = 0; i < ds.n(); ++i) st.push_back(ds[i]);
+    } else {
+      st.push_back(0.9);
+    }
+    CK(kchk(c, clab_patmu(rc.data(), rm.data(), rf.data(), f.x.data(), nr, mu.data(), mm.data(), st.data(),
+                          static_cast<int>(st.size()), ix.data())));
+  } else if (hasm) {
     CK(kchk(c, clab_patidx(k[0].data(), k[2].data(), k[1].data(), f.x.data(), nr, ix.data())));
     for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
       ix[i] = patth(k[0][2 * i], k[0][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], k[2].data() + 2 * i,
@@ -2116,7 +2156,7 @@ const Ent ents[] = {
     {"ncvplt", "x y? type?", sv::ncvplt},
     {"eceplt", "same diff lo?", eceplt},
     {"kinidx", "g1 g2 freq rel? theta?", kinidx},
-    {"patidx", "child father freq mother? theta?", patidx},
+    {"patidx", "child father freq mother? theta? mu? mum? steps?", patidx},
     {"clrsmp", "clra reca clrb recb", clrsmp},
     {"expbnd", "y m gamma ref?", expbnd},
     {"misrd", "r1 r0 prev se sp", misrd},
@@ -2441,7 +2481,7 @@ const Ent ents[] = {
     {"optcls", "votes ndim? maxit? nstart? seed?", optcls},
     {"dblctr", "D", dblctr},
     {"cmdsf", "D ndim?", cmdsf},
-    {"smacf", "D ndim? maxit? tol? w? init? cons? nstart? p? seed?", smacf},
+    {"smacf", "D ndim? maxit? tol? w? init? cons? nstart? p? seed? smooth? eps0? upd? relax?", smacf},
     {"nmdsf", "D ndim? maxit? tol?", nmdsf},
     {"mdsfit", "ev", mdsfit},
     {"unfstr", "xr xs D w?", unfstr},
@@ -2483,10 +2523,21 @@ const Ent ents[] = {
     {"grvty", "o d cost? par? fun? imp? cons? lam? tau? tol? maxit?", grvty},
     {"clgt", "y x case level? tol? maxit? xn?", clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig? mean? nsim? seed?", grfsim},
-    {"mgwreg", "y x u v bw? nmin? tol? maxit?", mgwreg},
-    {"plncar", "y x e? w nsamp? burn? thin? seed? a0? b0? level?", plncar},
+    {"mgwreg", "y x u v bw? nmin? tol? maxit? nm?", mgwreg},
+    {"plncar", "y x e? w nsamp? burn? thin? seed? a0? b0? level? nm?", plncar},
     {"udscl", "D w? nstart? seed? exact?", udscl},
     {"asymds", "P model? ndim? maxit? tol?", asymds},
+    {"shpfit", "z p? weight? rotate? wmin? init? maxit? tol?", shpfit},
+    {"losord", "R expo? rev?", losord},
+    {"srf3d", "x y z z2? theta? phi? shade? ltheta? lphi? expand? levels? nlev? floor? px? py? zlim? grid? box?", srf3d},
+    {"smxsrf", "X D k? j? eps? p? xlim? ylim? ngrid? full? root?", smxsrf},
+    {"smxcrv", "eps? gamma? n? lim?", smxcrv},
+    {"shpsrf", "z p? T? w? xlim? ylim? ngrid? x0?", shpsrf},
+    {"smxcmp", "D ndim? p? nstart? methods? smooth? maxit? seed? upd? relax? btol?", smxcmp},
+    {"smxsim", "n? ndim? p? err? nstart? nrep? methods? smooth? maxit? seed? upd? relax? btol?", smxsim},
+    {"losgeo", "V C pair? expo?", losgeo},
+    {"shpnr", "z lim? step? tol? maxit? nstart? rad? seed?", shpnr},
+    {"shpsim", "n? err? angle? nrep? tol? maxit? seed?", shpsim},
     {"mdsbt", "V diss? method? ndim? nboot? level? seed? maxit? tol?", mdsbt},
     {"gproc", "X maxit? tol? scale?", gproc},
     {"corran", "F", corran},
@@ -2645,9 +2696,10 @@ const Ent ents[] = {
     {"plothex", "x y bins?", plothex},
     {"plotevgrid", "x", plotevgrid},
     {"plotcoh", "y unit time first win? ma? norm?", plotcoh},
-    {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term?", plotsvg},
-    {"plotpng", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? scale? dpi? file?", plotpng},
+    {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade?", plotsvg},
+    {"plotpng", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? scale? dpi? file?", plotpng},
     {"svgpng", "svg scale? dpi? file?", svgpng},
+    {"plotsvg", "plot args main? xlab? ylab? palette? grid? width? height? type? what? units? terms? stack? by? term? theta? phi? shade? zlim?", plotsvg},
     {"rvwtim", "days first due by? cuts? level?", rvwtim},
     {"entcmp", "miss days? by? hours? ref? cuts? level?", entcmp},
     {"dmvar", "dec dm out nmin? level?", dmvar},
@@ -2830,6 +2882,10 @@ const Ent ents[] = {
     {"marsfit", "x y degree? nk? nknot? thresh? penalty? newx?", marsfit},
     {"gastep", "nv pop? fit? gen? seed? type? lo? hi? popsize? pc? pm? elite? tour? xover? sigma?", gastep},
     {"gasel", "x y lrn? fold? popsize? maxgen? stall? pc? pm? elite? tour? xover? sigma? type? seed?", gasel},
+    {"erlcyc", "lam? interp? lbar? ra? mu tgt? plen? rules? lag? mx? pat? cyc? ph? nrec? nint?", erlcyc},
+    {"erlinf", "lam? interp? lbar? ra? mu cyc? ph? n?", erlinf},
+    {"erlrel", "mu rho ra? plen? tgt? rules? lag? mx? cyc? nrec? nint?", erlrel},
+    {"erlisa", "lam? interp? lbar? ra? mu tgt? plen? pat? cyc? ph? nrec? nint? maxit? tol?", erlisa},
     {"mgq", "lam mu cs2? c? ca2?", w6a::mgq},
     {"bdq", "lam mu c? k? src? mu0? ks?", w6a::bdq},
     {"jacknw", "gam rt mu c?", w6a::jacknw},

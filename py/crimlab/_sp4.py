@@ -363,8 +363,9 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
     A list of class ``lnnidx``: ``stat``, a named vector (``n``, ``mean``, ``min``,
     ``max``, ``exp``, ``index``, ``sd``, ``se``, ``t``, ``df``, ``pclu``, ``ptwo``,
     ``len``); ``nnd`` and ``nn`` (each incident's nearest-neighbour distance and
-    neighbour, 1-based); ``snap`` (0 for Manhattan); ``dist``; and ``x``, ``y``,
-    ``seg`` as given, for the plot.
+    neighbour, 1-based); ``snap`` (0 for Manhattan); ``dist``; and ``x``, ``y`` and
+    ``seg`` (the lines as a data frame of vertices ``x``, ``y`` and line ``id``; absent
+    without lines), for the plot.
 
     ``plot()``: what ``ptmap()`` returns, invisibly.
 
@@ -902,7 +903,7 @@ def mgwreg(y: Any, x: Any, u: Any, v: Any, bw: Any = None, nmin: Any = 10, tol: 
     A list of class ``mgwreg``: ``coef``, ``se`` (matrices, one row per observation and
     one column per covariate), ``bw``, ``enp`` (named by covariate), ``fitted``,
     ``resid``, ``trs``, ``sigma2``, ``rss``, ``r2``, ``aicc``, ``iter`` (rounds of the
-    two runs), ``conv``.
+    two runs), ``conv``, and ``u``, ``v`` (the coordinates, for the map).
 
     ``plot()``: what ``ptmap()`` returns, invisibly.
 

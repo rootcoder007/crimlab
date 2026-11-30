@@ -28,7 +28,7 @@ def ldafit(x: Any = None, y: Any = None, type: Any = "lda", prior: Any = None,  
     ----------
     x
         The predictors: a numeric matrix (or a data frame of numeric columns), no
-        missing values.
+        missing values. For the methods, a ``ldafit`` object.
     y
         The class of each row: a factor (its levels in their order), or text, logical
         or numeric values (sorted).
@@ -115,12 +115,12 @@ def ldafit(x: Any = None, y: Any = None, type: Any = "lda", prior: Any = None,  
     **References**
 
     James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). *An Introduction to
-    Statistical Learning with Applications in R*, 2nd ed. Springer, New York, sec. 4.4.
+    Statistical Learning with Applications in R*, 2nd ed. Springer, New York, ch. 4.
     `https://doi.org/10.1007/978-1-0716-1418-1
     <https://doi.org/10.1007/978-1-0716-1418-1>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical
-    Learning*, 2nd ed. Springer, New York, sec. 4.3.
+    Learning*, 2nd ed. Springer, New York, ch. 4.
     `https://doi.org/10.1007/978-0-387-84858-7
     <https://doi.org/10.1007/978-0-387-84858-7>`__
 
@@ -162,6 +162,11 @@ def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale:
     y
         The outcome: numbers (regression) or classes (a factor, text or logical
         values).
+    task
+        ``NULL`` (the default) to take classes for a factor, text or logical ``y`` and
+        numbers otherwise; ``"class"`` to take a numeric ``y`` as class labels (as the
+        command line and Python do by default for codes); or ``"numeric"`` (which needs
+        a numeric ``y``).
     k
         The number of neighbours: one whole number from 1 to the rows of ``x`` less
         one.
@@ -221,8 +226,8 @@ def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale:
     row at a time. Squared distances within :math:`10^{-12}` (relative, for squares
     above 1) of the :math:`k`-th count as tied. The method assumes the outcome changes
     smoothly with the predictors on the scale used; with many columns the nearest rows
-    are not near (the curse of dimensionality, Hastie et al. 2009, sec. 2.5). No
-    weighting of neighbours by distance, no categorical predictors, no search tree.
+    are not near (the curse of dimensionality, Hastie et al. 2009, ch. 2). No weighting
+    of neighbours by distance, no categorical predictors, no search tree.
 
     **References**
 
@@ -232,7 +237,7 @@ def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale:
     <https://doi.org/10.1007/978-1-0716-1418-1>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical
-    Learning*, 2nd ed. Springer, New York, sec. 2.3.2 and 13.3.
+    Learning*, 2nd ed. Springer, New York, ch. 2, pp. 9-41, and ch. 13, pp. 459-483.
     `https://doi.org/10.1007/978-0-387-84858-7
     <https://doi.org/10.1007/978-0-387-84858-7>`__
 
@@ -337,12 +342,12 @@ def nbfit(x: Any = None, ncat: Any = None, y: Any = None, laplace: Any = 0, prio
     **References**
 
     James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). *An Introduction to
-    Statistical Learning with Applications in R*, 2nd ed. Springer, New York, sec.
-    4.4.4. `https://doi.org/10.1007/978-1-0716-1418-1
+    Statistical Learning with Applications in R*, 2nd ed. Springer, New York, ch. 4.
+    `https://doi.org/10.1007/978-1-0716-1418-1
     <https://doi.org/10.1007/978-1-0716-1418-1>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical
-    Learning*, 2nd ed. Springer, New York, sec. 6.6.3.
+    Learning*, 2nd ed. Springer, New York, ch. 6.
     `https://doi.org/10.1007/978-0-387-84858-7
     <https://doi.org/10.1007/978-0-387-84858-7>`__
 
@@ -453,7 +458,7 @@ def qrfor(x: Any = None, y: Any = None, newx: Any = None, tau: Any = (0.1, 0.5, 
     Research*, 7, 983-999.
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, ch. 5. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 5, pp. 205-258. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end
@@ -485,7 +490,8 @@ def gamfit(x: Any = None, y: Any = None, fam: Any = "gaussian", nseg: Any = 20, 
     ----------
     x
         The predictors: a numeric matrix (or data frame of numeric columns) of at least
-        two rows, no missing values; every column gets a smooth.
+        two rows, no missing values; every column gets a smooth. For the methods, a
+        ``gamfit`` object.
     y
         The outcome: numbers (``"gaussian"``), 0/1 (``"binomial"``) or counts
         (``"poisson"``).
@@ -603,7 +609,7 @@ def gamfit(x: Any = None, y: Any = None, fam: Any = "gaussian", nseg: Any = 20, 
     <https://doi.org/10.1201/9781315370279>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 2.6.2. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical

@@ -62,7 +62,8 @@ struct It {
   std::string col = "#000000", fill = "none", txt;
   double lw = 1.6, op = 1, r = 3.4, cap = 0;
   int lty = 1, pch = 0, anc = 0;
-  bool edge = false, hz = false;
+  bool edge = false, hz = false, pm = false;  // pm: txt is SVG markup already
+  double ang = 0;  // TXT: turned anticlockwise by ang degrees
   std::vector<int> pchs;
   ax::Cols cols;
 };
@@ -91,6 +92,7 @@ struct Fig {
   std::string main, palette = "grey";
   std::vector<Pan> p;
   bool grid = false;
+  int nc = 0;  // columns of panels; 0: about the square root of their number
   double w = 720, h = 480;
 };
 
@@ -197,7 +199,8 @@ inline void item(std::string &o, const It &i, const Box &b) {
     if (i.kind == PTS) mark(o, i.pchs.empty() ? i.pch : i.pchs[k % i.pchs.size()], x, y, i.r, col);
     if (i.kind == TXT) {
       o += "<text x=\"" + px(x) + "\" y=\"" + px(y + 4) + "\" font-size=\"12\" fill=\"" + col + "\"" +
-           (i.anc == 1 ? " text-anchor=\"middle\"" : i.anc == 2 ? " text-anchor=\"end\"" : "") + ">" + esc(i.txt) +
+           (i.ang != 0 ? " transform=\"rotate(" + num(-i.ang, 1) + " " + px(x) + " " + px(y) + ")\"" : "") +
+           (i.anc == 1 ? " text-anchor=\"middle\"" : i.anc == 2 ? " text-anchor=\"end\"" : "") + ">" + (i.pm ? i.txt : esc(i.txt)) +
            "</text>";
     }
     if (i.kind == SEG && k % 2 == 0 && k + 1 < i.x.size()) {
@@ -300,7 +303,7 @@ inline void panel(std::string &o, Pan p, double cx, double cy, double cw, double
 
 // The document: the panels in a grid, the title of the figure above them.
 inline std::string draw(const Fig &f) {
-  const int n = sat<int>(f.p.size()), nc = sat<int>(std::ceil(std::sqrt(static_cast<double>(n))));
+  const int n = sat<int>(f.p.size()), nc = f.nc > 0 ? f.nc : sat<int>(std::ceil(std::sqrt(static_cast<double>(n))));
   const int nr = (n + nc - 1) / nc;
   const double top = f.main.empty() || n == 1 ? 0 : 26;
   std::string o = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + px(f.w) + " " + px(f.h) + "\" width=\"" +
@@ -1039,6 +1042,8 @@ inline bool bsdid(In s) {
 #include "jsvg4.inc"
 #include "jsvg5.inc"
 #include "jsvgops.inc"
+#include "jsvgcyc.inc"
+#include "jsvg6.inc"
 
 // The plots: the function that makes the rows and the one that draws them.
 struct Plot {
@@ -1170,6 +1175,9 @@ const Plot plots[] = {
     {"erlq", op::erlq, rerlq},
     {"erlstf", op::erlstf, rerlstf},
     {"erlcmp", op::erlcmp, rerlcmp},
+    {"erlcyc", ::erlcyc, rerlcyc},
+    {"erlinf", ::erlinf, rerlinf},
+    {"erlisa", ::erlisa, rerlisa},
     {"rotcov", op::rotcov, rrotcov},
     {"shmin", op::shmin, rshmin},
     {"howprf", op::howprf, rhowprf},
@@ -1177,7 +1185,16 @@ const Plot plots[] = {
     {"fcroll", op::fcroll, rfcroll},
     {"trfgr", op::trfgr, rtrfgr},
     {"crtrt", op::crtrt, rcrtrt},
-    {"ebsafe", op::ebsafe, rebsafe}};
+    {"ebsafe", op::ebsafe, rebsafe},
+    {"srf3d", srf3d, rsrf3d},
+    {"smxsrf", smxsrf, rsmxsrf},
+    {"smxcrv", smxcrv, rsmxcrv},
+    {"shpsrf", shpsrf, rshpsrf},
+    {"losgeo", losgeo, rlosgeo},
+    {"smxcmp", smxcmp, rsmxcmp},
+    {"smxsim", smxsim, rsmxsim},
+    {"shpnr", shpnr, rshpnr},
+    {"shpsim", shpsim, rshpsim}};
 
 }  // namespace sv
 

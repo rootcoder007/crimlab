@@ -375,7 +375,7 @@ def rcalib(score: Any, y: Any, newscore: Any = None, method: Any = "platt", link
     <https://doi.org/10.2307/2333203>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, ch. 9. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 9, pp. 325-332. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end

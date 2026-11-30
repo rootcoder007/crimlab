@@ -166,11 +166,8 @@ bool k_ldafit(const Node &a, Node &out, std::string &err) {
   if (!getm(a, "x", X, err) || !lrn2k::ycode(a, "y", X.r, K, y, err)) return false;
   const int n = X.r;
   p = X.c;
-  const std::string type = lrn2k::gstr(a, "type", "lda");
-  if (type != "lda" && type != "qda") {
-    err = "`type` must be \"lda\" or \"qda\".";
-    return false;
-  }
+  std::string type;
+  if (!getch(a, "type", {"lda", "qda"}, type, err)) return false;
   std::vector<int> nk(static_cast<std::size_t>(K), 0);
   for (int c : y) ++nk[static_cast<std::size_t>(c)];
   if (has(a, "prior")) {
@@ -233,11 +230,12 @@ bool k_ldafit(const Node &a, Node &out, std::string &err) {
   if (lda) canon(X, mu, nk, ch, out);
   if (!lrn2k::newx(a, p, z, err)) return false;
   if (z.r > 0) fore(z, mu, ch, pr, out, "ppost", "pred");
-  Node m = lrn2k::mhead("ldafit", p);
+  Node m = lrn2k::mhead("ldafit", p, a);
   m.add("type", str(type));
   m.add("prior", vec(pr));
   m.add("means", mnode(mu));
   m.add("ch", mnode(ch));
+  lrn2k::mlev(m, a, K);
   out.add("mdl", m);
   return true;
 }

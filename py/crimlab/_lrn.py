@@ -504,8 +504,8 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
 
        P_{ij} = \frac{\sum_b 1\{c_{bi} = c_{bj} = 0\}\, 1\{\ell_b(i) = \ell_b(j)\}}{\sum_b 1\{c_{bi} = c_{bj} = 0\}}
 
-    over the trees that left both rows out of their bag (Breiman 2001; Berk 2016, sec.
-    5.8; ``randomForest``'s ``oob.prox``), 0 for a pair never out together, and
+    over the trees that left both rows out of their bag (Breiman 2001; Berk 2016, ch.
+    5; ``randomForest``'s ``oob.prox``), 0 for a pair never out together, and
     :math:`P_{ii} = 1`. Gini importance: for a split node :math:`t` with children
     :math:`t_L, t_R`, :math:`W_t` the number of bag draws that reach it (each row
     counted :math:`c_{bi}` times, as the tree was grown on them) and
@@ -556,7 +556,7 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     <https://doi.org/10.1186/1471-2105-8-25>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 5.8. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 5, pp. 205-258. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random sampling with a
@@ -760,9 +760,9 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
 
     **Discrete AdaBoost.M1 (fam = "adam1")**
 
-    The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016, sec. 6.2;
-    Hastie, Tibshirani and Friedman 2009, Algorithm 10.1), not its exponential-loss
-    gradient form above. With :math:`K \ge 2` classes, weights :math:`v_i = w_i / \sum w`; for
+    The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016, ch. 6;
+    Hastie, Tibshirani and Friedman 2009, ch. 10), not its exponential-loss gradient
+    form above. With :math:`K \ge 2` classes, weights :math:`v_i = w_i / \sum w`; for
     :math:`m = 1, \dots, M` (``ntree``): grow a classification tree :math:`G_m` on the
     weights :math:`v` (weighted Gini, depth at most ``nsplit``, at least ``minnode``
     rows in a leaf, the leaf forecasting its class of largest weight),
@@ -817,7 +817,7 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     <https://doi.org/10.1006/jcss.1997.1504>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 6.2. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 6, pp. 259-289. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine.

@@ -952,7 +952,8 @@ def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     :math:`\xi_0 = 0.1` (GPD) or the Gumbel moment estimates and :math:`\xi_0 = 0.1` (GEV),
     stopping when the simplex's function values agree to :math:`10^{-12}(1 + |\ell|)` or
     after 4000 iterations (``conv`` is then ``FALSE``); infeasible points have
-    :math:`-\ell = \infty`. The same algorithm runs in every language.
+    :math:`-\ell = \infty`. The fit is compiled in the C++ core: R and the command line
+    run the same code.
 
     **Assumptions**
 
@@ -1094,13 +1095,15 @@ def zicnt(y: Any, x: Any = None, z: Any = None, expo: Any = None, dist: Any = No
 
     **Algorithm**
 
-    BFGS (``stats::optim()``, relative tolerance :math:`10^{-12}`, at most ``maxit``
-    steps) from :math:`\beta = (\log\bar y, 0, \dots)` (less the mean log exposure),
-    :math:`\gamma = 0`, :math:`\log\theta = 0`; the C++ mirror uses the package's BFGS with
-    the same start and score, so the two agree to the optimiser's tolerance (about
-    :math:`10^{-6}`), not to rounding. ``conv`` is ``FALSE`` when the steps ran out.
-    Cost :math:`O(n q)` per evaluation. Points with :math:`|\log \theta| \ge 230` are
-    outside the domain. For :math:`\theta > 10^3 \max(y_i, 1)` the differences
+    The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a
+    backtracking line search; R and the command line run the same compiled fit, so they
+    agree to rounding), until the largest score element is below
+    :math:`10^{-8}(1 + |\ell|)` or ``maxit`` steps, from
+    :math:`\beta = (\log\bar y, 0, \dots)` (less the mean log exposure), :math:`\gamma = 0`,
+    :math:`\log\theta = 0`. ``conv`` is ``FALSE`` when the steps ran out; ``iter`` counts
+    the steps. Cost :math:`O(n q)` per evaluation. Points with
+    :math:`|\log \theta| \ge 230` are outside the domain. For
+    :math:`\theta > 10^3 \max(y_i, 1)` the differences
     :math:`\log\Gamma(y + \theta) - \log\Gamma(\theta)` and
     :math:`\psi(y + \theta) - \psi(\theta)` are taken from :math:`\sum_{j<y}\log(\theta + j)`
     and :math:`\sum_{j<y} 1/(\theta + j)` expanded in :math:`j/\theta` to
@@ -1238,12 +1241,13 @@ def cmpreg(y: Any, x: Any = None, z: Any = None, expo: Any = None, level: Any = 
     unit, :math:`K = 64 \cdot 2^j` the smallest such that every unit has :math:`K - 1 > \mu_i`
     and its last term below :math:`e^{-40}` of its largest; the terms then decrease
     with ratios below :math:`r = (\mu_i/K)^{\nu_i}`, so the omitted tail is below
-    :math:`e^{-40}/(1 - r)` of the largest term. More than 131072 terms is refused. BFGS
-    (``stats::optim()``, relative tolerance :math:`10^{-12}`, at most ``maxit`` steps)
-    from :math:`\beta = (\log\bar y - \overline{\log E}, 0, \dots)`, :math:`\gamma = 0` (the
-    Poisson). The C++ mirror uses the package BFGS from the same start: agreement to
-    the optimiser's tolerance (about :math:`10^{-6}`). ``conv`` is ``FALSE`` when the
-    steps ran out.
+    :math:`e^{-40}/(1 - r)` of the largest term. More than 131072 terms is refused. The
+    quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a
+    backtracking line search; R and the command line run the same compiled fit, so they
+    agree to rounding), until the largest score element is below
+    :math:`10^{-8}(1 + |\ell|)` or ``maxit`` steps, from
+    :math:`\beta = (\log\bar y - \overline{\log E}, 0, \dots)`, :math:`\gamma = 0` (the Poisson).
+    ``conv`` is ``FALSE`` when the steps ran out; ``iter`` counts the steps.
 
     **Assumptions**
 
@@ -1378,23 +1382,25 @@ def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, nstart: Any = 10,
 
     **Algorithm**
 
-    BFGS (``stats::optim()``, relative tolerance :math:`10^{-12}`, at most ``maxit``
-    steps) from ``nstart`` starts, the best log-likelihood kept. Start 1: units ranked
-    by :math:`y_i/E_i` (ties in input order) and cut into :math:`K` groups of equal
-    size; :math:`\beta_k`'s intercept the log of group :math:`k`'s rate
-    :math:`\sum y/\sum E` (floored at 0.1), slopes 0, :math:`\theta_k = 1`, equal weights.
-    Starts 2 to ``nstart``: the same intercepts plus standard normal draws and weight
-    logits :math:`a_k` of half a standard normal draw, from R's generator after
-    ``set.seed(seed)`` (the C++ mirror draws the same numbers with the package
-    generator). The mixture likelihood has local maxima: ``starts`` shows the
-    log-likelihood each start reached, and the print method how many came within 0.01
-    of the best; few such starts mean an unstable fit (raise ``nstart``, reconsider
-    :math:`K`). The component labels are resolved by ordering the components by
-    intercept. Lord et al. (2021) give the model, not an estimation algorithm (Park and
-    Lord 2009 fit it by Gibbs sampling); EM would reach the same maxima. The C++ mirror
-    uses the package BFGS: agreement to the optimiser's tolerance. ``conv`` is
-    ``FALSE`` when the steps of the best start ran out :math:`\theta_k < 10^{-100}` is
-    outside the domain; large :math:`\theta_k` are computed as in ``zicnt()``.
+    The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a
+    backtracking line search; R and the command line run the same compiled fit, so they
+    agree to rounding), until the largest score element is below
+    :math:`10^{-8}(1 + |\ell|)` or ``maxit`` steps, from ``nstart`` starts, the best
+    log-likelihood kept. Start 1: units ranked by :math:`y_i/E_i` (ties in input order)
+    and cut into :math:`K` groups of equal size; :math:`\beta_k`'s intercept the log of
+    group :math:`k`'s rate :math:`\sum y/\sum E` (floored at 0.1), slopes 0,
+    :math:`\theta_k = 1`, equal weights. Starts 2 to ``nstart``: the same intercepts plus
+    standard normal draws and weight logits :math:`a_k` of half a standard normal draw,
+    the numbers R draws after ``set.seed(seed)`` (drawn by the core's copy of R's
+    generator; the random-number state of the R session is not touched). The mixture
+    likelihood has local maxima: ``starts`` shows the log-likelihood each start
+    reached, and the print method how many came within 0.01 of the best; few such
+    starts mean an unstable fit (raise ``nstart``, reconsider :math:`K`). The component
+    labels are resolved by ordering the components by intercept. Lord et al. (2021)
+    give the model, not an estimation algorithm (Park and Lord 2009 fit it by Gibbs
+    sampling); EM would reach the same maxima. ``conv`` is ``FALSE`` when the steps of
+    the best start ran out :math:`\theta_k < 10^{-100}` is outside the domain; large
+    :math:`\theta_k` are computed as in ``zicnt()``.
 
     **Assumptions**
 
@@ -1538,12 +1544,14 @@ def nstlgt(y: Any, x: Any = None, nest: Any = None, ref: Any = None, common: Any
 
     **Algorithm**
 
-    BFGS (``stats::optim()``, relative tolerance :math:`10^{-12}`, at most ``maxit``
-    steps): the multinomial logit from :math:`\beta = 0`, then the nested model from its
-    estimate and :math:`\lambda = 1`. Inclusive values and
-    :math:`\log\sum_h e^{\lambda_h I_{ih}}` as log-sum-exp. The C++ mirror uses the
-    package BFGS from the same starts: agreement to the optimiser's tolerance. ``conv``
-    is ``FALSE`` when the steps ran out.
+    The quasi-Newton minimiser of the C++ core (BFGS on the inverse Hessian with a
+    backtracking line search; R and the command line run the same compiled fit, so they
+    agree to rounding), until the largest score element is below
+    :math:`10^{-8}(1 + |\ell|)` or ``maxit`` steps: the multinomial logit from
+    :math:`\beta = 0`, then the nested model from its estimate and :math:`\lambda = 1`.
+    Inclusive values and :math:`\log\sum_h e^{\lambda_h I_{ih}}` as log-sum-exp. ``conv``
+    is ``FALSE`` when the steps ran out; ``iter`` counts the steps of the second fit
+    (of the first when there is no free :math:`\lambda`).
 
     **Assumptions**
 
@@ -1569,8 +1577,9 @@ def nstlgt(y: Any, x: Any = None, nest: Any = None, ref: Any = None, common: Any
     McFadden, D. (eds.), *Structural Analysis of Discrete Data with Econometric
     Applications*. MIT Press, Cambridge, MA, pp. 198-272.
 
-    Train, K. E. (2009). *Discrete Choice Methods with Simulation*, 2nd ed. Cambridge
-    University Press. Chapter 4 (nested logit).
+    Train, K. E. (2003). *Discrete Choice Methods with Simulation*. Cambridge
+    University Press, Cambridge. ISBN 0-521-81696-3. Section 4.2 (nested logit), pp.
+    81-90.
 
     .. rdoc end
 
@@ -1687,13 +1696,14 @@ def mxlgt(y: Any, x: Any, rand: Any, dist: Any = "n", ref: Any = None, ndraw: An
     of :math:`\vartheta`) uses the radical-inverse sequence in the :math:`d`-th prime
     base, its first 10 elements discarded, unit :math:`i` taking the elements
     :math:`(i - 1)R + 1, \dots, iR` of what remains; :math:`z = \Phi^{-1}(u)`. The draws are
-    fixed for the whole fit. BFGS (``stats::optim()``, relative tolerance
-    :math:`10^{-12}`, at most ``maxit`` steps): the multinomial logit first
+    fixed for the whole fit. The quasi-Newton minimiser of the C++ core (BFGS on the
+    inverse Hessian with a backtracking line search; R and the command line run the
+    same compiled fit, so they agree to rounding), until the largest score element is
+    below :math:`10^{-8}(1 + |\ell|)` or ``maxit`` steps: the multinomial logit first
     (``llmnl``), then the mixed model from its estimate with every :math:`\sigma = 0.1`
     (at :math:`\sigma = 0` the score in :math:`\sigma` vanishes by symmetry). Cost
-    :math:`O(nRJp)` per evaluation. The C++ mirror uses the same draws and the package
-    BFGS: agreement to the optimiser's tolerance. ``conv`` is ``FALSE`` when the steps
-    ran out.
+    :math:`O(nRJp)` per evaluation. ``conv`` is ``FALSE`` when the steps of the mixed
+    fit ran out; ``iter`` counts them.
 
     **Assumptions**
 
@@ -1729,8 +1739,9 @@ def mxlgt(y: Any, x: Any, rand: Any, dist: Any = "n", ref: Any = None, ndraw: An
     severities and the mixed logit model: an exploratory empirical analysis. *Accident
     Analysis and Prevention*, 40(1), 260-266. doi:10.1016/j.aap.2007.06.006.
 
-    Train, K. E. (2009). *Discrete Choice Methods with Simulation*, 2nd ed. Cambridge
-    University Press. Chapters 6 and 9 (mixed logit, Halton draws).
+    Train, K. E. (2003). *Discrete Choice Methods with Simulation*. Cambridge
+    University Press, Cambridge. ISBN 0-521-81696-3. Chapter 6 (mixed logit), pp.
+    138-154; sections 9.3.3-9.3.5 (Halton draws), pp. 224-238.
 
     .. rdoc end
 

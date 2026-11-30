@@ -101,11 +101,11 @@ def tvtspl(n: Any, frac: Any = (0.5, 0.25, 0.25), strata: Any = None, seed: Any 
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 1.6.2. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 1, pp. 1-53. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical
-    Learning*, 2nd ed. Springer, New York, sec. 7.2.
+    Learning*, 2nd ed. Springer, New York, ch. 7.
     `https://doi.org/10.1007/978-0-387-84858-7
     <https://doi.org/10.1007/978-0-387-84858-7>`__
 
@@ -213,7 +213,7 @@ def knnsm(x: Any, y: Any, k: Any = None, span: Any = 0.25, newx: Any = None) -> 
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 2.5.1. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Hastie, T. J. and Tibshirani, R. J. (1990). *Generalized Additive Models*. Chapman
@@ -340,9 +340,9 @@ def rspfit(x: Any, y: Any, deg: Any = 1, k: Any = 3, knots: Any = None, newx: An
     **Assumptions and what is not done**
 
     The intervals assume the additive spline is the true mean function with independent
-    errors of constant variance: Berk (2016, sec. 2.2) stresses that with knots chosen
-    by looking at the data they are too narrow and that the fit is then a description,
-    not a model (see ``ssinf()`` for inference after selection by sample splitting). No
+    errors of constant variance: Berk (2016, ch. 2) stresses that with knots chosen by
+    looking at the data they are too narrow and that the fit is then a description, not
+    a model (see ``ssinf()`` for inference after selection by sample splitting). No
     interactions between predictors (see ``tpsreg()`` for a surface in two predictors);
     outside the range of a column the polynomial pieces are extrapolated, unlike the
     natural spline of ``splfit()``. No missing values, no weights; knot choice is not
@@ -351,11 +351,11 @@ def rspfit(x: Any, y: Any, deg: Any = 1, k: Any = 3, knots: Any = None, newx: An
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, secs. 2.2.1-2.2.2. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical
-    Learning*, 2nd ed. Springer, New York, sec. 5.2.
+    Learning*, 2nd ed. Springer, New York, ch. 5.
     `https://doi.org/10.1007/978-0-387-84858-7
     <https://doi.org/10.1007/978-0-387-84858-7>`__
 
@@ -471,7 +471,7 @@ def tpsreg(x: Any, y: Any, lambda_: Any = None, df: Any = None, newx: Any = None
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 2.6.1. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Wahba, G. (1990). *Spline Models for Observational Data*. SIAM, Philadelphia.
@@ -564,7 +564,7 @@ def krrfit(x: Any, y: Any, kern: Any = "radial", sigma: Any = None, degree: Any 
 
     the penalty being the squared norm of the kernel part in the reproducing-kernel
     Hilbert space of :math:`k` (Wahba 1990, ch. 1; Hastie, Tibshirani and Friedman
-    2009, sec. 5.8); the intercept is not penalised. It solves
+    2009, ch. 5); the intercept is not penalised. It solves
     :math:`(K + \lambda I)\alpha + b 1 = y`, :math:`1'\alpha = 0`. The fitted values are
     :math:`\hat y = H y` with :math:`df = tr H = n - \lambda \, tr (Q_2' K Q_2 + \lambda I)^{-1}`,
     :math:`Q_2` an orthonormal basis of the vectors orthogonal to :math:`1`.
@@ -590,11 +590,11 @@ def krrfit(x: Any, y: Any, kern: Any = "radial", sigma: Any = None, degree: Any 
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 2.9. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of Statistical
-    Learning*, 2nd ed. Springer, New York, sec. 5.8.
+    Learning*, 2nd ed. Springer, New York, ch. 5.
     `https://doi.org/10.1007/978-0-387-84858-7
     <https://doi.org/10.1007/978-0-387-84858-7>`__
 
@@ -720,7 +720,7 @@ def ssinf(x: Any, y: Any, frac: Any = 0.5, crit: Any = "aic", maxp: Any = None, 
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 2.8. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Berk, R., Brown, L., Buja, A., Zhang, K. and Zhao, L. (2013). Valid post-selection
@@ -869,7 +869,7 @@ def adlas(x: Any, y: Any, gamma: Any = 1, init: Any = None, pf: Any = None, lamb
     <https://doi.org/10.18637/jss.v033.i01>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, ch. 2. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 2, pp. 55-127. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end
@@ -980,7 +980,7 @@ def svrfit(x: Any, y: Any, kern: Any = "radial", cost: Any = 1, epsilon: Any = 0
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 7.2.4. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 7, pp. 291-310. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Smola, A. J. and Schoelkopf, B. (2004). A tutorial on support vector regression.
@@ -1166,7 +1166,7 @@ def marsfit(x: Any, y: Any, degree: Any = 1, nk: Any = None, nknot: Any = 50, th
     <https://doi.org/10.1214/aos/1176347963>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 3.14. `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 3, pp. 129-186. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     .. rdoc end
@@ -1312,13 +1312,12 @@ def gasel(x: Any, y: Any, lrn: Any = "ols", fold: Any = 5, popsize: Any = 50, ma
     subsets). The loss of the chosen subset is optimistic, being the minimum over the
     subsets visited: estimate the error of the chosen model on test data
     (``tvtspl()``); inference on it needs ``ssinf()``. Reinforcement learning, which
-    Berk (2016, sec. 8.3) discusses only conceptually, is not implemented.
+    Berk (2016, ch. 8) discusses only conceptually, is not implemented.
 
     **References**
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
-    Springer, Cham, sec. 8.3 (pages to verify).
-    `https://doi.org/10.1007/978-3-319-44048-4
+    Springer, Cham, ch. 8, pp. 311-323. `https://doi.org/10.1007/978-3-319-44048-4
     <https://doi.org/10.1007/978-3-319-44048-4>`__
 
     Holland, J. H. (1975). *Adaptation in Natural and Artificial Systems*. University

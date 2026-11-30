@@ -1485,7 +1485,7 @@ def ediv(x: Any, sig: float = 0.05, nperm: int = 199, minseg: int = 30, alpha: f
 
     Matteson, D. S. and James, N. A. (2014). A nonparametric approach for multiple
     change point analysis of multivariate data. *Journal of the American Statistical
-    Association* 109, 334-345. `https://doi.org/10.1080/01621459.2013.849605
+    Association* 109(505), 334-345. `https://doi.org/10.1080/01621459.2013.849605
     <https://doi.org/10.1080/01621459.2013.849605>`__
 
     Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via joint
@@ -1743,21 +1743,23 @@ def tfarim(y: Any, x: Any = None, tf: Any = None, order: Any = (0, 0, 0), mean: 
     **Variance**
 
     The covariance of the estimates is the inverse of the numerical Hessian of
-    :math:`\tfrac{n_a}{2}\log(S/n_a)` (central differences), the large-sample result
-    for conditional least squares; ``z`` and ``p`` are the Wald statistics against 0
-    (normal). Forecasts given future inputs ``xnew`` continue the effect recursion and
-    the ARIMA noise with future :math:`a` = 0; their standard errors are
+    :math:`\tfrac{n_a}{2}\log(S/n_a)` (central second differences, steps
+    :math:`10^{-4}\max(1, |z_j|)`; all ``NA`` when it is singular), the large-sample
+    result for conditional least squares; ``z`` and ``p`` are the Wald statistics
+    against 0 (normal). Forecasts given future inputs ``xnew`` continue the effect
+    recursion and the ARIMA noise with future :math:`a` = 0; their standard errors are
     :math:`\hat\sigma(\sum_{j<h}\psi_j^2)^{1/2}` with :math:`\psi` the weights of
     :math:`\theta(B)/(\phi(B) \nabla^d)` (input coefficients taken as known).
 
     **Algorithm**
 
     Starting values: :math:`\omega_{k,0}` and :math:`\mu` from least squares of
-    :math:`\nabla^d y_t` on the differenced delayed inputs, every other parameter 0. The
-    Nelder-Mead search of ``hwfc()`` (tolerance :math:`10^{-10}`, at most 5000
-    evaluations) minimises :math:`\tfrac{n_a}{2}\log(S/n_a)` over the raw parameters;
-    stationarity and invertibility are not imposed (check the estimates). :math:`O(n k)`
-    per evaluation.
+    :math:`\nabla^d y_t` on the differenced delayed inputs (the normal equations; all 0
+    when they are singular), every other parameter 0. The Nelder-Mead search of
+    ``hwfc()`` (tolerance :math:`10^{-10}`, at most 5000 evaluations) minimises
+    :math:`\tfrac{n_a}{2}\log(S/n_a)` over the raw parameters; stationarity and
+    invertibility are not imposed (check the estimates). :math:`O(n k)` per evaluation.
+    The fit is compiled in the C++ core: R and the command line run the same code.
 
     **Assumptions**
 
@@ -1780,11 +1782,12 @@ def tfarim(y: Any, x: Any = None, tf: Any = None, order: Any = (0, 0, 0), mean: 
 
     Box, G. E. P., Jenkins, G. M. and Reinsel, G. C. (2008). *Time Series Analysis:
     Forecasting and Control*, 4th ed. Wiley, Hoboken. Chapters 11-13 (transfer function
-    models, their fitting, intervention analysis).
+    models, their fitting, intervention analysis). ISBN 978-0-470-27284-8.
+    `https://doi.org/10.1002/9781118619193 <https://doi.org/10.1002/9781118619193>`__
 
     Box, G. E. P. and Tiao, G. C. (1975). Intervention analysis with applications to
     economic and environmental problems. *Journal of the American Statistical
-    Association* 70, 70-79. `https://doi.org/10.1080/01621459.1975.10480264
+    Association* 70(349), 70-79. `https://doi.org/10.1080/01621459.1975.10480264
     <https://doi.org/10.1080/01621459.1975.10480264>`__
 
     .. rdoc end

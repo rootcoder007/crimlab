@@ -5,10 +5,12 @@
 // vote agreement and the Mardia fit by hand, classical scaling of points
 // on a line, a Procrustes rotation onto itself, the correlation of two
 // categories over two units, the Lotka-Volterra rates of a flat series,
-// R's gamma draws of a shape below 1, and the refusals.
+// R's gamma draws of a shape below 1, the refusals, and the Halton
+// radical inverse of rsfk.cpp.
 #include <cmath>
 #include <string>
 
+#include "rsfk.h"
 #include "svk.h"
 #include "tchk.h"
 
@@ -111,4 +113,13 @@ void t_svt(tk &T, int big) {
   tk_eq(T, "sv.dnfar", svk::dnorm(3e154), 0, 0);
   const Node sn = svk::str("theft");
   tk_true(T, "sv.str", sn.k == Node::STR && sn.s.size() == 1 && sn.s[0] == "theft");
+  // the radical inverses of mxlgt's Halton draws (rsfk.cpp): 1..7 in base
+  // 2 are 1/2, 1/4, 3/4, 1/8, 5/8, 3/8, 7/8; 1..4 in base 3 are 1/3, 2/3,
+  // 1/9, 4/9
+  const double h2[] = {0.5, 0.25, 0.75, 0.125, 0.625, 0.375, 0.875};
+  bool hok = true;
+  for (int k = 1; k <= 7; ++k) hok = hok && rsk::mxhal(k, 2) == h2[k - 1];
+  hok = hok && rsk::mxhal(1, 3) == 1.0 / 3 && rsk::mxhal(2, 3) == 2.0 / 3;
+  hok = hok && std::fabs(rsk::mxhal(3, 3) - 1.0 / 9) < 1e-16 && std::fabs(rsk::mxhal(4, 3) - 4.0 / 9) < 1e-16;
+  tk_true(T, "sv.halton", hok);
 }
