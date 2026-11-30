@@ -35,6 +35,13 @@
 #' `nfp` gives that bound for each pair's index (\eqn{N} the number of
 #' pairs screened, an upper bound on the unrelated ones).
 #'
+#' @section Algorithm:
+#' For every pair of a remains profile and a reference: the markers typed
+#' in both, the marker index above from `freq` (an allele absent from
+#' `freq` is refused), their product, and `nfp` \eqn{= N / KI}{= N / KI};
+#' the pairs sorted by index, largest first (ties by `rem`, then `ref`).
+#' \eqn{O(n_{rem}\, n_{ref}\, L)}{O(n_rem n_ref L)} for \eqn{L}{L} markers.
+#'
 #' @section Assumptions and limits:
 #' Unrelated founders, Hardy-Weinberg and independent markers, no mutation
 #' (one inconsistent marker gives an index of 0 for parent and self), no
