@@ -334,6 +334,7 @@ print.erlstf <- function(x, ...) {
     q
   }
   run <- function(p, rec) {
+    bg <- 0
     pd <- lq <- matrix(NA_real_, nstep, n)
     pde <- lqe <- numeric(n)
     for (i in seq_len(n)) {
@@ -348,7 +349,7 @@ print.erlstf <- function(x, ...) {
           k3 <- f(p + h / 2 * k2, lam[i], cs[i])
           k4 <- f(p + h * k3, lam[i], cs[i])
           p <- p + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-          big <<- max(big, p[top + 1L])
+          bg <- max(bg, p[top + 1L])
         }
       }
       if (rec) {
@@ -356,21 +357,27 @@ print.erlstf <- function(x, ...) {
         lqe[i] <- sum(pmax(k - cs[i], 0) * p)
       }
     }
-    list(p = p, pd = pd, lq = lq, pde = pde, lqe = lqe)
+    list(p = p, pd = pd, lq = lq, pde = pde, lqe = lqe, big = bg)
   }
   p <- if (is.null(p0)) c(1, rep(0, top)) else p0
   if (is.null(cycles)) {
     for (cy in seq_len(200)) {
-      p1 <- run(p, FALSE)$p
+      q <- run(p, FALSE)
+      big <- max(big, q$big)
+      p1 <- q$p
       done <- max(abs(p1 - p)) < 1e-10
       p <- p1
       if (done) break
     }
   } else {
-    for (cy in seq_len(cycles - 1)) p <- run(p, FALSE)$p
+    for (cy in seq_len(cycles - 1)) {
+      q <- run(p, FALSE)
+      big <- max(big, q$big)
+      p <- q$p
+    }
   }
   r <- run(p, TRUE)
-  r$big <- big
+  r$big <- max(big, r$big)
   r
 }
 

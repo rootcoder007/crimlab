@@ -111,7 +111,9 @@ knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL) {
     o$conf <- table(actual = factor(lev[y], lev), forecast = o$class)
   }
   if (!is.null(nx)) {
-    if (num) o$pred <- r$pred else {
+    if (num) {
+      o$pred <- r$pred
+    } else {
       o$pprob <- .l2pm(r$pprob, lev)
       o$pred <- .l2fac(r$pred, lev)
     }

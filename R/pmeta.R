@@ -240,7 +240,9 @@ pmeta <- function(y, se = NULL, w = NULL, mod = NULL, ord = 1,
   m <- sum(w * y) / sum(w)
   s2 <- if (isw) sum(w * (y - m)^2) / (k - 1) else 1
   se <- sqrt(s2 / sum(w))
-  q <- if (isw) stats::qt((1 + level) / 2, k - 1) else {
+  q <- if (isw) {
+    stats::qt((1 + level) / 2, k - 1)
+  } else {
     stats::qnorm((1 + level) / 2)
   }
   z <- m / se
