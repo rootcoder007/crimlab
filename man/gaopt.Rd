@@ -93,7 +93,7 @@ argument invisibly.
 }
 \description{
 A generational genetic algorithm (Holland 1975; Goldberg 1989), which
-Berk (2016, sec. 8.3; section and pages to verify on l14) describes as
+Berk (2016, ch. 8, pp. 311-323) describes as
 a search over a large discrete space. \code{gasel()} uses it for its
 criminal-justice use there: choosing the predictors of a forecasting
 model by cross-validated loss, the whole search in the compiled code.
@@ -151,7 +151,7 @@ maximum (tests check that it finds the one brute force finds on small
 problems, \eqn{2^6} subsets). The loss of the chosen subset is
 optimistic, being the minimum over the subsets visited: estimate the
 error of the chosen model on test data (\code{\link[=tvtspl]{tvtspl()}}); inference on it
-needs \code{\link[=ssinf]{ssinf()}}. Reinforcement learning, which Berk (2016, sec. 8.3)
+needs \code{\link[=ssinf]{ssinf()}}. Reinforcement learning, which Berk (2016, ch. 8)
 discusses only conceptually, is not implemented.
 }
 
@@ -167,7 +167,7 @@ g$par
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, sec. 8.3 (pages to verify).
+Perspective}, 2nd ed. Springer, Cham, ch. 8, pp. 311-323.
 \doi{10.1007/978-3-319-44048-4}
 
 Holland, J. H. (1975). \emph{Adaptation in Natural and Artificial

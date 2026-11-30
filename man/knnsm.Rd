@@ -39,7 +39,7 @@ predictor: the data and the smooth) return their argument invisibly.
 }
 \description{
 Smooths \eqn{y} on one or more predictors by the mean of \eqn{y} over
-the \eqn{k} nearest rows (Berk 2016, sec. 2.5.1): a running mean whose
+the \eqn{k} nearest rows (Berk 2016, ch. 2): a running mean whose
 window holds a fixed number of neighbours rather than a fixed width,
 so that it widens where the data are sparse.
 }
@@ -104,7 +104,7 @@ plot(s)
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, sec. 2.5.1.
+Perspective}, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 \doi{10.1007/978-3-319-44048-4}
 
 Hastie, T. J. and Tibshirani, R. J. (1990). \emph{Generalized Additive

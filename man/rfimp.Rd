@@ -87,7 +87,7 @@ Liaw, A. and Wiener, M. (2002). Classification and regression by
 randomForest. \emph{R News}, 2(3), 18-22.
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, sec. 5.8.
+Perspective}, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 \doi{10.1007/978-3-319-44048-4}
 }
 \seealso{

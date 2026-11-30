@@ -81,8 +81,8 @@ The lasso path of a numeric response with a weight on the penalty of
 each coefficient: the adaptive lasso of Zou (2006), whose weights come
 from initial estimates so that large effects are shrunk less, or any
 penalty factors (0 to keep a predictor unpenalised, for instance prior
-record in a model that must keep it). Berk (2016, sec. 2.8 and the
-penalised fits of ch. 2) treats the lasso as a selection device whose
+record in a model that must keep it). Berk (2016, ch. 2 and its
+penalised fits) treats the lasso as a selection device whose
 coefficients are not to be read as effects; the weights make its
 selection consistent under conditions Zou gives.
 }
@@ -161,7 +161,7 @@ paths for generalized linear models via coordinate descent. \emph{Journal
 of Statistical Software}, 33(1), 1-22. \doi{10.18637/jss.v033.i01}
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, ch. 2.
+Perspective}, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 \doi{10.1007/978-3-319-44048-4}
 }
 \seealso{

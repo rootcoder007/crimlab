@@ -14,7 +14,8 @@ smacf(
   cons = NULL,
   nstart = 1,
   p = 2,
-  seed = 42
+  seed = 42,
+  smooth = 0
 )
 }
 \arguments{
@@ -37,21 +38,20 @@ the configuration is restricted to \eqn{X = E C} (confirmatory MDS).}
 
 \item{nstart}{The number of starts; the lowest stress is kept.}
 
-\item{p}{The Minkowski exponent, \eqn{1 \le p \le 2}{1 <= p <= 2} (2 is
-Euclidean, 1 city block). Values above 2 and the dominance metric
-(\eqn{p \to \infty}{p -> Inf}) are refused: the majorisation coded
-(Groenen, Mathar and Heiser 1995) holds for \eqn{p \le 2}{p <= 2}
-only; Borg and Groenen (2005, sec. 17.2) define the distances for all
-\eqn{p \ge 1}{p >= 1} but give no algorithm for \eqn{p > 2}{p > 2}
-(they cite Groenen, Heiser and Meulman 1999, not coded here).}
+\item{p}{The Minkowski exponent, \eqn{p \ge 1}{p >= 1} (2 is
+Euclidean, 1 city block, \code{Inf} the dominance metric).}
 
 \item{seed}{The seed of the random starts (as \code{\link[=set.seed]{set.seed()}} takes it);
 with \code{nstart = 1}, \code{p = 2} and no \code{cons} the start is the normal one
 from seed 42 as before.}
+
+\item{smooth}{The number \eqn{R} of distance-smoothing stages run
+before the fit (Groenen, Heiser and Meulman 1999); 0 (the default)
+for none, 20 as in their experiments.}
 }
 \value{
 A list of class \code{smacf}: \code{coords}, \code{stress} (raw stress), \code{iter}
-and \code{conv}; with the options also \code{p}, with \code{cons} \code{C} (and at
+and \code{conv}; with the options also \code{p} (and \code{smooth} when above 0), with \code{cons} \code{C} (and at
 \eqn{p = 2} \code{lackfit} and \code{lackcon}), with \code{nstart > 1} \code{starts},
 \code{nlocal} and \code{nexp}.
 }
@@ -116,9 +116,85 @@ stress of each, \code{nlocal} the number of distinct values (relative
 \eqn{10^{-6}}) and \code{nexp} the estimate \eqn{n_m (n_s - 1) / (n_s - n_m -
 2)}{nm (ns - 1) / (ns - nm - 2)} of the number of local minima (Boender
 1984; Borg and Groenen 2005, eq. 13.1), \code{NA} unless \eqn{n_s > n_m +
-2}{ns > nm + 2}. Exponents above 2 (whose majorisation differs) and
-ordinal transformations in this form are not done.
+2}{ns > nm + 2}. Ordinal transformations in this form are not done
+(see \code{\link[=nmdsf]{nmdsf()}}).
 }
+\section{Exponents above 2 and the dominance metric}{
+
+For \eqn{2 < p < \infty}{2 < p < Inf} the Hessian of \eqn{d^2(t) =
+(\sum_s |t_s|^p)^{2/p}}{d^2(t) = (sum_s |t_s|^p)^(2/p)} has largest
+eigenvalue at most \eqn{2(p - 1)}{2 (p - 1)} (Groenen, Heiser and
+Meulman 1999, sec. 3.2), so with \eqn{u = z_i - z_j}{u = z_i - z_j}
+\deqn{d_{ij}^2(X) \le (p - 1) \sum_s t_s^2 - 2 \sum_s t_s u_s \Big(p -
+1 - \frac{|u_s|^{p-2}}{d_{ij}^{p-2}(Z)}\Big) + c_{ij}}{d_ij^2(X) <= (p -
+1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) / d_ij(Z)^(p-2)) +
+c_ij}
+(their eq. 11 with \eqn{a = \lambda/2}{a = lambda/2}), \eqn{t_s = x_{is}
+- x_{js}}{t_s = x_is - x_js}. For \eqn{p = \infty}{p = Inf}, with
+\eqn{v_1 \ge v_2}{v1 >= v2} the two largest \eqn{|u_s|}{|u_s|} (the first
+on dimension \eqn{\phi_1}{phi1}), \eqn{a = v_1/(v_1 - v_2)}{a = v1 / (v1
+- v2)} and
+\deqn{d_{ij}^2(X) \le a \sum_s t_s^2 - 2 a \Big(\sum_{s \ne \phi_1} t_s
+u_s + t_{\phi_1} v_2 \operatorname{sign}(u_{\phi_1})\Big) + c_{ij}}{d_ij^2(X)
+<= a sum_s t_s^2 - 2 a (sum_(s != phi1) t_s u_s + t_phi1 v2
+sign(u_phi1)) + c_ij}
+(eq. 12), which touches \eqn{d^2}{d^2} at \eqn{u}{u} and at \eqn{u}{u}
+with its two largest entries swapped; it is a valid bound for every
+\eqn{t}{t}. When \eqn{v_1 - v_2}{v1 - v2} is below \eqn{g = 10^{-3} \max_s
+|u_s|}{g = 1e-3 max_s |u_s|} (plus the tiny bound above), \eqn{v_1}{v1} is
+replaced by \eqn{v_2 + g}{v2 + g}: the bound is then tight at that point
+instead of \eqn{u}{u} (the paper adds a small constant the same way), so a
+step may raise stress slightly; the lowest stress met is returned. The
+term \eqn{-d_{ij}(X)}{-d_ij(X)} is bounded by its supporting hyperplane
+(eq. 9: \eqn{-\sum_s t_s \operatorname{sign}(u_s)
+|u_s|^{p-1}/d_{ij}^{p-1}(Z)}{-sum_s t_s sign(u_s) |u_s|^(p-1) /
+d_ij(Z)^(p-1)}; for \eqn{p = \infty}{p = Inf} the term
+\eqn{-t_{\phi_1}\operatorname{sign}(u_{\phi_1})}{-t_phi1 sign(u_phi1)}).
+The update is as above, \eqn{x_s = (A_s + 11^\top/n)^{-1} g_s}{x_s = (A_s
++ 11'/n)^-1 g_s} (their eq. 18).
+}
+
+\section{Distance smoothing}{
+
+With \code{smooth} \eqn{= R > 0}{= R > 0} each absolute coordinate difference
+is replaced by the smoother (Groenen, Heiser and Meulman 1999, eq. 5)
+\deqn{h_\varepsilon(t) = \begin{cases} t^2/(2\varepsilon) +
+\varepsilon/2, & |t| < \varepsilon \\ |t|, & |t| \ge \varepsilon
+\end{cases}}{h_e(t) = t^2 / (2 e) + e / 2 if |t| < e, |t| otherwise}
+so that \eqn{d_{ij}(X \mid \varepsilon) = (\sum_s
+h_\varepsilon^p(x_{is} - x_{js}))^{1/p}}{d_ij(X | e) = (sum_s h_e(x_is -
+x_js)^p)^(1/p)} (eq. 7) and the smoothed stress \eqn{\sum_{i<j} w_{ij}
+(\delta_{ij} - d_{ij}(X \mid \varepsilon))^2}{sum w_ij (delta_ij - d_ij(X
+| e))^2} (eq. 8) has fewer local minima for large \eqn{\varepsilon}{e}.
+Stage \eqn{r = 1, \dots, R}{r = 1, ..., R} minimises it with
+\eqn{\varepsilon_r = \varepsilon_0 (R - r + 1)/R}{e_r = e0 (R - r + 1) /
+R} from the previous stage's solution, and the ordinary fit follows from
+the last. \eqn{\varepsilon_0 = 0.6922 \sqrt{p} \max_i \sum_j w_{ij}
+\delta_{ij} / \sum_j w_{ij}}{e0 = 0.6922 sqrt(p) max_i sum_j w_ij
+delta_ij / sum_j w_ij}, at most \eqn{\varepsilon_{\max} = 2 m^{-1/p}
+\max \delta_{ij}}{e_max = 2 m^(-1/p) max delta_ij} (\eqn{m}{m} = \code{ndim};
+for \eqn{p = \infty}{p = Inf}, \eqn{\varepsilon_{\max}}{e_max}), the
+paper's choice. Each stage is a majorisation (Appendix C): the bounds
+above are applied to \eqn{v_s = h_\varepsilon(u_s)}{v_s = h_e(u_s)} in
+place of \eqn{|u_s|}{|u_s|} (Hoelder for \eqn{p \le 2}{p <= 2}), then
+\eqn{h_\varepsilon^2(t) \le 2t^2 - 2t(2u - h_\varepsilon(u)
+h_\varepsilon'(u)) + c}{h_e(t)^2 <= 2 t^2 - 2 t (2 u - h_e(u) h_e'(u)) +
+c} (the second derivative of \eqn{h_\varepsilon^2}{h_e^2} is at most 4)
+and \eqn{-h_\varepsilon(t) \le -t h_\varepsilon'(u) + c}{-h_e(t) <= -t
+h_e'(u) + c} (convexity); for \eqn{p = \infty}{p = Inf} the gap repair
+uses \eqn{g = \varepsilon}{g = e} (Appendix C). The constants are the
+tight ones (\eqn{p - 1}{p - 1} and 2; the paper writes \eqn{\lambda}{lambda}
+and \eqn{\kappa}{kappa}, twice as large, in Appendix C), which give the
+same fixed points with larger steps. The relaxed update and the
+\eqn{n > 50}{n > 50} shortcut (eq. 22) are not used. \code{stress} and
+\code{iter} are those of the final, unsmoothed fit. Smoothing raises the
+chance of the global minimum; it does not guarantee it: for the
+dominance metric on a five-object example in the tests, 100 smoothed
+starts end at stress 0.304 (100 plain starts: 0.379) while the global
+minimum, 0.098, which the iteration keeps once near it, has a narrow
+basin.
+}
+
 \examples{
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))
@@ -127,6 +203,7 @@ smacf(D)$stress
 E <- matrix(rnorm(20), 10)
 smacf(D, cons = E)$C
 smacf(D, p = 1, nstart = 3)$starts
+smacf(D, p = Inf, smooth = 5)$stress
 }
 \references{
 de Leeuw, J. (1977). Applications of convex analysis to
@@ -143,6 +220,11 @@ restrictions on the configuration. In P. R. Krishnaiah (ed.),
 Groenen, P. J. F., Mathar, R. and Heiser, W. J. (1995). The
 majorization approach to multidimensional scaling for Minkowski
 distances. \emph{Journal of Classification}, 12(1), 3-19.
+
+Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
+optimization in least-squares multidimensional scaling by distance
+smoothing. \emph{Journal of Classification}, 16(2), 225-254.
+\doi{10.1007/s003579900055}
 }
 \seealso{
 Other scaling:
@@ -168,6 +250,7 @@ Other scaling:
 \code{\link[=irtem]{irtem()}},
 \code{\link[=irtlik]{irtlik()}},
 \code{\link[=irtpst]{irtpst()}},
+\code{\link[=losord]{losord()}},
 \code{\link[=mdsbt]{mdsbt()}},
 \code{\link[=mdsfit]{mdsfit()}},
 \code{\link[=mlsmu]{mlsmu()}},
@@ -182,6 +265,7 @@ Other scaling:
 \code{\link[=ordocl]{ordocl()}},
 \code{\link[=procrs]{procrs()}},
 \code{\link[=scboot]{scboot()}},
+\code{\link[=shpfit]{shpfit()}},
 \code{\link[=smunf]{smunf()}},
 \code{\link[=udscl]{udscl()}},
 \code{\link[=unfstr]{unfstr()}},

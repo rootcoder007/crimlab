@@ -55,7 +55,7 @@ returns \eqn{\hat f}{f} at \code{newx}; \code{print()} its argument invisibly.
 }
 \description{
 Fits a numeric response by a sum of products of hinge functions chosen
-from the data (Friedman 1991; Berk 2016, sec. 3.14): a piecewise-linear
+from the data (Friedman 1991; Berk 2016, ch. 3): a piecewise-linear
 regression whose knots, variables and (with \code{degree > 1}) interactions
 are found by a forward search and pruned by generalised
 cross-validation. A smooth relative of the regression tree.
@@ -123,7 +123,7 @@ Friedman, J. H. (1991). Multivariate adaptive regression splines.
 \doi{10.1214/aos/1176347963}
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, sec. 3.14.
+Perspective}, 2nd ed. Springer, Cham, ch. 3, pp. 129-186.
 \doi{10.1007/978-3-319-44048-4}
 }
 \seealso{

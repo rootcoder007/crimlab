@@ -159,7 +159,7 @@ R}. Chapman and Hall/CRC, Boca Raton, ch. 12.
 \doi{10.1201/9780367816377}
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression
-Perspective}, 2nd ed. Springer, Cham, ch. 6.
+Perspective}, 2nd ed. Springer, Cham, ch. 6, pp. 259-289.
 \doi{10.1007/978-3-319-44048-4}
 }
 \seealso{
