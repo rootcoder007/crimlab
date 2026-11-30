@@ -69,6 +69,21 @@ v_{jk}^2}{= v_jk^2}, \code{ccor} \eqn{= \alpha_k^2 v_{jk}^2 / \sum_l
 optimum the weighted sum of squared dissimilarities splits into the
 inertia and the error (Greenacre and Groenen 2016, section 4).
 
+\strong{The paper's printed shares.} For the 41 Catalan counties of
+their section 5 (arc cos distances of the proportions, equal masses)
+\code{webip()} gives the printed weights (1.61, 2.10, 2.23, 1.52, 1.47,
+1.31, 0.90, 5.37) and the printed congruence 0.989, but the inertia
+shares 58.6\\% and 29.6\\%, not the printed 54.2\\% and 37.1\\%. The printed
+shares are those of the SVD with \eqn{D_w = \mathrm{diag}(w)}{Dw =
+diag(w)} (54.23\\% and 37.06\\% with the estimated weights): the paper's
+biplot puts the weights themselves, not their squares, on the
+diagonal of \eqn{D_w}{Dw}, which does not reproduce the fitted
+distances of its eq. 2. Masses (equal) and centring (columns, by the
+masses) are not the cause: double centring gives the same split. This
+function keeps \eqn{D_w = \mathrm{diag}(w^2)}{Dw = diag(w^2)}, so that
+distances between rows of \code{rowp} (all dimensions) are the fitted
+\eqn{d_{ij}(w)}{d_ij(w)}.
+
 \strong{Assumptions.} A constant column is refused (it gets no weight).
 For Euclidean distances of standardised data the weights are the
 inverse standard deviations and the biplot is that of principal
