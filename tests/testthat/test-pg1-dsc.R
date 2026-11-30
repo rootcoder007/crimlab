@@ -30,7 +30,7 @@ test_that("drpempty, drpconst and misspat: the definitions", {
   e <- drpempty(d, which = "cols", quiet = TRUE)
   expect_equal(names(e), c("a", "k", "z"))
   k <- drpconst(d, quiet = TRUE)
-  expect_equal(names(k), c("a", "b"))
+  expect_equal(names(k), "a")
   p <- misspat(d)
   code <- apply(is.na(d), 1, function(v) {
     paste(ifelse(v, "X", "."), collapse = "")

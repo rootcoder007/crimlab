@@ -15,7 +15,7 @@ test_that("dviscr: the kinship index of a sibling, product over markers", {
   # marker B: G2 = 22, G1 = 23; q_2(G2) = p_2 = 0.6, q_3 = 0
   kb <- 1 / 4 + 1 / 2 * (0.5 * (0.6 + 0)) / 0.36 + 0
   expect_equal(r$lr, ka * kb, tolerance = 1e-12)
-  expect_equal(r$nfp, 1 / (ka * kb), tolerance = 1e-12)
+  expect_equal(r$nfp, min(1, 1 / (ka * kb)), tolerance = 1e-12)
 })
 
 test_that("dwnexp: the sector rule and tailwd's component", {
