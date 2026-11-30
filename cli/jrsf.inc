@@ -1519,6 +1519,232 @@ bool cmpreg(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- nbmix (R/nbmix.R)
+
+struct Nmd {
+  const std::vector<double> *y, *x, *off;
+  int p, k;
+};
+
+// Posteriors tau (n x k column-major), means mu, weights w, theta at t;
+// the log-likelihood (.nmll()); score into g when g is not null.
+inline double nmll(const Nmd &d, const double *t, double *g, std::vector<double> &tau, std::vector<double> &mu,
+                   std::vector<double> &w, std::vector<double> &th) {
+  const std::vector<double> &y = *d.y, &x = *d.x;
+  const std::size_t n = y.size(), p = sat<std::size_t>(d.p), k = sat<std::size_t>(d.k);
+  th.assign(k, 0);
+  w.assign(k, 0);
+  std::vector<double> a(k, 0.0);
+  for (std::size_t j = 0; j < k; ++j) th[j] = std::exp(t[p * k + j]);
+  for (std::size_t j = 1; j < k; ++j) a[j] = t[p * k + k + j - 1];
+  double am = a[0], sw = 0;
+  for (double v : a) am = std::max(am, v);
+  for (std::size_t j = 0; j < k; ++j) sw += (w[j] = std::exp(a[j] - am));
+  for (double &v : w) v /= sw;
+  tau.assign(n * k, 0);
+  mu.assign(n * k, 0);
+  std::vector<double> de(n * k), dt(n * k);
+  double l = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    double m = -HUGE_VAL;
+    for (std::size_t j = 0; j < k; ++j) {
+      double eta = (*d.off)[i];
+      for (std::size_t c = 0; c < p; ++c) eta += x[c * n + i] * t[j * p + c];
+      const Zcp cp = zicp(y[i], eta, th[j]);
+      tau[j * n + i] = std::log(w[j]) + cp.lf;
+      mu[j * n + i] = cp.mu;
+      de[j * n + i] = cp.d;
+      dt[j * n + i] = cp.dt;
+      m = std::max(m, tau[j * n + i]);
+    }
+    double s = 0;
+    for (std::size_t j = 0; j < k; ++j) s += std::exp(tau[j * n + i] - m);
+    for (std::size_t j = 0; j < k; ++j) tau[j * n + i] = std::exp(tau[j * n + i] - m) / s;
+    l += m + std::log(s);
+  }
+  if (g) {
+    const std::size_t q = p * k + 2 * k - 1;
+    for (std::size_t j = 0; j < q; ++j) g[j] = 0;
+    for (std::size_t j = 0; j < k; ++j) {
+      double st = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        for (std::size_t c = 0; c < p; ++c) g[j * p + c] -= x[c * n + i] * tau[j * n + i] * de[j * n + i];
+        g[p * k + j] -= tau[j * n + i] * dt[j * n + i];
+        st += tau[j * n + i];
+      }
+      if (j > 0) g[p * k + k + j - 1] -= st - static_cast<double>(n) * w[j];
+    }
+    for (std::size_t j = 0; j < q; ++j) {
+      if (!std::isfinite(g[j])) return -HUGE_VAL;
+    }
+  }
+  return std::isfinite(l) ? l : -HUGE_VAL;
+}
+
+inline double nmnll(const double *t, double *g, void *vp) {
+  std::vector<double> tau, mu, w, th;
+  const double l = nmll(*static_cast<const Nmd *>(vp), t, g, tau, mu, w, th);
+  return std::isfinite(l) ? -l : HUGE_VAL;
+}
+
+bool nbmix(Ctx &c, Val &out) {
+  std::vector<double> y;
+  CK(vr::esvec(c, "y", 0, y));
+  bool any = false;
+  for (double v : y) {
+    if (v < 0 || v != std::floor(v)) return ckstop(c, "`y` must be whole numbers from 0");
+    any = any || v > 0;
+  }
+  if (!any) return ckstop(c, "`y` has no events: every count is 0");
+  const std::size_t n = y.size();
+  std::vector<double> xm;
+  std::vector<std::string> xn;
+  int pi = 1;
+  CK(xmof(c, "x", n, xm, pi, xn));
+  const double kd = c.has("k") ? vr::adone(c["k"]) : 2;
+  if (!(kd >= 2 && kd <= static_cast<double>(n) / 5 && kd == std::floor(kd))) {
+    return ckstop(c, "`k` must be one whole number from 2 to n / 5");
+  }
+  std::vector<double> ex(n, 1.0), off(n, 0.0);
+  if (c.has("expo") && c["expo"].t != Val::NUL) {
+    CK(vr::esvec(c, "expo", n, ex));
+    for (double v : ex) {
+      if (v <= 0) return ckstop(c, "`expo` must be positive numbers");
+    }
+  }
+  for (std::size_t i = 0; i < n; ++i) off[i] = std::log(ex[i]);
+  double lv = 0.95;
+  CK(vr::eslev(c, lv));
+  const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 1000;
+  if (!(mx >= 1 && mx == std::floor(mx) && mx <= INT_MAX)) return ckstop(c, "`maxit` must be one whole number from 1");
+  const std::size_t k = static_cast<std::size_t>(kd), p = sat<std::size_t>(pi), q = p * k + 2 * k - 1;
+  // start: ranks of y / E (ties first come first) cut into k groups
+  std::vector<std::size_t> ord(n);
+  for (std::size_t i = 0; i < n; ++i) ord[i] = i;
+  std::stable_sort(ord.begin(), ord.end(), [&](std::size_t a, std::size_t b) { return y[a] / ex[a] < y[b] / ex[b]; });
+  std::vector<double> sy(k, 0.0), se(k, 0.0), t(q, 0.0);
+  for (std::size_t r = 0; r < n; ++r) {
+    const std::size_t gq = static_cast<std::size_t>(std::ceil(static_cast<double>(r + 1) * kd / static_cast<double>(n))) - 1;
+    sy[gq] += y[ord[r]];
+    se[gq] += ex[ord[r]];
+  }
+  for (std::size_t j = 0; j < k; ++j) t[j * p] = std::log(std::max(0.1, sy[j] / se[j]));
+  Nmd d{&y, &xm, &off, pi, static_cast<int>(k)};
+  std::vector<double> work(q * q + 5 * q), v(q * q), w3(3 * q);
+  double fv = 0;
+  int it = 0;
+  const int rc = qn::min(sat<int>(q), t.data(), nmnll, &d, sat<int>(mx), 1e-8, &fv, &it, work.data(),
+                         static_cast<double>(n * q));
+  if (rc < 0 || qn::hcov(sat<int>(q), t.data(), nmnll, &d, v.data(), w3.data()) != 0) {
+    return ckstop(c, "the information matrix is not positive definite at the fit");
+  }
+  // relabel by increasing intercept; covariance through the linear map
+  std::vector<std::size_t> pm(k);
+  for (std::size_t j = 0; j < k; ++j) pm[j] = j;
+  std::stable_sort(pm.begin(), pm.end(), [&](std::size_t a, std::size_t b) { return t[a * p] < t[b * p]; });
+  std::vector<double> jm(q * q, 0.0), tt(q, 0.0), vv(q * q, 0.0), tmp(q * q, 0.0);
+  auto J = [&](std::size_t r, std::size_t cc) -> double & { return jm[r * q + cc]; };
+  for (std::size_t j = 0; j < k; ++j) {
+    for (std::size_t cc = 0; cc < p; ++cc) J(j * p + cc, pm[j] * p + cc) = 1;
+    J(p * k + j, p * k + pm[j]) = 1;
+    if (j > 0) {
+      if (pm[j] > 0) J(p * k + k + j - 1, p * k + k + pm[j] - 1) = 1;
+      if (pm[0] > 0) J(p * k + k + j - 1, p * k + k + pm[0] - 1) = -1;
+    }
+  }
+  for (std::size_t r = 0; r < q; ++r) {
+    for (std::size_t cc = 0; cc < q; ++cc) tt[r] += J(r, cc) * t[cc];
+  }
+  for (std::size_t r = 0; r < q; ++r) {
+    for (std::size_t cc = 0; cc < q; ++cc) {
+      for (std::size_t m = 0; m < q; ++m) tmp[r * q + cc] += J(r, m) * v[m * q + cc];
+    }
+  }
+  for (std::size_t r = 0; r < q; ++r) {
+    for (std::size_t cc = 0; cc < q; ++cc) {
+      for (std::size_t m = 0; m < q; ++m) vv[r * q + cc] += tmp[r * q + m] * J(cc, m);
+    }
+  }
+  std::vector<double> tau, mu, w, th;
+  const double ll = nmll(d, tt.data(), nullptr, tau, mu, w, th);
+  const double zq = clab_qnorm(1 - (1 - lv) / 2);
+  Val cf;
+  std::vector<double> comp, cn1;
+  std::vector<std::string> term;
+  const std::vector<std::string> tn = zinm(xn, pi, "x");
+  for (std::size_t j = 0; j < k; ++j) {
+    for (std::size_t cc = 0; cc < p; ++cc) {
+      comp.push_back(static_cast<double>(j + 1));
+      term.push_back(tn[cc]);
+    }
+    cn1.push_back(static_cast<double>(j + 1));
+  }
+  put(cf, "comp", col(comp));
+  put(cf, "term", vstrs(term));
+  const Val wt = wtab(tt, vv, p * k, q, zq);
+  for (std::size_t j = 0; j < wt.k.size(); ++j) put(cf, wt.k[j].c_str(), wt.a[j]);
+  std::vector<double> ts(k), tl(k), thh(k), ws(k), wl(k), wh(k);
+  for (std::size_t j = 0; j < k; ++j) {
+    const std::size_t ii = p * k + j;
+    const double s = std::sqrt(vv[ii * q + ii]);
+    ts[j] = th[j] * s;
+    tl[j] = std::exp(tt[ii] - zq * s);
+    thh[j] = std::exp(tt[ii] + zq * s);
+    // var(w_j) = g' V_a g with g_m = w_j (delta_jm - w_m), m = 2..k
+    double sv = 0;
+    for (std::size_t a = 1; a < k; ++a) {
+      for (std::size_t b = 1; b < k; ++b) {
+        const double ga = w[j] * ((j == a ? 1 : 0) - w[a]), gb = w[j] * ((j == b ? 1 : 0) - w[b]);
+        sv += ga * vv[(p * k + k + a - 1) * q + p * k + k + b - 1] * gb;
+      }
+    }
+    ws[j] = std::sqrt(sv);
+    const double sl = ws[j] / (w[j] * (1 - w[j])), lg = std::log(w[j] / (1 - w[j]));
+    wl[j] = 1 / (1 + std::exp(-(lg - zq * sl)));
+    wh[j] = 1 / (1 + std::exp(-(lg + zq * sl)));
+  }
+  Val tv, wv, pv = varr();
+  put(wv, "comp", col(cn1));
+  put(wv, "est", col(w));
+  put(wv, "se", col(ws));
+  put(wv, "lo", col(wl));
+  put(wv, "hi", col(wh));
+  put(tv, "comp", col(cn1));
+  put(tv, "est", col(th));
+  put(tv, "se", col(ts));
+  put(tv, "lo", col(tl));
+  put(tv, "hi", col(thh));
+  std::vector<double> m1(n, 0.0), vr(n, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    std::vector<double> rw(k);
+    double s2 = 0;
+    for (std::size_t j = 0; j < k; ++j) {
+      rw[j] = tau[j * n + i];
+      m1[i] += mu[j * n + i] * w[j];
+      s2 += mu[j * n + i] * mu[j * n + i] * (w[j] * (1 + 1 / th[j]));
+    }
+    vr[i] = m1[i] + s2 - m1[i] * m1[i];
+    pv.a.push_back(col(rw));
+  }
+  put(out, "coef", cf);
+  put(out, "w", wv);
+  put(out, "theta", tv);
+  put(out, "post", pv);
+  put(out, "mean", col(m1));
+  put(out, "var", col(vr));
+  put(out, "cov", rows(vv, q));
+  put(out, "loglik", vnum(ll));
+  put(out, "aic", vnum(-2 * ll + 2 * static_cast<double>(q)));
+  put(out, "bic", vnum(-2 * ll + static_cast<double>(q) * std::log(static_cast<double>(n))));
+  put(out, "npar", vnum(static_cast<double>(q)));
+  put(out, "n", vnum(static_cast<double>(n)));
+  put(out, "k", vnum(kd));
+  put(out, "conv", vbool(rc == 1));
+  put(out, "iter", vnum(it));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs
