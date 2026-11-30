@@ -864,6 +864,7 @@ const Fn table[] = {
     {"grvty", "o d cost? par? fun=negexp imp? cons=both lam=1 tau=1 tol=1e-10 maxit=1000", k_grvty},
     {"clgt", "y x case level=0.95 tol=1e-10 maxit=100 xn?", k_clgt},
     {"grfsim", "x y v ax ay model nugget psill range krig=ordinary mean? nsim=1 seed=42", k_grfsim},
+    {"mgwreg", "y x u v bw? nmin=10 tol=1e-5 maxit=200", k_mgwreg},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

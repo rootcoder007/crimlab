@@ -183,3 +183,31 @@ def grfsim(x: Any, y: Any, v: Any, ax: Any, ay: Any, model: Any, nugget: Any, ps
     """
     return jcall("grfsim", x=x, y=y, v=v, ax=ax, ay=ay, model=model, nugget=nugget, psill=psill,
                  range=range, krig=krig, mean=mean, nsim=nsim, seed=seed)
+
+
+def mgwreg(y: Any, x: Any, u: Any, v: Any, bw: Any = None, nmin: Any = 10, tol: Any = 1e-5,
+           maxit: Any = 200) -> Any:
+    r"""Multiscale geographically weighted regression.
+
+    The arguments and the result are those of R's ``mgwreg()``, except that
+    ``x`` is passed as given (add the column of ones yourself: R's
+    ``cons=TRUE``).
+
+    Notes
+    -----
+    Backfitting with one adaptive bisquare bandwidth per covariate, chosen by
+    golden-section search on the AICc of the univariate fit
+    :math:`\hat\beta_j(i) = \sum_k w_{ik}x_{kj}r_k / \sum_k w_{ik}x_{kj}^2`;
+    then the operators :math:`C_j \leftarrow A_j(I - S + R_j)` give
+    :math:`\mathrm{tr}(S)`, :math:`\mathrm{ENP}_j` and
+    :math:`\mathrm{se} = \hat\sigma\sqrt{\sum_k C_j[i,k]^2}`.
+    References: Fotheringham, Yang and Kang (2017); Yu et al. (2020).
+
+    Examples
+    --------
+    >>> r = mgwreg(y=[1, 2, 3, 2, 4, 3, 5, 4], x=[[1, 0], [1, 1], [1, 2], [1, 1], [1, 3], [1, 2],
+    ...            [1, 4], [1, 3]], u=[0, 1, 2, 3, 4, 5, 6, 7], v=[0, 1, 0, 1, 0, 1, 0, 1], bw=[8, 8])
+    >>> sorted(r)[:3]
+    ['aicc', 'bw', 'coef']
+    """
+    return jcall("mgwreg", y=y, x=x, u=u, v=v, bw=bw, nmin=nmin, tol=tol, maxit=maxit)
