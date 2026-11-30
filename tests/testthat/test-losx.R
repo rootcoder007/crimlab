@@ -74,19 +74,21 @@ test_that("losjnt: the chain is losord, nmdsf and the external unfolding", {
   expect_equal(j$X, u$xr, tolerance = 1e-10)
 })
 
-test_that("losjnt: regions are the power-diagram rule and gain over bisectors", {
+test_that("losjnt: regions are the power-diagram rule, beating bisectors", {
   d <- jdat()
   j <- losjnt(d$R, C = d$C, X = d$V, vote = d$vote)
   K <- j$cand
   expect_equal(K, 1:3)
-  f <- sapply(seq_along(K), function(h)
+  f <- sapply(seq_along(K), function(h) {
     rowSums((d$V - matrix(d$C[K[h], ], nrow(d$V), 2, byrow = TRUE))^2) -
-      j$off[h])
+      j$off[h]
+  })
   pr <- K[apply(f, 1, which.min)]
   expect_equal(j$pred, pr)
   expect_equal(j$pcor, mean(pr == d$vote))
-  f0 <- sapply(K, function(k)
-    rowSums((d$V - matrix(d$C[k, ], nrow(d$V), 2, byrow = TRUE))^2))
+  f0 <- sapply(K, function(k) {
+    rowSums((d$V - matrix(d$C[k, ], nrow(d$V), 2, byrow = TRUE))^2)
+  })
   expect_gte(j$pcor, mean(K[apply(f0, 1, which.min)] == d$vote))
   expect_equal(j$off[1], 0)
   # each boundary point has equal power for its two objects
