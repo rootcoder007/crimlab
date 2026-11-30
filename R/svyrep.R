@@ -227,8 +227,9 @@
 #' @param type How `rep` was made: `"boot"` (bootstrap or mean bootstrap),
 #'   `"brr"`, `"fay"`, `"jk1"`, `"jkn"` or `"other"` (default `"boot"`).
 #' @param mean For `"boot"`, the number of bootstrap samples averaged into
-#'   each replicate weight: one number from 1.
-#' @param fay For `"fay"`, Fay's coefficient: one number from 0, below 1.
+#'   each replicate weight: one number from 1 (default 1).
+#' @param fay For `"fay"`, Fay's coefficient: one number from 0, below 1
+#'   (default 0).
 #' @param scale For `"other"`, the factor \eqn{c}: one positive number.
 #' @param rscales For `"jkn"` and `"other"`, the factor \eqn{s_r} of each
 #'   replicate: numbers from 0, one per column of `rep`.
