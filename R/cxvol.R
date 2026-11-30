@@ -51,6 +51,23 @@
 #' year and says so. A sample with no complex person-year, or none without,
 #' is refused, naming it.
 #'
+#' @section Setting and notation:
+#' Person-years \eqn{i}{i} in regional clusters \eqn{j}{j}, with
+#' \eqn{cx_{ij} \in \{0, 1\}}{cx_ij in {0, 1}} (the treatment
+#' \eqn{D}{D}), the count of regional changes \eqn{v_{ij}}{v_ij} (`vm`), and
+#' covariates \eqn{w_{ij}}{w_ij}; the matched frame of `nm` rows; the
+#' symbols above. The target of the count model is \eqn{\beta}{b}, the log
+#' rate ratio of complex alerts given the covariates and the cluster.
+#'
+#' @section Algorithm:
+#' For the pooled sample or each year: (1) the group means and the crude
+#' ratio; (2) the propensity of `cx` on the covariates by the logistic
+#' regression of [cbatt()] and greedy one-to-one matching without
+#' replacement (no caliper), treated units in decreasing propensity; (3)
+#' [cntmix()] on the matched frame (Laplace approximation, BFGS); (4) the
+#' bounds of [mtrbnd()] from the matched means, shares and largest count.
+#' Each step's own convergence rules apply.
+#'
 #' `proof("cxvol")` names the machine-checked theorems behind this measure.
 #'
 #' @param x A person-year table from [otpyr()], or what [otpyr()] takes (a
@@ -189,6 +206,28 @@ print.cxvol <- function(x, ...) {
 #' common cause of alerts and changes, which records of this kind do not
 #' guarantee.
 #'
+#' @section Setting and notation:
+#' Person-years with outcome \eqn{Y}{Y} (`vm`), treatment \eqn{D}{D}
+#' (`cx`) and covariates \eqn{X}{X} (gender, age group, cluster and the
+#' year); estimands \eqn{\theta_{ATE} = E[Y(1) - Y(0)]}{theta_ATE = E[Y(1) -
+#' Y(0)]} and \eqn{\theta_{ATTE} = E[Y(1) - Y(0) \mid D = 1]}{theta_ATTE =
+#' E[Y(1) - Y(0) | D = 1]}; \eqn{\hat g_d}{g_d} and \eqn{\hat m}{m} the
+#' cross-fitted nuisances.
+#'
+#' @section Algorithm:
+#' [dmlx()] with the interactive model: `nfold` folds drawn at `seed`, the
+#' learners fitted on each fold's complement and predicted on the fold,
+#' propensities clipped to \eqn{[trim, 1 - trim]}{[trim, 1 - trim]}, then
+#' the two scores' means (the ATTE as the ratio of the summed score of the
+#' treated to the treated share) and their standard errors from the
+#' scores' variance.
+#'
+#' @section Assumptions:
+#' Unconfoundedness given \eqn{X}{X}, overlap (the trimming hides its
+#' failure rather than curing it), independent person-years (a person
+#' over several years is not independent: the standard errors are then
+#' too small), and learners whose errors shrink fast enough.
+#'
 #' `proof("cxdml")` names the machine-checked theorems behind this measure.
 #'
 #' @inheritParams cxvol
@@ -270,6 +309,22 @@ print.cxdml <- function(x, ...) {
 #'
 #' The two rates can disagree in direction: placements per person-year
 #' move too, and the placement denominator absorbs their growth.
+#'
+#' @section Setting and notation:
+#' Fiscal years \eqn{t}{t}, changes \eqn{n_t}{n_t}, placements and
+#' person-years \eqn{E_t}{E_t}, \eqn{\alpha}{alpha} as above; the share of
+#' a year is \eqn{n_t / \sum_s n_s}{n_t / sum_s n_s}.
+#'
+#' @section Algorithm:
+#' Sums by year, the rates, the gamma quantiles (`qgamma()`) for the
+#' limits, and the percent changes from the year before in the table's
+#' order. Closed forms.
+#'
+#' @section Assumptions:
+#' The interval treats the year's changes as a Poisson count with the
+#' denominator fixed; changes cluster in people (one person moved many
+#' times), which makes the counts overdispersed and the intervals too
+#' narrow.
 #'
 #' `proof("cxyoy")` names the machine-checked theorems behind this measure.
 #'
