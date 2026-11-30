@@ -1398,7 +1398,42 @@ bool patidx(Ctx &c, Val &out) {
   CK(th01(c, th));
   const int nr = sat<int>(a.rows());
   std::vector<double> ix(a.rows());
-  if (hasm) {
+  if (c.has("mu")) {
+    if (!hasm) return c.fail("`mu` needs the mother's genotype.");
+    if (th > 0) return c.fail("`mu` and `theta` above 0 cannot be combined.");
+    // repeat numbers of the labels, the rates and the step shares
+    std::vector<double> rc, rf, rm;
+    for (auto pr : {std::make_pair(&a, &rc), std::make_pair(&b, &rf), std::make_pair(&m, &rm)}) {
+      for (const std::string &l : pr.first->lab) {
+        char *e = nullptr;
+        const double v = std::strtod(l.c_str(), &e);
+        if (l.empty() || *e != 0 || !std::isfinite(v)) return c.fail("with `mu` the alleles must be repeat numbers.");
+        pr.second->push_back(v);
+      }
+      if (pr.first->lab.empty()) *pr.second = pr.first->x;
+    }
+    Dv dm, dw, ds;
+    const bool okm = readd(c["mu"], dm) == NUM;
+    const bool okw = !c.has("mum") || readd(c["mum"], dw) == NUM;
+    const bool oks = !c.has("steps") || readd(c["steps"], ds) == NUM;
+    const std::size_t n = a.rows();
+    if (!okm || !okw || (dm.n() != 1 && dm.n() != n) || (c.has("mum") && dw.n() != 1 && dw.n() != n)) {
+      return c.fail("`mu` and `mum` must have one value or one per locus.");
+    }
+    if (!oks || (c.has("steps") && ds.n() < 1)) return c.fail("`steps` must have one value at least.");
+    std::vector<double> mu(n), mm(n, 0.0), st;
+    for (std::size_t i = 0; i < n; ++i) {
+      mu[i] = dm[dm.n() == 1 ? 0 : i];
+      if (c.has("mum")) mm[i] = dw[dw.n() == 1 ? 0 : i];
+    }
+    if (c.has("steps")) {
+      for (std::size_t i = 0; i < ds.n(); ++i) st.push_back(ds[i]);
+    } else {
+      st.push_back(0.9);
+    }
+    CK(kchk(c, clab_patmu(rc.data(), rm.data(), rf.data(), f.x.data(), nr, mu.data(), mm.data(), st.data(),
+                          static_cast<int>(st.size()), ix.data())));
+  } else if (hasm) {
     CK(kchk(c, clab_patidx(k[0].data(), k[2].data(), k[1].data(), f.x.data(), nr, ix.data())));
     for (std::size_t i = 0; th > 0 && i < ix.size(); ++i) {
       ix[i] = patth(k[0][2 * i], k[0][2 * i + 1], f.x[2 * i], f.x[2 * i + 1], k[2].data() + 2 * i,
@@ -2120,7 +2155,7 @@ const Ent ents[] = {
     {"ncvplt", "x y? type?", sv::ncvplt},
     {"eceplt", "same diff lo?", eceplt},
     {"kinidx", "g1 g2 freq rel? theta?", kinidx},
-    {"patidx", "child father freq mother? theta?", patidx},
+    {"patidx", "child father freq mother? theta? mu? mum? steps?", patidx},
     {"clrsmp", "clra reca clrb recb", clrsmp},
     {"expbnd", "y m gamma ref?", expbnd},
     {"misrd", "r1 r0 prev se sp", misrd},

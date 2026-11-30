@@ -129,8 +129,9 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' child, against an unrelated man, locus by locus and overall. With the
 #' mother's genotype the index uses the allele the child must have received
 #' from the father; without it the index is the parent-child [kinidx()].
-#' There is no allowance for mutation, so one inconsistent locus gives an
-#' index of 0. See `proof("patidx")`.
+#' Without `mu` there is no allowance for mutation, so one inconsistent
+#' locus gives an index of 0; with `mu` such a locus gets the index of a
+#' single mutation (below). See `proof("patidx")`.
 #'
 #' With the mother typed, the index at a locus is
 #' \deqn{\mathrm{PI} = \frac{X}{Y}, \quad X = \tfrac{1}{4} \sum_{g \in M}
@@ -163,6 +164,45 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' give
 #' \eqn{\pi_u}{pi_u}. Without the mother, `theta` goes to [kinidx()].
 #'
+#' \strong{Mutation.} With `mu` (and the mother typed), at a locus where
+#' the trio is inconsistent (\eqn{X = 0}{X = 0}) the numerator counts every
+#' way with exactly one mutation, either the alleged father's allele
+#' \eqn{h}{h} becoming the child's paternal allele \eqn{y}{y} or the
+#' mother's \eqn{g}{g} becoming the child's maternal one, while the
+#' denominator keeps its no-mutation value (Buckleton, Bright and Taylor
+#' 2016, ch. 11, "Mutation", pp. 386-390):
+#' \deqn{X = \tfrac14 \sum_{g \in M} \sum_{h \in F} \big[1(g = c_1)
+#' \mu^P_{h \to c_2} + 1(h = c_1) \mu^M_{g \to c_2}\big] + (c_1
+#' \leftrightarrow c_2),}{X = (1/4) sum_(g in M) sum_(h in F) [1(g = c1)
+#' muP(h -> c2) + 1(h = c1) muM(g -> c2)] + (the same with c1 and c2
+#' swapped),}
+#' each term only when the allele changes (the swap is not repeated for a
+#' homozygous child). Double mutations and the \eqn{(1 - \mu)}{(1 - mu)}
+#' factors are left out, as the book does ("a lot to complexity" for
+#' "very little to accuracy", p. 387); at consistent loci the index is the
+#' one without mutation. The transition probabilities follow the book's
+#' advice when allele-specific rates are unavailable (p. 390): the locus
+#' rate times the share of mutations of that step size, half of it each
+#' way, \deqn{\mu_{x \to y} = \mu \, s_k / 2, \quad k = |x - y|,}{mu(x
+#' -> y) = mu s_k / 2, k = |x - y|,}
+#' with \eqn{s_k}{s_k} = `steps[k]` (\eqn{k}{k} a whole number of repeats up
+#' to `length(steps)`; 0 otherwise, so a microvariant change has no
+#' mutation route), \eqn{\mu}{mu} = `mu` for the father and `mum` for the
+#' mother. For mother \eqn{A_M A_M}{AM AM}, alleged father \eqn{A_1 A_2}{A1
+#' A2} and child \eqn{A_M A_P}{AM AP} this is the book's \deqn{\mathrm{PI}
+#' \approx \frac{\mu^P_{A_1 \to A_P} + \mu^P_{A_2 \to A_P}}{2 p_{A_P}}}{PI ~
+#' (muP(A1 -> AP) + muP(A2 -> AP)) / (2 p_AP)}
+#' (p. 388), and for mother \eqn{ab}{ab}, child \eqn{ac}{ac}, alleged
+#' father \eqn{aa}{aa} its \eqn{(\mu^M_{a \to c} + \mu^M_{b \to c} +
+#' \mu^P_{a \to c}) / p_c}{(muM(a -> c) + muM(b -> c) + muP(a -> c)) / p_c}
+#' (p. 388, after Dawid et al.). The book's description of the uniform,
+#' proportional, decreasing and stepwise-stationary models of Dawid et
+#' al. gives no formulas, so they are not offered. Alleles must be repeat
+#' numbers when `mu` is given; `mu` with `theta` above 0 is refused (the
+#' book's formulas have no coancestry), and so is `mu` without the mother.
+#' The first edition of the book (2005) was not available to check; the
+#' citation is to the second.
+#'
 #' Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
 #' marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
 #' (2021, ch. 12, Table 12.4) gives the paternity index for structured
@@ -191,6 +231,13 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' loci and frequencies known without error.
 #'
 #' @inheritParams kinidx
+#' @param mu `NULL` for no mutation, or the paternal mutation rate per
+#'   locus (one value, or one per locus).
+#' @param mum The maternal mutation rate per locus (0: maternal mutation
+#'   not considered).
+#' @param steps The shares \eqn{s_1, s_2, \dots}{s_1, s_2, ...} of
+#'   mutations of one, two, ... repeat steps (the book's example: 0.9 for
+#'   single steps).
 #' @return A list: `locus`, a data frame with `locus` and `idx` (`NaN` where
 #'   the mother's genotype rules her out as mother); `log10idx`; and `post`,
 #'   the probability of paternity at even prior odds.
@@ -206,15 +253,24 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #'   Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, ch. 12.
 #'   Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+#'
+#'   Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016).
+#'   *Forensic DNA Evidence Interpretation*, 2nd ed. CRC Press, Boca Raton.
+#'   Chapter 11, Parentage testing: "Mutation", pp. 386-390.
+#'   ISBN 978-1-4822-5892-9 (eBook).
 #' @seealso [kinidx()].
 #' @examples
 #' patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
 #'        mother = c(12, 12))
 #' patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
 #'        mother = c(12, 12), theta = 0.03)$locus
+#' # an apparent one-step paternal mutation, rate 0.002
+#' patidx(child = c(12, 14), father = c(15, 16), freq = c(0.1, 0.2),
+#'        mother = c(12, 12), mu = 0.002)$locus
 #' @export
-patidx <- function(child, father, freq, mother = NULL, theta = 0) {
-  .Call(C_clab_r_patidx, child, father, freq, mother, theta)
+patidx <- function(child, father, freq, mother = NULL, theta = 0,
+                   mu = NULL, mum = 0, steps = 0.9) {
+  .Call(C_clab_r_patidx, child, father, freq, mother, theta, mu, mum, steps)
 }
 
 #' Mixture likelihood ratio

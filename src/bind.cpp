@@ -1551,10 +1551,11 @@ SEXP C_clab_r_kinidx(SEXP g1, SEXP g2, SEXP freq, SEXP rel, SEXP theta) {
 }
 
 SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother,
-                     SEXP theta) {
+                     SEXP theta, SEXP mu, SEXP mum, SEXP steps) {
   clab::who = "patidx";
   // if (is.null(mother)) return(kinidx(child, father, freq, "parent", theta))
   if (Rf_isNull(mother)) {
+    if (!Rf_isNull(mu)) fail("`mu` needs the mother's genotype.");
     SEXP rel = PROTECT(Rf_mkString("parent"));
     SEXP out = kinidx(child, father, freq, rel, theta);
     UNPROTECT(1);
@@ -1578,7 +1579,36 @@ SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother,
   kchk(clab_patidx(k[0], k[2], k[1], f, nr, REAL(ix)),
        ".idx(child, .Call(C_clab_patidx, .code(child, u), .code(mother, u), "
        ".code(father, u), f))");
-  if (th > 0) {
+  if (!Rf_isNull(mu)) {
+    if (th > 0) fail("`mu` and `theta` above 0 cannot be combined.");
+    SEXP rc = PROTECT(Rf_coerceVector(c, REALSXP));
+    SEXP rf = PROTECT(Rf_coerceVector(fa, REALSXP));
+    SEXP rm = PROTECT(Rf_coerceVector(mo, REALSXP));
+    for (SEXP v : {rc, rf, rm}) {
+      for (R_xlen_t i = 0; i < Rf_xlength(v); ++i) {
+        if (!std::isfinite(REAL(v)[i])) fail("with `mu` the alleles must be repeat numbers.");
+      }
+    }
+    SEXP mv = PROTECT(Rf_coerceVector(mu, REALSXP));
+    SEXP mm = PROTECT(Rf_coerceVector(mum, REALSXP));
+    SEXP sv = PROTECT(Rf_coerceVector(steps, REALSXP));
+    const R_xlen_t lm = Rf_xlength(mv), lmm = Rf_xlength(mm);
+    if ((lm != 1 && lm != nr) || (lmm != 1 && lmm != nr)) {
+      fail("`mu` and `mum` must have one value or one per locus.");
+    }
+    if (Rf_xlength(sv) < 1) fail("`steps` must have one value at least.");
+    double *a = reinterpret_cast<double *>(R_alloc(static_cast<std::size_t>(nr), sizeof(double)));
+    double *b = reinterpret_cast<double *>(R_alloc(static_cast<std::size_t>(nr), sizeof(double)));
+    for (int i = 0; i < nr; ++i) {
+      a[i] = REAL(mv)[lm == 1 ? 0 : i];
+      b[i] = REAL(mm)[lmm == 1 ? 0 : i];
+    }
+    kchk(clab_patmu(REAL(rc), REAL(rm), REAL(rf), f, nr, a, b, REAL(sv),
+                    static_cast<int>(Rf_xlength(sv)), REAL(ix)),
+         nullptr);
+    UNPROTECT(6);
+  }
+  if (th > 0 && Rf_isNull(mu)) {
     double *x = REAL(ix);
     for (int i = 0; i < nr; ++i) {
       x[i] = patth(k[0][2 * i], k[0][2 * i + 1], f[2 * i], f[2 * i + 1],
