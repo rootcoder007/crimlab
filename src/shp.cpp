@@ -513,3 +513,193 @@ int clab_rgsl(const int *lab, int h, int w, int K, double *hc, int *memb, double
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+using Pt = std::pair<double, double>;
+
+// The convex hull of p, counter-clockwise, first point not repeated.
+std::vector<Pt> hullpts(std::vector<Pt> p) {
+  std::sort(p.begin(), p.end());
+  p.erase(std::unique(p.begin(), p.end()), p.end());
+  const std::size_t n = p.size();
+  if (n < 3) return p;
+  auto cr = [](const Pt &o, const Pt &a, const Pt &b) {
+    return (a.first - o.first) * (b.second - o.second) - (a.second - o.second) * (b.first - o.first);
+  };
+  std::vector<Pt> hl(2 * n);
+  std::size_t k = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    while (k >= 2 && cr(hl[k - 2], hl[k - 1], p[i]) <= 0) --k;
+    hl[k++] = p[i];
+  }
+  for (std::size_t i = n - 1, t = k + 1; i-- > 0;) {
+    while (k >= t && cr(hl[k - 2], hl[k - 1], p[i]) <= 0) --k;
+    hl[k++] = p[i];
+  }
+  hl.resize(k - 1);
+  return hl;
+}
+
+bool inhull(const std::vector<Pt> &H, double r, double c) {
+  const std::size_t n = H.size();
+  for (std::size_t i = 0; i < n; ++i) {
+    const Pt &a = H[i], &b = H[(i + 1) % n];
+    if ((b.first - a.first) * (c - a.second) - (b.second - a.second) * (r - a.first) < -1e-9) return false;
+  }
+  return true;
+}
+
+}  // namespace
+
+int clab_shacc(const int *lab, int h, int w, int K, int shape, int minpx, int *cand, int *typ, int *own,
+               int *nc) CLAB_TRY {
+  if (h < 1 || w < 1 || K < 0 || shape < 0 || shape > 1 || minpx < 1) return CLAB_EARG;
+  const long long N = static_cast<long long>(h) * w;
+  std::vector<std::vector<long long>> px(static_cast<std::size_t>(K));
+  for (long long k = 0; k < N; ++k) {
+    cand[k] = 0;
+    typ[k] = 0;
+    own[k] = 0;
+    if (lab[k] < 0 || lab[k] > K) return CLAB_EARG;
+    if (lab[k]) px[lab[k] - 1].push_back(k);
+  }
+  int nk = 0;
+  std::vector<long long> stk;
+  for (int l = 1; l <= K; ++l) {
+    const auto &P = px[l - 1];
+    if (P.empty()) continue;
+    double mr = 0, mc = 0;
+    int r0 = h, r1 = -1, c0 = w, c1 = -1;
+    for (long long k : P) {
+      const int r = static_cast<int>(k % h), c = static_cast<int>(k / h);
+      mr += r;
+      mc += c;
+      r0 = std::min(r0, r);
+      r1 = std::max(r1, r);
+      c0 = std::min(c0, c);
+      c1 = std::max(c1, c);
+    }
+    const double n = static_cast<double>(P.size());
+    mr /= n;
+    mc /= n;
+    std::vector<Pt> H;
+    double srr = 1.0 / 12, scc = 1.0 / 12, src = 0;
+    if (shape == 0) {
+      std::vector<Pt> q;
+      for (long long k : P) {
+        const double r = static_cast<double>(k % h), c = static_cast<double>(k / h);
+        for (double dr : {-0.5, 0.5}) {
+          for (double dc : {-0.5, 0.5}) q.push_back({r + dr, c + dc});
+        }
+      }
+      H = hullpts(q);
+    } else {
+      for (long long k : P) {
+        const double dr = static_cast<double>(k % h) - mr, dc = static_cast<double>(k / h) - mc;
+        srr += dr * dr / n;
+        scc += dc * dc / n;
+        src += dr * dc / n;
+      }
+      // the box: the region's and the ellipse's extents together
+      r0 = std::min(r0, std::max(0, static_cast<int>(std::floor(mr - 2 * std::sqrt(srr)))));
+      r1 = std::max(r1, std::min(h - 1, static_cast<int>(std::ceil(mr + 2 * std::sqrt(srr)))));
+      c0 = std::min(c0, std::max(0, static_cast<int>(std::floor(mc - 2 * std::sqrt(scc)))));
+      c1 = std::max(c1, std::min(w - 1, static_cast<int>(std::ceil(mc + 2 * std::sqrt(scc)))));
+    }
+    const double det = srr * scc - src * src;
+    // mark the box: 1 missing, 2 excess
+    const int bh = r1 - r0 + 1, bw = c1 - c0 + 1;
+    std::vector<char> m(static_cast<std::size_t>(bh) * bw, 0);
+    for (int c = c0; c <= c1; ++c) {
+      for (int r = r0; r <= r1; ++r) {
+        bool in;
+        if (shape == 0) {
+          in = inhull(H, r, c);
+        } else {
+          const double dr = r - mr, dc = c - mc;
+          in = (scc * dr * dr - 2 * src * dr * dc + srr * dc * dc) / det <= 4;
+        }
+        const long long k = r + static_cast<long long>(h) * c;
+        char v = 0;
+        if (in && lab[k] == 0 && own[k] == 0) v = 1;
+        if (!in && lab[k] == l) v = 2;
+        m[(r - r0) + static_cast<std::size_t>(bh) * (c - c0)] = v;
+      }
+    }
+    // 8-connected groups of each type in the box
+    std::vector<long long> grp;
+    for (std::size_t s = 0; s < m.size(); ++s) {
+      const char t = m[s];
+      if (t != 1 && t != 2) continue;
+      grp.clear();
+      stk.assign(1, static_cast<long long>(s));
+      m[s] = static_cast<char>(t + 2);  // visited
+      while (!stk.empty()) {
+        const long long q = stk.back();
+        stk.pop_back();
+        grp.push_back(q);
+        const int r = static_cast<int>(q % bh), c = static_cast<int>(q / bh);
+        for (int dc = -1; dc <= 1; ++dc) {
+          for (int dr = -1; dr <= 1; ++dr) {
+            const int rr = r + dr, cc = c + dc;
+            if (rr < 0 || rr >= bh || cc < 0 || cc >= bw) continue;
+            const std::size_t u = rr + static_cast<std::size_t>(bh) * cc;
+            if (m[u] == t) {
+              m[u] = static_cast<char>(t + 2);
+              stk.push_back(static_cast<long long>(u));
+            }
+          }
+        }
+      }
+      if (static_cast<int>(grp.size()) < minpx) continue;
+      ++nk;
+      for (long long q : grp) {
+        const long long k = (r0 + q % bh) + static_cast<long long>(h) * (c0 + q / bh);
+        cand[k] = nk;
+        typ[k] = t;
+        own[k] = l;
+      }
+    }
+  }
+  *nc = nk;
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_shaccst(const int *cand, const int *typ, const int *own, int h, int w, int nc, double *st) CLAB_TRY {
+  if (h < 1 || w < 1 || nc < 0) return CLAB_EARG;
+  const std::size_t K = static_cast<std::size_t>(nc);
+  std::vector<double> n(K, 0.0), sr(K, 0.0), sc(K, 0.0), srr(K, 0.0), scc(K, 0.0), src(K, 0.0), rg(K, 0.0),
+      ty(K, 0.0);
+  for (int c = 0; c < w; ++c) {
+    for (int r = 0; r < h; ++r) {
+      const long long k = r + static_cast<long long>(h) * c;
+      const int l = cand[k];
+      if (l < 0 || l > nc) return CLAB_EARG;
+      if (!l) continue;
+      const std::size_t i = static_cast<std::size_t>(l - 1);
+      n[i] += 1;
+      sr[i] += r;
+      sc[i] += c;
+      srr[i] += static_cast<double>(r) * r;
+      scc[i] += static_cast<double>(c) * c;
+      src[i] += static_cast<double>(r) * c;
+      rg[i] = own[k];
+      ty[i] = typ[k];
+    }
+  }
+  for (std::size_t i = 0; i < K; ++i) {
+    const double mr = sr[i] / n[i], mc = sc[i] / n[i];
+    const double vr = srr[i] / n[i] - mr * mr + 1.0 / 12, vc = scc[i] / n[i] - mc * mc + 1.0 / 12;
+    const double cv = src[i] / n[i] - mr * mc;
+    // image y axis upwards: y = -row, so cov(x, y) = -cov(col, row)
+    double th = 0.5 * std::atan2(-2 * cv, vc - vr) * 180 / 3.14159265358979323846;
+    if (th <= -90) th += 180;
+    const double tr = vr + vc, dd = std::sqrt((vr - vc) * (vr - vc) + 4 * cv * cv);
+    const double v[7] = {rg[i], ty[i], n[i], mr, mc, th, std::sqrt((tr + dd) / (tr - dd))};
+    for (int j = 0; j < 7; ++j) st[i + K * j] = v[j];
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

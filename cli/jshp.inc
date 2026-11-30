@@ -193,4 +193,69 @@ bool rgsl(Ctx &c, Val &out) {
   return true;
 }
 
+bool shacc(Ctx &c, Val &out) {
+  int h = 0, w = 0, K = 0;
+  std::vector<int> b;
+  CK(bimg(c, "x", h, w, b));
+  std::string s = "hull";
+  if (c.has("shape")) CK(sg::str1(c, "shape", s));
+  if (s != "hull" && s != "ellipse") return c.fail("`shape` must be one of \"hull\", \"ellipse\"");
+  double mp, sw, mw, cn;
+  CK(sg::nd(c, "minpx", 4, mp, 1, 1e9));
+  CK(sg::nd(c, "swear", 0.8, sw, 0, 1));
+  CK(sg::nd(c, "minwear", 50, mw, 0));
+  CK(sg::nd(c, "conn", 8, cn));
+  if (mp != std::floor(mp)) return c.fail("`minpx` must be a whole number");
+  if (cn != 4 && cn != 8) return c.fail("`conn` must be 4 or 8");
+  std::vector<int> lab(b.size()), cd(b.size()), ty(b.size()), ow(b.size());
+  clab_cclab(b.data(), h, w, static_cast<int>(cn), lab.data(), &K);
+  int nc = 0;
+  if (clab_shacc(lab.data(), h, w, K, s == "ellipse", static_cast<int>(mp), cd.data(), ty.data(), ow.data(), &nc) !=
+      CLAB_OK) {
+    return c.fail("the labels or settings are not valid.");
+  }
+  std::vector<double> st(static_cast<std::size_t>(nc) * 7);
+  clab_shaccst(cd.data(), ty.data(), ow.data(), h, w, nc, st.data());
+  Val acc = vobj();
+  static const char *const nm[] = {"region", "type", "area", "row", "col", "orient", "elong"};
+  std::vector<double> id(nc);
+  for (int i = 0; i < nc; ++i) id[i] = i + 1;
+  put(acc, "id", vnums(id));
+  for (int j = 0; j < 7; ++j) {
+    std::vector<double> v(st.begin() + static_cast<long long>(nc) * j, st.begin() + static_cast<long long>(nc) * (j + 1));
+    if (j == 1) {
+      Val t = varr();
+      for (double e : v) t.a.push_back(vstr(e == 1 ? "missing" : "excess"));
+      put(acc, nm[j], t);
+      continue;
+    }
+    if (j == 3 || j == 4) {
+      for (double &e : v) e += 1;
+    }
+    put(acc, nm[j], vnums(v));
+  }
+  // wear: regions of solidity below swear and area at least minwear
+  std::vector<double> rs(static_cast<std::size_t>(K) * 9);
+  clab_ccstat(lab.data(), h, w, K, rs.data());
+  std::vector<double> wid, war, wso;
+  for (int i = 0; i < K; ++i) {
+    if (rs[i + static_cast<std::size_t>(K) * 8] < sw && rs[i] >= mw) {
+      wid.push_back(i + 1);
+      war.push_back(rs[i]);
+      wso.push_back(rs[i + static_cast<std::size_t>(K) * 8]);
+    }
+  }
+  Val wr = vobj();
+  put(wr, "id", vnums(wid));
+  put(wr, "area", vnums(war));
+  put(wr, "solid", vnums(wso));
+  std::vector<double> cdd(cd.begin(), cd.end());
+  out = vobj();
+  put(out, "acc", acc);
+  put(out, "wear", wr);
+  put(out, "cand", vmat(cdd, h, w));
+  put(out, "shape", vstr(s));
+  return true;
+}
+
 }  // namespace sh
