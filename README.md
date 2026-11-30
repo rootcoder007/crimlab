@@ -400,6 +400,32 @@ person, case, incident, transaction or interview):
   `trcprog()`), under OCAP(R) and the CARE Principles.
 * A simulated policy panel with a known effect, for the examples
   (`polex()`).
+* Forensic statistics: black-box error rates with examiner effects, conjugate
+  posteriors, cartridge-case cell matching, DET curves, image registration and
+  correlation, meta-analysis, power, runs tests and SNP kinship.
+* Shoeprints and images: reading images, preprocessing and thresholding a
+  shoeprint, its regions and the candidates for accidentals and wear.
+* Voice comparison: reading a recording, voice activity, spectrograms,
+  cepstral features, i-vectors and the PLDA likelihood ratio.
+* Learning, continued: penalised, additive, spline, kernel, neighbour,
+  discriminant, Bayes, forest, boosting, network and support-vector learners,
+  conformal intervals, recalibration and inference after selection.
+* Spatial crime analysis: location choice, gravity models, dual kernel
+  density, network nearest neighbours, multiscale GWR, correlograms, field
+  simulation and a Poisson-lognormal CAR model.
+* Scaling: the additive constant, asymmetric proximities, correspondence
+  analysis, Procrustes, bootstrap regions, unidimensional scaling, unfolding
+  and biplots.
+* Queues and operations: finite and state-dependent queues, cost-optimal
+  staffing, the transient queue, fluid and Jackson networks, general service,
+  priorities and queues estimated from records.
+* Forecasts and change points: intermittent demand, exponential smoothing,
+  transfer-function ARIMA, change points and extreme values.
+* Road safety and crash models: crash-frequency and severity models, the
+  predictive method, network screening, before-after evaluation, CURE plots,
+  economic appraisal and surrogate safety measures.
+* Surveys and causal estimates: PPS, balanced and spread samples, ratio
+  estimators, entropy balancing, evidence factors and the g-formula.
 
 ## Algorithms
 
