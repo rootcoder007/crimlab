@@ -19,7 +19,7 @@ MODS = (_j, _cbk, _evt, _fml, _fra, _frb, _jdg2, _lrn, _mdl, _otp, _plc, _pq,
 # the functions of those modules that Python computes itself
 NATIVE = {"opsreg", "opsdel", "opswr"}
 # the functions of those modules on the bridge
-NJ = 651
+NJ = 682
 
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative
@@ -109,6 +109,8 @@ def test_every_function_of_the_package_has_cases():
     fns = {f for m in MODS for f in dir(m)
            if callable(getattr(m, f)) and getattr(m, f).__module__ == m.__name__
            and not f.startswith("_") and f not in NATIVE}
-    assert fns == {c[0] for c in CASES}
+    # cli/testf.tsv holds the cases of the functions that read files (mtord)
+    nf = {c[0] for c in FCASES if any(hasattr(m, c[0]) for m in MODS)}
+    assert fns == {c[0] for c in CASES} | nf
     assert fns <= set(crimlab.__all__)
     assert len(fns) == NJ

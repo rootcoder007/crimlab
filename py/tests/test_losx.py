@@ -2,11 +2,15 @@
 import crimlab
 
 
-def test_tunnel_reaches_zero_in_one_dimension():
+def test_tunnel_never_above_smacof_in_one_dimension():
     D = [[abs(a - b) for b in (0, 1, 3, 4, 7, 9)] for a in (0, 1, 3, 4, 7, 9)]
     r = crimlab.smxcmp(D=D, ndim=1, nstart=8, seed=4, methods=["smacof", "tunnel"])
-    assert all(s[1] <= s[0] + 1e-10 for s in r["stress"])
-    assert max(s[1] for s in r["stress"]) < 1e-4
+    # stress-1 of a zero-stress fit is about sqrt(machine epsilon), 1.5e-8
+    assert all(s[1] <= s[0] + 1e-7 for s in r["stress"])
+    # the published method ends at a failed step, so it reaches the global
+    # minimum (stress 0) from more starts than SMACOF, not from every start
+    assert any(s[0] > 1e-3 for s in r["stress"])
+    assert sum(s[1] < 1e-4 for s in r["stress"]) > sum(s[0] < 1e-4 for s in r["stress"])
 
 
 def test_tables_shapes():

@@ -59997,7 +59997,7 @@ def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
     """
     a = dict(D=D, ndim=ndim, p=list(p) if isinstance(p, (list, tuple)) else p,
              nstart=list(nstart) if isinstance(nstart, (list, tuple)) else nstart,
-             methods=list(methods), smooth=smooth, maxit=maxit, seed=seed, upd=upd,
+             methods=methods, smooth=smooth, maxit=maxit, seed=seed, upd=upd,
              relax=relax, btol=btol, init=init, ntun=ntun)
     a["lambda"] = lambda_
     a["omega"] = 0 if omega is None else omega
@@ -60148,7 +60148,7 @@ def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nst
     '(Total)'
     """
     a = dict(n=n, ndim=ndim, p=list(p) if isinstance(p, (list, tuple)) else p,
-             err=err, nstart=nstart, nrep=nrep, methods=list(methods), smooth=smooth,
+             err=err, nstart=nstart, nrep=nrep, methods=methods, smooth=smooth,
              maxit=maxit, seed=seed, upd=upd, relax=relax, btol=btol, init=init, ntun=ntun)
     a["lambda"] = lambda_
     a["omega"] = 0 if omega is None else omega
@@ -60223,9 +60223,9 @@ def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
     --------
     >>> r = losgeo(V=[[-2, 0], [2, 0.5], [0, 0], [0, 2]], C=[[-1, 0], [1, 0], [0, 1]])
     >>> r["dab"]
-    2
+    2.0
     """
-    return jcall("losgeo", V=V, C=C, pair=list(pair), expo=expo)
+    return jcall("losgeo", V=V, C=C, pair=pair, expo=expo)
 
 
 def lossim(nind: Any = 1000, nobj: Any = 12, ndim: Any = 2, expo: Any = 3, shift: Any = 1.5,
@@ -60806,9 +60806,9 @@ def smxtun(D: Any, X: Any, lambda_: Any = tuple(1 / (1.5 + 0.5 * k) for k in ran
     >>> len(r["y"])
     2
     """
-    a = dict(D=D, X=X, p=p, omega=list(omega), maxit=maxit, seed=seed, relax=relax,
+    a = dict(D=D, X=X, p=p, omega=omega, maxit=maxit, seed=seed, relax=relax,
              tmax=tmax, npole=npole)
-    a["lambda"] = list(lambda_)
+    a["lambda"] = lambda_
     if w is not None:
         a["w"] = w
     return jcall("smxtun", **a)
@@ -60892,13 +60892,13 @@ def smxloc(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100, maxit: Any = 10
     --------
     >>> D = [[0, 1, 2, 1], [1, 0, 1, 2], [2, 1, 0, 1], [1, 2, 1, 0]]
     >>> r = smxloc(D=D, nstart=4)
-    >>> sum(r["count"])
-    4
+    >>> r["count"]
+    4.0
     """
     a = dict(D=D, ndim=ndim, p=p, nstart=nstart, maxit=maxit, seed=seed, tol=tol)
     for k, v in (("anchor", anchor), ("w", w)):
         if v is not None:
-            a[k] = list(v) if k == "anchor" else v
+            a[k] = v
     return jcall("smxloc", **a)
 
 
@@ -60971,10 +60971,10 @@ def smxlsm(n: Any = (5, 10, 20, 40), ndim: Any = (1, 2, 3, 5, 10),
     Examples
     --------
     >>> s = smxlsm(n=[5], ndim=[2], err=[0], nstart=3)
-    >>> s["nmin"][0] >= 1
+    >>> s["cells"]["nmin"][0] >= 1
     True
     """
-    return jcall("smxlsm", n=list(n), ndim=list(ndim), err=list(err), p=p, nstart=nstart,
+    return jcall("smxlsm", n=n, ndim=ndim, err=err, p=p, nstart=nstart,
                  maxit=maxit, seed=seed, tol=tol)
 
 
@@ -61111,7 +61111,7 @@ def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: 
     >>> r["table"]["method"]
     ['newton', 'major']
     """
-    return jcall("shpnr", z=z, lim=list(lim), step=step, tol=tol, maxit=maxit, nstart=nstart,
+    return jcall("shpnr", z=z, lim=lim, step=step, tol=tol, maxit=maxit, nstart=nstart,
                  rad=rad, seed=seed)
 
 
@@ -61184,5 +61184,5 @@ def shpsim(n: Any = (3, 4, 6, 10, 20), err: Any = (0, 0.05), angle: Any = (90, 1
     >>> r["table"]["source"][-1]
     'Total'
     """
-    return jcall("shpsim", n=list(n), err=list(err), angle=list(angle), nrep=nrep, tol=tol,
+    return jcall("shpsim", n=n, err=err, angle=angle, nrep=nrep, tol=tol,
                  maxit=maxit, seed=seed)

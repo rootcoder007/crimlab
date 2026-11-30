@@ -46,7 +46,7 @@ def test_same_seed_same_result_and_tables():
     loc = crimlab.smxloc(D=D4, nstart=6)
     assert sum(loc["count"]) == 6
     s = crimlab.smxlsm(n=[5], ndim=[1, 2], err=[0], nstart=4)
-    assert len(s["nmin"]) == 2
+    assert len(s["cells"]["nmin"]) == 2
     g = crimlab.smxgrv(N=[[0, 2, 4], [2, 0, 0], [4, 0, 0]])
     assert g["w"][1][2] == 0
     assert abs(g["D"][0][1] - math.sqrt(6 * 2 / 2)) < 1e-12
