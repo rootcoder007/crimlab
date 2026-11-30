@@ -14,6 +14,8 @@ erlstf(
   cmax = NULL,
   lag = c("none", "mean", "max", "mix", "inf"),
   plen = 1,
+  tv = FALSE,
+  nstep = 60,
   pre = NULL,
   pfile = NULL,
   presets = NULL
@@ -46,6 +48,12 @@ rule) or \code{"inf"} (infinite-server offered load): see the section.}
 \item{plen}{The length of each period in the unit of time of \code{lam}
 (with \code{lag}): one positive number.}
 
+\item{tv}{\code{TRUE} to evaluate the staffing on the time-varying queue
+(see the section; needs one \code{mu}).}
+
+\item{nstep}{The Runge-Kutta steps per period of that evaluation: one
+whole number from 4 to 1e4.}
+
 \item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
 list of values: the values are used for the arguments the call does
 not give.}
@@ -57,7 +65,9 @@ named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 }
 \value{
 A list of class \code{erlstf}: \code{tab}, the \code{\link[=erlq]{erlq()}} table at the
-chosen numbers (\code{c} is \eqn{c^*}) with \code{beta} and \code{csr}; \code{tgt}, \code{by},
+chosen numbers (\code{c} is \eqn{c^*}) with \code{beta} and \code{csr} (and with
+\code{tv}, \code{pdmax} and \code{pdavg}); with \code{tv} also \code{tv}, the curve (\code{t},
+\code{pd}) and \code{plen}; \code{tgt}, \code{by},
 \code{t}, \code{pat}, \code{model} and \code{need}, the sum of \eqn{c^*} over the periods
 (staff-periods).
 }
@@ -162,6 +172,33 @@ period) is plain SIPP and is not a separate option. The tests solve the
 time-varying \eqn{M_t/M/c_t} queue's Kolmogorov equations on a cyclic
 example and show the lagged staffing meets the target in periods where
 plain SIPP does not.
+}
+
+\section{Time-varying evaluation}{
+
+With \code{tv = TRUE} the staffing found is evaluated on the queue whose
+arrival rate changes from period to period (\eqn{M_t/M/c_t}{Mt/M/ct}),
+as Green, Kolesar and Soares (2001) evaluate SIPP: the probabilities
+\eqn{p_k(t)} of \eqn{k} in the system follow the Kolmogorov forward
+equations \eqn{p_k' = \lambda p_{k-1} + \mu_{k+1} p_{k+1} - (\lambda +
+\mu_k) p_k}{p_k' = lam p_{k-1} + mu_{k+1} p_{k+1} - (lam + mu_k) p_k},
+\eqn{\mu_k = \min(k, c(t))\mu}{mu_k = min(k, c(t)) mu}, on states 0 to
+\eqn{N = \lceil \max c + \max\lambda/\mu + 10\sqrt{\max\lambda/\mu +
+1} + 20\rceil}{N = ceiling(max c + max lam / mu + 10 sqrt(max lam / mu +
+1) + 20)} (no arrival at \eqn{N}), solved by the classical fourth-order
+Runge-Kutta method (\code{nstep} recorded steps a period, each split into
+\eqn{\lceil 2(\max\lambda + \max c\,\mu) L /
+\mathrm{nstep}\rceil}{ceiling(2 (max lam + max c mu) L / nstep)} equal
+sub-steps so that the
+step times twice the largest rate is at most 1), cycle after cycle from
+an empty system until the state at the start of a cycle moves by less
+than \eqn{10^{-10}} (at most 200 cycles); one more cycle is recorded.
+The probability of delay is \eqn{p_D(t) = \sum_{k \ge c(t)}
+p_k(t)}{pD(t) = sum_{k >= c(t)} p_k(t)} (arrivals see time averages);
+\code{pdmax} and \code{pdavg} are its largest and mean value at the starts of the
+\code{nstep} steps of each period (the first at the period's start, just
+after the staffing changes), the paper's measures. \code{\link[=erlcmp]{erlcmp()}}
+compares the rules so.
 
 Errors: those of \code{\link[=erlq]{erlq()}}; \code{by} not one of the four; \code{tgt} outside (0,
 \enumerate{
