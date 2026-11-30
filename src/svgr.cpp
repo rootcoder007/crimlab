@@ -23,8 +23,19 @@
 //     scale, rotate, nested);
 //   colours #rgb, #rrggbb, none, black, white, and the named grey/gray;
 //     another paint (a gradient url(), a name not listed) is black.
-// <defs>, <title>, <desc>, <style>, <metadata> and every other element
-// are not drawn, nor what they hold; CSS classes are not applied.
+//   <style> sheets (as clab_svgln writes them): rules whose selectors are
+//     "*", an element name or ".class" (lists of them split by commas),
+//     applied to the elements after the sheet in the order of CSS
+//     specificity (attributes, then "*", names, classes, then style="");
+//     the declarations are the presentation attributes above (others,
+//     such as font-family, are passed over; !important is read as a
+//     plain declaration; opacity multiplies, so a rule repeating an
+//     opacity attribute applies it twice). Any other selector (ids,
+//     descendants, pseudo-classes) and every @-rule with its block
+//     (@media for a dark scheme among them: the light scheme is drawn)
+//     are left out. Bounds: 256 rules, 512 declarations;
+// <defs>, <title>, <desc>, <metadata> and every other element are not
+// drawn, nor what they hold.
 // Entities &amp; &lt; &gt; &quot; &apos; and &#n; / &#xn; are decoded.
 // Each element is filled and then stroked; text is filled through its
 // centre lines stroked at tpen(). Bounds: 256 nested elements, 2^22
@@ -488,6 +499,116 @@ bool namech(char c) {
          (c >= '0' && c <= '9') || c == '-' || c == '_' || c == ':' || c == '.';
 }
 
+// A rule of a <style> sheet: selector kind (0 "*", 1 an element name,
+// 2 a class) and name, and its declarations.
+using Decl = std::vector<std::pair<std::string, std::string>>;
+struct Rule {
+  int k;
+  std::string nm;
+  Decl kv;
+};
+// Bounds of a document's sheets: rules, and declarations over all rules
+// (each element is matched against every rule).
+constexpr std::size_t kMaxRule = 256, kMaxDecl = 512;
+
+// The declarations "k: v; ..." of d.
+Decl decls(const std::string &d) {
+  Decl o;
+  for (std::size_t i = 0; i < d.size();) {
+    std::size_t j = d.find(';', i);
+    if (j == std::string::npos) j = d.size();
+    std::size_t c = i;
+    while (c < j && d[c] != ':') ++c;
+    if (c < j) o.emplace_back(trim(d.substr(i, c - i)),
+                              trim(d.substr(c + 1, j - c - 1)));
+    i = j + 1;
+  }
+  return o;
+}
+
+// The '}' that closes the {...} block opening at or after i, or npos.
+std::size_t block(const std::string &c, std::size_t i) {
+  int dep = 0;
+  for (i = c.find('{', i); i < c.size(); ++i) {
+    if (c[i] == '{') ++dep;
+    if (c[i] == '}' && --dep == 0) return i;
+  }
+  return std::string::npos;
+}
+
+// A name of a CSS selector: letters, digits, - and _, not a digit first.
+bool cssnm(const std::string &s) {
+  bool ok = !s.empty() && !(s[0] >= '0' && s[0] <= '9');
+  for (char ch : s) {
+    ok = ok && ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
+                (ch >= '0' && ch <= '9') || ch == '-' || ch == '_');
+  }
+  return ok;
+}
+
+// The rules of the CSS text c into rs. Read: comments, selector lists of
+// "*", element names and ".class"; any other selector, and @-rules
+// (@media for a dark scheme among them) with their blocks, are left out.
+void sheet(const std::string &c0, std::vector<Rule> &rs, std::size_t &nd) {
+  std::string c;  // without comments and "!important" (a plain rule here)
+  for (std::size_t a = 0; a < c0.size();) {
+    if (c0.compare(a, 2, "/*") == 0) {
+      const std::size_t b = c0.find("*/", a + 2);
+      a = b == std::string::npos ? c0.size() : b + 2;
+    } else if (c0.compare(a, 10, "!important") == 0) {
+      a += 10;
+    } else {
+      c += c0[a++];
+    }
+  }
+  std::size_t i = 0;
+  while (i < c.size() && rs.size() < kMaxRule) {
+    while (i < c.size() && isws(c[i])) ++i;
+    if (i >= c.size()) break;
+    // an @-rule ends at its ';' or with its block
+    std::size_t o = i;
+    while (o < c.size() && c[o] != '{' && !(c[i] == '@' && c[o] == ';')) ++o;
+    if (o >= c.size()) break;
+    if (c[o] == ';') {
+      i = o + 1;
+      continue;
+    }
+    const std::size_t z = block(c, o);
+    const std::size_t end = z == std::string::npos ? c.size() : z;
+    if (c[i] == '@') {
+      i = end + 1;
+      continue;
+    }
+    const Decl d = decls(c.substr(o + 1, end - o - 1));
+    for (std::size_t p = i; p < o && rs.size() < kMaxRule;) {
+      std::size_t q = p;
+      while (q < o && c[q] != ',') ++q;
+      std::string s = trim(c.substr(p, q - p));
+      const int k = s == "*" ? 0 : !s.empty() && s[0] == '.' ? 2 : 1;
+      if (k == 2) s.erase(0, 1);
+      if ((k == 0 || cssnm(s)) && nd + d.size() <= kMaxDecl) {
+        rs.push_back({k, s, d});
+        nd += d.size();
+      }
+      p = q + 1;
+    }
+    i = end + 1;
+  }
+}
+
+// Whether the class list v names cl.
+bool hascl(const std::string &v, const std::string &cl) {
+  for (std::size_t i = 0; i < v.size();) {
+    while (i < v.size() && isws(v[i])) ++i;
+    std::size_t j = i;
+    while (j < v.size() && !isws(v[j])) ++j;
+    if (j > i && v.compare(i, j - i, cl) == 0 && j - i == cl.size())
+      return true;
+    i = j;
+  }
+  return false;
+}
+
 // The tag from p (at '<') to its '>', p moved past it; false when the
 // document ends first.
 bool tag(const char *&p, const char *e, Tag &t) {
@@ -615,6 +736,8 @@ int svgpng(const char *s, std::size_t n, double scale, double dpi,
   St ts;
   double tx = 0, ty = 0;
   std::string txt;
+  std::vector<Rule> rs;  // the <style> rules read so far
+  std::size_t nd = 0;
   while (p < e) {
     if (*p != '<') {
       const char *q = p;
@@ -660,6 +783,23 @@ int svgpng(const char *s, std::size_t n, double scale, double dpi,
       if (!t.self) ++deep;
       continue;
     }
+    if (t.nm == "style") {
+      if (!t.self) {  // its text, to "</style" and that tag's '>'
+        const char *q = past(p, e, "</style");
+        std::string c;  // CDATA marks taken out
+        for (const char *r = p, *z = q == e ? e : q - 7; r < z;) {
+          if (z - r >= 9 && std::memcmp(r, "<![CDATA[", 9) == 0)
+            r += 9;
+          else if (z - r >= 3 && std::memcmp(r, "]]>", 3) == 0)
+            r += 3;
+          else
+            c += *r++;
+        }
+        sheet(ents(c.data(), c.data() + c.size()), rs, nd);
+        p = q == e ? e : past(q, e, ">");
+      }
+      continue;
+    }
     St st = stk.back();
     const std::string &nm = t.nm;
     if (nm == "svg" && cv.empty()) {
@@ -692,6 +832,16 @@ int svgpng(const char *s, std::size_t n, double scale, double dpi,
     }
     for (const auto &a : t.at) {
       if (a.first != "style") pres(st, a.first, a.second, cs);
+    }
+    // the sheet's rules: "*", then element names, then classes; then
+    // style="", each over the one before
+    const std::string cl = t.get("class");
+    for (int k = 0; k < 3; ++k) {
+      for (const Rule &r : rs) {
+        const bool on = k == 0 || (k == 1 ? r.nm == nm : hascl(cl, r.nm));
+        if (r.k != k || !on) continue;
+        for (const auto &kv : r.kv) pres(st, kv.first, kv.second, cs);
+      }
     }
     style(st, t.get("style"), cs);
     if (st.inclip && nm == "rect") {
