@@ -51,6 +51,23 @@
 #' in differences to test the impact of blinding, and note that serially
 #' correlated outcomes complicate its standard error.
 #'
+#' @details
+#' \strong{Notation.} Units in clusters \eqn{g = 1, \dots, G}{g = 1, ...,
+#' G}, periods \eqn{t}; \eqn{b} the two-way fixed-effects coefficient of
+#' [didfe()], \eqn{t} its CR1 statistic for \eqn{b_0}, \eqn{R} = `reps`.
+#'
+#' \strong{Algorithm.} As above: the restricted fit, the cluster weights
+#' (enumerated or drawn from `seed`), the refits and the bisection for the
+#' interval; for `"perm"` the enumerated or drawn reassignments; for
+#' `"power"` the simulated designs.
+#'
+#' \strong{Assumptions.} `"wild"`: clusters independent, errors possibly
+#' heteroskedastic and correlated within a cluster, the asymptotics in
+#' the number of clusters (refined by the bootstrap, not removed);
+#' `"perm"`: adoption dates assigned at random across clusters (exact
+#' under that design); `"power"`: the untreated data represent the
+#' outcomes the study will see.
+#'
 #' @inheritParams didfe
 #' @param y The outcome: numbers, one per row; for `mthd = "perm"` also a
 #'   matrix or data frame of several outcomes, one column each.
@@ -151,6 +168,18 @@ print.wcbx <- function(x, ...) {
 #'   B.}
 #' There is no \eqn{+1} in numerator or denominator; equality is judged
 #' within \eqn{10^{-12}}.
+#'
+#' @details
+#' \strong{Notation.} Hypotheses \eqn{j = 1, \dots, K}{j = 1, ..., K} with
+#' statistics \eqn{t_j}, null draws \eqn{t^*_{bj}}{t*_bj}, \eqn{b = 1,
+#' \dots, B}{b = 1, ..., B}.
+#'
+#' \strong{Algorithm.} One sort of the statistics and a running maximum
+#' per draw, \eqn{O(B K)} after the sort.
+#'
+#' \strong{Assumptions.} The draws are from the joint null distribution
+#' of the statistics (subset pivotality), as permutations of a randomised
+#' design give it.
 #'
 #' @param obs The observed statistics: finite numbers, one per hypothesis.
 #' @param null The statistics under the null: a numeric matrix, one row per
