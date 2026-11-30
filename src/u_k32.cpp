@@ -8,3 +8,4 @@
 #include <R_ext/Visibility.h>
 
 #include "marsfit.cpp"
+#include "rsfk.cpp"

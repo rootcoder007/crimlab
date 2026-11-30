@@ -81,8 +81,6 @@ test_that("mxlgt lognormal coefficients and the Halton sequence", {
   expect_equal(r$dstat$mean, exp(mu + s^2 / 2), tolerance = 1e-12)
   expect_equal(r$dstat$sd, exp(mu + s^2 / 2) * sqrt(exp(s^2) - 1),
                tolerance = 1e-12)
-  expect_equal(.mxhal(1:7, 2), c(1, 1, 3, 1, 5, 3, 7) / c(2, 4, 4, 8, 8, 8, 8))
-  expect_equal(.mxhal(1:4, 3), c(1, 2, 1, 4) / c(3, 3, 9, 9))
 })
 
 test_that("mxlgt refusals and print", {

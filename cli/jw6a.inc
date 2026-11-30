@@ -1588,174 +1588,12 @@ bool etsfit(Ctx &c, Val &out) {
 
 // ------------------------------------------------------------- tfarim
 
-struct Tsp {
-  std::vector<std::array<std::size_t, 3>> tf;  // r, s, b per input
-  std::size_t p = 0, d = 0, q = 0;
-  bool mean = false;
-};
+// the fit is in the core (src/tsfk.h)
+using tsk::Tcss;
+using tsk::Tpar;
+using tsk::Tsp;
+using tsk::tfeff1;
 
-struct Tpar {
-  std::vector<std::vector<double>> w, dl;
-  double mu = 0;
-  std::vector<double> ar, ma;
-};
-
-inline Tpar tfunp(const std::vector<double> &z, const Tsp &sp) {
-  Tpar o;
-  std::size_t i = 0;
-  auto take = [&](std::size_t m) {
-    std::vector<double> v(z.begin() + static_cast<std::ptrdiff_t>(i), z.begin() + static_cast<std::ptrdiff_t>(i + m));
-    i += m;
-    return v;
-  };
-  for (const auto &t : sp.tf) {
-    o.w.push_back(take(t[1] + 1));
-    o.dl.push_back(take(t[0]));
-  }
-  if (sp.mean) o.mu = take(1)[0];
-  o.ar = take(sp.p);
-  o.ma = take(sp.q);
-  return o;
-}
-
-// .tfeff1(): the effect path of one input (x column-major column k).
-inline std::vector<double> tfeff1(const double *x, std::size_t n, const std::vector<double> &w,
-                                  const std::vector<double> &dl, std::size_t b) {
-  std::vector<double> u(n, 0.0);
-  for (std::size_t t = 1; t <= n; ++t) {
-    double v = 0;
-    for (std::size_t j = 1; j <= w.size(); ++j) {
-      if (t > b + (j - 1)) {
-        const std::size_t s = t - b - (j - 1);
-        v = v + (j == 1 ? w[j - 1] : -w[j - 1]) * x[s - 1];
-      }
-    }
-    for (std::size_t i = 1; i <= dl.size(); ++i) {
-      if (t > i) v = v + dl[i - 1] * u[t - i - 1];
-    }
-    u[t - 1] = v;
-  }
-  return u;
-}
-
-struct Tcss {
-  std::vector<double> a, u, w, nt;  // u column-major n x K
-  double sse = HUGE_VAL;
-  Tpar pr;
-};
-
-inline std::vector<double> rdiff(const std::vector<double> &x, std::size_t d) {
-  std::vector<double> v = x;
-  for (std::size_t k = 0; k < d; ++k) {
-    std::vector<double> e;
-    for (std::size_t i = 1; i < v.size(); ++i) e.push_back(v[i] - v[i - 1]);
-    v.swap(e);
-  }
-  return v;
-}
-
-// .tfcss(): conditional sum of squares.
-inline Tcss tfcss(const std::vector<double> &z, const std::vector<double> &y, const std::vector<double> &xm,
-                  const Tsp &sp) {
-  Tcss r;
-  r.pr = tfunp(z, sp);
-  const std::size_t n = y.size(), K = sp.tf.size();
-  r.u.assign(n * K, 0.0);
-  for (std::size_t k = 0; k < K; ++k) {
-    const std::vector<double> uk = tfeff1(xm.data() + k * n, n, r.pr.w[k], r.pr.dl[k], sp.tf[k][2]);
-    std::copy(uk.begin(), uk.end(), r.u.begin() + static_cast<std::ptrdiff_t>(k * n));
-  }
-  r.nt.assign(n, 0.0);
-  for (std::size_t t = 0; t < n; ++t) {
-    long double s = 0;
-    for (std::size_t k = 0; k < K; ++k) s += r.u[t + k * n];
-    r.nt[t] = y[t] - static_cast<double>(s);
-  }
-  r.w = sp.d ? rdiff(r.nt, sp.d) : r.nt;
-  const std::size_t m = r.w.size();
-  std::vector<double> a(m, 0.0);
-  for (std::size_t t = sp.p + 1; t <= m; ++t) {
-    double v = r.w[t - 1] - r.pr.mu;
-    for (std::size_t i = 1; i <= sp.p; ++i) v = v - r.pr.ar[i - 1] * (r.w[t - i - 1] - r.pr.mu);
-    for (std::size_t j = 1; j <= sp.q; ++j) {
-      if (t > j) v = v - r.pr.ma[j - 1] * a[t - j - 1];
-    }
-    a[t - 1] = v;
-  }
-  r.a.assign(a.begin() + static_cast<std::ptrdiff_t>(sp.p), a.end());
-  long double s = 0;
-  for (double e : r.a) s += e * e;
-  r.sse = static_cast<double>(s);
-  return r;
-}
-
-// .tfstart(): omega_k0 and mu by least squares (normal equations) on the
-// differenced series and delayed inputs.
-inline std::vector<double> tfstart(const std::vector<double> &y, const std::vector<double> &xm, const Tsp &sp,
-                                   std::size_t np) {
-  std::vector<double> z(np, 0.0);
-  const std::size_t n = y.size(), K = sp.tf.size();
-  if (K == 0 && !sp.mean) return z;
-  std::vector<std::vector<double>> cols;
-  if (sp.mean) cols.push_back(std::vector<double>(n - sp.d, 1.0));
-  for (std::size_t k = 0; k < K; ++k) {
-    std::vector<double> xl(n, 0.0);
-    const std::size_t b = sp.tf[k][2];
-    for (std::size_t t = b; t < n; ++t) xl[t] = xm[(t - b) + k * n];
-    cols.push_back(sp.d ? rdiff(xl, sp.d) : xl);
-  }
-  const std::vector<double> yd = sp.d ? rdiff(y, sp.d) : y;
-  const std::size_t P = cols.size(), m = yd.size();
-  std::vector<double> A(P * P), bv(P), cf;
-  for (std::size_t i = 0; i < P; ++i) {
-    long double sb = 0;
-    for (std::size_t t = 0; t < m; ++t) sb += cols[i][t] * yd[t];
-    bv[i] = static_cast<double>(sb);
-    for (std::size_t j = 0; j < P; ++j) {
-      long double s = 0;
-      for (std::size_t t = 0; t < m; ++t) s += cols[i][t] * cols[j][t];
-      A[i + j * P] = static_cast<double>(s);
-    }
-  }
-  if (!gsolve(A, bv, P, cf)) return z;
-  std::size_t i = 0;
-  for (std::size_t k = 0; k < K; ++k) {
-    z[i] = cf[(sp.mean ? 1 : 0) + k];
-    i += sp.tf[k][1] + 1 + sp.tf[k][0];
-  }
-  if (sp.mean) z[i] = cf[0];
-  return z;
-}
-
-// .tfhess(): central-difference Hessian.
-template <class F> inline std::vector<double> tfhess(F f, const std::vector<double> &z) {
-  const std::size_t k = z.size();
-  std::vector<double> hs(k * k, 0.0), h(k);
-  for (std::size_t i = 0; i < k; ++i) h[i] = 1e-4 * std::max(1.0, std::fabs(z[i]));
-  const double f0 = f(z);
-  for (std::size_t i = 0; i < k; ++i) {
-    for (std::size_t j = i; j < k; ++j) {
-      auto at = [&](double si, double sj) {
-        std::vector<double> v = z;
-        v[i] += si * h[i];
-        v[j] += sj * h[j];
-        return f(v);
-      };
-      double v;
-      if (i == j) {
-        std::vector<double> a = z, b = z;
-        a[i] += h[i];
-        b[i] -= h[i];
-        v = (f(a) - 2 * f0 + f(b)) / (h[i] * h[i]);
-      } else {
-        v = (at(1, 1) - at(1, -1) - at(-1, 1) + at(-1, -1)) / (4 * h[i] * h[j]);
-      }
-      hs[i + j * k] = v;
-      hs[j + i * k] = v;
-    }
-  }
-  return hs;
-}
 
 // .tfx(): inputs as a column-major matrix; rows n (0: any), cols nk (-1: any).
 inline bool tfx(Ctx &c, const char *nm, std::size_t n, long nk, std::vector<double> &m, std::size_t &nr,
@@ -1868,23 +1706,10 @@ inline Val tffc(const std::vector<double> &y, const std::vector<double> &xm, con
 inline bool tfout(Ctx &c, const std::vector<double> &y, const std::vector<double> &xm, const Tsp &sp,
                   const std::vector<std::string> &nm, double na, double level, Val &out) {
   const std::size_t n = y.size(), K = sp.tf.size(), np = nm.size();
-  auto obj = [&](const std::vector<double> &z) {
-    const double s = tfcss(z, y, xm, sp).sse;
-    return (!std::isfinite(s) || s <= 0) ? HUGE_VAL : na / 2 * std::log(s / na);
-  };
+  std::vector<double> z, vc;
   bool conv = false;
-  const std::vector<double> z = nmin(obj, tfstart(y, xm, sp, np), conv, 1e-10, 5000);
-  const Tcss r = tfcss(z, y, xm, sp);
-  const std::vector<double> hs = tfhess(obj, z);
-  std::vector<double> vc(np * np, NAN), col;
-  bool inv = true;
-  for (std::size_t j = 0; inv && j < np; ++j) {
-    std::vector<double> e(np, 0.0);
-    e[j] = 1;
-    inv = gsolve(hs, e, np, col);
-    if (inv) std::copy(col.begin(), col.end(), vc.begin() + static_cast<std::ptrdiff_t>(j * np));
-  }
-  if (!inv) std::fill(vc.begin(), vc.end(), NAN);
+  Tcss r;
+  tsk::tffit(y, xm, sp, np, na, z, vc, conv, r);
   std::vector<double> se(np), zs(np), pv(np);
   for (std::size_t i = 0; i < np; ++i) {
     se[i] = std::sqrt(std::max(vc[i + i * np], 0.0));

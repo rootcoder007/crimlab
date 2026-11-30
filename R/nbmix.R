@@ -57,8 +57,12 @@
 #' log n}.
 #'
 #' @section Algorithm:
-#' BFGS (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most
-#' `maxit` steps) from `nstart` starts, the best log-likelihood kept.
+#' The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+#' Hessian with a backtracking line search; R and the command line run
+#' the same compiled fit, so they agree to rounding), until the largest
+#' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+#' `maxit` steps, from `nstart` starts, the best
+#' log-likelihood kept.
 #' Start 1: units ranked by \eqn{y_i/E_i} (ties in input order) and cut
 #' into \eqn{K} groups of equal size; \eqn{\beta_k}{beta_k}'s intercept the log
 #' of
@@ -67,16 +71,15 @@
 #' \eqn{\theta_k = 1}{theta_k = 1}, equal weights. Starts 2 to `nstart`: the
 #' same
 #' intercepts plus standard normal draws and weight logits \eqn{a_k} of
-#' half a standard normal draw, from R's generator after
-#' `set.seed(seed)` (the C++ mirror draws the same numbers with the
-#' package generator). The mixture likelihood has local maxima: `starts`
+#' half a standard normal draw, the numbers R draws after
+#' `set.seed(seed)` (drawn by the core's copy of R's generator; the
+#' random-number state of the R session is not touched). The mixture likelihood has local maxima: `starts`
 #' shows the log-likelihood each start reached, and the print method how
 #' many came within 0.01 of the best; few such starts mean an unstable
 #' fit (raise `nstart`, reconsider \eqn{K}). The component labels are
 #' resolved by ordering the components by intercept. Lord et al. (2021)
 #' give the model, not an estimation algorithm (Park and Lord 2009 fit it
-#' by Gibbs sampling); EM would reach the same maxima. The C++ mirror
-#' uses the package BFGS: agreement to the optimiser's tolerance. `conv`
+#' by Gibbs sampling); EM would reach the same maxima. `conv`
 #' is `FALSE` when the steps of the best start ran out \eqn{\theta_k <
 #' 10^{-100}}{theta_k < 10^(-100)} is outside the domain; large
 #' \eqn{\theta_k}{theta_k} are computed as
@@ -158,107 +161,32 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
   if (!.esok(maxit, 1, Inf, whole = TRUE)) {
     .ckstop(fn, "`maxit` must be one whole number from 1")
   }
-  p <- ncol(xm)
-  gq <- ceiling(rank(y / ex, ties.method = "first") * k / n)
-  b0 <- vapply(seq_len(k), function(j) {
-    log(max(0.1, sum(y[gq == j]) / sum(ex[gq == j])))
-  }, 0)
-  # starts: the quantile start, then nstart - 1 random perturbations of it
-  # (k normals for the intercepts, k - 1 for the weights' logits, drawn in
-  # that order start by start after set.seed(seed))
-  z <- .clseed(as.integer(seed), stats::rnorm((nstart - 1L) * (2L * k - 1L)))
-  ev <- function(t) .nmll(t, y, xm, off, k)
-  ls <- rep(NA_real_, nstart)
-  o <- NULL
-  for (s in seq_len(nstart)) {
-    bs <- b0
-    as <- rep(0, k - 1L)
-    if (s > 1L) {
-      zs <- z[(s - 2L) * (2L * k - 1L) + seq_len(2L * k - 1L)]
-      bs <- b0 + zs[seq_len(k)]
-      as <- 0.5 * zs[k + seq_len(k - 1L)]
-    }
-    th0 <- c(as.vector(rbind(bs, matrix(0, p - 1L, k))), rep(0, k), as)
-    if (!is.finite(ev(th0)$l)) next
-    os <- stats::optim(th0, function(t) -ev(t)$l, function(t) -ev(t)$g,
-                       method = "BFGS",
-                       control = list(reltol = 1e-12, maxit = maxit))
-    ls[s] <- -os$value
-    if (is.null(o) || -os$value > -o$value) o <- os
-  }
-  if (is.null(o)) .ckstop(fn, "no start gives a finite likelihood")
-  # the Poisson boundary: a component whose extra variance mu / theta is
-  # below 1e-4 of its mean for every unit has no overdispersion left, and
-  # its log(theta) is not identified (the optimisers wander along a flat
-  # likelihood)
-  e0 <- ev(o$par)
-  if (any(apply(e0$mu, 2L, max) / e0$th < 1e-4)) {
+  o <- .Call(C_clab_r_svk, "rsnm", list(
+    y = y, x = xm, off = off, ex = ex, k = k, nstart = nstart, seed = seed,
+    maxit = min(maxit, 2147483647)
+  ))
+  if (o$st == 3L) .ckstop(fn, "no start gives a finite likelihood")
+  if (o$st == 4L) {
     .ckstop(fn, paste("a component reaches the Poisson boundary (mu / theta",
                       "< 1e-4): its counts show no overdispersion; fit",
                       "fewer components or a Poisson model for it"))
   }
-  v <- .rshcov(o$par, function(t) -ev(t)$g)
-  if (is.null(v)) {
+  if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
-  r <- .nmout(o, v, ev, y, xm, x, k, lv, n)
-  r$starts <- ls
+  r <- .nmout(o, x, k, ncol(xm), lv, n)
+  r$starts <- o$starts
   r
 }
 
-#' Log-likelihood `l`, score `g`, posteriors, means and weights at t.
+#' The result list of nbmix() from the fit of the core, its components
+#' already ordered by intercept.
 #' @noRd
-.nmll <- function(t, y, xm, off, k) {
-  p <- ncol(xm)
-  n <- length(y)
-  b <- matrix(t[seq_len(p * k)], p)
-  th <- exp(t[p * k + seq_len(k)])
-  if (any(!is.finite(th) | th < 1e-100)) {
-    return(list(l = -Inf, g = rep(NaN, length(t))))
-  }
-  a <- c(0, t[p * k + k + seq_len(k - 1L)])
-  w <- exp(a - max(a))
-  w <- w / sum(w)
-  lf <- mu <- de <- dt <- matrix(0, n, k)
-  for (j in seq_len(k)) {
-    cp <- .zicp(y, off + drop(xm %*% b[, j]), th[j])
-    lf[, j] <- log(w[j]) + cp$lf
-    mu[, j] <- cp$mu
-    de[, j] <- cp$d
-    dt[, j] <- cp$dt
-  }
-  m <- apply(lf, 1, max)
-  s <- rowSums(exp(lf - m))
-  tau <- exp(lf - m) / s
-  gb <- crossprod(xm, tau * de)
-  g <- c(as.vector(gb), colSums(tau * dt), colSums(tau)[-1L] - n * w[-1L])
-  l <- sum(m + log(s))
-  if (!is.finite(l) || any(!is.finite(g))) {
-    return(list(l = -Inf, g = rep(NaN, length(t))))
-  }
-  list(l = l, g = g, tau = tau, mu = mu, w = w, th = th)
-}
-
-#' The result list of nbmix(): components in increasing order of their
-#' intercepts, the covariance carried through the relabelling.
-#' @noRd
-.nmout <- function(o, v, ev, y, xm, x, k, lv, n) {
-  p <- ncol(xm)
-  q <- length(o$par)
-  pm <- order(o$par[(seq_len(k) - 1L) * p + 1L])
-  ia <- function(j) if (j == 1L) NA else p * k + k + j - 1L
-  jm <- matrix(0, q, q)
-  for (j in seq_len(k)) {
-    jm[(j - 1L) * p + seq_len(p), (pm[j] - 1L) * p + seq_len(p)] <- diag(p)
-    jm[p * k + j, p * k + pm[j]] <- 1
-    if (j > 1L) {
-      if (!is.na(ia(pm[j]))) jm[ia(j), ia(pm[j])] <- 1
-      if (!is.na(ia(pm[1L]))) jm[ia(j), ia(pm[1L])] <- -1
-    }
-  }
-  tt <- drop(jm %*% o$par)
-  v <- jm %*% v %*% t(jm)
-  e <- ev(tt)
+.nmout <- function(o, x, k, p, lv, n) {
+  tt <- o$par
+  v <- o$cov
+  q <- length(tt)
+  e <- list(th = o$th, w = o$w, mu = o$mu, tau = o$tau, l = o$ll)
   zq <- stats::qnorm(1 - (1 - lv) / 2)
   se <- sqrt(diag(v))
   ib <- seq_len(p * k)
@@ -286,8 +214,7 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
     coef = cf, w = wt, theta = th, post = e$tau, mean = m1,
     var = m1 + drop(e$mu^2 %*% (w * (1 + 1 / e$th))) - m1^2, cov = v,
     loglik = ll, aic = -2 * ll + 2 * q, bic = -2 * ll + q * log(n),
-    npar = q, n = n, k = k, conv = o$convergence == 0L,
-    iter = unname(o$counts[2L]), level = lv
+    npar = q, n = n, k = k, conv = o$conv, iter = o$iter, level = lv
   ), class = "nbmix")
 }
 

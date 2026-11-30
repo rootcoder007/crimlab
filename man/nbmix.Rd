@@ -105,8 +105,12 @@ log n}.
 
 \section{Algorithm}{
 
-BFGS (\code{stats::optim()}, relative tolerance \eqn{10^{-12}}, at most
-\code{maxit} steps) from \code{nstart} starts, the best log-likelihood kept.
+The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+Hessian with a backtracking line search; R and the command line run
+the same compiled fit, so they agree to rounding), until the largest
+score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+\code{maxit} steps, from \code{nstart} starts, the best
+log-likelihood kept.
 Start 1: units ranked by \eqn{y_i/E_i} (ties in input order) and cut
 into \eqn{K} groups of equal size; \eqn{\beta_k}{beta_k}'s intercept the log
 of
@@ -115,16 +119,15 @@ slopes 0,
 \eqn{\theta_k = 1}{theta_k = 1}, equal weights. Starts 2 to \code{nstart}: the
 same
 intercepts plus standard normal draws and weight logits \eqn{a_k} of
-half a standard normal draw, from R's generator after
-\code{set.seed(seed)} (the C++ mirror draws the same numbers with the
-package generator). The mixture likelihood has local maxima: \code{starts}
+half a standard normal draw, the numbers R draws after
+\code{set.seed(seed)} (drawn by the core's copy of R's generator; the
+random-number state of the R session is not touched). The mixture likelihood has local maxima: \code{starts}
 shows the log-likelihood each start reached, and the print method how
 many came within 0.01 of the best; few such starts mean an unstable
 fit (raise \code{nstart}, reconsider \eqn{K}). The component labels are
 resolved by ordering the components by intercept. Lord et al. (2021)
 give the model, not an estimation algorithm (Park and Lord 2009 fit it
-by Gibbs sampling); EM would reach the same maxima. The C++ mirror
-uses the package BFGS: agreement to the optimiser's tolerance. \code{conv}
+by Gibbs sampling); EM would reach the same maxima. \code{conv}
 is \code{FALSE} when the steps of the best start ran out \eqn{\theta_k <
 10^{-100}}{theta_k < 10^(-100)} is outside the domain; large
 \eqn{\theta_k}{theta_k} are computed as

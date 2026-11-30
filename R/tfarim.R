@@ -44,8 +44,9 @@
 #' @section Variance:
 #' The covariance of the estimates is the inverse of the numerical
 #' Hessian of \eqn{\tfrac{n_a}{2}\log(S/n_a)}{n_a / 2 log(S / n_a)}
-#' (central differences), the large-sample result for conditional least
-#' squares; `z` and `p` are the Wald statistics against 0 (normal).
+#' (central second differences, steps \eqn{10^{-4}\max(1, |z_j|)}{1e-4
+#' max(1, |z_j|)}; all `NA` when it is singular), the large-sample result
+#' for conditional least squares; `z` and `p` are the Wald statistics against 0 (normal).
 #' Forecasts given future inputs `xnew` continue the effect recursion
 #' and the ARIMA noise with future \eqn{a} = 0; their standard errors
 #' are \eqn{\hat\sigma(\sum_{j<h}\psi_j^2)^{1/2}}{s sqrt(sum_(j<h)
@@ -56,11 +57,13 @@
 #' @section Algorithm:
 #' Starting values: \eqn{\omega_{k,0}}{omega_k0} and \eqn{\mu}{mu} from
 #' least squares of \eqn{\nabla^d y_t}{nabla^d y_t} on the differenced
-#' delayed inputs, every other parameter 0. The Nelder-Mead search of
+#' delayed inputs (the normal equations; all 0 when they are singular),
+#' every other parameter 0. The Nelder-Mead search of
 #' `hwfc()` (tolerance \eqn{10^{-10}}, at most 5000 evaluations)
 #' minimises \eqn{\tfrac{n_a}{2}\log(S/n_a)}{n_a / 2 log(S / n_a)} over
 #' the raw parameters; stationarity and invertibility are not imposed
-#' (check the estimates). \eqn{O(n k)} per evaluation.
+#' (check the estimates). \eqn{O(n k)} per evaluation. The fit is
+#' compiled in the C++ core: R and the command line run the same code.
 #'
 #' @section Assumptions:
 #' Inputs fixed (exogenous) and known for the whole period; the noise
@@ -143,17 +146,13 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
   nm <- .tfnames(colnames(xm), sp)
   na <- n - sp$d - sp$p
   if (na <= length(nm) + 1) .ckstop(fn, "`y` is too short for the model")
-  z0 <- .tfstart(y, xm, sp, length(nm))
-  obj <- function(z) {
-    s <- .tfcss(z, y, xm, sp)$sse
-    if (!is.finite(s) || s <= 0) Inf else na / 2 * log(s / na)
-  }
-  o <- .nmin(obj, z0, maxf = 5000)
+  ag <- list(y = y, x = xm, tf = tf, p = sp$p, d = sp$d, q = sp$q,
+             mean = mean, na = na)
+  o <- .Call(C_clab_r_svk, "rstf", ag[lengths(ag) > 0L])
   z <- o$par
-  r <- .tfcss(z, y, xm, sp)
-  hs <- .tfhess(obj, z)
-  vc <- tryCatch(solve(hs), error = function(e) NULL)
-  if (is.null(vc)) vc <- matrix(NA_real_, length(z), length(z))
+  r <- list(a = o$a, sse = o$sse, u = o$u, w = o$w, nt = o$nt,
+            pr = .tfunp(z, sp))
+  vc <- o$cov
   dimnames(vc) <- list(nm, nm)
   se <- sqrt(pmax(diag(vc), 0))
   zs <- z / se
@@ -237,73 +236,6 @@ tfarim <- function(y, x = NULL, tf = NULL, order = c(0, 0, 0),
     u[t] <- v
   }
   u
-}
-
-#' Conditional sum of squares: effects, residuals a_t (t > d + p), SSE.
-#' @noRd
-.tfcss <- function(z, y, xm, sp) {
-  pr <- .tfunp(z, sp)
-  n <- length(y)
-  u <- matrix(0, n, nrow(sp$tf))
-  for (k in seq_len(nrow(sp$tf))) {
-    u[, k] <- .tfeff1(xm[, k], pr$w[[k]], pr$dl[[k]], sp$tf[k, 3])
-  }
-  nt <- y - rowSums(u)
-  w <- if (sp$d > 0) diff(nt, differences = sp$d) else nt
-  m <- length(w)
-  a <- numeric(m)
-  for (t in seq_len(m)) {
-    if (t <= sp$p) next
-    v <- w[t] - pr$mu
-    for (i in seq_len(sp$p)) v <- v - pr$ar[i] * (w[t - i] - pr$mu)
-    for (j in seq_len(sp$q)) if (t - j >= 1) v <- v - pr$ma[j] * a[t - j]
-    a[t] <- v
-  }
-  a <- a[(sp$p + 1):m]
-  list(a = a, sse = sum(a^2), u = u, w = w, nt = nt, pr = pr)
-}
-
-#' Start: omega_k0 and mu by least squares on the differenced series.
-#' @noRd
-.tfstart <- function(y, xm, sp, np) {
-  z <- numeric(np)
-  nk <- nrow(sp$tf)
-  dfx <- function(v) if (sp$d > 0) diff(v, differences = sp$d) else v
-  if (nk == 0 && !sp$mean) return(z)
-  xl <- vapply(seq_len(nk), function(k) {
-    b <- sp$tf[k, 3]
-    dfx(c(rep(0, b), xm[, k])[seq_along(y)])
-  }, numeric(length(y) - sp$d))
-  xl <- matrix(xl, ncol = nk)
-  a <- cbind(if (sp$mean) 1, xl)
-  cf <- tryCatch(qr.coef(qr(a), dfx(y)), error = function(e) NULL)
-  if (is.null(cf)) return(z)
-  cf[is.na(cf)] <- 0
-  i <- 0
-  for (k in seq_len(nk)) {
-    z[i + 1] <- cf[(sp$mean) + k]
-    i <- i + sp$tf[k, 2] + 1 + sp$tf[k, 1]
-  }
-  if (sp$mean) z[i + 1] <- cf[1]
-  z
-}
-
-#' Central-difference Hessian of f at z.
-#' @noRd
-.tfhess <- function(f, z) {
-  k <- length(z)
-  h <- 1e-4 * pmax(1, abs(z))
-  hs <- matrix(0, k, k)
-  f0 <- f(z)
-  for (i in seq_len(k)) for (j in i:k) {
-    ei <- replace(numeric(k), i, h[i])
-    ej <- replace(numeric(k), j, h[j])
-    hs[i, j] <- if (i == j) (f(z + ei) - 2 * f0 + f(z - ei)) / h[i]^2 else
-      (f(z + ei + ej) - f(z + ei - ej) - f(z - ei + ej) + f(z - ei - ej)) /
-        (4 * h[i] * h[j])
-    hs[j, i] <- hs[i, j]
-  }
-  hs
 }
 
 #' Forecasts given future inputs, with psi-weight standard errors.

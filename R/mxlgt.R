@@ -70,19 +70,17 @@
 #' the order of \eqn{\vartheta}{vartheta}) uses the radical-inverse sequence in
 #' the
 #' \eqn{d}-th prime base, its first 10 elements discarded, unit \eqn{i}
-#' taking the elements \eqn{(i - 1)R + 1, \dots, iR}{(i - 1)R + 1, ..., iR} of
-#' what remains;
-#' \eqn{z = \Phi^{-1}(u)}{z = Phi^(-1)(u)}. The draws are fixed for the whole
-#' fit. BFGS
-#' (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most `maxit`
-#' steps): the multinomial logit first (`llmnl`), then the mixed model
-#' from its estimate with every \eqn{\sigma = 0.1}{sigma = 0.1} (at \eqn{\sigma
-#' = 0}{sigma = 0}
-#' the score in \eqn{\sigma}{sigma} vanishes by symmetry). Cost \eqn{O(nRJp)}
-#' per
-#' evaluation. The C++ mirror uses the same draws and the package BFGS:
-#' agreement to the optimiser's tolerance. `conv` is `FALSE` when the steps
-#' ran out.
+#' taking the elements \eqn{(i - 1)R + 1, \dots, iR} of what remains;
+#' \eqn{z = \Phi^{-1}(u)}. The draws are fixed for the whole fit.
+#' The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+#' Hessian with a backtracking line search; R and the command line run
+#' the same compiled fit, so they agree to rounding), until the largest
+#' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+#' `maxit` steps: the multinomial logit first (`llmnl`), then the mixed model
+#' from its estimate with every \eqn{\sigma = 0.1} (at \eqn{\sigma = 0}
+#' the score in \eqn{\sigma} vanishes by symmetry). Cost \eqn{O(nRJp)} per
+#' evaluation. `conv` is `FALSE` when the steps of the mixed fit ran out;
+#' `iter` counts them.
 #'
 #' @section Assumptions:
 #' Independent units; the distributions and which coefficients are random
@@ -182,115 +180,15 @@ mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
     .ckstop(fn, "`maxit` must be one whole number from 1")
   }
   nj <- setdiff(seq_len(jj), r)
-  nd <- (jj - 1L) * length(rc)
-  st <- list(yi = as.integer(f), xm = xm, nj = nj, jj = jj, rc = rc,
-             ln = ds == "ln", z = .mxdraw(n, ndraw, nd), nd = nd)
-  qb <- (jj - 1L) * p
-  e0 <- function(t) {
-    .nlll(t, list(yi = st$yi, xm = xm, r = r, id = seq_len(jj), m = jj), 0L)
-  }
-  o0 <- stats::optim(rep(0, qb), function(t) -e0(t)$l, function(t) -e0(t)$g,
-                     method = "BFGS",
-                     control = list(reltol = 1e-12, maxit = maxit))
-  ev <- function(t) .mxll(t, st)
-  o <- stats::optim(c(o0$par, rep(0.1, nd)), function(t) -ev(t)$l,
-                    function(t) -ev(t)$g, method = "BFGS",
-                    control = list(reltol = 1e-12, maxit = maxit))
-  v <- .rshcov(o$par, function(t) -ev(t)$g)
-  if (is.null(v)) {
+  st <- list(xm = xm, nj = nj, jj = jj, rc = rc)
+  o <- .Call(C_clab_r_svk, "rsmx", list(
+    yi = as.integer(f), x = xm, jj = jj, r = r, rc = rc, ln = ds == "ln",
+    ndraw = ndraw, maxit = min(maxit, 2147483647)
+  ))
+  if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
-  .mxout(o, v, ev(o$par), -o0$value, st, lv, tn, ds, lvl, ndraw)
-}
-
-#' Halton normals: a list of nd matrices n by R; dimension d in the d-th
-#' prime base, elements 11 to 10 + n R, unit i the rows' block i.
-#' @noRd
-.mxdraw <- function(n, rr, nd) {
-  pr <- integer(0)
-  k <- 2L
-  while (length(pr) < nd) {
-    if (all(k %% pr != 0L)) pr <- c(pr, k)
-    k <- k + 1L
-  }
-  lapply(seq_len(nd), function(d) {
-    u <- .mxhal(10 + seq_len(n * rr), pr[d])
-    matrix(stats::qnorm(u), n, rr, byrow = TRUE)
-  })
-}
-
-#' The radical inverse of the whole numbers k in base b.
-#' @noRd
-.mxhal <- function(k, b) {
-  h <- numeric(length(k))
-  f <- 1 / b
-  while (any(k > 0)) {
-    h <- h + f * (k %% b)
-    k <- k %/% b
-    f <- f / b
-  }
-  h
-}
-
-#' Simulated log-likelihood `l`, score `g` and probabilities at t.
-#' @noRd
-.mxll <- function(t, st) {
-  xm <- st$xm
-  n <- nrow(xm)
-  p <- ncol(xm)
-  jj <- st$jj
-  nr <- length(st$rc)
-  rr <- ncol(st$z[[1L]])
-  q <- length(t)
-  bad <- list(l = -Inf, g = rep(NaN, q))
-  s <- numeric(n)
-  pr <- matrix(0, n, jj)
-  a <- matrix(0, n, q)
-  iy <- cbind(seq_len(n), st$yi)
-  for (k in seq_len(rr)) {
-    vv <- matrix(0, n, jj)
-    dm <- ds <- vector("list", jj)
-    for (a1 in seq_along(st$nj)) {
-      j <- st$nj[a1]
-      b <- t[(a1 - 1L) * p + seq_len(p)]
-      bm <- matrix(b, n, p, byrow = TRUE)
-      dm[[j]] <- xm
-      ds[[j]] <- matrix(0, n, nr)
-      for (h in seq_len(nr)) {
-        c1 <- st$rc[h]
-        d <- (a1 - 1L) * nr + h
-        zz <- st$z[[d]][, k]
-        sg <- t[(jj - 1L) * p + d]
-        bi <- b[c1] + sg * zz
-        if (st$ln[h]) bi <- exp(bi)
-        bm[, c1] <- bi
-        dm[[j]][, c1] <- xm[, c1] * if (st$ln[h]) bi else 1
-        ds[[j]][, h] <- dm[[j]][, c1] * zz
-      }
-      vv[, j] <- rowSums(xm * bm)
-    }
-    mx <- apply(vv, 1L, max)
-    ev <- exp(vv - mx)
-    lk <- ev / rowSums(ev)
-    ly <- lk[iy]
-    s <- s + ly
-    pr <- pr + lk
-    w <- -lk * ly
-    w[iy] <- w[iy] + ly
-    for (a1 in seq_along(st$nj)) {
-      j <- st$nj[a1]
-      a[, (a1 - 1L) * p + seq_len(p)] <- a[, (a1 - 1L) * p + seq_len(p)] +
-        w[, j] * dm[[j]]
-      if (nr) {
-        id <- (jj - 1L) * p + (a1 - 1L) * nr + seq_len(nr)
-        a[, id] <- a[, id] + w[, j] * ds[[j]]
-      }
-    }
-  }
-  l <- sum(log(s / rr))
-  g <- colSums(a / s)
-  if (!is.finite(l) || any(!is.finite(g))) return(bad)
-  list(l = l, g = g, prob = pr / rr)
+  .mxout(o, o$cov, o, -o$value0, st, lv, tn, ds, lvl, ndraw)
 }
 
 #' The result list of mxlgt().
@@ -337,7 +235,7 @@ mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
   structure(list(
     coef = cf, dstat = dst, loglik = ll, llmnl = llm, aic = -2 * ll + 2 * q,
     npar = q, prob = pr, cov = v, ndraw = rr, n = nrow(st$xm),
-    conv = o$convergence == 0L, iter = unname(o$counts[2L]), level = lvl
+    conv = o$conv, iter = o$iter, level = lvl
   ), class = "mxlgt")
 }
 

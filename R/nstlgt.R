@@ -91,15 +91,16 @@
 #' \eqn{\lambda}{lambda}s.
 #'
 #' @section Algorithm:
-#' BFGS (`stats::optim()`, relative tolerance \eqn{10^{-12}}, at most
-#' `maxit` steps): the multinomial logit from \eqn{\beta = 0}{beta = 0}, then
-#' the
-#' nested model from its estimate and \eqn{\lambda = 1}{lambda = 1}. Inclusive
-#' values
-#' and \eqn{\log\sum_h e^{\lambda_h I_{ih}}}{log sum_h e^(lambda_h I_ih)} as
-#' log-sum-exp. The C++
-#' mirror uses the package BFGS from the same starts: agreement to the
-#' optimiser's tolerance. `conv` is `FALSE` when the steps ran out.
+#' The quasi-Newton minimiser of the C++ core (BFGS on the inverse
+#' Hessian with a backtracking line search; R and the command line run
+#' the same compiled fit, so they agree to rounding), until the largest
+#' score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
+#' `maxit` steps: the multinomial logit from
+#' \eqn{\beta = 0}, then the
+#' nested model from its estimate and \eqn{\lambda = 1}. Inclusive values
+#' and \eqn{\log\sum_h e^{\lambda_h I_{ih}}} as log-sum-exp. `conv` is
+#' `FALSE` when the steps ran out; `iter` counts the steps of the second
+#' fit (of the first when there is no free \eqn{\lambda}).
 #'
 #' @section Assumptions:
 #' Independent units; the nesting structure fixed in advance (it is not
@@ -182,27 +183,15 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
   free <- which(sz > 1L)
   lid <- if (common) rep(1L, length(free)) else seq_along(free)
   nl <- if (length(free)) max(lid) else 0L
-  p <- ncol(xm)
   st <- list(yi = yi, xm = xm, r = r, id = nm$id, m = nm$m, free = free,
              lid = lid)
-  ev0 <- function(t) .nlll(t, st, 0L)
-  qb <- (jj - 1L) * p
-  o0 <- stats::optim(rep(0, qb), function(t) -ev0(t)$l,
-                     function(t) -ev0(t)$g, method = "BFGS",
-                     control = list(reltol = 1e-12, maxit = maxit))
-  ev <- function(t) .nlll(t, st, nl)
-  o <- if (nl) {
-    stats::optim(c(o0$par, rep(0, nl)), function(t) -ev(t)$l,
-                 function(t) -ev(t)$g, method = "BFGS",
-                 control = list(reltol = 1e-12, maxit = maxit))
-  } else {
-    o0
-  }
-  v <- .rshcov(o$par, function(t) -ev(t)$g)
-  if (is.null(v)) {
+  a <- list(yi = yi, x = xm, r = r, id = nm$id, m = nm$m, fr = free,
+            lid = lid, maxit = min(maxit, 2147483647))
+  o <- .Call(C_clab_r_svk, "rsnl", a[lengths(a) > 0L])
+  if (o$st != 0L) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
   }
-  .nlout(o, v, ev(o$par), -o0$value, st, lv, nm, x, nl, lvl)
+  .nlout(o, o$cov, o, -o$value0, st, lv, nm, x, nl, lvl)
 }
 
 #' The reference category: its position among lv.
@@ -249,61 +238,6 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
   list(id = id, m = m, names = nn)
 }
 
-#' Log-likelihood `l`, score `g` and probabilities at t = (b, log
-#' lambda); nl = 0: every lambda 1 (the multinomial logit), t = b.
-#' @noRd
-.nlll <- function(t, st, nl) {
-  xm <- st$xm
-  p <- ncol(xm)
-  n <- nrow(xm)
-  jj <- length(st$id)
-  nj <- setdiff(seq_len(jj), st$r)
-  b <- matrix(0, p, jj)
-  b[, nj] <- t[seq_len(p * (jj - 1L))]
-  vv <- xm %*% b
-  lam <- rep(1, st$m)
-  if (nl) lam[st$free] <- exp(t[p * (jj - 1L) + st$lid])
-  if (any(!is.finite(lam)) || any(lam < 1e-8)) {
-    return(list(l = -Inf, g = rep(NaN, length(t))))
-  }
-  la <- lam[st$id]
-  u <- sweep(vv, 2L, la, "/")
-  ii <- vb <- matrix(0, n, st$m)
-  q <- u
-  for (h in seq_len(st$m)) {
-    k <- which(st$id == h)
-    um <- apply(u[, k, drop = FALSE], 1L, max)
-    ii[, h] <- um + log(rowSums(exp(u[, k, drop = FALSE] - um)))
-    q[, k] <- exp(u[, k, drop = FALSE] - ii[, h])
-    vb[, h] <- rowSums(q[, k, drop = FALSE] * vv[, k, drop = FALSE])
-  }
-  lq <- sweep(ii, 2L, lam, "*")
-  lm <- apply(lq, 1L, max)
-  ld <- lm + log(rowSums(exp(lq - lm)))
-  pb <- exp(lq - ld)
-  pr <- q * pb[, st$id, drop = FALSE]
-  ix <- cbind(seq_len(n), st$yi)
-  my <- st$id[st$yi]
-  im <- cbind(seq_len(n), my)
-  lmy <- lam[my]
-  l <- sum(u[ix] - ii[im] + lq[im] - ld)
-  dv <- -pr
-  dv[ix] <- dv[ix] + 1 / lmy
-  same <- outer(my, st$id, "==")
-  dv <- dv + same * ((lmy - 1) / lmy) * q
-  g <- as.vector(crossprod(xm, dv[, nj, drop = FALSE]))
-  if (nl) {
-    dl <- -pb * (ii - sweep(vb, 2L, lam, "/"))
-    dl[im] <- dl[im] + ii[im] - (vv[ix] + (lmy - 1) * vb[im]) / lmy^2
-    gl <- colSums(dl)[st$free] * lam[st$free]
-    g <- c(g, as.vector(tapply(gl, st$lid, sum)))
-  }
-  if (!is.finite(l) || any(!is.finite(g))) {
-    return(list(l = -Inf, g = rep(NaN, length(t))))
-  }
-  list(l = l, g = g, prob = pr, lam = lam)
-}
-
 #' The result list of nstlgt().
 #' @noRd
 .nlout <- function(o, v, e, llm, st, lv, nm, x, nl, lvl) {
@@ -344,8 +278,7 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
       NA_real_,
     llmnl = llm, loglik = ll, aic = -2 * ll + 2 * q, npar = q, prob = pr,
     nests = stats::setNames(nm$names[nm$id], lv), cov = v,
-    n = nrow(st$xm), conv = o$convergence == 0L,
-    iter = unname(o$counts[2L]), level = lvl
+    n = nrow(st$xm), conv = o$conv, iter = o$iter, level = lvl
   ), class = "nstlgt")
 }
 

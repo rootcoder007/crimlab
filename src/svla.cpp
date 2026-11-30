@@ -909,6 +909,15 @@ const Fn table[] = {
     {"erlinf", "lam? interp=step lbar? ra? mu cyc=24 ph=0 n=288", k_erlinf},
     {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
     {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol=0", k_erlisa},
+    // the fits of the road-safety models (rsfk.h)
+    {"rszi", "y x z off nb hu maxit", k_rszi},
+    {"rscm", "y x z off maxit", k_rscm},
+    {"rsnm", "y x off ex k nstart seed maxit", k_rsnm},
+    {"rsnl", "yi x r id m fr? lid? maxit", k_rsnl},
+    {"rsmx", "yi x jj r rc ln ndraw maxit", k_rsmx},
+    {"rsgp", "y type", k_rsgp},
+    // the fit of tfarim() (tsfk.h)
+    {"rstf", "y x? tf? p d q mean na", k_rstf},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
