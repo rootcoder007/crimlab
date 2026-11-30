@@ -46,7 +46,7 @@ person, case, incident, transaction or interview):
 * likelihood ratios from validation comparisons whose source is known;
 * networks as edge lists of labels (who offended with whom, who passed
   what to whom), or incident tables that list the offenders of each
-  incident.
+  incident;
 * point locations of incidents, planar or longitude and latitude (vectors,
   tables or sf points), with times, weights or counts by area;
 * risk scores with outcomes and groups, trace-evidence measurements,
@@ -149,8 +149,7 @@ person, case, incident, transaction or interview):
   layers) feed these functions, so that `cntreg(clprep(data,
   "otis-c01-cnt"))` gives the published analysis (`clprep()`). The risk-tool
   audits (`fairdf()`, `tmpaud()`, `calaud()`, `scrdsp()`) take presets the
-  same way. Presets
-  describe layouts and ship no data.
+  same way. Presets describe layouts and ship no data.
 * Audits of risk tools and predictive policing: how a tool's decisions
   differ between groups, with intervals (`fairdf()`), over time and place
   (`tmpaud()`); whether an algorithm ranks areas in the order of what was
@@ -349,7 +348,9 @@ person, case, incident, transaction or interview):
   health and census tables of the open data service (`indtabs()`,
   `indiex()`), and the FBI's Crime Data Explorer, by its interface with a
   free key (`fbiget()`) and its bulk files (`fbiblk()`), with the
-  segments of a NIBRS file joined (`nibjn()`). In R.
+  segments of a NIBRS file joined (`nibjn()`). The command line and the
+  Python, Go, Rust, Java and JavaScript packages run the same network
+  clients.
 * The footprint of the analysis itself: the energy a computation used and
   its emissions on the local grid, offline, with what was assumed rather
   than measured (`co2fp()`, `raplok()`, `co2int()`, `co2inttab()`,
@@ -433,12 +434,56 @@ person, case, incident, transaction or interview):
   economic appraisal and surrogate safety measures.
 * Surveys and causal estimates: PPS, balanced and spread samples, ratio
   estimators, entropy balancing, evidence factors and the g-formula.
+* Toxicology and taphonomy: calibration lines and values below the limit
+  of detection, postmortem redistribution, ethanol in a decomposed body,
+  the reliability of specimen matrices, the decay chain of a body and a
+  Bayesian preservation model (`txcal()`, `lodimp()`, `pmrrat()`,
+  `etohlr()`, `mtxrel()`, `tpdmc()`, `tpbhm()`).
+* Deterrence: offending under the certainty and severity of sanction, what
+  a design identifies, the inspection game and the collider bias of arrest
+  data (`detrsp()`, `dtrid()`, `inspg()`, `colarr()`).
+* Exposure and crime: the effect of a daily exposure such as air pollution
+  on counts by place and day, with fixed effects, wind and inversion
+  instruments, placebo days and the upwind and downwind design (`ppmlfe()`,
+  `ivfe()`, `ppmlcf()`, `windiv()`, `updwn()` and more).
+* Regression discontinuity: local polynomial fits at a cutoff, robust
+  intervals, placebo cutoffs and McCrary's density test (`rdloc()`,
+  `rddens()`).
+* Environmental crime: the LMDI decomposition of a count, panel fixed
+  effects, Pesaran's CD test, difference and system GMM and common
+  correlated effects (`lmdix()`, `fepnl()`, `pcdtst()`, `gmmpnl()`,
+  `ccepnl()`).
+* Geostatistics and spatial epidemiology: semivariograms, point and block
+  kriging, trend surfaces and spatial mixed models (`vgfit()`, `okrge()`,
+  `bkrig()`, `smixm()`); outbreak detection, exposure assessment,
+  ecological regression, eigenvector filtering and spatial frailty models
+  (`bayout()`, `ecolrg()`, `evfilt()`, `sfrail()`).
+* Placement volatility and alert complexity: regional moves and alert
+  configurations per person-year of a restrictive confinement release,
+  and the analysis of one on the other (`plcvol()`, `alrtcx()`, `otpyr()`,
+  `cxdml()`).
+* Police oversight reports: reports of oversight bodies coded into fields
+  by rules any agency's layout can be written in (`ovrtxt()`, `ovrsch()`,
+  `ovrpar()`).
+* Tables in and out: category codes recoded by name and checked against
+  published counts (`grdrcd()`, `vrfrcd()`), crosswalks from units to
+  regions checked three ways (`rgnmapintg()`, `rgnmapcmp()`,
+  `rgnmapalt()`), shares with Wilson intervals (`shrs()`), change tables
+  written to CSV, TSV, JSON, Markdown, HTML and PDF (`yoywr()`), and text
+  transliterated to ASCII (`toascii()`).
+* Summary statistics computed by the compiled core, the same in every
+  language: means, spreads, quantiles, ranks, weights and draws (`cmn()`,
+  `cqnt()`, `cspr()` and more).
+* Plots: a `plot()` method for every result with something to draw, shared
+  palettes and look (`plotopt()`, `blpal()`), and general plots of
+  distributions, concentration and series over time (`plotlrnz()`,
+  `plotrdg()`, `plotcal()`).
 
 ## Algorithms
 
 Every method is a published one, cited on its help page; none is new, and
 the package does not claim to be the first implementation of any of them in
-R. What it adds is a single checked implementation: arguments are checked
+R. It gives one checked implementation of each: arguments are checked
 in R and again in the compiled kernels, quantities that overflow or cancel
 in the obvious formula are computed in a stable form, and most functions
 rest on identities or bounds proved in Lean, which `proof()` names.
@@ -813,8 +858,9 @@ more than a citation shows.
   `gologt(fam = "acat")`) fit the adjacent-category form, by maximum
   likelihood and by posterior draws; it is the form whose predicted
   probabilities reproduce those O'Connell and Laniyonu (2025) publish for
-  risk-assessment levels in Canadian federal prisons. The tests of spatial dependence in areal
-  residuals (`gmoran()`, `lmspd()`) follow the use Professor Ayobami
+  risk-assessment levels in Canadian federal prisons. The tests of spatial
+  dependence in areal residuals (`gmoran()`, `lmspd()`) follow the use
+  Professor Ayobami
   Laniyonu (2018) made of Moran's I and of Lagrange multiplier tests.
 * The stock and flow measures of a custodial population (`stkflw()`:
   average daily population, average length of stay and the identity that
@@ -857,17 +903,15 @@ Lepore, in rOpenSci's review, whose reviews and tools shaped the checks
 here; the Fedora community, and especially its system administrators,
 for their help with COPR; the maintainers of the CRAN Task Views and of
 the distributions' package collections who answered and reviewed the
-requests; and everyone
-who reviewed this work before it was a package.
+requests; and everyone who reviewed this work before it was a package.
 
 ## Citation
-
-`citation("crimlab")` gives the reference for the installed version:
 
 > Ruhela, V. S. *crimlab: Statistical Toolkit for Criminology and Sociolegal Research.*
 > R package. <https://github.com/rootcoder007/crimlab>
 
-`citation("crimlab")` gives the entry with the year and version of the installed package.
+`citation("crimlab")` gives this entry with the year and version of the
+installed package.
 
 ## Licence
 
@@ -879,11 +923,12 @@ linking with GPL-2 software.
 ## Python and other languages
 
 `py/` holds a Python package, also named crimlab, that compiles the same
-kernels from `src/` and gives the same functions (but those in R only,
-below), argument names and results; its tests check every number against the R package. It has no
-runtime dependencies. Install it from a clone with `pip install ./py`; see
-`py/README.md` for how inputs are matched by name and the few differences
-from R.
+kernels from `src/` and gives the same functions, argument names and
+results, but for four functions that are in R only: `frmdl()`, `lrmdl()`,
+`gaopt()` and `rfimp()`. Its tests check every number against the R
+package. It has no runtime dependencies. Install it with `pip install
+crimlab`, or from a clone with `pip install ./py`; see `py/README.md` for
+how inputs are matched by name and the few differences from R.
 
 Each function's documentation in every language is its R help page:
 `help(crimlab.vodtst)` in Python (formulas in LaTeX, `.. math::`), `go doc
@@ -899,8 +944,10 @@ function of the package by its R name with its arguments as a JSON object
 and returns its result as JSON, with R's checks and messages. The Go,
 Rust, Java and JavaScript packages under `bindings/` call it, and so do
 most functions of the Python package. It holds every exported function
-of the R package but those that are in R only: `frmdl()` and `lrmdl()`.
-`plot()` of a result is R's as well; the other plot
+of the R package but seven that are in R only: `frmdl()`, `lrmdl()`,
+`gaopt()`, `rfimp()` and the session registry of operations presets
+(`opsreg()`, `opsdel()`, `opswr()`). `plot()` of a result is R's as
+well; the other plot
 functions return the data they draw in every language. `plotsvg` draws
 them as SVG and `plotpng` as PNG (`scale`, `dpi`, `file`), in the
 package's own rasteriser and stroke font; `svgpng` turns SVG text of
