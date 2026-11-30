@@ -412,3 +412,108 @@ cutlns(matrix(rnorm(6), 3), c(0.1, -0.2, 0))$ends
 set.seed(1)
 wrdfsh(matrix(rpois(600, 5), 20), maxit = 20)$pos
 ```
+
+## Distance smoothing (Groenen, Heiser and Meulman 1999)
+
+The paper's notation: dissimilarities $\delta_{ij}$, weights $w_{ij}$, an
+$n \times p$ configuration $\mathbf{X}$ (the package calls the dimension
+`ndim` and the Minkowski exponent `p`; the paper calls them $p$ and $q$),
+the Minkowski distance $d_{ij}(\mathbf{X}) = (\sum_s |x_{is} - x_{js}|^q)^{1/q}$
+and raw Stress $\sigma^2(\mathbf{X}) = \sum_{i<j} w_{ij}(\delta_{ij} -
+d_{ij}(\mathbf{X}))^2$. Distance smoothing replaces each $|t|$ by the
+Huber-type $h_\varepsilon(t)$, equal to $t^2/(2\varepsilon) + \varepsilon/2$
+for $|t| < \varepsilon$, and minimises the smoothed Stress for a decreasing
+sequence $\varepsilon_r = \varepsilon_0 (R - r + 1)/R$ before the ordinary
+fit (`smooth = R`).
+
+```{r smooth-curves}
+set.seed(3)
+X <- matrix(runif(16), 8)
+D <- as.matrix(dist(X, method = "manhattan"))   # city-block data
+f <- smacf(D, p = 1, nstart = 20, smooth = 20)
+plot(f, "smooth", eps = 1)                       # |t|, g and h (Figure 3)
+```
+
+Smoothing removes the small local minima of Stress as one point moves with
+the others held (their Figures 1, 4 and 5, here as contours):
+
+```{r smooth-surface, fig.width = 9, fig.height = 3.4}
+plot(f, "surface", D = D, k = 4, eps = c(0, 0.3, 0.6), ngrid = 21)
+```
+
+City-block and dominance Stress have many local minima; the Stress of each
+random start shows how often the lowest value is reached (their Figures 6-8
+compare these distributions across methods):
+
+```{r smooth-starts}
+g <- smacf(D, p = 1, nstart = 20)
+c(plain = min(g$starts), smoothed = min(f$starts))
+plot(f, "starts")
+```
+
+Exponents above 2 and the dominance metric use the paper's majorising
+functions (its eqs. 11 and 12): `smacf(D, p = 3)`, `smacf(D, p = Inf)`.
+
+## Fitting circles and other shapes (Van Deun and Groenen 2005)
+
+`shpfit()` finds the centre $\mathbf{x}$ (and optionally dimension weights
+$\mathbf{W}$ and an orthonormal $\mathbf{T}$) minimising the variance of the
+$l_p$ distances $d_i$ from the centre to the points $\mathbf{z}_i$,
+$L = \sum_i d_i^2 - n^{-1}(\sum_i d_i)^2$, with $u_{is} = x_s - w_s
+\mathbf{z}_i'\mathbf{t}_s$. Their nine points (Table 1):
+
+```{r shp-circle}
+z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
+           c(2, -1, 10, -10, 9, -5, 7, -7, 1))
+fc <- shpfit(z)
+c(fc$center, var = fc$var)          # Table 2: 0.19883320109211
+oldpar <- par(mfrow = c(1, 2))
+plot(fc, z)
+plot(fc, z, "surface", ngrid = 41)  # Figure 2, as contours
+par(oldpar)
+```
+
+The five shapes of their Figure 7, each recovered from twelve points on
+it (circle $p = 2$, diamond $p = 1$, square $p = \infty$; with weights an
+ellipse, a rhombus or a rectangle; with a rotation of 30 degrees):
+
+```{r shp-five, fig.width = 9, fig.height = 4}
+a <- seq(0, 2 * pi, length.out = 13)[-13]
+on <- function(p, w = c(1, 1), ang = 0) {
+  U <- cbind(cos(a), sin(a))
+  r <- if (is.infinite(p)) apply(abs(U), 1, max) else rowSums(abs(U)^p)^(1 / p)
+  V <- sweep(U / r, 2, w, "/")
+  Tm <- matrix(c(cos(ang), sin(ang), -sin(ang), cos(ang)), 2)
+  V %*% t(Tm)
+}
+oldpar <- par(mfrow = c(2, 3))
+for (s in list(list(2), list(1), list(Inf), list(2, c(1.35, 0.41)),
+               list(1, c(1.35, 0.41)), list(Inf, c(1.35, 0.41), pi / 6))) {
+  zz <- on(s[[1]], if (length(s) > 1) s[[2]] else c(1, 1),
+           if (length(s) > 2) s[[3]] else 0)
+  ff <- shpfit(zz, p = s[[1]], weight = length(s) > 1,
+               rotate = length(s) > 2, init = c(0.05, 0.05), maxit = 1e5)
+  plot(ff, zz)
+}
+par(oldpar)
+```
+
+## Ordering pairs by line of sight (Rabinowitz 1976)
+
+`losord()` ranks object pairs from individuals' ratings $r_{ij}$ (low =
+favourable): it sorts the sums $r_{ij} + r_{ik}$ upwards and the
+differences $|r_{ij} - r_{ik}|$ downwards within each pair, cumulates their
+sum over levels, and orders the pairs by the row with the best
+DISCRIM $\times$ DENSE$^3$. The result is an ordering for nonmetric scaling,
+not distances:
+
+```{r los}
+set.seed(9)
+C <- cbind(c(0, 1, 3, 0, 2), c(0, 0, 1, 2, 3))      # objects
+V <- matrix(runif(600, -1, 4), ncol = 2)            # ideal points
+R <- round(as.matrix(dist(rbind(C, V)))[-(1:5), 1:5] * 3)
+lo <- losord(R)
+lo$row
+plot(lo)
+nm <- nmdsf(lo$diss)
+```
