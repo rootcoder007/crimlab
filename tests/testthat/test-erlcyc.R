@@ -143,7 +143,7 @@ test_that("rates constant in periods give erlstf(tv = TRUE)", {
               nrec = 120, nint = 12)
   s <- erlstf(lam, mu = 15, tgt = 0.2, by = "pw", tv = TRUE, nstep = 10)
   expect_equal(e$stf$s, s$tab$c)
-  expect_equal(e$curve$pd, s$tv$pd, tolerance = 1e-7)
+  expect_equal(e$curve$pd, s$tv$pd, tolerance = 1e-10)
   expect_equal(e$stf$leff, lam)
 })
 

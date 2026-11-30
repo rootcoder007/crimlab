@@ -98,13 +98,15 @@
 #' Runge-Kutta method with \eqn{\lambda(t)}{lam(t)} evaluated at the stage
 #' times, between breakpoints (period starts, record points and the cells
 #' of a step rate), each gap cut into equal steps \eqn{h}{h} with
-#' \eqn{h(\max\lambda + \max_i s_i\mu + N\theta) \le 1}{h (max lam + max s
-#' mu + N theta) <= 1} (inside the method's region of stability; against
-#' steps a thousand times smaller the probabilities agree to about
-#' \eqn{10^{-6}}{1e-6}). From an empty system the cycle is repeated until
-#' the state at the start of a cycle changes by less than
-#' \eqn{10^{-10}}{1e-10} in every probability (at most 200 cycles), the
-#' periodic steady state the paper studies; the last cycle is recorded.
+#' \eqn{2h(\max\lambda + \max_i s_i\mu + N\theta) \le 1}{2 h (max lam +
+#' max s mu + N theta) <= 1} (inside the method's region of stability). From
+#' an empty system the cycle is repeated until the state at the start of a
+#' cycle changes by less than \eqn{10^{-10}}{1e-10} in every probability
+#' (at most 200 cycles), the periodic steady state the paper studies; one
+#' more cycle is then run and recorded. This is the one engine of the
+#' package's time-varying queues: [erlstf()] with `tv = TRUE`, [erlcmp()]
+#' and [erltr()] run it with the rate constant in each period, so where
+#' the rates are steps their numbers are the same.
 #' The probability of delay is (paper, equation 3)
 #' \deqn{p_D(t) = 1 - \sum_{n=0}^{s(t)-1} p_n(t),}{pD(t) = 1 - sum_{n <
 #'   s(t)} p_n(t),}
