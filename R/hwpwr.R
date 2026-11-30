@@ -122,24 +122,25 @@
 #' @param dt Seconds to measure over: one number from 0 to 604800 (a
 #'   week). With 0, one reading
 #'   (power where a device gives it, for a later `since`). Not used with
-#'   `since`.
+#'   `since`. Default `1`.
 #' @param since `NULL`, or an earlier result of `hwpwr()` in this session:
 #'   the interval runs from that reading to now.
 #' @param step Seconds between readings within `dt`: one number above 0.
+#'   Default `0.25`.
 #' @param rated `NULL`, or rated powers in watts by kind, `c(cpu = , gpu =
 #'   )`: each CPU package's and each GPU's, used for an estimate where a
 #'   device gives a utilisation but no power.
 #' @param pid The process whose share is reported: a process id, a whole
-#'   number from 0 to 2147483647.
+#'   number from 0 to 2147483647. Default `Sys.getpid()`.
 #' @param skip Sources not to use: any of `"rapl"`, `"gpu"`, `"battery"`,
 #'   `"proc"`, `"nvml"`, `"smi"`, `"ioreport"`, `"ioreg"`, `"emi"`. `"gpu"`
 #'   leaves out every graphics processor on Linux and Windows (the kernel's
 #'   cards and both NVIDIA readers); `"nvml"` and `"smi"` leave out one
-#'   NVIDIA reader each.
+#'   NVIDIA reader each. Default `character()`.
 #' @param paths Locations to read instead of the system's, by name: `root`
 #'   (a folder holding a copy of `sys` and `proc`), `nvml` (the NVIDIA
 #'   library), `smi` (the `nvidia-smi` program), `ioreg` (the `ioreg`
-#'   program); `""` turns a program off.
+#'   program); `""` turns a program off. Default `character()`.
 #' @return A data frame: `kind` (`cpu`, `memory`, `gpu`, `accelerator`,
 #'   `meter`, `machine` or `total`), `vendor`, `name`, `scope`, `watts`
 #'   (the mean over the interval), `joules`, `util` (busy share), `how`,

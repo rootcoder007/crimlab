@@ -661,9 +661,10 @@ trccmpl <- function() .igc("trccmpl")
 #' @param done Cumulative number completed at each date (default:
 #'   \code{\link{trccmpl}}).
 #' @param yearend The year each count was made to (end of year).
-#' @param total Number of Calls to Action (94).
+#'   Default `trccmpl()$yearend`.
+#' @param total Number of Calls to Action (94). Default `94`.
 #' @param start When counting began, as a year with a fraction (2015.96:
-#'   December 15, 2015).
+#'   December 15, 2015). Default `2015.96`.
 #' @param conflvl Confidence level of the completion rate (default 0.95).
 #' @return A one-row data frame of class \code{trcprog} with the
 #'   columns \code{completed}, \code{remaining}, \code{years}, \code{rate},

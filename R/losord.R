@@ -10,7 +10,7 @@
 #' @param R A \eqn{p \times q}{p x q} matrix of ratings, individuals in rows
 #'   and objects in columns, low values favourable (as in the paper).
 #' @param expo The exponent of DENSE in the adequacy measure (the paper's
-#'   EXPO, 3).
+#'   EXPO, 3). Default `3`.
 #' @param rev `TRUE` when high values are favourable: each rating is then
 #'   subtracted from the largest rating first.
 #' @details

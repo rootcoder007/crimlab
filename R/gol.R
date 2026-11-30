@@ -116,7 +116,7 @@
 #' @param lev `NULL`, or the levels of the outcome from lowest to highest,
 #'   each present in the data; needed for text.
 #' @param fam `"cum"`, the cumulative logit, or `"acat"`, the
-#'   adjacent-category logit.
+#'   adjacent-category logit. Default `"cum"`.
 #' @return An object of class `gologt`, a list: `coef`, one row per
 #'   parameter (`term`, `thr` the threshold, as `"low|med"`, or `"all"` for
 #'   a parallel slope; `est`, `se`, `z`, `p`, `lo`, `hi`); `wald`, one row

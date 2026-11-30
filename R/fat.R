@@ -82,8 +82,8 @@
 #'
 #' @param x The amounts: numbers; `NA`, infinite values and amounts below
 #'   `lo` are set aside.
-#' @param lo The smallest amount used.
-#' @param top The most duplicated amounts to return.
+#' @param lo The smallest amount used. Default `10`.
+#' @param top The most duplicated amounts to return. Default `10`.
 #' @return A list: `conf`, a data frame of `test` (`"first"`, `"second"`,
 #'   `"firsttwo"`), `mad` and `conf` (`"close"`, `"acceptable"`,
 #'   `"marginal"` or `"nonconformity"`; `NA` where no digit could be
@@ -330,8 +330,9 @@ rsfac <- function(x, by, cut = NULL) {
 #' @param lim `NULL`, or the limit for the limit test.
 #' @param w `NULL` (a tenth of `lim`), or the width of the bands below and
 #'   above the limit.
-#' @param dp The decimals the amounts are recorded to (2: cents).
+#' @param dp The decimals the amounts are recorded to (2: cents). Default `2`.
 #' @param mult The multiples of the round number test.
+#'   Default `c(10, 100, 1000)`.
 #' @return A list: `round`, a data frame with a row per subset and
 #'   multiple: `group` (`NA` without `by`), `mult`, `n`, `k`, `share`,
 #'   `exp` and `p`; `lim`, `NULL` without `lim`, else a data frame with a

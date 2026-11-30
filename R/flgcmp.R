@@ -107,6 +107,7 @@
 #' @param y The outcome: 0 or 1 (or `FALSE`/`TRUE`), one per case; `NA`
 #'   where it is unknown.
 #' @param top The top shares: numbers above 0 and at most 1.
+#'   Default `c(0.01, 0.05, 0.1, 0.25)`.
 #' @param obs `NULL` (the outcome is known where `y` is not missing), or
 #'   `TRUE`/`FALSE` per case: whether the outcome is known (released
 #'   cases, say); `y` must not be missing where it is `TRUE`.
@@ -118,7 +119,7 @@
 #' @param strata `NULL`, or the strata within which flags are permuted:
 #'   labels.
 #' @param nperm The permutations of the test of `sys`: a whole number from
-#'   0 (no test).
+#'   0 (no test). Default `0`.
 #' @inheritParams jdgbal
 #' @param narm `FALSE` refuses missing scores, weights, groups or strata;
 #'   `TRUE` drops those cases.

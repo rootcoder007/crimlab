@@ -61,14 +61,14 @@
 #'
 #' @param lambda The discovery rates of the regions: at least two numbers
 #'   from 0 to 1, named or not.
-#' @param days The days simulated: a whole number from 1.
+#' @param days The days simulated: a whole number from 1. Default `365`.
 #' @param prior The initial urn weights: one positive number or one per
-#'   region.
+#'   region. Default `1`.
 #' @param fix `TRUE` for the inverse-probability update.
-#' @param nrep The runs: a whole number from 1.
+#' @param nrep The runs: a whole number from 1. Default `100`.
 #' @param seed `NULL` to use R's generator as it stands, or one whole number
 #'   (the caller's stream is restored).
-#' @param level The coverage of the bands.
+#' @param level The coverage of the bands. Default `0.9`.
 #' @return An object of class `fbloop`, a list: `share`, a data frame with
 #'   one row per day and region (`day`, `region`, `mean`, `lo`, `hi`);
 #'   `tab`, one row per region: `region`, `lambda`, `target`, `mean`, `sd`,

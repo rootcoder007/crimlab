@@ -387,6 +387,7 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #' @param usage \code{"process"} (measured from this process's CPU time),
 #'   \code{"machine"} (measured from the whole machine's CPU accounting), or a
 #'   number in between 0 and 1. \code{NULL} means \code{"process"}.
+#'   Default `"process"`.
 #' @param loadcur Character scalar: \code{"linear"} (the default; power
 #'   proportional to utilisation, as Green Algorithms) or \code{"codecarbon"}
 #'   (codecarbon's curves, see Details). Applies only when \code{cpupwrw} is

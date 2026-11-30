@@ -190,7 +190,7 @@ altz <- function(
 #' @param debt Current liabilities plus long-term debt.
 #' @param ni Income from continuing operations.
 #' @param cfo Cash flow from operations.
-#' @param cut The score above which a year is flagged.
+#' @param cut The score above which a year is flagged. Default `-1.78`.
 #' @return A data frame with a row per year from the second: `m`, the
 #'   score, `flag` (`TRUE` above `cut`), and the eight indices `dsri`,
 #'   `gmi`, `aqi`, `sgi`, `depi`, `sgai`, `tata` and `lvgi`. `NA` where

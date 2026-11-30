@@ -64,7 +64,7 @@
 #'
 #' @param x The features: a numeric vector, matrix or data frame.
 #' @param grp The groups: labels, or a list of label vectors.
-#' @param lambda The amount of repair, from 0 (none) to 1 (full).
+#' @param lambda The amount of repair, from 0 (none) to 1 (full). Default `1`.
 #' @param narm `TRUE` to leave rows with a missing group unchanged.
 #' @return A list of class `fdrep`: `x`, the repaired features in the form
 #'   of the input; `cols`, the names of the repaired columns; `lambda`.
