@@ -287,11 +287,13 @@ bool k_gproc(const Node &a, Node &out, std::string &err) {
       X.push_back(m);
     }
   } else if (xl && xl->k == Node::NUM && xl->dim.size() == 3) {
-    const int r = xl->dim[0], c = xl->dim[1], K = xl->dim[2];
+    // K by n by m, as the JSON layer makes a list of matrices (and indscl
+    // reads its D); R passes a list
+    const int K = xl->dim[0], r = xl->dim[1], c = xl->dim[2];
     for (int k = 0; k < K; ++k) {
       Mat m(r, c);
       for (int j = 0; j < c; ++j) {
-        for (int i = 0; i < r; ++i) m(i, j) = xl->d[zb(i) + zb(r) * (zb(j) + zb(c) * zb(k))];
+        for (int i = 0; i < r; ++i) m(i, j) = xl->d[zb(k) + zb(K) * (zb(i) + zb(r) * zb(j))];
       }
       X.push_back(m);
     }

@@ -170,5 +170,8 @@ mdsbt <- function(V, diss = "rms", method = "cmds", ndim = 2, nboot = 200,
 #' @family scaling
 #' @export
 gproc <- function(X, maxit = 100, tol = 1e-10, scale = TRUE) {
+  if (is.array(X) && length(dim(X)) == 3L) {
+    X <- lapply(seq_len(dim(X)[3L]), function(k) X[, , k])
+  }
   .sv("gproc", list(X = X, maxit = maxit, tol = tol, scale = scale))
 }
