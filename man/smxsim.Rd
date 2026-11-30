@@ -34,8 +34,9 @@ Minkowski exponents (their \eqn{q}{q}) and error variances
 \value{
 A list of class \code{smxsim}: \code{cells} (a data frame: \code{n}, \code{ndim},
 \code{p}, \code{err}, \code{rep}, \code{method}, \code{mean}, \code{sd}, \code{min}, \code{nbest}), \code{box} (5
-by cells: the box-plot statistics of the starts) and \code{starts} (\code{cell},
-the row of \code{cells}, and \code{stress}).
+by cells: the box-plot statistics of the starts), \code{out} and \code{outc}
+(the starts beyond the whiskers and their row of \code{cells}) and \code{starts}
+(\code{cell}, the row of \code{cells}, and \code{stress}).
 }
 \description{
 The simulation studies of Groenen, Heiser and Meulman (1999, sections
