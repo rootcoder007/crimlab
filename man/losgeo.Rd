@@ -18,8 +18,9 @@ losgeo(V, C, pair = c(1, 2), expo = 3)
 \value{
 A list of class \code{losgeo}: \code{R}, \code{dif}, \code{sum}, \code{dab}
 (\eqn{d(C_a, C_b)}{d(C_a, C_b)}), \code{imax}, \code{imin}, \code{lx}, \code{ly} (the line's
-ends), \code{dtrue}, \code{diss}, \code{rho}, \code{rtrue}; the inputs in the attribute
-\verb{in}.
+ends), \code{lv} (the anchors of the labels of \code{V}), \code{box} (the range of
+all points: x0, x1, y0, y1), \code{dtrue}, \code{diss}, \code{rho}, \code{rtrue}; the
+inputs in the attribute \verb{in}.
 }
 \description{
 For ideal points \eqn{V_i}{V_i} of individuals and objects \eqn{C_j}{C_j}
@@ -47,10 +48,14 @@ ratings (\code{rev = FALSE}: small is near), \code{dtrue} the distances
 \eqn{d(C_j, C_k)}{d(C_j, C_k)} in the same pair order, \code{rtrue} their
 Spearman correlation and \code{rho} \code{\link[=losord]{losord()}}'s goodness of fit.
 
-Figures 4-6 of the paper (the proof's construction, the three schematic
-distributions, the rating thermometer) are diagrams without data;
-Figures 7-12 plot the 1968 election study, which the paper does not
-print.
+Figure 5 (the three distributions of the simulation) and Tables 2 and
+3 are \code{\link[=lossim]{lossim()}}; Figures 7-13 and Table 4 (the 1968 election study,
+whose data the paper does not print) are \code{\link[=losjnt]{losjnt()}} on other data.
+Figure 4 (the construction of the proof of the line-of-sight theorem:
+a conceptual drawing of points named in the proof, no data or
+computation behind it) and Figure 6 (a picture of the interviewers'
+feeling-thermometer card) are not displays of a procedure and are not
+drawn.
 }
 \examples{
 set.seed(4)

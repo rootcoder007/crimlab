@@ -800,6 +800,14 @@ bool k_losgeo(const Node &a, Node &out, std::string &err) {
   out.add("imin", ival(is + 1));
   out.add("lx", vec({c0[0] + t0 * dx, c0[0] + t1 * dx}));
   out.add("ly", vec({c0[1] + t0 * dy, c0[1] + t1 * dy}));
+  // the anchors of the labels of V (Rabinowitz's Figures 2, 3): up and to
+  // the right of each point by 3 percent of the box
+  Mat LV(n, 2);
+  for (int i = 0; i < n; ++i) {
+    for (int s = 0; s < 2; ++s) LV(i, s) = V(i, s) + 0.03 * std::max(hi[s] - lo[s], 1e-12);
+  }
+  out.add("lv", mnode(LV));
+  out.add("box", vec({lo[0], hi[0], lo[1], hi[1]}));
   // the pairs: true distances and losord()'s order of the ratings
   std::vector<double> td;
   for (int k = 1; k < q; ++k) {

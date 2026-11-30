@@ -29,14 +29,19 @@
 #' \eqn{d(C_j, C_k)}{d(C_j, C_k)} in the same pair order, `rtrue` their
 #' Spearman correlation and `rho` [losord()]'s goodness of fit.
 #'
-#' Figures 4-6 of the paper (the proof's construction, the three schematic
-#' distributions, the rating thermometer) are diagrams without data;
-#' Figures 7-12 plot the 1968 election study, which the paper does not
-#' print.
+#' Figure 5 (the three distributions of the simulation) and Tables 2 and
+#' 3 are [lossim()]; Figures 7-13 and Table 4 (the 1968 election study,
+#' whose data the paper does not print) are [losjnt()] on other data.
+#' Figure 4 (the construction of the proof of the line-of-sight theorem:
+#' a conceptual drawing of points named in the proof, no data or
+#' computation behind it) and Figure 6 (a picture of the interviewers'
+#' feeling-thermometer card) are not displays of a procedure and are not
+#' drawn.
 #' @return A list of class `losgeo`: `R`, `dif`, `sum`, `dab`
 #'   (\eqn{d(C_a, C_b)}{d(C_a, C_b)}), `imax`, `imin`, `lx`, `ly` (the line's
-#'   ends), `dtrue`, `diss`, `rho`, `rtrue`; the inputs in the attribute
-#'   `in`.
+#'   ends), `lv` (the anchors of the labels of `V`), `box` (the range of
+#'   all points: x0, x1, y0, y1), `dtrue`, `diss`, `rho`, `rtrue`; the
+#'   inputs in the attribute `in`.
 #' @references
 #' Rabinowitz, G. (1976). A procedure for ordering object pairs
 #' consistent with the multidimensional unfolding model. Psychometrika,
@@ -59,13 +64,20 @@ losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
 
 #' Plot a line-of-sight geometry
 #'
-#' Left: the ideal points (dots), the objects (labelled circles), the line
-#' through the pair (dashed) and its segment (solid), the individuals with
-#' the largest difference and the smallest sum filled (the drawing of
-#' Rabinowitz 1976, Figures 1-3, on data). Right: [losord()]'s order of the
-#' pairs against their true distances.
+#' Panel 1: the ideal points (dots, labelled with `vlab`), the objects
+#' (labelled circles), the line through the pair (dashed, with `line`) and
+#' its segment (solid), the individuals with the largest difference and
+#' the smallest sum filled: the drawing of Rabinowitz (1976), Figures 1-3,
+#' on data (his Figures 2 and 3 have no line: `line = FALSE`). Panel 2:
+#' [losord()]'s order of the pairs against their true distances. Every
+#' position comes from the core result (`lx`, `ly`, `lv`, `box`).
 #'
 #' @param x A [losgeo()] result.
+#' @param which The panels drawn (1, 2 or both).
+#' @param vlab `NULL` (no labels), `TRUE` (`V1`, `V2`, ...) or the labels
+#'   of the ideal points.
+#' @param clab The labels of the objects (`NULL`: `C1`, `C2`, ...).
+#' @param line Draw the line and segment of the pair.
 #' @param ... Not used.
 #' @param main Title, or `NULL` for the default.
 #' @return Invisibly, `x`.
@@ -74,26 +86,47 @@ losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
 #' V <- matrix(runif(400, -2, 2), 200)
 #' C <- rbind(c(-1, 0), c(1, 0.5), c(0, -1), c(0.5, 1.2))
 #' plot(losgeo(V, C))
+#' # Rabinowitz's Figure 1: X, Y on the line through A and B
+#' g <- losgeo(rbind(c(-3, 3), c(-2.3, 2.6), c(1.2, 0.6), c(1, -1)),
+#'             rbind(c(-2, 2), c(2, -2)))
+#' plot(g, which = 1, vlab = c("X", "X'", "Y'", "Y"), clab = c("A", "B"))
 #' @export
-plot.losgeo <- function(x, ..., main = NULL) {
-  .pck(x, "losgeo", c("lx", "ly", "imax", "imin", "dtrue", "diss"))
-  op <- .ppar(mfrow = c(1L, 2L))
+plot.losgeo <- function(x, which = 1:2, vlab = NULL, clab = NULL,
+                        line = TRUE, ..., main = NULL) {
+  .pck(x, "losgeo", c("lx", "ly", "imax", "imin", "dtrue", "diss", "lv",
+                      "box"))
+  op <- .ppar(mfrow = c(1L, length(which)))
   on.exit(graphics::par(op), add = TRUE)
   V <- attr(x, "in")$V
   C <- attr(x, "in")$C
   a <- attr(x, "in")$pair
-  .pfrm(.prange(V[, 1], C[, 1]), .prange(V[, 2], C[, 2]),
-        .pmain(main, sprintf("Line of sight of C%d, C%d", a[1], a[2])),
-        "First dimension", "Second dimension", asp = 1)
-  graphics::points(V, pch = 20, cex = 0.5, col = "#737373")
-  graphics::lines(x$lx, x$ly, lty = 2)
-  graphics::lines(C[a, 1], C[a, 2], lwd = 2)
-  graphics::points(V[c(x$imax, x$imin), , drop = FALSE], pch = 19, cex = 1.2)
-  graphics::points(C, pch = 21, cex = 3.2, bg = "white")
-  graphics::text(C[, 1], C[, 2], paste0("C", seq_len(nrow(C))), cex = 0.75)
-  .pfrm(.prange(x$dtrue), .prange(x$diss),
-        sprintf("Order of the pairs, Spearman %.3f", x$rtrue),
-        "True distance of the pair", "Line-of-sight b-hat")
-  graphics::points(x$dtrue, x$diss, pch = 19)
+  if (isTRUE(vlab)) vlab <- paste0("V", seq_len(nrow(V)))
+  if (is.null(clab)) clab <- paste0("C", seq_len(nrow(C)))
+  if (1 %in% which) {
+    .pfrm(x$box[1:2], x$box[3:4],
+          .pmain(main, sprintf("Line of sight of %s, %s", clab[a[1]],
+                               clab[a[2]])),
+          "First dimension", "Second dimension", asp = 1)
+    graphics::points(V, pch = 20, cex = if (is.null(vlab)) 0.5 else 1.2,
+                     col = if (is.null(vlab)) "#737373" else "#000000")
+    if (line) {
+      graphics::lines(x$lx, x$ly, lty = 2)
+      graphics::lines(C[a, 1], C[a, 2], lwd = 2)
+      graphics::points(V[c(x$imax, x$imin), , drop = FALSE], pch = 19,
+                       cex = 1.2)
+    }
+    if (!is.null(vlab)) {
+      graphics::text(x$lv[, 1], x$lv[, 2], vlab, adj = c(0, 0), font = 2)
+    }
+    graphics::points(C, pch = 21, cex = 3.2, bg = "white")
+    graphics::points(C, pch = 20, cex = 0.8)
+    graphics::text(C[, 1], C[, 2], clab, cex = 0.75, pos = 4, offset = 0.3)
+  }
+  if (2 %in% which) {
+    .pfrm(.prange(x$dtrue), .prange(x$diss),
+          sprintf("Order of the pairs, Spearman %.3f", x$rtrue),
+          "True distance of the pair", "Line-of-sight b-hat")
+    graphics::points(x$dtrue, x$diss, pch = 19)
+  }
   invisible(x)
 }
