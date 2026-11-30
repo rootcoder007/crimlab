@@ -191,6 +191,7 @@
 #'
 #' @param x Downwind distance(s) in metres.
 #' @param stab Pasquill stability class, one of \code{"A"} to \code{"F"}.
+#'   Default `"D"`.
 #' @param set \code{"rural"} (the default) or \code{"urban"}: which set of
 #'   Briggs coefficients to use.
 #' @param u Wind speed in m/s (the x velocity for the grid models).

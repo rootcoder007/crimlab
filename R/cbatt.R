@@ -136,28 +136,30 @@
 #' @param x The covariates: a numeric matrix, a data frame or list of
 #'   numeric columns, or one numeric vector, one row per unit; or `NULL`
 #'   for `"ipw"`, `"sub"` and `"psm"` with `ps` or `w`.
-#' @param est `"ipw"`, `"gcomp"`, `"sub"`, `"psm"` or `"ebal"`.
-#' @param tgt `"ate"`, `"att"` or `"atc"`.
+#' @param est `"ipw"`, `"gcomp"`, `"sub"`, `"psm"` or `"ebal"`. Default `"ipw"`.
+#' @param tgt `"ate"`, `"att"` or `"atc"`. Default `"ate"`.
 #' @param ps `NULL` or the propensity of each unit, strictly between 0 and
 #'   1.
 #' @param k The controls matched to each unit: a whole number from 1.
+#'   Default `1`.
 #' @param calip `NULL` or the caliper in standard deviations of the
 #'   propensity.
-#' @param nsub The subclasses: a whole number from 2.
+#' @param nsub The subclasses: a whole number from 2. Default `5`.
 #' @param reps The bootstrap samples: a whole number from 0 (none).
+#'   Default `499`.
 #' @param seed The seed of the bootstrap: `NULL` to draw it from R's
 #'   generator, or a whole number from 0.
-#' @param level The confidence level of the normal interval.
+#' @param level The confidence level of the normal interval. Default `0.95`.
 #' @param norm `TRUE` for the Hajek form of `"ipw"`, `FALSE` for
-#'   Horvitz-Thompson.
+#'   Horvitz-Thompson. Default `TRUE`.
 #' @param se `"boot"` or, for `"ipw"`, `"if"`: the influence-function
-#'   standard error.
+#'   standard error. Default `"boot"`.
 #' @param w `NULL` or inverse probability weights of the average effect,
 #'   each above 1, in place of `ps`.
 #' @param repl `TRUE` to match with replacement (`"psm"`), with the
-#'   Abadie-Imbens standard error.
+#'   Abadie-Imbens standard error. Default `FALSE`.
 #' @param calsc `"ps"` or `"logit"`: the scale of the matching distance and
-#'   of the caliper.
+#'   of the caliper. Default `"ps"`.
 #' @return An object of class `cbatt`, a list: `res`, one row (`est`, `se`,
 #'   `lo`, `hi`, `med`, `n1`, `n0`); `ps`, the propensities (`NA` for
 #'   `"gcomp"` and `"ebal"`); `w`, the weights (`"ipw"`, `"ebal"`; else
@@ -294,7 +296,7 @@ print.cbatt <- function(x, ...) {
 #' @param x The covariates: a numeric matrix, a data frame or list of
 #'   numeric columns, or one numeric vector, one row per unit.
 #' @param w `NULL` or weights from 0, one per unit (from [cbatt()], say).
-#' @param thr The threshold of the verdict: one positive number.
+#' @param thr The threshold of the verdict: one positive number. Default `0.1`.
 #' @return An object of class `smdbal`, a list: `tab`, one row per
 #'   covariate (`var`, `m1`, `m0`, `smd`, `vr`, and with `w` also `m1w`,
 #'   `m0w`, `smdw`, `vrw`); `overlap`, one row (`min1`, `max1`, `min0`,
@@ -392,9 +394,9 @@ print.smdbal <- function(x, ...) {
 #' @param est The estimate: one positive ratio, or one standardised
 #'   difference.
 #' @param lo,hi `NULL` or the confidence limits of a ratio.
-#' @param type `"rr"`, `"or"`, `"hr"` or `"smd"`.
+#' @param type `"rr"`, `"or"`, `"hr"` or `"smd"`. Default `"rr"`.
 #' @param rare `TRUE` when the outcome is rare (an odds or hazard ratio is
-#'   then read as a risk ratio).
+#'   then read as a risk ratio). Default `FALSE`.
 #' @param sd `NULL` or the standard error of a standardised difference.
 #' @param true `NULL` for the null (a ratio of 1, a difference of 0), or
 #'   the true value to set the estimate against: one positive ratio, or one

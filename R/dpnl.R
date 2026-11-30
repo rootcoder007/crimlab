@@ -139,7 +139,7 @@
 #' dynamic model to Pesaran's test of cross-sectional dependence
 #' ([pcdtst()]) and to Moran's I for each year ([gmoran()]).
 #'
-#' **Andreatta et al. (2023), step by step.** Their table 3 is one-step
+#' Andreatta et al. (2023), step by step. Their table 3 is one-step
 #' system GMM with robust errors "with small-sample adjustments" (note):
 #' `type = "system"`, `steps = 1`, `robust = TRUE`, `small = TRUE`; time
 #' effects, `tdum = TRUE`; the lagged rate, `ylag = 1`, and the four
@@ -476,7 +476,7 @@ plot.gmmpnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @param x `NULL` or the regressors: a numeric matrix or data frame, one
 #'   row per row of `y`.
 #' @param cons `TRUE` for a constant in the regression of the residual on
-#'   its lag.
+#'   its lag. Default `FALSE`.
 #' @return An object of class `wsctst`, a list: `stat`, a named vector
 #'   (`F`, `df1`, `df2`, `p`, `coef` the coefficient of the lagged residual,
 #'   `se`, `pairs`, `clusters`, `ndiff` the differences); `coef`, the
@@ -587,7 +587,7 @@ print.wsctst <- function(x, ...) {
 #' `y`, the averages kept with their lags and the observed factors), is
 #' refused by name.
 #'
-#' **Dynamic panels.** With `ylag > 0` the lags `1..ylag` of `y` join the
+#' Dynamic panels. With `ylag > 0` the lags `1..ylag` of `y` join the
 #' regressors (as `L1.y`, ...), and with `lags = p` the averages kept enter
 #' `H` with their lags `1..p` as well: the cross-sectionally augmented
 #' regression of Chudik and Pesaran (2015, eq 24) for heterogeneous panels
@@ -630,7 +630,7 @@ print.wsctst <- function(x, ...) {
 #' `"rma"`), and the uncorrected estimate and its variance are returned in
 #' `mg0` and `vmg0` for comparison.
 #'
-#' **Five lessons.** Juodis and Reese (2026) draw five lessons for applied
+#' Five lessons. Juodis and Reese (2026) draw five lessons for applied
 #' work. (1) The averages are factor estimates measured with error, which
 #' can bias the estimates and change their variance: results should be
 #' checked against the number and kind of averages (`avg` keeps a subset),
@@ -663,7 +663,7 @@ print.wsctst <- function(x, ...) {
 #' proxies (sec. 3.5); this function is linear. For cross-sectional
 #' dependence in the residuals see [pcdtst()].
 #'
-#' **Fixed-T variance.** Brown, Schmidt and Wooldridge (2026, eqs 12-14
+#' Fixed-T variance. Brown, Schmidt and Wooldridge (2026, eqs 12-14
 #' and Theorem 1) show that CCEP is the pooled least-squares estimate of
 #' `y` on the regressors with the columns of `H` partialled out unit by
 #' unit, and that time-varying regressors `d_t` added to it get

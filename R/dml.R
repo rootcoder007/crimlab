@@ -182,7 +182,7 @@
 #' @param x The covariates: a numeric matrix, one row per observation;
 #'   may be `NULL` when `pred` is given (no learner then reads it).
 #' @param model One of `"plr"`, `"pliv"`, `"irm"`, `"iivm"`, `"aipw"`,
-#'   `"tmle"`, `"did"`, `"didcs"`, `"ssm"`.
+#'   `"tmle"`, `"did"`, `"didcs"`, `"ssm"`. Default `"plr"`.
 #' @param fold The fold of each row, whole numbers from 1 to the number of
 #'   folds (at least 2), each used; or a matrix of them, one column per
 #'   repetition of the cross-fitting. `NULL` (the default) without `pred`:
@@ -214,28 +214,30 @@
 #'   shrinkage 0.1, half the rows per tree, nodes of at least 10 rows,
 #'   drawn from `seed`), or `"stack"` (the super learner of [suplrn()]
 #'   over the learners `stk`, fitted on `nstk` inner folds of each training
-#'   set).
+#'   set). Default `"lasso"`.
 #' @param lrnd The learner of the treatment, instrument and selection
 #'   nuisances, from the same choices.
-#' @param alpha The mixing parameter of `"enet"`, from 0 to 1.
+#' @param alpha The mixing parameter of `"enet"`, from 0 to 1. Default `0.5`.
 #' @param nlam The number of penalties on each elastic net path, at most
-#'   67108864 (2^26).
+#'   67108864 (2^26). Default `100`.
 #' @param nfin The number of inner folds that choose the penalty, at
-#'   least 2 and at most the rows of `x`.
+#'   least 2 and at most the rows of `x`. Default `5`.
 #' @param tol,scr The convergence threshold and the screening of the
 #'   elastic net learners, as in [enpath()].
+#'   Defaults `tol = 1e-7`, `scr = TRUE`.
 #' @param hon `TRUE` for honest forests, on half-samples without
 #'   replacement with `imb = 0.05`, as 'grf' grows them (see [rfor()]).
+#'   Default `FALSE`.
 #' @inheritParams suplrn
 #' @param mtry The columns tried at each split of `"forest"`: `NULL` for the
 #'   default of [rfor()], or a whole number (more than the columns means all
 #'   of them).
 #' @param stk The learners of `"stack"`, each named once, from the other
 #'   choices of `lrn`.
-#' @param nstk The number of inner folds of `"stack"`, at least 2.
+#' @param nstk The number of inner folds of `"stack"`, at least 2. Default `5`.
 #' @param disc `TRUE` for the discrete super learner in `"stack"` (the one
 #'   learner of least cross-validated risk), `FALSE` for non-negative
-#'   weights summing to 1.
+#'   weights summing to 1. Default `FALSE`.
 #' @param trim Propensities are kept within `trim` of 0 and 1: `NULL` for
 #'   the default of the reference implementation (1e-12 for `"irm"`,
 #'   `"iivm"` and `"ssm"`, as 'DoubleML'; 0.01 for `"did"` and `"didcs"`, as
@@ -254,10 +256,10 @@
 #'   the order listed above (an array with a third dimension for several
 #'   repetitions). The estimate is then a closed form of these.
 #' @param seed The seed of the inner folds and of the forests: one number,
-#'   at least 0.
+#'   at least 0. Default `1`.
 #' @param arm `TRUE` to add the mean outcome under each arm, with its
 #'   standard error (models `"irm"`, `"aipw"` and `"tmle"`, one column of
-#'   `fold`); see Details.
+#'   `fold`); see Details. Default `FALSE`.
 #' @return A list: `coef` and `se`, the estimate and its standard error;
 #'   `reps`, a data frame with each repetition's `coef` and `se`; `psia`
 #'   and `psib`, the score elements (one column per repetition; the

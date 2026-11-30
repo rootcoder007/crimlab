@@ -99,14 +99,14 @@
 #'   block-weighted mean of the blocks' differences) or `"rank"` (`"strat"`
 #'   in aligned ranks).
 #' @param nperm The number of arrangements drawn: a whole number from 1 to
-#'   10000000 (not used with `exact`).
-#' @param exact `TRUE` to enumerate every arrangement.
+#'   10000000 (not used with `exact`). Default `2000`.
+#' @param exact `TRUE` to enumerate every arrangement. Default `FALSE`.
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
 #'   or a whole number from 0 to 2147483647; not used with `exact`.
 #' @param ci `TRUE` for the interval of a constant effect and the
-#'   arrangements.
+#'   arrangements. Default `FALSE`.
 #' @param level The level of the interval: one number strictly between 0
-#'   and 1.
+#'   and 1. Default `0.95`.
 #' @return An object of class `blkprm`, a list: `est` (the observed
 #'   statistic), `p`, `nperm` (the arrangements used), `nge` (those at
 #'   least as extreme), `nblock`, `stat`, `alt`, `exact`, `dist` (the
