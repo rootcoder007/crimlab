@@ -8,6 +8,10 @@ r3_d4 <- rbind(c(0, 0, 0, 5), c(0, 0, 0, 3), c(0, 0, 0, 2), c(5, 3, 2, 0))
 r3_z9 <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10), c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 r3_dm <- as.matrix(dist(cbind(c(0, 1, 3, 4, 2), c(0, 2, 1, 3, 4))))
 
+# shpfit(), losord() (Van Deun and Groenen 2005, Table 1; Rabinowitz 1976)
+ok("shpfit", z = r3_z9)
+ok("shpfit", z = r3_z9, p = Inf, rotate = TRUE)
+ok("losord", R = rbind(c(1, 3, 5, 6), c(2, 3, 4, 7), c(1, 2, 6, 6), c(3, 4, 5, 7), c(2, 4, 4, 6), c(1, 3, 6, 7)))
 # srf3d()
 ok("srf3d", x = c(0, 0.5, 1), y = c(0, 1), z = rbind(c(0, 1), c(1, 2), c(2, 4)), levels = 1.5)
 ok("srf3d", x = c(0, 0.5, 1), y = c(0, 1, 2), z = rbind(c(0, 1, 0), c(1, 2, 1), c(2, 4, 3)),
