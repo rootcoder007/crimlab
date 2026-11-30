@@ -681,8 +681,8 @@ def qmlfit(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
 
     Returns
     -------
-    A list of class ``qmlfit``: ``tab``, a data frame with rows ``lam``, ``mu``, ``rho``
-    and columns ``par``, ``est``, ``lo``, ``hi``; and the arguments.
+    A list of class ``qmlfit``: ``tab``, a data frame with rows ``lam``, ``mu``,
+    ``rho`` and columns ``par``, ``est``, ``lo``, ``hi``; and the arguments.
 
     .. rdoc end
 

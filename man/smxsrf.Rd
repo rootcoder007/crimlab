@@ -21,7 +21,8 @@ smxsrf(
 \arguments{
 \item{X}{An \eqn{n \times 2}{n x 2} configuration.}
 
-\item{D}{The \eqn{n \times n}{n x n} dissimilarities \eqn{\delta_{ij}}{delta_ij}.}
+\item{D}{The \eqn{n \times n}{n x n} dissimilarities
+\eqn{\delta_{ij}}{delta_ij}.}
 
 \item{k}{The point moved.}
 

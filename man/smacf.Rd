@@ -63,7 +63,8 @@ for none, 20 as in their experiments.}
 \value{
 A list of class \code{smacf}: \code{coords}, \code{stress} (raw stress), \code{iter}
 and \code{conv}; with the options also \code{p} (and \code{smooth} and the
-\eqn{\varepsilon_0}{e0} used, \code{eps0}, when above 0), with \code{cons} \code{C} (and at
+\eqn{\varepsilon_0}{e0} used, \code{eps0}, when above 0), with \code{cons} \code{C} (and
+at
 \eqn{p = 2} \code{lackfit} and \code{lackcon}), with \code{nstart > 1} \code{starts},
 \code{nlocal} and \code{nexp}.
 }

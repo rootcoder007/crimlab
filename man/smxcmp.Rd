@@ -20,7 +20,7 @@ smxcmp(
   init = "random",
   lambda = 1/3,
   omega = NULL,
-  ntun = 10
+  ntun = 100
 )
 }
 \arguments{
@@ -58,11 +58,10 @@ within \code{btol} of it.}
 \item{init}{\code{"random"}, or \code{"classical"}: one start, the classical
 scaling of \code{D} (Torgerson 1958; Gower 1966), as their Table 4.}
 
-\item{lambda, omega, ntun}{The tunnelling method: pole strength
-\eqn{\lambda}{lambda}, pole width \eqn{\omega}{omega} (\code{NULL}:
-\eqn{n/2}{n/2}, the value Borg and Groenen 2005, p. 284, report as
-suggested by Groenen and Heiser 1996) and the number of tunnelling
-steps.}
+\item{lambda, omega, ntun}{The tunnelling method (\code{\link[=smxtnl]{smxtnl()}}): pole
+strength \eqn{\lambda}{lambda} (1/3), pole width
+\eqn{\omega}{omega} (\code{NULL}: \eqn{n/4}{n/4}, both recommended by
+Groenen and Heiser 1996, section 5) and the most tunnelling steps.}
 }
 \value{
 A list of class \code{smxcmp}: \code{methods}, \code{stress} (starts by
@@ -81,8 +80,8 @@ the lowest stress found by any method: the comparison of Groenen,
 Heiser and Meulman (1999, section 5). Their Tables 5 (best stress of 10
 starts for several Minkowski exponents: \code{ptab}) and 6 (quantiles of the
 stress over the starts with missing dissimilarities: \code{qtab}) have this
-shape; the tunnelling method of Groenen and Heiser (1996) as Borg and
-Groenen (2005, section 13.7) define it is a fourth strategy. Computed
+shape; the tunnelling method of Groenen and Heiser (1996, the
+algorithm of \code{\link[=smxtnl]{smxtnl()}}) is a fourth strategy. Computed
 in the C++ core.
 }
 \details{
@@ -111,40 +110,17 @@ dominance metric with \eqn{q = 21}{q = 21}, as the paper ran KYST. This
 is a heuristic in the manner of KYST (Kruskal 1964; Kruskal, Young and
 Seery 1977), not that program: its numbers are not the paper's.
 
-\strong{Tunnelling} (\code{"tunnel"}, Euclidean \code{p = 2} only). With the raw
-stress \eqn{\sigma_r(X) = \sum_{i<j} w_{ij}(\delta_{ij} -
-d_{ij}(X))^2}{sigma_r(X) = sum_{i<j} w_ij (delta_ij - d_ij(X))^2} and a
-local minimum \eqn{X^*}{X*}, the tunnelling function (Borg and Groenen
-2005, eq. 13.8) is \deqn{\tau(X) = |\sigma_r(X) -
-\sigma_r(X^*)|^\lambda \Big(1 + \frac{\omega}{\sum_{i<j} w_{ij}
-[d_{ij}(X^*) - d_{ij}(X)]^2}\Big)}{tau(X) = |sigma_r(X) -
-sigma_r(X*)|^lambda (1 + omega / sum_{i<j} w_ij (d_ij(X*) -
-d_ij(X))^2)} with a pole at \eqn{X^*}{X*} (and at its rotations,
-reflections and translations) and zeros where the stress equals that
-of \eqn{X^*}{X*}. The method alternates (1) a local minimum
-\eqn{X^*}{X*} by SMACOF (stopped as \code{"smacof"}) and (2) the tunnelling
-step, a minimisation of \eqn{\tau}{tau}: from \eqn{X^*}{X*} plus
-independent \eqn{N(0, h^2)}{N(0, h^2)} noise, \eqn{h}{h} one tenth of
-the root mean square coordinate of \eqn{X^*}{X*}, normalised gradient
-steps on \eqn{\tau}{tau} (the step doubled after a success, halved
-until \eqn{\tau}{tau} falls) until a configuration with
-\eqn{\sigma_r(X) \le \sigma_r(X^*) + 10^{-9}\eta_\delta^2}{sigma_r(X)
-<= sigma_r(X*) + 1e-9 eta^2} is found (then step 1 from there, kept
-when its stress is lower) or 1000 steps pass (a failed step). \code{ntun}
-tunnelling steps are made, fewer when the stress is zero. The result
-never has a higher stress than the first local minimum, the SMACOF
-solution from the same start. The book does not print the iterative
-majorisation by which Groenen and Heiser (1996) minimise
-\eqn{\tau}{tau}; the gradient descent here and the perturbed start of
-each tunnelling step are this implementation's choices, and their
-Minkowski extension is not implemented. The effect of
-\eqn{\omega}{omega} depends on the scale of the dissimilarities (the
-book gives \eqn{\omega \approx n/2}{omega ~ n/2} without one): here
-\eqn{\omega}{omega} is the pole width for dissimilarities scaled to
-\eqn{\sum_{i<j} w_{ij}\delta_{ij}^2 = \sum_{i<j} w_{ij}}{sum w
-delta^2 = sum w}, that is \eqn{\omega \eta_\delta^2 / \sum_{i<j}
-w_{ij}}{omega eta^2 / sum w} enters \eqn{\tau}{tau}, so the method is
-invariant to the unit of \eqn{\delta}{delta}.
+\strong{Tunnelling} (\code{"tunnel"}, Minkowski \eqn{1 \le q \le 2}{1 <= q
+<= 2}): the method of Groenen and Heiser (1996), exactly as
+\code{\link[=smxtnl]{smxtnl()}} runs it from each start: SMACOF to a local minimum
+\eqn{X^*}{X*}, then tunnelling steps, each minimising their tunnelling
+function (eq. 12) by iterative majorization (eq. 27) until a
+configuration with the stress of \eqn{X^*}{X*} or lower is found
+(SMACOF from there gives the next, not higher, \eqn{X^*}{X*}); the
+method stops at the first failed step (1000 iterations or more than 10
+poles) or after \code{ntun} steps. See \code{\link[=smxtnl]{smxtnl()}} for the formulas. The
+stress-1 of the last \eqn{X^*}{X*} is reported; it is never above that
+of the SMACOF solution from the same start.
 
 \strong{Missing dissimilarities} (\code{NA} or weight 0): the stress sums
 run over the observed pairs, weighted; \code{"kyst"} and the classical start
