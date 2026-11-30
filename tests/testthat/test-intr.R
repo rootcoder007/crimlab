@@ -185,6 +185,24 @@ test_that("results do not change and no state is left after an interrupt", {
   expect_identical(mantst(p, t = t, nsim = 99, seed = 3), a)
 })
 
+# TRUE when SIGINT (signal 2, bit 1 of the mask) is ignored in this process.
+.sigign <- function() {
+  f <- "/proc/self/status"
+  m <- if (file.exists(f)) {
+    sub("^SigIgn:\\s*", "", grep("^SigIgn:", readLines(f), value = TRUE))
+  } else {
+    trimws(suppressWarnings(system2(
+      "ps", c("-o", "sigignore=", "-p", Sys.getpid()),
+      stdout = TRUE, stderr = FALSE
+    )))
+  }
+  if (length(m) != 1L || !nzchar(m)) {
+    return(FALSE)
+  }
+  d <- strtoi(substring(m, nchar(m)), 16L)
+  !is.na(d) && bitwAnd(d, 2L) != 0L
+}
+
 # The child gets SIGINT from a shell started beside it once it is inside
 # the long call's handler (it writes its pid there, after the handler is
 # set, so an early signal is still caught); it runs in the foreground of
@@ -198,12 +216,22 @@ test_that("results do not change and no state is left after an interrupt", {
 # waits for the pid at most 300 seconds, and the exit handler kills the
 # child by its pid if the test stops while the child runs: an interrupted
 # or failed test leaves no R process behind, and one whose parent is
-# killed outright ends within minutes. Where SIGINT is ignored from the
-# start (some nohup or background chains), the interrupt cannot arrive and
-# the test fails on the time limit.
+# killed outright ends within minutes. A process started in the background
+# of a shell (as under `nohup cmd &`) has SIGINT ignored and its children
+# inherit that; R then installs no handler and the signal is lost. The
+# child is therefore started through perl, which restores the default
+# disposition before it execs Rscript. Without perl the test skips when
+# SIGINT is ignored here (SigIgn in /proc/self/status, else ps).
 test_that("Ctrl-C stops a long call in a running R session", {
   skip_on_cran()
   skip_on_os("windows")
+  pl <- Sys.which("perl")
+  if (!nzchar(pl) && .sigign()) {
+    skip(paste(
+      "SIGINT is ignored in this process and perl is not there to",
+      "restore it"
+    ))
+  }
   d <- tempfile()
   dir.create(d)
   pid <- file.path(d, "pid")
@@ -237,7 +265,13 @@ test_that("Ctrl-C stops a long call in a running R session", {
     ),
     src
   )
-  rs <- file.path(R.home("bin"), "Rscript")
+  rs <- shQuote(file.path(R.home("bin"), "Rscript"))
+  if (nzchar(pl)) {
+    rs <- paste(
+      shQuote(pl), "-e", shQuote("$SIG{INT} = \"DEFAULT\"; exec @ARGV or die"),
+      rs
+    )
+  }
   sh <- sprintf(
     paste(
       "(i=0; while [ ! -s %s ] && [ $i -lt 300 ]; do sleep 1; i=$((i+1));",
@@ -246,7 +280,7 @@ test_that("Ctrl-C stops a long call in a running R session", {
     ),
     shQuote(pid),
     shQuote(sent),
-    shQuote(rs),
+    rs,
     shQuote(src)
   )
   system2("sh", c("-c", shQuote(sh)), stdout = FALSE, stderr = FALSE)
