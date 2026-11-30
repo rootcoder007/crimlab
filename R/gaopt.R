@@ -180,7 +180,7 @@ gasel <- function(x, y, lrn = c("ols", "logit"), fold = 5, popsize = 50,
 #' @export
 print.gasel <- function(x, ...) {
   cat("Genetic selection: ", length(x$sel), " predictors (",
-      if (length(x$sel)) paste(names(x$sel), collapse = ", ") else "none",
+      if (length(x$sel)) toString(names(x$sel)) else "none",
       "), cross-validated loss ", format(x$loss, digits = 4), " after ",
       x$ngen, " generations, ", x$nfit, " subsets fitted\n", sep = "")
   invisible(x)

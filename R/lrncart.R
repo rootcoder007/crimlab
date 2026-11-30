@@ -417,7 +417,7 @@ plot.cartr <- function(x, digits = 3L, ...) {
   }
   # a tree of one leaf (no split improved the criterion) has no split to
   # label: text() refuses zero labels
-  if (any(!lf)) {
+  if (!all(lf)) {
     graphics::text(xs[!lf], ys[!lf], pos = 3, cex = 0.8,
                    ifelse(is.na(d$left[!lf]),
                           paste(d$var[!lf], "<=",

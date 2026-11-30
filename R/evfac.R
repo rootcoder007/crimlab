@@ -284,7 +284,7 @@ plot.evfac <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     y <- y[!bad, , drop = FALSE]
     if (!nrow(y)) .ckstop(fn, "`y` has no complete block")
   }
-  if (any(!is.finite(y))) .ckstop(fn, "`y` must be finite")
+  if (!all(is.finite(y))) .ckstop(fn, "`y` must be finite")
   nm <- colnames(y)
   if (is.null(nm)) nm <- paste0("g", seq_len(ncol(y)))
   out <- lapply(rev(seq(2L, ncol(y))), function(j) {

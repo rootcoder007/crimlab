@@ -38,7 +38,7 @@
 #' @noRd
 .pmosaic <- function(x, main, pal, ...) {
   tab <- x$tab
-  if (!is.numeric(tab) || any(!is.finite(tab)) || any(tab < 0) ||
+  if (!is.numeric(tab) || !all(is.finite(tab)) || any(tab < 0) ||
         sum(tab) <= 0) {
     stop("plot: a mosaic needs counts: finite, from 0, not all 0.",
          call. = FALSE)
@@ -46,9 +46,7 @@
   d <- .pmtile(tab)
   sh <- blpal(.palnm(if (is.null(pal)) "diverging" else pal, "plot"), 5L)
   # bins: <= -4, (-4, -2], (-2, 2), [2, 4), >= 4
-  b <- ifelse(d$res <= -4, 1L, ifelse(d$res <= -2, 2L,
-                                      ifelse(d$res < 2, 3L,
-                                             ifelse(d$res < 4, 4L, 5L))))
+  b <- 5L - (d$res < 4) - (d$res < 2) - (d$res <= -2) - (d$res <= -4)
   op <- .ppar(mar = c(4.2, 4.6, 3, 1))
   on.exit(graphics::par(op), add = TRUE)
   graphics::plot(c(0, 1), c(0, 1), type = "n", axes = FALSE, xlab = "",
@@ -57,7 +55,7 @@
   graphics::rect(d$x0[keep], d$y0[keep], d$x1[keep], d$y1[keep],
                  col = sh[b[keep]], border = "#252525",
                  lty = ifelse(d$res[keep] < 0, 2, 1))
-  if (any(!keep)) {
+  if (!all(keep)) {
     graphics::segments(d$x0[!keep], d$y1[!keep], d$x1[!keep], d$y1[!keep],
                        lty = 3)
   }

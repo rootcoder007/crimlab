@@ -118,7 +118,7 @@ shprep <- function(x, inv = NA, mthd = c("local", "global", "none"),
 }
 
 #' @rdname shprep
-#' @param ... Ignored (print) or passed to [graphics::image()] (plot).
+#' @inheritParams print.cclab
 #' @export
 print.shprep <- function(x, ...) {
   cat(sprintf("Preprocessed image %d x %d (width x height)%s\n",
@@ -134,7 +134,7 @@ print.shprep <- function(x, ...) {
 plot.shprep <- function(x, ...) {
   .pck(x, "shprep", "orig")
   op <- graphics::par(mfrow = c(1, 2), mar = c(1, 1, 2, 1))
-  on.exit(graphics::par(op))
+  on.exit(graphics::par(op), add = TRUE)
   .shimg(x$orig, main = "original", ...)
   .shimg(x$img, main = paste("contrast:", x$mthd), ...)
   invisible(x)

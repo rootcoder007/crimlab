@@ -78,8 +78,8 @@ print.smxloc <- function(x, ...) {
 #' @param which `"hist"`, `"minima"` or `"config"`.
 #' @param lab Object labels (default: the row names of `D`, else
 #'   numbers).
-#' @param ... Not used.
-#' @param main Title, or `NULL` for the default.
+#' @inheritParams adlas
+#' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
 #' @examples
 #' set.seed(4)
@@ -174,7 +174,7 @@ smxlsm <- function(n = c(5, 10, 20, 40), ndim = c(1, 2, 3, 5, 10),
 #' Print the local-minimum simulation in the paper's layout
 #'
 #' @param x A [smxlsm()] result.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @return Invisibly, `x`.
 #' @examples
 #' print(smxlsm(n = 5, ndim = 1:2, err = c(0, 50), nstart = 5))
@@ -184,9 +184,9 @@ print.smxlsm <- function(x, ...) {
   cl <- sprintf("%d (%d)", ce$nmin, ce$nbest)
   key <- paste(ce$ndim, ce$n)
   rk <- unique(ce[, c("ndim", "n")])
-  m <- sapply(unique(ce$err), function(e) {
+  m <- vapply(unique(ce$err), function(e) {
     cl[ce$err == e][match(paste(rk$ndim, rk$n), key[ce$err == e])]
-  })
+  }, FUN.VALUE = character(nrow(rk)))
   m <- matrix(m, nrow = nrow(rk))
   colnames(m) <- paste0(unique(ce$err), "%")
   cat("Local minima (starts in the lowest), Minkowski p =", x$p, "\n")

@@ -81,7 +81,7 @@ ptintv <- function(miles, units = NULL, speed, fu = 1, pi = NULL, wc = 168,
   n <- max(k)
   if (any(n %% k != 0)) {
     .ckstop(fn, paste("the arguments must have lengths that recycle to a",
-                      "common length (%s)"), paste(k, collapse = ", "))
+                      "common length (%s)"), toString(k))
   }
   l <- lapply(l, function(x) rep_len(as.vector(x), n))
   if (is.null(pi)) {

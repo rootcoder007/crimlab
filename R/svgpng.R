@@ -149,6 +149,10 @@ svgpng <- function(svg, file = NULL, scale = 2, dpi = NULL) {
       .ckstop(fn, "`svg` is neither an SVG document nor a file: %s", svg)
     }
     svg <- readChar(svg, file.size(svg), useBytes = TRUE)
+    # a file holds UTF-8 (an SVG without an XML declaration of another
+    # encoding): marked so, enc2utf8() below passes its bytes unchanged in
+    # every locale, ill-formed ones too (drawn as U+FFFD by the kernel)
+    Encoding(svg) <- "UTF-8"
   }
   file <- .ckout(file, fn)
   .cknum(scale, "scale", fn, min = 0.25, max = 16)

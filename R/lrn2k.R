@@ -73,7 +73,7 @@
   }
   num <- vapply(v, sc, NA)
   if (all(num) && length(unique(lengths(v))) == 1L && lengths(v)[1L] > 1L) {
-    return(do.call(rbind, lapply(v, function(e) as.numeric(e))))
+    return(do.call(rbind, lapply(v, as.numeric)))
   }
   if (all(num)) {
     return(vapply(v, function(e) if (is.null(e)) NA_real_ else e[1L], 0))

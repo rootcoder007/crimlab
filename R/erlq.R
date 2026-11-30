@@ -214,7 +214,7 @@ print.erlq <- function(x, ...) {
   if (any(n %% k != 0)) {
     .ckstop(fn, paste("`lam`, `mu`, `c` and `pat` must have lengths that",
                       "recycle to a common length (%s)"),
-            paste(k, collapse = ", "))
+            toString(k))
   }
   l <- lapply(l, rep_len, n)
   l$per <- if (!is.null(nm) && length(nm) == n) nm else as.character(seq_len(n))
