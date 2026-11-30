@@ -120,7 +120,9 @@ mgwreg <- function(y, x, u, v, cons = TRUE, bw = NULL, nmin = 10,
   f <- "mgwreg"
   x <- as.matrix(x)
   if (!is.numeric(x)) .ckstop(f, "`x` must be numeric.")
-  if (is.null(colnames(x))) colnames(x) <- paste0("x", seq_len(ncol(x)))
+  if (is.null(colnames(x)) && ncol(x)) {
+    colnames(x) <- paste0("x", seq_len(ncol(x)))
+  }
   if (isTRUE(cons)) x <- cbind(`(Intercept)` = 1, x)
   storage.mode(x) <- "double"
   r <- .sv(f, list(y = y, x = x, u = u, v = v, bw = bw, nmin = nmin,
