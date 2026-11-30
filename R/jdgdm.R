@@ -70,9 +70,10 @@
 #' @param jhat The predicted probability of release: numbers, one per
 #'   case.
 #' @param imp `NULL` (`risk`), or the imputed risk: numbers from 0 to 1.
-#' @param cells The cells of `jhat`: a whole number from 1.
+#' @param cells The cells of `jhat`: a whole number from 1. Default `100`.
 #' @param alpha The bound's factor of [rernkr()]: one number from 1.
-#' @param nq The bins of risk of `spread`: a whole number from 1.
+#'   Default `1`.
+#' @param nq The bins of risk of `spread`: a whole number from 1. Default `5`.
 #' @inheritParams rernkr
 #' @return A list of class `jdgdm`: `c`, a named vector (`cj`, `cJ`, `cG`,
 #'   `cd`); `share` (`incon`, `order`, `struct`); `spread`, a data frame

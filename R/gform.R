@@ -105,7 +105,7 @@
 #'   default) or `"binom"` (logistic).
 #' @param int `TRUE` for products of the treatment with every column of
 #'   `x` (in the outcome model, or as effect modifiers of `"gest"`).
-#' @param reps The bootstrap samples: a whole number from 0.
+#' @param reps The bootstrap samples: a whole number from 0. Default `199`.
 #' @inheritParams cbatt
 #' @return An object of class `gform`, a list: `res`, a data frame (`par`,
 #'   `est`, `se`, `lo`, `hi`) with rows `mu1`, `mu0`, `diff` (and `ratio`

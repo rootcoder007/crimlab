@@ -83,7 +83,7 @@
 #' @param rel `NULL`, or the decisions (released: `TRUE`/`FALSE`), to
 #'   form the groups.
 #' @param nperm The most arrangements enumerated, and the random
-#'   permutations otherwise: a whole number from 1.
+#'   permutations otherwise: a whole number from 1. Default `1000`.
 #' @param seed `NULL` (drawn from R's generator) or a whole number from 0.
 #' @inheritParams cntrct
 #' @return A list of class `jdgbal`: `cells`, a data frame with a row per

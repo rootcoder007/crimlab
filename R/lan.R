@@ -94,12 +94,12 @@
 #'   [lgtreg()].
 #' @param at A data frame of covariate profiles, one per row, with a
 #'   column for every covariate of the fit (other columns are ignored).
-#' @param ref The row of `at` the others are compared with.
+#' @param ref The row of `at` the others are compared with. Default `1`.
 #' @param x For a fit of [lgtreg()] only: the matrix of predictors it was
-#'   given.
+#'   given (needed there; `NULL`, the default, otherwise).
 #' @inheritParams qntreg
 #' @param nsim 0 for delta-method intervals, or the number of simulated
-#'   coefficient vectors (from 2).
+#'   coefficient vectors (from 2). Default `0`.
 #' @param seed The seed of the simulation, a whole number from 0 below
 #'   \eqn{2^{53}}; `NULL` draws one from R's generator.
 #' @return A list of three data frames. `prob`, one row per profile and
@@ -223,7 +223,7 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #' Independent rows and the adjacent-category logit with the stated
 #' parallel slopes; Wald and likelihood-ratio inference is large-sample.
 #'
-#' @param maxit The most Newton steps.
+#' @param maxit The most Newton steps. Default `100`.
 #' @return An object of class `acatlg`, a list laid out as [gologt()]'s:
 #'   `coef` (`term`, `thr`, `est`, `se`, `z`, `p`, `lo`, `hi`), `wald`,
 #'   `lr`, `fit` (`loglik`, `aic`, `bic`, `iter`, `conv`), `vcov`, `lev`,
@@ -514,10 +514,12 @@ lmspd <- function(y, x, w, int = TRUE) {
 #' accuracy depends on the chains having mixed.
 #'
 #' @param fam `"acat"` (adjacent-category) or `"cum"` (cumulative).
+#'   Default `"acat"`.
 #' @param psd The prior standard deviation of every coefficient, or `Inf`.
-#' @param chains The number of chains, 1 to 64.
-#' @param iter The draws kept per chain, from 4.
-#' @param warm The draws discarded at the start of each chain.
+#'   Default `5`.
+#' @param chains The number of chains, 1 to 64. Default `4`.
+#' @param iter The draws kept per chain, from 4. Default `1000`.
+#' @param warm The draws discarded at the start of each chain. Default `500`.
 #' @param seed The seed, a whole number from 0 below \eqn{2^{53}}; `NULL`
 #'   draws one from R's generator.
 #' @param keep `TRUE` to return the draws.

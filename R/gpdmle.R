@@ -95,9 +95,10 @@
 #' Fewer than 5 excesses or maxima are refused.
 #'
 #' @param x The series (GPD) or the block maxima (GEV).
-#' @param u The threshold (GPD).
-#' @param type `"gpd"` or `"gev"`.
+#' @param u The threshold (GPD); `NULL`, the default, is refused for GPD.
+#' @param type `"gpd"` or `"gev"`. Default `"gpd"`.
 #' @param rp Return periods: observations (GPD) or blocks (GEV).
+#'   Default `c(10, 100)`.
 #' @inheritParams cmpreg
 #' @return A list of class `gpdmle`: `par` (a data frame of `est`, `se`,
 #'   `lo`, `hi` by parameter), `cov`, `loglik`, `rl` (return levels with

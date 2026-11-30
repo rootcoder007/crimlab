@@ -66,7 +66,8 @@
 #'   columns, the outcomes without and with the decision.
 #' @param w `NULL`, or a weight from 0 for each case.
 #' @param dsh Defier shares for the sensitivity grid: shares from 0 to 1.
-#' @param deff Defier effects for the sensitivity grid: numbers.
+#'   Default `c(0, 0.05, 0.1)`.
+#' @param deff Defier effects for the sensitivity grid: numbers. Default `0`.
 #' @return An object of class `jdgiv`, a list: `type` (`"obs"` or
 #'   `"pop"`); `est`, a named vector (observed: `fs` the first stage, `itt`,
 #'   `wald`; population: `itt`, `fs`, `wald`, `ate`); `shares` (observed:
@@ -154,11 +155,11 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #' @param lo,hi `NULL` (the smallest and largest outcome) or the bounds of
 #'   the outcome.
 #' @param minn The fewest cases a judge needs in a group to be compared
-#'   there: one number from 0.
+#'   there: one number from 0. Default `30`.
 #' @param adj The adjustment of the p-values: `"none"`, `"bonferroni"`,
-#'   `"holm"`, `"hochberg"`, `"BH"` or `"BY"`.
+#'   `"holm"`, `"hochberg"`, `"BH"` or `"BY"`. Default `"holm"`.
 #' @param alpha The level at which an adjusted p-value marks a reversal as
-#'   significant.
+#'   significant. Default `0.05`.
 #' @return An object of class `jmono`, a list: `judges` (`judge`, `n`,
 #'   `rate`, with `y` `outcome`; most lenient first); `homog` (`chisq`,
 #'   `df`, `p`, `min`, `max`); `slope`, with `y`, one row per pair (`j`

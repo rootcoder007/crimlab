@@ -80,7 +80,7 @@
 #' @param a1 Probability of choosing no one when the target is absent: as
 #'   `p1`.
 #' @param level Level of the likelihood-ratio interval for
-#'   \eqn{\theta}{theta}: one number strictly between 0 and 1.
+#'   \eqn{\theta}{theta}: one number strictly between 0 and 1. Default `0.95`.
 #' @param narm `TRUE` to drop witnesses with a missing value in any
 #'   argument; `FALSE` (the default) refuses them.
 #' @return A list:

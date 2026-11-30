@@ -118,8 +118,9 @@
 #' @param clus `NULL`, or cluster labels for the cluster-robust variance
 #'   and the cluster bootstrap.
 #' @param level The confidence level of the intervals, between 0 and 1.
+#'   Default `0.95`.
 #' @param nboot 0 for the delta-method standard errors, or the number of
-#'   bootstrap replicates.
+#'   bootstrap replicates. Default `0`.
 #' @param seed `NULL` to use R's generator as it stands, or one whole number
 #'   for the bootstrap (the caller's stream is restored).
 #' @param narm `TRUE` to drop cases with a missing value in any input.

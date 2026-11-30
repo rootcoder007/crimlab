@@ -530,8 +530,8 @@ clssmp <- function(
 #'   \eqn{\sigma^2_\varepsilon}{s2_eps} and \eqn{\sigma^2_\eta}{sigma^2_eta},
 #' for `"trend"`
 #'   also \eqn{\sigma^2_\zeta}{sigma^2_zeta}.
-#' @param h The periods to forecast: one whole number from 0.
-#' @param level The confidence level of the forecast intervals.
+#' @param h The periods to forecast: one whole number from 0. Default `12`.
+#' @param level The confidence level of the forecast intervals. Default `0.95`.
 #' @param init The start of the filter: `"exact"` (the default), the
 #'   exact diffuse start, or `"approx"`, a start variance of \eqn{10^6}
 #'   times the variance of the series.
@@ -757,7 +757,7 @@ kalfl <- function(
 #' @param type `"ns"` (the default), `"ps"` or `"ss"` (the exact
 #'   smoothing spline).
 #' @param k The knots of `"ns"`: 3 to 7, 5 by default.
-#' @param nseg The segments of the B-spline basis of `"ps"`.
+#' @param nseg The segments of the B-spline basis of `"ps"`. Default `20`.
 #' @param lambda `NULL` (chosen by GCV), or the smoothing parameter of
 #'   `"ps"` or `"ss"`: one number from 0.
 #' @param newx `NULL`, or values of `x` at which to predict.
@@ -1029,7 +1029,7 @@ splfit <- function(
 #'   assigned at random (court by month, say): labels.
 #' @param grp `NULL`, or the group of each defendant: labels, two groups.
 #' @param nperm The permutations of the test: one whole number from 0 (no
-#'   permutation test).
+#'   permutation test). Default `0`.
 #' @param q `NULL`, or the number of leniency groups of judges within each
 #'   stratum: one whole number from 2 (5 for quintiles).
 #' @inheritParams rndalc
