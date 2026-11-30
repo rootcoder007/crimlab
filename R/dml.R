@@ -132,6 +132,21 @@
 #' several columns of
 #' `fold`; an arm mean that is not finite.
 #'
+#' @section Setting and notation:
+#' Observations \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome
+#' \eqn{y_i}{y_i}, treatment \eqn{d_i}{d_i} (the \eqn{D_i}{D_i} of the
+#' shared notation), covariates \eqn{x_i}{x_i}, instrument \eqn{z_i}{z_i}
+#' where the model has one; folds \eqn{k(i)}{k(i)}, \eqn{K}{K} of them;
+#' nuisances \eqn{\eta = (l, m, r, g, g_0, g_1, \dots)}{eta} predicted for
+#' row \eqn{i}{i} by learners fitted without fold \eqn{k(i)}{k(i)};
+#' \eqn{\psi(W_i; \theta, \eta) = \psi_a \theta + \psi_b}{psi = psi_a
+#' theta + psi_b} the linear orthogonal score of `"plr"`, `"pliv"`,
+#' `"irm"` and `"iivm"`, \eqn{\hat\theta =
+#' -\sum \psi_b / \sum \psi_a}{theta = -sum psi_b / sum psi_a} (DML2, all
+#' folds pooled), \eqn{\hat J = n^{-1}\sum \psi_a}{J = mean(psi_a)} and
+#' \eqn{\mathrm{se} = \{n^{-1} \sum \psi_i^2 / \hat J^2 / n\}^{1/2}}{se =
+#' sqrt(mean(psi^2) / J^2 / n)}; \eqn{t}{t} = `trim`.
+#'
 #' @section Forest propensities:
 #' The default `mtry` of `"forest"`, \eqn{\min(\lceil \sqrt p + 20 \rceil,
 #' p)}{min(ceiling(sqrt(p) + 20), p)} (the rule of 'grf', chosen for
