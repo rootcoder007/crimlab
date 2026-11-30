@@ -933,7 +933,7 @@ const Fn table[] = {
     {"smxtun", "D w? X p=2 lambda omega maxit=1000 seed=42 relax=TRUE tmax=1000 npole=10", k_smxtun},
     {"smxtau", "D w? p=2 X Xs Y? lambda=0.3333333333333333 omega=0", k_smxtau},
     {"smxloc", "D w? ndim=2 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07 anchor?", k_smxloc},
-    {"smxlsm", "n=5,10 ndim=1,2 err=0 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07", k_smxlsm},
+    {"smxlsm", "n=5,10,20,40 ndim=1,2,3,5,10 err=0,50,100,250 p=2 nstart=100 maxit=1000 seed=42 tol=1e-07", k_smxlsm},
     {"smxgrv", "N", k_smxgrv},
     {"losgeo", "V C pair=1,2 expo=3", k_losgeo},
     {"lossim", "nind=1000 nobj=12 ndim=2 expo=3 shift=1.5 stretch=2 seed=42", k_lossim},
@@ -980,7 +980,6 @@ const Fn table[] = {
     {"erlcyc", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 rules? lag=emw mx=grid pat? cyc=24 ph=0 nrec=288 nint=48 eval=exact svc? patd? rel=exh room? tau=0 nrep=20 ncyc=3 nwarm=1 level=0.95 seed=42", k_erlcyc},
     {"erlinf", "lam? interp=step lbar? ra? mu cyc=24 ph=0 n=288", k_erlinf},
     {"erlrel", "mu rho ra=1 plen=1 tgt=0.2 rules? lag=emw mx=grid cyc=24 nrec=288 nint=48", k_erlrel},
-    {"erlisa", "lam? interp=step lbar? ra? mu tgt=0.2 plen=1 pat? cyc=24 ph=0 nrec=288 nint=48 maxit=50 tol=0", k_erlisa},
     // the fits of the road-safety models (rsfk.h)
     {"rszi", "y x z off nb hu maxit", k_rszi},
     {"rscm", "y x z off maxit", k_rscm},

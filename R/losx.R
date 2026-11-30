@@ -217,9 +217,8 @@ losjnt <- function(R, C = NULL, X = NULL, vote = NULL, grp = NULL, ndim = 2,
   r <- .sv("losjnt", list(R = as.matrix(R), C = C, X = X, vote = vote,
                           grp = grp, ndim = ndim, expo = expo, rev = rev),
            "list")
-  if (!is.null(r$groups)) {
-    r$groups$label <- c("Population", if (is.null(gl))
-      as.character(r$groups$grp[-1]) else gl[r$groups$grp[-1]])
+  if (!is.null(r$groups) && !is.null(gl)) {
+    r$groups$label <- c("Population", gl[r$groups$grp[-1]])
   }
   attr(r, "vote") <- vote
   attr(r, "labels") <- colnames(R)

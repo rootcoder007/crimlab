@@ -520,6 +520,11 @@ bool k_losjnt(const Node &a, Node &out, std::string &err) {
     go.add("x", mnode(GX));
     go.add("r", vec(gc));
     go.add("r2", vec(g2));
+    // "Population", then the group codes (R replaces them by the levels
+    // of a factor or character grp)
+    std::vector<std::string> lb{"Population"};
+    for (std::size_t k = 1; k < cs.size(); ++k) lb.push_back(std::to_string(static_cast<long long>(cs[k])));
+    go.add("label", strs(lb));
     out.add("groups", go);
   }
   return true;

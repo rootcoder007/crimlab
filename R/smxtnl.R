@@ -113,7 +113,8 @@
 #' stationary point of \eqn{\tau}{tau} that is not a zero) a pole is added
 #' there and the step goes on from it plus a new perturbation (their
 #' Table 1 item 8; the threshold is Groenen 1993, p. 79). It fails after
-#' `tmax` iterations or when more than `npole` poles would be needed. (3)
+#' `tmax` iterations, when more than `npole` poles would be needed or when
+#' the majorization system of an update is singular. (3)
 #' After a success, SMACOF from the step's end gives the next
 #' \eqn{X^*}{X*}, whose stress is not higher. (4) The method stops at the
 #' first failed step (the last \eqn{X^*}{X*} is the candidate global
@@ -196,7 +197,7 @@ smxtnl <- function(D, ndim = 2, p = 2, X = NULL, init = "random",
   colnames(r$trace) <- c("step", "iter", "poles", "stun", "sloc", "lit",
                          "ok")
   if (!is.null(r$elements)) {
-    names(r$elements) <- paste0("e", 1:8)
+    r$elements <- unlist(r$elements)
     colnames(r$slice) <- c("t", "ltau", "s", "mu0", "mu1")
   }
   r
@@ -326,7 +327,7 @@ smxtau <- function(D, X, Xs, Y = NULL, p = 2, lambda = 1 / 3,
                           Y = if (is.null(Y)) NULL else as.matrix(Y),
                           lambda = lambda,
                           omega = if (is.null(omega)) 0 else omega), "list")
-  names(r$elements) <- paste0("e", 1:8)
+  r$elements <- unlist(r$elements)
   r
 }
 

@@ -53,7 +53,7 @@ smxloc <- function(D, ndim = 2, p = 2, nstart = 100, maxit = 1000,
                           nstart = nstart, maxit = maxit, seed = seed,
                           tol = tol, anchor = anchor), "list")
   r$conf <- matrix(r$conf, ncol = ndim)
-  r$lab <- rownames(D)
+  if (!is.null(rownames(D))) r$lab <- rownames(D)
   class(r) <- "smxloc"
   r
 }
@@ -166,9 +166,7 @@ smxlsm <- function(n = c(5, 10, 20, 40), ndim = c(1, 2, 3, 5, 10),
   r <- .sv("smxlsm", list(n = n, ndim = ndim, err = err, p = p,
                           nstart = nstart, maxit = maxit, seed = seed,
                           tol = tol), "list")
-  out <- list(cells = data.frame(ndim = r$ndim, n = r$n, err = r$err,
-                                 nmin = r$nmin, nbest = r$nbest,
-                                 best = r$best), p = r$p)
+  out <- list(cells = as.data.frame(r$cells), p = r$p)
   class(out) <- "smxlsm"
   out
 }
