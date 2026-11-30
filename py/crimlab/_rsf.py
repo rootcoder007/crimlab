@@ -97,3 +97,18 @@ def safbc(ben: Any, cost: Any, i: Any = None, y: Any = None, red: Any = None, pr
     are those of R's ``safbc()``.
     """
     return jcall("safbc", ben=ben, cost=cost, i=i, y=y, red=red, proj=proj)
+
+
+def spfprd(nspf: Any, cmf: Any = None, cal: Any = 1, obs: Any = None, k: Any = None) -> Any:
+    r"""Predictive method: SPF times CMFs and calibration, with EB.
+
+    Notes
+    -----
+    :math:`N_{pred} = N_{spf} \prod_l \mathrm{CMF}_l \, C` (HSM eq. C-1);
+    with observed :math:`X` and overdispersion :math:`k`:
+    :math:`w = 1/(1 + k N_{pred})`, :math:`N_{exp} = w N_{pred} + (1-w)X`,
+    variance :math:`(1-w)N_{exp}` (eq. A-4, A-5); calibration factor
+    :math:`\hat C = \sum X / \sum N_{spf}\prod \mathrm{CMF}` (eq. A-1).
+    The arguments and result are those of R's ``spfprd()``.
+    """
+    return jcall("spfprd", nspf=nspf, cmf=cmf, cal=cal, obs=obs, k=k)

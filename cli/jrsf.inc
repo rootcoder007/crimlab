@@ -622,6 +622,72 @@ bool safbc(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- spfprd
+
+bool spfprd(Ctx &c, Val &out) {
+  Nv n0;
+  CK(numv(c, "nspf", n0, -HUGE_VAL, true));
+  const std::size_t m = n0.n();
+  std::vector<double> cf(m, 1);
+  if (c.has("cmf")) {
+    Nv v;
+    CK(numv(c, "cmf", v, -HUGE_VAL, true));
+    if (v.nr >= 0) {
+      if (static_cast<std::size_t>(v.nr) != m) return ckstop(c, "`cmf` must have a row per site, %d", static_cast<int>(m));
+      // fill() stores a matrix by column, as R does
+      for (std::size_t i = 0; i < m; ++i) {
+        for (int j = 0; j < v.nc; ++j) cf[i] *= v[i + static_cast<std::size_t>(j) * m];
+      }
+    } else if (m == 1) {
+      for (double z : v.v) cf[0] *= z;
+    } else {
+      if (v.n() != m) return ckstop(c, "`cmf` must have one value per site, %d, or be a matrix", static_cast<int>(m));
+      cf = v.v;
+    }
+  }
+  Nv cl;
+  CK(cknumd(c, "cal", 1, cl, -HUGE_VAL, HUGE_VAL, true));
+  std::vector<double> np(m);
+  for (std::size_t i = 0; i < m; ++i) np[i] = n0[i] * cf[i] * cl[0];
+  Val tab;
+  put(tab, "nspf", col(n0.v));
+  put(tab, "cmf", col(cf));
+  put(tab, "npred", col(np));
+  double chat = nan();
+  if (c.has("obs")) {
+    Nv x;
+    CK(numv(c, "obs", x, 0));
+    if (x.n() != m) return ckstop(c, "`obs` must have one value per site, %d", static_cast<int>(m));
+    put(tab, "obs", col(x.v));
+    double sx = 0, sp = 0;
+    for (std::size_t i = 0; i < m; ++i) {
+      sx += x[i];
+      sp += n0[i] * cf[i];
+    }
+    chat = sx / sp;
+    if (c.has("k")) {
+      Nv kk;
+      CK(numv(c, "k", kk, 0));
+      if (kk.n() != 1 && kk.n() != m) return ckstop(c, "`k` must be one number or one per site, %d", static_cast<int>(m));
+      std::vector<double> w(m), e(m), vr(m);
+      for (std::size_t i = 0; i < m; ++i) {
+        w[i] = 1 / (1 + kk[i % kk.n()] * np[i]);
+        e[i] = w[i] * np[i] + (1 - w[i]) * x[i];
+        vr[i] = (1 - w[i]) * e[i];
+      }
+      put(tab, "w", col(w));
+      put(tab, "nexp", col(e));
+      put(tab, "var", col(vr));
+    }
+  } else if (c.has("k")) {
+    return ckstop(c, "`k` needs `obs`");
+  }
+  put(out, "tab", tab);
+  put(out, "cal", vnum(cl[0]));
+  if (!std::isnan(chat)) put(out, "chat", vnum(chat));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs
