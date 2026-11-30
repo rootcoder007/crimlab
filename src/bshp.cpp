@@ -132,4 +132,26 @@ SEXP C_clab_r_rgsl(SEXP lab, SEXP K, SEXP hcut) {
   return out;
 }
 
+// shacc(): lab an integer matrix of regions 1..K (cclab()).
+SEXP C_clab_r_shacc(SEXP lab, SEXP K, SEXP shape, SEXP minpx) {
+  clab::who = "shacc";
+  const int h = Rf_nrows(lab), w = Rf_ncols(lab);
+  SEXP cd = PROTECT(Rf_allocMatrix(INTSXP, h, w));
+  std::vector<int> ty(static_cast<std::size_t>(h) * w), ow(static_cast<std::size_t>(h) * w);
+  int nc = 0;
+  if (clab_shacc(INTEGER(lab), h, w, Rf_asInteger(K), Rf_asInteger(shape), Rf_asInteger(minpx), INTEGER(cd), ty.data(),
+                 ow.data(), &nc) != CLAB_OK) {
+    fail("the labels or settings are not valid.");
+  }
+  SEXP st = PROTECT(Rf_allocMatrix(REALSXP, nc, 7));
+  clab_shaccst(INTEGER(cd), ty.data(), ow.data(), h, w, nc, REAL(st));
+  static const char *const nm[] = {"cand", "st", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, cd);
+  SET_VECTOR_ELT(out, 1, st);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"

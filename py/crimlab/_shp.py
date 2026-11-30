@@ -95,3 +95,24 @@ def rgsl(x: Any, h: Any = None) -> Any:
     al. (2021), sec. 17.7.2; Gower and Ross (1969).
     """
     return jcall("rgsl", x=x, h=h)
+
+
+def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear: Any = 50,
+          conn: Any = 8) -> Any:
+    r"""Candidates for accidentals and wear on a binary shoeprint image.
+
+    The arguments and the result are those of R's ``shacc()`` for a binary
+    image ``x`` (``wear`` gives ``id``, ``area``, ``solid``; no ``lab``).
+
+    Notes
+    -----
+    Element of a region: the convex hull of its pixel squares, or the
+    ellipse :math:`(p - m)^\top S^{-1}(p - m) \le 4` of its moments.
+    Black pixels inside the element are "missing", region pixels outside
+    "excess"; 8-connected groups of at least ``minpx`` pixels are
+    candidates with orientation :math:`\tfrac12\mathrm{atan2}(2s_{xy},
+    s_{xx} - s_{yy})`. Candidates only, for an examiner to confirm; no
+    rarity or likelihood ratio is computed. Wiesner et al. (2021), sec.
+    17.7.3.
+    """
+    return jcall("shacc", x=x, shape=shape, minpx=minpx, swear=swear, minwear=minwear, conn=conn)

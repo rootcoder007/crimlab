@@ -160,6 +160,24 @@ int clab_ccstat(const int *lab, int h, int w, int K, double *st);
  * CLAB_EARG for bad sizes or labels. */
 int clab_rgsl(const int *lab, int h, int w, int K, double *hc, int *memb, double *mst);
 
+/* Candidates for accidentals (Handbook of Forensic Statistics sec.
+ * 17.7.3): each region 1..K of lab (h by w) is compared with its element
+ * shape (shape 0: the convex hull of its pixel squares; 1: the ellipse
+ * (p - m)' S^-1 (p - m) <= 4 of its centroid m and second moments S of
+ * the pixel squares, S = covariance of the centres + I / 12). Black pixels
+ * inside the shape are "missing" (typ 1), region pixels outside it
+ * "excess" (typ 2); their 8-connected groups of at least minpx pixels,
+ * per region and type, are the candidates: cand (h by w) gets 1..nc (0
+ * elsewhere; a black pixel inside two shapes goes to the first region),
+ * typ and own (h by w) the type and the region of each candidate pixel.
+ * clab_shaccst: per candidate (st, nc by 7): region, type, area,
+ * centroid row and column (0-based), orientation of the principal axis in
+ * degrees (-90, 90], counter-clockwise from the image rows with the image
+ * y axis upwards, and elongation sqrt(l1 / l2) of the moments of the
+ * pixel squares. CLAB_EARG for bad sizes or labels. */
+int clab_shacc(const int *lab, int h, int w, int K, int shape, int minpx, int *cand, int *typ, int *own, int *nc);
+int clab_shaccst(const int *cand, const int *typ, const int *own, int h, int w, int nc, double *st);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus
