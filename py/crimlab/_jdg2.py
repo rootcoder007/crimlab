@@ -294,6 +294,16 @@ def lckbox(n: Any = None, clus: Any = None, time: Any = None, after: Any = None,
     at random); a missing time is never after ``after``. With no ``clus``, no ``time``
     or a zero share, that step is skipped.
 
+    **Algorithm**
+
+    The four steps of the definition, in order, with the uniforms of the randomness
+    section; :math:`O(n \log n)` for the sorts.
+
+    **Assumptions**
+
+    None: the split is a design. The lock-box guards the evaluation only if no one
+    looks at it before the final analysis.
+
     **References**
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).

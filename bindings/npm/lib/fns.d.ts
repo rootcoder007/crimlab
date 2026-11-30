@@ -2555,6 +2555,18 @@ export interface Fns {
    * one of the four; 'trunc' not 'TRUE' or 'FALSE'; arguments that are
    * not numeric or of different lengths (a length of 1 is repeated).
    *
+   * *Notation.* p = 'est', s = 'se', n = 'n', df = 'df', 1 - alpha =
+   * 'level'; n_e, ne* and x* as above; with 'trunc', ne* = min(ne*, n).
+   *
+   * *Algorithm.* Closed form for each estimate: ne*, then the limits by
+   * beta or normal quantiles; no iteration.
+   *
+   * *Assumptions.* The design-based s is a consistent standard error
+   * with df degrees of freedom; the modified intervals then approximate
+   * the coverage of the corresponding binomial ones at the effective
+   * size, which is a heuristic, not an exact result, for complex
+   * designs.
+   *
    * Value:
    *
    * A data frame with a row per estimate: 'est', 'lo', 'hi' and 'neff',
@@ -2607,6 +2619,10 @@ export interface Fns {
    * x^* = n_e^*
    * \mathrm{expit}\left(\mathrm{logit}\,\hat p \pm \frac{t_{df}\, s}{\hat p (1 - \hat p)}\right);
    * \hat p \pm t_{df}\, s
+   * n_e
+   * n_e^*
+   * x^*
+   * n_e^* \leftarrow \min(n_e^*, n)
    * ```
    */
   svypci(args?: Record<string, unknown> | string): Json;
@@ -2670,6 +2686,13 @@ export interface Fns {
    * of freedom is itself uncertain. Missing values: a missing count
    * with cv > cvhi still gives '"unacceptable"'; otherwise a missing
    * count, or a missing 'cv' with enough observations, gives 'NA'.
+   *
+   * *Notation and algorithm.* As in the display: an elementwise
+   * comparison with the thresholds.
+   *
+   * *Assumptions.* The thresholds are a release rule, not a statistical
+   * test; the grade is only as good as the coefficient of variation
+   * supplied.
    *
    * Value:
    *
@@ -2772,6 +2795,27 @@ export interface Fns {
    * '"distress"', '"grey"' or '"safe"'. 'NA' where an input is missing
    * or a denominator is not above 0.
    *
+   * Setting and notation:
+   *
+   * One row per firm-year; WC, RE, EBIT, E, S, TA and TL the arguments
+   * 'wc', 're', 'ebit', 'eq', 'sales', 'ta' and 'tl' of that row, in
+   * one currency; X_1, ..., X_5 the ratios above. The weights are fixed
+   * constants, not estimated here.
+   *
+   * Algorithm:
+   *
+   * A closed form, row by row: the ratios, the weighted sum, then the
+   * zone 1 + 1{Z >= c_1} + 1{Z > c_2} of distress, grey and safe, c_1 <
+   * c_2 the two cut-offs of the model. TA <= 0 or TL <= 0 gives 'NA'.
+   *
+   * Assumptions:
+   *
+   * The weights are those of linear discriminant functions fitted to
+   * samples of bankrupt and surviving firms; using them elsewhere
+   * assumes the firm resembles those samples (country, period,
+   * industry) and that its accounts are stated on comparable
+   * principles.
+   *
    * References:
    *
    * Altman, E. I. (1968). Financial ratios, discriminant analysis and
@@ -2804,6 +2848,11 @@ export interface Fns {
    * Z = 1.2 X_1 + 1.4 X_2 + 3.3 X_3 + 0.6 X_4 + 1.0 X_5,
    * Z' = 0.717 X_1 + 0.847 X_2 + 3.107 X_3 + 0.420 X_4 + 0.998 X_5,
    * Z'' = 6.56 X_1 + 3.26 X_2 + 6.72 X_3 + 1.05 X_4,
+   * X_1, \dots, X_5
+   * 1 + 1\{Z \ge c_1\} + 1\{Z > c_2\}
+   * c_1 < c_2
+   * TA \le 0
+   * TL \le 0
    * ```
    */
   altz(args?: Record<string, unknown> | string): Json;
@@ -2880,6 +2929,26 @@ export interface Fns {
    * 'aqi', 'sgi', 'depi', 'sgai', 'tata' and 'lvgi'. 'NA' where an
    * input is missing or a ratio divides by 0.
    *
+   * Setting and notation:
+   *
+   * Years t = 1, ..., T of one firm, T >= 2; each lower-case name above
+   * is the argument of that name in year t; a score for each t = 2,
+   * ..., T. The weights and the constant -4.84 are fixed (Beneish 1999,
+   * the unweighted probit), not estimated here.
+   *
+   * Algorithm:
+   *
+   * A closed form: each index from the two years, then the weighted
+   * sum; an index whose ratio is not finite (a division by 0) is 'NA',
+   * and so is the score.
+   *
+   * Assumptions:
+   *
+   * The weights are probit coefficients from Beneish's sample of US
+   * firms of 1982-1992; the score is a screen under the assumption that
+   * the firm resembles them, and its threshold trades false alarms for
+   * misses as in that sample.
+   *
    * References:
    *
    * Beneish, M. D. (1999). The detection of earnings manipulation.
@@ -2910,6 +2979,9 @@ export interface Fns {
    * LVGI = (debt_t / ta_t) / (debt_{t-1} / ta_{t-1})
    * TATA = (ni_t - cfo_t) / ta_t
    * M = -4.84 + 0.920\,DSRI + 0.528\,GMI + 0.404\,AQI + 0.892\,SGI + 0.115\,DEPI - 0.172\,SGAI + 4.679\,TATA - 0.327\,LVGI.
+   * t = 1, \dots, T
+   * T \ge 2
+   * t = 2, \dots, T
    * ```
    */
   benm(args?: Record<string, unknown> | string): Json;
@@ -3909,6 +3981,31 @@ export interface Fns {
    * unit in frame order ('row', its row in the frame, 'stratum', 'w'
    * and 'fpc', the stratum's population); and 'seed', the seed used.
    *
+   * Setting and notation:
+   *
+   * A frame of N = sum_h N_h units in strata h = 1, ..., H (the sorted
+   * labels of 'strata'); n the total sample size, n_h the units drawn
+   * in stratum h, x_h its real allocation, a_h its share as above and
+   * n_min the argument 'nmin'. The quantities are fixed: the only
+   * random element is the draw, from 'seed'.
+   *
+   * Algorithm:
+   *
+   * (1) The shares a_h. (2) Repeat: share the units not yet fixed among
+   * the strata not yet fixed in proportion to a_h; if any stratum
+   * passes N_h, fix all such at N_h; else if any falls below min(n_min,
+   * N_h), fix all such at that bound; else stop. At most H passes. (3)
+   * Round as above. (4) Draw.
+   *
+   * Assumptions:
+   *
+   * Neyman and optimal allocation give the least variance of the
+   * stratified mean of one variable when the S_h (and c_h) are the true
+   * ones; with guessed values the allocation is still valid (the
+   * estimates stay unbiased under the design weights) but no longer
+   * optimal. Nothing is assumed of the outcome: the inference is
+   * design-based.
+   *
    * References:
    *
    * Neyman, J. (1934). On the two different aspects of the
@@ -3945,6 +4042,9 @@ export interface Fns {
    * N_h / n_h
    * f_h = n_h / N_h
    * 1 - f_h
+   * N = \sum_h N_h
+   * h = 1, \dots, H
+   * n_{min}
    * ```
    */
   strsmp(args?: Record<string, unknown> | string): Json;
@@ -4050,6 +4150,31 @@ export interface Fns {
    * units drawn, 'mbar', 'rho', 'deff', 'neff' and 'df' ('rho', 'deff'
    * and 'neff' 'NA' without 'rho'); and 'seed', the seed used.
    *
+   * Setting and notation:
+   *
+   * A frame of units in G clusters i = 1, ..., G (the sorted labels of
+   * 'cluster') of sizes M_i; g the clusters drawn ('nclus'), m_i the
+   * units drawn in cluster i, pi_1i and pi_2i the chances of the two
+   * stages, mbar = sum_i m_i / g over the drawn clusters and rho the
+   * intracluster correlation given.
+   *
+   * Algorithm:
+   *
+   * G + N uniforms from 'seed'. First stage: '"equal"', the g clusters
+   * with the smallest of the first G uniforms; '"pps"', the systematic
+   * points from the first uniform alone (a point rounded up to the
+   * total goes to the last cluster). Second stage: in each drawn
+   * cluster the m_i units with the smallest of the remaining uniforms.
+   * Under '"pps"' a cluster may be hit by two points only when its size
+   * passes the interval, which is refused.
+   *
+   * Assumptions:
+   *
+   * The design effect assumes clusters of equal take and a common rho;
+   * the systematic '"pps"' draw has no unbiased variance estimator of
+   * its own, and the with-replacement approximation used by 'svymx()'
+   * assumes the order of the labels carries no periodicity.
+   *
    * References:
    *
    * Hansen, M. H. and Hurwitz, W. N. (1943). On the theory of sampling
@@ -4090,6 +4215,11 @@ export interface Fns {
    * \rho
    * \bar m
    * deff = 1 + (\bar m - 1) \rho
+   * i = 1, \dots, G
+   * m_i
+   * \pi_{1i}
+   * \pi_{2i}
+   * \bar m = \sum_i m_i / g
    * ```
    */
   clssmp(args?: Record<string, unknown> | string): Json;
@@ -4264,6 +4394,32 @@ export interface Fns {
    * variances and under '"exact"' the d diffuse elements; 'ml', 'TRUE'
    * when they were estimated; and 'model'.
    *
+   * Setting and notation:
+   *
+   * Times t = 1, ..., n; y_t the series (m of its values not missing);
+   * the state alpha_t = (mu_t, nu_t)' (level and slope; the level alone
+   * for '"level"'); a_t, P_t its one-step prediction and variance, v_t,
+   * F_t the innovation and its variance, d the diffuse values and h the
+   * forecast horizon. The disturbance variances are fixed parameters,
+   * given or estimated; the states are random.
+   *
+   * Algorithm:
+   *
+   * The filter, the smoother and the forecasts are exact recursions,
+   * one pass each over the series (O(n)). Only the variances are found
+   * by search: the grid and compass search above, a fixed number of
+   * likelihood evaluations, with no convergence test beyond the last
+   * step 10^{-7} in log_10 of the ratios.
+   *
+   * Assumptions:
+   *
+   * Gaussian, mutually independent disturbances with constant variances
+   * and a series missing at random. Without normality the filter is
+   * still the best linear predictor and the likelihood a
+   * quasi-likelihood; the intervals then hold only approximately. A
+   * ratio estimated at a bound of the search (1e-6 or 1e3) is a
+   * boundary estimate.
+   *
    * References:
    *
    * Kalman, R. E. (1960). A new approach to linear filtering and
@@ -4349,6 +4505,12 @@ export interface Fns {
    * c^2 \sigma^2
    * c a_t
    * v_t / \sqrt{F_t}
+   * t = 1, \dots, n
+   * \alpha_t = (\mu_t, \nu_t)'
+   * v_t
+   * F_t
+   * 10^{-6}
+   * 10^3
    * ```
    */
   kalfl(args?: Record<string, unknown> | string): Json;
@@ -4436,6 +4598,27 @@ export interface Fns {
    * else 'NULL'; 'knots', the knots of '"ns"' or the segment ends of
    * '"ps"'; and 'type'.
    *
+   * Setting and notation:
+   *
+   * Points i = 1, ..., n with response y_i and predictor x_i; B the n
+   * by q basis matrix (q = k for '"ns"', 'nseg + 3' for '"ps"'), D the
+   * second difference matrix (q - 2 by q), lambda the penalty, H the
+   * hat matrix, RSS = |y - H y|^2 and sigma the residual scale.
+   *
+   * Algorithm:
+   *
+   * A closed form: the normal equations solved by a Cholesky factor of
+   * B'B + lambda D'D, once for '"ns"' or a given lambda, once per point
+   * of the 49-point grid for GCV. The B-spline knots are x_min + j dx,
+   * j = -3, ..., nseg + 3, with dx = (x_max - x_min) / nseg.
+   *
+   * Assumptions:
+   *
+   * Independent errors of constant variance about a smooth mean; the
+   * intervals assume normal errors. The '"ps"' intervals are Bayesian
+   * (they include the smoothing bias on average), not exact frequentist
+   * pointwise intervals; lambda chosen by GCV is treated as known.
+   *
    * References:
    *
    * de Boor, C. (2001). _A Practical Guide to Splines_, revised ed.
@@ -4481,6 +4664,15 @@ export interface Fns {
    * \hat\sigma \sqrt{b' (B'B + \lambda D'D)^{-1} b}
    * \lambda = 0
    * \hat\sigma
+   * i = 1, \dots, n
+   * y_i
+   * x_i
+   * q = k
+   * RSS = \lVert y - H y \rVert^2
+   * B'B + \lambda D'D
+   * x_{min} + j\,\Delta
+   * j = -3, \dots, nseg + 3
+   * \Delta = (x_{max} - x_{min}) / nseg
    * ```
    */
   splfit(args?: Record<string, unknown> | string): Json;
@@ -4635,6 +4827,31 @@ export interface Fns {
    * judge ('strata', 'judge', 'n', 'rate', 'len' the group), 'len', the
    * group of each case, and 'loo', its leave-one-out leniency.
    *
+   * Setting and notation:
+   *
+   * Cases i = 1, ..., n with decision d_i in {0, 1}; judges j = 1, ...,
+   * J (sorted labels); strata s (cells, written c in 'loo'); n_{js},
+   * n_s, D_s, p_s = D_s / n_s, O_j, E_j as above; groups g = 1, 2 of
+   * defendants for the gap. The estimand of the spread is tau^2, the
+   * variance across judges of the true effects.
+   *
+   * Algorithm:
+   *
+   * Counts in one pass; V by strata; a Cholesky factorisation of V with
+   * pivots below 1e-10 times the largest diagonal passed over (their
+   * rows dropped), which gives the rank and u' V^- u; permutations
+   * reuse that factor. No iteration.
+   *
+   * Assumptions:
+   *
+   * Cases assigned to judges at random within strata (the identifying
+   * assumption: then E_j is the expected count under equal treatment
+   * and the test is exact by permutation); independent cases. The
+   * method of moments tau^2 and the shrinkage treat v_j as known. The
+   * gap test treats the judges' gaps as independent normal estimates (a
+   * large-sample approximation, poor when a judge has few cases of a
+   * group).
+   *
    * References:
    *
    * Anderson, J. M., Kling, J. R. and Stith, K. (1999). Measuring
@@ -4704,6 +4921,16 @@ export interface Fns {
    * \lceil q p / J \rceil
    * (D_{jc} - d_i) / (n_{jc} - 1)
    * v_j
+   * i = 1, \dots, n
+   * d_i \in \{0, 1\}
+   * j = 1, \dots, J
+   * n_s
+   * p_s = D_s / n_s
+   * E_j
+   * g = 1, 2
+   * \tau^2
+   * u'V^-u
+   * \hat\tau^2
    * ```
    */
   jdgdsp(args?: Record<string, unknown> | string): Json;
@@ -4808,6 +5035,18 @@ export interface Fns {
    * number from 1 to 1000000, or 'nperm' times the units above
    * 10000000; 'seed' not a whole number from 0 to 2147483647; with
    * 'stat = "ratio"', 'y' not 0 or 1 or 'block' not pairs.
+   *
+   * *Notation.* Units i = 1, ..., N, outcome y_i, arm z_i in {0, 1},
+   * blocks b; T_0 = T(z, v) the observed statistic; pi an assignment of
+   * the design.
+   *
+   * *Algorithm.* Enumeration or Monte Carlo as stated above; the
+   * interval ends exactly from the jump points ('"diff"') or by 60
+   * bisections ('"rank"').
+   *
+   * *Assumptions.* The assignment was randomised as the design says;
+   * the test is exact for the sharp null of no effect for any unit, and
+   * the interval assumes a constant additive effect.
    *
    * Value:
    *
@@ -4919,6 +5158,10 @@ export interface Fns {
    * \tau_\pi = (a_\pi - T_0) / (b_\pi - 1)
    * \tau_\pi
    * \pm 2 (\max y - \min y)
+   * i = 1, \dots, N
+   * y_i
+   * z_i \in \{0, 1\}
+   * T_0 = T(z, v)
    * = \sum_i y_{1i} / \sum_i y_{0i}
    * n_{10}
    * n_{01}
@@ -5021,6 +5264,16 @@ export interface Fns {
    * labels, one per value, or not k distinct ones; data that are not a
    * Latin (or Graeco-Latin) square; 'level' not strictly between 0 and
    * 1.
+   *
+   * *Notation.* Order k; rows r, columns c, treatments t (and Greek
+   * symbols); nu the error degrees of freedom.
+   *
+   * *Algorithm.* Building: the cyclic or orthogonal squares permuted as
+   * above. Analysis: closed-form sums of squares; the studentised range
+   * by the quadrature stated above.
+   *
+   * *Assumptions.* Additive effects of rows, columns and treatments (no
+   * interactions), independent normal errors of one variance.
    *
    * Value:
    *
@@ -5142,6 +5395,17 @@ export interface Fns {
    * added factor; 'y' not finite numbers whose count is a multiple of
    * the runs; 'level' not strictly between 0 and 1.
    *
+   * *Notation.* Factors A, B, ..., runs R = 2^(k - p), replicates r, N
+   * = R r observations, effects theta_j.
+   *
+   * *Algorithm.* Closed form: the design by the Yates order and the
+   * generators, the defining relation as all products of the generator
+   * words, each effect as the contrast above.
+   *
+   * *Assumptions.* Independent errors of one variance; with Lenth's
+   * method, effect sparsity (most effects null); aliased effects cannot
+   * be told apart.
+   *
    * Value:
    *
    * A list: 'design', the runs (a data frame of -1 and +1, one column
@@ -5193,6 +5457,10 @@ export interface Fns {
    * ME = t_{1 - (1 - level) / 2, m / 3} PSE
    * SME = t_{\gamma, m / 3} PSE
    * \gamma = (1 + level^{1/m}) / 2
+   * A, B, \dots
+   * R = 2^{k - p}
+   * N = R r
+   * \hat\theta_j
    * ```
    */
   fct2k(args?: Record<string, unknown> | string): Json;
@@ -5257,6 +5525,14 @@ export interface Fns {
    * Errors: 'x' not a 2 x 3 table of whole counts from 0 with at least
    * one answer; 'level' not strictly between 0 and 1.
    *
+   * *Notation.* The 2 x 3 table of counts, its shares P_gj and the
+   * weights w_gj as above.
+   *
+   * *Algorithm.* Closed form.
+   *
+   * *Assumptions.* Participants answer independently; the normal
+   * intervals are asymptotic and poor in small arms.
+   *
    * Value:
    *
    * A data frame with three rows, 'index' ('"james"', '"bang"',
@@ -5303,6 +5579,7 @@ export interface Fns {
    * p_w
    * BI = p_c - p_w
    * se^2 = (p_c (1 - p_c) + p_w (1 - p_w) + 2 p_c p_w) / n
+   * 2 \times 3
    * ```
    */
   blndix(args?: Record<string, unknown> | string): Json;
@@ -5382,6 +5659,18 @@ export interface Fns {
    * numeric covariates, one row per value of 'y', or collinear; an arm
    * with fewer than the covariates plus two participants; the logistic
    * model not fitted; 'level' not strictly between 0 and 1.
+   *
+   * *Notation.* Participants i = 1, ..., n, arm z_i, outcome y_i,
+   * centred covariates x_i; the estimand is tau = E[Y(1) - Y(0)].
+   *
+   * *Algorithm.* Closed-form least squares and the HC2 sandwich; the
+   * logistic model of the binomial row by 'lgtreg()''s iteratively
+   * reweighted least squares.
+   *
+   * *Assumptions.* Simple randomisation of the arm independent of the
+   * covariates and of the potential outcomes; independent participants;
+   * covariates measured before randomisation. The intervals are
+   * asymptotic.
    *
    * Value:
    *
@@ -5464,6 +5753,10 @@ export interface Fns {
    * \sqrt{\sum \phi_i^2} / n
    * \phi_i = \frac{z_i}{\pi} (y_i - \hat m_1) + \hat m_1 - \frac{1 - z_i}{1 - \pi} (y_i - \hat m_0) - \hat m_0 - \hat\Delta,
    * \pi = n_1 / n
+   * i = 1, \dots, n
+   * y_i
+   * x_i
+   * \tau = E[Y(1) - Y(0)]
    * ```
    */
   rctanc(args?: Record<string, unknown> | string): Json;
@@ -5862,6 +6155,29 @@ export interface Fns {
    * and 'p' ('NA' with no amount of at least 10); 'dup', a data frame
    * of 'amount', 'count' and 'share'; 'n'.
    *
+   * Setting and notation:
+   *
+   * The amounts x_1, ..., x_n kept (finite, at least 'lo'); D(x) their
+   * first two digits, S_d, L(x), O_l the count of last-two digits l, m
+   * the amounts from 10 to 2^53, p_d and e_d the observed and Benford
+   * shares of a digit, K the digits of a test (9, 10, 90).
+   *
+   * Algorithm:
+   *
+   * Counts and closed forms only: one pass for the digits, sums and
+   * last-two digits; the duplicates by a table of the distinct amounts,
+   * ordered by decreasing count then increasing amount. The labels
+   * compare each MAD with its three cut-offs.
+   *
+   * Assumptions:
+   *
+   * Benford's law is a model of amounts spread over several orders of
+   * magnitude without built-in limits; the chi-square of the last two
+   * digits assumes independent amounts and is large-sample (about 5
+   * amounts per cell at least, m >= 500). The MAD labels have no
+   * sampling theory: for large n they flag small departures less than a
+   * test would, for small n more.
+   *
    * References:
    *
    * Nigrini, M. J. (2012). _Benford's Law: Applications for Forensic
@@ -5895,6 +6211,10 @@ export interface Fns {
    * p_d
    * d = 0, \ldots, 9
    * e_d = \sum_{k=1}^{9} \log_{10}(1 + 1 / (10 k + d))
+   * x_1, \dots, x_n
+   * O_l
+   * e_d
+   * m \ge 500
    * ```
    */
   nigtst(args?: Record<string, unknown> | string): Json;
@@ -5947,6 +6267,22 @@ export interface Fns {
    * of its amounts), 'max', 'second', 'rsf', 'rsfm' and 'flag' ('TRUE'
    * above 'cut'; 'NA' without 'cut' or without a factor).
    *
+   * Setting and notation:
+   *
+   * Subsets (vendors) g; in each the n positive finite amounts kept,
+   * sorted decreasingly x_(1) >= x_(2) >= ....
+   *
+   * Algorithm:
+   *
+   * A sort within each subset and the two ratios (closed form); the
+   * rows then ordered by decreasing RSF.
+   *
+   * Assumptions:
+   *
+   * None beyond the data: the factor describes each subset. Reading a
+   * large factor as unusual assumes the subset's honest amounts are of
+   * similar size.
+   *
    * References:
    *
    * Nigrini, M. J. (2011). _Forensic Analytics: Methods and Techniques
@@ -5965,6 +6301,7 @@ export interface Fns {
    * x_{(2)}
    * RSF = x_{(1)} / x_{(2)}, \qquad RSF_m = x_{(1)} / \bar{x}_{-(1)},
    * \bar{x}_{-(1)}
+   * x_{(1)} \ge x_{(2)} \ge \dots
    * ```
    */
   rsfac(args?: Record<string, unknown> | string): Json;
@@ -6045,6 +6382,28 @@ export interface Fns {
    * subset: 'group', 'lim', 'w', 'below', 'above', 'p', 'theta', 'se'
    * and 'pd' (the density test's p-value).
    *
+   * Setting and notation:
+   *
+   * The n positive finite amounts x_i of a subset (or the ledger); dp
+   * the decimals, m a multiple ('mult'), k the amounts that are
+   * multiples of m, p_0 their expected share; L the limit, w the band,
+   * n_b, n_a the amounts in the bands below and above; theta the jump
+   * of the log density of log x at log L.
+   *
+   * Algorithm:
+   *
+   * Counts and exact binomial tails ('pbinom') for the two tests; the
+   * density test is 'rddens()' on the logarithms, with its own defaults
+   * (see there for its algorithm); its failure gives 'NA'.
+   *
+   * Assumptions:
+   *
+   * Independent amounts. The round number test assumes the amounts
+   * spread smoothly over many multiples (then each is one with chance
+   * p_0); the limit test assumes a density nearly flat across the two
+   * bands, so that an amount in the union falls below with chance 1/2;
+   * both fail for honest prices and fees that are round by design.
+   *
    * References:
    *
    * Nigrini, M. J. (2011). _Forensic Analytics: Methods and Techniques
@@ -6091,6 +6450,9 @@ export interface Fns {
    * \log L
    * \theta
    * 2^{53} / 10^{dp}
+   * x_i
+   * p_0
+   * \log x
    * ```
    */
   rndnum(args?: Record<string, unknown> | string): Json;
@@ -6150,6 +6512,23 @@ export interface Fns {
    * the same-same-same groups first, each group's rows together in
    * order. No rows when there is no duplicate.
    *
+   * Setting and notation:
+   *
+   * Rows i of 'data'; S the columns of 'same', D those of 'diff', k the
+   * key of a row over a set of columns (their values as text).
+   *
+   * Algorithm:
+   *
+   * One key per row over S and D (then over S), grouping by equal keys
+   * (hashing, O(n)); the groups are numbered in the order of their
+   * first row.
+   *
+   * Assumptions:
+   *
+   * None: the groups are exact; equality is equality of the text of the
+   * values, so values that differ only in formatting beyond what
+   * 'as.character()' normalises are not matched.
+   *
    * References:
    *
    * Nigrini, M. J. (2011). _Forensic Analytics: Methods and Techniques
@@ -6175,6 +6554,8 @@ export interface Fns {
    * \{i : \kappa_{S \cup D}(i) = \kappa_{S \cup D}(i')\}
    * \kappa_S
    * \kappa_D
+   * \kappa
+   * S \cup D
    * ```
    */
   ssdup(args?: Record<string, unknown> | string): Json;
@@ -8216,6 +8597,24 @@ export interface Fns {
    * (percentage points), 'se', 'lo', 'hi'. 'ratio', the same with 'r'
    * in place of 'd'.
    *
+   * Setting and notation:
+   *
+   * Levels m = 1, ..., M, thresholds j, a profile x (a row of 'at'),
+   * eta_j, p_m its probabilities, theta the coefficients with
+   * covariance V, g the gradient of a quantity in theta, z = qnorm((1 +
+   * level) / 2).
+   *
+   * Algorithm:
+   *
+   * Closed forms and analytic gradients (delta method), or 'nsim'
+   * normal draws of the coefficients through the Cholesky factor L of
+   * V.
+   *
+   * Assumptions:
+   *
+   * The fitted model; the delta method and the simulation assume the
+   * coefficients approximately normal with covariance V (large-sample).
+   *
    * References:
    *
    * O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
@@ -8252,6 +8651,12 @@ export interface Fns {
    * (p_a / p_r) s
    * \hat\theta + L z
    * L L' = V
+   * m = 1, \dots, M
+   * \eta_j
+   * p_m
+   * \hat\theta
+   * \theta
+   * z = z_{(1 + \mathrm{level})/2}
    * ```
    */
   goprob(args?: Record<string, unknown> | string): Json;
@@ -8348,6 +8753,17 @@ export interface Fns {
    * 'lr', 'fit' ('loglik', 'aic', 'bic', 'iter', 'conv'), 'vcov',
    * 'lev', 'n', and 'fam', '"acat"'.
    *
+   * Setting and notation:
+   *
+   * As in 'gologt()' with 'fam = "acat"': rows i, outcome levels 1,
+   * ..., M, intercepts a_j, slopes b_j, l the log likelihood.
+   *
+   * Assumptions:
+   *
+   * Independent rows and the adjacent-category logit with the stated
+   * parallel slopes; Wald and likelihood-ratio inference is
+   * large-sample.
+   *
    * References:
    *
    * Agresti, A. (2010). _Analysis of Ordinal Categorical Data_ (2nd
@@ -8370,6 +8786,10 @@ export interface Fns {
    * 10^{-10} (1 + |\theta|)
    * W = (Cb)'(CVC')^{-1}(Cb)
    * \sum_{l < m}(a_l + x'b_l)
+   * 1, \dots, M
+   * \alpha_j
+   * \beta_j
+   * \ell
    * ```
    */
   acatlg(args?: Record<string, unknown> | string): Json;
@@ -8446,6 +8866,23 @@ export interface Fns {
    * 'df', 'p', the upper chi-squared tail); 'fit' ('n', 'k', 's2',
    * 's0').
    *
+   * Setting and notation:
+   *
+   * Units i = 1, ..., n, outcome y, design X (k columns), weights W,
+   * least squares residuals, sigma^2, T, M, d_e, d_l and nJ as above.
+   *
+   * Algorithm:
+   *
+   * One least squares fit; T = tr(W'W + W^2) from the weights' pairs;
+   * the five statistics in closed form, each referred to its
+   * chi-square.
+   *
+   * Assumptions:
+   *
+   * The tests are score tests under normal, homoskedastic errors and
+   * the given weights; they are large-sample, and each tests one
+   * alternative (error or lag) of the weights used.
+   *
    * References:
    *
    * Cliff, A. D. and Ord, J. K. (1981). _Spatial Processes: Models and
@@ -8493,6 +8930,11 @@ export interface Fns {
    * = (d_l - d_e)^2 / (nJ - T)
    * =
    * n \times n
+   * i = 1, \dots, n
+   * \sigma^2
+   * d_e
+   * d_l
+   * T = \mathrm{tr}(W'W + W^2)
    * ```
    */
   lmspd(args?: Record<string, unknown> | string): Json;
@@ -8612,6 +9054,18 @@ export interface Fns {
    * 'fam'; and with 'keep', 'draws', a matrix of one row per draw
    * (chain after chain) and one column per parameter.
    *
+   * Setting and notation:
+   *
+   * As in 'gologt()' and 'acatlg()': levels 1, ..., M, the coefficients
+   * theta = (a, b) with independent normal priors of standard deviation
+   * 'psd'; the estimand is their posterior distribution given the data.
+   *
+   * Assumptions:
+   *
+   * The likelihood of the chosen family, independent rows, and the
+   * stated prior; the posterior summaries are Monte Carlo estimates
+   * whose accuracy depends on the chains having mixed.
+   *
    * References:
    *
    * O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
@@ -8648,6 +9102,8 @@ export interface Fns {
    * \epsilon = \min(1, P^{-1/4})
    * \lceil 1.5 / \epsilon \rceil
    * \lfloor 2^{52} u_c \rfloor
+   * 1, \dots, M
+   * \theta = (\alpha, \beta)
    * ```
    */
   bayord(args?: Record<string, unknown> | string): Json;
@@ -9146,6 +9602,30 @@ export interface Fns {
    * 10^L_s / sum_t w_t 10^L_t of each subpopulation given the profile.
    * 'w' is not combined with theta or 'rel' here.
    *
+   * Setting and notation:
+   *
+   * Loci l = 1, ..., L; at each the profile's alleles of frequencies p
+   * (and q for a heterozygote) in the reference population; theta the
+   * coancestry coefficient (F_ST), f the inbreeding coefficient, k_0,
+   * k_1, k_2 the identity-by-descent probabilities of 'rel', w_s the
+   * weights of the subpopulations. 'mp' is the match probability at a
+   * locus, 'log10mp' the base-10 logarithm of their product and
+   * 'log10lr' its negative.
+   *
+   * Algorithm:
+   *
+   * Closed forms locus by locus; the product as a sum of base-10
+   * logarithms (and, with 'w', the log-sum-exp above), so that a
+   * profile of many loci does not underflow.
+   *
+   * Assumptions:
+   *
+   * Hardy-Weinberg proportions within the (sub)population, independent
+   * loci, frequencies known without error (their sampling error is not
+   * in the result), and an alternative source drawn from the population
+   * given by the frequencies (or the stated relative). The
+   * Balding-Nichols formula assumes one theta for the population.
+   *
    * References:
    *
    * Balding, D. J. and Nichols, R. A. (1994). DNA profile match
@@ -9200,6 +9680,8 @@ export interface Fns {
    * L_s
    * \sum_s w_s P_l(s)
    * w_s 10^{L_s} / \sum_t w_t 10^{L_t}
+   * l = 1, \dots, L
+   * F_{ST}
    * ```
    */
   gtmp(args?: Record<string, unknown> | string): Json;
@@ -9249,6 +9731,23 @@ export interface Fns {
    *
    * Errors: either set empty, or a ratio that is not a positive number.
    *
+   * Setting and notation:
+   *
+   * LR_i, i = 1, ..., N_s, the ratios of comparisons known to be of the
+   * same source ('same') and LR_j, j = 1, ..., N_d, of different
+   * sources ('diff').
+   *
+   * Algorithm:
+   *
+   * A closed form: two means of log2(1 + x) (computed as 'log1p' over
+   * log 2).
+   *
+   * Assumptions:
+   *
+   * The comparisons are a fair sample of the casework conditions the
+   * system will meet, and the truth of each is known; the cost weighs
+   * the two kinds equally (prior odds 1).
+   *
    * References:
    *
    * Brummer, N. and du Preez, J. (2006). Application-independent
@@ -9270,6 +9769,10 @@ export interface Fns {
    * \mathrm{LR}_j
    * C_{\mathrm{llr}} = \frac{1}{2} \Big(\frac{1}{N_s} \sum_i \log_2(1 + 1/\mathrm{LR}_i) + \frac{1}{N_d} \sum_j \log_2(1 + \mathrm{LR}_j)\Big).
    * C_{llr}
+   * i = 1, \dots, N_s
+   * j = 1, \dots, N_d
+   * \log_2(1 + x)
+   * \log 2
    * ```
    */
   cllr(args?: Record<string, unknown> | string): Json;
@@ -9315,6 +9818,22 @@ export interface Fns {
    *
    * Errors: a ratio that is not a positive number; a prior not strictly
    * between 0 and 1, or of a length neither 1 nor that of 'lr'.
+   *
+   * Setting and notation:
+   *
+   * LR the likelihood ratio of the first hypothesis against the second,
+   * pi the prior probability of the first, P its posterior probability.
+   *
+   * Algorithm:
+   *
+   * The closed form above, element by element (ratios and priors
+   * recycled).
+   *
+   * Assumptions:
+   *
+   * The two hypotheses are exhaustive and exclusive, and the prior and
+   * the ratio are about the same two; the result is only as good as the
+   * prior.
    *
    * References:
    *
@@ -9402,6 +9921,25 @@ export interface Fns {
    * at most 1, or a sum above 1; alleles that are not names of 'p', or
    * more than 20; a negative number of unknowns.
    *
+   * Setting and notation:
+   *
+   * At one locus, p_i the frequencies of the alleles of the mixture
+   * ('p'), P their sum; for the prosecution ('np', 'xp') and the
+   * defence ('nd', 'xd') accounts, x the unknown contributors and U the
+   * alleles they must explain (names of 'p').
+   *
+   * Algorithm:
+   *
+   * The inclusion-exclusion sum over the 2^|U| subsets of U (a closed
+   * form).
+   *
+   * Assumptions:
+   *
+   * Unknown contributors unrelated to everyone and to each other, in
+   * Hardy-Weinberg proportions, with no drop-out and no drop-in: every
+   * allele of every contributor is in the mixture and every allele of
+   * the mixture comes from a contributor.
+   *
    * References:
    *
    * Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I., Walsh, K.
@@ -9425,6 +9963,8 @@ export interface Fns {
    * \mathrm{LR} = P_{x_p}(U_p) / P_{x_d}(U_d)
    * P_{x_p}(U_p)
    * P_{x_d}(U_d)
+   * p_i
+   * 2^{|U|}
    * ```
    */
   mixlr(args?: Record<string, unknown> | string): Json;
@@ -9527,6 +10067,16 @@ export interface Fns {
    * is 1 when (n - 1) m >= 1, 0 for n = 1, and 'NA' when n is not a
    * whole number.
    *
+   * Setting and notation:
+   *
+   * m the profile's match probability, n the database size, N the
+   * possible sources ('pop'), pi and delta the priors of the section
+   * above.
+   *
+   * Algorithm:
+   *
+   * Closed forms; 'pair' by the sum of logarithms or the series above.
+   *
    * References:
    *
    * National Research Council (1996). _The Evaluation of Forensic DNA
@@ -9626,6 +10176,22 @@ export interface Fns {
    * A named numeric vector: 'cllr', 'min' and 'cal', with 'cllr = min +
    * cal'.
    *
+   * Setting and notation:
+   *
+   * LR_i (N_s same-source) and LR_j (N_d different-source) as in
+   * 'cllr()'; 'min' the cost of the calibrated ratios of 'lrcal()'.
+   *
+   * Algorithm:
+   *
+   * The pool-adjacent-violators fit of 'lrcal()' (one pass over the
+   * sorted ratios, O(N log N) for the sort), then the cost of both sets
+   * of ratios in closed form.
+   *
+   * Assumptions:
+   *
+   * As for 'cllr()'; in addition the calibration is fitted to the same
+   * data, so 'min' is optimistic for new data.
+   *
    * References:
    *
    * Brummer, N. and du Preez, J. (2006). Application-independent
@@ -9644,6 +10210,9 @@ export interface Fns {
    * N_s
    * N_d
    * C_{\mathrm{llr}} = \frac{1}{2 \log 2} \Big(\frac{1}{N_s} \sum_{i} \log(1 + 1/\mathrm{LR}_i) + \frac{1}{N_d} \sum_{j} \log(1 + \mathrm{LR}_j)\Big),
+   * \mathrm{LR}_i
+   * \mathrm{LR}_j
+   * O(N \log N)
    * ```
    */
   cllrmin(args?: Record<string, unknown> | string): Json;
@@ -9690,6 +10259,22 @@ export interface Fns {
    * A list: 'same' and 'diff', the calibrated ratios in the order
    * given.
    *
+   * Setting and notation:
+   *
+   * N_s, N_d as in 'cllr()'; q the share of same-source comparisons in
+   * a pooled block of the sorted ratios.
+   *
+   * Algorithm:
+   *
+   * Sort all N_s + N_d ratios, form a block per distinct value, then
+   * merge adjacent blocks while a share falls (pool adjacent
+   * violators); each ratio takes its block's share, mapped as above.
+   *
+   * Assumptions:
+   *
+   * The truth of every comparison is known and the set represents
+   * casework; only the order of the ratios is used.
+   *
    * References:
    *
    * Ayer, M., Brunk, H. D., Ewing, G. M., Reid, W. T. and Silverman, E.
@@ -9710,6 +10295,7 @@ export interface Fns {
    * \mathrm{LR}^{\mathrm{cal}} = \frac{\hat q}{1 - \hat q} \frac{N_d}{N_s},
    * N_s
    * N_d
+   * N_s + N_d
    * ```
    */
   lrcal(args?: Record<string, unknown> | string): Json;
@@ -9753,6 +10339,21 @@ export interface Fns {
    * Invisibly, a list of two data frames, 'same' and 'diff', each with
    * 'log10lr' and 'share' (the share of ratios at or above it).
    *
+   * Setting and notation:
+   *
+   * LR_i of each kind as in 'cllr()', t a point on the log10 axis, N
+   * the ratios of the kind.
+   *
+   * Algorithm:
+   *
+   * Each kind sorted; the share at or above each of its distinct values
+   * (a step function), in closed form.
+   *
+   * Assumptions:
+   *
+   * The curves describe the given comparisons; read as rates of
+   * misleading evidence they assume the comparisons represent casework.
+   *
    * References:
    *
    * Meuwly, D., Ramos, D. and Haraksim, R. (2017). A guideline for the
@@ -9774,6 +10375,7 @@ export interface Fns {
    * ```latex
    * \log_{10}
    * \frac{1}{N}\#\{i : \log_{10}\mathrm{LR}_i \ge t\}
+   * \mathrm{LR}_i
    * ```
    */
   tipplt(args?: Record<string, unknown> | string): Json;
@@ -9920,6 +10522,21 @@ export interface Fns {
    * Invisibly, a data frame: 'lo' (the prior log10 odds), 'ece', 'min'
    * and 'ref' (each in bits, as above).
    *
+   * Setting and notation:
+   *
+   * o the prior log10 odds ('lo'), O = 10^o, pi the prior probability,
+   * N_s, N_d as in 'cllr()'.
+   *
+   * Algorithm:
+   *
+   * The calibrated ratios once ('lrcal()'), then the closed form at
+   * each o: O(N) per point.
+   *
+   * Assumptions:
+   *
+   * As for 'cllr()': the comparisons represent casework; 'min' is
+   * fitted to the same data.
+   *
    * References:
    *
    * Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support:
@@ -9943,6 +10560,9 @@ export interface Fns {
    * \pi = O / (1 + O)
    * \mathrm{ECE}(o) = \frac{\pi}{N_s} \sum_i \log_2\Big(1 + \frac{1}{\mathrm{LR}_i O}\Big) + \frac{1 - \pi}{N_d} \sum_j \log_2(1 + \mathrm{LR}_j O),
    * o = 0
+   * \pi
+   * N_s
+   * N_d
    * ```
    */
   eceplt(args?: Record<string, unknown> | string): Json;
@@ -10044,6 +10664,24 @@ export interface Fns {
    * unrelated are Tables 12.1 to 12.3 of Weir (2021, ch. 12); sec.
    * 12.2.2.1 there adds population structure (theta).
    *
+   * Setting and notation:
+   *
+   * Two people with genotypes G1 ('g1') and G2 ('g2') at loci l; p_a,
+   * p_b the frequencies of the alleles of G1 ('freq'); (k_0, k_1, k_2)
+   * of 'rel'; theta the coancestry coefficient. KI_l the index of locus
+   * l, KI their product.
+   *
+   * Algorithm:
+   *
+   * Closed forms locus by locus, the product as a sum of base-10
+   * logarithms; no iteration.
+   *
+   * Assumptions:
+   *
+   * Independent loci, Hardy-Weinberg proportions, no mutation, no
+   * relatives other than the stated one, frequencies known without
+   * error.
+   *
    * References:
    *
    * Evett, I. W. and Weir, B. S. (1998). _Interpreting DNA Evidence:
@@ -10091,6 +10729,8 @@ export interface Fns {
    * G_1 = uv
    * G_2 = uw
    * k_0 + k_1 (1 + 2\theta) / (4 [\theta + (1 - \theta) p_u])
+   * \mathrm{KI}_l
+   * \mathrm{KI}
    * ```
    */
   kinidx(args?: Record<string, unknown> | string): Json;
@@ -10167,6 +10807,24 @@ export interface Fns {
    * the mother's genotype rules her out as mother); 'log10idx'; and
    * 'post', the probability of paternity at even prior odds.
    *
+   * Setting and notation:
+   *
+   * At each locus C, M, F the genotypes of the child, the mother
+   * ('mother') and the alleged father ('father'), p_y the frequency of
+   * allele y ('freq', of the child's alleles), theta; X, Y and PI = X /
+   * Y as above.
+   *
+   * Algorithm:
+   *
+   * A closed form at each locus (the sums run over the two alleles of
+   * each parent); the product as a sum of base-10 logarithms.
+   *
+   * Assumptions:
+   *
+   * The mother is the child's mother; the alternative father is
+   * unrelated to the alleged one; Mendelian transmission without
+   * mutation; independent loci and frequencies known without error.
+   *
    * References:
    *
    * Evett, I. W. and Weir, B. S. (1998). _Interpreting DNA Evidence:
@@ -10199,6 +10857,8 @@ export interface Fns {
    * 1/(2 p_u)
    * \theta = 0
    * \pi_u
+   * p_y
+   * \mathrm{PI} = X / Y
    * ```
    */
   patidx(args?: Record<string, unknown> | string): Json;
@@ -11076,6 +11736,21 @@ export interface Fns {
    * can be far from that. Errors: 'area' or 'units' not positive;
    * 'busy' outside [0, 1); 'speed' not positive.
    *
+   * Setting and notation:
+   *
+   * A the area, u the units, b the busy share, c the metric's constant,
+   * D the mean distance to the nearest available unit.
+   *
+   * Algorithm:
+   *
+   * A closed form.
+   *
+   * Assumptions:
+   *
+   * The available units form a homogeneous Poisson pattern over a large
+   * region and the calls fall independently of it; edge effects, road
+   * networks and stations are ignored.
+   *
    * References:
    *
    * Kolesar, P. and Blum, E. H. (1973). Square root laws for fire
@@ -11173,6 +11848,24 @@ export interface Fns {
    * another's. Every count, rate and interval is then that of group g
    * under its own cut.
    *
+   * *Notation.* Cases i = 1, ..., n with score s_i, outcome y_i in {0,
+   * 1} and group g_i in {1, ..., G}; c_g the cut of group g; the
+   * prediction is yhat_i = 1{s_i > c_(g_i)} (a score equal to the cut
+   * is negative). TP = sum over g of yhat_i y_i, FP = sum yhat_i (1 -
+   * y_i), and so on, within the group g.
+   *
+   * *Algorithm.* One pass counts the four cells of each group; the
+   * rates, the Wilson ends (closed form, no iteration) of acc, tpr,
+   * tnr, fpr (FP / (FP + TN)), fnr (FN / (FN + TP)), ppv, npv and ppos,
+   * and the ratios follow from the counts. The bootstrap is that of the
+   * section below.
+   *
+   * *Assumptions.* The Wilson intervals treat the cases of a group as
+   * independent draws with the group's rates (binomial sampling of a
+   * fixed number of cases); they are pointwise, with no adjustment for
+   * the many metrics and groups compared. No interval is given for the
+   * ratios except by the bootstrap.
+   *
    * Value:
    *
    * A list of data frames, one row per group with its label in 'group':
@@ -11267,6 +11960,14 @@ export interface Fns {
    * c = (x + z^2/2) / (m + z^2)
    * h = \frac{z}{m + z^2} \sqrt{x (m - x) / m + z^2 / 4}
    * s_i > c_g
+   * i = 1, \dots, n
+   * s_i
+   * y_i \in \{0, 1\}
+   * g_i \in \{1, \dots, G\}
+   * c_g
+   * \hat y_i = 1\{s_i > c_{g_i}\}
+   * TP = \sum_{i \in g} \hat y_i y_i
+   * FP = \sum_{i \in g} \hat y_i (1 - y_i)
    * = B > 0
    * n_g
    * ```
@@ -11411,6 +12112,33 @@ export interface Fns {
    * with 'y' also 'aod' and 'eo' (those of largest size, signed).
    * 'base', the base group's label.
    *
+   * Setting and notation:
+   *
+   * Cases i = 1, ..., n with decision pred_i in {0, 1} ('pred'),
+   * outcome y_i ('y', when given) and group g = 1, ..., G ('grp', in
+   * its order); n_g, x_g, p_g, TP_g, TN_g as above, b the base group, z
+   * = z_(1 - alpha/2) with 1 - alpha = 'conf', and k the number of
+   * groups in the Gini coefficient. The decisions are taken as fixed;
+   * the intervals treat each group's cases as a binomial sample of its
+   * population.
+   *
+   * Algorithm:
+   *
+   * Closed forms for every rate, gap, ratio and interval (Wilson,
+   * Newcombe, Katz). The bootstrap redraws the n_g decisions of every
+   * group with replacement (a count of Bin(n_g, p_g) flagged) 'nboot'
+   * times from the package's generator seeded by 'seed', the base group
+   * kept as chosen, recomputes 'gini' and 'bas', and takes the type 7
+   * quantiles at alpha/2 and 1 - alpha/2.
+   *
+   * Assumptions:
+   *
+   * Independent cases within and between groups (binomial sampling);
+   * the intervals are large-sample (Wilson, Newcombe, Katz are good
+   * down to moderate counts; Katz needs x_g > 0). The bootstrap keeps
+   * the choice of base group fixed, so the uncertainty of that choice
+   * is not in the intervals of 'gini' and 'bas'.
+   *
    * References:
    *
    * Newcombe, R. G. (1998). Interval estimation for the difference
@@ -11472,6 +12200,17 @@ export interface Fns {
    * \mathrm{bas} = dp^* \cdot G(p_1, \dots, p_k)
    * dp^*
    * dp_g
+   * i = 1, \dots, n
+   * \hat y_i \in \{0, 1\}
+   * y_i
+   * g = 1, \dots, G
+   * p_g
+   * z = z_{1-\alpha/2}
+   * 1 - \alpha =
+   * \mathrm{Bin}(n_g, p_g)
+   * \alpha/2
+   * 1 - \alpha/2
+   * x_g > 0
    * ```
    */
   fairdf(args?: Record<string, unknown> | string): Json;
@@ -11560,6 +12299,24 @@ export interface Fns {
    * (the largest range) and 'spread' (largest minus smallest mean ratio
    * of the cities; 'NaN' with fewer than two); 'base'.
    *
+   * Setting and notation:
+   *
+   * Cases with decision pred_i, group g, period and city; a cell c is
+   * one city in one period; n_{gc}, x_{gc}, p_{gc}, G_c, b and k as in
+   * the details.
+   *
+   * Algorithm:
+   *
+   * One pass to count n_{gc} and x_{gc}; the base from the pooled
+   * shares; then the closed forms of the details for each cell and the
+   * summaries for each city. No iteration, no randomness.
+   *
+   * Assumptions:
+   *
+   * None for the numbers, which describe the data; reading a change of
+   * 'di' over periods as a change in the tool's treatment assumes the
+   * cases of each cell are comparable across periods and cities.
+   *
    * References:
    *
    * Barman, P. K. and Barman, P. K. (2026). Spatial disparities in
@@ -11583,6 +12340,9 @@ export interface Fns {
    * k = |\mathcal G_c|
    * \sum_c x_{gc} / \sum_c n_{gc}
    * =
+   * \hat y_i
+   * p_{gc}
+   * \mathcal G_c
    * ```
    */
   tmpaud(args?: Record<string, unknown> | string): Json;
@@ -11652,6 +12412,24 @@ export interface Fns {
    * 'pairs', a data frame with one row per pair: 'i', 'j', 'd', 'gap',
    * 'ratio' and 'viol'.
    *
+   * Setting and notation:
+   *
+   * People i = 1, ..., n with scores h_i; a distance d_ij between
+   * people i and j (or one d_k per audited pair k = 1, ..., m); the
+   * Lipschitz constant L ('lip').
+   *
+   * Algorithm:
+   *
+   * A closed form for each pair, then a maximum and a count over the m
+   * pairs: O(m), m = n (n - 1) / 2 with all pairs.
+   *
+   * Assumptions:
+   *
+   * The scores and distances are taken as fixed and exact; the result
+   * is a statement about them, not an estimate. That the distance
+   * measures who should be treated alike is the assumption the
+   * criterion rests on and is not checked.
+   *
    * References:
    *
    * Dwork, C., Hardt, M., Pitassi, T., Reingold, O. and Zemel, R.
@@ -11675,6 +12453,12 @@ export interface Fns {
    * |h_i - h_j| \le L d_{ij}
    * L \ge
    * (1, 2), (1, 3), \dots, (n - 1, n)
+   * i = 1, \dots, n
+   * h_i
+   * d_{ij}
+   * d_k
+   * k = 1, \dots, m
+   * m = n (n - 1) / 2
    * ```
    */
   lipaud(args?: Record<string, unknown> | string): Json;
@@ -11899,6 +12683,26 @@ export interface Fns {
    * A data frame with one row per incident: 'k' (officers in range),
    * 'prob' and, with 'draw', 'det' (1 detected, 0 not).
    *
+   * Setting and notation:
+   *
+   * Incidents i = 1, ..., n at x_i; officers j = 1, ..., m at o_j; r
+   * the radius, p the chance one officer in range sees an incident, k_i
+   * the officers within r (Euclidean distance, the boundary counted
+   * in).
+   *
+   * Algorithm:
+   *
+   * Every pair of incident and officer, O(n m); the probability by
+   * -expm1(k_i log1p(-p)) (1 when p = 1 and k_i > 0); with 'draw',
+   * detection 1{u_i < P(seen_i)} from one uniform per incident of the
+   * package's generator, in incident order.
+   *
+   * Assumptions:
+   *
+   * Officers detect independently and equally (the noisy-OR), only
+   * within the radius, all with the same p; positions are fixed. None
+   * of this is checked: it is the model the result follows from.
+   *
    * References:
    *
    * Barman, P. K. and Barman, P. K. (2026). Spatial disparities in
@@ -11915,6 +12719,15 @@ export interface Fns {
    * ```latex
    * k_i = \#\{j : \| x_i - o_j \| \le r\}
    * P(\mathrm{seen}_i) = 1 - (1 - p)^{k_i},
+   * i = 1, \dots, n
+   * x_i \in \mathbb{R}^2
+   * j = 1, \dots, m
+   * o_j
+   * k_i
+   * -\mathrm{expm1}(k_i \log(1 - p))
+   * p = 1
+   * k_i > 0
+   * 1\{u_i < P(\mathrm{seen}_i)\}
    * ```
    */
   nordet(args?: Record<string, unknown> | string): Json;
@@ -11982,6 +12795,30 @@ export interface Fns {
    * A data frame with one row per record: 'area' (a number from 1),
    * 'group', 'truth', 'det' and 'risk'.
    *
+   * Setting and notation:
+   *
+   * Records i = 1, ..., n; groups g = 1, ..., G ('groups', the first
+   * the reference) with shares pi_g proportional to 'props' (equal
+   * without it); areas a = 1, ..., A ('nareas'); p_0, beta and delta_g
+   * as above. Everything is a draw from the stated model; nothing is
+   * estimated.
+   *
+   * Algorithm:
+   *
+   * One generator (the package's, seeded by 'seed') and, for each
+   * record in turn: the group (a uniform index, or by the cumulated
+   * 'props'); an area uniform among the floor((A - g) / G) + 1 areas g,
+   * g + G, g + 2G, ... of its group; 'truth' and 'det' from one uniform
+   * each; 'risk' from a standard normal by the Box-Muller transform
+   * (its cosine half), scaled and clamped. O(n).
+   *
+   * Assumptions:
+   *
+   * The data obey the model exactly: equal true rates, a recording gap
+   * and a risk gap fixed by 'bias', full segregation of areas. An audit
+   * run on them is checked against this known truth; the model makes no
+   * claim about real recording or real patrols.
+   *
    * References:
    *
    * Barman, P. K. and Barman, P. K. (2026). Spatial disparities in
@@ -12002,6 +12839,13 @@ export interface Fns {
    * P(\mathrm{truth} = 1) = p_0
    * P(\mathrm{det} = 1) = \min(1, \max(0, p_0 (1 - \delta_g \beta)))
    * \mathrm{risk} \sim N(250 + 100 \delta_g \beta, 40^2)
+   * i = 1, \dots, n
+   * g = 1, \dots, G
+   * \pi_g
+   * a = 1, \dots, A
+   * \delta_g
+   * \lfloor (A - g) / G \rfloor + 1
+   * g, g + G, g + 2G, \dots
    * ```
    */
   fairsim(args?: Record<string, unknown> | string): Json;
@@ -12199,6 +13043,24 @@ export interface Fns {
    * items, so the value is evidence to weigh, not a decision on
    * identity.
    *
+   * *Notation.* Items i = 1, ..., m of the reference collection,
+   * replicates j = 1, ..., n_i, x_ij in R^r the r variables (columns of
+   * 'x'); theta_i the item's true mean, mu, U and C as above; a, b the
+   * two compared means.
+   *
+   * *Algorithm.* 'tlvc()' is closed form (one pass for the item means,
+   * one for the cross products). 'tlvlr()' factors each of the four
+   * matrices by Cholesky, M = L L', and evaluates Q(r, M) = ||L^-1
+   * r||^2 + 2 sum_k log L_kk by a triangular solve; 'log10' is 'ln' /
+   * log(10).
+   *
+   * *Assumptions.* Measurements normal within an item with a covariance
+   * U common to all items, item means normal across items (Aitken and
+   * Lucy's normal between-item model; their kernel version is not
+   * implemented), and the two compared items measured on the same
+   * instrument as the collection. The ANOVA C can fail to be positive
+   * definite in small collections; 'tlvlr()' then refuses.
+   *
    * Errors: fewer than 2 items, no more observations than items, an
    * item without a measurement, non-finite values, 'bg' not from
    * 'tlvc()', and in 'tlvlr()' a covariance matrix that is not positive
@@ -12227,10 +13089,12 @@ export interface Fns {
    * support for conclusions in fingerprint examinations. In Banks, D.,
    * Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), _Handbook of
    * Forensic Statistics_, chapter 13. Chapman and Hall/CRC, Boca Raton.
+   * <https://doi.org/10.1201/9780367527709>
    *
    * Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J.
    * and Lozano-Diez, A. (2021). Statistical models in forensic voice
    * comparison. In the same handbook, chapter 20.
+   * <https://doi.org/10.1201/9780367527709>
    *
    * The formulas in LaTeX:
    *
@@ -12247,6 +13111,14 @@ export interface Fns {
    * w = (n_a a + n_b b) / n_t
    * Q(r, M) = r' M^{-1} r + \log\det M
    * \log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],
+   * i = 1, \dots, m
+   * j = 1, \dots, n_i
+   * x_{ij} \in \mathbb{R}^r
+   * \theta_i
+   * \mu
+   * M = L L^\top
+   * Q(r, M) = \lVert L^{-1} r \rVert^2 + 2 \sum_k \log L_{kk}
+   * / \log 10
    * ```
    */
   tlvc(args?: Record<string, unknown> | string): Json;
@@ -12300,6 +13172,24 @@ export interface Fns {
    * items, so the value is evidence to weigh, not a decision on
    * identity.
    *
+   * *Notation.* Items i = 1, ..., m of the reference collection,
+   * replicates j = 1, ..., n_i, x_ij in R^r the r variables (columns of
+   * 'x'); theta_i the item's true mean, mu, U and C as above; a, b the
+   * two compared means.
+   *
+   * *Algorithm.* 'tlvc()' is closed form (one pass for the item means,
+   * one for the cross products). 'tlvlr()' factors each of the four
+   * matrices by Cholesky, M = L L', and evaluates Q(r, M) = ||L^-1
+   * r||^2 + 2 sum_k log L_kk by a triangular solve; 'log10' is 'ln' /
+   * log(10).
+   *
+   * *Assumptions.* Measurements normal within an item with a covariance
+   * U common to all items, item means normal across items (Aitken and
+   * Lucy's normal between-item model; their kernel version is not
+   * implemented), and the two compared items measured on the same
+   * instrument as the collection. The ANOVA C can fail to be positive
+   * definite in small collections; 'tlvlr()' then refuses.
+   *
    * Errors: fewer than 2 items, no more observations than items, an
    * item without a measurement, non-finite values, 'bg' not from
    * 'tlvc()', and in 'tlvlr()' a covariance matrix that is not positive
@@ -12328,10 +13218,12 @@ export interface Fns {
    * support for conclusions in fingerprint examinations. In Banks, D.,
    * Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), _Handbook of
    * Forensic Statistics_, chapter 13. Chapman and Hall/CRC, Boca Raton.
+   * <https://doi.org/10.1201/9780367527709>
    *
    * Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J.
    * and Lozano-Diez, A. (2021). Statistical models in forensic voice
    * comparison. In the same handbook, chapter 20.
+   * <https://doi.org/10.1201/9780367527709>
    *
    * The formulas in LaTeX:
    *
@@ -12348,6 +13240,14 @@ export interface Fns {
    * w = (n_a a + n_b b) / n_t
    * Q(r, M) = r' M^{-1} r + \log\det M
    * \log LR = \frac{1}{2} [Q(a - \mu, U / n_a + C) + Q(b - \mu, U / n_b + C) - Q(a - b, U / n_a + U / n_b) - Q(w - \mu, U / n_t + C)],
+   * i = 1, \dots, m
+   * j = 1, \dots, n_i
+   * x_{ij} \in \mathbb{R}^r
+   * \theta_i
+   * \mu
+   * M = L L^\top
+   * Q(r, M) = \lVert L^{-1} r \rVert^2 + 2 \sum_k \log L_{kk}
+   * / \log 10
    * ```
    */
   tlvlr(args?: Record<string, unknown> | string): Json;
@@ -12406,6 +13306,26 @@ export interface Fns {
    * period and |.| a length of time; 'tot' is sum_i w_ib (Ratcliffe
    * 2002).
    *
+   * *Notation.* Events i = 1, ..., n with interval [f_i, e_i) in
+   * seconds UTC; bins b = 1, ..., nb of width bw ('bw'), period P = nb
+   * bw; o(t) the clock offset in force at t ('off' before 'tt[1]', then
+   * 'toff'). The local clock time c(t) = t + o(t) falls in bin b(t) =
+   * floor(((c(t) - origin) mod P) / bw) + 1.
+   *
+   * *Algorithm.* Exact, no sampling of instants: the interval is cut at
+   * the offset changes inside it; each piece is a translate of clock
+   * time and its mass 1 / (e_i - f_i) per second is laid bin by bin
+   * from the bin of its start (whole periods first, each adding bw /
+   * (e_i - f_i) to every bin). The rules for a missing 'to', a reversed
+   * interval and one of length 0 or below 'lo' put weight 1 in the bin
+   * of b(f_i); one of at least 'hi' gives 1 / nb to every bin.
+   *
+   * *Assumptions.* Every instant of the interval is equally likely to
+   * be the time of the event (Ratcliffe's uniform assumption); a
+   * different within-interval distribution (more burglaries by day,
+   * say) is not modelled. The offsets and their change times must be
+   * those of the place's clock; they are not looked up.
+   *
    * Value:
    *
    * A list: 'tot' (the summed weights by bin), 'w' ('NULL', or a matrix
@@ -12428,6 +13348,16 @@ export interface Fns {
    * B_b
    * |\cdot|
    * \sum_i w_{ib}
+   * i = 1, \dots, n
+   * b = 1, \dots, n_b
+   * \Delta
+   * P = n_b \Delta
+   * c(t) = t + o(t)
+   * b(t) = \lfloor ((c(t) - \mathrm{origin}) \bmod P) / \Delta \rfloor + 1
+   * 1 / (e_i - f_i)
+   * \Delta / (e_i - f_i)
+   * b(f_i)
+   * 1 / n_b
    * ```
    */
   aorwt(args?: Record<string, unknown> | string): Json;
@@ -12480,6 +13410,27 @@ export interface Fns {
    * conformity ranges for the MAD of the first digit and of the first
    * two digits.
    *
+   * *Notation.* Values x_i, i = 1, ..., n; the prefix of x_i is the
+   * integer d_i = floor(|x_i| 10^(nd - 1 - floor(log10 |x_i|))) taken
+   * on the shortest round-trip decimal of x_i ('dp = -1') or on x_i
+   * rounded to 'dp' decimals, so that no binary representation error
+   * moves a digit.
+   *
+   * *Algorithm.* 'bdig()' decides the prefix D by comparing x_i with
+   * the correctly rounded doubles of the block bounds D\, 10^q and (D +
+   * 1) 10^q (exact powers of ten up to 1e22), so no decimal string is
+   * formed and no rounding of a logarithm decides a digit; values
+   * outside that exact range are set aside. 'bnft()' counts the
+   * prefixes, gives X^2, its upper chisq_(k-1) tail and the MAD in
+   * closed form, and simulates 'nsim' Benford samples of size m for
+   * 'pmc'.
+   *
+   * *Assumptions.* The chi-square tail is asymptotic (expected counts
+   * E_d small for many cells with two or more digits, and the digits
+   * treated as independent draws); 'pmc' is exact for that multinomial
+   * null up to Monte Carlo error. Benford's law itself is expected only
+   * of data spanning several orders of magnitude.
+   *
    * Errors: 'nd' or 'dp' out of range, an unknown 'sgn', 'dig' values
    * that are not 'nd'-digit numbers (or 0), 'nsim' not a whole number
    * from 0.
@@ -12518,6 +13469,15 @@ export interface Fns {
    * X^2 = \sum_d \frac{(O_d - E_d)^2}{E_d}, \quad p = P(\chi^2_{k-1} \ge X^2), \quad MAD = \frac{1}{k} \sum_d |O_d / m - P(d)|.
    * \lfloor 10^{nd - 1 + u} \rfloor
    * (1 + \#\{X^{2*} \ge X^2\}) / (nsim + 1)
+   * x_i
+   * i = 1, \dots, n
+   * d_i = \lfloor |x_i| 10^{nd - 1 - \lfloor \log_{10} |x_i| \rfloor} \rfloor
+   * D\, 10^q
+   * (D + 1) 10^q
+   * 10^{22}
+   * X^2
+   * \chi^2_{k-1}
+   * E_d
    * ```
    */
   bdig(args?: Record<string, unknown> | string): Json;
@@ -12567,6 +13527,27 @@ export interface Fns {
    * conformity ranges for the MAD of the first digit and of the first
    * two digits.
    *
+   * *Notation.* Values x_i, i = 1, ..., n; the prefix of x_i is the
+   * integer d_i = floor(|x_i| 10^(nd - 1 - floor(log10 |x_i|))) taken
+   * on the shortest round-trip decimal of x_i ('dp = -1') or on x_i
+   * rounded to 'dp' decimals, so that no binary representation error
+   * moves a digit.
+   *
+   * *Algorithm.* 'bdig()' decides the prefix D by comparing x_i with
+   * the correctly rounded doubles of the block bounds D\, 10^q and (D +
+   * 1) 10^q (exact powers of ten up to 1e22), so no decimal string is
+   * formed and no rounding of a logarithm decides a digit; values
+   * outside that exact range are set aside. 'bnft()' counts the
+   * prefixes, gives X^2, its upper chisq_(k-1) tail and the MAD in
+   * closed form, and simulates 'nsim' Benford samples of size m for
+   * 'pmc'.
+   *
+   * *Assumptions.* The chi-square tail is asymptotic (expected counts
+   * E_d small for many cells with two or more digits, and the digits
+   * treated as independent draws); 'pmc' is exact for that multinomial
+   * null up to Monte Carlo error. Benford's law itself is expected only
+   * of data spanning several orders of magnitude.
+   *
    * Errors: 'nd' or 'dp' out of range, an unknown 'sgn', 'dig' values
    * that are not 'nd'-digit numbers (or 0), 'nsim' not a whole number
    * from 0.
@@ -12605,6 +13586,15 @@ export interface Fns {
    * X^2 = \sum_d \frac{(O_d - E_d)^2}{E_d}, \quad p = P(\chi^2_{k-1} \ge X^2), \quad MAD = \frac{1}{k} \sum_d |O_d / m - P(d)|.
    * \lfloor 10^{nd - 1 + u} \rfloor
    * (1 + \#\{X^{2*} \ge X^2\}) / (nsim + 1)
+   * x_i
+   * i = 1, \dots, n
+   * d_i = \lfloor |x_i| 10^{nd - 1 - \lfloor \log_{10} |x_i| \rfloor} \rfloor
+   * D\, 10^q
+   * (D + 1) 10^q
+   * 10^{22}
+   * X^2
+   * \chi^2_{k-1}
+   * E_d
    * ```
    */
   bnft(args?: Record<string, unknown> | string): Json;
@@ -12656,6 +13646,24 @@ export interface Fns {
    * approximation. Two fragments in one group are consistent with a
    * common source; the grouping does not say they share one.
    *
+   * *Notation.* Measurements x_1, ..., x_n, sorted v_(1) <= ... <=
+   * v_(n); a segment is a run of consecutive sorted values of length k;
+   * sigma^2 the known variance of one measurement.
+   *
+   * *Algorithm.* The whole sample is the first segment. A segment with
+   * k >= 2 gets B_0 and lambda; the simulated lambda* are drawn (normal
+   * values by Box-Muller from the package's generator seeded by 'seed')
+   * and the count stops early as soon as the p-value must exceed
+   * 'alpha'. A significant segment is cut at the first maximiser of B_i
+   * and both parts are examined, the lower first (a depth-first stack),
+   * so groups are numbered in increasing order of their values; a
+   * segment that is not split is a group.
+   *
+   * *Assumptions.* The measurements are independent normal with the
+   * stated variance, the same for every fragment; an underestimated
+   * 's2' splits too often. Each split is tested at 'alpha', so the
+   * overall error rate of the grouping is not 'alpha'.
+   *
    * Errors: non-finite 'x', 's2' not positive, 'alpha' outside (0, 1),
    * 'nsim' below 1.
    *
@@ -12689,6 +13697,11 @@ export interface Fns {
    * \sigma^2
    * \lambda
    * k / (\pi - 2)
+   * x_1, \dots, x_n
+   * v_{(1)} \le \dots \le v_{(n)}
+   * k \ge 2
+   * B_0
+   * B_i
    * ```
    */
   skp(args?: Record<string, unknown> | string): Json;
@@ -12734,6 +13747,18 @@ export interface Fns {
    * once each, sorted; no imputation is made for the months not
    * reported (Maltz 1999 discusses imputation).
    *
+   * *Notation.* Records r with unit u_r, year t_r and months m_r, as in
+   * the display above.
+   *
+   * *Algorithm.* A table of units by years in [y0, y1] is marked from
+   * each qualifying record in one pass; a unit is constant when every
+   * year of its row is marked.
+   *
+   * *Assumptions.* A month reported is taken as complete; the months a
+   * unit reports need not be the same months each year. The function
+   * does not judge whether the reports are complete, only whether
+   * enough months were reported.
+   *
    * Value:
    *
    * A data frame with one row per unit (sorted): 'unit' and 'const'
@@ -12751,6 +13776,9 @@ export interface Fns {
    * (u_r, t_r, m_r)
    * \forall t \in \{y_0, \dots, y_1\}\ \exists r : u_r = u,\ t_r = t,\ m_r \ge \mathrm{minrep},
    * [y_0, y_1]
+   * u_r
+   * t_r
+   * m_r
    * ```
    */
   rptc(args?: Record<string, unknown> | string): Json;
@@ -12806,6 +13834,24 @@ export interface Fns {
    * means only a strong hidden bias could explain the result away; it
    * does not show that no such bias exists.
    *
+   * *Notation.* Pairs i = 1, ..., n with treated-minus-control
+   * differences d_i; m the nonzero ones; Gamma >= 1 the sensitivity
+   * parameter.
+   *
+   * *Algorithm.* Closed form: one sort for the ranks. For 'rshl()' the
+   * Walsh averages are not stored: the k-th smallest is the smallest
+   * double t with at least k averages <= t, found by bisection on the
+   * ordered doubles between the smallest and largest difference (at
+   * most 64 counts of O(n) each on the sorted differences), so it is
+   * exact and needs O(n) memory.
+   *
+   * *Assumptions.* Pairs independent, matched exactly on the observed
+   * covariates, with treatment assigned within a pair with odds at most
+   * Gamma (Rosenbaum's model). The p-value bounds use the normal
+   * approximation to the signed-rank law (with ties), so they are
+   * asymptotic, one-sided (upper: larger T is evidence of a positive
+   * effect), and not exact for small m.
+   *
    * Errors: non-finite 'd', a Gamma below 1 or infinite, 'alpha'
    * outside (0, 0.5), more than 2^{26} differences in 'rshl()'.
    *
@@ -12850,6 +13896,11 @@ export interface Fns {
    * (W_{(\lceil a \rceil)} + W_{(\lfloor a \rfloor + 1)}) / 2
    * a = M \Gamma / (1 + \Gamma)
    * a = M / (1 + \Gamma)
+   * i = 1, \dots, n
+   * d_i
+   * \Gamma \ge 1
+   * \le t
+   * \Gamma
    * 2^{26}
    * ```
    */
@@ -12903,6 +13954,24 @@ export interface Fns {
    * means only a strong hidden bias could explain the result away; it
    * does not show that no such bias exists.
    *
+   * *Notation.* Pairs i = 1, ..., n with treated-minus-control
+   * differences d_i; m the nonzero ones; Gamma >= 1 the sensitivity
+   * parameter.
+   *
+   * *Algorithm.* Closed form: one sort for the ranks. For 'rshl()' the
+   * Walsh averages are not stored: the k-th smallest is the smallest
+   * double t with at least k averages <= t, found by bisection on the
+   * ordered doubles between the smallest and largest difference (at
+   * most 64 counts of O(n) each on the sorted differences), so it is
+   * exact and needs O(n) memory.
+   *
+   * *Assumptions.* Pairs independent, matched exactly on the observed
+   * covariates, with treatment assigned within a pair with odds at most
+   * Gamma (Rosenbaum's model). The p-value bounds use the normal
+   * approximation to the signed-rank law (with ties), so they are
+   * asymptotic, one-sided (upper: larger T is evidence of a positive
+   * effect), and not exact for small m.
+   *
    * Errors: non-finite 'd', a Gamma below 1 or infinite, 'alpha'
    * outside (0, 0.5), more than 2^{26} differences in 'rshl()'.
    *
@@ -12947,6 +14016,11 @@ export interface Fns {
    * (W_{(\lceil a \rceil)} + W_{(\lfloor a \rfloor + 1)}) / 2
    * a = M \Gamma / (1 + \Gamma)
    * a = M / (1 + \Gamma)
+   * i = 1, \dots, n
+   * d_i
+   * \Gamma \ge 1
+   * \le t
+   * \Gamma
    * 2^{26}
    * ```
    */
@@ -13000,6 +14074,16 @@ export interface Fns {
    * the C code behind 'stats::lowess()', whose fitted values this
    * function reproduces in input order.
    *
+   * *Notation.* Points (x_j, y_j), j = 1, ..., n, f the span, e_j the
+   * residuals of a pass.
+   *
+   * *Algorithm.* As above: one pass of weighted local lines, then
+   * 'iter' robustness passes; fixed work, no convergence test beyond
+   * the early stop when the residuals vanish.
+   *
+   * *Assumptions.* A smooth mean of y in x; no standard errors or bands
+   * are returned.
+   *
    * Value:
    *
    * A numeric vector of fitted values, one per point in input order.
@@ -13024,6 +14108,8 @@ export interface Fns {
    * \delta_j = \big(1 - (e_j / s)^2\big)^2 \quad (|e_j| \le 0.999 s), \quad 1 \quad (|e_j| \le 0.001 s), \quad 0 \text{ otherwise}
    * s < 10^{-7}
    * |e_j|
+   * (x_j, y_j)
+   * j = 1, \dots, n
    * ```
    */
   lwss(args?: Record<string, unknown> | string): Json;
@@ -13089,6 +14175,21 @@ export interface Fns {
    * 'NaN' when either set is empty. Profiles shorter than 'wopt' after
    * trimming are refused.
    *
+   * *Notation.* Profiles a (length n_1) and b (n_2) as above; windows
+   * are numbered from 1 by their first position.
+   *
+   * *Algorithm.* All c1 c2 window pairs of the optimisation step are
+   * scanned one lag at a time with running cross products (recomputed
+   * exactly every 128 steps), O(c1 c2). In the validation step a window
+   * at the same shift is taken while its start is below the number of
+   * windows of each profile, so a window that ends exactly at the end
+   * of a profile is not used. Midranks give the ties.
+   *
+   * *Assumptions.* The two marks are of comparable resolution and scale
+   * and differ by a shift only (no stretch or rotation); the normal
+   * reference treats the window correlations as independent, which they
+   * are not.
+   *
    * Value:
    *
    * A named numeric vector: 'nsame', 'ndiff' (window pairs used), 'u'
@@ -13110,7 +14211,7 @@ export interface Fns {
    * H. (2021). An introduction to firearms examination for researchers
    * in statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett,
    * M. (eds.), _Handbook of Forensic Statistics_, chapter 16. Chapman
-   * and Hall/CRC, Boca Raton.
+   * and Hall/CRC, Boca Raton. <https://doi.org/10.1201/9780367527709>
    *
    * The formulas in LaTeX:
    *
@@ -13133,6 +14234,10 @@ export interface Fns {
    * u = \frac{W - n_s (N + 1)/2}{\sqrt{\frac{n_s n_d}{N(N - 1)}\sum_k R_k^2 - \frac{n_s n_d (N + 1)^2}{4(N - 1)}}}, \qquad p = 1 - \Phi(u),
    * n_s
    * n_d
+   * n_1
+   * n_2
+   * c_1 c_2
+   * O(c_1 c_2)
    * ```
    */
   chmb(args?: Record<string, unknown> | string): Json;
@@ -13190,6 +14295,26 @@ export interface Fns {
    * with a p-value. A flagged cell is a place to look at, not proof of
    * a cause.
    *
+   * *Notation.* Cells j of the grid (rows by columns); the m cells with
+   * positive exposure e_j (all when 'ex' is 'NULL'); the neighbourhood
+   * of cell i, the cells with positive exposure whose centres lie
+   * within 'rad' cell widths of its centre (itself included), W_i of
+   * them; P_i = sum over the neighbourhood of e_j / sum_j e_j.
+   *
+   * *Algorithm.* Closed form for 'gz' and 'ze'; 'pe' by the exact
+   * binomial tails; the permutation step keeps one permutation of the
+   * other m - 1 counts and redraws W_i - 1 of them by a partial
+   * Fisher-Yates shuffle for each of the 'nsim' draws (the package's
+   * generator, seeded by 'seed').
+   *
+   * *Assumptions.* 'gz' and 'pz' refer to a normal approximation of the
+   * classic statistic under randomisation of the counts; 'ze' and 'pe'
+   * to complete spatial randomness given the total, with intensity
+   * proportional to exposure. Neighbouring cells share counts, so the
+   * tests of nearby cells are dependent; the q-values assume the
+   * Benjamini-Hochberg conditions (independence or positive
+   * dependence).
+   *
    * Errors: counts that are not whole numbers from 0, negative or
    * non-finite exposure, fewer than 2 cells with exposure, 'rad'
    * outside 0 to 1000.
@@ -13235,6 +14360,8 @@ export interface Fns {
    * (N, P_i)
    * W_i - 1
    * (1 + \#\{|G^* - W_i \bar x| \ge |G_i - W_i \bar x|\}) / (nsim + 1)
+   * e_j
+   * P_i = \sum_{j \in \mathrm{nbr}(i)} e_j / \sum_j e_j
    * ```
    */
   gstr(args?: Record<string, unknown> | string): Json;
@@ -13283,6 +14410,21 @@ export interface Fns {
    * tested one by one, so about alpha E flags are expected when the
    * patterns are alike.
    *
+   * *Notation.* Units i = 1, ..., n with counts a_i (base) and b_i
+   * (test); the units used are those with neither count missing; a unit
+   * is eligible when a_i + b_i > 0.
+   *
+   * *Algorithm.* Each resample draws the two multinomials by Walker's
+   * alias method (the package's generator seeded by 'seed'). The
+   * resamples are streamed twice from the same seed, the first time for
+   * Dbar*_i, the second to count the centred resamples, so memory is
+   * linear in the number of units.
+   *
+   * *Assumptions.* Points independent given their unit shares (the
+   * multinomial); the per-unit tests are not adjusted for multiplicity,
+   * and the binomial 'p' treats the units' flags as independent, which
+   * the fixed totals make only approximately true.
+   *
    * Errors: counts that are not whole numbers from 0, 'nboot' below 1,
    * 'alpha' outside (0, 1), 'scale' not positive.
    *
@@ -13317,6 +14459,10 @@ export interface Fns {
    * p = P(X \ge F)
    * (E, \alpha)
    * \alpha E
+   * i = 1, \dots, n
+   * a_i
+   * b_i
+   * a_i + b_i > 0
    * ```
    */
   sptst(args?: Record<string, unknown> | string): Json;
@@ -13403,6 +14549,18 @@ export interface Fns {
    * nodes (1 up to quadrature error and the mass below the grid, which
    * adds only to P(Y = 0)). The probabilities of the counts above
    * 'ymax' are not returned, so 'p' sums to less than 1.
+   *
+   * *Notation.* As in the model above; B = 'nsim' (or 1 when every rate
+   * interval is degenerate).
+   *
+   * *Algorithm.* The quadrature and Monte Carlo steps above, in that
+   * order; there is no iteration.
+   *
+   * *Assumptions.* Those of Curran et al. (1998): transfer, persistence
+   * and recovery independent; loss hour by hour at the drawn rates; the
+   * time since the offence of the stated law. The answer is only as
+   * good as the parameter ranges, which come from experiments rather
+   * than from the case.
    *
    * Value:
    *
@@ -13512,6 +14670,30 @@ export interface Fns {
    * Group membership is a summary of the data, not a label for a
    * person: a unit's posterior can be spread over several groups.
    *
+   * *Notation.* Units i = 1, ..., n, periods t = 1, ..., T, groups k =
+   * 1, ..., K; y_{it} the count (missing when 'NA' or negative, then
+   * left out of the sum over t), o_{it} the log exposure (0 without
+   * 'off'), x_t and z_t the design rows of period t; the parameters of
+   * group k are the column (beta_k, gamma_k) of 'par'.
+   *
+   * *Algorithm.* The E-step computes 'post' and LL with log-sum-exp.
+   * The M-step sets pi_k = mean_i w_ik and, for each group with pi_k >
+   * 0, makes up to 4 Newton steps on Q_k = sum_i w_ik sum_t l_k(y_it)
+   * with the analytic gradient and Hessian, damped Levenberg-Marquardt
+   * style (-H + mu I, mu raised tenfold from 1e-8 (1 + max |H_jj|)
+   * until a step does not lower Q_k), stopping when the largest
+   * gradient element is at most 1e-10 (1 + |Q_k|). A group whose share
+   * falls to 0 keeps 1e-300. The loop ends when an iteration gains at
+   * most 'tol' (1 + |LL|) or after 'maxit' iterations; no convergence
+   * flag is returned beyond 'iter'. The returned 'post' and 'll' are
+   * those of the last E-step, after the last update of 'prob', so
+   * 'prob' is the mean of the previous posteriors.
+   *
+   * *Assumptions.* Units independent; within a group, counts
+   * independent over periods given the group (no serial dependence
+   * beyond the shared trajectory); the number of groups fixed by the
+   * caller. Standard errors are not computed.
+   *
    * Value:
    *
    * 'zgll()': a list of 'll' and 'post' (a matrix of posterior
@@ -13545,6 +14727,23 @@ export interface Fns {
    * LL = \sum_i \log \sum_k \pi_k \exp\left(\sum_t \ell_k(y_{it}) \right),
    * \pi_k
    * \pi_k \exp(\sum_t \ell_k) / \sum_l \pi_l \exp(\sum_t \ell_l)
+   * i = 1, \dots, n
+   * t = 1, \dots, T
+   * k = 1, \dots, K
+   * y_{it}
+   * o_{it}
+   * x_t
+   * z_t
+   * (\beta_k, \gamma_k)
+   * \pi_k = n^{-1} \sum_i w_{ik}
+   * \pi_k > 0
+   * Q_k = \sum_i w_{ik} \sum_t \ell_k(y_{it})
+   * -H + \mu I
+   * \mu
+   * 10^{-8}(1 + \max|H_{jj}|)
+   * Q_k
+   * 10^{-10} (1 + |Q_k|)
+   * 10^{-300}
    * ```
    */
   zgll(args?: Record<string, unknown> | string): Json;
@@ -13610,6 +14809,30 @@ export interface Fns {
    * Group membership is a summary of the data, not a label for a
    * person: a unit's posterior can be spread over several groups.
    *
+   * *Notation.* Units i = 1, ..., n, periods t = 1, ..., T, groups k =
+   * 1, ..., K; y_{it} the count (missing when 'NA' or negative, then
+   * left out of the sum over t), o_{it} the log exposure (0 without
+   * 'off'), x_t and z_t the design rows of period t; the parameters of
+   * group k are the column (beta_k, gamma_k) of 'par'.
+   *
+   * *Algorithm.* The E-step computes 'post' and LL with log-sum-exp.
+   * The M-step sets pi_k = mean_i w_ik and, for each group with pi_k >
+   * 0, makes up to 4 Newton steps on Q_k = sum_i w_ik sum_t l_k(y_it)
+   * with the analytic gradient and Hessian, damped Levenberg-Marquardt
+   * style (-H + mu I, mu raised tenfold from 1e-8 (1 + max |H_jj|)
+   * until a step does not lower Q_k), stopping when the largest
+   * gradient element is at most 1e-10 (1 + |Q_k|). A group whose share
+   * falls to 0 keeps 1e-300. The loop ends when an iteration gains at
+   * most 'tol' (1 + |LL|) or after 'maxit' iterations; no convergence
+   * flag is returned beyond 'iter'. The returned 'post' and 'll' are
+   * those of the last E-step, after the last update of 'prob', so
+   * 'prob' is the mean of the previous posteriors.
+   *
+   * *Assumptions.* Units independent; within a group, counts
+   * independent over periods given the group (no serial dependence
+   * beyond the shared trajectory); the number of groups fixed by the
+   * caller. Standard errors are not computed.
+   *
    * Value:
    *
    * 'zgll()': a list of 'll' and 'post' (a matrix of posterior
@@ -13643,6 +14866,23 @@ export interface Fns {
    * LL = \sum_i \log \sum_k \pi_k \exp\left(\sum_t \ell_k(y_{it}) \right),
    * \pi_k
    * \pi_k \exp(\sum_t \ell_k) / \sum_l \pi_l \exp(\sum_t \ell_l)
+   * i = 1, \dots, n
+   * t = 1, \dots, T
+   * k = 1, \dots, K
+   * y_{it}
+   * o_{it}
+   * x_t
+   * z_t
+   * (\beta_k, \gamma_k)
+   * \pi_k = n^{-1} \sum_i w_{ik}
+   * \pi_k > 0
+   * Q_k = \sum_i w_{ik} \sum_t \ell_k(y_{it})
+   * -H + \mu I
+   * \mu
+   * 10^{-8}(1 + \max|H_{jj}|)
+   * Q_k
+   * 10^{-10} (1 + |Q_k|)
+   * 10^{-300}
    * ```
    */
   zgem(args?: Record<string, unknown> | string): Json;
@@ -13689,6 +14929,25 @@ export interface Fns {
    * mean of the residual cross products; the stopping rule is that of
    * 'zgem()'.
    *
+   * *Notation.* Units i, periods t, indicators 1, ..., r, groups k;
+   * y_it in R^r; T_i the complete periods of unit i; w_{ik} the
+   * posterior memberships.
+   *
+   * *Algorithm.* One EM iteration is the E-step (log-sum-exp over
+   * groups, each density by a Cholesky factor of S_k) and the
+   * closed-form M-step
+   *
+   * B_k = (sum_i w_ik sum_(t in T_i) x_t x_t')^-1 sum_i
+   * w_ik sum_(t in T_i) x_t y_it', S_k = sum_i w_ik sum_(t in T_i) e_it
+   * e_it' / sum_i w_ik |T_i|,
+   *
+   * e_it = y_it - B_k' x_t (the new coefficients). The loop stops as in
+   * 'zgem()'; 'iter' counts the iterations.
+   *
+   * *Assumptions.* Indicators of a period multivariate normal given the
+   * group, periods independent given the group, periods with a missing
+   * indicator missing at random. No standard errors are computed.
+   *
    * Errors: a covariance that is not positive definite, a weighted
    * design that is singular, a residual variance that is zero to
    * rounding.
@@ -13714,6 +14973,11 @@ export interface Fns {
    * w_{ik}
    * B_k
    * S_k
+   * 1, \dots, r
+   * y_{it} \in \mathbb{R}^r
+   * T_i
+   * \hat B_k = \Big(\sum_i w_{ik} \sum_{t \in T_i} x_t x_t^\top \Big)^{-1} \sum_i w_{ik} \sum_{t \in T_i} x_t y_{it}^\top, \quad \hat S_k = \frac{\sum_i w_{ik} \sum_{t \in T_i} e_{it} e_{it}^\top}{\sum_i w_{ik} |T_i|},
+   * e_{it} = y_{it} - \hat B_k^\top x_t
    * ```
    */
   mvtll(args?: Record<string, unknown> | string): Json;
@@ -13764,6 +15028,25 @@ export interface Fns {
    * mean of the residual cross products; the stopping rule is that of
    * 'zgem()'.
    *
+   * *Notation.* Units i, periods t, indicators 1, ..., r, groups k;
+   * y_it in R^r; T_i the complete periods of unit i; w_{ik} the
+   * posterior memberships.
+   *
+   * *Algorithm.* One EM iteration is the E-step (log-sum-exp over
+   * groups, each density by a Cholesky factor of S_k) and the
+   * closed-form M-step
+   *
+   * B_k = (sum_i w_ik sum_(t in T_i) x_t x_t')^-1 sum_i
+   * w_ik sum_(t in T_i) x_t y_it', S_k = sum_i w_ik sum_(t in T_i) e_it
+   * e_it' / sum_i w_ik |T_i|,
+   *
+   * e_it = y_it - B_k' x_t (the new coefficients). The loop stops as in
+   * 'zgem()'; 'iter' counts the iterations.
+   *
+   * *Assumptions.* Indicators of a period multivariate normal given the
+   * group, periods independent given the group, periods with a missing
+   * indicator missing at random. No standard errors are computed.
+   *
    * Errors: a covariance that is not positive definite, a weighted
    * design that is singular, a residual variance that is zero to
    * rounding.
@@ -13789,6 +15072,11 @@ export interface Fns {
    * w_{ik}
    * B_k
    * S_k
+   * 1, \dots, r
+   * y_{it} \in \mathbb{R}^r
+   * T_i
+   * \hat B_k = \Big(\sum_i w_{ik} \sum_{t \in T_i} x_t x_t^\top \Big)^{-1} \sum_i w_{ik} \sum_{t \in T_i} x_t y_{it}^\top, \quad \hat S_k = \frac{\sum_i w_{ik} \sum_{t \in T_i} e_{it} e_{it}^\top}{\sum_i w_{ik} |T_i|},
+   * e_{it} = y_{it} - \hat B_k^\top x_t
    * ```
    */
   mvtem(args?: Record<string, unknown> | string): Json;
@@ -16704,6 +17992,14 @@ export interface Fns {
    * grid of cells holding about k + 1 points each, searched ring by
    * ring until no closer point can remain; the result is exact.
    *
+   * *Notation, algorithm and assumptions.* The symbols are those of the
+   * display above. The band set holds every pair within 'd'; the
+   * contiguity set is 'nb' as given. The weights encode an assumption
+   * the statistics that use them inherit: that interaction falls off as
+   * the chosen neighbourhood says; results can change with 'k', 'd' or
+   * the style, so a choice made after seeing the results is not
+   * neutral.
+   *
    * Value:
    *
    * A list: 'n' (the number of units), and one element per neighbour
@@ -16766,6 +18062,37 @@ export interface Fns {
    *     seed: 'NULL' to draw the simulations' seed from R's generator
    *           (so 'set.seed()' fixes them), or one whole number from 0.
    *
+   * Details:
+   *
+   * *Notation.* Units i, j = 1, ..., n, values x_i, weights w_{ij}
+   * (w_ii = 0) as 'spwt()' returns them, xbar the mean; S0 = sum_ij
+   * w_ij, S1 = (1/2) sum_ij (w_ij + w_ji)^2, S2 = sum_i (w_i. + w_.i)^2
+   * with row and column sums w_i., w_.i.
+   *
+   * *Variances.* With m2 = sum (x_i - xbar)^2 and the kurtosis b2 = n
+   * sum (x_i - xbar)^4 / m2^2,
+   *
+   *        vn = ((2 S1 + S2)(n - 1) - 4 S0^2) / (2 (n + 1) S0^2),
+   *
+   * vr = ((n - 1) S1 (n^2 - 3 n + 3 -
+   * (n - 1) b2) - (1/4)(n - 1) S2 (n^2 + 3 n - 6 - (n^2 - n + 2) b2) + S0^2
+   * (n^2 - 3 - (n - 1)^2 b2)) / (n (n - 2)(n - 3) S0^2),
+   *
+   * 'zn' = (1 - C) / sqrt(vn), 'zr' likewise with vr, and 'pn', 'pr'
+   * their upper normal tails (a one-sided test against positive
+   * autocorrelation, asymptotic).
+   *
+   * *Algorithm.* Closed form over the sparse weights. The permutation
+   * p-value shuffles x over the units 'nsim' times (Fisher-Yates, the
+   * package's generator from 'seed') and counts C* <= C with a
+   * tolerance of 1e-12 times the numerator.
+   *
+   * *Assumptions.* Normality: x independent normal with a common mean;
+   * randomisation: every permutation of the observed values equally
+   * likely. Neither covers a trend in the mean, which shows as
+   * autocorrelation. At least 4 units, a non-constant 'x' and S0 > 0
+   * are needed.
+   *
    * Value:
    *
    * A named numeric vector: 'c', 'vn' and 'vr' (its variance under
@@ -16786,6 +18113,25 @@ export interface Fns {
    *
    * ```latex
    * C = \frac{(n - 1) \sum_{i,j} w_{ij} (x_i - x_j)^2}{2 S_0 \sum_i (x_i - \bar x)^2}, \qquad S_0 = \sum_{i,j} w_{ij},
+   * i, j = 1, \dots, n
+   * x_i
+   * w_{ij}
+   * w_{ii} = 0
+   * \bar x
+   * S_0 = \sum_{ij} w_{ij}
+   * S_1 = \tfrac12 \sum_{ij} (w_{ij} + w_{ji})^2
+   * S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2
+   * w_{i\cdot}
+   * w_{\cdot i}
+   * m_2 = \sum_i (x_i - \bar x)^2
+   * b_2 = n \sum_i (x_i - \bar x)^4 / m_2^2
+   * V_N = \frac{(2 S_1 + S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},
+   * V_R = \frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14 (n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n - 1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},
+   * = (1 - C) / \sqrt{V_N}
+   * V_R
+   * C^* \le C
+   * 10^{-12}
+   * S_0 > 0
    * ```
    */
   gearc(args?: Record<string, unknown> | string): Json;
@@ -16820,6 +18166,32 @@ export interface Fns {
    *     seed: 'NULL' to draw the simulations' seed from R's generator
    *           (so 'set.seed()' fixes them), or one whole number from 0.
    *
+   * Details:
+   *
+   * *Notation.* Units i, j = 1, ..., n, values x_i, weights w_{ij}
+   * (w_ii = 0) as 'spwt()' returns them, xbar the mean; S0 = sum_ij
+   * w_ij, S1 = (1/2) sum_ij (w_ij + w_ji)^2, S2 = sum_i (w_i. + w_.i)^2
+   * with row and column sums w_i., w_.i.
+   *
+   * *Variance.* With m_k = sum x_i^k and n4 = n (n - 1)(n - 2)(n - 3),
+   * Getis and Ord's (1992) second moment under randomisation is
+   *
+   * E(G^2) = (B0 m2^2 + B1 m4 +
+   * B2 m1^2 m2 + B3 m1 m3 + B4 m1^4) / ((m1^2 - m2)^2 n4),
+   *
+   * B0 = (n^2 - 3 n + 3) S1 - n S2 + 3 S0^2, B1 = -((n^2 - n) S1 - 2 n
+   * S2 + 6 S0^2), B2 = -(2 n S1 - (n + 3) S2 + 6 S0^2), B3 = 4 (n - 1)
+   * S1 - 2 (n + 1) S2 + 8 S0^2, B4 = S1 - S2 + S0^2; 'v' = E(G^2) -
+   * E(G)^2, 'z' = (G - E(G)) / sqrt(v) and 'p' its upper normal tail
+   * (asymptotic).
+   *
+   * *Algorithm.* Closed form; the permutation p-value shuffles x 'nsim'
+   * times and counts G* >= G (tolerance 1e-12 relative).
+   *
+   * *Assumptions.* Randomisation of the observed values over the units;
+   * non-negative values on a ratio scale (G changes with a shift of x);
+   * the normal reference is poor for skewed values and few units.
+   *
    * Value:
    *
    * A named numeric vector: 'g', 'e', 'v', 'z', 'p' and 'pperm' ((1 +
@@ -16836,6 +18208,28 @@ export interface Fns {
    *
    * ```latex
    * G = \frac{\sum_{i \ne j} w_{ij} x_i x_j}{\sum_{i \ne j} x_i x_j}, \qquad E(G) = \frac{S_0}{n (n - 1)},
+   * i, j = 1, \dots, n
+   * x_i
+   * w_{ij}
+   * w_{ii} = 0
+   * \bar x
+   * S_0 = \sum_{ij} w_{ij}
+   * S_1 = \tfrac12 \sum_{ij} (w_{ij} + w_{ji})^2
+   * S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2
+   * w_{i\cdot}
+   * w_{\cdot i}
+   * m_k = \sum_i x_i^k
+   * n^{(4)} = n(n - 1)(n - 2)(n - 3)
+   * E(G^2) = \frac{B_0 m_2^2 + B_1 m_4 + B_2 m_1^2 m_2 + B_3 m_1 m_3 + B_4 m_1^4}{(m_1^2 - m_2)^2\, n^{(4)}},
+   * B_0 = (n^2 - 3n + 3) S_1 - n S_2 + 3 S_0^2
+   * B_1 = -[(n^2 - n) S_1 - 2n S_2 + 6 S_0^2]
+   * B_2 = -[2n S_1 - (n + 3) S_2 + 6 S_0^2]
+   * B_3 = 4(n - 1) S_1 - 2(n + 1) S_2 + 8 S_0^2
+   * B_4 = S_1 - S_2 + S_0^2
+   * = E(G^2) - E(G)^2
+   * = (G - E(G)) / \sqrt v
+   * G^* \ge G
+   * 10^{-12}
    * ```
    */
   gorg(args?: Record<string, unknown> | string): Json;
@@ -16873,6 +18267,34 @@ export interface Fns {
    *     seed: 'NULL' to draw the simulations' seed from R's generator
    *           (so 'set.seed()' fixes them), or one whole number from 0.
    *
+   * Details:
+   *
+   * *Notation.* Units i, j = 1, ..., n, values x_i, weights w_{ij}
+   * (w_ii = 0) as 'spwt()' returns them, xbar the mean; S0 = sum_ij
+   * w_ij, S1 = (1/2) sum_ij (w_ij + w_ji)^2, S2 = sum_i (w_i. + w_.i)^2
+   * with row and column sums w_i., w_.i.
+   *
+   * *Moments.* With w_i. = sum_j w_ij, w_i(2) = sum_j w_ij^2 and b2 =
+   * mean(z^4) / m2^2,
+   *
+   * E(I_i) = -w_i. / (n - 1), Var(I_i) =
+   * w_i(2) (n - b2) / (n - 1) + (w_i.^2 - w_i(2)) (2 b2 - n) / ((n - 1)(n -
+   * 2)) - E(I_i)^2
+   *
+   * (Anselin 1995, under total randomisation), 'z' = (I_i - E) /
+   * sqrt(V) and 'p' = 2 (1 - Phi(|z|)), asymptotic.
+   *
+   * *Algorithm.* Closed form per unit. For 'pperm', unit i's |N(i)|
+   * neighbour values are drawn without replacement from the other n - 1
+   * values by a partial Fisher-Yates shuffle, 'nsim' times per unit
+   * from one stream of the package's generator; ties within 1e-12 (1 +
+   * |I_i|) count on both sides. The quadrant compares the signs of z_i
+   * and of its lag sum_j w_ij z_j.
+   *
+   * *Assumptions.* Randomisation; the normal reference is often poor
+   * for local statistics (skewed, few neighbours), so 'pperm' is
+   * preferred; the tests of neighbouring units are dependent.
+   *
    * Value:
    *
    * A data frame with one row per unit: 'ii' (I_i), 'e', 'v', 'z', 'p',
@@ -16892,6 +18314,25 @@ export interface Fns {
    * z_i = x_i - \bar x
    * m_2 = \sum_i z_i^2 / n
    * I_i = \frac{z_i}{m_2} \sum_j w_{ij} z_j,
+   * i, j = 1, \dots, n
+   * x_i
+   * w_{ij}
+   * w_{ii} = 0
+   * \bar x
+   * S_0 = \sum_{ij} w_{ij}
+   * S_1 = \tfrac12 \sum_{ij} (w_{ij} + w_{ji})^2
+   * S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2
+   * w_{i\cdot}
+   * w_{\cdot i}
+   * w_{i\cdot} = \sum_j w_{ij}
+   * w_{i(2)} = \sum_j w_{ij}^2
+   * b_2 = n^{-1} \sum_i z_i^4 / m_2^2
+   * E(I_i) = -\frac{w_{i\cdot}}{n - 1}, \quad \mathrm{Var}(I_i) = w_{i(2)} \frac{n - b_2}{n - 1} + (w_{i\cdot}^2 - w_{i(2)}) \frac{2 b_2 - n}{(n - 1)(n - 2)} - E(I_i)^2
+   * = (I_i - E) / \sqrt V
+   * = 2(1 - \Phi(|z|))
+   * 10^{-12}(1 + |I_i|)
+   * z_i
+   * \sum_j w_{ij} z_j
    * ```
    */
   lmorn(args?: Record<string, unknown> | string): Json;
@@ -16930,6 +18371,22 @@ export interface Fns {
    *
    *     star: 'TRUE' for G*, 'FALSE' for G.
    *
+   * Details:
+   *
+   * *Notation.* Units i, j = 1, ..., n, values x_i, weights w_{ij}
+   * (w_ii = 0) as 'spwt()' returns them, xbar the mean; S0 = sum_ij
+   * w_ij, S1 = (1/2) sum_ij (w_ij + w_ji)^2, S2 = sum_i (w_i. + w_.i)^2
+   * with row and column sums w_i., w_.i.
+   *
+   * *Algorithm.* Closed form per unit from the sparse rows: the
+   * leave-one-out mean and standard deviation for G_i, the full ones
+   * for G*_i; no permutation.
+   *
+   * *Assumptions.* Ord and Getis (1995): the z values are approximately
+   * normal when the neighbourhood holds enough units and the values are
+   * not strongly skewed; G of a unit whose neighbours are all its
+   * reference values is undefined ('NaN').
+   *
    * Value:
    *
    * A numeric vector of z values, one per unit; 'NaN' for a unit
@@ -16956,6 +18413,16 @@ export interface Fns {
    * \bar x
    * w^*
    * w^*_{ii} = 1
+   * i, j = 1, \dots, n
+   * w_{ij}
+   * w_{ii} = 0
+   * S_0 = \sum_{ij} w_{ij}
+   * S_1 = \tfrac12 \sum_{ij} (w_{ij} + w_{ji})^2
+   * S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2
+   * w_{i\cdot}
+   * w_{\cdot i}
+   * G_i
+   * G^*_i
    * ```
    */
   locgi(args?: Record<string, unknown> | string): Json;
@@ -17010,6 +18477,21 @@ export interface Fns {
    *           projected to metres by 'eqproj()' about their own centre,
    *           and centres are returned in degrees. It is never guessed.
    *
+   * Details:
+   *
+   * *Notation.* Directions theta_i, i = 1, ..., n, in radians
+   * anticlockwise from east; for points, theta_i = atan2(y_i - oy, x_i
+   * - ox) from the origin o (planar; with 'lonlat = TRUE' from the
+   * degrees as for 'cgstat()'); weights w_i >= 0, 1 each by default.
+   *
+   * *Algorithm.* Closed form; 'theta' is reduced to [0, 2 pi) and
+   * 'bearing' = (90 - 180 theta / pi) mod 360. 'sd' is 'Inf' at R = 0.
+   *
+   * *Assumptions.* A descriptive summary: no test of uniformity (such
+   * as Rayleigh's) is made, and a bimodal set of directions (two
+   * opposite routes) gives a small 'R' and a mean direction that
+   * describes neither.
+   *
    * Value:
    *
    * A named numeric vector: 'theta' (the mean direction in radians
@@ -17028,6 +18510,12 @@ export interface Fns {
    * w_i
    * \theta_i
    * \bar C = \frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S = \frac{\sum w_i \sin\theta_i}{\sum w_i}, \quad \bar\theta = \operatorname{atan2}(\bar S, \bar C), \quad R = \sqrt{\bar C^2 + \bar S^2}, \quad \mathrm{sd} = \sqrt{-2 \log R}.
+   * i = 1, \dots, n
+   * \theta_i = \operatorname{atan2}(y_i - o_y, x_i - o_x)
+   * w_i \ge 0
+   * [0, 2\pi)
+   * = (90 - 180 \bar\theta / \pi) \bmod 360
+   * R = 0
    * ```
    */
   dirmn(args?: Record<string, unknown> | string): Json;
@@ -17096,9 +18584,14 @@ export interface Fns {
    *
    * Details:
    *
-   * With N(i) the 'nn' nearest neighbours of unit i (Euclidean, ties to
-   * the lower row number, as in 'spwt()'; points that coincide with i
-   * are left out of the triples) and theta = 'ang', the triples are
+   * *Notation.* Points p_i in R^2, i = 1, ..., n (planar coordinates;
+   * with 'lonlat = TRUE' the degrees projected to metres as in
+   * 'cgstat()'), values v_i and optional weights w_i > 0.
+   *
+   * *Algorithm.* With N(i) the 'nn' nearest neighbours of unit i
+   * (Euclidean, ties to the lower row number, as in 'spwt()'; points
+   * that coincide with i are left out of the triples) and theta =
+   * 'ang', the triples are
    *
    * T_i = {(j, k) in N(i) : cos of the angle at i <= cos(ang) + 1e-12},
    *
@@ -17122,6 +18615,15 @@ export interface Fns {
    * not adjust for the differing precision of rates from small areas
    * except through 'w'. Time O(n nn^2) per pass.
    *
+   * *Assumptions and limits.* The rule assumes that a unit's neighbours
+   * on either side of it estimate its level, so it keeps steps between
+   * regions but flattens any feature narrower than a neighbour spacing,
+   * real or not. The neighbours and triples are fixed by the locations
+   * alone and are formed once, before the passes. Repeated passes need
+   * not converge to a fixed point in a stated number of steps; 'iter'
+   * is applied as given. Missing or infinite 'v', non-positive 'w',
+   * fewer than 3 points and 'nn' outside 2 to n - 1 are refused.
+   *
    * Value:
    *
    * A numeric vector of smoothed values, one per point, in input order.
@@ -17140,6 +18642,10 @@ export interface Fns {
    * The formulas in LaTeX:
    *
    * ```latex
+   * p_i \in \mathbb{R}^2
+   * i = 1, \dots, n
+   * v_i
+   * w_i > 0
    * \theta
    * T_i = \Big\{(j, k) : j, k \in N(i),\ \frac{(p_j - p_i)^\top (p_k - p_i)}{\lVert p_j - p_i \rVert\, \lVert p_k - p_i \rVert} \le \cos\theta + 10^{-12}\Big\},
    * \lVert p_j - p_i \rVert + \lVert p_k - p_i \rVert
@@ -17213,6 +18719,47 @@ export interface Fns {
    *           projected to metres by 'eqproj()' about their own centre,
    *           and centres are returned in degrees. It is never guessed.
    *
+   * Details:
+   *
+   * *Notation.* Locations p_t = (x_t, y_t), t = 1, ..., n, in time
+   * order (planar; with 'lonlat = TRUE' projected to metres as in
+   * 'cgstat()'); steps l_t = ||p_(t+1) - p_t|| and headings phi_t =
+   * atan2(y_(t+1) - y_t, x_(t+1) - x_t), t <= n - 1; turns tau_t =
+   * phi_(t+1) - phi_t wrapped to (-pi, pi], t <= n - 2.
+   *
+   * *Fit.* The components of 'fit' are
+   *
+   * ml = mean of l_t, ml2 = mean of
+   * l_t^2, c = mean of cos(tau_t), s = mean of sin(tau_t),
+   *
+   * 'head' = phi_(n-1) and 'steps' = n - 1. The observed mean squared
+   * displacement over k moves is
+   *
+   * obs_k = (1 / (n - k)) sum_(t =
+   * 1)^(n - k) ||p_(t+k) - p_t||^2 (k < n),
+   *
+   * overlapping windows, 'NA' for k >= n; 'exp' is the formula above
+   * with E l = 'ml', E l^2 = 'ml2' and c, and k ml2 + ml^2 k (k - 1)
+   * when c = 1.
+   *
+   * *Algorithm: simulation.* Each of the 'nsim' walks starts at p_n
+   * with heading phi_(n-1); move k = 1, ..., h adds a turn drawn
+   * uniformly from the n - 2 observed tau_t to the heading and then
+   * moves a step drawn uniformly from the n - 1 observed l_t, with
+   * replacement and independently. The draws use the package's own
+   * generator seeded by 'seed' (from R's generator when 'seed = NULL'),
+   * so they do not match R's 'sample()'. 'x' and 'y' of 'msd' are the
+   * means of the simulated positions at move k, 'sdx' and 'sdy' their
+   * standard deviations with divisor 'nsim' - 1 ('NA' when 'nsim = 1').
+   *
+   * *Assumptions.* The expectation 'exp' holds for independent,
+   * identically distributed steps and turns with E \sintau = 0; a
+   * series that turns mostly one way ('s' far from 0), or whose steps
+   * and turns are related (long steps straight, short ones turning), is
+   * not described by it. The observed windows overlap, so 'obs' for
+   * large k rests on few, dependent differences. Fewer than 3 locations
+   * and two successive equal locations (no heading) are refused.
+   *
    * Value:
    *
    * A list. 'fit', a named vector: 'steps', 'ml' (mean step), 'ml2'
@@ -17238,6 +18785,28 @@ export interface Fns {
    * ```latex
    * E(R_k^2) = k\, E(l^2) + 2 (E l)^2 \frac{c}{1 - c} \Big(k - \frac{1 - c^k}{1 - c}\Big),
    * c \to 1
+   * p_t = (x_t, y_t)
+   * t = 1, \dots, n
+   * l_t = \lVert p_{t+1} - p_t \rVert
+   * \phi_t = \operatorname{atan2}(y_{t+1} - y_t, x_{t+1} - x_t)
+   * t \le n - 1
+   * \tau_t = \phi_{t+1} - \phi_t
+   * (-\pi, \pi]
+   * t \le n - 2
+   * \mathrm{ml} = \frac{1}{n - 1} \sum_{t=1}^{n-1} l_t, \quad \mathrm{ml2} = \frac{1}{n - 1} \sum_{t=1}^{n-1} l_t^2, \quad c = \frac{1}{n - 2} \sum_{t=1}^{n-2} \cos\tau_t, \quad s = \frac{1}{n - 2} \sum_{t=1}^{n-2} \sin\tau_t,
+   * = \phi_{n-1}
+   * = n - 1
+   * \mathrm{obs}_k = \frac{1}{n - k} \sum_{t=1}^{n-k} \lVert p_{t+k} - p_t \rVert^2 \quad (k < n),
+   * k \ge n
+   * E l^2
+   * k\, \mathrm{ml2} + \mathrm{ml}^2 k (k - 1)
+   * c = 1
+   * p_n
+   * \phi_{n-1}
+   * k = 1, \dots, h
+   * \tau_t
+   * l_t
+   * E \sin\tau = 0
    * ```
    */
   crwalk(args?: Record<string, unknown> | string): Json;
@@ -17319,6 +18888,35 @@ export interface Fns {
    *           projected to metres by 'eqproj()' about their own centre,
    *           and centres are returned in degrees. It is never guessed.
    *
+   * Details:
+   *
+   * *Notation.* Incident locations p_i, i = 1, ..., n; baseline
+   * locations q with sizes s_q >= 0 ('bw', 1 each when 'NULL') and B =
+   * sum_q s_q; h the kernel bandwidth; z = qnorm(p) for the argument
+   * 'p' (so the default 0.5 gives z = 0, the threshold at the expected
+   * mean distance).
+   *
+   * *Algorithm.* (1) lambda_i by the kernel sum above for every
+   * incident, and 'thr' = f / sqrt(lambda_i) ('Inf' when lambda_i = 0).
+   * (2) Each unit's number of links, by a scan of all n (n - 1) / 2
+   * pairs with the rule above. (3) The units are taken in decreasing
+   * number of links (ties by row); each one with at least one link and
+   * not yet in a group starts a group and takes every unit linked to it
+   * that is not yet in a group (one pass, not a transitive closure).
+   * (4) Groups of at least 'minpts' units are kept and numbered by
+   * decreasing size (ties by the order they were started); their
+   * centres, centres of minimum distance and ellipses are those of
+   * 'nnhclu()' with 'k' and 'c'. Cost O(n^2 + n m) for m baseline
+   * units.
+   *
+   * *Assumptions.* The threshold is calibrated to the nearest-neighbour
+   * distance of a Poisson process of intensity lambda_i without edge
+   * correction (Clark and Evans 1954); the baseline must be in the same
+   * coordinates as 'x', and the result depends on 'h' as much as on the
+   * incidents. No significance is attached to a cluster. 'bw' with a
+   * zero sum, a negative size, a non-positive 'h', and a 'p' that makes
+   * f <= 0 are refused.
+   *
    * Value:
    *
    * A list: 'cl', each point's cluster (a row of 'clusters') or 'NA';
@@ -17346,6 +18944,17 @@ export interface Fns {
    * \lambda_i = \frac{n\, b(p_i)}{B}, \qquad b(p) = \sum_q \frac{s_q}{2 \pi h^2} \exp\Big(-\frac{\|p - q\|^2}{2 h^2}\Big),
    * s_q
    * \|p_i - p_j\| < \frac{f}{\sqrt{(\lambda_i + \lambda_j) / 2}}
+   * p_i
+   * i = 1, \dots, n
+   * s_q \ge 0
+   * B = \sum_q s_q
+   * z = \Phi^{-1}(p)
+   * z = 0
+   * \lambda_i
+   * = f / \sqrt{\lambda_i}
+   * \lambda_i = 0
+   * O(n^2 + n\, m)
+   * f \le 0
    * ```
    */
   rnnhcl(args?: Record<string, unknown> | string): Json;
@@ -17400,27 +19009,37 @@ export interface Fns {
    *   xbar)(y - ybar) / sum w (x - xbar)^2, a = ybar - b xbar, s = sqrt(sum w
    *   (y - a - b x)^2 / (n - 2)),
    *
-   * R2
-   *   = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s / |b|, loq = k2 s /
-   *   |b|, conc = (resp - a) / b.
+   * R2 = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s0 / |b|,
+   *   loq = k2 s0 / |b|, conc = (resp - a) / b,
    *
-   * An unknown is 'below_lod' when conc < LOD, 'below_loq' when below
-   * LOQ, and 'quantifiable' otherwise.
+   * s0 = s / sqrt(w_i0) with i_0 the lowest calibrator (the first of
+   * equal ones). An unknown is 'below_lod' when conc < LOD, 'below_loq'
+   * when below LOQ, and 'quantifiable' otherwise.
    *
-   * Read the limits with care when the line is weighted: s is the
-   * weighted residual standard error, so LOD and LOQ are in units of
-   * concentration only with 'w = "none"' (or weights without units).
-   * With '"1/x^2"' the limits do not change when the concentrations are
-   * given in other units, and with '"1/x"' they change by the square
-   * root of the factor; the ICH rule takes sigma as the standard
-   * deviation of the response. A concentration read off the line is an
-   * estimate with its own error; a flag is a screen to be confirmed by
-   * the laboratory.
+   * With weights, s itself is in units of the response only where w =
+   * 1, which is why the limits use s0, the response standard deviation
+   * the weighted model gives at the lowest calibrator; the limits then
+   * scale with the unit of 'conc' under every weighting. They rest on
+   * the weighted model's variance function being right near the low
+   * end. A concentration read off the line is an estimate with its own
+   * error; a flag is a screen to be confirmed by the laboratory.
    *
    * Errors: fewer than three calibrators; 'conc' not positive, 'resp'
    * not finite or of another length; weights not positive; 'k' not two
    * positive numbers; calibrators that give no line ('conc' constant or
    * a slope of 0).
+   *
+   * *Notation.* Calibrators i = 1, ..., n with concentration x_i,
+   * response y_i and weight w_i (1 / x_i^2, 1 / x_i, 1, or as given);
+   * unknowns with response y.
+   *
+   * *Algorithm.* Closed-form weighted least squares; each unknown is
+   * read off by inverting the line.
+   *
+   * *Assumptions.* A straight line over the calibrated range with
+   * independent errors whose variance is proportional to 1 / w_i; no
+   * interval is attached to a concentration read off the line, and a
+   * value outside the calibrated range is an extrapolation.
    *
    * Value:
    *
@@ -17452,9 +19071,17 @@ export interface Fns {
    * \bar x_w
    * \bar y_w
    * b = \frac{\sum_i w_i (x_i - \bar x_w)(y_i - \bar y_w)}{\sum_i w_i (x_i - \bar x_w)^2}, \qquad a = \bar y_w - b \bar x_w, \qquad s = \sqrt{\frac{\sum_i w_i (y_i - a - b x_i)^2}{n - 2}},
-   * R^2 = 1 - \frac{\sum_i w_i (y_i - a - b x_i)^2}{\sum_i w_i (y_i - \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 s}{|b|}, \qquad \mathrm{LOQ} = \frac{k_2 s}{|b|}, \qquad \hat x = \frac{y - a}{b}.
+   * R^2 = 1 - \frac{\sum_i w_i (y_i - a - b x_i)^2}{\sum_i w_i (y_i - \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 \sigma_0}{|b|}, \qquad \mathrm{LOQ} = \frac{k_2 \sigma_0}{|b|}, \qquad \hat x = \frac{y - a}{b},
+   * \sigma_0 = s / \sqrt{w_{i_0}}
+   * i_0
    * \hat x <
-   * \sigma
+   * w = 1
+   * i = 1, \dots, n
+   * x_i
+   * y_i
+   * 1 / x_i^2
+   * 1 / x_i
+   * 1 / w_i
    * ```
    */
   txcal(args?: Record<string, unknown> | string): Json;
@@ -17497,6 +19124,14 @@ export interface Fns {
    *
    * Errors: 'lod' not positive, or neither one value nor one per value;
    * an unknown 'mthd'.
+   *
+   * *Notation.* Values x_i with limits L_i; f the fraction of 'mthd'.
+   *
+   * *Algorithm.* Elementwise substitution; 'frac' counts the censored
+   * among the measured.
+   *
+   * *Assumptions.* Substitution assumes little censoring; it biases the
+   * mean and understates the spread as censoring grows.
    *
    * Value:
    *
@@ -17553,6 +19188,11 @@ export interface Fns {
    *
    * Errors: 'cen' or 'per' not positive; 'cut' not two increasing
    * positive numbers.
+   *
+   * *Notation and algorithm.* As in the display: elementwise.
+   *
+   * *Assumptions.* The two samples are taken at one time and analysed
+   * alike; the cut points are conventions, not tests.
    *
    * Value:
    *
@@ -17611,6 +19251,13 @@ export interface Fns {
    * on its own; the interpretation rests with the toxicologist.
    *
    * Errors: 'eth' not a number from 0; 'thr' not finite.
+   *
+   * *Notation and algorithm.* As in the rule above: elementwise, no
+   * estimation.
+   *
+   * *Assumptions.* Ethyl glucuronide is not made after death and a
+   * measured 0 means absent; higher alcohols above 'thr' come from
+   * microbial production. A screening rule, not a probability.
    *
    * Value:
    *
@@ -17679,6 +19326,13 @@ export interface Fns {
    * Errors: 'base' below 0; 'days' or 'stage' below 0; 'dmax' or 'smax'
    * not positive; 'dcap' or 'scap' outside 0 to 1.
    *
+   * *Notation.* Matrices m with base reliability base_m; s, d as above.
+   *
+   * *Algorithm.* Elementwise, then a stable sort by decreasing 'rel'.
+   *
+   * *Assumptions.* The linear capped losses are an ordering device
+   * chosen by the user, not estimated from data.
+   *
    * Value:
    *
    * A data frame with one row per matrix, the most reliable first:
@@ -17698,6 +19352,7 @@ export interface Fns {
    * ```latex
    * \mathrm{rel}_m = \mathrm{base}_m \{1 - \min(s / s_{\max}, c_s)\} \{1 - \min(d / d_{\max}, c_d)\}^{\mathrm{dil}_m},
    * \mathrm{dil}_m
+   * \mathrm{base}_m
    * ```
    */
   mtxrel(args?: Record<string, unknown> | string): Json;
@@ -18752,6 +20407,16 @@ export interface Fns {
    * Errors: link and record vectors of different lengths, negative or
    * non-finite 'w', non-finite 'x'.
    *
+   * *Notation.* Links (s, t) from source to target areas with shares
+   * w_st (1 without 'w'); records with value x in source area 'unit'.
+   *
+   * *Algorithm.* The records are totalled by source, then distributed
+   * over the links; closed form.
+   *
+   * *Assumptions.* The value of a source is spread over its targets in
+   * proportion to the shares (area weights assume an even spread), as
+   * said above.
+   *
    * Value:
    *
    * A list: 'tab', a data frame with one row per target ('to',
@@ -18814,6 +20479,17 @@ export interface Fns {
    * logistic g), so the rates are a plug-in approximation; 'se'
    * describes the survey fit, not the area rates.
    *
+   * *Notation.* Respondents i with trait y_i and covariates x_i; areas
+   * k with covariates a_k (means or shares) and population pop_k.
+   *
+   * *Algorithm.* The logistic fit by iteratively reweighted least
+   * squares, then the plug-in rates; 'se' from the inverse information
+   * of the fit.
+   *
+   * *Assumptions.* The individual-level model holds in every area
+   * (synthetic assumption); the survey is unweighted or its design
+   * ignored; the plug-in approximation above.
+   *
    * Value:
    *
    * A list: 'coef', the logistic fit ('term', 'est', 'se'); 'areas', a
@@ -18842,6 +20518,9 @@ export interface Fns {
    * a_k
    * rate_k = \frac{1}{1 + \exp(-\hat\beta_0 - a_k'\hat\beta)}, \quad expo_k = rate_k \, pop_k.
    * E[g(x)] \ne g(E[x])
+   * y_i
+   * x_i
+   * pop_k
    * ```
    */
   synexp(args?: Record<string, unknown> | string): Json;
@@ -18888,6 +20567,15 @@ export interface Fns {
    * 'x' with fewer than two parts, or with values below 0 or not
    * finite; 'ps' below 0; an unknown 'type'.
    *
+   * *Notation.* Rows i, parts j = 1, ..., d, closed parts x_{ij} as
+   * above.
+   *
+   * *Algorithm.* Closed form, row by row.
+   *
+   * *Assumptions.* The parts are a closed composition; zeros are
+   * handled only by the pseudocount, which changes the small parts'
+   * logs.
+   *
    * Value:
    *
    * A matrix with one row per sample: 'd' columns named as the parts
@@ -18910,6 +20598,8 @@ export interface Fns {
    * x_{i1}, \dots, x_{id}
    * g_i
    * \mathrm{clr}_j = \log\frac{x_{ij}}{g_i}, \qquad \mathrm{ilr}_j = \sqrt{\frac{j}{j + 1}}\, \log\frac{(x_{i1} \cdots x_{ij})^{1/j}}{x_{i,j + 1}}, \quad j = 1, \dots, d - 1.
+   * j = 1, \dots, d
+   * x_{ij}
    * ```
    */
   clrilr(args?: Record<string, unknown> | string): Json;
@@ -18961,6 +20651,15 @@ export interface Fns {
    * ch. 1, sec. 1.11) give it: 0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 6
    * and above 6 on the base-10 logarithm.
    *
+   * *Notation.* m_ki, s_ki the mean and standard deviation of
+   * measurement i under hypothesis k.
+   *
+   * *Algorithm.* Closed form; the ratio is formed from the log
+   * likelihoods, so it is finite where both are.
+   *
+   * *Assumptions.* Independent normal measurements under each
+   * hypothesis, with parameters known (from reference data).
+   *
    * Value:
    *
    * A list: 'll1', 'll2' the log-likelihoods, 'llr' their difference
@@ -18989,6 +20688,8 @@ export interface Fns {
    * a = 0
    * 0 < a \le 1
    * \mathrm{LR} > 1
+   * m_{ki}
+   * s_{ki}
    * ```
    */
   preslr(args?: Record<string, unknown> | string): Json;
@@ -19051,6 +20752,15 @@ export interface Fns {
    * above 1; a + u = 0 (no stage is ever left); 'states' not distinct
    * labels; 'start' not a stage; 'steps' outside its range.
    *
+   * *Notation.* Transient stages 1, ..., k, the absorbing states
+   * skeletal and mummified, P, Q, R, N as above.
+   *
+   * *Algorithm.* N by solving (I - Q) N = I; the path is drawn step by
+   * step from 'P', until absorption or 'steps'.
+   *
+   * *Assumptions.* A time-homogeneous Markov chain with the
+   * probabilities given; not estimated, and not a dating method.
+   *
    * Value:
    *
    * A list: 'P', the transition matrix (stages, then 'skeletal' and
@@ -19071,6 +20781,8 @@ export interface Fns {
    * u = \mathrm{mum} \cdot \mathrm{pres}
    * N = (I - Q)^{-1}, \qquad B = N R, \qquad t = N \mathbf{1},
    * a + u = 0
+   * 1, \dots, k
+   * (I - Q) N = I
    * ```
    */
   tpdmc(args?: Record<string, unknown> | string): Json;
@@ -19138,6 +20850,15 @@ export interface Fns {
    * 'psd' neither one number nor one per term, or 'psd' not positive;
    * 'grp' with fewer than two groups; 'level' outside 0 to 1.
    *
+   * *Notation.* Cases i, design X (n x p), groups j, as above.
+   *
+   * *Algorithm.* Closed form: the least-squares fit for s^2, the normal
+   * posterior, then the moment estimate of tau2.
+   *
+   * *Assumptions.* A linear model with independent normal errors of one
+   * variance (fixed at its estimate), normal priors, and group effects
+   * independent of the predictors.
+   *
    * Value:
    *
    * A list: 'coef', a data frame with one row per term ('term', 'mean',
@@ -19170,6 +20891,8 @@ export interface Fns {
    * n_j
    * \tau^2 = \max\Big(0, \frac{1}{J - 1} \sum_j (r_j - \bar r)^2 - \frac{1}{J} \sum_j \frac{s^2}{n_j}\Big), \qquad \lambda_j = \frac{\tau^2}{\tau^2 + s^2 / n_j},
    * \lambda_j r_j
+   * n \times p
+   * \tau^2
    * ```
    */
   tpbhm(args?: Record<string, unknown> | string): Json;
@@ -19229,6 +20952,11 @@ export interface Fns {
    * The negative covariances are forced by the closure, not by any
    * relation between the parts. Very small concentrations can give
    * shares that underflow to 0 in double precision.
+   *
+   * *Notation, algorithm and assumptions.* As in the display: one gamma
+   * draw per part and row, no iteration; the Dirichlet law has a single
+   * concentration per part, so it cannot give arbitrary correlations
+   * between parts.
    *
    * Value:
    *
@@ -19413,6 +21141,20 @@ export interface Fns {
    * through the column inner products, formed only for the columns that
    * enter the model.
    *
+   * Setting and notation:
+   *
+   * Rows i = 1, ..., n with predictors x_i and outcome y_i; case
+   * weights w_i; b0, b the coefficients, lambda the penalty and alpha
+   * the mixing parameter of the elastic net penalty lambda ((1 - alpha)
+   * |b|_2^2 / 2 + alpha |b|_1).
+   *
+   * Assumptions:
+   *
+   * The path is an algorithm, not a model: the penalised fit is defined
+   * for any data. Its use for prediction assumes new rows like the old;
+   * the coefficients are not effects (see below), and no standard
+   * errors or tests are given.
+   *
    * Coefficients are not effects:
    *
    * The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why
@@ -19461,6 +21203,14 @@ export interface Fns {
    * L_f = \sum_{i \in f} w_i \ell_i / W_f
    * W_f = \sum_{i \in f} w_i
    * \mathrm{cvm} = \frac{\sum_f W_f L_f}{\sum_f W_f}, \qquad \mathrm{cvsd} = \sqrt{\frac{\sum_f W_f (L_f - \mathrm{cvm})^2}{(F - 1) \sum_f W_f}},
+   * i = 1, \dots, n
+   * x_i \in \mathbb{R}^p
+   * y_i
+   * w_i
+   * \beta_0
+   * \beta
+   * \lambda
+   * \lambda[(1 - \alpha) \lVert\beta\rVert_2^2 / 2 + \alpha \lVert\beta\rVert_1]
    * ```
    */
   enpath(args?: Record<string, unknown> | string): Json;
@@ -19540,6 +21290,23 @@ export interface Fns {
    * A list: 'coef' and 'se', named numeric vectors with the intercept
    * first, and 'dev', the residual deviance.
    *
+   * Setting and notation:
+   *
+   * Rows i with outcome y_i in {0, 1}, predictors x_i, weights w_i,
+   * design Z (an intercept and the predictors), eta_i = z_i'b, pi_i the
+   * fitted chances, l the log likelihood.
+   *
+   * Algorithm:
+   *
+   * Newton-Raphson as above, on centred columns, stopping when no step
+   * moves a coefficient by more than 'tol' (or an error after 'maxit'
+   * steps).
+   *
+   * Assumptions:
+   *
+   * Independent rows (given the predictors) with a logistic mean; the
+   * standard errors are large-sample and model-based.
+   *
    * References:
    *
    * McCullagh, P. and Nelder, J. A. (1989). _Generalized Linear Models_
@@ -19579,6 +21346,11 @@ export interface Fns {
    * \ell = \sum_i w_i \big[y_i \eta_i - \log(1 + e^{\eta_i})\big]
    * w_i \hat\pi_i (1 - \hat\pi_i)
    * (Z' W Z) \delta = Z' \mathrm{diag}(w) (y - \hat\pi)
+   * y_i \in \{0, 1\}
+   * x_i
+   * \eta_i = z_i'\beta
+   * \hat\pi_i
+   * \ell
    * ```
    */
   lgtreg(args?: Record<string, unknown> | string): Json;
@@ -20046,6 +21818,20 @@ export interface Fns {
    * The work is of order p n log n for each level of the tree and the
    * memory of order n p; with 'fold', once more for each fold.
    *
+   * Algorithm:
+   *
+   * Greedy recursive partitioning: at each node every column and every
+   * split point between distinct values is tried, the best by the
+   * criterion kept, until the stopping rules; then the cost-complexity
+   * sequence of subtrees of Breiman et al. (1984) and the subtree of
+   * the chosen penalty (with 'fold', the cross-validated one).
+   *
+   * Assumptions:
+   *
+   * None for the tree as a fitted rule. Its error estimates assume new
+   * rows like the training rows; the splits are unstable and are not
+   * effects.
+   *
    * References:
    *
    * Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J.
@@ -20341,6 +22127,12 @@ export interface Fns {
    * times 'mtry' times m log m for bags of m rows grown to purity, and
    * a kept forest holds about two nodes per distinct bagged row and
    * tree.
+   *
+   * Assumptions:
+   *
+   * None for the forest as an algorithm. The out-of-bag error estimates
+   * the error on new rows drawn like the training rows; stratified bags
+   * change the implied costs and hence the forecasts, by design.
    *
    * References:
    *
@@ -20642,6 +22434,13 @@ export interface Fns {
    * per cent of their total; it describes this fit, falls on columns
    * with many cut points, and is not a test or a causal effect.
    *
+   * Assumptions:
+   *
+   * None for the fit, an algorithm defined for any data. Its forecasts
+   * assume new rows drawn like the training rows; the cross-validation
+   * error estimates that, with folds assumed independent. The trees'
+   * variable importances and partial effects are not causal effects.
+   *
    * References:
    *
    * Friedman, J. H. (2001). Greedy function approximation: a gradient
@@ -20801,7 +22600,7 @@ export interface Fns {
    * outside R). 'predict()' returns the forecasts or decision values at
    * 'newx'; 'print()' returns the object invisibly.
    *
-   * Model and estimator:
+   * Notation, model and estimator:
    *
    * Rows i = 1, ..., n have predictors x_i in R^p and a class coded y_i
    * = +1 (the second class of 'y') or -1 (the first). With the kernel
@@ -20963,7 +22762,7 @@ export interface Fns {
    * forecasts from it here and outside R). 'predict()' returns the
    * forecasts at 'newx'; 'print()' returns the object invisibly.
    *
-   * Model:
+   * Notation and model:
    *
    * Rows i = 1, ..., n have predictors x_i in R^p, an outcome y_i (0/1
    * for two classes: 1 the second class) and a weight w_i >= 0. With h
@@ -21125,7 +22924,7 @@ export interface Fns {
    * accepted birth or death proposals; 'off', c; 'fam', 'lev', 'ntree',
    * 'ndpost', 'level'. 'print()' returns it invisibly.
    *
-   * Model and prior:
+   * Setting, notation, model and prior:
    *
    * Rows i = 1, ..., n have predictors x_i, an outcome y_i and a weight
    * w_i > 0. Numeric outcome: y_i = f(x_i) + e_i, e_i ~ N(0, sigma^2 /
@@ -22007,6 +23806,25 @@ export interface Fns {
    * 'cshare' the complier share, 'ceff' their effect) or 'effects'
    * (population: the mean effect of each type, 'NA' for an empty one).
    *
+   * Setting and notation:
+   *
+   * Cases i with instrument z_i in {0, 1} (the strict or the lenient
+   * judge), decision d_i, outcome y_i, weight w_i; ybar_z, dbar_z the
+   * weighted means by z; s a defier share and e the defiers' effect.
+   * The estimand is the local average treatment effect E[Y(1) - Y(0) |
+   * complier].
+   *
+   * Algorithm:
+   *
+   * Weighted means and the closed forms above; the grid is every pair
+   * of 'dsh' and 'deff'. No standard error is computed.
+   *
+   * Assumptions:
+   *
+   * As-good-as-random assignment, exclusion, a non-zero first stage
+   * and, for 'wald' to be the compliers' effect, monotonicity (no
+   * defiers); the grid shows what a violation of the last does.
+   *
    * References:
    *
    * Imbens, G. W. and Angrist, J. D. (1994). Identification and
@@ -22035,6 +23853,11 @@ export interface Fns {
    * \mathrm{fs} + s
    * \bar d_0
    * 1 - \bar d_1
+   * z_i \in \{0, 1\}
+   * d_i
+   * y_i
+   * w_i
+   * E[Y(1) - Y(0) \mid \text{complier}]
    * ```
    */
   jdgiv(args?: Record<string, unknown> | string): Json;
@@ -22076,6 +23899,19 @@ export interface Fns {
    * '"all"': 'group', 'n', 'at', 'below', 'above' (shares) and
    * 'mexcess' (0 when none is above).
    *
+   * Setting and notation:
+   *
+   * Cases i with sentence s_i, minimum m_i, group g; e_i and n_g as
+   * above.
+   *
+   * Algorithm:
+   *
+   * Counts and means by group (closed form).
+   *
+   * Assumptions:
+   *
+   * None: the shares describe the cases given, in one unit of sentence.
+   *
    * The formulas in LaTeX:
    *
    * ```latex
@@ -22083,6 +23919,9 @@ export interface Fns {
    * n_g
    * \mathrm{at} = \frac{\#\{e_i = 0\}}{n_g}, \quad \mathrm{below} = \frac{\#\{e_i < 0\}}{n_g}, \quad \mathrm{above} = \frac{\#\{e_i > 0\}}{n_g}, \quad \mathrm{mexcess} = \frac{\sum_{e_i > 0} e_i}{\#\{e_i > 0\}},
    * e_i = 0
+   * s_i
+   * m_i
+   * e_i
    * ```
    */
   mmshr(args?: Record<string, unknown> | string): Json;
@@ -22118,6 +23957,26 @@ export interface Fns {
    * their uniform transforms; 'd' and 'p', the Kolmogorov-Smirnov
    * statistic and p-value; and 'n'.
    *
+   * Setting and notation:
+   *
+   * t_1 <= ... <= t_n the events, Lambda(t) the compensator of the
+   * fitted (or given) intensity, tau_i the rescaled gaps, u_i = 1 -
+   * exp(-tau_i), D the Kolmogorov-Smirnov statistic sup_x |F_n(x) - x|
+   * of the u_i.
+   *
+   * Algorithm:
+   *
+   * Lambda in closed form for the kernels (the baseline integral of the
+   * '"cycle"' baseline by the Simpson rule of 'hwkfit()'), one pass
+   * over the events (O(n) for the exponential kernel, O(n^2)
+   * otherwise); then the test of 'stats::ks.test()'.
+   *
+   * Assumptions:
+   *
+   * The time-rescaling theorem holds for the true intensity; with
+   * fitted parameters the p-value is conservative (the parameters were
+   * chosen to fit the same events).
+   *
    * References:
    *
    * Ogata, Y. (1988). Statistical models for earthquake occurrences and
@@ -22131,6 +23990,14 @@ export interface Fns {
    * \Lambda(t) = \int_0^t \lambda
    * \tau_i = \Lambda(t_i) - \Lambda(t_{i-1})
    * t_0 = 0
+   * t_1 \le \dots \le t_n
+   * \Lambda(t)
+   * \tau_i
+   * u_i = 1 - e^{-\tau_i}
+   * \sup_x |F_n(x) - x|
+   * u_i
+   * \Lambda
+   * O(n^2)
    * ```
    */
   hwkres(args?: Record<string, unknown> | string): Json;
@@ -22219,6 +24086,24 @@ export interface Fns {
    * A data frame in time order: 't', with 'x' and 'y' in space, and
    * 'gen', the generation (0 for a background event).
    *
+   * Setting and notation:
+   *
+   * nu(t), eta, g and G its distribution function as in 'hwkfit()';
+   * nubar the bound of the baseline; with 'win', s in D the locations
+   * in the rectangle and sigma the spread.
+   *
+   * Algorithm:
+   *
+   * The cluster construction above, generation by generation until a
+   * generation has no child in the window; one generator (the
+   * package's, seeded by 'seed') for every uniform, Poisson and normal
+   * draw.
+   *
+   * Assumptions:
+   *
+   * The output is exact for the stated process restricted to the window
+   * and started empty (no events before 0).
+   *
    * References:
    *
    * Hawkes, A. G. and Oakes, D. (1974). A cluster process
@@ -22246,6 +24131,10 @@ export interface Fns {
    * E\,N(T) = \frac{\nu T}{1 - \eta} - \frac{\nu \eta}{\beta (1 - \eta)^2}\big(1 - e^{-\beta(1 - \eta) T}\big).
    * \nu / (1 - \eta)
    * \bar\nu\,\mathrm{hor} > 10^{12}
+   * \eta
+   * \bar\nu
+   * s \in D \subset \mathbb{R}^2
+   * \sigma
    * ```
    */
   hwksim(args?: Record<string, unknown> | string): Json;
@@ -22300,6 +24189,15 @@ export interface Fns {
    * 'minseg' or 'nperm' not a whole number from 1; 'x' of another
    * length.
    *
+   * *Notation.* Values y_1, ..., y_n in period order; k the split; K =
+   * max |U_t|.
+   *
+   * *Algorithm.* One scan of the splits for T and for K; the
+   * reorderings enumerated, or drawn at random from 'seed'.
+   *
+   * *Assumptions.* Exchangeable periods under no change (above); one
+   * step at most; Pettitt's p-value is approximate.
+   *
    * Value:
    *
    * An object of class 'stpcp', a list: 'tab', one row for each test
@@ -22323,6 +24221,8 @@ export interface Fns {
    * p = (1 + \#\{T^* \ge T\}) / (1 + B)
    * |U_t|
    * U_t = \sum_{i \le t} \sum_{j > t} \mathrm{sign}(y_j - y_i), \qquad K = \max_t |U_t|, \qquad p \approx 2 \exp\Big(\frac{-6 K^2}{n^3 + n^2}\Big)
+   * y_1, \dots, y_n
+   * K = \max_t |U_t|
    * ```
    */
   stpcp(args?: Record<string, unknown> | string): Json;
@@ -23360,6 +25260,26 @@ export interface Fns {
    * 'slopes' ('group', 'judges', 'cases', 'slope'); and 'alpha'. The
    * pairs grow as the square of the judges.
    *
+   * Setting and notation:
+   *
+   * Judges j, k; d_j and y_j the (weighted) decision rate and mean
+   * outcome of judge j; [lo, hi] the range of the outcome; groups g of
+   * cases.
+   *
+   * Algorithm:
+   *
+   * Rates by judge; every pair of judges for the bound; for each group
+   * and pair with at least 'minn' cases each, the pooled two-proportion
+   * z, its one-sided normal p-value and 'stats::p.adjust()'; the slopes
+   * by weighted least squares of the group rates on the overall rates.
+   * O(J^2 G) for J judges and G groups.
+   *
+   * Assumptions:
+   *
+   * The checks are necessary conditions of nested (monotone) judges
+   * under random assignment: passing them does not establish
+   * monotonicity. The z tests assume independent cases (large-sample).
+   *
    * References:
    *
    * Frandsen, B. R., Lefgren, L. J. and Leslie, E. C. (2023). Judging
@@ -23376,6 +25296,9 @@ export interface Fns {
    * ```latex
    * |\bar y_j - \bar y_k| \le (hi - lo)\,|\bar d_j - \bar d_k|
    * (\bar y_j - \bar y_k) / (\bar d_j - \bar d_k)
+   * \bar d_j
+   * \bar y_j
+   * O(J^2 G)
    * ```
    */
   jmono(args?: Record<string, unknown> | string): Json;
@@ -23713,6 +25636,18 @@ export interface Fns {
    * parameters; 'best' marks the least AIC. AIC ranks the three laws;
    * it does not test that any of them fits.
    *
+   * *Notation.* Stays x_i, i = 1, ..., n, frequency weights w_i; the
+   * sums in the log-likelihoods are weighted, sum log x = sum_i w_i log
+   * x_i, over the stays above 0.
+   *
+   * *Algorithm.* Every fit is closed form (the maximum likelihood
+   * estimates above); there is no iteration.
+   *
+   * *Assumptions.* The stays are independent draws from one law; the t
+   * interval assumes an approximately normal mean (poor for heavy
+   * tails); the Pareto fit takes xmin as known; open stays are treated
+   * as complete, which biases every summary downwards.
+   *
    * Errors: stays not finite numbers from 0; 'w' not whole numbers from
    * 0 or with a total of 0; 'breaks' not increasing; 'thr' below 0;
    * 'flag' not one logical per stay; 'level' outside 0 to 1.
@@ -23750,6 +25685,8 @@ export interface Fns {
    * \ell_{LN} = -\sum \log x - \frac{m}{2} \log(2 \pi \hat\sigma^2) - \frac{m}{2}, \quad \ell_{E} = m \log\hat\lambda - \hat\lambda \sum x, \quad \ell_{P} = m \log\hat\alpha + m \hat\alpha \log x_{\min} - (\hat\alpha + 1) \sum \log x,
    * \hat\alpha = m / \sum \log(x / x_{\min})
    * \mathrm{AIC} = 2k - 2\ell
+   * i = 1, \dots, n
+   * \sum \log x = \sum_i w_i \log x_i
    * ```
    */
   lostay(args?: Record<string, unknown> | string): Json;
@@ -23848,6 +25785,18 @@ export interface Fns {
    * tests treat the cases as independent; a significant trend is a
    * change in the mix, not its cause.
    *
+   * *Notation.* Periods t = 1, ..., T; the other symbols as above.
+   *
+   * *Algorithm.* Closed form; the Clopper-Pearson ends are beta
+   * quantiles, pL = qbeta(alpha / 2, d, r + 1) and pU = qbeta(1 - alpha
+   * / 2, d + 1, r); the trend p-values are adjusted by Holm's step-down
+   * rule over the outcomes.
+   *
+   * *Assumptions.* The clearance interval treats d and r as independent
+   * Poisson counts, so it is conditional on d + r (exact for the ratio
+   * of the two means); the implied mean time is Little's law and needs
+   * a steady state; the mix tests treat cases as independent.
+   *
    * Errors: neither 'recv' with 'disp' nor 'mix'; counts below 0 or
    * above 2^53; 'span' without 'pend', 'mtime' without 'span'; 'span',
    * 'shares' or 'prd' of the wrong length; 'floors' not increasing; a
@@ -23897,6 +25846,9 @@ export interface Fns {
    * \hat p
    * Z^2 = \frac{\{\sum_t n_{tj} c_t - \hat p \sum_t N_t c_t\}^2}{\hat p (1 - \hat p) \{\sum_t N_t c_t^2 - N \bar c^2\}}
    * \bar c
+   * t = 1, \dots, T
+   * \pi_L = B^{-1}(\alpha/2; d, r + 1)
+   * \pi_U = B^{-1}(1 - \alpha/2; d + 1, r)
    * ```
    */
   dktflw(args?: Record<string, unknown> | string): Json;
@@ -23974,6 +25926,19 @@ export interface Fns {
    * removes six months of releases at once), and 'cutpct' that share of
    * the average daily population, 100 R e / (t A).
    *
+   * *Notation.* Periods i = 1, ..., I with P_i, D_i, A_i, L_i, t_i as
+   * above; b the base period of a change; E_i the population at risk;
+   * R_i the releases and e the days brought forward.
+   *
+   * *Algorithm.* Closed form: from the two quantities given the others
+   * follow by D = A t = P L, then the changes, shares and rates.
+   *
+   * *Assumptions.* Little's law in the form A = (P / t) L needs a
+   * steady state over the period (admissions and releases balanced,
+   * stays short against the period); 'cut' assumes the early release
+   * changes no other flow. No sampling error is attached: the
+   * quantities are counts of a whole population.
+   *
    * Errors: not exactly two of 'people', 'days', 'adp' and 'alos', or
    * 'days' with 'adp'; values outside the ranges below; 't', 'expo' or
    * 'prd' of the wrong length; 'rel' without 'early' or the reverse.
@@ -24006,6 +25971,16 @@ export interface Fns {
    * \mathrm{per} \cdot P / E
    * \mathrm{per} \cdot A / E
    * 100\, R e / (t A)
+   * i = 1, \dots, I
+   * P_i
+   * D_i
+   * A_i
+   * L_i
+   * t_i
+   * E_i
+   * R_i
+   * D = A t = P L
+   * A = (P / t) L
    * ```
    */
   stkflw(args?: Record<string, unknown> | string): Json;
@@ -24051,6 +26026,16 @@ export interface Fns {
    * disposition that holds it at the present filing rate. See
    * 'proof("bklog")'.
    *
+   * *Notation.* Cases i = 1, ..., n with a_i, d_i, e_i and the horizon
+   * h as above; L the time-average backlog sum (e_i - a_i) / h.
+   *
+   * *Algorithm.* Closed form, one pass over the cases.
+   *
+   * *Assumptions.* L = lambda W is an identity over a window that
+   * starts and ends empty; with cases pending at the horizon (or
+   * pending before 0, which the data cannot show) it holds only
+   * approximately, and 'resid' is then not reported.
+   *
    * Errors: an arrival below 0 or after the horizon; a disposition
    * before its arrival or infinite; 'horizon' not positive; 'target'
    * below 0.
@@ -24079,6 +26064,10 @@ export interface Fns {
    * \sum_i (e_i - a_i)
    * L^*
    * L^* / \lambda
+   * i = 1, \dots, n
+   * e_i
+   * h^{-1} \sum_i (e_i - a_i)
+   * L = \lambda W
    * ```
    */
   bklog(args?: Record<string, unknown> | string): Json;
@@ -24112,16 +26101,23 @@ export interface Fns {
    * With n_ab the moves from state a to b, the probabilities are p_ab =
    * n_ab / sum_c n_ac, and the stationary distribution solves pi P = pi
    * with sum pi_a = 1 (Kemeny and Snell 1960). 'stay' is sum n_aa / sum
-   * n_ab. With s_ab the share of the moves between states (a != b) that
-   * go from a to b, and q the number of such pairs with at least one
-   * move,
+   * n_ab; 'theil' is the index given below. The chain assumes the next
+   * state depends on the present one only.
    *
-   *             T = sum_(a != b, n_ab > 0) s_ab log(q s_ab)
+   * *Notation.* States a, b = 1, ..., k (the sorted distinct labels); a
+   * move is a pair of consecutive records of one 'id', in the order of
+   * 'time' (of the rows when 'time' is 'NULL').
    *
-   * (Theil 1967): 0 when the moves spread evenly over the pairs that
-   * have any, up to log q. Pairs with no move do not count, so moves
-   * all on one pair also give 0; read 'theil' with the 'count' matrix.
-   * The chain assumes the next state depends on the present one only.
+   * *Algorithm.* One pass counts the moves; pi solves pi (P - I) = 0
+   * with sum pi_a = 1 by Gaussian elimination with partial pivoting on
+   * t(P - I) with its last equation replaced by the sum; it is 'NaN'
+   * when a state has no move out or the solution is not unique (several
+   * closed classes).
+   *
+   * *Assumptions.* A first-order, time-homogeneous Markov chain, the
+   * same for every person; a stationary distribution describes the long
+   * run only if the chain is irreducible and the probabilities do not
+   * change.
    *
    * Errors: 'state', 'id' or 'time' of different lengths or missing;
    * more than 5000 states.
@@ -24158,10 +26154,11 @@ export interface Fns {
    * \pi P = \pi
    * \sum_a \pi_a = 1
    * \sum_a n_{aa} / \sum_{ab} n_{ab}
+   * a, b = 1, \dots, k
+   * \pi
+   * \pi (P - I) = 0
+   * (P - I)^\top
    * s_{ab}
-   * a \ne b
-   * T = \sum_{a \ne b,\ n_{ab} > 0} s_{ab} \log(q\, s_{ab})
-   * \log q
    * b \ne a
    * \mathrm{theil} = \sum_{a \ne b} s_{ab} \log\left(k (k - 1) s_{ab}\right),
    * 0 \log 0 = 0
@@ -24230,6 +26227,17 @@ export interface Fns {
    * 'events', 'cens', 'se', 'lo' and 'hi' are 'NA'. 'level' and 'ci'
    * are still checked.
    *
+   * *Notation.* Bands j = 1, ..., J as above; n_1 all cases, n_(j+1) =
+   * n_j - d_j - c_j.
+   *
+   * *Algorithm.* One pass down the bands, closed form; the variance is
+   * Greenwood's formula with the effective numbers at risk.
+   *
+   * *Assumptions.* Cases independent, censoring unrelated to the time
+   * to ending, censored cases leaving evenly over their band, and the
+   * hazard constant within a band (for the median's linear
+   * interpolation). The intervals are pointwise and asymptotic.
+   *
    * Errors: bands not contiguous, not increasing, open other than the
    * last, or with no case; neither or both of 'events' and 'q';
    * 'events' or 'cens' below 0 or of the wrong length; 'q' not
@@ -24270,6 +26278,9 @@ export interface Fns {
    * S_j \le 1/2
    * S_j = \prod_{i \le j} (1 - q_i)
    * q_j / (h_j (1 - q_j / 2))
+   * j = 1, \dots, J
+   * n_1
+   * n_{j+1} = n_j - d_j - c_j
    * ```
    */
   lftab(args?: Record<string, unknown> | string): Json;
@@ -24586,6 +26597,22 @@ export interface Fns {
    * parameters, 'aic', 'bic', 'eta', 'conv'). A branching ratio above
    * 0.99 is warned about.
    *
+   * Setting and notation:
+   *
+   * Events i = 1, ..., n at times 0 <= t_1 <= ... <= t_n <= hor;
+   * lambda(t) the conditional intensity given the events before t,
+   * nu(t) the baseline, eta the branching ratio, g the kernel
+   * (parameters beta, or k and s), q the parameters, l the log
+   * likelihood.
+   *
+   * Assumptions:
+   *
+   * The events are a Hawkes process of the stated form on the whole
+   * window: a baseline of the stated shape, one kernel for every event,
+   * no events before 0 affecting the window, and eta < 1
+   * (stationarity). The standard errors are large-sample and poor when
+   * eta is near 0 or 1 (a boundary of the parameter space).
+   *
    * References:
    *
    * Hawkes, A. G. (1971). Spectra of some self-exciting and mutually
@@ -24619,6 +26646,13 @@ export interface Fns {
    * -2\ell + q \log n
    * \nu
    * \nu / (1 - \eta)
+   * i = 1, \dots, n
+   * 0 \le t_1 \le \dots \le t_n \le \mathrm{hor}
+   * \lambda(t)
+   * \nu(t)
+   * \beta
+   * \ell
+   * \eta < 1
    * ```
    */
   hwkfit(args?: Record<string, unknown> | string): Json;
@@ -24701,6 +26735,18 @@ export interface Fns {
    * enough periods: 'clamp' is 'TRUE' when an end had to be the extreme
    * slope.
    *
+   * *Notation.* Periods t = 1, ..., n with counts y_t, times x_t (1, 2,
+   * ... by default) and exposures e_t; mu_t the fitted mean.
+   *
+   * *Algorithm.* The Poisson fit by iteratively reweighted least
+   * squares, the steps and convergence rule of 'stats::glm()'; the
+   * exact Mann-Kendall law by enumerating the orderings (at most 8
+   * periods); the rest closed form.
+   *
+   * *Assumptions.* Independent periods (see above); a log-linear trend
+   * in the rate for the rate ratio; the quasi-Poisson switch at phi >
+   * 1.5 is a rule of thumb, not a test.
+   *
    * Value:
    *
    * An object of class 'trndrr', a list: 'rr', the rate ratio row
@@ -24757,6 +26803,10 @@ export interface Fns {
    * N_g
    * X^2 = \sum_g (N_g - \bar N)^2 / \bar N
    * \bar N
+   * t = 1, \dots, n
+   * y_t
+   * x_t
+   * \mu_t
    * ```
    */
   trndrr(args?: Record<string, unknown> | string): Json;
@@ -24814,6 +26864,16 @@ export interface Fns {
    * Errors: counts below 0 or not finite; 'expd' not positive; neither
    * 'expd' nor 'start'; 'start' beyond the counts; counts before
    * 'start' all 0; 'k' not finite; 'h' not positive.
+   *
+   * *Notation.* Periods t watched from 'start', counts y_t, expected
+   * counts m_t, reference value k and decision interval h.
+   *
+   * *Algorithm.* One pass, the recursion above.
+   *
+   * *Assumptions.* Poisson counts with the expected means when nothing
+   * has changed (the transforms are for Poisson counts); independent
+   * periods; the in-control run length depends on k and h and is not
+   * computed here.
    *
    * Value:
    *
@@ -24900,6 +26960,16 @@ export interface Fns {
    * is not a change from one period to the next. Unnamed series, and
    * names that are not numbers, are taken as consecutive.
    *
+   * *Notation.* The matched periods t = 1, ..., n with values x_t, y_t
+   * (their changes with 'dif').
+   *
+   * *Algorithm.* Closed form; the t-test p-value of r sqrt((n - 2) / (1
+   * - r^2)) on n - 2 degrees of freedom.
+   *
+   * *Assumptions.* Fisher's interval and the t-test assume independent
+   * bivariate normal pairs; serial correlation in the series makes both
+   * too narrow.
+   *
    * Value:
    *
    * An object of class 'xcser', a list: 'cor' ('r', 'lo', 'hi', 'p',
@@ -24914,6 +26984,10 @@ export interface Fns {
    * r_k
    * \lfloor 10 \log_{10}(n / 2) \rfloor
    * \tanh(\mathrm{atanh}(r) \pm z / \sqrt{n - 3})
+   * t = 1, \dots, n
+   * x_t
+   * y_t
+   * r \sqrt{(n - 2)/(1 - r^2)}
    * ```
    */
   xcser(args?: Record<string, unknown> | string): Json;
@@ -25009,6 +27083,26 @@ export interface Fns {
    * 'NULL' for one group, otherwise the log-rank 'stat', 'df' and 'p';
    * 'n', the durations; and 'level'.
    *
+   * Setting and notation:
+   *
+   * Durations T_i with event indicators delta_i ('event'), groups g;
+   * the distinct event times t_j, the at-risk counts n_j and events d_j
+   * (sums of 'w'); S, H the survival and cumulative hazard; O, E, V the
+   * observed and expected events and their covariance in the log-rank
+   * test.
+   *
+   * Algorithm:
+   *
+   * One sort and one pass per group for the curves (closed forms); the
+   * log-rank sums over the pooled distinct times, V^- a generalised
+   * inverse.
+   *
+   * Assumptions:
+   *
+   * Independent durations and non-informative censoring (censoring
+   * unrelated to the risk of the event); the intervals and the test are
+   * large-sample.
+   *
    * References:
    *
    * Kaplan, E. L. and Meier, P. (1958). Nonparametric estimation from
@@ -25052,6 +27146,11 @@ export interface Fns {
    * -\log(1 - a) > a
    * d_j / n_j
    * \sum w
+   * T_i
+   * \delta_i
+   * \hat S
+   * \hat H
+   * V^-
    * ```
    */
   kmrec(args?: Record<string, unknown> | string): Json;
@@ -25136,6 +27235,18 @@ export interface Fns {
    * rho >= 1; travel times not a matrix of one row per unit and one
    * column per atom.
    *
+   * Setting and notation:
+   *
+   * Units u = 1, ..., n, atoms j, states B, a subset of the units (the
+   * busy units), lambda_j, Lambda, mu, u_j(B), p_B, rho, f_uj and tt_uj
+   * as above.
+   *
+   * Algorithm:
+   *
+   * The 2^n by 2^n by 2^n generator, one balance equation replaced by
+   * the normalisation, solved by Gaussian elimination (O(8^n), hence at
+   * most 10 units); then the sums above.
+   *
    * References:
    *
    * Larson, R. C. (1974). A hypercube queuing model for facility
@@ -25171,6 +27282,11 @@ export interface Fns {
    * f_{uj}
    * \tau_{uj}
    * \rho \ge 1
+   * u = 1, \dots, n
+   * B \subseteq \{1, \dots, n\}
+   * \Lambda
+   * \rho
+   * O(8^n)
    * ```
    */
   hypq(args?: Record<string, unknown> | string): Json;
@@ -25467,6 +27583,24 @@ export interface Fns {
    * 'loglik', 'aic'; 'branch'; 'conv', 'iter'; 'afree', whether 'alpha'
    * was estimated; 'n' and 'hor'.
    *
+   * Setting and notation:
+   *
+   * Events i = 1, ..., n at times t_i with marks m_i; lambda(t), mu, K,
+   * alpha, c, p, m_0 as above; q the parameters, l the log-likelihood.
+   *
+   * Algorithm:
+   *
+   * The likelihood and its gradient by a direct sum over earlier events
+   * (O(n^2)); BFGS from two starts (or 'start'), the better kept;
+   * standard errors from the numerical Hessian of the analytic
+   * gradient.
+   *
+   * Assumptions:
+   *
+   * The events follow the ETAS process on the window (constant
+   * background, the Omori decay, the exponential mark effect), started
+   * empty; the standard errors are large-sample.
+   *
    * References:
    *
    * Ogata, Y. (1988). Statistical models for earthquake occurrences and
@@ -25489,6 +27623,12 @@ export interface Fns {
    * \ell = \sum_i \log \lambda(t_i) - \mu\, \mathrm{hor} - K \sum_j e^{\alpha (m_j - m_0)} \frac{c^{-(p-1)} - (\mathrm{hor} - t_j + c)^{-(p-1)}}{p - 1};
    * -2\ell + 2q
    * K \, \overline{e^{\alpha (m - m_0)}} \, \frac{c^{1 - p}}{p - 1},
+   * i = 1, \dots, n
+   * t_i
+   * m_i
+   * \lambda(t)
+   * \ell
+   * O(n^2)
    * ```
    */
   etasf(args?: Record<string, unknown> | string): Json;
@@ -25563,6 +27703,18 @@ export interface Fns {
    * (rows the triggered type, columns the triggering type); 'beta';
    * 'rad'; 'loglik', 'aic'; 'conv', 'iter'; 'n' and 'hor'.
    *
+   * Setting and notation:
+   *
+   * Events i at times t_i of types c_i in {1, ..., k}; mu_c, A, beta,
+   * n_c as above; 'rad' the spectral radius of A.
+   *
+   * Assumptions:
+   *
+   * A multivariate Hawkes process with exponential kernels of one
+   * shared decay and constant backgrounds, on the window, started
+   * empty; stationarity needs 'rad' below 1. Standard errors are
+   * large-sample.
+   *
    * References:
    *
    * Hawkes, A. G. (1971). Spectra of some self-exciting and mutually
@@ -25591,6 +27743,9 @@ export interface Fns {
    * -2\ell + 2q
    * q = k + k^2
    * = A
+   * t_i
+   * c_i \in \{1, \dots, k\}
+   * A = (A_{cl})
    * ```
    */
   mvhwk(args?: Record<string, unknown> | string): Json;
@@ -25673,6 +27828,18 @@ export interface Fns {
    * ('FALSE' when 'par' was given); 'n', 'hor', 'win', 'area'; and
    * 'lam', the intensities at 'at' ('NULL' without it).
    *
+   * Setting and notation:
+   *
+   * Events i at times t_i and places (x_i, y_i) in the window W of area
+   * |W|; mu, eta, beta, sigma as above.
+   *
+   * Assumptions:
+   *
+   * The space-time Hawkes process with a constant background,
+   * exponential lags and circular normal offsets, the offspring mass
+   * taken as 1 inside the window (an edge approximation); standard
+   * errors are large-sample.
+   *
    * References:
    *
    * Mohler, G. O., Short, M. B., Brantingham, P. J., Schoenberg, F. P.
@@ -25692,6 +27859,11 @@ export interface Fns {
    * \mu
    * \ell = \sum_i \log \lambda(t_i, x_i, y_i) - \mu\, \mathrm{hor}\, |W| - \eta \sum_j \big(1 - e^{-\beta (\mathrm{hor} - t_j)}\big),
    * -2\ell + 8
+   * t_i
+   * (x_i, y_i)
+   * \eta
+   * \beta
+   * \sigma
    * ```
    */
   sthwk(args?: Record<string, unknown> | string): Json;
@@ -26063,6 +28235,26 @@ export interface Fns {
    * 'n', the rows used; 'ncl', the clusters; and 'level'; with 'mbar',
    * 'sens' ('mbar', 'lob', 'upb', 'lo', 'hi') and 'brk', else 'NULL'.
    *
+   * Setting and notation:
+   *
+   * Units i observed in periods t, outcome y_it, adoption period G_i
+   * (G_i = Inf for a unit never treated), event time k = t - G_i
+   * (binned to [-leads, lags] with 'bin = TRUE'), reference r, q the
+   * leads estimated besides r, G the clusters, mbar the argument
+   * 'mbar'. The estimands are the g_k: the mean effect k periods after
+   * adoption relative to period r, under the assumptions below.
+   *
+   * Assumptions:
+   *
+   * Parallel trends (the untreated outcomes of all cohorts move
+   * together), no anticipation before the leads, treatment that stays
+   * on, and, for the g_k to be clean event-time effects, effects that
+   * are the same across cohorts (else see 'stgdid()'). The variance is
+   * cluster-robust, valid with many clusters; with few the F on G - 1
+   * degrees of freedom is an approximation. The sensitivity bounds
+   * assume the relative-magnitude restriction holds with the given
+   * mbar; they say nothing outside it.
+   *
    * References:
    *
    * Sun, L. and Abraham, S. (2021). Estimating dynamic treatment
@@ -26098,6 +28290,10 @@ export interface Fns {
    * \bar M
    * \pm
    * 2^{26}
+   * y_{it}
+   * G_i = \infty
+   * k = t - G_i
+   * \gamma_k
    * ```
    */
   evtst(args?: Record<string, unknown> | string): Json;
@@ -26242,6 +28438,32 @@ export interface Fns {
    * the first period; for '"dcdh"', no switcher with a comparison;
    * 'reps' not a whole number from 0; 'level' outside 0 to 1.
    *
+   * *Notation.* Units i, periods t = 1, ..., T (the sorted distinct
+   * values of 'time'), G_i the first treated period of unit i (Inf for
+   * never), cohort g = {i : G_i = g}, D_it in {0, 1} the treatment for
+   * '"dcdh"'; the other symbols as in the displays above. The estimand
+   * of each cell is ATT(g, t) = E[Y_it(g) - Y_it(Inf) | G_i = g].
+   *
+   * *Algorithm.* '"csa"' without 'adj': means of changes, closed form.
+   * With 'adj': the outcome regression by least squares and the
+   * propensity by logistic regression, each by iteratively reweighted
+   * least squares (tolerance 1e-10, at most 50 steps); a cell whose fit
+   * fails is 'NaN' and left out of the aggregates. '"wool"': the
+   * two-way fixed-effects fit of 'didfe()' (its iterative projections,
+   * tolerance 1e-10, at most 10000 iterations) with one indicator per
+   * treated cohort-period cell. '"dcdh"': means of changes per period,
+   * closed form. The bootstrap redraws whole clusters (only clusters
+   * with a unit the estimate uses), a unit drawn twice entering twice,
+   * and recomputes everything, 'reps' times from one stream of the
+   * package's generator.
+   *
+   * *Assumptions.* Parallel trends (unconditional, or given X_i with
+   * 'adj') for the comparison chosen; no anticipation before g; for
+   * '"dcdh"' also that the effect does not depend on past treatment
+   * beyond the current one; with 'adj', overlap (propensities below 1).
+   * Clusters independent. The bootstrap intervals are pointwise and
+   * normal; with few clusters they are unreliable.
+   *
    * Value:
    *
    * An object of class 'stgdid', a list: 'att', the group-time effects
@@ -26320,6 +28542,13 @@ export interface Fns {
    * Y_{it} - Y_{i,t-1}
    * \hat\theta \pm z_{1 - \alpha/2}\, \mathrm{se}
    * 1 - \alpha
+   * t = 1, \dots, T
+   * G_i
+   * \infty
+   * g = \{i : G_i = g\}
+   * D_{it} \in \{0, 1\}
+   * \mathrm{ATT}(g, t) = E[Y_{it}(g) - Y_{it}(\infty) \mid G_i = g]
+   * 10^{-10}
    * ```
    */
   stgdid(args?: Record<string, unknown> | string): Json;
@@ -26388,6 +28617,19 @@ export interface Fns {
    * A placebo whose weights cannot be solved counts as below the
    * treated unit. The smallest p possible is 1 / (1 + J), so with few
    * comparison units the test cannot reject at the usual levels.
+   *
+   * *Notation.* The treated unit 1, comparison units j = 1, ..., J,
+   * periods t, T_0 before and T_1 after adoption; w the weights on the
+   * simplex.
+   *
+   * *Algorithm.* Wolfe's minimum-norm-point algorithm on the columns of
+   * the matched matrix (one per comparison unit), exact up to rounding;
+   * the placebos repeat it with each comparison unit as the treated one
+   * and the others as its pool.
+   *
+   * *Assumptions.* As stated above: the treated unit's untreated path
+   * is a convex combination of the comparison units' paths, no
+   * spillover to the comparison units, and no anticipation.
    *
    * Value:
    *
@@ -26566,6 +28808,19 @@ export interface Fns {
    * adoption period that is not a period of 'time' after the first;
    * weights that cannot be solved; 'reps' not a whole number from 2;
    * 'level' outside 0 to 1.
+   *
+   * *Notation.* As in the displays above: N_0, N_1, T_0, T_1, unit
+   * weights w, time weights l.
+   *
+   * *Algorithm.* Both weight problems are penalised least squares over
+   * a simplex with a free intercept, solved exactly by Wolfe's
+   * minimum-norm point as stated above. The placebo replicates use the
+   * package's generator from 'seed'.
+   *
+   * *Assumptions.* Arkhangelsky et al. (2021): a latent factor
+   * structure for the untreated outcomes, adoption at one period, no
+   * spillover; the standard errors are asymptotic, and the placebo one
+   * needs exchangeable units.
    *
    * Value:
    *
@@ -27005,6 +29260,19 @@ export interface Fns {
    * A 'clpre' list from 'clprep()' may be given as 'y': its elements
    * fill the arguments.
    *
+   * *Notation.* Respondents i, strata h, first-stage units (h, j),
+   * weights w_i, domains D; the other symbols as above.
+   *
+   * *Algorithm.* Closed form: the estimate, the influence values, their
+   * first-stage unit totals and the stratified variance in one pass per
+   * domain; no iteration.
+   *
+   * *Assumptions.* First-stage units sampled independently within
+   * strata (with replacement, or without with 'fpc'); the linearisation
+   * is a first-order (large-sample) approximation, and the t reference
+   * with first-stage units less strata degrees of freedom is a
+   * convention, poor with few first-stage units.
+   *
    * Value:
    *
    * An object of class 'svymx', a list: 'est', one row per domain
@@ -27176,6 +29444,22 @@ export interface Fns {
    * difference in differences to test the impact of blinding, and note
    * that serially correlated outcomes complicate its standard error.
    *
+   * *Notation.* Units in clusters g = 1, ..., G, periods t; b the
+   * two-way fixed-effects coefficient of 'didfe()', t its CR1 statistic
+   * for b_0, R = 'reps'.
+   *
+   * *Algorithm.* As above: the restricted fit, the cluster weights
+   * (enumerated or drawn from 'seed'), the refits and the bisection for
+   * the interval; for '"perm"' the enumerated or drawn reassignments;
+   * for '"power"' the simulated designs.
+   *
+   * *Assumptions.* '"wild"': clusters independent, errors possibly
+   * heteroskedastic and correlated within a cluster, the asymptotics in
+   * the number of clusters (refined by the bootstrap, not removed);
+   * '"perm"': adoption dates assigned at random across clusters (exact
+   * under that design); '"power"': the untreated data represent the
+   * outcomes the study will see.
+   *
    * Value:
    *
    * An object of class 'wcbx', a list: 'res', for '"wild"' one row
@@ -27213,6 +29497,7 @@ export interface Fns {
    * b_0
    * t^*_r
    * p = \frac{1}{R} \sum_r 1(|t^*_r| \ge |t|) \; (ties = count), \quad p = \frac{1}{R} \sum_r 1(|t^*_r| > |t|) \; (ties = strict).
+   * g = 1, \dots, G
    * ```
    */
   wcbx(args?: Record<string, unknown> | string): Json;
@@ -27252,6 +29537,16 @@ export interface Fns {
    * There is no +1 in numerator or denominator; equality is judged
    * within 10^{-12}.
    *
+   * *Notation.* Hypotheses j = 1, ..., K with statistics t_j, null
+   * draws t*_bj, b = 1, ..., B.
+   *
+   * *Algorithm.* One sort of the statistics and a running maximum per
+   * draw, O(B K) after the sort.
+   *
+   * *Assumptions.* The draws are from the joint null distribution of
+   * the statistics (subset pivotality), as permutations of a randomised
+   * design give it.
+   *
    * Value:
    *
    * A data frame, one row per hypothesis in the order of 'obs': 'stat',
@@ -27281,6 +29576,10 @@ export interface Fns {
    * ```latex
    * q_{bj} = \max_{r \ge j} |t^*_{b(r)}|, \quad \tilde p_{(j)} = \max_{l \le j} \frac{1}{B} \sum_b 1(q_{bl} \ge |t_{(l)}|).
    * 10^{-12}
+   * j = 1, \dots, K
+   * t_j
+   * t^*_{bj}
+   * b = 1, \dots, B
    * ```
    */
   wystep(args?: Record<string, unknown> | string): Json;
@@ -27790,6 +30089,27 @@ export interface Fns {
    * the rows of 'x'; a learner named twice or unknown; a learner that
    * fails on a fold.
    *
+   * *Notation.* Rows i = 1, ..., n with predictors x_i in R^p, outcome
+   * y_i and weight w_i; folds k(i) in {1, ..., K}; learners l; Z the n
+   * x L matrix of cross-fitted predictions ('oof').
+   *
+   * *Algorithm.* (1) Folds: a shuffle of the rows from 'seed', dealt
+   * round robin (or 'fold' as given). (2) Each learner is fitted on
+   * each fold's complement and predicts the fold; '"glm"' by
+   * iteratively reweighted least squares (tolerance 1e-10, at most 50
+   * steps), the elastic nets on their path with the penalty chosen by
+   * 'nfin' inner folds. (3) b~ by the active set method of Lawson and
+   * Hanson (1974, ch. 23) on the normal equations Z'WZ and Z'Wy; a
+   * learner whose column makes the system singular (its predictions a
+   * combination of the others' to 1e-12) gets weight 0. (4) The
+   * learners of positive weight are refitted on all rows and predict
+   * 'newx'.
+   *
+   * *Assumptions.* Rows independent and identically distributed, so
+   * that cross-validated risk estimates the risk on new rows; the
+   * oracle property of the super learner is asymptotic and relative to
+   * the learners listed. The meta-weights carry no standard error.
+   *
    * 'dmlx()' takes the same stack as a nuisance learner ('lrn =
    * "stack"').
    *
@@ -27841,6 +30161,18 @@ export interface Fns {
    * w_i / \sum_k w_k
    * R_\ell = \frac{\sum_i w_i \{y_i - \hat f_\ell^{(-k(i))}(x_i)\}^2} {\sum_i w_i}, \qquad \tilde\beta = \arg\min_{\beta \ge 0} \sum_i w_i \Big\{y_i - \sum_\ell \beta_\ell \hat f_\ell^{(-k(i))}(x_i)\Big\}^2,
    * \sqrt{w_i}
+   * i = 1, \dots, n
+   * x_i \in \mathbb{R}^p
+   * y_i
+   * w_i
+   * k(i) \in \{1, \dots, K\}
+   * \ell
+   * n \times L
+   * 10^{-10}
+   * \tilde\beta
+   * Z^\top W Z
+   * Z^\top W y
+   * 10^{-12}
    * ```
    */
   suplrn(args?: Record<string, unknown> | string): Json;
@@ -27971,6 +30303,18 @@ export interface Fns {
    * 4.2.2.1) ranks and groups rows on effects predicted in this way,
    * for rows left out of the fit.
    *
+   * *Notation.* Rows i = 1, ..., n with outcome y_i, treatment d_i in
+   * {0, 1}, covariates x_i and fold k(i); m(x) = E[y | x], e(x) = P(d =
+   * 1 | x), and the estimand tau(x) = E[Y(1) - Y(0) | X = x].
+   *
+   * *Algorithm.* (1) m and e out of fold by 'lrn' and 'lrnd'; (2) u_i
+   * with the clipped denominator; (3) 'lrnt' fitted to u (once on all
+   * rows, or per fold with 'oof').
+   *
+   * *Assumptions.* Unconfoundedness and overlap, as said above; the
+   * learners consistent for m and e; no standard error of tau or of
+   * 'ate' is given.
+   *
    * Value:
    *
    * An object of class 'ulcate', a list: 'tau', the effect at each row;
@@ -28005,6 +30349,15 @@ export interface Fns {
    * \hat\tau(x_i) = \hat\tau_{-k(i)}(x_i),
    * \hat\tau_{-k}
    * u_i
+   * i = 1, \dots, n
+   * y_i
+   * d_i \in \{0, 1\}
+   * x_i
+   * m(x) = E[y \mid x]
+   * e(x) = P(d = 1 \mid x)
+   * \tau(x) = E[Y(1) - Y(0) \mid X = x]
+   * \hat m
+   * \hat e
    * ```
    */
   ulcate(args?: Record<string, unknown> | string): Json;
@@ -28084,6 +30437,24 @@ export interface Fns {
    * permutations) and 'ppois'; 'n' (incidents), 'pairs' (pairs within
    * the largest distance) and 'nsim'.
    *
+   * Setting and notation:
+   *
+   * Incidents i = 1, ..., n at s_i and times t_i; pairs (i, i'), their
+   * distance d_ii' and time gap |t_i - t_i'|; bands k, l; O_kl, E_kl,
+   * S_k, T_l, P as above.
+   *
+   * Algorithm:
+   *
+   * Every pair within the largest distance band, O(n^2); the
+   * permutations shuffle the times among the locations ('nsim' times
+   * from 'seed') and recount; the Poisson tail by 'ppois'.
+   *
+   * Assumptions:
+   *
+   * Under the null the times are exchangeable among the locations
+   * (space and time independent); the Poisson tail is an approximation,
+   * the permutation p-value exact for that null.
+   *
    * References:
    *
    * Knox, E. G. (1964). The detection of space-time interactions.
@@ -28102,6 +30473,14 @@ export interface Fns {
    * S_k
    * T_l
    * O_{kl} / E_{kl}
+   * i = 1, \dots, n
+   * s_i
+   * t_i
+   * d_{ii'}
+   * |t_i - t_{i'}|
+   * O_{kl}
+   * E_{kl}
+   * O(n^2)
    * ```
    */
   knxnr(args?: Record<string, unknown> | string): Json;
@@ -28176,6 +30555,27 @@ export interface Fns {
    * 'level' (the lowest intensity in the region), 'area' and 'share'
    * (of the grid's area).
    *
+   * Setting and notation:
+   *
+   * Points p_j, j = 1, ..., n, with weights w_j; u an evaluation
+   * location; h_x, h_y the bandwidths; e(u) the share of the kernel at
+   * u inside the window; lambda(u) the estimated intensity (incidents
+   * per unit area).
+   *
+   * Algorithm:
+   *
+   * A direct sum over the points at every grid node or location (O(n nx
+   * ny)); e(.) in closed form from the normal distribution function on
+   * the rectangle; the regions by sorting the cells by intensity and
+   * accumulating their mass.
+   *
+   * Assumptions:
+   *
+   * None for the surface as a smoother. Read as the intensity of a
+   * point process it assumes a smooth intensity at the scale of the
+   * bandwidth and, with the edge corrections, a process observed only
+   * in 'win'.
+   *
    * References:
    *
    * Diggle, P. J. (1985). A kernel method for smoothing point process
@@ -28197,6 +30597,13 @@ export interface Fns {
    * \phi_h
    * p_j
    * w_j
+   * p_j \in \mathbb{R}^2
+   * j = 1, \dots, n
+   * h_x
+   * h_y
+   * \hat\lambda(u)
+   * O(n\, n_x n_y)
+   * e(\cdot)
    * ```
    */
   kdsurf(args?: Record<string, unknown> | string): Json;
@@ -28378,6 +30785,24 @@ export interface Fns {
    * matrix of cells by periods; 'cell', each incident's cell (a row of
    * 'cells'); and 'k'. Printing shows the table of periods.
    *
+   * Setting and notation:
+   *
+   * Incidents at (x, y) with period t = 1, ..., T; cells of side 'cell'
+   * from the origin; m the cells with any incident in any period, c_st
+   * the count of cell s in period t, k as above, H_t the hot cells.
+   *
+   * Algorithm:
+   *
+   * Each incident to its cell, floor((x - x0) / cell) and likewise for
+   * y; counts by cell and period; in each period a sort of the counts
+   * gives H_t (with the tie rule above), 'nhalf' and the shares; the
+   * runs by one pass over the periods of each cell. No iteration.
+   *
+   * Assumptions:
+   *
+   * None for the counts; reading persistence as a property of places
+   * assumes recording practices that do not change between periods.
+   *
    * References:
    *
    * Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004).
@@ -28394,6 +30819,9 @@ export interface Fns {
    * ```latex
    * H_t
    * k = \lceil \mathrm{top} \cdot m \rceil, \quad \mathrm{jacc}_t = \frac{|H_t \cap H_{t-1}|}{|H_t \cup H_{t-1}|},
+   * t = 1, \dots, T
+   * c_{st}
+   * \lfloor (x - x_0) / \mathrm{cell} \rfloor
    * ```
    */
   hsper(args?: Record<string, unknown> | string): Json;
@@ -28576,6 +31004,28 @@ export interface Fns {
    * (nsim + 1), 'NaN' without permutations); 'memb', each incident's
    * cluster or 'NA'; 'n' and 'nsim'.
    *
+   * Setting and notation:
+   *
+   * Incidents i = 1, ..., n at s_i and times t_i; a cylinder Z (a
+   * circle of radius 'r' about an incident location, a window of length
+   * 'tw' from an incident time); c, n_C, n_W, e and LLR as above; 'rr'
+   * is (c / e) / ((n - c) / (n - e)).
+   *
+   * Algorithm:
+   *
+   * Every cylinder enumerated (the cost above); the clusters chosen
+   * greedily by ratio under the non-overlap rule; 'nsim' permutations
+   * of the times among the locations, each rescanned for its largest
+   * ratio.
+   *
+   * Assumptions:
+   *
+   * Under the null, place and time are independent (the space-time
+   * interaction is what is tested); the circles and windows are the
+   * only shapes searched; the test conditions on the observed margins,
+   * so a change of the population at risk in both space and time can
+   * mimic a cluster.
+   *
    * References:
    *
    * Kulldorff, M. (1997). A spatial scan statistic. _Communications in
@@ -28594,6 +31044,9 @@ export interface Fns {
    * n_W
    * e = n_C n_W / n
    * \mathrm{LLR} = c \log\frac{c}{e} + (n - c) \log\frac{n - c}{n - e} \quad (c > e), \qquad 0 \text{ otherwise}
+   * i = 1, \dots, n
+   * s_i
+   * t_i
    * ```
    */
   kscan(args?: Record<string, unknown> | string): Json;
@@ -29730,6 +32183,20 @@ export interface Fns {
    * 'rhat'). With 'fit = "bayes"' 'thr' has the columns 'group', 'thr',
    * 'se', 'lo', 'hi', 'diff', 'dse', 'dlo' and 'dhi', and 'lrt' is
    * 'NULL'.
+   *
+   * Notation, algorithm and assumptions:
+   *
+   * Groups g (the reference 0), areas, and officer groups; S_g searches
+   * and H_g hits as above. The outcome test is closed form (two-sample
+   * normal statistic of proportions, asymptotic); the
+   * maximum-likelihood threshold fit is a numerical maximisation with
+   * at most 'maxit' steps, reported with 'conv'; the Bayesian fit is
+   * the sampler described above. The outcome test assumes that officers
+   * search when the chance of a hit passes one threshold and suffers
+   * from infra-marginality (a group's mean hit rate can differ without
+   * any difference in thresholds); the threshold test assumes its
+   * signal distributions are correct, so its answer is model-based;
+   * both treat searches as independent.
    *
    * References:
    *
@@ -34696,6 +37163,29 @@ export interface Fns {
    * 'source', the numeric 'g_per_kwh' (gCO2e/kWh) and the integer
    * 'year'.
    *
+   * Setting and notation:
+   *
+   * I_l ('g_per_kwh') is the carbon intensity of the electricity of
+   * location l: grams of CO2-equivalent per kWh, a yearly average over
+   * the grid's generation, lifecycle basis (generation plus upstream).
+   * No formula is applied: the value is the published figure, or the
+   * number given.
+   *
+   * Algorithm:
+   *
+   * A number is returned as given ('location' '"user"'). Text is
+   * matched case-insensitively against the codes, the alpha-3 codes and
+   * the names of the compiled table; an unknown sub-national code
+   * ('"CA-XX"') takes the row of its country part and adds a 'note';
+   * anything else is an error. 'NULL' runs 'dtctloc()' first.
+   *
+   * Assumptions:
+   *
+   * A yearly grid average stands for the electricity actually drawn at
+   * the time of the computation: hour-to-hour (marginal) intensities
+   * can differ from it by a large factor, and the year of the figure
+   * may not be the year of the computation.
+   *
    * Provenance of the table:
    *
    * The country rows are Ember's yearly electricity data as published
@@ -34737,6 +37227,13 @@ export interface Fns {
    * See Also:
    *
    * 'co2fp', 'dtctloc'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * I_\ell
+   * \ell
+   * ```
    */
   co2int(args?: Record<string, unknown> | string): Json;
   /**
@@ -34786,6 +37283,29 @@ export interface Fns {
    * 'source', the numeric 'g_per_kwh' (gCO2e/kWh) and the integer
    * 'year'.
    *
+   * Setting and notation:
+   *
+   * I_l ('g_per_kwh') is the carbon intensity of the electricity of
+   * location l: grams of CO2-equivalent per kWh, a yearly average over
+   * the grid's generation, lifecycle basis (generation plus upstream).
+   * No formula is applied: the value is the published figure, or the
+   * number given.
+   *
+   * Algorithm:
+   *
+   * A number is returned as given ('location' '"user"'). Text is
+   * matched case-insensitively against the codes, the alpha-3 codes and
+   * the names of the compiled table; an unknown sub-national code
+   * ('"CA-XX"') takes the row of its country part and adds a 'note';
+   * anything else is an error. 'NULL' runs 'dtctloc()' first.
+   *
+   * Assumptions:
+   *
+   * A yearly grid average stands for the electricity actually drawn at
+   * the time of the computation: hour-to-hour (marginal) intensities
+   * can differ from it by a large factor, and the year of the figure
+   * may not be the year of the computation.
+   *
    * Provenance of the table:
    *
    * The country rows are Ember's yearly electricity data as published
@@ -34827,6 +37347,13 @@ export interface Fns {
    * See Also:
    *
    * 'co2fp', 'dtctloc'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * I_\ell
+   * \ell
+   * ```
    */
   co2inttab(args?: Record<string, unknown> | string): Json;
   /**
@@ -34975,6 +37502,15 @@ export interface Fns {
    * A list of class 'fpeqv' with 'carkm' (numeric, kilometres),
    * 'treemon' (numeric) and 'sources' (named character vector, 'car'
    * and 'tree', naming each factor's source).
+   *
+   * Setting and notation:
+   *
+   * g the grams of CO2-equivalent; the two factors 175 gCO2/km and 917
+   * gCO2 per tree-month are fixed constants.
+   *
+   * Algorithm:
+   *
+   * Two divisions (a closed form).
    *
    * References:
    *
@@ -36450,6 +38986,23 @@ export interface Fns {
    * 'local', otherwise the empirical null's 'delta', 'sigma' and 'p0'.
    * Printing gives the number flagged and the table.
    *
+   * Setting and notation:
+   *
+   * Stops i = 1, ..., n with outcome y_i in {0, 1}, officer k,
+   * circumstances x_i ('x'); for officer k, e(x) the fitted probability
+   * that a stop is k's, w_i, r_k, b_k, ess_k, z_k, p_k, q_k as above.
+   * The estimand is the gap between the officer's rate and the rate of
+   * the other officers in the officer's mix of circumstances (an effect
+   * on the treated, the officer as the treatment).
+   *
+   * Assumptions:
+   *
+   * No circumstance that differs between officers and affects the
+   * outcome is left out of 'x' (the unconfoundedness of the benchmark),
+   * overlap of circumstances, a correctly specified propensity model
+   * (or outcome model, with 'dr'), independent stops; the z statistic
+   * is large-sample, and its variance treats the weights as fixed.
+   *
    * References:
    *
    * Ridgeway, G. and MacDonald, J. M. (2009). Doubly robust internal
@@ -36484,6 +39037,16 @@ export interface Fns {
    * p_k = 2\{1 - \Phi(|z_k|)\}
    * p_{(1)} \le \dots \le p_{(m)}
    * q_{(i)} = \min_{j \ge i} \min(1, m\, p_{(j)} / j)
+   * i = 1, \dots, n
+   * y_i \in \{0, 1\}
+   * x_i
+   * \hat e(x)
+   * w_i
+   * b_k
+   * n^*_k
+   * z_k
+   * p_k
+   * q_k
    * ```
    */
   ibench(args?: Record<string, unknown> | string): Json;
@@ -36645,6 +39208,27 @@ export interface Fns {
    * 21.3.3) review diagnosticity ratios, ROC curves and partial areas
    * for lineups.
    *
+   * Setting and notation:
+   *
+   * Witnesses i with tp_i, pick and confidence; per procedure, N_TP,
+   * N_TA, cuts c (the distinct confidences, highest first), S_TP(c),
+   * S_TA(c), the ROC points (f_r, h_r), F the false alarm limit, p the
+   * prior of 'prev'.
+   *
+   * Algorithm:
+   *
+   * Cumulative counts over the sorted confidences (closed forms); the
+   * partial area by the trapezoid rule, the last segment interpolated
+   * as said; with 'nboot', resamples of the target-present and
+   * target-absent witnesses within each procedure from 'seed', the
+   * standard error the standard deviation of the replicate areas.
+   *
+   * Assumptions:
+   *
+   * Independent witnesses; the bootstrap is a large-sample
+   * approximation; 'cac' and the predictive values assume the stated
+   * base rates.
+   *
    * References:
    *
    * Mickes, L., Flowe, H. D. and Wixted, J. T. (2012). Receiver
@@ -36696,6 +39280,8 @@ export interface Fns {
    * 1 / (1 + O \cdot \mathrm{LR}^-)
    * O = p / (1 - p)
    * \mathrm{LR}^- = (1 - \mathrm{hr}) / (1 - \mathrm{far})
+   * tp_i
+   * (f_r, h_r)
    * ```
    */
   lnroc(args?: Record<string, unknown> | string): Json;
@@ -36782,6 +39368,23 @@ export interface Fns {
    * witnesses who chose a member), 'psusp', 'pbin', 'fsize', 'esize',
    * 'esizeb', 'etr', 'etrlo', 'etrhi'); and 'susp'.
    *
+   * Setting and notation:
+   *
+   * Mock witnesses n, of whom m chose a member; k members, o_i the
+   * choices of member i, o_s those of the suspect, ka the members
+   * chosen at least once, ea = m / ka, p_i = o_i / m, I = 1 - sum_i
+   * p_i^2.
+   *
+   * Algorithm:
+   *
+   * Counts and the closed forms above; the binomial tail by 'pbinom'.
+   *
+   * Assumptions:
+   *
+   * Independent mock witnesses who know only the description; the
+   * binomial test and the interval of E' are large-sample or assume
+   * equal chances 1 / k under fairness.
+   *
    * References:
    *
    * Malpass, R. S. (1981). Effective size and defendant bias in
@@ -36819,6 +39422,10 @@ export interface Fns {
    * p_i = o_i / m
    * E' = \frac{1}{1 - I} = \frac{1}{\sum_i p_i^2}, \quad \widehat{\mathrm{Var}}(I) = \frac{4}{m}\Big[\sum_i p_i^3 - \Big(\sum_i p_i^2\Big)^2\Big],
    * I \pm z \sqrt{\mathrm{Var}(I)}
+   * o_i
+   * k_a
+   * e_a = m / k_a
+   * I = 1 - \sum_i p_i^2
    * ```
    */
   lnsize(args?: Record<string, unknown> | string): Json;
@@ -37001,6 +39608,16 @@ export interface Fns {
    * Errors: 'a', 'b' or 'c' not two finite numbers from 0; a count of 0
    * in the control.
    *
+   * *Notation.* Counts a0, a1 (treated), b0, b1 (buffer) and c0, c1
+   * (control) before and after; ea = a0 c1 / c0.
+   *
+   * *Algorithm.* Closed form.
+   *
+   * *Assumptions.* The control's change is what the treated area and
+   * buffer would have seen without the intervention, and neither is
+   * reached by the other's effects except as measured; no sampling
+   * variation is modelled.
+   *
    * Value:
    *
    * A named numeric vector: 'sm', 'bdm', 'wdq', 'ge', 'ne', 'ea', 'eb'
@@ -37025,6 +39642,9 @@ export interface Fns {
    * -\mathrm{sm}
    * \mathrm{ea} = a_0 c_1 / c_0
    * \mathrm{eb} = b_0 c_1 / c_0
+   * a_0, a_1
+   * b_0, b_1
+   * c_0, c_1
    * ```
    */
   wdqx(args?: Record<string, unknown> | string): Json;
@@ -37947,6 +40567,20 @@ export interface Fns {
    * of the bin), 'gamma' (the semivariance) and 'np' (the number of
    * pairs).
    *
+   * Setting and notation:
+   *
+   * Points s_i in R^2, i = 1, ..., n, with values v_i; h a bin centre,
+   * N(h) its pairs, gamma(h) the semivariance.
+   *
+   * Algorithm:
+   *
+   * Every pair once, O(n^2); the bins of width 'cutoff / nbins'.
+   *
+   * Assumptions:
+   *
+   * Intrinsic stationarity and isotropy: E(v_i - v_j) = 0 and Var(v_i -
+   * v_j) = 2 gamma(h_ij) depending on the distance alone.
+   *
    * References:
    *
    * Matheron, G. (1963). Principles of geostatistics. _Economic
@@ -37963,6 +40597,13 @@ export interface Fns {
    *
    * ```latex
    * \hat\gamma(h) = \frac{1}{2 |N(h)|} \sum_{(i,j) \in N(h)} (v_i - v_j)^2.
+   * s_i \in \mathbb{R}^2
+   * i = 1, \dots, n
+   * v_i
+   * \hat\gamma(h)
+   * O(n^2)
+   * E(v_i - v_j) = 0
+   * \mathrm{Var}(v_i - v_j) = 2\gamma(h_{ij})
    * ```
    */
   vgemp(args?: Record<string, unknown> | string): Json;
@@ -38022,6 +40663,18 @@ export interface Fns {
    * 'loglik' (the log-likelihood less n / 2 log(2 pi)), 'conv' ('TRUE'
    * when the simplex converged) and 'nfn' (the evaluations).
    *
+   * Setting and notation:
+   *
+   * As in 'vgemp()'; c_0, c_1, a the nugget, partial sill and range, mu
+   * the constant mean (profiled by generalised least squares), l the
+   * Gaussian log-likelihood.
+   *
+   * Assumptions:
+   *
+   * A Gaussian, second-order stationary, isotropic process with the
+   * chosen covariance family; the likelihood can have several local
+   * maxima, and the simplex returns the one it reaches.
+   *
    * References:
    *
    * Mardia, K. V. and Marshall, R. J. (1984). Maximum likelihood
@@ -38045,6 +40698,8 @@ export interface Fns {
    * s(h) = \tfrac{3}{2}\tfrac{h}{a} - \tfrac{1}{2}\big(\tfrac{h}{a}\big)^3 \ (h < a),\ 1\ (h \ge a); \quad s(h) = 1 - e^{-h/a}; \quad s(h) = 1 - e^{-(h/a)^2}
    * c_0 + c_1 - \gamma(h)
    * \sqrt{3}\,a
+   * \mu
+   * \ell
    * ```
    */
   vgfit(args?: Record<string, unknown> | string): Json;
@@ -38104,6 +40759,23 @@ export interface Fns {
    * A data frame with one row per prediction location: 'pred' and 'var'
    * (the kriging variance, at least 0).
    *
+   * Setting and notation:
+   *
+   * Values Z(s_i) at points s_i, a prediction location s_0, gamma the
+   * variogram, l_i the weights, m the Lagrange multiplier, sigma2(s0)
+   * the kriging variance.
+   *
+   * Algorithm:
+   *
+   * One (n + 1) by (n + 1) kriging system factorised once and solved
+   * for every location (O(n^3 + n^2 n0)); the default variogram by
+   * weighted least squares on the 15-bin semivariogram.
+   *
+   * Assumptions:
+   *
+   * Intrinsic stationarity with an unknown constant mean, and a known
+   * variogram (its estimation error is not in the variance).
+   *
    * References:
    *
    * Cressie, N. (1985). Fitting variogram models by weighted least
@@ -38126,6 +40798,12 @@ export interface Fns {
    * \hat Z(s_0) = \sum_i \lambda_i Z(s_i)
    * \sum_j \lambda_j \gamma(s_i - s_j) + m = \gamma(s_i - s_0), \quad \sum_j \lambda_j = 1,
    * \sigma^2(s_0) = \sum_i \lambda_i \gamma(s_i - s_0) + m
+   * Z(s_i)
+   * s_i
+   * \gamma
+   * \lambda_i
+   * \sigma^2(s_0)
+   * O(n^3 + n^2 n_0)
    * ```
    */
   okrge(args?: Record<string, unknown> | string): Json;
@@ -38234,6 +40912,19 @@ export interface Fns {
    * A data frame with one row per block: 'est' (the kriged mean) and
    * 'se' (its kriging standard error).
    *
+   * Algorithm:
+   *
+   * The covariance matrix of the points and the ordinary kriging system
+   * factorised once; for each block its point-to-block and
+   * block-to-block averages over the M points (O(n M + M^2)), then the
+   * predictor and variance. No iteration.
+   *
+   * Assumptions:
+   *
+   * A second-order stationary, isotropic process with the given
+   * exponential covariance (known, not estimated) and an unknown
+   * constant mean; the block mean is that of the discretised block.
+   *
    * References:
    *
    * Schabenberger, O. and Gotway, C. A. (2005). _Statistical Methods
@@ -38281,6 +40972,7 @@ export interface Fns {
    * (n + 1) \times (n + 1)
    * O(n^3 + n N + \sum_b M_b^2)
    * 4 \times 4
+   * O(n M + M^2)
    * ```
    */
   bkrig(args?: Record<string, unknown> | string): Json;
@@ -38348,6 +41040,21 @@ export interface Fns {
    * A list of class 'krigcv': 'mspe', 'rmspe', 'mae' and 'resid' (the
    * leave-one-out residuals).
    *
+   * Setting and notation:
+   *
+   * As in 'bkrig()'; Z_-i(s_i) the ordinary kriging prediction of v_i
+   * from the other n - 1 values, r_i = v_i - Z_-i(s_i); mspe = mean
+   * r_i^2, rmspe = sqrt(mspe), mae = mean |r_i|.
+   *
+   * Algorithm:
+   *
+   * n ordinary kriging fits, each leaving one point out.
+   *
+   * Assumptions:
+   *
+   * Those of 'bkrig()'; the criterion compares covariance parameters on
+   * the same data.
+   *
    * References:
    *
    * Schabenberger, O. and Gotway, C. A. (2005). _Statistical Methods
@@ -38373,6 +41080,12 @@ export interface Fns {
    * s_i
    * r_i = Z(s_i) - \sum_{j \ne i} \lambda^{(-i)}_j Z(s_j), \quad \mathrm{mspe} = \frac{1}{n}\sum_i r_i^2, \quad \mathrm{rmspe} = \sqrt{\mathrm{mspe}}, \quad \mathrm{mae} = \frac{1}{n}\sum_i |r_i|.
    * O(n^4)
+   * \hat Z_{-i}(s_i)
+   * v_i
+   * r_i = v_i - \hat Z_{-i}(s_i)
+   * \mathrm{mspe} = n^{-1} \sum r_i^2
+   * \mathrm{rmspe} = \sqrt{\mathrm{mspe}}
+   * \mathrm{mae} = n^{-1} \sum |r_i|
    * ```
    */
   krigcv(args?: Record<string, unknown> | string): Json;
@@ -38440,6 +41153,15 @@ export interface Fns {
    * A list of class 'trsurf': 'coef' and 'se' (named by monomial),
    * 'r2', 'order' and 'n'. 'summary()' gives the table of coefficients.
    *
+   * Setting and notation:
+   *
+   * As above: s_i = (x_i, y_i), F, p, beta, sigma^2.
+   *
+   * Algorithm:
+   *
+   * Least squares in closed form (normal equations, refused when F is
+   * of lower rank).
+   *
    * References:
    *
    * Schabenberger, O. and Gotway, C. A. (2005). _Statistical Methods
@@ -38464,6 +41186,8 @@ export interface Fns {
    * \hat\beta = (F^\top F)^{-1} F^\top v, \quad \hat\sigma^2 = \frac{\lVert v - F\hat\beta \rVert^2}{\max(n - p, 1)}, \quad \mathrm{se}_j = \sqrt{\hat\sigma^2 [(F^\top F)^{-1}]_{jj}},
    * R^2 = 1 - \frac{\lVert v - F\hat\beta \rVert^2}{\sum_i (v_i - \bar v)^2}
    * n = p
+   * \beta
+   * \sigma^2
    * ```
    */
   trsurf(args?: Record<string, unknown> | string): Json;
@@ -38549,6 +41273,17 @@ export interface Fns {
    * A list of class 'sglmx': 'coef', 'se', 'sigma2', 'phi', 'tau2' (the
    * nugget, 0) and 'n'. 'summary()' gives the table of coefficients.
    *
+   * Setting and notation:
+   *
+   * Points i = 1, ..., n with outcome v_i, design rows z_i (Z, rank p),
+   * distances h_ij; beta, sigma2, phi as above.
+   *
+   * Assumptions:
+   *
+   * A Gaussian process with exponential covariance and no nugget,
+   * isotropic and stationary; the standard errors treat phi as known
+   * and are large-sample.
+   *
    * References:
    *
    * Schabenberger, O. and Gotway, C. A. (2005). _Statistical Methods
@@ -38583,6 +41318,9 @@ export interface Fns {
    * \hat\sigma^2 = \frac{Q(\hat\phi)}{n - p}, \qquad \mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2\,[(Z^\top R_{\hat\phi}^{-1} Z)^{-1}]_{jj}},
    * \beta
    * \hat\sigma^2
+   * i = 1, \dots, n
+   * v_i
+   * z_i
    * ```
    */
   sglmx(args?: Record<string, unknown> | string): Json;
@@ -38671,6 +41409,17 @@ export interface Fns {
    * A list of class 'smixm': 'coef', 'se', 'sigma2', 'tau2', 'phi',
    * 'conv' and 'n'. 'summary()' gives the table of coefficients.
    *
+   * Setting and notation:
+   *
+   * As in 'sglmx()', with the nugget ratio nu, tau2 = nu sigma2 and
+   * theta = (phi, nu).
+   *
+   * Assumptions:
+   *
+   * A Gaussian process with exponential covariance plus independent
+   * measurement error, isotropic and stationary; REML treats theta as
+   * known in the standard errors.
+   *
    * References:
    *
    * Patterson, H. D. and Thompson, R. (1971). Recovery of inter-block
@@ -38715,6 +41464,7 @@ export interface Fns {
    * O(n^3)
    * \hat\theta
    * \mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2 [(Z^\top V_{\hat\theta}^{-1} Z)^{-1}]_{jj}},
+   * \nu
    * ```
    */
   smixm(args?: Record<string, unknown> | string): Json;
@@ -38857,6 +41607,21 @@ export interface Fns {
    * (integer, 8) and 'points' (a numeric n x 2 matrix with columns
    * 'lon' and 'lat', in degrees).
    *
+   * Setting and notation:
+   *
+   * (x, y) planar coordinates in metres (EPSG:3857), R the sphere's
+   * radius, lon, lat longitude and latitude in degrees.
+   *
+   * Algorithm:
+   *
+   * The closed forms above, point by point; the mean of each
+   * coordinate.
+   *
+   * Assumptions:
+   *
+   * Coordinates in EPSG:4326 or the spherical Web Mercator of
+   * EPSG:3857.
+   *
    * See Also:
    *
    * Other geostatistics: 'bkrig()', 'crsof()', 'krigcv()', 'okrge()',
@@ -38870,6 +41635,8 @@ export interface Fns {
    * \lambda = \frac{180}{\pi}\,\frac{x}{R}, \qquad \varphi = \frac{180}{\pi}\left(2\arctan e^{y/R} - \frac{\pi}{2} \right)
    * (\bar\lambda, \bar\varphi)
    * n \times 2
+   * \lambda
+   * \varphi
    * ```
    */
   lfspec(args?: Record<string, unknown> | string): Json;
@@ -38926,6 +41693,22 @@ export interface Fns {
    * An integer vector of row numbers, with the attribute 'prob', the
    * probability of each point at the first draw.
    *
+   * Setting and notation:
+   *
+   * Points i = 1, ..., n, distances d_ij, b, w_i, p_i and the units
+   * left U_r as above.
+   *
+   * Algorithm:
+   *
+   * The n by n distances (O(n^2)), the weights, then 'size' sequential
+   * draws, each from one uniform of the package's generator.
+   *
+   * Assumptions:
+   *
+   * None for the draw; the weights are a heuristic for density, with
+   * the median distance as a fixed bandwidth, and the sample is not a
+   * design with known inclusion probabilities (see above).
+   *
    * See Also:
    *
    * Other geostatistics: 'bkrig()', 'crsof()', 'krigcv()', 'lfspec()',
@@ -38942,6 +41725,9 @@ export interface Fns {
    * p_i / \sum_{k \in U_r} p_k
    * U_r
    * O(n^2)
+   * i = 1, \dots, n
+   * w_i
+   * p_i
    * ```
    */
   spsamp(args?: Record<string, unknown> | string): Json;
@@ -39138,6 +41924,25 @@ export interface Fns {
    * unsolved, and 'prob'); 'dev', the model's deviance; and 'nmo', the
    * number of behaviours.
    *
+   * Setting and notation:
+   *
+   * Crimes i = 1, ..., n at places p_i, times t_i, behaviour sets M_i;
+   * pairs (i, j), i < j, with d_ij, dt_ij, J_ij; linked pairs (same
+   * series) n_1, unlinked n_0, among the pairs of solved crimes.
+   *
+   * Algorithm:
+   *
+   * The three measures for all n (n - 1) / 2 pairs; the logistic fit of
+   * 'lgtreg()' on the solved pairs; midranks for the AUCs; the fitted
+   * model applied to every pair.
+   *
+   * Assumptions:
+   *
+   * The logistic model with the three measures; independence of the
+   * pairs is assumed by the standard errors and fails (see above). The
+   * probabilities assume the unsolved crimes come from the same mix of
+   * series as the solved ones.
+   *
    * References:
    *
    * Bennell, C. and Canter, D. V. (2002). Linking commercial burglaries
@@ -39161,6 +41966,11 @@ export interface Fns {
    * n_0
    * R_1
    * -\Delta
+   * i = 1, \dots, n
+   * t_i
+   * d_{ij}
+   * \Delta_{ij}
+   * J_{ij}
    * ```
    */
   lnkpr(args?: Record<string, unknown> | string): Json;
@@ -39230,6 +42040,48 @@ export interface Fns {
    * (large standard errors). 'pfail' is the mean of 'delta' over the
    * people, the estimated share who would ever fail.
    *
+   * *Notation.* People i = 1, ..., n with follow-up t_i > 0 and failure
+   * indicator d_i in {0, 1} ('event'); x_i the row of 'x' with an
+   * intercept first, the same p + 1 columns in both parts; gamma the
+   * '"fail"' and beta the '"time"' coefficients, eta_i = x_i' beta. The
+   * parameter vector is theta = (gamma, beta, log k) (Weibull), (gamma,
+   * beta) (exponential, k = 1) or (gamma, beta, log sigma) (lognormal).
+   * The Weibull densities are log f_i(t) = log k - k eta_i + (k - 1)
+   * log t - (t / lambda_i)^k, so 'R''s 'dweibull(t, shape = k, scale =
+   * lambda_i)'; the lognormal is 'dlnorm(t, eta_i, sigma)'.
+   *
+   * *Algorithm.* theta_hat maximises l above by BFGS on the inverse
+   * Hessian with the analytic gradient and a backtracking (Armijo,
+   * constant 1e-4, halving, at most 60 halvings) line search, from
+   * gamma_0 = logit(min(0.95, dbar + 0.05)) with \bar d the share
+   * failing, beta_0 the mean log time of the failures, the slopes 0,
+   * and \log k = 0 (Weibull) or log sigma the log standard deviation
+   * (divisor the number of failures, at least 0.01) of the failures'
+   * log times (lognormal). It stops when the largest gradient element
+   * is at most 1e-8 (1 + |l|), when no step lowers -l even down the
+   * gradient, or when three accepted steps in a row lower it by no more
+   * than its rounding (all three count as converged, 'conv = 1'), or
+   * after 'maxit' steps ('conv = 0', the last point returned).
+   *
+   * *Standard errors and intervals.* Var_hat(theta_hat) = H^-1, H the
+   * Hessian of -l at theta_hat by central differences of the analytic
+   * gradient (step 1e-5 max(1, |theta_k|)), symmetrised; when it is not
+   * positive definite every 'se' is 'NA'. Each row has the Wald
+   * interval theta_k +/- z_(1 - alpha/2) se_k on the scale shown (the
+   * shape on the log scale), z = theta_k / se_k and the two-sided
+   * normal p = 2 Phi(-|z|), all asymptotic. 'aic' = -2 l + 2 m with m
+   * the number of parameters; 'pfail' = mean of delta_i_hat.
+   *
+   * *Assumptions.* Censoring independent of the failure time given x_i;
+   * the logistic and the chosen time distribution correct; the same
+   * covariates in both parts. The share who never fail is identified
+   * only by the plateau of the follow-up; with short follow-up the
+   * model is weakly identified, and the Wald intervals (especially for
+   * gamma) can be far from their nominal coverage. Times must be
+   * positive, 'event' must contain both failures and censored times,
+   * and the model is refused when the likelihood is not finite at the
+   * start.
+   *
    * Value:
    *
    * An object of class 'spcure', a list: 'coef', one row per parameter
@@ -39261,6 +42113,35 @@ export interface Fns {
    * \sigma
    * f_i = -S_i'
    * \ell = \sum_{i:\,\mathrm{failed}} \log\left(\delta_i f_i(t_i) \right) + \sum_{i:\,\mathrm{censored}} \log\left(1 - \delta_i + \delta_i S_i(t_i)\right),
+   * i = 1, \dots, n
+   * t_i > 0
+   * d_i \in \{0, 1\}
+   * x_i
+   * \gamma
+   * \beta
+   * \eta_i = x_i^\top \beta
+   * \theta = (\gamma, \beta, \log k)
+   * (\gamma, \beta)
+   * (\gamma, \beta, \log\sigma)
+   * \log f_i(t) = \log k - k\eta_i + (k - 1)\log t - (t / \lambda_i)^k
+   * \hat\theta
+   * \ell
+   * 10^{-4}
+   * \gamma_0 = \operatorname{logit}(\min(0.95, \bar d + 0.05))
+   * \bar d
+   * \beta_0
+   * \log k = 0
+   * \log\sigma
+   * 10^{-2}
+   * 10^{-8} (1 + |\ell|)
+   * -\ell
+   * \widehat{\mathrm{Var}}(\hat \theta) = H^{-1}
+   * 10^{-5} \max(1, |\hat\theta_k|)
+   * \hat\theta_k \pm z_{1-\alpha/2}\, \mathrm{se}_k
+   * z = \hat\theta_k / \mathrm{se}_k
+   * p = 2\Phi(-|z|)
+   * = -2\ell + 2 m
+   * = n^{-1} \sum_i \hat\delta_i
    * ```
    */
   spcure(args?: Record<string, unknown> | string): Json;
@@ -39448,6 +42329,25 @@ export interface Fns {
    * positive; a 'top' not above 0 and at most 1; a 'ties' not one of
    * the three.
    *
+   * Setting and notation:
+   *
+   * Cells i = 1, ..., n with predicted score, area a_i, crimes o_i in
+   * the evaluation period (and oprev_i before); H, a, A, n, N, nmax as
+   * above, for each share 'top'.
+   *
+   * Algorithm:
+   *
+   * Sort the cells by decreasing score; take them in turn until their
+   * area first reaches 'top' times A (ties at the cut by 'ties'); the
+   * same with the cells sorted by decreasing observed density for nmax;
+   * then the closed forms. O(n log n).
+   *
+   * Assumptions:
+   *
+   * None for the indices, which describe the two periods. Comparing
+   * maps assumes the same cells and the same 'top'; the counts are
+   * recorded crimes, with their recording biases.
+   *
    * References:
    *
    * Chainey, S., Tompson, L. and Uhlig, S. (2008). The utility of
@@ -39479,6 +42379,11 @@ export interface Fns {
    * \mathrm{PAI} = \frac{n / N}{a / A}, \quad \mathrm{PEI} = \frac{n}{n_{\max}}, \quad \mathrm{RRI} = \frac{n / n_{\mathrm{prev}}}{N / N_{\mathrm{prev}}},
    * n_{\max}
    * o_i / a_i
+   * i = 1, \dots, n
+   * a_i
+   * o_i
+   * o^{\mathrm{prev}}_i
+   * O(n \log n)
    * ```
    */
   hsacc(args?: Record<string, unknown> | string): Json;
@@ -39629,6 +42534,21 @@ export interface Fns {
    *
    * A data frame: 'estimate', 'lower', 'upper', 'se'.
    *
+   * Setting and notation:
+   *
+   * e an estimate, s, c, m its standard error, coefficient of variation
+   * (per cent) or margin of error, z_moe the normal quantile of
+   * 'moelev', z that of 'conflvl'.
+   *
+   * Algorithm:
+   *
+   * A closed form, element by element.
+   *
+   * Assumptions:
+   *
+   * A normal sampling distribution on the estimate's scale (the limits
+   * are symmetric); a margin of error given at the stated level.
+   *
    * See Also:
    *
    * 'qltyrcd', 'indgap'.
@@ -39640,6 +42560,7 @@ export interface Fns {
    * e \pm z s
    * s = e c / 100
    * s = m / z_{moe}
+   * z_{moe}
    * ```
    */
   limfrom(args?: Record<string, unknown> | string): Json;
@@ -39726,6 +42647,23 @@ export interface Fns {
    * 'ratiolo', 'ratioup', 'difference', 'diflo', 'difup', 'usewithcau'
    * and 'poogrp'; attributes 'reference' and 'conflvl'.
    *
+   * Setting and notation:
+   *
+   * Groups g and the reference r with published estimates g, r, limits
+   * (l, u), the implied standard errors s (estimate scale) and sigma
+   * (log scale), z = z_(1 - alpha/2) with 1 - alpha = 'conflvl'. The
+   * difference interval is (g - r) +/- z sqrt(s_g^2 + s_r^2) and the
+   * ratio interval exp(log(g / r) +/- z sqrt(sigma_g^2 + sigma_r^2)).
+   *
+   * Algorithm:
+   *
+   * A closed form per group.
+   *
+   * Assumptions:
+   *
+   * Independent samples of group and reference, normal errors on the
+   * scale of each interval; see above for why both are approximations.
+   *
    * References:
    *
    * Statistics Canada (2025). Health indicators for First Nations
@@ -39749,6 +42687,13 @@ export interface Fns {
    * z = \Phi^{-1}(1 - \alpha/2)
    * \sqrt{s_g^2 + s_r^2}
    * \sqrt{\sigma_g^2 + \sigma_r^2}
+   * \hat\theta_g
+   * \hat\theta_r
+   * \sigma
+   * z = z_{1-\alpha/2}
+   * 1 - \alpha
+   * \hat\theta_g - \hat\theta_r \pm z \sqrt{s_g^2 + s_r^2}
+   * \exp\{\log(\hat\theta_g / \hat\theta_r) \pm z \sqrt{\sigma_g^2 + \sigma_r^2}\}
    * ```
    */
   indgap(args?: Record<string, unknown> | string): Json;
@@ -39799,6 +42744,15 @@ export interface Fns {
    * Value:
    *
    * An integer vector of 0, 1, 2 or 'NA'.
+   *
+   * Algorithm:
+   *
+   * The case rule above, element by element.
+   *
+   * Assumptions:
+   *
+   * The answers are what the respondent knows; an unknown answer is not
+   * imputed.
    *
    * References:
    *
@@ -39873,6 +42827,24 @@ export interface Fns {
    * 'lower', 'upper'; the trend test is the attribute 'trend' (an
    * 'htest').
    *
+   * Setting and notation:
+   *
+   * Ordered levels k = 1, ..., K with scores d_k ('dose'), a_k cases
+   * among n_k, b_k = n_k - a_k, z = qnorm((1 + conflvl) / 2). The trend
+   * statistic is that of 'stats::prop.trend.test()': chi2 = (sum d_k
+   * (a_k - n_k pbar))^2 / (pbar (1 - pbar) (sum n_k d_k^2 - (sum n_k
+   * d_k)^2 / N)) on 1 degree of freedom, pbar = sum a_k / N, N = sum
+   * n_k.
+   *
+   * Algorithm:
+   *
+   * Closed forms; the half added to every cell when any is 0.
+   *
+   * Assumptions:
+   *
+   * Independent binomial counts at each level, unweighted; the
+   * chi-square and Woolf intervals are large-sample.
+   *
    * References:
    *
    * McQuaid RJ, et al. (2017), see 'genexpo'.
@@ -39884,6 +42856,13 @@ export interface Fns {
    * b_k = n_k - a_k
    * (a_k/b_k)/(a_1/b_1)
    * \exp\{\log OR \pm z\sqrt{1/a_k + 1/b_k + 1/a_1 + 1/b_1}\}
+   * k = 1, \dots, K
+   * d_k
+   * n_k
+   * z = z_{(1 + \gamma)/2}
+   * \chi^2 = [\sum_k d_k (a_k - n_k \bar p)]^2 / (\bar p (1 - \bar p) [\sum_k n_k d_k^2 - (\sum_k n_k d_k)^2 / N])
+   * \bar p = \sum a_k / N
+   * N = \sum n_k
    * ```
    */
   exptrnd(args?: Record<string, unknown> | string): Json;
@@ -39919,6 +42898,20 @@ export interface Fns {
    * 13) and 'source' (character, the report the count is taken from).
    * The counts are fixed in the package; nothing is fetched.
    *
+   * Setting and notation:
+   *
+   * c_t the Calls completed in period t and C_t = sum_(s <= t) c_s the
+   * running count ('cumulative').
+   *
+   * Algorithm:
+   *
+   * A fixed table; 'cumulative' is the running sum.
+   *
+   * Assumptions:
+   *
+   * The counts are the reports' judgements of completion, taken as
+   * given.
+   *
    * References:
    *
    * Jewell E, Mosby I (2021). Calls to Action Accountability: A 2021
@@ -39935,6 +42928,13 @@ export interface Fns {
    * See Also:
    *
    * 'trcprog'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * c_t
+   * C_t = \sum_{s \le t} c_s
+   * ```
    */
   trccmpl(args?: Record<string, unknown> | string): Json;
   /**
@@ -39983,9 +42983,34 @@ export interface Fns {
    * 'completed', 'remaining', 'years', 'rate', 'ratelo', 'rateup',
    * 'cmplby', 'cmplbyearly' and 'cmplbylate';
    *
+   * Setting and notation:
+   *
+   * c the Calls completed by the last count, T the years from 'start'
+   * to that count's year end, N = 'total', r = c / T the rate, (r_l,
+   * r_u) its exact Poisson interval (qchisq(alpha/2, 2c) / (2T),
+   * qchisq(1 - alpha/2, 2c + 2) / (2T)), and the projected year y_last
+   * + (N - c) / r at each rate.
+   *
+   * Algorithm:
+   *
+   * Closed forms.
+   *
+   * Assumptions:
+   *
+   * A Poisson process of constant rate from 'start', as said above.
+   *
    * See Also:
    *
    * 'trccmpl'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \hat r = c / T
+   * (r_l, r_u)
+   * (\chi^2_{2c,\alpha/2} / 2T, \chi^2_{2c+2,1-\alpha/2} / 2T)
+   * y_{last} + (N - c) / r
+   * ```
    */
   trcprog(args?: Record<string, unknown> | string): Json;
   /**
@@ -40066,6 +43091,23 @@ export interface Fns {
    * 'domain' (the proxies), 'estimate', 'lower', 'upper', 'usewithcau',
    * 'shared', 'proxy' (always 'TRUE').
    *
+   * Setting and notation:
+   *
+   * For a group, proxies j = 1, ..., k of a direction with published
+   * estimates p_j and limits (l_j, u_j), s_j their implied standard
+   * errors, conflvl the confidence level, m the level of the direction.
+   *
+   * Algorithm:
+   *
+   * A closed form per group and direction.
+   *
+   * Assumptions:
+   *
+   * The published intervals are symmetric normal intervals at 'conflvl'
+   * and the proxies of a direction are independent; both may fail, as
+   * said above. The proxies stand for the directions only as far as the
+   * user's choice of them does.
+   *
    * References:
    *
    * Health Canada, Assembly of First Nations (2015). First Nations
@@ -40084,6 +43126,11 @@ export interface Fns {
    * (l_j, u_j)
    * s_j = (u_j - l_j)/(2z)
    * \hat m = \frac1k \sum_{j=1}^k \hat p_j, \qquad \mathrm{se}(\hat m) = \frac1k \Big(\sum_j s_j^2\Big)^{1/2}, \qquad \hat m \pm z\, \mathrm{se}(\hat m),
+   * j = 1, \dots, k
+   * \hat p_j
+   * s_j
+   * \gamma
+   * \hat m
    * ```
    */
   mhcont(args?: Record<string, unknown> | string): Json;
@@ -40160,6 +43207,22 @@ export interface Fns {
    *
    * A data frame, one row per community: 'income', 'education',
    * 'housing', 'labour', 'cwb'.
+   *
+   * Setting and notation:
+   *
+   * For one community: y the income per capita, (a, b) the bounds, and
+   * the four percentages of each component as named by the arguments;
+   * the components and the index are on 0 to 100.
+   *
+   * Algorithm:
+   *
+   * A closed form per community (row).
+   *
+   * Assumptions:
+   *
+   * The inputs are the census figures the index is defined on; the
+   * equal weights of the four components are the index's definition,
+   * not an estimate.
    *
    * References:
    *
@@ -40249,6 +43312,26 @@ export interface Fns {
    * A list of class 'connassoc': 'data' (the places used), 'rho',
    * 'p_value', 'exact', 'rholo', 'rhoup', 'n'.
    *
+   * Setting and notation:
+   *
+   * Places i = 1, ..., n with estimates x_i, y_i and, optionally,
+   * published limits from which standard errors s_x,i, s_y,i are taken
+   * as in 'mhcont()'; rho Spearman's correlation of the x_i and y_i, R
+   * = 'reps'.
+   *
+   * Algorithm:
+   *
+   * rho as the Pearson correlation of the ranks (average ranks on
+   * ties). The p-value over all n! orderings of y for n <= 8, otherwise
+   * over R random orderings; the band over R normal draws of both
+   * indicators, all from 'seed'.
+   *
+   * Assumptions:
+   *
+   * Under the null the orderings are exchangeable (no association
+   * across places); the band assumes normal, independent sampling
+   * errors with the published standard errors.
+   *
    * Acknowledgement:
    *
    * This estimator puts to quantitative use the work of Professor
@@ -40278,6 +43361,12 @@ export interface Fns {
    *
    * ```latex
    * \rho
+   * i = 1, \dots, n
+   * x_i
+   * y_i
+   * s_{x,i}
+   * s_{y,i}
+   * n \le 8
    * ```
    */
   connassoc(args?: Record<string, unknown> | string): Json;
@@ -40330,6 +43419,21 @@ export interface Fns {
    * A data frame of class 'healchg': 'group', 'indicator', 'side',
    * 'from', 'to', 'change', 'lower', 'upper', 'usewithcau'.
    *
+   * Setting and notation:
+   *
+   * For a group and indicator: p_1, p_2 the published estimates of the
+   * periods 'from' and 'to', s_1, s_2 their standard errors (half the
+   * published interval over z), z = qnorm((1 + conflvl) / 2).
+   *
+   * Algorithm:
+   *
+   * A closed form per group and indicator.
+   *
+   * Assumptions:
+   *
+   * Independent samples in the two periods, normal sampling errors, and
+   * comparable questions and designs across the periods.
+   *
    * Acknowledgement:
    *
    * This estimator puts to quantitative use the framework of Professor
@@ -40352,6 +43456,11 @@ export interface Fns {
    * ```latex
    * p_2 - p_1
    * p_2 - p_1 \pm z\sqrt{s_1^2 + s_2^2}
+   * p_1
+   * p_2
+   * s_1
+   * s_2
+   * z = z_{(1 + \gamma)/2}
    * ```
    */
   healchg(args?: Record<string, unknown> | string): Json;
@@ -40405,6 +43514,23 @@ export interface Fns {
    * A data frame of class 'commidx': 'group', 'index', 'lower',
    * 'upper', 'usewithcau'; attributes 'weights' and 'conflvl'.
    *
+   * Setting and notation:
+   *
+   * For a group, indicators i with estimates p_i, standard errors s_i
+   * (from the published limits, as in 'mhcont()') and the given weights
+   * w_i.
+   *
+   * Algorithm:
+   *
+   * A closed form per group; the interval +/- z standard errors.
+   *
+   * Assumptions:
+   *
+   * Independent estimates (indicators from one survey share
+   * respondents, so the standard error is too small when they are
+   * positively correlated); the weights are the community's and are not
+   * tested.
+   *
    * References:
    *
    * Inuit Tapiriit Kanatami (2016). National Inuit Suicide Prevention
@@ -40417,6 +43543,10 @@ export interface Fns {
    * ```latex
    * \sum_i w_i p_i / \sum_i |w_i|
    * \sqrt{\sum_i w_i^2 s_i^2} / \sum_i |w_i|
+   * p_i
+   * s_i
+   * w_i
+   * \pm z
    * ```
    */
   commidx(args?: Record<string, unknown> | string): Json;
@@ -40460,6 +43590,15 @@ export interface Fns {
    * A list of class 'frmaud': 'bygrp' (a data frame of 'group',
    * 'wellness', 'distress', 'shrdef'), 'shrdef' overall and 'defonly'
    * (the groups with no wellness indicator).
+   *
+   * Algorithm:
+   *
+   * Counts of rows by group and side, then the shares above.
+   *
+   * Assumptions:
+   *
+   * The side of each indicator (wellness or distress) is as the
+   * 'welprof()' result labels it.
    *
    * References:
    *
@@ -40556,6 +43695,24 @@ export interface Fns {
    * 'quality'; the attribute 'conflvl' is the level of the limits, and
    * 'unmatched' names any limits that could not be matched to one
    * measure.
+   *
+   * Setting and notation:
+   *
+   * For a cell and measure: e the estimate, c a published coefficient
+   * of variation (per cent), s a published standard error, z the normal
+   * quantile of the limits' level (read from the labels, 95 per cent
+   * when they say so).
+   *
+   * Algorithm:
+   *
+   * The labels parsed by pattern; limits matched to measures as above
+   * (by name, else by unit and containment in at least 95 per cent of
+   * the cells); then the closed forms for the computed limits.
+   *
+   * Assumptions:
+   *
+   * Limits computed from a coefficient of variation assume a log-normal
+   * estimator; from a standard error, a normal one.
    *
    * References:
    *
@@ -40658,6 +43815,24 @@ export interface Fns {
    * 'poogrp'; the attribute 'shares' is the matrix of shares (groups by
    * levels), which
    *
+   * Setting and notation:
+   *
+   * Categories i = 1, ..., K ('lvls', lowest first); p_i, q_i the
+   * shares in the group and the reference, Q_i the reference's
+   * cumulative shares, A the probability of a higher rating, n_1, n_0
+   * the effective sizes, sigma_1^2, sigma_0^2 the placement variances.
+   *
+   * Algorithm:
+   *
+   * Closed forms; the interval plogis(qlogis(A) +/- z se(A) / (A (1 -
+   * A))), the delta method on the logit scale.
+   *
+   * Assumptions:
+   *
+   * Independent samples of group and reference; the effective sizes
+   * stand for the designs (one per group, the median over categories);
+   * the scale is ordinal and runs from least to most favourable.
+   *
    * References:
    *
    * Agresti A (1980). Generalized odds ratios for ordinal data.
@@ -40690,6 +43865,11 @@ export interface Fns {
    * \sigma_1^2
    * \sigma_0^2
    * n = p(1 - p) / s^2
+   * i = 1, \dots, K
+   * q_i
+   * n_1
+   * n_0
+   * \mathrm{logit}^{-1}(\mathrm{logit}(A) \pm z\, \mathrm{se}(A) / (A (1 - A)))
    * ```
    */
   ordcmp(args?: Record<string, unknown> | string): Json;
@@ -40749,6 +43929,21 @@ export interface Fns {
    * A data frame of class 'stdprev': 'group', 'estimate', 'lower',
    * 'upper', 'se', 'usewithcau'; attribute 'conflvl'.
    *
+   * Setting and notation:
+   *
+   * Age groups i with estimates p_i, standard errors s_i (from the
+   * published limits), standard weights w_i (the shares of 'std',
+   * summing to 1), z the normal quantile of 'conflvl'.
+   *
+   * Algorithm:
+   *
+   * A closed form per group.
+   *
+   * Assumptions:
+   *
+   * Independent age-group estimates with normal errors (see above); the
+   * standard is fixed, not estimated.
+   *
    * References:
    *
    * Klein RJ, Schoenborn CA (2001). Age adjustment using the 2000
@@ -40773,6 +43968,7 @@ export interface Fns {
    * w_i
    * \sum w_i p_i
    * \sqrt{\sum w_i^2 s_i^2}
+   * s_i
    * ```
    */
   stdprev(args?: Record<string, unknown> | string): Json;
@@ -40846,6 +44042,20 @@ export interface Fns {
    * the order of 'distress'; within an indicator, the groups in their
    * order of first appearance in 'data'. Rows are reordered and
    * selected only: every number is copied, none computed.
+   *
+   * Setting and notation:
+   *
+   * Groups g, indicators on the wellness side ('well') and the distress
+   * side ('distress'), each with its published estimate and limits;
+   * nothing is estimated.
+   *
+   * Algorithm:
+   *
+   * Selection and reordering of rows, by the rule of the value section.
+   *
+   * Assumptions:
+   *
+   * None: the numbers are copied as published.
    *
    * Acknowledgement:
    *
@@ -40966,6 +44176,24 @@ export interface Fns {
    * 'domains' (the matrix of domain levels, groups by domains) and
    * 'weights'.
    *
+   * Setting and notation:
+   *
+   * For a group, domains k with levels p_k (shares, the published
+   * percentages over 100), standard errors from the published limits,
+   * weights w_k summing to 1; B the balance, B_hat its estimate, B* its
+   * draws.
+   *
+   * Algorithm:
+   *
+   * Closed forms for the level and B_hat; 'reps' draws of the domain
+   * levels on the logit scale (from 'seed') for the bias-shifted
+   * percentile interval described above.
+   *
+   * Assumptions:
+   *
+   * Independent domain estimates with normal errors on the logit scale;
+   * the domains and weights are the community's choice.
+   *
    * Acknowledgement:
    *
    * This estimator puts to quantitative use the framework of Professor
@@ -41009,6 +44237,8 @@ export interface Fns {
    * \sum_k w_k p_k
    * \hat B
    * \bar B^* - \hat B
+   * w_k
+   * B^*
    * ```
    */
   holbal(args?: Record<string, unknown> | string): Json;
@@ -41057,6 +44287,21 @@ export interface Fns {
    * 'welup', 'distress', 'distrlo', 'distrup', 'strratio', 'ratiolo',
    * 'ratioup' and 'usewithcau'.
    *
+   * Setting and notation:
+   *
+   * For a group, W and D the published wellness and distress estimates,
+   * sigma_W, sigma_D the log-scale standard errors from their limits,
+   * (log u - log l) / (2 z), R = W / D.
+   *
+   * Algorithm:
+   *
+   * A closed form per group.
+   *
+   * Assumptions:
+   *
+   * The two estimates are treated as independent (see above for why the
+   * interval is then too narrow) with log-normal errors.
+   *
    * Acknowledgement:
    *
    * This estimator puts to quantitative use the framework of Professor
@@ -41088,6 +44333,9 @@ export interface Fns {
    * ```latex
    * R = W / D
    * \exp\{\log R \pm z\sqrt{\sigma_W^2 + \sigma_D^2}\}
+   * \sigma_W
+   * \sigma_D
+   * (\log u - \log l) / (2z)
    * ```
    */
   dualcont(args?: Record<string, unknown> | string): Json;
@@ -41236,6 +44484,26 @@ export interface Fns {
    * 'gender', 'age', 'group', 'numerator', 'denominator', 'estimate'
    * (percent), 'lower', 'upper', 'quality'; ready for 'indgap'.
    *
+   * Setting and notation:
+   *
+   * For one geography, gender, age group and group: N the denominator's
+   * count, p the share (numerator over N), f the long-form sampling
+   * fraction, d the design effect, b the rounding base, c the rounding
+   * variance, V the approximate variance of p, n_e the effective sample
+   * size and z = z_(1 - alpha/2) with 1 - alpha = 'conflvl'.
+   *
+   * Algorithm:
+   *
+   * A closed form per row: the share, V, n_e, then the Wilson interval
+   * at n_e.
+   *
+   * Assumptions:
+   *
+   * The long-form count behaves as a simple random sample of fraction f
+   * inflated by d; random rounding is unbiased and independent between
+   * the two counts; the numerator is a subset of the denominator.
+   * Non-response and imputation error are not carried.
+   *
    * References:
    *
    * Statistics Canada (2022). Guide to the Census of Population, 2021,
@@ -41261,6 +44529,8 @@ export interface Fns {
    * V = \frac{d (1 - f) p (1 - p)}{f N} + \frac{c (1 + p^2)}{N^2}.
    * n_e = \max(p(1-p), 1/N) / V
    * n_e
+   * z = z_{1-\alpha/2}
+   * 1 - \alpha
    * ```
    */
   profshr(args?: Record<string, unknown> | string): Json;
@@ -41312,6 +44582,22 @@ export interface Fns {
    *
    * A data frame: 'age', 'population', 'weight' (shares summing to 1).
    *
+   * Setting and notation:
+   *
+   * Age groups a of the population in private households of one group
+   * and geography, P_a their counts, w_a the weights, r_a age-specific
+   * rates to be standardised.
+   *
+   * Algorithm:
+   *
+   * The counts of the age groups asked for, divided by their sum.
+   *
+   * Assumptions:
+   *
+   * The rounded counts stand for the true ones (rounding to 5 moves a
+   * weight by at most 2.5 / sum P_a per group in practice); the age
+   * groups do not overlap.
+   *
    * References:
    *
    * Kumar MB, Tjepkema M (2019). Suicide among First Nations people,
@@ -41330,6 +44616,8 @@ export interface Fns {
    * w_a = P_a / \sum_{a'} P_{a'}
    * \sum_a w_a r_a
    * r_a
+   * w_a
+   * 2.5 / \sum_a P_a
    * ```
    */
   cnsstd(args?: Record<string, unknown> | string): Json;
@@ -41433,6 +44721,22 @@ export interface Fns {
    * 'cwb' (0 to 100, 'NA' where not scored); and the inputs 'incpercap'
    * (dollars), 'highsch25p', 'uni25p', 'population', 'participation',
    * 'employment', 'nomajrep', 'notcro' (percentages).
+   *
+   * Setting and notation:
+   *
+   * For one group in one geography, the symbols of the formulas below:
+   * N_r, Ibar, P, (a, b), y, h, u, q, c, part, unemp, all published
+   * figures (percentages in per cent).
+   *
+   * Algorithm:
+   *
+   * Closed forms per geography and group, geographies matched by DGUID.
+   *
+   * Assumptions:
+   *
+   * The published profile figures stand for the census microdata the
+   * index is defined on; the departures listed above (age ranges,
+   * household housing figures) are accepted as approximations.
    *
    * References:
    *
@@ -41586,6 +44890,26 @@ export interface Fns {
    * reference, on the indicator's scale), 'disratio', 'lower', 'upper',
    * 'worse' (the interval above 1), 'usewithcau'.
    *
+   * Setting and notation:
+   *
+   * For an indicator, a group g and the reference r: g and r the
+   * published estimates of the latest period, D the disadvantage ratio,
+   * its interval that of 'indgap()'.
+   *
+   * Algorithm:
+   *
+   * For each table given: the latest period with estimates, the
+   * all-ages rows, 'indgap()' against 'ref', then the orientation by
+   * the indicator's better direction (a ratio and its interval inverted
+   * where higher is better).
+   *
+   * Assumptions:
+   *
+   * The published intervals are taken as given (from the surveys' own
+   * designs); groups and reference are measured in the same way in each
+   * table, and the ratio of the estimates is read as a description, not
+   * a causal or risk ratio.
+   *
    * References:
    *
    * Truth and Reconciliation Commission of Canada (2015), see 'trcind'.
@@ -41598,6 +44922,8 @@ export interface Fns {
    *
    * ```latex
    * D = \hat\theta_g / \hat\theta_r \ \textrm{(lower is better)}, \qquad D = \hat\theta_r / \hat\theta_g \ \textrm{(higher is better)}.
+   * \hat\theta_g
+   * \hat\theta_r
    * ```
    */
   trchlthgap(args?: Record<string, unknown> | string): Json;
@@ -41660,6 +44986,21 @@ export interface Fns {
    * 'logpop' (its natural log), 'crimes' (integer count), 'crmrate' and
    * 'arrrate' (numeric, crimes and arrests per 100,000 people).
    *
+   * Setting and notation:
+   *
+   * Districts i = 1, ..., 20, months t = 1, ..., 36, regions g, and the
+   * symbols of the generating model above; every quantity is a draw of
+   * that model.
+   *
+   * Algorithm:
+   *
+   * 'set.seed(seed)', then the draws in the stated order (R's default
+   * generator, uniform, normal and Poisson draws), in every front end.
+   *
+   * Assumptions:
+   *
+   * None: the data are made up, and the model holds by construction.
+   *
    * The formulas in LaTeX:
    *
    * ```latex
@@ -41705,6 +45046,16 @@ export interface Fns {
    * common. High agreement between two judges says they decided alike
    * on these cases, not why.
    *
+   * *Notation.* Legislators i, j = 1, ..., n, votes k = 1, ..., m,
+   * x_{ik} the vote of i on k, missing for an absence.
+   *
+   * *Algorithm.* One pass over the pairs and votes, O(n^2 m); exact
+   * counts.
+   *
+   * *Assumptions.* None of a model: agreement is a share of these
+   * votes; pairs with few common votes have noisy agreements, and the
+   * agenda (which cases are decided) shapes every value.
+   *
    * Value:
    *
    * A list of class 'votagr': 'agree' (legislators by legislators, 1 on
@@ -41735,6 +45086,10 @@ export interface Fns {
    * M_{ij}
    * a_{ij} = \frac{1}{|M_{ij}|} \sum_{k \in M_{ij}} 1(x_{ik} = x_{jk}),
    * a_{ij}
+   * i, j = 1, \dots, n
+   * k = 1, \dots, m
+   * x_{ik}
+   * O(n^2 m)
    * ```
    */
   votagr(args?: Record<string, unknown> | string): Json;
@@ -41764,6 +45119,23 @@ export interface Fns {
    *
    *        Z: A respondent-by-stimulus matrix of placements, 'NA' for a
    *           missing one.
+   *
+   * Details:
+   *
+   * *Notation.* Respondents i = 1, ..., n, stimuli j = 1, ..., J, z_i
+   * the vector of respondent i's placements, a_i, b_i the intercept
+   * ('alpha') and slope ('beta'), zhat the positions.
+   *
+   * *Algorithm.* The J x J matrix sum_i (I - P_i) is accumulated over
+   * the complete respondents and eigen-decomposed; the eigenvector of
+   * the smallest eigenvalue orthogonal to the constant is standardised
+   * and signed; each respondent's (a_i, b_i) is then a least-squares
+   * line, no iteration.
+   *
+   * *Assumptions.* Every respondent sees the same positions up to a
+   * linear distortion, with errors of equal variance across stimuli;
+   * the solution is the least-squares one, with no standard error (see
+   * 'scboot()' or 'bamscl()').
    *
    * Value:
    *
@@ -41800,6 +45172,13 @@ export interface Fns {
    * P_i
    * \hat z
    * \sum_i (I - P_i)
+   * i = 1, \dots, n
+   * j = 1, \dots, J
+   * z_i
+   * a_i
+   * b_i
+   * J \times J
+   * (a_i, b_i)
    * |b_i|
    * ```
    */
@@ -41834,6 +45213,24 @@ export interface Fns {
    * minscale: The fewest responses a respondent needs to be scaled
    *           (capped at the number of issues).
    *
+   * Details:
+   *
+   * *Notation.* Respondents i = 1, ..., n, issues j = 1, ..., m, X_0
+   * the observed cells, Psi (n x d) the positions, W (m x d) the
+   * weights, c the issue intercepts, J_n a column of ones.
+   *
+   * *Algorithm.* The alternating least-squares sweeps and their
+   * stopping rule described above (at most four sweeps per dimension
+   * and five joint sweeps, the joint ones stopping when the error sums
+   * of squares of two half-steps differ by less than 0.01), then the
+   * singular value decomposition; a fixed amount of work, not a
+   * minimisation run to convergence.
+   *
+   * *Assumptions.* A common low-dimensional space underlies the issues,
+   * each issue a linear function of it plus independent error; missing
+   * responses missing at random. The dimensions are defined up to sign
+   * (and rotation within the space); no standard errors.
+   *
    * Value:
    *
    * A list of class 'bbscal': 'ideal' (respondents by dimensions, 'NA'
@@ -41865,6 +45262,13 @@ export interface Fns {
    * \Psi W'
    * \Psi = U D^{1/2}
    * W = V D^{1/2}
+   * i = 1, \dots, n
+   * j = 1, \dots, m
+   * X_0
+   * \Psi
+   * n \times d
+   * m \times d
+   * J_n
    * ```
    */
   bbscal(args?: Record<string, unknown> | string): Json;
@@ -41962,6 +45366,11 @@ export interface Fns {
    * one. The sign and rotation of the space are not fixed. Cost
    * O(nstart maxit n m d).
    *
+   * *Assumptions.* Votes are perfect spatial choices up to
+   * classification errors (no error model, no probabilities); the
+   * heuristic finds a good, not necessarily the best, classification,
+   * and the space is identified only up to rotation and reflection.
+   *
    * Value:
    *
    * A list of class 'optcls': 'ideal', 'normals' (votes by dimensions),
@@ -42028,6 +45437,17 @@ export interface Fns {
    *
    *        D: A symmetric matrix of distances.
    *
+   * Details:
+   *
+   * *Notation.* D = (d_ij) an n x n symmetric matrix, D^(2) = (d_ij^2),
+   * H the centring matrix, 1 a column of ones.
+   *
+   * *Algorithm.* Closed form: B_ij = -(1/2) (d_ij^2 - row mean - column
+   * mean + grand mean), O(n^2).
+   *
+   * *Assumptions.* None; B is positive semidefinite exactly when D is a
+   * Euclidean distance matrix.
+   *
    * Value:
    *
    * A list of class 'dblctr' with the matrix 'B'.
@@ -42054,6 +45474,11 @@ export interface Fns {
    * B = -\frac{1}{2} H D^{(2)} H
    * H = I - n^{-1} 1 1'
    * D^{(2)}
+   * D = (d_{ij})
+   * n \times n
+   * D^{(2)} = (d_{ij}^2)
+   * B_{ij} = -\tfrac12 (d^2_{ij} - \bar d^2_{i\cdot} - \bar d^2_{\cdot j} + \bar d^2_{\cdot\cdot})
+   * O(n^2)
    * ```
    */
   dblctr(args?: Record<string, unknown> | string): Json;
@@ -42099,6 +45524,14 @@ export interface Fns {
    * reproduces it up to a rotation and translation and the stress is 0.
    * The coordinates equal 'stats::cmdscale(D, k = ndim)' up to the sign
    * of each column. The eigen-decomposition is O(n^3).
+   *
+   * *Notation and assumptions.* The symbols are those of the display
+   * above. Classical scaling assumes the dissimilarities are (or are
+   * close to) Euclidean distances; it is exact for Euclidean input and
+   * otherwise a least-squares fit to B, not to the dissimilarities.
+   *
+   * *Algorithm.* Closed form: one symmetric eigen-decomposition of B,
+   * no iteration.
    *
    * Value:
    *
@@ -42170,6 +45603,22 @@ export interface Fns {
    *     init: 'NULL' for a random start (normal, from seed 42 as
    *           'set.seed()' takes it), or a starting configuration.
    *
+   * Details:
+   *
+   * *Notation.* Dissimilarities delta_ij of n objects, weights w_{ij}
+   * (1 without 'w'), X the n x d configuration and d_{ij}(X) its
+   * distances; B(X)_ij = -w_ij delta_ij / d_ij(X) for i != j and d_{ij}
+   * > 0, B_ii = -sum_(j != i) B_ij.
+   *
+   * *Algorithm.* From the start, Guttman transforms with V^{+} the
+   * pseudo-inverse of V (eigenvalues at the tolerance of Armadillo's
+   * 'pinv()': n max(sigma) eps); the stress never increases
+   * (majorisation); the loop stops when the stress decreases by less
+   * than 'tol' or after 'maxit' steps.
+   *
+   * *Assumptions.* A local minimum from one start; the solution is
+   * defined up to rotation, reflection and translation.
+   *
    * Value:
    *
    * A list of class 'smacf': 'coords', 'stress', 'iter' and 'conv'.
@@ -42199,6 +45648,16 @@ export interface Fns {
    * X \leftarrow V^{+} B(X) X
    * V = \mathrm{diag}(W 1) - W
    * \frac{1}{2} \sum w_{ij} (d_{ij} - \delta_{ij})^2
+   * \delta_{ij}
+   * w_{ij}
+   * n \times d
+   * d_{ij}(X)
+   * B(X)_{ij} = -w_{ij} \delta_{ij} / d_{ij}(X)
+   * i \ne j
+   * d_{ij} > 0
+   * B_{ii} = -\sum_{j \ne i} B_{ij}
+   * V^{+}
+   * n \max \sigma \epsilon
    * ```
    */
   smacf(args?: Record<string, unknown> | string): Json;
@@ -42267,6 +45726,9 @@ export interface Fns {
    * rotation, reflection and translation; it is not centred or scaled.
    * Each step is O(n^2 d) plus a sort of the P pairs once.
    *
+   * *Assumptions.* Only the order of the dissimilarities is used (an
+   * ordinal model); the result is a local minimum from one start.
+   *
    * Value:
    *
    * A list of class 'nmdsf': 'coords', 'stress', 'iter' and 'conv'.
@@ -42324,6 +45786,17 @@ export interface Fns {
    *
    *       ev: The eigenvalues.
    *
+   * Details:
+   *
+   * *Notation.* Eigenvalues lambda_1, ..., lambda_n as given (not
+   * sorted here).
+   *
+   * *Algorithm.* Closed form.
+   *
+   * *Assumptions.* Meaningful for the eigenvalues of a double centred
+   * matrix ('cmdsf()'); negative eigenvalues measure departure from a
+   * Euclidean configuration.
+   *
    * Value:
    *
    * A list of class 'mdsfit': 'fit', 'cumfit' and 'ev' (empty fits when
@@ -42350,6 +45823,7 @@ export interface Fns {
    *
    * ```latex
    * f_k = \frac{\max(\lambda_k, 0)}{\sum_l |\lambda_l|}, \quad c_k = \sum_{l \le k} f_l.
+   * \lambda_1, \dots, \lambda_n
    * ```
    */
   mdsfit(args?: Record<string, unknown> | string): Json;
@@ -42380,6 +45854,14 @@ export interface Fns {
    *
    *        w: 'NULL' for equal weights, or a matrix of weights like
    *           'D'.
+   *
+   * Details:
+   *
+   * *Notation.* Respondents i, stimuli j, as above.
+   *
+   * *Algorithm.* One pass over the observed cells.
+   *
+   * *Assumptions.* None; the raw stress has no reference distribution.
    *
    * Value:
    *
@@ -42494,6 +45976,11 @@ export interface Fns {
    * was measured against the raw ones, each set was centred on its own
    * (which moved the two clouds against each other), and any missing
    * cell failed: results differ from 0.0.4.
+   *
+   * *Assumptions.* Each respondent's dissimilarities are distances to
+   * the stimuli in one common space, observed with error of equal
+   * variance; the result is a local minimum, defined up to rotation,
+   * reflection and translation.
    *
    * Value:
    *
@@ -42618,6 +46105,9 @@ export interface Fns {
    * could increase the stress, and missing cells were refused: results
    * differ from 0.0.4.
    *
+   * *Assumptions.* Those of 'mlsmu()': distances in one common space
+   * with errors of equal variance; a local minimum from one start.
+   *
    * Value:
    *
    * A list of class 'smunf': 'xr' (respondents by dimensions), 'xs'
@@ -42697,6 +46187,10 @@ export interface Fns {
    * methods, scale): compare them across fits only after aligning, for
    * example with 'procrs()'.
    *
+   * *Notation, algorithm and assumptions.* x_i the rows of 'xr'; the
+   * algorithm is the identity; the assumptions are those of the
+   * unfolding that produced 'xr'.
+   *
    * Value:
    *
    * A list of class 'ipsrec' with the matrix 'ideal'.
@@ -42722,6 +46216,7 @@ export interface Fns {
    *
    * ```latex
    * \hat x_i = x_i
+   * x_i
    * ```
    */
   ipsrec(args?: Record<string, unknown> | string): Json;
@@ -42749,6 +46244,17 @@ export interface Fns {
    *
    *        w: 'NULL' for weights of 1, or one weight per dimension.
    *
+   * Details:
+   *
+   * *Notation.* Legislators i, votes j, dimensions k; uyea and unay the
+   * utilities of the yea and nay outcomes; udiff.
+   *
+   * *Algorithm.* Closed form: 'prob' = 1 / (1 + exp(-udiff)), the logit
+   * of 'nompr()'.
+   *
+   * *Assumptions.* Gaussian utilities with logistic errors on the
+   * utility difference; the weights and beta are taken as given.
+   *
    * Value:
    *
    * A list of class 'nomutl': 'uyea', 'unay', 'udiff' and 'prob'
@@ -42775,6 +46281,11 @@ export interface Fns {
    * ```latex
    * U = \beta \exp(-\frac{1}{2} \sum_k w_k^2 (x_{ik} - z_{jk})^2)
    * z_j
+   * U^y_{ij}
+   * U^n_{ij}
+   * u_{ij} = U^y_{ij} - U^n_{ij}
+   * = 1 / (1 + e^{-u_{ij}})
+   * \beta
    * ```
    */
   nomutl(args?: Record<string, unknown> | string): Json;
@@ -42817,6 +46328,9 @@ export interface Fns {
    * outcomes, zy = m - s and zn = m + s or the reverse, depending on
    * the convention. 'x', 'zy', 'zn' (and 'w') must have one value per
    * dimension.
+   *
+   * *Notation, algorithm and assumptions.* As in 'nomutl()': one
+   * closed-form evaluation, no estimation.
    *
    * Value:
    *
@@ -42885,6 +46399,17 @@ export interface Fns {
    *
    *        w: 'NULL' for weights of 1, or one weight per dimension.
    *
+   * Details:
+   *
+   * *Notation.* y_ij in {0, 1} the votes cast (absences skipped),
+   * q_{ij} the probability of 'nomutl()' clamped to [1e-10, 1 - 1e-10];
+   * 'gmp' = 'correct' / 'total'.
+   *
+   * *Algorithm.* One pass, closed form.
+   *
+   * *Assumptions.* Votes independent given the parameters; the value is
+   * a log-likelihood at given parameters, not maximised here.
+   *
    * Value:
    *
    * A list of class 'nomll': 'loglik', 'gmp', 'correct' and 'total'.
@@ -42913,6 +46438,8 @@ export interface Fns {
    * q_{ij}
    * q_{ij} > 0.5
    * q_{ij} < 0.5
+   * y_{ij} \in \{0, 1\}
+   * =
    * ```
    */
   nomll(args?: Record<string, unknown> | string): Json;
@@ -42933,6 +46460,18 @@ export interface Fns {
    *        X: The configuration to rotate.
    *
    *   target: The target configuration, of the same dimensions.
+   *
+   * Details:
+   *
+   * *Notation.* X and T ('target'), n x d; X_c, T_c centred; X_c' T_c =
+   * U S V' a singular value decomposition.
+   *
+   * *Algorithm.* Closed form: the rotation R = U diag(1, ..., 1, sign
+   * det(U V')) V' (the last singular direction flipped when needed to
+   * exclude a reflection), 'rotated' = X_c R + Tbar.
+   *
+   * *Assumptions.* None of a model: the least-squares orthogonal fit
+   * among proper rotations.
    *
    * Value:
    *
@@ -42957,6 +46496,12 @@ export interface Fns {
    * The formulas in LaTeX:
    *
    * ```latex
+   * n \times d
+   * X_c
+   * T_c
+   * X_c^\top T_c = U \Sigma V^\top
+   * R = U\, \mathrm{diag}(1, \dots, 1, \operatorname{sign}\det(U V^\top))\, V^\top
+   * = X_c R + \bar T
    * X_c' T_c
    * ```
    */
@@ -42982,6 +46527,18 @@ export interface Fns {
    *    alpha: One difficulty per vote.
    *
    *     beta: Discriminations (votes by dimensions).
+   *
+   * Details:
+   *
+   * *Notation.* Legislators i, votes j, y_ij in {0, 1} (absences
+   * skipped), p_{ij} the clamped probit probability.
+   *
+   * *Algorithm.* Closed form: l = sum (y log p + (1 - y) log(1 - p))
+   * over the votes cast; a vote is classified correctly when p > 0.5
+   * for a yea and p < 0.5 for a nay; 'accuracy' = 'correct' / 'total'.
+   *
+   * *Assumptions.* Votes independent given the parameters, which are
+   * taken as given.
    *
    * Value:
    *
@@ -43009,6 +46566,10 @@ export interface Fns {
    * ```latex
    * P(y_{ij} = 1) = \Phi(\beta_j' x_i - \alpha_j)
    * [10^{-10}, 1 - 10^{-10}]
+   * y_{ij} \in \{0, 1\}
+   * p_{ij}
+   * \ell = \sum [y \log p + (1 - y) \log(1 - p)]
+   * =
    * ```
    */
   irtlik(args?: Record<string, unknown> | string): Json;
@@ -43051,6 +46612,11 @@ export interface Fns {
    * fixes location and scale but not the sign (reflection) or, for d >
    * 1, the rotation: a chain that flips between reflections gives means
    * near 0 and wide intervals. No convergence diagnostic is computed.
+   *
+   * *Notation and algorithm.* As above: a pass over the draws.
+   *
+   * *Assumptions.* The draws are from a converged chain of the
+   * posterior, aligned in sign and rotation.
    *
    * Value:
    *
@@ -43114,6 +46680,21 @@ export interface Fns {
    *
    *    maxit: The most sweeps.
    *
+   * Details:
+   *
+   * *Notation.* Respondents i, items j, ordinal responses y_{ij} with
+   * categories in their order, respondent points x_i, item directions
+   * n_j, cutpoints c_{jk}.
+   *
+   * *Algorithm.* The sweeps above, from the normal start; they stop
+   * when the share classified correctly does not change between two
+   * sweeps, or after 'maxit'.
+   *
+   * *Assumptions.* Responses are perfect ordered spatial choices up to
+   * classification errors; a heuristic in the spirit of the cited
+   * method, not its exact algorithm; the space is identified up to
+   * rotation and reflection.
+   *
    * Value:
    *
    * A list of class 'ordocl': 'ideal', 'cuts' (one vector per item),
@@ -43135,6 +46716,15 @@ export interface Fns {
    * 'mlsmu()', 'nmdsf()', 'nombt()', 'nomll()', 'nompr()', 'nomutl()',
    * 'nrmvec()', 'optcls()', 'ordirt()', 'procrs()', 'scboot()',
    * 'smacf()', 'smunf()', 'unfstr()', 'votagr()', 'wrdfsh()'
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * y_{ij}
+   * x_i
+   * n_j
+   * c_{jk}
+   * ```
    */
   ordocl(args?: Record<string, unknown> | string): Json;
   /**
@@ -43196,6 +46786,12 @@ export interface Fns {
    * at or below the self-rating, which is not C: results differ from
    * 0.0.4 (the components 'thresh' and 'dif' are gone).
    *
+   * *Notation.* As above: respondents i, self-rating y_i, vignette
+   * ratings z_{ij}, J vignettes.
+   *
+   * *Algorithm.* The conditions are checked for each respondent, a
+   * direct count with no iteration.
+   *
    * Value:
    *
    * A list of class 'anchv': 'scores' (C, 'NA' when it is an interval),
@@ -43238,6 +46834,7 @@ export interface Fns {
    * J = 2
    * z_2 < y < z_1
    * C_i
+   * z_{ij}
    * C_s
    * C_e
    * ```
@@ -43324,6 +46921,15 @@ export interface Fns {
    * heuristic that mixed weights on distances and on squared
    * coordinates and could diverge: results differ from 0.0.4.
    *
+   * *Notation.* Subjects k, stimuli i, the double-centred matrices B_k,
+   * the group space X and the subject weights w_k, as in the steps
+   * above.
+   *
+   * *Assumptions.* Every subject's distances are those of one group
+   * space with its dimensions stretched by subject weights; the
+   * dimensions are identified (no rotation) when the weights differ
+   * across subjects, up to order and sign.
+   *
    * Value:
    *
    * A list of class 'indscl': 'config' (stimuli by dimensions),
@@ -43379,6 +46985,7 @@ export interface Fns {
    * d^{(k)}
    * \max(w_{ks}, 0)
    * O(K n^2 d)
+   * w_k
    * ```
    */
   indscl(args?: Record<string, unknown> | string): Json;
@@ -43400,6 +47007,19 @@ export interface Fns {
    *        x: Ideal points (units by dimensions).
    *
    *        y: The outside measure, 'NA' for missing.
+   *
+   * Details:
+   *
+   * *Notation.* Units i with coordinates x_i in R^d and the measure
+   * y_i; \hat b the slopes of the least-squares fit y_i = a + b' x_i +
+   * e_i over the units with y_i observed.
+   *
+   * *Algorithm.* Closed form: 'normal' = b / ||b||, 'radians' =
+   * atan2(n_2, n_1) of its first two entries, 'degrees' the same in
+   * degrees, 'r2' the usual R^2 of the fit.
+   *
+   * *Assumptions.* A linear relation of the measure to the space; no
+   * standard error of the direction is given.
    *
    * Value:
    *
@@ -43427,6 +47047,12 @@ export interface Fns {
    *
    * ```latex
    * R^2
+   * x_i \in \mathbb{R}^d
+   * y_i
+   * \hat b
+   * y_i = a + b^\top x_i + e_i
+   * = \hat b / \lVert \hat b \rVert
+   * = \operatorname{atan2}(n_2, n_1)
    * ```
    */
   nrmvec(args?: Record<string, unknown> | string): Json;
@@ -43449,6 +47075,15 @@ export interface Fns {
    *     cuts: Each vote's cutpoint c.
    *
    *     xlim: The horizontal range.
+   *
+   * Details:
+   *
+   * *Notation.* Vote j with normal (n_j1, n_j2) and cutpoint c_j.
+   *
+   * *Algorithm.* Closed form: the line is solved for y at the two ends
+   * of 'xlim', or for x at y = +/- 10 when n_j2 = 0.
+   *
+   * *Assumptions.* None; geometry only.
    *
    * Value:
    *
@@ -43475,6 +47110,10 @@ export interface Fns {
    *
    * ```latex
    * n_1 x + n_2 y = c
+   * (n_{j1}, n_{j2})
+   * c_j
+   * y = \pm 10
+   * n_{j2} = 0
    * ```
    */
   cutlns(args?: Record<string, unknown> | string): Json;
@@ -43504,6 +47143,18 @@ export interface Fns {
    *
    *    maxit: The sweeps.
    *
+   * Details:
+   *
+   * *Notation.* Legislators i, votes j, ideal points x_i in R^d,
+   * normals n_j, midpoints m_j; the outcome locations m_j +/- n_j / 2.
+   *
+   * *Algorithm.* Exactly 'maxit' sweeps of the fixed-point updates
+   * above; no likelihood is maximised and there is no convergence test.
+   *
+   * *Assumptions.* A heuristic in the family of DW-NOMINATE, not its
+   * estimator: no dynamics over Congresses, no estimated beta or
+   * weights; the space is identified up to rotation and reflection.
+   *
    * Value:
    *
    * A list of class 'dwnom': 'ideal', 'weights', 'normals', 'mids' (the
@@ -43529,6 +47180,11 @@ export interface Fns {
    *
    * ```latex
    * \beta = 15
+   * x_i \in \mathbb{R}^d
+   * n_j
+   * m_j
+   * m_j \pm n_j / 2
+   * \beta
    * ```
    */
   dwnom(args?: Record<string, unknown> | string): Json;
@@ -43560,6 +47216,20 @@ export interface Fns {
    *
    *     seed: The seed.
    *
+   * Details:
+   *
+   * *Notation.* As in 'nomll()': x_i, normals n_j, cutpoints c_j; p_ij
+   * = 1 / (1 + exp(-15 (n_j' x_i - c_j))).
+   *
+   * *Algorithm.* For each replicate, every cast vote is redrawn as a
+   * Bernoulli p_{ij}; each legislator is re-estimated with the votes'
+   * parameters fixed, by the 20 gradient steps above; 'se' and 'mean'
+   * are the standard deviation and mean over the replicates.
+   *
+   * *Assumptions.* The fitted model is true (parametric bootstrap); the
+   * vote parameters are held fixed, so their uncertainty is not
+   * carried, and 20 steps need not reach the re-estimate.
+   *
    * Value:
    *
    * A list of class 'nombt': 'se' and 'mean' (legislators by
@@ -43586,6 +47256,11 @@ export interface Fns {
    *
    * ```latex
    * \beta = 15
+   * x_i
+   * n_j
+   * c_j
+   * p_{ij} = 1 / (1 + e^{-15 (n_j^\top x_i - c_j)})
+   * p_{ij}
    * ```
    */
   nombt(args?: Record<string, unknown> | string): Json;
@@ -43627,6 +47302,15 @@ export interface Fns {
    *           values, column by column) or '"abs"' (the largest
    *           absolute change).
    *
+   * Details:
+   *
+   * *Assumptions.* The probit model with the stated normal priors; the
+   * result is a posterior mode (no standard errors), identified up to
+   * rotation and reflection by the priors.
+   *
+   * *Notation.* Legislators i, votes j, ideal points x_i in R^d,
+   * intercepts alpha_j and slopes beta_j, latent y*_ij.
+   *
    * Value:
    *
    * A list of class 'irtem': 'ideal', 'disc', 'diff' (the intercepts),
@@ -43657,6 +47341,10 @@ export interface Fns {
    * (\alpha_j, \beta_j) \sim N(\mu_b, s^2_b I)
    * y^*
    * \alpha = \beta = 0
+   * x_i \in \mathbb{R}^d
+   * \alpha_j
+   * \beta_j
+   * y^*_{ij}
    * ```
    */
   irtem(args?: Record<string, unknown> | string): Json;
@@ -43713,6 +47401,10 @@ export interface Fns {
    * not aligned: a Basic Space dimension whose sign flips between
    * replicates inflates 'se'. 'nboot = 1' gives 'se' 'NaN'.
    *
+   * *Notation, algorithm and assumptions.* As in the paragraphs above;
+   * the key assumption is that respondents are independent and
+   * identically distributed.
+   *
    * Value:
    *
    * A list of class 'scboot': 'se', 'mean', 'lo', 'hi' (2.5% and 97.5%)
@@ -43722,6 +47414,7 @@ export interface Fns {
    *
    * Efron, B. and Tibshirani, R. J. (1993). _An Introduction to the
    * Bootstrap_. Chapman & Hall.
+   * <https://doi.org/10.1007/978-1-4899-4541-9>
    *
    * See Also:
    *
@@ -43768,6 +47461,21 @@ export interface Fns {
    *
    *      tol: The convergence tolerance.
    *
+   * Details:
+   *
+   * *Notation.* Documents i, words j, counts y_{ij}; document effects
+   * psi_i and positions omega_i, word effects alpha_j and weights
+   * beta_j.
+   *
+   * *Algorithm.* The alternating Newton steps above, stopping when the
+   * positions change by less than the relative 'tol' or after 'maxit'
+   * sweeps; 'loglik' is the Poisson log-likelihood at the end.
+   *
+   * *Assumptions.* Counts independent Poisson given the parameters (no
+   * overdispersion); one dimension; the scale is identified by the
+   * standardisation of omega and its sign is arbitrary. No standard
+   * errors.
+   *
    * Value:
    *
    * A list of class 'wrdfsh': 'pos' (omega), 'beta', 'alpha', 'psi',
@@ -43795,6 +47503,11 @@ export interface Fns {
    * ```latex
    * y_{ij} \sim \mathrm{Poisson}(\exp(\psi_i + \alpha_j + \beta_j \omega_i))
    * \omega
+   * y_{ij}
+   * \psi_i
+   * \omega_i
+   * \alpha_j
+   * \beta_j
    * ```
    */
   wrdfsh(args?: Record<string, unknown> | string): Json;
@@ -43831,6 +47544,25 @@ export interface Fns {
    * polarity: The column of the stimulus placed on the left.
    *
    *     seed: The seed.
+   *
+   * Details:
+   *
+   * *Notation.* Respondents i = 1, ..., n, stimuli j = 1, ..., J,
+   * placements z_{ij} ('Z', missing ones skipped); the other symbols as
+   * above.
+   *
+   * *Algorithm.* The Gibbs and slice steps above, one sweep updating
+   * every parameter once. The chain runs exactly 'burn' sweeps, then
+   * the sweeps kept; there is no convergence test, so mixing must be
+   * checked by the user (several seeds, the draws where returned).
+   * Posterior summaries are the means and standard deviations (and,
+   * where returned, the 2.5 and 97.5 per cent quantiles) of the kept
+   * draws.
+   *
+   * *Assumptions.* Placements independent given the parameters, a
+   * linear distortion per respondent, normal errors; the positions are
+   * identified only up to the standardisation and the 'polarity'
+   * restriction.
    *
    * Value:
    *
@@ -43875,6 +47607,9 @@ export interface Fns {
    * g_b
    * g_a
    * z^*_j
+   * i = 1, \dots, n
+   * j = 1, \dots, J
+   * z_{ij}
    * ```
    */
   bamscl(args?: Record<string, unknown> | string): Json;
@@ -43913,6 +47648,25 @@ export interface Fns {
    *
    *     seed: The seed.
    *
+   * Details:
+   *
+   * *Notation.* Objects i, j = 1, ..., n, dissimilarities delta_ij
+   * ('D', upper triangle), coordinates x_i in R^d, d = 'ndim', d_ij =
+   * ||x_i - x_j||, sigma = tau^(-1/2).
+   *
+   * *Algorithm.* Slice sampling of each coordinate in turn and a draw
+   * of tau, as above; the alignment is a Procrustes rotation and
+   * translation of each draw onto the posterior mean. The chain runs
+   * exactly 'burn' sweeps, then the sweeps kept; there is no
+   * convergence test, so mixing must be checked by the user (several
+   * seeds, the draws where returned). Posterior summaries are the means
+   * and standard deviations (and, where returned, the 2.5 and 97.5 per
+   * cent quantiles) of the kept draws.
+   *
+   * *Assumptions.* Dissimilarities independent lognormal about
+   * Euclidean distances in d dimensions; the configuration is
+   * identified up to translation, rotation and reflection only.
+   *
    * Value:
    *
    * A list of class 'bmdsf': 'pos' (aligned posterior means), 'sd',
@@ -43943,6 +47697,10 @@ export interface Fns {
    * \tau \sim U(0, 10)
    * \tau
    * \sigma = \tau^{-1/2}
+   * i, j = 1, \dots, n
+   * \delta_{ij}
+   * x_i \in \mathbb{R}^d
+   * d_{ij} = \lVert x_i - x_j \rVert
    * ```
    */
   bmdsf(args?: Record<string, unknown> | string): Json;
@@ -43979,6 +47737,23 @@ export interface Fns {
    *
    *     seed: The seed.
    *
+   * Details:
+   *
+   * *Notation.* Respondents i with ideal points x_i, stimuli j with
+   * positions z_j, both in R^d; delta_ij as above.
+   *
+   * *Algorithm.* Block slice sampling (respondents given stimuli, then
+   * stimuli given respondents), dimension by dimension, and a draw of
+   * tau; draws aligned on the stimuli. The chain runs exactly 'burn'
+   * sweeps, then the sweeps kept; there is no convergence test, so
+   * mixing must be checked by the user (several seeds, the draws where
+   * returned). Posterior summaries are the means and standard
+   * deviations (and, where returned, the 2.5 and 97.5 per cent
+   * quantiles) of the kept draws.
+   *
+   * *Assumptions.* Those of 'bmdsf()' for the rectangular matrix; a
+   * thermometer score is taken as a linear transform of a distance.
+   *
    * Value:
    *
    * A list of class 'bunfld': 'stim' (aligned posterior means), 'sd',
@@ -44008,6 +47783,11 @@ export interface Fns {
    * N(0, 10^2)
    * \tau \sim U(0, 10)
    * \delta = (100 - T) / 50
+   * x_i
+   * z_j
+   * \mathbb{R}^d
+   * \delta_{ij}
+   * \tau
    * ```
    */
   bunfld(args?: Record<string, unknown> | string): Json;
@@ -44048,6 +47828,25 @@ export interface Fns {
    *     seed: The Philox key, a whole number from 0.
    *
    *   chains: Whether to return the draws as well.
+   *
+   * Details:
+   *
+   * *Notation.* Legislators i = 1, ..., n, votes j = 1, ..., m, y_ij in
+   * {0, 1} (missing skipped), ideal points x_i in R^d, v = 'bvar'.
+   *
+   * *Algorithm.* Albert and Chib's data augmentation as above: each
+   * sweep draws every latent y*_ij ~ N(beta_j' x_i - alpha_j, 1)
+   * truncated to the side of the vote, then the vote and the legislator
+   * parameters from their normal full conditionals. The chain runs
+   * exactly 'burn' sweeps, then the sweeps kept; there is no
+   * convergence test, so mixing must be checked by the user (several
+   * seeds, the draws where returned). Posterior summaries are the means
+   * and standard deviations (and, where returned, the 2.5 and 97.5 per
+   * cent quantiles) of the kept draws.
+   *
+   * *Assumptions.* Probit link, votes independent given the parameters,
+   * quadratic-normal utilities; the space is identified only up to
+   * rotation, reflection and scale, which the priors fix only loosely.
    *
    * Value:
    *
@@ -44090,6 +47889,11 @@ export interface Fns {
    * (\alpha_j, \beta_j) \sim N(0, v I)
    * (\alpha_j, \beta_j)
    * x_i
+   * i = 1, \dots, n
+   * j = 1, \dots, m
+   * y_{ij} \in \{0, 1\}
+   * x_i \in \mathbb{R}^d
+   * y^*_{ij} \sim N(\beta_j^\top x_i - \alpha_j, 1)
    * ```
    */
   cjrirt(args?: Record<string, unknown> | string): Json;
@@ -44141,6 +47945,26 @@ export interface Fns {
    *
    * fixalpha: Whether to fix alpha = 1.
    *
+   * Details:
+   *
+   * *Notation.* Legislators i, roll calls j, yea and nay outcome
+   * locations y_j, n_j, ideal points x_i; the utility difference u_{ij}
+   * as above with the scale beta.
+   *
+   * *Algorithm.* Slice sampling of each coordinate, beta and alpha
+   * (width 8, at most 3 steps out) and an inverse Wishart draw of S, as
+   * above, then the centring and rotation of the draw. The chain runs
+   * exactly 'burn' sweeps, then the sweeps kept; there is no
+   * convergence test, so mixing must be checked by the user (several
+   * seeds, the draws where returned). Posterior summaries are the means
+   * and standard deviations (and, where returned, the 2.5 and 97.5 per
+   * cent quantiles) of the kept draws.
+   *
+   * *Assumptions.* Votes independent given the parameters, a probit of
+   * the utility difference, one alpha for all legislators; the space is
+   * identified up to rotation after the centring and the 'polarity'
+   * sign.
+   *
    * Value:
    *
    * A list of class 'anomin': 'ideal' and 'sd' (kept legislators by
@@ -44181,6 +48005,10 @@ export interface Fns {
    * \alpha
    * \beta = 10
    * \alpha = 0.7
+   * y_j
+   * n_j
+   * x_i
+   * u_{ij}
    * ```
    */
   anomin(args?: Record<string, unknown> | string): Json;
@@ -44224,6 +48052,26 @@ export interface Fns {
    *    lprec: The prior precision L_0 of the loadings and intercepts
    *           (0, flat).
    *
+   * Details:
+   *
+   * *Notation.* Respondents i, items j, categories c = 1, ..., C_j (the
+   * ordered levels of item j), latent y*_ij, factors phi_i in R^d,
+   * loadings lambda_j, cutpoints gamma_jc.
+   *
+   * *Algorithm.* Cowles's Metropolis-Hastings step for the cutpoints,
+   * then the Gibbs draws of y*, the loadings and the factors, as above;
+   * 'accept' reports the cutpoint acceptance rate after the burn-in.
+   * The chain runs exactly 'burn' sweeps, then the sweeps kept; there
+   * is no convergence test, so mixing must be checked by the user
+   * (several seeds, the draws where returned). Posterior summaries are
+   * the means and standard deviations (and, where returned, the 2.5 and
+   * 97.5 per cent quantiles) of the kept draws.
+   *
+   * *Assumptions.* A normal latent response with unit variance and the
+   * probit thresholds; items conditionally independent given phi_i;
+   * identification only up to sign (and rotation with several
+   * dimensions), fixed by the reflection above.
+   *
    * Value:
    *
    * A list of class 'ordirt': 'ideal' and 'sd', 'disc' (items by
@@ -44262,6 +48110,12 @@ export interface Fns {
    * \lambda_j \sim N(0, I / L_0)
    * y^*
    * L_0
+   * c = 1, \dots, C_j
+   * y^*_{ij}
+   * \phi_i \in \mathbb{R}^d
+   * \lambda_j
+   * \gamma_{jc}
+   * \phi_i
    * ```
    */
   ordirt(args?: Record<string, unknown> | string): Json;
@@ -44316,6 +48170,26 @@ export interface Fns {
    *   anchor: 'NULL' (the largest first principal component score) or
    *           the row kept on the positive side.
    *
+   * Details:
+   *
+   * *Notation.* Members j, votes (cases) k in period t(k) in {1, ...,
+   * T}, ideal points theta_jt; SS the sum of the squared steps of a
+   * member's path.
+   *
+   * *Algorithm.* Each sweep: the latent z_{jk} from truncated normals;
+   * (alpha_k, beta_k) from their bivariate normal full conditional;
+   * each member's path by forward filtering and backward sampling; then
+   * the evolution variances when estimated. The chain runs exactly
+   * 'burn' sweeps, then the sweeps kept; there is no convergence test,
+   * so mixing must be checked by the user (several seeds, the draws
+   * where returned). Posterior summaries are the means and standard
+   * deviations (and, where returned, the 2.5 and 97.5 per cent
+   * quantiles) of the kept draws.
+   *
+   * *Assumptions.* Votes independent given the parameters, a probit
+   * link, a Gaussian random walk of each ideal point; sign
+   * identification by the 'anchor'.
+   *
    * Value:
    *
    * A list of class 'dynirt': 'theta' and 'sd' (members by periods),
@@ -44351,6 +48225,10 @@ export interface Fns {
    * \tau^2
    * \alpha
    * \beta
+   * t(k) \in \{1, \dots, T\}
+   * \theta_{jt}
+   * z_{jk}
+   * (\alpha_k, \beta_k)
    * ```
    */
   dynirt(args?: Record<string, unknown> | string): Json;
@@ -44390,6 +48268,18 @@ export interface Fns {
    * whole number from 1 to 2^26; a series that is constant once
    * differenced; a fit that fails.
    *
+   * *Notation.* Counts y_1, ..., y_n; phi, theta, sigma2 as above; L
+   * the exact Gaussian likelihood of the differenced series.
+   *
+   * *Algorithm.* A conditional-sum-of-squares fit gives the start; the
+   * exact likelihood is then maximised with the Kalman filter on the
+   * state-space form, as 'stats::arima(method = "CSS-ML")'; forecasts
+   * and their standard errors come from the filter's predictions.
+   *
+   * *Assumptions.* A stationary, invertible ARMA(1,1) after one
+   * difference, with Gaussian white noise; counts treated as
+   * continuous.
+   *
    * Value:
    *
    * A list of class 'arimfc': 'fc' and 'se' (forecasts and their
@@ -44425,6 +48315,9 @@ export interface Fns {
    * -2 \log L + (k + 1) \log n
    * \hat y \pm 1.96\, \mathrm{se}
    * 2^{26}
+   * y_1, \dots, y_n
+   * \phi
+   * \theta
    * ```
    */
   arimfc(args?: Record<string, unknown> | string): Json;
@@ -44469,6 +48362,15 @@ export interface Fns {
    * last 'h'; a seasonal period below 1; no differencing; orders that
    * are not whole numbers from 0; a fit that fails.
    *
+   * *Notation.* As above: orders (p, d, q)(P, D, Q)_s, the last h
+   * values held out.
+   *
+   * *Algorithm.* The fit of 'arimfc()' on the training values, the
+   * h-step forecast, then the two scores in closed form.
+   *
+   * *Assumptions.* Those of the SARIMA model with Gaussian noise; one
+   * hold-out window.
+   *
    * Value:
    *
    * A list of class 'sarfc': 'fc', 'actual', 'coef', 'aic', 'bic' (with
@@ -44502,6 +48404,7 @@ export interface Fns {
    * a_i
    * f_i
    * \mathrm{MAPE} = \frac{100}{h} \sum_i \frac{|a_i - f_i|}{\max(a_i, 1)}, \qquad \mathrm{RMSE} = \sqrt{\frac{1}{h} \sum_i (a_i - f_i)^2};
+   * (p, d, q)(P, D, Q)_s
    * ```
    */
   sarfc(args?: Record<string, unknown> | string): Json;
@@ -44540,6 +48443,15 @@ export interface Fns {
    * Errors: 'units' not a named list of two categories at least, of
    * character vectors; fewer than two units in all.
    *
+   * *Notation.* Units u = 1, ..., U, categories p, counts c_up as
+   * above.
+   *
+   * *Algorithm.* One tabulation of the units by category, then
+   * Pearson's correlations in closed form ('NA' for a category whose
+   * counts do not vary).
+   *
+   * *Assumptions.* Descriptive only (no test, as said above).
+   *
    * Value:
    *
    * A list of class 'catcor': 'r' (categories by categories, 'NA' for a
@@ -44564,6 +48476,7 @@ export interface Fns {
    * c_{up}
    * \bar c_p
    * r_{pq} = \frac{\sum_u (c_{up} - \bar c_p)(c_{uq} - \bar c_q)}{\sqrt{\sum_u (c_{up} - \bar c_p)^2 \sum_u (c_{uq} - \bar c_q)^2}}.
+   * u = 1, \dots, U
    * ```
    */
   catcor(args?: Record<string, unknown> | string): Json;
@@ -44580,9 +48493,11 @@ export interface Fns {
    *
    * with W a Wiener process. theta, mu and sigma come from the
    * least-squares line y_(t+1) - y_t = a + b y_t: theta = -b (at least
-   * 1e-6), mu = -a / b, and sigma the standard deviation of the
-   * residuals (on n - 2), the time step of 'y' taken as 1. The paths
-   * follow the Euler-Maruyama scheme (Kloeden and Platen 1992)
+   * 1e-6), mu = -a / b, and sigma the root of the residual sum of
+   * squares over n - 2, n the length of 'y' (the line has n - 1 pairs,
+   * so this is not the residual standard error on n - 3 that 'lm()'
+   * reports), the time step of 'y' taken as 1. The paths follow the
+   * Euler-Maruyama scheme (Kloeden and Platen 1992)
    *
    *      X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,
    *
@@ -44612,6 +48527,17 @@ export interface Fns {
    * Errors: 'y' with fewer than three values or not finite; 'npath' not
    * a whole number from 1; 'days' outside 0 to 1e7; 'dt' not positive;
    * 'npath' times the steps above 1e8.
+   *
+   * *Notation.* Values y_t, t = 1, ..., n; a, b the least-squares line
+   * above; X a path.
+   *
+   * *Algorithm.* Closed-form fit; 'npath' Euler-Maruyama paths with
+   * normal draws from R's generator after 'set.seed(seed)'; the
+   * quantiles of the path values at the last time.
+   *
+   * *Assumptions.* A linear mean reversion with constant noise, the
+   * discretely observed series approximated by its Euler step at unit
+   * time; a stand-in for a count, as said above.
    *
    * Value:
    *
@@ -44653,6 +48579,8 @@ export interface Fns {
    * \log 2 / \theta
    * 10^7
    * 10^8
+   * y_t
+   * t = 1, \dots, n
    * ```
    */
   ousim(args?: Record<string, unknown> | string): Json;
@@ -44677,11 +48605,11 @@ export interface Fns {
    * fewest equal sub-steps h that keep sigma^2 h / (2 d^2) and max |v|
    * h / d at or below 0.4, within the stability limit of the explicit
    * scheme (Press et al. 2007, section 20.2). The density is kept
-   * non-negative and of total 1. It starts as a normal curve at the
-   * last count with standard deviation sigma + 1 and tends to the
-   * stationary normal density of mean mu and variance sigma^2 / (2
-   * theta) ('statvar'). A grid so fine that the steps would exceed 1e10
-   * point updates is refused.
+   * non-negative and integrates to 1 (sum p_i d = 1). It starts as a
+   * normal curve at the last count with standard deviation sigma + 1
+   * and tends to the stationary normal density of mean mu and variance
+   * sigma^2 / (2 theta) ('statvar'). A grid so fine that the steps
+   * would exceed 1e10 point updates is refused.
    *
    * Arguments:
    *
@@ -44695,6 +48623,15 @@ export interface Fns {
    *
    * Errors: 'y' with fewer than three values or not finite; 'ngrid' not
    * a whole number from 3 to 2^26; 'nstep' not a whole number from 0.
+   *
+   * *Notation.* Grid points x_i, density values p_i, theta, mu, sigma
+   * as in 'ousim()'.
+   *
+   * *Algorithm.* The explicit conservative scheme above, 'nstep' steps
+   * of 0.05 in stable sub-steps.
+   *
+   * *Assumptions.* Those of 'ousim()'; the zero-flux edges and the grid
+   * from 0 truncate the density.
    *
    * Value:
    *
@@ -44727,11 +48664,14 @@ export interface Fns {
    * -h (F_{i+1/2} - F_{i-1/2}) / \Delta
    * \sigma^2 h / (2 \Delta^2)
    * \max |v| h / \Delta
+   * \sum_i p_i \Delta = 1
    * \sigma + 1
    * \mu
    * \sigma^2 / (2 \theta)
    * 10^{10}
    * 2^{26}
+   * \theta
+   * \sigma
    * ```
    */
   fpdens(args?: Record<string, unknown> | string): Json;
@@ -44774,6 +48714,14 @@ export interface Fns {
    *
    * Errors: 'y' with fewer than five values or below 0; 'year' of
    * another length.
+   *
+   * *Notation.* Years t, x_t, y_t as above.
+   *
+   * *Algorithm.* Closed form (medians of log ratios); no fit of the
+   * differential equations is made.
+   *
+   * *Assumptions.* None that would make the rates estimates of a
+   * dynamical system: they are descriptive conventions, as said above.
    *
    * Value:
    *
@@ -45277,6 +49225,15 @@ export interface Fns {
    * (one value) or a period is missing. 'up', 'down' and 'flat' count
    * the changes above, below and equal to 0.
    *
+   * *Notation.* Values v_1, ..., v_m of a series in period order, s the
+   * number of lag steps.
+   *
+   * *Algorithm.* Closed form per series.
+   *
+   * *Assumptions.* None of a model: the compound growth rate is the
+   * constant rate that joins the first and last values, whatever the
+   * path between.
+   *
    * Value:
    *
    * A data frame of class 'yoysmry': 'group' (for a grouped table),
@@ -45299,6 +49256,7 @@ export interface Fns {
    * 100 (2^{1/4} - 1) = 18.92
    * s = (m - 1) / \mathrm{lag}
    * s = 0
+   * v_1, \dots, v_m
    * ```
    */
   yoysmry(args?: Record<string, unknown> | string): Json;
@@ -48311,6 +52269,30 @@ export interface Fns {
    * is the weight of the peaks for one account against one other, never
    * the probability that a person contributed or committed an offence.
    *
+   * Setting and notation:
+   *
+   * Markers (loci) indexed by the rows of 'peaks'; contributors k = 1,
+   * ..., K (K = 'nc'), their proportions m_k, allele copies n_k(a),
+   * genotypes g; y_a the height at allele a, T = 'at', p_a the
+   * frequencies, p_c, lambda, theta as above; the parameters (mu,
+   * omega, beta, xi, m) fitted separately under each account Hp and Hd.
+   *
+   * Algorithm:
+   *
+   * For each account, the log likelihood (the sum over genotypes of the
+   * unknowns, marker by marker) is maximised by BFGS over transformed
+   * parameters from several starting points, the best maximum kept;
+   * 'conv' reports the optimiser's convergence. With 'par' the
+   * likelihoods are evaluated once, no search.
+   *
+   * Assumptions:
+   *
+   * The gamma peak-height model with the stated stutter, degradation,
+   * drop-out and drop-in, the number of contributors, unrelated unknown
+   * contributors from the population of the frequencies (with theta),
+   * independent markers; the ratio is valid only within that model, and
+   * a local maximum gives a wrong ratio.
+   *
    * References:
    *
    * Cowell, R. G., Graversen, T., Lauritzen, S. L. and Mortera, J.
@@ -48357,6 +52339,15 @@ export interface Fns {
    * x_a
    * (\mu, \omega, \beta, \xi, m)
    * \mathrm{LR} = \frac{\max L(H_p)}{\max L(H_d)}.
+   * k = 1, \dots, K
+   * m_k
+   * n_k(a)
+   * p_a
+   * p_c
+   * \lambda
+   * \theta
+   * H_p
+   * H_d
    * ```
    */
   gmixlr(args?: Record<string, unknown> | string): Json;
@@ -49903,6 +53894,25 @@ export interface Fns {
    * mean of the zone's targets that have a value: with targets on a
    * regular grid, the mean of the interpolated surface over the zone.
    *
+   * *Notation.* Monitors m = 1, ..., M at (x_m, y_m) with values v_m;
+   * targets t at (x_t, y_t); with 'lonlat = TRUE', d_tm is the
+   * haversine distance 2 R asin(sqrt( sin^2(dphi / 2) + cos(phi_t)
+   * cos(phi_m) sin^2(dlambda / 2))) in km, R = 6371.0088, latitude phi
+   * and longitude lambda in radians.
+   *
+   * *Algorithm.* For each target, one scan of the monitors with a
+   * value: those at distance 0 decide alone; else those with d_tm <=
+   * 'rad' are partially sorted by (distance, monitor index) and the
+   * first 'k' (all when 'k = 0') are weighted. 'used' is the number of
+   * monitors averaged. Zonal means are plain means of the zone's
+   * targets with a value; 'n' counts them.
+   *
+   * *Assumptions.* IDW is a deterministic interpolator: it gives no
+   * standard error, its value lies between the smallest and largest
+   * monitor used, and it assumes that nearer monitors resemble the
+   * target more, with no account of the monitors' clustering or of
+   * anisotropy.
+   *
    * Value:
    *
    * Without 'zone', a data frame, one row per target: 'val' and 'used',
@@ -49942,6 +53952,14 @@ export interface Fns {
    * d_{tm}
    * v_m
    * \hat v_t = \frac{\sum_{m \in N_t} d_{tm}^{-p}\, v_m}{\sum_{m \in N_t} d_{tm}^{-p}}.
+   * m = 1, \dots, M
+   * (x_m, y_m)
+   * (x_t, y_t)
+   * 2 R \arcsin \sqrt{\sin^2(\Delta\varphi / 2) + \cos\varphi_t \cos\varphi_m \sin^2(\Delta\lambda / 2)}
+   * R = 6371.0088
+   * \varphi
+   * \lambda
+   * d_{tm} \le
    * ```
    */
   idwint(args?: Record<string, unknown> | string): Json;
@@ -50016,6 +54034,26 @@ export interface Fns {
    * are too optimistic; maps of local coefficients describe the data
    * and are not separate findings for each place.
    *
+   * *Notation.* Observations i, j = 1, ..., n at (u_i, v_i) and time
+   * t_i; d_s the Euclidean distance of (u, v) (the haversine in km with
+   * 'lonlat'), dt = |t_i - t_j|; x_i the row of the regressors, an
+   * intercept first when 'cons = TRUE'; p its length.
+   *
+   * *Algorithm.* For each pair (h, tau) of the grid (all of 'h' crossed
+   * with all of 'tau'), every local fit is made: A_i = X'W_i X inverted
+   * by Cholesky (a singular A_i is refused), S_ii = x_i' A_i^-1 x_i
+   * (w_{ii} = 1), the loo residual e_i / (1 - S_ii) (exactly the
+   * residual of the weighted fit at i without observation i), 'trs' =
+   * tr S, 'trss' = tr(S'S), 'edf' = n - 2 tr S + tr(S'S) and 'sigma2' =
+   * RSS / edf; 'aicc' is 'NaN' when n - 2 - tr S <= 0. The pair with
+   * the smallest 'crit' (the first on ties) is refitted and returned;
+   * 'r2' = 1 - RSS / sum (y_i - ybar)^2. Cost O(n^2 p^2) per pair.
+   *
+   * *Assumptions.* Independent errors with a common variance; the
+   * coefficients vary smoothly over space and time at the scale of h;
+   * the standard errors treat h and tau as fixed and the local fits as
+   * unbiased. No test of nonstationarity is made.
+   *
    * Value:
    *
    * An object of class 'gtwreg', a list: 'coef' and 'se', matrices of
@@ -50052,6 +54090,25 @@ export interface Fns {
    * e_i
    * \mathrm{CV} = \sum_i \Big(\frac{e_i}{1 - S_{ii}}\Big)^2, \qquad \mathrm{AICc} = n \log\frac{\mathrm{RSS}}{n} + n \log(2\pi) + n \frac{n + \mathrm{tr} S}{n - 2 - \mathrm{tr} S}
    * \hat\sigma^2 (X^\top W_i X)^{-1} X^\top W_i^2 X (X^\top W_i X)^{-1}, \qquad \hat\sigma^2 = \frac{\mathrm{RSS}}{n - 2\, \mathrm{tr} S + \mathrm{tr}(S^\top S)}.
+   * i, j = 1, \dots, n
+   * (u_i, v_i)
+   * t_i
+   * d_t = |t_i - t_j|
+   * x_i
+   * (h, \tau)
+   * A_i = X^\top W_i X
+   * A_i
+   * S_{ii} = x_i^\top A_i^{-1} x_i
+   * w_{ii} = 1
+   * e_i / (1 - S_{ii})
+   * = \mathrm{tr} S
+   * = \mathrm{tr}(S^\top S)
+   * = n - 2\,\mathrm{tr} S + \mathrm{tr}(S^\top S)
+   * = \mathrm{RSS} / \mathrm{edf}
+   * n - 2 - \mathrm{tr} S \le 0
+   * = 1 - \mathrm{RSS} / \sum_i (y_i - \bar y)^2
+   * O(n^2 p^2)
+   * \tau
    * ```
    */
   gtwreg(args?: Record<string, unknown> | string): Json;
@@ -50103,6 +54160,22 @@ export interface Fns {
    * rule joins them, and a pair of levels never observed together is no
    * rule.
    *
+   * *Notation.* Observations i = 1, ..., N with one level a of 'x' and
+   * one level b of 'y'; the items are the levels of either variable,
+   * named 'name=level'.
+   *
+   * *Algorithm.* One cross-tabulation gives N_a, N_b and N_ab. The
+   * candidate rules are {} => b for every level of either variable
+   * (with 'empty'), and a => b for every pair of levels of the two
+   * variables in either direction; a rule is kept when its support is
+   * at least 'minsup' and its confidence at least 'minconf' (the same
+   * thresholds as Apriori, which with two variables finds exactly these
+   * rules).
+   *
+   * *Assumptions.* None beyond the counts: the measures are descriptive
+   * shares of these data, with no sampling error or test, and a rule
+   * found among many candidates can be chance.
+   *
    * Value:
    *
    * A data frame, one row per rule: 'lhs', 'rhs' (items '"name=level"',
@@ -50133,6 +54206,8 @@ export interface Fns {
    * N_b
    * \{\} \Rightarrow b
    * N_a = N
+   * i = 1, \dots, N
+   * a \Rightarrow b
    * ```
    */
   asrule(args?: Record<string, unknown> | string): Json;
@@ -50222,6 +54297,23 @@ export interface Fns {
    * 'hi'; with the unit values as the attribute 'units' (a matrix,
    * units by rows of the table).
    *
+   * Setting and notation:
+   *
+   * Units i = 1, ..., N, their estimates lambda_l,i (lags l = 1, ..., p
+   * of y) and beta_l,i (lags l = 0, ..., q of x); theta_i, phi_i and
+   * their means as above.
+   *
+   * Algorithm:
+   *
+   * The closed forms unit by unit, then the mean group estimate and its
+   * variance.
+   *
+   * Assumptions:
+   *
+   * Those of the 'ccepnl()' fit; the mean group variance treats the
+   * unit estimates as independent draws around a common mean (random
+   * coefficients) and is large-N.
+   *
    * References:
    *
    * Ditzen, J. (2021). Estimating long-run effects and the exponent of
@@ -50254,6 +54346,11 @@ export interface Fns {
    * \bar\theta = \frac{1}{N} \sum_i \theta_i, \qquad \widehat{\mathrm{Var}}(\bar\theta) = \frac{\sum_i (\theta_i - \bar\theta)^2}{N (N - 1)}
    * \phi_i
    * \phi
+   * i = 1, \dots, N
+   * \hat\lambda_{l,i}
+   * l = 1, \dots, p
+   * \hat\beta_{l,i}
+   * l = 0, \dots, q
    * ```
    */
   lrcce(args?: Record<string, unknown> | string): Json;
@@ -50470,6 +54567,17 @@ export interface Fns {
    * numbers, by 'pop' not finite numbers greater than 0 (a missing
    * value refused in each); and the refusals of the other arguments by
    * the steps (for instance 'level' outside (0, 1)).
+   *
+   * *Notation.* Periods t, groups g, counts x_{gt}, populations N_{gt},
+   * as above.
+   *
+   * *Algorithm.* The four steps in turn, each by its own function; the
+   * p-values of all changes are adjusted together by 'adj'.
+   *
+   * *Assumptions.* Those of the steps: counts as Poisson (or binomial)
+   * draws for the intervals and tests, rounding of the release as 'rnd'
+   * states; the adjustment controls the false discovery rate under
+   * independence or positive dependence of the tests.
    *
    * Value:
    *
@@ -51085,6 +55193,23 @@ export interface Fns {
    * unshaded) and 'col' (its fill, 'NA' when unshaded); 'breaks'; and
    * 'bbox', the box drawn ('xmin', 'xmax', 'ymin', 'ymax').
    *
+   * Setting and notation:
+   *
+   * Areas a = 1, ..., A with values v_a; K the classes, b_0 < ... < b_K
+   * the breaks, m the finite values, v(j) their order statistics, Q(p)
+   * the type-7 quantile.
+   *
+   * Algorithm:
+   *
+   * The breaks and classes in closed form (a sort for the quantiles),
+   * the bounding box over every vertex; then the drawing.
+   *
+   * Assumptions:
+   *
+   * None: the classes describe the values. Comparing shades between
+   * areas assumes their values are on one scale (rates, not counts of
+   * areas of different populations).
+   *
    * References:
    *
    * Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical
@@ -51102,6 +55227,10 @@ export interface Fns {
    * b_k = v_{(1)} + k \frac{v_{(m)} - v_{(1)}}{K}, \quad k = 0, \dots, K,
    * b_k = Q(k / K)
    * Q(p) = v_{(j)} + (h - j)\,(v_{(j+1)} - v_{(j)}), \quad h = (m - 1)p + 1, \quad j = \lfloor h \rfloor.
+   * a = 1, \dots, A
+   * v_a
+   * b_0 < \dots < b_K
+   * v_{(j)}
    * ```
    */
   chomap(args?: Record<string, unknown> | string): Json;
@@ -51184,6 +55313,27 @@ export interface Fns {
    * row per cluster number from 1 to the largest ('cl', the centre 'x'
    * and 'y', 'NaN' for a number no point has, and 'n' its points); and
    * 'bbox', the box drawn ('xmin', 'xmax', 'ymin', 'ymax').
+   *
+   * Setting and notation:
+   *
+   * Points s_i = (x_i, y_i), clusters g (noise apart), n_g the points
+   * of cluster g, its centre sbar_g = mean of the s_i of g.
+   *
+   * Algorithm:
+   *
+   * The bounding box and the centres in closed form; then the drawing.
+   *
+   * Assumptions:
+   *
+   * None: the map shows the points and the clusters given.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * s_i = (x_i, y_i)
+   * n_g
+   * \bar s_g = n_g^{-1} \sum_{i \in g} s_i
+   * ```
    */
   ptmap(args?: Record<string, unknown> | string): Json;
   /**
@@ -51236,6 +55386,21 @@ export interface Fns {
    * the drawing order, 'NA' when not drawn); 'rmax'; and 'bbox', the
    * box drawn ('xmin', 'xmax', 'ymin', 'ymax').
    *
+   * Setting and notation:
+   *
+   * Points i with values v_i >= 0, rmax the largest radius, r_i the
+   * radii.
+   *
+   * Algorithm:
+   *
+   * The radii in closed form; the drawing order by decreasing radius;
+   * the box of the points widened by rmax.
+   *
+   * Assumptions:
+   *
+   * None: the circles show the values; comparing them assumes the
+   * values are on one scale.
+   *
    * The formulas in LaTeX:
    *
    * ```latex
@@ -51243,6 +55408,8 @@ export interface Fns {
    * r_{\max}
    * \pi r_i^2
    * v_i
+   * v_i \ge 0
+   * r_i
    * ```
    */
   prpmap(args?: Record<string, unknown> | string): Json;
@@ -51390,6 +55557,18 @@ export interface Fns {
    * repeat (the system is singular); 'lam' below 0; 'nx' or 'ny'
    * outside 2 to 1000.
    *
+   * *Notation.* As above: K_ij = phi(|s_i - s_j|), T the n x 3 matrix
+   * of (1, x_i, y_i), lam = 'lam'.
+   *
+   * *Algorithm.* The (n + 3) x (n + 3) linear system is solved directly
+   * (O(n^3)); the surface is evaluated at each of the 'nx' by 'ny' grid
+   * points over the box of the points.
+   *
+   * *Assumptions.* A smooth surface; 'lam' is chosen by the user (no
+   * cross-validation), the values are taken as exact when 'lam = 0',
+   * and no standard error of the surface is given; outside the convex
+   * hull of the points the surface extrapolates.
+   *
    * Value:
    *
    * An object of class 'tpsurf', a list: 'x' and 'y' (the grid), 'z'
@@ -51424,6 +55603,10 @@ export interface Fns {
    * \lambda'
    * \lambda
    * \phi
+   * K_{ij} = \phi(\lVert s_i - s_j \rVert)
+   * n \times 3
+   * (n + 3) \times (n + 3)
+   * O(n^3)
    * ```
    */
   tpsurf(args?: Record<string, unknown> | string): Json;
@@ -51708,6 +55891,23 @@ export interface Fns {
    * "acat"' only, 'fam', '"acat"' (the cumulative fit has no 'fam', as
    * before).
    *
+   * Setting and notation:
+   *
+   * Rows i = 1, ..., n with outcome y_i in {1, ..., M} (the levels of
+   * 'lev', lowest first) and covariates x_i ('x'); thresholds j = 1,
+   * ..., M - 1 with intercepts a_j and slopes b_j; l the log likelihood
+   * sum_i log P(y = y_i | x_i), V the inverse of the Hessian of -l at
+   * the estimate, q the parameters.
+   *
+   * Assumptions:
+   *
+   * Independent rows; the logistic link with the stated pattern of free
+   * and parallel slopes; the standard errors and tests are large-sample
+   * (Wald and likelihood ratio), poor with sparse outcome levels. Under
+   * '"cum"' with free slopes the model is valid only where the fitted
+   * probabilities are positive, which is checked at the data and
+   * nowhere else.
+   *
    * References:
    *
    * Peterson, B. and Harrell, F. E. (1990). Partial proportional odds
@@ -51756,6 +55956,13 @@ export interface Fns {
    * x^\top\beta_j - \tau_j
    * \alpha_j
    * \beta_j
+   * i = 1, \dots, n
+   * y_i \in \{1, \dots, M\}
+   * x_i \in \mathbb{R}^p
+   * \ell
+   * \sum_i \log P(y = y_i \mid x_i)
+   * \hat V
+   * -\ell
    * ```
    */
   gologt(args?: Record<string, unknown> | string): Json;
@@ -51805,6 +56012,26 @@ export interface Fns {
    * as '"low|med"') and one column per term of 'v'; 'wald', the rows of
    * the fit's Wald tests for the covariates of 'v'.
    *
+   * Setting and notation:
+   *
+   * As in 'gologt()': thresholds j, terms k, estimates b_jk and their
+   * covariance V.
+   *
+   * Algorithm:
+   *
+   * A rearrangement of the fit's 'coef' table into matrices; nothing is
+   * estimated.
+   *
+   * Assumptions:
+   *
+   * Those of the 'gologt()' fit it reads.
+   *
+   * References:
+   *
+   * Williams, R. (2006). Generalized ordered logit/partial proportional
+   * odds models for ordinal dependent variables. _The Stata Journal_,
+   * 6(1), 58-82. <https://doi.org/10.1177/1536867X0600600104>
+   *
    * See Also:
    *
    * 'gologt()'.
@@ -51816,6 +56043,8 @@ export interface Fns {
    * \alpha_j
    * \mathrm{est}_{jk} = \hat\beta_{jk}, \qquad \mathrm{se}_{jk} = \sqrt{\hat V(\hat\beta_{jk})},
    * \hat\beta_k
+   * \hat\beta_{jk}
+   * \hat V
    * ```
    */
   gocoef(args?: Record<string, unknown> | string): Json;
@@ -51884,6 +56113,18 @@ export interface Fns {
    *
    * The orders and rows are drawn in the compiled core from 'seed', the
    * same on every platform; 'f' is called once on all the rows.
+   *
+   * *Notation.* As above: M sampled orders and background rows, b_1,
+   * b_2 the two hybrid rows of each draw.
+   *
+   * *Algorithm.* Monte Carlo over random input orders and rows of 'x'
+   * (the compiled core's generator from 'seed'), two calls of 'f' per
+   * draw and input; the standard error is that of the Monte Carlo mean.
+   *
+   * *Assumptions.* The explanation describes the prediction function
+   * 'f' on these rows, not the world: it is not causal, and where
+   * inputs are correlated, setting one while holding the others makes
+   * rows the data never contain.
    *
    * Value:
    *
@@ -51980,6 +56221,16 @@ export interface Fns {
    * A_0 = 0, and 'ale' is A_k - sum_l |N_l| (A_(l-1) + A_l) / 2 / n; an
    * empty interval has eff = 0.
    *
+   * *Notation.* As above: edges z_k, bins N_k.
+   *
+   * *Algorithm.* Two calls of 'f' per bin (the rows of the bin set to
+   * each edge), the mean differences accumulated and centred.
+   *
+   * *Assumptions.* The explanation describes the prediction function
+   * 'f' on these rows, not the world: it is not causal, and where
+   * inputs are correlated, setting one while holding the others makes
+   * rows the data never contain.
+   *
    * Value:
    *
    * An object of class 'xpale', a list: 'ale', a data frame with the
@@ -52006,6 +56257,7 @@ export interface Fns {
    * A_0 = 0
    * A_k - \frac{1}{n} \sum_l |N_l| (A_{l-1} + A_l) / 2
    * eff = 0
+   * z_k
    * ```
    */
   xpale(args?: Record<string, unknown> | string): Json;
@@ -52073,6 +56325,15 @@ export interface Fns {
    * and the mean over the rows of x is the partial dependence at z_g. A
    * profile describes the fitted function, not the world: grid values
    * far from a row's other inputs are extrapolation.
+   *
+   * *Notation.* As in the display above.
+   *
+   * *Algorithm.* One call of 'f' per grid value on the rows of 'newx'.
+   *
+   * *Assumptions.* The explanation describes the prediction function
+   * 'f' on these rows, not the world: it is not causal, and where
+   * inputs are correlated, setting one while holding the others makes
+   * rows the data never contain.
    *
    * Value:
    *
@@ -52182,6 +56443,18 @@ export interface Fns {
    * l of log p_l, and warns that with no model there is no causal
    * reading.
    *
+   * *Notation.* Input v, grid values g, the other inputs x_i,-v of row
+   * i.
+   *
+   * *Algorithm.* One call of 'f' on the n rows with x_v = g, for each
+   * grid value; the mean of the predictions (on the centred-logit scale
+   * with '"clogit"').
+   *
+   * *Assumptions.* The explanation describes the prediction function
+   * 'f' on these rows, not the world: it is not causal, and where
+   * inputs are correlated, setting one while holding the others makes
+   * rows the data never contain.
+   *
    * Value:
    *
    * An object of class 'xppdp', a list: 'pd', a data frame with the
@@ -52210,6 +56483,8 @@ export interface Fns {
    * pd(g) = \frac{1}{n} \sum_{i=1}^n \frac{1}{2} \mathrm{logit}\,\hat f(x_{i,-v}, x_v = g).
    * p_k
    * f_k = \log p_k - K^{-1} \sum_l \log p_l
+   * x_{i,-v}
+   * x_v = g
    * ```
    */
   xppdp(args?: Record<string, unknown> | string): Json;
@@ -52305,6 +56580,18 @@ export interface Fns {
    * it measures a contribution to classification accuracy, not causal
    * importance.
    *
+   * *Notation.* Rows i = 1, ..., n, inputs j, outcome y_i, predictions
+   * f(x_i), shuffles r = 1, ..., nrep; L_0 the loss before shuffling.
+   *
+   * *Algorithm.* For each input and shuffle, the column is permuted
+   * (the compiled core's generator from 'seed'), 'f' predicts, and the
+   * loss is recomputed: p nrep calls of 'f'.
+   *
+   * *Assumptions.* The explanation describes the prediction function
+   * 'f' on these rows, not the world: it is not causal, and where
+   * inputs are correlated, setting one while holding the others makes
+   * rows the data never contain.
+   *
    * Value:
    *
    * An object of class 'xpimp', a list: 'imp', a data frame with one
@@ -52353,6 +56640,11 @@ export interface Fns {
    * \ell_i = 1\{1(\hat f_i > 1/2) \ne y_i\}
    * L^{(h)} = n_h^{-1} \sum_{i \in h} \ell_i
    * y = 1
+   * i = 1, \dots, n
+   * y_i
+   * \hat f(x_i)
+   * r = 1, \dots, nrep
+   * p \cdot nrep
    * ```
    */
   xpimp(args?: Record<string, unknown> | string): Json;
@@ -52949,6 +57241,33 @@ export interface Fns {
    * computed); 'nflag'; 'ncontrol'; and 'se', 'adj', 'alpha', 'level',
    * 'nperm', 'seed' ('NA' without permutations).
    *
+   * Setting and notation:
+   *
+   * Rows i = 1, ..., n; treatment d_i ('d'); covariates x_i ('x');
+   * outcomes Y: the primary ('y') and the negative controls ('nc'); X
+   * the n by K = p + 2 matrix of the intercept, x and d; e_i the
+   * residuals; b the coefficient of d, whose true value is 0 for a
+   * negative control.
+   *
+   * Algorithm:
+   *
+   * One least squares fit per outcome (closed form). With 'nperm', one
+   * permutation of the rows per replicate, from the package's generator
+   * seeded by 'seed', applied to every outcome's Yt; the coefficient of
+   * dt recomputed on the permuted residuals. The adjustment is that of
+   * 'stats::p.adjust()' over the controls only (the primary outcome is
+   * not adjusted).
+   *
+   * Assumptions:
+   *
+   * The test of a control is valid when its regression is correctly
+   * specified for its mean and its errors are independent (HC1 allows
+   * unequal variances; '"iid"' assumes them equal); Kennedy's test is
+   * approximate (the residuals are not exchangeable exactly). The
+   * falsification logic assumes the control shares the confounding of
+   * the primary outcome and has no causal path from d: a control
+   * outside that is no check.
+   *
    * References:
    *
    * Lipsitch, M., Tchetgen Tchetgen, E. and Cohen, T. (2010). Negative
@@ -52978,6 +57297,12 @@ export interface Fns {
    * \tilde Y
    * \tilde d
    * |\hat\beta|
+   * i = 1, \dots, n
+   * d_i
+   * x_i \in \mathbb{R}^{p}
+   * K = p + 2
+   * \hat e_i
+   * \beta
    * ```
    */
   falsctl(args?: Record<string, unknown> | string): Json;
@@ -53173,6 +57498,45 @@ export interface Fns {
    * how much the analyst's choices move the estimate, not which choice
    * is right.
    *
+   * *Notation.* Rows i = 1, ..., n; D_i the treatment 'd';
+   * specification s pairs an outcome y^{(s)} with the design X_s = [1,
+   * x, the optional covariates of its subset] of q_s - 1 columns, q_s
+   * counting the intercept and D. Specifications are listed outcome by
+   * outcome, the subsets within an outcome in the order of their bit
+   * patterns (bit j set: the j-th optional covariate in).
+   *
+   * *Estimator and standard error.* With rd and ry the residuals of D
+   * and y^{(s)} on X_s (Frisch-Waugh-Lovell), e = ry - b_s rd and nu_s
+   * = n - q_s,
+   *
+   * b_s = sum rd ry / sum rd^2, Var_HC1 = n / nu_s sum
+   * rd^2 e^2 / (sum rd^2)^2, Var_iid = sum e^2 / nu_s / sum rd^2,
+   *
+   * t_s = b_s / se_s, p_s = 2 pt(-|t_s|, nu_s) and the interval b_s +/-
+   * qt((1 + level) / 2, nu_s) se_s: Student's t with nu_s degrees of
+   * freedom for both standard errors (exact only for the classical one
+   * under normal errors). A specification whose treatment keeps less
+   * than 1e-10 of its centred sum of squares after X_s is refused.
+   *
+   * *Algorithm.* One least squares projection per subset, reused for
+   * every outcome. '"perm"': each null data set is a uniform random
+   * permutation of D (Fisher-Yates), refitted against the stored ry.
+   * '"boot"': each draws n rows with replacement as frequency weights,
+   * refits every specification by weighted least squares and reports
+   * b*_s - b_s (the estimate on y - b_s D) with its weighted standard
+   * error; a draw with a singular fit or a zero standard error is left
+   * out. One stream of the package's generator from 'seed'. A null
+   * value of sg M* or sg Z* counts as at least as extreme when it is
+   * within 1e-9 |M| (or 1e-9 |Z|) below the observed value, so that
+   * rounding does not decide ties. Cost O(nsim K n q).
+   *
+   * *Assumptions.* The permutation null is exact for the sharp null of
+   * no effect when D was randomised independently of the rows; for
+   * observational data it tests exchangeability of D, which confounding
+   * breaks. The bootstrap null is asymptotic and assumes independent
+   * rows. Every specification is weighted equally: the curve is only as
+   * reasonable as the set of choices listed.
+   *
    * Value:
    *
    * An object of class 'specrv', a list: 'spec', one row per
@@ -53207,6 +57571,30 @@ export interface Fns {
    * \sigma M^* \ge \sigma M
    * N^* \ge N
    * \sigma Z^* \ge \sigma Z
+   * i = 1, \dots, n
+   * D_i
+   * y^{(s)}
+   * X_s = [1, x, \text{the optional covariates of its subset}]
+   * q_s - 1
+   * q_s
+   * \tilde D
+   * \tilde y
+   * X_s
+   * e = \tilde y - \hat b_s \tilde D
+   * \nu_s = n - q_s
+   * \hat b_s = \frac{\sum_i \tilde D_i \tilde y_i}{\sum_i \tilde D_i^2}, \quad \widehat{\mathrm{Var}}_{HC1} = \frac{n}{\nu_s} \frac{\sum_i \tilde D_i^2 e_i^2}{(\sum_i \tilde D_i^2)^2}, \quad \widehat{\mathrm{Var}}_{iid} = \frac{\sum_i e_i^2 / \nu_s}{\sum_i \tilde D_i^2},
+   * t_s = \hat b_s / \mathrm{se}_s
+   * p_s = 2 F_{t,\nu_s}(-|t_s|)
+   * \hat b_s \pm t_{\nu_s, (1 + \mathrm{level})/2}\, \mathrm{se}_s
+   * \nu_s
+   * 10^{-10}
+   * \hat b^*_s - \hat b_s
+   * y - \hat b_s D
+   * \sigma M^*
+   * \sigma Z^*
+   * 10^{-9} |M|
+   * 10^{-9} |Z|
+   * O(\mathrm{nsim} \cdot K n q)
    * ```
    */
   specrv(args?: Record<string, unknown> | string): Json;
@@ -53304,6 +57692,29 @@ export interface Fns {
    * 'ntarget', 'smd', 'dmean', 'gindex', 'ess'); 'bal', a data frame
    * ('var', 'target', 'trial', 'wtrial', 'smd', 'wsmd'); and 'target'.
    *
+   * Setting and notation:
+   *
+   * Rows i = 1, ..., n; S_i in {0, 1} the trial indicator, x_i the
+   * covariates, e_i the trimmed sampling score, w_i the weight, T the
+   * target rows, B the bins ('bins'). The estimand the weights serve is
+   * a mean over the target, such as the target average treatment effect
+   * E[Y(1) - Y(0) | T]; no outcome is used here.
+   *
+   * Algorithm:
+   *
+   * The maximum-likelihood logistic regression of 'lgtreg()' in the
+   * compiled core (tolerance 1e-10, at most 50 iterations; refused when
+   * the covariates separate the trial from the rest), then the closed
+   * forms above.
+   *
+   * Assumptions:
+   *
+   * Generalising with these weights assumes that, given x, trial
+   * membership is independent of the treatment effect (no unmeasured
+   * effect modifier differs between trial and target), positivity
+   * (every target unit has P(S = 1 | x) > 0), and a correctly specified
+   * logistic model for S.
+   *
    * References:
    *
    * Stuart, E. A., Cole, S. R., Bradshaw, C. P. and Leaf, P. J. (2011).
@@ -53352,6 +57763,13 @@ export interface Fns {
    * f_{Tb}
    * \sum_i w_i x_{ij} / \sum_i w_i
    * e_i
+   * i = 1, \dots, n
+   * S_i \in \{0, 1\}
+   * x_i \in \mathbb{R}^p
+   * w_i
+   * E[Y(1) - Y(0) \mid \mathcal{T}]
+   * 10^{-10}
+   * P(S = 1 \mid x) > 0
    * ```
    */
   gensw(args?: Record<string, unknown> | string): Json;
@@ -53438,6 +57856,18 @@ export interface Fns {
    * one arm only; covariates missing; 'trim' not from 0 to below 0.5;
    * 'nboot' or 'seed' out of range; a fit that fails on the data.
    *
+   * *Notation.* Rows i with s_i in {0, 1} (in the trial), covariates
+   * x_i, and in the trial treatment d_i and outcome y_i; the estimand
+   * is tau = E[Y(1) - Y(0) | target].
+   *
+   * *Algorithm.* Closed-form least squares per arm; the sampling score
+   * by logistic regression as in 'gensw()'; the stratified bootstrap
+   * draws from 'seed'.
+   *
+   * *Assumptions.* As stated above: randomisation within the trial,
+   * exchangeability of trial and target given x (no effect modifier
+   * left out), positivity, and the working model of each estimator.
+   *
    * Value:
    *
    * An object of class 'trnsp', a list: 'tab', a data frame with rows
@@ -53477,6 +57907,11 @@ export interface Fns {
    * \hat\tau_{iow} = \frac{\sum_{s_i = 1, d_i = 1} w_i y_i}{\sum_{s_i = 1, d_i = 1} w_i} - \frac{\sum_{s_i = 1, d_i = 0} w_i y_i}{\sum_{s_i = 1, d_i = 0} w_i}.
    * \hat\tau \pm z_{1 - \alpha/2}\, \mathrm{se}
    * 1 - \alpha
+   * s_i \in \{0, 1\}
+   * x_i
+   * d_i
+   * y_i
+   * \tau = E[Y(1) - Y(0) \mid i \in \mathcal{T}]
    * ```
    */
   trnsp(args?: Record<string, unknown> | string): Json;
@@ -53858,6 +58293,21 @@ export interface Fns {
    * 'nmis', the missing values of each column; and 'm', 'k', 'maxit',
    * 'seed'.
    *
+   * Setting and notation:
+   *
+   * Rows i = 1, ..., n; columns y_1, ... to impute and complete columns
+   * x; m imputations, k donors; Q_l, U_l, Qbar, Ubar, B, T, lambda, nu,
+   * r as above. The estimand is that of the analysis (a coefficient or
+   * a mean) in the complete data.
+   *
+   * Algorithm:
+   *
+   * m independent chains of 'maxit' rounds of chained equations, each
+   * imputation step the ridge least squares fit, one draw of the scale
+   * and coefficients, and type 1 matching among the k nearest fitted
+   * values; then the analysis on each completed set and Rubin's rules.
+   * No convergence check: 'maxit' is fixed.
+   *
    * References:
    *
    * van Buuren, S. (2018). _Flexible Imputation of Missing Data_, 2nd
@@ -53893,6 +58343,11 @@ export interface Fns {
    * \bar Q / \sqrt T
    * r = (1 + 1/m) B / \bar U
    * (r + 2 / (\nu + 3)) / (r + 1)
+   * i = 1, \dots, n
+   * y_1, \dots
+   * \bar U
+   * \lambda
+   * \nu
    * ```
    */
   mipmm(args?: Record<string, unknown> | string): Json;
@@ -54020,6 +58475,22 @@ export interface Fns {
    * 'iter', 'conv'; 'nboot', 'nfail', 'level'. 'summary()' returns
    * 'eff'.
    *
+   * Setting and notation:
+   *
+   * Units i = 1, ..., N, times t = 1, ..., T (a balanced panel),
+   * outcome y_it, covariates x_it, r factors f_t with loadings
+   * lambda_i, a_i the adoption period, D the treated unit-periods. The
+   * estimand is the average effect on the treated unit-periods,
+   * E[y_it(1) - y_it(0) | (i, t) in D], and its event-time profile.
+   *
+   * Algorithm:
+   *
+   * Bai's alternation on the never-treated units (eigenvectors of W W',
+   * then least squares for b) until b moves by less than 'tol' or
+   * 'maxit' alternations ('conv' says which); least squares for each
+   * treated unit's alpha_i and lambda_i; the cross-validation and the
+   * bootstrap refit the same steps.
+   *
    * References:
    *
    * Bai, J. (2009). Panel data models with interactive fixed effects.
@@ -54044,6 +58515,15 @@ export interface Fns {
    * \widehat{\mathrm{ATT}} = \frac{1}{|\mathcal{D}|} \sum_{(i,t) \in \mathcal{D}} \{y_{it} - \hat y_{it}(0)\}, \quad \widehat{\mathrm{ATT}}_e = \frac{1}{n_e} \sum_{i: a_i + e \le T} \{y_{i, a_i + e} - \hat y_{i, a_i + e}(0)\},
    * n_e
    * \mathrm{est} \pm z_{(1 + c)/2}\, \mathrm{se}
+   * i = 1, \dots, N
+   * t = 1, \dots, T
+   * y_{it}
+   * x_{it} \in \mathbb{R}^p
+   * f_t \in \mathbb{R}^r
+   * \lambda_i
+   * E[y_{it}(1) - y_{it}(0) \mid (i, t) \in \mathcal{D}]
+   * \beta
+   * \alpha_i
    * ```
    */
   ifesc(args?: Record<string, unknown> | string): Json;
@@ -58073,6 +62553,26 @@ export interface Fns {
    * 'flo', 'fhi' and 'why'. Attributes: 'dt', the interval in seconds,
    * and 'snap', the last reading, for 'since'.
    *
+   * Setting and notation:
+   *
+   * dt the interval, c0, c1 the readings of an energy counter of range
+   * M, P_k power samples at times t_k, u a mean utilisation, rated a
+   * rated power, tau_pid and tau_busy CPU times; E the energy in
+   * joules.
+   *
+   * Algorithm:
+   *
+   * One reading of every source at the start, one every 'step' seconds
+   * (or the earlier reading of 'since'), one at the end; the formulas
+   * above per device; no smoothing, no retry.
+   *
+   * Assumptions:
+   *
+   * The counters measure what their drivers say (RAPL is itself a model
+   * on some CPUs); the estimates assume power proportional to
+   * utilisation at the rated power, which the factors 'flo' and 'fhi'
+   * bound only as far as the comparison they come from goes.
+   *
    * References:
    *
    * Linux kernel documentation: Power Capping Framework; sysfs ABI of
@@ -58106,6 +62606,10 @@ export interface Fns {
    * E = P_{\mathrm{rated}}\, u\, \Delta
    * E\, \tau_{\mathrm{pid}} / \tau_{\mathrm{busy}}
    * E / \Delta
+   * P_k
+   * P_{\mathrm{rated}}
+   * \tau_{\mathrm{pid}}
+   * \tau_{\mathrm{busy}}
    * ```
    */
   hwpwr(args?: Record<string, unknown> | string): Json;
@@ -58267,6 +62771,33 @@ export interface Fns {
    * (how the energy was taken, or why it was not counted). The print
    * method shows a short summary.
    *
+   * Setting and notation:
+   *
+   * t the wall time in hours (at least the CPU time over the cores), u
+   * in [0, 1] the utilisation, P_cpu and P_mem the powers, M the memory
+   * in GB, PUE, I as above, E_dev the summed energy of the counted
+   * devices before PUE; under '"rapl"', Delta the change of the
+   * counters in kWh. With devices the model reads E = (t (P_cpu u + M
+   * P_mem) / 1000 + E_dev) PUE.
+   *
+   * Algorithm:
+   *
+   * Arguments and the intensity first; RAPL counters (and /proc/stat
+   * for '"machine"') read before and after 'expr'; u the process or
+   * machine share over the run, or the number given; the energy from
+   * the counters ('"rapl"', CPU from the counter difference,
+   * wrap-around of a counter at its range taken into account by the
+   * core) or the model; then CO2 = E I. No iteration.
+   *
+   * Assumptions:
+   *
+   * The model assumes power linear in utilisation (or codecarbon's
+   * curves) at the stated P_cpu and memory power, and the whole memory
+   * charged; RAPL measures the CPU packages only. Other processes
+   * running at the same time are charged to the computation under
+   * '"machine"' and under RAPL. The result is an estimate of the order
+   * of magnitude, not a meter reading.
+   *
    * References:
    *
    * Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green
@@ -58294,6 +62825,12 @@ export interface Fns {
    * P_{mem} = 0.3725
    * 0.1 + 0.9 u^3
    * E \times
+   * u \in [0, 1]
+   * P_{mem}
+   * E_{dev}
+   * \Delta
+   * E = (t (P_{cpu} u + M P_{mem}) / 1000 + E_{dev}) PUE
+   * CO_2 = E I
    * ```
    */
   co2fp(args?: Record<string, unknown> | string): Json;
@@ -59164,6 +63701,15 @@ export interface Fns {
    * drawn from R's generator with a fixed seed (R's own random stream
    * is restored).
    *
+   * *Notation.* The exposure x_i of unit i (or the given mean), the
+   * reference level, the baseline rate and the population; the symbols
+   * of the stages are those of their pages ('crfpm25()', 'crfno2()' and
+   * the burden functions).
+   *
+   * *Algorithm.* The stages run in the fixed order above, each a closed
+   * form; the assumption log is built before them, and a failed
+   * assumption stops the report with 'status' '"assumption_failure"'.
+   *
    * Value:
    *
    * 'vrfpol()': the report as a list of class 'vrfpol'; its 'status' is
@@ -59210,6 +63756,7 @@ export interface Fns {
    * y_0 \, N p \, (1 - e^{-\beta \Delta}), \qquad \beta = \frac{\log RR}{\max(\Delta, 10^{-9})},
    * x_{ref}
    * y_0
+   * x_i
    * ```
    */
   polrpttxt(args?: Record<string, unknown> | string): Json;
@@ -59337,6 +63884,15 @@ export interface Fns {
    * drawn from R's generator with a fixed seed (R's own random stream
    * is restored).
    *
+   * *Notation.* The exposure x_i of unit i (or the given mean), the
+   * reference level, the baseline rate and the population; the symbols
+   * of the stages are those of their pages ('crfpm25()', 'crfno2()' and
+   * the burden functions).
+   *
+   * *Algorithm.* The stages run in the fixed order above, each a closed
+   * form; the assumption log is built before them, and a failed
+   * assumption stops the report with 'status' '"assumption_failure"'.
+   *
    * Value:
    *
    * 'vrfpol()': the report as a list of class 'vrfpol'; its 'status' is
@@ -59383,6 +63939,7 @@ export interface Fns {
    * y_0 \, N p \, (1 - e^{-\beta \Delta}), \qquad \beta = \frac{\log RR}{\max(\Delta, 10^{-9})},
    * x_{ref}
    * y_0
+   * x_i
    * ```
    */
   vrfpol(args?: Record<string, unknown> | string): Json;
@@ -63388,6 +67945,12 @@ export interface Fns {
    *
    *    level: The confidence level of the intervals.
    *
+   * Details:
+   *
+   * *Notation.* Stops i with date, clock time, group g and place
+   * (latitude, longitude); D_g, N_g the stops of group g in daylight
+   * and darkness within the window; the other symbols as above.
+   *
    * Value:
    *
    * A list of class 'vodprp': 'win', a named vector ('lo' and 'hi', the
@@ -63586,6 +68149,8 @@ export interface Fns {
    * The formulas in LaTeX:
    *
    * ```latex
+   * D_g
+   * N_g
    * T = (J + m / 1440 - 2451545) / 36525
    * \begin{aligned} L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T) \pmod{360},\\ M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\ e &= 0.016708634 - T (0.000042037 + 0.0000001267 T),\\ C &= (1.914602 - T (0.004817 + 0.000014 T)) \sin M + (0.019993 - 0.000101 T) \sin 2M + 0.000289 \sin 3M,\\ \Omega &= 125.04 - 1934.136 T,\\ \lambda &= L_0 + C - 0.00569 - 0.00478 \sin \Omega,\\ \varepsilon &= 23 + \{26 + (21.448 - T (46.815 + T (0.00059 - 0.001813 T))) / 60\} / 60 + 0.00256 \cos \Omega,\\ \delta &= \arcsin(\sin \varepsilon \sin \lambda), \qquad y = \tan^2(\varepsilon / 2),\\ E &= 4\, \frac{180}{\pi} \{y \sin 2L_0 - 2 e \sin M + 4 e y \sin M \cos 2L_0 - \tfrac12 y^2 \sin 4L_0 - \tfrac54 e^2 \sin 2M\}, \end{aligned}
    * \delta
@@ -63600,8 +68165,6 @@ export interface Fns {
    * [\min_i d_i, \max_i d_i]
    * c_i \ge d_i
    * c_i \le s_i
-   * D_g
-   * N_g
    * \mathrm{raw}_g = \frac{D_g / D_r}{N_g / N_r}, \qquad se(\log \mathrm{raw}_g) = \sqrt{\frac{1}{D_g} + \frac{1}{D_r} + \frac{1}{N_g} + \frac{1}{N_r}},
    * \mathrm{raw}_g \exp(\pm z\, se)
    * \mathrm{logit}\, P(G_i = g \mid G_i \in \{g, r\}) = \alpha + \beta\, \mathrm{dark}_i + \sum_{j=1}^{k-1} \theta_j B_j(c_i) + x_i' \gamma,
@@ -63705,7 +68268,7 @@ export interface Fns {
    * count models, the residual variance otherwise; 'conv'; 'n', 'df'
    * (the residual degrees of freedom), 'at', 'mthd' and 'level'.
    *
-   * Model:
+   * Setting, notation and model:
    *
    * For periods t_1 < ... < t_n with outcomes y_i, and interruptions
    * a_1 < ... < a_m ('at', each the last period before a change), let
@@ -64256,6 +68819,22 @@ export interface Fns {
    * missing label; 'base' ('"table"', '"ref"' or '"pop"'); 'ci' and
    * 'level'.
    *
+   * Setting and notation:
+   *
+   * Areas i, types j, counts n_ij (rows weighted by 'w'), margins n_i.,
+   * n_.j, total n, reference r_j, denominators p_i, expected E_ij, z =
+   * qnorm((1 + level) / 2).
+   *
+   * Algorithm:
+   *
+   * The table of counts, then closed forms for every cell.
+   *
+   * Assumptions:
+   *
+   * The delta interval assumes one multinomial sample of events (or
+   * independent samples with 'ref' as counts) and is large-sample;
+   * events recorded, not events that happened.
+   *
    * References:
    *
    * Brantingham, P. L. and Brantingham, P. J. (1998). Mapping crime for
@@ -64303,9 +68882,2725 @@ export interface Fns {
    * -\log(\alpha / 2) / E_{ij}
    * n_{ij} / n_{i\cdot}
    * n_{ij} / n_{\cdot j}
+   * r_j
+   * E_{ij}
+   * z = z_{(1 + \mathrm{level})/2}
    * ```
    */
   locqt(args?: Record<string, unknown> | string): Json;
+  /**
+   * `erlq()` of the R package (arguments: lam mu? c t? pat?; ? marks an optional one).
+   *
+   * Queue measures of call-taking and dispatch: Erlang B, C and A.
+   *
+   * Description:
+   *
+   * How long callers wait, and how many are answered within a target
+   * time, when calls arrive at random at a rate 'lam' and 'c'
+   * call-takers (or patrol units) each serve them at a rate 'mu': the
+   * measures of the M/M/c queue (Erlang C), of the loss system with no
+   * queue (Erlang B), and with 'pat' of the queue whose callers hang up
+   * after an exponential patience (Erlang A, M/M/c+M). Every argument
+   * may be a vector, one value per period (the 168 hours of a week,
+   * say), recycled to a common length; each period is computed as a
+   * queue in steady state.
+   *
+   * Arguments:
+   *
+   *      lam: The arrival rate of each period: numbers from 0 (calls
+   *           per unit of time).
+   *
+   *       mu: The service rate: positive numbers (1 over the mean
+   *           handling time, in the unit of 'lam').
+   *
+   *        c: The servers of each period: whole numbers from 1.
+   *
+   *        t: The answer-time target of the service level: one number
+   *           from 0, in the unit of time of 'lam'.
+   *
+   *      pat: 'NULL' (no abandonment: Erlang C), or the mean patience
+   *           of a waiting caller: positive numbers (Erlang A).
+   *
+   * Value:
+   *
+   * A list of class 'erlq': 'tab', a data frame with a row per period:
+   * 'per' (the names of 'lam', or the period numbers), 'lam', 'mu',
+   * 'c', 'load' (a), 'occ' (rho), 'pb' (Erlang B), 'pw' (probability of
+   * waiting), 'wq' (mean wait in queue), 'lq' (mean queue length), 'sl'
+   * (share answered within 't') and 'pab' (share abandoning, 0 without
+   * 'pat'); 't', 'pat' and 'model' ('"C"' or '"A"').
+   *
+   * Setting and notation:
+   *
+   * In period i calls arrive as a Poisson process of rate lam_i (calls
+   * per unit of time), service times are exponential with mean 1/mu_i
+   * in the same unit, c_i servers work in parallel, callers wait in one
+   * queue served first come, first served. The offered load is a =
+   * lam/mu (Erlangs, the mean number of busy servers without a limit)
+   * and the occupancy rho = a/c. With 'pat' a waiting caller abandons
+   * after an exponential time of mean 1/theta, independent of
+   * everything else; served callers do not abandon. Units: with 'lam'
+   * in calls per hour and a mean handling time of 4 minutes, 'mu = 15';
+   * 't' and 'pat' are then in hours (20 seconds = 20/3600).
+   *
+   * Erlang B and C:
+   *
+   * The blocking probability of a loss system with c servers,
+   *
+   *             B(c, a) = (a^c / c!) / sum_{k=0}^c a^k / k!,
+   *
+   * is computed by the recursion B(0, a) = 1, B(k, a) = a B(k-1, a) /
+   * (k + a B(k-1, a)), whose terms stay in [0, 1] so no factorial or
+   * power overflows for any c. For a < c the probability that an
+   * arrival waits (Erlang C) is
+   *
+   *                   C(c, a) = c B / (c - a (1 - B)),
+   *
+   * the mean wait in queue Wq = C / (c mu - lam), the mean queue length
+   * Lq = lam Wq, the tail of the wait P(W > t) = C exp(-(c mu - lam) t)
+   * and the service level SL(t) = 1 - P(W > t), the share of calls
+   * answered within t.
+   *
+   * Erlang A:
+   *
+   * The number in system is a birth-death process with birth rate
+   * lambda and death rate mu_k = min(k, c) mu + max(k - c, 0) theta;
+   * its stationary law is pi_k proportional to prod_{j<=k} lam / mu_j,
+   * which exists for every load (theta > 0). The terms are summed in
+   * logarithms from k = 0 up to the first k > c with mu_k > lambda
+   * whose log term lies 40 below the largest (a relative tail below
+   * 10^{-17}). Then P(wait) = sum_{k >= c} pi_k, Lq = sum (k - c) pi_k,
+   * Wq = Lq / lam (all arrivals, by Little's law) and P(ab) = theta Lq
+   * / lam (the abandonment rate over the arrival rate). An arrival that
+   * finds k = c + j in the system (PASTA) moves to the head of the
+   * queue and into service after j + 1 steps whose rates are r_i = c mu
+   * + i theta, i = j, ..., 0, while its own patience tau ~ Exp(theta)
+   * runs; with T the sum of those steps, P(T <= t, T < tau) =
+   * E[exp(-theta T) 1(T <= t)], and from the Laplace transform of T,
+   *
+   * P(T <= t, T < tau) = prod_{i<=j} r_i /
+   *   (r_i + theta) * P(sum_{i<=j} E_i <= t), E_i ~ Exp(r_i + theta),
+   *
+   * independent. The service level SL(t) = sum_{k<c} pi_k + sum_j
+   * pi_{c+j} P(T_j <= t, T_j < tau) is the share of all arrivals
+   * answered within t; callers who abandon count as not answered. The
+   * distribution functions of the sums, for every j at once, come from
+   * one uniformisation of the pure-birth chain with rates r_i + theta:
+   * with L the largest rate, P(.) = sum_n Pois(n; L t) P_n(.), the
+   * Poisson weights in logarithms, summed until their total exceeds 1 -
+   * 10^{-15}. The work is of order (L t) J per period.
+   *
+   * Assumptions:
+   *
+   * Poisson arrivals, exponential service (and patience) times, one
+   * queue served in order of arrival, servers that are all alike, and a
+   * steady state within each period. Real dispatch breaks the last two:
+   * calls that need two units, travel times that depend on distance,
+   * and loads that change faster than calls are served; 'erlstf()'
+   * states what the period-by-period method then misses. Erlang C
+   * overstates waiting when callers do hang up (it lets no one leave),
+   * and B is the loss share only of a system that turns calls away. A
+   * period with a >= c has no steady state for Erlang C and is refused
+   * (give 'pat').
+   *
+   * Relation to other software:
+   *
+   * The Erlang C measures are those of the M/M/c model of the
+   * 'queueing' package ('QueueingModel(NewInput.MMC(lambda, mu, c))':
+   * 'Wq', 'Lq' and its waiting-time distribution); with theta = mu the
+   * Erlang A chain is that of the infinite-server queue, pi_k the
+   * Poisson law of mean a, which the tests use. The Police Allocation
+   * Manual's "probability of saturation" (Stenzel 1991, appendix D.3,
+   * equations D.3.2 and D.3.3) is this Erlang C probability of waiting
+   * with the busy officers Nb = lam / mu as the load and the officers
+   * on duty as c; its immediate-response objective Pavail = 1 - Psat is
+   * 'erlstf()' with 'by = "pw"' and 'tgt' = 1 minus the objective. The
+   * targets of call answering in North America are of this form:
+   * NENA-STA-020.2-2026 takes over NFPA 1225's 90 per cent of 9-1-1
+   * calls answered within 15 seconds and 95 per cent within 20 seconds,
+   * measured monthly.
+   *
+   * Errors: an argument not numeric or not finite, 'lam' below 0, 'mu'
+   * or 'pat' not positive, 'c' not a whole number from 1, 't' not one
+   * number from 0, lengths that do not recycle to a common length, and
+   * (without 'pat') a period whose load is not below its servers, named
+   * by its number.
+   *
+   * References:
+   *
+   * Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M.
+   * (2018). _Fundamentals of Queueing Theory_, 5th edition. Wiley,
+   * Hoboken, NJ. <https://doi.org/10.1002/9781119453765> (section 3.3,
+   * equation 3.40, Erlang C, p. 93; section 3.6, equations 3.55 and
+   * 3.56, Erlang B and its recursion, pp. 105-106; section 3.10, queues
+   * with impatience, pp. 119-121).
+   *
+   * Garnett, O., Mandelbaum, A. and Reiman, M. (2002). Designing a call
+   * center with impatient customers. _Manufacturing & Service
+   * Operations Management_, 4(3), 208-227.
+   * <https://doi.org/10.1287/msom.4.3.208.7753>
+   *
+   * Stenzel, W. W. (1991). _Police Personnel Allocation Manual: User's
+   * Guide_, version 4.0 (state agencies). National Highway Traffic
+   * Safety Administration, U.S. Department of Transportation; the
+   * Traffic Institute, Northwestern University.
+   *
+   * National Emergency Number Association (2026). _NENA Standard for
+   * 9-1-1 Call Processing_, NENA-STA-020.2-2026.
+   *
+   * See Also:
+   *
+   * 'erlstf()' for the servers each period needs to meet a target.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \rho
+   * \lambda_i
+   * 1/\mu_i
+   * c_i
+   * a = \lambda/\mu
+   * \rho = a/c
+   * 1/\theta
+   * B(c, a) = \frac{a^c / c!}{\sum_{k=0}^{c} a^k / k!},
+   * B(0, a) = 1
+   * B(k, a) = a B(k-1, a) / (k + a B(k-1, a))
+   * C(c, a) = \frac{c B(c, a)}{c - a (1 - B(c, a))},
+   * W_q = C / (c\mu - \lambda)
+   * L_q = \lambda W_q
+   * P(W > t) = C e^{-(c\mu - \lambda) t}
+   * SL(t) = 1 - P(W > t)
+   * \lambda
+   * \mu_k = \min(k, c)\mu + \max(k - c, 0)\theta
+   * \pi_k \propto \prod_{j=1}^{k} \lambda / \mu_j
+   * \theta > 0
+   * k = 0
+   * \mu_k > \lambda
+   * 10^{-17}
+   * P(\mathrm{wait}) = \sum_{k \ge c} \pi_k
+   * L_q = \sum_{k > c} (k - c)\pi_k
+   * W_q = L_q / \lambda
+   * P(\mathrm{ab}) = \theta L_q / \lambda
+   * k = c + j
+   * r_i = c\mu + i\theta
+   * i = j, \dots, 0
+   * \tau \sim \mathrm{Exp}(\theta)
+   * P(T \le t, T < \tau) = E[e^{-\theta T} 1\{T \le t\}]
+   * P(T \le t, T < \tau) = \prod_{i=0}^{j} \frac{r_i}{r_i + \theta} \; P\Big(\sum_{i=0}^{j} E_i \le t\Big), \quad E_i \sim \mathrm{Exp}(r_i + \theta),
+   * SL(t) = \sum_{k < c} \pi_k + \sum_{j \ge 0} \pi_{c+j} P(T_j \le t, T_j < \tau)
+   * r_i + \theta
+   * \Lambda
+   * P(\cdot) = \sum_n \mathrm{Pois}(n; \Lambda t) P_n(\cdot)
+   * 1 - 10^{-15}
+   * (\Lambda t + 40\sqrt{\Lambda t}) J
+   * a \ge c
+   * \theta = \mu
+   * \pi_k
+   * N_b = \lambda/\mu
+   * P_{avail} = 1 - P_{sat}
+   * ```
+   */
+  erlq(args?: Record<string, unknown> | string): Json;
+  /**
+   * `erlstf()` of the R package (arguments: lam mu? tgt? t? by? pat? cmax? lag? plen? tv? nstep? pre? pfile? presets?; ? marks an optional one).
+   *
+   * Staff each period needs: period-by-period Erlang staffing.
+   *
+   * Description:
+   *
+   * The fewest call-takers (or units) in each period for the queue to
+   * meet a target: a share of calls answered within 't' ('by = "sl"',
+   * the form of the 9-1-1 answering standard), a probability of
+   * waiting, a mean wait, or with 'pat' a share of callers who hang up.
+   * Each period is staffed as if its load lasted (the stationary
+   * independent period-by-period method, SIPP), beside the square-root
+   * staffing rule.
+   *
+   * Arguments:
+   *
+   *      lam: The arrival rate of each period: numbers from 0.
+   *
+   *       mu: The service rate: positive numbers.
+   *
+   *      tgt: The target: one number (a share for '"sl"', '"pw"',
+   *           '"pab"', a time for '"wq"').
+   *
+   *        t: The answer-time target of '"sl"': one number from 0.
+   *
+   *       by: '"sl"' (share answered within 't', the default), '"pw"'
+   *           (probability of waiting), '"wq"' (mean wait) or '"pab"'
+   *           (share abandoning, with 'pat').
+   *
+   *      pat: 'NULL' (Erlang C) or the mean patience (Erlang A).
+   *
+   *     cmax: 'NULL' (ceiling(a) + 10 ceiling(sqrt(a)) + 50 in the
+   *           busiest period) or the most servers to try: one whole
+   *           number from 1.
+   *
+   *      lag: '"none"' (plain SIPP), '"mean"', '"max"' or '"mix"' (the
+   *           rate lagged by a mean service time: average, largest, or
+   *           the mixed rule) or '"inf"' (infinite-server offered
+   *           load): see the section.
+   *
+   *     plen: The length of each period in the unit of time of 'lam'
+   *           (with 'lag'): one positive number.
+   *
+   *       tv: 'TRUE' to evaluate the staffing on the time-varying queue
+   *           (see the section; needs one 'mu').
+   *
+   *    nstep: The Runge-Kutta steps per period of that evaluation: one
+   *           whole number from 4 to 1e4.
+   *
+   *      pre: 'NULL', the name of a preset (see 'opspre()') or a named
+   *           list of values: the values are used for the arguments the
+   *           call does not give.
+   *
+   *    pfile: 'NULL', or a user's file of presets (see 'opspre()').
+   *
+   *  presets: 'NULL', or presets for this call only: a named list of
+   *           named lists of values (see 'opsreg()').
+   *
+   * Value:
+   *
+   * A list of class 'erlstf': 'tab', the 'erlq()' table at the chosen
+   * numbers ('c' is c^*) with 'beta' and 'csr' (and with 'tv', 'pdmax'
+   * and 'pdavg'); with 'tv' also 'tv', the curve ('t', 'pd') and
+   * 'plen'; 'tgt', 'by', 't', 'pat', 'model' and 'need', the sum of c^*
+   * over the periods (staff-periods).
+   *
+   * Setting and notation:
+   *
+   * As 'erlq()': in period i Poisson arrivals at rate lam_i,
+   * exponential service at rate mu_i, load a_i = lam_i/mu_i, and with
+   * 'pat' exponential patience. The measure m(c) named by 'by' is the
+   * one 'erlq()' computes with c servers.
+   *
+   * Staffing:
+   *
+   * For each period the result is
+   *
+   *            c* = min { c >= c0 : m(c) meets the target },
+   *
+   * with "meets" SL(t) >= 'tgt' for '"sl"' and m(c) <= 'tgt' for
+   * '"pw"', '"wq"' and '"pab"'; c0 = floor(a) + 1 for Erlang C (the
+   * least stable number) and 1 for Erlang A. Every measure is monotone
+   * in c, so the search goes up from c_0 one server at a time and stops
+   * at the first c that meets the target, or refuses the call when none
+   * up to 'cmax' does. The Halfin-Whitt square-root rule c = ceiling(a
+   * + beta sqrt(a)) for a probability of waiting alpha takes beta
+   * solving
+   *
+   *             alpha = 1 / (1 + beta Phi(beta) / phi(beta)),
+   *
+   * the limit of Erlang C as a -> infinity with (c - a)/sqrt(a) -> beta
+   * (Halfin and Whitt 1981; Shortle et al. 2018, section 3.4, theorem
+   * 3.1 and equation 3.46); it is solved by bisection on [0, 40] to
+   * 10^{-12} and given as 'csr' when 'by = "pw"' (else 'NA'). For every
+   * period 'beta' is (c* - a)/sqrt(a), the safety staffing of the
+   * chosen number in units of sqrt(a).
+   *
+   * Assumptions and limits:
+   *
+   * Those of 'erlq()', period by period. SIPP treats each period as if
+   * it were in steady state at its own load; when the load changes
+   * within a period, or periods are short compared with the handling
+   * time, the queue lags the arrivals and SIPP understaffs the periods
+   * after a rise (Green, Kolesar and Soares 2001; Green, Kolesar and
+   * Whitt 2007). Choose periods long against the handling time (hours
+   * for calls of minutes), and check the busiest periods by simulation
+   * when the load moves fast. The result counts staff on position:
+   * absences are added with 'srfac()'.
+   *
+   * Defaults and presets:
+   *
+   * The default target, 80 per cent answered (with 't = 0', answered at
+   * once), is a plain default, not a standard. 'pre = "nena15"' and
+   * '"nena20"' set the targets of NENA-STA-020.2-2026 (90 per cent of
+   * 9-1-1 calls within 15 seconds, 95 per cent within 20) with 't' in
+   * hours, so 'lam' and 'mu' must be per hour; see 'opspre()' for a
+   * user's own.
+   *
+   * Lagged SIPP:
+   *
+   * With 'lag', the periods are taken as one cycle of equal periods of
+   * length L ('plen', in the unit of time of the rates) with the rate
+   * constant within each and repeating, and one service rate mu.
+   * '"mean"' staffs period i at the arrival rate shifted later by one
+   * mean service time, averaged over the period,
+   *
+   *   lam~_i = (1 / L) integral over the period of lam(u - 1 / mu) du,
+   *
+   * the lagged SIPP of Green, Kolesar and Soares (2001) as Green,
+   * Kolesar and Whitt (2007, section 4.1) describe it ("shift the
+   * arrival rate to the right by the mean service time before applying
+   * those simple stationary-model methods"), the "Lag Avg" of Green,
+   * Kolesar and Soares (2001, section 3.3), whose lag is L = 1 / mu
+   * (their approximation to the infinite-server lag). '"max"' (their
+   * "Lag Max") takes the largest rate in the lagged interval and
+   * '"mix"' ("Lag Mix") its average where the rate rises strictly
+   * through the lagged interval and its largest value otherwise (their
+   * SIPP Mix rule, section 3.2, on the lagged interval). '"inf"' staffs
+   * at the mean of the infinite-server offered load of the cycle, m(t)
+   * = integral of exp(-mu (t - u)) lam(u) du (their equation 4.1 for
+   * exponential service), averaged over the period, lam~_i = mu mbar_i:
+   * with m entering period i at m_0 and rate lambda_i, m = lam_i / mu +
+   * (m0 - lam_i / mu) exp(-mu tau), so mbar_i = lam_i / mu + (m0 -
+   * lam_i / mu)(1 - exp(-mu L)) / (mu L), and the periodic m_0 of the
+   * first period is A / (1 - exp(-mu n L)) with A the value after one
+   * cycle started from 0. The search of each period then runs at lam~_i
+   * (column 'leff'). With rates constant within periods, "SIPP Max"
+   * (the largest rate in the period) is plain SIPP and is not a
+   * separate option. The tests solve the time-varying M_t/M/c_t queue's
+   * Kolmogorov equations on a cyclic example and show the lagged
+   * staffing meets the target in periods where plain SIPP does not.
+   *
+   * Time-varying evaluation:
+   *
+   * With 'tv = TRUE' the staffing found is evaluated on the queue whose
+   * arrival rate changes from period to period (Mt/M/ct), as Green,
+   * Kolesar and Soares (2001) evaluate SIPP: the probabilities p_k(t)
+   * of k in the system follow the Kolmogorov forward equations p_k' =
+   * lam p_{k-1} + mu_{k+1} p_{k+1} - (lam + mu_k) p_k, mu_k = min(k,
+   * c(t)) mu, on states 0 to N = ceiling(max c + max lam / mu + 10
+   * sqrt(max lam / mu + 1) + 20) (no arrival at N), solved by the
+   * classical fourth-order Runge-Kutta method ('nstep' recorded steps a
+   * period, each split into ceiling(2 (max lam + max c mu) L / nstep)
+   * equal sub-steps so that the step times twice the largest rate is at
+   * most 1), cycle after cycle from an empty system until the state at
+   * the start of a cycle moves by less than 10^{-10} (at most 200
+   * cycles); one more cycle is recorded. The probability of delay is
+   * pD(t) = sum_{k >= c(t)} p_k(t) (arrivals see time averages);
+   * 'pdmax' and 'pdavg' are its largest and mean value at the starts of
+   * the 'nstep' steps of each period (the first at the period's start,
+   * just after the staffing changes), the paper's measures. 'erlcmp()'
+   * compares the rules so.
+   *
+   * Errors: those of 'erlq()'; 'by' not one of the four; 'tgt' outside
+   * (0,
+   *
+   *        1. for '"sl"', '"pw"', '"pab"' or not positive for '"wq"';
+   *           'by = "pab"' without 'pat'; 'cmax' below 1; no number of
+   *           servers up to 'cmax' meeting the target in a period
+   *           (named).
+   *
+   * References:
+   *
+   * Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M.
+   * (2018). _Fundamentals of Queueing Theory_, 5th edition. Wiley,
+   * Hoboken, NJ. <https://doi.org/10.1002/9781119453765>
+   *
+   * Halfin, S. and Whitt, W. (1981). Heavy-traffic limits for queues
+   * with many exponential servers. _Operations Research_, 29(3),
+   * 567-588. <https://doi.org/10.1287/opre.29.3.567>
+   *
+   * Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the
+   * SIPP approach for staffing service systems that have cyclic
+   * demands. _Operations Research_, 49(4), 549-564.
+   * <https://doi.org/10.1287/opre.49.4.549.11228> (sections 3.1 to 3.3:
+   * SIPP Max, SIPP Mix and the lagged variants).
+   *
+   * Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
+   * time-varying demand when setting staffing requirements for a
+   * service system. _Production and Operations Management_, 16(1),
+   * 13-39. <https://doi.org/10.1111/j.1937-5956.2007.tb00164.x>
+   *
+   * See Also:
+   *
+   * 'erlq()' for the measures at given numbers, 'shmin()' for the
+   * shifts that cover the numbers, 'srfac()' for absences.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \lceil a \rceil + 10\lceil\sqrt{a}\rceil + 50
+   * c^*
+   * \lambda_i
+   * \mu_i
+   * a_i = \lambda_i/\mu_i
+   * c_i^* = \min\{c \ge c_0 : m(c) \text{ meets the target}\},
+   * SL(t) \ge
+   * m(c) \le
+   * c_0 = \lfloor a \rfloor + 1
+   * c_0
+   * c = \lceil a + \beta\sqrt{a}\rceil
+   * \alpha
+   * \beta
+   * \alpha = \Big[1 + \frac{\beta\,\Phi(\beta)}{\phi(\beta)}\Big]^{-1}
+   * a \to \infty
+   * (c - a)/\sqrt{a} \to \beta
+   * 10^{-12}
+   * (c^* - a)/\sqrt{a}
+   * \sqrt{a}
+   * \mu
+   * \tilde\lambda_i = \frac{1}{L}\int_{s_i}^{s_i + L} \lambda(u - 1/\mu)\, du,
+   * L \approx 1/\mu
+   * m(t) = \int_{-\infty}^t e^{-\mu(t - u)} \lambda(u)\, du
+   * \tilde\lambda_i = \mu \bar m_i
+   * m_0
+   * m(\tau) = \lambda_i/\mu + (m_0 - \lambda_i/\mu)e^{-\mu\tau}
+   * \bar m_i = \lambda_i/\mu + (m_0 - \lambda_i/\mu)(1 - e^{-\mu L})/(\mu L)
+   * A/(1 - e^{-\mu n L})
+   * \tilde\lambda_i
+   * M_t/M/c_t
+   * p_k(t)
+   * p_k' = \lambda p_{k-1} + \mu_{k+1} p_{k+1} - (\lambda + \mu_k) p_k
+   * \mu_k = \min(k, c(t))\mu
+   * N = \lceil \max c + \max\lambda/\mu + 10\sqrt{\max\lambda/\mu + 1} + 20\rceil
+   * \lceil 2(\max\lambda + \max c\,\mu) L / \mathrm{nstep}\rceil
+   * 10^{-10}
+   * p_D(t) = \sum_{k \ge c(t)} p_k(t)
+   * ```
+   */
+  erlstf(args?: Record<string, unknown> | string): Json;
+  /**
+   * `srfac()` of the R package (arguments: len? off? aww? days? cover? posts? wage? otx? short? pre? pfile? presets?; ? marks an optional one).
+   *
+   * Shift-relief factor: officers to assign for each one on duty.
+   *
+   * Description:
+   *
+   * How many officers a post needs on the roster so that one is working
+   * it every day, once days off, leave, training, court and sickness
+   * are taken out: the shift-relief factor of Wilson and Weiss (2014)
+   * from the hours off per officer, or that of the Police Allocation
+   * Manual (Stenzel 1993) from the paid week less benefit and
+   * temporary-assignment hours; with the officers a post needs to be
+   * covered around the clock and, given a wage, what a shortfall of
+   * hours costs at overtime and at straight time.
+   *
+   * Arguments:
+   *
+   *      len: The shift length in hours: numbers in (0, 24], one per
+   *           scheme.
+   *
+   *      off: The hours off per officer per year (summed over their
+   *           kinds): numbers from 0, one per scheme.
+   *
+   *      aww: 'NULL' (Wilson and Weiss: A = D L - T), or the paid hours
+   *           of the average week (Police Allocation Manual: A = D W/7
+   *           - T): positive numbers.
+   *
+   *     days: The days in the year: one number in 1, 366.
+   *
+   *    cover: The hours a day a post is covered: numbers in (0, 24].
+   *
+   *    posts: The posts: numbers from 0.
+   *
+   *     wage: 'NULL', or the hourly wage: numbers from 0.
+   *
+   *      otx: The overtime premium: numbers from 0 (1.5).
+   *
+   *    short: The hours a year to be covered beyond the roster: numbers
+   *           from 0 (with 'wage').
+   *
+   *      pre: 'NULL', the name of a preset (see 'opspre()') or a named
+   *           list of values: the values are used for the arguments the
+   *           call does not give.
+   *
+   *    pfile: 'NULL', or a user's file of presets (see 'opspre()').
+   *
+   *  presets: 'NULL', or presets for this call only: a named list of
+   *           named lists of values (see 'opsreg()').
+   *
+   * Value:
+   *
+   * A list of class 'srfac': 'tab', a data frame with a row per scheme:
+   * 'len', 'off', 'need' (H, hours a post needs a year), 'avail' (A),
+   * 'srf', 'nper' (officers per post at 'cover' hours a day), 'nall'
+   * (for all 'posts') and, with 'wage', 'ot' and 'st' (the cost of
+   * 'short' hours at overtime and at straight time) and 'fte'; 'form'
+   * ('"ww"' or '"pam"'), 'days'.
+   *
+   * Setting and formulas:
+   *
+   * For a scheme with shifts of L hours on D days a year (365), the
+   * hours one post (one officer on duty on one shift every day) needs
+   * in a year are H = D L. The hours an officer is available for it
+   * are, as Wilson and Weiss (2014, ch. 3) count them, A = D L - T with
+   * T the total hours off per officer per year (regular days off,
+   * vacation, holidays, sick leave, training, court and the like,
+   * summed in 'off'), or, as the Police Allocation Manual counts them
+   * (worksheet 8.2), A = D W / 7 - T with W the paid hours of the
+   * average week ('aww') and T the benefit hours off plus the on-duty
+   * hours of temporary assignments away from patrol. The relief factor
+   * is
+   *
+   *                        SRF = H / A = D L / A,
+   *
+   * the officers to assign per officer on duty. A post covered h hours
+   * a day (24 for round-the-clock cover) takes h/L shifts a day and so
+   * N = SRF h / L officers, and 'posts' such posts take 'posts' times
+   * as many. With a wage w per hour, a shortfall of S hours a year
+   * costs S w m at overtime with premium m ('otx', 1.5 for time and a
+   * half) and S w at straight time, which is S/A officers' worth of
+   * available hours ('fte'); the comparison leaves out benefits and the
+   * other costs of an officer, which the analyst adds.
+   *
+   * Worked cases of the sources: eight-hour shifts with 1,222.5 hours
+   * off, 2920/1697.5 = 1.72; ten-hour, 1,950.5 off, 3650/1699.5 = 2.15;
+   * twelve-hour, 2,704 off, 4380/1676 = 2.61 (Wilson and Weiss 2014,
+   * tables 3.5 to 3.7); a 40-hour week with 275.2 benefit and 138.7
+   * temporary-assignment hours, 2920/1671.81 = 1.747 (Stenzel 1993,
+   * worksheet 8.2); the Manual's state version (1991, p. 21): 1,770
+   * on-duty hours, 8-hour shifts, an SRF of 1.65; Fritsch, Liederbach
+   * and Taylor (2009, pp. 51-52): 1,550 net hours of 2,086 contracted,
+   * "almost six" officers for one position around the clock (8760/1550
+   * = 5.65). The tests reproduce each.
+   *
+   * Assumptions:
+   *
+   * Averages over officers and over the year: the factor says nothing
+   * of which days are short (holidays, summer leave), and an agency's
+   * own leave records give a truer T than entitlements (Wilson and
+   * Weiss assume all leave is used, which errs toward more officers).
+   * The two sources differ in what T holds: in Wilson and Weiss it
+   * includes the regular days off of the shift pattern, in the Manual
+   * these are already out of the paid week. Arithmetic only: no
+   * variance is computed.
+   *
+   * Defaults and presets:
+   *
+   * The defaults are plain choices, not standards: 8-hour shifts, 365
+   * days, cover around the clock (24), overtime at time and a half
+   * (1.5). The hours off are the agency's own; 'pre' names a sourced
+   * example ('ww8', 'ww10', 'ww12', 'pam93': see 'opspre()') or a
+   * user's own.
+   *
+   * Errors: an argument not numeric or not finite; 'len' not in (0,
+   * 24]; 'off' below 0; 'aww' not positive; 'days' not in 1, 366;
+   * 'cover' not in (0, 24]; 'posts', 'wage', 'otx' or 'short' below 0;
+   * lengths that do not recycle; available hours A <= 0 for a scheme
+   * (named).
+   *
+   * References:
+   *
+   * Wilson, J. M. and Weiss, A. (2014). _A Performance-Based Approach
+   * to Police Staffing and Allocation_. Office of Community Oriented
+   * Policing Services, U.S. Department of Justice, Washington, DC. ISBN
+   * 978-1-932582-60-4.
+   *
+   * Fritsch, E. J., Liederbach, J. and Taylor, R. W. (2009). _Police
+   * Patrol Allocation and Deployment_. Pearson Prentice Hall, Upper
+   * Saddle River, NJ. ISBN 978-0-13-513183-1 (net annual work hours and
+   * the relief factor, pp. 51-52).
+   *
+   * Stenzel, W. W. (1993). _Police Personnel Allocation Manual: User's
+   * Guide. Determination of the Number and Allocation of Personnel for
+   * Patrol and Traffic Services for Municipal Police Departments_,
+   * version M3.0. National Highway Traffic Safety Administration, U.S.
+   * Department of Transportation (prepared by the Traffic Institute,
+   * Northwestern University). NCJ 154019.
+   *
+   * See Also:
+   *
+   * 'ptstaf()' for officers from workload, 'erlstf()' for staff from a
+   * queue target.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * A = D L - T
+   * A = D W/7 - T
+   * H = D L
+   * A = D\,W/7 - T
+   * \mathrm{SRF} = \frac{H}{A} = \frac{D L}{A},
+   * N = \mathrm{SRF}\, h / L
+   * 2920/1697.5 = 1.72
+   * 3650/1699.5 = 2.15
+   * 4380/1676 = 2.61
+   * 2920/1671.81 = 1.747
+   * 8760/1550 = 5.65
+   * A \le 0
+   * ```
+   */
+  srfac(args?: Record<string, unknown> | string): Json;
+  /**
+   * `ptstaf()` of the R package (arguments: cfs tpc? bkup? plen? days? share? srf? on? pre? pfile? presets?; ? marks an optional one).
+   *
+   * Patrol officers from workload: the performance-based staffing model.
+   *
+   * Description:
+   *
+   * Officers each period (shift, hour of the week) needs for its calls
+   * for service, once a share of their time is kept for patrol,
+   * self-initiated and administrative work, and once absences are
+   * allowed for: the workload model of Wilson and Weiss (2014). The
+   * same arithmetic gives the ICMA saturation index and its "Rule of
+   * 60" staffing (McCabe), and the Police Allocation Manual's officers
+   * for obligated time (Stenzel 1993).
+   *
+   * Arguments:
+   *
+   *      cfs: The calls for service of each period over the span of the
+   *           data: numbers from 0 (or the obligated hours, with 'tpc =
+   *           1').
+   *
+   *      tpc: The mean time per call, in hours: numbers from 0.
+   *
+   *     bkup: The share of calls with a back-up unit: numbers from 0
+   *           (0.25 in Wilson and Weiss's examples).
+   *
+   *     plen: The hours of the period in a day: numbers in (0, 24] (8
+   *           for a shift, 1 for an hour).
+   *
+   *     days: The days the counts cover: positive numbers (365 for a
+   *           year, 1 for a day's or an hour's average).
+   *
+   *    share: The share of on-duty time to be spent on calls: numbers
+   *           in (0, 1].
+   *
+   *      srf: The shift-relief factor: positive numbers (1 for officers
+   *           on duty only).
+   *
+   *       on: 'NULL', or the officers on duty now in each period:
+   *           positive numbers (for the saturation index).
+   *
+   *      pre: 'NULL', the name of a preset (see 'opspre()') or a named
+   *           list of values: the values are used for the arguments the
+   *           call does not give.
+   *
+   *    pfile: 'NULL', or a user's file of presets (see 'opspre()').
+   *
+   *  presets: 'NULL', or presets for this call only: a named list of
+   *           named lists of values (see 'opsreg()').
+   *
+   * Value:
+   *
+   * A list of class 'ptstaf': 'tab', a data frame with a row per
+   * period: 'per' (the names of 'cfs', or the period numbers), 'work'
+   * (W), 'busy' (B), 'duty' (N), 'asgn' (N \cdot \mathrm{SRF}), 'nint'
+   * (it rounded up) and with 'on' also 'on' and 'si'; 'tot', the sum of
+   * 'nint'.
+   *
+   * Setting and formulas:
+   *
+   * For period p with n_p calls for service over the span of the data
+   * (a year of calls by shift, say), mean time per call s_p in hours
+   * (dispatch to the last unit clearing), and a share b of calls
+   * handled by an extra back-up unit, the obligated workload is
+   *
+   *                        W_p = n_p (1 + b) s_p
+   *
+   * officer-hours. An officer working the period every day of the span
+   * gives h d hours ('plen' times 'days': 8 x 365 = 2,920 for a year of
+   * an 8-hour shift), so the officers busy on calls on average are B_p
+   * = W_p / (h d). With the share q of time to be spent on calls
+   * ('share': 1/3 in the early IACP model, 0.25 in Wilson and Weiss's
+   * Delaware, Ohio, example, 0.6 the ceiling of the ICMA Rule of 60),
+   * the officers on duty needed are N_p = B_p / q, and those to assign
+   * are N_p SRF with the shift-relief factor of 'srfac()' ('srf'),
+   * rounded up to whole officers in 'nint'. With the officers now on
+   * duty O_p ('on') the saturation index is SI_p = B_p / O_p, the share
+   * of available officer time taken by the workload.
+   *
+   * Worked cases: Delaware, Ohio (Wilson and Weiss 2014, tables 3.10 to
+   * 3.12): 3,673 hours on shift one over a year, 3673/2920 = 1.26
+   * officers, times 4 for a 25 per cent share, 5.03, times an SRF of
+   * 1.8, 9.06, so 10 officers; the ICMA example (McCabe): 7.52
+   * officer-hours of workload in an hour, 7.52/0.60 = 12.5 officers on
+   * duty, and with a quarter of those assigned away on a typical shift
+   * 12.5/0.75, 17 assigned ('srf = 1/0.75'); the Manual's N_r = ADOT /
+   * S is B_p with 'days = 1' and the daily obligated hours. The tests
+   * reproduce each.
+   *
+   * Assumptions:
+   *
+   * Workload is the time recorded by dispatch; back-up officers' time
+   * and reports written later are often missing from it (the back-up
+   * share b stands in for the first). The model staffs average
+   * workload: it does not ask whether a unit is free when a call comes
+   * (use 'erlstf()' for that), and the share q is a policy choice, not
+   * an estimate (Wilson and Weiss 2014 discuss how agencies set it;
+   * officers per 1,000 residents, which they criticise, measures no
+   * workload). Arithmetic only: no variance is computed.
+   *
+   * Defaults and presets:
+   *
+   * The default share, 1/3, is the IACP model's as Wilson and Weiss
+   * (2014, p. 35) report it ('pre = "iacp"'); 'delaware' (0.25 with a
+   * relief factor of 1.8, their worked case) and 'icma60' (0.6 with
+   * 1/0.75, McCabe's) are the other shipped presets ('opspre()'); the
+   * share is a policy choice and an agency's own value, given as
+   * 'share' or in a user's file, is what the model is meant for. The
+   * other defaults (8-hour periods, 365 days, no back-up share, no
+   * relief factor) are plain choices.
+   *
+   * Errors: an argument not numeric or not finite; 'cfs' or 'tpc' below
+   * 0; 'bkup' below 0; 'plen' not in (0, 24]; 'days' not positive;
+   * 'share' not in (0, 1]; 'srf' not positive; 'on' not positive;
+   * lengths that do not recycle.
+   *
+   * References:
+   *
+   * Wilson, J. M. and Weiss, A. (2014). _A Performance-Based Approach
+   * to Police Staffing and Allocation_. Office of Community Oriented
+   * Policing Services, U.S. Department of Justice, Washington, DC. ISBN
+   * 978-1-932582-60-4.
+   *
+   * McCabe, J. (undated; the ICMA file is dated November 2013). _An
+   * Analysis of Police Department Staffing: How Many Officers Do You
+   * Really Need?_ ICMA Center for Public Safety Management white paper,
+   * International City/County Management Association, Washington, DC.
+   *
+   * Stenzel, W. W. (1993). _Police Personnel Allocation Manual: User's
+   * Guide_, version M3.0. National Highway Traffic Safety
+   * Administration, U.S. Department of Transportation. NCJ 154019.
+   *
+   * See Also:
+   *
+   * 'srfac()' for the relief factor, 'erlstf()' for staffing to a
+   * response target, 'ptintv()' for patrol coverage.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * N \cdot \mathrm{SRF}
+   * n_p
+   * s_p
+   * W_p = n_p (1 + b) s_p
+   * B_p = W_p / (h d)
+   * N_p = B_p / q
+   * N_p\,\mathrm{SRF}
+   * O_p
+   * SI_p = B_p / O_p
+   * 3673/2920 = 1.26
+   * 7.52/0.60 = 12.5
+   * N_r = \mathrm{ADOT} / S
+   * B_p
+   * ```
+   */
+  ptstaf(args?: Record<string, unknown> | string): Json;
+  /**
+   * `shmin()` of the R package (arguments: dem len? start? srf?; ? marks an optional one).
+   *
+   * Fewest shifts that cover an hourly staffing curve.
+   *
+   * Description:
+   *
+   * The least number of shifts of one length, and when each starts, so
+   * that every hour of a daily or weekly cycle has at least the
+   * officers (or call-takers) it needs on duty, e.g. the numbers
+   * 'erlstf()' or 'ptstaf()' give by hour. The cycle wraps: a shift
+   * that starts at 22:00 covers the first hours of the next day. The
+   * answer is exact (an optimum, not a heuristic) for this class of
+   * problems.
+   *
+   * Arguments:
+   *
+   *      dem: The staff needed in each hour of the cycle, starting at
+   *           hour 0: numbers from 0 (24 for a day, 168 for a week).
+   *
+   *      len: The shift length in hours: one whole number from 1 to the
+   *           length of 'dem'.
+   *
+   *    start: 'NULL' (a shift may start at any hour), or the hours at
+   *           which shifts may start (whole numbers from 0), or a
+   *           logical vector, one value per hour.
+   *
+   *      srf: 'NULL', or a shift-relief factor: the officers to assign
+   *           are then the total times 'srf'.
+   *
+   * Value:
+   *
+   * A list of class 'shmin': 'x', the shifts starting at each hour
+   * (named by hour from 0); 'cov' and 'dem', the cover and the demand
+   * (as rounded up) of each hour; 'surp', the cover above demand; 'tot'
+   * (S); 'lb', the lower bound \max(\max d, \lceil sum d / L \rceil);
+   * 'len'; with 'srf' also 'ros', S times 'srf'.
+   *
+   * Setting and problem:
+   *
+   * Hours h = 0, ..., T-1 of a cycle (T = 24 for a day, 168 for a week,
+   * the length of 'dem'), demand d_h (fractional demands are rounded
+   * up), shifts of L whole hours that may start at the hours of a set J
+   * ('start'; all hours by default), x_j shifts starting at hour j:
+   *
+   * min sum x_j
+   *   subject to sum_{k<L} x_{(h-k) mod T} >= d_h for all h, x_j whole
+   *   numbers from 0, x_j = 0 outside J.
+   *
+   * Algorithm:
+   *
+   * With partial sums y_t = sum_{j<=t} x_j (y_{-1} = 0, y_{T-1} = S the
+   * total) the cover of hour h is y_h - y_{h-L} for h >= L - 1 and y_h
+   * + S - y_{h-L+T} for h < L - 1, so for a fixed S the constraints,
+   * with y_t - y_{t-1} >= 0, y_j - y_{j-1} <= 0 for j \notin J and
+   * y_{T-1} - y_{-1} = S, are all of the form y_a - y_b >= w: a system
+   * of difference constraints, feasible exactly when its constraint
+   * graph has no negative cycle, and then the shortest-path distances
+   * from a source joined to every node by 0 are a solution, whole
+   * numbers because the bounds are (Bellman-Ford, at most T + 1 rounds
+   * of relaxation; the distances are unique, so the solution returned
+   * does not depend on the order of relaxation). Feasibility is
+   * monotone in S (one more shift at an allowed start keeps every hour
+   * covered), so the least S is found by bisection between max(max d,
+   * ceiling(sum d / L)) and sum d, which is always feasible when every
+   * hour with demand can be covered. This is the circular-ones
+   * structure that Bartholdi, Orlin and Ratliff (1980) solve by a
+   * sequence of such problems. Work: O(T^2 log(sum d)).
+   *
+   * Assumptions and scope:
+   *
+   * One shift length at a time and shifts that are worked every day of
+   * the cycle. Days off, several lengths at once, breaks and the
+   * officers who rotate through the shifts (the two-dimensional
+   * rostering problem) are not solved here: 'rotcov()' gives the cover
+   * a rotation produces, and 'srfac()' the officers to assign per shift
+   * on duty ('srf' multiplies the result). Among several optimal start
+   * patterns one is returned.
+   *
+   * Errors: 'dem' not numeric, not finite or below 0, or empty; 'len'
+   * not a whole number from 1 to the cycle; 'start' not hours of the
+   * cycle (whole numbers from 0 to T - 1) or a logical vector of length
+   * T; an hour with demand that no allowed start covers (named); 'srf'
+   * not positive.
+   *
+   * References:
+   *
+   * Bartholdi, J. J., Orlin, J. B. and Ratliff, H. D. (1980). Cyclic
+   * scheduling via integer programs with circular ones. _Operations
+   * Research_, 28(5), 1074-1085.
+   * <https://doi.org/10.1287/opre.28.5.1074>
+   *
+   * See Also:
+   *
+   * 'erlstf()' and 'ptstaf()' for the demand curve, 'rotcov()' for the
+   * cover of a rotation, 'srfac()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \max(\max d, \lceil \sum d / L \rceil)
+   * h = 0, \dots, T-1
+   * T = 24
+   * d_h
+   * x_j
+   * \min \sum_{j} x_j \quad \text{s.t.} \quad \sum_{k=0}^{L-1} x_{(h-k) \bmod T} \ge d_h \;\; \forall h, \qquad x_j \in \{0, 1, \dots\}, \; x_j = 0 \text{ for } j \notin J.
+   * y_t = \sum_{j \le t} x_j
+   * y_{-1} = 0
+   * y_{T-1} = S
+   * y_h - y_{h-L}
+   * h \ge L - 1
+   * y_h + S - y_{h-L+T}
+   * y_t - y_{t-1} \ge 0
+   * y_j - y_{j-1} \le 0
+   * j \notin J
+   * y_{T-1} - y_{-1} = S
+   * y_a - y_b \ge w
+   * \max(\max_h d_h, \lceil \sum_h d_h / L \rceil)
+   * \sum_h d_h
+   * O(T^2 \log \sum d)
+   * ```
+   */
+  shmin(args?: Record<string, unknown> | string): Json;
+  /**
+   * `rotcov()` of the R package (arguments: pat? len? start? off? size? need? runs? pre? pfile? presets?; ? marks an optional one).
+   *
+   * Cover produced by a shift rotation.
+   *
+   * Description:
+   *
+   * The officers on duty in every hour when squads work a rotation of
+   * days on and off, given as the runs of days on and off ('runs = c(2,
+   * 2, 3, 2, 2, 3)') or one 0/1 value per day of the cycle: the cover
+   * by hour of day and of week over a whole number of cycles, the hours
+   * each officer works a week on average, the squads a pattern needs
+   * for round-the-clock cover, and against a required number on duty,
+   * the staff-hours short and in surplus.
+   *
+   * Arguments:
+   *
+   *      pat: 'NULL', or the cycle day by day: 0 (off) and 1 (on).
+   *
+   *      len: The shift length: one whole number of hours from 1 to 24.
+   *
+   *    start: The start hour of each squad's shift: whole numbers from
+   *           0 to 23.
+   *
+   *      off: The day of the pattern each squad is on at day 0: whole
+   *           numbers from 0.
+   *
+   *     size: The officers in each squad: numbers from 0.
+   *
+   *     need: 'NULL', or the officers required on duty: one number, 24
+   *           (by hour of day) or 168 (by hour of week).
+   *
+   *     runs: 'NULL', or the cycle as runs of days on and off, starting
+   *           with days on: whole positive numbers, an even count.
+   *
+   *      pre: 'NULL', the name of a user's preset (see 'opspre()') or a
+   *           named list of values: the values are used for the
+   *           arguments the call does not give.
+   *
+   *    pfile: 'NULL', or a user's file of presets (see 'opspre()').
+   *
+   *  presets: 'NULL', or presets for this call only: a named list of
+   *           named lists of values (see 'opsreg()').
+   *
+   * Value:
+   *
+   * A list of class 'rotcov': 'cov', the officers on duty in each of
+   * the 24H hours; 'hod', a data frame by hour of day ('hour', 'min',
+   * 'mean', 'max'); 'how', the mean cover by hour of week (168 values);
+   * 'pat'; 'days' (H); 'wkh' (\bar w); 'nsq' (n); with 'need', 'short'
+   * and 'surp' (staff-hours a week).
+   *
+   * Setting and formulas:
+   *
+   * A pattern is a 0/1 vector p_0..p_{C-1} over a cycle of C days (1 =
+   * a day on). Squad k has m_k officers ('size'), starts its shift at
+   * hour s_k ('start'), works L hours ('len') and is o_k days into the
+   * pattern on day 0 ('off'): it is on duty in the hours [24 t + s_k,
+   * 24 t + s_k + L) of every day t with p_((t + o_k) mod C) = 1. The
+   * cover is computed over H = lcm(C, 7) days, after which both the
+   * pattern and the week repeat, with hours past the end wrapped to the
+   * start. An officer's average week is
+   *
+   *                         w = L (sum p / C) 7
+   *
+   * hours (42 for 12-hour shifts on any pattern with half its days on),
+   * and one officer on duty around the clock takes n = (C / sum p)(24 /
+   * L) squads of one. With 'need' (one number, 24 by hour of day or 168
+   * by hour of week from Monday 00:00 when day 0 is a Monday), 'short'
+   * is sum max(r_h - c_h, 0) and 'surp' sum max(c_h - r_h, 0) over the
+   * 24H hours, divided by H/7 to give staff-hours per week.
+   *
+   * Patterns and assumptions:
+   *
+   * 'runs' gives the cycle as alternating runs of days on and off,
+   * starting with a run on: r_1 on, r_2 off, r_3 on, ..., an even count
+   * of whole positive numbers so that the cycle closes after an off
+   * run; 'pat' gives it day by day. Patterns often called by names,
+   * which agencies use for different schedules (check the roster): five
+   * on, two off, 'runs = c(5, 2)' (7 days); four on, four off, 'c(4,
+   * 4)' (8); five on, three off, 'c(5, 3)' (8); the 14-day rotation
+   * often called 2-2-3 or Pitman, 'c(2, 2, 3, 2, 2, 3)'. These names
+   * have no defining source at hand and are not shipped. Shipped
+   * presets ('pre'), each a schedule a published report describes, as
+   * Amendola et al. (2011) report them: 'amd5x8', 'runs = c(5, 2)',
+   * 'len = 8' (7-day cycle, 40 hours a week: "five consecutive, 8-hour
+   * shifts, followed by two days off", p. iv); 'jax10', 'c(5, 4, 5, 4,
+   * 6, 4)', 'len = 10' (28 days, 40 hours a week: the 10-hour schedule
+   * of Jacksonville, Florida, p. 2); 'pd7x8', 'c(7, 2, 7, 2, 7, 3)',
+   * 'len = 8' (28 days, 42 hours a week) and 'pd4x12', 'c(4, 4)', 'len
+   * = 12' (8 days, 42 hours a week), the 8- and 12-hour schedules of
+   * Pierce and Dunham (1992) as described on p. 29. Agencies vary:
+   * check the roster. A schedule of 10.75-hour shifts (four on, four
+   * off, p. 30) needs shifts in whole hours here and is not shipped.
+   * See 'opspre()' for a user's own named rotations. The defaults 'len
+   * = 12' and 'start = 7' are plain choices. Arithmetic only: legal
+   * limits on hours, rest between shifts and overtime rules are not
+   * checked.
+   *
+   * Errors: neither or both of 'pat' and 'runs'; 'pat' not a 0/1 vector
+   * with a day on; 'runs' not an even count of whole positive numbers;
+   * 'len' not a whole number from 1 to 24; 'start' not whole hours from
+   * 0 to 23; 'off' not whole numbers from 0; 'size' below 0; lengths of
+   * 'start', 'off' and 'size' that do not recycle; 'need' not of length
+   * 1, 24 or 168 or below 0.
+   *
+   * References:
+   *
+   * Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and
+   * Slipka, M. (2011). _The Impact of Shift Length in Policing on
+   * Performance, Health, Quality of Life, Sleep, Fatigue, and
+   * Extra-Duty Employment_. Final report, National Institute of Justice
+   * award 2005-FS-BX-0057. Police Foundation, Washington, DC. NCJ
+   * 237330.
+   *
+   * See Also:
+   *
+   * 'shmin()' for the fewest shifts covering a curve, 'srfac()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \bar w
+   * p_0, \dots, p_{C-1}
+   * m_k
+   * s_k
+   * o_k
+   * [24 t + s_k, 24 t + s_k + L)
+   * p_{(t + o_k) \bmod C} = 1
+   * H = \mathrm{lcm}(C, 7)
+   * \bar w = L \cdot \frac{\sum_d p_d}{C} \cdot 7
+   * n = (C / \sum_d p_d) (24 / L)
+   * \sum_h \max(r_h - c_h, 0)
+   * \sum_h \max(c_h - r_h, 0)
+   * r_1
+   * r_2
+   * r_3
+   * ```
+   */
+  rotcov(args?: Record<string, unknown> | string): Json;
+  /**
+   * `howprf()` of the R package (arguments: time w? tz? from? to? level? narm?; ? marks an optional one).
+   *
+   * Demand by hour of the week.
+   *
+   * Description:
+   *
+   * The mean number of calls (incidents, arrests, stops) in each of the
+   * 168 hours of the week, Monday 00:00 first, with an exact Poisson
+   * interval, each hour's share of the week and its ratio to the
+   * average hour: the profile from which shifts and dispatch staffing
+   * are planned ('erlstf()', 'ptstaf()', 'shmin()').
+   *
+   * Arguments:
+   *
+   *     time: The times of the events: date-times ('POSIXct') or
+   *           seconds since 1970-01-01 00:00 UTC.
+   *
+   *        w: 'NULL', or the count of each time: numbers from 0.
+   *
+   *       tz: The offset of local time from UTC in hours: one number
+   *           (-5 for Eastern Standard Time).
+   *
+   * from, to: 'NULL', or the start and end of the window: date-times or
+   *           seconds (the end excluded).
+   *
+   *    level: The level of the intervals.
+   *
+   *     narm: 'TRUE' to drop events with a missing time (counted in
+   *           'miss'); 'FALSE' (the default) refuses them.
+   *
+   * Value:
+   *
+   * A list of class 'howprf': 'tab', a data frame of 168 rows, Monday
+   * 00:00 first: 'how' (0 to 167), 'day' ('"Mon"' to '"Sun"'), 'hour',
+   * 'n' (x_h), 'expo' (e_h, hours observed), 'mean', 'lo', 'hi',
+   * 'share' and 'ratio'; 'tot' (events), 'weeks' (sum e_h / 168),
+   * 'from', 'to' (seconds), 'miss', 'level'.
+   *
+   * Setting and estimator:
+   *
+   * Events at times t_i (seconds since 1970-01-01 00:00 UTC, as a
+   * date-time carries them) with counts w_i (1 each by default) are
+   * observed over a window [F, E). Local time is t_i + 3600 z for a
+   * fixed offset of z hours ('tz'); hour k = floor((t + 3600 z) / 3600)
+   * of the epoch falls on day floor(k / 24), whose weekday from Monday
+   * is (floor(k / 24) + 3) mod 7 (1 January 1970 was a Thursday), and
+   * its hour of week is h = 24 weekday + k mod 24. With x_h the events
+   * in hour of week h and e_h the number of clock hours of the window
+   * that are hour h (its exposure: the weeks observed, which may differ
+   * by one between hours when the window is not whole weeks),
+   *
+   *   m_h = x_h / e_h, s_h = x_h / sum x, r_h = m_h / (sum x / sum e).
+   *
+   * The interval of \hat m_h is Garwood's exact Poisson interval,
+   * [qchisq(a/2, 2x)/2, qchisq(1 - a/2, 2x + 2)/2] / e_h (lower limit 0
+   * when x = 0), computed as gamma quantiles; with weights that are not
+   * whole numbers it is the interval of counts and only approximate.
+   *
+   * Assumptions:
+   *
+   * The interval takes the count of each hour of week to be Poisson
+   * given its exposure, the same rate in every week of the window: a
+   * trend, a holiday or a season inside the window widens the real
+   * uncertainty beyond it (look at 'sndcmp()' or fit 'nbreg()' with
+   * week and holiday terms when the window is long). The window should
+   * hold whole weeks; by default it runs from the Monday 00:00 (local)
+   * before the first event to the Monday 00:00 after the last, so the
+   * first and last weeks count as observed in full. Daylight-saving
+   * changes are not followed (one fixed offset).
+   *
+   * Errors: 'time' not date-times or numbers; a missing time without
+   * 'narm'; 'w' not one count from 0 per time; 'tz' not one number in
+   * -24, 24; 'from' not before 'to', or events outside the window;
+   * 'level' outside (0, 1).
+   *
+   * References:
+   *
+   * Garwood, F. (1936). Fiducial limits for the Poisson distribution.
+   * _Biometrika_, 28(3-4), 437-442.
+   * <https://doi.org/10.1093/biomet/28.3-4.437>
+   *
+   * See Also:
+   *
+   * 'grprr()' for rates by any grouping, 'erlstf()' and 'ptstaf()' for
+   * the staff the profile calls for.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * x_h
+   * e_h
+   * \sum e_h / 168
+   * t_i
+   * w_i
+   * t_i + 3600\,z
+   * k = \lfloor (t + 3600 z)/3600 \rfloor
+   * \lfloor k/24 \rfloor
+   * (\lfloor k/24\rfloor + 3) \bmod 7
+   * h = 24 \cdot \text{weekday} + k \bmod 24
+   * \hat m_h = x_h / e_h, \qquad \hat s_h = x_h / \sum_g x_g, \qquad \hat r_h = \hat m_h \Big/ \frac{\sum_g x_g}{\sum_g e_g}.
+   * \hat m_h
+   * [\tfrac{1}{2}\chi^2_{2x,\alpha/2}, \tfrac{1}{2}\chi^2_{2x+2, 1-\alpha/2}] / e_h
+   * x = 0
+   * ```
+   */
+  howprf(args?: Record<string, unknown> | string): Json;
+  /**
+   * `rtpct()` of the R package (arguments: x p? tgt? grp? type? level? narm?; ? marks an optional one).
+   *
+   * Response-time percentiles and the share within a target.
+   *
+   * Description:
+   *
+   * Percentiles of response times (or of any durations: call answering,
+   * travel, time to clear) by group, each with a distribution-free
+   * confidence interval from order statistics, and the share of
+   * responses within a target time with its exact interval: "the 90th
+   * percentile of priority-1 response is 7.4 minutes (6.9 to 8.1)", "82
+   * per cent within 7 minutes".
+   *
+   * Arguments:
+   *
+   *        x: The times: numbers from 0.
+   *
+   *        p: The probabilities of the percentiles: numbers in (0, 1).
+   *
+   *      tgt: 'NULL', or the target time: one number from 0.
+   *
+   *      grp: 'NULL' (one group), or the group of each time: labels.
+   *
+   *     type: The quantile type of 'stats::quantile()': 7 or 1.
+   *
+   *    level: The level of the intervals.
+   *
+   *     narm: 'TRUE' to drop missing times (and their groups' labels).
+   *
+   * Value:
+   *
+   * A list of class 'rtpct': 'tab', a data frame with a row per group
+   * and percentile ('grp', 'p', 'n', 'q', 'lo', 'hi', 'l' and 'u' the
+   * ranks of the limits, 'cover'); with 'tgt', 'tgt', a data frame with
+   * a row per group ('grp', 'n', 'k', 'share', 'lo', 'hi'); 'type',
+   * 'level', 'miss' (times dropped).
+   *
+   * Setting and estimators:
+   *
+   * In a group, n times x_1..x_n, taken as a sample from a distribution
+   * F, with order statistics x_(1) <= ... <= x_(n). The estimate of the
+   * p quantile xi_p is R's 'quantile()' of 'type' 7 (the default: (1 -
+   * g) x_(j) + g x_(j+1) with j + g = 1 + (n - 1)p) or 1 (the nearest
+   * rank x_(ceiling(n p)), the usual "90th percentile" of a dispatch
+   * report).
+   *
+   * Interval:
+   *
+   * For a continuous F, the number B of observations below xi_p is
+   * binomial (n, p), so P(x_(l) <= xi_p <= x_(u)) = P(l <= B <= u - 1).
+   * With l = qbinom(a/2, n, p) and u = qbinom(1 - a/2, n, p) + 1
+   * (binomial quantiles),
+   *
+   *           cover = pbinom(u - 1) - pbinom(l - 1) >= 1 - a,
+   *
+   * the exact coverage, reported in 'cover'. When l = 0 there is no
+   * lower order statistic ('lo' is 'NA', the interval is one-sided),
+   * and when u > n no upper one ('hi' is 'NA'): a sample too small for
+   * a two-sided interval at that level. With ties the coverage is at
+   * least 'cover' (Hahn and Meeker 1991 give the construction).
+   *
+   * The share within the target tau is pi = k / n, k = #(x_i <= tau),
+   * with the Clopper-Pearson interval [qbeta(a/2, k, n - k + 1),
+   * qbeta(1 - a/2, k + 1, n - k)] (0 and 1 at k = 0 and k = n).
+   *
+   * Assumptions:
+   *
+   * The times are independent draws from one distribution in each
+   * group: a sample of the period, not a census that would need no
+   * interval. A mixture of priorities, shifts or districts is a
+   * different distribution from each of its parts: give them as groups.
+   * Times recorded in whole minutes are ties (the interval stays valid,
+   * conservatively).
+   *
+   * Errors: 'x' not numeric or below 0; a missing time without 'narm';
+   * 'grp' not one label per time; 'p' not in (0, 1); 'tgt' not one
+   * number from 0; 'type' not 1 or 7; 'level' outside (0, 1); a group
+   * without times.
+   *
+   * References:
+   *
+   * Hahn, G. J. and Meeker, W. Q. (1991). _Statistical Intervals: A
+   * Guide for Practitioners_. Wiley, New York.
+   *
+   * Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+   * fiducial limits illustrated in the case of the binomial.
+   * _Biometrika_, 26(4), 404-413.
+   * <https://doi.org/10.1093/biomet/26.4.404>
+   *
+   * See Also:
+   *
+   * 'grprr()' for shares and rates by group with comparisons, 'erlq()'
+   * for the answering delays a queue produces.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * x_1, \dots, x_n
+   * x_{(1)} \le \dots \le x_{(n)}
+   * \xi_p
+   * (1 - g) x_{(j)} + g\, x_{(j+1)}
+   * j + g = 1 + (n - 1)p
+   * x_{(\lceil np \rceil)}
+   * P(x_{(l)} \le \xi_p \le x_{(u)}) = P(l \le B \le u - 1)
+   * l = Q_B(\alpha/2)
+   * u = Q_B(1 - \alpha/2) + 1
+   * \mathrm{cover} = F_B(u - 1) - F_B(l - 1) \ge 1 - \alpha,
+   * l = 0
+   * \tau
+   * \hat\pi = k/n
+   * k = \#\{x_i \le \tau\}
+   * [B(\alpha/2; k, n - k + 1), B(1 - \alpha/2; k + 1, n - k)]
+   * k = 0
+   * k = n
+   * ```
+   */
+  rtpct(args?: Record<string, unknown> | string): Json;
+  /**
+   * `hwfc()` of the R package (arguments: y per type? h? alpha? beta? gamma? trend? level? nsim? seed?; ? marks an optional one).
+   *
+   * Holt-Winters forecasts of calls and incidents, with intervals.
+   *
+   * Description:
+   *
+   * Exponential smoothing of a seasonal count series (calls per hour
+   * with a daily or weekly cycle, incidents per week with a yearly one)
+   * by the additive or multiplicative Holt-Winters method, with its
+   * smoothing parameters fixed or chosen to minimise the one-step
+   * squared error, and forecasts with prediction intervals. The
+   * recursion, its start values and the intervals are those of
+   * 'stats::HoltWinters()' and its 'predict' method; the parameters are
+   * searched by a Nelder-Mead simplex that this package runs the same
+   * way in every language.
+   *
+   * Arguments:
+   *
+   *        y: The series: numbers, oldest first.
+   *
+   *      per: The period of the season (24 for hours in a day, 168 for
+   *           hours in a week, 52 for weeks in a year): one whole
+   *           number from 2.
+   *
+   *     type: '"additive"' (the default) or '"multiplicative"'.
+   *
+   *        h: The steps to forecast: one whole number from 1.
+   *
+   * alpha, beta, gamma: 'NULL' (estimated) or the smoothing parameter
+   *           of the level, trend and season: one number in 0, 1
+   *           ('alpha' above 0).
+   *
+   *    trend: 'TRUE' (the default) for a trend term, 'FALSE' without.
+   *
+   *    level: The level of the prediction intervals.
+   *
+   *     nsim: The simulated paths of the multiplicative intervals: one
+   *           whole number from 10 to 1e6.
+   *
+   *     seed: The seed of those paths: one whole number (R's generator;
+   *           the caller's random stream is left as it was).
+   *
+   * Value:
+   *
+   * A list of class 'hwfc': 'fc', a data frame ('h', 'fit', 'lo',
+   * 'hi'); 'y', the series; 'fit' and 'res', the one-step forecasts and
+   * errors for t = m + 1, ..., n; 'coef' ('a', 'b', then the seasonal
+   * values 's1' to 'sm'); 'par' ('alpha', 'beta', 'gamma'); 'sse';
+   * 'sigma2'; 'conv'; 'type', 'per', 'level'.
+   *
+   * Model and recursion:
+   *
+   * Series y_1..y_n with period m ('per'). Additive form, for t > m:
+   *
+   * yhat_t = l_{t-1} + b_{t-1} + s_{t-m}; l_t = alpha (y_t
+   *   - s_{t-m}) + (1 - alpha)(l_{t-1} + b_{t-1}); b_t = beta (l_t -
+   *   l_{t-1}) + (1 - beta) b_{t-1}; s_t = gamma (y_t - l_t) + (1 - gamma)
+   *   s_{t-m};
+   *
+   * multiplicative form: yhat_t = (l_{t-1} + b_{t-1}) s_{t-m}, with y_t
+   * / s_{t-m} and y_t / \ell_t in place of the differences. Without a
+   * trend ('trend = FALSE') b = 0. Start values as
+   * 'stats::HoltWinters()' takes them: the classical decomposition
+   * ('stats::decompose()') of the first two periods gives the seasonal
+   * figure s_1..s_m and a centred moving-average trend, whose
+   * least-squares line on 1, 2, ... gives \ell_m (intercept) and b_m
+   * (slope); the recursion runs from t = m + 1. The criterion is SSE =
+   * sum_{t>m} (y_t - yhat_t)^2.
+   *
+   * Estimation:
+   *
+   * Parameters given as numbers in 0, 1 are fixed; those left 'NULL'
+   * are found by minimising the SSE over (0, 1) on the logit scale with
+   * the Nelder-Mead simplex (reflection 1, expansion 2, contraction
+   * 1/2, shrink 1/2; start at (0.3, 0.1, 0.1), initial steps of 1 on
+   * the logit scale; stop when the SSE values of the simplex differ by
+   * less than 10^{-10} relative, or after 2,000 evaluations, 'conv'
+   * then 'FALSE'). The SSE surface can have several minima;
+   * 'stats::HoltWinters()' uses L-BFGS-B from the same start and may
+   * stop at a different one.
+   *
+   * Forecasts and intervals:
+   *
+   * From the last level a, trend b and seasonal values the forecast h
+   * steps ahead is a + h b + s(h) (times the seasonal value in the
+   * multiplicative form). With sigma^2 the variance (denominator n - m
+   * - 1) of the one-step errors and psi_j = alpha (1 + j beta) + gamma
+   * (1 - alpha) 1(j mod m = 0), the additive interval is
+   *
+   *             yhat +- z sigma sqrt(1 + sum_{j<h} psi_j^2),
+   *
+   * as 'predict.HoltWinters()' computes it (the variance of the
+   * additive model in its error-correction form). The multiplicative
+   * form has no such closed form (Hyndman and Athanasopoulos: "for a
+   * few ETS models, there are no known formulas for prediction
+   * intervals", and their software "uses simulated future sample paths
+   * and computes prediction intervals from the percentiles of these
+   * simulated future paths"): its limits are the (1 -+ level) / 2
+   * quantiles (type 7) of 'nsim' paths simulated from the fitted
+   * recursion itself, each step's value y = (l + b) s + sigma z with
+   * z_k independent standard normal (drawn with R's generator from
+   * 'seed', path by path), the states then updated by the recursion as
+   * for data. 'predict.HoltWinters()' gives an approximation there
+   * whose seasonal index is off by one place (it divides by the trend
+   * coefficient where the season wraps), which is not reproduced. Both
+   * intervals ignore the uncertainty of the estimated parameters and
+   * start values and treat the errors as normal: for small counts,
+   * prefer 'nbreg()' or 'sarfc()'.
+   *
+   * Assumptions:
+   *
+   * The smoothing recursion is taken as the model: one-step errors
+   * independent, normal, with constant variance (additive form) and the
+   * season of fixed length 'per'. Counts of a few events an hour are
+   * not normal; the intervals then misstate their level. Estimated
+   * parameters and start values are treated as known.
+   *
+   * Errors: 'nsim' not a whole number from 10 to 1e6; 'seed' not a
+   * whole number; 'y' not finite numbers, or (multiplicative) with a 0;
+   * 'per' not a whole number from 2; fewer than 2m + 2 values; 'h' not
+   * a whole number from 1; 'alpha' not in (0, 1], 'beta', 'gamma' not
+   * in 0, 1; 'level' outside (0, 1).
+   *
+   * References:
+   *
+   * Winters, P. R. (1960). Forecasting sales by exponentially weighted
+   * moving averages. _Management Science_, 6(3), 324-342.
+   * <https://doi.org/10.1287/mnsc.6.3.324>
+   *
+   * Hyndman, R. J. and Athanasopoulos, G. _Forecasting: Principles and
+   * Practice_, 3rd edition. OTexts. <https://otexts.com/fpp3/>, section
+   * "Forecasting with ETS models".
+   *
+   * Holt, C. C. (2004). Forecasting seasonals and trends by
+   * exponentially weighted moving averages. _International Journal of
+   * Forecasting_, 20(1), 5-10.
+   * <https://doi.org/10.1016/j.ijforecast.2003.09.015>
+   *
+   * See Also:
+   *
+   * 'fcacc()' to score forecasts, 'fcroll()' to backtest them,
+   * 'sarfc()' for seasonal ARIMA, 'howprf()' for the weekly profile.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * t = m + 1, \dots, n
+   * y_1, \dots, y_n
+   * \begin{aligned} \hat y_t &= \ell_{t-1} + b_{t-1} + s_{t-m},\\ \ell_t &= \alpha (y_t - s_{t-m}) + (1 - \alpha)(\ell_{t-1} + b_{t-1}),\\ b_t &= \beta(\ell_t - \ell_{t-1}) + (1 - \beta) b_{t-1},\\ s_t &= \gamma (y_t - \ell_t) + (1 - \gamma) s_{t-m}; \end{aligned}
+   * \hat y_t = (\ell_{t-1} + b_{t-1}) s_{t-m}
+   * y_t / s_{t-m}
+   * y_t / \ell_t
+   * b \equiv 0
+   * s_1, \dots, s_m
+   * 1, 2, \dots
+   * \ell_m
+   * b_m
+   * t = m + 1
+   * \mathrm{SSE} = \sum_{t>m} (y_t - \hat y_t)^2
+   * 10^{-10}
+   * a + h b + s_{n-m+1+(h-1) \bmod m}
+   * \hat\sigma^2
+   * \psi_j = \alpha(1 + j\beta) + \gamma(1 - \alpha) 1\{j \bmod m = 0\}
+   * \hat y_{n+h} \pm z_{(1+\mathrm{level})/2}\, \hat\sigma \sqrt{1 + \sum_{j=1}^{h-1} \psi_j^2},
+   * (1 \mp \mathrm{level})/2
+   * y_{n+k} = (\ell + b) s + \hat\sigma z_k
+   * z_k
+   * ```
+   */
+  hwfc(args?: Record<string, unknown> | string): Json;
+  /**
+   * `fcacc()` of the R package (arguments: y f ins? per? lo? hi? level? q? tau?; ? marks an optional one).
+   *
+   * Accuracy of forecasts: errors, scaled errors, intervals and quantiles.
+   *
+   * Description:
+   *
+   * How good a forecast of calls, incidents or traffic was once the
+   * actual values are in: mean error (bias), mean absolute and root
+   * mean squared error, the mean absolute percentage error, the mean
+   * absolute scaled error against the seasonal naive forecast of the
+   * training series, the coverage and interval score of prediction
+   * intervals, and the pinball loss of quantile forecasts.
+   *
+   * Arguments:
+   *
+   *        y: The actual values: numbers.
+   *
+   *        f: The point forecasts: numbers, one per value of 'y'.
+   *
+   *      ins: 'NULL', or the training series of the forecast, for MASE.
+   *
+   *      per: The seasonal period of the naive scale: one whole number
+   *           from 1.
+   *
+   *   lo, hi: 'NULL', or the limits of prediction intervals.
+   *
+   *    level: The nominal level of the intervals.
+   *
+   *        q: 'NULL', or quantile forecasts: a matrix with a row per
+   *           value of 'y' and a column per 'tau' (a vector for one
+   *           'tau').
+   *
+   *      tau: The probabilities of the columns of 'q'.
+   *
+   * Value:
+   *
+   * A list of class 'fcacc': 'acc', a one-row data frame ('n', 'me',
+   * 'mae', 'rmse', 'mape', 'nzero', 'mase'); with intervals 'int'
+   * ('level', 'cover', 'width', 'score'); with quantiles 'pin' ('tau',
+   * 'loss'); 'scale', the MASE denominator ('NA' without 'ins').
+   *
+   * Measures:
+   *
+   * Actual values y_1..y_n, point forecasts f_t, errors e_t = y_t -
+   * f_t:
+   *
+   * ME = mean(e), MAE = mean(|e|),
+   *   RMSE = sqrt(mean(e^2)), MAPE = 100 mean(|e / y|) over y != 0,
+   *
+   * (MAPE leaves out the actual values of 0 and says how many,
+   * 'nzero'). With a training series x_1..x_N ('ins') and period m
+   * ('per'; 1 for the naive forecast),
+   *
+   *          MASE = MAE / (mean over t > m of |x_t - x_{t-m}|),
+   *
+   * below 1 when the forecast beats the in-sample seasonal naive
+   * forecast (Hyndman and Koehler 2006). For intervals [l_t, u_t] of
+   * nominal level 1 - a ('level'), the coverage is the share with l_t
+   * <= y_t <= u_t and the interval score is the mean of
+   *
+   *     S = (u - l) + (2/a)(l - y) 1(y < l) + (2/a)(y - u) 1(y > u),
+   *
+   * a proper scoring rule (Gneiting and Raftery 2007), lower being
+   * better. For quantile forecasts q_{t,tau} the pinball (check) loss
+   * is the mean of (y - q)(tau - 1(y < q)), the loss whose expectation
+   * the tau quantile minimises (Koenker and Bassett 1978).
+   *
+   * Assumptions and use:
+   *
+   * Scores of one forecast origin are noisy; 'fcroll()' collects them
+   * over many origins and horizons. Compare methods on the same actual
+   * values. No test of a difference between methods is made here.
+   *
+   * Errors: 'y' or 'f' not finite numbers or of different lengths;
+   * 'ins' not finite numbers longer than 'per', or a constant series at
+   * lag 'per' (a scale of 0); 'per' not a whole number from 1; 'lo' and
+   * 'hi' not both given, of the length of 'y', with 'lo' above 'hi';
+   * 'q' not a matrix (or vector) of one row per value of 'y' and one
+   * column per 'tau'; 'tau' not in (0, 1); 'level' outside (0, 1).
+   *
+   * References:
+   *
+   * Hyndman, R. J. and Koehler, A. B. (2006). Another look at measures
+   * of forecast accuracy. _International Journal of Forecasting_,
+   * 22(4), 679-688. <https://doi.org/10.1016/j.ijforecast.2006.03.001>
+   *
+   * Gneiting, T. and Raftery, A. E. (2007). Strictly proper scoring
+   * rules, prediction, and estimation. _Journal of the American
+   * Statistical Association_, 102(477), 359-378.
+   * <https://doi.org/10.1198/016214506000001437>
+   *
+   * Koenker, R. and Bassett, G. (1978). Regression quantiles.
+   * _Econometrica_, 46(1), 33-50. <https://doi.org/10.2307/1913643>
+   *
+   * See Also:
+   *
+   * 'fcroll()' for backtests, 'hwfc()' and 'sarfc()' for forecasts.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * y_1, \dots, y_n
+   * f_t
+   * e_t = y_t - f_t
+   * \mathrm{ME} = \bar e, \quad \mathrm{MAE} = \overline{|e|}, \quad \mathrm{RMSE} = \sqrt{\overline{e^2}}, \quad \mathrm{MAPE} = 100\, \overline{|e_t / y_t|}_{y_t \ne 0},
+   * x_1, \dots, x_N
+   * \mathrm{MASE} = \mathrm{MAE} \Big/ \frac{1}{N - m} \sum_{t=m+1}^{N} |x_t - x_{t-m}|,
+   * [l_t, u_t]
+   * 1 - \alpha
+   * l_t \le y_t \le u_t
+   * S_\alpha = (u - l) + \frac{2}{\alpha}(l - y) 1\{y < l\} + \frac{2}{\alpha}(y - u) 1\{y > u\},
+   * q_{t,\tau}
+   * (y_t - q_{t,\tau})(\tau - 1\{y_t < q_{t,\tau}\})
+   * \tau
+   * ```
+   */
+  fcacc(args?: Record<string, unknown> | string): Json;
+  /**
+   * `opspre()` of the R package (arguments: generic? pfile?; ? marks an optional one).
+   *
+   * Named settings of the operations functions: shipped and the user's own.
+   *
+   * Description:
+   *
+   * Lists the named settings ("presets") that 'srfac()', 'ptstaf()',
+   * 'erlstf()' and 'rotcov()' accept through their 'pre' argument, with
+   * the values each sets and its source, and checks a user's file of
+   * settings. Every setting is only a shorthand: the same call with the
+   * values given as arguments gives the same result, and an argument
+   * given in the call always overrides the preset's value.
+   *
+   * Arguments:
+   *
+   *  generic: 'NULL' (all), or the function whose settings to list.
+   *
+   *    pfile: 'NULL', or a user's file of settings (see the section);
+   *           left 'NULL', the option 'crimlab.opsfile' or the
+   *           environment variable 'CRIMLAB_OPSFILE' names it when set.
+   *
+   * Value:
+   *
+   * A data frame with a row per preset and argument: 'preset',
+   * 'generic', 'arg', 'value' (as text), 'note', 'source', 'from'
+   * ('"shipped"' or '"user"').
+   *
+   * The files:
+   *
+   * The shipped settings are the rows of 'ops.tsv' in the installed
+   * package's 'presets' folder; a user's own are rows of a file of the
+   * same layout, named by the argument 'pfile' of each function, or
+   * else by the option 'crimlab.opsfile' (R) or the environment
+   * variable 'CRIMLAB_OPSFILE' (R and every other language). The layout
+   * is tab-separated text with the header 'preset', 'generic', 'arg',
+   * 'value', 'note', 'source' and one row per preset and argument;
+   * lines starting with # are comments. A 'value' is a number, numbers
+   * separated by commas (a vector: the on and off run lengths of a
+   * rotation, say), or a word ('by' of 'erlstf()'). Checked on loading,
+   * each refused in words naming the file and line: the header; a
+   * 'generic' that is not one of the four; an 'arg' that the generic
+   * does not take; a value that is not numbers where the argument takes
+   * numbers; for 'runs' of 'rotcov()', numbers that are not whole and
+   * positive or are not an even count (on and off runs alternate, so
+   * the cycle closes after an off run); the same preset and argument
+   * twice in one file. A user's preset with the name of a shipped one
+   * replaces it (all its rows), with a message.
+   *
+   * What is shipped, and why:
+   *
+   * Only settings that a source defines. 'srfac()': 'ww8', 'ww10',
+   * 'ww12' (shift length and hours off of Wilson and Weiss 2014, tables
+   * 3.5 to 3.7, notional data the report gives for illustration) and
+   * 'pam93' (the Police Allocation Manual's worksheet 8.2 example).
+   * 'ptstaf()': 'iacp' (one third of time on calls, the IACP model as
+   * Wilson and Weiss 2014, p. 35 report it), 'delaware' (25 per cent
+   * and a relief factor of 1.8, their Delaware, Ohio example), 'icma60'
+   * (the 60 per cent saturation index and the 25 per cent of officers
+   * unavailable of McCabe's ICMA paper). 'erlstf()': 'nena15' and
+   * 'nena20' (90 per cent of 9-1-1 calls answered within 15 seconds, 95
+   * per cent within 20, of NENA-STA-020.2-2026, with 't' in hours:
+   * rates per hour). 'rotcov()': 'amd5x8', 'jax10', 'pd7x8', 'pd4x12',
+   * schedules described in Amendola et al. (2011) (patterns and pages
+   * on the 'rotcov()' page). Names such as "Pitman", "2-2-3", "DuPont"
+   * or "Panama" are used for different patterns by different agencies
+   * and no source at hand defines them: they are not shipped, and
+   * 'rotcov()''s help shows them as explicit patterns.
+   *
+   * Errors: 'generic' not one of the four; the refusals of loading
+   * above.
+   *
+   * References:
+   *
+   * Wilson, J. M. and Weiss, A. (2014). _A Performance-Based Approach
+   * to Police Staffing and Allocation_. Office of Community Oriented
+   * Policing Services, U.S. Department of Justice. ISBN
+   * 978-1-932582-60-4.
+   *
+   * Stenzel, W. W. (1993). _Police Personnel Allocation Manual: User's
+   * Guide_, version M3.0. National Highway Traffic Safety
+   * Administration. NCJ 154019.
+   *
+   * McCabe, J. (undated; the ICMA file is dated November 2013). _An
+   * Analysis of Police Department Staffing: How Many Officers Do You
+   * Really Need?_ ICMA Center for Public Safety Management white paper.
+   *
+   * Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and
+   * Slipka, M. (2011). _The Impact of Shift Length in Policing on
+   * Performance, Health, Quality of Life, Sleep, Fatigue, and
+   * Extra-Duty Employment_. Final report, NIJ award 2005-FS-BX-0057.
+   * Police Foundation. NCJ 237330.
+   *
+   * National Emergency Number Association (2026). _NENA Standard for
+   * 9-1-1 Call Processing_, NENA-STA-020.2-2026.
+   *
+   * See Also:
+   *
+   * 'srfac()', 'ptstaf()', 'erlstf()', 'rotcov()'.
+   */
+  opspre(args?: Record<string, unknown> | string): Json;
+  /**
+   * `fcroll()` of the R package (arguments: y per h? mthd? n0? step?; ? marks an optional one).
+   *
+   * Rolling-origin backtest of demand forecasts.
+   *
+   * Description:
+   *
+   * How well simple forecasting methods would have done on a series of
+   * calls, incidents or traffic counts: from each of a sequence of
+   * forecast origins, forecasts 1 to 'h' steps ahead are made from the
+   * data up to the origin and scored against what followed, by method
+   * and horizon. The methods are the benchmarks any operational
+   * forecast should beat: the naive and seasonal naive forecasts, the
+   * seasonal mean, the drift and the additive Holt-Winters forecast of
+   * 'hwfc()'.
+   *
+   * Arguments:
+   *
+   *        y: The series: numbers, oldest first.
+   *
+   *      per: The seasonal period: one whole number from 1.
+   *
+   *        h: The largest horizon: one whole number from 1.
+   *
+   *     mthd: The methods: any of '"naive"', '"snaive"', '"smean"',
+   *           '"drift"', '"hw"'.
+   *
+   *       n0: 'NULL' (2m + 2, or m + 1 without '"hw"') or the first
+   *           origin: one whole number.
+   *
+   *     step: The step between origins: one whole number from 1.
+   *
+   * Value:
+   *
+   * A list of class 'fcroll': 'tab', a data frame with a row per method
+   * and horizon ('mthd', 'h', 'n' origins scored, 'me', 'mae', 'rmse',
+   * 'mase'); 'all', one row per method over all horizons; 'orig', the
+   * origins; 'per'.
+   *
+   * Design:
+   *
+   * Series y_1..y_n, period m ('per'). Origins T = n0, n0 + s, ... < n
+   * ('n0', 'step'); from origin T, forecasts yhat(T + k | T) for k = 1,
+   * ..., \min(h, n - T), each from y_1..y_T only (Tashman 2000). The
+   * methods:
+   *
+   * 'naive'
+   *           y_T.
+   *
+   * 'snaive'
+   *           y_{T + k - m ceiling(k / m)}, the value one season back.
+   *
+   * 'smean'
+   *           the mean of y_t, t <= T, at the same position t = T + k
+   *           mod m of the season.
+   *
+   * 'drift'
+   *           y_T + k (y_T - y_1)/(T - 1).
+   *
+   * 'hw'
+   *           'hwfc()', additive, parameters estimated afresh at each
+   *           origin (needs T >= 2m + 2).
+   *
+   * For method M and horizon k, over the origins with an actual value
+   * at T + k, the scores are the mean error, MAE, RMSE and the mean
+   * scaled absolute error mean(|e| / d_T) with d_T the mean absolute
+   * seasonal difference of the series up to T (the MASE scale of
+   * 'fcacc()' at each origin; d_T = 0 leaves that origin out of
+   * 'mase'). 'all' gives the same over all horizons.
+   *
+   * Assumptions:
+   *
+   * The scores describe this series over this period; they are averages
+   * over overlapping windows (errors from neighbouring origins are
+   * correlated), so no standard errors are given. The Holt-Winters
+   * method takes one parameter search per origin: use 'step' to keep
+   * the number of origins modest on long hourly series.
+   *
+   * Errors: 'y' not finite numbers; 'per', 'h', 'step' not whole
+   * numbers from 1 ('per' from 2 with '"hw"'); 'n0' not a whole number
+   * from 2 (from 2m + 2 with '"hw"') below n; 'mthd' not among the
+   * methods.
+   *
+   * References:
+   *
+   * Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy:
+   * an analysis and review. _International Journal of Forecasting_,
+   * 16(4), 437-450. <https://doi.org/10.1016/S0169-2070(00)00065-0>
+   *
+   * Hyndman, R. J. and Koehler, A. B. (2006). Another look at measures
+   * of forecast accuracy. _International Journal of Forecasting_,
+   * 22(4), 679-688. <https://doi.org/10.1016/j.ijforecast.2006.03.001>
+   *
+   * See Also:
+   *
+   * 'fcacc()' for the scores of one forecast, 'hwfc()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * y_1, \dots, y_n
+   * T = n_0, n_0 + s, n_0 + 2s, \dots < n
+   * \hat y_{T+k \mid T}
+   * k = 1, \dots, \min(h, n - T)
+   * y_1, \dots, y_T
+   * y_T
+   * y_{T + k - m\lceil k/m \rceil}
+   * y_t
+   * t \le T
+   * t \equiv T + k \pmod m
+   * y_T + k (y_T - y_1)/(T - 1)
+   * T \ge 2m + 2
+   * \overline{|e| / d_T}
+   * d_T
+   * d_T = 0
+   * ```
+   */
+  fcroll(args?: Record<string, unknown> | string): Json;
+  /**
+   * `trfx()` of the R package (arguments: aadt? len? year? days? dhv? dsplit? trk? sadt? sawdt? wadt? n? yrs? tev?; ? marks an optional one).
+   *
+   * Traffic exposure, design volumes and collision rates of road sections.
+   *
+   * Description:
+   *
+   * From the annual volumes of road sections (the Ontario Ministry of
+   * Transportation's provincial volumes, read by 'mtord()', or any
+   * agency's counts): vehicle-kilometres travelled, the design-hour and
+   * directional design-hour volumes, truck volumes, seasonal ratios
+   * and, with collision counts, collision rates per million
+   * vehicle-kilometres; for intersections, million entering vehicles
+   * and the rate per million entering vehicles.
+   *
+   * Arguments:
+   *
+   *     aadt: Average annual daily traffic: numbers from 0 (or 'NA').
+   *
+   *      len: Section length in km: numbers from 0.
+   *
+   *     year: 'NULL', or the year of each row (leap years have 366
+   *           days).
+   *
+   *     days: The days of a year without 'year': one number (365).
+   *
+   * dhv, dsplit, trk: 'NULL', or the DHV percentage, the design-hour
+   *           directional split percentage and the truck percentage of
+   *           each row.
+   *
+   * sadt, sawdt, wadt: 'NULL', or the seasonal volumes of each row.
+   *
+   *        n: 'NULL', or the collisions of each row over 'yrs' years.
+   *
+   *      yrs: The years the collisions cover: one positive number.
+   *
+   *      tev: 'NULL', or the total entering vehicles per day of each
+   *           intersection (in place of 'aadt' and 'len').
+   *
+   * Value:
+   *
+   * A data frame with a row per section: for sections 'vkt', 'mvkm',
+   * and with the optional inputs 'dhvv', 'ddhv', 'aadtt', 'rsadt',
+   * 'rsawdt', 'rwadt', 'rate'; for intersections 'mev' and 'rate'.
+   *
+   * Definitions:
+   *
+   * For section i with average annual daily traffic A_i (two-way, 1
+   * January to 31 December), length L_i km and D_i days in the year
+   * (366 in a leap year when 'year' is given, else 'days'):
+   *
+   *                    VKT = A L D, MVKM = VKT / 1e6,
+   *
+   * as the MTO metadata defines the exposure of its collision rate
+   * (collisions per MVKM). The design hour volume is \mathrm{DHV} = K A
+   * with K the DHV percentage over 100 (the 30th highest hourly volume
+   * of the year as a share of AADT), the directional design hour volume
+   * DDHV = K D A with D the design-hour directional split over 100 (the
+   * peak direction's share of the design hour; MTO: "must not be
+   * applied to AADT"), the truck volume AADTT = A T / 100 with T the
+   * truck percentage, and the seasonal ratios SADT/AADT, SAWDT/AADT and
+   * WADT/AADT. With n_i collisions over y years ('yrs'), the rate is n
+   * / (y MVKM). For an intersection with total entering vehicles per
+   * day \mathrm{TEV}_i ('tev', in place of 'aadt' and 'len'), MEV = TEV
+   * y 365 / 1e6 and the rate is n_i / \mathrm{MEV}_i (Highway Safety
+   * Manual, chapter 4, equations 4-2 and 4-3, where the 365 days are
+   * fixed).
+   *
+   * Assumptions:
+   *
+   * AADT is an estimate: MTO counts about a third of its sections each
+   * year and trends the others ('count' of 'mtord()'), so exposures of
+   * trended years carry that error, which no interval here includes.
+   * The rate assumes collisions proportional to exposure; they are not
+   * (rates fall with volume on many roads), so compare rates of
+   * sections of similar volume and type, or use 'ebsafe()' with a
+   * safety performance function. Intervals for rates come from
+   * 'grprr()' with 'n' the collisions and the exposure 'mvkm' (times
+   * 'yrs').
+   *
+   * Errors: an argument not numeric or below 0 (missing values are
+   * allowed and propagate, as 'N/A' in the MTO file does); neither
+   * 'aadt' with 'len' nor 'tev', or both; lengths that differ; 'days'
+   * not in 1, 366; 'yrs' not positive; 'year' not whole numbers.
+   *
+   * References:
+   *
+   * Ontario Ministry of Transportation (2022). _Average Annual Daily
+   * Traffic (AADT): Metadata for the Provincial Volumes Report_,
+   * version 2.0.
+   *
+   * American Association of State Highway and Transportation Officials
+   * (2010). _Highway Safety Manual_, 1st edition, chapter 4 (network
+   * screening). AASHTO, Washington, DC. Checked against the published
+   * edition: chapter 4, equations 4-2 and 4-3 (and 4-8, 4-9).
+   *
+   * See Also:
+   *
+   * 'mtord()' to read the MTO file, 'crtrt()' for critical rates,
+   * 'ebsafe()', 'trfgr()', 'grprr()' for intervals.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * A_i
+   * L_i
+   * D_i
+   * \mathrm{VKT}_i = A_i L_i D_i, \qquad \mathrm{MVKM}_i = \mathrm{VKT}_i / 10^6,
+   * \mathrm{DHV} = K A
+   * \mathrm{DDHV} = K D A
+   * \mathrm{AADTT} = A\,T/100
+   * n_i
+   * n_i / (y\,\mathrm{MVKM}_i)
+   * \mathrm{TEV}_i
+   * \mathrm{MEV}_i = \mathrm{TEV}_i\, y\, 365 / 10^6
+   * n_i / \mathrm{MEV}_i
+   * ```
+   */
+  trfx(args?: Record<string, unknown> | string): Json;
+  /**
+   * `crtrt()` of the R package (arguments: n expo grp? level? p?; ? marks an optional one).
+   *
+   * Critical crash rate: network screening of sites against their population.
+   *
+   * Description:
+   *
+   * Flags the road sections or intersections whose observed collision
+   * rate is above the rate that chance alone would rarely reach given
+   * their exposure, the critical rate method of network screening
+   * (Highway Safety Manual, chapter 4): a first list of sites for a
+   * closer look and, for police, for traffic enforcement.
+   *
+   * Arguments:
+   *
+   *        n: The collisions of each site: numbers from 0.
+   *
+   *     expo: The exposure of each site (MEV or MVKM): positive
+   *           numbers.
+   *
+   *      grp: 'NULL' (one population), or the reference population of
+   *           each site: labels.
+   *
+   *    level: The one-sided confidence level of P.
+   *
+   *        p: 'NULL', or P itself: one positive number (then 'level' is
+   *           not used).
+   *
+   * Value:
+   *
+   * A data frame of class 'crtrt' with a row per site: 'grp', 'n',
+   * 'expo', 'rate', 'ra', 'rc', 'flag', 'ratio' ('rate / rc') and 'rel'
+   * ('rate / ra': the crash rate method of Lord, Qin and Geedipally
+   * (2021, section 8.2.2) flags sites above twice the reference rate,
+   * 'rel > 2').
+   *
+   * Method:
+   *
+   * Sites i in a reference population (sites of one type: signalised
+   * intersections, two-lane rural segments), collisions n_i and
+   * exposure M_i (million entering vehicles, or million
+   * vehicle-kilometres, from 'trfx()'). The observed rate is R_i = n_i
+   * / M_i, the population's average rate
+   *
+   *              R_a = sum(M R) / sum(M) = sum(n) / sum(M)
+   *
+   * (the HSM weights by entering vehicles per day, which is the same
+   * when all sites cover the same years), and the critical rate
+   *
+   *               R_c = R_a + P sqrt(R_a / M) + 1 / (2 M),
+   *
+   * with P the one-sided standard normal quantile of the confidence
+   * level ('level': P = 1.036, 1.282, 1.645, 2.326 and 2.576 at 85, 90,
+   * 95, 99 and 99.5 per cent, the values of HSM exhibit 4-46 from the
+   * PIARC Road Safety Manual, 2003, are 'qnorm(level)' rounded); a site
+   * with R_i > R_{c,i} is flagged. The term P sqrt(R_a / M) is the
+   * normal approximation to a Poisson count of mean R_a M_i, and
+   * 1/(2M_i) its continuity correction. Worked case of the HSM: R_a =
+   * 1.03, MEV = 24.1 at 95 per cent, for which the HSM prints R_c =
+   * 1.40 (p. 4-39); the formula gives 1.391, the printed value carrying
+   * the rounding of its intermediate steps. The default level, 0.95, is
+   * the one the HSM's worked case uses; 'p' gives P directly.
+   *
+   * Assumptions:
+   *
+   * Collisions at each site are Poisson with mean proportional to
+   * exposure at the population's rate; the flag is a screening rule,
+   * not a test with a stated error rate over many sites (no
+   * multiplicity correction), and regression to the mean makes sites
+   * flagged on a high year look better afterwards whatever is done:
+   * confirm with 'ebsafe()'.
+   *
+   * The critical rate is an upper control limit: R_{c,i} > R_a needs P
+   * >= 0, so 'level' must be above 0.5 (usual values 0.90, 0.95 and
+   * 0.99, with P = 1.282, 1.645 and 2.326).
+   *
+   * Errors: 'n' or 'expo' not numbers from 0 ('expo' positive), of
+   * different lengths; 'grp' not one label per site; 'level' outside
+   * (0.5, 1); 'p' not positive; a population without exposure.
+   *
+   * References:
+   *
+   * Lord, D., Qin, X. and Geedipally, S. R. (2021). _Highway Safety
+   * Analytics and Modeling_. Elsevier, Cambridge, MA. ISBN
+   * 978-0-12-816818-9 (sections 8.2.2 and 8.2.3, equations 8.1 to 8.3,
+   * exercise 8.3).
+   *
+   * American Association of State Highway and Transportation Officials
+   * (2010). _Highway Safety Manual_, 1st edition, chapter 4 (network
+   * screening), section 4.4.2.5. AASHTO, Washington, DC. Checked
+   * against the published edition: chapter 4, equations 4-10 and 4-11
+   * and exhibit 4-46, sample problem pp. 4-36 to 4-39.
+   *
+   * See Also:
+   *
+   * 'trfx()' for exposures, 'ebsafe()' for expected crashes with
+   * regression to the mean, 'enfal()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * n_i
+   * M_i
+   * R_i = n_i / M_i
+   * R_a = \frac{\sum_i M_i R_i}{\sum_i M_i} = \frac{\sum_i n_i}{\sum_i M_i}
+   * R_{c,i} = R_a + P \sqrt{R_a / M_i} + \frac{1}{2 M_i},
+   * R_i > R_{c,i}
+   * P\sqrt{R_a/M_i}
+   * R_a M_i
+   * 1/(2M_i)
+   * R_a = 1.03
+   * R_c = 1.40
+   * R_{c,i} > R_a
+   * P \ge 0
+   * ```
+   */
+  crtrt(args?: Record<string, unknown> | string): Json;
+  /**
+   * `ebsafe()` of the R package (arguments: obs pred k site? year? after? level?; ? marks an optional one).
+   *
+   * Empirical Bayes safety: expected collisions and before-after effects.
+   *
+   * Description:
+   *
+   * The expected number of collisions at each site, the observed count
+   * pulled toward what a safety performance function predicts for sites
+   * of its kind (the empirical Bayes estimate that corrects regression
+   * to the mean), with its variance, the final-year estimate and the
+   * excess over the prediction used to rank sites; and with a before
+   * and an after period, the index of effectiveness of a treatment (a
+   * camera, an enforcement campaign, a redesign) over the treated
+   * sites.
+   *
+   * Arguments:
+   *
+   *      obs: The observed collisions of each row (a site and year).
+   *
+   *     pred: The collisions the SPF predicts for each row.
+   *
+   *        k: The overdispersion parameter of the SPF: one number from
+   *           0, or one per row (constant within a site).
+   *
+   *     site: 'NULL' (each row a site), or the site of each row:
+   *           labels.
+   *
+   *     year: 'NULL' (rows in time order within a site), or the year of
+   *           each row.
+   *
+   *    after: 'NULL', or 'TRUE' for the rows of the after period.
+   *
+   *    level: The level of the interval of theta.
+   *
+   * Value:
+   *
+   * A list of class 'ebsafe': 'tab', a data frame with a row per site
+   * ('site', 'pred', 'obs', 'w', 'eb', 'var', 'last', 'vlast',
+   * 'excess', of the before period when 'after' is given, and then
+   * 'pa', 'xa', 'lam', 'vlam'); with 'after' also 'theta', 'sd', 'lo',
+   * 'hi', 'chg', 'lam', 'vlam', 'pi'; 'level'.
+   *
+   * Expected collisions:
+   *
+   * Site i, years t = 1, ..., Y, observed X_{it}, predicted P_{it}
+   * (from a safety performance function, SPF, with overdispersion
+   * parameter k of its negative binomial model: Var = mu + k mu^2).
+   * With P_i = sum_t P_{it} and X_i = sum_t X_{it},
+   *
+   *     w = 1 / (1 + k P), N = w P + (1 - w) X, Var(N) = (1 - w) N,
+   *
+   * the mean and variance of the gamma posterior of the site's mean
+   * over the period (HSM equations C-8, C-9 and 4-26; Lord, Qin and
+   * Geedipally 2021, section 7.4.1, equations 7.20 to 7.22). The
+   * final-year estimate follows the HSM's yearly form (equations 4-25
+   * to 4-32): C_t = P_{it}/P_{i1}, N_{i1} = w_i P_{i1} + (1 - w_i) X_i
+   * / sum_t C_t, N_{iY} = N_{i1} C_Y, with Var = N_Y (1 - w) C_Y / sum
+   * C; note N_{i1}sum_t C_t = N_i. The excess N_i - P_i ranks sites by
+   * how far they are above sites like them.
+   *
+   * Before-after evaluation:
+   *
+   * Rows marked 'after' belong to the after period. For each treated
+   * site the EB estimate of the before period N_{iB} is carried to the
+   * after period by the ratio of predictions r_i = P_{iA} / P_{iB}:
+   * lambda_i = r_i N_iB, Var = lambda r (1 - w), the collisions
+   * expected after had nothing been done; pi = sum X_A is what was
+   * observed. With lambda = sum_i lambda_i and V = sum_i
+   * \mathrm{Var}(lambda_i),
+   *
+   * theta = (pi / lambda) / (1 + V /
+   *   lambda^2), Var(theta) = (pi / lambda)^2 (1 / pi + V / lambda^2) / (1 +
+   *   V / lambda^2)^2,
+   *
+   * the index of effectiveness (an odds ratio; below 1: fewer
+   * collisions than expected) and its variance with \mathrm{Var}(pi)
+   * estimated by pi (Poisson), as the Highway Safety Manual's EB
+   * before/after procedure computes them (chapter 9 and appendix 9A:
+   * equations 9A.1-1 to 9A.1-13; the variance carries the unadjusted
+   * ratio pi/lambda, its OR'). 'sd' is its square root, the interval
+   * theta +- z SD (normal approximation), and 'chg' is 100 (1 - theta)
+   * per cent fewer collisions (the manual's "safety effectiveness").
+   * The manual's sample problem (section 9.10, 13 passing-lane sites:
+   * \hattheta = 0.695, SE 0.138, 30.5 per cent) is reproduced in the
+   * tests.
+   *
+   * Assumptions:
+   *
+   * The SPF is calibrated to sites like these (same type, region,
+   * years) and its k is right; the predictions carry the effect of
+   * traffic changes between periods; the treated sites were not chosen
+   * for a reason the SPF does not see beyond their counts (which EB
+   * handles); collisions are independent across sites. No comparison
+   * group is used (a trend in reporting would be credited to the
+   * treatment).
+   *
+   * Errors: 'obs' or 'pred' not numbers from 0 ('pred' positive) of one
+   * length; 'k' not numbers from 0, one or one per row and constant
+   * within a site; 'site' not one label per row; 'year' not numbers, or
+   * repeated within a site and period; 'after' not logical; a treated
+   * site without before or after rows; no after collisions observed (pi
+   * = 0); 'level' outside (0, 1).
+   *
+   * References:
+   *
+   * Lord, D., Qin, X. and Geedipally, S. R. (2021). _Highway Safety
+   * Analytics and Modeling_. Elsevier, Cambridge, MA. ISBN
+   * 978-0-12-816818-9 (chapter 7, section 7.4.1).
+   *
+   * American Association of State Highway and Transportation Officials
+   * (2010). _Highway Safety Manual_, 1st edition, chapter 4 (network
+   * screening), section 4.4.2.11, and chapter 9 (safety effectiveness
+   * evaluation). AASHTO, Washington, DC. Checked against the published
+   * edition: chapter 4, equations 4-25 to 4-32; Part C introduction,
+   * equations C-8 and C-9; Part C appendix, equations A-4 and A-5;
+   * chapter 9, section 9.10 and appendix 9A (equations 9A.1-1 to
+   * 9A.1-13).
+   *
+   * See Also:
+   *
+   * 'crtrt()' for screening by rates, 'trfx()', 'enfal()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \theta
+   * t = 1, \dots, Y
+   * X_{it}
+   * P_{it}
+   * \mathrm{Var} = \mu + k\mu^2
+   * P_i = \sum_t P_{it}
+   * X_i = \sum_t X_{it}
+   * w_i = \frac{1}{1 + k P_i}, \qquad N_i = w_i P_i + (1 - w_i) X_i, \qquad \mathrm{Var}(N_i) = (1 - w_i) N_i,
+   * C_t = P_{it}/P_{i1}
+   * N_{i1} = w_i P_{i1} + (1 - w_i) X_i / \sum_t C_t
+   * N_{iY} = N_{i1} C_Y
+   * \mathrm{Var}(N_{iY}) = N_{iY} (1 - w_i) C_Y / \sum_t C_t
+   * N_{i1}\sum_t C_t = N_i
+   * N_i - P_i
+   * N_{iB}
+   * r_i = P_{iA} / P_{iB}
+   * \lambda_i = r_i N_{iB}
+   * \mathrm{Var}( \lambda_i) = r_i^2 (1 - w_i) N_{iB} = \lambda_i r_i (1 - w_i)
+   * \pi = \sum_i X_{iA}
+   * \lambda = \sum_i \lambda_i
+   * V = \sum_i \mathrm{Var}(\lambda_i)
+   * \hat\theta = \frac{\pi / \lambda}{1 + V/\lambda^2}, \qquad \mathrm{Var}(\hat\theta) = \frac{(\pi/\lambda)^2 (1/\pi + V/\lambda^2)}{(1 + V/\lambda^2)^2},
+   * \mathrm{Var}(\pi)
+   * \pi
+   * \pi/\lambda
+   * \hat\theta \pm z\,\mathrm{SD}
+   * 100(1 - \hat\theta)
+   * \hat\theta = 0.695
+   * \pi = 0
+   * ```
+   */
+  ebsafe(args?: Record<string, unknown> | string): Json;
+  /**
+   * `trfgr()` of the R package (arguments: aadt year grp? h? level?; ? marks an optional one).
+   *
+   * Traffic growth per station, and forecasts of its volume.
+   *
+   * Description:
+   *
+   * The yearly growth of traffic at each counting station (or section),
+   * by a log-linear trend with its interval and by the compound growth
+   * between the first and last years, and the volume the trend projects
+   * for later years with a prediction interval: exposure for
+   * enforcement plans and collision rates of years not yet counted.
+   *
+   * Arguments:
+   *
+   *     aadt: The volumes: numbers from 0 or 'NA'.
+   *
+   *     year: The year of each volume: whole numbers.
+   *
+   *      grp: 'NULL' (one station), or the station of each row: labels
+   *           (the 'key' of 'mtord()').
+   *
+   *        h: 'NULL', or the years to forecast: numbers.
+   *
+   *    level: The level of the intervals.
+   *
+   * Value:
+   *
+   * A list of class 'trfgr': 'tab', a data frame with a row per station
+   * ('grp', 'n', 'y0', 'y1', 'b', 'se', 'gr', 'lo', 'hi', 'cagr',
+   * 'miss'); 'dat', the data used ('grp', 'year', 'aadt'); with 'h',
+   * 'fc' ('grp', 'year', 'fit', 'lo', 'hi'); 'level'.
+   *
+   * Model:
+   *
+   * For station g with volumes A_{gt} > 0 in years t (missing and zero
+   * volumes left out, and counted),
+   *
+   *                 log A = a + b t + e, e ~ N(0, s^2),
+   *
+   * fitted by least squares (n_g years, tbar, Stt = sum (t - tbar)^2,
+   * s^2 the residual variance on n_g - 2 degrees of freedom). The
+   * yearly growth is exp(b) - 1, with the interval exp(b +- t s /
+   * sqrt(Stt)) - 1; the compound growth between the first and last
+   * years t_0, t_1 is (A_1 / A_0)^(1 / (t_1 - t_0)) - 1. The forecast
+   * for a year h is exp(a + b h), the median of the log-normal model
+   * (its mean is larger by exp(s^2 / 2)), with the prediction interval
+   * exp(a + b h +- t s sqrt(1 + 1/n + (h - tbar)^2 / Stt)).
+   *
+   * Assumptions:
+   *
+   * Growth constant in percentage terms over the years used,
+   * independent normal errors on the log scale (years trended from
+   * neighbours by the publisher are not independent observations: in
+   * the MTO file, keep the counted years, 'count' of 'mtord()'). With
+   * fewer than 3 years there is no interval ('NA'); with fewer than 2,
+   * no fit.
+   *
+   * Errors: 'aadt' not numbers from 0 (or 'NA'); 'year' not whole
+   * numbers of the same length; 'grp' not one label per row; 'h' not
+   * numbers; 'level' outside (0, 1); a year twice for one station.
+   *
+   * See Also:
+   *
+   * 'mtord()', 'trfx()', 'trndrr()' for trend tests of counts.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * A_{gt} > 0
+   * \log A_{gt} = a_g + b_g t + \varepsilon_{gt}, \quad \varepsilon_{gt} \sim N(0, \sigma_g^2),
+   * n_g
+   * \bar t
+   * S_{tt} = \sum (t - \bar t)^2
+   * s^2
+   * n_g - 2
+   * e^{b_g} - 1
+   * e^{b_g \pm t_{n-2} s/\sqrt{S_{tt}}} - 1
+   * t_0
+   * t_1
+   * (A_{t_1}/A_{t_0})^{1/(t_1 - t_0)} - 1
+   * e^{a_g + b_g h}
+   * e^{\sigma^2/2}
+   * \exp(a + b h \pm t_{n-2}\, s \sqrt{1 + 1/n + (h - \bar t)^2/S_{tt}})
+   * ```
+   */
+  trfgr(args?: Record<string, unknown> | string): Json;
+  /**
+   * `ptintv()` of the R package (arguments: miles units? speed fu? pi? wc? slen?; ? marks an optional one).
+   *
+   * Patrol interval: how often a patrol passes, and the officers it takes.
+   *
+   * Description:
+   *
+   * The patrol interval of the Police Allocation Manual (Stenzel 1993):
+   * the average time before a patrol unit on uncommitted (free) patrol
+   * passes a given point of the road network (a stranded motorist, a
+   * resident's street), from the road length, the units on patrol,
+   * their speed and the share of their time on free patrol; or the
+   * other way round, the units and on-duty officers per day a target
+   * interval needs.
+   *
+   * Arguments:
+   *
+   *    miles: The road length: positive numbers (miles or km).
+   *
+   *    units: 'NULL', or the units on uncommitted patrol: positive
+   *           numbers (gives the interval).
+   *
+   *    speed: The patrol speed per hour, in the unit of 'miles'.
+   *
+   *       fu: The share of time on uncommitted patrol: numbers in (0,
+   *           1].
+   *
+   *       pi: 'NULL', or the target interval in hours (gives the
+   *           units).
+   *
+   *       wc: The hours of cover a week: numbers in (0, 168].
+   *
+   *     slen: The shift length in hours: numbers in (0, 24].
+   *
+   * Value:
+   *
+   * A data frame with a row per case: 'miles', 'speed', 'fu', and
+   * 'units' and 'pi' (one of them computed), and with 'pi' given also
+   * 'npp', the on-duty officers per day.
+   *
+   * Formulas:
+   *
+   * With road length M (miles or km), N units on duty, patrol speed S
+   * (miles or km per hour), and the share f_u of each unit's time on
+   * uncommitted patrol (minutes per hour m_u/60),
+   *
+   *                          PI = M / (N S f_u)
+   *
+   * hours (Appendix D.2, formula D.2.1: the time all units together
+   * take to drive every road once). For a target \mathrm{PI} with cover
+   * of W hours a week (168 for round the clock), the units needed are N
+   * = M W / (S f_u PI 168) (D.2.10 and D.2.12) and the on-duty officers
+   * per day with shifts of L hours Npp = N 24 / L (D.2.13), which with
+   * f_u = 1 is the Manual's M W / (7 S L PI) (D.2.14). Multiply by a
+   * relief factor ('srfac()') for the officers to assign. Arithmetic
+   * only.
+   *
+   * Assumptions:
+   *
+   * The Manual's: free patrol spread at random and evenly over all
+   * roads of one type, and only free patrol counted (a unit on a call
+   * that passes the motorist is not). Give each road type its own call
+   * (the Manual's field test used intervals from about 2 hours on
+   * primary roads to a week on residential streets). Units are
+   * one-officer units.
+   *
+   * Errors: 'miles' or 'speed' not positive; 'fu' not in (0, 1];
+   * neither or both of 'units' and 'pi'; 'units' or 'pi' not positive;
+   * 'wc' not in (0, 168]; 'slen' not in (0, 24]; lengths that do not
+   * recycle.
+   *
+   * References:
+   *
+   * Stenzel, W. W. (1993). _Police Personnel Allocation Manual: User's
+   * Guide. Determination of the Number and Allocation of Personnel for
+   * Patrol and Traffic Services for Municipal Police Departments_,
+   * version M3.0, appendix D.2. National Highway Traffic Safety
+   * Administration, U.S. Department of Transportation. NCJ 154019.
+   *
+   * See Also:
+   *
+   * 'ptstaf()' for officers from calls for service, 'srfac()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * f_u
+   * m_u/60
+   * \mathrm{PI} = \frac{M}{N S f_u}
+   * \mathrm{PI}
+   * N = M W / (S f_u \mathrm{PI}\, 168)
+   * N_{pp} = N\cdot 24/L
+   * f_u = 1
+   * M W/(7 S L\, \mathrm{PI})
+   * ```
+   */
+  ptintv(args?: Record<string, unknown> | string): Json;
+  /**
+   * `erlpri()` of the R package (arguments: lam mu c; ? marks an optional one).
+   *
+   * Waiting by priority class in an M/M/c queue.
+   *
+   * Description:
+   *
+   * The mean wait of each priority class of calls (emergency, urgent,
+   * routine) when free units always take the waiting call of the
+   * highest class first and do not interrupt a call in service
+   * (non-preemptive priority), all classes needing the same mean
+   * service time: the closed form of Cobham (1954).
+   *
+   * Arguments:
+   *
+   *      lam: The arrival rate of each class, highest priority first.
+   *
+   *       mu: The service rate, the same for all classes.
+   *
+   *        c: The servers.
+   *
+   * Value:
+   *
+   * A list of class 'erlpri': 'tab', a data frame with a row per class
+   * ('cls', the names of 'lam' or the class numbers; 'lam'; 'sig',
+   * sigma_k; 'wq'); 'pw', the Erlang C probability of waiting; 'wfcfs',
+   * the first-come first-served mean wait.
+   *
+   * Formulas:
+   *
+   * Classes k = 1, ..., K in order of priority (1 first), Poisson
+   * arrivals lam_k, one exponential service rate mu for all, c servers,
+   * s_k = sum_{j<=k} lam_j / (c mu) (sigma_0 = 0), and C the Erlang C
+   * probability of waiting at the total load a = sum lam / mu
+   * ('erlq()'):
+   *
+   *               W_k = C / (c mu (1 - s_{k-1})(1 - s_k)),
+   *
+   * the mean wait in queue of class k, finite while s_K < 1. The
+   * arrival-weighted mean of the W_k is the first-come first-served
+   * mean wait C / (c mu - lam) (the conservation of work, which the
+   * tests check).
+   *
+   * Assumptions:
+   *
+   * Those of Erlang C, with one service rate for every class; with
+   * different service times by class there is no such closed form for c
+   * > 1 and the function does not approximate one. Preemption (a unit
+   * leaving a routine call for an emergency) is not modelled.
+   *
+   * Errors: 'lam' not numbers from 0 with a positive total; 'mu' not
+   * one positive number; 'c' not one whole number from 1; a total load
+   * not below 'c'.
+   *
+   * References:
+   *
+   * Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M.
+   * (2018). _Fundamentals of Queueing Theory_, 5th edition. Wiley,
+   * Hoboken, NJ. <https://doi.org/10.1002/9781119453765> (section
+   * 4.4.2.3, multiple servers, pp. 186-187).
+   *
+   * Cobham, A. (1954). Priority assignment in waiting line problems.
+   * _Journal of the Operations Research Society of America_, 2(1),
+   * 70-76. <https://doi.org/10.1287/opre.2.1.70>
+   *
+   * See Also:
+   *
+   * 'erlq()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * \sigma_k
+   * k = 1, \dots, K
+   * \lambda_k
+   * \mu
+   * \sigma_k = \sum_{j \le k} \lambda_j / (c\mu)
+   * \sigma_0 = 0
+   * a = \sum_k \lambda_k/\mu
+   * W_k = \frac{C}{c\mu\,(1 - \sigma_{k-1})(1 - \sigma_k)},
+   * \sigma_K < 1
+   * W_k
+   * C/(c\mu - \lambda)
+   * ```
+   */
+  erlpri(args?: Record<string, unknown> | string): Json;
+  /**
+   * `enfal()` of the R package (arguments: w total min?; ? marks an optional one).
+   *
+   * Enforcement hours allocated in proportion to risk or exposure.
+   *
+   * Description:
+   *
+   * Shares a total of enforcement hours (or shifts, or officers) among
+   * sites, roads or districts in proportion to weights the analyst
+   * chooses: expected collisions from 'ebsafe()', their excess over
+   * prediction, fatal and injury collisions, vehicle-kilometres from
+   * 'trfx()'; exact shares and whole units by largest remainders, with
+   * an optional floor for every site.
+   *
+   * Arguments:
+   *
+   *        w: The weight of each site: numbers from 0 (named or not).
+   *
+   *    total: The hours (or units) to share: one whole number from 0.
+   *
+   *      min: The floor of each site: whole numbers from 0.
+   *
+   * Value:
+   *
+   * A data frame with a row per site: 'site' (the names of 'w', or
+   * numbers), 'w', 'share', 'exact', 'int'.
+   *
+   * Method:
+   *
+   * Weights w_i >= 0, total H, floors f_i ('min'). The exact allocation
+   * is q_i = f_i + (H - sum f) w_i / sum w. Whole units: each site gets
+   * f_i + floor(quota) and the units left are given one each to the
+   * sites with the largest remainders, ties to the earlier site
+   * (Hamilton's method of largest remainders). H and the floors must be
+   * whole for 'int'.
+   *
+   * Assumptions:
+   *
+   * choosing weights: The weights are a policy choice, not an estimate.
+   * Raw collision counts carry regression to the mean (a site with a
+   * bad year gets hours it will not need), so expected counts or
+   * excesses from 'ebsafe()' are the better weights (Hauer et al.
+   * 2002); weights by exposure spread presence evenly over traffic.
+   * Negative excesses are set to 0 by the caller, not here. The
+   * defaults (no floor) are plain choices.
+   *
+   * Errors: 'w' not numbers from 0 with a positive total; 'total' not
+   * one number from 0; 'min' not one number or one per site from 0,
+   * summing to more than 'total'; 'total' or 'min' not whole.
+   *
+   * References:
+   *
+   * Hauer, E., Harwood, D. W., Council, F. M. and Griffith, M. S.
+   * (2002). Estimating safety by the empirical Bayes method: a
+   * tutorial. _Transportation Research Record_, 1784, 126-131.
+   * <https://doi.org/10.3141/1784-16>
+   *
+   * See Also:
+   *
+   * 'ebsafe()', 'crtrt()', 'trfx()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * w_i \ge 0
+   * f_i
+   * q_i = f_i + (H - \sum f)\, w_i / \sum w
+   * f_i + \lfloor (H - \sum f) w_i / \sum w \rfloor
+   * ```
+   */
+  enfal(args?: Record<string, unknown> | string): Json;
+  /**
+   * `mtord()` of the R package (arguments: file? keep9999? text?; ? marks an optional one).
+   *
+   * Read the Ontario Ministry of Transportation's provincial traffic volumes.
+   *
+   * Description:
+   *
+   * Reads the CSV layout of the Ministry's "Traffic volume" data for
+   * the provincial highways (AADT, SADT, SAWDT, WADT, DHV, directional
+   * split, trucks, by LHRS section and year) into short-named numeric
+   * columns that 'trfx()', 'trfgr()', 'crtrt()' and 'ebsafe()' take:
+   * numbers written with thousands commas are read as numbers, 'N/A' as
+   * missing, the rows of year 9999 (connecting links, transfers,
+   * overlaps, non-assumed sections, which carry no volumes) are left
+   * out and counted, and each section gets a key from its LHRS number
+   * and offset.
+   *
+   * Arguments:
+   *
+   *     file: The path of the CSV file.
+   *
+   * keep9999: 'TRUE' to keep the rows of year 9999.
+   *
+   *     text: In place of 'file': the file's contents, as one string,
+   *           its lines (a character vector) or its bytes (a raw
+   *           vector).
+   *
+   * Value:
+   *
+   * A list of class 'mtord': 'tab', a data frame with a row per section
+   * and year: 'key' (LHRS and offset, '"10000+0.000"'), 'lhrs',
+   * 'offset', 'year', 'hwy', 'sfx', 'htype', 'desc', 'stn', 'region',
+   * 'len', 'cllen', 'desc2', 'pdcs', 'ptype', 'dhv', 'dsplit', 'ddir',
+   * 'aadt', 'sadt', 'sawdt', 'wadt', 'trk', 'aadtt', 'alpha', 'count',
+   * 'counted'; 'nread' (rows in the file), 'n9999' (rows of year 9999
+   * left out), 'ndup' (rows whose LHRS key and year repeat), 'nna'
+   * (rows with no AADT, kept as 'NA'), 'gaps' (years inside the range
+   * of the file with no row at all).
+   *
+   * Layout and meaning (Ministry metadata, version 2.0, 2022):
+   *
+   * The columns read, by their names in the file: 'LHRS' (Linear
+   * Highway Referencing System section), 'Offset' (km from the LHRS
+   * node), 'Year', Hwy No, Hwy No Suffix, Hwy. Type (FWY, KING, SEC,
+   * TERT), 'Description', 'Station #', 'Region', 'Length' (km), Conn.
+   * Link Length, Secondary Description, 'PDCS #', Pattern Type (one of
+   * 14 seasonal patterns, UNCL or NEW), DHV % (design hour volume, the
+   * 30th highest hour, as a share of AADT), Design Hr. Dir Split % (the
+   * peak direction's share of the design hour), Design Hr. Dir Split
+   * Higher Volume Direction, 'AADT' (1 January to 31 December,
+   * two-way), 'SADT' (July and August), 'SAWDT' (July and August
+   * weekdays), 'WADT' (January to March and December), Truck %
+   * (vehicles over 12.49 m, from short counts, carried forward when not
+   * counted), Truck AADTT, Alpha Code (source and status of the AADT)
+   * and Count Code (0 new section, 1 to 3 and 6 trended, 4, 5, 8, 9
+   * from counts or other data, 7 non-counted sub-section). 'counted' is
+   * 'TRUE' for count codes 4, 5, 8 and 9. Columns missing from a file
+   * are refused; others are ignored.
+   *
+   * Rows the reader treats deliberately:
+   *
+   * Year 9999 rows are, by the metadata, connecting links, highway
+   * transfers, overlaps and non-assumed sections no longer under the
+   * Ministry's jurisdiction, with no volumes: they are left out (and
+   * counted) unless 'keep9999 = TRUE'. A year with no rows (2020 in the
+   * Ministry's 1988-2024 file) is reported in 'gaps' and not filled: no
+   * interpolation is made. Volumes 'N/A' stay missing ('nna'); 'trfx()'
+   * propagates them and 'trfgr()' leaves them out. When one LHRS key
+   * (LHRS and offset) holds more than one section, its rows repeat a
+   * year: then every row of such a key gets the station number appended
+   * ('"17320+0.000/443"'), and if that still repeats a year, #1, #2 in
+   * file order; a warning says how many keys and rows (the 1988-2024
+   * file has one such key, 72 rows, two sections of different length
+   * and station).
+   *
+   * Source and licence:
+   *
+   * The file is the "Traffic Volumes 1988-2024 (CSV)" of the Ministry's
+   * library portal (<https://www.library.mto.gov.on.ca>, Technical
+   * Publications, page "MTO Traffic Volume Data" at
+   * /SydneyPLUS/TechPubs/Portal/tp/tvSplash.aspx), with the "Traffic
+   * Volume Metadata Information" PDF beside it. When the page was read
+   * (29 November 2026) it showed no terms of use, licence or copyright
+   * statement and linked to none; it notes that Highway 407 ETR is not
+   * contained in the data. The user obtains the file from that portal
+   * under its terms; the package bundles none of it. (The Ontario Data
+   * Catalogue's older "Traffic volume" dataset, 1998-2010, states the
+   * Open Government Licence - Ontario; that statement is not assumed
+   * for the portal's file.) 'mtosamp.csv' in the package's 'extdata'
+   * folder is a synthetic file of 12 rows in the same layout, for the
+   * examples; its numbers are invented.
+   *
+   * 'text' reads the same file from its contents instead of a path, for
+   * a build with no file system (the WebAssembly build of the
+   * JavaScript binding): its text, its lines (joined by newlines) or
+   * its bytes (a raw vector; in JavaScript a 'Uint8Array'). 'mtord(text
+   * = readLines(f))' returns what 'mtord(f)' does.
+   *
+   * Errors: neither or both of 'file' and 'text'; 'file' not one
+   * readable path; 'text' not text or bytes; a needed column missing
+   * (named); a value that is not a number, 'N/A' or empty in a numeric
+   * column (its column and line).
+   *
+   * References:
+   *
+   * Ontario Ministry of Transportation (2022). _Average Annual Daily
+   * Traffic (AADT): Metadata for the Provincial Volumes Report_,
+   * version 2.0 (file "Traffic Volume Metadata Information - Jul
+   * 2021").
+   *
+   * See Also:
+   *
+   * 'trfx()', 'trfgr()', 'crtrt()', 'ebsafe()'.
+   */
+  mtord(args?: Record<string, unknown> | string): Json;
+  /**
+   * `erlcmp()` of the R package (arguments: lam mu tgt? rules? plen? nstep?; ? marks an optional one).
+   *
+   * Staffing rules for cyclic demand compared on the time-varying queue.
+   *
+   * Description:
+   *
+   * Staffs a cycle of periods by each of the period-by-period rules of
+   * 'erlstf()' (plain SIPP and its lagged variants) to a target
+   * probability of delay, evaluates each staffing on the queue whose
+   * arrival rate moves from period to period, and tabulates what Green,
+   * Kolesar and Soares (2001) tabulate: the staff-hours each rule uses,
+   * the periods in which the probability of delay exceeds 110 per cent
+   * of the target at some time, and the largest and mean probability of
+   * delay over the cycle.
+   *
+   * Arguments:
+   *
+   *      lam: The arrival rate of each period of the cycle: numbers
+   *           from 0.
+   *
+   *       mu: The service rate: one positive number.
+   *
+   *      tgt: The target probability of delay: one number in (0, 1).
+   *
+   *    rules: The rules compared: any of '"none"', '"mean"', '"max"',
+   *           '"mix"', '"inf"' (see 'erlstf()').
+   *
+   *     plen: The length of a period in the unit of time of the rates.
+   *
+   *    nstep: The Runge-Kutta steps per period.
+   *
+   * Value:
+   *
+   * A list of class 'erlcmp': 'tab', a data frame with a row per rule
+   * ('rule', 'shrs', 'nover', 'pdmax', 'pdavg'); 'stf', the staffing of
+   * each rule ('rule', 'per', 'c'); 'curve', p_D(t) of each rule
+   * ('rule', 't', 'pd'); 'lam', 'tgt', 'plen'.
+   *
+   * Method:
+   *
+   * For each rule R in 'rules', c_i^R is the staffing of 'erlstf()'
+   * with 'by = "pw"', 'tgt' and 'lag = R', and p_D^R(t) the probability
+   * of delay of the Mt/M/ct queue under it over one cycle in its
+   * periodic regime (the Kolmogorov forward equations solved as the
+   * section "Time-varying evaluation" of 'erlstf()' states). Reported:
+   * 'shrs' = L sum c_i, the staff-hours of the cycle; 'nover', the
+   * number of periods with max pD > 1.1 tgt (the paper's count of
+   * planning periods whose delay probability exceeds 110 per cent of
+   * the target); 'pdmax' and 'pdavg', the largest and mean p_D^R(t)
+   * over the cycle.
+   *
+   * Assumptions:
+   *
+   * Those of 'erlstf()''s time-varying evaluation: Poisson arrivals at
+   * a rate constant within each period and repeating every cycle,
+   * exponential service of one rate, servers that change at the period
+   * boundaries, no abandonment. The paper's arrival rates are
+   * sinusoidal within the period; here they are the steps given.
+   *
+   * Errors: those of 'erlstf()'; 'rules' not among its 'lag' values.
+   *
+   * References:
+   *
+   * Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the
+   * SIPP approach for staffing service systems that have cyclic
+   * demands. _Operations Research_, 49(4), 549-564.
+   * <https://doi.org/10.1287/opre.49.4.549.11228>
+   *
+   * See Also:
+   *
+   * 'erlstf()', 'erlq()'.
+   *
+   * The formulas in LaTeX:
+   *
+   * ```latex
+   * p_D(t)
+   * c_i^R
+   * p_D^R(t)
+   * M_t/M/c_t
+   * = L \sum_i c_i^R
+   * \max_{t \in i} p_D^R(t) > 1.1\,\mathrm{tgt}
+   * ```
+   */
+  erlcmp(args?: Record<string, unknown> | string): Json;
   /**
    * `snapln()` of the R package (arguments: x y? seg? maxd? lonlat?; ? marks an optional one).
    *
@@ -67690,7 +74985,7 @@ export interface Fns {
    * of 'lam' and 'rmse' ('NULL' when 'lam' was given); 'rank', the rank
    * of L; 'iter' and 'conv' of the final fit; 'nobs', |O|.
    *
-   * Setting and estimand:
+   * Setting, notation and estimand:
    *
    * Units i = 1..N (the sorted distinct 'unit') and times t = 1..T (the
    * sorted distinct 'time'; text is sorted byte by byte, as in the C
@@ -68126,6 +75421,16 @@ export interface Fns {
    * held by time or at random); a missing time is never after 'after'.
    * With no 'clus', no 'time' or a zero share, that step is skipped.
    *
+   * Algorithm:
+   *
+   * The four steps of the definition, in order, with the uniforms of
+   * the randomness section; O(n log n) for the sorts.
+   *
+   * Assumptions:
+   *
+   * None: the split is a design. The lock-box guards the evaluation
+   * only if no one looks at it before the final analysis.
+   *
    * References:
    *
    * Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
@@ -68154,6 +75459,7 @@ export interface Fns {
    * r - \sum_j \lfloor \pi_j r \rfloor
    * \pi_j r - \lfloor \pi_j r \rfloor
    * \pi_j r
+   * O(n \log n)
    * ```
    */
   lckbox(args?: Record<string, unknown> | string): Json;
@@ -69250,6 +76556,11 @@ export interface Fns {
    * match are the only routes to R; relatives of the person of interest
    * are not among the alternatives.
    *
+   * A false positive probability that is the same for every case of the
+   * laboratory, independent of the profiles' match; its value is an
+   * input (from proficiency tests, say), and its uncertainty is not
+   * carried.
+   *
    * Edge cases:
    *
    * Inputs are recycled to the longest; each must have length 1 or that
@@ -69261,6 +76572,10 @@ export interface Fns {
    *
    * 'gtmp()' gives m and its reciprocal, the ratio with f = 0;
    * 'lrpost()' turns the ratio into a posterior probability.
+   *
+   * Algorithm:
+   *
+   * The closed form above, element by element (arguments recycled).
    *
    * References:
    *
@@ -69385,6 +76700,11 @@ export interface Fns {
    * 'gtmp()' is the autosomal counterpart, multiplied over loci;
    * 'smlci()' gives two-sided intervals for x / n.
    *
+   * Algorithm:
+   *
+   * Closed forms case by case; the Clopper-Pearson bound by the beta
+   * quantile function ('qbeta').
+   *
    * References:
    *
    * Weir, B. S. (2021). DNA frequencies and probabilities. In Banks,
@@ -69480,6 +76800,15 @@ export interface Fns {
    * Edge cases:
    *
    * A ratio of 0 or 'Inf' takes the extreme band; 'NA' gives 'NA'.
+   *
+   * Algorithm:
+   *
+   * a computed for each ratio and its band looked up in the scale's
+   * table (closed intervals as stated above).
+   *
+   * Assumptions:
+   *
+   * None: the words are a convention attached to the number.
    *
    * References:
    *
@@ -69615,6 +76944,12 @@ export interface Fns {
    * depend on anything but the decision and the truth. No uncertainty
    * in the ratio is carried: pass several values to see how the
    * decision moves.
+   *
+   * Algorithm:
+   *
+   * Closed forms, ratio by ratio: the posterior, the expected utility
+   * of each action and the largest; the threshold ratio from the loss
+   * ratio and the prior odds.
    *
    * References:
    *
@@ -69755,6 +77090,7 @@ export interface Fns {
    * Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), _Handbook of
    * Forensic Statistics_, chapter 13, section 13.3, equations 13.2 and
    * 13.4. Chapman and Hall/CRC, Boca Raton.
+   * <https://doi.org/10.1201/9780367527709>
    *
    * See Also:
    *
@@ -70027,6 +77363,18 @@ export interface Fns {
    * design of a validation set) are dependent and the intervals
    * understate the uncertainty. 'min' and 'cal' use calibration fitted
    * to the same data, so 'min' flatters the system.
+   *
+   * Independent comparisons whose ground truth is known; the intervals
+   * are for the validation set's sampling, not for its relevance to a
+   * case.
+   *
+   * Algorithm:
+   *
+   * Closed forms for the costs and rates; the calibration by the
+   * pool-adjacent-violators fit of 'lrcal()'; the AUC by midranks with
+   * DeLong's variance; the ROC convex hull of the sorted ratios for the
+   * equal error rate; exact (Clopper-Pearson) intervals by the beta
+   * quantiles.
    *
    * References:
    *
@@ -70323,6 +77671,13 @@ export interface Fns {
    * many markers some small p-values are expected by chance (see
    * 'p.adjust()').
    *
+   * Algorithm:
+   *
+   * Two alleles: the probabilities of every table with the observed
+   * allele counts, by H, summed where they do not exceed the observed
+   * one. More alleles: 'nsim' permutations as above, O(nsim n) per
+   * marker; no stopping rule.
+   *
    * References:
    *
    * Weir, B. S. (2021). DNA frequencies and probabilities. In Banks,
@@ -70360,6 +77715,7 @@ export interface Fns {
    * u_s
    * \sqrt{p(1 - p)/\mathrm{nsim}}
    * n(1 - \sum_u \hat p_u^2)
+   * O(\mathrm{nsim}\, n)
    * ```
    */
   hwex(args?: Record<string, unknown> | string): Json;
@@ -71427,6 +78783,7 @@ export interface Fns {
    * Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
    * _Handbook of Forensic Statistics_, 499-571. Chapman and Hall/CRC,
    * Boca Raton. Section 21.7.
+   * <https://doi.org/10.1201/9780367527709-21>
    *
    * See Also:
    *
@@ -71617,6 +78974,22 @@ export interface Fns {
    * left to the user. Likelihood ratios for glass are in 'tlvc()' and
    * 'tlvlr()'.
    *
+   * Algorithm:
+   *
+   * Closed forms for the three criteria (T^2 through the Cholesky
+   * factor of S_p, refused when it fails). The simulation draws, for
+   * each delta and run, the Wishart matrices (when 'wdf' is given,
+   * 'rWishart') and the normal or t replicates from R's generator
+   * ('rnorm', 'rchisq'), then applies the criterion: O(nsim nrep p^2)
+   * per delta.
+   *
+   * Assumptions:
+   *
+   * Replicates independent within each source; for the t intervals and
+   * T^2, normal replicates with a common variance (covariance) in the
+   * two sources; the simulated rates assume the given covariance V and
+   * a constant shift delta on every element.
+   *
    * References:
    *
    * Pan, K., Chen, J. and Kafadar, K. (2021). Forensic glass evidence.
@@ -71675,6 +79048,7 @@ export interface Fns {
    * \delta = 0
    * \delta > 0
    * e^\delta - 1
+   * O(\mathrm{nsim}\, \mathrm{nrep}\, p^2)
    * ```
    */
   glsmch(args?: Record<string, unknown> | string): Json;
@@ -72122,6 +79496,15 @@ export interface Fns {
    * calibration model trained on same- and different-speaker scores
    * (for example 'lrcal()'). Weight and variance adaptation, i-vectors
    * and PLDA are not provided.
+   *
+   * Assumptions:
+   *
+   * The background sample represents the relevant population of
+   * speakers under the recording conditions of the case; the feature
+   * vectors are treated as independent draws (they are not: consecutive
+   * frames are correlated), so S is a score to be calibrated, not a
+   * likelihood ratio. The diagonal covariance and the number of
+   * components G are modelling choices.
    *
    * References:
    *
@@ -73090,6 +80473,13 @@ export interface Fns {
    * The disparities are the gaps 'dp', 'dtpr', 'dfpr' and ratio 'di' of
    * 'fairdf()' (against a fixed base group).
    *
+   * Algorithm:
+   *
+   * The loss and disparity of every model in closed form (O(n J)), the
+   * set and the choices by the rules above; with 'nboot', each
+   * replicate one draw of n case indices (from 'seed') applied to both
+   * chosen models.
+   *
    * References:
    *
    * Black, E., Raghavan, M. and Barocas, S. (2022). Model multiplicity:
@@ -73173,7 +80563,7 @@ export interface Fns {
    * 'sd', 'lo', 'hi' of the final share; 'final', the final shares
    * (runs by regions); 'fix', 'days', 'nrep'.
    *
-   * Model:
+   * Setting, notation and model:
    *
    * Regions r = 1, ..., R with discovery rates lambda_r in [0, 1]
    * ('lambda': the chance that a patrol in region r discovers an
@@ -73206,6 +80596,14 @@ export interface Fns {
    *
    * Two uniforms per run and day from R's generator: O(days nrep R)
    * time, O(nrep R) memory beyond the output.
+   *
+   * Assumptions:
+   *
+   * The conclusions hold under the model: one patrol a day, discoveries
+   * only where the patrol goes, a constant chance lambda_r of
+   * discovery, days independent given the urn. The simulation is exact
+   * for that model; the limits quoted above are long-run properties of
+   * it, approached slowly (the shares at 'days' are what is reported).
    *
    * What is not done:
    *
@@ -73564,6 +80962,23 @@ export interface Fns {
    * partial repair of Feldman et al.). Ranks within groups are kept, so
    * a model that uses only within-group order is unaffected.
    *
+   * Algorithm:
+   *
+   * For each numeric column: the within-group ranks (average ranks on
+   * ties); for every value its level u_i; Q_g(u_i) = x_g,(ceiling(u_i
+   * n_g)), the ceiling(u_i n_g)-th smallest value of group g (a fuzz of
+   * 1e-9 so that a level that is a multiple of 1 / n_g up to rounding
+   * is not pushed up); the median across groups; the mixture. A closed
+   * form, O(n K) per column after the sorts.
+   *
+   * Assumptions:
+   *
+   * None for the computation. Reading the repaired feature as free of
+   * group information assumes the group carries its information through
+   * the marginal distribution of that feature alone, and full equality
+   * of the repaired distributions needs groups of equal size without
+   * ties.
+   *
    * What is not done:
    *
    * Features are repaired one at a time: dependence between features
@@ -73611,6 +81026,11 @@ export interface Fns {
    * \lambda = 1
    * \lambda < 1
    * \lambda
+   * u_i
+   * Q_g(u_i) = x_{g,(\lceil u_i n_g \rceil)}
+   * \lceil u_i n_g \rceil
+   * 10^{-9}
+   * 1 / n_g
    * ```
    */
   fdrep(args?: Record<string, unknown> | string): Json;
@@ -73660,6 +81080,16 @@ export interface Fns {
    * The parameter-free variant of Blum and Hardt (which sets the margin
    * by a paired test on the per-case losses) is not implemented.
    * 'round()' is R's (an exact half goes to the even multiple).
+   *
+   * Algorithm:
+   *
+   * One pass over the submissions, the recursion above.
+   *
+   * Assumptions:
+   *
+   * The guarantee of Blum and Hardt assumes a holdout set drawn
+   * independently of the submissions and losses bounded in [0, 1]; the
+   * mechanism itself needs neither.
    *
    * References:
    *

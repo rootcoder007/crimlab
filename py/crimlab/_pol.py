@@ -285,6 +285,21 @@ def sqrtlw(area: float, units: float, busy: float = 0, metric: str = "euclid",
     Notes
     -----
 
+    **Setting and notation**
+
+    :math:`A` the area, :math:`u` the units, :math:`b` the busy share, :math:`c` the
+    metric's constant, :math:`D` the mean distance to the nearest available unit.
+
+    **Algorithm**
+
+    A closed form.
+
+    **Assumptions**
+
+    The available units form a homogeneous Poisson pattern over a large region and the
+    calls fall independently of it; edge effects, road networks and stations are
+    ignored.
+
     **References**
 
     Kolesar, P. and Blum, E. H. (1973). Square root laws for fire engine response

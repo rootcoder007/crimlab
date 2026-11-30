@@ -270,6 +270,19 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     The work is of order :math:`p\, n \log n` for each level of the tree and the memory of
     order :math:`n p`; with ``fold``, once more for each fold.
 
+    **Algorithm**
+
+    Greedy recursive partitioning: at each node every column and every split point
+    between distinct values is tried, the best by the criterion kept, until the
+    stopping rules; then the cost-complexity sequence of subtrees of Breiman et al.
+    (1984) and the subtree of the chosen penalty (with ``fold``, the cross-validated
+    one).
+
+    **Assumptions**
+
+    None for the tree as a fitted rule. Its error estimates assume new rows like the
+    training rows; the splits are unstable and are not effects.
+
     **References**
 
     Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J. (1984).
@@ -487,6 +500,12 @@ def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntr
     go by position) unless every row is in every bag. One thread; the work is of order
     ``ntree`` times ``mtry`` times :math:`m \log m` for bags of :math:`m` rows grown to
     purity, and a kept forest holds about two nodes per distinct bagged row and tree.
+
+    **Assumptions**
+
+    None for the forest as an algorithm. The out-of-bag error estimates the error on
+    new rows drawn like the training rows; stratified bags change the implied costs and
+    hence the forecasts, by design.
 
     **References**
 
@@ -716,6 +735,13 @@ def sgbst(x: Any, y: Any, fam: Any = "binomial", alpha: Any = 0.5, w: Any = None
     of the splits on each column, in per cent of their total; it describes this fit,
     falls on columns with many cut points, and is not a test or a causal effect.
 
+    **Assumptions**
+
+    None for the fit, an algorithm defined for any data. Its forecasts assume new rows
+    drawn like the training rows; the cross-validation error estimates that, with folds
+    assumed independent. The trees' variable importances and partial effects are not
+    causal effects.
+
     **References**
 
     Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine.
@@ -826,7 +852,7 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
 
     From the R help page:
 
-    **Model and estimator**
+    **Notation, model and estimator**
 
     Rows :math:`i = 1, \dots, n` have predictors :math:`x_i \in R^p` and a class coded
     :math:`y_i = +1` (the second class of ``y``) or :math:`-1` (the first). With the
@@ -986,7 +1012,7 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
 
     From the R help page:
 
-    **Model**
+    **Notation and model**
 
     Rows :math:`i = 1, \dots, n` have predictors :math:`x_i \in R^p`, an outcome :math:`y_i`
     (0/1 for two classes: 1 the second class) and a weight :math:`w_i \ge 0`. With
@@ -1155,7 +1181,7 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
 
     From the R help page:
 
-    **Model and prior**
+    **Setting, notation, model and prior**
 
     Rows :math:`i = 1, \dots, n` have predictors :math:`x_i`, an outcome :math:`y_i` and a
     weight :math:`w_i > 0`. Numeric outcome: :math:`y_i = f(x_i) + \epsilon_i`,

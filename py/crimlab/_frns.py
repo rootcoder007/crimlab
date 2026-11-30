@@ -143,6 +143,28 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
     subpopulation given the profile. ``w`` is not combined with :math:`\\theta` or
     ``rel`` here.
 
+    **Setting and notation**
+
+    Loci :math:`l = 1, \\dots, L`; at each the profile's alleles of frequencies :math:`p`
+    (and :math:`q` for a heterozygote) in the reference population; :math:`\\theta` the
+    coancestry coefficient (:math:`F_{ST}`), :math:`f` the inbreeding coefficient,
+    :math:`k_0, k_1, k_2` the identity-by-descent probabilities of ``rel``, :math:`w_s`
+    the weights of the subpopulations. ``mp`` is the match probability at a locus,
+    ``log10mp`` the base-10 logarithm of their product and ``log10lr`` its negative.
+
+    **Algorithm**
+
+    Closed forms locus by locus; the product as a sum of base-10 logarithms (and, with
+    ``w``, the log-sum-exp above), so that a profile of many loci does not underflow.
+
+    **Assumptions**
+
+    Hardy-Weinberg proportions within the (sub)population, independent loci,
+    frequencies known without error (their sampling error is not in the result), and an
+    alternative source drawn from the population given by the frequencies (or the
+    stated relative). The Balding-Nichols formula assumes one :math:`\\theta` for the
+    population.
+
     **References**
 
     Balding, D. J. and Nichols, R. A. (1994). DNA profile match probability
@@ -244,6 +266,23 @@ def cllr(same: Vec, diff: Vec) -> float:
     pool-adjacent-violators algorithm into discrimination and calibration, and its
     place in validation.
 
+    **Setting and notation**
+
+    :math:`\\mathrm{LR}_i`, :math:`i = 1, \\dots, N_s`, the ratios of comparisons known to be
+    of the same source (``same``) and :math:`\\mathrm{LR}_j`, :math:`j = 1, \\dots, N_d`, of
+    different sources (``diff``).
+
+    **Algorithm**
+
+    A closed form: two means of :math:`\\log_2(1 + x)` (computed as ``log1p`` over
+    :math:`\\log 2`).
+
+    **Assumptions**
+
+    The comparisons are a fair sample of the casework conditions the system will meet,
+    and the truth of each is known; the cost weighs the two kinds equally (prior odds
+    1).
+
     **References**
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
@@ -304,6 +343,21 @@ def lrpost(lr: Vec, prior: Vec) -> list[float]:
     ch. 3, sec. 3.2) work the ELISA example, whose 0.1848
     ``lrpost(0.997 / 0.015, 0.0034)`` reproduces; Sjerps (2021, ch. 14, sec. 14.5.3)
     discusses reporting a table of prior against posterior probabilities.
+
+    **Setting and notation**
+
+    :math:`\\mathrm{LR}` the likelihood ratio of the first hypothesis against the
+    second, :math:`\\pi` the prior probability of the first, :math:`P` its posterior
+    probability.
+
+    **Algorithm**
+
+    The closed form above, element by element (ratios and priors recycled).
+
+    **Assumptions**
+
+    The two hypotheses are exhaustive and exclusive, and the prior and the ratio are
+    about the same two; the result is only as good as the prior.
 
     **References**
 
@@ -390,6 +444,24 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
 
     Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
     excluded, which is ``den`` with no alleles to explain and one unknown.
+
+    **Setting and notation**
+
+    At one locus, :math:`p_i` the frequencies of the alleles of the mixture (``p``),
+    :math:`P` their sum; for the prosecution (``np``, ``xp``) and the defence (``nd``,
+    ``xd``) accounts, :math:`x` the unknown contributors and :math:`U` the alleles they
+    must explain (names of ``p``).
+
+    **Algorithm**
+
+    The inclusion-exclusion sum over the :math:`2^{|U|}` subsets of :math:`U` (a closed
+    form).
+
+    **Assumptions**
+
+    Unknown contributors unrelated to everyone and to each other, in Hardy-Weinberg
+    proportions, with no drop-out and no drop-in: every allele of every contributor is
+    in the mixture and every allele of the mixture comes from a contributor.
 
     **References**
 
@@ -507,6 +579,16 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     :math:`(n - 1) m \\ge 1`, 0 for :math:`n = 1`, and ``NA`` when :math:`n` is not a whole
     number.
 
+    **Setting and notation**
+
+    :math:`m` the profile's match probability, :math:`n` the database size, :math:`N`
+    the possible sources (``pop``), :math:`\\pi` and :math:`\\delta` the priors of the
+    section above.
+
+    **Algorithm**
+
+    Closed forms; ``pair`` by the sum of logarithms or the series above.
+
     **References**
 
     National Research Council (1996). *The Evaluation of Forensic DNA Evidence*.
@@ -575,6 +657,23 @@ def cllrmin(same: Vec, diff: Vec) -> Vector:
     Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.2 and 7.3.3) set out
     this split into discrimination and calibration and its place in validation.
 
+    **Setting and notation**
+
+    :math:`\\mathrm{LR}_i` (:math:`N_s` same-source) and :math:`\\mathrm{LR}_j`
+    (:math:`N_d` different-source) as in ``cllr()``; ``min`` the cost of the calibrated
+    ratios of ``lrcal()``.
+
+    **Algorithm**
+
+    The pool-adjacent-violators fit of ``lrcal()`` (one pass over the sorted ratios,
+    :math:`O(N \\log N)` for the sort), then the cost of both sets of ratios in closed
+    form.
+
+    **Assumptions**
+
+    As for ``cllr()``; in addition the calibration is fitted to the same data, so
+    ``min`` is optimistic for new data.
+
     **References**
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
@@ -636,6 +735,22 @@ def lrcal(same: Vec, diff: Vec) -> Record:
     Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
     pool-adjacent-violators algorithm as the means of separating discrimination from
     calibration.
+
+    **Setting and notation**
+
+    :math:`N_s`, :math:`N_d` as in ``cllr()``; :math:`\\hat q` the share of same-source
+    comparisons in a pooled block of the sorted ratios.
+
+    **Algorithm**
+
+    Sort all :math:`N_s + N_d` ratios, form a block per distinct value, then merge
+    adjacent blocks while a share falls (pool adjacent violators); each ratio takes its
+    block's share, mapped as above.
+
+    **Assumptions**
+
+    The truth of every comparison is known and the set represents casework; only the
+    order of the ratios is used.
 
     **References**
 
@@ -699,6 +814,21 @@ def tipplt(same: Vec, diff: Vec) -> Tip:
     Aitken and Taroni (2021, ch. 1, sec. 1.12) describe Tippett plots and the rates of
     misleading evidence read off them; they count the values greater than a point, the
     curves here those at or above it, which differs only at ties.
+
+    **Setting and notation**
+
+    :math:`\\mathrm{LR}_i` of each kind as in ``cllr()``, :math:`t` a point on the
+    :math:`\\log_{10}` axis, :math:`N` the ratios of the kind.
+
+    **Algorithm**
+
+    Each kind sorted; the share at or above each of its distinct values (a step
+    function), in closed form.
+
+    **Assumptions**
+
+    The curves describe the given comparisons; read as rates of misleading evidence
+    they assume the comparisons represent casework.
 
     **References**
 
@@ -764,6 +894,21 @@ def eceplt(same: Vec, diff: Vec, lo: Vec = LO) -> Table:
 
     The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1, sec.
     1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
+
+    **Setting and notation**
+
+    :math:`o` the prior log10 odds (``lo``), :math:`O = 10^o`, :math:`\\pi` the prior
+    probability, :math:`N_s`, :math:`N_d` as in ``cllr()``.
+
+    **Algorithm**
+
+    The calibrated ratios once (``lrcal()``), then the closed form at each :math:`o`:
+    :math:`O(N)` per point.
+
+    **Assumptions**
+
+    As for ``cllr()``: the comparisons represent casework; ``min`` is fitted to the
+    same data.
 
     **References**
 
@@ -903,6 +1048,24 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
     12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds population structure
     (:math:`\\theta`).
 
+    **Setting and notation**
+
+    Two people with genotypes :math:`G_1` (``g1``) and :math:`G_2` (``g2``) at loci
+    :math:`l`; :math:`p_a, p_b` the frequencies of the alleles of :math:`G_1`
+    (``freq``); :math:`(k_0, k_1, k_2)` of ``rel``; :math:`\\theta` the coancestry
+    coefficient. :math:`\\mathrm{KI}_l` the index of locus :math:`l`,
+    :math:`\\mathrm{KI}` their product.
+
+    **Algorithm**
+
+    Closed forms locus by locus, the product as a sum of base-10 logarithms; no
+    iteration.
+
+    **Assumptions**
+
+    Independent loci, Hardy-Weinberg proportions, no mutation, no relatives other than
+    the stated one, frequencies known without error.
+
     **References**
 
     Evett, I. W. and Weir, B. S. (1998). *Interpreting DNA Evidence: Statistical
@@ -1021,6 +1184,24 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir (2021,
     ch. 12, Table 12.4) gives the paternity index for structured populations, with
     :math:`\\theta`.
+
+    **Setting and notation**
+
+    At each locus :math:`C`, :math:`M`, :math:`F` the genotypes of the child, the
+    mother (``mother``) and the alleged father (``father``), :math:`p_y` the frequency
+    of allele :math:`y` (``freq``, of the child's alleles), :math:`\\theta`; :math:`X`,
+    :math:`Y` and :math:`\\mathrm{PI} = X / Y` as above.
+
+    **Algorithm**
+
+    A closed form at each locus (the sums run over the two alleles of each parent); the
+    product as a sum of base-10 logarithms.
+
+    **Assumptions**
+
+    The mother is the child's mother; the alternative father is unrelated to the
+    alleged one; Mendelian transmission without mutation; independent loci and
+    frequencies known without error.
 
     **References**
 

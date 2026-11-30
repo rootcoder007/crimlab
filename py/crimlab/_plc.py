@@ -136,6 +136,10 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
 
     From the R help page:
 
+    **Notation.** Stops :math:`i` with date, clock time, group :math:`g` and place
+    (latitude, longitude); :math:`D_g`, :math:`N_g` the stops of group :math:`g` in
+    daylight and darkness within the window; the other symbols as above.
+
     **Solar times**
 
     For a date with Julian day :math:`J` at 0 h UTC and an instant :math:`m` minutes
@@ -413,7 +417,7 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
     counterfactual with its interval, with a vertical line at each interruption, and
     returns what it drew.
 
-    **Model**
+    **Setting, notation and model**
 
     For periods :math:`t_1 < \dots < t_n` with outcomes :math:`y_i`, and interruptions
     :math:`a_1 < \dots < a_m` (``at``, each the last period before a change), let
@@ -924,6 +928,23 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
 
     The plot is a heat map of the log quotients (areas down, types across), each cell
     labelled with its quotient, and returns what it drew.
+
+    **Setting and notation**
+
+    Areas :math:`i`, types :math:`j`, counts :math:`n_{ij}` (rows weighted by ``w``),
+    margins :math:`n_{i\cdot}`, :math:`n_{\cdot j}`, total :math:`n`, reference
+    :math:`r_j`, denominators :math:`p_i`, expected :math:`E_{ij}`,
+    :math:`z = z_{(1 + \mathrm{level})/2}`.
+
+    **Algorithm**
+
+    The table of counts, then closed forms for every cell.
+
+    **Assumptions**
+
+    The delta interval assumes one multinomial sample of events (or independent samples
+    with ``ref`` as counts) and is large-sample; events recorded, not events that
+    happened.
 
     **References**
 

@@ -300,7 +300,8 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
     Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
     H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-571. Chapman and
-    Hall/CRC, Boca Raton. Section 21.7.
+    Hall/CRC, Boca Raton. Section 21.7. `https://doi.org/10.1201/9780367527709-21
+    <https://doi.org/10.1201/9780367527709-21>`__
 
     .. rdoc end
 
@@ -449,6 +450,21 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     Missing values are refused. Estimating :math:`V` from a database (pooled
     within-sample covariances) is left to the user. Likelihood ratios for glass are in
     ``tlvc()`` and ``tlvlr()``.
+
+    **Algorithm**
+
+    Closed forms for the three criteria (:math:`T^2` through the Cholesky factor of
+    :math:`S_p`, refused when it fails). The simulation draws, for each :math:`\delta`
+    and run, the Wishart matrices (when ``wdf`` is given, ``rWishart``) and the normal
+    or t replicates from R's generator (``rnorm``, ``rchisq``), then applies the
+    criterion: :math:`O(\mathrm{nsim}\, \mathrm{nrep}\, p^2)` per :math:`\delta`.
+
+    **Assumptions**
+
+    Replicates independent within each source; for the t intervals and :math:`T^2`,
+    normal replicates with a common variance (covariance) in the two sources; the
+    simulated rates assume the given covariance :math:`V` and a constant shift
+    :math:`\delta` on every element.
 
     **References**
 
@@ -900,6 +916,14 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     and the models are approximations; convert it with a calibration model trained on
     same- and different-speaker scores (for example ``lrcal()``). Weight and variance
     adaptation, i-vectors and PLDA are not provided.
+
+    **Assumptions**
+
+    The background sample represents the relevant population of speakers under the
+    recording conditions of the case; the feature vectors are treated as independent
+    draws (they are not: consecutive frames are correlated), so :math:`S` is a score to
+    be calibrated, not a likelihood ratio. The diagonal covariance and the number of
+    components :math:`G` are modelling choices.
 
     **References**
 
