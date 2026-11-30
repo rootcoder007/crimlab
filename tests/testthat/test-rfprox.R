@@ -54,7 +54,7 @@ test_that("rfcls() returns proximities and Gini importance", {
   expect_true(f$gini[["a"]] > f$gini[["z"]])
   k <- rfcls(x, y, ntree = 50, prox = TRUE, keep = TRUE)
   expect_equal(k$prox, f$prox)
-  expect_equal(k$prox, .rfprx(.rfwalk(k$mdl, x, k$xi$ncat)$node))
+  expect_equal(k$prox, .rfprx(.rfwalk(k$mdl, x, k$xi$ncat)$node, k$inb))
 })
 
 test_that("rfimp() fills missing values from the proximities", {

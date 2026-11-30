@@ -174,6 +174,7 @@ struct RfOut {
   std::vector<double> pvote;  // nt x K
   std::vector<double> imp;    // p x (K + 1)
   RfMdl m;
+  std::vector<int> inb;       // with keep, n x ntree: the draws of each row in each tree's bag
 };
 int rfcls(const RfIn &in, RfOut &o);
 // The vote shares (n x K, column-major) of a stored forest at n rows.

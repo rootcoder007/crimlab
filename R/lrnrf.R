@@ -121,23 +121,25 @@
 #'
 #' @section Proximities and Gini importance:
 #' With \eqn{\ell_b(i)}{l_b(i)} the leaf of tree \eqn{b} that row \eqn{i}
-#' of `x` reaches, the proximity of rows \eqn{i} and \eqn{j} is
-#' \deqn{P_{ij} = \frac{1}{B} \sum_{b=1}^{B} 1\{\ell_b(i) =
-#' \ell_b(j)\}}{P_ij = (1 / B) sum_b 1(l_b(i) = l_b(j))}
-#' over all rows (Breiman 2001; Berk 2016, sec. 5.8), not only those out
-#' of bag (the bags are not kept). Gini importance: for a split node
-#' \eqn{t} with children \eqn{t_L, t_R}{tL, tR}, \eqn{W_t} the weight of
-#' the rows of `x` that reach it and \eqn{G_t = 1 - \sum_c
-#' p_{tc}^2}{G_t = 1 - sum_c p_tc^2} the Gini index of their weighted
-#' class shares,
+#' of `x` reaches and \eqn{c_{bi}}{c_bi} the times row \eqn{i} is in tree
+#' \eqn{b}'s bag, the proximity of rows \eqn{i \ne j}{i != j} is
+#' \deqn{P_{ij} = \frac{\sum_b 1\{c_{bi} = c_{bj} = 0\}\, 1\{\ell_b(i) =
+#' \ell_b(j)\}}{\sum_b 1\{c_{bi} = c_{bj} = 0\}}}{P_ij = sum_b 1(c_bi =
+#' c_bj = 0) 1(l_b(i) = l_b(j)) / sum_b 1(c_bi = c_bj = 0)}
+#' over the trees that left both rows out of their bag (Breiman 2001;
+#' Berk 2016, sec. 5.8; `randomForest`'s `oob.prox`), 0 for a pair never
+#' out together, and \eqn{P_{ii} = 1}{P_ii = 1}. Gini importance: for a
+#' split node \eqn{t} with children \eqn{t_L, t_R}{tL, tR}, \eqn{W_t} the
+#' number of bag draws that reach it (each row counted \eqn{c_{bi}}{c_bi}
+#' times, as the tree was grown on them) and \eqn{G_t = 1 - \sum_c
+#' p_{tc}^2}{G_t = 1 - sum_c p_tc^2} the Gini index of their class shares,
 #' \deqn{I_j = \frac{1}{B\,W} \sum_b \sum_{t \text{ splits on } j}
 #' (W_t G_t - W_{t_L} G_{t_L} - W_{t_R} G_{t_R})}{I_j = (1 / (B W)) sum_b
 #' sum_(t splits on j) (W_t G_t - W_tL G_tL - W_tR G_tR)}
-#' with \eqn{W} the total weight. The rows dropped down the trees are all
-#' rows of `x`, not each tree's bag as in Breiman's software (the bags
-#' are not kept), so the values differ from `randomForest`'s
-#' `MeanDecreaseGini` (which is also unscaled by \eqn{W}); the ranking
-#' of columns is usually the same. Gini importance favours columns with
+#' with \eqn{W} the draws of the first tree's bag. The bag counts are
+#' returned as `inb` (rows by trees). `randomForest`'s `MeanDecreaseGini`
+#' is not scaled by \eqn{W}; the ranking of columns is usually the same. Gini
+#' importance favours columns with
 #' many distinct values (Strobl et al. 2007); the permutation importance
 #' (`imp = TRUE`) does not. Proximities take \eqn{O(n^2 B)}{O(n^2 B)}
 #' time and \eqn{n^2} numbers of memory.
@@ -213,7 +215,8 @@
 #'   in the portable form of [rfprd()] (which also forecasts from it
 #'   outside R; [frmdl()] writes it as JSON); with `prox = TRUE`,
 #'   `prox`, the \eqn{n \times n}{n x n} proximities; with `gini = TRUE`,
-#'   `gini`, the Gini importance of each column (named).
+#'   `gini`, the Gini importance of each column (named); with either,
+#'   `inb`, the bag counts (rows by trees).
 #'   `predict()` returns the forecasts of a kept forest at `newx`;
 #'   `print()` shows the out-of-bag table and `plot()` the histogram of
 #'   the margins, both returning the object invisibly.
@@ -285,9 +288,11 @@ rfcls <- function(x, y, w = NULL, nbag = NULL, repl = TRUE, ntree = 500,
              as.integer(nb), as.integer(ctl), seed, newx)
   o <- .rfobj(r, cl, xi[-1L], nb, ctl, newx)
   if (any(px)) {
-    wk <- .rfwalk(o$mdl, x, xi$ncat, cl$k, if (is.null(w)) rep(1, n) else w,
-                  K)
-    if (px[1L]) o$prox <- .rfprx(wk$node)
+    # the bags: Gini importance over each tree's bag rows (as many times
+    # as drawn), proximities over the trees that left both rows out
+    o$inb <- matrix(r$inb, n)
+    wk <- .rfwalk(o$mdl, x, xi$ncat, cl$k, o$inb, K)
+    if (px[1L]) o$prox <- .rfprx(wk$node, o$inb)
     if (px[2L]) o$gini <- stats::setNames(.rfgini(o$mdl, wk$cnt, p), xi$nm)
     if (!keep) o$mdl <- NULL
   }

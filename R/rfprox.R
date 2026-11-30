@@ -17,7 +17,8 @@
       return(cnt)
     }
     g <- as.integer(at) * as.integer(K) + as.integer(k[rr[i]])
-    z <- rowsum(w[rr[i]], g)
+    # w: one weight per row, or (a matrix) per row and tree
+    z <- rowsum(if (is.matrix(w)) w[i] else w[rr[i]], g)
     j <- as.integer(rownames(z))
     cnt[j + 1L] <- cnt[j + 1L] + z[, 1L]
     cnt
@@ -49,11 +50,24 @@
   })
 }
 
-#' Proximities: the share of trees in which two rows share a leaf.
+#' Proximities: the share of trees in which two rows share a leaf; with
+#' inb (the bag counts, rows by trees), over the trees that left both rows
+#' out of their bag (0 for a pair never out together; 1 on the diagonal).
 #' @noRd
-.rfprx <- function(nd) {
+.rfprx <- function(nd, inb = NULL) {
   n <- nrow(nd)
   P <- matrix(0, n, n)
+  if (!is.null(inb)) {
+    D <- P
+    for (b in seq_len(ncol(nd))) {
+      o <- inb[, b] == 0
+      P[o, o] <- P[o, o] + outer(nd[o, b], nd[o, b], "==")
+      D[o, o] <- D[o, o] + 1
+    }
+    P <- ifelse(D > 0, P / pmax(D, 1), 0)
+    diag(P) <- 1
+    return(P)
+  }
   # note: n^2 per tree, O(n^2 B) time and n^2 memory; a sparse leaf
   # indicator would cut both for large n
   for (b in seq_len(ncol(nd))) P <- P + outer(nd[, b], nd[, b], "==")
