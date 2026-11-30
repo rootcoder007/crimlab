@@ -948,19 +948,19 @@ inline void rvone(const Rvd &d, int grp, const std::string &g, int bins, double 
   for (double x : s) in = in && x > 0 && x < 1;
   if (in) {
     const std::size_t n = s.size();
-    Vd X(2 * n), lp(n), zero(n, 0.0), one(n, 1.0), b, v;
+    Vd X(2 * n), lp(n), zero(n, 0.0), one(n, 1.0), b, vb;
     for (std::size_t i = 0; i < n; ++i) {
       lp[i] = qlg(s[i]);
       X[i] = 1;
       X[i + n] = lp[i];
     }
-    if (rvlgt(X, 2, y, w, zero, b, v)) {
-      const double s0 = std::sqrt(v[0]), s1 = std::sqrt(v[3]);
+    if (rvlgt(X, 2, y, w, zero, b, vb)) {
+      const double s0 = std::sqrt(vb[0]), s1 = std::sqrt(vb[3]);
       const double r[6] = {b[0], b[0] - z * s0, b[0] + z * s0, b[1], b[1] - z * s1, b[1] + z * s1};
       std::copy(r, r + 6, cv);
     }
-    if (rvlgt(one, 1, y, w, lp, b, v)) {
-      const double se = std::sqrt(v[0]);
+    if (rvlgt(one, 1, y, w, lp, b, vb)) {
+      const double se = std::sqrt(vb[0]);
       cv[6] = b[0];
       cv[7] = b[0] - z * se;
       cv[8] = b[0] + z * se;

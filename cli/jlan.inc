@@ -891,7 +891,7 @@ struct Chain {
 struct Hmc {
   const Dat *d;
   const Ml *k;
-  bool acat;
+  bool acat = false;
   double psd;
   Vec l;
   std::size_t P;

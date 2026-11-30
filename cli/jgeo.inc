@@ -167,7 +167,7 @@ bool rgnmapcmp(Ctx &c, Val &out) {
     std::string f1;
     for (const std::string &s : shared) {
       const std::size_t i = pos(pu, s), j = pos(ou, s);
-      bool same;
+      bool same = false;
       if (num) {
         same = aeq(ad[i], bd[j]);
       } else if (an[i] || bn[j]) {

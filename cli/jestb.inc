@@ -1320,22 +1320,22 @@ bool jdgdsp(Ctx &c, Val &out) {
     // one row per stratum and judge, in that order
     std::vector<long long> k(n);
     for (std::size_t i = 0; i < n; ++i) k[i] = static_cast<long long>(s.code[i]) * static_cast<long long>(nj) + j.code[i];
-    std::vector<long long> u(k);
-    std::sort(u.begin(), u.end());
-    u.erase(std::unique(u.begin(), u.end()), u.end());
-    std::vector<double> un(u.size(), 0.0), ur(u.size(), 0.0), ug(u.size(), NA);
+    std::vector<long long> ku(k);
+    std::sort(ku.begin(), ku.end());
+    ku.erase(std::unique(ku.begin(), ku.end()), ku.end());
+    std::vector<double> un(ku.size(), 0.0), ur(ku.size(), 0.0), ug(ku.size(), NA);
     std::vector<std::size_t> m(n);
     for (std::size_t i = 0; i < n; ++i) {
-      m[i] = sat<std::size_t>(std::lower_bound(u.begin(), u.end(), k[i]) - u.begin());
+      m[i] = sat<std::size_t>(std::lower_bound(ku.begin(), ku.end(), k[i]) - ku.begin());
       un[m[i]] += 1;
       ur[m[i]] += d[i];
       ug[m[i]] = gl[i] > 0 ? gl[i] : NA;
     }
     std::vector<std::string> us, uj;
     std::vector<double> rt;
-    for (std::size_t a = 0; a < u.size(); ++a) {
-      us.push_back(s.lev[sat<std::size_t>(u[a] / static_cast<long long>(nj))]);
-      uj.push_back(j.lev[sat<std::size_t>(u[a] % static_cast<long long>(nj))]);
+    for (std::size_t a = 0; a < ku.size(); ++a) {
+      us.push_back(s.lev[sat<std::size_t>(ku[a] / static_cast<long long>(nj))]);
+      uj.push_back(j.lev[sat<std::size_t>(ku[a] % static_cast<long long>(nj))]);
       rt.push_back(ur[a] / un[a]);
     }
     Frame fl;
@@ -1345,13 +1345,13 @@ bool jdgdsp(Ctx &c, Val &out) {
     fl.num("rate", rt);
     fl.num("len", ug);
     put(out, "lgrp", fl.o);
-    std::vector<double> lc(n), lo(n);
+    std::vector<double> lc(n), lgo(n);
     for (std::size_t i = 0; i < n; ++i) {
       lc[i] = gl[i] > 0 ? gl[i] : NA;
-      lo[i] = un[m[i]] > 1 ? (ur[m[i]] - d[i]) / (un[m[i]] - 1) : NA;
+      lgo[i] = un[m[i]] > 1 ? (ur[m[i]] - d[i]) / (un[m[i]] - 1) : NA;
     }
     put(out, "len", vnums(lc));
-    put(out, "loo", vnums(lo));
+    put(out, "loo", vnums(lgo));
   }
   return true;
 }

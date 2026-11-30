@@ -530,7 +530,7 @@ bool gelbd(Ctx &c, Val &out) {
   CK(fmnoboot(c));
   double lv;
   CK(fmlev(c, lv));
-  bool narm;
+  bool narm = false;
   CK(fmflag(c, "narm", narm));
   const std::size_t n0 = vlen(c["y"]);
   if (n0 == 0) return c.fail("`y` must have at least one value.");
@@ -986,7 +986,7 @@ bool medpth(Ctx &c, Val &out) {
   CK(fmarg(c, "est", eo, 2, ek));
   double lv;
   CK(fmlev(c, lv));
-  bool narm;
+  bool narm = false;
   CK(fmflag(c, "narm", narm));
   const std::size_t N = vlen(c["y"]);
   if (N == 0) return c.fail("`y` must have at least one value.");
@@ -1256,7 +1256,7 @@ bool cfair(Ctx &c, Val &out) {
     bad[i] = b;
     keep[i] = !b;
   }
-  bool narm;
+  bool narm = false;
   CK(fmflag(c, "narm", narm));
   CK(fmbad(c, bad, narm, "rows"));
   std::size_t n = 0;
@@ -1491,7 +1491,7 @@ bool ldasrc(Ctx &c, Val &out) {
     cfn = d[1];
     if (d.nm.size() == 2 && ((d.nm[0] == "fn" && d.nm[1] == "fp"))) std::swap(cfp, cfn);
   }
-  bool narm;
+  bool narm = false;
   CK(fmflag(c, "narm", narm));
   const std::size_t n0 = vlen(c["y"]);
   if (n0 == 0) return c.fail("`y` must have at least one value.");
@@ -1634,7 +1634,7 @@ bool fbloop(Ctx &c, Val &out) {
     if (p.n() != 1 && p.n() != R) return c.fail("`prior` must be one number or one per region.");
     for (std::size_t r = 0; r < R; ++r) pr[r] = p[p.n() == 1 ? 0 : r];
   }
-  bool fix;
+  bool fix = false;
   CK(fmflag(c, "fix", fix));
   double lv = 0.9;
   if (c.has("level")) {
@@ -2013,7 +2013,7 @@ bool roemer(Ctx &c, Val &out) {
     // seq(0.1, 0.9, 0.1) as R computes it: from + (0:8) * by
     for (int k = 0; k < 9; ++k) pr.push_back(0.1 + k * 0.1);
   }
-  bool narm;
+  bool narm = false;
   CK(fmflag(c, "narm", narm));
   std::vector<char> bad(n), keep(n);
   for (std::size_t i = 0; i < n; ++i) {
@@ -2135,7 +2135,7 @@ bool fdrep(Ctx &c, Val &out) {
     if (!(lam >= 0 && lam <= 1)) return c.fail("`lambda` must be between 0 and 1.");
   }
   const Val &x = c["x"];
-  bool narm;
+  bool narm = false;
   CK(fmflag(c, "narm", narm));
   // vector, matrix (rows) or data frame (columns)
   int form = 0;

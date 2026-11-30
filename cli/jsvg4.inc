@@ -69,7 +69,12 @@ inline bool rxppdp(In s) {
   CK(need(s, "xppdp", {"pd"}));
   const Val &t = get(s.d, "pd");
   const std::string tm = str(get(s.d, "term"));
-  Grp d = series(get(t, "grid"), {"partial dependence"}, {nv(t, "pd")});
+  // named, not braced temporaries: gcc 16 on arm64 took the inlined
+  // destructor of a braced list of names for a delete inside its storage
+  // (-Wfree-nonheap-object)
+  const ax::Cols nm(1, "partial dependence");
+  const std::vector<std::vector<double>> ys(1, nv(t, "pd"));
+  Grp d = series(get(t, "grid"), nm, ys);
   titled(d, "Partial dependence on " + tm, tm.c_str(),
          str(get(s.d, "scale")) == "clogit" ? "Centred logit" : "Prediction");
   push(s, grp(s.f, d));
@@ -79,7 +84,9 @@ inline bool rxpale(In s) {
   CK(need(s, "xpale", {"ale"}));
   const Val &t = get(s.d, "ale");
   const std::string tm = str(get(s.d, "term"));
-  Grp d = series(get(t, "z"), {"accumulated effect"}, {nv(t, "ale")});
+  const ax::Cols nm(1, "accumulated effect");
+  const std::vector<std::vector<double>> ys(1, nv(t, "ale"));
+  Grp d = series(get(t, "z"), nm, ys);
   titled(d, "Accumulated local effect of " + tm, tm.c_str(), "Centred effect");
   d.ref = 0;
   push(s, grp(s.f, d));

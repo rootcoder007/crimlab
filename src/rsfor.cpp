@@ -184,16 +184,12 @@ struct Kept {
   std::vector<int> off, var, rgt, lf;
   std::vector<double> cut, hz, times;
   bool read(const Node &m, int p, std::string &err) {
-    std::vector<double> o, v, r, l;
-    if (!mnum(m, "times", -1, times, err) || !mnum(m, "off", -1, o, err) || !mnum(m, "var", -1, v, err) ||
-        !mnum(m, "cut", static_cast<int>(v.size()), cut, err) || !mnum(m, "rgt", static_cast<int>(v.size()), r, err) ||
-        !mnum(m, "lf", static_cast<int>(v.size()), l, err) || !mnum(m, "hz", -1, hz, err)) {
+    if (!mnum(m, "times", -1, times, err) || !mint(m, "off", -1, off, err) || !mint(m, "var", -1, var, err) ||
+        !mnum(m, "cut", static_cast<int>(var.size()), cut, err) ||
+        !mint(m, "rgt", static_cast<int>(var.size()), rgt, err) ||
+        !mint(m, "lf", static_cast<int>(var.size()), lf, err) || !mnum(m, "hz", -1, hz, err)) {
       return false;
     }
-    off.assign(o.begin(), o.end());
-    var.assign(v.begin(), v.end());
-    rgt.assign(r.begin(), r.end());
-    lf.assign(l.begin(), l.end());
     const int nn = static_cast<int>(var.size()), G = static_cast<int>(times.size());
     const double nl = G > 0 ? static_cast<double>(hz.size()) / G : -1;
     bool ok = !off.empty() && G > 0 && nl == std::floor(nl);
