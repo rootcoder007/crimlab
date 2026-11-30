@@ -25,6 +25,42 @@
 #' expected counts: `minexp` is the smallest of them, and below about 5
 #' the exact test of [ctabx()] (`exact = TRUE`) is the one to report.
 #'
+#' @section Setting and notation:
+#' An \eqn{r \times c}{r x c} table of counts \eqn{n_{jk}}{n_jk} (after
+#' empty rows and columns are dropped), \eqn{n}{n} the total,
+#' \eqn{e_{jk}}{e_jk} the expected counts under independence, \eqn{X^2 =
+#' \sum (n_{jk} - e_{jk})^2 / e_{jk}}{X2 = sum (n_jk - e_jk)^2 / e_jk} on
+#' \eqn{\nu = (r - 1)(c - 1)}{nu = (r - 1)(c - 1)} degrees of freedom,
+#' \eqn{k = \min(r, c)}{k = min(r, c)}, \eqn{\gamma}{gamma} = `level`.
+#'
+#' @section Interval and test:
+#' `p` is \eqn{P(\chi^2_\nu \ge X^2)}{P(chi2_nu >= X2)}. With
+#' \eqn{\lambda_L}{lambda_L} and \eqn{\lambda_U}{lambda_U} the
+#' noncentralities at which the noncentral chi-square distribution
+#' function at \eqn{X^2}{X2} equals \eqn{(1 + \gamma) / 2}{(1 + gamma) /
+#' 2} and \eqn{(1 - \gamma) / 2}{(1 - gamma) / 2} (each 0 when the
+#' central distribution already lies at or below that value),
+#' \deqn{lo = \min\Big(1, \sqrt{\frac{\lambda_L}{n (k - 1)}}\Big), \qquad
+#' hi = \min\Big(1, \sqrt{\frac{\lambda_U}{n (k - 1)}}\Big).}{lo =
+#' min(1, sqrt(lambda_L / (n (k - 1)))), hi = min(1, sqrt(lambda_U / (n (k
+#' - 1)))).}
+#' This maps the noncentrality alone to V; some texts add the degrees of
+#' freedom, \eqn{\sqrt{(\lambda + \nu) / (n (k - 1))}}{sqrt((lambda + nu)
+#' / (n (k - 1)))}, which gives a wider and higher interval.
+#'
+#' @section Algorithm:
+#' The table's statistics by [ctabx()] (the uncorrected \eqn{X^2}{X2},
+#' never Yates's), the two noncentralities by a root search of the
+#' noncentral chi-square distribution function in its noncentrality, and
+#' the closed forms above.
+#'
+#' @section Assumptions:
+#' Independent observations, each in one cell, with a multinomial (or
+#' product-multinomial) table; the chi-square approximations need
+#' adequate expected counts (see `minexp`). V is symmetric in rows and
+#' columns and has no operational meaning beyond 0 and 1; compare it only
+#' between tables of the same dimensions.
+#'
 #' Errors: `tbl` not a numeric matrix or two-way table of finite,
 #' non-negative counts; `biascor` not `TRUE` or `FALSE`; a `level` outside
 #' (0, 1).
