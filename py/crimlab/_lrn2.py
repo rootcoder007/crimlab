@@ -203,7 +203,7 @@ def cnfprd(pcal: Any, ycal: Any, pnew: Any, level: Any = 0.9, grp: Any = None, n
     Examples
     --------
     >>> cnfprd(pcal=[0] * 9, ycal=list(range(1, 10)), pnew=[0, 5], level=0.8)["hi"]
-    [8, 13]
+    [8.0, 13.0]
     """
     return jcall("cnfprd", pcal=pcal, ycal=ycal, pnew=pnew, level=level, grp=grp, newgrp=newgrp, fold=fold,
                  bycls=bycls, ynew=ynew, lev=lev)
@@ -383,6 +383,6 @@ def rcalib(score: Any, y: Any, newscore: Any = None, method: Any = "platt", link
     Examples
     --------
     >>> rcalib(score=[0.1, 0.2, 0.3, 0.4, 0.5, 0.6], y=[0, 1, 0, 0, 1, 1], method="isotonic")["knots"]["n"]
-    [1, 3, 2]
+    [1.0, 3.0, 2.0]
     """
     return jcall("rcalib", score=score, y=y, newscore=newscore, method=method, link=link, w=w, ynew=ynew)

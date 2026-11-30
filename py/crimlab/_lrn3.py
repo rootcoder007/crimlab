@@ -273,7 +273,7 @@ def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.
     --------
     >>> r = xgbst(x=[[1], [2], [3], [4]], y=[0, 0, 2, 2], ntree=1, depth=1, eta=1, lambda_=0)
     >>> r["fit"]
-    [0, 0, 2, 2]
+    [0.0, 0.0, 2.0, 2.0]
     """
     return jcall("xgbst", x=x, y=y, fam=fam, ntree=ntree, eta=eta, depth=depth, lambda_=lambda_, alpha=alpha,
                  gamma=gamma, minchild=minchild, subsample=subsample, colsample=colsample, lev=lev, nm=nm,
@@ -406,7 +406,7 @@ def dnnfit(x: Any, y: Any, size: Any = (5, 5), fam: Any = "gaussian", act: Any =
     --------
     >>> r = dnnfit(x=[[0], [1]], y=[0, 1], size=1, wts=[0, 0, 0, 0], maxit=0)
     >>> r["value"], r["grad"]
-    (1, [0, 0, -2, -1])
+    (1.0, [0.0, 0.0, -2.0, -1.0])
     """
     return jcall("dnnfit", x=x, y=y, size=list(size) if isinstance(size, tuple) else size, fam=fam, act=act,
                  decay=decay, w=w, wts=wts, rang=rang, maxit=maxit, reltol=reltol, lev=lev, nm=nm, newx=newx,
@@ -554,7 +554,7 @@ def rsfor(time: Any, event: Any, x: Any, ntree: Any = 200, mtry: Any = None, min
     --------
     >>> r = rsfor(time=[1, 2, 3, 4, 5, 6], event=[1, 1, 0, 1, 1, 0], x=[[1], [2], [3], [4], [5], [6]], ntree=3)
     >>> r["times"]
-    [1, 2, 4, 5]
+    [1.0, 2.0, 4.0, 5.0]
     """
     return jcall("rsfor", time=time, event=event, x=x, ntree=ntree, mtry=mtry, minnode=minnode, nsplit=nsplit,
                  imp=imp, nm=nm, newx=newx, seed=seed)
