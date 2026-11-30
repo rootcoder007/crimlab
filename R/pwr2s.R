@@ -71,14 +71,14 @@
 #'   above 2 for `"t"`); `n2` defaults to `n1`. `NULL` for `n1` with
 #'   `power` given.
 #' @param alpha The sizes of the test: numbers strictly between 0 and 1
-#'   (one row each).
+#'   (one row each). Default 0.05.
 #' @param power `NULL`, or the power wanted: one number above `alpha` and
 #'   below 1; the sample sizes are then solved for.
 #' @param ratio With `power`: \eqn{n_2 / n_1}{n2 / n1}, one positive
-#'   number.
-#' @param alt `"two.sided"`, `"greater"` (the second mean higher) or
-#'   `"less"`.
-#' @param test `"z"` (known `sd`) or `"t"`.
+#'   number. Default 1.
+#' @param alt `"two.sided"` (the default), `"greater"` (the second mean
+#'   higher) or `"less"`.
+#' @param test `"z"` (known `sd`, the default) or `"t"`.
 #' @return A data frame of class `pwr2s`, one row per `delta` and `alpha`
 #'   (`delta` varying fastest): `delta`, `sd`, `n1`, `n2`, `alpha`, `se`
 #'   (\eqn{\sigma_d}{sigma_d}), `crit`, `dcrit`, `power`, `beta`; with

@@ -49,7 +49,7 @@
 #' @param nc The service completions seen: one whole number from 1.
 #' @param t The length of the observation: one number above 0.
 #' @param tb The time the server was busy: a number above 0, not above `t`.
-#' @param level The confidence level: one number in (0, 1).
+#' @param level The confidence level: one number in (0, 1). Default 0.95.
 #' @return A list of class `qmlfit`: `tab`, a data frame with rows `lam`,
 #'   `mu`, `rho` and columns `par`, `est`, `lo`, `hi`; and the arguments.
 #' @references

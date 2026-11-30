@@ -58,7 +58,8 @@
 #' @param mu The service rate (1 over the mean service time): one number
 #'   above 0, in the time unit of `lam`.
 #' @param cs2 The squared coefficient of variation of the service time
-#'   (variance times `mu^2`): one number from 0; 1 is exponential service.
+#'   (variance times `mu^2`): one number from 0; 1 (the default) is
+#'   exponential service.
 #' @inheritParams bdq
 #' @param ca2 The squared coefficient of variation of the interarrival
 #'   time: one number from 0; 1 (the default) is Poisson arrivals.
@@ -79,6 +80,7 @@
 #'
 #' Kingman, J. F. C. (1962). On queues in heavy traffic. *Journal of the
 #' Royal Statistical Society B* 24, 383-392.
+#' \doi{10.1111/j.2517-6161.1962.tb00465.x}
 #' @seealso [erlq()] for exponential service with abandonment.
 #' @examples
 #' # Example 6.2: 10 calls an hour, mean 5.5 min, sd 4 min (one server)

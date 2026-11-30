@@ -56,14 +56,17 @@
 #' @param n The number of participants: a whole number from 1 to
 #'   10000000. With `strata` it may be left out (it is their total).
 #' @param arms The names of the arms: two or more, each once.
+#'   Default `c("A", "B")`.
 #' @param ratio The allocation ratio: one whole number from 1 per arm.
+#'   Default 1 for every arm.
 #' @param block The block sizes drawn from: whole numbers, each a multiple
-#'   of `sum(ratio)`; 0 for simple randomisation.
+#'   of `sum(ratio)`; 0 for simple randomisation. Default
+#'   `c(2, 3) * sum(ratio)`.
 #' @param strata `NULL`, or the strata and their places: a named vector of
 #'   whole numbers from 0.
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
 #'   or a whole number from 0 to 2147483647.
-#' @param prefix The start of the participant ids: one string.
+#' @param prefix The start of the participant ids: one string. Default `"P"`.
 #' @return An object of class `rndalc`, a list: `alloc`, a data frame in
 #'   enrolment order with `id`, `stratum` (with `strata`), `block` (the
 #'   block's number within its stratum; `NA` for simple randomisation)
