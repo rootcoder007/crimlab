@@ -105,11 +105,12 @@
 #' fuzzy ratio further needs monotone take-up and exclusion. With
 #' \eqn{X} the weighted design, \eqn{W = \mathrm{diag}\{K(r_i / h)\}}{W =
 #' diag(K(r_i / h))} and \eqn{\hat e_i} the residuals, the `"hc1"`
-#' variance is \eqn{\frac{m}{m - k} [(X^\top W X)^{-1} X^\top W
-#' \mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{m / (m - k)
-#' [(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{m} the rows of
-#' positive weight and \eqn{k} the coefficients, the `ssc` factor as
-#' above. Algorithm: weighted least squares in closed form; the IK
+#' variance is \eqn{c\, [(X^\top W X)^{-1} X^\top W
+#' \mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{c
+#' [(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = G / (G -
+#' 1)} under `ssc = "G"` (\eqn{G} the rows of positive weight) and 1
+#' under `"none"`; no further \eqn{m / (m - k)} factor is applied.
+#' Algorithm: weighted least squares in closed form; the IK
 #' bandwidth is the closed-form sequence of steps above, nothing is
 #' iterated.
 #'
