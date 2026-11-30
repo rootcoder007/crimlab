@@ -2740,12 +2740,39 @@ bool enfal(Ctx &c, Val &out) {
 // --------------------------------------------------------------- mtord
 
 bool mtord(Ctx &c, Val &out) {
-  const Val &fo = c["file"];
-  const Val *fe = fo.t == Val::ARR && fo.a.size() == 1 ? &fo.a[0] : &fo;
-  std::string path = fe->t == Val::STR ? fe->s : "";
-  std::ifstream in(path, std::ios::binary);
-  if (fe->t != Val::STR || !in) return ckstop(c, "`file` must be the path of a file that exists");
-  std::string txt((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  // text: the file's contents (a string, its lines or its bytes), for a
+  // build with no file system (WebAssembly); exactly one of file and text
+  if (c.has("file") == c.has("text")) return ckstop(c, "give exactly one of `file` and `text`");
+  std::string txt;
+  if (c.has("text")) {
+    const char *bad = "`text` must be the file's text, its lines or its bytes";
+    const Val &tv = c["text"];
+    if (tv.t == Val::STR) {
+      txt = tv.s;
+    } else if (tv.t == Val::ARR && !tv.a.empty() && tv.a[0].t == Val::STR) {
+      for (std::size_t i = 0; i < tv.a.size(); ++i) {
+        if (tv.a[i].t != Val::STR) return ckstop(c, "%s", bad);
+        txt += tv.a[i].s;
+        if (i + 1 < tv.a.size()) txt += '\n';
+      }
+    } else if (tv.t == Val::ARR) {
+      for (const Val &e : tv.a) {
+        if (e.t != Val::NUM || !(e.n >= 0 && e.n <= 255) || e.n != static_cast<double>(static_cast<int>(e.n))) {
+          return ckstop(c, "%s", bad);
+        }
+        txt += static_cast<char>(static_cast<unsigned char>(static_cast<int>(e.n)));
+      }
+    } else {
+      return ckstop(c, "%s", bad);
+    }
+  } else {
+    const Val &fo = c["file"];
+    const Val *fe = fo.t == Val::ARR && fo.a.size() == 1 ? &fo.a[0] : &fo;
+    std::string path = fe->t == Val::STR ? fe->s : "";
+    std::ifstream in(path, std::ios::binary);
+    if (fe->t != Val::STR || !in) return ckstop(c, "`file` must be the path of a file that exists");
+    txt.assign((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  }
   clab_csv::Csv r;
   clab_csv::csv(txt.data(), txt.data() + txt.size(), r);
   if (r.code != 0) return ckstop(c, "`file` is not a CSV file this reader can read (line %ld)", r.line);

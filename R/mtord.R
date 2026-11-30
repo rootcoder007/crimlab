@@ -60,12 +60,21 @@
 #' a synthetic file of 12 rows in the same layout, for the examples; its
 #' numbers are invented.
 #'
-#' Errors: `file` not one readable path; a needed column missing (named);
+#' `text` reads the same file from its contents instead of a path, for
+#' a build with no file system (the WebAssembly build of the JavaScript
+#' binding): its text, its lines (joined by newlines) or its bytes (a raw
+#' vector; in JavaScript a `Uint8Array`). `mtord(text = readLines(f))`
+#' returns what `mtord(f)` does.
+#'
+#' Errors: neither or both of `file` and `text`; `file` not one readable
+#' path; `text` not text or bytes; a needed column missing (named);
 #' a value that is not a number, `N/A` or empty in a numeric column (its
 #' column and line).
 #'
 #' @param file The path of the CSV file.
 #' @param keep9999 `TRUE` to keep the rows of year 9999.
+#' @param text In place of `file`: the file's contents, as one string,
+#'   its lines (a character vector) or its bytes (a raw vector).
 #' @return A list of class `mtord`: `tab`, a data frame with a row per
 #'   section and year: `key` (LHRS and offset, `"10000+0.000"`), `lhrs`,
 #'   `offset`, `year`, `hwy`, `sfx`, `htype`, `desc`, `stn`, `region`,
@@ -88,8 +97,23 @@
 #'   tapply(x$vkt, m$tab$year, sum, na.rm = TRUE)
 #' }
 #' @export
-mtord <- function(file, keep9999 = FALSE) {
+mtord <- function(file, keep9999 = FALSE, text = NULL) {
   fn <- "mtord"
+  if (missing(file) == is.null(text)) {
+    .ckstop(fn, "give exactly one of `file` and `text`")
+  }
+  if (!is.null(text)) {
+    if (is.character(text) && length(text) && !anyNA(text)) {
+      text <- charToRaw(enc2utf8(paste(text, collapse = "\n")))
+    }
+    if (!is.raw(text)) {
+      .ckstop(fn, "`text` must be the file's text, its lines or its bytes")
+    }
+    # ponytail: through a temporary file, so text and file read alike
+    file <- tempfile(fileext = ".csv")
+    on.exit(unlink(file), add = TRUE)
+    writeBin(text, file)
+  }
   if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
     .ckstop(fn, "`file` must be the path of a file that exists")
   }
