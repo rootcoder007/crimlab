@@ -123,15 +123,19 @@ Halton draws (Bhat 2001): dimension \eqn{d} (the random coefficients in
 the order of \eqn{\vartheta}{vartheta}) uses the radical-inverse sequence in
 the
 \eqn{d}-th prime base, its first 10 elements discarded, unit \eqn{i}
-taking the elements \eqn{(i - 1)R + 1, \dots, iR} of what remains;
-\eqn{z = \Phi^{-1}(u)}. The draws are fixed for the whole fit.
+taking the elements \eqn{(i - 1)R + 1, \dots, iR}{(i - 1)R + 1, ..., iR} of
+what remains;
+\eqn{z = \Phi^{-1}(u)}{z = Phi^(-1)(u)}. The draws are fixed for the whole
+fit.
 The quasi-Newton minimiser of the C++ core (BFGS on the inverse
 Hessian with a backtracking line search; R and the command line run
 the same compiled fit, so they agree to rounding), until the largest
 score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
 \code{maxit} steps: the multinomial logit first (\code{llmnl}), then the mixed model
-from its estimate with every \eqn{\sigma = 0.1} (at \eqn{\sigma = 0}
-the score in \eqn{\sigma} vanishes by symmetry). Cost \eqn{O(nRJp)} per
+from its estimate with every \eqn{\sigma = 0.1}{sigma = 0.1} (at \eqn{\sigma
+= 0}{sigma = 0}
+the score in \eqn{\sigma}{sigma} vanishes by symmetry). Cost \eqn{O(nRJp)}
+per
 evaluation. \code{conv} is \code{FALSE} when the steps of the mixed fit ran out;
 \code{iter} counts them.
 }

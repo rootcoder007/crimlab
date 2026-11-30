@@ -92,7 +92,8 @@ every
 unit has \eqn{K - 1 > \mu_i}{K - 1 > mu_i} and its last term below
 \eqn{e^{-40}} of
 its largest; the terms then decrease with ratios below \eqn{r =
-(\mu_i/K)^{\nu_i}}, so the omitted tail is below \eqn{e^{-40}/(1 - r)}
+(\mu_i/K)^{\nu_i}}{r = (mu_i/K)^(nu_i)}, so the omitted tail is below
+\eqn{e^{-40}/(1 - r)}
 of the largest term. More than 131072 terms is refused.
 The quasi-Newton minimiser of the C++ core (BFGS on the inverse
 Hessian with a backtracking line search; R and the command line run
@@ -100,7 +101,8 @@ the same compiled fit, so they agree to rounding), until the largest
 score element is below \eqn{10^{-8}(1 + |\ell|)}{1e-8 (1 + |l|)} or
 \code{maxit} steps, from \eqn{\beta = (\log\bar y -
 \overline{\log E}, 0, \dots)}{b = (log mean(y) - mean(log E), 0,
-...)}, \eqn{\gamma = 0} (the Poisson). \code{conv} is \code{FALSE} when the steps
+...)}, \eqn{\gamma = 0}{gamma = 0} (the Poisson). \code{conv} is \code{FALSE} when the
+steps
 ran out; \code{iter} counts the steps.
 }
 

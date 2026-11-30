@@ -16,7 +16,7 @@ shpsim(
 }
 \arguments{
 \item{n, err, angle}{The design factors (theirs: 3, 4, 6, 10, 20; 0 and
-5\\%; 90, 180 and 360 degrees).}
+5\%; 90, 180 and 360 degrees).}
 
 \item{nrep}{Replications per cell (theirs: 100).}
 

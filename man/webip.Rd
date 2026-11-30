@@ -73,9 +73,9 @@ inertia and the error (Greenacre and Groenen 2016, section 4).
 their section 5 (arc cos distances of the proportions, equal masses)
 \code{webip()} gives the printed weights (1.61, 2.10, 2.23, 1.52, 1.47,
 1.31, 0.90, 5.37) and the printed congruence 0.989, but the inertia
-shares 58.6\\% and 29.6\\%, not the printed 54.2\\% and 37.1\\%. The printed
+shares 58.6\% and 29.6\%, not the printed 54.2\% and 37.1\%. The printed
 shares are those of the SVD with \eqn{D_w = \mathrm{diag}(w)}{Dw =
-diag(w)} (54.23\\% and 37.06\\% with the estimated weights): the paper's
+diag(w)} (54.23\% and 37.06\% with the estimated weights): the paper's
 biplot puts the weights themselves, not their squares, on the
 diagonal of \eqn{D_w}{Dw}, which does not reproduce the fitted
 distances of its eq. 2. Masses (equal) and centring (columns, by the

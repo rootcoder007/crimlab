@@ -42,7 +42,8 @@ columns), no missing values.}
 
 \item{newx}{\code{NULL}, or rows to forecast.}
 
-\item{object, x}{A \code{svmkr} object (for the methods).}
+\item{object}{A \code{svmkr} object (for \code{predict()}; \code{x} of \code{print()} and
+\code{plot()} is one too).}
 
 \item{type}{For \code{predict()}: \code{"class"} or \code{"dec"} (the decision values,
 one column per pair).}

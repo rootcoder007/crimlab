@@ -17,7 +17,7 @@ ldafit(x, y, type = c("lda", "qda"), prior = NULL, newx = NULL)
 }
 \arguments{
 \item{x}{The predictors: a numeric matrix (or a data frame of numeric
-columns), no missing values.}
+columns), no missing values. For the methods, a \code{ldafit} object.}
 
 \item{y}{The class of each row: a factor (its levels in their order),
 or text, logical or numeric values (sorted).}
@@ -30,7 +30,7 @@ class (by name when named), positive and summing to 1.}
 \item{newx}{\code{NULL}, or rows to forecast: a matrix with the columns of
 \code{x}.}
 
-\item{object, x}{A \code{ldafit} object (for the methods).}
+\item{object}{A \code{ldafit} object (for \code{predict()}).}
 
 \item{...}{Not used.}
 

@@ -29,7 +29,7 @@ dnnfit(
 \arguments{
 \item{x}{The predictors: a numeric matrix (or data frame of numeric
 columns), no missing values. Standardise them first: the network is
-not scale-invariant.}
+not scale-invariant. For the methods, a \code{dnnfit} object.}
 
 \item{y}{The outcome: numbers (\code{"gaussian"}), two classes
 (\code{"binomial"}) or classes (\code{"multinom"}).}
@@ -57,7 +57,7 @@ of \code{\link[stats:optim]{stats::optim()}} (the core's copy of it).}
 
 \item{newx}{\code{NULL}, or rows to forecast.}
 
-\item{object, x}{A \code{dnnfit} object (for the methods).}
+\item{object}{A \code{dnnfit} object (for \code{predict()}).}
 
 \item{...}{Not used.}
 
