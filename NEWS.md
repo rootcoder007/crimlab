@@ -644,6 +644,11 @@
   `trfgr()` (traffic growth and forecasts), `crtrt()` (critical crash
   rate), `ebsafe()` (empirical Bayes expected crashes and before-after
   index), `enfal()` (enforcement hours by risk or exposure).
+* `erlcyc()`, `erlinf()`, `erlrel()`, `erlisa()`: staffing for cyclic
+  demand by SIPP, lagged SIPP, SPHA, MOL and iterative staffing,
+  evaluated exactly on the Mt/M/st(+M) queue with rates varying within
+  periods; the six figures and tables 2-9 of Green, Kolesar and Soares
+  (2001).
 * Forensic statistics: `bbxbay()` (Bayesian population rates of a
   black-box study with examiner effects), `cjpost()` (conjugate
   posterior of a proportion or a rate), `cmcnt()` (congruent matching

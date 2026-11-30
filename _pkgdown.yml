@@ -1051,6 +1051,10 @@ reference:
     contents:
       - erlq
       - erlcmp
+      - erlcyc
+      - erlinf
+      - erlrel
+      - erlisa
       - erlstf
       - srfac
       - ptstaf
