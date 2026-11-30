@@ -260,3 +260,28 @@ def adbm1(x: Any, y: Any, w: Any = None, ntree: Any = 100, depth: Any = 1, minno
     doi:10.1006/jcss.1997.1504; Berk (2016), sec. 6.2.
     """
     return jcall("adbm1", x=x, y=y, w=w, ntree=ntree, depth=depth, minnode=minnode, newx=newx)
+
+
+def rfijv(x: Any, y: Any, newx: Any, ntree: Any = 500, mtry: Any = None, minnode: Any = 5, frac: Any = 1,
+          repl: Any = True, hon: Any = False, imb: Any = 0, seed: Any = 1) -> Any:
+    r"""Infinitesimal-jackknife variance of a regression forest's predictions, the kernel of R's
+    ``rfor(ijv = TRUE)``.
+
+    Returns ``pred``, ``var``, ``se``, ``trees`` (newx rows by trees) and
+    ``inbag`` (the in-bag counts, rows within trees).
+
+    Notes
+    -----
+    :math:`C_i = B^{-1} \sum_b (N_{bi} - \bar N_i)(t_b - \bar t)`; with
+    replacement :math:`V = \sum_i C_i^2 - n B^{-2} \sum_b (t_b - \bar t)^2`
+    (Wager, Hastie and Efron 2014, eq. 7); without,
+    :math:`V = \frac{n-1}{n} (\frac{n}{n-s})^2 \sum_i C_i^2` (Wager and
+    Athey 2018, eq. 8).
+
+    References
+    ----------
+    Wager, Hastie and Efron (2014), J. Mach. Learn. Res. 15, 1625-1651;
+    Berk (2016), sec. 5.12.
+    """
+    return jcall("rfijv", x=x, y=y, newx=newx, ntree=ntree, mtry=mtry, minnode=minnode, frac=frac,
+                 repl=repl, hon=hon, imb=imb, seed=seed)
