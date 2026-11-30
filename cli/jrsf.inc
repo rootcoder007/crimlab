@@ -1096,6 +1096,276 @@ bool gpdfit(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- zicnt (R/zicnt.R)
+
+// Covariates of argument nm as .esxm() / .zixm() read them: n rows,
+// column-major into m with an intercept column first; p counts it; the
+// column names of a data frame into cn (empty otherwise).
+inline bool xmof(Ctx &c, const char *nm, std::size_t n, std::vector<double> &m, int &p,
+                 std::vector<std::string> &cn) {
+  m.assign(n, 1.0);
+  cn.clear();
+  p = 1;
+  if (!c.has(nm) || c[nm].t == Val::NUL) return true;
+  const Val &o = c[nm];
+  char msg[96];
+  std::snprintf(msg, sizeof msg, "`%s` must be numeric columns of finite values, one row per unit", nm);
+  auto num1 = [&m](const Val &e) {
+    if (e.t != Val::NUM || !std::isfinite(e.n)) return false;
+    m.push_back(e.n);
+    return true;
+  };
+  if (o.t == Val::OBJ) {
+    for (std::size_t j = 0; j < o.a.size(); ++j) {
+      const Val &cl = o.a[j];
+      if (vlen(cl) != n) return ckstop(c, "%s", msg);
+      for (std::size_t i = 0; i < n; ++i) {
+        if (!num1(cl.t == Val::ARR ? cl.a[i] : cl)) return ckstop(c, "%s", msg);
+      }
+      cn.push_back(o.k[j]);
+    }
+    p += sat<int>(o.a.size());
+    return true;
+  }
+  if (o.t == Val::ARR && !o.a.empty() && o.a[0].t == Val::ARR) {
+    int dim[2] = {-1, -1};
+    if (!shape(o, 2, dim, 0) || sat<std::size_t>(dim[0]) != n) return ckstop(c, "%s", msg);
+    std::vector<double> x(n * sat<std::size_t>(dim[1]), 0.0);
+    bool bad = false;
+    fill(o, 2, dim, 0, 0, 1, x, bad, true);
+    for (double v : x) {
+      if (!std::isfinite(v)) return ckstop(c, "%s", msg);
+    }
+    m.insert(m.end(), x.begin(), x.end());
+    p += dim[1];
+    return true;
+  }
+  if (vlen(o) != n) return ckstop(c, "%s", msg);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (!num1(o.t == Val::ARR ? o.a[i] : o)) return ckstop(c, "%s", msg);
+  }
+  p = 2;
+  return true;
+}
+
+// Term names as .zinm() gives them.
+inline std::vector<std::string> zinm(const std::vector<std::string> &cn, int p, const char *pre) {
+  std::vector<std::string> r{"(Intercept)"};
+  bool ok = static_cast<int>(cn.size()) == p - 1;
+  for (const std::string &s : cn) ok = ok && !s.empty();
+  for (int j = 1; j < p; ++j) r.push_back(ok ? cn[static_cast<std::size_t>(j - 1)] : pre + std::to_string(j));
+  return r;
+}
+
+// Count-part pieces at one unit (.zicp()); th <= 0 means Poisson.
+struct Zcp {
+  double lf, lf0, d, d0, dt, dt0, mu;
+};
+inline Zcp zicp(double y, double eta, double th) {
+  Zcp r;
+  r.mu = std::exp(eta);
+  const double mu = r.mu;
+  if (th <= 0) {
+    r.lf = y * eta - mu - std::lgamma(y + 1);
+    r.lf0 = -mu;
+    r.d = y - mu;
+    r.d0 = -mu;
+    r.dt = r.dt0 = 0;
+    return r;
+  }
+  const double lr = std::log(th / (th + mu));
+  r.lf = std::lgamma(y + th) - std::lgamma(th) - std::lgamma(y + 1) + th * lr + y * (eta - std::log(th + mu));
+  r.lf0 = th * lr;
+  r.d = th * (y - mu) / (th + mu);
+  r.d0 = -th * mu / (th + mu);
+  r.dt = th * (kutil::digam(y + th) - kutil::digam(th) + lr + (mu - y) / (th + mu));
+  r.dt0 = th * (lr + mu / (th + mu));
+  return r;
+}
+
+// log(1 + exp(t)) as R's log1pexp() computes it.
+inline double l1pe(double t) {
+  if (t <= 18) return std::log1p(std::exp(t));
+  if (t > 33.3) return t;
+  return t + std::exp(-t);
+}
+
+struct Zid {
+  const std::vector<double> *y, *x, *z, *off;
+  int px, pz;
+  bool nb, hu;
+};
+
+// The negative log-likelihood of zicnt and its score into g (.zill()).
+inline double zinll(const double *t, double *g, void *vp) {
+  const Zid &d = *static_cast<const Zid *>(vp);
+  const std::vector<double> &y = *d.y, &x = *d.x, &z = *d.z;
+  const std::size_t n = y.size(), px = sat<std::size_t>(d.px), pz = sat<std::size_t>(d.pz);
+  const std::size_t q = px + pz + (d.nb ? 1 : 0);
+  const double th = d.nb ? std::exp(t[q - 1]) : 0;
+  for (std::size_t j = 0; j < q; ++j) g[j] = 0;
+  double l = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    double eta = (*d.off)[i], ze = 0;
+    for (std::size_t j = 0; j < px; ++j) eta += x[j * n + i] * t[j];
+    for (std::size_t j = 0; j < pz; ++j) ze += z[j * n + i] * t[px + j];
+    const Zcp cp = zicp(y[i], eta, th);
+    const double pi = 1 / (1 + std::exp(-ze)), lq = -l1pe(ze), f0 = std::exp(cp.lf0);
+    const bool p = y[i] > 0;
+    double li, dz, de, dt;
+    if (!d.hu) {
+      const double p0 = pi + (1 - pi) * f0;
+      li = p ? lq + cp.lf : std::log(p0);
+      dz = p ? -pi : pi * (1 - pi) * (1 - f0) / p0;
+      de = p ? cp.d : (1 - pi) * f0 * cp.d0 / p0;
+      dt = p ? cp.dt : (1 - pi) * f0 * cp.dt0 / p0;
+    } else {
+      const double r = 1 / std::expm1(-cp.lf0);
+      li = p ? -l1pe(-ze) + cp.lf - std::log(-std::expm1(cp.lf0)) : lq;
+      dz = (p ? 1 : 0) - pi;
+      de = p ? cp.d + r * cp.d0 : 0;
+      dt = p ? cp.dt + r * cp.dt0 : 0;
+    }
+    l += li;
+    for (std::size_t j = 0; j < px; ++j) g[j] -= x[j * n + i] * de;
+    for (std::size_t j = 0; j < pz; ++j) g[px + j] -= z[j * n + i] * dz;
+    if (d.nb) g[q - 1] -= dt;
+  }
+  bool ok = std::isfinite(l);
+  for (std::size_t j = 0; j < q; ++j) ok = ok && std::isfinite(g[j]);
+  return ok ? -l : HUGE_VAL;
+}
+
+// A Wald table of the first k of est with covariance v (q x q).
+inline Val wtab(const std::vector<double> &est, const std::vector<double> &v, std::size_t k, std::size_t q, double zq,
+                std::vector<double> *sep = nullptr) {
+  std::vector<double> e(k), se(k), zs(k), p(k), lo(k), hi(k);
+  for (std::size_t j = 0; j < k; ++j) {
+    e[j] = est[j];
+    se[j] = std::sqrt(v[j * q + j]);
+    zs[j] = e[j] / se[j];
+    p[j] = 2 * clab_pnorm(-std::fabs(zs[j]));
+    lo[j] = e[j] - zq * se[j];
+    hi[j] = e[j] + zq * se[j];
+  }
+  if (sep) *sep = se;
+  Val t;
+  put(t, "est", col(e));
+  put(t, "se", col(se));
+  put(t, "z", col(zs));
+  put(t, "p", col(p));
+  put(t, "lo", col(lo));
+  put(t, "hi", col(hi));
+  return t;
+}
+
+// A q x q covariance as rows.
+inline Val rows(const std::vector<double> &v, std::size_t q) {
+  Val cv = varr();
+  for (std::size_t i = 0; i < q; ++i) {
+    cv.a.push_back(col(std::vector<double>(v.begin() + static_cast<long>(i * q), v.begin() + static_cast<long>((i + 1) * q))));
+  }
+  return cv;
+}
+
+bool zicnt(Ctx &c, Val &out) {
+  int di = 0, ty = 0;
+  CK(ckarg(c, "dist", {"poisson", "negbin"}, di));
+  CK(ckarg(c, "type", {"zi", "hurdle"}, ty));
+  std::vector<double> y;
+  CK(vr::esvec(c, "y", 0, y));
+  bool z0 = false, z1 = false;
+  for (double v : y) {
+    if (v < 0 || v != std::floor(v)) return ckstop(c, "`y` must be whole numbers from 0");
+  }
+  for (double v : y) (v == 0 ? z0 : z1) = true;
+  if (!z0 || !z1) return ckstop(c, "`y` needs zeros and positive counts");
+  const std::size_t n = y.size();
+  std::vector<double> xm, zm, off(n, 0.0);
+  std::vector<std::string> xn, zn;
+  int px = 1, pz = 1;
+  CK(xmof(c, "x", n, xm, px, xn));
+  CK(xmof(c, "z", n, zm, pz, zn));
+  if (c.has("expo") && c["expo"].t != Val::NUL) {
+    std::vector<double> e;
+    CK(vr::esvec(c, "expo", n, e));
+    for (double v : e) {
+      if (v <= 0) return ckstop(c, "`expo` must be positive numbers");
+    }
+    for (std::size_t i = 0; i < n; ++i) off[i] = std::log(e[i]);
+  }
+  double lv = 0.95;
+  CK(vr::eslev(c, lv));
+  const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 500;
+  if (!(mx >= 1 && mx == std::floor(mx) && mx <= INT_MAX)) return ckstop(c, "`maxit` must be one whole number from 1");
+  const bool nb = di == 1;
+  const std::size_t q = sat<std::size_t>(px + pz) + (nb ? 1 : 0);
+  std::vector<double> t(q, 0.0), work(q * q + 5 * q), v(q * q), w3(3 * q);
+  double my = 0, mo = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    my += y[i];
+    mo += off[i];
+  }
+  t[0] = std::log(my / static_cast<double>(n)) - mo / static_cast<double>(n);
+  Zid d{&y, &xm, &zm, &off, px, pz, nb, ty == 1};
+  double fv = 0;
+  int it = 0;
+  const int rc = qn::min(sat<int>(q), t.data(), zinll, &d, sat<int>(mx), 1e-8, &fv, &it, work.data(),
+                         static_cast<double>(n * q));
+  if (rc < 0 || qn::hcov(sat<int>(q), t.data(), zinll, &d, v.data(), w3.data()) != 0) {
+    return ckstop(c, "the information matrix is not positive definite at the fit");
+  }
+  const double zq = clab_qnorm(1 - (1 - lv) / 2);
+  const std::size_t k = sat<std::size_t>(px + pz);
+  std::vector<double> se;
+  Val cf;
+  std::vector<std::string> part(sat<std::size_t>(px), "count"), term = zinm(xn, px, "x"), tz = zinm(zn, pz, "z");
+  part.resize(k, "zero");
+  term.insert(term.end(), tz.begin(), tz.end());
+  put(cf, "part", vstrs(part));
+  put(cf, "term", vstrs(term));
+  const Val wt = wtab(t, v, k, q, zq, &se);
+  for (std::size_t j = 0; j < wt.k.size(); ++j) put(cf, wt.k[j].c_str(), wt.a[j]);
+  const double th = nb ? std::exp(t[q - 1]) : nan(), st = nb ? std::sqrt(v[q * q - 1]) : nan();
+  std::vector<double> p0(n), mu(n);
+  double ez = 0, oz = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    double eta = off[i], ze = 0;
+    for (std::size_t j = 0; j < sat<std::size_t>(px); ++j) eta += xm[j * n + i] * t[j];
+    for (std::size_t j = 0; j < sat<std::size_t>(pz); ++j) ze += zm[j * n + i] * t[sat<std::size_t>(px) + j];
+    const Zcp cp = zicp(y[i], eta, nb ? th : 0);
+    const double pi = 1 / (1 + std::exp(-ze)), f0 = std::exp(cp.lf0);
+    p0[i] = ty == 0 ? pi + (1 - pi) * f0 : 1 - pi;
+    mu[i] = ty == 0 ? (1 - pi) * cp.mu : pi * cp.mu / -std::expm1(cp.lf0);
+    ez += p0[i];
+    oz += y[i] == 0 ? 1 : 0;
+  }
+  const double ll = -fv;
+  Val zs;
+  put(zs, "obs", vnum(oz));
+  put(zs, "exp", vnum(ez));
+  put(out, "coef", cf);
+  put(out, "theta", nb ? vnum(th) : Val());
+  put(out, "setheta", nb ? vnum(th * st) : Val());
+  put(out, "thlo", nb ? vnum(std::exp(t[q - 1] - zq * st)) : Val());
+  put(out, "thhi", nb ? vnum(std::exp(t[q - 1] + zq * st)) : Val());
+  put(out, "alpha", nb ? vnum(1 / th) : Val());
+  put(out, "cov", rows(v, q));
+  put(out, "loglik", vnum(ll));
+  put(out, "aic", vnum(-2 * ll + 2 * static_cast<double>(q)));
+  put(out, "npar", vnum(static_cast<double>(q)));
+  put(out, "p0", col(p0));
+  put(out, "mu", col(mu));
+  put(out, "zeros", zs);
+  put(out, "n", vnum(static_cast<double>(n)));
+  put(out, "dist", vstr(nb ? "negbin" : "poisson"));
+  put(out, "type", vstr(ty == 0 ? "zi" : "hurdle"));
+  put(out, "conv", vbool(rc == 1));
+  put(out, "iter", vnum(it));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

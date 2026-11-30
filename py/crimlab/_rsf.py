@@ -163,3 +163,25 @@ def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     The arguments and result are those of R's ``gpdfit()``.
     """
     return jcall("gpdfit", x=x, u=u, type=type, rp=rp, level=level)
+
+
+def zicnt(y: Any, x: Any = None, z: Any = None, expo: Any = None, dist: Any = None, type: Any = None,  # noqa: A002
+          level: Any = 0.95, maxit: Any = 500) -> Any:
+    r"""Zero-inflated and hurdle Poisson / negative binomial regression.
+
+    Notes
+    -----
+    Count part :math:`\log\mu_i = \log E_i + x_i^\top\beta`, Poisson or NB2
+    :math:`f(y;\mu)` (variance :math:`\mu + \mu^2/\theta`); zero part
+    :math:`\pi_i = \mathrm{logit}^{-1}(z_i^\top\gamma)`. Zero-inflated
+    (Lambert 1992): :math:`P(0) = \pi + (1-\pi) f(0)`,
+    :math:`P(y) = (1-\pi) f(y)`; hurdle (Mullahy 1986):
+    :math:`P(0) = 1-\pi`, :math:`P(y) = \pi f(y)/(1 - f(0))`. Maximum
+    likelihood by BFGS with the analytic score; covariance the inverse of a
+    central-difference Hessian of the score; Wald intervals. Lord, Qin and
+    Geedipally (2021), *Highway Safety Analytics and Modeling*, ISBN
+    978-0-12-816818-9, sections 3.5.2, 3.7.1, 3.11 (which caution against
+    zero states for crash data). The arguments and result are those of R's
+    ``zicnt()``.
+    """
+    return jcall("zicnt", y=y, x=x, z=z, expo=expo, dist=dist, type=type, level=level, maxit=maxit)
