@@ -1007,4 +1007,150 @@ bool erlmap(Ctx &c, Val &out) {
   return true;
 }
 
+// The best split over all segments (.edbest): {tau, Q}, tau NaN if none.
+inline void edbest(const std::vector<double> &d, std::size_t T, const std::vector<std::size_t> &pm,
+                   const std::vector<std::size_t> &sg, std::size_t ms, double &bt, double &bq) {
+  // cs(i, j) = sum over rows r < i of d[pm r, pm j] (0-based rows, i = 0..T)
+  std::vector<double> cs((T + 1) * T, 0.0);
+  for (std::size_t j = 0; j < T; ++j) {
+    double s = 0;
+    for (std::size_t i = 0; i < T; ++i) {
+      s += d[pm[i] + pm[j] * T];
+      cs[(i + 1) + j * (T + 1)] = s;
+    }
+  }
+  auto C = [&](std::size_t i, std::size_t j) { return cs[i + (j - 1) * (T + 1)]; };  // 1-based column j
+  bt = NAN;
+  bq = -HUGE_VAL;
+  for (std::size_t g = 0; g + 1 < sg.size(); g += 2) {
+    const std::size_t a = sg[g], b = sg[g + 1];
+    if (b - a + 1 < 2 * ms) continue;
+    double wx = 0;
+    for (std::size_t tau = a; tau <= b - ms; ++tau) {
+      if (tau > a) wx += C(tau - 1, tau) - C(a - 1, tau);
+      const double n = static_cast<double>(tau - a + 1);
+      if (n < static_cast<double>(ms)) continue;
+      double bxy = 0, wy = 0;
+      for (std::size_t kp = tau + 1; kp <= b; ++kp) {
+        bxy += C(tau, kp) - C(a - 1, kp);
+        wy += C(kp - 1, kp) - C(tau, kp);
+        const double m = static_cast<double>(kp - tau);
+        if (m < static_cast<double>(ms)) continue;
+        const double q = n * m / (n + m) * (2 * bxy / (n * m) - wx / (n * (n - 1) / 2) - wy / (m * (m - 1) / 2));
+        if (q > bq) {
+          bq = q;
+          bt = static_cast<double>(tau);
+        }
+      }
+    }
+  }
+}
+
+bool ediv(Ctx &c, Val &out) {
+  const Val &o = c["x"];
+  std::vector<double> z;
+  int nr = 0, nc = 1;
+  const bool ism = o.t == Val::ARR && !o.a.empty() && o.a[0].t == Val::ARR;
+  if (ism) {
+    if (!nmat(c, o, "x", nr, nc, z)) return false;
+  } else {
+    Nv v;
+    CK(vec(c, "x", v, -HUGE_VAL));
+    z = v.v;
+    nr = static_cast<int>(z.size());
+  }
+  const std::size_t T = static_cast<std::size_t>(nr), P = static_cast<std::size_t>(nc);
+  double sig, nperm, ms, alpha;
+  CK(one(c, "sig", 0.05, false, sig, -HUGE_VAL, true));
+  if (sig > 1) return ckstop(c, "`sig` must be at most 1");
+  CK(one(c, "nperm", 199, false, nperm, 1, false, true));
+  CK(one(c, "minseg", 30, false, ms, 2, false, true));
+  CK(one(c, "alpha", 1, false, alpha, -HUGE_VAL, true));
+  if (alpha > 2) return ckstop(c, "`alpha` must be at most 2");
+  if (static_cast<double>(T) < 2 * ms) {
+    return ckstop(c, "`x` must have at least 2 * `minseg` = %d rows", static_cast<int>(2 * ms));
+  }
+  unsigned int seed;
+  CK(ax::xseed(c, seed));
+  std::vector<double> d(T * T, 0.0);
+  for (std::size_t i = 0; i < T; ++i) {
+    for (std::size_t j = 0; j < T; ++j) {
+      double s = 0;
+      for (std::size_t k = 0; k < P; ++k) {
+        const double e = z[i + k * T] - z[j + k * T];
+        s += e * e;
+      }
+      d[i + j * T] = std::pow(std::sqrt(s), alpha);
+    }
+  }
+  std::vector<std::size_t> sg{1, T}, id(T);
+  for (std::size_t i = 0; i < T; ++i) id[i] = i;
+  std::vector<double> fc, fq, fp;
+  const std::size_t R = static_cast<std::size_t>(nperm), M = static_cast<std::size_t>(ms);
+  for (std::size_t tst = 0;; ++tst) {
+    double bt, bq;
+    edbest(d, T, id, sg, M, bt, bq);
+    if (std::isnan(bt)) {
+      fc.push_back(NAN);
+      fq.push_back(NAN);
+      fp.push_back(NAN);
+      break;
+    }
+    const double sd = std::fmod(static_cast<double>(seed) + static_cast<double>(tst), 2147483647.0);
+    std::vector<double> u(R * T);
+    clab_unif(sd, sat<int>(R * T), u.data());
+    double ge = 0;
+    for (std::size_t r = 0; r < R; ++r) {
+      std::vector<std::size_t> pm(T);
+      for (std::size_t g = 0; g + 1 < sg.size(); g += 2) {
+        std::vector<std::size_t> ix;
+        for (std::size_t i = sg[g] - 1; i < sg[g + 1]; ++i) ix.push_back(i);
+        std::vector<std::size_t> o2 = ix;
+        std::stable_sort(o2.begin(), o2.end(), [&](std::size_t x, std::size_t y) { return u[r * T + x] < u[r * T + y]; });
+        for (std::size_t q = 0; q < ix.size(); ++q) pm[ix[q]] = o2[q];
+      }
+      double pt, pq;
+      edbest(d, T, pm, sg, M, pt, pq);
+      ge += pq >= bq;
+    }
+    const double p = (1 + ge) / (nperm + 1);
+    fc.push_back(bt);
+    fq.push_back(bq);
+    fp.push_back(p);
+    if (p > sig) break;
+    const std::size_t t0 = static_cast<std::size_t>(bt);
+    sg.push_back(t0);
+    sg.push_back(t0 + 1);
+    std::sort(sg.begin(), sg.end());
+  }
+  std::vector<double> cp;
+  for (std::size_t i = 0; i < fc.size(); ++i) {
+    if (!std::isnan(fp[i]) && fp[i] <= sig) cp.push_back(fc[i]);
+  }
+  std::sort(cp.begin(), cp.end());
+  std::vector<double> st{1}, en, nn;
+  for (double e : cp) st.push_back(e + 1);
+  en = cp;
+  en.push_back(static_cast<double>(T));
+  for (std::size_t i = 0; i < st.size(); ++i) nn.push_back(en[i] - st[i] + 1);
+  Frame fs, ff;
+  fs.num("start", st);
+  fs.num("end", en);
+  fs.num("n", nn);
+  ff.num("cpt", fc);
+  ff.num("q", fq);
+  ff.num("p", fp);
+  out = vobj();
+  put(out, "cpts", vnums(cp));
+  put(out, "seg", fs.o);
+  put(out, "found", ff.o);
+  put(out, "x", ism ? vmat(z, nr, nc) : vnums(z));
+  put(out, "seed", vnum(seed));
+  put(out, "sig", vnum(sig));
+  put(out, "nperm", vnum(nperm));
+  put(out, "minseg", vnum(ms));
+  put(out, "alpha", vnum(alpha));
+  return true;
+}
+
 }  // namespace w6a

@@ -76,3 +76,9 @@ ok("erltr", lam = c(1, 3), mu = 1, c = c(2, 3), days = 1, nmax = 40, tgt = 0.3)
 bad("erltr", lam = 1, mu = 0, c = 1)
 ok("erlmap", lbar = 6, ra = c(0, 0.6), mu = 1, tgt = 0.2, np = 6, plen = 2)
 bad("erlmap", lbar = 10, ra = 1.5, mu = 1, tgt = 0.2)
+
+# ediv()
+ok("ediv", x = c(0.1, -0.3, 0.2, 0.4, -0.1, 0, 0.3, -0.2, 3.1, 2.8, 3.3, 2.9, 3, 3.2, 2.7, 3.1),
+   nperm = 19, minseg = 4, seed = 5)
+ok("ediv", x = rep(1:4, 20), nperm = 39, minseg = 20, seed = 2)
+bad("ediv", x = c(1, 2, 3), minseg = 2)
