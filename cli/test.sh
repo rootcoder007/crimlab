@@ -91,6 +91,9 @@ t=$(awk 'BEGIN { printf "\"" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\r
   printf "%s%s", (NR > 1 ? "\\n" : ""), $0 } END { printf "\\n\"" }' vp/mtosamp.csv)
 eq "mtord text" "$(printf '{"text":%s}' "$t" | "$cf" mtord -j -f -)" "$("$cf" mtord -j --file vp/mtosamp.csv)"
 cd "$od" || exit 2
+# cartr: a row with a missing y is dropped, and the result says so
+eq "cartr missing y" "$(printf '%s' '{"x":[[1],[2],[3],[4],[5],[6],[7],[8]],"y":[1,1,2,2,3,3,4,null],"sur":1,"minsplit":2,"minbkt":1,"maxdepth":1}' |
+  "$c" cartr -j -f - | grep -o '"warnings":\[[^]]*\]')" '"warnings":["cartr: 1 row(s) with a missing `y` dropped"]'
 # the shortest digits that read back the same, on every system
 eq "format" "$("$c" lrpost -j --lr 2 --prior 0.5)" '0.6666666666666666'
 eq "format, exponent" "$("$c" dbsrch -j --mp 1e-20 --n 1)" '{"np":1e-20,"any":1e-20,"pair":0}'
