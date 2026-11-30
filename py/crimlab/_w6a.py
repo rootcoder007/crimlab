@@ -150,3 +150,23 @@ def qmle(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
     :math:`\rho_l=n_c\hat\rho/(n_aF_{2n_c,2n_a}(1-\alpha/2))`.
     """
     return jcall("qmle", na=na, nc=nc, t=t, tb=tb, level=level)
+
+
+def crstn(y: Any, a: float = 0.1, b: Any = None, type: str = "croston", h: int = 1) -> Any:
+    r"""Intermittent-demand forecasts: Croston, SBA and TSB.
+
+    The arguments and the result are those of R's ``crstn()``: ``y`` the
+    counts, ``a`` and ``b`` the smoothing constants (``b`` defaults to
+    ``a``), ``type`` ``"croston"``, ``"sba"`` or ``"tsb"``, ``h`` the
+    periods ahead. The result has ``fc``, ``fit``, ``z``, ``p`` or ``d``,
+    ``mse``.
+
+    Notes
+    -----
+    At a positive count after :math:`q` periods,
+    :math:`z\leftarrow z+\alpha(y_t-z)`, :math:`p\leftarrow p+\alpha(q-p)`;
+    forecast :math:`z/p` (Croston 1972), :math:`(1-\alpha/2)z/p` (SBA,
+    Syntetos-Boylan 2005); TSB: :math:`d\leftarrow d+\beta(1[y_t>0]-d)`
+    every period, forecast :math:`dz` (Teunter-Syntetos-Babai 2011).
+    """
+    return jcall("crstn", y=y, a=a, b=b, type=type, h=h)
