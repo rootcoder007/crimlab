@@ -2246,6 +2246,7 @@ const Ent ents[] = {
     {"ttcpet", "gap? vf? vl? dt? thr? tout? tin?", rs::ttcpet},
     {"gpdfit", "x u? type? rp? level?", rs::gpdfit},
     {"zicnt", "y x? z? expo? dist? type? level? maxit?", rs::zicnt},
+    {"cmpreg", "y x? z? expo? level? maxit?", rs::cmpreg},
     {"grprr", "x n? grp? ref? type? per? level?", grprr},
     {"dastd", "x n strat grp? std ref? per? level?", dastd},
     {"sirex", "x n strat grp rates? level?", sirex},

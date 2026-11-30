@@ -1366,6 +1366,159 @@ bool zicnt(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- cmpreg (R/cmpreg.R)
+
+// log Z and E[Y], E[T(Y)], Var(Y) of every unit (.cmz()); false beyond
+// 131072 terms.
+inline bool cmz(const std::vector<double> &eta, const std::vector<double> &nu, std::vector<double> &lz,
+                std::vector<double> &e1, std::vector<double> &et, std::vector<double> &vr) {
+  const std::size_t n = eta.size();
+  std::size_t kk = 64;
+  std::vector<double> lg, am(n);
+  for (;;) {
+    lg.resize(kk);
+    for (std::size_t k = 0; k < kk; ++k) lg[k] = std::lgamma(static_cast<double>(k) + 1);
+    bool ok = true;
+    for (std::size_t i = 0; i < n && ok; ++i) {
+      double m = -HUGE_VAL;
+      for (std::size_t k = 0; k < kk; ++k) m = std::max(m, nu[i] * (static_cast<double>(k) * eta[i] - lg[k]));
+      am[i] = m;
+      const double last = nu[i] * (static_cast<double>(kk - 1) * eta[i] - lg[kk - 1]);
+      ok = static_cast<double>(kk - 1) > std::exp(eta[i]) && last < m - 40;
+    }
+    if (ok) break;
+    kk *= 2;
+    if (kk > 131072) return false;
+  }
+  lz.assign(n, 0);
+  e1.assign(n, 0);
+  et.assign(n, 0);
+  vr.assign(n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    double s = 0, s1 = 0, s2 = 0, sg = 0;
+    for (std::size_t k = 0; k < kk; ++k) {
+      const double w = std::exp(nu[i] * (static_cast<double>(k) * eta[i] - lg[k]) - am[i]), kd = static_cast<double>(k);
+      s += w;
+      s1 += w * kd;
+      s2 += w * kd * kd;
+      sg += w * lg[k];
+    }
+    lz[i] = am[i] + std::log(s);
+    e1[i] = s1 / s;
+    et[i] = eta[i] * e1[i] - sg / s;
+    vr[i] = s2 / s - e1[i] * e1[i];
+  }
+  return true;
+}
+
+// Linear predictors eta (with offset) and nu at t.
+inline void cmlin(const Zid &d, const double *t, std::vector<double> &eta, std::vector<double> &nu) {
+  const std::size_t n = d.y->size(), px = sat<std::size_t>(d.px), pz = sat<std::size_t>(d.pz);
+  eta.assign(n, 0);
+  nu.assign(n, 0);
+  for (std::size_t i = 0; i < n; ++i) {
+    double e = (*d.off)[i], z = 0;
+    for (std::size_t j = 0; j < px; ++j) e += (*d.x)[j * n + i] * t[j];
+    for (std::size_t j = 0; j < pz; ++j) z += (*d.z)[j * n + i] * t[px + j];
+    eta[i] = e;
+    nu[i] = std::exp(z);
+  }
+}
+
+// The negative log-likelihood of cmpreg and its score (.cmll()).
+inline double cmnll(const double *t, double *g, void *vp) {
+  const Zid &d = *static_cast<const Zid *>(vp);
+  const std::vector<double> &y = *d.y;
+  const std::size_t n = y.size(), px = sat<std::size_t>(d.px), pz = sat<std::size_t>(d.pz);
+  std::vector<double> eta, nu, lz, e1, et, vr;
+  cmlin(d, t, eta, nu);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (!std::isfinite(eta[i]) || !std::isfinite(nu[i]) || nu[i] <= 0) return HUGE_VAL;
+  }
+  if (!cmz(eta, nu, lz, e1, et, vr)) return HUGE_VAL;
+  for (std::size_t j = 0; j < px + pz; ++j) g[j] = 0;
+  double l = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    const double tt = y[i] * eta[i] - std::lgamma(y[i] + 1);
+    l += nu[i] * tt - lz[i];
+    for (std::size_t j = 0; j < px; ++j) g[j] -= (*d.x)[j * n + i] * nu[i] * (y[i] - e1[i]);
+    for (std::size_t j = 0; j < pz; ++j) g[px + j] -= (*d.z)[j * n + i] * nu[i] * (tt - et[i]);
+  }
+  return std::isfinite(l) ? -l : HUGE_VAL;
+}
+
+bool cmpreg(Ctx &c, Val &out) {
+  std::vector<double> y;
+  CK(vr::esvec(c, "y", 0, y));
+  bool any = false;
+  for (double v : y) {
+    if (v < 0 || v != std::floor(v)) return ckstop(c, "`y` must be whole numbers from 0");
+    any = any || v > 0;
+  }
+  if (!any) return ckstop(c, "`y` has no events: every count is 0");
+  const std::size_t n = y.size();
+  std::vector<double> xm, zm, off(n, 0.0);
+  std::vector<std::string> xn, zn;
+  int px = 1, pz = 1;
+  CK(xmof(c, "x", n, xm, px, xn));
+  CK(xmof(c, "z", n, zm, pz, zn));
+  if (c.has("expo") && c["expo"].t != Val::NUL) {
+    std::vector<double> e;
+    CK(vr::esvec(c, "expo", n, e));
+    for (double v : e) {
+      if (v <= 0) return ckstop(c, "`expo` must be positive numbers");
+    }
+    for (std::size_t i = 0; i < n; ++i) off[i] = std::log(e[i]);
+  }
+  double lv = 0.95;
+  CK(vr::eslev(c, lv));
+  const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 500;
+  if (!(mx >= 1 && mx == std::floor(mx) && mx <= INT_MAX)) return ckstop(c, "`maxit` must be one whole number from 1");
+  const std::size_t q = sat<std::size_t>(px + pz);
+  std::vector<double> t(q, 0.0), work(q * q + 5 * q), v(q * q), w3(3 * q);
+  double my = 0, mo = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    my += y[i];
+    mo += off[i];
+  }
+  t[0] = std::log(my / static_cast<double>(n)) - mo / static_cast<double>(n);
+  Zid d{&y, &xm, &zm, &off, px, pz, false, false};
+  double fv = 0;
+  int it = 0;
+  const int rc = qn::min(sat<int>(q), t.data(), cmnll, &d, sat<int>(mx), 1e-8, &fv, &it, work.data(),
+                         static_cast<double>(n * q * 64));
+  if (rc < 0 || !std::isfinite(fv)) return ckstop(c, "the normalising sum needs more than 131072 terms");
+  if (qn::hcov(sat<int>(q), t.data(), cmnll, &d, v.data(), w3.data()) != 0) {
+    return ckstop(c, "the information matrix is not positive definite at the fit");
+  }
+  std::vector<double> eta, nu, lz, e1, et, vr;
+  cmlin(d, t.data(), eta, nu);
+  cmz(eta, nu, lz, e1, et, vr);
+  const double zq = clab_qnorm(1 - (1 - lv) / 2);
+  Val cf;
+  std::vector<std::string> part(sat<std::size_t>(px), "mu"), term = zinm(xn, px, "x"), tz = zinm(zn, pz, "z");
+  part.resize(q, "nu");
+  term.insert(term.end(), tz.begin(), tz.end());
+  put(cf, "part", vstrs(part));
+  put(cf, "term", vstrs(term));
+  const Val wt = wtab(t, v, q, q, zq);
+  for (std::size_t j = 0; j < wt.k.size(); ++j) put(cf, wt.k[j].c_str(), wt.a[j]);
+  const double ll = -fv;
+  put(out, "coef", cf);
+  put(out, "nu", col(nu));
+  put(out, "mean", col(e1));
+  put(out, "var", col(vr));
+  put(out, "cov", rows(v, q));
+  put(out, "loglik", vnum(ll));
+  put(out, "aic", vnum(-2 * ll + 2 * static_cast<double>(q)));
+  put(out, "npar", vnum(static_cast<double>(q)));
+  put(out, "n", vnum(static_cast<double>(n)));
+  put(out, "conv", vbool(rc == 1));
+  put(out, "iter", vnum(it));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

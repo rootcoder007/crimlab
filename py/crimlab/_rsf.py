@@ -185,3 +185,24 @@ def zicnt(y: Any, x: Any = None, z: Any = None, expo: Any = None, dist: Any = No
     ``zicnt()``.
     """
     return jcall("zicnt", y=y, x=x, z=z, expo=expo, dist=dist, type=type, level=level, maxit=maxit)
+
+
+def cmpreg(y: Any, x: Any = None, z: Any = None, expo: Any = None, level: Any = 0.95, maxit: Any = 500) -> Any:
+    r"""Conway-Maxwell-Poisson regression (Guikema-Coffelt parameterisation).
+
+    Notes
+    -----
+    :math:`P(y) = (\mu^y/y!)^\nu / Z(\mu,\nu)`,
+    :math:`Z = \sum_m (\mu^m/m!)^\nu`, :math:`\log\mu_i = \log E_i +
+    x_i^\top\beta`, :math:`\log\nu_i = z_i^\top\gamma`; :math:`\nu = 1`
+    Poisson, :math:`\nu < 1` over-, :math:`\nu > 1` under-dispersion.
+    Score :math:`\nu(y - E Y)` in :math:`\log\mu` and
+    :math:`\nu(T - E T)` in :math:`\log\nu` with
+    :math:`T = y\log\mu - \log y!`; BFGS; covariance from a
+    central-difference Hessian of the score; Wald intervals. :math:`Z`
+    summed in the log domain to a tail below :math:`e^{-40}` of the largest
+    term. Lord, Qin and Geedipally (2021), ISBN 978-0-12-816818-9,
+    section 3.6.1, eq. 3.9; Shmueli et al. (2005); Guikema and Coffelt
+    (2008). The arguments and result are those of R's ``cmpreg()``.
+    """
+    return jcall("cmpreg", y=y, x=x, z=z, expo=expo, level=level, maxit=maxit)
