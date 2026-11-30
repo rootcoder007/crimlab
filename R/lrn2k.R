@@ -89,5 +89,8 @@
     return(list(pred = .l2fac(r$class, lev), prob = .l2pm(P, lev),
                 lev = lev))
   }
+  if (!is.null(r$q)) {
+    return(list(pred = .qrq(r$q, unlist(m$tau)), mean = r$mean))
+  }
   list(pred = r$pred)
 }

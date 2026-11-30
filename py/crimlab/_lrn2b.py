@@ -92,3 +92,33 @@ def nbfit(x: Any = None, ncat: Any = None, y: Any = None, laplace: Any = 0, prio
     [0, 0, 0, 1, 1, 1]
     """
     return jcall("nbfit", x=x, ncat=ncat, y=y, laplace=laplace, prior=prior, newx=newx, mdl=mdl)
+
+
+def qrfor(x: Any = None, y: Any = None, newx: Any = None, tau: Any = (0.1, 0.5, 0.9), ntree: Any = 500,
+          seed: Any = 1, mtry: Any = None, minnode: Any = 5, frac: Any = 1, repl: Any = True,
+          hon: Any = False, imb: Any = 0, w: Any = None, mdl: Any = None) -> Any:
+    r"""Quantile regression forests on the forest of ``rfor()``.
+
+    The arguments and the result are those of R's ``qrfor()`` (see its
+    help page); ``newx`` defaults to ``x``. Given ``mdl`` and ``newx`` it
+    forecasts without a refit: ``q`` (rows by ``tau``) and ``mean``.
+
+    Notes
+    -----
+    With :math:`c_{bi}` the times row :math:`i` is in tree :math:`b`'s bag
+    and :math:`N_b(x) = \sum_j c_{bj} 1\{\ell_b(x_j) = \ell_b(x)\}`,
+    :math:`w_i(x) = B'^{-1} \sum_{b: N_b(x) > 0} c_{bi} 1\{\ell_b(x_i) =
+    \ell_b(x)\} / N_b(x)`, :math:`\hat F(y \mid x) = \sum_i w_i(x) 1\{y_i
+    \le y\}` and :math:`\hat Q_\tau(x) = \inf\{y_i : \hat F(y_i \mid x)
+    \ge \tau\}` (Meinshausen 2006).
+
+    Examples
+    --------
+    >>> import crimlab
+    >>> x = [[i / 10] for i in range(10)]
+    >>> f = crimlab.qrfor(x, [float(i) for i in range(10)], ntree=5, minnode=2, seed=3)
+    >>> all(a <= b <= c for a, b, c in f["q"])
+    True
+    """
+    return jcall("qrfor", x=x, y=y, newx=newx, tau=list(tau), ntree=ntree, seed=seed, mtry=mtry,
+                 minnode=minnode, frac=frac, repl=repl, hon=hon, imb=imb, w=w, mdl=mdl)

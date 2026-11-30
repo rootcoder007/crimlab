@@ -20,23 +20,29 @@
 #' @details
 #' \section{Estimator}{
 #' With \eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} reached by
-#' \eqn{x} and \eqn{n_b(x)} the number of training rows in it,
-#' \deqn{w_i(x) = \frac{1}{B} \sum_{b=1}^{B} \frac{1\{\ell_b(x_i) =
-#' \ell_b(x)\}}{n_b(x)}, \quad \hat F(y \mid x) = \sum_i w_i(x) 1\{y_i \le
-#' y\}}{w_i(x) = (1 / B) sum_b 1(l_b(x_i) = l_b(x)) / n_b(x), F(y | x) =
-#' sum_i w_i(x) 1(y_i <= y)}
-#' and the quantile is \eqn{\hat Q_\tau(x) = \inf\{y : \hat F(y \mid x)
-#' \ge \tau\}}{Q_tau(x) = inf{y : F(y | x) >= tau}} (a value of `y`;
-#' \eqn{\hat F}{F} is compared with \eqn{\tau - 10^{-12}}{tau - 1e-12}
-#' against rounding). As in Meinshausen's algorithm, all training rows
-#' are dropped down every tree (not only each tree's bag), so `mean`, the
-#' weighted mean \eqn{\sum_i w_i(x) y_i}{sum_i w_i(x) y_i}, differs
-#' slightly from the forecast of [rfor()].
+#' \eqn{x}, \eqn{c_{bi}}{c_bi} the times row \eqn{i} is in tree \eqn{b}'s
+#' bag (with `hon = TRUE`, in the half that sets the leaf means) and
+#' \eqn{N_b(x) = \sum_j c_{bj} 1\{\ell_b(x_j) = \ell_b(x)\}}{N_b(x) =
+#' sum_j c_bj 1(l_b(x_j) = l_b(x))},
+#' \deqn{w_i(x) = \frac{1}{B'} \sum_{b : N_b(x) > 0} \frac{c_{bi}\,
+#' 1\{\ell_b(x_i) = \ell_b(x)\}}{N_b(x)}, \quad \hat F(y \mid x) = \sum_i
+#' w_i(x) 1\{y_i \le y\}}{w_i(x) = (1 / B') sum_(b : N_b(x) > 0) c_bi
+#' 1(l_b(x_i) = l_b(x)) / N_b(x), F(y | x) = sum_i w_i(x) 1(y_i <= y)}
+#' over the \eqn{B'}{B'} trees with \eqn{N_b(x) > 0}{N_b(x) > 0} (all of
+#' them without `hon`), and the quantile is \eqn{\hat Q_\tau(x) = \inf\{y :
+#' \hat F(y \mid x) \ge \tau\}}{Q_tau(x) = inf{y : F(y | x) >= tau}} (a
+#' value of `y`; \eqn{\hat F}{F} is compared with \eqn{\tau -
+#' 10^{-12}}{tau - 1e-12} against rounding). Only the rows of each tree's
+#' bag weigh in its leaves, so without `hon` and without `w` the weighted
+#' mean `mean`, \eqn{\sum_i w_i(x) y_i}{sum_i w_i(x) y_i}, is the forecast
+#' of [rfor()] (up to rounding).
 #' }
 #' \section{Algorithm, assumptions and what is not done}{
-#' One forest by [rfor()] with `keep = TRUE`; its trees are walked in R
-#' for the leaves of the training and new rows; the weights take
-#' \eqn{O(m n B)}{O(m n B)} time for \eqn{m} new rows. Meinshausen (2006)
+#' One forest by the kernel of [rfor()] (the same trees for the same
+#' settings and seed), which also returns each tree's bag counts (`inb`)
+#' and the leaves of the training rows (`lx`); the weights take
+#' \eqn{O(m n B)}{O(m n B)} time for \eqn{m} new rows, in the portable
+#' core, so R, the command line and Python agree. Meinshausen (2006)
 #' shows consistency of \eqn{\hat F}{F} under conditions on the trees
 #' (leaves that shrink while holding more and more rows); in finite
 #' samples the intervals have no coverage guarantee: calibrate them with
@@ -46,7 +52,12 @@
 #' }
 #' @return An object of class `qrfor`, a list: `q`, a matrix of the
 #'   quantiles (rows of `newx` by `tau`); `mean`, the weighted means;
-#'   `tau`; `forest`, the [rfor()] fit (kept); `y`. `predict()` returns
+#'   `tau`; `forest`, the [rfor()] fit (kept); `y`; `inb`, the bag counts
+#'   (rows of `x` by trees); `lx`, the leaves of the rows of `x`; `mdl`,
+#'   the kept model (format "crimlab model", kind "qrfor": `tau`, the
+#'   trees as in [rfprd()] (`off`, `var`, `cut`, `lft`, `rgt`, `val`),
+#'   `y`, `lx`, `inb`), from which `predict()`, [lrprd()], the command
+#'   line and Python forecast by the same kernel. `predict()` returns
 #'   the matrix of quantiles at new rows; `plot()` draws, for the rows
 #'   ordered by their middle quantile, the outer quantiles as an interval
 #'   and the middle one as a point, and returns the object invisibly.
@@ -72,46 +83,50 @@ qrfor <- function(x, y, newx = x, tau = c(0.1, 0.5, 0.9), ntree = 500,
   if (any(tau <= 0 | tau >= 1)) {
     .ckstop(fn, "`tau` must be strictly between 0 and 1")
   }
-  f <- rfor(x, y, newx = newx, ntree = ntree, seed = seed, keep = TRUE, ...)
-  o <- list(tau = tau, forest = f, y = as.numeric(y),
-            lx = .rfwalk(f$mdl, .rfnewx(x, f$mdl$p, fn))$node)
+  dots <- list(...)
+  st <- list(mtry = NULL, minnode = 5, frac = 1, repl = TRUE, hon = FALSE,
+             imb = 0, w = NULL)
+  bad <- setdiff(names(dots), c(names(st), "keep"))
+  if (length(bad) || (length(dots) && is.null(names(dots)))) {
+    .ckstop(fn, "`...` takes the settings of rfor(): %s",
+            toString(names(st)))
+  }
+  st[names(dots)] <- dots
+  st$keep <- NULL
+  X <- x
+  r <- .l2k(fn, c(list(x = X, y = as.numeric(y),
+                       newx = .rfnewx(newx, NCOL(X), fn), tau = tau,
+                       ntree = ntree, seed = seed), st))
+  fo <- r$forest
+  fo$mdl <- c(.frhead("rfor", NCOL(X)),
+              fo$mdl[c("off", "var", "cut", "lft", "rgt", "val")])
+  class(fo) <- "rfor"
+  o <- list(tau = tau, forest = fo, y = as.numeric(y), lx = r$lx,
+            inb = r$inb, mdl = .l2nm(r$mdl, .qrnm(x)))
   class(o) <- "qrfor"
-  r <- .qrfw(o, .rfnewx(newx, f$mdl$p, fn))
-  o$q <- r$q
+  o$q <- .qrq(r$q, tau)
   o$mean <- r$mean
   o
 }
 
-#' quantiles and weighted means at the rows Z
+#' the names of the columns of x (V1, V2, ... when it has none)
 #' @noRd
-.qrfw <- function(o, Z) {
-  L <- o$lx
-  lz <- .rfwalk(o$forest$mdl, Z)$node
-  B <- ncol(L)
-  W <- matrix(0, nrow(Z), nrow(L))
-  for (b in seq_len(B)) {
-    cnt <- table(L[, b])
-    nz <- as.numeric(cnt[as.character(lz[, b])])
-    # note: m by n per tree, O(m n B); fine for the sizes of risk tools
-    W <- W + outer(lz[, b], L[, b], "==") / nz
-  }
-  W <- W / B
-  oy <- order(o$y)
-  ys <- o$y[oy]
-  Fc <- t(apply(W[, oy, drop = FALSE], 1L, cumsum))
-  if (nrow(Z) == 1L || length(oy) == 1L) Fc <- matrix(Fc, nrow(Z))
-  q <- vapply(o$tau, function(t) {
-    ys[apply(Fc >= t - 1e-12, 1L, function(v) which(v)[1L])]
-  }, numeric(nrow(Z)))
-  q <- matrix(q, nrow(Z), length(o$tau),
-              dimnames = list(NULL, format(o$tau)))
-  list(q = q, mean = drop(W %*% o$y))
+.qrnm <- function(x) {
+  nm <- colnames(x)
+  if (is.null(nm)) paste0("V", seq_len(ncol(x))) else nm
+}
+
+#' the kernel's quantiles with the levels as column names
+#' @noRd
+.qrq <- function(q, tau) {
+  matrix(q, ncol = length(tau), dimnames = list(NULL, format(tau)))
 }
 
 #' @rdname qrfor
 #' @export
 predict.qrfor <- function(object, newx, ...) {
-  .qrfw(object, .rfnewx(newx, object$forest$mdl$p, "predict.qrfor"))$q
+  z <- .rfnewx(newx, object$forest$mdl$p, "predict.qrfor")
+  .qrq(.l2k("qrfor", list(mdl = object$mdl, newx = z))$q, object$tau)
 }
 
 #' @rdname qrfor

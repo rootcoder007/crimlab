@@ -877,6 +877,9 @@ const Fn table[] = {
     {"ldafit", "x? y? type=lda prior? newx? mdl?", k_ldafit},
     {"knnfit", "x? y? task=class k=5 scale=TRUE newx? mdl?", k_knnfit},
     {"nbfit", "x? ncat? y? laplace=0 prior? newx? mdl?", k_nbfit},
+    {"qrfor",
+     "x? y? newx? tau=0.1,0.5,0.9 ntree=500 seed=1 mtry? minnode=5 frac=1 repl=TRUE hon=FALSE imb=0 w? mdl?",
+     k_qrfor},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

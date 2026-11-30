@@ -92,6 +92,9 @@ struct Forest {
     int *off, *var, *lft, *rgt;
     double *cut, *val;
   } *keep = nullptr;
+  // NULL, or n ntree ints: column t the times each row of x is in tree
+  // t's bag (honest trees: in the half that sets the leaf means)
+  int *inb = nullptr;
 };
 
 // Scratch for forest(): doubles and ints, for n rows of x and nt rows to
