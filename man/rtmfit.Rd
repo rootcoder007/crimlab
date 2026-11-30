@@ -60,6 +60,14 @@ value on layer \eqn{l},
 \deqn{y_i \sim \mathrm{Poisson}(\mu_i), \qquad \log \mu_i = \beta_0 +
   \sum_l \beta_l z_{il},}{y_i ~ Poisson(mu_i), log mu_i = b0 + sum_l b_l
   z_il,}
+(notation: cells \eqn{i = 1, \dots, n}{i = 1, ..., n}, layers \eqn{l
+= 1, \dots, L}{l = 1, ..., L}, \eqn{z} the normal quantile of \code{level};
+built layers: \eqn{z_{il} = 1\{\min_f d_{if} \le \mathrm{rad}\}}{z_il =
+1{min_f d_if <= rad}}, \eqn{\sum_f 1\{d_{if} \le \mathrm{rad}\}}{sum_f
+1{d_if <= rad}}, or the standardised \eqn{\sum_f \exp\{-d_{if}^2 / (2
+\mathrm{rad}^2)\}}{sum_f exp(-d_if^2 / (2 rad^2))}, mean 0 and
+standard deviation 1 with divisor \eqn{n - 1}, \eqn{d_{if}}{d_if} the
+Euclidean distance from cell \eqn{i} to feature \eqn{f}),
 the relative risk value of layer \eqn{l} is \eqn{e^{\beta_l}}{exp(b_l)},
 with the Wald interval \eqn{e^{\beta_l \mp z\,\mathrm{se}_l}}{exp(b_l -+
 z se_l)}, and the relative risk of a cell is
@@ -67,7 +75,10 @@ z se_l)}, and the relative risk of a cell is
 exp(b_l)^z_il} (aliased layers left out); \code{score} is
 \eqn{\mathrm{rr}_i / \min_j \mathrm{rr}_j}{rr_i / min rr}. A cell with a
 score of 4 has four times the expected count of the least risky cell,
-all else in the model equal. The scores rank places by their features,
+all else in the model equal. Assumptions: the counts are independent
+Poisson given the layers (no overdispersion, no spatial dependence of
+the residuals; both make the standard errors too small), and the
+layers are measured without error. The scores rank places by their features,
 not people; a high score is a reason to look at a place, and the counts
 are of recorded crime, which follows where police look.
 }

@@ -53,8 +53,11 @@ monotone chain sorts them by \eqn{x} then \eqn{y} and builds the lower
 and upper chains, keeping a point only when the turn is strictly to
 the left, in \eqn{O(n \log n)}{O(n log n)}. With \code{lonlat = TRUE} the
 hull, area and perimeter are those of the points projected by
-\code{\link[=eqproj]{eqproj()}} about their centre (an azimuthal equidistant projection,
-not equal-area), so the area is approximate for wide extents.
+\code{\link[=eqproj]{eqproj()}} about their centre (the Lambert azimuthal equal-area
+projection, src/spin.cpp), so the area is that of the straight-edged
+hull on the projected plane and the perimeter is approximate (lengths
+right to 3.1e-5 within 100 km of the centre). Notation as above.
+Assumption: planar coordinates or the projection; no estimation.
 }
 \examples{
 cvhull(c(0, 1, 1, 0, 0.5), c(0, 0, 1, 1, 0.5))

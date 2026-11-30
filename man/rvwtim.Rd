@@ -66,6 +66,13 @@ when
 The median of the review day is over the stays reviewed only: stays
 still open and not yet reviewed are censored, and that median is not a
 Kaplan-Meier estimate of the time to review.
+
+Notation as above, stays \eqn{i} in groups \eqn{g} (\code{by}).
+Algorithm: one pass per band and group, beta quantiles for the
+limits; nothing is iterated. Assumptions: the stays are independent
+trials for the intervals (repeated stays of one person are not), the
+recorded review day is the day it was held, and an open stay's length
+runs to the end of the data.
 }
 \examples{
 days <- c(12, 40, 75, 90, 130, 150, 64, 20)

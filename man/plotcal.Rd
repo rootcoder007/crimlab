@@ -75,6 +75,13 @@ equal steps between the least value \eqn{m} and the greatest \eqn{M}:
 shade \eqn{1 + \min(8, \lfloor 9 (y - m) / (M - m) \rfloor)}{1 +
 min(8, floor(9 (y - m) / (M - m)))}, the greatest value in the ninth
 step with the others of the top ninth.
+The week of a date is \eqn{\lfloor (\delta + u_1 - 1) / 7
+\rfloor}{floor((delta + u_1 - 1) / 7)}, \eqn{\delta}{delta} the days
+since 1 January and \eqn{u_1} the ISO weekday (1 for Monday) of 1
+January: weeks start on Monday and week 0 holds 1 January.
+\code{plotbump()} ranks within each period with ties given the smallest
+rank (\code{rank(ties.method = "min")}); \code{plothrz()} takes the median of
+each series over its finite values. Nothing is estimated or iterated.
 }
 \examples{
 days <- seq(as.Date("2024-01-01"), as.Date("2024-03-31"), by = "day")

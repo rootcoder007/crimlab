@@ -66,7 +66,10 @@ h)}, the event of rank \eqn{q} gets
 (x_{(l)}, y_{(l)}), \qquad n_q = |W_q|,}{(mx_q, my_q) = (1 / |W_q|)
 sum over W_q of (x_(l), y_(l)), n_q = |W_q|,}
 returned in input order. Windows are counts of events, not spans of
-time: unequal gaps between events are not taken into account. With
+time: unequal gaps between events are not taken into account.
+Algorithm: one sort and running windows, \eqn{O(n \log n + n \cdot
+\mathrm{span})}{O(n log n + n span)}. Assumption: the events belong to
+one series and the order in time is the order of interest. With
 \code{lonlat = TRUE} the means are taken on the \code{\link[=eqproj]{eqproj()}} projection and
 returned in degrees.
 }

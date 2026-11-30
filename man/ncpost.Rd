@@ -69,6 +69,20 @@ L(x')}.}{P(x | E) = pi(x) L(x) / sum_x' pi(x') L(x').}
 Computed on the log scale.
 }
 
+\section{Algorithm}{
+
+For each marker and each \eqn{x}, the sum runs over all
+\eqn{2^{|U_l|}}{2^|U_l|} subsets \eqn{T} (at most 20 alleles to
+explain, else refused), and \eqn{P_x(U_l) = 0} at once when
+\eqn{|U_l| > 2x}{|U_l| > 2x}; a sum that rounding leaves below 0 is set
+to 0. The \eqn{\log_{10}}{log10} likelihoods are added over markers
+(\eqn{-\infty}{-Inf} for a marker whose known alleles are not all
+seen), the log prior added, the largest subtracted before
+exponentiating, and the weights normalised. Nothing is iterated.
+\eqn{O(\sum_l 2^{|U_l|} |U_l| \cdot x_{\max})}{O(sum_l 2^|U_l| |U_l|
+xmax)} operations.
+}
+
 \section{Assumptions and limits}{
 
 No drop-out, drop-in or peak heights (see \code{\link[=semilr]{semilr()}} and \code{\link[=gmixlr]{gmixlr()}} for

@@ -66,7 +66,11 @@ with \eqn{\eta(c)}{eta(c)} the weight of the points at \eqn{c} (0 off
 the data). The optimality gap \eqn{\max(\|R(c)\| - \eta(c), 0)}{max(|R(c)|
 - eta(c), 0)} certifies the answer: it is 0 exactly at a minimiser. The
 minimiser is unique unless all the points lie on one line with the weight
-split evenly.
+split evenly. Notation: points \eqn{p_i} with weights \eqn{w_i}, centre
+\eqn{c}. Algorithm: from \code{start} (the mean centre by default), the
+step above until it is at most \code{tol} times the root mean squared
+distance to the mean centre, a data point is an exact minimiser, or
+\code{maxit} steps; \code{code} says which. Assumption: planar coordinates.
 }
 \examples{
 webpt(c(0, 1, 0, 10), c(0, 0, 1, 10))

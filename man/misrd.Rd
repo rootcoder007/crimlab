@@ -46,6 +46,18 @@ whatever the outcome; when officers' perception depends on the
 encounter (a stop that ends in a search), the bias can go either way.
 }
 \details{
+Notation: \eqn{G \in \{0, 1\}}{G in {0, 1}} the true group,
+\eqn{\tilde G}{G~} the recorded one, \eqn{Y} the outcome; \eqn{p = P(G
+= 1)}{p = P(G = 1)}, \eqn{r_g = P(Y = 1 \mid G = g)}{r_g = P(Y = 1 | G
+= g)}, \eqn{\mathrm{se} = P(\tilde G = 1 \mid G = 1)}{se = P(G~ = 1 |
+G = 1)}, \eqn{\mathrm{sp} = P(\tilde G = 0 \mid G = 0)}{sp = P(G~ = 0
+| G = 0)}, and \eqn{m_g = P(Y = 1 \mid \tilde G = g)}{m_g = P(Y = 1 |
+G~ = g)}, with \eqn{m_0 = (p (1 - \mathrm{se}) r_1 + (1 - p)
+\mathrm{sp}\, r_0) / d_0}{m0 = (p (1 - se) r1 + (1 - p) sp r0) / d0}.
+The assumption is nondifferential misclassification: \eqn{\tilde G}{G~}
+independent of \eqn{Y} given \eqn{G}. Closed form; \code{factor} is \code{NaN}
+when \code{true} is 0.
+
 Errors: a risk, \code{se} or \code{sp} outside 0 to 1, \code{prev} not strictly
 between 0 and 1, rates that leave a recorded group empty.
 }

@@ -65,6 +65,14 @@ interval \eqn{(y_g / y_0) \exp(\mp z \sqrt{v_g / y_g^2 + v_0 / y_0^2})}{
 difference the variance \eqn{v_g + v_0}. Rates, limits, \code{var} (times
 \code{per} squared) and differences are given per \code{per}.
 
+Notation as above, \eqn{s} the strata in the order of \code{std}'s names
+(or of the sorted labels), \eqn{z} the normal quantile of \code{level}.
+Algorithm: closed forms and chi-squared quantiles, no iteration.
+Assumptions: the stratum counts are independent Poisson counts with
+fixed exposures (the variance \eqn{v_g} is their Poisson variance);
+the gamma interval is conservative (Fay and Feuer 1997) and the
+log-normal ratio interval asymptotic.
+
 Errors: a group with two rows for one stratum, or none for a stratum of
 positive weight; \code{std} negative, all 0, or not matching the strata; and
 the errors of \code{\link[=grprr]{grprr()}} for the counts and exposures.

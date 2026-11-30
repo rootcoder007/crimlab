@@ -291,6 +291,16 @@ curve, \code{srchpod(model = "random")}), the conservative choice when
 the tracks are not laid evenly; a plan searched by parallel sweeps does
 at least as well.
 
+Notation: \eqn{W} sweep width, \eqn{z} track length, \eqn{A} area,
+\eqn{S} track spacing, \eqn{C} coverage, \eqn{p(x)} the lateral range
+curve, \eqn{\mathrm{POC}_i}{POC_i}, \eqn{\mathrm{POD}_i}{POD_i} the
+containment and detection probabilities of area or cell \eqn{i},
+\eqn{\sigma}{sigma} the datum's standard deviation. Assumptions: the
+object is stationary during the search, detections on different
+tracks or searches are independent given its position, and the
+sweep width describes the sensor in the conditions searched; POD and
+POS are model probabilities, not frequencies observed.
+
 All distances (\code{x}, \code{W}, \code{S}, \code{navsd}, the grid
 edges, \code{center}, \code{end}, \code{sigma}, \code{effort}) are in one
 unit of the user's choice, and areas in its square.

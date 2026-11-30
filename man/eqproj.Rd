@@ -50,7 +50,12 @@ About the centre \eqn{(\lambda_0, \varphi_0)}{(lon0, lat0)}, with
   \cos\lambda\}.}{k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).}
-The point opposite the centre has no image (an error).
+The point opposite the centre has no image (an error). Notation:
+\eqn{\varphi}{phi} latitude, \eqn{\lambda}{lambda} longitude
+difference in radians, \eqn{r} = \code{r}. Algorithm: closed form per point
+(the inverse by Snyder's eqs. 24-16 to 24-18 in the same spirit).
+Assumption: a spherical Earth; the default centre is the circular mean
+of the longitudes and the plain mean of the latitudes.
 }
 \examples{
 p <- eqproj(c(-79.40, -79.38, -79.35), c(43.64, 43.66, 43.65))

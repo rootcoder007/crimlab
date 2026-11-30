@@ -24,6 +24,15 @@ x_j)(x_{ik} - \bar x_k)}{sum_i (x_ij - xbar_j)(x_ik - xbar_k) / (n - 1)}, as
 values are not removed: an \code{NA} in a column makes every covariance with that
 column \code{NA}. A single row gives \code{NaN} throughout. A plain vector, and a data
 frame with a column that is not numeric, are refused.
+
+Notation: \eqn{x_{ij}}{x_ij}, rows \eqn{i = 1, \dots, n}{i = 1, ...,
+n}, columns \eqn{j = 1, \dots, p}{j = 1, ..., p}, \eqn{\bar x_j}{xbar_j}
+the plain double-precision column mean. Algorithm: two passes (means,
+then the centred cross products of each pair \eqn{j \le k}{j <= k},
+mirrored), \eqn{O(n p^2)}{O(n p^2)}, double precision without
+compensation (Chan, Golub and LeVeque 1983 analyse the two-pass
+algorithm). Assumptions: none; the result is a description, and it is
+positive semi-definite up to rounding.
 }
 \examples{
 X <- cbind(a = c(1, 2, 3, 4), b = c(2, 4, 7, 8), c = c(5, 3, 2, 1))
@@ -31,6 +40,12 @@ ccovm(X)
 all.equal(ccovm(X), stats::cov(X))
 ccovm(data.frame(u = 1:5, v = c(2, 1, 4, 3, 6)))
 try(ccovm(1:5))
+}
+\references{
+Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+Algorithms for computing the sample variance: analysis and
+recommendations. \emph{The American Statistician}, 37(3), 242-247.
+\doi{10.1080/00031305.1983.10483115}
 }
 \seealso{
 \code{\link[=ccorr]{ccorr()}}, \code{\link[=cmom]{cmom()}}.

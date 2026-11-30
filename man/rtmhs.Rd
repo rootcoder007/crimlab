@@ -50,6 +50,15 @@ its swapped copy together; \code{low} and \code{lowsym} are the same with
 \eqn{x < c}. Places exactly at the cut are in neither group.
 }
 \details{
+Notation: places \eqn{i} with counts \eqn{x_{1i}}{x1_i},
+\eqn{x_{2i}}{x2_i} and weights \eqn{w_i} (1 without \code{w}); \code{nsel}
+\eqn{= \sum_{x_{1i} > c} w_i}{= sum_(x1_i > c) w_i}, \code{mirror} \eqn{=
+\sum_{x_{2i} > c} w_i (x_{1i} - x_{2i}) / \sum_{x_{2i} > c} w_i}{=
+sum_(x2_i > c) w_i (x1_i - x2_i) / sum_(x2_i > c) w_i}, \code{excess} \eqn{=}
+\code{change} \eqn{-} \code{sym}. The assumption behind "never positive" is
+exchangeability of the two periods (no trend, no treatment); the
+statistics are closed forms with no variance. One pass.
+
 Errors: non-finite counts or cut, a negative weight, lengths or names
 that do not match, no place with weight above the cut.
 }

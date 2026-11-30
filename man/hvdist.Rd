@@ -41,7 +41,10 @@ phi1},
 \eqn{a = \cos\varphi_2 \sin\lambda}{a = cos(phi2) sin(lambda)}, \eqn{b =
 \sin\Delta\varphi + \sin\varphi_1 \cos\varphi_2 (1 - \cos\lambda)}{b =
 sin(dphi) + sin(phi1) cos(phi2) (1 - cos(lambda))}: the angle between
-the two unit vectors, from their cross and dot products.
+the two unit vectors, from their cross and dot products. Notation:
+degrees converted to radians, \eqn{r} = \code{r}. Algorithm: closed form
+per pair, no iteration (unlike Vincenty's ellipsoidal method).
+Assumption: a spherical Earth.
 
 Errors: points outside the ranges below, missing, or not paired; \code{r}
 not a positive number.

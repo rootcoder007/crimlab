@@ -49,7 +49,7 @@ in turn against the distribution as earlier unsuccessful searches left
 it.
 }
 \details{
-\strong{Setting.} The object lies at \eqn{X \sim N_2(0, \sigma^2
+\strong{Setting and notation.} The object lies at \eqn{X \sim N_2(0, \sigma^2
 I)}{X ~ N2(0, sigma^2 I)} about the datum; \eqn{E = \sqrt{2 \log
 2}\,\sigma \approx 1.1774\,\sigma}{E = sqrt(2 log 2) sigma = 1.1774
 sigma} is the radius of the circle holding half of it. Search \eqn{s}
@@ -90,6 +90,11 @@ failed and \code{cumpos} is unconditional. Each search is optimal given the
 ones before (a greedy sequence), which need not be optimal for the
 total effort; for that, see \code{\link[=opteffort]{opteffort()}}. The answer depends on the
 effort only through \eqn{z_s}, so \code{E} scales \code{side} alone.
+
+\strong{Assumptions.} A stationary object with a circular normal
+position, effort spread evenly over each square, detection by the
+chosen POD curve with independent searches; the square shape and the
+greedy order are Frost's simplification.
 }
 \examples{
 # Frost's example: an effort of 4 E^2 on a point datum

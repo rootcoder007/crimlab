@@ -52,6 +52,28 @@ catchments, which a location does not state, and a rate built on the
 regions that hold units pairs a partial denominator with a whole
 numerator, inflating it unevenly.
 
+\strong{Setting and notation.} Points \eqn{s_i = (x_i, y_i)}, \eqn{i
+= 1, \dots, n}{i = 1, ..., n}; regions \eqn{r = 1, \dots, R}{r = 1,
+..., R} in the sorted order of their labels, each a set of rings of
+vertices \eqn{(v_1, \dots, v_m)}{(v_1, ..., v_m)} closed from
+\eqn{v_m} to \eqn{v_1}; \eqn{P_r} = \code{pop}. Point \eqn{i} is in region
+\eqn{r} when it lies on an edge of \eqn{r} or when the number of edges
+\eqn{(v_k, v_{k+1})}{(v_k, v_k+1)} of all rings of \eqn{r} with
+\eqn{1\{y_k > y_i\} \ne 1\{y_{k+1} > y_i\}}{1{y_k > y_i} != 1{y_k+1 >
+y_i}} and \eqn{x_i < x_k + (y_i - y_k)(x_{k+1} - x_k) / (y_{k+1} -
+y_k)}{x_i < x_k + (y_i - y_k)(x_k+1 - x_k) / (y_k+1 - y_k)} is odd.
+
+\strong{Algorithm.} For each point and region, a bounding-box test,
+then one pass over the region's edges: \eqn{O(n V)}{O(n V)} for
+\eqn{V} vertices in all. "On an edge" is a cross product of at most
+\eqn{10^{-12}}{1e-12} relative to the edge's length (and the point
+within the edge's box), so boundary points are inside up to rounding.
+Exact, no iteration.
+
+\strong{Assumptions.} Planar coordinates; rings that do not cross
+themselves; regions that tile without overlap if each point is to have
+one region.
+
 Polygons from a spatial file convert with, for instance,
 \code{sf::st_coordinates()}, whose columns \code{X}, \code{Y}, \code{L1} (ring) and \code{L2} or
 \code{L3} (feature) become \code{x}, \code{y}, \code{ring} and \code{id}.

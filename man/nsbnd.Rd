@@ -64,6 +64,12 @@ a_{lo}}{\mathrm{lo}_u}, \; 1 - a_{hi}\Big),}{bd = min(1 - alo -
 \eqn{b_{lo}}{blo} (the cap keeps the boxes admissible). The
 boxes are the analyst's claim about how the records were made; the
 bounds are only as good as that claim. See \code{proof("nsbnd")}.
+Notation: groups \eqn{g} with recorded rates \eqn{p_{obs,g}}{pobs_g};
+\eqn{a}, \eqn{b} the same for every group. Algorithm: closed forms at
+the box corners, every pair compared once. Assumptions: the noise is
+nondifferential (the same boxes for every group) and does not depend
+on anything else about the case; the recorded rates are taken as
+exact (no sampling error).
 
 Errors: a recorded rate outside 0 to 1 or missing, a box with an end
 below 0 or its ends reversed, upper ends of \code{a} and \code{b} adding to 1 or

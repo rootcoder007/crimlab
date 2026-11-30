@@ -49,7 +49,14 @@ weights, so that a share \eqn{\kappa}{kappa} of the pressure comes from
 neighbours; \eqn{R_0 = \beta / \gamma}{R0 = beta / gamma}. Integrated
 by the classical fourth-order Runge-Kutta method in steps of \code{dt}. The
 same equations describe the spread of an outbreak of violence between
-neighbourhoods in contagion models.
+neighbourhoods in contagion models. Notation: patches \eqn{i, j},
+times \eqn{t = 0, \delta t, \dots}{t = 0, dt, ...} up to \code{tmax}.
+Algorithm: \eqn{\lceil t_{\max} / \delta t \rceil}{ceiling(tmax / dt)}
+fixed Runge-Kutta steps, no step control, \eqn{O(\text{steps} \cdot
+n^2)}{O(steps n^2)}; \code{attack} is taken at the last time. Assumptions:
+closed, well-mixed patches of constant size, homogeneous rates, the
+coupling as above; a deterministic model, with no chance extinction
+of a small outbreak.
 }
 \examples{
 w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))

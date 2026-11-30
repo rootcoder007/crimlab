@@ -21,38 +21,51 @@ them).
 \description{
 Torgerson scaling: the leading eigenvectors of the double-centred
 squared distances (\code{\link[=dblctr]{dblctr()}}), each scaled by the square root of its
-eigenvalue (negative ones set to 0). The fit is Mardia's criterion,
-the kept positive eigenvalues over the sum of all absolute ones; the
-stress is the square root of the raw stress normalised by the sum of
-the squared positive dissimilarities (see Details). The sign
-of each dimension is fixed as described below.
+eigenvalue (negative ones set to 0), as Borg and Groenen (2005, chapter
+12, section 12.1, pp. 261-263) construct it: with \eqn{\Delta^{(2)}}{D2}
+the squared dissimilarities and \eqn{J = I - n^{-1} 1 1^\top}{J = I -
+11'/n}, \eqn{B = -\tfrac12 J \Delta^{(2)} J = Q \Lambda Q^\top}{B =
+-(1/2) J D2 J = Q L Q'} and \eqn{X = Q_+ \Lambda_+^{1/2}}{X = Q+ L+^(1/2)}
+on the first \code{ndim} eigenvalues. Classical scaling minimises strain,
+\eqn{\lVert B - X X^\top \rVert^2}{||B - XX'||^2} (Groenen and Borg,
+"Past, present, and future of multidimensional scaling", section
+7.3.1), not stress; the two summaries below describe the result.
 }
 \details{
-With \eqn{\delta_{ij}}{delta_ij} the entries of \code{D} (\eqn{n \times n}{n x
-n}),
-\eqn{B = -\tfrac12 H \Delta^{(2)} H}{B = -(1/2) H D^(2) H} as in
-\code{\link[=dblctr]{dblctr()}}, and \eqn{B = \sum_k \lambda_k u_k u_k^\top}{B = sum_k
-lambda_k u_k u_k'} its eigen-decomposition with \eqn{\lambda_1 \ge
-\lambda_2 \ge \dots}{lambda_1 >= lambda_2 >= ...} and unit
-\eqn{u_k}, the coordinates and summaries are
-\deqn{X_{ik} = \sqrt{\max(\lambda_k, 0)}\, u_{ik}\ (k \le d), \quad
-\mathrm{fit} = \frac{\sum_{k \le d} \max(\lambda_k, 0)}{\sum_{k=1}^n
-|\lambda_k|}, \quad \mathrm{stress} = \sqrt{\frac{\sum_{\delta_{ij} >
-0} (\hat d_{ij} - \delta_{ij})^2}{\sum_{\delta_{ij} > 0}
-\delta_{ij}^2}},}{X_ik = sqrt(max(lambda_k, 0)) u_ik (k <= d), fit =
-sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|, stress =
-sqrt(sum (dhat_ij - delta_ij)^2 / sum delta_ij^2) over delta_ij > 0,}
-\eqn{\hat d_{ij}}{d_hat_ij} the Euclidean distances of \eqn{X} and \eqn{d} =
-\code{ndim}. The stress is normalised by the dissimilarities, not by the
-fitted distances as in Kruskal's original stress-1; \code{fit} is 0 when
-every eigenvalue is 0. \code{D} need not be Euclidean: negative eigenvalues
-(a non-Euclidean \code{D}) lower \code{fit}. The sign of each \eqn{u_k} is fixed
-so that its entry of largest absolute value (the first such) is
-positive. If \eqn{\delta}{delta} is a Euclidean distance matrix of a
-configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
-rotation and translation and the stress is 0. The coordinates equal
-\code{stats::cmdscale(D, k = ndim)} up to the sign of each column. The
-eigen-decomposition is \eqn{O(n^3)}.
+\code{fit} is Mardia's criterion, the kept positive eigenvalues over the
+sum of all absolute ones,
+\deqn{\mathrm{fit} = \frac{\sum_{k \le d} \max(\lambda_k, 0)}{\sum_k
+|\lambda_k|},}{fit = sum_(k <= d) max(lambda_k, 0) / sum_k |lambda_k|,}
+the first \code{GOF} of \code{\link[stats:cmdscale]{stats::cmdscale()}} when the kept eigenvalues are
+positive.
+
+\code{stress} is the square root of the normalised stress of Borg and
+Groenen (2005, section 11.1, eq. 11.1, p. 248),
+\deqn{\sigma_n(X) = \frac{\sum_{i<j} w_{ij} (\delta_{ij} -
+d_{ij}(X))^2}{\sum_{i<j} w_{ij} \delta_{ij}^2}, \qquad \mathrm{stress} =
+\sqrt{\sigma_n(X)},}{sigma_n(X) = sum_(i<j) w_ij (delta_ij - d_ij(X))^2
+/ sum_(i<j) w_ij delta_ij^2, stress = sqrt(sigma_n(X)),}
+with weights \eqn{w_{ij} = 1}{w_ij = 1} for \eqn{\delta_{ij} > 0}{delta_ij
+> 0} and 0 otherwise (a pair of dissimilarity 0 is left out of both
+sums), \eqn{d_{ij}(X)} the Euclidean distances of the coordinates.
+The book defines three measures: raw stress \eqn{\sigma_r(X) = \sum
+(\delta_{ij} - d_{ij}(X))^2}{sigma_r = sum (delta_ij - d_ij)^2} (section
+3.2, eq. 3.9, p. 42, there with transformed proximities
+\eqn{f(p_{ij})}), normalised stress \eqn{\sigma_n}{sigma_n} above
+(no square root is taken in the book), and Kruskal's Stress-1,
+\eqn{\sigma_1 = \sqrt{\sigma_r / \sum d_{ij}^2(X)}}{sigma_1 =
+sqrt(sigma_r / sum d_ij(X)^2)} (eq. 3.11, p. 42), normalised by the
+fitted distances. The value returned is \eqn{\sqrt{\sigma_n}}{sqrt(sigma_n)}
+at the classical solution, which is not a minimum of stress, so the
+identity \eqn{\sigma_1^2 = \sigma_n}{sigma_1^2 = sigma_n} that holds at
+a minimum after rescaling (section 11.1, pp. 249-250) does not apply
+and \code{stress} is not Stress-1.
+The sign of each \eqn{u_k} is fixed so that its entry of largest
+absolute value (the first such) is positive. If \eqn{\delta}{delta} is
+a Euclidean distance matrix of a configuration in \eqn{d} dimensions,
+\eqn{X} reproduces it up to a rotation and translation and the stress
+is 0. The coordinates equal \code{stats::cmdscale(D, k = ndim)} up to the
+sign of each column. The eigen-decomposition is \eqn{O(n^3)}.
 
 \strong{Notation and assumptions.} The symbols are those of the
 display above. Classical scaling assumes the dissimilarities are (or
@@ -71,6 +84,10 @@ cmdsf(D)$fit
 Torgerson, W. S. (1952). Multidimensional scaling: I.
 Theory and method. \emph{Psychometrika}, 17(4), 401-419.
 \doi{10.1007/BF02288916}
+
+Borg, I. and Groenen, P. J. F. (2005). \emph{Modern Multidimensional
+Scaling: Theory and Applications}, 2nd ed. Springer.
+\doi{10.1007/0-387-28981-X}
 
 Mardia, K. V. (1978). Some properties of classical
 multi-dimensional scaling. \emph{Communications in Statistics - Theory and

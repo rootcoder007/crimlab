@@ -68,6 +68,18 @@ window, or is 0, has no values. Paths that already part before
 adoption warn that a difference-in-differences comparison of these
 cohorts rests on a weak parallel-trends assumption; paths that move
 together do not prove it.
+
+Notation and algorithm: units \eqn{i} observed at periods \eqn{t} with
+outcome \eqn{y_{it}}{y_it} and first treated period \eqn{g_i}; cohort
+\eqn{g} is \eqn{\{i : g_i = g\}}{{i : g_i = g}}, its raw mean at
+\eqn{t} is over its units observed at \eqn{t}, the smoothed mean the
+plain average of the raw means of that period and the \code{ma - 1}
+periods before it in which the cohort is observed, and only \eqn{e =
+t - g} inside \code{win} is kept. Rows with a missing or non-finite value
+are dropped; never-treated units are not drawn. The assumption a
+difference-in-differences on these cohorts needs is parallel trends:
+the plot shows the observed paths, not the untreated counterfactual
+after adoption.
 }
 \examples{
 d <- expand.grid(year = 2012:2024, town = LETTERS[1:12])

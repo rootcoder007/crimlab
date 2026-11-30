@@ -51,6 +51,9 @@ by \code{seed}; they are the same on every platform for the same seed,
 and R's random number state is used only to draw a seed when \code{seed}
 is \code{NULL}. Points that all coincide (no positive distance) are
 refused; \eqn{O(n^2)} time and memory.
+This is a heuristic of this package that combines a Gaussian kernel
+density with sequential unequal-probability sampling; no source
+defining this rule was found, and none is cited for it.
 }
 \section{Setting and notation}{
 

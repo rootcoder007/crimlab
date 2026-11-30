@@ -38,6 +38,15 @@ where the density itself underflows to zero.
 are vectorised over \code{x} only: \code{mean} must be one finite number and \code{sd} one
 positive finite number. \code{NA} in \code{x} gives \code{NA}; text, a factor or a list is
 refused.
+
+Notation: \eqn{\mu}{mu} = \code{mean}, \eqn{\sigma}{sigma} = \code{sd}, \eqn{z =
+(x - \mu) / \sigma}{z = (x - mu) / sigma}. Algorithm: closed form,
+\eqn{f = \sigma^{-1} (2\pi)^{-1/2} e^{-z^2/2}}{f = exp(-z^2 / 2) /
+(sigma sqrt(2 pi))} and \eqn{\log f = -\log\sigma - \tfrac12
+\log(2\pi) - z^2/2}{log f = -log(sigma) - log(2 pi) / 2 - z^2 / 2},
+with the constants \eqn{(2\pi)^{-1/2}}{1 / sqrt(2 pi)} and
+\eqn{\tfrac12\log(2\pi)}{log(2 pi) / 2} to 20 digits; no assumption
+about the data (the density of a normal is evaluated, not fitted).
 }
 \examples{
 cnormpdf(c(-1, 0, 1))

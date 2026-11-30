@@ -50,7 +50,10 @@ g_j}{g_i = g_j}; representative \eqn{g_i = g_v}{g_i = g_v}; gatekeeper
 \eqn{\sum_r b_r(v)}{sum_r b_r(v)}. A tie \eqn{j \to i}{j -> i} does not
 stop \eqn{(i, j)} from counting in a directed graph: only \eqn{i \to
 j}{i -> j} does. Time \eqn{O(\sum_v d^{-}_v d^{+}_v)}{O(sum over v of
-in-degree times out-degree)}.
+in-degree times out-degree)}. Notation: \eqn{i \to v \to j}{i -> v ->
+j} a two-path with broker \eqn{v}; algorithm: every two-path
+enumerated; assumption: groups are fixed attributes and an open
+two-path is brokerage, as Gould and Fernandez define it.
 }
 \examples{
 ntbrk(c("a", "b", "b"), c("b", "c", "d"),

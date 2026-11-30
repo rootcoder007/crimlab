@@ -62,7 +62,11 @@ distance from incident \eqn{i} to cell \eqn{c},
   \frac{e^{\ell_c}}{\sum_{c'} e^{\ell_{c'}}}.}{S_c = sum_i f(d_ic), l_c =
   sum_i log f(d_ic), prob_c = S_c / sum S or exp(l_c) / sum exp(l).}
 The sum surface is not a
-likelihood.
+likelihood. Notation: incidents \eqn{i}, cells \eqn{c} of the \eqn{n_x
+\times n_y}{nx x ny} grid over \code{win} (cell centres), \eqn{f} the decay
+of \code{\link[=jtdecay]{jtdecay()}}. Algorithm: every incident-cell pair,
+\eqn{O(n\, n_x n_y)}{O(n nx ny)}; the posterior is normalised after
+subtracting the largest \eqn{\ell_c}{l_c}.
 }
 \details{
 What this does not license: the surface ranks places to search under

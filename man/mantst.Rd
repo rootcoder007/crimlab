@@ -71,8 +71,14 @@ dissimilarity of pair \eqn{(i, j)}. With the raw distances a positive
 transforms give the near pairs the most weight. Drawing
 distances and intervals independently instead, as some descriptions do,
 does not keep the dependence among the pairs of one distance matrix and
-gives no test of stated size. Memory grows with the number of events,
-not pairs; time with pairs times permutations.
+gives no test of stated size. Notation: events \eqn{i < j}, \eqn{\bar
+a}{abar}, \eqn{\bar b}{bbar} the means over the \eqn{n(n-1)/2} pairs.
+Algorithm: for each of \code{nsim} permutations of the times (from \code{seed})
+the correlation is recomputed over all pairs (the p-values below).
+Assumption of the test: under the null the times are exchangeable
+over the locations (no space-time interaction), which a shared trend
+in space and in time can violate. Memory grows with the number of
+events, not pairs; time with pairs times permutations.
 }
 \examples{
 set.seed(1)

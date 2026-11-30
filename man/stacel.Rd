@@ -106,7 +106,9 @@ eigen-decomposition of the covariance matrix of its points with
 divisor \eqn{m - k}, as \code{\link[=sdell]{sdell()}} computes it (\code{NA} when \eqn{m \le
 k}{m <= k}). Planar coordinates only. No significance is attached to
 an area: the counts are not compared with what complete spatial
-randomness would give.
+randomness would give. Notation as above. Algorithm: \eqn{O(n_x n_y
+n)}{O(nx ny n)} counts, one sort, union-find. Assumption: planar
+coordinates; the areas depend on \code{r}, the grid and \code{top}.
 }
 \examples{
 set.seed(1)

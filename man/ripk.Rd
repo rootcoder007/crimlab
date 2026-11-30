@@ -63,7 +63,12 @@ window);
   sum_j 1(d_ij <= r)}
 for \code{"border"} and \code{"modif"}. \eqn{\hat L = \sqrt{\hat K / \pi}}{L =
 sqrt(K / pi)}: above \eqn{r} means more pairs within \eqn{r} than at
-random (clustering at that scale), below means fewer.
+random (clustering at that scale), below means fewer. Notation:
+\eqn{n} points in the rectangle \code{win} of area \eqn{A}. Algorithm: all
+pairs, \eqn{O(n^2)} per call, the circle shares in closed form; no
+iteration. Assumptions: a stationary, isotropic pattern; \eqn{K} is a
+description, its null value \eqn{\pi r^2}{pi r^2} that of a
+homogeneous Poisson process (see \code{\link[=ripenv]{ripenv()}} for a test).
 }
 \examples{
 set.seed(1)

@@ -37,8 +37,13 @@ mean replaces \eqn{x_{(1)}, \dots, x_{(g)}}{x_(1), ..., x_(g)} by
 \eqn{x_{(g+1)}} and
 \eqn{x_{(n-g+1)}, \dots, x_{(n)}}{x_(n-g+1), ..., x_(n)} by \eqn{x_{(n-g)}}
 before averaging all
-\eqn{n} values. At \code{trim = 0.5} both return the median, as \code{mean()}
-does. An empty \code{x}, or any \code{NA} or \code{NaN}, gives \code{NaN}.
+\eqn{n} values. At \code{trim = 0.5} (and for the winsorized mean whenever
+\eqn{2g \ge n}{2g >= n}) both return the type-7 median, as \code{mean()}
+does. Algorithm: one sort, then one sum in double precision; \eqn{O(n
+\log n)}{O(n log n)}. Notation: \eqn{n} values, \eqn{g} cut at each
+end. Assumptions: none for the numbers; as estimators of a centre they
+target the population mean only for a symmetric distribution. An
+empty \code{x}, or any \code{NA} or \code{NaN}, gives \code{NaN}.
 }
 \examples{
 x <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 100)

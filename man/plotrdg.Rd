@@ -71,6 +71,15 @@ x} / n}: the share of values at or below \eqn{x}. Hexagonal binning
 (Carr et al. 1987) counts the points in each cell of a hexagonal grid,
 which shows where points pile up when a scatter plot would be a solid
 blot.
+
+Notation: values \eqn{x_i} in groups \eqn{g} (in order of first
+appearance; values that are not finite left out). Algorithm: the
+densities are those of \code{\link[stats:density]{stats::density()}} on its grid of 512 points
+(closed form, no iteration; a rule such as \code{"sj"} solves its own
+equation), each group with its own bandwidth when \code{bw} is a rule; the
+ridgelines are stacked at a step of 0.7 times the tallest density.
+Assumptions: the kernel density is a smoothed description; its bumps
+and tails depend on \code{bw}, and it spills beyond the range of the data.
 }
 \examples{
 set.seed(1)

@@ -73,6 +73,9 @@ curve of the standard deviation by direction that Lefever drew is not
 this ellipse (Gong 2002); the ellipse is returned. For bivariate normal
 points the ellipse with \code{c = sqrt(-2 * log(1 - p))} covers a share \code{p} of
 them: \code{c = 1} covers 39.3 per cent, \code{c = 2} 86.5 per cent.
+Notation as in \code{\link[=cgstat]{cgstat()}}. Algorithm: the closed-form eigen
+decomposition of the 2 by 2 matrix \eqn{S}. Assumptions: planar
+coordinates; the coverage figures assume bivariate normal points.
 The parallel-axis identity behind the ellipse's centre is proved in Lean:
 see \code{proof("sdell")}.
 }

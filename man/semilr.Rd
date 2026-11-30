@@ -94,7 +94,7 @@ times 2 for each heterozygous unknown. Markers are independent:
 L_l(Hp) / L_l(Hd).}
 }
 
-\section{Algorithm and limits}{
+\section{Algorithm, assumptions and limits}{
 
 Exact enumeration of the unknowns' genotypes over the alleles seen and
 \eqn{Q}: \eqn{(K(K + 1)/2)^u}{(K (K + 1) / 2)^u} terms for \eqn{K} such
@@ -102,7 +102,9 @@ alleles and \eqn{u} unknowns, refused above 2 million at a marker.
 \eqn{D} and \eqn{C} are given, not estimated, the same for every
 contributor and marker; integration over \eqn{D} is not done. No
 relatives among the contributors, no stutter, no degradation. The
-ratio weighs the two accounts only.
+ratio weighs the two accounts only. Assumptions: independent drop-out
+of copies, independent markers, Hardy-Weinberg (or the coancestry
+formula) for the unknowns, and the number of contributors known.
 }
 
 \examples{

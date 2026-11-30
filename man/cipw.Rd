@@ -36,6 +36,14 @@ exceeds 100. A treatment coded other than 0/1, a propensity outside \eqn{[0,
 1]} and bounds without \eqn{0 < l < u < 1} are refused. A missing treatment
 or propensity gives a missing weight for that unit only. The weights are
 not normalised.
+
+Notation: \eqn{T_i \in \{0, 1\}}{T_i in {0, 1}} the treatment,
+\eqn{e_i} the propensity \eqn{P(T_i = 1 \mid X_i)}{P(T_i = 1 | X_i)},
+\eqn{l} = \code{trimlo}, \eqn{u} = \code{trimhi}. Algorithm: one pass, closed
+form. Assumptions: the weights balance the covariates only when the
+propensity is correct; the estimand they serve assumes
+unconfoundedness and overlap, and clamping changes the estimand
+slightly wherever it binds.
 }
 \examples{
 cipw(c(1, 0, 1, 0), c(0.5, 0.25, 0.02, 0.9))

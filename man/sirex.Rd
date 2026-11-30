@@ -69,6 +69,16 @@ share
 \eqn{\sigma^2 \le 0}{sigma^2 <= 0} every shrunk ratio is \eqn{\mu}{mu} and
 \code{shr} is 1.
 
+Notation: \eqn{O_g}, \eqn{E_g}, \eqn{n_{gs}}{n_gs} and
+\eqn{\rho_s}{rho_s} as above, \eqn{G} groups, \eqn{\bar E = G^{-1}
+\sum_g E_g}{Ebar = sum E / G}. Algorithm: one pass for the stratum
+rates and the expected counts, closed forms for the moment estimates,
+gamma and Poisson quantiles for the intervals and limits; no
+iteration. Assumptions: \eqn{O_g} Poisson with mean \eqn{\theta_g
+E_g}{theta_g E_g}, the \eqn{\theta_g}{theta_g} drawn from one gamma distribution
+(exchangeable groups), the stratum rates taken as known (pooled rates
+are estimated from the same data, which the intervals ignore).
+
 A ratio above 1 or outside the funnel marks a group with more recorded
 events than the strata predict; it is a reason to look, not a finding
 about the group's conduct or about anyone in it.

@@ -36,6 +36,17 @@ accumulated in extended precision. The replicates are one stream: the
 first \code{B} for a seed are the same whatever larger \code{B} is asked for. An
 empty \code{x} gives \code{B} values of \code{NaN}; an \code{NA} in \code{x} makes every
 replicate that draws it \code{NA}. A long run can be interrupted.
+
+Notation: \eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{B} replicates,
+\eqn{\bar x^*_b = n^{-1} \sum_i x_{I_{bi}}}{xbar*_b = sum_i x_(I_bi) /
+n} with \eqn{I_{bi}}{I_bi} independent and uniform on \eqn{\{1, \dots,
+n\}}{{1, ..., n}}. The bootstrap standard error of the mean, the
+standard deviation of the replicates, is left to the caller; as
+\eqn{B} grows it approaches the plug-in \eqn{\{n^{-2} \sum_i (x_i -
+\bar x)^2\}^{1/2}}{sqrt(sum_i (x_i - xbar)^2) / n}. Algorithm:
+\eqn{O(n B)}. Assumptions: the values are an independent, identically
+distributed sample; with dependent rows (clusters, time series) the
+replicates understate the spread.
 }
 \examples{
 set.seed(1)

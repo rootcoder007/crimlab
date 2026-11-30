@@ -35,7 +35,10 @@ Lean: see \code{proof("bvmor")}) and, with row-standardised weights,
 values are shuffled over the units \code{nsim} times from \code{seed} while \code{x}
 stays, so under the null its expectation is 0. The statistic mixes the
 two variables' correlation at a unit with their spatial association; it
-is not a test of spillover from \code{x} to \code{y}.
+is not a test of spillover from \code{x} to \code{y}. Notation as in \code{\link[=gmoran]{gmoran()}};
+algorithm: \eqn{O(\text{nonzero weights})}{O(nonzero weights)} per
+permutation; assumption: under the null \code{y} is exchangeable over the
+units given \code{x}.
 }
 \examples{
 set.seed(1)

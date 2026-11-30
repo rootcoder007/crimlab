@@ -31,6 +31,14 @@ identical rows) call for \eqn{\sum w - 1}{sum w - 1} instead, and survey
 design
 weights for a design-based variance: do not use this variance for
 those. An \code{NA} in either vector gives \code{NaN} for both entries.
+
+Notation: values \eqn{x_i}, weights \eqn{w_i \ge 0}{w_i >= 0},
+\eqn{W = \sum_i w_i}{W = sum_i w_i}. Algorithm: one pass for
+\eqn{W}, \eqn{\sum w_i x_i}{sum w_i x_i} and \eqn{\sum w_i^2}{sum
+w_i^2}, a second for the squared deviations (double precision). The
+variance is \code{NaN} with fewer than two values or when \eqn{W^2 = \sum
+w_i^2}{W^2 = sum w_i^2} (one positive weight); the mean is \code{NaN} when
+\eqn{W = 0}. Assumption: reliability weights, as above.
 }
 \examples{
 x <- c(10, 20, 30, 40)
@@ -39,6 +47,12 @@ cwtd(x, w)
 all.equal(cwtd(x, w)[["mean"]], stats::weighted.mean(x, w))
 all.equal(cwtd(x, rep(1, 4))[["variance"]], stats::var(x))
 try(cwtd(x, c(1, -1, 1, 1)))
+}
+\references{
+Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+Algorithms for computing the sample variance: analysis and
+recommendations. \emph{The American Statistician}, 37(3), 242-247.
+\doi{10.1080/00031305.1983.10483115}
 }
 \seealso{
 \code{\link[=cmom]{cmom()}}, \code{\link[=cipw]{cipw()}}.

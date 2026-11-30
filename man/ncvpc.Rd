@@ -183,6 +183,12 @@ distribution: with \code{na = "drop"} they sum to 100, with \code{na = "denomina
 code. Each has its own standard error; a code that no victimisation of
 a domain carries has 0 there.
 
+Notation, algorithm and assumptions: those of \code{\link[=ncvrt]{ncvrt()}}, with the
+ratio \eqn{\hat p}{p} linearised as \eqn{z_i = (y_i - \hat p x_i) /
+X}{z_i = (y_i - p x_i) / X}, \eqn{x_i} the victimisations of the type
+of interview \eqn{i} and \eqn{X} their total; a missing code is
+assumed missing at random within the domain under \code{na = "drop"}.
+
 Errors: those of \code{\link[=ncvrt]{ncvrt()}}; \code{chr} not one piece of text or not a column
 of \code{inc}; \code{val} not numbers; with \code{val = NULL}, no code of \code{chr} in
 the victimisations of the type.

@@ -36,7 +36,8 @@ two-way and \code{strong} equals \code{weak}. Each numbering is 1, 2, ... in the
 order in which the components' first nodes appear in the node order
 of \code{\link[=ntdeg]{ntdeg()}} (not by size). Both take \eqn{O(|V| + |E|)}{O(nodes +
 edges)} time; Tarjan's algorithm runs with an explicit stack, so long
-paths cannot overflow the C stack.
+paths cannot overflow the C stack. Notation: \eqn{V}, \eqn{E} as in
+\code{\link[=ntdeg]{ntdeg()}}. Assumption: none; a description of the recorded graph.
 }
 \examples{
 ntcmp(c("a", "b", "c", "x"), c("b", "c", "a", "y"), dir = TRUE)

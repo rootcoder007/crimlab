@@ -58,6 +58,19 @@ collections (Bigwood and Beug 1982). \code{mush} gives the range at 0.1\% and
 2\%, never a point value: the content of a given mushroom is unknown
 without analysis.
 
+\strong{Notation.} With \eqn{w} the weight in kilograms (pounds times
+0.45359237) and \eqn{d} a study's dose, \code{atwt} \eqn{= d} (fixed),
+\eqn{d w} (per kg) or \eqn{d w / 70} (per 70 kg), and \code{perkg} \eqn{=}
+\code{atwt} \eqn{/ w}{/ w}; \code{conv} is \code{dose} \eqn{/ w}{/ w}; a mass
+\eqn{g} of dried mushroom gives \code{lo} \eqn{= 0.001 \times 1000 g}{=
+0.001 * 1000 g} and \code{hi} \eqn{= 0.02 \times 1000 g}{= 0.02 * 1000 g} mg.
+Nothing is estimated.
+
+\strong{Assumptions.} The table holds what the named studies gave; the
+mushroom range assumes a content between the lowest and highest
+shares reported (0.1\% and 2\% of dry weight), which a given sample can
+fall outside.
+
 Errors: \code{weight} not one positive number, or missing where \code{dose} asks
 for it; \code{dose} or \code{mush} not positive finite numbers; \code{unit} not
 \code{"kg"} or \code{"lb"}.

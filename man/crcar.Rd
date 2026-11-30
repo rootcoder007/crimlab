@@ -74,6 +74,27 @@ offence that hold none. The individual frequency of Blumstein et al.
 (1986) is a rate per unit of time active in the career, which counts
 those periods too; compare the two only with that difference in mind.
 
+\strong{Setting and notation.} Persons \eqn{i}, observed periods
+\eqn{t \in T_i}{t in T_i} (rows with \code{y} present), \eqn{y_{it} \ge
+0}{y_it >= 0}, \eqn{O_i = \{t \in T_i : y_{it} > 0\}}{O_i = {t in T_i
+: y_it > 0}} with \eqn{a_i = |O_i|}{a_i = |O_i|}; \code{first}, \code{last} the
+least and greatest \eqn{t \in T_i}{t in T_i}, \code{onset} \eqn{= \min
+O_i}{= min O_i}, \code{lastoff} \eqn{= \max O_i}{= max O_i}, \code{gap} the largest
+difference \eqn{t_{(m+1)} - t_{(m)}}{t_(m+1) - t_(m)} of successive
+elements of \eqn{O_i} (\code{NA} with fewer than two), and \code{status}
+\code{"desisted"} when at least \eqn{k} periods of \eqn{T_i} come after
+\code{lastoff}, \code{"active"} otherwise. \code{cum} at \eqn{t}: the share of
+the \eqn{n_t} persons observed at \eqn{t} with \eqn{\min O_i \le
+t}{min O_i <= t}. Nothing is estimated: no variance or interval.
+
+\strong{Algorithm.} One sort of the rows by person and period, one
+pass per person and one per period: \eqn{O(n \log n)}{O(n log n)}.
+
+\strong{Assumptions.} The periods are on one scale (years or ages)
+and a period without a row or with \code{y} missing is unobserved, not
+offence-free; offences are as recorded (arrests or convictions, not
+all offending).
+
 Desistance here is a statement about the periods observed and nothing
 more: the data end at \code{last}, and a person seen to the age of 25 who
 has \code{"desisted"} by this rule may offend at 30. Desistance is a

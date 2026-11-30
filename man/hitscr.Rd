@@ -35,7 +35,10 @@ so \code{hit} counts the cells searched before the home under the most
 favourable order of ties and \code{hitt} includes the home's cell and every
 tie. Compare \code{\link[=jtacc]{jtacc()}}, whose \code{hitbest} is \eqn{(a_h + 1)/N} as a share.
 The score depends only on the ranks of \eqn{s}; cells of unequal area
-are counted equally.
+are counted equally. Algorithm: one pass over the cells per home,
+\eqn{O(N)}, exact comparisons (no tolerance for ties). Assumptions: the
+home is in the search area; the score measures the ranking, not its
+uncertainty.
 }
 \examples{
 hitscr(c(0.9, 0.5, 0.7, 0.5, 0.1), home = 2)

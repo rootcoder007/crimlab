@@ -52,6 +52,13 @@ nothing about whether the recorded encounters themselves were selected
 by bias, the point of Knox, Lowe and Mummolo (2020).
 }
 \details{
+Notation: groups \eqn{g} with counts \eqn{y_g}, proxies \eqn{m_g} and
+unknown true exposures \eqn{e_g} with \eqn{m_g / \gamma \le e_g \le
+\gamma m_g}{m_g / gamma <= e_g <= gamma m_g} (the assumption, one
+\eqn{\gamma}{gamma} for all groups); \eqn{\mathrm{rate}_g = y_g /
+e_g}{rate_g = y_g / e_g}. The bounds are closed forms (the extremes of
+a ratio of monotone terms), sharp, and computed in one pass.
+
 Errors: a count or proxy not above 0, \code{gamma} below 1, a \code{ref} that
 names no group, inputs that do not match.
 }

@@ -22,7 +22,8 @@ subgraph in which every node has at least k neighbours (Seidman 1983),
 computed in O(nodes + edges) by the algorithm of Batagelj and
 Zaversnik. The cores are nested: the (k + 1)-core lies inside the
 k-core (\code{proof("ntcore")}). Edges are taken as undirected, without
-weights. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
+weights. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}. Assumption: none; a
+description of the recorded graph.
 }
 \details{
 On the simple undirected graph \eqn{G = (V, E)} that the graph rules

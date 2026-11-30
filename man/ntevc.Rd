@@ -38,7 +38,10 @@ same eigenvectors and whose leading eigenvalue is strictly dominant even
 on a bipartite graph (a co-offending network between two roles, a star),
 where plain power iteration oscillates. The iteration starts from 1 for
 every node and stops when no value changes by \code{tol} or more between two
-steps, or after \code{maxit} steps (then \code{conv} is \code{FALSE}).
+steps, or after \code{maxit} steps (then \code{conv} is \code{FALSE}). Notation:
+\eqn{A = (w_{uv})}{A = (w_uv)} the merged weights, \eqn{x} the scores.
+Assumption: centrality is passed on along ties in proportion to
+their weights (Bonacich's model).
 }
 \details{
 On a disconnected graph the leading eigenvector lives on the components

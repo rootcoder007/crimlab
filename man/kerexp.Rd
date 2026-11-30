@@ -40,7 +40,10 @@ The kernel-weighted density of sources at each receptor,
 normal kernel \eqn{K(u) = e^{-u^2/2} / (2\pi)}{K(u) = exp(-u^2 / 2) / (2
 pi)} or the quartic kernel \eqn{K(u) = \frac{3}{\pi} (1 -
 u^2)^2}{K(u) = 3 / pi (1 - u^2)^2} for \eqn{u < 1}, 0 beyond (Bailey
-and Gatrell 1995). Planar coordinates.
+and Gatrell 1995). Planar coordinates. Notation as in \code{\link[=bufexp]{bufexp()}};
+algorithm: every pair once, \eqn{O(n m)}{O(n m)}, closed form;
+assumptions: exposure falls off with distance as the kernel says, the
+same in every direction. No DOI is known for the book.
 }
 \examples{
 kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),

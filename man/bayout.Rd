@@ -39,7 +39,17 @@ their number, the posterior predictive distribution of the count
   prob = n / (n + 1)),}
 as \code{\link[stats:qnbinom]{stats::qnbinom()}} names its parameters; its \eqn{1 - \alpha}{1 -
 alpha} quantile is the upper bound \code{ub}, and a count above it raises an
-alarm. An alarm says the count is unusual against its own past, a
+alarm (\eqn{x_t > \mathrm{ub}}{x_t > ub}, strict). Notation: counts
+\eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{f} = \code{freq}; the reference
+set of \eqn{t} is \eqn{\{t - w, \dots, t - 1\}}{{t - w, ..., t - 1}}
+(with \code{acty}) and \eqn{\{t - i f - w, \dots, t - i f + w\}}{{t - i f
+- w, ..., t - i f + w}}, \eqn{i = 1, \dots, b}{i = 1, ..., b}.
+Algorithm: one sum per time and the negative binomial quantile, no
+iteration; a time whose reference set is empty or runs before the
+series is refused. Assumptions: the reference counts are Poisson with
+the same mean as \eqn{x_t} (no trend, no outbreak in the past
+windows); a trend or a past outbreak raises the bound.
+An alarm says the count is unusual against its own past, a
 reason to look at the records, not evidence of a cause. The same series
 may be
 calls for service, emergency visits or reported crimes of one kind.

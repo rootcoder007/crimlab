@@ -91,6 +91,37 @@ which the concentration, falling after the last dose's single-dose
 peak time, reaches \code{thr}; \code{NA} when it is below \code{thr} there already
 (it may have crossed \code{thr} earlier: read \code{conc}).
 
+\strong{Setting and notation.} Doses \eqn{D_j} at times
+\eqn{\tau_j}{tau_j}, \eqn{j = 1, \dots, J}{j = 1, ..., J}
+(\code{dose}, \code{tdose}); \eqn{F} = \code{f} (1 for \code{"iv"}), \eqn{V} the volume in
+litres, \eqn{k_a}, \eqn{k_e} per hour as above, all fixed (not
+estimated). By superposition
+\deqn{C(t) = \sum_{j: \tau_j \le t} c(t - \tau_j; D_j),}{C(t) =
+sum over the doses with tau_j <= t of c(t - tau_j; D_j),}
+\eqn{c(s; D)} the single-dose curve above, computed as \eqn{\frac{F D
+k_a}{V} e^{-k_e s} \frac{-\mathrm{expm1}(-(k_a - k_e)s)}{k_a -
+k_e}}{(F D k_a / V) exp(-k_e s) (-expm1(-(k_a - k_e) s)) / (k_a - k_e)}
+so that close rates do not cancel. The single-dose peak time is
+\eqn{t^* = \log(k_a / k_e) / (k_a - k_e)}{t* = log(k_a / k_e) / (k_a -
+k_e)} (\eqn{1 / k_e} when \eqn{k_a = k_e}; 0 for \code{"iv"}); a weight in
+pounds is multiplied by 0.45359237.
+
+\strong{Algorithm.} The peak: in each window from \eqn{\tau_j}{tau_j} to
+\eqn{\min(\tau_j + t^*, \tau_{j+1})}{min(tau_j + t*, tau_j+1)}, 100
+bisections on the sign of \eqn{C'(t)} when it is positive at the start
+and negative at the end, else the window's two ends are candidates;
+\code{tmax}, \code{cmax} are the candidate of highest concentration (the first at
+a tie). \code{tbelow}: from \eqn{a = \tau_J + t^*}{a = tau_J + t*} the step
+\eqn{h} = \code{thalf} doubles until \eqn{C(a + h) < } \code{thr}, then 100
+bisections between \eqn{a} and \eqn{a + h}. Both are accurate to
+rounding (100 halvings).
+
+\strong{Assumptions.} Linear one-compartment kinetics with first-order
+absorption and elimination, constant over time and the same for every
+dose; a second compartment, saturable metabolism (MDMA), metabolites
+and between-person variation are not modelled, so the result is the
+curve of the average parameters, with no interval.
+
 The concentration is in the unit of \code{dose} per litre: a dose in mg
 gives mg/L (= \eqn{\mu}{mu}g/mL), in \eqn{\mu}{mu}g gives \eqn{\mu}{mu}g/L
 (= ng/mL).

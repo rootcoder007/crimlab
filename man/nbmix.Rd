@@ -136,8 +136,9 @@ in \code{\link[=zicnt]{zicnt()}}.
 Independent units; a fixed, known \eqn{K} (choose it by BIC); each
 component identified (enough units in each). Components whose weight
 runs to 0 give huge standard errors or a refused information matrix;
-a fit with a \eqn{\theta_k > 10^6}{theta_k > 1e6} (the Poisson
-boundary, no overdispersion left in that component) is refused. Lord
+a fit where \eqn{\mu_{ki} / \theta_k < 10^{-4}}{mu_ki / theta_k < 1e-4}
+for every unit (the Poisson boundary, no overdispersion left in that
+component) is refused. Lord
 et al. (2021) note that a zero-inflated model is the special case with
 a component of mean 0.
 

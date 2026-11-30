@@ -58,7 +58,15 @@ x_A}{d = xbar_B - xbar_A} and \eqn{n = n_A + n_B}, as
 \deqn{M_3 = M_{3A} + M_{3B} + \delta^3 \frac{n_A n_B (n_A - n_B)}{n^2} +
   3 \delta \frac{n_A M_{2B} - n_B M_{2A}}{n},}{M3 = M3_A + M3_B + d^3 n_A
   n_B (n_A - n_B) / n^2 + 3 d (n_A M2_B - n_B M2_A) / n,}
-and \eqn{M_4} in the same way. \code{smrystat()} reports the sample
+\deqn{M_4 = M_{4A} + M_{4B} + \delta^4 \frac{n_A n_B (n_A^2 - n_A n_B
+  + n_B^2)}{n^3} + 6 \delta^2 \frac{n_A^2 M_{2B} + n_B^2 M_{2A}}{n^2} + 4
+  \delta \frac{n_A M_{3B} - n_B M_{3A}}{n}.}{M4 = M4_A + M4_B + d^4 n_A
+  n_B (n_A^2 - n_A n_B + n_B^2) / n^3 + 6 d^2 (n_A^2 M2_B + n_B^2 M2_A)
+  / n^2 + 4 d (n_A M3_B - n_B M3_A) / n.}
+Notation: \eqn{n_A}, \eqn{n_B} the counts of the two states. Algorithm:
+per block two passes, then one merge, \eqn{O(\text{block})}{O(block)}
+work and \eqn{O(1)} memory. No assumption about the data: these are
+descriptions. \code{smrystat()} reports the sample
 variance \eqn{M_2 / (n - 1)}{M2 / (n - 1)}, the moment skewness
 \eqn{g_1 = (M_3/n) / (M_2/n)^{3/2}}{g1 = (M3 / n) / (M2 / n)^(3/2)} and
 the excess kurtosis \eqn{g_2 = (M_4/n) / (M_2/n)^2 - 3}{g2 = (M4 / n) /

@@ -32,6 +32,9 @@ See \code{proof("rnkres")}. The half-widths are read as hard bounds on the
 error. Two 95 per cent confidence intervals that overlap do not by themselves
 mean the two estimates differ by chance: for that question test the
 difference, which has a narrower interval than the two together.
+Notation: units \eqn{i, j}. Algorithm: every pair once,
+\eqn{O(n^2)}{O(n^2)}. Assumption: the true values lie in their
+intervals (the half-widths as hard bounds).
 }
 \details{
 Errors: fewer than two estimates, a non-finite estimate, a negative

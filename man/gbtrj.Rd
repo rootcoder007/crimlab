@@ -139,6 +139,26 @@ at least 0.7 and odds of at least 5 (as do Nagin and Odgers 2010).
 sum_j -tau_ij log tau_ij / (N log k)}, 1 for a
 clean separation (Ramaswamy, DeSarbo, Reibstein and Robinson 1993).
 
+\strong{Notation.} Persons \eqn{i = 1, \dots, N}{i = 1, ..., N} with
+observed periods \eqn{t}, outcomes \eqn{y_{it}}{y_it}, groups \eqn{j =
+1, \dots, k}{j = 1, ..., k} with shares \eqn{\pi_j}{pi_j} (multinomial
+logits against group 1), coefficients \eqn{\beta_j}{beta_j},
+\eqn{\gamma_j}{gamma_j} (\code{"zip"}) and \eqn{\log\sigma}{log sigma}
+(\code{"cnorm"}); the posterior \deqn{\tau_{ij} = \frac{\pi_j \prod_t
+f(y_{it} \mid \eta_{jt})}{\sum_l \pi_l \prod_t f(y_{it} \mid
+\eta_{lt})},}{tau_ij = pi_j prod_t f(y_it | eta_jt) / sum_l pi_l prod_t
+f(y_it | eta_lt),} a person's \code{group} the \eqn{j} of largest
+\eqn{\tau_{ij}}{tau_ij}, \code{avepp} the mean of \eqn{\tau_{ij}}{tau_ij}
+over those assigned to \eqn{j}, and \eqn{p} (\code{npar}) the number of free
+parameters.
+
+\strong{Assumptions.} Within a group the outcomes of a person are
+independent given time (no serial dependence), the polynomial is the
+true course, missing periods are missing at random, and the number of
+groups is fixed in advance; the standard errors are conditional on
+\eqn{k} and on the maximum found (the likelihood of a mixture has
+several local maxima, so \code{starts} matters).
+
 The groups are a summary of a continuous spread of courses, not types
 of people that exist: a model with more groups usually fits better,
 and groups appear even in data drawn from one continuous distribution

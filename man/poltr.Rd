@@ -95,7 +95,7 @@ and is optimistic: learn on one part of the data and evaluate
 fit the nuisances, grows no tree deeper than 2, and does not prune by
 cross-validation.
 }
-\section{Setting and objective}{
+\section{Setting, notation and objective}{
 
 Row \eqn{i = 1, \dots, n}{i = 1..n} has covariates \eqn{X_i \in
 R^p}{X_i in R^p} and scores \eqn{\Gamma_{ia}}{G_ia}, \eqn{a = 1,
@@ -137,6 +137,16 @@ the optimum global over the cuts considered. A split is made only
 where it strictly improves the sum; among equal splits the first
 covariate and smallest cut win; a split whose two leaves take the
 same action is removed. Each leaf holds at least \code{minnode} rows.
+}
+
+\section{Assumptions}{
+
+The tree maximises the scores it is given; it estimates the best
+policy of the class only when the scores are unbiased for \eqn{E[Y_i(a)
+\mid X_i]}{E[Y_i(a) | X_i]}, which for the AIPW scores assumes SUTVA,
+unconfoundedness given \eqn{X_i}, overlap (\eqn{\hat e}{e_hat} away from 0
+and 1) and cross-fitted nuisances (Athey and Wager 2021). No standard
+error is attached to \code{value}; it is an in-sample, optimistic value.
 }
 
 \section{Edge cases}{

@@ -102,6 +102,18 @@ five-point Laplacian on a grid of spacing \code{dx} and explicit Euler steps;
 dif max(1, eta))}. \code{tot} is the burglaries at each site (\code{"agent"}) or
 \eqn{\sum_t \rho A\, \delta t}{sum of rho A dt} (\code{"pde"}).
 
+Notation: sites \eqn{s} of the \eqn{n \times n}{n x n} torus
+(column-major), \eqn{s' \sim s}{s' ~ s} its four neighbours,
+\eqn{\rho_s}{rho_s} the offenders, \eqn{\delta t}{dt} = \code{dt}.
+Algorithm (\code{"agent"}): each step computes \eqn{A} from \eqn{B},
+visits the sites in order and each offender in turn (one uniform for
+the burglary, a second for the move, from one xorshift64* stream at
+\code{seed}), then updates every \eqn{B_s} from the old values (a Jacobi
+step), and sets \eqn{\rho_s}{rho_s} to the arrivals by moves plus a Poisson
+draw; offenders who burgled leave. \eqn{O(n^2 + \text{offenders})}{O(n^2
++ offenders)} per step. Assumptions: the model's own (homogeneous
+constants, nearest-neighbour moves, a torus without edges).
+
 The model is a stylised mechanism for how hot spots form; its constants
 are not estimated from data, and a simulated hot spot is not a
 forecast for a real place.

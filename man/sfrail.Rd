@@ -72,6 +72,16 @@ differences, the step halved while the objective falls, until a step is below
 \code{tol} (200 iterations at most). The standard errors come from the last
 Hessian; the first is that of the log shape.
 }
+\details{
+Notation: subjects \eqn{i} with times \eqn{t_i}, events \eqn{d_i},
+covariates \eqn{x_i}; areas \eqn{a = 1, \dots, A}{a = 1, ..., A} with
+effects \eqn{u_a}; \eqn{\tau}{tau} fixed, not estimated. Assumptions:
+independent censoring given the covariates and the area; the Weibull
+(or promotion-time) form correct; the area effects smooth over
+neighbours as the intrinsic prior says. The standard errors are those
+of the penalised fit (a Laplace-type approximation), conditional on
+\eqn{\tau}{tau}; the model is not fitted by MCMC.
+}
 \examples{
 # simulated survival times in three areas
 w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))

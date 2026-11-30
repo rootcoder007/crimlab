@@ -56,6 +56,10 @@ on a sphere of radius \eqn{R = 6371008.8}{R = 6371008.8} m,
 source at exactly \eqn{r} counts. This is a crude exposure measure: it
 ignores the distance within the buffer (see the kernel measures of the
 same family) and the time spent at the receptor. \eqn{O(nm)}{O(n m)}.
+Notation: receptors \eqn{i = 1, \dots, n}{i = 1, ..., n}, sources
+\eqn{j}. Algorithm: every pair once, no index, no iteration.
+Assumptions: exposure is where the receptor is, and every source
+within \eqn{r} acts alike.
 }
 \examples{
 rec <- cbind(x = c(0, 1, 5), y = c(0, 1, 5))

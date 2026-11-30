@@ -57,6 +57,24 @@ when the values are equal and near 1 when one target holds nearly all
 (meaningful for non-negative values; 0 when the total is 0).
 }
 \details{
+\strong{Setting and notation.} Sources \eqn{s} with values
+\eqn{x_s}, pairs \eqn{(s, t)} with overlap sizes \eqn{a_{st} \ge
+0}{a_st >= 0}, \eqn{k_s} the pairs of source \eqn{s}; the share of a
+pair is \eqn{\pi_{st} = a_{st} / \sum_{t'} a_{st'}}{pi_st = a_st /
+sum_t' a_st'} (or \eqn{1 / k_s}), the main target of \eqn{s} the
+\eqn{t} of largest \eqn{\pi_{st}}{pi_st} (the first pair given at a
+tie), \code{lost} \eqn{= \sum_{s: k_s = 0} x_s}{= sum of x_s over the
+sources with no pair} and \code{exact} true when every \eqn{k_s \le 1}{k_s
+<= 1}.
+
+\strong{Algorithm.} Two passes over the pairs, compensated sums for
+the Gini coefficient after one sort of the targets' values: \eqn{O(P +
+n \log n)}{O(P + n log n)} for \eqn{P} pairs and \eqn{n} targets.
+Nothing is estimated, so there is no variance.
+
+\strong{Assumptions.} Areal weighting assumes each source's value is
+spread over it in proportion to \code{area}.
+
 The split is a model, not a measurement: crime and people cluster
 within units, so a source split by area puts counts where nobody lives.
 A population-weighted \code{area} is usually closer.

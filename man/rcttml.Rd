@@ -110,6 +110,47 @@ standard error \eqn{\sqrt{\sum \phi_i^2} / n}{sqrt(sum phi_i^2) / n}. Prefer
 continuous outcome analysed by regression, as regulators describe it
 (FDA 2023), and \code{"if"} for the standardised risk difference of a 0/1
 outcome. The default \code{"none"} leaves the row without one, as before.
+
+\strong{Setting and notation.} Participants \eqn{i = 1, \dots, n}{i =
+1, ..., n} with outcome \eqn{y_i}, treatment \eqn{d_i \in \{0,
+1\}}{d_i in {0, 1}} and covariates \eqn{x_i}; the estimand is \eqn{\tau
+= E[Y(1) - Y(0)]}{tau = E[Y(1) - Y(0)]}. A continuous outcome is scaled
+to \eqn{\tilde y_i = (y_i - l) / (u - l)}{y~_i = (y_i - l) / (u - l)},
+\eqn{(l, u)} = \code{bounds}, and \eqn{\tilde Q_{di}}{Q~_di} the scaled
+predictions clamped to \eqn{[b, 1 - b]}, \eqn{b} = \code{qbound};
+\eqn{H_i = d_i / g_i - (1 - d_i) / (1 - g_i)}{H_i = d_i / g_i - (1 -
+d_i) / (1 - g_i)}. The fluctuation \eqn{\hat\epsilon}{eps} maximises
+\deqn{\sum_i \tilde y_i \log p_i + (1 - \tilde y_i) \log(1 - p_i),
+\quad p_i = \operatorname{expit}\{\operatorname{logit}(\tilde Q_{d_i i})
++ \epsilon H_i\},}{sum_i y~_i log p_i + (1 - y~_i) log(1 - p_i), p_i =
+expit(logit(Q~_(d_i) i) + eps H_i),}
+then \eqn{Q^*_{1i} = \operatorname{expit}(\operatorname{logit}\tilde
+Q_{1i} + \hat\epsilon / g_i)}{Q*_1i = expit(logit Q~_1i + eps / g_i)},
+\eqn{Q^*_{0i} = \operatorname{expit}(\operatorname{logit}\tilde Q_{0i}
+- \hat\epsilon / (1 - g_i))}{Q*_0i = expit(logit Q~_0i - eps / (1 -
+g_i))}, \eqn{\hat\psi = n^{-1} \sum_i (Q^*_{1i} - Q^*_{0i})}{psi =
+mean(Q*_1i - Q*_0i)}, the influence curve \eqn{IC_i = H_i (\tilde y_i -
+Q^*_{d_i i}) + Q^*_{1i} - Q^*_{0i} - \hat\psi}{IC_i = H_i (y~_i -
+Q*_(d_i) i) + Q*_1i - Q*_0i - psi}, and \code{tmle} is \eqn{(u - l)
+\hat\psi}{(u - l) psi} with standard error \eqn{(u - l)\,
+\mathrm{sd}(IC) / \sqrt n}{(u - l) sd(IC) / sqrt(n)} (divisor \eqn{n -
+1}). \code{unadj} is \eqn{\bar y_1 - \bar y_0}{ybar_1 - ybar_0} with
+\eqn{\sqrt{s_1^2 / n_1 + s_0^2 / n_0}}{sqrt(s_1^2 / n_1 + s_0^2 /
+n_0)}.
+
+\strong{Algorithm.} \eqn{Q} by least squares or the package's logistic
+regression; \eqn{\hat\epsilon}{eps} by Newton's method from 0, a step
+halved (up to 60 times) while it lowers the log-likelihood, at most 200
+steps, converged when the step is at most \eqn{10^{-12} (1 +
+|\epsilon|)}{1e-12 (1 + |eps|)}; no convergence is refused, not
+returned.
+
+\strong{Assumptions.} Randomisation (so \eqn{g} is known or
+consistently estimated and the estimate is consistent whatever
+\eqn{Q}), SUTVA, independent participants, outcomes inside \code{bounds}.
+The standard errors treat \eqn{g} and the scaling bounds as fixed; with
+a fitted \eqn{g} (\code{gx}) that is conservative in a trial. Intervals are
+asymptotic normal.
 }
 \examples{
 set.seed(10)
