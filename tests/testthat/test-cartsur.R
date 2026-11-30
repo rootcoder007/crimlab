@@ -88,3 +88,51 @@ test_that("a missing category follows its surrogate", {
   expect_identical(as.character(predict(f, z)), c("lo", "hi", "hi"))
   expect_identical(lrprd(lrmdl(f), z)$pred, predict(f, z))
 })
+
+test_that("training rows missing the split's column go by the surrogate", {
+  a <- c(1:24, NA)
+  b <- c(1:24, 3)
+  y <- c(rep(0, 12), rep(10, 12), 6)
+  d <- cbind(a = a, b = b)
+  # a: perfect on its 24 rows, gain 600 x 24/25 = 576; b on all 25 rows:
+  # 600.96 - (36 - 36/13) = 567.7; so a splits, and row 25 (b = 3) goes
+  # left by its surrogate b
+  f <- cartr(d, y, sur = TRUE, maxdepth = 1, cp = 0)
+  m <- f$mdl
+  expect_identical(m$var[1], 0L)
+  expect_equal(m$gain[1], 576)
+  expect_identical(m$svar[1], 1L)
+  expect_equal(m$yval[2:3], c(6 / 13, 10))
+  expect_identical(m$n[2:3], c(13L, 12L))
+  expect_equal(f$pred[25], 6 / 13)
+  z <- cbind(a = c(NA, NA, 5), b = c(3, 20, NA))
+  expect_equal(predict(f, z), c(6 / 13, 10, 6 / 13))
+  expect_equal(lrprd(lrmdl(f), z)$pred, predict(f, z))
+  expect_error(cartr(d, y), "missing")
+  expect_message(g <- cartr(d, c(y[-1], NA), sur = 2, maxdepth = 1),
+                 "1 row\\(s\\) with a missing `y` dropped")
+  expect_identical(sum(g$mdl$n[1]), 24L)
+})
+
+test_that("missing values are handled as rpart(usesurrogate = 2) does", {
+  skip_if_not_installed("rpart")
+  set.seed(29)
+  n <- 120
+  d <- data.frame(u = runif(n), v = runif(n), s = runif(n))
+  d$s <- d$u + rnorm(n, sd = 0.05)
+  d$y <- 3 * (d$u > 0.5) + 2 * (d$v > 0.3) + rnorm(n, sd = 0.3)
+  d$u[sample(n, 15)] <- NA
+  d$v[sample(n, 10)] <- NA
+  x <- as.matrix(d[c("u", "v", "s")])
+  f <- cartr(x, d$y, sur = 5, cp = 0.01, minsplit = 20, minbkt = 7)
+  r <- rpart::rpart(y ~ u + v + s, d, control = rpart::rpart.control(
+    cp = 0.01, minsplit = 20, minbucket = 7, xval = 0, maxsurrogate = 5,
+    usesurrogate = 2, surrogatestyle = 0))
+  sp <- r$frame$var != "<leaf>"
+  expect_identical(c("u", "v", "s")[f$mdl$var[f$mdl$var >= 0] + 1L],
+                   as.character(r$frame$var[sp]))
+  # rpart ranks and keeps surrogates on its agreement counts; ties of
+  # equal splits may fall otherwise (first column here, first cut there)
+  expect_equal(unname(predict(f, x)), unname(predict(r, d)),
+               tolerance = 1e-10)
+})

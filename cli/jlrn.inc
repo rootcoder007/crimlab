@@ -153,23 +153,42 @@ inline void nocat(Val &m, int p) {
 bool cartr(Ctx &c, Val &out) {
   int n = 0, p = 0, nt = 0;
   std::vector<double> xv, tv, w;
-  CK(lmat(c, c["x"], "x", n, p, xv));
+  int sur = 0;
+  CK(wholed(c, "sur", 0, 0, sur));
+  if (sur > 100) return c.fail("`sur` must be at most 100.");
+  CK(lmat(c, c["x"], "x", n, p, xv, sur > 0));
   if (n < 2) return c.fail("`x` must be a numeric matrix or a data frame with at least two rows and one column.");
   CK(jlrn::wts(c, n, w));
+  // with surrogates, a row with a missing y is dropped (weight 0; R says so
+  // in a message), its value replaced by one present
+  Val yin = c["y"];
+  if (sur > 0 && yin.t == Val::ARR && yin.a.size() == sat<std::size_t>(n)) {
+    auto miss = [](const Val &e) { return e.t == Val::NUL || (e.t == Val::NUM && std::isnan(e.n)); };
+    const Val *fill1 = nullptr;
+    for (const Val &e : yin.a) {
+      if (!miss(e) && !fill1) fill1 = &e;
+    }
+    const Val f1v = fill1 ? *fill1 : Val();
+    for (int i = 0; fill1 && i < n; ++i) {
+      if (!miss(yin.a[sat<std::size_t>(i)])) continue;
+      yin.a[sat<std::size_t>(i)] = f1v;
+      w[sat<std::size_t>(i)] = 0.0;
+    }
+  }
   Dv yd;
-  const bool reg = readd(c["y"], yd) == NUM;
+  const bool reg = readd(yin, yd) == NUM;
   std::vector<int> k;
   std::vector<std::string> lev;
   int K = 0;
   std::vector<double> prior, loss;
   if (reg) {
-    CK(num(c, c["y"], "y", yd, n));
+    CK(num(c, yin, "y", yd, n));
     bool diff = false;
     for (int i = 0; i < n; ++i) diff = diff || (w[i] > 0.0 && yd[i] != yd[0]);
     if (!diff) return c.fail("`y` is constant.");
     if (c.has("prior") || c.has("loss")) return c.fail("`prior` and `loss` are for classes, not for a numeric `y`.");
   } else {
-    CK(jlrn::cls(c, c["y"], n, k, lev));
+    CK(jlrn::cls(c, yin, n, k, lev));
     K = sat<int>(lev.size());
     std::vector<double> nk(sat<std::size_t>(K), 0.0);
     double W = 0.0;
@@ -216,9 +235,6 @@ bool cartr(Ctx &c, Val &out) {
   if (md > 30) return c.fail("`maxdepth` must be between 0 and 30.");
   CK(wholed(c, "maxcat", 10, 2, mc));
   if (mc > 15) return c.fail("`maxcat` must be between 2 and 15.");
-  int sur = 0;
-  CK(wholed(c, "sur", 0, 0, sur));
-  if (sur > 100) return c.fail("`sur` must be at most 100.");
   Dv cp;
   Val z;
   CK(num(c, arg(c, "cp", z, 0.01), "cp", cp, 1, 0.0));

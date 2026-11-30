@@ -10,7 +10,7 @@
 #' numeric); `lev`, their labels; `nm`, the column names (x1, x2, ...
 #' where one is missing).
 #' @noRd
-.lrnx <- function(x, fn, what = "x", min = 2L, cat = TRUE) {
+.lrnx <- function(x, fn, what = "x", min = 2L, cat = TRUE, na = FALSE) {
   df <- is.data.frame(x)
   if (!(df || (is.matrix(x) && is.numeric(x))) || nrow(x) < min ||
         !ncol(x)) {
@@ -51,8 +51,8 @@
     }
     x <- m
   }
-  if (!all(is.finite(x))) {
-    j <- which(colSums(!is.finite(x)) > 0)[1L]
+  if (!all(is.finite(x) | (na & is.na(x)))) {
+    j <- which(colSums(!is.finite(x) & !(na & is.na(x))) > 0)[1L]
     .ckstop(fn, paste("`%s` must have no missing or infinite value",
                       "(column `%s` has some)"), what, nm[j])
   }

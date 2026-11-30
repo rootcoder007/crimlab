@@ -18,7 +18,7 @@
 
 namespace lrx {
 
-int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o) {
+int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o, bool na) {
   o.n = n;
   o.p = p;
   o.nc.assign(static_cast<std::size_t>(p), 0);
@@ -35,12 +35,19 @@ int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o) {
       o.off[j + 1] = static_cast<int>(o.v.size());
       int *cj = o.c.data() + static_cast<std::int64_t>(j) * n;
       for (int i = 0; i < n; ++i) {
+        if (na && std::isnan(xj[i])) {
+          cj[i] = -1;
+          continue;
+        }
         if (!(xj[i] >= 0.0 && xj[i] < ncat[j]) || xj[i] != std::floor(xj[i])) return CLAB_EDOM;
         cj[i] = static_cast<int>(xj[i]);
       }
       continue;
     }
-    std::copy(xj, xj + n, b.begin());
+    b.clear();
+    for (int i = 0; i < n; ++i) {
+      if (!(na && std::isnan(xj[i]))) b.push_back(xj[i]);
+    }
     std::sort(b.begin(), b.end());
     const int u = static_cast<int>(std::unique(b.begin(), b.end()) - b.begin());
     const std::size_t at = o.v.size();
@@ -56,7 +63,9 @@ int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o) {
     o.off[j + 1] = static_cast<int>(o.v.size());
     const double *v0 = o.v.data() + at, *v1 = o.v.data() + o.v.size();
     int *cj = o.c.data() + static_cast<std::int64_t>(j) * n;
-    for (int i = 0; i < n; ++i) cj[i] = static_cast<int>(std::lower_bound(v0, v1, xj[i]) - v0);
+    for (int i = 0; i < n; ++i) {
+      cj[i] = na && std::isnan(xj[i]) ? -1 : static_cast<int>(std::lower_bound(v0, v1, xj[i]) - v0);
+    }
   }
   return CLAB_OK;
 }
@@ -125,8 +134,13 @@ void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
   const int S = nst(t), H = t.crit == 2 ? 2 : S;
   const int *cj = cd.c.data() + static_cast<std::int64_t>(j) * cd.n;
   w.tch.clear();
+  bool miss = false;
   for (int q = lo; q < hi; ++q) {
     const int i = idx[q], c = cj[i];
+    if (c < 0) {
+      miss = true;
+      continue;
+    }
     if (w.hn[c] == 0) w.tch.push_back(c);
     w.hn[c] += t.ct != nullptr ? t.ct[i] : 1;
     double *h = &w.hw[static_cast<std::size_t>(c) * S];
@@ -139,13 +153,34 @@ void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
   }
   const int m = static_cast<int>(w.tch.size());
   const bool cat = cd.ex[j] == 2;
+  // with missing values: the sums and rows of the observed rows, and the
+  // share of the node's weight they hold
+  std::vector<double> so;
+  double fr = 1.0;
+  if (miss && m > 0) {
+    so.assign(static_cast<std::size_t>(S), 0.0);
+    int co = 0;
+    for (int c : w.tch) {
+      const double *h = &w.hw[static_cast<std::size_t>(c) * S];
+      for (int k = 0; k < H; ++k) so[k] += h[k];
+      co += w.hn[c];
+    }
+    double Wn = 0.0, Wo = 0.0;
+    for (int k = 0; k < (t.crit == 2 ? 1 : S); ++k) {
+      Wn += s[k];
+      Wo += so[k];
+    }
+    fr = Wn > 0.0 ? Wo / Wn : 0.0;
+    s = so.data();
+    cnt = co;
+  }
   if (m > 1) {
     std::sort(w.tch.begin(), w.tch.end());
     const double base = half(t, s);
     // the right side from the left, and the gain of the division
     auto gain = [&]() {
       for (int k = 0; k < H; ++k) w.rt[k] = std::fmax(s[k] - w.lf[k], t.crit == 2 && k == 1 ? -HUGE_VAL : 0.0);
-      return half(t, w.lf.data()) + half(t, w.rt.data()) - base;
+      return fr * (half(t, w.lf.data()) + half(t, w.rt.data()) - base);
     };
     // the codes in the order ord, cut after each in turn; a categorical
     // column keeps the levels to the left of the best cut
@@ -247,6 +282,110 @@ struct Nd {
   double cut, id, wt, risk, cmpl, gain, yval;
 };
 
+// A surrogate split (Breiman, Friedman, Olshen and Stone 1984, sec. 5.3;
+// rpart's rule): another column's split that sends the node's rows the
+// way the primary split sends them. Numeric (lv empty): x <= c goes left
+// when dir is 1, x > c when 0; categorical: lv[c] 1 left, 0 right, -1 a
+// level the node did not hold. a: the agreeing weight over the weight of
+// the rows observed on the primary column.
+struct Sg {
+  int j, dir;
+  double c, a;
+  std::vector<int> lv;
+};
+
+// The surrogates of a split at the rows r, side[i] 1 or 0 where the
+// primary column is observed, 2 where it is missing. For each other column,
+// over the rows observed on both: the cut and direction (numeric) or the
+// partition of the levels, each level to the side the primary split sends
+// most of its weight (categorical: the agreement is a sum over the levels,
+// so this is the best of all partitions, the best cut of the levels
+// ordered by the share sent left), kept when the agreeing weight beats
+// the majority rule on those rows; at most sur, most agreement first.
+std::vector<Sg> surr(const CartIn &in, const std::vector<int> &r, const std::vector<char> &side, int pv, double &wl,
+                     double &W) {
+  std::vector<Sg> sg;
+  wl = W = 0.0;
+  for (int i : r) {
+    if (side[i] == 2) continue;
+    W += in.w[i];
+    wl += side[i] ? in.w[i] : 0.0;
+  }
+  std::vector<int> o;
+  for (int j = 0; j < in.p; ++j) {
+    if (j == pv) continue;
+    const double *xj = in.x + static_cast<std::int64_t>(j) * in.n;
+    o.clear();
+    double Wj = 0.0, wlj = 0.0;
+    for (int i : r) {
+      if (side[i] == 2 || std::isnan(xj[i])) continue;
+      o.push_back(i);
+      Wj += in.w[i];
+      wlj += side[i] ? in.w[i] : 0.0;
+    }
+    const double base = std::fmax(wlj, Wj - wlj);
+    if (in.ncat[j] > 0) {
+      const int L = in.ncat[j];
+      std::vector<double> wL(static_cast<std::size_t>(L), 0.0), wt(wL);
+      for (int i : o) {
+        const int c = static_cast<int>(xj[i]);
+        wt[c] += in.w[i];
+        if (side[i]) wL[c] += in.w[i];
+      }
+      Sg b = {j, 1, 0.0, 0.0, std::vector<int>(static_cast<std::size_t>(L), -1)};
+      double ag = 0.0;
+      bool two[2] = {false, false};
+      for (int c = 0; c < L; ++c) {
+        if (!(wt[c] > 0.0)) continue;
+        b.lv[c] = wL[c] > wt[c] - wL[c] ? 1 : 0;
+        two[b.lv[c]] = true;
+        ag += std::fmax(wL[c], wt[c] - wL[c]);
+      }
+      if (two[0] && two[1] && ag > base) {
+        b.a = ag / W;
+        sg.push_back(b);
+      }
+      continue;
+    }
+    std::stable_sort(o.begin(), o.end(), [&](int u, int v) { return xj[u] < xj[v]; });
+    double best = base, wlo = 0.0, wll = 0.0;
+    Sg b = {-1, 1, 0.0, 0.0, {}};
+    for (std::size_t q = 0; q + 1 < o.size(); ++q) {
+      wlo += in.w[o[q]];
+      wll += side[o[q]] ? in.w[o[q]] : 0.0;
+      if (!(xj[o[q]] < xj[o[q + 1]])) continue;
+      // the agreement of "x <= c goes left", and of its reverse
+      const double al = wll + ((Wj - wlj) - (wlo - wll)), a2 = Wj - al;
+      if (al > best || a2 > best) {
+        const bool d = al >= a2;
+        best = d ? al : a2;
+        b = {j, d ? 1 : 0, xj[o[q]] + 0.5 * (xj[o[q + 1]] - xj[o[q]]), 0.0, {}};
+      }
+    }
+    if (b.j >= 0) {
+      b.a = best / W;
+      sg.push_back(b);
+    }
+  }
+  std::stable_sort(sg.begin(), sg.end(), [](const Sg &u, const Sg &v) { return u.a > v.a; });
+  if (static_cast<int>(sg.size()) > in.sur) sg.resize(static_cast<std::size_t>(in.sur));
+  return sg;
+}
+
+// The side of a row missing the split's column: the first surrogate it
+// has, else the majority (mj 1: left).
+bool bysur(const CartIn &in, const std::vector<Sg> &sg, int mj, int i) {
+  for (const Sg &e : sg) {
+    const double u = in.x[static_cast<std::int64_t>(e.j) * in.n + i];
+    if (std::isnan(u)) continue;
+    if (e.lv.empty()) return (u <= e.c) == (e.dir == 1);
+    const int c = u >= 0.0 && u < static_cast<double>(e.lv.size()) ? static_cast<int>(u) : -1;
+    if (c < 0 || e.lv[c] < 0) continue;
+    return e.lv[c] == 1;
+  }
+  return mj == 1;
+}
+
 // One tree on a subset of the rows.
 struct Fit {
   const CartIn &in;
@@ -256,6 +395,9 @@ struct Fit {
   std::vector<double> sw, fac, afac, cnt, sb;
   std::vector<int> cs;
   std::vector<Nd> nd;
+  std::vector<std::vector<Sg>> sg;  // in.sur > 0: the surrogates of each node
+  std::vector<int> mj;              // and its majority side (1: left)
+  std::vector<char> side;
   double alpha = 0.0, W = 0.0;
   bool intr = false;
   Tgt tg;
@@ -263,6 +405,7 @@ struct Fit {
 
   Fit(const CartIn &i, const Cod &c) : in(i), cd(c), S(i.reg ? 3 : i.K) {
     sw.assign(static_cast<std::size_t>(in.n), 0.0);
+    side.assign(static_cast<std::size_t>(in.n), 0);
     tg = {in.reg ? 2 : in.crit, in.K, in.cls, in.y, sw.data(), nullptr, in.maxcat};
     wkinit(cd, tg, wk);
     sb.assign(static_cast<std::size_t>(S), 0.0);
@@ -310,6 +453,8 @@ struct Fit {
   int push(int lo, int hi, int dep, double id) {
     Nd z = {-1, -1, -1, lo, hi, 0, dep, 0.0, id, 0.0, 0.0, 0.0, 0.0, 0.0};
     nd.push_back(z);
+    sg.emplace_back();
+    mj.push_back(1);
     const int me = static_cast<int>(nd.size()) - 1;
     eval(me);
     return me;
@@ -317,6 +462,10 @@ struct Fit {
 
   int leaf(int me, double &sum) {
     nd.resize(static_cast<std::size_t>(me) + 1);
+    sg.resize(static_cast<std::size_t>(me) + 1);
+    mj.resize(static_cast<std::size_t>(me) + 1);
+    sg[me].clear();
+    mj[me] = 1;
     cnt.resize(static_cast<std::size_t>(me + 1) * S);
     nd[me].var = -1;
     nd[me].rgt = -1;
@@ -342,7 +491,27 @@ struct Fit {
       for (int j = 0; j < in.p; ++j) best1(cd, tg, idx.data(), lo, hi, j, in.minb, sb.data(), hi - lo, 1e-10 * im, sp, wk);
     }
     if (sp.j < 0) return leaf(me, sum);
-    const int mid = part(cd, idx.data(), lo, hi, sp);
+    int mid;
+    if (in.sur > 0) {
+      // the primary split where its column is observed, the surrogates,
+      // then the rows missing it by their surrogates or the majority
+      const int *cj = cd.c.data() + static_cast<std::int64_t>(sp.j) * cd.n;
+      for (int q = lo; q < hi; ++q) {
+        const int i = idx[q], c = cj[i];
+        side[i] = c < 0 ? 2 : (sp.cat ? sp.lv[c] == 1 : c <= sp.a) ? 1 : 0;
+      }
+      const std::vector<int> r(idx.begin() + lo, idx.begin() + hi);
+      double wl = 0.0, wo = 0.0;
+      sg[me] = surr(in, r, side, sp.j, wl, wo);
+      mj[me] = wl >= wo - wl ? 1 : 0;
+      for (int i : r) {
+        if (side[i] == 2) side[i] = bysur(in, sg[me], mj[me], i) ? 1 : 0;
+      }
+      mid = static_cast<int>(std::stable_partition(idx.begin() + lo, idx.begin() + hi, [&](int i) { return side[i] == 1; }) -
+                             idx.begin());
+    } else {
+      mid = part(cd, idx.data(), lo, hi, sp);
+    }
     nd[me].var = sp.j;
     nd[me].cat = sp.cat ? catblk(sp, cd.nc[sp.j], mid - lo >= hi - mid, cs) : -1;
     nd[me].cut = sp.cat ? kutil::nan() : cd.thr(sp.j, sp.a, sp.b);
@@ -421,6 +590,8 @@ struct Fit {
       for (int i : idx) sw[i] = in.w[i] * afac[in.cls[i]];
     }
     nd.clear();
+    sg.clear();
+    mj.clear();
     cnt.clear();
     cs.clear();
     alpha = 0.0;
@@ -432,103 +603,6 @@ struct Fit {
   }
 };
 
-// The surrogate splits of each split of f (Breiman, Friedman, Olshen and
-// Stone 1984, sec. 5.3; rpart's rule): for each other numeric column the
-// cut and direction that send the most weight of the node's rows the way
-// the primary split sends them, kept when that agreement beats the
-// majority rule; for a categorical column the two-way partition of its
-// levels of most agreement, each level to the side where the primary split
-// sends most of its weight (the agreement is a sum over the levels, so this
-// is the best of all partitions, the best cut of the levels ordered by the
-// share sent left); at most in.sur per node, best first.
-void surr(const CartIn &in, const Fit &f, CartOut &o) {
-  const int nn = static_cast<int>(f.nd.size());
-  std::vector<char> lf(static_cast<std::size_t>(in.n), 0);
-  struct Sg {
-    int j, dir;
-    double c, a;
-    std::vector<int> lv;  // categorical: 1 left, 0 right, -1 not at the node
-  };
-  o.soff.assign(1, 0);
-  for (int me = 0; me < nn; ++me) {
-    const Nd &z = f.nd[me];
-    std::vector<Sg> sg;
-    double wl = 0.0, W = 0.0;
-    if (z.var >= 0) {
-      const int mid = f.nd[me + 1].hi;
-      for (int q = z.lo; q < z.hi; ++q) {
-        const int i = f.idx[q];
-        lf[i] = q < mid;
-        W += in.w[i];
-        wl += lf[i] ? in.w[i] : 0.0;
-      }
-      const double base = std::fmax(wl, W - wl);
-      std::vector<int> r(f.idx.begin() + z.lo, f.idx.begin() + z.hi);
-      for (int j = 0; j < in.p; ++j) {
-        if (j == z.var) continue;
-        if (in.ncat[j] > 0) {
-          const int L = in.ncat[j];
-          std::vector<double> wL(static_cast<std::size_t>(L), 0.0), wt(wL);
-          for (int i : r) {
-            const int c = static_cast<int>(in.x[static_cast<std::int64_t>(j) * in.n + i]);
-            if (c < 0 || c >= L) continue;
-            wt[c] += in.w[i];
-            if (lf[i]) wL[c] += in.w[i];
-          }
-          Sg b = {j, 1, 0.0, 0.0, std::vector<int>(static_cast<std::size_t>(L), -1)};
-          double ag = 0.0;
-          bool two[2] = {false, false};
-          for (int c = 0; c < L; ++c) {
-            if (!(wt[c] > 0.0)) continue;
-            b.lv[c] = wL[c] > wt[c] - wL[c] ? 1 : 0;
-            two[b.lv[c]] = true;
-            ag += std::fmax(wL[c], wt[c] - wL[c]);
-          }
-          if (two[0] && two[1] && ag > base) {
-            b.a = ag / W;
-            sg.push_back(b);
-          }
-          continue;
-        }
-        const double *xj = in.x + static_cast<std::int64_t>(j) * in.n;
-        std::stable_sort(r.begin(), r.end(), [&](int u, int v) { return xj[u] < xj[v]; });
-        double al = 0.0, best = base;  // al: the agreement of "x <= c goes left"
-        Sg b = {-1, 1, 0.0, 0.0, {}};
-        double wlo = 0.0, wll = 0.0;
-        for (std::size_t q = 0; q + 1 < r.size(); ++q) {
-          wlo += in.w[r[q]];
-          wll += lf[r[q]] ? in.w[r[q]] : 0.0;
-          if (!(xj[r[q]] < xj[r[q + 1]])) continue;
-          // x <= c left: wll + (right weight above c); x > c left: the rest
-          al = wll + ((W - wl) - (wlo - wll));
-          const double a2 = W - al;
-          if (al > best || a2 > best) {
-            const bool d = al >= a2;
-            best = d ? al : a2;
-            b = {j, d ? 1 : 0, xj[r[q]] + 0.5 * (xj[r[q + 1]] - xj[r[q]]), 0.0, {}};
-          }
-        }
-        if (b.j >= 0) {
-          b.a = best / W;
-          sg.push_back(b);
-        }
-      }
-      std::stable_sort(sg.begin(), sg.end(), [](const Sg &u, const Sg &v) { return u.a > v.a; });
-      if (static_cast<int>(sg.size()) > in.sur) sg.resize(static_cast<std::size_t>(in.sur));
-    }
-    for (const Sg &e : sg) {
-      o.svar.push_back(e.j);
-      o.sdir.push_back(e.dir);
-      o.scut.push_back(e.c);
-      o.sagr.push_back(e.a);
-      o.scat.push_back(e.lv.empty() ? -1 : static_cast<int>(o.scs.size()));
-      o.scs.insert(o.scs.end(), e.lv.begin(), e.lv.end());
-    }
-    o.soff.push_back(static_cast<int>(o.svar.size()));
-    o.maj.push_back(wl >= W - wl ? 1 : 0);
-  }
-}
-
 }  // namespace
 
 int cart(const CartIn &in, CartOut &o) {
@@ -537,7 +611,7 @@ int cart(const CartIn &in, CartOut &o) {
     return CLAB_EARG;
   }
   Cod cd;
-  const int rc = code(in.x, in.n, in.p, in.ncat, 0, cd);
+  const int rc = code(in.x, in.n, in.p, in.ncat, 0, cd, in.sur > 0);
   if (rc != CLAB_OK) return rc;
   std::vector<int> all(static_cast<std::size_t>(in.n));
   for (int i = 0; i < in.n; ++i) all[i] = i;
@@ -598,7 +672,22 @@ int cart(const CartIn &in, CartOut &o) {
     o.nsplit.push_back(ns);
     o.rel.push_back(rk / sc);
   }
-  if (in.sur > 0) surr(in, f, o);
+  if (in.sur > 0) {
+    // the surrogates kept at each node (CartOut)
+    o.soff.assign(1, 0);
+    for (int me = 0; me < nn; ++me) {
+      for (const Sg &e : f.sg[me]) {
+        o.svar.push_back(e.j);
+        o.sdir.push_back(e.dir);
+        o.scut.push_back(e.c);
+        o.sagr.push_back(e.a);
+        o.scat.push_back(e.lv.empty() ? -1 : static_cast<int>(o.scs.size()));
+        o.scs.insert(o.scs.end(), e.lv.begin(), e.lv.end());
+      }
+      o.soff.push_back(static_cast<int>(o.svar.size()));
+      o.maj.push_back(f.mj[me]);
+    }
+  }
   if (in.nf < 2) return CLAB_OK;
   // cross-validation: each fold's rows run down the tree of the others at
   // the geometric means of neighbouring complexities
@@ -627,8 +716,10 @@ int cart(const CartIn &in, CartOut &o) {
       for (int r = 0; r < nc; ++r) {
         while (g.nd[at].var >= 0 && g.nd[at].cmpl > be[r] * sh) {
           const Nd &z = g.nd[at];
-          at = goleft(in.x[static_cast<std::int64_t>(z.var) * in.n + i], z.cut, z.cat, g.cs.data(), cd.nc[z.var]) ? at + 1
-                                                                                                                 : z.rgt;
+          const double v = in.x[static_cast<std::int64_t>(z.var) * in.n + i];
+          const bool l = std::isnan(v) && in.sur > 0 ? bysur(in, g.sg[at], g.mj[at], i)
+                                                     : goleft(v, z.cut, z.cat, g.cs.data(), cd.nc[z.var]);
+          at = l ? at + 1 : z.rgt;
         }
         double e;
         if (in.reg) {

@@ -48,8 +48,9 @@ struct Cod {
     return m < q[b] ? m : q[a];
   }
 };
-// CLAB_EDOM for a categorical value outside 0..L-1.
-int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o);
+// CLAB_EDOM for a categorical value outside 0..L-1. na: a missing value
+// (NaN) is allowed and coded -1, which best1() leaves out.
+int code(const double *x, int n, int p, const int *ncat, int maxb, Cod &o, bool na = false);
 
 // What a split is judged on. crit 0: Gini, 1: entropy (K classes, cls the
 // class of each row); 2: the sum of squares of y. wt: the weight of each
@@ -91,7 +92,9 @@ struct Spl {
 // The best split of the rows idx[lo..hi) on column j, each child holding
 // at least minb rows, kept in sp when its gain passes sp.gain by more than
 // tol (so of equal splits the first found stays). s, cnt: the sums and the
-// rows of the node.
+// rows of the node. Rows missing column j (code -1) are left out: the gain
+// is then that of the rows observed, times their share of the node's
+// weight, and minb counts the rows observed (rpart's rule).
 void best1(const Cod &cd, const Tgt &t, const int *idx, int lo, int hi, int j,
            int minb, const double *s, int cnt, double tol, Spl &sp, Wk &w);
 // idx[lo..hi) with the rows that go left first, in their order; returns
