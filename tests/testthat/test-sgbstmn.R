@@ -50,3 +50,22 @@ test_that("probabilities, classes and folds", {
   expect_true(g$ntree >= 1 && g$ntree <= 20)
   expect_error(sgbst(gx, factor(rep("a", 30)), "multinom"), "constant")
 })
+
+test_that("the kept model forecasts as predict() does, from JSON too", {
+  f <- sgbst(gx, gy, "multinom", ntree = 15, nsplit = 2, bag = 0.8,
+             minnode = 3)
+  z <- gx[c(1, 15, 30), , drop = FALSE]
+  js <- lrmdl(f)
+  for (ty in c("response", "link")) {
+    expect_equal(unname(lrprd(js, z, ty)$pred), unname(predict(f, z, ty)),
+                 tolerance = 1e-14)
+    expect_equal(unname(lrprd(f, z, ty)$pred), unname(predict(f, z, ty)),
+                 tolerance = 1e-14)
+  }
+  expect_identical(lrprd(js, z, "class")$pred, predict(f, z, "class"))
+  expect_identical(lrprd(js, z)$lev, c("a", "b", "c"))
+  expect_equal(rowSums(lrprd(js, z)$pred), rep(1, 3))
+  bad <- f$mdl
+  bad$off <- bad$off[-2L]
+  expect_error(lrprd(bad, z), "one per class")
+})
