@@ -55,6 +55,10 @@ The estimate on the full data is not returned (compute it with
 replicate on which the scaling fails stops the whole call. The
 replicates are not aligned: a Basic Space dimension whose sign flips
 between replicates inflates \code{se}. \code{nboot = 1} gives \code{se} \code{NaN}.
+
+\strong{Notation, algorithm and assumptions.} As in the paragraphs
+above; the key assumption is that respondents are independent and
+identically distributed.
 }
 \examples{
 set.seed(1)
@@ -63,7 +67,7 @@ scboot(Z, nboot = 10)$se
 }
 \references{
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to
-the Bootstrap}. Chapman & Hall.
+the Bootstrap}. Chapman & Hall. \doi{10.1007/978-1-4899-4541-9}
 }
 \seealso{
 Other scaling:

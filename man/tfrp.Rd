@@ -105,6 +105,18 @@ probability of the time law left out and the total weight of the
 intensity nodes (1 up to quadrature error and the mass below the
 grid, which adds only to \eqn{P(Y = 0)}). The probabilities of the
 counts above \code{ymax} are not returned, so \code{p} sums to less than 1.
+
+\strong{Notation.} As in the model above; \eqn{B} = \code{nsim} (or 1 when
+every rate interval is degenerate).
+
+\strong{Algorithm.} The quadrature and Monte Carlo steps above, in
+that order; there is no iteration.
+
+\strong{Assumptions.} Those of Curran et al. (1998): transfer,
+persistence and recovery independent; loss hour by hour at the drawn
+rates; the time since the offence of the stated law. The answer is
+only as good as the parameter ranges, which come from experiments
+rather than from the case.
 }
 \examples{
 par <- c(80, 50, 0.5, 0.05, 0.8, 0.9, 0.1, 0.2, 0.4, 0.6, 0.05, 0.1,

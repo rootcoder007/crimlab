@@ -50,6 +50,17 @@ which crime rarely is: a crosswalked count is an estimate.
 
 Errors: link and record vectors of different lengths, negative or
 non-finite \code{w}, non-finite \code{x}.
+
+\strong{Notation.} Links \eqn{(s, t)} from source to target areas
+with shares \eqn{w_{st}}{w_st} (1 without \code{w}); records with value
+\eqn{x} in source area \code{unit}.
+
+\strong{Algorithm.} The records are totalled by source, then
+distributed over the links; closed form.
+
+\strong{Assumptions.} The value of a source is spread over its targets
+in proportion to the shares (area weights assume an even spread), as
+said above.
 }
 \examples{
 # old areas a, b merge into A; c splits between A and B by area

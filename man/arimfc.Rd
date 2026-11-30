@@ -38,6 +38,18 @@ the error in the estimated coefficients.
 Errors: \code{y} with fewer than 24 values or not finite; \code{h} not a whole
 number from 1 to \eqn{2^{26}}{2^26}; a series that is constant once
 differenced; a fit that fails.
+
+\strong{Notation.} Counts \eqn{y_1, \dots, y_n}{y_1, ..., y_n};
+\eqn{\phi}{phi}, \eqn{\theta}{theta}, \eqn{\sigma^2}{sigma2} as above;
+\eqn{L} the exact Gaussian likelihood of the differenced series.
+
+\strong{Algorithm.} A conditional-sum-of-squares fit gives the start;
+the exact likelihood is then maximised with the Kalman filter on the
+state-space form, as \code{stats::arima(method = "CSS-ML")}; forecasts and
+their standard errors come from the filter's predictions.
+
+\strong{Assumptions.} A stationary, invertible ARMA(1,1) after one
+difference, with Gaussian white noise; counts treated as continuous.
 }
 \examples{
 # 48 simulated months of counts

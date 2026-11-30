@@ -67,6 +67,60 @@ everyone is followed only briefly, a low share failing and slow failure
 look alike and the estimates are unstable (large standard errors).
 \code{pfail} is the mean of \code{delta} over the people, the estimated share who
 would ever fail.
+
+\strong{Notation.} People \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+follow-up \eqn{t_i > 0}{t_i > 0} and failure indicator
+\eqn{d_i \in \{0, 1\}}{d_i in {0, 1}} (\code{event}); \eqn{x_i} the row
+of \code{x} with an intercept first, the same \eqn{p + 1} columns in both
+parts; \eqn{\gamma} the \code{"fail"} and \eqn{\beta} the \code{"time"}
+coefficients, \eqn{\eta_i = x_i^\top \beta}{eta_i = x_i' beta}. The
+parameter vector is \eqn{\theta = (\gamma, \beta, \log k)}{theta =
+(gamma, beta, log k)} (Weibull), \eqn{(\gamma, \beta)} (exponential,
+\eqn{k = 1}) or \eqn{(\gamma, \beta, \log\sigma)}{(gamma, beta,
+log sigma)} (lognormal). The Weibull densities are
+\eqn{\log f_i(t) = \log k - k\eta_i + (k - 1)\log t - (t /
+\lambda_i)^k}{log f_i(t) = log k - k eta_i + (k - 1) log t - (t /
+lambda_i)^k}, so \code{R}'s \code{dweibull(t, shape = k, scale = lambda_i)};
+the lognormal is \code{dlnorm(t, eta_i, sigma)}.
+
+\strong{Algorithm.} \eqn{\hat\theta}{theta_hat} maximises
+\eqn{\ell}{l} above by BFGS on the inverse Hessian with the analytic
+gradient and a backtracking (Armijo, constant \eqn{10^{-4}}{1e-4},
+halving, at most 60 halvings) line search, from
+\eqn{\gamma_0 = \operatorname{logit}(\min(0.95, \bar d + 0.05))}{gamma_0
+= logit(min(0.95, dbar + 0.05))} with \eqn{\bar d} the share failing,
+\eqn{\beta_0} the mean log time of the failures, the slopes 0, and
+\eqn{\log k = 0} (Weibull) or \eqn{\log\sigma}{log sigma} the log
+standard deviation (divisor the number of failures, at least
+\eqn{10^{-2}}{0.01}) of the failures' log times (lognormal). It stops
+when the largest gradient element is at most \eqn{10^{-8} (1 +
+|\ell|)}{1e-8 (1 + |l|)}, when no step lowers \eqn{-\ell}{-l} even
+down the gradient, or when three accepted steps in a row lower it by no
+more than its rounding (all three count as converged, \code{conv = 1}), or
+after \code{maxit} steps (\code{conv = 0}, the last point returned).
+
+\strong{Standard errors and intervals.} \eqn{\widehat{\mathrm{Var}}(\hat
+\theta) = H^{-1}}{Var_hat(theta_hat) = H^-1}, \eqn{H} the Hessian of
+\eqn{-\ell}{-l} at \eqn{\hat\theta}{theta_hat} by central differences
+of the analytic gradient (step \eqn{10^{-5} \max(1,
+|\hat\theta_k|)}{1e-5 max(1, |theta_k|)}), symmetrised; when it is not
+positive definite every \code{se} is \code{NA}. Each row has the Wald interval
+\eqn{\hat\theta_k \pm z_{1-\alpha/2}\, \mathrm{se}_k}{theta_k +/-
+z_(1 - alpha/2) se_k} on the scale shown (the shape on the log scale),
+\eqn{z = \hat\theta_k / \mathrm{se}_k}{z = theta_k / se_k} and the
+two-sided normal \eqn{p = 2\Phi(-|z|)}{p = 2 Phi(-|z|)}, all
+asymptotic. \code{aic} \eqn{= -2\ell + 2 m}{= -2 l + 2 m} with \eqn{m} the
+number of parameters; \code{pfail} \eqn{= n^{-1} \sum_i
+\hat\delta_i}{= mean of delta_i_hat}.
+
+\strong{Assumptions.} Censoring independent of the failure time given
+\eqn{x_i}; the logistic and the chosen time distribution correct; the
+same covariates in both parts. The share who never fail is identified
+only by the plateau of the follow-up; with short follow-up the model
+is weakly identified, and the Wald intervals (especially for
+\eqn{\gamma}) can be far from their nominal coverage. Times must be
+positive, \code{event} must contain both failures and censored times, and
+the model is refused when the likelihood is not finite at the start.
 }
 \examples{
 set.seed(10)

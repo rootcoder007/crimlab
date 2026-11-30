@@ -61,6 +61,23 @@ offender's base, say). The mean direction of points depends on the
 origin chosen. That \code{R} lies in \verb{[0, 1]} is proved in Lean: see
 \code{proof("dirmn")}.
 }
+\details{
+\strong{Notation.} Directions \eqn{\theta_i}{theta_i}, \eqn{i = 1,
+\dots, n}{i = 1, ..., n}, in radians anticlockwise from east; for
+points, \eqn{\theta_i = \operatorname{atan2}(y_i - o_y, x_i -
+o_x)}{theta_i = atan2(y_i - oy, x_i - ox)} from the origin \eqn{o}
+(planar; with \code{lonlat = TRUE} from the degrees as for \code{\link[=cgstat]{cgstat()}});
+weights \eqn{w_i \ge 0}{w_i >= 0}, 1 each by default.
+
+\strong{Algorithm.} Closed form; \code{theta} is reduced to \eqn{[0, 2\pi)}{[0,
+2 pi)} and \code{bearing} \eqn{= (90 - 180 \bar\theta / \pi) \bmod
+360}{= (90 - 180 theta / pi) mod 360}. \code{sd} is \code{Inf} at \eqn{R = 0}.
+
+\strong{Assumptions.} A descriptive summary: no test of uniformity
+(such as Rayleigh's) is made, and a bimodal set of directions (two
+opposite routes) gives a small \code{R} and a mean direction that
+describes neither.
+}
 \examples{
 dirmn(c(1, 2, 0), c(1, 1, 3), origin = c(0, 0))
 dirmn(angle = c(0.1, 0.2, 6.2))

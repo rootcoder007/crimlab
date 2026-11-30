@@ -81,6 +81,18 @@ depend on the reference data.
 \details{
 The orders and rows are drawn in the compiled core from \code{seed}, the same
 on every platform; \code{f} is called once on all the rows.
+
+\strong{Notation.} As above: \eqn{M} sampled orders and background
+rows, \eqn{b_1}, \eqn{b_2} the two hybrid rows of each draw.
+
+\strong{Algorithm.} Monte Carlo over random input orders and rows of
+\code{x} (the compiled core's generator from \code{seed}), two calls of \code{f} per
+draw and input; the standard error is that of the Monte Carlo mean.
+
+\strong{Assumptions.} The explanation describes the prediction
+function \code{f} on these rows, not the world: it is not causal, and where
+inputs are correlated, setting one while holding the others makes rows
+the data never contain.
 }
 \examples{
 set.seed(5)

@@ -48,6 +48,30 @@ of the mean-filled responses. Each draw is reflected so the first item
 loads positively (rotated onto the first draw with several
 dimensions). Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} Respondents \eqn{i}, items \eqn{j}, categories \eqn{c = 1,
+\dots, C_j}{c = 1, ..., C_j} (the ordered levels of item \eqn{j}),
+latent \eqn{y^*_{ij}}{y*_ij}, factors \eqn{\phi_i \in
+\mathbb{R}^d}{phi_i in R^d}, loadings \eqn{\lambda_j}{lambda_j},
+cutpoints \eqn{\gamma_{jc}}{gamma_jc}.
+
+\strong{Algorithm.} Cowles's Metropolis-Hastings step for the cutpoints, then
+the Gibbs draws of \eqn{y^*}{y*}, the loadings and the factors, as
+above; \code{accept} reports the cutpoint acceptance rate after the
+burn-in.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} A normal latent response with unit variance and the
+probit
+thresholds; items conditionally independent given \eqn{\phi_i}{phi_i};
+identification only up to sign (and rotation with several
+dimensions), fixed by the reflection above.
+}
 \examples{
 set.seed(1)
 th <- rnorm(60)

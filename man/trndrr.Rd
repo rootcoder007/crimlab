@@ -90,6 +90,19 @@ When every count falls in the first or the last period the likelihood
 rises without bound: the rate ratio is 0 or \code{Inf}, with \code{NA} for the
 rest of its row, and a warning. Sen's interval needs enough periods:
 \code{clamp} is \code{TRUE} when an end had to be the extreme slope.
+
+\strong{Notation.} Periods \eqn{t = 1, \dots, n}{t = 1, ..., n} with
+counts \eqn{y_t}, times \eqn{x_t} (1, 2, ... by default) and exposures
+\eqn{e_t}; \eqn{\mu_t} the fitted mean.
+
+\strong{Algorithm.} The Poisson fit by iteratively reweighted least
+squares, the steps and convergence rule of \code{\link[stats:glm]{stats::glm()}}; the exact
+Mann-Kendall law by enumerating the orderings (at most 8 periods);
+the rest closed form.
+
+\strong{Assumptions.} Independent periods (see above); a log-linear
+trend in the rate for the rate ratio; the quasi-Poisson switch at
+\eqn{\hat\phi > 1.5}{phi > 1.5} is a rule of thumb, not a test.
 }
 \examples{
 y <- c(402, 377, 390, 368, 331, 310, 305)

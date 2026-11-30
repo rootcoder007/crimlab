@@ -74,6 +74,28 @@ coefficients give a logistic analogue of Cleary's criterion, a relaxation of
 sufficiency; fitted within each group on the score alone it is the Platt
 scaling by group of Barocas, Hardt and Narayanan (2023, ch. 3).
 }
+\section{Setting and notation}{
+
+Rows \eqn{i} with outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}},
+predictors \eqn{x_i}, weights \eqn{w_i}, design \eqn{Z} (an intercept
+and the predictors), \eqn{\eta_i = z_i'\beta}{eta_i = z_i'b},
+\eqn{\hat\pi_i}{pi_i} the fitted chances, \eqn{\ell}{l} the log
+likelihood.
+}
+
+\section{Algorithm}{
+
+Newton-Raphson as above, on centred columns, stopping when no
+step moves a coefficient by more than \code{tol} (or an error after
+\code{maxit} steps).
+}
+
+\section{Assumptions}{
+
+Independent rows (given the predictors) with a logistic mean; the
+standard errors are large-sample and model-based.
+}
+
 \examples{
 set.seed(1)
 x <- matrix(rnorm(300 * 2), 300)

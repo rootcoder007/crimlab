@@ -95,6 +95,30 @@ A higher rating means better only on a scale that runs that way. Give
 \code{lvls} from the least to the most favourable so that \code{probbet}
 reads as its name says.
 }
+\section{Setting and notation}{
+
+Categories \eqn{i = 1, \dots, K}{i = 1, ..., K} (\code{lvls}, lowest
+first); \eqn{p_i}, \eqn{q_i} the shares in the group and the
+reference, \eqn{Q_i} the reference's cumulative shares, \eqn{A} the
+probability of a higher rating, \eqn{n_1}, \eqn{n_0} the effective
+sizes, \eqn{\sigma_1^2}{sigma_1^2}, \eqn{\sigma_0^2}{sigma_0^2} the
+placement variances.
+}
+
+\section{Algorithm}{
+
+Closed forms; the interval \eqn{\mathrm{logit}^{-1}(\mathrm{logit}(A)
+\pm z\, \mathrm{se}(A) / (A (1 - A)))}{plogis(qlogis(A) +/- z se(A) / (A
+(1 - A)))}, the delta method on the logit scale.
+}
+
+\section{Assumptions}{
+
+Independent samples of group and reference; the effective sizes stand
+for the designs (one per group, the median over categories); the scale
+is ordinal and runs from least to most favourable.
+}
+
 \examples{
 # your own table: a made-up four-level rating for two groups, with limits
 own <- data.frame(

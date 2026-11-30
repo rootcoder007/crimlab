@@ -54,6 +54,28 @@ normal of a uniform of Philox4x32-10 (Salmon et al. 2011), sweep
 \eqn{t} on stream \eqn{t} of key \code{seed}, so a chain is the same on
 every platform. The default start is the posterior mode of \code{\link[=irtem]{irtem()}}.
 }
+\details{
+\strong{Notation.} Legislators \eqn{i = 1, \dots, n}{i = 1, ..., n}, votes
+\eqn{j = 1, \dots, m}{j = 1, ..., m}, \eqn{y_{ij} \in \{0, 1\}}{y_ij in
+{0, 1}} (missing skipped), ideal points \eqn{x_i \in \mathbb{R}^d}{x_i
+in R^d}, \eqn{v} = \code{bvar}.
+
+\strong{Algorithm.} Albert and Chib's data augmentation as above: each sweep
+draws every latent \eqn{y^*_{ij} \sim N(\beta_j^\top x_i - \alpha_j,
+1)}{y*_ij ~ N(beta_j' x_i - alpha_j, 1)} truncated to the side of the
+vote, then the vote and the legislator parameters from their normal
+full conditionals.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} Probit link, votes independent given the parameters,
+quadratic-normal utilities; the space is identified only up to
+rotation, reflection and scale, which the priors fix only loosely.
+}
 \examples{
 votes <- rbind(c(1, 1, 0, 0), c(1, 1, 1, 0), c(0, 1, 1, 1),
                c(0, 0, 1, 1), c(1, 0, 0, 0))

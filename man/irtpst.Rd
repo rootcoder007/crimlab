@@ -46,6 +46,11 @@ Standardising fixes location and scale but not the sign (reflection)
 or, for \eqn{d > 1}, the rotation: a chain that flips between
 reflections gives means near 0 and wide intervals. No convergence
 diagnostic is computed.
+
+\strong{Notation and algorithm.} As above: a pass over the draws.
+
+\strong{Assumptions.} The draws are from a converged chain of the
+posterior, aligned in sign and rotation.
 }
 \examples{
 set.seed(1)

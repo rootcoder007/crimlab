@@ -30,6 +30,20 @@ probit of the Gaussian utility difference with \eqn{\beta = 15}{beta = 15}
 and
 equal dimension weights.
 }
+\details{
+\strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, ideal points
+\eqn{x_i \in \mathbb{R}^d}{x_i in R^d}, normals \eqn{n_j}, midpoints
+\eqn{m_j}; the outcome locations \eqn{m_j \pm n_j / 2}{m_j +/- n_j /
+2}.
+
+\strong{Algorithm.} Exactly \code{maxit} sweeps of the fixed-point updates
+above; no likelihood is maximised and there is no convergence test.
+
+\strong{Assumptions.} A heuristic in the family of DW-NOMINATE, not
+its estimator: no dynamics over Congresses, no estimated
+\eqn{\beta}{beta} or weights; the space is identified up to rotation
+and reflection.
+}
 \examples{
 set.seed(1)
 v <- matrix(rbinom(600, 1, 0.5), 20, 30)

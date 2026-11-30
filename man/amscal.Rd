@@ -33,6 +33,24 @@ respondent's least-squares regression of the placements on those
 positions (defined with two placements or more; a slope of zero is
 set to 1e-10).
 }
+\details{
+\strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n},
+stimuli \eqn{j = 1, \dots, J}{j = 1, ..., J}, \eqn{z_i} the vector of
+respondent \eqn{i}'s placements, \eqn{a_i}, \eqn{b_i} the intercept
+(\code{alpha}) and slope (\code{beta}), \eqn{\hat z}{zhat} the positions.
+
+\strong{Algorithm.} The \eqn{J \times J}{J x J} matrix \eqn{\sum_i (I -
+P_i)}{sum_i (I - P_i)} is accumulated over the complete respondents
+and eigen-decomposed; the eigenvector of the smallest eigenvalue
+orthogonal to the constant is standardised and signed; each
+respondent's \eqn{(a_i, b_i)} is then a least-squares line, no
+iteration.
+
+\strong{Assumptions.} Every respondent sees the same positions up to a
+linear distortion, with errors of equal variance across stimuli; the
+solution is the least-squares one, with no standard error (see
+\code{\link[=scboot]{scboot()}} or \code{\link[=bamscl]{bamscl()}}).
+}
 \examples{
 # 40 simulated respondents place five stimuli on a 1-7 scale
 set.seed(1)

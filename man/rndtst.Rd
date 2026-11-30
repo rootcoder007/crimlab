@@ -124,6 +124,19 @@ Errors: \code{y} not finite numbers; \code{tr} not 0 or 1, one per value of \cod
 to 1000000, or \code{nperm} times the units above 10000000; \code{seed} not a
 whole number from 0 to 2147483647; with \code{stat = "ratio"}, \code{y} not 0 or
 1 or \code{block} not pairs.
+
+\strong{Notation.} Units \eqn{i = 1, \dots, N}{i = 1, ..., N},
+outcome \eqn{y_i}, arm \eqn{z_i \in \{0, 1\}}{z_i in {0, 1}}, blocks
+\eqn{b}; \eqn{T_0 = T(z, v)} the observed statistic; \eqn{\pi}{pi}
+an assignment of the design.
+
+\strong{Algorithm.} Enumeration or Monte Carlo as stated above; the
+interval ends exactly from the jump points (\code{"diff"}) or by 60
+bisections (\code{"rank"}).
+
+\strong{Assumptions.} The assignment was randomised as the design
+says; the test is exact for the sharp null of no effect for any unit,
+and the interval assumes a constant additive effect.
 }
 \section{Matched pairs with a binary outcome (\code{stat = "ratio"})}{
 

@@ -37,6 +37,15 @@ given: counts of events by place are not independent.
 
 Errors: \code{units} not a named list of two categories at least, of
 character vectors; fewer than two units in all.
+
+\strong{Notation.} Units \eqn{u = 1, \dots, U}{u = 1, ..., U},
+categories \eqn{p}, counts \eqn{c_{up}}{c_up} as above.
+
+\strong{Algorithm.} One tabulation of the units by category, then
+Pearson's correlations in closed form (\code{NA} for a category whose
+counts do not vary).
+
+\strong{Assumptions.} Descriptive only (no test, as said above).
 }
 \examples{
 # simulated events of three categories in 20 areas

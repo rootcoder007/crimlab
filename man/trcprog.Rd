@@ -50,6 +50,27 @@ description of the pace so far, not a forecast. Any count of commitments
 completed over time can be modelled the same way: set \code{total} and
 \code{start}.
 }
+\section{Setting and notation}{
+
+\eqn{c} the Calls completed by the last count, \eqn{T} the years from
+\code{start} to that count's year end, \eqn{N} = \code{total}, \eqn{\hat r = c /
+T}{r = c / T} the rate, \eqn{(r_l, r_u)} its exact Poisson interval
+\eqn{(\chi^2_{2c,\alpha/2} / 2T, \chi^2_{2c+2,1-\alpha/2} /
+2T)}{(qchisq(alpha/2, 2c) / (2T), qchisq(1 - alpha/2, 2c + 2) /
+(2T))}, and the projected year \eqn{y_{last} + (N - c) / r}{y_last + (N
+- c) / r} at each rate.
+}
+
+\section{Algorithm}{
+
+Closed forms.
+}
+
+\section{Assumptions}{
+
+A Poisson process of constant rate from \code{start}, as said above.
+}
+
 \examples{
 p <- trcprog()
 p

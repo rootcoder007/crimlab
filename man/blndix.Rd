@@ -66,6 +66,14 @@ about the assignment, not whether the effect estimate is biased.
 
 Errors: \code{x} not a 2 x 3 table of whole counts from 0 with at least one
 answer; \code{level} not strictly between 0 and 1.
+
+\strong{Notation.} The \eqn{2 \times 3}{2 x 3} table of counts, its
+shares \eqn{P_{gj}}{P_gj} and the weights \eqn{w_{gj}}{w_gj} as above.
+
+\strong{Algorithm.} Closed form.
+
+\strong{Assumptions.} Participants answer independently; the normal
+intervals are asymptotic and poor in small arms.
 }
 \examples{
 # the CRISP trial (Bang et al. 2004, table 7)

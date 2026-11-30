@@ -90,6 +90,36 @@ the two ends combine); a uniform baseline gives back \code{\link[=nnhclu]{nnhclu
 threshold. Grouping is \code{\link[=nnhclu]{nnhclu()}}'s first order; higher orders are not
 formed.
 }
+\details{
+\strong{Notation.} Incident locations \eqn{p_i}, \eqn{i = 1, \dots,
+n}{i = 1, ..., n}; baseline locations \eqn{q} with sizes \eqn{s_q \ge
+0}{s_q >= 0} (\code{bw}, 1 each when \code{NULL}) and \eqn{B = \sum_q s_q}{B =
+sum_q s_q}; \eqn{h} the kernel bandwidth; \eqn{z = \Phi^{-1}(p)}{z =
+qnorm(p)} for the argument \code{p} (so the default 0.5 gives \eqn{z = 0},
+the threshold at the expected mean distance).
+
+\strong{Algorithm.} (1) \eqn{\lambda_i} by the kernel sum above for
+every incident, and \code{thr} \eqn{= f / \sqrt{\lambda_i}}{= f /
+sqrt(lambda_i)} (\code{Inf} when \eqn{\lambda_i = 0}{lambda_i = 0}).
+(2) Each unit's number of links, by a scan of all
+\eqn{n(n-1)/2}{n (n - 1) / 2} pairs with the rule above. (3) The units
+are taken in decreasing number of links (ties by row); each one with
+at least one link and not yet in a group starts a group and takes
+every unit linked to it that is not yet in a group (one pass, not a
+transitive closure). (4) Groups of at least \code{minpts} units are kept and
+numbered by decreasing size (ties by the order they were started);
+their centres, centres of minimum distance and ellipses are those of
+\code{\link[=nnhclu]{nnhclu()}} with \code{k} and \code{c}. Cost \eqn{O(n^2 + n\, m)}{O(n^2 + n m)}
+for \eqn{m} baseline units.
+
+\strong{Assumptions.} The threshold is calibrated to the
+nearest-neighbour distance of a Poisson process of intensity
+\eqn{\lambda_i} without edge correction (Clark and Evans 1954); the
+baseline must be in the same coordinates as \code{x}, and the result depends
+on \code{h} as much as on the incidents. No significance is attached to a
+cluster. \code{bw} with a zero sum, a negative size, a non-positive \code{h}, and
+a \code{p} that makes \eqn{f \le 0}{f <= 0} are refused.
+}
 \examples{
 set.seed(1)
 town <- cbind(x = rnorm(400, 0, 1), y = rnorm(400, 0, 1))

@@ -95,6 +95,34 @@ are missing or not numbers; \code{trim} outside \eqn{[0, 0.5)}; \code{bins} not 
 whole number from 1 to 10000; covariates that separate the trial from
 the rest or are collinear (the sampling model cannot be fitted).
 }
+\section{Setting and notation}{
+
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}; \eqn{S_i \in \{0, 1\}}{S_i in
+{0, 1}} the trial indicator, \eqn{x_i \in \mathbb{R}^p}{x_i} the
+covariates, \eqn{e_i} the trimmed sampling score, \eqn{w_i} the weight,
+\eqn{\mathcal{T}}{T} the target rows, \eqn{B} the bins (\code{bins}). The
+estimand the weights serve is a mean over the target, such as the
+target average treatment effect \eqn{E[Y(1) - Y(0) \mid
+\mathcal{T}]}{E[Y(1) - Y(0) | T]}; no outcome is used here.
+}
+
+\section{Algorithm}{
+
+The maximum-likelihood logistic regression of \code{\link[=lgtreg]{lgtreg()}} in the
+compiled core (tolerance \eqn{10^{-10}}{1e-10}, at most 50
+iterations; refused when the covariates separate the trial from the
+rest), then the closed forms above.
+}
+
+\section{Assumptions}{
+
+Generalising with these weights assumes that, given \eqn{x}, trial
+membership is independent of the treatment effect (no unmeasured
+effect modifier differs between trial and target), positivity
+(every target unit has \eqn{P(S = 1 \mid x) > 0}{P(S = 1 | x) > 0}), and
+a correctly specified logistic model for \eqn{S}.
+}
+
 \examples{
 set.seed(8)
 n <- 600

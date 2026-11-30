@@ -68,6 +68,19 @@ Diamond and Hainmueller 2010) is
 A placebo whose weights cannot be solved counts as below the treated
 unit. The smallest \eqn{p} possible is \eqn{1 / (1 + J)}{1 / (1 + J)}, so
 with few comparison units the test cannot reject at the usual levels.
+
+\strong{Notation.} The treated unit \eqn{1}, comparison units \eqn{j =
+1, \dots, J}{j = 1, ..., J}, periods \eqn{t}, \eqn{T_0} before and
+\eqn{T_1} after adoption; \eqn{w} the weights on the simplex.
+
+\strong{Algorithm.} Wolfe's minimum-norm-point algorithm on the
+columns of the matched matrix (one per comparison unit), exact up to
+rounding; the placebos repeat it with each comparison unit as the
+treated one and the others as its pool.
+
+\strong{Assumptions.} As stated above: the treated unit's untreated
+path is a convex combination of the comparison units' paths, no
+spillover to the comparison units, and no anticipation.
 }
 \section{Predictors}{
 

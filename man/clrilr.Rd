@@ -43,6 +43,14 @@ predictors; the ilr ones are not. A large \code{ps} moves the small parts:
 keep it well below the smallest part measured. Errors: \code{x} with fewer
 than two parts, or with values below 0 or not finite; \code{ps} below 0; an
 unknown \code{type}.
+
+\strong{Notation.} Rows \eqn{i}, parts \eqn{j = 1, \dots, d}{j = 1,
+..., d}, closed parts \eqn{x_{ij}} as above.
+
+\strong{Algorithm.} Closed form, row by row.
+
+\strong{Assumptions.} The parts are a closed composition; zeros are
+handled only by the pseudocount, which changes the small parts' logs.
 }
 \examples{
 x <- rbind(c(Ca = 60, P = 25, Fe = 10, Zn = 5),

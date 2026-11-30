@@ -60,6 +60,18 @@ example all points on a line) are refused. High orders on raw
 coordinates far from the origin are ill-conditioned: centre the
 coordinates first.
 }
+\section{Setting and notation}{
+
+As above: \eqn{s_i = (x_i, y_i)}, \eqn{F}, \eqn{p}, \eqn{\beta}{beta},
+\eqn{\sigma^2}{sigma^2}.
+}
+
+\section{Algorithm}{
+
+Least squares in closed form (normal equations, refused when
+\eqn{F} is of lower rank).
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))

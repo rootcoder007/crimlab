@@ -43,6 +43,17 @@ so \eqn{G = 1}{G = 1} means exactly one of the two generations
 attended (or, under \code{"lowerbnd"}, at least one). Vectors are recycled
 to a common length.
 }
+\section{Algorithm}{
+
+The case rule above, element by element.
+}
+
+\section{Assumptions}{
+
+The answers are what the respondent knows; an unknown answer is not
+imputed.
+}
+
 \examples{
 genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA))
 genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA),

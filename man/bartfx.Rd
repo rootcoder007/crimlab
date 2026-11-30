@@ -85,7 +85,7 @@ second class) at the rows of \code{x} and \code{newx}. Berk (2019, sec. 5.7)
 finds no advantage of BART over forests for risk forecasts; it is here
 for comparison.
 }
-\section{Model and prior}{
+\section{Setting, notation, model and prior}{
 
 Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i}, an
 outcome

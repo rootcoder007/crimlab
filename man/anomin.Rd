@@ -70,6 +70,28 @@ Roll calls whose minority side is below \code{lop} and legislators with
 fewer than \code{minvotes} votes are dropped first. Draws come from \code{seed},
 as \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} Legislators \eqn{i}, roll calls \eqn{j}, yea and nay
+outcome locations \eqn{y_j}, \eqn{n_j}, ideal points \eqn{x_i}; the
+utility difference \eqn{u_{ij}} as above with the scale
+\eqn{\beta}{beta}.
+
+\strong{Algorithm.} Slice sampling of each coordinate, \eqn{\beta}{beta} and
+\eqn{\alpha}{alpha} (width 8, at most 3 steps out) and an inverse
+Wishart draw of \eqn{S}, as above, then the centring and rotation of
+the draw.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} Votes independent given the parameters, a probit of the
+utility difference, one \eqn{\alpha}{alpha} for all legislators; the
+space is identified up to rotation after the centring and the
+\code{polarity} sign.
+}
 \examples{
 # 20 simulated legislators on a line, 30 roll calls, some votes flipped
 set.seed(1)

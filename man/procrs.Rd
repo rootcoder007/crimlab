@@ -21,6 +21,20 @@ carries the centred configuration \code{X} onto the centred \code{target} in
 least squares, the target's centre added back (Gower and Dijksterhuis
 2004).
 }
+\details{
+\strong{Notation.} \eqn{X} and \eqn{T} (\code{target}), \eqn{n \times
+d}{n x d}; \eqn{X_c}, \eqn{T_c} centred; \eqn{X_c^\top T_c = U \Sigma
+V^\top}{X_c' T_c = U S V'} a singular value decomposition.
+
+\strong{Algorithm.} Closed form: the rotation \eqn{R = U\,
+\mathrm{diag}(1, \dots, 1, \operatorname{sign}\det(U V^\top))\,
+V^\top}{R = U diag(1, ..., 1, sign det(U V')) V'} (the last singular
+direction flipped when needed to exclude a reflection), \code{rotated}
+\eqn{= X_c R + \bar T}{= X_c R + Tbar}.
+
+\strong{Assumptions.} None of a model: the least-squares orthogonal
+fit among proper rotations.
+}
 \examples{
 set.seed(1)
 A <- matrix(rnorm(20), 10)

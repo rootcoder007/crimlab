@@ -27,6 +27,10 @@ but is not used. The ideal points inherit the indeterminacy of the
 unfolding they come from (rotation, reflection, translation and, for
 some methods, scale): compare them across fits only after aligning,
 for example with \code{\link[=procrs]{procrs()}}.
+
+\strong{Notation, algorithm and assumptions.} \eqn{x_i} the rows of
+\code{xr}; the algorithm is the identity; the assumptions are those of the
+unfolding that produced \code{xr}.
 }
 \examples{
 set.seed(1)

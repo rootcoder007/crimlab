@@ -116,6 +116,21 @@ with fewer than three periods), and \code{change} is the last share less the
 first. The tests treat the cases as independent; a significant trend is
 a change in the mix, not its cause.
 
+\strong{Notation.} Periods \eqn{t = 1, \dots, T}{t = 1, ..., T}; the
+other symbols as above.
+
+\strong{Algorithm.} Closed form; the Clopper-Pearson ends are beta
+quantiles, \eqn{\pi_L = B^{-1}(\alpha/2; d, r + 1)}{pL = qbeta(alpha /
+2, d, r + 1)} and \eqn{\pi_U = B^{-1}(1 - \alpha/2; d + 1, r)}{pU =
+qbeta(1 - alpha / 2, d + 1, r)}; the trend p-values are adjusted by
+Holm's step-down rule over the outcomes.
+
+\strong{Assumptions.} The clearance interval treats \eqn{d} and \eqn{r}
+as independent Poisson counts, so it is conditional on \eqn{d + r}
+(exact for the ratio of the two means); the implied mean time is
+Little's law and needs a steady state; the mix tests treat cases as
+independent.
+
 Errors: neither \code{recv} with \code{disp} nor \code{mix}; counts below 0 or above
 2^53; \code{span} without \code{pend}, \code{mtime} without \code{span}; \code{span}, \code{shares}
 or \code{prd} of the wrong length; \code{floors} not increasing; a row of

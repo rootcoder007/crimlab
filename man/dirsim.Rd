@@ -58,6 +58,11 @@ Cov(X_j, X_l) = -T^2 alpha_j alpha_l / (alpha0^2 (alpha0 + 1)).}
 The negative covariances are forced by the closure, not by any
 relation between the parts. Very small concentrations can give
 shares that underflow to 0 in double precision.
+
+\strong{Notation, algorithm and assumptions.} As in the display: one
+gamma draw per part and row, no iteration; the Dirichlet law has a
+single concentration per part, so it cannot give arbitrary
+correlations between parts.
 }
 \examples{
 # a calcium-rich profile and a natural one, in parts per million

@@ -95,6 +95,35 @@ from 1 to 100; \code{lambda} not a number from 0; \code{newx} not finite
 numbers, or outside the range of \code{x} for \code{"ps"}; \code{level} outside (0,
 1).
 }
+\section{Setting and notation}{
+
+Points \eqn{i = 1, \dots, n}{i = 1, ..., n} with response \eqn{y_i}
+and predictor \eqn{x_i}; \eqn{B} the \eqn{n} by \eqn{q} basis matrix
+(\eqn{q = k} for \code{"ns"}, \code{nseg + 3} for \code{"ps"}), \eqn{D} the second
+difference matrix (\eqn{q - 2} by \eqn{q}), \eqn{\lambda}{lambda} the
+penalty, \eqn{H} the hat matrix, \eqn{RSS = \lVert y - H y \rVert^2}{RSS
+= |y - H y|^2} and \eqn{\hat\sigma}{sigma} the residual scale.
+}
+
+\section{Algorithm}{
+
+A closed form: the normal equations solved by a Cholesky factor of
+\eqn{B'B + \lambda D'D}{B'B + lambda D'D}, once for \code{"ns"} or a given
+\eqn{\lambda}{lambda}, once per point of the 49-point grid for GCV.
+The B-spline knots are \eqn{x_{min} + j\,\Delta}{x_min + j dx},
+\eqn{j = -3, \dots, nseg + 3}{j = -3, ..., nseg + 3}, with
+\eqn{\Delta = (x_{max} - x_{min}) / nseg}{dx = (x_max - x_min) / nseg}.
+}
+
+\section{Assumptions}{
+
+Independent errors of constant variance about a smooth mean; the
+intervals assume normal errors. The \code{"ps"} intervals are Bayesian
+(they include the smoothing bias on average), not exact frequentist
+pointwise intervals; \eqn{\lambda}{lambda} chosen by GCV is treated as
+known.
+}
+
 \examples{
 # arrests by age: the age-crime curve
 set.seed(4)

@@ -137,6 +137,22 @@ interpolation.
 Barocas, Hardt and Narayanan (2023, ch. 7, Table 7.1, row 2) use difference
 in differences to test the impact of blinding, and note that serially
 correlated outcomes complicate its standard error.
+
+\strong{Notation.} Units in clusters \eqn{g = 1, \dots, G}{g = 1, ...,
+G}, periods \eqn{t}; \eqn{b} the two-way fixed-effects coefficient of
+\code{\link[=didfe]{didfe()}}, \eqn{t} its CR1 statistic for \eqn{b_0}, \eqn{R} = \code{reps}.
+
+\strong{Algorithm.} As above: the restricted fit, the cluster weights
+(enumerated or drawn from \code{seed}), the refits and the bisection for the
+interval; for \code{"perm"} the enumerated or drawn reassignments; for
+\code{"power"} the simulated designs.
+
+\strong{Assumptions.} \code{"wild"}: clusters independent, errors possibly
+heteroskedastic and correlated within a cluster, the asymptotics in
+the number of clusters (refined by the bootstrap, not removed);
+\code{"perm"}: adoption dates assigned at random across clusters (exact
+under that design); \code{"power"}: the untreated data represent the
+outcomes the study will see.
 }
 \examples{
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:8])

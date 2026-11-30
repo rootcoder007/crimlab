@@ -61,6 +61,24 @@ without it) and \eqn{-3 \times 0.4 + 1.2 = 0}{-3 x 0.4 + 1.2 = 0} on
 \code{arrrate}, with a common linear trend of 0.05 a month; the
 adoption is staggered and the effect constant over time and districts.
 }
+\section{Setting and notation}{
+
+Districts \eqn{i = 1, \dots, 20}{i = 1, ..., 20}, months \eqn{t = 1,
+\dots, 36}{t = 1, ..., 36}, regions \eqn{g}, and the symbols of the
+generating model above; every quantity is a draw of that model.
+}
+
+\section{Algorithm}{
+
+\code{set.seed(seed)}, then the draws in the stated order (R's default
+generator, uniform, normal and Poisson draws), in every front end.
+}
+
+\section{Assumptions}{
+
+None: the data are made up, and the model holds by construction.
+}
+
 \examples{
 # the panel is simulated: made-up numbers with a known effect of -3
 p <- polex()

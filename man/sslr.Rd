@@ -101,7 +101,7 @@ Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
 support for conclusions in fingerprint examinations. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 13, section 13.3, equations 13.2 and 13.4. Chapman
-and Hall/CRC, Boca Raton.
+and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709}
 }
 \seealso{
 \code{\link[=tlvlr]{tlvlr()}} for the common-source ratio, \code{\link[=scrlr]{scrlr()}} for scores.

@@ -204,6 +204,37 @@ two; \code{var} not 2 (level) or 3 (trend) numbers from 0 with the first
 above 0; \code{h} not a whole number from 0 to 100000; \code{level} outside
 (0, 1).
 }
+\section{Setting and notation}{
+
+Times \eqn{t = 1, \dots, n}{t = 1, ..., n}; \eqn{y_t} the series
+(\eqn{m} of its values not missing); the state
+\eqn{\alpha_t = (\mu_t, \nu_t)'}{alpha_t = (mu_t, nu_t)'} (level and
+slope; the level alone for \code{"level"}); \eqn{a_t}, \eqn{P_t} its
+one-step prediction and variance, \eqn{v_t}, \eqn{F_t} the innovation
+and its variance, \eqn{d} the diffuse values and \eqn{h} the forecast
+horizon. The disturbance variances are fixed parameters, given or
+estimated; the states are random.
+}
+
+\section{Algorithm}{
+
+The filter, the smoother and the forecasts are exact recursions, one
+pass each over the series (\eqn{O(n)}). Only the variances are found
+by search: the grid and compass search above, a fixed number of
+likelihood evaluations, with no convergence test beyond the last step
+\eqn{10^{-7}} in \eqn{\log_{10}}{log_10} of the ratios.
+}
+
+\section{Assumptions}{
+
+Gaussian, mutually independent disturbances with constant variances
+and a series missing at random. Without normality the filter is still
+the best linear predictor and the likelihood a quasi-likelihood; the
+intervals then hold only approximately. A ratio estimated at a bound of
+the search (\eqn{10^{-6}}{1e-6} or \eqn{10^3}{1e3}) is a boundary
+estimate.
+}
+
 \examples{
 # monthly burglaries, with two months missing
 y <- c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80)

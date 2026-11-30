@@ -136,6 +136,27 @@ The plot is a heat map of the log quotients (areas down, types
 across), each cell labelled with its quotient, and returns what it
 drew.
 }
+\section{Setting and notation}{
+
+Areas \eqn{i}, types \eqn{j}, counts \eqn{n_{ij}}{n_ij} (rows weighted by
+\code{w}), margins \eqn{n_{i\cdot}}{n_i.}, \eqn{n_{\cdot j}}{n_.j}, total
+\eqn{n}, reference \eqn{r_j}, denominators \eqn{p_i}, expected
+\eqn{E_{ij}}{E_ij}, \eqn{z = z_{(1 + \mathrm{level})/2}}{z = qnorm((1 +
+level) / 2)}.
+}
+
+\section{Algorithm}{
+
+The table of counts, then closed forms for every cell.
+}
+
+\section{Assumptions}{
+
+The delta interval assumes one multinomial sample of events (or
+independent samples with \code{ref} as counts) and is large-sample; events
+recorded, not events that happened.
+}
+
 \examples{
 m <- matrix(c(30, 10, 5, 20, 40, 15, 10, 10, 60), 3, byrow = TRUE,
             dimnames = list(c("A", "B", "C"),

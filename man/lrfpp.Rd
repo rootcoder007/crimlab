@@ -73,6 +73,11 @@ need not); a false positive is equally likely whatever the true source's
 profile; the reported match and the coincidental match are the only
 routes to \eqn{R}; relatives of the person of interest are not among the
 alternatives.
+
+
+A false positive probability that is the same for every case of the
+laboratory, independent of the profiles' match; its value is an input
+(from proficiency tests, say), and its uncertainty is not carried.
 }
 
 \section{Edge cases}{
@@ -87,6 +92,11 @@ positive. With \eqn{f = 0}{f = 0} the result is \eqn{1/m}.
 
 \code{\link[=gtmp]{gtmp()}} gives \eqn{m} and its reciprocal, the ratio with \eqn{f = 0}{f =
 0}; \code{\link[=lrpost]{lrpost()}} turns the ratio into a posterior probability.
+}
+
+\section{Algorithm}{
+
+The closed form above, element by element (arguments recycled).
 }
 
 \examples{

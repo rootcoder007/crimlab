@@ -24,6 +24,16 @@ line is vertical), its midpoint and the angle of its normal: the
 lines of a Coombs mesh (Poole 2005). The plot itself is not drawn
 here.
 }
+\details{
+\strong{Notation.} Vote \eqn{j} with normal \eqn{(n_{j1}, n_{j2})}{(n_j1,
+n_j2)} and cutpoint \eqn{c_j}.
+
+\strong{Algorithm.} Closed form: the line is solved for \eqn{y} at the
+two ends of \code{xlim}, or for \eqn{x} at \eqn{y = \pm 10}{y = +/- 10} when
+\eqn{n_{j2} = 0}{n_j2 = 0}.
+
+\strong{Assumptions.} None; geometry only.
+}
 \examples{
 set.seed(1)
 cutlns(matrix(rnorm(6), 3), c(0.1, -0.2, 0))$ends

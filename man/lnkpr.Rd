@@ -74,6 +74,30 @@ finite, \code{series} or \code{mo} not one per crime, \code{mo} not 0/1, solved
 crimes without both linked and unlinked pairs, or with pairs the
 measures separate perfectly (no finite logistic fit).
 }
+\section{Setting and notation}{
+
+Crimes \eqn{i = 1, \dots, n}{i = 1, ..., n} at places \eqn{p_i}, times
+\eqn{t_i}, behaviour sets \eqn{M_i}; pairs \eqn{(i, j)}, \eqn{i < j},
+with \eqn{d_{ij}}{d_ij}, \eqn{\Delta_{ij}}{dt_ij}, \eqn{J_{ij}}{J_ij};
+linked pairs (same series) \eqn{n_1}, unlinked \eqn{n_0}, among the
+pairs of solved crimes.
+}
+
+\section{Algorithm}{
+
+The three measures for all \eqn{n (n - 1) / 2}{n (n - 1) / 2} pairs; the
+logistic fit of \code{\link[=lgtreg]{lgtreg()}} on the solved pairs; midranks for the AUCs;
+the fitted model applied to every pair.
+}
+
+\section{Assumptions}{
+
+The logistic model with the three measures; independence of the pairs
+is assumed by the standard errors and fails (see above). The
+probabilities assume the unsolved crimes come from the same mix of
+series as the solved ones.
+}
+
 \examples{
 set.seed(9)
 s <- rep(1:6, each = 5)

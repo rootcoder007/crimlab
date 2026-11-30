@@ -140,6 +140,29 @@ infinite values; \code{y} not finite, or not 0 and 1 for \code{"binomial"};
 \code{newx} with other columns; \code{nfold} or \code{nfin} above the rows of \code{x};
 a learner named twice or unknown; a learner that fails on a fold.
 
+\strong{Notation.} Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+predictors \eqn{x_i \in \mathbb{R}^p}{x_i in R^p}, outcome \eqn{y_i}
+and weight \eqn{w_i}; folds \eqn{k(i) \in \{1, \dots, K\}}{k(i) in {1,
+..., K}}; learners \eqn{\ell}{l}; \eqn{Z} the \eqn{n \times L}{n x L}
+matrix of cross-fitted predictions (\code{oof}).
+
+\strong{Algorithm.} (1) Folds: a shuffle of the rows from \code{seed},
+dealt round robin (or \code{fold} as given). (2) Each learner is fitted on
+each fold's complement and predicts the fold; \code{"glm"} by iteratively
+reweighted least squares (tolerance \eqn{10^{-10}}{1e-10}, at most 50
+steps), the elastic nets on their path with the penalty chosen by
+\code{nfin} inner folds. (3) \eqn{\tilde\beta}{b~} by the active set
+method of Lawson and Hanson (1974, ch. 23) on the normal equations
+\eqn{Z^\top W Z}{Z'WZ} and \eqn{Z^\top W y}{Z'Wy}; a learner whose
+column makes the system singular (its predictions a combination of the
+others' to \eqn{10^{-12}}{1e-12}) gets weight 0. (4) The learners of
+positive weight are refitted on all rows and predict \code{newx}.
+
+\strong{Assumptions.} Rows independent and identically distributed,
+so that cross-validated risk estimates the risk on new rows; the
+oracle property of the super learner is asymptotic and relative to
+the learners listed. The meta-weights carry no standard error.
+
 \code{\link[=dmlx]{dmlx()}} takes the same stack as a nuisance learner (\code{lrn = "stack"}).
 }
 \section{Coefficients are not effects}{

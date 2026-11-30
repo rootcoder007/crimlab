@@ -67,6 +67,30 @@ to below \code{hi} seconds, gives bin \eqn{b} the weight
 \eqn{B_b} the instants whose local clock time falls in bin \eqn{b} of
 any period and \eqn{|\cdot|}{|.|} a length of time; \code{tot} is
 \eqn{\sum_i w_{ib}}{sum_i w_ib} (Ratcliffe 2002).
+
+\strong{Notation.} Events \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+interval \eqn{[f_i, e_i)} in seconds UTC; bins \eqn{b = 1, \dots,
+n_b}{b = 1, ..., nb} of width \eqn{\Delta}{bw} (\code{bw}), period
+\eqn{P = n_b \Delta}{P = nb bw}; \eqn{o(t)} the clock offset in force
+at \eqn{t} (\code{off} before \code{tt[1]}, then \code{toff}). The local clock time
+\eqn{c(t) = t + o(t)} falls in bin \eqn{b(t) = \lfloor ((c(t) -
+\mathrm{origin}) \bmod P) / \Delta \rfloor + 1}{b(t) = floor(((c(t) -
+origin) mod P) / bw) + 1}.
+
+\strong{Algorithm.} Exact, no sampling of instants: the interval is cut
+at the offset changes inside it; each piece is a translate of clock
+time and its mass \eqn{1 / (e_i - f_i)} per second is laid bin by bin
+from the bin of its start (whole periods first, each adding
+\eqn{\Delta / (e_i - f_i)}{bw / (e_i - f_i)} to every bin). The rules
+for a missing \code{to}, a reversed interval and one of length 0 or below
+\code{lo} put weight 1 in the bin of \eqn{b(f_i)}; one of at least \code{hi}
+gives \eqn{1 / n_b}{1 / nb} to every bin.
+
+\strong{Assumptions.} Every instant of the interval is equally likely
+to be the time of the event (Ratcliffe's uniform assumption); a
+different within-interval distribution (more burglaries by day, say)
+is not modelled. The offsets and their change times must be those of
+the place's clock; they are not looked up.
 }
 \examples{
 f <- as.POSIXct(c("2024-03-04 22:00", "2024-03-05 09:30"), tz = "UTC")

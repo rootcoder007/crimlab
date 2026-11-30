@@ -30,6 +30,23 @@ call on their own scales and are copyrighted, so their tables are not
 reproduced. The reports are licensed CC BY-NC 2.5 Canada; the counts are
 facts taken from them, with the reports cited.
 }
+\section{Setting and notation}{
+
+\eqn{c_t} the Calls completed in period \eqn{t} and \eqn{C_t =
+\sum_{s \le t} c_s}{C_t = sum_(s <= t) c_s} the running count
+(\code{cumulative}).
+}
+
+\section{Algorithm}{
+
+A fixed table; \code{cumulative} is the running sum.
+}
+
+\section{Assumptions}{
+
+The counts are the reports' judgements of completion, taken as given.
+}
+
 \examples{
 trccmpl()
 }

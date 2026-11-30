@@ -64,6 +64,29 @@ largest gap. The audit is exact on the pairs given and says nothing
 about pairs left out; no statistical uncertainty is attached (the
 scores are taken as fixed).
 }
+\section{Setting and notation}{
+
+People \eqn{i = 1, \dots, n}{i = 1, ..., n} with scores \eqn{h_i}; a
+distance \eqn{d_{ij}}{d_ij} between people \eqn{i} and \eqn{j} (or one
+\eqn{d_k} per audited pair \eqn{k = 1, \dots, m}{k = 1, ..., m}); the
+Lipschitz constant \eqn{L} (\code{lip}).
+}
+
+\section{Algorithm}{
+
+A closed form for each pair, then a maximum and a count over the
+\eqn{m} pairs: \eqn{O(m)}, \eqn{m = n (n - 1) / 2}{m = n (n - 1) / 2}
+with all pairs.
+}
+
+\section{Assumptions}{
+
+The scores and distances are taken as fixed and exact; the result is
+a statement about them, not an estimate. That the distance measures
+who should be treated alike is the assumption the criterion rests on
+and is not checked.
+}
+
 \examples{
 x <- c(1, 2, 2.5, 6)
 h <- c(0.10, 0.20, 0.60, 0.65)

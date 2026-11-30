@@ -102,6 +102,21 @@ Errors: columns that do not exist, are not numbers, or repeat; \code{s} not
 missing in the trial; \code{d} not 0 or 1 in the trial, or with one arm
 only; covariates missing; \code{trim} not from 0 to below 0.5; \code{nboot} or
 \code{seed} out of range; a fit that fails on the data.
+
+\strong{Notation.} Rows \eqn{i} with \eqn{s_i \in \{0, 1\}}{s_i in
+{0, 1}} (in the trial), covariates \eqn{x_i}, and in the trial
+treatment \eqn{d_i} and outcome \eqn{y_i}; the estimand is
+\eqn{\tau = E[Y(1) - Y(0) \mid i \in \mathcal{T}]}{tau = E[Y(1) - Y(0)
+| target]}.
+
+\strong{Algorithm.} Closed-form least squares per arm; the sampling
+score by logistic regression as in \code{\link[=gensw]{gensw()}}; the stratified bootstrap
+draws from \code{seed}.
+
+\strong{Assumptions.} As stated above: randomisation within the
+trial, exchangeability of trial and target given \eqn{x} (no effect
+modifier left out), positivity, and the working model of each
+estimator.
 }
 \examples{
 set.seed(9)

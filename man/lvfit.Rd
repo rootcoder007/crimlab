@@ -41,6 +41,14 @@ dynamical model, and the period is not a forecast of a turning point.
 \details{
 Errors: \code{y} with fewer than five values or below 0; \code{year} of another
 length.
+
+\strong{Notation.} Years \eqn{t}, \eqn{x_t}, \eqn{y_t} as above.
+
+\strong{Algorithm.} Closed form (medians of log ratios); no fit of the
+differential equations is made.
+
+\strong{Assumptions.} None that would make the rates estimates of a
+dynamical system: they are descriptive conventions, as said above.
 }
 \examples{
 lvfit(c(410, 455, 430, 470, 520, 498, 515), year = 2017:2023)$period

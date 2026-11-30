@@ -88,6 +88,18 @@ classification forest from the shares \eqn{p_k} of rows assigned to each of
 \eqn{K} classes, on the centred-logit scale \eqn{f_k = \log p_k - K^{-1}
 \sum_l \log p_l}{f_k = log p_k - mean over l of log p_l}, and warns that with
 no model there is no causal reading.
+
+\strong{Notation.} Input \eqn{v}, grid values \eqn{g}, the other
+inputs \eqn{x_{i,-v}}{x_i,-v} of row \eqn{i}.
+
+\strong{Algorithm.} One call of \code{f} on the \eqn{n} rows with
+\eqn{x_v = g}{x_v = g}, for each grid value; the mean of the
+predictions (on the centred-logit scale with \code{"clogit"}).
+
+\strong{Assumptions.} The explanation describes the prediction
+function \code{f} on these rows, not the world: it is not causal, and where
+inputs are correlated, setting one while holding the others makes rows
+the data never contain.
 }
 \examples{
 set.seed(2)

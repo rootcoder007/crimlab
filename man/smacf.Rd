@@ -34,6 +34,23 @@ Guttman transform \eqn{X \leftarrow V^{+} B(X) X}{X <- V^(+) B(X) X} with
 w_{ij} (d_{ij} - \delta_{ij})^2}{(1 / 2) sum w_ij (d_ij - delta_ij)^2}
 changes by less than \code{tol}.
 }
+\details{
+\strong{Notation.} Dissimilarities \eqn{\delta_{ij}}{delta_ij} of
+\eqn{n} objects, weights \eqn{w_{ij}} (1 without \code{w}), \eqn{X} the
+\eqn{n \times d}{n x d} configuration and \eqn{d_{ij}(X)} its
+distances; \eqn{B(X)_{ij} = -w_{ij} \delta_{ij} / d_{ij}(X)}{B(X)_ij =
+-w_ij delta_ij / d_ij(X)} for \eqn{i \ne j}{i != j} and \eqn{d_{ij} >
+0}, \eqn{B_{ii} = -\sum_{j \ne i} B_{ij}}{B_ii = -sum_(j != i) B_ij}.
+
+\strong{Algorithm.} From the start, Guttman transforms with \eqn{V^{+}}
+the pseudo-inverse of \eqn{V} (eigenvalues at the tolerance of
+Armadillo's \code{pinv()}: \eqn{n \max \sigma \epsilon}{n max(sigma) eps});
+the stress never increases (majorisation); the loop stops when the
+stress decreases by less than \code{tol} or after \code{maxit} steps.
+
+\strong{Assumptions.} A local minimum from one start; the solution is
+defined up to rotation, reflection and translation.
+}
 \examples{
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))

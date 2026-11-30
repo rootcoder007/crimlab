@@ -81,6 +81,27 @@ finding about anyone who lives in it.
 The colours are a sequential ramp (light for low classes, dark for
 high), so the order of the classes reads in grey print too.
 }
+\section{Setting and notation}{
+
+Areas \eqn{a = 1, \dots, A}{a = 1, ..., A} with values \eqn{v_a};
+\eqn{K} the classes, \eqn{b_0 < \dots < b_K}{b_0 < ... < b_K} the
+breaks, \eqn{m} the finite values, \eqn{v_{(j)}}{v(j)} their order
+statistics, \eqn{Q(p)} the type-7 quantile.
+}
+
+\section{Algorithm}{
+
+The breaks and classes in closed form (a sort for the quantiles), the
+bounding box over every vertex; then the drawing.
+}
+
+\section{Assumptions}{
+
+None: the classes describe the values. Comparing shades between areas
+assumes their values are on one scale (rates, not counts of areas of
+different populations).
+}
+
 \examples{
 sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 p <- list(a = sq(0, 0), b = sq(1, 0), c = sq(0, 1), d = sq(1, 1))

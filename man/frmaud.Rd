@@ -39,6 +39,17 @@ counted),
 (\code{NA} for a group with neither). The counts are of indicators, not of
 their values or weights; a group with no rows is not listed.
 }
+\section{Algorithm}{
+
+Counts of rows by group and side, then the shares above.
+}
+
+\section{Assumptions}{
+
+The side of each indicator (wellness or distress) is as the
+\code{\link[=welprof]{welprof()}} result labels it.
+}
+
 \examples{
 # your own table: made-up percentages for two communities, with limits
 own <- data.frame(

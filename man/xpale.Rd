@@ -70,6 +70,16 @@ at row
 \eqn{A_0 = 0}, and \code{ale} is \eqn{A_k - \frac{1}{n} \sum_l |N_l|
 (A_{l-1} + A_l) / 2}{A_k - sum_l |N_l| (A_(l-1) + A_l) / 2 / n}; an
 empty interval has \eqn{eff = 0}.
+
+\strong{Notation.} As above: edges \eqn{z_k}, bins \eqn{N_k}.
+
+\strong{Algorithm.} Two calls of \code{f} per bin (the rows of the bin set
+to each edge), the mean differences accumulated and centred.
+
+\strong{Assumptions.} The explanation describes the prediction
+function \code{f} on these rows, not the world: it is not causal, and where
+inputs are correlated, setting one while holding the others makes rows
+the data never contain.
 }
 \examples{
 set.seed(4)

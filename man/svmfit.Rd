@@ -77,7 +77,7 @@ differently, as Zeng, Ustun and Rudin (2017) fit it among their
 learners. The result keeps its support vectors: \code{predict()} forecasts
 new rows.
 }
-\section{Model and estimator}{
+\section{Notation, model and estimator}{
 
 Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
 R^p}{x_i in R^p} and a class

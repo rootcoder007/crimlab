@@ -79,7 +79,7 @@ propensity. The fitted cells of treated units after treatment rest on
 the untreated cells only: the effect is the mean over the treated
 cells, not a population quantity.
 }
-\section{Setting and estimand}{
+\section{Setting, notation and estimand}{
 
 Units \eqn{i = 1, \dots, N}{i = 1..N} (the sorted distinct \code{unit})
 and times \eqn{t = 1, \dots, T}{t = 1..T} (the sorted distinct

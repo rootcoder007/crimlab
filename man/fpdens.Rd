@@ -35,7 +35,8 @@ d}. Each of the \code{nstep} steps of 0.05 is taken in the fewest equal
 sub-steps \eqn{h} that keep \eqn{\sigma^2 h / (2 \Delta^2)}{sigma^2 h /
 (2 d^2)} and \eqn{\max |v| h / \Delta}{max |v| h / d} at or below 0.4,
 within the stability limit of the explicit scheme (Press et al. 2007,
-section 20.2). The density is kept non-negative and of total 1. It
+section 20.2). The density is kept non-negative and integrates to 1
+(\eqn{\sum_i p_i \Delta = 1}{sum p_i d = 1}). It
 starts as a normal curve at the last count with standard deviation
 \eqn{\sigma + 1}{sigma + 1} and tends to the stationary normal density of
 mean
@@ -48,6 +49,16 @@ updates is refused.
 Errors: \code{y} with fewer than three values or not finite; \code{ngrid} not a
 whole number from 3 to \eqn{2^{26}}{2^26}; \code{nstep} not a whole number
 from 0.
+
+\strong{Notation.} Grid points \eqn{x_i}, density values \eqn{p_i},
+\eqn{\theta}{theta}, \eqn{\mu}{mu}, \eqn{\sigma}{sigma} as in
+\code{\link[=ousim]{ousim()}}.
+
+\strong{Algorithm.} The explicit conservative scheme above, \code{nstep}
+steps of 0.05 in stable sub-steps.
+
+\strong{Assumptions.} Those of \code{\link[=ousim]{ousim()}}; the zero-flux edges and the
+grid from 0 truncate the density.
 }
 \examples{
 set.seed(1)

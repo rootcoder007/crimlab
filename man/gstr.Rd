@@ -59,6 +59,27 @@ xbar|)) / (nsim + 1)}. The q-values are those of Benjamini and Hochberg
 (1995) over the cells with a p-value. A flagged cell is a place to look
 at, not proof of a cause.
 
+\strong{Notation.} Cells \eqn{j} of the grid (rows by columns); the
+\eqn{m} cells with positive exposure \eqn{e_j} (all when \code{ex} is
+\code{NULL}); the neighbourhood of cell \eqn{i}, the cells with positive
+exposure whose centres lie within \code{rad} cell widths of its centre
+(itself included), \eqn{W_i} of them; \eqn{P_i = \sum_{j \in
+\mathrm{nbr}(i)} e_j / \sum_j e_j}{P_i = sum over the neighbourhood of
+e_j / sum_j e_j}.
+
+\strong{Algorithm.} Closed form for \code{gz} and \code{ze}; \code{pe} by the exact
+binomial tails; the permutation step keeps one permutation of the
+other \eqn{m - 1} counts and redraws \eqn{W_i - 1} of them by a partial
+Fisher-Yates shuffle for each of the \code{nsim} draws (the package's
+generator, seeded by \code{seed}).
+
+\strong{Assumptions.} \code{gz} and \code{pz} refer to a normal approximation
+of the classic statistic under randomisation of the counts; \code{ze} and
+\code{pe} to complete spatial randomness given the total, with intensity
+proportional to exposure. Neighbouring cells share counts, so the
+tests of nearby cells are dependent; the q-values assume the
+Benjamini-Hochberg conditions (independence or positive dependence).
+
 Errors: counts that are not whole numbers from 0, negative or
 non-finite exposure, fewer than 2 cells with exposure, \code{rad} outside 0
 to 1000.

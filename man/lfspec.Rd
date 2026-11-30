@@ -37,6 +37,23 @@ centroid (points either side of the antimeridian give a centre far from
 both). The zoom is always 8 and the provider always
 \code{"OpenStreetMap"}: neither is fitted to the points.
 }
+\section{Setting and notation}{
+
+\eqn{(x, y)} planar coordinates in metres (EPSG:3857), \eqn{R} the
+sphere's radius, \eqn{\lambda}{lon}, \eqn{\varphi}{lat} longitude and
+latitude in degrees.
+}
+
+\section{Algorithm}{
+
+The closed forms above, point by point; the mean of each coordinate.
+}
+
+\section{Assumptions}{
+
+Coordinates in EPSG:4326 or the spherical Web Mercator of EPSG:3857.
+}
+
 \examples{
 lfspec(spobj(data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7))))
 }

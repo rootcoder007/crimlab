@@ -39,6 +39,25 @@ Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
 pool-adjacent-violators algorithm as the means of separating discrimination
 from calibration.
 }
+\section{Setting and notation}{
+
+\eqn{N_s}, \eqn{N_d} as in \code{\link[=cllr]{cllr()}}; \eqn{\hat q}{q} the share of
+same-source comparisons in a pooled block of the sorted ratios.
+}
+
+\section{Algorithm}{
+
+Sort all \eqn{N_s + N_d}{N_s + N_d} ratios, form a block per distinct
+value, then merge adjacent blocks while a share falls (pool adjacent
+violators); each ratio takes its block's share, mapped as above.
+}
+
+\section{Assumptions}{
+
+The truth of every comparison is known and the set represents casework;
+only the order of the ratios is used.
+}
+
 \examples{
 lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 }

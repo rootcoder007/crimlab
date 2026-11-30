@@ -72,6 +72,9 @@ step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
 instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could
 increase the stress, and missing cells were refused: results differ
 from 0.0.4.
+
+\strong{Assumptions.} Those of \code{\link[=mlsmu]{mlsmu()}}: distances in one common space
+with errors of equal variance; a local minimum from one start.
 }
 \examples{
 set.seed(1)

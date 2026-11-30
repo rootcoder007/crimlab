@@ -68,6 +68,21 @@ Errors: fewer than 10 times, times not sorted or outside \verb{[0, hor]},
 more than 10 types, a \code{beta} not above 0, a \code{start} with a value not
 above 0.
 }
+\section{Setting and notation}{
+
+Events \eqn{i} at times \eqn{t_i} of types \eqn{c_i \in \{1, \dots,
+k\}}{c_i in {1, ..., k}}; \eqn{\mu_c}{mu_c}, \eqn{A = (A_{cl})}{A},
+\eqn{\beta}{beta}, \eqn{n_c} as above; \code{rad} the spectral radius of
+\eqn{A}.
+}
+
+\section{Assumptions}{
+
+A multivariate Hawkes process with exponential kernels of one shared
+decay and constant backgrounds, on the window, started empty;
+stationarity needs \code{rad} below 1. Standard errors are large-sample.
+}
+
 \examples{
 a <- hwksim(c(log(0.3), 0.3, 1), 400, seed = 1)
 b <- hwksim(c(log(0.2), 0.4, 1), 400, seed = 2)

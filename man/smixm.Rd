@@ -89,6 +89,20 @@ fit of \code{geoR::likfit(lik.method = "REML")} with an exponential
 covariance and an estimated nugget to the tolerance of the two
 optimisers (\code{tau2 / sigma2} is geoR's relative nugget).
 }
+\section{Setting and notation}{
+
+As in \code{\link[=sglmx]{sglmx()}}, with the nugget ratio \eqn{\nu}{nu}, \eqn{\tau^2 = \nu
+\sigma^2}{tau2 = nu sigma2} and \eqn{\theta = (\phi, \nu)}{theta = (phi,
+nu)}.
+}
+
+\section{Assumptions}{
+
+A Gaussian process with exponential covariance plus independent
+measurement error, isotropic and stationary; REML treats \eqn{\theta}{theta}
+as known in the standard errors.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(40), y = runif(40))

@@ -160,6 +160,15 @@ deaths or cases, and say nothing about any one person.
 The demo data are 1,000 simulated units with lognormal exposures at the
 scale of Toronto NO2 or PM2.5 levels and five income groups, drawn from R's
 generator with a fixed seed (R's own random stream is restored).
+
+\strong{Notation.} The exposure \eqn{x_i} of unit \eqn{i} (or the
+given mean), the reference level, the baseline rate and the population;
+the symbols of the stages are those of their pages (\code{\link[=crfpm25]{crfpm25()}},
+\code{\link[=crfno2]{crfno2()}} and the burden functions).
+
+\strong{Algorithm.} The stages run in the fixed order above, each a
+closed form; the assumption log is built before them, and a failed
+assumption stops the report with \code{status} \code{"assumption_failure"}.
 }
 \examples{
 r <- vrfpol("no2", demo = TRUE)

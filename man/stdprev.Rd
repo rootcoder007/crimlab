@@ -60,6 +60,24 @@ age structure of the population compared, or a common one: for First Nations,
 Metis and Inuit comparisons, the Indigenous population's own
 (\code{\link{cnsstd}}; Kumar and Tjepkema 2019).
 }
+\section{Setting and notation}{
+
+Age groups \eqn{i} with estimates \eqn{p_i}, standard errors \eqn{s_i}
+(from the published limits), standard weights \eqn{w_i} (the shares of
+\code{std}, summing to 1), \eqn{z} the normal quantile of \code{conflvl}.
+}
+
+\section{Algorithm}{
+
+A closed form per group.
+}
+
+\section{Assumptions}{
+
+Independent age-group estimates with normal errors (see above); the
+standard is fixed, not estimated.
+}
+
 \examples{
 # made-up percentages in three age groups for two groups, standardised to a
 # population of 500, 300 and 200 in those age groups

@@ -109,6 +109,21 @@ given as the same \eqn{4 \times 4}{4 x 4} grid of points relative to the
 centre of the box (tested on grids given to both as points) and \code{vgm(psill = sill - nugget, "Exp", range, nugget)};
 gstat's \code{var1.var} is \code{se^2}.
 }
+\section{Algorithm}{
+
+The covariance matrix of the points and the ordinary kriging system
+factorised once; for each block its point-to-block and block-to-block
+averages over the \eqn{M} points (\eqn{O(n M + M^2)}{O(n M + M^2)}),
+then the predictor and variance. No iteration.
+}
+
+\section{Assumptions}{
+
+A second-order stationary, isotropic process with the given exponential
+covariance (known, not estimated) and an unknown constant mean; the
+block mean is that of the discretised block.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(30), y = runif(30))

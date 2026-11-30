@@ -75,6 +75,28 @@ than \code{y} has values; fewer than \eqn{k + 2} units; collinear columns;
 a fit with no residual; weights as \code{\link[=gmoran]{gmoran()}} refuses them, or with no
 positive weight.
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, outcome \eqn{y}, design
+\eqn{X} (\eqn{k} columns), weights \eqn{W}, least squares residuals,
+\eqn{\sigma^2}{sigma^2}, \eqn{T}, \eqn{M}, \eqn{d_e}, \eqn{d_l} and
+\eqn{nJ} as above.
+}
+
+\section{Algorithm}{
+
+One least squares fit; \eqn{T = \mathrm{tr}(W'W + W^2)}{T = tr(W'W +
+W^2)} from the weights' pairs; the five statistics in closed form, each
+referred to its chi-square.
+}
+
+\section{Assumptions}{
+
+The tests are score tests under normal, homoskedastic errors and the
+given weights; they are large-sample, and each tests one alternative
+(error or lag) of the weights used.
+}
+
 \examples{
 set.seed(2)
 p <- cbind(x = runif(60), y = runif(60))

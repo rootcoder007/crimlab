@@ -77,6 +77,30 @@ justice's path by forward filtering and backward sampling and, when
 the first principal component of the votes. Draws come from \code{seed}, as
 \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} Members \eqn{j}, votes (cases) \eqn{k} in period \eqn{t(k)
+\in \{1, \dots, T\}}{t(k) in {1, ..., T}}, ideal points
+\eqn{\theta_{jt}}{theta_jt}; \eqn{SS} the sum of the squared steps of a
+member's path.
+
+\strong{Algorithm.} Each sweep: the latent \eqn{z_{jk}} from truncated
+normals;
+\eqn{(\alpha_k, \beta_k)}{(alpha_k, beta_k)} from their bivariate
+normal full conditional; each member's path by forward filtering and
+backward sampling; then the
+evolution variances when estimated.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} Votes independent given the parameters, a probit link,
+a
+Gaussian random walk of each ideal point; sign identification by the
+\code{anchor}.
+}
 \examples{
 # 12 simulated justices over three terms of 15 cases
 set.seed(7)

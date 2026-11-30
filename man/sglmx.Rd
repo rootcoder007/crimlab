@@ -81,6 +81,21 @@ Wald ratio \code{z = est / se}; no p-value or interval is returned
 the tolerance of the two optimisers, and its \eqn{\hat\sigma^2}{sigma2}
 is \code{sigma2 * (n - p) / n}. For a nugget, use \code{\link[=smixm]{smixm()}}.
 }
+\section{Setting and notation}{
+
+Points \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{v_i},
+design rows \eqn{z_i} (\eqn{Z}, rank \eqn{p}), distances
+\eqn{h_{ij}}{h_ij}; \eqn{\beta}{beta}, \eqn{\sigma^2}{sigma2},
+\eqn{\phi}{phi} as above.
+}
+
+\section{Assumptions}{
+
+A Gaussian process with exponential covariance and no nugget, isotropic
+and stationary; the standard errors treat \eqn{\phi}{phi} as known and
+are large-sample.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(40), y = runif(40))

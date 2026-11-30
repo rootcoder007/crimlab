@@ -96,6 +96,27 @@ communities to say; the published tables have few measures of spiritual
 wellness, and a domain with no fitting indicator should be left out rather
 than filled with another.
 }
+\section{Setting and notation}{
+
+For a group, domains \eqn{k} with levels \eqn{p_k} (shares, the
+published percentages over 100), standard errors from the published
+limits, weights \eqn{w_k} summing to 1; \eqn{B} the balance,
+\eqn{\hat B}{B_hat} its estimate, \eqn{B^*}{B*} its draws.
+}
+
+\section{Algorithm}{
+
+Closed forms for the level and \eqn{\hat B}{B_hat}; \code{reps} draws of the
+domain levels on the logit scale (from \code{seed}) for the bias-shifted
+percentile interval described above.
+}
+
+\section{Assumptions}{
+
+Independent domain estimates with normal errors on the logit scale;
+the domains and weights are the community's choice.
+}
+
 \section{Acknowledgement}{
  This estimator puts to quantitative use the
 framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,

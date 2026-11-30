@@ -69,6 +69,28 @@ marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
 (2021, ch. 12, Table 12.4) gives the paternity index for structured
 populations, with \eqn{\theta}{theta}.
 }
+\section{Setting and notation}{
+
+At each locus \eqn{C}, \eqn{M}, \eqn{F} the genotypes of the child,
+the mother (\code{mother}) and the alleged father (\code{father}), \eqn{p_y} the
+frequency of allele \eqn{y} (\code{freq}, of the child's alleles),
+\eqn{\theta}{theta}; \eqn{X}, \eqn{Y} and \eqn{\mathrm{PI} = X / Y}{PI =
+X / Y} as above.
+}
+
+\section{Algorithm}{
+
+A closed form at each locus (the sums run over the two alleles of each
+parent); the product as a sum of base-10 logarithms.
+}
+
+\section{Assumptions}{
+
+The mother is the child's mother; the alternative father is unrelated
+to the alleged one; Mendelian transmission without mutation; independent
+loci and frequencies known without error.
+}
+
 \examples{
 patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
        mother = c(12, 12))

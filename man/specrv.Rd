@@ -94,6 +94,56 @@ singular is left out. The specifications are not independent, so the
 count of significant ones means nothing without its null distribution;
 the curve shows how much the analyst's choices move the estimate, not
 which choice is right.
+
+\strong{Notation.} Rows \eqn{i = 1, \dots, n}{i = 1, ..., n};
+\eqn{D_i} the treatment \code{d}; specification \eqn{s} pairs an outcome
+\eqn{y^{(s)}} with the design \eqn{X_s = [1, x, \text{the optional
+covariates of its subset}]}{X_s = [1, x, the optional covariates of its
+subset]} of \eqn{q_s - 1}{q_s - 1} columns, \eqn{q_s} counting the
+intercept and \eqn{D}. Specifications are listed outcome by outcome,
+the subsets within an outcome in the order of their bit patterns (bit
+\eqn{j} set: the \eqn{j}-th optional covariate in).
+
+\strong{Estimator and standard error.} With \eqn{\tilde D}{rd} and
+\eqn{\tilde y}{ry} the residuals of \eqn{D} and \eqn{y^{(s)}} on
+\eqn{X_s} (Frisch-Waugh-Lovell), \eqn{e = \tilde y - \hat b_s \tilde
+D}{e = ry - b_s rd} and \eqn{\nu_s = n - q_s}{nu_s = n - q_s},
+\deqn{\hat b_s = \frac{\sum_i \tilde D_i \tilde y_i}{\sum_i \tilde
+D_i^2}, \quad \widehat{\mathrm{Var}}_{HC1} = \frac{n}{\nu_s}
+\frac{\sum_i \tilde D_i^2 e_i^2}{(\sum_i \tilde D_i^2)^2}, \quad
+\widehat{\mathrm{Var}}_{iid} = \frac{\sum_i e_i^2 / \nu_s}{\sum_i
+\tilde D_i^2},}{b_s = sum rd ry / sum rd^2, Var_HC1 = n / nu_s sum
+rd^2 e^2 / (sum rd^2)^2, Var_iid = sum e^2 / nu_s / sum rd^2,}
+\eqn{t_s = \hat b_s / \mathrm{se}_s}{t_s = b_s / se_s}, \eqn{p_s = 2
+F_{t,\nu_s}(-|t_s|)}{p_s = 2 pt(-|t_s|, nu_s)} and the interval
+\eqn{\hat b_s \pm t_{\nu_s, (1 + \mathrm{level})/2}\, \mathrm{se}_s}{b_s
++/- qt((1 + level) / 2, nu_s) se_s}: Student's t with
+\eqn{\nu_s}{nu_s} degrees of freedom for both standard errors (exact
+only for the classical one under normal errors). A specification
+whose treatment keeps less than \eqn{10^{-10}}{1e-10} of its centred
+sum of squares after \eqn{X_s} is refused.
+
+\strong{Algorithm.} One least squares projection per subset, reused
+for every outcome. \code{"perm"}: each null data set is a uniform random
+permutation of \eqn{D} (Fisher-Yates), refitted against the stored
+\eqn{\tilde y}{ry}. \code{"boot"}: each draws \eqn{n} rows with
+replacement as frequency weights, refits every specification by
+weighted least squares and reports \eqn{\hat b^*_s - \hat b_s}{b*_s -
+b_s} (the estimate on \eqn{y - \hat b_s D}{y - b_s D}) with its
+weighted standard error; a draw with a singular fit or a zero standard
+error is left out. One stream of the package's generator from \code{seed}.
+A null value of \eqn{\sigma M^*}{sg M*} or \eqn{\sigma Z^*}{sg Z*}
+counts as at least as extreme when it is within \eqn{10^{-9}
+|M|}{1e-9 |M|} (or \eqn{10^{-9} |Z|}{1e-9 |Z|}) below the observed
+value, so that rounding does not decide ties. Cost \eqn{O(\mathrm{nsim}
+\cdot K n q)}{O(nsim K n q)}.
+
+\strong{Assumptions.} The permutation null is exact for the sharp null
+of no effect when \eqn{D} was randomised independently of the rows;
+for observational data it tests exchangeability of \eqn{D}, which
+confounding breaks. The bootstrap null is asymptotic and assumes
+independent rows. Every specification is weighted equally: the curve
+is only as reasonable as the set of choices listed.
 }
 \examples{
 set.seed(7)

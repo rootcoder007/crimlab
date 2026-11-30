@@ -99,6 +99,13 @@ the pairs with \eqn{j \in N(i)}{j in N(i)} are returned (sparse form).
 The k nearest neighbours are found on a grid of cells holding about
 \eqn{k + 1} points each, searched ring by ring until no closer point
 can remain; the result is exact.
+
+\strong{Notation, algorithm and assumptions.} The symbols are those of
+the display above. The band set holds every pair within \code{d}; the
+contiguity set is \code{nb} as given. The weights encode an assumption the
+statistics that use them inherit: that interaction falls off as the
+chosen neighbourhood says; results can change with \code{k}, \code{d} or the
+style, so a choice made after seeing the results is not neutral.
 }
 \examples{
 set.seed(1)

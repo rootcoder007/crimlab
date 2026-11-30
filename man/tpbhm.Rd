@@ -72,6 +72,16 @@ Errors: \code{y} or \code{x} not finite, fewer than two cases, or \code{x} with
 another number of rows; a design that is not of full rank; \code{pm} or
 \code{psd} neither one number nor one per term, or \code{psd} not positive;
 \code{grp} with fewer than two groups; \code{level} outside 0 to 1.
+
+\strong{Notation.} Cases \eqn{i}, design \eqn{X} (\eqn{n \times p}{n x
+p}), groups \eqn{j}, as above.
+
+\strong{Algorithm.} Closed form: the least-squares fit for \eqn{s^2},
+the normal posterior, then the moment estimate of \eqn{\tau^2}{tau2}.
+
+\strong{Assumptions.} A linear model with independent normal errors of
+one variance (fixed at its estimate), normal priors, and group effects
+independent of the predictors.
 }
 \examples{
 set.seed(1)

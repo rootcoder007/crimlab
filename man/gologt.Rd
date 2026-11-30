@@ -142,6 +142,28 @@ missing or not numeric or logical; \code{par} not among \code{x}; \code{level} n
 strictly between 0 and 1; fitted probabilities that are negative at
 points of the data (crossing slopes).
 }
+\section{Setting and notation}{
+
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome \eqn{y_i \in \{1,
+\dots, M\}}{y_i in {1, ..., M}} (the levels of \code{lev}, lowest first) and
+covariates \eqn{x_i \in \mathbb{R}^p}{x_i} (\code{x}); thresholds \eqn{j = 1,
+\dots, M - 1}{j = 1, ..., M - 1} with intercepts \eqn{\alpha_j}{a_j}
+and slopes \eqn{\beta_j}{b_j}; \eqn{\ell}{l} the log likelihood
+\eqn{\sum_i \log P(y = y_i \mid x_i)}{sum_i log P(y = y_i | x_i)},
+\eqn{\hat V}{V} the inverse of the Hessian of \eqn{-\ell}{-l} at the
+estimate, \eqn{q} the parameters.
+}
+
+\section{Assumptions}{
+
+Independent rows; the logistic link with the stated pattern of free and
+parallel slopes; the standard errors and tests are large-sample (Wald
+and likelihood ratio), poor with sparse outcome levels. Under
+\code{"cum"} with free slopes the model is valid only where the fitted
+probabilities are positive, which is checked at the data and nowhere
+else.
+}
+
 \examples{
 set.seed(7)
 n <- 400

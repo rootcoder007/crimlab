@@ -75,6 +75,30 @@ handful of places gives little power; and a correlation is not a measure of
 the relationship the authors describe. It is a description of how the
 published indicators move together.
 }
+\section{Setting and notation}{
+
+Places \eqn{i = 1, \dots, n}{i = 1, ..., n} with estimates \eqn{x_i},
+\eqn{y_i} and, optionally, published limits from which standard errors
+\eqn{s_{x,i}}{s_x,i}, \eqn{s_{y,i}}{s_y,i} are taken as in \code{\link[=mhcont]{mhcont()}};
+\eqn{\rho}{rho} Spearman's correlation of the \eqn{x_i} and
+\eqn{y_i}, \eqn{R} = \code{reps}.
+}
+
+\section{Algorithm}{
+
+\eqn{\rho}{rho} as the Pearson correlation of the ranks (average ranks
+on ties). The p-value over all \eqn{n!} orderings of \eqn{y} for \eqn{n
+\le 8}{n <= 8}, otherwise over \eqn{R} random orderings; the band over
+\eqn{R} normal draws of both indicators, all from \code{seed}.
+}
+
+\section{Assumptions}{
+
+Under the null the orderings are exchangeable (no association across
+places); the band assumes normal, independent sampling errors with the
+published standard errors.
+}
+
 \section{Acknowledgement}{
  This estimator puts to quantitative use the work of
 Professor Angela Mashford-Pringle (Timiskaming First Nation) and Professor

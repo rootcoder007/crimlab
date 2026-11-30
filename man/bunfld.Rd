@@ -39,6 +39,25 @@ slice sampled at once, dimension by dimension; draws are aligned on
 the stimuli. The chain starts from the singular value decomposition of
 the centred matrix. Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} Respondents \eqn{i} with ideal points \eqn{x_i}, stimuli
+\eqn{j} with positions \eqn{z_j}, both in \eqn{\mathbb{R}^d}{R^d};
+\eqn{\delta_{ij}}{delta_ij} as above.
+
+\strong{Algorithm.} Block slice sampling (respondents given stimuli, then
+stimuli given respondents), dimension by dimension, and a draw of
+\eqn{\tau}{tau}; draws aligned on the stimuli.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} Those of \code{\link[=bmdsf]{bmdsf()}} for the rectangular matrix; a
+thermometer
+score is taken as a linear transform of a distance.
+}
 \examples{
 set.seed(1)
 S <- matrix(runif(8, -0.5, 0.5), 4)

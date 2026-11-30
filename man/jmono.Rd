@@ -86,6 +86,29 @@ al. (2018, sec. IV.B) do, rests on another assumption: that judges who
 release the same share of a cell release people who are alike on average in
 what the data do not show. These checks do not test it.
 }
+\section{Setting and notation}{
+
+Judges \eqn{j}, \eqn{k}; \eqn{\bar d_j}{d_j} and \eqn{\bar y_j}{y_j} the
+(weighted) decision rate and mean outcome of judge \eqn{j}; \eqn{[lo,
+hi]} the range of the outcome; groups \eqn{g} of cases.
+}
+
+\section{Algorithm}{
+
+Rates by judge; every pair of judges for the bound; for each group and
+pair with at least \code{minn} cases each, the pooled two-proportion
+\eqn{z}, its one-sided normal p-value and \code{\link[stats:p.adjust]{stats::p.adjust()}}; the
+slopes by weighted least squares of the group rates on the overall
+rates. \eqn{O(J^2 G)}{O(J^2 G)} for \eqn{J} judges and \eqn{G} groups.
+}
+
+\section{Assumptions}{
+
+The checks are necessary conditions of nested (monotone) judges under
+random assignment: passing them does not establish monotonicity. The
+z tests assume independent cases (large-sample).
+}
+
 \examples{
 set.seed(9)
 j <- sample(paste0("J", 1:6), 1200, TRUE)

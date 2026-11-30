@@ -52,6 +52,26 @@ and R's random number state is used only to draw a seed when \code{seed}
 is \code{NULL}. Points that all coincide (no positive distance) are
 refused; \eqn{O(n^2)} time and memory.
 }
+\section{Setting and notation}{
+
+Points \eqn{i = 1, \dots, n}{i = 1, ..., n}, distances \eqn{d_{ij}}{d_ij},
+\eqn{b}, \eqn{w_i}, \eqn{p_i} and the units left \eqn{U_r} as above.
+}
+
+\section{Algorithm}{
+
+The \eqn{n} by \eqn{n} distances (\eqn{O(n^2)}), the weights, then
+\code{size} sequential draws, each from one uniform of the package's
+generator.
+}
+
+\section{Assumptions}{
+
+None for the draw; the weights are a heuristic for density, with the
+median distance as a fixed bandwidth, and the sample is not a design
+with known inclusion probabilities (see above).
+}
+
 \examples{
 s <- spobj(expand.grid(lon = 1:5, lat = 1:5))
 spsamp(s, 5, seed = 1)

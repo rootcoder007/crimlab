@@ -31,6 +31,20 @@ cutpoint), absences kept, and each legislator re-estimated by 20
 gradient steps from the fitted point plus normal noise of standard
 deviation 0.1. Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} As in \code{\link[=nomll]{nomll()}}: \eqn{x_i}, normals \eqn{n_j},
+cutpoints \eqn{c_j}; \eqn{p_{ij} = 1 / (1 + e^{-15 (n_j^\top x_i -
+c_j)})}{p_ij = 1 / (1 + exp(-15 (n_j' x_i - c_j)))}.
+
+\strong{Algorithm.} For each replicate, every cast vote is redrawn as
+a Bernoulli \eqn{p_{ij}}; each legislator is re-estimated with the
+votes' parameters fixed, by the 20 gradient steps above; \code{se} and
+\code{mean} are the standard deviation and mean over the replicates.
+
+\strong{Assumptions.} The fitted model is true (parametric bootstrap);
+the vote parameters are held fixed, so their uncertainty is not
+carried, and 20 steps need not reach the re-estimate.
+}
 \examples{
 set.seed(1)
 v <- matrix(rbinom(40, 1, 0.5), 5, 8)

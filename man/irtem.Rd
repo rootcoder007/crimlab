@@ -55,6 +55,15 @@ posterior mode. The default start is \eqn{\alpha = \beta = 0}{alpha = beta =
 \eqn{x} from 50 steps of orthogonal iteration on the cross-product of
 the column-centred +1/-1 votes.
 }
+\details{
+\strong{Assumptions.} The probit model with the stated normal priors;
+the result is a posterior mode (no standard errors), identified up to
+rotation and reflection by the priors.
+
+\strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, ideal points
+\eqn{x_i \in \mathbb{R}^d}{x_i in R^d}, intercepts \eqn{\alpha_j}{alpha_j}
+and slopes \eqn{\beta_j}{beta_j}, latent \eqn{y^*_{ij}}{y*_ij}.
+}
 \examples{
 set.seed(1)
 x <- rnorm(20)

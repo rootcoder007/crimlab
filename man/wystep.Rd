@@ -36,6 +36,17 @@ LaTeX, with \eqn{B} draws:
   B.}
 There is no \eqn{+1} in numerator or denominator; equality is judged
 within \eqn{10^{-12}}.
+
+\strong{Notation.} Hypotheses \eqn{j = 1, \dots, K}{j = 1, ..., K} with
+statistics \eqn{t_j}, null draws \eqn{t^*_{bj}}{t*_bj}, \eqn{b = 1,
+\dots, B}{b = 1, ..., B}.
+
+\strong{Algorithm.} One sort of the statistics and a running maximum
+per draw, \eqn{O(B K)} after the sort.
+
+\strong{Assumptions.} The draws are from the joint null distribution
+of the statistics (subset pivotality), as permutations of a randomised
+design give it.
 }
 \section{Romano-Wolf correction}{
 

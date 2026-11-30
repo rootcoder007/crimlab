@@ -112,6 +112,20 @@ For a classification forest Berk (2019, sec. 5.5.2) computes this importance
 on the out-of-bag rows as the increase in the share misclassified, separately
 for each outcome class, and stresses that it measures a contribution to
 classification accuracy, not causal importance.
+
+\strong{Notation.} Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, inputs
+\eqn{j}, outcome \eqn{y_i}, predictions \eqn{\hat f(x_i)}{f(x_i)},
+shuffles \eqn{r = 1, \dots, nrep}{r = 1, ..., nrep}; \eqn{L_0} the loss
+before shuffling.
+
+\strong{Algorithm.} For each input and shuffle, the column is permuted
+(the compiled core's generator from \code{seed}), \code{f} predicts, and the
+loss is recomputed: \eqn{p \cdot nrep}{p nrep} calls of \code{f}.
+
+\strong{Assumptions.} The explanation describes the prediction
+function \code{f} on these rows, not the world: it is not causal, and where
+inputs are correlated, setting one while holding the others makes rows
+the data never contain.
 }
 \examples{
 set.seed(1)

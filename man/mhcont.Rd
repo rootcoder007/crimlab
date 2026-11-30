@@ -88,6 +88,28 @@ is symmetric even where the published ones are not (logit or Wilson
 intervals near 0 or 100 per cent), and the independence it assumes is
 discussed above.
 }
+\section{Setting and notation}{
+
+For a group, proxies \eqn{j = 1, \dots, k}{j = 1, ..., k} of a
+direction with published estimates \eqn{\hat p_j}{p_j} and limits
+\eqn{(l_j, u_j)}, \eqn{s_j} their implied standard errors,
+\eqn{\gamma}{conflvl} the confidence level, \eqn{\hat m}{m} the level
+of the direction.
+}
+
+\section{Algorithm}{
+
+A closed form per group and direction.
+}
+
+\section{Assumptions}{
+
+The published intervals are symmetric normal intervals at \code{conflvl}
+and the proxies of a direction are independent; both may fail, as said
+above. The proxies stand for the directions only as far as the user's
+choice of them does.
+}
+
 \examples{
 # your own table: made-up percentages for two communities, with limits;
 # one item stands for both meaning and purpose, and none for belonging

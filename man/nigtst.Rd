@@ -80,6 +80,33 @@ sources only (see the package notes).
 Errors: \code{x} not numeric; no amount of at least \code{lo}; \code{lo} not one
 number from 0; \code{top} not one whole number from 1.
 }
+\section{Setting and notation}{
+
+The amounts \eqn{x_1, \dots, x_n}{x_1, ..., x_n} kept (finite, at
+least \code{lo}); \eqn{D(x)} their first two digits, \eqn{S_d}, \eqn{L(x)},
+\eqn{O_l} the count of last-two digits \eqn{l}, \eqn{m} the amounts
+from 10 to \eqn{2^{53}}{2^53}, \eqn{p_d} and \eqn{e_d} the observed and
+Benford shares of a digit, \eqn{K} the digits of a test (9, 10, 90).
+}
+
+\section{Algorithm}{
+
+Counts and closed forms only: one pass for the digits, sums and
+last-two digits; the duplicates by a table of the distinct amounts,
+ordered by decreasing count then increasing amount. The labels compare
+each MAD with its three cut-offs.
+}
+
+\section{Assumptions}{
+
+Benford's law is a model of amounts spread over several orders of
+magnitude without built-in limits; the chi-square of the last two
+digits assumes independent amounts and is large-sample (about 5
+amounts per cell at least, \eqn{m \ge 500}{m >= 500}). The MAD labels
+have no sampling theory: for large \eqn{n} they flag small departures
+less than a test would, for small \eqn{n} more.
+}
+
 \examples{
 set.seed(1)
 x <- round(exp(runif(2000, log(10), log(1e5))), 2)

@@ -110,6 +110,35 @@ too large for \code{"pps"} (its size times \code{nclus} above the total: it must
 be taken with certainty, as a stratum of its own); \code{rho} not a number
 from 0 to 1; \code{seed} not a whole number from 0 to 2147483647.
 }
+\section{Setting and notation}{
+
+A frame of units in \eqn{G} clusters \eqn{i = 1, \dots, G}{i = 1, ...,
+G} (the sorted labels of \code{cluster}) of sizes \eqn{M_i}; \eqn{g} the
+clusters drawn (\code{nclus}), \eqn{m_i} the units drawn in cluster \eqn{i},
+\eqn{\pi_{1i}}{pi_1i} and \eqn{\pi_{2i}}{pi_2i} the chances of the two
+stages, \eqn{\bar m = \sum_i m_i / g}{mbar = sum_i m_i / g} over the
+drawn clusters and \eqn{\rho}{rho} the intracluster correlation given.
+}
+
+\section{Algorithm}{
+
+\eqn{G + N} uniforms from \code{seed}. First stage: \code{"equal"}, the \eqn{g}
+clusters with the smallest of the first \eqn{G} uniforms; \code{"pps"}, the
+systematic points from the first uniform alone (a point rounded up to
+the total goes to the last cluster). Second stage: in each drawn
+cluster the \eqn{m_i} units with the smallest of the remaining
+uniforms. Under \code{"pps"} a cluster may be hit by two points only when
+its size passes the interval, which is refused.
+}
+
+\section{Assumptions}{
+
+The design effect assumes clusters of equal take and a common
+\eqn{\rho}{rho}; the systematic \code{"pps"} draw has no unbiased variance
+estimator of its own, and the with-replacement approximation used by
+\code{\link[=svymx]{svymx()}} assumes the order of the labels carries no periodicity.
+}
+
 \examples{
 # 40 blocks of 10 to 60 households
 set.seed(5)

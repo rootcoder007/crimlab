@@ -91,6 +91,35 @@ the four; \code{sd} left out for \code{"neyman"} or \code{"optimal"}; \code{sd} 
 not one number per stratum (or named by stratum), \code{sd} negative or
 \code{cost} not above 0; \code{seed} not a whole number from 0 to 2147483647.
 }
+\section{Setting and notation}{
+
+A frame of \eqn{N = \sum_h N_h}{N = sum_h N_h} units in strata
+\eqn{h = 1, \dots, H}{h = 1, ..., H} (the sorted labels of \code{strata});
+\eqn{n} the total sample size, \eqn{n_h} the units drawn in stratum
+\eqn{h}, \eqn{x_h} its real allocation, \eqn{a_h} its share as above
+and \eqn{n_{min}}{n_min} the argument \code{nmin}. The quantities are fixed:
+the only random element is the draw, from \code{seed}.
+}
+
+\section{Algorithm}{
+
+(1) The shares \eqn{a_h}. (2) Repeat: share the units not yet fixed
+among the strata not yet fixed in proportion to \eqn{a_h}; if any
+stratum passes \eqn{N_h}, fix all such at \eqn{N_h}; else if any falls
+below \eqn{\min(n_{min}, N_h)}{min(n_min, N_h)}, fix all such at that
+bound; else stop. At most \eqn{H} passes. (3) Round as above. (4) Draw.
+}
+
+\section{Assumptions}{
+
+Neyman and optimal allocation give the least variance of the
+stratified mean of one variable when the \eqn{S_h} (and \eqn{c_h}) are
+the true ones; with guessed values the allocation is still valid (the
+estimates stay unbiased under the design weights) but no longer
+optimal. Nothing is assumed of the outcome: the inference is
+design-based.
+}
+
 \examples{
 # a frame of 900 addresses in three districts
 set.seed(3)

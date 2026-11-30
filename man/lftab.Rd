@@ -68,6 +68,18 @@ above, and the median is as above; with no counts there is no standard
 error, so \code{entering}, \code{atrisk}, \code{events}, \code{cens}, \code{se}, \code{lo} and \code{hi}
 are \code{NA}. \code{level} and \code{ci} are still checked.
 
+\strong{Notation.} Bands \eqn{j = 1, \dots, J}{j = 1, ..., J} as above;
+\eqn{n_1} all cases, \eqn{n_{j+1} = n_j - d_j - c_j}{n_(j+1) = n_j -
+d_j - c_j}.
+
+\strong{Algorithm.} One pass down the bands, closed form; the
+variance is Greenwood's formula with the effective numbers at risk.
+
+\strong{Assumptions.} Cases independent, censoring unrelated to the
+time to ending, censored cases leaving evenly over their band, and the
+hazard constant within a band (for the median's linear
+interpolation). The intervals are pointwise and asymptotic.
+
 Errors: bands not contiguous, not increasing, open other than the last,
 or with no case; neither or both of \code{events} and \code{q}; \code{events} or
 \code{cens} below 0 or of the wrong length; \code{q} not probabilities from 0 to

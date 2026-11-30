@@ -37,6 +37,25 @@ its singular value decomposition, \eqn{\Psi = U D^{1/2}}{Psi = U D^(1/2)},
 D^{1/2}}. Respondents with fewer than \code{minscale} responses are not
 scaled. The sign of each dimension is arbitrary.
 }
+\details{
+\strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n},
+issues \eqn{j = 1, \dots, m}{j = 1, ..., m}, \eqn{X_0} the observed
+cells, \eqn{\Psi}{Psi} (\eqn{n \times d}{n x d}) the positions,
+\eqn{W} (\eqn{m \times d}{m x d}) the weights, \eqn{c} the issue
+intercepts, \eqn{J_n} a column of ones.
+
+\strong{Algorithm.} The alternating least-squares sweeps and their
+stopping rule described above (at most four sweeps per dimension and
+five joint sweeps, the joint ones stopping when the error sums of
+squares of two half-steps differ by less than 0.01), then the singular
+value decomposition; a fixed amount of work, not a minimisation run to
+convergence.
+
+\strong{Assumptions.} A common low-dimensional space underlies the
+issues, each issue a linear function of it plus independent error;
+missing responses missing at random. The dimensions are defined up to
+sign (and rotation within the space); no standard errors.
+}
 \examples{
 # 30 simulated respondents on eight issues, ten answers missing
 set.seed(1)

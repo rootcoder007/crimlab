@@ -29,6 +29,21 @@ from normal starts (seed 42, as \code{\link[=set.seed]{set.seed()}} takes it), u
 positions change by a relative \code{tol}. The sign of the scale is
 arbitrary.
 }
+\details{
+\strong{Notation.} Documents \eqn{i}, words \eqn{j}, counts
+\eqn{y_{ij}}; document effects \eqn{\psi_i}{psi_i} and positions
+\eqn{\omega_i}{omega_i}, word effects \eqn{\alpha_j}{alpha_j} and
+weights \eqn{\beta_j}{beta_j}.
+
+\strong{Algorithm.} The alternating Newton steps above, stopping when
+the positions change by less than the relative \code{tol} or after \code{maxit}
+sweeps; \code{loglik} is the Poisson log-likelihood at the end.
+
+\strong{Assumptions.} Counts independent Poisson given the parameters
+(no overdispersion); one dimension; the scale is identified by the
+standardisation of \eqn{\omega}{omega} and its sign is arbitrary. No
+standard errors.
+}
 \examples{
 set.seed(1)
 wrdfsh(matrix(rpois(600, 5), 20), maxit = 20)$pos

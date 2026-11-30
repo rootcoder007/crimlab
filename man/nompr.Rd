@@ -41,6 +41,9 @@ model. In the midpoint and spread form of the outcomes, \eqn{z_y = m
 - s}{zy = m - s} and \eqn{z_n = m + s}{zn = m + s} or the reverse,
 depending on the convention. \code{x}, \code{zy}, \code{zn} (and \code{w}) must have one
 value per dimension.
+
+\strong{Notation, algorithm and assumptions.} As in \code{\link[=nomutl]{nomutl()}}: one
+closed-form evaluation, no estimation.
 }
 \examples{
 nompr(0.1, 0.3, -0.3)$prob

@@ -26,6 +26,19 @@ of Clinton, Jackman and Rivers (2004), \eqn{P(y_{ij} = 1) =
 (clamped to \eqn{[10^{-10}, 1 -
 10^{-10}]}), with the share of votes classified correctly.
 }
+\details{
+\strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, \eqn{y_{ij}
+\in \{0, 1\}}{y_ij in {0, 1}} (absences skipped), \eqn{p_{ij}} the
+clamped probit probability.
+
+\strong{Algorithm.} Closed form: \eqn{\ell = \sum [y \log p + (1 - y)
+\log(1 - p)]}{l = sum (y log p + (1 - y) log(1 - p))} over the votes
+cast; a vote is classified correctly when \eqn{p > 0.5} for a yea and
+\eqn{p < 0.5} for a nay; \code{accuracy} \eqn{=} \code{correct} / \code{total}.
+
+\strong{Assumptions.} Votes independent given the parameters, which
+are taken as given.
+}
 \examples{
 set.seed(1)
 v <- matrix(rbinom(20, 1, 0.5), 4, 5)

@@ -66,6 +66,35 @@ posterior and raises each group's expected log-likelihood by up to four
 damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
 |LL|)}. Group membership is a summary of the data, not a label for a
 person: a unit's posterior can be spread over several groups.
+
+\strong{Notation.} Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, periods
+\eqn{t = 1, \dots, T}{t = 1, ..., T}, groups \eqn{k = 1, \dots, K}{k =
+1, ..., K}; \eqn{y_{it}} the count (missing when \code{NA} or negative, then
+left out of the sum over \eqn{t}), \eqn{o_{it}} the log exposure (0
+without \code{off}), \eqn{x_t} and \eqn{z_t} the design rows of period
+\eqn{t}; the parameters of group \eqn{k} are the column \eqn{(\beta_k,
+\gamma_k)}{(beta_k, gamma_k)} of \code{par}.
+
+\strong{Algorithm.} The E-step computes \code{post} and \eqn{LL} with
+log-sum-exp. The M-step sets \eqn{\pi_k = n^{-1} \sum_i w_{ik}}{pi_k =
+mean_i w_ik} and, for each group with \eqn{\pi_k > 0}{pi_k > 0},
+makes up to 4 Newton steps on \eqn{Q_k = \sum_i w_{ik} \sum_t
+\ell_k(y_{it})}{Q_k = sum_i w_ik sum_t l_k(y_it)} with the analytic
+gradient and Hessian, damped Levenberg-Marquardt style (\eqn{-H + \mu
+I}{-H + mu I}, \eqn{\mu}{mu} raised tenfold from \eqn{10^{-8}(1 +
+\max|H_{jj}|)}{1e-8 (1 + max |H_jj|)} until a step does not lower
+\eqn{Q_k}), stopping when the largest gradient element is at most
+\eqn{10^{-10} (1 + |Q_k|)}{1e-10 (1 + |Q_k|)}. A group whose share
+falls to 0 keeps \eqn{10^{-300}}{1e-300}. The loop ends when an
+iteration gains at most \code{tol} \eqn{(1 + |LL|)} or after \code{maxit}
+iterations; no convergence flag is returned beyond \code{iter}. The
+returned \code{post} and \code{ll} are those of the last E-step, after the last
+update of \code{prob}, so \code{prob} is the mean of the previous posteriors.
+
+\strong{Assumptions.} Units independent; within a group, counts
+independent over periods given the group (no serial dependence beyond
+the shared trajectory); the number of groups fixed by the caller.
+Standard errors are not computed.
 }
 \examples{
 set.seed(1)

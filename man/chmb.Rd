@@ -67,6 +67,23 @@ correlations of overlapping profiles are not independent, and
 same-shift windows agree better than the others, as for marks made by
 one tool. \eqn{u} and \eqn{p} are \code{NaN} when either set is empty.
 Profiles shorter than \code{wopt} after trimming are refused.
+
+\strong{Notation.} Profiles \eqn{a} (length \eqn{n_1}) and \eqn{b}
+(\eqn{n_2}) as above; windows are numbered from 1 by their first
+position.
+
+\strong{Algorithm.} All \eqn{c_1 c_2}{c1 c2} window pairs of the
+optimisation step are scanned one lag at a time with running cross
+products (recomputed exactly every 128 steps), \eqn{O(c_1 c_2)}{O(c1
+c2)}. In the validation step a window at the same shift is taken while
+its start is below the number of windows of each profile, so a window
+that ends exactly at the end of a profile is not used. Midranks give
+the ties.
+
+\strong{Assumptions.} The two marks are of comparable resolution and
+scale and differ by a shift only (no stretch or rotation); the normal
+reference treats the window correlations as independent, which they
+are not.
 }
 \examples{
 set.seed(1)
@@ -89,5 +106,5 @@ VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
 (2021). An introduction to firearms examination for researchers in
 statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 \emph{Handbook of Forensic Statistics}, chapter 16. Chapman and Hall/CRC, Boca
-Raton.
+Raton. \doi{10.1201/9780367527709}
 }

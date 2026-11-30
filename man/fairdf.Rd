@@ -137,6 +137,39 @@ the ratio form of independence that Barocas, Hardt and Narayanan (2023, ch.
 separation, called equalized odds there, and \code{dtpr} alone 0 the relaxation
 called equal opportunity (Table 3.5).
 }
+\section{Setting and notation}{
+
+Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with decision \eqn{\hat
+y_i \in \{0, 1\}}{pred_i in {0, 1}} (\code{pred}), outcome \eqn{y_i}
+(\code{y}, when given) and group \eqn{g = 1, \dots, G}{g = 1, ..., G}
+(\code{grp}, in its order); \eqn{n_g}, \eqn{x_g}, \eqn{p_g}, \eqn{TP_g},
+\eqn{TN_g} as above, \eqn{b} the base group, \eqn{z = z_{1-\alpha/2}}{z
+= z_(1 - alpha/2)} with \eqn{1 - \alpha = }{1 - alpha = } \code{conf}, and
+\eqn{k} the number of groups in the Gini coefficient. The decisions
+are taken as fixed; the intervals treat each group's cases as a
+binomial sample of its population.
+}
+
+\section{Algorithm}{
+
+Closed forms for every rate, gap, ratio and interval (Wilson, Newcombe,
+Katz). The bootstrap redraws the \eqn{n_g} decisions of every group
+with replacement (a count of \eqn{\mathrm{Bin}(n_g, p_g)}{Bin(n_g,
+p_g)} flagged) \code{nboot} times from the package's generator seeded by
+\code{seed}, the base group kept as chosen, recomputes \code{gini} and \code{bas},
+and takes the type 7 quantiles at \eqn{\alpha/2}{alpha/2} and
+\eqn{1 - \alpha/2}{1 - alpha/2}.
+}
+
+\section{Assumptions}{
+
+Independent cases within and between groups (binomial sampling); the
+intervals are large-sample (Wilson, Newcombe, Katz are good down to
+moderate counts; Katz needs \eqn{x_g > 0}{x_g > 0}). The bootstrap
+keeps the choice of base group fixed, so the uncertainty of that
+choice is not in the intervals of \code{gini} and \code{bas}.
+}
+
 \examples{
 set.seed(1)
 g <- rep(c("a", "b"), each = 200)

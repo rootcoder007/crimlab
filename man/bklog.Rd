@@ -47,6 +47,18 @@ target backlog \eqn{L^*}{L*}, \code{need} is \eqn{L^* / \lambda}{L* / rate},
 the mean time to disposition that holds it at the present filing rate.
 See \code{proof("bklog")}.
 
+\strong{Notation.} Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+\eqn{a_i}, \eqn{d_i}, \eqn{e_i} and the horizon \eqn{h} as above;
+\eqn{L} the time-average backlog \eqn{h^{-1} \sum_i (e_i - a_i)}{sum
+(e_i - a_i) / h}.
+
+\strong{Algorithm.} Closed form, one pass over the cases.
+
+\strong{Assumptions.} \eqn{L = \lambda W}{L = lambda W} is an identity
+over a window that starts and ends empty; with cases pending at the
+horizon (or pending before 0, which the data cannot show) it holds
+only approximately, and \code{resid} is then not reported.
+
 Errors: an arrival below 0 or after the horizon; a disposition before
 its arrival or infinite; \code{horizon} not positive; \code{target} below 0.
 }

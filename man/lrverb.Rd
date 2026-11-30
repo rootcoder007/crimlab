@@ -71,6 +71,17 @@ proposition only.
 A ratio of 0 or \code{Inf} takes the extreme band; \code{NA} gives \code{NA}.
 }
 
+\section{Algorithm}{
+
+\eqn{a} computed for each ratio and its band looked up in the scale's
+table (closed intervals as stated above).
+}
+
+\section{Assumptions}{
+
+None: the words are a convention attached to the number.
+}
+
 \examples{
 lrverb(c(0.002, 1, 50, 2e4, 1e7))
 lrverb(c(0.002, 1, 50, 2e4, 1e7), "nordgaard")

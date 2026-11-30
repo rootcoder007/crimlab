@@ -22,6 +22,20 @@ measure on the coordinates, its slopes scaled to unit length give the
 direction along which the measure rises, with its angle and the
 \eqn{R^2} (Armstrong et al. 2021, section 2.6).
 }
+\details{
+\strong{Notation.} Units \eqn{i} with coordinates \eqn{x_i \in
+\mathbb{R}^d}{x_i in R^d} and the measure \eqn{y_i}; \eqn{\hat b} the
+slopes of the least-squares fit \eqn{y_i = a + b^\top x_i + e_i}{y_i =
+a + b' x_i + e_i} over the units with \eqn{y_i} observed.
+
+\strong{Algorithm.} Closed form: \code{normal} \eqn{= \hat b / \lVert \hat
+b \rVert}{= b / ||b||}, \code{radians} \eqn{= \operatorname{atan2}(n_2,
+n_1)}{= atan2(n_2, n_1)} of its first two entries, \code{degrees} the same
+in degrees, \code{r2} the usual \eqn{R^2} of the fit.
+
+\strong{Assumptions.} A linear relation of the measure to the space;
+no standard error of the direction is given.
+}
 \examples{
 set.seed(1)
 nrmvec(matrix(rnorm(20), 10), rnorm(10))$degrees

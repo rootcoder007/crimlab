@@ -43,6 +43,27 @@ out \eqn{C_{llr}}{Cllr} as the empirical cross-entropy at even prior odds,
 its split by the pool-adjacent-violators algorithm into discrimination and
 calibration, and its place in validation.
 }
+\section{Setting and notation}{
+
+\eqn{\mathrm{LR}_i}{LR_i}, \eqn{i = 1, \dots, N_s}{i = 1, ..., N_s}, the
+ratios of comparisons known to be of the same source (\code{same}) and
+\eqn{\mathrm{LR}_j}{LR_j}, \eqn{j = 1, \dots, N_d}{j = 1, ..., N_d}, of
+different sources (\code{diff}).
+}
+
+\section{Algorithm}{
+
+A closed form: two means of \eqn{\log_2(1 + x)}{log2(1 + x)}
+(computed as \code{log1p} over \eqn{\log 2}{log 2}).
+}
+
+\section{Assumptions}{
+
+The comparisons are a fair sample of the casework conditions the
+system will meet, and the truth of each is known; the cost weighs the
+two kinds equally (prior odds 1).
+}
+
 \examples{
 cllr(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 }

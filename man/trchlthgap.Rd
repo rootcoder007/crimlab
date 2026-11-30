@@ -80,6 +80,30 @@ total is used). The latest period with estimates is taken. Table 41-10-0021
 publishes Indigenous groups only, so it adds a gap only when given a table
 with \code{ref} rows.
 }
+\section{Setting and notation}{
+
+For an indicator, a group \eqn{g} and the reference \eqn{r}:
+\eqn{\hat\theta_g}{g} and \eqn{\hat\theta_r}{r} the published estimates
+of the latest period, \eqn{D} the disadvantage ratio, its interval that
+of \code{\link[=indgap]{indgap()}}.
+}
+
+\section{Algorithm}{
+
+For each table given: the latest period with estimates, the all-ages
+rows, \code{\link[=indgap]{indgap()}} against \code{ref}, then the orientation by the indicator's
+better direction (a ratio and its interval inverted where higher is
+better).
+}
+
+\section{Assumptions}{
+
+The published intervals are taken as given (from the surveys' own
+designs); groups and reference are measured in the same way in each
+table, and the ratio of the estimates is read as a description, not a
+causal or risk ratio.
+}
+
 \examples{
 # your own table: made-up life expectancies with their limits; the tables
 # you do not have are NULL

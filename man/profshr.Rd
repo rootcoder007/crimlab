@@ -72,6 +72,31 @@ effective sample size \eqn{n_e = \max(p(1-p), 1/N) / V}{n_e = max(p(1 - p),
 \code{tnrlf}) or the edit and imputation error, so it is narrower than the
 full error; treat it as a lower bound on the uncertainty.
 }
+\section{Setting and notation}{
+
+For one geography, gender, age group and group: \eqn{N} the
+denominator's count, \eqn{p} the share (numerator over \eqn{N}),
+\eqn{f} the long-form sampling fraction, \eqn{d} the design effect,
+\eqn{b} the rounding base, \eqn{c} the rounding variance,
+\eqn{V} the approximate variance of \eqn{p}, \eqn{n_e} the effective
+sample size and \eqn{z = z_{1-\alpha/2}}{z = z_(1 - alpha/2)} with
+\eqn{1 - \alpha}{1 - alpha} = \code{conflvl}.
+}
+
+\section{Algorithm}{
+
+A closed form per row: the share, \eqn{V}, \eqn{n_e}, then the Wilson
+interval at \eqn{n_e}.
+}
+
+\section{Assumptions}{
+
+The long-form count behaves as a simple random sample of fraction
+\eqn{f} inflated by \eqn{d}; random rounding is unbiased and independent
+between the two counts; the numerator is a subset of the denominator.
+Non-response and imputation error are not carried.
+}
+
 \examples{
 # made-up numbers in the layout of a population profile table, for one
 # place and two groups (the published tables hold many more rows)

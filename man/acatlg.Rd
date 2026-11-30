@@ -91,6 +91,19 @@ Errors: those of \code{\link[=gologt]{gologt()}} for \code{data}, \code{y}, \cod
 information matrix that is not positive definite (collinear columns, or
 levels of \code{y} that the covariates separate).
 }
+\section{Setting and notation}{
+
+As in \code{\link[=gologt]{gologt()}} with \code{fam = "acat"}: rows \eqn{i}, outcome levels
+\eqn{1, \dots, M}{1, ..., M}, intercepts \eqn{\alpha_j}{a_j}, slopes
+\eqn{\beta_j}{b_j}, \eqn{\ell}{l} the log likelihood.
+}
+
+\section{Assumptions}{
+
+Independent rows and the adjacent-category logit with the stated
+parallel slopes; Wald and likelihood-ratio inference is large-sample.
+}
+
 \examples{
 set.seed(5)
 n <- 500

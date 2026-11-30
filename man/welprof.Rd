@@ -78,6 +78,23 @@ between groups are the effects of colonial policy and of structural
 conditions, not of the people in the groups (Gabriel et al. 2022); their
 interpretation belongs with First Nations, Metis and Inuit communities.
 }
+\section{Setting and notation}{
+
+Groups \eqn{g}, indicators on the wellness side (\code{well}) and the
+distress side (\code{distress}), each with its published estimate and
+limits; nothing is estimated.
+}
+
+\section{Algorithm}{
+
+Selection and reordering of rows, by the rule of the value section.
+}
+
+\section{Assumptions}{
+
+None: the numbers are copied as published.
+}
+
 \section{Acknowledgement}{
  This estimator puts to quantitative use the
 framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,

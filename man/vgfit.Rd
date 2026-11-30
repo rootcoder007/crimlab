@@ -51,6 +51,20 @@ for the spherical, exponential and Gaussian models; the covariance is
 and Gaussian models \code{range} is a scale: the semivariance reaches 95\%
 of the sill at about \eqn{3a} and \eqn{\sqrt{3}\,a}{sqrt(3) a}.
 }
+\section{Setting and notation}{
+
+As in \code{\link[=vgemp]{vgemp()}}; \eqn{c_0}, \eqn{c_1}, \eqn{a} the nugget, partial sill
+and range, \eqn{\mu}{mu} the constant mean (profiled by generalised
+least squares), \eqn{\ell}{l} the Gaussian log-likelihood.
+}
+
+\section{Assumptions}{
+
+A Gaussian, second-order stationary, isotropic process with the chosen
+covariance family; the likelihood can have several local maxima, and
+the simplex returns the one it reaches.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(40, 0, 10), y = runif(40, 0, 10))

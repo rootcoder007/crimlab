@@ -89,6 +89,31 @@ times \code{length(r)} times the distinct times times \code{length(tw)}, for the
 and for each permutation. A cluster is a place and time to look at
 more closely, not a finding about anyone in it.
 }
+\section{Setting and notation}{
+
+Incidents \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{s_i} and times
+\eqn{t_i}; a cylinder \eqn{Z} (a circle of radius \code{r} about an incident
+location, a window of length \code{tw} from an incident time); \eqn{c},
+\eqn{n_C}, \eqn{n_W}, \eqn{e} and LLR as above; \code{rr} is \eqn{(c / e) /
+((n - c) / (n - e))}{(c / e) / ((n - c) / (n - e))}.
+}
+
+\section{Algorithm}{
+
+Every cylinder enumerated (the cost above); the clusters chosen greedily
+by ratio under the non-overlap rule; \code{nsim} permutations of the times
+among the locations, each rescanned for its largest ratio.
+}
+
+\section{Assumptions}{
+
+Under the null, place and time are independent (the space-time
+interaction is what is tested); the circles and windows are the only
+shapes searched; the test conditions on the observed margins, so a
+change of the population at risk in both space and time can mimic a
+cluster.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = c(runif(150, 0, 20), rnorm(20, 5, 0.3)),

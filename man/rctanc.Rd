@@ -81,6 +81,19 @@ Errors: \code{y} not finite numbers, or not 0 and 1 (both) for
 covariates, one row per value of \code{y}, or collinear; an arm with fewer
 than the covariates plus two participants; the logistic model not
 fitted; \code{level} not strictly between 0 and 1.
+
+\strong{Notation.} Participants \eqn{i = 1, \dots, n}{i = 1, ..., n},
+arm \eqn{z_i}, outcome \eqn{y_i}, centred covariates \eqn{x_i}; the
+estimand is \eqn{\tau = E[Y(1) - Y(0)]}{tau = E[Y(1) - Y(0)]}.
+
+\strong{Algorithm.} Closed-form least squares and the HC2 sandwich;
+the logistic model of the binomial row by \code{\link[=lgtreg]{lgtreg()}}'s iteratively
+reweighted least squares.
+
+\strong{Assumptions.} Simple randomisation of the arm independent of
+the covariates and of the potential outcomes; independent
+participants; covariates measured before randomisation. The
+intervals are asymptotic.
 }
 \section{Worked example}{
 

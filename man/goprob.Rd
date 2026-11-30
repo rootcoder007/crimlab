@@ -100,6 +100,29 @@ covariate of the fit, or with values that are not finite numbers;
 number from 2; \code{seed} not a whole number from 0 below \eqn{2^{53}}; a
 covariance that is not positive definite.
 }
+\section{Setting and notation}{
+
+Levels \eqn{m = 1, \dots, M}{m = 1, ..., M}, thresholds \eqn{j}, a
+profile \eqn{x} (a row of \code{at}), \eqn{\eta_j}{eta_j}, \eqn{p_m} its
+probabilities, \eqn{\hat\theta}{theta} the coefficients with covariance
+\eqn{V}, \eqn{g} the gradient of a quantity in \eqn{\theta}{theta},
+\eqn{z = z_{(1 + \mathrm{level})/2}}{z = qnorm((1 + level) / 2)}.
+}
+
+\section{Algorithm}{
+
+Closed forms and analytic gradients (delta method), or \code{nsim} normal
+draws of the coefficients through the Cholesky factor \eqn{L} of
+\eqn{V}.
+}
+
+\section{Assumptions}{
+
+The fitted model; the delta method and the simulation assume the
+coefficients approximately normal with covariance \eqn{V}
+(large-sample).
+}
+
 \examples{
 set.seed(3)
 n <- 600

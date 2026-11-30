@@ -28,6 +28,18 @@ z_{jk})^2)}{U = beta exp(-(1/2) sum_k w_k^2 (x_ik - z_jk)^2)} from the
 outcome \eqn{z_j}; the probability of a yea is the logistic function of the
 yea utility minus the nay utility.
 }
+\details{
+\strong{Notation.} Legislators \eqn{i}, votes \eqn{j}, dimensions
+\eqn{k}; \eqn{U^y_{ij}}{uyea} and \eqn{U^n_{ij}}{unay} the utilities of
+the yea and nay outcomes; \eqn{u_{ij} = U^y_{ij} - U^n_{ij}}{udiff}.
+
+\strong{Algorithm.} Closed form: \code{prob} \eqn{= 1 / (1 + e^{-u_{ij}})}{=
+1 / (1 + exp(-udiff))}, the logit of \code{\link[=nompr]{nompr()}}.
+
+\strong{Assumptions.} Gaussian utilities with logistic errors on the
+utility difference; the weights and \eqn{\beta}{beta} are taken as
+given.
+}
 \examples{
 set.seed(1)
 nomutl(matrix(rnorm(8), 4), matrix(rnorm(6), 3), matrix(rnorm(6), 3))$prob

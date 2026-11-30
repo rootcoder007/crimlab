@@ -83,6 +83,14 @@ Unrelated people sampled at random; one test per marker, so with many
 markers some small p-values are expected by chance (see \code{\link[=p.adjust]{p.adjust()}}).
 }
 
+\section{Algorithm}{
+
+Two alleles: the probabilities of every table with the observed allele
+counts, by \eqn{H}, summed where they do not exceed the observed one.
+More alleles: \code{nsim} permutations as above, \eqn{O(\mathrm{nsim}\,
+n)}{O(nsim n)} per marker; no stopping rule.
+}
+
 \examples{
 g <- data.frame(locus = "A", a1 = c("a", rep("a", 8), "b"),
                 a2 = c("a", rep("b", 8), "b"))

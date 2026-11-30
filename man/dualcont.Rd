@@ -42,6 +42,25 @@ as independent and is too narrow when they are negatively correlated, as
 answers about wellness and distress usually are. Any two indicators on one
 scale can be set against each other.
 }
+\section{Setting and notation}{
+
+For a group, \eqn{W} and \eqn{D} the published wellness and distress
+estimates, \eqn{\sigma_W}{sigma_W}, \eqn{\sigma_D}{sigma_D} the log-scale
+standard errors from their limits, \eqn{(\log u - \log l) / (2z)}{(log
+u - log l) / (2 z)}, \eqn{R = W / D}{R = W / D}.
+}
+
+\section{Algorithm}{
+
+A closed form per group.
+}
+
+\section{Assumptions}{
+
+The two estimates are treated as independent (see above for why the
+interval is then too narrow) with log-normal errors.
+}
+
 \section{Acknowledgement}{
  This estimator puts to quantitative use the
 framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,

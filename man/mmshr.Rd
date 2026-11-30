@@ -35,6 +35,22 @@ the equality \eqn{e_i = 0} exact in floating point (sentences in days
 or months, whole numbers, compare exactly). The row \code{"all"} pools every
 case. No interval or test is given; the shares are descriptive.
 }
+\section{Setting and notation}{
+
+Cases \eqn{i} with sentence \eqn{s_i}, minimum \eqn{m_i}, group
+\eqn{g}; \eqn{e_i} and \eqn{n_g} as above.
+}
+
+\section{Algorithm}{
+
+Counts and means by group (closed form).
+}
+
+\section{Assumptions}{
+
+None: the shares describe the cases given, in one unit of sentence.
+}
+
 \examples{
 mmshr(c(365, 400, 300, 365, 730), 365, c("a", "a", "b", "b", "b"))
 }

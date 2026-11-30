@@ -60,6 +60,27 @@ needed; a singular system (two points at the same place with
 \code{nugget = 0}) is refused. The residuals equal \code{residual} of
 \code{gstat::krige.cv()} with \code{vgm(psill = sill - nugget, "Exp", range, nugget)}.
 }
+\section{Setting and notation}{
+
+As in \code{\link[=bkrig]{bkrig()}}; \eqn{\hat Z_{-i}(s_i)}{Z_-i(s_i)} the ordinary kriging
+prediction of \eqn{v_i} from the other \eqn{n - 1} values, \eqn{r_i =
+v_i - \hat Z_{-i}(s_i)}{r_i = v_i - Z_-i(s_i)}; \eqn{\mathrm{mspe} =
+n^{-1} \sum r_i^2}{mspe = mean r_i^2}, \eqn{\mathrm{rmspe} =
+\sqrt{\mathrm{mspe}}}{rmspe = sqrt(mspe)}, \eqn{\mathrm{mae} = n^{-1}
+\sum |r_i|}{mae = mean |r_i|}.
+}
+
+\section{Algorithm}{
+
+\eqn{n} ordinary kriging fits, each leaving one point out.
+}
+
+\section{Assumptions}{
+
+Those of \code{\link[=bkrig]{bkrig()}}; the criterion compares covariance parameters on
+the same data.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(30), y = runif(30))

@@ -83,6 +83,22 @@ The model assumes Poisson calls, exponential service times of one mean
 for every unit and call, and dispatch by fixed orders; it is a planning
 tool for comparing beat designs, not a forecast of a given shift.
 }
+\section{Setting and notation}{
+
+Units \eqn{u = 1, \dots, n}{u = 1, ..., n}, atoms \eqn{j}, states
+\eqn{B \subseteq \{1, \dots, n\}}{B, a subset of the units} (the busy
+units), \eqn{\lambda_j}{lambda_j}, \eqn{\Lambda}{Lambda}, \eqn{\mu}{mu},
+\eqn{u_j(B)}, \eqn{\pi_B}{p_B}, \eqn{\rho}{rho}, \eqn{f_{uj}}{f_uj}
+and \eqn{\tau_{uj}}{tt_uj} as above.
+}
+
+\section{Algorithm}{
+
+The \eqn{2^n} by \eqn{2^n}{2^n by 2^n} generator, one balance equation
+replaced by the normalisation, solved by Gaussian elimination
+(\eqn{O(8^n)}{O(8^n)}, hence at most 10 units); then the sums above.
+}
+
 \examples{
 pref <- rbind(c(1, 2, 3), c(2, 1, 3), c(3, 2, 1), c(3, 1, 2))
 tt <- matrix(c(2, 5, 8, 6, 3, 7, 9, 6, 2, 7, 8, 3), 3)

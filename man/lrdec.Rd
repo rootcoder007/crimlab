@@ -97,6 +97,13 @@ anything but the decision and the truth. No uncertainty in the ratio is
 carried: pass several values to see how the decision moves.
 }
 
+\section{Algorithm}{
+
+Closed forms, ratio by ratio: the posterior, the expected utility of
+each action and the largest; the threshold ratio from the loss ratio
+and the prior odds.
+}
+
 \examples{
 lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
 lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab

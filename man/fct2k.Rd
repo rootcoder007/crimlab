@@ -73,6 +73,18 @@ Errors: \code{k} not a whole number from 2 to 15; \code{gen} not words of the
 first \eqn{k - p} factors, at most \eqn{k - 2} of them, or one naming
 the wrong added factor; \code{y} not finite numbers whose count is a
 multiple of the runs; \code{level} not strictly between 0 and 1.
+
+\strong{Notation.} Factors \eqn{A, B, \dots}, runs \eqn{R = 2^{k -
+p}}{R = 2^(k - p)}, replicates \eqn{r}, \eqn{N = R r}{N = R r}
+observations, effects \eqn{\hat\theta_j}{theta_j}.
+
+\strong{Algorithm.} Closed form: the design by the Yates order and the
+generators, the defining relation as all products of the generator
+words, each effect as the contrast above.
+
+\strong{Assumptions.} Independent errors of one variance; with
+Lenth's method, effect sparsity (most effects null); aliased effects
+cannot be told apart.
 }
 \examples{
 fct2k(3)$design

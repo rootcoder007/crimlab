@@ -35,16 +35,25 @@ probabilities are \eqn{p_{ab} = n_{ab} / \sum_c n_{ac}}{p_ab = n_ab /
 sum_c n_ac}, and the stationary distribution solves \eqn{\pi P = \pi}{pi
 P = pi} with \eqn{\sum_a \pi_a = 1}{sum pi_a = 1} (Kemeny and Snell
 1960). \code{stay} is \eqn{\sum_a n_{aa} / \sum_{ab} n_{ab}}{sum n_aa / sum
-n_ab}. With \eqn{s_{ab}}{s_ab} the share of the moves between states
-(\eqn{a \ne b}{a != b}) that go from \eqn{a} to \eqn{b}, and \eqn{q}
-the number of such pairs with at least one move,
-\deqn{T = \sum_{a \ne b,\ n_{ab} > 0} s_{ab} \log(q\, s_{ab})}{T =
-  sum_(a != b, n_ab > 0) s_ab log(q s_ab)}
-(Theil 1967): 0 when the moves spread evenly over the pairs that have
-any, up to \eqn{\log q}{log q}. Pairs with no move do not count, so
-moves all on one pair also give 0; read \code{theil} with the \code{count}
-matrix. The chain assumes the next state depends on the present one
-only.
+n_ab}; \code{theil} is the index given below. The chain assumes the next
+state depends on the present one only.
+
+\strong{Notation.} States \eqn{a, b = 1, \dots, k}{a, b = 1, ..., k}
+(the sorted distinct labels); a move is a pair of consecutive records
+of one \code{id}, in the order of \code{time} (of the rows when \code{time} is
+\code{NULL}).
+
+\strong{Algorithm.} One pass counts the moves; \eqn{\pi}{pi} solves
+\eqn{\pi (P - I) = 0}{pi (P - I) = 0} with \eqn{\sum_a \pi_a = 1}{sum
+pi_a = 1} by Gaussian elimination with partial pivoting on \eqn{(P -
+I)^\top}{t(P - I)} with its last equation replaced by the sum; it is
+\code{NaN} when a state has no move out or the solution is not unique
+(several closed classes).
+
+\strong{Assumptions.} A first-order, time-homogeneous Markov chain,
+the same for every person; a stationary distribution describes the
+long run only if the chain is irreducible and the probabilities do not
+change.
 
 Errors: \code{state}, \code{id} or \code{time} of different lengths or missing; more
 than 5000 states.

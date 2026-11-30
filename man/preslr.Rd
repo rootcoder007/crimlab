@@ -51,6 +51,16 @@ positive; a parameter neither one number nor one per measurement.
 The bands are the ENFSI (2015) scale as Aitken and Taroni (2021, ch. 1, sec.
 1.11) give it: 0 to 1, 1 to 2, 2 to 3, 3 to 4, 4 to 6 and above 6 on the
 base-10 logarithm.
+
+\strong{Notation.} \eqn{m_{ki}}{m_ki}, \eqn{s_{ki}}{s_ki} the mean
+and standard deviation of measurement \eqn{i} under hypothesis
+\eqn{k}.
+
+\strong{Algorithm.} Closed form; the ratio is formed from the log
+likelihoods, so it is finite where both are.
+
+\strong{Assumptions.} Independent normal measurements under each
+hypothesis, with parameters known (from reference data).
 }
 \examples{
 preslr(c(1.9, 2.3, 2.1), m1 = 2, s1 = 0.3, m2 = 1, s2 = 0.4)

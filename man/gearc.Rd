@@ -36,6 +36,42 @@ with z statistics \code{(1 - C) / sd} and their upper normal tails, and, with
 That C has expectation 1 under randomisation is proved in Lean: see
 \code{proof("gearc")}.
 }
+\details{
+\strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+\code{\link[=spwt]{spwt()}} returns them, \eqn{\bar x}{xbar} the mean;
+\eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+\sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+\eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+\eqn{w_{\cdot i}}{w_.i}.
+
+\strong{Variances.} With \eqn{m_2 = \sum_i (x_i - \bar x)^2}{m2 = sum
+(x_i - xbar)^2} and the kurtosis \eqn{b_2 = n \sum_i (x_i - \bar x)^4 /
+m_2^2}{b2 = n sum (x_i - xbar)^4 / m2^2},
+\deqn{V_N = \frac{(2 S_1 + S_2)(n - 1) - 4 S_0^2}{2 (n + 1) S_0^2},}{vn
+= ((2 S1 + S2)(n - 1) - 4 S0^2) / (2 (n + 1) S0^2),}
+\deqn{V_R = \frac{(n - 1) S_1 (n^2 - 3n + 3 - (n - 1) b_2) - \tfrac14
+(n - 1) S_2 (n^2 + 3n - 6 - (n^2 - n + 2) b_2) + S_0^2 (n^2 - 3 - (n -
+1)^2 b_2)}{n (n - 2)(n - 3) S_0^2},}{vr = ((n - 1) S1 (n^2 - 3 n + 3 -
+(n - 1) b2) - (1/4)(n - 1) S2 (n^2 + 3 n - 6 - (n^2 - n + 2) b2) + S0^2
+(n^2 - 3 - (n - 1)^2 b2)) / (n (n - 2)(n - 3) S0^2),}
+\code{zn} \eqn{= (1 - C) / \sqrt{V_N}}{= (1 - C) / sqrt(vn)}, \code{zr} likewise
+with \eqn{V_R}{vr}, and \code{pn}, \code{pr} their upper normal tails (a
+one-sided test against positive autocorrelation, asymptotic).
+
+\strong{Algorithm.} Closed form over the sparse weights. The
+permutation p-value shuffles \eqn{x} over the units \code{nsim} times
+(Fisher-Yates, the package's generator from \code{seed}) and counts
+\eqn{C^* \le C}{C* <= C} with a tolerance of \eqn{10^{-12}}{1e-12}
+times the numerator.
+
+\strong{Assumptions.} Normality: \eqn{x} independent normal with a
+common mean; randomisation: every permutation of the observed values
+equally likely. Neither covers a trend in the mean, which shows as
+autocorrelation. At least 4 units, a non-constant \code{x} and \eqn{S_0 >
+0}{S0 > 0} are needed.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))

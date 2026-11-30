@@ -102,6 +102,27 @@ Tables 12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds
 population structure (\eqn{\theta}{theta}).
 }
 
+\section{Setting and notation}{
+
+Two people with genotypes \eqn{G_1}{G1} (\code{g1}) and \eqn{G_2}{G2}
+(\code{g2}) at loci \eqn{l}; \eqn{p_a, p_b}{p_a, p_b} the frequencies of
+the alleles of \eqn{G_1}{G1} (\code{freq}); \eqn{(k_0, k_1, k_2)} of \code{rel};
+\eqn{\theta}{theta} the coancestry coefficient. \eqn{\mathrm{KI}_l}{KI_l}
+the index of locus \eqn{l}, \eqn{\mathrm{KI}}{KI} their product.
+}
+
+\section{Algorithm}{
+
+Closed forms locus by locus, the product as a sum of base-10
+logarithms; no iteration.
+}
+
+\section{Assumptions}{
+
+Independent loci, Hardy-Weinberg proportions, no mutation, no
+relatives other than the stated one, frequencies known without error.
+}
+
 \examples{
 kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
 kinidx(g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half",

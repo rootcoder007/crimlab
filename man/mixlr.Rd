@@ -53,6 +53,28 @@ the two accounts compared; the ratio weighs only those two.
 Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
 excluded, which is \code{den} with no alleles to explain and one unknown.
 }
+\section{Setting and notation}{
+
+At one locus, \eqn{p_i} the frequencies of the alleles of the mixture
+(\code{p}), \eqn{P} their sum; for the prosecution (\code{np}, \code{xp}) and the
+defence (\code{nd}, \code{xd}) accounts, \eqn{x} the unknown contributors and
+\eqn{U} the alleles they must explain (names of \code{p}).
+}
+
+\section{Algorithm}{
+
+The inclusion-exclusion sum over the \eqn{2^{|U|}}{2^|U|} subsets of
+\eqn{U} (a closed form).
+}
+
+\section{Assumptions}{
+
+Unknown contributors unrelated to everyone and to each other, in
+Hardy-Weinberg proportions, with no drop-out and no drop-in: every
+allele of every contributor is in the mixture and every allele of the
+mixture comes from a contributor.
+}
+
 \examples{
 # victim explains a and b; suspect would explain c and d
 p <- c(a = 0.1, b = 0.2, c = 0.05, d = 0.15)

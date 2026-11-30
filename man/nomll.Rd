@@ -33,6 +33,17 @@ over the votes cast, \eqn{q_{ij}} the clamped probability; a yea is
 classified correctly when \eqn{q_{ij} > 0.5} and a nay when
 \eqn{q_{ij} < 0.5} (a probability of exactly 0.5 counts as an error).
 }
+\details{
+\strong{Notation.} \eqn{y_{ij} \in \{0, 1\}}{y_ij in {0, 1}} the
+votes cast (absences skipped), \eqn{q_{ij}} the probability of
+\code{\link[=nomutl]{nomutl()}} clamped to \eqn{[10^{-10}, 1 - 10^{-10}]}{[1e-10, 1 -
+1e-10]}; \code{gmp} \eqn{=} \code{correct} \eqn{/} \code{total}.
+
+\strong{Algorithm.} One pass, closed form.
+
+\strong{Assumptions.} Votes independent given the parameters; the
+value is a log-likelihood at given parameters, not maximised here.
+}
 \examples{
 set.seed(1)
 v <- matrix(rbinom(20, 1, 0.5), 4, 5)

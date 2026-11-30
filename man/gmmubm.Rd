@@ -128,6 +128,16 @@ example \code{\link[=lrcal]{lrcal()}}). Weight and variance adaptation, i-vector
 PLDA are not provided.
 }
 
+\section{Assumptions}{
+
+The background sample represents the relevant population of speakers
+under the recording conditions of the case; the feature vectors are
+treated as independent draws (they are not: consecutive frames are
+correlated), so \eqn{S}{S} is a score to be calibrated, not a
+likelihood ratio. The diagonal covariance and the number of components
+\eqn{G}{G} are modelling choices.
+}
+
 \examples{
 set.seed(1)
 bg <- rbind(matrix(rnorm(400, 0), 200), matrix(rnorm(400, 3), 200))

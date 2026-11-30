@@ -41,6 +41,18 @@ of the same unit and year falls short (records are not summed), and
 records outside \eqn{[y_0, y_1]}{[y0, y1]} are ignored. Units appear
 once each, sorted; no imputation is made for the months not reported
 (Maltz 1999 discusses imputation).
+
+\strong{Notation.} Records \eqn{r} with unit \eqn{u_r}, year \eqn{t_r}
+and months \eqn{m_r}, as in the display above.
+
+\strong{Algorithm.} A table of units by years in \eqn{[y_0, y_1]}{[y0,
+y1]} is marked from each qualifying record in one pass; a unit is
+constant when every year of its row is marked.
+
+\strong{Assumptions.} A month reported is taken as complete; the
+months a unit reports need not be the same months each year. The
+function does not judge whether the reports are complete, only whether
+enough months were reported.
 }
 \examples{
 rptc(unit = c("a", "a", "b", "b", "b"), year = c(2020, 2021, 2020, 2021,
