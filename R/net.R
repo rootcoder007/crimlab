@@ -21,6 +21,12 @@
 #' together, and a network built from police records is a lead for
 #' further inquiry, not a finding about any person.
 #'
+#' Notation: incidents \eqn{I}, offenders \eqn{a, b}, \eqn{I_a} as above.
+#' Algorithm: one pass per incident over the pairs of its distinct
+#' offenders, \eqn{O(\sum_I m_I^2)}{O(sum over incidents of m^2)} for
+#' \eqn{m_I} offenders. Assumption: a shared record stands for a tie, as
+#' the paragraph above qualifies.
+#'
 #' @param inc Incident identifiers, one per row: a vector of labels with no
 #'   missing values.
 #' @param off Offender identifiers, one per row: labels, same length.
@@ -63,7 +69,10 @@ coofg <- function(inc, off) {
 #' strength is \eqn{s_v = \sum_{u \in N(v)} w_{uv}}{s_v = sum_(u in N(v))
 #' w_uv}, with \eqn{w_{uv}} the merged weight of the tie; directed, `in`
 #' and `out` count the distinct senders and receivers and `win` and `wout`
-#' sum the weights of the ties in and out.
+#' sum the weights of the ties in and out. Notation: \eqn{V} the nodes,
+#' \eqn{E} the merged edges. Algorithm: one pass, \eqn{O(|E|)}. No
+#' assumption: a description of the graph as recorded (missing ties
+#' lower every count).
 #'
 #' @param from,to Labels of the two ends of each edge: vectors of the same
 #'   length (zero when `nodes` gives every node) with no missing values.
@@ -101,7 +110,10 @@ ntdeg <- function(from, to, w = NULL, nodes = NULL, dir = FALSE) {
 #' (a pair with no path adds 0), by Brandes' algorithm in O(nodes x
 #' edges) time. Paths are counted in steps: weights are tie
 #' strengths, not lengths, and are not taken. An undirected pair is counted
-#' once. Graph rules as in [ntdeg()].
+#' once. Graph rules as in [ntdeg()]. Notation: nodes \eqn{s, t, v}.
+#' Algorithm: Brandes' breadth-first accumulation from every source.
+#' Assumption: information or influence travels along shortest paths
+#' only, which real networks need not follow.
 #'
 #' @inheritParams ntdeg
 #' @param norm `TRUE` to divide by the number of pairs of other nodes,
@@ -142,6 +154,9 @@ ntbtw <- function(from, to, nodes = NULL, dir = FALSE, norm = FALSE) {
 #' close to the few it reaches scores high; `hrm`, the harmonic centrality,
 #' sums `1 / distance` over every other node, an unreachable one adding 0,
 #' so reaching more nodes always scores more. Graph rules as in [ntdeg()].
+#' Notation: nodes \eqn{u, v}. Algorithm: one breadth-first search per
+#' node, \eqn{O(|V| |E|)}{O(nodes edges)}. Assumption: distance in steps
+#' is the relevant one.
 #'
 #' @inheritParams ntdeg
 #' @return A data frame: `node`, `reach` (nodes reached), `cls` (1 / the
@@ -175,7 +190,10 @@ ntcls <- function(from, to, nodes = NULL, dir = FALSE) {
 #' on a bipartite graph (a co-offending network between two roles, a star),
 #' where plain power iteration oscillates. The iteration starts from 1 for
 #' every node and stops when no value changes by `tol` or more between two
-#' steps, or after `maxit` steps (then `conv` is `FALSE`).
+#' steps, or after `maxit` steps (then `conv` is `FALSE`). Notation:
+#' \eqn{A = (w_{uv})}{A = (w_uv)} the merged weights, \eqn{x} the scores.
+#' Assumption: centrality is passed on along ties in proportion to
+#' their weights (Bonacich's model).
 #'
 #' On a disconnected graph the leading eigenvector lives on the components
 #' with the largest leading eigenvalue; every other component gets 0 (each
@@ -210,7 +228,8 @@ ntevc <- function(from, to, w = NULL, nodes = NULL, tol = 1e-13,
 #' computed in O(nodes + edges) by the algorithm of Batagelj and
 #' Zaversnik. The cores are nested: the (k + 1)-core lies inside the
 #' k-core (`proof("ntcore")`). Edges are taken as undirected, without
-#' weights. Graph rules as in [ntdeg()].
+#' weights. Graph rules as in [ntdeg()]. Assumption: none; a
+#' description of the recorded graph.
 #'
 #' @details
 #' On the simple undirected graph \eqn{G = (V, E)} that the graph rules
@@ -260,7 +279,8 @@ ntcore <- function(from, to, nodes = NULL) {
 #' order in which the components' first nodes appear in the node order
 #' of [ntdeg()] (not by size). Both take \eqn{O(|V| + |E|)}{O(nodes +
 #' edges)} time; Tarjan's algorithm runs with an explicit stack, so long
-#' paths cannot overflow the C stack.
+#' paths cannot overflow the C stack. Notation: \eqn{V}, \eqn{E} as in
+#' [ntdeg()]. Assumption: none; a description of the recorded graph.
 #'
 #' @inheritParams ntdeg
 #' @return A data frame: `node`, `weak`, `strong`.
@@ -326,6 +346,9 @@ ntcmp <- function(from, to, nodes = NULL, dir = FALSE) {
 #' disconnected. A level costs \eqn{O(|E|)}{O(edges)} per pass.
 #' `igraph::cluster_louvain()` makes the same kind of moves with its own
 #' order and tie rules, so its partitions can differ from these.
+#' Notation as above. Assumption: modularity measures community
+#' structure only against its null of a random graph with the same
+#' strengths; communities are descriptions, not groups that exist.
 #'
 #' @inheritParams ntdeg
 #' @param res The resolution: one positive number; above 1 favours smaller
@@ -360,7 +383,9 @@ ntlvn <- function(from, to, w = NULL, nodes = NULL, res = 1, seed = NULL) {
 #' the total strength and \eqn{\gamma}{gamma} the resolution `res`
 #' (Newman and Girvan 2004), on the undirected, weighted graph. At `res =
 #' 1` it lies between -1/2 and 1 (`proof("ntmod")`). `NaN` for a graph
-#' without edges. Graph rules as in [ntdeg()].
+#' without edges. Graph rules as in [ntdeg()]. Algorithm: one pass over
+#' the edges, \eqn{O(|E|)}. Assumption: the null model of the
+#' configuration graph with the same strengths.
 #'
 #' @inheritParams ntdeg
 #' @param memb The community of each node: labels, either named by node
@@ -408,7 +433,10 @@ ntmod <- function(from, to, memb, w = NULL, nodes = NULL, res = 1) {
 #' \eqn{\sum_r b_r(v)}{sum_r b_r(v)}. A tie \eqn{j \to i}{j -> i} does not
 #' stop \eqn{(i, j)} from counting in a directed graph: only \eqn{i \to
 #' j}{i -> j} does. Time \eqn{O(\sum_v d^{-}_v d^{+}_v)}{O(sum over v of
-#' in-degree times out-degree)}.
+#' in-degree times out-degree)}. Notation: \eqn{i \to v \to j}{i -> v ->
+#' j} a two-path with broker \eqn{v}; algorithm: every two-path
+#' enumerated; assumption: groups are fixed attributes and an open
+#' two-path is brokerage, as Gould and Fernandez define it.
 #'
 #' @inheritParams ntdeg
 #' @param grp The group of each node: labels, named by node or one per
@@ -451,6 +479,9 @@ ntbrk <- function(from, to, grp, nodes = NULL, dir = FALSE) {
 #' Convergence is slow when `lambda2` and the next eigenvalue are close
 #' (long paths, large sparse graphs). The graph is undirected and must be
 #' connected; weights are tie strengths. Graph rules as in [ntdeg()].
+#' Notation: \eqn{A} the merged weights, \eqn{D} the strengths, \eqn{S}
+#' a set of nodes. Assumption: none beyond a connected recorded graph;
+#' the bounds are exact inequalities, `sweep` one set found.
 #'
 #' @inheritParams ntevc
 #' @return A list: `bound`, a named vector `lambda2`, `lower`
