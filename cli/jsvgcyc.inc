@@ -201,6 +201,10 @@ inline bool rerlisa(In s) {
   Grp b;
   b.x = t;
   b.y = pd;
+  if (has(c, "pdlo")) {  // eval = "sim": the band of the estimate
+    b.lo = nv(c, "pdlo");
+    b.hi = nv(c, "pdhi");
+  }
   b.g.assign(t.size(), "P(delay)");
   b.type = 'l';
   b.ref = num1(get(s.d, "tgt"));
