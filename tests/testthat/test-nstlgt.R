@@ -55,10 +55,10 @@ test_that("nstlgt with one-category nests is the multinomial logit", {
   m <- mnlogt(data.frame(y = d$y, d$x), "y", c("x1", "x2"))
   expect_equal(r$loglik, m$fit[["loglik"]], tolerance = 1e-9)
   expect_equal(r$coef$est, m$coef$est, tolerance = 1e-5)
-  skip_if_not_installed("nnet")
-  f <- nnet::multinom(y ~ x1 + x2, data.frame(y = d$y, d$x), trace = FALSE,
-                      reltol = 1e-14, maxit = 1000)
-  expect_equal(r$loglik, as.numeric(logLik(f)), tolerance = 1e-6)
+  # multinom() of nnet, stored in ref/nstlgt.txt by dev/ref/nstlgt.R
+  f <- refget("nstlgt")
+  expect_equal(sum(d$x), f$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(r$loglik, f$ll, tolerance = 1e-6)
 })
 
 test_that("nstlgt common lambda, probabilities and refusals", {

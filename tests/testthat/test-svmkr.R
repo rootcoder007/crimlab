@@ -1,5 +1,6 @@
 # svmkr(): SMO with second-order working sets against the hand solution
-# of a separable problem, the optimality conditions and e1071.
+# of a separable problem, the optimality conditions and e1071's decision
+# values (stored in ref/svmkr.txt).
 
 test_that("two points: the maximal margin machine by hand", {
   f <- svmkr(cbind(c(-1, 1)), factor(c("a", "b")), "linear", cost = 100)
@@ -28,11 +29,10 @@ test_that("the solution meets the optimality conditions", {
                                             f$mdl[[1]]$sv[, 2]))
   yy <- ifelse(y == "y", 1, -1)
   expect_true(all((yy * d)[nsv] >= 1 - 1e-4))
-  skip_if_not_installed("e1071")
-  e <- e1071::svm(x, y, kernel = "radial", cost = 2, gamma = 0.5,
-                  scale = FALSE, tolerance = 1e-6)
-  de <- attr(predict(e, x, decision.values = TRUE), "decision.values")
-  expect_equal(abs(unname(drop(de))), abs(unname(d)), tolerance = 1e-3)
+  # svm() of e1071, stored in ref/svmkr.txt by dev/ref/svmkr.R
+  e <- refget("svmkr")
+  expect_equal(sum(x), e$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(e$dec, abs(unname(d)), tolerance = 1e-3)
 })
 
 test_that("several classes vote over the pairs", {

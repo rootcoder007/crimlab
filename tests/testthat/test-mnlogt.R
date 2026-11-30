@@ -1,6 +1,6 @@
 # The multinomial logit (mnlogt()), checked against values derived
-# outside the package (nnet::multinom() at a tight tolerance, kept here as
-# numbers), a hand-coded likelihood maximised by optim(), stats::glm() for
+# outside the package (multinom() of nnet at a tight tolerance, kept as
+# numbers here and in ref/mnlogt.txt), a hand-coded likelihood maximised by optim(), stats::glm() for
 # two categories, and numerical derivatives for the delta-method errors.
 
 mnd <- function() {
@@ -98,26 +98,23 @@ test_that("mnlogt() is at the maximum of a hand-coded likelihood", {
   expect_equal(unname(r$vcov), solve(A), tolerance = 1e-9)
 })
 
-test_that("mnlogt() agrees with nnet::multinom()", {
-  skip_if_not_installed("nnet")
+test_that("mnlogt() agrees with multinom() of nnet", {
   d <- mns()
   r <- mnlogt(d, "out", c("age", "night", "area"), ref = "warn")
-  d$o <- factor(d$out, c("warn", "arrest", "cite"))
-  f <- nnet::multinom(o ~ age + night + area, d, trace = FALSE,
-                      reltol = 1e-14, maxit = 5000)
-  expect_equal(r$coef$est, as.vector(t(coef(f))), tolerance = 1e-5)
-  expect_equal(r$coef$se, as.vector(t(summary(f)$standard.errors)),
-               tolerance = 1e-4)
-  expect_equal(r$fit[["loglik"]], as.numeric(logLik(f)), tolerance = 1e-9)
-  expect_gte(r$fit[["loglik"]], as.numeric(logLik(f)) - 1e-10)
+  # multinom(reltol = 1e-14) of nnet with and without area, stored in
+  # ref/mnlogt.txt by dev/ref/mnlogt.R
+  f <- refget("mnlogt")
+  expect_equal(c(sum(d$age), sum(d$night)), f$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(r$coef$est, f$est, tolerance = 1e-5)
+  expect_equal(r$coef$se, f$se, tolerance = 1e-4)
+  expect_equal(r$fit[["loglik"]], f$ll, tolerance = 1e-9)
+  expect_gte(r$fit[["loglik"]], f$ll - 1e-10)
   expect_equal(r$coef$term[1:5],
                c("(Intercept)", "age", "night", "areasouth", "areawest"))
   # the test of a covariate: the fit without it
-  f0 <- nnet::multinom(o ~ age + night, d, trace = FALSE, reltol = 1e-14,
-                       maxit = 5000)
   t3 <- r$test[r$test$term == "area", ]
-  expect_equal(t3$lr, 2 * as.numeric(logLik(f) - logLik(f0)),
-               tolerance = 1e-7)
+  expect_equal(t3$lr, 2 * (f$ll - f$ll0), tolerance = 1e-7)
   expect_equal(t3$df, 4)
 })
 
