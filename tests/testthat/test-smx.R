@@ -63,8 +63,9 @@ test_that("smacf(p =) lowers Minkowski stress at every step", {
   # better in city-block stress than the Euclidean solution
   expect_lt(f$stress, rstress(smacf(D)$coords, D, 1))
   expect_equal(f$p, 1)
-  expect_error(smacf(D, p = 3), "`p` above 2")
-  expect_error(smacf(D, p = Inf), "dominance metric")
+  # p > 2 and the dominance metric are fitted since refs2 (test-smacfp.R)
+  expect_identical(smacf(D, p = 3)$p, 3)
+  expect_identical(smacf(D, p = Inf)$p, Inf)
   expect_error(smacf(D, p = 0.5), "`p` must be one number of at least 1")
 })
 
