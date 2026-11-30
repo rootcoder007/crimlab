@@ -350,6 +350,114 @@ bool slwin(Ctx &c, Val &out) {
   return true;
 }
 
+// --------------------------------------------------------------- cgba
+
+// A column of a data frame given as an object of columns (nul if absent).
+inline const Val &dcol(const Val &o, const char *k) {
+  for (std::size_t i = 0; o.t == Val::OBJ && i < o.k.size(); ++i) {
+    if (o.k[i] == k) return o.a[i];
+  }
+  return nul;
+}
+
+// .cgdf(): columns xb, xa, pb, pa.
+inline bool cgdf(Ctx &c, const char *what, std::vector<std::vector<double>> &d) {
+  const Val &o = c[what];
+  const char *cn[] = {"xb", "xa", "pb", "pa"};
+  bool ok = o.t == Val::OBJ;
+  for (const char *k : cn) ok = ok && dcol(o, k).t != Val::NUL;
+  if (!ok) return ckstop(c, "`%s` must be a data frame with columns xb, xa, pb, pa", what);
+  d.assign(4, {});
+  for (int j = 0; j < 4; ++j) {
+    const Val &v = dcol(o, cn[j]);
+    if (v.t == Val::ARR && v.a.empty()) return ckstop(c, "`%s` must have at least one site", what);
+    const std::string nm = std::string(what) + "$" + cn[j];
+    Nv x;
+    CK(cknum(c, v, nm.c_str(), x, false, j < 2 ? 0 : -HUGE_VAL, HUGE_VAL, j >= 2));
+    d[static_cast<std::size_t>(j)] = x.v;
+  }
+  const std::size_t n = d[0].size();
+  for (const auto &v : d) {
+    if (v.size() != n) return ckstop(c, "`%s` must be a data frame with columns xb, xa, pb, pa", what);
+  }
+  return true;
+}
+
+bool cgba(Ctx &c, Val &out) {
+  std::vector<std::vector<double>> t, k;
+  CK(cgdf(c, "trt", t));
+  CK(cgdf(c, "cmp", k));
+  Nv y;
+  CK(cknum(c, c["yrs"], "yrs", y, false, -HUGE_VAL, HUGE_VAL, true));
+  if (y.n() != 4) return ckstop(c, "`yrs` must be four numbers: tb, ta, cb, ca");
+  double lv = 0.95;
+  CK(lev01(c, lv));
+  const std::size_t n = t[0].size(), m = k[0].size();
+  std::vector<double> cb(n), ca(n), r(n), ex(n), orr(n), lr(n), s2(n), w(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    double sb = 0, sa = 0;
+    for (std::size_t j = 0; j < m; ++j) {
+      sb += k[0][j] * (t[2][i] / k[2][j]) * (y[0] / y[2]);
+      sa += k[1][j] * (t[3][i] / k[3][j]) * (y[1] / y[3]);
+    }
+    cb[i] = sb;
+    ca[i] = sa;
+  }
+  for (std::size_t i = 0; i < n; ++i) {
+    if (cb[i] <= 0 || ca[i] <= 0) return ckstop(c, "the comparison sites have no collisions in a period");
+  }
+  int nok = 0;
+  double sw = 0, swr = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    r[i] = ca[i] / cb[i];
+    ex[i] = t[0][i] * r[i];
+    const bool ok = t[0][i] > 0 && t[1][i] > 0;
+    orr[i] = ok ? t[1][i] / ex[i] : nan();
+    lr[i] = std::log(orr[i]);
+    s2[i] = ok ? 1 / t[0][i] + 1 / t[1][i] + 1 / cb[i] + 1 / ca[i] : nan();
+    w[i] = 1 / s2[i];
+    if (ok) {
+      ++nok;
+      sw += w[i];
+    }
+  }
+  if (nok < static_cast<int>(n)) {
+    char wb[160];
+    std::snprintf(wb, sizeof wb, "cgba: %d treated site(s) with no collisions in a period left out (no log odds ratio)",
+                  static_cast<int>(n) - nok);
+    c.warn.push_back(wb);
+  }
+  if (nok == 0) return ckstop(c, "no treated site has collisions in both periods");
+  for (std::size_t i = 0; i < n; ++i) {
+    if (!std::isnan(orr[i])) swr += w[i] * lr[i];
+  }
+  const double rr = swr / sw, o = std::exp(rr), eff = 100 * (1 - o), se = 100 * o / std::sqrt(sw);
+  const double z = clab_qnorm(1 - (1 - lv) / 2);
+  Val tab;
+  put(tab, "xb", col(t[0]));
+  put(tab, "xa", col(t[1]));
+  put(tab, "cb", col(cb));
+  put(tab, "ca", col(ca));
+  put(tab, "r", col(r));
+  put(tab, "exa", col(ex));
+  put(tab, "or", col(orr));
+  put(tab, "lor", col(lr));
+  put(tab, "s2", col(s2));
+  put(tab, "w", col(w));
+  put(out, "tab", tab);
+  put(out, "or", vnum(o));
+  put(out, "lor", vnum(rr));
+  put(out, "eff", vnum(eff));
+  put(out, "se", vnum(se));
+  put(out, "z", vnum(eff / se));
+  put(out, "lo", vnum(std::exp(rr - z / std::sqrt(sw))));
+  put(out, "hi", vnum(std::exp(rr + z / std::sqrt(sw))));
+  put(out, "sw", vnum(sw));
+  put(out, "used", vnum(nok));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

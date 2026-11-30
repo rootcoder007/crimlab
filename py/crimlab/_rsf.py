@@ -48,3 +48,21 @@ def slwin(pos: Any, from_: Any, to: Any, win: Any = 0.1, step: Any = None, w: An
     """
     return jcall("slwin", pos=pos, **{"from": from_}, to=to, win=win, step=step, w=w, meth=meth, spf=spf, k=k,
                  kper=kper, cv=cv, stat=stat)
+
+
+def cgba(trt: Any, cmp: Any, yrs: Any, level: Any = 0.95) -> Any:
+    r"""Before-after evaluation with a comparison group.
+
+    Notes
+    -----
+    Per treated site :math:`i`: :math:`C_{iB} = \sum_j X_{jB} (P_{iB}/P_{jB})
+    (Y_{BT}/Y_{BC})`, :math:`C_{iA}` alike, :math:`\hat X_{iA} = X_{iB}
+    C_{iA}/C_{iB}`, :math:`\mathrm{OR}_i = X_{iA}/\hat X_{iA}`,
+    :math:`w_i = 1/(1/X_{iB} + 1/X_{iA} + 1/C_{iB} + 1/C_{iA})`; pooled
+    :math:`R = \sum w_i \ln \mathrm{OR}_i / \sum w_i`, :math:`\mathrm{OR} =
+    e^R`, effectiveness :math:`100(1-\mathrm{OR})`, SE :math:`100\,
+    \mathrm{OR}/\sqrt{\sum w_i}`. Highway Safety Manual (2010), appendix
+    9A.2. ``trt`` and ``cmp`` are tables (dicts of columns) with ``xb, xa,
+    pb, pa``. The arguments and result are those of R's ``cgba()``.
+    """
+    return jcall("cgba", trt=trt, cmp=cmp, yrs=yrs, level=level)
