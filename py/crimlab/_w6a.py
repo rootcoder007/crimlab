@@ -188,3 +188,21 @@ def pelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
     Fearnhead and Eckley 2012).
     """
     return jcall("pelt", y=y, pen=pen, s2=s2, minseg=minseg)
+
+
+def prepri(lam: Any, mu: Any, cs2: Any = 1) -> Any:
+    r"""Preemptive-resume priority queue with one server.
+
+    The arguments and the result are those of R's ``prepri()``: ``lam``
+    and ``mu`` per class (highest priority first), ``cs2`` the squared
+    coefficients of variation of service (``1/k`` for Erlang-k). The
+    result has ``tab`` (a row per class), ``l`` and ``w``.
+
+    Notes
+    -----
+    :math:`L^{(i)}=\frac{\rho_i}{1-\sigma_{i-1}}+\frac{\lambda_i\sum_{j\le i}
+    \lambda_jE[S_j^2]}{2(1-\sigma_{i-1})(1-\sigma_i)}`,
+    :math:`E[S^2]=(1+C^2)/\mu^2`, :math:`W^{(i)}=L^{(i)}/\lambda_i`
+    (Shortle et al. 2018, section 4.4.3).
+    """
+    return jcall("prepri", lam=lam, mu=mu, cs2=cs2)

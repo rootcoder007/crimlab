@@ -622,4 +622,55 @@ bool pelt(Ctx &c, Val &out) {
   return true;
 }
 
+bool prepri(Ctx &c, Val &out) {
+  Nv lv, mv, sv;
+  CK(vec(c, "lam", lv, 0));
+  const std::size_t r = lv.n();
+  long double sl = 0;
+  for (double e : lv.v) sl += e;
+  if (sl <= 0) return ckstop(c, "`lam` must not be all 0");
+  CK(vec(c, "mu", mv, -HUGE_VAL, true));
+  if (c.has("cs2")) {
+    CK(vec(c, "cs2", sv, 0));
+  } else {
+    sv.v.assign(1, 1.0);
+  }
+  std::vector<double> cl(r), mu(r), cs(r), rho(r), sig(r), l(r), w(r), wq(r);
+  double s = 0;
+  for (std::size_t i = 0; i < r; ++i) {
+    cl[i] = static_cast<double>(i + 1);
+    mu[i] = mv[i % mv.n()];
+    cs[i] = sv[i % sv.n()];
+    rho[i] = lv[i] / mu[i];
+    s += rho[i];
+    sig[i] = s;
+  }
+  if (sig[r - 1] >= 1) return ckstop(c, "the total load `sum(lam / mu)` = %.15g is not below 1", sig[r - 1]);
+  double ce = 0;
+  long double lt = 0;
+  for (std::size_t i = 0; i < r; ++i) {
+    const double s0 = i ? sig[i - 1] : 0;
+    ce += lv[i] * ((1 + cs[i]) / (mu[i] * mu[i]));
+    l[i] = rho[i] / (1 - s0) + lv[i] * ce / (2 * (1 - s0) * (1 - sig[i]));
+    w[i] = lv[i] > 0 ? l[i] / lv[i] : NAN;
+    wq[i] = w[i] - 1 / mu[i];
+    lt += l[i];
+  }
+  Frame fr;
+  fr.num("cls", cl);
+  fr.num("lam", lv.v);
+  fr.num("mu", mu);
+  fr.num("cs2", cs);
+  fr.num("rho", rho);
+  fr.num("sig", sig);
+  fr.num("l", l);
+  fr.num("w", w);
+  fr.num("wq", wq);
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "l", vnum(static_cast<double>(lt)));
+  put(out, "w", vnum(static_cast<double>(lt / sl)));
+  return true;
+}
+
 }  // namespace w6a
