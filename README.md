@@ -416,7 +416,10 @@ person, case, incident, transaction or interview):
   simulation and a Poisson-lognormal CAR model.
 * Scaling: the additive constant, asymmetric proximities, correspondence
   analysis, Procrustes, bootstrap regions, unidimensional scaling, unfolding
-  and biplots.
+  and biplots; Minkowski and dominance SMACOF with distance smoothing
+  (`smacf()`), shapes fitted to points (`shpfit()`) and the
+  line-of-sight ordering of pairs (`losord()`), with the papers'
+  perspective surfaces (`srf3d()`).
 * Queues and operations: finite and state-dependent queues, cost-optimal
   staffing, the transient queue, fluid and Jackson networks, general service,
   priorities and queues estimated from records.

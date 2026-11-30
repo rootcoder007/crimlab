@@ -975,6 +975,17 @@ reference:
       - dblctr
       - cmdsf
       - smacf
+      - smxsrf
+      - smxcrv
+      - smxsim
+      - smxcmp
+      - srf3d
+      - shpfit
+      - shpsrf
+      - shpnr
+      - shpsim
+      - losord
+      - losgeo
       - nmdsf
       - mdsfit
       - indscl
