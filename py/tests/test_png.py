@@ -81,3 +81,27 @@ def test_refusals():
         plotpng("plotlrnz", {"x": [1, 2]}, width=4000, height=4000, scale=2)
     with pytest.raises(Exception, match="plot"):
         plotpng("nope", {"x": [1, 2]})
+
+
+def test_svgpng_classes_and_tip_ece():
+    from crimlab import eceplt, svgpng, tipplt
+    s = ('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="2">'
+         '<style>rect{fill:#fff}.k{fill:#000}</style>'
+         '<rect width="4" height="2"/><rect class="k" width="2" height="2"/>'
+         '</svg>')
+    r = svgpng(s, scale=1)
+    assert (r["width"], r["height"]) == (4, 2) and "data" not in r
+    w, h, bpp, rows = pixels(r["png"])
+    assert rows[0] == b"\x00" * 6 + b"\xff" * 6  # the class over the name
+    same, diff = [3.1, 12.0, 0.8, 45.0, 7.5], [0.2, 0.05, 1.4, 0.6, 0.01]
+    for x in (tipplt(same, diff), eceplt(same, diff)):
+        p = x.png(scale=1)
+        assert (p["width"], p["height"]) == (640, 400)
+        _, _, _, rows = pixels(p["png"])
+        # the blue of the first curve (.c0 in the sheet) is drawn
+        px = {r[i:i + 4] for r in rows for i in range(0, len(r), 4)}
+        assert any(q[:3] == b"\x2f\x72\xb8" and q[3] == 255 for q in px)
+    with pytest.raises(Exception, match="svg"):
+        svgpng("no document")
+    with pytest.raises(Exception, match="root"):
+        svgpng("<p>x</p>")

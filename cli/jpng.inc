@@ -40,31 +40,21 @@ inline bool opt(Ctx &c, const char *k, double lo, double hi, double &v) {
   return true;
 }
 
-}  // namespace pn
-
-// plotpng()
-bool plotpng(Ctx &c, Val &out) {
-  double sc = 2, dpi = 0;
-  std::string f;
-  CK(pn::opt(c, "scale", 0.25, 16, sc));
-  CK(pn::opt(c, "dpi", 1, 100000, dpi));
-  CK(yh::y1file(c, f));
-  Val sv;
-  CK(plotsvg(c, sv));
-  const std::string &s = sv::get(sv, "svg").s;
+// The PNG of SVG text s into out (base64 or the file f) with its size,
+// dpi, bytes and sha256; big is the refusal when it cannot be drawn.
+inline bool emit(Ctx &c, const std::string &s, double sc, double dpi,
+                 const std::string &f, const char *big, Val &out) {
   std::vector<unsigned char> png;
   int wh[2] = {0, 0};
   const int r = rast::svgpng(s.data(), s.size(), sc, dpi, png, wh);
   if (r == CLAB_EDOM) {
-    return c.fail(
-        "the image would be larger than 2^25 pixels: lower `scale`, `width` or "
-        "`height`.");
+    return c.fail("%s", big);
   }
   CK(kchk(c, r));
   if (dpi <= 0) dpi = 96 * sc;
   out = vobj();
   if (f.empty()) {
-    put(out, "png", vstr(pn::b64(png)));
+    put(out, "png", vstr(b64(png)));
   } else {
     std::FILE *h = std::fopen(f.c_str(), "wb");
     if (h == nullptr) return c.fail("cannot open file '%s'.", f.c_str());
@@ -85,6 +75,41 @@ bool plotpng(Ctx &c, Val &out) {
   put(out, "dpi", vnum(dpi));
   put(out, "bytes", vnum(static_cast<double>(png.size())));
   put(out, "sha256", vstr(hx));
+  return true;
+}
+
+}  // namespace pn
+
+bool plotpng(Ctx &c, Val &out) {
+  double sc = 2, dpi = 0;
+  std::string f;
+  CK(pn::opt(c, "scale", 0.25, 16, sc));
+  CK(pn::opt(c, "dpi", 1, 100000, dpi));
+  CK(yh::y1file(c, f));
+  Val sv;
+  CK(plotsvg(c, sv));
+  CK(pn::emit(c, sv::get(sv, "svg").s, sc, dpi, f,
+                     "the image would be larger than 2^25 pixels: lower "
+                     "`scale`, `width` or `height`.",
+                     out));
   put(out, "data", sv::get(sv, "data"));
   return true;
+}
+
+// svgpng(): SVG text (any document of the subset src/svgr.cpp reads: the
+// plots of plotsvg(), the line charts of clab_svgln) as PNG, the result
+// as plotpng() gives it, without `data`.
+bool svgpng(Ctx &c, Val &out) {
+  double sc = 2, dpi = 0;
+  std::string f;
+  const Val &v = c["svg"];
+  if (v.t != Val::STR || v.s.find('<') == std::string::npos)
+    return c.fail("`svg` must be the text of an SVG document.");
+  CK(pn::opt(c, "scale", 0.25, 16, sc));
+  CK(pn::opt(c, "dpi", 1, 100000, dpi));
+  CK(yh::y1file(c, f));
+  return pn::emit(c, v.s, sc, dpi, f,
+                  "`svg` has no <svg> root of positive size, or the image "
+                  "would be larger than 2^25 pixels: lower `scale`.",
+                  out);
 }
