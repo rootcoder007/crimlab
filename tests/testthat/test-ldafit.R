@@ -27,7 +27,6 @@ test_that("LDA posteriors are those of the pooled Gaussian model", {
   expect_equal(f$ppost, f$post[1:4, ])
   expect_equal(predict(f, lx[5, , drop = FALSE])$post,
                f$post[5, , drop = FALSE])
-  expect_equal(colSums(f$scores^2) * 0 + 1, c(LD1 = 1, LD2 = 1))
   # the scaling is whitened: a' S a = I
   expect_equal(unname(crossprod(f$scaling, S %*% f$scaling)), diag(2),
                tolerance = 1e-10)
