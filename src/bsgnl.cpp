@@ -112,4 +112,25 @@ SEXP C_clab_r_mfccx(SEXP P, SEXP rate, SEXP nfilt, SEXP band, SEXP ncep, SEXP k,
   return out;
 }
 
+// vadrm(): x finite in R; len, hop whole; thr <= 0.
+SEXP C_clab_r_vadrm(SEXP x, SEXP len, SEXP hop, SEXP thr) {
+  clab::who = "vadrm";
+  const int L = Rf_asInteger(len), H = Rf_asInteger(hop);
+  const R_xlen_t n = XLENGTH(x);
+  if (n < L) fail("the signal is shorter than one frame.");
+  const R_xlen_t nf = 1 + (n - L) / H;
+  SEXP db = PROTECT(Rf_allocVector(REALSXP, nf));
+  SEXP kp = PROTECT(Rf_allocVector(LGLSXP, nf));
+  const int rc = clab_vadrm(REAL(x), n, L, H, Rf_asReal(thr), REAL(db), LOGICAL(kp));
+  if (rc == CLAB_EDOM) fail("the signal is silent (all zero) or not finite.");
+  if (rc != CLAB_OK) fail("the frame sizes are not valid.");
+  static const char *const nm[] = {"db", "keep", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, db);
+  SET_VECTOR_ELT(out, 1, kp);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
+}
+
 }  // extern "C"

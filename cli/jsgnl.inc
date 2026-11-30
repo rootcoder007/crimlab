@@ -194,4 +194,36 @@ bool mfccx(Ctx &c, Val &out) {
   return true;
 }
 
+bool vadrm(Ctx &c, Val &out) {
+  Dv x;
+  CK(num(c, c["x"], "x", x));
+  double rate, thr, wl, st;
+  CK(nd(c, "rate", NAN, rate));
+  if (!(rate > 0)) return c.fail("`rate` must be positive");
+  CK(nd(c, "thr", -30, thr, -HUGE_VAL, 0));
+  CK(nd(c, "wlen", 0.02, wl));
+  CK(nd(c, "step", 0.01, st));
+  if (!(wl > 0) || !(st > 0)) return c.fail("`wlen` and `step` must be positive");
+  const int L = static_cast<int>(std::nearbyint(wl * rate)), H = static_cast<int>(std::nearbyint(st * rate));
+  if (L < 1 || H < 1) return c.fail("`wlen` and `step` must span a sample");
+  const long long n = static_cast<long long>(x.n());
+  if (n < L) return c.fail("`x` (%lld samples) is shorter than one frame (%d)", n, L);
+  const long long nf = 1 + (n - L) / H;
+  std::vector<double> db(static_cast<std::size_t>(nf)), tm(static_cast<std::size_t>(nf));
+  std::vector<int> kp(static_cast<std::size_t>(nf));
+  if (clab_vadrm(x.p(), n, L, H, thr, db.data(), kp.data()) != CLAB_OK) {
+    return c.fail("the signal is silent (all zero) or not finite.");
+  }
+  for (long long i = 0; i < nf; ++i) tm[i] = (static_cast<double>(i) * H + (L - 1) / 2.0) / rate;
+  out = vobj();
+  put(out, "db", vnums(db));
+  put(out, "keep", vlgls(kp.data(), kp.size()));
+  put(out, "time", vnums(tm));
+  put(out, "thr", vnum(thr));
+  put(out, "rate", vnum(rate));
+  put(out, "len", vnum(L));
+  put(out, "hop", vnum(H));
+  return true;
+}
+
 }  // namespace sg
