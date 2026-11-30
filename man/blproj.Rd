@@ -65,7 +65,7 @@ with the other covariates chosen. The function does not fit the
 nuisances (pass cross-fitted \code{m1}, \code{m0}, \code{ps}, as from \code{\link[=dmlx]{dmlx()}}, or the
 scores) and does not select covariates.
 }
-\section{Setting and estimand}{
+\section{Setting and notation}{
 
 Rows \eqn{i = 1, \dots, n}{i = 1..n} are independent draws with
 covariates \eqn{X_i}, treatment \eqn{D_i \in \{0, 1\}}{D_i in {0, 1}},
@@ -115,6 +115,20 @@ n - k - 1) se_j}: the reference distribution 'grf' uses; it is
 asymptotic, and the errors in the nuisances are ignored (valid when
 they are cross-fitted and converge fast enough: Semenova and
 Chernozhukov 2021).
+}
+
+\section{Assumptions}{
+
+Unconfoundedness, \eqn{\{Y_i(0), Y_i(1)\} \perp D_i \mid X_i}{(Y_i(0),
+Y_i(1)) independent of D_i given X_i}; overlap, \eqn{0 < e(X_i) <
+1}{0 < e(X_i) < 1} (scores with \eqn{\hat e}{e} near 0 or 1 have large
+variance and dominate the fit); independent rows; nuisances
+cross-fitted, with the product of their errors of order
+\eqn{o(n^{-1/2})}{o(n^-1/2)}. Under these \eqn{\hat\beta}{b} is
+consistent for \eqn{\beta^*}{beta*} and asymptotically normal; when
+they fail, the coefficients describe the scores, not the effect. The
+projection is linear in the chosen covariates whatever the true shape
+of \eqn{\tau}{tau}.
 }
 
 \section{Relation to 'grf'}{

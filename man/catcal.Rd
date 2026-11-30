@@ -78,7 +78,7 @@ independent sample. A coefficient not distinguishable from 0 does not
 show the effect is constant. The function does not fit anything but
 the regression.
 }
-\section{Setting and estimand}{
+\section{Setting and notation}{
 
 Row \eqn{i} has outcome \eqn{Y_i}, treatment \eqn{D_i \in \{0,
 1\}}{D_i in {0, 1}}, covariates \eqn{X_i}, the outcome regression
@@ -134,6 +134,24 @@ prediction. The estimands, the HC3 covariance, the tests and the
 intervals are as above; \eqn{\alpha = \beta = 1}{alpha = beta = 1}
 when \eqn{\hat\tau_i = \tau(X_i)}{tau_i = tau(X_i)}. It does not
 reproduce \code{grf::test_calibration()}, which uses the residual form.
+}
+
+\section{Algorithm}{
+
+The two columns of \eqn{Z}{Z} are formed, the no-intercept least
+squares solved by a QR decomposition (a column of zeros, as when every
+\eqn{\hat\tau_i}{tau_i} is equal, is refused by name), the leverages
+and the HC3 covariance computed, then the one-sided tests and the
+intervals. Closed form; \eqn{O(n)}{O(n)}.
+}
+
+\section{Assumptions}{
+
+Unconfoundedness and overlap (as in \code{\link[=blproj]{blproj()}}), independent rows, and
+predictions and nuisances that do not use the row's own outcome
+(cross-fitted or out of bag). The test of \eqn{\beta}{beta} has power
+only against heterogeneity that the predictions track; a weak
+prediction gives \eqn{\hat\beta}{beta_hat} near 0 even when effects vary.
 }
 
 \section{Relation to 'grf'}{

@@ -47,6 +47,28 @@ column order (\code{utils::combn()}).
 Errors: \code{data} not a data frame; fewer than two numeric columns;
 \code{minprs} not a whole number of at least 2; an invalid \code{mthd}.
 }
+\section{Setting and notation}{
+
+Numeric columns \eqn{j, k}{j, k}; for a pair, the rows with both
+present (\eqn{n_{jk}}{n_jk} of them, \code{nprs}); \eqn{r_{jk}}{r_jk} Pearson's
+correlation of the values (\code{"pearson"}) or of their mid-ranks within
+the pair's rows (\code{"spearman"}).
+}
+
+\section{Algorithm}{
+
+For each pair in \code{combn()} order: the complete rows, the ranks when
+asked, and the correlation by \code{stats::cor()}. \eqn{O(p^2 n \log
+n)}{O(p^2 n log n)}.
+}
+
+\section{Assumptions}{
+
+Descriptive: no test or interval. Pairwise deletion gives figures on
+different rows, which need not form a valid correlation matrix and can
+mislead when missingness is related to the values.
+}
+
 \examples{
 set.seed(1)
 df <- data.frame(a = stats::rnorm(100), b = stats::rnorm(100))

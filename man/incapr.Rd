@@ -34,7 +34,8 @@ the start is still an upper bound. The usual constant-rate estimate
 therefore overstates what a sentence buys under both assumptions. See
 \code{proof("incapr")}.
 }
-\details{
+\section{Setting and notation}{
+
 With \eqn{\lambda_t}{lambda_t} the rate at career age \eqn{t} (\code{lam[t + 1]}),
 \deqn{\mathrm{prev} = \sum_{j=0}^{s-1} \lambda_{t_0 + j}, \qquad
   \mathrm{net} = (1 - r)\, \mathrm{prev}, \qquad s \lambda_{t_0 + s}
@@ -43,6 +44,21 @@ With \eqn{\lambda_t}{lambda_t} the rate at career age \eqn{t} (\code{lam[t + 1]}
   lam_t0,}
 and \code{later} is the same sum from \eqn{t_0 + 1}{t0 + 1}.
 }
+
+\section{Algorithm}{
+
+Sums of the given rates; the non-increase of \code{lam} is checked, since
+the bounds rest on it. No iteration.
+}
+
+\section{Assumptions}{
+
+The rates by career age are those of the person sentenced had he been
+free (no effect of the sentence on later offending), offending in
+custody is 0, and a fixed share \eqn{r}{r} of the prevented crimes is
+replaced.
+}
+
 \examples{
 incapr(lam = c(12, 10, 8, 6, 5, 4, 3, 2, 2, 1), t0 = 2, s = 3, r = 0.25)
 }

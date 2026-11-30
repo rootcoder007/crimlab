@@ -133,6 +133,19 @@ of the outcome: its only assumption is that treatment was assigned at
 random within blocks, with the numbers treated fixed. Without that
 design (an observational comparison), \code{p} is a description of how
 unusual the split is, not a randomisation test.
+}
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n} in blocks \eqn{b}{b} of
+size \eqn{m_b}{m_b} with \eqn{t_b}{t_b} treated; \eqn{d_i \in \{0,
+1\}}{d_i in {0, 1}} the treatment (the \eqn{D_i}{D_i} of the shared
+notation), \eqn{y_i}{y_i} the outcome; an arrangement \eqn{\pi}{pi}
+permutes the labels within every block, \eqn{M = \prod_b
+\binom{m_b}{t_b}}{M = prod_b choose(m_b, t_b)} of them in all;
+\eqn{T}{T} the statistic and \eqn{T_{obs}}{T_obs} its observed value.
+The null hypothesis is Fisher's sharp null, \eqn{y_i(1) = y_i(0)}{y_i(1)
+= y_i(0)} for every unit; with \code{ci}, \eqn{y_i(1) = y_i(0) + \tau}{y_i(1)
+= y_i(0) + tau}.
 
 Errors: \code{data} not a data frame; \code{y}, \code{d} or \code{block} not one column of
 it; \code{d} not 0 or 1, or without both treated and control units; with
@@ -144,6 +157,7 @@ times the arrangements above 10000000 (every arrangement is kept).
 For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
 (2023, ch. 7).
 }
+
 \examples{
 set.seed(4)
 d <- data.frame(site = rep(1:6, each = 4), t = rep(c(1, 0, 1, 0), 6))

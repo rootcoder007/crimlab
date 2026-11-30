@@ -239,6 +239,39 @@ interval on a log scale, and returns the rows drawn. The fits of
 \code{\link[=ccross]{ccross()}} are of this class (or of \code{\link[=ppmlcf]{ppmlcf()}}'s), so their spline
 terms can be left out with \code{terms}.
 }
+\section{Setting and notation}{
+
+Rows \eqn{(i, t)}{(i, t)}: a place \eqn{i}{i} (the first \code{fe} column)
+and a period \eqn{t}{t} (the second), \eqn{n}{n} rows in all after
+separated groups are dropped; \eqn{y_{it} \ge 0}{y_it >= 0} the count,
+\eqn{x_{it} \in \mathbb{R}^p}{x_it} the regressors (\code{x}),
+\eqn{expo_{it}}{expo_it} the exposure, \eqn{b}{b} the \eqn{p}{p}
+coefficients (the \eqn{\beta}{beta} of the shared notation),
+\eqn{a_i, g_t}{a_i, g_t} the absorbed effects (a third set adds one more
+term to the index). Clusters \eqn{g = 1, \dots, G}{g = 1, ..., G};
+\eqn{K}{K} the coefficients plus the levels less one of each effect
+plus the intercept. The estimand is \eqn{b}{b} of the conditional mean;
+\eqn{\hat b}{b_hat} solves the score equations, and each interval is
+\eqn{\hat b_k \pm z_{1 - \alpha/2}\, \mathrm{se}_k}{b_k +- z_(1 -
+alpha/2) se_k} on the log scale (\code{stat} = \eqn{\hat b_k /
+\mathrm{se}_k}{b_k / se_k}, \code{p} two-sided from the normal), with
+\code{rr} = \eqn{e^{\hat b_k}}{exp(b_k)} and the limits exponentiated for
+the rate ratio.
+}
+
+\section{Assumptions}{
+
+Consistency needs only the conditional mean to be right, \eqn{E(y_{it}
+\mid x, a, g) = \mu_{it}}{E(y_it | x, a, g) = mu_it}, with the
+regressors strictly exogenous given the effects (no feedback from past
+counts to the exposure). No correction for incidental-parameter bias
+is made. The clustered variance is valid as the number of clusters grows (a
+few dozen at least); with few clusters use \code{"boot"} or \code{ssc = "nk"} and
+read the intervals with care. A causal reading needs the exposure to be
+as good as random within place and day, which is what the instruments of
+\code{\link[=ivfe]{ivfe()}} and \code{\link[=ppmlcf]{ppmlcf()}} relax.
+}
+
 \examples{
 # simulated counts in 12 areas over 40 days
 set.seed(1)

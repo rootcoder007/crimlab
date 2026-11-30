@@ -28,13 +28,28 @@ released mean, and understates the truth for certain when that excess is
 positive. No upper bound exists without a cap on how long the current
 stays will last. See \code{proof("losbnd")}.
 }
-\details{
+\section{Setting and notation}{
+
 With \eqn{n} completed stays \eqn{t_i} and \eqn{m} open stays of
 elapsed time \eqn{a_j},
 \deqn{\mathrm{lower} = \frac{\sum_i t_i + \sum_j a_j}{n + m}, \qquad
   \mathrm{bias} = \frac{m}{n + m} (\bar a - \bar t).}{lower = (sum t +
   sum a) / (n + m), bias = m / (n + m) (abar - tbar).}
 }
+
+\section{Algorithm}{
+
+Means and the two closed forms. No iteration.
+}
+
+\section{Assumptions}{
+
+The completed and open stays are all the stays of one admission cohort
+(or a census of a period's admissions); an open stay will last at least
+its elapsed time. Stays begun before the observation window and ended
+within it (left truncation) are not accounted for.
+}
+
 \examples{
 losbnd(done = c(30, 45, 60, 90, 120), open = c(100, 150, 200))
 }

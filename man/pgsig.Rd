@@ -258,6 +258,82 @@ Celsius), and \code{x0}, \code{y0} single numbers; a release above
 classes or settings are errors. Both grid models refuse a run above
 \code{maxwork} cell or particle updates.
 }
+\section{Setting and notation}{
+
+Coordinates in metres with the source at the origin, the wind \eqn{u}{u}
+(m/s) along \eqn{+x}{+x} (the grid models also take \eqn{v}{v} along
+\eqn{y}{y}), \eqn{z}{z} the height; a receptor is \eqn{(x, y, z)}{(x, y,
+z)}. \eqn{\sigma_y(x), \sigma_z(x)}{sigmay(x), sigmaz(x)} the crosswind
+and vertical standard deviations of the plume, \eqn{h}{h} the effective
+release height, \eqn{L}{L} the mixing height and \eqn{J}{J} the image
+pairs, \eqn{Q}{Q} the emission rate (mass/s) and \eqn{M}{M} the puff mass.
+The full coefficient tables are, by class A to F (rural): \eqn{a_y}{a_y}
+0.22, 0.16, 0.11, 0.08, 0.06, 0.04; \eqn{a_z}{a_z} 0.20, 0.12, 0.08,
+0.06, 0.03, 0.016; \eqn{b_z}{b_z} 0, 0, 0.0002, 0.0015, 0.0003, 0.0003;
+\eqn{e_z}{e_z} 0, 0, -1/2, -1/2, -1, -1; (urban) \eqn{a_y}{a_y} 0.32,
+0.32, 0.22, 0.16, 0.11, 0.11; \eqn{a_z}{a_z} 0.24, 0.24, 0.20, 0.14,
+0.08, 0.08; \eqn{b_z}{b_z} 0.001, 0.001, 0, 0.0003, 0.0015, 0.0015;
+\eqn{e_z}{e_z} 1/2, 1/2, 0, -1/2, -1/2, -1/2 (urban A and B share a row,
+as E and F do). Without \code{dthdz}, \eqn{d\theta/dz}{dtheta/dz} is 0.020
+K/m for class E and 0.035 for F. The grid of \code{advdif2d()} is
+\eqn{c_{ij}}{c_ij}, cell \eqn{(i, j)}{(i, j)} at \eqn{x = i\,dx}{x = i
+dx}, \eqn{y = j\,dy}{y = j dy}, \eqn{s_{ij}}{s_ij} the source (per unit
+time); the walk of \code{lagrprt()} has particles \eqn{p = 1, \dots,
+n}{p = 1, ..., n} and steps \eqn{k = 0, \dots, K - 1}{k = 0, ..., K -
+1}.
+}
+
+\section{Algorithm}{
+
+\code{pgsig()}, \code{briggs()}, \code{gplume()}, \code{gspuff()}: closed forms at each
+distance or receptor; the vertical term adds the \eqn{2 + 4J}{2 + 4J}
+exponentials of the ground and lid images (with no lid, the two of the
+ground). \code{briggs()}'s rise before \eqn{x_f}{x_f} is the 2/3 law capped
+at the final rise, and the final rise from \eqn{x_f}{x_f} on.
+\code{advdif2d()}: with \eqn{a_x = u\,dt/dx}{a_x = u dt/dx}, \eqn{a_y = v\,
+dt/dy}{a_y = v dt/dy}, \eqn{d_x = k_x dt / dx^2}{d_x = kx dt / dx^2},
+\eqn{d_y = k_y dt / dy^2}{d_y = ky dt / dy^2}, each step sets every
+interior cell to
+\deqn{c'_{ij} = c_{ij} - a_x \Delta^x_{ij} - a_y \Delta^y_{ij} + d_x
+(c_{i+1,j} - 2c_{ij} + c_{i-1,j}) + d_y (c_{i,j+1} - 2c_{ij} +
+c_{i,j-1}) + s_{ij}\,dt,}{c'_ij = c_ij - a_x Dx_ij - a_y Dy_ij + d_x
+(c_(i+1,j) - 2 c_ij + c_(i-1,j)) + d_y (c_(i,j+1) - 2 c_ij + c_(i,j-1))
++ s_ij dt,}
+\eqn{\Delta^x_{ij} = c_{ij} - c_{i-1,j}}{Dx_ij = c_ij - c_(i-1,j)} when
+\eqn{u \ge 0}{u >= 0} and \eqn{c_{i+1,j} - c_{ij}}{c_(i+1,j) - c_ij}
+otherwise (upwind; likewise in \eqn{y}{y}), and the outer ring 0. With
+the stability number \eqn{S = |a_x| + |a_y| + 2(d_x + d_y) > 1}{S =
+|a_x| + |a_y| + 2 (d_x + d_y) > 1} every step becomes
+\eqn{\lceil S \rceil}{ceiling(S)} sub-steps of \eqn{dt / \lceil S
+\rceil}{dt / ceiling(S)} (then \eqn{S \le 1}{S <= 1}). Cost
+\eqn{O(n_x n_y K)}{O(nx ny K)}. \code{lagrprt()}: per step, first all
+\eqn{x}{x} moves then all \eqn{y}{y}, the uniforms \eqn{U}{U} of the
+stream clamped to \eqn{[\epsilon, 1 - \epsilon]}{[eps, 1 - eps]},
+\eqn{\epsilon = 2^{-52}}{eps = 2^-52}, and \eqn{\xi = \Phi^{-1}(U)}{xi =
+qnorm(U)}; the grid counts a particle in cell \eqn{(\lfloor (x - x_{min})
+/ w_x \rfloor, \lfloor (y - y_{min}) / w_y \rfloor)}{(floor((x - xmin) /
+wx), floor((y - ymin) / wy))} when inside, each adding \eqn{1 / (n w_x
+w_y)}{1 / (n wx wy)}. Cost \eqn{O(n K)}{O(n K)}.
+}
+
+\section{Assumptions}{
+
+The Gaussian plume and puff hold for flat open terrain, a steady
+uniform wind of at least about 1 m/s, one stability class over the whole
+travel, a conserved pollutant (no deposition, decay or chemistry), full
+reflection at the ground and at the lid, and distances from about 100 m
+to 10 km, where the Briggs fits were made; near calm, near buildings or
+over hills they can be wrong by a factor of several. The puff takes
+\eqn{\sigma_x = \sigma_y}{sigma_x = sigmay}, sigmas of the plume at the
+travel distance, and the wind fixed during the travel. The grid scheme
+is first-order upwind: it adds numerical diffusion of order \eqn{u\,dx
+(1 - a_x) / 2}{u dx (1 - a_x) / 2} in \eqn{x}{x}, so a coarse grid
+spreads a blob faster than \eqn{k_x}{kx} alone. The random walk is
+exact for constant \eqn{u, v, K}{u, v, K} (its positions are Gaussian
+with the advection-diffusion moments) up to the Monte Carlo error of
+\eqn{n}{n} particles.
+}
+
 \section{Boundary}{
  the outermost ring of cells is held at zero (an open
 boundary): mass that reaches it leaves the domain and \code{mass} falls

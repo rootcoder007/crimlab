@@ -47,6 +47,12 @@ covariates and the full table of coefficients, and \code{\link[=cntreg]{cntreg()
 ratios between groups and cluster-robust errors.
 }
 \details{
+\strong{Setting and notation.} Counts \eqn{y_i}, \eqn{i = 1, \dots,
+n}{i = 1, ..., n}, independent given the covariate row \eqn{x_i}
+(with a leading 1 for the intercept) and the exposure \eqn{E_i}
+(1 without \code{expo}), both fixed; \eqn{\beta} the log rate ratios,
+\eqn{\alpha \ge 0}{alpha >= 0} the NB2 dispersion.
+
 The mean is \eqn{\mu_i = \exp(x_i'\beta) E_i}{mu_i = exp(x_i'beta) E_i},
 \eqn{E_i} the exposure, and the variance \eqn{\mu_i + \alpha \mu_i^2}{mu_i +
 alpha mu_i^2}
@@ -83,6 +89,23 @@ at 0, \eqn{\sum((y - \mu)^2 - y)}{sum((y - mu)^2 - y)}, is not positive the
 data show no
 overdispersion: \eqn{\alpha}{alpha} is 0, the fit is the Poisson one and the
 p-value 1.
+
+The Wald statistic is \eqn{z_j = \hat\beta_j / \mathrm{se}_j}{z_j =
+b_j / se_j} with the two-sided normal p-value; the rate ratio is
+\eqn{\exp(\hat\beta_j)}{exp(b_j)} with the interval
+\eqn{\exp(\hat\beta_j \pm z\,\mathrm{se}_j)}{exp(b_j +/- z se_j)};
+\eqn{\mathrm{se}(\hat\alpha) =
+\hat\alpha\,\mathrm{se}(\log\hat\alpha)}{se(alpha) = alpha se(log
+alpha)} and \eqn{\mathrm{se}(\hat\theta) =
+\hat\theta\,\mathrm{se}(\log\hat\alpha)}{se(theta) = theta se(log
+alpha)} by the delta method. A fit that reaches \code{maxit} steps is
+returned with \code{conv = FALSE}.
+
+\strong{Assumptions.} The log-linear mean is right, the counts are
+independent (no clustering; see \code{\link[=cntreg]{cntreg()}} for it), and the variance
+is quadratic in the mean with one \eqn{\alpha} for all counts. Excess
+zeros beyond those of the negative binomial are not modelled. The
+standard errors of \eqn{\beta} are model-based, not robust.
 
 Rate ratios describe associations in the data; a count regression is
 not by itself a causal model.

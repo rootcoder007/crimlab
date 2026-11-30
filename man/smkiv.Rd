@@ -136,6 +136,31 @@ change the outcome only through it: smoke may also keep people indoors
 or darken the day (Lee and Lee 2026 discuss both), which the exclusion
 restriction rules out by assumption.
 }
+\section{Setting and notation}{
+
+The symbols above: places \eqn{i}{i}, days \eqn{t}{t}, plume
+\eqn{h_{it}}{h_it}, PM2.5 \eqn{p_{it}}{p_it}, season \eqn{s}{s},
+background \eqn{b_{it}}{b_it}, adjusted indicator \eqn{S_{it}}{S_it}
+and \eqn{spm_{it}}{spm_it}. With \code{by}, group \eqn{g}{g}: \code{smoke} is
+\eqn{\sum_{(i,t) \in g} S_{it}}{sum over g of S_it}, \code{bg} and \code{spm} the
+means over the group.
+}
+
+\section{Algorithm}{
+
+(1) The season of each row (from \code{seas}, or the meteorological season
+of a date \code{day}). (2) For \code{"own"}, \code{"nbr"} and \code{spm}: per place and
+season, the mean, standard deviation (divisor \eqn{n - 1}{n - 1}) or
+median of PM2.5 over the days with \eqn{h = 0}{h = 0} (fewer than two
+such days is an error). (3) \eqn{S_{it}}{S_it} by the rule of \code{adj};
+\code{"nbr"} looks up the neighbour's \eqn{S}{S} on the same day (\code{NA} when
+the neighbour has no row that day). (4) \code{spm}, the density indicators,
+and with \code{by} the group sums and means (rows in order of first
+appearance). For \code{cf = "childs"} the background of each place and
+month is the median over the three-year window, as above. \eqn{O(n \log
+n)}{O(n log n)}.
+}
+
 \examples{
 # simulated plumes and PM2.5 in two places over 120 days
 set.seed(6)

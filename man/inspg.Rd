@@ -39,6 +39,26 @@ from the payoffs and the spatial structure, while here it is imposed
 on a population without space. Integrated by fourth-order Runge-Kutta;
 the drift of the invariant measures the integration error.
 }
+\section{Setting and notation}{
+
+Shares \eqn{x = (x_1, x_2, x_3)}{x = (x1, x2, x3)} on the simplex, stake
+\eqn{a}{a}, step \eqn{\Delta t}{dt} = \code{dt}, \code{steps} steps; the invariant
+\eqn{V(x) = x_1 x_2 x_3}{V(x) = x1 x2 x3}.
+}
+
+\section{Algorithm}{
+
+Classical fourth-order Runge-Kutta with fixed step \eqn{\Delta t}{dt};
+\code{drift} reports how far \eqn{V}{V} moved, the measure of the integration
+error. \eqn{O(\mathrm{steps})}{O(steps)}.
+}
+
+\section{Assumptions}{
+
+An infinite well-mixed population with deterministic replicator
+dynamics; it illustrates the cycle and does not model any population.
+}
+
 \examples{
 g <- inspg(1, c(0.5, 0.3, 0.2), steps = 200)
 g$drift

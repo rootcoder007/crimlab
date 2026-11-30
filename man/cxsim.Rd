@@ -58,7 +58,8 @@ person-year also has an unobserved trait that raises both the chance of
 treatment and the count (by \code{conf} on the logit and on the log mean):
 ignorability given the observed covariates then fails.
 }
-\details{
+\section{Setting and notation}{
+
 Person-year \eqn{i} falls in cluster \eqn{c(i)}, drawn uniformly from
 the \code{ncl}, with intercept \eqn{u_c \sim N(0, \sigma^2)}{u_c ~ N(0,
 sigma^2)}, \eqn{\sigma}{sigma} = \code{sdcl}; its age group is 18 to 24, 25 to 49
@@ -91,6 +92,20 @@ Over the \eqn{R} fitted replicates with estimates
 beta}, \code{sd} the standard deviation of the \eqn{\hat\beta_r}{b_r} (divisor
 \eqn{R - 1}) and \eqn{\mathrm{rmse} = \sqrt{R^{-1} \sum_r
 (\hat\beta_r - \beta)^2}}{rmse = sqrt(mean((b_r - beta)^2))}.
+}
+
+\section{Algorithm}{
+
+For \eqn{r = 1, \dots, R}{r = 1, ..., R} (\code{reps}): draw a table as
+above (the draws of the section Random draws), fit the three
+estimators, record \eqn{\hat\beta_r}{b_r} and whether the interval
+holds \eqn{\beta}{beta}; a replicate whose fit fails is skipped and
+counted. Then the summaries above over the fitted replicates. Cost
+\eqn{R}{R} times three fits of \code{\link[=cntmix]{cntmix()}} (the matched one on the
+smaller frame). The Monte Carlo standard error of \code{bias} is about \code{sd / sqrt(R)} and of \code{cover} about \code{sqrt(cover (1 - cover) / R)}.
+}
+
+\section{Assumptions}{
 
 The results hold for this model only. They show how the estimators
 behave when the model is true (or, with \code{conf}, wrong in one known
@@ -100,6 +115,7 @@ Errors: \code{reps}, \code{n} or \code{ncl} not whole numbers in their ranges; \
 \code{b0}, \code{conf} or \code{sdcl} out of their ranges; \code{theta} not above 0; \code{seed}
 not one whole number.
 }
+
 \section{Random draws}{
 
 The tables are drawn by the package's C++ core on its copy of R's

@@ -130,6 +130,34 @@ changes with the level of the other.
 and the surface of rate ratios against the reference point; it
 returns a list of what it drew (\code{cond}, \code{surf}).
 }
+\section{Setting and notation}{
+
+\eqn{x_1, x_2}{x1, x2} the two exposures, \eqn{a(\cdot)}{a(.)} and
+\eqn{c(\cdot)}{c(.)} their bases, \eqn{f}{f} the regressors,
+\eqn{\beta}{beta} their coefficients and \eqn{V}{V} the covariance of
+the fit; quantiles are type 7 (\code{quantile()}'s default) of the rows used.
+}
+
+\section{Algorithm}{
+
+The knots from the quantiles, the two bases and their products as
+columns, one fit by \code{est} (with \code{...}), then each contrast \eqn{d}{d}
+and \eqn{\hat\Delta, \mathrm{se}}{Delta, se} as above, and the Wald
+statistic \eqn{\hat\beta_I^\top V_I^{-1} \hat\beta_I}{t(b_I) V_I^-1 b_I}
+of the product block \eqn{I}{I} against \eqn{\chi^2}{chi2} on its
+size. The intervals use 1.96, whatever \code{level} the fit had.
+}
+
+\section{Assumptions}{
+
+The surface is a fixed regression spline: with few knots it can miss
+sharp features, and it is not penalised, so with many knots it is
+noisy. Effects far from the bulk of the joint distribution of
+\eqn{(x_1, x_2)}{(x1, x2)} are extrapolations. The interaction is on
+the log scale (multiplicative): no interaction there is not the absence
+of interaction on the additive scale.
+}
+
 \examples{
 set.seed(10)
 d <- expand.grid(day = 1:150, city = 1:10)

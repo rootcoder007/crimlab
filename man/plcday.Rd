@@ -96,6 +96,36 @@ alone (a reduced-form placebo).
 from the earliest day to the latest, the same day in its own colour
 and shape, and returns the rows drawn.
 }
+\section{Setting and notation}{
+
+Places \eqn{u}{u} (\code{unit}), days \eqn{t}{t} (\code{day}), the exposure
+\eqn{x_{u,t}}{x_u,t} (\code{var}) and the moved columns; shifts \eqn{s \in
+S}{s in S} (\code{shifts}), with \eqn{s = 0}{s = 0} the original fit.
+\eqn{\hat b(s)}{b_hat(s)} is the coefficient of \code{var} of the estimator
+fitted on the rows \eqn{(u, t)}{(u, t)} for which \eqn{(u, t + s)}{(u, t
++ s)} exists, with \eqn{x_{u,t}}{x_u,t} replaced by \eqn{x_{u,t+s}}{x_u,t+s};
+\code{se}, \code{lo}, \code{hi} and \code{p} are that fit's own.
+}
+
+\section{Algorithm}{
+
+For each shift the day of every row is moved by \eqn{s}{s} (days as
+numbers, dates as day counts), the shifted values are matched by place
+and day, unmatched rows dropped, and \code{est} is called on the rest with
+\code{...}; one fit per shift and one for \eqn{s = 0}{s = 0}. No adjustment
+for testing several shifts is made.
+}
+
+\section{Assumptions}{
+
+The placebo is informative only when the exposure has little
+persistence beyond the shift: the correlation of \eqn{x_{u,t}}{x_u,t}
+with \eqn{x_{u,t+s}}{x_u,t+s} makes \eqn{\hat b(s)}{b_hat(s)} about
+that correlation times \eqn{\hat b(0)}{b_hat(0)} even with no bias.
+The fits at different shifts use different rows, so their differences
+are not tests of equal coefficients.
+}
+
 \examples{
 # simulated: crime responds to same-day pollution only
 set.seed(4)

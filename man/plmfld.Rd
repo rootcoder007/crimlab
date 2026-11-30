@@ -46,6 +46,35 @@ plume evaluation per grid point.
 Errors: \code{x} or \code{y} not numeric or not strictly increasing;
 \code{z} negative; and every check of \code{\link{gplume}}.
 }
+\section{Setting and notation}{
+
+Grid points \eqn{x_1 < \dots < x_I}{x_1 < ... < x_I} downwind and
+\eqn{y_1 < \dots < y_J}{y_1 < ... < y_J} crosswind at one height
+\eqn{z}{z}; \code{field[i, j]} is \eqn{C(x_i, y_j, z)}{C(x_i, y_j, z)}, the
+Gaussian-plume concentration of \code{\link[=gplume]{gplume()}},
+\deqn{C(x, y, z) = \frac{Q}{2 \pi u \sigma_y(x) \sigma_z(x)}
+\exp\Big(-\frac{y^2}{2 \sigma_y(x)^2}\Big) V(x, z),}{C(x, y, z) = Q /
+(2 pi u sigmay(x) sigmaz(x)) exp(-y^2 / (2 sigmay(x)^2)) V(x, z),}
+with the vertical term \eqn{V}{V} of that page, 0 for \eqn{x \le 0}{x
+<= 0}.
+}
+
+\section{Algorithm}{
+
+The \eqn{I J}{I J} receptors \eqn{(x_i, y_j, z)}{(x_i, y_j, z)} are put
+in one matrix, \eqn{x}{x} varying fastest, evaluated by \code{\link[=gplume]{gplume()}} in
+one call and reshaped to \eqn{I}{I} by \eqn{J}{J}. \eqn{O(I J (1 +
+4J_{img}))}{O(I J (1 + 4 nimg))}.
+}
+
+\section{Assumptions}{
+
+Those of \code{\link[=gplume]{gplume()}} and \code{\link[=pgsig]{pgsig()}}: one source, steady wind along
+\eqn{+x}{+x}, flat terrain, a conserved pollutant. The grid shows the
+steady field of a continuous release, not an average over changing
+winds; for a long-term mean, average fields over a wind rose.
+}
+
 \examples{
 f <- plmfld(100, 5, 50, x = seq(100, 3000, by = 100),
             y = seq(-500, 500, by = 50))
@@ -54,6 +83,11 @@ dim(f$field)
 f$x[which.max(apply(f$field, 1, max))]
 # the coordinates must increase
 try(plmfld(100, 5, 50, x = c(300, 100), y = c(-50, 0, 50)))
+}
+\references{
+Turner, D. B. (1970). \emph{Workbook of Atmospheric Dispersion
+Estimates}. Publication AP-26. Cincinnati: US Environmental Protection
+Agency.
 }
 \seealso{
 \code{\link{gplume}}.

@@ -109,6 +109,31 @@ a variance inflation above 10 (a tolerance below 0.1). Its checks of
 normality are plots of the standardised residuals, \code{cases$zres}, as
 \code{\link[stats:qqnorm]{stats::qqnorm()}} draws them.
 }
+\section{Setting and notation}{
+
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} in their given order,
+design \eqn{X}{X} with \eqn{k}{k} columns (the constant first with
+\code{int}), residuals \eqn{e_i}{e_i}, leverages \eqn{h_i}{h_i}, the symbols
+above; \eqn{t_{n-k}}{t_(n-k)} the Student quantile at
+\eqn{(1 + \mathrm{level}) / 2}{(1 + level) / 2}.
+}
+
+\section{Algorithm}{
+
+Least squares by a QR decomposition, then the diagnostics in closed
+form and, at each point of \code{at}, \eqn{\mathrm{se} = s \sqrt{x_0'(X'X)^{-1}
+x_0}}{se = s sqrt(x0' (X'X)^-1 x0)} (plus \eqn{s^2}{s^2} under the root
+for \code{"new"}) and the interval \eqn{\hat y_0 \pm t_{n-k}\, \mathrm{se}}{fit
++- t se}.
+}
+
+\section{Assumptions}{
+
+The classical linear model: errors with mean 0, constant variance,
+uncorrelated (the Durbin-Watson statistic checks first-order serial
+correlation in row order) and, for exact t intervals, normal.
+}
+
 \examples{
 # 84 months of weather and assaults, simulated
 set.seed(4)

@@ -19,7 +19,8 @@ A parent's states must be those of its own table (any order).}
 from node to observed state.}
 }
 \value{
-A list:
+A list of class \code{bnet} (plot method: the marginals as bars,
+\code{\link[=plot.bnet]{plot.bnet()}}):
 \item{marg}{A named list, one named numeric vector per node: its
 distribution given the evidence (the prior marginal without
 evidence).}
@@ -72,6 +73,28 @@ each state and divide the two \code{pev}, or, as Dawid and Mortera do, put a
 uniform prior on \eqn{h}{h} and take the posterior odds.
 }
 
+\section{Algorithm}{
+
+The tables are checked (probabilities from 0 summing to 1 within
+\eqn{10^{-9}}{1e-9} over the node's states for each parent
+configuration; parents' states matched by name; no directed cycle).
+Every configuration of the \eqn{\prod_v K_v}{prod_v K_v} cells
+(\eqn{K_v}{K_v} the states of node \eqn{v}{v}) is listed, its
+probability formed as the product of one entry of each table, the
+configurations inconsistent with the evidence set aside, and the sums
+above taken. Cost \eqn{O(V \prod_v K_v)}{O(V prod_v K_v)} in time and
+memory; no approximation.
+}
+
+\section{Assumptions}{
+
+The graph and its tables are the model: each node independent of its
+non-descendants given its parents. The answers are exact for that
+model; whether the tables (the witness's accuracy, the frequency of a
+trait) are right for the case is outside the computation. Evidence of
+probability 0 under the model is refused rather than conditioned on.
+}
+
 \section{Worked example}{
 
 Hit-and-run cab (Tables 8.1-8.6): prior P(cab blue) 0.38, witness right
@@ -100,7 +123,7 @@ bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
 Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
 science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 165-200. Chapman and
-Hall/CRC, Boca Raton. Section 8.3.
+Hall/CRC, Boca Raton. Section 8.3. \doi{10.1201/9780367527709}
 
 Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations
 with probabilities on graphical structures and their application to

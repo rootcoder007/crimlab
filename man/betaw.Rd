@@ -35,6 +35,19 @@ every pair of people from SNP allele dosages (section 12.2.3; Weir and
 Goudet 2017). Both measure relationship relative to the average pair of
 the reference set, so they can be negative.
 }
+\section{Setting and notation}{
+
+Loci (or SNPs) \eqn{l}{l}, populations \eqn{i = 1, \dots, r}{i = 1,
+..., r} (\eqn{r}{r} those present at the locus), allele types
+\eqn{u}{u}, individuals \eqn{j}{j}; \eqn{\tilde M}{M} a matching
+proportion (within a population or pair, and \eqn{\tilde M_B}{M_B}
+between), \eqn{\hat\beta}{beta} the estimate. The estimand is
+\eqn{\beta_i = (\theta_i - \theta_B) / (1 - \theta_B)}{beta_i =
+(theta_i - theta_B) / (1 - theta_B)}, the probability of identity by
+descent within population \eqn{i}{i} relative to that between
+populations (Weir and Goudet 2017).
+}
+
 \section{Populations}{
 
 At locus \eqn{l}, population \eqn{i} has \eqn{n_{il}}{n_il} alleles of
@@ -70,6 +83,21 @@ The diagonal is \code{NA} (the inbreeding of an individual is not estimated
 here). SNPs with a missing dosage are dropped with \code{narm = TRUE}.
 }
 
+\section{Algorithm}{
+
+Populations: per locus, the table of counts by population and allele,
+\eqn{\tilde M_{il}}{M_il} for each population with a count, \eqn{\tilde
+M_{Bl}}{M_Bl} from the products of the proportions of distinct
+populations (the square of the summed proportions less the sum of the
+squares, over \eqn{r(r - 1)}{r (r - 1)}), then the ratio of sums over
+loci (for each population, the loci where it is present). Individuals:
+with \eqn{Y = X - 1}{Y = X - 1}, \eqn{\sum_l \tilde M_{jj'l} = (L +
+(Y Y^\top)_{jj'}) / 2}{sum_l M_jj'l = (L + (Y t(Y))_jj') / 2} for all
+pairs at once, and \eqn{\tilde M_{Bl}}{M_Bl} from the column sums by
+the same sum-of-squares identity. Closed forms, \eqn{O(n^2 L)}{O(n^2
+L)} for \eqn{n}{n} individuals and \eqn{L}{L} SNPs.
+}
+
 \section{Assumptions}{
 
 Random samples of the populations (or individuals of the reference set);
@@ -87,6 +115,7 @@ betaw(cnt)
 Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
 Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 12,
 sections 12.2.1 and 12.2.3. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709}
 
 Weir, B. S. and Goudet, J. (2017). A unified characterization of
 population structure and relatedness. \emph{Genetics}, 206(4), 2085-2103.

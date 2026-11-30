@@ -64,6 +64,32 @@ In symbols, for area \eqn{a} with exposure \eqn{z_a}, population
 for \code{poll} and \code{y} (the PAF with \eqn{p = 1}). No interval
 is given: the uncertainty of the relative risk is not propagated.
 }
+\section{Setting and notation}{
+
+Areas \eqn{a = 1, \dots, A}{a = 1, ..., A}, the rows of \code{areatab}; the
+reference \eqn{z_{cf}}{z_cf} is fixed at the pollutant's default (5.8
+for PM2.5, 10 for NO2) and is not an argument here.
+}
+
+\section{Algorithm}{
+
+Every row is checked first (a finite exposure and population from 0, a
+rate in the band of \code{\link[=mortdisp]{mortdisp()}}); at the first row that fails the
+call stops with what \code{\link[=polbrdn]{polbrdn()}} says of that row. Then the formulas
+above per row, and the rows are ordered by \code{attrcases}, largest first,
+by a stable sort (ties keep their order of the table, a \code{NaN} last, as
+\code{order(-attrcases)} would). \eqn{O(A \log A)}{O(A log A)}.
+}
+
+\section{Assumptions}{
+
+Each area is taken as wholly exposed at its one concentration (no
+spread within an area, and no exposure below the reference), with a
+baseline rate of its own population; the relative risk is the same in
+every area. Areas are independent: no spatial smoothing, and no
+allowance for people exposed in an area other than their own.
+}
+
 \examples{
 # simulated areas
 t <- data.frame(fsa = c("A1", "B2"), exposure = c(28, 18),

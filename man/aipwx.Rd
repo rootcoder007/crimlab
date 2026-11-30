@@ -63,6 +63,15 @@ or with many covariates, where fitting and evaluating on the same units
 biases the estimate.
 }
 \details{
+\strong{Setting and notation.} As in \code{\link[=hjkipw]{hjkipw()}}: units \eqn{i = 1,
+\dots, n}{i = 1, ..., n}, the treatment \eqn{d_i}, the outcome
+\eqn{y_i}, the potential outcomes \eqn{Y(1)}, \eqn{Y(0)}, the score
+\eqn{e_i = P(D_i = 1 \mid X_i)}{e_i = P(D_i = 1 | X_i)}, and the
+outcome regressions \eqn{m_a(x) = E[Y \mid D = a, X = x]}{m_a(x) =
+E[Y | D = a, X = x]}, \eqn{m_{ai} = m_a(X_i)}{m_ai = m_a(X_i)}. The
+estimands are \eqn{\mu_a = E[Y(a)]}{mu_a = E[Y(a)]} and
+\eqn{\tau = \mu_1 - \mu_0}{tau = mu_1 - mu_0}.
+
 With \eqn{w_i} the weights of \code{\link[=cipw]{cipw()}} (the score kept within \code{trim}
 of 0 and 1), \eqn{m_1}, \eqn{m_0} the predicted outcomes under
 treatment and control:
@@ -83,6 +92,24 @@ What is not given is fitted from \code{x}: the score by the logistic
 regression of \code{d} on \code{x} (\code{\link[=lgtreg]{lgtreg()}}); \code{m1} and \code{m0} by least squares
 of \code{y} on \code{x} among the treated and among the controls (\code{fam = "gaussian"}) or by logistic regression (\code{"binomial"}), predicted for
 every unit. The nuisances fitted are returned.
+
+\strong{Algorithm.} (1) Each nuisance not given is fitted once on
+the whole sample: the logistic fits by \code{\link[=lgtreg]{lgtreg()}} (its Newton-Raphson
+and its convergence rule), least squares by the Cholesky factor of
+\eqn{X^\top X}{X'X} (with an intercept), refused when a pivot is not
+above \eqn{10^{-10}}{1e-10} of its diagonal element. (2) The scores
+are kept within \eqn{[t, 1 - t]}{[t, 1 - t]}, \eqn{t} = \code{trim}, by
+\code{\link[=cipw]{cipw()}}; scores given are kept within it too. (3) The means and
+\eqn{\mathrm{se} = \mathrm{sd}(\psi) / \sqrt n}{se = sd(psi) /
+sqrt(n)}; intervals \eqn{\hat\mu \pm z\,\mathrm{se}}{mu +/- z se}.
+The nuisances are not refitted out of fold and their estimation is
+not added to the variance.
+
+\strong{Assumptions.} SUTVA, unconfoundedness given \eqn{X},
+overlap, and either the score model or both outcome models correct
+(double robustness); the standard error is valid when both are
+correct, or under the conditions of the cross-fitted estimator
+(\code{\link[=dmlx]{dmlx()}}) when the nuisances converge fast enough.
 
 The estimate is that of a causal effect only if \code{x} holds every common
 cause of treatment and outcome; it is an estimate, not a finding about

@@ -107,6 +107,34 @@ exposures and two rows of one place on one day are refused.
 interval (the last day standing for that day and later), and returns
 the rows drawn.
 }
+\section{Setting and notation}{
+
+Places \eqn{i}{i}, days \eqn{t}{t} (numbers, or dates as day counts),
+\eqn{x_{it}}{x_it} the exposure (\code{var}), \eqn{e_{it}}{e_it},
+\eqn{r_{it}}{r_it}, \eqn{c}{c} and \eqn{\delta}{step} as above; the
+indicators are \eqn{1\{r_{it} = k\}}{1{r_it = k}}, \eqn{k < c}{k < c},
+and \eqn{1\{r_{it} \ge c\}}{1{r_it >= c}}.
+}
+
+\section{Algorithm}{
+
+In the core, each row's run is the recursion above, with the run of the
+row of the same place on day \eqn{t - \delta}{t - step} (0 when there is
+none), taken in day order within each place; the indicators are
+then formed, and \code{runfx()} fits them with \code{est} and the arguments in
+\code{...}, reporting their rows (\code{rr} = \eqn{e^{\hat\beta_k}}{exp(b_k)} for
+\code{\link[=ppmlfe]{ppmlfe()}}). \eqn{O(n \log n)}{O(n log n)}.
+}
+
+\section{Assumptions}{
+
+The effect of an exposed day depends on how many exposed days came
+just before, and on nothing longer ago; the indicators are compared
+with unexposed days of the same place and period, so slow trends must
+be absorbed by the effects. The day spacing must be regular: a gap in
+the data is read as an unexposed day.
+}
+
 \examples{
 d <- data.frame(area = 1, day = 1:8, smoke = c(0, 1, 1, 1, 1, 0, 1, 0))
 cbind(d, exprun(d, "smoke", "area", "day"))

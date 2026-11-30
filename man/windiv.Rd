@@ -134,6 +134,39 @@ north; 360 is 0. The indicators are instruments only if the wind
 direction affects the outcome through the exposure alone (see
 \code{\link[=ivfe]{ivfe()}}).
 }
+\section{Setting and notation}{
+
+Readings \eqn{h = 1, \dots, H}{h = 1, ..., H} of a group (all readings
+when \code{by} is \code{NULL}, each then its own group), direction
+\eqn{\theta_h}{theta_h} in degrees (where the wind blows from), speed
+\eqn{s_h}{s_h}; \eqn{w}{w} = \code{width}, \eqn{m = 360 / w}{m = 360 / w}
+sectors, \eqn{b}{b} = \code{base}; with \code{area}, \eqn{R}{R} areas. The
+result has \eqn{(m - 1) R}{(m - 1) R} indicator columns, one per sector
+but the base and area, or with \code{sect} one column (per area).
+}
+
+\section{Algorithm}{
+
+Each direction is reduced modulo 360 and its sector found by the floor
+(or ceiling) rule above; the indicator of every sector but \code{base} is
+set, and with \code{area} multiplied by the area's indicator. With \code{by}, the
+group's direction is first formed by \code{avg}: \code{"vector"}, the mean vector
+above; \code{"mean"}, the arithmetic mean of the degrees (not circular: 350
+and 10 average to 180); \code{"mode"}, the most frequent sector (ties to the
+lowest-numbered), placed at its middle. \code{share = TRUE} gives instead
+the share of the group's readings in each sector. Missing readings are
+left out of a group. \eqn{O(n)}{O(n)} plus the grouping.
+}
+
+\section{Assumptions}{
+
+The directions are in degrees from north, of where the wind comes
+from; a source that reports where it blows to must be turned by 180
+first. As instruments the indicators need the exclusion restriction of
+\code{\link[=ivfe]{ivfe()}}; with many sectors by many areas the first stage is weak per
+instrument, which \code{eff} in \code{\link[=ivfe]{ivfe()}} measures.
+}
+
 \examples{
 windiv(c(10, 100, 200, 300))
 # the paper's whole-degree quadrants: 90 is in the first

@@ -55,6 +55,16 @@ covariates when \code{ps} is not given. This function gives both estimates
 and the two arm means side by side from given scores.
 }
 \details{
+\strong{Setting and notation.} Units \eqn{i = 1, \dots, n}{i = 1,
+..., n}, the treatment \eqn{d_i \in \{0, 1\}}{d_i in \{0, 1\}},
+\eqn{n_1 = \sum_i d_i}{n_1 = sum_i d_i}, the potential outcomes
+\eqn{Y_i(1)}, \eqn{Y_i(0)} and the score \eqn{e_i = P(D_i = 1 \mid
+X_i)}{e_i = P(D_i = 1 | X_i)}, taken as known. The estimands are
+\eqn{\mu_a = E[Y(a)]}{mu_a = E[Y(a)]} and \eqn{\tau = \mu_1 - \mu_0}{tau
+= mu_1 - mu_0} (\code{"ate"}), or \eqn{\mu_a = E[Y(a) \mid D = 1]}{mu_a =
+E[Y(a) | D = 1]} and their difference (\code{"att"}); the rows are named
+\code{mu1}, \code{mu0} and \code{ate} or \code{att}.
+
 With \eqn{n} units, the treatment \eqn{d_i}, the outcome \eqn{y_i} and
 the score \eqn{e_i} kept within \code{trim} of 0 and 1, the weights are
 those of \code{\link[=cipw]{cipw()}}, \eqn{w_i = 1 / e_i} for the treated and \eqn{1 / (1
@@ -83,6 +93,20 @@ weighting estimators more precise than known ones would (Hirano, Imbens and
 Ridder 2003; Lunceford and Davidian 2004), so these errors are then
 conservative; for the effect on the treated there is no such guarantee.
 Intervals are normal.
+
+\strong{Algorithm.} Closed form, no iteration: the scores are kept
+within \eqn{[t, 1 - t]}{[t, 1 - t]}, \eqn{t} = \code{trim}, by \code{\link[=cipw]{cipw()}}
+(given weights \code{w} are used as they are); the six estimates and their
+influence functions are computed as above; each interval is
+\eqn{\hat\mu \pm z\,\mathrm{se}}{mu +/- z se}, \eqn{z} the normal
+quantile at \eqn{1 - \alpha/2}{1 - alpha/2}.
+
+\strong{Assumptions.} Consistency and no interference between units
+(SUTVA); unconfoundedness, \eqn{Y(a) \perp D \mid X}{Y(a) indep. D |
+X}; overlap, \eqn{0 < e_i < 1}{0 < e_i < 1} (for \code{"att"}, \eqn{e_i < 1}
+suffices); and correct scores. Scores near 0 or 1 give weights that
+make the estimate rest on a few units; \code{trim} caps that and, by
+changing the weights, the estimand too.
 
 The estimate is that of a causal effect only if the scores hold every
 common cause of treatment and outcome; it is a weighted comparison,

@@ -36,6 +36,29 @@ Errors: \code{vol} or \code{abv} not numeric, \code{vol} negative, \code{abv} ou
 100; \code{std} not one of the standards; \code{grams} not one positive number;
 \code{vol} and \code{abv} of different lengths (a length of 1 is repeated).
 }
+\section{Setting and notation}{
+
+For beverage \eqn{i}{i}: \eqn{v_i}{v_i} millilitres (\code{vol}) at
+\eqn{a_i}{a_i} per cent alcohol by volume (\code{abv}), 0.789 g/mL the
+density of ethanol, and \eqn{g}{g} the grams of one standard drink
+(\code{grams}, or the value of \code{std}: 13.45, 14, 8, 10, 10). The result is
+\eqn{v_i a_i 0.789 / (100 g)}{v_i a_i 0.789 / (100 g)}.
+}
+
+\section{Algorithm}{
+
+A closed form, vectorised; a length-1 argument is repeated; a missing
+value gives \code{NA}. No rounding.
+}
+
+\section{Assumptions}{
+
+The label's alcohol by volume is taken as exact and the volume as the
+volume drunk; the density is that of pure ethanol at 20 degrees
+Celsius (volumes of mixtures are not additive, which this ignores, as
+every national standard does).
+}
+
 \examples{
 # a 341 mL bottle of 5\% beer, a 142 mL glass of 12\% wine, 43 mL of 40\%
 # spirits: one Canadian standard drink each

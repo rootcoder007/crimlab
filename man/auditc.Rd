@@ -83,17 +83,41 @@ scoring; \code{sex} not
 
 \code{canast()} takes a \code{clpre} list from \code{\link[=clprep]{clprep()}} as \code{x} too: its
 elements fill the arguments.
-
-In symbols, with \eqn{x_{ij}} the answer of respondent \eqn{i} to item
-\eqn{j} and \eqn{s_j} the item's scoring, every total is \eqn{T_i =
-\sum_j s_j(x_{ij})}{T_i = sum_j s_j(x_ij)}: \eqn{s_j(x) = x} for the
-AUDIT, the CUDIT-R and the ASSIST's raw answers (then weighted by the
-tables above, \eqn{s_j(x) = w_{j,x+1}}{s_j(x) = w_j[x + 1]}), and for
-the DAST-10 \eqn{s_j(x) = x}{s_j(x) = x} except \eqn{s_3(x) = 1 - x}{s_3(x)
-= 1 - x}. The AUDIT-C is \eqn{x_{i1} + x_{i2} + x_{i3}}{x_i1 + x_i2 +
-x_i3}, positive when at least 4 (men) or 3 (women). Each level is the
-band \eqn{[a, b]} of the totals given above that holds \eqn{T_i}.
 }
+\section{Setting and notation}{
+
+Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n} (rows of \code{x}), items
+\eqn{j}{j} (columns, in the questionnaire's order), \eqn{x_{ij}}{x_ij}
+the coded answer and \eqn{s_j}{s_j} the item's scoring. Every total is
+\deqn{T_i = \sum_j s_j(x_{ij}),}{T_i = sum_j s_j(x_ij),}
+with \eqn{s_j(x) = x}{s_j(x) = x} for the AUDIT and the CUDIT-R; for the
+DAST-10 \eqn{s_j(x) = x}{s_j(x) = x} except \eqn{s_3(x) = 1 - x}{s_3(x)
+= 1 - x}; for the ASSIST \eqn{s_j(x) = w_{j,x+1}}{s_j(x) = w_j[x + 1]},
+the weights above. The AUDIT-C is \eqn{C_i = x_{i1} + x_{i2} +
+x_{i3}}{C_i = x_i1 + x_i2 + x_i3}, and its screen \eqn{1\{C_i \ge
+t_s\}}{1{C_i >= t_s}} with \eqn{t_s = 4}{t_s = 4} for men and 3 for
+women. Each level is the band \eqn{[a, b]}{[a, b]} of the totals given
+above that holds \eqn{T_i}{T_i}.
+}
+
+\section{Algorithm}{
+
+The answers are checked column by column (the first item out of its
+scoring is named in the error), scored, summed by row, and the band
+found by \code{findInterval()} on the lower ends of the bands (a total equal
+to a lower end belongs to that band). A missing answer makes the row's
+totals and levels \code{NA}; nothing is imputed or prorated.
+}
+
+\section{Assumptions}{
+
+The answers are coded as the questionnaire codes them (the AUDIT's 0 to
+4 per item, not 1 to 5; the DAST-10's 1 for yes) and the columns are in
+its order: a column in the wrong place is scored as the item of that
+place. The cut-offs are those of the cited manuals; they were validated
+in particular populations and are screens, not diagnoses.
+}
+
 \examples{
 # made-up answers of three respondents
 a <- rbind(c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0),

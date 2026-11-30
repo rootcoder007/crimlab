@@ -41,6 +41,29 @@ unit does not vary, are left out. This is the statistic of
 than across all pairs, use \code{\link[=gmoran]{gmoran()}} on each period's residuals, as
 Andreatta et al. also do.
 }
+\section{Setting and notation}{
+
+Units \eqn{a, b}{a, b}, \eqn{T_{ab}}{T_ab} the periods both have,
+\eqn{\hat\rho_{ab}}{rho_ab} the correlation over them (about the means
+over those periods), \eqn{m}{m} the pairs used; \eqn{H_0}{H0}: no
+cross-sectional dependence.
+}
+
+\section{Algorithm}{
+
+All pairs: the shared periods, the correlation, the sum above;
+\eqn{p = 2 \Phi(-|CD|)}{p = 2 Phi(-|CD|)} and \code{absrho} the mean of
+\eqn{|\hat\rho_{ab}|}{|rho_ab|}. \eqn{O(N^2 T)}{O(N^2 T)}.
+}
+
+\section{Assumptions}{
+
+The normal reference is asymptotic in \eqn{N}{N} and \eqn{T}{T} and
+assumes the values have mean zero within units (residuals of a model
+with unit effects); it has low power against dependence whose
+correlations average to zero.
+}
+
 \examples{
 set.seed(3)
 d <- expand.grid(year = 2009:2017, prov = paste0("p", 1:20))

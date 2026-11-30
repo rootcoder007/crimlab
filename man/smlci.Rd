@@ -43,6 +43,16 @@ deaths in custody, the escapes of one year or the complaints against one
 unit are such counts. Every argument is vectorised.
 }
 \details{
+\strong{Setting and notation.} For a proportion, \eqn{x} is the
+observed value of \eqn{X \sim \mathrm{Bin}(n, p)}{X ~ Bin(n, p)} with
+\eqn{n} fixed and \eqn{p} the estimand; for a count, of
+\eqn{X \sim \mathrm{Poisson}(\mu)}{X ~ Poisson(mu)} with \eqn{\mu}
+the estimand, and with an exposure \eqn{E} (\code{expo}) the rate
+\eqn{\lambda = \mu / E}{lambda = mu / E}, \eqn{E} fixed. The estimate
+\code{est} is \eqn{\hat p \cdot}{p_hat *} \code{per}, \eqn{x}, or
+\eqn{x \cdot}{x *} \code{per} \eqn{/ E}{/ E}; the limits are those below on
+the same scale.
+
 With \eqn{\alpha = 1 - }{alpha = 1 -} \code{level}, \eqn{z} the normal quantile at
 \eqn{1 - \alpha / 2}{1 - alpha / 2}, \eqn{\hat p = x / n}{p_hat = x / n} and
 \eqn{B(q; a, b)} the
@@ -110,6 +120,13 @@ of proportions and the exact interval of rates for groups, with their
 ratios; \code{\link[=svypci]{svypci()}} gives the intervals of a proportion estimated from a
 complex survey; the Wilson and Clopper-Pearson intervals here are
 computed by the same code as those of \code{\link[=svypci]{svypci()}}, at the sample size.
+
+\strong{Assumptions.} Independent trials with one success chance
+\eqn{p} (binomial), or events from a Poisson process whose mean is
+proportional to the exposure; the exposure is known without error.
+With overdispersion (clustered events, a rate that varies over the
+exposure) every interval here is too narrow; a count in a period
+chosen because it was high is not a sample from \eqn{\mu} at all.
 
 An interval describes the uncertainty of a count as a sample of a
 process; it says nothing about why the events happened.

@@ -9,7 +9,7 @@ rndtst(
   tr,
   block = NULL,
   stat = c("diff", "rank", "ratio"),
-  alt = c("two.sided", "greater", "less"),
+  alt = c("two.sided", "greater", "less", "abs"),
   level = 0.95,
   nperm = 2000,
   seed = NULL
@@ -27,8 +27,9 @@ rndtst(
 ranks) or \code{"ratio"} (matched pairs with a 0/1 outcome: the exact
 McNemar test; see below).}
 
-\item{alt}{The alternative: \code{"two.sided"}, \code{"greater"} (the treated
-higher) or \code{"less"}.}
+\item{alt}{The alternative: \code{"two.sided"} (twice the smaller one-sided
+p-value), \code{"greater"} (the treated higher), \code{"less"}, or \code{"abs"} (the
+share of assignments with \eqn{|T| \ge |T_0|}{|T| >= |T_0|}).}
 
 \item{level}{The level of the interval for a constant effect: one
 number strictly between 0 and 1.}
@@ -114,8 +115,24 @@ are order statistics of the \eqn{\tau_\pi}{tau_pi}, exactly. With
 \code{stat = "rank"} they are found by 60 bisections between
 \eqn{\pm 2 (\max y - \min y)}{+/- 2 (max y - min y)}. The interval at \code{level}
 is two-sided for
-\code{alt = "two.sided"} (each end at \eqn{(1 - level) / 2}) and one-sided
-otherwise. When too few assignments exist to reject anything, an end is
+\code{alt = "two.sided"} or \code{"abs"} (each end at \eqn{(1 - level) / 2})
+and one-sided otherwise.
+
+\code{alt = "abs"} counts the assignments whose statistic is at least as
+large in absolute value as the observed one,
+\deqn{p = \frac{c + \#\{\pi : |T_\pi| \ge |T_0|\}}{N + c},}{p = (c +
+#{pi : |T_pi| >= |T_0|}) / (N + c),}
+\eqn{N} the assignments used and \eqn{c} 1 for random draws, 0 for
+complete enumeration; \code{"two.sided"} is twice the smaller one-sided
+p-value. The two agree when the distribution of the statistic is
+symmetric about 0 and every assignment is enumerated (\eqn{c = 0}); with
+random draws (\eqn{c = 1}) \code{"abs"} is the Monte Carlo estimate above,
+with its +1 in numerator and denominator, and need not equal the
+two-sided value. \code{"abs"} is the count of Kaye (2021, sec. 2.8.2),
+whose glass data give 0.4462 by complete enumeration (the book's 0.44
+is from 9,999 random permutations); \code{"two.sided"} gives 0.4888. It is
+not offered for \code{stat = "ratio"}. When too few assignments exist to
+reject anything, an end is
 infinite: the honest answer.
 
 Errors: \code{y} not finite numbers; \code{tr} not 0 or 1, one per value of \code{y};

@@ -87,6 +87,15 @@ at most \eqn{10^{-12}} times the column's largest absolute value); EM
 estimates that cannot be inverted.
 Non-numeric columns are dropped with a warning.
 }
+\section{Setting and notation}{
+
+Rows \eqn{i}{i} of the \eqn{p}{p} numeric columns; missingness patterns
+\eqn{j = 1, \dots, J}{j = 1, ..., J} with \eqn{n_j}{n_j} rows and
+\eqn{p_j}{p_j} observed variables; \eqn{\hat\mu, \hat\Sigma}{mu, Sigma}
+the maximum likelihood estimates under multivariate normality from all
+rows (EM); \eqn{H_0}{H0}: the data are missing completely at random.
+}
+
 \examples{
 set.seed(1)
 n <- 300

@@ -39,7 +39,8 @@ the effect of one sentence against the other lies in an interval of
 width exactly 1 that always contains 0: observational data alone cannot
 even sign it. See \code{proof("sntbnd")}.
 }
-\details{
+\section{Setting and notation}{
+
 With \eqn{P(z = k)} the weighted share given sentence \eqn{k} and
 \eqn{p_k} the observed rate among them, the outcome rate under
 sentence \eqn{k} for everyone lies in
@@ -48,6 +49,22 @@ sentence \eqn{k} for everyone lies in
 (Manski and Nagin 1998), and the effect, treatment minus comparison,
 in the difference of the two intervals, of width 1.
 }
+
+\section{Algorithm}{
+
+Weighted shares and rates per sentence, the two intervals, and the
+effect interval \eqn{[L_1 - U_0, U_1 - L_0]}{[L1 - U0, U1 - L0]}. Closed
+forms.
+}
+
+\section{Assumptions}{
+
+Only that the outcome is binary: the bounds are the worst-case
+(no-assumption) bounds of Manski. Narrower bounds need assumptions on
+selection into sentences (monotone treatment response or selection, an
+instrument), which are not made here.
+}
+
 \examples{
 set.seed(1)
 z <- sample(c("community", "custody"), 500, TRUE, c(0.6, 0.4))

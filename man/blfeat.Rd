@@ -91,6 +91,29 @@ is applied here. \code{kmax} is the alignment attaining SAM (the first on
 ties).
 }
 
+\section{Algorithm}{
+
+For each shift \eqn{\ell = -L, \dots, L}{l = -L, ..., L}, the index set
+\eqn{O_\ell}{O_l} is formed, the means and sums of squares and
+products computed over it (two passes), and \eqn{r_\ell}{r_l} kept
+when \eqn{m_\ell \ge 3}{m_l >= 3} and both sums of squares are
+positive; the maximum is found with the tie rule above, and \eqn{D}{D}
+computed at that shift. \eqn{O((2L + 1) \min(n_a, n_b))}{O((2L + 1)
+min(n_a, n_b))}. SAM: the \eqn{p}{p} cyclic diagonal means, then their
+maximum, \eqn{O(p^2)}{O(p^2)}; missing scores are not allowed.
+}
+
+\section{Assumptions}{
+
+The two signatures are sampled at the same spacing and in the same
+direction along the land, and were detrended alike; the features
+compare shapes, so a difference in scale (calibration) lowers \eqn{D}{D}'s
+meaning but not \eqn{r}{r}. The lands of both bullets are in scan order,
+so that the true alignment is one of the cyclic ones. The features
+carry no error rates by themselves: their distribution under same and
+different sources must come from reference studies.
+}
+
 \section{What is not done}{
 
 Extraction of signatures from 3D scans (choice of the stable

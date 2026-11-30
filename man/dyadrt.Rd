@@ -38,6 +38,27 @@ exposed are \eqn{E_{ab} = P_a P_b / P}{E_ab = P_a P_b / P}; the rates are
 E_{ab}}{y_ab / E_ab} per pair, and \code{ratio} is the rate per pair over the
 pooled \eqn{\sum y / \sum E}{sum y / sum E}.
 }
+\section{Setting and notation}{
+
+Groups \eqn{a, b}{a, b}, \eqn{y_{ab}}{y_ab}, \eqn{P_a}{P_a},
+\eqn{E_{ab}}{E_ab} as above; \code{nulloff} is \eqn{(\sum y / \sum E)
+P_b / P}{(sum y / sum E) P_b / P}, the rate per offender under random
+mixing.
+}
+
+\section{Algorithm}{
+
+Closed forms over the \eqn{K^2}{K^2} dyads, rows matched to \code{pop} by
+name when named.
+}
+
+\section{Assumptions}{
+
+Random mixing (every offender-victim pair equally likely to meet) is
+the null; real contact follows residence and routine, so a ratio above
+1 measures departure from random mixing, not preference.
+}
+
 \examples{
 pop <- c(a = 800, b = 200)
 dyadrt(count = outer(pop, pop) / 1000, pop = pop)

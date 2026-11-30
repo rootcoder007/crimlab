@@ -43,7 +43,8 @@ optionally \code{delta} (default \code{seq(0, 0.3, by = 0.05)}), \code{nrep} (3)
 otherwise above 2) and \code{seed} (\code{NULL}).}
 }
 \value{
-A list:
+A list of class \code{glsmch} (plot method: the match rates of
+\code{sim} against \code{delta}, \code{\link[=plot.glsmch]{plot.glsmch()}}):
 \item{tab}{Data frame by element: \code{elem}, \code{mean}, \code{sd}, \code{lo}, \code{hi},
 \code{r} (recovered mean), \code{out} (outside the interval). For \code{"astm"} the
 interval is the match interval; for \code{"t"} and \code{"t2"} it is the t

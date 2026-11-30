@@ -41,6 +41,22 @@ data gives no warning.
 Missing values are dropped. Text, a factor or a list, an infinite
 value, or no value left in either sample is refused.
 }
+\section{Setting and notation}{
+
+Samples \eqn{x_1, \dots, x_{n_x}}{x_1, ..., x_nx} (reference) and
+\eqn{y_1, \dots, y_{n_y}}{y_1, ..., y_ny} (new), missing values dropped;
+\eqn{H_0}{H0}: one continuous distribution for both.
+}
+
+\section{Assumptions}{
+
+Two independent samples of independent values; the p-value is
+asymptotic and, with ties (counts, rounded values), conservative. Rows
+of a published table are not a random sample of anything: read the p
+as a measure of how far the two columns differ, not as a test of a
+process.
+}
+
 \examples{
 set.seed(1)
 ref <- stats::rnorm(200)

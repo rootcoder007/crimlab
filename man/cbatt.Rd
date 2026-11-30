@@ -191,6 +191,37 @@ advises (a caliper of 0.2 standard deviations of the logit).
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{y}: its elements fill
 the arguments by name (the \verb{otis-*-cbatt} presets).
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{n_1}{n1} treated and
+\eqn{n_0}{n0} controls; outcome \eqn{y_i}{y_i}, treatment \eqn{d_i}{d_i}
+(the \eqn{D_i}{D_i} of the shared notation), covariates \eqn{x_i}{x_i},
+propensity \eqn{e_i = e(x_i)}{e_i = e(x_i)}. Estimands: \eqn{\tau =
+E[Y(1) - Y(0)]}{tau = E[Y(1) - Y(0)]} (ATE), \eqn{\tau_{ATT} = E[Y(1) -
+Y(0) \mid D = 1]}{tau_ATT = E[Y(1) - Y(0) | D = 1]} and the same on the
+controls (ATC). \eqn{B}{B} = \code{reps} bootstrap samples.
+}
+
+\section{Algorithm}{
+
+(1) The propensity by the logistic regression of \code{\link[=lgtreg]{lgtreg()}} (iteratively
+reweighted least squares), unless \code{ps} or \code{w} gives it. (2) The
+estimate: closed forms for \code{"ipw"}, \code{"gcomp"} (least squares per arm)
+and \code{"sub"} (cut points the type-7 quantiles of the propensity over the
+target units at \eqn{k / }{k /} \code{nsub}, a unit at a cut point in the
+lower subclass; a subclass with target units but an empty arm makes the
+estimate \code{NaN}); greedy matching for \code{"psm"}; for \code{"ebal"} the dual of
+the entropy problem minimised by Newton's method with step halving (at
+most 60 halvings), from \eqn{\lambda = 0}{l = 0}, until the largest
+gradient element (weighted mean less treated mean) is below
+\eqn{10^{-10}}{1e-10}, at most 200 steps (an error if not reached). (3)
+For the standard error, \eqn{B}{B} resamples of the units with
+replacement at \code{seed} with the propensity refitted and step (2) rerun;
+the standard deviation of the \eqn{B}{B} estimates (divisor \eqn{B -
+1}{B - 1}) and the interval \eqn{\hat\tau \pm z_{1-\alpha/2}
+\mathrm{se}}{tau +- z se}. Cost \eqn{O(B)}{O(B)} fits.
+}
+
 \examples{
 set.seed(1)
 x <- matrix(rnorm(400), 200)

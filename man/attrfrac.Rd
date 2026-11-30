@@ -55,6 +55,38 @@ Refusals: an \code{rr} or limit that is not a single finite positive
 number (logical values included), a prevalence outside \eqn{[0, 1]},
 only one of the two limits, or limits that do not enclose \code{rr}.
 }
+\section{Setting and notation}{
+
+A population in which a share \eqn{p}{p} (\code{expoprev}) is exposed, the
+risk of the outcome among the exposed being \eqn{RR}{RR} (\code{rr}) times
+that among the unexposed, \eqn{\pi_0}{pi0}. The total risk is
+\eqn{\pi_0 \{1 + p (RR - 1)\}}{pi0 (1 + p (RR - 1))}, and the
+attributable fraction is the share of it that removing the exposure
+removes, \eqn{\{\pi_0 (1 + p (RR - 1)) - \pi_0\} / \{\pi_0 (1 + p (RR -
+1))\}}{(pi0 (1 + p (RR - 1)) - pi0) / (pi0 (1 + p (RR - 1)))}, which is
+Levin's formula. With limits \eqn{RR_{lo} \le RR \le RR_{up}}{RR_lo <=
+RR <= RR_up}, the interval is \eqn{[PAF(RR_{lo}), PAF(RR_{up})]}{[PAF(RR_lo),
+PAF(RR_up)]} at the same \eqn{p}{p}: monotone in \eqn{RR}{RR} for
+\eqn{p > 0}{p > 0}; the uncertainty of \eqn{p}{p} is not carried.
+}
+
+\section{Algorithm}{
+
+The formula, evaluated once for the estimate and once for each limit.
+With \eqn{p = 0}{p = 0} the fraction and its limits are 0.
+}
+
+\section{Assumptions}{
+
+\eqn{RR}{RR} is the causal relative risk of the exposure in this
+population, adjusted for confounders, and \eqn{p}{p} is the prevalence
+in the population (not among the cases: with the prevalence among cases
+Miettinen's form \eqn{p_c (RR - 1) / RR}{p_c (RR - 1) / RR} applies, and
+Levin's formula with an adjusted \eqn{RR}{RR} is biased when there is
+confounding). The exposure is binary; for a graded exposure use the
+relative risk at each level and sum.
+}
+
 \examples{
 attrfrac(1.5, 0.4)
 attrfrac(2, 1) # everyone exposed: 1 - 1/RR

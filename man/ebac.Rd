@@ -95,6 +95,43 @@ from 0; \code{grams} not one positive number; a \code{sex} other than \code{"mal
 or \code{"female"}; arguments of different lengths (a length of 1 is
 repeated).
 }
+\section{Setting and notation}{
+
+For person \eqn{i}{i}: \eqn{d_i}{d_i} standard drinks (\code{drinks}) of
+\eqn{g}{g} grams of ethanol each (\code{grams}), body weight \eqn{W_i}{W_i}
+in kilograms (\code{weight}, converted from pounds when \code{unit = "lb"}),
+height \eqn{H_i}{H_i} in centimetres (\code{height}), the Widmark factor
+\eqn{r_i}{r_i} (the share of the body weight in which the ethanol is
+spread), the elimination rate \eqn{\beta}{beta} in grams per 100 mL an
+hour (\code{beta}, one value for everyone) and \eqn{t_i}{t_i} the hours since
+drinking began (\code{hours}). The result is
+\deqn{\widehat{BAC}_i = \max\left(0, \frac{g \, d_i}{10 \, r_i \, W_i} -
+\beta t_i\right)}{BAC_i = max(0, g d_i / (10 r_i W_i) - beta t_i)}
+in grams per 100 mL (g/dL); \eqn{r_i}{r_i} is \code{r} when given, else, with
+\code{height}, the Seidl factor above, else 0.73 (men) or 0.66 (women).
+}
+
+\section{Algorithm}{
+
+A closed form, vectorised over people: the weight is converted to
+kilograms, \eqn{r_i}{r_i} chosen as above (a Seidl factor at or below 0
+refused), arguments of length 1 repeated, the formula evaluated and
+negative values set to 0. No iteration; a missing input gives \code{NA}.
+}
+
+\section{Assumptions}{
+
+Widmark's model takes the drinks as absorbed at once at the start, the
+ethanol as spread evenly in a fixed share \eqn{r}{r} of the body, and
+elimination as linear (zero order) at a constant \eqn{\beta}{beta}. It
+ignores the absorption phase (the concentration rises for about an hour
+after drinking; the formula overstates it then), food, and elimination
+that slows at low concentrations; individual \eqn{r}{r} and
+\eqn{\beta}{beta} vary enough that the value is an estimate for a
+typical person, not for the person. No standard error or interval is
+given.
+}
+
 \examples{
 # four drinks in two hours, 180 lb
 ebac(4, 180, 2, unit = "lb")

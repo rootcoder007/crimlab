@@ -44,9 +44,31 @@ percent change of a value \eqn{v} is \eqn{100 (v_t / v_{t-1} -
 \details{
 The two rates can disagree in direction: placements per person-year
 move too, and the placement denominator absorbs their growth.
+}
+\section{Setting and notation}{
+
+Fiscal years \eqn{t}{t}, changes \eqn{n_t}{n_t}, placements and
+person-years \eqn{E_t}{E_t}, \eqn{\alpha}{alpha} as above; the share of
+a year is \eqn{n_t / \sum_s n_s}{n_t / sum_s n_s}.
+}
+
+\section{Algorithm}{
+
+Sums by year, the rates, the gamma quantiles (\code{qgamma()}) for the
+limits, and the percent changes from the year before in the table's
+order. Closed forms.
+}
+
+\section{Assumptions}{
+
+The interval treats the year's changes as a Poisson count with the
+denominator fixed; changes cluster in people (one person moved many
+times), which makes the counts overdispersed and the intervals too
+narrow.
 
 \code{proof("cxyoy")} names the machine-checked theorems behind this measure.
 }
+
 \examples{
 p <- data.frame(year = rep(2024:2026, c(50, 60, 70)), vm = rpois(180, 0.2),
                 np = rpois(180, 20) + 1)

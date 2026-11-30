@@ -67,7 +67,12 @@ and then its \code{to}, and the colliders listed by \code{c} in that order and,
 within it, by the pair of causes in that order. The compiled kernel
 refuses a graph with a cycle (Kahn's algorithm), a self-loop
 included.
+}
+\section{Setting and notation}{
 
+A directed graph \eqn{G = (V, E)}{G = (V, E)} on the nodes
+\eqn{V}{V} of the edges, assumed acyclic; \eqn{\mathrm{pa}(v)}{pa(v)} and
+\eqn{\mathrm{de}(v)}{de(v)} the parents and descendants of \eqn{v}{v}.
 In symbols, \eqn{(a, c, b)} with \eqn{a \ne b}{a != b} is a collider when
 \eqn{a \to c}{a -> c} and \eqn{b \to c}{b -> c} are edges; it is
 shielded when \eqn{a \to b}{a -> b} or \eqn{b \to a}{b -> a} is an
@@ -84,6 +89,16 @@ nodes; \code{adj} not nodes other than \code{x} and \code{y}; neither \code{adj}
 not a whole number from 0 to 10; more than 10000 back-door paths, or
 more than 100000 candidate sets.
 }
+
+\section{Algorithm}{
+
+The edges are de-duplicated, the nodes numbered, acyclicity checked
+by Kahn's algorithm (\eqn{O(|V| + |E|)}{O(|V| + |E|)}), and for every
+node its parents' pairs listed, \eqn{O(\sum_c |\mathrm{pa}(c)|^2)}{O(sum
+  over c of |pa(c)|^2)}, each checked for an edge between the two. The
+back-door part is set out below.
+}
+
 \section{The back-door criterion}{
 
 With \code{x} and \code{y}, the function asks whether adjusting for the set

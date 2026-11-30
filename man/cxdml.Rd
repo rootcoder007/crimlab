@@ -67,9 +67,37 @@ are differences in expected changes per person-year (additive), not
 ratios as in \code{\link[=cxvol]{cxvol()}}. They rest on the covariates holding every
 common cause of alerts and changes, which records of this kind do not
 guarantee.
+}
+\section{Setting and notation}{
+
+Person-years with outcome \eqn{Y}{Y} (\code{vm}), treatment \eqn{D}{D}
+(\code{cx}) and covariates \eqn{X}{X} (gender, age group, cluster and the
+year); estimands \eqn{\theta_{ATE} = E[Y(1) - Y(0)]}{theta_ATE = E[Y(1) -
+Y(0)]} and \eqn{\theta_{ATTE} = E[Y(1) - Y(0) \mid D = 1]}{theta_ATTE =
+E[Y(1) - Y(0) | D = 1]}; \eqn{\hat g_d}{g_d} and \eqn{\hat m}{m} the
+cross-fitted nuisances.
+}
+
+\section{Algorithm}{
+
+\code{\link[=dmlx]{dmlx()}} with the interactive model: \code{nfold} folds drawn at \code{seed}, the
+learners fitted on each fold's complement and predicted on the fold,
+propensities clipped to \eqn{[trim, 1 - trim]}{[trim, 1 - trim]}, then
+the two scores' means (the ATTE as the ratio of the summed score of the
+treated to the treated share) and their standard errors from the
+scores' variance.
+}
+
+\section{Assumptions}{
+
+Unconfoundedness given \eqn{X}{X}, overlap (the trimming hides its
+failure rather than curing it), independent person-years (a person
+over several years is not independent: the standard errors are then
+too small), and learners whose errors shrink fast enough.
 
 \code{proof("cxdml")} names the machine-checked theorems behind this measure.
 }
+
 \examples{
 set.seed(5)
 n <- 400

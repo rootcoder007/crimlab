@@ -68,6 +68,15 @@ unrelated pairs at most \eqn{N/t} are expected at or above \eqn{t}.
 pairs screened, an upper bound on the unrelated ones).
 }
 
+\section{Algorithm}{
+
+For every pair of a remains profile and a reference: the markers typed
+in both, the marker index above from \code{freq} (an allele absent from
+\code{freq} is refused), their product, and \code{nfp} \eqn{= N / KI}{= N / KI};
+the pairs sorted by index, largest first (ties by \code{rem}, then \code{ref}).
+\eqn{O(n_{rem}\, n_{ref}\, L)}{O(n_rem n_ref L)} for \eqn{L}{L} markers.
+}
+
 \section{Assumptions and limits}{
 
 Unrelated founders, Hardy-Weinberg and independent markers, no mutation

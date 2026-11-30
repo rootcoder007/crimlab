@@ -346,6 +346,39 @@ describe their instruments both as "their second and third lags"
 The plot draws the coefficients other than the constant and
 the time dummies, with their intervals, and returns what it drew.
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, N}{i = 1, ..., N} (the clusters), periods
+\eqn{t}{t}; the coefficients \eqn{\beta = (a_1, \dots, a_L, b, d)}{beta =
+(a, b, d)}; for unit \eqn{i}{i} the stacked transformed (and, for the
+system, level) equations \eqn{y_i = X_i \beta + e_i}{y_i = X_i beta +
+e_i} with instruments \eqn{Z_i}{Z_i}; \eqn{H}{H} the one-step weight
+block; \eqn{\hat e_i}{e_i} the residuals. Asymptotics are in
+\eqn{N}{N} with \eqn{T}{T} fixed.
+}
+
+\section{Algorithm}{
+
+The instrument matrix and the transformed data are built unit by unit;
+the one-step estimate \eqn{(X'Z W_1 Z'X)^{-1} X'Z W_1 Z'y}{(X'Z W1 Z'X)^-1
+X'Z W1 Z'y}, \eqn{W_1 = (\sum_i Z_i' H Z_i)^{-1}}{W1 = (sum Z_i' H
+Z_i)^-1}, then (with \code{steps = 2}) the same with \eqn{W_2 = (\sum_i Z_i'
+\hat e_i \hat e_i' Z_i)^{-1}}{W2 = (sum Z_i' e_i e_i' Z_i)^-1} at the
+one-step residuals; generalised inverses where the weight is singular,
+as xtabond2. Closed forms: no iteration beyond the two steps.
+}
+
+\section{Assumptions}{
+
+\eqn{v_{it}}{v_it} serially uncorrelated (the AR(2) test checks it in
+differences), the instruments' lags predetermined or exogenous as
+declared, and for the system estimator the extra condition that the
+first differences of the instrumented variables are uncorrelated with
+\eqn{u_i}{u_i} (mean stationarity). Many instruments overfit the
+endogenous variables and weaken the Hansen test (Roodman 2009):
+\code{collapse} and \code{lagmax} limit them.
+}
+
 \examples{
 # 60 provinces over 8 years: a logged rate with persistence 0.5 and one
 # endogenous driver, simulated

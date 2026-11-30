@@ -78,6 +78,36 @@ why (the levels may differ in more than the moderator).
 p-value of the test of equal effects in the axis title, and returns
 the rows drawn.
 }
+\section{Setting and notation}{
+
+Levels \eqn{l = 1, \dots, K}{l = 1, ..., K} of the moderator \code{mod}
+(sorted), \eqn{b_l}{b_l} the effect of the exposure in level
+\eqn{l}{l}, \eqn{b = (b_1, \dots, b_K)}{b = (b_1, ..., b_K)}, \eqn{V}{V}
+its covariance, \eqn{R}{R} the \eqn{K - 1}{K - 1} by \eqn{K}{K}
+difference matrix above.
+}
+
+\section{Algorithm}{
+
+\code{"inter"}: the exposure (and with an instrumental-variable estimator
+each instrument) is replaced by its products with the level
+indicators, and \code{est} fitted once; \eqn{b}{b} and \eqn{V}{V} are the
+rows of those products and their block of the fit's covariance.
+\code{"split"}: \code{est} is fitted on each level's rows, and \eqn{V}{V} is
+diagonal. Then \eqn{W}{W} by a solve of \eqn{R V R^\top}{R V t(R)}
+(rank checked) and \eqn{p = P(\chi^2_{K-1} \ge W)}{p = P(chi2_(K-1) >=
+W)}.
+}
+
+\section{Assumptions}{
+
+The test is asymptotic (chi-squared) and valid when \eqn{V}{V} is a
+consistent covariance of \eqn{b}{b}: with \code{"split"} that requires the
+levels' estimates to be independent (no cluster in two levels); with
+\code{"inter"} the shared coefficients and effects are assumed the same in
+every level.
+}
+
 \examples{
 # simulated: pollution matters in poor areas only
 set.seed(8)

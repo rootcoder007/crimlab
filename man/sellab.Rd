@@ -40,7 +40,8 @@ naive score on the rule's observed releases alone always lies inside the
 interval, but reports one point of it as if it were known. See
 \code{proof("sellab")}.
 }
-\details{
+\section{Setting and notation}{
+
 With weights \eqn{w_i}, \eqn{R} the rule's releases, \eqn{J} the
 judge's, \eqn{W_R = \sum_{i \in R} w_i}{W_R = sum over R of w_i} and
 \eqn{F = \sum_{i \in R \cap J} w_i y_i}{F = sum over R and J of w_i
@@ -71,6 +72,22 @@ problem: error rates measured only on those who received the favourable
 decision suffer from selection bias, and the way around it, an experiment, is
 row 9 of their Table 7.1.
 }
+
+\section{Algorithm}{
+
+Weighted sums over \eqn{R \cap J}{R and J} and \eqn{R \setminus J}{R
+not J}; closed forms. \code{naive} is \eqn{F / \sum_{i \in R \cap J}
+w_i}{F / sum over R and J of w_i}.
+}
+
+\section{Assumptions}{
+
+None about the detained beyond their outcome being 0 or 1: the bounds
+are sharp under that alone. Narrower bounds need assumptions (that the
+judge's detained resemble released defendants with the same
+observables, or a bound on their failure rate), which are not made.
+}
+
 \examples{
 set.seed(4)
 risk <- runif(500)

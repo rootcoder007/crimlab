@@ -129,6 +129,32 @@ accuracy over time and revising it when changes in the law, or drift in what
 lies behind the predictors, lower that accuracy enough to matter: a drift
 flag is a reason to check accuracy, not a measure of it.
 }
+\section{Setting and notation}{
+
+Shared columns \eqn{c = 1, \dots, C}{c = 1, ..., C}; for each, the test
+of its type, its p-value \eqn{p_c}{p_c} and (numeric columns)
+\eqn{PSI_c}{PSI_c}; splits \eqn{b = 1, \dots, B}{b = 1, ..., B} of
+\code{data}; the symbols above.
+}
+
+\section{Algorithm}{
+
+\code{drfttab()}: for each shared column, the type, the values used, the test
+(\code{\link[=drftks]{drftks()}} and \code{\link[=drftpsi]{drftpsi()}}, or \code{\link[=drfthomog]{drfthomog()}}) and the flag rule. No
+adjustment for the \eqn{C}{C} tests is made (\code{alphafam} is offered for
+a Bonferroni reading). \code{drftcal()}: \eqn{B}{B} random half-splits drawn
+at \code{seed}, \code{drfttab()} on each, and the shares above.
+}
+
+\section{Assumptions}{
+
+The two releases are compared as two samples of independent rows; rows
+that are the same units in both (a revised table) are not independent,
+which makes the tests conservative for revisions and liberal for
+clustered data. The calibration by half-splits measures the screen's
+behaviour at half the table's size.
+}
+
 \examples{
 set.seed(1)
 ref <- data.frame(age = rnorm(300, 35, 9),

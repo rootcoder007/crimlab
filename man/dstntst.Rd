@@ -76,6 +76,28 @@ not compared, with a warning. With two or three groups the test has little
 power and \eqn{I^2} is imprecise; a large \eqn{p} is not evidence that the
 groups are the same.
 }
+\section{Setting and notation}{
+
+Groups \eqn{g = 1, \dots, G}{g = 1, ..., G} (the rows kept), estimates
+\eqn{y_g}{y_g} with published limits \eqn{lo_g, hi_g}{lo_g, hi_g};
+\eqn{H_0}{H0}: one common value for every group.
+}
+
+\section{Algorithm}{
+
+The rows kept by the rules above, \eqn{s_g}{s_g} and \eqn{w_g}{w_g}, then
+\eqn{\bar y_w}{ybar_w}, \eqn{Q}{Q}, \eqn{p = P(\chi^2_{G-1} \ge
+Q)}{p = P(chi2_(G-1) >= Q)} and \eqn{I^2}{I2}. Closed forms.
+}
+
+\section{Assumptions}{
+
+Independent groups (no overlap of people), estimates approximately
+normal with the standard error implied by a symmetric interval, and
+standard errors taken as known; the test is asymptotic and weak with
+few groups.
+}
+
 \examples{
 # your own table: made-up numbers, with the pooled row named
 own <- data.frame(

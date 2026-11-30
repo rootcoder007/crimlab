@@ -179,6 +179,49 @@ scale and the first-stage F statistics beside the 5\% critical value
 of the effective F; it returns a list of what it drew (\code{coef},
 \code{first}).
 }
+\section{Setting and notation}{
+
+As in \code{\link[=ppmlfe]{ppmlfe()}} and \code{\link[=ivfe]{ivfe()}}: rows \eqn{(i, t)}{(i, t)}, count
+\eqn{y_{it}}{y_it}, endogenous column \eqn{e_{it}}{e_it} (one or more),
+instruments \eqn{z_{it}}{z_it}, controls \eqn{w_{it}}{w_it}, offset
+\eqn{\log o_{it}}{log o_it}; \eqn{\hat v_{it} = e_{it} - \hat
+e_{it}}{v_hat_it = e_it - e_hat_it} the first-stage residual (with the
+effects), \eqn{\hat\beta}{beta_hat} the coefficient of \eqn{e}{e},
+\eqn{\hat\rho}{rho_hat} that of \eqn{\hat v}{v_hat}. Clusters \eqn{c = 1,
+\dots, G}{c = 1, ..., G} (\code{clus}); bootstrap draws \eqn{b = 1, \dots,
+B}{b = 1, ..., B} with weights \eqn{m_{bc}}{m_bc}, the times cluster
+\eqn{c}{c} was drawn; \eqn{\mathrm{se}_{boot}}{se_boot} the standard
+deviation (divisor \eqn{B' - 1}{B' - 1}) of the \eqn{B'}{B'} draws that
+could be fitted.
+}
+
+\section{Algorithm}{
+
+(1) The first stages by least squares with the absorbed effects, as in
+\code{\link[=ivfe]{ivfe()}}. (2) The second stage by the iteratively reweighted least
+squares of \code{\link[=ppmlfe]{ppmlfe()}} (the same start, demeaning, separation rule and
+convergence test, at most \code{maxit} steps), with \eqn{\hat v}{v_hat}
+(\code{"cf"}) or \eqn{\hat e}{e_hat} (\code{"plug"}) as a column; for \code{family = "nb"} the negative binomial fit with the effects as indicator columns.
+(3) For \code{se = "boot"}, the cluster draws are made in R, \code{nboot} times
+\code{sample.int(G, G, replace = TRUE)}, and steps (1) and (2) rerun with
+each row weighted by \eqn{m_{bc}}{m_bc}; a draw that fails is left out.
+Cost \eqn{B + 1}{B + 1} fits of both stages.
+}
+
+\section{Assumptions}{
+
+The control function needs \eqn{e_{it} = z_{it}^\top \pi + w_{it}^\top
+\delta + \alpha_i + \gamma_t + v_{it}}{e_it = t(z_it) pi + t(w_it)
+delta + alpha_i + gamma_t + v_it} with \eqn{v}{v} independent of the
+instruments and controls, and the unmeasured cause of the count to
+enter its mean only as \eqn{\exp(\rho v_{it})}{exp(rho v_it)} times a
+term independent of the instruments (Wooldridge 2014): then
+\eqn{\hat\beta}{beta_hat} is consistent. The instruments must be
+excluded from the count's mean. The bootstrap treats clusters as
+independent; with fewer than about 30 clusters its standard error is
+itself unstable. The plug-in is inconsistent under a log link, as above.
+}
+
 \examples{
 # simulated counts; the shock u raises pollution and crime together
 set.seed(3)

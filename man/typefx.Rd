@@ -76,6 +76,30 @@ the outcomes with \code{padj} below \eqn{\alpha}{alpha}.
 the adjusted p-value beside the outcome's name, and returns the rows
 drawn.
 }
+\section{Setting and notation}{
+
+Outcomes \eqn{o = 1, \dots, m}{o = 1, ..., m} (\code{ys}), \eqn{\hat
+b_o}{b_o} the coefficient of \code{term} in the fit of outcome \eqn{o}{o},
+\eqn{p_o}{p_o} its p-value from that fit, \eqn{\tilde p_o}{p~_o} the
+adjusted value (\code{padj}).
+}
+
+\section{Algorithm}{
+
+One fit of \code{est} per outcome with the same arguments, the rows of
+\code{term} collected, and \code{stats::p.adjust(p, adj)} applied to the
+\eqn{m}{m} p-values; an error in any fit stops the call.
+}
+
+\section{Assumptions}{
+
+Holm and Bonferroni control the family-wise error rate whatever the
+dependence between the outcomes' tests; Benjamini-Hochberg controls the
+false discovery rate under independence or positive dependence of the
+tests. The fits are separate: no joint covariance of the estimates
+across outcomes is formed.
+}
+
 \examples{
 set.seed(12)
 d <- expand.grid(day = 1:60, area = 1:12)

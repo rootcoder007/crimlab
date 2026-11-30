@@ -61,6 +61,28 @@ why, and they change with the size and the boundaries of the units. That \code{D
 lies between 0 and 1 is
 proved in Lean: see \code{proof("dissix")}.
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n} (rows of \code{x}), groups
+\eqn{k}{k} (columns), \eqn{x_{ik}}{x_ik}, \eqn{X_k}{X_k}, \eqn{t_i}{t_i},
+\eqn{T}{T}, \eqn{p_i}{p_i}, \eqn{P}{P} and \eqn{w_{ij}}{w_ij} as above.
+}
+
+\section{Algorithm}{
+
+Closed forms over the units with a positive total: \eqn{O(n K^2)}{O(n
+K^2)} for the pairwise indices, \eqn{O(n^2)}{O(n^2)} for the Gini index
+and for Morrill's adjustment.
+}
+
+\section{Assumptions}{
+
+The indices are descriptive; computed from samples (not full counts)
+they are biased upwards, most in small units, and no correction or
+standard error is given. They depend on the unit boundaries (the
+modifiable areal unit problem).
+}
+
 \examples{
 x <- cbind(a = c(90, 80, 10, 5, 50), b = c(10, 20, 85, 95, 50))
 dissix(x)

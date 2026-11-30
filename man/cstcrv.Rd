@@ -92,7 +92,7 @@ function cannot check this). The function does not fit the rule, the
 effects or the costs, and does not choose the budget. With one cost
 for every row the cost curve is the Qini curve of \code{\link[=ratetc]{ratetc()}}.
 }
-\section{Setting and estimand}{
+\section{Setting and notation}{
 
 Row \eqn{i} has covariates \eqn{X_i}, potential outcomes \eqn{Y_i(0),
 Y_i(1)} (SUTVA), a cost of treatment \eqn{C_i \ge 0}{C_i >= 0} and a
@@ -154,6 +154,24 @@ area, \code{z} and the two-sided normal \code{p} of \eqn{H_0: A = 0}{H0: A =
 0}. The bands are pointwise, for the gain at a fixed share. Validity
 needs unconfoundedness, overlap, cross-fitted nuisances and a
 priority fitted on other rows.
+}
+
+\section{Algorithm}{
+
+(1) The scores (or \code{score}) and costs; (2) the rows ordered by
+decreasing priority with ties averaged; (3) the cumulative sums, the
+curves at \code{q} by interpolation and the trapezoid area; (4) the same on
+\code{nboot} half-samples drawn at \code{seed}. \eqn{O(n \log n)}{O(n log n)} per
+replicate.
+}
+
+\section{Assumptions}{
+
+Unconfoundedness, overlap, independent rows, nuisances cross-fitted and
+a priority fitted on other rows; costs known (or estimated without
+bias) for every row. The half-sample standard error is for a sample of
+size \eqn{n}{n} by the scaling of the half-sample bootstrap; it ignores
+the error of the fitted priority.
 }
 
 \section{Edge cases}{

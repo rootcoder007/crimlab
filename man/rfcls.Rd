@@ -20,7 +20,9 @@ rfcls(
   imp = FALSE,
   keep = FALSE,
   newx = NULL,
-  seed = 1
+  seed = 1,
+  prox = FALSE,
+  gini = FALSE
 )
 
 \method{predict}{rfcls}(object, newx, type = c("class", "vote", "clogit"), ...)
@@ -74,6 +76,10 @@ columns of \code{x} (a data frame when some are categories).}
 4294967295. The same seed and data give the same forest on every
 platform.}
 
+\item{prox}{\code{TRUE} for the proximities of the rows of \code{x}.}
+
+\item{gini}{\code{TRUE} for the Gini importance of each column.}
+
 \item{object}{An \code{rfcls} object.}
 
 \item{type}{For \code{predict()}: \code{"class"}, the class of most votes (a
@@ -100,7 +106,10 @@ and \code{pvote}, with \code{newx} its forecasts (a factor) and vote shares;
 \code{lev}, the classes; \code{nbag}, \code{ntree}, \code{mtry} as used; \code{xi}, the names
 and levels of the columns; and \code{mdl}, with \code{keep = TRUE} the forest
 in the portable form of \code{\link[=rfprd]{rfprd()}} (which also forecasts from it
-outside R; \code{\link[=frmdl]{frmdl()}} writes it as JSON).
+outside R; \code{\link[=frmdl]{frmdl()}} writes it as JSON); with \code{prox = TRUE},
+\code{prox}, the \eqn{n \times n}{n x n} proximities; with \code{gini = TRUE},
+\code{gini}, the Gini importance of each column (named); with either,
+\code{inb}, the bag counts (rows by trees).
 \code{predict()} returns the forecasts of a kept forest at \code{newx};
 \code{print()} shows the out-of-bag table and \code{plot()} the histogram of
 the margins, both returning the object invisibly.
@@ -233,10 +242,37 @@ column given the others; correlated columns share their importance,
 and it is not a causal effect.
 }
 
+\section{Proximities and Gini importance}{
+
+With \eqn{\ell_b(i)}{l_b(i)} the leaf of tree \eqn{b} that row \eqn{i}
+of \code{x} reaches and \eqn{c_{bi}}{c_bi} the times row \eqn{i} is in tree
+\eqn{b}'s bag, the proximity of rows \eqn{i \ne j}{i != j} is
+\deqn{P_{ij} = \frac{\sum_b 1\{c_{bi} = c_{bj} = 0\}\, 1\{\ell_b(i) =
+\ell_b(j)\}}{\sum_b 1\{c_{bi} = c_{bj} = 0\}}}{P_ij = sum_b 1(c_bi =
+c_bj = 0) 1(l_b(i) = l_b(j)) / sum_b 1(c_bi = c_bj = 0)}
+over the trees that left both rows out of their bag (Breiman 2001;
+Berk 2016, sec. 5.8; \code{randomForest}'s \code{oob.prox}), 0 for a pair never
+out together, and \eqn{P_{ii} = 1}{P_ii = 1}. Gini importance: for a
+split node \eqn{t} with children \eqn{t_L, t_R}{tL, tR}, \eqn{W_t} the
+number of bag draws that reach it (each row counted \eqn{c_{bi}}{c_bi}
+times, as the tree was grown on them) and \eqn{G_t = 1 - \sum_c
+p_{tc}^2}{G_t = 1 - sum_c p_tc^2} the Gini index of their class shares,
+\deqn{I_j = \frac{1}{B\,W} \sum_b \sum_{t \text{ splits on } j}
+(W_t G_t - W_{t_L} G_{t_L} - W_{t_R} G_{t_R})}{I_j = (1 / (B W)) sum_b
+sum_(t splits on j) (W_t G_t - W_tL G_tL - W_tR G_tR)}
+with \eqn{W} the draws of the first tree's bag. The bag counts are
+returned as \code{inb} (rows by trees). \code{randomForest}'s \code{MeanDecreaseGini}
+is not scaled by \eqn{W}; the ranking of columns is usually the same. Gini
+importance favours columns with
+many distinct values (Strobl et al. 2007); the permutation importance
+(\code{imp = TRUE}) does not. Proximities take \eqn{O(n^2 B)}{O(n^2 B)}
+time and \eqn{n^2} numbers of memory.
+}
+
 \section{What is not done}{
 
-Missing values are refused. No regression forest (see \code{\link[=rfor]{rfor()}}), no
-proximities, no Gini importance, no class weights inside the Gini
+Missing values are refused (see \code{\link[=rfimp]{rfimp()}}). No regression forest (see
+\code{\link[=rfor]{rfor()}}), no class weights inside the Gini
 index: costs enter through \code{nbag}, or through \code{w}. The result depends
 on the order of the rows (the draws go by position) unless every row
 is in every bag. One thread; the work is of order \code{ntree} times
@@ -274,6 +310,15 @@ Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J. (1984).
 
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal
 Justice Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
+
+Strobl, C., Boulesteix, A.-L., Zeileis, A. and Hothorn, T. (2007).
+Bias in random forest variable importance measures: illustrations,
+sources and a solution. \emph{BMC Bioinformatics}, 8, 25.
+\doi{10.1186/1471-2105-8-25}
+
+Berk, R. A. (2016). \emph{Statistical Learning from a Regression
+Perspective}, 2nd ed. Springer, Cham, sec. 5.8.
+\doi{10.1007/978-3-319-44048-4}
 
 Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random
 sampling with a reservoir. \emph{Information Processing Letters}, 97(5),

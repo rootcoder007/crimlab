@@ -42,6 +42,25 @@ With population \eqn{P_g}, contacts \eqn{C_g} and uses of force
 Which benchmark (residents, contacts) is right is a question the
 arithmetic does not settle.
 }
+\section{Setting and notation}{
+
+Groups \eqn{g}{g}, reference \eqn{r}{r}, \eqn{P_g, C_g, F_g}{P_g, C_g,
+F_g} as above.
+}
+
+\section{Algorithm}{
+
+Three ratios per group, each against the reference; the product
+identity holds exactly. Closed forms.
+}
+
+\section{Assumptions}{
+
+The contact benchmark is itself the outcome of policing: a disparity
+in contacts may be the disparity of interest, so the force-per-contact
+ratio can understate it.
+}
+
 \examples{
 dspbm(pop = c(a = 9000, b = 1000), contact = c(a = 900, b = 300),
       force = c(a = 9, b = 6))

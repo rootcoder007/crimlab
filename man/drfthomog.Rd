@@ -48,6 +48,30 @@ carries the uncertainty of both samples, the right test for two
 releases of a table. Categories present in only one sample are given
 zero counts in the other.
 }
+\section{Setting and notation}{
+
+Categories \eqn{j = 1, \dots, k}{j = 1, ..., k}, counts \eqn{x_j, y_j}{x_j,
+y_j}, totals \eqn{n_x, n_y}{nx, ny}; \eqn{H_0}{H0}: both samples are
+multinomial with the same probabilities.
+}
+
+\section{Algorithm}{
+
+The 2-by-\eqn{k}{k} table, the expected counts from the pooled shares,
+\eqn{X^2}{X2}; then the branch: the upper chi-square tail, or
+\code{chisq.test(simulate.p.value = TRUE, B = 10000)} with \code{set.seed(seed)}
+(the stream restored), whose p-value is \eqn{(1 + \#\{X^{2*} \ge
+X^2\}) / (B + 1)}{(1 + #{X2* >= X2}) / (B + 1)} over tables drawn with
+both margins fixed.
+}
+
+\section{Assumptions}{
+
+Independent observations in each sample and between them; the Monte
+Carlo branch conditions on the margins and is exact up to its Monte
+Carlo error.
+}
+
 \examples{
 set.seed(1)
 a <- sample(c("x", "y", "z"), 300, TRUE)

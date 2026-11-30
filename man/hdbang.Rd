@@ -13,7 +13,8 @@ hdbang(
   ang = 135,
   ntrip = 0,
   iter = 1,
-  lonlat = FALSE
+  lonlat = FALSE,
+  grid = NULL
 )
 }
 \arguments{
@@ -47,10 +48,22 @@ coordinates in one length unit; \code{TRUE} when they are longitude and
 latitude in degrees, which are then projected to metres by \code{\link[=eqproj]{eqproj()}}
 about their own centre, and centres are returned in degrees. It is
 never guessed.}
+
+\item{grid}{\code{NULL}, or the interpolated head-bang of CrimeStat IV
+(Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
+\code{\link[=kdsurf]{kdsurf()}} (\code{h}, \code{win}, \code{nx}, \code{ny}, \code{edge}) for a kernel surface of
+the smoothed values. The surface is
+\eqn{\hat\lambda(u) = \sum_i \tilde v_i \phi_{h_x}(u_x - x_i)
+\phi_{h_y}(u_y - y_i)}{lambda(u) = sum_i vs_i phi_hx(u_x - x_i)
+phi_hy(u_y - y_i)}, \code{\link[=kdsurf]{kdsurf()}} with the smoothed values
+\eqn{\tilde v_i}{vs_i} as weights (which must then be from 0), as
+CrimeStat does with its normal kernel; its other kernels and adaptive
+bandwidths are not offered, and longitude and latitude are refused.}
 }
 \value{
 A numeric vector of smoothed values, one per point, in input
-order.
+order; with \code{grid}, a list: \code{v} (that vector) and \code{surf} (the
+\code{\link[=kdsurf]{kdsurf()}} result).
 }
 \description{
 Smooths values at points or areal units (rates by area centroid, say)
@@ -122,8 +135,16 @@ g <- expand.grid(x = 1:6, y = 1:6)
 v <- rep(1, 36)
 v[15] <- 50
 hdbang(g, v = v)[15]
+# interpolated to a grid
+r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
+plot(r$surf)
 }
 \references{
+Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, version 4.02,
+ch. 11. Ned Levine & Associates, Houston, and the National Institute
+of Justice, Washington, DC.
+
 Hansen, K. M. (1991). Head-banging: robust smoothing in the
 plane. \emph{IEEE Transactions on Geoscience and Remote Sensing}, 29(3),
 369-378.

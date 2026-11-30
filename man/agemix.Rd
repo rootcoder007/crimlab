@@ -79,6 +79,54 @@ age, more than 30 types, or a value that is not finite; \code{shares} below
 of finite numbers, or fewer than three rows; \code{nperm} not a whole number
 from 0; \code{seed} not \code{NULL} or a whole number from 0.
 }
+\section{Setting and notation}{
+
+Types \eqn{k = 1, \dots, K}{k = 1, ..., K} (columns of \code{curves}, \eqn{K
+\le 30}{K <= 30}), ages \eqn{a}{a} (rows; \code{ages}, or \eqn{1, 2,
+\dots}{1, 2, ...}), \eqn{f_k(a)}{f_k(a)} the mean outcome of type
+\eqn{k}{k} at age \eqn{a}{a} and \eqn{w_k \ge 0}{w_k >= 0} its share
+(\code{shares}). In the panel, individuals \eqn{i = 1, \dots, n}{i = 1, ...,
+n} with outcomes \eqn{y_{i1}, y_{i2}}{y_i1, y_i2} (the two columns of
+\code{panel}); \eqn{B}{B} = \code{nperm} permutations \eqn{\sigma_b}{sigma_b}.
+The model behind the test: given the type, \eqn{y_{i1}}{y_i1} and
+\eqn{y_{i2}}{y_i2} are independent with means \eqn{f_k(a_1),
+f_k(a_2)}{f_k(a1), f_k(a2)}, so \eqn{\mathrm{Cov}(y_{i1}, y_{i2}) =
+C(a_1, a_2)}{Cov(y_i1, y_i2) = C(a1, a2)}, which is 0 with one type.
+}
+
+\section{Test}{
+
+\eqn{H_0}{H0}: \eqn{y_{i1}}{y_i1} and \eqn{y_{i2}}{y_i2} independent
+(one type). The statistic is the observed covariance \eqn{c_0}{c0}
+above; \eqn{c_b}{c_b} the same with \eqn{y_{\sigma_b(i)2}}{y_sigma_b(i)2}
+in place of \eqn{y_{i2}}{y_i2}, and
+\deqn{p = \frac{1 + \#\{b : |c_b| \ge |c_0| - 10^{-12}\}}{1 +
+B},}{p = (1 + #{b : |c_b| >= |c0| - 1e-12}) / (1 + B),}
+a two-sided Monte Carlo permutation p-value, valid at any \eqn{n}{n}
+under exchangeability (the \eqn{10^{-12}}{1e-12} counts ties of the
+rounding as ties). \code{p} is \code{NA} with \eqn{B = 0}{B = 0}.
+}
+
+\section{Algorithm}{
+
+The shares are checked to sum to 1 within \eqn{10^{-8}}{1e-8}; the sums
+of the aggregate, the covariance and the panel covariance are
+compensated (Kahan) sums; \eqn{C}{C} is formed for \eqn{a \le b}{a <=
+b} and mirrored, \eqn{O(K A^2)}{O(K A^2)} for \eqn{A}{A} ages. Each
+permutation is a Fisher-Yates shuffle of the second column drawn from
+the package's own generator, seeded from \code{seed} (or, with \code{seed = NULL}, from R's stream), \eqn{O(B n)}{O(B n)} in all.
+}
+
+\section{Assumptions}{
+
+The covariance argument needs independence of the ages within a type
+(no state dependence: offending at one age does not raise offending at
+the next within a type). With state dependence a single type gives a
+covariance too, so a small \code{p} does not prove several types. The
+permutation test assumes the individuals are exchangeable under
+\eqn{H_0}{H0}; it is not adjusted for covariates or exposure time.
+}
+
 \examples{
 ages <- 12:30
 al <- dnorm(ages, 17, 2)

@@ -79,6 +79,36 @@ have, any input that is not a single finite non-negative number, and a
 baseline rate outside the band described in \code{\link{mortdisp}}
 unless \code{rare} or \code{hirate} admits it.
 }
+\section{Setting and notation}{
+
+\eqn{\bar z}{zbar} the mean exposure of the exposed (\code{expomean}),
+\eqn{p}{p} the share exposed (\code{expoprev}), \eqn{y_0}{y0} the baseline
+rate (\code{brate}), \eqn{N}{N} the population (\code{pop}), \eqn{RR(\cdot)}{RR(.)}
+the concentration-response function of \code{\link[=crfpm25]{crfpm25()}} or \code{\link[=crfno2]{crfno2()}} with
+the reference \eqn{z_{cf}}{z_cf}, and \eqn{PAF(r, p) = p (r - 1) / \{1 +
+p (r - 1)\}}{PAF(r, p) = p (r - 1) / (1 + p (r - 1))} the fraction of
+\code{\link[=attrfrac]{attrfrac()}}. \code{paf} is \eqn{PAF(RR(\bar z), p)}{PAF(RR(zbar), p)},
+\code{basecases} \eqn{y_0 N}{y0 N}, \code{attrcases} their product.
+}
+
+\section{Algorithm}{
+
+The relative risk at \eqn{\bar z}{zbar}, Levin's formula, two products.
+No interval is computed (the limits of the coefficient are not carried
+into the burden here; \code{\link[=crfpm25]{crfpm25()}} gives the relative risks at them).
+}
+
+\section{Assumptions}{
+
+The relative risk is evaluated at the mean exposure: with exposures
+spread around the mean and a convex (log-linear) curve this understates
+the burden, a concave IER curve overstates it; give areas separately
+(\code{\link[=polbrdarea]{polbrdarea()}}) when exposures differ. The baseline rate \eqn{y_0}{y0}
+is treated as the rate at the current exposure, so \eqn{y_0 N}{y0 N}
+are the cases now and the attributable ones are a share of them. The
+rest is as in \code{\link[=attrfrac]{attrfrac()}} and \code{\link[=crfpm25]{crfpm25()}}.
+}
+
 \examples{
 # ambient NO2 of 25 micrograms per cubic metre over a million people
 b <- polbrdn(25, 1, 0.008, 1e6, poll = "NO2")
