@@ -54,6 +54,16 @@ the observed data can tell by how much. The analysis here assumes a
 difference and shows what it does.
 }
 \details{
+\strong{Setting and notation.} Units \eqn{i = 1, \dots, n}{i = 1,
+..., n} of an arm (or of the one sample), the outcome \eqn{Y_i} and
+\eqn{R_i = 1} when it is observed; the estimand is the arm's mean
+\eqn{\mu = E[Y]}{mu = E[Y]} over all its units, observed or not, and
+with \code{d} the difference \eqn{\mu_1 - \mu_0}{mu_1 - mu_0} of the treated
+and the control arm. The pattern-mixture assumption indexed by the
+fixed, chosen \eqn{\delta}{delta} is
+\deqn{E[Y \mid R = 0] = E[Y \mid R = 1] + \delta.}{E[Y | R = 0] =
+E[Y | R = 1] + delta.}
+
 The delta adjustment of a pattern-mixture model (Rubin 1977; Little
 1993; National Research Council 2010; Cro et al. 2020): the
 missing outcomes of an arm are taken to have the mean of its observed
@@ -74,6 +84,21 @@ difference of the two arms' means, \eqn{\delta}{delta} shifting the treated
 arm, the control arm, or both by the same amount (\code{arm}), and the
 variances add. The interval is normal.
 
+\strong{Algorithm.} Closed form, no iteration. For the difference,
+\eqn{e = \bar y_1 - \bar y_0}{e = ybar_1 - ybar_0},
+\eqn{V = s_1^2 / r_1 + s_0^2 / r_0}{V = s_1^2 / r_1 + s_0^2 / r_0},
+\eqn{C = w_1 (1 - \pi_1) - w_0 (1 - \pi_0)}{C = w_1 (1 - pi_1) -
+w_0 (1 - pi_0)} and
+\eqn{Q = w_1 \pi_1 (1 - \pi_1) / n_1 + w_0 \pi_0 (1 - \pi_0) / n_0}{Q =
+w_1 pi_1 (1 - pi_1) / n_1 + w_0 pi_0 (1 - pi_0) / n_0}, with
+\eqn{(w_1, w_0)}{(w_1, w_0)} = (1, 0), (0, 1) or (1, 1) for \code{arm} =
+\code{"treated"}, \code{"control"}, \code{"both"}; for one mean \eqn{e = \bar y}{e =
+ybar}, \eqn{V = s^2 / r}, \eqn{C = 1 - \pi}{C = 1 - pi},
+\eqn{Q = \pi (1 - \pi) / n}{Q = pi (1 - pi) / n}. Each row is
+\eqn{e + C\delta \pm z \sqrt{V + Q\delta^2}}{e + C delta +/- z sqrt(V +
+Q delta^2)}. The default \code{delta} uses the standard deviation of all
+observed outcomes, both arms pooled.
+
 The tipping points are the shifts nearest 0, below (\code{down}) and above
 (\code{up}), at which an end of the interval reaches \code{null}: where the
 interval starts or stops excluding it. With the estimate
@@ -81,7 +106,12 @@ interval starts or stops excluding it. With the estimate
 delta^2} they are the roots of \eqn{(e - m + C\delta)^2 = z^2 (V +
 Q\delta^2)}{(e - m + C delta)^2 = z^2 (V + Q delta^2)}, \eqn{m} the null and
 \eqn{z} the normal quantile; \code{NA} where there is none (no missing outcomes,
-say).
+say). The quadratic \eqn{A\delta^2 + B\delta + K = 0}{A delta^2 +
+B delta + K = 0}, \eqn{A = C^2 - z^2 Q}{A = C^2 - z^2 Q},
+\eqn{B = 2C(e - m)}{B = 2 C (e - m)}, \eqn{K = (e - m)^2 - z^2 V}{K =
+(e - m)^2 - z^2 V}, is solved directly (as a line when \eqn{A = 0});
+\code{down} is the largest negative root and \code{up} the smallest positive
+one, so a root at exactly 0 is not reported.
 
 With \code{lim}, the known least and greatest outcome (0 and 1 for a
 reoffence), the worst-case bounds of Manski (1990): each arm's mean lies

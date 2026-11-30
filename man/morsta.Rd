@@ -43,6 +43,26 @@ standardised index beyond \eqn{\pm 0.5}{+-0.5} marks clumping (above)
 or an even spread (below) at level \code{crit}. These are the values of
 \code{vegan::dispindmorisita()}.
 }
+\section{Setting and notation}{
+
+Quadrats \eqn{i = 1, \dots, n}{i = 1, ..., n} with counts
+\eqn{x_i}{x_i}, \eqn{S = \sum_i x_i}{S = sum_i x_i}; the symbols above.
+}
+
+\section{Algorithm}{
+
+Closed forms with the two chi-square quantiles (\code{qchisq()}), the
+standardised index by the four cases above, and \eqn{p = P(\chi^2_{n-1}
+\ge \chi^2)}{p = P(chi2_(n-1) >= chi)}.
+}
+
+\section{Assumptions}{
+
+Equal quadrats, counts of individuals (not measurements), and under
+randomness a multinomial allocation of the \eqn{S}{S} points; the
+chi-square reference is asymptotic and poor for small \eqn{S}{S}.
+}
+
 \examples{
 morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
 }

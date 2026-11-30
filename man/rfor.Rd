@@ -18,7 +18,8 @@ rfor(
   imb = 0,
   seed = 1,
   w = NULL,
-  keep = FALSE
+  keep = FALSE,
+  ijv = FALSE
 )
 
 \method{predict}{rfor}(object, newx, ...)
@@ -64,6 +65,9 @@ finite numbers (see the section on case weights).}
 
 \item{keep}{\code{TRUE} to keep the trees in the result (\code{mdl}, class
 \code{rfor}) for \code{predict()}.}
+
+\item{ijv}{\code{TRUE} to add \code{var} and \code{se}, the infinitesimal-jackknife
+variance of each prediction at \code{newx} and its square root (needs \code{w = NULL}; see its section).}
 
 \item{object}{An \code{rfor} result fitted with \code{keep = TRUE}.}
 
@@ -177,6 +181,31 @@ for new rows, and the training data are not kept.
 \code{\link[=frmdl]{frmdl()}} writes it as JSON and reads it back.
 }
 
+\section{Variance of a prediction (ijv = TRUE)}{
+
+The infinitesimal jackknife of Wager, Hastie and Efron (2014), as Berk
+(2016, sec. 5.12) presents inference for forests. With \eqn{N_{bi}} the
+times row \eqn{i} is in the bag of tree \eqn{b} (replayed from the
+forest's own draws), \eqn{t_b(x)} the tree's prediction and \eqn{B} =
+\code{ntree},
+\deqn{C_i(x) = \frac{1}{B} \sum_b (N_{bi} - \bar N_i)(t_b(x) - \bar
+  t(x)).}{C_i(x) = (1/B) sum_b (N_bi - mean_b N_bi)(t_b(x) - mean_b
+  t_b(x)).}
+With bags drawn with replacement, \code{var} is the bias-corrected
+\eqn{\hat V_{IJ-U} = \sum_i C_i^2 - \frac{n}{B^2} \sum_b (t_b(x) -
+\bar t(x))^2}{V_IJ-U = sum_i C_i^2 - (n / B^2) sum_b (t_b(x) -
+tbar(x))^2} (their eq. 7; derived for bags of \eqn{n} rows, \code{frac = 1}); without replacement (subsamples of \eqn{s} rows) it is
+\eqn{\frac{n-1}{n} (\frac{n}{n-s})^2 \sum_i C_i^2}{(n-1)/n (n/(n-s))^2
+sum_i C_i^2} (Wager and Athey 2018, eq. 8). \code{se} is the square root of
+\code{var} cut at 0 (the corrected estimate can be negative when \code{ntree} is
+small: Wager, Hastie and Efron advise \eqn{B} of the order of
+\eqn{n}). It estimates the variance of the forest's prediction over
+samples, not its bias, so an interval \eqn{\hat f(x) \pm z\, se}{f(x)
++/- z se} covers the forest's expectation, not \eqn{E[Y \mid X =
+x]}{E[Y | X = x]}, unless the trees are honest and the subsamples
+small (Wager and Athey 2018). Time \eqn{O(n B n_x)}{O(n B nx)}.
+}
+
 \section{Defaults}{
  The defaults were chosen by test error against the true
 function over four data-generating functions (a sparse linear one,
@@ -212,6 +241,14 @@ Wager, S. and Athey, S. (2018). Estimation and inference of
 heterogeneous treatment effects using random forests. \emph{Journal of the
 American Statistical Association}, 113(523), 1228-1242.
 \doi{10.1080/01621459.2017.1319839}
+
+Wager, S., Hastie, T. and Efron, B. (2014). Confidence intervals for
+random forests: the jackknife and the infinitesimal jackknife.
+\emph{Journal of Machine Learning Research}, 15, 1625-1651.
+
+Berk, R. A. (2016). \emph{Statistical Learning from a Regression
+Perspective}, 2nd ed. Springer, Cham, sec. 5.12.
+\doi{10.1007/978-3-319-44048-4}
 
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in Criminal Justice
 Settings}. Springer, Cham. \doi{10.1007/978-3-030-02272-3}

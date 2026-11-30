@@ -66,6 +66,35 @@ al. (2018, sec. I, note 11) point out, the true size of an unmeasured
 influence is not known, so a conclusion that holds over the range considered
 may fail outside it.
 }
+\section{Setting and notation}{
+
+\eqn{\theta}{theta} the estimate (\code{est}) on its scale, \eqn{(L,
+U)}{(L, U)} its limits, \eqn{\theta_0}{theta0} = \code{true}; \eqn{RR}{RR}
+the risk ratio it is converted to by \code{type} (and \code{rare}), and
+\eqn{RR^* = RR / RR_0}{RR* = RR / RR0} against the converted \code{true};
+\eqn{E(RR) = RR + \sqrt{RR (RR - 1)}}{E(RR) = RR + sqrt(RR (RR - 1))}
+for \eqn{RR \ge 1}{RR >= 1} and \eqn{E(1 / RR)}{E(1 / RR)} below 1.
+}
+
+\section{Algorithm}{
+
+Convert, divide by the converted \code{true}, invert below 1, apply
+\eqn{E}{E}; for the limits, the one nearer 1 (\eqn{L}{L} when
+\eqn{RR^* > 1}{RR* > 1}, \eqn{U}{U} when below) is treated the same way,
+and is 1 when the interval contains 1. Closed forms.
+}
+
+\section{Assumptions}{
+
+The bound of VanderWeele and Ding holds for any unmeasured confounder
+(or set of them), on the risk-ratio scale, without assumptions on its
+distribution; the conversions of odds ratios, hazard ratios and mean
+differences are approximations (good for a common outcome with
+\eqn{\sqrt{OR}}{sqrt(OR)}, for a normal outcome with
+\eqn{e^{0.91 d}}{exp(0.91 d)}). Bias from selection or measurement is
+not covered.
+}
+
 \examples{
 evlx(3.9, 1.8, 8.7)
 evlx(0.8, 0.71, 0.91, type = "hr")

@@ -60,6 +60,28 @@ range, and a column with no finite value has \code{NA} statistics. Errors
 when \code{data} is not a data frame, has no columns, or has duplicate or
 empty column names.
 }
+\section{Setting and notation}{
+
+For a numeric column, its finite values \eqn{x_1, \dots, x_m}{x_1, ...,
+x_m}, \eqn{m_k = m^{-1} \sum (x_i - \bar x)^k}{m_k = mean((x - xbar)^k)}
+the central moments, \eqn{Q_1, Q_3}{Q1, Q3} the quartiles; outliers are
+values outside \eqn{[Q_1 - 1.5 (Q_3 - Q_1), Q_3 + 1.5 (Q_3 -
+Q_1)]}{[Q1 - 1.5 IQR, Q3 + 1.5 IQR]}.
+}
+
+\section{Algorithm}{
+
+One pass per column computing the counts, the moments, the median and
+MAD (\code{stats::mad()}), the type-7 quantiles (\code{qnts}) and, for other
+columns, the frequency table. Closed forms.
+}
+
+\section{Assumptions}{
+
+Descriptive; the Tukey fences flag values unusual for a normal-like
+column and flag many in a skewed one.
+}
+
 \examples{
 set.seed(9)
 df <- data.frame( # simulated columns

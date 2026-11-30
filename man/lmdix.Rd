@@ -155,6 +155,30 @@ understate them. None of the three sources specifies a model of
 recorded against true offences, and the family has none.
 }
 
+\section{Setting and notation}{
+
+Units \eqn{i}{i}, periods \eqn{t}{t}, count \eqn{y_{it}}{y_it},
+quantities \eqn{q_{1}, \dots, q_m}{q_1, ..., q_m} (the columns of \code{q}),
+factors \eqn{f_j}{f_j} of the chain above; \eqn{O}{O} and \eqn{T}{T} the
+two periods (or the reference and the unit); \eqn{L}{L} the
+logarithmic mean.
+}
+
+\section{Algorithm}{
+
+The factors per row, then for each comparison the contributions
+\eqn{L(y_T, y_O) \ln(f_{jT} / f_{jO})}{L(y_T, y_O) ln(f_jT / f_jO)}, zeros
+handled by \code{zero}; the sum checked to equal \eqn{y_T - y_O}{y_T - y_O}.
+Closed forms.
+}
+
+\section{Assumptions}{
+
+None statistical: an exact accounting identity. The split depends on
+the order and choice of the quantities in the chain; another chain
+gives other contributions for the same change.
+}
+
 \examples{
 # six provinces over four years: cases, population (millions), area
 # (1000 km2), emissions (1000 t), GDP (billions) and the unemployed

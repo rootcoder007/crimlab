@@ -80,6 +80,31 @@ row; \code{w} or \code{sent} below 0, unnamed and not one per offence, or missin
 an offence that occurs; \code{pop} not positive or not constant within a
 cell; \code{per} not above 0; \code{base} not a row of the result.
 }
+\section{Setting and notation}{
+
+Cells \eqn{c}{c} (unit by period), offences \eqn{o}{o}, counts
+\eqn{x_{co}}{x_co} (rows of a cell and offence summed), weights
+\eqn{w_o}{w_o} (times \eqn{s_o}{s_o}), population \eqn{P_c}{P_c} and
+\code{per}; \eqn{b}{b} the base cell; \code{count} is \eqn{\sum_o x_{co}}{sum_o
+x_co} and \code{rate} \eqn{\mathrm{per} \sum_o x_{co} / P_c}{per sum_o x_co /
+P_c}.
+}
+
+\section{Algorithm}{
+
+Rows are summed by cell and offence, the weights matched by name (or
+position), the sums and rates formed, and the index taken against the
+base row. Closed forms.
+}
+
+\section{Assumptions}{
+
+The weights stand for seriousness; with sentencing weights they carry
+the sentencing practice of the period they come from. Counts of
+different offences recorded under different rules (the most serious
+violation of an incident) are added as they are.
+}
+
 \examples{
 d <- data.frame(city = rep(c("A", "B"), each = 2),
                 off = rep(c("theft", "robbery"), 2),

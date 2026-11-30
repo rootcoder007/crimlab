@@ -31,6 +31,29 @@ risks \eqn{a} (exposed) and \eqn{b} (unexposed) solve
   OR,}{s a + (1 - s) b = q,  (a / (1 - a)) / (b / (1 - b)) = OR,}
 and \code{rr} is \eqn{a / b}.
 }
+\section{Setting and notation}{
+
+\eqn{OR}{OR}, \eqn{q}{q}, \eqn{s}{s}, \eqn{a}{a}, \eqn{b}{b} as above;
+\eqn{c = OR - 1}{c = OR - 1}, \eqn{t = 1 - s}{t = 1 - s}.
+}
+
+\section{Algorithm}{
+
+With \eqn{a = OR\, b / (1 + c b)}{a = OR b / (1 + c b)}, the rate
+equation becomes the quadratic \eqn{t c b^2 + (1 + s c - q c) b - q =
+0}{t c b^2 + (1 + s c - q c) b - q = 0}, negative at 0 and positive at
+1, so it has one root in (0, 1), taken in a form free of cancellation;
+an \eqn{OR < 1}{OR < 1} is solved as \eqn{1 / OR}{1 / OR} with the groups
+exchanged. Closed form.
+}
+
+\section{Assumptions}{
+
+The odds ratio is the marginal (unadjusted) one of this population and
+the rate and share are exact; an odds ratio adjusted for covariates
+converts only approximately.
+}
+
 \examples{
 orrisk(or = 3, rate = 0.4, share = 0.5)
 }

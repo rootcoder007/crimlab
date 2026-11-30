@@ -48,6 +48,25 @@ tailwind exceeds 2.6 m/s, 1 for one under the westbound approach on a
 day whose tailwind is at most 2.6, and 0 otherwise (sec. 3; see
 \code{\link[=ivfe]{ivfe()}} for the estimate).
 }
+\section{Setting and notation}{
+
+Readings \eqn{h}{h} with direction \eqn{dir_h}{dir_h} (from), speed
+\eqn{spd_h}{spd_h}; groups \eqn{g}{g} (\code{by}); \code{course} the heading
+flown.
+}
+
+\section{Algorithm}{
+
+The closed form per reading, then per group the maximum or the mean
+over the readings with both values (\code{NA} for a group without one).
+}
+
+\section{Assumptions}{
+
+The readings are of the wind at the runway; the 2.6 m/s rule is the
+airport's operating rule as the paper states it, not estimated here.
+}
+
 \examples{
 # wind from the east (70 degrees) at 4 m/s is a 4 m/s tailwind westbound
 tailwd(c(70, 340, 250), c(4, 4, 4))

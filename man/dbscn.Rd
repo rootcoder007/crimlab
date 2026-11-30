@@ -47,7 +47,10 @@ from the core points in input order. The rest is noise. With \code{border = FALS
 Sander 2013), which makes the result independent of the order. These
 are the clusters of \code{dbscan::dbscan()}, numbered the same way.
 }
-\details{
+\section{Setting and notation}{
+
+Points \eqn{p}{p} with distance \eqn{d}{d} (Euclidean in the plane of
+the coordinates); \eqn{\varepsilon}{eps} = \code{eps}.
 In symbols, with \eqn{N_\varepsilon(p) = \{q : d(p, q) \le
 \varepsilon\}}{N_eps(p) = {q : d(p, q) <= eps}} (the point itself
 included), \eqn{p} is a core point when \eqn{|N_\varepsilon(p)| \ge}{
@@ -55,6 +58,20 @@ included), \eqn{p} is a core point when \eqn{|N_\varepsilon(p)| \ge}{
 chains of core points each within \eqn{\varepsilon}{eps} of the next,
 with (when \code{border = TRUE}) the non-core points within
 \eqn{\varepsilon}{eps} of one of them.
+}
+
+\section{Algorithm}{
+
+The neighbourhoods of all points (the pairs within
+\eqn{\varepsilon}{eps}), the core flags, then clusters grown by a graph
+search from each core
+point not yet in a cluster, in input order, through core points;
+border points (when kept) join the first cluster that reaches them.
+Clusters are numbered in the order they are started. \eqn{O(n +
+P)}{O(n + P)} for \eqn{P}{P} pairs within \eqn{\varepsilon}{eps}.
+}
+
+\section{Assumptions}{
 
 A cluster is a region of dense points under the chosen \code{eps} and
 \code{minpts}; other values give other clusters. It is a description of
@@ -64,6 +81,7 @@ Errors: coordinates not of the forms \code{\link[=cgstat]{cgstat()}} accepts, or
 \code{eps} not one number above 0; \code{minpts} not a whole number from 1;
 \code{border} not \code{TRUE} or \code{FALSE}.
 }
+
 \examples{
 set.seed(1)
 p <- rbind(cbind(x = rnorm(30, 0, 0.2), y = rnorm(30, 0, 0.2)),

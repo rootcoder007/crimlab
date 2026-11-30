@@ -213,6 +213,53 @@ endogenous columns, the first-stage coefficient of each instrument
 statistics beside the 5\% critical value of the effective F; it
 returns a list of what it drew (\code{coef}, \code{fstab}, \code{first}).
 }
+\section{Setting and notation}{
+
+Rows \eqn{r = 1, \dots, n}{r = 1, ..., n} (place and period), outcome
+\eqn{y_r}{y_r}, endogenous columns \eqn{D_r}{D_r} (\code{endo}, \eqn{m}{m}
+of them), excluded instruments \eqn{Z^{ex}_r}{Zex_r} (\code{inst}, \eqn{q
+\ge m}{q >= m}) and controls \eqn{x_r}{x_r} (\code{x}); \eqn{X = (D,
+x)}{X = (D, x)}, \eqn{Z = (Z^{ex}, x)}{Z = (Zex, x)}, a tilde the
+column demeaned by the absorbed effects (unweighted). The model is
+\eqn{y_r = D_r^\top b_D + x_r^\top b_x + a_{i(r)} + g_{t(r)} +
+e_r}{y_r = t(D_r) b_D + t(x_r) b_x + a_i(r) + g_t(r) + e_r} with
+\eqn{E[Z_r e_r] = 0}{E[Z_r e_r] = 0} after the effects. The structural
+residuals are \eqn{\hat e = \tilde y - \tilde X \hat b}{e = y - X b}.
+The variance is the sandwich of \code{\link[=ppmlfe]{ppmlfe()}} with bread \eqn{(\tilde X^\top
+P_Z \tilde X)^{-1}}{(t(X) P_Z X)^-1} and the scores \eqn{(P_Z \tilde
+X)_r \hat e_r}{(P_Z X)_r e_r} summed over each cluster, times
+\code{ssc}; intervals are \eqn{\hat b_k \pm t_{G-1, 1 - \alpha/2}\,
+\mathrm{se}_k}{b_k +- t_(G-1, 1 - alpha/2) se_k} for clustered errors
+(\eqn{G}{G} the clusters, the smaller number for two-way) and with
+\eqn{z_{1 - \alpha/2}}{z_(1 - alpha/2)} otherwise.
+}
+
+\section{Algorithm}{
+
+(1) The outcome, the endogenous columns, the instruments and the
+controls are demeaned by the effects as \code{\link[=ppmlfe]{ppmlfe()}} demeans them (a
+third or further set by alternating projections, each set in turn until
+the group means left are below \code{tol} times the column's largest
+value). (2) The
+first stage, \eqn{\tilde D}{D} on \eqn{\tilde Z}{Z}, by least squares
+(and its statistics). (3) The second stage, \eqn{\tilde y}{y} on
+\eqn{P_Z \tilde X}{P_Z X}, giving \eqn{\hat b}{b_hat}. (4) The
+variance from the structural residuals; for \code{"boot"} the whole of (1) to
+(3) on each cluster resample. A column with no variation left after the
+effects is refused, as are collinear columns in either stage.
+}
+
+\section{Assumptions}{
+
+Relevance and exclusion as above, the effects additive, and for the
+variance independence across clusters (or the weaker dependence each
+\code{se} allows). With weak instruments (\code{eff} below \code{cv}) the estimate is
+biased towards least squares and the Wald intervals undercover; no
+weak-instrument-robust interval (Anderson-Rubin) is computed. A model
+of a log count drops the zero counts and is not the Poisson model: for
+counts see \code{\link[=ppmlcf]{ppmlcf()}}.
+}
+
 \examples{
 # simulated: an unmeasured daily shock u raises both the exposure and
 # the outcome; the wind moves the exposure only

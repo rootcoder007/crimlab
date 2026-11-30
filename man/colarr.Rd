@@ -37,6 +37,25 @@ Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
 For the collider (Berkson) bias that selection on a common effect creates,
 see Barocas, Hardt and Narayanan (2023, ch. 5).
 }
+\section{Setting and notation}{
+
+\eqn{a, e, b_g}{a, e, bg} as above; \eqn{c_{jk}}{c_jk} the share of
+arrestees with cause one \eqn{j}{j} and cause two \eqn{k}{k}, normalised to
+sum to 1.
+}
+
+\section{Algorithm}{
+
+Closed forms per pair of prevalences.
+}
+
+\section{Assumptions}{
+
+Independent causes in the population and arrest as the deterministic
+OR of the causes; any arrest model in which the causes add to the
+chance of arrest gives the same sign of association among arrestees.
+}
+
 \examples{
 colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 }

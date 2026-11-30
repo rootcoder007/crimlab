@@ -59,11 +59,39 @@ of the coordinates (projected to metres when \code{lonlat = TRUE}). The
 assignment is a design, not a finding: whether the buffer is wide
 enough is a judgement about how far an effect can travel, and the
 counts in \code{n} show how many places each choice leaves.
+}
+\section{Setting and notation}{
+
+Places \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{s_i}{s_i}, sites
+\eqn{t_1, \dots, t_S}{t_1, ..., t_S}, comparison points \eqn{c_1,
+\dots, c_C}{c_1, ..., c_C}; \eqn{d_s(i) = \min_k \lVert s_i - t_k
+\rVert}{d_s(i) = min_k ||s_i - t_k||} and \eqn{d_c(i) = \min_k \lVert
+s_i - c_k \rVert}{d_c(i) = min_k ||s_i - c_k||}; \eqn{r}{r} the radius
+and \eqn{B}{B} = \code{buf}.
+}
+
+\section{Algorithm}{
+
+For each place the two nearest distances by a scan of all sites and
+comparison points, \eqn{O(n (S + C))}{O(n (S + C))}, then the rule
+above in order: treated first, then comparison, else excluded. Ties at
+a boundary go to the side that includes it (\eqn{\le r}{<= r}; a
+distance equal to \code{buf} is excluded).
+}
+
+\section{Assumptions}{
+
+Effects of a site reach no farther than \eqn{r}{r} for the treated and
+spill over no farther than \eqn{B}{B}: a comparison place within the
+true reach of a site understates the effect (or, with displacement,
+overstates it). Straight-line distance stands for exposure; along a
+street network it can be much longer.
 
 Errors: \code{x}, \code{y}, \code{site} or \code{comp} not coordinates of the forms
 \code{\link[=cgstat]{cgstat()}} accepts, or not finite; \code{r} not one number above 0; \code{buf}
 below 0.
 }
+
 \examples{
 set.seed(4)
 p <- cbind(x = runif(200, 0, 5000), y = runif(200, 0, 5000))

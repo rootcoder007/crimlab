@@ -22,7 +22,8 @@ cartr(
   fold = NULL,
   rule = c("min", "1se"),
   newx = NULL,
-  seed = 1
+  seed = 1,
+  sur = 0
 )
 
 \method{predict}{cartr}(object, newx, type = c("class", "prob", "node"), cp = NULL, ...)
@@ -90,6 +91,29 @@ some of them are categories).}
 \item{seed}{The seed of the folds: one whole number from 0 to
 4294967295. The same seed and data give the same folds on every
 platform.}
+
+\item{sur}{The most surrogate splits kept per split (0: none, the
+default; \code{TRUE} for 5, \code{FALSE} for 0). With \code{sur > 0} \code{x} may have
+missing values (\code{NA}) and rows with a missing \code{y} are dropped with a
+message. The split of a node on a column is then searched on the rows
+that column observes, and its decrease of impurity is that of those
+rows in units of weight, not scaled by the share of the node they
+hold (as rpart's code computes its improvement; Therneau and
+Atkinson, "An Introduction to Recursive Partitioning Using the RPART
+Routines", sec. 5; \code{minbkt} counts the rows observed); the rows
+missing the chosen column are then sent down by
+its first surrogate they have, else the majority way (rpart's
+\code{usesurrogate = 2}), and count in the children. Each split keeps,
+among the other columns,
+the splits that best mimic it (CART's surrogate splits: a cut of a
+numeric column, or the best two-way partition of a categorical
+column's levels, each level to the side the split sends most of its
+weight), computed on the rows observed on both columns and kept when
+they agree more than the majority rule on those rows, ranked by the
+agreeing weight over the weight observed on the primary column, and
+rows with missing values (\code{NA}) are accepted by \code{predict()}, \code{newx}
+and \code{\link[=lrprd]{lrprd()}}: a row missing the split's column follows the first
+surrogate whose column it has, else the majority of the node.}
 
 \item{object}{A \code{cartr} object.}
 

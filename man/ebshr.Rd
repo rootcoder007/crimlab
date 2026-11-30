@@ -64,6 +64,29 @@ Errors: \code{y} not finite numbers, or fewer than two; \code{v} below 0; \code{
 not one weight from 0 per place, or with a sum of 0; \code{b} not from 0 to
 1.
 }
+\section{Setting and notation}{
+
+Places \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{y_i = \theta_i +
+e_i}{y_i = theta_i + e_i}, weights \eqn{w_i}{w_i}; \eqn{S_e}{S_e} the
+noise variance (\code{v}) and \eqn{S_\theta}{S_theta} the weighted scatter
+of the true rates; the symbols above.
+}
+
+\section{Algorithm}{
+
+Closed forms in one pass: \eqn{\bar y}{ybar}, \eqn{S_y}{S_y},
+\eqn{\hat S_\theta}{S_theta}, \eqn{B^*}{B*} (or \code{b}), the shrunk values
+and the falls. No iteration.
+}
+
+\section{Assumptions}{
+
+The noise has weighted mean 0, equal variance \eqn{v}{v} at every place
+and is uncorrelated with the rates; with Poisson counts of different
+means the variance differs by place, which a single \eqn{v}{v} ignores
+(places with large counts are shrunk too much, small ones too little).
+}
+
 \examples{
 y <- c(40, 12, 9, 25, 7, 31, 5, 18)
 s <- ebshr(y)

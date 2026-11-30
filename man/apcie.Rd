@@ -66,6 +66,66 @@ the same counts, and differ from another constraint's by a linear trend
 in each. The curvatures (deviations from the trends) are identified
 whatever the constraint.
 }
+\section{Setting and notation}{
+
+Age groups \eqn{i = 1, \dots, A}{i = 1, ..., A} (rows of \code{y}), periods
+\eqn{j = 1, \dots, P}{j = 1, ..., P} (columns), cohorts \eqn{k = j - i +
+A}{k = j - i + A}, \eqn{k = 1, \dots, C}{k = 1, ..., C} (1 the oldest);
+\eqn{y_{ij}}{y_ij} the count and \eqn{expo_{ij}}{expo_ij} the population
+at risk, \eqn{y_{ij} \sim \mathrm{Poisson}(expo_{ij}
+\lambda_{ij})}{y_ij ~ Poisson(expo_ij lambda_ij)} independent, with
+\eqn{\log \lambda_{ij} = \mu + \alpha_i + \beta_j + \gamma_k}{log
+lambda_ij = mu + alpha_i + beta_j + gamma_k}, \eqn{\sum_i \alpha_i =
+\sum_j \beta_j = \sum_k \gamma_k = 0}{sum alpha = sum beta = sum gamma
+= 0}. \eqn{X}{X} the \eqn{AP}{AP} by \eqn{q = A + P + C - 2}{q = A + P +
+C - 2} effect-coded design (rank \eqn{q - 1}{q - 1}, \eqn{X B_0 =
+0}{X B0 = 0}) and \eqn{P_0 = I - B_0 B_0^\top / (B_0^\top B_0)}{P0 = I -
+B0 t(B0) / (t(B0) B0)}.
+}
+
+\section{Variance and intervals}{
+
+\eqn{V}{V} is the model-based covariance of the Poisson fit with
+dispersion 1, \eqn{(X_r^\top W X_r)^{-1}}{(t(X_r) W X_r)^-1} for the
+design \eqn{X_r}{X_r} without its aliased column (zeros there), \eqn{W}{W}
+the fitted means. \eqn{V_{IE} = P_0 V P_0}{V_IE = P0 V P0} is the
+Moore-Penrose inverse of \eqn{X^\top W X}{t(X) W X} whichever solution
+\eqn{b}{b} it starts from. The se of a last level, \eqn{-\sum_{l < L}
+b_l}{-sum_(l < L) b_l}, is \eqn{(L^\top V_{IE} L)^{1/2}}{sqrt(t(L) V_IE
+L)} with \eqn{L}{L} the vector of \eqn{-1}{-1}s. The interval is the
+Wald interval \eqn{\hat b \pm z_{(1 + \mathrm{level})/2}\,
+\mathrm{se}}{b_hat +- z_((1 + level)/2) se} on the log-rate scale (no
+back-transformation; \eqn{e^{lo}, e^{hi}}{exp(lo), exp(hi)} are the
+limits of the rate ratios). No overdispersion correction is made.
+\code{df} is \eqn{AP - (q - 1)}{AP - (q - 1)} and \code{deviance} the Poisson
+deviance.
+}
+
+\section{Algorithm}{
+
+(1) The effect-coded design and the offset \eqn{\log expo_{ij}}{log
+expo_ij}. (2) The Poisson fit of \code{\link[=cntreg]{cntreg()}}: the iteratively reweighted
+least squares of \code{glm.fit()} from \eqn{\mu = y + 0.1}{mu = y + 0.1},
+stopping when the relative change of the deviance, \eqn{|D - D_{old}| /
+(|D| + 0.1)}{|D - D_old| / (|D| + 0.1)}, is below \eqn{10^{-10}}{1e-10},
+at most \code{maxit} steps (\code{conv} 0 when that is reached), the pivoted QR
+setting the one aliased coefficient to 0 (an error if not exactly one
+column is aliased). (3) \eqn{\hat b_{IE} = P_0 b}{b_IE = P0 b},
+\eqn{V_{IE} = P_0 V P_0}{V_IE = P0 V P0}, and the last levels. Cost
+\eqn{O(AP q^2)}{O(AP q^2)} per step.
+}
+
+\section{Assumptions}{
+
+Independent Poisson counts with the exposure as offset, effects
+additive on the log scale (no interactions beyond the cohort), equal
+widths of the age groups and periods (so the cohorts are diagonals).
+The intrinsic estimator is unbiased for the parameters only when the
+true parameter vector has no component along \eqn{B_0}{B0}; in general
+it estimates the projection \eqn{P_0 \theta}{P0 theta}, and its trends
+can mislead when the true trends are not of that kind.
+}
+
 \examples{
 # arrests by five-year age group (rows) and five-year period (columns)
 set.seed(11)

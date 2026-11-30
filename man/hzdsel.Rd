@@ -37,7 +37,8 @@ shows the higher period-two hazard even if it has no effect on anyone in
 period two: a period-by-period hazard ratio is not a causal contrast; a
 risk difference at a fixed follow-up is. See \code{proof("hzdsel")}.
 }
-\details{
+\section{Setting and notation}{
+
 With \eqn{a_k} and \eqn{b_k} the period-one survival of the high- and
 low-risk types in arm \eqn{k}, the high-risk share among the survivors
 and the period-two hazard are
@@ -46,6 +47,20 @@ and the period-two hazard are
   b_k), haz_k = share_k h + (1 - share_k) l,}
 and \code{ratio} is \eqn{\eta_1 / \eta_0}{haz1 / haz0}.
 }
+
+\section{Algorithm}{
+
+Closed forms for the two arms. No iteration.
+}
+
+\section{Assumptions}{
+
+Two latent types with constant hazards \eqn{h}{h} and \eqn{l}{l} in
+period two, the same in both arms (no effect of the programme in period
+two), and a common starting share \eqn{s}{s} (randomised arms). The
+result illustrates the selection; it is not an estimator.
+}
+
 \examples{
 hzdsel(s = 0.5, h = 0.5, l = 0.1, surh = c(0.5, 0.8), surl = c(0.9, 0.9))
 }

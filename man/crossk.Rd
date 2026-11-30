@@ -77,6 +77,36 @@ the types, the statistic of \code{spatstat.explore::segregation.test()}. A
 small p-value says the mix of types varies over the area more than
 random labels would make it.
 }
+\section{Setting and notation}{
+
+Points \eqn{a = 1, \dots, n}{a = 1, ..., n} in the rectangle
+\eqn{D}{D} of area \eqn{A}{A}, marks \eqn{m(a)}{m(a)}; types
+\eqn{i}{i} and \eqn{j}{j} with \eqn{n_i, n_j}{n_i, n_j} points;
+\eqn{d_{ab}}{d_ab}, \eqn{e_{ab}}{e_ab} and \eqn{k_{ab}}{k_ab} as above;
+\eqn{T^*}{T*} the statistic of a relabelling (the marks permuted over
+the points).
+}
+
+\section{Algorithm}{
+
+All pairs \eqn{(a, b)}{(a, b)} of types \eqn{(i, j)}{(i, j)}, their
+distances and corrections (the arcs of the circle cut by each edge of
+the rectangle, exact), accumulated into the radii by sorting;
+\eqn{O(n_i n_j)}{O(n_i n_j)}. The test: the \eqn{n \times n}{n x n}
+kernel once, then for each relabelling (drawn at \code{seed}) the shares and
+\eqn{T^*}{T*}, \eqn{O(n^2)}{O(n^2)} each.
+}
+
+\section{Assumptions}{
+
+The pattern is stationary and isotropic in the rectangle (the K
+function's premise), and the window is the region where points could
+have occurred: points missing near the edges, or a window that includes
+areas where none could fall (water, parks), bias \eqn{K}{K} upwards. The
+relabelling test conditions on the locations: it tests random labelling,
+not independence of two processes.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(120), y = runif(120))

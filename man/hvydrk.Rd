@@ -46,12 +46,30 @@ different lengths (a length of 1 is repeated).
 
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{drinks}: its elements
 fill the arguments.
-
-In symbols, with \eqn{d} the drinks and \eqn{t_s} the threshold of the
-sex (\eqn{t_f} = \code{f}, \eqn{t_m} = \code{m}): \code{hvydrk()} is \eqn{\mathbf{1}\{d
-\ge t_s\}}{[d >= t_s]} and \code{lrdg()} is \eqn{\mathbf{1}\{d >
-t_s\}}{[d > t_s]}.
 }
+\section{Setting and notation}{
+
+For person \eqn{i}{i}, \eqn{d_i}{d_i} the drinks and \eqn{t_{s_i}}{t_s_i}
+the threshold of the person's sex (\eqn{t_f}{t_f} = \code{f}, \eqn{t_m}{t_m}
+= \code{m}): \code{hvydrk()} is \eqn{1\{d_i \ge t_{s_i}\}}{1{d_i >= t_s_i}} and
+\code{lrdg()} is \eqn{1\{d_i > t_{s_i}\}}{1{d_i > t_s_i}}.
+}
+
+\section{Algorithm}{
+
+One comparison per value, vectorised (a length-1 \code{drinks} or \code{sex} is
+repeated); a missing \code{drinks} gives \code{NA}. Fractional drinks are
+compared as they are, not rounded.
+}
+
+\section{Assumptions}{
+
+The drinks are standard drinks of the guideline's standard (13.45 g in
+Canada) and were counted over the period the definition names (one
+occasion; one day). The flags are survey definitions, not measures of
+blood alcohol: see \code{\link[=ebac]{ebac()}} for that.
+}
+
 \examples{
 d <- c(2, 3, 4, 5, NA)
 hvydrk(d, "female")

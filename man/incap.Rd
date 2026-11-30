@@ -42,7 +42,8 @@ share of the offending of those with the higher rate. The model holds
 the rate fixed over the career and replaces nobody; see \code{\link[=incapr]{incapr()}} for
 both. See \code{proof("incap")}.
 }
-\details{
+\section{Setting and notation}{
+
 With \eqn{\lambda}{lambda} = \code{lam}, \eqn{q} = \code{q} and \eqn{s} = \code{s}:
 \deqn{\mathrm{rate} = \frac{\lambda}{1 + \lambda q s}, \qquad
   \mathrm{prev} = \frac{\lambda q s}{1 + \lambda q s}, \qquad
@@ -56,6 +57,23 @@ pi_g rate_g} and one minus their ratio. The rates are those of a
 model with assumed inputs; the result is a projection, not a measured
 effect of sentencing.
 }
+
+\section{Algorithm}{
+
+Closed forms per group (arguments recycled and matched by name), then
+the weighted row. No iteration.
+}
+
+\section{Assumptions}{
+
+The Avi-Itzhak and Shinnar model: crimes a Poisson process of constant
+rate \eqn{\lambda}{lambda} while free, each leading to custody with
+probability \eqn{q}{q} independently, a fixed sentence \eqn{s}{s}, no
+offending in custody, no career end, no replacement and no deterrent or
+criminogenic effect of the sentence. Each departure (desistance,
+replacement) lowers the crimes prevented below these values.
+}
+
 \examples{
 incap(lam = c(low = 2, high = 10), q = 0.1, s = 1, share = c(0.8, 0.2))
 }

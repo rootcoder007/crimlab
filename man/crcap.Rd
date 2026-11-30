@@ -58,6 +58,27 @@ Every estimate assumes a closed population (no one joins or leaves
 between the lists) and that each person is matched correctly across
 them; the dark number it gives is a model's figure, not a count.
 }
+\section{Setting and notation}{
+
+A closed population of \eqn{N}{N} (the estimand); two lists of sizes
+\eqn{n_1, n_2}{n1, n2} with \eqn{m}{m} on both; with three lists,
+\eqn{m_{abc}}{m_abc} the number on list 1 (\eqn{a = 1}{a = 1}) or not
+(\eqn{a = 0}{a = 0}), and so on, \eqn{m_{000}}{m000} unobserved;
+\eqn{\kappa \ge 1}{kappa >= 1} the bound on the odds ratio between the
+lists; \eqn{t}{t} a three-way log interaction.
+}
+
+\section{Algorithm}{
+
+Closed forms: the Lincoln-Petersen and Chapman estimates, Seber's
+standard error, the bounds by \eqn{\kappa}{kappa}; with three lists
+the no-three-way-interaction estimate of \eqn{m_{000}}{m000} and its
+value at each \code{int}, the total \eqn{\sum m_{abc}}{sum m_abc} plus it,
+and the pairwise Lincoln-Petersen estimates on the margins (each
+floored at the number seen on either list). No model is fitted; the
+three-list estimate is the closed form of the log-linear model's MLE.
+}
+
 \examples{
 crcap(c(n1 = 500, n2 = 400, m = 80), kappa = 1.5)
 crcap(c("100" = 120, "010" = 90, "001" = 60, "110" = 30, "101" = 20,

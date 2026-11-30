@@ -172,6 +172,37 @@ at the overall one), everything else at 0.
 \code{plot()} draws the rate ratio \code{exp(est)} of each term with its
 interval on a log scale, and returns the rows drawn.
 }
+\section{Setting and notation}{
+
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n}, count \eqn{y_i}{y_i}, offset
+\eqn{\log o_i}{log o_i} (\code{expo}; 0 without it), regressors \eqn{x_i \in
+\mathbb{R}^k}{x_i} (the endogenous columns, the controls and the
+effects' indicators), instruments \eqn{z_i \in \mathbb{R}^q}{z_i}
+(\code{inst}, the controls and the same indicators), \eqn{q \ge k}{q >= k};
+\eqn{Z}{Z} the \eqn{n}{n} by \eqn{q}{q} matrix of them. \eqn{W}{W} the
+weight of the step, \eqn{\hat S}{S_hat} the estimated variance of the
+moments, \eqn{G_c}{G_c} the number of clusters. The estimand is the
+\eqn{b}{b} of \eqn{E[y_i \mid x_i, h_i] = o_i e^{x_i^\top b} h_i}{E[y_i
+| x_i, h_i] = o_i exp(t(x_i) b) h_i}, \eqn{E[h_i \mid z_i] = 1}{E[h_i |
+z_i] = 1} (\code{"mult"}), or of \eqn{E[y_i - o_i e^{x_i^\top b} \mid z_i] =
+0}{E[y_i - o_i exp(t(x_i) b) | z_i] = 0} (\code{"add"}); \code{rr} is
+\eqn{e^{\hat b_k}}{exp(b_k)} and the intervals \eqn{\hat b_k \pm z_{1 -
+\alpha/2} \mathrm{se}_k}{b_k +- z_(1 - alpha/2) se_k} on the log scale.
+}
+
+\section{Assumptions}{
+
+The moment conditions at the true \eqn{b}{b} (instruments uncorrelated
+with the residual of the chosen form), identification (\eqn{G}{G} of
+full column rank \eqn{k}{k} near the solution), and clusters independent
+with their number large against \eqn{q}{q} (the efficient weight
+\eqn{\hat S^{-1}}{S^-1} is poor when \eqn{q}{q} is close to \eqn{G_c}{G_c};
+two-step standard errors are then too small, and no Windmeijer
+correction is applied). With weak instruments the estimator is biased
+towards the Poisson fit. The two residuals rest on different models,
+and the data cannot choose between them beyond the J test.
+}
+
 \examples{
 # simulated: an unmeasured shock v multiplies the mean and moves the
 # exposure; two instruments, day effects, errors clustered by area

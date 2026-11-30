@@ -66,6 +66,26 @@ no rows. The print method adds a bar column.
 Errors: a data frame without \code{col}; a \code{col} that is not in
 \code{data}; \code{maxlvl} not one positive whole number.
 }
+\section{Setting and notation}{
+
+A column of \eqn{N}{N} values; distinct values \eqn{v}{v} (as text) with
+counts \eqn{n_v}{n_v}; \eqn{N_{NA}}{N_NA} missing.
+}
+
+\section{Algorithm}{
+
+\code{table()} of the text values, the stable sort, the fold of the rows past
+\code{maxlvl} into one, the missing row appended, and the two shares. No
+estimation.
+}
+
+\section{Assumptions}{
+
+None: the table describes the values given. The shares of non-missing
+values describe the population only if the values are missing at
+random.
+}
+
 \examples{
 df <- data.frame(grade = c("a", "b", "b", "c", NA, "b"))
 freqtbl(df, "grade")

@@ -103,7 +103,11 @@ the place and \code{any} is 1 when one does; Bao and Da's instrument is the sum
 of \code{any} over the days of a county-month (their eq 1), which
 \code{stats::aggregate()} gives (see the examples). With several plumes a day,
 give each its own row with that day's period.
+}
+\section{Setting and notation}{
 
+Sources \eqn{s}{s} in periods \eqn{p}{p}, places \eqn{r}{r} (points or
+polygons); the symbols below.
 In symbols, with \eqn{\theta_s}{theta_s} the direction the wind blows to at
 source \eqn{s} (\eqn{(sdir_s + 180) \bmod 360}{(sdir_s + 180) mod 360}
 with \code{from = TRUE}), \eqn{\beta(a, b)}{beta(a, b)} the bearing from point
@@ -165,6 +169,25 @@ and keep only plumes of medium and heavy density (\code{\link[=smkiv]{smkiv()}} 
 classes). As instruments these are valid only if the wind carries the
 outcome nowhere but through the exposure.
 }
+
+\section{Algorithm}{
+
+For each period, every source against every place: the bearing and
+distance (in the plane, or from longitude and latitude with \code{lonlat}),
+the rule's
+test (for \code{"wedge"} the polygon against the wedge's two rays and arc),
+and the counts or the angle per place and period.
+\eqn{O(n_s n_r)}{O(n_s n_r)} per period.
+}
+
+\section{Assumptions}{
+
+The plume follows the wind direction at its source in a straight line
+over the period; terrain, changes of wind along the path and plume rise
+are ignored. As an instrument the exposure needs the wind not to move
+the outcome by other paths (see \code{\link[=ivfe]{ivfe()}}).
+}
+
 \examples{
 # two plumes on day 1, one on day 2; four county points (planar, km)
 s <- data.frame(x = c(0, 50, 0), y = c(0, 0, 0), day = c(1, 1, 2),

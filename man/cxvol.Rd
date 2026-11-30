@@ -82,9 +82,30 @@ A single fiscal year cannot identify a year term: \code{by = "pool"} with one
 year and \code{yterm = TRUE} is refused; \code{by = "year"} drops the term in each
 year and says so. A sample with no complex person-year, or none without,
 is refused, naming it.
+}
+\section{Setting and notation}{
+
+Person-years \eqn{i}{i} in regional clusters \eqn{j}{j}, with
+\eqn{cx_{ij} \in \{0, 1\}}{cx_ij in {0, 1}} (the treatment
+\eqn{D}{D}), the count of regional changes \eqn{v_{ij}}{v_ij} (\code{vm}), and
+covariates \eqn{w_{ij}}{w_ij}; the matched frame of \code{nm} rows; the
+symbols above. The target of the count model is \eqn{\beta}{b}, the log
+rate ratio of complex alerts given the covariates and the cluster.
+}
+
+\section{Algorithm}{
+
+For the pooled sample or each year: (1) the group means and the crude
+ratio; (2) the propensity of \code{cx} on the covariates by the logistic
+regression of \code{\link[=cbatt]{cbatt()}} and greedy one-to-one matching without
+replacement (no caliper), treated units in decreasing propensity; (3)
+\code{\link[=cntmix]{cntmix()}} on the matched frame (Laplace approximation, BFGS); (4) the
+bounds of \code{\link[=mtrbnd]{mtrbnd()}} from the matched means, shares and largest count.
+Each step's own convergence rules apply.
 
 \code{proof("cxvol")} names the machine-checked theorems behind this measure.
 }
+
 \examples{
 set.seed(4)
 n <- 600

@@ -99,6 +99,26 @@ band; with counts, a band that cannot be read and \code{drop = FALSE};
 \code{stat} not a function, given without \code{cnts} or without an open top
 band, or not giving one number; \code{caps} not numbers.
 }
+\section{Setting and notation}{
+
+Bands \eqn{j = 1, \dots, J}{j = 1, ..., J} (the labels of \code{x}), read as
+\eqn{[a_j, b_j]}{[a_j, b_j]}; \eqn{v_j}{v_j} the value placed in band
+\eqn{j}{j} by \code{rule}; \eqn{n_j}{n_j} its count (\code{cnts}); the expanded
+values are \eqn{v_j}{v_j} repeated \eqn{\mathrm{round}(n_j)}{round(n_j)}
+times, \eqn{N = \sum_j \mathrm{round}(n_j)}{N = sum_j round(n_j)} in
+all; \eqn{T}{T} the statistic \code{stat} and \eqn{c}{c} the caps.
+}
+
+\section{Algorithm}{
+
+Each label is parsed by patterns (range, single number, open words),
+thousands separators removed; the ends are fixed for open bands as
+above; \eqn{v_j}{v_j} computed; with \code{cnts} the values are expanded;
+with \code{stat} the whole call is repeated at each cap of \code{caps} (only the
+open top band's end changes) and \eqn{T(c)}{T(c)} evaluated on each
+expansion. \eqn{O(J + N)}{O(J + N)} per cap.
+}
+
 \examples{
 b <- c("1-5", "6-15", "16-30", "31-60", "Over 60")
 n <- c(40, 25, 15, 12, 8)

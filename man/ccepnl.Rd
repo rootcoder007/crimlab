@@ -97,6 +97,20 @@ loadings, correlated with the regressors: the dependent variable and
 the regressors averaged across units in each period (with the weights
 \code{w}) are added to each unit's regression, with the observed common
 factors \code{d_t} (a constant, with \code{cons = TRUE}, and the columns of \code{fac}).
+}
+\details{
+The plot draws the CCEMG and, when made, CCEP estimates of each
+regressor with their intervals and returns what it drew.
+}
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, N}{i = 1, ..., N} with \eqn{T_i}{T_i}
+periods, \eqn{y_i}{y_i} and \eqn{X_i}{X_i} the unit's outcome vector and
+regressor matrix, weights \eqn{w_i}{w_i} (\code{w}), the model \eqn{y_{it} =
+x_{it}'b_i + d_t'\alpha_i + f_t'\gamma_i + e_{it}}{y_it = x_it' b_i + d_t'
+alpha_i + f_t' gamma_i + e_it} with unobserved factors \eqn{f_t}{f_t};
+the estimand is \eqn{b = E[b_i]}{b = E[b_i]}.
+
 With \eqn{D} the observed factors, \eqn{\bar y_{wt} = \sum_j w_j
 y_{jt}}{ybar_wt = sum_j w_j y_jt} and \eqn{\bar X_{wt}}{Xbar_wt} the
 weighted averages of period \eqn{t},
@@ -118,8 +132,7 @@ with the nonparametric variance \verb{sum (b_i - b_MG)(b_i -}
 the averaging weights as
 Theorem 3 requires, with the variance of eqs 67-69, \verb{sum w_i^2 Psi^-1 R Psi^-1}, \verb{Psi = sum w_i X_i'M X_i / T} and \verb{R = sum wt_i^2 (X_i'M X_i /}
 \verb{T) (b_i - b_MG)(b_i - b_MG)'} \verb{(X_i'M X_i / T) / (N - 1)}, \code{wt_i = w_i / sqrt(mean(w^2))}. Inference is normal.
-}
-\details{
+
 Pesaran (2006) derives the estimators for a balanced panel. An
 unbalanced one is handled as standard implementations handle it (Ditzen
 2018, p. 586, says only that xtdcce2 "supports unbalanced panels";
@@ -234,10 +247,29 @@ is \code{pvar = "bsw"}: \verb{A^-1 B A^-1 / N}, \verb{A = N^-1 sum X_i'M X_i}, \
 \code{K} the commutation matrix (eq 33); it is for the static pooled
 estimator with equal weights on a balanced panel, and refused
 otherwise.
-
-The plot draws the CCEMG and, when made, CCEP estimates of each
-regressor with their intervals and returns what it drew.
 }
+
+\section{Algorithm}{
+
+(1) The weighted cross-section averages of each period (over the units
+observed then) and their lags (\code{lags}); (2) for each unit, \eqn{M}{M}
+from its rows of \eqn{H}{H} by a generalised inverse, and \eqn{\hat
+b_i}{b_i} by least squares on the projected data; (3) the mean group
+and pooled estimates and their variances above; (4) with \code{bias = "jack"}, the same on the two halves of the periods and \eqn{2 \hat b -
+(\hat b_{(1)} + \hat b_{(2)}) / 2}{2 b - (b1 + b2) / 2}. Closed forms;
+\eqn{O(\sum_i T_i k^2)}{O(sum_i T_i k^2)}.
+}
+
+\section{Assumptions}{
+
+The factors enter through the averages (the rank condition of Pesaran
+2006: at least as many averages as unobserved factors, or slopes that
+are random and independent), many units, errors independent across
+units given the factors; with a lagged dependent variable the
+estimators are biased in small \eqn{T}{T} (Chudik and Pesaran 2015 add
+lags of the averages, \code{lags}).
+}
+
 \examples{
 # 30 provinces over 12 years, one unobserved factor in y and x
 set.seed(9)

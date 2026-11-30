@@ -127,6 +127,31 @@ The plot draws the coefficients with their intervals and, with
 an interaction, the simple slopes at each value of the moderator; it
 returns what it drew.
 }
+\section{Setting and notation}{
+
+Units \eqn{i}{i}, periods \eqn{t}{t}, regressors \eqn{x_{itj}}{x_itj}
+(with the product of \code{int}), clusters \eqn{g = 1, \dots, G}{g = 1, ...,
+G}, \eqn{n}{n} rows, \eqn{K}{K} as in \code{\link[=didfe]{didfe()}}; \eqn{R^2_j}{R2_j} of
+column \eqn{j}{j} on the others (with a constant).
+}
+
+\section{Algorithm}{
+
+The within fit and CR1 of \code{\link[=didfe]{didfe()}}, then the standardised
+coefficients, the variance inflation factors by least squares of each
+column on the others, the simple slopes and their variances, and the
+Jarque-Bera statistic of the residuals,
+\eqn{JB = n (S^2 / 6 + (K_u - 3)^2 / 24)}{JB = n (S^2 / 6 + (Ku - 3)^2 /
+24)} with the moment skewness and kurtosis, against \eqn{\chi^2_2}{chi2_2}.
+}
+
+\section{Assumptions}{
+
+Strict exogeneity of the regressors given the effects, a linear
+model with common slopes, independent clusters (many of them). The
+standardised coefficients and VIFs describe the sample.
+}
+
 \examples{
 # 30 provinces over 8 years: cases on the case rate, the unemployment
 # rate and their product, simulated

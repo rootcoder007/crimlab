@@ -99,6 +99,33 @@ plateau); it says nothing on where the bend is.
 bin's median exposure, the reference bin (0) marked, the p-values of
 the two tests in the axis title, and returns the rows drawn.
 }
+\section{Setting and notation}{
+
+Bins \eqn{j = 1, \dots, K}{j = 1, ..., K} of the exposure \eqn{x}{x}:
+with \code{brk} the intervals \eqn{(c_{j-1}, c_j]}{(c_(j-1), c_j]} (the first
+closed on the left), otherwise those of the type-7 quantiles at \eqn{0,
+1/q, \dots, 1}{0, 1/q, ..., 1}, \eqn{q}{q} = \code{nq} (tied quantiles
+merged, so fewer bins); \eqn{m_j}{m_j} the median of \eqn{x}{x} in bin
+\eqn{j}{j}, \eqn{r}{r} = \code{ref}.
+}
+
+\section{Algorithm}{
+
+The bins are formed with \code{cut()}, the \eqn{K - 1}{K - 1} indicators
+(all but the reference) added to the controls, one fit by \code{est}, then
+the two Wald statistics from the fit's covariance of the indicators'
+coefficients. The reference bin is reported with \code{est} 0 and no
+standard error.
+}
+
+\section{Assumptions}{
+
+The effect is taken as constant within a bin; the bins compare levels
+of the exposure among rows that differ in other ways too, so the
+controls and effects of the model carry the identification. The tests
+are asymptotic chi-squared tests.
+}
+
 \examples{
 set.seed(11)
 d <- expand.grid(day = 1:100, area = 1:10)

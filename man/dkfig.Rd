@@ -123,6 +123,22 @@ These are bounds, not estimates: no sampling error of \eqn{v} (a
 survey estimate) is taken into account, and no interval for it is
 formed. Every value is exact arithmetic on the inputs.
 }
+\section{Setting and notation}{
+
+\eqn{\theta}{theta}, \eqn{v}{v}, \eqn{r}{r}, \eqn{\alpha, \beta}{alpha,
+beta} and their bounds, \eqn{V_A, R_A, R_B, \lambda, \kappa}{va, ra, rb,
+lam, k} and \eqn{k_i}{k_i} as above; each row of \code{v}, \code{r} is one
+population (recycled).
+}
+
+\section{Algorithm}{
+
+Element-wise closed forms; the empty set (data against the
+assumptions) is detected by \eqn{r > v / (1 - \beta_{\max})}{r > v / (1
+- bmax)} and reported as \code{NaN} with a warning. No iteration, no
+sampling.
+}
+
 \examples{
 dkfig(v = c(0.12, 0.08), r = 0.03, amax = 0.01, bmax = 0.2, thr = 0.15)
 dkfig(va = 900, ra = 300, rb = 450, lam = 0.5)

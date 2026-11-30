@@ -53,6 +53,28 @@ columns with
 different numbers of bins, and is finite when a bin is empty on one
 side. Empty bins are floored at \code{eps} for the index only.
 }
+\section{Setting and notation}{
+
+Bins \eqn{i = 1, \dots, B}{i = 1, ..., B} from the reference's
+quantiles; \eqn{p_i}{p_i} and \eqn{q_i}{q_i} the shares of the
+reference and of the new sample in bin \eqn{i}{i}; \eqn{\epsilon}{eps} the
+floor of an empty share (index only); natural logarithms.
+}
+
+\section{Algorithm}{
+
+The binning above, the counts of both samples per bin, the shares, then
+the two sums. Closed forms, \eqn{O((n_x + n_y) \log B)}{O((nx + ny) log
+B)}.
+}
+
+\section{Assumptions}{
+
+The index depends on the binning: with quantile bins of the reference
+it measures the move of the new sample against the reference's
+quantiles. No sampling distribution is used.
+}
+
 \examples{
 set.seed(2)
 ref <- stats::rnorm(500)

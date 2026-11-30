@@ -108,6 +108,27 @@ number per row; \code{by} not one label per row; \code{lag} not above 0;
 \code{units} other than \code{"count"}; a period and the one before adding up to
 more than \eqn{2^{53}}{2^53}.
 }
+\section{Setting and notation}{
+
+Groups \eqn{g}{g} (\code{by}), periods \eqn{t}{t} (\code{prd}), the value
+\eqn{x_{gt}}{x_gt} (summed for counts, averaged otherwise over rows of
+the same group and period), \eqn{x_1 = x_{gt}}{x_1 = x_gt} and \eqn{x_0
+= x_{g,t - \ell}}{x_0 = x_g,t-lag} with \eqn{\ell}{lag} = \code{lag};
+\eqn{\alpha = 1 -}{alpha = 1 -} \code{level} for the interval and \code{alpha}
+for \code{signif}.
+}
+
+\section{Algorithm}{
+
+Rows are aggregated by group and period, each period matched to the one
+exactly \code{lag} before in its group (none: the row is flagged), the
+change and percent change computed, and for counts the Clopper-Pearson
+limits by beta quantiles and the two-sided binomial p-value (the sum of
+the probabilities of the outcomes no more likely than the observed one,
+as \code{binom.test()}), then \code{p.adjust()} over all rows with a p-value.
+Closed forms; \eqn{O(n \log n)}{O(n log n)} for the grouping.
+}
+
 \examples{
 d <- data.frame(year = rep(2019:2023, 2),
                 svc = rep(c("A", "B"), each = 5),

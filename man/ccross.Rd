@@ -135,6 +135,38 @@ that design is this one with \code{unit} the tract, \code{strat = "ymw"}, \code{
 and \code{lag} for the lag and \code{ns = c(rh = 3)}, its coefficients the log
 odds ratios.
 }
+\section{Setting and notation}{
+
+Places \eqn{i}{i}, days \eqn{t}{t}, strata \eqn{s(i, t)}{s(i, t)} (place
+by year by month, and by weekday for \code{"ymw"}), \eqn{\alpha_s}{a_s} the
+stratum effects, \eqn{x_{it}}{x_it} the exposures and controls (after
+the lags and moving averages above), \eqn{\beta}{beta} their
+coefficients; clusters the calendar year-months unless \code{clus} is given.
+}
+
+\section{Algorithm}{
+
+(1) The strata from the dates. (2) The lagged columns
+\eqn{x_{i,t-L}}{x_i,t-L} and the moving averages over days \eqn{t - k +
+1, \dots, t}{t - k + 1, ..., t} of the same place, a row lacking one of
+those days dropped. (3) The spline columns of \code{ns}. (4) \code{est} with the
+stratum as the one absorbed effect (and the offset), its standard
+errors as chosen; \code{\link[=ppmlfe]{ppmlfe()}} drops strata whose counts are all 0, which
+carry no information on \eqn{\beta}{beta} in the conditional model
+either.
+}
+
+\section{Assumptions}{
+
+Within a stratum, the counts of a place depend on the exposure only
+through \eqn{x_{it}^\top \beta}{t(x_it) beta}, on the log scale, and the
+rest of their daily variation is unrelated to the exposure (controls
+for weather and holidays). Time-varying confounders within a month and
+carry-over of exposure beyond the lags modelled bias the estimate. The
+stratum design avoids overlap bias of other referent schemes; it does
+not remove autocorrelation, which the clustered errors allow for.
+}
+
 \examples{
 set.seed(9)
 d <- expand.grid(day = as.Date("2023-01-01") + 0:364, area = 1:4)

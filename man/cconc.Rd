@@ -97,6 +97,54 @@ new place with chance \code{M / (M + i)} (the Chinese restaurant process):
 curve, \code{lo} and \code{hi} its bounds, and \code{slope} the log-log slope over the
 second half.
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n} with counts \eqn{x_i}{x_i}
+and multiplicities \eqn{w_i}{w_i} (1 without \code{w}), \eqn{W = \sum_i
+w_i}{W = sum_i w_i} units in all, \eqn{T = \sum_i w_i x_i}{T = sum_i w_i
+x_i}, mean \eqn{\bar x = T / W}{xbar = T / W}, variance \eqn{v =
+\sum_i w_i (x_i - \bar x)^2 / (W - 1)}{v = sum_i w_i (x_i - xbar)^2 /
+(W - 1)} (\code{var}), \eqn{v_p}{v_p} the same over \eqn{W}{W} (\code{vpop}),
+\code{disp} \eqn{= v / \bar x}{= v / xbar}, \code{ivar} \eqn{= \max(v - \bar x,
+0)}{= max(v - xbar, 0)}, \eqn{z}{z} the share of units at 0. For
+events in order, \eqn{K_m}{K_m} the distinct places among the first
+\eqn{m}{m} events and \eqn{n}{n} the events.
+}
+
+\section{Algorithm}{
+
+The units are sorted by count (stable); the Gini by the Lorenz sum
+above, the Lorenz curve one point per unit; the top share of fraction
+\eqn{f}{f} is that of the largest \eqn{\lceil f W \rceil}{ceiling(f
+W)} units, a unit of multiplicity \eqn{w}{w} counting as \eqn{w}{w}
+units (the last one in part). The null: \code{nsim} vectors of
+\eqn{W}{W} Poisson counts at \eqn{\bar x}{xbar} (inversion below a mean
+of 10, Hormann's transformed rejection from 10) from the package's
+generator at \code{seed}, and their Gini coefficients; \code{p} is \eqn{(1 + G) /
+(1 + \mathrm{nsim})}{(1 + G) / (1 + nsim)}. Growth: \eqn{\hat M}{M_hat}
+solves \eqn{\sum_{j=0}^{n-1} M / (M + j) = K_n}{sum_(j=0..n-1) M / (M +
+j) = K_n} by bisection on the log scale (to a relative width of
+\eqn{10^{-15}}{1e-15}; 0 when \eqn{K_n = 1}{K_n = 1}, infinite when
+every event is at a new place); \code{expd} \eqn{= \sum_{j < m} \hat M /
+(\hat M + j)}{= sum_(j < m) M / (M + j)} and the bounds \eqn{\hat M
+\log(1 + m / \hat M)}{M log(1 + m / M)} and \eqn{1 + \hat M \log(1 +
+(m - 1) / \hat M)}{1 + M log(1 + (m - 1) / M)} are those of the sum by
+integrals (not a probability band); \code{slope} is the least-squares slope
+of \eqn{\log K_m}{log K_m} on \eqn{\log m}{log m} over \eqn{m \ge n /
+2}{m >= n / 2}. Scaling: least squares of \eqn{\log x}{log x} on
+\eqn{\log pop}{log pop} over the units with events, \code{se} the usual
+standard error of the slope.
+}
+
+\section{Assumptions}{
+
+The Gini describes the counts, not the rates behind them: for that the
+Poisson null (independent units with one common rate) is the reference,
+and \code{ivar} assumes the counts are Poisson given the rates. The growth
+model takes the events as exchangeable in time; the scaling fit
+ignores the units with no events.
+}
+
 \examples{
 set.seed(2)
 n <- rnbinom(200, mu = 2, size = 0.4)

@@ -79,6 +79,21 @@ or place make the interval too narrow. Clock-time adjustment and the
 restriction to the inter-twilight window (Grogger and Ridgeway 2006)
 are not done here: they come before the counts (see \code{\link[=vodprp]{vodprp()}}).
 }
+\section{Setting and notation}{
+
+Groups \eqn{g}{g} with stops \eqn{D_g}{D_g} (daylight) and
+\eqn{N_g}{N_g} (darkness), reference \eqn{r}{r}, exposure shifts
+\eqn{\sigma_g}{sigma_g}; \eqn{\alpha = 1 -}{alpha = 1 -} \code{level}.
+}
+
+\section{Algorithm}{
+
+Closed forms per group: the ratio, \code{adj}, the shares, and with \code{level}
+Woolf's standard error, the interval
+\eqn{\exp(\log \mathrm{ratio}_g \pm z_{1-\alpha/2}
+\widehat{\mathrm{se}}_g)}{exp(log ratio_g +- z se_g)} and the Wald p.
+}
+
 \examples{
 vodtst(day = c(white = 600, black = 400),
        night = c(white = 700, black = 300))

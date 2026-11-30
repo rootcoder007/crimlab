@@ -112,6 +112,32 @@ estimate whose variance from the Hessian is not a positive number.
 fixed, and the negative binomial variance exceeds the Poisson one:
 \code{proof("cntmix")}.
 }
+\section{Setting and notation}{
+
+Clusters \eqn{j = 1, \dots, J}{j = 1, ..., J} (\code{grp}), rows \eqn{i}{i}
+within them; count \eqn{y_{ij}}{y_ij}, covariates \eqn{x_{ij}}{x_ij}
+(with an intercept), weight \eqn{w_{ij}}{w_ij}, exposure
+\eqn{t_{ij}}{t_ij}; random intercepts \eqn{u_j}{u_j} with standard
+deviation \eqn{\sigma}{sigma}; \eqn{\theta}{theta} the negative
+binomial size (NB2: variance \eqn{\mu + \mu^2 / \theta}{mu + mu^2 /
+theta}, \eqn{\alpha = 1 / \theta}{alpha = 1 / theta} in the other
+parameterisation). The optimisation is over \eqn{(\beta, \log\sigma,
+\log\theta)}{(beta, log sigma, log theta)}; standard errors of
+\eqn{\sigma}{sigma} and \eqn{\theta}{theta} are on the log scale.
+\eqn{z}{z} is \eqn{z_{(1 + \mathrm{level})/2}}{z_((1 + level)/2)}.
+}
+
+\section{Assumptions}{
+
+The random intercepts are normal, independent of the covariates and of
+each other; given them the counts are independent Poisson or NB2. The
+coefficients are conditional (cluster-specific) effects, not
+population-averaged ones. The Laplace approximation is accurate when
+clusters carry enough counts; with small counts per cluster it can bias
+\eqn{\sigma}{sigma} downwards. Wald intervals for \eqn{\sigma}{sigma}
+near 0 are poor (the boundary).
+}
+
 \examples{
 set.seed(2)
 g <- rep(1:12, each = 40)

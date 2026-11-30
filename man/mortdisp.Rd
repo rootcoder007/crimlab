@@ -49,6 +49,30 @@ rate in the wrong unit looks like; a rate above 1, or below 1e-11, is
 always refused. Every input must be a single finite number, and the
 population and rate non-negative.
 }
+\section{Setting and notation}{
+
+\eqn{y_0}{y0} the baseline rate per person-year (\code{brate}), \eqn{N}{N}
+the population (\code{pop}), \eqn{\beta}{beta} the log relative risk per unit
+(\code{betaperunit}), \eqn{\Delta x}{dx} the reduction (\code{expdel}). With the
+log-linear function the rate after the change is \eqn{y_0 e^{-\beta
+\Delta x}}{y0 exp(-beta dx)}, so the cases avoided are the formula above.
+}
+
+\section{Algorithm}{
+
+The checks (finite scalars, the rate band), then the closed form; no
+iteration.
+}
+
+\section{Assumptions}{
+
+The rate \eqn{y_0}{y0} is that at the current exposure and the
+relative risk is log-linear and causal over the change; the population
+is fixed (no change in its size or age structure) and the effect is
+immediate. No interval is given: for one, call the function at the
+limits of \eqn{\beta}{beta}.
+}
+
 \examples{
 # a 10-unit cut, a million people, 800 deaths per 100,000 a year
 mortdisp(10, 1e6, 0.008, 0.0039)

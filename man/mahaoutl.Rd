@@ -78,6 +78,31 @@ no more complete rows than columns; collinear columns (smallest eigenvalue
 of \eqn{S} at most \eqn{10^{-8}} times the largest); \code{alpha} outside
 (0, 1).
 }
+\section{Setting and notation}{
+
+Rows \eqn{x_i \in \mathbb{R}^p}{x_i} of the numeric columns (complete
+rows), centre \eqn{c}{c} and scatter \eqn{S}{S} as above, \eqn{d^2_i}{d2_i}
+the squared distance, \eqn{p_i = P(\chi^2_p \ge d^2_i)}{p_i = P(chi2_p >=
+d2_i)} and the flag \eqn{p_i < \alpha}{p_i < alpha} (\code{alpha}).
+}
+
+\section{Algorithm}{
+
+Centre and scales (medians and MADs, or means and standard
+deviations), the covariance of the standardised data and its inverse
+(fewer complete rows than columns, or a singular \eqn{S}{S}, refused), the
+distances and the
+chi-square tail. Closed forms, \eqn{O(n p^2 + p^3)}{O(n p^2 + p^3)}.
+}
+
+\section{Assumptions}{
+
+The chi-square reference holds for multivariate normal rows with known
+centre and scatter; with estimated ones and heavy tails it is
+approximate, and several outliers can mask one another (the scatter is
+not high-breakdown).
+}
+
 \examples{
 set.seed(1)
 n <- 200

@@ -55,6 +55,25 @@ Errors: \code{data} not a data frame; fewer than two numeric columns;
 \code{n} not one positive whole number; \code{minabs} not one number in
 \eqn{[0, 1]}; an invalid \code{mthd}.
 }
+\section{Setting and notation}{
+
+As in \code{\link[=cortbl]{cortbl()}}: \eqn{r_{jk}}{r_jk} over the complete rows of each
+pair; the pairs ranked by \eqn{|r_{jk}|}{|r_jk|}.
+}
+
+\section{Algorithm}{
+
+The correlations of \code{\link[=cortbl]{cortbl()}} with three complete pairs at least, the
+pairs with \eqn{|r| \ge}{|r| >=} \code{minabs} kept, sorted by
+\eqn{|r|}{|r|} decreasing, the first \code{n} returned.
+}
+
+\section{Assumptions}{
+
+Descriptive; the largest of many correlations is biased upwards (a
+selection effect), so a strong pair on few rows may be chance.
+}
+
 \examples{
 set.seed(1)
 n <- 200

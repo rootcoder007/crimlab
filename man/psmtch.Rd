@@ -46,6 +46,13 @@ table and the weights returned here. Check the balance of the matched
 sample with \code{\link[=smdbal]{smdbal()}} and the weights \code{w}.
 }
 \details{
+\strong{Setting and notation.} Units \eqn{i = 1, \dots, n}{i = 1,
+..., n}, the treatment \eqn{d_i}, the score \eqn{e_i \in (0, 1)}{e_i
+in (0, 1)} taken as known, \eqn{l_i = \log(e_i / (1 - e_i))}{l_i =
+log(e_i / (1 - e_i))}, the outcome \eqn{y_i}; the estimand is the
+effect on the treated, \eqn{\tau = E[Y(1) - Y(0) \mid D = 1]}{tau =
+E[Y(1) - Y(0) | D = 1]}, among the treated that are matched.
+
 With \eqn{l_i} the logit of the score, the distance of a treated unit
 \eqn{i} from a control \eqn{j} is \eqn{|l_i - l_j|}; \eqn{i} takes the
 \code{k} nearest controls (ties by the lower row), only those within
@@ -73,6 +80,25 @@ y_l)^2 / 2} from the control \eqn{l} nearest to \eqn{j} (their estimator with
 one match). The scores are treated as known (Abadie and Imbens 2016 adjust
 for estimated ones; not done here), and their theory does not cover a
 caliper. The interval is normal.
+
+\strong{Algorithm.} Exact search, no iteration: for each treated
+unit the absolute logit distances to all controls are sorted (stable,
+so ties go to the lower row) and the first \eqn{\min(k, \cdot)}{min(k,
+.)} within the caliper width \eqn{c\,\mathrm{sd}(l)}{c sd(l)} (the
+standard deviation over all units, divisor \eqn{n - 1}) are kept, so
+\eqn{k_i \le k}{k_i <= k}; controls tied with the \eqn{k}-th are
+dropped, where Abadie and Imbens (2006) keep them all. The weights \code{w}
+are 1 for each treated unit matched and \eqn{K_j} for each control.
+\eqn{\hat\sigma_j^2}{sigma_j^2} uses the nearest other control in
+\eqn{l} (the lower row on a tie) and enters only where
+\eqn{K_j^2 - K'_j > 0}{K_j^2 - K'_j > 0}. Work \eqn{O(n_1 n_0 \log
+n_0)}{O(n_1 n_0 log n_0)}.
+
+\strong{Assumptions.} SUTVA, unconfoundedness of \eqn{Y(0)} given the
+score, \eqn{e_i < 1} for the treated (controls near every treated
+score), and correct scores. With a caliper the estimand is the effect
+on the treated that have a match, not on all treated (\code{nun} counts
+those dropped).
 
 The estimate is that of a causal effect only if the scores hold every
 common cause of treatment and outcome; matching compares like with

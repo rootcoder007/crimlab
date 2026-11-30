@@ -105,8 +105,11 @@ them; not computed here); (7) run a placebo outcome without a pollution
 pathway (any outcome in \code{\link[=ivfe]{ivfe()}} or \code{\link[=ppmlcf]{ppmlcf()}}); (8) check robustness
 to place-by-month fixed effects; (9) validate the exposure against
 ground monitors at the scale of the contrasts used.
+}
+\section{Setting and notation}{
 
-In symbols, with \eqn{T^{up}} and \eqn{T^{low}} the two temperatures,
+Readings \eqn{h}{h} (rows), groups \eqn{g}{g} (\code{by}). With \eqn{T^{up}}{T^up}
+and \eqn{T^{low}}{T^low} the two temperatures,
 \eqn{\Delta = T^{up} - T^{low}}{Delta = T^up - T^low} (\code{"upper"}) or
 \eqn{-\Delta}{-Delta}
 (\code{"ground"}) is \code{diff} and \eqn{inv = 1(\Delta > 0)}{inv = 1 when Delta >
@@ -116,6 +119,27 @@ temperatures, \code{diff} is the mean difference and \eqn{inv_g =
 \eqn{\max_h 1(\Delta_h > 0)}{1 when some Delta_h > 0} (\code{"any"}) or
 \eqn{1(\bar\Delta_g > 0)}{1 when mean Delta_g > 0} (\code{"mean"}).
 }
+
+\section{Algorithm}{
+
+Element by element: the difference by \code{sign}, the indicator \eqn{\Delta
+> 0}{Delta > 0} (equal temperatures are not an inversion), the bins by
+\code{cut(diff, brk)} (right-closed). With \code{by}, the readings with both
+temperatures are grouped (groups sorted), \code{n} counted, \code{diff} averaged
+and \code{inv} set by \code{rule}; a group without such a reading has \code{NA}.
+\code{diag} counts the rows (or groups) with a value, the share with
+\eqn{inv = 0}{inv = 0} and the range of \code{diff}. \eqn{O(n)}{O(n)}.
+}
+
+\section{Assumptions}{
+
+The two series are at the same place and time and in the same unit;
+the upper one is a real layer above the ground everywhere (check 1
+above), and readings near dawn are what an inversion measure needs
+(check 2). The rule \code{"all"} over readings with gaps judges a day by
+the readings it has, which favours inversions on days with few.
+}
+
 \examples{
 invsn(c(10, 5, 2), c(8, 6, 2))
 # three-hourly readings, one row per day: inverted when every reading is

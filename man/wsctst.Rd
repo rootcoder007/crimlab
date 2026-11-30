@@ -54,6 +54,32 @@ them. Drukker does not say whether the second regression has a
 constant; \code{cons = FALSE} (the default) leaves it out, since the
 residuals of the first have none to absorb.
 }
+\section{Setting and notation}{
+
+Units \eqn{i}{i} (\eqn{G}{G} with a pair of consecutive differences),
+periods \eqn{t}{t}; \eqn{\Delta}{D} the first difference; \eqn{H_0}{H0}:
+the errors in levels are serially uncorrelated, so that \eqn{\rho =
+-0.5}{rho = -0.5}.
+}
+
+\section{Algorithm}{
+
+(1) Least squares of \eqn{\Delta y}{Dy} on \eqn{\Delta x}{Dx}, no
+constant; (2) least squares of the residual on its lag (with \code{cons}, a
+constant too), the cluster-robust variance by unit with the factor of
+\code{ssc} (CR1: \eqn{G/(G-1) \cdot (n-1)/(n-k)}{G/(G-1) (n-1)/(n-k)}); (3)
+\eqn{F}{F} and \eqn{p = P(F_{1, G-1} \ge F)}{p = P(F(1, G-1) >= F)}.
+Closed forms.
+}
+
+\section{Assumptions}{
+
+Strictly exogenous regressors, many units (the clustered variance is
+asymptotic in \eqn{G}{G}), and at least three periods per unit. The
+test has power against first-order autocorrelation; it is not a test
+of the model.
+}
+
 \examples{
 set.seed(8)
 d <- expand.grid(year = 1:8, prov = paste0("p", 1:40))

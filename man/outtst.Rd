@@ -37,6 +37,25 @@ The outcome test and the threshold test are rows 7 and 8 of the summary of
 tests in Barocas, Hardt and Narayanan (2023, Table 7.1), which notes
 infra-marginality as the limit of the first.
 }
+\section{Setting and notation}{
+
+Members \eqn{i}{i} of one group with chance of guilt \eqn{q_i}{q_i},
+weight \eqn{w_i}{w_i} (1 by default), threshold \eqn{t}{t}.
+}
+
+\section{Algorithm}{
+
+Weighted sums over \eqn{q_i > t}{q_i > t}; closed form (\code{hit} is \code{NaN}
+when nobody is searched).
+}
+
+\section{Assumptions}{
+
+Officers search exactly when the chance of guilt exceeds \eqn{t}{t}
+and the chances are known: the function shows what follows from that
+model, it estimates nothing.
+}
+
 \examples{
 outtst(q = c(0.1, 0.5, 0.9), t = 0.3)
 }

@@ -48,6 +48,34 @@ Errors: \code{num} or \code{den} below 0, or of different lengths; \code{win} no
 whole number from 1; \code{lag} not a whole number from 0; \code{grp} not one
 label per period.
 }
+\section{Setting and notation}{
+
+Periods \eqn{t = 1, \dots, T}{t = 1, ..., T} within a group (the rows of
+the group in the order given), \eqn{y_t}{y_t} the later stage (\code{num}),
+\eqn{x_t}{x_t} the earlier (\code{den}), \eqn{w}{w} = \code{win}, \eqn{\ell}{l} =
+\code{lag}. The numerator window is full from \eqn{t = w}{t = w} and the
+denominator window from \eqn{t = w + \ell}{t = w + l}; \code{num} and \code{den}
+of the result are the two sums, each \code{NA} until its window is full.
+}
+
+\section{Algorithm}{
+
+Rows are grouped by label (groups in label order, the order within a
+group kept: a stable sort), and in each group the two sums are carried
+along, adding the term that enters and subtracting the one that leaves
+(compensated sums), \eqn{O(T)}{O(T)}. A denominator of 0 gives \code{NA}.
+Periods are taken as consecutive: a missing period must be a row of 0,
+not left out.
+}
+
+\section{Assumptions}{
+
+The rate estimates the share of the earlier stage that reaches the
+later one when every case moves after exactly \eqn{\ell}{l} periods and
+the flows are steady; with a spread of delays it is a weighted mix of
+cohorts, and a ratio above 1 is possible.
+}
+
 \examples{
 jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
       win = 3, lag = 1)

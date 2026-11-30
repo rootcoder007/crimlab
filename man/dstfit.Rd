@@ -118,6 +118,28 @@ an unknown family or one the data do not allow. The bootstrap is drawn
 from R's generator seeded with \code{seed} for this call only; the
 session's random stream is left as it was.
 }
+\section{Setting and notation}{
+
+Values \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (the non-missing ones), taken as
+independent draws from one distribution; a family \eqn{F(\cdot;
+\vartheta)}{F(.; theta)} with \eqn{p}{p} parameters,
+\eqn{\hat\vartheta}{theta_hat} its maximum likelihood estimate,
+\eqn{\ell}{loglik} the maximised log-likelihood, \eqn{x_{(i)}}{x_(i)} the
+order statistics, \eqn{F_n}{Fn} the empirical distribution function,
+\eqn{B}{B} = \code{nboot} resamples.
+}
+
+\section{Assumptions}{
+
+The values are independent and identically distributed; AIC and BIC
+compare the families as approximations, and the best by AIC need not be
+adequate (look at \code{ks} and \code{ad}, and at the data). The Hill estimator
+assumes a Pareto-type tail above the \eqn{k}{k}-th largest value; its
+interval is asymptotic and its value moves with \eqn{k}{k}. The
+percentile bootstrap intervals are rough for \eqn{B}{B} below about
+1000 and for parameters near a boundary.
+}
+
 \examples{
 set.seed(1)
 x <- stats::rgamma(300, shape = 2, rate = 0.5) # simulated

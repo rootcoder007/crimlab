@@ -61,6 +61,38 @@ sum log(x / xmin)} (Hill 1975), each with standard error
 \eqn{S} the empirical and \eqn{P} the fitted distribution function of
 the tail (Clauset, Shalizi and Newman 2009, section 3).
 }
+\section{Setting and notation}{
+
+The symbols above; \eqn{n}{n} the tail size (\code{ntl}), \eqn{\alpha}{alpha}
+the exponent, \eqn{P(u)}{P(u)} the fitted distribution function of the
+tail: \eqn{1 - \zeta(\alpha, u + 1) / \zeta(\alpha, x_{min})}{1 -
+zeta(alpha, u + 1) / zeta(alpha, xmin)} for the discrete law, \eqn{1 -
+(u / x_0)^{1 - \alpha}}{1 - (u / x0)^(1 - alpha)} for the closed forms,
+\eqn{x_0 = x_{min} - 1/2}{x0 = xmin - 1/2} (\code{approx}) or \eqn{x_{min}}{xmin}
+(\code{discrete = FALSE}).
+}
+
+\section{Algorithm}{
+
+Discrete: golden-section search of the negative log-likelihood on
+\eqn{[1.0001, 25]}{[1.0001, 25]} until the bracket is below
+\eqn{10^{-11}(1 + \alpha)}{1e-11 (1 + alpha)}; the Hurwitz zeta by
+direct terms up to \eqn{q + N \ge \max(20, 2s)}{q + N >= max(20, 2 s)}
+and the Euler-Maclaurin tail with ten Bernoulli terms; an estimate
+within \eqn{10^{-3}}{1e-3} of either end is not \code{reliable}. The KS
+distance is taken at each distinct tail value (for the continuous law
+also just below it). Closed forms otherwise.
+}
+
+\section{Assumptions}{
+
+The tail above \eqn{x_{min}}{xmin} follows the power law and the values
+are independent; the standard errors are asymptotic and understate the
+uncertainty for small tails. \code{xmin} is taken as given (the default is a
+rule of thumb, not the KS-minimising choice of Clauset et al.), and no
+goodness-of-fit p-value is computed: \code{ks} alone does not test the law.
+}
+
 \examples{
 set.seed(4)
 k <- floor(runif(400)^(-1 / 1.5))

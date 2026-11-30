@@ -35,6 +35,22 @@ A table with no rows gives zeros. Columns are taken
 by position, so duplicate or empty column names are fine. Errors when
 \code{data} is not a data frame or has no columns.
 }
+\section{Setting and notation}{
+
+\eqn{n}{n} rows, \eqn{p}{p} columns, \eqn{M}{M} missing cells,
+\eqn{C}{C} complete rows, as above.
+}
+
+\section{Algorithm}{
+
+Counts by \code{is.na()} and \code{complete.cases()}; closed forms.
+}
+
+\section{Assumptions}{
+
+None: the summaries describe the table.
+}
+
 \examples{
 df <- data.frame(a = c(1, NA, 3), b = c(NA, NA, 3), c = 1:3)
 misssmry(df)

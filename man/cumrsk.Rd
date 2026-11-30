@@ -72,6 +72,40 @@ Errors: \code{age} not increasing or not finite; \code{ev} below 0; \code{pop} o
 (and deaths) than people at risk at some age; \code{level} not between 0 and
 1.
 }
+\section{Setting and notation}{
+
+Ages \eqn{a_1 < \dots < a_J}{a_1 < ... < a_J}; at age \eqn{a_j}{a_j},
+\eqn{e_j}{e_j} first events (\code{ev}), \eqn{P_j}{P_j} the population
+(\code{pop}), \eqn{N_j}{N_j} those at risk (\code{atrisk}, or \eqn{P_j (1 -
+F_{j-1})}{P_j (1 - F_(j-1))} with \eqn{F_0 = 0}{F_0 = 0}; with death
+rates too it is this \eqn{N_j}{N_j}), \eqn{q_j}{q_j} the death rate
+(\code{dth}), \eqn{h_j}{h_j} the hazard, \eqn{S_j}{S_j} the share still
+without an event and \eqn{F_j}{F_j} the cumulative risk (\code{cumrisk}).
+\eqn{z = z_{(1 + \mathrm{level}) / 2}}{z = z_((1 + level) / 2)}.
+}
+
+\section{Algorithm}{
+
+One pass over the ages in order: \eqn{N_j}{N_j}, \eqn{h_j = e_j /
+N_j}{h_j = e_j / N_j} (refused above 1), then \eqn{S_j, F_j, V_j}{S_j,
+F_j, V_j} as above (\eqn{V_j = \infty}{V_j = Inf} once some \eqn{h_i =
+1}{h_i = 1}, when \eqn{S_j = 0}{S_j = 0} and the interval is the point
+1), or with death rates \eqn{F_j}{F_j} and \eqn{L_{j+1}}{L_(j+1)},
+refused when \eqn{L}{L} turns negative. \eqn{O(J)}{O(J)}.
+}
+
+\section{Assumptions}{
+
+The interval treats \eqn{N_j}{N_j} as the number of independent people
+at risk observed at age \eqn{a_j}{a_j} (a life table of one cohort);
+with populations of different cohorts in one period it is a
+synthetic-cohort figure whose sampling variance is not that of a
+cohort, and with registered counts (a census of events) the interval
+measures only the binomial variation of the hazards. A first event is
+counted once: counts that include repeat events overstate the risk.
+Migration is ignored.
+}
+
 \examples{
 cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
 }

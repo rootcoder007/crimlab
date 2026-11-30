@@ -41,6 +41,30 @@ scale, so a response to the expected cost has \eqn{\beta_3 = -\rho
 discount rate \eqn{\rho}{rho} the response implies. The rate is identified
 only under that model of the response.
 }
+\section{Setting and notation}{
+
+Regimes \eqn{r = 1, \dots, n}{r = 1, ..., n} with \eqn{(p_r, s_r,
+c_r)}{(p_r, s_r, c_r)} and, when given, responses \eqn{y_r}{y_r};
+\eqn{X}{X} the \eqn{n \times 4}{n x 4} design.
+}
+
+\section{Algorithm}{
+
+The rank of \eqn{X}{X} column by column, a column whose
+part not explained by those before it is below \eqn{10^{-7}}{1e-7} of
+its norm adding nothing; each dimension's identification by the rank
+with and without its column; with \code{y} and full rank, the least-squares
+coefficients and \eqn{\hat\rho = -\hat\beta_3 / \hat\beta_1}{rho =
+-b3 / b1}.
+}
+
+\section{Assumptions}{
+
+A linear response in the design's terms; identification here is
+algebraic (rank), not statistical: collinear but not exactly so
+dimensions are reported identified while their estimates are imprecise.
+}
+
 \examples{
 # certainty varied at fixed severity and celerity
 dtrid(p = c(0.1, 0.3, 0.5), s = c(2, 2, 2), c = c(30, 30, 30))

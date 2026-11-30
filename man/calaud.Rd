@@ -76,7 +76,11 @@ large-sample one from the t distribution, as \code{\link[stats:cor.test]{stats::
 them. A group's mean gap is tested against shuffling the groups across
 the areas, \code{nperm} times; \code{between} tests all groups at once by the
 between-group sum of squares of the gaps (the gaps sum to 0).
+}
+\section{Setting and notation}{
 
+Records are rolled up to areas \eqn{j = 1, \dots, m}{j = 1, ..., m};
+groups \eqn{h}{h}; \eqn{B}{B} permutations.
 With \eqn{R_j} and \eqn{Q_j} the risk and outcome ranks of area
 \eqn{j} of \eqn{m}, the gap is \eqn{g_j = Q_j - R_j}, Spearman's
 statistic \eqn{S = \sum_j (R_j - Q_j)^2}{S = sum_j (R_j - Q_j)^2},
@@ -90,6 +94,26 @@ gbar_h^2}. A group's \code{p} is \eqn{(1 + G) / (1 + B)}, \eqn{B} = \code{nperm}
 and \eqn{G} the permutations whose group sum of gaps is at least the
 observed one in absolute value; \code{between}'s \code{p} is the same with
 \eqn{SS}.
+}
+
+\section{Algorithm}{
+
+(1) Roll-up by area as above. (2) Ranks by \code{rank()} of the negated
+values (ties averaged). (3) \eqn{\rho}{rho}, \code{pex} by AS 89 and \code{pt}.
+(4) The group sums of the gaps; then \eqn{B}{B} times the group labels
+of the areas are shuffled (a permutation of the \eqn{m}{m} labels,
+drawn at \code{seed}) and the sums and \eqn{SS}{SS}
+recomputed; values within rounding of the observed one count as at
+least as large. \eqn{O(B m)}{O(B m)}.
+}
+
+\section{Assumptions}{
+
+The permutation test treats the areas' group labels as exchangeable
+under the null of no association between group and gap; areas that are
+spatially correlated (neighbours alike in group and gap) make it too
+liberal. The ranking comparison ignores how much the values differ:
+two areas a rank apart may be nearly equal.
 
 The audit compares the algorithm with the records, not with crime: a
 recorded outcome follows where the police looked as well as what
@@ -105,6 +129,7 @@ three areas; \code{population} not positive, not one value within an area,
 not one per record or per area, naming an area twice or missing one;
 \code{nperm} not a whole number from 0; \code{seed} out of range.
 }
+
 \examples{
 set.seed(3)
 d <- fairsim(4000, nareas = 24, bias = 0.5, seed = 1)

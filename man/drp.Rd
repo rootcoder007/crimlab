@@ -52,6 +52,27 @@ Neither function modifies anything in place.
 Errors: \code{data} not a data frame (or with missing or duplicated
 names); \code{which} other than \code{"rows"} and/or \code{"cols"}.
 }
+\section{Setting and notation}{
+
+A table of \eqn{n}{n} rows and \eqn{p}{p} columns, \eqn{x_{ij}}{x_ij} its
+cells; column \eqn{j}{j} is empty when \eqn{x_{ij}}{x_ij} is missing for
+every \eqn{i}{i}, constant when it has one distinct non-missing value
+(\eqn{|\{x_{ij}\}| = 1}{#distinct(x_.j) = 1}, \code{NA} counted as a value
+with \code{naasval}); a row is empty when every remaining cell is missing.
+}
+
+\section{Algorithm}{
+
+One pass over the columns (and, for rows, over the rows) testing those
+definitions, then the subset. No estimation.
+}
+
+\section{Assumptions}{
+
+None; the functions remove what carries no information in this table,
+which may carry information when tables are compared (see above).
+}
+
 \examples{
 df <- data.frame(
   keep = c(1, 2, NA),

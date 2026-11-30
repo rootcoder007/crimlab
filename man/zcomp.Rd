@@ -40,10 +40,33 @@ the \eqn{m} units (divisor \eqn{m - 1}),
   z_uc.}
 The composite ranks units against one another in this set; it has no
 unit, and adding or removing a unit changes every value.
+}
+\section{Setting and notation}{
+
+Units \eqn{u = 1, \dots, m}{u = 1, ..., m}, categories \eqn{c}{c},
+counts \eqn{x_{uc}}{x_uc} (summed over rows, 0 when absent), weights
+\eqn{w_c}{w_c} (1 each by default); the symbols above.
+}
+
+\section{Algorithm}{
+
+The units-by-categories matrix of counts, column means and standard
+deviations, \eqn{z_{uc}}{z_uc} (0 for a category with \eqn{s_c = 0}{s_c
+= 0}), the weighted row sums, and ranks with ties at the lowest rank
+(\code{rank(-comp, ties.method = "min")}). Closed forms.
+}
+
+\section{Assumptions}{
+
+Standardising treats a unit's excess in a rare category like the same
+excess in a common one; with skewed counts a single extreme unit
+dominates the standard deviation. Counts are not divided by population
+here: give rates for units of different sizes.
 
 Errors: \code{x} below 0; \code{unit} with fewer than two units; \code{cat} not one
 label per row; \code{w} below 0, or unnamed and not one per category.
 }
+
 \examples{
 d <- data.frame(hood = rep(c("a", "b", "c"), 2),
                 kind = rep(c("assault", "theft"), each = 3),

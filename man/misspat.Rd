@@ -55,6 +55,25 @@ A frame with no rows gives an empty table.
 Errors: \code{data} not a data frame, without columns, or with missing or
 duplicated names; \code{maxpat} not one positive whole number.
 }
+\section{Setting and notation}{
+
+Rows \eqn{i = 1, \dots, N}{i = 1, ..., N}; the pattern of a row is the
+vector \eqn{(1\{x_{i1}\ \mathrm{missing}\}, \dots)}{(1{x_i1 missing},
+...)} written as a code; \eqn{n_p}{n_p} the rows with pattern \eqn{p}{p}.
+}
+
+\section{Algorithm}{
+
+The codes by \code{is.na()} row by row, \code{table()}, the sort above and the
+cut at \code{maxpat}. No estimation.
+}
+
+\section{Assumptions}{
+
+None; a pattern describes these rows. Whether a pattern is ignorable
+(missing at random) cannot be read from it.
+}
+
 \examples{
 # Two columns missing in the SAME rows: one structural gap.
 structural <- data.frame(

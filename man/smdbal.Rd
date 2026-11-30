@@ -63,6 +63,34 @@ largest inverse probability weight (\code{wmax}); \code{ovl} is \code{TRUE} when
 lies outside the common range. The propensity is the logistic
 regression of \code{d} on \code{x} unless \code{ps} gives it.
 }
+\section{Setting and notation}{
+
+Covariates \eqn{x_{ij}}{x_ij}, \eqn{j = 1, \dots, p}{j = 1, ..., p};
+arms \eqn{a \in \{0, 1\}}{a in {0, 1}}; weights \eqn{w_i}{w_i};
+\eqn{m_a, s_a^2}{m_a, s_a^2} as above; propensity \eqn{e_i}{e_i}. The
+common range is \eqn{[\max(\min_1 e, \min_0 e), \min(\max_1 e,
+\max_0 e)]}{[max(min1 e, min0 e), min(max1 e, max0 e)]}; \code{out} the share
+of units outside it; \code{wmax} \eqn{\max_i \{d_i / e_i + (1 - d_i) / (1 -
+e_i)\}}{max_i (d_i / e_i + (1 - d_i) / (1 - e_i))}.
+}
+
+\section{Algorithm}{
+
+Per covariate and arm: unweighted means and variances, weighted means,
+the differences and ratios; the propensity by the logistic regression
+of \code{\link[=cbatt]{cbatt()}} unless given; then the ranges. Closed forms, \eqn{O(n
+p)}{O(n p)}.
+}
+
+\section{Assumptions}{
+
+Balance of the means and variances of the covariates given is
+necessary, not sufficient, for balance of their joint distribution;
+interactions and other functions of the covariates should be checked
+too. The 0.1 rule is a convention, not a test; no p-values are given
+(they depend on the sample size, balance does not).
+}
+
 \section{Worked example}{
 
 See the Golub Capital Social Impact Lab (2023, secs. 3.5 and 3.7) for a

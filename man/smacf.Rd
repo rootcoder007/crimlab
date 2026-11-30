@@ -80,8 +80,7 @@ stress decreases by less than \code{tol} or after \code{maxit} steps.
 
 \strong{Assumptions.} A local minimum from one start; the solution is
 defined up to rotation, reflection and translation.
-}
-\details{
+
 \strong{Options.} With \code{cons}, \code{p} other than 2 or \code{nstart} above 1 the
 fit is the majorisation of De Leeuw and Heiser (1980) and Groenen,
 Mathar and Heiser (1995), as Borg and Groenen (2005, sections 10.3, 13.4

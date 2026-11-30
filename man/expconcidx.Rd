@@ -53,6 +53,37 @@ the rich, and anything between an even distribution. Income only needs
 an order: an amount, a quintile number or a rank all give the same
 index.
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, n}{i = 1, ..., n} (the complete rows), exposure
+\eqn{h_i \ge 0}{h_i >= 0}, income \eqn{u_i}{u_i}; \eqn{rank_i}{rank_i}
+the mid-rank of \eqn{u_i}{u_i} (ties take the mean of their ranks),
+\eqn{R_i = (rank_i - 1/2) / n}{R_i = (rank_i - 1/2) / n}, \eqn{\bar R}{Rbar}
+its mean (1/2), \eqn{\mu = \bar h}{mu = hbar}. The concentration curve is
+the points \eqn{(k / n, \sum_{j \le k} h_{(j)} / \sum_j h_j)}{(k / n,
+sum_(j <= k) h_(j) / sum_j h_j)}, \eqn{k = 1, \dots, n}{k = 1, ..., n},
+with the units ordered by income and, among equal incomes, by exposure.
+}
+
+\section{Algorithm}{
+
+Sort by income (stable), assign mid-ranks, compute the means with a
+second correcting pass and the covariance with divisor \eqn{n}{n}
+(long double sums), then \eqn{CI = 2\,\mathrm{cov} / \mu}{CI = 2 cov /
+mu}; sort again with exposure as the second key for the curve.
+\eqn{O(n \log n)}{O(n log n)}. Refused: an exposure that is 0 everywhere
+(\eqn{\mu = 0}{mu = 0}) and a single income level (no ranking).
+}
+
+\section{Assumptions}{
+
+Each row is one person or an area with the same weight: rows of areas
+of different populations are not weighted by population here (repeat
+the rows, or use people). No standard error is given (no delta-method
+or regression-based variance is implemented). The index measures
+association with the income order, not that income causes the exposure.
+}
+
 \examples{
 d <- data.frame(exposure = c(30, 25, 20, 15, 10), income = 1:5)
 ci <- expconcidx(d, "exposure", "income")

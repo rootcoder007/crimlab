@@ -55,6 +55,35 @@ Lambda = sum_h (1 - w_h / W)^2 / (n_h - 1)}, is
   (k - 1)] / [1 + 2 (k - 2) Lambda / (k^2 - 1)]}
 on \eqn{k - 1} and \eqn{(k^2 - 1) / (3 \Lambda)}{(k^2 - 1) / (3
 Lambda)} degrees of freedom, as \code{\link[stats:oneway.test]{stats::oneway.test()}} gives it.
+}
+\section{Setting and notation}{
+
+Cases \eqn{i}{i} with score \eqn{x_i}{x_i} in groups \eqn{h = 1,
+\dots, k}{h = 1, ..., k}; the symbols are those above, and
+\eqn{t_{n-k}}{t_(n - k)} is the \eqn{(1 + \mathrm{conf}) / 2}{(1 +
+conf) / 2} quantile of Student's t on \eqn{n - k}{n - k} degrees of
+freedom; \code{se} is \eqn{s_p \sqrt{1/n_h + 1/n_r}}{s_p sqrt(1/n_h +
+1/n_r)}.
+}
+
+\section{Algorithm}{
+
+Group counts, means, medians and standard deviations (divisor \eqn{n_h
+- 1}{n_h - 1}); the pooled variance and the gaps; the one-way analysis
+of variance \eqn{F = [\sum_h n_h (\bar x_h - \bar x)^2 / (k - 1)] /
+s_p^2}{F = [sum_h n_h (xbar_h - xbar)^2 / (k - 1)] / s_p^2} on \eqn{k
+- 1}{k - 1} and \eqn{n - k}{n - k} degrees of freedom; Welch's
+statistic as above. Closed forms.
+}
+
+\section{Assumptions}{
+
+The analysis of variance and the gaps' intervals assume independent
+cases with normal scores of equal variance in every group (the
+intervals are robust to non-normality in large groups, not to unequal
+variances with unequal sizes); Welch's test drops the equal variance.
+Scores bounded in \link{0, 1} and skewed make the normal reference rough in
+small groups.
 
 A gap in mean scores is not by itself a sign of bias: a score built to
 predict an outcome differs between groups whose rates of that outcome
@@ -65,6 +94,7 @@ Run on the cases with y = 1 (or y = 0) only, the gaps in mean score measure
 balance for the positive (negative) class, a relaxation of separation
 (Barocas, Hardt and Narayanan 2023, Table 3.5).
 }
+
 \examples{
 set.seed(7)
 g <- rep(c("x", "y", "z"), c(40, 40, 20))

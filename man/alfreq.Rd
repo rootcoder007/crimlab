@@ -99,10 +99,11 @@ alfreq(prof, cnt, nsim = 2000, seed = 7)[c("mp", "up", "log10lo")]
 Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, chapter 11, section 11.2. Chapman and Hall/CRC, Boca
-Raton.
+Raton. \doi{10.1201/9780367527709}
 
 Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
 science. In the same handbook, chapter 8, section 8.7.1.
+\doi{10.1201/9780367527709}
 }
 \seealso{
 \code{\link[=gtmp]{gtmp()}}, \code{\link[=hapmp]{hapmp()}}.

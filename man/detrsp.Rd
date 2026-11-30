@@ -33,6 +33,27 @@ never rises when the sanction schedule grows faster: convexity buys a
 unique and smooth response, not its direction. Gives the chosen level at
 each certainty; of tied optima (within \code{1e-12}), the largest.
 }
+\section{Setting and notation}{
+
+Levels \eqn{x_1 < \dots < x_n}{x_1 < ... < x_n} with benefits
+\eqn{B(x_k)}{B(x_k)} and sanctions \eqn{S(x_k)}{S(x_k)} (increasing);
+certainties \eqn{p \ge 0}{p >= 0}.
+}
+
+\section{Algorithm}{
+
+For each \eqn{p}{p}, the net benefit at every level, its maximum, and
+the largest level within \eqn{10^{-12}}{1e-12} of it. \eqn{O(n)}{O(n)}
+per certainty; exact on the menu.
+}
+
+\section{Assumptions}{
+
+A risk-neutral offender who knows \eqn{p}{p} and \eqn{S}{S} and chooses
+from a finite menu; perceived and actual certainty are the same. It is
+the model's comparative static, not an estimate.
+}
+
 \examples{
 x <- 0:10
 detrsp(x, ben = 3 * sqrt(x) - (x \%\% 3 == 0), sanc = x^1.5,

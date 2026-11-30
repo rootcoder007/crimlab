@@ -39,6 +39,30 @@ goes to the tile above or to its right, one on the outer edge to the
 tile inside. These are the values of \code{spatstat.explore::quadrat.test()}.
 The counts feed \code{\link[=morsta]{morsta()}}.
 }
+\section{Setting and notation}{
+
+Tiles \eqn{k = 1, \dots, K}{k = 1, ..., K} of equal area, counts
+\eqn{n_k}{n_k}, \eqn{n = \sum_k n_k}{n = sum_k n_k}, \eqn{e = n / K}{e =
+n / K}; \eqn{H_0}{H0}: complete spatial randomness (the points
+independent and uniform in the rectangle, given \eqn{n}{n}).
+}
+
+\section{Algorithm}{
+
+Each point's tile by its coordinates (the boundary rule above), the
+counts, \eqn{X^2}{X2} and the two p-values from the chi-square on
+\eqn{K - 1}{K - 1} degrees of freedom: the upper tail, and twice the
+smaller tail (at most 1). \eqn{O(n + K)}{O(n + K)}.
+}
+
+\section{Assumptions}{
+
+The chi-square reference is asymptotic: it needs expected counts of
+about 5 or more per tile; with fewer use a simulated reference. The
+result depends on the tile size, and inhomogeneity (a varying intensity)
+and clustering are not told apart.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(100, 0, 2), y = runif(100))

@@ -81,6 +81,24 @@ test enumerates every table with the observed margins and refuses one
 that would take more than 1e7 tables. With \code{agg} other than \code{"n"},
 \code{"sum"} or \code{"dist"} the table holds values, not counts, and the
 statistics are \code{NA}.
+}
+\section{Setting and notation}{
+
+Records \eqn{l}{l} with row label \eqn{a_l}{a_l} and column label
+\eqn{b_l}{b_l}; the \eqn{r \times c}{r x c} table \eqn{n_{ij}}{n_ij}
+(rows counted, a count column summed, or distinct ids counted per
+cell), margins \eqn{n_{i+}, n_{+j}}{n_i+, n_+j}, total \eqn{n}{n}; the
+symbols above. \eqn{H_0}{H0}: rows and columns independent (or the
+rows' distributions equal).
+}
+
+\section{Assumptions}{
+
+Each record is one independent observation in one cell; the chi-square
+and \eqn{G^2}{G2} references are asymptotic (expected counts of about 5
+or more), the exact test conditions on both margins. Counts of distinct
+ids or summed aggregates are taken as such counts, which is right only
+when each unit is counted once.
 
 A test says whether rows and columns are associated in these records,
 and V how strongly; neither says why, and records of police or court
@@ -93,6 +111,7 @@ The 2 x 2 statistic's closed form and its invariance to swapping rows:
 nats, the information form of independence in Barocas, Hardt and Narayanan
 (2023, ch. 3).
 }
+
 \examples{
 # force type by weapon, one row per incident
 wp <- c("none", "none", "knife", "gun", "none", "knife", "gun", "none")

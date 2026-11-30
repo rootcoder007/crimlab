@@ -45,6 +45,26 @@ Barocas, Hardt and Narayanan (2023, ch. 9) list as able to carry over to
 models; this test compares a sample's group counts with known population
 shares.
 }
+\section{Setting and notation}{
+
+Categories \eqn{j = 1, \dots, k}{j = 1, ..., k} (the union of both
+arguments' names), \eqn{O_j}{O_j}, \eqn{e_j}{e_j} (counts or
+proportions), \eqn{N = \sum O_j}{N = sum O_j}; \eqn{H_0}{H0}: the new
+sample is multinomial with probabilities \eqn{e_j / \sum e}{e_j / sum e}.
+}
+
+\section{Algorithm}{
+
+Alignment by name, \eqn{E_j}{E_j}, \eqn{X^2}{X2} and \eqn{P(\chi^2_{k-1}
+\ge X^2)}{P(chi2_(k-1) >= X2)}. Closed form.
+}
+
+\section{Assumptions}{
+
+Independent observations; the reference taken without error; expected
+counts large enough for the chi-square reference.
+}
+
 \examples{
 ref <- c(a = 50, b = 30, c = 20)
 drftchisq(c(a = 100, b = 60, c = 40), ref)

@@ -137,6 +137,28 @@ criminals are left (the figure's transition at 0.925). With temptation
 criminals, as in the figure; its first-order transition at 0.5625
 falls lower on a lattice of 100 (0.55 already ends with inspectors).
 }
+\section{Setting and notation}{
+
+Strategies C, P, O (ordinary, criminal, inspector) with shares
+\eqn{x_k}{x_k}; grid points \eqn{(T, g)}{(T, g)}; the symbols above.
+}
+
+\section{Algorithm}{
+
+Mean field: \code{steps} discrete replicator steps at each grid point.
+Lattice: the random sequential updates above, every uniform from the
+package's generator at \code{seed}, then the shares after the last step.
+\eqn{O(\mathrm{steps}\, n_T n_g)}{O(steps nT ng)} or
+\eqn{O(\mathrm{steps}\, L^2 n_T n_g)}{O(steps L^2 nT ng)}.
+}
+
+\section{Assumptions}{
+
+The payoffs above, relative to a fine of 1; the phases depend on the
+update rule and the lattice, and the mean-field map has no spatial
+structure. A simulation, not an estimate.
+}
+
 \examples{
 ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
              steps = 200)

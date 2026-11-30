@@ -102,6 +102,52 @@ or a negative \code{refconc}. A supplied \code{betaper10} may be negative
 (a protective association) and replaces the table, in which case
 \code{y} is only a label.
 }
+\section{Setting and notation}{
+
+\eqn{z_i}{z_i} the exposures (\code{expo}, micrograms per cubic metre),
+\eqn{i = 1, \dots, n}{i = 1, ..., n}; \eqn{z_{cf}}{z_cf} the reference
+(\code{refconc}); \eqn{e_i = \max(0, z_i - z_{cf})}{e_i = max(0, z_i -
+z_cf)} the excess; \eqn{\beta}{beta} the log relative risk per 10
+micrograms (\eqn{\log 1.08}{log 1.08} for PM2.5 all-cause; for NO2
+\eqn{\log 1.02}{log 1.02} all-cause, \eqn{\log 1.03}{log 1.03}
+respiratory, \eqn{(10/4) \log 1.05}{(10/4) log 1.05} childhood asthma)
+with limits \eqn{\beta_{lo}, \beta_{up}}{beta_lo, beta_up} (\eqn{\log
+1.06, \log 1.09}{log 1.06, log 1.09}; \eqn{\log 1.01, \log 1.04}{log
+1.01, log 1.04}; \eqn{\log 1.00, \log 1.05}{log 1.00, log 1.05};
+\eqn{(10/4) \log 1.02, (10/4) \log 1.07}{(10/4) log 1.02, (10/4) log
+1.07}); \eqn{(\alpha, \gamma, \delta)}{(alpha, gamma, delta)} the IER
+parameters, \eqn{(1.91, 0.14, 0.49)}{(1.91, 0.14, 0.49)} for IHD and
+\eqn{(1.46, 0.13, 0.61)}{(1.46, 0.13, 0.61)} for stroke. With one
+exposure the result is \eqn{RR(z_1)}{RR(z_1)}; with several,
+\deqn{rr = \frac{1}{n} \sum_i RR(z_i), \quad logrr = \frac{1}{n} \sum_i
+\log RR(z_i), \quad rrlo = \frac{1}{n} \sum_i e^{\beta_{lo} e_i / 10},}{
+rr = mean_i RR(z_i), logrr = mean_i log RR(z_i), rrlo = mean_i
+exp(beta_lo e_i / 10),}
+and \code{rrup} likewise; the mean RR is not the RR at the mean exposure.
+}
+
+\section{Algorithm}{
+
+A closed form at each exposure: the excess is set to 0 below the
+reference, the log-linear form computes \eqn{\log RR = \beta e /
+10}{log RR = beta e / 10} and exponentiates, the IER computes
+\eqn{RR}{RR} and takes its log. The limits are the log-linear curve at
+\eqn{\beta_{lo}}{beta_lo} and \eqn{\beta_{up}}{beta_up}: an interval of
+the coefficient carried through, not a pointwise interval of a fitted
+curve.
+}
+
+\section{Assumptions}{
+
+The functions are pooled estimates from cohorts of long-term exposure
+(annual means): applying them to a daily series, as the second example
+does, gives a relative risk only in the sense of a scale of exposure,
+not an estimated daily risk. They take the association as causal, the
+same in every population, and log-linear (or of the IER's shape) over
+the exposure range; no exposure measurement error is allowed for. The
+IER parameters are point values; no uncertainty is given for them.
+}
+
 \examples{
 # All-cause mortality at an annual PM2.5 of 12 micrograms per cubic metre
 r <- crfpm25(12)

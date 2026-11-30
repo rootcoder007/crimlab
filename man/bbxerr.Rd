@@ -116,6 +116,19 @@ respect the dependence of one examiner's responses that the binomial
 intervals ignore.
 }
 
+\section{Algorithm}{
+
+Counts by truth and conclusion, then the closed forms above (beta
+quantiles by \code{qbeta()}). The resampling: the \eqn{K}{K} examiners sorted
+(byte order), \eqn{u}{u} = \code{cunif(nboot * K, seed)}, and in draw
+\eqn{b}{b} examiner \eqn{\lfloor u_{(b-1)K + k} K \rfloor + 1}{floor(u[(b
+- 1) K + k] K) + 1} taken for \eqn{k = 1, \dots, K}{k = 1, ..., K}, all
+of that examiner's responses included; the rates of each draw (\code{NaN}
+when a denominator is 0, left out of the quantiles), and the type-7
+quantiles at \eqn{\alpha/2}{alpha / 2} and \eqn{1 - \alpha/2}{1 - alpha
+/ 2}. \eqn{O(n\,\mathrm{nboot})}{O(n nboot)}.
+}
+
 \section{Assumptions}{
 
 Responses independent for the binomial intervals; the study's pairs and
@@ -136,14 +149,15 @@ bbxerr(truth, call, inc = "include")$lr
 Kaye, D. H. (2021). Frequentist methods for statistical inference. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 2, section 2.4, Tables 2.2 and 2.3.
-Chapman and Hall/CRC, Boca Raton.
+Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709}
 
 Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
 handbook, chapter 10, section 10.3.3, equation 10.1.
+\doi{10.1201/9780367527709}
 
 Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
 support for conclusions in fingerprint examinations. In the same
-handbook, chapter 13, section 13.5.
+handbook, chapter 13, section 13.5. \doi{10.1201/9780367527709}
 
 Simel, D. L., Samsa, G. P. and Matchar, D. B. (1991). Likelihood ratios
 with confidence: sample size estimation for diagnostic test studies.

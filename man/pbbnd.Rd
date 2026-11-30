@@ -77,6 +77,33 @@ not one of the two; a suppressed cell with neither a \code{"<k"} limit nor
 \code{suplim}; \code{pop} or \code{prepop} not above 0, or not one number or one per
 cell; \code{per} not above 0.
 }
+\section{Setting and notation}{
+
+Cells \eqn{j}{j}: \eqn{x_j}{x_j} the published value, \eqn{r}{r} the
+rounding base, \eqn{k}{k} the suppression limit; \eqn{[L_j,
+U_j]}{[L_j, U_j]} the bounds of the true count now and \eqn{[L_{0j},
+U_{0j}]}{[L0_j, U0_j]} before; \eqn{P, P_0}{P, P0} the populations and
+\code{per} the rate base.
+}
+
+\section{Algorithm}{
+
+Each cell is classified (a number; a \code{"<k"} cell; a marker with
+\code{suplim}), its bounds set by the formulas above (an unrounded number
+without \code{rnd} is its own bound), and the change and rate bounds formed
+by interval arithmetic. No search or iteration: the bounds are exact
+for the stated rounding and suppression rules.
+}
+
+\section{Assumptions}{
+
+The rounding rule and base and the suppression limit are those the
+publisher used; a table with secondary suppression or with controlled
+rounding that keeps totals additive has other (narrower, linked)
+bounds, which are not computed. Each cell's bounds are taken alone:
+published totals that would narrow them are not used.
+}
+
 \examples{
 pbbnd(c("1,240", "35", "<5", "x"), rnd = 5, suplim = 10)
 pbbnd(c(120, 15), rnd = 5, prev = c(100, 20), pop = 5e4)

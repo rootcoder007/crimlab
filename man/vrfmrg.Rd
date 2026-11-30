@@ -42,11 +42,38 @@ when \eqn{|n_l - P_{\pi(l)}| \le}{|n_l - P_pi(l)| <=} \code{tol} for every
 found, so where several labels have equal counts
 other permutations fit as well. A fitting permutation is a strong hint
 of swapped labels, not a proof: counts can match by chance.
+}
+\section{Setting and notation}{
+
+Labels \eqn{l}{l} of \code{pub} (in its order), \eqn{n_l = \#\{i : x_i =
+l\}}{n_l = #{i : x_i = l}} (missing values not counted), \eqn{P_l}{P_l}
+the published counts, \eqn{\tau}{tau} = \code{tol}; a permutation
+\eqn{\pi}{pi} of the \eqn{L}{L} labels.
+}
+
+\section{Algorithm}{
+
+(1) Count each published label in \code{x}; a label of \code{x} outside \code{pub}
+fails at once. (2) Agreement when \eqn{\max_l |n_l - P_l| \le
+\tau}{max_l |n_l - P_l| <= tol}. (3) Otherwise, when \eqn{L \le 7}{L
+<= 7}, all \eqn{L!}{L!} permutations are listed recursively (the first
+label fixed first) and the first under which the counts agree is
+returned; with more labels no search is made. \eqn{O(L!\, L)}{O(L! L)}
+at most 5040 permutations.
+}
+
+\section{Assumptions}{
+
+The published counts are of the same population, period and unit as
+\code{x} (persons against incidents, or a different reference date, make
+every comparison fail or match by accident), and \code{tol} covers the
+publisher's rounding.
 
 Errors: \code{x} not a vector; \code{tol} not one number from 0; \code{pub} not a
 named numeric vector without missing values; with \code{strict}, a label of
 \code{x} not in \code{pub}, or counts that differ.
 }
+
 \examples{
 x <- rep(c("White", "Black", "Indigenous"), c(50, 30, 20))
 vrfmrg(x, c(White = 50, Black = 30, Indigenous = 20))

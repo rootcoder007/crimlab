@@ -198,6 +198,47 @@ a list of what it drew (\code{coef}, \code{placebo}, \code{class}). The object h
 the difference of the two sides, not each side's level, so the sides
 are not drawn apart.
 }
+\section{Setting and notation}{
+
+Routes (sources) \eqn{i}{i}, sides \eqn{s}{s} (the two sides of a
+segment; for a point source, the areas), days \eqn{t}{t}; areas
+\eqn{a}{a} with coordinates \eqn{(x_a, y_a)}{(x_a, y_a)};
+\eqn{downwind_{ist}}{downwind_ist} the indicator of the classification
+above (one per ring with \code{dist}), \eqn{y_{ist}}{y_ist} the outcome as
+\code{norm} makes it. The estimand \eqn{b}{b} is the difference in the
+outcome between the downwind and the upwind side of the same route on
+the same day, averaged over routes and days; with \code{norm = "mean"} it is
+a share of the mean count and with \code{"pois"} a log rate ratio.
+}
+
+\section{Algorithm}{
+
+(1) Each area is assigned to the sources within \code{band} (by the
+distance to the segment or point; \code{twin} settles areas near two), and
+its side found by the sign of the cross product with the segment's
+direction. (2) Each row is classified from \eqn{\phi}{phi}; rows along
+the road, without a source or with a missing wind are dropped and
+counted in \code{class}. (3) With \code{agg}, the counts are summed by route,
+side and day. (4) The outcome is transformed by \code{norm} and fitted with
+\code{\link[=ivfe]{ivfe()}} (least squares) or \code{\link[=ppmlfe]{ppmlfe()}} (\code{"pois"}) with the route-side
+and route-date effects absorbed, \code{wx} interactions added as columns,
+and the errors of \code{se}. (5) With \code{offs}, steps (1) to (4) rerun with
+every segment moved by each offset along its left normal.
+}
+
+\section{Assumptions}{
+
+Identification comes from the day-to-day change of which side is
+downwind: it needs the wind direction to be as good as random with
+respect to other causes of the outcome that differ between the two
+sides on the same day, and the side effects to capture fixed
+differences between the sides. Straight segments and one wind per row
+are assumed; the planar coordinates must be projected (in degrees of
+longitude and latitude the angles are distorted). The rows of one side
+are correlated over days: robust (\code{"hc1"}) errors ignore that, and
+clustering by side or Newey-West errors are safer.
+}
+
 \examples{
 # simulated: a road along the x axis, areas on both sides, crime up 10\%
 # on the downwind side

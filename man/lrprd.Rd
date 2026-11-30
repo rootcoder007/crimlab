@@ -22,7 +22,9 @@ learner's \code{\link[=predict]{predict()}} method: for \code{\link[=cartr]{cart
 \code{"node"}; for \code{\link[=sgbst]{sgbst()}} \code{"response"}, \code{"link"} or \code{"class"}; for
 \code{\link[=svmfit]{svmfit()}} \code{"class"} or \code{"dec"}; for \code{\link[=mlpfit]{mlpfit()}} \code{"response"} or
 \code{"class"}; none for \code{\link[=poltr]{poltr()}} and \code{\link[=ctrhon]{ctrhon()}}; for a forest as in
-\code{\link[=rfprd]{rfprd()}}.}
+\code{\link[=rfprd]{rfprd()}}; for \code{\link[=rsfor]{rsfor()}} \code{"surv"}, \code{"chf"} or \code{"mort"}; for \code{\link[=xgbst]{xgbst()}}
+\code{"response"} or \code{"link"}; for \code{\link[=dnnfit]{dnnfit()}} \code{"response"} or
+\code{"class"}; for \code{\link[=svmkr]{svmkr()}} \code{"class"} or \code{"dec"}.}
 
 \item{x}{For \code{lrmdl()}: a kept model (a result or its \code{mdl}) to write,
 or JSON text or a file path to read.}
@@ -44,7 +46,10 @@ of a \code{\link[=cartr]{cartr()}}, \code{\link[=sgbst]{sgbst()}}, \code{\link[=
 a JSON file. The command line, Python and the other bindings have the
 same function on the same model (\verb{crimlab lrprd}), and the forecasts
 are those of \code{\link[=predict]{predict()}} on the fitted object, to the last bit. A kept
-forest of \code{\link[=rfor]{rfor()}} or \code{\link[=rfcls]{rfcls()}} is passed on to \code{\link[=rfprd]{rfprd()}}. \code{lrmdl()}
+forest of \code{\link[=rfor]{rfor()}} or \code{\link[=rfcls]{rfcls()}} is passed on to \code{\link[=rfprd]{rfprd()}}. The \code{port}
+of an \code{\link[=rsfor]{rsfor()}}, \code{\link[=xgbst]{xgbst()}}, \code{\link[=dnnfit]{dnnfit()}} or \code{\link[=svmkr]{svmkr()}} result (kinds of
+the same name) is read and forecast by the compiled core alone, the
+path their \code{\link[=predict]{predict()}} methods take. \code{lrmdl()}
 writes the model as JSON (to \code{file}, when given) and reads JSON back
 into a result that \code{\link[=predict]{predict()}} and \code{lrprd()} take.
 }
@@ -96,6 +101,11 @@ row left when \eqn{x_{j_k} \le c_k}{x_(j_k) <= c_k}, its children
 leaf (\code{act}, from 1) or its estimated effect (\code{est}, \code{NA} for a leaf
 without estimation rows).
 }
+The kept models of \code{\link[=ldafit]{ldafit()}}, \code{\link[=knnfit]{knnfit()}}, \code{\link[=nbfit]{nbfit()}}, \code{\link[=qrfor]{qrfor()}} and
+\code{\link[=gamfit]{gamfit()}} (their \code{mdl}, the fit itself, or JSON of either from
+\code{\link[=lrmdl]{lrmdl()}}) are forecast by their own kernels: classes and
+probabilities (\code{pred}, \code{prob}, \code{lev}), quantiles (\code{pred}, \code{mean}), or
+responses (\code{pred}); their fields are listed on their help pages.
 The forecasts are computed by the kernels \code{\link[=predict]{predict()}} calls, on the
 same numbers, so they agree to the last bit with \code{predict()} on the
 fitted object, in R and in every other language.
