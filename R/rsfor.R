@@ -93,7 +93,7 @@
 #'
 #'   LeBlanc, M. and Crowley, J. (1993). Survival trees by goodness of
 #'   split. *Journal of the American Statistical Association*, 88(422),
-#'   457-467. \doi{10.1080/01621459.1993.10594332}
+#'   457-467. \doi{10.1080/01621459.1993.10476296}
 #'
 #'   Harrell, F. E., Califf, R. M., Pryor, D. B., Lee, K. L. and Rosati,
 #'   R. A. (1982). Evaluating the yield of medical tests. *JAMA*,
