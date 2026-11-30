@@ -33,7 +33,7 @@ test_that("qntreg() reproduces the worked example", {
   d <- qnw()
   r <- qntreg(d$y, d[c("x", "g")], se = "iid")
   cf <- matrix(r$coef$est, 3)
-  # quantreg::rq(y ~ x + g, tau); unique at 0.25 and 0.75
+  # quantreg's rq(y ~ x + g, tau); unique at 0.25 and 0.75
   expect_equal(cf[, 1], c(-12, 18, 0), tolerance = 1e-10)
   expect_equal(cf[, 3], c(-16, 22, 12), tolerance = 1e-10)
   # at the median several fits share the minimum: the objective decides

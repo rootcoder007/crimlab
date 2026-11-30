@@ -37,7 +37,7 @@ mnll <- function(th, X, yc, w = rep(1, nrow(X))) {
 test_that("mnlogt() reproduces the worked example", {
   d <- mnd()
   r <- mnlogt(d, "y", c("x", "z"))
-  # nnet::multinom(y ~ x + z, reltol = 1e-12, maxit = 1000), nnet 7.3-20
+  # nnet's multinom(y ~ x + z, reltol = 1e-12, maxit = 1000), nnet 7.3-20
   expect_equal(r$coef$est,
                c(-5.18824, 2.02305, 1.10443, -11.28705, 3.36010, 2.66819),
                tolerance = 1e-5)

@@ -35,10 +35,10 @@ test_that("Cramer's V and its interval are DescTools'", {
   expect_identical(as.vector(table(ct$a, ct$b)), ref$inp,
                    info = "inputs changed")
   r <- ctabx(ct$a, ct$b)$stat
-  # DescTools::CramerV(table(ct$a, ct$b), conf.level = 0.95); it stops its
+  # DescTools's CramerV(table(ct$a, ct$b), conf.level = 0.95); it stops its
   # root search when the probability is within 1e-5
   expect_equal(c(r$v, r$vlo, r$vhi), ref$v, tolerance = 1e-3)
-  # and from DescTools::CramerV(table(ct$a, ct$b), correct = TRUE)
+  # and from DescTools's CramerV(table(ct$a, ct$b), correct = TRUE)
   expect_equal(r$vbc, ref$vbc, tolerance = 1e-12)
 })
 

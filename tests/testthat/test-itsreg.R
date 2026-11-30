@@ -1,5 +1,5 @@
 # itsreg(): segmented regression. References: values of the
-# specification (lm, sandwich::NeweyWest, glm(poisson) computed once), lm()
+# specification (lm, sandwich's NeweyWest, glm(poisson) computed once), lm()
 # and glm() of stats, sandwich's values stored in ref/itsreg.txt, and the
 # formulas of the help page typed out.
 

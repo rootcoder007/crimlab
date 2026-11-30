@@ -130,7 +130,7 @@ test_that("strata and units give the stratified jackknife", {
                tolerance = 1e-12)
   expect_equal(se(y, w, strata = st, psu = ps, stat = "total"), 6.5574,
                tolerance = 1e-5)
-  # stored: survey::as.svrepdesign(type = "JKn") on the larger sample
+  # stored: survey's as.svrepdesign(type = "JKn") on the larger sample
   b <- svyrep(d$y, d$w, strata = d$region, psu = d$block)
   expect_equal(b$est$se, 0.136508587045301, tolerance = 1e-12)
   expect_identical(b$est$df, 15)

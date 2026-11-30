@@ -1,6 +1,6 @@
 # cntreg(): Poisson and negative binomial fits against stats::glm() and
-# MASS::glm.nb() (the same iterations, so agreement to rounding), the
-# cluster sandwich against sandwich::vcovCL(), the exchangeable GEE against
+# MASS's glm.nb() (the same iterations, so agreement to rounding), the
+# cluster sandwich against sandwich's vcovCL(), the exchangeable GEE against
 # geepack (the values of those three packages stored in ref/cntreg.txt by
 # dev/ref/cntreg.R, versions named there), closed forms, adversarial
 # counts, the input forms and the refusals.
@@ -40,7 +40,7 @@ test_that("the Poisson fit is glm()'s", {
 
 test_that("the negative binomial fit is MASS's glm.nb()'s", {
   r <- cntreg(cn$y, cn$x, adj = cn["f"], expo = cn$e)
-  # the fit of MASS::glm.nb(y ~ factor(x) + f + offset(log(e)), data = cn)
+  # the fit of MASS's glm.nb(y ~ factor(x) + f + offset(log(e)), data = cn)
   nb <- ref$nb
   expect_equal(pick(r, "nb"), nb$est, tolerance = 1e-8)
   expect_equal(pick(r, "nb", "se"), nb$se, tolerance = 1e-8)
@@ -52,8 +52,8 @@ test_that("the negative binomial fit is MASS's glm.nb()'s", {
 
 test_that("the cluster sandwich is sandwich's vcovCL()'s", {
   r <- cntreg(cn$y, cn$x, adj = cn["f"], expo = cn$e, clus = cn$id)
-  # sandwich::vcovCL(fit, cluster = cn$id) of the glm() Poisson fit and of
-  # the MASS::glm.nb() fit
+  # sandwich's vcovCL(fit, cluster = cn$id) of the glm() Poisson fit and of
+  # the MASS's glm.nb() fit
   expect_equal(pick(r, "poiscl", "se"), ref$cl$pois, tolerance = 1e-9)
   expect_equal(pick(r, "nbcl", "se"), ref$cl$nb, tolerance = 1e-7)
   # cadj = FALSE drops G / (G - 1): the independence GEE variance
@@ -74,7 +74,7 @@ test_that("the cluster sandwich is sandwich's vcovCL()'s", {
 
 test_that("the exchangeable GEE is geepack's", {
   r <- cntreg(cn$y, cn$x, adj = cn["f"], expo = cn$e, clus = cn$id, gee = TRUE)
-  # geepack::geeglm(y ~ factor(x) + f + offset(log(e)), family = poisson,
+  # geepack's geeglm(y ~ factor(x) + f + offset(log(e)), family = poisson,
   #   id = id, data = cn, corstr = "exchangeable",
   #   control = geese.control(epsilon = 1e-12, maxit = 100))
   g <- ref$gee
@@ -109,7 +109,7 @@ test_that("adversarial counts", {
   expect_true(r$irr$sep[1])
   expect_gt(r$irr$irr[1], 1e6)
   expect_output(print(r), "not estimable")
-  # Poisson data: theta runs large (MASS::glm.nb() stops at its iteration
+  # Poisson data: theta runs large (MASS's glm.nb() stops at its iteration
   # limit too) and the two fits agree
   set.seed(1)
   y <- rpois(400, 5)

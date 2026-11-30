@@ -8,7 +8,7 @@ test_that("the grid surface is kde2d() times n, with its bandwidth", {
   k <- kdsurf(p, win = c(0, 4, 0, 3), nx = 5, ny = 4)
   expect_s3_class(k, "kdsurf")
   expect_named(k, c("x", "y", "z", "h", "regions"))
-  # MASS 7.3.65: MASS::kde2d(p[, 1], p[, 2], n = c(5, 4),
+  # MASS 7.3.65: MASS's kde2d(p[, 1], p[, 2], n = c(5, 4),
   #   lims = c(0, 4, 0, 3))$z
   ref <- c(0.0285023824711698, 0.0696718646083049, 0.0434175381865766,
            0.012376936127817, 0.00362754972840817, 0.029669084776741,
@@ -19,7 +19,7 @@ test_that("the grid surface is kde2d() times n, with its bandwidth", {
            0.0226652212694971, 0.0259927766737544)
   expect_equal(as.vector(k$z) / 30, ref, tolerance = 1e-13)
   expect_identical(dim(k$z), c(5L, 4L))
-  # MASS::bandwidth.nrd() of each column, stored in ref/kdsurf.txt (by
+  # MASS's bandwidth.nrd() of each column, stored in ref/kdsurf.txt (by
   # the script dev/ref/kdsurf.R)
   bw <- refget("kdsurf")
   expect_equal(sum(p), bw$inp, tolerance = 1e-12, info = "inputs changed")

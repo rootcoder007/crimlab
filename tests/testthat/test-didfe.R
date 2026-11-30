@@ -1,7 +1,7 @@
 # didfe(): the least-squares fit against lm() with the unit and period
 # dummies and a cluster sandwich written out here, the clustered errors and
 # the Poisson fit against 'fixest' (values stored), the negative binomial
-# against MASS::glm.nb() (values stored in ref/didfe.txt by
+# against MASS's glm.nb() (values stored in ref/didfe.txt by
 # dev/ref/didfe.R), the decomposition against 'bacondecomp' (values
 # stored), the matching by hand, recovery of a known effect with errors
 # against the Monte Carlo spread, and the refusals.
@@ -108,7 +108,7 @@ test_that("the Poisson fit is fixest's, the negative binomial glm.nb()'s", {
   od <- pd
   od$cnt <- rnbinom(nrow(od), mu = exp(2 + od$town / 50 + 0.3 * od$on),
                     size = 3)
-  # MASS::glm.nb(cnt ~ on + factor(town) + factor(year) +
+  # MASS's glm.nb(cnt ~ on + factor(town) + factor(year) +
   #   offset(log(pop)), od): the coefficient of on, and theta
   nb <- refget("didfe")
   expect_equal(sum(od$cnt), nb$inp, tolerance = 1e-12,

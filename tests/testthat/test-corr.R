@@ -106,7 +106,7 @@ test_that("corrections functions stop on bad input, naming the argument", {
 
 test_that("corrections results agree with rmorie", {
   ref <- refget("corr")
-  # from rmorie::morie_incapacitation(c(2, 10), 0.1, 1,
+  # from rmorie's morie_incapacitation(c(2, 10), 0.1, 1,
   #   shares = c(0.8, 0.2))
   o <- ref$inc
   d <- incap(c(2, 10), 0.1, 1, share = c(0.8, 0.2))
@@ -115,7 +115,7 @@ test_that("corrections results agree with rmorie", {
   expect_equal(d[["marg"]][1:2], o$marg, tolerance = 1e-14)
   expect_equal(d[["prev"]][3], o$agg, tolerance = 1e-14)
 
-  # from rmorie::morie_incapacitation_career(lam, 2, 3, 0.25): prevented,
+  # from rmorie's morie_incapacitation_career(lam, 2, 3, 0.25): prevented,
   # prevented_net, upper, lower, later
   lam <- c(12, 10, 8, 6, 5, 4, 3, 2, 2, 1)
   d <- incapr(lam, 2, 3, 0.25)
@@ -130,7 +130,7 @@ test_that("corrections results agree with rmorie", {
   set.seed(4)
   risk <- runif(500)
   y <- rbinom(500, 1, risk)
-  # from rmorie::morie_selective_labels(y, risk < 0.7, risk < 0.8)
+  # from rmorie's morie_selective_labels(y, risk < 0.7, risk < 0.8)
   o <- ref$sel
   expect_equal(c(sum(risk), sum(y)), o$inp, tolerance = 1e-12,
                info = "inputs changed")
@@ -140,7 +140,7 @@ test_that("corrections results agree with rmorie", {
   expect_equal(unname(d[c("lower", "upper")]), o$bounds, tolerance = 1e-14)
   expect_equal(d[["naive"]], o$naive, tolerance = 1e-14)
 
-  # rmorie::morie_backlog_censoring(c(30, 45, 60, 90, 120),
+  # rmorie's morie_backlog_censoring(c(30, 45, 60, 90, 120),
   #   c(100, 150, 200))
   d <- losbnd(c(30, 45, 60, 90, 120), c(100, 150, 200))
   expect_equal(d[["lower"]], ref$los$lower, tolerance = 1e-14)
@@ -149,7 +149,7 @@ test_that("corrections results agree with rmorie", {
   set.seed(1)
   z <- sample(c("community", "custody"), 500, TRUE, c(0.6, 0.4))
   y <- rbinom(500, 1, ifelse(z == "custody", 0.55, 0.35))
-  # from rmorie::morie_sentence_effect_bounds(y, z)
+  # from rmorie's morie_sentence_effect_bounds(y, z)
   o <- ref$snt
   expect_equal(c(sum(z == "custody"), sum(y)), o$inp, tolerance = 1e-12,
                info = "inputs changed")
@@ -158,7 +158,7 @@ test_that("corrections results agree with rmorie", {
   expect_equal(d[["upper"]][3], o$upper, tolerance = 1e-14)
   expect_equal(d[["observed"]][3], o$naive, tolerance = 1e-14)
 
-  # from rmorie::morie_hazard_selection(0.5, 0.5, 0.1, c(0.5, 0.8),
+  # from rmorie's morie_hazard_selection(0.5, 0.5, 0.1, c(0.5, 0.8),
   #   c(0.9, 0.9))
   d <- hzdsel(0.5, 0.5, 0.1, c(0.5, 0.8), c(0.9, 0.9))
   expect_equal(unname(d[c("haz0", "haz1")]), ref$hz$haz, tolerance = 1e-14)

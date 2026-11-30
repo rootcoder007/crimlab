@@ -40,7 +40,7 @@ mlex <- function(b, s, y, X, g, w = rep(1, length(y))) {
 test_that("mlvlgt() reproduces the worked example", {
   d <- mlw()
   r <- mlvlgt(d$y, d["x"], d$j)
-  # lme4::glmer(y ~ x + (1 | j), binomial, nAGQ = 12), lme4 2.0-1
+  # lme4's glmer(y ~ x + (1 | j), binomial, nAGQ = 12), lme4 2.0-1
   expect_equal(r$coef$est, c(-0.51061, 0.77052), tolerance = 1e-5)
   expect_equal(r$coef$se, c(0.12396, 0.12480), tolerance = 1e-4)
   expect_equal(r$sigma[["est"]], 0.5140436, tolerance = 1e-6)
