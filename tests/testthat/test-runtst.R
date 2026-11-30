@@ -68,8 +68,10 @@ test_that("runs up and down: the recursion equals all permutations", {
     expect_equal(d$prob, want, tolerance = 1e-12)
     ev <- sum(d$r * d$prob)
     expect_equal(ev, (2 * m - 1) / 3, tolerance = 1e-12)
-    expect_equal(sum((d$r - ev)^2 * d$prob), (16 * m - 29) / 90,
-                 tolerance = 1e-12)
+    expect_equal(sum((d$r - ev)^2 * d$prob),
+                 if (m == 3) 2 / 9 else (16 * m - 29) / 90, tolerance = 1e-12)
+    expect_equal(runtst(c(seq_len(m - 1), 0), type = "ud")$sd^2,
+                 sum((d$r - ev)^2 * d$prob), tolerance = 1e-12)
   }
 })
 

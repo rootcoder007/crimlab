@@ -59,7 +59,7 @@ test_that("every design keeps the inclusion probabilities and the size", {
 })
 
 test_that("cube: balanced on x; the null vector solves the constraints", {
-  b <- matrix(c(1, 2, 3, 1, 0, 1, 2, 5, 4), 2)
+  b <- matrix(c(1, 2, 3, 1, 0, 1, 2, 5), 2)
   v <- crimlab:::.ppnull(b)
   expect_equal(c(b %*% v), c(0, 0), tolerance = 1e-12)
   expect_true(any(v != 0))

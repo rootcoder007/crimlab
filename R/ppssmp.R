@@ -237,7 +237,10 @@ plot.ppssmp <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
                       "unit, %d"), big)
   }
   storage.mode(x) <- "double"
-  if (is.null(colnames(x))) colnames(x) <- paste0("x", seq_len(ncol(x)))
+  nm <- colnames(x)
+  if (is.null(nm)) nm <- rep("", ncol(x))
+  nm[!nzchar(nm)] <- paste0("x", which(!nzchar(nm)))
+  colnames(x) <- nm
   x
 }
 

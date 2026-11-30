@@ -253,7 +253,7 @@ bool runtst(Ctx &c, Val &out) {
     n = static_cast<double>(s.size()) + 1;
     rtud(s.size() + 1, dr, dp);
     mu = (2 * n - 1) / 3;
-    v = (16 * n - 29) / 90;
+    v = n == 3 ? 2.0 / 9 : (16 * n - 29) / 90;
   }
   const double sd = std::sqrt(v);
   std::vector<double> tl, tg;

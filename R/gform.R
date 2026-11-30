@@ -222,7 +222,10 @@ print.gform <- function(x, ...) {
     .ckstop(fn, "`y` must be 0 and 1 for `fam = \"binom\"`")
   }
   storage.mode(x) <- "double"
-  if (is.null(colnames(x))) colnames(x) <- paste0("x", seq_len(ncol(x)))
+  nm <- colnames(x)
+  if (is.null(nm)) nm <- rep("", ncol(x))
+  nm[!nzchar(nm)] <- paste0("x", which(!nzchar(nm)))
+  colnames(x) <- nm
   list(y = as.numeric(y), d = as.numeric(d), x = x)
 }
 

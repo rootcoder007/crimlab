@@ -9,7 +9,7 @@ test_that("tiles: widths by row totals, heights by row proportions", {
   n <- sum(tab)
   a <- (d$x1 - d$x0) * (d$y1 - d$y0) / ((1 - 0.02) * (1 - 2 * 0.02))
   expect_equal(a, c(t(tab)) / n, tolerance = 1e-12)
-  expect_equal(unique(d$x1 - d$x0), (1 - 0.02) * rowSums(tab) / n,
+  expect_equal(unique(d$x1 - d$x0), unname((1 - 0.02) * rowSums(tab) / n),
                tolerance = 1e-12)
   e <- outer(rowSums(tab), colSums(tab)) / n
   expect_equal(d$res, c(t((tab - e) / sqrt(e))), tolerance = 1e-12)

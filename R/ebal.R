@@ -113,7 +113,7 @@
 #' e <- ebal(d, x, mom = 2, y = y)
 #' e$bal
 #' e$att
-#' try(ebal(d, cbind(x, x[, 1])))
+#' try(ebal(d, cbind(x, again = x[, 1])))
 #' @export
 ebal <- function(d, x, mom = 1, q = NULL, y = NULL, tol = 1e-8,
                  maxit = 200) {
