@@ -69,7 +69,7 @@ plot.erlq <- function(x, ..., main = NULL, pal = NULL) {
     ys <- c(ys, p)
     g <- c(g, rep(paste("load", format(a, digits = 3)), length(cc)))
   }
-  .pgrp(xs, ys, g, .pmain(main, "Probability of waiting by servers"),
+  .opslines(xs, ys, g, .pmain(main, "Probability of waiting by servers"),
         "Servers", "P(wait)", pal = pal, ...)
 }
 
@@ -84,7 +84,8 @@ plot.erlstf <- function(x, ..., main = NULL, pal = NULL) {
     op <- graphics::par(mfrow = c(2L, 1L))
     on.exit(graphics::par(op), add = TRUE)
   }
-  d <- .pgrp(c(i, i), c(t$lam, t$c * t$mu),
+  ys <- c(t$lam, t$c * t$mu)
+  d <- .opslines(c(i, i), ys,
              rep(c("arrival rate", "capacity c mu"), each = length(i)),
              .pmain(main, "Arrivals and staffing"), "Period", "Rate",
              pal = pal, type = "s", ...)
@@ -101,7 +102,7 @@ plot.erlcmp <- function(x, ..., main = NULL, pal = NULL) {
   .pck(x, "erlcmp", c("tab", "curve"))
   op <- graphics::par(mfrow = c(2L, 1L))
   on.exit(graphics::par(op), add = TRUE)
-  d <- .pgrp(x$curve$t, x$curve$pd, x$curve$rule,
+  d <- .opslines(x$curve$t, x$curve$pd, x$curve$rule,
              .pmain(main, "Probability of delay by rule"), "Time",
              "P(delay)", pal = pal, type = "l", ref = x$tgt, ...)
   b <- .pbars(x$tab$pdmax, x$tab$rule, "Largest probability of delay",
@@ -124,7 +125,7 @@ plot.rotcov <- function(x, ..., main = NULL, pal = NULL) {
 plot.shmin <- function(x, ..., main = NULL, pal = NULL) {
   .pck(x, "shmin", c("cov", "dem"))
   h <- seq_along(x$cov) - 1
-  .pgrp(c(h, h), c(x$cov, x$dem),
+  .opslines(c(h, h), c(x$cov, x$dem),
         rep(c("cover", "demand"), each = length(h)),
         .pmain(main, "Cover and demand by hour"), "Hour", "Staff",
         pal = pal, type = "s", ...)
@@ -151,9 +152,9 @@ plot.hwfc <- function(x, ..., main = NULL, pal = NULL) {
   g <- c(rep("observed", n), rep("fitted", f), rep("forecast", h))
   lo <- c(rep(NA_real_, n + f), x$fc$lo)
   hi <- c(rep(NA_real_, n + f), x$fc$hi)
-  .pgrp(xs, c(x$y, x$fit, x$fc$fit), g,
-        .pmain(main, "Holt-Winters forecast"), "Time", "", pal = pal,
-        lo = lo, hi = hi, type = "l", ...)
+  ys <- c(x$y, x$fit, x$fc$fit)
+  .opslines(xs, ys, g, .pmain(main, "Holt-Winters forecast"), "Time", "",
+        pal = pal, lo = lo, hi = hi, type = "l", ...)
 }
 
 #' @rdname opsplot
@@ -161,7 +162,7 @@ plot.hwfc <- function(x, ..., main = NULL, pal = NULL) {
 plot.fcroll <- function(x, ..., main = NULL, pal = NULL) {
   .pck(x, "fcroll", "tab")
   t <- x$tab
-  .pgrp(t$h, t$mae, t$mthd, .pmain(main, "Mean absolute error by horizon"),
+  .opslines(t$h, t$mae, t$mthd, .pmain(main, "Mean absolute error by horizon"),
         "Horizon", "MAE", pal = pal, ...)
 }
 
@@ -183,7 +184,7 @@ plot.trfgr <- function(x, ..., main = NULL, pal = NULL) {
     ys <- c(ys, d$aadt[i][o], exp(a0 + b * yr[o]))
     g <- c(g, rep(u, sum(i)), rep(paste(u, "trend"), sum(i)))
   }
-  .pgrp(xs, ys, g, .pmain(main, "Volume by year"), "Year", "AADT",
+  .opslines(xs, ys, g, .pmain(main, "Volume by year"), "Year", "AADT",
         pal = pal, ...)
 }
 
@@ -203,7 +204,9 @@ plot.crtrt <- function(x, ..., main = NULL, pal = NULL) {
     g <- c(g, rep(paste("critical", u), 60L))
   }
   cl <- .pcols(length(unique(g)), NULL, pal)
-  op <- .ppar()
+  op <- .ppar(mar = c(4.2, 4.6, 3,
+                     if (length(unique(g)) > 1L) min(16, 4 + 0.42 *
+                       max(nchar(unique(g)))) else 1))
   on.exit(graphics::par(op), add = TRUE)
   .pfrm(.prange(xs), .prange(ys, x$rate),
         .pmain(main, "Crash rate and critical rate"), "Exposure", "Rate", ...)
@@ -212,8 +215,10 @@ plot.crtrt <- function(x, ..., main = NULL, pal = NULL) {
     graphics::lines(xs[w], ys[w], col = cl[j], lwd = 2, lty = j)
   }
   graphics::points(x$expo, x$rate, pch = ifelse(x$flag, 19, 1))
-  if (length(unique(g)) > 1L) .pkey("topright", unique(g), cl,
-                                     lty = seq_along(unique(g)))
+  if (length(unique(g)) > 1L) {
+    .pkey("topleft", unique(g), cl, lty = seq_along(unique(g)),
+          inset = c(1.02, 0), xpd = TRUE)
+  }
   invisible(list(curve = data.frame(x = xs, series = g, y = ys,
                                     stringsAsFactors = FALSE),
                  sites = data.frame(expo = x$expo, rate = x$rate,
@@ -227,14 +232,57 @@ plot.ebsafe <- function(x, ..., main = NULL, pal = NULL) {
   t <- x$tab
   i <- seq_len(nrow(t))
   if (!is.null(x$theta)) {
-    .pgrp(c(i, i), c(t$lam, t$xa),
+    .opslines(c(i, i), c(t$lam, t$xa),
           rep(c("expected without treatment", "observed"), each = nrow(t)),
           .pmain(main, "Expected and observed collisions after"), "Site",
           "Collisions", pal = pal, ...)
   } else {
-    .pgrp(c(i, i, i), c(t$eb, t$obs, t$pred),
+    .opslines(c(i, i, i), c(t$eb, t$obs, t$pred),
           rep(c("EB estimate", "observed", "predicted"), each = nrow(t)),
           .pmain(main, "Empirical Bayes estimates"), "Site", "Collisions",
           pal = pal, ...)
   }
+}
+
+
+#' Several series drawn as .pgrp() draws them, with the key outside the
+#' frame on the right (a wider right margin), so no line runs under it;
+#' one series is .pgrp() itself. Returns the drawn data.
+#' @noRd
+.opslines <- function(x, y, g, main, xlab, ylab, pal = NULL, type = "o",
+                      ref = NULL, lo = NULL, hi = NULL, ...) {
+  g <- factor(g, levels = unique(g))
+  k <- nlevels(g)
+  if (k < 2L) {
+    return(.pgrp(x, y, as.character(g), main, xlab, ylab, pal = pal,
+                 type = type, ref = ref, lo = lo, hi = hi, ...))
+  }
+  cl <- .pcols(k, NULL, pal)
+  op <- .ppar(mar = c(4.2, 4.6, 3, min(16, 4 + 0.42 * max(nchar(levels(g))))))
+  on.exit(graphics::par(op), add = TRUE)
+  .pfrm(.prange(x), .prange(y, lo, hi, ref), main, xlab, ylab, ...)
+  if (!is.null(ref)) graphics::abline(h = ref, lty = 2, col = "#636363")
+  for (i in seq_len(k)) {
+    s <- which(g == levels(g)[i])
+    if (!is.null(lo)) {
+      w <- s[is.finite(lo[s]) & is.finite(hi[s])]
+      if (length(w)) {
+        graphics::polygon(c(x[w], rev(x[w])), c(lo[w], rev(hi[w])),
+                          col = grDevices::adjustcolor(cl[i], 0.2),
+                          border = NA)
+      }
+    }
+    graphics::lines(x[s], y[s], type = type, col = cl[i], lty = i,
+                    pch = if (type == "o") .ppch(i) else NA, lwd = 2)
+  }
+  .pkey("topleft", levels(g), cl, lty = seq_len(k),
+        pch = if (type == "o") .ppch(seq_len(k)) else NA,
+        inset = c(1.02, 0), xpd = TRUE)
+  d <- data.frame(x = x, series = as.character(g), y = y,
+                  stringsAsFactors = FALSE)
+  if (!is.null(lo)) {
+    d$lo <- lo
+    d$hi <- hi
+  }
+  invisible(d)
 }

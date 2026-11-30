@@ -13,6 +13,46 @@ inline double erlc(double a, double c) {
   return c * b / (c - a * (1 - b));
 }
 
+// .opswhere(): the emptiest corner for the key (SVG corner numbers:
+// 1 top right, 0 top left, 3 bottom right, 2 bottom left, in that order
+// of preference).
+inline int wcorner(const std::vector<double> &x, const std::vector<double> &y) {
+  std::vector<double> a, b;
+  for (std::size_t i = 0; i < x.size() && i < y.size(); ++i) {
+    if (std::isfinite(x[i]) && std::isfinite(y[i])) {
+      a.push_back(x[i]);
+      b.push_back(y[i]);
+    }
+  }
+  if (a.empty()) return 1;
+  const double x0 = *std::min_element(a.begin(), a.end()), x1 = *std::max_element(a.begin(), a.end());
+  const double y0 = *std::min_element(b.begin(), b.end()), y1 = *std::max_element(b.begin(), b.end());
+  int n[4] = {0, 0, 0, 0};
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    const double fx = x1 > x0 ? (a[i] - x0) / (x1 - x0) : 0.5, fy = y1 > y0 ? (b[i] - y0) / (y1 - y0) : 0.5;
+    n[0] += fx > 0.7 && fy > 0.7;
+    n[1] += fx < 0.3 && fy > 0.7;
+    n[2] += fx > 0.7 && fy < 0.3;
+    n[3] += fx < 0.3 && fy < 0.3;
+  }
+  const int code[] = {1, 0, 3, 2};
+  int best = 0;
+  for (int k = 1; k < 4; ++k) {
+    if (n[k] < n[best]) best = k;
+  }
+  return code[best];
+}
+inline int wcorner(const Grp &g) {
+  std::vector<double> x = g.x, y = g.y;
+  for (std::size_t i = 0; i < g.lo.size() && i < g.x.size(); ++i) {
+    x.push_back(g.x[i]);
+    y.push_back(g.lo[i]);
+    x.push_back(g.x[i]);
+    y.push_back(g.hi[i]);
+  }
+  return wcorner(x, y);
+}
+
 inline std::string fmt3(double v) {
   char b[64];
   std::snprintf(b, sizeof b, "%.3g", v);
@@ -36,6 +76,7 @@ inline bool rerlq(In s) {
     }
   }
   titled(g, "Probability of waiting by servers", "Servers", "P(wait)");
+  g.corner = wcorner(g);
   push(s, grp(s.f, g));
   return true;
 }
@@ -54,6 +95,7 @@ inline bool rerlstf(In s) {
   }
   g.type = 's';
   titled(g, "Arrivals and staffing", "Period", "Rate");
+  g.corner = wcorner(g);
   push(s, grp(s.f, g));
   if (has(s.d, "tv") && get(s.d, "tv").t == Val::OBJ) {
     const Val &v = get(s.d, "tv");
@@ -79,6 +121,7 @@ inline bool rerlcmp(In s) {
   d.type = 'l';
   d.ref = num1(get(s.d, "tgt"));
   titled(d, "Probability of delay by rule", "Time", "P(delay)");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   push(s, bars(s.f, nv(t, "pdmax"), sv_(t, "rule"), "Largest probability of delay", "P(delay)",
                num1(get(s.d, "tgt"))));
@@ -95,6 +138,7 @@ inline bool rrotcov(In s) {
   }
   d.type = 's';
   titled(d, "Officers on duty by hour of week", "Hour of week", "Officers");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   return true;
 }
@@ -113,6 +157,7 @@ inline bool rshmin(In s) {
   }
   d.type = 's';
   titled(d, "Cover and demand by hour", "Hour", "Staff");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   return true;
 }
@@ -160,6 +205,7 @@ inline bool rhwfc(In s) {
   }
   d.type = 'l';
   titled(d, "Holt-Winters forecast", "Time", "");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   return true;
 }
@@ -172,6 +218,7 @@ inline bool rfcroll(In s) {
   d.y = nv(t, "mae");
   d.g = sv_(t, "mthd");
   titled(d, "Mean absolute error by horizon", "Horizon", "MAE");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   return true;
 }
@@ -211,6 +258,7 @@ inline bool rtrfgr(In s) {
     }
   }
   titled(d, "Volume by year", "Year", "AADT");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   return true;
 }
@@ -242,6 +290,7 @@ inline bool rcrtrt(In s) {
   }
   d.type = 'l';
   titled(d, "Crash rate and critical rate", "Exposure", "Rate");
+  d.corner = wcorner(cat(d.x, ex), cat(d.y, r));
   Pan p = grp(s.f, d);
   double y0 = p.y0, y1 = p.y1;
   for (double v : r) {
@@ -282,6 +331,7 @@ inline bool rebsafe(In s) {
     }
   }
   titled(d, ba ? "Expected and observed collisions after" : "Empirical Bayes estimates", "Site", "Collisions");
+  d.corner = wcorner(d);
   push(s, grp(s.f, d));
   return true;
 }
