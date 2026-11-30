@@ -84,8 +84,10 @@
             nrow(x))
   }
   nm <- names(x)
-  if (is.null(nm)) nm <- character(ncol(x))
   nm[!nzchar(nm)] <- paste0(what, which(!nzchar(nm)))
+  # a name twice would keep only the last such column (as apx.R refuses)
+  tw <- nm[duplicated(nm)]
+  if (length(tw)) .ckstop(fn, "`%s` has two columns named %s", what, tw[1L])
   cols <- list()
   var <- character(0)
   for (j in seq_along(x)) {
@@ -99,7 +101,11 @@
       f <- .fmlab(v, n, nm[j], fn)
       for (l in levels(f)[-1L]) {
         e <- as.numeric(f == l)
-        cols[[paste0(nm[j], l)]] <- e
+        k <- paste0(nm[j], l)
+        if (k %in% names(cols)) {
+          .ckstop(fn, "`%s`: two columns would be named %s", what, k)
+        }
+        cols[[k]] <- e
         var <- c(var, nm[j])
       }
     } else {
