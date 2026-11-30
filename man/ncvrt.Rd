@@ -390,6 +390,18 @@ functions (\code{\link[=ncvgvf]{ncvgvf()}}), which differ from these in the seco
 Rates are estimates of a survey of victims' reports, not counts of
 crime (Lohr 2019).
 
+Notation, algorithm and assumptions: interviews \eqn{i} in strata
+\eqn{h} and first-stage units \eqn{j}, victimisations \eqn{l}, as
+above. The estimate is one weighted pass; the Taylor variance one pass
+over the units; BRR and the jackknife recompute the estimate on each
+replicate (\eqn{G} or \eqn{\sum_h n_h}{sum n_h} of them); nothing is
+iterated. The variances assume the design as the variables describe
+it (with-replacement sampling of first-stage units within strata) and
+the weights as given (the nonresponse and calibration adjustments are
+taken as fixed); the intervals are asymptotic. The counts assume
+victims report as the survey records, with series counted by the
+rule of \code{\link[=ncvjn]{ncvjn()}}.
+
 Errors: a table that is not a data frame or lacks a column needed;
 \code{type} not one of the names nor codes of one kind; \code{by} not a column
 of \code{pop}; \code{year} not numbers; \code{year} and \code{pool} both given; no

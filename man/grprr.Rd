@@ -50,7 +50,7 @@ pooled: give one row per group, or one per case (0/1 outcomes with
 \code{n = 1}, the default for proportions), or anything between.
 }
 \details{
-For group \eqn{g} write \eqn{x_g} for its events, \eqn{n_g} for its
+Notation: for group \eqn{g} write \eqn{x_g} for its events, \eqn{n_g} for its
 exposure (or trials) and \eqn{r_g = x_g / n_g} for its rate (or
 proportion); the reference group is \eqn{0}, \eqn{z} is the normal
 quantile of \code{level} and \eqn{\alpha = 1 - }{alpha = 1 -} \code{level}.
@@ -99,6 +99,13 @@ The change in a rate from one period to the next is a comparison of
 two groups: give the periods as \code{grp} and the earlier one as \code{ref}, and
 \code{ratio} is the later rate over the earlier, \code{100 (ratio - 1)} the
 percent change, with the exact interval conditional on the two counts.
+
+Algorithm: the rows are pooled by group (sums of \eqn{x} and \eqn{n}),
+then every quantity is a closed form or a quantile of the gamma, beta
+or normal distribution; nothing is iterated. Assumptions: for rates the
+counts are Poisson with the exposure fixed and known; for proportions
+binomial; groups independent of one another. Overdispersion (events
+that cluster in people or places) makes every interval too narrow.
 
 The intervals describe chance variation in the counts. A ratio above 1
 says the group's recorded rate is higher; it does not say why (how

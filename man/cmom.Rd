@@ -31,6 +31,16 @@ with \eqn{m_k = n^{-1} \sum_i (x_i - \bar x)^k}{m_k = sum_i (x_i - xbar)^k /
 n}, so kurtosis is EXCESS kurtosis (a normal sample sits near zero). These
 are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
 
+Notation: \eqn{x_i} the values, \eqn{\bar x}{xbar} the mean of \code{\link[=cmn]{cmn()}},
+\eqn{s = \max_i |x_i - \bar x|}{s = max_i |x_i - xbar|} the scale and
+\eqn{z_i = (x_i - \bar x) / s}{z_i = (x_i - xbar) / s}; then
+\eqn{m_k = s^k n^{-1} \sum_i z_i^k}{m_k = s^k sum_i z_i^k / n} with the
+sums in extended precision, \eqn{s^2 \sum_i z_i^2 / (n - 1)}{s^2 sum_i
+z_i^2 / (n - 1)} the variance, and the ratios free of \eqn{s}. One
+pass after the mean, \eqn{O(n)}. The ratios are descriptions; as
+estimators of population skewness and kurtosis they are biased in
+small samples (Joanes and Gill 1998 compare the corrected forms).
+
 Edge cases are \code{NaN}, never an error: an empty vector gives four \code{NaN};
 one value gives its mean and \code{NaN} for the rest; skewness needs three
 values and kurtosis four; any \code{NA} or \code{NaN} makes every entry \code{NaN}. A

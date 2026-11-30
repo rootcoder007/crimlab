@@ -48,7 +48,25 @@ configurations given (the published analysis counts the six seen in
 the release and ignores any other). The work is \verb{O(n log n)}.
 Records with \code{id} or any flag missing, or with a flag in none of the
 accepted forms, are dropped; \code{anyal} looks at every configuration,
-counted or not.
+counted or not:
+\eqn{\mathrm{anyal} = 1(\max_r \sum_j f_{rj} > 0)}{anyal = 1(some
+record has a flag 1)}.
+
+\strong{Setting and notation.} Records \eqn{r = 1, \dots, R}{r = 1,
+..., R} of one
+person-year with flags \eqn{f_{rj} \in \{0, 1\}}{f_rj in {0, 1}}, \eqn{j
+= 1, \dots, J}{j = 1, ..., J} (the columns of \code{flags}), and
+\eqn{c_r} the code \eqn{f_{r1} f_{r2} \cdots f_{rJ}}{f_r1 f_r2 ...
+f_rJ} written as text. Accepted forms: 0 and 1 (exactly), \code{TRUE} and
+\code{FALSE}, and text yes, y, true, 1, no, n, false, 0 (case and spaces
+ignored).
+
+\strong{Algorithm.} The codes are pasted, those outside \code{keep} set
+aside, and the distinct codes counted per person-year (one
+factor split); nothing is estimated or iterated.
+
+\strong{Assumptions.} The person-year key names one person; the
+flags record the alerts that held at each placement.
 
 Errors: \code{flags} not columns of one length, \code{id} not one label per
 record, no record with \code{id} and every flag present, \code{keep} not codes

@@ -172,6 +172,12 @@ value), \code{tha}. They are works of the United States government,
 transcribed by the script \code{dev/ncvgvf.R} of the source repository and
 stored in the package's \code{presets} folder (\code{gvf.tsv}, \code{gvfrho.tsv}).
 
+Notation, algorithm and assumptions: \eqn{x} the estimate, \eqn{a,
+b, c} the parameters, closed forms (the interval and test as above).
+A generalised variance function assumes the estimate's relative
+variance follows the fitted curve of the year's estimates; it is a
+smoothed approximation, not the design variance of this estimate.
+
 Errors: \code{b} or \code{c} not given without \code{year}; \code{x} not numbers of 0 or
 more, a
 percentage above 100 or a rate above \code{np}; \code{n} missing for a

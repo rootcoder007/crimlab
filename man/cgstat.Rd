@@ -74,6 +74,11 @@ weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}{W = sum w_i},
 and likewise for \eqn{y}; the geometric and harmonic means are
 \eqn{\exp(\sum_i w_i \log x_i / W)}{exp(sum w log x / W)} and \eqn{W /
 \sum_i (w_i / x_i)}{W / sum(w / x)}.
+Notation: points \eqn{(x_i, y_i)}, \eqn{i = 1, \dots, n}{i = 1, ...,
+n}. Algorithm: two passes, closed form. Assumptions: planar
+coordinates (with \code{lonlat}, those of \code{\link[=eqproj]{eqproj()}}); the geometric and
+harmonic means need positive coordinates. As estimates of a centre of
+a population of events, the points are taken as independent draws.
 That the mean centre minimises the weighted sum of squared distances is
 proved in Lean: see \code{proof("cgstat")}.
 }

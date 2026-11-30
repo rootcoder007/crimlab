@@ -30,7 +30,10 @@ groups whose scores are equally calibrated (the same
 must have different false positive rates: no score, however it is
 built, can equalise all three. The identity is arithmetic, true of any
 tool on any data; it says which equalities cannot hold together, not
-which one should give way. See \code{proof("impfpr")}.
+which one should give way. See \code{proof("impfpr")}. Notation as above,
+one triple \eqn{(p, \mathrm{ppv}, \mathrm{fnr})}{(p, ppv, fnr)} per
+group. Algorithm: the closed form. Assumptions: none beyond the
+definitions of the rates (population or sample values alike).
 }
 \details{
 Errors: a base rate not strictly between 0 and 1, a \code{ppv} not above 0

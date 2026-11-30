@@ -38,7 +38,11 @@ replaces a uniformly chosen slot with probability \eqn{k / i} (a draw
 \eqn{t} uniform on \eqn{1, \dots, i}{1, ..., i} replaces slot \eqn{t}
 when \eqn{t \le k}{t <= k}), so after
 \eqn{n} items every item is in the sample with probability \eqn{k / n}
-(Vitter 1985). The positions are returned sorted.
+(Vitter 1985). The positions are returned sorted. Notation: \eqn{n}
+the stream's length, \eqn{k} the sample size. Algorithm: one pass,
+\eqn{O(n)} time and \eqn{O(k)} memory. Assumption: the stream's length
+is the \code{n} given (the sample is uniform among all
+\eqn{\binom{n}{k}}{choose(n, k)} subsets only then).
 
 The stream is sampled with the package's own generator seeded by
 \code{seed}, not R's, so the sample is reproducible and R's random

@@ -40,6 +40,9 @@ only the nodes a node reaches (as \code{igraph::closeness()} does), so a node
 close to the few it reaches scores high; \code{hrm}, the harmonic centrality,
 sums \code{1 / distance} over every other node, an unreachable one adding 0,
 so reaching more nodes always scores more. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
+Notation: nodes \eqn{u, v}. Algorithm: one breadth-first search per
+node, \eqn{O(|V| |E|)}{O(nodes edges)}. Assumption: distance in steps
+is the relevant one.
 }
 \examples{
 ntcls(c(1, 2, 3), c(2, 3, 4), nodes = 1:5)

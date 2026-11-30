@@ -23,23 +23,56 @@ changes between replicates then inflates \code{se}).}
 }
 \value{
 A list of class \code{scboot}: \code{se}, \code{mean}, \code{lo}, \code{hi} (2.5\% and
-97.5\%) and \code{nboot}.
+97.5\%), \code{est} (the full-data positions), \code{elo}, \code{ehi} (the 95\% region
+of Jacoby and Armstrong), \code{reps} (the aligned replicates, one row
+each) and \code{nboot}.
 }
 \description{
 Standard errors and percentile intervals of Aldrich-McKelvey stimulus
 positions (\code{\link[=amscal]{amscal()}}) or Basic Space weights (\code{\link[=bbscal]{bbscal()}}, first
 dimension, of the matrix or of its transpose) by resampling
 respondents with replacement (Efron and Tibshirani 1993). Draws come
-from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it. The sign of a scaled dimension
-is arbitrary, so each replicate \eqn{\theta^*_b}{theta*_b} is first
-aligned to the fit on the full data \eqn{\hat\theta}{theta}: it is
-multiplied by the \eqn{s \in \{-1, 1\}}{s in {-1, 1}} that minimises
-\eqn{\lVert s \theta^*_b - \hat\theta \rVert^2}{||s theta*_b -
-theta||^2} (orthogonal Procrustes in one dimension, reflection
-allowed; \eqn{s = 1} at a tie), so that a flipped replicate does not
-inflate \code{se}.
+from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
 \details{
+\strong{Alignment.} The positions of a scaling solution are fixed only
+up to reflection, rotation, dilation and translation, so each replicate
+is brought onto the full-data fit before it is summarised, by the
+Procrustean similarity transformation of
+\enc{Schönemann}{Schonemann} and Carroll (1970),
+as Jacoby and Armstrong (2014, p. 271) apply it to bootstrap
+replicates: with \eqn{\hat\theta}{theta} the \eqn{p} positions on the
+full data, \eqn{y} those of replicate \eqn{b}, both centred
+(\eqn{\tilde x = \hat\theta - \bar{\hat\theta}}{x = theta -
+mean(theta)}, \eqn{\tilde y = y - \bar y}{y~ = y - mean(y)}), the
+rotation (in one dimension a sign) \eqn{T = \mathrm{sign}(\tilde x^\top
+\tilde y)}{T = sign(x'y~)} (1 at 0), the dilation \eqn{s = |\tilde
+x^\top \tilde y| / \tilde y^\top \tilde y}{s = |x'y~| / y~'y~} (1 when
+\eqn{\tilde y = 0}{y~ = 0}) and the translation onto the full-data
+centroid give the aligned replicate
+\deqn{\theta^*_b = s\, T\, \tilde y + \bar{\hat\theta},}{theta*_b = s T
+y~ + mean(theta),}
+the least-squares fit of \eqn{\hat\theta}{theta} by a similarity
+transformation of \eqn{y}. The replicates of all positions are in
+\code{reps}.
+
+\strong{Summaries.} For each position \eqn{j}, \code{se} is the standard
+deviation of \eqn{\theta^*_{bj}}{theta*_bj} over the \eqn{B} replicates
+(divisor \eqn{B - 1}), \code{mean} their mean, \code{lo} and \code{hi} their 2.5\% and
+97.5\% quantiles (type 7: the percentile interval), and \code{elo}, \code{ehi}
+the 95\% confidence region of Jacoby and Armstrong (2014, p. 271), the
+set of \eqn{z} with \eqn{(z - \hat\theta_j)^2 / S_j = \chi^2_{1,
+0.95}}{(z - theta_j)^2 / S_j = qchisq(0.95, 1)}, \eqn{S_j} the variance
+of the aligned replicates: in one dimension the ellipse is the
+interval \eqn{\hat\theta_j \pm 1.959964\, \mathrm{se}_j}{theta_j +/-
+1.959964 se_j}, centred on the full-data position \code{est}. The paper
+draws ellipses of two-dimensional configurations; positions here are
+one-dimensional, so the region is that interval. The bootstrap treats
+respondents as independent and identically distributed. With
+\code{"blackbox_t"} the weights belong to the resampled rows, so a
+replicate's positions are not the same units as the full-data ones;
+the alignment cannot repair that. \code{nboot = 1} gives \code{se} \code{NaN}.
+
 \strong{Resampling.} With \eqn{n} respondents (rows of \code{Z}), replicate
 \eqn{b = 1, \dots, B}{b = 1, ..., B} (\eqn{B} = \code{nboot}) draws row
 numbers \eqn{r_1, \dots, r_n}{r_1, ..., r_n} independently and
@@ -78,6 +111,15 @@ scboot(Z, nboot = 10)$se
 \references{
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to
 the Bootstrap}. Chapman & Hall. \doi{10.1007/978-1-4899-4541-9}
+
+Jacoby, W. G. and Armstrong, D. A., II (2014). Bootstrap confidence
+regions for multidimensional scaling solutions. \emph{American Journal of
+Political Science}, 58(1), 264-278. \doi{10.1111/ajps.12056}
+
+\enc{Schönemann}{Schonemann}, P. H. and Carroll, R. M. (1970).
+Fitting one matrix to another under choice of a central dilation
+and a rigid motion.
+\emph{Psychometrika}, 35(2), 245-255. \doi{10.1007/BF02291266}
 }
 \seealso{
 Other scaling:

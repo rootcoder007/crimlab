@@ -85,6 +85,18 @@ type (type sizes fixed) and \code{boot} gives the replicates' standard
 deviation and percentile intervals of \code{iop} and \code{value}.
 }
 
+\section{Algorithm}{
+
+Within each type the values are ordered (\code{order()}), their weights
+cumulated and divided by the type's total, and \eqn{Q(\pi)}{Q(pi)} is
+the first ordered value whose cumulative share reaches \eqn{\pi -
+10^{-12}}{pi - 1e-12}; \eqn{O(n \log n)}{O(n log n)}, no iteration. A
+bootstrap replicate draws, within each type, as many people as it has
+uniformly with replacement by R's \code{sample.int()} (the weights travel
+with the people drawn; they do not change the draw), from R's
+generator at \code{seed}, restored afterwards as in \code{\link[=gelbd]{gelbd()}}.
+}
+
 \section{Assumptions and what is not done}{
 
 The split into types (circumstances) and effort is a normative choice

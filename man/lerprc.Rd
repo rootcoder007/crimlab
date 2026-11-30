@@ -25,7 +25,12 @@ Breslow (2000),
   (rho Q + (1 - rho) I), Q = D - W,}
 with \eqn{W} the neighbour weights, \eqn{D} the diagonal of their row
 sums and \eqn{Q} the Laplacian: independent effects at \code{rho = 0},
-the intrinsic conditional autoregression at \code{rho = 1}.
+the intrinsic conditional autoregression at \code{rho = 1}. Notation:
+areas \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}, \eqn{W = (w_{ij})},
+\eqn{D = \mathrm{diag}(\sum_j w_{ij})}{D = diag(rowSums(W))}.
+Algorithm: the dense matrix written out, \eqn{O(n^2)}{O(n^2)}.
+Assumptions: symmetric weights (the Laplacian is then positive
+semi-definite and the precision positive definite for \code{rho < 1}).
 }
 \examples{
 lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)

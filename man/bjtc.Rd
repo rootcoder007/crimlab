@@ -35,7 +35,11 @@ the series (a zone named twice counts twice),
   \quad \mathrm{risk}_o \propto \frac{\mathrm{prod}_o}{P(O)_o},}{P(O)_o
   ~ sum_j N_oj, P(O|J)_o ~ sum_(j in D) N_oj, prod_o ~ P(J)_o P(O|J)_o,
   risk_o ~ prod_o / P(O)_o,}
-with risk 0 where no solved offender lived. The matrix describes past
+with risk 0 where no solved offender lived. Algorithm: row and column
+sums of the matrix and products, closed form. Assumptions: the
+offender behaves like the solved offenders of the matrix, and the
+surface and the matrix are independent pieces of evidence (their
+product treats them so). The matrix describes past
 solved offences and inherits their
 selection.
 }

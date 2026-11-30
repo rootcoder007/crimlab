@@ -35,7 +35,9 @@ of edges inside community \eqn{c} (counted from both ends),
 \eqn{\mathrm{tot}_c}{tot_c} the summed strength of its nodes, \eqn{2m}
 the total strength and \eqn{\gamma}{gamma} the resolution \code{res}
 (Newman and Girvan 2004), on the undirected, weighted graph. At \code{res = 1} it lies between -1/2 and 1 (\code{proof("ntmod")}). \code{NaN} for a graph
-without edges. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
+without edges. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}. Algorithm: one pass over
+the edges, \eqn{O(|E|)}. Assumption: the null model of the
+configuration graph with the same strengths.
 }
 \examples{
 ntmod(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4),

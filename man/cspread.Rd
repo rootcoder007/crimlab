@@ -39,6 +39,14 @@ no more than \code{ddof} values has no defined spread and gives \code{NaN}. Two
 empty vectors are at distance 0. Text, a factor, a list or a data frame
 is refused, and so are \code{a} and \code{b} of different lengths; logical input
 counts as 0 and 1.
+
+Notation: \eqn{x_i}, \eqn{a_i}, \eqn{b_i} the values, \eqn{\bar x}{xbar} the
+mean of \code{\link[=cmn]{cmn()}}. Algorithm: \code{csdev()} is the square root of the
+two-pass sum of squared deviations (Chan, Golub and LeVeque 1983) over
+\eqn{n - \mathrm{ddof}}{n - ddof}; \code{cdistm()} one pass of squared
+differences in double precision (no rescaling, so differences beyond
+about \eqn{10^{154}}{1e154} overflow to \code{Inf}). \eqn{O(n)}.
+Assumptions: none; these are descriptions of the numbers given.
 }
 \examples{
 csdev(c(2, 4, 4, 4, 5, 5, 7, 9))
@@ -47,6 +55,12 @@ csdev(1:10, ddof = 0)
 csdev(c(3, NA, 5))
 cdistm(c(0, 0), c(3, 4))
 try(cdistm(1:3, 1:2))
+}
+\references{
+Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).
+Algorithms for computing the sample variance: analysis and
+recommendations. \emph{The American Statistician}, 37(3), 242-247.
+\doi{10.1080/00031305.1983.10483115}
 }
 \seealso{
 \code{\link[=cmom]{cmom()}}, \code{\link[=cmad]{cmad()}}.

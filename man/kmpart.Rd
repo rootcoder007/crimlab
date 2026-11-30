@@ -133,7 +133,39 @@ centres. With \code{lonlat = TRUE} everything is computed on the
 result is not compared with \code{stats::kmeans()}, whose Hartigan-Wong
 default moves points one at a time and can reach other optima;
 \code{kmeans(algorithm = "Lloyd")} from the same centres takes the same
-steps.
+steps. Notation: points \eqn{p_i}, groups \eqn{g_i \in \{1, \dots,
+k\}}{g_i in {1, ..., k}}, centres \eqn{c_j}. Assumptions: the groups
+are a partition by distance, not estimates of populations; the
+optimum is local (the result depends on the start), and planar
+coordinates are assumed.
+
+\strong{The \code{"cells"} start and CrimeStat.} The K-means routine of
+CrimeStat IV (Levine 2013, chapter 8, pp. 8.20-8.23 and endnote i, pp.
+8.40-8.41) seeds from a 100 by 100 grid over the points' bounding box:
+the cells are taken by decreasing count, and a cell's centroid becomes a
+seed when it is at least the separation \eqn{t \cdot 0.5
+\sqrt{A / N}}{t * 0.5 * sqrt(A / N)} from every earlier seed (\eqn{A}
+the area of the region, \eqn{N} the points, \eqn{t} 2.358 in the formula
+and 4 by default in the routine); then points go to the nearest seed and
+each seed moves to its cluster's centre of minimum distance until no
+point changes cluster; when fewer than \eqn{K} seeds are separated
+enough, CrimeStat keeps the ones found. \code{init = "cells"} extends that
+rule: the cells are squares of side \code{cell[1]} from the lower-left corner
+of the bounding box instead of the 100 by 100 grid, the separation is
+\code{cell[2]} as given instead of the formula, ties in count go to the lower
+cell number (row by row from the lower left), and fewer than \code{k} seeds
+is an error. With \code{upd = "weber"}, a square bounding box, \code{cell[1]} its
+side over 100 and \code{cell[2]} = \eqn{t \cdot 0.5 \sqrt{A/N}}{t * 0.5 *
+sqrt(A / N)}, the result is CrimeStat's rule as the manual states it (except
+that a point on a cell's upper edge, the points at the maximum among them,
+falls in the next cell here, a 101st column or row; the manual does not say
+how it bins them). It is a seeding heuristic like the others Celebi, Kingravi
+and Vela (2013) compare, not one of them.
+
+\strong{The \code{"pp"} start} is k-means++ (Arthur and Vassilvitskii 2007):
+the first centre one of the points drawn uniformly, each next one a
+point drawn with probability proportional to its squared distance
+\eqn{D(x)^2}{D(x)^2} to the nearest centre chosen so far.
 }
 \examples{
 set.seed(1)
@@ -149,4 +181,14 @@ Transactions on Information Theory}, 28(2), 129-137.
 Arthur, D. and Vassilvitskii, S. (2007). k-means++: the advantages of
 careful seeding. \emph{Proceedings of the Eighteenth Annual ACM-SIAM
 Symposium on Discrete Algorithms}, 1027-1035.
+
+Celebi, M. E., Kingravi, H. A. and Vela, P. A. (2013). A comparative
+study of efficient initialization methods for the k-means clustering
+algorithm. \emph{Expert Systems with Applications}, 40(1), 200-210.
+\doi{10.1016/j.eswa.2012.07.021}
+
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics Program for the
+Analysis of Crime Incident Locations} (version 4.0). Ned Levine &
+Associates, Houston, TX, and the National Institute of Justice,
+Washington, DC.
 }

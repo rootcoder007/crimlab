@@ -49,7 +49,10 @@ Undirected, the degree of node \eqn{v} is \eqn{d_v = |N(v)|}{d_v =
 strength is \eqn{s_v = \sum_{u \in N(v)} w_{uv}}{s_v = sum_(u in N(v))
 w_uv}, with \eqn{w_{uv}} the merged weight of the tie; directed, \verb{in}
 and \code{out} count the distinct senders and receivers and \code{win} and \code{wout}
-sum the weights of the ties in and out.
+sum the weights of the ties in and out. Notation: \eqn{V} the nodes,
+\eqn{E} the merged edges. Algorithm: one pass, \eqn{O(|E|)}. No
+assumption: a description of the graph as recorded (missing ties
+lower every count).
 }
 \examples{
 ntdeg(c("a", "a", "b", "a"), c("b", "c", "c", "b"))

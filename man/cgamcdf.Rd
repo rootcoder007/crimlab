@@ -28,6 +28,20 @@ computed by the package's own gamma kernel, which agrees with
 \code{stats::pgamma(x, shape)} to rounding. For a rate \eqn{r}, pass \code{x * r}.
 A negative \code{x} gives 0, \code{NA} gives \code{NA} and \code{Inf} gives 1; \code{shape = Inf}
 gives 0 for every finite \code{x}, as \code{pgamma()} does.
+
+Algorithm (notation: \eqn{a} the shape, \eqn{x} the point,
+\eqn{\epsilon}{eps} the double epsilon): for \eqn{a < 1, x < 1} the
+series \eqn{P = x^a / \Gamma(a + 1) \{1 + a \sum_{n \ge 1} (-x)^n /
+(n! (a + n))\}}{P = x^a / Gamma(a + 1) (1 + a sum_(n >= 1) (-x)^n /
+(n! (a + n)))}, stopped when a term is below \eqn{\epsilon}{eps} times
+the sum; for \eqn{a \ge 1, x < a + 1}{a >= 1, x < a + 1} the series
+\eqn{x^a e^{-x} / \Gamma(a + 1) \sum_{n \ge 0} x^n / ((a + 1) \cdots (a
++ n))}{x^a e^-x / Gamma(a + 1) sum_(n >= 0) x^n / ((a + 1) ... (a +
+n))} with compensated summation; otherwise the continued fraction for
+\eqn{1 - P} by the modified Lentz method (Press et al. 2007, section
+6.2); for \eqn{a > 10^7}{a > 1e7} a 15-point Gauss-Kronrod integral of
+the density over the smaller tail. No assumption about data: a
+function is evaluated.
 }
 \examples{
 cgamcdf(3.5, c(0.5, 1, 4, 12))
@@ -35,6 +49,11 @@ all.equal(cgamcdf(3.5, c(0.5, 1, 4, 12)),
           stats::pgamma(c(0.5, 1, 4, 12), shape = 3.5))
 1 - cgamcdf(2 / 2, 5.99 / 2)
 try(cgamcdf(0, 1))
+}
+\references{
+Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.
+(2007). \emph{Numerical Recipes: The Art of Scientific Computing}, 3rd ed.
+Cambridge University Press.
 }
 \seealso{
 \code{\link[stats:pgamma]{stats::pgamma()}}.

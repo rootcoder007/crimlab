@@ -42,6 +42,22 @@ the local statistics, which add up to \verb{S0 I} with row-standardised
 weights.
 }
 \details{
+The variances, with \eqn{S_1 = \tfrac12 \sum_{ij} (w_{ij} +
+w_{ji})^2}{S1 = sum_ij (w_ij + w_ji)^2 / 2}, \eqn{S_2 = \sum_i (w_{i\cdot}
++ w_{\cdot i})^2}{S2 = sum_i (w_i. + w_.i)^2} and \eqn{b_2 = n \sum_i
+z_i^4 / (\sum_i z_i^2)^2}{b2 = n sum z^4 / (sum z^2)^2}, are
+\deqn{V_N = \frac{n^2 S_1 - n S_2 + 3 S_0^2}{(n^2 - 1) S_0^2} - E^2,}{VN
+  = (n^2 S1 - n S2 + 3 S0^2) / ((n^2 - 1) S0^2) - E^2,}
+\deqn{V_R = \frac{n\{(n^2 - 3n + 3) S_1 - n S_2 + 3 S_0^2\} - b_2\{(n^2
+  - n) S_1 - 2 n S_2 + 6 S_0^2\}}{(n - 1)(n - 2)(n - 3) S_0^2} - E^2,}{VR
+  = (n ((n^2 - 3n + 3) S1 - n S2 + 3 S0^2) - b2 ((n^2 - n) S1 - 2 n S2
+  + 6 S0^2)) / ((n - 1)(n - 2)(n - 3) S0^2) - E^2,}
+\eqn{E = -1/(n-1)}{E = -1 / (n - 1)}, \eqn{z = (I - E) / \sqrt V}{z =
+(I - E) / sqrt(V)}, \eqn{p = 1 - \Phi(z)}{p = 1 - Phi(z)}. Algorithm:
+sums over the nonzero weights, one shuffle per permutation from
+\code{seed}. Assumptions: under the null the values are
+exchangeable over the units (randomisation) or independent normal.
+
 The expectation, variances and permutations treat \code{x} as raw values.
 Residuals of a regression are not: their null moments depend on the
 design, and they are not exchangeable over the units. On residuals,

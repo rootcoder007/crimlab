@@ -30,10 +30,16 @@ with \eqn{W} a Wiener process. \eqn{\theta}{theta}, \eqn{\mu}{mu} and
 \eqn{\sigma}{sigma} come from the least-squares line \eqn{y_{t+1} - y_t
 = a + b y_t}{y_(t+1) - y_t = a + b y_t}: \eqn{\theta = -b}{theta = -b}
 (at least \eqn{10^{-6}}{1e-6}), \eqn{\mu = -a/b}{mu = -a / b}, and
-\eqn{\sigma}{sigma} the root of the residual sum of squares over
-\eqn{n - 2}, \eqn{n} the length of \code{y} (the line has \eqn{n - 1}
-pairs, so this is not the residual standard error on \eqn{n - 3}
-that \code{lm()} reports), the time step of \code{y} taken as 1. The paths follow the
+\eqn{\sigma}{sigma} the residual standard error of that regression,
+\eqn{\hat\sigma^2 = \sum_t \hat e_t^2 / (n - 3)}{sigma^2 = sum e_t^2 /
+(n - 3)} with \eqn{n} the length of \code{y}: the regression has \eqn{n - 1}
+pairs and estimates two coefficients, \eqn{a} and \eqn{b}, so its
+residuals have \eqn{n - 3} degrees of freedom (as \code{lm()} gives;
+\eqn{\mu}{mu} and \eqn{\theta}{theta} are functions of \eqn{a} and
+\eqn{b}, not further parameters of the regression; before 0.1.0 the
+divisor was \eqn{n - 2}). With three values the fit is exact and
+\eqn{\sigma = 0}{sigma = 0}. The time step of \code{y} is taken as 1.
+The paths follow the
 Euler-Maruyama scheme (Kloeden and Platen 1992)
 \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}

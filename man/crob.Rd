@@ -59,6 +59,16 @@ Q(0.25)}; the fences \eqn{Q(0.25) - k \cdot \mathrm{IQR}}{Q(0.25) - k * IQR}
 and
 \eqn{Q(0.75) + k \cdot \mathrm{IQR}}{Q(0.75) + k * IQR} (Tukey, 1977).
 
+Notation: \eqn{x_{(1)} \le \dots \le x_{(n)}}{x_(1) <= ... <= x_(n)}
+the sorted values, \eqn{c} = \code{const}, \eqn{k} = \code{k},
+\eqn{\mathrm{IQR} = Q(0.75) - Q(0.25)}{IQR = Q(0.75) - Q(0.25)}.
+Algorithm: one sort (\eqn{O(n \log n)}{O(n log n)}); \eqn{Q(p)} is
+\eqn{x_{(j)}} alone when \eqn{h = j} (no weight on the upper value),
+else the interpolation above; the MAD sorts the absolute deviations
+from the type-7 median and takes their type-7 median. Assumptions:
+\code{const = 1.4826} makes the MAD consistent for \eqn{\sigma}{sigma} only
+under normality; the fences flag values for inspection, not as errors.
+
 Missing values are not removed: an \code{NA} or \code{NaN} anywhere makes every
 result \code{NaN} (where \code{\link[stats:quantile]{stats::quantile()}} stops). An empty \code{x} gives
 \code{NaN}. \code{cqnt()} refuses an empty \code{probs} and any probability outside

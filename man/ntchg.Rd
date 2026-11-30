@@ -50,6 +50,9 @@ the residual is below \code{tol} or after \code{maxit} steps (\code{conv} \code{
 Convergence is slow when \code{lambda2} and the next eigenvalue are close
 (long paths, large sparse graphs). The graph is undirected and must be
 connected; weights are tie strengths. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
+Notation: \eqn{A} the merged weights, \eqn{D} the strengths, \eqn{S}
+a set of nodes. Assumption: none beyond a connected recorded graph;
+the bounds are exact inequalities, \code{sweep} one set found.
 }
 \examples{
 # two triangles joined by one edge

@@ -119,6 +119,36 @@ and uses each row's out-of-bag trees as test data; \code{rfor()} averages the
 trees instead (for a 0/1 outcome, a probability) and returns the out-of-bag
 average as \code{oob}.
 }
+\section{Setting, notation and algorithm}{
+
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with \eqn{x_i \in
+\mathbb{R}^p}{x_i in R^p} and \eqn{y_i}; trees \eqn{b = 1, \dots,
+B}{b = 1, ..., B} (\code{ntree}), each grown on a bag \eqn{S_b}; \eqn{L_b(x)}
+the leaf of tree \eqn{b} holding \eqn{x} and \eqn{\bar y_{L}}{ybar_L}
+its mean (over the honest half when \code{hon}). The prediction is
+\deqn{\hat f(x) = \frac{1}{B} \sum_b \bar y_{L_b(x)},}{f(x) = (1 / B)
+sum_b ybar_(L_b(x)),}
+and the out-of-bag prediction of row \eqn{i} the same mean over the
+trees with \eqn{i \notin S_b}{i not in S_b}.
+A node is split when it holds more than \code{minnode} rows, at the best of
+\code{mtry} columns drawn at random, by the binned search above
+(one pass per column, \eqn{O(m \cdot 256)}{O(m 256)} per node of
+\eqn{m} rows); the draws come from the package's generator at
+\code{seed}. Nothing is iterated to convergence. The estimand is
+\eqn{E[y \mid x]}{E[y | x]} (for 0/1 outcomes \eqn{P(y = 1 \mid x)}{P(y
+= 1 | x)}); no standard error or interval is returned.
+}
+
+\section{Assumptions}{
+
+The rows are exchangeable draws from the population the predictions
+are for; the out-of-bag error estimates the error on new rows only
+then. The forest is consistent under conditions on the tree growth
+(subsampling, honesty, regular splits; Wager and Athey 2018) that the
+defaults do not all meet: read the predictions as a fitted function,
+not as estimates with known error.
+}
+
 \section{Case weights}{
 
 Case weights \eqn{w_i > 0}{w_i > 0} (\code{w}) enter in one of two ways, so

@@ -105,7 +105,12 @@ yet clustered takes every unclustered point linked to it; groups of at least
 of the next order, with the threshold recomputed for their number, while at
 least four remain, up to \code{maxord} orders. The iterative reassignment some
 descriptions add after the first pass is not done: its rule is not stated
-unambiguously.
+unambiguously. Notation: units \eqn{m} at each order, \eqn{A} =
+\code{area}. Algorithm: all pairs per order, \eqn{O(m^2)}{O(m^2)}, the
+greedy seeding above, no iteration within an order. Assumptions: the
+threshold's reference is complete spatial randomness in an area
+\eqn{A}; the clusters depend on \code{p} and \code{minpts} and carry no
+significance.
 }
 \examples{
 set.seed(1)

@@ -143,6 +143,13 @@ deletion, in the guide's appendix F) may count fewer units and so
 other degrees of freedom; the normal test of this page does not use
 them.
 
+Notation, algorithm and assumptions: the two estimates and their
+difference are linearised on one file of the interviews of both
+periods (or groups), so their covariance through shared first-stage
+units enters \eqn{\mathrm{Var}(\hat\theta_a - \hat\theta_b)}{Var(a - b)};
+one pass, no iteration; the z test is asymptotic and assumes the
+design of \code{\link[=ncvrt]{ncvrt()}}.
+
 Errors: those of \code{\link[=ncvrt]{ncvrt()}}; \code{a} or \code{b} not whole numbers; \code{grp} without
 \code{by}, or not one or two labels; \code{a} and \code{b} sharing a year for the same
 group (an estimate compared with itself); an estimate without an

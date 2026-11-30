@@ -48,6 +48,12 @@ the register values. When \eqn{\hat N \le 2.5 m}{N <= 2.5 m} and
 \eqn{V > 0} registers are 0, linear counting \eqn{m \log(m / V)}{m
 log(m / V)} is used instead.
 
+Notation: \eqn{m = 2^p} registers \eqn{M_1, \dots, M_m}{M_1, ...,
+M_m}, \eqn{V} the registers at 0. Algorithm: one SHA-256 per value and
+one comparison, \eqn{O(\text{length}(x))}{O(length(x))}; the merge is
+the elementwise maximum. Assumption: the hash behaves as a random
+function on distinct texts, under which the standard error below holds.
+
 The estimate carries a relative standard error of about
 \code{1.04 / sqrt(2^p)}, so 0.8\% at the default. It is an estimate:
 \code{length(unique(x))} is exact when the column fits in memory. Below

@@ -89,6 +89,15 @@ mass just above the cutoff than just below; a small p-value is
 evidence of sorting around the cutoff, not proof of manipulation, and a
 large one does not prove its absence.
 
+Notation and algorithm: \eqn{n} rows, bins \eqn{j} with midpoints
+\eqn{X_j} and heights \eqn{Y_j}; on each side the intercept at the
+cutoff of the weighted least squares line of \eqn{Y_j} on \eqn{X_j -
+c} with weights \eqn{K((X_j - c) / h) = \max(0, 1 - |X_j - c| /
+h)}{max(0, 1 - |X_j - c| / h)} gives \eqn{\hat f^\pm}{f+-}; closed form,
+no iteration. Assumptions: the density of the running variable is
+smooth on each side; the standard error is McCrary's asymptotic one
+and treats the rows as independent.
+
 Regression discontinuity as a test of the impact of a decision is row 4 of
 Barocas, Hardt and Narayanan (2023, Table 7.1); this test checks one
 condition of that design.

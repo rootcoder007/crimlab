@@ -70,6 +70,28 @@ H(t_1)}{= L(t) - H(t1)} and \code{atehi} \eqn{= H(t) - L(t_1)}{= H(t) -
 L(t1)}, \code{atelo} raised to 0 under MTR (and both); these differences
 contain the effect but need not be its sharpest bounds.
 
+\strong{Setting and notation.} People \eqn{i = 1, \dots, n}{i = 1,
+..., n} with outcome \eqn{y_i}, sentence \eqn{z_i} among the ordered
+sentences \eqn{t_1 < \dots < t_K}{t_1 < ... < t_K} (the levels of a
+factor \code{z}, else its sorted distinct values) and weight \eqn{w_i} (1
+without \code{w}); \eqn{y(t)} is the potential outcome under sentence
+\eqn{t}, and the estimands are \eqn{E[y(t)]} and \eqn{E[y(t)] -
+E[y(t_1)]}{E[y(t)] - E[y(t_1)]}. The plug-in quantities are
+\deqn{\hat P(u) = \frac{\sum_{i: z_i = u} w_i}{\sum_i w_i}, \qquad
+\hat m(u) = \frac{\sum_{i: z_i = u} w_i y_i}{\sum_{i: z_i = u}
+w_i},}{P(u) = sum_(z_i = u) w_i / sum_i w_i, m(u) = sum_(z_i = u) w_i
+y_i / sum_(z_i = u) w_i,}
+and \eqn{P(z < t) = \sum_{u < t} \hat P(u)}{P(z < t) = sum_(u < t)
+P(u)} (likewise for the other inequalities); the returned \code{lower}
+and \code{upper} are the formulas above with these plugged in.
+
+\strong{Algorithm.} One pass over the people gives \eqn{\hat P}{P} and
+\eqn{\hat m}{m}; for each \eqn{t} the sums over \eqn{u < t} and
+\eqn{u > t} follow in \eqn{O(K)}, \eqn{O(n + K^2)}{O(n + K^2)} in all.
+Nothing is iterated or optimised, and the bounds are not intersected
+with the no-assumption bound (under each assumption they already lie
+inside it).
+
 The bounds are sample estimates with no sampling error attached: with
 few people under a sentence its mean \eqn{m(u)} is noisy, and the
 bounds move with it. They are only as good as the assumptions: if

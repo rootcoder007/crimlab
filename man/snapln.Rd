@@ -86,6 +86,14 @@ coefficient, the Lorenz curve and the comparison with chance, which
 matters when there are fewer points than lines (Bernasco and Steenbeek
 2017).
 
+Notation: points \eqn{p_i}, lines \eqn{\ell}{l} with pieces \eqn{(a,
+b)}, \eqn{|\cdot|}{|.|} the Euclidean norm; \code{rate} \eqn{= n_\ell /
+\mathrm{len}_\ell}{= n_l / len_l}. Assumptions: a point belongs to the
+street segment nearest to its recorded location (geocoding to the
+segment, not to a building set back from it), and the centreline file
+covers the area; counts per unit length assume events spread along a
+line.
+
 Missing values: a point with a missing coordinate gets \code{NA} in every
 column and is counted in \code{miss}; a missing coordinate or label in \code{seg}
 is refused.

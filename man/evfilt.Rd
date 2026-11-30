@@ -55,6 +55,17 @@ it is below \code{tol}; \code{"aic"} and \code{"press"} (the leave-one-out predi
 error) while they fall; \code{"r2"} while R-squared rises by \code{tol} or more.
 At least two residual degrees of freedom are kept.
 }
+\details{
+Notation: areas \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{H} the
+\eqn{n \times (n - 1)}{n x (n - 1)} Helmert basis orthogonal to
+\eqn{\mathbf{1}}{1}, \eqn{e_k = H v_k}{e_k = H v_k} with \eqn{v_k} an
+eigenvector of \eqn{H^\top \{(W + W^\top)/2\} H}{H' ((W + W') / 2)
+H}. Algorithm: one symmetric eigen decomposition (\eqn{O(n^3)}), then
+greedy forward selection, each step refitting least squares on every
+remaining candidate. Assumptions: a linear model with independent
+errors once the filter is in; the selected vectors are treated as
+fixed, so the standard errors after selection are optimistic.
+}
 \examples{
 w <- 1 * (abs(outer(1:8, 1:8, "-")) == 1)
 v <- c(1, 2, 2.5, 4, 3.5, 3, 1.5, 1)

@@ -104,7 +104,12 @@ Donnelly 1978). The Monte Carlo p-values are \eqn{(1 + \#\{\bar r^*
 \le \bar r\}) / (1 + B)}{(1 + #{rbar* <= rbar}) / (1 + B)} against
 clustering and \eqn{(1 + \#\{\bar r^* \ge \bar r\}) / (1 + B)}{(1 +
 #{rbar* >= rbar}) / (1 + B)} against regularity, over the \eqn{B} =
-\code{nsim} simulated patterns.
+\code{nsim} simulated patterns. Notation: \eqn{r_{ik}}{r_ik} the distance
+from point \eqn{i} to its \eqn{k}-th nearest other point. Algorithm:
+a grid search of neighbours; simulated patterns are uniform in \code{win}
+from \code{seed}. Assumptions: under the null, a homogeneous Poisson
+process in the rectangle; a study area that is not a rectangle biases
+the expectation.
 }
 \examples{
 set.seed(1)

@@ -52,6 +52,15 @@ zero-inflated Poisson has
 areas, not the people in them: reading them as effects on individuals
 is the ecological fallacy.
 }
+\details{
+Notation: areas \eqn{i = 1, \dots, n}{i = 1, ..., n}, counts \eqn{y_i}.
+Algorithm: as above, stopped when the change of \eqn{\theta}{theta}
+or of the zero-inflated log-likelihood is below \code{tol} (relative), or
+after \code{maxit} rounds. Assumptions: the counts are independent given
+the covariates (no spatial dependence; \code{\link[=bym2sc]{bym2sc()}} and \code{\link[=lerprc]{lerprc()}} give
+the structures that model it), the expected counts known, the log
+link correct.
+}
 \examples{
 # simulated counts and expected counts
 set.seed(1)

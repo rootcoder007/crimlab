@@ -36,7 +36,10 @@ shortest paths from \eqn{s} to \eqn{t} and
 (a pair with no path adds 0), by Brandes' algorithm in O(nodes x
 edges) time. Paths are counted in steps: weights are tie
 strengths, not lengths, and are not taken. An undirected pair is counted
-once. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
+once. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}. Notation: nodes \eqn{s, t, v}.
+Algorithm: Brandes' breadth-first accumulation from every source.
+Assumption: information or influence travels along shortest paths
+only, which real networks need not follow.
 }
 \examples{
 ntbtw(c(1, 2, 3), c(2, 3, 4))

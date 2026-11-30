@@ -40,7 +40,10 @@ symbols, with \eqn{\phi}{phi} the normal density,
   d_p)} & d > d_p. \end{cases}}{f_trunc = P d / dp for d <= dp, P exp(-C
   (d - dp)) beyond.}
 The constants describe offenders in general, from solved cases; they
-are not a model of one person.
+are not a model of one person. Notation: \eqn{d \ge 0}{d >= 0} the
+distance. Algorithm: closed form per distance (linear interpolation
+for \code{"table"}). Assumption: the decay form fits the offenders the
+constants came from.
 }
 \examples{
 jtdecay(c(0, 0.5, 1, 2, 5), type = "trunc", par = c(1, 0.5, 0.8))

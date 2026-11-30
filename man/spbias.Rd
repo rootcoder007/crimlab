@@ -34,7 +34,11 @@ b[min(d_ij, K - 1) + 1],}
 a lookup: no parameter is learned here (in a model the \eqn{b_k} are
 trained with the network). In Graphormer the attention of node
 \eqn{i} to \eqn{j} is \eqn{\mathrm{softmax}_j(q_i^\top k_j / \sqrt{d_k} +
-B_{ij})}{softmax_j(q_i'k_j / sqrt(d_k) + B_ij)}.
+B_{ij})}{softmax_j(q_i'k_j / sqrt(d_k) + B_ij)}. Notation: nodes
+\eqn{i, j}, \eqn{d_{ij}}{d_ij} the hop distance, \eqn{K} the length of
+\code{b}, \eqn{u_b} = \code{ub}. Algorithm: one lookup per entry, \eqn{O(n^2)}.
+Assumptions: none; the distances are taken as given (the table is a
+learned quantity in a model, not estimated here).
 }
 \examples{
 d <- rbind(c(0, 1, 2), c(1, 0, -1), c(2, -1, 0))

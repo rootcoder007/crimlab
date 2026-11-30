@@ -61,7 +61,11 @@ with \eqn{T^*_s}{T*_s} the same maximum for simulated pattern \eqn{s}
 of \eqn{B} = \code{nsim}, \eqn{\hat L}{L} from the estimator \code{corr}, and
 the maximum over the radii given. The pointwise envelopes are
 not a test of the whole curve: each radius alone falls outside them with
-probability \code{2 / (nsim + 1)} under randomness.
+probability \code{2 / (nsim + 1)} under randomness. Notation as in
+\code{\link[=ripk]{ripk()}}. Algorithm: \eqn{B} patterns of \eqn{n} uniform points from
+\code{seed}, each through \code{\link[=ripk]{ripk()}}. Assumption of the test: under the null,
+a homogeneous Poisson process given \eqn{n} (binomial process) in the
+rectangle.
 }
 \details{
 Euclidean distance only; \code{\link[=ripk]{ripk()}} takes \code{metric}.

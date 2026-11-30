@@ -64,8 +64,14 @@ and the log-likelihood over units \eqn{i} and their observed periods is
 pi_l exp(sum_t l_l)}. Each EM step sets \eqn{\pi_k}{pi_k} to the mean
 posterior and raises each group's expected log-likelihood by up to four
 damped Newton steps; it stops when the gain is at most \eqn{tol (1 +
-|LL|)}. Group membership is a summary of the data, not a label for a
-person: a unit's posterior can be spread over several groups.
+|LL|)}. The returned \code{par} and \code{prob} are those of the last M-step and
+\code{ll} and \code{post} are evaluated at them (the E-step that follows it), so
+\code{zgll(y, x, z, f$par, f$prob)} reproduces \code{f$ll} and \code{f$post};
+\code{colMeans(post)} is the share the next M-step would set and differs from
+\code{prob} by no more than the convergence allows (Dempster, Laird and Rubin
+1977, the E- and M-steps). Group membership is a summary of the data,
+not a label for a person: a unit's posterior can be spread over several
+groups.
 
 \strong{Notation.} Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, periods
 \eqn{t = 1, \dots, T}{t = 1, ..., T}, groups \eqn{k = 1, \dots, K}{k =
@@ -106,6 +112,11 @@ f <- zgem(y, x, par = b + 0.2, prob = c(0.5, 0.5))
 f$par
 }
 \references{
+Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977).
+Maximum likelihood from incomplete data via the EM algorithm. \emph{Journal
+of the Royal Statistical Society, Series B}, 39(1), 1-38.
+\doi{10.1111/j.2517-6161.1977.tb01600.x}
+
 Nagin, D. S. (1999). Analyzing developmental trajectories: a
 semiparametric, group-based approach. \emph{Psychological Methods}, 4(2),
 139-157. \doi{10.1037/1082-989X.4.2.139}

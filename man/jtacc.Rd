@@ -45,7 +45,8 @@ centre of the peak cell (the first maximum, numbered down the columns)
 to the base. Smaller hit scores and error distances are better; a
 uniform surface gives \code{hitbest} \eqn{1/N} and \code{hitworst} 1. Only one
 base is scored: average over solved series for a measure of method
-accuracy.
+accuracy. Algorithm: one pass over the cells. Assumption: the base is
+inside \code{win}; nothing is estimated.
 }
 \examples{
 s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,

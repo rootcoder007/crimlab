@@ -34,7 +34,14 @@ structured effect has a generalised variance of 1, and the covariance
 of the area effects
 \deqn{\frac{1}{\tau}\left((1 - \phi) I + \phi \frac{G}{s}\right).}{((1 -
   phi) I + phi G / s) / tau.} The graph must be
-connected and every area must have a neighbour.
+connected and every area must have a neighbour. Notation as in
+\code{\link[=lerprc]{lerprc()}}. Algorithm: the eigen decomposition of \eqn{Q} by Jacobi
+rotations, \eqn{G = \sum_{k: \lambda_k > \mathrm{tol}\,\lambda_{\max}}
+\lambda_k^{-1} v_k v_k^\top}{G = sum over the eigenvalues above tol
+times the largest of v_k v_k' / lambda_k}, \eqn{O(n^3)}{O(n^3)}.
+Assumptions: symmetric weights of a connected graph (one zero
+eigenvalue), for which the scaling makes priors comparable across
+graphs.
 }
 \examples{
 w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))

@@ -62,6 +62,18 @@ each period). \code{rateeff} and \code{mixeff} are Kitagawa's split with
 midpoint weights, not the natural direct and indirect effects of a
 causal model: for those, see \code{\link[=medpth]{medpth()}}.
 
+\strong{Notation and algorithm.} Types \eqn{k = 1, \dots, K}{k = 1,
+..., K} with cleared counts \eqn{c_{Ak}}{c_Ak}, \eqn{c_{Bk}}{c_Bk} and
+recorded counts \eqn{n_{Ak}}{n_Ak}, \eqn{n_{Bk}}{n_Bk}: \eqn{r_{Ak} =
+c_{Ak} / n_{Ak}}{r_Ak = c_Ak / n_Ak}, \eqn{w_{Ak} = n_{Ak} / \sum_l
+n_{Al}}{w_Ak = n_Ak / sum_l n_Al}, \eqn{R_A = \sum_k c_{Ak} / \sum_k
+n_{Ak} = \sum_k w_{Ak} r_{Ak}}{R_A = sum_k c_Ak / sum_k n_Ak = sum_k
+w_Ak r_Ak}, likewise for B. \code{up} and \code{down} count the types with
+\eqn{r_{Bk} > r_{Ak}}{r_Bk > r_Ak} and \eqn{r_{Bk} < r_{Ak}}{r_Bk <
+r_Ak}. Closed form, one pass; nothing is estimated, so the parts carry
+no sampling error. The split assumes the same types in both periods;
+a type absent from one cannot enter.
+
 A clearance rate counts what the police recorded as cleared; a rise
 can come from changes in recording or charging practice as well as
 from more cases solved.

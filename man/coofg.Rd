@@ -39,6 +39,12 @@ A tie is a shared record, not proof of a shared offence or of a
 relationship: arrest and charging practice decide who is recorded
 together, and a network built from police records is a lead for
 further inquiry, not a finding about any person.
+
+Notation: incidents \eqn{I}, offenders \eqn{a, b}, \eqn{I_a} as above.
+Algorithm: one pass per incident over the pairs of its distinct
+offenders, \eqn{O(\sum_I m_I^2)}{O(sum over incidents of m^2)} for
+\eqn{m_I} offenders. Assumption: a shared record stands for a tie, as
+the paragraph above qualifies.
 }
 \examples{
 g <- coofg(inc = c(1, 1, 1, 2, 2, 3), off = c("a", "b", "c", "a", "b", "d"))

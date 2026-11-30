@@ -85,6 +85,12 @@ Coded variables may be numbers or the labelled text of the ICPSR
 exports (\verb{"(1) 1-5 incidents (not a \\"series\\")"}): the number in
 brackets is the code.
 
+Notation, algorithm and assumptions: records \eqn{l} of \code{inc}
+matched to interviews by (\code{IDHH}, \code{IDPER}, \code{YEARQ}) or (\code{IDHH},
+\code{YEARQ}); one keyed merge, nothing estimated.
+It assumes the keys identify interviews as the codebook says and that
+the series rule above is BJS's for the years joined.
+
 Errors: a table that is not a data frame; a key or weight column
 missing; \code{per} missing for \code{unit = "person"}, \code{hh} for \code{unit = "household"}; \code{cap} not a whole number from 6.
 }

@@ -46,8 +46,20 @@ See \code{proof("plcvol")}: \verb{0 <= v <= 2R - 1}, with equality possible; \co
 an injective relabelling of the regions and can fall when two regions
 are merged.
 
-Rows missing \code{id}, \code{ra} or \code{rb} are dropped. The work is one ordering
-of the rows, \verb{O(n log n)} for \code{n} rows, then one pass.
+\strong{Setting and notation.} Records \eqn{r = 1, \dots, R}{r = 1,
+..., R} of one
+person-year, \eqn{A_r} = \code{ra} and \eqn{B_r} = \code{rb} compared as text;
+\eqn{1(\cdot)}{1(.)} the indicator. Under \code{ord = "region"} the records
+are sorted by \eqn{A_r} (radix order, bytewise, ties in the order
+given), so \eqn{\mathrm{across} = |\{A_r\}| - 1}{across = (number of
+distinct A_r) - 1}; under \code{"given"} they stay in input order.
+
+\strong{Algorithm.} Rows missing \code{id}, \code{ra} or \code{rb} are dropped. The
+work is one ordering of the rows, \eqn{O(n \log n)}{O(n log n)} for
+\eqn{n} rows, then one pass; nothing is estimated.
+
+\strong{Assumptions.} The person-year key names one person; under
+\code{"given"} the input order is the order of placement.
 
 The count describes how records move a person between regions; a
 high value can come from transfers made for the person's safety, from

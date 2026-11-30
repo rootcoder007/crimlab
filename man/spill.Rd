@@ -45,7 +45,10 @@ see \code{proof("spill")}. Standard errors are by the delta method in \code{rho}
 W)^-1}. The effects
 are those of
 \code{spatialreg::impacts()}, which gives simulated rather than delta-method
-standard errors.
+standard errors. Notation: \eqn{n} units, \eqn{1} the vector of ones,
+covariate \eqn{k}. Algorithm: one dense inverse of \eqn{I - \rho W}{I -
+rho W}, \eqn{O(n^3)}{O(n^3)}. Assumptions: those of the fitted model;
+the effects are of a change at every unit at once.
 }
 \examples{
 set.seed(2)

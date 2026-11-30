@@ -297,6 +297,12 @@ The coverage and response tables apply to every period; give one call
 per period when they differ. Interviews whose area is missing stay in
 the design and have no row.
 
+Notation, algorithm and assumptions: areas \eqn{g} of \code{by} as domains
+of \code{\link[=ncvrt]{ncvrt()}} and \code{\link[=ncvpc]{ncvpc()}}, the criteria computed from their estimates
+in one pass; the evaluation assumes the national design yields valid
+area variances (enough first-stage units in the area), which is what
+the coverage criteria check.
+
 Errors: those of \code{\link[=ncvrt]{ncvrt()}} and \code{\link[=ncvpc]{ncvpc()}}; a year whose interviews lack
 \code{V2117} or \code{V2118}; \code{by} missing or no area code;
 \code{chr} missing for \code{est = "pc"}; \code{cov} or \code{rsp} not a data frame with

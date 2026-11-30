@@ -85,7 +85,7 @@ outcome regressions or the propensity: pass them as \code{m1}, \code{m0} and
 rows it is evaluated on has an optimistic value: evaluate on held-out
 rows.
 }
-\section{Setting and estimand}{
+\section{Setting, notation and estimand}{
 
 Row \eqn{i = 1, \dots, n}{i = 1..n} has covariates \eqn{X_i}, a
 treatment \eqn{D_i \in \{0, 1\}}{D_i in {0, 1}}, potential outcomes
@@ -157,6 +157,16 @@ cross-fitted and the product of their errors is of smaller order than
 \eqn{n^{-1/2}}{1/sqrt(n)}, and the policy was not chosen on these rows
 (Athey and Wager 2021). The propensities are used as given: none is
 trimmed.
+}
+
+\section{Assumptions}{
+
+SUTVA throughout; the sample-mean estimator assumes randomisation with
+one probability of treatment for every row; the score estimator
+assumes unconfoundedness, overlap, cross-fitted nuisances whose errors
+multiply to \eqn{o_p(n^{-1/2})}{o_p(n^(-1/2))}, and a policy fixed
+before these rows were seen. When the policy was learned on the same
+rows the value is biased upward and the interval too narrow.
 }
 
 \section{Intervals and test}{

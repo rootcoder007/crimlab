@@ -28,6 +28,17 @@ constant \code{0x9E3779B97F4A7C15} and mixes it with two multiply-xorshift
 rounds; the top 53 bits of each output divided by \eqn{2^{53}} give a
 double in [0, 1). R's own generator and \code{set.seed()} are neither used
 nor changed. It is not a statistical replacement for R's generators.
+
+In symbols, with state \eqn{s_0} = \code{seed} and \eqn{\gamma}{gamma} =
+\code{0x9E3779B97F4A7C15}, all arithmetic modulo \eqn{2^{64}}{2^64}:
+\eqn{s_i = s_{i-1} + \gamma}{s_i = s_(i-1) + gamma}, \eqn{z = (s_i
+\oplus (s_i \gg 30)) \cdot}{z = (s_i xor (s_i >> 30)) *}
+\code{0xBF58476D1CE4E5B9}, \eqn{z \leftarrow (z \oplus (z \gg 27))
+\cdot}{z <- (z xor (z >> 27)) *} \code{0x94D049BB133111EB}, \eqn{z \leftarrow
+z \oplus (z \gg 31)}{z <- z xor (z >> 31)}, \eqn{u_i = \lfloor z /
+2^{11} \rfloor / 2^{53}}{u_i = floor(z / 2^11) / 2^53}. Notation and
+algorithm are those; no statistical assumption is made, and the
+stream is not cryptographic.
 }
 \examples{
 cunif(3, 42)

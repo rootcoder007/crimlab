@@ -80,7 +80,11 @@ when
 sum m_i d_i / (100 sum d_i),}
 the share of all days of the group's stays on which the entitlement
 was missed (each stay weighted by its length). Stays are taken as
-independent for the intervals; repeated stays of one person are not.
+independent for the intervals (the assumption of the exact interval);
+repeated stays of one person are not. Notation: stays \eqn{i} with
+\eqn{m_i}, \eqn{d_i}, groups \eqn{g}; \code{net} counts \eqn{m_i >
+r_i}{m_i > r_i}, \eqn{r_i} = \code{ref}, and \code{most} \eqn{r_i > 50}{r_i > 50}.
+Algorithm: one pass per group; closed forms and beta quantiles.
 }
 \examples{
 miss <- c(100, 100, 80, 45, 10, 0, 100, 60)

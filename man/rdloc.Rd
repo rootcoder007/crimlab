@@ -177,6 +177,26 @@ side of the true cutoff only, so that the true jump cannot enter; jumps
 found there speak against the design. For the density of the running
 variable at the cutoff see \code{\link[=rddens]{rddens()}}.
 
+Notation and assumptions: rows \eqn{i = 1, \dots, n}{i = 1, ..., n}
+with outcome \eqn{y_i}, running variable \eqn{r_i} (less \code{cut}) and,
+fuzzy, treatment \eqn{t_i}; the estimand is \eqn{\tau = \lim_{r
+\downarrow 0} E[y \mid r] - \lim_{r \uparrow 0} E[y \mid r]}{tau =
+E[y | r = 0+] - E[y | r = 0-]} (sharp) or its ratio to the jump in
+\eqn{E[t \mid r]}{E[t | r]} (fuzzy). It is the effect at the cutoff
+when the conditional means of the potential outcomes are continuous in
+\eqn{r} there (no manipulation, no other rule changing at \code{cut}); the
+fuzzy ratio further needs monotone take-up and exclusion. With
+\eqn{X} the weighted design, \eqn{W = \mathrm{diag}\{K(r_i / h)\}}{W =
+diag(K(r_i / h))} and \eqn{\hat e_i}{e_i} the residuals, the \code{"hc1"}
+variance is \eqn{c\, [(X^\top W X)^{-1} X^\top W
+\mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{c
+[(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = G / (G -
+1)} under \code{ssc = "G"} (\eqn{G} the rows of positive weight) and 1
+under \code{"none"}; no further \eqn{m / (m - k)} factor is applied.
+Algorithm: weighted least squares in closed form; the IK
+bandwidth is the closed-form sequence of steps above, nothing is
+iterated.
+
 Regression discontinuity as a test of the impact of a decision is row 4 of
 Barocas, Hardt and Narayanan (2023, Table 7.1).
 

@@ -42,6 +42,12 @@ Intervention Unit to run from 37.5\% to over 75\% across twelve decision
 makers, with and without the one who had decided fewest.
 }
 \details{
+Notation as below; the leave-one-out row of decision maker \eqn{j} is
+the same test on the others. Algorithm: one tabulation, closed forms,
+\eqn{O(n + m^2)}{O(n + m^2)}. Assumptions: the cases are independent
+and assigned to decision makers without regard to their features (as
+if at random); the chi-square reference is asymptotic.
+
 The test takes the cases as shared without regard to who decides; where
 they are not, a difference may be one of the cases and not of the
 decision makers (\code{\link[=jdgiv]{jdgiv()}} and \code{\link[=jmono]{jmono()}} treat that question).

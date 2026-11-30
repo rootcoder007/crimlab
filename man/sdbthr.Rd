@@ -50,9 +50,12 @@ outweighs decay and spreading), and \eqn{Q^2 > 4 P R}{Q^2 > 4 P R} (or
 mode is near \eqn{k^* = Q / (2 P)}{k* = Q / (2 P)}. \code{growth} is the
 larger real part of the eigenvalues of \eqn{M(k)}. Without
 reinforcement (\code{eps = 0}) the uniform state is stable at every
-wavelength (\code{proof("sdbthr")}). \code{z} places the lattice's neighbour
-count on both diffusion terms, as \code{\link[=sdbsim]{sdbsim()}} does (\code{z = 1} is the
-continuum form).
+wavelength (\code{proof("sdbthr")}). Notation as in \code{\link[=sdbsim]{sdbsim()}};
+algorithm: closed forms and the eigenvalues of a 2 by 2 matrix (its
+trace and determinant); assumptions: the linearisation holds for
+small disturbances of the uniform state only. \code{z} places the
+lattice's neighbour count on both diffusion terms, as \code{\link[=sdbsim]{sdbsim()}}
+does (\code{z = 1} is the continuum form).
 }
 \examples{
 sdbthr(a0 = 1, omega = 1, eps = 2, dif = 1, gam = 1, eta = 0.01)

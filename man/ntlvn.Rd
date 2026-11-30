@@ -77,6 +77,9 @@ and single original nodes may still gain by moving. No refinement step
 disconnected. A level costs \eqn{O(|E|)}{O(edges)} per pass.
 \code{igraph::cluster_louvain()} makes the same kind of moves with its own
 order and tie rules, so its partitions can differ from these.
+Notation as above. Assumption: modularity measures community
+structure only against its null of a random graph with the same
+strengths; communities are descriptions, not groups that exist.
 }
 \examples{
 e <- c(1, 1, 2, 4, 4, 5, 3)

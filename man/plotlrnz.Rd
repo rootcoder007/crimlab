@@ -79,6 +79,20 @@ dropped whole. An area outside the limits is one to look at, not one
 shown to perform worse: expected counts rest on a model, and with many
 areas some fall outside by chance (one in twenty outside 95 per cent
 limits).
+
+Notation: \eqn{O_a} and \eqn{E_a} the observed and expected counts
+of area \eqn{a}, \eqn{\theta}{theta} = \code{target}, \eqn{q_u(\mu)}{q_u(mu)}
+the smallest \eqn{k} with \eqn{P(\mathrm{Poisson}(\mu) \le k) \ge
+  u}{P(Poisson(mu) <= k) >= u} (\code{qpois()}). Area \eqn{a} is \code{outside}
+when \eqn{O_a / E_a < q_{(1-p)/2}(\theta E_a) / E_a}{O_a / E_a <
+  q_((1-p)/2)(theta E_a) / E_a} or \eqn{O_a / E_a > q_{(1+p)/2}(\theta
+  E_a) / E_a}{O_a / E_a > q_((1+p)/2)(theta E_a) / E_a}, \eqn{p} the
+largest of \code{lvls} (strict inequalities: an area on a limit is
+inside). Algorithm: one sort; the limits are step functions of
+\eqn{E}, evaluated at the distinct expected counts only, with no
+interpolation or continuity correction. Assumptions: counts Poisson
+with the expected counts known; with overdispersion more areas fall
+outside than the levels say, and no adjustment for it is made.
 }
 \examples{
 plotlrnz(c(0, 0, 1, 1, 2, 3, 8, 25))

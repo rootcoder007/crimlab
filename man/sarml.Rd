@@ -58,6 +58,17 @@ with the instruments \verb{W x} and \verb{W^2 x} (Kelejian and Prucha 1998), as
 divide the residual sum of squares by \code{n} less the coefficients.
 }
 \details{
+Notation: units \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{X} the
+\eqn{n \times p}{n x p} design, \eqn{W} the weights. Algorithm: Brent's
+minimiser on \eqn{(-1/m + 10^{-9}, 1/m - 10^{-9})}{(-1/m + 1e-9, 1/m -
+1e-9)} to a tolerance of \eqn{10^{-10}}{1e-10}; the combined model's
+simplex stops when its points are within \eqn{10^{-11}}{1e-11} and
+their values within \eqn{10^{-12}}{1e-12} relative; a maximum on the
+boundary of the interval is not an interior estimate. Assumptions:
+normal, homoskedastic errors; \eqn{W} known and exogenous; \eqn{I -
+\rho W}{I - rho W} invertible; the model's form correct (a lag and an
+error process are hard to tell apart).
+
 Next to each coefficient is ordinary least squares on the same columns
 and its usual standard error: leaving out a real spatial lag biases
 those coefficients, leaving out a spatial error leaves them unbiased but

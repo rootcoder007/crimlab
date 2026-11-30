@@ -35,6 +35,10 @@ and the estimate integrates to 1 over \verb{[0, Inf)}:
 the second term only with \code{refl = TRUE}, \eqn{d_i} the trip lengths and
 \eqn{K} the kernel \code{kern} with bandwidth \eqn{h}. Tabulated at evenly
 spaced distances it is a \code{"table"} decay for \code{\link[=jtdecay]{jtdecay()}} and \code{\link[=jtsurf]{jtsurf()}}.
+Notation: trips \eqn{i} with lengths \eqn{d_i} and weights \eqn{w_i}
+(1 without \code{w}). Algorithm: closed form, \eqn{O(n)} per value of
+\code{t}. Assumptions: the solved trips are representative of the
+offenders to be profiled (solved cases are a selected sample).
 }
 \examples{
 set.seed(1)

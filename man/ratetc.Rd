@@ -94,7 +94,7 @@ with a standard error of 0.006, twenty times smaller than printed:
 the printed line does not come from that design at the file's size
 with a current 'grf'; its cause could not be established.
 }
-\section{Setting and estimand}{
+\section{Setting, notation and estimand}{
 
 Row \eqn{i} has covariates \eqn{X_i}, potential outcomes \eqn{Y_i(0),
 Y_i(1)} (SUTVA) and a priority \eqn{S_i = S(X_i)}, larger for rows to
@@ -150,6 +150,16 @@ over its standard error and \code{p} the two-sided normal p-value of
 for priorities fixed in advance or fitted on other rows, with
 cross-fitted nuisances, unconfoundedness and overlap). With \code{nboot = 0} no standard errors are given. The bootstrap does not account for
 the fitting of the rule.
+}
+
+\section{Assumptions}{
+
+The scores estimate \eqn{E[Y_i(1) - Y_i(0) \mid X_i]}{E[Y_i(1) - Y_i(0)
+| X_i]} without bias only under SUTVA, unconfoundedness given
+\eqn{X_i}, overlap and cross-fitted nuisances; the priorities are fixed
+given the rows evaluated (fitted elsewhere). The half-sample bootstrap
+treats the rows as independent draws; clustered rows need a cluster
+bootstrap, which is not done.
 }
 
 \section{Edge cases}{

@@ -35,6 +35,15 @@ sum d_i^2 / (n(n^2 - 1))}
 is not used, so ties are handled correctly. \code{cspr()} gives \code{NaN} for an
 \code{NA} in either vector and for a constant vector. \code{cmidrk()} keeps an
 \code{NA} in place and ranks the rest, as \code{rank(x, na.last = "keep")} does.
+
+Notation: \eqn{r_i}, \eqn{s_i} the midranks (1 to \eqn{n}; a tied
+block of ranks \eqn{a, \dots, b}{a, ..., b} all gets \eqn{(a + b) /
+2}). Algorithm: one sort per vector, then \eqn{\rho = (n \sum r_i s_i
+- \sum r_i \sum s_i) / \sqrt{(n \sum r_i^2 - (\sum r_i)^2)(n \sum
+s_i^2 - (\sum s_i)^2)}}{rho = (n sum r s - sum r sum s) / sqrt((n sum
+r^2 - (sum r)^2) (n sum s^2 - (sum s)^2))}, the same number as the
+centred form up to rounding; \eqn{O(n \log n)}{O(n log n)}. No test
+or interval is returned; no assumption is made about the data.
 }
 \examples{
 x <- c(1, 2, 3, 4, 5)

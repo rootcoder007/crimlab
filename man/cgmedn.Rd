@@ -47,7 +47,9 @@ the middle values minimises it and the midpoint is returned. With
 \code{lonlat = TRUE} the medians are of the coordinates projected by
 \code{\link[=eqproj]{eqproj()}} about the points' centre, and the result is projected back
 by \code{\link[=eqinv]{eqinv()}}, so on the sphere it depends on that projection. There
-are no weights.
+are no weights. Algorithm: two sorts, \eqn{O(n \log n)}{O(n log n)}.
+Assumption: planar coordinates on axes that mean something (the
+result is not rotation invariant).
 }
 \examples{
 cgmedn(c(1, 2, 3, 10), c(5, 1, 2, 2))

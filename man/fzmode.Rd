@@ -61,7 +61,11 @@ points; \eqn{c_j} = \code{count}. The neighbourhoods overlap, so the
 ties are not broken. Points are found through a grid of cells of side
 at least \eqn{r}; the test is \eqn{\Delta x^2 + \Delta y^2 \le
 r^2}{dx^2 + dy^2 <= r^2} in floating point (Euclidean), so a pair at
-distance \eqn{r} up to rounding may fall either way.
+distance \eqn{r} up to rounding may fall either way. Notation:
+points \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}. Algorithm: the grid
+search, about \eqn{O(n)} for spread points, \eqn{O(n^2)} when all
+are within \eqn{r}. Assumptions: none beyond the coordinates; the
+count describes the data.
 }
 \examples{
 fzmode(c(0, 0, 1, 5), c(0, 0, 0, 5), r = 1)

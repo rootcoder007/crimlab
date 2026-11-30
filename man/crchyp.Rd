@@ -31,6 +31,16 @@ from round) and, for each home given, whether it lies within.
 Of several pairs equally far apart, the first in the order of the sites
 is used. A point lies within the circle when its distance from the
 centre is at most \eqn{r + 10^{-12} \max(1, r)}{r + 1e-12 max(1, r)}.
+
+Notation: sites \eqn{s_1, \dots, s_n}{s_1, ..., s_n} in the plane,
+\eqn{(j, k) = \arg\max_{j < k} \lVert s_j - s_k \rVert}{(j, k) = argmax
+over j < k of ||s_j - s_k||} (Euclidean), centre \eqn{(s_j + s_k) / 2},
+\eqn{r = \lVert s_j - s_k \rVert / 2}{r = ||s_j - s_k|| / 2}.
+Algorithm: all \eqn{n(n-1)/2} pairs, \eqn{O(n^2)}{O(n^2)}, no
+iteration. Assumptions: the sites belong to one offender, are complete
+(an unrecorded offence can move the circle), and the projection keeps
+distances; the hypothesis itself is an empirical generalisation that
+fails for many offenders.
 }
 \examples{
 crchyp(c(0, 4, 2), c(0, 0, 1), home = c(2, -1))
