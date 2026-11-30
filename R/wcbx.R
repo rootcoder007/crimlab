@@ -82,12 +82,12 @@
 #' @param wtype `"rad"` (Rademacher) or `"webb"`.
 #' @param ties `"count"` or `"strict"`.
 #' @param stat `"t"` or `"est"`: the statistic permuted.
-#' @param ntrt The clusters treated in each power draw.
+#' @param ntrt The clusters treated in each power draw (default 1).
 #' @param adopt The adoption periods drawn from, periods of `time`.
 #' @param eff `NULL` (0 to two standard deviations of `y` in five steps) or
 #'   the effects tried.
-#' @param alpha The level of the power test.
-#' @param power The power of the minimum detectable effect.
+#' @param alpha The level of the power test (default 0.05).
+#' @param power The power of the minimum detectable effect (default 0.8).
 #' @inheritParams evtst
 #' @return An object of class `wcbx`, a list: `res`, for `"wild"` one row
 #'   (`est`, `stat`, `p`, `lo`, `hi`), for `"perm"` one row per outcome

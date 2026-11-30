@@ -39,7 +39,7 @@
 #' difference, with Gaussian white noise; counts treated as continuous.
 #'
 #' @param y The counts, in time order, 24 at least.
-#' @param h The periods to forecast, at most 67108864 (2^26).
+#' @param h The periods to forecast, at most 67108864 (2^26). Default 12.
 #' @return A list of class `arimfc`: `fc` and `se` (forecasts and their
 #'   standard errors), `coef` (ar1, ma1), `sigma2`, `aic`, `bic` and `n`.
 #' @references Box, G. E. P. and Jenkins, G. M. (1970). *Time Series
@@ -96,10 +96,10 @@ arimfc <- function(y, h = 12) .sv("arimfc", list(y = y, h = h), "tsfit")
 #' one hold-out window.
 #'
 #' @param y The counts, in time order, 36 at least.
-#' @param h The values held out.
-#' @param order \eqn{(p, d, q)}.
+#' @param h The values held out (default 12).
+#' @param order \eqn{(p, d, q)} (default `c(1, 1, 1)`).
 #' @param seasonal \eqn{(P, D, Q, s)}, \eqn{s} the period (12 for
-#'   months).
+#'   months). Default `c(0, 1, 1, 12)`.
 #' @return A list of class `sarfc`: `fc`, `actual`, `coef`, `aic`, `bic`
 #'   (with the training length), `mape` (percent), `rmse` and `ntrain`.
 #' @references Box, G. E. P. and Jenkins, G. M. (1970). *Time Series
@@ -234,9 +234,9 @@ catcor <- function(units) {
 #' time; a stand-in for a count, as said above.
 #'
 #' @param y The counts, in time order, three at least.
-#' @param npath The paths.
-#' @param days The horizon, in the time unit of `y`.
-#' @param dt The step.
+#' @param npath The paths (default 100).
+#' @param days The horizon, in the time unit of `y` (default 365).
+#' @param dt The step (default 1).
 #' @inheritParams bamscl
 #' @return A list of class `ousim`: `theta`, `mu`, `sigma`, `halflife`
 #'   (\eqn{\log 2 / \theta}{log(2) / theta}), `q` (the 5%, 50% and 95% points at
@@ -304,7 +304,7 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #'
 #' @inheritParams ousim
 #' @param ngrid The grid points, at most 67108864 (2^26).
-#' @param nstep The steps.
+#' @param nstep The steps (default 200).
 #' @return A list of class `fpdens`: `theta`, `mu`, `sigma`, `grid`,
 #'   `density`, `peak` (the grid point of the highest density) and
 #'   `statvar`.

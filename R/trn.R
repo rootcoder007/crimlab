@@ -176,9 +176,9 @@ print.trndrr <- function(x, ...) {
 #' @param x `NULL`, or the periods (any vector, one per value): `at` then
 #'   names the last period before each change.
 #' @param minseg The fewest periods on either side of a step: one whole
-#'   number from 1.
+#'   number from 1 (default 2).
 #' @param nperm The reorderings of the step scan's null: one whole number
-#'   from 1.
+#'   from 1 (default 9999).
 #' @inheritParams hwksim
 #' @return An object of class `stpcp`, a list: `tab`, one row for each
 #'   test (`test`, `k`, the last period before the change, the means
@@ -258,11 +258,12 @@ print.stpcp <- function(x, ...) {
 #'   numbers.
 #' @param start Without `expd`, the first period watched: one whole number
 #'   from 2.
-#' @param k The reference value subtracted each period: one number.
-#' @param h The decision limit: one positive number.
+#' @param k The reference value subtracted each period: one number
+#'   (default 1.04).
+#' @param h The decision limit: one positive number (default 2.26).
 #' @param trans The standardisation: `"std"`, `"rossi"`, `"anscombe"` or
 #'   `"none"`.
-#' @param reset `TRUE` to start again after each alarm.
+#' @param reset `TRUE` to start again after each alarm (default `FALSE`).
 #' @return A data frame, one row per period watched: `i`, its position;
 #'   `y`; `expd`; `z`; the sum `s`; and `alarm`.
 #' @references
@@ -341,7 +342,8 @@ cusrv <- function(
 #'   [stats::cor()] gives `NA` and [stats::ccf()] `NaN`).
 #' @param lagmax `NULL` or the largest lag: one whole number from 0, below
 #'   the number of periods.
-#' @param dif `TRUE` to correlate the period-to-period changes.
+#' @param dif `TRUE` to correlate the period-to-period changes
+#'   (default `FALSE`).
 #' @inheritParams kmrec
 #' @return An object of class `xcser`, a list: `cor` (`r`, `lo`, `hi`, `p`,
 #'   `n`); `ccf` (`lag`, `r`); `common`, the periods matched by name

@@ -121,8 +121,8 @@
 #' @param expo `NULL` or the exposure of each count (vehicle-kilometres,
 #'   years): positive numbers; its logarithm is the offset of the count
 #'   part.
-#' @param dist `"poisson"` or `"negbin"` (NB2).
-#' @param type `"zi"` (zero-inflated) or `"hurdle"`.
+#' @param dist `"poisson"` or `"negbin"` (NB2). Default `"poisson"`.
+#' @param type `"zi"` (zero-inflated) or `"hurdle"` (default `"zi"`).
 #' @inheritParams cmpreg
 #' @return A list of class `zicnt`: `coef`, a data frame with a row per
 #'   coefficient (`part` `"count"` or `"zero"`, `term`, `est`, `se`, `z`,
