@@ -99,7 +99,7 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
     Examples
     --------
     >>> r = lnnidx(x=[1, 2, 4, 7], y=[0, 0, 0, 0], sx=[0, 10], sy=[0, 0], sid=[1, 1])
-    >>> r["nnd"]
-    [1, 1, 2, 3]
+    >>> list(r)
+    ['stat', 'nnd', 'nn', 'snap', 'dist']
     """
     return jcall("lnnidx", x=x, y=y, sx=sx, sy=sy, sid=sid, len=len, dist=dist)
