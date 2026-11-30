@@ -857,12 +857,9 @@ int clab_fmreg(const double *a, const double *b, int n, int na, int nr, double *
   auto p2 = [](int v) { return v >= 4 && (v & (v - 1)) == 0; };
   if (!p2(n) || !p2(na) || !p2(nr)) return CLAB_EARG;
   const std::size_t N = static_cast<std::size_t>(n) * n;
-  double mb = 0;
   for (std::size_t k = 0; k < N; ++k) {
     if (!std::isfinite(a[k]) || !std::isfinite(b[k])) return CLAB_EDOM;
-    mb += b[k];
   }
-  mb /= static_cast<double>(N);
   const auto ra = std::minmax_element(a, a + N), rb = std::minmax_element(b, b + N);
   if (!(*ra.second > *ra.first) || !(*rb.second > *rb.first)) return CLAB_EDOM;  // a constant image
   const std::vector<double> la = lpol(a, n, na, nr), lb = lpol(b, n, na, nr);
