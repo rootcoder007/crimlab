@@ -1,0 +1,47 @@
+# knnfit(): nearest-neighbour votes and means against direct computation
+# and class::knn().
+
+set.seed(13)
+kx <- cbind(a = runif(40), b = runif(40) * 10)
+ky <- factor(ifelse(kx[, 1] + kx[, 2] / 10 > 1, "yes", "no"))
+
+test_that("vote shares are those of the k nearest standardised rows", {
+  f <- knnfit(kx, ky, k = 5, newx = kx[1:3, ] + 0.01)
+  z <- scale(kx)
+  for (i in c(1, 9, 30)) {
+    d <- colSums((t(z) - z[i, ])^2)
+    d[i] <- Inf
+    nb <- order(d)[1:5]
+    expect_equal(unname(f$prob[i, "yes"]), mean(ky[nb] == "yes"))
+  }
+  u <- (kx[2, ] + 0.01 - attr(z, "scaled:center")) / attr(z, "scaled:scale")
+  nb <- order(colSums((t(z) - u)^2))[1:5]
+  expect_equal(unname(f$pprob[2, "yes"]), mean(ky[nb] == "yes"))
+})
+
+test_that("rows tied with the k-th are all neighbours", {
+  x <- cbind(c(0, 1, -1, 2, 5))
+  y <- c(10, 20, 30, 40, 50)
+  f <- knnfit(x, y, k = 1, scale = FALSE, newx = cbind(0))
+  # from 0: rows at 1 and -1 tie with the nearest other row (row 1 at 0)
+  expect_equal(f$pred, 10)
+  g <- knnfit(x, y, k = 2, scale = FALSE, newx = cbind(0))
+  expect_equal(g$pred, mean(c(10, 20, 30)))
+  # leave-one-out: row 1 (at 0) has 1 and -1 tied at distance 1
+  expect_equal(g$fit[1], mean(c(20, 30)))
+  expect_equal(g$mse, mean((g$fit - y)^2))
+})
+
+test_that("knnfit agrees with class::knn without ties", {
+  skip_if_not_installed("class")
+  te <- cbind(a = runif(10), b = runif(10) * 10)
+  f <- knnfit(kx, ky, k = 3, scale = FALSE, newx = te)
+  expect_equal(f$pred, class::knn(kx, te, ky, k = 3))
+})
+
+test_that("knnfit refuses impossible input", {
+  expect_error(knnfit(kx, ky, k = 40), "k")
+  expect_error(knnfit(kx, ky[-1]), "one value per row")
+  expect_error(knnfit(cbind(rep(1, 5)), 1:5, k = 1), "constant")
+  expect_output(print(knnfit(kx, ky)), "Leave-one-out error")
+})
