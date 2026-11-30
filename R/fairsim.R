@@ -55,15 +55,16 @@
 #' them is checked against this known truth; the model makes no claim
 #' about real recording or real patrols.
 #'
-#' @param n The number of records: a whole number from 1.
+#' @param n The number of records: a whole number from 1. Default `2000`.
 #' @param groups The group labels, at least two, the reference first.
+#'   Default `c("A", "B")`.
 #' @param props `NULL` for equal shares, or one weight from 0 per group (not
 #'   all 0).
 #' @param nareas The number of areas: a whole number, at least the number
-#'   of groups.
+#'   of groups. Default `20`.
 #' @param base The true rate, and the reference group's recorded rate: one
-#'   number from 0 to 1.
-#' @param bias The disparity injected: one number from -1 to 1.
+#'   number from 0 to 1. Default `0.3`.
+#' @param bias The disparity injected: one number from -1 to 1. Default `0.5`.
 #' @param seed `NULL` to draw the seed from R's generator, or one whole
 #'   number from 0; the records come from crimlab's own generator, the
 #'   same on every platform.
@@ -128,7 +129,7 @@ fairsim <- function(n = 2000, groups = c("A", "B"), props = NULL,
 #' @param radius The range: one positive number, in the coordinates' units
 #'   (distances are Euclidean; an officer exactly at `radius` counts).
 #' @param p The chance one officer in range sees an incident: one number
-#'   above 0 and at most 1.
+#'   above 0 and at most 1. Default `0.85`.
 #' @param draw `TRUE` to draw whether each incident is detected.
 #' @param seed `NULL` to draw the seed of the detections from R's
 #'   generator, or one whole number from 0; read only with `draw`.

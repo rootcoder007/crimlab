@@ -11,8 +11,8 @@
 #'
 #' @param V An \eqn{n \times 2}{n x 2} matrix of ideal points.
 #' @param C A \eqn{q \times 2}{q x 2} matrix of objects.
-#' @param pair Two rows of `C`.
-#' @param expo Passed to [losord()].
+#' @param pair Two rows of `C`. Default `c(1, 2)`.
+#' @param expo Passed to [losord()]. Default `3`.
 #' @details
 #' \strong{Line of sight.} By the triangle inequality \eqn{|r_{ia} -
 #' r_{ib}| \le d(C_a, C_b) \le r_{ia} + r_{ib}}{|r_ia - r_ib| <= d(C_a,
@@ -73,11 +73,11 @@ losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
 #' position comes from the core result (`lx`, `ly`, `lv`, `box`).
 #'
 #' @param x A [losgeo()] result.
-#' @param which The panels drawn (1, 2 or both).
+#' @param which The panels drawn (1, 2 or both). Default `1:2`.
 #' @param vlab `NULL` (no labels), `TRUE` (`V1`, `V2`, ...) or the labels
 #'   of the ideal points.
 #' @param clab The labels of the objects (`NULL`: `C1`, `C2`, ...).
-#' @param line Draw the line and segment of the pair.
+#' @param line Draw the line and segment of the pair. Default `TRUE`.
 #' @inheritParams adlas
 #' @param main Title, or `NULL` for the default.
 #' @return Invisibly, `x`.

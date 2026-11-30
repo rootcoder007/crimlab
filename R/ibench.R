@@ -109,9 +109,9 @@
 #'   data frame or list of numeric columns, or one numeric vector, one row
 #'   per stop (code a place or an hour as indicator columns).
 #' @param minn The fewest stops of an officer to test: one whole number
-#'   from 1.
+#'   from 1. Default `20`.
 #' @param fdr The false discovery rate at which an officer is flagged: one
-#'   number strictly between 0 and 1.
+#'   number strictly between 0 and 1. Default `0.05`.
 #' @param dr `TRUE` for the doubly robust benchmark, `FALSE` for the
 #'   propensity weights alone.
 #' @param local `TRUE` to estimate the local false discovery rate and flag

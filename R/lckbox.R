@@ -61,9 +61,11 @@
 #'   are held.
 #' @param hold The shares held: a named vector with `clus` and `case`
 #'   (either may be left out, 0), each from 0 to 1.
+#'   Default `c(clus = 0.1, case = 0.1)`.
 #' @param parts The parts of the rest and their shares: a named vector of
 #'   positive numbers, distinct names other than `"lock"`.
-#' @param seed The seed: a whole number from 0.
+#'   Default `c(train = 0.4, imp = 0.4, test = 0.2)`.
+#' @param seed The seed: a whole number from 0. Default `1`.
 #' @return A list of class `lckbox`: `part`, the part of each case
 #'   (`"lock"` or a name of `parts`); `tab`, a data frame (`part`, `n`);
 #'   `held`, the clusters held; `seed`.

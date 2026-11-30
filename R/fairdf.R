@@ -119,7 +119,7 @@
 #'   1.
 #' @param nboot The bootstrap replicates for the intervals of the Gini
 #'   coefficient and the score: a whole number from 0 (none) to 33554432
-#'   (2^25; two values are kept for each).
+#'   (2^25; two values are kept for each). Default `0`.
 #' @param seed `NULL` to draw the seed of the bootstrap (or the permutations)
 #'   from R's generator, so that [set.seed()] fixes it, or one whole number
 #'   from 0.
@@ -351,7 +351,7 @@ tmpaud <- function(pred, grp = NULL, period = NULL, city = NULL,
 #'   with `pairs`, `NULL` (all 1) or one number from 0 per pair.
 #' @param pairs `NULL`, or the pairs to audit: a matrix of two columns of
 #'   person numbers from 1.
-#' @param lip The constant: one number from 0.
+#' @param lip The constant: one number from 0. Default `1`.
 #' @return A list: `lreq` (the smallest constant the scores satisfy on these
 #'   pairs), `nviol` and `rate` (the pairs breaking the rule at `lip`, and
 #'   their share), `ok` (`TRUE` when none does), `maxgap` (the largest

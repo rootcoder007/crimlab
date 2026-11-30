@@ -71,11 +71,11 @@
 #' @param x `NULL` or the names of the covariate columns (numbers); for
 #'   `print()`, an object of class `falsctl`.
 #' @param nperm The permutations: a whole number from 0 (none) to
-#'   1000000.
+#'   1000000. Default `0`.
 #' @param adj The adjustment of the controls' p-values: `"holm"`,
-#'   `"bonferroni"`, `"hochberg"`, `"BH"`, `"BY"` or `"none"`.
+#'   `"bonferroni"`, `"hochberg"`, `"BH"`, `"BY"` or `"none"`. Default `"holm"`.
 #' @param alpha The level at which a control is flagged: one number
-#'   strictly between 0 and 1.
+#'   strictly between 0 and 1. Default `0.05`.
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
 #'   or a whole number from 0 to 2147483647; not used without
 #'   permutations.

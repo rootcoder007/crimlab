@@ -8,12 +8,14 @@
 #' and the densities of his Figure 5. Computed in the C++ core.
 #'
 #' @param nind,nobj Individuals and objects (his 1000 and 12).
+#'   Defaults `nind = 1000`, `nobj = 12`.
 #' @param ndim The dimensionality of the nonmetric scaling ([nmdsf()]).
+#'   Default `2`.
 #' @inheritParams losgeo
 #' @param shift,stretch The shift of the individuals' first coordinate
 #'   (1.5) and the stretch factor (2) of his shifted and stretched
-#'   distributions.
-#' @param seed The seed.
+#'   distributions. Defaults `shift = 1.5`, `stretch = 2`.
+#' @param seed The seed. Default `42`.
 #' @details
 #' \strong{Data.} Objects \eqn{o_j}{o_j} and individuals \eqn{v_i}{v_i}
 #' with independent \eqn{N(0, 1)}{N(0, 1)} coordinates in two dimensions.
@@ -136,9 +138,9 @@ plot.lossim <- function(x, ...) {
 #'   for none.
 #' @param grp `NULL`, or a group per individual (factor, or integers from
 #'   1), `NA` for none.
-#' @param ndim The dimensionality.
+#' @param ndim The dimensionality. Default `2`.
 #' @param expo,rev Passed to [losord()] (`rev = TRUE`: high ratings are
-#'   favourable, as a feeling thermometer).
+#'   favourable, as a feeling thermometer). Default `3`.
 #' @details
 #' \strong{Objects} (unless `C` is given): \eqn{\hat b}{bhat} of [losord()]
 #' scaled by [nmdsf()] (Kruskal's nonmetric scaling) in `ndim` dimensions.
@@ -247,10 +249,10 @@ print.losjnt <- function(x, digits = 3, ...) {
 #' `glab`. Every position comes from the core result.
 #'
 #' @param x A [losjnt()] result.
-#' @param which `"config"`, `"joint"` or `"groups"`.
+#' @param which `"config"`, `"joint"` or `"groups"`. Default `"joint"`.
 #' @param sub For `"joint"`: draw only the individuals who voted for this
-#'   column of `R`.
-#' @param lines For `"joint"`: draw the boundaries.
+#'   column of `R`. `NULL`, the default, draws all.
+#' @param lines For `"joint"`: draw the boundaries. Default `TRUE`.
 #' @param clab The labels of the objects (`NULL`: column names or numbers).
 #' @param glab The labels of the groups (`NULL`: `"*"` for the population,
 #'   then the group labels).

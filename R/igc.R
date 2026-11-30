@@ -466,6 +466,7 @@ cnsstd <- function(
 #' @param groups The groups to score (default First Nations, Metis, Inuit and
 #'   non-Indigenous people).
 #' @param bounds Income bounds of \code{\link{cwbscr}}.
+#'   Default `c(2650, 75000)`.
 #' @param minpop The smallest population scored (default 250; the Department
 #'   uses 65).
 #' @return A data frame of class \code{cnscwb}: \code{geo},

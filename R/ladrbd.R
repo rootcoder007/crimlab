@@ -35,7 +35,7 @@
 #' 1]}{[0, 1]}; the mechanism itself needs neither.
 #'
 #' @param loss The submissions' holdout losses, in order: finite numbers.
-#' @param eta The margin: one positive number.
+#' @param eta The margin: one positive number. Default `0.01`.
 #' @return An object of class `ladrbd`, a list: `tab`, a data frame with
 #'   one row per submission (`t`, `loss`, `released`, `new`); `best`, the
 #'   last released value; `eta`.
