@@ -268,3 +268,26 @@ int clab_mfccx(const double *P, int nf, int nb, double rate, int nfilt, double f
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_vadrm(const double *x, long long n, int len, int hop, double thr, double *db, int *keep) CLAB_TRY {
+  if (len < 1 || hop < 1 || n < len || !(thr <= 0)) return CLAB_EARG;
+  const long long nf = 1 + (n - len) / hop;
+  double mx = 0;
+  for (long long f = 0; f < nf; ++f) {
+    double s = 0;
+    for (int i = 0; i < len; ++i) {
+      const double v = x[f * hop + i];
+      if (!std::isfinite(v)) return CLAB_EDOM;
+      s += v * v;
+    }
+    db[f] = std::sqrt(s / len);
+    if (db[f] > mx) mx = db[f];
+  }
+  if (!(mx > 0)) return CLAB_EDOM;
+  for (long long f = 0; f < nf; ++f) {
+    db[f] = db[f] > 0 ? 20 * std::log10(db[f] / mx) : -HUGE_VAL;
+    keep[f] = db[f] >= thr;
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

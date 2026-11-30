@@ -49,6 +49,13 @@ int clab_spgrm(const double *x, long long n, int len, int hop, int nfft, double 
 int clab_mfccx(const double *P, int nf, int nb, double rate, int nfilt, double flo, double fhi, int ncep, int k,
                int ord, double *out, double *fb, double *lE);
 
+/* Voice activity by RMS amplitude: frames as clab_spgrm (no window, no
+ * pre-emphasis); db[f] = 20 log10(rms_f / max rms) (-Inf for a silent
+ * frame), keep[f] = db[f] >= thr (thr <= 0). nf = 1 + (n - len) / hop.
+ * CLAB_EARG for bad sizes; CLAB_EDOM for a value not finite or a signal
+ * that is silent throughout. */
+int clab_vadrm(const double *x, long long n, int len, int hop, double thr, double *db, int *keep);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

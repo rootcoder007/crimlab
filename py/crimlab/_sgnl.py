@@ -71,3 +71,18 @@ def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any
     """
     return jcall("mfccx", x=x, rate=rate, nfilt=nfilt, band=band, ncep=ncep, ord=ord, k=k,
                  wlen=wlen, step=step, pre=pre, nfft=nfft)
+
+
+def vadrm(x: Any, rate: Any = None, thr: Any = -30, wlen: Any = 0.02, step: Any = 0.01) -> Any:
+    r"""Voice activity detection by RMS amplitude.
+
+    The arguments and the result are those of R's ``vadrm()``.
+
+    Notes
+    -----
+    :math:`r_t = (L^{-1}\sum_i x_{tH+i}^2)^{1/2}`, :math:`D_t =
+    20\log_{10}(r_t/\max_s r_s)`, frame kept when :math:`D_t \ge \theta`
+    (``thr``, dB). Loudness is not speech: noise above the threshold is
+    kept. Morrison et al. (2021), sec. 20.2.3.
+    """
+    return jcall("vadrm", x=x, rate=rate, thr=thr, wlen=wlen, step=step)
