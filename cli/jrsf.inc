@@ -1789,6 +1789,253 @@ bool nbmix(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- nstlgt (R/nstlgt.R)
+
+struct Nld {
+  const std::vector<int> *yi;
+  const std::vector<double> *x;
+  int p, jj, r, m, nl;
+  std::vector<int> id, fr, lid;
+};
+
+inline double lse(const std::vector<double> &a) {
+  double m = -HUGE_VAL, s = 0;
+  for (double v : a) m = std::max(m, v);
+  for (double v : a) s += std::exp(v - m);
+  return m + std::log(s);
+}
+
+// The log-likelihood (.nlll()), score into g (of the negative), and the
+// probabilities into pr (n x jj, row-major) when pr is not null.
+inline double nlll(const Nld &d, const double *t, double *g, std::vector<double> *pr) {
+  const std::vector<int> &yi = *d.yi;
+  const std::vector<double> &x = *d.x;
+  const std::size_t n = yi.size(), p = sat<std::size_t>(d.p), jj = sat<std::size_t>(d.jj), m = sat<std::size_t>(d.m);
+  const std::size_t pj = p * (jj - 1), q = pj + sat<std::size_t>(d.nl);
+  std::vector<double> lam(m, 1.0);
+  for (std::size_t f = 0; d.nl && f < d.fr.size(); ++f) lam[sat<std::size_t>(d.fr[f])] = std::exp(t[pj + sat<std::size_t>(d.lid[f])]);
+  for (double v : lam) {
+    if (!std::isfinite(v) || v < 1e-8) return -HUGE_VAL;
+  }
+  if (g) {
+    for (std::size_t j = 0; j < q; ++j) g[j] = 0;
+  }
+  if (pr) pr->assign(n * jj, 0.0);
+  std::vector<double> vv(jj), u(jj), ii(m), qq(jj), vb(m), lq(m), pb(m), dv(jj), tmp;
+  double l = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0, jb = 0; j < jj; ++j) {
+      vv[j] = 0;
+      if (static_cast<int>(j) == d.r) continue;
+      for (std::size_t c = 0; c < p; ++c) vv[j] += x[c * n + i] * t[jb * p + c];
+      ++jb;
+    }
+    for (std::size_t h = 0; h < m; ++h) {
+      tmp.clear();
+      for (std::size_t j = 0; j < jj; ++j) {
+        if (sat<std::size_t>(d.id[j]) == h) tmp.push_back(vv[j] / lam[h]);
+      }
+      ii[h] = lse(tmp);
+      vb[h] = 0;
+    }
+    for (std::size_t j = 0; j < jj; ++j) {
+      const std::size_t h = sat<std::size_t>(d.id[j]);
+      u[j] = vv[j] / lam[h];
+      qq[j] = std::exp(u[j] - ii[h]);
+      vb[h] += qq[j] * vv[j];
+    }
+    for (std::size_t h = 0; h < m; ++h) lq[h] = lam[h] * ii[h];
+    const double ld = lse(lq);
+    for (std::size_t h = 0; h < m; ++h) pb[h] = std::exp(lq[h] - ld);
+    const std::size_t k = sat<std::size_t>(yi[i]), mk = sat<std::size_t>(d.id[k]);
+    l += u[k] - ii[mk] + lq[mk] - ld;
+    for (std::size_t j = 0; j < jj; ++j) {
+      const double pj1 = qq[j] * pb[sat<std::size_t>(d.id[j])];
+      if (pr) (*pr)[i * jj + j] = pj1;
+      dv[j] = -pj1 + (j == k ? 1 / lam[mk] : 0) +
+              (sat<std::size_t>(d.id[j]) == mk ? (lam[mk] - 1) / lam[mk] * qq[j] : 0);
+    }
+    if (!g) continue;
+    for (std::size_t j = 0, jb = 0; j < jj; ++j) {
+      if (static_cast<int>(j) == d.r) continue;
+      for (std::size_t c = 0; c < p; ++c) g[jb * p + c] -= x[c * n + i] * dv[j];
+      ++jb;
+    }
+    for (std::size_t f = 0; d.nl && f < d.fr.size(); ++f) {
+      const std::size_t h = sat<std::size_t>(d.fr[f]);
+      double dl = -pb[h] * (ii[h] - vb[h] / lam[h]);
+      if (h == mk) dl += ii[mk] - (vv[k] + (lam[mk] - 1) * vb[mk]) / (lam[mk] * lam[mk]);
+      g[pj + sat<std::size_t>(d.lid[f])] -= dl * lam[h];
+    }
+  }
+  bool ok = std::isfinite(l);
+  for (std::size_t j = 0; g && j < q; ++j) ok = ok && std::isfinite(g[j]);
+  return ok ? l : -HUGE_VAL;
+}
+
+inline double nlnll(const double *t, double *g, void *vp) {
+  const double l = nlll(*static_cast<const Nld *>(vp), t, g, nullptr);
+  return std::isfinite(l) ? -l : HUGE_VAL;
+}
+
+bool nstlgt(Ctx &c, Val &out) {
+  const Val &yo = c["y"];
+  const std::size_t n = vlen(yo);
+  bool miss = n == 0;
+  for (std::size_t i = 0; i < n && !miss; ++i) miss = (yo.t == Val::ARR ? yo.a[i] : yo).t == Val::NUL;
+  if (miss) return ckstop(c, "`y` must have no missing values");
+  std::vector<std::string> ys;
+  CK(labsof(c, "y", n, ys));
+  const std::vector<std::string> lv = levs(ys);
+  const std::size_t jj = lv.size();
+  if (jj < 3) return ckstop(c, "`y` needs 3 categories or more");
+  std::vector<int> yi(n);
+  for (std::size_t i = 0; i < n; ++i) yi[i] = static_cast<int>(std::lower_bound(lv.begin(), lv.end(), ys[i], [](const std::string &a, const std::string &b) { return std::strcmp(a.c_str(), b.c_str()) < 0; }) - lv.begin());
+  std::vector<double> xm;
+  std::vector<std::string> xn;
+  int pi = 1;
+  CK(xmof(c, "x", n, xm, pi, xn));
+  int r = 0;
+  if (c.has("ref") && c["ref"].t != Val::NUL) {
+    const Val &ro = c["ref"];
+    std::string rs1;
+    if (ro.t == Val::NUM && ro.n == std::floor(ro.n) && ro.n >= 1 && ro.n <= static_cast<double>(jj)) {
+      r = static_cast<int>(ro.n) - 1;
+    } else if (vlen(ro) == 1 && lab(ro.t == Val::ARR ? ro.a[0] : ro, rs1) &&
+               std::find(lv.begin(), lv.end(), rs1) != lv.end()) {
+      r = static_cast<int>(std::find(lv.begin(), lv.end(), rs1) - lv.begin());
+    } else {
+      return ckstop(c, "`ref` must be a category");
+    }
+  }
+  const Val &no = c["nest"];
+  if (!(no.t == Val::ARR || no.t == Val::OBJ) || no.a.empty()) return ckstop(c, "`nest` must be a list of category labels");
+  std::vector<int> id(jj, -1);
+  std::vector<std::string> nn;
+  for (std::size_t h = 0; h < no.a.size(); ++h) {
+    const Val &e = no.a[h];
+    const std::size_t ne = vlen(e);
+    if (ne == 0) return ckstop(c, "`nest` must name categories of `y`, each at most once");
+    for (std::size_t z = 0; z < ne; ++z) {
+      std::string s1;
+      if (!lab(e.t == Val::ARR ? e.a[z] : e, s1)) return ckstop(c, "`nest` must name categories of `y`, each at most once");
+      const auto it = std::find(lv.begin(), lv.end(), s1);
+      if (it == lv.end() || id[sat<std::size_t>(it - lv.begin())] >= 0) {
+        return ckstop(c, "`nest` must name categories of `y`, each at most once");
+      }
+      id[sat<std::size_t>(it - lv.begin())] = static_cast<int>(h);
+    }
+    const std::string nm1 = no.t == Val::OBJ ? no.k[h] : std::string();
+    nn.push_back(nm1.empty() ? "nest" + std::to_string(h + 1) : nm1);
+  }
+  int m = static_cast<int>(no.a.size());
+  for (std::size_t j = 0; j < jj; ++j) {
+    if (id[j] < 0) {
+      id[j] = m++;
+      nn.push_back(lv[j]);
+    }
+  }
+  if (m == 1) return ckstop(c, "a nest of every category does not identify its lambda");
+  bool common = false;
+  if (c.has("common")) {
+    if (c["common"].t != Val::BOOL) return ckstop(c, "`common` must be TRUE or FALSE");
+    common = c["common"].b;
+  }
+  double lvl = 0.95;
+  CK(vr::eslev(c, lvl));
+  const double mx = c.has("maxit") ? vr::adone(c["maxit"]) : 1000;
+  if (!(mx >= 1 && mx == std::floor(mx) && mx <= INT_MAX)) return ckstop(c, "`maxit` must be one whole number from 1");
+  std::vector<int> sz(sat<std::size_t>(m), 0), fr, lid;
+  for (int v : id) ++sz[sat<std::size_t>(v)];
+  for (int h = 0; h < m; ++h) {
+    if (sz[sat<std::size_t>(h)] > 1) {
+      fr.push_back(h);
+      lid.push_back(common ? 0 : static_cast<int>(lid.size()));
+    }
+  }
+  const int nl = fr.empty() ? 0 : lid.back() + 1;
+  const std::size_t p = sat<std::size_t>(pi), qb = p * (jj - 1), q = qb + sat<std::size_t>(nl);
+  Nld d0{&yi, &xm, pi, static_cast<int>(jj), r, m, 0, id, fr, lid};
+  std::vector<double> t(q, 0.0), work(q * q + 5 * q), v(q * q), w3(3 * q);
+  double f0 = 0, fv = 0;
+  int it0 = 0, it = 0;
+  const int rc0 = qn::min(sat<int>(qb), t.data(), nlnll, &d0, sat<int>(mx), 1e-8, &f0, &it0, work.data(),
+                          static_cast<double>(n * q));
+  Nld d = d0;
+  d.nl = nl;
+  int rc = rc0;
+  fv = f0;
+  it = it0;
+  if (nl) rc = qn::min(sat<int>(q), t.data(), nlnll, &d, sat<int>(mx), 1e-8, &fv, &it, work.data(), static_cast<double>(n * q));
+  if (rc0 < 0 || rc < 0 || qn::hcov(sat<int>(q), t.data(), nlnll, &d, v.data(), w3.data()) != 0) {
+    return ckstop(c, "the information matrix is not positive definite at the fit");
+  }
+  std::vector<double> pr;
+  nlll(d, t.data(), nullptr, &pr);
+  const double zq = clab_qnorm(1 - (1 - lvl) / 2);
+  Val cf;
+  std::vector<std::string> cat, term;
+  const std::vector<std::string> tn = zinm(xn, pi, "x");
+  for (std::size_t j = 0; j < jj; ++j) {
+    if (static_cast<int>(j) == r) continue;
+    for (std::size_t cc = 0; cc < p; ++cc) {
+      cat.push_back(lv[j]);
+      term.push_back(tn[cc]);
+    }
+  }
+  put(cf, "cat", vstrs(cat));
+  put(cf, "term", vstrs(term));
+  const Val wt = wtab(t, v, qb, q, zq);
+  for (std::size_t j = 0; j < wt.k.size(); ++j) put(cf, wt.k[j].c_str(), wt.a[j]);
+  std::vector<std::string> ln;
+  std::vector<double> le, ls, llo, lhi, lt, lp;
+  std::vector<bool> rum;
+  for (int a = 0; a < nl; ++a) {
+    const std::size_t ia = qb + sat<std::size_t>(a);
+    const double e = std::exp(t[ia]), s = std::sqrt(v[ia * q + ia]);
+    ln.push_back(nl < static_cast<int>(fr.size()) ? "common" : nn[sat<std::size_t>(fr[sat<std::size_t>(a)])]);
+    le.push_back(e);
+    ls.push_back(e * s);
+    llo.push_back(std::exp(t[ia] - zq * s));
+    lhi.push_back(std::exp(t[ia] + zq * s));
+    lt.push_back((e - 1) / (e * s));
+    lp.push_back(clab_pnorm(lt.back()));
+    rum.push_back(e <= 1);
+  }
+  Val lt0, rv = varr(), pv = varr(), ns;
+  put(lt0, "nest", vstrs(ln));
+  put(lt0, "est", col(le));
+  put(lt0, "se", col(ls));
+  put(lt0, "lo", col(llo));
+  put(lt0, "hi", col(lhi));
+  put(lt0, "t", col(lt));
+  put(lt0, "p", col(lp));
+  for (bool b : rum) rv.a.push_back(vbool(b));
+  put(lt0, "rum", rv);
+  for (std::size_t i = 0; i < n; ++i) {
+    pv.a.push_back(col(std::vector<double>(pr.begin() + static_cast<long>(i * jj), pr.begin() + static_cast<long>((i + 1) * jj))));
+  }
+  for (std::size_t j = 0; j < jj; ++j) put(ns, lv[j].c_str(), vstr(nn[sat<std::size_t>(id[j])]));
+  const double ll = -fv, llm = -f0, lr = 2 * (ll - llm);
+  put(out, "coef", cf);
+  put(out, "lambda", lt0);
+  put(out, "lr", nl ? vnum(lr) : Val());
+  put(out, "df", vnum(nl));
+  put(out, "plr", nl ? vnum(clab_pchisq(std::max(lr, 0.0), nl, 0)) : Val());
+  put(out, "llmnl", vnum(llm));
+  put(out, "loglik", vnum(ll));
+  put(out, "aic", vnum(-2 * ll + 2 * static_cast<double>(q)));
+  put(out, "npar", vnum(static_cast<double>(q)));
+  put(out, "prob", pv);
+  put(out, "nests", ns);
+  put(out, "cov", rows(v, q));
+  put(out, "n", vnum(static_cast<double>(n)));
+  put(out, "conv", vbool(rc == 1));
+  put(out, "iter", vnum(it));
+  put(out, "level", vnum(lvl));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs

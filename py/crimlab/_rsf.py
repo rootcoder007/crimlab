@@ -226,3 +226,25 @@ def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, nstart: Any = 10,
     R's ``nbmix()``.
     """
     return jcall("nbmix", y=y, x=x, k=k, expo=expo, nstart=nstart, seed=seed, level=level, maxit=maxit)
+
+
+def nstlgt(y: Any, x: Any = None, nest: Any = None, ref: Any = None, common: Any = False, level: Any = 0.95,
+           maxit: Any = 1000) -> Any:
+    r"""Nested logit (full-information maximum likelihood) for an unordered outcome.
+
+    Notes
+    -----
+    :math:`P_{ij} = P_i(B_m) P_i(j \mid B_m)`,
+    :math:`P_i(j \mid B_m) = e^{V_{ij}/\lambda_m} / S_{im}`,
+    :math:`P_i(B_m) = e^{\lambda_m I_{im}} / \sum_h e^{\lambda_h I_{ih}}`,
+    :math:`I_{im} = \log S_{im} = \log\sum_{l\in B_m} e^{V_{il}/\lambda_m}`,
+    :math:`V_{ij} = x_i^\top\beta_j` (Lord, Qin and Geedipally 2021, ISBN
+    978-0-12-816818-9, sec. 4.4.2, eq. 4.8a-4.8c, in the equivalent form
+    with :math:`\beta_{j|m} = \beta_j/\lambda_m`). BFGS with the analytic
+    score from the multinomial-logit fit; covariance from a
+    central-difference Hessian of the score; :math:`t = (\lambda - 1)/se`
+    one-sided; LR test against the multinomial logit; ``rum`` flags
+    :math:`\lambda > 1`. ``nest``: a dict or list of category lists. The
+    arguments and result are those of R's ``nstlgt()``.
+    """
+    return jcall("nstlgt", y=y, x=x, nest=nest, ref=ref, common=common, level=level, maxit=maxit)
