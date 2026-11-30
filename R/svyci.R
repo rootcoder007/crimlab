@@ -197,9 +197,9 @@ svypci <- function(
 #'   domain (the denominator); `NULL` (the default) for a mean or a
 #'   total.
 #' @param cvlo,cvhi The coefficients of variation, in per cent, up to
-#'   which an estimate is acceptable and marginal.
+#'   which an estimate is acceptable and marginal (defaults 16.6 and 33.3).
 #' @param nmin,dmin The fewest observations: with the characteristic, and
-#'   in the domain.
+#'   in the domain (defaults 10 and 50).
 #' @return A character vector: `"acceptable"`, `"marginal"` or
 #'   `"unacceptable"`; `NA` where the counts suffice and `cv` is missing.
 #' @references

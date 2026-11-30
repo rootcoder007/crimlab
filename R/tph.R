@@ -258,7 +258,7 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #'   groups.
 #' @param pm,psd The prior means and standard deviations of the intercept
 #'   and the coefficients: one number each or one per term (`psd`
-#'   positive).
+#'   positive). Defaults 0 and 10.
 #' @inheritParams cntreg
 #' @return A list: `coef`, a data frame with one row per term (`term`,
 #'   `mean`, `sd`, the interval `lo`, `hi`, `ppos` the posterior

@@ -255,7 +255,7 @@
 #' @param cvlo,cvhi,nmin,dmin The thresholds of `qual`, as in [svyqual()]:
 #'   the coefficients of variation (percent) up to which an estimate is
 #'   acceptable and marginal, and the fewest unweighted observations in
-#'   `n` and in `d`.
+#'   `n` and in `d` (defaults 16.6, 33.3, 10 and 50).
 #' @return An object of class `svyrep`, a list: `est`, one row per domain
 #'   (`dom`, `est`, `se`, `lo`, `hi`, `cv` the coefficient of variation in
 #'   percent, `n` and `d` the unweighted counts behind the numerator and
