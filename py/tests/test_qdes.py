@@ -28,4 +28,4 @@ def test_pk_column():
 def test_svg():
     a = dict(lbar=20, ra=0.6, mu=2, s=[17] * 12 + [10] * 12, nrep=3, nrec=96, rel="pre")
     s = crimlab.plotsvg("qdes", a)
-    assert "Probability of delay over the cycle" in s
+    assert "Probability of delay over the cycle" in s["svg"]
