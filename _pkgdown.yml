@@ -986,6 +986,8 @@ reference:
       - shpsim
       - losord
       - losgeo
+      - lossim
+      - losjnt
       - nmdsf
       - mdsfit
       - indscl
