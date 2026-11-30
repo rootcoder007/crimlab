@@ -73,10 +73,10 @@
 #' @param at The targets: a two-column matrix or data frame.
 #' @param vgm The variogram: a [vgfit()] result or a list with `model`,
 #'   `nugget`, `psill`, `range`.
-#' @param nsim The number of draws, from 1.
-#' @param krig `"ordinary"` or `"simple"`.
+#' @param nsim The number of draws, from 1. Default `1`.
+#' @param krig `"ordinary"` or `"simple"`. Default `"ordinary"`.
 #' @param mean The known mean for simple kriging.
-#' @param seed The seed of the normal draws.
+#' @param seed The seed of the normal draws. Default `42`.
 #' @return A list of class `grfsim`: `sim` (a matrix, one row per target
 #'   and one column per draw), `pred`, `var` (the kriging predictor and
 #'   variance), `krig`, `nsim`, and `at`.

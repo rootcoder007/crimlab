@@ -31,7 +31,7 @@
 #'
 #' @param v The values: finite numbers, one per point.
 #' @param nbins The number of distance bins: one whole number from 1 to
-#'   67108864 (2^26).
+#'   67108864 (2^26). Default `15`.
 #' @param cutoff The largest distance used: `NULL` for a third of the
 #'   largest distance between two points (the convention of gstat), or one
 #'   positive number.
@@ -88,6 +88,7 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #' the simplex returns the one it reaches.
 #'
 #' @param model `"exponential"`, `"spherical"` or `"gaussian"`.
+#'   Default `"exponential"`.
 #' @return A list of class `vgfit`: `model`, `nugget`, `psill`, `range`,
 #'   `loglik` (the log-likelihood less `n / 2 log(2 pi)`), `conv` (`TRUE`
 #'   when the simplex converged) and `nfn` (the evaluations).
@@ -276,9 +277,9 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' @param nq The size of the grid of a box: one whole number from 1. A box
 #'   is averaged over `round(sqrt(nq))^2` points (`nq` rounded to a square:
 #'   10 gives 9). The points of all the blocks must be at most 67108864
-#'   (2^26).
+#'   (2^26). Default `25`.
 #' @param nugget,sill,range The covariance: `nugget` from 0, `sill` at least
-#'   `nugget`, `range` positive.
+#'   `nugget`, `range` positive. Defaults `sill = 1`, `range = 1`.
 #' @return A data frame with one row per block: `est` (the kriged mean) and
 #'   `se` (its kriging standard error).
 #' @references Schabenberger, O. and Gotway, C. A. (2005). *Statistical
@@ -426,7 +427,7 @@ print.krigcv <- function(x, ...) {
 #' Least squares in closed form (normal equations, refused when
 #' \eqn{F} is of lower rank).
 #'
-#' @param order The degree: 0, 1, 2 or 3.
+#' @param order The degree: 0, 1, 2 or 3. Default `2`.
 #' @return A list of class `trsurf`: `coef` and `se` (named by monomial),
 #'   `r2`, `order` and `n`. [summary()] gives the table of coefficients.
 #' @inherit bkrig references
@@ -904,7 +905,7 @@ lfspec <- function(x) {
 #'
 #' @param size The number of points: one whole number from 0 to the number
 #'   of points.
-#' @param dens `TRUE` to sample by local density.
+#' @param dens `TRUE` to sample by local density. Default `TRUE`.
 #' @param seed `NULL` (a seed drawn from R's generator, so that
 #'   `set.seed()` fixes the draws) or one whole number from 0.
 #' @return An integer vector of row numbers, with the attribute `prob`, the

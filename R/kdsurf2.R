@@ -61,9 +61,10 @@
 #'   kernel, used for both sets.
 #' @param win `NULL`, or the study rectangle `c(xmin, xmax, ymin, ymax)`.
 #' @inheritParams kdsurf
-#' @param op `"ratio"`, `"logratio"`, `"diff"` or `"sum"`.
+#' @param op `"ratio"`, `"logratio"`, `"diff"` or `"sum"`. Default `"ratio"`.
 #' @param rel `TRUE` to divide each surface by its total weight first.
 #' @param edge `"none"`, `"uniform"` or `"diggle"`, as in [kdsurf()].
+#'   Default `"none"`.
 #' @return A list of class `kdsurf2`: `x`, `y` (the grid), `z` (the
 #'   combined surface, one row per `x` and one column per `y`), `z1`, `z2`
 #'   (the two surfaces, relative when `rel`), `h`, `op`, `rel`.

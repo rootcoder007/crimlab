@@ -64,6 +64,7 @@
 #'   positive.
 #' @param top The shares of the area to mark hot: numbers above 0 and at
 #'   most 1, one row of the result each (not read when `pred` is logical).
+#'   Default `0.1`.
 #' @param prev `NULL` or the crimes of each cell in the period the map was
 #'   made from: numbers from 0.
 #' @param ties Which of the cells whose score ties across the cut-off of

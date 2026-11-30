@@ -52,12 +52,13 @@
 #'   the grid's extent (otherwise the points' range widened by `3 h`), and
 #'   needed by an edge correction.
 #' @param nx,ny The grid's number of columns and rows: whole numbers from 2.
-#' @param edge `"none"`, `"uniform"` or `"diggle"`.
+#'   Defaults `nx = 100`, `ny = nx`.
+#' @param edge `"none"`, `"uniform"` or `"diggle"`. Default `"none"`.
 #' @param at `NULL` for the grid; `"points"` for the intensity at each
 #'   point, leaving the point itself out; or coordinates (as for `x`) to
 #'   evaluate at.
 #' @param cover Shares between 0 and 1 of the surface's mass for the
-#'   regions.
+#'   regions. Default `c(0.5, 0.9)`.
 #' @return A list of class `kdsurf`: `x`, `y` (the grid's coordinates, or
 #'   the evaluation points), `z` (the intensity: a matrix with one row per
 #'   `x` and one column per `y` on a grid, `NaN` where `win` holds none of

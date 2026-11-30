@@ -61,13 +61,14 @@
 #' @param cost `NULL` or the `length(o)` by `length(d)` matrix of costs
 #'   (needed unless `imp` is given; also used for `mcost`).
 #' @param par The decay parameter \eqn{\beta}{beta}, from 0.
-#' @param fun `"negexp"` or `"power"`.
+#' @param fun `"negexp"` or `"power"`. Default `"negexp"`.
 #' @param imp `NULL`, or the impedance matrix itself (from 0); then `fun`
 #'   and `par` are ignored.
-#' @param cons `"both"`, `"origin"` or `"dest"`.
+#' @param cons `"both"`, `"origin"` or `"dest"`. Default `"both"`.
 #' @param lam,tau The exponents of the productions and attractions in the
-#'   singly constrained models.
+#'   singly constrained models. Defaults `lam = 1`, `tau = 1`.
 #' @param tol,maxit The tolerance and the most rounds of the balancing.
+#'   Defaults `tol = 1e-10`, `maxit = 1000`.
 #' @return A list of class `grvty`: `trips` (the origin by destination
 #'   matrix), `a`, `b` (the balancing factors; 1 where unused), `orig`,
 #'   `dest` (the row and column totals of `trips`), `scale` (the factor
@@ -110,6 +111,7 @@ grvty <- function(o, d, cost = NULL, par = NULL, fun = "negexp", imp = NULL,
 #' @param x A `grvty` result.
 #' @param ... Passed to the plotting layer.
 #' @param main,pal Title and palette as in [plotm].
+#'   `NULL`, the defaults, give the default title and the session palette.
 #' @return `plot()`: the drawn cells, invisibly.
 #' @export
 plot.grvty <- function(x, ..., main = NULL, pal = NULL) {
