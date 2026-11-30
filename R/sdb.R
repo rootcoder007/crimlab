@@ -32,6 +32,18 @@
 #' dif max(1, eta))}. `tot` is the burglaries at each site (`"agent"`) or
 #' \eqn{\sum_t \rho A\, \delta t}{sum of rho A dt} (`"pde"`).
 #'
+#' Notation: sites \eqn{s} of the \eqn{n \times n}{n x n} torus
+#' (column-major), \eqn{s' \sim s}{s' ~ s} its four neighbours,
+#' \eqn{\rho_s}{rho_s} the offenders, \eqn{\delta t}{dt} = `dt`.
+#' Algorithm (`"agent"`): each step computes \eqn{A} from \eqn{B},
+#' visits the sites in order and each offender in turn (one uniform for
+#' the burglary, a second for the move, from one xorshift64* stream at
+#' `seed`), then updates every \eqn{B_s} from the old values (a Jacobi
+#' step), and sets \eqn{\rho_s} to the arrivals by moves plus a Poisson
+#' draw; offenders who burgled leave. \eqn{O(n^2 + \text{offenders})}{O(n^2
+#' + offenders)} per step. Assumptions: the model's own (homogeneous
+#' constants, nearest-neighbour moves, a torus without edges).
+#'
 #' The model is a stylised mechanism for how hot spots form; its constants
 #' are not estimated from data, and a simulated hot spot is not a
 #' forecast for a real place.
@@ -152,8 +164,11 @@ print.sdbsim <- function(x, ...) {
 #' mode is near \eqn{k^* = Q / (2 P)}{k* = Q / (2 P)}. `growth` is the
 #' larger real part of the eigenvalues of \eqn{M(k)}. Without
 #' reinforcement (`eps = 0`) the uniform state is stable at every
-#' wavelength (`proof("sdbthr")`). `z` places the lattice's neighbour
-#' count on both diffusion terms, as [sdbsim()] does (`z = 1` is the
+#' wavelength (`proof("sdbthr")`). Notation as in [sdbsim()];
+#' algorithm: closed forms and the eigenvalues of a 2 by 2 matrix (its
+#' trace and determinant); assumptions: the linearisation holds for
+#' small disturbances of the uniform state only. `z` places the
+#' lattice's neighbour count on both diffusion terms, as [sdbsim()] does (`z = 1` is the
 #' continuum form).
 #'
 #' @param a0,omega,eps,dif,gam,eta,z The model's constants, as for
