@@ -52,9 +52,9 @@
 #' @param f The point forecasts: numbers, one per value of `y`.
 #' @param ins `NULL`, or the training series of the forecast, for MASE.
 #' @param per The seasonal period of the naive scale: one whole number
-#'   from 1.
+#'   from 1. Default `1`.
 #' @param lo,hi `NULL`, or the limits of prediction intervals.
-#' @param level The nominal level of the intervals.
+#' @param level The nominal level of the intervals. Default `0.95`.
 #' @param q `NULL`, or quantile forecasts: a matrix with a row per value of
 #'   `y` and a column per `tau` (a vector for one `tau`).
 #' @param tau The probabilities of the columns of `q`.

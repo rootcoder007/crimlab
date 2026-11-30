@@ -60,10 +60,11 @@
 #' @param mu The service rate: one number above 0.
 #' @param c The servers of each period: whole numbers from 1 (recycled).
 #' @param plen The length of a period in the time unit of `lam`: one
-#'   number above 0.
+#'   number above 0. Default `1`.
 #' @param tgt `NULL`, or the target probability of delay: one number in
 #'   (0, 1).
 #' @param days The repeats of the day computed: one whole number from 1.
+#'   Default `2`.
 #' @param nmax `NULL` (the default above) or the truncation of the state.
 #' @return A list of class `erltr`: `tab`, a data frame with a row per
 #'   period (`per`, `lam`, `c`, `pd` the probability of delay, `lq`, `pst`
@@ -124,10 +125,12 @@ print.erltr <- function(x, ...) {
 
 #' @rdname erltr
 #' @param pal A palette name for the colours, for `plot.erltr()`.
+#'   `NULL` (the default) is the session palette.
 #' @param main The title (default a description), for `plot.erltr()`.
 #' @param ... Graphical parameters passed to `plot()`, for `plot.erltr()`.
 #' @param x An `erltr` result.
 #' @param col Two colours: transient and stationary probability.
+#'   `NULL` (the default) takes them from `pal`.
 #' @details `plot()` draws the probability of delay through the day, the
 #'   stationary value of each period as steps beside it and the target
 #'   as a dashed line (the comparison of Green, Kolesar and Soares 2001);

@@ -91,21 +91,21 @@
 #'   Treatment is taken to stay on.
 #' @param leads,lags The periods before and after adoption estimated: whole
 #'   numbers, `leads` at least 1 and `lags` at least 0, with `leads` plus
-#'   `lags` at most the number of rows.
+#'   `lags` at most the number of rows. Defaults `leads = 4`, `lags = 4`.
 #' @param ref The event time left out: a whole number from `-leads` to
-#'   `lags`.
+#'   `lags`. Default `-1`.
 #' @param bin `TRUE` to bin event times beyond the window into its ends,
-#'   `FALSE` to drop their rows.
+#'   `FALSE` to drop their rows. Default `TRUE`.
 #' @param ma The width of the moving average of the cohort means: a whole
-#'   number, at least 1 (1 for none).
+#'   number, at least 1 (1 for none). Default `1`.
 #' @param norm `TRUE` to scale each cohort's means to 1 in the period
-#'   before adoption.
+#'   before adoption. Default `TRUE`.
 #' @param mbar `NULL`, or the bounds on the departure from parallel trends
 #'   relative to the largest before adoption: numbers from 0.
 #' @param target `NULL` for the mean effect after adoption, or one event
 #'   time from 0.
 #' @param draws The normal draws of the sensitivity interval: a whole
-#'   number from 100 to 67108864 (2^26).
+#'   number from 100 to 67108864 (2^26). Default `5000`.
 #' @param seed The seed of the draws: `NULL` to draw it from R's generator,
 #'   or a whole number from 0.
 #' @return An object of class `evtst`, a list: `est`, one row per event

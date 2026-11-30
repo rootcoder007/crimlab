@@ -48,12 +48,12 @@
 #'
 #' @param y The series: numbers, oldest first.
 #' @param per The seasonal period: one whole number from 1.
-#' @param h The largest horizon: one whole number from 1.
+#' @param h The largest horizon: one whole number from 1. Default `per`.
 #' @param mthd The methods: any of `"naive"`, `"snaive"`, `"smean"`,
-#'   `"drift"`, `"hw"`.
+#'   `"drift"`, `"hw"`. Default all five.
 #' @param n0 `NULL` (\eqn{2m + 2}, or \eqn{m + 1} without `"hw"`) or the
 #'   first origin: one whole number.
-#' @param step The step between origins: one whole number from 1.
+#' @param step The step between origins: one whole number from 1. Default `1`.
 #' @return A list of class `fcroll`: `tab`, a data frame with a row per
 #'   method and horizon (`mthd`, `h`, `n` origins scored, `me`, `mae`,
 #'   `rmse`, `mase`); `all`, one row per method over all horizons; `orig`,

@@ -101,10 +101,12 @@ print.fluidq <- function(x, ...) {
 
 #' @rdname fluidq
 #' @param pal A palette name for the colours, for `plot.fluidq()`.
+#'   `NULL` (the default) is the session palette.
 #' @param main The title (default a description), for `plot.fluidq()`.
 #' @param ... Graphical parameters passed to `plot()`, for `plot.fluidq()`.
 #' @param x A `fluidq` result.
 #' @param col Two colours: arrivals and departures.
+#'   `NULL` (the default) takes them from `pal`.
 #' @details `plot()` draws the cumulative arrival curve \eqn{A(t)} and
 #'   departure curve \eqn{D(t)} against time with the queue between them
 #'   shaded (the area is the total delay), as in Shortle et al. (2018)

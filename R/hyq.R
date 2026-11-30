@@ -60,9 +60,10 @@
 #'   permutation of the unit numbers 1 to `n` (at most 10 units), or a
 #'   list of such vectors.
 #' @param mu The service rate of a unit (1 / mean service time): one
-#'   positive number.
+#'   positive number. Default `1`.
 #' @param queue `"loss"` (a call finding every unit busy is lost) or
 #'   `"wait"` (it waits; the calls must be fewer than the units serve).
+#'   Default `"loss"`.
 #' @param tt `NULL` or the travel times: a matrix with one row per unit
 #'   and one column per atom.
 #' @return An object of class `hypq`, a list: `state`, each set of busy
@@ -139,9 +140,9 @@ print.hypq <- function(x, ...) {
 #' @param area The area served: one positive number (squared distance
 #'   units).
 #' @param units The units deployed: one positive number.
-#' @param busy The share of units busy: one number from 0, below 1.
+#' @param busy The share of units busy: one number from 0, below 1. Default `0`.
 #' @param metric `"euclid"` (straight lines) or `"grid"` (right-angle
-#'   streets).
+#'   streets). Default `"euclid"`.
 #' @param speed `NULL` or the travel speed (distance per unit time): one
 #'   positive number.
 #' @return A list: `dist`, the mean distance; `const`, the constant `c`;

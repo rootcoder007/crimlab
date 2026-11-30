@@ -108,7 +108,7 @@
 #'   by groups (columns), from the most exposed group to the control.
 #' @param trunc The truncation point \eqn{\tau}{tau}: a number above 0 up
 #'   to 1; 1 (the default) is Fisher's method.
-#' @param alpha The level of the closed test.
+#' @param alpha The level of the closed test. Default `0.05`.
 #' @param alt For `y`: `"less"` (each later group lower, the default) or
 #'   `"greater"`.
 #' @param narm `TRUE` to drop blocks of `y` with a missing value.
