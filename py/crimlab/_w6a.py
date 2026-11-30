@@ -206,3 +206,21 @@ def prepri(lam: Any, mu: Any, cs2: Any = 1) -> Any:
     (Shortle et al. 2018, section 4.4.3).
     """
     return jcall("prepri", lam=lam, mu=mu, cs2=cs2)
+
+
+def jackcl(rt: Any, mu: Any, c: Any = 1, n: int = 1) -> Any:
+    r"""Closed Jackson network by Buzen's convolution algorithm.
+
+    The arguments and the result are those of R's ``jackcl()``: ``rt``
+    the routing matrix (rows sum to 1), ``mu`` and ``c`` per node, ``n``
+    the customers. The result has ``tab`` (a row per node), ``marg`` (the
+    law of each node) and ``n``.
+
+    Notes
+    -----
+    :math:`v=vR`, :math:`v_1=1`, :math:`\rho_i=v_i/\mu_i`,
+    :math:`f_i(n)=\rho_i^n/a_i(n)`; :math:`p(n)=\prod f_i(n_i)/G(N)`;
+    :math:`p_i(n)=f_i(n)G_{-i}(N-n)/G(N)`; :math:`X_i=\mu_i\sum
+    \min(n,c_i)p_i(n)` (Shortle et al. 2018, section 5.3; Buzen 1973).
+    """
+    return jcall("jackcl", rt=rt, mu=mu, c=c, n=n)

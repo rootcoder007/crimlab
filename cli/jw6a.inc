@@ -673,4 +673,111 @@ bool prepri(Ctx &c, Val &out) {
   return true;
 }
 
+bool jackcl(Ctx &c, Val &out) {
+  int nr = 0, nc = 0;
+  std::vector<double> rt;
+  if (!c.has("rt") || !nmat(c, c["rt"], "rt", nr, nc, rt) || nr != nc || nr < 1) {
+    return ckstop(c, "`rt` must be a square matrix");
+  }
+  const std::size_t k = static_cast<std::size_t>(nr);
+  for (double e : rt) {
+    if (e < 0 || e > 1) return ckstop(c, "`rt` must be between 0 and 1");
+  }
+  for (std::size_t i = 0; i < k; ++i) {
+    long double s = 0;
+    for (std::size_t j = 0; j < k; ++j) s += rt[i + j * k];
+    if (std::fabs(static_cast<double>(s) - 1) > 1e-9) {
+      return ckstop(c, "the rows of `rt` must sum to 1 (a closed network)");
+    }
+  }
+  Nv mv, cv;
+  CK(vec(c, "mu", mv, -HUGE_VAL, true));
+  if (c.has("c")) {
+    CK(vec(c, "c", cv, 1, false, true));
+  } else {
+    cv.v.assign(1, 1.0);
+  }
+  double nd;
+  CK(one(c, "n", 0, true, nd, 1, false, true));
+  const std::size_t n = static_cast<std::size_t>(nd);
+  // t(I - rt) with its first row replaced by e1, column-major
+  std::vector<double> a(k * k), b(k, 0.0), v;
+  for (std::size_t i = 0; i < k; ++i) {
+    for (std::size_t j = 0; j < k; ++j) a[j + i * k] = (i == j ? 1.0 : 0.0) - rt[i + j * k];
+  }
+  for (std::size_t j = 0; j < k; ++j) a[0 + j * k] = j == 0 ? 1.0 : 0.0;
+  b[0] = 1;
+  bool ok = gsolve(a, b, k, v);
+  for (std::size_t i = 0; ok && i < k; ++i) ok = v[i] > 1e-12;
+  if (!ok) return ckstop(c, "`rt` must let every node reach every other");
+  std::vector<double> mu(k), cc(k), lr(k);
+  double mx = -HUGE_VAL;
+  for (std::size_t i = 0; i < k; ++i) {
+    mu[i] = mv[i % mv.n()];
+    cc[i] = cv[i % cv.n()];
+    lr[i] = std::log(v[i] / mu[i]);
+    mx = std::max(mx, lr[i]);
+  }
+  std::vector<std::vector<double>> f(k, std::vector<double>(n + 1));
+  for (std::size_t i = 0; i < k; ++i) {
+    std::vector<double> lf(n + 1);
+    double m = -HUGE_VAL;
+    for (std::size_t j = 0; j <= n; ++j) {
+      const double dj = static_cast<double>(j);
+      const double la = dj < cc[i] ? std::lgamma(dj + 1) : (dj - cc[i]) * std::log(cc[i]) + std::lgamma(cc[i] + 1);
+      lf[j] = dj * (lr[i] - mx) - la;
+      m = std::max(m, lf[j]);
+    }
+    for (std::size_t j = 0; j <= n; ++j) f[i][j] = std::exp(lf[j] - m);
+  }
+  std::vector<double> marg(k * (n + 1)), x(k), l(k), w(k), ut(k), nd2(k);
+  for (std::size_t i = 0; i < k; ++i) {
+    std::vector<double> g(n + 1, 0.0);
+    g[0] = 1;
+    for (std::size_t m = 0; m < k; ++m) {
+      if (m == i) continue;
+      std::vector<double> h(n + 1, 0.0);
+      for (std::size_t t = 0; t <= n; ++t) {
+        long double s = 0;
+        for (std::size_t j = 0; j <= t; ++j) s += g[j] * f[m][t - j];
+        h[t] = static_cast<double>(s);
+      }
+      g.swap(h);
+    }
+    long double tot = 0;
+    std::vector<double> p(n + 1);
+    for (std::size_t j = 0; j <= n; ++j) {
+      p[j] = f[i][j] * g[n - j];
+      tot += p[j];
+    }
+    long double sx = 0, sl = 0;
+    for (std::size_t j = 0; j <= n; ++j) {
+      p[j] = static_cast<double>(p[j] / tot);
+      marg[i + j * k] = p[j];
+      sx += std::min(static_cast<double>(j), cc[i]) * p[j];
+      sl += static_cast<double>(j) * p[j];
+    }
+    x[i] = mu[i] * static_cast<double>(sx);
+    l[i] = static_cast<double>(sl);
+    w[i] = l[i] / x[i];
+    ut[i] = x[i] / (mu[i] * cc[i]);
+    nd2[i] = static_cast<double>(i + 1);
+  }
+  Frame fr;
+  fr.num("node", nd2);
+  fr.num("v", v);
+  fr.num("c", cc);
+  fr.num("mu", mu);
+  fr.num("x", x);
+  fr.num("l", l);
+  fr.num("w", w);
+  fr.num("util", ut);
+  out = vobj();
+  put(out, "tab", fr.o);
+  put(out, "marg", vmat(marg, static_cast<int>(k), static_cast<int>(n + 1)));
+  put(out, "n", vnum(nd));
+  put(out, "rt", vmat(rt, static_cast<int>(k), static_cast<int>(k)));
+  return true;
+}
+
 }  // namespace w6a
