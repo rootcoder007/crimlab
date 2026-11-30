@@ -255,8 +255,8 @@ cnfprd <- function(pcal, ycal, pnew, level = 0.9, grp = NULL, newgrp = NULL,
   }
   if (is.null(newgrp)) .ckstop(fn, "`grp` needs `newgrp`")
   if (length(grp) != n || anyNA(grp)) {
-    .ckstop(fn, "`grp` must have one value per calibration row, %d, none missing",
-            n)
+    .ckstop(fn, paste("`grp` must have one value per calibration row, %d,",
+                      "none missing"), n)
   }
   if (length(newgrp) != m || anyNA(newgrp)) {
     .ckstop(fn, "`newgrp` must have one value per new row, %d, none missing",
