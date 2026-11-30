@@ -19,7 +19,18 @@ erlcyc(
   cyc = 24,
   ph = 0,
   nrec = 288,
-  nint = 48
+  nint = 48,
+  eval = "exact",
+  svc = NULL,
+  patd = NULL,
+  rel = "exh",
+  room = NULL,
+  tau = 0,
+  nrep = 20,
+  ncyc = 3,
+  nwarm = 1,
+  level = 0.95,
+  seed = 42
 )
 }
 \arguments{
@@ -57,6 +68,15 @@ window over the record points or exactly.}
 \item{nrec}{The record points of the cycle: one whole number (288).}
 
 \item{nint}{The intervals of the error count: one whole number (48).}
+
+\item{eval}{\code{"exact"} (the default: the Markov evaluation above) or
+\code{"sim"}: also simulate the staffing of each rule with \code{\link[=qdes]{qdes()}}.}
+
+\item{svc, patd, rel, room, tau, nrep, ncyc, nwarm, level, seed}{With
+\code{eval = "sim"}: the simulation settings of \code{\link[=qdes]{qdes()}} (service law of
+mean \eqn{1/\mu}{1 / mu}, patience law of mean \code{pat}, removal rule,
+waiting room, service-level threshold, replications, cycles, cycles
+discarded, interval level, seed); ignored with \code{eval = "exact"}.}
 }
 \value{
 A list of class \code{erlcyc}: \code{tab} (a row per rule: \code{rule}, \code{lab},
@@ -234,6 +254,22 @@ negative rate; \code{plen} that does not divide \code{cyc}; \code{nrec} not a mu
 of the periods and of \code{nint}; a rule not among those above; no number of
 servers up to \eqn{10^6}{1e6} meeting the target; more than
 \eqn{2\times 10^5}{2e5} states.
+}
+
+\section{Evaluation by simulation}{
+
+The rules choose staffing by Erlang C or A, that is for exponential
+service and patience. With \code{eval = "sim"} the staffing of each rule is
+also run through the simulation of \code{\link[=qdes]{qdes()}} with the service law \code{svc}
+and the patience law \code{patd}, so a rule can be judged when calls are
+not exponential. Added components: \code{sim} (a row per rule: the measures
+of \code{\link[=qdes]{qdes()}} over the cycle, each with its \code{lo} and \code{hi} limits), \code{simper}
+(a row per rule and period), \code{simcurve} (a row per rule and record
+point: \code{pd}, \code{pdlo}, \code{pdhi} estimating \eqn{P(N(t_j) \ge s(t_j))}{P(N(t_j)
+>= s(t_j))}, \code{en}, \code{enlo}, \code{enhi}, and \code{px}, \code{ex} when the model is
+Markov) and \code{simcfg} (the settings). \code{tab} and \code{curve} stay the Markov
+evaluation; with exponential laws and \code{rel = "pre"} the two agree up
+to the simulation error, which the tests check.
 }
 
 \examples{

@@ -18,7 +18,18 @@ erlisa(
   nrec = 288,
   nint = 48,
   maxit = 50,
-  tol = 0
+  tol = NULL,
+  eval = "exact",
+  svc = NULL,
+  patd = NULL,
+  rel = "exh",
+  room = NULL,
+  tau = 0,
+  nrep = 20,
+  ncyc = 3,
+  nwarm = 1,
+  level = 0.95,
+  seed = 42
 )
 }
 \arguments{
@@ -50,7 +61,16 @@ relative amplitude (from 0 to 1) of the sinusoid.}
 
 \item{maxit}{The most iterations: one whole number from 1 (50).}
 
-\item{tol}{The largest change that stops: one whole number from 0.}
+\item{tol}{The largest change that stops: one whole number from 0
+(\code{NULL}: 0 with \code{eval = "exact"}, 1 with \code{eval = "sim"}).}
+
+\item{eval}{\code{"exact"} (the default) or \code{"sim"}: the law of
+\eqn{Q_n(t_j)}{Q_n(t_j)} from the Kolmogorov equations or estimated
+by the simulation of \code{\link[=qdes]{qdes()}} (see Simulation).}
+
+\item{svc, patd, rel, room, tau, nrep, ncyc, nwarm, level, seed}{With
+\code{eval = "sim"}: the simulation settings of \code{\link[=qdes]{qdes()}}; ignored with
+\code{eval = "exact"}.}
 }
 \value{
 A list of class \code{erlisa}: \code{curve} (\code{t}, \code{lam}, \code{s}, \code{pd}, \code{lq}),
@@ -95,8 +115,34 @@ Those of \code{\link[=erlcyc]{erlcyc()}}. Feldman et al. prove convergence for t
 \eqn{M_t/M/s_t+M}{Mt/M/st+M} model; without abandonment the iteration
 may stop at \code{maxit}. Feldman et al. simulate a day from a given start;
 here the periodic regime of an endless cycle is used, as Green,
-Kolesar and Soares (2001) do. Not done: non-exponential service or
-patience (that needs the simulation).
+Kolesar and Soares (2001) do. Non-exponential service or patience:
+\code{eval = "sim"} (section Simulation).
+}
+
+\section{Simulation}{
+
+With \code{eval = "sim"} the algorithm runs as Feldman et al. propose it:
+given \eqn{s_n}{s_n} (on the \code{nrec} cells), \code{nrep} replications of
+\code{ncyc} cycles (the first \code{nwarm} discarded) of the
+\eqn{M_t/GI/s_t+GI}{Mt/GI/st+GI} queue of \code{\link[=qdes]{qdes()}} with the service law
+\code{svc} and the patience law \code{patd} give the empirical law of
+\eqn{Q_n(t_j)}{Q_n(t_j)} over the replications and measured cycles, and
+\eqn{s_{n+1}(t_j)}{s_{n+1}(t_j)} is the least \eqn{s \ge 1}{s >= 1}
+with estimated \eqn{P(Q_n(t_j) \ge s) \le \alpha}{P(Q_n(t_j) >= s) <=
+alpha}. Each iteration replays the same \code{seed} (common random numbers,
+so a change of staffing and not new noise moves the estimate). The
+stopping rule is the one of Green, Kolesar and Whitt (2007, section
+4.4): a change of at most one server (\code{tol = 1}, the default with
+\code{eval = "sim"}). The final staffing is simulated once more: \code{curve$pd}
+(with \code{pdlo}, \code{pdhi}) estimates \eqn{P(Q(t_j) \ge s(t_j))}{P(Q(t_j) >=
+s(t_j))}, \code{avg} its mean over the record points with the t interval
+\code{avglo}, \code{avghi} over the replications; with exponential laws \code{avgx}
+and \code{curve$px} are the exact values of the Markov chain under that
+staffing (\code{NaN} otherwise). \code{simper}, \code{simtot} and \code{simcfg} are the
+tables and settings of \code{\link[=qdes]{qdes()}}; \code{lq} is not given (\code{en}, the mean
+number in system, is). In the exponential case the exact and the
+simulated algorithm agree within the simulation interval: the tests
+check it.
 }
 
 \examples{
