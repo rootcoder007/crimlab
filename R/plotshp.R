@@ -15,8 +15,9 @@
 #'
 #' @param x A [shpfit()] result.
 #' @param z The points the shape was fitted to.
-#' @param which `"fit"`, `"contour"` or `"surface"`.
+#' @param which `"fit"` (the default), `"contour"` or `"surface"`.
 #' @param ngrid Grid points per axis for `"contour"` and `"surface"`.
+#'   Default 61.
 #' @param x0 `NULL` or a supporting point: `"surface"` adds the majoriser.
 #' @param xlim,ylim `NULL` or the range of the grid of centres.
 #' @param ... Passed to the plotting frame.

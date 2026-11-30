@@ -206,7 +206,8 @@ ntcls <- function(from, to, nodes = NULL, dir = FALSE) {
 #'
 #' @inheritParams ntdeg
 #' @param tol The stopping tolerance: one number between 0 and 1.
-#' @param maxit The most steps: one whole number, at least 1.
+#'   Default `1e-13`.
+#' @param maxit The most steps: one whole number, at least 1. Default `1e5`.
 #' @return A list: `cent`, a data frame with `node` and `evc`; `value`, the
 #'   leading eigenvalue; `iter`, the steps taken; `conv`, whether the
 #'   tolerance was met.
@@ -352,7 +353,7 @@ ntcmp <- function(from, to, nodes = NULL, dir = FALSE) {
 #'
 #' @inheritParams ntdeg
 #' @param res The resolution: one positive number; above 1 favours smaller
-#'   communities.
+#'   communities. Default 1.
 #' @param seed `NULL` for node order, or one whole number from 0.
 #' @return A list: `memb`, a data frame with `node` and `comm`
 #'   (communities numbered 1, 2, ... in the order of their first node);
@@ -391,7 +392,7 @@ ntlvn <- function(from, to, w = NULL, nodes = NULL, res = 1, seed = NULL) {
 #' @param memb The community of each node: labels, either named by node
 #'   (every node named once; other names are ignored) or unnamed, one per
 #'   node in the order the network functions report nodes.
-#' @param res The resolution: one number, at least 0.
+#' @param res The resolution: one number, at least 0. Default 1.
 #' @return The modularity, one number.
 #' @references Newman, M. E. J. and Girvan, M. (2004). Finding and
 #'   evaluating community structure in networks. *Physical Review E*,
@@ -484,6 +485,9 @@ ntbrk <- function(from, to, grp, nodes = NULL, dir = FALSE) {
 #' the bounds are exact inequalities, `sweep` one set found.
 #'
 #' @inheritParams ntevc
+#' @param tol The stopping tolerance: one number between 0 and 1.
+#'   Default `1e-10`.
+#' @param maxit The most steps: one whole number, at least 1. Default `1e5`.
 #' @return A list: `bound`, a named vector `lambda2`, `lower`
 #'   (`lambda2 / 2`), `upper` (`sqrt(2 lambda2)`) and `sweep`; `set`, the
 #'   labels of the sweep set; `iter`; `conv`.

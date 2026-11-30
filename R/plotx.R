@@ -49,8 +49,9 @@
 #'   positive.
 #' @param area `NULL` or a label per area.
 #' @param lvls The levels of the control limits: probabilities strictly
-#'   between 0 and 1.
-#' @param target The ratio expected under no excess: one positive number.
+#'   between 0 and 1. Default `c(0.95, 0.998)`.
+#' @param target The ratio expected under no excess: one positive number,
+#'   1 by default.
 #' @inheritParams itsreg
 #' @param main `NULL` (a default title) or one string.
 #' @param col `NULL` (the palette) or colours.
@@ -179,9 +180,9 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #' @param grp `NULL` (one group) or a group per value of `x`.
 #' @param bw The kernel bandwidth: one positive number or a rule known to
 #'   [stats::density()] (`"nrd0"`, `"nrd"`, `"ucv"`, `"bcv"`, `"sj"`,
-#'   `"sj-ste"`, `"sj-dpi"`).
+#'   `"sj-ste"`, `"sj-dpi"`). Default `"nrd0"`.
 #' @param bins The number of hexagons across: one whole number from 2 to
-#'   500.
+#'   500, 30 by default.
 #' @inheritParams plotlrnz
 #' @return Invisibly, a data frame of what was drawn: `grp`, `x` and `y`
 #'   (the density, or the share at or below), for `plotvln()` with the
@@ -419,8 +420,9 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #'   (in order of first appearance).
 #' @param grp `NULL` (one series) or the series of each value; required by
 #'   `plotbump()`.
-#' @param bands The number of bands: one whole number from 1 to 6.
-#' @param desc `TRUE` to rank the largest value first.
+#' @param bands The number of bands: one whole number from 1 to 6, 3 by
+#'   default.
+#' @param desc `TRUE` (the default) to rank the largest value first.
 #' @inheritParams plotlrnz
 #' @return Invisibly, a data frame of what was drawn: for `plotcal()` the
 #'   `date`, `year`, `week`, `wday` (1 for Monday) and `y`; for the others
@@ -668,11 +670,12 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @param first The period the unit of each row is first treated, `NA` for
 #'   a unit never treated (those are not drawn).
 #' @param win The periods before and after adoption to show: two whole
-#'   numbers, the first -1 or below and the second 0 or above.
+#'   numbers, the first -1 or below and the second 0 or above. Default
+#'   `c(-12, 12)`.
 #' @param ma The periods in the moving average: a whole number from 1 (no
-#'   smoothing) to 100.
-#' @param norm `TRUE` to divide each cohort by its value in the period
-#'   before adoption.
+#'   smoothing) to 100, 3 by default.
+#' @param norm `TRUE` (the default) to divide each cohort by its value in
+#'   the period before adoption.
 #' @inheritParams plotlrnz
 #' @inheritParams qntreg
 #' @return Invisibly, a data frame of the points drawn: `cohort`, `evtm`

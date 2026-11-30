@@ -61,14 +61,15 @@
 #' thermometers) are not reproduced.
 #'
 #' @param V A numeric matrix, respondents by stimuli, `NA` for missing.
-#' @param diss `"rms"`, `"abs"` or `"cor"`.
-#' @param method `"cmds"` ([cmdsf()]), `"smacof"` ([smacf()]) or `"nmds"`
-#'   ([nmdsf()]).
+#' @param diss `"rms"` (the default), `"abs"` or `"cor"`.
+#' @param method `"cmds"` ([cmdsf()], the default), `"smacof"` ([smacf()])
+#'   or `"nmds"` ([nmdsf()]).
 #' @inheritParams vecunf
-#' @param nboot The bootstrap replicates (2 at least).
-#' @param level The confidence level of the regions.
-#' @param seed The seed of the resampling, as [set.seed()] takes it.
-#' @param maxit,tol Passed to [smacf()] or [nmdsf()].
+#' @param nboot The bootstrap replicates (2 at least). Default 200.
+#' @param level The confidence level of the regions. Default 0.95.
+#' @param seed The seed of the resampling, as [set.seed()] takes it. Default 42.
+#' @param maxit,tol Passed to [smacf()] or [nmdsf()]: 300 and `1e-6` by
+#'   default.
 #' @return A list of class `mdsbt`: `est` (\eqn{X}), `reps` (the aligned
 #'   replicates, `nboot` by stimuli by dimensions), `mean`, `se`, `cov`
 #'   (dimensions by dimensions by stimuli), `crit`, `inside`, `D` (the
@@ -138,10 +139,11 @@ mdsbt <- function(V, diss = "rms", method = "cmds", ndim = 2, nboot = 200,
 #' @param X A list of \eqn{K \ge 2}{K >= 2} numeric matrices of one size
 #'   (points by dimensions, the rows the same points), or an \eqn{n \times m
 #'   \times K}{n by m by K} array.
-#' @param maxit The most sweeps, for `gproc()`.
+#' @param maxit The most sweeps, for `gproc()`. Default 100.
 #' @param tol The convergence tolerance on the relative fall of the loss.
-#' @param scale `TRUE` to fit the dilations, `FALSE` for rigid motions
-#'   only.
+#'   Default `1e-10`.
+#' @param scale `TRUE` (the default) to fit the dilations, `FALSE` for
+#'   rigid motions only.
 #' @return A list of class `gproc`: `fitted` (\eqn{n \times m \times K}{n by
 #'   m by K}), `centroid` (\eqn{Z}), `scale` (\eqn{s_k}), `rotation` (\eqn{m
 #'   \times m \times K}{m by m by K}), `gpa` (eq. 21.1), `rss` (\eqn{\sum_k

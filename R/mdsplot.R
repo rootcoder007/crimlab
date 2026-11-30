@@ -16,10 +16,9 @@
 #' * `"shepard"`: the Shepard diagram (Borg and Groenen 2005, section
 #'   3.3): each pair \eqn{i < j} at (\eqn{\delta_{ij}}{delta_ij},
 #'   \eqn{d_{ij}}{d_ij}), with the d-hats as the line: \eqn{\hat d =
-#'   \delta}{dhat
-#'   = delta} for metric fits, the monotone (pool-adjacent-violators)
-#'   regression of \eqn{d} on \eqn{\delta}{delta} as a step line for
-#'   `nmdsf`.
+#'   \delta}{dhat = delta} for metric fits, the monotone
+#'   (pool-adjacent-violators) regression of \eqn{d} on
+#'   \eqn{\delta}{delta} as a step line for `nmdsf`.
 #' * `"scree"`: stress against the dimensionality \eqn{1, \dots,}{1, ...,}
 #'   `kmax` (section 3.5), each refitted with the defaults of the same
 #'   function; for `cmdsf` and `nmdsf` their own `stress`, for `smacf` the
@@ -76,18 +75,21 @@
 #' (`"slide"`).
 #'
 #' @param x A result of the function the method is for.
-#' @param which For MDS fits `"config"`, `"shepard"`, `"scree"` or `"spp"`;
-#'   for `indscl` `"weights"` or `"config"`.
+#' @param which For MDS fits `"config"` (the default), `"shepard"`,
+#'   `"scree"` or `"spp"`, and for `smacf` also `"smooth"`, `"contour"`,
+#'   `"surface"` or `"starts"`; for `indscl` `"weights"` (the default) or
+#'   `"config"`.
 #' @param D The dissimilarities the fit was made from (see Details).
-#' @param dims The two dimensions drawn.
-#' @param kmax The largest dimensionality of the scree.
+#' @param dims The two dimensions drawn: `1:2` by default.
+#' @param kmax The largest dimensionality of the scree: 5 by default.
 #' @param k,eps,ngrid For `smacf` `"surface"` and `"contour"`: the point
-#'   moved, the
-#'   smoothing values (one panel each) and the grid points per axis;
+#'   moved (1 by default), the smoothing values (one panel each;
+#'   `c(0, 1)` by default) and the grid points per axis (41 by default);
 #'   `eps` also sets the curves of `"smooth"`.
 #' @param target For `procrs`: the target configuration.
 #' @param reps For `mdsbt`: `TRUE` to draw the aligned replicates.
-#' @param map For `corran`: `"rowprin"`, `"colprin"` or `"symmetric"`.
+#' @param map For `corran`: `"rowprin"` (the default), `"colprin"` or
+#'   `"symmetric"`.
 #' @param labels `NULL` (row names, or numbers) or one label per point.
 #' @param ... Passed to the base-graphics frame.
 #' @param main The title, `NULL` for the default.

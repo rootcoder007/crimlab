@@ -58,8 +58,9 @@
 #' @param v Numbers, one per area.
 #' @param brk The number of classes (a whole number from 1 to 9), or the
 #'   breaks themselves (increasing numbers covering the finite values of
-#'   `v`).
-#' @param mthd How a number of classes is cut: `"quantile"` or `"equal"`.
+#'   `v`). Default 5.
+#' @param mthd How a number of classes is cut: `"quantile"` (the default)
+#'   or `"equal"`.
 #' @param ... Passed to [graphics::plot.window()].
 #' @inheritParams plotlrnz
 #' @param col `NULL` (the palette) or colours, recycled over the classes.

@@ -51,8 +51,9 @@
 #' @param D A square matrix of dissimilarities (zero diagonal).
 #' @param w `NULL` for equal weights, or a matrix of weights like `D`.
 #' @param nstart The number of random start orders (0 for the
-#'   classical-scaling start only).
+#'   classical-scaling start only). Default 10.
 #' @param seed The seed of the random orders, as [set.seed()] takes it.
+#'   Default 42.
 #' @param exact `TRUE` to try every order (at most 10 objects).
 #' @return A list of class `udscl`: `coords` (one per object), `stress`
 #'   (\eqn{\sigma_r}{sigma_r}), `nstress` (\eqn{\sigma_r / \sum w
@@ -129,8 +130,8 @@ udscl <- function(D, w = NULL, nstart = 10, seed = 42, exact = FALSE) {
 #'
 #' @param P A square matrix of asymmetric proximities, `NA` allowed on the
 #'   diagonal.
-#' @param model `"gower"` or `"slide"`.
-#' @param ndim The dimensions of the slide-vector model.
+#' @param model `"gower"` (the default) or `"slide"`.
+#' @param ndim The dimensions of the slide-vector model. Default 2.
 #' @inheritParams smacf
 #' @return A list of class `asymds`. `"gower"`: `M`, `N`, `sstot`,
 #'   `sssym`, `ssskew`, `sv` (one \eqn{\phi_k}{phi_k} per bimension),
@@ -244,14 +245,14 @@ asymds <- function(P, model = "gower", ndim = 2, maxit = 300, tol = 1e-6) {
 #' \eqn{0.997}, and the iteration reaches the true \eqn{c = 1}.
 #'
 #' @param D A symmetric matrix of dissimilarities, for `addcst()`.
-#' @param type `"cailliez"` (the smallest Euclidean constant) or `"ma"`
-#'   (Messick-Abelson).
+#' @param type `"cailliez"` (the smallest Euclidean constant, the default)
+#'   or `"ma"` (Messick-Abelson).
 #' @param ndim With `type = "ma"`, the dimensionality \eqn{r}, from 1 to
-#'   \eqn{n - 2}.
+#'   \eqn{n - 2}. Default 2.
 #' @param c0 With `type = "ma"`, the start \eqn{c^{[0]}}{c[0]}; `NULL`
 #'   for the triangle-inequality constant.
 #' @param maxit,tol With `type = "ma"`, the step limit and relative
-#'   tolerance of the iteration.
+#'   tolerance of the iteration: 100 and `1e-10` by default.
 #' @return A list of class `addcst`: `c`, `D` (the dissimilarities plus
 #'   \eqn{c} off the diagonal), `ev` (the eigenvalues of
 #'   \eqn{B^*(c)}{B*(c)}, decreasing), `ev0` (those of \eqn{B^*(0)}{B*(0)})
