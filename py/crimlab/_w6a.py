@@ -170,3 +170,21 @@ def crstn(y: Any, a: float = 0.1, b: Any = None, type: str = "croston", h: int =
     every period, forecast :math:`dz` (Teunter-Syntetos-Babai 2011).
     """
     return jcall("crstn", y=y, a=a, b=b, type=type, h=h)
+
+
+def pelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
+    r"""Multiple changes in mean by PELT.
+
+    The arguments and the result are those of R's ``pelt()``: ``pen`` the
+    penalty per change (default :math:`2\log n`), ``s2`` the noise
+    variance (default :math:`(\mathrm{MAD}(\Delta y)/\sqrt2)^2`),
+    ``minseg`` the shortest segment. The result has ``cpts``, ``seg``,
+    ``cost``, ``pen``, ``s2``.
+
+    Notes
+    -----
+    Minimises :math:`\sum_i\sum_{t\in i}(y_t-\bar y_i)^2/\sigma^2+m\beta`
+    exactly by optimal partitioning with the PELT pruning (Killick,
+    Fearnhead and Eckley 2012).
+    """
+    return jcall("pelt", y=y, pen=pen, s2=s2, minseg=minseg)
