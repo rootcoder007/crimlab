@@ -1403,7 +1403,8 @@ bool patidx(Ctx &c, Val &out) {
     if (th > 0) return c.fail("`mu` and `theta` above 0 cannot be combined.");
     // repeat numbers of the labels, the rates and the step shares
     std::vector<double> rc, rf, rm;
-    for (auto pr : {std::make_pair(&a, &rc), std::make_pair(&b, &rf), std::make_pair(&m, &rm)}) {
+    const std::pair<decltype(&a), std::vector<double> *> prs[3] = {{&a, &rc}, {&b, &rf}, {&m, &rm}};
+    for (const auto &pr : prs) {
       for (const std::string &l : pr.first->lab) {
         char *e = nullptr;
         const double v = std::strtod(l.c_str(), &e);
