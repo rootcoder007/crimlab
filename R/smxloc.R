@@ -154,7 +154,7 @@ plot.smxloc <- function(x, which = c("hist", "minima", "config"),
 #' Wagenaar, W. A. and Padmos, P. (1971). Quantitative interpretation of
 #' stress in Kruskal's multidimensional scaling technique. British Journal
 #' of Mathematical and Statistical Psychology, 24(1), 101-110.
-#' \doi{10.1111/j.2044-8317.1971.tb00458.x}
+#' \doi{10.1111/j.2044-8317.1971.tb00452.x}
 #' @seealso [smxloc()]
 #' @examples
 #' s <- smxlsm(n = c(5, 6), ndim = 1:2, err = c(0, 50), nstart = 10)
