@@ -817,4 +817,301 @@ bool svyrat(Ctx &c, Val &out) {
   return true;
 }
 
+
+// ------------------------------------------------------------- ppssmp
+
+// .pppik()
+inline std::vector<double> pppik(const std::vector<double> &a, double n) {
+  const std::size_t N = a.size();
+  std::vector<char> ct(N, 0);
+  std::vector<double> pik(N, 0.0);
+  std::vector<std::size_t> r;
+  std::vector<double> p;
+  for (;;) {
+    r.clear();
+    std::vector<double> ar;
+    double nc = 0;
+    for (std::size_t i = 0; i < N; ++i) {
+      if (ct[i]) nc += 1;
+      if (!ct[i] && a[i] > 0) {
+        r.push_back(i);
+        ar.push_back(a[i]);
+      }
+    }
+    const double sa = lsum(ar);
+    p.assign(r.size(), 0.0);
+    bool any = false;
+    for (std::size_t k = 0; k < r.size(); ++k) {
+      p[k] = (n - nc) * ar[k] / sa;
+      any = any || p[k] >= 1;
+    }
+    if (!any) break;
+    for (std::size_t k = 0; k < r.size(); ++k) {
+      if (p[k] >= 1) ct[r[k]] = 1;
+    }
+  }
+  for (std::size_t i = 0; i < N; ++i) {
+    if (ct[i]) pik[i] = 1;
+  }
+  for (std::size_t k = 0; k < r.size(); ++k) pik[r[k]] = p[k];
+  return pik;
+}
+
+inline double snap(double p) {
+  if (p < 1e-9) return 0;
+  if (p > 1 - 1e-9) return 1;
+  return p;
+}
+
+inline void duel(double &a, double &b, double u) {
+  const double s = a + b;
+  if (s < 1) {
+    if (u < a / s) {
+      a = s;
+      b = 0;
+    } else {
+      a = 0;
+      b = s;
+    }
+  } else if (u < (1 - b) / (2 - s)) {
+    a = 1;
+    b = s - 1;
+  } else {
+    a = s - 1;
+    b = 1;
+  }
+  a = snap(a);
+  b = snap(b);
+}
+
+inline bool frac(double p) { return p > 0 && p < 1; }
+
+inline std::vector<char> ppend(std::vector<double> p, const std::vector<double> &u, std::size_t k) {
+  std::vector<char> s(p.size());
+  for (std::size_t i = 0; i < p.size(); ++i) {
+    if (frac(p[i])) p[i] = u[k++] < p[i] ? 1 : 0;
+    s[i] = p[i] == 1;
+  }
+  return s;
+}
+
+// .ppnull(): b is q x m, column-major.
+inline std::vector<double> ppnull(std::vector<double> b, std::size_t q, std::size_t m) {
+  std::vector<double> v(m, 0.0);
+  if (q == 0) {
+    v[0] = 1;
+    return v;
+  }
+  double mx = 0;
+  for (double e : b) mx = std::fmax(mx, std::fabs(e));
+  const double tol = 1e-12 * std::fmax(1.0, mx);
+  auto B = [&b, q](std::size_t i, std::size_t j) -> double & { return b[i + q * j]; };
+  std::vector<std::size_t> piv;
+  std::size_t r = 0;
+  for (std::size_t j = 0; j < m; ++j) {
+    if (r >= q) break;
+    std::size_t i = r;
+    for (std::size_t l = r + 1; l < q; ++l) {
+      if (std::fabs(B(l, j)) > std::fabs(B(i, j))) i = l;
+    }
+    if (std::fabs(B(i, j)) <= tol) continue;
+    if (i != r)
+      for (std::size_t c2 = 0; c2 < m; ++c2) std::swap(B(i, c2), B(r, c2));
+    const double d = B(r, j);
+    for (std::size_t c2 = 0; c2 < m; ++c2) B(r, c2) = B(r, c2) / d;
+    for (std::size_t l = 0; l < q; ++l) {
+      if (l != r && B(l, j) != 0) {
+        const double f = B(l, j);
+        for (std::size_t c2 = 0; c2 < m; ++c2) B(l, c2) = B(l, c2) - f * B(r, c2);
+      }
+    }
+    piv.push_back(j);
+    ++r;
+  }
+  std::size_t fr = 0;
+  for (std::size_t j = 0; j < m; ++j) {
+    if (std::find(piv.begin(), piv.end(), j) == piv.end()) {
+      fr = j;
+      break;
+    }
+  }
+  v[fr] = 1;
+  for (std::size_t t = 0; t < piv.size(); ++t) v[piv[t]] = -B(t, fr);
+  return v;
+}
+
+bool ppssmp(Ctx &c, Val &out) {
+  int method = 0;
+  CK(choice(c, "method", {"sys", "pivot", "lpm", "cube"}, method));
+  Nv sz, q;
+  CK(cknum(c, c["size"], "size", sz, false, 0));
+  CK(cknum(c, c["n"], "n", q, true, 1, HUGE_VAL, false, true));
+  const double n = q[0];
+  const std::size_t N = sz.n();
+  double npos = 0;
+  for (double a : sz.v) npos += a > 0 ? 1 : 0;
+  if (npos < n) return ckstop(c, "`size` must have at least %s positive values, `n`", rfmt(n).c_str());
+  static const char *const mn[] = {"sys", "pivot", "lpm", "cube"};
+  const bool sp = method >= 2;
+  if (sp && !c.has("x")) return ckstop(c, "`x` is needed for method \"%s\"", mn[method]);
+  if (!sp && c.has("x")) return ckstop(c, "`x` is only for \"lpm\" and \"cube\"");
+  Mat x;
+  if (sp) {
+    bool ok = true;
+    const Val &o = c["x"];
+    if (o.t == Val::OBJ) {
+      for (const Val &e : o.a) ok = ok && isnum(e);
+    } else {
+      ok = isnum(o) || (o.t == Val::ARR && !o.a.empty() && o.a[0].t == Val::ARR);
+    }
+    Ctx c2 = c;
+    if (ok) ok = mat(c2, "x", x);
+    if (ok) {
+      for (double e : x.v) ok = ok && std::isfinite(e);
+      ok = ok && x.nr == N && x.nc > 0;
+    }
+    if (!ok) return ckstop(c, "`x` must be a finite numeric matrix with one row per unit, %d", sat<int>(N));
+  }
+  unsigned int sd = 0;
+  CK(seed(c, sd));
+  const std::vector<double> pik = pppik(sz.v, n);
+  const std::vector<double> u = unif(sd, 2 * N + 1);
+  std::vector<char> s(N, 0);
+  std::vector<double> p(pik);
+  std::size_t k = 0;
+  if (method == 0) {
+    long double cs = 0;
+    double prev = std::ceil(0 - u[0]);
+    for (std::size_t i = 0; i < N; ++i) {
+      cs += pik[i];
+      const double cur = std::ceil(static_cast<double>(cs) - u[0]);
+      s[i] = cur - prev == 1;
+      prev = cur;
+    }
+  } else if (method == 1) {
+    std::size_t a = N;
+    for (std::size_t b = 0; b < N; ++b) {
+      if (!frac(p[b])) continue;
+      if (a == N) {
+        a = b;
+        continue;
+      }
+      duel(p[a], p[b], u[k++]);
+      a = frac(p[a]) ? a : frac(p[b]) ? b : N;
+    }
+    s = ppend(p, u, k);
+  } else if (method == 2) {
+    for (;;) {
+      std::vector<std::size_t> d;
+      for (std::size_t i = 0; i < N; ++i) {
+        if (frac(p[i])) d.push_back(i);
+      }
+      const std::size_t m = d.size();
+      if (m < 2) break;
+      const std::size_t a = d[static_cast<std::size_t>(std::floor(u[k++] * static_cast<double>(m)))];
+      std::size_t b = N;
+      double best = HUGE_VAL;
+      for (std::size_t o : d) {
+        if (o == a) continue;
+        long double dd = 0;
+        for (std::size_t j = 0; j < x.nc; ++j) {
+          const double e = x(o, j) - x(a, j);
+          dd += e * e;
+        }
+        if (static_cast<double>(dd) < best) {
+          best = static_cast<double>(dd);
+          b = o;
+        }
+      }
+      duel(p[a], p[b], u[k++]);
+    }
+    s = ppend(p, u, k);
+  } else {
+    const std::size_t nc = x.nc + 1;
+    std::vector<double> z(N * nc, 0.0);
+    for (std::size_t i = 0; i < N; ++i) {
+      if (pik[i] == 0) continue;
+      z[i] = 1;
+      for (std::size_t j = 0; j < x.nc; ++j) z[i + N * (j + 1)] = x(i, j) / pik[i];
+    }
+    for (;;) {
+      std::vector<std::size_t> d;
+      for (std::size_t i = 0; i < N; ++i) {
+        if (frac(p[i])) d.push_back(i);
+      }
+      if (d.empty()) break;
+      const std::size_t qq = std::min(nc, d.size() - 1), m = qq + 1;
+      std::vector<double> b(qq * m);
+      for (std::size_t l = 0; l < qq; ++l)
+        for (std::size_t t = 0; t < m; ++t) b[l + qq * t] = z[d[t] + N * l];
+      const std::vector<double> v = ppnull(b, qq, m);
+      double l1 = HUGE_VAL, l2 = HUGE_VAL;
+      for (std::size_t t = 0; t < m; ++t) {
+        const double ps = p[d[t]];
+        if (v[t] > 0) {
+          l1 = std::fmin(l1, (1 - ps) / v[t]);
+          l2 = std::fmin(l2, ps / v[t]);
+        } else if (v[t] < 0) {
+          l1 = std::fmin(l1, ps / -v[t]);
+          l2 = std::fmin(l2, (1 - ps) / -v[t]);
+        }
+      }
+      const bool up = u[k++] < l2 / (l1 + l2);
+      for (std::size_t t = 0; t < m; ++t) {
+        const double ps = p[d[t]];
+        p[d[t]] = snap(up ? ps + l1 * v[t] : ps - l2 * v[t]);
+      }
+    }
+    for (std::size_t i = 0; i < N; ++i) s[i] = p[i] == 1;
+  }
+  std::vector<double> row, rp, rw, all(N);
+  for (std::size_t i = 0; i < N; ++i) {
+    all[i] = static_cast<double>(i + 1);
+    if (s[i]) {
+      row.push_back(static_cast<double>(i + 1));
+      rp.push_back(pik[i]);
+      rw.push_back(1 / pik[i]);
+    }
+  }
+  Frame fp, fd;
+  fp.num("row", all);
+  fp.num("size", sz.v);
+  fp.num("pik", pik);
+  fd.num("row", row);
+  fd.num("pik", rp);
+  fd.num("w", rw);
+  Val bal, xo;
+  if (sp) {
+    std::vector<std::string> var{"pik"};
+    for (const std::string &e : x.nm) var.push_back(e);
+    std::vector<double> tot, ht, rel;
+    for (std::size_t j = 0; j <= x.nc; ++j) {
+      std::vector<double> a(N), h;
+      for (std::size_t i = 0; i < N; ++i) {
+        a[i] = j == 0 ? pik[i] : x(i, j - 1);
+        if (s[i]) h.push_back(a[i] / pik[i]);
+      }
+      tot.push_back(lsum(a));
+      ht.push_back(lsum(h));
+      rel.push_back(ht.back() / tot.back() - 1);
+    }
+    Frame fb2;
+    fb2.str("var", var);
+    fb2.num("tot", tot);
+    fb2.num("ht", ht);
+    fb2.num("rel", rel);
+    bal = fb2.o;
+    xo = vmat(x.v, sat<int>(x.nr), sat<int>(x.nc));
+  }
+  out = vobj();
+  put(out, "pik", fp.o);
+  put(out, "draw", fd.o);
+  put(out, "bal", bal);
+  put(out, "x", xo);
+  put(out, "n", vnum(n));
+  put(out, "method", vstr(mn[method]));
+  put(out, "seed", vnum(sd));
+  return true;
+}
+
 }  // namespace w6

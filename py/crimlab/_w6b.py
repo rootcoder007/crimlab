@@ -105,3 +105,35 @@ def svyrat(y: Any, x: Any, tx: Any = None, w: Any = None, strata: Any = None, ps
     """
     return jcall("svyrat", y=y, x=x, tx=tx, w=w, strata=strata, psu=psu, fpc=fpc, type=type, N=N, x1=x1,
                  level=level, lonely=lonely, narm=narm)
+
+
+def ppssmp(size: Any, n: Any, method: str = "sys", x: Any = None, seed: Any = None) -> Any:
+    r"""Probability-proportional-to-size, balanced and spread samples.
+
+    The arguments and the result are those of R's ``ppssmp()``: ``size``
+    the measure of size per unit, ``n`` the sample size, ``method``
+    ``"sys"``, ``"pivot"``, ``"lpm"`` (coordinates ``x``) or ``"cube"``
+    (balancing variables ``x``), ``seed`` (needed outside R).
+
+    Notes
+    -----
+    :math:`\pi_k = na_k/\sum a`, certainties capped at 1 and the rest
+    recomputed. Uniforms: ``cunif(2N + 1, seed)`` in order. Systematic:
+    unit :math:`k` when :math:`\lceil C_k-u_1\rceil-\lceil C_{k-1}-u_1\rceil
+    = 1`. Pivotal duel of :math:`a, b`, :math:`s=\pi_a+\pi_b`: :math:`s<1`:
+    :math:`(s,0)` if :math:`u<\pi_a/s` else :math:`(0,s)`; else :math:`(1,
+    s-1)` if :math:`u<(1-\pi_b)/(2-s)` else :math:`(s-1,1)`; ordered
+    (frame order) or local (a random undecided unit and its nearest
+    undecided neighbour in ``x``). Cube (Deville and Tillé 2004): moves in
+    the null space of :math:`z_k=(1, x_k/\pi_k)` on :math:`q+1` undecided
+    units, :math:`+\lambda_1v` with probability
+    :math:`\lambda_2/(\lambda_1+\lambda_2)`; landing drops the last
+    constraints. Brus (2022), *Spatial Sampling with R*, ch. 8-9.
+
+    Examples
+    --------
+    >>> s = ppssmp([4, 7, 1, 9, 3, 6, 2, 8], 3, seed=1)
+    >>> len(s["draw"]["row"])
+    3
+    """
+    return jcall("ppssmp", size=size, n=n, method=method, x=x, seed=seed)
