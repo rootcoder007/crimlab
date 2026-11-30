@@ -137,3 +137,37 @@ def ppssmp(size: Any, n: Any, method: str = "sys", x: Any = None, seed: Any = No
     3
     """
     return jcall("ppssmp", size=size, n=n, method=method, x=x, seed=seed)
+
+
+def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: bool = False, reps: int = 199,
+          seed: Any = None, level: float = 0.95) -> Any:
+    r"""Parametric g-formula and g-estimation for a point treatment.
+
+    The arguments and the result are those of R's ``gform()``: outcome
+    ``y``, 0/1 treatment ``d``, covariates ``x``; ``est`` ``"gform"`` or
+    ``"gest"``; ``fam`` ``"gauss"`` or ``"binom"``; ``int`` products of the
+    treatment with ``x``; ``reps`` bootstrap samples from ``seed``.
+
+    Notes
+    -----
+    G-formula: :math:`\hat\mu_a = n^{-1}\sum_i g^{-1}(\hat\beta^\top h(a,
+    L_i))`, :math:`h = (1, A, L[, AL])`, least squares or logistic
+    (Newton-Raphson). G-estimation of :math:`E[Y^a-Y^0|A=a,L] = a\psi^\top
+    q(L)`: :math:`\hat\psi = (\sum A(A-\hat\pi)qq^\top)^{-1}\sum
+    Y(A-\hat\pi)q` with the logistic propensity :math:`\hat\pi`
+    (Hernan and Robins 2020, Technical Point 14.2). Standard errors: the
+    standard deviation over bootstrap samples (indices
+    :math:`\lfloor un\rfloor+1` from ``cunif``); normal intervals.
+    Assumes exchangeability given :math:`L`, positivity, consistency and a
+    correct model.
+
+    Examples
+    --------
+    >>> l = [0] * 8 + [1] * 12
+    >>> a = [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0] + [1] * 9
+    >>> y = [0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0]
+    >>> r = gform(y, a, l, fam="binom", int=True, reps=0, seed=1)
+    >>> [round(v, 6) for v in r["res"]["est"]]
+    [0.5, 0.5, 0.0, 1.0]
+    """
+    return jcall("gform", y=y, d=d, x=x, est=est, fam=fam, int=int, reps=reps, seed=seed, level=level)

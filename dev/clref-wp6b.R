@@ -69,3 +69,20 @@ bad("ppssmp", size = c(1, 2, 3, 4, 5), n = 1.5, seed = 1)
 bad("ppssmp", size = c(1, 2, 3, 4, 5), n = 2, method = "lpm", seed = 1)
 bad("ppssmp", size = c(1, 2, 3, 4, 5), n = 2, x = c(1, 2, 3, 4, 5), seed = 1)
 bad("ppssmp", size = c(1, 2, 3, 4, 5), n = 2, method = "cube", x = c(1, 2, 3, 4), seed = 1)
+
+# gform()
+hl <- rep(c(0, 1), c(8, 12))
+ha <- c(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, rep(1, 9))
+hy <- c(0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0)
+ok("gform", y = hy, d = ha, x = hl, fam = "binom", int = TRUE, reps = 20, seed = 1)
+ok("gform", y = hy, d = ha, x = hl, est = "gest", reps = 20, seed = 1)
+ok("gform", y = c(3.1, 2.2, 5.4, 4.1, 6.3, 2.9, 7.7, 5.2, 4.8, 6.1), d = c(0, 0, 1, 0, 1, 0, 1, 1, 0, 1),
+   x = data.frame(a = c(1, 0, 2, 1, 3, 0, 4, 2, 2, 3), b = c(0, 1, 1, 0, 0, 1, 1, 0, 1, 0)), int = TRUE, reps = 10,
+   seed = 4)
+ok("gform", y = c(3.1, 2.2, 5.4, 4.1, 6.3, 2.9, 7.7, 5.2, 4.8, 6.1), d = c(0, 0, 1, 0, 1, 0, 1, 1, 0, 1),
+   x = data.frame(a = c(1, 0, 2, 1, 3, 0, 4, 2, 2, 3)), est = "gest", int = TRUE, reps = 0, seed = 4)
+bad("gform", y = hy + 1, d = ha, x = hl, fam = "binom", reps = 0, seed = 1)
+bad("gform", y = hy, d = rep(1, 20), x = hl, reps = 0, seed = 1)
+bad("gform", y = hy, d = ha, x = hl[-1], reps = 0, seed = 1)
+bad("gform", y = hy, d = ha, x = data.frame(a = hl, b = hl), reps = 0, seed = 1)
+bad("gform", y = hy, d = ha, x = hl, reps = 1.5, seed = 1)

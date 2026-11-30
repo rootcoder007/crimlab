@@ -1114,4 +1114,347 @@ bool ppssmp(Ctx &c, Val &out) {
   return true;
 }
 
+
+// -------------------------------------------------------------- gform
+
+// A dense column-major matrix for the small fits.
+struct Dm {
+  std::size_t r = 0, c = 0;
+  std::vector<double> v;
+  Dm() = default;
+  Dm(std::size_t nr, std::size_t nc) : r(nr), c(nc), v(nr * nc, 0.0) {}
+  double &operator()(std::size_t i, std::size_t j) { return v[i + r * j]; }
+  double operator()(std::size_t i, std::size_t j) const { return v[i + r * j]; }
+};
+
+// crossprod(m * w, m) and crossprod(m, w * z) (w empty: 1).
+inline Dm xtwx(const Dm &m, const std::vector<double> &w) {
+  Dm a(m.c, m.c);
+  for (std::size_t i = 0; i < m.c; ++i)
+    for (std::size_t j = 0; j < m.c; ++j) {
+      long double s = 0;
+      for (std::size_t k = 0; k < m.r; ++k) s += m(k, i) * (w.empty() ? 1.0 : w[k]) * m(k, j);
+      a(i, j) = static_cast<double>(s);
+    }
+  return a;
+}
+inline std::vector<double> xtz(const Dm &m, const std::vector<double> &z) {
+  std::vector<double> b(m.c);
+  for (std::size_t i = 0; i < m.c; ++i) {
+    long double s = 0;
+    for (std::size_t k = 0; k < m.r; ++k) s += m(k, i) * z[k];
+    b[i] = static_cast<double>(s);
+  }
+  return b;
+}
+inline std::vector<double> mv(const Dm &m, const std::vector<double> &b) {
+  std::vector<double> e(m.r);
+  for (std::size_t k = 0; k < m.r; ++k) {
+    long double s = 0;
+    for (std::size_t j = 0; j < m.c; ++j) s += m(k, j) * b[j];
+    e[k] = static_cast<double>(s);
+  }
+  return e;
+}
+
+// .gfsol(): a b = r by the Cholesky factor; c null: refused silently.
+inline bool gfsol(Ctx *c, const Dm &a, const std::vector<double> &r, const std::vector<std::string> &nm,
+                  std::vector<double> &b) {
+  const std::size_t k = a.r;
+  Dm l(k, k);
+  double mx = 0;
+  for (std::size_t j = 0; j < k; ++j) mx = std::fmax(mx, std::fabs(a(j, j)));
+  const double tol = 1e-10 * mx;
+  for (std::size_t j = 0; j < k; ++j) {
+    long double s0 = 0;
+    for (std::size_t t = 0; t < j; ++t) s0 += l(j, t) * l(j, t);
+    const double s = a(j, j) - static_cast<double>(s0);
+    if (s <= tol) {
+      if (c != nullptr) ckstop(*c, "the column `%s` is collinear with those before it", nm[j].c_str());
+      return false;
+    }
+    l(j, j) = std::sqrt(s);
+    for (std::size_t i = j + 1; i < k; ++i) {
+      long double t2 = 0;
+      for (std::size_t t = 0; t < j; ++t) t2 += l(i, t) * l(j, t);
+      l(i, j) = (a(i, j) - static_cast<double>(t2)) / l(j, j);
+    }
+  }
+  std::vector<double> z(k);
+  for (std::size_t i = 0; i < k; ++i) {
+    double s = r[i];
+    for (std::size_t t = 0; t < i; ++t) s -= l(i, t) * z[t];
+    z[i] = s / l(i, i);
+  }
+  b.assign(k, 0.0);
+  for (std::size_t i = k; i-- > 0;) {
+    double s = z[i];
+    for (std::size_t t = i + 1; t < k; ++t) s -= l(t, i) * b[t];
+    b[i] = s / l(i, i);
+  }
+  return true;
+}
+
+// .gflg(): logistic regression by Newton-Raphson from 0.
+inline bool gflg(Ctx *c, const Dm &m, const std::vector<double> &y, const std::vector<std::string> &nm,
+                 std::vector<double> &b) {
+  b.assign(m.c, 0.0);
+  double dev = HUGE_VAL;
+  const std::size_t n = m.r;
+  for (int it = 0; it < 50; ++it) {
+    std::vector<double> e = mv(m, b), w(n), z(n);
+    for (std::size_t i = 0; i < n; ++i) {
+      const double p = 1 / (1 + std::exp(-e[i]));
+      w[i] = p * (1 - p);
+      z[i] = e[i] + (y[i] - p) / w[i];
+    }
+    std::vector<double> wz(n);
+    for (std::size_t i = 0; i < n; ++i) wz[i] = w[i] * z[i];
+    if (!gfsol(c, xtwx(m, w), xtz(m, wz), nm, b)) return false;
+    e = mv(m, b);
+    std::vector<double> dv(n);
+    double mx = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      dv[i] = y[i] == 1 ? std::log1p(std::exp(-e[i])) : std::log1p(std::exp(e[i]));
+      mx = std::fmax(mx, std::fabs(e[i]));
+    }
+    const double nd = 2 * lsum(dv);
+    if (!std::isfinite(nd)) break;
+    if (std::fabs(nd - dev) < 1e-10 * (std::fabs(nd) + 0.1)) {
+      if (mx > 30) break;
+      return true;
+    }
+    dev = nd;
+  }
+  if (c != nullptr) {
+    ckstop(*c, "the logistic model did not converge: perfect separation of the outcome by the columns");
+  }
+  return false;
+}
+
+struct Gf {
+  std::vector<double> est, coef;
+  std::vector<std::string> enm, cnm;
+};
+
+// .gfone(): rows k of the data.
+inline bool gfone(Ctx *c, const std::vector<std::size_t> &k, const std::vector<double> &y0,
+                  const std::vector<double> &d0, const Mat &x0, int est, int fam, bool in, Gf &f) {
+  const std::size_t n = k.size(), p = x0.nc;
+  std::vector<double> y(n), d(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    y[i] = y0[k[i]];
+    d[i] = d0[k[i]];
+  }
+  const std::vector<std::string> &nm = x0.nm;
+  if (est == 0) {
+    const std::size_t nc = 2 + p + (in ? p : 0);
+    auto h = [&](double a, const std::vector<double> *dd) {
+      Dm m(n, nc);
+      for (std::size_t i = 0; i < n; ++i) {
+        const double ai = dd ? (*dd)[i] : a;
+        m(i, 0) = 1;
+        m(i, 1) = ai;
+        for (std::size_t j = 0; j < p; ++j) {
+          m(i, 2 + j) = x0(k[i], j);
+          if (in) m(i, 2 + p + j) = ai * x0(k[i], j);
+        }
+      }
+      return m;
+    };
+    std::vector<std::string> cn{"(int)", "d"};
+    for (const std::string &s2 : nm) cn.push_back(s2);
+    if (in)
+      for (const std::string &s2 : nm) cn.push_back("d:" + s2);
+    const Dm m = h(0, &d);
+    std::vector<double> b;
+    if (fam == 0) {
+      if (!gfsol(c, xtwx(m, {}), xtz(m, y), cn, b)) return false;
+    } else if (!gflg(c, m, y, cn, b)) {
+      return false;
+    }
+    auto lk = [fam](double e) { return fam == 0 ? e : 1 / (1 + std::exp(-e)); };
+    std::vector<double> e1 = mv(h(1, nullptr), b), e0 = mv(h(0, nullptr), b);
+    for (double &e : e1) e = lk(e);
+    for (double &e : e0) e = lk(e);
+    const double m1 = lmean(e1), m0 = lmean(e0);
+    f.est = {m1, m0, m1 - m0};
+    f.enm = {"mu1", "mu0", "diff"};
+    if (fam == 1) {
+      f.est.push_back(m1 / m0);
+      f.enm.push_back("ratio");
+    }
+    f.coef = b;
+    f.cnm = cn;
+    return true;
+  }
+  Dm m(n, p + 1);
+  std::vector<std::string> cn{"(int)"};
+  for (const std::string &s2 : nm) cn.push_back(s2);
+  for (std::size_t i = 0; i < n; ++i) {
+    m(i, 0) = 1;
+    for (std::size_t j = 0; j < p; ++j) m(i, j + 1) = x0(k[i], j);
+  }
+  std::vector<double> g;
+  if (!gflg(c, m, d, cn, g)) return false;
+  const std::vector<double> eta = mv(m, g);
+  const std::size_t nq = in ? p + 1 : 1;
+  Dm q(n, nq);
+  for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t j = 0; j < nq; ++j) q(i, j) = m(i, j);
+  std::vector<double> dr(n), yr(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    const double r = d[i] - 1 / (1 + std::exp(-eta[i]));
+    dr[i] = d[i] * r;
+    yr[i] = y[i] * r;
+  }
+  std::vector<std::string> qn(cn.begin(), cn.begin() + static_cast<std::ptrdiff_t>(nq));
+  std::vector<double> ps;
+  if (!gfsol(c, xtwx(q, dr), xtz(q, yr), qn, ps)) return false;
+  f.est = ps;
+  f.enm = {"psi"};
+  if (in)
+    for (const std::string &s2 : nm) f.enm.push_back("psi:" + s2);
+  f.est.push_back(lmean(mv(q, ps)));
+  f.enm.push_back("ate");
+  f.coef = g;
+  f.cnm = cn;
+  return true;
+}
+
+// .gfdat()
+inline bool gfdat(Ctx &c, int fam, int est, std::vector<double> &y, std::vector<double> &d, Mat &x) {
+  const Val &oy = c["y"];
+  if (!isnum(oy) || oy.t == Val::OBJ || vlen(oy) == 0 || (oy.t == Val::ARR && !oy.a.empty() && oy.a[0].t == Val::ARR)) {
+    return ckstop(c, "`y` must be numbers");
+  }
+  y = dbl(oy);
+  const std::size_t n = y.size();
+  const Val &od = c["d"];
+  bool lg = true;
+  for (const Val &e : ax::asarr(od).a) lg = lg && (e.t == Val::BOOL || e.t == Val::NUL);
+  if (lg && vlen(od) > 0) {
+    d.clear();
+    for (const Val &e : ax::asarr(od).a) d.push_back(e.t == Val::NUL ? NAN : (e.b ? 1.0 : 0.0));
+  } else {
+    if (!isnum(od) || od.t == Val::OBJ) return ckstop(c, "`d` must be 0 and 1, one per `y`, %d", sat<int>(n));
+    d = dbl(od);
+  }
+  if (d.size() != n) return ckstop(c, "`d` must be 0 and 1, one per `y`, %d", sat<int>(n));
+  Mat m;
+  if (!matna(c, "x", "x", m, "`x` must be a numeric matrix with one row per unit")) {
+    // a plain vector is one column
+    const Val &ox = c["x"];
+    if (!isnum(ox) || ox.t == Val::OBJ || vlen(ox) == 0) {
+      c.err.clear();
+      return ckstop(c, "`x` must be a numeric matrix with one row per unit, %d", sat<int>(n));
+    }
+    c.err.clear();
+    m = Mat();
+    m.v = dbl(ox);
+    m.nr = m.v.size();
+    m.nc = 1;
+    m.nm = {"x1"};
+  }
+  if (m.nr != n || m.nc == 0) return ckstop(c, "`x` must be a numeric matrix with one row per unit, %d", sat<int>(n));
+  bool na = false;
+  for (double e : y) na = na || std::isnan(e);
+  for (double e : d) na = na || std::isnan(e);
+  for (double e : m.v) na = na || std::isnan(e);
+  if (na) return ckstop(c, "missing values in `y`, `d` or `x`: drop them first");
+  for (double e : y) {
+    if (!std::isfinite(e)) return ckstop(c, "`y` and `x` must be finite");
+  }
+  for (double e : m.v) {
+    if (!std::isfinite(e)) return ckstop(c, "`y` and `x` must be finite");
+  }
+  bool ok = true, a0 = true, a1 = true;
+  for (double e : d) {
+    ok = ok && (e == 0 || e == 1);
+    a0 = a0 && e == 0;
+    a1 = a1 && e == 1;
+  }
+  if (!ok || a0 || a1) return ckstop(c, "`d` must be 0 and 1, with both arms present");
+  if (est == 0 && fam == 1) {
+    for (double e : y) {
+      if (e != 0 && e != 1) return ckstop(c, "`y` must be 0 and 1 for `fam = \"binom\"`");
+    }
+  }
+  x = m;
+  return true;
+}
+
+bool gform(Ctx &c, Val &out) {
+  int est = 0, fam = 0;
+  CK(choice(c, "est", {"gform", "gest"}, est));
+  CK(choice(c, "fam", {"gauss", "binom"}, fam));
+  bool in = false;
+  CK(flg(c, "int", false, in));
+  Nv q;
+  CK(cknumd(c, "reps", 199, q, 0, HUGE_VAL, false, true));
+  const double reps = q[0];
+  CK(cknumd(c, "level", 0.95, q, 0, 1));
+  const double level = q[0];
+  if (level == 0 || level == 1) return ckstop(c, "`level` must be between 0 and 1");
+  std::vector<double> y, d;
+  Mat x;
+  CK(gfdat(c, fam, est, y, d, x));
+  unsigned int sd = 0;
+  CK(seed(c, sd));
+  const std::size_t n = y.size();
+  std::vector<std::size_t> all(n);
+  for (std::size_t i = 0; i < n; ++i) all[i] = i;
+  Gf f;
+  CK(gfone(&c, all, y, d, x, est, fam, in, f));
+  const std::size_t ne = f.est.size(), R = static_cast<std::size_t>(reps);
+  std::vector<std::vector<double>> bt(ne);
+  double fail = 0;
+  if (R > 0) {
+    const std::vector<double> u = unif(sd, R * n);
+    for (std::size_t b = 0; b < R; ++b) {
+      std::vector<std::size_t> k(n);
+      for (std::size_t i = 0; i < n; ++i) {
+        k[i] = static_cast<std::size_t>(std::floor(u[b * n + i] * static_cast<double>(n)));
+      }
+      Gf g;
+      if (!gfone(nullptr, k, y, d, x, est, fam, in, g)) {
+        fail += 1;
+        continue;
+      }
+      for (std::size_t j = 0; j < ne; ++j) bt[j].push_back(g.est[j]);
+    }
+  }
+  std::vector<double> se(ne, NAN);
+  if (R > 0 && reps - fail >= 2) {
+    for (std::size_t j = 0; j < ne; ++j) se[j] = std::sqrt(rvar(bt[j]));
+  }
+  const double z = clab_qnorm(1 - (1 - level) / 2);
+  Val es = varr(), ss = varr(), lo = varr(), hi = varr();
+  for (std::size_t j = 0; j < ne; ++j) {
+    es.a.push_back(vnum(f.est[j]));
+    ss.a.push_back(numna(se[j]));
+    lo.a.push_back(numna(f.est[j] - z * se[j]));
+    hi.a.push_back(numna(f.est[j] + z * se[j]));
+  }
+  Frame r;
+  r.str("par", f.enm);
+  r.add("est", es);
+  r.add("se", ss);
+  r.add("lo", lo);
+  r.add("hi", hi);
+  Val cf = varr();
+  for (std::size_t j = 0; j < f.coef.size(); ++j) put(cf, f.cnm[j].c_str(), vnum(f.coef[j]));
+  out = vobj();
+  put(out, "res", r.o);
+  put(out, "coef", cf);
+  put(out, "fail", vnum(fail));
+  put(out, "est", vstr(est == 0 ? "gform" : "gest"));
+  put(out, "fam", vstr(fam == 0 ? "gauss" : "binom"));
+  put(out, "int", vbool(in));
+  put(out, "reps", vnum(reps));
+  put(out, "seed", vnum(sd));
+  put(out, "level", vnum(level));
+  return true;
+}
+
 }  // namespace w6
