@@ -4020,6 +4020,7 @@ okl("bartfx", kb, x = tx, y = tc, fam = "binomial", w = tw, ntree = 10, ndpost =
 bad("bartfx", x = tx, y = ty, base = 1)
 bad("knnfit", x = tx, y = tb, task = "count")
 ok("knnfit", x = tx, y = tb, task = "class")
+ok("detcrv", same = c(0, 2), diff = 1)
 # suplrn() with the learners "cart" and "boost" (the tree of cartr() and
 # the boosting of sgbst())
 set.seed(5)

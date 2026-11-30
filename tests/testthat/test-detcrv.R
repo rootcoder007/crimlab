@@ -65,3 +65,19 @@ test_that("detcrv plots", {
   p <- plot(r, type = "pr")
   expect_setequal(unique(p$series), c("precision", "recall"))
 })
+
+test_that("detcrv hull is the lower hull, ending at (1, 0)", {
+  # the lowest score is same source: points (1, 0) and (1, 1/2)
+  r <- detcrv(c(0, 2), 1)
+  expect_equal(r$hull$pfa, c(0, 1))
+  expect_equal(r$hull$pmiss, c(0.5, 0))
+  expect_equal(r$eer, 1 / 3)
+  set.seed(3)
+  for (k in 1:50) {
+    r <- detcrv(sample(0:4, 5, TRUE), sample(0:4, 6, TRUE))
+    h <- r$hull
+    expect_true(all(h$pfa + h$pmiss <= 1 + 1e-12))
+    expect_true(all(diff(h$pfa) > 0))
+    expect_lte(r$eer, 0.5)
+  }
+})
