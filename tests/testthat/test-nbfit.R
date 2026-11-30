@@ -39,3 +39,14 @@ test_that("nbfit refuses impossible input", {
                "category not seen")
   expect_output(print(f), "Naive Bayes")
 })
+
+test_that("the kept model forecasts as the fit, in R, lrprd() and JSON", {
+  f <- nbfit(nx, ny, laplace = 1, newx = nx[1:9, ])
+  expect_equal(f$ppost, f$post[1:9, ], tolerance = 0)
+  g <- lrprd(f, nx[1:9, ])
+  expect_identical(g$pred, f$pred)
+  h <- lrprd(lrmdl(f), nx[1:9, ])
+  expect_identical(h$pred, f$pred)
+  expect_equal(h$prob, f$ppost, tolerance = 1e-14)
+  expect_equal(unname(f$mdl$ncat), c(0, 3))
+})

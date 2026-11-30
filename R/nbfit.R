@@ -49,7 +49,11 @@
 #'   (numeric) or of the probabilities \eqn{f_{kj}(l)}{f_kj(l)} (classes
 #'   by categories); `post` and `class`, the in-sample posteriors and
 #'   forecasts; `conf`; with `newx`, `ppost` and `pred`; `xi`, the
-#'   columns, for `predict()`. `predict()` returns a list of `class` and
+#'   columns; `mdl`, the kept model (format "crimlab model", kind "nbfit":
+#'   `ncat`, `prior`, `tab` (the tables side by side, two columns per
+#'   numeric column), `lev`, `xlev`), from which `predict()`, [lrprd()],
+#'   the command line and Python forecast by the same kernel.
+#'   `predict()` returns a list of `class` and
 #'   `post`; `print()` returns the object invisibly.
 #' @references
 #'   James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). *An
@@ -75,84 +79,76 @@ nbfit <- function(x, y, laplace = 0, prior = NULL, newx = NULL) {
   X <- xi$x
   n <- nrow(X)
   cl <- .lrncls(y, n, fn)
-  K <- length(cl$lev)
+  lev <- cl$lev
+  K <- length(lev)
   a <- .cknum(laplace, "laplace", fn, min = 0)
   nk <- tabulate(cl$k + 1L, K)
   if (any(nk < 2L)) {
-    .ckstop(fn, "class %s has one row", cl$lev[nk < 2L][1L])
+    .ckstop(fn, "class %s has one row", lev[nk < 2L][1L])
   }
-  pr <- if (is.null(prior)) nk / n else .ldapri(prior, cl$lev, fn)
-  tab <- lapply(seq_len(ncol(X)), function(j) {
-    v <- X[, j]
-    L <- xi$ncat[j]
-    if (L == 0L) {
-      m <- tapply(v, cl$k, mean)
-      s <- tapply(v, cl$k, stats::sd)
-      if (any(s <= 0)) {
-        .ckstop(fn, "column `%s` is constant in class %s", xi$nm[j],
-                cl$lev[s <= 0][1L])
-      }
-      return(matrix(c(m, s), K, 2L, dimnames = list(cl$lev, c("mean", "sd"))))
+  pr <- if (is.null(prior)) nk / n else .ldapri(prior, lev, fn)
+  for (j in which(xi$ncat == 0L)) {
+    flat <- tapply(X[, j], cl$k, function(e) all(e == e[1L]))
+    if (any(flat)) {
+      .ckstop(fn, "column `%s` is constant in class %s", xi$nm[j],
+              lev[flat][1L])
     }
-    ct <- table(factor(cl$k, 0:(K - 1L)), factor(v, 0:(L - 1L)))
-    f <- (ct + a) / (nk + L * a)
-    matrix(f, K, L, dimnames = list(cl$lev, xi$lev[[j]]))
-  })
-  names(tab) <- xi$nm
-  o <- list(lev = cl$lev, prior = stats::setNames(pr, cl$lev), tab = tab,
-            xi = xi)
-  o$post <- .nbpost(o, X)
-  o$class <- factor(cl$lev[max.col(o$post, "first")], cl$lev)
-  o$conf <- table(actual = factor(cl$lev[cl$k + 1L], cl$lev),
-                  forecast = o$class)
-  if (!is.null(newx)) {
-    p <- predict.nbfit(o, newx)
-    o$ppost <- p$post
-    o$pred <- p$class
   }
+  nx <- if (!is.null(newx)) .nbnew(xi, newx, fn)
+  r <- .l2k(fn, list(x = X, ncat = xi$ncat, y = cl$k, laplace = a,
+                     prior = pr, newx = nx))
+  o <- list(lev = lev, prior = stats::setNames(r$prior, lev),
+            tab = .nbtab(r$tab, xi, lev), xi = xi)
+  o$post <- .l2pm(r$post, lev)
+  o$class <- .l2fac(r$class, lev)
+  o$conf <- table(actual = factor(lev[cl$k + 1L], lev), forecast = o$class)
+  if (!is.null(nx)) {
+    o$ppost <- .l2pm(r$ppost, lev)
+    o$pred <- .l2fac(r$pred, lev)
+  }
+  o$mdl <- .l2nm(r$mdl, xi$nm, lev)
+  o$mdl$xlev <- lapply(xi$lev, function(l) if (is.null(l)) character(0) else l)
   class(o) <- "nbfit"
   o
 }
 
-#' posteriors at the coded rows X (log-sum-exp; NA where every class has
-#' probability 0)
+#' the kernel's table (classes by the columns' blocks) as one matrix per
+#' column of x
 #' @noRd
-.nbpost <- function(o, X) {
-  K <- length(o$lev)
-  d <- matrix(log(o$prior), nrow(X), K, byrow = TRUE)
-  for (j in seq_along(o$tab)) {
-    tb <- o$tab[[j]]
-    if (o$xi$ncat[j] == 0L) {
-      for (k in seq_len(K)) {
-        d[, k] <- d[, k] +
-          stats::dnorm(X[, j], tb[k, 1L], tb[k, 2L], log = TRUE)
-      }
-    } else {
-      d <- d + t(log(tb[, X[, j] + 1L, drop = FALSE]))
-    }
+.nbtab <- function(tb, xi, lev) {
+  w <- ifelse(xi$ncat > 0L, xi$ncat, 2L)
+  off <- c(0L, cumsum(w))
+  tab <- lapply(seq_along(w), function(j) {
+    m <- tb[, off[j] + seq_len(w[j]), drop = FALSE]
+    dimnames(m) <- list(lev, if (xi$ncat[j] > 0L) xi$lev[[j]] else
+      c("mean", "sd"))
+    m
+  })
+  names(tab) <- xi$nm
+  tab
+}
+
+#' rows to forecast, coded, with a category unseen in `x` refused
+#' @noRd
+.nbnew <- function(xi, newx, fn) {
+  Z <- .lrnnew(newx, xi, fn)
+  bad <- which(colSums(Z < 0 & rep(xi$ncat > 0L, each = nrow(Z))) > 0)
+  if (length(bad)) {
+    .ckstop(fn, "column `%s` of `newx` holds a category not seen in `x`",
+            xi$nm[bad[1L]])
   }
-  mx <- apply(d, 1L, max)
-  e <- exp(d - mx)
-  P <- e / rowSums(e)
-  P[!is.finite(mx), ] <- NA
-  dimnames(P) <- list(NULL, o$lev)
-  P
+  Z
 }
 
 #' @rdname nbfit
 #' @export
 predict.nbfit <- function(object, newx, ...) {
-  fn <- "predict.nbfit"
-  Z <- .lrnnew(newx, object$xi, fn)
-  bad <- which(colSums(Z < 0 & rep(object$xi$ncat > 0L, each = nrow(Z))) > 0)
-  if (length(bad)) {
-    .ckstop(fn, "column `%s` of `newx` holds a category not seen in `x`",
-            object$xi$nm[bad[1L]])
-  }
-  P <- .nbpost(object, Z)
-  list(class = factor(object$lev[max.col(P, "first")], object$lev),
-       post = P)
+  Z <- .nbnew(object$xi, newx, "predict.nbfit")
+  r <- .l2k("nbfit", list(mdl = object$mdl, newx = Z))
+  list(class = .l2fac(r$class, object$lev),
+       post = .l2pm(r$post, object$lev))
 }
+
 
 #' @rdname nbfit
 #' @export

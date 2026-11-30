@@ -67,14 +67,21 @@
   if (all(num)) {
     return(vapply(v, function(e) if (is.null(e)) NA_real_ else e[1L], 0))
   }
-  if (all(vapply(v, is.character, NA))) unlist(v) else v
+  one <- function(e) is.character(e) && length(e) == 1L
+  if (all(vapply(v, one, NA))) unlist(v) else v
 }
 
 #' lrprd() for the kinds of .l2kinds: forecasts at `newx` by the kernel.
 #' @noRd
 .l2prd <- function(m, newx) {
   nm <- as.character(unlist(m$nm))
-  z <- .lrnnew(newx, .lrxi(list(p = length(nm), nm = nm)), "lrprd")
+  xl <- if (!is.null(m$xlev)) lapply(m$xlev, function(l) as.character(unlist(l)))
+  z <- .lrnnew(newx, .lrxi(list(p = length(nm), nm = nm, xlev = xl,
+                                ncat = if (!is.null(m$ncat)) as.integer(unlist(m$ncat)))),
+               "lrprd")
+  if (!is.null(m$ncat) && any(z[, unlist(m$ncat) > 0] < 0)) {
+    .ckstop("lrprd", "`newx` holds a category not seen in `x`")
+  }
   r <- .l2k(.frv(m$kind), list(mdl = m, newx = z))
   lev <- as.character(unlist(m$lev))
   if (!is.null(r$class)) {

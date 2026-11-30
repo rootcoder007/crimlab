@@ -876,6 +876,7 @@ const Fn table[] = {
     {"addcst", "D type=cailliez ndim=2 c0? maxit=100 tol=1e-10", k_addcst},
     {"ldafit", "x? y? type=lda prior? newx? mdl?", k_ldafit},
     {"knnfit", "x? y? task=class k=5 scale=TRUE newx? mdl?", k_knnfit},
+    {"nbfit", "x? ncat? y? laplace=0 prior? newx? mdl?", k_nbfit},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 
