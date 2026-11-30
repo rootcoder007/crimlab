@@ -54,10 +54,12 @@
 #' @section Assumptions and failure cases:
 #' Gaussianity, stationarity and a known covariance: the variogram is
 #' taken as true, so its estimation uncertainty is not in the draws (a
-#' Bayesian treatment would add it). A target at a data location
-#' reproduces the datum only without nugget; coincident points without a
-#' nugget make \eqn{K}{K} singular and are refused. Sequential Gaussian
-#' simulation, simulated annealing and non-Gaussian (e.g. indicator)
+#' Bayesian treatment would add it). A target at a data location, or
+#' two coincident data, with `nugget = 0` make the joint covariance
+#' \eqn{K}{K} singular, and the call is refused ("coincident points make
+#' the covariance matrix singular: they need a nugget"); with a nugget
+#' the draw at a data location does not reproduce the datum. Sequential
+#' Gaussian simulation, simulated annealing and non-Gaussian (e.g. indicator)
 #' simulation are not done.
 #'
 #' @section Relation to other software:
