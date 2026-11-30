@@ -58,3 +58,21 @@ def bdq(lam: float, mu: float, c: int = 1, k: float = float("inf"), src: float =
     inf = float("inf")
     return jcall("bdq", lam=lam, mu=mu, c=c, k=None if k == inf else k,
                  src=None if src == inf else src, mu0=mu0, ks=ks)
+
+
+def jacknw(gam: Any, rt: Any, mu: Any, c: Any = 1) -> Any:
+    r"""Open Jackson network of M/M/c service stages.
+
+    The arguments and the result are those of R's ``jacknw()``: ``gam``
+    the external arrival rates, ``rt`` the routing matrix (rows sum to at
+    most 1), ``mu`` and ``c`` the service rate and servers of each node.
+    The result has ``tab`` (a row per node), ``l`` and ``w``.
+
+    Notes
+    -----
+    :math:`\lambda=\gamma(I-R)^{-1}`; node :math:`i` is M/M/:math:`c_i`
+    with :math:`r_i=\lambda_i/\mu_i`, :math:`\rho_i=r_i/c_i<1`,
+    :math:`L_{q,i}=C(c_i,r_i)\rho_i/(1-\rho_i)`, :math:`L_i=L_{q,i}+r_i`;
+    :math:`W=\sum L_i/\sum\gamma_i` (Shortle et al. 2018, section 5.2).
+    """
+    return jcall("jacknw", gam=gam, rt=rt, mu=mu, c=c)
