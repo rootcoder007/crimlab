@@ -45,7 +45,7 @@ test_that("grvty: doubly constrained equals IPF and a Furness loop", {
   expect_equal(r$trips, tt, tolerance = 1e-9)
   ri <- grvty(g$o, g$d, imp = f, tol = 1e-13)
   expect_equal(ri$trips, r$trips, tolerance = 1e-12)
-  expect_true(is.nan(ri$mcost))
+  expect_true(is.na(ri$mcost))
 })
 
 test_that("grvty: exponents have no effect when doubly constrained", {

@@ -41,7 +41,7 @@ test_that("spcorr: Moran, Geary, G by band equal their definitions", {
         getis = gorg(v, w)[["z"]])
       expect_equal(r$tab$z[k], zr, tolerance = 1e-10)
     }
-    expect_true(all(is.nan(r$tab$pperm)))
+    expect_true(all(is.na(r$tab$pperm)))
   }
 })
 
@@ -98,10 +98,10 @@ test_that("spcorr: default bands, matrix or vectors, row order", {
   expect_equal(sum(a$tab$npair), 25 * 24 / 2)
 })
 
-test_that("spcorr: an empty band is NaN, refusals in words", {
+test_that("spcorr: an empty band is NA, refusals in words", {
   s <- sc_pts()
   r <- spcorr(s$p, v = s$v, breaks = c(0, 1e-9, 2), nsim = 9, seed = 1)
-  expect_true(is.nan(r$tab$stat[1]))
+  expect_true(is.na(r$tab$stat[1]))
   expect_equal(r$tab$npair[1], 0)
   expect_error(spcorr(s$p, v = rep(1, 25)), "constant")
   expect_error(spcorr(s$p, v = s$v - 10, stat = "getis"), "from 0")
