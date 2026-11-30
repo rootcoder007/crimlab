@@ -275,3 +275,11 @@ ratetc,AUTOC,equal,1e-10,test-ratetc.R
 ratetc,QINI,equal,1e-10,test-ratetc.R
 ratetc,toc,equal,1e-10,test-ratetc.R
 ratetc,round,equal,1e-10,test-ratetc.R
+cldfr,inp,equal,1e-12,test-cldfr.R
+cldfr,scal,equal,1e-6,test-cldfr.R
+corran,inp,equal,1e-12,test-corran.R
+corran,cor,equal,1e-10,test-corran.R
+ldafit,inp,equal,1e-12,test-ldafit.R
+ldafit,lda,equal,1e-8,test-ldafit.R
+ldafit,scal,equal,1e-8,test-ldafit.R
+ldafit,qda,equal,1e-8,test-ldafit.R

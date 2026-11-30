@@ -13,9 +13,10 @@ test_that("cldfr solves Sb v = lambda Sw v with v' Sw v = 1", {
   expect_equal(crossprod(f$W, Sw %*% f$W), diag(3), tolerance = 1e-8)
   expect_equal(Sb %*% f$W, Sw %*% f$W %*% diag(f$ev), tolerance = 1e-8)
   expect_equal(f$z, sweep(x, 2, m) %*% f$W, tolerance = 1e-12)
-  skip_if_not_installed("MASS")
-  s <- MASS::lda(x, spk)$scaling
-  expect_equal(abs(unname(s)), abs(f$W), tolerance = 1e-6)
+  # the scaling of lda() of MASS, stored in ref/cldfr.txt by dev/ref/cldfr.R
+  s <- refget("cldfr")
+  expect_equal(sum(x), s$inp, tolerance = 1e-12, info = "inputs changed")
+  expect_equal(s$scal, abs(f$W), tolerance = 1e-6)
 })
 
 test_that("cldfr projects new vectors and refuses too few rows", {
