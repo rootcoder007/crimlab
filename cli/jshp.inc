@@ -24,16 +24,16 @@ inline bool img(Ctx &c, const char *nm, int &h, int &w, std::vector<double> &v) 
       return png ? clab_pngrd(b.data(), n, m, info, &k) : clab_pnmrd(b.data(), n, m, info, &k);
     };
     if (rd(nullptr) != CLAB_OK || info[0] * info[1] > 1e9) {
-      return c.fail("`%s`: the file is not a readable PNG, PGM or PPM image (reason %d)", nm, k);
+      return c.fail("`%s`: the file is not a readable PNG, PGM or PPM image (reason %d).", nm, k);
     }
     v.assign(static_cast<std::size_t>(info[0] * info[1]), 0.0);
-    if (rd(v.data()) != CLAB_OK) return c.fail("`%s`: the image data are damaged (reason %d)", nm, k);
+    if (rd(v.data()) != CLAB_OK) return c.fail("`%s`: the image data are damaged (reason %d).", nm, k);
     h = static_cast<int>(info[1]);
     w = static_cast<int>(info[0]);
     return true;
   }
   CK(nmat(c, o, nm, h, w, v));
-  if (h < 1 || w < 1) return c.fail("`%s` must be an image: a numeric matrix", nm);
+  if (h < 1 || w < 1) return c.fail("`%s` must be an image: a numeric matrix.", nm);
   return true;
 }
 
@@ -68,7 +68,7 @@ bool shprep(Ctx &c, Val &out) {
   std::vector<double> I;
   CK(img(c, "x", h, w, I));
   for (double e : I) {
-    if (!(e >= 0 && e <= 1)) return c.fail("`x` must have values in [0, 1]");
+    if (!(e >= 0 && e <= 1)) return c.fail("`x` must have values in [0, 1].");
   }
   int inv = -1;
   if (c.has("inv") && c["inv"].t == Val::BOOL) inv = c["inv"].b ? 1 : 0;
@@ -76,11 +76,11 @@ bool shprep(Ctx &c, Val &out) {
   if (c.has("mthd")) CK(sg::str1(c, "mthd", m));
   if (c.has("ord")) CK(sg::str1(c, "ord", o));
   const int mi = m == "none" ? 0 : m == "global" ? 1 : m == "local" ? 2 : -1;
-  if (mi < 0) return c.fail("`mthd` must be one of \"local\", \"global\", \"none\"");
-  if (o != "gl" && o != "lg") return c.fail("`ord` must be one of \"gl\", \"lg\"");
+  if (mi < 0) return c.fail("`mthd` must be one of \"local\", \"global\", \"none\".");
+  if (o != "gl" && o != "lg") return c.fail("`ord` must be one of \"gl\", \"lg\".");
   double blk, dmin, L, sig, lap;
   CK(sg::nd(c, "blk", 32, blk, 1, 1e6));
-  if (blk != std::floor(blk)) return c.fail("`blk` must be a whole number");
+  if (blk != std::floor(blk)) return c.fail("`blk` must be a whole number.");
   CK(sg::nd(c, "dmin", 0.1, dmin, 0, 1, true));
   CK(sg::nd(c, "L", blk, L, 0, HUGE_VAL, true));
   CK(sg::nd(c, "sig", 0, sig, 0, 1e4));
@@ -106,11 +106,11 @@ bool thrbin(Ctx &c, Val &out) {
   std::vector<double> I;
   CK(img(c, "x", h, w, I));
   for (double e : I) {
-    if (!(e >= 0 && e <= 1)) return c.fail("`x` must have values in [0, 1]");
+    if (!(e >= 0 && e <= 1)) return c.fail("`x` must have values in [0, 1].");
   }
   std::string m = "li";
   if (c.has("mthd")) CK(sg::str1(c, "mthd", m));
-  if (m != "li" && m != "otsu") return c.fail("`mthd` must be one of \"li\", \"otsu\"");
+  if (m != "li" && m != "otsu") return c.fail("`mthd` must be one of \"li\", \"otsu\".");
   std::vector<int> b(I.size());
   std::vector<double> cr(255);
   double t = 0;
@@ -129,7 +129,7 @@ bool thrbin(Ctx &c, Val &out) {
 inline bool bimg(Ctx &c, const char *nm, int &h, int &w, std::vector<int> &b) {
   const Val &o = c[nm];
   if (o.t != Val::ARR || o.a.empty() || o.a[0].t != Val::ARR) {
-    return c.fail("`%s` must be a binary image: a logical or 0/1 matrix", nm);
+    return c.fail("`%s` must be a binary image: a logical or 0/1 matrix.", nm);
   }
   h = static_cast<int>(o.a.size());
   w = static_cast<int>(o.a[0].a.size());
@@ -137,14 +137,14 @@ inline bool bimg(Ctx &c, const char *nm, int &h, int &w, std::vector<int> &b) {
   for (int r = 0; r < h; ++r) {
     const Val &row = o.a[r];
     if (row.t != Val::ARR || static_cast<int>(row.a.size()) != w || w < 1) {
-      return c.fail("`%s` must be a binary image: a logical or 0/1 matrix", nm);
+      return c.fail("`%s` must be a binary image: a logical or 0/1 matrix.", nm);
     }
     for (int k = 0; k < w; ++k) {
       const Val &e = row.a[k];
       int v = -1;
       if (e.t == Val::BOOL) v = e.b;
       if (e.t == Val::NUM && (e.n == 0 || e.n == 1)) v = static_cast<int>(e.n);
-      if (v < 0) return c.fail("`%s` must be a binary image: a logical or 0/1 matrix", nm);
+      if (v < 0) return c.fail("`%s` must be a binary image: a logical or 0/1 matrix.", nm);
       b[r + static_cast<std::size_t>(h) * k] = v;
     }
   }
@@ -176,7 +176,7 @@ bool cclab(Ctx &c, Val &out) {
   CK(bimg(c, "x", h, w, b));
   double cn;
   CK(sg::nd(c, "conn", 8, cn));
-  if (cn != 4 && cn != 8) return c.fail("`conn` must be 4 or 8");
+  if (cn != 4 && cn != 8) return c.fail("`conn` must be 4 or 8.");
   std::vector<int> lab(b.size());
   clab_cclab(b.data(), h, w, static_cast<int>(cn), lab.data(), &K);
   std::vector<double> ld(lab.begin(), lab.end());
@@ -193,11 +193,11 @@ bool rgsl(Ctx &c, Val &out) {
   CK(bimg(c, "x", h, w, b));
   std::vector<int> lab(b.size());
   clab_cclab(b.data(), h, w, 8, lab.data(), &K);
-  if (K < 1) return c.fail("the image has no white region");
+  if (K < 1) return c.fail("the image has no white region.");
   double hc = NAN;
   if (c.has("h")) {
     CK(sg::nd(c, "h", 0, hc));
-    if (!(hc > 0)) return c.fail("`h` must be positive");
+    if (!(hc > 0)) return c.fail("`h` must be positive.");
   }
   std::vector<int> mb(K);
   std::vector<double> ms(static_cast<std::size_t>(K - 1) * 3);
@@ -221,14 +221,14 @@ bool shacc(Ctx &c, Val &out) {
   CK(bimg(c, "x", h, w, b));
   std::string s = "hull";
   if (c.has("shape")) CK(sg::str1(c, "shape", s));
-  if (s != "hull" && s != "ellipse") return c.fail("`shape` must be one of \"hull\", \"ellipse\"");
+  if (s != "hull" && s != "ellipse") return c.fail("`shape` must be one of \"hull\", \"ellipse\".");
   double mp, sw, mw, cn;
   CK(sg::nd(c, "minpx", 4, mp, 1, 1e9));
   CK(sg::nd(c, "swear", 0.8, sw, 0, 1));
   CK(sg::nd(c, "minwear", 50, mw, 0));
   CK(sg::nd(c, "conn", 8, cn));
-  if (mp != std::floor(mp)) return c.fail("`minpx` must be a whole number");
-  if (cn != 4 && cn != 8) return c.fail("`conn` must be 4 or 8");
+  if (mp != std::floor(mp)) return c.fail("`minpx` must be a whole number.");
+  if (cn != 4 && cn != 8) return c.fail("`conn` must be 4 or 8.");
   std::vector<int> lab(b.size()), cd(b.size()), ty(b.size()), ow(b.size());
   clab_cclab(b.data(), h, w, static_cast<int>(cn), lab.data(), &K);
   int nc = 0;
@@ -285,14 +285,14 @@ bool phcorr(Ctx &c, Val &out) {
   std::vector<double> a, b;
   CK(img(c, "a", h, w, a));
   CK(img(c, "b", h2, w2, b));
-  if (h != h2 || w != w2) return c.fail("`a` and `b` must have the same size");
+  if (h != h2 || w != w2) return c.fail("`a` and `b` must have the same size.");
   std::string m = "poc";
   if (c.has("mthd")) CK(sg::str1(c, "mthd", m));
-  if (m != "poc" && m != "ncc") return c.fail("`mthd` must be one of \"poc\", \"ncc\"");
+  if (m != "poc" && m != "ncc") return c.fail("`mthd` must be one of \"poc\", \"ncc\".");
   int H = 1, W = 1;
   while (H < h) H *= 2;
   while (W < w) W *= 2;
-  if (static_cast<double>(H) * W > 268435456.0) return c.fail("the images are too large");
+  if (static_cast<double>(H) * W > 268435456.0) return c.fail("the images are too large.");
   auto pad = [&](const std::vector<double> &v) {
     double mn = 0;
     for (double e : v) mn += e;
@@ -327,16 +327,16 @@ bool fmreg(Ctx &c, Val &out) {
   std::vector<double> a, b;
   CK(img(c, "a", h, w, a));
   CK(img(c, "b", h2, w2, b));
-  if (h != h2 || w != w2) return c.fail("`a` and `b` must have the same size");
+  if (h != h2 || w != w2) return c.fail("`a` and `b` must have the same size.");
   double na, nr;
   CK(sg::nd(c, "na", 256, na, 4, 16384));
   CK(sg::nd(c, "nr", 128, nr, 4, 16384));
   const int ia = static_cast<int>(na), ir = static_cast<int>(nr);
-  if (ia != na || (ia & (ia - 1))) return c.fail("`na` must be a power of 2");
-  if (ir != nr || (ir & (ir - 1))) return c.fail("`nr` must be a power of 2");
+  if (ia != na || (ia & (ia - 1))) return c.fail("`na` must be a power of 2.");
+  if (ir != nr || (ir & (ir - 1))) return c.fail("`nr` must be a power of 2.");
   int n = 8;
   while (n < std::max(h, w)) n *= 2;
-  if (n > 4096) return c.fail("the images are too large (side above 4096)");
+  if (n > 4096) return c.fail("the images are too large (side above 4096).");
   auto pad = [&](const std::vector<double> &v) {
     double m = 0;
     for (double e : v) m += e;

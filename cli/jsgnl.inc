@@ -15,7 +15,7 @@ inline bool str1(Ctx &c, const char *nm, std::string &s) {
     s = o.a[0].s;
     return true;
   }
-  if (o.t != Val::STR) return c.fail("`%s` must be one path", nm);
+  if (o.t != Val::STR) return c.fail("`%s` must be one path.", nm);
   s = o.s;
   return true;
 }
@@ -23,7 +23,7 @@ inline bool str1(Ctx &c, const char *nm, std::string &s) {
 // The bytes of a file on this machine.
 inline bool slurp(Ctx &c, const std::string &p, std::vector<unsigned char> &b) {
   std::FILE *h = std::fopen(p.c_str(), "rb");
-  if (!h) return c.fail("`file` (%s) does not exist", p.c_str());
+  if (!h) return c.fail("`file` (%s) does not exist.", p.c_str());
   unsigned char buf[65536];
   std::size_t k;
   while ((k = std::fread(buf, 1, sizeof buf, h)) > 0) b.insert(b.end(), buf, buf + k);
@@ -41,7 +41,7 @@ inline bool nd(Ctx &c, const char *nm, double def, double &v, double lo = -HUGE_
   Dv d;
   CK(num(c, c[nm], nm, d, 1));
   v = d[0];
-  if (v < lo || v > hi || (open && v == lo)) return c.fail("`%s` is out of range", nm);
+  if (v < lo || v > hi || (open && v == lo)) return c.fail("`%s` is out of range.", nm);
   return true;
 }
 
@@ -82,18 +82,18 @@ struct Frm {
 inline bool frm(Ctx &c, long long n, Frm &f) {
   double wl, st, nf;
   CK(nd(c, "rate", NAN, f.rate));
-  if (!(f.rate > 0)) return c.fail("`rate` must be positive");
+  if (!(f.rate > 0)) return c.fail("`rate` must be positive.");
   CK(nd(c, "wlen", 0.02, wl));
   CK(nd(c, "step", 0.01, st));
   CK(nd(c, "pre", 0, f.pre, 0, 1));
-  if (!(wl > 0)) return c.fail("`wlen` must be positive");
-  if (!(st > 0)) return c.fail("`step` must be positive");
-  if (f.pre >= 1) return c.fail("`pre` must be below 1");
+  if (!(wl > 0)) return c.fail("`wlen` must be positive.");
+  if (!(st > 0)) return c.fail("`step` must be positive.");
+  if (f.pre >= 1) return c.fail("`pre` must be below 1.");
   f.L = static_cast<int>(std::nearbyint(wl * f.rate));
   f.H = static_cast<int>(std::nearbyint(st * f.rate));
-  if (f.L < 2) return c.fail("`wlen` must span at least 2 samples");
-  if (f.H < 1) return c.fail("`step` must span at least 1 sample");
-  if (n < f.L) return c.fail("`x` (%lld samples) is shorter than one frame (%d)", n, f.L);
+  if (f.L < 2) return c.fail("`wlen` must span at least 2 samples.");
+  if (f.H < 1) return c.fail("`step` must span at least 1 sample.");
+  if (n < f.L) return c.fail("`x` (%lld samples) is shorter than one frame (%d).", n, f.L);
   if (!c.has("nfft")) {
     f.K = 1;
     while (f.K < f.L) f.K *= 2;
@@ -101,10 +101,10 @@ inline bool frm(Ctx &c, long long n, Frm &f) {
   }
   CK(nd(c, "nfft", 0, nf, f.L));
   if (nf != std::floor(nf) || nf > 1073741824.0) {
-    return c.fail("`nfft` must be a power of 2 at least the frame (%d)", f.L);
+    return c.fail("`nfft` must be a power of 2 at least the frame (%d).", f.L);
   }
   f.K = static_cast<int>(nf);
-  if (f.K & (f.K - 1)) return c.fail("`nfft` must be a power of 2 at least the frame (%d)", f.L);
+  if (f.K & (f.K - 1)) return c.fail("`nfft` must be a power of 2 at least the frame (%d).", f.L);
   return true;
 }
 
@@ -158,9 +158,9 @@ bool mfccx(Ctx &c, Val &out) {
   CK(nd(c, "ord", 2, o, 0, 2));
   CK(nd(c, "k", 2, k, 1));
   if (J != std::floor(J) || C != std::floor(C) || o != std::floor(o) || k != std::floor(k) || J > 1e6 || k > 1e6) {
-    return c.fail("`nfilt`, `ncep`, `ord` and `k` must be whole numbers");
+    return c.fail("`nfilt`, `ncep`, `ord` and `k` must be whole numbers.");
   }
-  if (C >= J) return c.fail("`ncep` must be below `nfilt` (%d)", static_cast<int>(J));
+  if (C >= J) return c.fail("`ncep` must be below `nfilt` (%d).", static_cast<int>(J));
   double b[2] = {0, f.rate / 2};
   if (c.has("band")) {
     Dv bd;
@@ -169,7 +169,7 @@ bool mfccx(Ctx &c, Val &out) {
     b[1] = bd[1];
   }
   if (!(b[0] >= 0) || b[0] >= b[1] || b[1] > f.rate / 2) {
-    return c.fail("`band` must be two increasing frequencies from 0 to %g Hz", f.rate / 2);
+    return c.fail("`band` must be two increasing frequencies from 0 to %g Hz.", f.rate / 2);
   }
   const int nb = f.K / 2 + 1, Ji = static_cast<int>(J), Ci = static_cast<int>(C), oi = static_cast<int>(o);
   const int n = static_cast<int>(nf);
@@ -199,15 +199,15 @@ bool vadrm(Ctx &c, Val &out) {
   CK(num(c, c["x"], "x", x));
   double rate, thr, wl, st;
   CK(nd(c, "rate", NAN, rate));
-  if (!(rate > 0)) return c.fail("`rate` must be positive");
+  if (!(rate > 0)) return c.fail("`rate` must be positive.");
   CK(nd(c, "thr", -30, thr, -HUGE_VAL, 0));
   CK(nd(c, "wlen", 0.02, wl));
   CK(nd(c, "step", 0.01, st));
-  if (!(wl > 0) || !(st > 0)) return c.fail("`wlen` and `step` must be positive");
+  if (!(wl > 0) || !(st > 0)) return c.fail("`wlen` and `step` must be positive.");
   const int L = static_cast<int>(std::nearbyint(wl * rate)), H = static_cast<int>(std::nearbyint(st * rate));
-  if (L < 1 || H < 1) return c.fail("`wlen` and `step` must span a sample");
+  if (L < 1 || H < 1) return c.fail("`wlen` and `step` must span a sample.");
   const long long n = static_cast<long long>(x.n());
-  if (n < L) return c.fail("`x` (%lld samples) is shorter than one frame (%d)", n, L);
+  if (n < L) return c.fail("`x` (%lld samples) is shorter than one frame (%d).", n, L);
   const long long nf = 1 + (n - L) / H;
   std::vector<double> db(static_cast<std::size_t>(nf)), tm(static_cast<std::size_t>(nf));
   std::vector<int> kp(static_cast<std::size_t>(nf));
@@ -233,16 +233,16 @@ bool cepnm(Ctx &c, Val &out) {
   std::string m = "cms";
   if (c.has("mthd")) CK(str1(c, "mthd", m));
   const int mi = m == "cms" ? 0 : m == "cmvn" ? 1 : m == "warp" ? 2 : -1;
-  if (mi < 0) return c.fail("`mthd` must be one of \"cms\", \"cmvn\", \"warp\"");
+  if (mi < 0) return c.fail("`mthd` must be one of \"cms\", \"cmvn\", \"warp\".");
   double w;
   CK(nd(c, "win", mi == 2 ? 301 : 0, w, 0));
   if (w != std::floor(w) || w > 2147483647.0 || (w > 0 && std::fmod(w, 2) == 0)) {
-    return c.fail("`win` must be odd (or 0)");
+    return c.fail("`win` must be odd (or 0).");
   }
   std::vector<double> o(x.size());
   const int rc = clab_cepnm(x.data(), n, d, mi, static_cast<int>(w), o.data());
   if (rc == CLAB_EDOM) return c.fail("a column has no variation within a window (CMVN).");
-  if (rc != CLAB_OK) return c.fail("`x` must be a numeric matrix of frames by dimensions");
+  if (rc != CLAB_OK) return c.fail("`x` must be a numeric matrix of frames by dimensions.");
   out = vobj();
   put(out, "x", vmat(o, n, d));
   put(out, "raw", vmat(x, n, d));
@@ -255,14 +255,14 @@ bool cepnm(Ctx &c, Val &out) {
 // with the offsets.
 inline bool recs(Ctx &c, const char *nm, int d, std::vector<double> &X, std::vector<long long> &off) {
   const Val &o = c[nm];
-  if (o.t != Val::ARR || o.a.empty()) return c.fail("`%s` must be a list of numeric matrices", nm);
+  if (o.t != Val::ARR || o.a.empty()) return c.fail("`%s` must be a list of numeric matrices.", nm);
   std::vector<std::vector<double>> ms;
   off.assign(1, 0);
   for (std::size_t k = 0; k < o.a.size(); ++k) {
     int nr = 0, nc = 0;
     std::vector<double> v;
     CK(nmat(c, o.a[k], nm, nr, nc, v));
-    if (nc != d || nr < 1) return c.fail("`%s[[%d]]` must be a finite numeric matrix of %d columns", nm, int(k + 1), d);
+    if (nc != d || nr < 1) return c.fail("`%s[[%d]]` must be a finite numeric matrix of %d columns.", nm, int(k + 1), d);
     off.push_back(off.back() + nr);
     ms.push_back(v);
   }
@@ -280,14 +280,14 @@ inline bool recs(Ctx &c, const char *nm, int d, std::vector<double> &X, std::vec
 // The UBM object of gmmubm(): w, mu, var.
 inline bool ubm(Ctx &c, std::vector<double> &w, std::vector<double> &mu, std::vector<double> &v, int &G, int &M) {
   const Val &u = c["ubm"];
-  if (u.t != Val::OBJ) return c.fail("`ubm` must be a list of `w`, `mu` and `var` (gmmubm()$ubm)");
+  if (u.t != Val::OBJ) return c.fail("`ubm` must be a list of `w`, `mu` and `var` (gmmubm()$ubm).");
   const Val *pw = nullptr, *pm = nullptr, *pv = nullptr;
   for (std::size_t k = 0; k < u.k.size(); ++k) {
     if (u.k[k] == "w") pw = &u.a[k];
     if (u.k[k] == "mu") pm = &u.a[k];
     if (u.k[k] == "var") pv = &u.a[k];
   }
-  if (!pw || !pm || !pv) return c.fail("`ubm` must be a list of `w`, `mu` and `var` (gmmubm()$ubm)");
+  if (!pw || !pm || !pv) return c.fail("`ubm` must be a list of `w`, `mu` and `var` (gmmubm()$ubm).");
   Dv dw;
   CK(num(c, *pw, "ubm$w", dw));
   w = dw.v;
@@ -297,13 +297,13 @@ inline bool ubm(Ctx &c, std::vector<double> &w, std::vector<double> &mu, std::ve
   G = static_cast<int>(w.size());
   M = c1;
   if (r1 != G || r2 != G || c2 != c1) {
-    return c.fail("`ubm$mu` and `ubm$var` must be %d-row matrices of one size", G);
+    return c.fail("`ubm$mu` and `ubm$var` must be %d-row matrices of one size.", G);
   }
   for (double e : w) {
-    if (!(e > 0)) return c.fail("`ubm$w` must be positive");
+    if (!(e > 0)) return c.fail("`ubm$w` must be positive.");
   }
   for (double e : v) {
-    if (!(e > 0)) return c.fail("`ubm` must have finite means and positive variances");
+    if (!(e > 0)) return c.fail("`ubm` must have finite means and positive variances.");
   }
   return true;
 }
@@ -315,7 +315,7 @@ bool ivtrn(Ctx &c, Val &out) {
   std::vector<long long> off, of2;
   CK(recs(c, "trn", M, X, off));
   const int J = static_cast<int>(off.size()) - 1;
-  if (J < 2) return c.fail("`trn` must hold at least two recordings");
+  if (J < 2) return c.fail("`trn` must hold at least two recordings.");
   double r, mi, sd;
   bool md = true;
   CK(nd(c, "r", 10, r, 1, 10000));
@@ -323,7 +323,7 @@ bool ivtrn(Ctx &c, Val &out) {
   CK(nd(c, "seed", 1, sd, -2147483647.0, 2147483647.0));
   CK(flagd(c, "md", true, md));
   if (r != std::floor(r) || mi != std::floor(mi) || sd != std::floor(sd)) {
-    return c.fail("`r`, `maxit` and `seed` must be whole numbers");
+    return c.fail("`r`, `maxit` and `seed` must be whole numbers.");
   }
   const int R = static_cast<int>(r);
   std::vector<double> T(static_cast<std::size_t>(G) * M * R), iv(static_cast<std::size_t>(J) * R);
@@ -353,13 +353,13 @@ bool ivtrn(Ctx &c, Val &out) {
 // locale collation: the functions do not depend on the order).
 inline bool grpcodes(Ctx &c, const char *nm, std::size_t n, std::vector<int> &g, int &S) {
   const Val &o = c[nm];
-  if (o.t != Val::ARR || o.a.size() != n) return c.fail("`%s` must give the speaker of each row of `x`", nm);
+  if (o.t != Val::ARR || o.a.size() != n) return c.fail("`%s` must give the speaker of each row of `x`.", nm);
   bool numk = true;
   for (std::size_t i = 0; i < n; ++i) {
     if (o.a[i].t == Val::STR) {
       numk = false;
     } else if (o.a[i].t != Val::NUM) {
-      return c.fail("`%s` must give the speaker of each row of `x`", nm);
+      return c.fail("`%s` must give the speaker of each row of `x`.", nm);
     }
   }
   g.resize(n);
@@ -397,12 +397,12 @@ bool cldfr(Ctx &c, Val &out) {
   CK(nmat(c, c["x"], "x", n, p, x));
   std::vector<int> g;
   CK(grpcodes(c, "spk", static_cast<std::size_t>(n), g, S));
-  if (S < 2) return c.fail("`spk` must have at least two speakers");
-  if (n - S < p) return c.fail("need at least %d rows (speakers + dimensions)", S + p);
+  if (S < 2) return c.fail("`spk` must have at least two speakers.");
+  if (n - S < p) return c.fail("need at least %d rows (speakers + dimensions).", S + p);
   const int km = std::min(p, S - 1);
   double k;
   CK(nd(c, "k", km, k, 1, km));
-  if (k != std::floor(k)) return c.fail("`k` must be a whole number");
+  if (k != std::floor(k)) return c.fail("`k` must be a whole number.");
   const int K = static_cast<int>(k);
   std::vector<double> W(static_cast<std::size_t>(p) * K), ev(K), ct(p);
   if (clab_cldfr(x.data(), n, p, g.data(), S, K, W.data(), ev.data(), ct.data()) != CLAB_OK) {
@@ -426,7 +426,7 @@ bool cldfr(Ctx &c, Val &out) {
     int n2 = 0, p2 = 0;
     std::vector<double> y;
     CK(nmat(c, c["new"], "new", n2, p2, y));
-    if (p2 != p) return c.fail("`new` must be a finite numeric matrix of %d columns", p);
+    if (p2 != p) return c.fail("`new` must be a finite numeric matrix of %d columns.", p);
     put(out, "new", vmat(prj(y, n2), n2, K));
   }
   return true;
@@ -447,23 +447,23 @@ bool pldalr(Ctx &c, Val &out) {
   };
   CK(rows("vq", m, p, vq));
   CK(rows("vk", m2, p2, vk));
-  if (m != m2 || p != p2) return c.fail("`vq` and `vk` must have the same size");
-  if (c.has("x") == c.has("par")) return c.fail("give `x` and `spk`, or `par`");
+  if (m != m2 || p != p2) return c.fail("`vq` and `vk` must have the same size.");
+  if (c.has("x") == c.has("par")) return c.fail("give `x` and `spk`, or `par`.");
   std::vector<double> mu(p), sw(static_cast<std::size_t>(p) * p), sb(static_cast<std::size_t>(p) * p);
   if (c.has("x")) {
     int n = 0, px = 0, S = 0;
     std::vector<double> x;
     CK(rows("x", n, px, x));
-    if (px != p) return c.fail("`x` must have %d columns", p);
+    if (px != p) return c.fail("`x` must have %d columns.", p);
     std::vector<int> g;
     CK(grpcodes(c, "spk", static_cast<std::size_t>(n), g, S));
-    if (S < 2 || n <= S) return c.fail("need at least two speakers and a speaker with two rows");
+    if (S < 2 || n <= S) return c.fail("need at least two speakers and a speaker with two rows.");
     if (clab_pldafit(x.data(), n, p, g.data(), S, mu.data(), sw.data(), sb.data()) != CLAB_OK) {
       return c.fail("the training vectors are not valid.");
     }
   } else {
     const Val &o = c["par"];
-    if (o.t != Val::OBJ) return c.fail("`par` must be a list of `mu`, `sw` and `sb`");
+    if (o.t != Val::OBJ) return c.fail("`par` must be a list of `mu`, `sw` and `sb`.");
     const char *const nm[] = {"mu", "sw", "sb"};
     std::vector<double> *dst[] = {&mu, &sw, &sb};
     for (int q = 0; q < 3; ++q) {
@@ -479,11 +479,11 @@ bool pldalr(Ctx &c, Val &out) {
           CK(num(c, o.a[k], nm[q], d));
           v = d.v;
         }
-        if (v.size() != dst[q]->size()) return c.fail("`par$%s` has the wrong size", nm[q]);
+        if (v.size() != dst[q]->size()) return c.fail("`par$%s` has the wrong size.", nm[q]);
         *dst[q] = v;
         got = true;
       }
-      if (!got) return c.fail("`par` must be a list of `mu`, `sw` and `sb`");
+      if (!got) return c.fail("`par` must be a list of `mu`, `sw` and `sb`.");
     }
   }
   std::vector<double> l(m), lr(m);
