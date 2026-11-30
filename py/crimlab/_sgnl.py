@@ -144,3 +144,23 @@ def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
     Morrison et al. (2021), sec. 20.5.2; Fisher (1936).
     """
     return jcall("cldfr", x=x, spk=spk, k=k, new=new)
+
+
+def pldalr(vq: Any, vk: Any, x: Any = None, spk: Any = None, par: Any = None) -> Any:
+    r"""Two-covariance PLDA likelihood ratio for pairs of vectors.
+
+    The arguments and the result are those of R's ``pldalr()`` (without
+    ``vq`` and ``vk`` in the result).
+
+    Notes
+    -----
+    :math:`\hat\mu_b` the mean of the speaker means, :math:`\hat\Sigma_w`
+    pooled within-speaker (divisor :math:`n - S`), :math:`\hat\Sigma_b`
+    the covariance of the speaker means (divisor :math:`S - 1`);
+    :math:`\log\Lambda = \log N([v_q; v_k]; [\mu_b; \mu_b], [[\Sigma_w +
+    \Sigma_b, \Sigma_b], [\Sigma_b, \Sigma_w + \Sigma_b]]) - \log N(v_q;
+    \mu_b, \Sigma_w + \Sigma_b) - \log N(v_k; \mu_b, \Sigma_w +
+    \Sigma_b)` (eq. 20.17). A score, to be calibrated. Morrison et al.
+    (2021), sec. 20.5.3; Prince and Elder (2007).
+    """
+    return jcall("pldalr", vq=vq, vk=vk, x=x, spk=spk, par=par)
