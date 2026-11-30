@@ -74,6 +74,10 @@
 #' base rates: there is no interval here, and an analysis that uses them
 #' should repeat the weighting inside any resampling ([optbs()]).
 #'
+#' @section Algorithm:
+#' Two passes: the group base rates and the target, then the factors and
+#' Kish's sums; closed form, \eqn{O(n)}, no iteration and no randomness.
+#'
 #' @section Conventions:
 #' Missing values are refused. A group whose base rate is 0 or 1 cannot
 #' be moved to another rate and is refused by name, as is a target of 0
