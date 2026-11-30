@@ -646,7 +646,7 @@ bool k_shpsrf(const Node &a, Node &out, std::string &err) {
   std::vector<double> w, x0;
   double p;
   int ng;
-  if (!getm(a, "z", Zp, err) || !getd(a, "p", p, err, 1, HUGE_VAL) || !getm(a, "T", T, err, false, true) ||
+  if (!getm(a, "z", Zp, err) || !getd(a, "p", p, err, 1, HUGE_VAL) || !getm(a, "rot", T, err, false, true) ||
       !getv(a, "w", w, err, false, true) || !geti(a, "ngrid", ng, err, 2) || !getv(a, "x0", x0, err, false, true)) {
     return false;
   }
@@ -655,7 +655,7 @@ bool k_shpsrf(const Node &a, Node &out, std::string &err) {
   if (T.r == 0) T = eye(2);
   if (w.empty()) w.assign(2, 1.0);
   if (T.r != 2 || T.c != 2 || w.size() != 2 || (!x0.empty() && x0.size() != 2) || ng > 401) {
-    err = "`T` must be 2 by 2, `w` and `x0` two numbers, `ngrid` at most 401.";
+    err = "`rot` must be 2 by 2, `w` and `x0` two numbers, `ngrid` at most 401.";
     return false;
   }
   double lo = HUGE_VAL, hi = -HUGE_VAL;

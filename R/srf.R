@@ -110,7 +110,8 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' "surface"`) or contours.
 #'
 #' @param X An \eqn{n \times 2}{n x 2} configuration.
-#' @param D The \eqn{n \times n}{n x n} dissimilarities \eqn{\delta_{ij}}{delta_ij}.
+#' @param D The \eqn{n \times n}{n x n} dissimilarities
+#'   \eqn{\delta_{ij}}{delta_ij}.
 #' @param k The point moved.
 #' @param j `NULL`, or one other point: only the error term of the pair
 #'   \eqn{(k, j)}{(k, j)} (their Figures 1 and 4).
@@ -222,9 +223,9 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #'
 #' @param z An \eqn{n \times 2}{n x 2} matrix of points.
 #' @param p The Minkowski exponent \eqn{p \ge 1}{p >= 1} (`Inf` allowed).
-#' @param T,w `NULL` (identity, weights 1) or the rotation and weights of a
-#'   [shpfit()] result: the distances are taken between
-#'   \eqn{W T^\top z_i}{W T'z_i} and \eqn{W T^\top c}{W T'c}.
+#' @param rot,w `NULL` (identity, weights 1) or the rotation \eqn{T} and
+#'   weights of a [shpfit()] result (its `T` and `w`): the distances are
+#'   taken between \eqn{W T^\top z_i}{W T'z_i} and \eqn{W T^\top c}{W T'c}.
 #' @param xlim,ylim `NULL` (the range of `z` widened by a quarter of its
 #'   width) or the range of the grid of centres.
 #' @param ngrid Grid points per axis (at most 401).
@@ -256,10 +257,11 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' plot(shpsrf(z, xlim = c(-20, 20), ylim = c(-20, 20), ngrid = 31))
 #' @export
-shpsrf <- function(z, p = 2, T = NULL, w = NULL, xlim = NULL, ylim = NULL,
+shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
                    ngrid = 41, x0 = NULL) {
-  r <- .sv("shpsrf", list(z = as.matrix(z), p = p, T = T, w = w, xlim = xlim,
-                          ylim = ylim, ngrid = ngrid, x0 = x0), "list")
+  r <- .sv("shpsrf", list(z = as.matrix(z), p = p, rot = rot, w = w,
+                          xlim = xlim, ylim = ylim, ngrid = ngrid, x0 = x0),
+           "list")
   attr(r, "in") <- list(pts = as.matrix(z))
   r
 }
@@ -307,7 +309,9 @@ shpsrf <- function(z, p = 2, T = NULL, w = NULL, xlim = NULL, ylim = NULL,
   .psg(g$tx, g$ty, lwd = 0.9)
   for (a in 0:2) {
     i <- g$lanc == a
-    if (any(i)) graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.95)
+    if (any(i)) {
+      graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.95)
+    }
   }
   for (q in 1:3) {
     graphics::text(g$ttx[q], g$tty[q], .pmx(c(xl, yl, zl)[q]),
