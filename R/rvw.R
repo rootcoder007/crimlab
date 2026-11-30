@@ -35,6 +35,13 @@
 #' still open and not yet reviewed are censored, and that median is not a
 #' Kaplan-Meier estimate of the time to review.
 #'
+#' Notation as above, stays \eqn{i} in groups \eqn{g} (`by`).
+#' Algorithm: one pass per band and group, beta quantiles for the
+#' limits; nothing is iterated. Assumptions: the stays are independent
+#' trials for the intervals (repeated stays of one person are not), the
+#' recorded review day is the day it was held, and an open stay's length
+#' runs to the end of the data.
+#'
 #' @param first The day of the stay on which it was first reviewed, `NA` for
 #'   a stay never reviewed: numbers from 0.
 #' @param due The day by which a review is due: one number above 0.
@@ -137,7 +144,11 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #' sum m_i d_i / (100 sum d_i),}
 #' the share of all days of the group's stays on which the entitlement
 #' was missed (each stay weighted by its length). Stays are taken as
-#' independent for the intervals; repeated stays of one person are not.
+#' independent for the intervals (the assumption of the exact interval);
+#' repeated stays of one person are not. Notation: stays \eqn{i} with
+#' \eqn{m_i}, \eqn{d_i}, groups \eqn{g}; `net` counts \eqn{m_i >
+#' r_i}{m_i > r_i}, \eqn{r_i} = `ref`, and `most` \eqn{r_i > 50}{r_i > 50}.
+#' Algorithm: one pass per group; closed forms and beta quantiles.
 #'
 #' @param miss The percentage of the days of each stay on which the
 #'   entitlement was missed: numbers from 0 to 100.
@@ -218,6 +229,12 @@ entcmp <- function(miss, days = NULL, by = NULL, hours = NULL, ref = NULL,
 #' and 11) found the share of reviews that kept a person in a Structured
 #' Intervention Unit to run from 37.5% to over 75% across twelve decision
 #' makers, with and without the one who had decided fewest.
+#'
+#' Notation as below; the leave-one-out row of decision maker \eqn{j} is
+#' the same test on the others. Algorithm: one tabulation, closed forms,
+#' \eqn{O(n + m^2)}{O(n + m^2)}. Assumptions: the cases are independent
+#' and assigned to decision makers without regard to their features (as
+#' if at random); the chi-square reference is asymptotic.
 #'
 #' The test takes the cases as shared without regard to who decides; where
 #' they are not, a difference may be one of the cases and not of the
