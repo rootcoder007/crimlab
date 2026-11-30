@@ -87,10 +87,10 @@ test_that("kmrec(w = ) is the rows repeated by their counts", {
   a <- r$km[r$km$grp == "a", ]
   expect_equal(a$surv, c(7 / 11, 7 / 11, 0), tolerance = 1e-15)
   expect_equal(a$se[1], 7 / 11 * sqrt(4 / (11 * 7)), tolerance = 1e-14)
-  skip_if_not_installed("survival")
-  s <- survival::survfit(survival::Surv(tm, ev) ~ g, weights = w)
+  # survfit(weights = w) of survival, stored in ref/kmr.txt (dev/ref/kmr.R)
+  s <- refget("kmr")$wt
   expect_equal(r$km$surv, s$surv, tolerance = 1e-12)
-  expect_equal(r$km$nrisk, s$n.risk, tolerance = 1e-12)
+  expect_equal(r$km$nrisk, s$nrisk, tolerance = 1e-12)
 })
 
 test_that("bad input is refused", {
@@ -119,7 +119,6 @@ test_that("cumhaz is the Nelson-Aalen sum within each group", {
                            2 / 3, 2 / 3), tolerance = 1e-15)
   expect_equal(k$cumhaz, ave(k$nevent / k$nrisk, k$grp, FUN = cumsum),
                tolerance = 1e-15)
-  skip_if_not_installed("survival")
-  f <- survival::survfit(survival::Surv(tm, ev) ~ g, ctype = 1)
-  expect_equal(k$cumhaz, f$cumhaz, tolerance = 1e-14)
+  # survfit(ctype = 1) of survival, stored in ref/kmr.txt
+  expect_equal(k$cumhaz, refget("kmr")$na, tolerance = 1e-14)
 })

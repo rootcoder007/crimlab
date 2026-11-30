@@ -1,8 +1,9 @@
 # coxphr(), cmprk(), rskval() and dynprb(): hard-coded values computed
 # once with survival 3.8.6 (coxph(), cox.zph(), concordance(), basehaz(),
 # survfit()), cmprsk 2.2.12 (cuminc()), pROC 1.19.0.1 (roc.test()),
-# stats::glm() and lme4 2.0.1 (glmer()); the same packages again where
-# installed, on larger synthetic data; hand cases; and the refusals.
+# stats::glm() and lme4 2.0.1 (glmer()); the same packages (and prodlim)
+# on larger synthetic data, their values stored in ref/evt.txt by
+# dev/ref/evt.R; hand cases; and the refusals.
 
 # ---- coxphr -------------------------------------------------------------
 
@@ -117,7 +118,6 @@ test_that("coxphr: clusters, weights, truncation, baseline", {
 })
 
 test_that("coxphr: agrees with survival on synthetic data", {
-  skip_if_not_installed("survival")
   set.seed(11)
   n <- 300
   z1 <- rnorm(n)
@@ -132,46 +132,36 @@ test_that("coxphr: agrees with survival on synthetic data", {
   st <- c("s1", "s2")[1 + (seq_len(n) %% 2)]
   t0 <- pmax(tm - 1 - (seq_len(n) %% 9), 0) - 0.5
   X <- data.frame(z1, z2, g)
-  ctl <- survival::coxph.control(eps = 1e-13, toler.chol = 1e-14,
-                                 iter.max = 50)
-  S <- survival::Surv
+  # coxph() of survival (eps 1e-13) with cox.zph(), concordance(), the
+  # Schoenfeld residuals and basehaz(), stored in ref/evt.txt by
+  # dev/ref/evt.R
+  ref <- refget("evt")$cox
+  expect_equal(c(sum(z1), sum(tm), sum(ww)), ref$inp, tolerance = 1e-12,
+               info = "inputs changed")
   cmp <- function(r, m) {
-    expect_equal(r$coef$est, unname(coef(m)), tolerance = 1e-8)
+    expect_equal(r$coef$est, m$est, tolerance = 1e-8)
     expect_equal(r$var, m$var, ignore_attr = TRUE, tolerance = 1e-7)
     expect_equal(unname(r$loglik), m$loglik, tolerance = 1e-10)
     expect_equal(r$test$stat[2L], m$score, tolerance = 1e-8)
-    z <- survival::cox.zph(m, terms = FALSE)$table
-    expect_equal(r$zph$chisq, unname(z[, 1L]), tolerance = 1e-7)
-    expect_equal(r$zph$p, unname(z[, 3L]), tolerance = 1e-7)
-    cc <- survival::concordance(m)
-    expect_equal(r$conc[["c"]], cc$concordance, tolerance = 1e-10)
-    expect_equal(r$conc[["se"]], sqrt(cc$var), tolerance = 1e-8)
+    expect_equal(r$zph$chisq, m$zchi, tolerance = 1e-7)
+    expect_equal(r$zph$p, m$zp, tolerance = 1e-7)
+    expect_equal(r$conc[["c"]], m$conc[1], tolerance = 1e-10)
+    expect_equal(r$conc[["se"]], m$conc[2], tolerance = 1e-8)
     s1 <- sort(as.matrix(r$sch[, -(1:2)]))
-    expect_equal(s1, sort(residuals(m, "schoenfeld")), tolerance = 1e-7)
-    if (!is.null(m$naive.var)) {
-      expect_equal(r$nvar, m$naive.var, ignore_attr = TRUE,
-                   tolerance = 1e-7)
+    expect_equal(s1, m$sch, tolerance = 1e-7)
+    if (!is.null(m$nvar)) {
+      expect_equal(r$nvar, m$nvar, ignore_attr = TRUE, tolerance = 1e-7)
     }
-    b <- survival::basehaz(m, centered = FALSE)
-    lab <- if (is.null(b$strata)) "all" else sub(".*=", "", b$strata)
-    k <- match(paste(r$base$strata, r$base$time), paste(lab, b$time))
-    expect_equal(r$base$haz, b$hazard[k], tolerance = 1e-7)
+    b <- m$base
+    k <- match(paste(r$base$strata, r$base$time), paste(b$lab, b$time))
+    expect_equal(r$base$haz, b$haz[k], tolerance = 1e-7)
   }
-  cmp(coxphr(tm, ev, X),
-      survival::coxph(S(tm, ev) ~ z1 + z2 + g, control = ctl))
-  cmp(coxphr(tm, ev, X, ties = "breslow"),
-      survival::coxph(S(tm, ev) ~ z1 + z2 + g, ties = "breslow",
-                      control = ctl))
-  cmp(coxphr(tm, ev, X, strata = st, w = ww, clus = cl),
-      survival::coxph(S(tm, ev) ~ z1 + z2 + g + survival::strata(st),
-                      weights = ww, cluster = cl, control = ctl))
-  cmp(coxphr(tm, ev, X, start = t0),
-      survival::coxph(S(t0, tm, ev) ~ z1 + z2 + g, control = ctl))
+  cmp(coxphr(tm, ev, X), ref$efron)
+  cmp(coxphr(tm, ev, X, ties = "breslow"), ref$bres)
+  cmp(coxphr(tm, ev, X, strata = st, w = ww, clus = cl), ref$strat)
+  cmp(coxphr(tm, ev, X, start = t0), ref$entry)
   cmp(coxphr(tm, ev, X, start = t0, strata = st, w = ww, clus = cl,
-             ties = "breslow"),
-      survival::coxph(S(t0, tm, ev) ~ z1 + z2 + g + survival::strata(st),
-                      weights = ww, cluster = cl, ties = "breslow",
-                      control = ctl))
+             ties = "breslow"), ref$all)
   # a covariate that changes over time: each person split at time 6
   late <- tm > 6
   id <- c(seq_len(n), which(late))
@@ -182,10 +172,8 @@ test_that("coxphr: agrees with survival on synthetic data", {
               cbind(X[late, c("z1", "z2")], per = 1))
   X2$zl <- X2$z1 * X2$per
   r <- coxphr(t2, e2, X2[c("z1", "z2", "zl")], start = s2, clus = id)
-  m <- survival::coxph(S(s2, t2, e2) ~ z1 + z2 + zl, data = X2,
-                       cluster = id, control = ctl)
-  expect_equal(r$coef$est, unname(coef(m)), tolerance = 1e-8)
-  expect_equal(r$coef$se, unname(sqrt(diag(m$var))), tolerance = 1e-7)
+  expect_equal(r$coef$est, ref$tv$est, tolerance = 1e-8)
+  expect_equal(r$coef$se, ref$tv$se, tolerance = 1e-7)
 })
 
 test_that("coxphr: order of rows, labels, edge cases", {
@@ -365,32 +353,30 @@ test_that("cmprk: agrees with survival and cmprsk on synthetic data", {
     expect_equal(unname(s[k, 1]) + km$surv, rep(1, nrow(km)),
                  tolerance = 1e-12)
   }
-  skip_if_not_installed("survival")
-  sf <- survival::survfit(
-    survival::Surv(tt, factor(cs, c("0", "a", "b", "c"))) ~ g
-  )
-  ss <- summary(sf, times = sort(unique(tt)), extend = FALSE)
+  # survfit() of survival with the causes as states, and cuminc() of
+  # cmprsk with Gray's test, stored in ref/evt.txt by dev/ref/evt.R
+  ref <- refget("evt")$cr
+  ss <- ref$sf
   for (gg in unique(g)) {
     for (k in 1:3) {
       a <- r$cif[r$cif$grp == gg & r$cif$cause == c("a", "b", "c")[k], ]
       i <- ss$strata == paste0("g=", gg)
       j <- match(a$time, ss$time[i])
-      expect_equal(a$cif, ss$pstate[i, k + 1L][j], tolerance = 1e-12)
-      expect_equal(a$se, ss$std.err[i, k + 1L][j], tolerance = 1e-10)
+      expect_equal(a$cif, ss$pstate[i, k][j], tolerance = 1e-12)
+      expect_equal(a$se, ss$se[i, k][j], tolerance = 1e-10)
     }
   }
-  skip_if_not_installed("cmprsk")
-  ci <- cmprsk::cuminc(tt, cs, g, cencode = "0")
-  expect_equal(r$test$stat, unname(ci$Tests[, "stat"]), tolerance = 1e-9)
-  expect_equal(r$test$p, unname(ci$Tests[, "pv"]), tolerance = 1e-9)
+  expect_equal(r$test$stat, ref$gray$stat, tolerance = 1e-9)
+  expect_equal(r$test$p, ref$gray$p, tolerance = 1e-9)
   a <- r$cif[r$cif$grp == "y" & r$cif$cause == "b", ]
-  e <- cmprsk::timepoints(ci["y b"], a$time)$est
-  expect_equal(a$cif, as.numeric(e), tolerance = 1e-12)
+  e <- ref$gray$yb[match(a$time, ref$gray$time)]
+  expect_equal(a$cif, e, tolerance = 1e-12)
   # continuous times, two groups
   t2 <- rexp(n)
+  expect_equal(c(sum(tt), sum(cs == "a"), sum(t2)), ref$inp,
+               tolerance = 1e-12, info = "inputs changed")
   r2 <- cmprk(t2, cs, g == "x", cens = "0")
-  c2 <- cmprsk::cuminc(t2, cs, g == "x", cencode = "0")
-  expect_equal(r2$test$stat, unname(c2$Tests[, "stat"]), tolerance = 1e-9)
+  expect_equal(r2$test$stat, ref$gray2, tolerance = 1e-9)
 })
 
 test_that("cmprk: order, labels, one cause, edge cases", {
@@ -594,7 +580,6 @@ test_that("rskval: counts, levels, ties and degenerate groups", {
 })
 
 test_that("rskval: agrees with pROC and glm on synthetic data", {
-  skip_if_not_installed("pROC")
   set.seed(5)
   n <- 500
   lp <- rnorm(n)
@@ -603,19 +588,16 @@ test_that("rskval: agrees with pROC and glm on synthetic data", {
   p2 <- plogis(lp + rnorm(n))
   g <- c("a", "b", "c")[1 + seq_len(n) %% 3]
   r <- rskval(p, y, g, score2 = p2)
-  ro <- pROC::roc(y, p, quiet = TRUE, direction = "<")
-  r2 <- pROC::roc(y, p2, quiet = TRUE, direction = "<")
-  expect_equal(r$auc$auc[1L], as.numeric(pROC::auc(ro)),
-               tolerance = 1e-12)
-  expect_equal(r$auc$se[1L]^2, pROC::var(ro, method = "delong"),
-               tolerance = 1e-10)
-  tt <- pROC::roc.test(ro, r2, method = "delong", paired = TRUE)
-  expect_equal(r$pair$z[1L], unname(tt$statistic), tolerance = 1e-9)
-  expect_equal(r$pair$p[1L], tt$p.value, tolerance = 1e-9)
-  ra <- pROC::roc(y[g == "a"], p[g == "a"], quiet = TRUE, direction = "<")
-  rb <- pROC::roc(y[g == "b"], p[g == "b"], quiet = TRUE, direction = "<")
-  tu <- pROC::roc.test(ra, rb, method = "delong", paired = FALSE)
-  expect_equal(r$dif$z[1L], unname(tu$statistic), tolerance = 1e-9)
+  # pROC's auc(), var(method = "delong") and roc.test() (paired, and
+  # groups a and b unpaired), stored in ref/evt.txt by dev/ref/evt.R
+  ro <- refget("evt")$rk
+  expect_equal(c(sum(y), sum(p), sum(p2)), ro$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(r$auc$auc[1L], ro$auc, tolerance = 1e-12)
+  expect_equal(r$auc$se[1L]^2, ro$var, tolerance = 1e-10)
+  expect_equal(r$pair$z[1L], ro$pair[1], tolerance = 1e-9)
+  expect_equal(r$pair$p[1L], ro$pair[2], tolerance = 1e-9)
+  expect_equal(r$dif$z[1L], ro$dif, tolerance = 1e-9)
   m <- stats::glm(y ~ qlogis(p), stats::binomial())
   expect_equal(c(r$cal$int[1L], r$cal$slope[1L]), unname(coef(m)),
                tolerance = 1e-6)
@@ -911,15 +893,13 @@ test_that("coxphr: w alone is a frequency, with clus a sampling weight", {
   e <- coxphr(tm[i], ev[i], X[i, ], ties = "breslow", clus = i)
   expect_equal(s$var, e$var, tolerance = 1e-9)
   expect_false(isTRUE(all.equal(s$var, s$nvar)))
-  skip_if_not_installed("survival")
-  m <- survival::coxph(survival::Surv(tm, ev) ~ z + u, weights = k,
-                       robust = TRUE,
-                       control = survival::coxph.control(
-                         eps = 1e-13, toler.chol = 1e-14, iter.max = 50
-                       ))
+  # coxph(weights = k, robust = TRUE) of survival, ref/evt.txt
+  m <- refget("evt")$cox$rob
+  expect_equal(c(sum(z), sum(tm), sum(ev)), m$inp, tolerance = 1e-12,
+               info = "inputs changed")
   s2 <- coxphr(tm, ev, X, w = k, clus = seq_len(n))
   expect_equal(s2$var, m$var, ignore_attr = TRUE, tolerance = 1e-8)
-  expect_equal(s2$nvar, m$naive.var, ignore_attr = TRUE, tolerance = 1e-8)
+  expect_equal(s2$nvar, m$nvar, ignore_attr = TRUE, tolerance = 1e-8)
 })
 
 # ---- cmprk: counts and a named censoring level --------------------------
@@ -995,10 +975,8 @@ test_that("rskval: a table of counts gives what its cases give", {
     list("`cost` must be a single number", c(0.1, 0.2), c(0, 1),
          cost = c(1, 2))
   ))
-  skip_if_not_installed("pROC")
-  ro <- pROC::roc(tb$recon[i], tb$level[i], quiet = TRUE, direction = "<")
-  expect_equal(a$auc$se^2, pROC::var(ro, method = "delong"),
-               tolerance = 1e-9)
+  # pROC's DeLong variance on the cases, ref/evt.txt
+  expect_equal(a$auc$se^2, refget("evt")$rk$tbvar, tolerance = 1e-9)
 })
 
 # ---- coxphr: absolute risk, a model applied as given, the formulas ------
@@ -1168,14 +1146,11 @@ test_that("coxphr: absolute risk at given times and covariates", {
   hu <- max(bu$haz[bu$time <= 6])
   lp1 <- sum(c(0.5, 0, 1) * q$coef$est)
   expect_equal(q$risk$risk[1L], 1 - exp(-hu * exp(lp1)))
-  skip_if_not_installed("survival")
-  d <- data.frame(tm, ev, z, g, st)
-  m <- survival::coxph(survival::Surv(tm, ev) ~ z + g +
-                         survival::strata(st), d)
-  sf <- summary(survival::survfit(
-    m, newdata = data.frame(z = c(0.5, -1), g = c("c", "a"), st = "u")
-  ), times = 6)
-  expect_equal(q$risk$risk[1:2], as.numeric(1 - sf$surv), tolerance = 1e-6)
+  # 1 - survfit() at 6 of the stratified coxph() of survival, ref/evt.txt
+  sf <- refget("evt")$cox$risk
+  expect_equal(c(sum(z), sum(tm), sum(ev)), sf$inp, tolerance = 1e-12,
+               info = "inputs changed")
+  expect_equal(q$risk$risk[1:2], sf$risk, tolerance = 1e-6)
 })
 
 test_that("coxphr: a published model applied without refitting", {
@@ -1422,14 +1397,16 @@ test_that("rskval: weighting recovers what dropping loses", {
   expect_gt(dr$cal$oe - full$cal$oe, 0.06)
   expect_lt(abs(ip$auc$auc - full$auc$auc), 0.01)
   expect_lt(abs(ip$brier$brier - full$brier$brier), 0.005)
-  skip_if_not_installed("prodlim")
   tm <- pmin(tt, cc)[1:300]
   ev <- as.numeric(tt <= cc)[1:300]
-  G <- prodlim::prodlim(prodlim::Hist(tm, ev) ~ 1, reverse = TRUE)
-  gm <- function(u) stats::predict(G, times = u - 1e-9)
+  # the reverse Kaplan-Meier of prodlim just before 2 and before each
+  # time, stored in ref/evt.txt by dev/ref/evt.R
+  G <- refget("evt")$rk$cens
+  expect_equal(c(sum(tm), sum(ev)), G$inp, tolerance = 1e-12,
+               info = "inputs changed")
   y1 <- ev == 1 & tm <= 2
-  w <- ifelse(tm > 2, 1 / gm(2), 0)
-  w <- ifelse(y1, 1 / vapply(tm, gm, 0), w)
+  w <- ifelse(tm > 2, 1 / G$g2, 0)
+  w <- ifelse(y1, 1 / G$gt, w)
   r <- rskval(p[1:300], time = tm, event = ev, at = 2)
   expect_equal(r$brier$brier, sum(w * (p[1:300] - y1)^2) / sum(w),
                tolerance = 1e-10)
@@ -1538,10 +1515,8 @@ test_that("cmprk: Gray's score and covariance, term by term", {
   expect_equal(sum(z[2:3] * solve(V[2:3, 2:3], z[2:3])), st)
   re <- cmprk(tm, cs, c(a = "z", b = "y", c = "x")[gp])
   expect_equal(re$test$stat, r$test$stat, tolerance = 1e-10)
-  skip_if_not_installed("cmprsk")
-  expect_equal(r$test$stat,
-               unname(cmprsk::cuminc(tm, cs, gp)$Tests[, "stat"]),
-               tolerance = 1e-10)
+  # cuminc() of cmprsk, ref/evt.txt
+  expect_equal(r$test$stat, refget("evt")$cr$hand, tolerance = 1e-10)
 })
 
 # ---- dynprb: the documented formulas, computed from their text ----------
