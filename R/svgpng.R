@@ -51,7 +51,8 @@
 #' the line. Text is drawn in a stroke font of the package's own: centre
 #' lines of ASCII 32 to 126 stroked with round ends at width
 #' \eqn{0.08\,f}{0.08 f} for the font size \eqn{f}{f}
-#' (\eqn{0.13\,f}{0.13 f} bold), cap height \eqn{10 f / 14}{10 f / 14};
+#' (\eqn{0.13\,f}{0.13 f} bold, each glyph then
+#' \eqn{0.05\,f}{0.05 f} wider), cap height \eqn{10 f / 14}{10 f / 14};
 #' any other character is an open box.
 #'
 #' @section Algorithm:

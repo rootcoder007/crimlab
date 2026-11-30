@@ -178,20 +178,21 @@ unsigned next(const std::string &s, std::size_t &i) {
 
 double tpen(double sz, bool bold) { return sz * (bold ? 0.13 : 0.08); }
 
-double tadv(const std::string &s, double sz) {
+double tadv(const std::string &s, double sz, bool bold) {
   double a = 0;
   for (std::size_t i = 0; i < s.size();) {
     const char *g = glyph(next(s, i));
-    a += num(g);
+    a += num(g) + (bold ? 0.7 : 0);  // 0.05 em
   }
   return a * sz / 14;
 }
 
-void tpath(const std::string &s, double sz, const double *m, Path &out) {
+void tpath(const std::string &s, double sz, bool bold, const double *m,
+           Path &out) {
   const double u = sz / 14;
   double pen = 0;
   auto put = [&](Sub &st, double gx, double gy) {
-    const double x = pen + gx * u, y = -gy * u;
+    const double x = pen + (gx + (bold ? 0.35 : 0)) * u, y = -gy * u;
     st.p.push_back({m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]});
   };
   for (std::size_t i = 0; i < s.size();) {
@@ -222,7 +223,7 @@ void tpath(const std::string &s, double sz, const double *m, Path &out) {
       }
     }
     if (!st.p.empty()) out.push_back(st);
-    pen += adv * u;
+    pen += (adv + (bold ? 0.7 : 0)) * u;
   }
 }
 
