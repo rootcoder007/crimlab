@@ -703,3 +703,88 @@ int clab_shaccst(const int *cand, const int *typ, const int *own, int h, int w, 
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+namespace {
+
+// In-place 2-D DFT of an h by w complex image (column major) by the 1-D
+// FFT along columns, then rows.
+void fft2(std::vector<double> &re, std::vector<double> &im, int h, int w, int inv) {
+  std::vector<double> tr(static_cast<std::size_t>(w)), ti(static_cast<std::size_t>(w));
+  for (int c = 0; c < w; ++c) clab_fft(re.data() + static_cast<std::size_t>(h) * c, im.data() + static_cast<std::size_t>(h) * c, h, inv);
+  for (int r = 0; r < h; ++r) {
+    for (int c = 0; c < w; ++c) {
+      tr[c] = re[r + static_cast<std::size_t>(h) * c];
+      ti[c] = im[r + static_cast<std::size_t>(h) * c];
+    }
+    clab_fft(tr.data(), ti.data(), w, inv);
+    for (int c = 0; c < w; ++c) {
+      re[r + static_cast<std::size_t>(h) * c] = tr[c];
+      im[r + static_cast<std::size_t>(h) * c] = ti[c];
+    }
+  }
+}
+
+}  // namespace
+
+int clab_phcorr(const double *a, const double *b, int h, int w, int mthd, double *s, double *pk) CLAB_TRY {
+  if (h < 1 || w < 1 || (h & (h - 1)) || (w & (w - 1)) || mthd < 0 || mthd > 1) return CLAB_EARG;
+  const std::size_t N = static_cast<std::size_t>(h) * w;
+  double ma = 0, mb = 0;
+  for (std::size_t k = 0; k < N; ++k) {
+    if (!std::isfinite(a[k]) || !std::isfinite(b[k])) return CLAB_EDOM;
+    ma += a[k];
+    mb += b[k];
+  }
+  ma /= N;
+  mb /= N;
+  std::vector<double> ar(N), ai(N, 0.0), br(N), bi(N, 0.0);
+  double va = 0, vb = 0;
+  for (std::size_t k = 0; k < N; ++k) {
+    ar[k] = a[k] - ma;
+    br[k] = b[k] - mb;
+    va += ar[k] * ar[k];
+    vb += br[k] * br[k];
+  }
+  if (mthd == 0 && (!(va > 0) || !(vb > 0))) return CLAB_EDOM;
+  if (mthd == 1) {  // the phase does not depend on the means except at frequency 0
+    for (std::size_t k = 0; k < N; ++k) {
+      ar[k] = a[k];
+      br[k] = b[k];
+    }
+  }
+  fft2(ar, ai, h, w, 0);
+  fft2(br, bi, h, w, 0);
+  double mx = 0;
+  for (std::size_t k = 0; k < N; ++k) {  // A conj(B)
+    const double r = ar[k] * br[k] + ai[k] * bi[k], i = ai[k] * br[k] - ar[k] * bi[k];
+    ar[k] = r;
+    ai[k] = i;
+    mx = std::max(mx, std::hypot(r, i));
+  }
+  if (mthd == 1) {
+    for (std::size_t k = 0; k < N; ++k) {
+      const double m = std::hypot(ar[k], ai[k]);
+      if (m < 1e-12 * mx || !(m > 0)) {
+        ar[k] = 0;
+        ai[k] = 0;
+      } else {
+        ar[k] /= m;
+        ai[k] /= m;
+      }
+    }
+  }
+  fft2(ar, ai, h, w, 1);
+  // the inverse is unnormalised: N times the circular correlation
+  const double dn = static_cast<double>(N);
+  const double sc = mthd == 0 ? dn * dn * std::sqrt(va / dn) * std::sqrt(vb / dn) : dn;
+  std::size_t bk = 0;
+  for (std::size_t k = 0; k < N; ++k) {
+    s[k] = ar[k] / sc;
+    if (s[k] > s[bk]) bk = k;
+  }
+  pk[0] = s[bk];
+  pk[1] = static_cast<double>(bk % h);
+  pk[2] = static_cast<double>(bk / h);
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

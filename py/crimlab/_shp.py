@@ -116,3 +116,20 @@ def shacc(x: Any, shape: Any = "hull", minpx: Any = 4, swear: Any = 0.8, minwear
     17.7.3.
     """
     return jcall("shacc", x=x, shape=shape, minpx=minpx, swear=swear, minwear=minwear, conn=conn)
+
+
+def phcorr(a: Any, b: Any, mthd: Any = "poc") -> Any:
+    r"""Phase-only or normalised cross-correlation of two images.
+
+    The arguments and the result are those of R's ``phcorr()``.
+
+    Notes
+    -----
+    NCC :math:`\rho(s) = \sum_x (a(x) - \bar a)(b(x - s) - \bar b)/(HW
+    \sigma_a\sigma_b)`; POC :math:`q(s) = (HW)^{-1}\sum_k A\bar B/|A\bar
+    B|\, e^{2\pi i\langle k, s\rangle}`; circular shifts, sides padded to
+    powers of 2 with each image's mean; the peak and its signed shift.
+    Not in Wiesner et al. (2021); a score for score-based likelihood
+    ratios after calibration. Kuglin and Hines (1975).
+    """
+    return jcall("phcorr", a=a, b=b, mthd=mthd)
