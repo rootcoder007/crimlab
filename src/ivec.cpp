@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// libcrimlab, the i-vector domain of forensic voice comparison (Morrison,
+// Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez 2021, Handbook of
+// Forensic Statistics sec. 20.5 and appendix 20A): Baum-Welch statistics
+// of recordings against a diagonal-covariance UBM, the total variability
+// matrix T by EM with the minimum-divergence step and i-vector extraction
+// (clab_ivtrn); canonical linear discriminant functions (clab_cldfr); the
+// two-covariance PLDA likelihood ratio (clab_pldalr).
+#include <cmath>
+#include <vector>
+
+#include "crimlab.h"
+#include "kutil.h"
+#include "sgnl.h"
+#include "svk.h"
+
+namespace {
+
+const double kLog2Pi = 1.8378770664093454835606594728112;
+
+// Zeroth and centred first order statistics of one recording (rows a..b-1
+// of X): n (G), f (G by M, f[g + G m]).
+void bwstat(const double *w, const double *mu, const double *v, int G, int M, const double *X, long long nt,
+            long long a, long long b, std::vector<double> &n, std::vector<double> &f) {
+  n.assign(G, 0.0);
+  f.assign(static_cast<std::size_t>(G) * M, 0.0);
+  std::vector<double> lp(G);
+  for (long long i = a; i < b; ++i) {
+    double mx = -HUGE_VAL;
+    for (int g = 0; g < G; ++g) {
+      double s = std::log(w[g]);
+      for (int m = 0; m < M; ++m) {
+        const double e = X[i + nt * m] - mu[g + G * m], vv = v[g + G * m];
+        s -= 0.5 * (kLog2Pi + std::log(vv) + e * e / vv);
+      }
+      lp[g] = s;
+      if (s > mx) mx = s;
+    }
+    double t = 0;
+    for (int g = 0; g < G; ++g) t += std::exp(lp[g] - mx);
+    for (int g = 0; g < G; ++g) {
+      const double ga = std::exp(lp[g] - mx) / t;
+      n[g] += ga;
+      for (int m = 0; m < M; ++m) f[g + static_cast<std::size_t>(G) * m] += ga * (X[i + nt * m] - mu[g + G * m]);
+    }
+  }
+}
+
+// Posterior of phi for one recording: L^-1 (li) and the mean (ph).
+bool post(const svk::Mat &T, const double *v, int G, int M, int R, const std::vector<double> &n,
+          const std::vector<double> &f, svk::Mat &li, std::vector<double> &ph) {
+  svk::Mat L = svk::eye(R);
+  std::vector<double> bv(R, 0.0);
+  for (int g = 0; g < G; ++g) {
+    for (int m = 0; m < M; ++m) {
+      const int row = g * M + m;
+      const double iv = 1.0 / v[g + G * m];
+      const double fm = f[g + static_cast<std::size_t>(G) * m];
+      for (int r = 0; r < R; ++r) {
+        const double tr = T(row, r) * iv;
+        bv[r] += tr * fm;
+        for (int s = 0; s < R; ++s) L(r, s) += n[g] * tr * T(row, s);
+      }
+    }
+  }
+  if (!svk::inv(L, li)) return false;
+  ph.assign(R, 0.0);
+  for (int r = 0; r < R; ++r) {
+    for (int s = 0; s < R; ++s) ph[r] += li(r, s) * bv[s];
+  }
+  return true;
+}
+
+}  // namespace
+
+int clab_ivtrn(const double *w, const double *mu, const double *v, int G, int M, const double *X, long long nt,
+               const long long *off, int J, int R, int maxit, int md, int seed, int init, double *T,
+               double *iv) CLAB_TRY {
+  if (G < 1 || M < 1 || J < 1 || R < 1 || maxit < 0 || off[0] != 0 || off[J] != nt) return CLAB_EARG;
+  for (int j = 0; j < J; ++j) {
+    if (off[j + 1] <= off[j]) return CLAB_EARG;
+  }
+  for (int g = 0; g < G; ++g) {
+    if (!(w[g] > 0) || !std::isfinite(w[g])) return CLAB_EDOM;
+    for (int m = 0; m < M; ++m) {
+      if (!std::isfinite(mu[g + G * m]) || !(v[g + G * m] > 0) || !std::isfinite(v[g + G * m])) return CLAB_EDOM;
+    }
+  }
+  for (long long i = 0; i < nt * M; ++i) {
+    if (!std::isfinite(X[i])) return CLAB_EDOM;
+  }
+  const int GM = G * M;
+  svk::Mat Tm(GM, R);
+  if (init) {
+    for (int k = 0; k < GM * R; ++k) Tm.v[k] = T[k];
+  } else {
+    svk::rng rg(seed);
+    for (int k = 0; k < GM * R; ++k) Tm.v[k] = rg.norm();
+  }
+  std::vector<std::vector<double>> ns(J), fs(J);
+  for (int j = 0; j < J; ++j) bwstat(w, mu, v, G, M, X, nt, off[j], off[j + 1], ns[j], fs[j]);
+  svk::Mat li;
+  std::vector<double> ph;
+  for (int it = 0; it < maxit; ++it) {
+    std::vector<svk::Mat> A(G, svk::Mat(R, R)), C(G, svk::Mat(M, R));
+    svk::Mat Ps(R, R);
+    for (int j = 0; j < J; ++j) {
+      if (!post(Tm, v, G, M, R, ns[j], fs[j], li, ph)) return CLAB_EDOM;
+      for (int r = 0; r < R; ++r) {
+        for (int s = 0; s < R; ++s) {
+          const double e = li(r, s) + ph[r] * ph[s];
+          Ps(r, s) += e;
+          for (int g = 0; g < G; ++g) A[g](r, s) += ns[j][g] * e;
+        }
+      }
+      for (int g = 0; g < G; ++g) {
+        for (int m = 0; m < M; ++m) {
+          for (int r = 0; r < R; ++r) C[g](m, r) += fs[j][g + static_cast<std::size_t>(G) * m] * ph[r];
+        }
+      }
+    }
+    // T_g = C_g A_g^-1 (the order of eq. 20A.7 transposed: T_g is M by R)
+    for (int g = 0; g < G; ++g) {
+      svk::Mat Ti;
+      if (!svk::solve(A[g], svk::tr(C[g]), Ti)) return CLAB_EDOM;  // A symmetric: (C A^-1)' = A^-1 C'
+      for (int m = 0; m < M; ++m) {
+        for (int r = 0; r < R; ++r) Tm(g * M + m, r) = Ti(r, m);
+      }
+    }
+    if (md) {
+      for (double &e : Ps.v) e /= J;
+      svk::Mat up;
+      if (!svk::chol(Ps, up)) return CLAB_EDOM;
+      Tm = svk::mul(Tm, svk::tr(up));  // Q = up', Q Q' = P^-1
+    }
+  }
+  for (int j = 0; j < J; ++j) {
+    if (!post(Tm, v, G, M, R, ns[j], fs[j], li, ph)) return CLAB_EDOM;
+    for (int r = 0; r < R; ++r) iv[j + static_cast<long long>(J) * r] = ph[r];
+  }
+  for (int k = 0; k < GM * R; ++k) T[k] = Tm.v[k];
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

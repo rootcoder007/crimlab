@@ -66,6 +66,20 @@ int clab_vadrm(const double *x, long long n, int len, int hop, double thr, doubl
  * finite or (CMVN) a window with no variation. */
 int clab_cepnm(const double *x, int n, int d, int mthd, int win, double *out);
 
+/* i-vectors (Dehak et al. 2011; Handbook of Forensic Statistics app. 20A).
+ * UBM: G weights w, means mu and variances v (G by M, column major,
+ * diagonal covariances). Recordings: X (nt by M frames, column major),
+ * recording j = rows off[j]..off[j + 1] - 1, j < J. T (G M by R, row
+ * g * M + m) trained by maxit EM iterations from standard normal draws of
+ * R's generator set by seed (column major), each followed (md != 0) by
+ * the minimum-divergence step T_g <- T_g Q, Q Q' = mean of E[phi phi'];
+ * iv (J by R) the posterior means with the final T. With maxit = 0 and
+ * init != 0, T is taken as given (extraction only). CLAB_EARG for bad
+ * sizes; CLAB_EDOM for a value not finite, a weight or variance not
+ * positive, or a singular step. */
+int clab_ivtrn(const double *w, const double *mu, const double *v, int G, int M, const double *X, long long nt,
+               const long long *off, int J, int R, int maxit, int md, int seed, int init, double *T, double *iv);
+
 /* (more declarations above this line) */
 
 #ifdef __cplusplus

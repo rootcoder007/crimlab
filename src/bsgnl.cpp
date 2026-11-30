@@ -4,6 +4,7 @@
 // vadrm, cepnm, and the FFT for the tests): the R functions check the
 // arguments in their own words and pass plain doubles; these call the
 // kernels of sgnl.cpp and build the results. Nothing calls back into R.
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -146,6 +147,32 @@ SEXP C_clab_r_cepnm(SEXP x, SEXP mthd, SEXP win) {
   Rf_setAttrib(o, R_DimNamesSymbol, Rf_getAttrib(x, R_DimNamesSymbol));
   UNPROTECT(1);
   return o;
+}
+
+// ivtrn(): the UBM, the stacked frames and the offsets checked in R; Ti
+// NULL (train from draws) or the G M by R matrix to extract with.
+SEXP C_clab_r_ivtrn(SEXP w, SEXP mu, SEXP v, SEXP X, SEXP off, SEXP R, SEXP maxit, SEXP md, SEXP seed, SEXP Ti) {
+  clab::who = "ivtrn";
+  const int G = static_cast<int>(XLENGTH(w)), M = Rf_ncols(mu), J = static_cast<int>(XLENGTH(off)) - 1;
+  const int r = Rf_asInteger(R);
+  const long long nt = Rf_nrows(X);
+  std::vector<long long> of(static_cast<std::size_t>(J) + 1);
+  for (int j = 0; j <= J; ++j) of[j] = static_cast<long long>(REAL(off)[j]);
+  SEXP T = PROTECT(Rf_allocMatrix(REALSXP, G * M, r));
+  const int init = !Rf_isNull(Ti);
+  if (init) std::copy(REAL(Ti), REAL(Ti) + XLENGTH(Ti), REAL(T));
+  SEXP iv = PROTECT(Rf_allocMatrix(REALSXP, J, r));
+  const int rc = clab_ivtrn(REAL(w), REAL(mu), REAL(v), G, M, REAL(X), nt, of.data(), J, r, Rf_asInteger(maxit),
+                            Rf_asLogical(md) == 1, Rf_asInteger(seed), init, REAL(T), REAL(iv));
+  if (rc == CLAB_EDOM) fail("a step of the EM algorithm is singular, or the UBM is not valid.");
+  if (rc != CLAB_OK) fail("the recordings or the sizes are not valid.");
+  static const char *const nm[] = {"T", "iv", ""};
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+  SET_VECTOR_ELT(out, 0, T);
+  SET_VECTOR_ELT(out, 1, iv);
+  out = clab::nlist(out, nm);
+  UNPROTECT(3);
+  return out;
 }
 
 }  // extern "C"

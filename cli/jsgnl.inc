@@ -251,4 +251,101 @@ bool cepnm(Ctx &c, Val &out) {
   return true;
 }
 
+// A list of recordings (each a matrix of d columns) stacked column major,
+// with the offsets.
+inline bool recs(Ctx &c, const char *nm, int d, std::vector<double> &X, std::vector<long long> &off) {
+  const Val &o = c[nm];
+  if (o.t != Val::ARR || o.a.empty()) return c.fail("`%s` must be a list of numeric matrices", nm);
+  std::vector<std::vector<double>> ms;
+  off.assign(1, 0);
+  for (std::size_t k = 0; k < o.a.size(); ++k) {
+    int nr = 0, nc = 0;
+    std::vector<double> v;
+    CK(nmat(c, o.a[k], nm, nr, nc, v));
+    if (nc != d || nr < 1) return c.fail("`%s[[%d]]` must be a finite numeric matrix of %d columns", nm, int(k + 1), d);
+    off.push_back(off.back() + nr);
+    ms.push_back(v);
+  }
+  const long long nt = off.back();
+  X.assign(static_cast<std::size_t>(nt) * d, 0.0);
+  for (std::size_t k = 0; k < ms.size(); ++k) {
+    const long long nr = off[k + 1] - off[k];
+    for (int j = 0; j < d; ++j) {
+      for (long long i = 0; i < nr; ++i) X[off[k] + i + nt * j] = ms[k][i + nr * j];
+    }
+  }
+  return true;
+}
+
+// The UBM object of gmmubm(): w, mu, var.
+inline bool ubm(Ctx &c, std::vector<double> &w, std::vector<double> &mu, std::vector<double> &v, int &G, int &M) {
+  const Val &u = c["ubm"];
+  if (u.t != Val::OBJ) return c.fail("`ubm` must be a list of `w`, `mu` and `var` (gmmubm()$ubm)");
+  const Val *pw = nullptr, *pm = nullptr, *pv = nullptr;
+  for (std::size_t k = 0; k < u.k.size(); ++k) {
+    if (u.k[k] == "w") pw = &u.a[k];
+    if (u.k[k] == "mu") pm = &u.a[k];
+    if (u.k[k] == "var") pv = &u.a[k];
+  }
+  if (!pw || !pm || !pv) return c.fail("`ubm` must be a list of `w`, `mu` and `var` (gmmubm()$ubm)");
+  Dv dw;
+  CK(num(c, *pw, "ubm$w", dw));
+  w = dw.v;
+  int r1 = 0, c1 = 0, r2 = 0, c2 = 0;
+  CK(nmat(c, *pm, "ubm$mu", r1, c1, mu));
+  CK(nmat(c, *pv, "ubm$var", r2, c2, v));
+  G = static_cast<int>(w.size());
+  M = c1;
+  if (r1 != G || r2 != G || c2 != c1) {
+    return c.fail("`ubm$mu` and `ubm$var` must be %d-row matrices of one size", G);
+  }
+  for (double e : w) {
+    if (!(e > 0)) return c.fail("`ubm$w` must be positive");
+  }
+  for (double e : v) {
+    if (!(e > 0)) return c.fail("`ubm` must have finite means and positive variances");
+  }
+  return true;
+}
+
+bool ivtrn(Ctx &c, Val &out) {
+  std::vector<double> w, mu, v, X, Y;
+  int G = 0, M = 0;
+  CK(ubm(c, w, mu, v, G, M));
+  std::vector<long long> off, of2;
+  CK(recs(c, "trn", M, X, off));
+  const int J = static_cast<int>(off.size()) - 1;
+  if (J < 2) return c.fail("`trn` must hold at least two recordings");
+  double r, mi, sd;
+  bool md = true;
+  CK(nd(c, "r", 10, r, 1, 10000));
+  CK(nd(c, "maxit", 10, mi, 0, 1e6));
+  CK(nd(c, "seed", 1, sd, -2147483647.0, 2147483647.0));
+  CK(flagd(c, "md", true, md));
+  if (r != std::floor(r) || mi != std::floor(mi) || sd != std::floor(sd)) {
+    return c.fail("`r`, `maxit` and `seed` must be whole numbers");
+  }
+  const int R = static_cast<int>(r);
+  std::vector<double> T(static_cast<std::size_t>(G) * M * R), iv(static_cast<std::size_t>(J) * R);
+  int rc = clab_ivtrn(w.data(), mu.data(), v.data(), G, M, X.data(), off.back(), off.data(), J, R,
+                      static_cast<int>(mi), md, static_cast<int>(sd), 0, T.data(), iv.data());
+  if (rc != CLAB_OK) return c.fail("a step of the EM algorithm is singular, or the UBM is not valid.");
+  out = vobj();
+  put(out, "T", vmat(T, G * M, R));
+  put(out, "iv", vmat(iv, J, R));
+  if (c.has("new")) {
+    CK(recs(c, "new", M, Y, of2));
+    const int J2 = static_cast<int>(of2.size()) - 1;
+    std::vector<double> nv(static_cast<std::size_t>(J2) * R);
+    rc = clab_ivtrn(w.data(), mu.data(), v.data(), G, M, Y.data(), of2.back(), of2.data(), J2, R, 0, 0, 0, 1,
+                    T.data(), nv.data());
+    if (rc != CLAB_OK) return c.fail("the new recordings are not valid.");
+    put(out, "new", vmat(nv, J2, R));
+  }
+  put(out, "r", vnum(r));
+  put(out, "maxit", vnum(mi));
+  put(out, "md", vbool(md));
+  return true;
+}
+
 }  // namespace sg
