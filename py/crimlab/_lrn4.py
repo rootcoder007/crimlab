@@ -130,3 +130,30 @@ def tpsreg(x: Any, y: Any, lambda_: Any = None, df: Any = None, newx: Any = None
     Data, SIAM, doi:10.1137/1.9781611970128.
     """
     return jcall("tpsreg", x=x, y=y, lambda_=lambda_, df=df, newx=newx)
+
+
+def krrfit(x: Any, y: Any, kern: Any = "radial", sigma: Any = None, degree: Any = 1,
+           lambda_: Any = None, df: Any = None, newx: Any = None) -> Any:
+    r"""Kernelised (kernel ridge) regression (Berk 2016, sec. 2.9).
+
+    Returns ``fit``, ``pred``, ``alpha``, ``b``, ``lambda``, ``df``,
+    ``rss``, ``gcv`` and ``grid``. ``sigma`` None: :math:`1/p`, as R.
+
+    Notes
+    -----
+    :math:`\hat f(x) = b + \sum_i \alpha_i k(x, x_i)` minimising
+    :math:`\lVert y - K\alpha - b1 \rVert^2 + \lambda \alpha^\top K\alpha`;
+    radial :math:`e^{-\sigma \lVert u-v \rVert^2}`, ANOVA
+    :math:`(\sum_j e^{-\sigma (u_j - v_j)^2})^D`, linear :math:`u^\top v`;
+    :math:`(K + \lambda I)\alpha + b1 = y`, :math:`1^\top\alpha = 0`.
+
+    References
+    ----------
+    Berk (2016), sec. 2.9; Karatzoglou et al. (2004), J. Stat. Softw.
+    11(9), doi:10.18637/jss.v011.i09.
+    """
+    if sigma is None:
+        p = len(x[0]) if hasattr(x[0], "__len__") else 1
+        sigma = 1.0 / p
+    return jcall("krrfit", x=x, y=y, kern=kern, sigma=sigma, degree=degree, lambda_=lambda_, df=df,
+                 newx=newx)
