@@ -59,6 +59,11 @@
 #'   leaf (`act`, from 1) or its estimated effect (`est`, `NA` for a leaf
 #'   without estimation rows).
 #' }
+#' The kept models of [ldafit()], [knnfit()], [nbfit()], [qrfor()] and
+#' [gamfit()] (their `mdl`, the fit itself, or JSON of either from
+#' [lrmdl()]) are forecast by their own kernels: classes and
+#' probabilities (`pred`, `prob`, `lev`), quantiles (`pred`, `mean`), or
+#' responses (`pred`); their fields are listed on their help pages.
 #' The forecasts are computed by the kernels [predict()] calls, on the
 #' same numbers, so they agree to the last bit with `predict()` on the
 #' fitted object, in R and in every other language.
