@@ -80,7 +80,7 @@
 #' The g-formula also needs a correct outcome model, g-estimation a
 #' correct treatment model and a correct structural model (no effect
 #' modification beyond \eqn{q(L)}); when the models are wrong the
-#' estimates are biased in different directions, so a large gap between
+#' estimates are biased in different ways, so a large gap between
 #' the two is a warning. Time-varying treatments (the general g-formula by
 #' Monte Carlo simulation) are not done.
 #'
@@ -105,6 +105,7 @@
 #'   default) or `"binom"` (logistic).
 #' @param int `TRUE` for products of the treatment with every column of
 #'   `x` (in the outcome model, or as effect modifiers of `"gest"`).
+#'   Default `FALSE`.
 #' @param reps The bootstrap samples: a whole number from 0. Default `199`.
 #' @inheritParams cbatt
 #' @return An object of class `gform`, a list: `res`, a data frame (`par`,

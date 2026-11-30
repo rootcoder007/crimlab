@@ -255,7 +255,8 @@ fairdf <- function(pred, grp = NULL, y = NULL, base = NULL, conf = 0.95,
 #'
 #' @param period The period of each case: labels (text, numbers or a
 #'   factor), sorted as [fair()] sorts groups; ISO dates as text sort in
-#'   time order.
+#'   time order. The default `NULL` is refused unless `pred` is a `clpre`
+#'   list from [clprep()] that holds `period`.
 #' @param city `NULL` (one place, labelled `"all"`), or the city of each
 #'   case: labels.
 #' @inheritParams fairdf

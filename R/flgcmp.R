@@ -44,7 +44,7 @@
 #' \eqn{= \bar y(B_q \setminus A_q)}{= ybar(B_q not A_q)}, `a`
 #' \eqn{= \bar y(A_q)}{= ybar(A_q)} and `b` \eqn{= \bar y(B_q)}{=
 #' ybar(B_q)}; `oboth`, `oaonly` and `obonly` count the cases with a
-#' known outcome behind the first three rates.
+#' known outcome and a positive weight behind the first three rates.
 #'
 #' @section Systemic failure across K systems:
 #' With the scores \eqn{s^{(1)} = a}{s1 = a}, \eqn{s^{(2)} = b}{s2 = b}

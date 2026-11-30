@@ -100,7 +100,8 @@
 #'   number, at least 1 (1 for none). Default `1`.
 #' @param norm `TRUE` to scale each cohort's means to 1 in the period
 #'   before adoption. Default `TRUE`.
-#' @param mbar `NULL`, or the bounds on the departure from parallel trends
+#' @param mbar `NULL` (the default: no sensitivity bounds), or the bounds
+#'   on the departure from parallel trends
 #'   relative to the largest before adoption: numbers from 0.
 #' @param target `NULL` for the mean effect after adoption, or one event
 #'   time from 0.

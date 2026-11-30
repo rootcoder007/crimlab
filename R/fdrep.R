@@ -66,6 +66,7 @@
 #' @param grp The groups: labels, or a list of label vectors.
 #' @param lambda The amount of repair, from 0 (none) to 1 (full). Default `1`.
 #' @param narm `TRUE` to leave rows with a missing group unchanged.
+#'   Default `FALSE`.
 #' @return A list of class `fdrep`: `x`, the repaired features in the form
 #'   of the input; `cols`, the names of the repaired columns; `lambda`.
 #' @references Feldman, M., Friedler, S. A., Moeller, J., Scheidegger, C.

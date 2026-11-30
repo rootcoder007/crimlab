@@ -114,7 +114,8 @@
 #'   one block.
 #' @param base The base group: `NULL` for the first, its label, or its
 #'   position.
-#' @param w `NULL`, or weights of the least squares fits: numbers from 0.
+#' @param w `NULL` (every weight 1), or weights of the least squares fits:
+#'   numbers from 0.
 #' @param clus `NULL`, or cluster labels for the cluster-robust variance
 #'   and the cluster bootstrap.
 #' @param level The confidence level of the intervals, between 0 and 1.
@@ -124,6 +125,7 @@
 #' @param seed `NULL` to use R's generator as it stands, or one whole number
 #'   for the bootstrap (the caller's stream is restored).
 #' @param narm `TRUE` to drop cases with a missing value in any input.
+#'   Default `FALSE`.
 #' @return An object of class `gelbd`, a list: `gap`, one row per non-base
 #'   group: `group`, `base` and `basese` (the base fit's coefficient and
 #'   se), `full` and `fullse`, `diff` (base minus full) with `se`, `lo`,
