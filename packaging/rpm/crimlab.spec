@@ -16,7 +16,7 @@ BuildRequires:  make
 Statistical methods for courts, corrections, policing, forensic science
 and crime places, the compiled kernels of the R and Python packages
 crimlab. This package has the shared library libcrimlab and the crimlab
-command, which runs every function of the package on JSON or CSV input.
+command, which runs the functions of the package on JSON or CSV input.
 
 %package        devel
 Summary:        Headers for %{name}
