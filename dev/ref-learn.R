@@ -45,4 +45,4 @@ ref <- list(x = x, y = y, yb = yb, fold = fold, fits = fits,
                        dev = deviance(g)),
             made = list(R = R.version.string,
                         glmnet = as.character(packageVersion("glmnet"))))
-saveRDS(ref, "tests/testthat/ref-learn.rds", version = 2)
+saveRDS(ref, "tests/testthat/ref-learn.rds", version = 2, compress = "xz")
