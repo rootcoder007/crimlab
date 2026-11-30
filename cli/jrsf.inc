@@ -1723,6 +1723,15 @@ bool nbmix(Ctx &c, Val &out) {
     }
   }
   if (rc < 0) return ckstop(c, "no start gives a finite likelihood");
+  // a theta past 1e6 is the Poisson boundary (as R's nbmix())
+  double thx = 0;
+  for (std::size_t j = 0; j < k; ++j) thx = std::max(thx, std::exp(t[k * p + j]));
+  if (thx > 1e6) {
+    return ckstop(c,
+                  "a component reaches the Poisson boundary (theta %.3g > 1e6): its counts show no "
+                  "overdispersion; fit fewer components or a Poisson model for it",
+                  thx);
+  }
   if (qn::hcov(sat<int>(q), t.data(), nmnll, &d, v.data(), w3.data()) != 0) {
     return ckstop(c, "the information matrix is not positive definite at the fit");
   }
