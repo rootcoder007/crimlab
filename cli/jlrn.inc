@@ -920,8 +920,15 @@ bool bartfx(Ctx &c, Val &out) {
   CK(jlrn::seedd(c, sd));
   const bool hx = c.has("newx");
   if (hx) CK(jlrn::newx(c, p, xv, n, tv, nt));
-  const lrx::BartIn in = {xv.data(), n, p, y.data(), w.data(), f, ntr, nd, nsk, ncut, bs[0], pw[0], kk[0], nu[0], q[0],
-                          sg, sd, hx ? tv.data() : nullptr, hx ? nt : 0};
+  static const char *const mvs[] = {"bd", "all"};
+  int mv = 0;
+  CK(pickd(c, "moves", mvs, 2, 0, mv));
+  lrx::BartIn in = {xv.data(), n, p, y.data(), w.data(), f, ntr, nd, nsk, ncut, bs[0], pw[0], kk[0], nu[0], q[0],
+                    sg, sd, hx ? tv.data() : nullptr, hx ? nt : 0};
+  if (mv == 1) {
+    in.pchg = 0.4;
+    in.pswp = 0.1;
+  }
   lrx::BartOut o;
   CK(kchk(c, lrx::bartfx(in, o)));
   out = vobj();
@@ -930,5 +937,22 @@ bool bartfx(Ctx &c, Val &out) {
   put(out, "sigma", f == 0 ? vauto(o.sig) : Val());
   put(out, "acc", vnum(static_cast<double>(o.acc) / (static_cast<double>(ntr) * (nd + nsk))));
   put(out, "off", vnum(o.off));
+  put(out, "moves", vstr(mvs[mv]));
+  {
+    // the splits on each column per kept draw and the inclusion proportions
+    std::vector<double> vc(o.vcnt.size()), vp(sat<std::size_t>(p), 0.0);
+    for (int d = 0; d < nd; ++d) {
+      double s = 0.0;
+      for (int j = 0; j < p; ++j) s += o.vcnt[sat<std::size_t>(d) * p + j];
+      for (int j = 0; j < p; ++j) {
+        const double v = o.vcnt[sat<std::size_t>(d) * p + j];
+        vc[sat<std::size_t>(j) * nd + d] = v;
+        vp[j] += v / (s > 0.0 ? s : 1.0);
+      }
+    }
+    for (double &v : vp) v /= nd;
+    put(out, "varcount", vmat(vc, nd, p));
+    put(out, "vip", vauto(vp));
+  }
   return true;
 }

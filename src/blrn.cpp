@@ -336,12 +336,17 @@ SEXP C_clab_r_bartfx(SEXP x, SEXP y, SEXP w, SEXP ctl, SEXP par, SEXP seed, SEXP
   const int *c = INTEGER_RO(ctl);
   const double *a = REAL_RO(par);
   const int n = nr(x), nt = Rf_isNull(xt) ? 0 : nr(xt);
-  const lrx::BartIn in = {REAL_RO(x), n, nc(x), REAL_RO(y), REAL_RO(w), c[0], c[1], c[2], c[3], c[4], a[0], a[1], a[2],
-                          a[3], a[4], a[5], static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), dp(xt), nt};
+  lrx::BartIn in = {REAL_RO(x), n, nc(x), REAL_RO(y), REAL_RO(w), c[0], c[1], c[2], c[3], c[4], a[0], a[1], a[2],
+                    a[3], a[4], a[5], static_cast<unsigned int>(std::fmod(d1(seed), 4294967296.0)), dp(xt), nt};
+  // par[6], par[7] when given: the probabilities of a change and a swap
+  if (Rf_length(par) >= 8) {
+    in.pchg = a[6];
+    in.pswp = a[7];
+  }
   lrx::BartOut *o = held<lrx::BartOut>(&np);
   clab::kchk(lrx::bartfx(in, *o), nullptr);
-  static const char *const nm[] = {"ftr", "fte", "sig", "off", "acc"};
-  SEXP r = lst(5, nm, &np);
+  static const char *const nm[] = {"ftr", "fte", "sig", "off", "acc", "vcnt"};
+  SEXP r = lst(6, nm, &np);
   // draws as ndpost x n matrices (the kernel keeps them draw by draw)
   std::vector<double> a1(o->ftr.size()), a2(o->fte.size());
   const int nd = c[2];
@@ -354,6 +359,14 @@ SEXP C_clab_r_bartfx(SEXP x, SEXP y, SEXP w, SEXP ctl, SEXP par, SEXP seed, SEXP
   SET_VECTOR_ELT(r, 2, dv(o->sig, &np));
   SET_VECTOR_ELT(r, 3, Rf_ScalarReal(o->off));
   SET_VECTOR_ELT(r, 4, Rf_ScalarReal(static_cast<double>(o->acc)));
+  {
+    const int p = nc(x);
+    std::vector<double> a3(o->vcnt.size());
+    for (int d = 0; d < nd; ++d) {
+      for (int j = 0; j < p; ++j) a3[static_cast<std::size_t>(j) * nd + d] = o->vcnt[static_cast<std::size_t>(d) * p + j];
+    }
+    SET_VECTOR_ELT(r, 5, dm(a3, nd, p, &np));
+  }
   UNPROTECT(np);
   return r;
 }

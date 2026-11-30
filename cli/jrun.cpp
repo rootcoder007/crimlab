@@ -2222,7 +2222,7 @@ const Ent ents[] = {
     {"sgbst", "x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?", sgbst},
     {"svmfit", "x y cost? gamma? cw? w? eps? maxit? newx?", svmfit},
     {"mlpfit", "x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed?", mlpfit},
-    {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed?", bartfx},
+    {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed? moves?", bartfx},
     {"crchyp", "x y home?", crchyp},
     {"hitscr", "s home", hitscr},
     {"rtmfit", "y lay cell? rad? kind? level?", rtmfit},
