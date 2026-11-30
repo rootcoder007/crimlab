@@ -1,0 +1,507 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// libcrimlab, scaling: correspondence analysis (Borg and Groenen 2005,
+// section 24.2; Greenacre 1984), the weighted Euclidean biplot (Greenacre
+// and Groenen 2016), the vector model of unfolding (Tucker 1960; Borg and
+// Groenen 2005, section 16.2) and the additive constant of Cailliez (1983)
+// that makes dissimilarities Euclidean (Borg and Groenen 2005, section
+// 19.3).
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+#include "kutil.h"
+#include "svk.h"
+
+namespace svk {
+
+namespace scx {
+
+std::size_t z(int i) { return static_cast<std::size_t>(i); }
+
+// sum over k < dims of the squared columns of m, row by row
+std::vector<double> rss(const Mat &m, int dims) {
+  std::vector<double> r(z(m.r));
+  for (int k = 0; k < dims; ++k) {
+    for (int i = 0; i < m.r; ++i) r[z(i)] += m(i, k) * m(i, k);
+  }
+  return r;
+}
+
+// The SVD of a with the dimensions of singular value above a relative 1e-12
+// kept (at most kmax).
+int tsvd(const Mat &a, int kmax, Mat &u, std::vector<double> &d, Mat &v) {
+  svd(a, u, d, v);
+  int K = 0;
+  while (K < static_cast<int>(d.size()) && K < kmax && d[z(K)] > 1e-12 * std::max(d[0], 1e-300)) ++K;
+  return K;
+}
+
+Mat keep(const Mat &m, int K) {
+  Mat o(m.r, K);
+  for (int k = 0; k < K; ++k) {
+    for (int i = 0; i < m.r; ++i) o(i, k) = m(i, k);
+  }
+  return o;
+}
+
+}  // namespace scx
+
+using scx::z;
+
+// --- correspondence analysis ------------------------------------------------------
+
+bool k_corran(const Node &a, Node &out, std::string &err) {
+  Mat F;
+  if (!getm(a, "F", F, err)) return false;
+  const int I = F.r, J = F.c;
+  if (I < 2 || J < 2) {
+    err = "`F` must be a table of two rows and two columns at least.";
+    return false;
+  }
+  double n = 0;
+  for (double e : F.v) {
+    if (!(e >= 0)) {
+      err = "`F` must hold non-negative numbers (counts or rates).";
+      return false;
+    }
+    n += e;
+  }
+  std::vector<double> r(z(I)), c(z(J));
+  for (int j = 0; j < J; ++j) {
+    for (int i = 0; i < I; ++i) {
+      r[z(i)] += F(i, j) / n;
+      c[z(j)] += F(i, j) / n;
+    }
+  }
+  for (int i = 0; i < I; ++i) {
+    if (!(r[z(i)] > 0)) {
+      err = msg("`F` row %d is all zero: it has no profile.", i + 1);
+      return false;
+    }
+  }
+  for (int j = 0; j < J; ++j) {
+    if (!(c[z(j)] > 0)) {
+      err = msg("`F` column %d is all zero: it has no profile.", j + 1);
+      return false;
+    }
+  }
+  // S = Dr^-1/2 (P - r c') Dc^-1/2 = U Phi V'
+  Mat S(I, J);
+  for (int j = 0; j < J; ++j) {
+    for (int i = 0; i < I; ++i) S(i, j) = (F(i, j) / n - r[z(i)] * c[z(j)]) / std::sqrt(r[z(i)] * c[z(j)]);
+  }
+  Mat U, V;
+  std::vector<double> ph;
+  const int K = scx::tsvd(S, std::min(I, J) - 1, U, ph, V);
+  if (K == 0) {
+    err = "`F` has independent rows and columns exactly: no dimension to show.";
+    return false;
+  }
+  Mat rp(I, K), rs(I, K), cp(J, K), cs(J, K);
+  double ti = 0;
+  std::vector<double> in(z(K)), sh(z(K));
+  for (int k = 0; k < K; ++k) {
+    in[z(k)] = ph[z(k)] * ph[z(k)];
+    ti += in[z(k)];
+    for (int i = 0; i < I; ++i) {
+      rs(i, k) = U(i, k) / std::sqrt(r[z(i)]);
+      rp(i, k) = rs(i, k) * ph[z(k)];
+    }
+    for (int j = 0; j < J; ++j) {
+      cs(j, k) = V(j, k) / std::sqrt(c[z(j)]);
+      cp(j, k) = cs(j, k) * ph[z(k)];
+    }
+  }
+  for (int k = 0; k < K; ++k) sh[z(k)] = in[z(k)] / ti;
+  // inertia of a point (mass times squared chi-square distance to the
+  // centroid), its contributions to the axes and the axes' to it
+  const std::vector<double> rd = scx::rss(rp, K), cd = scx::rss(cp, K);
+  Mat rct(I, K), rco(I, K), cct(J, K), cco(J, K);
+  std::vector<double> rin(z(I)), cin(z(J));
+  for (int i = 0; i < I; ++i) {
+    rin[z(i)] = r[z(i)] * rd[z(i)];
+    for (int k = 0; k < K; ++k) {
+      rct(i, k) = r[z(i)] * rp(i, k) * rp(i, k) / in[z(k)];
+      rco(i, k) = rd[z(i)] > 0 ? rp(i, k) * rp(i, k) / rd[z(i)] : 0.0;
+    }
+  }
+  for (int j = 0; j < J; ++j) {
+    cin[z(j)] = c[z(j)] * cd[z(j)];
+    for (int k = 0; k < K; ++k) {
+      cct(j, k) = c[z(j)] * cp(j, k) * cp(j, k) / in[z(k)];
+      cco(j, k) = cd[z(j)] > 0 ? cp(j, k) * cp(j, k) / cd[z(j)] : 0.0;
+    }
+  }
+  out.add("sv", vec(std::vector<double>(ph.begin(), ph.begin() + K)));
+  out.add("inertia", vec(in));
+  out.add("share", vec(sh));
+  out.add("total", num(ti));
+  out.add("chisq", num(n * ti));
+  out.add("df", ival(static_cast<double>(I - 1) * (J - 1)));
+  out.add("rmass", vec(r));
+  out.add("cmass", vec(c));
+  out.add("rowp", mnode(rp));
+  out.add("rows", mnode(rs));
+  out.add("colp", mnode(cp));
+  out.add("cols", mnode(cs));
+  out.add("rin", vec(rin));
+  out.add("cin", vec(cin));
+  out.add("rctr", mnode(rct));
+  out.add("rcor", mnode(rco));
+  out.add("cctr", mnode(cct));
+  out.add("ccor", mnode(cco));
+  return true;
+}
+
+// --- weighted Euclidean biplot -------------------------------------------------------
+
+bool k_webip(const Node &a, Node &out, std::string &err) {
+  Mat X, D;
+  std::vector<double> r;
+  int mi;
+  double tol;
+  if (!getm(a, "X", X, err) || !getm(a, "D", D, err) || !getv(a, "mass", r, err, false, true) ||
+      !geti(a, "maxit", mi, err, 1) || !getd(a, "tol", tol, err, 0, HUGE_VAL)) {
+    return false;
+  }
+  const int n = X.r, m = X.c;
+  if (n < 3 || m < 1) {
+    err = "`X` must have three rows (cases) at least.";
+    return false;
+  }
+  if (D.r != n || D.c != n) {
+    err = msg("`D` must be a %d by %d matrix of dissimilarities between the rows of `X`.", n, n);
+    return false;
+  }
+  for (double e : D.v) {
+    if (!(e >= 0) || !std::isfinite(e)) {
+      err = "`D` must hold finite non-negative dissimilarities.";
+      return false;
+    }
+  }
+  if (r.empty()) r.assign(z(n), 1.0 / n);
+  if (static_cast<int>(r.size()) != n) {
+    err = msg("`mass` must be NULL or %d non-negative numbers, one per row of `X`.", n);
+    return false;
+  }
+  double rt = 0;
+  for (double e : r) {
+    if (!(e >= 0)) {
+      err = "`mass` must hold non-negative numbers.";
+      return false;
+    }
+    rt += e;
+  }
+  if (!(rt > 0)) {
+    err = "`mass` must not be all zero.";
+    return false;
+  }
+  for (double &e : r) e /= rt;
+  // a_k = sum_{i<j} r_i r_j (x_ik - x_jk)^2; the update w_k <- b_k(s) / a_k
+  // with b_k(s) = s_k sum_{i<j} r_i r_j c_ij (x_ik - x_jk)^2, c_ij = delta /
+  // d_ij(s) (0 when d_ij(s) = 0): Greenacre and Groenen (2016, Appendix 1).
+  std::vector<double> ak(z(m));
+  double ed = 0;
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) {
+      const double rr = r[z(i)] * r[z(j)];
+      ed += rr * D(i, j) * D(i, j);
+      for (int k = 0; k < m; ++k) ak[z(k)] += rr * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
+    }
+  }
+  for (int k = 0; k < m; ++k) {
+    if (!(ak[z(k)] > 0)) {
+      err = msg("`X` column %d is constant (over the rows with mass): it gets no weight.", k + 1);
+      return false;
+    }
+  }
+  if (!(ed > 0)) {
+    err = "`D` must not be all zero.";
+    return false;
+  }
+  std::vector<double> w(z(m), 1.0);
+  auto dist = [&](const std::vector<double> &s, int i, int j) {
+    double v = 0;
+    for (int k = 0; k < m; ++k) v += s[z(k)] * s[z(k)] * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
+    return std::sqrt(v);
+  };
+  auto stress = [&](const std::vector<double> &s) {
+    double v = 0;
+    for (int j = 1; j < n; ++j) {
+      for (int i = 0; i < j; ++i) {
+        const double e = D(i, j) - dist(s, i, j);
+        v += r[z(i)] * r[z(j)] * e * e;
+      }
+    }
+    return v / ed;
+  };
+  double st = stress(w);
+  int it = 0;
+  for (it = 1; it <= mi; ++it) {
+    if (kutil::stop(static_cast<double>(n) * n * m)) {
+      err.clear();
+      return false;
+    }
+    std::vector<double> b(z(m));
+    for (int j = 1; j < n; ++j) {
+      for (int i = 0; i < j; ++i) {
+        const double d = dist(w, i, j);
+        if (!(d > 0)) continue;
+        const double cc = r[z(i)] * r[z(j)] * D(i, j) / d;
+        for (int k = 0; k < m; ++k) b[z(k)] += cc * (X(i, k) - X(j, k)) * (X(i, k) - X(j, k));
+      }
+    }
+    std::vector<double> wn(z(m));
+    for (int k = 0; k < m; ++k) wn[z(k)] = w[z(k)] * b[z(k)] / ak[z(k)];
+    const double sn = stress(wn);
+    const bool done = std::fabs(st - sn) <= tol * std::max(st, 1e-300);
+    w = wn;
+    st = sn;
+    if (done) break;
+  }
+  if (it > mi) it = mi;
+  double sdd = 0, sdl = 0;
+  Mat Dw(n, n);
+  for (int j = 0; j < n; ++j) {
+    for (int i = 0; i < n; ++i) Dw(i, j) = i == j ? 0.0 : dist(w, i, j);
+  }
+  for (int j = 1; j < n; ++j) {
+    for (int i = 0; i < j; ++i) {
+      sdl += r[z(i)] * r[z(j)] * D(i, j) * Dw(i, j);
+      sdd += r[z(i)] * r[z(j)] * Dw(i, j) * Dw(i, j);
+    }
+  }
+  // the biplot: Y = (I - 1 r')X, S = Dr^1/2 Y Dw^1/2 = U Dalpha V', with
+  // Dw = diag(w^2); F = Dr^-1/2 U Dalpha, A = Dw^-1/2 V, Gamma = Dw^1/2 V,
+  // Gamma* = V (Greenacre and Groenen 2016, eqs. 4-9)
+  std::vector<double> xm(z(m));
+  for (int k = 0; k < m; ++k) {
+    for (int i = 0; i < n; ++i) xm[z(k)] += r[z(i)] * X(i, k);
+  }
+  Mat S(n, m);
+  for (int k = 0; k < m; ++k) {
+    for (int i = 0; i < n; ++i) S(i, k) = std::sqrt(r[z(i)]) * (X(i, k) - xm[z(k)]) * w[z(k)];
+  }
+  Mat U, V;
+  std::vector<double> al;
+  const int K = scx::tsvd(S, std::min(n - 1, m), U, al, V);
+  Mat Fr(n, K), A(m, K), G(m, K), Gs(m, K), rct(n, K), rco(n, K), cct(m, K), cco(m, K);
+  std::vector<double> in(z(K));
+  double ti = 0;
+  for (int k = 0; k < K; ++k) {
+    in[z(k)] = al[z(k)] * al[z(k)];
+    ti += in[z(k)];
+  }
+  for (int k = 0; k < K; ++k) {
+    for (int i = 0; i < n; ++i) Fr(i, k) = r[z(i)] > 0 ? U(i, k) * al[z(k)] / std::sqrt(r[z(i)]) : 0.0;
+    for (int j = 0; j < m; ++j) {
+      Gs(j, k) = V(j, k);
+      G(j, k) = w[z(j)] * V(j, k);
+      A(j, k) = w[z(j)] > 0 ? V(j, k) / w[z(j)] : std::numeric_limits<double>::quiet_NaN();
+    }
+  }
+  for (int i = 0; i < n; ++i) {
+    double t = 0;
+    for (int k = 0; k < K; ++k) t += r[z(i)] * Fr(i, k) * Fr(i, k);
+    for (int k = 0; k < K; ++k) {
+      const double e = r[z(i)] * Fr(i, k) * Fr(i, k);
+      rct(i, k) = e / in[z(k)];
+      rco(i, k) = t > 0 ? e / t : 0.0;
+    }
+  }
+  for (int j = 0; j < m; ++j) {
+    double t = 0;
+    for (int k = 0; k < K; ++k) t += in[z(k)] * V(j, k) * V(j, k);
+    for (int k = 0; k < K; ++k) {
+      cct(j, k) = V(j, k) * V(j, k);
+      cco(j, k) = t > 0 ? in[z(k)] * V(j, k) * V(j, k) / t : 0.0;
+    }
+  }
+  std::vector<double> sh(z(K));
+  for (int k = 0; k < K; ++k) sh[z(k)] = in[z(k)] / ti;
+  out.add("w", vec(w));
+  out.add("stress", num(st));
+  out.add("tucker", num(sdd > 0 ? sdl * sdl / (ed * sdd) : 0.0));
+  out.add("iter", ival(it));
+  out.add("conv", lgl(it < mi));
+  out.add("dw", mnode(Dw));
+  out.add("mass", vec(r));
+  out.add("sv", vec(std::vector<double>(al.begin(), al.begin() + K)));
+  out.add("inertia", vec(in));
+  out.add("share", vec(sh));
+  out.add("rowp", mnode(Fr));
+  out.add("axes", mnode(A));
+  out.add("cols", mnode(G));
+  out.add("colc", mnode(Gs));
+  out.add("rctr", mnode(rct));
+  out.add("rcor", mnode(rco));
+  out.add("cctr", mnode(cct));
+  out.add("ccor", mnode(cco));
+  return true;
+}
+
+// --- vector model of unfolding --------------------------------------------------------
+
+bool k_vecunf(const Node &a, Node &out, std::string &err) {
+  Mat P, XS;
+  int nd;
+  bool ct;
+  if (!getm(a, "P", P, err) || !geti(a, "ndim", nd, err, 1) || !getb(a, "ctr", ct, err) ||
+      !getm(a, "xs", XS, err, false, true)) {
+    return false;
+  }
+  const int n = P.r, N = P.c;
+  if (n < 2 || N < 1) {
+    err = "`P` must have two rows (objects) at least.";
+    return false;
+  }
+  if (ct) {
+    for (int j = 0; j < N; ++j) {
+      double s = 0;
+      for (int i = 0; i < n; ++i) s += P(i, j) / n;
+      for (int i = 0; i < n; ++i) P(i, j) -= s;
+    }
+  }
+  double tss = 0;
+  for (double e : P.v) tss += e * e;
+  if (!(tss > 0)) {
+    err = "`P` is all zero (after centring): no preference to show.";
+    return false;
+  }
+  Mat X, Y;
+  std::vector<double> sv;
+  double rs = 0;
+  if (XS.v.empty()) {
+    // L(X; Y) = ||X Y' - P||^2: P = K Lambda L', X = K Lambda, Y = L
+    if (nd > std::min(n, N)) {
+      err = msg("`ndim` must be at most %d, the smaller side of `P`.", std::min(n, N));
+      return false;
+    }
+    Mat K, L;
+    svd(P, K, sv, L);
+    X = Mat(n, nd);
+    Y = Mat(N, nd);
+    for (int q = 0; q < nd; ++q) {
+      for (int i = 0; i < n; ++i) X(i, q) = K(i, q) * sv[z(q)];
+      for (int j = 0; j < N; ++j) Y(j, q) = L(j, q);
+    }
+    for (std::size_t q = z(nd); q < sv.size(); ++q) rs += sv[q] * sv[q];
+  } else {
+    // external: Y = P' X (X'X)^-1, least squares for the given objects
+    if (XS.r != n) {
+      err = msg("`xs` must have %d rows, one per object (row of `P`).", n);
+      return false;
+    }
+    X = XS;
+    Mat Xi;
+    if (!inv(tmul(X, X), Xi)) {
+      err = "`xs` must have columns that are not collinear.";
+      return false;
+    }
+    Y = mul(tmul(P, X), Xi);
+    const Mat H = mult(X, Y);
+    for (std::size_t e = 0; e < H.v.size(); ++e) rs += (H.v[e] - P.v[e]) * (H.v[e] - P.v[e]);
+  }
+  out.add("coords", mnode(X));
+  out.add("vectors", mnode(Y));
+  out.add("sv", vec(sv));
+  out.add("rss", num(rs));
+  out.add("fit", num(1 - rs / tss));
+  return true;
+}
+
+// --- additive constant ------------------------------------------------------------------
+
+namespace scx {
+
+// The smallest eigenvalue of B*(c) = -1/2 J ((delta + c)^2, 0 diagonal) J
+// over its largest absolute eigenvalue.
+double lmin(const Mat &D, double c, std::vector<double> &ev) {
+  const int n = D.r;
+  Mat A(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) A(i, j) = i == j ? 0.0 : (D(i, j) + c) * (D(i, j) + c);
+  }
+  std::vector<double> rm(z(n));
+  double gm = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) rm[z(i)] += A(i, j) / n;
+    gm += rm[z(i)] / n;
+  }
+  Mat B(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) B(i, j) = -0.5 * (A(i, j) - rm[z(i)] - rm[z(j)] + gm);
+  }
+  Mat vc;
+  eigsym(B, ev, vc);
+  double mx = 0;
+  for (double e : ev) mx = std::max(mx, std::fabs(e));
+  return mx > 0 ? ev.back() / mx : 0.0;
+}
+
+}  // namespace scx
+
+bool k_addcst(const Node &a, Node &out, std::string &err) {
+  Mat D;
+  if (!getm(a, "D", D, err)) return false;
+  const int n = D.r;
+  if (D.c != n || n < 3) {
+    err = "`D` must be a square matrix with three rows at least.";
+    return false;
+  }
+  double mn = HUGE_VAL, mx = 0;
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      if (i == j) continue;
+      const double e = D(i, j);
+      if (!std::isfinite(e) || std::fabs(e - D(j, i)) > 1e-10 * std::max(1.0, std::fabs(e))) {
+        err = "`D` must be a symmetric matrix of finite dissimilarities.";
+        return false;
+      }
+      mn = std::min(mn, e);
+      mx = std::max(mx, std::fabs(e));
+    }
+  }
+  // Euclidean at c iff B*(c) is positive semidefinite, which holds for every
+  // c >= c* (Cailliez 1983): bisection on c over [-min delta, hi], hi
+  // doubled until B*(hi) is positive semidefinite.
+  const double tol = -1e-12;
+  std::vector<double> ev;
+  double lo = -mn, hi = std::max(1.0, mx);
+  int k = 0;
+  while (scx::lmin(D, hi, ev) < tol) {
+    hi *= 2;
+    if (++k > 200) {
+      err = "no additive constant was found below 2^200: the dissimilarities are not finite enough.";
+      return false;
+    }
+  }
+  const bool floor = scx::lmin(D, lo, ev) >= tol;
+  if (!floor) {
+    for (int it = 0; it < 200 && hi - lo > 1e-13 * std::max(1.0, std::fabs(hi)); ++it) {
+      if (kutil::stop(static_cast<double>(n) * n * n)) {
+        err.clear();
+        return false;
+      }
+      const double c = 0.5 * (lo + hi);
+      (scx::lmin(D, c, ev) >= tol ? hi : lo) = c;
+    }
+  }
+  const double c = floor ? lo : hi;
+  scx::lmin(D, c, ev);
+  Mat Dc(n, n);
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) Dc(i, j) = i == j ? 0.0 : D(i, j) + c;
+  }
+  std::vector<double> e0;
+  scx::lmin(D, 0.0, e0);
+  out.add("c", num(c));
+  out.add("D", mnode(Dc));
+  out.add("ev", vec(ev));
+  out.add("ev0", vec(e0));
+  out.add("floor", lgl(floor));
+  return true;
+}
+
+}  // namespace svk

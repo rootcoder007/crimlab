@@ -11,3 +11,6 @@
 #include "t_chm.cpp"
 #include "cbk.cpp"
 #include "svdrw.cpp"
+#include "smx.cpp"
+#include "mdsbt.cpp"
+#include "scx.cpp"
