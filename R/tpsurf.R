@@ -54,7 +54,8 @@
 #'   `x` is a `tpsurf` result.
 #' @param z The value at each point.
 #' @param lam The smoothing: one number from 0 (0 interpolates). Default 0.
-#' @param nx,ny The size of the grid: whole numbers from 2 to 1000.
+#' @param nx,ny The size of the grid: whole numbers from 2 to 1000
+#'   (default 50; `ny` defaults to `nx`).
 #' @param ... Not used by `print()`; for `plot()`, passed to
 #'   [graphics::image()].
 #' @inheritParams chomap
