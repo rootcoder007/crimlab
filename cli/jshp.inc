@@ -306,7 +306,7 @@ bool phcorr(Ctx &c, Val &out) {
   const std::vector<double> pa = pad(a), pb = pad(b);
   std::vector<double> s(pa.size());
   double pk[3];
-  if (clab_phcorr(pa.data(), pb.data(), H, W, m == "ncc", s.data(), pk) != CLAB_OK) {
+  if (clab_phcorr(pa.data(), pb.data(), H, W, m == "poc", s.data(), pk) != CLAB_OK) {
     return c.fail("an image is constant: its correlation is not defined.");
   }
   const double sr = pk[1] > H / 2.0 ? pk[1] - H : pk[1], sc = pk[2] > W / 2.0 ? pk[2] - W : pk[2];
