@@ -353,9 +353,9 @@ police contacts, courts and custody, and the Truth and Reconciliation
 Commission's Calls to Action ask for that to end (Calls 30 to 42, on
 justice) and for the health gaps beside it to close (Call 19). Health and
 wellbeing are the context any evaluation of a policy, a court programme or
-a custodial regime has to be read against, so the methods for Statistics
-Canada's published tables of Indigenous health, the census profile and the
-Calls to Action are a part of crimlab, not an addition to it.
+a custodial regime has to be read against, so crimlab holds methods for
+Statistics Canada's published tables of Indigenous health, the census
+profile and the Calls to Action.
 
 Two sets of principles say whose data these are: OCAP(R) of the First
 Nations Information Governance Centre (ownership, control, access and
@@ -423,9 +423,9 @@ plot(cconc(rnbinom(200, mu = 2, size = 0.4), nsim = 0))
 ```
 
 Plots are black and grey on white. `plotopt()` sets the look for the
-session (for example `plotopt(palette = "okabe")` for colour), and each
-plot takes `main`, `col` and `pal`
-for one change. What this does not license: a plot shows the estimate and
+session (for example `plotopt(palette = "okabe")` for colour), and `main`,
+`col` and `pal` change one plot only. What this does not license: a plot
+shows the estimate and
 its interval as computed; a narrow interval drawn on a clean axis is no
 more credible than the assumptions of the method that produced it.
 
