@@ -377,7 +377,10 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #' `bands` and `band` is \eqn{\lceil |d_t| \, \mathrm{bands} / D
 #' \rceil}{ceiling(|d_t| bands / D)}, so the darkest shade marks the
 #' largest distances. The calendar shades each day by its value in nine
-#' equal steps between the least and the greatest value.
+#' equal steps between the least value \eqn{m} and the greatest \eqn{M}:
+#' shade \eqn{1 + \min(8, \lfloor 9 (y - m) / (M - m) \rfloor)}{1 +
+#' min(8, floor(9 (y - m) / (M - m)))}, the greatest value in the ninth
+#' step with the others of the top ninth.
 #'
 #' @param x For `plotcal()`, dates (or text `as.Date()` reads), one per
 #'   value of `y`.
@@ -428,8 +431,7 @@ plotcal <- function(x, y, ..., main = NULL, col = NULL, pal = NULL) {
   } else {
     .pcols(9L, col, NULL, "plotcal")
   }
-  r <- .prange(d$y)
-  lvl <- 1L + pmin(8L, floor(8 * (d$y - r[1L]) / diff(r)))
+  lvl <- .calsh(d$y)
   op <- .ppar()
   on.exit(graphics::par(op), add = TRUE)
   graphics::plot(c(0, 54), c(0, 8 * length(yrs)), type = "n", axes = FALSE,
@@ -941,4 +943,12 @@ plotcoh <- function(y, unit, time, first, win = c(-12, 12), ma = 3,
     }
   }
   o
+}
+
+#' plotcal(): the shade (1 to 9) of each value, nine equal steps from the
+#' least to the greatest finite value; NA stays NA
+#' @noRd
+.calsh <- function(y) {
+  r <- .prange(y)
+  1L + pmin(8L, floor(9 * (y - r[1L]) / diff(r)))
 }
