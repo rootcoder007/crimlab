@@ -35072,6 +35072,9 @@ def smacf(
     p: Any = 2,
     seed: Any = 42,
     smooth: Any = 0,
+    eps0: Any = None,
+    upd: Any = "exact",
+    relax: Any = False,
 ) -> Any:
     """SMACOF stress minimisation.
 
@@ -35124,6 +35127,28 @@ def smacf(
 
     Notes
     -----
+    Guttman transform X <- V^+ B(X) X with V = diag(W 1) - W, B_ij = -w_ij delta_ij /
+    d_ij(X) (i != j, d_ij > 1e-12), B_ii = -sum_(j != i) B_ij, until the raw stress
+    (1/2) sum w_ij (d_ij - delta_ij)^2 changes by less than tol or maxit steps;
+    conv says whether the criterion stopped it. Start: normal (seed 42) or init.
+    With cons (X = E C, E centred), p in [1, 2] (Minkowski) or nstart > 1: per
+    dimension s, x_s = (A_s + 11'/n)^-1 g_s (or c_s = (E'A_s E)^+ E'g_s), A_s the
+    Laplacian of w_ij |z_is - z_js|^(p-2) d_ij^(2-p), g_is = sum_j w_ij delta_ij
+    sign(z_is - z_js) |z_is - z_js|^(p-1) / d_ij^(p-1) (De Leeuw and Heiser 1980;
+    Groenen, Mathar and Heiser 1995); the best of nstart normal starts from seed;
+    extra parts p, C, lackfit, lackcon, starts, nlocal, nexp.
+    p > 2: d^2 <= (p - 1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) /
+    d^(p-2)) + c (Hessian bound 2(p - 1)); p = inf (dominance): a = v1 / (v1 - v2)
+    from the two largest |u_s| (gap kept at least 1e-3 max |u_s|), d^2 <= a sum t_s^2
+    - 2a (sum_(s != phi1) t_s u_s + t_phi1 v2 sign(u_phi1)) + c (Groenen, Heiser and
+    Meulman 1999, eqs. 11-12). smooth = R > 0: R stages minimising stress of the
+    distances with |t| replaced by h_e(t) = t^2/(2e) + e/2 (|t| < e), e_r = e0 (R - r
+    + 1)/R, e0 = min(0.6922 sqrt(p) max_i sum_j w_ij delta_ij / sum_j w_ij, 2 ndim^(-1/p)
+    max delta), then the ordinary fit (their section 2 and Appendix C); the lowest
+    stress met is kept. eps0 sets e0. upd = "bound" (or "auto" when n > 50): x_s =
+    (g_s + (lambda I - A_s) y_s) / lambda, lambda = 2 max_i a_ii (Gerschgorin; their
+    eqs. 19-22) instead of the solve; relax = True tries 2 X+ - Y and keeps it when
+    its stress is lower.
 
     .. rdoc begin
 
@@ -35207,7 +35232,7 @@ def smacf(
     ['coords', 'stress', 'iter', 'conv']
     """
     return jcall("smacf", D=D, ndim=ndim, maxit=maxit, tol=tol, w=w, init=init, cons=cons,
-                 nstart=nstart, p=p, seed=seed, smooth=smooth)
+                 nstart=nstart, p=p, seed=seed, smooth=smooth, eps0=eps0, upd=upd, relax=relax)
 
 
 def nmdsf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06) -> Any:
@@ -59154,3 +59179,210 @@ def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None, unit: Any = 
     """
     return jcall("vecunf", P=P, ndim=ndim, ctr=ctr, xs=xs, unit=unit,
                  maxit=maxit, tol=tol)
+
+
+def srf3d(x: Any, y: Any, z: Any, z2: Any = None, theta: Any = -30, phi: Any = 25, shade: Any = True,
+          ltheta: Any = -60, lphi: Any = 20, expand: Any = 0.6, levels: Any = None, nlev: Any = 10,
+          floor: Any = 0.5, px: Any = None, py: Any = None, zlim: Any = None, grid: Any = False,
+          box: Any = True) -> Any:
+    """Drawing geometry of a surface seen in perspective.
+
+    The arguments and the result are those of R's ``srf3d()``: see its help
+    page. ``plotsvg("srf3d", {...})`` draws it.
+
+    Notes
+    -----
+    Box coordinates u, v in [-1, 1], w = expand (2 (z - z0) / (z1 - z0) - 1);
+    page sx = u cos(theta) - v sin(theta), sy = w cos(phi) + (u sin(theta) + v
+    cos(theta)) sin(phi); depth -b cos(phi) + w sin(phi). Facets sorted back to
+    front (painter's algorithm), grey ((1 + |n'l| / |n|) / 2)^0.75 (shade) or
+    white; floor contours by marching squares (saddles by the cell mean).
+
+    Examples
+    --------
+    >>> r = srf3d(x=[0, 1, 2], y=[0, 1], z=[[0, 1], [1, 2], [2, 3]])
+    >>> len(r["fs"])
+    2
+    """
+    return jcall("srf3d", x=x, y=y, z=z, z2=z2, theta=theta, phi=phi, shade=shade, ltheta=ltheta,
+                 lphi=lphi, expand=expand, levels=levels, nlev=nlev, floor=floor, px=px, py=py,
+                 zlim=zlim, grid=grid, box=box)
+
+
+def smxsrf(X: Any, D: Any, k: Any = 1, j: Any = None, eps: Any = 0, p: Any = 2, xlim: Any = None,
+           ylim: Any = None, ngrid: Any = 41, full: Any = False, root: Any = False) -> Any:
+    """Stress as one point moves, with and without distance smoothing.
+
+    The arguments and the result are those of R's ``smxsrf()``.
+
+    Notes
+    -----
+    sigma_e(x_k1, x_k2) = sum_(j != k) (delta_kj - d_kj(X | e))^2, d_ij(X | e) =
+    (sum_s h_e(x_is - x_js)^q)^(1/q), h_e(t) = t^2 / (2 e) + e / 2 for |t| < e
+    (Groenen, Heiser and Meulman 1999, eqs. 5, 7, 8; Figures 1, 2, 4, 5);
+    root: its square root.
+
+    Examples
+    --------
+    >>> r = smxsrf(X=[[0, 0], [5, 0], [2, -1], [3, 1]],
+    ...            D=[[0, 0, 0, 5], [0, 0, 0, 3], [0, 0, 0, 2], [5, 3, 2, 0]], k=4, ngrid=3)
+    >>> len(r["x"])
+    3
+    """
+    return jcall("smxsrf", X=X, D=D, k=k, j=j, eps=eps, p=p, xlim=xlim, ylim=ylim, ngrid=ngrid,
+                 full=full, root=root)
+
+
+def smxcrv(eps: Any = 1, gamma: Any = 0.692258, n: Any = 401, lim: Any = 1.6) -> Any:
+    """The smoothers of |t| (Groenen, Heiser and Meulman 1999, Figure 3).
+
+    The arguments and the result are those of R's ``smxcrv()``.
+
+    Notes
+    -----
+    g_e(t) = t^2 (3 e - |t|) / (3 e^2) + e / 3, h_e(t) = t^2 / (2 e) + e / 2 for
+    |t| < e, |t| otherwise (eqs. 3, 5); gamma = .692258 e minimises eq. 6.
+
+    Examples
+    --------
+    >>> r = smxcrv(eps=1, n=3)
+    >>> len(r["t"])
+    3
+    """
+    return jcall("smxcrv", eps=eps, gamma=gamma, n=n, lim=lim)
+
+
+def shpsrf(z: Any, p: Any = 2, T: Any = None, w: Any = None, xlim: Any = None, ylim: Any = None,
+           ngrid: Any = 41, x0: Any = None) -> Any:
+    """Variance of l_p distances over the centre, and its majoriser.
+
+    The arguments and the result are those of R's ``shpsrf()``.
+
+    Notes
+    -----
+    L(x) / n, L(x) = sum d_i^2 - (sum d_i)^2 / n (Van Deun and Groenen 2005,
+    eq. 4); with x0, g(x | x0) / n = (sum a_is u_is^2 - 2 sum u_is b_is + k) / n
+    (eq. 13), g(x0 | x0) = L(x0).
+
+    Examples
+    --------
+    >>> r = shpsrf(z=[[-9, 2], [-11, -1], [2, 10], [-1, -10]], ngrid=3)
+    >>> len(r["z"])
+    3
+    """
+    return jcall("shpsrf", z=z, p=p, T=T, w=w, xlim=xlim, ylim=ylim, ngrid=ngrid, x0=x0)
+
+
+def smxcmp(D: Any, ndim: Any = 2, p: Any = 2, nstart: Any = 100,
+           methods: Any = ("smooth", "smacof", "kyst"), smooth: Any = 20, maxit: Any = 1000,
+           seed: Any = 42, upd: Any = "auto", relax: Any = True, btol: Any = 0.0001) -> Any:
+    """Distance smoothing, SMACOF and steepest descent from the same starts.
+
+    The arguments and the result are those of R's ``smxcmp()``.
+
+    Notes
+    -----
+    Stress-1 at the optimal dilation, (1 - (sum delta d)^2 / (sum d^2 sum
+    delta^2))^(1/2), per start and method; mean, sd, min and the starts within
+    btol of the best (Groenen, Heiser and Meulman 1999, section 5). "kyst" is a
+    steepest-descent heuristic in the manner of KYST, q = 21 for the dominance
+    metric, not that program.
+
+    Examples
+    --------
+    >>> D = [[0, 1, 2, 1], [1, 0, 1, 2], [2, 1, 0, 1], [1, 2, 1, 0]]
+    >>> r = smxcmp(D=D, nstart=2, smooth=2)
+    >>> r["methods"]
+    ['smooth', 'smacof', 'kyst']
+    """
+    return jcall("smxcmp", D=D, ndim=ndim, p=p, nstart=nstart, methods=list(methods), smooth=smooth,
+                 maxit=maxit, seed=seed, upd=upd, relax=relax, btol=btol)
+
+
+def smxsim(n: Any = 10, ndim: Any = 2, p: Any = (1, 2, "Inf"), err: Any = 0, nstart: Any = 100,
+           nrep: Any = 1, methods: Any = ("smooth", "smacof", "kyst"), smooth: Any = 20,
+           maxit: Any = 1000, seed: Any = 42, upd: Any = "auto", relax: Any = True,
+           btol: Any = 0.0001) -> Any:
+    """The simulation design of Groenen, Heiser and Meulman (1999, section 5).
+
+    The arguments and the result are those of R's ``smxsim()``.
+
+    Notes
+    -----
+    err = 0: coordinates uniform on [0, 1], delta the q-Minkowski distances;
+    err > 0: points uniform in the unit ball, delta_ij = (sum_s |x_is + e - x_js
+    - f|^q)^(1/q), e, f independent N(0, err) per i, j, s (eq. 15).
+
+    Examples
+    --------
+    >>> r = smxsim(n=5, p=[2], nstart=2, smooth=2)
+    >>> r["cells"]["method"]
+    ['smooth', 'smacof', 'kyst']
+    """
+    return jcall("smxsim", n=n, ndim=ndim, p=list(p) if isinstance(p, (list, tuple)) else p,
+                 err=err, nstart=nstart, nrep=nrep, methods=list(methods), smooth=smooth,
+                 maxit=maxit, seed=seed, upd=upd, relax=relax, btol=btol)
+
+
+def losgeo(V: Any, C: Any, pair: Any = (1, 2), expo: Any = 3) -> Any:
+    """Line-of-sight geometry of a pair of objects (Rabinowitz 1976).
+
+    The arguments and the result are those of R's ``losgeo()``.
+
+    Notes
+    -----
+    r_ij = d(V_i, C_j); |r_ia - r_ib| <= d(C_a, C_b) <= r_ia + r_ib, equality on
+    the line through the pair outside / inside the segment; losord() of the
+    ratings beside the true pair distances (Spearman rtrue).
+
+    Examples
+    --------
+    >>> r = losgeo(V=[[-2, 0], [2, 0.5], [0, 0], [0, 2]], C=[[-1, 0], [1, 0], [0, 1]])
+    >>> r["dab"]
+    2
+    """
+    return jcall("losgeo", V=V, C=C, pair=list(pair), expo=expo)
+
+
+def shpnr(z: Any, lim: Any = (-20, 20), step: Any = 2, tol: Any = 1e-05, maxit: Any = 1000,
+          nstart: Any = 1000, rad: Any = 1, seed: Any = 42) -> Any:
+    """Newton-Raphson against majorisation for the circle (Van Deun and Groenen 2005).
+
+    The arguments and the result are those of R's ``shpnr()``.
+
+    Notes
+    -----
+    grad L = 2 sum u_i - (2 / n) S a, Hess L = 2 n I - (2 / n) (a a' + S Q), a = sum
+    u_i / d_i, Q = sum (I / d_i - u_i u_i' / d_i^3); plain full Newton steps beside
+    the majorisation x+ = mean_i (z_i + mean(d0) u_i0 / d_i0) (eq. 16, relaxed).
+
+    Examples
+    --------
+    >>> r = shpnr(z=[[-9, 2], [-11, -1], [2, 10], [-1, -10], [4, 9]], step=20, nstart=5)
+    >>> r["table"]["method"]
+    ['newton', 'major']
+    """
+    return jcall("shpnr", z=z, lim=list(lim), step=step, tol=tol, maxit=maxit, nstart=nstart,
+                 rad=rad, seed=seed)
+
+
+def shpsim(n: Any = (3, 4, 6, 10, 20), err: Any = (0, 0.05), angle: Any = (90, 180, 360),
+           nrep: Any = 100, tol: Any = 1e-05, maxit: Any = 10000, seed: Any = 42) -> Any:
+    """Simulation of circle fits to points on an arc (Van Deun and Groenen 2005).
+
+    The arguments and the result are those of R's ``shpsim()``.
+
+    Notes
+    -----
+    Points at angles uniform on [0, a] degrees, radius 1 + e Z; the distance of
+    the fitted centre to (0, 0); ANOVA of log distance, n random (F of e, a, e x
+    a against their interactions with n), effect SS / SS total.
+
+    Examples
+    --------
+    >>> r = shpsim(n=[3, 4], err=[0, 0.05], angle=[90, 360], nrep=2)
+    >>> r["table"]["source"][-1]
+    'Total'
+    """
+    return jcall("shpsim", n=list(n), err=list(err), angle=list(angle), nrep=nrep, tol=tol,
+                 maxit=maxit, seed=seed)
