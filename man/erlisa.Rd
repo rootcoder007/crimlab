@@ -6,6 +6,7 @@
 \usage{
 erlisa(
   lam = NULL,
+  interp = "step",
   lbar = NULL,
   ra = NULL,
   mu,
@@ -22,7 +23,11 @@ erlisa(
 }
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
-from 0 (a step function).}
+from 0 (a step function, or with \code{interp = "linear"} the rates at the
+cell starts).}
+
+\item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
+\code{"linear"} (\code{lam} joined by straight lines, periodic).}
 
 \item{lbar, ra}{With \code{lam} \code{NULL}: the mean rate (above 0) and the
 relative amplitude (from 0 to 1) of the sinusoid.}

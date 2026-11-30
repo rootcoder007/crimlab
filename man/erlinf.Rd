@@ -4,11 +4,24 @@
 \alias{erlinf}
 \title{The infinite-server offered load of a periodic arrival rate}
 \usage{
-erlinf(lam = NULL, lbar = NULL, ra = NULL, mu, cyc = 24, ph = 0, n = 288)
+erlinf(
+  lam = NULL,
+  interp = "step",
+  lbar = NULL,
+  ra = NULL,
+  mu,
+  cyc = 24,
+  ph = 0,
+  n = 288
+)
 }
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
-from 0 (a step function).}
+from 0 (a step function, or with \code{interp = "linear"} the rates at the
+cell starts).}
+
+\item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
+\code{"linear"} (\code{lam} joined by straight lines, periodic).}
 
 \item{lbar, ra}{With \code{lam} \code{NULL}: the mean rate (above 0) and the
 relative amplitude (from 0 to 1) of the sinusoid.}
@@ -60,7 +73,11 @@ mu) / w} (\code{lag}, Green, Kolesar and Soares 2001, equation 4). For steps
 \eqn{\lambda_j}{lam_j} on cells of length \eqn{\Delta}{D}, within cell
 \eqn{j}{j} \eqn{m(t_j + u) = \lambda_j/\mu + (m_j -
 \lambda_j/\mu)e^{-\mu u}}{m(t_j + u) = lam_j / mu + (m_j - lam_j / mu)
-exp(-mu u)}, and the periodic \eqn{m_0 = M/(1 - e^{-\mu T})}{m_0 = M /
+exp(-mu u)} (for linear cells of slope \eqn{b_j}{b_j}: \eqn{m(t_j + u)
+= A_j + B_j u + (m_j - A_j)e^{-\mu u}}{m = A + B u + (m_j - A) exp(-mu
+u)}, \eqn{B_j = b_j/\mu}{B = b / mu}, \eqn{A_j = (\lambda_j -
+B_j)/\mu}{A = (lam_j - B) / mu}), and the periodic \eqn{m_0 = M/(1 -
+e^{-\mu T})}{m_0 = M /
 (1 - exp(-mu T))}, \eqn{M}{M} the value after one cycle from 0. \code{tpk}
 and \code{mpk} are the time and value of the peak of \eqn{m}{m} (exact for
 the sinusoid, on the \code{n} points for steps). Not done: general service

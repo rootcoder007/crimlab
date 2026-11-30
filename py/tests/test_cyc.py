@@ -9,9 +9,9 @@ import crimlab
 
 
 def test_section21_staffhours():
-    e = crimlab.erlcyc(lbar=256, ra=1, mu=16, tgt=0.2, rules=["savg", "smax"], nrec=96)
+    e = crimlab.erlcyc(lbar=256, ra=1, mu=16, tgt=0.2, rules=["savg", "smax"])
     assert e["tab"]["shrs"] == [496.0, 532.0] or list(e["tab"]["shrs"]) == [496, 532]
-    assert e["tab"]["nab"][0] >= 14
+    assert e["tab"]["nab"][0] == 16
 
 
 def test_erlinf_closed_form():

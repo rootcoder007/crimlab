@@ -6,6 +6,7 @@
 \usage{
 erlcyc(
   lam = NULL,
+  interp = "step",
   lbar = NULL,
   ra = NULL,
   mu,
@@ -23,7 +24,11 @@ erlcyc(
 }
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
-from 0 (a step function).}
+from 0 (a step function, or with \code{interp = "linear"} the rates at the
+cell starts).}
+
+\item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
+\code{"linear"} (\code{lam} joined by straight lines, periodic).}
 
 \item{lbar, ra}{With \code{lam} \code{NULL}: the mean rate (above 0) and the
 relative amplitude (from 0 to 1) of the sinusoid.}
@@ -94,7 +99,11 @@ relative amplitude \eqn{R_A = A/\bar\lambda}{RA = A / lbar} and a shift
 \eqn{n_g}{ng} equal cells over the cycle, \eqn{\lambda(t) =
 \lambda_j}{lam(t) = lam_j} on \eqn{[jT/n_g, (j+1)T/n_g)}{[j T / ng,
 (j + 1) T / ng)}, so that rates given per planning period are the
-special case \eqn{n_g = T/\ell}{ng = T / plen}. The cycle is cut into
+special case \eqn{n_g = T/\ell}{ng = T / plen}; with \code{interp = "linear"} the values are taken at the cell starts and joined by straight
+lines, \eqn{\lambda(t_j + u) = \lambda_j + (\lambda_{j+1} -
+\lambda_j)u/\Delta}{lam(t_j + u) = lam_j + (lam_{j+1} - lam_j) u / D}
+(\eqn{\lambda_{n_g} = \lambda_0}{lam_ng = lam_0}), a smooth reading of
+counts by half-hour. The cycle is cut into
 \eqn{J = T/\ell}{J = T / plen} planning periods \eqn{I_i = [(i-1)\ell,
 i\ell)}{I_i = [(i - 1) plen, i plen)} (\code{plen} must divide \code{cyc}), each
 staffed with \eqn{s_i}{s_i} servers. The paper's \eqn{\tau}{tau}, the
@@ -113,7 +122,8 @@ probability that all servers are busy), searched upwards from
 (from 1 with \code{pat}) as the paper's "iterative version of the Erlang
 delay equation" (with \code{pat}, a number \eqn{s}{s} with \eqn{s\mu <
 \lambda}{s mu < lam} whose queue would need more than \eqn{10^6}{1e6}
-states to settle is taken as always busy). With \eqn{W_i = I_i}{W_i = I_i} (no lag) or
+states to settle is taken as always busy). With \eqn{W_i = I_i}{W_i =
+I_i} (no lag) or
 \eqn{W_i = I_i - L}{W_i = I_i - L} (lagged):
 \describe{
 \item{\code{"savg"}, \code{"lavg"}}{SIPP Avg and Lag Avg: \eqn{\tilde\lambda_i
@@ -250,6 +260,15 @@ system. \emph{Production and Operations Management}, 16(1), 13-39.
 Eick, S. G., Massey, W. A. and Whitt, W. (1993). \eqn{M_t/G/\infty}{
   Mt/G/infinity} queues with sinusoidal arrival rates. \emph{Management
 Science}, 39(2), 241-252. \doi{10.1287/mnsc.39.2.241}
+
+Green, L. V. and Kolesar, P. J. (1998). A note on approximating peak
+congestion in \eqn{M_t/G/\infty}{Mt/G/infinity} queues with
+sinusoidal arrivals. \emph{Management Science}, 44(11, part 2), S137-S144.
+\doi{10.1287/mnsc.44.11.s137} (the lag \eqn{1/\mu}{1 / mu}).
+
+Green, L., Kolesar, P. and Svoronos, A. (1991). Some effects of
+nonstationarity on multiserver Markovian queueing systems.
+\emph{Operations Research}, 39(3), 502-511. \doi{10.1287/opre.39.3.502}
 }
 \seealso{
 \code{\link[=erlinf]{erlinf()}} for the infinite-server load, \code{\link[=erlrel]{erlrel()}} for the
