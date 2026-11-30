@@ -2,7 +2,7 @@
 //
 // Tests of randomness, sampling, survey estimators, causal g-methods,
 // balancing weights and evidence factors (R/runtst.R, R/evfac.R,
-// R/svyrat.R, R/ppssmp.R, R/gform.R, R/ebal.R) for clab_jrun(): each
+// R/svyrat.R, R/ppssmp.R, R/gform.R, R/ebwt.R) for clab_jrun(): each
 // entry mirrors the R function of its name, with the same checks in the
 // same order and words and the same formulas in the same order of
 // operations. A sum() of R adds in long double, as lsum() does here; the
@@ -58,7 +58,7 @@ inline bool flg(Ctx &c, const char *nm, bool def, bool &b) {
 }
 
 // A seed as .xpseed() reads it (outside R it is needed).
-inline bool seed(Ctx &c, unsigned int &s) { return ax::xseed(c, s); }
+inline bool getseed(Ctx &c, unsigned int &s) { return ax::xseed(c, s); }
 
 // n uniforms of cunif(n, seed).
 inline std::vector<double> unif(unsigned int s, std::size_t n) {
@@ -973,7 +973,7 @@ bool ppssmp(Ctx &c, Val &out) {
     if (!ok) return ckstop(c, "`x` must be a finite numeric matrix with one row per unit, %d", sat<int>(N));
   }
   unsigned int sd = 0;
-  CK(seed(c, sd));
+  CK(getseed(c, sd));
   const std::vector<double> pik = pppik(sz.v, n);
   const std::vector<double> u = unif(sd, 2 * N + 1);
   std::vector<char> s(N, 0);
@@ -1406,7 +1406,7 @@ bool gform(Ctx &c, Val &out) {
   Mat x;
   CK(gfdat(c, fam, est, y, d, x));
   unsigned int sd = 0;
-  CK(seed(c, sd));
+  CK(getseed(c, sd));
   const std::size_t n = y.size();
   std::vector<std::size_t> all(n);
   for (std::size_t i = 0; i < n; ++i) all[i] = i;
@@ -1464,7 +1464,7 @@ bool gform(Ctx &c, Val &out) {
 }
 
 
-// --------------------------------------------------------------- ebal
+// --------------------------------------------------------------- ebwt
 
 struct Ed {
   double L = 0;
@@ -1487,7 +1487,7 @@ inline Ed ebdual(const Dm &g, const std::vector<double> &qc, const std::vector<d
   return r;
 }
 
-bool ebal(Ctx &c, Val &out) {
+bool ebwt(Ctx &c, Val &out) {
   Nv q;
   CK(cknumd(c, "mom", 1, q, 1, 3, false, true));
   const int mom = static_cast<int>(q[0]);

@@ -1,5 +1,5 @@
 # Reference cases of the wp6b functions (runtst, evfac, svyrat, ppssmp,
-# gform, ebal); in the format of dev/clref.R (ok() and bad() of its
+# gform, ebwt); in the format of dev/clref.R (ok() and bad() of its
 # prelude), appended to its cases at integration.
 
 # runtst()
@@ -87,13 +87,13 @@ bad("gform", y = hy, d = ha, x = hl[-1], reps = 0, seed = 1)
 bad("gform", y = hy, d = ha, x = data.frame(a = hl, b = hl), reps = 0, seed = 1)
 bad("gform", y = hy, d = ha, x = hl, reps = 1.5, seed = 1)
 
-# ebal()
-ok("ebal", d = c(1, 1, 1, 1, 0, 0, 0, 0, 0, 0), x = c(1, 1, 1, 0, 1, 0, 0, 0, 0, 1))
-ok("ebal", d = c(1, 0, 1, 0, 0, 0, 1, 0, 0, 0), x = data.frame(a = c(2, 1, 4, 3, 5, 2, 3, 6, 1, 4),
+# ebwt()
+ok("ebwt", d = c(1, 1, 1, 1, 0, 0, 0, 0, 0, 0), x = c(1, 1, 1, 0, 1, 0, 0, 0, 0, 1))
+ok("ebwt", d = c(1, 0, 1, 0, 0, 0, 1, 0, 0, 0), x = data.frame(a = c(2, 1, 4, 3, 5, 2, 3, 6, 1, 4),
    b = c(0, 1, 1, 0, 1, 0, 1, 1, 0, 0)), y = c(5, 3, 7, 4, 6, 2, 6, 7, 1, 4))
-ok("ebal", d = c(1, 0, 1, 0, 0, 0, 1, 0, 0, 0), x = c(2, 1, 4, 3, 5, 2, 3, 6, 1, 4), mom = 2,
+ok("ebwt", d = c(1, 0, 1, 0, 0, 0, 1, 0, 0, 0), x = c(2, 1, 4, 3, 5, 2, 3, 6, 1, 4), mom = 2,
    q = c(1, 2, 1, 1, 0.5, 1, 1, 2, 1, 1))
-bad("ebal", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6))
-bad("ebal", d = c(1, 1, 0, 0, 0, 0), x = data.frame(a = c(1, 2, 3, 4, 5, 6), b = c(2, 4, 6, 8, 10, 12)))
-bad("ebal", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6), mom = 4)
-bad("ebal", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6), q = c(1, 2, 3, 4, 5))
+bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6))
+bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = data.frame(a = c(1, 2, 3, 4, 5, 6), b = c(2, 4, 6, 8, 10, 12)))
+bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6), mom = 4)
+bad("ebwt", d = c(1, 1, 0, 0, 0, 0), x = c(1, 2, 3, 4, 5, 6), q = c(1, 2, 3, 4, 5))
