@@ -239,6 +239,12 @@ bool jacknw(Ctx &c, Val &out) {
 
 // NA for a missing number.
 inline Val numna(double x) { return std::isnan(x) ? Val() : vnum(x); }
+// a vector whose NaN are R's NA (null), as the R functions return them
+inline Val numsna(const std::vector<double> &x) {
+  Val v = varr();
+  for (double d : x) v.a.push_back(numna(d));
+  return v;
+}
 
 bool fluidq(Ctx &c, Val &out) {
   Nv tb, lv, mv;
@@ -365,7 +371,7 @@ bool qsamp(Ctx &c, Val &out) {
   tb.num("n", nn);
   tb.num("a", at.v);
   tb.num("s", st.v);
-  tb.num("t", tv);
+  tb.add("t", numsna(tv));
   tb.num("u", u);
   tb.num("d", d);
   tb.num("wq", wq);
@@ -507,8 +513,8 @@ bool crstn(Ctx &c, Val &out) {
   }
   static const char *tn[] = {"croston", "sba", "tsb"};
   out = vobj();
-  put(out, "fc", vnums(std::vector<double>(static_cast<std::size_t>(h), fq())));
-  put(out, "fit", vnums(fit));
+  put(out, "fc", unbox(vnums(std::vector<double>(static_cast<std::size_t>(h), fq()))));
+  put(out, "fit", numsna(fit));
   put(out, "z", vnum(z));
   put(out, "p", type != 2 ? vnum(p) : Val());
   put(out, "d", type == 2 ? vnum(d) : Val());
@@ -612,7 +618,7 @@ bool pelt(Ctx &c, Val &out) {
   fr.num("n", nn);
   fr.num("mean", mn);
   out = vobj();
-  put(out, "cpts", vnums(cp));
+  put(out, "cpts", unbox(vnums(cp)));
   put(out, "seg", fr.o);
   put(out, "cost", vnum(f[n]));
   put(out, "pen", vnum(pen));
@@ -664,8 +670,8 @@ bool prepri(Ctx &c, Val &out) {
   fr.num("rho", rho);
   fr.num("sig", sig);
   fr.num("l", l);
-  fr.num("w", w);
-  fr.num("wq", wq);
+  fr.add("w", numsna(w));
+  fr.add("wq", numsna(wq));
   out = vobj();
   put(out, "tab", fr.o);
   put(out, "l", vnum(static_cast<double>(lt)));
@@ -1107,7 +1113,7 @@ bool ediv(Ctx &c, Val &out) {
   ff.num("q", fq);
   ff.num("p", fp);
   out = vobj();
-  put(out, "cpts", vnums(cp));
+  put(out, "cpts", unbox(vnums(cp)));
   put(out, "seg", fs.o);
   put(out, "found", ff.o);
   put(out, "x", ism ? vmat(z, nr, nc) : vnums(z));
@@ -1465,7 +1471,7 @@ inline bool etsout(Ctx &c, const std::vector<double> &y, const std::vector<Fit1>
   }
   put(last, "l", vnum(f.r.l));
   put(last, "b", vnum(f.r.b));
-  put(last, "s", vnums(f.r.s));
+  put(last, "s", unbox(vnums(f.r.s)));
   static const char *icn[] = {"aicc", "aic", "bic"};
   out = vobj();
   put(out, "model", vstr(f.name));
@@ -1476,7 +1482,7 @@ inline bool etsout(Ctx &c, const std::vector<double> &y, const std::vector<Fit1>
   put(out, "m", vnum(static_cast<double>(f.md.m)));
   put(out, "par", par);
   put(out, "init", ini);
-  put(out, "fit", vnums(f.r.fit));
+  put(out, "fit", numsna(f.r.fit));
   put(out, "res", vnums(f.r.res));
   put(out, "sigma2", vnum(f.r.s2));
   put(out, "loglik", vnum(f.loglik));
@@ -1901,7 +1907,7 @@ inline bool tfout(Ctx &c, const std::vector<double> &y, const std::vector<double
   put(out, "sse", vnum(r.sse));
   put(out, "n", vnum(na));
   put(out, "res", vnums(r.a));
-  put(out, "fit", vnums(fit));
+  put(out, "fit", numsna(fit));
   put(out, "eff", vmat(r.u, static_cast<int>(n), static_cast<int>(K)));
   put(out, "conv", vbool(conv));
   put(out, "y", vnums(y));
