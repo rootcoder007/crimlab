@@ -541,19 +541,19 @@ plot.sgbst <- function(x, ...) {
   m <- object$mdl
   lev <- object$lev
   K <- length(lev)
-  T <- (length(m$off) - 1L) %/% K
-  F <- vapply(seq_len(K), function(k) {
+  nt <- (length(m$off) - 1L) %/% K
+  fm <- vapply(seq_len(K), function(k) {
     .Call(C_clab_r_sgbsp, newx, object$xi$ncat, object$f0[k],
-          as.integer(ntree), as.integer(m$off[(k - 1L) * T + seq_len(T)]),
+          as.integer(ntree), as.integer(m$off[(k - 1L) * nt + seq_len(nt)]),
           m$var, m$cut, m$cat, m$cs, m$lft, m$rgt, m$val)
   }, numeric(nrow(newx)))
-  F <- matrix(F, nrow(newx), K, dimnames = list(NULL, lev))
+  fm <- matrix(fm, nrow(newx), K, dimnames = list(NULL, lev))
   if (type == "link") {
-    return(F)
+    return(fm)
   }
   if (type == "class") {
-    return(factor(lev[max.col(F, "first")], levels = lev))
+    return(factor(lev[max.col(fm, "first")], levels = lev))
   }
-  e <- exp(F - apply(F, 1L, max))
+  e <- exp(fm - apply(fm, 1L, max))
   e / rowSums(e)
 }

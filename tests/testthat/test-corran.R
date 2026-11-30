@@ -46,40 +46,40 @@ test_that("corran() reproduces Borg and Groenen Tables 24.6 and 24.7", {
 })
 
 test_that("corran() is the SVD of the standardised residuals", {
-  F <- crime()
-  P <- F / sum(F)
+  tb <- crime()
+  P <- tb / sum(tb)
   r <- rowSums(P)
   cc <- colSums(P)
   S <- (P - outer(r, cc)) / sqrt(outer(r, cc))
   s <- svd(S)
-  ca <- corran(F)
+  ca <- corran(tb)
   expect_equal(ca$sv, s$d[1:6], tolerance = 1e-10)
   expect_equal(abs(ca$rowp), abs(sweep(s$u[, 1:6] / sqrt(r), 2, s$d[1:6],
                                        "*")), tolerance = 1e-8,
                ignore_attr = TRUE)
   expect_equal(ca$chisq, unname(suppressWarnings(
-    stats::chisq.test(F)$statistic)), tolerance = 1e-10)
+    stats::chisq.test(tb)$statistic)), tolerance = 1e-10)
   expect_equal(ca$df, 54)
   expect_equal(colSums(ca$rctr), rep(1, 6), tolerance = 1e-10)
   expect_equal(colSums(ca$cctr), rep(1, 6), tolerance = 1e-10)
   expect_equal(sum(ca$rin), ca$total, tolerance = 1e-12)
   expect_equal(sum(ca$cin), ca$total, tolerance = 1e-12)
   # barycentric: rows principal = row profiles times column standard
-  expect_equal(ca$rowp, (F / rowSums(F)) %*% ca$cols, tolerance = 1e-10,
+  expect_equal(ca$rowp, (tb / rowSums(tb)) %*% ca$cols, tolerance = 1e-10,
                ignore_attr = TRUE)
   skip_if_not_installed("MASS")
-  m <- suppressWarnings(MASS::corresp(F, nf = 2))
+  m <- suppressWarnings(MASS::corresp(tb, nf = 2))
   expect_equal(abs(m$cor), ca$sv[1:2], tolerance = 1e-10)
 })
 
 test_that("corran() keeps equal profiles together and refuses zeros", {
-  F <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5)
-  ca <- corran(F)
+  tb <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5)
+  ca <- corran(tb)
   expect_equal(ca$rowp[2, ], ca$rowp[5, ], tolerance = 1e-12)
-  F0 <- F
+  F0 <- tb
   F0[3, ] <- 0
   expect_error(corran(F0), "row 3 is all zero")
-  expect_error(corran(-F), "non-negative")
+  expect_error(corran(-tb), "non-negative")
 })
 
 test_that("webip() weights reproduce standardised Euclidean distances", {
@@ -94,13 +94,13 @@ test_that("webip() weights reproduce standardised Euclidean distances", {
 })
 
 test_that("webip() of chi-square distances is correspondence analysis", {
-  F <- t(crime())
-  rp <- F / rowSums(F)
-  cm <- colSums(F) / sum(F)
+  tb <- t(crime())
+  rp <- tb / rowSums(tb)
+  cm <- colSums(tb) / sum(tb)
   D <- as.matrix(dist(sweep(rp, 2, sqrt(cm), "/")))
-  b <- webip(rp, D, mass = rowSums(F), maxit = 1e5, tol = 1e-15)
+  b <- webip(rp, D, mass = rowSums(tb), maxit = 1e5, tol = 1e-15)
   expect_equal(b$w, 1 / sqrt(cm), tolerance = 1e-6, ignore_attr = TRUE)
-  ca <- corran(F)
+  ca <- corran(tb)
   expect_equal(abs(b$rowp[, 1:2]), abs(ca$rowp[, 1:2]), tolerance = 1e-5,
                ignore_attr = TRUE)
   expect_equal(b$sv[1:6], ca$sv, tolerance = 1e-5)

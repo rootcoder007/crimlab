@@ -70,8 +70,8 @@ test_that("Procrustes, INDSCAL, GPA and bootstrap plots", {
 })
 
 test_that("biplots and the remaining pictures draw their coordinates", {
-  F <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5)
-  ca <- corran(F)
+  tb <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5)
+  ca <- corran(tb)
   m <- drw(plot(ca))
   expect_equal(m$rows$x, ca$rowp[, 1])
   expect_equal(m$cols$x, ca$cols[, 1])
