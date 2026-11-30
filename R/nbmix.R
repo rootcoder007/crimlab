@@ -69,8 +69,9 @@
 #' @section Assumptions:
 #' Independent units; a fixed, known \eqn{K} (choose it by BIC); each
 #' component identified (enough units in each). Components whose weight
-#' runs to 0 or whose \eqn{\theta} runs to infinity give huge standard
-#' errors or a refused information matrix. Lord et al. (2021) note that
+#' runs to 0 give huge standard errors or a refused information matrix;
+#' a fit with a \eqn{\theta_k > 10^6}{theta_k > 1e6} (the Poisson
+#' boundary, no overdispersion left in that component) is refused. Lord et al. (2021) note that
 #' a zero-inflated model is the special case with a component of mean 0.
 #'
 #' Errors: `y` not whole numbers from 0 or all 0; `x` not finite numeric
@@ -168,6 +169,15 @@ nbmix <- function(y, x = NULL, k = 2, expo = NULL, nstart = 10,
     if (is.null(o) || -os$value > -o$value) o <- os
   }
   if (is.null(o)) .ckstop(fn, "no start gives a finite likelihood")
+  # a theta past 1e6 is the Poisson boundary: that component has no
+  # overdispersion left and its log(theta) is not identified
+  th <- exp(o$par[k * p + seq_len(k)])
+  if (any(th > 1e6)) {
+    .ckstop(fn, paste("a component reaches the Poisson boundary (theta",
+                      "%.3g > 1e6): its counts show no overdispersion; fit",
+                      "fewer components or a Poisson model for it"),
+            max(th))
+  }
   v <- .rshcov(o$par, function(t) -ev(t)$g)
   if (is.null(v)) {
     .ckstop(fn, "the information matrix is not positive definite at the fit")
