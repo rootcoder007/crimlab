@@ -1845,7 +1845,7 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #' between replicates inflates `se`. `nboot = 1` gives `se` `NaN`.
 #'
 #' \strong{Notation, algorithm and assumptions.} As in the paragraphs
-#' above; the key assumption is that respondents are independent and
+#' above; the assumption is that respondents are independent and
 #' identically distributed.
 #'
 #' @param Z A respondent-by-stimulus (or issue) matrix, `NA` for missing.
