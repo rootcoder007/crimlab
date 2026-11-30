@@ -204,7 +204,8 @@ bool svrun(Ctx &c, Val &out) {
   return true;
 }
 
+// a kernel need not be a verb (lrpk is reached only through lrprd)
 #define SVJ(n) \
-  bool n(Ctx &c, Val &out) { return svrun(c, out); }
+  [[maybe_unused]] bool n(Ctx &c, Val &out) { return svrun(c, out); }
 SVK_ALL(SVJ)
 #undef SVJ
