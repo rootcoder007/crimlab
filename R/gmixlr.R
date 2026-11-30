@@ -132,10 +132,10 @@
 #'   an account is its `k`-th named profile, then its unknowns `U1`,
 #'   `U2`, ...
 #' @param nc The number of contributors: one whole number from 1 to 5.
-#' @param at The analytical threshold: one number above 0.
-#' @param pc The drop-in chance per marker: from 0, below 1.
+#' @param at The analytical threshold: one number above 0. Default `50`.
+#' @param pc The drop-in chance per marker: from 0, below 1. Default `0.05`.
 #' @param lambda The rate of the exponential distribution of drop-in
-#'   heights above `at`: above 0.
+#'   heights above `at`: above 0. Default `0.01`.
 #' @inheritParams alfreq
 #' @param stut,deg `TRUE` to model backward stutter and degradation.
 #' @param par `NULL` to fit, or the parameters for both accounts: named

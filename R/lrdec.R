@@ -67,7 +67,7 @@
 #'   positive number.
 #' @param alpha,astar The indifference probabilities of an inconclusive and
 #'   of a false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
-#'   alpha* < 1}.
+#'   alpha* < 1}. Defaults `alpha = 0.001`, `astar = 0.01`.
 #' @return A list of class `lrdec` (plot method: expected utilities
 #'   against the posterior, [plot.lrdec()]): `tab`, a data frame with one row
 #'   per ratio: `lr`,

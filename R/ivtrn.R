@@ -65,12 +65,13 @@
 #'   matrices), as `gmmubm(...)$ubm`.
 #' @param trn Training recordings: a list of numeric matrices (frames by
 #'   M), at least two.
-#' @param r Number of i-vector dimensions \eqn{R}{R}.
-#' @param maxit Number of EM iterations.
+#' @param r Number of i-vector dimensions \eqn{R}{R}. Default `10`.
+#' @param maxit Number of EM iterations. Default `10`.
 #' @param md `TRUE` for the minimum-divergence step after each iteration.
+#'   Default `TRUE`.
 #' @param new `NULL` or a list of further recordings to extract i-vectors
 #'   from with the trained \eqn{T}{T}.
-#' @param seed Seed of the standard normal start of \eqn{T}{T}.
+#' @param seed Seed of the standard normal start of \eqn{T}{T}. Default `1`.
 #' @return An object of class `"ivtrn"`: `T` (\eqn{GM \times R}{GM x R},
 #'   rows component by component), `iv` (\eqn{J \times R}{J x R} training
 #'   i-vectors), `new` (i-vectors of `new`, or `NULL`), `ubm`, `r`,

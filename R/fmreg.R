@@ -79,7 +79,7 @@
 #' @param a,b Two grey images (numeric matrices, or [pnmrd()],
 #'   [shprep()] or [thrbin()] results) of the same size.
 #' @param na,nr Numbers of angles and radii of the log-polar grid (powers
-#'   of 2).
+#'   of 2). Defaults `na = 256`, `nr = 128`.
 #' @return An object of class `"fmreg"`: `angle` (degrees, in \eqn{(-180,
 #'   180]}{(-180, 180]}), `scale`, `shift` (rows, columns: \eqn{\hat
 #'   t}{t}), `qual` (\eqn{q}{q}), `lpeak` (of the log-polar correlation), `res`

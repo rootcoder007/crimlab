@@ -58,7 +58,7 @@
 #' @param geno The genotypes: a data frame with columns `locus`, `a1` and
 #'   `a2`, one row per person and marker.
 #' @param nsim The number of permutations for markers of more than two
-#'   alleles: a whole number from 1 to 1e7.
+#'   alleles: a whole number from 1 to 1e7. Default `10000`.
 #' @inheritParams alfreq
 #' @param narm `TRUE` to drop rows with a missing allele.
 #' @return A list: `tab`, a data frame with one row per marker: `locus`,

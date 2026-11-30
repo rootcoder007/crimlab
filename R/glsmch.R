@@ -120,10 +120,11 @@
 #' @param r Recovered fragment: a matrix of replicates with the columns of
 #'   `k`, or a vector of its mean concentrations (one per element).
 #' @param nsd \eqn{k}{k}, the number of SDs of the match interval: positive.
-#' @param rsd \eqn{c}{c}, the minimum relative SD: at least 0.
-#' @param mthd `"astm"`, `"t"` or `"t2"`: the criterion.
+#'   Default `4`.
+#' @param rsd \eqn{c}{c}, the minimum relative SD: at least 0. Default `0.03`.
+#' @param mthd `"astm"`, `"t"` or `"t2"`: the criterion. Default `"astm"`.
 #' @param level Level of the `"t"` intervals and of the `"t2"` test: one
-#'   number strictly between 0 and 1.
+#'   number strictly between 0 and 1. Default `0.95`.
 #' @param log `TRUE` to compare natural logarithms (all concentrations then
 #'   positive).
 #' @param sim `NULL`, or a list with `v` (the covariance matrix of the log

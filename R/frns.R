@@ -98,13 +98,13 @@
 #' @param hom `TRUE` where the genotype is homozygous: one value, or one per
 #'   locus, matched to `p` by name when both are named.
 #' @param theta The coancestry coefficient: one number from 0 up to, not
-#'   including, 1.
+#'   including, 1. Default `0`.
 #' @param rel `NULL` (an unrelated alternative source) or the relationship
 #'   of the alternative source to the person, as in [kinidx()]:
 #'   `"parent"`, `"sibling"`, `"half"`, `"cousin"`, or the three
 #'   probabilities of sharing 0, 1 and 2 alleles by descent.
 #' @param f The inbreeding coefficient: one number from 0 to 1; above 0
-#'   only with `theta = 0` and no `rel`.
+#'   only with `theta = 0` and no `rel`. Default `0`.
 #' @param w `NULL`, or the proportions of the subpopulations of a mixed
 #'   reference population: positive numbers that sum to 1, optionally
 #'   named; `p` and `q` are then numeric matrices with one column per
