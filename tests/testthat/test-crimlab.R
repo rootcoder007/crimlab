@@ -330,7 +330,7 @@ test_that("every exported function answers one valid call in its shape", {
          c("methods", "stress", "mean", "sd", "min", "nbest", "box", "best",
            "eps0")),
     list(quote(smxsim(n = 5, p = 2, nstart = 2, smooth = 2, maxit = 20)),
-         c("cells", "box", "starts")),
+         c("cells", "box", "out", "outc", "starts")),
     list(quote(losgeo(V = sv_d[, 1:2], C = sv_d[1:3, 2:3])),
          c("R", "dif", "sum", "dab", "imax", "imin", "lx", "ly", "dtrue",
            "diss",
@@ -10205,8 +10205,9 @@ test_that("every exported function answers one valid call in its shape", {
             3L, 3L, 3L, 3L, 3L, 1L, 3L), levels = c("east",
             "far", "west"), class = "factor"), "polynomial",
             degree = 2, cost = 5)),
-      c("kernel", "gamma", "coef0", "degree", "cost", "lev",
-            "pr", "mdl", "xi", "port", "pairs", "class", "conf")
+      c("kernel", "gamma", "coef0", "degree", "cost", "lev", "nsv",
+        "svrow", "ay", "rho", "iter", "conv", "pr", "mdl", "xi", "port",
+        "pairs", "class", "conf")
     ),
     list(
       quote(svrfit(structure(c(0.2655086631421, 0.37212389963679,
@@ -11028,8 +11029,41 @@ test_that("every exported function answers one valid call in its shape", {
             f
         }))),
       c("x", "rate", "chan", "bits", "enc")
+    ),
+    list(
+      quote(erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2, rules = c("savg",
+            "smax"))),
+      c("tab", "stf", "curve", "rate", "win", "kind", "interp",
+            "ncell", "lbar", "ra", "ph", "cyc", "mu", "th",
+            "tgt", "plen", "lag", "lagby", "mx", "nrec", "nint")
+    ),
+    list(
+      quote(erlinf(lbar = 200, ra = 0.5, mu = 2, cyc = 48)),
+      c("curve", "kind", "lag", "damp", "mbar", "tpk", "mpk",
+            "mu", "cyc")
+    ),
+    list(
+      quote(erlisa(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 0.5,
+            nrec = 96, nint = 48)),
+      c("curve", "per", "it", "conv", "shrs", "avg", "pmax",
+            "pimax", "n110", "tgt", "mu", "th", "cyc", "plen",
+            "ptop")
+    ),
+    list(
+      quote(erlrel(mu = c(2, 4), rho = 2, ra = c(0.5, 1), plen = 2,
+            tgt = 0.2, rules = "savg")),
+      c("tab", "win", "main", "two", "cyc")
+    ),
+    list(
+      quote(svgpng(paste0(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" ",
+        "height=\"60\"><rect width=\"100%\" height=\"100%\" fill=",
+        "\"#FFFFFF\"/><path d=\"M10 50L60 10L110 50\" fill=\"none",
+        "\" stroke=\"#2f72b8\" stroke-width=\"3\"/><text x=\"60\"",
+        " y=\"56\" text-anchor=\"middle\" font-size=\"10\">Rate</",
+        "text></svg>"))),
+      NULL
     )
-
   )
   fns <- vapply(calls, function(x) as.character(x[[1L]][[1L]]), "")
   expect_setequal(unique(fns), setdiff(getNamespaceExports("crimlab"), spx))
