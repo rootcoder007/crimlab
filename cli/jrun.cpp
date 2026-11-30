@@ -68,6 +68,7 @@
 #include "json.h"
 #include "kutil.h"
 #include "qn.h"
+#include "rast.h"
 #include "learn.h"
 #include "lrn.h"
 #include "pev.h"
