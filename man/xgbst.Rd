@@ -93,8 +93,8 @@ multinomial (softmax) loss for several classes, one tree per class
 and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2020, ch.
 12).
 }
-\details{
 \section{Estimator}{
+
 The score \eqn{F(x)} (one per class for \code{"multinom"}) starts at the
 constant minimising the loss (the mean, the logit of the share, the
 log of the mean, the log class shares) and after round \eqn{m} is
@@ -120,7 +120,9 @@ trying every midpoint between distinct values of the sampled columns
 (the exact greedy algorithm); rows with \eqn{x_j \le c}{x_j <= c} go
 left.
 }
+
 \section{Algorithm, assumptions and what is not done}{
+
 In the compiled core; a tree costs \eqn{O(\mathrm{depth} \cdot p\, n \log
 n)}{O(depth p n log n)}. The training loss of each round is kept
 (\code{loss}), there is no early stopping on held-out rows: choose \code{ntree}
@@ -132,7 +134,7 @@ kind of trees; its doubled softmax hessian, its default \code{base_score}
 and its handling of \code{colsample} differ, so forecasts agree closely,
 not exactly.
 }
-}
+
 \examples{
 set.seed(1)
 x <- cbind(a = runif(300), b = runif(300))

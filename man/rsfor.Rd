@@ -85,8 +85,8 @@ and the forest's cumulative hazard is the mean over the trees
 curves and mortality, Harrell's concordance, permutation importance and
 forecasts at new rows.
 }
-\details{
 \section{Splits and leaves}{
+
 At a node, for a column \eqn{j} and cut \eqn{c}, the rows with
 \eqn{x_j \le c}{x_j <= c} go left. With distinct event times
 \eqn{t} of the node, \eqn{Y_t}, \eqn{d_t} the rows at risk and the
@@ -104,7 +104,9 @@ the Nelson-Aalen estimate \eqn{\hat H_h(t) = \sum_{s \le t} d_{hs} /
 Y_{hs}}{H_h(t) = sum_(s <= t) d_hs / Y_hs} of its bootstrap rows, on
 the grid of all distinct event times of the data.
 }
+
 \section{Ensemble, out-of-bag error and importance}{
+
 The forest's cumulative hazard at \eqn{x} is \eqn{\hat H(t \mid x) =
 B^{-1} \sum_b \hat H_{h_b(x)}(t)}{H(t | x) = (1 / B) sum_b
 H_(h_b(x))(t)}, its survival \eqn{\exp\{-\hat H(t \mid x)\}}{exp(-H(t
@@ -119,7 +121,9 @@ The importance of column \eqn{j} is the out-of-bag concordance less
 that with column \eqn{j} permuted among the out-of-bag rows of each
 tree (Breiman 2001; Ishwaran et al. 2008, sec. 6).
 }
+
 \section{Algorithm, assumptions and what is not done}{
+
 In the compiled core: bootstrap samples of \eqn{n} rows with replacement, at
 each node \code{mtry} columns and \code{nsplit} cuts per column, each log-rank
 statistic in \eqn{O(m \log m)}{O(m log m)} for a node of \eqn{m}
@@ -131,7 +135,7 @@ risks, other split rules, case weights, missing values, categorical
 predictors. Forests from \code{randomForestSRC::rfsrc()} and \code{ranger()}
 differ in their random draws and so agree only in distribution.
 }
-}
+
 \examples{
 set.seed(1)
 x <- cbind(age = runif(150, 18, 60), prior = rpois(150, 2))

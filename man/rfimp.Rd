@@ -38,8 +38,8 @@ each missing value is replaced by the proximity-weighted mean of the
 observed values of its column (numbers) or the category of largest
 proximity-weighted count (categories).
 }
-\details{
 \section{Notation and algorithm}{
+
 Column \eqn{j} has observed rows \eqn{O_j} and missing rows \eqn{M_j}.
 Start: \eqn{x_{ij}}{x_ij}, \eqn{i \in M_j}{i in M_j}, is the median of
 \eqn{\{x_{kj} : k \in O_j\}}{{x_kj : k in O_j}} (numbers; type 7, as
@@ -56,7 +56,9 @@ for categories (the first level among ties). A row with no proximity
 to any observed row keeps its value. All columns are updated from the
 same forest (Breiman 2003; Liaw and Wiener 2002, \code{rfImpute()}).
 }
+
 \section{Assumptions and what is not done}{
+
 The imputation uses the outcome \code{y} (through the forest), so imputed
 values are fit for growing forests on \code{x} and \code{y}, not for other
 analyses; and forecasts for new rows, whose outcome is unknown, cannot
@@ -66,7 +68,7 @@ account is taken of their uncertainty. The proximities are those of all
 rows, not only out of bag (as \code{\link[=rfcls]{rfcls()}} computes them). The result
 depends on \code{seed}.
 }
-}
+
 \examples{
 set.seed(1)
 x <- data.frame(a = rnorm(150), b = rnorm(150))

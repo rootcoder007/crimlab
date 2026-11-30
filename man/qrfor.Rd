@@ -50,8 +50,8 @@ those outcomes estimates the conditional distribution at each new row
 (Meinshausen 2006). Gives forecast intervals and medians, not only the
 conditional mean.
 }
-\details{
 \section{Estimator}{
+
 With \eqn{\ell_b(x)}{l_b(x)} the leaf of tree \eqn{b} reached by
 \eqn{x}, \eqn{c_{bi}}{c_bi} the times row \eqn{i} is in tree \eqn{b}'s
 bag (with \code{hon = TRUE}, in the half that sets the leaf means) and
@@ -70,7 +70,9 @@ bag weigh in its leaves, so without \code{hon} and without \code{w} the weighted
 mean \code{mean}, \eqn{\sum_i w_i(x) y_i}{sum_i w_i(x) y_i}, is the forecast
 of \code{\link[=rfor]{rfor()}} (up to rounding).
 }
+
 \section{Algorithm, assumptions and what is not done}{
+
 One forest by the kernel of \code{\link[=rfor]{rfor()}} (the same trees for the same
 settings and seed), which also returns each tree's bag counts (\code{inb})
 and the leaves of the training rows (\code{lx}); the weights take
@@ -83,7 +85,7 @@ samples the intervals have no coverage guarantee: calibrate them with
 quantiles (\code{newx = x}) are too narrow. No out-of-bag quantiles, no
 interpolation between outcome values.
 }
-}
+
 \examples{
 set.seed(1)
 x <- matrix(runif(300 * 2), 300)

@@ -91,8 +91,8 @@ and the forecasts of each fold's model at the new rows) and Mondrian
 conformal (the same within groups, so that coverage holds in each
 group, for example each district, and not only on average).
 }
-\details{
 \section{Notation}{
+
 Calibration rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with outcome
 \eqn{Y_i} and forecast \eqn{\hat\mu(X_i)}{mu(X_i)} (numeric) or class
 probabilities \eqn{\hat\pi_c(X_i)}{pi_c(X_i)}; new rows \eqn{j}. The
@@ -105,7 +105,9 @@ Wasserman 2019). With groups, every quantity below is computed within
 the group \eqn{g} of the new row from the \eqn{n_g} calibration rows
 of that group (with \code{bycls = TRUE}, within each candidate class).
 }
+
 \section{Split conformal}{
+
 With \eqn{k = \lceil (n + 1)(1 - \alpha) \rceil}{k = ceiling((n + 1)
 (1 - alpha))} and \eqn{R_{(k)}} the \eqn{k}-th smallest score
 (\eqn{+\infty}{Inf} when \eqn{k > n}),
@@ -128,7 +130,9 @@ guarantee as computed is therefore
 \eqn{(n + 1)(1 - \alpha)}{(n + 1)(1 - alpha)} lies within
 \eqn{10^{-9}}{1e-9} above a whole number.
 }
+
 \section{CV+}{
+
 With folds \eqn{k(i)}, \eqn{\hat\mu_{-k}}{mu_-k} the model fitted
 without fold \eqn{k} and \eqn{R_i = |Y_i - \hat\mu_{-k(i)}(X_i)|}{R_i
 = |Y_i - mu_-k(i)(X_i)|}, the interval at \eqn{x} is
@@ -145,13 +149,17 @@ sqrt(2/n)} for any learner (Barber et al. 2021, Theorem 4); in
 practice it is close to \eqn{1 - \alpha}{1 - alpha}. \code{fit} is the
 mean of the fold forecasts at each new row.
 }
+
 \section{Algorithm}{
+
 A sort of the scores of each group, \eqn{O(n \log n)}{O(n log n)};
 for CV+, two sorts of \eqn{n_g} values per new row, \eqn{O(m n \log
 n)}{O(m n log n)}. Nothing is refitted here: the learner is fitted by
 the caller (see the examples).
 }
+
 \section{Assumptions and failure cases}{
+
 Exchangeability of calibration and new rows (within each group for
 Mondrian conformal). The guarantee is marginal over the draw of the
 data: it says nothing about coverage at one given \eqn{x}, and it
@@ -164,12 +172,14 @@ set of classes can occur (no class probable enough) and is returned
 as such. Adaptive (APS/RAPS) scores, conformalised quantile
 regression and CV+ for classes are not done.
 }
+
 \section{Relation to other software}{
+
 For the same forecasts and scores, the split and CV+ intervals are
 those of MAPIE (\code{method = "base"} and \code{"plus"}) and the split ones
 those of \code{conformalInference::conformal.pred.split()}.
 }
-}
+
 \examples{
 set.seed(1)
 x <- matrix(runif(600 * 2), 600)

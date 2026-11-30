@@ -54,8 +54,8 @@ class for a numeric column, class-conditional shares (with optional
 Laplace smoothing) for a categorical one. A baseline for forests and
 boosting (James et al. 2021, sec. 4.4.4).
 }
-\details{
 \section{Estimator}{
+
 For classes \eqn{k} with \eqn{n_k} rows and prior \eqn{\pi_k}{pi_k}:
 \deqn{\log P(Y = k \mid x) = \mathrm{const} + \log \pi_k + \sum_j \log
 f_{kj}(x_j)}{log P(Y = k | x) = const + log pi_k + sum_j log f_kj(x_j)}
@@ -70,7 +70,9 @@ largest posterior (the first among ties). These are the estimates of
 \code{e1071::naiveBayes()}, which, unlike this function, replaces
 densities below 0.001 by 0.001.
 }
+
 \section{Assumptions and failure cases}{
+
 Independence of the columns within classes rarely holds; the class
 forecasts are often good all the same, the probabilities are usually
 too extreme (recalibrate them with \code{\link[=rcalib]{rcalib()}}). A numeric column that
@@ -79,7 +81,7 @@ with one row is refused, naming them; with \code{laplace = 0} a category
 unseen in a class gives that class probability 0. A category of
 \code{newx} not seen in \code{x} is refused.
 }
-}
+
 \examples{
 set.seed(1)
 x <- data.frame(age = rnorm(200, 30, 8),
