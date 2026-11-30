@@ -3,7 +3,7 @@
 #' Genetic algorithm: a general maximiser and predictor selection
 #'
 #' A generational genetic algorithm (Holland 1975; Goldberg 1989), which
-#' Berk (2016, sec. 8.3; section and pages to verify on l14) describes as
+#' Berk (2016, ch. 8, pp. 311-323) describes as
 #' a search over a large discrete space. `gasel()` uses it for its
 #' criminal-justice use there: choosing the predictors of a forecasting
 #' model by cross-validated loss, the whole search in the compiled code.
@@ -56,7 +56,7 @@
 #' problems, \eqn{2^6} subsets). The loss of the chosen subset is
 #' optimistic, being the minimum over the subsets visited: estimate the
 #' error of the chosen model on test data ([tvtspl()]); inference on it
-#' needs [ssinf()]. Reinforcement learning, which Berk (2016, sec. 8.3)
+#' needs [ssinf()]. Reinforcement learning, which Berk (2016, ch. 8)
 #' discusses only conceptually, is not implemented.
 #'
 #' @param f For `gaopt()`: the fitness, a function of one chromosome (a
@@ -89,7 +89,7 @@
 #'   argument invisibly.
 #' @references
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 8.3 (pages to verify).
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 8, pp. 311-323.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Holland, J. H. (1975). *Adaptation in Natural and Artificial

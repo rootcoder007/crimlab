@@ -145,7 +145,7 @@
 #'
 #' @section Discrete AdaBoost.M1 (fam = "adam1"):
 #' The reweighting algorithm itself (Freund and Schapire 1997; Berk 2016,
-#' sec. 6.2; Hastie, Tibshirani and Friedman 2009, Algorithm 10.1), not
+#' ch. 6; Hastie, Tibshirani and Friedman 2009, ch. 10), not
 #' its exponential-loss gradient form above. With \eqn{K \ge 2}{K >= 2}
 #' classes, weights \eqn{v_i = w_i / \sum w}{v_i = w_i / sum w}; for
 #' \eqn{m = 1, \dots, M}{m = 1, ..., M} (`ntree`): grow a classification tree
@@ -271,7 +271,7 @@
 #'   \doi{10.1006/jcss.1997.1504}
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 6.2.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 6, pp. 259-289.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Friedman, J. H. (2001). Greedy function approximation: a gradient

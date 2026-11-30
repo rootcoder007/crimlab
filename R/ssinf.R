@@ -4,7 +4,7 @@
 #'
 #' Chooses predictors by forward stepwise least squares on one random
 #' part of the data and tests and estimates the chosen model on the other
-#' part (Berk 2016, sec. 2.8). Intervals and tests computed on the same
+#' part (Berk 2016, ch. 2). Intervals and tests computed on the same
 #' data that chose the model are not valid: they ignore the search, and
 #' are too narrow and too often significant. On held-out rows they keep
 #' their stated level for the coefficients of the chosen model, because
@@ -78,7 +78,7 @@
 #'   \eqn{A}; `level`. `print()` returns its argument invisibly.
 #' @references
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 2.8.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Berk, R., Brown, L., Buja, A., Zhang, K. and Zhao, L. (2013). Valid

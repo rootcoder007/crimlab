@@ -146,8 +146,9 @@
 #'   Data with Econometric Applications*. MIT Press, Cambridge, MA,
 #'   pp. 198-272.
 #'
-#'   Train, K. E. (2009). *Discrete Choice Methods with Simulation*, 2nd
-#'   ed. Cambridge University Press. Chapter 4 (nested logit).
+#'   Train, K. E. (2003). *Discrete Choice Methods with Simulation*.
+#'   Cambridge University Press, Cambridge. ISBN 0-521-81696-3. Section
+#'   4.2 (nested logit), pp. 81-90.
 #' @seealso [mnlogt()], [mxlgt()].
 #' @examples
 #' set.seed(1)

@@ -127,7 +127,7 @@
 #' \ell_b(j)\}}{\sum_b 1\{c_{bi} = c_{bj} = 0\}}}{P_ij = sum_b 1(c_bi =
 #' c_bj = 0) 1(l_b(i) = l_b(j)) / sum_b 1(c_bi = c_bj = 0)}
 #' over the trees that left both rows out of their bag (Breiman 2001;
-#' Berk 2016, sec. 5.8; `randomForest`'s `oob.prox`), 0 for a pair never
+#' Berk 2016, ch. 5; `randomForest`'s `oob.prox`), 0 for a pair never
 #' out together, and \eqn{P_{ii} = 1}{P_ii = 1}. Gini importance: for a
 #' split node \eqn{t} with children \eqn{t_L, t_R}{tL, tR}, \eqn{W_t} the
 #' number of bag draws that reach it (each row counted \eqn{c_{bi}}{c_bi}
@@ -236,7 +236,7 @@
 #'   \doi{10.1186/1471-2105-8-25}
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 5.8.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Efraimidis, P. S. and Spirakis, P. G. (2006). Weighted random

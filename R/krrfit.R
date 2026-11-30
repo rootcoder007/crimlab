@@ -3,7 +3,7 @@
 #' Kernelised regression with radial and ANOVA kernels
 #'
 #' Fits \eqn{y} as a smooth function of several predictors by kernel
-#' ridge regression (Berk 2016, sec. 2.9): the predictors are mapped by a
+#' ridge regression (Berk 2016, ch. 2): the predictors are mapped by a
 #' kernel into a space of many (for the radial kernel, infinitely many)
 #' functions, and a ridge penalty keeps the fit from interpolating. The
 #' ANOVA kernel favours sums of low-order interactions, the radial kernel
@@ -24,7 +24,7 @@
 #'   K alpha - b 1|^2 + lambda alpha' K alpha,}
 #' the penalty being the squared norm of the kernel part in the
 #' reproducing-kernel Hilbert space of \eqn{k} (Wahba 1990, ch. 1;
-#' Hastie, Tibshirani and Friedman 2009, sec. 5.8); the intercept is not
+#' Hastie, Tibshirani and Friedman 2009, ch. 5); the intercept is not
 #' penalised. It solves \eqn{(K + \lambda I)\alpha + b 1 = y}{(K + lambda
 #' I) alpha + b 1 = y}, \eqn{1'\alpha = 0}{1' alpha = 0}. The fitted
 #' values are \eqn{\hat y = H y}{yhat = H y} with \eqn{df = tr H = n -
@@ -73,11 +73,11 @@
 #'   argument invisibly.
 #' @references
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 2.9.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of
-#'   Statistical Learning*, 2nd ed. Springer, New York, sec. 5.8.
+#'   Statistical Learning*, 2nd ed. Springer, New York, ch. 5.
 #'   \doi{10.1007/978-0-387-84858-7}
 #'
 #'   Wahba, G. (1990). *Spline Models for Observational Data*. SIAM,

@@ -4,7 +4,7 @@
 #' predictors are independent within each class: a normal density per
 #' class for a numeric column, class-conditional shares (with optional
 #' Laplace smoothing) for a categorical one. A baseline for forests and
-#' boosting (James et al. 2021, sec. 4.4.4).
+#' boosting (James et al. 2021, ch. 4).
 #'
 #' @param x The predictors: a numeric matrix or a data frame (numeric
 #'   columns, and factor, text or logical columns as categories), no
@@ -55,10 +55,10 @@
 #' @references
 #'   James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). *An
 #'   Introduction to Statistical Learning with Applications in R*, 2nd ed.
-#'   Springer, New York, sec. 4.4.4. \doi{10.1007/978-1-0716-1418-1}
+#'   Springer, New York, ch. 4. \doi{10.1007/978-1-0716-1418-1}
 #'
 #'   Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of
-#'   Statistical Learning*, 2nd ed. Springer, New York, sec. 6.6.3.
+#'   Statistical Learning*, 2nd ed. Springer, New York, ch. 6.
 #'   \doi{10.1007/978-0-387-84858-7}
 #' @seealso [ldafit()], [knnfit()], [rcalib()].
 #' @examples

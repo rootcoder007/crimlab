@@ -139,9 +139,10 @@
 #'   empirical analysis. *Accident Analysis and Prevention*, 40(1),
 #'   260-266. doi:10.1016/j.aap.2007.06.006.
 #'
-#'   Train, K. E. (2009). *Discrete Choice Methods with Simulation*, 2nd
-#'   ed. Cambridge University Press. Chapters 6 and 9 (mixed logit,
-#'   Halton draws).
+#'   Train, K. E. (2003). *Discrete Choice Methods with Simulation*.
+#'   Cambridge University Press, Cambridge. ISBN 0-521-81696-3. Chapter 6
+#'   (mixed logit), pp. 138-154; sections 9.3.3-9.3.5 (Halton draws),
+#'   pp. 224-238.
 #' @seealso [mnlogt()], [nstlgt()].
 #' @examples
 #' set.seed(2)

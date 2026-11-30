@@ -3,7 +3,7 @@
 #' Support vector regression
 #'
 #' Fits a numeric response by \eqn{\epsilon}{epsilon}-insensitive support
-#' vector regression (Berk 2016, sec. 7.2.4): errors smaller than
+#' vector regression (Berk 2016, ch. 7): errors smaller than
 #' \eqn{\epsilon}{epsilon} cost nothing, larger ones cost linearly, and
 #' the fit is a kernel expansion over the rows whose residuals reach the
 #' edge of the tube (the support vectors). A robust alternative to least
@@ -70,7 +70,7 @@
 #'   `predict()` reads. `predict()` returns \eqn{\hat f}{f} at `newx`.
 #' @references
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, sec. 7.2.4.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 7, pp. 291-310.
 #'   \doi{10.1007/978-3-319-44048-4}
 #'
 #'   Smola, A. J. and Schoelkopf, B. (2004). A tutorial on support vector

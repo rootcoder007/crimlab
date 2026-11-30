@@ -4,7 +4,7 @@
 #' shares of the classes among them, or their mean outcome. The rows of
 #' `x` themselves are forecast leaving each row out of its own
 #' neighbourhood. A baseline for forests and boosting (James et al. 2021,
-#' sec. 2.2.3 and 4.7.6).
+#' chs. 2 and 4).
 #'
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
 #'   columns), at least two rows, no missing values.
@@ -43,7 +43,7 @@
 #' \eqn{k}-th count as tied.
 #' The method assumes the outcome changes smoothly with the predictors on
 #' the scale used; with many columns the nearest rows are not near (the
-#' curse of dimensionality, Hastie et al. 2009, sec. 2.5). No weighting
+#' curse of dimensionality, Hastie et al. 2009, ch. 2). No weighting
 #' of neighbours by distance, no categorical predictors, no search tree.
 #' @return An object of class `knnfit`, a list: `task` (`"class"` or
 #'   `"numeric"`), `k`; for classes `prob` (leave-one-out vote shares of
@@ -64,8 +64,8 @@
 #'   \doi{10.1007/978-1-0716-1418-1}
 #'
 #'   Hastie, T., Tibshirani, R. and Friedman, J. (2009). *The Elements of
-#'   Statistical Learning*, 2nd ed. Springer, New York, sec. 2.3.2 and
-#'   13.3. \doi{10.1007/978-0-387-84858-7}
+#'   Statistical Learning*, 2nd ed. Springer, New York, ch. 2, pp. 9-41,
+#'   and ch. 13, pp. 459-483. \doi{10.1007/978-0-387-84858-7}
 #'
 #'   Cover, T. M. and Hart, P. E. (1967). Nearest neighbor pattern
 #'   classification. *IEEE Transactions on Information Theory*, 13(1),

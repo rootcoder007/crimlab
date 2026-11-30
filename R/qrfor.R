@@ -63,7 +63,7 @@
 #'   Machine Learning Research*, 7, 983-999.
 #'
 #'   Berk, R. A. (2016). *Statistical Learning from a Regression
-#'   Perspective*, 2nd ed. Springer, Cham, ch. 5.
+#'   Perspective*, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [rfor()], [cnfprd()].
 #' @examples
