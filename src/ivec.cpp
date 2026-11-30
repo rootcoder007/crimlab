@@ -143,3 +143,53 @@ int clab_ivtrn(const double *w, const double *mu, const double *v, int G, int M,
   return CLAB_OK;
 }
 CLAB_CATCH(CLAB_ENOMEM)
+
+int clab_cldfr(const double *x, int n, int p, const int *grp, int S, int k, double *W, double *ev,
+               double *ctr) CLAB_TRY {
+  if (n < 1 || p < 1 || S < 2 || n <= S || k < 1 || k > p || k > S - 1) return CLAB_EARG;
+  std::vector<double> ns(S, 0.0);
+  svk::Mat gm(S, p);
+  for (int i = 0; i < n; ++i) {
+    if (grp[i] < 0 || grp[i] >= S) return CLAB_EARG;
+    ns[grp[i]] += 1;
+    for (int j = 0; j < p; ++j) {
+      const double e = x[i + static_cast<long long>(n) * j];
+      if (!std::isfinite(e)) return CLAB_EDOM;
+      gm(grp[i], j) += e;
+    }
+  }
+  for (int s = 0; s < S; ++s) {
+    if (ns[s] < 1) return CLAB_EARG;
+    for (int j = 0; j < p; ++j) gm(s, j) /= ns[s];
+  }
+  for (int j = 0; j < p; ++j) {
+    double t = 0;
+    for (int i = 0; i < n; ++i) t += x[i + static_cast<long long>(n) * j];
+    ctr[j] = t / n;
+  }
+  svk::Mat Sw(p, p), Sb(p, p);
+  for (int a = 0; a < p; ++a) {
+    for (int b = 0; b < p; ++b) {
+      double t = 0, u = 0;
+      for (int i = 0; i < n; ++i) {
+        t += (x[i + static_cast<long long>(n) * a] - gm(grp[i], a)) * (x[i + static_cast<long long>(n) * b] - gm(grp[i], b));
+      }
+      for (int s = 0; s < S; ++s) u += ns[s] * (gm(s, a) - ctr[a]) * (gm(s, b) - ctr[b]);
+      Sw(a, b) = t / (n - S);
+      Sb(a, b) = u / (S - 1);
+    }
+  }
+  svk::Mat U, Ui;
+  if (!svk::chol(Sw, U) || !svk::inv(U, Ui)) return CLAB_EDOM;
+  const svk::Mat A = svk::tmul(Ui, svk::mul(Sb, Ui));
+  std::vector<double> val;
+  svk::Mat vec;
+  svk::eigsym(A, val, vec);
+  const svk::Mat V = svk::mul(Ui, vec);
+  for (int r = 0; r < k; ++r) {
+    ev[r] = val[r];
+    for (int j = 0; j < p; ++j) W[j + static_cast<long long>(p) * r] = V(j, r);
+  }
+  return CLAB_OK;
+}
+CLAB_CATCH(CLAB_ENOMEM)

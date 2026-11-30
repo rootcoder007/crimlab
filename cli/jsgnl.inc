@@ -348,4 +348,88 @@ bool ivtrn(Ctx &c, Val &out) {
   return true;
 }
 
+// Group labels (numbers or strings) as codes 0..S-1 in sorted order (as
+// factor() for numbers; strings in byte order, which may differ from R's
+// locale collation: the functions do not depend on the order).
+inline bool grpcodes(Ctx &c, const char *nm, std::size_t n, std::vector<int> &g, int &S) {
+  const Val &o = c[nm];
+  if (o.t != Val::ARR || o.a.size() != n) return c.fail("`%s` must give the speaker of each row of `x`", nm);
+  bool numk = true;
+  for (std::size_t i = 0; i < n; ++i) {
+    if (o.a[i].t == Val::STR) {
+      numk = false;
+    } else if (o.a[i].t != Val::NUM) {
+      return c.fail("`%s` must give the speaker of each row of `x`", nm);
+    }
+  }
+  g.resize(n);
+  if (numk) {
+    std::vector<double> u(n);
+    for (std::size_t i = 0; i < n; ++i) u[i] = o.a[i].n;
+    std::vector<double> s = u;
+    std::sort(s.begin(), s.end());
+    s.erase(std::unique(s.begin(), s.end()), s.end());
+    S = static_cast<int>(s.size());
+    for (std::size_t i = 0; i < n; ++i) g[i] = static_cast<int>(std::lower_bound(s.begin(), s.end(), u[i]) - s.begin());
+    return true;
+  }
+  std::vector<std::string> u(n);
+  for (std::size_t i = 0; i < n; ++i) {
+    if (o.a[i].t == Val::STR) {
+      u[i] = o.a[i].s;
+    } else {
+      char b[40];
+      std::snprintf(b, sizeof b, "%.15g", o.a[i].n);
+      u[i] = b;
+    }
+  }
+  std::vector<std::string> s = u;
+  std::sort(s.begin(), s.end());
+  s.erase(std::unique(s.begin(), s.end()), s.end());
+  S = static_cast<int>(s.size());
+  for (std::size_t i = 0; i < n; ++i) g[i] = static_cast<int>(std::lower_bound(s.begin(), s.end(), u[i]) - s.begin());
+  return true;
+}
+
+bool cldfr(Ctx &c, Val &out) {
+  int n = 0, p = 0, S = 0;
+  std::vector<double> x;
+  CK(nmat(c, c["x"], "x", n, p, x));
+  std::vector<int> g;
+  CK(grpcodes(c, "spk", static_cast<std::size_t>(n), g, S));
+  if (S < 2) return c.fail("`spk` must have at least two speakers");
+  if (n - S < p) return c.fail("need at least %d rows (speakers + dimensions)", S + p);
+  const int km = std::min(p, S - 1);
+  double k;
+  CK(nd(c, "k", km, k, 1, km));
+  if (k != std::floor(k)) return c.fail("`k` must be a whole number");
+  const int K = static_cast<int>(k);
+  std::vector<double> W(static_cast<std::size_t>(p) * K), ev(K), ct(p);
+  if (clab_cldfr(x.data(), n, p, g.data(), S, K, W.data(), ev.data(), ct.data()) != CLAB_OK) {
+    return c.fail("the within-speaker covariance is singular: fewer dimensions or more recordings.");
+  }
+  auto prj = [&](const std::vector<double> &m, int nr) {
+    std::vector<double> z(static_cast<std::size_t>(nr) * K, 0.0);
+    for (int i = 0; i < nr; ++i) {
+      for (int r = 0; r < K; ++r) {
+        for (int j = 0; j < p; ++j) z[i + static_cast<std::size_t>(nr) * r] += (m[i + static_cast<std::size_t>(nr) * j] - ct[j]) * W[j + static_cast<std::size_t>(p) * r];
+      }
+    }
+    return z;
+  };
+  out = vobj();
+  put(out, "W", vmat(W, p, K));
+  put(out, "ev", vnums(ev));
+  put(out, "ctr", vnums(ct));
+  put(out, "z", vmat(prj(x, n), n, K));
+  if (c.has("new")) {
+    int n2 = 0, p2 = 0;
+    std::vector<double> y;
+    CK(nmat(c, c["new"], "new", n2, p2, y));
+    if (p2 != p) return c.fail("`new` must be a finite numeric matrix of %d columns", p);
+    put(out, "new", vmat(prj(y, n2), n2, K));
+  }
+  return true;
+}
+
 }  // namespace sg
