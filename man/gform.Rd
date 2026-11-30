@@ -121,7 +121,8 @@ perfect separation. The standard error is the standard deviation over
 per sample in order), every model refitted; samples where a fit is
 refused are left out and counted (\code{fail}). Intervals are normal:
 \eqn{\hat\theta \pm z_{1 - \alpha/2}\, \mathrm{se}}{theta +/- z se}. With
-\code{reps = 0} no standard error is computed.
+\code{reps = 0} no standard error is computed. The fits and the bootstrap
+are compiled in the C++ core: R and the command line run the same code.
 }
 
 \section{Assumptions}{

@@ -1,7 +1,7 @@
 # The parametric g-formula (standardisation) and g-estimation of a
 # structural nested mean model for a point treatment (Hernan and Robins
-# 2020, ch. 13-14). The command line and the other languages compute the
-# same in C++ (cli/jw6b.inc), with the same bootstrap draws.
+# 2020, ch. 13-14). The fits and the bootstrap are compiled in the core
+# (src/gfk.cpp): R and the command line run the same code.
 
 #' Parametric g-formula and g-estimation for a point treatment
 #'
@@ -70,7 +70,8 @@
 #' per sample in order), every model refitted; samples where a fit is
 #' refused are left out and counted (`fail`). Intervals are normal:
 #' \eqn{\hat\theta \pm z_{1 - \alpha/2}\, \mathrm{se}}{theta +/- z se}. With
-#' `reps = 0` no standard error is computed.
+#' `reps = 0` no standard error is computed. The fits and the bootstrap
+#' are compiled in the C++ core: R and the command line run the same code.
 #'
 #' @section Assumptions:
 #' Both methods identify the causal effect under conditional
@@ -153,27 +154,15 @@ gform <- function(y, d, x, est = c("gform", "gest"), fam = c("gauss", "binom"),
   if (level == 0 || level == 1) .ckstop(fn, "`level` must be between 0 and 1")
   dat <- .gfdat(y, d, x, fam, est, fn)
   seed <- .xpseed(seed, fn)
-  one <- function(k, stp) {
-    .gfone(dat$y[k], dat$d[k], dat$x[k, , drop = FALSE], est, fam, int, stp)
-  }
-  f <- one(seq_along(dat$y), TRUE)
-  n <- length(dat$y)
-  bt <- NULL
-  fail <- 0
-  if (reps > 0) {
-    u <- cunif(reps * n, seed)
-    bt <- matrix(NA_real_, reps, length(f$est))
-    for (b in seq_len(reps)) {
-      k <- floor(u[(b - 1) * n + seq_len(n)] * n) + 1
-      r <- one(k, FALSE)
-      if (is.null(r)) fail <- fail + 1 else bt[b, ] <- r$est
-    }
-  }
-  se <- if (is.null(bt) || reps - fail < 2) {
-    rep(NA_real_, length(f$est))
-  } else {
-    apply(bt, 2L, function(v) stats::sd(v, na.rm = TRUE))
-  }
+  o <- .Call(C_clab_r_svk, "rsgf", list(
+    y = dat$y, d = dat$d, x = dat$x, nm = colnames(dat$x),
+    est = as.integer(est == "gest"), fam = as.integer(fam == "binom"),
+    int = int, reps = reps, seed = seed
+  ))
+  if (!is.null(o$err)) .ckstop(fn, "%s", o$err)
+  f <- list(est = stats::setNames(o$est, o$par), coef = o$coef)
+  fail <- o$fail
+  se <- o$se
   z <- stats::qnorm(1 - (1 - level) / 2)
   res <- data.frame(par = names(f$est), est = unname(f$est), se = se,
                     lo = unname(f$est) - z * se, hi = unname(f$est) + z * se,
@@ -229,108 +218,3 @@ print.gform <- function(x, ...) {
   list(y = as.numeric(y), d = as.numeric(d), x = x)
 }
 
-#' one fit: the estimates and the coefficients; NULL when refused and
-#' stp is FALSE
-#' @noRd
-.gfone <- function(y, d, x, est, fam, int, stp) {
-  nm <- colnames(x)
-  if (est == "gform") {
-    h <- function(a) {
-      m <- cbind(1, a, x)
-      if (int) m <- cbind(m, a * x)
-      colnames(m) <- c("(int)", "d", nm, if (int) paste0("d:", nm))
-      m
-    }
-    m <- h(d)
-    b <- if (fam == "gauss") .gfls(m, y, stp) else .gflg(m, y, stp)
-    if (is.null(b)) return(NULL)
-    lk <- if (fam == "gauss") identity else function(e) 1 / (1 + exp(-e))
-    m1 <- mean(lk(c(h(rep(1, length(y))) %*% b)))
-    m0 <- mean(lk(c(h(rep(0, length(y))) %*% b)))
-    e <- c(mu1 = m1, mu0 = m0, diff = m1 - m0)
-    if (fam == "binom") e <- c(e, ratio = m1 / m0)
-    return(list(est = e, coef = b))
-  }
-  m <- cbind(1, x)
-  colnames(m) <- c("(int)", nm)
-  g <- .gflg(m, d, stp)
-  if (is.null(g)) return(NULL)
-  p <- 1 / (1 + exp(-c(m %*% g)))
-  q <- if (int) m else m[, 1L, drop = FALSE]
-  r <- d - p
-  a <- crossprod(q * (d * r), q)
-  rhs <- crossprod(q, y * r)
-  ps <- .gfsol(a, rhs, colnames(q), stp)
-  if (is.null(ps)) return(NULL)
-  e <- c(ps, mean(c(q %*% ps)))
-  names(e) <- c("psi", if (int) paste0("psi:", nm), "ate")
-  list(est = e, coef = g)
-}
-
-#' the Cholesky factor of a with a refusal naming a collinear column
-#' @noRd
-.gfchol <- function(a, nm, stp, fn = "gform") {
-  k <- nrow(a)
-  l <- matrix(0, k, k)
-  tol <- 1e-10 * max(abs(diag(a)))
-  for (j in seq_len(k)) {
-    s <- a[j, j] - sum(l[j, seq_len(j - 1L)]^2)
-    if (s <= tol) {
-      if (stp) {
-        .ckstop(fn, "the column `%s` is collinear with those before it", nm[j])
-      }
-      return(NULL)
-    }
-    l[j, j] <- sqrt(s)
-    pv <- seq_len(j - 1L)
-    for (i in seq_len(k)[-seq_len(j)]) {
-      l[i, j] <- (a[i, j] - sum(l[i, pv] * l[j, pv])) / l[j, j]
-    }
-  }
-  l
-}
-
-#' solve a b = r by the Cholesky factor
-#' @noRd
-.gfsol <- function(a, r, nm, stp) {
-  l <- .gfchol(a, nm, stp)
-  if (is.null(l)) return(NULL)
-  z <- forwardsolve(l, r)
-  b <- c(backsolve(t(l), z))
-  names(b) <- nm
-  b
-}
-
-#' least squares
-#' @noRd
-.gfls <- function(m, y, stp) {
-  .gfsol(crossprod(m), crossprod(m, y), colnames(m), stp)
-}
-
-#' logistic regression by Newton-Raphson from 0
-#' @noRd
-.gflg <- function(m, y, stp) {
-  b <- numeric(ncol(m))
-  dev <- Inf
-  for (it in seq_len(50L)) {
-    e <- c(m %*% b)
-    p <- 1 / (1 + exp(-e))
-    w <- p * (1 - p)
-    z <- e + (y - p) / w
-    b <- .gfsol(crossprod(m * w, m), crossprod(m, w * z), colnames(m), stp)
-    if (is.null(b)) return(NULL)
-    e <- c(m %*% b)
-    nd <- 2 * sum(ifelse(y == 1, log1p(exp(-e)), log1p(exp(e))))
-    if (!is.finite(nd)) break
-    if (abs(nd - dev) < 1e-10 * (abs(nd) + 0.1)) {
-      if (max(abs(e)) > 30) break
-      return(b)
-    }
-    dev <- nd
-  }
-  if (stp) {
-    .ckstop("gform", paste("the logistic model did not converge: perfect",
-                           "separation of the outcome by the columns"))
-  }
-  NULL
-}

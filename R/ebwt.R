@@ -1,6 +1,6 @@
 # Entropy balancing weights for the controls (Hainmueller 2012). The
-# command line and the other languages compute the same in C++
-# (cli/jw6b.inc).
+# balance functions and the Newton iteration are compiled in the core
+# (src/gfk.cpp): R and the command line run the same code.
 
 #' Entropy balancing weights
 #'
@@ -51,7 +51,8 @@
 #' outside (or on the edge of) what weights on the controls can reach, and
 #' the data are refused. Each step costs \eqn{O(n_0 K^2)}{O(n0 K^2)}.
 #' `lam` is reported on the scale of the original balance functions,
-#' \eqn{\lambda_k / s_k}{l_k / s_k}.
+#' \eqn{\lambda_k / s_k}{l_k / s_k}. The iteration is compiled in the C++
+#' core: R and the command line run the same code.
 #'
 #' @section Effect on the treated:
 #' With `y`, \eqn{\widehat{ATT} = n_1^{-1} \sum_T y_i - \sum_C w_i
@@ -131,46 +132,14 @@ ebwt <- function(d, x, mom = 1, q = NULL, y = NULL, tol = 1e-8,
   } else {
     q <- rep(1, n)
   }
-  cx <- dat$x
-  nm <- colnames(cx)
-  if (mom >= 2) {
-    cx <- cbind(cx, dat$x^2)
-    nm <- c(nm, paste0(colnames(dat$x), "^2"))
-  }
-  if (mom >= 3) {
-    cx <- cbind(cx, dat$x^3)
-    nm <- c(nm, paste0(colnames(dat$x), "^3"))
-  }
-  colnames(cx) <- nm
-  t1 <- d == 1
-  m <- colMeans(cx[t1, , drop = FALSE])
-  s <- apply(cx, 2L, stats::sd)
-  if (any(s == 0)) {
-    .ckstop(fn, "the balance function `%s` is constant", nm[s == 0][1L])
-  }
-  g <- sweep(sweep(cx[!t1, , drop = FALSE], 2L, m), 2L, s, "/")
-  qc <- q[!t1] / sum(q[!t1])
-  f <- .ebnewt(g, qc, tol, maxit, nm, fn)
-  n1 <- sum(t1)
-  w <- rep(1, n)
-  w[!t1] <- n1 * f$w
-  .ebwt2(y, dat, cx, nm, t1, m, s, f, w)
-}
-
-#' ebwt() from here on, split off to keep it short.
-#' @noRd
-.ebwt2 <- function(y, dat, cx, nm, t1, m, s, f, w) {
-  m0w <- colSums(cx[!t1, , drop = FALSE] * f$w)
-  att <- if (is.null(y)) NA_real_ else mean(dat$y[t1]) - sum(f$w * dat$y[!t1])
-  lam <- f$lam / s
-  names(lam) <- nm
-  structure(list(w = w, lam = lam,
-                 bal = data.frame(var = nm, m1 = unname(m),
-                                  m0 = unname(colMeans(cx[!t1, ,
-                                                          drop = FALSE])),
-                                  m0w = unname(m0w),
-                                  stringsAsFactors = FALSE),
-                 att = att, iter = f$iter, maxg = f$maxg), class = "ebwt")
+  a <- list(x = dat$x, nm = colnames(dat$x), mom = mom, d = d, q = q,
+            y = if (!is.null(y)) dat$y, tol = tol, maxit = maxit)
+  o <- .Call(C_clab_r_svk, "rseb", a[!vapply(a, is.null, NA)])
+  if (!is.null(o$err)) .ckstop(fn, "%s", o$err)
+  structure(list(w = o$w, lam = o$lam,
+                 bal = data.frame(var = o$var, m1 = o$m1, m0 = o$m0,
+                                  m0w = o$m0w, stringsAsFactors = FALSE),
+                 att = o$att, iter = o$iter, maxg = o$maxg), class = "ebwt")
 }
 
 #' @export
@@ -183,42 +152,3 @@ print.ebwt <- function(x, ...) {
   invisible(x)
 }
 
-#' the dual L, the weights and the gradient at l
-#' @noRd
-.ebdual <- function(g, qc, l) {
-  e <- c(g %*% l)
-  mx <- max(e)
-  a <- qc * exp(e - mx)
-  sa <- sum(a)
-  w <- a / sa
-  list(L = mx + log(sa), w = w, g = colSums(g * w))
-}
-
-#' Newton's method on the dual, with backtracking
-#' @noRd
-.ebnewt <- function(g, qc, tol, maxit, nm, fn) {
-  l <- numeric(ncol(g))
-  cur <- .ebdual(g, qc, l)
-  for (it in seq_len(maxit + 1L) - 1L) {
-    mg <- max(abs(cur$g))
-    if (mg < tol) return(list(lam = l, w = cur$w, iter = it, maxg = mg))
-    if (it == maxit) break
-    h <- crossprod(g * cur$w, g) - tcrossprod(cur$g)
-    # at the start a singular h is collinearity; later, weights piling up
-    # on few controls (the moments out of reach)
-    l0 <- .gfchol(h, nm, it == 0L, fn)
-    if (is.null(l0)) break
-    st <- -c(backsolve(t(l0), forwardsolve(l0, cur$g)))
-    sl <- sum(cur$g * st)
-    t <- 1
-    for (k in seq_len(61L)) {
-      nx <- .ebdual(g, qc, l + t * st)
-      if (is.finite(nx$L) && nx$L <= cur$L + 1e-4 * t * sl) break
-      t <- t / 2
-    }
-    l <- l + t * st
-    cur <- nx
-  }
-  .ckstop(fn, paste("the treated moments cannot be met by weights on the",
-                    "controls (no convergence in `maxit` steps)"))
-}

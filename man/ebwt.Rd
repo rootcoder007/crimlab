@@ -83,7 +83,8 @@ deviations); after \code{maxit} steps without that, the treated moments lie
 outside (or on the edge of) what weights on the controls can reach, and
 the data are refused. Each step costs \eqn{O(n_0 K^2)}{O(n0 K^2)}.
 \code{lam} is reported on the scale of the original balance functions,
-\eqn{\lambda_k / s_k}{l_k / s_k}.
+\eqn{\lambda_k / s_k}{l_k / s_k}. The iteration is compiled in the C++
+core: R and the command line run the same code.
 }
 
 \section{Effect on the treated}{

@@ -121,7 +121,8 @@ same
 intercepts plus standard normal draws and weight logits \eqn{a_k} of
 half a standard normal draw, the numbers R draws after
 \code{set.seed(seed)} (drawn by the core's copy of R's generator; the
-random-number state of the R session is not touched). The mixture likelihood has local maxima: \code{starts}
+random-number state of the R session is not touched). The mixture likelihood
+has local maxima: \code{starts}
 shows the log-likelihood each start reached, and the print method how
 many came within 0.01 of the best; few such starts mean an unstable
 fit (raise \code{nstart}, reconsider \eqn{K}). The component labels are
