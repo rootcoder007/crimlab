@@ -42,14 +42,16 @@
 #' \deqn{\mathrm{LR} = \prod_l \frac{L_l(H_p)}{L_l(H_d)}.}{LR = prod_l
 #' L_l(Hp) / L_l(Hd).}
 #'
-#' @section Algorithm and limits:
+#' @section Algorithm, assumptions and limits:
 #' Exact enumeration of the unknowns' genotypes over the alleles seen and
 #' \eqn{Q}: \eqn{(K(K + 1)/2)^u}{(K (K + 1) / 2)^u} terms for \eqn{K} such
 #' alleles and \eqn{u} unknowns, refused above 2 million at a marker.
 #' \eqn{D} and \eqn{C} are given, not estimated, the same for every
 #' contributor and marker; integration over \eqn{D} is not done. No
 #' relatives among the contributors, no stutter, no degradation. The
-#' ratio weighs the two accounts only.
+#' ratio weighs the two accounts only. Assumptions: independent drop-out
+#' of copies, independent markers, Hardy-Weinberg (or the coancestry
+#' formula) for the unknowns, and the number of contributors known.
 #'
 #' @param alle The alleles seen: a data frame with columns `locus` and
 #'   `allele`. A marker of `freq` with no allele seen counts (everything
