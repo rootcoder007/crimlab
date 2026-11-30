@@ -57,3 +57,17 @@ test_that("the kept model forecasts as the fit, in R, lrprd() and JSON", {
   expect_equal(lrprd(h, te)$pred, h$pred, tolerance = 0)
   expect_equal(h$mdl$scl, unname(apply(kx, 2, sd)))
 })
+
+test_that("task takes numeric codes as classes and is checked", {
+  yc <- as.integer(kx[, 1] > median(kx[, 1]))
+  a <- knnfit(kx, yc, k = 3, task = "class")
+  b <- knnfit(kx, factor(yc), k = 3)
+  expect_identical(a$task, "class")
+  expect_equal(unname(a$prob), unname(b$prob), tolerance = 0)
+  expect_identical(as.character(a$class), as.character(b$class))
+  expect_identical(knnfit(kx, kx[, 2], task = "numeric")$fit,
+                   knnfit(kx, kx[, 2])$fit)
+  expect_error(knnfit(kx, yc, task = "count"),
+               "`task` must be \"class\" or \"numeric\".", fixed = TRUE)
+  expect_error(knnfit(kx, factor(yc), task = "numeric"), "must be numbers")
+})
