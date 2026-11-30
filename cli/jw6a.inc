@@ -519,4 +519,107 @@ bool crstn(Ctx &c, Val &out) {
   return true;
 }
 
+// median() of R.
+inline double rmed(std::vector<double> x) {
+  std::sort(x.begin(), x.end());
+  const std::size_t n = x.size(), h = n / 2;
+  if (n % 2 == 1) return x[h];
+  return static_cast<double>((static_cast<long double>(x[h - 1]) + x[h]) / 2);
+}
+
+bool pelt(Ctx &c, Val &out) {
+  Nv y;
+  CK(vec(c, "y", y, -HUGE_VAL));
+  const std::size_t n = y.n();
+  if (n < 2) return ckstop(c, "`y` must have at least two values");
+  double pen = 2 * std::log(static_cast<double>(n)), s2, ms;
+  if (c.has("pen")) CK(one(c, "pen", 0, true, pen, 0));
+  long double sm = 0;
+  for (double e : y.v) sm += e;
+  const double mean = static_cast<double>(sm / n);
+  if (c.has("s2")) {
+    CK(one(c, "s2", 0, true, s2, -HUGE_VAL, true));
+  } else {
+    std::vector<double> d(n - 1), ad(n - 1);
+    for (std::size_t i = 0; i + 1 < n; ++i) d[i] = y[i + 1] - y[i];
+    const double md = rmed(d);
+    for (std::size_t i = 0; i + 1 < n; ++i) ad[i] = std::fabs(d[i] - md);
+    s2 = std::pow(1.4826 * rmed(ad) / std::sqrt(2.0), 2);
+    if (!(s2 > 0)) {
+      long double v = 0;
+      for (double e : y.v) v += (e - mean) * (e - mean);
+      s2 = static_cast<double>(v / (n - 1));
+    }
+    if (!(s2 > 0)) s2 = 1;
+  }
+  {
+    Nv d;
+    CK(cknumd(c, "minseg", 1, d, 1, static_cast<double>(n), false, true));
+    ms = d[0];
+  }
+  std::vector<double> s1(n + 1, 0.0), sq(n + 1, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    const double v = y[i] - mean;
+    s1[i + 1] = s1[i] + v;
+    sq[i + 1] = sq[i] + v * v;
+  }
+  auto cst = [&](std::size_t s, std::size_t t) {
+    const double a = s1[t] - s1[s];
+    return (sq[t] - sq[s] - a * a / static_cast<double>(t - s)) / s2;
+  };
+  std::vector<double> f(n + 1, HUGE_VAL);
+  std::vector<std::size_t> last(n + 1, 0), r{0};
+  f[0] = -pen;
+  for (std::size_t t = 1; t <= n; ++t) {
+    bool any = false;
+    for (std::size_t s : r) {
+      if (static_cast<double>(t - s) < ms) continue;
+      const double v = f[s] + cst(s, t) + pen;
+      if (!any || v < f[t]) {
+        f[t] = v;
+        last[t] = s;
+        any = true;
+      }
+    }
+    if (!any) continue;
+    std::vector<std::size_t> k;
+    for (std::size_t s : r) {
+      if (static_cast<double>(t - s) < ms || f[s] + cst(s, t) <= f[t]) k.push_back(s);
+    }
+    if (static_cast<double>(t) <= static_cast<double>(n) - ms) k.push_back(t);
+    r.swap(k);
+  }
+  if (!std::isfinite(f[n])) return ckstop(c, "no segmentation with `minseg`");
+  std::vector<double> cp;
+  for (std::size_t t = n; t > 0;) {
+    const std::size_t s = last[t];
+    if (s > 0) cp.insert(cp.begin(), static_cast<double>(s));
+    t = s;
+  }
+  std::vector<double> st{1}, en, nn, mn;
+  for (double e : cp) st.push_back(e + 1);
+  for (double e : cp) en.push_back(e);
+  en.push_back(static_cast<double>(n));
+  for (std::size_t i = 0; i < st.size(); ++i) {
+    long double s = 0;
+    for (std::size_t j = static_cast<std::size_t>(st[i]) - 1; j < static_cast<std::size_t>(en[i]); ++j) s += y[j];
+    nn.push_back(en[i] - st[i] + 1);
+    mn.push_back(static_cast<double>(s / nn.back()));
+  }
+  Frame fr;
+  fr.num("start", st);
+  fr.num("end", en);
+  fr.num("n", nn);
+  fr.num("mean", mn);
+  out = vobj();
+  put(out, "cpts", vnums(cp));
+  put(out, "seg", fr.o);
+  put(out, "cost", vnum(f[n]));
+  put(out, "pen", vnum(pen));
+  put(out, "s2", vnum(s2));
+  put(out, "minseg", vnum(ms));
+  put(out, "y", vnums(y.v));
+  return true;
+}
+
 }  // namespace w6a
