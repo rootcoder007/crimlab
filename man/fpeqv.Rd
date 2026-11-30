@@ -39,6 +39,17 @@ mature tree takes up in a month, not a promise that planting one cancels
 the emission. Errors when \code{co2eg} is not a single finite, non-negative
 number.
 }
+\section{Setting and notation}{
+
+\eqn{g} the grams of CO2-equivalent; the two factors 175 gCO2/km and
+917 gCO2 per tree-month are fixed constants.
+}
+
+\section{Algorithm}{
+
+Two divisions (a closed form).
+}
+
 \examples{
 fpeqv(1200)
 

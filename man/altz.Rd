@@ -74,6 +74,31 @@ Errors: an argument that is not numeric; arguments of different lengths
 (a length of 1 is repeated); \code{sales} missing for a model that uses it;
 \code{model} not one of the three.
 }
+\section{Setting and notation}{
+
+One row per firm-year; \eqn{WC}, \eqn{RE}, \eqn{EBIT}, \eqn{E}, \eqn{S},
+\eqn{TA} and \eqn{TL} the arguments \code{wc}, \code{re}, \code{ebit}, \code{eq}, \code{sales},
+\code{ta} and \code{tl} of that row, in one currency; \eqn{X_1, \dots, X_5}{X_1,
+..., X_5} the ratios above. The weights are fixed constants, not
+estimated here.
+}
+
+\section{Algorithm}{
+
+A closed form, row by row: the ratios, the weighted sum, then the zone
+\eqn{1 + 1\{Z \ge c_1\} + 1\{Z > c_2\}}{1 + 1{Z >= c_1} + 1{Z > c_2}}
+of distress, grey and safe, \eqn{c_1 < c_2} the two cut-offs of the
+model. \eqn{TA \le 0}{TA <= 0} or \eqn{TL \le 0}{TL <= 0} gives \code{NA}.
+}
+
+\section{Assumptions}{
+
+The weights are those of linear discriminant functions fitted to
+samples of bankrupt and surviving firms; using them elsewhere assumes
+the firm resembles those samples (country, period, industry) and that
+its accounts are stated on comparable principles.
+}
+
 \examples{
 # two years of one listed manufacturer (millions)
 altz(

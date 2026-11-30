@@ -64,6 +64,12 @@ compound hierarchical ordered probit). Before 0.1.0 this function
 sorted each respondent's ratings into thresholds and counted those at
 or below the self-rating, which is not \eqn{C}: results differ from
 0.0.4 (the components \code{thresh} and \code{dif} are gone).
+
+\strong{Notation.} As above: respondents \eqn{i}, self-rating
+\eqn{y_i}, vignette ratings \eqn{z_{ij}}, \eqn{J} vignettes.
+
+\strong{Algorithm.} The conditions are checked for each respondent, a
+direct count with no iteration.
 }
 \examples{
 set.seed(1)

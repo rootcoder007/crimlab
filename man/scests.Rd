@@ -64,6 +64,27 @@ can name several geographies), with the spaces some labels end in trimmed.
 The quality flag is the estimate's: an \code{F} or \code{x} estimate is
 \code{NA} (see \code{\link{sctidy}}), and so are its limits.
 }
+\section{Setting and notation}{
+
+For a cell and measure: \eqn{e} the estimate, \eqn{c} a published
+coefficient of variation (per cent), \eqn{s} a published standard
+error, \eqn{z} the normal quantile of the limits' level (read from the
+labels, 95 per cent when they say so).
+}
+
+\section{Algorithm}{
+
+The labels parsed by pattern; limits matched to measures as above (by
+name, else by unit and containment in at least 95 per cent of the
+cells); then the closed forms for the computed limits.
+}
+
+\section{Assumptions}{
+
+Limits computed from a coefficient of variation assume a log-normal
+estimator; from a standard error, a normal one.
+}
+
 \examples{
 # the layout of a downloaded table: percent and number of persons, with
 # limits for the percent

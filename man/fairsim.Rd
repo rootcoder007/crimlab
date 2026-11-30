@@ -72,6 +72,35 @@ and \code{risk} are drawn independently given the group.
 The records are made up, for testing an audit; they describe no real
 place or people.
 }
+\section{Setting and notation}{
+
+Records \eqn{i = 1, \dots, n}{i = 1, ..., n}; groups \eqn{g = 1, \dots,
+G}{g = 1, ..., G} (\code{groups}, the first the reference) with shares
+\eqn{\pi_g}{pi_g} proportional to \code{props} (equal without it); areas
+\eqn{a = 1, \dots, A}{a = 1, ..., A} (\code{nareas}); \eqn{p_0}, \eqn{\beta}{beta}
+and \eqn{\delta_g}{delta_g} as above. Everything is a draw from the
+stated model; nothing is estimated.
+}
+
+\section{Algorithm}{
+
+One generator (the package's, seeded by \code{seed}) and, for each record in
+turn: the group (a uniform index, or by the cumulated \code{props}); an area
+uniform among the \eqn{\lfloor (A - g) / G \rfloor + 1}{floor((A - g) /
+G) + 1} areas \eqn{g, g + G, g + 2G, \dots}{g, g + G, g + 2G, ...} of
+its group; \code{truth} and \code{det} from one uniform each; \code{risk} from a
+standard normal by the Box-Muller transform (its cosine half), scaled
+and clamped. \eqn{O(n)}.
+}
+
+\section{Assumptions}{
+
+The data obey the model exactly: equal true rates, a recording gap and
+a risk gap fixed by \code{bias}, full segregation of areas. An audit run on
+them is checked against this known truth; the model makes no claim
+about real recording or real patrols.
+}
+
 \examples{
 d <- fairsim(2000, seed = 1)
 head(d)

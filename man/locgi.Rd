@@ -41,6 +41,25 @@ those of all, and \eqn{w^*}{w*} the weights with \eqn{w^*_{ii} = 1}{w*_ii
 = 1} added. With \code{star = TRUE} the weights are best binary (\code{style = "raw"}). The z values are screens over many overlapping neighbourhoods,
 not independent tests: adjust them before calling a place a hot spot.
 }
+\details{
+\strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+\code{\link[=spwt]{spwt()}} returns them, \eqn{\bar x}{xbar} the mean;
+\eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+\sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+\eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+\eqn{w_{\cdot i}}{w_.i}.
+
+\strong{Algorithm.} Closed form per unit from the sparse rows: the
+leave-one-out mean and standard deviation for \eqn{G_i}, the full ones
+for \eqn{G^*_i}{G*_i}; no permutation.
+
+\strong{Assumptions.} Ord and Getis (1995): the z values are
+approximately normal when the neighbourhood holds enough units and
+the values are not strongly skewed; G of a unit whose neighbours are
+all its reference values is undefined (\code{NaN}).
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))

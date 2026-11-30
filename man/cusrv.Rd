@@ -63,6 +63,17 @@ something changed.
 Errors: counts below 0 or not finite; \code{expd} not positive; neither
 \code{expd} nor \code{start}; \code{start} beyond the counts; counts before \code{start}
 all 0; \code{k} not finite; \code{h} not positive.
+
+\strong{Notation.} Periods \eqn{t} watched from \code{start}, counts
+\eqn{y_t}, expected counts \eqn{m_t}, reference value \eqn{k} and
+decision interval \eqn{h}.
+
+\strong{Algorithm.} One pass, the recursion above.
+
+\strong{Assumptions.} Poisson counts with the expected means when
+nothing has changed (the transforms are for Poisson counts);
+independent periods; the in-control run length depends on \eqn{k}
+and \eqn{h} and is not computed here.
 }
 \examples{
 y <- c(10, 12, 9, 11, 10, 13, 19, 22, 25, 12)

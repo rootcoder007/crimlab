@@ -89,6 +89,12 @@ probability tends to \eqn{\theta}{theta} as the database grows.
 gives two-sided intervals for \eqn{x / n}.
 }
 
+\section{Algorithm}{
+
+Closed forms case by case; the Clopper-Pearson bound by the beta
+quantile function (\code{qbeta}).
+}
+
 \examples{
 hapmp(x = 0, n = 2e5, theta = 1e-5, mthd = "cp")
 hapmp(x = c(0, 3), n = 2e5)

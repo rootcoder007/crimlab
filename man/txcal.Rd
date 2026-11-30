@@ -59,27 +59,41 @@ With calibrators \eqn{(x_i, y_i)}, weights \eqn{w_i} and weighted means
   xbar)(y - ybar) / sum w (x - xbar)^2, a = ybar - b xbar, s = sqrt(sum w
   (y - a - b x)^2 / (n - 2)),}
 \deqn{R^2 = 1 - \frac{\sum_i w_i (y_i - a - b x_i)^2}{\sum_i w_i (y_i -
-  \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 s}{|b|}, \qquad
-  \mathrm{LOQ} = \frac{k_2 s}{|b|}, \qquad \hat x = \frac{y - a}{b}.}{R2
-  = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s / |b|, loq = k2 s /
-  |b|, conc = (resp - a) / b.}
+  \bar y_w)^2}, \qquad \mathrm{LOD} = \frac{k_1 \sigma_0}{|b|}, \qquad
+  \mathrm{LOQ} = \frac{k_2 \sigma_0}{|b|}, \qquad \hat x = \frac{y -
+  a}{b},}{R2 = 1 - sum w e^2 / sum w (y - ybar)^2, lod = k1 s0 / |b|,
+  loq = k2 s0 / |b|, conc = (resp - a) / b,}
+\eqn{\sigma_0 = s / \sqrt{w_{i_0}}}{s0 = s / sqrt(w_i0)} with
+\eqn{i_0} the lowest calibrator (the first of equal ones).
 An unknown is \code{below_lod} when \eqn{\hat x <}{conc <} LOD, \code{below_loq}
 when below LOQ, and \code{quantifiable} otherwise.
 
-Read the limits with care when the line is weighted: \eqn{s} is the
-weighted residual standard error, so LOD and LOQ are in units of
-concentration only with \code{w = "none"} (or weights without units). With
-\code{"1/x^2"} the limits do not change when the concentrations are given in
-other units, and with \code{"1/x"} they change by the square root of the
-factor; the ICH rule takes \eqn{\sigma}{sigma} as the standard deviation of
-the
-response. A concentration read off the line is an estimate with its own
+With weights, \eqn{s} itself is in units of the response only where
+\eqn{w = 1}, which is why the limits use \eqn{\sigma_0}{s0}, the
+response standard deviation the weighted model gives at the lowest
+calibrator; the limits then scale with the unit of \code{conc} under every
+weighting. They rest on the weighted model's variance function being
+right near the low end. A concentration read off the line is an estimate with
+its own
 error; a flag is a screen to be confirmed by the laboratory.
 
 Errors: fewer than three calibrators; \code{conc} not positive, \code{resp} not
 finite or of another length; weights not positive; \code{k} not two
 positive numbers; calibrators that give no line (\code{conc} constant or a
 slope of 0).
+
+\strong{Notation.} Calibrators \eqn{i = 1, \dots, n}{i = 1, ..., n}
+with concentration \eqn{x_i}, response \eqn{y_i} and weight \eqn{w_i}
+(\eqn{1 / x_i^2}{1 / x_i^2}, \eqn{1 / x_i}, 1, or as given); unknowns
+with response \eqn{y}.
+
+\strong{Algorithm.} Closed-form weighted least squares; each unknown
+is read off by inverting the line.
+
+\strong{Assumptions.} A straight line over the calibrated range with
+independent errors whose variance is proportional to \eqn{1 / w_i};
+no interval is attached to a concentration read off the line, and a
+value outside the calibrated range is an extrapolation.
 }
 \examples{
 conc <- c(5, 10, 25, 50, 100, 250)

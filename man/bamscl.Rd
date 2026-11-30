@@ -44,6 +44,25 @@ standardised \eqn{z^* \sim N(0, 1)}{z^(*) ~ N(0, 1)}, the
 slice sampling (Neal 2003). Draws come from \code{seed}, as \code{\link[=set.seed]{set.seed()}}
 takes it; rows with no placement are dropped.
 }
+\details{
+\strong{Notation.} Respondents \eqn{i = 1, \dots, n}{i = 1, ..., n}, stimuli
+\eqn{j = 1, \dots, J}{j = 1, ..., J}, placements \eqn{z_{ij}} (\code{Z},
+missing ones skipped); the other symbols as above.
+
+\strong{Algorithm.} The Gibbs and slice steps above, one sweep updating every
+parameter once.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} Placements independent given the parameters, a linear
+distortion per respondent, normal errors; the positions are
+identified only up to the standardisation and the \code{polarity}
+restriction.
+}
 \examples{
 # 40 simulated respondents place four stimuli
 set.seed(1)

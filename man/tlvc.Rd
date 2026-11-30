@@ -63,6 +63,27 @@ same source, a negative one different sources; its size depends on the
 background collection as much as on the two items, so the value is
 evidence to weigh, not a decision on identity.
 
+\strong{Notation.} Items \eqn{i = 1, \dots, m}{i = 1, ..., m} of the
+reference collection, replicates \eqn{j = 1, \dots, n_i}{j = 1, ...,
+n_i}, \eqn{x_{ij} \in \mathbb{R}^r}{x_ij in R^r} the \eqn{r} variables
+(columns of \code{x}); \eqn{\theta_i}{theta_i} the item's true mean,
+\eqn{\mu}{mu}, \eqn{U} and \eqn{C} as above; \eqn{a}, \eqn{b} the two
+compared means.
+
+\strong{Algorithm.} \code{tlvc()} is closed form (one pass for the item
+means, one for the cross products). \code{tlvlr()} factors each of the four
+matrices by Cholesky, \eqn{M = L L^\top}{M = L L'}, and evaluates
+\eqn{Q(r, M) = \lVert L^{-1} r \rVert^2 + 2 \sum_k \log L_{kk}}{Q(r, M)
+= ||L^-1 r||^2 + 2 sum_k log L_kk} by a triangular solve; \code{log10} is
+\code{ln} \eqn{/ \log 10}{/ log(10)}.
+
+\strong{Assumptions.} Measurements normal within an item with a
+covariance \eqn{U} common to all items, item means normal across items
+(Aitken and Lucy's normal between-item model; their kernel version is
+not implemented), and the two compared items measured on the same
+instrument as the collection. The ANOVA \eqn{C} can fail to be
+positive definite in small collections; \code{tlvlr()} then refuses.
+
 Errors: fewer than 2 items, no more observations than items, an item
 without a measurement, non-finite values, \code{bg} not from \code{tlvc()}, and in
 \code{tlvlr()} a covariance matrix that is not positive definite.
@@ -90,8 +111,9 @@ Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support
 for conclusions in fingerprint examinations. In Banks, D., Kafadar, K.,
 Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics},
 chapter 13. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709}
 
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
 Lozano-Diez, A. (2021). Statistical models in forensic voice comparison. In
-the same handbook, chapter 20.
+the same handbook, chapter 20. \doi{10.1201/9780367527709}
 }

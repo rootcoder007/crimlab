@@ -152,6 +152,21 @@ each on \eqn{(nf - 1) / nf}{(nf - 1) / nf} of the rows; \code{ate} is then
 their mean. The tutorial of the Golub Capital Social Impact Lab (2023,
 sec. 4.2.2.1) ranks and groups rows on effects predicted in this way,
 for rows left out of the fit.
+
+\strong{Notation.} Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+outcome \eqn{y_i}, treatment \eqn{d_i \in \{0, 1\}}{d_i in {0, 1}},
+covariates \eqn{x_i} and fold \eqn{k(i)}; \eqn{m(x) = E[y \mid x]}{m(x)
+= E[y | x]}, \eqn{e(x) = P(d = 1 \mid x)}{e(x) = P(d = 1 | x)}, and the
+estimand \eqn{\tau(x) = E[Y(1) - Y(0) \mid X = x]}{tau(x) = E[Y(1) -
+Y(0) | X = x]}.
+
+\strong{Algorithm.} (1) \eqn{\hat m}{m} and \eqn{\hat e}{e} out of fold
+by \code{lrn} and \code{lrnd}; (2) \eqn{u_i} with the clipped denominator; (3)
+\code{lrnt} fitted to \eqn{u} (once on all rows, or per fold with \code{oof}).
+
+\strong{Assumptions.} Unconfoundedness and overlap, as said above; the
+learners consistent for \eqn{m} and \eqn{e}; no standard error of
+\eqn{\hat\tau}{tau} or of \code{ate} is given.
 }
 \examples{
 set.seed(6)

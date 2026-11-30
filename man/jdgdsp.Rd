@@ -169,6 +169,36 @@ within cells of borough, court house, year, month and day of week, after a
 permutation test of balance, and use the stricter groups as benchmarks for a
 risk tool's release rule.
 }
+\section{Setting and notation}{
+
+Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with decision
+\eqn{d_i \in \{0, 1\}}{d_i in {0, 1}}; judges \eqn{j = 1, \dots,
+J}{j = 1, ..., J} (sorted labels); strata \eqn{s} (cells, written
+\eqn{c} in \code{loo}); \eqn{n_{js}}, \eqn{n_s}, \eqn{D_s}, \eqn{p_s = D_s /
+n_s}{p_s = D_s / n_s}, \eqn{O_j}, \eqn{E_j} as above; groups
+\eqn{g = 1, 2} of defendants for the gap. The estimand of the spread is
+\eqn{\tau^2}{tau^2}, the variance across judges of the true effects.
+}
+
+\section{Algorithm}{
+
+Counts in one pass; \eqn{V} by strata; a Cholesky factorisation of
+\eqn{V} with pivots below \eqn{10^{-10}}{1e-10} times the largest
+diagonal passed over (their rows dropped), which gives the rank and
+\eqn{u'V^-u}{u' V^- u}; permutations reuse that factor. No iteration.
+}
+
+\section{Assumptions}{
+
+Cases assigned to judges at random within strata (the identifying
+assumption: then \eqn{E_j} is the expected count under equal treatment
+and the test is exact by permutation); independent cases. The method
+of moments \eqn{\hat\tau^2}{tau^2} and the shrinkage treat \eqn{v_j}
+as known. The gap test treats the judges' gaps as independent normal
+estimates (a large-sample approximation, poor when a judge has few
+cases of a group).
+}
+
 \examples{
 set.seed(8)
 n <- 1500

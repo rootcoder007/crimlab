@@ -69,6 +69,19 @@ chosen), and \eqn{\mathrm{AIC} = 2k - 2\ell}{AIC = 2 k - 2 l} with
 \eqn{k} = 2, 1 and 2 parameters; \code{best} marks the least AIC. AIC ranks
 the three laws; it does not test that any of them fits.
 
+\strong{Notation.} Stays \eqn{x_i}, \eqn{i = 1, \dots, n}{i = 1, ...,
+n}, frequency weights \eqn{w_i}; the sums in the log-likelihoods are
+weighted, \eqn{\sum \log x = \sum_i w_i \log x_i}{sum log x = sum_i w_i
+log x_i}, over the stays above 0.
+
+\strong{Algorithm.} Every fit is closed form (the maximum likelihood
+estimates above); there is no iteration.
+
+\strong{Assumptions.} The stays are independent draws from one law; the
+t interval assumes an approximately normal mean (poor for heavy
+tails); the Pareto fit takes \eqn{x_{\min}}{xmin} as known; open stays
+are treated as complete, which biases every summary downwards.
+
 Errors: stays not finite numbers from 0; \code{w} not whole numbers from 0
 or with a total of 0; \code{breaks} not increasing; \code{thr} below 0; \code{flag}
 not one logical per stay; \code{level} outside 0 to 1.

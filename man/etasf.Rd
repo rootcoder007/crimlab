@@ -75,6 +75,28 @@ non-finite mark, \code{mag} of another length than \code{times}, a \code{start} 
 The Omori kernel is the branching ratio times a Lomax density:
 \code{proof("etasf")}.
 }
+\section{Setting and notation}{
+
+Events \eqn{i = 1, \dots, n}{i = 1, ..., n} at times \eqn{t_i} with
+marks \eqn{m_i}; \eqn{\lambda(t)}{lambda(t)}, \eqn{\mu}{mu}, \eqn{K},
+\eqn{\alpha}{alpha}, \eqn{c}, \eqn{p}, \eqn{m_0} as above; \eqn{q} the
+parameters, \eqn{\ell}{l} the log-likelihood.
+}
+
+\section{Algorithm}{
+
+The likelihood and its gradient by a direct sum over earlier events
+(\eqn{O(n^2)}); BFGS from two starts (or \code{start}), the better kept;
+standard errors from the numerical Hessian of the analytic gradient.
+}
+
+\section{Assumptions}{
+
+The events follow the ETAS process on the window (constant background,
+the Omori decay, the exponential mark effect), started empty; the
+standard errors are large-sample.
+}
+
 \examples{
 x <- hwksim(c(log(0.3), 0.5, 0.6, 1), 800, kernel = "lomax", seed = 5)
 etasf(x$t, 800)

@@ -57,6 +57,26 @@ indicators under the weights given; with other weights it ranks places
 otherwise, and it is never a ranking of Nations or communities on their
 culture. For Inuit regions, use Inuit data only.
 }
+\section{Setting and notation}{
+
+For a group, indicators \eqn{i} with estimates \eqn{p_i}, standard
+errors \eqn{s_i} (from the published limits, as in \code{\link[=mhcont]{mhcont()}}) and the
+given weights \eqn{w_i}.
+}
+
+\section{Algorithm}{
+
+A closed form per group; the interval \eqn{\pm z}{+/- z} standard
+errors.
+}
+
+\section{Assumptions}{
+
+Independent estimates (indicators from one survey share respondents,
+so the standard error is too small when they are positively
+correlated); the weights are the community's and are not tested.
+}
+
 \examples{
 # your own table and the weights a community chose: made-up percentages
 own <- data.frame(

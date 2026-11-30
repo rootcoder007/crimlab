@@ -41,6 +41,23 @@ the terms asked for: the statistic \eqn{W} on \eqn{M - 2} degrees of
 freedom of \code{\link[=gologt]{gologt()}} (\code{NA} for a parallel covariate). No intervals or
 tests of single slopes are added; take them from the fit's \code{coef}.
 }
+\section{Setting and notation}{
+
+As in \code{\link[=gologt]{gologt()}}: thresholds \eqn{j}, terms \eqn{k}, estimates
+\eqn{\hat\beta_{jk}}{b_jk} and their covariance \eqn{\hat V}{V}.
+}
+
+\section{Algorithm}{
+
+A rearrangement of the fit's \code{coef} table into matrices; nothing is
+estimated.
+}
+
+\section{Assumptions}{
+
+Those of the \code{\link[=gologt]{gologt()}} fit it reads.
+}
+
 \examples{
 set.seed(8)
 n <- 300
@@ -49,6 +66,11 @@ u <- runif(n)
 d$risk <- 1 + (u < plogis(0.5 + 0.8 * d$race)) +
   (u < plogis(-1 + 0.1 * d$race - 0.3 * d$age))
 gocoef(gologt(d, "risk", c("race", "age")), "race")
+}
+\references{
+Williams, R. (2006). Generalized ordered logit/partial proportional
+odds models for ordinal dependent variables. \emph{The Stata Journal},
+6(1), 58-82. \doi{10.1177/1536867X0600600104}
 }
 \seealso{
 \code{\link[=gologt]{gologt()}}.

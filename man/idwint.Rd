@@ -70,6 +70,27 @@ with a missing value are left out. A target with no monitor within
 \code{rad} is \code{NA}. With \code{zone}, the zonal mean is the mean of the zone's
 targets that have a value: with targets on a regular grid, the mean of
 the interpolated surface over the zone.
+
+\strong{Notation.} Monitors \eqn{m = 1, \dots, M}{m = 1, ..., M} at
+\eqn{(x_m, y_m)} with values \eqn{v_m}; targets \eqn{t} at \eqn{(x_t,
+y_t)}; with \code{lonlat = TRUE}, \eqn{d_{tm}}{d_tm} is the haversine
+distance \eqn{2 R \arcsin \sqrt{\sin^2(\Delta\varphi / 2) +
+\cos\varphi_t \cos\varphi_m \sin^2(\Delta\lambda / 2)}}{2 R asin(sqrt(
+sin^2(dphi / 2) + cos(phi_t) cos(phi_m) sin^2(dlambda / 2)))} in km,
+\eqn{R = 6371.0088}, latitude \eqn{\varphi}{phi} and longitude
+\eqn{\lambda}{lambda} in radians.
+
+\strong{Algorithm.} For each target, one scan of the monitors with a
+value: those at distance 0 decide alone; else those with \eqn{d_{tm}
+\le}{d_tm <=} \code{rad} are partially sorted by (distance, monitor
+index) and the first \code{k} (all when \code{k = 0}) are weighted. \code{used} is
+the number of monitors averaged. Zonal means are plain means of the
+zone's targets with a value; \code{n} counts them.
+
+\strong{Assumptions.} IDW is a deterministic interpolator: it gives
+no standard error, its value lies between the smallest and largest
+monitor used, and it assumes that nearer monitors resemble the target
+more, with no account of the monitors' clustering or of anisotropy.
 }
 \examples{
 m <- data.frame(x = c(0, 10, 0), y = c(0, 0, 10), pm = c(8, 12, 10))

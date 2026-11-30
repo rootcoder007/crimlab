@@ -46,6 +46,15 @@ by hand with dates or labels) they have no span, and
 number of values present: the values are taken as consecutive.
 \code{cagrpct} is \code{NA} when \eqn{s = 0} (one value) or a period is missing.
 \code{up}, \code{down} and \code{flat} count the changes above, below and equal to 0.
+
+\strong{Notation.} Values \eqn{v_1, \dots, v_m}{v_1, ..., v_m} of a
+series in period order, \eqn{s} the number of lag steps.
+
+\strong{Algorithm.} Closed form per series.
+
+\strong{Assumptions.} None of a model: the compound growth rate is the
+constant rate that joins the first and last values, whatever the path
+between.
 }
 \examples{
 # simulated police-reported counts of two offences

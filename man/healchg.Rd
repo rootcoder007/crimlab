@@ -59,6 +59,25 @@ change is only as comparable as the two periods' questions and designs:
 Statistics Canada flags breaks in a series, and a change across one is not a
 change in the people.
 }
+\section{Setting and notation}{
+
+For a group and indicator: \eqn{p_1}, \eqn{p_2} the published estimates
+of the periods \code{from} and \code{to}, \eqn{s_1}, \eqn{s_2} their standard
+errors (half the published interval over \eqn{z}), \eqn{z = z_{(1 +
+\gamma)/2}}{z = qnorm((1 + conflvl) / 2)}.
+}
+
+\section{Algorithm}{
+
+A closed form per group and indicator.
+}
+
+\section{Assumptions}{
+
+Independent samples in the two periods, normal sampling errors, and
+comparable questions and designs across the periods.
+}
+
 \section{Acknowledgement}{
  This estimator puts to quantitative use the
 framework of Professor Suzanne Stewart (Yellowknives Dene First Nation,

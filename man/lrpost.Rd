@@ -38,6 +38,24 @@ The odds form is that of Kaye (2021, ch. 10, sec. 10.3.4). Banks and Tackett
 (2021, ch. 3, sec. 3.2) work the ELISA example, whose 0.1848 \code{lrpost(0.997 / 0.015, 0.0034)} reproduces; Sjerps (2021, ch. 14, sec. 14.5.3) discusses
 reporting a table of prior against posterior probabilities.
 }
+\section{Setting and notation}{
+
+\eqn{\mathrm{LR}}{LR} the likelihood ratio of the first hypothesis
+against the second, \eqn{\pi}{pi} the prior probability of the first,
+\eqn{P} its posterior probability.
+}
+
+\section{Algorithm}{
+
+The closed form above, element by element (ratios and priors recycled).
+}
+
+\section{Assumptions}{
+
+The two hypotheses are exhaustive and exclusive, and the prior and the
+ratio are about the same two; the result is only as good as the prior.
+}
+
 \examples{
 lrpost(lr = 1e6, prior = 1 / 5e6)
 }

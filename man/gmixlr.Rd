@@ -164,6 +164,35 @@ The gamma model is that of Cowell et al. (2015), presented by Dawid and
 Mortera (2021, ch. 8, sec. 8.6.2); it is a continuous model in the sense of
 Weir (2021, ch. 11, sec. 11.4.2).
 }
+\section{Setting and notation}{
+
+Markers (loci) indexed by the rows of \code{peaks}; contributors \eqn{k = 1,
+\dots, K}{k = 1, ..., K} (\eqn{K} = \code{nc}), their proportions \eqn{m_k},
+allele copies \eqn{n_k(a)}, genotypes \eqn{g}; \eqn{y_a} the height at
+allele \eqn{a}, \eqn{T} = \code{at}, \eqn{p_a} the frequencies, \eqn{p_c},
+\eqn{\lambda}{lambda}, \eqn{\theta}{theta} as above; the parameters
+\eqn{(\mu, \omega, \beta, \xi, m)}{(mu, omega, beta, xi, m)} fitted
+separately under each account \eqn{H_p}{Hp} and \eqn{H_d}{Hd}.
+}
+
+\section{Algorithm}{
+
+For each account, the log likelihood (the sum over genotypes of the
+unknowns, marker by marker) is maximised by BFGS over transformed
+parameters from several starting points, the best maximum kept;
+\code{conv} reports the optimiser's convergence. With
+\code{par} the likelihoods are evaluated once, no search.
+}
+
+\section{Assumptions}{
+
+The gamma peak-height model with the stated stutter, degradation,
+drop-out and drop-in, the number of contributors, unrelated unknown
+contributors from the population of the frequencies (with
+\eqn{\theta}{theta}), independent markers; the ratio is valid only
+within that model, and a local maximum gives a wrong ratio.
+}
+
 \examples{
 # a two-person mixture at two markers: is S a contributor, with the
 # victim V, or are V and an unknown person?

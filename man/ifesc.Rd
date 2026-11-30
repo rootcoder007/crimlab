@@ -147,6 +147,29 @@ charge on fine particles, traffic speeds and arrests with the
 generalized synthetic control, and the spatial shift of arrests with a
 difference in differences (see \code{\link[=didfe]{didfe()}}).
 }
+\section{Setting and notation}{
+
+Units \eqn{i = 1, \dots, N}{i = 1, ..., N}, times \eqn{t = 1, \dots,
+T}{t = 1, ..., T} (a balanced panel), outcome \eqn{y_{it}}{y_it},
+covariates \eqn{x_{it} \in \mathbb{R}^p}{x_it}, \eqn{r} factors
+\eqn{f_t \in \mathbb{R}^r}{f_t} with loadings \eqn{\lambda_i}{lambda_i},
+\eqn{a_i} the adoption period, \eqn{\mathcal{D}}{D} the treated
+unit-periods. The estimand is the average effect on the treated
+unit-periods, \eqn{E[y_{it}(1) - y_{it}(0) \mid (i, t) \in
+\mathcal{D}]}{E[y_it(1) - y_it(0) | (i, t) in D]}, and its event-time
+profile.
+}
+
+\section{Algorithm}{
+
+Bai's alternation on the never-treated units (eigenvectors of \eqn{W
+W'}{W W'}, then least squares for \eqn{\beta}{b}) until \eqn{\beta}{b}
+moves by less than \code{tol} or \code{maxit} alternations (\code{conv} says which);
+least squares for each treated unit's \eqn{\alpha_i}{alpha_i} and
+\eqn{\lambda_i}{lambda_i}; the cross-validation and the bootstrap
+refit the same steps.
+}
+
 \examples{
 set.seed(1)
 p <- expand.grid(id = 1:30, yr = 1:12)

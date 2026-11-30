@@ -148,6 +148,34 @@ P_l(s)}{sum_s w_s P_l(s)}, whose product is not \eqn{P}; \code{sub} gives
 the profile. \code{w} is not combined with \eqn{\theta}{theta} or \code{rel} here.
 }
 
+\section{Setting and notation}{
+
+Loci \eqn{l = 1, \dots, L}{l = 1, ..., L}; at each the profile's
+alleles of frequencies \eqn{p} (and \eqn{q} for a heterozygote) in the
+reference population; \eqn{\theta}{theta} the coancestry coefficient
+(\eqn{F_{ST}}{F_ST}), \eqn{f} the inbreeding coefficient, \eqn{k_0,
+k_1, k_2} the identity-by-descent probabilities of \code{rel}, \eqn{w_s}
+the weights of the subpopulations. \code{mp} is the match probability at a
+locus, \code{log10mp} the base-10 logarithm of their product and \code{log10lr}
+its negative.
+}
+
+\section{Algorithm}{
+
+Closed forms locus by locus; the product as a sum of base-10
+logarithms (and, with \code{w}, the log-sum-exp above), so that a profile of
+many loci does not underflow.
+}
+
+\section{Assumptions}{
+
+Hardy-Weinberg proportions within the (sub)population, independent
+loci, frequencies known without error (their sampling error is not in
+the result), and an alternative source drawn from the population given
+by the frequencies (or the stated relative). The Balding-Nichols
+formula assumes one \eqn{\theta}{theta} for the population.
+}
+
 \examples{
 gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
      theta = 0.03)

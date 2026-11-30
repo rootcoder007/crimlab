@@ -70,6 +70,9 @@ solution is a local minimum from one start and is defined up to
 rotation, reflection and translation; it is not centred or scaled.
 Each step is \eqn{O(n^2 d)}{O(n^2 d)} plus a sort of the \eqn{P}
 pairs once.
+
+\strong{Assumptions.} Only the order of the dissimilarities is used
+(an ordinal model); the result is a local minimum from one start.
 }
 \examples{
 set.seed(1)

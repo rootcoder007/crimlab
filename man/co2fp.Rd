@@ -188,6 +188,38 @@ a \code{devices} table without its columns or with a negative or infinite
 figure. An error inside \code{expr} propagates unchanged. Nothing is
 written and nothing is fetched.
 }
+\section{Setting and notation}{
+
+\eqn{t} the wall time in hours (at least the CPU time over the cores),
+\eqn{u \in [0, 1]}{u in [0, 1]} the utilisation, \eqn{P_{cpu}}{P_cpu}
+and \eqn{P_{mem}}{P_mem} the powers, \eqn{M} the memory in GB,
+\eqn{PUE}, \eqn{I} as above, \eqn{E_{dev}}{E_dev} the summed energy of
+the counted devices before PUE; under \code{"rapl"}, \eqn{\Delta}{Delta} the
+change of the counters in kWh. With devices the model reads
+\eqn{E = (t (P_{cpu} u + M P_{mem}) / 1000 + E_{dev}) PUE}{E = (t
+(P_cpu u + M P_mem) / 1000 + E_dev) PUE}.
+}
+
+\section{Algorithm}{
+
+Arguments and the intensity first; RAPL counters (and \verb{/proc/stat}
+for \code{"machine"}) read before and after \code{expr}; \eqn{u} the process or
+machine share over the run, or the number given; the energy from the
+counters (\code{"rapl"}, CPU from the counter difference, wrap-around of a
+counter at its range taken into account by the core) or the model; then
+\eqn{CO_2 = E I}{CO2 = E I}. No iteration.
+}
+
+\section{Assumptions}{
+
+The model assumes power linear in utilisation (or codecarbon's curves)
+at the stated \eqn{P_{cpu}}{P_cpu} and memory power, and the whole
+memory charged; RAPL measures the CPU packages only. Other processes
+running at the same time are charged to the computation under
+\code{"machine"} and under RAPL. The result is an estimate of the order of
+magnitude, not a meter reading.
+}
+
 \examples{
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total

@@ -33,6 +33,11 @@ interval to the autopsy (Yarema and Becker 2005).
 
 Errors: \code{cen} or \code{per} not positive; \code{cut} not two increasing positive
 numbers.
+
+\strong{Notation and algorithm.} As in the display: elementwise.
+
+\strong{Assumptions.} The two samples are taken at one time and
+analysed alike; the cut points are conventions, not tests.
 }
 \examples{
 pmrrat(c(0.4, 1.5, 0.9), c(0.5, 1, 0.2))

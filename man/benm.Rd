@@ -68,6 +68,30 @@ for honest reasons scores high. It is a reason to read the accounts.
 Errors: an argument that is not numeric; fewer than two years;
 arguments of different lengths; \code{cut} not one number.
 }
+\section{Setting and notation}{
+
+Years \eqn{t = 1, \dots, T}{t = 1, ..., T} of one firm, \eqn{T \ge
+2}{T >= 2}; each lower-case name above is the argument of that name
+in year \eqn{t}; a score for each \eqn{t = 2, \dots, T}{t = 2, ...,
+T}. The weights and the constant -4.84 are fixed (Beneish 1999, the
+unweighted probit), not estimated here.
+}
+
+\section{Algorithm}{
+
+A closed form: each index from the two years, then the weighted sum;
+an index whose ratio is not finite (a division by 0) is \code{NA}, and so
+is the score.
+}
+
+\section{Assumptions}{
+
+The weights are probit coefficients from Beneish's sample of US firms
+of 1982-1992; the score is a screen under the assumption that the firm
+resembles them, and its threshold trades false alarms for misses as in
+that sample.
+}
+
 \examples{
 # three years of one firm (millions)
 benm(

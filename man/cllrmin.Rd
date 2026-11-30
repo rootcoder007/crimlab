@@ -42,6 +42,26 @@ Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.2 and 7.3.3) set
 out this split into discrimination and calibration and its place in
 validation.
 }
+\section{Setting and notation}{
+
+\eqn{\mathrm{LR}_i}{LR_i} (\eqn{N_s} same-source) and
+\eqn{\mathrm{LR}_j}{LR_j} (\eqn{N_d} different-source) as in \code{\link[=cllr]{cllr()}};
+\code{min} the cost of the calibrated ratios of \code{\link[=lrcal]{lrcal()}}.
+}
+
+\section{Algorithm}{
+
+The pool-adjacent-violators fit of \code{\link[=lrcal]{lrcal()}} (one pass over the sorted
+ratios, \eqn{O(N \log N)}{O(N log N)} for the sort), then the cost of
+both sets of ratios in closed form.
+}
+
+\section{Assumptions}{
+
+As for \code{\link[=cllr]{cllr()}}; in addition the calibration is fitted to the same
+data, so \code{min} is optimistic for new data.
+}
+
 \examples{
 cllrmin(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 }

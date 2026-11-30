@@ -100,6 +100,18 @@ when \eqn{(n - 1) m \ge 1}{(n - 1) m >= 1}, 0 for \eqn{n = 1}, and
 \code{NA} when \eqn{n} is not a whole number.
 }
 
+\section{Setting and notation}{
+
+\eqn{m} the profile's match probability, \eqn{n} the database size,
+\eqn{N} the possible sources (\code{pop}), \eqn{\pi}{pi} and
+\eqn{\delta}{delta} the priors of the section above.
+}
+
+\section{Algorithm}{
+
+Closed forms; \code{pair} by the sum of logarithms or the series above.
+}
+
 \examples{
 dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
 # a prior from other evidence; a database of 100000 profiles

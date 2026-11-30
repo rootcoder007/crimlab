@@ -61,6 +61,13 @@ it, and a coefficient from a design-based variance with few degrees of
 freedom is itself uncertain. Missing values: a missing count with
 \eqn{c > c_h}{cv > cvhi} still gives \code{"unacceptable"}; otherwise a
 missing count, or a missing \code{cv} with enough observations, gives \code{NA}.
+
+\strong{Notation and algorithm.} As in the display: an elementwise
+comparison with the thresholds.
+
+\strong{Assumptions.} The thresholds are a release rule, not a
+statistical test; the grade is only as good as the coefficient of
+variation supplied.
 }
 \examples{
 svyqual(cv = c(8, 20, 40, 8, 8), n = c(120, 60, 30, 6, 40),

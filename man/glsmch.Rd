@@ -169,6 +169,26 @@ covariances) is left to the user. Likelihood ratios for glass are in
 \code{\link[=tlvc]{tlvc()}} and \code{\link[=tlvlr]{tlvlr()}}.
 }
 
+\section{Algorithm}{
+
+Closed forms for the three criteria (\eqn{T^2}{T^2} through the
+Cholesky factor of \eqn{S_p}{S_p}, refused when it fails). The
+simulation
+draws, for each \eqn{\delta}{delta} and run, the Wishart matrices (when
+\code{wdf} is given, \code{rWishart}) and the normal or t replicates from R's
+generator (\code{rnorm}, \code{rchisq}),
+then applies the criterion: \eqn{O(\mathrm{nsim}\, \mathrm{nrep}\,
+p^2)}{O(nsim nrep p^2)} per \eqn{\delta}{delta}.
+}
+
+\section{Assumptions}{
+
+Replicates independent within each source; for the t intervals and
+\eqn{T^2}{T^2}, normal replicates with a common variance (covariance)
+in the two sources; the simulated rates assume the given covariance
+\eqn{V}{V} and a constant shift \eqn{\delta}{delta} on every element.
+}
+
 \examples{
 k <- rbind(c(30500, 2217, 206), c(30110, 2150, 194), c(30580, 2226, 208))
 colnames(k) <- c("Mg", "Al", "Ti")

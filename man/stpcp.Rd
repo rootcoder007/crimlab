@@ -52,6 +52,15 @@ read as a step. A step found is a change in level, not its cause.
 \details{
 Errors: \code{y} not finite or with fewer than \code{2 * minseg} values; \code{minseg}
 or \code{nperm} not a whole number from 1; \code{x} of another length.
+
+\strong{Notation.} Values \eqn{y_1, \dots, y_n}{y_1, ..., y_n} in
+period order; \eqn{k} the split; \eqn{K = \max_t |U_t|}{K = max |U_t|}.
+
+\strong{Algorithm.} One scan of the splits for \eqn{T} and for
+\eqn{K}; the reorderings enumerated, or drawn at random from \code{seed}.
+
+\strong{Assumptions.} Exchangeable periods under no change (above);
+one step at most; Pettitt's p-value is approximate.
 }
 \examples{
 stpcp(c(100, 104, 98, 60, 63, 58), x = 2018:2023)

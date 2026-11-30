@@ -129,6 +129,21 @@ from 0 below \eqn{2^{53}}; \code{level} outside (0, 1); \code{keep} not \code{TR
 \code{FALSE}; a posterior mode that cannot be found (collinear columns, or a
 flat prior with a separated level).
 }
+\section{Setting and notation}{
+
+As in \code{\link[=gologt]{gologt()}} and \code{\link[=acatlg]{acatlg()}}: levels \eqn{1, \dots, M}{1, ..., M},
+the coefficients \eqn{\theta = (\alpha, \beta)}{theta = (a, b)} with
+independent normal priors of standard deviation \code{psd}; the estimand is
+their posterior distribution given the data.
+}
+
+\section{Assumptions}{
+
+The likelihood of the chosen family, independent rows, and the stated
+prior; the posterior summaries are Monte Carlo estimates whose
+accuracy depends on the chains having mixed.
+}
+
 \examples{
 set.seed(4)
 n <- 300

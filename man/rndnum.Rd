@@ -79,6 +79,33 @@ positive whole numbers; \code{lim} not \code{NULL} or one positive number; \code
 not \code{NULL} or one positive number; an amount of \eqn{2^{53} / 10^{dp}}{2^53 /
 10^dp} or more, whose last digits a double does not hold.
 }
+\section{Setting and notation}{
+
+The \eqn{n} positive finite amounts \eqn{x_i} of a subset (or the
+ledger); \eqn{dp} the decimals, \eqn{m} a multiple (\code{mult}), \eqn{k}
+the amounts that are multiples of \eqn{m}, \eqn{p_0} their expected
+share; \eqn{L} the limit, \eqn{w} the band, \eqn{n_b}, \eqn{n_a} the
+amounts in the bands below and above; \eqn{\theta}{theta} the jump of
+the log density of \eqn{\log x}{log x} at \eqn{\log L}{log L}.
+}
+
+\section{Algorithm}{
+
+Counts and exact binomial tails (\code{pbinom}) for the two tests; the
+density test is \code{\link[=rddens]{rddens()}} on the logarithms, with its own defaults
+(see there for its algorithm); its failure gives \code{NA}.
+}
+
+\section{Assumptions}{
+
+Independent amounts. The round number test assumes the amounts spread
+smoothly over many multiples (then each is one with chance
+\eqn{p_0}{p_0}); the limit test assumes a density nearly flat across
+the two bands, so that an amount in the union falls below with chance
+\eqn{1/2}; both fail for honest prices and fees that are round by
+design.
+}
+
 \examples{
 set.seed(2)
 x <- round(exp(runif(3000, log(100), log(50000))), 2)

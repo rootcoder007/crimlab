@@ -61,6 +61,32 @@ Computing has a footprint of its own, and research that reports one
 (as journals and funders increasingly ask) needs the grid's intensity:
 \code{\link{co2fp}} multiplies a computation's energy by it.
 }
+\section{Setting and notation}{
+
+\eqn{I_\ell}{I_l} (\code{g_per_kwh}) is the carbon intensity of the
+electricity of location \eqn{\ell}{l}: grams of CO2-equivalent per
+kWh, a yearly average over the grid's generation, lifecycle basis
+(generation plus upstream). No formula is applied: the value is the
+published figure, or the number given.
+}
+
+\section{Algorithm}{
+
+A number is returned as given (\code{location} \code{"user"}). Text is matched
+case-insensitively against the codes, the alpha-3 codes and the names
+of the compiled table; an unknown sub-national code
+(\code{"CA-XX"}) takes the row of its country part and adds a \code{note};
+anything else is an error. \code{NULL} runs \code{\link[=dtctloc]{dtctloc()}} first.
+}
+
+\section{Assumptions}{
+
+A yearly grid average stands for the electricity actually drawn at the
+time of the computation: hour-to-hour (marginal) intensities can differ
+from it by a large factor, and the year of the figure may not be the
+year of the computation.
+}
+
 \section{Provenance of the table}{
 
 The country rows are Ember's yearly electricity data as published by Our

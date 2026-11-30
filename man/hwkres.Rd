@@ -38,6 +38,31 @@ with R's exact p-value below 100 events without ties and the limiting
 distribution otherwise, as \code{\link[stats:ks.test]{stats::ks.test()}} does. \code{plot()} draws the
 uniform quantile plot with the test's 95\% band.
 }
+\section{Setting and notation}{
+
+\eqn{t_1 \le \dots \le t_n}{t_1 <= ... <= t_n} the events,
+\eqn{\Lambda(t)}{Lambda(t)} the compensator of the fitted (or given)
+intensity, \eqn{\tau_i}{tau_i} the rescaled gaps, \eqn{u_i = 1 -
+e^{-\tau_i}}{u_i = 1 - exp(-tau_i)}, \eqn{D} the Kolmogorov-Smirnov
+statistic \eqn{\sup_x |F_n(x) - x|}{sup_x |F_n(x) - x|} of the
+\eqn{u_i}.
+}
+
+\section{Algorithm}{
+
+\eqn{\Lambda}{Lambda} in closed form for the kernels (the baseline
+integral of the \code{"cycle"} baseline by the Simpson rule of \code{\link[=hwkfit]{hwkfit()}}),
+one pass over the events (\eqn{O(n)} for the exponential kernel,
+\eqn{O(n^2)} otherwise); then the test of \code{\link[stats:ks.test]{stats::ks.test()}}.
+}
+
+\section{Assumptions}{
+
+The time-rescaling theorem holds for the true intensity; with fitted
+parameters the p-value is conservative (the parameters were chosen to
+fit the same events).
+}
+
 \examples{
 x <- hwksim(c(a0 = log(0.5), eta = 0.5, beta = 2), 200, seed = 1)
 r <- hwkres(hwkfit(x$t, 200))

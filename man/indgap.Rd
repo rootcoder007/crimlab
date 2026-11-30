@@ -88,6 +88,30 @@ compared and marked; one flagged \code{F}, \code{x}, \code{..} or \code{...},
 with no estimate, or whose published interval does not contain its own
 estimate, is not compared. Other agencies' flags: \code{\link{qltyrcd}}.
 }
+\section{Setting and notation}{
+
+Groups \eqn{g} and the reference \eqn{r} with published estimates
+\eqn{\hat\theta_g}{g}, \eqn{\hat\theta_r}{r}, limits \eqn{(l, u)}, the
+implied standard errors \eqn{s} (estimate scale) and \eqn{\sigma}{sigma}
+(log scale), \eqn{z = z_{1-\alpha/2}}{z = z_(1 - alpha/2)} with
+\eqn{1 - \alpha}{1 - alpha} = \code{conflvl}. The difference interval is
+\eqn{\hat\theta_g - \hat\theta_r \pm z \sqrt{s_g^2 + s_r^2}}{(g - r) +/-
+z sqrt(s_g^2 + s_r^2)} and the ratio interval
+\eqn{\exp\{\log(\hat\theta_g / \hat\theta_r) \pm z \sqrt{\sigma_g^2 +
+\sigma_r^2}\}}{exp(log(g / r) +/- z sqrt(sigma_g^2 + sigma_r^2))}.
+}
+
+\section{Algorithm}{
+
+A closed form per group.
+}
+
+\section{Assumptions}{
+
+Independent samples of group and reference, normal errors on the
+scale of each interval; see above for why both are approximations.
+}
+
 \examples{
 # made-up percentages for three groups and their pooled total, with
 # published limits and one estimate flagged E

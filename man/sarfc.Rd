@@ -45,6 +45,15 @@ guarantee.
 Errors: \code{y} with fewer than 36 values, or fewer than 24 before the last
 \code{h}; a seasonal period below 1; no differencing; orders that are not
 whole numbers from 0; a fit that fails.
+
+\strong{Notation.} As above: orders \eqn{(p, d, q)(P, D, Q)_s}, the
+last \eqn{h} values held out.
+
+\strong{Algorithm.} The fit of \code{\link[=arimfc]{arimfc()}} on the training values, the
+\eqn{h}-step forecast, then the two scores in closed form.
+
+\strong{Assumptions.} Those of the SARIMA model with Gaussian noise;
+one hold-out window.
 }
 \examples{
 set.seed(1)

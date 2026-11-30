@@ -29,6 +29,17 @@ With \eqn{M_{ij}} the votes cast by both \eqn{i} and \eqn{j},
 and \code{mean} averages \eqn{a_{ij}} over the pairs \eqn{i < j} with a vote
 in common. High agreement between two judges says they decided alike on
 these cases, not why.
+
+\strong{Notation.} Legislators \eqn{i, j = 1, \dots, n}{i, j = 1, ...,
+n}, votes \eqn{k = 1, \dots, m}{k = 1, ..., m}, \eqn{x_{ik}} the vote
+of \eqn{i} on \eqn{k}, missing for an absence.
+
+\strong{Algorithm.} One pass over the pairs and votes, \eqn{O(n^2
+m)}{O(n^2 m)}; exact counts.
+
+\strong{Assumptions.} None of a model: agreement is a share of these
+votes; pairs with few common votes have noisy agreements, and the
+agenda (which cases are decided) shapes every value.
 }
 \examples{
 # five judges on eight simulated cases

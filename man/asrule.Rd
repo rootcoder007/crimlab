@@ -47,6 +47,23 @@ with \eqn{N_{ab}}{N_ab} the observations holding both levels and
 \eqn{N_a = N}). A rule is an association in these data, not a cause. Two
 levels of one variable never occur together, so no rule joins them, and a
 pair of levels never observed together is no rule.
+
+\strong{Notation.} Observations \eqn{i = 1, \dots, N}{i = 1, ..., N}
+with one level \eqn{a} of \code{x} and one level \eqn{b} of \code{y}; the items
+are the levels of either variable, named \code{name=level}.
+
+\strong{Algorithm.} One cross-tabulation gives \eqn{N_a}, \eqn{N_b}
+and \eqn{N_{ab}}{N_ab}. The candidate rules are \eqn{\{\} \Rightarrow
+b}{{} => b} for every level of either variable (with \code{empty}), and
+\eqn{a \Rightarrow b}{a => b} for every pair of levels of the two
+variables in either direction; a rule is kept when its support is at
+least \code{minsup} and its confidence at least \code{minconf} (the same
+thresholds as Apriori, which with two variables finds exactly these
+rules).
+
+\strong{Assumptions.} None beyond the counts: the measures are
+descriptive shares of these data, with no sampling error or test, and
+a rule found among many candidates can be chance.
 }
 \examples{
 set.seed(5)

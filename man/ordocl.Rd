@@ -30,6 +30,20 @@ the median of the midpoints between neighbouring respondents (in
 projection order) on either side of it, until the share classified
 correctly stops changing.
 }
+\details{
+\strong{Notation.} Respondents \eqn{i}, items \eqn{j}, ordinal
+responses \eqn{y_{ij}} with categories in their order, respondent
+points \eqn{x_i}, item directions \eqn{n_j}, cutpoints \eqn{c_{jk}}.
+
+\strong{Algorithm.} The sweeps above, from the normal start; they stop
+when the share classified correctly does not change between two
+sweeps, or after \code{maxit}.
+
+\strong{Assumptions.} Responses are perfect ordered spatial choices up
+to classification errors; a heuristic in the spirit of the cited
+method, not its exact algorithm; the space is identified up to
+rotation and reflection.
+}
 \examples{
 set.seed(1)
 Y <- matrix(sample(1:4, 60, replace = TRUE), 15, 4)

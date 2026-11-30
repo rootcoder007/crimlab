@@ -65,6 +65,29 @@ The Monte Carlo p-value draws \code{nsim} samples of \eqn{m} Benford prefixes,
 Nigrini (2012) gives conformity ranges for the MAD of the first digit
 and of the first two digits.
 
+\strong{Notation.} Values \eqn{x_i}, \eqn{i = 1, \dots, n}{i = 1, ...,
+n}; the prefix of \eqn{x_i} is the integer \eqn{d_i = \lfloor |x_i|
+10^{nd - 1 - \lfloor \log_{10} |x_i| \rfloor} \rfloor}{d_i =
+floor(|x_i| 10^(nd - 1 - floor(log10 |x_i|)))} taken on the shortest
+round-trip decimal of \eqn{x_i} (\code{dp = -1}) or on \eqn{x_i} rounded to
+\code{dp} decimals, so that no binary representation error moves a digit.
+
+\strong{Algorithm.} \code{bdig()} decides the prefix \eqn{D} by comparing
+\eqn{x_i} with the correctly rounded doubles of the block bounds
+\eqn{D\, 10^q} and \eqn{(D + 1) 10^q}{(D + 1) 10^q} (exact powers of
+ten up to \eqn{10^{22}}{1e22}), so no decimal string is formed and no
+rounding of a logarithm decides a digit; values outside that exact
+range are set aside. \code{bnft()} counts the
+prefixes, gives \eqn{X^2}, its upper \eqn{\chi^2_{k-1}}{chisq_(k-1)}
+tail and the MAD in closed form, and simulates \code{nsim} Benford samples
+of size \eqn{m} for \code{pmc}.
+
+\strong{Assumptions.} The chi-square tail is asymptotic (expected
+counts \eqn{E_d} small for many cells with two or more digits, and the
+digits treated as independent draws); \code{pmc} is exact for that
+multinomial null up to Monte Carlo error. Benford's law itself is
+expected only of data spanning several orders of magnitude.
+
 Errors: \code{nd} or \code{dp} out of range, an unknown \code{sgn}, \code{dig} values that
 are not \code{nd}-digit numbers (or 0), \code{nsim} not a whole number from 0.
 }

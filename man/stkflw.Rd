@@ -92,6 +92,21 @@ six months early removes six months of releases at once), and \code{cutpct}
 that share of the average daily population, \eqn{100\, R e / (t
 A)}{100 R e / (t A)}.
 
+\strong{Notation.} Periods \eqn{i = 1, \dots, I}{i = 1, ..., I} with
+\eqn{P_i}, \eqn{D_i}, \eqn{A_i}, \eqn{L_i}, \eqn{t_i} as above; \eqn{b}
+the base period of a change; \eqn{E_i} the population at risk;
+\eqn{R_i} the releases and \eqn{e} the days brought forward.
+
+\strong{Algorithm.} Closed form: from the two quantities given the
+others follow by \eqn{D = A t = P L}{D = A t = P L}, then the changes,
+shares and rates.
+
+\strong{Assumptions.} Little's law in the form \eqn{A = (P / t) L}{A =
+(P / t) L} needs a steady state over the period (admissions and
+releases balanced, stays short against the period); \code{cut} assumes the
+early release changes no other flow. No sampling error is attached:
+the quantities are counts of a whole population.
+
 Errors: not exactly two of \code{people}, \code{days}, \code{adp} and \code{alos}, or
 \code{days} with \code{adp}; values outside the ranges below; \code{t}, \code{expo} or
 \code{prd} of the wrong length; \code{rel} without \code{early} or the reverse.

@@ -41,6 +41,24 @@ rates of misleading evidence read off them; they count the values greater
 than a point, the curves here those at or above it, which differs only at
 ties.
 }
+\section{Setting and notation}{
+
+\eqn{\mathrm{LR}_i}{LR_i} of each kind as in \code{\link[=cllr]{cllr()}}, \eqn{t} a point
+on the \eqn{\log_{10}}{log10} axis, \eqn{N} the ratios of the kind.
+}
+
+\section{Algorithm}{
+
+Each kind sorted; the share at or above each of its distinct values (a
+step function), in closed form.
+}
+
+\section{Assumptions}{
+
+The curves describe the given comparisons; read as rates of
+misleading evidence they assume the comparisons represent casework.
+}
+
 \examples{
 tipplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 }

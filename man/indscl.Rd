@@ -94,6 +94,15 @@ meets a singular system, are refused. Each sweep is \eqn{O(K n^2
 d)}{O(K n^2 d)}. Before 0.1.0 the function used a heuristic that mixed
 weights on distances and on squared coordinates and could diverge:
 results differ from 0.0.4.
+
+\strong{Notation.} Subjects \eqn{k}, stimuli \eqn{i}, the
+double-centred matrices \eqn{B_k}, the group space \eqn{X} and the
+subject weights \eqn{w_k}, as in the steps above.
+
+\strong{Assumptions.} Every subject's distances are those of one group
+space with its dimensions stretched by subject weights; the dimensions
+are identified (no rotation) when the weights differ across subjects,
+up to order and sign.
 }
 \examples{
 set.seed(1)

@@ -106,6 +106,17 @@ a column named by \code{value} that is not finite numbers from 0, by \code{prd}
 not finite numbers, by \code{pop} not finite numbers greater than 0 (a
 missing value refused in each); and the refusals of the other
 arguments by the steps (for instance \code{level} outside (0, 1)).
+
+\strong{Notation.} Periods \eqn{t}, groups \eqn{g}, counts
+\eqn{x_{gt}}, populations \eqn{N_{gt}}, as above.
+
+\strong{Algorithm.} The four steps in turn, each by its own function;
+the p-values of all changes are adjusted together by \code{adj}.
+
+\strong{Assumptions.} Those of the steps: counts as Poisson (or
+binomial) draws for the intervals and tests, rounding of the release
+as \code{rnd} states; the adjustment controls the false discovery rate
+under independence or positive dependence of the tests.
 }
 \examples{
 d <- data.frame(year = rep(2019:2023, 2),

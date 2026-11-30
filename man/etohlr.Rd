@@ -40,6 +40,13 @@ A rule of thumb for screening a case, not a finding on its own; the
 interpretation rests with the toxicologist.
 
 Errors: \code{eth} not a number from 0; \code{thr} not finite.
+
+\strong{Notation and algorithm.} As in the rule above: elementwise,
+no estimation.
+
+\strong{Assumptions.} Ethyl glucuronide is not made after death and a
+measured 0 means absent; higher alcohols above \code{thr} come from
+microbial production. A screening rule, not a probability.
 }
 \examples{
 etohlr(c(0.8, 0.5, 0.3), prop = c(0, 0.02, NA), etg = c(1.1, NA, NA))

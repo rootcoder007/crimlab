@@ -91,6 +91,20 @@ different adoption periods; fewer than two comparison units; an
 adoption period that is not a period of \code{time} after the first;
 weights that cannot be solved; \code{reps} not a whole number from 2;
 \code{level} outside 0 to 1.
+
+\strong{Notation.} As in the displays above: \eqn{N_0}, \eqn{N_1},
+\eqn{T_0}, \eqn{T_1}, unit weights \eqn{\omega}{w}, time weights
+\eqn{\lambda}{l}.
+
+\strong{Algorithm.} Both weight problems are penalised least squares
+over a simplex with a free intercept, solved exactly by Wolfe's
+minimum-norm point as stated above.
+The placebo replicates use the package's generator from \code{seed}.
+
+\strong{Assumptions.} Arkhangelsky et al. (2021): a latent factor
+structure for the untreated outcomes, adoption at one period, no
+spillover; the standard errors are asymptotic, and the placebo one
+needs exchangeable units.
 }
 \section{Worked example}{
 

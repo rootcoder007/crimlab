@@ -65,6 +65,24 @@ Gamma / (1 + Gamma)} for
 only a strong hidden bias could explain the result away; it does not
 show that no such bias exists.
 
+\strong{Notation.} Pairs \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+treated-minus-control differences \eqn{d_i}; \eqn{m} the nonzero ones;
+\eqn{\Gamma \ge 1}{Gamma >= 1} the sensitivity parameter.
+
+\strong{Algorithm.} Closed form: one sort for the ranks. For \code{rshl()}
+the Walsh averages are not stored: the \eqn{k}-th smallest is the
+smallest double \eqn{t} with at least \eqn{k} averages \eqn{\le t}{<=
+t}, found by bisection on the ordered doubles between the smallest and
+largest difference (at most 64 counts of \eqn{O(n)} each on the
+sorted differences), so it is exact and needs \eqn{O(n)} memory.
+
+\strong{Assumptions.} Pairs independent, matched exactly on the
+observed covariates, with treatment assigned within a pair with odds at
+most \eqn{\Gamma}{Gamma} (Rosenbaum's model). The p-value bounds use
+the normal approximation to the signed-rank law (with ties), so they
+are asymptotic, one-sided (upper: larger \eqn{T} is evidence of a
+positive effect), and not exact for small \eqn{m}.
+
 Errors: non-finite \code{d}, a Gamma below 1 or infinite, \code{alpha} outside
 (0, 0.5), more than \eqn{2^{26}} differences in \code{rshl()}.
 }

@@ -21,6 +21,16 @@ the cumulative shares:
   c_k = \sum_{l \le k} f_l.}{f_k = max(lambda_k, 0) / sum_l
   |lambda_l|, c_k = sum_(l <= k) f_l.}
 }
+\details{
+\strong{Notation.} Eigenvalues \eqn{\lambda_1, \dots,
+\lambda_n}{lambda_1, ..., lambda_n} as given (not sorted here).
+
+\strong{Algorithm.} Closed form.
+
+\strong{Assumptions.} Meaningful for the eigenvalues of a double
+centred matrix (\code{\link[=cmdsf]{cmdsf()}}); negative eigenvalues measure departure
+from a Euclidean configuration.
+}
 \examples{
 mdsfit(c(4, 2, 1, 0.5))
 }

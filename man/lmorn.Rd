@@ -39,6 +39,40 @@ p-values are per unit and not adjusted for the many tests made (use
 is \code{S0} times global Moran's I. That identity is proved in Lean: see
 \code{proof("lmorn")}.
 }
+\details{
+\strong{Notation.} Units \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+values \eqn{x_i}, weights \eqn{w_{ij}} (\eqn{w_{ii} = 0}{w_ii = 0}) as
+\code{\link[=spwt]{spwt()}} returns them, \eqn{\bar x}{xbar} the mean;
+\eqn{S_0 = \sum_{ij} w_{ij}}{S0 = sum_ij w_ij}, \eqn{S_1 = \tfrac12
+\sum_{ij} (w_{ij} + w_{ji})^2}{S1 = (1/2) sum_ij (w_ij + w_ji)^2},
+\eqn{S_2 = \sum_i (w_{i\cdot} + w_{\cdot i})^2}{S2 = sum_i (w_i. +
+w_.i)^2} with row and column sums \eqn{w_{i\cdot}}{w_i.},
+\eqn{w_{\cdot i}}{w_.i}.
+
+\strong{Moments.} With \eqn{w_{i\cdot} = \sum_j w_{ij}}{w_i. = sum_j
+w_ij}, \eqn{w_{i(2)} = \sum_j w_{ij}^2}{w_i(2) = sum_j w_ij^2} and
+\eqn{b_2 = n^{-1} \sum_i z_i^4 / m_2^2}{b2 = mean(z^4) / m2^2},
+\deqn{E(I_i) = -\frac{w_{i\cdot}}{n - 1}, \quad \mathrm{Var}(I_i) =
+w_{i(2)} \frac{n - b_2}{n - 1} + (w_{i\cdot}^2 - w_{i(2)}) \frac{2 b_2
+- n}{(n - 1)(n - 2)} - E(I_i)^2}{E(I_i) = -w_i. / (n - 1), Var(I_i) =
+w_i(2) (n - b2) / (n - 1) + (w_i.^2 - w_i(2)) (2 b2 - n) / ((n - 1)(n -
+2)) - E(I_i)^2}
+(Anselin 1995, under total randomisation), \code{z} \eqn{= (I_i - E) /
+\sqrt V}{= (I_i - E) / sqrt(V)} and \code{p} \eqn{= 2(1 - \Phi(|z|))}{= 2
+(1 - Phi(|z|))}, asymptotic.
+
+\strong{Algorithm.} Closed form per unit. For \code{pperm}, unit
+\eqn{i}'s \eqn{|N(i)|} neighbour values are drawn without replacement
+from the other \eqn{n - 1} values by a partial Fisher-Yates shuffle,
+\code{nsim} times per unit from one stream of the package's generator;
+ties within \eqn{10^{-12}(1 + |I_i|)}{1e-12 (1 + |I_i|)} count on both
+sides. The quadrant compares the signs of \eqn{z_i} and of its lag
+\eqn{\sum_j w_{ij} z_j}{sum_j w_ij z_j}.
+
+\strong{Assumptions.} Randomisation; the normal reference is often
+poor for local statistics (skewed, few neighbours), so \code{pperm} is
+preferred; the tests of neighbouring units are dependent.
+}
 \examples{
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))

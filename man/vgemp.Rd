@@ -48,6 +48,26 @@ v_j)^2.}{gamma(h) = (1 / (2 |N(h)|)) sum over N(h) of (v_i - v_j)^2.}
 A semivariance that keeps rising with distance, as in the example,
 points to a trend (see \code{\link[=trsurf]{trsurf()}}) rather than to spatial dependence.
 }
+\section{Setting and notation}{
+
+Points \eqn{s_i \in \mathbb{R}^2}{s_i in R^2}, \eqn{i = 1, \dots, n}{i =
+1, ..., n}, with values \eqn{v_i}; \eqn{h} a bin centre,
+\eqn{N(h)} its pairs, \eqn{\hat\gamma(h)}{gamma(h)} the
+semivariance.
+}
+
+\section{Algorithm}{
+
+Every pair once, \eqn{O(n^2)}; the bins of width \code{cutoff / nbins}.
+}
+
+\section{Assumptions}{
+
+Intrinsic stationarity and isotropy: \eqn{E(v_i - v_j) = 0}{E(v_i -
+v_j) = 0} and \eqn{\mathrm{Var}(v_i - v_j) = 2\gamma(h_{ij})}{Var(v_i -
+v_j) = 2 gamma(h_ij)} depending on the distance alone.
+}
+
 \examples{
 # simulated values with a trend from west to east
 set.seed(1)

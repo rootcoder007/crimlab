@@ -81,6 +81,20 @@ without \code{win}, \code{at} without columns \code{t}, \code{x} and \code{y} of
 \code{par} or \code{start} with \code{mu}, \code{beta} or \code{sigma} not above 0 (or a
 \code{start} with \code{eta} not below 1).
 }
+\section{Setting and notation}{
+
+Events \eqn{i} at times \eqn{t_i} and places \eqn{(x_i, y_i)} in the
+window \eqn{W} of area \eqn{|W|}; \eqn{\mu}{mu}, \eqn{\eta}{eta},
+\eqn{\beta}{beta}, \eqn{\sigma}{sigma} as above.
+}
+
+\section{Assumptions}{
+
+The space-time Hawkes process with a constant background, exponential
+lags and circular normal offsets, the offspring mass taken as 1 inside
+the window (an edge approximation); standard errors are large-sample.
+}
+
 \examples{
 s <- hwksim(c(log(0.02), 0.5, 1), 100, win = c(0, 10, 0, 10),
             sigma = 0.3, seed = 3)

@@ -41,6 +41,27 @@ every draw is aligned (translation and rotation) onto the posterior
 mean. Zero, negative or missing dissimilarities are left out. Draws
 come from \code{seed}, as \code{\link[=set.seed]{set.seed()}} takes it.
 }
+\details{
+\strong{Notation.} Objects \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n},
+dissimilarities \eqn{\delta_{ij}}{delta_ij} (\code{D}, upper triangle),
+coordinates \eqn{x_i \in \mathbb{R}^d}{x_i in R^d}, \eqn{d} = \code{ndim},
+\eqn{d_{ij} = \lVert x_i - x_j \rVert}{d_ij = ||x_i - x_j||},
+\eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}.
+
+\strong{Algorithm.} Slice sampling of each coordinate in turn and a draw of
+\eqn{\tau}{tau}, as above; the alignment is a Procrustes rotation and
+translation of each draw onto the posterior mean.
+The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
+no convergence test, so mixing must be checked by the user (several
+seeds, the draws where returned). Posterior summaries are the means
+and standard deviations (and, where returned, the 2.5 and 97.5 per
+cent quantiles) of the
+kept draws.
+
+\strong{Assumptions.} Dissimilarities independent lognormal about Euclidean
+distances in \eqn{d} dimensions; the configuration is identified up
+to translation, rotation and reflection only.
+}
 \examples{
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(16), 8)))

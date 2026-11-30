@@ -114,6 +114,26 @@ hours) carry ties the process never makes; \code{res} spreads each time
 uniformly over \verb{[t, t + res)} first (cut at \code{hor}), from \code{seed}.
 The exponential kernel costs O(n) per likelihood, the others O(n^2).
 }
+\section{Setting and notation}{
+
+Events \eqn{i = 1, \dots, n}{i = 1, ..., n} at times \eqn{0 \le t_1 \le
+\dots \le t_n \le \mathrm{hor}}{0 <= t_1 <= ... <= t_n <= hor};
+\eqn{\lambda(t)}{lambda(t)} the conditional intensity given the events
+before \eqn{t}, \eqn{\nu(t)}{nu(t)} the baseline, \eqn{\eta}{eta} the
+branching ratio, \eqn{g} the kernel (parameters \eqn{\beta}{beta}, or
+\eqn{k} and \eqn{s}), \eqn{q} the parameters, \eqn{\ell}{l} the log
+likelihood.
+}
+
+\section{Assumptions}{
+
+The events are a Hawkes process of the stated form on the whole
+window: a baseline of the stated shape, one kernel for every event,
+no events before 0 affecting the window, and \eqn{\eta < 1}{eta < 1}
+(stationarity). The standard errors are large-sample and poor when
+\eqn{\eta}{eta} is near 0 or 1 (a boundary of the parameter space).
+}
+
 \examples{
 x <- hwksim(c(a0 = log(0.5), eta = 0.5, beta = 2), 200, seed = 1)
 fit <- hwkfit(x$t, 200)

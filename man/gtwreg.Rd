@@ -87,6 +87,34 @@ standard errors are the roots of the diagonal of
 They ignore the choice of the bandwidth, so local tests from them are
 too optimistic; maps of local coefficients describe the data and are
 not separate findings for each place.
+
+\strong{Notation.} Observations \eqn{i, j = 1, \dots, n}{i, j = 1, ...,
+n} at \eqn{(u_i, v_i)} and time \eqn{t_i}; \eqn{d_s} the Euclidean
+distance of \eqn{(u, v)} (the haversine in km with \code{lonlat}),
+\eqn{d_t = |t_i - t_j|}{dt = |t_i - t_j|}; \eqn{x_i} the row of the
+regressors, an intercept first when \code{cons = TRUE}; \eqn{p} its length.
+
+\strong{Algorithm.} For each pair \eqn{(h, \tau)}{(h, tau)} of the
+grid (all of \code{h} crossed with all of \code{tau}), every local fit is made:
+\eqn{A_i = X^\top W_i X}{A_i = X'W_i X} inverted by Cholesky (a
+singular \eqn{A_i} is refused), \eqn{S_{ii} = x_i^\top A_i^{-1}
+x_i}{S_ii = x_i' A_i^-1 x_i} (\eqn{w_{ii} = 1}), the loo residual
+\eqn{e_i / (1 - S_{ii})}{e_i / (1 - S_ii)} (exactly the residual of
+the weighted fit at \eqn{i} without observation \eqn{i}), \code{trs}
+\eqn{= \mathrm{tr} S}{= tr S}, \code{trss} \eqn{= \mathrm{tr}(S^\top
+S)}{= tr(S'S)}, \code{edf} \eqn{= n - 2\,\mathrm{tr} S +
+\mathrm{tr}(S^\top S)}{= n - 2 tr S + tr(S'S)} and \code{sigma2} \eqn{=
+\mathrm{RSS} / \mathrm{edf}}{= RSS / edf}; \code{aicc} is \code{NaN} when
+\eqn{n - 2 - \mathrm{tr} S \le 0}{n - 2 - tr S <= 0}. The pair with
+the smallest \code{crit} (the first on ties) is refitted and returned;
+\code{r2} \eqn{= 1 - \mathrm{RSS} / \sum_i (y_i - \bar y)^2}{= 1 - RSS /
+sum (y_i - ybar)^2}. Cost \eqn{O(n^2 p^2)}{O(n^2 p^2)} per pair.
+
+\strong{Assumptions.} Independent errors with a common variance; the
+coefficients vary smoothly over space and time at the scale of
+\eqn{h}; the standard errors treat \eqn{h} and \eqn{\tau}{tau} as
+fixed and the local fits as unbiased. No test of nonstationarity is
+made.
 }
 \examples{
 set.seed(4)

@@ -83,6 +83,28 @@ of cells with \code{di} \eqn{> 1}{> 1}. No interval, test or weighting by
 cell size is applied; a cell of few cases moves the means as much as a
 large one.
 }
+\section{Setting and notation}{
+
+Cases with decision \eqn{\hat y_i}{pred_i}, group \eqn{g}, period and
+city; a cell \eqn{c} is one city in one period; \eqn{n_{gc}},
+\eqn{x_{gc}}, \eqn{p_{gc}}, \eqn{\mathcal G_c}{G_c}, \eqn{b} and
+\eqn{k} as in the details.
+}
+
+\section{Algorithm}{
+
+One pass to count \eqn{n_{gc}} and \eqn{x_{gc}}; the base from the
+pooled shares; then the closed forms of the details for each cell and
+the summaries for each city. No iteration, no randomness.
+}
+
+\section{Assumptions}{
+
+None for the numbers, which describe the data; reading a change of
+\code{di} over periods as a change in the tool's treatment assumes the cases
+of each cell are comparable across periods and cities.
+}
+
 \examples{
 set.seed(2)
 n <- 600

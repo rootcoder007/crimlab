@@ -56,6 +56,15 @@ with \eqn{s} the stage, \eqn{d} the days, and \eqn{\mathrm{dil}_m}{dil_m}
 \details{
 Errors: \code{base} below 0; \code{days} or \code{stage} below 0; \code{dmax} or \code{smax}
 not positive; \code{dcap} or \code{scap} outside 0 to 1.
+
+\strong{Notation.} Matrices \eqn{m} with base reliability
+\eqn{\mathrm{base}_m}{base_m}; \eqn{s}, \eqn{d} as above.
+
+\strong{Algorithm.} Elementwise, then a stable sort by decreasing
+\code{rel}.
+
+\strong{Assumptions.} The linear capped losses are an ordering device
+chosen by the user, not estimated from data.
 }
 \examples{
 base <- c(vitreous = 0.95, liver = 0.8, femoral = 0.55, heart = 0.35)

@@ -145,6 +145,20 @@ of one respondent; \code{level} outside 0 to 1.
 
 A \code{clpre} list from \code{\link[=clprep]{clprep()}} may be given as \code{y}: its elements fill
 the arguments.
+
+\strong{Notation.} Respondents \eqn{i}, strata \eqn{h}, first-stage
+units \eqn{(h, j)}, weights \eqn{w_i}, domains \eqn{D}; the other
+symbols as above.
+
+\strong{Algorithm.} Closed form: the estimate, the influence values,
+their first-stage unit totals and the stratified variance in one pass
+per domain; no iteration.
+
+\strong{Assumptions.} First-stage units sampled independently within
+strata (with replacement, or without with \code{fpc}); the linearisation is
+a first-order (large-sample) approximation, and the t reference with
+first-stage units less strata degrees of freedom is a convention, poor
+with few first-stage units.
 }
 \examples{
 set.seed(1)

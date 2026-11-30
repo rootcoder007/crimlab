@@ -53,6 +53,26 @@ simulation replaces that approximation. Two fragments in one group are
 consistent with a common source; the grouping does not say they share
 one.
 
+\strong{Notation.} Measurements \eqn{x_1, \dots, x_n}{x_1, ..., x_n},
+sorted \eqn{v_{(1)} \le \dots \le v_{(n)}}{v_(1) <= ... <= v_(n)}; a
+segment is a run of consecutive sorted values of length \eqn{k};
+\eqn{\sigma^2}{sigma^2} the known variance of one measurement.
+
+\strong{Algorithm.} The whole sample is the first segment. A segment
+with \eqn{k \ge 2}{k >= 2} gets \eqn{B_0} and \eqn{\lambda}{lambda};
+the simulated \eqn{\lambda^*}{lambda*} are drawn (normal values by
+Box-Muller from the package's generator seeded by \code{seed}) and the
+count stops early as soon as the p-value must exceed \code{alpha}. A
+significant segment is cut at the first maximiser of \eqn{B_i} and
+both parts are examined, the lower first (a depth-first stack), so
+groups are numbered in increasing order of their values; a segment that
+is not split is a group.
+
+\strong{Assumptions.} The measurements are independent normal with the
+stated variance, the same for every fragment; an underestimated
+\code{s2} splits too often. Each split is tested at \code{alpha}, so the overall
+error rate of the grouping is not \code{alpha}.
+
 Errors: non-finite \code{x}, \code{s2} not positive, \code{alpha} outside (0, 1),
 \code{nsim} below 1.
 }

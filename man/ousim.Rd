@@ -30,8 +30,10 @@ with \eqn{W} a Wiener process. \eqn{\theta}{theta}, \eqn{\mu}{mu} and
 \eqn{\sigma}{sigma} come from the least-squares line \eqn{y_{t+1} - y_t
 = a + b y_t}{y_(t+1) - y_t = a + b y_t}: \eqn{\theta = -b}{theta = -b}
 (at least \eqn{10^{-6}}{1e-6}), \eqn{\mu = -a/b}{mu = -a / b}, and
-\eqn{\sigma}{sigma} the standard deviation of the residuals (on
-\eqn{n - 2}), the time step of \code{y} taken as 1. The paths follow the
+\eqn{\sigma}{sigma} the root of the residual sum of squares over
+\eqn{n - 2}, \eqn{n} the length of \code{y} (the line has \eqn{n - 1}
+pairs, so this is not the residual standard error on \eqn{n - 3}
+that \code{lm()} reports), the time step of \code{y} taken as 1. The paths follow the
 Euler-Maruyama scheme (Kloeden and Platen 1992)
 \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
@@ -50,6 +52,17 @@ interval with a stated coverage.
 Errors: \code{y} with fewer than three values or not finite; \code{npath} not a
 whole number from 1; \code{days} outside 0 to \eqn{10^7}{1e7}; \code{dt} not
 positive; \code{npath} times the steps above \eqn{10^8}{1e8}.
+
+\strong{Notation.} Values \eqn{y_t}, \eqn{t = 1, \dots, n}{t = 1, ...,
+n}; \eqn{a}, \eqn{b} the least-squares line above; \eqn{X} a path.
+
+\strong{Algorithm.} Closed-form fit; \code{npath} Euler-Maruyama paths with
+normal draws from R's generator after \code{set.seed(seed)}; the quantiles
+of the path values at the last time.
+
+\strong{Assumptions.} A linear mean reversion with constant noise,
+the discretely observed series approximated by its Euler step at unit
+time; a stand-in for a count, as said above.
 }
 \examples{
 set.seed(1)

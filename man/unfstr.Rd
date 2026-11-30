@@ -28,6 +28,14 @@ dissimilarities, over the observed cells:
 \eqn{x_i} the rows of \code{xr}, \eqn{z_j} those of \code{xs}, \eqn{w_{ij} = 1}
 without \code{w}. The raw stress depends on the units of \code{D}.
 }
+\details{
+\strong{Notation.} Respondents \eqn{i}, stimuli \eqn{j}, as above.
+
+\strong{Algorithm.} One pass over the observed cells.
+
+\strong{Assumptions.} None; the raw stress has no reference
+distribution.
+}
 \examples{
 set.seed(1)
 unfstr(matrix(rnorm(6), 3), matrix(rnorm(8), 4), matrix(runif(12), 3))

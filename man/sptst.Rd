@@ -53,6 +53,22 @@ tested one by one, so about \eqn{\alpha E}{alpha E} flags are expected when
 the
 patterns are alike.
 
+\strong{Notation.} Units \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+counts \eqn{a_i} (base) and \eqn{b_i} (test); the units used are those
+with neither count missing; a unit is eligible when \eqn{a_i + b_i >
+0}{a_i + b_i > 0}.
+
+\strong{Algorithm.} Each resample draws the two multinomials by
+Walker's alias method (the package's generator seeded by \code{seed}). The
+resamples are streamed twice from the same seed, the first time for
+\eqn{\bar D_i^*}{Dbar*_i}, the second to count the centred resamples,
+so memory is linear in the number of units.
+
+\strong{Assumptions.} Points independent given their unit shares (the
+multinomial); the per-unit tests are not adjusted for multiplicity, and
+the binomial \code{p} treats the units' flags as independent, which the
+fixed totals make only approximately true.
+
 Errors: counts that are not whole numbers from 0, \code{nboot} below 1,
 \code{alpha} outside (0, 1), \code{scale} not positive.
 }

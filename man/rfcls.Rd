@@ -245,6 +245,13 @@ purity, and a kept forest holds about two nodes per distinct bagged
 row and tree.
 }
 
+\section{Assumptions}{
+
+None for the forest as an algorithm. The out-of-bag error estimates
+the error on new rows drawn like the training rows; stratified bags
+change the implied costs and hence the forecasts, by design.
+}
+
 \examples{
 set.seed(1)
 x <- cbind(age = round(runif(400, 18, 60)), prior = rpois(400, 2))

@@ -17,6 +17,18 @@ A list of class \code{dblctr} with the matrix \code{B}.
 n^{-1} 1 1'} and \eqn{D^{(2)}} the squared distances: the inner-product
 matrix of classical scaling (Torgerson 1952).
 }
+\details{
+\strong{Notation.} \eqn{D = (d_{ij})}{D = (d_ij)} an \eqn{n \times
+n}{n x n} symmetric matrix, \eqn{D^{(2)} = (d_{ij}^2)}{D^(2) = (d_ij^2)},
+\eqn{H} the centring matrix, \eqn{1} a column of ones.
+
+\strong{Algorithm.} Closed form: \eqn{B_{ij} = -\tfrac12 (d^2_{ij} -
+\bar d^2_{i\cdot} - \bar d^2_{\cdot j} + \bar d^2_{\cdot\cdot})}{B_ij =
+-(1/2) (d_ij^2 - row mean - column mean + grand mean)}, \eqn{O(n^2)}.
+
+\strong{Assumptions.} None; \eqn{B} is positive semidefinite exactly
+when \eqn{D} is a Euclidean distance matrix.
+}
 \examples{
 D <- as.matrix(dist(cbind(c(0, 1, 3, 4), c(0, 1, 0, 2))))
 dblctr(D)$B

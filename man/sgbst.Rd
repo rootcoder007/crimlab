@@ -281,6 +281,14 @@ per cent of their total; it describes this fit, falls on columns with
 many cut points, and is not a test or a causal effect.
 }
 
+\section{Assumptions}{
+
+None for the fit, an algorithm defined for any data. Its forecasts
+assume new rows drawn like the training rows; the cross-validation
+error estimates that, with folds assumed independent. The trees'
+variable importances and partial effects are not causal effects.
+}
+
 \examples{
 set.seed(1)
 x <- cbind(age = round(runif(400, 18, 60)), prior = rpois(400, 2))

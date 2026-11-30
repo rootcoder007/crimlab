@@ -44,6 +44,31 @@ With \eqn{k_i = \#\{j : \| x_i - o_j \| \le r\}}{k_i = #{j :
   p)^k_i,}
 0 when no officer is in range.
 }
+\section{Setting and notation}{
+
+Incidents \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{x_i \in
+\mathbb{R}^2}{x_i}; officers \eqn{j = 1, \dots, m}{j = 1, ..., m} at
+\eqn{o_j}; \eqn{r} the radius, \eqn{p} the chance one officer in range
+sees an incident, \eqn{k_i} the officers within \eqn{r} (Euclidean
+distance, the boundary counted in).
+}
+
+\section{Algorithm}{
+
+Every pair of incident and officer, \eqn{O(n m)}; the probability by
+\eqn{-\mathrm{expm1}(k_i \log(1 - p))}{-expm1(k_i log1p(-p))} (1 when
+\eqn{p = 1} and \eqn{k_i > 0}{k_i > 0}); with \code{draw}, detection
+\eqn{1\{u_i < P(\mathrm{seen}_i)\}}{1{u_i < P(seen_i)}} from one
+uniform per incident of the package's generator, in incident order.
+}
+
+\section{Assumptions}{
+
+Officers detect independently and equally (the noisy-OR), only within
+the radius, all with the same \eqn{p}; positions are fixed. None of
+this is checked: it is the model the result follows from.
+}
+
 \examples{
 set.seed(1)
 inc <- matrix(runif(20), ncol = 2)

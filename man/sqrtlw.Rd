@@ -43,6 +43,25 @@ halves the distance and scaling area and units together leaves it
 unchanged
 (\code{proof("sqrtlw")}). The busy share can come from \code{\link[=hypq]{hypq()}}'s workloads.
 }
+\section{Setting and notation}{
+
+\eqn{A} the area, \eqn{u} the units, \eqn{b} the busy share, \eqn{c}
+the metric's constant, \eqn{D} the mean distance to the nearest
+available unit.
+}
+
+\section{Algorithm}{
+
+A closed form.
+}
+
+\section{Assumptions}{
+
+The available units form a homogeneous Poisson pattern over a large
+region and the calls fall independently of it; edge effects, road
+networks and stations are ignored.
+}
+
 \examples{
 sqrtlw(100, 4)
 sqrtlw(100, 8, busy = 0.3, metric = "grid", speed = 0.5)

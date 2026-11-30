@@ -300,6 +300,22 @@ and
 the memory of order \eqn{n p}; with \code{fold}, once more for each fold.
 }
 
+\section{Algorithm}{
+
+Greedy recursive partitioning: at each node every column and every
+split point between distinct values is tried, the best by the
+criterion kept, until the stopping rules; then the cost-complexity
+sequence of subtrees of Breiman et al. (1984) and the subtree of the
+chosen penalty (with \code{fold}, the cross-validated one).
+}
+
+\section{Assumptions}{
+
+None for the tree as a fitted rule. Its error estimates assume new
+rows like the training rows; the splits are unstable and are not
+effects.
+}
+
 \examples{
 set.seed(1)
 x <- cbind(age = round(runif(300, 18, 60)), prior = rpois(300, 2))

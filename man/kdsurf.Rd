@@ -76,6 +76,30 @@ decides how sharp the surface is and should be reported with any map.
 A surface of recorded incidents shows where incidents were recorded;
 it is not a measure of the people who live in a hot area.
 }
+\section{Setting and notation}{
+
+Points \eqn{p_j \in \mathbb{R}^2}{p_j}, \eqn{j = 1, \dots, n}{j = 1, ...,
+n}, with weights \eqn{w_j}; \eqn{u} an evaluation location;
+\eqn{h_x}, \eqn{h_y} the bandwidths; \eqn{e(u)} the share of the kernel
+at \eqn{u} inside the window; \eqn{\hat\lambda(u)}{lambda(u)} the
+estimated intensity (incidents per unit area).
+}
+
+\section{Algorithm}{
+
+A direct sum over the points at every grid node or location
+(\eqn{O(n\, n_x n_y)}{O(n nx ny)}); \eqn{e(\cdot)}{e(.)} in closed form
+from the normal distribution function on the rectangle; the regions by
+sorting the cells by intensity and accumulating their mass.
+}
+
+\section{Assumptions}{
+
+None for the surface as a smoother. Read as the intensity of a point
+process it assumes a smooth intensity at the scale of the bandwidth
+and, with the edge corrections, a process observed only in \code{win}.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = c(rnorm(80, 2, 0.5), runif(40, 0, 6)),

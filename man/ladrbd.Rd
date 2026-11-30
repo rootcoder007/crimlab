@@ -47,6 +47,18 @@ paired test on the per-case losses) is not implemented. \code{round()} is
 R's (an exact half goes to the even multiple).
 }
 
+\section{Algorithm}{
+
+One pass over the submissions, the recursion above.
+}
+
+\section{Assumptions}{
+
+The guarantee of Blum and Hardt assumes a holdout set drawn
+independently of the submissions and losses bounded in \eqn{[0,
+1]}{[0, 1]}; the mechanism itself needs neither.
+}
+
 \examples{
 ladrbd(c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
 }

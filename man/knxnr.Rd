@@ -68,6 +68,29 @@ many cells shows some small p-values by chance alone. A near-repeat
 pattern also arises when one offender commits a series; the test
 speaks to timing, not to its cause.
 }
+\section{Setting and notation}{
+
+Incidents \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{s_i} and times
+\eqn{t_i}; pairs \eqn{(i, i')}, their distance \eqn{d_{ii'}}{d_ii'}
+and time gap \eqn{|t_i - t_{i'}|}{|t_i - t_i'|}; bands \eqn{k}, \eqn{l};
+\eqn{O_{kl}}{O_kl}, \eqn{E_{kl}}{E_kl}, \eqn{S_k}, \eqn{T_l}, \eqn{P}
+as above.
+}
+
+\section{Algorithm}{
+
+Every pair within the largest distance band, \eqn{O(n^2)}; the
+permutations shuffle the times among the locations (\code{nsim} times from
+\code{seed}) and recount; the Poisson tail by \code{ppois}.
+}
+
+\section{Assumptions}{
+
+Under the null the times are exchangeable among the locations (space
+and time independent); the Poisson tail is an approximation, the
+permutation p-value exact for that null.
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(150, 0, 2000), y = runif(150, 0, 2000))

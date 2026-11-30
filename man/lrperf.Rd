@@ -95,6 +95,19 @@ Independent comparisons. Comparisons sharing items (the usual design of
 a validation set) are dependent and the intervals understate the
 uncertainty. \code{min} and \code{cal} use calibration fitted to the same data, so
 \code{min} flatters the system.
+
+
+Independent comparisons whose ground truth is known; the intervals are
+for the validation set's sampling, not for its relevance to a case.
+}
+
+\section{Algorithm}{
+
+Closed forms for the costs and rates; the calibration by the
+pool-adjacent-violators fit of \code{\link[=lrcal]{lrcal()}}; the AUC by midranks with
+DeLong's variance; the ROC convex hull of the sorted ratios for the
+equal error rate; exact (Clopper-Pearson) intervals by the beta
+quantiles.
 }
 
 \examples{

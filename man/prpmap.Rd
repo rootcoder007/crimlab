@@ -53,6 +53,24 @@ Readers tend to judge circle areas as smaller than they are, so large
 differences look smaller on the map than in the numbers; print the
 values alongside when they matter.
 }
+\section{Setting and notation}{
+
+Points \eqn{i} with values \eqn{v_i \ge 0}{v_i >= 0}, \eqn{r_{\max}}{rmax}
+the largest radius, \eqn{r_i} the radii.
+}
+
+\section{Algorithm}{
+
+The radii in closed form; the drawing order by decreasing radius; the
+box of the points widened by \eqn{r_{\max}}{rmax}.
+}
+
+\section{Assumptions}{
+
+None: the circles show the values; comparing them assumes the values
+are on one scale.
+}
+
 \examples{
 x <- c(0, 4, 1, 3, 2)
 y <- c(0, 1, 3, 4, 2)

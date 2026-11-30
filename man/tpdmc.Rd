@@ -71,6 +71,16 @@ chain is a way to reason about the stages, not a dating method.
 Errors: \code{pres} or \code{mum} outside 0 to 1; \code{decay} not above 0 or above
 1; \eqn{a + u = 0}{a + u = 0} (no stage is ever left); \code{states} not
 distinct labels; \code{start} not a stage; \code{steps} outside its range.
+
+\strong{Notation.} Transient stages \eqn{1, \dots, k}{1, ..., k}, the
+absorbing states skeletal and mummified, \eqn{P}, \eqn{Q}, \eqn{R},
+\eqn{N} as above.
+
+\strong{Algorithm.} \eqn{N} by solving \eqn{(I - Q) N = I}; the path
+is drawn step by step from \code{P}, until absorption or \code{steps}.
+
+\strong{Assumptions.} A time-homogeneous Markov chain with the
+probabilities given; not estimated, and not a dating method.
 }
 \examples{
 tpdmc(pres = 0.4)$absorb

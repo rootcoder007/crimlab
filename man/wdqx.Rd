@@ -64,6 +64,17 @@ few crimes moves them a long way.
 
 Errors: \code{a}, \code{b} or \code{c} not two finite numbers from 0; a count of 0 in
 the control.
+
+\strong{Notation.} Counts \eqn{a_0, a_1}{a0, a1} (treated), \eqn{b_0,
+b_1}{b0, b1} (buffer) and \eqn{c_0, c_1}{c0, c1} (control) before and
+after; \eqn{\mathrm{ea} = a_0 c_1 / c_0}{ea = a0 c1 / c0}.
+
+\strong{Algorithm.} Closed form.
+
+\strong{Assumptions.} The control's change is what the treated area
+and buffer would have seen without the intervention, and neither is
+reached by the other's effects except as measured; no sampling
+variation is modelled.
 }
 \examples{
 # burglaries: treated 100 -> 60, buffer 50 -> 40, control 200 -> 180

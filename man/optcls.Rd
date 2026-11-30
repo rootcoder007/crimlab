@@ -104,6 +104,11 @@ those of this configuration, not of the best one.
 The sign and rotation of the space are not fixed. Cost
 \eqn{O(\mathrm{nstart} \cdot \mathrm{maxit} \cdot n m d)}{O(nstart
 maxit n m d)}.
+
+\strong{Assumptions.} Votes are perfect spatial choices up to
+classification errors (no error model, no probabilities); the
+heuristic finds a good, not necessarily the best, classification, and
+the space is identified only up to rotation and reflection.
 }
 \examples{
 # 20 simulated legislators, 30 votes cut along one dimension

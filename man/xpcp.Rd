@@ -79,6 +79,16 @@ and \eqn{\frac1n \sum_{r} \mathrm{prof}_{rg}}{the mean over the rows
 of x} is the partial dependence at \eqn{z_g}. A profile describes the
 fitted function, not the world: grid values far from a row's other
 inputs are extrapolation.
+
+\strong{Notation.} As in the display above.
+
+\strong{Algorithm.} One call of \code{f} per grid value on the rows of
+\code{newx}.
+
+\strong{Assumptions.} The explanation describes the prediction
+function \code{f} on these rows, not the world: it is not causal, and where
+inputs are correlated, setting one while holding the others makes rows
+the data never contain.
 }
 \examples{
 set.seed(3)

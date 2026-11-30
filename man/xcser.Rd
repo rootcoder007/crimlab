@@ -56,6 +56,17 @@ are numbers (years, say), \code{dif = TRUE} refuses common periods that are
 not evenly spaced (2019, 2020, 2022): a change over a gap is not a
 change from one period to the next. Unnamed series, and names that are
 not numbers, are taken as consecutive.
+
+\strong{Notation.} The matched periods \eqn{t = 1, \dots, n}{t = 1,
+..., n} with values \eqn{x_t}, \eqn{y_t} (their changes with \code{dif}).
+
+\strong{Algorithm.} Closed form; the t-test p-value of
+\eqn{r \sqrt{(n - 2)/(1 - r^2)}}{r sqrt((n - 2) / (1 - r^2))} on
+\eqn{n - 2} degrees of freedom.
+
+\strong{Assumptions.} Fisher's interval and the t-test assume
+independent bivariate normal pairs; serial correlation in the series
+makes both too narrow.
 }
 \examples{
 a <- c("2019" = 120, "2020" = 98, "2021" = 105, "2022" = 130, "2023" = 141)

@@ -53,6 +53,27 @@ the classes of \eqn{\kappa_S}{k_S} with at least two rows among which
 \eqn{\kappa_D}{k_D} takes at least two values (\eqn{S} = \code{same},
 \eqn{D} = \code{diff}). Without \code{diff}, only the first kind, on \eqn{S}.
 }
+\section{Setting and notation}{
+
+Rows \eqn{i} of \code{data}; \eqn{S} the columns of \code{same}, \eqn{D} those
+of \code{diff}, \eqn{\kappa}{k} the key of a row over a set of columns
+(their values as text).
+}
+
+\section{Algorithm}{
+
+One key per row over \eqn{S \cup D}{S and D} (then over \eqn{S}),
+grouping by equal keys (hashing, \eqn{O(n)}); the groups are numbered
+in the order of their first row.
+}
+
+\section{Assumptions}{
+
+None: the groups are exact; equality is equality of the text of the
+values, so values that differ only in formatting beyond what
+\code{as.character()} normalises are not matched.
+}
+
 \examples{
 p <- data.frame(
   inv = c("A1", "A1", "A2", "B7", "B7", "C3"),

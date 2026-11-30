@@ -155,6 +155,31 @@ process's share is \eqn{E\, \tau_{\mathrm{pid}} /
 \tau_{\mathrm{busy}}}{E tau_pid / tau_busy} (CPU times); and \code{watts}
 is \eqn{E / \Delta}{E / dt}.
 }
+\section{Setting and notation}{
+
+\eqn{\Delta}{dt} the interval, \eqn{c_0, c_1}{c0, c1} the readings of
+an energy counter of range \eqn{M}, \eqn{P_k} power samples at times
+\eqn{t_k}, \eqn{u} a mean utilisation, \eqn{P_{\mathrm{rated}}}{rated}
+a rated power, \eqn{\tau_{\mathrm{pid}}}{tau_pid} and
+\eqn{\tau_{\mathrm{busy}}}{tau_busy} CPU times; \eqn{E} the energy in
+joules.
+}
+
+\section{Algorithm}{
+
+One reading of every source at the start, one every \code{step} seconds
+(or the earlier reading of \code{since}), one at the end; the formulas
+above per device; no smoothing, no retry.
+}
+
+\section{Assumptions}{
+
+The counters measure what their drivers say (RAPL is itself a model
+on some CPUs); the estimates assume power proportional to utilisation
+at the rated power, which the factors \code{flo} and \code{fhi} bound only as
+far as the comparison they come from goes.
+}
+
 \examples{
 r <- hwpwr(0.5)
 r[, c("kind", "name", "scope", "watts", "joules", "how")]

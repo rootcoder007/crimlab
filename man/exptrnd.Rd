@@ -43,6 +43,30 @@ unweighted. For a complex survey, take the weighted analysis from the survey
 itself (\code{\link{svymx}}): this function is for published or aggregated
 counts.
 }
+\section{Setting and notation}{
+
+Ordered levels \eqn{k = 1, \dots, K}{k = 1, ..., K} with scores
+\eqn{d_k} (\code{dose}), \eqn{a_k} cases among \eqn{n_k}, \eqn{b_k = n_k -
+a_k}{b_k = n_k - a_k}, \eqn{z = z_{(1 + \gamma)/2}}{z = qnorm((1 +
+conflvl) / 2)}. The trend statistic is that of \code{\link[stats:prop.trend.test]{stats::prop.trend.test()}}:
+\eqn{\chi^2 = [\sum_k d_k (a_k - n_k \bar p)]^2 / (\bar p (1 - \bar p)
+[\sum_k n_k d_k^2 - (\sum_k n_k d_k)^2 / N])}{chi2 = (sum d_k (a_k - n_k
+pbar))^2 / (pbar (1 - pbar) (sum n_k d_k^2 - (sum n_k d_k)^2 / N))} on 1
+degree of freedom, \eqn{\bar p = \sum a_k / N}{pbar = sum a_k / N},
+\eqn{N = \sum n_k}{N = sum n_k}.
+}
+
+\section{Algorithm}{
+
+Closed forms; the half added to every cell when any is 0.
+}
+
+\section{Assumptions}{
+
+Independent binomial counts at each level, unweighted; the chi-square
+and Woolf intervals are large-sample.
+}
+
 \examples{
 # made-up counts by 0, 1 and 2 generations of attendance, to show the
 # computation

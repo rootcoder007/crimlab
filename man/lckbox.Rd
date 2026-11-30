@@ -94,6 +94,18 @@ by time or at random); a missing time is never after \code{after}. With no
 \code{clus}, no \code{time} or a zero share, that step is skipped.
 }
 
+\section{Algorithm}{
+
+The four steps of the definition, in order, with the uniforms of the
+randomness section; \eqn{O(n \log n)}{O(n log n)} for the sorts.
+}
+
+\section{Assumptions}{
+
+None: the split is a design. The lock-box guards the evaluation only if
+no one looks at it before the final analysis.
+}
+
 \examples{
 j <- rep(paste0("j", 1:20), each = 25)
 day <- rep(1:25, 20)

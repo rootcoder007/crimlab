@@ -97,6 +97,11 @@ were gradient steps against row-centred dissimilarities while the
 stress was measured against the raw ones, each set was centred on its
 own (which moved the two clouds against each other), and any missing
 cell failed: results differ from 0.0.4.
+
+\strong{Assumptions.} Each respondent's dissimilarities are distances
+to the stimuli in one common space, observed with error of equal
+variance; the result is a local minimum, defined up to rotation,
+reflection and translation.
 }
 \examples{
 set.seed(1)

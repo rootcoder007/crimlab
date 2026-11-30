@@ -164,6 +164,25 @@ gradient through the column inner products, formed only for the
 columns that enter the model.
 }
 
+\section{Setting and notation}{
+
+Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} with predictors \eqn{x_i \in
+\mathbb{R}^p}{x_i} and outcome \eqn{y_i}; case weights \eqn{w_i};
+\eqn{\beta_0}{b0}, \eqn{\beta}{b} the coefficients, \eqn{\lambda}{lambda}
+the penalty and \eqn{\alpha}{alpha} the mixing parameter of the elastic
+net penalty \eqn{\lambda[(1 - \alpha) \lVert\beta\rVert_2^2 / 2 +
+\alpha \lVert\beta\rVert_1]}{lambda ((1 - alpha) |b|_2^2 / 2 + alpha
+|b|_1)}.
+}
+
+\section{Assumptions}{
+
+The path is an algorithm, not a model: the penalised fit is defined
+for any data. Its use for prediction assumes new rows like the old;
+the coefficients are not effects (see below), and no standard errors
+or tests are given.
+}
+
 \section{Coefficients are not effects}{
 
 The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why

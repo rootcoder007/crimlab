@@ -44,6 +44,15 @@ choice.
 
 Errors: \code{lod} not positive, or neither one value nor one per value; an
 unknown \code{mthd}.
+
+\strong{Notation.} Values \eqn{x_i} with limits \eqn{L_i}; \eqn{f}
+the fraction of \code{mthd}.
+
+\strong{Algorithm.} Elementwise substitution; \code{frac} counts the
+censored among the measured.
+
+\strong{Assumptions.} Substitution assumes little censoring; it biases
+the mean and understates the spread as censoring grows.
 }
 \examples{
 lodimp(c(0.4, 0.05, NA, 1.2, 0.08), lod = 0.1)

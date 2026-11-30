@@ -91,6 +91,20 @@ Errors: \code{est} outside 0 to 1; \code{se} negative; \code{n} not a whole numb
 at least 2; \code{df} below 1; \code{level} outside (0, 1); \code{method} not one of
 the four; \code{trunc} not \code{TRUE} or \code{FALSE}; arguments that are not numeric
 or of different lengths (a length of 1 is repeated).
+
+\strong{Notation.} \eqn{\hat p}{p} = \code{est}, \eqn{s} = \code{se}, \eqn{n} =
+\code{n}, \eqn{df} = \code{df}, \eqn{1 - \alpha}{1 - alpha} = \code{level};
+\eqn{n_e}, \eqn{n_e^*}{ne*} and \eqn{x^*}{x*} as above; with
+\code{trunc}, \eqn{n_e^* \leftarrow \min(n_e^*, n)}{ne* = min(ne*, n)}.
+
+\strong{Algorithm.} Closed form for each estimate: \eqn{n_e^*}{ne*},
+then the limits by beta or normal quantiles; no iteration.
+
+\strong{Assumptions.} The design-based \eqn{s} is a consistent
+standard error with \eqn{df} degrees of freedom; the modified intervals
+then approximate the coverage of the corresponding binomial ones at
+the effective size, which is a heuristic, not an exact result, for
+complex designs.
 }
 \examples{
 # 12\% of 400 respondents, standard error 2.1 points, 38 design df

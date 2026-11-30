@@ -50,6 +50,14 @@ configuration in \eqn{d} dimensions, \eqn{X} reproduces it up to a
 rotation and translation and the stress is 0. The coordinates equal
 \code{stats::cmdscale(D, k = ndim)} up to the sign of each column. The
 eigen-decomposition is \eqn{O(n^3)}.
+
+\strong{Notation and assumptions.} The symbols are those of the
+display above. Classical scaling assumes the dissimilarities are (or
+are close to) Euclidean distances; it is exact for Euclidean input and
+otherwise a least-squares fit to \eqn{B}, not to the dissimilarities.
+
+\strong{Algorithm.} Closed form: one symmetric eigen-decomposition of
+\eqn{B}, no iteration.
 }
 \examples{
 set.seed(1)

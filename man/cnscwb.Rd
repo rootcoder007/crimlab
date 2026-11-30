@@ -92,6 +92,26 @@ any is \code{NA}, or when \eqn{P <} \code{minpop}). No standard error
 is given: the long-form (25 per cent sample) inputs carry sampling and
 rounding error that the score does not show.
 }
+\section{Setting and notation}{
+
+For one group in one geography, the symbols of the formulas below:
+\eqn{N_r}, \eqn{\bar I}{Ibar}, \eqn{P}, \eqn{(a, b)}, \eqn{y}, \eqn{h},
+\eqn{u}, \eqn{q}, \eqn{c}, \eqn{\pi}{part}, \eqn{\upsilon}{unemp}, all
+published figures (percentages in per cent).
+}
+
+\section{Algorithm}{
+
+Closed forms per geography and group, geographies matched by DGUID.
+}
+
+\section{Assumptions}{
+
+The published profile figures stand for the census microdata the index
+is defined on; the departures listed above (age ranges, household
+housing figures) are accepted as approximations.
+}
+
 \examples{
 # made-up numbers in the layout of a population profile table, for one
 # place and two groups (the published tables hold many more rows)

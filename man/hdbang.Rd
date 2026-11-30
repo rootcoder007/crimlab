@@ -72,7 +72,13 @@ end triples are not formed. Each of \code{iter} passes starts from the
 previous pass's values.
 }
 \details{
-With \eqn{N(i)} the \code{nn} nearest neighbours of unit \eqn{i}
+\strong{Notation.} Points \eqn{p_i \in \mathbb{R}^2}{p_i in R^2},
+\eqn{i = 1, \dots, n}{i = 1, ..., n} (planar coordinates; with
+\code{lonlat = TRUE} the degrees projected to metres as in \code{\link[=cgstat]{cgstat()}}),
+values \eqn{v_i} and optional weights \eqn{w_i > 0}{w_i > 0}.
+
+\strong{Algorithm.} With \eqn{N(i)} the \code{nn} nearest neighbours of
+unit \eqn{i}
 (Euclidean, ties to the lower row number, as in \code{\link[=spwt]{spwt()}}; points that
 coincide with \eqn{i} are left out of the triples) and \eqn{\theta}{theta} =
 \code{ang}, the triples are
@@ -101,6 +107,15 @@ inside \eqn{[L_i, H_i]} is unchanged. \code{iter = 0} returns \code{v}. The
 smoother is nonlinear and has no variance or bias formula; it does not
 adjust for the differing precision of rates from small areas except
 through \code{w}. Time \eqn{O(n\, \mathrm{nn}^2)}{O(n nn^2)} per pass.
+
+\strong{Assumptions and limits.} The rule assumes that a unit's
+neighbours on either side of it estimate its level, so it keeps steps
+between regions but flattens any feature narrower than a neighbour
+spacing, real or not. The neighbours and triples are fixed by the
+locations alone and are formed once, before the passes. Repeated
+passes need not converge to a fixed point in a stated number of
+steps; \code{iter} is applied as given. Missing or infinite \code{v}, non-positive
+\code{w}, fewer than 3 points and \code{nn} outside 2 to \eqn{n - 1} are refused.
 }
 \examples{
 g <- expand.grid(x = 1:6, y = 1:6)

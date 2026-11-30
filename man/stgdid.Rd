@@ -164,6 +164,35 @@ Errors: an unbalanced panel; both or neither of \code{first} and \code{trt};
 within units, or one cluster; no unit first treated after the first
 period; for \code{"dcdh"}, no switcher with a comparison; \code{reps} not a whole
 number from 0; \code{level} outside 0 to 1.
+
+\strong{Notation.} Units \eqn{i}, periods \eqn{t = 1, \dots, T}{t = 1,
+..., T} (the sorted distinct values of \code{time}), \eqn{G_i} the first
+treated period of unit \eqn{i} (\eqn{\infty}{Inf} for never), cohort
+\eqn{g = \{i : G_i = g\}}{g = {i : G_i = g}}, \eqn{D_{it} \in \{0,
+1\}}{D_it in {0, 1}} the treatment for \code{"dcdh"}; the other symbols as
+in the displays above. The estimand of each cell is \eqn{\mathrm{ATT}(g,
+t) = E[Y_{it}(g) - Y_{it}(\infty) \mid G_i = g]}{ATT(g, t) = E[Y_it(g) -
+Y_it(Inf) | G_i = g]}.
+
+\strong{Algorithm.} \code{"csa"} without \code{adj}: means of changes, closed
+form. With \code{adj}: the outcome regression by least squares and the
+propensity by logistic regression, each by iteratively reweighted
+least squares (tolerance \eqn{10^{-10}}{1e-10}, at most 50 steps); a
+cell whose fit fails is \code{NaN} and left out of the aggregates.
+\code{"wool"}: the two-way fixed-effects fit of \code{\link[=didfe]{didfe()}} (its iterative
+projections, tolerance \eqn{10^{-10}}{1e-10}, at most 10000 iterations)
+with one indicator per treated cohort-period cell. \code{"dcdh"}: means of
+changes per period, closed form. The bootstrap redraws whole clusters
+(only clusters with a unit the estimate uses), a unit drawn twice
+entering twice, and recomputes everything, \code{reps} times from one
+stream of the package's generator.
+
+\strong{Assumptions.} Parallel trends (unconditional, or given
+\eqn{X_i} with \code{adj}) for the comparison chosen; no anticipation
+before \eqn{g}; for \code{"dcdh"} also that the effect does not depend on
+past treatment beyond the current one; with \code{adj}, overlap
+(propensities below 1). Clusters independent. The bootstrap intervals
+are pointwise and normal; with few clusters they are unreliable.
 }
 \section{Worked example}{
 

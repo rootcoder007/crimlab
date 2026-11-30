@@ -46,6 +46,26 @@ to flag the subsets above it.
 Errors: \code{x} not numeric; \code{by} not of the length of \code{x}; no positive
 amount with a subset; \code{cut} not \code{NULL} or one number from 1.
 }
+\section{Setting and notation}{
+
+Subsets (vendors) \eqn{g}; in each the \eqn{n} positive finite amounts
+kept, sorted decreasingly \eqn{x_{(1)} \ge x_{(2)} \ge \dots}{x_(1) >=
+x_(2) >= ...}.
+}
+
+\section{Algorithm}{
+
+A sort within each subset and the two ratios (closed form); the rows
+then ordered by decreasing \eqn{RSF}.
+}
+
+\section{Assumptions}{
+
+None beyond the data: the factor describes each subset. Reading a
+large factor as unusual assumes the subset's honest amounts are of
+similar size.
+}
+
 \examples{
 x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)
 v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")

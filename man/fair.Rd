@@ -82,6 +82,27 @@ the groups) gives group \eqn{g} the rule \eqn{s_i > c_g}{s_i > c_g}:
 the device by which Berk (2019, sec. 7.3) trades the rates of one group
 against another's. Every count, rate and interval is then that of
 group \eqn{g} under its own cut.
+
+\strong{Notation.} Cases \eqn{i = 1, \dots, n}{i = 1, ..., n} with
+score \eqn{s_i}, outcome \eqn{y_i \in \{0, 1\}}{y_i in {0, 1}} and group
+\eqn{g_i \in \{1, \dots, G\}}{g_i in {1, ..., G}}; \eqn{c_g} the cut of
+group \eqn{g}; the prediction is \eqn{\hat y_i = 1\{s_i >
+c_{g_i}\}}{yhat_i = 1{s_i > c_(g_i)}} (a score equal to the cut is
+negative). \eqn{TP = \sum_{i \in g} \hat y_i y_i}{TP = sum over g of
+yhat_i y_i}, \eqn{FP = \sum_{i \in g} \hat y_i (1 - y_i)}{FP = sum
+yhat_i (1 - y_i)}, and so on, within the group \eqn{g}.
+
+\strong{Algorithm.} One pass counts the four cells of each group; the
+rates, the Wilson ends (closed form, no iteration) of acc, tpr, tnr,
+fpr (\eqn{FP / (FP + TN)}), fnr (\eqn{FN / (FN + TP)}), ppv, npv and
+ppos, and the ratios follow from the counts. The bootstrap is that of
+the section below.
+
+\strong{Assumptions.} The Wilson intervals treat the cases of a group
+as independent draws with the group's rates (binomial sampling of a
+fixed number of cases); they are pointwise, with no adjustment for the
+many metrics and groups compared. No interval is given for the ratios
+except by the bootstrap.
 }
 \section{Bootstrap}{
 

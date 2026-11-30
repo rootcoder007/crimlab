@@ -45,6 +45,25 @@ different-source ratios. \code{ece} uses the ratios as given, \code{min} those o
 The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1,
 sec. 1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
 }
+\section{Setting and notation}{
+
+\eqn{o} the prior log10 odds (\code{lo}), \eqn{O = 10^o}{O = 10^o},
+\eqn{\pi}{pi} the prior probability, \eqn{N_s}, \eqn{N_d} as in
+\code{\link[=cllr]{cllr()}}.
+}
+
+\section{Algorithm}{
+
+The calibrated ratios once (\code{\link[=lrcal]{lrcal()}}), then the closed form at each
+\eqn{o}: \eqn{O(N)} per point.
+}
+
+\section{Assumptions}{
+
+As for \code{\link[=cllr]{cllr()}}: the comparisons represent casework; \code{min} is fitted
+to the same data.
+}
+
 \examples{
 eceplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 }

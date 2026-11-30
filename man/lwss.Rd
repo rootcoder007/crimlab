@@ -50,6 +50,16 @@ within \code{delta} of the last point fitted are not fitted but linearly
 interpolated (ties in \eqn{x} share the fit). These are the
 conventions of \code{clowess}, the C code behind \code{\link[stats:lowess]{stats::lowess()}}, whose
 fitted values this function reproduces in input order.
+
+\strong{Notation.} Points \eqn{(x_j, y_j)}, \eqn{j = 1, \dots, n}{j =
+1, ..., n}, \eqn{f} the span, \eqn{e_j} the residuals of a pass.
+
+\strong{Algorithm.} As above: one pass of weighted local lines, then
+\code{iter} robustness passes; fixed work, no convergence test beyond the
+early stop when the residuals vanish.
+
+\strong{Assumptions.} A smooth mean of \eqn{y} in \eqn{x}; no
+standard errors or bands are returned.
 }
 \examples{
 lwss(c(3, 1, 2, 5, 4), c(2, 1, 3, 6, 4))

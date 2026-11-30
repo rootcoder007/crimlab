@@ -73,6 +73,30 @@ Kleinberg et al. (2018, sec. IV.B) use the same as-good-as-random assignment
 to judges not as an instrument for the effect of the decision but to compare
 release rules with the decisions of judges of different leniency.
 }
+\section{Setting and notation}{
+
+Cases \eqn{i} with instrument \eqn{z_i \in \{0, 1\}}{z_i in {0, 1}}
+(the strict or the lenient judge), decision \eqn{d_i}, outcome
+\eqn{y_i}, weight \eqn{w_i}; \eqn{\bar y_z}{ybar_z}, \eqn{\bar
+d_z}{dbar_z} the weighted means by \eqn{z}; \eqn{s} a defier share and
+\eqn{e} the defiers' effect. The estimand is the local average
+treatment effect \eqn{E[Y(1) - Y(0) \mid \text{complier}]}{E[Y(1) -
+Y(0) | complier]}.
+}
+
+\section{Algorithm}{
+
+Weighted means and the closed forms above; the grid is every pair of
+\code{dsh} and \code{deff}. No standard error is computed.
+}
+
+\section{Assumptions}{
+
+As-good-as-random assignment, exclusion, a non-zero first stage and,
+for \code{wald} to be the compliers' effect, monotonicity (no defiers); the
+grid shows what a violation of the last does.
+}
+
 \examples{
 set.seed(7)
 z <- rbinom(1000, 1, 0.5)

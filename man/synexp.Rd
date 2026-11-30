@@ -42,6 +42,18 @@ Putting area shares into a model fitted to individuals ignores the
 spread of the covariates within an area (\eqn{E[g(x)] \ne g(E[x])}{E
 g(x) != g(E x)} for the logistic \eqn{g}), so the rates are a plug-in
 approximation; \code{se} describes the survey fit, not the area rates.
+
+\strong{Notation.} Respondents \eqn{i} with trait \eqn{y_i} and
+covariates \eqn{x_i}; areas \eqn{k} with covariates \eqn{a_k} (means
+or shares) and population \eqn{pop_k}.
+
+\strong{Algorithm.} The logistic fit by iteratively reweighted least
+squares, then the plug-in rates; \code{se} from the inverse information of
+the fit.
+
+\strong{Assumptions.} The individual-level model holds in every area
+(synthetic assumption); the survey is unweighted or its design ignored;
+the plug-in approximation above.
 }
 \examples{
 set.seed(1)

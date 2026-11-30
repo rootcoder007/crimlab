@@ -36,6 +36,25 @@ margin of error \eqn{m} at level \code{moelev} (the American Community Survey
 publishes 90\% margins) gives \eqn{s = m / z_{moe}}. The limits are symmetric
 on the estimate's scale.
 }
+\section{Setting and notation}{
+
+\eqn{e} an estimate, \eqn{s}, \eqn{c}, \eqn{m} its standard error,
+coefficient of variation (per cent) or margin of error,
+\eqn{z_{moe}}{z_moe} the normal quantile of \code{moelev}, \eqn{z} that of
+\code{conflvl}.
+}
+
+\section{Algorithm}{
+
+A closed form, element by element.
+}
+
+\section{Assumptions}{
+
+A normal sampling distribution on the estimate's scale (the limits are
+symmetric); a margin of error given at the stated level.
+}
+
 \examples{
 limfrom(c(24.1, 31.5), cv = c(8, 12))
 limfrom(1520, moe = 210)                 # a 90\% margin of error

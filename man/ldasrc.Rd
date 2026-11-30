@@ -132,6 +132,14 @@ The disparities are the gaps \code{dp}, \code{dtpr}, \code{dfpr} and ratio \code
 \code{\link[=fairdf]{fairdf()}} (against a fixed base group).
 }
 
+\section{Algorithm}{
+
+The loss and disparity of every model in closed form (\eqn{O(n J)}{O(n
+J)}), the set and the choices by the rules above; with \code{nboot}, each
+replicate one draw of \eqn{n} case indices (from \code{seed}) applied to
+both chosen models.
+}
+
 \examples{
 y <- c(1, 1, 0, 0, 1, 0, 1, 0)
 g <- rep(c("a", "b"), each = 4)

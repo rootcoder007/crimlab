@@ -91,6 +91,27 @@ come from the package's generator seeded by \code{seed}; a child count is
 capped at 100000 and a run exceeding \code{nmax} events, or with
 \eqn{\bar\nu\,\mathrm{hor} > 10^{12}}{nubar hor > 1e12}, is an error.
 }
+\section{Setting and notation}{
+
+\eqn{\nu(t)}{nu(t)}, \eqn{\eta}{eta}, \eqn{g} and \eqn{G} its
+distribution function as in \code{\link[=hwkfit]{hwkfit()}}; \eqn{\bar\nu}{nubar} the bound
+of the baseline; with \code{win}, \eqn{s \in D \subset \mathbb{R}^2}{s in D}
+the locations in the rectangle and \eqn{\sigma}{sigma} the spread.
+}
+
+\section{Algorithm}{
+
+The cluster construction above, generation by generation until a
+generation has no child in the window; one generator (the package's,
+seeded by \code{seed}) for every uniform, Poisson and normal draw.
+}
+
+\section{Assumptions}{
+
+The output is exact for the stated process restricted to the window
+and started empty (no events before 0).
+}
+
 \examples{
 hwksim(c(a0 = log(0.2), eta = 0.6, beta = 1), 50, seed = 2)
 hwksim(c(a0 = log(0.01), eta = 0.5, beta = 1), 50,

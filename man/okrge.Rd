@@ -51,6 +51,28 @@ with \eqn{m} the Lagrange multiplier, and the kriging variance is
 gamma(s_i - s0) + m}. The variance assumes the variogram known: it
 leaves out the error of estimating it.
 }
+\section{Setting and notation}{
+
+Values \eqn{Z(s_i)} at points \eqn{s_i}, a prediction location
+\eqn{s_0}, \eqn{\gamma}{gamma} the variogram, \eqn{\lambda_i}{l_i} the
+weights, \eqn{m} the Lagrange multiplier, \eqn{\sigma^2(s_0)}{sigma2(s0)}
+the kriging variance.
+}
+
+\section{Algorithm}{
+
+One \eqn{(n + 1)}{(n + 1)} by \eqn{(n + 1)}{(n + 1)} kriging system
+factorised once and solved for every location (\eqn{O(n^3 + n^2
+n_0)}{O(n^3 + n^2 n0)}); the default variogram by weighted least
+squares on the 15-bin semivariogram.
+}
+
+\section{Assumptions}{
+
+Intrinsic stationarity with an unknown constant mean, and a known
+variogram (its estimation error is not in the variance).
+}
+
 \examples{
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))

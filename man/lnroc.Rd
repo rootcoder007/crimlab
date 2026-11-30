@@ -165,6 +165,30 @@ Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
 diagnosticity ratios, ROC curves and partial areas for lineups.
 }
 
+\section{Setting and notation}{
+
+Witnesses \eqn{i} with \eqn{tp_i}, pick and confidence; per procedure,
+\eqn{N_{TP}}{N_TP}, \eqn{N_{TA}}{N_TA}, cuts \eqn{c} (the distinct
+confidences, highest first), \eqn{S_{TP}(c)}{S_TP(c)},
+\eqn{S_{TA}(c)}{S_TA(c)}, the ROC points \eqn{(f_r, h_r)}, \eqn{F} the
+false alarm limit, \eqn{p} the prior of \code{prev}.
+}
+
+\section{Algorithm}{
+
+Cumulative counts over the sorted confidences (closed forms); the
+partial area by the trapezoid rule, the last segment interpolated as
+said; with \code{nboot}, resamples of the target-present and target-absent
+witnesses within each procedure from \code{seed}, the standard error the
+standard deviation of the replicate areas.
+}
+
+\section{Assumptions}{
+
+Independent witnesses; the bootstrap is a large-sample approximation;
+\code{cac} and the predictive values assume the stated base rates.
+}
+
 \examples{
 set.seed(3)
 n <- 400

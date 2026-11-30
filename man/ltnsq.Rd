@@ -109,6 +109,17 @@ order without one here; \code{y} not finite numbers whose count is a square
 from 9 (16 with \code{greek}); \code{row}, \code{col}, \code{trt} or \code{greek} not labels, one
 per value, or not \eqn{k} distinct ones; data that are not a Latin (or
 Graeco-Latin) square; \code{level} not strictly between 0 and 1.
+
+\strong{Notation.} Order \eqn{k}; rows \eqn{r}, columns \eqn{c},
+treatments \eqn{t} (and Greek symbols); \eqn{\nu}{nu} the error
+degrees of freedom.
+
+\strong{Algorithm.} Building: the cyclic or orthogonal squares
+permuted as above. Analysis: closed-form sums of squares; the
+studentised range by the quadrature stated above.
+
+\strong{Assumptions.} Additive effects of rows, columns and treatments
+(no interactions), independent normal errors of one variance.
 }
 \examples{
 s <- ltnsq(5, seed = 1)

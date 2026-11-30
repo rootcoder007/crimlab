@@ -54,6 +54,25 @@ direct standardisation, \eqn{\sum_a w_a r_a}{sum_a w_a r_a} for
 age-specific rates \eqn{r_a}. The counts are rounded to multiples of 5
 in the profile, and so are the weights' inputs.
 }
+\section{Setting and notation}{
+
+Age groups \eqn{a} of the population in private households of one group
+and geography, \eqn{P_a} their counts, \eqn{w_a} the weights,
+\eqn{r_a} age-specific rates to be standardised.
+}
+
+\section{Algorithm}{
+
+The counts of the age groups asked for, divided by their sum.
+}
+
+\section{Assumptions}{
+
+The rounded counts stand for the true ones (rounding to 5 moves a weight
+by at most \eqn{2.5 / \sum_a P_a}{2.5 / sum P_a} per group in practice);
+the age groups do not overlap.
+}
+
 \examples{
 # made-up population counts by age group for two groups, in the layout of a
 # profile table

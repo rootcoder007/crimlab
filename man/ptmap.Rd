@@ -47,6 +47,24 @@ coordinates of the points (x horizontal, y vertical, one unit the same
 length on both); no axes are drawn. \code{plot()} of a \code{\link[=dbscn]{dbscn()}}
 result draws it through \code{ptmap()}, given the points it was found in.
 }
+\section{Setting and notation}{
+
+Points \eqn{s_i = (x_i, y_i)}{s_i = (x_i, y_i)}, clusters \eqn{g}
+(noise apart), \eqn{n_g} the points of cluster \eqn{g}, its centre
+\eqn{\bar s_g = n_g^{-1} \sum_{i \in g} s_i}{sbar_g = mean of the s_i
+of g}.
+}
+
+\section{Algorithm}{
+
+The bounding box and the centres in closed form; then the drawing.
+}
+
+\section{Assumptions}{
+
+None: the map shows the points and the clusters given.
+}
+
 \examples{
 set.seed(1)
 p <- rbind(cbind(rnorm(30, 0, 0.2), rnorm(30, 0, 0.2)),

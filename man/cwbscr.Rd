@@ -64,6 +64,25 @@ The CWB is Indigenous Services Canada's index, with bounds in the Canadian
 dollars of its series: for another country, set \code{bounds} in its currency
 and read the result as a CWB-style score, not comparable with Canada's.
 }
+\section{Setting and notation}{
+
+For one community: \eqn{y} the income per capita, \eqn{(a, b)} the
+bounds, and the four percentages of each component as named by the
+arguments; the components and the index are on 0 to 100.
+}
+
+\section{Algorithm}{
+
+A closed form per community (row).
+}
+
+\section{Assumptions}{
+
+The inputs are the census figures the index is defined on; the equal
+weights of the four components are the index's definition, not an
+estimate.
+}
+
 \examples{
 # made-up profile figures for two communities, to show the computation
 cwbscr(incpercap = c(18000, 31000), highsch20p = c(58, 81),

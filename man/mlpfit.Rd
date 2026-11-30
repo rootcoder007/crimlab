@@ -84,7 +84,7 @@ case weights, by the BFGS method of R's \code{optim()}. Berk (2019, sec.
 forecasts; they are here for comparison. \code{predict()} forecasts new
 rows.
 }
-\section{Model}{
+\section{Notation and model}{
 
 Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
 R^p}{x_i in R^p}, an

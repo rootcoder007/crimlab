@@ -52,6 +52,28 @@ posterior \eqn{w_{ik}}, \eqn{B_k} by least squares with weights
 \eqn{S_k} to the \eqn{w_{ik}}-weighted mean of the residual cross
 products; the stopping rule is that of \code{\link[=zgem]{zgem()}}.
 
+\strong{Notation.} Units \eqn{i}, periods \eqn{t}, indicators \eqn{1,
+\dots, r}{1, ..., r}, groups \eqn{k}; \eqn{y_{it} \in \mathbb{R}^r}{y_it
+in R^r}; \eqn{T_i} the complete periods of unit \eqn{i};
+\eqn{w_{ik}} the posterior memberships.
+
+\strong{Algorithm.} One EM iteration is the E-step (log-sum-exp over
+groups, each density by a Cholesky factor of \eqn{S_k}) and the
+closed-form M-step
+\deqn{\hat B_k = \Big(\sum_i w_{ik} \sum_{t \in T_i} x_t x_t^\top
+\Big)^{-1} \sum_i w_{ik} \sum_{t \in T_i} x_t y_{it}^\top, \quad \hat
+S_k = \frac{\sum_i w_{ik} \sum_{t \in T_i} e_{it} e_{it}^\top}{\sum_i
+w_{ik} |T_i|},}{B_k = (sum_i w_ik sum_(t in T_i) x_t x_t')^-1 sum_i
+w_ik sum_(t in T_i) x_t y_it', S_k = sum_i w_ik sum_(t in T_i) e_it
+e_it' / sum_i w_ik |T_i|,}
+\eqn{e_{it} = y_{it} - \hat B_k^\top x_t}{e_it = y_it - B_k' x_t} (the
+new coefficients). The loop stops as in \code{\link[=zgem]{zgem()}}; \code{iter} counts the
+iterations.
+
+\strong{Assumptions.} Indicators of a period multivariate normal given
+the group, periods independent given the group, periods with a missing
+indicator missing at random. No standard errors are computed.
+
 Errors: a covariance that is not positive definite, a weighted design
 that is singular, a residual variance that is zero to rounding.
 }
