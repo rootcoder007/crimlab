@@ -20,7 +20,11 @@ test_that("coofg(), ntdeg(), ntbtw() and ntcls() follow their help", {
 test_that("ntevc(), ntcore(), ntcmp(), ntmod() follow their help", {
   u <- unique(c(fr, to))
   A <- matrix(0, length(u), length(u), dimnames = list(u, u))
-  for (k in seq_along(fr)) A[fr[k], to[k]] <- A[to[k], fr[k]] <- 1
+  # repeated edges merge by adding their weights (a-b appears twice)
+  for (k in seq_along(fr)) {
+    A[fr[k], to[k]] <- A[fr[k], to[k]] + 1
+    A[to[k], fr[k]] <- A[fr[k], to[k]]
+  }
   ev <- eigen(A, symmetric = TRUE)
   x <- abs(ev$vectors[, 1]); x <- x / max(x)
   r <- ntevc(fr, to)

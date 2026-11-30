@@ -26,7 +26,8 @@ test_that("arwt() shares, Gini and top share are those of its help", {
   v <- sort(y)
   cs <- cumsum(v)
   n <- 3
-  expect_equal(unname(r$conc["gini"]), (n + 1 - 2 * sum(cs) / cs[n]) / n,
+  gi <- unname((n + 1 - 2 * sum(cs) / cs[n]) / n)
+  expect_equal(unname(r$conc["gini"]), gi,
                tolerance = 1e-14)
   expect_equal(unname(r$conc["top1"]), 160 / 320)
   expect_false(r$exact)

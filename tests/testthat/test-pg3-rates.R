@@ -24,7 +24,7 @@ test_that("dastd() rate, variance and gamma interval follow Fay-Feuer", {
                   x = c(30, 22, 5, 41, 30, 12),
                   n = c(5000, 9000, 6000, 3000, 8000, 7000))
   sd <- c(u = 2, v = 5, w = 3)
-  r <- dastd(d$x, d$n, d$s, sd, d$g)
+  r <- dastd(d$x, d$n, d$s, grp = d$g, std = sd)
   w <- sd / sum(sd)
   a <- d$g == "A"
   y <- sum(w / d$n[a] * d$x[a])
@@ -44,8 +44,8 @@ test_that("sirex() expected counts and Marshall shrinkage follow its help", {
                   n = c(4000, 2000, 8000, 3000, 1500, 900))
   r <- sirex(d$x, d$n, d$age, d$area)
   rho <- tapply(d$x, d$age, sum) / tapply(d$n, d$age, sum)
-  E <- tapply(d$n * rho[d$age], d$area, sum)
-  O <- tapply(d$x, d$area, sum)
+  E <- c(tapply(d$n * rho[d$age], d$area, sum))
+  O <- c(tapply(d$x, d$area, sum))
   o <- match(r$sir$group, names(E))
   E <- E[o]
   O <- O[o]

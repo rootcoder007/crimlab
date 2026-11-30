@@ -10,7 +10,7 @@ test_that("hvdist(), eqproj(), cgstat(), cgmedn() follow their help", {
     h <- sin(dp / 2)^2 + cos(a[2] * rd) * cos(b[2] * rd) * sin(dl / 2)^2
     2 * 6371008.8 * asin(sqrt(h))
   }
-  expect_equal(hvdist(f, t), c(hv(f[1, ], t[1, ]), hv(f[2, ], t[2, ])),
+  expect_equal(hvdist(f, t), unname(c(hv(f[1, ], t[1, ]), hv(f[2, ], t[2, ]))),
                tolerance = 1e-10)
   p <- eqproj(-79.3, 43.7, lon0 = -79.4, lat0 = 43.6)
   l0 <- 43.6 * rd; l <- 43.7 * rd; dl <- 0.1 * rd

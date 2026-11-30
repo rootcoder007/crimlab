@@ -37,7 +37,7 @@ test_that("lerprc(), bym2sc(), spbias() follow their help", {
   d <- rbind(c(0, 1, 5), c(1, 0, -1), c(5, -1, 0))
   bb <- c(1, 0.5, 0.25)
   s <- spbias(d, bb)
-  ex <- ifelse(d == -1, -10, bb[pmin(d, 2) + 1])
+  ex <- ifelse(d == -1, -10, bb[pmax(pmin(d, 2), 0) + 1])
   expect_equal(s$bias, ex, ignore_attr = TRUE)
 })
 
@@ -53,8 +53,11 @@ test_that("ecolrg() Poisson is glm() with the offset; evfilt() Moran I", {
   v <- c(1, 2, 2.5, 4, 3.5, 3, 1.5, 1)
   r <- evfilt(v, w, method = "aic")
   M <- diag(8) - matrix(1 / 8, 8, 8)
-  lam <- eigen(M %*% w %*% M, symmetric = TRUE)$values[1:7]
-  expect_equal(sort(r$mi, decreasing = TRUE), 8 / sum(w) * lam,
+  e <- eigen(M %*% w %*% M, symmetric = TRUE)
+  k <- abs(colSums(e$vectors)) < 1e-8
+  lam <- e$values[k]
+  expect_equal(sort(r$mi, decreasing = TRUE),
+               8 / sum(w) * sort(lam, decreasing = TRUE),
                tolerance = 1e-8)
 })
 
