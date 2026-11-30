@@ -33,5 +33,5 @@ Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: Statistical Toolkit for Criminology and Sociolegal Research (command)
  Statistical methods for courts, corrections, policing, forensic science
  and crime places: the compiled kernels of the R and Python packages
- crimlab. This package has the crimlab command, which runs every function
+ crimlab. This package has the crimlab command, which runs the functions
  of the package on JSON or CSV input.
