@@ -206,3 +206,17 @@ test_that("mtord: the synthetic sample", {
   writeLines(c("LHRS,Offset", "1,2"), g)
   expect_error(mtord(g), "the file has no column Year")
 })
+
+test_that("mtord: text, lines and bytes read as the file does", {
+  f <- system.file("extdata", "mtosamp.csv", package = "crimlab")
+  skip_if(!nzchar(f))
+  m <- mtord(f)
+  expect_identical(mtord(text = readLines(f)), m)
+  expect_identical(mtord(text = paste(readLines(f), collapse = "\n")), m)
+  expect_identical(mtord(text = readBin(f, "raw", file.size(f))), m)
+  expect_identical(mtord(text = readLines(f), keep9999 = TRUE),
+                   mtord(f, keep9999 = TRUE))
+  expect_error(mtord(), "exactly one of `file` and `text`")
+  expect_error(mtord(f, text = "a"), "exactly one of `file` and `text`")
+  expect_error(mtord(text = 1), "`text` must be")
+})

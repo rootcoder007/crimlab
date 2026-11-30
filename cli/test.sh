@@ -85,6 +85,11 @@ while IFS="$tab" read -r f j w; do
   esac
   ck "$f $j" "$(printf '%s' "$j" | "$cf" "$f" -j -f -)" "$w" "$f"
 done < "$here/testf.tsv"
+# mtord: the file's text in place of its path (the WebAssembly build has no
+# file system) gives what the path gives
+t=$(awk 'BEGIN { printf "\"" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\r/, "\\r");
+  printf "%s%s", (NR > 1 ? "\\n" : ""), $0 } END { printf "\\n\"" }' vp/mtosamp.csv)
+eq "mtord text" "$(printf '{"text":%s}' "$t" | "$cf" mtord -j -f -)" "$("$cf" mtord -j --file vp/mtosamp.csv)"
 cd "$od" || exit 2
 # the shortest digits that read back the same, on every system
 eq "format" "$("$c" lrpost -j --lr 2 --prior 0.5)" '0.6666666666666666'

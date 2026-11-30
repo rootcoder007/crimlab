@@ -2638,7 +2638,7 @@ const Ent ents[] = {
     {"ptintv", "miles units? speed fu? pi? wc? slen?", op::ptintv},
     {"erlpri", "lam mu c", op::erlpri},
     {"enfal", "w total min?", op::enfal},
-    {"mtord", "file keep9999?", op::mtord},
+    {"mtord", "file? keep9999? text?", op::mtord},
     {"erlcmp", "lam mu tgt? rules? plen? nstep?", op::erlcmp},
     {"snapln", "x y? seg? maxd? lonlat?", pl::snapln},
     {"cnftab", "y pred grp? loss? base? level? nboot? seed?", rk::cnftab},

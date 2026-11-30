@@ -46,6 +46,11 @@ an object of columns, a named vector an object of numbers, a missing value
 refused call throws an `Error` whose message names the function and what
 is wrong.
 
+The module reads no files, so a function that reads one takes its
+contents instead: `crimlab.mtord({ text })` with `text` the file's text
+(a string) or its bytes (a `Uint8Array`, as `fetch()` or a file input
+gives them), in place of `file`.
+
 Node 18 or later, or any browser with WebAssembly (the module is fetched
 next to `lib/`). Licence: Apache-2.0 WITH LLVM-exception.
 

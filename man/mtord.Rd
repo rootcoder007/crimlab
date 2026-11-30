@@ -4,12 +4,15 @@
 \alias{mtord}
 \title{Read the Ontario Ministry of Transportation's provincial traffic volumes}
 \usage{
-mtord(file, keep9999 = FALSE)
+mtord(file, keep9999 = FALSE, text = NULL)
 }
 \arguments{
 \item{file}{The path of the CSV file.}
 
 \item{keep9999}{\code{TRUE} to keep the rows of year 9999.}
+
+\item{text}{In place of \code{file}: the file's contents, as one string,
+its lines (a character vector) or its bytes (a raw vector).}
 }
 \value{
 A list of class \code{mtord}: \code{tab}, a data frame with a row per
@@ -83,7 +86,14 @@ the portal's file.) \code{mtosamp.csv} in the package's \code{extdata} folder is
 a synthetic file of 12 rows in the same layout, for the examples; its
 numbers are invented.
 
-Errors: \code{file} not one readable path; a needed column missing (named);
+\code{text} reads the same file from its contents instead of a path, for
+a build with no file system (the WebAssembly build of the JavaScript
+binding): its text, its lines (joined by newlines) or its bytes (a raw
+vector; in JavaScript a \code{Uint8Array}). \code{mtord(text = readLines(f))}
+returns what \code{mtord(f)} does.
+
+Errors: neither or both of \code{file} and \code{text}; \code{file} not one readable
+path; \code{text} not text or bytes; a needed column missing (named);
 a value that is not a number, \code{N/A} or empty in a numeric column (its
 column and line).
 }

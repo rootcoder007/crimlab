@@ -83,6 +83,15 @@ test('methods, errors and the list', () => {
   assert.throws(() => jrun('nope'), /no function nope/);
 });
 
+test('mtord: the text or bytes of a file in place of its path', () => {
+  const f = new URL('../../../inst/extdata/mtosamp.csv', import.meta.url);
+  const b = readFileSync(f);
+  const m = crimlab.mtord({ text: b.toString('utf8') });
+  assert.equal(m.nread, 12);
+  assert.deepEqual(crimlab.mtord({ text: new Uint8Array(b) }), m);
+  assert.throws(() => crimlab.mtord({}), /exactly one of `file` and `text`/);
+});
+
 test('npx crimlab', () => {
   const o = execFileSync(process.execPath, [bin, 'losbnd', '-j'], { input: '{"done": [30, 45], "open": [100]}' });
   assert.equal(String(o), '{"mean":37.5,"age":100,"lower":58.333333333333336,"bias":20.833333333333332}\n');
