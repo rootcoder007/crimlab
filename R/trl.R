@@ -68,8 +68,21 @@
 #' `stat = "rank"` they are found by 60 bisections between
 #' \eqn{\pm 2 (\max y - \min y)}{+/- 2 (max y - min y)}. The interval at `level`
 #' is two-sided for
-#' `alt = "two.sided"` (each end at \eqn{(1 - level) / 2}) and one-sided
-#' otherwise. When too few assignments exist to reject anything, an end is
+#' `alt = "two.sided"` or `"abs"` (each end at \eqn{(1 - level) / 2})
+#' and one-sided otherwise.
+#'
+#' `alt = "abs"` counts the assignments whose statistic is at least as
+#' large in absolute value as the observed one,
+#' \deqn{p = \frac{c + \#\{\pi : |T_\pi| \ge |T_0|\}}{N + c},}{p = (c +
+#' #{pi : |T_pi| >= |T_0|}) / (N + c),}
+#' \eqn{N} the assignments used and \eqn{c} 1 for random draws, 0 for
+#' complete enumeration; `"two.sided"` is twice the smaller one-sided
+#' p-value. The two agree when the distribution of the statistic is
+#' symmetric about 0; `"abs"` is the count of Kaye (2021, sec. 2.8.2),
+#' whose glass data give 0.4462 by complete enumeration (the book's 0.44
+#' is from 9,999 random permutations); `"two.sided"` gives 0.4888. It is
+#' not offered for `stat = "ratio"`. When too few assignments exist to
+#' reject anything, an end is
 #' infinite: the honest answer.
 #'
 #' Errors: `y` not finite numbers; `tr` not 0 or 1, one per value of `y`;
@@ -135,6 +148,9 @@
 #' @param stat `"diff"` (the difference in means), `"rank"` (in aligned
 #'   ranks) or `"ratio"` (matched pairs with a 0/1 outcome: the exact
 #'   McNemar test; see below).
+#' @param alt The alternative: `"two.sided"` (twice the smaller one-sided
+#'   p-value), `"greater"` (the treated higher), `"less"`, or `"abs"` (the
+#'   share of assignments with \eqn{|T| \ge |T_0|}{|T| >= |T_0|}).
 #' @inheritParams pwrsim
 #' @param level The level of the interval for a constant effect: one
 #'   number strictly between 0 and 1.
@@ -213,7 +229,7 @@ rndtst <- function(
   tr,
   block = NULL,
   stat = c("diff", "rank", "ratio"),
-  alt = c("two.sided", "greater", "less"),
+  alt = c("two.sided", "greater", "less", "abs"),
   level = 0.95,
   nperm = 2000,
   seed = NULL
@@ -230,7 +246,12 @@ rndtst <- function(
   if (n * nperm > 1e7) {
     .ckstop(f, "`nperm` times the number of units must be at most 10000000")
   }
+  if (stat == "ratio" && alt == "abs") {
+    .ckstop(f, "`alt = \"abs\"` is for `stat = \"diff\"` or `\"rank\"`")
+  }
   if (stat == "ratio") return(.trlrat(y, tr, b, block, alt, level, f))
+  # note: "abs" changes the p-value only; its interval is the two-sided one
+  ia <- if (alt == "abs") "two.sided" else alt
   exact <- prod(choose(b$m, b$n1)) <= nperm
   if (exact) {
     seed <- NA_real_
@@ -246,10 +267,10 @@ rndtst <- function(
   cc <- if (exact) 0 else 1
   p <- .trlp(a, t0, max(abs(v)), cc, alt)
   ci <- if (stat == "diff") {
-    .trlcid(a, .trlT(z, tr, w), colSums(z != (tr == 1)) == 0, t0, alt,
+    .trlcid(a, .trlT(z, tr, w), colSums(z != (tr == 1)) == 0, t0, ia,
             level, cc)
   } else {
-    .trlcir(y, tr, b$c, z, w, alt, level, cc)
+    .trlcir(y, tr, b$c, z, w, ia, level, cc)
   }
   des <- if (length(b$m) == 1L) "complete" else if (all(b$m == 2L)) {
     "paired"
@@ -990,6 +1011,9 @@ rctanc <- function(
   p <- c((cc + sum(a >= t0 - tol)) / m, (cc + sum(a <= t0 + tol)) / m)
   if (is.null(alt)) {
     return(p)
+  }
+  if (alt == "abs") {
+    return((cc + sum(abs(a) >= abs(t0) - tol)) / m)
   }
   switch(alt, greater = p[[1L]], less = p[[2L]], min(1, 2 * min(p)))
 }
