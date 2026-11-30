@@ -79,6 +79,24 @@
 #'   behind them are under-reported (p. 3, note 1), so recorded counts
 #'   understate them. None of the three sources specifies a model of
 #'   recorded against true offences, and the family has none.
+#' @section Setting and notation:
+#' Units \eqn{i}{i}, periods \eqn{t}{t}, count \eqn{y_{it}}{y_it},
+#' quantities \eqn{q_{1}, \dots, q_m}{q_1, ..., q_m} (the columns of `q`),
+#' factors \eqn{f_j}{f_j} of the chain above; \eqn{O}{O} and \eqn{T}{T} the
+#' two periods (or the reference and the unit); \eqn{L}{L} the
+#' logarithmic mean.
+#'
+#' @section Algorithm:
+#' The factors per row, then for each comparison the contributions
+#' \eqn{L(y_T, y_O) \ln(f_{jT} / f_{jO})}{L(y_T, y_O) ln(f_jT / f_jO)}, zeros
+#' handled by `zero`; the sum checked to equal \eqn{y_T - y_O}{y_T - y_O}.
+#' Closed forms.
+#'
+#' @section Assumptions:
+#' None statistical: an exact accounting identity. The split depends on
+#' the order and choice of the quantities in the chain; another chain
+#' gives other contributions for the same change.
+#'
 #' @param y The count of each row (a unit in a period): numbers from 0.
 #' @param q The quantities of the chain, in order: a numeric matrix or
 #'   data frame with one row per row of `y` and one column per quantity,
@@ -244,6 +262,25 @@ plot.lmdix <- function(x, ..., main = NULL, col = NULL, pal = NULL,
 #'
 #' @inheritParams lmdix
 #' @inheritParams ppmlfe
+#' @section Setting and notation:
+#' Units \eqn{i}{i}, periods \eqn{t}{t}, regressors \eqn{x_{itj}}{x_itj}
+#' (with the product of `int`), clusters \eqn{g = 1, \dots, G}{g = 1, ...,
+#' G}, \eqn{n}{n} rows, \eqn{K}{K} as in [didfe()]; \eqn{R^2_j}{R2_j} of
+#' column \eqn{j}{j} on the others (with a constant).
+#'
+#' @section Algorithm:
+#' The within fit and CR1 of [didfe()], then the standardised
+#' coefficients, the variance inflation factors by least squares of each
+#' column on the others, the simple slopes and their variances, and the
+#' Jarque-Bera statistic of the residuals,
+#' \eqn{JB = n (S^2 / 6 + (K_u - 3)^2 / 24)}{JB = n (S^2 / 6 + (Ku - 3)^2 /
+#' 24)} with the moment skewness and kurtosis, against \eqn{\chi^2_2}{chi2_2}.
+#'
+#' @section Assumptions:
+#' Strict exogeneity of the regressors given the effects, a linear
+#' model with common slopes, independent clusters (many of them). The
+#' standardised coefficients and VIFs describe the sample.
+#'
 #' @param y The outcome of each row: finite numbers.
 #' @param x The drivers: a numeric matrix or data frame, one row per row
 #'   of `y` (or one vector); column names name the terms. For `plot()`, a
@@ -366,6 +403,23 @@ plot.fepnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' than across all pairs, use [gmoran()] on each period's residuals, as
 #' Andreatta et al. also do.
 #'
+#' @section Setting and notation:
+#' Units \eqn{a, b}{a, b}, \eqn{T_{ab}}{T_ab} the periods both have,
+#' \eqn{\hat\rho_{ab}}{rho_ab} the correlation over them (about the means
+#' over those periods), \eqn{m}{m} the pairs used; \eqn{H_0}{H0}: no
+#' cross-sectional dependence.
+#'
+#' @section Algorithm:
+#' All pairs: the shared periods, the correlation, the sum above;
+#' \eqn{p = 2 \Phi(-|CD|)}{p = 2 Phi(-|CD|)} and `absrho` the mean of
+#' \eqn{|\hat\rho_{ab}|}{|rho_ab|}. \eqn{O(N^2 T)}{O(N^2 T)}.
+#'
+#' @section Assumptions:
+#' The normal reference is asymptotic in \eqn{N}{N} and \eqn{T}{T} and
+#' assumes the values have mean zero within units (residuals of a model
+#' with unit effects); it has low power against dependence whose
+#' correlations average to zero.
+#'
 #' @param x The values of each row: finite numbers (residuals of a panel
 #'   model, typically).
 #' @inheritParams lmdix
@@ -452,6 +506,25 @@ pcdtst <- function(x, unit, time) {
 #' a variance inflation above 10 (a tolerance below 0.1). Its checks of
 #' normality are plots of the standardised residuals, `cases$zres`, as
 #' [stats::qqnorm()] draws them.
+#'
+#' @section Setting and notation:
+#' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} in their given order,
+#' design \eqn{X}{X} with \eqn{k}{k} columns (the constant first with
+#' `int`), residuals \eqn{e_i}{e_i}, leverages \eqn{h_i}{h_i}, the symbols
+#' above; \eqn{t_{n-k}}{t_(n-k)} the Student quantile at
+#' \eqn{(1 + \mathrm{level}) / 2}{(1 + level) / 2}.
+#'
+#' @section Algorithm:
+#' Least squares by a QR decomposition, then the diagnostics in closed
+#' form and, at each point of `at`, \eqn{\mathrm{se} = s \sqrt{x_0'(X'X)^{-1}
+#' x_0}}{se = s sqrt(x0' (X'X)^-1 x0)} (plus \eqn{s^2}{s^2} under the root
+#' for `"new"`) and the interval \eqn{\hat y_0 \pm t_{n-k}\, \mathrm{se}}{fit
+#' +- t se}.
+#'
+#' @section Assumptions:
+#' The classical linear model: errors with mean 0, constant variance,
+#' uncorrelated (the Durbin-Watson statistic checks first-order serial
+#' correlation in row order) and, for exact t intervals, normal.
 #'
 #' @param y The outcome of each row (a monthly count of offences, say):
 #'   finite numbers, not all equal.
