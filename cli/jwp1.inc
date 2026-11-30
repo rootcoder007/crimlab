@@ -167,7 +167,41 @@ inline bool wopen(Ctx &c, const char *nm, double def, double &v) {
   return true;
 }
 
-inline double wlbeta(double a, double b) { return std::lgamma(a) + std::lgamma(b) - std::lgamma(a + b); }
+// lbeta() as R's nmath computes it (lgammacor for large arguments)
+inline double wcheb(double x, const double *a, int n) {
+  const double tx = 2 * x;
+  double b0 = 0, b1 = 0, b2 = 0;
+  for (int i = 1; i <= n; ++i) {
+    b2 = b1;
+    b1 = b0;
+    b0 = tx * b1 - b2 + a[n - i];
+  }
+  return (b0 - b2) * 0.5;
+}
+inline double wlgcor(double x) {
+  static const double am[5] = {+.1666389480451863247205729650822e+0, -.1384948176067563840732986059135e-4,
+                               +.9810825646924729426157171547487e-8, -.1809129475572494194263306266719e-10,
+                               +.6221098041892605227126015543416e-13};
+  if (x < 94906265.62425156) {
+    const double t = 10 / x;
+    return wcheb(t * t * 2 - 1, am, 5) / x;
+  }
+  return 1 / (x * 12);
+}
+inline double wlbeta(double a, double b) {
+  const double p = std::fmin(a, b), q = std::fmax(a, b);
+  if (p >= 10) {
+    const double corr = wlgcor(p) + wlgcor(q) - wlgcor(p + q);
+    return std::log(q) * -0.5 + 0.918938533204672741780329736406 + corr + (p - 0.5) * std::log(p / (p + q)) +
+           q * std::log1p(-p / (p + q));
+  }
+  if (q >= 10) {
+    const double corr = wlgcor(q) - wlgcor(p + q);
+    return std::lgamma(p) + corr + p - p * std::log(p + q) + (q - 0.5) * std::log1p(-p / (p + q));
+  }
+  if (p < 1e-306) return std::lgamma(p) + (std::lgamma(q) - std::lgamma(p + q));
+  return std::log(std::tgamma(p) * (std::tgamma(q) / std::tgamma(p + q)));
+}
 
 bool cjpost(Ctx &c, Val &out) {
   int fam = 0;
@@ -406,6 +440,258 @@ bool pwr2s(Ctx &c, Val &out) {
   f.num("power", pw);
   f.num("beta", be);
   out = f.o;
+  return true;
+}
+
+
+// ---- snpkin() ----------------------------------------------------------
+
+bool snpkin(Ctx &c, Val &out) {
+  int meth = 0;
+  CK(ckarg(c, "method", {"wg", "king"}, meth));
+  const Val &o = c["g"];
+  int dim[2] = {-1, -1};
+  if (!(o.t == Val::ARR && !o.a.empty() && o.a[0].t == Val::ARR && shape(o, 2, dim, 0)) || dim[0] < 2 ||
+      dim[1] < 1) {
+    return ckstop(c, "`g` must be a numeric matrix of two or more rows");
+  }
+  const std::size_t n = sat<std::size_t>(dim[0]), L = sat<std::size_t>(dim[1]);
+  std::vector<double> g(n * L, 0.0);
+  bool bad = false;
+  fill(o, 2, dim, 0, 0, 1, g, bad, true);
+  if (bad) return ckstop(c, "`g` must be a numeric matrix of two or more rows");
+  for (double x : g) {
+    if (!std::isnan(x) && x != 0 && x != 1 && x != 2) return ckstop(c, "`g` must hold genotype doses 0, 1, 2 or NA");
+  }
+  // g is in R's order: g[i + n * l]
+  auto ok = [&](std::size_t i, std::size_t l) { return !std::isnan(g[i + n * l]); };
+  auto z = [&](std::size_t i, std::size_t l) { return g[i + n * l] - 1; };
+  std::vector<double> k(n * n, 0.0), ns(n * n, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = 0; j < n; ++j) {
+      double t = 0;
+      for (std::size_t l = 0; l < L; ++l) t += ok(i, l) && ok(j, l);
+      ns[i + n * j] = t;
+    }
+  }
+  if (meth == 0) {
+    std::vector<double> mb(L, NA);
+    std::vector<char> use(L, 0);
+    bool any = false;
+    for (std::size_t l = 0; l < L; ++l) {
+      double m = 0, s = 0, s2 = 0;
+      for (std::size_t i = 0; i < n; ++i) {
+        if (!ok(i, l)) continue;
+        m += 1;
+        s += z(i, l);
+        s2 += z(i, l) * z(i, l);
+      }
+      if (m >= 2) mb[l] = (1 + (s * s - s2) / (m * (m - 1))) / 2;
+      use[l] = m >= 2 && mb[l] < 1;
+      any = any || use[l];
+    }
+    if (!any) return ckstop(c, "no SNP varies in the sample");
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        double nu = 0, de = 0;
+        for (std::size_t l = 0; l < L; ++l) {
+          if (!use[l] || !ok(i, l) || !ok(j, l)) continue;
+          nu += (1 + z(i, l) * z(j, l)) / 2 - mb[l];
+          de += 1 - mb[l];
+        }
+        k[i + n * j] = nu / de;
+      }
+    }
+  } else {
+    for (std::size_t i = 0; i < n; ++i) {
+      for (std::size_t j = 0; j < n; ++j) {
+        double hh = 0, op = 0, ni = 0, nj = 0;
+        for (std::size_t l = 0; l < L; ++l) {
+          if (!ok(i, l) || !ok(j, l)) continue;
+          const double x = z(i, l), y = z(j, l);
+          hh += x == 0 && y == 0;
+          op += x * y == -1;
+          ni += x == 0;
+          nj += y == 0;
+        }
+        const double nm = std::min(ni, nj);
+        k[i + n * j] = (hh - 2 * op) / (2 * nm) + 0.5 - (ni + nj) / (4 * nm);
+      }
+    }
+  }
+  Val km = varr();
+  for (std::size_t i = 0; i < n; ++i) {
+    Val r = varr();
+    for (std::size_t j = 0; j < n; ++j) r.a.push_back(vnum(k[i + n * j]));
+    km.a.push_back(r);
+  }
+  Strs i1, i2;
+  std::vector<double> pk, pn;
+  for (std::size_t i = 0; i < n; ++i) {
+    for (std::size_t j = i + 1; j < n; ++j) {
+      i1.push_back(std::to_string(i + 1));
+      i2.push_back(std::to_string(j + 1));
+      pk.push_back(k[i + n * j]);
+      pn.push_back(ns[i + n * j]);
+    }
+  }
+  Frame f;
+  f.str("id1", i1);
+  f.str("id2", i2);
+  f.num("kin", pk);
+  f.num("nsnp", pn);
+  out = vobj();
+  put(out, "kin", km);
+  put(out, "pairs", f.o);
+  put(out, "method", vstr(meth == 0 ? "wg" : "king"));
+  return true;
+}
+
+
+// ---- bbxbay() ----------------------------------------------------------
+
+inline double wplogis(double x) { return 1 / (1 + std::exp(-x)); }
+
+// .bbypost(): posterior median, mean and HPD ends of mu on the grid.
+inline void wbbpost(const std::vector<double> &y, const std::vector<double> &n, int m, double level, double *o) {
+  std::vector<std::string> key;
+  std::vector<double> uy, un, mu;
+  for (std::size_t j = 0; j < y.size(); ++j) {
+    const std::string k = std::to_string(y[j]) + " " + std::to_string(n[j]);
+    std::size_t u = 0;
+    while (u < key.size() && key[u] != k) ++u;
+    if (u == key.size()) {
+      key.push_back(k);
+      uy.push_back(y[j]);
+      un.push_back(n[j]);
+      mu.push_back(0);
+    }
+    mu[u] += 1;
+  }
+  const double lr0 = std::log(1e-7 / (1 - 1e-7)), lr1 = std::log((1 - 1e-7) / 1e-7), h = (lr1 - lr0) / m;
+  const double kr0 = std::log(1e-3), kr1 = std::log(1e6);
+  std::vector<double> t(m), mv(m), lwm(m), ka(m), lwk(m);
+  for (int i = 0; i < m; ++i) {
+    t[i] = lr0 + h * (i + 0.5);
+    mv[i] = wplogis(t[i]);
+    lwm[i] = std::log(mv[i]) + std::log1p(-mv[i]);
+    const double lk = kr0 + (kr1 - kr0) / m * (i + 0.5);
+    ka[i] = std::exp(lk);
+    lwk[i] = lk - 2 * std::log1p(ka[i]);
+  }
+  std::vector<double> lp(static_cast<std::size_t>(m) * m);
+  double mx = -Inf;
+  for (int l = 0; l < m; ++l) {
+    for (int i = 0; i < m; ++i) {
+      const double a = mv[i] * ka[l], b = (1 - mv[i]) * ka[l], lb = wlbeta(a, b);
+      double z = 0;
+      for (std::size_t u = 0; u < uy.size(); ++u) z += (wlbeta(a + uy[u], b + un[u] - uy[u]) - lb) * mu[u];
+      const double v = z + lwm[i] + lwk[l];
+      lp[static_cast<std::size_t>(l) * m + i] = v;
+      mx = std::max(mx, v);
+    }
+  }
+  std::vector<double> pm(m, 0.0);
+  for (int i = 0; i < m; ++i) {
+    for (int l = 0; l < m; ++l) pm[i] += std::exp(lp[static_cast<std::size_t>(l) * m + i] - mx);
+  }
+  double tot = 0;
+  for (double v : pm) tot += v;
+  for (double &v : pm) v /= tot;
+  double cu = 0, me = 0;
+  int im = m - 1;
+  for (int i = 0; i < m; ++i) {
+    cu += pm[i];
+    if (cu >= 0.5) {
+      im = i;
+      break;
+    }
+  }
+  const double fr = (0.5 - (cu - pm[im])) / pm[im];
+  for (int i = 0; i < m; ++i) me += pm[i] * mv[i];
+  std::vector<int> od(m);
+  for (int i = 0; i < m; ++i) od[i] = i;
+  std::stable_sort(od.begin(), od.end(), [&](int i, int j) { return pm[i] > pm[j]; });
+  double cs = 0;
+  int lo = m, hi = -1;
+  for (int k = 0; k < m; ++k) {
+    cs += pm[od[k]];
+    lo = std::min(lo, od[k]);
+    hi = std::max(hi, od[k]);
+    if (cs >= level) break;
+  }
+  o[0] = wplogis(t[im] - h / 2 + fr * h);
+  o[1] = me;
+  o[2] = wplogis(t[lo] - h / 2);
+  o[3] = wplogis(t[hi] + h / 2);
+}
+
+bool bbxbay(Ctx &c, Val &out) {
+  bool narm = false;
+  CK(fra::flag(c, "narm", narm));
+  if (!c.has("examiner")) return ckstop(c, "`examiner` must give the examiner of each response");
+  fra::Bb b;
+  CK(fra::bbin(c, narm, b));
+  double level = 0;
+  CK(wopen(c, "level", 0.95, level));
+  Nv ng;
+  CK(cknumd(c, "ngrid", 100, ng, 20, 2000, false, true));
+  const int m = static_cast<int>(ng[0]);
+  Strs cs(b.cl);
+  std::sort(cs.begin(), cs.end());
+  cs.erase(std::unique(cs.begin(), cs.end()), cs.end());
+  Strs tr, cl;
+  std::vector<double> x, n, ne, raw, est, mean, lo, hi;
+  for (int tv : {1, 0}) {
+    Strs ex;
+    for (std::size_t i = 0; i < b.t.size(); ++i) {
+      if (b.t[i] == tv) ex.push_back(b.ex[i]);
+    }
+    std::sort(ex.begin(), ex.end());
+    ex.erase(std::unique(ex.begin(), ex.end()), ex.end());
+    std::vector<double> nj(ex.size(), 0.0);
+    for (std::size_t i = 0; i < b.t.size(); ++i) {
+      if (b.t[i] != tv) continue;
+      nj[std::lower_bound(ex.begin(), ex.end(), b.ex[i]) - ex.begin()] += 1;
+    }
+    for (const std::string &cc : cs) {
+      std::vector<double> yj(ex.size(), 0.0);
+      for (std::size_t i = 0; i < b.t.size(); ++i) {
+        if (b.t[i] == tv && b.cl[i] == cc) yj[std::lower_bound(ex.begin(), ex.end(), b.ex[i]) - ex.begin()] += 1;
+      }
+      double o[4], sy = 0, sn = 0;
+      wbbpost(yj, nj, m, level, o);
+      for (std::size_t j = 0; j < ex.size(); ++j) {
+        sy += yj[j];
+        sn += nj[j];
+      }
+      tr.push_back(tv ? "mated" : "nonmated");
+      cl.push_back(cc);
+      x.push_back(sy);
+      n.push_back(sn);
+      ne.push_back(static_cast<double>(ex.size()));
+      raw.push_back(sy / sn);
+      est.push_back(o[0]);
+      mean.push_back(o[1]);
+      lo.push_back(o[2]);
+      hi.push_back(o[3]);
+    }
+  }
+  Frame f;
+  f.str("truth", tr);
+  f.str("call", cl);
+  f.num("x", x);
+  f.num("n", n);
+  f.num("nexam", ne);
+  f.num("raw", raw);
+  f.num("est", est);
+  f.num("mean", mean);
+  f.num("lo", lo);
+  f.num("hi", hi);
+  out = vobj();
+  put(out, "tab", f.o);
+  put(out, "level", vnum(level));
+  put(out, "ngrid", vnum(m));
   return true;
 }
 

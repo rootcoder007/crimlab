@@ -2720,6 +2720,8 @@ const Ent ents[] = {
     {"detcrv", "same diff", wp1::detcrv},
     {"cjpost", "x n fam? a? b? level? thr?", wp1::cjpost},
     {"pwr2s", "delta sd n1? n2? alpha? power? ratio? alt? test?", wp1::pwr2s},
+    {"snpkin", "g method?", wp1::snpkin},
+    {"bbxbay", "truth call examiner? level? ngrid? narm?", wp1::bbxbay},
     {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
     {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
