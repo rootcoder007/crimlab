@@ -172,7 +172,7 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
   narm <- .ckflag(narm, "narm", fn)
   level <- .cknum(level, "level", fn, min = 0, max = 1)
   if (level == 0 || level == 1) .ckstop(fn, "`level` must be between 0 and 1")
-  d <- .srdat(y, x, w, strata, psu, fpc, narm, fn)
+  d <- .sratd(y, x, w, strata, psu, fpc, narm, fn)
   n <- length(d$y)
   if (!is.null(N)) {
     N <- .cknum(N, "N", fn)
@@ -208,8 +208,8 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
     u2 <- d$w * e
     cf <- c(b0 = b0, b1 = b1)
   }
-  v1 <- .srvar(u1, d, lonely, fn)
-  v2 <- .srvar(u2, d, lonely, fn)
+  v1 <- .sratv(u1, d, lonely, fn)
+  v2 <- .sratv(u2, d, lonely, fn)
   df <- v2$df
   est <- c(cf[["b1"]], tot, if (is.null(N)) NA else tot / N)
   se <- sqrt(c(v1$v, v2$v, if (is.null(N)) NA else v2$v / N^2))
@@ -297,7 +297,7 @@ plot.svyrat <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' the data checked: y, x, w, strata and psu codes, fpc
 #' @noRd
-.srdat <- function(y, x, w, strata, psu, fpc, narm, fn) {
+.sratd <- function(y, x, w, strata, psu, fpc, narm, fn) {
   num <- function(v, nm) {
     if (!is.numeric(v) || !is.null(dim(v)) || !length(v)) {
       .ckstop(fn, "`%s` must be numbers", nm)
@@ -349,7 +349,7 @@ plot.svyrat <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 
 #' the design variance of the total of u, and its degrees of freedom
 #' @noRd
-.srvar <- function(u, d, lonely, fn) {
+.sratv <- function(u, d, lonely, fn) {
   k <- .clkey(d$h, d$j)
   ut <- tapply(u, k, sum)
   hh <- tapply(d$h, k, function(v) v[1L])
