@@ -117,7 +117,7 @@
 #'
 #'   Smith, R. L. (1985). Maximum likelihood estimation in a class of
 #'   nonregular cases. *Biometrika*, 72(1), 67-90.
-#'   doi:10.1093/biomet/72.1.67. (The regularity conditions on \eqn{\xi}{xi},
+#'   \doi{10.1093/biomet/72.1.67}. (The regularity conditions on \eqn{\xi}{xi},
 #'   as reported by Coles 2001, section 3.3.1.)
 #' @seealso [ttcpet()], [hilltl()].
 #' @examples

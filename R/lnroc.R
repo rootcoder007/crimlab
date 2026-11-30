@@ -163,7 +163,7 @@
 #'   Mackovichova, S. (2019). Deviation from perfect performance measures
 #'   the diagnostic utility of eyewitness lineups but partial area under
 #'   the ROC curve does not. *Journal of Applied Research in Memory and
-#'   Cognition*, 8(1), 50-59.
+#'   Cognition*, 8(1), 50-59. \doi{10.1016/j.jarmac.2018.09.003}
 #'
 #'   Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing
 #'   new statistical approaches to eyewitness evidence. In Banks, D.,

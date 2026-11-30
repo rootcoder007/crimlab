@@ -119,7 +119,7 @@
 #' Hyndman, R. J., Koehler, A. B., Snyder, R. D. and Grose, S. (2002). A
 #' state space framework for automatic forecasting using exponential
 #' smoothing methods. *International Journal of Forecasting* 18,
-#' 439-454.
+#' 439-454. \doi{10.1016/S0169-2070(01)00110-8}
 #' @seealso [hwfc()], [fcacc()], [fcroll()].
 #' @examples
 #' set.seed(1)
