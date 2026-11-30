@@ -141,6 +141,12 @@ cmpreg <- function(y, x = NULL, z = NULL, expo = NULL, level = 0.95,
   }
   px <- ncol(xm)
   pz <- ncol(zm)
+  # a column constant or a combination of the others is not identified
+  # (the information is then singular only up to rounding)
+  colnames(xm) <- .zinm(x, px, "x")
+  .mdlrk(xm, fn)
+  colnames(zm) <- .zinm(z, pz, "z")
+  .mdlrk(zm, fn)
   o <- .Call(C_clab_r_svk, "rscm", list(
     y = y, x = xm, z = zm, off = off, maxit = min(maxit, 2147483647)
   ))

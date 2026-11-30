@@ -68,7 +68,7 @@ test_that("cmpreg with shape covariates and over-dispersed counts", {
     (ll(e + h) - ll(e - h)) / 2e-5
   }, 0)
   expect_lt(max(abs(gr)), 1e-3)
-  expect_equal(r$coef$part, c("mu", "mu", "nu", "nu"))
+  expect_identical(r$coef$part, c("mu", "mu", "nu", "nu"))
   expect_true(all(cmpreg(y, x)$nu < 1))
 })
 
@@ -89,4 +89,13 @@ test_that("cmpreg refusals and print", {
   expect_error(cmpreg(c(0, 1, 2), maxit = 0), "maxit")
   d <- cmdat()
   expect_output(print(cmpreg(d$y)), "Conway-Maxwell-Poisson")
+})
+
+test_that("cmpreg refuses a column that repeats the intercept", {
+  set.seed(4)
+  y <- rpois(40, 2)
+  expect_error(cmpreg(y, cbind(rep(1, 40))),
+               "column(s) x1 of the design: constant", fixed = TRUE)
+  expect_error(cmpreg(y, rnorm(40), z = cbind(w = rep(2, 40))),
+               "column(s) w of the design: constant", fixed = TRUE)
 })
