@@ -18,7 +18,10 @@
 #' \eqn{a = \cos\varphi_2 \sin\lambda}{a = cos(phi2) sin(lambda)}, \eqn{b =
 #' \sin\Delta\varphi + \sin\varphi_1 \cos\varphi_2 (1 - \cos\lambda)}{b =
 #' sin(dphi) + sin(phi1) cos(phi2) (1 - cos(lambda))}: the angle between
-#' the two unit vectors, from their cross and dot products.
+#' the two unit vectors, from their cross and dot products. Notation:
+#' degrees converted to radians, \eqn{r} = `r`. Algorithm: closed form
+#' per pair, no iteration (unlike Vincenty's ellipsoidal method).
+#' Assumption: a spherical Earth.
 #'
 #' Errors: points outside the ranges below, missing, or not paired; `r`
 #' not a positive number.
@@ -69,7 +72,12 @@ hvdist <- function(from, to, r = 6371008.8) {
 #'   \cos\lambda\}.}{k' = sqrt(2 / (1 + sin(phi0) sin(phi) + cos(phi0)
 #'   cos(phi) cos(lambda))), x = r k' cos(phi) sin(lambda), y = r k'
 #'   (cos(phi0) sin(phi) - sin(phi0) cos(phi) cos(lambda)).}
-#' The point opposite the centre has no image (an error).
+#' The point opposite the centre has no image (an error). Notation:
+#' \eqn{\varphi}{phi} latitude, \eqn{\lambda}{lambda} longitude
+#' difference in radians, \eqn{r} = `r`. Algorithm: closed form per point
+#' (the inverse by Snyder's eqs. 24-16 to 24-18 in the same spirit).
+#' Assumption: a spherical Earth; the default centre is the circular mean
+#' of the longitudes and the plain mean of the latitudes.
 #'
 #' @param x,y The points: `x` and `y` numeric vectors, or `x` a matrix or
 #'   data frame with columns named `lon` and `lat` for `eqproj()` and `x`
@@ -121,6 +129,11 @@ eqinv <- function(x, y = NULL, lon0, lat0, r = 6371008.8) {
 #' and likewise for \eqn{y}; the geometric and harmonic means are
 #' \eqn{\exp(\sum_i w_i \log x_i / W)}{exp(sum w log x / W)} and \eqn{W /
 #' \sum_i (w_i / x_i)}{W / sum(w / x)}.
+#' Notation: points \eqn{(x_i, y_i)}, \eqn{i = 1, \dots, n}{i = 1, ...,
+#' n}. Algorithm: two passes, closed form. Assumptions: planar
+#' coordinates (with `lonlat`, those of [eqproj()]); the geometric and
+#' harmonic means need positive coordinates. As estimates of a centre of
+#' a population of events, the points are taken as independent draws.
 #' That the mean centre minimises the weighted sum of squared distances is
 #' proved in Lean: see `proof("cgstat")`.
 #'
@@ -187,7 +200,9 @@ cgstat <- function(x, y = NULL, w = NULL, k = 1, lonlat = FALSE) {
 #' `lonlat = TRUE` the medians are of the coordinates projected by
 #' [eqproj()] about the points' centre, and the result is projected back
 #' by [eqinv()], so on the sphere it depends on that projection. There
-#' are no weights.
+#' are no weights. Algorithm: two sorts, \eqn{O(n \log n)}{O(n log n)}.
+#' Assumption: planar coordinates on axes that mean something (the
+#' result is not rotation invariant).
 #'
 #' @inheritParams cgstat
 #' @return A named numeric vector `c(x, y)`, in degrees when
@@ -218,7 +233,11 @@ cgmedn <- function(x, y = NULL, lonlat = FALSE) {
 #' the data). The optimality gap \eqn{\max(\|R(c)\| - \eta(c), 0)}{max(|R(c)|
 #' - eta(c), 0)} certifies the answer: it is 0 exactly at a minimiser. The
 #' minimiser is unique unless all the points lie on one line with the weight
-#' split evenly.
+#' split evenly. Notation: points \eqn{p_i} with weights \eqn{w_i}, centre
+#' \eqn{c}. Algorithm: from `start` (the mean centre by default), the
+#' step above until it is at most `tol` times the root mean squared
+#' distance to the mean centre, a data point is an exact minimiser, or
+#' `maxit` steps; `code` says which. Assumption: planar coordinates.
 #'
 #' @inheritParams cgstat
 #' @param start `NULL` to start at the mean centre, or `c(x, y)` (in
@@ -267,6 +286,9 @@ webpt <- function(x, y = NULL, w = NULL, start = NULL, tol = 1e-10,
 #' this ellipse (Gong 2002); the ellipse is returned. For bivariate normal
 #' points the ellipse with `c = sqrt(-2 * log(1 - p))` covers a share `p` of
 #' them: `c = 1` covers 39.3 per cent, `c = 2` 86.5 per cent.
+#' Notation as in [cgstat()]. Algorithm: the closed-form eigen
+#' decomposition of the 2 by 2 matrix \eqn{S}. Assumptions: planar
+#' coordinates; the coverage figures assume bivariate normal points.
 #' The parallel-axis identity behind the ellipse's centre is proved in Lean:
 #' see `proof("sdell")`.
 #'
@@ -314,8 +336,11 @@ sdell <- function(x, y = NULL, w = NULL, k = 1, c = 1, lonlat = FALSE) {
 #' and upper chains, keeping a point only when the turn is strictly to
 #' the left, in \eqn{O(n \log n)}{O(n log n)}. With `lonlat = TRUE` the
 #' hull, area and perimeter are those of the points projected by
-#' [eqproj()] about their centre (an azimuthal equidistant projection,
-#' not equal-area), so the area is approximate for wide extents.
+#' [eqproj()] about their centre (the Lambert azimuthal equal-area
+#' projection, src/spin.cpp), so the area is that of the straight-edged
+#' hull on the projected plane and the perimeter is approximate (lengths
+#' right to 3.1e-5 within 100 km of the centre). Notation as above.
+#' Assumption: planar coordinates or the projection; no estimation.
 #'
 #' @inheritParams cgstat
 #' @return A list: `idx`, the row numbers of the vertices, anticlockwise
@@ -373,7 +398,12 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #' \le \bar r\}) / (1 + B)}{(1 + #{rbar* <= rbar}) / (1 + B)} against
 #' clustering and \eqn{(1 + \#\{\bar r^* \ge \bar r\}) / (1 + B)}{(1 +
 #' #{rbar* >= rbar}) / (1 + B)} against regularity, over the \eqn{B} =
-#' `nsim` simulated patterns.
+#' `nsim` simulated patterns. Notation: \eqn{r_{ik}}{r_ik} the distance
+#' from point \eqn{i} to its \eqn{k}-th nearest other point. Algorithm:
+#' a grid search of neighbours; simulated patterns are uniform in `win`
+#' from `seed`. Assumptions: under the null, a homogeneous Poisson
+#' process in the rectangle; a study area that is not a rectangle biases
+#' the expectation.
 #'
 #' @param x,y The points in planar coordinates (project longitude and
 #'   latitude with [eqproj()] first): `x` and `y` numeric vectors of equal
@@ -460,7 +490,12 @@ nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
 #'   sum_j 1(d_ij <= r)}
 #' for `"border"` and `"modif"`. \eqn{\hat L = \sqrt{\hat K / \pi}}{L =
 #' sqrt(K / pi)}: above \eqn{r} means more pairs within \eqn{r} than at
-#' random (clustering at that scale), below means fewer.
+#' random (clustering at that scale), below means fewer. Notation:
+#' \eqn{n} points in the rectangle `win` of area \eqn{A}. Algorithm: all
+#' pairs, \eqn{O(n^2)} per call, the circle shares in closed form; no
+#' iteration. Assumptions: a stationary, isotropic pattern; \eqn{K} is a
+#' description, its null value \eqn{\pi r^2}{pi r^2} that of a
+#' homogeneous Poisson process (see [ripenv()] for a test).
 #'
 #' @inheritParams nnidx
 #' @param r The radii: non-negative numbers in strictly increasing order,
@@ -507,7 +542,11 @@ ripk <- function(x, y = NULL, win, r, corr = "iso", metric = "euclid") {
 #' of \eqn{B} = `nsim`, \eqn{\hat L}{L} from the estimator `corr`, and
 #' the maximum over the radii given. The pointwise envelopes are
 #' not a test of the whole curve: each radius alone falls outside them with
-#' probability `2 / (nsim + 1)` under randomness.
+#' probability `2 / (nsim + 1)` under randomness. Notation as in
+#' [ripk()]. Algorithm: \eqn{B} patterns of \eqn{n} uniform points from
+#' `seed`, each through [ripk()]. Assumption of the test: under the null,
+#' a homogeneous Poisson process given \eqn{n} (binomial process) in the
+#' rectangle.
 #'
 #' @inheritParams ripk
 #' @inheritParams nnidx
@@ -557,7 +596,11 @@ ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
 #' ties are not broken. Points are found through a grid of cells of side
 #' at least \eqn{r}; the test is \eqn{\Delta x^2 + \Delta y^2 \le
 #' r^2}{dx^2 + dy^2 <= r^2} in floating point (Euclidean), so a pair at
-#' distance \eqn{r} up to rounding may fall either way.
+#' distance \eqn{r} up to rounding may fall either way. Notation:
+#' points \eqn{i, j = 1, \dots, n}{i, j = 1, ..., n}. Algorithm: the grid
+#' search, about \eqn{O(n)} for spread points, \eqn{O(n^2)} when all
+#' are within \eqn{r}. Assumptions: none beyond the coordinates; the
+#' count describes the data.
 #'
 #' @inheritParams cgstat
 #' @param r The radius: one number from 0, in the unit of the coordinates
@@ -632,7 +675,11 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #' result is not compared with `stats::kmeans()`, whose Hartigan-Wong
 #' default moves points one at a time and can reach other optima;
 #' `kmeans(algorithm = "Lloyd")` from the same centres takes the same
-#' steps.
+#' steps. Notation: points \eqn{p_i}, groups \eqn{g_i \in \{1, \dots,
+#' k\}}{g_i in {1, ..., k}}, centres \eqn{c_j}. Assumptions: the groups
+#' are a partition by distance, not estimates of populations; the
+#' optimum is local (the result depends on the start), and planar
+#' coordinates are assumed.
 #'
 #' @inheritParams cgstat
 #' @param k The number of groups: one whole number from 1 to the number of
@@ -735,7 +782,12 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 #' of the next order, with the threshold recomputed for their number, while at
 #' least four remain, up to `maxord` orders. The iterative reassignment some
 #' descriptions add after the first pass is not done: its rule is not stated
-#' unambiguously.
+#' unambiguously. Notation: units \eqn{m} at each order, \eqn{A} =
+#' `area`. Algorithm: all pairs per order, \eqn{O(m^2)}{O(m^2)}, the
+#' greedy seeding above, no iteration within an order. Assumptions: the
+#' threshold's reference is complete spatial randomness in an area
+#' \eqn{A}; the clusters depend on `p` and `minpts` and carry no
+#' significance.
 #'
 #' @inheritParams cgstat
 #' @param area The study area for the random-expectation threshold, in the
@@ -817,7 +869,9 @@ nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
 #' divisor \eqn{m - k}, as [sdell()] computes it (`NA` when \eqn{m \le
 #' k}{m <= k}). Planar coordinates only. No significance is attached to
 #' an area: the counts are not compared with what complete spatial
-#' randomness would give.
+#' randomness would give. Notation as above. Algorithm: \eqn{O(n_x n_y
+#' n)}{O(nx ny n)} counts, one sort, union-find. Assumption: planar
+#' coordinates; the areas depend on `r`, the grid and `top`.
 #'
 #' @inheritParams nnidx
 #' @param win The rectangle the grid spans, `c(xmin, xmax, ymin, ymax)`;
@@ -868,8 +922,14 @@ stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
 #' transforms give the near pairs the most weight. Drawing
 #' distances and intervals independently instead, as some descriptions do,
 #' does not keep the dependence among the pairs of one distance matrix and
-#' gives no test of stated size. Memory grows with the number of events,
-#' not pairs; time with pairs times permutations.
+#' gives no test of stated size. Notation: events \eqn{i < j}, \eqn{\bar
+#' a}{abar}, \eqn{\bar b}{bbar} the means over the \eqn{n(n-1)/2} pairs.
+#' Algorithm: for each of `nsim` permutations of the times (from `seed`)
+#' the correlation is recomputed over all pairs (the p-values below).
+#' Assumption of the test: under the null the times are exchangeable
+#' over the locations (no space-time interaction), which a shared trend
+#' in space and in time can violate. Memory grows with the number of
+#' events, not pairs; time with pairs times permutations.
 #'
 #' @inheritParams cgstat
 #' @param t The time of each event: finite numbers (for dates, `as.numeric()`
@@ -930,7 +990,10 @@ mantst <- function(x, y = NULL, t, cs = 0, ct = 0, nsim = 999, seed = NULL,
 #' (x_{(l)}, y_{(l)}), \qquad n_q = |W_q|,}{(mx_q, my_q) = (1 / |W_q|)
 #' sum over W_q of (x_(l), y_(l)), n_q = |W_q|,}
 #' returned in input order. Windows are counts of events, not spans of
-#' time: unequal gaps between events are not taken into account. With
+#' time: unequal gaps between events are not taken into account.
+#' Algorithm: one sort and running windows, \eqn{O(n \log n + n \cdot
+#' \mathrm{span})}{O(n log n + n span)}. Assumption: the events belong to
+#' one series and the order in time is the order of interest. With
 #' `lonlat = TRUE` the means are taken on the [eqproj()] projection and
 #' returned in degrees.
 #'
@@ -975,7 +1038,10 @@ stmavg <- function(x, y = NULL, t, span = 5, lonlat = FALSE) {
 #'   d_p)} & d > d_p. \end{cases}}{f_trunc = P d / dp for d <= dp, P exp(-C
 #'   (d - dp)) beyond.}
 #' The constants describe offenders in general, from solved cases; they
-#' are not a model of one person.
+#' are not a model of one person. Notation: \eqn{d \ge 0}{d >= 0} the
+#' distance. Algorithm: closed form per distance (linear interpolation
+#' for `"table"`). Assumption: the decay form fits the offenders the
+#' constants came from.
 #'
 #' @param d Distances: numbers from 0.
 #' @param type The form: one of the names above.
@@ -1011,7 +1077,11 @@ jtdecay <- function(d, type, par, tab = NULL) {
 #'   \frac{e^{\ell_c}}{\sum_{c'} e^{\ell_{c'}}}.}{S_c = sum_i f(d_ic), l_c =
 #'   sum_i log f(d_ic), prob_c = S_c / sum S or exp(l_c) / sum exp(l).}
 #' The sum surface is not a
-#' likelihood.
+#' likelihood. Notation: incidents \eqn{i}, cells \eqn{c} of the \eqn{n_x
+#' \times n_y}{nx x ny} grid over `win` (cell centres), \eqn{f} the decay
+#' of [jtdecay()]. Algorithm: every incident-cell pair,
+#' \eqn{O(n\, n_x n_y)}{O(n nx ny)}; the posterior is normalised after
+#' subtracting the largest \eqn{\ell_c}{l_c}.
 #'
 #' What this does not license: the surface ranks places to search under
 #' the assumptions that the series is one offender's, that the offender
@@ -1064,6 +1134,10 @@ jtsurf <- function(x, y = NULL, win, nx, ny, type, par, tab = NULL,
 #' the second term only with `refl = TRUE`, \eqn{d_i} the trip lengths and
 #' \eqn{K} the kernel `kern` with bandwidth \eqn{h}. Tabulated at evenly
 #' spaced distances it is a `"table"` decay for [jtdecay()] and [jtsurf()].
+#' Notation: trips \eqn{i} with lengths \eqn{d_i} and weights \eqn{w_i}
+#' (1 without `w`). Algorithm: closed form, \eqn{O(n)} per value of
+#' `t`. Assumptions: the solved trips are representative of the
+#' offenders to be profiled (solved cases are a selected sample).
 #'
 #' @param d Trip lengths: numbers from 0.
 #' @param t The distances to evaluate at (from 0 when `refl = TRUE`).
@@ -1116,7 +1190,8 @@ jtcal <- function(d, t, h, w = NULL, kern = "normal", refl = TRUE) {
 #' to the base. Smaller hit scores and error distances are better; a
 #' uniform surface gives `hitbest` \eqn{1/N} and `hitworst` 1. Only one
 #' base is scored: average over solved series for a measure of method
-#' accuracy.
+#' accuracy. Algorithm: one pass over the cells. Assumption: the base is
+#' inside `win`; nothing is estimated.
 #'
 #' @param prob The surface: a matrix of values from 0, `nx` rows by `ny`
 #'   columns, as [jtsurf()] returns.
@@ -1152,7 +1227,11 @@ jtacc <- function(prob, win, base) {
 #'   \quad \mathrm{risk}_o \propto \frac{\mathrm{prod}_o}{P(O)_o},}{P(O)_o
 #'   ~ sum_j N_oj, P(O|J)_o ~ sum_(j in D) N_oj, prod_o ~ P(J)_o P(O|J)_o,
 #'   risk_o ~ prod_o / P(O)_o,}
-#' with risk 0 where no solved offender lived. The matrix describes past
+#' with risk 0 where no solved offender lived. Algorithm: row and column
+#' sums of the matrix and products, closed form. Assumptions: the
+#' offender behaves like the solved offenders of the matrix, and the
+#' surface and the matrix are independent pieces of evidence (their
+#' product treats them so). The matrix describes past
 #' solved offences and inherits their
 #' selection.
 #'
