@@ -20,8 +20,10 @@ Documentation, guides and every function: <https://crimlab.dev/>.
 
 Statistical Toolkit for Criminology and Sociolegal Research: the C++ kernels of the R and Python
 packages [crimlab](https://github.com/rootcoder007/crimlab), built to
-WebAssembly, with the `crimlab` command. No dependencies; the module sees
-no files and no network.
+WebAssembly, with the `crimlab` command. No dependencies; the WebAssembly
+module itself sees no files and no network. The network clients
+(`crimlab.ckanres()`, `fbiget()` and the others listed in `WEB`) fetch
+with the platform's `fetch()`, or with `opt.fetch`, and return a Promise.
 
 ```sh
 npx crimlab orrisk --or 2 --rate 0.1 --share 0.3
@@ -61,5 +63,5 @@ The functions that take a function in R (`abcbf` its simulators and distance, `o
 > Ruhela, V. S. (2026). *crimlab: Statistical Toolkit for Criminology and
 > Sociolegal Research.* <https://github.com/rootcoder007/crimlab>
 
-`CITATION.cff` in the repository holds the same reference for reference
-managers; in R, `citation("crimlab")` prints it.
+`CITATION.cff` gives the same reference; in R, `citation("crimlab")`
+prints it.
