@@ -61,3 +61,17 @@ test_that("gamfit refuses impossible input", {
   })
   expect_identical(plot(f), f)
 })
+
+test_that("the kept model forecasts as the fit, in R, lrprd() and JSON", {
+  f <- gamfit(gx, gy, nseg = 6, lambda = c(1, 3), newx = gx[1:5, ])
+  expect_equal(f$pred, f$fitted[1:5], tolerance = 1e-12)
+  expect_equal(lrprd(f, gx[1:5, ])$pred, f$pred, tolerance = 0)
+  expect_equal(lrprd(lrmdl(f), gx[1:5, ])$pred, f$pred, tolerance = 1e-14)
+  set.seed(18)
+  x <- cbind(a = runif(200))
+  y <- rpois(200, exp(1 + sin(3 * x[, 1])))
+  g <- gamfit(x, y, "poisson", nseg = 5)
+  expect_equal(predict(g, x[1:4, , drop = FALSE], "link"), g$eta[1:4],
+               tolerance = 1e-12)
+  expect_true(all(g$lambda >= exp(-15) & g$lambda <= exp(15)))
+})

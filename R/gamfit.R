@@ -60,7 +60,10 @@
 #' \deqn{\mathrm{GCV}(\lambda) = \frac{n\, D(\lambda)}{(n -
 #' \tau)^2}}{GCV = n D / (n - tau)^2}
 #' with \eqn{D} the deviance (residual sum of squares for `"gaussian"`),
-#' by [stats::optim()] (`"L-BFGS-B"`, from \eqn{\lambda_j = 1}), the
+#' by quasi-Newton (BFGS with a backtracking line search) on central
+#' differences of step \eqn{10^{-3}}{1e-3} in \eqn{\log \lambda}{log
+#' lambda}, from \eqn{\lambda_j = 1}, in the portable core (so R, the
+#' command line and Python agree), the
 #' fit at each \eqn{\lambda} run to convergence (Craven and Wahba 1979;
 #' for the other families Wood 2017, sec. 6.2, "outer" GCV). The
 #' covariance of the coefficients is the Bayesian
@@ -88,8 +91,12 @@
 #' @return An object of class `gamfit`, a list: `coef`; `fitted` and
 #'   `eta` (response and link scales); `edf`, the degrees of freedom of
 #'   the intercept and each smooth; `lambda`; `gcv`; `dev`; `phi`;
-#'   `fam`; `level`; `V`; with `newx`, `pred`; and the bases for
-#'   `predict()` and `plot()`. `predict()` returns the forecasts at
+#'   `fam`; `level`; `V`; with `newx`, `pred`; the bases for `plot()`;
+#'   and `mdl`, the kept model (format "crimlab model", kind "gamfit":
+#'   `fam`, `nseg`, `lo`, `hi`, `Z` (the centring of each column side by
+#'   side), `coef`), from which `predict()`, [lrprd()], the command line
+#'   and Python forecast by the same kernel. `predict()` returns the
+#'   forecasts at
 #'   `newx`; `plot()` draws each smooth with its band and a rug of the
 #'   data, one panel per column; both `print()` and `plot()` return the
 #'   object invisibly.
@@ -153,123 +160,53 @@ gamfit <- function(x, y, fam = c("gaussian", "binomial", "poisson"),
   }
   nseg <- .cknum(nseg, "nseg", fn, min = 1, max = 100, whole = TRUE)
   level <- .eblev(level, fn)
-  bs <- lapply(seq_len(p), function(j) .gambas(X0[, j], nseg, xi$nm[j], fn))
-  X <- cbind(1, do.call(cbind, lapply(bs, `[[`, "x")))
-  if (ncol(X) >= n) {
-    .ckstop(fn, "`x` needs more rows than basis columns, %d", ncol(X))
-  }
-  ix <- split(seq_len(ncol(X))[-1L], rep(seq_len(p), each = nseg + 2L))
-  fy <- switch(fam, gaussian = stats::gaussian(), binomial = stats::binomial(),
-               poisson = stats::poisson())
-  run <- function(lam) .gampirls(X, y, w, fy, .gamS(bs, ix, lam, ncol(X)))
-  gcv <- function(f) n * f$dev / (n - f$tau)^2
-  if (is.null(lambda)) {
-    ob <- function(l) {
-      f <- run(exp(l))
-      if (is.null(f) || f$tau >= n) 1e300 else gcv(f)
+  for (j in seq_len(p)) {
+    if (length(unique(X0[, j])) < 4L) {
+      .ckstop(fn, "column `%s` has fewer than four distinct values",
+              xi$nm[j])
     }
-    op <- stats::optim(rep(0, p), ob, method = "L-BFGS-B", lower = -15,
-                       upper = 15)
-    lambda <- exp(op$par)
-  } else {
+  }
+  q <- 1L + p * (nseg + 2L)
+  if (q >= n) .ckstop(fn, "`x` needs more rows than basis columns, %d", q)
+  if (!is.null(lambda)) {
     lambda <- rep_len(.cknum(lambda, "lambda", fn, scalar = FALSE, min = 0), p)
   }
-  f <- run(lambda)
-  if (is.null(f)) {
-    .ckstop(fn, paste("the penalised fit did not converge",
-                      "(separated outcomes?)"))
-  }
-  .gamobj(f, bs, ix, lambda, fam, fy, level, xi, n, gcv(f), newx, fn)
-}
-
-#' the centred P-spline basis of one column: x (n by nseg + 2), pen, and
-#' what predict() needs (lo, hi, Z)
-#' @noRd
-.gambas <- function(v, nseg, nm, fn) {
-  if (length(unique(v)) < 4L) {
-    .ckstop(fn, "column `%s` has fewer than four distinct values", nm)
-  }
-  lo <- min(v)
-  hi <- max(v)
-  B <- .ebbsp(v, lo, hi, nseg)
-  Z <- qr.Q(qr(colSums(B)), complete = TRUE)[, -1L, drop = FALSE]
-  list(x = B %*% Z, pen = crossprod(Z, .ebpen(nseg + 3L) %*% Z), Z = Z,
-       lo = lo, hi = hi, nseg = nseg, v = v)
-}
-
-#' the penalty matrix for lambdas lam
-#' @noRd
-.gamS <- function(bs, ix, lam, q) {
-  S <- matrix(0, q, q)
-  for (j in seq_along(bs)) S[ix[[j]], ix[[j]]] <- lam[j] * bs[[j]]$pen
-  S
-}
-
-#' penalised IRLS: NULL when it does not converge
-#' @noRd
-.gampirls <- function(X, y, w, fy, S) {
-  mu <- switch(fy$family, gaussian = y, binomial = (y + 0.5) / 2,
-               poisson = y + 0.1)
-  eta <- fy$linkfun(mu)
-  old <- Inf
-  for (it in seq_len(100L)) {
-    d <- fy$mu.eta(eta)
-    ww <- w * d^2 / fy$variance(mu)
-    z <- eta + (y - mu) / d
-    H <- crossprod(X, X * ww)
-    R <- tryCatch(chol(H + S), error = function(e) NULL)
-    if (is.null(R)) {
-      return(NULL)
-    }
-    b <- backsolve(R, backsolve(R, crossprod(X, ww * z), transpose = TRUE))
-    eta <- drop(X %*% b)
-    mu <- fy$linkinv(eta)
-    dev <- sum(fy$dev.resids(y, mu, w))
-    pd <- dev + drop(crossprod(b, S %*% b))
-    if (!is.finite(pd)) {
-      return(NULL)
-    }
-    if (fy$family == "gaussian" || abs(pd - old) <= 1e-10 * (abs(pd) + 0.1)) {
-      Ai <- chol2inv(R)
-      Fm <- Ai %*% H
-      return(list(b = drop(b), eta = eta, mu = mu, dev = dev, Ai = Ai,
-                  Fd = diag(Fm), tau = sum(diag(Fm)), it = it))
-    }
-    old <- pd
-  }
-  NULL
-}
-
-#' the gamfit object
-#' @noRd
-.gamobj <- function(f, bs, ix, lambda, fam, fy, level, xi, n, gcv, newx,
-                    fn) {
-  phi <- if (fam == "gaussian") f$dev / (n - f$tau) else 1
-  edf <- c("(Intercept)" = f$Fd[1L],
-           vapply(ix, function(i) sum(f$Fd[i]), 0))
+  nx <- if (!is.null(newx)) .gamchk(xi, newx, apply(X0, 2L, range), fn)
+  r <- .l2k(fn, list(x = X0, y = y, fam = fam, nseg = nseg, lambda = lambda,
+                     w = w, newx = nx))
+  ix <- split(seq_len(q)[-1L], rep(seq_len(p), each = nseg + 2L))
+  w2 <- nseg + 2L
+  bs <- lapply(seq_len(p), function(j) {
+    i <- (j - 1L) * w2 + seq_len(w2)
+    list(x = r$X[, ix[[j]], drop = FALSE], pen = r$pen[, i, drop = FALSE],
+         Z = r$Z[, i, drop = FALSE], lo = r$lo[j], hi = r$hi[j], nseg = nseg,
+         v = X0[, j])
+  })
+  edf <- c("(Intercept)" = r$Fd[1L], vapply(ix, function(i) sum(r$Fd[i]), 0))
   names(edf)[-1L] <- xi$nm
-  o <- list(coef = f$b, fitted = f$mu, eta = f$eta, edf = edf,
-            lambda = stats::setNames(lambda, xi$nm), gcv = gcv, dev = f$dev,
-            phi = phi, fam = fam, level = level, V = f$Ai * phi, bs = bs,
-            ix = ix, xi = xi, fy = fy)
+  fy <- switch(fam, gaussian = stats::gaussian(), binomial = stats::binomial(),
+               poisson = stats::poisson())
+  o <- list(coef = r$coef, fitted = r$fitted, eta = r$eta, edf = edf,
+            lambda = stats::setNames(r$lambda, xi$nm), gcv = r$gcv,
+            dev = r$dev, phi = r$phi, fam = fam, level = level, V = r$V,
+            bs = bs, ix = ix, xi = xi, fy = fy)
+  if (!is.null(nx)) o$pred <- r$pred
+  o$mdl <- .l2nm(r$mdl, xi$nm)
   class(o) <- "gamfit"
-  if (!is.null(newx)) o$pred <- predict.gamfit(o, newx)
   o
 }
 
-#' the design rows of new data (refused outside the range of x)
+#' rows to forecast, inside the range (rows 1 and 2 of rg) of each column
 #' @noRd
-.gamnew <- function(o, newx, fn) {
-  Z <- .lrnnew(newx, o$xi, fn)
-  cols <- lapply(seq_along(o$bs), function(j) {
-    b <- o$bs[[j]]
-    if (any(Z[, j] < b$lo | Z[, j] > b$hi)) {
+.gamchk <- function(xi, newx, rg, fn) {
+  Z <- .lrnnew(newx, xi, fn)
+  for (j in seq_len(ncol(Z))) {
+    if (any(Z[, j] < rg[1L, j] | Z[, j] > rg[2L, j])) {
       .ckstop(fn, "column `%s` of `newx` lies outside the range of `x`",
-              o$xi$nm[j])
+              xi$nm[j])
     }
-    .ebbsp(Z[, j], b$lo, b$hi, b$nseg) %*% b$Z
-  })
-  cbind(1, do.call(cbind, cols))
+  }
+  Z
 }
 
 #' @rdname gamfit
@@ -278,9 +215,13 @@ predict.gamfit <- function(object, newx, type = c("response", "link"),
                            ...) {
   fn <- "predict.gamfit"
   type <- .ckmarg("type", fn)
-  eta <- drop(.gamnew(object, newx, fn) %*% object$coef)
-  if (type == "link") eta else object$fy$linkinv(eta)
+  rg <- rbind(vapply(object$bs, `[[`, 0, "lo"),
+              vapply(object$bs, `[[`, 0, "hi"))
+  Z <- .gamchk(object$xi, newx, rg, fn)
+  r <- .l2k("gamfit", list(mdl = object$mdl, newx = Z))
+  if (type == "link") r$eta else r$pred
 }
+
 
 #' @rdname gamfit
 #' @export
