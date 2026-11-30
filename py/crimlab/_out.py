@@ -187,6 +187,13 @@ class Tip(Record):
     """The data of a Tippett plot (:func:`crimlab.tipplt`), with its
     picture: ``svg()``."""
 
+    def png(self, title: str = "Tippett plot", scale: Any = None,
+            dpi: Any = None, file: Any = None) -> Any:
+        """The plot of ``svg()`` as a PNG image: :func:`crimlab.svgpng` of
+        it (a dict with ``png``, ``width``, ``height``, ...)."""
+        from ._png import svgpng
+        return svgpng(self.svg(title), scale=scale, dpi=dpi, file=file)
+
     def svg(self, title: str = "Tippett plot") -> str:
         """The plot as a standalone SVG document (text): the share of
         same-source and of different-source ratios at or above each log10
@@ -201,6 +208,13 @@ class Tip(Record):
 class Ece(Table):
     """The data of an empirical cross-entropy plot (:func:`crimlab.eceplt`),
     with its picture: ``svg()``."""
+
+    def png(self, title: str = "Empirical cross-entropy", scale: Any = None,
+            dpi: Any = None, file: Any = None) -> Any:
+        """The plot of ``svg()`` as a PNG image: :func:`crimlab.svgpng` of
+        it (a dict with ``png``, ``width``, ``height``, ...)."""
+        from ._png import svgpng
+        return svgpng(self.svg(title), scale=scale, dpi=dpi, file=file)
 
     def svg(self, title: str = "Empirical cross-entropy") -> str:
         """The plot as a standalone SVG document (text): the reported, the
