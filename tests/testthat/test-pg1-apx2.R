@@ -16,7 +16,8 @@ test_that("smkiv: S = h 1{p > mean + z sd} by place and season", {
   sdv <- tapply(d$pm[cl], k[cl], sd)[k]
   ex <- d$plume * (d$pm > mu + 1.64 * sdv)
   expect_equal(s$smoke, unname(as.numeric(ex)))
-  expect_equal(s$spm, unname(ex * pmax(d$pm - mu, 0)), tolerance = 1e-12)
+  expect_equal(s$spm, as.numeric(ex * pmax(d$pm - mu, 0)),
+               tolerance = 1e-12)
 })
 
 test_that("exprun: r_it = e_it (1 + r_i,t-step)", {

@@ -40,13 +40,14 @@ test_that("cntmix: Poisson with a normal intercept, Laplace likelihood", {
   for (j in 1:8) {
     i <- gp == j
     eta <- b[1] + b[2] * x$z[i]
-    f <- function(u) sum(dpois(y[i], exp(eta + u), log = TRUE)) -
-      u^2 / (2 * s^2)
+    f <- function(u) {
+      sum(dpois(y[i], exp(eta + u), log = TRUE)) - u^2 / (2 * s^2)
+    }
     u <- optimize(f, c(-10, 10), maximum = TRUE, tol = 1e-12)$maximum
     h <- -sum(exp(eta + u)) - 1 / s^2
     ll <- ll + f(u) - log(s^2) / 2 - log(-h) / 2
   }
-  expect_equal(r$loglik, ll, tolerance = 1e-6)
+  expect_equal(r$loglik, unname(ll), tolerance = 1e-6)
 })
 
 test_that("corr: incap, incapr, sellab, losbnd, sntbnd, hzdsel", {

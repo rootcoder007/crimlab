@@ -29,7 +29,7 @@ test_that("dbscn: core points and clusters by the definition", {
   r <- dbscn(x, y, eps = 1.5, minpts = 2)
   d <- as.matrix(dist(cbind(x, y)))
   core <- rowSums(d <= 1.5) >= 2
-  expect_equal(r$core, core)
+  expect_equal(r$core, unname(core))
   expect_equal(r$cl, c(1, 1, 1, 2, 2, NA))
 })
 

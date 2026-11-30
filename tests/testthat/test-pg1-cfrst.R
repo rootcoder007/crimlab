@@ -9,8 +9,8 @@ test_that("cfrst: AIPW scores and the average effect from them", {
   y <- x[, 1] + d * (1 + x[, 2]) + rnorm(n)
   fold <- rep(1:2, length.out = n)
   r <- cfrst(y, d, x, fold, ntree = 50, seed = 3)
-  m <- r$pred$m
-  e <- r$pred$ps
+  m <- r$pred[, "m"]
+  e <- r$pred[, "ps"]
   tau <- r$tau
   m0 <- m - e * tau
   m1 <- m + (1 - e) * tau

@@ -44,8 +44,8 @@ test_that("apcie: P0 b and P0 V P0 from an effect-coded Poisson glm", {
     z[f] <- -1
     L <- rbind(L, z)
   }
-  est <- drop(L %*% bi)
-  se <- sqrt(diag(L %*% Vi %*% t(L)))
+  est <- unname(drop(L %*% bi))
+  se <- unname(sqrt(diag(L %*% Vi %*% t(L))))
   r <- apcie(y, pop, level = 0.9)
   expect_equal(r$coef$est, est, tolerance = 1e-7)
   expect_equal(r$coef$se, se, tolerance = 1e-7)

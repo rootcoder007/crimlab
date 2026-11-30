@@ -79,7 +79,8 @@ test_that("expgmm: exactly identified, the moments vanish at the estimate", {
                    c(-20, 20), tol = 1e-12)$root
   }, 0)
   um <- d$y * exp(-(eta0 + am[d$day])) - 1
-  expect_equal(drop(crossprod(Z[, 1:2], um)), c(0, 0), tolerance = 1e-5)
+  expect_equal(unname(drop(crossprod(Z[, 1:2], um))), c(0, 0),
+               tolerance = 1e-5)
 })
 
 test_that("windiv: sectors floor(a / w) + 1, base dropped, vector mean", {
@@ -136,7 +137,7 @@ test_that("updwn: the angle rule for one road", {
   ))
   skip_if(is.null(u), "a constant outcome cannot be fitted")
   cl <- u$class
-  expect_equal(sum(cl$downwind), 2)
-  expect_equal(sum(cl$upwind), 2)
-  expect_equal(sum(cl$along), 4)
+  expect_equal(unname(cl[["downwind"]]), 2L)
+  expect_equal(unname(cl[["upwind"]]), 2L)
+  expect_equal(unname(cl[["along"]]), 4L)
 })
