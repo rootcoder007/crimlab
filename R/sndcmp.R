@@ -107,7 +107,8 @@
 #' @param sjump,tjump,ljump `NULL` (a tenth of the span, rounded up), or
 #'   the three loess fits are computed at every that many points and
 #'   joined by straight lines: whole numbers from 1 (1 fits every point).
-#' @param start The season of the first value, from 1 to `per`.
+#' @param start The season of the first value, from 1 to `per`; `NULL`:
+#'   that of a `ts` `y`, else 1.
 #' @return A list of class `sndcmp`: `comp`, a data frame with a row per
 #'   period (`t`, `season`, `y`, `trend`, `seasonal`, `remainder` and
 #'   `adjusted`, the series less, or over, its seasonal part); `figure`, a
@@ -147,15 +148,16 @@ sndcmp <- function(y, per = NULL, mthd = c("classical", "stl"),
                    type = c("add", "mult"), ns = "periodic", nt = NULL,
                    nl = NULL, ni = NULL, no = NULL, robust = FALSE,
                    sdeg = 0, tdeg = 1, ldeg = tdeg, sjump = NULL,
-                   tjump = NULL, ljump = NULL, start = 1) {
+                   tjump = NULL, ljump = NULL, start = NULL) {
   fn <- "sndcmp"
   mthd <- .ckmarg("mthd", fn)
   type <- .ckmarg("type", fn)
   if (stats::is.ts(y)) {
     if (is.null(per)) per <- stats::frequency(y)
-    if (missing(start)) start <- stats::cycle(y)[[1L]]
+    if (is.null(start)) start <- stats::cycle(y)[[1L]]
     y <- as.vector(y)
   }
+  if (is.null(start)) start <- 1
   y <- .sdy(y, mthd, type, fn)
   per <- .cknum(per, "per", fn, min = 2, whole = TRUE)
   start <- .cknum(start, "start", fn, min = 1, max = per, whole = TRUE)

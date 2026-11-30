@@ -77,12 +77,7 @@
 #'   (0, 1].
 #' @param srf The shift-relief factor: positive numbers (1 for officers on
 #'   duty only).
-#' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
-#'   list of values: the values are used for the arguments the call does
-#'   not give.
-#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
-#' @param presets `NULL`, or presets for this call only: a named list of
-#'   named lists of values (see [opsreg()]).
+#' @inheritParams erlstf
 #' @param on `NULL`, or the officers on duty now in each period: positive
 #'   numbers (for the saturation index).
 #' @return A list of class `ptstaf`: `tab`, a data frame with a row per
@@ -115,13 +110,14 @@
 #' ptstaf(7.52, 1, plen = 1, days = 1, share = 0.6, srf = 1 / 0.75,
 #'        on = 10)$tab
 #' @export
-ptstaf <- function(cfs, tpc, bkup = 0, plen = 8, days = 365, share = 1 / 3,
+ptstaf <- function(cfs, tpc = NULL, bkup = 0, plen = 8, days = 365,
+                   share = 1 / 3,
                    srf = 1, on = NULL, pre = NULL, pfile = NULL,
                    presets = NULL) {
   fn <- "ptstaf"
   .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
           environment(), presets)
-  if (missing(tpc)) {
+  if (is.null(tpc)) {
     .ckstop(fn, "`tpc` must be given (or a preset that sets it)")
   }
   nm <- names(cfs)
@@ -143,7 +139,7 @@ ptstaf <- function(cfs, tpc, bkup = 0, plen = 8, days = 365, share = 1 / 3,
   n <- max(k)
   if (any(n %% k != 0)) {
     .ckstop(fn, paste("the arguments must have lengths that recycle to a",
-                      "common length (%s)"), paste(k, collapse = ", "))
+                      "common length (%s)"), toString(k))
   }
   l <- lapply(l, rep_len, n)
   work <- l$cfs * (1 + l$bkup) * l$tpc
@@ -159,6 +155,15 @@ ptstaf <- function(cfs, tpc, bkup = 0, plen = 8, days = 365, share = 1 / 3,
   .ptstaf2(on, l, busy, nint, tab)
 }
 
+#' @export
+print.ptstaf <- function(x, ...) {
+  cat("ptstaf: patrol officers from workload; ", format(x[["tot"]]),
+      " to assign over ", nrow(x[["tab"]]), " period",
+      if (nrow(x[["tab"]]) != 1L) "s", "\n", sep = "")
+  print(format(x[["tab"]], digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
 #' ptstaf() from here on, split off to keep it short.
 #' @noRd
 .ptstaf2 <- function(on, l, busy, nint, tab) {
@@ -167,13 +172,4 @@ ptstaf <- function(cfs, tpc, bkup = 0, plen = 8, days = 365, share = 1 / 3,
     tab$si <- busy / l$on
   }
   structure(list(tab = tab, tot = sum(nint)), class = "ptstaf")
-}
-
-#' @export
-print.ptstaf <- function(x, ...) {
-  cat("ptstaf: patrol officers from workload; ", format(x[["tot"]]),
-      " to assign over ", nrow(x[["tab"]]), " period",
-      if (nrow(x[["tab"]]) != 1L) "s", "\n", sep = "")
-  print(format(x[["tab"]], digits = 4), row.names = FALSE)
-  invisible(x)
 }

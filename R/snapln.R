@@ -114,14 +114,14 @@
 #' ln <- list(s1 = cbind(c(0, 10), c(0, 0)), s2 = cbind(c(10, 10), c(0, 8)))
 #' snapln(cbind(c(3, 30), c(2, 2)), seg = ln, maxd = 5)$pts
 #' @export
-snapln <- function(x, y = NULL, seg, maxd = Inf, lonlat = FALSE) {
+snapln <- function(x, y = NULL, seg = NULL, maxd = Inf, lonlat = FALSE) {
   fn <- "snapln"
   lonlat <- .ckflag(lonlat, "lonlat", fn)
   if (!is.numeric(maxd) || length(maxd) != 1L || is.na(maxd) || maxd < 0) {
     .ckstop(fn, "`maxd` must be one number from 0")
   }
   p <- .snxy(x, y, lonlat, fn)
-  if (missing(seg)) .ckstop(fn, "`seg` is missing: give the lines")
+  if (is.null(seg)) .ckstop(fn, "`seg` is missing: give the lines")
   s <- .snseg(seg, lonlat, fn)
   ok <- !(is.na(p[["x"]]) | is.na(p[["y"]]))
   if (lonlat) {

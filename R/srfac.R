@@ -76,12 +76,7 @@
 #' @param posts The posts: numbers from 0.
 #' @param wage `NULL`, or the hourly wage: numbers from 0.
 #' @param otx The overtime premium: numbers from 0 (1.5).
-#' @param pre `NULL`, the name of a preset (see [opspre()]) or a named
-#'   list of values: the values are used for the arguments the call does
-#'   not give.
-#' @param pfile `NULL`, or a user's file of presets (see [opspre()]).
-#' @param presets `NULL`, or presets for this call only: a named list of
-#'   named lists of values (see [opsreg()]).
+#' @inheritParams erlstf
 #' @param short The hours a year to be covered beyond the roster: numbers
 #'   from 0 (with `wage`).
 #' @return A list of class `srfac`: `tab`, a data frame with a row per
@@ -116,13 +111,13 @@
 #' # 2,000 hours of shortfall at $50 an hour
 #' srfac(8, 275.2 + 138.7, aww = 40, wage = 50, short = 2000)$tab
 #' @export
-srfac <- function(len = 8, off, aww = NULL, days = 365, cover = 24,
+srfac <- function(len = 8, off = NULL, aww = NULL, days = 365, cover = 24,
                   posts = 1, wage = NULL, otx = 1.5, short = 0, pre = NULL,
                   pfile = NULL, presets = NULL) {
   fn <- "srfac"
   .opsset(pre, pfile, fn, names(as.list(match.call()))[-1L],
           environment(), presets)
-  if (missing(off)) {
+  if (is.null(off)) {
     .ckstop(fn, "`off` must be given (or a preset that sets it)")
   }
   len <- .cknum(len, "len", fn, scalar = FALSE, min = 0, max = 24)
@@ -141,6 +136,16 @@ srfac <- function(len = 8, off, aww = NULL, days = 365, cover = 24,
   .srfac2(len, off, aww, days, cover, posts, wage, otx, short, fn)
 }
 
+#' @export
+print.srfac <- function(x, ...) {
+  cat("srfac: shift-relief factor (",
+      if (x[["form"]] == "ww") "Wilson and Weiss" else
+        "Police Allocation Manual", "), ", format(x[["days"]]),
+      " days a year\n", sep = "")
+  print(format(x[["tab"]], digits = 4), row.names = FALSE)
+  invisible(x)
+}
+
 #' srfac() from here on, split off to keep it short.
 #' @noRd
 .srfac2 <- function(len, off, aww, days, cover, posts, wage, otx, short, fn) {
@@ -151,7 +156,7 @@ srfac <- function(len = 8, off, aww = NULL, days = 365, cover = 24,
   n <- max(k)
   if (any(n %% k != 0)) {
     .ckstop(fn, paste("the arguments must have lengths that recycle to a",
-                      "common length (%s)"), paste(k, collapse = ", "))
+                      "common length (%s)"), toString(k))
   }
   l <- lapply(l, rep_len, n)
   need <- days * l$len
@@ -172,14 +177,4 @@ srfac <- function(len = 8, off, aww = NULL, days = 365, cover = 24,
   }
   structure(list(tab = tab, form = if (is.null(aww)) "ww" else "pam",
                  days = days), class = "srfac")
-}
-
-#' @export
-print.srfac <- function(x, ...) {
-  cat("srfac: shift-relief factor (",
-      if (x[["form"]] == "ww") "Wilson and Weiss" else
-        "Police Allocation Manual", "), ", format(x[["days"]]),
-      " days a year\n", sep = "")
-  print(format(x[["tab"]], digits = 4), row.names = FALSE)
-  invisible(x)
 }
