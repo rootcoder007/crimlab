@@ -32,7 +32,10 @@ test_that("M/M/s: delay probability and mean wait are Erlang C", {
 })
 
 test_that("M/M/s+M: delay and abandonment are the birth-death law", {
-  lam <- 4; mu <- 1; s <- 3; th <- 0.5
+  lam <- 4
+  mu <- 1
+  s <- 3
+  th <- 0.5
   n <- 0:300
   r <- c(1, cumprod(lam / (pmin(n[-1], s) * mu + pmax(n[-1] - s, 0) * th)))
   p <- r / sum(r)
@@ -45,7 +48,8 @@ test_that("M/M/s+M: delay and abandonment are the birth-death law", {
 })
 
 test_that("M/M/1/K: the blocked fraction is the truncated law", {
-  rho <- 0.9; K <- 3 # one in service, two waiting places
+  rho <- 0.9
+  K <- 3 # one in service, two waiting places
   pk <- (1 - rho) * rho^K / (1 - rho^(K + 1))
   q <- st(lbar = rho, mu = 1, s = 1, room = 2, nrep = nr(20), seed = 3)
   t <- q$tot
@@ -106,7 +110,9 @@ test_that("ISA with lognormal service runs and meets the target", {
 })
 
 test_that("M/G/1: mean waits are Pollaczek-Khinchine (det, exp, gamma)", {
-  lam <- 0.8; mu <- 1; c2 <- c(0, 1, 4)
+  lam <- 0.8
+  mu <- 1
+  c2 <- c(0, 1, 4)
   pk <- lam * (1 + c2) / (2 * mu^2 * (1 - lam / mu))
   expect_equal(pk, c(2, 4, 10))
   v <- qdesv(lbar = lam, ra = 0, mu = mu, s = 1, cv2 = c2, cyc = 500,
