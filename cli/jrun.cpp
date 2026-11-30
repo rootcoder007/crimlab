@@ -71,6 +71,7 @@
 #include "qn.h"
 #include "rast.h"
 #include "rsfk.h"
+#include "gfk.h"
 #include "tsfk.h"
 #include "learn.h"
 #include "lrn.h"

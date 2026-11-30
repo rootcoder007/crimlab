@@ -940,6 +940,9 @@ const Fn table[] = {
     {"rsgp", "y type", k_rsgp},
     // the fit of tfarim() (tsfk.h)
     {"rstf", "y x? tf? p d q mean na", k_rstf},
+    // the fits of gform() and ebwt() (gfk.h)
+    {"rsgf", "y d x nm? est fam int reps seed", k_rsgf},
+    {"rseb", "x nm? mom d q y? tol maxit", k_rseb},
 };
 const int ntable = static_cast<int>(sizeof table / sizeof table[0]);
 

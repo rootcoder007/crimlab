@@ -108,7 +108,8 @@ The covariance of the estimates is the inverse of the numerical
 Hessian of \eqn{\tfrac{n_a}{2}\log(S/n_a)}{n_a / 2 log(S / n_a)}
 (central second differences, steps \eqn{10^{-4}\max(1, |z_j|)}{1e-4
 max(1, |z_j|)}; all \code{NA} when it is singular), the large-sample result
-for conditional least squares; \code{z} and \code{p} are the Wald statistics against 0 (normal).
+for conditional least squares; \code{z} and \code{p} are the Wald statistics against 0
+(normal).
 Forecasts given future inputs \code{xnew} continue the effect recursion
 and the ARIMA noise with future \eqn{a} = 0; their standard errors
 are \eqn{\hat\sigma(\sum_{j<h}\psi_j^2)^{1/2}}{s sqrt(sum_(j<h)
