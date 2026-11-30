@@ -1581,13 +1581,29 @@ SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother,
        ".code(father, u), f))");
   if (!Rf_isNull(mu)) {
     if (th > 0) fail("`mu` and `theta` above 0 cannot be combined.");
-    SEXP rc = PROTECT(Rf_coerceVector(c, REALSXP));
-    SEXP rf = PROTECT(Rf_coerceVector(fa, REALSXP));
-    SEXP rm = PROTECT(Rf_coerceVector(mo, REALSXP));
-    for (SEXP v : {rc, rf, rm}) {
-      for (R_xlen_t i = 0; i < Rf_xlength(v); ++i) {
-        if (!std::isfinite(REAL(v)[i])) fail("with `mu` the alleles must be repeat numbers.");
+    // an allele label as a number: NaN when it is not one
+    auto el = [](SEXP v, R_xlen_t k) -> double {
+      if (TYPEOF(v) == STRSXP) {
+        const char *p = CHAR(STRING_ELT(v, k));
+        char *e = nullptr;
+        const double d = std::strtod(p, &e);
+        return *p != 0 && *e == 0 ? d : std::numeric_limits<double>::quiet_NaN();
       }
+      return TYPEOF(v) == INTSXP ? static_cast<double>(INTEGER(v)[k]) : REAL(v)[k];
+    };
+    // the matrices are by column; the kernel reads allele pairs row by row
+    double *al3[3];
+    int q = 0;
+    for (SEXP v : {c, fa, mo}) {
+      double *w = reinterpret_cast<double *>(R_alloc(static_cast<std::size_t>(2 * nr), sizeof(double)));
+      for (int i = 0; i < nr; ++i) {
+        for (int s = 0; s < 2; ++s) {
+          const double e = el(v, i + static_cast<R_xlen_t>(s) * nr);
+          if (!std::isfinite(e)) fail("with `mu` the alleles must be repeat numbers.");
+          w[2 * i + s] = e;
+        }
+      }
+      al3[q++] = w;
     }
     SEXP mv = PROTECT(Rf_coerceVector(mu, REALSXP));
     SEXP mm = PROTECT(Rf_coerceVector(mum, REALSXP));
@@ -1603,10 +1619,10 @@ SEXP C_clab_r_patidx(SEXP child, SEXP father, SEXP freq, SEXP mother,
       a[i] = REAL(mv)[lm == 1 ? 0 : i];
       b[i] = REAL(mm)[lmm == 1 ? 0 : i];
     }
-    kchk(clab_patmu(REAL(rc), REAL(rm), REAL(rf), f, nr, a, b, REAL(sv),
+    kchk(clab_patmu(al3[0], al3[2], al3[1], f, nr, a, b, REAL(sv),
                     static_cast<int>(Rf_xlength(sv)), REAL(ix)),
          nullptr);
-    UNPROTECT(6);
+    UNPROTECT(3);
   }
   if (th > 0 && Rf_isNull(mu)) {
     double *x = REAL(ix);
