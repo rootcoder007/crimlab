@@ -142,3 +142,18 @@ def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: 
     eq. 11.1-11.3). The arguments and result are those of R's ``ttcpet()``.
     """
     return jcall("ttcpet", gap=gap, vf=vf, vl=vl, dt=dt, thr=thr, tout=tout, tin=tin)
+
+
+def gpdfit(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any = 0.95) -> Any:  # noqa: A002
+    r"""Generalised Pareto (peaks over threshold) and GEV (block maxima) fits.
+
+    Notes
+    -----
+    GPD: :math:`\ell = -k\log\sigma - (1+1/\xi)\sum\log(1+\xi y_i/\sigma)`;
+    GEV: :math:`\ell = -m\log\sigma - (1+1/\xi)\sum\log(1+\xi z_i) -
+    \sum(1+\xi z_i)^{-1/\xi}` (Coles 2001, eq. 4.10, 3.7); maximised by
+    Nelder-Mead on log scale; SEs from a central-difference observed
+    information; return levels (eq. 3.10, 4.13) with delta-method SEs.
+    The arguments and result are those of R's ``gpdfit()``.
+    """
+    return jcall("gpdfit", x=x, u=u, type=type, rp=rp, level=level)

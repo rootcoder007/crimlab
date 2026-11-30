@@ -789,6 +789,304 @@ bool ttcpet(Ctx &c, Val &out) {
   return true;
 }
 
+// ------------------------------------------------------------- gpdfit
+
+inline double gpnl(const std::vector<double> &y, double s, double xi) {
+  if (!(s > 0)) return HUGE_VAL;
+  const double k = static_cast<double>(y.size());
+  double a = 0;
+  if (std::fabs(xi) < 1e-6) {
+    for (double v : y) a += v;
+    return k * std::log(s) + a / s;
+  }
+  for (double v : y) {
+    const double w = 1 + xi * v / s;
+    if (w <= 0) return HUGE_VAL;
+    a += std::log(w);
+  }
+  return k * std::log(s) + (1 + 1 / xi) * a;
+}
+
+inline double gvnl(const std::vector<double> &y, double mu, double s, double xi) {
+  if (!(s > 0)) return HUGE_VAL;
+  const double m = static_cast<double>(y.size());
+  double a = 0, b = 0;
+  if (std::fabs(xi) < 1e-6) {
+    for (double v : y) {
+      const double z = (v - mu) / s;
+      a += z;
+      b += std::exp(-z);
+    }
+    return m * std::log(s) + a + b;
+  }
+  for (double v : y) {
+    const double w = 1 + xi * (v - mu) / s;
+    if (w <= 0) return HUGE_VAL;
+    a += std::log(w);
+    b += std::pow(w, -1 / xi);
+  }
+  return m * std::log(s) + (1 + 1 / xi) * a + b;
+}
+
+// .gpnm(): Nelder-Mead as in R/gpdfit.R.
+inline std::vector<double> gpnm(const std::function<double(const std::vector<double> &)> &f, std::vector<double> x0,
+                                double &val, bool &conv, int &it) {
+  const std::size_t p = x0.size();
+  std::vector<std::vector<double>> xs(p + 1, x0);
+  for (std::size_t j = 0; j < p; ++j) xs[j + 1][j] += 0.1;
+  std::vector<double> fv(p + 1);
+  for (std::size_t j = 0; j <= p; ++j) fv[j] = f(xs[j]);
+  it = 0;
+  conv = false;
+  while (it < 4000) {
+    std::vector<std::size_t> o(p + 1);
+    for (std::size_t j = 0; j <= p; ++j) o[j] = j;
+    std::stable_sort(o.begin(), o.end(), [&](std::size_t a, std::size_t b) { return fv[a] < fv[b]; });
+    std::vector<std::vector<double>> x2;
+    std::vector<double> f2;
+    for (std::size_t j : o) {
+      x2.push_back(xs[j]);
+      f2.push_back(fv[j]);
+    }
+    xs = x2;
+    fv = f2;
+    if (std::isfinite(fv[p]) && fv[p] - fv[0] <= 1e-12 * (1 + std::fabs(fv[0]))) {
+      conv = true;
+      break;
+    }
+    ++it;
+    std::vector<double> c0(p, 0), xr(p), xe(p), xc(p);
+    for (std::size_t j = 0; j < p; ++j) {
+      for (std::size_t q = 0; q < p; ++q) c0[q] += xs[j][q];
+    }
+    for (double &z : c0) z /= static_cast<double>(p);
+    for (std::size_t q = 0; q < p; ++q) xr[q] = c0[q] + (c0[q] - xs[p][q]);
+    const double fr = f(xr);
+    if (fr < fv[0]) {
+      for (std::size_t q = 0; q < p; ++q) xe[q] = c0[q] + 2 * (xr[q] - c0[q]);
+      const double fe = f(xe);
+      if (fe < fr) {
+        xs[p] = xe;
+        fv[p] = fe;
+      } else {
+        xs[p] = xr;
+        fv[p] = fr;
+      }
+    } else if (fr < fv[p - 1]) {
+      xs[p] = xr;
+      fv[p] = fr;
+    } else {
+      for (std::size_t q = 0; q < p; ++q) {
+        xc[q] = fr < fv[p] ? c0[q] + 0.5 * (xr[q] - c0[q]) : c0[q] + 0.5 * (xs[p][q] - c0[q]);
+      }
+      const double fc = f(xc);
+      if (fc < std::min(fr, fv[p])) {
+        xs[p] = xc;
+        fv[p] = fc;
+      } else {
+        for (std::size_t j = 1; j <= p; ++j) {
+          for (std::size_t q = 0; q < p; ++q) xs[j][q] = xs[0][q] + 0.5 * (xs[j][q] - xs[0][q]);
+          fv[j] = f(xs[j]);
+        }
+      }
+    }
+  }
+  val = fv[0];
+  return xs[0];
+}
+
+// .gphess()
+inline std::vector<double> gphess(const std::function<double(const std::vector<double> &)> &g,
+                                  const std::vector<double> &p) {
+  const std::size_t q = p.size();
+  std::vector<double> e(q), h(q * q);
+  for (std::size_t i = 0; i < q; ++i) e[i] = 1e-4 * std::max(1.0, std::fabs(p[i]));
+  auto at = [&](std::size_t i, double si, std::size_t j, double sj) {
+    std::vector<double> z = p;
+    z[i] += si * e[i];
+    z[j] += sj * e[j];
+    return g(z);
+  };
+  for (std::size_t i = 0; i < q; ++i) {
+    for (std::size_t j = i; j < q; ++j) {
+      double v;
+      if (i == j) {
+        std::vector<double> a = p, b = p;
+        a[i] = p[i] + e[i];
+        b[i] = p[i] - e[i];
+        v = (g(a) - 2 * g(p) + g(b)) / (e[i] * e[i]);
+      } else {
+        v = (at(i, 1, j, 1) - at(i, 1, j, -1) - at(i, -1, j, 1) + at(i, -1, j, -1)) / (4 * e[i] * e[j]);
+      }
+      h[i * q + j] = h[j * q + i] = v;
+    }
+  }
+  return h;
+}
+
+// The inverse of a small matrix by Gauss-Jordan with partial pivoting;
+// false when singular.
+inline bool sminv(std::vector<double> a, std::size_t q, std::vector<double> &r) {
+  r.assign(q * q, 0);
+  for (std::size_t i = 0; i < q; ++i) r[i * q + i] = 1;
+  for (std::size_t c = 0; c < q; ++c) {
+    std::size_t pv = c;
+    for (std::size_t i = c + 1; i < q; ++i) {
+      if (std::fabs(a[i * q + c]) > std::fabs(a[pv * q + c])) pv = i;
+    }
+    if (!(std::fabs(a[pv * q + c]) > 1e-300)) return false;
+    for (std::size_t j = 0; j < q; ++j) {
+      std::swap(a[c * q + j], a[pv * q + j]);
+      std::swap(r[c * q + j], r[pv * q + j]);
+    }
+    const double d = a[c * q + c];
+    for (std::size_t j = 0; j < q; ++j) {
+      a[c * q + j] /= d;
+      r[c * q + j] /= d;
+    }
+    for (std::size_t i = 0; i < q; ++i) {
+      if (i == c) continue;
+      const double f = a[i * q + c];
+      for (std::size_t j = 0; j < q; ++j) {
+        a[i * q + j] -= f * a[c * q + j];
+        r[i * q + j] -= f * r[c * q + j];
+      }
+    }
+  }
+  return true;
+}
+
+bool gpdfit(Ctx &c, Val &out) {
+  int ty = 0;
+  CK(ckarg(c, "type", {"gpd", "gev"}, ty));
+  Nv xv, rpv;
+  CK(numv(c, "x", xv));
+  if (c.has("rp")) {
+    CK(numv(c, "rp", rpv, -HUGE_VAL, true));
+  } else {
+    rpv.v = {10, 100};
+  }
+  double lv = 0.95;
+  CK(lev01(c, lv));
+  const std::vector<double> &x = xv.v, &rp = rpv.v;
+  const double n = static_cast<double>(x.size());
+  std::vector<double> y, est;
+  double u = nan(), val = 0;
+  bool conv = false;
+  int it = 0;
+  std::function<double(const std::vector<double> &)> g;
+  std::vector<std::string> pn;
+  if (ty == 0) {
+    if (!c.has("u")) return ckstop(c, "`u` is needed with type gpd");
+    Nv uv;
+    CK(cknum(c, c["u"], "u", uv));
+    u = uv[0];
+    for (double v : x) {
+      if (v > u) y.push_back(v - u);
+    }
+    const double k = static_cast<double>(y.size());
+    if (y.size() < 5) return ckstop(c, "fewer than 5 values above `u`");
+    for (double r : rp) {
+      if (r * k / n <= 1) return ckstop(c, "`rp` must exceed the mean spacing of excesses, %s", rfmt(n / k).c_str());
+    }
+    double my = 0;
+    for (double v : y) my += v;
+    my /= k;
+    auto f = [&](const std::vector<double> &t) { return gpnl(y, std::exp(t[0]), t[1]); };
+    const std::vector<double> o = gpnm(f, {std::log(my), 0.1}, val, conv, it);
+    est = {std::exp(o[0]), o[1]};
+    g = [&](const std::vector<double> &p) { return gpnl(y, p[0], p[1]); };
+    pn = {"sigma", "xi"};
+  } else {
+    y = x;
+    if (y.size() < 5) return ckstop(c, "fewer than 5 maxima");
+    for (double r : rp) {
+      if (r <= 1) return ckstop(c, "`rp` must be above 1 block");
+    }
+    double mn = 0, vr = 0;
+    for (double v : y) mn += v;
+    mn /= n;
+    for (double v : y) vr += (v - mn) * (v - mn);
+    vr /= n - 1;
+    const double s0 = std::sqrt(6 * vr) / M_PI;
+    if (!(s0 > 0)) return ckstop(c, "`x` is constant");
+    auto f = [&](const std::vector<double> &t) { return gvnl(y, t[0], std::exp(t[1]), t[2]); };
+    const std::vector<double> o = gpnm(f, {mn - 0.57722 * s0, std::log(s0), 0.1}, val, conv, it);
+    est = {o[0], std::exp(o[1]), o[2]};
+    g = [&](const std::vector<double> &p) { return gvnl(y, p[0], p[1], p[2]); };
+    pn = {"mu", "sigma", "xi"};
+  }
+  const std::size_t q = est.size();
+  std::vector<double> v;
+  bool ok = sminv(gphess(g, est), q, v);
+  for (std::size_t i = 0; ok && i < q; ++i) ok = v[i * q + i] > 0;
+  if (!ok) return ckstop(c, "the information matrix is not positive definite at the fit");
+  const double z = clab_qnorm(1 - (1 - lv) / 2);
+  std::vector<double> se(q), lo(q), hi(q);
+  for (std::size_t i = 0; i < q; ++i) {
+    se[i] = std::sqrt(v[i * q + i]);
+    lo[i] = est[i] - z * se[i];
+    hi[i] = est[i] + z * se[i];
+  }
+  const double k = static_cast<double>(y.size()), zeta = k / n;
+  const double xi = est[q - 1], s = est[q - 2];
+  const bool sm = std::fabs(xi) < 1e-6;
+  std::vector<double> rl, rs, rlo, rhi;
+  for (double r : rp) {
+    double e, sv;
+    if (ty == 1) {
+      const double yp = -std::log(1 - 1 / r);
+      e = sm ? est[0] - s * std::log(yp) : est[0] - s / xi * (1 - std::pow(yp, -xi));
+      double gr[3] = {1, sm ? -std::log(yp) : -(1 - std::pow(yp, -xi)) / xi,
+                      sm ? 0 : s / (xi * xi) * (1 - std::pow(yp, -xi)) - s / xi * std::pow(yp, -xi) * std::log(yp)};
+      sv = 0;
+      for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) sv += gr[i] * v[static_cast<std::size_t>(i * 3 + j)] * gr[j];
+      }
+    } else {
+      const double m = r * zeta;
+      e = sm ? u + s * std::log(m) : u + s / xi * (std::pow(m, xi) - 1);
+      double gr[3] = {sm ? s / zeta : s * std::pow(r, xi) * std::pow(zeta, xi - 1),
+                      sm ? std::log(m) : (std::pow(m, xi) - 1) / xi,
+                      sm ? 0 : -s / (xi * xi) * (std::pow(m, xi) - 1) + s / xi * std::pow(m, xi) * std::log(m)};
+      sv = gr[0] * gr[0] * zeta * (1 - zeta) / n;
+      for (int i = 0; i < 2; ++i) {
+        for (int j = 0; j < 2; ++j) sv += gr[i + 1] * v[static_cast<std::size_t>(i * 2 + j)] * gr[j + 1];
+      }
+    }
+    rl.push_back(e);
+    rs.push_back(std::sqrt(sv));
+    rlo.push_back(e - z * std::sqrt(sv));
+    rhi.push_back(e + z * std::sqrt(sv));
+  }
+  Val par, cv, rv;
+  put(par, "est", col(est));
+  put(par, "se", col(se));
+  put(par, "lo", col(lo));
+  put(par, "hi", col(hi));
+  put(par, "_row", vstrs(pn));
+  for (std::size_t i = 0; i < q; ++i) put(cv, pn[i].c_str(), col(std::vector<double>(v.begin() + static_cast<long>(i * q), v.begin() + static_cast<long>((i + 1) * q))));
+  put(rv, "rp", col(rp));
+  put(rv, "est", col(rl));
+  put(rv, "se", col(rs));
+  put(rv, "lo", col(rlo));
+  put(rv, "hi", col(rhi));
+  put(out, "par", par);
+  put(out, "cov", cv);
+  put(out, "loglik", vnum(-val));
+  put(out, "rl", rv);
+  put(out, "n", vnum(n));
+  put(out, "k", vnum(k));
+  put(out, "zeta", vnum(zeta));
+  put(out, "u", ty == 0 ? vnum(u) : Val());
+  put(out, "type", vstr(ty == 0 ? "gpd" : "gev"));
+  put(out, "conv", vbool(conv));
+  put(out, "iter", vnum(it));
+  put(out, "y", col(y));
+  put(out, "level", vnum(lv));
+  return true;
+}
+
 // @@NEXT@@
 
 }  // namespace rs
