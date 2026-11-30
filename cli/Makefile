@@ -20,10 +20,21 @@ MACH := $(shell $(CXX) -dumpmachine 2>/dev/null)
 ifneq ($(filter i386-% i486-% i586-% i686-%,$(MACH))$(findstring -m32,$(CXX) $(CXXFLAGS)),)
 ifeq ($(findstring -mfpmath,$(CXX) $(CXXFLAGS)),)
 override CXXFLAGS += -msse2 -mfpmath=sse
+else
+# x87 chosen: each value rounded to its type where it is assigned or cast
+# (C's FLT_EVAL_METHOD 2 semantics, g++ 13 and later), not kept in 80 bits
+# for as long as it stays in a register, so that a comparison of a stored
+# and a fresh value decides as with doubles
+XP := $(shell $(CXX) -fexcess-precision=standard -x c++ -fsyntax-only /dev/null 2>/dev/null && echo -fexcess-precision=standard)
+override CXXFLAGS += $(XP)
 endif
 endif
 WERROR ?= -Werror
-WARN = -std=c++17 -Wall -Wextra -pedantic $(WERROR)
+# -ffp-contract=off: no fused multiply-add where the source has a product
+# and a sum (g++ contracts in C++ even with -std=c++17, clang by default),
+# so arm64, POWER, s390x, RISC-V and x86 with FMA round as x86-64 does and
+# as the R package's references were computed
+WARN = -std=c++17 -ffp-contract=off -Wall -Wextra -pedantic $(WERROR)
 PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 LIBDIR ?= $(PREFIX)/lib

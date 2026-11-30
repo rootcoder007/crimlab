@@ -76,7 +76,8 @@ fn main() {
     if b.get_compiler().is_like_msvc() {
         b.flag("/std:c++17").flag("/EHsc").flag("/bigobj");
     } else {
-        b.flag("-std=c++17");
+        // no fused multiply-add: every processor rounds as x86-64
+        b.flag("-std=c++17").flag("-ffp-contract=off");
     }
     b.compile("crimlab");
     // dlopen() and the threads: outside libc in glibc before 2.34
