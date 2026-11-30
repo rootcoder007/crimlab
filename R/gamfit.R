@@ -135,6 +135,12 @@ gamfit <- function(x, y, fam = c("gaussian", "binomial", "poisson"),
                    level = 0.95) {
   fn <- "gamfit"
   fam <- .ckmarg("fam", fn)
+  .gamfit2(x, y, fam, nseg, lambda, w, newx, level, fn)
+}
+
+#' gamfit() from here on, split off to keep it short.
+#' @noRd
+.gamfit2 <- function(x, y, fam, nseg, lambda, w, newx, level, fn) {
   xi <- .lrnx(x, fn, cat = FALSE)
   X0 <- xi$x
   n <- nrow(X0)

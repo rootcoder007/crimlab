@@ -88,6 +88,12 @@ cldfr <- function(x, spk, k = NULL, new = NULL) {
   S <- nlevels(f)
   p <- ncol(x)
   if (S < 2L) .ckstop(fn, "`spk` must have at least two speakers")
+  .cldfr2(x, spk, k, new, fn, f, S, p)
+}
+
+#' cldfr() from here on, split off to keep it short.
+#' @noRd
+.cldfr2 <- function(x, spk, k, new, fn, f, S, p) {
   if (nrow(x) - S < p) {
     .ckstop(fn, "need at least %d rows (speakers + dimensions)", S + p)
   }

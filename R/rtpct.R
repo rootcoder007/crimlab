@@ -118,6 +118,12 @@ rtpct <- function(x, p = c(0.5, 0.9), tgt = NULL, grp = NULL, type = 7,
     r$time <- tgt
   }
   r$type <- type
+  .rtpct2(level, bad, r)
+}
+
+#' rtpct() from here on, split off to keep it short.
+#' @noRd
+.rtpct2 <- function(level, bad, r) {
   r$level <- level
   r$miss <- sum(bad)
   structure(r, class = "rtpct")

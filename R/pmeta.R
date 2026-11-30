@@ -144,6 +144,12 @@ pmeta <- function(y, se = NULL, w = NULL, mod = NULL, ord = 1,
   }
   ord <- .cknum(ord, "ord", fn, min = 1, max = 2, whole = TRUE)
   d <- .pmdes(mod, ord, k, fn)
+  .pmeta2(y, se, method, level, lab, fn, k, v, d)
+}
+
+#' pmeta() from here on, split off to keep it short.
+#' @noRd
+.pmeta2 <- function(y, se, method, level, lab, fn, k, v, d) {
   x <- d$x
   p <- ncol(x)
   fe <- .pmfit(y, x, v)

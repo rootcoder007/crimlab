@@ -143,6 +143,12 @@ rotcov <- function(pat = NULL, len = 12, start = 7, off = 0, size = 1,
   how <- rowMeans(matrix(cov, 168))
   r <- list(cov = cov, hod = hod, how = how, pat = p, days = hd,
             wkh = len * sum(p) / cl * 7, nsq = cl / sum(p) * 24 / len)
+  .rotcov2(need, fn, hd, nh, cov, r)
+}
+
+#' rotcov() from here on, split off to keep it short.
+#' @noRd
+.rotcov2 <- function(need, fn, hd, nh, cov, r) {
   if (!is.null(need)) {
     nd <- .cknum(need, "need", fn, scalar = FALSE, min = 0)
     if (!length(nd) %in% c(1L, 24L, 168L)) {

@@ -156,6 +156,12 @@ ptstaf <- function(cfs, tpc, bkup = 0, plen = 8, days = 365, share = 1 / 3,
   per <- if (!is.null(nm) && length(nm) == n) nm else as.character(seq_len(n))
   tab <- data.frame(per = per, work = work, busy = busy, duty = duty,
                     asgn = asgn, nint = nint, stringsAsFactors = FALSE)
+  .ptstaf2(on, l, busy, nint, tab)
+}
+
+#' ptstaf() from here on, split off to keep it short.
+#' @noRd
+.ptstaf2 <- function(on, l, busy, nint, tab) {
   if (!is.null(on)) {
     tab$on <- l$on
     tab$si <- busy / l$on

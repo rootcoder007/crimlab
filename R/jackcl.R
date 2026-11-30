@@ -121,6 +121,12 @@ jackcl <- function(rt, mu, c = 1, n) {
     p / sum(p)
   }, numeric(n + 1)))
   dimnames(marg) <- list(seq_len(k), j)
+  .jackcl2(rt, mu, c, n, k, v, j, marg)
+}
+
+#' jackcl() from here on, split off to keep it short.
+#' @noRd
+.jackcl2 <- function(rt, mu, c, n, k, v, j, marg) {
   x <- mu * vapply(seq_len(k), function(i) sum(pmin(j, c[i]) * marg[i, ]),
                    0)
   l <- drop(marg %*% j)

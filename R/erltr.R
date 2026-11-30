@@ -106,6 +106,12 @@ erltr <- function(lam, mu, c, plen = 1, tgt = NULL, days = 2,
   # m steps a period, each one RK4 step of .erlrk() (sub is 1 here)
   m <- max(1, ceiling(4 * plen * (max(lam) + max(c) * mu)))
   h <- plen / m
+  .erltr2(lam, mu, c, plen, tgt, days, nmax, np, m, h)
+}
+
+#' erltr() from here on, split off to keep it short.
+#' @noRd
+.erltr2 <- function(lam, mu, c, plen, tgt, days, nmax, np, m, h) {
   n <- 0:nmax
   # note: start from the stationary law of period 1 on 0..nmax (empty
   # when lam is 0), which a constant day keeps exactly

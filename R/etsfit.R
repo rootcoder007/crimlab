@@ -132,6 +132,12 @@ etsfit <- function(y, per = 1, model = "ZZZ", damped = NULL,
                    nsim = 1000, seed = NULL) {
   fn <- "etsfit"
   y <- .cknum(y, "y", fn, scalar = FALSE)
+  .etsfit2(y, per, model, damped, ic, h, level, nsim, seed, fn)
+}
+
+#' etsfit() from here on, split off to keep it short.
+#' @noRd
+.etsfit2 <- function(y, per, model, damped, ic, h, level, nsim, seed, fn) {
   n <- length(y)
   if (n < 4L) .ckstop(fn, "`y` must have at least 4 values")
   per <- .cknum(per, "per", fn, min = 1, whole = TRUE)

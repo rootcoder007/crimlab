@@ -118,6 +118,12 @@ knnfit <- function(x, y, k = 5, scale = TRUE, newx = NULL) {
       o$pred <- .l2fac(r$pred, lev)
     }
   }
+  .knnfit2(xi, lev, r, o)
+}
+
+#' knnfit() from here on, split off to keep it short.
+#' @noRd
+.knnfit2 <- function(xi, lev, r, o) {
   o$mdl <- .l2nm(r$mdl, xi$nm, lev)
   class(o) <- "knnfit"
   o

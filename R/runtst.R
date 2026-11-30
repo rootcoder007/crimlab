@@ -153,6 +153,12 @@ runtst <- function(x, thr = NULL, type = c("ab", "ud"),
   narm <- .ckflag(narm, "narm", fn)
   s <- .rtseq(x, thr, type, narm, fn)
   r <- 1 + sum(s$a[-1L] != s$a[-length(s$a)])
+  .runtst2(thr, type, alt, s, r)
+}
+
+#' runtst() from here on, split off to keep it short.
+#' @noRd
+.runtst2 <- function(thr, type, alt, s, r) {
   if (type == "ab") {
     n1 <- s$n1
     n2 <- s$n2

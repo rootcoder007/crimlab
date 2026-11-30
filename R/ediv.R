@@ -123,6 +123,12 @@ ediv <- function(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1,
     sg <- sort(c(sg, bs[1], bs[1] + 1))
   }
   cp <- sort(found$cpt[found$p <= sig & !is.na(found$p)])
+  .ediv2(x, sig, nperm, minseg, alpha, seed, tt, found, cp)
+}
+
+#' ediv() from here on, split off to keep it short.
+#' @noRd
+.ediv2 <- function(x, sig, nperm, minseg, alpha, seed, tt, found, cp) {
   st <- c(1L, cp + 1L)
   en <- c(cp, tt)
   structure(list(cpts = cp, seg = data.frame(start = st, end = en,

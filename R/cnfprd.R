@@ -166,6 +166,13 @@
 cnfprd <- function(pcal, ycal, pnew, level = 0.9, grp = NULL, newgrp = NULL,
                    fold = NULL, bycls = FALSE, ynew = NULL) {
   fn <- "cnfprd"
+  .cnfprd2(pcal, ycal, pnew, level, grp, newgrp, fold, bycls, ynew, fn)
+}
+
+#' cnfprd() from here on, split off to keep it short.
+#' @noRd
+.cnfprd2 <- function(pcal, ycal, pnew, level, grp, newgrp, fold, bycls, ynew,
+                     fn) {
   a <- 1 - .cknum(level, "level", fn, min = 0, max = 1)
   if (a <= 0 || a >= 1) .ckstop(fn, "`level` must be strictly between 0 and 1")
   cls <- is.matrix(pcal)

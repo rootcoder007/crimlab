@@ -155,6 +155,12 @@ mxlgt <- function(y, x, rand, dist = "n", ref = NULL, ndraw = 100,
   fn <- "mxlgt"
   if (anyNA(y) || !length(y)) .ckstop(fn, "`y` must have no missing values")
   f <- factor(y)
+  .mxlgt2(x, rand, dist, ref, ndraw, level, maxit, fn, f)
+}
+
+#' mxlgt() from here on, split off to keep it short.
+#' @noRd
+.mxlgt2 <- function(x, rand, dist, ref, ndraw, level, maxit, fn, f) {
   lv <- levels(f)
   jj <- length(lv)
   if (jj < 3L) .ckstop(fn, "`y` needs 3 categories or more")

@@ -86,6 +86,12 @@ fluidq <- function(tb, lam, mu) {
   q <- 0
   tot <- 0
   clr <- NA_real_
+  .fluidq2(tb, lam, mu, m, tt, qq, q, tot, clr)
+}
+
+#' fluidq() from here on, split off to keep it short.
+#' @noRd
+.fluidq2 <- function(tb, lam, mu, m, tt, qq, q, tot, clr) {
   for (j in seq_len(m)) {
     d <- tb[j + 1] - tb[j]
     s <- lam[j] - mu[j]

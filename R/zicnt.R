@@ -77,7 +77,8 @@
 #' `maxit` steps, from \eqn{\beta = (\log\bar y, 0,
 #' \dots)}{b = (log mean(y), 0, ...)} (less the mean log exposure),
 #' \eqn{\gamma = 0}, \eqn{\log\theta = 0}. `conv` is `FALSE` when the
-#' steps ran out; `iter` counts the steps. Cost \eqn{O(n q)} per evaluation. Points with \eqn{|\log
+#' steps ran out; `iter` counts the steps. Cost \eqn{O(n q)} per evaluation.
+#' Points with \eqn{|\log
 #' \theta| \ge 230} are outside the domain. For \eqn{\theta > 10^3
 #' \max(y_i, 1)} the differences \eqn{\log\Gamma(y + \theta) -
 #' \log\Gamma(\theta)} and \eqn{\psi(y + \theta) - \psi(\theta)} are

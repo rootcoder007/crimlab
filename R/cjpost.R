@@ -113,6 +113,12 @@ cjpost <- function(x, n, fam = c("binom", "pois"), a = 1, b = 1,
   b <- .cknum(b, "b", fn, positive = TRUE)
   level <- .xpopen(level, "level", fn)
   q <- (1 - level) / 2
+  .cjpost2(x, n, fam, a, b, level, thr, fn, q)
+}
+
+#' cjpost() from here on, split off to keep it short.
+#' @noRd
+.cjpost2 <- function(x, n, fam, a, b, level, thr, fn, q) {
   if (fam == "binom") {
     pa <- a + x
     pb <- b + n - x

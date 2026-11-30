@@ -155,6 +155,12 @@ gpdfit <- function(x, u = NULL, type = c("gpd", "gev"), rp = c(10, 100),
   }
   pn <- if (type == "gpd") c("sigma", "xi") else c("mu", "sigma", "xi")
   est <- stats::setNames(o$par, pn)
+  .gpdfit2(u, type, rp, level, n, y, k, o, est)
+}
+
+#' gpdfit() from here on, split off to keep it short.
+#' @noRd
+.gpdfit2 <- function(u, type, rp, level, n, y, k, o, est) {
   v <- o$cov
   dimnames(v) <- list(names(est), names(est))
   z <- stats::qnorm(1 - (1 - level) / 2)

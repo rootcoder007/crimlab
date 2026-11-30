@@ -128,6 +128,12 @@ pexcs <- function(x, n, grp = NULL, pstar = NULL, lim = 0.9, site = NULL) {
     .pxpop(x[g == u], n[g == u], ps[[u]], u, fn)
   }))
   j <- match(g, pop$grp)
+  .pexcs2(x, n, pstar, lim, m, g, s, pop, j)
+}
+
+#' pexcs() from here on, split off to keep it short.
+#' @noRd
+.pexcs2 <- function(x, n, pstar, lim, m, g, s, pop, j) {
   a <- pop$alpha[j]
   b <- pop$beta[j]
   pt <- pop$pstar[j]

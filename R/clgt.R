@@ -119,6 +119,12 @@ clgt <- function(data, y, x, case, level = 0.95, tol = 1e-10, maxit = 100) {
       .ckstop(f, "`%s` is not a column of `data`.", v)
     }
   }
+  .clgt2(data, y, x, case, level, tol, maxit, f)
+}
+
+#' clgt() from here on, split off to keep it short.
+#' @noRd
+.clgt2 <- function(data, y, x, case, level, tol, maxit, f) {
   for (v in c(y, x)) {
     if (!is.numeric(data[[v]]) && !is.logical(data[[v]])) {
       .ckstop(f, "column `%s` must be numeric.", v)

@@ -167,6 +167,12 @@ nstlgt <- function(y, x = NULL, nest, ref = NULL, common = FALSE,
   if (any(tabulate(f, jj) == 0L)) {
     .ckstop(fn, "every category of `y` needs units")
   }
+  .nstlgt2(x, nest, ref, common, level, maxit, fn, f, lv)
+}
+
+#' nstlgt() from here on, split off to keep it short.
+#' @noRd
+.nstlgt2 <- function(x, nest, ref, common, level, maxit, fn, f, lv) {
   n <- length(f)
   yi <- as.integer(f)
   xm <- cbind(1, if (is.null(x)) matrix(0, n, 0L) else .esxm(x, n, fn, "x"))

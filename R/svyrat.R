@@ -184,6 +184,12 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
   }
   if (is.null(tx)) .ckstop(fn, "`tx`, the population total of `x`, is needed")
   tx <- .cknum(tx, "tx", fn)
+  .svyrat2(y, x, tx, w, type, N, level, lonely, fn, d, n)
+}
+
+#' svyrat() from here on, split off to keep it short.
+#' @noRd
+.svyrat2 <- function(y, x, tx, w, type, N, level, lonely, fn, d, n) {
   wy <- sum(d$w * d$y)
   wx <- sum(d$w * d$x)
   nh <- sum(d$w)
