@@ -63,8 +63,9 @@ test_that("smxsrf is the paper's sigma(x41, x42) (p. 227) and its smoothing", {
   expect_equal(r$z[, , 1], sqrt(s$z[, , 1]), tolerance = 1e-12)
   j <- smxsrf(X4, D4, k = 4, j = 1, xlim = c(-2, 8), ylim = c(-4, 4),
               ngrid = 6)
-  expect_equal(j$z[, , 1], outer(j$x, j$y, function(a, b)
-    (5 - sqrt(a^2 + b^2))^2), tolerance = 1e-12)
+  expect_equal(j$z[, , 1], outer(j$x, j$y, function(a, b) {
+    (5 - sqrt(a^2 + b^2))^2
+  }), tolerance = 1e-12)
   # full: all pairs; the constant pairs add their stress
   f <- smxsrf(X4, D4, k = 4, xlim = c(-2, 8), ylim = c(-4, 4), ngrid = 6,
               full = TRUE)
@@ -86,24 +87,28 @@ test_that("smxcrv gives eqs. 3 and 5 and labels touching the curves", {
   expect_equal(r$hg, ifelse(abs(t) < gm, t^2 / (2 * gm) + gm / 2, abs(t)),
                tolerance = 1e-14)
   # eq. 6: tau(gamma) is smallest near .6922 e
-  tau <- function(c) stats::integrate(function(u) {
-    (ifelse(u < c * e, u^2 / (2 * c * e) + c * e / 2, u) -
-       (u^2 * (3 * e - u) / (3 * e^2) + e / 3))^2
-  }, 0, e)$value
+  tau <- function(c) {
+    stats::integrate(function(u) {
+      (ifelse(u < c * e, u^2 / (2 * c * e) + c * e / 2, u) -
+         (u^2 * (3 * e - u) / (3 * e^2) + e / 3))^2
+    }, 0, e)$value
+  }
   expect_equal(stats::optimize(tau, c(0.3, 1))$minimum, 0.692258,
                tolerance = 1e-4)
   # each arrow ends on its curve (the shaft's second point)
   tip <- r$sx[seq(2, length(r$sx), by = 6)]
   y <- r$sy[seq(2, length(r$sy), by = 6)]
-  f <- list(function(u) ifelse(abs(u) < e, u^2 * (3 * e - abs(u)) /
-                                 (3 * e^2) + e / 3, abs(u)),
+  f <- list(function(u) {
+    ifelse(abs(u) < e, u^2 * (3 * e - abs(u)) / (3 * e^2) + e / 3, abs(u))
+  },
             function(u) ifelse(abs(u) < e, u^2 / (2 * e) + e / 2, abs(u)),
             abs)
   expect_equal(y[c(1, 2, 3)], c(f[[1]](tip[1]), f[[2]](tip[2]), abs(tip[3])),
                tolerance = 1e-12)
 })
 
-Z9 <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10), c(2, -1, 10, -10, 9, -5, 7, -7, 1))
+Z9 <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
+            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 
 test_that("shpsrf is L / n and its majoriser touches at x0 from above", {
   for (p in c(1, 1.5, 2, 3, Inf)) {
@@ -120,7 +125,7 @@ test_that("shpsrf is L / n and its majoriser touches at x0 from above", {
   }
 })
 
-test_that("smacf's bound and relaxed updates keep the descent and its fixed point", {
+test_that("smacf's bound and relaxed updates keep the descent", {
   set.seed(11)
   Y <- matrix(rnorm(24), 12)
   D <- as.matrix(dist(Y)) + abs(rnorm(144, sd = 0.05))
@@ -156,8 +161,8 @@ test_that("smxcmp reports stress-1 and the paper's table shape", {
   expect_equal(r$sd, apply(r$stress, 2, stats::sd), tolerance = 1e-12)
   expect_equal(r$min, apply(r$stress, 2, min))
   expect_equal(r$nbest, colSums(r$stress <= r$best + 1e-4))
-  expect_equal(r$box, apply(r$stress, 2, function(v) grDevices::boxplot.stats(v)$stats),
-               tolerance = 1e-14)
+  bx <- apply(r$stress, 2, function(v) grDevices::boxplot.stats(v)$stats)
+  expect_equal(r$box, bx, tolerance = 1e-14)
   # error-free city-block data (their section 5.1): smoothing reaches the
   # lowest stress at least as often as plain SMACOF from the same starts
   expect_gte(r$nbest[1], r$nbest[2])
@@ -178,7 +183,8 @@ test_that("smxsim follows the design and summarises each cell", {
     v <- s$starts$stress[s$starts$cell == i]
     expect_length(v, 4)
     expect_equal(s$cells$mean[i], mean(v), tolerance = 1e-14)
-    expect_equal(s$box[, i], grDevices::boxplot.stats(v)$stats, tolerance = 1e-14)
+    expect_equal(s$box[, i], grDevices::boxplot.stats(v)$stats,
+                 tolerance = 1e-14)
   }
   # error-free distances have a zero-stress solution, reached by some start
   expect_lt(min(s$cells$min[s$cells$err == 0]), 1e-3)
@@ -222,7 +228,8 @@ test_that("shpsim: the analysis of variance adds up and matches lm()", {
   a <- stats::anova(stats::lm(y ~ factor(err) * factor(angle) * factor(n),
                               data = ru))
   expect_equal(tb$SS[c(1, 2, 3, 4, 5, 6, 7, 8)],
-               unname(a[["Sum Sq"]][c(1, 2, 3, 4, 5, 6, 7, 8)]), tolerance = 1e-9)
+               unname(a[["Sum Sq"]][c(1, 2, 3, 4, 5, 6, 7, 8)]),
+               tolerance = 1e-9)
   # n random: e against e x n, a against a x n
   expect_equal(tb$F[1], tb$MS[1] / tb$MS[5], tolerance = 1e-12)
   expect_equal(tb$F[2], tb$MS[2] / tb$MS[6], tolerance = 1e-12)
@@ -236,7 +243,8 @@ test_that("the plots draw the core geometry", {
     grDevices::dev.off()
     unlink(f)
   })
-  expect_silent(plot(smxsrf(X4, D4, k = 4, eps = c(2, 5), ngrid = 11, root = TRUE)))
+  expect_silent(plot(smxsrf(X4, D4, k = 4, eps = c(2, 5), ngrid = 11,
+                            root = TRUE)))
   expect_silent(plot(smxsrf(X4, D4, k = 4, ngrid = 11), type = "contour"))
   expect_silent(plot(smxcrv()))
   expect_silent(plot(shpsrf(Z9, ngrid = 11, x0 = c(2, 0))))

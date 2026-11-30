@@ -54,7 +54,7 @@ test_that("smacf p = 3 reaches the brute-force minimum with smoothing", {
   expect_lt(r$stress, .bf(Dn, 3) + 1e-4)
 })
 
-test_that("smacf p = Inf: the global minimum is a fixed point; smoothing helps", {
+test_that("smacf p = Inf: the global minimum is a fixed point", {
   # brute force (Nelder-Mead, 40 starts) finds 0.0981818; the majorisation
   # returns to it from a perturbed start, but smoothed random starts do not
   # reach its narrow basin on these data (best 0.30375)

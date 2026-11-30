@@ -3,8 +3,8 @@
 zdr <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
              c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 
-.lv <- function(z, x, p, w = c(1, 1), T = diag(2)) {
-  V <- sweep(z %*% T, 2, w, "*")
+.lv <- function(z, x, p, w = c(1, 1), rt = diag(2)) {
+  V <- sweep(z %*% rt, 2, w, "*")
   U <- abs(sweep(-V, 2, x, "+"))
   d <- if (is.infinite(p)) apply(U, 1, max) else rowSums(U^p)^(1 / p)
   sum(d^2) - sum(d)^2 / nrow(z)

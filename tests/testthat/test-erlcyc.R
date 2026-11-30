@@ -36,15 +36,21 @@ test_that("erlcyc reproduces the example of section 2.1", {
   }
 }
 test_that("erlcyc rules follow their definitions on a sinusoid", {
-  lb <- 30; ra <- 0.8; mu <- 2; tc <- 12; pl <- 2; ph <- 1
+  lb <- 30
+  ra <- 0.8
+  mu <- 2
+  tc <- 12
+  pl <- 2
+  ph <- 1
   e <- erlcyc(lbar = lb, ra = ra, mu = mu, tgt = 0.1, plen = pl, cyc = tc,
               ph = ph, rules = c("savg", "smax", "smix", "lavg"),
               mx = "exact", nrec = 48, nint = 12)
   w <- 2 * pi / tc
   lam <- function(t) lb * (1 + ra * sin(w * (t - ph)))
   t0 <- seq(0, tc - pl, by = pl)
-  avg <- vapply(t0, function(a) integrate(lam, a, a + pl,
-                                          rel.tol = 1e-12)$value / pl, 0)
+  avg <- vapply(t0, function(a) {
+    integrate(lam, a, a + pl, rel.tol = 1e-12)$value / pl
+  }, 0)
   mx <- vapply(t0, function(a) {
     -optimize(function(t) -lam(t), c(a, a + pl), tol = 1e-12)$objective
   }, 0)
@@ -59,8 +65,9 @@ test_that("erlcyc rules follow their definitions on a sinusoid", {
   expect_equal(st$leff[st$rule == "smix"], ifelse(up, avg,
                pmax(mx, lam(t0), lam(t0 + pl))), tolerance = 1e-8)
   L <- atan(w / mu) / w
-  lag <- vapply(t0, function(a) integrate(lam, a - L, a + pl - L,
-                                          rel.tol = 1e-12)$value / pl, 0)
+  lag <- vapply(t0, function(a) {
+    integrate(lam, a - L, a + pl - L, rel.tol = 1e-12)$value / pl
+  }, 0)
   expect_equal(st$leff[st$rule == "lavg"], lag, tolerance = 1e-10)
   expect_equal(e$lag, L)
   expect_equal(st$s[st$rule == "savg"],
@@ -148,7 +155,10 @@ test_that("rates constant in periods give erlstf(tv = TRUE)", {
 })
 
 test_that("erlinf: the closed form equals the solved ODE m' = lam - mu m", {
-  lb <- 200; ra <- 0.5; mu <- 2; tc <- 48
+  lb <- 200
+  ra <- 0.5
+  mu <- 2
+  tc <- 48
   i <- erlinf(lbar = lb, ra = ra, mu = mu, cyc = tc, n = 96)
   w <- 2 * pi / tc
   lam <- function(t) lb * (1 + ra * sin(w * t))

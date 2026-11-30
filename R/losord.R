@@ -33,7 +33,8 @@
 #' For each row \eqn{g}{g} of \eqn{\hat B}{Bhat},
 #' \deqn{\mathrm{DISCRIM}_g = \frac{\#\{\text{distinct } \hat b_{gm}\} -
 #' 1}{q(q-1)/2 - 1}, \quad \mathrm{DENSE}_g = \frac{p - g}{p - 1}, \quad
-#' \mathrm{ADEQU}_g = \mathrm{DISCRIM}_g \, \mathrm{DENSE}_g^{\mathrm{EXPO}}.}{DISCRIM_g
+#' \mathrm{ADEQU}_g = \mathrm{DISCRIM}_g \,
+#' \mathrm{DENSE}_g^{\mathrm{EXPO}}.}{DISCRIM_g
 #' = (number of distinct bhat_gm - 1) / (q (q - 1) / 2 - 1), DENSE_g = (p -
 #' g) / (p - 1), ADEQU_g = DISCRIM_g DENSE_g^EXPO.}
 #' Rows are examined in turn; when ADEQU has not increased for

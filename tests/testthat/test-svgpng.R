@@ -66,7 +66,7 @@ test_that("edge coverage is the area inside, to 1/16 across rows", {
 })
 
 test_that("even-odd and non-zero rules differ on a ring", {
-  ring <- 'M1 1H9V9H1Z M3 3H7V7H3Z'
+  ring <- "M1 1H9V9H1Z M3 3H7V7H3Z"
   nz <- grey(doc(paste0('<path d="', ring, '"/>')))
   eo <- grey(doc(paste0('<path d="', ring, '" fill-rule="evenodd"/>')))
   expect_equal(nz[5, 5], 0)

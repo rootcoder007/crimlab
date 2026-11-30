@@ -151,4 +151,3 @@ print.ebwt <- function(x, ...) {
   if (!is.na(x$att)) cat("effect on the treated:", format(x$att), "\n")
   invisible(x)
 }
-
