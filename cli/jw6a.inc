@@ -237,4 +237,71 @@ bool jacknw(Ctx &c, Val &out) {
   return true;
 }
 
+// NA for a missing number.
+inline Val numna(double x) { return std::isnan(x) ? Val() : vnum(x); }
+
+bool fluidq(Ctx &c, Val &out) {
+  Nv tb, lv, mv;
+  CK(vec(c, "tb", tb, -HUGE_VAL));
+  const std::size_t m = tb.n() < 1 ? 0 : tb.n() - 1;
+  bool inc = m >= 1;
+  for (std::size_t j = 0; inc && j < m; ++j) inc = tb[j + 1] - tb[j] > 0;
+  if (!inc) return ckstop(c, "`tb` must be at least two increasing numbers");
+  CK(vec(c, "lam", lv, 0));
+  CK(vec(c, "mu", mv, 0));
+  std::vector<double> tt{tb[0]}, qq{0.0};
+  double q = 0, tot = 0, clr = NAN;
+  for (std::size_t j = 0; j < m; ++j) {
+    const double d = tb[j + 1] - tb[j], s = lv[j % lv.n()] - mv[j % mv.n()];
+    if (q > 0 && s < 0 && q / -s < d) {
+      const double te = q / -s;
+      tot += q * te / 2;
+      tt.push_back(tb[j] + te);
+      qq.push_back(0);
+      clr = tb[j] + te;
+      q = 0;
+    } else if (q > 0 || s > 0) {
+      const double q1 = std::max(q + s * d, 0.0);
+      tot += (q + q1) / 2 * d;
+      if (q1 == 0 && q > 0) clr = tb[j + 1];
+      q = q1;
+    }
+    tt.push_back(tb[j + 1]);
+    qq.push_back(q);
+  }
+  if (q > 0) clr = NAN;
+  // A at the breakpoints (cumsum of R: plain double sums), then linear
+  // interpolation at the vertices as approx() does
+  std::vector<double> a(m + 1, 0.0);
+  for (std::size_t j = 0; j < m; ++j) a[j + 1] = a[j] + lv[j % lv.n()] * (tb[j + 1] - tb[j]);
+  std::vector<double> av(tt.size()), dv(tt.size());
+  std::size_t j = 0;
+  for (std::size_t i = 0; i < tt.size(); ++i) {
+    while (j + 1 < m && tt[i] > tb[j + 1]) ++j;
+    const double w = (tt[i] - tb[j]) / (tb[j + 1] - tb[j]);
+    av[i] = tt[i] == tb[j + 1] ? a[j + 1] : a[j] + w * (a[j + 1] - a[j]);
+    dv[i] = av[i] - qq[i];
+  }
+  const double n = a[m];
+  std::size_t im = 0;
+  for (std::size_t i = 1; i < qq.size(); ++i) {
+    if (qq[i] > qq[im]) im = i;
+  }
+  Frame fr;
+  fr.num("t", tt);
+  fr.num("a", av);
+  fr.num("d", dv);
+  fr.num("q", qq);
+  out = vobj();
+  put(out, "path", fr.o);
+  put(out, "tot", vnum(tot));
+  put(out, "mean", vnum(n > 0 ? tot / n : 0));
+  put(out, "qmax", vnum(qq[im]));
+  put(out, "tmax", vnum(tt[im]));
+  put(out, "clear", numna(clr));
+  put(out, "qend", vnum(q));
+  put(out, "n", vnum(n));
+  return true;
+}
+
 }  // namespace w6a

@@ -23,3 +23,9 @@ ok("jacknw", gam = c(35, 0, 0), rt = rbind(c(0, 0.55, 0.45), c(0, 0, 0.02), c(0,
    mu = c(120, 10, 3), c = c(1, 3, 7))
 ok("jacknw", gam = c(1, 0), rt = rbind(c(0, 1), c(0, 0)), mu = c(2, 3))
 bad("jacknw", gam = c(1, 0), rt = rbind(c(0, 1), c(1, 0)), mu = c(9, 9))
+
+# fluidq()
+ok("fluidq", tb = c(0, 20, 40, 80), lam = c(10, 40, 5), mu = 20)
+ok("fluidq", tb = c(0, 5, 15), lam = 5, mu = c(0, 10))
+ok("fluidq", tb = c(0, 10), lam = 5, mu = 2)
+bad("fluidq", tb = c(0, 2, 1), lam = 1, mu = 1)

@@ -76,3 +76,21 @@ def jacknw(gam: Any, rt: Any, mu: Any, c: Any = 1) -> Any:
     :math:`W=\sum L_i/\sum\gamma_i` (Shortle et al. 2018, section 5.2).
     """
     return jcall("jacknw", gam=gam, rt=rt, mu=mu, c=c)
+
+
+def fluidq(tb: Any, lam: Any, mu: Any) -> Any:
+    r"""Deterministic fluid queue: cumulative arrival and departure curves.
+
+    The arguments and the result are those of R's ``fluidq()``: ``tb``
+    the breakpoints, ``lam`` and ``mu`` the arrival rate and capacity on
+    each interval. The result has ``path`` (``t``, ``a``, ``d``, ``q``),
+    ``tot``, ``mean``, ``qmax``, ``tmax``, ``clear``, ``qend`` and ``n``.
+
+    Notes
+    -----
+    :math:`dD/dt=\mu(t)` while :math:`A(t)>D(t)`, else
+    :math:`\min(\lambda(t),\mu(t))` (Shortle et al. 2018, eqs. 8.31-8.32);
+    total delay :math:`\int (A-D)\,dt`, exact over the piecewise-linear
+    queue; mean delay = total / :math:`A(t_m)`.
+    """
+    return jcall("fluidq", tb=tb, lam=lam, mu=mu)
