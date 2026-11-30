@@ -150,17 +150,17 @@
 #' @param w `NULL` or weights from 0, one per row (population, matching
 #'   weights); rows of weight 0 take no part.
 #' @param fe `"both"` (unit and period effects) or `"time"` (period effects
-#'   only).
+#'   only). Default `"both"`.
 #' @param fam `"ols"` (least squares), `"pois"` (Poisson) or `"nb"`
-#'   (negative binomial) regression.
+#'   (negative binomial) regression. Default `"ols"`.
 #' @param expo `NULL` or the exposure of each row for counts (population,
 #'   person-days): positive numbers; its logarithm is the offset.
 #' @param loo `TRUE` for the estimate leaving out each ever-treated unit in
-#'   turn.
-#' @param bacon `TRUE` for the Goodman-Bacon decomposition.
+#'   turn. Default `FALSE`.
+#' @param bacon `TRUE` for the Goodman-Bacon decomposition. Default `FALSE`.
 #' @param mtch `0`, or the number of comparison units matched to each
 #'   treated unit before the fit (more than there are comparison units
-#'   matches them all).
+#'   matches them all). Default `0`.
 #' @param exact `NULL` or labels, constant within units: match only within
 #'   them (a region, a district).
 #' @param calip `NULL` or the largest distance of a match, in standard

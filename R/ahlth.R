@@ -99,7 +99,7 @@
 #'   Huangfu and Atkinson 2020, RR 1.02 and 1.03 per 10 micrograms per cubic
 #'   metre) or \code{"chiast"} (incident childhood asthma, not deaths;
 #'   Khreis et al. 2017, OR 1.05 per 4 micrograms per cubic metre, scaled to
-#'   per 10).
+#'   per 10). Default `"allcause"`.
 #' @param refconc Counterfactual concentration below which no excess risk is
 #'   assumed. PM2.5 default 5.8, the lower bound of the GBD 2019 theoretical
 #'   minimum risk exposure level (the WHO 2021 guideline is 5); NO2 default
@@ -416,7 +416,7 @@ print.attrfrac <- function(x, ...) {
 #' @param betaperunit Log relative risk per unit of exposure (per unit, not
 #'   per 10), a single finite number.
 #' @param rare,hirate \code{TRUE} to admit a baseline rate below 1e-5 or
-#'   above 0.1 per person-year.
+#'   above 0.1 per person-year. Defaults `rare = FALSE`, `hirate = FALSE`.
 #' @return A single number: the expected cases avoided per year (negative
 #'   for an increase in exposure).
 #' @seealso \code{\link{polbrdn}}.
@@ -515,11 +515,13 @@ mortdisp <- function(
 #'   800 per 100,000).
 #' @param pop At-risk population (persons).
 #' @param poll \code{"PM2.5"} (also written \code{"PM25"}) or \code{"NO2"},
-#'   in either case.
+#'   in either case. Default `"NO2"`.
 #' @param y Outcome key passed to the concentration-response function.
+#'   Default `"allcause"`.
 #' @param refconc Counterfactual concentration; \code{NULL} takes the
 #'   pollutant's default (PM2.5 5.8, NO2 10).
 #' @param rare,hirate As in \code{\link{mortdisp}}.
+#'   Defaults `rare = FALSE`, `hirate = FALSE`.
 #' @param x An object of class `polbrdn`.
 #' @inheritParams freqtbl
 #' @return A list of class \code{polbrdn} with: \code{paf},
@@ -655,6 +657,8 @@ polbrdn <- function(
 #'   the label, exposure, population and rate; defaults \code{"fsa"},
 #'   \code{"exposure"}, \code{"population"} and \code{"brate"}.
 #' @param poll,y,rare,hirate Passed to \code{\link{polbrdn}} for every area.
+#'   Defaults `poll = "NO2"`, `y = "allcause"`, `rare = FALSE`, `hirate =
+#'   FALSE`.
 #' @param x An object of class `polbrdarea`.
 #' @inheritParams freqtbl
 #' @return A data frame of class \code{polbrdarea} with one row per area,

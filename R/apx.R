@@ -11,7 +11,7 @@
 #' (offset) and robust standard errors of several kinds. This is the
 #' estimator of Bondy, Roth and Sager (2020): daily counts of offences by
 #' ward, ward fixed effects and time effects, and ward population as the
-#' offset. It serves any count by place and period against any exposure.
+#' offset. It applies to any count by place and period and any exposure.
 #'
 #' The model is
 #' \deqn{E(y_{it} \mid x_{it}) = \mu_{it} = \exp(x_{it}'b + a_i + g_t +
@@ -48,7 +48,7 @@
 #' demeans the working response and the regressors by the fixed effects
 #' (alternating projections, until the group means left are below `tol` of
 #' each column's largest value; with three or more sets each sweep takes
-#' every set in turn, and one or two sets are done exactly as before), starting
+#' every set in turn), starting
 #' from `mu = (y + mean(y)) / 2`,
 #' until the relative change of the deviance is below 1e-10. A regressor
 #' that does not vary within the fixed effects is refused.
@@ -83,9 +83,9 @@
 #' polluted air raises anxiety and unethical behaviour (Lu et al. 2018),
 #' summarised in a meta-analysis (Lu et al. 2020); a commentary with new
 #' studies argued that the effect is limited in generality (Heck et al.
-#' 2020). These are experiments
-#' and a meta-analysis, not estimators: they motivate the designs here and
-#' are cited as their mechanism literature and its critique.
+#' 2020). These experiments and the meta-analysis supply no estimator; they
+#' are cited for the mechanism that motivates the designs here, and for its
+#' critique.
 #'
 #' Standard errors (`se`), all from the rows' scores `s_i` at the final fit
 #' and the bread `(X'WX)^-1` of the demeaned regressors `X`:
@@ -106,8 +106,8 @@
 #' `n = floor(4 (T / 100)^(2/9))`,
 #' `T` the most days of a unit and `sigma_j` the sum of the
 #' products of the rows' scores (summed over the coefficients) of one unit
-#' `j` days apart (the earlier default here, `floor(4 (T / 100)^(2/9))`, is
-#' their lag-selection parameter `n`, not the lag); the appendix of
+#' `j` days apart (`n` is their lag-selection parameter, not the lag); the
+#' appendix of
 #' Herrnstadt and others 2021); `"boot"` (a cluster bootstrap
 #' over the first `clus` column, `nboot` draws from R's generator, each
 #' refitting the model); `"quasi"` (the quasi-Poisson variance, the
@@ -186,9 +186,9 @@
 #' @param twc,psd The two-way factors, `"min"` or `"each"`, and `"none"`
 #'   or `"eig"`: see Two-way clustering.
 #' @param sep `"fe"`, `"sst"` or `"none"`: see Separation.
-#' @param level The confidence level of the intervals.
-#' @param tol The convergence tolerance of the demeaning.
-#' @param maxit The most iterations of the fit.
+#' @param level The confidence level of the intervals. Default `0.95`.
+#' @param tol The convergence tolerance of the demeaning. Default `1e-12`.
+#' @param maxit The most iterations of the fit. Default `100`.
 #' @param object An object of class `ppmlfe`.
 #' @param ... Not used by `print()` and `summary()`; for `plot()`, passed
 #'   to the base-graphics call.
@@ -393,7 +393,7 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #' days whose exposure the instrument moves (a local effect when effects
 #' differ between them).
 #'
-#' What an instrument must satisfy, in plain words. Relevance: it moves the
+#' What an instrument must satisfy. Relevance: it moves the
 #' exposure, after the fixed effects and controls. Exclusion: it changes
 #' the outcome only through the exposure. Wind direction moves pollution,
 #' but if it also moves where people are (a wind off a lake on a warm day)
@@ -1206,9 +1206,9 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #' @param se `"cluster"` or `"hc1"`.
 #' @param ssc `"G"` or `"none"`: the small-sample factor.
 #' @param tol The convergence tolerance: the largest change of a
-#'   coefficient relative to 1 plus its size.
+#'   coefficient relative to 1 plus its size. Default `1e-10`.
 #' @param maxit The most Gauss-Newton iterations of a step (and the most
-#'   weights for `"iter"`).
+#'   weights for `"iter"`). Default `100`.
 #' @param object An object of class `expgmm`.
 #' @inheritParams ppmlfe
 #' @return An object of class `expgmm`, a list: `coef` (as in [ppmlfe()],
@@ -1457,12 +1457,12 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #' @param dir Wind directions in degrees (numbers; `NA` gives a row of
 #'   `NA`, and is left out of a group's average).
 #' @param width The width of a sector in degrees; it must divide 360 into
-#'   at most 67108864 (2^26) sectors.
-#' @param start Where the first sector begins, in degrees.
+#'   at most 67108864 (2^26) sectors. Default `90`.
+#' @param start Where the first sector begins, in degrees. Default `0`.
 #' @param area `NULL` or the area of each direction (labels; constant
 #'   within a `by` group): one set of indicators per area, in sorted order
 #'   of the labels.
-#' @param base The sector left out, counted from 1.
+#' @param base The sector left out, counted from 1. Default `1`.
 #' @param sect `NULL`, or two numbers `c(from, to)` in degrees: then one
 #'   indicator, 1 when the wind blows from between `from` (included) and
 #'   `to` (excluded), going clockwise; `width`, `start`, `base` and `edges`
@@ -1472,7 +1472,7 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #' @param avg `"vector"`, `"mode"` or `"mean"`: how a group's directions
 #'   become one.
 #' @param share `TRUE` for the shares of each group's directions in each
-#'   sector.
+#'   sector. Default `FALSE`.
 #' @param spd `NULL` or wind speeds, weights of the vector average.
 #' @return A numeric matrix, one row per direction (or per `by` group,
 #'   named by it), columns named `"w<from>_<to>"`, with `":<area>"` added
@@ -1977,17 +1977,18 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #'   source is a point).
 #' @param area `NULL` or the name of the area column (needed for point
 #'   sources and for `agg = FALSE`).
-#' @param tol The angle in degrees, above 0 and at most 90.
+#' @param tol The angle in degrees, above 0 and at most 90. Default `60`.
 #' @param band The largest distance of an area from its source, in the
-#'   coordinates' unit.
+#'   coordinates' unit. Default `Inf`.
 #' @param dist `NULL` or increasing breaks of distance from 0 for rings.
 #' @param twin `"drop"`, `"near"` or `"keep"`.
 #' @param agg `TRUE` to sum the areas on each side of each segment by day.
+#'   Default `TRUE`.
 #' @param norm `"mean"`, `"none"`, `"log"` or `"pois"`.
 #' @param wx `NULL` or the names of weather columns, constant within a side
 #'   and day.
 #' @param se,ssc,lag,nboot,seed As in [ppmlfe()]; the units of `"nw"` are
-#'   the sides (areas) and the time is `day`.
+#'   the sides (areas) and the time is `day`. Default `nboot = 199`.
 #' @param clus `NULL` (for `"cluster"`, the sides) or the names of cluster
 #'   columns, constant within each side (area) and day.
 #' @param offs `NULL` or offsets (in the coordinates' unit, positive to the

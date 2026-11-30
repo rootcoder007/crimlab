@@ -114,6 +114,7 @@
 #' @param nbr For `"nbr"`, the name of the column naming each row's nearest
 #'   neighbouring place (a value of `unit`).
 #' @param z The number of standard deviations above the background.
+#'   Default `1.64`.
 #' @param seas `NULL` (meteorological seasons of a date `day`: dates, or
 #'   ISO date text such as `"2024-06-01"`; a `day` of numbers has no
 #'   seasons) or the name of a season column.
@@ -258,10 +259,10 @@ smkiv <- function(
 #' @inheritParams dosebin
 #' @param unit,day The names of the place and day columns (days numbers or
 #'   dates).
-#' @param thr A day is exposed when `var` is above `thr`.
+#' @param thr A day is exposed when `var` is above `thr`. Default `0`.
 #' @param cap The day of a run from which one indicator takes all, at most
-#'   67108864 (2^26).
-#' @param step The length of a day in the units of `day`.
+#'   67108864 (2^26). Default `3`.
+#' @param step The length of a day in the units of `day`. Default `1`.
 #' @param est The estimator: [ppmlfe()] (the default) or [ivfe()] as least
 #'   squares.
 #' @param x An object of class `runfx`.
@@ -589,10 +590,10 @@ print.hetfx <- function(x, ...) {
 #'   line gives dates).
 #' @param strat `"ymw"` or `"ym"`.
 #' @param ma `NULL` or the names of columns to average over days.
-#' @param k The days of the moving average.
+#' @param k The days of the moving average. Default `2`.
 #' @param lagv `NULL` or the names of columns to replace by their value
 #'   `lag` days before (single-day lags).
-#' @param lag The lag in days for `lagv`.
+#' @param lag The lag in days for `lagv`. Default `0`.
 #' @param ns `NULL` or degrees of freedom named by column, for example
 #'   `c(temp = 6, rh = 3)`: natural cubic splines of those columns join
 #'   the controls `x` (named `"<col>:ns<j>"`).
@@ -776,11 +777,12 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #' @param x1,x2 The names of the two exposures.
 #' @param form `"spline"` or `"linear"`.
 #' @param k1,k2 The knots of the spline bases (3 to 7).
+#'   Defaults `k1 = 5`, `k2 = 4`.
 #' @param p1 The two quantiles of `x1` compared (`cond`).
 #' @param p2 The quantiles of `x2` at which they are compared.
 #' @param ref `NULL` (the medians) or the reference point of the surface.
 #' @param ngrid The points of the surface along each exposure, at most
-#'   8192 (`ngrid` times `ngrid` at most 2^26).
+#'   8192 (`ngrid` times `ngrid` at most 2^26). Default `15`.
 #' @param est The estimator, [ppmlfe()] by default.
 #' @param x An object of class `jntx`.
 #' @return A list of class `jntx`: `cond`, the log rate ratio (and `rr`)
@@ -943,10 +945,10 @@ print.jntx <- function(x, ...) {
 #' @param y The name of the outcome column.
 #' @param var The name of the exposure column.
 #' @param nq The number of quantile bins (when `brk` is `NULL`), at most
-#'   67108864 (2^26).
+#'   67108864 (2^26). Default `5`.
 #' @param brk `NULL` or increasing breaks (right-closed; the lowest
 #'   included).
-#' @param ref The reference bin, counted from 1.
+#' @param ref The reference bin, counted from 1. Default `1`.
 #' @param ctrl `NULL` or the names of other regressors.
 #' @param est The estimator, [ppmlfe()] or [ivfe()] as least squares.
 #' @param ... The other arguments of `est` (`fe`, `clus`, `se`, ...).

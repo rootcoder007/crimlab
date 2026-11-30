@@ -132,15 +132,18 @@
 #'   their polygons for `rule = "wedge"`.
 #' @param rid `NULL` (each row a place) or the place of each row of `rx`
 #'   (labels); for `rule = "wedge"`, the vertices of a place in order.
-#' @param rule `"sector"`, `"wedge"` or `"angle"`.
+#' @param rule `"sector"`, `"wedge"` or `"angle"`. Default `"sector"`.
 #' @param half The half-angle of the sector, degrees from 0 to 180.
+#'   Default `30`.
 #' @param rad The radius of the sector: a positive number or `Inf`.
-#' @param from `TRUE` when `sdir` is where the wind blows from.
+#'   Default `Inf`.
+#' @param from `TRUE` when `sdir` is where the wind blows from. Default `TRUE`.
 #' @param lonlat `TRUE` for longitude and latitude in degrees (latitudes
-#'   from -90 to 90).
+#'   from -90 to 90). Default `FALSE`.
 #' @param wrap `TRUE` for the angle about the circle (`rule = "angle"`).
+#'   Default `TRUE`.
 #' @param dwt `"mult"`, `"div"` or `"none"`: the distance weight of the
-#'   angle (`rule = "angle"`).
+#'   angle (`rule = "angle"`). Default `"mult"`.
 #' @return A data frame, one row per place and period (places fastest):
 #'   `id`, `per`, and `n` and `any` for `"sector"` and `"wedge"`, or
 #'   `angle`, `dist` and `z` for `"angle"` (`NA` where a period has no
@@ -252,9 +255,9 @@ dwnexp <- function(sx, sy, sper, sdir, rx, ry, rid = NULL, rule = "sector",
 #'
 #' @param dir Wind directions in degrees (`NA` allowed).
 #' @param spd Wind speeds, one per direction, 0 or more (`NA` allowed).
-#' @param course The course flown, degrees clockwise from north.
+#' @param course The course flown, degrees clockwise from north. Default `250`.
 #' @param by `NULL` or the group of each reading.
-#' @param agg `"max"` or `"mean"`: a group's value.
+#' @param agg `"max"` or `"mean"`: a group's value. Default `"max"`.
 #' @return Without `by`, the tailwind component of each reading; with
 #'   `by`, a data frame, one row per group (sorted): `by` and `tw` (`NA`
 #'   for a group without a reading).

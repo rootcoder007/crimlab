@@ -197,20 +197,21 @@
 #' @param newx `NULL`, or a matrix with the columns of `x`: effects there
 #'   from the mean of the fold forests.
 #' @param ntree Trees per forest, at least 2 (rounded up to even).
+#'   Default `500`.
 #' @param mtry Columns tried at each split; `NULL` is
 #'   `min(ceiling(sqrt(p) + 20), p)`.
 #' @param minnode The smallest number of rows of a child (and of rows
-#'   on each side of the mean treatment residual in it).
+#'   on each side of the mean treatment residual in it). Default `5`.
 #' @param frac The share \eqn{f} of the training rows in each tree, above
-#'   0 and at most 0.5.
-#' @param hon `TRUE` for honest trees.
+#'   0 and at most 0.5. Default `0.5`.
+#' @param hon `TRUE` for honest trees. Default `TRUE`.
 #' @param imb The smallest share of a node each child must hold, at
-#'   least 0 and below 0.5.
+#'   least 0 and below 0.5. Default `0.05`.
 #' @param trim The clipping of the forest propensities, at least 0 and
-#'   below 0.5 (not applied to `ps`).
+#'   below 0.5 (not applied to `ps`). Default `0.01`.
 #' @param seed A whole number: the seeds of the nuisance forests are
 #'   `seed + k` and of the causal forests `seed + 1000 + k`. The forests
-#'   draw from their own generator: R's random state is not used.
+#'   draw from their own generator: R's random state is not used. Default `1`.
 #' @inheritParams ctrhon
 #' @inheritParams qntreg
 #' @return An object of class `cfrst`, a list: `tau`, `var`, `lo`, `hi`

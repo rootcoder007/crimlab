@@ -105,14 +105,15 @@
 #' @param time The period of each row: numbers; each unit at most once
 #'   per period.
 #' @param type `"time"` (change between periods) or `"space"` (gap to the
-#'   reference region of each period).
+#'   reference region of each period). Default `"time"`.
 #' @param at `NULL` or the periods to use, increasing: for `"time"`, the
 #'   end points of consecutive intervals (default the first and last
 #'   period; Duan et al. used 2016, 2018, 2020 and 2023); for `"space"`,
 #'   the periods to decompose (default all).
 #' @param ref `"mean"` or `"gmean"`: the reference region of `"space"`.
+#'   Default `"mean"`.
 #' @param zero `0` (rows with a zero get `NA`) or a positive number put in
-#'   place of the zeros.
+#'   place of the zeros. Default `0`.
 #' @param fnm `NULL` or the names of the `ncol(q) + 1` factors.
 #' @return An object of class `lmdix`, a list: `dec`, one row per unit and
 #'   interval (`unit`, `from`, `to`, `y0`, `y1`, `dy`) or per unit and
@@ -291,7 +292,7 @@ plot.lmdix <- function(x, ..., main = NULL, col = NULL, pal = NULL,
 #'   (labels).
 #' @param at `NULL` or the values of `int[2]` for the simple slopes.
 #' @param ssc `"cr1"` or `"none"`: the small-sample factor of the
-#'   variance.
+#'   variance. Default `"cr1"`.
 #' @return An object of class `fepnl`, a list: `coef`, one row per term
 #'   (`term`, `est`, `se`, `lo`, `hi`, `t`, `p`, `beta`, `vif`); `slopes`
 #'   (`at`, `slope`, `se`, `lo`, `hi`, `t`, `p`), `NULL` without `int`;
@@ -539,13 +540,14 @@ pcdtst <- function(x, unit, time) {
 #'   point, `"new"` for that of one new row.
 #' @inheritParams freqtbl
 #' @inheritParams dktflw
-#' @param cook The Cook's distance above which `print()` counts a row.
+#' @param cook The Cook's distance above which `print()` counts a row
+#'   (default 1).
 #' @param lev Two leverages: `print()` counts the rows between them and
-#'   those above the second.
+#'   those above the second (default `c(0.2, 0.5)`).
 #' @param r The absolute correlation above which `print()` counts a pair of
-#'   predictors.
+#'   predictors (default 0.7).
 #' @param vif The variance inflation factor above which `print()` counts a
-#'   predictor.
+#'   predictor (default 10).
 #' @return An object of class `olsdx`, a list: `coef`, one row per term
 #'   (`term`, `est`, `se`, `t`, `p`, `lo`, `hi`, `beta`, `tol`, `vif`, the
 #'   last three `NA` for the constant); `fit`, one row (`n`, `k`, `r` the
