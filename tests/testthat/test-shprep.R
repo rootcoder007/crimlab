@@ -39,7 +39,8 @@ wp7con <- function(I, bs, dmin, L, global = FALSE) {
   }
   lo <- mp(3)
   hi <- mp(4)
-  list(img = pmin(1, pmax(0, (I - lo) / (hi - lo))), lo = lo, hi = hi)
+  # pmax(M, 0), not pmax(0, M): the attributes come from the first
+  list(img = pmin(pmax((I - lo) / (hi - lo), 0), 1), lo = lo, hi = hi)
 }
 
 test_that("shprep local and global contrast follow sec. 17.7.1", {
