@@ -15,4 +15,5 @@
 #include "mdsbt.cpp"
 #include "scx.cpp"
 #include "srf.cpp"
+#include "losx.cpp"
 #include "shps.cpp"
