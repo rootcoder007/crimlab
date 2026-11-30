@@ -72,7 +72,7 @@
 #'   matrix), `a`, `b` (the balancing factors; 1 where unused), `orig`,
 #'   `dest` (the row and column totals of `trips`), `scale` (the factor
 #'   applied to `d`, 1 unless `cons = "both"`), `mcost` (the mean cost of
-#'   a trip, `NaN` without `cost`), `iter`, `conv`, `cons`.
+#'   a trip, `NA` without `cost`), `iter`, `conv`, `cons`.
 #' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
 #'   Program for the Analysis of Crime Incident Locations*, version 4.02,
 #'   ch. 28 (and ch. 25-29 for the whole crime travel demand model). Ned

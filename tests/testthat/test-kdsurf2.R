@@ -55,11 +55,11 @@ test_that("kdsurf2: default bandwidth is that of kdsurf on the first set", {
   expect_equal(unname(kdsurf(s$a, nx = 4)$h), r$h, tolerance = 1e-12)
 })
 
-test_that("kdsurf2: zero denominator gives NaN; refusals in words", {
+test_that("kdsurf2: zero denominator gives NA; refusals in words", {
   a <- cbind(c(0, 0.1, 0.2), c(0, 0.1, 0.2))
   b <- cbind(c(50, 50.1), c(50, 50.2))
   r <- kdsurf2(a, x2 = b, h = 0.05, nx = 3, win = c(0, 0.2, 0, 0.2))
-  expect_true(any(is.nan(r$z)))
+  expect_true(any(is.na(r$z)))
   s <- k2_pts()
   expect_error(kdsurf2(s$a, x2 = s$b, op = "prod"), "one of")
   expect_error(kdsurf2(s$a, x2 = s$b, w = -seq_len(30)), "from 0")

@@ -65,7 +65,7 @@
 #' @section Assumptions and failure cases:
 #' The permutation envelope assumes the values are exchangeable over the
 #' points under the null; it is not valid for regression residuals. A
-#' band with no pair has `NaN` statistics. Constant `v` is refused for
+#' band with no pair has `NA` statistics. Constant `v` is refused for
 #' Moran and Geary; Getis-Ord needs `v` from 0 with two positive values.
 #' Coincident points with inverse weights need `dmin > 0`. Missing values
 #' are refused (drop them first). Distances are planar: project longitude
@@ -95,7 +95,7 @@
 #' @return A list of class `spcorr`: `tab`, a data frame with one row per
 #'   band: `lo`, `hi` (its limits), `npair` (unordered pairs in it),
 #'   `stat`, `e` (its expectation), `z`, `envlo`, `envhi`, `min`, `max`,
-#'   `pperm` (`NaN` without permutations); and `stat`, `n`, `nsim`,
+#'   `pperm` (`NA` without permutations); and `stat`, `n`, `nsim`,
 #'   `level`.
 #' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
 #'   Program for the Analysis of Crime Incident Locations*, version 4.02,

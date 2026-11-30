@@ -43,7 +43,7 @@
 #' The ratio is a risk only if the second set measures the population at
 #' risk where it lives; it is unstable where the denominator surface is
 #' small (a small bandwidth makes spikes at sparse edges: CrimeStat warns
-#' of the same). Ratios and log ratios are `NaN` where the denominator is
+#' of the same). Ratios and log ratios are `NA` where the denominator is
 #' 0, and log ratios also where the numerator is 0. No variance or
 #' tolerance contour is computed (no Monte Carlo test of the risk
 #' surface); no adaptive bandwidth and no kernel but the normal.
