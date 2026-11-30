@@ -2722,6 +2722,7 @@ const Ent ents[] = {
     {"pwr2s", "delta sd n1? n2? alpha? power? ratio? alt? test?", wp1::pwr2s},
     {"snpkin", "g method?", wp1::snpkin},
     {"bbxbay", "truth call examiner? level? ngrid? narm?", wp1::bbxbay},
+    {"cmcnt", "a b cell ang? maxs? tccf? tang? ttr? minv?", wp1::cmcnt},
     {"adhpmi", "temp dt? ldt? udt? req? method? curv? tc? tg? y? post? nmax?", fb::adhpmi},
     {"blfeat", "a? b? scr? maxlag?", fb::blfeat},
     {"gmmubm", "bg kn q g? tau? init? maxit? tol? vfl? seed?", fb::gmmubm},
