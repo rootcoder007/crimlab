@@ -1,8 +1,8 @@
 ---
-title: "Forensic statistics, chapter by chapter"
+title: "Forensic statistics"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Forensic statistics, chapter by chapter}
+  %\VignetteIndexEntry{Forensic statistics}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
