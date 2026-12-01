@@ -43,7 +43,8 @@
 #' @section Edge cases:
 #' A missing cluster label puts a case in no cluster (it can still be held
 #' by time or at random); a missing time is never after `after`. With no
-#' `clus`, no `time` or a zero share, that step is skipped.
+#' `clus`, no `time` or a zero share, that step is skipped; `time` and
+#' `after` are given together or not at all.
 #'
 #' @section Algorithm:
 #' The four steps of the definition, in order, with the uniforms of the
@@ -53,19 +54,23 @@
 #' None: the split is a design. The lock-box guards the evaluation only if
 #' no one looks at it before the final analysis.
 #'
-#' @param n `NULL` (the length of `clus` or `time`), or the number of
+#' @param n `NULL` (the default: the length of `clus` or `time`), or the number
+#'   of
 #'   cases: a whole number from 1.
-#' @param clus `NULL`, or the cluster of each case: labels.
-#' @param time `NULL`, or the time of each case: numbers or dates.
-#' @param after `NULL`, or one time of the class of `time`: cases after it
-#'   are held.
+#' @param clus `NULL` (the default) for no clusters, or the cluster of
+#'   each case: labels.
+#' @param time `NULL` (the default) for no times, or the time of each
+#'   case: numbers or dates.
+#' @param after `NULL` (the default, only without `time`), or one time of
+#'   the class of `time`: cases after it are held.
 #' @param hold The shares held: a named vector with `clus` and `case`
 #'   (either may be left out, 0), each from 0 to 1.
 #'   Default `c(clus = 0.1, case = 0.1)`.
 #' @param parts The parts of the rest and their shares: a named vector of
 #'   positive numbers, distinct names other than `"lock"`.
 #'   Default `c(train = 0.4, imp = 0.4, test = 0.2)`.
-#' @param seed The seed: a whole number from 0. Default `1`.
+#' @param seed The seed: a whole number from 0 to 2147483647. Default
+#'   `1`.
 #' @return A list of class `lckbox`: `part`, the part of each case
 #'   (`"lock"` or a name of `parts`); `tab`, a data frame (`part`, `n`);
 #'   `held`, the clusters held; `seed`.

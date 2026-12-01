@@ -55,14 +55,17 @@
 #' @inheritParams adlas
 #' @param kern The kernel: `"radial"`, `"anova"` or `"linear"`.
 #'   Default `"radial"`.
-#' @param sigma `NULL` (\eqn{1/p}), or the kernel's \eqn{\sigma}{sigma}:
-#'   one positive number.
+#' @param sigma `NULL` (the default, \eqn{1/p}), or the kernel's
+#'   \eqn{\sigma}{sigma}: one positive number.
 #' @param degree The ANOVA kernel's \eqn{D}: one whole number from 1.
 #'   Default `1`.
-#' @param lambda `NULL`, or the penalty: one positive number.
-#' @param df `NULL`, or the degrees of freedom to fit, above 1 and below
-#'   \eqn{n} (instead of `lambda`).
-#' @param newx `NULL`, or rows at which to predict, with the columns of
+#' @param lambda `NULL` (the default), or the penalty: one positive
+#'   number. With `lambda` and `df` both `NULL`, \eqn{\lambda}{lambda} is
+#'   chosen by GCV.
+#' @param df `NULL` (the default), or the degrees of freedom to fit,
+#'   above 1 and below \eqn{n} (instead of `lambda`).
+#' @param newx `NULL` (the default) for no predictions, or rows at which
+#'   to predict, with the columns of
 #'   `x`.
 #' @param object A `krrfit` object.
 #' @return An object of class `krrfit`, a list: `fit`, `pred` (at
