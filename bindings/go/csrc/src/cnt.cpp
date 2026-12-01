@@ -213,9 +213,26 @@ double thml(const double *y, const double *mu, int n, int limit, double *info,
     double sc = 0.0, in = 0.0;
     const double dt = digam(t0), tt = trigam(t0);
     for (int i = 0; i < n; ++i) {
+      // the score digam(t + y) - digam(t) + log(t / (t + mu)) + 1 - (t + y)
+      // / (t + mu) and its information, in a form whose terms are each of
+      // the size of the result: written as above, terms of size log(t)
+      // cancel to about 1 / t^2, and for counts without overdispersion
+      // (t near 1e5) the score kept three digits, so the step, and theta,
+      // moved with the last bits of log() between C libraries
       const double a = t0 + y[i], m = mu[i] + t0;
-      sc += digam(a) - dt + std::log(t0) + 1 - std::log(m) - a / m;
-      in += -trigam(a) + tt - 1 / t0 + 2 / m - a / (m * m);
+      double dg, tg;
+      if (y[i] >= 0 && y[i] == std::floor(y[i]) && y[i] <= 1e5) {
+        dg = tg = 0.0;  // digam(t + y) - digam(t) = sum_{j < y} 1 / (t + j)
+        for (double j = 0; j < y[i]; j += 1) {
+          dg += 1 / (t0 + j);
+          tg += 1 / ((t0 + j) * (t0 + j));
+        }
+      } else {
+        dg = digam(a) - dt;
+        tg = tt - trigam(a);
+      }
+      sc += dg - std::log1p(mu[i] / t0) + (mu[i] - y[i]) / m;
+      in += tg - mu[i] / (t0 * m) + (mu[i] - y[i]) / (m * m);
     }
     inf = in;
     del = sc / in;

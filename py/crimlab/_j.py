@@ -4654,10 +4654,11 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
     against clustering and against regularity, ``NaN`` without simulations) and ``sd``
     (the standard deviation of one k-th distance under CSR). ``ce``, a named vector for
     the first order: ``donnelly`` (the edge-corrected expectation), ``ratio`` (the
-    index against it), ``z`` and ``zc`` (the Clark-Evans z statistics about the
-    uncorrected and the corrected expectation). ``dist``, ``NULL`` unless
-    ``dist = TRUE``, then a matrix with one row per point (input order) and one column
-    per order. Distances are in the unit of the coordinates.
+    index against it), ``z`` (the Clark-Evans z statistic: the uncorrected expectation
+    and standard error) and ``zc`` (about Donnelly's expectation, with Donnelly's
+    standard error ``se_D``). ``dist``, ``NULL`` unless ``dist = TRUE``, then a matrix
+    with one row per point (input order) and one column per order. Distances are in the
+    unit of the coordinates.
 
     ``print()`` and ``plot()`` take the result of ``nnidx()`` as ``x``; ``print()``
     returns it invisibly. ``plot()``: the mean k-th neighbour distance and its
@@ -4683,12 +4684,21 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
 
     .. math::
 
-       E_D = \\frac{0.5}{\\sqrt\\lambda} + \\Big(0.0514 + \\frac{0.0412}{\\sqrt n}\\Big) \\frac{P}{n}, \\qquad \\mathrm{se} = \\sqrt{\\frac{4 - \\pi}{4 \\pi \\lambda n}}, \\qquad z = \\frac{\\bar r_1 - E}{\\mathrm{se}},
+       E_D = \\frac{0.5}{\\sqrt\\lambda} + \\Big(0.0514 + \\frac{0.0412}{\\sqrt n}\\Big) \\frac{P}{n}, \\qquad \\mathrm{se} = \\sqrt{\\frac{4 - \\pi}{4 \\pi \\lambda n}}, \\qquad \\mathrm{se}_D = \\sqrt{0.0703 \\frac{A}{n^2} + 0.037 \\frac{P A^{1/2}}{n^{5/2}}},
 
-    with :math:`E` the plain or Donnelly expectation (Clark and Evans 1954; Donnelly
-    1978, as given in Dixon 2006, eq. 6, p. 2; checked against Dixon 2013, eqs. 3-5, p.
-    2, and the example on p. 5). The Monte Carlo p-values are
-    :math:`(1 + \\#\\{\\bar r^* \\le \\bar r\\}) / (1 + B)` against clustering and
+    .. math::
+
+       z = \\frac{\\bar r_1 - E(r_1)}{\\mathrm{se}}, \\qquad z_c = \\frac{\\bar r_1 - E_D}{\\mathrm{se}_D}
+
+    (Clark and Evans 1954; Donnelly's 1978 edge-corrected mean and variance of
+    :math:`\\bar r_1` as given in Dixon 2006, eqs 6 and 7, p. 2; checked against Dixon
+    2013, eqs. 3-5, p. 2, and the example on p. 5). Dixon prints the coefficient of
+    :math:`P / n^{3/2}` as 0.041; the code keeps 0.0412, the constant of ``clarkevans()``
+    in the spatstat.explore package; the two expectations differ by
+    :math:`2 \\times 10^{-4} P / n^{3/2}`, and both give Dixon's (2013) worked examples (630
+    trees in a 200 m by 50 m plot: :math:`E_D` 2.034 m, standard error 0.044 m; 91
+    cypress trees: 5.55 m and 0.33 m) to their printed digits. The Monte Carlo p-values
+    are :math:`(1 + \\#\\{\\bar r^* \\le \\bar r\\}) / (1 + B)` against clustering and
     :math:`(1 + \\#\\{\\bar r^* \\ge \\bar r\\}) / (1 + B)` against regularity, over the :math:`B` =
     ``nsim`` simulated patterns. Notation: :math:`r_{ik}` the distance from point
     :math:`i` to its :math:`k`-th nearest other point. Algorithm: a grid search of

@@ -11006,10 +11006,11 @@ distance), `exp` (its expectation under CSR without edge effects, `c_k / sqrt(la
 `ratio`, `pclu` and `preg` (the Monte Carlo p-values against clustering and against
 regularity, `NaN` without simulations) and `sd` (the standard deviation of one k-th
 distance under CSR). `ce`, a named vector for the first order: `donnelly` (the
-edge-corrected expectation), `ratio` (the index against it), `z` and `zc` (the Clark-Evans
-z statistics about the uncorrected and the corrected expectation). `dist`, `NULL` unless
-`dist = TRUE`, then a matrix with one row per point (input order) and one column per order.
-Distances are in the unit of the coordinates.
+edge-corrected expectation), `ratio` (the index against it), `z` (the Clark-Evans z
+statistic: the uncorrected expectation and standard error) and `zc` (about Donnelly's
+expectation, with Donnelly's standard error `se_D`). `dist`, `NULL` unless `dist = TRUE`,
+then a matrix with one row per point (input order) and one column per order. Distances are
+in the unit of the coordinates.
 
 `print()` and `plot()` take the result of `nnidx()` as `x`; `print()` returns it invisibly.
 `plot()`: the mean k-th neighbour distance and its expectation under complete spatial
@@ -11028,16 +11029,25 @@ regular), and for the first order
 
 \$\$E\_D \= \\frac\{0\.5\}\{\\sqrt\\lambda\} \+ \\Big\(0\.0514 \+ \\frac\{0\.0412\}\{\\sqrt
 n\}\\Big\) \\frac\{P\}\{n\}\, \\qquad \\mathrm\{se\} \= \\sqrt\{\\frac\{4 \- \\pi\}\{4 \\pi
-\\lambda n\}\}\, \\qquad z \= \\frac\{\\bar r\_1 \- E\}\{\\mathrm\{se\}\}\,\$\$
+\\lambda n\}\}\, \\qquad \\mathrm\{se\}\_D \= \\sqrt\{0\.0703 \\frac\{A\}\{n\^2\} \+ 0\.037
+\\frac\{P A\^\{1\/2\}\}\{n\^\{5\/2\}\}\}\,\$\$
 
-with \\\(E\\\) the plain or Donnelly expectation (Clark and Evans 1954; Donnelly 1978, as
-given in Dixon 2006, eq. 6, p. 2; checked against Dixon 2013, eqs. 3-5, p. 2, and the
-example on p. 5). The Monte Carlo p-values are \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\le \\bar
-r\\\}\) \/ \(1 \+ B\)\\\) against clustering and \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\ge \\bar
-r\\\}\) \/ \(1 \+ B\)\\\) against regularity, over the \\\(B\\\) = `nsim` simulated
-patterns. Notation: \\\(r\_\{ik\}\\\) the distance from point \\\(i\\\) to its \\\(k\\\)-th
-nearest other point. Algorithm: a grid search of neighbours; simulated patterns are uniform
-in `win` from `seed`. Assumptions: under the null, a homogeneous Poisson process in the
+\$\$z \= \\frac\{\\bar r\_1 \- E\(r\_1\)\}\{\\mathrm\{se\}\}\, \\qquad z\_c \=
+\\frac\{\\bar r\_1 \- E\_D\}\{\\mathrm\{se\}\_D\}\$\$
+
+(Clark and Evans 1954; Donnelly's 1978 edge-corrected mean and variance of \\\(\\bar
+r\_1\\\) as given in Dixon 2006, eqs 6 and 7, p. 2; checked against Dixon 2013, eqs. 3-5,
+p. 2, and the example on p. 5). Dixon prints the coefficient of \\\(P \/ n\^\{3\/2\}\\\) as
+0.041; the code keeps 0.0412, the constant of `clarkevans()` in the spatstat.explore
+package; the two expectations differ by \\\(2 \\times 10\^\{\-4\} P \/ n\^\{3\/2\}\\\), and
+both give Dixon's (2013) worked examples (630 trees in a 200 m by 50 m plot: \\\(E\_D\\\)
+2.034 m, standard error 0.044 m; 91 cypress trees: 5.55 m and 0.33 m) to their printed
+digits. The Monte Carlo p-values are \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\le \\bar r\\\}\) \/
+\(1 \+ B\)\\\) against clustering and \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\ge \\bar r\\\}\) \/
+\(1 \+ B\)\\\) against regularity, over the \\\(B\\\) = `nsim` simulated patterns.
+Notation: \\\(r\_\{ik\}\\\) the distance from point \\\(i\\\) to its \\\(k\\\)-th nearest
+other point. Algorithm: a grid search of neighbours; simulated patterns are uniform in
+`win` from `seed`. Assumptions: under the null, a homogeneous Poisson process in the
 rectangle; a study area that is not a rectangle biases the expectation.
 
 ### References
@@ -27734,17 +27744,20 @@ model with the Jeffreys prior is
 \\mathrm\{prob\} \= \\frac\{n\}\{n \+ 1\}\\right\)\,\$\$
 
 as `stats::qnbinom()` names its parameters; its \\\(1 \- \\alpha\\\) quantile is the upper
-bound `ub`, and a count above it raises an alarm (\\\(x\_t \> \\mathrm\{ub\}\\\), strict,
-as the surveillance code does; Hoehle 2007, sec. 3.1, and the package manual write
-\\\(\\ge\\\)). Notation: counts \\\(x\_1\, \\dots\, x\_n\\\), \\\(f\\\) = `freq`; the
-reference set of \\\(t\\\) is \\\(\\\{t \- w\, \\dots\, t \- 1\\\}\\\) (with `acty`) and
-\\\(\\\{t \- i f \- w\, \\dots\, t \- i f \+ w\\\}\\\), \\\(i \= 1\, \\dots\, b\\\).
-Algorithm: one sum per time and the negative binomial quantile, no iteration; a time whose
-reference set is empty or runs before the series is refused. Assumptions: the reference
-counts are Poisson with the same mean as \\\(x\_t\\\) (no trend, no outbreak in the past
-windows); a trend or a past outbreak raises the bound. An alarm says the count is unusual
-against its own past, a reason to look at the records, not evidence of a cause. The series
-may be calls for service, emergency visits or reported crimes of one kind.
+bound `ub` (the smallest count whose predictive distribution function is at least \\\(1 \-
+\\alpha\\\)), and a count strictly above it raises an alarm: \\\(\\mathrm\{alarm\}\_t \=
+1\\\{x\_t \> \\mathrm\{ub\}\\\}\\\), so a count equal to `ub` raises none. This is the rule
+of the code of `surveillance::algo.bayes()`; Hoehle (2007, sec. 3.1) and the package manual
+write the rule as \\\(x\_t \\ge \\mathrm\{ub\}\\\), which alarms at equality as well.
+Notation: counts \\\(x\_1\, \\dots\, x\_n\\\), \\\(f\\\) = `freq`; the reference set of
+\\\(t\\\) is \\\(\\\{t \- w\, \\dots\, t \- 1\\\}\\\) (with `acty`) and \\\(\\\{t \- i f \-
+w\, \\dots\, t \- i f \+ w\\\}\\\), \\\(i \= 1\, \\dots\, b\\\). Algorithm: one sum per
+time and the negative binomial quantile, no iteration; a time whose reference set is empty
+or runs before the series is refused. Assumptions: the reference counts are Poisson with
+the same mean as \\\(x\_t\\\) (no trend, no outbreak in the past windows); a trend or a
+past outbreak raises the bound. An alarm says the count is unusual against its own past, a
+reason to look at the records, not evidence of a cause. The series may be calls for
+service, emergency visits or reported crimes of one kind.
 
 ### Arguments
 
