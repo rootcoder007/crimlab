@@ -353,7 +353,10 @@ test_that("one stream is tried again on a timeout, not on a 404", {
   )
   # a local file is not tried again
   expect_false(.odagain("cannot open", "file:///x"))
-  expect_true(.odagain("Could not resolve host", "https://x.test"))
+  # nor a host that cannot be found or reached (no network); a timeout is
+  expect_false(.odagain("Could not resolve host", "https://x.test"))
+  expect_false(.odagain("Could not connect to server", "https://x.test"))
+  expect_true(.odagain("Timeout was reached", "https://x.test"))
   expect_false(.odagain("status was '410 Gone'", "https://x.test"))
 })
 

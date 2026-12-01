@@ -191,150 +191,160 @@
 #' }
 #' try(srcurl("nowhere"))
 #' @export
-ckanres <- function(portal, id) .soft({
-  fn <- "ckanres"
-  portal <- .srweb(portal, "portal", fn)
-  id <- .rlstr(id, "id", fn)
-  r <- .srckan(
-    paste0(portal, "/api/3/action/package_show?id=", .srenc(id)),
-    sprintf("the dataset `%s`", id),
-    fn
-  )
-  res <- Filter(is.list, r[["resources"]])
-  fld <- function(k) {
-    vapply(res, function(x) .srchr(x[[k]]), "", USE.NAMES = FALSE)
-  }
-  data.frame(
-    name = fld("name"),
-    format = fld("format"),
-    url = fld("url"),
-    modified = ifelse(
-      is.na(fld("last_modified")),
-      fld("created"),
-      fld("last_modified")
-    ),
-    bytes = suppressWarnings(as.numeric(fld("size"))),
-    stringsAsFactors = FALSE
-  )
-})
-
-#' @rdname ckanres
-#' @export
-ckanls <- function(portal, q, rows = 50L) .soft({
-  fn <- "ckanls"
-  portal <- .srweb(portal, "portal", fn)
-  q <- .rlstr(q, "q", fn)
-  if (!.srwhole(rows, 1000)) {
-    .ckstop(fn, "`rows` must be a whole number from 1 to 1000")
-  }
-  r <- .srckan(
-    sprintf(
-      "%s/api/3/action/package_search?q=%s&rows=%d",
-      portal,
-      .srenc(q),
-      as.integer(rows)
-    ),
-    "the search",
-    fn
-  )
-  p <- Filter(is.list, r[["results"]])
-  data.frame(
-    id = vapply(p, function(x) .srchr(x[["name"]]), ""),
-    title = vapply(p, function(x) .srchr(x[["title"]]), ""),
-    files = vapply(p, function(x) length(x[["resources"]]), 0L),
-    licence = vapply(p, function(x) .srchr(x[["license_title"]]), ""),
-    stringsAsFactors = FALSE
-  )
-})
-
-#' @rdname ckanres
-#' @export
-socres <- function(domain, id) .soft({
-  fn <- "socres"
-  base <- .srweb(.srhost(domain), "domain", fn)
-  id <- .rlstr(id, "id", fn)
-  if (!grepl("^[a-z0-9]{4}-[a-z0-9]{4}$", id)) {
-    .ckstop(fn, "`id` must be a Socrata identifier, such as \"ijzp-q8t2\"")
-  }
-  m <- .srjson(
-    paste0(base, "/api/views/", id, ".json"),
-    sprintf("the dataset `%s`", id),
-    fn
-  )
-  if (!is.list(m) || !identical(.srchr(m[["id"]]), id)) {
-    .ckstop(fn, "%s did not describe the dataset `%s`", base, id)
-  }
-  cols <- Filter(is.list, m[["columns"]])
-  up <- suppressWarnings(as.numeric(m[["rowsUpdatedAt"]]))
-  list(
-    name = .srchr(m[["name"]]),
-    url = sprintf("%s/api/views/%s/rows.csv?accessType=DOWNLOAD", base, id),
-    columns = vapply(cols, function(x) .srchr(x[["name"]]), ""),
-    updated = .srtime(if (length(up) == 1L) up else NA_real_)
-  )
-})
-
-#' @rdname ckanres
-#' @export
-arcres <- function(layer) .soft({
-  fn <- "arcres"
-  layer <- .srweb(layer, "layer", fn)
-  if (!grepl("/(FeatureServer|MapServer)/[0-9]+$", layer)) {
-    .ckstop(
-      fn,
-      "`layer` must end in a layer number, as .../FeatureServer/0"
+ckanres <- function(portal, id) {
+  .soft({
+    fn <- "ckanres"
+    portal <- .srweb(portal, "portal", fn)
+    id <- .rlstr(id, "id", fn)
+    r <- .srckan(
+      paste0(portal, "/api/3/action/package_show?id=", .srenc(id)),
+      sprintf("the dataset `%s`", id),
+      fn
     )
-  }
-  m <- .srjson(paste0(layer, "?f=json"), "the layer", fn)
-  if (!is.list(m) || !is.null(m[["error"]]) || is.null(m[["name"]])) {
-    .ckstop(fn, "%s did not describe a layer", layer)
-  }
-  n <- .srjson(
-    sprintf("%s/query?where=1%%3D1&returnCountOnly=true&f=json", layer),
-    "the layer's row count",
-    fn
-  )
-  num <- function(v) {
-    v <- suppressWarnings(as.numeric(v))
-    if (length(v) == 1L) v else NA_real_
-  }
-  ed <- m[["editingInfo"]]
-  list(
-    name = .srchr(m[["name"]]),
-    url = sprintf("%s/query?where=1%%3D1&outFields=*&f=geojson", layer),
-    columns = vapply(
-      Filter(is.list, m[["fields"]]),
-      function(x) .srchr(x[["name"]]),
-      ""
-    ),
-    updated = .srtime(
-      num(if (is.list(ed)) ed[["lastEditDate"]] else NULL) / 1000
-    ),
-    rows = num(if (is.list(n)) n[["count"]] else NULL),
-    max = num(m[["maxRecordCount"]])
-  )
-})
+    res <- Filter(is.list, r[["resources"]])
+    fld <- function(k) {
+      vapply(res, function(x) .srchr(x[[k]]), "", USE.NAMES = FALSE)
+    }
+    data.frame(
+      name = fld("name"),
+      format = fld("format"),
+      url = fld("url"),
+      modified = ifelse(
+        is.na(fld("last_modified")),
+        fld("created"),
+        fld("last_modified")
+      ),
+      bytes = suppressWarnings(as.numeric(fld("size"))),
+      stringsAsFactors = FALSE
+    )
+  })
+}
 
 #' @rdname ckanres
 #' @export
-srcget <- function(url, dest, over = FALSE, wait = 600) .soft({
-  fn <- "srcget"
-  url <- .srweb(url, "url", fn, file = TRUE)
-  over <- .ckflag(over, "over", fn)
-  .srdest(dest, wait, over, fn)
-  tmp <- paste0(dest, ".part")
-  .odget(url, tmp, wait, "the file", fn, size = NA)
-  if (!file.rename(tmp, dest)) {
-    unlink(tmp)
-    .ckstop(fn, "%s could not be written", dest)
-  }
-  invisible(list(
-    path = dest,
-    bytes = file.size(dest),
-    sha256 = .odhash(dest, fn),
-    url = url
-  ))
-})
+ckanls <- function(portal, q, rows = 50L) {
+  .soft({
+    fn <- "ckanls"
+    portal <- .srweb(portal, "portal", fn)
+    q <- .rlstr(q, "q", fn)
+    if (!.srwhole(rows, 1000)) {
+      .ckstop(fn, "`rows` must be a whole number from 1 to 1000")
+    }
+    r <- .srckan(
+      sprintf(
+        "%s/api/3/action/package_search?q=%s&rows=%d",
+        portal,
+        .srenc(q),
+        as.integer(rows)
+      ),
+      "the search",
+      fn
+    )
+    p <- Filter(is.list, r[["results"]])
+    data.frame(
+      id = vapply(p, function(x) .srchr(x[["name"]]), ""),
+      title = vapply(p, function(x) .srchr(x[["title"]]), ""),
+      files = vapply(p, function(x) length(x[["resources"]]), 0L),
+      licence = vapply(p, function(x) .srchr(x[["license_title"]]), ""),
+      stringsAsFactors = FALSE
+    )
+  })
+}
+
+#' @rdname ckanres
+#' @export
+socres <- function(domain, id) {
+  .soft({
+    fn <- "socres"
+    base <- .srweb(.srhost(domain), "domain", fn)
+    id <- .rlstr(id, "id", fn)
+    if (!grepl("^[a-z0-9]{4}-[a-z0-9]{4}$", id)) {
+      .ckstop(fn, "`id` must be a Socrata identifier, such as \"ijzp-q8t2\"")
+    }
+    m <- .srjson(
+      paste0(base, "/api/views/", id, ".json"),
+      sprintf("the dataset `%s`", id),
+      fn
+    )
+    if (!is.list(m) || !identical(.srchr(m[["id"]]), id)) {
+      .ckstop(fn, "%s did not describe the dataset `%s`", base, id)
+    }
+    cols <- Filter(is.list, m[["columns"]])
+    up <- suppressWarnings(as.numeric(m[["rowsUpdatedAt"]]))
+    list(
+      name = .srchr(m[["name"]]),
+      url = sprintf("%s/api/views/%s/rows.csv?accessType=DOWNLOAD", base, id),
+      columns = vapply(cols, function(x) .srchr(x[["name"]]), ""),
+      updated = .srtime(if (length(up) == 1L) up else NA_real_)
+    )
+  })
+}
+
+#' @rdname ckanres
+#' @export
+arcres <- function(layer) {
+  .soft({
+    fn <- "arcres"
+    layer <- .srweb(layer, "layer", fn)
+    if (!grepl("/(FeatureServer|MapServer)/[0-9]+$", layer)) {
+      .ckstop(
+        fn,
+        "`layer` must end in a layer number, as .../FeatureServer/0"
+      )
+    }
+    m <- .srjson(paste0(layer, "?f=json"), "the layer", fn)
+    if (!is.list(m) || !is.null(m[["error"]]) || is.null(m[["name"]])) {
+      .ckstop(fn, "%s did not describe a layer", layer)
+    }
+    n <- .srjson(
+      sprintf("%s/query?where=1%%3D1&returnCountOnly=true&f=json", layer),
+      "the layer's row count",
+      fn
+    )
+    num <- function(v) {
+      v <- suppressWarnings(as.numeric(v))
+      if (length(v) == 1L) v else NA_real_
+    }
+    ed <- m[["editingInfo"]]
+    list(
+      name = .srchr(m[["name"]]),
+      url = sprintf("%s/query?where=1%%3D1&outFields=*&f=geojson", layer),
+      columns = vapply(
+        Filter(is.list, m[["fields"]]),
+        function(x) .srchr(x[["name"]]),
+        ""
+      ),
+      updated = .srtime(
+        num(if (is.list(ed)) ed[["lastEditDate"]] else NULL) / 1000
+      ),
+      rows = num(if (is.list(n)) n[["count"]] else NULL),
+      max = num(m[["maxRecordCount"]])
+    )
+  })
+}
+
+#' @rdname ckanres
+#' @export
+srcget <- function(url, dest, over = FALSE, wait = 600) {
+  .soft({
+    fn <- "srcget"
+    url <- .srweb(url, "url", fn, file = TRUE)
+    over <- .ckflag(over, "over", fn)
+    .srdest(dest, wait, over, fn)
+    tmp <- paste0(dest, ".part")
+    .odget(url, tmp, wait, "the file", fn, size = NA)
+    if (!file.rename(tmp, dest)) {
+      unlink(tmp)
+      .ckstop(fn, "%s could not be written", dest)
+    }
+    invisible(list(
+      path = dest,
+      bytes = file.size(dest),
+      sha256 = .odhash(dest, fn),
+      url = url
+    ))
+  })
+}
 
 #' @rdname ckanres
 #' @export
@@ -351,36 +361,38 @@ srcls <- function() {
 
 #' @rdname ckanres
 #' @export
-srcurl <- function(key) .soft({
-  fn <- "srcurl"
-  key <- .rlstr(key, "key", fn)
-  r <- .srreg()
-  i <- match(key, r[, "key"])
-  if (is.na(i)) {
-    .ckstop(fn, "`%s` is not a key of srcls()", key)
-  }
-  s <- r[i, ]
-  if (!nzchar(s[["id"]])) {
-    return(s[["portal"]])
-  }
-  switch(
-    s[["kind"]],
-    statcan = .clas(fn, scres(s[["id"]])),
-    ckan = {
-      f <- .clas(fn, ckanres(s[["portal"]], s[["id"]]))
-      if (!nrow(f)) {
-        .ckstop(fn, "%s lists no file for `%s`", s[["portal"]], s[["id"]])
-      }
-      csv <- which(toupper(f[["format"]]) == "CSV")
-      f[["url"]][if (length(csv)) csv[1L] else 1L]
-    },
-    socrata = .clas(fn, socres(s[["portal"]], s[["id"]]))[["url"]],
-    arcgis = .clas(
-      fn,
-      arcres(sprintf("%s/%s/FeatureServer/0", s[["portal"]], s[["id"]]))
-    )[["url"]]
-  )
-})
+srcurl <- function(key) {
+  .soft({
+    fn <- "srcurl"
+    key <- .rlstr(key, "key", fn)
+    r <- .srreg()
+    i <- match(key, r[, "key"])
+    if (is.na(i)) {
+      .ckstop(fn, "`%s` is not a key of srcls()", key)
+    }
+    s <- r[i, ]
+    if (!nzchar(s[["id"]])) {
+      return(s[["portal"]])
+    }
+    switch(
+      s[["kind"]],
+      statcan = .clas(fn, scres(s[["id"]])),
+      ckan = {
+        f <- .clas(fn, ckanres(s[["portal"]], s[["id"]]))
+        if (!nrow(f)) {
+          .ckstop(fn, "%s lists no file for `%s`", s[["portal"]], s[["id"]])
+        }
+        csv <- which(toupper(f[["format"]]) == "CSV")
+        f[["url"]][if (length(csv)) csv[1L] else 1L]
+      },
+      socrata = .clas(fn, socres(s[["portal"]], s[["id"]]))[["url"]],
+      arcgis = .clas(
+        fn,
+        arcres(sprintf("%s/%s/FeatureServer/0", s[["portal"]], s[["id"]]))
+      )[["url"]]
+    )
+  })
+}
 
 #' @rdname ckanres
 #' @param pid The number of a Statistics Canada table: eight digits, with
@@ -388,35 +400,38 @@ srcurl <- function(key) .soft({
 #'   view, are not part of it).
 #' @param lang `"en"` (the default) or `"fr"`: the language of the file.
 #' @export
-scres <- function(pid, lang = c("en", "fr")) .soft({
-  fn <- "scres"
-  lang <- .ckmarg("lang", fn)
-  if (is.numeric(pid) && length(pid) == 1L && is.finite(pid)) {
-    pid <- format(pid, scientific = FALSE)
-  }
-  pid <- gsub("-", "", .rlstr(pid, "pid", fn), fixed = TRUE)
-  if (!grepl("^[0-9]{8}([0-9]{2})?$", pid)) {
-    .ckstop(
-      fn,
-      "`pid` must be a table number of eight digits, such as \"35100177\""
+scres <- function(pid, lang = c("en", "fr")) {
+  .soft({
+    fn <- "scres"
+    lang <- .ckmarg("lang", fn)
+    if (is.numeric(pid) && length(pid) == 1L && is.finite(pid)) {
+      pid <- format(pid, scientific = FALSE)
+    }
+    pid <- gsub("-", "", .rlstr(pid, "pid", fn), fixed = TRUE)
+    if (!grepl("^[0-9]{8}([0-9]{2})?$", pid)) {
+      .ckstop(
+        fn,
+        "`pid` must be a table number of eight digits, such as \"35100177\""
+      )
+    }
+    pid <- substr(pid, 1L, 8L)
+    r <- .srjson(
+      sprintf(
+        paste0("https://www150.statcan.gc.ca/t1/wds/rest/",
+               "getFullTableDownloadCSV/%s/%s"),
+        pid,
+        lang
+      ),
+      sprintf("the table `%s`", pid),
+      fn
     )
-  }
-  pid <- substr(pid, 1L, 8L)
-  r <- .srjson(
-    sprintf(
-      "https://www150.statcan.gc.ca/t1/wds/rest/getFullTableDownloadCSV/%s/%s",
-      pid,
-      lang
-    ),
-    sprintf("the table `%s`", pid),
-    fn
-  )
-  u <- .scurl(r)
-  if (is.na(u)) {
-    .ckstop(fn, "Statistics Canada did not find the table `%s`", pid)
-  }
-  u
-})
+    u <- .scurl(r)
+    if (is.na(u)) {
+      .ckstop(fn, "Statistics Canada did not find the table `%s`", pid)
+    }
+    u
+  })
+}
 
 #' The tables of the data service about Indigenous peoples
 #'
@@ -493,53 +508,55 @@ scres <- function(pid, lang = c("en", "fr")) .soft({
 indtabs <- function(
   pat = NULL,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) .soft({
-  fn <- "indtabs"
-  if (!is.null(pat)) {
-    pat <- .rlstr(pat, "pat", fn)
-    if (inherits(try(grepl(pat, ""), silent = TRUE), "try-error")) {
-      .ckstop(fn, "`pat` is not a valid regular expression")
+) {
+  .soft({
+    fn <- "indtabs"
+    if (!is.null(pat)) {
+      pat <- .rlstr(pat, "pat", fn)
+      if (inherits(try(grepl(pat, ""), silent = TRUE), "try-error")) {
+        .ckstop(fn, "`pat` is not a valid regular expression")
+      }
     }
-  }
-  base <- .odbase(base, fn)
-  ds <- Filter(
-    function(d) {
-      is.list(d) &&
-        is.character(d[["key"]]) &&
-        grepl("^(statcan_indigenous|census2021_ipp)/", d[["key"]])
-    },
-    .odman(base, fn)[["datasets"]]
-  )
-  meta <- function(k) {
-    vapply(
-      ds,
+    base <- .odbase(base, fn)
+    ds <- Filter(
       function(d) {
-        m <- d[["meta"]]
-        v <- if (is.list(m)) .srchr(m[[k]]) else NA_character_
-        if (is.na(v)) "" else v
+        is.list(d) &&
+          is.character(d[["key"]]) &&
+          grepl("^(statcan_indigenous|census2021_ipp)/", d[["key"]])
       },
-      "",
-      USE.NAMES = FALSE
+      .odman(base, fn)[["datasets"]]
     )
-  }
-  out <- data.frame(
-    key = vapply(ds, function(d) d[["key"]], ""),
-    rows = .odfld(ds, "rows", NA_real_),
-    description = meta("description"),
-    licence = meta("license"),
-    source = meta("source"),
-    stringsAsFactors = FALSE
-  )
-  if (!is.null(pat)) {
-    out <- out[
-      grepl(pat, out[["description"]], ignore.case = TRUE),
-      ,
-      drop = FALSE
-    ]
-  }
-  rownames(out) <- NULL
-  out
-})
+    meta <- function(k) {
+      vapply(
+        ds,
+        function(d) {
+          m <- d[["meta"]]
+          v <- if (is.list(m)) .srchr(m[[k]]) else NA_character_
+          if (is.na(v)) "" else v
+        },
+        "",
+        USE.NAMES = FALSE
+      )
+    }
+    out <- data.frame(
+      key = vapply(ds, function(d) d[["key"]], ""),
+      rows = .odfld(ds, "rows", NA_real_),
+      description = meta("description"),
+      licence = meta("license"),
+      source = meta("source"),
+      stringsAsFactors = FALSE
+    )
+    if (!is.null(pat)) {
+      out <- out[
+        grepl(pat, out[["description"]], ignore.case = TRUE),
+        ,
+        drop = FALSE
+      ]
+    }
+    rownames(out) <- NULL
+    out
+  })
+}
 
 #' Statistics Canada tables on Indigenous peoples, by subject
 #'
@@ -634,33 +651,35 @@ indiex <- function(
   ),
   load = FALSE,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) .soft({
-  fn <- "indiex"
-  name <- .ckmarg("name", fn)
-  load <- .ckflag(load, "load", fn)
-  pat <- c(
-    health = "health indicator|chronic condition|health characteristic",
-    mentalhealth = "mental health",
-    wellbeing = "well-?being|life satisfaction",
-    suicide = "suicid",
-    censuspop = "population|identity",
-    censushh = "household|dwelling",
-    lifeexp = "life expectancy",
-    infantmort = "infant mortal"
-  )[[name]]
-  t <- .clas(fn, indtabs(pat, base = base))
-  if (name %in% c("censuspop", "censushh")) {
-    t <- t[startsWith(t[["key"]], "census2021_ipp/"), , drop = FALSE]
-    rownames(t) <- NULL
-  }
-  if (!load) {
-    return(t)
-  }
-  if (!nrow(t)) {
-    .ckstop(fn, "the service holds no table on `%s`", name)
-  }
-  .clas(fn, odtab(t[["key"]][1L], base = base))
-})
+) {
+  .soft({
+    fn <- "indiex"
+    name <- .ckmarg("name", fn)
+    load <- .ckflag(load, "load", fn)
+    pat <- c(
+      health = "health indicator|chronic condition|health characteristic",
+      mentalhealth = "mental health",
+      wellbeing = "well-?being|life satisfaction",
+      suicide = "suicid",
+      censuspop = "population|identity",
+      censushh = "household|dwelling",
+      lifeexp = "life expectancy",
+      infantmort = "infant mortal"
+    )[[name]]
+    t <- .clas(fn, indtabs(pat, base = base))
+    if (name %in% c("censuspop", "censushh")) {
+      t <- t[startsWith(t[["key"]], "census2021_ipp/"), , drop = FALSE]
+      rownames(t) <- NULL
+    }
+    if (!load) {
+      return(t)
+    }
+    if (!nrow(t)) {
+      .ckstop(fn, "the service holds no table on `%s`", name)
+    }
+    .clas(fn, odtab(t[["key"]][1L], base = base))
+  })
+}
 
 #' Fetch one police oversight report
 #'
@@ -701,7 +720,7 @@ indiex <- function(
 #' \donttest{
 #' # needs the internet
 #' f <- ovrget(1234, tempfile(fileext = ".html"))
-#' substr(ovrtxt(readLines(f$path, warn = FALSE)), 1, 200)
+#' if (!is.null(f)) substr(ovrtxt(readLines(f$path, warn = FALSE)), 1, 200)
 #' }
 #' try(ovrget(0, tempfile()))
 #' @section Other languages:
@@ -730,32 +749,35 @@ indiex <- function(
 #' continues is R's alone: elsewhere a file comes in one request, tried
 #' again as R tries it.
 #' @export
-ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120) .soft({
-  fn <- "ovrget"
-  lang <- .ckmarg("lang", fn)
-  if (!.srwhole(drid, .Machine$integer.max)) {
-    .ckstop(
+ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE,
+                   wait = 120) {
+  .soft({
+    fn <- "ovrget"
+    lang <- .ckmarg("lang", fn)
+    if (!.srwhole(drid, .Machine$integer.max)) {
+      .ckstop(
+        fn,
+        paste(
+          "`drid` must be one positive report number",
+          "(the drid of the report's address)"
+        )
+      )
+    }
+    .clas(
       fn,
-      paste(
-        "`drid` must be one positive report number",
-        "(the drid of the report's address)"
+      srcget(
+        sprintf(
+          "https://www.siu.on.ca/%s/directors_report_details.php?drid=%d",
+          lang,
+          as.integer(drid)
+        ),
+        dest,
+        over = over,
+        wait = wait
       )
     )
-  }
-  .clas(
-    fn,
-    srcget(
-      sprintf(
-        "https://www.siu.on.ca/%s/directors_report_details.php?drid=%d",
-        lang,
-        as.integer(drid)
-      ),
-      dest,
-      over = over,
-      wait = wait
-    )
-  )
-})
+  })
+}
 
 #' The sources srcls() lists: key, publisher, what, kind, portal, id. Each
 #' was resolved against its portal when it was added; the test of the
