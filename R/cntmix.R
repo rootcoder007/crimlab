@@ -540,7 +540,7 @@ print.cntmix <- function(x, ...) {
   r$notes <- c(r$notes, unlist(lapply(a, `[[`, "notes")))
   # each test leaves the other parameter free; when neither rejects, the
   # other may be on its own boundary too, which Case 5 does not cover
-  if (fit$nb && all(r$lr0$stat <= qb)) {
+  if (fit$nb && isTRUE(all(r$lr0$stat <= cx$qb))) {
     r$notes <- c(r$notes, paste0(
       "sigma and theta: neither boundary test rejects, so both may lie on ",
       "their boundaries at once, where the reference law is another mixture ",
