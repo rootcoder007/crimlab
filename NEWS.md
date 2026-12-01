@@ -122,6 +122,9 @@
   research-ready copies at NACJD and openICPSR. `nibjn()` joins the
   segments of a NIBRS file at the incident, the offense or the victim,
   with the names of the offenses and counts of the rows left unmatched.
+  When a download fails, `fbiget()` and `fbiblk()` give a message and an
+  invisible `NULL`, as the other functions that read from the internet
+  do.
 * Panels of people and the victimisation survey. `wdlng()` turns a panel
   released wide (`DESTROY_CY14`, `ASSAULT_CY15`, ... as in the recidivism
   file of the NLSY97, ICPSR 34562) into one row per person and period, and
@@ -785,6 +788,33 @@
   permutations by their runs up and down).
 * `lagrprt()` names its mean positions `meanx` and `meany`; before 0.1.0
   the first was `mean_x`.
+* `ousim()` and `fpdens()` take sigma as the residual standard error of
+  the drift regression, its residual sum of squares over n - 3, as
+  `lm()` gives it; before 0.1.0 the divisor was n - 2.
+* `scboot()` aligns each replicate before it summarises them
+  (`align = TRUE`, the default); `align = FALSE` summarises them as they
+  come, as 0.0.4 did.
+* `smacf()` uses `seed` also when it fits without smoothing; before 0.1.0
+  that path always started from the draw of seed 42. The default 42
+  gives the results of 0.0.4.
+* `sdbthr()` takes the neighbour count `z = 4` by default, as `sdbsim()`
+  does; before 0.1.0 the default was 1.
+* `nnidx()` divides the edge-corrected z (`zc`) by Donnelly's corrected
+  standard error, as Dixon (2006) pairs them; before 0.1.0 it used the
+  uncorrected Clark-Evans standard error.
+* `gtmp()` gives a finite `log10mp` for a locus probability below the
+  smallest normal double (-400 for `p = 1e-200` at a homozygous locus)
+  where 0.0.4 gave `-Inf` and `NaN` posteriors with weights.
+* `rfor(keep = FALSE)` returns an object of class `rfor`, so `rfprd()`
+  says the forest was not kept.
+* `thrtst()` names the quantities whose chains did not move before it
+  reports any R-hat, in place of an R-hat of about 3e15.
+* `cntreg()` finds the dispersion of counts without overdispersion from a
+  score whose terms do not cancel, so its estimate no longer depends on
+  the last digits of `log()`; overdispersed fits change only in their
+  last digits.
+* `lostay()` gives no lognormal or Pareto fit when every stay is
+  the same length, on every platform.
 
 # crimlab 0.0.4
 
