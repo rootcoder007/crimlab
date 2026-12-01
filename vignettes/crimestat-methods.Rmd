@@ -21,7 +21,6 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5,
 options(width = 88)
 set.seed(1)
 library(crimlab)
-has <- function(...) all(c(...) %in% getNamespaceExports("crimlab"))
 ```
 
 The routines of Levine's *CrimeStat IV* manual (version 4.02, National

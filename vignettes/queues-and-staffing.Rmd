@@ -21,7 +21,6 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5,
 options(width = 88)
 set.seed(1)
 library(crimlab)
-has <- function(...) all(c(...) %in% getNamespaceExports("crimlab"))
 ```
 
 How many call-takers, dispatchers and patrol officers a demand curve needs:
@@ -34,14 +33,6 @@ arithmetic of the Northwestern University Traffic Institute's *Police
 Allocation Manual* (1991) and the scheduling plans described by Fritsch,
 Liederbach and Taylor (2009, *Police Patrol Allocation and Deployment*).
 
-```{r ops, include = FALSE}
-# the operations functions (erlq, erlstf, erlpri, srfac, ptstaf, rotcov,
-# shmin, howprf) are being merged; chunks that need them run once they are
-# exported
-ops <- has("erlq", "erlstf", "erlpri", "srfac", "ptstaf", "rotcov", "shmin",
-           "howprf")
-```
-
 ## Erlang B, C and A (Shortle et al. chapter 3)
 
 `erlq()`: with arrival rate lambda, service rate mu and c servers, the
@@ -51,7 +42,7 @@ of waiting C = c B / (c - a (1 - B)); the mean wait Wq = C / (c mu - lambda);
 the share answered within t, 1 - C exp(-(c mu - lambda) t). With a mean
 patience the M/M/c+M (Erlang A) chain is solved instead.
 
-```{r erlq, eval = ops}
+```{r erlq}
 # Shortle et al. Example 3.7: lambda = 6, mu = 3, c = 4
 erlq(6, mu = 3, c = 4)$tab[, c("load", "pb", "pw", "lq")]
 # Example 3.3: lambda = 30 per hour, 5 minutes each, 3 staff
@@ -61,7 +52,7 @@ erlq(30, mu = 12, c = 3)$tab$pw
 Reproduces Example 3.7 exactly (B = 2/21, C = 4/23, Lq = 4/23) and Example
 3.3 (P(wait) = 0.702).
 
-```{r erlqday, eval = ops, fig.height = 4.5}
+```{r erlqday, fig.height = 4.5}
 lam <- c(20, 15, 12, 10, 12, 20, 40, 60, 70, 75, 80, 80,
          85, 80, 80, 85, 90, 95, 90, 80, 70, 55, 40, 30)
 q <- erlq(lam, mu = 15, c = ceiling(lam / 15) + 2, t = 15 / 3600)
@@ -82,7 +73,7 @@ worst and average probability of delay. `csr` is the square-root rule
 ceiling(a + beta sqrt(a)) with beta solving
 alpha = [1 + beta Phi(beta) / phi(beta)]^-1 (Halfin and Whitt 1981).
 
-```{r sipp, eval = ops}
+```{r sipp}
 # Shortle et al. Example 3.5: lambda = 200, mu = 1, P(delay) < 0.01
 erlstf(200, mu = 1, tgt = 0.01, by = "pw")$tab[, c("c", "pw", "csr")]
 ```
@@ -90,7 +81,7 @@ erlstf(200, mu = 1, tgt = 0.01, by = "pw")$tab[, c("c", "pw", "csr")]
 Reproduces Example 3.5: c = 235 exactly; the square-root rule gives
 233.6, i.e. 234.
 
-```{r sippday, eval = ops, fig.height = 4.5}
+```{r sippday, fig.height = 4.5}
 # a sinusoidal day as in Green, Kolesar and Soares: mean 40 per hour,
 # relative amplitude 0.6, 30-minute calls, delay probability at most 0.2
 h <- 0:23
@@ -125,7 +116,7 @@ almost none at the trough (`ra = 1`), one-hour blocks, a target of 20 per
 cent delayed. Figure 1 shows the call rate and the SIPP staffing as steps
 (right axis: call-takers on duty).
 
-```{r gks1, eval = ops, fig.height = 4.5}
+```{r gks1, fig.height = 4.5}
 e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
             rules = c("savg", "smax"))
 e
@@ -136,14 +127,14 @@ Figure 2: the chance that a caller waits, minute by minute, under SIPP.
 The day's average meets the target (about 0.18), but it swings far above
 it after each change of staff, in 16 of the 48 half-hours; staff-hours 496.
 
-```{r gks2, eval = ops, fig.height = 4}
+```{r gks2, fig.height = 4}
 plot(e, rule = "savg")
 ```
 
 Figure 3: with SIPP Max (staff each block for its busiest moment) the
 target holds all day, for 532 staff-hours instead of 496.
 
-```{r gks3, eval = ops, fig.height = 4}
+```{r gks3, fig.height = 4}
 plot(e, rule = "smax")
 ```
 
@@ -157,7 +148,7 @@ company's. The half-hourly rates are joined by straight lines
 Six-minute calls (`mu = 10`), one-hour blocks, target 0.2. Figure 4: the
 half-hourly rates and the sinusoid nearest them.
 
-```{r gks4, eval = ops, fig.height = 4.5}
+```{r gks4, fig.height = 4.5}
 t <- seq(0, 23.5, by = 0.5)
 up <- 1 / (1 + exp(-(t - 6.2) / 0.55))
 dn <- pmin(1, pmax(0, 1 - (t - 13.6) / 9.2))^1.4
@@ -175,7 +166,7 @@ rise and through the afternoon. Figure 6: Lag Max (staff each block for
 the busiest moment one lag earlier) keeps under it, for about a tenth
 more staff-hours (the paper: 9 per cent).
 
-```{r gks5, eval = ops, fig.height = 4}
+```{r gks5, fig.height = 4}
 plot(fc, rule = "savg")
 plot(fc, rule = "lmax")
 ```
@@ -185,7 +176,7 @@ lays out the count of half-hours above 110 per cent of the target (Tables
 2, 6, 7; `what = "win"` gives Table 9's best rule, `what = "meas"` Table
 5); a small corner of their grid:
 
-```{r gks6, eval = ops}
+```{r gks6}
 r <- erlrel(mu = c(2, 8), rho = c(2, 8), ra = 1, plen = 2, tgt = 0.2,
             rules = "savg", nrec = 96)
 print(r, what = "n110")
@@ -197,7 +188,7 @@ swing), and `erlisa()` staffs every few minutes by the iterative staffing
 algorithm of Green, Kolesar and Whitt (2007), here with callers who hang
 up after 30 seconds on average.
 
-```{r gks7, eval = ops, fig.height = 6}
+```{r gks7, fig.height = 6}
 erlinf(lbar = 256, ra = 1, mu = 16)
 s <- erlisa(lbar = 256, ra = 1, mu = 16, tgt = 0.2, pat = 0.5 / 60,
             nrec = 96)
@@ -218,7 +209,7 @@ described in the paper).
 Wq_k = C / (c mu) / [(1 - sigma_{k-1})(1 - sigma_k)], sigma_k the load of
 classes 1..k over c mu.
 
-```{r pri, eval = ops}
+```{r pri}
 erlpri(c(emergency = 2, urgent = 5, routine = 8), mu = 1.5, c = 12)
 ```
 
@@ -230,7 +221,7 @@ the obligated work may take, times the shift-relief factor. `srfac()`: the
 relief factor 365 L / (365 L - T) for shifts of L hours and T hours off per
 officer per year.
 
-```{r pam, eval = ops}
+```{r pam}
 srfac(c(8, 10, 12), c(1222.5, 1950.5, 2704))
 ptstaf(c(one = 3673, two = 5280, three = 2124), tpc = 1, days = 365,
        share = 0.25, srf = 1.8)
@@ -243,7 +234,7 @@ on a cyclic day, found exactly (difference constraints by Bellman-Ford and
 bisection on the total). `rotcov()`: officers on duty by hour over a squad
 rotation (e.g. the Pitman 2-2-3 pattern) and the average weekly hours.
 
-```{r shifts, eval = ops, fig.height = 4}
+```{r shifts, fig.height = 4}
 d <- c(6, 5, 5, 4, 4, 4, 5, 7, 9, 10, 10, 10,
        11, 11, 10, 10, 11, 12, 12, 12, 11, 10, 9, 7)
 s <- shmin(d, len = 8)
@@ -260,7 +251,7 @@ plot(r)
 `howprf()`: counts by hour of the week over complete weeks, the mean per
 hour with an exact Poisson interval.
 
-```{r how, eval = ops, fig.height = 4}
+```{r how, fig.height = 4}
 set.seed(1)
 t0 <- as.POSIXct("2026-01-05", tz = "UTC")
 tt <- t0 + sort(runif(2000, 0, 8 * 7 * 86400))
