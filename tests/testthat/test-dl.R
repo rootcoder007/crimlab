@@ -431,7 +431,9 @@ test_that("the pull reads its connections in turn and cuts a long reply", {
 })
 
 test_that("chunked and one-stream downloads of a real table are the same", {
+  skip_on_cran()
   skip_if(Sys.getenv("CRIMLAB_LIVE") != "1")
+  skip_if_offline("data.crimlab.dev")
   base <- "https://data.crimlab.dev"
   key <- "tps_open_data/assault_open_data_0"
   u <- sprintf("%s/%s.csv.gz", base, key)
