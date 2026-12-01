@@ -16,9 +16,10 @@
       w / τ^j) (fp_scale), the law of total probability over the number j of
       p-values at or below τ; tm_eq is the code's exp(lw + s log q − lgamma(s+1))
       = w q^s / s! (lgamma(s + 1) = log s!).
-    * Not formalised: that given j p-values at or below τ they are
-      independent uniforms on (0, τ) with binomial count (the conditioning
-      step of the probability model); the j = 0 term (W = 1 > w) is 0.
+    * Tpm2.lean proves the law from the model itself (K independent
+      uniforms on (0, 1)), the conditioning step included: P(W ≤ w) =
+      tot K τ w for 0 < τ ≤ 1 and 0 < w < 1 (tpm_law); the j = 0 term
+      (W = 1 > w) is 0.
 -/
 import Mathlib
 
