@@ -172,10 +172,11 @@ person, case, incident, transaction or interview):
   cases they are judged on (`optbs()`, `lrncmp()`).
 * Learning: trees, classification forests with bags drawn by class (how
   Berk (2019) sets the relative cost of false negatives and false
-  positives), boosted trees, support vector machines, perceptrons and
-  Bayesian additive regression trees (`cartr()`, `rfcls()`, `sgbst()`,
-  `svmfit()`, `mlpfit()`, `bartfx()`), checked against 'rpart',
-  'randomForest', 'gbm', 'e1071' and 'nnet'.
+  positives), boosted trees, support vector machines and perceptrons
+  (`cartr()`, `rfcls()`, `sgbst()`, `svmfit()`, `mlpfit()`), checked
+  against 'rpart', 'randomForest', 'gbm', 'e1071' and 'nnet'; Bayesian
+  additive regression trees (`bartfx()`), not compared with another
+  implementation.
 * Checks: which labelling of a table reproduces a reported odds ratio,
   risk ratio or risk difference (`relchk()`), and what the functions here
   would make of categorical inputs before an analysis (`catchk()`); rules
