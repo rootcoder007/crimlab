@@ -32,7 +32,8 @@
 #'   upper end of the search, \eqn{e^{15}}{exp(15)} (about 3.3e6).
 #'
 #' With \code{fams = NULL} every family the data allow is fitted: for whole
-#' numbers of 0 or more the count families; otherwise the positive families
+#' numbers of 0 or more the count families (\code{zip} and \code{zinb} only
+#' when a value is 0); otherwise the positive families
 #' for values above 0 (\code{exponential} for values of 0 or more) and
 #' \code{beta} for values strictly between 0 and 1; and \code{normal} and
 #' \code{t} always. A family named in \code{fams} that the data do not allow
@@ -72,12 +73,14 @@
 #' @param x Numeric vector, the variable.
 #' @param fams Character vector of families (see Details), or \code{NULL}
 #'   for every family the data allow.
-#' @param nboot Whole number, default 200: bootstrap resamples (0 for none).
+#' @param nboot Whole number from 0 to 100,000, default 200: bootstrap
+#'   resamples (0 for none).
 #' @param conflvl Number in (0, 1), default 0.95: the bootstrap and Hill
 #'   interval level.
 #' @param seed Whole number, default 1: the seed of the bootstrap.
-#' @param k Whole number or \code{NULL}: the upper order statistics of the
-#'   Hill estimate.
+#' @param k Whole number from 2 to \eqn{n - 1}{n - 1} or \code{NULL}: the
+#'   upper order statistics of the Hill estimate. \code{NULL}, the default,
+#'   takes \eqn{\lfloor\sqrt n\rfloor}{floor(sqrt(n))}.
 #' @section Setting and notation:
 #' Values \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (the non-missing ones), taken as
 #' independent draws from one distribution; a family \eqn{F(\cdot;

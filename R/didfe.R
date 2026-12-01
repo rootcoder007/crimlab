@@ -144,27 +144,28 @@
 #' @param adj `NULL` or time-varying controls: a data frame or list of
 #'   columns, a numeric matrix, or one vector, one value per row. Factor,
 #'   text and logical columns enter as indicators of each level but the
-#'   first.
+#'   first. `NULL`, the default, fits no controls.
 #' @param clus `NULL` (cluster by unit), the cluster of each row (labels),
 #'   or a list or data frame of two such columns for two-way clustering.
-#' @param w `NULL` or weights from 0, one per row (population, matching
-#'   weights); rows of weight 0 take no part.
+#' @param w `NULL` (the default: every row weight 1) or weights from 0, one
+#'   per row (population, matching weights); rows of weight 0 take no part.
 #' @param fe `"both"` (unit and period effects) or `"time"` (period effects
 #'   only). Default `"both"`.
 #' @param fam `"ols"` (least squares), `"pois"` (Poisson) or `"nb"`
 #'   (negative binomial) regression. Default `"ols"`.
-#' @param expo `NULL` or the exposure of each row for counts (population,
-#'   person-days): positive numbers; its logarithm is the offset.
+#' @param expo `NULL` (the default: no offset) or the exposure of each row
+#'   for counts (population, person-days): positive numbers; its logarithm
+#'   is the offset.
 #' @param loo `TRUE` for the estimate leaving out each ever-treated unit in
 #'   turn. Default `FALSE`.
 #' @param bacon `TRUE` for the Goodman-Bacon decomposition. Default `FALSE`.
 #' @param mtch `0`, or the number of comparison units matched to each
 #'   treated unit before the fit (more than there are comparison units
 #'   matches them all). Default `0`.
-#' @param exact `NULL` or labels, constant within units: match only within
-#'   them (a region, a district).
-#' @param calip `NULL` or the largest distance of a match, in standard
-#'   deviations of the distances.
+#' @param exact `NULL` (the default: no exact groups) or labels, constant
+#'   within units: match only within them (a region, a district).
+#' @param calip `NULL` (the default: no caliper) or the largest distance of
+#'   a match, in standard deviations of the distances.
 #' @inheritParams cntreg
 #' @return An object of class `didfe`, a list: `coef`, one row per term
 #'   (the treatment `"trt"` first, then the controls): `term`, `est`, `se`,

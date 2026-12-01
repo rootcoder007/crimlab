@@ -191,9 +191,12 @@
 #'   (the same folds in R, on the command line and in Python; at least
 #'   five rows). With `pred` given, `NULL` puts every row in one fold: for
 #'   `"atte"` the treated share is then that of the whole sample.
-#' @param z The instrument (`"pliv"`; 0 and 1 for `"iivm"`), else `NULL`.
-#' @param s For `"ssm"`, 1 where the outcome is observed and 0 where not.
-#' @param t For `"didcs"`, the period of each row, 0 or 1.
+#' @param z The instrument (`"pliv"`; 0 and 1 for `"iivm"`), else `NULL`
+#'   (the default).
+#' @param s For `"ssm"`, 1 where the outcome is observed and 0 where not;
+#'   else `NULL` (the default).
+#' @param t For `"didcs"`, the period of each row, 0 or 1; else `NULL` (the
+#'   default).
 #' @param score `NULL` for the default (`"po"`, `"ate"` or `"obs"`), or
 #'   `"po"` or `"iv"` for `"plr"` and `"pliv"`, `"ate"` or `"atte"` for
 #'   `"irm"`, `"obs"` or `"exp"` for `"did"` and `"didcs"`: the
@@ -216,7 +219,7 @@
 #'   over the learners `stk`, fitted on `nstk` inner folds of each training
 #'   set). Default `"lasso"`.
 #' @param lrnd The learner of the treatment, instrument and selection
-#'   nuisances, from the same choices.
+#'   nuisances, from the same choices. Default `lrn`.
 #' @param alpha The mixing parameter of `"enet"`, from 0 to 1. Default `0.5`.
 #' @param nlam The number of penalties on each elastic net path, at most
 #'   67108864 (2^26). Default `100`.
@@ -233,7 +236,7 @@
 #'   default of [rfor()], or a whole number (more than the columns means all
 #'   of them).
 #' @param stk The learners of `"stack"`, each named once, from the other
-#'   choices of `lrn`.
+#'   choices of `lrn`. Default `c("glm", "lasso", "forest")`.
 #' @param nstk The number of inner folds of `"stack"`, at least 2. Default `5`.
 #' @param disc `TRUE` for the discrete super learner in `"stack"` (the one
 #'   learner of least cross-validated risk), `FALSE` for non-negative
@@ -243,7 +246,8 @@
 #'   `"iivm"` and `"ssm"`, as 'DoubleML'; 0.01 for `"did"` and `"didcs"`, as
 #'   'DoubleML' for 'Python'; 0.025 for `"aipw"`, as 'AIPW'; for `"tmle"`,
 #'   `5 / sqrt(n) / log(n)`, a lower bound only, as 'tmle').
-#' @param clu `NULL`, or the cluster of each row (whole numbers from 1 to
+#' @param clu `NULL` (the default: no clusters), or the cluster of each
+#'   row (whole numbers from 1 to
 #'   the number of clusters, each used), for `"plr"` and `"pliv"`; folds
 #'   must then be constant within clusters. For two-way clustering, a
 #'   matrix of two such columns, one per kind of cluster; `fold` is then a

@@ -14,9 +14,9 @@
 #' frame with no assumption and under monotone treatment response and
 #' selection ([mtrbnd()]).
 #'
-#' The question it answers: do person-years with complex alert profiles
-#' see more regional placement changes than comparable person-years
-#' without? In symbols, with \eqn{\bar v_1}{vbar1} and \eqn{\bar v_0}{vbar0}
+#' It asks whether person-years with complex alert profiles see more
+#' regional placement changes than comparable person-years without. In
+#' symbols, with \eqn{\bar v_1}{vbar1} and \eqn{\bar v_0}{vbar0}
 #' the mean
 #' changes (`vm`) of person-years with and without complex alerts,
 #' `crude` is \eqn{\bar v_1 / \bar v_0}{vbar1 / vbar0} on the whole
@@ -49,7 +49,9 @@
 #' A single fiscal year cannot identify a year term: `by = "pool"` with one
 #' year and `yterm = TRUE` is refused; `by = "year"` drops the term in each
 #' year and says so. A sample with no complex person-year, or none without,
-#' is refused, naming it.
+#' is refused, naming it. A covariate with one value in a sample (one
+#' gender in a year, say) is left out of that sample's models; a sample
+#' with one value of every covariate is refused.
 #'
 #' @section Setting and notation:
 #' Person-years \eqn{i}{i} in regional clusters \eqn{j}{j}, with
@@ -72,10 +74,12 @@
 #'
 #' @param x A person-year table from [otpyr()], or what [otpyr()] takes (a
 #'   data frame of the release or a table key).
-#' @param by `"pool"` for the years together, `"year"` for each year.
+#' @param by `"pool"` (the default) for the years together, `"year"` for
+#'   each year.
 #' @param yterm `TRUE` to adjust for the fiscal year in the pooled
 #'   propensity and count models. Default `TRUE`.
-#' @param fam The family of [cntmix()].
+#' @param fam The family of [cntmix()]: `"nb"` (the default) or
+#'   `"poisson"`.
 #' @param ... Passed to [otpyr()] when `x` is not a person-year table.
 #' @return An object of class `cxvol`, a list: `res`, one row per sample
 #'   (`sample`, `n`, `n1`, `share`, `vm`, `vm1`, `vm0`, `crude`, `nm`,
@@ -189,7 +193,8 @@ print.cxvol <- function(x, ...) {
 #' covariates gender, age group, regional cluster and (pooled, with
 #' `yterm`) fiscal year. Both the average effect (ATE) and the effect on
 #' the treated (ATTE) are given, from one set of cross-fitted nuisances.
-#' The same refusals as [cxvol()] apply.
+#' The same refusals as [cxvol()] apply, and a sample with fewer
+#' person-years than `nfold` in either group is refused.
 #'
 #' With \eqn{\hat g_d(X)}{g_d(X)} the cross-fitted outcome regressions for
 #' \eqn{cx = d}, \eqn{\hat m(X)}{m(X)} the cross-fitted propensity (kept in
@@ -306,7 +311,8 @@ print.cxdml <- function(x, ...) {
 #' \eqn{G^{-1}(p; s)} the \eqn{p} quantile of the gamma distribution of
 #' shape \eqn{s} and scale 1, so a count of 0 has lower limit 0. The
 #' percent change of a value \eqn{v} is \eqn{100 (v_t / v_{t-1} -
-#' 1)}{100 (v_t / v_(t-1) - 1)}, `NA` in the first year.
+#' 1)}{100 (v_t / v_(t-1) - 1)}, `NA` in the first year. A year with no
+#' placement is refused: its rate per placement has no denominator.
 #'
 #' The two rates can disagree in direction: placements per person-year
 #' move too, and the placement denominator absorbs their growth.
