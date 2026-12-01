@@ -1,7 +1,7 @@
 #' Dynamic random-effects probit: state dependence against heterogeneity
 #'
 #' People who offended (or were victimised) last period are more likely
-#' to this period. Either the event itself changes what follows (state
+#' to do so this period. Either the event itself changes what follows (state
 #' dependence: contagion in a criminal career, the boost of repeat
 #' victimisation), or the same people are at higher risk throughout
 #' (heterogeneity: the flag), and a regression on the lagged outcome
@@ -193,10 +193,13 @@
 #' @param time The name of the period column: numbers, equally spaced.
 #'   Default `"time"`.
 #' @param x `NULL` or the names of the covariate columns: numbers (`NA`
-#'   where not observed).
+#'   where not observed). `NULL`, the default, fits the model with the
+#'   lagged outcome, `y0` and the intercept only.
 #' @param nq The number of quadrature points: a whole number from 2 to
 #'   200. Default `12`.
 #' @inheritParams coxphr
+#' @param maxit The most Newton-Raphson iterations: a whole number from
+#'   1. Default `100`.
 #' @param tol The largest change of a parameter in a step that ends the
 #'   iterations: one positive number. Default `1e-8`.
 #' @return An object of class `dynprb`, a list: `coef`, one row per

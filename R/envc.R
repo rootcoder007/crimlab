@@ -114,7 +114,9 @@
 #'   Default `"mean"`.
 #' @param zero `0` (rows with a zero get `NA`) or a positive number put in
 #'   place of the zeros. Default `0`.
-#' @param fnm `NULL` or the names of the `ncol(q) + 1` factors.
+#' @param fnm `NULL` or the names of the `ncol(q) + 1` factors. `NULL`,
+#'   the default, names them from the columns of `q`: `y/q1`, `q1/q2`,
+#'   ..., `qm`.
 #' @return An object of class `lmdix`, a list: `dec`, one row per unit and
 #'   interval (`unit`, `from`, `to`, `y0`, `y1`, `dy`) or per unit and
 #'   period (`unit`, `time`, `ref` the reference count, `y`, `dy`),
@@ -122,7 +124,7 @@
 #'   and the factor values of every row (`unit`, `time`, `y`, one column
 #'   per factor); `ref`, for `"space"`, the reference region's count and
 #'   factors by period, else `NULL`; `factors`, the factor names; `type`;
-#'   and `refkind`.
+#'   and `refkind` (`ref`: `"mean"` or `"gmean"`).
 #' @references
 #'   Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and
 #'   Gao, Z. (2026). A multi-method framework for decoding the

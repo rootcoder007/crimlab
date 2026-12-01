@@ -245,17 +245,19 @@
 #' @inheritParams lmdix
 #' @inheritParams fepnl
 #' @param x `NULL` or the regressors: a numeric matrix or data frame, one
-#'   row per row of `y`; the column names name them. For `plot()`, a
-#'   `gmmpnl` result.
+#'   row per row of `y`; the column names name them. `NULL`, the default,
+#'   leaves the lags of `y` (and the time dummies and constant) as the
+#'   only regressors. For `plot()`, a `gmmpnl` result.
 #' @param ylag The lags of `y` among the regressors: a whole number from 0
 #'   (default 1, the first-order model of Arellano and Bond 1991, eq 1).
 #' @param gmm `NULL` or the names of columns of `x` instrumented
-#'   GMM-style, as the lagged outcome is.
+#'   GMM-style, as the lagged outcome is. `NULL`, the default, makes
+#'   GMM-style instruments for the lagged outcome only.
 #' @param iv `NULL` (every column of `x` not in `gmm`) or the names of the
 #'   columns of `x` that instrument themselves, IV-style; `character(0)`
 #'   for none.
 #' @param z `NULL` or excluded IV-style instruments: a numeric matrix or
-#'   data frame, one row per row of `y`.
+#'   data frame, one row per row of `y`. `NULL`, the default, adds none.
 #' @param lagmin,lagmax The lags of the GMM-style instruments: one value,
 #'   or one per GMM-style variable (the lagged outcome first); whole
 #'   numbers from 1, `lagmax` also `Inf`. The defaults 2 and `Inf` take
@@ -474,7 +476,8 @@ plot.gmmpnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @inheritParams gmmpnl
 #' @inheritParams fepnl
 #' @param x `NULL` or the regressors: a numeric matrix or data frame, one
-#'   row per row of `y`.
+#'   row per row of `y`. With `NULL`, the default, the first differences
+#'   of `y` are the residuals of the first regression.
 #' @param cons `TRUE` for a constant in the regression of the residual on
 #'   its lag. Default `FALSE`.
 #' @return An object of class `wsctst`, a list: `stat`, a named vector
@@ -699,7 +702,9 @@ print.wsctst <- function(x, ...) {
 #' @param x The regressors: a numeric matrix or data frame, one row per row
 #'   of `y`. For `plot()`, a `ccepnl` result.
 #' @param fac `NULL` or observed common factors: a numeric matrix or data
-#'   frame, one row per row of `y`, constant within each period.
+#'   frame, one row per row of `y`, constant within each period. `NULL`,
+#'   the default, leaves the constant of `cons` as the only observed
+#'   factor.
 #' @param cons `TRUE` (default) for a constant among the observed factors,
 #'   unit-specific intercepts.
 #' @param w `NULL` (equal weights `1 / N`, as Pesaran 2006, sec. 5.2, says
@@ -726,7 +731,8 @@ print.wsctst <- function(x, ...) {
 #'   `pooled` `NULL` when not made); `mg0`, the uncorrected mean group
 #'   estimate with `bias` (`NULL` otherwise); `bi`, the unit estimates
 #'   (units by regressors, corrected with `bias`); `vmg`, `vp` and `vmg0`,
-#'   the variances; `hb`, the heterogeneity-bias test of CCEP (`NULL`
+#'   the variances (`vp` `NULL` without CCEP, `vmg0` `NULL` without
+#'   `bias`); `hb`, the heterogeneity-bias test of CCEP (`NULL`
 #'   without CCEP); `nfac`, the number of factors (`er`, `thr`, `avg`);
 #'   `fit`, one row (`units`, `periods`, `k`, `h` the columns of `H`, `n`
 #'   the rows of the regressions, `lags`, `ylag`); `w`, the weights by unit;

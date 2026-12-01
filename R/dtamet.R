@@ -44,7 +44,7 @@
 #' sensitivity and specificity are \eqn{\mathrm{expit}(\hat\mu_A)}{expit(muA^)}
 #' and \eqn{\mathrm{expit}(\hat\mu_B)}{expit(muB^)}, the medians of the
 #' study-level values (not their means), with Wald intervals
-#' \eqn{\mathrm{expit}(\hat\mu \pm z_{(1 + \gamma)/2} \,
+#' \eqn{\mathrm{expit}(\hat\mu \pm z_{(1 + \mathrm{level})/2} \,
 #' \mathrm{se})}{expit(mu^ +/- qnorm((1 + level) / 2) se)}. The likelihood
 #' ratios are \eqn{\mathrm{LR}^+ = \mathrm{Se} / (1 - \mathrm{Sp})}{LR+ =
 #' Se / (1 - Sp)} and \eqn{\mathrm{LR}^- = (1 - \mathrm{Se}) /
@@ -72,7 +72,7 @@
 #' @param tp,fn,tn,fp Counts per study of true positives, false negatives,
 #'   true negatives and false positives: whole numbers at least 0, one per
 #'   study, every study with some positive and some negative cases.
-#' @param method `"ml"` or `"np"`.
+#' @param method `"ml"` (the default) or `"np"`.
 #' @param level Level of the intervals: strictly between 0 and 1.
 #'   Default `0.95`.
 #' @param nq Quadrature nodes per dimension (`"ml"`): a whole number from 1
@@ -81,7 +81,8 @@
 #'   `sterr` (the standard error of the logit for `"ml"`, of the proportion
 #'   for `"np"`); `lrpos`, `lrneg`; `m`. For `"ml"` also `coef` (named
 #'   `muA`, `muB`, `sA2`, `sB2`, `rho`), `vcov` (of `muA`, `muB`), `loglik`,
-#'   `conv`; for `"np"` `vcov`, \eqn{\hat V / m}{V^ / m}.
+#'   `conv` (`TRUE` when BFGS reported convergence); for `"np"` `vcov`,
+#'   \eqn{\hat V / m}{V^ / m}.
 #'
 #'   Errors: counts that are not whole numbers at least 0 or of different
 #'   lengths; a study with no positive or no negative cases; fewer than 3
