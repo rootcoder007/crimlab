@@ -233,6 +233,19 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
   o
 }
 
+#' @rdname bartfx
+#' @export
+print.bartfx <- function(x, digits = 4L, ...) {
+  cat("Bayesian additive regression trees, ", x$fam, ": ", x$ntree,
+      " trees, ", x$ndpost, " draws kept; acceptance ",
+      format(x$acc, digits = 3L), "\n", sep = "")
+  if (!is.null(x$sigma)) {
+    cat("Posterior mean of sigma:", format(mean(x$sigma), digits = digits),
+        "\n")
+  }
+  invisible(x)
+}
+
 #' The result of bartfx() from the chain's output r (before keep).
 #' @noRd
 .bartout <- function(r, fam, newx, level, ctl, lev, moves, nm) {
@@ -247,19 +260,6 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
             varcount = .bartvc(r$vcnt, nm))
   o$vip <- .bartvp(o$varcount)
   o
-}
-
-#' @rdname bartfx
-#' @export
-print.bartfx <- function(x, digits = 4L, ...) {
-  cat("Bayesian additive regression trees, ", x$fam, ": ", x$ntree,
-      " trees, ", x$ndpost, " draws kept; acceptance ",
-      format(x$acc, digits = 3L), "\n", sep = "")
-  if (!is.null(x$sigma)) {
-    cat("Posterior mean of sigma:", format(mean(x$sigma), digits = digits),
-        "\n")
-  }
-  invisible(x)
 }
 
 #' Posterior summaries of draws (one row per draw): mean, sd and the

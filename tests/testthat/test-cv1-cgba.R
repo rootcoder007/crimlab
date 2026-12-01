@@ -26,6 +26,6 @@ test_that("print of cgba() returns the result, plot the data drawn", {
   on.exit(grDevices::dev.off())
   # plot() returns the sites drawn, as most plot methods of the package
   p <- plot(r)
-  expect_identical(names(p), c("site", "lor", "lo", "hi"))
+  expect_named(p, c("site", "lor", "lo", "hi"))
   expect_identical(p$lor, r$tab$lor[p$site])
 })

@@ -101,10 +101,10 @@ their tables' shape on other data.
 s <- smxsim(n = 6, p = c(1, 2), nstart = 4, smooth = 4)
 s$cells
 # Table 2 and Table 4 shapes on a small design
-s2 <- smxsim(n = c(6, 8), p = c(1, 2), err = c(.15, .3), nstart = 3,
+s2 <- smxsim(n = c(6, 8), p = c(1, 2), err = c(0.15, 0.3), nstart = 3,
              smooth = 3, methods = c("smooth", "smacof"))
 print(s2, table = "aov")
-s4 <- smxsim(n = 6, p = c(1, 2), err = .15, smooth = 3,
+s4 <- smxsim(n = 6, p = c(1, 2), err = 0.15, smooth = 3,
              init = "classical")
 print(s4, table = "min")
 }

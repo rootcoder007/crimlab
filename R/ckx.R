@@ -34,7 +34,7 @@
     return(expr)
   }
   .clnet$on <- TRUE
-  on.exit(.clnet$on <- FALSE)
+  on.exit(assign("on", FALSE, envir = .clnet), add = TRUE)
   tryCatch(expr, clnet = function(e) {
     message(conditionMessage(e))
     invisible(NULL)

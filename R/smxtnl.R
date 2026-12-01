@@ -315,8 +315,8 @@ plot.smxtnl <- function(x, which = c("slice", "major"), ..., main = NULL) {
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(runif(12), 6)))
 #' Xs <- smxtnl(D, ntun = 0)$X
-#' Y <- Xs + matrix(rnorm(12, sd = .1), 6)
-#' X <- Xs + matrix(rnorm(12, sd = .1), 6)
+#' Y <- Xs + matrix(rnorm(12, sd = 0.1), 6)
+#' X <- Xs + matrix(rnorm(12, sd = 0.1), 6)
 #' r <- smxtau(D, X, Xs, Y)
 #' c(r$ef, r$dq)
 #' @export

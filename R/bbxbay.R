@@ -87,8 +87,9 @@
 #' ex <- rep(1:30, each = 20)
 #' truth <- rep(c(TRUE, FALSE), 300)
 #' p <- ifelse(truth, 0.6 + rnorm(30, 0, 0.1)[ex], 0.02)
-#' call <- ifelse(runif(600) < p, "id",
-#'                ifelse(runif(600) < 0.5, "inc", "excl"))
+#' u <- runif(600) < p
+#' call <- ifelse(runif(600) < 0.5, "inc", "excl")
+#' call[u] <- "id"
 #' bbxbay(truth, call, ex)$tab
 #' @export
 bbxbay <- function(truth, call, examiner = NULL, level = 0.95, ngrid = 100,

@@ -390,14 +390,16 @@ test_that("a download that fails gives a message and NULL, not an error", {
   expect_message(r <- odls(base = b), "^odls: ")
   expect_null(r)
   # otpyr() reads its key through odtab(): one message, in otpyr's name
-  m <- character()
+  ms <- new.env()
+  ms$m <- character()
   r <- withCallingHandlers(
     otpyr("db/t", base = b),
     message = function(e) {
-      m <<- c(m, conditionMessage(e))
+      ms$m <- c(ms$m, conditionMessage(e))
       invokeRestart("muffleMessage")
     }
   )
+  m <- ms$m
   expect_null(r)
   expect_length(m, 1L)
   expect_match(m, "^otpyr: ")

@@ -359,24 +359,6 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   o
 }
 
-#' The sgbst object (without pred) from the C fit r of n rows.
-#' @noRd
-.bstobj <- function(r, n, d, lev, cv, ntree, shr, nsplit, fam, alpha, xi) {
-  # the cut point of a leaf or of a split on categories, unused, as 0
-  r$mdl$cut[r$mdl$var < 0L | r$mdl$cat >= 0L] <- 0
-  if (d == 6L) {
-    r$fit <- matrix(r$fit, n, length(lev), dimnames = list(NULL, lev))
-  }
-  o <- list(f0 = r$f0, fit = r$fit, pred = NULL, dev = r$dev,
-            cvtab = cv$tab, cvpath = cv$path, ntree = as.integer(ntree),
-            shr = shr, nsplit = as.integer(nsplit), fam = fam,
-            alpha = alpha, lev = lev,
-            infl = .bstinf(r$infl, xi$nm), xi = xi[-1L],
-            mdl = .bstmdl(xi, fam, lev, r, ntree))
-  class(o) <- "sgbst"
-  o
-}
-
 #' @rdname sgbst
 #' @export
 predict.sgbst <- function(object, newx, type = c("response", "link", "class"),
@@ -427,6 +409,24 @@ plot.sgbst <- function(x, ...) {
                      lty = 1:2, bty = "n")
   }
   invisible(x)
+}
+
+#' The sgbst object (without pred) from the C fit r of n rows.
+#' @noRd
+.bstobj <- function(r, n, d, lev, cv, ntree, shr, nsplit, fam, alpha, xi) {
+  # the cut point of a leaf or of a split on categories, unused, as 0
+  r$mdl$cut[r$mdl$var < 0L | r$mdl$cat >= 0L] <- 0
+  if (d == 6L) {
+    r$fit <- matrix(r$fit, n, length(lev), dimnames = list(NULL, lev))
+  }
+  o <- list(f0 = r$f0, fit = r$fit, pred = NULL, dev = r$dev,
+            cvtab = cv$tab, cvpath = cv$path, ntree = as.integer(ntree),
+            shr = shr, nsplit = as.integer(nsplit), fam = fam,
+            alpha = alpha, lev = lev,
+            infl = .bstinf(r$infl, xi$nm), xi = xi[-1L],
+            mdl = .bstmdl(xi, fam, lev, r, ntree))
+  class(o) <- "sgbst"
+  o
 }
 
 #' The tuning arguments of sgbst(), checked: `alpha`, `shr`, `nsplit`,

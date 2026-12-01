@@ -582,7 +582,7 @@ drpconst <- function(data, naasval = FALSE, quiet = FALSE) {
 #'
 #' The steps, in order: transliterate to ASCII with [toascii()], which
 #' gives the same letters on every system; replace
-#' \code{%} by \code{pct}, \code{&} by \code{and} and \code{#} by \code{n} as
+#' \code{\%} by \code{pct}, \code{&} by \code{and} and \code{#} by \code{n} as
 #' words; split camelCase at a lower-to-upper boundary; turn every run of
 #' other characters into one word break; an empty name becomes \code{x}; join
 #' the words in the chosen case; prefix \code{x} to a name starting with a

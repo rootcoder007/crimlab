@@ -130,6 +130,15 @@ mtord <- function(file = NULL, keep9999 = FALSE, text = NULL) {
                  nna = sum(is.na(out$aadt)), gaps = gaps), class = "mtord")
 }
 
+#' @export
+print.mtord <- function(x, ...) {
+  t <- x[["tab"]]
+  cat("mtord: ", nrow(t), " rows (", x[["nread"]], " read, ", x[["n9999"]],
+      " of year 9999 left out), ", length(unique(t$key)), " sections, ",
+      "years ", paste(range(t$year), collapse = " to "), "\n", sep = "")
+  invisible(x)
+}
+
 #' The table of mtord(), every column as text: from `file` or from `text`
 #' (exactly one given).
 #' @noRd
@@ -148,15 +157,6 @@ mtord <- function(file = NULL, keep9999 = FALSE, text = NULL) {
   utils::read.csv(file, colClasses = "character", check.names = FALSE,
                   na.strings = character(0), strip.white = TRUE,
                   encoding = "UTF-8")
-}
-
-#' @export
-print.mtord <- function(x, ...) {
-  t <- x[["tab"]]
-  cat("mtord: ", nrow(t), " rows (", x[["nread"]], " read, ", x[["n9999"]],
-      " of year 9999 left out), ", length(unique(t$key)), " sections, ",
-      "years ", paste(range(t$year), collapse = " to "), "\n", sep = "")
-  invisible(x)
 }
 
 #' Keys that hold more than one section: the station number appended,

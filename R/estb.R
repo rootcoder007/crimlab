@@ -848,44 +848,6 @@ splfit <- function(
   .splpn(y, x, type, k, nseg, lambda, newx, level, fn)
 }
 
-#' splfit() of type "ns" or "ps": the basis, the penalty chosen by GCV
-#' ("ps" without lambda), the fit and the intervals.
-#' @noRd
-.splpn <- function(y, x, type, k, nseg, lambda, newx, level, fn) {
-  b <- .ebbas(x, type, k, nseg, fn)
-  if (!is.null(lambda)) {
-    lambda <- .cknum(lambda, "lambda", fn, min = 0)
-  }
-  if (!is.null(newx)) {
-    newx <- .cknum(newx, "newx", fn, scalar = FALSE)
-    if (type == "ps" && any(newx < b[["lo"]] | newx > b[["hi"]])) {
-      .ckstop(fn, "`newx` must lie within the range of `x` for type \"ps\"")
-    }
-  }
-  .eblev(level, fn)
-  g <- NULL
-  if (type == "ns") {
-    lambda <- 0
-  } else if (is.null(lambda)) {
-    g <- .ebgcv(b, y)
-    lambda <- g[["lambda"]][[which.min(g[["gcv"]])]]
-  }
-  f <- .ebls(b[["x"]], y, b[["pen"]], lambda)
-  tq <- stats::qt(1 - (1 - level) / 2, length(y) - f[["edf"]])
-  nb <- if (!is.null(newx)) .ebbx(newx, b)
-  list(
-    fit = data.frame(x = x, y = y, .ebci(b[["x"]], f, tq)),
-    pred = if (!is.null(newx)) data.frame(x = newx, .ebci(nb, f, tq)),
-    coef = f[["beta"]],
-    edf = f[["edf"]],
-    sigma = sqrt(f[["s2"]]),
-    lambda = if (type == "ns") NA_real_ else lambda,
-    gcv = g,
-    knots = b[["knots"]],
-    type = type
-  )
-}
-
 #' Disparity between decision-makers assigned cases as if at random
 #'
 #' How much judges (or officers, adjudicators) differ in the rate of a
@@ -1151,6 +1113,44 @@ jdgdsp <- function(
     out <- c(out, .ebleni(j, s, d, q))
   }
   out
+}
+
+#' splfit() of type "ns" or "ps": the basis, the penalty chosen by GCV
+#' ("ps" without lambda), the fit and the intervals.
+#' @noRd
+.splpn <- function(y, x, type, k, nseg, lambda, newx, level, fn) {
+  b <- .ebbas(x, type, k, nseg, fn)
+  if (!is.null(lambda)) {
+    lambda <- .cknum(lambda, "lambda", fn, min = 0)
+  }
+  if (!is.null(newx)) {
+    newx <- .cknum(newx, "newx", fn, scalar = FALSE)
+    if (type == "ps" && any(newx < b[["lo"]] | newx > b[["hi"]])) {
+      .ckstop(fn, "`newx` must lie within the range of `x` for type \"ps\"")
+    }
+  }
+  .eblev(level, fn)
+  g <- NULL
+  if (type == "ns") {
+    lambda <- 0
+  } else if (is.null(lambda)) {
+    g <- .ebgcv(b, y)
+    lambda <- g[["lambda"]][[which.min(g[["gcv"]])]]
+  }
+  f <- .ebls(b[["x"]], y, b[["pen"]], lambda)
+  tq <- stats::qt(1 - (1 - level) / 2, length(y) - f[["edf"]])
+  nb <- if (!is.null(newx)) .ebbx(newx, b)
+  list(
+    fit = data.frame(x = x, y = y, .ebci(b[["x"]], f, tq)),
+    pred = if (!is.null(newx)) data.frame(x = newx, .ebci(nb, f, tq)),
+    coef = f[["beta"]],
+    edf = f[["edf"]],
+    sigma = sqrt(f[["s2"]]),
+    lambda = if (type == "ns") NA_real_ else lambda,
+    gcv = g,
+    knots = b[["knots"]],
+    type = type
+  )
 }
 
 #' The leniency groups of jdgdsp(q = ): .j2len() (the rule of cntrct(),

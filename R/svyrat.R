@@ -205,8 +205,7 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
 #' @param ... Not used by `print()`; passed to the plot frame by `plot()`.
 #' @param main `NULL` (a title naming the estimator) or one string.
 #' @param col `NULL` (the palette) or two colours: the points and the line.
-#' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
-#'   name for [blpal()].
+#' @inheritParams plotlrnz
 #' @return `print()`: `x`, invisibly. `plot()`: the data drawn (a data
 #'   frame of `x` and `y`), invisibly.
 #' @seealso [svyrat()].
