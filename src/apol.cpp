@@ -234,7 +234,7 @@ int clab_crf(const double *z, int n, double refc, int form, const double *par, d
     const double e = z[i] - refc > 0 ? z[i] - refc : 0.0;
     if (form == 0) {
       lrr[i] = par[0] * e / 10;
-      rr[i] = std::exp(lrr[i]);
+      rr[i] = e > 0 ? std::exp(lrr[i]) : 1.0;  // no excess: exactly 1
     } else {
       rr[i] = 1 + par[0] * (1 - std::exp(-par[1] * std::pow(e, par[2])));
       lrr[i] = std::log(rr[i]);
@@ -245,7 +245,7 @@ int clab_crf(const double *z, int n, double refc, int form, const double *par, d
 
 double clab_levin(double rr, double p) CLAB_TRY { return p * (rr - 1) / (1 + p * (rr - 1)); } CLAB_CATCH(kutil::nan())
 
-double clab_hif(double dx, double pop, double rate, double beta) CLAB_TRY { return rate * pop * (1 - std::exp(-beta * dx)); } CLAB_CATCH(kutil::nan())
+double clab_hif(double dx, double pop, double rate, double beta) CLAB_TRY { const double e = beta * dx; return e == 0 ? 0.0 : rate * pop * (1 - std::exp(-e)); } CLAB_CATCH(kutil::nan())
 
 int clab_concidx(const double *h, const double *inc, int n, double *out, double *cpop, double *cexp) CLAB_TRY {
   if (n < 2) return CLAB_EARG;
