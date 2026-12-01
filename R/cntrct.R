@@ -96,7 +96,8 @@
 #' in the data (the intervals are conditional on the groups). `ci` holds
 #' the percentile interval (type-7 quantiles at \eqn{(1 - \mathrm{level})
 #' / 2}{(1 - level) / 2} and \eqn{(1 + \mathrm{level}) / 2}{(1 + level) /
-#' 2} of the finite replicates) of `cjail`, `xcrime`, `jratio` and
+#' 2} of the finite replicates, `NA` with fewer than two) of `cjail`,
+#' `xcrime`, `jratio` and
 #' `cratio`. Replicate \eqn{b} draws its units by the uniforms of
 #' [cunif()] at a seed of its own, \eqn{\lfloor 2^{52} u_b \rfloor}{floor(2^52
 #' u_b)} with \eqn{u_b} the \eqn{b}-th of `cunif(nboot, seed)`, so the
@@ -159,16 +160,17 @@
 #'   for none).
 #' @param dm `NULL`, or the decision-maker of each case: labels. Needed
 #'   to form the groups when `len` is `NULL`, and for intervals.
-#' @param strata `NULL`, or the cell of each case within which cases are
-#'   assigned as if at random: labels.
+#' @param strata `NULL` (one cell), or the cell of each case within
+#'   which cases are assigned as if at random: labels.
 #' @param q The number of leniency groups formed in each cell: a whole
 #'   number from 2. Default `5`.
 #' @param minj The fewest decision-makers a cell needs for groups: `NULL`
 #'   (`q`) or a whole number from 2.
 #' @param ref `NULL` (the most lenient group), or the label of the
 #'   reference group.
-#' @param grp `NULL`, or two groups of cases (race, say): labels; the
-#'   second in sorted order is the one followed.
+#' @param grp `NULL` (no columns on a group of cases), or two groups of
+#'   cases (race, say): labels; the second in sorted order is the one
+#'   followed.
 #' @param bins The bins of `marg`: a whole number from 1. Default `20`.
 #' @param w `NULL` for equal weights, or one non-negative weight per case.
 #' @param nboot The bootstrap replicates: a whole number from 0. Default `0`.

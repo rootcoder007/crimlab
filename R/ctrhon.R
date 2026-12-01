@@ -92,20 +92,24 @@
 #'   `ctrhon()`.
 #' @param y The outcome; not needed with `score`.
 #' @param d The treatment, 0 or 1; not needed with `score`.
-#' @param m1 `NULL`, or the predicted outcome of each row if treated.
-#' @param m0 `NULL`, or the predicted outcome of each row if untreated.
-#' @param ps `NULL`, or the probability of treatment of each row (one
-#'   number for a trial), above 0 and below 1.
-#' @param score `NULL`, or the doubly robust scores: an n x 2 matrix
+#' @param m1 `NULL` (only with `score`), or the predicted outcome of
+#'   each row if treated.
+#' @param m0 `NULL` (only with `score`), or the predicted outcome of each
+#'   row if untreated.
+#' @param ps `NULL` (only with `score`), or the probability of treatment
+#'   of each row (one number for a trial), above 0 and below 1.
+#' @param score `NULL` (scores from `y`, `d`, `m1`, `m0` and `ps`), or
+#'   the doubly robust scores: an n x 2 matrix
 #'   (untreated, treated), a vector of effect scores, or the result of
 #'   [dmlx()] with `arm = TRUE` (its `score`).
-#' @param split `NULL`, or `TRUE` for each training row and `FALSE` for
-#'   each estimation row.
+#' @param split `NULL` (a random share `frac`), or `TRUE` for each
+#'   training row and `FALSE` for each estimation row.
 #' @param frac Without `split`, the share of rows drawn at random for
 #'   training, above 0 and below 1. Default `0.5`.
 #' @param depth The largest depth, a whole number from 0 (one leaf).
 #'   Default `3`.
-#' @param minnode The fewest training rows of a leaf, at least 2. Default `10`.
+#' @param minnode The fewest training rows of a leaf, at least 2.
+#'   Default `10`.
 #' @param seed The seed of the draw of the training rows; R's random
 #'   state is restored afterwards. Default `1`.
 #' @inheritParams qntreg

@@ -47,7 +47,7 @@
 #'   sum_(i in R_j) w_i r_i x_i^(q), T^(q)_j = sum_(i in D_j) w_i r_i
 #'   x_i^(q),}
 #' where \eqn{x^{\otimes 0} = 1}{x^(0) = 1}, \eqn{x^{\otimes 1} =
-#' x}{x^(1) = x} and \eqn{x^{\otimes 2} = x x^\top}{x^(2) = x x'}. For
+#' x}{x^(1) = x} and \eqn{x^{\otimes 2} = x x^\top}{x^(2) = x x'}.
 #' A tied time is taken in steps \eqn{k = 0, \dots, K_j - 1}{k = 0,
 #' ..., K_j - 1}: with Efron's ties \eqn{K_j = d_j}, \eqn{f_{jk} = k /
 #' d_j}{f_jk = k / d_j} and step weight \eqn{\omega_j = \bar
@@ -260,30 +260,31 @@
 #'   matrix, or one vector, one row per time. Factor, text and logical
 #'   columns enter as indicators of each level but the first (a factor's
 #'   levels in their order, text sorted in the C locale).
-#' @param strata `NULL` or the stratum of each row: labels. Each stratum
-#'   has its own baseline hazard.
-#' @param clus `NULL` or the cluster of each row: labels, at least two
-#'   clusters.
+#' @param strata `NULL` (one stratum) or the stratum of each row: labels.
+#'   Each stratum has its own baseline hazard.
+#' @param clus `NULL` (no clusters: `var` is `nvar`) or the cluster of
+#'   each row: labels, at least two clusters.
 #' @param ties `"efron"` (the default) or `"breslow"`.
-#' @param start `NULL`, or the time at which each row comes under
-#'   observation: numbers below `time`. The row is at risk on
-#'   `(start, time]`.
-#' @param w `NULL` or the weight of each row: positive numbers,
+#' @param start `NULL` (every row at risk from minus infinity), or the
+#'   time at which each row comes under observation: numbers below
+#'   `time`. The row is at risk on `(start, time]`.
+#' @param w `NULL` (weight 1) or the weight of each row: positive numbers,
 #'   frequencies without `clus` and sampling weights with it.
-#' @param at `NULL` or the times by which `risk` gives the absolute
-#'   risk: finite numbers from 0.
+#' @param at `NULL` (no absolute risks: `risk` is `NULL`) or the times by
+#'   which `risk` gives the absolute risk: finite numbers from 0.
 #' @param newx `NULL` (the rows of the data) or the covariates of the
 #'   rows `risk` is for, in the form of `x` with the same column names;
 #'   a text column needs only the levels it holds.
 #' @param coef `NULL` (estimate), or coefficients to apply as given:
 #'   finite numbers named by term, as `coef$term` of a fit names them.
-#' @param base With `coef`, `NULL` or the baseline cumulative hazard at
+#' @param base With `coef`, `NULL` (Breslow's estimator at `coef` in
+#'   these data) or the baseline cumulative hazard at
 #'   covariates 0 to use for `risk`: a data frame with the columns
 #'   `time` and `haz` (and `strata`), as `base` of a fit.
 #' @param level The confidence level of the intervals: one number
 #'   strictly between 0 and 1. Default `0.95`.
 #' @param maxit The most Newton-Raphson iterations: a whole number from
-#'   1.
+#'   1. Default `30`.
 #' @param tol The relative change of the log-likelihood that ends the
 #'   iterations: one positive number. Default `1e-12`.
 #' @return An object of class `coxphr`, a list: `coef`, one row per

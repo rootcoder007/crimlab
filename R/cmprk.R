@@ -156,11 +156,12 @@
 #' @param cause How each time ended: labels (numbers, text or a factor),
 #'   `cens` where observation stopped before any ending; at least one
 #'   ending.
-#' @param grp `NULL`, or the group of each time: labels.
+#' @param grp `NULL` (one group, `all`, and no test), or the group of
+#'   each time: labels.
 #' @param cens The label of a censored time in `cause` (`"Pending"`,
 #'   `"open"`): one value. Default `0`.
-#' @param w `NULL` or the number of records each row stands for:
-#'   positive numbers.
+#' @param w `NULL` (each row one record) or the number of records each
+#'   row stands for: positive numbers.
 #' @param level The confidence level: one number strictly between 0 and
 #'   1. Default `0.95`.
 #' @return An object of class `cmprk`, a list: `cif`, one row per group,
@@ -169,7 +170,10 @@
 #'   group and cause (`grp`, `cause`, `n`, `events`, `cif`, the incidence
 #'   at the group's last time); `test`, `NULL` for one group, otherwise
 #'   one row per cause (`cause`, `stat`, `df`, `p`); `n`, the records;
-#'   and `level`.
+#'   and `level`. `plot()` of the result draws the curve of each cause,
+#'   one line type per group; with `stack = TRUE` the causes are stacked
+#'   in one panel per group. `col` or a palette `pal` sets the colours
+#'   and `main` the title.
 #' @references
 #'   Aalen, O. O. and Johansen, S. (1978). An empirical transition matrix
 #'   for non-homogeneous Markov chains based on censored observations.

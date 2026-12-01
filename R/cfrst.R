@@ -105,9 +105,9 @@
 #'   Ybar_a) / sum_i alpha_i(x) (Dt_i - Dbar_a)^2,}
 #' `NA` when the denominator is below \eqn{10^{-12}}{1e-12}. With scores,
 #' \eqn{\hat\tau(x) = \sum_i \alpha_i(x) \Gamma_i}{tau(x) = sum_i
-#' alpha_i(x) G_i}. For a row of fold \eqn{k} and for `newx` (the mean
-#' over the \eqn{K} fold forests) the forests of the folds are used as
-#' described above.
+#' alpha_i(x) G_i}. A row of fold \eqn{k} takes its effect from the
+#' forest of fold \eqn{k}; a row of `newx` takes the mean of the effects
+#' and of the variances of the \eqn{K} fold forests.
 #'
 #' @section Variance and interval:
 #' The bootstrap of little bags (Athey, Tibshirani and Wager 2019, sect.
@@ -155,7 +155,7 @@
 #' section Trees on \eqn{T_k}{T_k} (seed `seed + 1000 + k`), each tree
 #' grown greedily by the gradient criterion until no node can be split;
 #' (3) the estimate and its variance at the rows of fold \eqn{k}{k}, as
-#' below. Then the AIPW scores and the average effect over all rows. No
+#' above. Then the AIPW scores and the average effect over all rows. No
 #' iterative fitting: each tree is a fixed number of greedy splits. Cost
 #' about \eqn{O(K B\, \mathrm{mtry}\, N \log N)}{O(K B mtry N log N)}.
 #'
@@ -186,16 +186,18 @@
 #'   `cfrst()`.
 #' @param fold The fold of each row (numbers, or labels), at least two
 #'   folds.
-#' @param m `NULL`, or the predicted outcome \eqn{\hat m(X_i)}{m(X_i)} of
+#' @param m `NULL` (random forests estimate both nuisances), or the
+#'   predicted outcome \eqn{\hat m(X_i)}{m(X_i)} of
 #'   each row (out of fold); with `ps`.
-#' @param ps `NULL`, or the propensity of each row, above 0 and below 1;
-#'   with `m`.
-#' @param score `NULL`, or doubly robust scores: an n x 2 matrix
+#' @param ps `NULL` (estimated with `m`), or the propensity of each row,
+#'   above 0 and below 1; with `m`.
+#' @param score `NULL` (the R-learner forest on `y` and `d`), or doubly
+#'   robust scores: an n x 2 matrix
 #'   (untreated, treated), a vector of effect scores, or the result of
 #'   [dmlx()] with `arm = TRUE` (its `score`); `y`, `d`, `m` and
 #'   `ps` are then not used.
-#' @param newx `NULL`, or a matrix with the columns of `x`: effects there
-#'   from the mean of the fold forests.
+#' @param newx `NULL` (no `new` in the result), or a matrix with the
+#'   columns of `x`: effects there from the mean of the fold forests.
 #' @param ntree Trees per forest, at least 2 (rounded up to even).
 #'   Default `500`.
 #' @param mtry Columns tried at each split; `NULL` is
