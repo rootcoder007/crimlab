@@ -13,6 +13,7 @@ test_that("the compiled self-test passes every check", {
 })
 
 test_that("every exported function answers one valid call in its shape", {
+  skip_on_cran() # some minutes; the compiled self-test above runs on CRAN
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   # the fields every rule on one column has
