@@ -18,6 +18,13 @@
   `srf3d()` draws their perspective surfaces in R, on the command line
   (`plotsvg`, `plotpng`) and in Python; `patidx(mu = )` allows one
   mutation at an inconsistent trio locus.
+* `abcbf()` and `optbs()` call the user's functions apart from the calling
+  code, so an error or an interrupt in them no longer jumps over the C++
+  core: on Windows the R process died without a message at the first such
+  error. The condition is raised again unchanged once the core has
+  stopped; a restart established outside the call can no longer be
+  reached from inside the user's function (an error naming the restart).
+
 * Corrections that change results from 0.0.4. `indscl()` now fits
   Carroll and Chang's INDSCAL as they fit it, by CANDECOMP alternating
   least squares on the double-centred scalar products, and returns the

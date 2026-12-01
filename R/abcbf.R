@@ -12,6 +12,11 @@
 #' non-finite values; `prior` not two positive numbers; distances that are
 #' not finite numbers at least 0.
 #'
+#' The user's functions run apart from the calling code: a restart or a
+#' calling handler established outside the call cannot be reached from
+#' inside them; an error or an interrupt in them is passed on unchanged
+#' once the core has stopped.
+#'
 #' @section Setting and notation:
 #' Two propositions \eqn{H_0}{H0} and \eqn{H_1}{H1} (for fingerprints, the
 #' same-source proposition and the different-source one) with prior

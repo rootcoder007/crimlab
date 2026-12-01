@@ -65,6 +65,11 @@ Hendricks and Ausdemore 2020, sec. 13.4.3, eq. 13.13 and Algorithm 1).
 Errors: simulators that are not functions or return the wrong shape or
 non-finite values; \code{prior} not two positive numbers; distances that are
 not finite numbers at least 0.
+
+The user's functions run apart from the calling code: a restart or a
+calling handler established outside the call cannot be reached from
+inside them; an error or an interrupt in them is passed on unchanged
+once the core has stopped.
 }
 \section{Setting and notation}{
 
