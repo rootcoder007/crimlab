@@ -191,6 +191,35 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
   .svyrat2(y, x, tx, w, type, N, level, lonely, fn, d, n)
 }
 
+#' Print and plot a ratio or regression estimate
+#'
+#' `print()` writes the kind of estimator, the respondents and the degrees
+#' of freedom, then the table of estimates of a [svyrat()] result.
+#' `plot()` draws the sample (`y` against the auxiliary `x`), the fitted
+#' line (through the origin for the ratio estimator, the least-squares
+#' line for the regression estimator), the sample means (a plus sign) and,
+#' when the population mean of `x` is known, a dashed line at it and the
+#' estimate on the line (a cross).
+#'
+#' @param x A result of [svyrat()].
+#' @param ... Not used by `print()`; passed to the plot frame by `plot()`.
+#' @param main `NULL` (a title naming the estimator) or one string.
+#' @param col `NULL` (the palette) or two colours: the points and the line.
+#' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
+#'   name for [blpal()].
+#' @return `print()`: `x`, invisibly. `plot()`: the data drawn (a data
+#'   frame of `x` and `y`), invisibly.
+#' @seealso [svyrat()].
+#' @examples
+#' x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
+#'        9, 6, 11, 7, 9, 11, 10, 10)
+#' y <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12,
+#'        9, 12, 13, 11, 10, 9, 8)
+#' r <- svyrat(y, x, tx = 1130, w = rep(4, 25), fpc = rep(100, 25),
+#'             type = "reg", N = 100)
+#' print(r)
+#' plot(r)
+#' @name svyratmth
 #' @export
 print.svyrat <- function(x, ...) {
   cat("svyrat: ", if (x$type == "ratio") "ratio" else "regression",
@@ -200,6 +229,7 @@ print.svyrat <- function(x, ...) {
   invisible(x)
 }
 
+#' @rdname svyratmth
 #' @export
 plot.svyrat <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   .pck(x, "svyrat", c("data", "coef"))

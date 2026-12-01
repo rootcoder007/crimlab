@@ -1225,6 +1225,7 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #'   the cell and its four rook neighbours; 1.5: the queen neighbourhood).
 #'   Default 1.5.
 #' @param nsim The number of permutations: a whole number from 0.
+#'   Default `0` (no permutations).
 #' @inheritParams nnidx
 #' @return A data frame with one row per cell (down the columns of `cnt`):
 #'   `row`, `col`, `gz` (the classic Gi* z), `pz`, `qz`, `pp` (the

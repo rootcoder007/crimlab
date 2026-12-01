@@ -28,7 +28,8 @@ between 0 and 1 (default 0.95).}
 A list: \code{coef}, a data frame with one row per term (\code{term},
 \code{mean}, \code{sd}, the interval \code{lo}, \code{hi}, \code{ppos} the posterior
 probability that the coefficient is above 0, \code{prior} the prior's
-standard deviation); \code{sigma}, the noise standard deviation; \code{tau2};
+standard deviation); \code{sigma}, the noise standard deviation; \code{tau2}
+(\code{NA} without \code{grp});
 \code{groups}, \code{NULL} or a data frame with one row per group (\code{group}, \code{n},
 \code{raw} the mean residual, \code{shrink} the factor, \code{pooled} the shrunk
 group effect \eqn{\lambda_j r_j}{lambda_j r_j}, to add to the

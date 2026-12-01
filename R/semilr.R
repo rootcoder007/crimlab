@@ -53,6 +53,10 @@
 #' of copies, independent markers, Hardy-Weinberg (or the coancestry
 #' formula) for the unknowns, and the number of contributors known.
 #'
+#' Errors: an allele seen that is not in `freq`; a contributor without a
+#' genotype at a marker; more listed contributors than `nc`; too many
+#' genotype combinations.
+#'
 #' @param alle The alleles seen: a data frame with columns `locus` and
 #'   `allele`. A marker of `freq` with no allele seen counts (everything
 #'   dropped out).
@@ -71,10 +75,6 @@
 #' @param theta The coancestry coefficient: from 0, below 1 (default 0).
 #' @return A list: `lr`, `log10lr` and `locus`, a data frame (`locus`, `lp`,
 #'   `ld`, the likelihoods under each account, and `log10lr`).
-#'
-#'   Errors: an allele seen that is not in `freq`; a contributor without a
-#'   genotype at a marker; more listed contributors than `nc`; too many
-#'   genotype combinations.
 #' @references
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic

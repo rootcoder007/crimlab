@@ -43,10 +43,6 @@ account (\code{NULL}: none).}
 \value{
 A list: \code{lr}, \code{log10lr} and \code{locus}, a data frame (\code{locus}, \code{lp},
 \code{ld}, the likelihoods under each account, and \code{log10lr}).
-
-Errors: an allele seen that is not in \code{freq}; a contributor without a
-genotype at a marker; more listed contributors than \code{nc}; too many
-genotype combinations.
 }
 \description{
 The weight of a DNA profile, possibly a mixture of low template, for one
@@ -106,6 +102,10 @@ relatives among the contributors, no stutter, no degradation. The
 ratio weighs the two accounts only. Assumptions: independent drop-out
 of copies, independent markers, Hardy-Weinberg (or the coancestry
 formula) for the unknowns, and the number of contributors known.
+
+Errors: an allele seen that is not in \code{freq}; a contributor without a
+genotype at a marker; more listed contributors than \code{nc}; too many
+genotype combinations.
 }
 
 \examples{

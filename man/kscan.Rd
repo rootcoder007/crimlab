@@ -42,7 +42,8 @@ Default \code{2}.}
 
 \item{top}{The most clusters reported: a whole number from 1. Default \code{1}.}
 
-\item{nsim}{The number of permutations: a whole number from 0.}
+\item{nsim}{The number of permutations: a whole number from 0.
+Default \code{999}.}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

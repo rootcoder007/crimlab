@@ -70,7 +70,7 @@ An unknown is \code{below_lod} when \eqn{\hat x <}{conc <} LOD, \code{below_loq}
 when below LOQ, and \code{quantifiable} otherwise.
 
 With weights, \eqn{s} is in units of the response only where
-\eqn{w = 1}; that is why the limits use \eqn{\sigma_0}{s0}. They rest on the
+\eqn{w = 1}, so the limits use \eqn{\sigma_0}{s0}. They rest on the
 weighted model's variance function being right near the low end. A
 concentration read off the line is an estimate with its own error; a flag is
 a screen to be confirmed by the laboratory.

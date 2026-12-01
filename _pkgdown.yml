@@ -660,6 +660,7 @@ reference:
       - panatt
       - ppssmp
       - svyrat
+      - svyratmth
   - title: Proofs
     contents:
       - proof
