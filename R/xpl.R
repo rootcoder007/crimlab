@@ -66,7 +66,8 @@
 #'
 #' @inheritParams cemtch
 #' @param x The rows at which to predict: a numeric matrix, its column
-#'   names those `f` sees, no missing values.
+#'   names those `f` sees, no missing values; for `print()`, a result
+#'   of `xpimp()`.
 #' @param f The prediction function: a function of a numeric matrix
 #'   returning one finite number per row, or the names of learners of
 #'   [suplrn()] (`"glm"`, `"lasso"`, `"ridge"`, `"enet"`, `"forest"`).
@@ -76,8 +77,9 @@
 #' @param loss `"se"`, the squared error (the Brier score for a 0/1
 #'   outcome), `"ae"`, the absolute error, or `"ce"`, the classification
 #'   error at 1/2 (a 0/1 `y`). Default `"se"`.
-#' @param by `NULL`, or a group for each row of `x` (labels, no missing
-#'   values; `by = y` for the importance within each outcome class).
+#' @param by `NULL` (default; no groups), or a group for each row of `x`
+#'   (labels, no missing values; `by = y` for the importance within each outcome
+#'   class).
 #' @param ratio `FALSE` for the increase of the loss, the loss after
 #'   shuffling less the loss before; `TRUE` for their ratio (default `FALSE`).
 #' @param seed The seed of the shuffles: one number, at least 0 (default 1).
@@ -214,9 +216,12 @@ print.xpimp <- function(x, ...) {
 #' the data never contain.
 #'
 #' @inheritParams xpimp
+#' @param x The rows at which to predict: a numeric matrix, its column
+#'   names those `f` sees, no missing values; for `print()`, a result
+#'   of `xppdp()`.
 #' @param v The input: the name or the number of one column of `x`.
 #' @param y The outcome at the rows of `x`, needed only to fit the learners
-#'   named in `f`.
+#'   named in `f` (default `NULL`).
 #' @param grid The number of grid points, one whole number from 2, or the
 #'   values of the grid (at least two). Default 20.
 #' @param gtype `"even"` for points evenly spaced over the column's range,
@@ -317,6 +322,9 @@ print.xppdp <- function(x, ...) {
 #' the data never contain.
 #'
 #' @inheritParams xppdp
+#' @param x The rows at which to predict: a numeric matrix, its column
+#'   names those `f` sees, no missing values; for `print()`, a result
+#'   of `xpcp()`.
 #' @param newx The rows to profile: a numeric matrix with the columns of
 #'   `x` (by default its first row).
 #' @return An object of class `xpcp`, a list: `prof`, the predictions (one
@@ -417,6 +425,9 @@ print.xpcp <- function(x, ...) {
 #' the data never contain.
 #'
 #' @inheritParams xppdp
+#' @param x The rows at which to predict: a numeric matrix, its column
+#'   names those `f` sees, no missing values; for `print()`, a result
+#'   of `xpale()`.
 #' @param nbin The intervals asked for: one whole number from 1 to
 #'   67108864 (default 10).
 #' @return An object of class `xpale`, a list: `ale`, a data frame with
@@ -518,7 +529,7 @@ print.xpale <- function(x, ...) {
 #' @inheritParams xpcp
 #' @param x The reference data: a numeric matrix, its column names those
 #'   `f` sees, no missing values (the rows the learners in `f` are fitted
-#'   to).
+#'   to); for `print()`, a result of `xpshap()`.
 #' @param newx The rows to explain: a numeric matrix with the columns of
 #'   `x` (by default its first row).
 #' @param nsamp The samples of each value: one whole number from 1

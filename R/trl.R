@@ -86,7 +86,7 @@
 #' is from 9,999 random permutations); `"two.sided"` gives 0.4888. It is
 #' not offered for `stat = "ratio"`. When too few assignments exist to
 #' reject anything, an end is
-#' infinite: the honest answer.
+#' infinite.
 #'
 #' Errors: `y` not finite numbers; `tr` not 0 or 1, one per value of `y`;
 #' `block` not labels, one per value; an arm, or a block's arm, empty;
@@ -363,16 +363,19 @@ rndtst <- function(
 #' \strong{Assumptions.} Additive effects of rows, columns and treatments
 #' (no interactions), independent normal errors of one variance.
 #'
-#' @param k The order of the square to build: a whole number from 2 to 26.
+#' @param k The order of the square to build: a whole number from 2 to 26;
+#'   `NULL` (default) when `y` is given.
 #' @param y `NULL` to build a square, or the outcome of each cell of one
 #'   that was run: finite numbers.
 #' @param row,col,trt The row, the column and the treatment of each value
-#'   of `y`: labels.
-#' @param greek `NULL` or the Greek symbol of each value of `y`: labels.
+#'   of `y`: labels (default `NULL`; needed with `y`).
+#' @param greek `NULL` (default; a Latin square) or the Greek symbol of
+#'   each value of `y`: labels.
 #' @param graeco `TRUE` to build a Graeco-Latin square (default `FALSE`).
 #' @param level The level of Tukey's intervals: one number strictly
 #'   between 0 and 1 (default 0.95).
-#' @inheritParams rndtst
+#' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
+#'   or a whole number from 0 to 2147483647; used only to build a square.
 #' @return To build: a list with `sq`, the square of treatments (capital
 #'   letters, a matrix), `gk`, the square of Greek symbols (lower-case
 #'   letters; `NULL` without `graeco`), `design`, a data frame with a row
@@ -514,7 +517,8 @@ ltnsq <- function(
 #' @param gen `NULL` (the full factorial) or the generators of a fraction:
 #'   one word per added factor (the last factors), in the letters of the
 #'   first ones, optionally signed and named (`"D = -ABC"`).
-#' @param y `NULL`, or the responses: one per run in standard order, then
+#' @param y `NULL` (default; the design only), or the responses: one per
+#'   run in standard order, then
 #'   one per run for each further replicate.
 #' @param level The level of the margins of error: one number strictly
 #'   between 0 and 1 (default 0.95).
@@ -775,7 +779,9 @@ blndix <- function(x, level = 0.95) {
 #' @param y The outcome: finite numbers (0 or 1 for `"binomial"`).
 #' @param tr The arm of each participant: 0 or 1 (or `FALSE`, `TRUE`).
 #' @param x `NULL` or the baseline covariates: a numeric vector, matrix or
-#'   data frame of numeric columns, one row per participant.
+#'   data frame of numeric columns, one row per participant. With `NULL`
+#'   (default) the `lin` row is the difference in means with Neyman's
+#'   standard error.
 #' @param fam `"gaussian"` or `"binomial"` (a 0/1 outcome).
 #'   Default `"gaussian"`.
 #' @inheritParams plntfx

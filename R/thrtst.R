@@ -140,10 +140,11 @@
 #' @param hits The successful searches: numbers from 0, at most `srch`.
 #' @param grp The group of the people stopped: labels, two groups at least,
 #'   each with searches.
-#' @param area `NULL` or the area (department, precinct) of each row:
+#' @param area `NULL` (default; one area, with which the threshold model
+#'   is not identified) or the area (department, precinct) of each row:
 #'   labels.
-#' @param off `NULL` or the group of the officers of each row: labels, two
-#'   groups at least.
+#' @param off `NULL` (default; no rank-order tests) or the group of the
+#'   officers of each row: labels, two groups at least.
 #' @param rank `"pair"` or `"joint"`: the rank-order test by pairs of officer
 #'   groups or for all of them at once (default `"pair"`).
 #' @param fit `"ml"` or `"bayes"`: the threshold model by maximum likelihood
@@ -156,6 +157,8 @@
 #'   generator, or one whole number from 0.
 #' @param maxit The quasi-Newton steps of each of the three starts of each
 #'   fit: one whole number from 1 (default 2000).
+#' @param ref The reference group: a label or a position; `NULL` (default)
+#'   takes the first group.
 #' @inheritParams cntreg
 #' @inheritParams kmrec
 #' @return An object of class `thrtst`, a list: `hit`, one row per group

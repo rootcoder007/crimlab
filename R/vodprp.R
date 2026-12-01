@@ -197,9 +197,10 @@
 #' @param k The knots of the spline in clock time: 3 to 7 (default 5).
 #' @param dow `TRUE` adds the day of the week to the regression
 #'   (default `FALSE`).
-#' @param by `NULL`, or a stratum of each stop (a precinct): labels.
-#' @param x `NULL`, or further covariates: a numeric vector, matrix or
-#'   data frame with a row per stop and no missing value.
+#' @param by `NULL` (default; no strata), or a stratum of each stop (a
+#'   precinct): labels.
+#' @param x `NULL` (default; none), or further covariates: a numeric vector,
+#'   matrix or data frame with a row per stop and no missing value.
 #' @param clus `NULL` (the model's standard errors), or the cluster of
 #'   each stop for cluster-robust ones: labels.
 #' @inheritParams ppmlfe
