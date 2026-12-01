@@ -134,8 +134,15 @@ ldasrc <- function(pred, y, grp, eps = 0.01,
   jb <- which.min(st$loss)
   key <- if (disp == "di") abs(log(st$disp)) else abs(st$disp)
   cand <- which(near & is.finite(key))
+  # the least disparity, then the least loss, then the first model; two
+  # disparities (or losses) within 1e-12 relative of one another are a tie:
+  # gaps of +0.25 and -0.25 between two groups are equal in size, and the
+  # last bit of either must not choose the model
   ja <- if (length(cand)) {
-    cand[order(key[cand], st$loss[cand], cand)][1L]
+    k <- key[cand]
+    c1 <- cand[k <= min(k) * (1 + 1e-12)]
+    l <- st$loss[c1]
+    c1[l <= min(l) + 1e-12 * abs(min(l))][1L]
   } else {
     NA_integer_
   }

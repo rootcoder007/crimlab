@@ -1577,7 +1577,11 @@ bool ldasrc(Ctx &c, Val &out) {
       } else {
         const std::size_t u = sat<std::size_t>(ja);
         const double ku = dk == 3 ? std::fabs(std::log(disp[u])) : std::fabs(disp[u]);
-        if (key < ku || (key == ku && loss[j] < loss[u])) ja = static_cast<long>(j);
+        // ties within 1e-12 relative (as ldasrc()): +0.25 and -0.25 are
+        // gaps of one size, and their last bits must not choose the model
+        const bool kt = std::fabs(key - ku) <= 1e-12 * std::max(key, ku);
+        const bool lt = loss[j] < loss[u] - 1e-12 * std::fabs(loss[u]);
+        if ((!kt && key < ku) || (kt && lt)) ja = static_cast<long>(j);
       }
     }
     if (near[j] && std::isfinite(disp[j])) {
