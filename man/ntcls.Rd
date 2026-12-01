@@ -45,7 +45,9 @@ node, \eqn{O(|V| |E|)}{O(nodes edges)}. Assumption: distance in steps
 is the relevant one.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntcls(c(1, 2, 3), c(2, 3, 4), nodes = 1:5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Freeman, L. C. (1978). Centrality in social networks:

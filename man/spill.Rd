@@ -54,10 +54,12 @@ rho W}, \eqn{O(n^3)}{O(n^3)}. Assumptions: those of the fitted model;
 the effects are of a change at every unit at once.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 p <- cbind(x = runif(40), y = runif(40))
 w <- spwt(p, k = 4)
 spill(w = w, rho = 0.4, b = c(gent = 0.1), th = 0.3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 LeSage, J. and Pace, R. K. (2009). \emph{Introduction to Spatial

@@ -103,7 +103,7 @@
 #'   and Hall/CRC. \doi{10.1201/9780429298899}
 #' @seealso [svymx()] for the estimates from the sample; [clssmp()] for a
 #'   sample of clusters; [rndalc()] for the allocation of a trial.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a frame of 900 addresses in three districts
 #' set.seed(3)
 #' fr <- data.frame(dist = rep(c("east", "north", "west"), c(500, 300, 100)),
@@ -280,7 +280,7 @@ strsmp <- function(
 #' @seealso [strsmp()] for a stratified sample; [svymx()] for the
 #'   estimates; [svypci()] for the interval of a proportion with few
 #'   degrees of freedom.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 40 blocks of 10 to 60 households
 #' set.seed(5)
 #' fr <- data.frame(block = rep(sprintf("b%02d", 1:40),
@@ -572,7 +572,7 @@ clssmp <- function(
 #'   Statistics*, 19(2), 1073-1083. \doi{10.1214/aos/1176348139}
 #' @seealso [arimfc()] for an ARIMA forecast; [trndrr()] for a test of
 #'   trend; [stats::StructTS()] for the same models in base R.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # monthly burglaries, with two months missing
 #' y <- c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80)
 #' k <- kalfl(y, h = 3)
@@ -808,7 +808,7 @@ kalfl <- function(
 #'   \doi{10.1111/j.2517-6161.1983.tb01239.x}
 #' @seealso [jntx()] for the tensor product of two restricted cubic
 #'   splines in a count model.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # arrests by age: the age-crime curve
 #' set.seed(4)
 #' age <- runif(300, 12, 60)
@@ -1043,7 +1043,7 @@ splfit <- function(
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
 #'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 #' @seealso [jmono()], [jdgiv()], [outtst()], [ebshr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' n <- 1500
 #' cell <- sample(sprintf("court%d-q%d", rep(1:3, 4), rep(1:4, each = 3)),

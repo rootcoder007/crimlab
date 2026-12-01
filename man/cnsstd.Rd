@@ -74,6 +74,7 @@ the age groups do not overlap.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up population counts by age group for two groups, in the layout of a
 # profile table
 ages <- c("0 to 14 years", "15 to 64 years", "65 years and over")
@@ -88,6 +89,7 @@ x <- data.frame(
   check.names = FALSE
 )
 cnsstd(cnsprof(x), geo = "Lakeside", ages = ages)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kumar MB, Tjepkema M (2019). Suicide among First Nations people,

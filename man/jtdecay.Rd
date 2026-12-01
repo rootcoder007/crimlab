@@ -46,7 +46,9 @@ for \code{"table"}). Assumption: the decay form fits the offenders the
 constants came from.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 jtdecay(c(0, 0.5, 1, 2, 5), type = "trunc", par = c(1, 0.5, 0.8))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Brantingham, P. J. and Brantingham, P. L. (eds.) (1981).

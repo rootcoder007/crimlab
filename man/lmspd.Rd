@@ -99,6 +99,7 @@ given weights; they are large-sample, and each tests one alternative
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 p <- cbind(x = runif(60), y = runif(60))
 w <- spwt(p, k = 4)
@@ -106,6 +107,7 @@ x <- rnorm(60)
 y <- 1 + x + 2 * p[, 1] + rnorm(60, sd = 0.3)
 lmspd(y, x, w)
 try(lmspd(y[-1], x, w))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cliff, A. D. and Ord, J. K. (1981). \emph{Spatial Processes: Models and

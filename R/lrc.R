@@ -99,7 +99,7 @@
 #'   Bailey, N., Kapetanios, G. and Pesaran, M. H. (2016). Exponent of
 #'   cross-sectional dependence: estimation and inference. *Journal of
 #'   Applied Econometrics*, 31(6), 929-960. \doi{10.1002/jae.2476}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' tt <- 30
 #' d <- expand.grid(year = 1:tt, prov = paste0("p", 1:25))

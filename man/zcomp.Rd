@@ -68,10 +68,12 @@ here: give rates for units of different sizes.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(hood = rep(c("a", "b", "c"), 2),
                 kind = rep(c("assault", "theft"), each = 3),
                 n = c(5, 9, 1, 30, 22, 41))
 zcomp(d$n, d$hood, d$kind)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=crsev]{crsev()}}.

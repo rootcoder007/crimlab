@@ -76,8 +76,10 @@ with known inclusion probabilities (see above).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- spobj(expand.grid(lon = 1:5, lat = 1:5))
 spsamp(s, 5, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other geostatistics:

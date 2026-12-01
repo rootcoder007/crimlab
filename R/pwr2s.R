@@ -98,7 +98,7 @@
 #'   of the non-central t distribution. *Journal of the Royal Statistical
 #'   Society, Series C*, 38(1), 185-189. \doi{10.2307/2347693}
 #' @seealso [pwranv()], [pwrsim()], [rndtst()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Table 2.7: delta one standard error, 10 known and 5 questioned
 #' s <- 4e-5
 #' sdd <- s * sqrt(1 / 10 + 1 / 5)

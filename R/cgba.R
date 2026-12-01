@@ -84,7 +84,7 @@
 #'   Analytics and Modeling*. Elsevier, Amsterdam. ISBN 978-0-12-816818-9.
 #'   Chapter 7 (before-after studies).
 #' @seealso [ebsafe()] (empirical Bayes before-after), [shfpr()], [didfe()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' trt <- data.frame(xb = c(16, 6, 17, 9), xa = c(2, 2, 9, 5),
 #'                   pb = c(13.2, 13.1, 8.3, 5.8), pa = c(5.3, 5.2, 3.3, 2.1))
 #' cmp <- data.frame(xb = c(27, 5, 21, 26, 12), xa = c(4, 5, 2, 11, 4),

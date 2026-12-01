@@ -149,7 +149,7 @@
 #' @seealso [rfor()], [rfcls()], [lgtreg()] for learners whose forecasts
 #'   it calibrates; [rcalib()] to recalibrate probabilities; [qrfor()]
 #'   for quantile forests.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(runif(600 * 2), 600)
 #' y <- 10 * x[, 1] + rexp(600) * (1 + 3 * x[, 2])

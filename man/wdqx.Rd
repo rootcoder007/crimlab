@@ -77,10 +77,12 @@ reached by the other's effects except as measured; no sampling
 variation is modelled.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # burglaries: treated 100 -> 60, buffer 50 -> 40, control 200 -> 180
 wdqx(a = c(100, 60), b = c(50, 40), c = c(200, 180))
 # Guerette (2009), Appendix D
 wdqx(a = c(207, 110), b = c(178, 157), c = c(308, 318))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bowers, K. J. and Johnson, S. D. (2003). Measuring the geographical

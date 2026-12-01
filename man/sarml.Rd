@@ -76,6 +76,7 @@ their standard errors wrong. In a lag model a coefficient is not the
 effect of its variable: see \code{\link[=spill]{spill()}}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(80), y = runif(80))
 w <- spwt(p, k = 5)
@@ -86,6 +87,7 @@ y <- solve(diag(80) - 0.5 * W, 1 + 2 * x + rnorm(80))
 f <- sarml(y, x, w)
 f
 spill(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Anselin, L. (1988). \emph{Spatial Econometrics: Methods and

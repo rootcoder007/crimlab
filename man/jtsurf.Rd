@@ -77,9 +77,11 @@ search priority, not evidence that any person lives anywhere. Accuracy on
 solved series in the same place (\code{\link[=jtacc]{jtacc()}}) is the only guide to its worth.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,
             ny = 30, type = "negexp", par = c(1, 1), mode = "lik")
 s$peak
+\dontshow{\}) # examplesIf}
 }
 \references{
 Canter, D., Coffey, T., Huntley, M. and Missen, C. (2000).

@@ -124,9 +124,11 @@ relatives other than the stated one, frequencies known without error.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
 kinidx(g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half",
        theta = 0.03)$locus
+\dontshow{\}) # examplesIf}
 }
 \references{
 Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:

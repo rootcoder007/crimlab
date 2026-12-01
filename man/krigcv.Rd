@@ -82,9 +82,11 @@ the same data.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(30), y = runif(30))
 krigcv(p, v = rnorm(30), range = 0.2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Schabenberger, O. and Gotway, C. A. (2005). \emph{Statistical

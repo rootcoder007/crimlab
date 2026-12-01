@@ -52,7 +52,7 @@
 #' Hillier, F. S. and Lieberman, G. J. (1967). *Introduction to Operations
 #' Research*. Holden-Day, San Francisco.
 #' @seealso [bdq()], [erlq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 12 calls an hour, 15 min each; a call taker costs 30 an hour and a
 #' # caller kept in the system is valued at 40 an hour
 #' erlcost(lam = 12, mu = 4, cs = 30, cw = 40)

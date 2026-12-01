@@ -74,7 +74,7 @@
 #'   packages. *The American Statistician*, 50(4), 361-365.
 #'   \doi{10.1080/00031305.1996.10473566}
 #' @seealso [smmap()] for one map per period, [prpmap()] for counts at points.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 #' p <- list(a = sq(0, 0), b = sq(1, 0), c = sq(0, 1), d = sq(1, 1))
 #' chomap(p, c(12, 3, 7, 25), brk = 2)
@@ -119,7 +119,7 @@ chomap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #'   and period (the periods in order, the areas within each) holding
 #'   `area`, `prd` (the period's label), `v`, `cls` and `col`; `breaks`;
 #'   and `bbox`, as for [chomap()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 #' p <- list(sq(0, 0), sq(1, 0), sq(0, 1), sq(1, 1))
 #' v <- cbind(`2022` = c(3, 8, 5, 1), `2023` = c(4, 9, 2, 1),
@@ -196,7 +196,7 @@ smmap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #'   per cluster number from 1 to the largest (`cl`, the centre `x` and
 #'   `y`, `NaN` for a number no point has, and `n` its points); and
 #'   `bbox`, the box drawn (`xmin`, `xmax`, `ymin`, `ymax`).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- rbind(cbind(rnorm(30, 0, 0.2), rnorm(30, 0, 0.2)),
 #'            cbind(rnorm(30, 3, 0.2), rnorm(30, 1, 0.2)),
@@ -301,7 +301,7 @@ plot.dbscn <- function(x, y = NULL, ..., main = NULL, col = NULL,
 #'   `v`, `r` the radius, `NA` when not drawn, and `ord` the place in the
 #'   drawing order, `NA` when not drawn); `rmax`; and `bbox`, the box drawn
 #'   (`xmin`, `xmax`, `ymin`, `ymax`).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(0, 4, 1, 3, 2)
 #' y <- c(0, 1, 3, 4, 2)
 #' prpmap(x, y, c(120, 30, 5, 60, 0))

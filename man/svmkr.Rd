@@ -111,6 +111,7 @@ classes it solves the problem \code{\link[=svmfit]{svmfit()}} solves.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = rnorm(120), b = rnorm(120))
 y <- ifelse(x[, 1] > 0, "east", "west")
@@ -118,6 +119,7 @@ y[x[, 1]^2 + x[, 2]^2 > 1.5] <- "far"
 y <- factor(y)
 f <- svmkr(x, y, "polynomial", degree = 2, cost = 5)
 f$conf
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cortes, C. and Vapnik, V. (1995). Support-vector networks. \emph{Machine

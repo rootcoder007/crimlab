@@ -147,7 +147,7 @@
 #'
 #'   Yergeau, F. (2003). *UTF-8, a transformation format of ISO 10646*.
 #'   Request for Comments 3629. RFC Editor. \doi{10.17487/RFC3629}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # offline: a mirror of one table in a temporary folder, read through a
 #' # file:// address, with the cache in the temporary folder too (the
 #' # guard: a file:// address of a Windows path is not tried here)

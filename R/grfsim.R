@@ -89,7 +89,7 @@
 #'   Journel, A. G. and Huijbregts, C. J. (1978). *Mining Geostatistics*.
 #'   Academic Press, London.
 #' @seealso [vgfit()], [okrge()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(runif(30), runif(30))
 #' v <- sin(3 * p[, 1]) + rnorm(30, sd = 0.1)

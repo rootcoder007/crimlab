@@ -75,11 +75,13 @@ judged good), \code{"safe"} (orange and blue, safe for red-green colour
 blindness) and \code{"mono"} (black and grey).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 blpal("okabe", 3)
 old <- plotopt()
 plotopt(palette = "okabe", grid = TRUE)
 plotopt(palette = old$palette, grid = old$grid)
 plot(1:8, pch = 19, cex = 3, col = blpal())
+\dontshow{\}) # examplesIf}
 }
 \references{
 Okabe, M. and Ito, K. (2008). Color Universal Design (CUD):

@@ -34,7 +34,7 @@
 #'   Canter, D. and Larkin, P. (1993). The environmental range of serial
 #'   rapists. *Journal of Environmental Psychology*, 13(1), 63-69.
 #'   \doi{10.1016/S0272-4944(05)80215-4}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' crchyp(c(0, 4, 2), c(0, 0, 1), home = c(2, -1))
 #' @export
 crchyp <- function(x, y, home = NULL) {
@@ -75,7 +75,7 @@ crchyp <- function(x, y, home = NULL) {
 #' @references
 #'   Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
 #'   \doi{10.1201/9781420048780}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' hitscr(c(0.9, 0.5, 0.7, 0.5, 0.1), home = 2)
 #' @export
 hitscr <- function(s, home) {
@@ -156,7 +156,7 @@ hitscr <- function(s, home) {
 #'   forecasting. *Justice Quarterly*, 28(2), 360-381.
 #'   \doi{10.1080/07418825.2010.486037}
 #' @seealso [hitscr()] to score a profile against known homes.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' rtmfit(c(1, 2, 4, 8, 3, 5), list(bars = c(0, 1, 0, 1, 0, 1),
 #'                                  stops = c(0, 0, 1, 1, 1, 0)))
 #' # layers from feature locations

@@ -71,9 +71,11 @@ of \eqn{x}); the normal reference is poor for skewed values and few
 units.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))
 gorg(exp(3 * p[, 1]), spwt(p, type = "band", d = 0.2, style = "raw"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Getis, A. and Ord, J. K. (1992). The analysis of spatial

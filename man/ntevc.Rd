@@ -55,7 +55,9 @@ compare nodes within a component. A graph without edges gives 1 for
 every node. Graph rules as in \code{\link[=ntdeg]{ntdeg()}}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntevc(c("hub", "hub", "hub", "a"), c("a", "b", "c", "b"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bonacich, P. (1972). Factoring and weighting approaches to

@@ -83,6 +83,7 @@ rank (\code{rank(ties.method = "min")}); \code{plothrz()} takes the median of
 each series over its finite values. Nothing is estimated or iterated.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 days <- seq(as.Date("2024-01-01"), as.Date("2024-03-31"), by = "day")
 plotcal(days, seq_along(days) \%\% 7)
 d <- expand.grid(year = 2015:2020, area = c("n", "s", "e"))
@@ -90,6 +91,7 @@ d$v <- c(1:6, 6:1, rep(3, 6))
 plothrz(d$v, d$year, d$area, bands = 2)
 plotmult(d$v, d$year, d$area)
 plotbump(d$v, d$year, d$area)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the

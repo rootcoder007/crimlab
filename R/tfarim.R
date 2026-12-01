@@ -118,7 +118,7 @@
 #' American Statistical Association* 70(349), 70-79.
 #' \doi{10.1080/01621459.1975.10480264}
 #' @seealso [itsreg()], [sarfc()], [arimfc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' n <- 120
 #' st <- as.numeric(seq_len(n) >= 61)

@@ -57,7 +57,7 @@
 #' system. *Production and Operations Management* 16(1), 13-39.
 #' \doi{10.1111/j.1937-5956.2007.tb00164.x}
 #' @seealso [erltr()], [erlstf()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' m <- erlmap(lbar = 10, ra = c(0.1, 0.9), mu = c(0.5, 2), tgt = 0.2, np = 8)
 #' m
 #' plot(m)

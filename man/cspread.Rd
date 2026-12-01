@@ -48,12 +48,14 @@ about \eqn{10^{154}}{1e154} overflow to \code{Inf}). \eqn{O(n)}.
 Assumptions: none; these are descriptions of the numbers given.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 csdev(c(2, 4, 4, 4, 5, 5, 7, 9))
 all.equal(csdev(1:10), stats::sd(1:10))
 csdev(1:10, ddof = 0)
 csdev(c(3, NA, 5))
 cdistm(c(0, 0), c(3, 4))
 try(cdistm(1:3, 1:2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).

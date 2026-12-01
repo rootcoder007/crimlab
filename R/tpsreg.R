@@ -98,7 +98,7 @@
 #'   functions. *Numerische Mathematik*, 31(4), 377-403.
 #'   \doi{10.1007/BF01404567}
 #' @seealso [splfit()], [gamfit()], [rspfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' x <- cbind(age = runif(150, 15, 60), prior = runif(150, 0, 10))
 #' y <- exp(-(x[, 1] - 20)^2 / 200) * x[, 2] / 3 + rnorm(150, sd = 0.3)

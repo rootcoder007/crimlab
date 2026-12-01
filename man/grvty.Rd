@@ -126,12 +126,14 @@ for the power function.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 xy <- cbind(c(0, 1, 2, 0), c(0, 0, 1, 2))
 cst <- as.matrix(dist(xy))
 g <- grvty(o = c(40, 10, 25, 5), d = c(20, 30, 20, 10), cost = cst,
            par = 0.8)
 round(g$trips, 2)
 plot(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

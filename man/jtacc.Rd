@@ -49,9 +49,11 @@ accuracy. Algorithm: one pass over the cells. Assumption: the base is
 inside \code{win}; nothing is estimated.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,
             ny = 30, type = "negexp", par = c(1, 1), mode = "lik")
 jtacc(s$prob, win = c(0, 6, 0, 6), base = c(3.2, 2.9))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rossmo, D. K. (2000). \emph{Geographic Profiling}. CRC Press.

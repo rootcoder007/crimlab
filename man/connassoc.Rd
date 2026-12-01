@@ -110,6 +110,7 @@ package's vignette (\code{vignette("crimlab")}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own places: made-up shares in six regions, without limits
 own <- data.frame(
   region = c("North", "South", "East", "West", "Coast", "Interior"),
@@ -117,6 +118,7 @@ own <- data.frame(
   wellbeing = c(68, 55, 60, 66, 57, 63)
 )
 connassoc(own, "region", "language", "wellbeing", reps = 2000)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mashford-Pringle A, Stewart SL (2019). Akiikaa (it is the land):

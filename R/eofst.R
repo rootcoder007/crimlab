@@ -76,7 +76,7 @@
 #'   review. *International Journal of Climatology*, 27(9), 1119-1152.
 #'   \doi{10.1002/joc.1499}
 #' @seealso [stats::prcomp()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' yr <- 1:10
 #' z <- outer(yr, c(1, 1, 1, 0, 0, 0)) + matrix(rnorm(60), 10)

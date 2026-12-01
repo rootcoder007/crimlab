@@ -137,7 +137,7 @@
 #' @seealso [rskval()] for the full validation of a risk score,
 #'   [lrcal()] for the pool-adjacent-violators calibration of likelihood
 #'   ratios, [cnfprd()] for conformal sets.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' s <- runif(500)
 #' # a score that is too extreme: the true probability is milder

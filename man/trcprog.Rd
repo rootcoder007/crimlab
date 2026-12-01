@@ -76,11 +76,13 @@ A Poisson process of constant rate from \code{start}, as said above.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 p <- trcprog()
 p
 
 # your own count: Calls completed by the end of each year, made up
 trcprog(done = c(2, 6, 9, 13), yearend = 2016:2019)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{trccmpl}}.

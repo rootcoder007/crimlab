@@ -102,7 +102,7 @@
 #'   Goldberg, D. E. (1989). *Genetic Algorithms in Search, Optimization,
 #'   and Machine Learning*. Addison-Wesley, Reading, MA.
 #' @seealso [ssinf()], [adlas()], [tvtspl()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' x <- matrix(rnorm(360), 60, dimnames = list(NULL, paste0("v", 1:6)))
 #' y <- 1 + x[, 2] - 0.7 * x[, 5] + rnorm(60)

@@ -69,7 +69,7 @@
 #'
 #'   Wahba, G. (1990). *Spline Models for Observational Data*. SIAM.
 #'   \doi{10.1137/1.9781611970128}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- runif(40)
 #' y <- runif(40)

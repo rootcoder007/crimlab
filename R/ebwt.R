@@ -106,7 +106,7 @@
 #'   weights for causal inference, pp. 293 ff. ISBN 978-0-367-60952-8.
 #' @seealso [cbatt()] for the effect with a standard error, [smdbal()]
 #'   for balance with the weights (`smdbal(x, d, w = e$w)`), [gform()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = rnorm(300, 30, 8), prior = rpois(300, 2))
 #' d <- rbinom(300, 1, plogis(-1 + 0.05 * (x[, 1] - 30) + 0.3 * x[, 2]))

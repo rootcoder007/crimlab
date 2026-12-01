@@ -113,10 +113,12 @@ Errors: not exactly two of \code{people}, \code{days}, \code{adp} and \code{alos
 \code{prd} of the wrong length; \code{rel} without \code{early} or the reverse.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 stkflw(people = c(5200, 4800, 4300), days = c(310000, 318000, 330000),
        prd = 2021:2023)
 # admissions implied by a population and a length of stay
 stkflw(adp = 900, alos = 61)$flow$people
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lakner, E. (1976). \emph{A Manual of Statistical Sampling Methods for

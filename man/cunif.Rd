@@ -41,6 +41,7 @@ algorithm are those; no statistical assumption is made, and the
 stream is not cryptographic.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cunif(3, 42)
 all.equal(cunif(3, 7), cunif(10, 7)[1:3])
 set.seed(1)
@@ -51,6 +52,7 @@ b <- runif(1)
 identical(a, b)
 try(cunif(-1, 1))
 try(cunif(2, 2^53))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast

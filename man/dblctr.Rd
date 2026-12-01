@@ -30,8 +30,10 @@ n}{n x n} symmetric matrix, \eqn{D^{(2)} = (d_{ij}^2)}{D^(2) = (d_ij^2)},
 when \eqn{D} is a Euclidean distance matrix.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 D <- as.matrix(dist(cbind(c(0, 1, 3, 4), c(0, 1, 0, 2))))
 dblctr(D)$B
+\dontshow{\}) # examplesIf}
 }
 \references{
 Torgerson, W. S. (1952). Multidimensional scaling: I.

@@ -124,7 +124,7 @@
 #'   Specification, Version 1.0*. RFC 2083. \doi{10.17487/RFC2083}
 #' @seealso [pngrd()] reads the image back; [grDevices::png()] for the
 #'   plots R draws.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- paste0(
 #'   '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60">',
 #'   '<rect width="100%" height="100%" fill="#FFFFFF"/>',

@@ -161,6 +161,7 @@ interrupted series; \code{\link[=sarfc]{sarfc()}} seasonal ARIMA without inputs.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 n <- 120
 st <- as.numeric(seq_len(n) >= 61)
@@ -170,6 +171,7 @@ m <- tfarim(y, st, tf = c(1, 0, 0), order = c(1, 0, 0),
             xnew = matrix(1, 6, 1))
 m
 plot(m)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Box, G. E. P., Jenkins, G. M. and Reinsel, G. C. (2008). \emph{Time Series

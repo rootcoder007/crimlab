@@ -101,7 +101,7 @@
 #'   Administration, U.S. Department of Transportation. NCJ 154019.
 #' @seealso [srfac()] for the relief factor, [erlstf()] for staffing to a
 #'   response target, [ptintv()] for patrol coverage.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Delaware, Ohio: hours on calls by shift over a year (tables 3.10-3.12)
 #' ptstaf(c(one = 3673, two = 5280, three = 2124), tpc = 1, days = 365,
 #'        share = 0.25, srf = 1.8)

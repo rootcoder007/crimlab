@@ -70,8 +70,10 @@ description, its null value \eqn{\pi r^2}{pi r^2} that of a
 homogeneous Poisson process (see \code{\link[=ripenv]{ripenv()}} for a test).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 ripk(runif(100), runif(100), win = c(0, 1, 0, 1), r = seq(0, 0.25, 0.05))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ripley, B. D. (1976). The second-order analysis of

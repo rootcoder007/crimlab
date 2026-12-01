@@ -93,6 +93,7 @@ monitor used, and it assumes that nearer monitors resemble the target
 more, with no account of the monitors' clustering or of anisotropy.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 m <- data.frame(x = c(0, 10, 0), y = c(0, 0, 10), pm = c(8, 12, 10))
 idwint(m$x, m$y, m$pm, c(5, 0), c(0, 0))
 # the nearest monitor only
@@ -100,6 +101,7 @@ idwint(m$x, m$y, m$pm, c(9, 1), c(0, 1), k = 1)
 # a grid over two zones, and the zonal means
 g <- expand.grid(x = 0:10, y = 0:10)
 idwint(m$x, m$y, m$pm, g$x, g$y, zone = ifelse(g$x < 5, "west", "east"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rahman, M. M., Lorenzo, M., Ban-Weiss, G., Hasan, Z., Azzouz, M.,

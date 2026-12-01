@@ -116,7 +116,7 @@
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [sdidx()] for several treated units adopting together,
 #'   [stgdid()] for adoption at different times.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
 #' i <- match(d$town, LETTERS)
 #' d$first <- ifelse(d$town == "A", 2019, NA)
@@ -255,7 +255,7 @@ print.synthc <- function(x, ...) {
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [synthc()] for one treated unit with a placebo test,
 #'   [stgdid()] for adoption at different times.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2010:2024, town = LETTERS[1:10])
 #' i <- match(d$town, LETTERS)
 #' d$first <- ifelse(i <= 3, 2019, NA)

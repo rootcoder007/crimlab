@@ -49,6 +49,7 @@ on the same boundary file reproduces a definitional error perfectly.
 That is what \code{\link[=rgnmapalt]{rgnmapalt()}} is for.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pub <- data.frame(inst = c("North Jail", "South Jail"),
                   cd = c("3557", "3520"))
 obs <- pub
@@ -59,6 +60,7 @@ obs2 <- data.frame(inst = c("North Jail", "Hill Jail"),
                    cd = c("3557", "3506"), lat = c(44.39 + 1e-12, 45.1))
 rgnmapcmp(pub, obs2, "inst", cols = c("cd", "lat"))
 try(rgnmapcmp(pub, obs, "inst", cols = "lat"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=rgnmapalt]{rgnmapalt()}}, \code{\link[=rgnmapintg]{rgnmapintg()}}.

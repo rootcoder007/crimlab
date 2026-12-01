@@ -64,7 +64,7 @@
 #'   Methods*. Wiley, New York (the edition the HSM cites; the signed-rank
 #'   law is computed here, not read from it).
 #' @seealso [cgba()], [ebsafe()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' shfpr(xb = c(9, 3, 2, 6, 1), nb = c(17, 6, 6, 17, 1),
 #'       xa = c(3, 2, 2, 2, 1), na = c(3, 3, 3, 3, 2))
 #' @export

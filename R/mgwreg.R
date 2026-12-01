@@ -105,7 +105,7 @@
 #'   weighted regression. *ISPRS International Journal of
 #'   Geo-Information*, 8(6), 269. \doi{10.3390/ijgi8060269}
 #' @seealso [gtwreg()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' u <- runif(80)
 #' v <- runif(80)

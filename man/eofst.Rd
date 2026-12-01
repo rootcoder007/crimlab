@@ -86,6 +86,7 @@ missing or infinite value, or with fewer than two rows; every column
 constant (no variation); \code{k} not \code{NULL} or one whole number from 1.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 yr <- 1:10
 z <- outer(yr, c(1, 1, 1, 0, 0, 0)) + matrix(rnorm(60), 10)
@@ -93,6 +94,7 @@ colnames(z) <- paste0("ward", 1:6)
 e <- eofst(z)
 e
 round(e$eofs[, 1], 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lorenz, E. N. (1956). \emph{Empirical Orthogonal Functions and

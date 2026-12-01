@@ -36,10 +36,12 @@ print how; the mean of the two directions is used here. Its citation
 table (Table 4, 28 journals, CWTS) is not shipped.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 N <- matrix(rpois(36, 8), 6)
 g <- smxgrv(N)
 smxloc(g$D, w = g$w, nstart = 10, anchor = 1:3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for

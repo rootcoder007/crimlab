@@ -225,6 +225,7 @@ Every time censored is refused.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 300
 bail <- rep(c("held", "released"), each = n / 2)
@@ -242,6 +243,7 @@ op <- par(no.readonly = TRUE)
 plot(r)
 par(op)
 try(cmprk(c(1, 2), c("open", "open"), cens = "open"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Aalen, O. O. and Johansen, S. (1978). An empirical transition matrix

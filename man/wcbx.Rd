@@ -157,6 +157,7 @@ under that design); \code{"power"}: the untreated data represent the
 outcomes the study will see.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:8])
 i <- match(d$town, LETTERS)
 d$bylaw <- as.integer(i <= 3 & d$year >= 2019)
@@ -168,6 +169,7 @@ wcbx(d$rate, d$town, d$year, d$bylaw, mthd = "perm")$res
 # the simulated panel of polex(), its four regions the clusters
 p <- polex()
 wcbx(p$crmrate, p$district, p$month, p$reformed, clus = p$region)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008).

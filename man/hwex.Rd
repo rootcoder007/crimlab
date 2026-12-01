@@ -92,9 +92,11 @@ n)}{O(nsim n)} per marker; no stopping rule.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- data.frame(locus = "A", a1 = c("a", rep("a", 8), "b"),
                 a2 = c("a", rep("b", 8), "b"))
 hwex(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,

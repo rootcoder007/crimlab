@@ -118,10 +118,12 @@ threshold's reference is complete spatial randomness in an area
 significance.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- c(rnorm(40, 0, 0.3), rnorm(40, 6, 0.3), runif(40, -5, 10))
 y <- c(rnorm(40, 0, 0.3), rnorm(40, 6, 0.3), runif(40, -5, 10))
 nnhclu(x, y, area = 225, p = 0.05, minpts = 5)$clusters
+\dontshow{\}) # examplesIf}
 }
 \references{
 Johnson, S. C. (1967). Hierarchical clustering schemes.

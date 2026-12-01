@@ -40,8 +40,10 @@ the edges, \eqn{O(|E|)}. Assumption: the null model of the
 configuration graph with the same strengths.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntmod(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4),
       memb = c(1, 1, 1, 2, 2, 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Newman, M. E. J. and Girvan, M. (2004). Finding and

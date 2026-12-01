@@ -72,6 +72,7 @@ again as R tries it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 \donttest{
 # needs the internet
 f <- ovrget(1234, tempfile(fileext = ".html"))
@@ -81,6 +82,7 @@ if (!is.null(f)) {
 }
 }
 try(ovrget(0, tempfile()))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5 (Ontario).

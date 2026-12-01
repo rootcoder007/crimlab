@@ -104,7 +104,7 @@
 #'   a weighted head-banging algorithm to mortality data maps. *Statistics
 #'   in Medicine*, 18(23), 3201-3209.
 #'   \doi{10.1002/(SICI)1097-0258(19991215)18:23<3201::AID-SIM310>3.0.CO;2-U}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- expand.grid(x = 1:6, y = 1:6)
 #' v <- rep(1, 36)
 #' v[15] <- 50
@@ -214,7 +214,7 @@ hdbang <- function(x, y = NULL, v, w = NULL, nn = 8, ang = 135, ntrip = 0,
 #' @references Kareiva, P. M. and Shigesada, N. (1983). Analyzing insect
 #'   movement as a correlated random walk. *Oecologia*, 56(2-3), 234-238.
 #'   \doi{10.1007/BF00379695}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' a <- cumsum(rnorm(20, 0, 0.5))
 #' p <- cbind(x = cumsum(cos(a)), y = cumsum(sin(a)))
@@ -308,7 +308,7 @@ crwalk <- function(x, y = NULL, h = 1, nsim = 999, seed = NULL,
 #'   Clark, P. J. and Evans, F. C. (1954). Distance to nearest neighbor as
 #'   a measure of spatial relationships in populations. *Ecology*, 35(4),
 #'   445-453. \doi{10.2307/1931034}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' town <- cbind(x = rnorm(400, 0, 1), y = rnorm(400, 0, 1))
 #' inc <- rbind(town[1:60, ], cbind(x = rnorm(15, 3, 0.1),

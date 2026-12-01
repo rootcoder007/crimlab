@@ -188,6 +188,7 @@ GAM) and spectral ageing are not provided. Missing temperatures are refused.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 adhpmi(rep(16, 240), ldt = 1, req = c(1800, 3600))$start
 tg <- seq(0, 200, by = 10)
 cv <- cbind(pmin(tg / 10, 15), pmin(tg / 5, 15))
@@ -195,6 +196,7 @@ set.seed(1)
 r <- adhpmi(rep(c(12, 18), each = 40), method = "curve", curv = cv,
             tc = c(10, 20), tg = tg, y = rnorm(10, 9, 0.5))
 r$start
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pigoli, D., Hall, M. J. R. and Aston, J. A. D. (2020). Estimation of

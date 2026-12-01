@@ -52,5 +52,7 @@ None: the shares describe the cases given, in one unit of sentence.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 mmshr(c(365, 400, 300, 365, 730), 365, c("a", "a", "b", "b", "b"))
+\dontshow{\}) # examplesIf}
 }

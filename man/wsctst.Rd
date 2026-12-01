@@ -82,6 +82,7 @@ of the model.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 d <- expand.grid(year = 1:8, prov = paste0("p", 1:40))
 d$x <- rnorm(320)
@@ -89,6 +90,7 @@ d$e <- 0
 for (i in which(d$year > 1)) d$e[i] <- 0.6 * d$e[i - 1] + rnorm(1)
 d$y <- d$x + rnorm(40)[as.integer(substring(d$prov, 2))] + d$e
 wsctst(d$y, d["x"], d$prov, d$year)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Drukker, D. M. (2003). Testing for serial correlation in linear

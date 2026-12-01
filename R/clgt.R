@@ -101,7 +101,7 @@
 #'   ed., ch. 3. Cambridge University Press.
 #'   \doi{10.1017/CBO9780511805271}
 #' @seealso [mnlogt()] (attributes of the chooser, not the alternatives)
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- expand.grid(alt = 1:6, case = 1:150)
 #' d$dist <- runif(nrow(d), 0, 5)

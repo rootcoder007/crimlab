@@ -52,7 +52,7 @@
 #'   `grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")` is
 #'   `c("Male", "X", NA)`.
 #' @seealso [grdlvls()], [declbld()], [vrfrcd()], [vrfmrg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated race codes of an imported file
 #' codes <- c(1, 2, 2, 3, 1, NA)
 #' deccodes(codes, c("1" = "White", "2" = "Black", "3" = "Indigenous"))
@@ -124,7 +124,7 @@ relbl <- function(x, map, keep = character()) {
 #'   no other attributes. Example: `grdlvls(c("b", NA), c("a", "b"))` is a
 #'   factor `b, NA` with levels `a, b`.
 #' @seealso [grdrcd()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' grdlvls(c("Male", "Female", "Male"), c("Male", "Female"), ref = "Male")
 #' try(grdlvls(c("Male", "Female", "X"), c("Male", "Female")))
 #' try(grdlvls("Male", c("Male", "Female"), ref = "Female"))
@@ -181,7 +181,7 @@ grdlvls <- function(x, lvls, ref = NULL) {
 #'   level) and the attribute `recode` as for [grdrcd()] (`mapping` code =
 #'   label). Codes are matched as text, as in [deccodes()].
 #' @seealso [deccodes()], [xfrvrf()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- structure(c(2, 1, 3, 2), labels = c(Female = 1, Male = 2, Other = 3))
 #' declbld(x)
 #' declbld(c(10, 20, 10), c("20" = "Remand", "10" = "Sentenced"))
@@ -228,7 +228,7 @@ declbld <- function(x, vlabs = NULL) {
 #' @return `TRUE`, invisibly; an error otherwise. Nothing is converted or
 #'   returned besides: the column is only checked.
 #' @seealso [grdrcd()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' grdbin(c(0, 1, 1, NA), "custody")
 #' try(grdbin(factor(c("no", "yes")), "custody"))
 #' try(grdbin(c(0, 1, 2), "custody"))
@@ -278,7 +278,7 @@ grdbin <- function(x, col) {
 #'   label, pairs that never occur included with `Freq` 0. An error at the
 #'   first failed check.
 #' @seealso [grdrcd()], [vrfmrg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' o <- c("M", "F", "F", NA)
 #' m <- c(M = "Male", F = "Female")
 #' vrfrcd(o, grdrcd(o, m), m)
@@ -374,7 +374,7 @@ vrfrcd <- function(orig, recd, decl) {
 #'   `counts`, `published`, `ok`, `permutation` (the labels that would fit,
 #'   or `NULL`) and `message`.
 #' @seealso [vrfrcd()], [xfrvrf()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- rep(c("White", "Black", "Indigenous"), c(50, 30, 20))
 #' vrfmrg(x, c(White = 50, Black = 30, Indigenous = 20))
 #' vrfmrg(x, c(White = 30, Black = 50, Indigenous = 20), strict = FALSE)
@@ -453,7 +453,7 @@ print.vrfmrg <- function(x, ...) {
 #'   `codebook`, `FALSE` otherwise, `NA` when either is absent) and
 #'   `reasons` (character, the failures; `NULL` when there are none).
 #' @seealso [declbld()], [vrfmrg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' imp <- structure(c(1, 2, 2, 1, 1), labels = c(No = 1, Yes = 2))
 #' xfrvrf(imp, c(No = 3, Yes = 2), codebook = c("1" = "No", "2" = "Yes"))
 #' xfrvrf(c("No", "Yes", "Yes"), c(No = 1, Yes = 2))

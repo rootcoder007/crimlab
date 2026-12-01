@@ -113,12 +113,14 @@ described by it. The observed windows overlap, so \code{obs} for large
 and two successive equal locations (no heading) are refused.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 a <- cumsum(rnorm(20, 0, 0.5))
 p <- cbind(x = cumsum(cos(a)), y = cumsum(sin(a)))
 r <- crwalk(p, h = 3, nsim = 200, seed = 1)
 r$fit
 r$msd
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kareiva, P. M. and Shigesada, N. (1983). Analyzing insect

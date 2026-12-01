@@ -158,12 +158,14 @@ distance classes like these). The adjusted Geary of CrimeStat is
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(runif(80), runif(80))
 v <- p[, 1] + p[, 2] + rnorm(80, sd = 0.3)
 r <- spcorr(p, v = v, nb = 6, nsim = 99, seed = 1)
 r$tab[, c("hi", "stat", "envlo", "envhi")]
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

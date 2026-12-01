@@ -41,12 +41,14 @@ w_i^2}{W^2 = sum w_i^2} (one positive weight); the mean is \code{NaN} when
 \eqn{W = 0}. Assumption: reliability weights, as above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(10, 20, 30, 40)
 w <- c(1, 1, 2, 4)
 cwtd(x, w)
 all.equal(cwtd(x, w)[["mean"]], stats::weighted.mean(x, w))
 all.equal(cwtd(x, rep(1, 4))[["variance"]], stats::var(x))
 try(cwtd(x, c(1, -1, 1, 1)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).

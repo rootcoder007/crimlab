@@ -40,11 +40,13 @@ permutation; assumption: under the null \code{y} is exchangeable over the
 units given \code{x}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))
 a <- p[, 1] + rnorm(60, sd = 0.3)
 b <- p[, 1] + rnorm(60, sd = 0.3)
 bvmor(a, b, spwt(p, k = 5), nsim = 199, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wartenberg, D. (1985). Multivariate spatial correlation: a

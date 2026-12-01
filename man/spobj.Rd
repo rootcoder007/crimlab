@@ -35,11 +35,13 @@ a PROJ string: 4326 (WGS 84 longitude and latitude, in degrees), 3857
 specification of a web map and \code{\link[=spsamp]{spsamp()}} a sample of the points.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7), v = c(1, 2))
 s <- spobj(d, c("lon", "lat"))
 s
 format(s)
 summary(s)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other geostatistics:

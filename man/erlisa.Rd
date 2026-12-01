@@ -155,10 +155,12 @@ check it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- erlisa(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 0.5,
             nrec = 96, nint = 48)
 c(it = s$it, staffhours = s$shrs, worst = s$pmax)
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Feldman, Z., Mandelbaum, A., Massey, W. A. and Whitt, W. (2008).

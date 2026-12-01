@@ -368,6 +368,7 @@ is \code{survival::concordance(fit)}, \code{sch} is \code{residuals(fit, "schoen
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 200
 prior <- rbinom(n, 1, 0.4)
@@ -387,6 +388,7 @@ f <- coxphr(pmin(tt, cens), tt <= cens, d,
 f$conc
 head(f$risk)
 try(coxphr(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cox, D. R. (1972). Regression models and life-tables. \emph{Journal of

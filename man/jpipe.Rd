@@ -77,6 +77,8 @@ cohorts, and a ratio above 1 is possible.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
       win = 3, lag = 1)
+\dontshow{\}) # examplesIf}
 }

@@ -338,6 +338,7 @@ rows like the training rows; the splits are unstable and are not effects.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = round(runif(300, 18, 60)), prior = rpois(300, 2))
 y <- factor(ifelse(runif(300) < plogis(1 - 0.06 * x[, 1] + 0.5 * x[, 2]),
@@ -348,6 +349,7 @@ f <- cartr(x, y, loss = L, fold = 5)
 f
 f$cptab
 table(y, predict(f, x))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J. (1984).

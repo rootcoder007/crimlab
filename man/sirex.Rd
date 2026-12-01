@@ -92,11 +92,13 @@ The empirical Bayes ratio is a weighted mean of the observed ratio and the
 prior mean: \code{proof("sirex")}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(area = rep(c("N", "S", "E"), each = 2),
                 age = rep(c("young", "old"), 3),
                 x = c(12, 3, 30, 9, 4, 1),
                 n = c(4000, 2000, 8000, 3000, 1500, 900))
 sirex(d$x, d$n, d$age, d$area)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Marshall, R. J. (1991). Mapping disease and mortality rates using

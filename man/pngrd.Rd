@@ -70,6 +70,7 @@ checked before it is used.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 if (capabilities("png")) {
   f <- tempfile(fileext = ".png")
   grDevices::png(f, width = 40, height = 30)
@@ -81,6 +82,7 @@ if (capabilities("png")) {
   plot(p)
   unlink(f)
 }
+\dontshow{\}) # examplesIf}
 }
 \references{
 Boutell, T. et al. (1997). \emph{PNG (Portable Network Graphics)

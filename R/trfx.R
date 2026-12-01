@@ -82,7 +82,7 @@
 #'   4-8, 4-9).
 #' @seealso [mtord()] to read the MTO file, [crtrt()] for critical rates,
 #'   [ebsafe()], [trfgr()], [grprr()] for intervals.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' trfx(aadt = c(19800, 5200), len = c(0.23, 4.1), year = c(1988, 2024),
 #'      dhv = c(10, 12), dsplit = c(70, 55), trk = c(21.8, 8), n = c(3, 4))
 #' trfx(tev = 22000, n = 34, yrs = 3)

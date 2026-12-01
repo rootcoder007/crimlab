@@ -145,11 +145,13 @@ likelihood ratio. The diagonal covariance and the number of components
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 bg <- rbind(matrix(rnorm(400, 0), 200), matrix(rnorm(400, 3), 200))
 kn <- matrix(rnorm(60, 0.5), 30)
 q <- matrix(rnorm(40, 0.5), 20)
 gmmubm(bg, kn, q, g = 2, seed = 1)$score
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

@@ -220,6 +220,7 @@ accuracy within a tolerated gap, and the comparison of policies, see
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- rep(c("a", "b"), each = 4)
 s <- c(0.9, 0.7, 0.3, 0.1, 0.8, 0.6, 0.4, 0.2)
 r <- eqthr(s, NULL, g, crit = "use", target = c(a = 0.25, b = 0.5))
@@ -231,6 +232,7 @@ y <- rbinom(400, 1, ifelse(g == "a", 0.4, 0.2))
 s <- plogis(-1 + 2 * y + rnorm(400))
 eqthr(s, y, g, crit = "fpr", target = 0.1)
 eqthr(s, y, g, crit = "odds")$cost
+\dontshow{\}) # examplesIf}
 }
 \references{
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness

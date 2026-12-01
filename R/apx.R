@@ -254,7 +254,7 @@
 #'   Galinsky (2018). *Psychological Science*, 31(6), 741-747.
 #'   \doi{10.1177/0956797619866627}
 #' @seealso [ivfe()], [ppmlcf()], [plcday()], [expjn()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated counts in 12 areas over 40 days
 #' set.seed(1)
 #' d <- expand.grid(day = 1:40, area = 1:12)
@@ -628,7 +628,7 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #'   inversion instrument in developing countries. Keio-IES Discussion
 #'   Paper DP2026-018, Keio University.
 #' @seealso [ppmlcf()] for counts, [windiv()], [invsn()], [plcday()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated: an unmeasured daily shock u raises both the exposure and
 #' # the outcome; the wind moves the exposure only
 #' set.seed(2)
@@ -982,7 +982,7 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #'   Behavior and Organization*, 210, 288-319.
 #'   \doi{10.1016/j.jebo.2023.04.009}
 #' @seealso [ppmlfe()], [ivfe()], [expgmm()], [windiv()], [invsn()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated counts; the shock u raises pollution and crime together
 #' set.seed(3)
 #' d <- expand.grid(day = 1:50, area = 1:15)
@@ -1232,7 +1232,7 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #'   of Applied Econometrics*, 12(3), 281-294.
 #'   \doi{10.1002/(SICI)1099-1255(199705)12:3<281::AID-JAE436>3.0.CO;2-1}
 #' @seealso [ppmlcf()], [ppmlfe()], [ivfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated: an unmeasured shock v multiplies the mean and moves the
 #' # exposure; two instruments, day effects, errors clustered by area
 #' set.seed(4)
@@ -1512,7 +1512,7 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #'   crime. Evidence from India. Working paper, Hong Kong University of
 #'   Science and Technology. \doi{10.31235/osf.io/hs4xj}
 #' @seealso [ivfe()], [ppmlcf()], [invsn()], [dwnexp()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' windiv(c(10, 100, 200, 300))
 #' # the paper's whole-degree quadrants: 90 is in the first
 #' windiv(c(90, 91), edges = "paper")
@@ -1689,7 +1689,7 @@ windiv <- function(
 #'   Behavior and Organization*, 210, 288-319.
 #'   \doi{10.1016/j.jebo.2023.04.009}
 #' @seealso [windiv()], [ivfe()], [ppmlcf()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' invsn(c(10, 5, 2), c(8, 6, 2))
 #' # three-hourly readings, one row per day: inverted when every reading is
 #' invsn(c(1, 2, 3, 1, 2, 3), c(4, 5, 6, 4, 1, 6), by = c(1, 1, 1, 2, 2, 2))
@@ -1796,7 +1796,7 @@ invsn <- function(tlow, tup, sign = c("upper", "ground"), brk = NULL,
 #'   Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
 #'   pollution as a cause of violent crime. Working paper.
 #' @seealso [ppmlfe()], [ivfe()], [ppmlcf()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated: crime responds to same-day pollution only
 #' set.seed(4)
 #' d <- expand.grid(day = 1:80, area = 1:12)
@@ -2012,7 +2012,7 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #'   \doi{10.3386/w21787}
 #' @seealso [ppmlfe()], [ivfe()], [gplume()] for the concentration
 #'   downwind of a stack
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated: a road along the x axis, areas on both sides, crime up 10%
 #' # on the downwind side
 #' set.seed(5)
@@ -2177,7 +2177,7 @@ summary.updwn <- function(object, ...) {
 #'   values are copied. In the example, outcome row (`b`, 2) has no
 #'   exposure, so `data` has three rows, `nout` is 1 and `nexp` 0.
 #' @seealso [ppmlfe()], [plmfld()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ex <- data.frame(
 #'   area = c("a", "a", "b"),
 #'   day = c(1, 2, 1),

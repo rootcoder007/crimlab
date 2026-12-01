@@ -67,6 +67,7 @@ residuals of a least-squares fit with the moments of regression
 residuals, and gives the Lagrange multiplier tests.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))
 w <- spwt(p, k = 4)
@@ -74,6 +75,7 @@ gmoran(p[, 1] + rnorm(50, sd = 0.2), w, nsim = 99, seed = 1)
 # a sweep over three yearly counts
 gmoran(data.frame(y1 = rpois(50, 3), y2 = rpois(50, 3 + 4 * p[, 1]),
                   y3 = rpois(50, 9 * p[, 1])), w)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Moran, P. A. P. (1950). Notes on continuous stochastic

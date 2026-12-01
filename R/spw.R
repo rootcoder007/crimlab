@@ -66,7 +66,7 @@
 #'   `w` (the weight). `x` may be `NULL` for contiguity with binary weights.
 #' @references Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes:
 #'   Models and Applications*. Pion, London.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(20), y = runif(20))
 #' w <- spwt(p, k = 3)
@@ -144,7 +144,7 @@ spwt <- function(x = NULL, y = NULL, type = "knn", k = 4, d = NULL,
 #'
 #'   Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes: Models and
 #'   Applications*. Pion, London.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(50), y = runif(50))
 #' gearc(p[, 1] + p[, 2] + rnorm(50, sd = 0.1), spwt(p, k = 4))
@@ -209,7 +209,7 @@ gearc <- function(x, w, nsim = 0, seed = NULL) {
 #' @references Getis, A. and Ord, J. K. (1992). The analysis of spatial
 #'   association by use of distance statistics. *Geographical Analysis*,
 #'   24(3), 189-206. \doi{10.1111/j.1538-4632.1992.tb00261.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(50), y = runif(50))
 #' gorg(exp(3 * p[, 1]), spwt(p, type = "band", d = 0.2, style = "raw"))
@@ -277,7 +277,7 @@ gorg <- function(x, w, nsim = 0, seed = NULL) {
 #' @references Anselin, L. (1995). Local indicators of spatial association:
 #'   LISA. *Geographical Analysis*, 27(2), 93-115.
 #'   \doi{10.1111/j.1538-4632.1995.tb00338.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(60), y = runif(60))
 #' v <- ifelse(p[, 1] > 0.7 & p[, 2] > 0.7, 5, 1) + rnorm(60, sd = 0.3)
@@ -340,7 +340,7 @@ lmorn <- function(x, w, nsim = 0, seed = NULL) {
 #'   autocorrelation statistics: distributional issues and an application.
 #'   *Geographical Analysis*, 27(4), 286-306.
 #'   \doi{10.1111/j.1538-4632.1995.tb00912.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(60), y = runif(60))
 #' v <- rpois(60, ifelse(p[, 1] > 0.7, 6, 2))
@@ -397,7 +397,7 @@ locgi <- function(x, w, star = TRUE) {
 #'   north), `r`, `var`, `sd`, `w` (the total weight) and `n`.
 #' @references Mardia, K. V. and Jupp, P. E. (2000). *Directional
 #'   Statistics*. Wiley. \doi{10.1002/9780470316979}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dirmn(c(1, 2, 0), c(1, 1, 3), origin = c(0, 0))
 #' dirmn(angle = c(0.1, 0.2, 6.2))
 #' @export

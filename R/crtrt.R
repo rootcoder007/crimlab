@@ -72,7 +72,7 @@
 #'   equations 4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to 4-39.
 #' @seealso [trfx()] for exposures, [ebsafe()] for expected crashes with
 #'   regression to the mean, [enfal()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
 #' @export
 crtrt <- function(n, expo, grp = NULL, level = 0.95, p = NULL) {

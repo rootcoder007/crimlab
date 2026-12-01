@@ -43,8 +43,10 @@ product treats them so). The matrix describes past
 solved offences and inherits their selection.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 od <- matrix(c(5, 1, 0, 2, 4, 1, 0, 1, 6), 3)
 bjtc(pj = c(0.5, 0.3, 0.2), od = od, dest = c(1, 2, 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. and Block, R. (2011). Bayesian journey-to-crime

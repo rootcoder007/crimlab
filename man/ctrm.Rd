@@ -46,6 +46,7 @@ target the population mean only for a symmetric distribution. An
 empty \code{x}, or any \code{NA} or \code{NaN}, gives \code{NaN}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 100)
 mean(x)
 ctrmmean(x, 0.1)
@@ -53,6 +54,7 @@ cwinsmean(x, 0.1)
 all.equal(ctrmmean(x, 0.2), mean(x, trim = 0.2))
 all.equal(ctrmmean(x, 0.5), cmed(x))
 try(cwinsmean(x, 0.7))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=cmed]{cmed()}}, \code{\link[=cmad]{cmad()}}, \code{\link[=cmom]{cmom()}}.

@@ -66,9 +66,11 @@ notes travel time to the facility is not modelled).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 12 calls an hour, 15 min each; a call taker costs 30 an hour and a
 # caller kept in the system is valued at 40 an hour
 erlcost(lam = 12, mu = 4, cs = 30, cw = 40)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

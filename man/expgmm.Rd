@@ -203,6 +203,7 @@ and the data cannot choose between them beyond the J test.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated: an unmeasured shock v multiplies the mean and moves the
 # exposure; two instruments, day effects, errors clustered by area
 set.seed(4)
@@ -220,6 +221,7 @@ plot(f)
 # the additive residual, one step
 summary(expgmm(d, "crimes", endo = "pm", inst = c("z1", "z2"),
                fe = "day", clus = "area", err = "add", step = "one"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mullahy, J. (1997). Instrumental-variable estimation of count data

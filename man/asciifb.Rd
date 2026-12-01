@@ -32,11 +32,13 @@ does not depend on the session locale. A missing value is kept as \code{NA}
 unless \code{force = TRUE}, when it becomes \code{""}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 asciifb("\u00c1ngela")
 asciifb("\u00c1ngela", force = TRUE)
 bad <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9)))
 validUTF8(bad)
 asciifb(bad)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=toascii]{toascii()}}.

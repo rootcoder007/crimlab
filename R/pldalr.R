@@ -77,7 +77,7 @@
 #'   of the IEEE 11th International Conference on Computer Vision*, 1-8.
 #'   \doi{10.1109/ICCV.2007.4409052}
 #' @seealso [ivtrn()], [cldfr()], [scrlr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the chapter's univariate example: likelihood ratio 2.4
 #' pldalr(-1, -1.5, par = list(mu = 0, sw = 0.25, sb = 1))$lr
 #' set.seed(1)

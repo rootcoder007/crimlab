@@ -140,7 +140,7 @@
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [dmlx()] and [ulcate()], which take the stack as a learner;
 #'   [enpath()] and [rfor()] for the learners alone.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 4), 300)
 #' y <- sin(2 * x[, 1]) + x[, 2] + rnorm(300, sd = 0.3)

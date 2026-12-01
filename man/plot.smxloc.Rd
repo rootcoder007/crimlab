@@ -28,9 +28,11 @@ their stress and percentage of starts (Figure 5); \code{"config"}, the best
 one with labels (Figure 6).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 r <- smxloc((D + t(D)) / 2, nstart = 20, anchor = 1:3)
 plot(r, which = "hist")
 plot(r, which = "minima")
+\dontshow{\}) # examplesIf}
 }

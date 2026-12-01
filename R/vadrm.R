@@ -56,7 +56,7 @@
 #'   Speech and Signal Processing (ICASSP)*, 4249-4252.
 #'   \doi{10.1109/ICASSP.2012.6288857}
 #' @seealso [spgrm()], [mfccx()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' t <- (0:15999) / 8000
 #' x <- sin(2 * pi * 200 * t) * (t > 0.5 & t < 1.5) + 0.001 * sin(t)
 #' v <- vadrm(x, 8000)

@@ -88,6 +88,7 @@ the plot needs; \code{y} missing for \code{type = "cmp"}, or with other rows tha
 \code{x}; those of the style options.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 np <- 600
 pop <- data.frame(
@@ -107,6 +108,7 @@ r <- ncvrt(inc, pop, by = "V3018")
 ncvplt(r)
 # Taylor against replication, as in exhibit 2.3A
 ncvplt(r, ncvrt(inc, pop, by = "V3018", var = "brr"), type = "cmp")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Williams, R., Heller, D., Couzens, G. L., Shook-Sa, B., Berzofsky,

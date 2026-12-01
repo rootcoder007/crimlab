@@ -81,9 +81,11 @@ None: the data are made up, and the model holds by construction.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the panel is simulated: made-up numbers with a known effect of -3
 p <- polex()
 head(p)
 # the same seed gives the same panel
 identical(polex(7), polex(7))
+\dontshow{\}) # examplesIf}
 }

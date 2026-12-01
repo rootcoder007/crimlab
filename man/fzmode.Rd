@@ -67,7 +67,9 @@ are within \eqn{r}. Assumptions: none beyond the coordinates; the
 count describes the data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 fzmode(c(0, 0, 1, 5), c(0, 0, 0, 5), r = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M. and

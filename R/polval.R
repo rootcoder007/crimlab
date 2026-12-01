@@ -137,7 +137,7 @@
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [poltr()] to learn a policy, [dmlx()] for the nuisances,
 #'   [ratetc()] and [cstcrv()] for rules that rank.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 400
 #' x <- runif(n)

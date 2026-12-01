@@ -72,6 +72,7 @@ package's vignette (\code{vignette("crimlab")}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up percentages for two communities, with limits
 own <- data.frame(
   community = rep(c("Lakeside", "Riverbend"), each = 4),
@@ -84,6 +85,7 @@ own <- data.frame(
 w <- welprof(own, "community", "item", "pct", "lo", "hi",
              well = "Hopeful", distress = "Rarely hopeful")
 dualcont(w, "Hopeful", "Rarely hopeful")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Keyes CLM (2002). The mental health continuum: from languishing

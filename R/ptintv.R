@@ -55,7 +55,7 @@
 #'   version M3.0, appendix D.2. National Highway Traffic Safety
 #'   Administration, U.S. Department of Transportation. NCJ 154019.
 #' @seealso [ptstaf()] for officers from calls for service, [srfac()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 120 miles of arterials, 3 units at 20 mph on free patrol 40% of time
 #' ptintv(120, units = 3, speed = 20, fu = 0.4)
 #' # units and officers per day for a 2-hour interval, 24/7

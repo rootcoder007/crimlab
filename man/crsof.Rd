@@ -21,7 +21,9 @@ never as a PROJ string. The label is not a full WKT2 definition: it is
 \verb{EPSG:<code>} for any other code.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 crsof(spobj(data.frame(lon = 1, lat = 1)))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other geostatistics:

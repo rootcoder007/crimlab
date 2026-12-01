@@ -78,12 +78,14 @@ again as R tries it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 \donttest{
 # needs the internet
 t <- indtabs("mental health")
 t[, c("key", "rows")]
 }
 try(indtabs(pat = ""))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada (2023). \emph{Indigenous Population Profile, 2021 Census

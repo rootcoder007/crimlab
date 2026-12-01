@@ -16,7 +16,7 @@
 #'   function), `theorem` (the theorem's full Lean name, such as
 #'   `Crimlab.Veil.share_sign`) and `file` (the Lean source, as
 #'   `lean/Veil.lean`; `system.file(file, package = "crimlab")` gives its path).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' proof("vodtst")
 #' @export
 proof <- function(fn = NULL) {

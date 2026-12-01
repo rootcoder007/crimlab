@@ -96,11 +96,13 @@ reference treats the window correlations as independent, which they
 are not.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 m <- cumsum(rnorm(700))
 a <- m[1:600] + rnorm(600, sd = 0.2)
 b <- m[51:650] + rnorm(600, sd = 0.2)
 chmb(a, b, wopt = 120, wval = 30)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chumbley, L. S., Morris, M. D., Kreiser, M. J. et al.

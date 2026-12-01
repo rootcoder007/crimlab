@@ -174,12 +174,14 @@ variable bias, which refitting on the selected covariates does not remove.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(300 * 4), 300)
 y <- sin(2 * x[, 1]) + x[, 2] + rnorm(300, sd = 0.3)
 s <- suplrn(x, y, lrns = c("glm", "lasso", "forest"), ntree = 50)
 s$wt
 s$risk
+\dontshow{\}) # examplesIf}
 }
 \references{
 van der Laan, M. J., Polley, E. C. and Hubbard, A. E.

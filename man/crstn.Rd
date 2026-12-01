@@ -84,9 +84,11 @@ optimised smoothing constants differ from the fixed ones here.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(0, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0)
 crstn(y, a = 0.2, type = "sba", h = 3)
 crstn(y, a = 0.2, b = 0.1, type = "tsb")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Croston, J. D. (1972). Forecasting and stock control for intermittent

@@ -87,11 +87,13 @@ That the mean centre minimises the weighted sum of squared distances is
 proved in Lean: see \code{proof("cgstat")}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = rnorm(50, 100, 10), y = rnorm(50, 200, 5))
 cgstat(p)
 cgstat(p[, 1], p[, 2], w = rep(1:2, 25))
 cgstat(p, k = 0)  # dispersions over n, not n - 1
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bachi, R. (1959). Statistical analysis of geographical

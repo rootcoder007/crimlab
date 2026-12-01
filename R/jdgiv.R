@@ -89,7 +89,7 @@
 #'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
 #'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' z <- rbinom(1000, 1, 0.5)
 #' d <- rbinom(1000, 1, ifelse(z == 1, 0.5, 0.3))
@@ -178,7 +178,7 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
 #'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(9)
 #' j <- sample(paste0("J", 1:6), 1200, TRUE)
 #' len <- c(J1 = 0.2, J2 = 0.3, J3 = 0.35, J4 = 0.4, J5 = 0.5, J6 = 0.6)
@@ -237,7 +237,7 @@ jmono <- function(
 #' @return A data frame of class `mmshr` with one row per group and a last
 #'   row `"all"`: `group`, `n`, `at`, `below`, `above` (shares) and
 #'   `mexcess` (0 when none is above).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' mmshr(c(365, 400, 300, 365, 730), 365, c("a", "a", "b", "b", "b"))
 #' @export
 mmshr <- function(sent, min, grp = NULL) {

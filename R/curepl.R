@@ -68,7 +68,7 @@
 #'   *Proceedings of the ICTCT 1997 Conference*, Lund, Sweden (cited from
 #'   Lord et al.; not read here).
 #' @seealso [nbreg()], [spfprd()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' f <- runif(200, 500, 20000)
 #' y <- rpois(200, 0.002 * f^0.8)

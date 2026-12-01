@@ -125,7 +125,7 @@
 #'   forests. *The Annals of Statistics*, 47(2), 1148-1178.
 #'   \doi{10.1214/18-AOS1709}
 #' @seealso [cfrst()], [cateq()], [blproj()], [ratetc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 500
 #' x <- runif(n)

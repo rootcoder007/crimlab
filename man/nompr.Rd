@@ -46,7 +46,9 @@ value per dimension.
 closed-form evaluation, no estimation.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 nompr(0.1, 0.3, -0.3)$prob
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. and Rosenthal, H. (1985). A spatial model for

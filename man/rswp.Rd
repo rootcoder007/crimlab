@@ -87,10 +87,12 @@ Errors: non-finite \code{d}, a Gamma below 1 or infinite, \code{alpha} outside
 (0, 0.5), more than \eqn{2^{26}} differences in \code{rshl()}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- rnorm(50, 0.5)
 rswp(d, gam = c(1, 1.5, 2))
 rshl(d, gam = c(1, 1.5, 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rosenbaum, P. R. (1987). Sensitivity analysis for certain

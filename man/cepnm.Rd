@@ -84,11 +84,13 @@ Compute deltas (\code{\link[=mfccx]{mfccx()}}) before normalising, as the chapte
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(rnorm(500, 3, 2), rexp(500))
 w <- cepnm(x, "warp", win = 101)
 w
 plot(w)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

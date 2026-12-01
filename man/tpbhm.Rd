@@ -85,10 +85,12 @@ one variance (fixed at its estimate), normal priors, and group effects
 independent of the predictors.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- data.frame(lime = rbinom(30, 1, 0.5), temp = rnorm(30, 12, 3))
 y <- 0.3 + 0.2 * d$lime - 0.01 * d$temp + rnorm(30, sd = 0.05)
 tpbhm(y, d, grp = rep(c("a", "b", "c"), 10), pm = c(0, 0.2, 0))$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A.

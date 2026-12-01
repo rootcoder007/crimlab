@@ -67,10 +67,12 @@ rotation and reflection by the priors.
 and slopes \eqn{\beta_j}{beta_j}, latent \eqn{y^*_{ij}}{y*_ij}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- rnorm(20)
 v <- matrix(rbinom(600, 1, pnorm(outer(x, rnorm(30)))), 20)
 cor(irtem(v)$ideal[, 1], x)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Imai, K., Lo, J. and Olmsted, J. (2016). Fast estimation

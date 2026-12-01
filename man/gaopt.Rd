@@ -160,6 +160,7 @@ discusses only conceptually, is not implemented.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 x <- matrix(rnorm(360), 60, dimnames = list(NULL, paste0("v", 1:6)))
 y <- 1 + x[, 2] - 0.7 * x[, 5] + rnorm(60)
@@ -168,6 +169,7 @@ s
 g <- gaopt(function(c) -sum((c - 0.3)^2), 2, "real", lo = c(0, 0),
            hi = c(1, 1), maxgen = 30, seed = 1)
 g$par
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

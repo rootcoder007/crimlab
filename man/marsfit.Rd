@@ -110,12 +110,14 @@ p nknot n)}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- cbind(age = runif(150, 15, 60), prior = rpois(150, 3))
 y <- 2 * pmax(30 - x[, 1], 0) / 10 + 0.5 * x[, 2] + rnorm(150, sd = 0.5)
 f <- marsfit(x, y)
 f
 predict(f, cbind(c(20, 40), c(1, 5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Friedman, J. H. (1991). Multivariate adaptive regression splines.

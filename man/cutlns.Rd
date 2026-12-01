@@ -35,8 +35,10 @@ two ends of \code{xlim}, or for \eqn{x} at \eqn{y = \pm 10}{y = +/- 10} when
 \strong{Assumptions.} None; geometry only.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 cutlns(matrix(rnorm(6), 3), c(0.1, -0.2, 0))$ends
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. (2005). \emph{Spatial Models of Parliamentary

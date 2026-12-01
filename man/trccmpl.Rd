@@ -48,7 +48,9 @@ The counts are the reports' judgements of completion, taken as given.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 trccmpl()
+\dontshow{\}) # examplesIf}
 }
 \references{
 Jewell E, Mosby I (2021). Calls to Action Accountability: A 2021

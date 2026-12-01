@@ -95,11 +95,13 @@ matrix (or vector) of one row per value of \code{y} and one column per
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 x <- 50 + 10 * sin(2 * pi * (1:96) / 24) + rnorm(96, 0, 3)
 y <- x[73:96]
 f <- x[49:72] # last day's values as the forecast
 fcacc(y, f, ins = x[1:72], per = 24, lo = f - 6, hi = f + 6)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hyndman, R. J. and Koehler, A. B. (2006). Another look at measures of

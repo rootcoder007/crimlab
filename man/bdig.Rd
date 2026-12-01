@@ -94,10 +94,12 @@ Errors: \code{nd} or \code{dp} out of range, an unknown \code{sgn}, \code{dig} v
 are not \code{nd}-digit numbers (or 0), \code{nsim} not a whole number from 0.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- exp(runif(500, 0, 10))
 d <- bdig(x)$dig
 bnft(d, nsim = 199, seed = 1)$stat
+\dontshow{\}) # examplesIf}
 }
 \references{
 Benford, F. (1938). The law of anomalous numbers.

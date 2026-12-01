@@ -87,11 +87,13 @@ non-finite exposure, fewer than 2 cells with exposure, \code{rad} outside 0
 to 1000.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 m <- matrix(rpois(100, 2), 10)
 m[4:5, 4:5] <- 9
 g <- gstr(m)
 g[g$qe < 0.05, ]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Getis, A. and Ord, J. K. (1992). The analysis of spatial

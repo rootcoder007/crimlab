@@ -28,9 +28,11 @@ Errors: \code{col} not one name; \code{x} not an atomic vector, a factor or text
 or holding a value other than 0, 1 (or \code{FALSE}, \code{TRUE}) and \code{NA}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 grdbin(c(0, 1, 1, NA), "custody")
 try(grdbin(factor(c("no", "yes")), "custody"))
 try(grdbin(c(0, 1, 2), "custody"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=grdrcd]{grdrcd()}}.

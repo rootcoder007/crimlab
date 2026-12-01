@@ -97,6 +97,7 @@ Woolf's standard error, the interval
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 vodtst(day = c(white = 600, black = 400),
        night = c(white = 700, black = 300))
 # one table of groups by day and night
@@ -105,6 +106,7 @@ stops <- data.frame(day = c(600, 400), night = c(700, 300),
 vodtst(stops)
 # with Woolf's interval and test
 vodtst(stops, level = 0.95)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Grogger, J. and Ridgeway, G. (2006). Testing for racial

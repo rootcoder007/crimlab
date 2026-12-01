@@ -84,7 +84,7 @@
 #'   Vigna, S. (2016). An experimental exploration of Marsaglia's xorshift
 #'   generators, scrambled. *ACM Transactions on Mathematical Software*,
 #'   42(4), 30. \doi{10.1145/2845077}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' a <- rndalc(40, seed = 12)
 #' a
 #' head(a$alloc)

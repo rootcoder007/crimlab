@@ -140,6 +140,7 @@ not exactly.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = runif(300), b = runif(300))
 y <- factor(cut(x[, 1] + 0.3 * rnorm(300), c(-Inf, 0.3, 0.7, Inf),
@@ -147,6 +148,7 @@ y <- factor(cut(x[, 1] + 0.3 * rnorm(300), c(-Inf, 0.3, 0.7, Inf),
 f <- xgbst(x, y, "multinom", ntree = 30, depth = 3)
 f
 predict(f, cbind(a = c(0.1, 0.9), b = 0.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chen, T. and Guestrin, C. (2016). XGBoost: a scalable tree boosting

@@ -38,10 +38,12 @@ Errors: \code{x} not a vector; a \code{labels} attribute without names; neither 
 code with no label.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- structure(c(2, 1, 3, 2), labels = c(Female = 1, Male = 2, Other = 3))
 declbld(x)
 declbld(c(10, 20, 10), c("20" = "Remand", "10" = "Sentenced"))
 try(declbld(c(1, 2)))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=deccodes]{deccodes()}}, \code{\link[=xfrvrf]{xfrvrf()}}.

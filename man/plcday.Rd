@@ -125,6 +125,7 @@ are not tests of equal coefficients.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated: crime responds to same-day pollution only
 set.seed(4)
 d <- expand.grid(day = 1:80, area = 1:12)
@@ -134,6 +135,7 @@ p <- plcday(d, "pm", "area", "day", shifts = c(-7, 7), y = "crimes",
             x = "pm", fe = c("area", "day"))
 p
 plot(p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

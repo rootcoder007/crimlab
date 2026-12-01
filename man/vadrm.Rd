@@ -72,11 +72,13 @@ speakers (diarization) is not done.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 t <- (0:15999) / 8000
 x <- sin(2 * pi * 200 * t) * (t > 0.5 & t < 1.5) + 0.001 * sin(t)
 v <- vadrm(x, 8000)
 v
 plot(v)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

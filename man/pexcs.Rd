@@ -103,9 +103,11 @@ rounded to two decimals (0.61 - 0.34 = 0.27 for 0.262).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(21, 2, 5, 2, 1, 2, 0, 12, 3, 9)
 n <- c(35, 23, 34, 17, 17, 13, 11, 30, 20, 25)
 pexcs(x, n, lim = 0.6)
+\dontshow{\}) # examplesIf}
 }
 \references{
 American Association of State Highway and Transportation Officials

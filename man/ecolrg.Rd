@@ -64,12 +64,14 @@ the structures that model it), the expected counts known, the log
 link correct.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated counts and expected counts
 set.seed(1)
 x <- rnorm(30)
 e <- runif(30, 3, 8)
 y <- rpois(30, e * exp(0.2 + 0.4 * x))
 ecolrg(y, e, x)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lambert, D. (1992). Zero-inflated Poisson regression, with an

@@ -289,7 +289,7 @@
 #' @seealso [svymx()] for strata and first-stage units by linearisation,
 #'   [svyglr()] and [svystd()], which take the same replicate weights,
 #'   [svypci()] and [svyqual()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 200
 #' d <- data.frame(id = 1:n, use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),

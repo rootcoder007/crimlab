@@ -91,6 +91,7 @@ carry less weight. A high index is a lead, not an identification.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 freq <- data.frame(locus = rep(c("L", "M"), each = 3),
                    allele = c("a", "b", "c", "x", "y", "z"),
                    freq = c(0.1, 0.3, 0.6, 0.2, 0.3, 0.5))
@@ -99,6 +100,7 @@ rem <- data.frame(id = rep(c("R1", "R2"), each = 2), locus = c("L", "M"),
 refs <- data.frame(id = rep(c("F1", "F2"), each = 2), locus = c("L", "M"),
                    a1 = c("a", "x", "c", "y"), a2 = c("c", "x", "c", "z"))
 dviscr(rem, refs, freq, rel = c(F1 = "parent", F2 = "sibling"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and

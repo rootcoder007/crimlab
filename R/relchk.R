@@ -104,7 +104,7 @@
 #'   \doi{10.1136/bmj.317.7168.1318}
 #' @seealso [catchk()] for a reported category table; [proof()] for the
 #'   theorems.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' tab <- matrix(c(20, 10, 80, 90), 2,
 #'               dimnames = list(c("A", "B"), c("yes", "no")))
 #' # 2.25 is the odds ratio of A against B for "yes"

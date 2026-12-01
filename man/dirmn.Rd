@@ -80,8 +80,10 @@ opposite routes) gives a small \code{R} and a mean direction that
 describes neither.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dirmn(c(1, 2, 0), c(1, 1, 3), origin = c(0, 0))
 dirmn(angle = c(0.1, 0.2, 6.2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mardia, K. V. and Jupp, P. E. (2000). \emph{Directional

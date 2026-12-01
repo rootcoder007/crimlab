@@ -107,11 +107,13 @@ neither way above; neither or both of \code{events} and \code{q}; \code{events} 
 an unknown \code{ci}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
       cens = c(2, 2, 3, 3, 4))
 # from published conditional probabilities
 lftab(c("0 to 3", "3 to 6", "6 to 12", "Over 12"),
       q = c(0.4, 0.3, 0.25, 1))$median
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cutler, S. J. and Ederer, F. (1958). Maximum utilization of the life

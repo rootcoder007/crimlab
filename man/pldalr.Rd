@@ -93,6 +93,7 @@ validation (\code{\link[=scrlr]{scrlr()}}, \code{\link[=cllr]{cllr()}}, \code{\l
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the chapter's univariate example: likelihood ratio 2.4
 pldalr(-1, -1.5, par = list(mu = 0, sw = 0.25, sb = 1))$lr
 set.seed(1)
@@ -102,6 +103,7 @@ p <- pldalr(cbind(c(0.2, 2)), cbind(c(0.3, -1)), x = cbind(x),
             spk = spk)
 p
 plot(p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

@@ -56,6 +56,7 @@ the majorization says \eqn{eF(q, X) \le Q(X) - Q(Y)}{e F(q, X) <= Q(X)
 \eqn{Q}{Q} (eq. 27), so \code{taun} is at most \code{tauy}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- as.matrix(dist(matrix(runif(12), 6)))
 Xs <- smxtnl(D, ntun = 0)$X
@@ -63,6 +64,7 @@ Y <- Xs + matrix(rnorm(12, sd = 0.1), 6)
 X <- Xs + matrix(rnorm(12, sd = 0.1), 6)
 r <- smxtau(D, X, Xs, Y)
 c(r$ef, r$dq)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for

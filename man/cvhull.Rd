@@ -59,7 +59,9 @@ right to 3.1e-5 within 100 km of the centre). Notation as above.
 Assumption: planar coordinates or the projection; no estimation.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cvhull(c(0, 1, 1, 0, 0.5), c(0, 0, 1, 1, 0.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Andrew, A. M. (1979). Another efficient algorithm for convex

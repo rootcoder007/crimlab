@@ -148,12 +148,14 @@ At least \eqn{k + 2} rows are needed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 500
 x <- matrix(rnorm(n * 2), n, dimnames = list(NULL, c("age", "prior")))
 d <- rbinom(n, 1, 0.5)
 y <- x[, 2] + d * (1 + 0.5 * x[, 1]) + rnorm(n)
 blproj(x, y, d, m1 = x[, 2] + 1 + 0.5 * x[, 1], m0 = x[, 2], ps = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Semenova, V. and Chernozhukov, V. (2021). Debiased machine learning

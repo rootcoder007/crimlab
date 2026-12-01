@@ -75,11 +75,13 @@ poor for local statistics (skewed, few neighbours), so \code{pperm} is
 preferred; the tests of neighbouring units are dependent.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))
 v <- ifelse(p[, 1] > 0.7 & p[, 2] > 0.7, 5, 1) + rnorm(60, sd = 0.3)
 l <- lmorn(v, spwt(p, k = 5), nsim = 199, seed = 1)
 head(l)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Anselin, L. (1995). Local indicators of spatial association:

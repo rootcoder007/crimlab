@@ -381,6 +381,7 @@ endogenous variables and weaken the Hansen test (Roodman 2009):
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 60 provinces over 8 years: a logged rate with persistence 0.5 and one
 # endogenous driver, simulated
 set.seed(7)
@@ -424,6 +425,7 @@ a$fit$inst < a$fit$groups
 wsctst(d$wcrim, d[c(en, "gdp", "recyc")], d$prov, d$year)
 k <- !is.na(a$resid)
 pcdtst(a$resid[k], d$prov[k], d$year[k])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Arellano, M. and Bond, S. (1991). Some tests of specification for

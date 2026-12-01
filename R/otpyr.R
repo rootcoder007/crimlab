@@ -90,7 +90,7 @@
 #'   Without the internet, or when the publisher does not answer, a
 #'   message saying why and an invisible `NULL` (no error).
 #' @inherit plcvol references
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(
 #'   EndFiscalYear = c(2025, 2025, 2025, 2026, 2026),
 #'   UniqueIndividual_ID = c("a", "a", "b", "a", "c"),

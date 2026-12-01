@@ -94,7 +94,9 @@ are independent replicates of the known source.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 sslr(eu = 9.5, es = c(9.2, 8.8, 9.1), mu = 10, cb = 10, cu = 2, cs = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical

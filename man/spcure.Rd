@@ -125,6 +125,7 @@ positive, \code{event} must contain both failures and censored times, and
 the model is refused when the likelihood is not finite at the start.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(10)
 n <- 600
 prior <- rbinom(n, 1, 0.4)
@@ -133,6 +134,7 @@ tt <- ifelse(fail == 1, rweibull(n, 1.3, 300), Inf)
 cens <- runif(n, 365, 1500)
 r <- spcure(pmin(tt, cens), as.numeric(tt <= cens), data.frame(prior))
 r
+\dontshow{\}) # examplesIf}
 }
 \references{
 Schmidt, P. and Witte, A. D. (1989). Predicting criminal recidivism

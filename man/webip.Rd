@@ -91,12 +91,14 @@ components; for chi-square distances it is correspondence analysis.
 Calibrated biplot axes are not drawn.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 P <- prop.table(matrix(rpois(60, 20), 12), 1)
 D <- acos(pmin(sqrt(P) \%*\% t(sqrt(P)), 1))  # Bhattacharyya distance
 b <- webip(P, D)
 b$w
 plot(b)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Greenacre, M. J. and Groenen, P. J. F. (2016). Weighted

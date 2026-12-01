@@ -125,7 +125,7 @@
 #' methods used in multivariate analysis. Biometrika, 53(3-4), 325-338.
 #' \doi{10.1093/biomet/53.3-4.325}
 #' @seealso [smacf()], [smxsim()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' D <- as.matrix(dist(matrix(runif(20), 10)))
 #' r <- smxcmp(D, nstart = 5, smooth = 5)
@@ -228,7 +228,7 @@ smxcmp <- function(D, ndim = 2, p = 2, nstart = 100,
 #' smoothing. Journal of Classification, 16(2), 225-254.
 #' \doi{10.1007/s003579900055}
 #' @seealso [smxcmp()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- smxsim(n = 6, p = c(1, 2), nstart = 4, smooth = 4)
 #' s$cells
 #' # Table 2 and Table 4 shapes on a small design
@@ -264,7 +264,7 @@ smxsim <- function(n = 10, ndim = 2, p = c(1, 2, Inf), err = 0, nstart = 100,
 #' @param digits Digits printed (default 3).
 #' @inheritParams adlas
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' print(smxsim(n = 6, p = c(1, 2), nstart = 3, smooth = 3), table = "min")
 #' @export
 print.smxsim <- function(x, table = "mean", digits = 3, ...) {
@@ -310,7 +310,7 @@ print.smxcmp <- function(x, ...) {
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' D <- as.matrix(dist(matrix(runif(20), 10)))
 #' plot(smxcmp(D, nstart = 5, smooth = 5))

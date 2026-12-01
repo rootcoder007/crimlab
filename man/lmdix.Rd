@@ -183,6 +183,7 @@ gives other contributions for the same change.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # six provinces over four years: cases, population (millions), area
 # (1000 km2), emissions (1000 t), GDP (billions) and the unemployed
 # (millions), simulated
@@ -202,6 +203,7 @@ r <- lmdix(d$cases, q, d$prov, d$year, at = c(2016, 2018, 2020, 2023),
 r
 # the gap of each province to the average province, by year
 lmdix(d$cases, q, d$prov, d$year, type = "space", fnm = f)$dec
+\dontshow{\}) # examplesIf}
 }
 \references{
 Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and

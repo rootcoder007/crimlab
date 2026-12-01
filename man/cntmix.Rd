@@ -200,6 +200,7 @@ has: \code{"wald-log"} or \code{"profile"}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 g <- rep(1:12, each = 40)
 d <- rbinom(480, 1, 0.3)
@@ -210,6 +211,7 @@ pop <- rep(c(800, 1500, 2600), 160)
 yr <- rpois(480, pop / 1000 * exp(0.3 * d + rnorm(12, 0, 0.4)[g]))
 cntmix(yr, data.frame(d = d), g, fam = "poisson", expo = pop)
 try(cntmix(yr, data.frame(d = d), g, expo = rep(0, 480)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breslow, N. E. and Clayton, D. G. (1993). Approximate

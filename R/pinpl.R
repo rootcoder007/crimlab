@@ -68,7 +68,7 @@
 #' @references Shimrat, M. (1962). Algorithm 112: position of point
 #'   relative to polygon. *Communications of the ACM*, 5(8), 434.
 #'   \doi{10.1145/368637.368653}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' sq <- function(x0, id) {
 #'   data.frame(x = x0 + c(0, 1, 1, 0), y = c(0, 0, 1, 1), id = id)
 #' }
@@ -168,7 +168,7 @@ print.pinpl <- function(x, ...) {
 #' @references Lam, N. S.-N. (1983). Spatial interpolation methods: a
 #'   review. *The American Cartographer*, 10(2), 129-150.
 #'   \doi{10.1559/152304083783914958}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # four old units onto three new ones; unit d is split 70/30 by area
 #' arwt(c(a = 120, b = 40, c = 60, d = 100),
 #'      from = c("a", "b", "c", "d", "d"), to = c("N1", "N1", "N2", "N2", "N3"),

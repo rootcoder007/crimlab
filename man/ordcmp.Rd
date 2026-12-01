@@ -122,6 +122,7 @@ is ordinal and runs from least to most favourable.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: a made-up four-level rating for two groups, with limits
 own <- data.frame(
   group = rep(c("Nation A", "Everyone else"), each = 4),
@@ -132,6 +133,7 @@ own <- data.frame(
 )
 ordcmp(own, "group", "rating", "pct", "lo", "hi",
        lvls = c("Poor", "Fair", "Good", "Excellent"), ref = "Everyone else")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Agresti A (1980). Generalized odds ratios for ordinal data.

@@ -108,6 +108,7 @@ design.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- round(exp(runif(3000, log(100), log(50000))), 2)
 # deposits held under 10,000
@@ -116,6 +117,7 @@ r <- rndnum(x, lim = 10000)
 r$round
 r$lim
 try(rndnum(x, dp = 1.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nigrini, M. J. (2011). \emph{Forensic Analytics: Methods and Techniques

@@ -93,11 +93,13 @@ permutation p-value exact for that null.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(150, 0, 2000), y = runif(150, 0, 2000))
 k <- knxnr(p, t = runif(150, 0, 365), ds = c(200, 400), dt = c(14, 28),
            nsim = 99, seed = 2)
 k
+\dontshow{\}) # examplesIf}
 }
 \references{
 Knox, E. G. (1964). The detection of space-time

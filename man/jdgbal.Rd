@@ -139,6 +139,7 @@ no part. Missing \code{idx}, \code{strata}, \code{dm} or \code{rel} is refused u
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 600
 cell <- sample(paste0("c", 1:12), n, TRUE)
@@ -146,6 +147,7 @@ len <- sample(1:3, n, TRUE)
 r <- jdgbal(rnorm(n), len, cell, nperm = 199, seed = 3)
 r$hist
 r$ks
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and

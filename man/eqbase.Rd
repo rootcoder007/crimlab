@@ -150,12 +150,14 @@ measure disparities; \code{eqbase()} is a remedy and shows its price.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 g <- rep(c("a", "b"), each = 200)
 y <- rbinom(400, 1, ifelse(g == "a", 0.4, 0.2))
 r <- eqbase(y, g, ref = "b")
 r$fac
 tapply(r$w * y, g, sum) / tapply(r$w, g, sum)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in

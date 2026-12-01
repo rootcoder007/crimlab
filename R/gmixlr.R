@@ -177,7 +177,7 @@
 #'
 #'   Weir, B. S. (2020). DNA frequencies and probabilities. In the same
 #'   handbook, chapter 11. \doi{10.1201/9780367527709-11}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a two-person mixture at two markers: is S a contributor, with the
 #' # victim V, or are V and an unknown person?
 #' peaks <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),

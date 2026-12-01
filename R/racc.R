@@ -70,7 +70,7 @@
 #'   and the columns `lower` and `upper`, with the level as the
 #'   attribute `"level"`. `vcov()`: a square matrix named by the terms.
 #'   `nobs()`: one whole number.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- data.frame(u = rep(1:20, each = 6), x = rnorm(120))
 #' d$y <- 1 + 0.5 * d$x + rnorm(120)

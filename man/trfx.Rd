@@ -107,9 +107,11 @@ not positive; \code{year} not whole numbers.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 trfx(aadt = c(19800, 5200), len = c(0.23, 4.1), year = c(1988, 2024),
      dhv = c(10, 12), dsplit = c(70, 55), trk = c(21.8, 8), n = c(3, 4))
 trfx(tev = 22000, n = 34, yrs = 3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ontario Ministry of Transportation (2022). \emph{Average Annual Daily

@@ -100,6 +100,7 @@ object space, with no ideal point at which it peaks (for that, see the
 ideal-point models of unfolding).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 P <- matrix(rnorm(40), 8)
 v <- vecunf(P, ctr = TRUE)
@@ -107,6 +108,7 @@ v$fit
 plot(v)
 u <- vecunf(P, ctr = TRUE, unit = TRUE)
 c(u$rss0, u$rss)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern

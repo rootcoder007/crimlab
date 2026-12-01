@@ -129,10 +129,12 @@ positive definite.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 x <- rexp(500, 0.5)
 gpdmle(x, u = 3, rp = c(100, 1000))
 gpdmle(apply(matrix(rnorm(3000), 100), 1, max), type = "gev", rp = 100)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Coles, S. (2001). \emph{An Introduction to Statistical Modeling of Extreme

@@ -105,6 +105,7 @@ the shared trajectory); the number of groups fixed by the caller.
 Standard errors are not computed.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(1, (1:6 - 3.5) / 2.5)
 b <- cbind(c(0.5, -1), c(1.5, 0.5))
@@ -112,6 +113,7 @@ y <- t(vapply(rep(1:2, each = 50),
               function(k) rpois(6, exp(x \%*\% b[, k])), integer(6)))
 f <- zgem(y, x, par = b + 0.2, prob = c(0.5, 0.5))
 f$par
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977).

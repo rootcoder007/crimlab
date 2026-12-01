@@ -70,7 +70,7 @@
 #'   Hubert, L. J. and Arabie, P. (1986). Unidimensional scaling and
 #'   combinatorial optimization. In J. de Leeuw et al. (eds.),
 #'   *Multidimensional Data Analysis*, 181-196. DSWO Press.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(0, 1, 3, 6, 10)
 #' D <- abs(outer(x, x, "-")) + 0.1 * (1 - diag(5))
 #' udscl(D)$coords
@@ -148,7 +148,7 @@ udscl <- function(D, w = NULL, nstart = 10, seed = 42, exact = FALSE) {
 #'   Zielman, B. and Heiser, W. J. (1993). Analysis of asymmetry by a
 #'   slide-vector. *Psychometrika*, 58(1), 101-114.
 #'   \doi{10.1007/BF02294474}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Borg and Groenen (2005), eq. 23.4: four Morse codes
 #' P <- matrix(c(92, 5, 4, 8, 4, 84, 38, 62, 6, 37, 87, 17, 13, 31, 17, 88),
 #'             4)
@@ -270,7 +270,7 @@ asymds <- function(P, model = "gower", ndim = 2, maxit = 300, tol = 1e-6) {
 #'   Messick, S. J. and Abelson, R. P. (1956). The additive constant
 #'   problem in multidimensional scaling. *Psychometrika*, 21(1), 1-15.
 #'   \doi{10.1007/bf02289083}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Borg and Groenen (2005), Table 19.1: arcs on a unit circle
 #' D <- matrix(c(0, pi, pi / 4, pi / 2, pi, 0, 3 * pi / 4, pi / 2,
 #'               pi / 4, 3 * pi / 4, 0, 3 * pi / 4,

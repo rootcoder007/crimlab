@@ -77,6 +77,7 @@ which may carry information when tables are compared (see above).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 df <- data.frame(
   keep = c(1, 2, NA),
   allna = c(NA, NA, NA),
@@ -100,6 +101,7 @@ ncol(drpconst(x, naasval = TRUE))
 
 # only data frames
 try(drpempty(c(1, NA)))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{profcols}}, which reports \code{n_distinct} without

@@ -69,7 +69,7 @@
 #'   Klecka, W. R. (1980). *Discriminant Analysis*. Sage, Beverly Hills.
 #'   \doi{10.4135/9781412983938}
 #' @seealso [ivtrn()], [pldalr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' spk <- rep(1:6, each = 5)
 #' x <- matrix(rnorm(90), 30) + rnorm(6 * 3, sd = 3)[(spk - 1) * 3 + 1]

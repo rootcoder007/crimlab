@@ -168,12 +168,14 @@ positive definite at the fit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 300
 x <- runif(n)
 y <- ifelse(runif(n) < 0.3, 0, rpois(n, exp(0.5 + x)))
 zicnt(y, x)
 zicnt(y, x, dist = "negbin", type = "hurdle")$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

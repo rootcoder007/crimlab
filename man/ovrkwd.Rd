@@ -41,6 +41,7 @@ delusions, crisis intervention, "EDP", "emotionally disturbed",
 Inuit, racialized, racial, racism, anti-Black, ethnic, South Asian).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c("The man had a history of schizophrenia; a crisis team came.",
        "An Indigenous woman was arrested.",
        "Nothing of either kind.")
@@ -48,4 +49,5 @@ k <- ovrkwd(x)
 k
 colSums(k[c("mental_health", "race")])
 ovrkwd(x, list(force = c("taser", "conducted energy weapon", "baton")))
+\dontshow{\}) # examplesIf}
 }

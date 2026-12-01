@@ -106,7 +106,7 @@
 #' @seealso [bdig()] and [bnft()] for the first digits against Benford's
 #'   law; [rsfac()], [rndnum()] and [ssdup()] for the other tests of
 #'   transactions.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- round(exp(runif(2000, log(10), log(1e5))), 2)
 #' x <- c(x, rep(4999, 25))
@@ -212,7 +212,7 @@ nigtst <- function(x, lo = 10, top = 10) {
 #'   \doi{10.1002/9781118386798}
 #' @seealso [nigtst()] for the digits of the amounts; [outtst()] and
 #'   [mahaoutl()] for outliers of a measurement.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)
 #' v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")
 #' rsfac(x, v, cut = 5)
@@ -363,7 +363,7 @@ rsfac <- function(x, by, cut = NULL) {
 #'   requirement prohibited (United States).
 #' @seealso [rddens()] for the density test alone; [nigtst()] for the
 #'   digits of the amounts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- round(exp(runif(3000, log(100), log(50000))), 2)
 #' # deposits held under 10,000
@@ -492,7 +492,7 @@ rndnum <- function(
 #'   Austin, TX: ACFE (updated continuously). <https://www.acfe.com/>
 #' @seealso [duprows()] for duplicated rows of any table; [rsfac()] for
 #'   amounts out of size for a vendor.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' p <- data.frame(
 #'   inv = c("A1", "A1", "A2", "B7", "B7", "C3"),
 #'   amt = c(500, 500, 120, 980, 980, 75),

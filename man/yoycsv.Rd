@@ -73,6 +73,7 @@ given; it rounds the percentage columns (\code{pctchg}, \code{ppchg}, \code{pctl
 \code{pctup}) and nothing else.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated police-reported counts by offence and year, any agency
 d <- data.frame(year = rep(2021:2023, 2),
                 offence = rep(c("Assault", "Robbery"), each = 3),
@@ -84,6 +85,7 @@ cat(yoymd(y))
 a <- data.frame(code = c("046", "112"), n = c(1 / 3, 2))
 cat(yoytsv(a))
 cat(yoyjs(y, pretty = FALSE))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=yoywr]{yoywr()}}, \code{\link[=yoyhtml]{yoyhtml()}}.

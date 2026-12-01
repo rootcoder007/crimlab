@@ -96,10 +96,12 @@ balance for the positive (negative) class, a relaxation of separation
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 g <- rep(c("x", "y", "z"), c(40, 40, 20))
 s <- rnorm(100, c(x = 0, y = 0.5, z = 1)[g])
 scrdsp(s, g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Welch, B. L. (1951). On the comparison of several mean

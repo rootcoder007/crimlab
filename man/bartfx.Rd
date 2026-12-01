@@ -237,6 +237,7 @@ linear regression; the results have not been compared with those packages.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = runif(200), b = runif(200))
 y <- 2 * (x[, 1] > 0.5) + rnorm(200, sd = 0.3)
@@ -244,6 +245,7 @@ f <- bartfx(x, y, ntree = 50, ndpost = 200, nskip = 100,
             newx = cbind(a = c(0.2, 0.8), b = 0.5))
 f
 f$pred
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chipman, H. A., George, E. I. and McCulloch, R. E. (1998). Bayesian

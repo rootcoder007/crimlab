@@ -39,7 +39,7 @@
 #'   Becker, G. S. (1968). Crime and punishment: an economic approach.
 #'   *Journal of Political Economy*, 76(2), 169-217.
 #'   \doi{10.1086/259394}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- 0:10
 #' detrsp(x, ben = 3 * sqrt(x) - (x %% 3 == 0), sanc = x^1.5,
 #'        p = c(0.1, 0.3, 0.5, 1))
@@ -102,7 +102,7 @@ detrsp <- function(x, ben, sanc, p) {
 #'   Nagin, D. S. (2013). Deterrence in the twenty-first century. *Crime
 #'   and Justice*, 42(1), 199-263.
 #'   \doi{10.1086/670398}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # certainty varied at fixed severity and celerity
 #' dtrid(p = c(0.1, 0.3, 0.5), s = c(2, 2, 2), c = c(30, 30, 30))
 #' set.seed(2)
@@ -169,7 +169,7 @@ dtrid <- function(p, s, c, y = NULL, log = FALSE, rho = NULL) {
 #'   Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent
 #'   crime as system-immanent collective behavior. *PLoS ONE*, 8(10),
 #'   e76063. \doi{10.1371/journal.pone.0076063}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- inspg(1, c(0.5, 0.3, 0.2), steps = 200)
 #' g$drift
 #' @export
@@ -306,7 +306,7 @@ inspg <- function(a, x, steps = 1000, dt = 0.01) {
 #'   Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent
 #'   crime as system-immanent collective behavior. *PLoS ONE*, 8(10),
 #'   e76063. \doi{10.1371/journal.pone.0076063}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
 #'              steps = 200)
 #' round(ph$crime, 2)
@@ -375,7 +375,7 @@ insphs <- function(temp = seq(0.05, 1.8, length.out = 20),
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 #' @export
 colarr <- function(a, e, bg) {

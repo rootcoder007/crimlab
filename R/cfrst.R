@@ -246,7 +246,7 @@
 #'   Analysis*, 53(3), 801-811. \doi{10.1016/j.csda.2008.08.007}
 #' @seealso [ulcate()] for other learners, [cateq()], [catcal()],
 #'   [ratetc()], [blproj()] and [poltr()] on its scores, [rfor()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 400
 #' x <- matrix(rnorm(n * 3), n)

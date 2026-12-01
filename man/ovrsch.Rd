@@ -76,6 +76,7 @@ fields: \code{case_number}, \code{police_service}, \code{date_of_incident_iso},
 with the package; the schema holds only the cue phrases.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- ovrsch()
 s[, c("name", "rule")]
 # a field of one's own: the date a complaint came in
@@ -84,4 +85,5 @@ s2 <- rbind(s, data.frame(name = "date_received", rule = "date",
                           sect = "",
                           desc = "the date the complaint came in"))
 tail(s2[, c("name", "rule", "cue")], 2)
+\dontshow{\}) # examplesIf}
 }

@@ -162,6 +162,7 @@ of interaction on the additive scale.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(10)
 d <- expand.grid(day = 1:150, city = 1:10)
 d$temp <- rnorm(nrow(d), 25, 4)
@@ -173,6 +174,7 @@ d$crimes <- rpois(
 j <- jntx(d, "crimes", "temp", "o3", fe = "city")
 j
 plot(j)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Heo, S., Berman, J. D. and Bell, M. L. (2026). Multi-city study of the

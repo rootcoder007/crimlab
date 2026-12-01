@@ -74,9 +74,11 @@ rectangle.
 Euclidean distance only; \code{\link[=ripk]{ripk()}} takes \code{metric}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 ripenv(runif(100), runif(100), win = c(0, 1, 0, 1),
        r = seq(0.01, 0.25, 0.02), nsim = 39)$test
+\dontshow{\}) # examplesIf}
 }
 \references{
 Diggle, P. J. (2013). \emph{Statistical Analysis of Spatial and

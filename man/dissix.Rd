@@ -84,10 +84,12 @@ modifiable areal unit problem).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- cbind(a = c(90, 80, 10, 5, 50), b = c(10, 20, 85, 95, 50))
 dissix(x)
 dissix(x, w = spwt(nb = list(2, c(1, 3), c(2, 4), c(3, 5), 4),
                    type = "contig"))$dm
+\dontshow{\}) # examplesIf}
 }
 \references{
 Duncan, O. D. and Duncan, B. (1955). A methodological

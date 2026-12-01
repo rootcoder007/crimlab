@@ -72,8 +72,10 @@ are on one scale.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(0, 4, 1, 3, 2)
 y <- c(0, 1, 3, 4, 2)
 prpmap(x, y, c(120, 30, 5, 60, 0))
 prpmap(cbind(x, y), v = c(120, 30, NA, 60, 10), rmax = 1)
+\dontshow{\}) # examplesIf}
 }

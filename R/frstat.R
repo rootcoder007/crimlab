@@ -70,7 +70,7 @@
 #'   validation. *Forensic Science International*, 287, 113-126.
 #'   \doi{10.1016/j.forsciint.2018.03.043}
 #' @seealso [scrlr()] (score-based likelihood ratios), [detcrv()], [bbxerr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' s <- rnorm(200, 2)
 #' d <- rnorm(500, -1)

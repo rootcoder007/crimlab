@@ -101,9 +101,11 @@ replaced by the normalisation, solved by Gaussian elimination
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pref <- rbind(c(1, 2, 3), c(2, 1, 3), c(3, 2, 1), c(3, 1, 2))
 tt <- matrix(c(2, 5, 8, 6, 3, 7, 9, 6, 2, 7, 8, 3), 3)
 hypq(c(0.4, 0.7, 0.3, 0.6), pref, mu = 1.5, tt = tt)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Larson, R. C. (1974). A hypercube queuing model for facility location

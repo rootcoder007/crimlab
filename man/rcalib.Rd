@@ -167,6 +167,7 @@ is not done by group: fit one map per group to calibrate within groups.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 s <- runif(500)
 # a score that is too extreme: the true probability is milder
@@ -175,6 +176,7 @@ r <- rcalib(s[1:300], y[1:300], s[301:500], ynew = y[301:500])
 r
 predict(r, c(0.05, 0.5, 0.95))
 rcalib(s, y, method = "isotonic")$knots[1:3, ]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Platt, J. C. (2000). Probabilistic outputs for support vector

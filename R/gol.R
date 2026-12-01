@@ -140,7 +140,7 @@
 #'   Agresti, A. (2010). *Analysis of Ordinal Categorical Data*, 2nd ed.
 #'   Wiley. \doi{10.1002/9780470594001}
 #' @seealso [gocoef()] for the slopes by threshold.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' n <- 400
 #' d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
@@ -254,7 +254,7 @@ print.gologt <- function(x, ...) {
 #'   (named as `"low|med"`) and one column per term of `v`; `wald`, the rows
 #'   of the fit's Wald tests for the covariates of `v`.
 #' @seealso [gologt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' n <- 300
 #' d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))

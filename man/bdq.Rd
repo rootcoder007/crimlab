@@ -104,6 +104,7 @@ Shortle et al. (2018) Examples 3.6, 3.9 and 3.10.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Example 3.6: three stalls, room for seven cars, one car a minute,
 # six-minute inspections
 bdq(lam = 1, mu = 1 / 6, c = 3, k = 7)
@@ -111,6 +112,7 @@ bdq(lam = 1, mu = 1 / 6, c = 3, k = 7)
 bdq(lam = 1 / 30, mu = 1 / 3, c = 2, src = 5)
 # Example 3.10: high speed from two cars present
 bdq(lam = 1 / 30, mu = 1 / 20, mu0 = 1 / 40, ks = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

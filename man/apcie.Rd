@@ -126,6 +126,7 @@ can mislead when the true trends are not of that kind.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # arrests by five-year age group (rows) and five-year period (columns)
 set.seed(11)
 ag <- c(-1, 0.5, 0.2, -0.3, -0.6)
@@ -138,6 +139,7 @@ y <- matrix(rpois(20, pop * exp(-6 + eta)), 5,
             dimnames = list(c("15-19", "20-24", "25-29", "30-34", "35-39"),
                             c(2000, 2005, 2010, 2015)))
 apcie(y, pop)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Yang, Y., Fu, W. J. and Land, K. C. (2004). A methodological

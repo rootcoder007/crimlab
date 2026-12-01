@@ -86,12 +86,14 @@ relative risk at each level and sum.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 attrfrac(1.5, 0.4)
 attrfrac(2, 1) # everyone exposed: 1 - 1/RR
 paf <- attrfrac(1.08, 1, rrlo = 1.06, rrup = 1.09)
 attr(paf, "ci")
 attrfrac(0.8, 0.5) # protective
 try(attrfrac(1.5, 40))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levin, M. L. (1953). The occurrence of lung cancer in man. \emph{Acta

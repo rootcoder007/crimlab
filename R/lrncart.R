@@ -283,7 +283,7 @@
 #' @seealso [rfcls()] for forests of such trees and [sgbst()] for boosted
 #'   trees; [xpimp()] and [xppdp()], which take `function(z) predict(fit,
 #'   z, "prob")[, 2]` as their prediction function.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = round(runif(300, 18, 60)), prior = rpois(300, 2))
 #' y <- factor(ifelse(runif(300) < plogis(1 - 0.06 * x[, 1] + 0.5 * x[, 2]),

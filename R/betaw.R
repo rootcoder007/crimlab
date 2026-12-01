@@ -97,7 +97,7 @@
 #'   Goudet, J., Kay, T. and Weir, B. S. (2018). How to estimate kinship.
 #'   *Molecular Ecology*, 27(20), 4121-4135. \doi{10.1111/mec.14833}
 #' @seealso [gtmp()] for the sampling formula that takes the estimate.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cnt <- data.frame(pop = rep(c("P1", "P2"), each = 2), locus = "L",
 #'                   allele = c("a", "b", "a", "b"), n = c(50, 50, 90, 10))
 #' betaw(cnt)

@@ -87,11 +87,13 @@ rate when group is set to g, if the strata are the parents of the group in
 the causal graph.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(age = rep(c("18-29", "30-49", "50+"), 2),
                 grp = rep(c("A", "B"), each = 3),
                 x = c(30, 22, 5, 41, 30, 12),
                 n = c(5000, 9000, 6000, 3000, 8000, 7000))
 dastd(d$x, d$n, d$age, d$grp, std = c(30, 45, 25), per = 1e4)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Fay, M. P. and Feuer, E. J. (1997). Confidence intervals for directly

@@ -77,7 +77,7 @@
 #' many servers. *Transactions of the American Mathematical Society* 78(1),
 #' 1-18. \doi{10.1090/s0002-9947-1955-0066587-3}
 #' @seealso [bdq()], [mgq()] for the models a log can be compared with.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Table 1.4 of Shortle et al. (2018)
 #' q <- qsamp(at = c(0, 2, 3, 6, 7, 8, 12, 14, 19, 20, 24, 26),
 #'            st = c(1, 3, 6, 2, 1, 1, 1, 2, 5, 1, 1, 3))

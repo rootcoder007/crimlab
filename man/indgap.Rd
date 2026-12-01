@@ -113,6 +113,7 @@ scale of each interval; see above for why both are approximations.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up percentages for three groups and their pooled total, with
 # published limits and one estimate flagged E
 d <- data.frame(
@@ -149,6 +150,7 @@ indgap(
   qual = "q",
   pooled = "Aboriginal and Torres Strait Islander"
 )
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada (2025). Health indicators for First Nations

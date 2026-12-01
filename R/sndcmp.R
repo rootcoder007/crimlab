@@ -131,7 +131,7 @@
 #'   Discovery*, 13(3), 335-364. \doi{10.1007/s10618-005-0039-x}
 #' @seealso [trndrr()] for a test of seasonality and trend, [sarfc()] for
 #'   a seasonal forecast, [kalfl()] to fill gaps before STL.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(10, 14, 8, 12, 11, 15, 9, 13, 13, 17, 10, 15, 14, 19, 12, 16)
 #' d <- sndcmp(x, per = 4)
 #' d$figure

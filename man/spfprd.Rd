@@ -101,9 +101,11 @@ SP6A, pp. 10-63 to 10-65: \eqn{N_p} 9.466, 15 observed, \eqn{w_0}
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 n0 <- 10000 * 1.5 * 365 * 1e-6 * exp(-0.312)
 spfprd(n0, cmf = c(1.17, 1.09, 1.01, 1.07), cal = 1.10)
 spfprd(c(2.1, 3.4, 0.8), cmf = c(1, 1.2, 0.9), obs = c(4, 2, 1), k = 0.24)
+\dontshow{\}) # examplesIf}
 }
 \references{
 American Association of State Highway and Transportation Officials

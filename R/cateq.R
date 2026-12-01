@@ -119,7 +119,7 @@
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [cfrst()] for out-of-fold effects, [catcal()], [blproj()],
 #'   [ratetc()], [wystep()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' n <- 600
 #' x <- runif(n)

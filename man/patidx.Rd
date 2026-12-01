@@ -151,6 +151,7 @@ loci and frequencies known without error.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
        mother = c(12, 12))
 patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
@@ -158,6 +159,7 @@ patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
 # an apparent one-step paternal mutation, rate 0.002
 patidx(child = c(12, 14), father = c(15, 16), freq = c(0.1, 0.2),
        mother = c(12, 12), mu = 0.002)$locus
+\dontshow{\}) # examplesIf}
 }
 \references{
 Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:

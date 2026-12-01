@@ -113,6 +113,7 @@ registration is a step before a comparison, not evidence of a common source.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 f <- function(x, y) {
   sin(x / 2.3) * cos(y / 3.1) + ((x \%/\% 6 + y \%/\% 9) \%\% 2)
 }
@@ -127,6 +128,7 @@ b <- outer(0:63, 0:63, function(r, c) {
 g <- fmreg(a, b)
 g
 plot(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Reddy, B. S. and Chatterji, B. N. (1996). An FFT-based technique for

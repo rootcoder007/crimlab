@@ -96,6 +96,7 @@ values, no weights; knot choice is not automatic beyond quantiles.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 age <- runif(200, 15, 60)
 prior <- rpois(200, 3)
@@ -104,6 +105,7 @@ f <- rspfit(cbind(age, prior), y, deg = 1, knots = list(c(25, 35), 3))
 f
 g <- rspfit(age, y, deg = 3, k = 3)
 plot(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

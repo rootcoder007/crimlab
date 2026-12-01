@@ -104,7 +104,7 @@
 #'   characteristic curves: a nonparametric approach. *Biometrics*, 44(3),
 #'   837-845. \doi{10.2307/2531595}
 #' @seealso [cllr()], [cllrmin()], [lrcal()], [tipplt()], [eceplt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' r <- lrperf(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 #' r$stat
 #' r$rme

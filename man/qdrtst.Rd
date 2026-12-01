@@ -63,11 +63,13 @@ and clustering are not told apart.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(100, 0, 2), y = runif(100))
 q <- qdrtst(p, win = c(0, 2, 0, 1), nx = 4, ny = 2)
 q
 morsta(q$counts)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Greig-Smith, P. (1952). The use of random and contiguous

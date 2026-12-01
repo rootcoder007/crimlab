@@ -104,9 +104,11 @@ as known in the standard errors.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(40), y = runif(40))
 smixm(1 + 2 * p[, 1] + rnorm(40, sd = 0.3), cbind(1, p[, 1]), p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Patterson, H. D. and Thompson, R. (1971). Recovery of

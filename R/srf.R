@@ -91,7 +91,7 @@
 #' inspecting circles, ellipses, squares, rectangles, and rhombi. Operations
 #' Research, 53(6), 957-967. \doi{10.1287/opre.1050.0253}
 #' @seealso [smxsrf()], [shpsrf()], [plot.srf3d()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- seq(-2, 2, length.out = 21)
 #' s <- srf3d(g, g, outer(g, g, function(a, b) a^2 + b^2))
 #' length(s$fs)
@@ -166,7 +166,7 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' smoothing. Journal of Classification, 16(2), 225-254.
 #' \doi{10.1007/s003579900055}
 #' @seealso [smacf()], [smxcrv()], [srf3d()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' X <- rbind(c(0, 0), c(5, 0), c(2, -1), c(3, 1))
 #' D <- matrix(0, 4, 4)
 #' D[4, 1:3] <- D[1:3, 4] <- c(5, 3, 2)
@@ -215,7 +215,7 @@ smxsrf <- function(X, D, k = 1, j = NULL, eps = 0, p = 2, xlim = NULL,
 #' smoothing. Journal of Classification, 16(2), 225-254.
 #' \doi{10.1007/s003579900055}
 #' @seealso [smxsrf()], [smacf()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' plot(smxcrv())
 #' @export
 smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
@@ -263,7 +263,7 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #' inspecting circles, ellipses, squares, rectangles, and rhombi. Operations
 #' Research, 53(6), 957-967. \doi{10.1287/opre.1050.0253}
 #' @seealso [shpfit()], [srf3d()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' plot(shpsrf(z, xlim = c(-20, 20), ylim = c(-20, 20), ngrid = 31))
@@ -295,7 +295,7 @@ shpsrf <- function(z, p = 2, rot = NULL, w = NULL, xlim = NULL, ylim = NULL,
 #' @inheritParams adlas
 #' @return Invisibly, the geometry drawn (a list of [srf3d()] results for
 #'   `smxsrf` with several smoothing values).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- seq(-2, 2, length.out = 21)
 #' plot(srf3d(g, g, outer(g, g, function(a, b) a^2 + b^2)))
 #' @export

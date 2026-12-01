@@ -89,7 +89,7 @@
 #' H34-278/1-2014E-PDF, ISBN 978-1-100-25328-2. Summary report:\cr
 #' sac-isc.gc.ca/eng/1576093687903/1576093725971
 #' @seealso \code{\link{welprof}}, \code{\link{holbal}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up percentages for two communities, with limits;
 #' # one item stands for both meaning and purpose, and none for belonging
 #' own <- data.frame(
@@ -241,7 +241,7 @@ format.mhcont <- function(x, ...) {
 #' Indigenous Services Canada (2019). Report on trends in First Nations
 #' communities, 1981 to 2016 (Community Well-Being index). Catalogue no.
 #' R122-2/2019E-PDF.\cr sac-isc.gc.ca/eng/1345816651029/1557323327644
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up profile figures for two communities, to show the computation
 #' cwbscr(incpercap = c(18000, 31000), highsch20p = c(58, 81),
 #'           uni25p = c(6, 19), notcro = c(71, 95),
@@ -375,7 +375,7 @@ format.cwbscr <- function(x, digits = 4L, ...) {
 #' interconnected. Research in the Sociology of Health Care 34:85-96.
 #' \doi{10.1108/s0275-495920160000034005}
 #' @seealso \code{\link{dualcont}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own places: made-up shares in six regions, without limits
 #' own <- data.frame(
 #'   region = c("North", "South", "East", "West", "Coast", "Interior"),
@@ -515,7 +515,7 @@ format.connassoc <- function(x, ...) {
 #' package's vignette (\code{vignette("crimlab")}).
 #' @references Stewart SL (2008), see \code{\link{holbal}}.
 #' @seealso \code{\link{welprof}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up percentages for one community in two surveys
 #' own <- data.frame(
 #'   community = "Lakeside",
@@ -663,7 +663,7 @@ format.healchg <- function(x, ...) {
 #' Strategy. Ottawa. itk.ca/national-inuit-suicide-prevention-strategy
 #'
 #' Carroll SR, et al. (2020), see \code{\link{holbal}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table and the weights a community chose: made-up percentages
 #' own <- data.frame(
 #'   community = rep(c("Lakeside", "Riverbend"), each = 3),
@@ -784,7 +784,7 @@ format.commidx <- function(x, ...) {
 #' Walter M, Andersen C (2013). Indigenous Statistics: A Quantitative Research
 #' Methodology. Left Coast Press, Walnut Creek, CA. Reissued by Routledge,
 #' New York, 2016. \doi{10.4324/9781315426570}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up percentages for two communities, with limits
 #' own <- data.frame(
 #'   community = rep(c("Lakeside", "Riverbend"), each = 4),

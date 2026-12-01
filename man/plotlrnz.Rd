@@ -94,9 +94,11 @@ with the expected counts known; with overdispersion more areas fall
 outside than the levels say, and no adjustment for it is made.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 plotlrnz(c(0, 0, 1, 1, 2, 3, 8, 25))
 plotfnl(obs = c(4, 20, 50, 2), expd = c(5, 22, 40, 20),
         area = c("a", "b", "c", "d"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lorenz, M. O. (1905). Methods of measuring the concentration of

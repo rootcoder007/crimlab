@@ -168,6 +168,7 @@ known.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # arrests by age: the age-crime curve
 set.seed(4)
 age <- runif(300, 12, 60)
@@ -179,6 +180,7 @@ c(edf = p$edf, lambda = p$lambda)
 try(splfit(y, age, "ps", newx = 70))
 q <- splfit(y, age, "ss", newx = c(15, 70))
 c(edf = q$edf, lambda = q$lambda)
+\dontshow{\}) # examplesIf}
 }
 \references{
 de Boor, C. (2001). \emph{A Practical Guide to Splines}, revised ed.

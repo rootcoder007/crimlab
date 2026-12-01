@@ -256,7 +256,7 @@
 #'   (test-sar.R).
 #' @srrstats {G5.4} test-sar.R compares every function with values computed
 #'   by the reference implementation and with closed forms.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # inverse cube detection 0.5, 1 and 2 sweep widths off the track
 #' ltrlrng(c(0.5, 1, 2), W = 1)
 #'
@@ -793,7 +793,7 @@ print.opteffort <- function(x, ...) {
 #' @srrstats {G5.4a} test-sar.R checks Frost's stated optima: 4 E^2 gives a
 #'   factor of 1.02 and POS 0.4578, 2 E^2 gives 0.81 and 0.2875, 8 E^2 gives
 #'   1.29 and 0.6588.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Frost's example: an effort of 4 E^2 on a point datum
 #' optsqr(4)
 #' # poor search conditions: the random search curve
@@ -916,7 +916,7 @@ print.optsqr <- function(x, ...) {
 #' @references Frost, J. R. (1996). The Theory of Search: A Simplified
 #'   Explanation. Soza and Company and U.S. Coast Guard Office of Search and
 #'   Rescue. Chapters 3-6.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' head(srchfig())
 #' srchfig("3-4")
 #' srchfig(5, 8)

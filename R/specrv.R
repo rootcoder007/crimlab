@@ -117,7 +117,7 @@
 #'   Increasing transparency through a multiverse analysis. *Perspectives
 #'   on Psychological Science*, 11(5), 702-712.
 #'   \doi{10.1177/1745691616658637}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' n <- 200
 #' d <- data.frame(t = rbinom(n, 1, 0.5), age = runif(n, 18, 60),

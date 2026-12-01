@@ -94,7 +94,7 @@
 #'   and Rosenbaum, P. R. (eds), *Handbook of Matching and Weighting
 #'   Adjustments for Causal Inference*, ch. 3. Chapman and Hall/CRC.
 #'   \doi{10.1201/9781003102670}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(9)
 #' n <- 600
 #' d <- data.frame(age = rnorm(n, 35, 10))

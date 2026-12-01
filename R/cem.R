@@ -110,7 +110,7 @@
 #'   (2023). The association between lead exposure and crime: a systematic
 #'   review. *PLOS Global Public Health*, 3(8), e0002177.
 #'   \doi{10.1371/journal.pgph.0002177}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 300
 #' d <- data.frame(pov = rbinom(n, 1, 0.4), age = runif(n, 14, 18))

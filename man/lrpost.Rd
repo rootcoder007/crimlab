@@ -57,7 +57,9 @@ ratio are about the same two; the result is only as good as the prior.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lrpost(lr = 1e6, prior = 1 / 5e6)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Thompson, W. C. and Schumann, E. L. (1987). Interpretation of

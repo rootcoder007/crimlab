@@ -109,9 +109,11 @@ it changes with the reference set.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cnt <- data.frame(pop = rep(c("P1", "P2"), each = 2), locus = "L",
                   allele = c("a", "b", "a", "b"), n = c(50, 50, 90, 10))
 betaw(cnt)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and

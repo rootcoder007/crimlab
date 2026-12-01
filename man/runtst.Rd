@@ -148,6 +148,7 @@ non-zero differences for \code{"ud"}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # above (A) or below (B) the usual high, ten days in a row
 runtst(c("A", "A", "B", "A", "B", "B", "A", "A", "A", "B"),
        alt = "greater")
@@ -158,6 +159,7 @@ runtst(c(12362, 12739, 13057, 13955, 14123, 15698, 17523, 18610,
 set.seed(2)
 runtst(rpois(60, 20))$p
 try(runtst(c("a", "b", "c")))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gibbons, J. D. and Chakraborti, S. (2011). \emph{Nonparametric Statistical

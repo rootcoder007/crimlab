@@ -49,6 +49,7 @@ Canada suppresses an area whose long-form rate is 50\% or more, and a high
 rate means a larger error than the sample alone.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up numbers in the layout of a population profile table, for one
 # place and two groups (the published tables hold many more rows)
 nm <- c(
@@ -77,6 +78,7 @@ x <- data.frame(
 )
 p <- cnsprof(x)
 p[p$chaid == 5, c("group", "characteristic", "level", "parid", "value")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada (2023). Indigenous Population Profile, 2021

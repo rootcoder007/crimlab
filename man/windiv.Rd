@@ -168,6 +168,7 @@ instrument, which \code{eff} in \code{\link[=ivfe]{ivfe()}} measures.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 windiv(c(10, 100, 200, 300))
 # the paper's whole-degree quadrants: 90 is in the first
 windiv(c(90, 91), edges = "paper")
@@ -178,6 +179,7 @@ windiv(c(230, 300), sect = c(225, 285))
 # hours to days: 350 and 10 degrees average to north
 windiv(c(350, 10, 100, 120), by = c(1, 1, 2, 2))
 windiv(c(350, 10, 100, 120), by = c(1, 1, 2, 2), share = TRUE)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

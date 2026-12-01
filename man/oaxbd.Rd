@@ -132,6 +132,7 @@ in Barocas, Hardt and Narayanan (2023, Table 7.1, row 6); the table notes its
 weak moral justification.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 g <- rep(c("a", "b"), each = 200)
 sev <- rnorm(400, ifelse(g == "a", 5, 4))
@@ -139,6 +140,7 @@ pri <- rpois(400, ifelse(g == "a", 2, 1))
 len <- 2 + 0.8 * sev + 0.5 * pri + (g == "a") + rnorm(400)
 r <- oaxbd(len, data.frame(sev, pri), g, ref = "b")
 r$dec
+\dontshow{\}) # examplesIf}
 }
 \references{
 Oaxaca, R. (1973). Male-female wage differentials in urban

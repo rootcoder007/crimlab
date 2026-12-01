@@ -144,6 +144,7 @@ No convergence check: \code{maxit} is fixed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(11)
 n <- 200
 d <- data.frame(age = round(runif(n, 18, 60)), male = rbinom(n, 1, 0.5))
@@ -155,6 +156,7 @@ r <- mipmm(d, c("priors", "days"), c("age", "male"), fy = "days",
            fx = c("priors", "male"), seed = 1)
 r
 head(r$imp$priors)
+\dontshow{\}) # examplesIf}
 }
 \references{
 van Buuren, S. (2018). \emph{Flexible Imputation of Missing Data}, 2nd ed.

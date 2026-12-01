@@ -44,7 +44,7 @@
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Section
 #'   17.7.1. \doi{10.1201/9780367527709-17}
 #' @seealso [pngrd()], [shprep()], [thrbin()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' f <- tempfile(fileext = ".pgm")
 #' m <- outer(1:20, 1:30, function(i, j) 255 * ((i + j) %% 7 < 3))
 #' writeBin(c(charToRaw("P5\n30 20\n255\n"), as.raw(t(m))), f)

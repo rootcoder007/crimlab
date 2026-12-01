@@ -60,7 +60,9 @@ replaced.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 incapr(lam = c(12, 10, 8, 6, 5, 4, 3, 2, 2, 1), t0 = 2, s = 3, r = 0.25)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shinnar, S. and Shinnar, R. (1975). The effects of the

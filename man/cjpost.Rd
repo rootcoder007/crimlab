@@ -118,6 +118,7 @@ highest-density interval is given.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 3 fraudulent claims in 50 audited, flat prior: P(rate > 3\%)?
 cjpost(3, 50, thr = 0.03)$thr
 # 9 deaths in a year; prior rate 4 per year, 95\% range 2 to 6 (eq. 3.4)
@@ -125,6 +126,7 @@ cjpost(9, 1, "pois", a = 16, b = 4)$tab
 op <- par(no.readonly = TRUE)
 plot(cjpost(3, 50, a = 0.5, b = 0.5))
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Banks, D. and Tackett, M. (2020). Bayesian methods and forensic

@@ -168,7 +168,7 @@
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [rddens()], [ivfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' d <- data.frame(r = runif(2000, -1, 1))
 #' d$y <- 1 + 0.8 * d$r + 0.5 * (d$r >= 0) + rnorm(2000, 0, 0.3)
@@ -325,7 +325,7 @@ summary.rdloc <- function(object, ...) object[["coef"]]
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [rdloc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' rddens(runif(3000, -1, 1))
 #' # bunching just above the cutoff

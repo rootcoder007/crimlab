@@ -59,8 +59,10 @@ lattice's neighbour count on both diffusion terms, as \code{\link[=sdbsim]{sdbsi
 does: the default 4 is its four-neighbour grid, \code{z = 1} the continuum form.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 sdbthr(a0 = 1, omega = 1, eps = 2, dif = 1, gam = 1, eta = 0.01)
 sdbthr(a0 = 1, omega = 1, eps = 0, dif = 1, gam = 1, eta = 0.01)$unstable
+\dontshow{\}) # examplesIf}
 }
 \references{
 Short, M. B., Bertozzi, A. L. and Brantingham, P. J. (2010). Nonlinear

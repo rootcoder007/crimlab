@@ -106,12 +106,14 @@ trend in the rate for the rate ratio; the quasi-Poisson switch at
 \eqn{\hat\phi > 1.5}{phi > 1.5} is a rule of thumb, not a test.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(402, 377, 390, 368, 331, 310, 305)
 trndrr(y, 2017:2023)
 # a rate: counts over a growing population
 trndrr(c(20, 25, 30, 33), expo = c(1000, 1500, 2500, 2600))$rr
 # equal totals by quarter?
 trndrr(c(5, 9, 7, 4, 6, 10, 8, 5), seas = rep(1:4, 2))$seas
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sen, P. K. (1968). Estimates of the regression coefficient based on

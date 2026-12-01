@@ -70,7 +70,7 @@
 #'   projects, equations 8-1 to 8-3, sample problem tables 8-8 to 8-11).
 #'   AASHTO, Washington, DC. ISBN 978-1-56051-477-0.
 #' @seealso [ebsafe()], [cgba()], [enfal()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' safbc(ben = c(1.8e6, 1.2e6, 2.9e6), cost = c(1e5, 2e5, 2.25e5),
 #'       proj = c("a", "b", "c"))
 #' safbc(ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20)

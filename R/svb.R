@@ -56,7 +56,7 @@
 #'
 #'   Neal, R. M. (2003). Slice sampling. *Annals of Statistics*, 31(3),
 #'   705-767. \doi{10.1214/aos/1056562461}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 40 simulated respondents place four stimuli
 #' set.seed(1)
 #' zt <- c(-1, -0.3, 0.4, 1.2)
@@ -120,7 +120,7 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #' @references Bakker, R. and Poole, K. T. (2013). Bayesian metric
 #'   multidimensional scaling. *Political Analysis*, 21(1), 125-140.
 #'   \doi{10.1093/pan/mps039}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(16), 8)))
 #' f <- bmdsf(D, nsamp = 50, burn = 50)
@@ -177,7 +177,7 @@ bmdsf <- function(D, ndim = 2, nsamp = 1000, burn = 200, sigma = 1,
 #' @references Bakker, R. and Poole, K. T. (2013). Bayesian metric
 #'   multidimensional scaling. *Political Analysis*, 21(1), 125-140.
 #'   \doi{10.1093/pan/mps039}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' S <- matrix(runif(8, -0.5, 0.5), 4)
 #' R <- matrix(runif(60, -0.5, 0.5), 30)
@@ -253,7 +253,7 @@ bunfld <- function(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42) {
 #'   Parallel random numbers: as easy as 1, 2, 3. *Proceedings of the
 #'   International Conference for High Performance Computing, Networking,
 #'   Storage and Analysis* (SC11). \doi{10.1145/2063384.2063405}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' votes <- rbind(c(1, 1, 0, 0), c(1, 1, 1, 0), c(0, 1, 1, 1),
 #'                c(0, 0, 1, 1), c(1, 0, 0, 0))
 #' round(cjrirt(votes, nsamp = 50, burn = 10)$ideal, 3)
@@ -336,7 +336,7 @@ cjrirt <- function(votes, ndim = 1, nsamp = 1000, burn = 200, bvar = 25,
 #'
 #'   Neal, R. M. (2003). Slice sampling. *Annals of Statistics*, 31(3),
 #'   705-767. \doi{10.1214/aos/1056562461}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 20 simulated legislators on a line, 30 roll calls, some votes flipped
 #' set.seed(1)
 #' x <- seq(-1, 1, length.out = 20)
@@ -421,7 +421,7 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #'   Cowles, M. K. (1996). Accelerating Monte Carlo Markov chain
 #'   convergence for cumulative-link generalized linear models.
 #'   *Statistics and Computing*, 6(2), 101-111. \doi{10.1007/BF00162520}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' th <- rnorm(60)
 #' Y <- matrix(cut(outer(th, runif(6, 0.8, 1.5)) + rnorm(360),
@@ -507,7 +507,7 @@ ordirt <- function(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #'   estimation via Markov chain Monte Carlo for the U.S. Supreme Court,
 #'   1953-1999. *Political Analysis*, 10(2), 134-153.
 #'   \doi{10.1093/pan/10.2.134}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 12 simulated justices over three terms of 15 cases
 #' set.seed(7)
 #' period <- rep(1:3, each = 15)

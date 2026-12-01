@@ -105,6 +105,7 @@ causal or risk ratio.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up life expectancies with their limits; the tables
 # you do not have are NULL
 le <- data.frame(
@@ -116,6 +117,7 @@ le <- data.frame(
   quality = "ok"
 )
 trchlthgap(health = NULL, lifeexp = le, infmort = NULL, suiide = NULL)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Truth and Reconciliation Commission of Canada (2015), see

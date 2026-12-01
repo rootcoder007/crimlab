@@ -80,7 +80,7 @@
 #' @references Breiman, L. (2001). Random forests. *Machine Learning*,
 #'   45(1), 5-32. \doi{10.1023/A:1010933404324}
 #' @seealso [rfor()], [rfcls()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(200), 100)
 #' y <- x[, 1] + rnorm(100, sd = 0.3)

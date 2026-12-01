@@ -135,7 +135,7 @@
 #'   Aitken, C. G. G. (1999). Sampling: how big a sample? *Journal of
 #'   Forensic Sciences*, 44(4), 750-760. \doi{10.1520/jfs14549j}
 #' @seealso [lrpost()], [smlci()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cnsamp(0, 0, loss = c(1e5, 1e5))
 #' cnsamp(0, 0, a = 3, b = 0.3, loss = c(1e5, 1e5))
 #' cnsamp(z = 20, n = 20, nc = 200)

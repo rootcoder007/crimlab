@@ -167,6 +167,7 @@ first-stage units less strata degrees of freedom is a convention, poor
 with few first-stage units.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- data.frame(region = rep(c("north", "south"), each = 60),
                 block = rep(1:12, each = 10),
@@ -174,6 +175,7 @@ d <- data.frame(region = rep(c("north", "south"), each = 60),
                 w = runif(120, 50, 150))
 svymx(d$victim, d$w, d$region, d$block, stat = "prop")
 svymx(d$victim, d$w, d$region, d$block, stat = "prop", by = d$region)$cmp
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lumley, T. (2004). Analysis of complex survey samples. \emph{Journal of

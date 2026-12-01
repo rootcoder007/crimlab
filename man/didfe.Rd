@@ -228,6 +228,7 @@ allows for.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # twelve towns over ten years; four adopt a by-law in 2019, four in 2021
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
@@ -241,6 +242,7 @@ didfe(d$rate, d$town, d$year, d$bylaw, bacon = TRUE, loo = TRUE)$bacon
 # the simulated panel of polex(): a reform with a known effect of -3
 p <- polex()
 didfe(p$crmrate, p$district, p$month, p$reformed)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bertrand, M., Duflo, E. and Mullainathan, S. (2004). How much should

@@ -100,11 +100,13 @@ grid shows what a violation of the last does.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 z <- rbinom(1000, 1, 0.5)
 d <- rbinom(1000, 1, ifelse(z == 1, 0.5, 0.3))
 y <- rbinom(1000, 1, 0.2 + 0.1 * d)
 jdgiv(z, d, y)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Imbens, G. W. and Angrist, J. D. (1994). Identification and

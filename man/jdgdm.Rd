@@ -155,6 +155,7 @@ Ties in a score are released as a block, in equal proportion. With
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 n <- 2000
 x <- runif(n)
@@ -163,6 +164,7 @@ jhat <- plogis(2 - 3 * x)
 rel <- runif(n) < plogis(2 - 3 * x + noise)
 y <- ifelse(rel, rbinom(n, 1, x / 2), NA)
 jdgdm(y, rel, x / 2, jhat)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and

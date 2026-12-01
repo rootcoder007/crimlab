@@ -79,12 +79,14 @@ inflated by over-policing, one source of such recording error, and treats
 better data as the first remedy (sec. 6.5).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # rearrest rates of two groups; up to 10\% false positives, 20\% missed
 nsbnd(c(a = 0.35, b = 0.55), a = 0.10, b = 0.20)
 # with up to 40\% missed, the order is no longer identified
 nsbnd(c(a = 0.35, b = 0.55), a = 0.05, b = 0.40)$pairs
 # known noise rates give the true rate itself
 nsbnd(0.4 * 0.8 + 0.6 * 0.1, a = c(0.1, 0.1), b = c(0.2, 0.2))$bnd
+\dontshow{\}) # examplesIf}
 }
 \references{
 Fogliato, R., Chouldechova, A. and G'Sell, M. (2020).

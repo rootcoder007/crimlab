@@ -301,7 +301,7 @@
 #' @seealso [cartr()] for one tree, [rfcls()] for forests; [xpimp()] and
 #'   [xppdp()], which take `function(z) predict(fit, z)` as their
 #'   prediction function.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = round(runif(400, 18, 60)), prior = rpois(400, 2))
 #' y <- factor(ifelse(runif(400) < plogis(1 - 0.06 * x[, 1] + 0.5 * x[, 2]),

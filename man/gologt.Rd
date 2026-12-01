@@ -164,6 +164,7 @@ probabilities are positive, which is checked at the data and nowhere else.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 n <- 400
 d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
@@ -177,6 +178,7 @@ r
 # the adjacent-category logit
 gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
 try(gologt(d, "risk", "race", fam = "probit"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Peterson, B. and Harrell, F. E. (1990). Partial proportional odds

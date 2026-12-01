@@ -246,7 +246,7 @@
 #'   \doi{10.1093/biomet/73.1.13}
 #' @seealso [vodtst()] for the test on counts, [thrtst()] and
 #'   [outtst()] for tests on searches, [splfit()] for the spline.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # stops in Nashville over a year, between 4 and 10 pm
 #' set.seed(1)
 #' n <- 3000

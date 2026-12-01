@@ -76,6 +76,7 @@ result \code{NaN} (where \code{\link[stats:quantile]{stats::quantile()}} stops).
 \eqn{[0, 1]} or missing.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(2, 4, 4, 4, 5, 5, 7, 9)
 cqnt(x, c(0.25, 0.5, 0.75))
 cmed(x)
@@ -88,6 +89,7 @@ f <- ctkyfnc(wild)
 wild[wild < f[["lower"]] | wild > f[["upper"]]]
 cmed(c(1, NA, 3))
 try(cqnt(x, 1.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in

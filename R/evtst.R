@@ -129,7 +129,7 @@
 #'   parallel trends. *The Review of Economic Studies*, 90(5), 2555-2591.
 #'   \doi{10.1093/restud/rdad018}
 #' @seealso [didfe()] for the variance, [stgdid()] for staggered adoption.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)
 #' d$first <- c(2019, 2019, 2019, 2019, 2021, 2021, 2021, 2021,

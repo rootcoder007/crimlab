@@ -66,10 +66,12 @@ instrument), which are not made here.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 z <- sample(c("community", "custody"), 500, TRUE, c(0.6, 0.4))
 y <- rbinom(500, 1, ifelse(z == "custody", 0.55, 0.35))
 sntbnd(y, z, treat = "custody")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Manski, C. F. and Nagin, D. S. (1998). Bounding disagreements

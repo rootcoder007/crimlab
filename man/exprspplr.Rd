@@ -182,6 +182,7 @@ building block for other learners in \code{\link[=dmlx]{dmlx()}}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated areas: exposure driven by x1, the outcome by the exposure and
 # x2
 set.seed(1)
@@ -204,6 +205,7 @@ exprspplr(d, "asthma", "exposure", c("x1", "x2"), nboot = 20,
 
 # Fewer than 10 resamples cannot give an interval.
 try(exprspplr(d, "asthma", "exposure", c("x1", "x2"), nboot = 5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction

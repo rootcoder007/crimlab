@@ -148,12 +148,14 @@ number from 1; \code{alpha} not in (0, 1], \code{beta}, \code{gamma} not in [0, 
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 hr <- 1:(24 * 21)
 y <- 30 + 12 * sin(2 * pi * hr / 24) + rnorm(length(hr), 0, 3)
 f <- hwfc(y, per = 24, h = 24)
 f$par
 head(f$fc)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Winters, P. R. (1960). Forecasting sales by exponentially weighted

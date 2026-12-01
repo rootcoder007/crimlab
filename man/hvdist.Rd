@@ -50,10 +50,12 @@ Errors: points outside the ranges below, missing, or not paired; \code{r}
 not a positive number.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Toronto to Montreal, metres
 hvdist(c(-79.38, 43.65), c(-73.57, 45.50))
 pts <- data.frame(lon = c(0, 90, 180), lat = c(0, 0, 0))
 hvdist(pts, c(0, 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Vincenty, T. (1975). Direct and inverse solutions of

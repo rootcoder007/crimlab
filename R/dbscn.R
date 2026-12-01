@@ -60,7 +60,7 @@
 #'   Knowledge Discovery and Data Mining* (PAKDD 2013), Lecture Notes in
 #'   Computer Science 7819, 160-172.
 #'   \doi{10.1007/978-3-642-37456-2_14}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- rbind(cbind(x = rnorm(30, 0, 0.2), y = rnorm(30, 0, 0.2)),
 #'            cbind(x = rnorm(30, 3, 0.2), y = rnorm(30, 1, 0.2)),

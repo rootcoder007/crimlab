@@ -62,12 +62,14 @@ distortion per respondent, normal errors; the positions are
 identified only up to the standardisation and the \code{polarity} restriction.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 40 simulated respondents place four stimuli
 set.seed(1)
 zt <- c(-1, -0.3, 0.4, 1.2)
 Z <- rnorm(40, 0, 0.5) + outer(runif(40, 0.5, 1.5), zt) +
   matrix(rnorm(160, 0, 0.3), 40, 4)
 round(bamscl(Z, nsamp = 100, burn = 50)$zeta, 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hare, C., Armstrong, D. A., Bakker, R., Carroll, R. and

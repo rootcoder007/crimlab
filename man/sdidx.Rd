@@ -116,12 +116,14 @@ panel (placebo standard errors from 50 replicates, seed 1).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2010:2024, town = LETTERS[1:10])
 i <- match(d$town, LETTERS)
 d$first <- ifelse(i <= 3, 2019, NA)
 d$rate <- 20 + i + (d$year - 2010) * (0.2 + i / 20) +
   sin(seq_len(150)) - 3 * (i <= 3 & d$year >= 2019)
 sdidx(d$rate, d$town, d$year, d$first)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W. and

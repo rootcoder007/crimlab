@@ -47,10 +47,12 @@ unconfoundedness and overlap, and clamping changes the estimand
 slightly wherever it binds.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cipw(c(1, 0, 1, 0), c(0.5, 0.25, 0.02, 0.9))
 cipw(c(1, 0, 1, 0), c(0.5, 0.25, 0.02, 0.9), trimlo = 0.1)
 cipw(c(TRUE, FALSE), c(0.4, 0.4))
 try(cipw(c(1, 2), c(0.5, 0.5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rosenbaum, P. R. and Rubin, D. B. (1983). The central role

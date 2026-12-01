@@ -110,9 +110,11 @@ equal error rate; exact (Clopper-Pearson) intervals by the beta quantiles.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- lrperf(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 r$stat
 r$rme
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020).

@@ -84,6 +84,7 @@ tables of its files, and so in the units and columns here; the
 package writes offence elsewhere.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 tabs <- list(
   NIBRS_incident = data.frame(incident_id = c(1, 2), agency_id = 7,
                               incident_hour = c(12, 3)),
@@ -108,6 +109,7 @@ nibjn(tabs)
 nibjn(tabs, "victim")
 nibjn(tabs, "incident")
 try(nibjn(tabs[-1]))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Federal Bureau of Investigation (2025). \emph{2025.0 National

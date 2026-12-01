@@ -44,7 +44,7 @@
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton. Section
 #'   17.7.2. \doi{10.1201/9780367527709-17}
 #' @seealso [thrbin()], [rgsl()], [shacc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' b <- matrix(FALSE, 20, 30)
 #' b[3:8, 3:12] <- TRUE
 #' b[12:18, 15:25] <- TRUE

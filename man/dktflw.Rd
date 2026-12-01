@@ -140,11 +140,13 @@ or \code{prd} of the wrong length; \code{floors} not increasing; a row of
 with a period of no case.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dktflw(recv = c(120, 130, 125, 140), disp = c(110, 135, 120, 150),
        pend = c(400, 395, 400, 390), win = 2, span = 91)
 m <- matrix(c(50, 55, 60, 30, 28, 25, 20, 17, 15), 3,
             dimnames = list(2021:2023, c("guilty", "withdrawn", "other")))
 dktflw(mix = m)$mix$trend
+\dontshow{\}) # examplesIf}
 }
 \references{
 Goodman, L. A. (1965). On simultaneous confidence intervals

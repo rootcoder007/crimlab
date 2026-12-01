@@ -61,9 +61,11 @@ coupling as above; a deterministic model, with no chance extinction
 of a small outbreak.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))
 spsir(c(10, 0, 0), w, rep(1000, 3), beta = 0.6, gamma = 0.2,
       tmax = 60, dt = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Keeling, M. J. and Rohani, P. (2008). \emph{Modeling Infectious

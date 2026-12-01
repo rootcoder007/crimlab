@@ -154,6 +154,7 @@ a fitted \eqn{g} (\code{gx}) that is conservative in a trial. Intervals are
 asymptotic normal.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(10)
 n <- 300
 d <- data.frame(prior = rpois(n, 2), age = runif(n, 18, 50),
@@ -166,6 +167,7 @@ rcttml(d, "rearrest", "t", "prior", fam = "binomial")$tab
 rcttml(d, "days", "t", c("prior", "age"), inter = TRUE, se = "hc2")$tab
 rcttml(d, "rearrest", "t", "prior", fam = "binomial", se = "if")$tab
 try(rcttml(d, "rearrest", "t", "prior", fam = "binomial", se = "hc2"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Moore, K. L. and van der Laan, M. J. (2009). Covariate adjustment in

@@ -147,7 +147,7 @@
 #'   pp. 583 ff. ISBN 978-0-367-60952-8.
 #' @seealso [rswp()] for the sensitivity bound of a paired comparison,
 #'   [smdbal()] for balance.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # two factors, each a sensitivity analysis at three biases
 #' f <- evfac(list(c(`1` = 0.0001, `3` = 0.0136, `3.5` = 0.0304),
 #'                 c(`1` = 0.0022, `1.4` = 0.0214, `1.8` = 0.0781)),

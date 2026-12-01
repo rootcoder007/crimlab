@@ -103,6 +103,7 @@ and their features are not justified (Kaplan Damary et al. 2018).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a synthetic tread: two bars, one with a nick and a hole
 b <- matrix(FALSE, 30, 40)
 b[5:12, 5:35] <- TRUE
@@ -112,6 +113,7 @@ b[18:19, 28:30] <- FALSE
 a <- shacc(b)
 a
 plot(a)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).

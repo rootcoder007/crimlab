@@ -89,12 +89,14 @@ observables, or a bound on their failure rate), which are not made.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 risk <- runif(500)
 y <- rbinom(500, 1, risk)
 sellab(y, rel = risk < 0.7, rule = risk < 0.8)
 # per defendant heard
 sellab(y, rel = risk < 0.7, rule = risk < 0.8, per = "all")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and

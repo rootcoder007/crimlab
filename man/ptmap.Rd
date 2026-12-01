@@ -65,6 +65,7 @@ None: the map shows the points and the clusters given.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- rbind(cbind(rnorm(30, 0, 0.2), rnorm(30, 0, 0.2)),
            cbind(rnorm(30, 3, 0.2), rnorm(30, 1, 0.2)),
@@ -72,4 +73,5 @@ p <- rbind(cbind(rnorm(30, 0, 0.2), rnorm(30, 0, 0.2)),
 ptmap(p)
 d <- dbscn(p, eps = 0.3, minpts = 5)
 plot(d, p)
+\dontshow{\}) # examplesIf}
 }

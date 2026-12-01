@@ -117,6 +117,7 @@ their error is optimistic.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = rnorm(150), b = rnorm(150))
 y <- factor(ifelse(x[, 1] + x[, 2] + rnorm(150) > 0, "yes", "no"))
@@ -124,6 +125,7 @@ f <- ldafit(x, y)
 f
 predict(f, cbind(a = c(-1, 1), b = 0))$post
 ldafit(x, y, "qda")$conf
+\dontshow{\}) # examplesIf}
 }
 \references{
 James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). \emph{An

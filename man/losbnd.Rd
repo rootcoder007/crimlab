@@ -51,7 +51,9 @@ within it (left truncation) are not accounted for.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 losbnd(done = c(30, 45, 60, 90, 120), open = c(100, 150, 200))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Manski, C. F. (2003). \emph{Partial Identification of Probability

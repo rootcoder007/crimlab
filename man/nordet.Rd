@@ -71,10 +71,12 @@ this is checked: it is the model the result follows from.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 inc <- matrix(runif(20), ncol = 2)
 off <- matrix(runif(10), ncol = 2)
 nordet(inc, off, radius = 0.3, p = 0.7)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities in

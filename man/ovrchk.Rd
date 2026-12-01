@@ -39,9 +39,11 @@ character for itself, with alternatives separated by \code{"|"}
 are passed over. A missing value (\code{NA} or \code{""}) is not an error.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(case_number = c("23-OFD-001", "23-OFD-1", NA),
                 date_of_incident_iso = c("2023-01-05", "2023-02-30", ""),
                 number_of_subject_officials = c(1, 2.5, NA),
                 charges_recommended = c(FALSE, NA, TRUE))
 ovrchk(d, shape = c(case_number = "99-AAA-999|99-AA-999"))
+\dontshow{\}) # examplesIf}
 }

@@ -70,9 +70,11 @@ models, or the 2024 update), whose items differ.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- tripod(c("1" = "title", "10b" = "sec. 2.3", "16" = "Table 2"),
             type = "D")
 r$miss
+\dontshow{\}) # examplesIf}
 }
 \references{
 Collins, G. S., Reitsma, J. B., Altman, D. G. and Moons,

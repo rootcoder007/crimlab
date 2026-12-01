@@ -93,10 +93,12 @@ the observed and the predicted counts.}
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 op <- par(no.readonly = TRUE)
 plot(erlq(c(20, 40, 80), mu = 15, c = c(3, 5, 8)))
 plot(shmin(c(3, 2, 2, 4, 6, 8, 8, 7, 6, 5, 5, 4), len = 4))
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{plotsvg()} for the same plots as SVG in every language.

@@ -65,7 +65,7 @@
 #' Jackson, J. R. (195(4)7). Networks of waiting lines. *Operations
 #' Research* 5, 518-521. \doi{10.1287/opre.5.4.518}
 #' @seealso [bdq()], [mgq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Example 5.2: menu, claims and policy service of a call centre (per h)
 #' rt <- rbind(c(0, 0.55, 0.45), c(0, 0, 0.02), c(0, 0.01, 0))
 #' jacknw(gam = c(35, 0, 0), rt = rt, mu = c(120, 10, 3), c = c(1, 3, 7))

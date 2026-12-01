@@ -69,6 +69,7 @@ Reproduces Borg and Groenen (2005) Tables 24.6 and 24.7 (crime rates of
 10 U.S. states): singular values .195, .143, .123, .086, .014, .002.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Borg and Groenen (2005), Table 24.3: seats by country and faction
 tbl <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
               dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
@@ -76,6 +77,7 @@ tbl <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
 ca <- corran(tbl)
 ca$share
 plot(ca)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern

@@ -127,6 +127,7 @@ as far as the score distributions of known pairs show (Figure 16.7).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 a <- matrix(rnorm(40 * 40), 40)
 b <- a[c(3:40, 1:2), ] + matrix(rnorm(1600, 0, 0.3), 40)
@@ -136,6 +137,7 @@ r$reg
 op <- par(no.readonly = TRUE)
 plot(r)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.

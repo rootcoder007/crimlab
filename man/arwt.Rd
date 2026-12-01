@@ -83,10 +83,12 @@ Errors: a non-finite value, no pairs, a pair naming a source not in
 below 1.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # four old units onto three new ones; unit d is split 70/30 by area
 arwt(c(a = 120, b = 40, c = 60, d = 100),
      from = c("a", "b", "c", "d", "d"), to = c("N1", "N1", "N2", "N2", "N3"),
      area = c(1, 1, 1, 7, 3), top = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lam, N. S.-N. (1983). Spatial interpolation methods: a

@@ -65,6 +65,7 @@ on the examiner's machine.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 f <- tempfile(fileext = ".pgm")
 m <- outer(1:20, 1:30, function(i, j) 255 * ((i + j) \%\% 7 < 3))
 writeBin(c(charToRaw("P5\n30 20\n255\n"), as.raw(t(m))), f)
@@ -72,6 +73,7 @@ p <- pnmrd(f)
 p
 plot(p)
 unlink(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).

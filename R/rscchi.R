@@ -88,7 +88,7 @@
 #'
 #'   Lumley, T. (2004). Analysis of complex survey samples. *Journal of
 #'   Statistical Software*, 9(8), 1-19. \doi{10.18637/jss.v009.i08}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- data.frame(region = rep(c("north", "south"), each = 60),
 #'                 block = rep(1:12, each = 10),

@@ -74,6 +74,7 @@ None; a pattern describes these rows. Whether a pattern is ignorable
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Two columns missing in the same rows: one structural gap.
 structural <- data.frame(
   id = 1:10,
@@ -98,6 +99,7 @@ misspat(scattered, maxpat = 1)
 
 # a frame without columns has no patterns
 try(misspat(data.frame()))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{profcols}} for per-column rates.

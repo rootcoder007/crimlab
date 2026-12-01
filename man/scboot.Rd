@@ -104,9 +104,11 @@ above; the assumption is that respondents are independent and
 identically distributed.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 Z <- matrix(rnorm(100), 20, 5) + rep(1:5, each = 20)
 scboot(Z, nboot = 10)$se
+\dontshow{\}) # examplesIf}
 }
 \references{
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to

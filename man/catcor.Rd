@@ -48,12 +48,14 @@ counts do not vary).
 \strong{Assumptions.} Descriptive only (no test, as said above).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated events of three categories in 20 areas
 set.seed(1)
 a <- sprintf("\%02d", 1:20)
 u <- list(theft = sample(a, 200, TRUE), assault = sample(a, 80, TRUE),
           fraud = sample(a, 50, TRUE))
 catcor(u)$r
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pearson, K. (1896). Mathematical contributions to the

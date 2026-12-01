@@ -58,10 +58,12 @@ Assumption: a spherical Earth; the default centre is the circular mean
 of the longitudes and the plain mean of the latitudes.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 p <- eqproj(c(-79.40, -79.38, -79.35), c(43.64, 43.66, 43.65))
 p
 a <- attr(p, "centre")
 eqinv(p, lon0 = a[1], lat0 = a[2])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Snyder, J. P. (1987). \emph{Map Projections: A Working Manual}.

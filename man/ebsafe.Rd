@@ -127,6 +127,7 @@ before or after rows; no after collisions observed (\eqn{\pi = 0}{pi = 0});
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(site = rep(c("a", "b", "c"), each = 6),
                 year = rep(2018:2023, 3),
                 obs = c(9, 11, 10, 4, 3, 5, 2, 3, 1, 2, 2, 3,
@@ -134,6 +135,7 @@ d <- data.frame(site = rep(c("a", "b", "c"), each = 6),
                 pred = c(rep(5, 6), rep(2, 6), rep(5, 6)))
 ebsafe(d$obs, d$pred, k = 0.3, site = d$site, year = d$year,
        after = d$year >= 2021)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

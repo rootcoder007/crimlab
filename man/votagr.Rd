@@ -42,11 +42,13 @@ votes; pairs with few common votes have noisy agreements, and the
 agenda (which cases are decided) shapes every value.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # five judges on eight simulated cases
 set.seed(1)
 v <- matrix(rbinom(40, 1, 0.5), 5, 8)
 v[2, 3] <- NA
 votagr(v)$agree
+\dontshow{\}) # examplesIf}
 }
 \references{
 Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,

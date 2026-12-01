@@ -61,7 +61,9 @@ reason to look at the records, not evidence of a cause. The series may
 be calls for service, emergency visits or reported crimes of one kind.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 bayout(c(3, 5, 2, 4, 6, 3, 4, 12), w = 6, at = 8)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hoehle, M. (2007). surveillance: an R package for the

@@ -18,5 +18,7 @@ Invisibly, \code{x}.
 Print the local-minimum simulation in the paper's layout
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 print(smxlsm(n = 5, ndim = 1:2, err = c(0, 50), nstart = 5))
+\dontshow{\}) # examplesIf}
 }

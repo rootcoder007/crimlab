@@ -100,6 +100,7 @@ series as the solved ones.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(9)
 s <- rep(1:6, each = 5)
 cx <- runif(6, 0, 5000)[s] + rnorm(30, 0, 1500)
@@ -110,6 +111,7 @@ sr <- ifelse(runif(30) < 0.2, NA, s)
 r <- lnkpr(cbind(x = cx, y = cy), t = day, series = sr, mo = mo)
 r$coef
 r$auc
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bennell, C. and Canter, D. V. (2002). Linking commercial

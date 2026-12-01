@@ -97,8 +97,10 @@ quantile function (\code{qbeta}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 hapmp(x = 0, n = 2e5, theta = 1e-5, mthd = "cp")
 hapmp(x = c(0, 3), n = 2e5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,

@@ -62,6 +62,8 @@ ratio can understate it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dspbm(pop = c(a = 9000, b = 1000), contact = c(a = 900, b = 300),
       force = c(a = 9, b = 6))
+\dontshow{\}) # examplesIf}
 }

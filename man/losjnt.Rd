@@ -100,6 +100,7 @@ The 1968 election study the paper analyses is not printed in it; the
 example uses synthetic ratings.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 C <- cbind(cos(1:6), sin(1:6)) * 2
 V <- matrix(rnorm(200), 100)
@@ -109,6 +110,7 @@ vote <- apply(D[, 1:3], 1, which.min)
 j <- losjnt(R, vote = vote, grp = 1 + (V[, 1] > 0))
 j$pcor
 plot(j, which = "joint")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rabinowitz, G. (1976). A procedure for ordering object pairs

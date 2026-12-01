@@ -102,10 +102,12 @@ about real recording or real patrols.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- fairsim(2000, seed = 1)
 head(d)
 # the injected ratio is 1 - 0.5
 fairdf(d$det, d$group, base = "A")$tab[, c("group", "di", "dilo", "dihi")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities

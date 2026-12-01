@@ -88,10 +88,12 @@ and is not checked.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(1, 2, 2.5, 6)
 h <- c(0.10, 0.20, 0.60, 0.65)
 # scores on a scale of 0 to 1 against distances in years
 lipaud(h, dist(x), lip = 0.2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dwork, C., Hardt, M., Pitassi, T., Reingold, O. and Zemel,

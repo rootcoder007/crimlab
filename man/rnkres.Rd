@@ -41,7 +41,9 @@ Errors: fewer than two estimates, a non-finite estimate, a negative
 half-width, \code{hw} of another length.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 rnkres(c(a = 0.2, b = 0.35, c = 0.8), hw = c(0.1, 0.1, 0.05))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Goldstein, H. and Spiegelhalter, D. J. (1996). League tables

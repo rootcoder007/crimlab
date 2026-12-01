@@ -191,6 +191,7 @@ estimate, \code{set} missing or not one of its four names, \code{crime} not a
 row of the table, a year or a correlation not bundled.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # violent victimisations in 2012, the overall personal-crime parameters
 ncvgvf(6842593, a = -0.00025343, b = 6439, c = 3.704)
 # 2011 against 2012, two consecutive years: rho = 0.11
@@ -209,6 +210,7 @@ ncvgvf(c(5812523, 6842593), year = 2011:2012, set = "person",
 ncvgvf(10554559, year = list(2010:2012), set = "property",
        crime = "burglary")
 head(ncvgvf(table = TRUE)$par)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (2015).

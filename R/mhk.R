@@ -80,7 +80,7 @@
 #'   Statistical Association*, 83(401), 9-27.
 #'   \doi{10.1080/01621459.1988.10478560}
 #' @seealso [hwkfit()], [mvhwk()], [sthwk()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- hwksim(c(log(0.3), 0.5, 0.6, 1), 800, kernel = "lomax", seed = 5)
 #' etasf(x$t, 800)
 #' @export
@@ -172,7 +172,7 @@ print.etasf <- function(x, ...) {
 #'   structure in point process data. *Proceedings of the 31st
 #'   International Conference on Machine Learning*, 32(2), 1413-1421.
 #'   <https://proceedings.mlr.press/v32/linderman14.html>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' a <- hwksim(c(log(0.3), 0.3, 1), 400, seed = 1)
 #' b <- hwksim(c(log(0.2), 0.4, 1), 400, seed = 2)
 #' d <- rbind(data.frame(t = a$t, type = "a"), data.frame(t = b$t, type = "b"))
@@ -267,7 +267,7 @@ print.mvhwk <- function(x, ...) {
 #'   Reinhart, A. (2018). A review of self-exciting spatio-temporal point
 #'   processes and their applications. *Statistical Science*, 33(3),
 #'   299-318. \doi{10.1214/17-STS629}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- hwksim(c(log(0.02), 0.5, 1), 100, win = c(0, 10, 0, 10),
 #'             sigma = 0.3, seed = 3)
 #' f <- sthwk(s$t, s$x, s$y, 100, win = c(0, 10, 0, 10))

@@ -84,7 +84,7 @@
 #' system. *Production and Operations Management* 16(1), 13-39. Section 4.
 #' \doi{10.1111/j.1937-5956.2007.tb00164.x}
 #' @seealso [erlmap()], [erlstf()], [bdq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lam <- 10 * (1 + 0.5 * sin(2 * pi * (1:24 - 0.5) / 24))
 #' e <- erltr(lam, mu = 2, c = ceiling(lam / 2) + 2, tgt = 0.2)
 #' e

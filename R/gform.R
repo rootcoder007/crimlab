@@ -129,7 +129,7 @@
 #'   on confounders. *Biometrics*, 48(2), 479-495. \doi{10.2307/2532304}
 #' @seealso [cbatt()] (its `"gcomp"` is `gform(int = TRUE)` with a linear
 #'   model, and inverse probability weighting), [aipwx()], [ebwt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Hernan and Robins Table 2.2: L, A, Y of 20 individuals
 #' l <- rep(c(0, 1), c(8, 12))
 #' a <- c(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, rep(1, 9))

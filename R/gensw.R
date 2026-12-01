@@ -118,7 +118,7 @@
 #'   Adjustments for Causal Inference*, ch. 3. Chapman and Hall/CRC.
 #'   \doi{10.1201/9781003102670}
 #' @seealso [trnsp()] for the effect carried to the target with these weights.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' n <- 600
 #' d <- data.frame(age = rnorm(n, 35, 10), prior = rpois(n, 1.5))

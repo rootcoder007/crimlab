@@ -56,8 +56,10 @@ enumerated; assumption: groups are fixed attributes and an open
 two-path is brokerage, as Gould and Fernandez define it.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntbrk(c("a", "b", "b"), c("b", "c", "d"),
       grp = c(a = "x", b = "y", c = "y", d = "z"), dir = TRUE)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gould, R. V. and Fernandez, R. M. (1989). Structures of

@@ -103,12 +103,14 @@ Errors: an outcome outside \verb{[ylo, yhi]} or missing, \code{ylo} not below
 weight, an unknown \code{assume}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(13)
 z <- factor(sample(c("fine", "probation", "custody"), 800, TRUE),
             levels = c("fine", "probation", "custody"))
 y <- rbinom(800, 1, c(0.2, 0.35, 0.5)[as.integer(z)])
 mtrbnd(y, z, assume = "both")
 mtrbnd(y, z, assume = "none")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental

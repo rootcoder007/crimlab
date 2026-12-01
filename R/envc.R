@@ -144,7 +144,7 @@
 #'   Pitoulis, T. T. (2014). *Bloody Oil: A Critical Discourse Analysis of
 #'   Safety Crimes in the Alberta Oil and Gas Industry*. MA thesis in
 #'   criminology, University of Ottawa.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # six provinces over four years: cases, population (millions), area
 #' # (1000 km2), emissions (1000 t), GDP (billions) and the unemployed
 #' # (millions), simulated
@@ -322,7 +322,7 @@ plot.lmdix <- function(x, ..., main = NULL, col = NULL, pal = NULL,
 #'   *Economics Letters*, 6(3), 255-259.
 #'   \doi{10.1016/0165-1765(80)90024-5}
 #' @seealso [didfe()], [cntreg()], [pcdtst()], [gmmpnl()], [olsdx()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 30 provinces over 8 years: cases on the case rate, the unemployment
 #' # rate and their product, simulated
 #' set.seed(2)
@@ -439,7 +439,7 @@ plot.fepnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #'   dependence in panels. *Empirical Economics*, 60(1), 13-50.
 #'   \doi{10.1007/s00181-020-01875-7}
 #' @seealso [fepnl()], [gmoran()], [gmmpnl()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' d <- expand.grid(year = 2009:2017, prov = paste0("p", 1:20))
 #' common <- rnorm(9)
@@ -573,7 +573,7 @@ pcdtst <- function(x, unit, time) {
 #'   Cook, R. D. (1977). Detection of influential observation in linear
 #'   regression. *Technometrics*, 19(1), 15-18.
 #'   \doi{10.1080/00401706.1977.10489493}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 84 months of weather and assaults, simulated
 #' set.seed(4)
 #' w <- data.frame(temp = rnorm(84, 26, 8), hum = runif(84, 10, 60),

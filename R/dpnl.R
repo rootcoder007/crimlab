@@ -335,7 +335,7 @@
 #'   countries. *Management of Environmental Quality: An International
 #'   Journal*, 34(2), 351-367.
 #'   \doi{10.1108/MEQ-08-2022-0235}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 60 provinces over 8 years: a logged rate with persistence 0.5 and one
 #' # endogenous driver, simulated
 #' set.seed(7)
@@ -496,7 +496,7 @@ plot.gmmpnl <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #'   Digging into waste: an analysis of waste crime in the Italian
 #'   provinces. *Regional Studies*, 57(7), 1367-1379.
 #'   \doi{10.1080/00343404.2022.2135697}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' d <- expand.grid(year = 1:8, prov = paste0("p", 1:40))
 #' d$x <- rnorm(320)
@@ -763,7 +763,7 @@ print.wsctst <- function(x, ...) {
 #'   Czarnowske, D. and Stammann, A. (2026). Inference in unbalanced panel
 #'   data models with interactive fixed effects. *Econometric Reviews*,
 #'   45(9), 1306-1337. \doi{10.1080/07474938.2026.2681519}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 30 provinces over 12 years, one unobserved factor in y and x
 #' set.seed(9)
 #' d <- expand.grid(year = 1:12, prov = paste0("p", 1:30))

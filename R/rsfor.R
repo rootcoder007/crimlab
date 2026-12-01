@@ -104,7 +104,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [kmrec()], [rfor()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = runif(150, 18, 60), prior = rpois(150, 2))
 #' t0 <- rexp(150, exp(-4 + 0.4 * x[, 2] - 0.02 * x[, 1]))

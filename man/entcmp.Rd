@@ -92,10 +92,12 @@ r_i}{m_i > r_i}, \eqn{r_i} = \code{ref}, and \code{most} \eqn{r_i > 50}{r_i > 50
 Algorithm: one pass per group; closed forms and beta quantiles.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 miss <- c(100, 100, 80, 45, 10, 0, 100, 60)
 entcmp(miss, days = c(20, 35, 16, 40, 18, 5, 62, 30),
        hours = c(0.4, 1.5, 2.2, 3, 3.5, NA, 0.8, 1),
        ref = c(10, 100, 5, 0, 0, 0, 30, 60))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sprott, J. B. and Doob, A. N. (2021). \emph{Solitary Confinement, Torture,

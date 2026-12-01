@@ -80,6 +80,7 @@ Assumptions: the kernel density is a smoothed description; its bumps
 and tails depend on \code{bw}, and it spills beyond the range of the data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- c(rnorm(100), rnorm(100, 2))
 g <- rep(c("a", "b"), each = 100)
@@ -88,6 +89,7 @@ plotcdfs(x, g)
 plotvln(x, g)
 plothex(x, x + rnorm(200), bins = 10)
 plotgain(rexp(200), g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Silverman, B. W. (1986). \emph{Density Estimation for Statistics and Data

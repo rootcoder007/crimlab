@@ -51,6 +51,7 @@ Two divisions (a closed form).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 fpeqv(1200)
 
 # the footprint of a small computation, in everyday terms
@@ -60,6 +61,7 @@ unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Green Algorithms data v3.1, context table: car factor from

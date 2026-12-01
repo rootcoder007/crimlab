@@ -241,6 +241,7 @@ clustering by side or Newey-West errors are safer.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated: a road along the x axis, areas on both sides, crime up 10\%
 # on the downwind side
 set.seed(5)
@@ -260,6 +261,7 @@ plot(u)
 # the Poisson model and two distance rings
 summary(updwn(d, "crimes", "ax", "ay", "day", "wind", road, band = 1600,
               norm = "pois", dist = c(0, 500, 1600)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air

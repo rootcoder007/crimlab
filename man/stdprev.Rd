@@ -79,6 +79,7 @@ standard is fixed, not estimated.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up percentages in three age groups for two groups, standardised to a
 # population of 500, 300 and 200 in those age groups
 stdprev(
@@ -88,6 +89,7 @@ stdprev(
   std = c(500, 300, 200),
   grp = rep(c("Nation A", "Everyone else"), each = 3)
 )
+\dontshow{\}) # examplesIf}
 }
 \references{
 Klein RJ, Schoenborn CA (2001). Age adjustment using the 2000

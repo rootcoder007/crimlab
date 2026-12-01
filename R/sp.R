@@ -40,7 +40,7 @@
 #'   geodesics on the ellipsoid with application of nested equations.
 #'   *Survey Review*, 23(176), 88-93. \doi{10.1179/sre.1975.23.176.88}
 #' @seealso [eqproj()] to project longitude and latitude to metres.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Toronto to Montreal, metres
 #' hvdist(c(-79.38, 43.65), c(-73.57, 45.50))
 #' pts <- data.frame(lon = c(0, 90, 180), lat = c(0, 0, 0))
@@ -94,7 +94,7 @@ hvdist <- function(from, to, r = 6371008.8) {
 #' @references Snyder, J. P. (1987). *Map Projections: A Working Manual*.
 #'   U.S. Geological Survey Professional Paper 1395, chapter 24.
 #'   \doi{10.3133/pp1395}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' p <- eqproj(c(-79.40, -79.38, -79.35), c(43.64, 43.66, 43.65))
 #' p
 #' a <- attr(p, "centre")
@@ -170,7 +170,7 @@ eqinv <- function(x, y = NULL, lon0, lat0, r = 6371008.8) {
 #'
 #'   Neft, D. S. (1966). *Statistical Analysis for Areal Distributions*.
 #'   Regional Science Research Institute, Philadelphia.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = rnorm(50, 100, 10), y = rnorm(50, 200, 5))
 #' cgstat(p)
@@ -210,7 +210,7 @@ cgstat <- function(x, y = NULL, w = NULL, k = 1, lonlat = FALSE) {
 #'   `lonlat = TRUE` (the medians are taken of the projected coordinates).
 #' @references Neft, D. S. (1966). *Statistical Analysis for Areal
 #'   Distributions*. Regional Science Research Institute, Philadelphia.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cgmedn(c(1, 2, 3, 10), c(5, 1, 2, 2))
 #' @export
 cgmedn <- function(x, y = NULL, lonlat = FALSE) {
@@ -260,7 +260,7 @@ cgmedn <- function(x, y = NULL, lonlat = FALSE) {
 #'   Vardi, Y. and Zhang, C.-H. (2000). The multivariate L1-median and
 #'   associated data depth. *Proceedings of the National Academy of
 #'   Sciences*, 97(4), 1423-1426. \doi{10.1073/pnas.97.4.1423}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' webpt(c(0, 1, 0, 10), c(0, 0, 1, 10))
 #' @export
 webpt <- function(x, y = NULL, w = NULL, start = NULL, tol = 1e-10,
@@ -310,7 +310,7 @@ webpt <- function(x, y = NULL, w = NULL, start = NULL, tol = 1e-10,
 #'   Gong, J. (2002). Clarifying the standard deviational ellipse.
 #'   *Geographical Analysis*, 34(2), 155-167.
 #'   \doi{10.1111/j.1538-4632.2002.tb01082.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- rnorm(200)
 #' sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
@@ -360,7 +360,7 @@ sdell <- function(x, y = NULL, w = NULL, k = 1, c = 1, lonlat = FALSE) {
 #'   Shewchuk, J. R. (1997). Adaptive precision floating-point arithmetic
 #'   and fast robust geometric predicates. *Discrete and Computational
 #'   Geometry*, 18(3), 305-363. \doi{10.1007/PL00009321}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cvhull(c(0, 1, 1, 0, 0.5), c(0, 0, 1, 1, 0.5))
 #' @export
 cvhull <- function(x, y = NULL, lonlat = FALSE) {
@@ -478,7 +478,7 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   Dixon, P. M. (2013). Nearest neighbor methods. In *Encyclopedia of
 #'   Environmetrics*, 2nd ed. John Wiley & Sons.
 #'   \doi{10.1002/9780470057339.van007.pub2}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- runif(200)
 #' y <- runif(200)
@@ -547,7 +547,7 @@ nnidx <- function(x, y = NULL, win, kmax = 1, nsim = 0, seed = NULL,
 #'   Ripley, B. D. (1977). Modelling spatial patterns. *Journal of the
 #'   Royal Statistical Society, Series B*, 39(2), 172-192.
 #'   \doi{10.1111/j.2517-6161.1977.tb01615.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' ripk(runif(100), runif(100), win = c(0, 1, 0, 1), r = seq(0, 0.25, 0.05))
 #' @export
@@ -590,7 +590,7 @@ ripk <- function(x, y = NULL, win, r, corr = "iso", metric = "euclid") {
 #'   Ripley, B. D. (1977). Modelling spatial patterns. *Journal of the
 #'   Royal Statistical Society, Series B*, 39(2), 172-192.
 #'   \doi{10.1111/j.2517-6161.1977.tb01615.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' ripenv(runif(100), runif(100), win = c(0, 1, 0, 1),
 #'        r = seq(0.01, 0.25, 0.02), nsim = 39)$test
@@ -643,7 +643,7 @@ ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
 #'   Wilson, R. E. (2005). *Mapping Crime: Understanding Hot Spots*.
 #'   National Institute of Justice, NCJ 209393.
 #'   <https://www.ojp.gov/pdffiles1/nij/209393.pdf>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' fzmode(c(0, 0, 1, 5), c(0, 0, 0, 5), r = 1)
 #' @export
 fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
@@ -779,7 +779,7 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #'   Analysis of Crime Incident Locations* (version 4.0). NCJ 242960. Ned
 #'   Levine & Associates, Houston, TX, and the National Institute of Justice,
 #'   Washington, DC.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- c(rnorm(30, 0), rnorm(30, 5))
 #' y <- c(rnorm(30, 0), rnorm(30, 5))
@@ -849,7 +849,7 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 #'   Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M. and Wilson, R. E.
 #'   (2005). *Mapping Crime: Understanding Hot Spots*. National Institute
 #'   of Justice, NCJ 209393. <https://www.ojp.gov/pdffiles1/nij/209393.pdf>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- c(rnorm(40, 0, 0.3), rnorm(40, 6, 0.3), runif(40, -5, 10))
 #' y <- c(rnorm(40, 0, 0.3), rnorm(40, 6, 0.3), runif(40, -5, 10))
@@ -921,7 +921,7 @@ nnhclu <- function(x, y = NULL, area = NULL, fixd = NULL, p = 0.5,
 #'   crime: hot spot areas and hot places of liquor-related crime. In J. E.
 #'   Eck and D. Weisburd (eds.), *Crime and Place*, Crime Prevention Studies
 #'   4, 145-183. Criminal Justice Press.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- c(rnorm(30, 2, 0.2), runif(60, 0, 10))
 #' y <- c(rnorm(30, 2, 0.2), runif(60, 0, 10))
@@ -977,7 +977,7 @@ stacel <- function(x, y = NULL, win, nx = 20, ny = 20, r, top = 25,
 #'   without permutations. 3 to 46340 events.
 #' @references Mantel, N. (1967). The detection of disease clustering and a
 #'   generalized regression approach. *Cancer Research*, 27(2), 209-220.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- runif(60)
 #' y <- runif(60)
@@ -1038,7 +1038,7 @@ mantst <- function(x, y = NULL, t, cs = 0, ct = 0, nsim = 999, seed = NULL,
 #'   Analysis of Crime Incident Locations* (version 4.0). NCJ 242960. Ned
 #'   Levine & Associates, Houston, TX, and the National Institute of Justice,
 #'   Washington, DC.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)
 #' @export
 stmavg <- function(x, y = NULL, t, span = 5, lonlat = FALSE) {
@@ -1084,7 +1084,7 @@ stmavg <- function(x, y = NULL, t, span = 5, lonlat = FALSE) {
 #'   Levine, N. (2009). Introduction to the special issue on Bayesian
 #'   journey-to-crime modelling. *Journal of Investigative Psychology and
 #'   Offender Profiling*, 6(3), 167-185. \doi{10.1002/jip.107}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' jtdecay(c(0, 0.5, 1, 2, 5), type = "trunc", par = c(1, 0.5, 0.8))
 #' @export
 jtdecay <- function(d, type, par, tab = NULL) {
@@ -1141,7 +1141,7 @@ jtdecay <- function(d, type, par, tab = NULL) {
 #'   O'Leary, M. (2009). The mathematics of geographic profiling. *Journal
 #'   of Investigative Psychology and Offender Profiling*, 6(3), 253-265.
 #'   \doi{10.1002/jip.111}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,
 #'             ny = 30, type = "negexp", par = c(1, 1), mode = "lik")
 #' s$peak
@@ -1184,7 +1184,7 @@ jtsurf <- function(x, y = NULL, win, nx, ny, type, par, tab = NULL,
 #'   Levine, N. (2009). Introduction to the special issue on Bayesian
 #'   journey-to-crime modelling. *Journal of Investigative Psychology and
 #'   Offender Profiling*, 6(3), 167-185. \doi{10.1002/jip.107}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' trips <- rexp(200, 1 / 2)
 #' jtcal(trips, t = seq(0, 10, 0.5), h = 0.5)
@@ -1232,7 +1232,7 @@ jtcal <- function(d, t, h, w = NULL, kern = "normal", refl = TRUE) {
 #'   down the columns).
 #' @references Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
 #' \doi{10.1201/9781420048780}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- jtsurf(c(2, 3, 4), c(2, 4, 3), win = c(0, 6, 0, 6), nx = 30,
 #'             ny = 30, type = "negexp", par = c(1, 1), mode = "lik")
 #' jtacc(s$prob, win = c(0, 6, 0, 6), base = c(3.2, 2.9))
@@ -1276,7 +1276,7 @@ jtacc <- function(prob, win, base) {
 #'   estimation: an improvement in geographic profiling methodology. *The
 #'   Professional Geographer*, 63(2), 213-229.
 #'   \doi{10.1080/00330124.2010.547152}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' od <- matrix(c(5, 1, 0, 2, 4, 1, 0, 1, 6), 3)
 #' bjtc(pj = c(0.5, 0.3, 0.2), od = od, dest = c(1, 2, 2))
 #' @export

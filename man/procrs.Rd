@@ -36,9 +36,11 @@ direction flipped when needed to exclude a reflection), \code{rotated}
 fit among proper rotations.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 A <- matrix(rnorm(20), 10)
 procrs(A, A \%*\% matrix(c(0, 1, -1, 0), 2))$rotation
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gower, J. C. and Dijksterhuis, G. B. (2004). \emph{Procrustes

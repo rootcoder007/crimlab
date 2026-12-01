@@ -99,9 +99,11 @@ goodness-of-fit p-value is computed: \code{ks} alone does not test the law.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 k <- floor(runif(400)^(-1 / 1.5))
 hilltl(k, xmin = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009). Power-law

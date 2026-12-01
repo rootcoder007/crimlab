@@ -94,6 +94,7 @@ an hour with demand that no allowed start covers (named); \code{srf} not positiv
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- c(6, 5, 5, 4, 4, 4, 5, 7, 9, 10, 10, 10,
        11, 11, 10, 10, 11, 12, 12, 12, 11, 10, 9, 7)
 s <- shmin(d, len = 8)
@@ -101,6 +102,7 @@ s$tot
 s$x[s$x > 0]
 # starts only at 06:00, 14:00 and 22:00 (three fixed shifts)
 shmin(d, 8, start = c(6, 14, 22))$x[c("6", "14", "22")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bartholdi, J. J., Orlin, J. B. and Ratliff, H. D. (1980). Cyclic

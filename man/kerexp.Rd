@@ -46,8 +46,10 @@ assumptions: exposure falls off with distance as the kernel says, the
 same in every direction.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),
        h = 0.5, kern = "quartic")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bailey, T. C. and Gatrell, A. C. (1995). \emph{Interactive Spatial

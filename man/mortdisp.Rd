@@ -74,6 +74,7 @@ limits of \eqn{\beta}{beta}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a 10-unit cut, a million people, 800 deaths per 100,000 a year
 mortdisp(10, 1e6, 0.008, 0.0039)
 # the PM2.5 all-cause coefficient is published per 10 micrograms
@@ -82,6 +83,7 @@ mortdisp(5, 2.8e6, 0.0075, log(1.08) / 10)
 mortdisp(5, 1e6, 5e-6, 0.01, rare = TRUE)
 # a rate per 100,000 passed as a rate per person is refused
 try(mortdisp(10, 1e6, 800, 0.0039))
+\dontshow{\}) # examplesIf}
 }
 \references{
 US Environmental Protection Agency (2018). \emph{Environmental

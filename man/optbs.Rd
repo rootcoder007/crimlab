@@ -140,6 +140,7 @@ anything in parallel.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- data.frame(x = rnorm(60))
 d$y <- rbinom(60, 1, plogis(d$x))
@@ -148,6 +149,7 @@ brier <- function(m, d) {
   mean((d$y - stats::predict(m, d, type = "response"))^2)
 }
 optbs(fit, brier, d, nboot = 50, seed = 2)$perf
+\dontshow{\}) # examplesIf}
 }
 \references{
 Efron, B. (1983). Estimating the error rate of a prediction

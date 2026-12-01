@@ -92,12 +92,14 @@ prior and on \code{xmax}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 mix <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
                   allele = c(14, 15, 16, 17, 16, 17, 18))
 freq <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
                    allele = c(14, 15, 16, 17, 16, 17, 18),
                    freq = c(0.1, 0.25, 0.25, 0.2, 0.2, 0.3, 0.2))
 ncpost(mix, freq)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic

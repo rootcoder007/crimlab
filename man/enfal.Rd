@@ -59,7 +59,9 @@ more than \code{total}; \code{total} or \code{min} not whole.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 enfal(c(a = 10.2, b = 9.6, c = 6.1, d = 4.5), total = 100, min = 5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hauer, E., Harwood, D. W., Council, F. M. and Griffith, M. S. (2002).

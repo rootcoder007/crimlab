@@ -103,11 +103,13 @@ cent, sum of weights 17.78, not significant).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 trt <- data.frame(xb = c(16, 6, 17, 9), xa = c(2, 2, 9, 5),
                   pb = c(13.2, 13.1, 8.3, 5.8), pa = c(5.3, 5.2, 3.3, 2.1))
 cmp <- data.frame(xb = c(27, 5, 21, 26, 12), xa = c(4, 5, 2, 11, 4),
                   pb = c(19, 21, 13, 13, 8), pa = c(8, 9, 5, 5, 3))
 cgba(trt, cmp, yrs = c(5, 2, 7, 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 American Association of State Highway and Transportation Officials

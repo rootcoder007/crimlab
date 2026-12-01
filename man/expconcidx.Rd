@@ -84,12 +84,14 @@ association with the income order, not that income causes the exposure.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(exposure = c(30, 25, 20, 15, 10), income = 1:5)
 ci <- expconcidx(d, "exposure", "income")
 ci$concidx
 ci$interpretation
 try(expconcidx(data.frame(exposure = 1:3, income = c("a", "b", "c")),
                "exposure", "income"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). On the

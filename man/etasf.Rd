@@ -99,8 +99,10 @@ standard errors are large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- hwksim(c(log(0.3), 0.5, 0.6, 1), 800, kernel = "lomax", seed = 5)
 etasf(x$t, 800)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ogata, Y. (1988). Statistical models for earthquake occurrences and

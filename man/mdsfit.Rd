@@ -32,7 +32,9 @@ centred matrix (\code{\link[=cmdsf]{cmdsf()}}); negative eigenvalues measure dep
 from a Euclidean configuration.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 mdsfit(c(4, 2, 1, 0.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mardia, K. V. (1978). Some properties of classical

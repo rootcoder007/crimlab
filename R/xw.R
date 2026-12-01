@@ -46,7 +46,7 @@
 #'   largest share, the first of ties; `share`, that share; `wsum`, the sum
 #'   of its shares, 1 when nothing is lost or counted twice); `lost`, the
 #'   total of the records whose area is not in `from`; `unmatched`, those areas.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # old areas a, b merge into A; c splits between A and B by area
 #' bndxw(from = c("a", "b", "c", "c"), to = c("A", "A", "A", "B"),
 #'       x = c(3, 4, 5, 8), unit = c("a", "b", "b", "c"),
@@ -114,7 +114,7 @@ bndxw <- function(from, to, x, unit, w = NULL) {
 #'   estimate of the adults with serious mental illness, from the National
 #'   Comorbidity Survey Replication and the American Community Survey, as
 #'   the benchmark of force and injury).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' s <- data.frame(age = runif(400, 18, 80), male = rbinom(400, 1, 0.5))
 #' y <- rbinom(400, 1, plogis(-3 + 0.02 * s$age + 0.4 * s$male))

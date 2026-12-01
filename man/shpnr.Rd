@@ -69,10 +69,12 @@ relaxed step \eqn{2x^+ - x_0}{2 x+ - x0} taken when it does not raise
 \eqn{L}{L}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 r <- shpnr(z, step = 4, nstart = 50)
 r$table
+\dontshow{\}) # examplesIf}
 }
 \references{
 Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for

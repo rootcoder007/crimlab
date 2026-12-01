@@ -36,6 +36,7 @@ when the population mean of \code{x} is known, a dashed line at it and the
 estimate on the line (a cross).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
        9, 6, 11, 7, 9, 11, 10, 10)
 y <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12,
@@ -44,6 +45,7 @@ r <- svyrat(y, x, tx = 1130, w = rep(4, 25), fpc = rep(100, 25),
             type = "reg", N = 100)
 print(r)
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=svyrat]{svyrat()}}.

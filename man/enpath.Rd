@@ -194,12 +194,14 @@ variable bias, which refitting on the selected covariates does not remove.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(200 * 5), 200)
 y <- x[, 1] - 0.5 * x[, 2] + rnorm(200)
 f <- enpath(x, y, nlam = 20, fold = rep(1:5, 40))
 f$lmin
 f$beta[, f$lambda == f$lmin]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Friedman, J., Hastie, T. and Tibshirani, R. (2010).

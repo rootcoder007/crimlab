@@ -74,6 +74,7 @@ length \eqn{2^p}; registers that are not whole numbers from 0 to 64; two
 sketches of different sizes.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- sample(1:5000, 200000, replace = TRUE) # simulated
 dstncnt(dstnskch(x))
@@ -83,6 +84,7 @@ a <- dstnskch(x[1:100000])
 b <- dstnskch(x[100001:200000])
 dstncnt(skchmrg(a, b))
 try(skchmrg(dstnskch(1:10, p = 4), dstnskch(1:10, p = 5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007).

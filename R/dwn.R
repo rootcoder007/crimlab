@@ -159,7 +159,7 @@
 #'   crime. *Journal of Environmental Economics and Management*,
 #'   122, 102887. \doi{10.1016/j.jeem.2023.102887}
 #' @seealso [windiv()], [smkiv()], [updwn()], [ivfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # two plumes on day 1, one on day 2; four county points (planar, km)
 #' s <- data.frame(x = c(0, 50, 0), y = c(0, 0, 0), day = c(1, 1, 2),
 #'                 from = c(180, 270, 0))
@@ -269,7 +269,7 @@ dwnexp <- function(sx, sy, sper, sdir, rx, ry, rid = NULL, rule = "sector",
 #'   Hener, T. (2022). Noise pollution and violent crime. *Journal of
 #'   Public Economics*, 215, 104748. \doi{10.1016/j.jpubeco.2022.104748}
 #' @seealso [windiv()], [ivfe()], [dwnexp()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # wind from the east (70 degrees) at 4 m/s is a 4 m/s tailwind westbound
 #' tailwd(c(70, 340, 250), c(4, 4, 4))
 #' # hourly readings to the daily maximum, then Hener's instrument for a

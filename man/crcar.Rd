@@ -130,6 +130,7 @@ labelled codes, or missing); a person with two rows for one period;
 shares above 0 and at most 1.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(
   id = rep(1:4, each = 6), age = rep(14:19, 4),
   n = c(0, 1, 2, 0, 0, 0,  0, 0, 0, 0, 0, 0,
@@ -140,6 +141,7 @@ r$per
 r$pop
 r$stat
 try(crcar(d, id = "id", y = "n", time = "age", k = 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Blumstein, A., Cohen, J., Roth, J. A. and Visher, C. A. (eds.)

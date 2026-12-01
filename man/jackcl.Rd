@@ -81,9 +81,11 @@ the availabilities of Table 7.2 (Example 7.6).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Example 5.4: two machines, local and specialist repair
 rt <- rbind(c(0, 3 / 4, 1 / 4), c(2 / 3, 0, 1 / 3), c(1, 0, 0))
 jackcl(rt, mu = c(2, 1, 3), c = c(2, 1, 1), n = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

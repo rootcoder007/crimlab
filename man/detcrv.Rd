@@ -103,6 +103,7 @@ interval is computed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 r <- detcrv(rnorm(200, 2), rnorm(300))
 r$eer
@@ -111,6 +112,7 @@ plot(r)
 plot(r, type = "hist")
 plot(r, type = "pr")
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020).

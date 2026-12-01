@@ -93,6 +93,7 @@ that sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # three years of one firm (millions)
 benm(
   rec = c(100, 130, 210), sales = c(1000, 1150, 1500),
@@ -102,6 +103,7 @@ benm(
   debt = c(350, 400, 600), ni = c(80, 95, 160), cfo = c(85, 80, 40)
 )
 try(benm(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Beneish, M. D. (1999). The detection of earnings manipulation.

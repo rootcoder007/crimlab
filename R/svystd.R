@@ -195,7 +195,7 @@
 #'   Wiley, Hoboken. \doi{10.1002/9780470580066}
 #' @seealso [dastd()] for standardised rates from counts (Poisson
 #'   variance, no design), [svymx()] and [svyrep()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 400
 #' d <- data.frame(region = rep(c("north", "south"), each = n / 2),

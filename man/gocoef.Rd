@@ -59,6 +59,7 @@ Those of the \code{\link[=gologt]{gologt()}} fit it reads.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 n <- 300
 d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
@@ -66,6 +67,7 @@ u <- runif(n)
 d$risk <- 1 + (u < plogis(0.5 + 0.8 * d$race)) +
   (u < plogis(-1 + 0.1 * d$race - 0.3 * d$age))
 gocoef(gologt(d, "risk", c("race", "age")), "race")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Williams, R. (2006). Generalized ordered logit/partial proportional

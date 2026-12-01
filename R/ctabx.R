@@ -94,7 +94,7 @@
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [cramerv()] for a table already counted.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # force type by weapon, one row per incident
 #' wp <- c("none", "none", "knife", "gun", "none", "knife", "gun", "none")
 #' fc <- c("hands", "hands", "CEW", "firearm", "CEW", "hands", "firearm",

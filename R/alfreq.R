@@ -75,7 +75,7 @@
 #'   science. In the same handbook, chapter 8, section 8.7.1.
 #'   \doi{10.1201/9780367527709-8}
 #' @seealso [gtmp()], [hapmp()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' prof <- data.frame(locus = "L", a1 = "a", a2 = "b")
 #' cnt <- data.frame(locus = "L", allele = c("a", "b", "c"),
 #'                   n = c(20, 40, 140))

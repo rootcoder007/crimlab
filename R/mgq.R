@@ -82,7 +82,7 @@
 #' Royal Statistical Society B* 24(2), 383-392.
 #' \doi{10.1111/j.2517-6161.1962.tb00465.x}
 #' @seealso [erlq()] for exponential service with abandonment.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Example 6.2: 10 calls an hour, mean 5.5 min, sd 4 min (one server)
 #' mgq(lam = 10 / 60, mu = 1 / 5.5, cs2 = (4 / 5.5)^2)
 #' # three call takers, less variable arrivals

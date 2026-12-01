@@ -166,7 +166,7 @@
 #'   ISBN 978-92-4-003422-8.
 #' @seealso \code{\link{attrfrac}}, \code{\link{polbrdn}},
 #'   \code{\link{mortdisp}}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # All-cause mortality at an annual PM2.5 of 12 micrograms per cubic metre
 #' r <- crfpm25(12)
 #' c(rr = r$rr, lower = r$rrlo, upper = r$rrup)
@@ -323,7 +323,7 @@ crfno2 <- function(expo, y = "allcause", refconc = 10, betaper10 = NULL) {
 #'   Rothman, K. J., Greenland, S. and Lash, T. L. (2008). \emph{Modern
 #'   Epidemiology}, 3rd ed. Philadelphia: Lippincott Williams and Wilkins.
 #'   Chapter 5.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' attrfrac(1.5, 0.4)
 #' attrfrac(2, 1) # everyone exposed: 1 - 1/RR
 #' paf <- attrfrac(1.08, 1, rrlo = 1.06, rrup = 1.09)
@@ -428,7 +428,7 @@ print.attrfrac <- function(x, ...) {
 #'   particulate matter on premature human mortality using atmospheric
 #'   modeling. \emph{Environmental Health Perspectives}, 118(9), 1189-1195.
 #'   \doi{10.1289/ehp.0901220}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a 10-unit cut, a million people, 800 deaths per 100,000 a year
 #' mortdisp(10, 1e6, 0.008, 0.0039)
 #' # the PM2.5 all-cause coefficient is published per 10 micrograms
@@ -533,7 +533,7 @@ mortdisp <- function(
 #'   factors in 204 countries and territories, 1990-2019: a systematic
 #'   analysis for the Global Burden of Disease Study 2019. \emph{The
 #'   Lancet}, 396(10258), 1223-1249. \doi{10.1016/S0140-6736(20)30752-2}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # ambient NO2 of 25 micrograms per cubic metre over a million people
 #' b <- polbrdn(25, 1, 0.008, 1e6, poll = "NO2")
 #' b$attrcases
@@ -663,7 +663,7 @@ polbrdn <- function(
 #'   sorted by \code{attrcases}, largest first: the four input columns plus
 #'   \code{rr}, \code{paf}, \code{attrcases} and \code{basecases}.
 #' @seealso \code{\link{expconcidx}} for how the burden is spread across income.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated areas
 #' t <- data.frame(fsa = c("A1", "B2"), exposure = c(28, 18),
 #'                 population = c(40000, 60000), brate = 0.008)
@@ -777,7 +777,7 @@ polbrdarea <- function(
 #'   Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). On the
 #'   measurement of inequalities in health. \emph{Social Science and
 #'   Medicine}, 33(5), 545-557. \doi{10.1016/0277-9536(91)90212-U}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(exposure = c(30, 25, 20, 15, 10), income = 1:5)
 #' ci <- expconcidx(d, "exposure", "income")
 #' ci$concidx

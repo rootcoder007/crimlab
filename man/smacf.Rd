@@ -233,6 +233,7 @@ above.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))
 smacf(D)$stress
@@ -241,6 +242,7 @@ E <- matrix(rnorm(20), 10)
 smacf(D, cons = E)$C
 smacf(D, p = 1, nstart = 3)$starts
 smacf(D, p = Inf, smooth = 5)$stress
+\dontshow{\}) # examplesIf}
 }
 \references{
 de Leeuw, J. (1977). Applications of convex analysis to

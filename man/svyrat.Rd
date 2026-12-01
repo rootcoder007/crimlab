@@ -194,6 +194,7 @@ shorter than \code{y}; the design errors of \code{\link[=svymx]{svymx()}}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Lohr Example 4.9: photo (x) and field (y) counts on 25 of 100 plots
 x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
        9, 6, 11, 7, 9, 11, 10, 10)
@@ -210,6 +211,7 @@ svyrat(y, x, x1 = x1, N = 100)$est
 op <- par(no.readonly = TRUE)
 plot(r)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lohr, S. L. (2010). \emph{Sampling: Design and Analysis}, 2nd ed.

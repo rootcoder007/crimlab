@@ -123,10 +123,12 @@ window 1d of section 4.4.2 (1,635,700 / 11 = 148,700).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- c(runif(20, 1.2, 2), runif(8, 1.45, 1.55))
 slwin(x, 1.2, 2, win = 0.3, step = 0.1)
 slwin(x, 1.2, 2, win = 0.1, meth = "peak", spf = 12, k = 0.2, cv = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 American Association of State Highway and Transportation Officials

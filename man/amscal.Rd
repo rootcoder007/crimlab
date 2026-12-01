@@ -52,6 +52,7 @@ solution is the least-squares one, with no standard error (see
 \code{\link[=scboot]{scboot()}} or \code{\link[=bamscl]{bamscl()}}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 40 simulated respondents place five stimuli on a 1-7 scale
 set.seed(1)
 truth <- c(-1.2, -0.4, 0.1, 0.9, 1.5)
@@ -60,6 +61,7 @@ Z <- t(vapply(1:40, function(i) {
 }, numeric(5)))
 round(amscal(Z)$zhat, 2)
 round((truth - mean(truth)) / sd(truth), 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Aldrich, J. H. and McKelvey, R. D. (1977). A method of

@@ -119,6 +119,7 @@ as \code{rnd} states; the adjustment controls the false discovery rate
 under independence or positive dependence of the tests.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(year = rep(2019:2023, 2),
                 svc = rep(c("A", "B"), each = 5),
                 n = c(120, 131, 98, 105, 140, 30, 28, 41, 25, 33),
@@ -126,6 +127,7 @@ d <- data.frame(year = rep(2019:2023, 2),
 r <- tabrpt(d, "n", "year", by = "svc", pop = "pop", rnd = 5)
 r
 r$change[, c("group", "prd", "pctchg", "padj")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Benjamini, Y. and Hochberg, Y. (1995). Controlling the false

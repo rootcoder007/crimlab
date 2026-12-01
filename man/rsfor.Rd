@@ -138,12 +138,14 @@ differ in their random draws and so agree only in distribution.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = runif(150, 18, 60), prior = rpois(150, 2))
 t0 <- rexp(150, exp(-4 + 0.4 * x[, 2] - 0.02 * x[, 1]))
 cn <- runif(150, 0, 150)
 f <- rsfor(pmin(t0, cn), as.numeric(t0 <= cn), x, ntree = 30)
 f
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ishwaran, H., Kogalur, U. B., Blackstone, E. H. and Lauer, M. S.

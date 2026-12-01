@@ -49,7 +49,7 @@
 #'   Deutsch, P. (1996). *DEFLATE Compressed Data Format Specification
 #'   version 1.3*. RFC 1951. \doi{10.17487/RFC1951}
 #' @seealso [pnmrd()], [shprep()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' if (capabilities("png")) {
 #'   f <- tempfile(fileext = ".png")
 #'   grDevices::png(f, width = 40, height = 30)

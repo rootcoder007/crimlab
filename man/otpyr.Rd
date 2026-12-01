@@ -114,6 +114,7 @@ by \code{\link[=odtab]{odtab()}} (its requests, checks and errors); with a data 
 nothing is fetched.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(
   EndFiscalYear = c(2025, 2025, 2025, 2026, 2026),
   UniqueIndividual_ID = c("a", "a", "b", "a", "c"),
@@ -125,6 +126,7 @@ d <- data.frame(
   Number_Of_Placements = c(3, 1, 2, 4, 1)
 )
 otpyr(d)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data

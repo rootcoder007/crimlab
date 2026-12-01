@@ -39,7 +39,9 @@ below that value (Batagelj and Zaversnik 2003). An isolated node has
 core 0; the largest core value is the degeneracy of the graph.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntcore(c(1, 1, 1, 2, 2, 3, 4), c(2, 3, 4, 3, 4, 4, 5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Seidman, S. B. (1983). Network structure and minimum

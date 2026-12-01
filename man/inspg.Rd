@@ -60,8 +60,10 @@ dynamics; it illustrates the cycle and does not model any population.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- inspg(1, c(0.5, 0.3, 0.2), steps = 200)
 g$drift
+\dontshow{\}) # examplesIf}
 }
 \references{
 D'Orsogna, M. R. and Perc, M. (2015). Statistical physics of crime: a

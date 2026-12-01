@@ -83,10 +83,12 @@ the plot shows the observed paths, not the untreated counterfactual
 after adoption.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2012:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
 d$first <- rep(c(2018, 2021, NA), each = 4)[i]
 d$rate <- 30 + i + 0.5 * (d$year - 2012) + sin(seq_len(156)) -
   4 * (!is.na(d$first) & d$year >= d$first)
 plotcoh(d$rate, d$town, d$year, d$first, win = c(-4, 3), ma = 1)
+\dontshow{\}) # examplesIf}
 }

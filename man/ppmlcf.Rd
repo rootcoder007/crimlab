@@ -228,6 +228,7 @@ itself unstable. The plug-in is inconsistent under a log link, as above.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated counts; the shock u raises pollution and crime together
 set.seed(3)
 d <- expand.grid(day = 1:50, area = 1:15)
@@ -244,6 +245,7 @@ plot(f)
 # the paper's plug-in, with its naive errors
 summary(ppmlcf(d, "crimes", endo = "pm", inst = colnames(w),
                fe = c("area", "day"), how = "plug", se = "naive"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

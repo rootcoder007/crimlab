@@ -166,6 +166,7 @@ constraint is not provided.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 g <- rep(c("a", "b"), each = 150)
 y <- rbinom(300, 1, ifelse(g == "a", 0.4, 0.2))
@@ -174,6 +175,7 @@ r <- fairfr(s, y, g, crit = "fpr")
 r$front
 plot(r$front$gap, r$front$acc, type = "b", xlab = "gap in fpr",
      ylab = "accuracy")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness

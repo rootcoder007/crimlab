@@ -62,9 +62,11 @@ Assumptions: exposure is where the receptor is, and every source
 within \eqn{r} acts alike.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 rec <- cbind(x = c(0, 1, 5), y = c(0, 1, 5))
 src <- cbind(x = c(0.5, 4), y = c(0.5, 4))
 bufexp(rec, src = src, r = 1.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nuckols, J. R., Ward, M. H. and Jarup, L. (2004). Using

@@ -125,7 +125,7 @@
 #'   \doi{10.1016/s2215-0366(16)00103-6}
 #' @seealso [lrncmp()] for held-out and nested cross-validated comparison
 #'   of learners; [rskslm()] (its `fold` argument).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- data.frame(x = rnorm(60))
 #' d$y <- rbinom(60, 1, plogis(d$x))

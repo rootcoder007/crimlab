@@ -82,9 +82,11 @@ the design is his. The paper does not say how values on a cut point
 are coded.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- lossim(nind = 150, nobj = 8)
 s
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rabinowitz, G. (1976). A procedure for ordering object pairs

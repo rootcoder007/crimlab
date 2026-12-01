@@ -109,8 +109,10 @@ and the prior odds.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
 lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In

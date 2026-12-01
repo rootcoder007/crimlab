@@ -249,7 +249,7 @@
 #' @seealso [erlinf()] for the infinite-server load, [erlrel()] for the
 #'   paper's grids of scenarios, [erlisa()] for iterative staffing,
 #'   [erlstf()] for rates constant within periods.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the paper's example: 4-minute calls, 256 an hour on average
 #' e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
 #'             rules = c("savg", "smax"))
@@ -372,7 +372,7 @@ print.erlcyc <- function(x, ...) {
 #'   system. *Production and Operations Management*, 16(1), 13-39.
 #'   \doi{10.1111/j.1937-5956.2007.tb00164.x} (section 4.1).
 #' @seealso [erlcyc()] (the MOL rules use this load).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the 2007 paper's figure 5: mean service 30 minutes, a half cycle a day
 #' i <- erlinf(lbar = 10 / 3 * 60, ra = 0.5, mu = 2, cyc = 48)
 #' c(lag = i$lag, damp = i$damp)
@@ -444,7 +444,7 @@ print.erlinf <- function(x, ...) {
 #'   *Operations Research*, 49(4), 549-564.
 #'   \doi{10.1287/opre.49.4.549.11228} (tables 1 to 7 and 9).
 #' @seealso [erlcyc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' r <- erlrel(mu = c(2, 4), rho = 2, ra = c(0.5, 1), plen = 2,
 #'             tgt = 0.2, rules = "savg")
 #' print(r, what = "n110")
@@ -610,7 +610,7 @@ summary.erlrel <- function(object, ...) {
 #'   system. *Production and Operations Management*, 16(1), 13-39.
 #'   \doi{10.1111/j.1937-5956.2007.tb00164.x} (section 4.4).
 #' @seealso [erlcyc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- erlisa(lbar = 20, ra = 0.8, mu = 2, tgt = 0.2, pat = 0.5,
 #'             nrec = 96, nint = 48)
 #' c(it = s$it, staffhours = s$shrs, worst = s$pmax)

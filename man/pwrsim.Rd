@@ -145,9 +145,11 @@ Errors: \code{n} not whole numbers from 2 to 1000000, \code{eff} not finite,
 \code{nperm} too few for \code{alpha}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pwrsim(c(20, 50), eff = c(0, 0.5), nsim = 400, seed = 1)
 pwrsim(100, eff = 0.15, fam = "binary", p0 = 0.3, nsim = 400,
        seed = 2)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using

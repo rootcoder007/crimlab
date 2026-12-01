@@ -66,7 +66,7 @@
 #' metric information. Psychometrika, 35(4), 455-473.
 #' \doi{10.1007/BF02291820}
 #' @seealso [losord()], [losjnt()], [nmdsf()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- lossim(nind = 150, nobj = 8)
 #' s
 #' plot(s)
@@ -97,7 +97,7 @@ print.lossim <- function(x, digits = 3, ...) {
 #' @param x A [lossim()] result.
 #' @inheritParams adlas
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' plot(lossim(nind = 50, nobj = 6))
 #' @export
 plot.lossim <- function(x, ...) {
@@ -204,7 +204,7 @@ plot.lossim <- function(x, ...) {
 #' scaling. In R. N. Shepard, A. K. Romney and S. B. Nerlove (Eds.),
 #' Multidimensional Scaling, Volume 1, Theory. Seminar Press, New York.
 #' @seealso [losord()], [nmdsf()], [smunf()], [lossim()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' C <- cbind(cos(1:6), sin(1:6)) * 2
 #' V <- matrix(rnorm(200), 100)
@@ -266,7 +266,7 @@ print.losjnt <- function(x, digits = 3, ...) {
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' C <- cbind(cos(1:6), sin(1:6)) * 2
 #' V <- matrix(rnorm(200), 100)

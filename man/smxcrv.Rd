@@ -40,7 +40,9 @@ dt}{tau(gamma) = integral_0^e (h_gamma(t) - g_e(t))^2 dt} (eq. 6), which
 gives \eqn{\gamma = .692258\varepsilon}{gamma = .692258 e}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 plot(smxcrv())
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global

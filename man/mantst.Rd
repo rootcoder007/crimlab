@@ -83,10 +83,12 @@ in space and in time can violate. Memory grows with the number of
 events, not pairs; time with pairs times permutations.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- runif(60)
 y <- runif(60)
 mantst(x, y, t = x + rnorm(60, sd = 0.1), nsim = 199, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mantel, N. (1967). The detection of disease clustering and a

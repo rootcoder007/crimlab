@@ -76,6 +76,7 @@ winds; for a long-term mean, average fields over a wind rose.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 f <- plmfld(100, 5, 50, x = seq(100, 3000, by = 100),
             y = seq(-500, 500, by = 50))
 dim(f$field)
@@ -83,6 +84,7 @@ dim(f$field)
 f$x[which.max(apply(f$field, 1, max))]
 # the coordinates must increase
 try(plmfld(100, 5, 50, x = c(300, 100), y = c(-50, 0, 50)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Turner, D. B. (1970). \emph{Workbook of Atmospheric Dispersion

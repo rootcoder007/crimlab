@@ -64,7 +64,7 @@
 #' Daganzo, C. F. (1997). *Fundamentals of Transportation and Traffic
 #' Operations*. Pergamon, Oxford. \doi{10.1108/9780585475301}
 #' @seealso [bdq()] for the stochastic queue in steady state.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Example 8.5: a road of capacity 20 cars a minute and a rush hour
 #' f <- fluidq(tb = c(0, 20, 40, 80), lam = c(10, 40, 5), mu = 20)
 #' f

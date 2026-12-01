@@ -69,9 +69,11 @@ compound hierarchical ordered probit).
 direct count with no iteration.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 a <- anchv(sample(1:5, 30, TRUE), matrix(sample(1:5, 90, TRUE), 30))
 table(a$cs, a$ce)
+\dontshow{\}) # examplesIf}
 }
 \references{
 King, G., Murray, C. J. L., Salomon, J. A. and Tandon, A.

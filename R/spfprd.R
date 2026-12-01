@@ -93,7 +93,7 @@
 #'   Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety
 #'   Analytics and Modeling*. Elsevier, Amsterdam. ISBN 978-0-12-816818-9.
 #' @seealso [ebsafe()], [nbreg()], [cgba()], [curepl()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' n0 <- 10000 * 1.5 * 365 * 1e-6 * exp(-0.312)
 #' spfprd(n0, cmf = c(1.17, 1.09, 1.01, 1.07), cal = 1.10)
 #' spfprd(c(2.1, 3.4, 0.8), cmf = c(1, 1.2, 0.9), obs = c(4, 2, 1), k = 0.24)

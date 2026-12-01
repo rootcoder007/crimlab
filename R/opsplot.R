@@ -49,7 +49,7 @@
 #' @inheritParams plot.erlinf
 #' @return The data drawn, invisibly.
 #' @seealso `plotsvg()` for the same plots as SVG in every language.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' op <- par(no.readonly = TRUE)
 #' plot(erlq(c(20, 40, 80), mu = 15, c = c(3, 5, 8)))
 #' plot(shmin(c(3, 2, 2, 4, 6, 8, 8, 7, 6, 5, 5, 4), len = 4))

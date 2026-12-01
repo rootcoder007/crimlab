@@ -176,7 +176,7 @@
 #'   Forensic Statistics*, ch. 21. Chapman and Hall/CRC, Boca Raton.
 #'   ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-21}
 #' @seealso [lnsize()] for the fairness of a lineup.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' n <- 400
 #' tp <- rep(0:1, each = n / 2)
@@ -329,7 +329,7 @@ print.lnroc <- function(x, ...) {
 #'   Wells, G. L., Leippe, M. R. and Ostrom, T. M. (1979). Guidelines for
 #'   empirically assessing the fairness of a lineup. *Law and Human
 #'   Behavior*, 3(4), 285-293. \doi{10.1007/BF01039807}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 40 mock witnesses, a lineup of six, the suspect in position 3
 #' ch <- c(rep(3, 15), rep(1, 5), rep(2, 6), rep(4, 4), rep(5, 7), rep(6, 3))
 #' lnsize(ch, k = 6, susp = 3)

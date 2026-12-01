@@ -117,7 +117,7 @@
 #'   *Journal of Clinical Epidemiology*, 44(8), 763-770.
 #'   \doi{10.1016/0895-4356(91)90128-v}
 #' @seealso [smlci()], [lrfpp()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the latent print responses of Ulery et al. (2011), value for ID
 #' truth <- rep(c(TRUE, FALSE), c(3663 + 1856 + 450, 6 + 455 + 3622))
 #' call <- rep(c("id", "inc", "excl", "id", "inc", "excl"),

@@ -106,11 +106,13 @@ violation of an incident) are added as they are.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(city = rep(c("A", "B"), each = 2),
                 off = rep(c("theft", "robbery"), 2),
                 n = c(10, 2, 8, 3), pop = 1000)
 crsev(d$n, d$off, c(theft = 1, robbery = 50), unit = d$city,
       pop = d$pop, base = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wallace, M., Turner, J., Matarazzo, A. and Babyak, C. (2009).

@@ -56,7 +56,7 @@
 #'   *Journal of the Operations Research Society of America*, 2(1), 70-76.
 #'   \doi{10.1287/opre.2.1.70}
 #' @seealso [erlq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' erlpri(c(emergency = 2, urgent = 5, routine = 8), mu = 1.5, c = 12)
 #' @export
 erlpri <- function(lam, mu, c) {

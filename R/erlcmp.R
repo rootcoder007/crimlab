@@ -58,7 +58,7 @@
 #'   *Operations Research*, 49(4), 549-564.
 #'   \doi{10.1287/opre.49.4.549.11228}
 #' @seealso [erlstf()], [erlq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lam <- 6 + 4 * sin(2 * pi * (0:23) / 24)
 #' r <- erlcmp(lam, mu = 1, tgt = 0.2, rules = c("none", "mean", "inf"),
 #'             nstep = 10)

@@ -76,6 +76,7 @@ a function; \code{sev} not \code{"warning"} or \code{"fatal"}; \code{data} not a
 frame; \code{rules} not a rule or a list of rules.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(id = c(1, 2, 2, 4), age = c(34, -1, 51, NA),
                 charge = c("assault", "theft", "theft", "arson"))
 r <- list(
@@ -93,6 +94,7 @@ length(valrules(d[1, ], r))
 # a rule written as data
 valrules(d, list(rule = "btw", col = "age", lo = 0, hi = 120))
 try(rul("", function(v) TRUE))
+\dontshow{\}) # examplesIf}
 }
 \references{
 van der Loo, M. P. J. and de Jonge, E. (2021). Data validation

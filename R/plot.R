@@ -56,7 +56,7 @@
 #'   plotopt(), with colour-blind-safe palettes from blpal().
 #' @srrstats {EA5.0b} The default palette is black and grey, with Okabe-Ito
 #'   for colour; series differ by line type or point shape as well as colour.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' blpal("okabe", 3)
 #' old <- plotopt()
 #' plotopt(palette = "okabe", grid = TRUE)

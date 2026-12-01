@@ -44,7 +44,7 @@
 #'   (Dawid and Mortera), 18 (Pan, Chen and Kafadar) and 19 (Pigoli, Hall
 #'   and Aston). \doi{10.1201/9780367527709}
 #' @seealso [glsmch()], [adhpmi()], [lrdec()], [bnet()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' op <- par(no.readonly = TRUE)
 #' plot(lrdec(c(10, 1000, 1e5), prior = 0.01))
 #' plot(adhpmi(rep(c(12, 18), 60), ldt = 6, req = c(500, 900)))

@@ -184,6 +184,7 @@ Constant priorities give the diagonal (area 0).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 n <- 500
 x <- runif(n)
@@ -194,6 +195,7 @@ r <- cstcrv(pri = 2 * x / cost, y, d, m1 = 1, m0 = 0, ps = 0.5,
             cost = cost, nboot = 50)
 r
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sun, H., Du, S. and Wager, S. (2021). Treatment allocation under

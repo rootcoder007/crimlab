@@ -38,6 +38,7 @@ on data (his Figures 2 and 3 have no line: \code{line = FALSE}). Panel 2:
 position comes from the core result (\code{lx}, \code{ly}, \code{lv}, \code{box}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 V <- matrix(runif(400, -2, 2), 200)
 C <- rbind(c(-1, 0), c(1, 0.5), c(0, -1), c(0.5, 1.2))
@@ -46,4 +47,5 @@ plot(losgeo(V, C))
 g <- losgeo(rbind(c(-3, 3), c(-2.3, 2.6), c(1.2, 0.6), c(1, -1)),
             rbind(c(-2, 2), c(2, -2)))
 plot(g, which = 1, vlab = c("X", "X'", "Y'", "Y"), clab = c("A", "B"))
+\dontshow{\}) # examplesIf}
 }

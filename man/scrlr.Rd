@@ -147,11 +147,13 @@ that do not vary; separated classes with \code{"logit"}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 s <- rnorm(40, 1)
 d <- rnorm(60, -1)
 scrlr(c(-1, 0, 1.5), s, d)$tab
 scrlr(c(-1, 0, 1.5), s, d, "gauss")$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

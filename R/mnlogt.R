@@ -220,7 +220,7 @@
 #'   Wiley. (The baseline-category logit, its score and information.)
 #' @seealso [gologt()] and [acatlg()] for ordered outcomes, [lgtreg()] for
 #'   two categories, [mlvlgt()] for decisions nested in decision makers.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 400
 #' d <- data.frame(night = rbinom(n, 1, 0.4), age = rnorm(n))

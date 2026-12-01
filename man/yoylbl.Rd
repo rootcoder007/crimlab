@@ -49,12 +49,14 @@ The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
 \code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 fylbl(c(2023, 2024))
 fylbl(2023, sep = "-", short = FALSE)
 # simulated admissions to custody by fiscal year
 y <- yoypx(c(120, 131, 98), 2021:2023)
 yoylbl(y, fylbl)
 yoylbl(y, c("2023" = "the last year"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=yoypx]{yoypx()}}, \code{\link[=yoysmry]{yoysmry()}}, \code{\link[=yoywr]{yoywr()}}.

@@ -116,10 +116,12 @@ n)}{O(nx ny n)} counts, one sort, union-find. Assumption: planar
 coordinates; the areas depend on \code{r}, the grid and \code{top}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- c(rnorm(30, 2, 0.2), runif(60, 0, 10))
 y <- c(rnorm(30, 2, 0.2), runif(60, 0, 10))
 stacel(x, y, win = c(0, 10, 0, 10), r = 0.75, top = 5, minpts = 5)$clusters
+\dontshow{\}) # examplesIf}
 }
 \references{
 Block, R. L. and Block, C. R. (1995). Space, place and

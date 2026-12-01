@@ -134,6 +134,7 @@ no small-sample correction of \eqn{\tau^2}{tau2}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Table 21.4: 5 + log(pAUC) of 12 conditions, weights 1 / CI length
 y <- c(1.31112, 1.72983, 0.92546, 1.87643, 1.49344, 1.22774, 1.08798,
        1.58875, 1.70316, 0.98262, 0.65719, 1.49344)
@@ -150,6 +151,7 @@ r$pool
 op <- par(no.readonly = TRUE)
 plot(r)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new

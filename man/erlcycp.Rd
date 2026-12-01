@@ -61,11 +61,13 @@ of a step rate has no title unless \code{main} gives one.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2, rules = "savg")
 op <- par(no.readonly = TRUE)
 plot(e, type = "rate")
 plot(e)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP

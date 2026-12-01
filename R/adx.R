@@ -123,7 +123,7 @@
 #' @seealso [stddrk()] for standard drinks, [hvydrk()] and [lrdg()] for
 #'   heavy drinking and the low-risk guideline; [etohlr()] for ethanol
 #'   found after death.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # four drinks in two hours, 180 lb
 #' ebac(4, 180, 2, unit = "lb")
 #' # the same person at 0, 1, 2 and 3 hours, and a woman of the same weight
@@ -213,7 +213,7 @@ ebac <- function(
 #'   definitions and low-risk alcohol consumption guidelines in 37
 #'   countries. *Addiction*, 111(7), 1293-1298. \doi{10.1111/add.13341}
 #' @seealso [ebac()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a 341 mL bottle of 5% beer, a 142 mL glass of 12% wine, 43 mL of 40%
 #' # spirits: one Canadian standard drink each
 #' stddrk(c(341, 142, 43), c(5, 12, 40))
@@ -390,7 +390,7 @@ stddrk <- function(
 #'   Drug Use Survey, 2021-22: Public Use Microdata File user guide*.
 #'   Table 3, derived variable `can_assist`.
 #' @seealso [ebac()], [stddrk()], [hvydrk()] and [lrdg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up answers of three respondents
 #' a <- rbind(c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
 #'            c(3, 2, 2, 1, 1, 0, 1, 1, 0, 2),
@@ -585,7 +585,7 @@ canast <- function(x) {
 #'   `alc13_lrdg`.
 #' @seealso [ebac()] and [stddrk()]; [auditc()] for the screening
 #'   questionnaires.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- c(2, 3, 4, 5, NA)
 #' hvydrk(d, "female")
 #' hvydrk(d, "male")

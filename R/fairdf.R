@@ -169,7 +169,7 @@
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 200)
 #' y <- rbinom(400, 1, 0.3)
@@ -269,7 +269,7 @@ fairdf <- function(pred, grp = NULL, y = NULL, base = NULL, conf = 0.95,
 #'   Barman, P. K. and Barman, P. K. (2026). Spatial disparities in
 #'   simulated patrol detection: a reproducible generative-model audit
 #'   across Baltimore and Chicago. \doi{10.48550/arXiv.2603.18987}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 600
 #' g <- sample(c("a", "b"), n, TRUE)
@@ -365,7 +365,7 @@ tmpaud <- function(pred, grp = NULL, period = NULL, city = NULL,
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(1, 2, 2.5, 6)
 #' h <- c(0.10, 0.20, 0.60, 0.65)
 #' # scores on a scale of 0 to 1 against distances in years

@@ -77,11 +77,13 @@ and 1,054.7 of a total 1,660,753.9).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 f <- runif(200, 500, 20000)
 y <- rpois(200, 0.002 * f^0.8)
 r <- curepl(y, 0.002 * f^0.8, x = f)
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

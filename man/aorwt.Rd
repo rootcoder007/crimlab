@@ -94,10 +94,12 @@ is not modelled. The offsets and their change times must be those of
 the place's clock; they are not looked up.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 f <- as.POSIXct(c("2024-03-04 22:00", "2024-03-05 09:30"), tz = "UTC")
 t <- as.POSIXct(c("2024-03-05 02:00", "2024-03-05 10:30"), tz = "UTC")
 a <- aorwt(f, t, bw = 3600, nb = 24, origin = 0)
 a$tot
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ratcliffe, J. H. (2002). Aoristic signatures and the

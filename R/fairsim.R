@@ -74,7 +74,7 @@
 #'   across Baltimore and Chicago. arXiv preprint 2603.18987, version 3.
 #'   \doi{10.48550/arXiv.2603.18987}
 #' @seealso [nordet()], and the audits [fairdf()], [scrdsp()] and [calaud()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- fairsim(2000, seed = 1)
 #' head(d)
 #' # the injected ratio is 1 - 0.5
@@ -140,7 +140,7 @@ fairsim <- function(n = 2000, groups = c("A", "B"), props = NULL,
 #'   across Baltimore and Chicago. arXiv preprint 2603.18987, version 3.
 #'   \doi{10.48550/arXiv.2603.18987}
 #' @seealso [fairsim()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' inc <- matrix(runif(20), ncol = 2)
 #' off <- matrix(runif(10), ncol = 2)

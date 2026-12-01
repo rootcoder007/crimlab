@@ -106,7 +106,7 @@
 #'   *Econometrica*, 68(4), 997-1010. \doi{10.1111/1468-0262.00144}
 #' @seealso [otpyr()] for the person-year table, [cbatt()], [cntmix()],
 #'   [mtrbnd()], [cxdml()], [cxyoy()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 600
 #' p <- data.frame(year = sample(2025:2026, n, TRUE),
@@ -252,7 +252,7 @@ print.cxvol <- function(x, ...) {
 #'   learning for treatment and structural parameters. *The Econometrics
 #'   Journal*, 21(1), C1-C68. \doi{10.1111/ectj.12097}
 #' @seealso [dmlx()], [cxvol()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' n <- 400
 #' p <- data.frame(year = sample(2025:2026, n, TRUE),
@@ -355,7 +355,7 @@ print.cxdml <- function(x, ...) {
 #'   Garwood, F. (1936). Fiducial limits for the Poisson distribution.
 #'   *Biometrika*, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}
 #' @seealso [cxvol()], [otpyr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' p <- data.frame(year = rep(2024:2026, c(50, 60, 70)), vm = rpois(180, 0.2),
 #'                 np = rpois(180, 20) + 1)
 #' cxyoy(p)

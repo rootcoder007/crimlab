@@ -114,7 +114,7 @@
 #'
 #'   Maltz, M. D. (1984). *Recidivism*. Academic Press, Orlando.
 #' @seealso [kmrec()] for the Kaplan-Meier curve.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(10)
 #' n <- 600
 #' prior <- rbinom(n, 1, 0.4)

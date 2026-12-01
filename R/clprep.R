@@ -106,7 +106,7 @@
 #'   `source` (the publisher and table it lays out).
 #' @seealso [prechk()] to check a table against a preset's layout, and
 #'   [catchk()] to audit categorical columns.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' head(clprep())
 #' # a table laid out as the published OTIS c01 table (numbers made up)
 #' d <- data.frame(EndFiscalYear = rep(2020:2022, each = 2),

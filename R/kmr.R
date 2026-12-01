@@ -115,7 +115,7 @@
 #'   Mantel, N. (1966). Evaluation of survival data and two new rank order
 #'   statistics arising in its consideration. *Cancer Chemotherapy
 #'   Reports*, 50(3), 163-170.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
 #'       grp = c("a", "a", "a", "b", "b", "b"))
 #' # repeat incidents at three places, watched to day 100

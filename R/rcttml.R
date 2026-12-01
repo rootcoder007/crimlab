@@ -141,7 +141,7 @@
 #'   U.S. Food and Drug Administration (2023). *Adjusting for Covariates
 #'   in Randomized Clinical Trials for Drugs and Biological Products*.
 #'   Guidance for Industry, May 2023 (docket FDA-2019-D-0934).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(10)
 #' n <- 300
 #' d <- data.frame(prior = rpois(n, 2), age = runif(n, 18, 50),

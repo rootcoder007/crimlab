@@ -77,7 +77,9 @@ different lengths; \code{grp} not one label per site; \code{level} outside
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

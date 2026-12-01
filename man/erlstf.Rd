@@ -214,12 +214,14 @@ number from 4 to 1e4.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lam <- c(20, 15, 12, 10, 12, 20, 40, 60, 70, 75, 80, 80,
          85, 80, 80, 85, 90, 95, 90, 80, 70, 55, 40, 30)
 # 90 per cent of calls answered within 15 seconds, 4-minute calls
 s <- erlstf(lam, mu = 15, tgt = 0.9, t = 15 / 3600)
 s$tab$c
 erlstf(80, mu = 15, tgt = 0.2, by = "pw")$tab[, c("c", "pw", "csr")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

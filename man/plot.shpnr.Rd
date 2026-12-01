@@ -31,7 +31,9 @@ plots of the distance to the true centre by number of points on a log
 scale, for one error level (their Figures 5 and 6).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 plot(shpnr(z, step = 4, nstart = 50))
+\dontshow{\}) # examplesIf}
 }

@@ -119,10 +119,12 @@ formulas say. Missing values in \code{x} are refused.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- rbind(c(prior = 4, prog = 0), c(prior = 1, prog = 0),
            c(prior = 6, prog = 0))
 rcours(x, c(prior = 0.3, prog = -0.8), b = -1, act = "prog",
        hi = c(Inf, 2), grp = c("a", "a", "b"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ustun, B., Spangher, A. and Liu, Y. (2019). Actionable

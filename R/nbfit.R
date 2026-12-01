@@ -60,7 +60,7 @@
 #'   Statistical Learning*, 2nd ed. Springer, New York, ch. 6.
 #'   \doi{10.1007/978-0-387-84858-7}
 #' @seealso [ldafit()], [knnfit()], [rcalib()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- data.frame(age = rnorm(200, 30, 8),
 #'                 prior = factor(sample(c("none", "some"), 200, TRUE)))

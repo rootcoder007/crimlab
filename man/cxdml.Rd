@@ -102,6 +102,7 @@ too small), and learners whose errors shrink fast enough.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 n <- 400
 p <- data.frame(year = sample(2025:2026, n, TRUE),
@@ -110,6 +111,7 @@ p <- data.frame(year = sample(2025:2026, n, TRUE),
                 rc = sample(c("A", "B"), n, TRUE), cx = rbinom(n, 1, 0.3))
 p$vm <- rpois(n, exp(-1.5 + 0.4 * p$cx))
 cxdml(p, lrn = "glm")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,

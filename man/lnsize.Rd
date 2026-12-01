@@ -99,9 +99,11 @@ assume equal chances \eqn{1 / k} under fairness.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 40 mock witnesses, a lineup of six, the suspect in position 3
 ch <- c(rep(3, 15), rep(1, 5), rep(2, 6), rep(4, 4), rep(5, 7), rep(6, 3))
 lnsize(ch, k = 6, susp = 3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Malpass, R. S. (1981). Effective size and defendant bias in eyewitness

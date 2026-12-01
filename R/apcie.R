@@ -107,7 +107,7 @@
 #'   conventional generalized linear models. *Sociological Methodology*,
 #'   34(1), 75-110. \doi{10.1111/j.0081-1750.2004.00148.x}
 #' @seealso [cntreg()] for the Poisson fit with other designs
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # arrests by five-year age group (rows) and five-year period (columns)
 #' set.seed(11)
 #' ag <- c(-1, 0.5, 0.2, -0.3, -0.6)

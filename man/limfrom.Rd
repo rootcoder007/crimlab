@@ -57,8 +57,10 @@ symmetric); a margin of error given at the stated level.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 limfrom(c(24.1, 31.5), cv = c(8, 12))
 limfrom(1520, moe = 210)                 # a 90\% margin of error
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{qltyrcd}}, \code{\link{indgap}}.

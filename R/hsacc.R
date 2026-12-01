@@ -96,7 +96,7 @@
 #'   Drawve, G. (2016). A metric comparison of predictive hot spot
 #'   techniques and RTM. *Justice Quarterly*, 33(3), 369-397.
 #'   \doi{10.1080/07418825.2014.904393}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(12)
 #' risk <- rgamma(400, 0.5)
 #' before <- rpois(400, risk)

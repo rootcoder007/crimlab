@@ -141,12 +141,14 @@ choice does. A beta-binomial model of examiner heterogeneity is not fitted.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the latent print responses of Ulery et al. (2011), value for ID
 truth <- rep(c(TRUE, FALSE), c(3663 + 1856 + 450, 6 + 455 + 3622))
 call <- rep(c("id", "inc", "excl", "id", "inc", "excl"),
             c(3663, 1856, 450, 6, 455, 3622))
 bbxerr(truth, call)$rate
 bbxerr(truth, call, inc = "include")$lr
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kaye, D. H. (2020). Frequentist methods for statistical inference. In

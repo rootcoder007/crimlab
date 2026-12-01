@@ -83,8 +83,10 @@ None: the words are a convention attached to the number.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lrverb(c(0.002, 1, 50, 2e4, 1e7))
 lrverb(c(0.002, 1, 50, 2e4, 1e7), "nordgaard")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Aitken, C. and Taroni, F. (2020). The history of forensic inference and

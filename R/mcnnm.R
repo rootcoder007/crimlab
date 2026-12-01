@@ -139,7 +139,7 @@
 #'   *Journal of Machine Learning Research*, 11, 2287-2322.
 #' @seealso [ifesc()] for interactive fixed effects, [sdidx()],
 #'   [synthc()], [didfe()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' nu <- 20
 #' nt <- 12

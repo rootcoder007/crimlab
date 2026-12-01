@@ -106,6 +106,7 @@ of each cell are comparable across periods and cities.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 600
 g <- sample(c("a", "b"), n, TRUE)
@@ -115,6 +116,7 @@ pr <- c(south = 0.2, north = 0.3)[cty]
 pr[g == "a"] <- 0.4
 p <- rbinom(n, 1, pr)
 tmpaud(p, g, per, cty)$cities
+\dontshow{\}) # examplesIf}
 }
 \references{
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities in

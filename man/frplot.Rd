@@ -75,6 +75,7 @@ and Mortera 2020). The graph of the network is not drawn.}
 }
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 op <- par(no.readonly = TRUE)
 plot(lrdec(c(10, 1000, 1e5), prior = 0.01))
 plot(adhpmi(rep(c(12, 18), 60), ldt = 6, req = c(500, 900)))
@@ -84,6 +85,7 @@ wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),
 cpt <- list(cab = c(white = 0.62, blue = 0.38), witness = wit)
 plot(bnet(cpt, ev = c(witness = "blue")))
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.) (2020).

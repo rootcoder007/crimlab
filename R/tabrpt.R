@@ -86,7 +86,7 @@
 #'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #' @seealso The steps: [catchk()], [yoypx()], [grprr()], [trndrr()];
 #'   [pbbnd()] for the rounding envelope.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(year = rep(2019:2023, 2),
 #'                 svc = rep(c("A", "B"), each = 5),
 #'                 n = c(120, 131, 98, 105, 140, 30, 28, 41, 25, 33),

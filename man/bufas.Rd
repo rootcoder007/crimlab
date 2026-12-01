@@ -93,11 +93,13 @@ street network it can be much longer.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 p <- cbind(x = runif(200, 0, 5000), y = runif(200, 0, 5000))
 b <- bufas(p, site = cbind(c(1000, 3500), c(1200, 3000)),
            comp = cbind(c(2500, 4500), c(500, 4000)), r = 330)
 b
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bowers, K. J. and Johnson, S. D. (2003). Measuring the

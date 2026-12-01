@@ -134,11 +134,13 @@ recycle; available hours \eqn{A \le 0}{A <= 0} for a scheme (named).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the three schemes of Wilson and Weiss (2014), tables 3.5 to 3.7
 srfac(c(8, 10, 12), c(1222.5, 1950.5, 2704))
 # the Police Allocation Manual's worksheet 8.2, and the cost of
 # 2,000 hours of shortfall at $50 an hour
 srfac(8, 275.2 + 138.7, aww = 40, wage = 50, short = 2000)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wilson, J. M. and Weiss, A. (2014). \emph{A Performance-Based Approach to

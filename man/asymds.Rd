@@ -69,6 +69,7 @@ turned into dissimilarities first, for example by the gravity model the
 book uses (not done here).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Borg and Groenen (2005), eq. 23.4: four Morse codes
 P <- matrix(c(92, 5, 4, 8, 4, 84, 38, 62, 6, 37, 87, 17, 13, 31, 17, 88),
             4)
@@ -77,6 +78,7 @@ set.seed(1)
 x <- matrix(rnorm(12), 6)
 P2 <- as.matrix(dist(rbind(x + rep(c(0.5, 0), each = 6), x)))[1:6, 7:12]
 asymds(P2, model = "slide")$slide
+\dontshow{\}) # examplesIf}
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern

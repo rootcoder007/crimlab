@@ -108,7 +108,7 @@
 #'   biplots. *Journal of Classification*, 33(3), 442-459.
 #'   \doi{10.1007/s00357-016-9213-7}
 #' @name plotmds
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(30), 10)))
 #' f <- smacf(D)

@@ -63,7 +63,9 @@ likelihoods, so it is finite where both are.
 hypothesis, with parameters known (from reference data).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 preslr(c(1.9, 2.3, 2.1), m1 = 2, s1 = 0.3, m2 = 1, s2 = 0.4)
+\dontshow{\}) # examplesIf}
 }
 \references{
 ENFSI (2015). \emph{ENFSI Guideline for Evaluative Reporting in Forensic

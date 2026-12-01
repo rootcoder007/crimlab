@@ -138,6 +138,7 @@ from 0 to 2147483647.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 fr <- data.frame(e = runif(200), n = runif(200), calls = rpois(200, 20) + 1)
 s <- ppssmp(fr$calls, 20, seed = 3)
@@ -146,6 +147,7 @@ head(s$draw)
 ppssmp(fr$calls, 20, "lpm", x = fr[, c("e", "n")], seed = 3)$bal
 ppssmp(fr$calls, 20, "cube", x = fr[, c("calls", "e")], seed = 3)$bal
 try(ppssmp(fr$calls, 20, "lpm", seed = 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Brus, D. J. (2022). \emph{Spatial Sampling with R}. Chapman and Hall/CRC,

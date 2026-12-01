@@ -70,10 +70,12 @@ lengths, no record with \code{id}, \code{ra} and \code{rb} all present, an unkno
 \code{ord}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ra <- c("East", "East", "West", "North", "North")
 rb <- c("East", "West", "West", "North", "East")
 plcvol(ra, rb, id = c(1, 1, 1, 2, 2))
 plcvol(ra, rb, id = c(1, 1, 1, 2, 2), ord = "given")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data

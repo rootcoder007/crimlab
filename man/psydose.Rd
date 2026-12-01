@@ -75,11 +75,13 @@ for it; \code{dose} or \code{mush} not positive finite numbers; \code{unit} not
 \code{"kg"} or \code{"lb"}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 psydose()$tab
 psydose(weight = 85)$tab[1:7, ]
 psydose(weight = 60, dose = 25)$conv
 psydose(mush = c(1, 3.5))$mush
 try(psydose(dose = 25))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Brown, R. T., Nicholas, C. R., Cozzi, N. V., Gassman, M. C., Cooper,

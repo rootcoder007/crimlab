@@ -164,11 +164,13 @@ least squares is \code{hwfc()}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 y <- 50 + 0.4 * (1:72) + 8 * sin(2 * pi * (1:72) / 12) + rnorm(72, 0, 2)
 e <- etsfit(y, per = 12, h = 12, nsim = 200, seed = 1)
 e
 plot(e)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hyndman, R. J. and Khandakar, Y. (2008). Automatic time series

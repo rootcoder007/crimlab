@@ -142,6 +142,7 @@ large-sample, and its variance treats the weights as fixed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 3000
 off <- sample(sprintf("o\%02d", 1:12), n, TRUE)
@@ -149,6 +150,7 @@ night <- rbinom(n, 1, ifelse(off \%in\% c("o01", "o02"), 0.7, 0.3))
 y <- rbinom(n, 1, plogis(-1 + night + 0.8 * (off == "o03")))
 ibench(y, off, data.frame(night), minn = 50)
 ibench(y, off, data.frame(night), minn = 50, dr = TRUE)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ridgeway, G. and MacDonald, J. M. (2009). Doubly robust internal

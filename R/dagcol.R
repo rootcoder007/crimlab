@@ -120,7 +120,7 @@
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [colarr()] for the bias of conditioning on a collider.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # offending and mental illness both raise the chance of arrest; a study
 #' # of arrestees conditions on the collider "arrest"
 #' g <- dagcol(c("offend", "mental", "policing", "arrest"),

@@ -124,6 +124,7 @@ a correctly specified logistic model for \eqn{S}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 n <- 600
 d <- data.frame(age = rnorm(n, 35, 10), prior = rpois(n, 1.5))
@@ -131,6 +132,7 @@ d$s <- rbinom(n, 1, plogis(-1 + 0.04 * (d$age - 35) + 0.3 * d$prior))
 g <- gensw(d, "s", c("age", "prior"), target = "transport")
 g
 g$bal
+\dontshow{\}) # examplesIf}
 }
 \references{
 Stuart, E. A., Cole, S. R., Bradshaw, C. P. and Leaf, P. J. (2011).

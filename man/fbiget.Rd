@@ -133,6 +133,7 @@ again as R tries it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 \dontrun{
 # needs the internet and a key in FBI_API_KEY
 v <- fbiget("summarized", "VT", "V", from = 2022)
@@ -142,6 +143,7 @@ a <- fbiget("agency", "VT")
 fbiget("pe", "VT", from = 2020, to = 2022)
 }
 try(fbiget("nibrs", "VT", from = 2022))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Federal Bureau of Investigation. \emph{Crime Data Explorer}, and its API

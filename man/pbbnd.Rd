@@ -109,8 +109,10 @@ published totals that would narrow them are not used.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pbbnd(c("1,240", "35", "<5", "x"), rnd = 5, suplim = 10)
 pbbnd(c(120, 15), rnd = 5, prev = c(100, 20), pop = 5e4)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=yoypx]{yoypx()}} for the change of a published series with exact

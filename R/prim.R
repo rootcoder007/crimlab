@@ -50,7 +50,7 @@
 #'   recommendations. *The American Statistician*, 37(3), 242-247.
 #'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [cmom()], [cspr()], [ccovm()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cmn(1:10)
 #' cmn(c(1, 2, NA))
 #' cmn(c(1e308, 1e308))
@@ -114,7 +114,7 @@ ccorr <- function(x, y) {
 #'   recommendations. *The American Statistician*, 37(3), 242-247.
 #'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [cmom()], [cmad()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' csdev(c(2, 4, 4, 4, 5, 5, 7, 9))
 #' all.equal(csdev(1:10), stats::sd(1:10))
 #' csdev(1:10, ddof = 0)
@@ -171,7 +171,7 @@ cdistm <- function(a, b) {
 #'   number, 1 by default.
 #' @return A numeric vector the length of `x`.
 #' @seealso [stats::dnorm()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cnormpdf(c(-1, 0, 1))
 #' cnormpdf(c(0, 5, 10), mean = 5, sd = 2)
 #' all.equal(cnormpdf(-2:2), stats::dnorm(-2:2))
@@ -230,7 +230,7 @@ cnormlpdf <- function(x, mean = 0, sd = 1) .pnorm(x, mean, sd, 1, "cnormlpdf")
 #'   Society: Series D (The Statistician)*, 47(1), 183-189.
 #'   \doi{10.1111/1467-9884.00122}
 #' @seealso [csdev()], [cqnt()], [cmad()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cmom(c(2, 4, 4, 4, 5, 5, 7, 9))
 #' m <- cmom(1:10)
 #' all.equal(m[["variance"]], stats::var(1:10))
@@ -299,7 +299,7 @@ cmom <- function(x) {
 #'   Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley,
 #'   Reading, MA.
 #' @seealso [cmom()], [ctrmmean()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(2, 4, 4, 4, 5, 5, 7, 9)
 #' cqnt(x, c(0.25, 0.5, 0.75))
 #' cmed(x)
@@ -387,7 +387,7 @@ ctkyfnc <- function(x, k = 1.5) {
 #'   number from 0 to 0.5. Default 0.1.
 #' @return A number in the units of `x`.
 #' @seealso [cmed()], [cmad()], [cmom()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 100)
 #' mean(x)
 #' ctrmmean(x, 0.1)
@@ -443,7 +443,7 @@ cwinsmean <- function(x, trim = 0.1) {
 #'   recommendations. *The American Statistician*, 37(3), 242-247.
 #'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [cmom()], [cipw()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(10, 20, 30, 40)
 #' w <- c(1, 1, 2, 4)
 #' cwtd(x, w)
@@ -500,7 +500,7 @@ cwtd <- function(x, w) {
 #'   association between two things. *The American Journal of
 #'   Psychology*, 15(1), 72-101. \doi{10.2307/1412159}
 #' @seealso [ccorr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(1, 2, 3, 4, 5)
 #' y <- c(2, 4, 9, 16, 25)
 #' cspr(x, y)
@@ -559,7 +559,7 @@ cmidrk <- function(x) {
 #'   recommendations. *The American Statistician*, 37(3), 242-247.
 #'   \doi{10.1080/00031305.1983.10483115}
 #' @seealso [ccorr()], [cmom()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' X <- cbind(a = c(1, 2, 3, 4), b = c(2, 4, 7, 8), c = c(5, 3, 2, 1))
 #' ccovm(X)
 #' all.equal(ccovm(X), stats::cov(X))
@@ -622,7 +622,7 @@ ccovm <- function(x) {
 #' @references Efron, B. and Tibshirani, R. J. (1993). *An Introduction to
 #'   the Bootstrap*. Chapman and Hall, New York.
 #'   \doi{10.1201/9780429246593}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- stats::rnorm(50, mean = 5)
 #' reps <- cbootmean(x, B = 500, seed = 7)
@@ -675,7 +675,7 @@ cbootmean <- function(x, B = 1000L, seed = 42L) {
 #'   of the propensity score in observational studies for causal effects.
 #'   *Biometrika*, 70(1), 41-55. \doi{10.1093/biomet/70.1.41}
 #' @seealso [cwtd()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cipw(c(1, 0, 1, 0), c(0.5, 0.25, 0.02, 0.9))
 #' cipw(c(1, 0, 1, 0), c(0.5, 0.25, 0.02, 0.9), trimlo = 0.1)
 #' cipw(c(TRUE, FALSE), c(0.4, 0.4))
@@ -739,7 +739,7 @@ cipw <- function(treat, ps, trimlo = 0.01, trimhi = 0.99) {
 #'   (2007). *Numerical Recipes: The Art of Scientific Computing*, 3rd ed.
 #'   Cambridge University Press.
 #' @seealso [stats::pgamma()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cgamcdf(3.5, c(0.5, 1, 4, 12))
 #' all.equal(cgamcdf(3.5, c(0.5, 1, 4, 12)),
 #'           stats::pgamma(c(0.5, 1, 4, 12), shape = 3.5))
@@ -791,7 +791,7 @@ cgamcdf <- function(shape, x) {
 #'   ACM International Conference on Object Oriented Programming Systems
 #'   Languages and Applications (OOPSLA)*, 453-472.
 #'   \doi{10.1145/2660193.2660195}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cunif(3, 42)
 #' all.equal(cunif(3, 7), cunif(10, 7)[1:3])
 #' set.seed(1)

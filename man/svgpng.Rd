@@ -130,6 +130,7 @@ unreadable attribute is left at its default, as SVG asks.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- paste0(
   '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60">',
   '<rect width="100\%" height="100\%" fill="#FFFFFF"/>',
@@ -143,6 +144,7 @@ f <- tempfile(fileext = ".png")
 svgpng(s, f, scale = 1)
 print(pngrd(f))
 unlink(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Porter, T. and Duff, T. (1984). Compositing digital images.

@@ -119,7 +119,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [medpth()], [dagcol()], [xpcp()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(g = rep(0:1, each = 3), x = c(0.5, 1, 1.5, 2.5, 3, 3.5))
 #' # the score does not read g, yet it is not counterfactually fair
 #' r <- cfair(d, list(x = "g"), "g", c("(const)" = -2, x = 1),

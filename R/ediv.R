@@ -83,7 +83,7 @@
 #' method. *Journal of Classification* 22(2), 151-183.
 #' \doi{10.1007/s00357-005-0012-9}
 #' @seealso [cpelt()] for changes in mean with a penalty.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- c(rnorm(60), rnorm(60, 0, 3), rnorm(60, 2))
 #' e <- ediv(x, nperm = 99, seed = 1)

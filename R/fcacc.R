@@ -77,7 +77,7 @@
 #'   Koenker, R. and Bassett, G. (1978). Regression quantiles.
 #'   *Econometrica*, 46(1), 33-50. \doi{10.2307/1913643}
 #' @seealso [fcroll()] for backtests, [hwfc()] and [sarfc()] for forecasts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' x <- 50 + 10 * sin(2 * pi * (1:96) / 24) + rnorm(96, 0, 3)
 #' y <- x[73:96]

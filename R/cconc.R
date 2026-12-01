@@ -126,7 +126,7 @@
 #'   G. B. (2007). Growth, innovation, scaling, and the pace of life in
 #'   cities. *Proceedings of the National Academy of Sciences*, 104(17),
 #'   7301-7306. \doi{10.1073/pnas.0610172104}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- rnbinom(200, mu = 2, size = 0.4)
 #' r <- cconc(n, nsim = 200, seed = 1)
@@ -237,7 +237,7 @@ cconc <- function(
 #'   Hill, B. M. (1975). A simple general approach to inference about the
 #'   tail of a distribution. *The Annals of Statistics*, 3(5), 1163-1174.
 #'   \doi{10.1214/aos/1176343247}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' k <- floor(runif(400)^(-1 / 1.5))
 #' hilltl(k, xmin = 1)

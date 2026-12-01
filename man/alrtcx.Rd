@@ -72,10 +72,12 @@ record, no record with \code{id} and every flag present, \code{keep} not codes
 with one digit per flag.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 f <- data.frame(mh = c("Yes", "No", "No", "Yes"),
                 sr = c("No", "No", "Yes", "Yes"),
                 sw = c("No", "No", "No", "Yes"))
 alrtcx(f, id = c(1, 1, 2, 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data

@@ -169,6 +169,7 @@ Missing values are refused. Predictions that are all equal, or all
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 500
 x <- runif(n)
@@ -176,6 +177,7 @@ d <- rbinom(n, 1, 0.5)
 y <- x + d * 2 * x + rnorm(n)
 tau <- 2 * x + rnorm(n, sd = 0.2)  # stands for an out-of-fold fit
 catcal(y, d, tau, m = 2 * x, ps = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chernozhukov, V., Demirer, M., Duflo, E. and Fernandez-Val, I.

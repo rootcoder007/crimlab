@@ -84,7 +84,7 @@
 #'   Woolf, B. (1955). On estimating the relation between blood group and
 #'   disease. *Annals of Human Genetics*, 19(4), 251-253.
 #'   \doi{10.1111/j.1469-1809.1955.tb01348.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' vodtst(day = c(white = 600, black = 400),
 #'        night = c(white = 700, black = 300))
 #' # one table of groups by day and night
@@ -164,7 +164,7 @@ vodtst <- function(day, night = NULL, ref = 1, shift = NULL, level = NULL) {
 #' @return A named numeric vector: `exposed` and `unexposed` (the two risks),
 #'   `rr` (their ratio) and `or`. A risk closer to 1 than a double can hold
 #'   is returned as 1.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' orrisk(or = 3, rate = 0.4, share = 0.5)
 #' @export
 orrisk <- function(or, rate, share) {
@@ -221,7 +221,7 @@ orrisk <- function(or, rate, share) {
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' outtst(q = c(0.1, 0.5, 0.9), t = 0.3)
 #' @export
 outtst <- function(q, t, w = NULL) {
@@ -270,7 +270,7 @@ outtst <- function(q, t, w = NULL) {
 #'   `group`, `ref` (`TRUE` for the reference group), `cd` (contact per
 #'   resident), `fd` (force per contact) and `rd` (force per resident), each
 #'   against the reference group, with `rd = cd * fd`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dspbm(pop = c(a = 9000, b = 1000), contact = c(a = 900, b = 300),
 #'       force = c(a = 9, b = 6))
 #' @export
@@ -322,7 +322,7 @@ dspbm <- function(pop, contact, force, ref = 1) {
 #'   O'Brien, R. M. (1987). The interracial nature of violent crimes: a
 #'   reexamination. *American Journal of Sociology*, 92(4), 817-835.
 #'   \doi{10.1086/228584}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' pop <- c(a = 800, b = 200)
 #' dyadrt(count = outer(pop, pop) / 1000, pop = pop)
 #' @export

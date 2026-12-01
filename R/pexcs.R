@@ -108,7 +108,7 @@
 #'   Transportation, Washington, DC. As cited in the Highway Safety Manual
 #'   (2010), chapter 4, reference 6, p. 4-84 (not read here).
 #' @seealso [crtrt()], [ebsafe()], [ebshr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(21, 2, 5, 2, 1, 2, 0, 12, 3, 9)
 #' n <- c(35, 23, 34, 17, 17, 13, 11, 30, 20, 25)
 #' pexcs(x, n, lim = 0.6)

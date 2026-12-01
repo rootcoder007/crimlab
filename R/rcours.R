@@ -85,7 +85,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [lgtreg()] for a fitted linear score.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- rbind(c(prior = 4, prog = 0), c(prior = 1, prog = 0),
 #'            c(prior = 6, prog = 0))
 #' rcours(x, c(prior = 0.3, prog = -0.8), b = -1, act = "prog",

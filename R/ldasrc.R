@@ -102,7 +102,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [fairdf()], [suplrn()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' y <- c(1, 1, 0, 0, 1, 0, 1, 0)
 #' g <- rep(c("a", "b"), each = 4)
 #' p <- cbind(m1 = c(1, 1, 1, 0, 1, 1, 1, 0), m2 = c(1, 1, 0, 0, 1, 1, 0, 0),

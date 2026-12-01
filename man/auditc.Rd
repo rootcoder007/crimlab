@@ -122,6 +122,7 @@ in particular populations and are screens, not diagnoses.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up answers of three respondents
 a <- rbind(c(1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
            c(3, 2, 2, 1, 1, 0, 1, 1, 0, 2),
@@ -137,6 +138,7 @@ cudit(rbind(c(1, 0, 0, 0, 0, 0, 0, 0),
 canast(rbind(c(1, 0, 0, 0, 0, 0), c(3, 2, 0, 0, 0, 0),
              c(4, 4, 3, 3, 2, 2)))
 try(auditc(cbind(a[, 1:9], 3)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Saunders, J. B., Aasland, O. G., Babor, T. F., de la Fuente, J. R.

@@ -97,12 +97,14 @@ the window (an edge approximation); standard errors are large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- hwksim(c(log(0.02), 0.5, 1), 100, win = c(0, 10, 0, 10),
             sigma = 0.3, seed = 3)
 f <- sthwk(s$t, s$x, s$y, 100, win = c(0, 10, 0, 10))
 f
 sthwk(s$t, s$x, s$y, 100, win = c(0, 10, 0, 10), par = f$par,
       at = data.frame(t = 50, x = 5, y = 5))$lam
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mohler, G. O., Short, M. B., Brantingham, P. J., Schoenberg, F. P. and

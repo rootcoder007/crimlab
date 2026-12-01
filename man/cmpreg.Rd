@@ -121,10 +121,12 @@ information matrix that is not positive definite at the fit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- runif(200)
 y <- rbinom(200, 8, plogis(-1 + x))  # under-dispersed counts
 cmpreg(y, x)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

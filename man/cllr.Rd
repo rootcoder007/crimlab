@@ -64,7 +64,9 @@ two kinds equally (prior odds 1).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cllr(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Brummer, N. and du Preez, J. (2006). Application-independent

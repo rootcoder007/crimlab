@@ -67,10 +67,12 @@ fit the same events).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- hwksim(c(a0 = log(0.5), eta = 0.5, beta = 2), 200, seed = 1)
 r <- hwkres(hwkfit(x$t, 200))
 r
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ogata, Y. (1988). Statistical models for earthquake occurrences and

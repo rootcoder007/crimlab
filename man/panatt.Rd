@@ -251,6 +251,7 @@ estimated see \code{\link[=cipw]{cipw()}}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 300
 p <- data.frame(id = rep(1:n, 3), wave = rep(1:3, each = n),
@@ -266,6 +267,7 @@ r <- panatt(p, "id", "wave", x = c("age", "sex"), y = "arrest")
 r$per
 r$bal
 try(panatt(p, "id", "wave"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Robins, J. M., Rotnitzky, A. and Zhao, L. P. (1995). Analysis of

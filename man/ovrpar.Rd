@@ -37,6 +37,7 @@ the rule \code{flag} \code{TRUE} or \code{FALSE}, one of the rule \code{date} a
 \code{YYYY-MM-DD} date (as text), and the others text. Nothing is fetched.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- paste(
   "<h1>Director's Report - Case # 23-OFD-001</h1>",
   "<p>On January 6, 2023, the Barrie Police Service contacted the SIU.",
@@ -49,4 +50,5 @@ p <- ovrpar(r)
 p[, c("case_number", "police_service", "date_siu_notified_iso",
       "siu_investigators", "number_of_witness_officials",
       "age_affected", "directors_name")]
+\dontshow{\}) # examplesIf}
 }

@@ -153,6 +153,7 @@ unless \code{narm = TRUE}. No case weights.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 400
 a <- rbinom(n, 1, 0.5)
@@ -160,6 +161,7 @@ x <- cbind(prior = rpois(n, 1 + a), age = rnorm(n, 30, 8),
            noise = rnorm(n))
 y <- rbinom(n, 1, plogis(-1 + 0.5 * x[, "prior"] - 0.03 * x[, "age"]))
 prxaud(x, y, a, lrn = "logit")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. and Hyatt, J. (2015). Machine learning

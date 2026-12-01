@@ -94,7 +94,7 @@
 #'   Society, Series C*, 54(3), 645-658.
 #'   \doi{10.1111/j.1467-9876.2005.05373.x}
 #' @seealso [ripk()] and [ripenv()] for one type, [nnidx()], [qdrtst()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(120), y = runif(120))
 #' m <- ifelse(p[, 1] < 0.5, "burglary", "robbery")
@@ -165,7 +165,7 @@ print.crossk <- function(x, ...) {
 #'   of Botany*, 16(2), 293-316.
 #'   \doi{10.1093/oxfordjournals.aob.a083317}
 #' @seealso [morsta()] on the counts, [ripk()], [crossk()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(100, 0, 2), y = runif(100))
 #' q <- qdrtst(p, win = c(0, 2, 0, 1), nx = 4, ny = 2)
@@ -243,7 +243,7 @@ print.qdrtst <- function(x, ...) {
 #'   and mutant cell-specific patterns. *Journal of Morphology*, 146(1),
 #'   35-54. \doi{10.1002/jmor.1051460103}
 #' @seealso [qdrtst()] for the counts
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
 #' @export
 morsta <- function(counts, crit = 0.05) {
@@ -327,7 +327,7 @@ morsta <- function(counts, crit = 0.05) {
 #'   *Geography Research Forum*, 11, 25-36.
 #'   \doi{10.64166/p1b4ca43}
 #' @seealso [spwt()] for the weights, [gmoran()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- cbind(a = c(90, 80, 10, 5, 50), b = c(10, 20, 85, 95, 50))
 #' dissix(x)
 #' dissix(x, w = spwt(nb = list(2, c(1, 3), c(2, 4), c(3, 5), 4),

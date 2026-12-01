@@ -61,8 +61,10 @@ in proportion to the shares (area weights assume an even spread), as
 said above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # old areas a, b merge into A; c splits between A and B by area
 bndxw(from = c("a", "b", "c", "c"), to = c("A", "A", "A", "B"),
       x = c(3, 4, 5, 8), unit = c("a", "b", "b", "c"),
       w = c(1, 1, 0.25, 0.75))
+\dontshow{\}) # examplesIf}
 }

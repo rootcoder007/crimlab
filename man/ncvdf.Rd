@@ -158,6 +158,7 @@ interview of positive weight; a year whose interviews lack \code{V2117} or
 with).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 np <- 600
 pop <- data.frame(
@@ -179,6 +180,7 @@ ncvdf(inc, pop, c(2004, 2005), 2011, est = "total")
 ncvdf(inc, pop, 2004, 2011, est = "prev")
 ncvdf(inc, pop, 2011, 2011, by = "V3018",
       grp = c("(1) Male", "(2) Female"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Williams, R., Heller, D., Couzens, G. L., Shook-Sa, B., Berzofsky,

@@ -23,7 +23,7 @@
 #'   version), `latest` (character, the latest release, `NA` when the page
 #'   could not be reached) and `newer` (logical, `TRUE` when `latest` is
 #'   above `current`; `FALSE` when `latest` is `NA`). One line is printed.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' \donttest{
 #' # needs the internet
 #' updchk()
@@ -150,6 +150,18 @@ updrun <- function() {
     as.character(utils::packageVersion("crimlab")),
     file.path(tools::R_user_dir("crimlab", "cache"), "update")
   )
+}
+
+# Whether the help-page examples run (each one is wrapped in @examplesIf
+# isTRUE(getOption("crimlab.examples"))): in an interactive session, in the
+# project's CI (NOT_CRAN), on r-universe (MY_UNIVERSE) and on the package
+# website (IN_PKGDOWN), but not in CRAN's check, which runs them within a
+# ten-minute limit. An option the user has set is left as it is.
+.onLoad <- function(libname, pkgname) {
+  if (is.null(getOption("crimlab.examples"))) {
+    options(crimlab.examples = interactive() ||
+      any(nzchar(Sys.getenv(c("NOT_CRAN", "MY_UNIVERSE", "IN_PKGDOWN")))))
+  }
 }
 
 .onAttach <- function(libname, pkgname) {

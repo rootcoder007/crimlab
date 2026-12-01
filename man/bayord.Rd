@@ -148,6 +148,7 @@ accuracy depends on the chains having mixed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 300
 d <- data.frame(black = rbinom(n, 1, 0.4), agec = rnorm(n))
@@ -163,6 +164,7 @@ b <- bayord(d, "osl", c("black", "agec"), par = "agec", iter = 200,
 b$coef
 goprob(b, data.frame(black = 0:1, agec = 0))$ratio
 try(bayord(d, "osl", "black", psd = 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk

@@ -164,7 +164,7 @@
 #'   21(1), C1-C68. \doi{10.1111/ectj.12097}
 #' @seealso \code{\link{dmlx}} for double machine learning with other
 #'   learners and models.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated areas: exposure driven by x1, the outcome by the exposure and
 #' # x2
 #' set.seed(1)

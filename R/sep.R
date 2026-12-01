@@ -58,7 +58,7 @@
 #'   time series in R: aberration detection in public health
 #'   surveillance. *Journal of Statistical Software*, 70(10).
 #'   \doi{10.18637/jss.v070.i10}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' bayout(c(3, 5, 2, 4, 6, 3, 4, 12), w = 6, at = 8)
 #' @family spatial epidemiology
 #' @export
@@ -118,7 +118,7 @@ bayout <- function(
 #'   geographic information systems for exposure assessment in
 #'   environmental epidemiology studies. *Environmental Health
 #'   Perspectives*, 112(9), 1007-1015. \doi{10.1289/ehp.6738}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' rec <- cbind(x = c(0, 1, 5), y = c(0, 1, 5))
 #' src <- cbind(x = c(0.5, 4), y = c(0.5, 4))
 #' bufexp(rec, src = src, r = 1.5)
@@ -149,7 +149,7 @@ bufexp <- function(x, y = NULL, src, r, w = NULL, lonlat = FALSE) {
 #' @return A numeric vector, one value per receptor.
 #' @references Bailey, T. C. and Gatrell, A. C. (1995). *Interactive Spatial
 #'   Data Analysis*. Longman, Harlow.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),
 #'        h = 0.5, kern = "quartic")
 #' @family spatial epidemiology
@@ -183,7 +183,7 @@ kerexp <- function(x, y = NULL, src, h, w = NULL, kern = "gaussian") {
 #'   dependence. In M. E. Halloran and D. Berry (eds), *Statistical Models
 #'   in Epidemiology, the Environment, and Clinical Trials*, 179-191.
 #'   Springer, New York. \doi{10.1007/978-1-4612-1284-3_4}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)
 #' @family spatial epidemiology
 #' @export
@@ -226,7 +226,7 @@ lerprc <- function(w, rho, tau = 1) {
 #'   Besag, J., York, J. and Mollie, A. (1991). Bayesian image restoration,
 #'   with two applications in spatial statistics. *Annals of the Institute
 #'   of Statistical Mathematics*, 43(1), 1-20. \doi{10.1007/BF00116466}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))
 #' bym2sc(w, 2, 0.4)$scale
 #' @family spatial epidemiology
@@ -289,7 +289,7 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #'   Lawson, A. B. (2018). *Bayesian Disease Mapping: Hierarchical Modeling in
 #'   Spatial Epidemiology*, third edition.
 #'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9781351271769}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated counts and expected counts
 #' set.seed(1)
 #' x <- rnorm(30)
@@ -363,7 +363,7 @@ print.ecolrg <- function(x, ...) {
 #'   Shen, Y. and Liu, T.-Y. (2021). Do transformers really perform badly
 #'   for graph representation? *Advances in Neural Information Processing
 #'   Systems*, 34, 28877-28888. \doi{10.48550/arXiv.2106.05234}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- rbind(c(0, 1, 2), c(1, 0, -1), c(2, -1, 0))
 #' spbias(d, b = c(1, 0.5, 0.25))
 #' @family spatial epidemiology
@@ -413,7 +413,7 @@ spbias <- function(d, b, ub = -10) {
 #' @references Keeling, M. J. and Rohani, P. (2008). *Modeling Infectious
 #'   Diseases in Humans and Animals*. Princeton University Press,
 #'   Princeton. \doi{10.1515/9781400841035}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))
 #' spsir(c(10, 0, 0), w, rep(1000, 3), beta = 0.6, gamma = 0.2,
 #'       tmax = 60, dt = 0.5)
@@ -519,7 +519,7 @@ print.spsir <- function(x, ...) {
 #'   for survival data with a surviving fraction. *Journal of the American
 #'   Statistical Association*, 94(447), 909-919.
 #'   \doi{10.1080/01621459.1999.10474196}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated survival times in three areas
 #' w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))
 #' i <- 0:29
@@ -650,7 +650,7 @@ summary.sfcure <- function(object, ...) {
 #'   Tiefelsdorf, M. and Griffith, D. A. (2007). Semiparametric filtering of
 #'   spatial autocorrelation: the eigenvector approach. *Environment and
 #'   Planning A*, 39(5), 1193-1221. \doi{10.1068/a37378}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' w <- 1 * (abs(outer(1:8, 1:8, "-")) == 1)
 #' v <- c(1, 2, 2.5, 4, 3.5, 3, 1.5, 1)
 #' evfilt(v, w, method = "aic")

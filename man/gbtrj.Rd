@@ -178,6 +178,7 @@ numbers for \code{"poisson"} and \code{"zip"}, not 0 or 1 for \code{"logit"}, or
 outside \code{lo} to \code{hi} for \code{"cnorm"}; \code{lo} not below \code{hi}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 age <- 12:24
 lam <- list(low = exp(-2 + 0 * age), peak = exp(1 - 0.08 * (age - 17)^2))
@@ -190,6 +191,7 @@ r$groups
 r$stat[c("loglik", "bic", "entropy")]
 head(r$post)
 try(gbtrj(d, id = "id", y = "n", time = "age", k = 2, deg = 9))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nagin, D. S. and Land, K. C. (1993). Age, criminal careers, and

@@ -94,7 +94,7 @@
 #'   mapping for predicting spatial patterns of crime. *Security Journal*,
 #'   21(1-2), 4-28. \doi{10.1057/palgrave.sj.8350066}
 #' @seealso [knxnr()] for the near-repeat pattern itself.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' n <- 300
 #' p <- cbind(x = runif(n, 0, 2000), y = runif(n, 0, 2000))

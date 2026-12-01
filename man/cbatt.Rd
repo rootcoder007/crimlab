@@ -224,6 +224,7 @@ the standard deviation of the \eqn{B}{B} estimates (divisor \eqn{B -
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(400), 200)
 d <- rbinom(200, 1, plogis(x[, 1]))
@@ -238,6 +239,7 @@ cbatt(y, d, ps = e, norm = FALSE, se = "if")$res
 cbatt(y, d, ps = e, est = "psm", tgt = "att", repl = TRUE,
       calsc = "logit", calip = 0.2)$res
 try(cbatt(y, d, ps = e, est = "gcomp"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hainmueller, J. (2012). Entropy balancing for causal effects: a

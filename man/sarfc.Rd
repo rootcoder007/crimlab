@@ -56,9 +56,11 @@ last \eqn{h} values held out.
 one hold-out window.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 y <- rpois(60, 50 + 10 * sin(2 * pi * (1:60) / 12))
 sarfc(y, h = 6)[c("mape", "rmse")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Box, G. E. P. and Jenkins, G. M. (1970). \emph{Time Series

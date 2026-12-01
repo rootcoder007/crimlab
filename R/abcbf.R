@@ -140,7 +140,7 @@
 #'   application to fingerprint comparisons in forensic science. Technical
 #'   report, arXiv:1803.10121. \doi{10.48550/arXiv.1803.10121}
 #' @seealso [lrpost()], [tlvlr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s0 <- function(n) rnorm(n, 1)
 #' s1 <- function(n) rnorm(n, 0)
 #' r <- abcbf(0.8, s0, s1, n = 2e4, q = 0.02, seed = 1)

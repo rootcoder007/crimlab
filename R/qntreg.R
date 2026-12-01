@@ -284,7 +284,7 @@
 #'   regression models. *Journal of Quantitative Criminology*, 25(4),
 #'   341-370. \doi{10.1007/s10940-009-9066-x}
 #' @seealso [oaxbd()] for differences in means, [cntreg()] for counts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' n <- 300
 #' d <- data.frame(prior = rpois(n, 2), trial = rbinom(n, 1, 0.3))

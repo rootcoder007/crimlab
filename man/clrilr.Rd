@@ -54,10 +54,12 @@ unknown \code{type}.
 handled only by the pseudocount, which changes the small parts' logs.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- rbind(c(Ca = 60, P = 25, Fe = 10, Zn = 5),
            c(Ca = 80, P = 12, Fe = 6, Zn = 2))
 clrilr(x)
 clrilr(x, "ilr")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Aitchison, J. (1986). \emph{The Statistical Analysis of Compositional

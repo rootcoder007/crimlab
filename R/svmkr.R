@@ -82,7 +82,7 @@
 #'   Introduction to Statistical Learning with Applications in R*, 2nd ed.
 #'   Springer, New York, ch. 9. \doi{10.1007/978-1-0716-1418-1}
 #' @seealso [svmfit()], [rcalib()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = rnorm(120), b = rnorm(120))
 #' y <- ifelse(x[, 1] > 0, "east", "west")

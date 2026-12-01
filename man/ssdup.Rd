@@ -75,6 +75,7 @@ values, so values that differ only in formatting beyond what
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 p <- data.frame(
   inv = c("A1", "A1", "A2", "B7", "B7", "C3"),
   amt = c(500, 500, 120, 980, 980, 75),
@@ -84,6 +85,7 @@ p <- data.frame(
 )
 ssdup(p, same = c("inv", "amt", "date"), diff = "vendor")
 try(ssdup(p, same = "total"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nigrini, M. J. (2011). \emph{Forensic Analytics: Methods and Techniques

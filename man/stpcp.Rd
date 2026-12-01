@@ -64,8 +64,10 @@ period order; \eqn{k} the split; \eqn{K = \max_t |U_t|}{K = max |U_t|}.
 one step at most; Pettitt's p-value is approximate.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 stpcp(c(100, 104, 98, 60, 63, 58), x = 2018:2023)
 stpcp(c(100, 104, 98, 101, 97, 60, 63, 58, 61, 59), nperm = 999, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pettitt, A. N. (1979). A non-parametric approach to the change-point

@@ -162,7 +162,7 @@
 #'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
 #'   Causal Inference Tutorial* (version of 11 May 2023).
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(200 * 5), 200)
 #' y <- x[, 1] - 0.5 * x[, 2] + rnorm(200)
@@ -274,7 +274,7 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 2), 300)
 #' y <- rbinom(300, 1, plogis(0.5 + x[, 1] - x[, 2]))

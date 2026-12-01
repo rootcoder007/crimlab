@@ -143,6 +143,7 @@ percentile bootstrap intervals are rough for \eqn{B}{B} below about
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- stats::rgamma(300, shape = 2, rate = 0.5) # simulated
 f <- dstfit(x, nboot = 20)
@@ -155,6 +156,7 @@ dstfit(n, nboot = 0)$table[, c("family", "aic")]
 
 # a family the data do not allow
 try(dstfit(c(-1, 2, 3, 4, 5), fams = "gamma"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hill, B. M. (1975). A simple general approach to inference about the

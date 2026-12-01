@@ -118,7 +118,7 @@
 #'   \doi{10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I}
 #' @seealso [dastd()] when the groups differ in age or another make-up;
 #'   [sirex()] for observed against expected counts; [tabrpt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # use-of-force incidents per 1,000 contacts by perceived race
 #' grprr(c(white = 120, black = 95, other = 30),
 #'       c(white = 60000, black = 21000, other = 15000), per = 1000)
@@ -213,7 +213,7 @@ grprr <- function(
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [grprr()], [sirex()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(age = rep(c("18-29", "30-49", "50+"), 2),
 #'                 grp = rep(c("A", "B"), each = 3),
 #'                 x = c(30, 22, 5, 41, 30, 12),
@@ -322,7 +322,7 @@ dastd <- function(
 #'   Scientific Publications No. 82. International Agency for Research on
 #'   Cancer, Lyon. Chapter 2, standardised ratios.
 #' @seealso [dastd()], [grprr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(area = rep(c("N", "S", "E"), each = 2),
 #'                 age = rep(c("young", "old"), 3),
 #'                 x = c(12, 3, 30, 9, 4, 1),

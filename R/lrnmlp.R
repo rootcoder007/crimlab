@@ -156,7 +156,7 @@
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal
 #'   Justice Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [sgbst()], [rfcls()], [svmfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = rnorm(200), b = rnorm(200))
 #' y <- rbinom(200, 1, plogis(x[, 1] - x[, 2]^2))

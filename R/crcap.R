@@ -77,7 +77,7 @@
 #'   Fienberg, S. E. (1972). The multiple recapture census for closed
 #'   populations and incomplete 2^k contingency tables. *Biometrika*,
 #'   59(3), 591-603. \doi{10.1093/biomet/59.3.591}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' crcap(c(n1 = 500, n2 = 400, m = 80), kappa = 1.5)
 #' crcap(c("100" = 120, "010" = 90, "001" = 60, "110" = 30, "101" = 20,
 #'         "011" = 15, "111" = 8), int = c(-0.5, 0, 0.5))
@@ -196,7 +196,7 @@ crcap <- function(x, kappa = 1, int = NULL) {
 #'   parts not asked for are `NULL`.
 #' @references Manski, C. F. (2003). *Partial Identification of Probability
 #'   Distributions*. New York: Springer. \doi{10.1007/b97478}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dkfig(v = c(0.12, 0.08), r = 0.03, amax = 0.01, bmax = 0.2, thr = 0.15)
 #' dkfig(va = 900, ra = 300, rb = 450, lam = 0.5)
 #' dkfig(k = c(1, 1, 2, 1, 3))

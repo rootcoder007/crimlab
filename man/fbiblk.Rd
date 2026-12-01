@@ -108,6 +108,7 @@ again as R tries it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 fbiblk("alt")[, c("publisher", "doi")]
 \donttest{
 # needs the internet
@@ -117,6 +118,7 @@ g$sha256
 fbiblk("srs", year = 2023)[, c("file", "key")]
 }
 try(fbiblk("srs", state = "VT"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Federal Bureau of Investigation. \emph{Crime Data Explorer: Documents &

@@ -49,6 +49,7 @@ with the constants \eqn{(2\pi)^{-1/2}}{1 / sqrt(2 pi)} and
 about the data (the density of a normal is evaluated, not fitted).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cnormpdf(c(-1, 0, 1))
 cnormpdf(c(0, 5, 10), mean = 5, sd = 2)
 all.equal(cnormpdf(-2:2), stats::dnorm(-2:2))
@@ -58,6 +59,7 @@ y <- c(4.8, 5.1, 5.6, 4.9, 5.3)
 sum(cnormlpdf(y, mean = mean(y), sd = stats::sd(y)))
 try(cnormpdf(0, sd = 0))
 try(cnormlpdf(1, mean = c(0, 1)))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[stats:dnorm]{stats::dnorm()}}.

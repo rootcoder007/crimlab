@@ -70,10 +70,12 @@ the simplex returns the one it reaches.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(40, 0, 10), y = runif(40, 0, 10))
 v <- p[, 1] * 0.5 + rnorm(40, 0, 0.3)
 vgfit(p, v = v)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mardia, K. V. and Marshall, R. J. (1984). Maximum likelihood

@@ -174,7 +174,7 @@
 #'   <https://ec.europa.eu/eurostat/web/main/data/web-services>
 #' @seealso [odtab()] for the tables the project's service mirrors and
 #'   checks; [ovrget()] for one oversight report.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' srcls()[, c("key", "publisher", "kind")]
 #' \donttest{
 #' # needs the internet
@@ -470,7 +470,7 @@ scres <- function(pid, lang = c("en", "fr")) {
 #'   Statistics Canada. *Statistics Canada Open Licence*.
 #'   <https://www.statcan.gc.ca/en/reference/licence>
 #' @seealso [odtab()] and [odls()]; [indiex()] for the tables by subject.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' \donttest{
 #' # needs the internet
 #' t <- indtabs("mental health")
@@ -602,7 +602,7 @@ indtabs <- function(
 #'   <https://www.statcan.gc.ca/en/reference/licence>
 #' @seealso [indtabs()], [odtab()]; [sctidy()] and [scests()] to read a
 #'   Statistics Canada table once loaded.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' \donttest{
 #' # needs the internet
 #' indiex("mentalhealth")[, c("key", "rows")]
@@ -712,7 +712,7 @@ indiex <- function(
 #'   Special Investigations Unit. *Director's reports*.
 #'   <https://www.siu.on.ca/en/directors_reports.php>
 #' @seealso [ovrtxt()], [ovrpar()]; [srcls()] for other sources.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' \donttest{
 #' # needs the internet
 #' f <- ovrget(1234, tempfile(fileext = ".html"))

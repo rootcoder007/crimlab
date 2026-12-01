@@ -104,7 +104,7 @@
 #'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
 #'   Causal Inference Tutorial* (version of 11 May 2023).
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' n <- 400
 #' x <- matrix(rnorm(n * 2), n)

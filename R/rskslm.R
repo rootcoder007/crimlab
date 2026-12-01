@@ -166,7 +166,7 @@
 #'   Justice Settings*. Springer. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [lgtreg()] and [enpath()] for unrestricted coefficients;
 #'   [cnftab()], [cstcut()] for the table at a cut of the score.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- cbind(a = c(1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0),
 #'            b = c(1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1))
 #' y <- c(1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1)

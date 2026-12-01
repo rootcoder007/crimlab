@@ -85,6 +85,7 @@ values describe the population only if the values are missing at random.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 df <- data.frame(grade = c("a", "b", "b", "c", NA, "b"))
 freqtbl(df, "grade")
 
@@ -105,6 +106,7 @@ sum(ft$pct)
 
 # a data frame needs a column name
 try(freqtbl(df))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{profcols}} for every column at once.

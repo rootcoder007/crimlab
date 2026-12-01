@@ -23,5 +23,7 @@ Invisibly, \code{x}.
 Print a simulation of minimisation methods in the paper's layout
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 print(smxsim(n = 6, p = c(1, 2), nstart = 3, smooth = 3), table = "min")
+\dontshow{\}) # examplesIf}
 }

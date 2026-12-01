@@ -76,8 +76,10 @@ interval (0.52, 1.07)).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Example 7.7: 60 served in 400 hours, server busy 300 hours
 qmlfit(na = 60, nc = 60, t = 400, tb = 300)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

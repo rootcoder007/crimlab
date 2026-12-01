@@ -115,7 +115,7 @@
 #'   *Journal of the American Statistical Association*, 106(493), 100-108.
 #'   \doi{10.1198/jasa.2011.ap09546}
 #' @seealso [hwkres()] for the residuals, [hwksim()] to simulate.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- hwksim(c(a0 = log(0.5), eta = 0.5, beta = 2), 200, seed = 1)
 #' fit <- hwkfit(x$t, 200)
 #' fit
@@ -196,7 +196,7 @@ print.hwkfit <- function(x, ...) {
 #'   residual analysis for point processes. *Journal of the American
 #'   Statistical Association*, 83(401), 9-27.
 #'   \doi{10.1080/01621459.1988.10478560}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- hwksim(c(a0 = log(0.5), eta = 0.5, beta = 2), 200, seed = 1)
 #' r <- hwkres(hwkfit(x$t, 200))
 #' r
@@ -314,7 +314,7 @@ print.hwkres <- function(x, ...) {
 #'   Hawkes, A. G. and Oakes, D. (1974). A cluster process representation of
 #'   a self-exciting process. *Journal of Applied Probability*, 11(3),
 #'   493-503. \doi{10.2307/3212693}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' hwksim(c(a0 = log(0.2), eta = 0.6, beta = 1), 50, seed = 2)
 #' hwksim(c(a0 = log(0.01), eta = 0.5, beta = 1), 50,
 #'        win = c(0, 10, 0, 10), sigma = 0.5, seed = 2)

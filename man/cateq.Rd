@@ -173,6 +173,7 @@ rows is refused. The groups do not depend on the order of the rows.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 n <- 600
 x <- runif(n)
@@ -183,6 +184,7 @@ tau <- 2 * x + rnorm(n, sd = 0.3)  # stands for an out-of-fold fit
 r <- cateq(tau, fold, y, d, m1 = 1, m0 = 0, ps = 0.5, nrep = 500)
 r
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chernozhukov, V., Demirer, M., Duflo, E. and Fernandez-Val, I.

@@ -40,7 +40,9 @@ paths cannot overflow the C stack. Notation: \eqn{V}, \eqn{E} as in
 \code{\link[=ntdeg]{ntdeg()}}. Assumption: none; a description of the recorded graph.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntcmp(c("a", "b", "c", "x"), c("b", "c", "a", "y"), dir = TRUE)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Tarjan, R. (1972). Depth-first search and linear graph

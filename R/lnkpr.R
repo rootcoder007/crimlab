@@ -80,7 +80,7 @@
 #'   burglaries by modus operandi: tests using regression and ROC analysis.
 #'   *Science & Justice*, 42(3), 153-164.
 #'   \doi{10.1016/S1355-0306(02)71820-0}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(9)
 #' s <- rep(1:6, each = 5)
 #' cx <- runif(6, 0, 5000)[s] + rnorm(30, 0, 1500)

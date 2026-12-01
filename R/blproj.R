@@ -111,7 +111,7 @@
 #'   \doi{10.1016/0304-4076(85)90158-7}
 #' @seealso [cateq()] and [catcal()] for other summaries of the same
 #'   scores, [cfrst()] for the effects themselves, [polval()] for the scores.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 500
 #' x <- matrix(rnorm(n * 2), n, dimnames = list(NULL, c("age", "prior")))

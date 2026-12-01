@@ -57,12 +57,14 @@ computation behind it) and Figure 6 (a picture of the interviewers'
 feeling-thermometer card) are not displays of a procedure and are not drawn.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 V <- matrix(runif(400, -2, 2), 200)
 C <- rbind(c(-1, 0), c(1, 0.5), c(0, -1), c(0.5, 1.2))
 g <- losgeo(V, C, pair = c(1, 2))
 c(g$dab, max(g$dif), min(g$sum))
 plot(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rabinowitz, G. (1976). A procedure for ordering object pairs

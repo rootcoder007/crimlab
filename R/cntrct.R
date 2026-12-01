@@ -203,7 +203,7 @@
 #'   of the 23rd ACM SIGKDD International Conference on Knowledge Discovery
 #'   and Data Mining*, 275-284. \doi{10.1145/3097983.3098066}
 #' @seealso [rernkr()], [sellab()], [jdgbal()], [jdgdsp()], [jdgdm()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 3000
 #' cell <- sample(paste0("c", 1:6), n, TRUE)

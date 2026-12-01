@@ -150,6 +150,7 @@ columns or perfect separation; \code{reps} not a whole number from 0;
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Hernan and Robins Table 2.2: L, A, Y of 20 individuals
 l <- rep(c(0, 1), c(8, 12))
 a <- c(0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, rep(1, 9))
@@ -161,6 +162,7 @@ x <- matrix(rnorm(300), 150)
 d <- rbinom(150, 1, plogis(x[, 1]))
 yy <- 1 + 2 * d + x[, 1] + rnorm(150)
 gform(yy, d, x, reps = 50, seed = 3)$res
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.

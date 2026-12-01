@@ -71,7 +71,7 @@
 #'   or a stated reference in state `"low"`, `"empty"`, `"case"` or
 #'   `"absent"`.
 #' @seealso [clprep()] to prepare the variables once they are audited.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(sex = c("Male", "male", "Female", "Female", NA),
 #'                 custody = c(TRUE, FALSE, TRUE, TRUE, FALSE),
 #'                 court = c(1L, 2L, 2L, 3L, 1L))

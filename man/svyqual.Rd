@@ -69,11 +69,13 @@ statistical test; the grade is only as good as the coefficient of
 variation supplied.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 svyqual(cv = c(8, 20, 40, 8, 8), n = c(120, 60, 30, 6, 40),
         d = c(900, 500, 300, 200, 45))
 # a mean or a total: no denominator
 svyqual(12, 35)
 try(svyqual(-1, 10))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Health Canada (2022). \emph{Canadian Postsecondary Education Alcohol and

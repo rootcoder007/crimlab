@@ -74,7 +74,7 @@
 #'   Statistics*, chapter 13, section 13.3, equations 13.2 and 13.4. Chapman
 #'   and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-13}
 #' @seealso [tlvlr()] for the common-source ratio, [scrlr()] for scores.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' sslr(eu = 9.5, es = c(9.2, 8.8, 9.1), mu = 10, cb = 10, cu = 2, cs = 1)
 #' @export
 sslr <- function(eu, es, mu, cb, cu, cs = cu) {

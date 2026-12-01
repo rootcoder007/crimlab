@@ -73,6 +73,7 @@ selection effect), so a strong pair on few rows may be chance.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 200
 df <- data.frame(
@@ -97,6 +98,7 @@ topcors(df, n = 2, minabs = 0.5)
 
 # a threshold above 1 is an error
 try(topcors(df, minabs = 2))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{cortbl}}

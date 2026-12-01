@@ -136,10 +136,12 @@ no events before 0 affecting the window, and \eqn{\eta < 1}{eta < 1}
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- hwksim(c(a0 = log(0.5), eta = 0.5, beta = 2), 200, seed = 1)
 fit <- hwkfit(x$t, 200)
 fit
 hwkfit(x$t, 200, kernel = c("exp", "lomax"))$cmp
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hawkes, A. G. (1971). Spectra of some self-exciting and mutually

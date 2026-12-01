@@ -42,9 +42,11 @@ errors of \code{\link[=declbld]{declbld()}} and \code{\link[=vrfmrg]{vrfmrg()}};
 disagree with \code{codebook}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 imp <- structure(c(1, 2, 2, 1, 1), labels = c(No = 1, Yes = 2))
 xfrvrf(imp, c(No = 3, Yes = 2), codebook = c("1" = "No", "2" = "Yes"))
 xfrvrf(c("No", "Yes", "Yes"), c(No = 1, Yes = 2))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=declbld]{declbld()}}, \code{\link[=vrfmrg]{vrfmrg()}}.

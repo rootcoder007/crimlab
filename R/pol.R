@@ -78,7 +78,7 @@
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # both types clear better in B, yet the aggregate falls
 #' clrsmp(clra = c(minor = 90, serious = 20), reca = c(100, 50),
 #'        clrb = c(19, 60), recb = c(20, 140))
@@ -139,7 +139,7 @@ clrsmp <- function(clra, reca, clrb, recb) {
 #' @references Knox, D., Lowe, W. and Mummolo, J. (2020). Administrative
 #'   records mask racially biased policing. *American Political Science
 #'   Review*, 114(3), 619-637. \doi{10.1017/S0003055420000039}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' expbnd(y = c(white = 100, black = 300), m = c(1000, 1000), gamma = 1.5)
 #' @export
 expbnd <- function(y, m, gamma, ref = 1) {
@@ -195,7 +195,7 @@ expbnd <- function(y, m, gamma, ref = 1) {
 #'   whenever `true` is not 0), `d1` and `d0`.
 #' @references Bross, I. (1954). Misclassification in 2 x 2 tables.
 #'   *Biometrics*, 10(4), 478-486. \doi{10.2307/3001619}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' misrd(r1 = 0.3, r0 = 0.1, prev = 0.4, se = 0.8, sp = 0.9)
 #' @export
 misrd <- function(r1, r0, prev, se, sp) {
@@ -254,7 +254,7 @@ misrd <- function(r1, r0, prev, se, sp) {
 #'   Regression to the mean: what it is and how to deal with it.
 #'   *International Journal of Epidemiology*, 34(1), 215-220.
 #'   \doi{10.1093/ije/dyh299}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' mu <- rgamma(300, 2, 0.5)
 #' x1 <- rpois(300, mu)

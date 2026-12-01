@@ -83,10 +83,12 @@ from 1 (\code{per} from 2 with \code{"hw"}); \code{n0} not a whole number from 2
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 y <- 50 + 10 * sin(2 * pi * (1:120) / 12) + rnorm(120, 0, 3)
 b <- fcroll(y, per = 12, h = 6, mthd = c("naive", "snaive", "smean"))
 b$all
+\dontshow{\}) # examplesIf}
 }
 \references{
 Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an

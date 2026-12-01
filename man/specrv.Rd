@@ -147,6 +147,7 @@ independent rows. Every specification is weighted equally: the curve
 is only as reasonable as the set of choices listed.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 n <- 200
 d <- data.frame(t = rbinom(n, 1, 0.5), age = runif(n, 18, 60),
@@ -157,6 +158,7 @@ s <- specrv(d, c("arrest", "charge"), "t", opt = c("age", "prior",
             "male"), nsim = 200, seed = 1)
 s
 head(s$spec)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Simonsohn, U., Simmons, J. P. and Nelson, L. D. (2020). Specification

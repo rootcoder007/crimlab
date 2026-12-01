@@ -58,7 +58,7 @@
 #' Population, 2021. Catalogue no. 98-500-X2021009. Released November 9, 2022.
 #' @seealso \code{\link{profshr}}, \code{\link{cnsstd}},
 #'   \code{\link{cnscwb}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up numbers in the layout of a population profile table, for one
 #' # place and two groups (the published tables hold many more rows)
 #' nm <- c(
@@ -216,7 +216,7 @@ format.cnsprof <- function(x, ...) {
 #' inference. Journal of the American Statistical Association 22(158):209-212.
 #' \doi{10.1080/01621459.1927.10502953}
 #' @seealso \code{\link{cnsprof}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up numbers in the layout of a population profile table, for one
 #' # place and two groups (the published tables hold many more rows)
 #' nm <- c(
@@ -358,7 +358,7 @@ format.profshr <- function(x, ...) {
 #'   and Environment Cohort (CanCHEC). Statistics Canada catalogue no.
 #'   99-011-X2019001.
 #' @seealso \code{\link{dastd}}, \code{\link{stdprev}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up population counts by age group for two groups, in the layout of a
 #' # profile table
 #' ages <- c("0 to 14 years", "15 to 64 years", "65 years and over")
@@ -484,7 +484,7 @@ cnsstd <- function(
 #'   Nations communities, 1981 to 2016 (Community Well-Being index). Catalogue
 #'   no. R122-2/2019E-PDF.\cr sac-isc.gc.ca/eng/1345816651029/1557323327644
 #' @seealso \code{\link{cwbscr}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up numbers in the layout of a population profile table, for one
 #' # place and two groups (the published tables hold many more rows)
 #' nm <- c(
@@ -610,7 +610,7 @@ format.cnscwb <- function(x, ...) {
 #' Canada catalogue IR4-8/2015E-PDF.
 #' publications.gc.ca/collections/collection_2015/trc/IR4-8-2015-eng.pdf
 #' @seealso \code{\link{trchlthgap}}, \code{\link{trcprog}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ti <- trcind()
 #' ti[ti$call == "19", c("indicator", "table", "measure", "better")]
 #' @export
@@ -695,7 +695,7 @@ trcind <- function() .igc("trcind")
 #' @references Truth and Reconciliation Commission of Canada (2015), see
 #'   \code{\link{trcind}}.
 #' @seealso \code{\link{trcind}}, \code{\link{indgap}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up life expectancies with their limits; the tables
 #' # you do not have are NULL
 #' le <- data.frame(
@@ -834,7 +834,7 @@ format.trchlthgap <- function(x, ...) {
 #' district's population, constant over months), \code{logpop} (its
 #' natural log), \code{crimes} (integer count), \code{crmrate} and
 #' \code{arrrate} (numeric, crimes and arrests per 100,000 people).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the panel is simulated: made-up numbers with a known effect of -3
 #' p <- polex()
 #' head(p)

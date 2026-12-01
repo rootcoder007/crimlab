@@ -111,11 +111,13 @@ differ through the random permutations.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- c(rnorm(60), rnorm(60, 0, 3), rnorm(60, 2))
 e <- ediv(x, nperm = 99, seed = 1)
 e
 plot(e)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Matteson, D. S. and James, N. A. (2014). A nonparametric approach for

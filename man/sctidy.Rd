@@ -45,6 +45,7 @@ member number from the coordinate: \code{"Without children [3]"} and
 \code{"Without children [7]"}. Other labels are left as they are.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the layout of a downloaded table, with one cell suppressed (made-up
 # numbers)
 d <- data.frame(REF_DATE = "2019/2022", GEO = "Canada",
@@ -53,6 +54,7 @@ d <- data.frame(REF_DATE = "2019/2022", GEO = "Canada",
                 VALUE = c("45.8", "", "61.5"), STATUS = c("", "x", ""),
                 check.names = FALSE)
 sctidy(d)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada. Symbol legend.

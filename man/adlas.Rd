@@ -166,12 +166,14 @@ are not scaled (scale them first for a scale-free lasso, or use \code{\link[=enp
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 x <- matrix(rnorm(400), 100, dimnames = list(NULL, paste0("v", 1:4)))
 y <- 1 + 2 * x[, 1] - x[, 3] + rnorm(100)
 f <- adlas(x, y, fold = 5)
 coef(f, "1se")
 plot(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Zou, H. (2006). The adaptive lasso and its oracle properties.

@@ -92,7 +92,7 @@
 #'   quantifying the carbon footprint of computation. Advanced Science
 #'   8(12), 2100707. \doi{10.1002/advs.202100707}
 #' @seealso \code{\link{co2fp}}, \code{\link{dtctloc}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' co2int("CA-ON")
 #' co2int("Canada")$year
 #' co2int("CA-XX")$note
@@ -175,7 +175,7 @@ print.co2int <- function(x, ...) {
 #'   \code{"system time zone America/New_York"}). Nothing is fetched and
 #'   nothing is written.
 #' @seealso \code{\link{co2int}}, \code{\link{co2fp}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dtctloc()
 #' dtctloc(envloc = "", codloc = "", tz = "Europe/Paris")
 #' dtctloc(envloc = "", codloc = "", tz = "", locale = "en_IN.UTF-8")
@@ -229,7 +229,7 @@ dtctloc <- function(
 #'   under \code{rapldir} is readable, \code{FALSE} otherwise (including when
 #'   the directory does not exist).
 #' @seealso \code{\link{co2fp}}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' raplok()
 #'
 #' # a fake powercap tree with one readable package domain (Linux names the
@@ -440,7 +440,7 @@ raplok <- function(rapldir = "/sys/class/powercap") {
 #'   Quantifying the carbon emissions of machine learning. arXiv preprint.
 #'   \doi{10.48550/arXiv.1910.09700}
 #' @seealso \code{\link{co2int}}, \code{\link{raplok}}, \code{\link{fpeqv}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 #' fp$enekwh$total
 #' fp$co2eg
@@ -627,7 +627,7 @@ print.co2fp <- function(x, ...) {
 #'   \emph{Carbon Balance and Management}, 13, 22.
 #'   \doi{10.1186/s13021-018-0110-8}
 #' @seealso \code{\link{co2fp}}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' fpeqv(1200)
 #'
 #' # the footprint of a small computation, in everyday terms

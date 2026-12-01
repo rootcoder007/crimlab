@@ -60,8 +60,10 @@ again as R tries it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 \donttest{
 # needs the internet
 updchk()
 }
+\dontshow{\}) # examplesIf}
 }

@@ -79,6 +79,7 @@ Errors: a covariance that is not positive definite, a weighted design
 that is singular, a residual variance that is zero to rounding.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(1, 1:5)
 y <- array(rnorm(40 * 5 * 2), c(40, 5, 2))
@@ -86,6 +87,7 @@ y[1:20, , 1] <- y[1:20, , 1] + 3
 b <- array(c(0, 0, 0, 0, 3, 0, 0, 0), c(2, 2, 2))
 s <- array(diag(2), c(2, 2, 2))
 mvtem(y, x, b, s, prob = c(0.5, 0.5))$prob
+\dontshow{\}) # examplesIf}
 }
 \references{
 Magrini, A. (2022). Assessment of agricultural sustainability

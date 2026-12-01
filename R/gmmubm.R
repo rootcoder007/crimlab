@@ -119,7 +119,7 @@
 #'   Royal Statistical Society, Series B*, 39(1), 1-22.
 #'   \doi{10.1111/j.2517-6161.1977.tb01600.x}
 #' @seealso [lrcal()], [cllr()], [tlvlr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' bg <- rbind(matrix(rnorm(400, 0), 200), matrix(rnorm(400, 3), 200))
 #' kn <- matrix(rnorm(60, 0.5), 30)

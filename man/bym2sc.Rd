@@ -42,8 +42,10 @@ Assumptions: symmetric weights of a connected graph (one zero
 eigenvalue), for which the scaling makes priors comparable across graphs.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))
 bym2sc(w, 2, 0.4)$scale
+\dontshow{\}) # examplesIf}
 }
 \references{
 Riebler, A., Sorbye, S. H., Simpson, D. and Rue, H. (2016).

@@ -114,11 +114,13 @@ no one looks at it before the final analysis.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 j <- rep(paste0("j", 1:20), each = 25)
 day <- rep(1:25, 20)
 r <- lckbox(clus = j, time = day, after = 22, seed = 4)
 r$tab
 r$held
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and

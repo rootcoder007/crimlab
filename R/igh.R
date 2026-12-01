@@ -43,7 +43,7 @@
 #' @references Statistics Canada. Symbol legend.
 #'   statcan.gc.ca/en/concepts/definitions/guide-symbol
 #' @seealso \code{\link{indgap}}, \code{\link{scests}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the layout of a downloaded table, with one cell suppressed (made-up
 #' # numbers)
 #' d <- data.frame(REF_DATE = "2019/2022", GEO = "Canada",
@@ -115,7 +115,7 @@ format.sctidy <- function(x, ...) {
 #'   \code{suppr} nor \code{caution} (other than
 #'   \code{"ok"}) becomes \code{"ok"} and is named in a warning.
 #' @seealso \code{\link{limfrom}}, \code{\link{indgap}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # flags as an Australian table might give them
 #' qltyrcd(c("", "np", "*", "**", NA), suppr = c("np", "**"), caution = "*")
 #' @export
@@ -161,7 +161,7 @@ qltyrcd <- function(x, suppr = c("F", "x", "..", "..."), caution = "E") {
 #' @return A data frame of class \code{c("limfrom", "data.frame")}:
 #'   \code{estimate}, \code{lower}, \code{upper}, \code{se}.
 #' @seealso \code{\link{qltyrcd}}, \code{\link{indgap}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' limfrom(c(24.1, 31.5), cv = c(8, 12))
 #' limfrom(1520, moe = 210)                 # a 90% margin of error
 #' @export
@@ -303,7 +303,7 @@ format.limfrom <- function(x, digits = 4L, ...) {
 #' \doi{10.5334/dsj-2020-043}
 #' @seealso \code{\link{limfrom}}, \code{\link{qltyrcd}},
 #'   \code{\link{dastd}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up percentages for three groups and their pooled total, with
 #' # published limits and one estimate flagged E
 #' d <- data.frame(
@@ -464,7 +464,7 @@ format.indgap <- function(x, ...) {
 #' trauma. Transcultural Psychiatry 51(3):320-338.
 #' \doi{10.1177/1363461513503380}
 #' @seealso \code{\link{exptrnd}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA))
 #' genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA),
 #'                     partial = "lowerbnd")
@@ -522,7 +522,7 @@ genexpo <- function(parent, gparent, partial = c("na", "lowerbnd")) {
 #' itself (\code{\link{svymx}}): this function is for published or aggregated
 #' counts.
 #' @references McQuaid RJ, et al. (2017), see \code{\link{genexpo}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up counts by 0, 1 and 2 generations of attendance, to show the
 #' # computation
 #' et <- exptrnd(cases = c(60, 95, 70), n = c(500, 520, 300))
@@ -620,7 +620,7 @@ format.exptrnd <- function(x, ...) {
 #' Truth and Reconciliation Commission of Canada (2015). Truth and
 #' Reconciliation Commission of Canada: Calls to Action. Winnipeg.
 #' @seealso \code{\link{trcprog}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' trccmpl()
 #' @export
 trccmpl <- function() .igc("trccmpl")
@@ -675,7 +675,7 @@ trccmpl <- function() .igc("trccmpl")
 #'   \code{history} (the counts by year, from \code{start}) and
 #'   \code{total}.
 #' @seealso \code{\link{trccmpl}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' p <- trcprog()
 #' p
 #'

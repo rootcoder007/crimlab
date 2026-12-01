@@ -105,6 +105,7 @@ package's vignette (\code{vignette("crimlab")}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up percentages for two communities, with limits
 own <- data.frame(
   community = rep(c("Lakeside", "Riverbend"), each = 4),
@@ -117,6 +118,7 @@ own <- data.frame(
 welprof(own, "community", "item", "pct", "lo", "hi",
         well = c("Hopeful", "Satisfied"),
         distress = c("Rarely hopeful", "Low satisfaction"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Stewart SL (2008). Promoting Indigenous mental health: cultural

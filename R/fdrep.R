@@ -79,7 +79,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [roemer()], [fairdf()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(1, 2, 3, 4, 3, 4, 5, 6)
 #' g <- rep(c("a", "b"), each = 4)
 #' fdrep(x, g)$x

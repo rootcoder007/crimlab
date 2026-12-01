@@ -115,7 +115,7 @@
 #'   Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
 #'   handbook, chapter 10, section 10.3.3. \doi{10.1201/9780367527709-10}
 #' @seealso [mixlr()], [ncpost()], [semilr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' mix <- data.frame(locus = "L", allele = c("a", "b", "c", "d"))
 #' freq <- data.frame(locus = "L", allele = c("a", "b", "c", "d"),
 #'                    freq = c(0.1, 0.2, 0.05, 0.15))

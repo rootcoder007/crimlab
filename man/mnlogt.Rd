@@ -263,6 +263,7 @@ a whole number from 1 to 10000.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 400
 d <- data.frame(night = rbinom(n, 1, 0.4), age = rnorm(n))
@@ -277,6 +278,7 @@ r
 r$ame
 r$prob
 try(mnlogt(d, "out", "night", ref = "release"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 McFadden, D. (1974). Conditional logit analysis of qualitative choice

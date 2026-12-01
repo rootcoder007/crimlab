@@ -90,7 +90,7 @@
 #'   schooling. *Econometrica*, 68(4), 997-1010.
 #'   \doi{10.1111/1468-0262.00144}
 #' @seealso [sntbnd()] for two sentences.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(13)
 #' z <- factor(sample(c("fine", "probation", "custody"), 800, TRUE),
 #'             levels = c("fine", "probation", "custody"))

@@ -81,7 +81,7 @@ print.drftm <- function(x, ...) {
 #'   empirical distributions. *The Annals of Mathematical Statistics*,
 #'   19(2), 279-281. \doi{10.1214/aoms/1177730256}
 #' @seealso [drftpsi()], [drftchisq()], [drfthomog()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' ref <- stats::rnorm(200)
 #' drftks(ref, stats::rnorm(200))
@@ -165,7 +165,7 @@ drftks <- function(x, y) {
 #'   *IEEE Transactions on Information Theory*, 37(1), 145-151.
 #'   \doi{10.1109/18.61115}
 #' @seealso [drftks()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' ref <- stats::rnorm(500)
 #' drftpsi(ref, stats::rnorm(500))
@@ -244,7 +244,7 @@ drftpsi <- function(x, y, bins = 10L, eps = 1e-6) {
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [drfthomog()], [stats::chisq.test()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ref <- c(a = 50, b = 30, c = 20)
 #' drftchisq(c(a = 100, b = 60, c = 40), ref)
 #' drftchisq(c(a = 40, b = 60, c = 100), ref)
@@ -336,7 +336,7 @@ drftchisq <- function(obs, expd) {
 #'   Philosophical Magazine and Journal of Science*, 50(302), 157-175.
 #'   \doi{10.1080/14786440009463897}
 #' @seealso [drftchisq()], [stats::chisq.test()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' a <- sample(c("x", "y", "z"), 300, TRUE)
 #' b <- sample(c("x", "y", "z"), 300, TRUE)

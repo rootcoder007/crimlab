@@ -99,7 +99,7 @@
 #'   evidence identifications in forensic science. *Forensic Science
 #'   International*, 284, 15-32. \doi{10.1016/j.forsciint.2017.12.013}
 #' @seealso [detcrv()], [blfeat()], [cmpsc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' a <- matrix(rnorm(40 * 40), 40)
 #' b <- a[c(3:40, 1:2), ] + matrix(rnorm(1600, 0, 0.3), 40)

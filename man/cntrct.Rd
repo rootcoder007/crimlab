@@ -252,6 +252,7 @@ contraction's companion, reranking, to decompose the gap.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 3000
 cell <- sample(paste0("c", 1:6), n, TRUE)
@@ -262,6 +263,7 @@ rel <- runif(n) < len * (1.2 - risk)
 y <- ifelse(rel, rbinom(n, 1, risk / 2), NA)
 r <- cntrct(y, rel, risk, dm = dm, strata = cell)
 r$cmp[, c("grp", "djail", "dcrime", "rcrime", "xcrime", "jratio")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and

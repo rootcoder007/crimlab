@@ -123,7 +123,7 @@
 #'   deviates from modified normal distributions. *ACM Transactions on
 #'   Mathematical Software*, 8(2), 163-179. \doi{10.1145/355993.355997}
 #' @seealso [cxvol()] for the analysis, [cntmix()] for the mixed model.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
 #' @export
 cxsim <- function(

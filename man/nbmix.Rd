@@ -155,6 +155,7 @@ that is not positive definite at the fit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 x <- runif(400)
 g <- runif(400) < 0.4
@@ -162,6 +163,7 @@ y <- rnbinom(400, mu = ifelse(g, exp(3 + x), exp(0.2 + x)), size = 3)
 r <- nbmix(y, x)
 r$w
 r$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

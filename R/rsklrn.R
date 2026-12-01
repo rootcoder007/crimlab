@@ -122,7 +122,7 @@
 #'   cross-validation for model selection. *BMC Bioinformatics*, 7, 91.
 #'   \doi{10.1186/1471-2105-7-91}
 #' @seealso [suplrn()], [optbs()], [rskslm()], [cstcut()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(300 * 3), 300)
 #' y <- rbinom(300, 1, plogis(-1 + x[, 1]))

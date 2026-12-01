@@ -225,6 +225,7 @@ searches as independent.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # stops, searches and hits of two groups in four areas
 d <- data.frame(
   grp = rep(c("a", "b"), 4), area = rep(1:4, each = 2),
@@ -240,6 +241,7 @@ thrtst(c(100, 100, 100, 100), c(10, 20, 30, 10), c(5, 5, 5, 5),
 thrtst(rep(600, 9), c(72, 48, 60, 60, 72, 48, 48, 60, 72),
        rep(c(36, 24, 30), 3), grp = rep(1:3, each = 3),
        off = rep(c("a", "b", "c"), 3), rank = "joint")$rank
+\dontshow{\}) # examplesIf}
 }
 \references{
 Knowles, J., Persico, N. and Todd, P. (2001). Racial bias in motor

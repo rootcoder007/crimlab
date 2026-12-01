@@ -73,9 +73,11 @@ pairs once.
 (an ordinal model); the result is a local minimum from one start.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))
 nmdsf(D, maxit = 50)$stress
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kruskal, J. B. (1964). Nonmetric multidimensional scaling:

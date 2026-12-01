@@ -90,7 +90,7 @@
 #'   Traffic (AADT): Metadata for the Provincial Volumes Report*, version
 #'   2.0 (file "Traffic Volume Metadata Information - Jul 2021").
 #' @seealso [trfx()], [trfgr()], [crtrt()], [ebsafe()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' f <- system.file("extdata", "mtosamp.csv", package = "crimlab")
 #' if (nzchar(f)) {
 #'   m <- mtord(f)

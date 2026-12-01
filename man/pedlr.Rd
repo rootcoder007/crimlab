@@ -152,6 +152,7 @@ cases and mutation with object-oriented Bayesian networks; this function
 computes such pedigree likelihoods by exact elimination.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # is AF the father of C? The mother M is typed too.
 trio <- data.frame(id = c("AF", "M", "C"), fid = c(NA, NA, "AF"),
                    mid = c(NA, NA, "M"))
@@ -167,6 +168,7 @@ freq <- data.frame(locus = rep(c("D3", "vWA"), c(4, 4)),
 pedlr(trio, geno, freq, alt)
 # the child's vWA allele 19 cannot come from AF without a mutation
 pedlr(trio, geno, freq, alt, mut = "equal", rate = 0.002)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Elston, R. C. and Stewart, J. (1971). A general model for the genetic

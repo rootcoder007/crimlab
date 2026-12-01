@@ -56,7 +56,9 @@ chance of arrest gives the same sign of association among arrestees.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.

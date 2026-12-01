@@ -64,6 +64,7 @@ lines: BoofCV and the Line Sensor in the chapter) are not fitted here;
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 b <- matrix(FALSE, 20, 30)
 b[3:8, 3:12] <- TRUE
 b[12:18, 15:25] <- TRUE
@@ -71,6 +72,7 @@ b[14:16, 18:20] <- FALSE
 r <- cclab(b)
 r$reg
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).

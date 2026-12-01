@@ -124,7 +124,7 @@
 #'   \doi{10.1093/biomet/72.1.67}. (The regularity conditions on \eqn{\xi}{xi},
 #'   as reported by Coles 2001, section 3.3.1.)
 #' @seealso [ttcpet()], [hilltl()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' x <- rexp(500, 0.5)
 #' gpdmle(x, u = 3, rp = c(100, 1000))

@@ -122,6 +122,7 @@ above 0, \code{top} outside (0, 1], \code{ahead} below 0, a grid of more than
 1e8 cells.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 n <- 300
 p <- cbind(x = runif(n, 0, 2000), y = runif(n, 0, 2000))
@@ -130,6 +131,7 @@ r <- prohs(p, t = day, at = 100, win = c(0, 2000, 0, 2000), cell = 100,
            bw = 400, ahead = 14)
 r$eval
 image(r$x, r$y, r$z)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bowers, K. J., Johnson, S. D. and Pease, K. (2004). Prospective

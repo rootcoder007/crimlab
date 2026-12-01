@@ -70,11 +70,13 @@ v_j) = 2 gamma(h_ij)} depending on the distance alone.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated values with a trend from west to east
 set.seed(1)
 p <- cbind(x = runif(60, 0, 10), y = runif(60, 0, 10))
 v <- p[, 1] * 0.5 + rnorm(60, 0, 0.3)
 vgemp(p, v = v)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Matheron, G. (1963). Principles of geostatistics.

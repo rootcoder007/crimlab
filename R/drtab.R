@@ -128,7 +128,7 @@
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
 #'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [drftks()], [drftpsi()], [drfthomog()] for one column.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' ref <- data.frame(age = rnorm(300, 35, 9),
 #'                   charge = sample(c("assault", "theft", "drugs"), 300, TRUE))

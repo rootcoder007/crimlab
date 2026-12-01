@@ -87,7 +87,7 @@
 #'   of cytoskeletal fiber structures. *PLoS ONE*, 10(5), e0126346.
 #'   \doi{10.1371/journal.pone.0126346}
 #' @seealso [pnmrd()], [thrbin()], [cclab()], [shacc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a synthetic tread: bright bars on a dark ground, lit unevenly
 #' m <- outer(1:60, 1:40, function(i, j) {
 #'   (0.2 + 0.5 * ((i %/% 6) %% 2)) * (0.5 + j / 80)

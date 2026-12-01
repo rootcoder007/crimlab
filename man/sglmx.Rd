@@ -97,10 +97,12 @@ are large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(40), y = runif(40))
 z <- cbind(1, p[, 1])
 sglmx(1 + 2 * p[, 1] + rnorm(40, sd = 0.2), z, p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Schabenberger, O. and Gotway, C. A. (2005). \emph{Statistical

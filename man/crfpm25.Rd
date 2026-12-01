@@ -148,6 +148,7 @@ IER parameters are point values; no uncertainty is given for them.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # All-cause mortality at an annual PM2.5 of 12 micrograms per cubic metre
 r <- crfpm25(12)
 c(rr = r$rr, lower = r$rrlo, upper = r$rrup)
@@ -173,6 +174,7 @@ d$rr <- crfno2(d$no2)$extra$rrperunit
 tapply(d$assaults, d$rr > stats::median(d$rr), mean)
 # an outcome without a published function is refused
 try(crfpm25(12, y = "asthma"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

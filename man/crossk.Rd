@@ -109,12 +109,14 @@ not independence of two processes.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(120), y = runif(120))
 m <- ifelse(p[, 1] < 0.5, "burglary", "robbery")
 crossk(p, marks = m, i = "burglary", j = "robbery",
        win = c(0, 1, 0, 1), r = c(0.05, 0.1, 0.2), sigma = 0.1,
        nsim = 19, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ripley, B. D. (1977). Modelling spatial patterns. \emph{Journal of

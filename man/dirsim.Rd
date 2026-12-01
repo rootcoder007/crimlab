@@ -65,12 +65,14 @@ single concentration per part, so it cannot give arbitrary
 correlations between parts.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a calcium-rich profile and a natural one, in parts per million
 lime <- c(Ca = 85, P = 5, Fe = 2, Sr = 0.5, Pb = 0.2, Zn = 0.2)
 soil <- c(Ca = 30, P = 15, Fe = 5, Sr = 1, Pb = 0.5, Zn = 0.5)
 x <- rbind(dirsim(5, lime, 1e6, seed = 1), dirsim(5, soil, 1e6, seed = 2))
 round(x)
 clrilr(x)[, "Ca"]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Aitchison, J. (1986). \emph{The Statistical Analysis of Compositional

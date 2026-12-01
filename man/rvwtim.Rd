@@ -76,9 +76,11 @@ recorded review day is the day it was held, and an open stay's length
 runs to the end of the data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 days <- c(12, 40, 75, 90, 130, 150, 64, 20)
 first <- c(NA, 31, 48, NA, 61, NA, 33, NA)
 rvwtim(days, first, due = 60, cuts = c(60, 120))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sprott, J. B., Doob, A. N. and Iftene, A. (2021). \emph{Do Independent

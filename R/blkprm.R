@@ -134,7 +134,7 @@
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [cemtch()] to form matched blocks.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' d <- data.frame(site = rep(1:6, each = 4), t = rep(c(1, 0, 1, 0), 6))
 #' d$y <- d$site + 0.8 * d$t + rnorm(24, sd = 0.5)

@@ -24,9 +24,11 @@ A perspective plot of the iterations against \eqn{1/\lambda}{1/lambda}
 and \eqn{\omega}{omega}, as Groenen and Heiser (1996), Figure 3.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- as.matrix(expand.grid(1:3, 1:3))
 set.seed(3)
 r <- smxtun(as.matrix(dist(g)), X = matrix(rnorm(18), 9),
             lambda = 1 / c(2, 3, 4), omega = c(1, 2), tmax = 200)
 plot(r)
+\dontshow{\}) # examplesIf}
 }

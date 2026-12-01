@@ -419,7 +419,7 @@
 #' @seealso [fair()] and [fairdf()] for error rates at one cut by group,
 #'   [coxphr()] for the risks of a Cox model by a horizon, [lnroc()] for
 #'   lineup ROC curves.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' n <- 500
 #' g <- sample(c("a", "b"), n, TRUE)

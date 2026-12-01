@@ -97,10 +97,12 @@ inputs are correlated, setting one while holding the others makes rows
 the data never contain.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xpshap(x, f, newx = x[1:2, ], nsamp = 100)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Strumbelj, E. and Kononenko, I. (2014). Explaining prediction models

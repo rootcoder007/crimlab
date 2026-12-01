@@ -118,6 +118,7 @@ trial, exchangeability of trial and target given \eqn{x} (no effect
 modifier left out), positivity, and the working model of each estimator.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(9)
 n <- 600
 d <- data.frame(age = rnorm(n, 35, 10))
@@ -125,6 +126,7 @@ d$s <- rbinom(n, 1, plogis(-0.05 * (d$age - 35)))
 d$t <- ifelse(d$s == 1, rbinom(n, 1, 0.5), NA)
 d$y <- ifelse(d$s == 1, 0.5 * d$t + 0.02 * d$t * d$age + rnorm(n), NA)
 trnsp(d, "y", "t", "s", "age", nboot = 100, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dahabreh, I. J., Robertson, S. E., Steingrimsson, J. A., Stuart, E. A.

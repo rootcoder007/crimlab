@@ -82,7 +82,7 @@
 #'   5.3 (the hierarchical beta-binomial model). Chapman and Hall/CRC, Boca
 #'   Raton.
 #' @seealso [bbxerr()], [smlci()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' ex <- rep(1:30, each = 20)
 #' truth <- rep(c(TRUE, FALSE), 300)

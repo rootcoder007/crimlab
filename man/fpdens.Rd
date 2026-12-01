@@ -61,9 +61,11 @@ steps of 0.05 in stable sub-steps.
 grid from 0 truncate the density.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 f <- fpdens(rpois(200, 20))
 f$peak
+\dontshow{\}) # examplesIf}
 }
 \references{
 Risken, H. (1989). \emph{The Fokker-Planck Equation}, 2nd ed.

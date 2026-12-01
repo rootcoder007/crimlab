@@ -62,7 +62,7 @@
 #'   file is UTF-8 HTML, or a PDF with ASCII text; an existing file is
 #'   overwritten.
 #' @seealso [yoywr()], [yoycsv()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated police-reported counts by offence and year, any agency
 #' d <- data.frame(year = rep(2021:2023, 2),
 #'                 offence = rep(c("Assault", "Robbery"), each = 3),
@@ -160,7 +160,7 @@ yoypdf <- function(x, file, title = "Year-over-year change", sub = "",
 #'   without regard to case; any other extension, with `format = "auto"`,
 #'   is an error naming the file.
 #' @seealso [yoycsv()], [yoyhtml()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated police-reported counts by offence and year
 #' y <- yoypx(c(812, 845, 790), 2021:2023)
 #' f <- tempfile(fileext = ".csv")

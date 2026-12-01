@@ -178,6 +178,7 @@ formula assumes one \eqn{\theta}{theta} for the population.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
      theta = 0.03)
 # the alternative source a full sibling
@@ -186,6 +187,7 @@ gtmp(p = 0.1, hom = TRUE, theta = 0.03, rel = "sibling")$locus
 gtmp(p = cbind(a = c(0.1, 0.2), b = c(0.3, 0.1)),
      q = cbind(c(0.2, NA), c(0.1, NA)), hom = c(FALSE, TRUE),
      w = c(a = 0.7, b = 0.3))$sub
+\dontshow{\}) # examplesIf}
 }
 \references{
 Balding, D. J. and Nichols, R. A. (1994). DNA profile match

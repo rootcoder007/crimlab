@@ -295,6 +295,7 @@ change the implied costs and hence the forecasts, by design.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = round(runif(400, 18, 60)), prior = rpois(400, 2))
 y <- factor(ifelse(runif(400) < plogis(-0.06 * x[, 1] + 0.5 * x[, 2]),
@@ -306,6 +307,7 @@ f <- rfcls(x, y, nbag = c(fail = 80, none = 60), ntree = 100, imp = TRUE,
 f
 f$imp
 predict(f, cbind(age = c(20, 50), prior = c(4, 0)), "vote")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L. (2001). Random forests. \emph{Machine Learning}, 45(1), 5-32.

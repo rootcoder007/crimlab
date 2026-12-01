@@ -114,7 +114,7 @@
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [cstcrv()] when costs differ, [cateq()], [catcal()],
 #'   [cfrst()] for a rule, [polval()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' n <- 500
 #' x <- runif(n)

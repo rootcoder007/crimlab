@@ -105,11 +105,13 @@ its \eqn{c_0}{c0} or energy term, filters with unit area.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 t <- (0:7999) / 8000
 x <- sin(2 * pi * 300 * t) * (1 + t) + 0.3 * sin(2 * pi * 1200 * t)
 m <- mfccx(x, 8000, band = c(100, 3800))
 m
 plot(m)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

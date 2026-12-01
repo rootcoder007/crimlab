@@ -58,12 +58,14 @@ thermometer
 score is taken as a linear transform of a distance.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 S <- matrix(runif(8, -0.5, 0.5), 4)
 R <- matrix(runif(60, -0.5, 0.5), 30)
 D <- sqrt(outer(R[, 1], S[, 1], "-")^2 + outer(R[, 2], S[, 2], "-")^2)
 f <- bunfld(D, nsamp = 50, burn = 50)
 cor(as.numeric(f$dist), as.numeric(D))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bakker, R. and Poole, K. T. (2013). Bayesian metric

@@ -130,11 +130,13 @@ permutation test assumes the individuals are exchangeable under
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ages <- 12:30
 al <- dnorm(ages, 17, 2)
 lcp <- rep(0.08, length(ages))
 r <- agemix(cbind(al = al, lcp = lcp), c(0.8, 0.2), ages)
 r$cov["15", "25"]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Moffitt, T. E. (1993). Adolescence-limited and life-course-persistent

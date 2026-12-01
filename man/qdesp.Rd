@@ -45,9 +45,11 @@ variable calls make longer waits.}
 }
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 q <- qdes(lbar = 20, ra = 0.6, mu = 2, s = c(rep(17, 12), rep(10, 12)),
           nrep = 5, nrec = 96, rel = "pre")
 plot(q, tgt = 0.2)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=qdes]{qdes()}}, \code{\link[=qdesv]{qdesv()}}.

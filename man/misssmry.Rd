@@ -52,6 +52,7 @@ None: the summaries describe the table.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 df <- data.frame(a = c(1, NA, 3), b = c(NA, NA, 3), c = 1:3)
 misssmry(df)
 
@@ -64,6 +65,7 @@ ms[c("pct_missing", "n_cols_all_missing")]
 
 # a vector is not a table
 try(misssmry(c(1, NA, 3)))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{misspat}} for which columns are missing together,

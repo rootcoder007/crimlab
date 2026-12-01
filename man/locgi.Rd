@@ -61,10 +61,12 @@ the values are not strongly skewed; G of a unit whose neighbours are
 all its reference values is undefined (\code{NaN}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))
 v <- rpois(60, ifelse(p[, 1] > 0.7, 6, 2))
 locgi(v, spwt(p, type = "band", d = 0.2, style = "raw"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ord, J. K. and Getis, A. (1995). Local spatial

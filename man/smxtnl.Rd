@@ -200,6 +200,7 @@ Reproduces Groenen and Heiser (1996), Case 1 (de Leeuw's four objects:
 the square, stress .02859548, from the line, .16666667).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # their Case 1: four objects, all dissimilarities 1/sqrt(6), from the
 # four points on a line (a saddle point in two dimensions)
 D <- matrix(1 / sqrt(6), 4, 4)
@@ -208,6 +209,7 @@ X1 <- cbind(c(-3, -1, 1, 3), 0) / 6
 r <- smxtnl(D, X = X1, ntun = 3)
 r$stress
 r$trace
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for

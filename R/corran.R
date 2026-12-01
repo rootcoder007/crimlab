@@ -66,7 +66,7 @@
 #'
 #'   Greenacre, M. J. (1984). *Theory and Applications of Correspondence
 #'   Analysis*. Academic Press.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Borg and Groenen (2005), Table 24.3: seats by country and faction
 #' tbl <- matrix(c(8, 39, 25, 3, 13, 9, 30, 11, 2, 10, 7, 6, 39, 1, 2), 5,
 #'               dimnames = list(c("BE", "DE", "IT", "LU", "NL"),
@@ -166,7 +166,7 @@ corran <- function(tbl) {
 #'   Gabriel, K. R. (1971). The biplot graphic display of matrices with
 #'   application to principal component analysis. *Biometrika*, 58(3),
 #'   453-467. \doi{10.1093/biomet/58.3.453}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' P <- prop.table(matrix(rpois(60, 20), 12), 1)
 #' D <- acos(pmin(sqrt(P) %*% t(sqrt(P)), 1))  # Bhattacharyya distance
@@ -270,7 +270,7 @@ webip <- function(X, D, mass = NULL, maxit = 1000, tol = 1e-10) {
 #'   Chang, J. J. and Carroll, J. D. (1969). *How to use MDPREF, a
 #'   computer program for multidimensional analysis of preference data*.
 #'   Computer manual. Bell Labs, Murray Hill, NJ.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' P <- matrix(rnorm(40), 8)
 #' v <- vecunf(P, ctr = TRUE)

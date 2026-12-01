@@ -98,6 +98,7 @@ telecommunication) are not printed in the paper: see \code{\link[=smxcmp]{smxcmp
 their tables' shape on other data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- smxsim(n = 6, p = c(1, 2), nstart = 4, smooth = 4)
 s$cells
 # Table 2 and Table 4 shapes on a small design
@@ -107,6 +108,7 @@ print(s2, table = "aov")
 s4 <- smxsim(n = 6, p = c(1, 2), err = 0.15, smooth = 3,
              init = "classical")
 print(s4, table = "min")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global

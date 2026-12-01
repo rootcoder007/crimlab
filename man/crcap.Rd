@@ -80,9 +80,11 @@ three-list estimate is the closed form of the log-linear model's MLE.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 crcap(c(n1 = 500, n2 = 400, m = 80), kappa = 1.5)
 crcap(c("100" = 120, "010" = 90, "001" = 60, "110" = 30, "101" = 20,
         "011" = 15, "111" = 8), int = c(-0.5, 0, 0.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lincoln, F. C. (1930). \emph{Calculating Waterfowl Abundance on the Basis

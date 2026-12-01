@@ -151,7 +151,7 @@
 #'   317-372. \doi{10.3368/jhr.50.2.317}
 #' @seealso [cntmix()] for clusters as random effects, [didfe()] for
 #'   counts in a panel.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # placements by group in eight institutions over three years
 #' d <- data.frame(
 #'   n = c(12, 30, 8, 25, 14, 41, 9, 22, 11, 35, 7, 28),

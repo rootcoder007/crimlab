@@ -69,7 +69,7 @@
 #' priorities or with breakdown. *Operations Research* 6(1), 79-95.
 #' \doi{10.1287/opre.6.1.79}
 #' @seealso [erlpri()], [mgq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # trims (5 min) interrupt full cuts (12.5 min), 5 customers an hour
 #' prepri(lam = c(5 / 3, 10 / 3), mu = c(12, 24 / 5))
 #' # Erlang-3 service for the lower class

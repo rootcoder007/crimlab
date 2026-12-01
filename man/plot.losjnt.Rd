@@ -45,6 +45,7 @@ regions (Figures 8 and 12; \code{sub} one vote's individuals, Figures 9-11);
 \code{glab}. Every position comes from the core result.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(7)
 C <- cbind(cos(1:6), sin(1:6)) * 2
 V <- matrix(rnorm(200), 100)
@@ -52,4 +53,5 @@ D <- sqrt(outer(V[, 1], C[, 1], "-")^2 + outer(V[, 2], C[, 2], "-")^2)
 R <- round(100 - 25 * D + matrix(rnorm(600, 0, 5), 100))
 j <- losjnt(R, vote = apply(D[, 1:3], 1, which.min))
 plot(j, which = "config")
+\dontshow{\}) # examplesIf}
 }

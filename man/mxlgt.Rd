@@ -161,11 +161,13 @@ information matrix that is not positive definite at the fit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 400
 x <- data.frame(spd = rnorm(n), dark = rbinom(n, 1, 0.3))
 y <- sample(c("PDO", "inj", "KA"), n, TRUE)
 mxlgt(y, x, rand = "spd", ndraw = 50)$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

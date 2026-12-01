@@ -205,6 +205,7 @@ with an event-study output for staggered adoption).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
 d$first <- c(2019, 2019, 2019, 2019, 2021, 2021, 2021, 2021,
@@ -222,6 +223,7 @@ stgdid(d$rate, d$town, d$year, trt = d$law, mthd = "dcdh", reps = 49,
 p <- polex()
 stgdid(p$crmrate, p$district, p$month, p$refmonth, reps = 49,
        seed = 1)$overall
+\dontshow{\}) # examplesIf}
 }
 \references{
 Callaway, B. and Sant'Anna, P. H. C. (2021). Difference-in-differences

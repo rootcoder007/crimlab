@@ -58,12 +58,14 @@ positive numbers; for \code{opsdel()}, a name that is not registered; for
 \code{opswr()}, nothing registered.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 opsreg("our223", "rotcov", runs = c(2, 2, 3, 2, 2, 3), len = 12,
        start = 7, note = "the 14-day rotation", source = "our roster")
 rotcov(pre = "our223")$wkh
 f <- opswr(tempfile(fileext = ".tsv"))
 rotcov(pre = "our223", pfile = f)$wkh
 opsdel("our223")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=opspre]{opspre()}} to list every preset with its values and sources.

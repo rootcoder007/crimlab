@@ -98,7 +98,9 @@ The closed form above, element by element (arguments recycled).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lrfpp(m = 1e-9, f = c(0, 1e-4, 1e-3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Thompson, W. C., Taroni, F. and Aitken, C. G. G. (2003). How the

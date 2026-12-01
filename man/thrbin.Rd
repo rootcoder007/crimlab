@@ -74,12 +74,14 @@ applied to 16-bit images too.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 m <- outer(1:40, 1:40, function(i, j) 0.2 + 0.6 * ((i \%/\% 5) \%\% 2))
 m[] <- pmin(1, pmax(0, m + rnorm(1600, sd = 0.05)))
 b <- thrbin(m)
 b
 plot(b)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).

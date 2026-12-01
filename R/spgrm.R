@@ -67,7 +67,7 @@
 #'   with the discrete Fourier transform. *Proceedings of the IEEE*,
 #'   66(1), 51-83. \doi{10.1109/PROC.1978.10837}
 #' @seealso [mfccx()], [wavrd()], [vadrm()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' t <- (0:7999) / 8000
 #' x <- sin(2 * pi * 500 * t) + 0.5 * sin(2 * pi * 1500 * t)
 #' s <- spgrm(x, 8000)

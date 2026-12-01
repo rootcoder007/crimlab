@@ -111,6 +111,7 @@ Each step's own convergence rules apply.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 600
 p <- data.frame(year = sample(2025:2026, n, TRUE),
@@ -120,6 +121,7 @@ p <- data.frame(year = sample(2025:2026, n, TRUE),
                 cx = rbinom(n, 1, 0.2))
 p$vm <- rpois(n, exp(-2 + 0.3 * p$cx + (p$rc == "A + B")))
 cxvol(p, fam = "poisson")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data

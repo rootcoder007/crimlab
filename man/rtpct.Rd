@@ -96,10 +96,12 @@ from 0; \code{type} not 1 or 7; \code{level} outside (0, 1); a group without tim
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 rt <- rgamma(400, shape = 4, rate = 0.6)
 pr <- sample(c("P1", "P2"), 400, replace = TRUE)
 rtpct(rt, p = c(0.5, 0.9), tgt = 7, grp = pr)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hahn, G. J. and Meeker, W. Q. (1991). \emph{Statistical Intervals: A Guide

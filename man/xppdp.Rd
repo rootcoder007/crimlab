@@ -105,10 +105,12 @@ inputs are correlated, setting one while holding the others makes rows
 the data never contain.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xppdp(x, f, "age", grid = 5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Friedman, J. H. (2001). Greedy function approximation: a gradient

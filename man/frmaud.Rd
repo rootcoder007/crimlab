@@ -50,6 +50,7 @@ The side of each indicator (wellness or distress) is as the
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up percentages for two communities, with limits
 own <- data.frame(
   community = rep(c("Lakeside", "Riverbend"), each = 4),
@@ -62,6 +63,7 @@ own <- data.frame(
 frmaud(welprof(own, "community", "item", "pct", "lo", "hi",
                well = c("Hopeful", "Satisfied"),
                distress = c("Rarely hopeful", "Low satisfaction")))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Walter M (2016). Data politics and Indigenous representation in

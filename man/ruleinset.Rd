@@ -112,6 +112,7 @@ not a regular expression; \code{cols} neither \code{NULL} nor column names; \cod
 not \code{"warning"} or \code{"fatal"}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(year = c(2019, 2020, 2021, 2021),
                 n = c(410, 395, 9000, 402),
                 div = c("11", "14", "14", "5X"))
@@ -125,6 +126,7 @@ valrules(d, list(
   rulecmpl()
 ))
 try(rulebtw("year", 2026, 2000))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Leys, C., Ley, C., Klein, O., Bernard, P. and Licata, L. (2013).

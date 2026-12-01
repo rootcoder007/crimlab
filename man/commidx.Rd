@@ -81,6 +81,7 @@ correlated); the weights are the community's and are not tested.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table and the weights a community chose: made-up percentages
 own <- data.frame(
   community = rep(c("Lakeside", "Riverbend"), each = 3),
@@ -92,6 +93,7 @@ own <- data.frame(
 commidx(own, "community", "item", "pct", "lo", "hi",
         w = c("Speaks the language" = 2, "Has a doctor" = 1,
               "Food insecure" = -1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Inuit Tapiriit Kanatami (2016). National Inuit Suicide Prevention

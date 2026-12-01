@@ -87,10 +87,12 @@ means the variance differs by place, which a single \eqn{v}{v} ignores
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(40, 12, 9, 25, 7, 31, 5, 18)
 s <- ebshr(y)
 s
 s$est[which.max(y), ]
+\dontshow{\}) # examplesIf}
 }
 \references{
 James, W. and Stein, C. (1961). Estimation with quadratic loss. In

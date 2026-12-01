@@ -82,7 +82,7 @@
 #'   of speaker detection. *Computer Speech and Language*, 20(2-3),
 #'   230-275. \doi{10.1016/j.csl.2005.08.001}
 #' @seealso [cllr()], [tipplt()], [eceplt()], [lrperf()], [cmcnt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' r <- detcrv(rnorm(200, 2), rnorm(300))
 #' r$eer

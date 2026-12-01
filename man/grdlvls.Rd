@@ -33,9 +33,11 @@ or a level named twice; a value of \code{x} outside \code{lvls}; \code{ref} not 
 label, or not \code{lvls[1]}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 grdlvls(c("Male", "Female", "Male"), c("Male", "Female"), ref = "Male")
 try(grdlvls(c("Male", "Female", "X"), c("Male", "Female")))
 try(grdlvls("Male", c("Male", "Female"), ref = "Female"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=grdrcd]{grdrcd()}}.

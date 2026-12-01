@@ -115,6 +115,7 @@ controls; \code{calip} not one positive number; no treated unit matched;
 \code{level} outside (0, 1).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 n <- 300
 x <- rnorm(n)
@@ -126,6 +127,7 @@ m$res
 head(m$pairs)
 smdbal(data.frame(x = x), d, w = m$w)$tab
 try(psmtch(d, ps, y, k = 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rosenbaum, P. R. and Rubin, D. B. (1983). The central role of the

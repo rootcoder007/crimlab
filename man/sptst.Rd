@@ -76,10 +76,12 @@ Errors: counts that are not whole numbers from 0, \code{nboot} below 1,
 \code{alpha} outside (0, 1), \code{scale} not positive.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 a <- rpois(30, 10)
 b <- rpois(30, 10)
 sptst(a, b, nboot = 199, seed = 1)$glob
+\dontshow{\}) # examplesIf}
 }
 \references{
 Andresen, M. A. (2009). Testing for similarity in area-based

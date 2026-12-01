@@ -82,7 +82,7 @@
 #'   Research*, 28(5), 1074-1085. \doi{10.1287/opre.28.5.1074}
 #' @seealso [erlstf()] and [ptstaf()] for the demand curve, [rotcov()] for
 #'   the cover of a rotation, [srfac()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- c(6, 5, 5, 4, 4, 4, 5, 7, 9, 10, 10, 10,
 #'        11, 11, 10, 10, 11, 12, 12, 12, 11, 10, 9, 7)
 #' s <- shmin(d, len = 8)

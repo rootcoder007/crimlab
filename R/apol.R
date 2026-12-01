@@ -283,7 +283,7 @@
 #'   International Conference on Object Oriented Programming Systems
 #'   Languages and Applications (OOPSLA)}, 453-472.
 #'   \doi{10.1145/2660193.2660195}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # plume widths 1 km downwind: neutral, then very stable, urban
 #' pgsig(1000, "D")
 #' pgsig(c(500, 1000, 2000), "F", set = "urban")
@@ -601,7 +601,7 @@ lagrprt <- function(
 #'   Estimates}. Publication AP-26. Cincinnati: US Environmental Protection
 #'   Agency.
 #' @seealso \code{\link{gplume}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' f <- plmfld(100, 5, 50, x = seq(100, 3000, by = 100),
 #'             y = seq(-500, 500, by = 50))
 #' dim(f$field)

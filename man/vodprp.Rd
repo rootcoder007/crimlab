@@ -267,6 +267,7 @@ groups are in sorted order and the reference is the first unless
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # stops in Nashville over a year, between 4 and 10 pm
 set.seed(1)
 n <- 3000
@@ -280,6 +281,7 @@ v
 vodtst(v$tab, ref = "white")
 # sunrise and sunset alone: the solar times of a date
 vodprp("2018-06-21", 12, "a", 36.1627, -86.7816, tz = -5)$stops
+\dontshow{\}) # examplesIf}
 }
 \references{
 Grogger, J. and Ridgeway, G. (2006). Testing for racial profiling in
