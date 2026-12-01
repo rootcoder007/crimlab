@@ -15,7 +15,8 @@
 #'   grid, on the move of the centre for the disc starts (theirs:
 #'   \eqn{10^{-5}}{1e-5} each). Default 1e-5.
 #' @inheritParams shpfit
-#' @param nstart,rad The disc starts (theirs: 1000 on radius 1).
+#' @param nstart,rad The disc starts (theirs and the defaults: 1000 on
+#'   radius 1).
 #' @param seed The seed of the disc starts (default 42).
 #' @details
 #' \strong{Newton-Raphson.} With \eqn{u_i = x - z_i}{u_i = x - z_i},
@@ -78,7 +79,7 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' @param nrep Replications per cell (theirs: 100). Default 100.
 #' @param tol,maxit The stopping rule (theirs: the centre moves less than
 #'   \eqn{10^{-5}}{1e-5}). Defaults 1e-5 and 10000.
-#' @inheritParams lossim
+#' @param seed The seed (default 42).
 #' @details
 #' \strong{Analysis of variance.} For \eqn{y = \log(\mathrm{distance})}{y =
 #' log(distance)} in the balanced \eqn{e \times a \times n}{e x a x n}

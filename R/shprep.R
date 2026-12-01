@@ -59,14 +59,16 @@
 #' with any result, and expect spurious accidentals from noise.
 #'
 #' @param x A grey image: a numeric matrix with values in \eqn{[0, 1]}{[0,
-#'   1]}, or a [pnmrd()] result.
+#'   1]}, or a [pnmrd()] result. For `print()` and `plot()`, a `shprep`
+#'   result.
 #' @param inv `NA` (decide as above), `TRUE` or `FALSE`.
 #' @param mthd `"local"`, `"global"` or `"none"` (no contrast step).
 #'   Default `"local"`.
 #' @param blk Block size in pixels (local contrast). Default 32.
 #' @param dmin Minimal contrast \eqn{d_{min}}{dmin}, in \eqn{(0, 1]}{(0,
 #'   1]} (default 0.1).
-#' @param L Interpolation length in pixels (default `blk`).
+#' @param L Interpolation length in pixels; `NULL` (the default) takes
+#'   `blk`.
 #' @param sig Standard deviation of the Gaussian filter in pixels (0:
 #'   none). Default 0.
 #' @param lap Laplacian magnitude \eqn{\lambda}{lambda} (0: none). Default 0.

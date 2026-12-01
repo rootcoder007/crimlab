@@ -23,8 +23,9 @@
 #'
 #' @param x,y The coordinates of the crime sites: finite numbers, at least
 #'   two sites, in a planar projection (metres, feet).
-#' @param home `NULL`, or the home of the offender: `c(x, y)`, or a matrix of
-#'   two columns with one row per candidate home.
+#' @param home `NULL` (the default; `mar` is then `NULL`), or the home of
+#'   the offender: `c(x, y)`, or a matrix of two columns with one row per
+#'   candidate home.
 #' @return A list: `centre` (`x` and `y`), `r` the radius, `pair` the two
 #'   sites (row numbers) on the diameter, `share` the share of the sites
 #'   within the circle, and `mar`, `NULL` or for each home `TRUE` when it
@@ -132,12 +133,14 @@ hitscr <- function(s, home) {
 #' @param lay The layers: columns with one value per cell (`cell` `NULL`),
 #'   or a list of feature coordinates, a two-column matrix for each layer.
 #'   Names of the columns or list elements name the layers.
-#' @param cell `NULL`, or the cells' centres: a matrix of two columns with
-#'   one row per cell.
+#' @param cell `NULL` (the default) when `lay` holds the layers as columns,
+#'   or the cells' centres: a matrix of two columns with one row per cell.
 #' @param rad With `cell`: the distance within which features count, or the
-#'   kernel bandwidth: one positive number.
+#'   kernel bandwidth: one positive number. Default `NULL`, which only a
+#'   call without `cell` accepts.
 #' @param kind With `cell`: `"prox"`, `"dens"` or `"kde"` (default `"prox"`).
-#' @inheritParams cntreg
+#' @param level The confidence level of the intervals: one number strictly
+#'   between 0 and 1 (default 0.95).
 #' @return A list: `coef`, a data frame with one row per term (`term`, `est`
 #'   the coefficient, `se`, `z`, `p`, `rrv` the relative risk value
 #'   `exp(est)` and its interval `lo`, `hi`); `cells`, a data frame with one

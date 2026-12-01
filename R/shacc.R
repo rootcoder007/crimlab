@@ -54,6 +54,7 @@
 #' and their features are not justified (Kaplan Damary et al. 2018).
 #'
 #' @param x A [cclab()] result, or a binary image (labelled with `conn`).
+#'   For `print()` and `plot()`, a `shacc` result.
 #' @param shape `"hull"` or `"ellipse"`, the element fitted to a region
 #'   (default `"hull"`).
 #' @param minpx Least pixels of a candidate (default 4).
