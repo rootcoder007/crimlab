@@ -593,3 +593,13 @@ test_that("evfilt() on values whose sums overflow adds no eigenvector", {
   e <- evfilt(k$fv * 1e300, k$P)
   expect_length(e$sel, 0L)
 })
+
+test_that("bayout() raises no alarm for a count equal to its bound", {
+  # Hoehle (2007) writes the alarm as x_t >= ub; surveillance's algo.bayes()
+  # code, and bayout(), as x_t > ub: a count at the bound is no alarm
+  ub <- qnbinom(0.95, size = 18 + 0.5, prob = 6 / 7)
+  r <- bayout(c(rep(3, 6), ub), w = 6, at = 7)
+  expect_identical(r$ub, ub)
+  expect_false(r$alarm)
+  expect_true(bayout(c(rep(3, 6), ub + 1), w = 6, at = 7)$alarm)
+})
