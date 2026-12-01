@@ -59,3 +59,42 @@ jobs:
         with:
           args: 'c("--no-manual", "--as-cran")'
           error-on: '"warning"'
+      # A test process that dies leaves no R error. On Windows, rerun the
+      # file it died in by itself, with the location of each expectation
+      # as it passes, under gdb when the toolchain has it, and print the
+      # crash record Windows keeps (faulting module and offset), resolved
+      # to a source line when the module is crimlab.dll.
+      - name: Diagnose a test process that died (Windows)
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $rt = "C:/rtools45/x86_64-w64-mingw32.static.posix/bin"
+          if (Test-Path $rt) { $env:PATH = "$rt;$env:PATH" }
+          $lib = "check/crimlab.Rcheck"
+          $f = "$env:RUNNER_TEMP/one.R"
+          @'
+          Sys.setenv(NOT_CRAN = "true")
+          .libPaths(c("check/crimlab.Rcheck", .libPaths()))
+          library(testthat)
+          test_file("tests/testthat/test-cbk.R", package = "crimlab",
+                    load_package = "installed", reporter = "location")
+          '@ | Set-Content $f
+          $rterm = Join-Path (Rscript -e "cat(R.home('bin'))") "Rterm.exe"
+          & $rterm --vanilla --no-echo -f $f
+          "exit code: $LASTEXITCODE"
+          $gdb = Get-Command gdb -ErrorAction SilentlyContinue
+          if ($gdb) {
+            & $gdb.Source --batch -ex run -ex bt -ex "info sharedlibrary" --args $rterm --vanilla --no-echo -f $f
+          }
+          $ev = Get-WinEvent -FilterHashtable @{LogName = 'Application'; Id = 1000} -MaxEvents 10 -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match 'Rterm|Rscript|R\.exe' }
+          $ev | Format-List TimeCreated, Message
+          $dll = Get-ChildItem -Recurse "$lib/crimlab/libs" -Filter crimlab.dll | Select-Object -First 1
+          $a2l = Get-Command addr2line -ErrorAction SilentlyContinue
+          foreach ($e in $ev) {
+            if ($e.Message -match 'crimlab\.dll' -and $e.Message -match 'Fault offset: (0x[0-9a-fA-F]+)' -and $dll -and $a2l) {
+              $base = (& objdump -p $dll.FullName | Select-String 'ImageBase\s+([0-9a-fA-F]+)').Matches[0].Groups[1].Value
+              $pc = [Convert]::ToUInt64($base, 16) + [Convert]::ToUInt64($Matches[1].Substring(2), 16)
+              & $a2l.Source -f -C -i -e $dll.FullName ('0x{0:x}' -f $pc)
+            }
+          }
