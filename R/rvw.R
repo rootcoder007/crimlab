@@ -46,6 +46,10 @@
 #'   a stay never reviewed: numbers from 0.
 #' @param due The day by which a review is due: one number above 0.
 #' @inheritParams mndla
+#' @param by `NULL` (the default) for all stays as one group, or the group
+#'   of each stay: labels.
+#' @param level The level of the exact intervals: one number between 0 and
+#'   1 (default 0.95).
 #' @param cuts `NULL` (two bands of length, up to `due` and over it) or the
 #'   lengths that part the bands: increasing numbers above 0.
 #' @return A list: `cov`, a data frame with one row per group (then
@@ -152,11 +156,14 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #'
 #' @param miss The percentage of the days of each stay on which the
 #'   entitlement was missed: numbers from 0 to 100.
-#' @param days `NULL`, or the length of each stay in days (numbers from 0),
+#' @param days `NULL` (the default; `dayshr` is then `NA`), or the length
+#'   of each stay in days (numbers from 0),
 #'   for the share of all days missed.
-#' @param hours `NULL`, or the hours received on average on the days the
+#' @param hours `NULL` (the default; no `hrs`), or the hours received on
+#'   average on the days the
 #'   entitlement was missed (numbers from 0; `NA` where none was missed).
-#' @param ref `NULL`, or the percentage of the days of each stay on which
+#' @param ref `NULL` (the default; no `ref` table), or the percentage of
+#'   the days of each stay on which
 #'   the person refused: numbers from 0 to 100.
 #' @param cuts The percentages that part the bands between never and
 #'   always: increasing numbers above 0 and below 100 (default `c(20, 50)`).
@@ -167,7 +174,8 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #'   that missed every day, `share` their share, `lo`, `hi`, `half` the
 #'   stays that missed on half their days or more, `dayshr` the share of
 #'   all days missed, `NA` without `days`); `hrs` (with `hours`), the stays
-#'   that missed by the hours they received (`band`, `n`, `share`); `ref`
+#'   that missed some day, in bands of the hours they received cut at 0.5,
+#'   1, 2 and 3 (`band`, `n`, `share`); `ref`
 #'   (with `ref`), one row per group (`group`, `n`, `most` the stays that
 #'   refused on more than half their days, `net` those that missed on more
 #'   days than they refused); and `level`.

@@ -96,9 +96,10 @@
 #' @param nfold The number of inner and outer folds: one whole number, at
 #'   least 2 (default 5).
 #' @param cw The weights of the positive class: positive numbers (default 1).
-#' @param fold `NULL`, or the outer fold of each training case (in the order
-#'   of the training cases): whole numbers from 1 to the number of folds,
-#'   each used.
+#' @param fold `NULL` (the default) for a shuffle of the training cases
+#'   dealt round robin into `nfold` folds from `seed`, or the outer fold of
+#'   each training case (in the order of the training cases): whole numbers
+#'   from 1 to the number of folds, each used.
 #' @param cut The cut on the probabilities: a number in (0, 1). Default 0.5.
 #' @param seed The seed of the split and the outer folds: one whole number
 #'   (default 1).

@@ -6,8 +6,8 @@
 #' every hour of a daily or weekly cycle has at least the officers (or
 #' call-takers) it needs on duty, e.g. the numbers [erlstf()] or
 #' [ptstaf()] give by hour. The cycle wraps: a shift that starts at 22:00
-#' covers the first hours of the next day. The answer is exact (an
-#' optimum, not a heuristic) for this class of problems.
+#' covers the first hours of the next day. The answer is an exact optimum
+#' for this class of problems.
 #'
 #' @section Setting and problem:
 #' Hours \eqn{h = 0, \dots, T-1}{h = 0, ..., T-1} of a cycle (\eqn{T =
@@ -64,11 +64,12 @@
 #'   0: numbers from 0 (24 for a day, 168 for a week).
 #' @param len The shift length in hours: one whole number from 1 to the
 #'   length of `dem` (default 8).
-#' @param start `NULL` (a shift may start at any hour), or the hours at
+#' @param start `NULL` (the default: a shift may start at any hour), or the
+#'   hours at
 #'   which shifts may start (whole numbers from 0), or a logical vector, one
 #'   value per hour.
-#' @param srf `NULL`, or a shift-relief factor: the officers to assign are
-#'   then the total times `srf`.
+#' @param srf `NULL` (the default: no `ros`), or a shift-relief factor: the
+#'   officers to assign are then the total times `srf`.
 #' @return A list of class `shmin`: `x`, the shifts starting at each hour
 #'   (named by hour from 0); `cov` and `dem`, the cover and the demand (as
 #'   rounded up) of each hour; `surp`, the cover above demand; `tot`

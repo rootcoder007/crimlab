@@ -133,16 +133,18 @@
 #' @param loss `"logistic"` (RiskSLIM) or `"01"` (SLIM). Default `"logistic"`.
 #' @param wpos The weight of a case with \eqn{y = 1} (that of
 #'   \eqn{y = 0} is 1): one positive number (default 1).
-#' @param exact `NULL` to enumerate when there are at most `maxenum`
-#'   candidates, `TRUE` to enumerate, `FALSE` for the heuristic.
+#' @param exact `NULL` (the default) to enumerate when there are at most
+#'   `maxenum` candidates, `TRUE` to enumerate, `FALSE` for the heuristic.
 #' @param maxenum The most candidates enumerated when `exact` is `NULL`
 #'   (default 2e5).
-#' @param fold `NULL`, or the fold of each case for cross-validation:
-#'   whole numbers from 1 to the number of folds, each used, at least two.
+#' @param fold `NULL` (the default) for no cross-validation, or the fold
+#'   of each case: whole numbers from 1 to the number of folds, each used,
+#'   at least two.
 #' @return A list of class `"rskslm"`:
 #'   \item{points}{The intercept and points, named `(Intercept)` and by
 #'     the columns of `x`.}
-#'   \item{tab}{The score table: `score`, `n`, `events`, `obs`, `risk`.}
+#'   \item{tab}{The score table: `score`, `n`, `events`, `obs`, `risk`
+#'     (`NaN` for the 0-1 loss).}
 #'   \item{loss, obj}{The loss term and the objective of the result.}
 #'   \item{nnz}{The number of non-zero points.}
 #'   \item{lower, gap}{A lower bound on the optimal objective and the
