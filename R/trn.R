@@ -71,10 +71,10 @@
 #'   least 3.
 #' @param x `NULL` for the periods 1, 2, ..., or the periods: strictly
 #'   increasing numbers (years, say).
-#' @param expo `NULL` or the exposure of each period (population,
-#'   person-days): positive numbers.
-#' @param seas `NULL` or the season of each count (month, day of week):
-#'   labels, two or more.
+#' @param expo `NULL` (default; no offset, the trend in the counts) or the
+#'   exposure of each period (population, person-days): positive numbers.
+#' @param seas `NULL` (default; no test of the seasons) or the season of
+#'   each count (month, day of week): labels, two or more.
 #' @param alt The alternative of the Mann-Kendall test: `"both"`, `"up"`
 #'   or `"down"` (default `"both"`).
 #' @inheritParams kmrec
@@ -173,7 +173,8 @@ print.trndrr <- function(x, ...) {
 #' one step at most; Pettitt's p-value is approximate.
 #'
 #' @param y The series, in period order: finite numbers.
-#' @param x `NULL`, or the periods (any vector, one per value): `at` then
+#' @param x `NULL` (default; no `at` column), or the periods (any vector,
+#'   one per value): `at` then
 #'   names the last period before each change.
 #' @param minseg The fewest periods on either side of a step: one whole
 #'   number from 1 (default 2).
@@ -254,10 +255,11 @@ print.stpcp <- function(x, ...) {
 #' and \eqn{h} and is not computed here.
 #'
 #' @inheritParams ecolrg
-#' @param expd `NULL`, or the expected count of each period: positive
-#'   numbers.
+#' @param expd `NULL` (default; the mean of the counts before `start`), or
+#'   the expected count of each period: positive numbers. With `expd`
+#'   every period is watched and `start` is not used.
 #' @param start Without `expd`, the first period watched: one whole number
-#'   from 2.
+#'   from 2. The default `NULL` needs `expd`.
 #' @param k The reference value subtracted each period: one number
 #'   (default 1.04).
 #' @param h The decision limit: one positive number (default 2.26).
@@ -340,7 +342,8 @@ cusrv <- function(
 #'   period. A series whose values are all the same is refused: its
 #'   correlation with anything, at every lag, is undefined (0 / 0;
 #'   [stats::cor()] gives `NA` and [stats::ccf()] `NaN`).
-#' @param lagmax `NULL` or the largest lag: one whole number from 0, below
+#' @param lagmax `NULL` (default; the \eqn{K} of `ccf()` above) or the
+#'   largest lag: one whole number from 0, below
 #'   the number of periods.
 #' @param dif `TRUE` to correlate the period-to-period changes
 #'   (default `FALSE`).

@@ -51,16 +51,22 @@
 #' not positive; `year` not whole numbers.
 #'
 #' @param aadt Average annual daily traffic: numbers from 0 (or `NA`).
-#' @param len Section length in km: numbers from 0.
-#' @param year `NULL`, or the year of each row (leap years have 366 days).
+#'   Default `NULL`: needed with `len` unless `tev` is given.
+#' @param len Section length in km: numbers from 0 (default `NULL`, as
+#'   `aadt`).
+#' @param year `NULL` (default; `days` days in every year), or the year of
+#'   each row (leap years have 366 days).
 #' @param days The days of a year without `year`: one number (default 365).
-#' @param dhv,dsplit,trk `NULL`, or the DHV percentage, the design-hour
+#' @param dhv,dsplit,trk `NULL` (default; their columns are left out), or
+#'   the DHV percentage, the design-hour
 #'   directional split percentage and the truck percentage of each row.
-#' @param sadt,sawdt,wadt `NULL`, or the seasonal volumes of each row.
-#' @param n `NULL`, or the collisions of each row over `yrs` years.
+#' @param sadt,sawdt,wadt `NULL` (default; their ratios are left out), or
+#'   the seasonal volumes of each row.
+#' @param n `NULL` (default; no rate), or the collisions of each row over `yrs`
+#'   years.
 #' @param yrs The years the collisions cover: one positive number (default 1).
-#' @param tev `NULL`, or the total entering vehicles per day of each
-#'   intersection (in place of `aadt` and `len`).
+#' @param tev `NULL` (default; road sections), or the total entering vehicles
+#'   per day of each intersection (in place of `aadt` and `len`).
 #' @return A data frame with a row per section: for sections `vkt`,
 #'   `mvkm`, and with the optional inputs `dhvv`, `ddhv`, `aadtt`,
 #'   `rsadt`, `rsawdt`, `rwadt`, `rate`; for intersections `mev` and
