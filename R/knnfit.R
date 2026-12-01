@@ -15,7 +15,8 @@
 #' @param scale `TRUE` to standardise each column by the mean and standard
 #'   deviation of `x` before the distances (a constant column is left out).
 #'   Default `TRUE`.
-#' @param newx `NULL`, or rows to forecast: a matrix with the columns of `x`.
+#' @param newx `NULL` (the default) for no forecasts, or rows to forecast:
+#'   a matrix with the columns of `x`.
 #' @param task `NULL` (the default) to take classes for a factor, text or
 #'   logical `y` and numbers otherwise; `"class"` to take a numeric `y` as
 #'   class labels (as the command line and Python do by default for codes);
@@ -51,7 +52,8 @@
 #'   the rows of `x`) and `class`, and `conf`, the table of classes and
 #'   forecasts; for numbers `fit` and `mse`, the leave-one-out mean
 #'   squared error; with `newx`, `pprob` and `pred` (or `pred` alone);
-#'   `x`, `y`, `ctr`, `scl`, `lev`; and `mdl`, the kept model (format
+#'   `x`, `y`, `ctr`, `scl` (`Inf` for a column left out), `lev`; and
+#'   `mdl`, the kept model (format
 #'   "crimlab model", kind "knnfit": `k`, `K` (0 for numbers), `ctr`,
 #'   `scl` (0 for a column left out), `x`, `y` (class codes from 0),
 #'   `lev`), from which `predict()`, [lrprd()], the command line and

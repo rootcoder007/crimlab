@@ -12,13 +12,14 @@
 #' @param y The class of each row: a factor (its levels in their order),
 #'   or text, logical or numeric values (sorted).
 #' @param type `"lda"` or `"qda"`. Default `"lda"`.
-#' @param prior `NULL` for the class shares of `y`, or one probability per
-#'   class (by name when named), positive and summing to 1.
-#' @param newx `NULL`, or rows to forecast: a matrix with the columns of
-#'   `x`.
+#' @param prior `NULL` (the default) for the class shares of `y`, or one
+#'   probability per class (by name when named), positive and summing to 1.
+#' @param newx `NULL` (the default) for no forecasts, or rows to forecast:
+#'   a matrix with the columns of `x`.
 #' @param object A `ldafit` object (for `predict()`).
 #' @inheritParams cnfprd
-#' @param main,col,pal Title, colours and palette of the plot, for `ldafit()`.
+#' @param main,col,pal Title, colours and palette of the plot, for
+#'   `plot()`.
 #' @inheritParams adlas
 #' @section Model and estimator:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} in classes \eqn{k = 1, \dots,

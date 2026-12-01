@@ -73,7 +73,8 @@
 #' @param fam `"gaussian"` or `"binomial"`. Default `"gaussian"`.
 #' @param decay The decay \eqn{\lambda \ge 0}{lambda >= 0}. Default `0`.
 #' @param w `NULL` for 1, or one weight per row, none negative.
-#' @param wts `NULL`, or the \eqn{h(p + 2) + 1} starting weights.
+#' @param wts `NULL` (the default) for uniform starting weights drawn with
+#'   `rang` and `seed`, or the \eqn{h(p + 2) + 1} starting weights.
 #' @param rang The half-width of the uniform starting weights. Default `0.7`.
 #' @param maxit The most iterations of BFGS: one whole number (0: none).
 #'   Default `100`.
@@ -86,7 +87,7 @@
 #' @param object An `mlpfit` object.
 #' @param type For `predict()`: `"response"` (\eqn{\hat f}{f}) or
 #'   `"class"` (two classes: the second when \eqn{\hat f > 1/2}{f > 1/2}).
-#' @param digits The significant digits printed.
+#' @param digits The significant digits printed. Default `4`.
 #' @inheritParams ctrhon
 #' @return An object of class `mlpfit`, a list: `fit`, \eqn{\hat
 #'   f(x_i)}{f(x_i)}; `pred`, \eqn{\hat f}{f} at `newx`; `wts`, the
