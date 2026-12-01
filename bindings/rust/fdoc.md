@@ -62122,8 +62122,9 @@ Invisibly, a list: `current` (character, the installed version), `latest` (chara
 latest release, `NA` when the page could not be reached) and `newer` (logical, `TRUE` when
 `latest` is above `current`; `FALSE` when `latest` is `NA`). One line is printed.
 
-The package never asks on its own: no request is made when it is attached unless a notice
-has been turned on (see the section "Notice of a newer release" of crimlab-package).
+Attaching the package in an interactive session asks too, at most once a day, unless the
+notice has been turned off (see the section "Notice of a newer release" of
+crimlab-package).
 
 The request is one HTTP HEAD of `https://github.com/rootcoder007/crimlab/releases/latest`
 (`curlGetHeaders()`, redirects not followed, `timeout` 2 seconds); the version is read from

@@ -20,23 +20,20 @@ test_that("when the notice is off", {
   op <- options(crimlab.update = NULL)
   Sys.unsetenv("CRIMLAB_NO_UPDATE_CHECK")
   Sys.unsetenv("CRIMLAB_UPDATE_CHECK")
-  # off unless asked for, interactive or not
+  # on at the prompt, never in a script
   expect_true(updoff(FALSE))
-  expect_true(updoff(TRUE))
-  # asked for by the option, or by the variable
+  expect_false(updoff(TRUE))
   options(crimlab.update = TRUE)
   expect_true(updoff(FALSE))
   expect_false(updoff(TRUE))
-  options(crimlab.update = NULL)
-  Sys.setenv(CRIMLAB_UPDATE_CHECK = "1")
-  expect_false(updoff(TRUE))
-  Sys.setenv(CRIMLAB_UPDATE_CHECK = "0")
-  expect_true(updoff(TRUE))
-  # FALSE and the older variable turn it off whatever else is set
-  Sys.setenv(CRIMLAB_UPDATE_CHECK = "yes")
+  # turned off by the option or by either variable
   options(crimlab.update = FALSE)
   expect_true(updoff(TRUE))
-  options(crimlab.update = TRUE)
+  options(crimlab.update = NULL)
+  Sys.setenv(CRIMLAB_UPDATE_CHECK = "0")
+  expect_true(updoff(TRUE))
+  Sys.setenv(CRIMLAB_UPDATE_CHECK = "yes")
+  expect_false(updoff(TRUE))
   Sys.setenv(CRIMLAB_NO_UPDATE_CHECK = "1")
   expect_true(updoff(TRUE))
   # tests are not interactive: nothing is asked, nothing is said

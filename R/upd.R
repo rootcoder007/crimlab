@@ -7,8 +7,8 @@
 #' package. Nothing is sent but that request (a limit of two seconds), and
 #' nothing is kept.
 #'
-#' The package never asks on its own: no request is made when it is
-#' attached unless a notice has been turned on (see the section "Notice
+#' Attaching the package in an interactive session asks too, at most once
+#' a day, unless the notice has been turned off (see the section "Notice
 #' of a newer release" of [crimlab-package]).
 #'
 #' The request is one HTTP HEAD of
@@ -98,17 +98,15 @@ updget <- function(url = updurl) {
   )
 }
 
-# Is the notice turned off. It is, unless it has been asked for:
-# options(crimlab.update = TRUE), or the variable CRIMLAB_UPDATE_CHECK set to
-# 1, true, yes or on. A session that is not interactive never asks, and
-# options(crimlab.update = FALSE) or the variable CRIMLAB_NO_UPDATE_CHECK
-# turn it off whatever else is set.
+# Is the notice turned off. It is on in an interactive session; a session
+# that is not interactive never asks. options(crimlab.update = FALSE), the
+# variable CRIMLAB_NO_UPDATE_CHECK set to anything, or CRIMLAB_UPDATE_CHECK
+# set to 0, false, no or off turn it off.
 updoff <- function(live = interactive()) {
-  on <- isTRUE(getOption("crimlab.update")) ||
+  !live || isFALSE(getOption("crimlab.update")) ||
+    nzchar(Sys.getenv("CRIMLAB_NO_UPDATE_CHECK")) ||
     tolower(Sys.getenv("CRIMLAB_UPDATE_CHECK")) %in%
-      c("1", "true", "yes", "on")
-  !live || !on || nzchar(Sys.getenv("CRIMLAB_NO_UPDATE_CHECK")) ||
-    isFALSE(getOption("crimlab.update"))
+      c("0", "false", "no", "off")
 }
 
 # The text of the notice, or NULL. The answer and its time are kept in
