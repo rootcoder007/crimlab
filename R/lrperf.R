@@ -51,32 +51,32 @@
 #' \mathrm{LR}_j)}{W_j = (1 / Ns) sum_i psi(LR_i, LR_j)},
 #' \deqn{\widehat{\mathrm{Var}}(\hat A) = \frac{s_V^2}{N_s} +
 #' \frac{s_W^2}{N_d},}{Var(A) = s_V^2 / Ns + s_W^2 / Nd,}
-#' \eqn{s^2} the sample variances (divisor \eqn{n - 1}); the interval is
+#' \eqn{s^2} the sample variances (divisor \eqn{n - 1}; a term is 0 when
+#' its set holds one ratio); the interval is
 #' \eqn{\hat A \pm z \widehat{\mathrm{se}}}{A +/- z se}, cut to \eqn{[0,
 #' 1]}. The other metrics have no interval here.
 #'
 #' @section Assumptions:
-#' Independent comparisons. Comparisons sharing items (the usual design of
-#' a validation set) are dependent and the intervals understate the
-#' uncertainty. `min` and `cal` use calibration fitted to the same data, so
-#' `min` flatters the system.
+#' Independent comparisons whose ground truth is known. Comparisons
+#' sharing items (the usual design of a validation set) are dependent and
+#' the intervals understate the uncertainty. The intervals are for the
+#' validation set's sampling, not for its relevance to a case. `min` and
+#' `cal` use calibration fitted to the same data, so `min` flatters the
+#' system.
 #'
 #' @section Algorithm:
 #' Closed forms for the costs and rates; the calibration by the
-#' pool-adjacent-violators fit of [lrcal()]; the AUC by midranks with
-#' DeLong's variance; the ROC convex hull of the sorted ratios for the
+#' pool-adjacent-violators fit of [lrcal()]; the AUC over all pairs of
+#' ratios (the Mann-Whitney statistic) with DeLong's variance; the ROC
+#' convex hull of the sorted ratios for the
 #' equal error rate; exact (Clopper-Pearson) intervals by the beta
 #' quantiles.
-#'
-#' @section Assumptions:
-#' Independent comparisons whose ground truth is known; the intervals are
-#' for the validation set's sampling, not for its relevance to a case.
 #'
 #' @param same,diff Likelihood ratios from same-source and different-source
 #'   comparisons: positive finite numbers.
 #' @param p0 The prior of the same-source proposition for `brier`, in (0,
 #'   1). Default `0.5`.
-#' @param k The thresholds of `bound`: numbers above 1.
+#' @param k The thresholds of `bound`: numbers from 1.
 #'   Default `c(10, 100, 1000)`.
 #' @inheritParams ppmlfe
 #' @return A list: `stat`, a named vector (`cllr`, `min`, `cal`, `brier`,

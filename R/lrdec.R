@@ -63,10 +63,12 @@
 #' @param lr Likelihood ratios: numbers from 0 (`Inf` allowed).
 #' @param prior The prior probability of the first proposition, strictly
 #'   between 0 and 1: one value or one per ratio.
-#' @param rl `NULL`, or the loss ratio \eqn{r} of the two-action rule: one
+#' @param rl `NULL` (the default) for no two-action rule, or the loss
+#'   ratio \eqn{r} of the two-action rule: one
 #'   positive number.
-#' @param alpha,astar The indifference probabilities of an inconclusive and
-#'   of a false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
+#' @param alpha,astar The indifference probabilities: `alpha` that of a
+#'   false identification against an inconclusive, `astar` that of a
+#'   false exclusion, \eqn{0 < \alpha < \alpha^* < 1}{0 < alpha <
 #'   alpha* < 1}. Defaults `alpha = 0.001`, `astar = 0.01`.
 #' @return A list of class `lrdec` (plot method: expected utilities
 #'   against the posterior, [plot.lrdec()]): `tab`, a data frame with one row

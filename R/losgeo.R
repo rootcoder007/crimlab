@@ -65,19 +65,22 @@ losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
 #' Plot a line-of-sight geometry
 #'
 #' Panel 1: the ideal points (dots, labelled with `vlab`), the objects
-#' (labelled circles), the line through the pair (dashed, with `line`) and
-#' its segment (solid), the individuals with the largest difference and
-#' the smallest sum filled: the drawing of Rabinowitz (1976), Figures 1-3,
+#' (labelled circles) and, with `line`, the line through the pair
+#' (dashed), its segment (solid) and, filled, the individuals with the
+#' largest difference and the smallest sum: the drawing of Rabinowitz (1976),
+#' Figures 1-3,
 #' on data (his Figures 2 and 3 have no line: `line = FALSE`). Panel 2:
 #' [losord()]'s order of the pairs against their true distances. Every
 #' position comes from the core result (`lx`, `ly`, `lv`, `box`).
 #'
 #' @param x A [losgeo()] result.
 #' @param which The panels drawn (1, 2 or both). Default `1:2`.
-#' @param vlab `NULL` (no labels), `TRUE` (`V1`, `V2`, ...) or the labels
+#' @param vlab `NULL` (the default: no labels), `TRUE` (`V1`, `V2`, ...) or the
+#'   labels
 #'   of the ideal points.
 #' @param clab The labels of the objects (`NULL`: `C1`, `C2`, ...).
-#' @param line Draw the line and segment of the pair. Default `TRUE`.
+#' @param line Draw the line and segment of the pair and fill the two
+#'   individuals. Default `TRUE`.
 #' @inheritParams adlas
 #' @param main Title, or `NULL` for the default.
 #' @return Invisibly, `x`.

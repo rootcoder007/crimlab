@@ -36,8 +36,9 @@
 #'
 #' @section Algorithm:
 #' Each incident is snapped to the nearest point of the nearest segment
-#' (perpendicular projection, clamped to the segment; the first segment of
-#' equals); `snap` is that distance. Lines join where vertices have equal
+#' (perpendicular projection, clamped to the segment; of equally near
+#' segments, the first); `snap` is that distance. Lines join where vertices
+#' have equal
 #' coordinates. The network is the graph of vertices and snapped incidents
 #' with the segment pieces as edges, and \eqn{d_i}{d_i} is found by
 #' Dijkstra's algorithm from each incident, stopping at the first other
@@ -53,12 +54,13 @@
 #'
 #' @param x,y The incidents: `x` and `y` vectors, or a two-column matrix in
 #'   `x` with `y = NULL`; at least 3.
-#' @param seg `NULL` or the lines, in the forms of [snapln()]: a data frame
+#' @param seg `NULL` (the default) or the lines, in the forms of [snapln()]: a
+#'   data frame
 #'   with columns `x`, `y`, `id` (one row per vertex in order along each
 #'   line), or a list of two-column vertex matrices. Needed for network
 #'   distances.
-#' @param len `NULL`, or the network length \eqn{L}{L} (overrides the
-#'   length of `seg`).
+#' @param len `NULL` (the default) for the length of `seg`, or the
+#'   network length \eqn{L}{L} (it overrides the length of `seg`).
 #' @param dist `"network"` or `"manhattan"`. Default `"network"`.
 #' @return A list of class `lnnidx`: `stat`, a named vector (`n`, `mean`,
 #'   `min`, `max`, `exp`, `index`, `sd`, `se`, `t`, `df`, `pclu`, `ptwo`,
