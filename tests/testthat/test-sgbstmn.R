@@ -47,8 +47,8 @@ test_that("probabilities, classes and folds", {
   expect_equal(predict(f, gx), f$pred, tolerance = testthat_tolerance())
   expect_equal(predict(f, gx, "link"), f$fit, tolerance = testthat_tolerance())
   g <- sgbst(gx, gy, "multinom", ntree = 20, minnode = 3, fold = 3)
-  expect_true(g$ntree >= 1)
-  expect_true(g$ntree <= 20)
+  expect_gte(g$ntree, 1)
+  expect_lte(g$ntree, 20)
   expect_error(sgbst(gx, factor(rep("a", 30)), "multinom"), "constant")
 })
 

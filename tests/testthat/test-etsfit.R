@@ -71,8 +71,8 @@ test_that("etsfit forecasts, restricted families and refusals", {
   expect_equal(nrow(a$tab), 1L, tolerance = testthat_tolerance())
   d <- etsfit(y, model = "AZN", damped = TRUE, h = 2, nsim = 50, seed = 1)
   expect_identical(d$model, "ETS(A,Ad,N)")
-  expect_true(d$par[["phi"]] >= 0.8)
-  expect_true(d$par[["phi"]] <= 0.98)
+  expect_gte(d$par[["phi"]], 0.8)
+  expect_lte(d$par[["phi"]], 0.98)
   expect_false(any(grepl("M", fixed = TRUE, x = etsfit(y - 25, h = 1, nsim = 10,
                                      seed = 1)$tab$model)))
   expect_error(etsfit(y - 25, model = "MNN"), "no model fits")

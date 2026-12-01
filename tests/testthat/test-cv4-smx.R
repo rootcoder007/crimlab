@@ -97,7 +97,7 @@ test_that("udscl() checks nstart and needs a positive weight", {
 test_that("udscl(exact = TRUE) returns an order of the objects", {
   r <- udscl(dm4(), exact = TRUE, nstart = 3)
   expect_setequal(r$order, 1:4)
-  expect_true(r$stress >= 0)
+  expect_gte(r$stress, 0)
 })
 
 test_that("asymds() checks maxit, missing cells and ndim", {

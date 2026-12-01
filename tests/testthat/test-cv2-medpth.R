@@ -21,7 +21,7 @@ test_that("medpth regression: controlled effects at mval, bootstrap", {
   d <- mdreg()
   r <- medpth(d$y, d$a, d$m, est = "reg", ref = "men", mval = c(0, 1))
   r0 <- medpth(d$y, d$a, d$m, est = "reg", ref = "men")
-  expect_true(nrow(r$eff) > nrow(r0$eff))
+  expect_gt(nrow(r$eff), nrow(r0$eff))
   b <- medpth(d$y, d$a, d$m, est = "reg", ref = "men", nboot = 5, seed = 1)
   expect_identical(b$eff$est, r0$eff$est)
   expect_false(identical(b$eff, r0$eff))

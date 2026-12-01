@@ -17,8 +17,8 @@ test_that("smacf(nstart =) keeps the best of the starts drawn from seed", {
   expect_equal(f$starts, st, tolerance = 1e-8)
   expect_equal(f$stress, min(st), tolerance = 1e-10)
   expect_equal(f$stress, rstress(f$coords, D), tolerance = 1e-10)
-  expect_true(f$nlocal >= 1)
-  expect_true(f$nlocal <= 3)
+  expect_gte(f$nlocal, 1)
+  expect_lte(f$nlocal, 3)
   # the default call is unchanged by the new arguments
   expect_identical(smacf(D)$coords, smacf(D, nstart = 1, p = 2)$coords)
 })

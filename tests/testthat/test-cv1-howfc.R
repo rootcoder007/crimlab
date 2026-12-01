@@ -30,7 +30,7 @@ test_that("print.fcacc shows the intervals and the pinball loss", {
   out <- capture.output(v <- print(r))
   expect_identical(v, r)
   expect_identical(out[1L], "fcacc: accuracy of 3 forecasts")
-  expect_true(length(out) >= 8L)
+  expect_gte(length(out), 8L)
   s <- fcacc(y, c(2, 5, 6))
   expect_length(capture.output(print(s)), 3L)
   expect_error(fcacc(y, c(2, 5, 6), lo = c(0, 4), hi = c(2, 6)),

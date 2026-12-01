@@ -12,8 +12,8 @@ test_that("pwranv() power and the smallest n follow the noncentral F", {
     pf(qf(0.95, 3, 4 * (n - 1)), 3, 4 * (n - 1), 4 * n * 0.0625,
        lower.tail = FALSE)
   }
-  expect_true(pw(s$n) >= 0.8)
-  expect_true(pw(s$n - 1) < 0.8)
+  expect_gte(pw(s$n), 0.8)
+  expect_lt(pw(s$n - 1), 0.8)
   expect_true(is.na(pwranv(4, f = 0, power = 0.8)$n))
 })
 
