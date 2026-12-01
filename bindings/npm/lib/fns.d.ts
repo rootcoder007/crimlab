@@ -103048,8 +103048,8 @@ export interface Fns {
    *
    * Details:
    *
-   * The package never asks on its own: no request is made when it is
-   * attached unless a notice has been turned on (see the section
+   * Attaching the package in an interactive session asks too, at most
+   * once a day, unless the notice has been turned off (see the section
    * "Notice of a newer release" of crimlab-package).
    *
    * The request is one HTTP HEAD of

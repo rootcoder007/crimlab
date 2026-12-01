@@ -70,7 +70,7 @@ make -C cli check WERROR=
 - Rules a table must satisfy; drift of a whole table; Cramer's V
 - Alcohol and drug use; intervals for a survey proportion; presets for two public files of Health Canada
 - New options of cntmix, gologt, cntreg, cbatt, dmlx, rcttml, blkprm, insphs and yoyjs, and the corrections listed in the NEWS of 0.1.0
-- The notice of a newer release is off unless asked for; the installers check the release key by default
+- The notice of a newer release is on at the R and Python prompt, once a day at most; the installers check the release key by default
 
 * Fri Nov 20 2026 rootcoder007 <278967282+rootcoder007@users.noreply.github.com> - 0.0.4-1
 - The loader and thread libraries are named at the link, for C libraries that keep them outside libc

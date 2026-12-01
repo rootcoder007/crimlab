@@ -2,15 +2,14 @@
 # Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The notice of a newer release.
 
-Off unless asked for. With the environment variable
-``CRIMLAB_UPDATE_CHECK`` set to ``1``, ``import crimlab`` in an interactive
-session (the Python prompt, IPython, a notebook) says in one line on
-standard error when a newer release exists. The page of the latest release
-is then asked for at most once a day, in a thread, with a limit of two
-seconds, and the answer is kept in the cache directory of the user; the
-notice itself reads only that file. Nothing is sent but the request. A
-script never asks. Unsetting the variable, or setting
-``CRIMLAB_NO_UPDATE_CHECK`` to anything, turns the notice off.
+``import crimlab`` in an interactive session (the Python prompt, IPython, a
+notebook) says in one line on standard error when a newer release exists.
+The page of the latest release is asked for at most once a day, in a
+thread, with a limit of two seconds, and the answer is kept in the cache
+directory of the user; the notice itself reads only that file. Nothing is
+sent but the request, and nothing about the user is collected. A script
+never asks. ``CRIMLAB_NO_UPDATE_CHECK`` set to anything, or
+``CRIMLAB_UPDATE_CHECK`` set to ``0``, turns the notice off.
 """
 
 from __future__ import annotations
@@ -85,10 +84,10 @@ def write(path: str, now: float, v: Optional[str]) -> None:
 
 
 def off(live: bool) -> bool:
-    """Is the notice turned off: it is, unless CRIMLAB_UPDATE_CHECK asks
-    for it in an interactive session."""
-    on = os.environ.get("CRIMLAB_UPDATE_CHECK", "").lower() in ("1", "true", "yes", "on")
-    return not live or not on or bool(os.environ.get("CRIMLAB_NO_UPDATE_CHECK"))
+    """Is the notice turned off: in a script, by CRIMLAB_NO_UPDATE_CHECK, or
+    by CRIMLAB_UPDATE_CHECK set to 0, false, no or off."""
+    no = os.environ.get("CRIMLAB_UPDATE_CHECK", "").lower() in ("0", "false", "no", "off")
+    return not live or no or bool(os.environ.get("CRIMLAB_NO_UPDATE_CHECK"))
 
 
 def updchk(ask: Callable[[], Optional[str]] = latest) -> dict[str, object]:
@@ -97,7 +96,7 @@ def updchk(ask: Callable[[], Optional[str]] = latest) -> dict[str, object]:
     Asks the project's release page once, now, and says in one line whether
     the latest release is newer than the installed package. Nothing is sent
     but that request (a limit of two seconds), and nothing is kept. The
-    package never asks on its own unless ``CRIMLAB_UPDATE_CHECK`` is set.
+    package asks on its own only at the prompt, at most once a day.
 
     Returns a mapping: ``current`` (the installed version), ``latest`` (the
     latest release, None when the page could not be reached) and ``newer``.
@@ -119,9 +118,9 @@ def updchk(ask: Callable[[], Optional[str]] = latest) -> dict[str, object]:
     Notes
     -----
 
-    The package never asks on its own: no request is made when it is attached unless a
-    notice has been turned on (see the section "Notice of a newer release" of
-    crimlab-package).
+    Attaching the package in an interactive session asks too, at most once a day,
+    unless the notice has been turned off (see the section "Notice of a newer release"
+    of crimlab-package).
 
     The request is one HTTP HEAD of
     ``https://github.com/rootcoder007/crimlab/releases/latest`` (``curlGetHeaders()``,
@@ -180,7 +179,7 @@ def message(cur: str, path: str, now: float, ask: Callable[[], None]) -> Optiona
         return None
     return (
         f"crimlab {v} is available (this is {cur}): https://{HOST}{PATH}\n"
-        "Unset CRIMLAB_UPDATE_CHECK to stop this notice."
+        "CRIMLAB_NO_UPDATE_CHECK=1 stops this notice."
     )
 
 

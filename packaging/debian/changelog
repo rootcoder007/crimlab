@@ -17,8 +17,8 @@ crimlab (0.1.0-1) unstable; urgency=medium
     two public files of Health Canada.
   * New options of cntmix, gologt, cntreg, cbatt, dmlx, rcttml, blkprm,
     insphs and yoyjs, and the corrections listed in the NEWS of 0.1.0.
-  * The notice of a newer release is off unless asked for; the installers
-    check the release key by default.
+  * The notice of a newer release is on at the R and Python prompt, once a
+    day at most; the installers check the release key by default.
 
  -- rootcoder007 <278967282+rootcoder007@users.noreply.github.com>  Sat, 21 Nov 2026 04:00:00 -0500
 
