@@ -222,14 +222,18 @@ SEXP C_clab_r_thrtst(SEXP stops, SEXP srch, SEXP hits, SEXP grp, SEXP area, SEXP
     // more for any quantity (Simoiu et al. 2017, Section 3.1), or fewer
     // than 100 effective draws of a threshold or a difference
     const std::size_t uq = static_cast<std::size_t>(nq);
+    // first every quantity whose chains did not move: the within-chain
+    // variance is nil or nearly, and an R-hat in the millions says only
+    // that; then the R-hat of the others
     for (int r = 0; r < nq; ++r) {
       const double rh = post[5 * uq + r];
       if (!std::isnan(rh) && rh >= 1e6) {
-        // the within-chain variance is nil or nearly: an R-hat in the
-        // millions says only that the chains did not move
         fail("the chains have not mixed: %s did not move within the chains; give more iterations (`iter`).",
              pn[static_cast<std::size_t>(r)].c_str());
       }
+    }
+    for (int r = 0; r < nq; ++r) {
+      const double rh = post[5 * uq + r];
       if (!std::isnan(rh) && rh >= rhl) {
         fail("the chains have not mixed: the R-hat of %s is %.3f, at least %g; give more iterations (`iter`).",
              pn[static_cast<std::size_t>(r)].c_str(), rh, rhl);
