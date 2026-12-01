@@ -172,7 +172,9 @@ struct Fmin {
 double fstep(Fmin &s, double xm, double tol1, double t2) {
   const double c = (3. - std::sqrt(5.)) * .5;
   double p = 0., q = 0., r = 0.;
-  if (std::fabs(s.e) > tol1) {
+  // v == w: no parabola through two points (p = q = 0 exactly; a fused
+  // multiply-add would leave a rounding residue and a step of 0 / 0)
+  if (std::fabs(s.e) > tol1 && s.v != s.w) {
     r = (s.x - s.w) * (s.fx - s.fv);
     q = (s.x - s.v) * (s.fx - s.fw);
     p = (s.x - s.v) * q - (s.x - s.w) * r;

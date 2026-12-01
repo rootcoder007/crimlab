@@ -195,7 +195,9 @@ double fmin(F f, double lo, double hi, double tol) {
     const double xm = (a + b) * .5, tol1 = eps * std::fabs(x) + tol3, t2 = tol1 * 2.;
     if (std::fabs(x - xm) <= t2 - (b - a) * .5) break;
     double p = 0., q = 0., r = 0.;
-    if (std::fabs(e) > tol1) {
+    // v == w: no parabola through two points (p = q = 0 exactly; a fused
+    // multiply-add would leave a rounding residue and a step of 0 / 0)
+    if (std::fabs(e) > tol1 && v != w) {
       r = (x - w) * (fx - fv);
       q = (x - v) * (fx - fw);
       p = (x - v) * q - (x - w) * r;
