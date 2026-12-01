@@ -2,7 +2,7 @@
 # R front ends call them, with the arguments the front ends never pass:
 # the kernels' own checks of shapes, codes and bounds.
 
-k <- function(fn, ...) crimlab:::.sv(fn, list(...), "list")
+k <- function(fn, ...) .sv(fn, list(...), "list")
 x1 <- matrix(1, 4, 1)
 y4 <- c(0, 1, 2, 3)
 

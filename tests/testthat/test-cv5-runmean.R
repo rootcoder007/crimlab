@@ -3,7 +3,7 @@
 # running mean there too.
 
 test_that("the mean falls back to a running mean when the sum overflows", {
-  m <- function(x) crimlab:::.pcall(0L, x, a = 1)
+  m <- function(x) .pcall(0L, x, a = 1)
   # 1e308 + 1e308 overflows a double accumulator on every platform
   expect_equal(m(c(1e308, 1e308, -1e308)), 1e308 / 3, tolerance = 1e-15)
   expect_identical(m(c(.Machine$double.xmax, .Machine$double.xmax)),

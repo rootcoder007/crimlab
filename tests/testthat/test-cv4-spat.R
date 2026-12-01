@@ -22,7 +22,7 @@ test_that("spcorr() checks level, Getis-Ord values and coinciding points", {
   expect_error(spcorr(cbind(rep(1, 5), rep(1, 5)), v = 1:5, nb = 3,
                       nsim = 9),
                "all points coincide")
-  expect_error(crimlab:::.sv("spcorr", list(x = 1:5, y = 1:4, v = 1:5)),
+  expect_error(.sv("spcorr", list(x = 1:5, y = 1:4, v = 1:5)),
                "`x` and `y` must have the same length, 5 and 4")
 })
 
@@ -30,7 +30,7 @@ test_that("the smoothing spline kernel checks y, w and df", {
   set.seed(1)
   x <- 1:20
   y <- sin(x / 3) + rnorm(20, sd = 0.1)
-  k <- function(...) crimlab:::.sv("splss", list(...))
+  k <- function(...) .sv("splss", list(...))
   expect_error(k(x = x, y = y[1:5]),
                "`y` \\(and `w`\\) must have one value per value of `x`, 20")
   expect_error(k(x = x, y = y, w = rep(-1, 20)), "`w` must be positive")

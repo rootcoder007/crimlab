@@ -280,7 +280,7 @@ test_that("the variance parameters: errors, intervals and boundary tests", {
   # Hessian of the fit
   v <- solve(stats::optimHess(
     c(fp$coef$est, log(fp$sigma)),
-    function(p) -crimlab:::.cmlap(p, y, cbind(1, d), g, rep(1, 480), "poisson")
+    function(p) -.cmlap(p, y, cbind(1, d), g, rep(1, 480), "poisson")
   ))
   expect_equal(fp$vc$se, unname(fp$sigma) * sqrt(v[3, 3]), tolerance = 1e-6)
   expect_equal(fp$vc$hi / fp$vc$est, exp(qnorm(0.975) * sqrt(v[3, 3])),
@@ -302,7 +302,7 @@ test_that("the variance parameters: errors, intervals and boundary tests", {
   # the upper limit is where the profile deviance meets the quantile
   hi <- log(f3$vc$hi)
   pf <- -stats::optim(f3$coef$est, function(b) {
-    -crimlab:::.cmlap(c(b, hi), y3, cbind(1, d), g, rep(1, 480), "poisson")
+    -.cmlap(c(b, hi), y3, cbind(1, d), g, rep(1, 480), "poisson")
   }, method = "BFGS", control = list(maxit = 1000, reltol = 1e-12))$value
   expect_equal(2 * (f3$loglik - pf), qchisq(0.95, 1), tolerance = 1e-6)
   # nearly Poisson counts: theta's interval reaches Inf

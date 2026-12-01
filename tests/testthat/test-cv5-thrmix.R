@@ -10,7 +10,7 @@ test_that("thrtst() refuses too few effective draws", {
   d$srch <- c(12, 9, 8, 11, 7)[d$a]
   d$hits <- c(5, 3, 3, 4, 2)[d$a]
   expect_error(
-    .Call(crimlab:::C_clab_r_thrtst, d$stops, d$srch, d$hits, d$g, d$a,
+    .Call(C_clab_r_thrtst, d$stops, d$srch, d$hits, d$g, d$a,
           NULL, NULL, 0.95, 2000, "pair", "bayes", 2, 200, 1,
           c(Inf, 1e300)),
     "the effective sample size of thr\\[a\\] is [0-9]+, below 1e\\+300"

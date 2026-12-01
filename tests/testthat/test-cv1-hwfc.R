@@ -27,14 +27,15 @@ test_that("an odd period gives equal weights to the moving average", {
 })
 
 test_that("Nelder-Mead shrinks a flat simplex and stops at maxf", {
-  n <- 0L
+  k <- new.env()
+  k$n <- 0L
   f <- function(z) {
-    n <<- n + 1L
+    k$n <- k$n + 1L
     if (all(z == 0)) 0 else 1
   }
   o <- .nmin(f, 0, maxf = 20)
   expect_false(o$conv)
   expect_identical(o$par, 0)
   expect_identical(o$val, 0)
-  expect_gte(n, 20L)
+  expect_gte(k$n, 20L)
 })
