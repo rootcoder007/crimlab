@@ -829,7 +829,7 @@ inline void rvone(const Rvd &d, int grp, const std::string &g, int bins, double 
   o.an1.push_back(n1);
   o.an0.push_back(n0);
   o.auc.push_back(est);
-  o.ase.push_back(std::sqrt(v));
+  o.ase.push_back(nap(std::sqrt(v), v));
   o.alo.push_back(lo);
   o.ahi.push_back(hi);
   o.avar.push_back(v);
@@ -1065,11 +1065,12 @@ bool rskval(Ctx &c, Val &out) {
       for (std::size_t j = i + 1; j <= K; ++j) {
         g1.push_back(o.ag[i]);
         g2.push_back(o.ag[j]);
-        const double f = o.auc[i] - o.auc[j], s = std::sqrt(o.avar[i] + o.avar[j]);
+        const double f = nap(o.auc[i] - o.auc[j], o.auc[i], o.auc[j]);
+        const double s = nap(std::sqrt(o.avar[i] + o.avar[j]), o.avar[i], o.avar[j]);
         df.push_back(f);
         se.push_back(s);
-        zz.push_back(f / s);
-        pp.push_back(2 * pn(-std::fabs(f / s)));
+        zz.push_back(nap(f / s, f, s));
+        pp.push_back(nap(2 * pn(-std::fabs(f / s)), f, s));
       }
     }
     Frame f;

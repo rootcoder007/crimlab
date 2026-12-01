@@ -1803,8 +1803,8 @@ bool ctrhon(Ctx &c, Val &out) {
     if (!std::isnan(t.col[sz(k)])) continue;
     e2[sz(k)] = est[sz(k)];
     s2[sz(k)] = se[sz(k)];
-    lo[sz(k)] = est[sz(k)] - q * se[sz(k)];
-    hi[sz(k)] = est[sz(k)] + q * se[sz(k)];
+    lo[sz(k)] = nap(est[sz(k)] - q * se[sz(k)], est[sz(k)], se[sz(k)]);
+    hi[sz(k)] = nap(est[sz(k)] + q * se[sz(k)], est[sz(k)], se[sz(k)]);
     if (!gt[sz(k)].empty()) {
       const double mt = mean(gt[sz(k)]);
       crit += static_cast<double>(gt[sz(k)].size()) * mt * mt / nt - cc * var(gt[sz(k)]);

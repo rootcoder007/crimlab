@@ -2264,8 +2264,8 @@ bool trfx(Ctx &c, Val &out) {
   }
   std::vector<double> vkt(n), mv(n);
   for (std::size_t i = 0; i < n; ++i) {
-    vkt[i] = a[i] * l[i] * dd[i];
-    mv[i] = vkt[i] / 1e6;
+    vkt[i] = nap(a[i] * l[i] * dd[i], a[i], l[i]);
+    mv[i] = nap(vkt[i] / 1e6, vkt[i]);
   }
   put(out, "aadt", col(a));
   put(out, "len", col(l));
@@ -2284,7 +2284,10 @@ bool trfx(Ctx &c, Val &out) {
   }
   auto mk = [&](auto f) {
     std::vector<double> r(n);
-    for (std::size_t i = 0; i < n; ++i) r[i] = f(i);
+    // NA in a row's aadt (or the other column used) gives NA, as in R
+    for (std::size_t i = 0; i < n; ++i) r[i] = nap(f(i), a[i], mv[i], hv[0] ? ov[0][i] : 0.0, hv[1] ? ov[1][i] : 0.0,
+                                                   hv[2] ? ov[2][i] : 0.0, hv[3] ? ov[3][i] : 0.0, hv[4] ? ov[4][i] : 0.0,
+                                                   hv[5] ? ov[5][i] : 0.0, hv[6] ? ov[6][i] : 0.0);
     return col(r);
   };
   if (hv[0]) put(out, "dhvv", mk([&](std::size_t i) { return ov[0][i] / 100 * a[i]; }));
