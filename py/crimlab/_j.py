@@ -23627,7 +23627,7 @@ def lagrprt(n: Any, x0: Any, y0: Any, u: Any, v: Any, kx: Any, ky: Any, dt: Any,
 
     Examples
     --------
-    >>> lagrprt(n=2, x0=0, y0=0, u=1, v=0, kx=0, ky=0, dt=1, nsteps=3)['mean_x']
+    >>> lagrprt(n=2, x0=0, y0=0, u=1, v=0, kx=0, ky=0, dt=1, nsteps=3)['meanx']
     3.0
     """
     return jcall("lagrprt", n=n, x0=x0, y0=y0, u=u, v=v, kx=kx, ky=ky, dt=dt, nsteps=nsteps,
