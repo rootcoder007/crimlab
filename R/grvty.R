@@ -13,7 +13,7 @@
 #' \eqn{c_{ij}}{c_ij} (distance, time); impedance \eqn{f_{ij} =
 #' e^{-\beta c_{ij}}}{f_ij = exp(-beta c_ij)} (`fun = "negexp"`),
 #' \eqn{c_{ij}^{-\beta}}{c_ij^(-beta)} (`"power"`), with \eqn{\beta}{beta}
-#' = `par`, or a given matrix `imp`. The model (Levine 2015, eq. 28.12,
+#' = `par`, or a given matrix `imp`. The model (Levine 2013, eq. 28.12,
 #' 28.14-28.16; Wilson 1970) is \eqn{T_{ij} = a_i O_i^{\lambda} b_j
 #' D_j^{\tau} f_{ij}}{T_ij = a_i O_i^lam b_j D_j^tau f_ij} with
 #' \deqn{\text{origin: } a_i = \frac{1}{\sum_j D_j^{\tau} f_{ij}},\ T_{ij}
@@ -76,11 +76,11 @@
 #'   `dest` (the row and column totals of `trips`), `scale` (the factor
 #'   applied to `d`, 1 unless `cons = "both"`), `mcost` (the mean cost of
 #'   a trip, `NA` without `cost`), `iter`, `conv`, `cons`.
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 28 (and ch. 25-29 for the whole crime travel demand model). Ned
-#'   Levine & Associates, Houston, and the National Institute of Justice,
-#'   Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 28 (and ch. 25-29 for the whole crime travel
+#'   demand model). Ned Levine & Associates, Houston, and the National
+#'   Institute of Justice, Washington, DC.
 #'
 #'   Wilson, A. G. (1970). *Entropy in Urban and Regional Modelling*.
 #'   Pion, London.

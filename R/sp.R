@@ -757,8 +757,8 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #'   \doi{10.1016/j.eswa.2012.07.021}
 #'
 #'   Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the
-#'   Analysis of Crime Incident Locations* (version 4.0). Ned Levine &
-#'   Associates, Houston, TX, and the National Institute of Justice,
+#'   Analysis of Crime Incident Locations* (version 4.0). NCJ 242960. Ned
+#'   Levine & Associates, Houston, TX, and the National Institute of Justice,
 #'   Washington, DC.
 #' @examples
 #' set.seed(1)
@@ -1017,8 +1017,8 @@ mantst <- function(x, y = NULL, t, cs = 0, ct = 0, nsim = 999, seed = NULL,
 #'   (events in the window).
 #' @references
 #'   Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the
-#'   Analysis of Crime Incident Locations* (version 4.0). Ned Levine &
-#'   Associates, Houston, TX, and the National Institute of Justice,
+#'   Analysis of Crime Incident Locations* (version 4.0). NCJ 242960. Ned
+#'   Levine & Associates, Houston, TX, and the National Institute of Justice,
 #'   Washington, DC.
 #' @examples
 #' stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)

@@ -76,7 +76,7 @@
 #'   and \code{quality}; the attribute \code{conflvl} is the level of the
 #'   limits, and \code{unmatched} names any limits that could not be matched to
 #'   one measure.
-#' @references Statistics Canada (2023). Self-perceived mental health of First
+#' @references Statistics Canada (2024). Self-perceived mental health of First
 #'   Nations people living off reserve, Metis and Inuit by age group and gender.
 #'   Table 41-10-0067-01. \doi{10.25318/4110006701-eng}
 #' @seealso \code{\link{sctidy}}, \code{\link{indgap}},

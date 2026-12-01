@@ -102,10 +102,10 @@
 #'   `stat`, `e` (its expectation), `z`, `envlo`, `envhi`, `min`, `max`,
 #'   `pperm` (`NA` without permutations); and `stat`, `n`, `nsim`,
 #'   `level`.
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 5, pp. 5.26-5.39. Ned Levine & Associates, Houston, and the
-#'   National Institute of Justice, Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 5, pp. 5.26-5.39. Ned Levine & Associates,
+#'   Houston, and the National Institute of Justice, Washington, DC.
 #'
 #'   Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes: Models and
 #'   Applications*. Pion, London.

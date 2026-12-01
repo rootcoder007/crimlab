@@ -610,7 +610,8 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #'   Medicine*, 91, 102430. \doi{10.1016/j.jflm.2022.102430}
 #'
 #'   Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-#'   California. Working paper, Renmin University of China.
+#'   California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+#'   \doi{10.22004/ag.econ.404441}
 #'
 #'   Driscoll, J. and Kraay, A. (1998). Consistent covariance matrix
 #'   estimation with spatially dependent panel data. *Review of Economics

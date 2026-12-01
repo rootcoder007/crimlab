@@ -150,7 +150,8 @@
 #'   \doi{10.1007/s10640-025-01053-2}
 #'
 #'   Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-#'   California. Working paper, Renmin University of China.
+#'   California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+#'   \doi{10.22004/ag.econ.404441}
 #' @seealso [ppmlcf()], [exprun()], [dwnexp()]
 #' @examples
 #' # simulated plumes and PM2.5 in two places over 120 days

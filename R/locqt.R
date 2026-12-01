@@ -6,7 +6,7 @@
 #' reference, with an interval for each cell. A quotient above 1 says the
 #' area has more of the type than its total would lead one to expect; it
 #' says nothing of the area's volume or rate of crime (Brantingham and
-#' Brantingham 1998).
+#' Brantingham 1997).
 #'
 #' With \eqn{n_{ij}}{n_ij} the events of type \eqn{j} in area \eqn{i},
 #' \eqn{n_{i\cdot}}{n_i.} and \eqn{n_{\cdot j}}{n_.j} the totals of the
@@ -111,7 +111,7 @@
 #'   areas by types; `miss`, the events left out for a missing label;
 #'   `base` (`"table"`, `"ref"` or `"pop"`); `ci` and `level`.
 #' @references
-#'   Brantingham, P. L. and Brantingham, P. J. (1998). Mapping crime for
+#'   Brantingham, P. L. and Brantingham, P. J. (1997). Mapping crime for
 #'   analytic purposes: location quotients, counts and rates. In D.
 #'   Weisburd and T. McEwen (eds), *Crime Mapping and Crime Prevention*,
 #'   Crime Prevention Studies 8, 263-288. Criminal Justice Press, Monsey,

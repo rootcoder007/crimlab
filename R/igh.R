@@ -614,8 +614,8 @@ format.exptrnd <- function(x, ...) {
 #' Status Update on Reconciliation. Yellowhead Institute, Toronto Metropolitan
 #' University.
 #'
-#' Jewell E, Mosby I (2022). Calls to Action Accountability: A 2022 Status
-#' Update on Reconciliation. Yellowhead Institute, Toronto Metropolitan
+#' Jewell E, Mosby I (eds.) (2022). Calls to Action Accountability: A 2022
+#' Status Update on Reconciliation. Yellowhead Institute, Toronto Metropolitan
 #' University.
 #'
 #' Truth and Reconciliation Commission of Canada (2015). Truth and

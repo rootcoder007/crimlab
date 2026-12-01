@@ -82,10 +82,10 @@
 #' @return A list of class `clgt`: `coef` (a data frame: `term`, `est`,
 #'   `se`, `z`, `p`, `or`, `lo`, `hi`), `vcov`, `ll`, `ll0`, `rho2`,
 #'   `aic`, `ncase`, `nobs` (rows), `iter`, `conv`, `level`.
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 21-22. Ned Levine & Associates, Houston, and the National
-#'   Institute of Justice, Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 21-22. Ned Levine & Associates, Houston, and
+#'   the National Institute of Justice, Washington, DC.
 #'
 #'   McFadden, D. (1974). Conditional logit analysis of qualitative choice
 #'   behavior. In P. Zarembka (ed.), *Frontiers in Econometrics*, 105-142.

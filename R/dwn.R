@@ -154,7 +154,8 @@
 #'   source at a distance).
 #' @references
 #'   Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-#'   California. Working paper, Renmin University of China.
+#'   California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+#'   \doi{10.22004/ag.econ.404441}
 #'
 #'   Ayesh, A. (2023). Burned agricultural biomass, air pollution and
 #'   crime. *Journal of Environmental Economics and Management*,

@@ -40,7 +40,7 @@
 #' with \eqn{h(s) = \log\{s/(1 - s)\}}{h(s) = log(s / (1 - s))} (`link =
 #' "logit"`) or \eqn{h(s) = s}, and \eqn{(a, b)} the weighted maximum
 #' likelihood estimates of the logistic regression of \eqn{y} on
-#' \eqn{h(s)} (Platt 1999). Platt's adjustment of the 0/1 targets is not
+#' \eqn{h(s)} (Platt 2000). Platt's adjustment of the 0/1 targets is not
 #' applied.
 #' @section Beta calibration:
 #' \deqn{\hat g(s) = \frac{1}{1 + \exp\{-(c + a \log s - b \log(1 -

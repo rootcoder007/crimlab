@@ -78,7 +78,7 @@
 #' @param iter The number of passes: a whole number from 0 (default 1).
 #' @param grid `NULL` (the default: no surface), or the interpolated
 #'   head-bang of CrimeStat IV
-#'   (Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
+#'   (Levine 2013, ch. 11, pp. 11.23-11.28): a list of arguments of
 #'   [kdsurf()] (`h`, `win`, `nx`, `ny`, `edge`) for a kernel surface of
 #'   the smoothed values. The surface is
 #'   \eqn{\hat\lambda(u) = \sum_i \tilde v_i \phi_{h_x}(u_x - x_i)
@@ -90,10 +90,10 @@
 #' @return A numeric vector of smoothed values, one per point, in input
 #'   order; with `grid`, a list: `v` (that vector) and `surf` (the
 #'   [kdsurf()] result).
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 11. Ned Levine & Associates, Houston, and the National Institute
-#'   of Justice, Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 11. Ned Levine & Associates, Houston, and the
+#'   National Institute of Justice, Washington, DC.
 #'
 #'   Hansen, K. M. (1991). Head-banging: robust smoothing in the
 #'   plane. *IEEE Transactions on Geoscience and Remote Sensing*, 29(3),

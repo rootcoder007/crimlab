@@ -85,10 +85,10 @@
 #'   (the kept draws of the coefficients), `dic` (`dic`, `pd`, `dbar`),
 #'   `acc` (acceptance rates of the coefficients, the lognormal and the CAR
 #'   effects), `nsamp`.
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 17 and 19. Ned Levine & Associates, Houston, and the National
-#'   Institute of Justice, Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 17 and 19. Ned Levine & Associates, Houston,
+#'   and the National Institute of Justice, Washington, DC.
 #'
 #'   Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety
 #'   Analytics and Modeling*, ch. 7 and 9. Elsevier, Amsterdam.
