@@ -97,7 +97,7 @@ bool bdq(Ctx &c, Val &out) {
   for (double e : p) tot += e;
   tot += p[nn] * g;
   for (double &e : p) e = static_cast<double>(e / tot);
-  const double pn = p[nn], tl = pn * g, dnn = static_cast<double>(nn);
+  const double pn = p[nn], tl = pn * g, nnd = static_cast<double>(nn);
   long double l = 0, lq = 0, bs = 0, le = 0;
   for (std::size_t n = 0; n <= nn; ++n) {
     const double dn = static_cast<double>(n);
@@ -106,8 +106,8 @@ bool bdq(Ctx &c, Val &out) {
     bs += std::min(dn, cc) * p[n];
     if (n < nn) le += bir[n] * p[n];
   }
-  const double L = static_cast<double>(l) + pn * (dnn * g + g2);
-  const double Lq = static_cast<double>(lq) + pn * ((dnn - cc) * g + g2);
+  const double L = static_cast<double>(l) + pn * (nnd * g + g2);
+  const double Lq = static_cast<double>(lq) + pn * ((nnd - cc) * g + g2);
   const double B = static_cast<double>(bs) + cc * tl;
   const double leff = fin ? static_cast<double>(le) : lam;
   out = vobj();

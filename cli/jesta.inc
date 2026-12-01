@@ -237,8 +237,8 @@ bool mnarsn(Ctx &c, Val &out) {
   double level = 0;
   CK(eslev(c, level));
   const double z = clab_qnorm(1 - (1 - level) / 2);
-  const double nul = c.has("null") ? adone(c["null"]) : 0;
-  if (std::isnan(nul)) return ckstop(c, "`null` must be one number");
+  const double nul0 = c.has("null") ? adone(c["null"]) : 0;
+  if (std::isnan(nul0)) return ckstop(c, "`null` must be one number");
   std::vector<double> delta;
   if (c.has("delta")) {
     const Val &dv = c["delta"];
@@ -301,7 +301,7 @@ bool mnarsn(Ctx &c, Val &out) {
     hi[i] = es[i] + z * se[i];
   }
   // the tipping points (.estip())
-  const double u = e - nul, qa = cc * cc - z * z * q, qb = 2 * cc * u, qc = u * u - z * z * v;
+  const double u = e - nul0, qa = cc * cc - z * z * q, qb = 2 * cc * u, qc = u * u - z * z * v;
   std::vector<double> r;
   if (qa == 0) {
     if (qb != 0) r.push_back(-qc / qb);
