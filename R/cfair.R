@@ -159,6 +159,11 @@ cfair <- function(data, dag, a, f, to = NULL, paths = NULL,
   structure(out, class = "cfair")
 }
 
+#' @rdname cfair
+#' @param x A result of [cfair()].
+#' @param digits The significant digits of the summary table printed:
+#'   default `4`.
+#' @param ... Not used.
 #' @export
 print.cfair <- function(x, digits = 4, ...) {
   cat(sprintf("cfair: %d rows, model order %s\n", nrow(x$rows),

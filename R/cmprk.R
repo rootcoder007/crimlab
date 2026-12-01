@@ -172,8 +172,7 @@
 #'   one row per cause (`cause`, `stat`, `df`, `p`); `n`, the records;
 #'   and `level`. `plot()` of the result draws the curve of each cause,
 #'   one line type per group; with `stack = TRUE` the causes are stacked
-#'   in one panel per group. `col` or a palette `pal` sets the colours
-#'   and `main` the title.
+#'   in one panel per group.
 #' @references
 #'   Aalen, O. O. and Johansen, S. (1978). An empirical transition matrix
 #'   for non-homogeneous Markov chains based on censored observations.
@@ -258,6 +257,16 @@ print.cmprk <- function(x, ...) {
   invisible(x)
 }
 
+#' @rdname cmprk
+#' @param x A result of [cmprk()].
+#' @param stack `FALSE` (the default: one panel, the curve of each cause
+#'   and one line type per group) or `TRUE` (the causes stacked as bands,
+#'   one panel per group).
+#' @param ... Passed to [graphics::plot()].
+#' @param main `NULL` (a default title) or one string.
+#' @param col `NULL` (the palette) or colours, one per cause.
+#' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
+#'   name for [blpal()].
 #' @export
 plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
                        pal = NULL) {
