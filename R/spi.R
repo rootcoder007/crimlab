@@ -60,7 +60,8 @@
 #' @param rad The radius: a positive number or `Inf` (default `Inf`).
 #' @param lonlat `TRUE` for longitude and latitude in degrees (distances
 #'   in kilometres on the sphere); else planar (default `FALSE`).
-#' @param zone `NULL` or the zone of each target (labels).
+#' @param zone `NULL` (the default: no zonal means) or the zone of each
+#'   target (labels).
 #' @return Without `zone`, a data frame, one row per target: `val` and
 #'   `used`, the monitors used. With `zone`, one row per zone (sorted):
 #'   `zone`, `val` (the zonal mean) and `n`, the targets with a value.
@@ -182,7 +183,8 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #' @param x The regressors: a numeric matrix or data frame, one row per
 #'   value of `y` (columns named), or `NULL` for the constant alone.
 #' @param u,v The coordinates of each observation.
-#' @param t `NULL` or the time of each observation (numbers).
+#' @param t `NULL` (the default: geographically weighted regression, no
+#'   time distance) or the time of each observation (numbers).
 #' @param h The bandwidths tried: positive numbers.
 #' @param tau The ratios of the time to the space scale tried: numbers
 #'   from 0 (default 0).

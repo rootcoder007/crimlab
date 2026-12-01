@@ -441,8 +441,9 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   of one k-th distance under CSR). `ce`, a named vector for the first
 #'   order: `donnelly` (the edge-corrected expectation), `ratio` (the index
 #'   against it), `z` and `zc` (the Clark-Evans z statistics about the
-#'   uncorrected and the corrected expectation). `dist`, `NULL` or a matrix
-#'   with one row per point (input order) and one column per order.
+#'   uncorrected and the corrected expectation). `dist`, `NULL` unless
+#'   `dist = TRUE`, then a matrix with one row per point (input order) and
+#'   one column per order.
 #'   Distances are in the unit of the coordinates.
 #' @references Clark, P. J. and Evans, F. C. (1954). Distance to nearest
 #'   neighbor as a measure of spatial relationships in populations.
@@ -697,7 +698,8 @@ fzmode <- function(x, y = NULL, r, count = NULL, metric = "euclid",
 #'   or the `k` starting centres as a matrix or data frame of coordinates
 #'   (degrees when `lonlat = TRUE`). Default `"pp"`.
 #' @param cell For `init = "cells"`: `c(side, separation)`, the side
-#'   positive and the separation from 0, in the unit of the coordinates.
+#'   positive and the separation from 0, in the unit of the coordinates;
+#'   otherwise not used (default `NULL`).
 #' @param upd The centre update: `"mean"` or `"weber"` (default `"mean"`).
 #' @param maxit The largest number of iterations: one whole number from 0
 #'   (default 100).

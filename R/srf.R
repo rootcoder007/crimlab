@@ -11,8 +11,9 @@
 #' @param x,y Increasing grid values (at least two each).
 #' @param z A `length(x)` by `length(y)` matrix, `z[i, j]` the height at
 #'   `(x[i], y[j])`; `NA` cells are left out.
-#' @param z2 `NULL` or a second surface over the same grid, drawn with the
-#'   first in one back-to-front order (a majoriser over a loss).
+#' @param z2 `NULL` (the default: one surface) or a second surface over the
+#'   same grid, drawn with the first in one back-to-front order (a
+#'   majoriser over a loss).
 #' @param theta,phi Viewing angles in degrees: the turn about the vertical
 #'   axis and the elevation above the floor (0 to 90). Defaults -30 and 25.
 #' @param shade `TRUE` for grey facets lit from `ltheta`, `lphi`; `FALSE`
@@ -20,14 +21,17 @@
 #' @param ltheta,lphi The light, in degrees, turned and raised from the
 #'   direction of the viewer (defaults -60 and 20).
 #' @param expand The height of the box relative to its width (default 0.6).
-#' @param levels `NULL` or the contour levels for the floor.
+#' @param levels `NULL` (the default: about `nlev` round levels) or the
+#'   contour levels for the floor.
 #' @param nlev About how many round contour levels when `levels` is `NULL`
 #'   (default 10).
 #' @param floor How far the floor lies below the lowest value, as a
 #'   fraction of the range of the values (0: at the lowest value). Default 0.5.
-#' @param px,py `NULL` or points marked on the floor (as stars).
-#' @param zlim `NULL` or the range of heights of the box; cells with a
-#'   corner outside it are left out (the surface is cut at the box).
+#' @param px,py `NULL` (the default: none) or points marked on the floor
+#'   (as stars).
+#' @param zlim `NULL` (the default: the range of `z` and `z2`, nothing
+#'   cut) or the range of heights of the box; cells with a corner outside
+#'   it are left out (the surface is cut at the box).
 #' @param grid `TRUE` for dotted grid lines on the back walls and floor
 #'   (default `FALSE`).
 #' @param box `TRUE` for the whole box; `FALSE` for the floor and the three
@@ -116,8 +120,9 @@ srf3d <- function(x, y, z, z2 = NULL, theta = -30, phi = 25, shade = TRUE,
 #' @param D The \eqn{n \times n}{n x n} dissimilarities
 #'   \eqn{\delta_{ij}}{delta_ij}.
 #' @param k The point moved (default 1).
-#' @param j `NULL`, or one other point: only the error term of the pair
-#'   \eqn{(k, j)}{(k, j)} (their Figures 1 and 4).
+#' @param j `NULL` (the default: every pair with `k`), or one other point:
+#'   only the error term of the pair \eqn{(k, j)}{(k, j)} (their Figures 1
+#'   and 4).
 #' @param eps Smoothing values \eqn{\varepsilon \ge 0}{eps >= 0}, one surface
 #'   each (0: no smoothing). Default 0.
 #' @param p The Minkowski exponent \eqn{q \ge 1}{q >= 1} (`Inf` allowed).
@@ -234,7 +239,8 @@ smxcrv <- function(eps = 1, gamma = 0.692258, n = 401, lim = 1.6) {
 #' @param xlim,ylim `NULL` (the range of `z` widened by a quarter of its
 #'   width) or the range of the grid of centres.
 #' @param ngrid Grid points per axis (at most 401). Default 41.
-#' @param x0 `NULL` or the supporting point of the majoriser.
+#' @param x0 `NULL` (the default: no majoriser) or the supporting point of
+#'   the majoriser.
 #' @details
 #' \strong{Loss.} \eqn{L(x) = \sum_i d_i^2 - (\sum_i d_i)^2/n}{L(x) = sum_i
 #' d_i^2 - (sum_i d_i)^2 / n} (their eq. 4), `z` the value \eqn{L/n}{L / n}.
@@ -304,8 +310,8 @@ plot.srf3d <- function(x, ..., main = NULL) {
 #' @rdname plot.srf3d
 #' @param col,pal Colours of the contour lines, as for the package's other
 #'   plots.
-#' @param zlim For `shpsrf`: `NULL` or the height range drawn (their
-#'   Figure 3a cuts the majoriser at 80).
+#' @param zlim For `shpsrf`: `NULL` (the default: nothing cut) or the
+#'   height range drawn (their Figure 3a cuts the majoriser at 80).
 #' @export
 plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
                         phi = 25, shade = FALSE, ..., main = NULL,
