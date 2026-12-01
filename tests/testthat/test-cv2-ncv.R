@@ -19,7 +19,8 @@ test_that("ncvdf by the jackknife: rates, prevalence and percentages", {
     expect_equal(j$diff, j$ea - j$eb)
     # the point estimates do not depend on the variance method
     expect_equal(j$ea, t$ea)
-    expect_true(is.finite(j$se) && j$se > 0)
+    expect_true(is.finite(j$se))
+    expect_gt(j$se, 0)
   }
   p <- ncvdf(s$inc, s$pop, 2021, 2022, est = "pc", chr = "V4022", val = 3,
              var = "jkn")

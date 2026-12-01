@@ -33,7 +33,8 @@ test_that("a two-channel WAV prints, plots and feeds vadrm", {
   a <- vadrm(w)
   b <- vadrm(w$x, w$rate)
   expect_identical(a$keep, b$keep)
-  expect_true(any(a$keep) && !all(a$keep))
+  expect_true(any(a$keep))
+  expect_false(all(a$keep))
   expect_identical(plot(a), a)
 })
 
