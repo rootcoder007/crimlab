@@ -323,7 +323,7 @@ plot.smxsrf <- function(x, type = c("surface", "contour"), theta = -30,
   type <- match.arg(type)
   ne <- length(x$eps)
   op <- if (type == "surface") {
-    .ppar(mar = c(0.5, 0.5, 2.5, 0.5), mfrow = c(ne, 1L))
+    .ppar(mar = c(0.5, 0.5, 2.5, 0.5), mfrow = c(1L, ne))
   } else {
     .ppar(mfrow = c(1L, ne))
   }
@@ -447,12 +447,12 @@ plot.smxcrv <- function(x, ..., main = NULL) {
   for (a in 0:2) {
     i <- g$lanc == a
     if (any(i)) {
-      graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.95)
+      graphics::text(g$lx[i], g$ly[i], g$lab[i], adj = a / 2, cex = 0.8)
     }
   }
   for (q in 1:3) {
     graphics::text(g$ttx[q], g$tty[q], .pmx(c(xl, yl, zl)[q]),
-                   srt = if (q == 3L) 90 else 0)
+                   srt = if (q == 3L) 90 else 0, cex = 0.9)
   }
   graphics::title(main = main, font.main = 2, cex.main = 1.05)
 }
