@@ -54,8 +54,8 @@
 #'   Chapter 11, section 11.5.2, pp. 376-377, equations 11.1 to 11.3.
 #'
 #'   Hayward, J. C. (1971). Near misses as a measure of safety at urban
-#'   intersections. Pennsylvania State University (cited from Lord et al.;
-#'   not read here).
+#'   intersection. Doctoral dissertation, The Pennsylvania State
+#'   University (cited from Lord et al.; not read here).
 #' @seealso [gpdmle()].
 #' @examples
 #' g <- c(30, 25, 20, 15, 12, 10, 11, 13)

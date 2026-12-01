@@ -520,7 +520,7 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
 
     Elkan, C. (2001). The foundations of cost-sensitive learning. In *Proceedings of
     the Seventeenth International Joint Conference on Artificial Intelligence
-    (IJCAI-01)*, 973-978.
+    (IJCAI-01)*, 973-977.
 
     Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. New
     York: Chapman and Hall. `https://doi.org/10.1007/978-1-4899-4541-9
@@ -538,7 +538,7 @@ def cstcut(score: Any, y: Any, ratio: Any = None, cap: Any = None, grp: Any = No
     222-228. doi:10.1525/fsr.2015.27.4.222
 
     Elkan, C. (2001). The foundations of cost-sensitive learning.
-    Proceedings of IJCAI-01, 973-978.
+    Proceedings of IJCAI-01, 973-977.
 
     Examples
     --------
@@ -944,7 +944,8 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
     <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in supervised
-    learning. *Advances in Neural Information Processing Systems*, 29, 3315-3323.
+    learning. *Advances in Neural Information Processing Systems*, 29. Curran
+    Associates.
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S. (2018).
     Human decisions and machine predictions. *The Quarterly Journal of Economics*,
@@ -960,7 +961,7 @@ def eqthr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", target:
 
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in
     supervised learning. Advances in Neural Information Processing Systems,
-    29, 3315-3323.
+    29. Curran Associates.
 
     Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
     Mullainathan, S. (2018). Human decisions and machine predictions. The
@@ -1142,7 +1143,8 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
     <https://doi.org/10.1007/978-3-030-02272-3>`__
 
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in supervised
-    learning. *Advances in Neural Information Processing Systems*, 29, 3315-3323.
+    learning. *Advances in Neural Information Processing Systems*, 29. Curran
+    Associates.
 
     .. rdoc end
 
@@ -1153,7 +1155,7 @@ def fairfr(score: Any, y: Any = None, grp: Any = None, crit: Any = "fpr", ratio:
 
     Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity in
     supervised learning. Advances in Neural Information Processing Systems,
-    29, 3315-3323.
+    29. Curran Associates.
 
     Examples
     --------

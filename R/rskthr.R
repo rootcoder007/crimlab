@@ -190,7 +190,8 @@
 #'
 #'   Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity
 #'   in supervised learning. *Advances in Neural Information Processing
-#'   Systems*, 29, 3315-3323.
+#'   Systems*, 29. Curran Associates.
+#'   <https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html>
 #'
 #'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
 #'   Mullainathan, S. (2018). Human decisions and machine predictions.

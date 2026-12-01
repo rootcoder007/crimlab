@@ -109,7 +109,7 @@
 #'   diagram before and after, observed rate against mean forecast in
 #'   equal-count bins, with the diagonal) return the object invisibly.
 #' @references
-#'   Platt, J. C. (1999). Probabilistic outputs for support vector
+#'   Platt, J. C. (2000). Probabilistic outputs for support vector
 #'   machines and comparisons to regularized likelihood methods. In
 #'   Smola, A. J., Bartlett, P., Schoelkopf, B. and Schuurmans, D.
 #'   (eds.), *Advances in Large Margin Classifiers*, 61-74. MIT Press,

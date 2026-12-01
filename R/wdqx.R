@@ -71,8 +71,9 @@
 #'   \doi{10.1023/A:1024909009240}
 #'
 #'   Guerette, R. T. (2009). *Analyzing Crime Displacement and Diffusion*.
-#'   Tool Guide No. 10. Center for Problem-Oriented Policing, Arizona State
-#'   University.
+#'   Problem-Oriented Guides for Police, Problem-Solving Tools Series No.
+#'   10. Office of Community Oriented Policing Services, U.S. Department of
+#'   Justice, Washington, DC. ISBN 1-932582-93-2.
 #' @examples
 #' # burglaries: treated 100 -> 60, buffer 50 -> 40, control 200 -> 180
 #' wdqx(a = c(100, 60), b = c(50, 40), c = c(200, 180))

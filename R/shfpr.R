@@ -59,9 +59,9 @@
 #'   9A.3-1 to 9A.3-7, pp. 9-41 to 9-43). AASHTO, Washington, DC.
 #'   ISBN 978-1-56051-477-0.
 #'
-#'   Hollander, M. and Wolfe, D. A. (1999). *Nonparametric Statistical
-#'   Methods*, 2nd edition. Wiley, New York (the table the HSM cites; the
-#'   signed-rank law is computed here, not read from it).
+#'   Hollander, M. and Wolfe, D. A. (1973). *Nonparametric Statistical
+#'   Methods*. Wiley, New York (the edition the HSM cites; the signed-rank
+#'   law is computed here, not read from it).
 #' @seealso [cgba()], [ebsafe()].
 #' @examples
 #' shfpr(xb = c(9, 3, 2, 6, 1), nb = c(17, 6, 6, 17, 1),

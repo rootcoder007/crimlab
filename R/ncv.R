@@ -1167,11 +1167,12 @@ ncvdf <- function(
 #'   `ea`, `sea`, `eb`, `seb`, `diff` (the first less the second), `se`
 #'   (its standard error), `z` and `p`.
 #' @references
-#'   Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (n.d.).
+#'   Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (2015).
 #'   *Users' Guide to the National Crime Victimization Survey (NCVS)
-#'   Generalized Variance Functions*. RTI International, for the Bureau of
-#'   Justice Statistics, Washington, DC. Appendices B (GVF parameters,
-#'   1993-2014) and C (2-year correlations, 1993-2014, tables C-1 to C-4).
+#'   Generalized Variance Functions*. NCJ 249479. RTI International, for
+#'   the Bureau of Justice Statistics, Washington, DC. Appendices B (GVF
+#'   parameters, 1993-2014) and C (2-year correlations, 1993-2014, tables
+#'   C-1 to C-4).
 #'
 #'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
 #'   to National Crime Victimization Survey (NCVS) Direct Variance
@@ -1510,12 +1511,13 @@ ncvgvf <- function(
 #'   `p`. Attribute `"unmatched"` as for [ncvrt()].
 #' @references
 #'   Moore, A. and Berzofsky, M. (2023). *National Crime Victimization
-#'   Survey: State-Level Analysis User's Guide*. RTI International, for the
-#'   Bureau of Justice Statistics, Washington, DC. March 2023.
+#'   Survey: State-Level Analysis User's Guide*. NCJ 306142. RTI
+#'   International, for the Bureau of Justice Statistics, Washington, DC.
+#'   March 2023.
 #'
 #'   Kena, G. and Morgan, R. E. (2023). *Criminal Victimization in the 22
-#'   Largest States, 2017-2019*. NCJ 305402. Bureau of Justice Statistics,
-#'   Washington, DC.
+#'   Largest U.S. States, 2017-2019*. NCJ 305402. Bureau of Justice
+#'   Statistics, Washington, DC.
 #'
 #'   Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). *User's Guide
 #'   to National Crime Victimization Survey (NCVS) Direct Variance
@@ -1528,7 +1530,8 @@ ncvgvf <- function(
 #'
 #'   Fay, R. E. (2021). *Constructing and Disseminating Small Area
 #'   Estimates from the National Crime Victimization Survey, 2007-2018*.
-#'   NCJ 300603. Office of Justice Programs, U.S. Department of Justice.
+#'   NCJ 300603. Westat, Rockville, MD, for the Bureau of Justice
+#'   Statistics, Washington, DC.
 #' @seealso [ncvrt()], [ncvpc()] and [ncvdf()] for national estimates and
 #'   tests; [ncvplt()] draws `est` over the periods, the flagged ones
 #'   marked.

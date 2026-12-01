@@ -52,6 +52,7 @@
 #'   Breiman, L. (2003). *Manual on setting up, using, and understanding
 #'   random forests V4.0*. University of California, Berkeley, Department
 #'   of Statistics.
+#'   <https://www.stat.berkeley.edu/~breiman/Using_random_forests_v4.0.pdf>
 #'
 #'   Liaw, A. and Wiener, M. (2002). Classification and regression by
 #'   randomForest. *R News*, 2(3), 18-22.

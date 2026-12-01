@@ -79,7 +79,7 @@
 #'
 #'   Stone, R. S. (2006). Footwear examinations: mathematical
 #'   probabilities of theoretical individual characteristics. *Journal of
-#'   Forensic Identification*, 56(4), 577.
+#'   Forensic Identification*, 56(4), 577-599.
 #' @seealso [cclab()], [rgsl()], [shprep()], [thrbin()]
 #' @examples
 #' # a synthetic tread: two bars, one with a nick and a hole
