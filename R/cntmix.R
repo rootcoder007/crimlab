@@ -131,6 +131,11 @@
 #' <= c}, and otherwise solves \eqn{2(\hat\ell - \ell_p(\psi)) = c}{2 (l
 #' - l_p(psi)) = c}, so that the boundary is in the interval exactly when
 #' its test does not reject. Both are brought back by \eqn{\exp}{exp}.
+#' Each boundary is tested with the other parameter free. When neither
+#' test rejects, both parameters may lie on their boundaries at once,
+#' where the reference law is another mixture (Self and Liang 1987, Cases
+#' 7-8, p. 608); it is not computed here: the 50:50 mixture is still used
+#' for each test, and `notes` says so.
 #' Algorithm: \eqn{\ell_0}{l0} and each
 #' \eqn{\ell_p(\psi)}{l_p(psi)} by BFGS from the estimates (as the fit);
 #' a limit is bracketed by steps of 1 in \eqn{\psi}{psi} from
@@ -611,5 +616,15 @@ print.cntmix <- function(x, ...) {
   # degrees of freedom
   r$lr0 <- do.call(rbind, lapply(a, `[[`, "lr"))
   r$notes <- c(r$notes, unlist(lapply(a, `[[`, "notes")))
+  # each test leaves the other parameter free; when neither rejects, the
+  # other may be on its own boundary too, which Case 5 does not cover
+  if (fit$nb && all(r$lr0$stat <= qb)) {
+    r$notes <- c(r$notes, paste0(
+      "sigma and theta: neither boundary test rejects, so both may lie on ",
+      "their boundaries at once, where the reference law is another mixture ",
+      "(Self and Liang 1987, Cases 7-8); each test still uses the 50:50 ",
+      "mixture"
+    ))
+  }
   r
 }
