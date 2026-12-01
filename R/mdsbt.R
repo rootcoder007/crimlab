@@ -67,7 +67,8 @@
 #' @inheritParams vecunf
 #' @param nboot The bootstrap replicates (2 at least). Default 200.
 #' @param level The confidence level of the regions. Default 0.95.
-#' @param seed The seed of the resampling, as [set.seed()] takes it. Default 42.
+#' @param seed The seed of the resampling, as [set.seed()] takes it, and of
+#'   the random start of the SMACOF fit to all the data. Default 42.
 #' @param maxit,tol Passed to [smacf()] or [nmdsf()]: 300 and `1e-6` by
 #'   default.
 #' @return A list of class `mdsbt`: `est` (\eqn{X}), `reps` (the aligned
