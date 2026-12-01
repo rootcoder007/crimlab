@@ -132,7 +132,8 @@
 #'
 #' @param x Numeric vector: lateral ranges (distances from the track), any
 #'   sign. For \code{swpwdth()}, strictly increasing abscissae, or an
-#'   \code{ltrlrng} object (then \code{p} is taken from it).
+#'   \code{ltrlrng} object (then \code{p} is taken from it). For the
+#'   \code{print()} methods, the result to print.
 #' @param W Positive number: the sweep width, in the distance unit of the
 #'   grid and the effort (nautical miles, kilometres: one unit throughout).
 #'   For \code{srchpod()}, give it with \code{effort} and \code{area} in
@@ -146,6 +147,8 @@
 #' @param m Number in (0, 1]: the M-Beta detection probability inside its
 #'   range. Default 1.
 #' @param p Numeric vector in \[0, 1\]: the lateral range curve at \code{x}.
+#'   Default \code{NULL}: taken from \code{x} when it is an \code{ltrlrng}
+#'   object (otherwise an error).
 #' @param coverage Non-negative numeric vector of coverages (sweep width
 #'   times track length over the area searched; 1 means the effort equals
 #'   the area). Default \code{NULL}: then \code{W}, \code{effort} and
@@ -180,8 +183,9 @@
 #' @param sigma Positive number: the standard deviation of the circular
 #'   normal position error, in the distance unit (a total probable error
 #'   \code{E} is \code{1.1774 sigma}). Default 1.
-#' @param end Two numbers: the end of a line datum or the opposite corner of
-#'   an area datum; \code{NULL} for a point datum.
+#' @param end Two numbers: the end of a line or corridor datum or the
+#'   opposite corner of an area datum. Default \code{NULL}, accepted only
+#'   by a point or general datum, which do not use it.
 #' @param nodes Whole number from 2 to 1000: Gauss-Legendre nodes along a
 #'   line datum. Default 64.
 #' @param effort Non-negative number: the total effort, as track length
@@ -198,6 +202,7 @@
 #'   (default 1e-14).
 #' @param wts For \code{datum = "general"}: a non-negative matrix of cell
 #'   weights, one row per \code{y} cell and one column per \code{x} cell.
+#'   Default \code{NULL}; the other datums ignore it.
 #' @inheritParams freqtbl
 #' @return \code{ltrlrng()}: a numeric vector of class \code{ltrlrng} (the
 #'   detection probabilities, with the inputs as attributes;
@@ -259,7 +264,8 @@
 #' xs <- seq(-200, 200, by = 0.01)
 #' swpwdth(xs, ltrlrng(xs, W = 1, model = "definite"))
 #'
-#' # POD at coverage 1 under the three models
+#' # POD at coverage 1 (random search), then an inverse cube sweep at three
+#' # coverages
 #' srchpod(1)
 #' srchpod(c(0.5, 1, 2), model = "invcube")
 #'
@@ -890,8 +896,7 @@ print.optsqr <- function(x, ...) {
 #' chapter 3 maps, \code{plot()} or \code{matplot()} of the curves, a
 #' dashed rectangle of width \eqn{W} and height 1 for the equivalent
 #' definite range sensor, two tracks drawn as the curve shifted by half
-#' the spacing either way); before 0.1.0 22 of the lines called
-#' \code{plot()} methods that do not exist.
+#' the spacing either way).
 #'
 #' Notation, algorithm and assumptions: the figures are indexed \eqn{c-k}
 #' (chapter \eqn{c}, figure \eqn{k}); the result is a fixed table, so
@@ -900,7 +905,8 @@ print.optsqr <- function(x, ...) {
 #' and assumptions). Frost (1996) has no DOI.
 #' @param fig A figure number as text, \code{"5-7"}, or the chapter as a
 #'   number with \code{num}; \code{NULL} (the default) lists every figure.
-#' @param num The figure's number within chapter \code{fig}, or \code{NULL}.
+#' @param num The figure's number within chapter \code{fig}. Default
+#'   \code{NULL}: \code{fig} is then the whole figure number as text.
 #' @return A data frame of four character columns, \code{fig} (as
 #'   \code{"3-4"}), \code{caption}, \code{how} (\code{"model"},
 #'   \code{"schematic"} or \code{"approximation"}) and \code{yours} (the
@@ -1059,8 +1065,8 @@ srchfig <- function(fig = NULL, num = NULL) {
   w
 }
 
-#' opteffort(): the cells' areas, one positive number per cell of `poc`
-#' The densities poc * W / area and the ratios area / W the search works
+#' opteffort(): the densities poc * W / area and the ratios area / W the
+#' search works
 #' with: finite, and positive where poc is, or no root can be bracketed.
 #' @noRd
 .opdens <- function(poc, area, W, f) {

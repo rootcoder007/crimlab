@@ -7,7 +7,7 @@
 #' \code{smrymrg()} and read the result with \code{smrystat()}.
 #'
 #' @details
-#' The merge is exact algebra, not an approximation: it uses Chan, Golub and
+#' The merge is exact: it uses Chan, Golub and
 #' LeVeque's parallel combination of central sums, extended to the third
 #' and fourth moments by Terriberry, so accumulating a column in blocks
 #' gives the answer of one pass over the whole column, to the rounding of
@@ -51,7 +51,8 @@
 #' accumulator that does not come from \code{onlsmry()}.
 #'
 #' @param x Numeric vector (finite; \code{NA} is skipped). Text that reads
-#'   as numbers is taken as those numbers.
+#'   as numbers is taken as those numbers. For \code{onlsmry()}, the
+#'   default \code{NULL} starts an empty accumulator.
 #' @param acc,a,b Accumulators from \code{onlsmry()}.
 #' @inheritParams freqtbl
 #' @return \code{onlsmry()}, \code{smryupd()} and \code{smrymrg()}: an
@@ -256,7 +257,8 @@ rsvsmp <- function(x, k, seed = 42L) {
 #' @param p Log2 of the register count, a whole number from 4 to 20
 #'   (default 14).
 #' @param regstr Registers from a previous call (with the same \code{p}), to
-#'   extend; \code{NULL} starts afresh. For \code{dstncnt()}, the registers.
+#'   extend; \code{NULL} (the default) starts afresh. For \code{dstncnt()},
+#'   the registers (\code{NULL} or none gives 0).
 #' @param a,b Register sets to merge.
 #' @return \code{dstnskch()} and \code{skchmrg()} an integer vector of
 #'   \eqn{2^p} registers; \code{dstncnt()} the estimated number of distinct
@@ -308,7 +310,6 @@ skchmrg <- function(a, b) {
   pmax(a, b)
 }
 
-#' .rmbl_num(): numbers, or text that reads as numbers; not flags.
 #' An accumulator of onlsmry(): its class and a state of five numbers (a
 #' list of that class without them, unnamed, would reach the compiled code).
 #' @noRd

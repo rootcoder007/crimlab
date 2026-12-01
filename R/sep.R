@@ -6,7 +6,7 @@
 #' the `2 w + 1` counts around the same time of year (`freq` counts per
 #' year); missing counts are left out. With \eqn{s} their sum and \eqn{n}
 #' their number, the posterior predictive distribution of the count
-#' \eqn{x_t} under a Poisson model with a flat (Jeffreys) prior is
+#' \eqn{x_t} under a Poisson model with the Jeffreys prior is
 #' \deqn{x_t \sim \mathrm{NegBin}\left(\mathrm{size} = s + \tfrac12,\;
 #'   \mathrm{prob} = \frac{n}{n + 1}\right),}{x_t ~ NegBin(size = s + 1/2,
 #'   prob = n / (n + 1)),}
@@ -23,9 +23,8 @@
 #' the same mean as \eqn{x_t} (no trend, no outbreak in the past
 #' windows); a trend or a past outbreak raises the bound.
 #' An alarm says the count is unusual against its own past, a
-#' reason to look at the records, not evidence of a cause. The same series
-#' may be
-#' calls for service, emergency visits or reported crimes of one kind.
+#' reason to look at the records, not evidence of a cause. The series may
+#' be calls for service, emergency visits or reported crimes of one kind.
 #'
 #' @param x The counts: numbers from 0, `NA` for a missing count.
 #' @param freq The counts per year: one whole number from 1 (52 for weeks).
@@ -258,14 +257,16 @@ bym2sc <- function(w, tau = 1, phi = 0.5, tol = 1e-10) {
 #'
 #' @param y The counts: numbers from 0.
 #' @param e The expected counts: positive numbers, one per count.
-#' @param x `NULL`, or the covariates: a numeric matrix (or vector) with one
-#'   row per count. An intercept is added, so a column that does not vary
-#'   is refused.
+#' @param x `NULL` (the default) for an intercept only, or the covariates:
+#'   a numeric matrix (or vector) with one row per count. An intercept is
+#'   added, so a column that does not vary is refused.
 #' @param family `"poisson"`, `"negbin"` or `"zip"` (default `"poisson"`).
-#' @param z For `"zip"`: `NULL`, or the covariates of the zero part, as `x`.
+#' @param z For `"zip"`: `NULL` (the default) for a zero part on an
+#'   intercept only, or the covariates of the zero part, as `x`.
 #' @param tol The convergence tolerance of `theta` and of the zero-inflated
 #'   log-likelihood: one number strictly between 0 and 1 (default 1e-12).
-#' @param maxit The rounds: one whole number from 1 (default 500).
+#' @param maxit The rounds: one whole number from 1 (default 500). The
+#'   zero-inflated fit runs at most `20 * maxit` EM rounds.
 #' @return A list of class `ecolrg`: `coef` (the intercept first), `theta`
 #'   (negative binomial), `zcoef` (zero-inflated), `fitted` (the means of
 #'   the count part) and `loglik`.
@@ -484,8 +485,9 @@ print.spsir <- function(x, ...) {
 #' @param time The times: positive numbers.
 #' @param event The events: 1 (or `TRUE`) for a failure, 0 for a censored
 #'   time.
-#' @param x `NULL`, or the covariates (no intercept: the area effects hold
-#'   the level), a numeric matrix (or vector) with one row per subject.
+#' @param x `NULL` (the default) for none, the area effects alone, or the
+#'   covariates (no intercept: the area effects hold the level), a numeric
+#'   matrix (or vector) with one row per subject.
 #' @param reg The area of each subject: whole numbers from 1 to the number
 #'   of areas of `w`.
 #' @inheritParams lerprc
@@ -617,13 +619,15 @@ summary.sfcure <- function(object, ...) {
 #'
 #' @param v The outcome: finite numbers, one per area, not all the same.
 #' @param w The neighbours, as in [lerprc()], for as many areas as `v`.
-#' @param x `NULL`, or covariates: a numeric matrix (or vector) with one
-#'   row per area. An intercept is added, so a column that does not vary
-#'   is refused.
+#' @param x `NULL` (the default) for an intercept only, or covariates: a
+#'   numeric matrix (or vector) with one row per area. An intercept is
+#'   added, so a column that does not vary is refused.
 #' @param method `"moran"`, `"aic"`, `"press"` or `"r2"` (default `"moran"`).
 #' @param cand `"positive"`, `"negative"` or `"all"` (default `"positive"`).
-#' @param tol The stopping tolerance: one positive number (default 0.1).
-#' @param maxv `NULL`, or the largest number of vectors.
+#' @param tol The stopping tolerance of `"moran"` and `"r2"`: one positive
+#'   number (default 0.1). `"aic"` and `"press"` do not use it.
+#' @param maxv `NULL` (the default) for no limit other than the two
+#'   residual degrees of freedom kept, or the largest number of vectors.
 #' @return A list of class `evfilt`: `sel` (the selected eigenvectors in
 #'   the order they were added, numbered by decreasing eigenvalue), `coef`
 #'   (the intercept, `x`, then the vectors), `imoran`

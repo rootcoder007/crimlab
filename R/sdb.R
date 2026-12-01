@@ -83,8 +83,8 @@
 #'   rise of `b` per unit of crime and the lattice's neighbour count of
 #'   the `"pde"` model: positive numbers (`eps` from 0). Defaults 1, 1, 1
 #'   and 4.
-#' @param sup `NULL` or an `n` by `n` logical matrix of suppressed sites
-#'   (`"pde"`).
+#' @param sup `NULL` (the default: no site suppressed) or an `n` by `n`
+#'   logical matrix of suppressed sites (`"pde"`).
 #' @param seed `NULL` to draw the seed from R's generator, or one whole
 #'   number from 0 (`"agent"`).
 #' @return An object of class `sdbsim`, a list: `b` and `rho`, the fields
@@ -177,8 +177,9 @@ print.sdbsim <- function(x, ...) {
 #' @param a0,omega,eps,dif,gam,eta,z The model's constants, as for
 #'   [sdbsim()]: one number each, `eps` and `eta` from 0, the others
 #'   positive. `z` has the default 1 here, 4 in [sdbsim()].
-#' @param k `NULL` or wavenumbers-squared (numbers from 0) at which to
-#'   tabulate the trace, the determinant and the growth rate.
+#' @param k `NULL` (the default; `disp` is then `NULL`) or
+#'   wavenumbers-squared (numbers from 0) at which to tabulate the trace,
+#'   the determinant and the growth rate.
 #' @return An object of class `sdbthr`, a list: `steady` (`b`, `a`,
 #'   `rho`); `p`, `q`, `r`, the determinant's coefficients; `thr`, the two
 #'   sides of the threshold (`lhs` \eqn{3 \epsilon D \bar\rho}{3 eps D

@@ -66,11 +66,14 @@
 #' @param win The window length (the base length of peak searching).
 #'   Default 0.1.
 #' @param step The increment of the sliding window (default `win`).
-#' @param w `NULL`, or a weight per collision (a cost).
+#' @param w `NULL` (the default) for a weight of 1 per collision, or a
+#'   weight per collision (a cost).
 #' @param meth `"slide"` or `"peak"` (default `"slide"`).
-#' @param spf `NULL`, or the SPF's collisions per unit length over the
-#'   study period.
-#' @param k The overdispersion of the SPF (with `spf`).
+#' @param spf `NULL` (the default) for no predicted count (then `pred`,
+#'   `eb`, `excess` and `cv` are `NA`, and `"peak"` is refused), or
+#'   the SPF's collisions per unit length over the study period.
+#' @param k The overdispersion of the SPF: a number from 0, needed with
+#'   `spf` (default `NULL`).
 #' @param kper `TRUE` when `k` is per unit length (default `FALSE`).
 #' @param cv The limiting coefficient of variation of peak searching
 #'   (default 0.5).
