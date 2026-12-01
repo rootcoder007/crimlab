@@ -4,7 +4,8 @@
 test_that(".odhead reads a local file's headers and is NULL without one", {
   f <- tempfile()
   on.exit(unlink(f), add = TRUE)
-  writeLines("abc", f)
+  # the bytes themselves: writeLines() ends a line with CR LF on Windows
+  writeBin(charToRaw("abc\n"), f)
   h <- .odhead(paste0("file://", f), c(`User-Agent` = "test"))
   # "abc" and the newline
   expect_identical(h$len, 4)
