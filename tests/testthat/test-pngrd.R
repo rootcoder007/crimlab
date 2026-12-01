@@ -59,7 +59,9 @@ test_that("pngrd reads what R's png device writes", {
   skip_if_not(capabilities("png"))
   f <- tempfile(fileext = ".png")
   grDevices::png(f, width = 6, height = 4)
-  graphics::par(mar = c(0, 0, 0, 0))
+  # no 4% margin of the axes: the rectangle covers exactly the first
+  # three columns, whatever the device rounds a partly covered pixel to
+  graphics::par(mar = c(0, 0, 0, 0), xaxs = "i", yaxs = "i")
   graphics::plot.new()
   graphics::rect(0, 0, 0.5, 1, col = "black", border = NA)
   grDevices::dev.off()
