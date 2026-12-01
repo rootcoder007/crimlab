@@ -206,8 +206,7 @@ print.rgnmapcmp <- function(x, ...) {
 #'   `second` (the route's), all three character with spaces trimmed, and
 #'   `known` (logical). A unit whose region in `map` is missing (`NA` or
 #'   blank) but which the route covers is a disagreement: its row names the
-#'   unit and the route's region, with `primary` `NA` (before 0.1.0 such a
-#'   unit gave a row of `NA` that did not name it).
+#'   unit and the route's region, with `primary` `NA`.
 #'   `sum(!x$known)` unexplained disagreements is the result, zero the
 #'   pass; `nrow(x)` should equal the number of documented cases, as a
 #'   documented case that stops disagreeing means the route changed.
