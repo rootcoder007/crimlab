@@ -514,7 +514,7 @@ bool smacx(const Node &a, Node &out, std::string &err) {
     if (f.it >= 0) f = smx::fit(D, W, Xr, p, E, mi, tol, eps, 0, up, rx);
     if (f.stop) return smx::intr(err, 0);
     if (f.it < 0) {
-      err = "`w` must connect all the objects (a zero weight pattern splits them).";
+      err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
       return false;
     }
     st.push_back(f.stress);
@@ -1072,7 +1072,7 @@ bool cmps(const Mat &D, const Mat &W, int nd, double p, const std::vector<int> &
       S(s, k) = run1(mk[z(k)], D, W, X0, p, o.sr, e0, o.mi, o.up, o.rx, eta, eps, stop, o.tn);
       if (stop) return intr(err, 0);
       if (S(s, k) < 0) {
-        err = "an iteration failed (a singular system).";
+        err = "the dissimilarities and `w` must connect all the objects (missing values or zero weights split them).";
         return false;
       }
     }
