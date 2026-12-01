@@ -119,3 +119,4 @@ zicnt	5e-8	0	with fused multiply-adds (built with contraction on, as distributio
 hwfc	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the Holt-Winters smoothing sums: 3.3e-12 relative; the optimiser takes the same steps (a different path would move results by its 1e-8 stopping tolerance)
 fcroll	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the rolling Holt-Winters refits: 8.4e-12 relative in a mean error near zero; same optimiser steps as hwfc
 tpbhm	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) group means that nearly cancel: 1.4e-12 relative (3.9e-15 absolute)
+snapln	1e-12	1e-8	with lonlat the feet are metres from the centre of the projection, whose longitude is the atan2 of summed sines and cosines: libms differ there by one unit in the last place of -79.39 degrees (1.42e-14), which is 1.143e-9 m at latitude 43.65, the whole residual (musl and FreeBSD 0 against glibc 1.1433e-9)
