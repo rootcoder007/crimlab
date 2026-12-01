@@ -166,7 +166,7 @@ test_that("missing values and zero weights keep the design", {
 test_that("separation, non-convergence and bad input are refused", {
   expect_error(
     svyglr(c(0, 0, 0, 1, 1, 1), data.frame(x = 1:6), fam = "binomial"),
-    "svyglr: fitted probabilities reached 0 or 1 after [0-9]+ iterations"
+    "svyglr: fitted probabilities reached 0 or 1: a predictor separates"
   )
   expect_warning(
     r <- svyglr(d$yb, d["a"], d$w, fam = "binomial", maxit = 2),
