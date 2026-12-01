@@ -144,7 +144,7 @@ double pf1(int f, double q, const double *p) {
     case 5:
       return clab_pt((q - p[0]) / p[1], p[2], 1);
     case 6:
-      return q < p[0] ? 0 : 1 - std::pow(p[0] / q, p[1]);
+      return q <= p[0] ? 0 : 1 - std::pow(p[0] / q, p[1]);
     case 7:
       return clab_pbeta(q, p[0], p[1], 1);
     case 8:
