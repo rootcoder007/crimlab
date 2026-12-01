@@ -4,7 +4,7 @@
 \alias{sdbthr}
 \title{Hot-spot threshold of the Short-D'Orsogna-Brantingham model}
 \usage{
-sdbthr(a0, omega, eps, dif, gam, eta, z = 1, k = NULL)
+sdbthr(a0, omega, eps, dif, gam, eta, z = 4, k = NULL)
 }
 \arguments{
 \item{a0, omega, eps, dif, gam, eta, z}{The model's constants, as for
@@ -55,7 +55,7 @@ algorithm: closed forms and the eigenvalues of a 2 by 2 matrix (its
 trace and determinant); assumptions: the linearisation holds for
 small disturbances of the uniform state only. \code{z} places the
 lattice's neighbour count on both diffusion terms, as \code{\link[=sdbsim]{sdbsim()}}
-does (\code{z = 1} is the continuum form).
+does: the default 4 is its four-neighbour grid, \code{z = 1} the continuum form.
 }
 \examples{
 sdbthr(a0 = 1, omega = 1, eps = 2, dif = 1, gam = 1, eta = 0.01)
