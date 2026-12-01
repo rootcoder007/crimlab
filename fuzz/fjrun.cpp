@@ -19,6 +19,10 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *d, std::size_t n) {
   const std::size_t k = nl ? static_cast<std::size_t>(static_cast<const char *>(nl) - p) : n;
   const std::string fn(p, k);
   const std::string in(nl ? p + k + 1 : p + n, nl ? n - k - 1 : 0);
+  // cxsim draws and fits its default 1000 replicates of 500 person-years,
+  // about 200 seconds an input: libFuzzer would time out, so the target
+  // leaves it out (its argument checks run in the tests)
+  if (fn == "cxsim") return 0;
   static char out[1 << 16];
   int need = 0;
   const int rc = clab_jrun(fn.c_str(), in.c_str(), out, static_cast<int>(sizeof out), &need);
