@@ -51,8 +51,8 @@
 #' and V how strongly; neither says why, and records of police or court
 #' activity count what was recorded, not all that happened.
 #'
-#' The 2 x 2 statistic's closed form and its invariance to swapping rows:
-#' `proof("ctabx")`.
+#' `proof("ctabx")` checks the closed form of the 2 x 2 statistic and its
+#' invariance to swapping rows.
 #'
 #' `g2` divided by twice `n` is the mutual information of the two columns in
 #' nats, the information form of independence in Barocas, Hardt and Narayanan
@@ -62,13 +62,15 @@
 #'   numbers by their sorted values); or a whole table: a numeric matrix or
 #'   2-d table of counts, with `col` `NULL`; or a `clpre` list from
 #'   [clprep()].
-#' @param col The column label of each record.
-#' @param w `NULL`, or the value of each record that `agg` combines into
-#'   its cell: a count (`"sum"`), a measure (`"max"`, `"min"`, `"mean"`), or
-#'   an id (`"dist"`, the distinct ids per cell).
-#' @param agg How the records of a cell combine: `"n"` (count them, the
-#'   default without `w`), `"sum"` (the default with `w`), `"max"`, `"min"`,
-#'   `"mean"` or `"dist"`. An empty cell is 0.
+#' @param col The column label of each record; `NULL` (the default) when
+#'   `row` is a whole table.
+#' @param w `NULL` (each record counts 1), or the value of each record
+#'   that `agg` combines into its cell: a count (`"sum"`), a measure
+#'   (`"max"`, `"min"`, `"mean"`), or an id (`"dist"`, the distinct ids
+#'   per cell).
+#' @param agg How the records of a cell combine: `"n"` (count them),
+#'   `"sum"`, `"max"`, `"min"`, `"mean"` or `"dist"`. `NULL` (the
+#'   default) is `"n"` without `w` and `"sum"` with it. An empty cell is 0.
 #' @param correct `TRUE` for the continuity correction of a 2 x 2
 #'   chi-square, as [stats::chisq.test()]'s default; `FALSE` (here the
 #'   default) for Pearson's statistic.

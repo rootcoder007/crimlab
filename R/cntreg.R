@@ -34,7 +34,7 @@
 #' FALSE` gives the independence GEE variance of 'geepack'). With `gee =
 #' TRUE` the Poisson model is also fitted by generalised estimating
 #' equations with an exchangeable working correlation (row `"gee"`), as
-#' `geepack::geeglm(corstr =` `"exchangeable")` estimates it.
+#' `geepack::geeglm(corstr = "exchangeable")` estimates it.
 #'
 #' Without `grp` the model is a regression of the count on the adjustment
 #' columns alone (an intercept when there are none): `irr` then has no
@@ -95,8 +95,8 @@
 #' small). The GEE estimates are population-averaged and need the mean
 #' model alone.
 #'
-#' Swapping the groups inverts the rate ratio and its interval:
-#' `proof("cntreg")` (rr_swap, ci_swap).
+#' `proof("cntreg")` (rr_swap, ci_swap) checks that swapping the groups
+#' inverts the rate ratio and its interval.
 #'
 #' @param y The counts: finite numbers from 0, not all 0; or a `clpre` list
 #'   from [clprep()], whose elements fill the arguments by name (arguments

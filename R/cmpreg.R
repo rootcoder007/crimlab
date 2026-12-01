@@ -80,7 +80,8 @@
 #' under-dispersed crash data (their exercise 3.3, data not printed).
 #'
 #' Errors: `y` not whole numbers from 0 or all 0; `x`, `z` not finite
-#' numeric columns, one row per count; `expo` not positive; `level`
+#' numeric columns, one row per count, or a column of either that is
+#' constant or a combination of the others; `expo` not positive; `level`
 #' outside (0, 1); a normalising sum needing more than 131072 terms; an
 #' information matrix that is not positive definite at the fit.
 #'
@@ -89,10 +90,10 @@
 #'   numeric vector, matrix or data frame, one row per count.
 #' @param z `NULL` (an intercept only, one shape) or the covariates of
 #'   \eqn{\nu}{nu}, as `x`.
-#' @param expo `NULL` or positive exposures; their logarithm is the
-#'   offset of \eqn{\log\mu}{logmu}.
+#' @param expo `NULL` (every exposure 1) or positive exposures; their
+#'   logarithm is the offset of \eqn{\log\mu}{logmu}.
 #' @param level The level of the intervals. Default `0.95`.
-#' @param maxit The most BFGS steps: a whole number from 1.
+#' @param maxit The most BFGS steps: a whole number from 1. Default `500`.
 #' @return A list of class `cmpreg`: `coef` (`part` `"mu"` or `"nu"`,
 #'   `term`, `est`, `se`, `z`, `p`, `lo`, `hi`), `nu` (the fitted
 #'   \eqn{\nu_i}{nu_i}), `mean` and `var` (exact fitted moments per unit),
