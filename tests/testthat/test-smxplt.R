@@ -42,4 +42,3 @@ test_that("smacf draws its starts, its smoothing curve and its surfaces", {
   expect_error(drw(plot(smacf(D, ndim = 1), which = "surface", D = D)),
                "two dimensions")
 })
-

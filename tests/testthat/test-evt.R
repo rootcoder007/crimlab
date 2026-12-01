@@ -135,4 +135,3 @@ cxlit <- function(b, s, t, e, w, X, efron = TRUE) {
 # ---- cmprk: the documented formulas, computed from their text -----------
 
 # ---- dynprb: the documented formulas, computed from their text ----------
-

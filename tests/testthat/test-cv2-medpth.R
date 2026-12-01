@@ -4,7 +4,7 @@
 mdreg <- function() {
   set.seed(2)
   a <- rep(c("men", "women"), each = 30)
-  m <- rnorm(60, ifelse(a == "men", 1, 0))
+  m <- rnorm(60, as.numeric(a == "men"))
   y <- 0.5 * m + 0.3 * (a == "women") + rnorm(60, sd = 0.2)
   list(y = y, a = a, m = m)
 }

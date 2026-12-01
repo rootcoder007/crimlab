@@ -79,7 +79,7 @@ test_that("cartr sends rows by a factor surrogate or by the majority", {
   set.seed(6)
   n <- 200
   x1 <- rnorm(n)
-  f <- factor(ifelse(x1 < -0.5, "a", ifelse(x1 < 0.5, "b", "c")))
+  f <- factor(c("a", "b", "c")[1L + (x1 >= -0.5) + (x1 >= 0.5)])
   y <- factor(ifelse(x1 + rnorm(n, sd = 0.2) > 0, "hi", "lo"))
   x1[1:20] <- NA
   f[c(1:5, 30:40)] <- NA

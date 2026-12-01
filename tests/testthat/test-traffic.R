@@ -65,4 +65,3 @@ test_that("ebsafe: before-after index by its formulas", {
                "needs rows after")
   expect_error(ebsafe(1, 1, c(0.1, 0.2), site = "a"), "one number or one")
 })
-

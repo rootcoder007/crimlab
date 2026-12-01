@@ -17,4 +17,3 @@ test_that("kept models of the lrn2 kinds: forecasts and refusals", {
   m$nm <- "a"
   expect_error(lrprd(m, d$x), "must name the columns")
 })
-

@@ -17,10 +17,10 @@ test_that("runtst prints both kinds and refuses infinite values", {
   ab <- runtst(c(3, 9, 1, 8, 2, 7, 4, 6))
   out <- capture.output(v <- withVisible(print(ab)))
   expect_false(v$visible)
-  expect_true(any(grepl("split at", out)))
+  expect_true(any(grepl("split at", out, fixed = TRUE)))
   ud <- runtst(c(1, 3, 2, 5, 4, 6, 8, 7, 9), type = "ud")
   expect_true(any(grepl("values with non-zero differences",
-                        capture.output(print(ud)))))
+                        capture.output(print(ud)), fixed = TRUE)))
   expect_error(runtst(c(1, Inf, 2, 3), type = "ud"), "`x` must be finite")
   expect_error(runtst(c(1, Inf, 2, 3)), "`x` must be finite")
   f <- factor(c("a", "b", "a", "a", "b", "b"), levels = c("a", "b", "z"))

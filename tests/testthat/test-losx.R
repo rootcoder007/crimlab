@@ -135,4 +135,3 @@ test_that("losjnt: plots and refusals", {
   expect_error(losjnt(d$R, vote = rep(1, 60)), "two objects")
   expect_error(losjnt(d$R[, 1:2]), "3 columns")
 })
-

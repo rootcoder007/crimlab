@@ -18,7 +18,7 @@ test_that("mnlogt refuses designs with repeated column names", {
 })
 
 test_that("qntreg's .mdlx refuses a frame with repeated names", {
-  x <- data.frame(a = 1:6, a = c(2, 1, 4, 3, 6, 5), check.names = FALSE)
+  x <- stats::setNames(data.frame(1:6, c(2, 1, 4, 3, 6, 5)), c("a", "a"))
   expect_error(qntreg(c(1, 3, 2, 5, 4, 6), x, tau = 0.5, se = "iid"),
                "`x` has two columns named a")
 })
@@ -136,7 +136,7 @@ test_that("mtord prints, numbers repeated keys and refuses bad files", {
   b[2] <- sub("^90000,", "9x000,", b[2])
   expect_error(mtord(text = b), "column LHRS, data line 1: 9x000 is not")
   n9 <- l[1:2]
-  n9[2] <- sub(",2021,", ",9999,", n9[2])
+  n9[2] <- sub(",2021,", ",9999,", n9[2], fixed = TRUE)
   m9 <- mtord(text = n9, keep9999 = TRUE)
   expect_identical(m9$gaps, numeric(0))
   expect_identical(m9$n9999, 1L)
