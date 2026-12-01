@@ -116,6 +116,35 @@ is linked for it: on Windows the request is made by the system (WinHTTP);
 elsewhere by the libcurl of the system when there is one, else by
 .BR curl (1).
 The program never asks unless told to.
+.SH PLOTS AND THE SELF-TEST
+.B plotsvg
+runs the function named by
+.B \-\-plot
+on the arguments of
+.B \-\-args
+(a JSON object) and draws its result as an SVG document, given in
+.B svg
+with the rows drawn in
+.BR data .
+Its other options (main, xlab, ylab, palette, grid, width, height and the
+choices some plots take) are listed by
+.BR "crimlab \-l" .
+.B plotpng
+draws the same picture as a PNG image, as base64 text in
+.B png
+or written to
+.BR \-\-file ;
+.B \-\-scale
+sets the image pixels per SVG pixel (2 by default) and
+.B \-\-dpi
+the resolution stored in the file.
+.PP
+.B selftest
+runs the checks built into the program and gives their number
+.RB ( n ),
+the number that failed
+.RB ( nfail )
+and a report, empty when none failed.
 .SH EXIT STATUS
 0 on success, 1 when the function refuses its arguments or there is not
 enough memory for the sizes asked (the message goes to standard error), 2
