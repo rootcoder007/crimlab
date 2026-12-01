@@ -537,11 +537,14 @@ yoypals <- function() names(.YOY_PALETTES)
   invisible(data.frame(label = lab, value = v, stringsAsFactors = FALSE))
 }
 
-#' a matrix as coloured cells with its numbers printed in them, so the
-#' shading is never the only reading; returns the long data
+#' a matrix as coloured cells with its numbers printed in them when they fit
+#' (`cells = NA`, the default: text sized to 0.9 of a cell, at most cex 0.8,
+#' and left out below cex 0.65; `TRUE` always, `FALSE` never); without the
+#' numbers a line under the title gives the range the shading spans;
+#' returns the long data
 #' @noRd
 .pmat <- function(m, main, xlab = "", ylab = "", div = FALSE, mid = 0,
-                  lab = m, pal = NULL, ...) {
+                  lab = m, pal = NULL, cells = NA, ...) {
   m <- as.matrix(m)
   rl <- if (is.null(rownames(m))) seq_len(nrow(m)) else rownames(m)
   cn <- if (is.null(colnames(m))) seq_len(ncol(m)) else colnames(m)
@@ -560,14 +563,33 @@ yoypals <- function() names(.YOY_PALETTES)
   graphics::axis(1, at = seq_len(ncol(m)), labels = cn, tick = FALSE)
   graphics::axis(2, at = rv, labels = rl, tick = FALSE)
   graphics::box()
-  z <- (f - r[1L]) / diff(r)
-  tc <- ifelse(is.finite(z) & (z > 0.7 | (div & z < 0.3)), "white", "black")
-  graphics::text(rep(seq_len(ncol(m)), nrow(m)),
-                 rep(seq_len(nrow(m)), each = ncol(m)),
-                 format(t(as.matrix(lab)[rv, , drop = FALSE]), digits = 2),
-                 col = tc, cex = 0.8)
+  lb <- format(t(as.matrix(lab)[rv, , drop = FALSE]), digits = 2)
+  cx <- .pmcex(lb, cells)
+  if (cx > 0) {
+    z <- (f - r[1L]) / diff(r)
+    tc <- ifelse(is.finite(z) & (z > 0.7 | (div & z < 0.3)), "white", "black")
+    graphics::text(rep(seq_len(ncol(m)), nrow(m)),
+                   rep(seq_len(nrow(m)), each = ncol(m)), lb, col = tc,
+                   cex = cx)
+  } else {
+    rg <- format(r, digits = 3)
+    graphics::mtext(sprintf("shading from %s (light) to %s (dark)", rg[1L],
+                            rg[2L]), side = 3, line = 0.2, cex = 0.75)
+  }
   invisible(data.frame(row = rep(rl, ncol(m)), col = rep(cn, each = nrow(m)),
                        value = as.vector(m), stringsAsFactors = FALSE))
+}
+
+#' the cex of the numbers in the unit cells of .pmat(): 0 for none
+#' @noRd
+.pmcex <- function(lb, cells) {
+  if (!is.na(cells) && !cells) {
+    return(0)
+  }
+  w <- max(graphics::strwidth(lb, cex = 1), 1e-12)
+  h <- max(graphics::strheight(lb, cex = 1), 1e-12)
+  cx <- min(0.8, 0.9 / w, 0.9 / h)
+  if (is.na(cells) && cx < 0.65) 0 else cx
 }
 
 #' a surface on a grid, shaded and with contour lines

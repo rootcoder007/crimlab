@@ -40,6 +40,10 @@
 #'
 #' @param x A result of one of the functions named above.
 #' @param ... Passed to the plotting layer's frame ([graphics::plot()]).
+#'   For `plot.howprf()`, `cells = TRUE` or `FALSE` always shows or never
+#'   shows the means in the cells; by default (`NA`) they are shown when
+#'   they fit, and otherwise a line under the title gives the range the
+#'   shading spans.
 #' @param main `NULL` (the default title) or a title: one string.
 #' @inheritParams plot.erlinf
 #' @return The data drawn, invisibly.

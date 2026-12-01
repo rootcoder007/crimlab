@@ -52,3 +52,25 @@ test_that("every plot method draws from its result", {
   expect_equal(d$y, c(e$tab$lam, e$tab$xa), tolerance = testthat_tolerance())
   expect_error(plot(structure(list(), class = "hwfc")), "complete hwfc")
 })
+
+test_that("cell numbers are left out when they do not fit their cells", {
+  grDevices::pdf(NULL, width = 6.5, height = 4)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  # a week by hour: 168 cells about 0.2 inches wide, too narrow for "1.50"
+  m <- matrix(seq(0.5, 2.5, length.out = 168), 7, 24)
+  .pmat(m, "week")
+  lb <- format(t(m), digits = 2)
+  expect_identical(.pmcex(lb, NA), 0)
+  expect_gt(.pmcex(lb, TRUE), 0)
+  # a 2 by 2 table keeps its numbers, at most at the former size
+  s <- matrix(c(1.5, 2.25, 3, 4), 2)
+  .pmat(s, "small")
+  ls <- format(t(s), digits = 2)
+  expect_equal(.pmcex(ls, NA), 0.8, tolerance = testthat_tolerance())
+  expect_identical(.pmcex(ls, FALSE), 0)
+  # the plot method draws either way and returns the data drawn
+  t0 <- as.numeric(as.POSIXct("2026-01-05", tz = "UTC"))
+  expect_identical(nrow(plot(howprf(t0 + c(60, 3600, 90000)), cells = TRUE)),
+                   168L)
+  expect_identical(nrow(plot(howprf(t0 + c(60, 3600, 90000)))), 168L)
+})
