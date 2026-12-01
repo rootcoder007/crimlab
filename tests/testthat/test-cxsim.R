@@ -11,6 +11,8 @@ test_that("cxsim() reports bias, spread and coverage", {
     list("`reps` must be between 1 and 1e\\+07", reps = 0),
     list("`reps` must be between 1 and 1e\\+07", reps = 2^53),
     list("`n` must be between 50 and 1e\\+07", n = 1e308),
+    # the default ncl, 24, is above n / 10
+    list("`ncl` must be between 2 and 5", n = 50),
     list("`beta` must be between -20 and 20", beta = 1e308),
     list("`sdcl` must be between 0 and 10", sdcl = 1e308)
   ))

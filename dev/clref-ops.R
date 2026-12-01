@@ -58,6 +58,8 @@ ok("shmin", dem = rep(0, 24))
 ok("shmin", dem = c(1.2, 0, 0), len = 1)
 bad("shmin", dem = c(1, -1))
 bad("shmin", dem = 1:6, len = 7)
+# the default len (8) longer than the hours given
+bad("shmin", dem = c(1, -0))
 bad("shmin", dem = c(0, 1, 0, 0), len = 1, start = 0)
 bad("shmin", dem = 1:4, len = 2, start = c(TRUE, FALSE))
 

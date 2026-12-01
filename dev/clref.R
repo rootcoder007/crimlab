@@ -5184,6 +5184,8 @@ ok("cxsim", reps = 1, n = 300, ncl = 6, beta = -0.3, sdcl = 0, theta = 5, b0 = -
 bad("cxsim", reps = 0)
 bad("cxsim", n = 20)
 bad("cxsim", n = 100, ncl = 11)
+# the default ncl (24) above n / 10
+bad("cxsim", n = 50)
 bad("cxsim", theta = 0)
 bad("cxsim", seed = 0.5)
 
