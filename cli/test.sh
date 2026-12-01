@@ -18,29 +18,46 @@ c=${1:-./crimlab}
 here=$(cd "$(dirname "$0")" && pwd)
 n=0
 bad=0
-ck() { # name, got, want, function
+ck() { # name, got, want, function, arguments
   n=$((n + 1))
   # the same text is the same result; the comparison below is for numbers
   # that differ in their last digits (and an awk that reads Inf or NaN in
   # a label as a number would call equal texts different)
   [ "$2" = "$3" ] && return 0
-  tl=$(awk -F '\t' -v f="${4-}" '$1 == f { print $2, $3 }' "$here/tol.tsv")
-  if ! awk -v a="$2" -v b="$3" -v rel="${tl% *}" -v abs="${tl#* }" 'BEGIN {
+  # the bounds of tol.tsv: the function's row, and its rows function:key
+  # for the numbers under a key (a row with a fifth field only for the
+  # arguments that hold that text, and then before one without)
+  if ! awk -F '\t' -v a="$2" -v b="$3" -v f="${4-}" -v args="${5-}" '
+    $1 == f { rel = $2; abs = $3 }
+    index($1, f ":") == 1 && ($5 == "" || index(args, $5)) {
+      k = substr($1, length(f) + 2)
+      if (!(k in sp) || $5 != "" || !sp[k]) { kr[k] = $2; ka[k] = $3; sp[k] = $5 != "" }
+    }
+    END {
       if (rel == "") { rel = 1e-12; abs = 0 }
-      na = split(a, x, /[][{},:]/); nb = split(b, y, /[][{},:]/)
+      na = split(a, x, /[][{},]/); nb = split(b, y, /[][{},]/)
       if (na != nb) exit 1
+      k = ""
       for (i = 1; i <= na; i++) {
+        # "key": before a value: the key of the numbers that follow
+        if (match(y[i], /^[ \t]*"[^"]*"[ \t]*:/)) {
+          kk = substr(y[i], 1, RLENGTH)
+          if (substr(x[i], 1, RLENGTH) != kk) exit 1
+          x[i] = substr(x[i], RLENGTH + 1); y[i] = substr(y[i], RLENGTH + 1)
+          k = kk; gsub(/^[ \t]*"|"[ \t]*:$/, "", k)
+        }
         if (x[i] == y[i]) continue
         # a number inside a text result (JSON written by the function) has
         # blanks around it
         gsub(/^[ \t]+|[ \t]+$/, "", x[i]); gsub(/^[ \t]+|[ \t]+$/, "", y[i])
         if (x[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/ || y[i] !~ /^-?[0-9.]+(e[-+]?[0-9]+)?$/) exit 1
+        r = k in kr ? kr[k] : rel; s = k in kr ? ka[k] : abs
         d = x[i] - y[i]; if (d < 0) d = -d
         p = x[i] < 0 ? -x[i] : x[i]; q = y[i] < 0 ? -y[i] : y[i]
         m = q == 0 ? 1 : p > q ? p : q
-        if (d > rel * m && d > abs) exit 1
+        if (d > r * m && d > s) exit 1
       }
-    }'; then
+    }' "$here/tol.tsv"; then
     bad=$((bad + 1))
     printf 'FAIL %s\n  got:  %s\n  want: %s\n' "$1" "$2" "$3"
   fi
@@ -67,7 +84,7 @@ while IFS="$tab" read -r f j w; do
       awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }')
     eq "$f $j" "$got" "${w#!}"
     ;;
-  *) ck "$f $j" "$(printf '%s' "$j" | "$c" "$f" -j -f -)" "$w" "$f" ;;
+  *) ck "$f $j" "$(printf '%s' "$j" | "$c" "$f" -j -f -)" "$w" "$f" "$j" ;;
   esac
 done < "$here/test.tsv"
 # testf.tsv: the cases that read the files of vp/, run in this folder as
@@ -83,7 +100,7 @@ while IFS="$tab" read -r f j w; do
   case $f in
   '#'*) continue ;;
   esac
-  ck "$f $j" "$(printf '%s' "$j" | "$cf" "$f" -j -f -)" "$w" "$f"
+  ck "$f $j" "$(printf '%s' "$j" | "$cf" "$f" -j -f -)" "$w" "$f" "$j"
 done < "$here/testf.tsv"
 # mtord: the file's text in place of its path (the WebAssembly build has no
 # file system) gives what the path gives
