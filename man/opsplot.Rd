@@ -40,7 +40,11 @@
 \arguments{
 \item{x}{A result of one of the functions named above.}
 
-\item{...}{Passed to the plotting layer's frame (\code{\link[graphics:plot]{graphics::plot()}}).}
+\item{...}{Passed to the plotting layer's frame (\code{\link[graphics:plot]{graphics::plot()}}).
+For \code{plot.howprf()}, \code{cells = TRUE} or \code{FALSE} always shows or never
+shows the means in the cells; by default (\code{NA}) they are shown when
+they fit, and otherwise a line under the title gives the range the
+shading spans.}
 
 \item{main}{\code{NULL} (the default title) or a title: one string.}
 
