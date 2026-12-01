@@ -22,6 +22,31 @@ keep = [l for l in s if "man/figures/demo.svg" not in l]
 assert len(keep) == len(s) - 1, "README.md: the demo line was not found once"
 open("README.md", "w", encoding="utf-8").write("\n".join(keep))
 PY
+# CRAN's URL check cannot reach crimlab.dev (from its network the TLS
+# handshake of every crimlab.dev name is reset): the CRAN copy names the
+# site without a link. The repository keeps its links.
+python3 - <<'PY'
+import glob
+import re
+dev = r"https?://(?:www\.|data\.)?crimlab\.dev[^\s,)>}\]]*"
+d = open("DESCRIPTION", encoding="utf-8").read()
+m = re.search(r"(?m)^URL:.*(?:\n[ \t]+.*)*", d)
+urls = [u for u in re.split(r"[,\s]+", m.group(0)[4:]) if u and not re.fullmatch(dev, u)]
+d = d[:m.start()] + "URL: " + ",\n    ".join(urls) + d[m.end():]
+open("DESCRIPTION", "w", encoding="utf-8").write(d)
+for f in glob.glob("man/*.Rd"):
+    s = open(f, encoding="utf-8").read()
+    t = re.sub(r"\\url\{(" + dev + r")\}", r"\\code{\1}", s)
+    if t != s:
+        open(f, "w", encoding="utf-8").write(t)
+for f in ["README.md", "NEWS.md"] + glob.glob("vignettes/*.Rmd"):
+    s = open(f, encoding="utf-8").read()
+    t = "\n".join(l for l in s.split("\n") if not (l.startswith("[![") and re.search(dev, l)))
+    t = re.sub(r"\[([^\]]*)\]\(" + dev + r"\)", r"\1", t)
+    t = re.sub(r"<(" + dev + r")>", r"`\1`", t)
+    if t != s:
+        open(f, "w", encoding="utf-8").write(t)
+PY
 python3 "$src/dev/cran_merge_vignettes.py"
 cd "$out"
 NOT_CRAN=true CRIMLAB_PNGQ="$src/dev/pngq.py" R CMD build "$pkg" > "$out/build_$pkg.log" 2>&1 || { tail -20 "$out/build_$pkg.log" >&2; exit 1; }
