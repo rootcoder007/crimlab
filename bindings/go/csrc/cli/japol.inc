@@ -509,7 +509,7 @@ bool lagrprt(Ctx &c, Val &out) {
   out = vobj();
   put(out, "x", vauto(xs));
   put(out, "y", vauto(ys));
-  put(out, "mean_x", vnum(mean[0]));
+  put(out, "meanx", vnum(mean[0]));
   put(out, "meany", vnum(mean[1]));
   put(out, "grid", hg ? c["grid"] : Val());
   if (hg) put(out, "concentration", vmat(conc, sat<int>(g[4]), sat<int>(g[5])));

@@ -36,12 +36,12 @@ inline bool ck(Ctx &c, int &n, int &p, std::vector<double> &x, std::vector<std::
   if (!lrn) return ckstop(c, "`f` must be a function or the names of learners of suplrn()");
   {
     // the learners checked as suplrn() checks `lrns`, under the name `f`
-    static const char *const lch[] = {"glm", "lasso", "ridge", "enet", "forest"};
+    static const char *const sl5[] = {"glm", "lasso", "ridge", "enet", "forest"};
     const std::vector<Val> fv = f.t == Val::ARR ? f.a : std::vector<Val>{f};
     if (fv.size() > 5) return ckstop(c, "`f` must name from one to five learners");
     for (std::size_t j = 0; j < fv.size(); ++j) {
       bool in = false;
-      for (const char *q : lch) in = in || fv[j].s == q;
+      for (const char *q : sl5) in = in || fv[j].s == q;
       if (!in) return ckstop(c, "`f` must be one of \"glm\", \"lasso\", \"ridge\", \"enet\", \"forest\"");
       for (std::size_t q = 0; q < j; ++q) {
         if (fv[q].s == fv[j].s) return ckstop(c, "`f` names \"%s\" twice", fv[j].s.c_str());

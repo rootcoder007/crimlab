@@ -2920,8 +2920,8 @@ struct Gpar {
   double phi = 0;
 };
 
-inline std::vector<std::vector<double>> gbx(const std::vector<double> &x, int deg) {
-  std::vector<std::vector<double>> X(sat<std::size_t>(deg) + 1, std::vector<double>(x.size(), 1.0));
+inline std::vector<std::vector<double>> gbx(const std::vector<double> &x, int dg) {
+  std::vector<std::vector<double>> X(sat<std::size_t>(dg) + 1, std::vector<double>(x.size(), 1.0));
   for (std::size_t p = 1; p < X.size(); ++p) {
     for (std::size_t i = 0; i < x.size(); ++i) X[p][i] = X[p - 1][i] * x[i];
   }
@@ -3407,7 +3407,7 @@ inline bool gbvcov(const Gb &m, const Gpar &p, std::vector<std::vector<double>> 
 }
 
 // .gbdat().
-inline bool gbdat(Ctx &c, const Pp &a, int model, int deg, Gb &m) {
+inline bool gbdat(Ctx &c, const Pp &a, int model, int dg, Gb &m) {
   m = Gb();
   m.model = model;
   std::vector<int> pp;
@@ -3448,13 +3448,13 @@ inline bool gbdat(Ctx &c, const Pp &a, int model, int deg, Gb &m) {
   std::sort(m.tm.begin(), m.tm.end());
   m.tm.erase(std::unique(m.tm.begin(), m.tm.end()), m.tm.end());
   const int nt = sat<int>(m.tm.size());
-  if (deg >= nt) return ckstop(c, "`deg` must be below the number of distinct times, %d", nt);
+  if (dg >= nt) return ckstop(c, "`dg` must be below the number of distinct times, %d", nt);
   m.ce = (m.tm.front() + m.tm.back()) / 2;
   m.sc = nt > 1 ? (m.tm.back() - m.tm.front()) / 2 : 1;
   std::vector<double> x;
   for (double t : m.t) x.push_back((t - m.ce) / m.sc);
-  m.X = gbx(x, deg);
-  m.q = deg + 1;
+  m.X = gbx(x, dg);
+  m.q = dg + 1;
   std::map<int, int> at;
   for (int p : pp) {
     if (at.emplace(p, sat<int>(m.who.size())).second) m.who.push_back(p);

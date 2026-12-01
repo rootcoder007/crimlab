@@ -49,7 +49,9 @@ double brg(double x0, double y0, double x1, double y1, int ll) {
 double dst(double x0, double y0, double x1, double y1, int ll) {
   if (!ll) return std::hypot(x1 - x0, y1 - y0);
   const double p0 = y0 * rd, p1 = y1 * rd;
-  const double a = std::sin((p1 - p0) / 2), c = std::sin((x1 - x0) * rd / 2);
+  // the latitudes subtracted before scaling: equal ones give 0 whether or
+  // not the compiler fuses y1 * r - y0 * r into one multiply-add
+  const double a = std::sin((y1 - y0) * rd / 2), c = std::sin((x1 - x0) * rd / 2);
   const double h = a * a + std::cos(p0) * std::cos(p1) * c * c;
   return 2.0 * erad * std::asin(std::sqrt(std::min(1.0, h)));
 }

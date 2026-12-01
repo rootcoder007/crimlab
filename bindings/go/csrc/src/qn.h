@@ -29,8 +29,10 @@ int min(int p, double *u, fn f, void *ctx, int maxit, double gtol, double *fv, i
 
 // The inverse of the symmetric positive definite p x p matrix a, in place
 // (column-major, both triangles). Returns 0, or 1 when a is not positive
-// definite (a is then left in a partial state).
-int spdinv(double *a, int p);
+// definite (a is then left in a partial state). rtol: a pivot must exceed
+// rtol times its diagonal element (1 - R^2 of that column on the ones
+// before it, a ratio free of the scale of the columns); 0 asks only > 0.
+int spdinv(double *a, int p, double rtol = 0);
 
 // The covariance at th (p values) as the inverse of the Hessian of a
 // negative log-likelihood, the Hessian by central differences of the

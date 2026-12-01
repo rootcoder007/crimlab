@@ -30,10 +30,14 @@ std::vector<double> rss(const Mat &m, int dims) {
 
 // The SVD of a with the dimensions of singular value above a relative 1e-12
 // kept (at most kmax).
-int tsvd(const Mat &a, int kmax, Mat &u, std::vector<double> &d, Mat &v) {
+// scale: a size the singular values are measured against when all of them
+// are small (corran: 1, the largest a singular value of its S can be), so
+// that rounding noise of an exactly rank-deficient matrix (a few ulp, more
+// or fewer where a compiler fuses a*b + c) is not taken for a dimension
+int tsvd(const Mat &a, int kmax, Mat &u, std::vector<double> &d, Mat &v, double scale = 1e-300) {
   svd(a, u, d, v);
   int K = 0;
-  while (K < static_cast<int>(d.size()) && K < kmax && d[zc(K)] > 1e-12 * std::max(d[0], 1e-300)) ++K;
+  while (K < static_cast<int>(d.size()) && K < kmax && d[zc(K)] > 1e-12 * std::max(d[0], scale)) ++K;
   return K;
 }
 
@@ -85,7 +89,7 @@ bool k_corran(const Node &a, Node &out, std::string &err) {
   }
   Mat U, V;
   std::vector<double> ph;
-  const int K = scx::tsvd(S, std::min(I, J) - 1, U, ph, V);
+  const int K = scx::tsvd(S, std::min(I, J) - 1, U, ph, V, 1.0);
   if (K == 0) {
     err = "`tbl` has independent rows and columns exactly: no dimension to show.";
     return false;

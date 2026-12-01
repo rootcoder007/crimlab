@@ -68,7 +68,7 @@ bool vdiss(const Mat &V, const std::vector<int> &idx, const std::string &how, Ma
   return true;
 }
 
-bool runmds(const std::string &me, const Mat &D, int nd, int mi, double tol, const Mat *init, Mat &X,
+bool runmds(const std::string &me, const Mat &D, int nd, int mi, double tol, const Mat *init, int seed, Mat &X,
             double &st, std::string &err) {
   Node a = list();
   a.add("D", mnode(D));
@@ -81,6 +81,8 @@ bool runmds(const std::string &me, const Mat &D, int nd, int mi, double tol, con
   if (me == "smacof") {
     a.add("w", Node());
     a.add("init", init ? mnode(*init) : Node());
+    // the start of a fit without init (run() fills no defaults)
+    a.add("seed", ival(seed));
   }
   Node o;
   if (!run(k, a, o, err)) return false;
@@ -184,7 +186,7 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
   for (int i = 0; i < n; ++i) all[zb(i)] = i;
   Mat D0, X;
   double st0;
-  if (!mbt::vdiss(V, all, dv, D0, err) || !mbt::runmds(me, D0, nd, mi, tol, nullptr, X, st0, err)) return false;
+  if (!mbt::vdiss(V, all, dv, D0, err) || !mbt::runmds(me, D0, nd, mi, tol, nullptr, seed, X, st0, err)) return false;
   rng g(seed);
   std::vector<double> reps(zb(nb) * zb(k) * zb(nd)), sts(zb(nb));
   std::vector<int> idx(zb(n));
@@ -200,7 +202,7 @@ bool k_mdsbt(const Node &a, Node &out, std::string &err) {
       err = msg("replicate %d: %s", b + 1, err.c_str());
       return false;
     }
-    if (!mbt::runmds(me, Db, nd, mi, tol, &X, Y, sb, err)) return false;
+    if (!mbt::runmds(me, Db, nd, mi, tol, &X, seed, Y, sb, err)) return false;
     const Mat R = mbt::scfit(X, Y);
     sts[zb(b)] = sb;
     for (int q = 0; q < nd; ++q) {

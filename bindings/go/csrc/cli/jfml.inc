@@ -2216,8 +2216,12 @@ bool ladrbd(Ctx &c, Val &out) {
   std::vector<int> nw(n);
   double best = HUGE_VAL;
   for (std::size_t i = 0; i < n; ++i) {
-    // R's round(): to the even neighbour at an exact half
-    if (L[i] < best - eta) best = eta * std::nearbyint(L[i] / eta);
+    // R's round(): to the even neighbour at an exact half. The bound is
+    // rounded to a double first, as R stores it: with excess precision
+    // (x87) best - eta would be compared unrounded, and a loss equal to
+    // the rounded bound would count as below it
+    const double lim = best - eta;
+    if (L[i] < lim) best = eta * std::nearbyint(L[i] / eta);
     rel[i] = best;
     t[i] = static_cast<double>(i + 1);
     nw[i] = i == 0 || rel[i] != rel[i - 1];
