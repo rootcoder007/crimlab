@@ -80,6 +80,8 @@
 #'   ...); otherwise `table`, `series`, `period`, `year`, `month` (`NA` for
 #'   a year) and `value`. The attribute `source` holds `url` (without the
 #'   key) and `fetched` (the time, UTC).
+#'   When the download fails (no internet, the key refused, no answer in
+#'   time), a message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Federal Bureau of Investigation. *Crime Data Explorer*, and its API
 #'   documentation (the "API" page of the Explorer).
@@ -145,22 +147,24 @@ fbiget <- function(
   key = NULL,
   wait = 60
 ) {
-  fn <- "fbiget"
-  what <- .ckmarg("what", fn)
-  type <- .ckmarg("type", fn)
-  url <- .fbiurl(what, place, offense, from, to, type, fn)
-  key <- .fbikey(key, fn)
-  if (!is.numeric(wait) || length(wait) != 1L || !is.finite(wait) ||
-        wait <= 0) {
-    .ckstop(fn, "`wait` must be one positive number of seconds")
-  }
-  j <- .fbiapi(url, key, wait, fn)
-  out <- if (what == "agency") .fbiags(j) else .fbitidy(j)
-  attr(out, "source") <- c(
-    url = url,
-    fetched = format(Sys.time(), "%Y-%m-%d %H:%M:%S UTC", tz = "UTC")
-  )
-  out
+  .soft({
+    fn <- "fbiget"
+    what <- .ckmarg("what", fn)
+    type <- .ckmarg("type", fn)
+    url <- .fbiurl(what, place, offense, from, to, type, fn)
+    key <- .fbikey(key, fn)
+    if (!is.numeric(wait) || length(wait) != 1L || !is.finite(wait) ||
+          wait <= 0) {
+      .ckstop(fn, "`wait` must be one positive number of seconds")
+    }
+    j <- .fbiapi(url, key, wait, fn)
+    out <- if (what == "agency") .fbiags(j) else .fbitidy(j)
+    attr(out, "source") <- c(
+      url = url,
+      fetched = format(Sys.time(), "%Y-%m-%d %H:%M:%S UTC", tz = "UTC")
+    )
+    out
+  })
 }
 
 #' The FBI's bulk files of crime data
@@ -928,7 +932,7 @@ nibjn <- function(tabs, unit = c("offense", "incident", "victim")) {
   )
   if (inherits(rc, "condition") || !identical(as.integer(rc), 0L)) {
     m <- if (inherits(rc, "condition")) .fbimask(conditionMessage(rc), key)
-    .ckstop(fn, "%s", .fbiwhy(if (is.null(m)) "" else m, url, wait))
+    .netstop(fn, "%s", .fbiwhy(if (is.null(m)) "" else m, url, wait))
   }
   tryCatch(
     .odjson(readBin(tmp, "raw", file.size(tmp))),

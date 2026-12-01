@@ -358,7 +358,7 @@ test_that("fbiget() sends the key in a header and keeps it out", {
   expect_identical(seen$key, "other_key-1")
 })
 
-test_that("fbiget() masks the key in every refusal", {
+test_that("fbiget() masks the key in every refusal, given as a message", {
   k <- "abcDEF123456"
   old <- keyset(k)
   on.exit(keyset(old), add = TRUE)
@@ -367,26 +367,27 @@ test_that("fbiget() masks the key in every refusal", {
     .fbidl = fail("cannot open URL: HTTP status was '403 Forbidden' ")
   )
   e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
-                error = conditionMessage)
+                message = conditionMessage)
   expect_match(e, "refused the key (403)", fixed = TRUE)
   expect_false(grepl(k, e, fixed = TRUE))
   local_mocked_bindings(.fbidl = fail("HTTP status was '400 Bad Request' "))
   e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
-                error = conditionMessage)
+                message = conditionMessage)
   expect_match(e, "refused the request (400)", fixed = TRUE)
   expect_false(grepl(k, e, fixed = TRUE))
   local_mocked_bindings(.fbidl = fail("Timeout was reached, key "))
   e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
-                error = conditionMessage)
+                message = conditionMessage)
   expect_match(e, "did not answer within 60 seconds")
   local_mocked_bindings(.fbidl = fail("something odd, key "))
   e <- tryCatch(fbiget("summarized", "VT", "V", from = 2022),
-                error = conditionMessage)
+                message = conditionMessage)
   expect_match(e, "<key>", fixed = TRUE)
   expect_false(grepl(k, e, fixed = TRUE))
   local_mocked_bindings(.fbidl = function(url, dest, key, wait) 1L)
-  expect_error(fbiget("summarized", "VT", "V", from = 2022),
-               "could not be downloaded")
+  expect_message(r <- fbiget("summarized", "VT", "V", from = 2022),
+                 "could not be downloaded")
+  expect_null(r)
   local_mocked_bindings(.fbidl = cdemock("<html>", new.env()))
   expect_error(fbiget("summarized", "VT", "V", from = 2022),
                "answered with something that is not JSON")
