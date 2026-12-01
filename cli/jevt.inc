@@ -2843,7 +2843,10 @@ bool dynprb(Ctx &c, Val &out) {
   for (std::size_t j = 0; j < nz; ++j) ps.push_back(std::sqrt(v0[j + j * nz]));
   po.num("se", ps);
   put(out, "pool", po.o);
-  const double lr = std::max(2 * (f.ll - ll0), 0.0), sg = par[nz];
+  // a difference at the rounding of the log-likelihoods is no difference
+  double lr = 2 * (f.ll - ll0);
+  if (lr <= 1e-10 * std::max(1.0, std::fabs(ll0))) lr = 0;
+  const double sg = par[nz];
   put(out, "stat", vnmd({"loglik", "loglik0", "lr", "plr", "sigma", "rho", "nq", "qchk", "iter", "conv", "n",
                          "nobs", "ndrop"},
                         {f.ll, ll0, lr, lr > 0 ? pchi(lr, 1) / 2 : 1, sg, sg * sg / (1 + sg * sg), double(nq), qchk,
