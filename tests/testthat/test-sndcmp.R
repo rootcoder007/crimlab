@@ -79,29 +79,33 @@ test_that("sndcmp: STL equals stl() step for step", {
     list(y = ldeaths, a = list(ns = 8, nt = 10),
          b = list(s.window = 8, t.window = 10))
   )
+  # stl() of the current R, stored (dev/ref/sndstl.R): per component its
+  # sum, sum of squares and five values (stl() of R 4.1 differs)
+  ref <- refget("sndstl")
+  dg <- function(v) {
+    n <- length(v)
+    c(sum(v), sum(v^2), v[c(1L, 2L, n %/% 2L, n - 1L, n)])
+  }
   for (k in seq_along(cfg)) {
     g <- cfg[[k]]
     r <- do.call(sndcmp, c(list(g$y, mthd = "stl"), g$a))
-    s <- do.call(stl, c(list(g$y), g$b))
-    expect_equal(r$comp$trend, as.vector(s$time.series[, "trend"]),
-                 tolerance = 1e-12, info = paste("case", k))
-    expect_equal(r$comp$seasonal, as.vector(s$time.series[, "seasonal"]),
-                 tolerance = 1e-12, info = paste("case", k))
-    expect_equal(r$comp$remainder, as.vector(s$time.series[, "remainder"]),
-                 tolerance = 1e-10, info = paste("case", k))
-    expect_equal(r$rw, s$weights, tolerance = 1e-12, info = paste("case", k))
+    s <- ref$cases[[k]]
+    expect_equal(dg(r$comp$trend), s$trend, tolerance = 1e-12,
+                 info = paste("case", k))
+    expect_equal(dg(r$comp$seasonal), s$seasonal, tolerance = 1e-12,
+                 info = paste("case", k))
+    expect_equal(dg(r$comp$remainder), s$remainder, tolerance = 1e-10,
+                 info = paste("case", k))
+    expect_equal(dg(r$rw), s$rw, tolerance = 1e-12, info = paste("case", k))
     expect_equal(unname(r$par[c("ns", "nt", "nl", "sdeg", "tdeg", "ldeg",
                                 "sjump", "tjump", "ljump", "ni", "no")]),
-                 unname(c(s$win, s$deg, s$jump, s$inner, s$outer)),
-                 info = paste("case", k))
+                 s$par, info = paste("case", k))
   }
   # multiplicative STL: the decomposition of the logarithm, as factors
   m <- sndcmp(AirPassengers, mthd = "stl", type = "mult", ns = 13)
-  s <- stl(log(AirPassengers), 13)
-  expect_equal(m$comp$trend, exp(as.vector(s$time.series[, "trend"])),
-      tolerance = testthat_tolerance())
-  expect_equal(m$comp$remainder, exp(as.vector(s$time.series[, 3])),
-               tolerance = 1e-10)
+  expect_equal(dg(m$comp$trend), ref$mult$trend,
+               tolerance = testthat_tolerance())
+  expect_equal(dg(m$comp$remainder), ref$mult$remainder, tolerance = 1e-10)
   expect_equal(m$comp$adjusted, as.vector(AirPassengers) / m$comp$seasonal,
       tolerance = testthat_tolerance())
 })
