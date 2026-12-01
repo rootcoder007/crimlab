@@ -2270,7 +2270,7 @@ const Ent ents[] = {
     {"rfcls", "x y w? nbag? repl? ntree? mtry? minnode? maxcat? imp? keep? newx? seed?", rfcls},
     {"sgbst", "x y fam? alpha? w? ntree? shr? nsplit? bag? minnode? fold? newx? seed?", sgbst},
     {"svmfit", "x y cost? gamma? cw? w? eps? maxit? newx?", svmfit},
-    {"mlpfit", "x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed?", mlpfit},
+    {"mlpfit", "x y size? fam? decay? w? wts? rang? maxit? abstol? reltol? newx? seed? finish?", mlpfit},
     {"bartfx", "x y fam? w? ntree? ndpost? nskip? base? power? k? nu? q? sigest? numcut? level? newx? seed? moves?", bartfx},
     {"crchyp", "x y home?", crchyp},
     {"hitscr", "s home", hitscr},

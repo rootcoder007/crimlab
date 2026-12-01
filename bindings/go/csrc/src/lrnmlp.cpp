@@ -6,12 +6,15 @@
 // weights, by the variable-metric (BFGS) method of R's optim() (vmmin,
 // after Nash 1990). Weights are laid out as 'nnet' lays them out: for
 // each hidden unit its bias and its p input weights, then the output's
-// bias and its h hidden weights.
+// bias and its h hidden weights. On request, Newton steps after BFGS
+// settle the weights at the stationary point to rounding.
+#include <cfloat>
 #include <cmath>
 #include <cstdint>
 #include <vector>
 
 #include "crimlab.h"
+#include "gla.h"
 #include "kutil.h"
 #include "lrn.h"
 
@@ -74,6 +77,78 @@ struct Net {
     return f;
   }
 };
+
+// The Newton finish: from the BFGS minimum b (E there fv), steps
+// b <- b - H^{-1} g, g the analytic gradient and H its central differences
+// (step cbrt(eps) max(|b_j|, 1)), symmetrised and factored by Cholesky.
+// Stops when a step changes no weight by more than 4 eps of it, when a
+// step is no shorter than half the one before (rounding is reached), or
+// after 50 steps. b and fv are left as they were, and the reason
+// returned, when H is not positive definite at b or the end point is
+// worse: E above that at b, or (when BFGS stopped within rounding of the
+// minimum) E above it by more than 8 eps |E| or a gradient no smaller.
+// ponytail: H is n0 x n0, rebuilt each step from 2 n0 gradients; above
+// 2000 weights the finish is not run (Hessian-vector products would lift it)
+const char *mlpnwt(Net &net, int n0, std::vector<double> &b, double &fv) {
+  if (n0 > 2000) return "more than 2000 weights: the Newton finish was not run";
+  const std::size_t m = static_cast<std::size_t>(n0);
+  std::vector<double> x(b), g(m), gp(m), gm(m), H(m * m), d(m), t(m);
+  const double hs = std::cbrt(DBL_EPSILON);
+  double last = HUGE_VAL, g0 = 0.0;
+  bool moved = false;
+  net.fg(x.data(), g.data());
+  for (int i = 0; i < n0; ++i) g0 = std::fmax(g0, std::fabs(g[i]));
+  for (int k = 0; k < 50; ++k) {
+    if (kutil::stop(static_cast<double>(net.in.n) * n0 * n0)) break;
+    const double f0 = net.fg(x.data(), g.data());
+    for (int j = 0; j < n0; ++j) {
+      t = x;
+      // h a difference of doubles, so that x + h is exact
+      const double h = (x[j] + hs * std::fmax(std::fabs(x[j]), 1.0)) - x[j];
+      t[j] = x[j] + h;
+      net.fg(t.data(), gp.data());
+      t[j] = x[j] - h;
+      net.fg(t.data(), gm.data());
+      for (int i = 0; i < n0; ++i) H[gla::at(i, j, n0)] = (gp[i] - gm[i]) / (2.0 * h);
+    }
+    for (int j = 0; j < n0; ++j) {
+      for (int i = j + 1; i < n0; ++i) H[gla::at(i, j, n0)] = 0.5 * (H[gla::at(i, j, n0)] + H[gla::at(j, i, n0)]);
+    }
+    if (!gla::chol(H.data(), n0)) {
+      if (!moved) return "the Hessian is not positive definite at the BFGS weights: they are kept";
+      break;
+    }
+    for (int i = 0; i < n0; ++i) d[i] = -g[i];
+    gla::fsolve(H.data(), n0, d.data(), 1);
+    gla::bsolve(H.data(), n0, d.data(), 1);
+    double len = 0.0;
+    bool small = true;
+    for (int i = 0; i < n0; ++i) {
+      len = std::fmax(len, std::fabs(d[i]));
+      small = small && std::fabs(d[i]) <= 4.0 * DBL_EPSILON * std::fabs(x[i]);
+      t[i] = x[i] + d[i];
+    }
+    if (!std::isfinite(len)) break;
+    // a step that raises E beyond its rounding has left the minimum
+    const double f1 = net.fg(t.data(), nullptr);
+    if (!(f1 <= f0 + 8.0 * DBL_EPSILON * std::fabs(f0))) break;
+    x = t;
+    moved = true;
+    if (small || len >= 0.5 * last) break;
+    last = len;
+  }
+  const double f = net.fg(x.data(), g.data());
+  double g1 = 0.0;
+  for (int i = 0; i < n0; ++i) g1 = std::fmax(g1, std::fabs(g[i]));
+  // at a BFGS stop within rounding of the minimum E cannot fall further:
+  // the end point is then kept when E is the same to rounding and the
+  // gradient smaller
+  if (!moved || !(f <= fv || (f <= fv + 8.0 * DBL_EPSILON * std::fabs(fv) && g1 < g0)))
+    return "the Newton steps did not lower the objective: the BFGS weights are kept";
+  b = x;
+  fv = f;
+  return nullptr;
+}
 
 }  // namespace
 
@@ -192,10 +267,15 @@ int mlpfit(const MlpIn &in, MlpOut &o) {
                        fmin, iter);
   if (rc != CLAB_OK) return rc;
   o = MlpOut();
+  o.conv = in.maxit == 0 || iter < in.maxit;  // maxit 0: no iteration was asked
+  if (in.fin == 1) {
+    o.note = in.maxit == 0 || iter >= in.maxit ? "BFGS did not converge: the Newton finish was not run"
+                                               : mlpnwt(net, n0, b, fmin);
+    o.fin = o.note == nullptr;
+  }
   o.wts = b;
   o.value = fmin;
   o.iter = iter;
-  o.conv = in.maxit == 0 || iter < in.maxit;  // maxit 0: no iteration was asked
   o.fit.resize(static_cast<std::size_t>(in.n));
   mlprun(in.p, in.h, in.ent, b.data(), in.x, in.n, o.fit.data());
   return CLAB_OK;
