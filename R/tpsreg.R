@@ -66,13 +66,15 @@
 #'   columns, no missing values. For `print()` and `plot()`, a `tpsreg`
 #'   object.
 #' @inheritParams adlas
-#' @param lambda `NULL`, or the smoothing parameter: one positive number.
-#' @param df `NULL`, or the degrees of freedom to fit, above 3 and below
-#'   \eqn{n} (instead of `lambda`).
-#' @param newx `NULL`, or points at which to evaluate the surface: a
-#'   matrix with two columns.
+#' @param lambda `NULL` (default; chosen by `df` or by GCV), or the
+#'   smoothing parameter: one positive number.
+#' @param df `NULL` (default), or the degrees of freedom to fit, above 3 and
+#'   below \eqn{n} (instead of `lambda`).
+#' @param newx `NULL` (default; `pred` is `NULL`), or points at which to
+#'   evaluate the surface: a matrix with two columns.
 #' @param ngrid For `plot()`: the grid points on each axis (default 40).
-#' @param main,pal For `plot()`: title and palette.
+#' @param main,pal For `plot()`: title and palette; `NULL` (default) gives
+#'   the title `"Thin-plate spline"` and the palette `"sequential"`.
 #' @return An object of class `tpsreg`, a list: `fit`, \eqn{\hat
 #'   f(t_i)}{f_hat(t_i)};
 #'   `pred` (at `newx`, or `NULL`); `delta` and `a`; `lambda`; `df`;

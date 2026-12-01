@@ -38,12 +38,14 @@
 #' (Lord et al. 2021, p. 377). Peaks over a threshold of these measures
 #' can be modelled with [gpdmle()].
 #'
-#' @param gap The gap \eqn{D_t} at each time step (`NULL` with only PET).
-#' @param vf,vl The speeds of the follower and the leader.
+#' @param gap The gap \eqn{D_t} at each time step; `NULL` (default) with
+#'   only PET.
+#' @param vf,vl The speeds of the follower and the leader (default
+#'   `NULL`; needed with `gap`).
 #' @param dt The time step \eqn{\tau}{tau} (default 0.1).
 #' @param thr The TTC threshold \eqn{T^*} (default 1.5).
-#' @param tout,tin `NULL`, or for each event the time the first road user
-#'   left the conflict area and the time the second entered it.
+#' @param tout,tin `NULL` (default; no PET), or for each event the time the
+#'   first road user left the conflict area and the time the second entered it.
 #' @return A list of class `ttcpet`: `ttc` (per step), `min`, `tet`, `tit`,
 #'   `thr`, `dt` (with `gap`), and `pet` (with `tout`, `tin`).
 #' @references

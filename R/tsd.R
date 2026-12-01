@@ -199,11 +199,9 @@ catcor <- function(units) {
 #' pairs and estimates two coefficients, \eqn{a} and \eqn{b}, so its
 #' residuals have \eqn{n - 3} degrees of freedom (as `lm()` gives;
 #' \eqn{\mu}{mu} and \eqn{\theta}{theta} are functions of \eqn{a} and
-#' \eqn{b}, not further parameters of the regression; before 0.1.0 the
-#' divisor was \eqn{n - 2}). With three values the fit is exact and
-#' \eqn{\sigma = 0}{sigma = 0}. The time step of `y` is taken as 1.
-#' The paths follow the
-#' Euler-Maruyama scheme (Kloeden and Platen 1992)
+#' \eqn{b}, not further parameters of the regression). With three values the fit
+#' is exact and \eqn{\sigma = 0}{sigma = 0}. The time step of `y` is taken as 1.
+#' The paths follow the Euler-Maruyama scheme (Kloeden and Platen 1992)
 #' \deqn{X_{k+1} = X_k + \theta (\mu - X_k) \Delta + \sigma \sqrt\Delta\,
 #'   Z_k,}{X_(k+1) = X_k + theta (mu - X_k) dt + sigma sqrt(dt) Z_k,}
 #' \eqn{\Delta}{dt} = `dt`, \eqn{Z_k} standard normal, from the last value:
@@ -361,7 +359,8 @@ fpdens <- function(y, ngrid = 64, nstep = 200) {
 #' dynamical system: they are descriptive conventions, as said above.
 #'
 #' @param y The yearly counts (counts below 1 count as 1), five at least.
-#' @param year `NULL` or the year of each count.
+#' @param year `NULL` (default; the years are numbered 1, 2, ...) or the
+#'   year of each count.
 #' @return A list of class `lvfit`: `alpha`, `beta`, `gamma`, `delta`,
 #'   `period`, `year`, `prey` and `pred`.
 #' @references D'Orsogna, M. R. and Perc, M. (2015). Statistical physics

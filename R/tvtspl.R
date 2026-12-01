@@ -46,8 +46,9 @@
 #' @param frac The shares of the training, evaluation and test sets:
 #'   three numbers, the first positive, none negative (scaled to sum 1).
 #'   Default `c(0.5, 0.25, 0.25)`.
-#' @param strata `NULL`, or one value per row (factor, text or numbers):
-#'   each stratum is split in the shares `frac`. No missing values.
+#' @param strata `NULL` (default; one stratum), or one value per row (factor,
+#'   text or numbers): each stratum is split in the shares `frac`. No missing
+#'   values.
 #' @param seed The seed of the draws: one whole number from 0 to
 #'   2147483647 (default 1).
 #' @param x A `tvtspl` object (for `print()`).

@@ -26,8 +26,8 @@
 #' @param subsample,colsample The shares of rows (drawn without
 #'   replacement for each tree) and of columns (for each tree): in (0, 1]
 #'   (default 1 each).
-#' @param newx `NULL`, or rows to forecast, with the columns of `x`, for
-#'   `xgbst()`.
+#' @param newx `NULL` (default for `xgbst()`; no `pred`), or rows to
+#'   forecast, with the columns of `x`.
 #' @param seed The seed of the subsamples: the core's generator draws them
 #'   as R's `sample.int()` draws after `set.seed(seed)`, so R, the command
 #'   line and Python give the same trees (R's own stream is not touched).
@@ -37,7 +37,8 @@
 #' @param type For `predict()`: `"response"` (means, probabilities;
 #'   for classes a matrix) or `"link"` (default `"response"`).
 #' @inheritParams cnfprd
-#' @param main Title of the plot.
+#' @param main Title of the plot; `NULL` (default) gives `"Training loss
+#'   by round"`.
 #' @param ... Not used by `xgbst()`.
 #' @section Estimator:
 #' The score \eqn{F(x)} (one per class for `"multinom"`) starts at the

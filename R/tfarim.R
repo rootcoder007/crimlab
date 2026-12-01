@@ -85,15 +85,18 @@
 #' interrupted series; [sarfc()] seasonal ARIMA without inputs.
 #'
 #' @param y The series, oldest first: finite numbers.
-#' @param x `NULL`, or the inputs: a numeric vector, matrix or data frame
-#'   with a row per time (a step: `as.numeric(seq_along(y) >= t0)`).
+#' @param x `NULL` (default; no inputs: an ARIMA model of `y`), or the
+#'   inputs: a numeric vector, matrix or data frame with a row per time (a
+#'   step: `as.numeric(seq_along(y) >= t0)`). For `plot()`, a result of
+#'   `tfarim()`.
 #' @param tf The orders of each input: `NULL` (all (0, 0, 0)), or a
 #'   matrix (or one vector) with a row `c(r, s, b)` per input, whole
 #'   numbers from 0.
 #' @param order The ARIMA orders `c(p, d, q)` of the noise
 #'   (default `c(0, 0, 0)`).
 #' @param mean `TRUE` to fit \eqn{\mu}{mu} (default when `d` is 0).
-#' @param xnew `NULL`, or the inputs of the periods to forecast (a row
+#' @param xnew `NULL` (default; no forecasts), or the inputs of the
+#'   periods to forecast (a row
 #'   per period; with no inputs, `matrix(0, h, 0)` for `h` periods).
 #' @param level The level of the forecast intervals: one number in (0,
 #'   1). Default 0.95.
@@ -151,13 +154,17 @@ print.tfarim <- function(x, ...) {
 }
 
 #' @rdname tfarim
-#' @param pal A palette name for the colours, for `plot.tfarim()`.
-#' @param main The title (default a description), for `plot.tfarim()`.
+#' @param pal A palette name for the colours, for `plot.tfarim()`;
+#'   `NULL` (default) takes the palette of the option `crimlab.plot`
+#'   (`"grey"` when unset).
+#' @param main The title, for `plot.tfarim()`; `NULL` (default) gives
+#'   `"Transfer-function model"`.
 #' @param ... Graphical parameters passed to `plot()`, for `plot.tfarim()`.
-#' @param col Colours: the series, the fit, then one per input effect.
+#' @param col Colours: the series, the fit, then one per input effect;
+#'   `NULL` (default) takes them from `pal`.
 #' @details `plot()` draws the series with the fitted values and, below,
 #'   the estimated effect path of each input (the dynamic response to an
-#'   intervention); it returns the effect matrix.
+#'   intervention); it returns the effect matrix invisibly.
 #' @export
 plot.tfarim <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   .pck(x, "tfarim", c("y", "eff"))
