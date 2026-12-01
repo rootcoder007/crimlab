@@ -137,6 +137,7 @@ correlation in row order) and, for exact t intervals, normal.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 84 months of weather and assaults, simulated
 set.seed(4)
 w <- data.frame(temp = rnorm(84, 26, 8), hum = runif(84, 10, 60),
@@ -151,6 +152,7 @@ olsdx(assault, w, at = c(temp = 35, hum = 74, haze = 25),
       pred = "new")$pred
 # a stricter count of influential rows
 print(r, cook = 4 / 84)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Algahtany, M., Kumar, L. and Barclay, E. (2022). A tested method for

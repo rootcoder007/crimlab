@@ -138,6 +138,7 @@ estimator of its own, and the with-replacement approximation used by
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 40 blocks of 10 to 60 households
 set.seed(5)
 fr <- data.frame(block = rep(sprintf("b\%02d", 1:40),
@@ -150,6 +151,7 @@ e <- clssmp(fr$block, 10, frac = 0.2, seed = 2)
 d <- e$draw
 svymx(fr$victim[d$row], d$w, psu = d$psu, fpc = d$fpc, stat = "prop")
 try(clssmp(fr$block, 8, m = 5, frac = 0.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hansen, M. H. and Hurwitz, W. N. (1943). On the theory of sampling

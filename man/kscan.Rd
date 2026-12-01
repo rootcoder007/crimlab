@@ -115,6 +115,7 @@ change of the population at risk in both space and time can mimic a cluster.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = c(runif(150, 0, 20), rnorm(20, 5, 0.3)),
            y = c(runif(150, 0, 20), rnorm(20, 15, 0.3)))
@@ -122,6 +123,7 @@ t <- c(sample(0:99, 150, TRUE), sample(40:44, 20, TRUE))
 s <- kscan(p, t = t, r = c(1, 3), tw = c(5, 20), top = 2, nsim = 99,
            seed = 1)
 s
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kulldorff, M. (1997). A spatial scan statistic.

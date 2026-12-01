@@ -198,7 +198,7 @@
 #'   Abadie, A. and Imbens, G. W. (2006). Large sample properties of
 #'   matching estimators for average treatment effects. *Econometrica*,
 #'   74(1), 235-267. \doi{10.1111/j.1468-0262.2006.00655.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(400), 200)
 #' d <- rbinom(200, 1, plogis(x[, 1]))
@@ -315,7 +315,7 @@ print.cbatt <- function(x, ...) {
 #'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
 #'   Causal Inference Tutorial* (version of 11 May 2023).
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- data.frame(age = rnorm(200, 40, 10), prior = rpois(200, 2))
 #' d <- rbinom(200, 1, plogis((x$age - 40) / 10))
@@ -409,7 +409,7 @@ print.smdbal <- function(x, ...) {
 #'   Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 #'   (2018). Human decisions and machine predictions. *The Quarterly Journal of
 #'   Economics*, 133(1), 237-293. \doi{10.1093/qje/qjx032}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' evlx(3.9, 1.8, 8.7)
 #' evlx(0.8, 0.71, 0.91, type = "hr")
 #' evlx(0.5, type = "smd", sd = 0.1)

@@ -197,7 +197,7 @@
 #'   \doi{10.1093/qje/qjx032}
 #' @seealso [fairfr()] for the trade-off; [eqbase()] for a remedy before
 #'   fitting; [cstcut()], [cnftab()], [fair()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- rep(c("a", "b"), each = 4)
 #' s <- c(0.9, 0.7, 0.3, 0.1, 0.8, 0.6, 0.4, 0.2)
 #' r <- eqthr(s, NULL, g, crit = "use", target = c(a = 0.25, b = 0.5))

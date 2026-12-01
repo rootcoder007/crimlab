@@ -110,7 +110,7 @@
 #'   Visualization and Modeling Techniques for Categorical and Count Data*.
 #'   Chapman and Hall/CRC, Boca Raton. Chapter 5, section 5.2.
 #'   \doi{10.1201/b19022}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)
 #' first <- rep(c(2019, 2021, NA), each = 4)

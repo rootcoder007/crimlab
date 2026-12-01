@@ -44,11 +44,13 @@ the density over the smaller tail. No assumption about data: a
 function is evaluated.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cgamcdf(3.5, c(0.5, 1, 4, 12))
 all.equal(cgamcdf(3.5, c(0.5, 1, 4, 12)),
           stats::pgamma(c(0.5, 1, 4, 12), shape = 3.5))
 1 - cgamcdf(2 / 2, 5.99 / 2)
 try(cgamcdf(0, 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.

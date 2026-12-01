@@ -108,7 +108,7 @@
 #'   Section 7.3, release guidelines.
 #' @seealso [svymx()] for the estimate and its standard error;
 #'   [svyqual()] for the quality level of an estimate.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 12% of 400 respondents, standard error 2.1 points, 38 design df
 #' svypci(0.12, 0.021, 400, df = 38)
 #' for (m in c("beta", "wilson", "logit", "wald")) {
@@ -205,7 +205,7 @@ svypci <- function(
 #'   Drug Use Survey, 2021-22: Public Use Microdata File user guide*.
 #'   Section 7.3 and Table 1, quality level guidelines for estimates.
 #' @seealso [svymx()] and [svypci()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' svyqual(cv = c(8, 20, 40, 8, 8), n = c(120, 60, 30, 6, 40),
 #'         d = c(900, 500, 300, 200, 45))
 #' # a mean or a total: no denominator

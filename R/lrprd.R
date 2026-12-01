@@ -155,7 +155,7 @@
 #'   \doi{10.1214/aos/1013203451}
 #' @seealso [cartr()], [sgbst()], [svmfit()], [mlpfit()], [poltr()],
 #'   [ctrhon()], [rfprd()] for forests.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(300), 100)
 #' y <- ifelse(x[, 1] + rnorm(100) > 0, "yes", "no")

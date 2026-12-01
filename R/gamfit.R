@@ -121,7 +121,7 @@
 #'   Statistical Learning*, 2nd ed. Springer, New York, ch. 9.
 #'   \doi{10.1007/978-0-387-84858-7}
 #' @seealso [splfit()] for one smooth, [lgtreg()], [rfor()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = runif(300, 18, 60), prior = runif(300, 0, 10))
 #' y <- rbinom(300, 1, plogis(-1 + sin(x[, 1] / 8) + 0.2 * x[, 2]))

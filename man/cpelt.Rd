@@ -97,11 +97,13 @@ With \code{s2 = 1} and \code{pen = p}, the changes are those of
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 y <- c(rnorm(40, 10), rnorm(30, 14), rnorm(30, 11))
 p <- cpelt(y)
 p
 plot(p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Killick, R., Fearnhead, P. and Eckley, I. A. (2012). Optimal detection

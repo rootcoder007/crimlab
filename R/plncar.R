@@ -102,7 +102,7 @@
 #'   the Royal Statistical Society, Series B*, 64(4), 583-639.
 #'   \doi{10.1111/1467-9868.00353}
 #' @seealso [bym2sc()], [nbreg()], [spwt()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- expand.grid(r = 1:6, c = 1:6)
 #' w <- as.matrix(dist(g)) == 1
 #' set.seed(1)

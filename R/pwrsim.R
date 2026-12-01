@@ -107,7 +107,7 @@
 #'   Wilson, E. B. (1927). Probable inference, the law of succession, and
 #'   statistical inference. *Journal of the American Statistical
 #'   Association*, 22(158), 209-212. \doi{10.1080/01621459.1927.10502953}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' pwrsim(c(20, 50), eff = c(0, 0.5), nsim = 400, seed = 1)
 #' pwrsim(100, eff = 0.15, fam = "binary", p0 = 0.3, nsim = 400,
 #'        seed = 2)$tab

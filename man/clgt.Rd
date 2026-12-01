@@ -107,6 +107,7 @@ alternative constants.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- expand.grid(alt = 1:6, case = 1:150)
 d$dist <- runif(nrow(d), 0, 5)
@@ -114,6 +115,7 @@ d$targets <- rpois(nrow(d), 20)
 u <- -0.8 * d$dist + 0.05 * d$targets + -log(-log(runif(nrow(d))))
 d$y <- as.numeric(ave(u, d$case, FUN = function(v) v == max(v)))
 clgt(d, "y", c("dist", "targets"), "case")$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

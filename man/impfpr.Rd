@@ -50,8 +50,10 @@ false positive rate from \eqn{\mathrm{ppv} = (1 - \mathrm{fnr})\, p / ((1 -
 fpr (1 - p))}, which solved for \code{fpr} is the identity above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the same ppv and fnr, different base rates: different fpr
 impfpr(p = c(a = 0.3, b = 0.5), ppv = 0.6, fnr = 0.25)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chouldechova, A. (2017). Fair prediction with disparate

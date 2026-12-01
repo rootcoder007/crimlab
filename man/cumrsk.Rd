@@ -108,7 +108,9 @@ Migration is ignored.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bonczar, T. P. (2003). \emph{Prevalence of Imprisonment in the U.S.

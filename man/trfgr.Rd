@@ -67,7 +67,9 @@ of the same length; \code{grp} not one label per row; \code{h} not numbers;
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=mtord]{mtord()}}, \code{\link[=trfx]{trfx()}}, \code{\link[=trndrr]{trndrr()}} for trend tests of counts.

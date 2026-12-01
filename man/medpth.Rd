@@ -238,6 +238,7 @@ reference group's mediator shares, \code{nde0} is direct standardisation
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Berkeley 1973, six largest departments (Barocas et al. 2023, Table 5.1)
 app <- c(825, 520, 325, 417, 191, 373, 108, 25, 593, 375, 393, 341)
 rate <- c(62, 60, 37, 33, 28, 6, 82, 68, 34, 35, 24, 7) / 100
@@ -245,6 +246,7 @@ sex <- rep(c("men", "women"), each = 6)
 dep <- rep(LETTERS[1:6], 2)
 r <- medpth(app * rate, sex, dep, n = app, ref = "men")
 r$eff[1:6, ]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pearl, J. (2001). Direct and indirect effects. \emph{Proceedings

@@ -91,10 +91,12 @@ model of \code{erlq()}. Reproduces Shortle et al. (2018) Example 6.2 (Table 6.2)
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Example 6.2: 10 calls an hour, mean 5.5 min, sd 4 min (one server)
 mgq(lam = 10 / 60, mu = 1 / 5.5, cs2 = (4 / 5.5)^2)
 # three call takers, less variable arrivals
 mgq(lam = 0.5, mu = 0.2, cs2 = 0.6, c = 3, ca2 = 0.8)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

@@ -103,6 +103,7 @@ not high-breakdown).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 200
 df <- data.frame(height = stats::rnorm(n, 170, 10)) # simulated
@@ -133,6 +134,7 @@ dclassical$distance[dclassical$row == 2] <
 dup <- df
 dup$height2 <- dup$height
 try(mahaoutl(dup))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mahalanobis, P. C. (1936). On the generalised distance in

@@ -124,9 +124,11 @@ Those of \code{\link[=qdes]{qdes()}}; only the second moment of the service law 
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 v <- qdesv(lbar = 0.8, ra = 0, mu = 1, s = 1, cyc = 500, nrec = 50,
            plen = 500, nrep = 5, cv2 = c(0, 1, 4))
 v$tab[, c("cv2", "wq", "wqlo", "wqhi", "pk")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

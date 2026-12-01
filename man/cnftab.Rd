@@ -249,6 +249,7 @@ limits equal \code{tnr}/\code{tpr} and \code{npv}/\code{ppv} of \code{\link[=fai
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 y <- rbinom(400, 1, 0.2)
 p <- as.integer(plogis(rnorm(400, 2 * y - 1.5)) > 0.4)
@@ -257,6 +258,7 @@ r
 r$pair
 g <- rep(c("a", "b"), 200)
 cnftab(y, p, g)$dif
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in

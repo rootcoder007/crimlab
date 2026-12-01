@@ -143,11 +143,13 @@ both chosen models.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(1, 1, 0, 0, 1, 0, 1, 0)
 g <- rep(c("a", "b"), each = 4)
 p <- cbind(m1 = c(1, 1, 1, 0, 1, 1, 1, 0), m2 = c(1, 1, 0, 0, 1, 1, 0, 0),
            m3 = c(1, 0, 0, 0, 1, 1, 1, 1))
 ldasrc(p, y, g, eps = 0, loss = "err")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Black, E., Raghavan, M. and Barocas, S. (2022). Model

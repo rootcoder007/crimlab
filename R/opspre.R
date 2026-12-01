@@ -78,7 +78,7 @@
 #'   National Emergency Number Association (2026). *NENA Standard for 9-1-1
 #'   Call Processing*, NENA-STA-020.2-2026.
 #' @seealso [srfac()], [ptstaf()], [erlstf()], [rotcov()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' opspre("srfac")
 #' # a user's own rotation and relief settings
 #' f <- tempfile(fileext = ".tsv")
@@ -143,7 +143,7 @@ opspre <- function(generic = NULL, pfile = NULL) {
 #' @return `opsreg()` and `opsdel()`: the session's presets as
 #'   [opspre()] lists them, invisibly; `opswr()`: the file, invisibly.
 #' @seealso [opspre()] to list every preset with its values and sources.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' opsreg("our223", "rotcov", runs = c(2, 2, 3, 2, 2, 3), len = 12,
 #'        start = 7, note = "the 14-day rotation", source = "our roster")
 #' rotcov(pre = "our223")$wkh

@@ -89,11 +89,13 @@ or with a total of 0; \code{breaks} not increasing; \code{thr} below 0; \code{fl
 not one logical per stay; \code{level} outside 0 to 1.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 s <- round(rlnorm(400, 2.3, 1.1)) + 1
 r <- lostay(s, breaks = c(0, 5, 15, 31, 61, Inf), thr = 15)
 r$bands
 r$fit
+\dontshow{\}) # examplesIf}
 }
 \references{
 Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009).

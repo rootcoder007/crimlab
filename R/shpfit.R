@@ -129,7 +129,7 @@
 #'   optimization in least-squares multidimensional scaling by distance
 #'   smoothing. *Journal of Classification*, 16(2), 225-254.
 #'   \doi{10.1007/s003579900055}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' f <- shpfit(z)

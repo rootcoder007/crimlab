@@ -58,6 +58,7 @@ with a warning.
 Errors: an input that is not one string or \code{NULL}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dtctloc()
 dtctloc(envloc = "", codloc = "", tz = "Europe/Paris")
 dtctloc(envloc = "", codloc = "", tz = "", locale = "en_IN.UTF-8")
@@ -65,6 +66,7 @@ dtctloc(envloc = "", codloc = "", tz = "", locale = "en_IN.UTF-8")
 dtctloc(envloc = "CA-QC", tz = "Europe/Paris")
 # nothing usable: the world average, and the method says so
 dtctloc(envloc = "", codloc = "", tz = "UTC", locale = "C")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{co2int}}, \code{\link{co2fp}}.

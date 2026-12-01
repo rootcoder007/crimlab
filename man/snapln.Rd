@@ -101,6 +101,7 @@ with fewer than two vertices; a coordinate of \code{seg} missing or not
 finite; \code{maxd} not a number from 0; \code{lonlat} not \code{TRUE} or \code{FALSE}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 seg <- data.frame(id = c("s1", "s1", "s2", "s2"), x = c(0, 10, 10, 10),
                   y = c(0, 0, 0, 8))
 r <- snapln(c(3, 9, 12, 5), c(2, 1, 4, -1), seg = seg)
@@ -109,6 +110,7 @@ r$cnt
 # the same lines as a list of matrices, and a cut-off
 ln <- list(s1 = cbind(c(0, 10), c(0, 0)), s2 = cbind(c(10, 10), c(0, 8)))
 snapln(cbind(c(3, 30), c(2, 2)), seg = ln, maxd = 5)$pts
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weisburd, D. (2015). The law of crime concentration and the

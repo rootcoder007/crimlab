@@ -120,6 +120,7 @@ recipe; a label that a mapping does not cover and no \code{*} row.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 head(clprep())
 # a table laid out as the published OTIS c01 table (numbers made up)
 d <- data.frame(EndFiscalYear = rep(2020:2022, each = 2),
@@ -139,6 +140,7 @@ mine <- data.frame(preset = "my-cnt", generic = "cntreg",
 e <- data.frame(count = c(4, 30, 6, 41), sex = c("f", "m", "f", "m"),
                 year = c(1, 1, 2, 2))
 cntreg(clprep(e, mine))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=prechk]{prechk()}} to check a table against a preset's layout, and

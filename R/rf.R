@@ -219,7 +219,7 @@
 #'   Berk, R. A. and Hyatt, J. M. (2015). Machine learning forecasts of risk to
 #'   inform sentencing decisions. *Federal Sentencing Reporter*, 27(4), 222-228.
 #'   \doi{10.1525/fsr.2015.27.4.222}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(rnorm(400 * 4), 400)
 #' y <- sin(2 * x[, 1]) + x[, 2] + rnorm(400, sd = 0.3)

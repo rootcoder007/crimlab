@@ -85,7 +85,7 @@
 #' ISBN 9781118943526. Sections 3.5 (M/M/c/K, Example 3.6), 3.7 (finite
 #' source, Example 3.9) and 3.8 (state-dependent service, Example 3.10).
 #' @seealso [erlq()], [mgq()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Example 3.6: three stalls, room for seven cars, one car a minute,
 #' # six-minute inspections
 #' bdq(lam = 1, mu = 1 / 6, c = 3, k = 7)

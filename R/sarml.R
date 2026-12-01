@@ -69,7 +69,7 @@
 #'   autoregressive model with autoregressive disturbances. *Journal of
 #'   Real Estate Finance and Economics*, 17(1), 99-121.
 #'   \doi{10.1023/A:1007707430416}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(80), y = runif(80))
 #' w <- spwt(p, k = 5)
@@ -149,7 +149,7 @@ print.sarml <- function(x, ...) {
 #' @references LeSage, J. and Pace, R. K. (2009). *Introduction to Spatial
 #'   Econometrics*. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9781420064254}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' p <- cbind(x = runif(40), y = runif(40))
 #' w <- spwt(p, k = 4)
@@ -242,7 +242,7 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 #'   54(5), 898-930. \doi{10.1177/1078087416689728} (Moran's I and robust
 #'   Lagrange multiplier tests on the residuals of a least-squares fit of
 #'   stops by census tract, which lead to spatial Durbin models).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(50), y = runif(50))
 #' w <- spwt(p, k = 4)
@@ -286,7 +286,7 @@ gmoran <- function(x, w, nsim = 0, seed = NULL) {
 #' @references Wartenberg, D. (1985). Multivariate spatial correlation: a
 #'   method for exploratory geographical analysis. *Geographical Analysis*,
 #'   17(4), 263-283. \doi{10.1111/j.1538-4632.1985.tb00849.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(60), y = runif(60))
 #' a <- p[, 1] + rnorm(60, sd = 0.3)

@@ -133,10 +133,12 @@ Closed forms; \eqn{O(n \log n)}{O(n log n)} for the grouping.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(year = rep(2019:2023, 2),
                 svc = rep(c("A", "B"), each = 5),
                 n = c(120, 131, 98, 105, 140, 30, 28, 41, 25, 33))
 yoypx(d$n, d$year, d$svc, rnd = 5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or

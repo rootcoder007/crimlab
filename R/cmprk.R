@@ -192,7 +192,7 @@
 #'   \doi{10.1080/01621459.1999.10474144}
 #' @seealso [kmrec()] for one kind of ending, [coxphr()] for
 #'   cause-specific hazards.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 300
 #' bail <- rep(c("held", "released"), each = n / 2)

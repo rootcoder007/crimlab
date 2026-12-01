@@ -199,12 +199,14 @@ the same objective, gradient and minimiser. The default starts differ
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = rnorm(200), b = rnorm(200))
 y <- rbinom(200, 1, plogis(x[, 1] - x[, 2]^2))
 f <- mlpfit(x, y, size = 3, fam = "binomial", decay = 0.01)
 f
 predict(f, cbind(a = c(-1, 1), b = c(0, 0)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ripley, B. D. (1996). \emph{Pattern Recognition and Neural Networks}.

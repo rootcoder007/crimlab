@@ -66,7 +66,7 @@
 #'   Statistics*, 391-410. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9780367527709-17}
 #' @seealso [shprep()], [scrlr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' a <- outer(1:32, 1:64, function(i, j) sin(i / 3) * cos(j / 5) + (i > 20))
 #' b <- a[c(5:32, 1:4), c(9:64, 1:8)]  # a shifted by -(4, 8)
 #' p <- phcorr(a, b)

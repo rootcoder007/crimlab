@@ -57,7 +57,7 @@
 #'   single linkage cluster analysis. *Journal of the Royal Statistical
 #'   Society, Series C*, 18(1), 54-64. \doi{10.2307/2346439}
 #' @seealso [cclab()], [shacc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' b <- matrix(FALSE, 30, 40)
 #' for (i in seq(3, 11, 4)) for (j in seq(3, 11, 4)) b[i, j] <- TRUE
 #' b[20:26, 25:35] <- TRUE

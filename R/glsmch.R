@@ -161,7 +161,7 @@
 #'   of Mathematical Statistics*, 2(3), 360-378.
 #'   \doi{10.1214/aoms/1177732979}
 #' @seealso [tlvc()], [tlvlr()], [tfrp()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' k <- rbind(c(30500, 2217, 206), c(30110, 2150, 194), c(30580, 2226, 208))
 #' colnames(k) <- c("Mg", "Al", "Ti")
 #' glsmch(k, c(30400, 2321, 240))

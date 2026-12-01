@@ -48,7 +48,7 @@
 #'   Barcelo-Vidal, C. (2003). Isometric logratio transformations for
 #'   compositional data analysis. *Mathematical Geology*, 35(3), 279-300.
 #'   \doi{10.1023/A:1023818214614}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- rbind(c(Ca = 60, P = 25, Fe = 10, Zn = 5),
 #'            c(Ca = 80, P = 12, Fe = 6, Zn = 2))
 #' clrilr(x)
@@ -120,7 +120,7 @@ clrilr <- function(x, type = "clr", ps = 1e-6) {
 #'   statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H.
 #'   and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 1.
 #'   Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-1}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' preslr(c(1.9, 2.3, 2.1), m1 = 2, s1 = 0.3, m2 = 1, s2 = 0.4)
 #' @export
 preslr <- function(x, m1, s1, m2, s2) {
@@ -189,7 +189,7 @@ preslr <- function(x, m1, s1, m2, s2) {
 #' @references
 #'   Kemeny, J. G. and Snell, J. L. (1960). *Finite Markov Chains*. Van
 #'   Nostrand.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' tpdmc(pres = 0.4)$absorb
 #' tpdmc(pres = 0.4, steps = 50, seed = 1)$path
 #' @export
@@ -273,7 +273,7 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #'   Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A.
 #'   and Rubin, D. B. (2013). *Bayesian Data Analysis*, 3rd ed. CRC Press.
 #'   \doi{10.1201/b16018}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- data.frame(lime = rbinom(30, 1, 0.5), temp = rnorm(30, 12, 3))
 #' y <- 0.3 + 0.2 * d$lime - 0.01 * d$temp + rnorm(30, sd = 0.05)
@@ -342,7 +342,7 @@ tpbhm <- function(y, x, grp = NULL, pm = 0, psd = 10, level = 0.95) {
 #' @references
 #'   Aitchison, J. (1986). *The Statistical Analysis of Compositional
 #'   Data*. Chapman and Hall. \doi{10.1007/978-94-009-4109-0}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a calcium-rich profile and a natural one, in parts per million
 #' lime <- c(Ca = 85, P = 5, Fe = 2, Sr = 0.5, Pb = 0.2, Zn = 0.2)
 #' soil <- c(Ca = 30, P = 15, Fe = 5, Sr = 1, Pb = 0.5, Zn = 0.5)

@@ -63,7 +63,7 @@
 #'   Ruhela, V. S. (2026). Alert complexity and placement volatility in
 #'   Ontario restrictive confinement data. Major research paper, Centre
 #'   for Criminology and Sociolegal Studies, University of Toronto.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ra <- c("East", "East", "West", "North", "North")
 #' rb <- c("East", "West", "West", "North", "East")
 #' plcvol(ra, rb, id = c(1, 1, 1, 2, 2))
@@ -179,7 +179,7 @@ print.plcvol <- function(x, ...) {
 #'   configurations among those counted), `cx` (1 when `ac >= 2`), and
 #'   `anyal` (1 when any record carries an alert).
 #' @inherit plcvol references
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' f <- data.frame(mh = c("Yes", "No", "No", "Yes"),
 #'                 sr = c("No", "No", "Yes", "Yes"),
 #'                 sw = c("No", "No", "No", "Yes"))

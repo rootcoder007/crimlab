@@ -181,7 +181,7 @@
 #'   \doi{10.1002/jps.2600710516}
 #' @seealso [psydose()] for the doses of the studies; [ebac()] for blood
 #'   alcohol.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 100 micrograms of LSD by mouth: micrograms per litre (ng/mL)
 #' p <- pkconc(0:12, 100, sub = "lsd", thr = 0.5)
 #' p$cmax
@@ -335,7 +335,7 @@ pkconc <- function(
 #'   Ethnopharmacology*, 5(3), 287-291.
 #'   \doi{10.1016/0378-8741(82)90014-9}
 #' @seealso [pkconc()] for the concentration over time.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' psydose()$tab
 #' psydose(weight = 85)$tab[1:7, ]
 #' psydose(weight = 60, dose = 25)$conv

@@ -135,7 +135,7 @@
 #'   Sprott, J. B. and Doob, A. N. (2021). *Solitary Confinement, Torture,
 #'   and Canada's Structured Intervention Units*. University of Toronto,
 #'   Centre for Criminology and Sociolegal Studies, 23 February 2021.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' d <- data.frame(id = sample(1:80, 150, TRUE), yr = sample(2021:2022, 150,
 #'                 TRUE), days = rgeom(150, 0.08) + 1)

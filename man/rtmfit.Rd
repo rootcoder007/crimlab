@@ -84,6 +84,7 @@ not people; a high score is a reason to look at a place, and the counts
 are of recorded crime, which follows where police look.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 rtmfit(c(1, 2, 4, 8, 3, 5), list(bars = c(0, 1, 0, 1, 0, 1),
                                  stops = c(0, 0, 1, 1, 1, 0)))
 # layers from feature locations
@@ -91,6 +92,7 @@ cell <- as.matrix(expand.grid(x = 1:4, y = 1:4))
 bars <- rbind(c(1, 1), c(3, 4))
 y <- c(3, 1, 0, 0, 2, 1, 0, 1, 0, 0, 1, 2, 0, 1, 2, 3)
 rtmfit(y, list(bars = bars), cell = cell, rad = 1.5, kind = "dens")$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Caplan, J. M., Kennedy, L. W. and Miller, J. (2011). Risk terrain

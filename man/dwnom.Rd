@@ -44,9 +44,11 @@ its estimator: no dynamics over Congresses, no estimated
 and reflection.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 v <- matrix(rbinom(600, 1, 0.5), 20, 30)
 dwnom(v, maxit = 20)$gmp
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. and Rosenthal, H. (1997). \emph{Congress: A

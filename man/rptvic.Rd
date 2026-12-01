@@ -90,12 +90,14 @@ targets; a high count for one target is a reason for prevention there,
 not a judgement of the people at it.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 hh <- sample(1:400, 300, TRUE, prob = rgamma(400, 0.5))
 day <- sort(sample(1:365, 300, TRUE))
 rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
 # one row per victim with its number of incidents
 rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
+\dontshow{\}) # examplesIf}
 }
 \references{
 Trickett, A., Osborn, D. R., Seymour, J. and Pease, K. (1992). What is

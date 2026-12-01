@@ -124,6 +124,7 @@ posteriors agree up to Monte Carlo error.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- expand.grid(r = 1:6, c = 1:6)
 w <- as.matrix(dist(g)) == 1
 set.seed(1)
@@ -131,6 +132,7 @@ x1 <- rnorm(36)
 y <- rpois(36, 20 * exp(0.4 * x1 + 0.1 * g$r - 0.35))
 f <- plncar(y, cbind(x1 = x1), w, nsamp = 500, burn = 500)
 f$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

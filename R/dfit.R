@@ -134,7 +134,7 @@
 #'   \emph{IEEE Transactions on Automatic Control}, 19(6), 716-723.
 #'   \doi{10.1109/TAC.1974.1100705}
 #' @seealso \code{\link{profcols}} for the column's summaries.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- stats::rgamma(300, shape = 2, rate = 0.5) # simulated
 #' f <- dstfit(x, nboot = 20)

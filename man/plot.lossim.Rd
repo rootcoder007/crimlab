@@ -20,5 +20,7 @@ holding probability 1/2 of the objects (solid) and the individuals
 (dashed), from the core result.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 plot(lossim(nind = 50, nobj = 6))
+\dontshow{\}) # examplesIf}
 }

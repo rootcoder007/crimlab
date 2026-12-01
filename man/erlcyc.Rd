@@ -284,6 +284,7 @@ to the simulation error, which the tests check.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the paper's example: 4-minute calls, 256 an hour on average
 e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2,
             rules = c("savg", "smax"))
@@ -292,6 +293,7 @@ op <- par(no.readonly = TRUE)
 plot(e, type = "rate")
 plot(e, rule = "savg")
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP

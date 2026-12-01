@@ -173,6 +173,7 @@ learners consistent for \eqn{m} and \eqn{e}; no standard error of
 \eqn{\hat\tau}{tau} or of \code{ate} is given.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 n <- 400
 x <- matrix(rnorm(n * 2), n)
@@ -181,6 +182,7 @@ y <- x[, 2] + d * (1 + x[, 1]) + rnorm(n)
 fold <- sample(rep(1:4, length.out = n))
 r <- ulcate(y, d, x, fold, lrn = "glm", lrnd = "glm")
 r
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kunzel, S. R., Sekhon, J. S., Bickel, P. J. and Yu, B. (2019).

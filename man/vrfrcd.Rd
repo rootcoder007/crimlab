@@ -33,10 +33,12 @@ that differ; missing values in different rows; an original label sent
 to two new ones; an original label sent elsewhere than \code{decl} says.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 o <- c("M", "F", "F", NA)
 m <- c(M = "Male", F = "Female")
 vrfrcd(o, grdrcd(o, m), m)
 try(vrfrcd(o, c("Female", "Male", "Male", NA), m))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=grdrcd]{grdrcd()}}, \code{\link[=vrfmrg]{vrfmrg()}}.

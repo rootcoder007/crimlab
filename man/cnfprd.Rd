@@ -183,6 +183,7 @@ those of \code{conformalInference::conformal.pred.split()}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(runif(600 * 2), 600)
 y <- 10 * x[, 1] + rexp(600) * (1 + 3 * x[, 2])
@@ -197,6 +198,7 @@ r
 g <- ifelse(x[, 2] > 0.5, "high", "low")
 cnfprd(predict(f, x[ca, ]), y[ca], predict(f, x[te, ]), grp = g[ca],
        newgrp = g[te], ynew = y[te])$cover
+\dontshow{\}) # examplesIf}
 }
 \references{
 Vovk, V., Gammerman, A. and Shafer, G. (2005). \emph{Algorithmic Learning

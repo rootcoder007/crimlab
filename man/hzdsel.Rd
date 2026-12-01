@@ -62,7 +62,9 @@ result illustrates the selection; it is not an estimator.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 hzdsel(s = 0.5, h = 0.5, l = 0.1, surh = c(0.5, 0.8), surl = c(0.9, 0.9))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hernan, M. A. (2010). The hazards of hazard ratios.

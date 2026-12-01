@@ -79,9 +79,11 @@ quadratic-normal utilities; the space is identified only up to
 rotation, reflection and scale, which the priors fix only loosely.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 votes <- rbind(c(1, 1, 0, 0), c(1, 1, 1, 0), c(0, 1, 1, 1),
                c(0, 0, 1, 1), c(1, 0, 0, 0))
 round(cjrirt(votes, nsamp = 50, burn = 10)$ideal, 3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Clinton, J., Jackman, S. and Rivers, D. (2004). The

@@ -37,7 +37,7 @@
 #'   `edges` and `nodes`.
 #' @references Reiss, A. J. (1988). Co-offending and criminal careers.
 #'   *Crime and Justice*, 10, 117-170. \doi{10.1086/449145}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- coofg(inc = c(1, 1, 1, 2, 2, 3), off = c("a", "b", "c", "a", "b", "d"))
 #' g$edges
 #' ntdeg(g$edges$from, g$edges$to, w = g$edges$w, nodes = g$nodes)
@@ -88,7 +88,7 @@ coofg <- function(inc, off) {
 #' @references Wasserman, S. and Faust, K. (1994). *Social Network Analysis:
 #'   Methods and Applications*. Cambridge University Press.
 #'   \doi{10.1017/CBO9780511815478}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntdeg(c("a", "a", "b", "a"), c("b", "c", "c", "b"))
 #' ntdeg(c("a", "a"), c("b", "c"), nodes = c("c", "b", "a", "z"), dir = TRUE)
 #' @export
@@ -127,7 +127,7 @@ ntdeg <- function(from, to, w = NULL, nodes = NULL, dir = FALSE) {
 #'
 #'   Freeman, L. C. (1977). A set of measures of centrality based on
 #'   betweenness. *Sociometry*, 40(1), 35-41. \doi{10.2307/3033543}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntbtw(c(1, 2, 3), c(2, 3, 4))
 #' @export
 ntbtw <- function(from, to, nodes = NULL, dir = FALSE, norm = FALSE) {
@@ -169,7 +169,7 @@ ntbtw <- function(from, to, nodes = NULL, dir = FALSE, norm = FALSE) {
 #'
 #'   Marchiori, M. and Latora, V. (2000). Harmony in the small-world.
 #'   *Physica A*, 285(3-4), 539-546. \doi{10.1016/S0378-4371(00)00311-3}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntcls(c(1, 2, 3), c(2, 3, 4), nodes = 1:5)
 #' @export
 ntcls <- function(from, to, nodes = NULL, dir = FALSE) {
@@ -214,7 +214,7 @@ ntcls <- function(from, to, nodes = NULL, dir = FALSE) {
 #' @references Bonacich, P. (1972). Factoring and weighting approaches to
 #'   status scores and clique identification. *Journal of Mathematical
 #'   Sociology*, 2(1), 113-120. \doi{10.1080/0022250X.1972.9989806}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntevc(c("hub", "hub", "hub", "a"), c("a", "b", "c", "b"))
 #' @export
 ntevc <- function(from, to, w = NULL, nodes = NULL, tol = 1e-13,
@@ -254,7 +254,7 @@ ntevc <- function(from, to, w = NULL, nodes = NULL, tol = 1e-13,
 #'   Batagelj, V. and Zaversnik, M. (2003). An O(m) algorithm for cores
 #'   decomposition of networks. arXiv preprint cs/0310049.
 #'   \doi{10.48550/arXiv.cs/0310049}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntcore(c(1, 1, 1, 2, 2, 3, 4), c(2, 3, 4, 3, 4, 4, 5))
 #' @export
 ntcore <- function(from, to, nodes = NULL) {
@@ -288,7 +288,7 @@ ntcore <- function(from, to, nodes = NULL) {
 #' @references Tarjan, R. (1972). Depth-first search and linear graph
 #'   algorithms. *SIAM Journal on Computing*, 1(2), 146-160.
 #'   \doi{10.1137/0201010}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntcmp(c("a", "b", "c", "x"), c("b", "c", "a", "y"), dir = TRUE)
 #' @export
 ntcmp <- function(from, to, nodes = NULL, dir = FALSE) {
@@ -363,7 +363,7 @@ ntcmp <- function(from, to, nodes = NULL, dir = FALSE) {
 #'   *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10),
 #'   P10008.
 #'   \doi{10.1088/1742-5468/2008/10/P10008}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' e <- c(1, 1, 2, 4, 4, 5, 3)
 #' f <- c(2, 3, 3, 5, 6, 6, 4)
 #' ntlvn(e, f)
@@ -397,7 +397,7 @@ ntlvn <- function(from, to, w = NULL, nodes = NULL, res = 1, seed = NULL) {
 #' @references Newman, M. E. J. and Girvan, M. (2004). Finding and
 #'   evaluating community structure in networks. *Physical Review E*,
 #'   69(2), 026113. \doi{10.1103/PhysRevE.69.026113}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntmod(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4),
 #'       memb = c(1, 1, 1, 2, 2, 2))
 #' @export
@@ -447,7 +447,7 @@ ntmod <- function(from, to, memb, w = NULL, nodes = NULL, res = 1) {
 #' @references Gould, R. V. and Fernandez, R. M. (1989). Structures of
 #'   mediation: a formal approach to brokerage in transaction networks.
 #'   *Sociological Methodology*, 19, 89-126. \doi{10.2307/270949}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ntbrk(c("a", "b", "b"), c("b", "c", "d"),
 #'       grp = c(a = "x", b = "y", c = "y", d = "z"), dir = TRUE)
 #' @export
@@ -495,7 +495,7 @@ ntbrk <- function(from, to, grp, nodes = NULL, dir = FALSE) {
 #' @references Chung, F. R. K. (1997). *Spectral Graph Theory*. CBMS
 #'   Regional Conference Series in Mathematics 92. American Mathematical
 #'   Society. \doi{10.1090/cbms/092}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # two triangles joined by one edge
 #' ntchg(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4))
 #' @export

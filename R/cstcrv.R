@@ -121,7 +121,7 @@
 #'   Causal Inference Tutorial* (version of 11 May 2023).
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [ratetc()], [polval()], [poltr()], [cfrst()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' n <- 500
 #' x <- runif(n)

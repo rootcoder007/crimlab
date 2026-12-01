@@ -99,7 +99,7 @@
 #'   of Business and Economic Statistics*, 13(1), 85-94.
 #'   \doi{10.1080/07350015.1995.10524581}
 #' @seealso [blkprm()] for a randomisation test of the main effect.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' n <- 300
 #' d <- data.frame(age = runif(n, 18, 60), u = rnorm(n))

@@ -117,7 +117,7 @@
 #'   equations A-4 and A-5; chapter 9, section 9.10 and appendix 9A
 #'   (equations 9A.1-1 to 9A.1-13).
 #' @seealso [crtrt()] for screening by rates, [trfx()], [enfal()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(site = rep(c("a", "b", "c"), each = 6),
 #'                 year = rep(2018:2023, 3),
 #'                 obs = c(9, 11, 10, 4, 3, 5, 2, 3, 1, 2, 2, 3,

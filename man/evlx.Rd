@@ -95,11 +95,13 @@ not covered.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 evlx(3.9, 1.8, 8.7)
 evlx(0.8, 0.71, 0.91, type = "hr")
 evlx(0.5, type = "smd", sd = 0.1)
 # how strong a confounder must be to move a ratio of 3.9 down to 2
 evlx(3.9, 1.8, 8.7, true = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 VanderWeele, T. J. and Ding, P. (2017). Sensitivity analysis in

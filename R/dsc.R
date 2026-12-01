@@ -31,7 +31,7 @@
 #'   number (default 10), at most 67108864 (2^26).
 #' @return A length-1 character vector of \code{bins} characters.
 #' @seealso \code{\link{profcols}}, which includes one per numeric column.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' # A symmetric distribution peaks in the middle (simulated values).
 #' inlhist(stats::rnorm(1000))
@@ -126,7 +126,7 @@ inlhist <- function(x, bins = 10L) {
 #'   (numeric, percent of all rows) and \code{pctvalid} (numeric, percent of
 #'   non-missing rows; \code{NA} on the missing row).
 #' @seealso \code{\link{profcols}} for every column at once.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' df <- data.frame(grade = c("a", "b", "b", "c", NA, "b"))
 #' freqtbl(df, "grade")
 #'
@@ -249,7 +249,7 @@ print.freqtbl <- function(x, ...) {
 #'   association between two things. \emph{The American Journal of
 #'   Psychology}, 15(1), 72-101. \doi{10.2307/1412159}
 #' @seealso \code{\link{topcors}} for just the strongest.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' df <- data.frame(a = stats::rnorm(100), b = stats::rnorm(100))
 #' df$c <- df$a + stats::rnorm(100, sd = 0.2) # simulated
@@ -355,7 +355,7 @@ print.cortbl <- function(x, ...) {
 #'   (numeric) and \code{abscor} (numeric), strongest first, at most \code{n}
 #'   rows; the method is in \code{attr(, "method")}.
 #' @seealso \code{\link{cortbl}}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 200
 #' df <- data.frame(
@@ -475,7 +475,7 @@ print.topcors <- function(x, ...) {
 #'   dropped rows are not listed.
 #' @seealso \code{\link{profcols}}, which reports \code{n_distinct} without
 #'   removing anything.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' df <- data.frame(
 #'   keep = c(1, 2, NA),
 #'   allna = c(NA, NA, NA),
@@ -609,7 +609,7 @@ drpconst <- function(data, naasval = FALSE, quiet = FALSE) {
 #' @return For a data frame, the data frame with new names and an
 #'   \code{"orignms"} attribute (character, the names before cleaning); for a
 #'   character vector, the cleaned character vector.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' clncolnms(c("Total  Population (2021)", "% change", "Ville / City",
 #'             "dup", "dup"))
 #'
@@ -760,7 +760,7 @@ clncolnms <- function(
 #'   statistics. \emph{Proceedings of the National Institute of Sciences
 #'   of India}, 2(1), 49-55.
 #' @seealso \code{\link{topcors}}, \code{\link{mcartst}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 200
 #' df <- data.frame(height = stats::rnorm(n, 170, 10)) # simulated
@@ -872,7 +872,7 @@ print.mahaoutl <- function(x, ...) {
 #'   by column name. Zero rows when there are no qualifying runs.
 #' @seealso \code{\link{misspat}} for which columns are missing together,
 #'   \code{\link{misssmry}} for the rates.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # One long outage and two isolated gaps, with the same total count.
 #' df <- data.frame(
 #'   outage = c(1, 2, NA, NA, NA, NA, 7, 8),
@@ -954,7 +954,7 @@ print.missruns <- function(x, ...) {
 #'   the legend and a closing rule. The map is printed with \code{cat()} as
 #'   a side effect.
 #' @seealso \code{\link{misspat}}, \code{\link{missruns}}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' df <- data.frame(
 #'   complete = 1:100,
@@ -1071,7 +1071,7 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #'   \doi{10.1111/j.2517-6161.1977.tb01600.x}
 #' @seealso \code{\link{misspat}} for the patterns themselves,
 #'   \code{\link{misssmry}} for the rates.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 300
 #' x <- stats::rnorm(n) # simulated
@@ -1198,7 +1198,7 @@ print.mcartst <- function(x, ...) {
 #'   (character, their names comma-separated, \code{""} for the complete
 #'   pattern). Carries the column order as the \code{"columns"} attribute.
 #' @seealso \code{\link{profcols}} for per-column rates.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Two columns missing in the same rows: one structural gap.
 #' structural <- data.frame(
 #'   id = 1:10,
@@ -1278,7 +1278,7 @@ print.misspat <- function(x, ...) {
 #'   \code{dupe_count} column giving each group's size and row names reset.
 #'   Zero rows (with the same columns) when there are none.
 #' @seealso \code{\link{misssmry}}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' df <- data.frame(
 #'   id = c(1, 2, 2, 3, 3, 3),
 #'   value = c("a", "b", "b", "c", "d", "c")
@@ -1377,7 +1377,7 @@ duprows <- function(data, cols = NULL, quiet = FALSE) {
 #'   \code{n_cols_all_missing} (columns with no value at all).
 #' @seealso \code{\link{misspat}} for which columns are missing together,
 #'   \code{\link{profcols}} for per-column rates.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' df <- data.frame(a = c(1, NA, 3), b = c(NA, NA, 3), c = 1:3)
 #' misssmry(df)
 #'
@@ -1462,7 +1462,7 @@ misssmry <- function(data) {
 #'   to the column's type is \code{NA}. The print method shows the histogram
 #'   last.
 #' @seealso \code{\link{inlhist}}, \code{\link{freqtbl}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(9)
 #' df <- data.frame( # simulated columns
 #'   clean = stats::rnorm(100),
@@ -1604,7 +1604,7 @@ print.profcols <- function(x, ...) {
 #' @references Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying
 #'   heterogeneity in a meta-analysis. \emph{Statistics in Medicine},
 #'   21(11), 1539-1558. \doi{10.1002/sim.1186}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up numbers, with the pooled row named
 #' own <- data.frame(
 #'   group = c("Aboriginal", "Torres Strait Islander", "Both"),

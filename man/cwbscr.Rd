@@ -84,11 +84,13 @@ weights of the four components are the index's definition, not an estimate.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up profile figures for two communities, to show the computation
 cwbscr(incpercap = c(18000, 31000), highsch20p = c(58, 81),
           uni25p = c(6, 19), notcro = c(71, 95),
           nomajrep = c(62, 90),
           partic = c(55, 68), empl = c(78, 92))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Penney C, O'Sullivan E, Senecal S (2012). The Community

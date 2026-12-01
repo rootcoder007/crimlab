@@ -108,12 +108,14 @@ heterogeneity); the covariance allows for correlation within studies.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 tp <- c(46, 23, 73, 59, 67, 29, 30, 58)
 fn <- c(16, 9, 13, 12, 9, 16, 20, 14)
 tn <- c(79, 66, 82, 85, 79, 49, 48, 31)
 fp <- c(32, 11, 19, 20, 27, 19, 5, 18)
 dtamet(tp, fn, tn, fp, nq = 5)$se
 dtamet(tp, fn, tn, fp, method = "np")$sp
+\dontshow{\}) # examplesIf}
 }
 \references{
 Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing

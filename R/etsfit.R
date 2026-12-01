@@ -123,7 +123,7 @@
 #' smoothing methods. *International Journal of Forecasting* 18(3),
 #' 439-454. \doi{10.1016/S0169-2070(01)00110-8}
 #' @seealso [hwfc()], [fcacc()], [fcroll()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' y <- 50 + 0.4 * (1:72) + 8 * sin(2 * pi * (1:72) / 12) + rnorm(72, 0, 2)
 #' e <- etsfit(y, per = 12, h = 12, nsim = 200, seed = 1)

@@ -69,11 +69,13 @@ and Woolf intervals are large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up counts by 0, 1 and 2 generations of attendance, to show the
 # computation
 et <- exptrnd(cases = c(60, 95, 70), n = c(500, 520, 300))
 et
 attr(et, "trend")
+\dontshow{\}) # examplesIf}
 }
 \references{
 McQuaid RJ, et al. (2017), see \code{\link{genexpo}}.

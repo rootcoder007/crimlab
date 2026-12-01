@@ -78,9 +78,11 @@ Errors: non-finite \code{x}, \code{s2} not positive, \code{alpha} outside (0, 1)
 \code{nsim} below 1.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- c(rnorm(5, 1.5180, 4e-5), rnorm(5, 1.5195, 4e-5))
 skp(x, s2 = 4e-5^2, nsim = 199, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Scott, A. J. and Knott, M. (1974). A cluster analysis method

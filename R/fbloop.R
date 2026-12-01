@@ -86,7 +86,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [fairsim()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' a <- fbloop(c(north = 0.1, south = 0.1), days = 200, nrep = 50, seed = 1)
 #' b <- fbloop(c(north = 0.1, south = 0.1), days = 200, nrep = 50, seed = 1,
 #'             fix = TRUE)

@@ -63,7 +63,9 @@ Errors: a count or proxy not above 0, \code{gamma} below 1, a \code{ref} that
 names no group, inputs that do not match.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 expbnd(y = c(white = 100, black = 300), m = c(1000, 1000), gamma = 1.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Knox, D., Lowe, W. and Mummolo, J. (2020). Administrative

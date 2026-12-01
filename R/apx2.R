@@ -153,7 +153,7 @@
 #'   California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
 #'   \doi{10.22004/ag.econ.404441}
 #' @seealso [ppmlcf()], [exprun()], [dwnexp()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated plumes and PM2.5 in two places over 120 days
 #' set.seed(6)
 #' d <- data.frame(place = rep(c("a", "b"), each = 120),
@@ -275,7 +275,7 @@ smkiv <- function(
 #'   crime. *Environmental and Resource Economics*, 89, 5.
 #'   \doi{10.1007/s10640-025-01053-2}
 #' @seealso [smkiv()], [ppmlfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(area = 1, day = 1:8, smoke = c(0, 1, 1, 1, 1, 0, 1, 0))
 #' cbind(d, exprun(d, "smoke", "area", "day"))
 #' # simulated: crime up on the first two smoke days
@@ -417,7 +417,7 @@ print.runfx <- function(x, ...) {
 #'   *Journal of the Association of Environmental and Resource Economists*,
 #'   7(3), 555-585. \doi{10.1086/707127}
 #' @seealso [typefx()], [ppmlfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated: pollution matters in poor areas only
 #' set.seed(8)
 #' d <- expand.grid(day = 1:60, area = 1:20)
@@ -643,7 +643,7 @@ print.hetfx <- function(x, ...) {
 #'   California: a statewide case-crossover study. *Science of the Total
 #'   Environment*, 874, 162462. \doi{10.1016/j.scitotenv.2023.162462}
 #' @seealso [ppmlfe()], [ppmlcf()], [jntx()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(9)
 #' d <- expand.grid(day = as.Date("2023-01-01") + 0:364, area = 1:4)
 #' d$pm <- rnorm(nrow(d), 15, 4)
@@ -811,7 +811,7 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #'   Harrell, F. E. (2015). *Regression Modeling Strategies*, 2nd ed.
 #'   Springer. \doi{10.1007/978-3-319-19425-7}
 #' @seealso [ccross()], [dosebin()], [ppmlfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(10)
 #' d <- expand.grid(day = 1:150, city = 1:10)
 #' d$temp <- rnorm(nrow(d), 25, 4)
@@ -970,7 +970,7 @@ print.jntx <- function(x, ...) {
 #'   heterogeneity by offense types and exposure intensity. SSRN working
 #'   paper. \doi{10.2139/ssrn.6906621}
 #' @seealso [jntx()], [typefx()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(11)
 #' d <- expand.grid(day = 1:100, area = 1:10)
 #' d$aqi <- rgamma(nrow(d), 4, 0.1)
@@ -1104,7 +1104,7 @@ print.dosebin <- function(x, ...) {
 #'   (Methodological)*, 57(1), 289-300.
 #'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #' @seealso [hetfx()], [ppmlfe()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(12)
 #' d <- expand.grid(day = 1:60, area = 1:12)
 #' d$pm <- rnorm(nrow(d), 20, 5)

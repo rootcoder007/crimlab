@@ -63,7 +63,9 @@ below \code{c}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 erlpri(c(emergency = 2, urgent = 5, routine = 8), mu = 1.5, c = 12)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

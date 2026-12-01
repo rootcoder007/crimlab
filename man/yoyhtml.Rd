@@ -104,6 +104,7 @@ fills it). The cards give, per series, the \code{\link[=yoysmry]{yoysmry()}} row
 last period and value, \code{totalpct} and \code{cagrpct}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated police-reported counts by offence and year, any agency
 d <- data.frame(year = rep(2021:2023, 2),
                 offence = rep(c("Assault", "Robbery"), each = 3),
@@ -117,6 +118,7 @@ yoypdf(y, g, title = "Reported offences (simulated)")
 s <- yoylbl(yoypx(c(4100, 3900, 4400), 2021:2023), fylbl)
 yoyhtml(s, f, title = "Days in segregation (simulated)", better = "lower")
 unlink(c(f, g))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=yoywr]{yoywr()}}, \code{\link[=yoycsv]{yoycsv()}}.

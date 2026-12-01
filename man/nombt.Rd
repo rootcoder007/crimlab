@@ -46,10 +46,12 @@ the vote parameters are held fixed, so their uncertainty is not
 carried, and 20 steps need not reach the re-estimate.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 v <- matrix(rbinom(40, 1, 0.5), 5, 8)
 f <- dwnom(v, maxit = 5)
 nombt(v, f$ideal, f$normals, f$cuts, nboot = 5)$se
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lewis, J. B. and Poole, K. T. (2004). Measuring bias and

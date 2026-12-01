@@ -79,7 +79,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 3, pp. 129-186.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [cartr()], [rspfit()], [gamfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- cbind(age = runif(150, 15, 60), prior = rpois(150, 3))
 #' y <- 2 * pmax(30 - x[, 1], 0) / 10 + 0.5 * x[, 2] + rnorm(150, sd = 0.5)

@@ -45,8 +45,10 @@ standardisation of \eqn{\omega}{omega} and its sign is arbitrary. No
 standard errors.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 wrdfsh(matrix(rpois(600, 5), 20), maxit = 20)$pos
+\dontshow{\}) # examplesIf}
 }
 \references{
 Slapin, J. B. and Proksch, S.-O. (2008). A scaling model

@@ -84,11 +84,13 @@ stationarity needs \code{rad} below 1. Standard errors are large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 a <- hwksim(c(log(0.3), 0.3, 1), 400, seed = 1)
 b <- hwksim(c(log(0.2), 0.4, 1), 400, seed = 2)
 d <- rbind(data.frame(t = a$t, type = "a"), data.frame(t = b$t, type = "b"))
 d <- d[order(d$t), ]
 mvhwk(d$t, d$type, 400)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hawkes, A. G. (1971). Spectra of some self-exciting and mutually

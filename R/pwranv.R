@@ -66,7 +66,7 @@
 #'
 #'   Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous
 #'   Univariate Distributions*, vol. 2, 2nd ed. Wiley, New York.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' pwranv(3, n = c(20, 40, 60), f = 0.25)
 #' pwranv(4, f = c(0.1, 0.25, 0.4), power = 0.8)
 #' @export

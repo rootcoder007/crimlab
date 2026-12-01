@@ -140,6 +140,7 @@ of A and R, and conditioning on it opens the path \code{A -> Z <- R -> Y}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # offending and mental illness both raise the chance of arrest; a study
 # of arrestees conditions on the collider "arrest"
 g <- dagcol(c("offend", "mental", "policing", "arrest"),
@@ -151,6 +152,7 @@ g <- dagcol(c("A", "A", "Z", "R", "R"), c("Z", "Y", "Y", "Z", "Y"),
             x = "Z", y = "Y", adj = "A", find = TRUE)
 g$open
 g$sets
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pearl, J. (2009). \emph{Causality: Models, Reasoning, and

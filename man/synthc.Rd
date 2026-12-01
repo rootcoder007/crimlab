@@ -126,6 +126,7 @@ the California tobacco panel (sec. 7.2.3 for the synthetic control).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2010:2024, town = LETTERS[1:8])
 i <- match(d$town, LETTERS)
 d$first <- ifelse(d$town == "A", 2019, NA)
@@ -137,6 +138,7 @@ s$path
 # with a predictor: a share of young residents, say
 d$young <- 0.2 + i / 100 + (d$year - 2010) / 1000
 synthc(d$rate, d$town, d$year, d$first, x = d$young, v = 5)$weights
+\dontshow{\}) # examplesIf}
 }
 \references{
 Abadie, A., Diamond, A. and Hainmueller, J. (2010). Synthetic control

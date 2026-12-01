@@ -29,9 +29,11 @@ the stress on that line with two SMACOF majorizing functions, touching
 at \eqn{t_0}{t0} and at the minimum \eqn{t_1}{t1} of the first.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 D <- matrix(1 / sqrt(6), 4, 4)
 diag(D) <- 0
 r <- smxtnl(D, X = cbind(c(-3, -1, 1, 3), 0) / 6, ntun = 1)
 plot(r, which = "slice")
 plot(r, which = "major")
+\dontshow{\}) # examplesIf}
 }

@@ -81,6 +81,7 @@ column and flag many in a skewed one.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(9)
 df <- data.frame( # simulated columns
   clean = stats::rnorm(100),
@@ -109,6 +110,7 @@ names(profcols(df, qnts = c(0.1, 0.9)))
 
 # a table with no columns has nothing to profile
 try(profcols(df[, 0]))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{inlhist}}, \code{\link{freqtbl}}.

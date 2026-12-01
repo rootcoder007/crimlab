@@ -109,11 +109,13 @@ chosen neighbourhood says; results can change with \code{k}, \code{d} or the
 style, so a choice made after seeing the results is not neutral.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(20), y = runif(20))
 w <- spwt(p, k = 3)
 str(w)
 spwt(nb = list(2, c(1, 3), 2), type = "contig")$w
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cliff, A. D. and Ord, J. K. (1981). \emph{Spatial Processes:

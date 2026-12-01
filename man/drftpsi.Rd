@@ -77,6 +77,7 @@ quantiles. No sampling distribution is used.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 ref <- stats::rnorm(500)
 drftpsi(ref, stats::rnorm(500))
@@ -85,6 +86,7 @@ drftpsi(ref, ref)
 drftpsi(c(1, 1, 1), c(9, 9, 9))[["jsdiv"]] <= log(2)
 drftpsi(ref, stats::rnorm(500, mean = 1), bins = 4, eps = 0.01)
 try(drftpsi(ref, ref, bins = 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wu, D. and Olson, D. L. (2010). Enterprise risk management: coping

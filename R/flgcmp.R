@@ -140,7 +140,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   \url{https://fairmlbook.org/}
 #' @seealso [fair()], [sellab()], [cntrct()], [rernkr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' x <- matrix(rnorm(2000), 1000)
 #' p <- plogis(-1 + x[, 1] + x[, 1] * x[, 2])

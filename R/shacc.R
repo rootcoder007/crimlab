@@ -81,7 +81,7 @@
 #'   probabilities of theoretical individual characteristics. *Journal of
 #'   Forensic Identification*, 56(4), 577-599.
 #' @seealso [cclab()], [rgsl()], [shprep()], [thrbin()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a synthetic tread: two bars, one with a nick and a hole
 #' b <- matrix(FALSE, 30, 40)
 #' b[5:12, 5:35] <- TRUE

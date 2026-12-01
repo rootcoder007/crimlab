@@ -194,6 +194,7 @@ of \code{inc}; \code{val} not numbers; with \code{val = NULL}, no code of \code{
 the victimisations of the type.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 np <- 400
 pop <- data.frame(
@@ -215,6 +216,7 @@ ncvpc(inc, pop, "V4399", 1)
 ncvpc(inc, pop, "V4399", 1, by = "V3018")
 # every code of the column in one call
 ncvpc(inc, pop, "V4399", val = NULL)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). \emph{User's Guide

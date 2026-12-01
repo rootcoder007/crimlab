@@ -163,9 +163,11 @@ probability), \eqn{d_2}{d2}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cnsamp(0, 0, loss = c(1e5, 1e5))
 cnsamp(0, 0, a = 3, b = 0.3, loss = c(1e5, 1e5))
 cnsamp(z = 20, n = 20, nc = 200)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In

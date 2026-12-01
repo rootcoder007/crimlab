@@ -97,12 +97,14 @@ slopes (see \code{\link[=lwss]{lwss()}} for local regression).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 age <- sort(runif(80, 15, 60))
 y <- 10 * exp(-(age - 22)^2 / 60) + rnorm(80)
 s <- knnsm(age, y, k = 9, newx = c(20, 40))
 s$pred
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

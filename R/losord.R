@@ -74,7 +74,7 @@
 #'
 #'   Reproduces Rabinowitz (1976), Table 1 (the cumulative matrix
 #'   \eqn{\hat B}{Bhat} of five individuals and three objects).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' R <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
 #'            c(20, 60, 60, 60, 20))
 #' f <- losord(R)

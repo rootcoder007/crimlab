@@ -106,11 +106,13 @@ Bootstrap Procedure" (pp. 270-271); their data (the 2004 ANES
 thermometers) are not reproduced.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 V <- matrix(rnorm(300, rep(c(0, 1, 3, 4, 6), each = 60)), 60)
 b <- mdsbt(V, nboot = 30)
 b$se
 plot(b)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Jacoby, W. G. and Armstrong, D. A., II (2014). Bootstrap

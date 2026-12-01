@@ -63,11 +63,13 @@ first. With few starts the count is a lower bound and the best minimum
 need not be global.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 D <- (D + t(D)) / 2
 r <- smxloc(D, nstart = 20, anchor = 1:3)
 r
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for

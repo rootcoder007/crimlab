@@ -51,12 +51,14 @@ grid is in the examples. Each cell repeats the tunnelling step of
 \code{\link[=smxtnl]{smxtnl()}} exactly; see there for the update and the stopping rules.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- as.matrix(expand.grid(1:3, 1:3))
 D <- as.matrix(dist(g))
 set.seed(3)
 r <- smxtun(D, X = matrix(rnorm(18), 9), lambda = 1 / c(2, 3),
             omega = c(1, 2), tmax = 200)
 r$z
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for

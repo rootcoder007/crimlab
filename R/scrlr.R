@@ -128,7 +128,7 @@
 #'   support for conclusions in fingerprint examinations. In the same
 #'   handbook, chapter 13, section 13.4.2. \doi{10.1201/9780367527709-13}
 #' @seealso [lrcal()], [cllr()], [lrperf()], [frstat()], [detcrv()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' s <- rnorm(40, 1)
 #' d <- rnorm(60, -1)

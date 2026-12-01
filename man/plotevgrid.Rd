@@ -30,6 +30,7 @@ relative to adoption) and the vertical axis the estimate \code{est} with its
 interval \code{lo} to \code{hi}, all taken from that result's event-study table.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
 first <- rep(c(2019, 2021, NA), each = 4)
@@ -41,4 +42,5 @@ plotevgrid(list(
   Rate = evtst(d$rate, d$town, d$year, d$first, leads = 3, lags = 3),
   Cases = evtst(d$cases, d$town, d$year, d$first, leads = 3, lags = 3)
 ))
+\dontshow{\}) # examplesIf}
 }

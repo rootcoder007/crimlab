@@ -98,12 +98,14 @@ object of columns, text in the columns of categories).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(200), 100)
 y <- x[, 1] + rnorm(100, sd = 0.3)
 k <- rfor(x, y, ntree = 20, keep = TRUE)
 j <- frmdl(k)
 identical(rfprd(j, x[1:3, ])$pred, predict(k, x[1:3, ]))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L. (2001). Random forests. \emph{Machine Learning},

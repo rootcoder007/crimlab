@@ -118,7 +118,7 @@
 #'   Spatial Data Analysis with R*, 2nd ed., sec. 9.3. Springer.
 #'   \doi{10.1007/978-1-4614-7618-4}
 #' @seealso [gmoran()], [gearc()], [gorg()], [spwt()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(runif(80), runif(80))
 #' v <- p[, 1] + p[, 2] + rnorm(80, sd = 0.3)

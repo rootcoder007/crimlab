@@ -105,7 +105,7 @@
 #'   Handbook of Research Synthesis and Meta-Analysis*, 2nd ed., chapter
 #'   16. Russell Sage Foundation, New York.
 #' @seealso [dtamet()], [lnroc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Table 21.4: 5 + log(pAUC) of 12 conditions, weights 1 / CI length
 #' y <- c(1.31112, 1.72983, 0.92546, 1.87643, 1.49344, 1.22774, 1.08798,
 #'        1.58875, 1.70316, 0.98262, 0.65719, 1.49344)

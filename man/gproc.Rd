@@ -61,6 +61,7 @@ Individual-differences (dimension-weighting) and PINDIS models (Borg
 and Groenen 2005, sections 21.4-21.7) are not done; see \code{\link[=indscl]{indscl()}}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 Z <- matrix(rnorm(20), 10)
 r <- function(a) matrix(c(cos(a), sin(a), -sin(a), cos(a)), 2)
@@ -70,6 +71,7 @@ X <- lapply(1:3, function(k) {
 g <- gproc(X)
 g$scale
 plot(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern

@@ -52,7 +52,7 @@
 #'   (eds.), *Handbook of Forensic Statistics*, 451-497. Chapman and
 #'   Hall/CRC, Boca Raton. Section 20.2. \doi{10.1201/9780367527709-20}
 #' @seealso [spgrm()], [mfccx()], [vadrm()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a synthetic 16-bit mono file: 0.1 s of a 440 Hz tone
 #' f <- tempfile(fileext = ".wav")
 #' s <- round(0.5 * 32767 * sin(2 * pi * 440 * (0:799) / 8000))

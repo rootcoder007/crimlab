@@ -70,6 +70,7 @@ depends on \code{seed}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- data.frame(a = rnorm(150), b = rnorm(150))
 y <- factor(ifelse(x$a + x$b > 0, "yes", "no"))
@@ -77,6 +78,7 @@ x$a[sample(150, 20)] <- NA
 r <- rfimp(x, y, iter = 2, ntree = 50)
 r$err
 anyNA(r$x)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L. (2003). \emph{Manual on setting up, using, and understanding

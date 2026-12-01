@@ -92,10 +92,12 @@ independent; the prior parameter \eqn{a} matters for rare alleles
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 prof <- data.frame(locus = "L", a1 = "a", a2 = "b")
 cnt <- data.frame(locus = "L", allele = c("a", "b", "c"),
                   n = c(20, 40, 140))
 alfreq(prof, cnt, nsim = 2000, seed = 7)[c("mp", "up", "log10lo")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,

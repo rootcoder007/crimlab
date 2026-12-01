@@ -44,7 +44,9 @@ distances; the hypothesis itself is an empirical generalisation that
 fails for many offenders.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 crchyp(c(0, 4, 2), c(0, 0, 1), home = c(2, -1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Canter, D. and Larkin, P. (1993). The environmental range of serial

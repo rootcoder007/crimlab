@@ -128,6 +128,7 @@ worked example of inverse probability weighting and its diagnostics.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 n <- 400
 x <- rnorm(n)
@@ -139,6 +140,7 @@ hjkipw(y, d, ps, tgt = "att")
 # the same from the weights
 hjkipw(y, d, w = cipw(d, ps))[1:3, ]
 try(hjkipw(y, d))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Horvitz, D. G. and Thompson, D. J. (1952). A generalization of

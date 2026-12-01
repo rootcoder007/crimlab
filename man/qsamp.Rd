@@ -102,11 +102,13 @@ that follow it (\eqn{W_q = 29/12}, \eqn{W = 56/12}, \eqn{L_q = 1},
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Table 1.4 of Shortle et al. (2018)
 q <- qsamp(at = c(0, 2, 3, 6, 7, 8, 12, 14, 19, 20, 24, 26),
            st = c(1, 3, 6, 2, 1, 1, 1, 2, 5, 1, 1, 3))
 q
 plot(q)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

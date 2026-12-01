@@ -73,6 +73,7 @@ Carlo error.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 a <- sample(c("x", "y", "z"), 300, TRUE)
 b <- sample(c("x", "y", "z"), 300, TRUE)
@@ -81,6 +82,7 @@ drfthomog(a, sample(c("x", "y", "z"), 300, TRUE, prob = c(0.7, 0.2, 0.1)))
 drfthomog(c(a = 30, b = 20), c(a = 25, b = 25))
 attr(drfthomog(c(a = 3, b = 1, c = 2), c(a = 1, b = 4, c = 1)), "method")
 try(drfthomog(c(1, 2), c(a = 3)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pearson, K. (1900). On the criterion that a given system of

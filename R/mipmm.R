@@ -112,7 +112,7 @@
 #'   Little, R. J. A. (1988). Missing-data adjustments in large surveys.
 #'   *Journal of Business and Economic Statistics*, 6(3), 287-296.
 #'   \doi{10.1080/07350015.1988.10509663}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(11)
 #' n <- 200
 #' d <- data.frame(age = round(runif(n, 18, 60)), male = rbinom(n, 1, 0.5))

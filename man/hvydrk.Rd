@@ -79,6 +79,7 @@ blood alcohol: see \code{\link[=ebac]{ebac()}} for that.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- c(2, 3, 4, 5, NA)
 hvydrk(d, "female")
 hvydrk(d, "male")
@@ -90,6 +91,7 @@ try(hvydrk(-1, "male"))
 # answers, and the sex is coded 1 and 2
 d <- data.frame(alc13a = c(3, 5, 997, 2), dvdemq01 = c(1, 2, 1, 2))
 lrdg(clprep(d, "cpads-lrdg"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wechsler, H., Dowdall, G. W., Davenport, A. and Rimm, E. B. (1995). A

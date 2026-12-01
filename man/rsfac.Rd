@@ -67,10 +67,12 @@ similar size.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(120, 135, 110, 1250, 300, 310, 290, 95, 2000)
 v <- c("a", "a", "a", "a", "b", "b", "b", "c", "c")
 rsfac(x, v, cut = 5)
 try(rsfac(x, v[-1]))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nigrini, M. J. (2011). \emph{Forensic Analytics: Methods and Techniques

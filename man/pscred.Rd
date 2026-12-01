@@ -60,8 +60,10 @@ to 1.5, \code{ratio} or \code{sentence} neither one value nor one per value of
 \code{days}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pscred(c(10, 30, 45))
 pscred(c(10, 30, 45), ratio = c(1, 1.5, 1.5), sentence = 60)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1), (3.2) and (3.3).

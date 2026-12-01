@@ -170,8 +170,10 @@ d-hats are not done.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 smunf(matrix(runif(12), 3), maxit = 20)$stress
+\dontshow{\}) # examplesIf}
 }
 \references{
 de Leeuw, J. (1977). Applications of convex analysis to

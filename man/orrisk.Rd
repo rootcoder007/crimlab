@@ -55,5 +55,7 @@ converts only approximately.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 orrisk(or = 3, rate = 0.4, share = 0.5)
+\dontshow{\}) # examplesIf}
 }

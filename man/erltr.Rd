@@ -119,10 +119,12 @@ a grid of sinusoidal arrival patterns.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lam <- 10 * (1 + 0.5 * sin(2 * pi * (1:24 - 0.5) / 24))
 e <- erltr(lam, mu = 2, c = ceiling(lam / 2) + 2, tgt = 0.2)
 e
 plot(e)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP

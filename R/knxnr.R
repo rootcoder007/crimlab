@@ -63,7 +63,7 @@
 #'   burglaries: a test of the near repeat hypothesis. *British Journal of
 #'   Criminology*, 43(3), 615-633.
 #'   \doi{10.1093/bjc/43.3.615}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(150, 0, 2000), y = runif(150, 0, 2000))
 #' k <- knxnr(p, t = runif(150, 0, 365), ds = c(200, 400), dt = c(14, 28),

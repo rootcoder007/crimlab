@@ -83,7 +83,7 @@
 #'   Farrell, G. and Pease, K. (1993). *Once Bitten, Twice Bitten: Repeat
 #'   Victimisation and its Implications for Crime Prevention*. Crime
 #'   Prevention Unit Series Paper 46. Home Office, London.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(8)
 #' hh <- sample(1:400, 300, TRUE, prob = rgamma(400, 0.5))
 #' day <- sort(sample(1:365, 300, TRUE))

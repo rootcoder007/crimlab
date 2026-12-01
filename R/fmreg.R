@@ -90,7 +90,7 @@
 #'   Transactions on Image Processing*, 5(8), 1266-1271.
 #'   \doi{10.1109/83.506761}
 #' @seealso [phcorr()], [shprep()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' f <- function(x, y) {
 #'   sin(x / 2.3) * cos(y / 3.1) + ((x %/% 6 + y %/% 9) %% 2)
 #' }

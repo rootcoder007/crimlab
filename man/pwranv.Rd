@@ -79,8 +79,10 @@ above 10000000, \code{f} below 0, \code{alpha} not strictly between 0 and 1,
 \code{power}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pwranv(3, n = c(20, 40, 60), f = 0.25)
 pwranv(4, f = c(0.1, 0.25, 0.4), power = 0.8)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cohen, J. (1988). \emph{Statistical Power Analysis for the Behavioral

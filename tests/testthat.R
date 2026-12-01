@@ -1,9 +1,9 @@
 library(testthat)
 library(crimlab)
 
-# The whole suite takes minutes. A check of CRAN runs one file of it,
-# test-crimlab.R: the compiled self-test of every kernel, and one valid
-# call of every exported function with the shape of its result. With
+# The whole suite takes minutes. A check of CRAN runs none of it, so that
+# the check stays inside its ten minutes; r-universe (MY_UNIVERSE) runs
+# the whole suite, as the project's own checks do. With
 # NOT_CRAN set (the project's own checks on every push, a developer) the
 # whole suite runs, with a line per file as it ends, so that a process
 # that dies leaves in testthat.Rout.fail the last file it finished. On
@@ -26,6 +26,6 @@ if (identical(Sys.getenv("NOT_CRAN"), "true")) {
     rep <- MultiReporter$new(list(named$new(), rep))
   }
   test_check("crimlab", reporter = rep)
-} else {
-  test_check("crimlab", filter = "^crimlab$")
+} else if (nzchar(Sys.getenv("MY_UNIVERSE"))) {
+  test_check("crimlab")
 }

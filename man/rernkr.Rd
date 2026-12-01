@@ -204,12 +204,14 @@ the rule with this evaluation.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 n <- 2000
 risk <- runif(n)
 rel <- runif(n) < 1 - 0.6 * risk
 y <- ifelse(rel, rbinom(n, 1, risk / 2), NA)
 rernkr(y, rel, risk, imp = risk / 2, alpha = c(1, 2, Inf))$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and

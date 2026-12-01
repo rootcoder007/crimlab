@@ -53,8 +53,10 @@ diagnostic is computed.
 posterior, aligned in sign and rotation.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 irtpst(array(rnorm(100 * 5 * 2), c(100, 5, 2)))$mean
+\dontshow{\}) # examplesIf}
 }
 \references{
 Jackman, S. (2009). \emph{Bayesian Analysis for the Social

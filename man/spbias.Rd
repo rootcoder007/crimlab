@@ -41,8 +41,10 @@ Assumptions: none; the distances are taken as given (the table is a
 learned quantity in a model, not estimated here).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- rbind(c(0, 1, 2), c(1, 0, -1), c(2, -1, 0))
 spbias(d, b = c(1, 0.5, 0.25))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ying, C., Cai, T., Luo, S., Zheng, S., Ke, G., He, D.,

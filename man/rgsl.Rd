@@ -73,12 +73,14 @@ there is one. Clusters are candidates for an examiner to accept.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 b <- matrix(FALSE, 30, 40)
 for (i in seq(3, 11, 4)) for (j in seq(3, 11, 4)) b[i, j] <- TRUE
 b[20:26, 25:35] <- TRUE
 g <- rgsl(b)
 g
 plot(g)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).

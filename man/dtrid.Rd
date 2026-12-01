@@ -69,6 +69,7 @@ dimensions are reported identified while their estimates are imprecise.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # certainty varied at fixed severity and celerity
 dtrid(p = c(0.1, 0.3, 0.5), s = c(2, 2, 2), c = c(30, 30, 30))
 set.seed(2)
@@ -77,6 +78,7 @@ s <- runif(40, 1, 10)
 c <- runif(40, 0, 12)
 y <- 2 - 0.8 * log(p) - 0.8 * log(s) + 0.08 * c + rnorm(40, sd = 0.1)
 dtrid(p, s, c, y, log = TRUE)$disc
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nagin, D. S. (2013). Deterrence in the twenty-first century. \emph{Crime

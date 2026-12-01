@@ -76,7 +76,7 @@
 #'   identification of World Trade Center victims. *Theoretical Population
 #'   Biology*, 63(3), 173-178. \doi{10.1016/S0040-5809(03)00008-X}
 #' @seealso [kinidx()], [pedlr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' freq <- data.frame(locus = rep(c("L", "M"), each = 3),
 #'                    allele = c("a", "b", "c", "x", "y", "z"),
 #'                    freq = c(0.1, 0.3, 0.6, 0.2, 0.3, 0.5))

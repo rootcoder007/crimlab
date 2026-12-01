@@ -123,6 +123,7 @@ studentised range by the quadrature stated above.
 (no interactions), independent normal errors of one variance.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- ltnsq(5, seed = 1)
 s$sq
 ltnsq(4, graeco = TRUE, seed = 2)$gk
@@ -134,6 +135,7 @@ a <- ltnsq(y = d$y, row = d$row, col = d$col, trt = d$trt)
 a$tab
 a$hsd
 try(ltnsq(6, graeco = TRUE))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Fisher, R. A. and Yates, F. (1934). The 6 x 6 Latin squares.

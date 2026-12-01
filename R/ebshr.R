@@ -75,7 +75,7 @@
 #'   estimator and its generalizations. *Journal of the American
 #'   Statistical Association*, 70(350), 311-319.
 #'   \doi{10.1080/01621459.1975.10479864}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' y <- c(40, 12, 9, 25, 7, 31, 5, 18)
 #' s <- ebshr(y)
 #' s

@@ -88,7 +88,7 @@
 #'   post-selection inference, with application to the lasso. *The
 #'   Annals of Statistics*, 44(3), 907-927. \doi{10.1214/15-AOS1371}
 #' @seealso [tvtspl()], [enpath()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(11)
 #' x <- matrix(rnorm(300), 60, dimnames = list(NULL, paste0("v", 1:5)))
 #' y <- 1 + 2 * x[, 2] - x[, 4] + rnorm(60)

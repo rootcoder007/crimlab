@@ -111,7 +111,7 @@
 #'   models for recidivism prediction. *Journal of the Royal Statistical
 #'   Society: Series A*, 180(3), 689-722. \doi{10.1111/rssa.12227}
 #' @seealso [rfcls()], [sgbst()], [mlpfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = rnorm(200), b = rnorm(200))
 #' y <- factor(ifelse(x[, 1]^2 + x[, 2]^2 > 1.4, "fail", "none"),

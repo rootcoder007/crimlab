@@ -228,7 +228,7 @@
 #'   [smdbal()] for weights from a propensity already estimated,
 #'   [mnarsn()] for the sensitivity of a comparison to outcomes missing
 #'   not at random, [svyglr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 300
 #' p <- data.frame(id = rep(1:n, 3), wave = rep(1:3, each = n),

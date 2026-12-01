@@ -70,6 +70,7 @@ Errors: \code{generic} not one of the four; the refusals of loading above.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 opspre("srfac")
 # a user's own rotation and relief settings
 f <- tempfile(fileext = ".tsv")
@@ -79,6 +80,7 @@ writeLines(c("preset\tgeneric\targ\tvalue\tnote\tsource",
 opspre("rotcov", pfile = f)
 rotcov(pre = "our223", pfile = f, start = c(7, 7, 19, 19),
        off = c(0, 7, 0, 7))$wkh
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wilson, J. M. and Weiss, A. (2014). \emph{A Performance-Based Approach to

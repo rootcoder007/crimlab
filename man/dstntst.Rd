@@ -100,6 +100,7 @@ few groups.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up numbers, with the pooled row named
 own <- data.frame(
   group = c("Aboriginal", "Torres Strait Islander", "Both"),
@@ -115,6 +116,7 @@ div <- data.frame(
   rate = c(4.1, 5.3, 4.4), lo = c(3.6, 4.7, 3.9), hi = c(4.6, 5.9, 4.9)
 )
 dstntst(div, "division", "rate", "lo", "hi")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying

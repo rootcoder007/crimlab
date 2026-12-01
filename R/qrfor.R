@@ -68,7 +68,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [rfor()], [cnfprd()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- matrix(runif(300 * 2), 300)
 #' y <- rpois(300, exp(1 + 2 * x[, 1]))

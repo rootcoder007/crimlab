@@ -78,7 +78,7 @@
 #'   functions. *Numerische Mathematik*, 31(4), 377-403.
 #'   \doi{10.1007/BF01404567}
 #' @seealso [lwss()], [splfit()], [knnfit()] for classification.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' age <- sort(runif(80, 15, 60))
 #' y <- 10 * exp(-(age - 22)^2 / 60) + rnorm(80)

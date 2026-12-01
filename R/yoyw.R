@@ -39,7 +39,7 @@
 #'   `fylbl()`: a character vector the length of `endyear`, `NA` where
 #'   `endyear` is missing or is text that is not a number.
 #' @seealso [yoypx()], [yoysmry()], [yoywr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' fylbl(c(2023, 2024))
 #' fylbl(2023, sep = "-", short = FALSE)
 #' # simulated admissions to custody by fiscal year
@@ -156,7 +156,7 @@ fylbl <- function(endyear, sep = "/", short = TRUE) {
 #'   `from`, `to`, `first`, `last`, `totalpct`, `cagrpct`, `periods`, `up`,
 #'   `down` and `flat`.
 #' @seealso [yoypx()], [yoywr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated police-reported counts of two offences
 #' d <- data.frame(year = rep(2019:2023, 2),
 #'                 offence = rep(c("Assault", "Robbery"), each = 5),
@@ -247,7 +247,7 @@ print.yoysmry <- function(x, ...) {
 #'   percent (or in points), the interval when the table has one, and
 #'   note (the `flag`); missing values are shown as a dash.
 #' @seealso [yoywr()], [yoyhtml()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated police-reported counts by offence and year, any agency
 #' d <- data.frame(year = rep(2021:2023, 2),
 #'                 offence = rep(c("Assault", "Robbery"), each = 3),

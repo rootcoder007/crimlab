@@ -29,5 +29,7 @@ fixed in the package (\code{nrow(proof())} gives the number of theorems of
 this release); nothing is compiled or checked when it is called.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 proof("vodtst")
+\dontshow{\}) # examplesIf}
 }

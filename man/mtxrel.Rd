@@ -68,8 +68,10 @@ not positive; \code{dcap} or \code{scap} outside 0 to 1.
 chosen by the user, not estimated from data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 base <- c(vitreous = 0.95, liver = 0.8, femoral = 0.55, heart = 0.35)
 mtxrel(base, dil = c(FALSE, FALSE, TRUE, TRUE), days = 12, stage = 3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dinis-Oliveira, R. J., Carvalho, F., Duarte, J. A., Remiao, F.,

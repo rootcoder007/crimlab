@@ -77,7 +77,7 @@
 #'   association studies. *Bioinformatics*, 26(22), 2867-2873.
 #'   \doi{10.1093/bioinformatics/btq559}
 #' @seealso [kinidx()], [patidx()], [betaw()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- runif(2000, 0.1, 0.9)
 #' par1 <- rbind(rbinom(2000, 1, p), rbinom(2000, 1, p))

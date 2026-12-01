@@ -83,11 +83,13 @@ pairs from a relevant population and calibrate (\code{\link[=scrlr]{scrlr()}}, \
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 a <- outer(1:32, 1:64, function(i, j) sin(i / 3) * cos(j / 5) + (i > 20))
 b <- a[c(5:32, 1:4), c(9:64, 1:8)]  # a shifted by -(4, 8)
 p <- phcorr(a, b)
 p
 plot(p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kuglin, C. D. and Hines, D. C. (1975). The phase correlation image

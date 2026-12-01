@@ -70,6 +70,7 @@ mislead when missingness is related to the values.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 df <- data.frame(a = stats::rnorm(100), b = stats::rnorm(100))
 df$c <- df$a + stats::rnorm(100, sd = 0.2) # simulated
@@ -91,6 +92,7 @@ cortbl(thin)$correlation
 
 # one numeric column cannot be correlated
 try(cortbl(data.frame(a = 1:5, b = letters[1:5])))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Spearman, C. (1904). The proof and measurement of

@@ -32,11 +32,13 @@ single newline. A \code{path} that is not one non-empty string, or whose
 directory does not exist, is refused before anything is written.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 p <- wrtxtfb(c("line one", "line two"), tempfile(fileext = ".txt"))
 readLines(p)
 q <- wrtxtfb("Author: \u00c1ngela Zorro Medina", tempfile())
 readBin(q, "raw", 20)
 try(wrtxtfb("x", c("a.txt", "b.txt")))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=toascii]{toascii()}}.

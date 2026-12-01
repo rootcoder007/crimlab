@@ -135,6 +135,7 @@ the data is read as an unexposed day.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(area = 1, day = 1:8, smoke = c(0, 1, 1, 1, 1, 0, 1, 0))
 cbind(d, exprun(d, "smoke", "area", "day"))
 # simulated: crime up on the first two smoke days
@@ -146,6 +147,7 @@ d$crimes <- rpois(nrow(d), exp(1 + 0.2 * r$run1 + 0.1 * r$run2))
 f <- runfx(d, "crimes", "smoke", "area", "day", fe = c("area", "day"))
 f
 plot(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on

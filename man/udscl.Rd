@@ -71,10 +71,12 @@ interchange no gain and are kept. The sign (left-right) of the scale is
 arbitrary; the coordinates sum to 0 when the weights connect all objects.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(0, 1, 3, 6, 10)
 D <- abs(outer(x, x, "-")) + 0.1 * (1 - diag(5))
 udscl(D)$coords
 udscl(D, exact = TRUE)$order
+\dontshow{\}) # examplesIf}
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern

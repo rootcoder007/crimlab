@@ -109,11 +109,13 @@ genotype combinations.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # one marker: the suspect is ab, only a is seen
 alle <- data.frame(locus = "L", allele = "a")
 freq <- data.frame(locus = "L", allele = c("a", "b"), freq = c(0.1, 0.2))
 ref <- data.frame(id = "S", locus = "L", a1 = "a", a2 = "b")
 semilr(alle, freq, ref, hp = "S", nc = 1, d = 0.3, pc = 0.05)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D.,

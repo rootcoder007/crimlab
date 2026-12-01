@@ -93,6 +93,7 @@ space is identified up to rotation after the centring and the
 \code{polarity} sign.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 20 simulated legislators on a line, 30 roll calls, some votes flipped
 set.seed(1)
 x <- seq(-1, 1, length.out = 20)
@@ -101,6 +102,7 @@ flip <- sample(length(V), 30)
 V[flip] <- 1 - V[flip]
 f <- anomin(V, nsamp = 20, burn = 10, minvotes = 10, polarity = 20)
 f$alpha
+\dontshow{\}) # examplesIf}
 }
 \references{
 Carroll, R., Lewis, J. B., Lo, J., Poole, K. T. and

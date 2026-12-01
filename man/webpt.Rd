@@ -74,7 +74,9 @@ distance to the mean centre, a data point is an exact minimiser, or
 \code{maxit} steps; \code{code} says which. Assumption: planar coordinates.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 webpt(c(0, 1, 0, 10), c(0, 0, 1, 10))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weiszfeld, E. and Plastria, F. (2009). On the point for

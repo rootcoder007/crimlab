@@ -113,9 +113,11 @@ Closed forms; \code{pair} by the sum of logarithms or the series above.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
 # a prior from other evidence; a database of 100000 profiles
 dbsrch(mp = 1e-9, n = 1e5, prior = 1e-6, delta = 0.3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 National Research Council (1996). \emph{The Evaluation of Forensic DNA

@@ -180,6 +180,7 @@ bounds assume the relative-magnitude restriction holds with the given
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
 d$first <- c(2019, 2019, 2019, 2019, 2021, 2021, 2021, 2021,
@@ -196,6 +197,7 @@ evtst(d$rate, d$town, d$year, d$first, leads = 3, lags = 3,
 p <- polex()
 evtst(p$crmrate, p$district, p$month, p$refmonth, leads = 3,
       lags = 3)$est
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sun, L. and Abraham, S. (2021). Estimating dynamic treatment effects in

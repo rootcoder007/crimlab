@@ -107,11 +107,13 @@ crimes, with their recording biases.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(12)
 risk <- rgamma(400, 0.5)
 before <- rpois(400, risk)
 after <- rpois(400, risk)
 hsacc(pred = before, obs = after, top = c(0.05, 0.1, 0.2), prev = before)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chainey, S., Tompson, L. and Uhlig, S. (2008). The utility of hotspot

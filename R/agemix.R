@@ -111,7 +111,7 @@
 #'   Crime*. Stanford, CA: Stanford University Press.
 #'   \doi{10.1515/9781503621794}
 #' @seealso [cumrsk()] for the share of a cohort with a first event.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ages <- 12:30
 #' al <- dnorm(ages, 17, 2)
 #' lcp <- rep(0.08, length(ages))
@@ -235,7 +235,7 @@ agemix <- function(
 #'   *American Sociological Review*, 69(2), 151-169.
 #'   \doi{10.1177/000312240406900201}
 #' @seealso [agemix()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cumrsk(18:22, c(120, 100, 80, 60, 40), rep(10000, 5))
 #' @export
 cumrsk <- function(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95) {
@@ -299,7 +299,7 @@ cumrsk <- function(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95) {
 #'   groups in label order: `group` (`"all"` when `grp` is `NULL`),
 #'   `index` (the period within its group),
 #'   `num` and `den` (the window sums, `NA` until a full window), `rate`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' jpipe(num = c(5, 7, 6, 9, 8, 10), den = c(20, 22, 19, 25, 24, 26),
 #'       win = 3, lag = 1)
 #' @export

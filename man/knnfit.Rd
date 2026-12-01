@@ -92,12 +92,14 @@ of neighbours by distance, no categorical predictors, no search tree.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = runif(200), b = runif(200))
 y <- factor(ifelse(x[, 1] > x[, 2], "yes", "no"))
 f <- knnfit(x, y, k = 7)
 f
 predict(f, cbind(a = c(0.9, 0.1), b = 0.5))$prob
+\dontshow{\}) # examplesIf}
 }
 \references{
 James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). \emph{An

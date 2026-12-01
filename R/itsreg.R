@@ -231,7 +231,7 @@
 #'   \doi{10.1093/biomet/37.3-4.409}
 #' @seealso [stpcp()] to locate a change, [rdloc()] for a jump at a
 #'   threshold, [trndrr()] for a trend, [sndcmp()] for the seasonal parts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' y <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
 #'        48, 45, 50, 47, 44, 46, 43, 45, 41, 44, 40, 42)
 #' r <- itsreg(y, at = 12)

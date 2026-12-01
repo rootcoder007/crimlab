@@ -177,6 +177,7 @@ the treated cells the imputation extrapolates.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 nu <- 20
 nt <- 12
@@ -188,6 +189,7 @@ p$y <- l[cbind(p$unit, p$time)] + p$unit / 10 + 2 * p$trt +
 # a given penalty; leave `lam` out to choose it by cross-validation
 f <- mcnnm(p$y, p$unit, p$time, p$trt, lam = 0.005)
 f
+\dontshow{\}) # examplesIf}
 }
 \references{
 Athey, S., Bayati, M., Doudchenko, N., Imbens, G. and Khosravi, K.

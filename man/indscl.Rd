@@ -102,11 +102,13 @@ are identified (no rotation) when the weights differ across subjects,
 up to order and sign.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 X <- matrix(rnorm(20), 10)
 D1 <- as.matrix(dist(X \%*\% diag(c(1, 0.5))))
 D2 <- as.matrix(dist(X \%*\% diag(c(0.4, 1.2))))
 indscl(list(D1, D2))$weights
+\dontshow{\}) # examplesIf}
 }
 \references{
 Carroll, J. D. and Chang, J.-J. (1970). Analysis of

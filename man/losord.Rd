@@ -83,10 +83,12 @@ procedure is heuristic beyond its first row, as the paper says; it
 yields an ordering, not distances or a configuration.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 R <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
            c(20, 60, 60, 60, 20))
 f <- losord(R)
 f$rank
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rabinowitz, G. (1976). A procedure for ordering object

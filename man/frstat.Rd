@@ -78,11 +78,13 @@ to 3). No interval is computed. Ties at \eqn{x} count in both tails.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 s <- rnorm(200, 2)
 d <- rnorm(500, -1)
 frstat(c(0, 1, 2), s, d)
 frstat(c(0, 1, 2), s, d, "gauss")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical

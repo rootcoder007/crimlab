@@ -134,6 +134,7 @@ steps; \code{iter} is applied as given. Missing or infinite \code{v}, non-positi
 \code{w}, fewer than 3 points and \code{nn} outside 2 to \eqn{n - 1} are refused.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- expand.grid(x = 1:6, y = 1:6)
 v <- rep(1, 36)
 v[15] <- 50
@@ -141,6 +142,7 @@ hdbang(g, v = v)[15]
 # interpolated to a grid
 r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
 plot(r$surf)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

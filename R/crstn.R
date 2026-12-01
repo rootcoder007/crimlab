@@ -75,7 +75,7 @@
 #' Journal of Operational Research* 214(3), 606-615.
 #' \doi{10.1016/j.ejor.2011.05.018}
 #' @seealso [fcacc()] and [fcroll()] to score the forecasts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' y <- c(0, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0)
 #' crstn(y, a = 0.2, type = "sba", h = 3)
 #' crstn(y, a = 0.2, b = 0.1, type = "tsb")

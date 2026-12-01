@@ -116,9 +116,11 @@ and started empty (no events before 0).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 hwksim(c(a0 = log(0.2), eta = 0.6, beta = 1), 50, seed = 2)
 hwksim(c(a0 = log(0.01), eta = 0.5, beta = 1), 50,
        win = c(0, 10, 0, 10), sigma = 0.5, seed = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hawkes, A. G. and Oakes, D. (1974). A cluster process representation of

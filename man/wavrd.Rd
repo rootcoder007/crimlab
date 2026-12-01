@@ -73,6 +73,7 @@ convert to PCM WAV first), other bit depths, a missing \code{fmt } or
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a synthetic 16-bit mono file: 0.1 s of a 440 Hz tone
 f <- tempfile(fileext = ".wav")
 s <- round(0.5 * 32767 * sin(2 * pi * 440 * (0:799) / 8000))
@@ -91,6 +92,7 @@ close(con)
 w <- wavrd(f)
 w
 unlink(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

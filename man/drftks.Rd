@@ -58,6 +58,7 @@ process.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 ref <- stats::rnorm(200)
 drftks(ref, stats::rnorm(200))
@@ -66,6 +67,7 @@ drftks(ref, stats::rnorm(200, sd = 2.5))
 drftks(ref, ref)[["statistic"]]
 # simulated monthly counts of an offence in two releases
 drftks(c(41, 38, 52, 47, 44, 50), c(41, 38, 52, 47, 61, 66))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Massey, F. J. (1951). The Kolmogorov-Smirnov test for goodness of fit.

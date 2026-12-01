@@ -112,6 +112,7 @@ rest is as in \code{\link[=attrfrac]{attrfrac()}} and \code{\link[=crfpm25]{crfp
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # ambient NO2 of 25 micrograms per cubic metre over a million people
 b <- polbrdn(25, 1, 0.008, 1e6, poll = "NO2")
 b$attrcases
@@ -121,6 +122,7 @@ polbrdn(12, 1, 0.0012, 2.8e6, poll = "PM2.5", y = "ihd",
 # childhood asthma counts incident cases, not deaths
 polbrdn(30, 1, 0.012, 5e5, y = "chiast")$extra$unit
 try(polbrdn(40, 1, 0.008, 1e6, poll = "O3"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 GBD 2019 Risk Factors Collaborators (2020). Global burden of 87 risk

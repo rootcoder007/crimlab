@@ -135,6 +135,7 @@ outside that is no check.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 n <- 300
 d <- data.frame(age = runif(n, 18, 60), u = rnorm(n))
@@ -143,6 +144,7 @@ d$arrest <- 0.4 * d$t + 0.5 * d$u + rnorm(n)
 d$prior <- 0.5 * d$u + rnorm(n)     # before treatment: a control
 d$height <- rnorm(n)                # no path from treatment
 falsctl(d, "arrest", "t", c("prior", "height"), x = "age")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lipsitch, M., Tchetgen Tchetgen, E. and Cohen, T. (2010). Negative

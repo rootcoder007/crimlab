@@ -93,7 +93,7 @@
 #'   Fitting one matrix to another under choice of a central dilation and
 #'   a rigid motion. *Psychometrika*, 35(2), 245-255.
 #'   \doi{10.1007/BF02291266}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' V <- matrix(rnorm(300, rep(c(0, 1, 3, 4, 6), each = 60)), 60)
 #' b <- mdsbt(V, nboot = 30)
@@ -167,7 +167,7 @@ mdsbt <- function(V, diss = "rms", method = "cmds", ndim = 2, nboot = 200,
 #'   Ten Berge, J. M. F. (1977). Orthogonal Procrustes rotation for two or
 #'   more matrices. *Psychometrika*, 42(2), 267-276.
 #'   \doi{10.1007/BF02294053}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' Z <- matrix(rnorm(20), 10)
 #' r <- function(a) matrix(c(cos(a), sin(a), -sin(a), cos(a)), 2)

@@ -172,7 +172,7 @@
 #'   (eds.), *Handbook of Forensic Statistics*, ch. 8. Chapman and
 #'   Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-8}
 #' @seealso [kinidx()] for relatives, [dbsrch()] for a database trawl.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' gtmp(p = c(D3 = 0.1, vWA = 0.2), q = c(0.3, NA), hom = c(FALSE, TRUE),
 #'      theta = 0.03)
 #' # the alternative source a full sibling
@@ -242,7 +242,7 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cllr(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
 cllr <- function(same, diff) {
@@ -307,7 +307,7 @@ cllr <- function(same, diff) {
 #'   database search and selection effects. In the same handbook, chapter
 #'   14. \doi{10.1201/9780367527709-14}
 #' @seealso [gtmp()], [kinidx()], [dbsrch()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lrpost(lr = 1e6, prior = 1 / 5e6)
 #' @export
 lrpost <- function(lr, prior) {

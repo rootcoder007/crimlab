@@ -87,9 +87,11 @@ clearances) it gives aggregate rates 0.4365 and 0.3033, a positive rate
 effect and \code{simpson = 1}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # both types clear better in B, yet the aggregate falls
 clrsmp(clra = c(minor = 90, serious = 20), reca = c(100, 50),
        clrb = c(19, 60), recb = c(20, 140))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kitagawa, E. M. (1955). Components of a difference between

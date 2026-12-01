@@ -56,11 +56,13 @@ the fit.
 the plug-in approximation above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 s <- data.frame(age = runif(400, 18, 80), male = rbinom(400, 1, 0.5))
 y <- rbinom(400, 1, plogis(-3 + 0.02 * s$age + 0.4 * s$male))
 areas <- data.frame(age = c(35, 52), male = c(0.48, 0.51))
 synexp(y, s, areas, pop = c(12000, 8000))$areas
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gonzalez, M. E. and Hoza, C. (1978). Small-area estimation with

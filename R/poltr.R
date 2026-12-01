@@ -102,7 +102,7 @@
 #'   Research*, 71(1), 148-183. \doi{10.1287/opre.2022.2271}
 #' @seealso [polval()] to evaluate the policy on held-out rows,
 #'   [cstcrv()] for budgets, [ctrhon()] for a tree of effects.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' n <- 300
 #' x <- matrix(runif(n * 3), n, dimnames = list(NULL, c("a", "b", "c")))

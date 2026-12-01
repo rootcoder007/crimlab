@@ -102,6 +102,7 @@ and, with the edge corrections, a process observed only in \code{win}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = c(rnorm(80, 2, 0.5), runif(40, 0, 6)),
            y = c(rnorm(80, 3, 0.5), runif(40, 0, 6)))
@@ -109,6 +110,7 @@ k <- kdsurf(p, win = c(0, 6, 0, 6), nx = 50, edge = "uniform")
 k
 image(k$x, k$y, k$z)
 kdsurf(p, h = 0.4, at = "points")$z[1:5]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Diggle, P. J. (1985). A kernel method for smoothing point

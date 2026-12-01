@@ -66,6 +66,8 @@ facets, edges, contours, ticks and labels the command line's \code{plotsvg}
 draws. \code{type = "contour"} draws the contour lines in the plane instead.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- seq(-2, 2, length.out = 21)
 plot(srf3d(g, g, outer(g, g, function(a, b) a^2 + b^2)))
+\dontshow{\}) # examplesIf}
 }

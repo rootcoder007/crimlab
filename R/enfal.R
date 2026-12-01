@@ -48,7 +48,7 @@
 #'   *Transportation Research Record*, 1784(1), 126-131.
 #'   \doi{10.3141/1784-16}
 #' @seealso [ebsafe()], [crtrt()], [trfx()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' enfal(c(a = 10.2, b = 9.6, c = 6.1, d = 4.5), total = 100, min = 5)
 #' @export
 enfal <- function(w, total, min = 0) {

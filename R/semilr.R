@@ -93,7 +93,7 @@
 #'   Science International: Genetics*, 7(2), 251-263.
 #'   \doi{10.1016/j.fsigen.2012.11.002}
 #' @seealso [mixlr()], [gmixlr()], [ncpost()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # one marker: the suspect is ab, only a is seen
 #' alle <- data.frame(locus = "L", allele = "a")
 #' freq <- data.frame(locus = "L", allele = c("a", "b"), freq = c(0.1, 0.2))

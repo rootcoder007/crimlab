@@ -93,7 +93,7 @@
 #'   and Rubin, D. B. (2013). *Bayesian Data Analysis*, 3rd ed., chapter 2.
 #'   Chapman and Hall/CRC, Boca Raton.
 #' @seealso [smlci()], [cnsamp()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 3 fraudulent claims in 50 audited, flat prior: P(rate > 3%)?
 #' cjpost(3, 50, thr = 0.03)$thr
 #' # 9 deaths in a year; prior rate 4 per year, 95% range 2 to 6 (eq. 3.4)

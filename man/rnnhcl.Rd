@@ -123,12 +123,14 @@ cluster. \code{bw} with a zero sum, a negative size, a non-positive \code{h}, an
 a \code{p} that makes \eqn{f \le 0}{f <= 0} are refused.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 town <- cbind(x = rnorm(400, 0, 1), y = rnorm(400, 0, 1))
 inc <- rbind(town[1:60, ], cbind(x = rnorm(15, 3, 0.1),
                                  y = rnorm(15, 3, 0.1)))
 r <- rnnhcl(inc, base = town, h = 0.5, minpts = 5)
 r$clusters
+\dontshow{\}) # examplesIf}
 }
 \references{
 Johnson, S. C. (1967). Hierarchical clustering schemes.

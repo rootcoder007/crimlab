@@ -153,6 +153,7 @@ standardised coefficients and VIFs describe the sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 30 provinces over 8 years: cases on the case rate, the unemployment
 # rate and their product, simulated
 set.seed(2)
@@ -166,6 +167,7 @@ r <- fepnl(d$cases, d[c("cper", "eipa", "ur")], d$prov, d$year,
            int = c("cper", "ur"))
 r
 r$slopes
+\dontshow{\}) # examplesIf}
 }
 \references{
 Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and

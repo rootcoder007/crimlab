@@ -127,7 +127,7 @@
 #'
 #'   Barber, T. J. (2026). *The New York City congestion charge: air
 #'   quality, traffic, and crime*. MS thesis, Cornell University.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- expand.grid(id = 1:30, yr = 1:12)
 #' f <- cumsum(rnorm(12))

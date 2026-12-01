@@ -128,7 +128,7 @@
 #'   *Handbook of Forensic Statistics*, chapter 16. Chapman and Hall/CRC, Boca
 #'   Raton. \doi{10.1201/9780367527709-16}
 #' @seealso [chmb()] for raw tool-mark profiles.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' a <- cumsum(rnorm(600, sd = 0.5)) + sin(seq_len(600) / 9)
 #' b <- a[31:600] + rnorm(570, sd = 0.1)

@@ -105,6 +105,7 @@ Capital Social Impact Lab (2023, sec. 3.2).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
 tr <- rep(0:1, 60)
@@ -113,6 +114,7 @@ rctanc(y, tr, x)$tab
 yb <- rbinom(120, 1, plogis(-1 + tr + 0.3 * x[, 2]))
 rctanc(yb, tr, x, fam = "binomial")$tab
 try(rctanc(y, tr, cbind(x, x[, 1])))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lin, W. (2013). Agnostic notes on regression adjustments to

@@ -93,7 +93,7 @@
 #'   Final report, National Institute of Justice award 2005-FS-BX-0057.
 #'   Police Foundation, Washington, DC. NCJ 237330.
 #' @seealso [shmin()] for the fewest shifts covering a curve, [srfac()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the 14-day 2-2-3 rotation, 12-hour shifts: two day and two night squads
 #' r <- rotcov(runs = c(2, 2, 3, 2, 2, 3), len = 12, start = c(7, 7, 19, 19),
 #'             off = c(0, 7, 0, 7))

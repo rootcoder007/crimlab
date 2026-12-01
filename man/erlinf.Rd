@@ -87,10 +87,12 @@ times (the 2007 equation 4.1 with a service distribution \eqn{G}{G}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the 2007 paper's figure 5: mean service 30 minutes, a half cycle a day
 i <- erlinf(lbar = 10 / 3 * 60, ra = 0.5, mu = 2, cyc = 48)
 c(lag = i$lag, damp = i$damp)
 plot(i)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Eick, S. G., Massey, W. A. and Whitt, W. (1993). \eqn{M_t/G/\infty}{

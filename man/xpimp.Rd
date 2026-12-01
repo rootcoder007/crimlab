@@ -132,6 +132,7 @@ inputs are correlated, setting one while holding the others makes rows
 the data never contain.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(prior = rpois(200, 2), age = runif(200, 18, 60),
            noise = rnorm(200))
@@ -139,6 +140,7 @@ y <- 0.3 * x[, "prior"] - 0.02 * x[, "age"] + rnorm(200, sd = 0.5)
 f <- function(m) 0.3 * m[, "prior"] - 0.02 * m[, "age"]
 xpimp(x, f, y, nrep = 5)
 xpimp(x, "glm", y, nrep = 5, lctl = list(nfold = 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L. (2001). Random forests. \emph{Machine Learning}, 45(1), 5-32.

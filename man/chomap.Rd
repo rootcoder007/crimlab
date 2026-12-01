@@ -104,10 +104,12 @@ different populations).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 p <- list(a = sq(0, 0), b = sq(1, 0), c = sq(0, 1), d = sq(1, 1))
 chomap(p, c(12, 3, 7, 25), brk = 2)
 chomap(p, c(12, 3, 7, 25), brk = c(0, 5, 10, 30), main = "Rates")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical

@@ -49,6 +49,7 @@ distributed sample; with dependent rows (clusters, time series) the
 replicates understate the spread.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- stats::rnorm(50, mean = 5)
 reps <- cbootmean(x, B = 500, seed = 7)
@@ -56,6 +57,7 @@ c(sample = mean(x), bootstrap = mean(reps))
 stats::quantile(reps, c(0.025, 0.975))
 identical(cbootmean(x, 10, seed = 1), cbootmean(x, 100, seed = 1)[1:10])
 try(cbootmean(x, B = 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to

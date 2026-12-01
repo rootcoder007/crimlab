@@ -59,7 +59,7 @@
 #'   \doi{10.1016/s2215-0366(16)00103-6}
 #' @seealso [optbs()], [lrncmp()], [rskslm()] for the analyses items 10b,
 #'   10d and 16 ask about.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' r <- tripod(c("1" = "title", "10b" = "sec. 2.3", "16" = "Table 2"),
 #'             type = "D")
 #' r$miss

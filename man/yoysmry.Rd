@@ -53,11 +53,13 @@ constant rate that joins the first and last values, whatever the path
 between.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated police-reported counts of two offences
 d <- data.frame(year = rep(2019:2023, 2),
                 offence = rep(c("Assault", "Robbery"), each = 5),
                 n = c(812, 845, 790, 901, 954, 120, 131, 98, 105, 140))
 yoysmry(yoypx(d$n, d$year, d$offence))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=yoypx]{yoypx()}}, \code{\link[=yoywr]{yoywr()}}.

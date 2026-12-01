@@ -98,6 +98,7 @@ assumes recording practices that do not change between periods.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 600
 p <- cbind(x = c(rnorm(300, 2, 0.3), runif(300, 0, 10)),
@@ -105,6 +106,7 @@ p <- cbind(x = c(rnorm(300, 2, 0.3), runif(300, 0, 10)),
 h <- hsper(p, prd = rep(2021:2024, length.out = n), cell = 1, top = 0.1)
 h
 subset(h$cells, nhot == 4)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004).

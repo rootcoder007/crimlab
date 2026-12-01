@@ -142,7 +142,7 @@
 #'   <https://fairmlbook.org>
 #' @seealso [oaxbd()] for the Oaxaca-Blinder split of a gap in means,
 #'   [medpth()] for direct and indirect effects.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 400
 #' g <- rep(c("a", "b"), each = n / 2)

@@ -190,6 +190,7 @@ ratio: that is a decision for stakeholders.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 y <- rbinom(500, 1, 0.2)
 s <- plogis(rnorm(500, 1.5 * y - 1.8))
@@ -198,6 +199,7 @@ r$cut
 r$tab
 cstcut(s, y, ratio = 5, cap = 0.3)$capped
 cstcut(s, y, cap = 0.1, nboot = 99, seed = 1)$cuthi
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. (2019). \emph{Machine Learning Risk Assessments in

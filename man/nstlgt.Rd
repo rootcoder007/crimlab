@@ -171,11 +171,13 @@ positive definite at the fit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- runif(500)
 y <- sample(c("PDO", "C", "B", "AK"), 500, TRUE)
 r <- nstlgt(y, x, nest = list(minor = c("PDO", "C")), ref = "PDO")
 r$lambda
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

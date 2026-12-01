@@ -58,7 +58,7 @@
 #' @references Avi-Itzhak, B. and Shinnar, R. (1973). Quantitative models in
 #'   crime control. *Journal of Criminal Justice*, 1(3), 185-217.
 #'   \doi{10.1016/0047-2352(73)90061-5}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' incap(lam = c(low = 2, high = 10), q = 0.1, s = 1, share = c(0.8, 0.2))
 #' @export
 incap <- function(lam, q, s, share = NULL) {
@@ -110,7 +110,7 @@ incap <- function(lam, q, s, share = NULL) {
 #'   criminal justice system on the control of crime: a quantitative
 #'   approach. *Law and Society Review*, 9(4), 581-611.
 #'   \doi{10.2307/3053340}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' incapr(lam = c(12, 10, 8, 6, 5, 4, 3, 2, 2, 1), t0 = 2, s = 3, r = 0.25)
 #' @export
 incapr <- function(lam, t0, s, r = 0) {
@@ -200,7 +200,7 @@ incapr <- function(lam, t0, s, r = 0) {
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' risk <- runif(500)
 #' y <- rbinom(500, 1, risk)
@@ -249,7 +249,7 @@ sellab <- function(y, rel, rule, w = NULL, per = c("released", "all")) {
 #'   completed mean understates when it is positive).
 #' @references Manski, C. F. (2003). *Partial Identification of Probability
 #'   Distributions*. New York: Springer. \doi{10.1007/b97478}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' losbnd(done = c(30, 45, 60, 90, 120), open = c(100, 150, 200))
 #' @export
 losbnd <- function(done, open) {
@@ -307,7 +307,7 @@ losbnd <- function(done, open) {
 #'   about treatment effects: a case study of sentencing and recidivism.
 #'   *Sociological Methodology*, 28(1), 99-137.
 #'   \doi{10.1111/0081-1750.00043}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' z <- sample(c("community", "custody"), 500, TRUE, c(0.6, 0.4))
 #' y <- rbinom(500, 1, ifelse(z == "custody", 0.55, 0.35))
@@ -361,7 +361,7 @@ sntbnd <- function(y, z, treat = NULL, w = NULL) {
 #'   in each arm) and `ratio` (`haz1 / haz0`).
 #' @references Hernan, M. A. (2010). The hazards of hazard ratios.
 #'   *Epidemiology*, 21(1), 13-15. \doi{10.1097/EDE.0b013e3181c1ea43}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' hzdsel(s = 0.5, h = 0.5, l = 0.1, surh = c(0.5, 0.8), surl = c(0.9, 0.9))
 #' @export
 hzdsel <- function(s, h, l, surh, surl) {

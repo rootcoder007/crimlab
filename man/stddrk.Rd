@@ -61,12 +61,14 @@ every national standard does).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a 341 mL bottle of 5\% beer, a 142 mL glass of 12\% wine, 43 mL of 40\%
 # spirits: one Canadian standard drink each
 stddrk(c(341, 142, 43), c(5, 12, 40))
 # a 750 mL bottle of 13\% wine, by four standards
 vapply(c("ca", "us", "uk", "au"), function(s) stddrk(750, 13, s), 0)
 try(stddrk(341, 500))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kalinowski, A. and Humphreys, K. (2016). Governmental standard drink

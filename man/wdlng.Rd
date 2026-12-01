@@ -91,6 +91,7 @@ named as \code{id}, \code{time} or a \code{keep} column; a person
 with two rows for one period (\code{long = FALSE}); \code{time} not numeric.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- data.frame(
   PUBID = 1:3, SEX = c("(1) Male", "(2) Female", "(1) Male"),
   DESTROY_CY14 = c("(0) No", "(1) Yes", ""),
@@ -102,6 +103,7 @@ l
 attr(wdlng(d, id = "PUBID"), "unparsed")
 wdlng(l, id = "PUBID", keep = "SEX", long = FALSE)
 try(wdlng(d, id = "ID"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 United States Department of Justice, Office of Justice Programs,

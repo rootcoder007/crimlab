@@ -97,12 +97,14 @@ and 8.6 (a signal: capacity 0 on red).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Example 8.5: a road of capacity 20 cars a minute and a rush hour
 f <- fluidq(tb = c(0, 20, 40, 80), lam = c(10, 40, 5), mu = 20)
 f
 plot(f)
 # Example 8.6: red 5, green 10, arrivals 5, discharge 10
 fluidq(tb = c(0, 5, 15), lam = 5, mu = c(0, 10))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

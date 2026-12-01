@@ -83,6 +83,7 @@ Errors: \code{poly} not a data frame of \code{x}, \code{y} (or \code{lon}, \code
 \code{pop} not one number from 0 per region.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 sq <- function(x0, id) {
   data.frame(x = x0 + c(0, 1, 1, 0), y = c(0, 0, 1, 1), id = id)
 }
@@ -91,6 +92,7 @@ u <- pinpl(cbind(x = c(0.5, 0.2, 2.5, 9), y = c(0.5, 0.7, 0.5, 9)),
            poly = poly, pop = c(1200, 800, 450))
 u
 u$reg
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shimrat, M. (1962). Algorithm 112: position of point

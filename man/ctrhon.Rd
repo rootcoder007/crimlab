@@ -182,6 +182,7 @@ effects of the covariates that define them.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 2000
 x <- matrix(runif(n * 3), n)
@@ -190,6 +191,7 @@ y <- x[, 1] + d * (x[, 2] > 0.5) + rnorm(n, sd = 0.5)
 f <- ctrhon(x, y, d, m1 = 0, m0 = 0, ps = 0.5, depth = 2,
             minnode = 50)
 f
+\dontshow{\}) # examplesIf}
 }
 \references{
 Athey, S. and Imbens, G. (2016). Recursive partitioning for

@@ -191,12 +191,14 @@ in the two sources; the simulated rates assume the given covariance
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 k <- rbind(c(30500, 2217, 206), c(30110, 2150, 194), c(30580, 2226, 208))
 colnames(k) <- c("Mg", "Al", "Ti")
 glsmch(k, c(30400, 2321, 240))
 v <- diag(0.04^2, 3)
 glsmch(k, c(30400, 2321, 240), log = TRUE,
        sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pan, K., Chen, J. and Kafadar, K. (2020). Forensic glass evidence. In

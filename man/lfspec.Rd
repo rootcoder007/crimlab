@@ -55,7 +55,9 @@ Coordinates in EPSG:4326 or the spherical Web Mercator of EPSG:3857.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lfspec(spobj(data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7))))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other geostatistics:

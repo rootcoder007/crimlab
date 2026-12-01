@@ -143,12 +143,14 @@ it is not the probability that the person of interest did not contribute.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 mix <- data.frame(locus = "L", allele = c("a", "b", "c", "d"))
 freq <- data.frame(locus = "L", allele = c("a", "b", "c", "d"),
                    freq = c(0.1, 0.2, 0.05, 0.15))
 ref <- data.frame(id = c("V", "S"), locus = "L", a1 = c("a", "c"),
                   a2 = c("b", "d"))
 ncntst(mix, freq, ref, poi = "S", known = "V", xp = 0, xd = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gill, P. and Haned, H. (2013). A new methodological framework to

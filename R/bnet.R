@@ -95,7 +95,7 @@
 #'   expert systems. *Journal of the Royal Statistical Society, Series B*,
 #'   50(2), 157-194. \doi{10.1111/j.2517-6161.1988.tb01721.x}
 #' @seealso [lrpost()], [pedlr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' st <- c("white", "blue")
 #' cab <- c(white = 0.62, blue = 0.38)
 #' wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),

@@ -72,9 +72,11 @@ independent bivariate normal pairs; serial correlation in the series
 makes both too narrow.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 a <- c("2019" = 120, "2020" = 98, "2021" = 105, "2022" = 130, "2023" = 141)
 b <- c("2018" = 50, "2019" = 61, "2020" = 44, "2021" = 52, "2022" = 66,
        "2023" = 70)
 xcser(a, b)
 xcser(a, b, dif = TRUE)$cor
+\dontshow{\}) # examplesIf}
 }

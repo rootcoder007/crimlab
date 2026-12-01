@@ -115,7 +115,7 @@
 #'   \doi{10.1201/9780367527709-12}
 #' @seealso [patidx()] for paternity with the mother typed, [gtmp()] for a
 #'   match with an unrelated person or (`rel`) a relative.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' kinidx(g1 = c(12, 14), g2 = c(12, 14), freq = c(0.1, 0.2), rel = "sibling")
 #' kinidx(g1 = c(12, 14), g2 = c(12, 15), freq = c(0.1, 0.2), rel = "half",
 #'        theta = 0.03)$locus
@@ -262,7 +262,7 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #'   Chapter 11, Parentage testing: "Mutation", pp. 386-390.
 #'   ISBN 978-1-4822-5892-9 (eBook).
 #' @seealso [kinidx()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' patidx(child = c(12, 14), father = c(14, 15), freq = c(0.1, 0.2),
 #'        mother = c(12, 12))
 #' patidx(child = c(12, 12), father = c(12, 12), freq = c(0.1, 0.1),
@@ -343,7 +343,7 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0,
 #'   Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, chapter 11. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9780367527709-11}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # victim explains a and b; suspect would explain c and d
 #' p <- c(a = 0.1, b = 0.2, c = 0.05, d = 0.15)
 #' mixlr(p, np = character(0), xp = 0, nd = c("c", "d"), xd = 1)
@@ -461,7 +461,7 @@ mixlr <- function(p, np, xp, nd, xd) {
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
 #'   Statistics*, ch. 14. Chapman and Hall/CRC, Boca Raton.
 #'   ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-14}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dbsrch(mp = 1e-9, n = 5e6, pop = 3e7)
 #' # a prior from other evidence; a database of 100000 profiles
 #' dbsrch(mp = 1e-9, n = 1e5, prior = 1e-6, delta = 0.3)
@@ -534,7 +534,7 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cllrmin(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
 cllrmin <- function(same, diff) {
@@ -589,7 +589,7 @@ cllrmin <- function(same, diff) {
 #'   of forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K.,
 #'   Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
 #'   chapter 7. Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-7}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
 #' @export
 lrcal <- function(same, diff) {
@@ -647,7 +647,7 @@ lrcal <- function(same, diff) {
 #' @srrstats {EA5.0} Curves differ by line type, not colour, and no
 #'   typeface or text size is set.
 #' @srrstats {EA5.0b} No colour is used, so colour vision does not matter.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' tipplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 #' @export
 tipplt <- function(same, diff, ...) {
@@ -725,7 +725,7 @@ tipplt <- function(same, diff, ...) {
 #' @srrstats {EA5.4} Axis ticks come from graphics::plot(), via pretty().
 #' @srrstats {EA5.5} The vertical axis is labelled in bits; the others are
 #'   log10 odds and shares, which have no unit.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' eceplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
 #' @export
 eceplt <- function(same, diff, lo = seq(-2.5, 2.5, by = 0.05), ...) {

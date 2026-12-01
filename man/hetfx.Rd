@@ -109,6 +109,7 @@ every level.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated: pollution matters in poor areas only
 set.seed(8)
 d <- expand.grid(day = 1:60, area = 1:20)
@@ -118,6 +119,7 @@ d$crimes <- rpois(nrow(d), exp(0.5 + 0.04 * d$pm * (d$poor == "poor")))
 h <- hetfx(d, "pm", "poor", y = "crimes", x = "pm", fe = c("area", "day"))
 h
 plot(h)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kishore, S., Tsaneva, M. and Balakrishnan, U. (2026). Air pollution and

@@ -108,11 +108,13 @@ values; ties in the reduction go to the first column.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(11)
 x <- matrix(rnorm(300), 60, dimnames = list(NULL, paste0("v", 1:5)))
 y <- 1 + 2 * x[, 2] - x[, 4] + rnorm(60)
 s <- ssinf(x, y, seed = 3)
 s
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

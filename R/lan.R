@@ -114,7 +114,7 @@
 #'   Agresti, A. (2010). *Analysis of Ordinal Categorical Data* (2nd ed.).
 #'   Wiley. \doi{10.1002/9780470594001}
 #' @seealso [acatlg()], [gologt()], [bayord()] and [lgtreg()] for the fits.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' n <- 600
 #' d <- data.frame(black = rbinom(n, 1, 0.3), female = rbinom(n, 1, 0.2),
@@ -234,7 +234,7 @@ goprob <- function(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0,
 #'   428-453. \doi{10.1177/21533687231153993}
 #' @seealso [gologt()] for the cumulative model; [goprob()] for predicted
 #'   probabilities; [bayord()] for the Bayesian fit.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' n <- 500
 #' d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
@@ -380,7 +380,7 @@ acatlg <- function(data, y, x, par = NULL, lev = NULL, level = 0.95,
 #'   898-930. \doi{10.1177/1078087416689728}
 #' @seealso [gmoran()] for Moran's I of a variable; [sarml()] and
 #'   [spill()] for the spatial models; [spwt()] for the weights.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' p <- cbind(x = runif(60), y = runif(60))
 #' w <- spwt(p, k = 4)
@@ -550,7 +550,7 @@ lmspd <- function(y, x, w, int = TRUE) {
 #'   \doi{10.1201/b10905-6}
 #' @seealso [acatlg()] and [gologt()] for maximum likelihood; [goprob()]
 #'   for predicted probabilities.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 300
 #' d <- data.frame(black = rbinom(n, 1, 0.4), agec = rnorm(n))

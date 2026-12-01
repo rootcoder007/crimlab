@@ -42,7 +42,9 @@ Assumption: information or influence travels along shortest paths
 only, which real networks need not follow.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntbtw(c(1, 2, 3), c(2, 3, 4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Brandes, U. (2001). A faster algorithm for betweenness

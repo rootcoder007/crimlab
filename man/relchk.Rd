@@ -116,6 +116,7 @@ number; \code{type} not one of \code{"or"}, \code{"rr"}, \code{"rd"}; both \code
 same row.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 tab <- matrix(c(20, 10, 80, 90), 2,
               dimnames = list(c("A", "B"), c("yes", "no")))
 # 2.25 is the odds ratio of A against B for "yes"
@@ -124,6 +125,7 @@ relchk(tab, 2.25, ref = "B", event = "yes")
 relchk(tab, 0.44, ref = "B", event = "yes")
 # a risk ratio reported as an odds ratio
 relchk(tab, 2.0, type = "or", digits = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Agresti, A. (2013). \emph{Categorical Data Analysis} (3rd ed.). Wiley.

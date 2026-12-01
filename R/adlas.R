@@ -123,7 +123,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 2, pp. 55-127.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [enpath()], [ssinf()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' x <- matrix(rnorm(400), 100, dimnames = list(NULL, paste0("v", 1:4)))
 #' y <- 1 + 2 * x[, 1] - x[, 3] + rnorm(100)

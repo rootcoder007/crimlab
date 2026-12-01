@@ -76,7 +76,7 @@
 #'   26(4), 404-413. \doi{10.1093/biomet/26.4.404}
 #' @seealso [grprr()] for shares and rates by group with comparisons,
 #'   [erlq()] for the answering delays a queue produces.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' rt <- rgamma(400, shape = 4, rate = 0.6)
 #' pr <- sample(c("P1", "P2"), 400, replace = TRUE)

@@ -317,6 +317,7 @@ in [0, 1] and containment probabilities summing to at most 1; unknown
 models and datum types are errors.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # inverse cube detection 0.5, 1 and 2 sweep widths off the track
 ltrlrng(c(0.5, 1, 2), W = 1)
 
@@ -361,6 +362,7 @@ opteffort(day1$map, W = 0.6, effort = 40)
 try(ltrlrng(1, W = -1))
 try(srchpod(1, W = 0.6))
 try(srchscs(c(0.8, 0.8), c(0.5, 0.5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Koopman, B. O. (1946). Search and Screening. OEG Report 56,

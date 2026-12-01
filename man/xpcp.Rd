@@ -93,10 +93,12 @@ inputs are correlated, setting one while holding the others makes rows
 the data never contain.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xpcp(x, f, "prior", newx = x[1:2, ], grid = c(0, 2, 4, 6))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Goldstein, A., Kapelner, A., Bleich, J. and Pitkin, E. (2015). Peeking

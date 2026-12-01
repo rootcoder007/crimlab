@@ -120,11 +120,13 @@ one hidden layer and logistic activation the model is that of
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- scale(cbind(a = runif(200), b = runif(200)))
 y <- sin(3 * x[, 1]) + x[, 2]^2 + rnorm(200, sd = 0.1)
 f <- dnnfit(x, y, size = c(6, 4), decay = 0.01, maxit = 200)
 f
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rumelhart, D. E., Hinton, G. E. and Williams, R. J. (1986). Learning

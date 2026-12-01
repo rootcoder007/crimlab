@@ -101,6 +101,7 @@ across outcomes is formed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(12)
 d <- expand.grid(day = 1:60, area = 1:12)
 d$pm <- rnorm(nrow(d), 20, 5)
@@ -110,6 +111,7 @@ r <- typefx(d, c("assault", "theft"), "pm", x = "pm",
             fe = c("area", "day"))
 r
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

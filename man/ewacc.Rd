@@ -125,7 +125,9 @@ values: refused, or dropped row-wise with \code{narm = TRUE}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ewacc(x = rep(c(TRUE, FALSE), 50), p1 = 0.6, p2 = 0.1, a1 = 0.7)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing

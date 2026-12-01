@@ -42,8 +42,10 @@ flag, or \code{"ok"}, gives \code{"ok"}. Flags are compared as written:
 \code{c("E", "x", "ok")} with a warning naming \code{"e"}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # flags as an Australian table might give them
 qltyrcd(c("", "np", "*", "**", NA), suppr = c("np", "**"), caution = "*")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{limfrom}}, \code{\link{indgap}}.

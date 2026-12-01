@@ -142,7 +142,7 @@
 #'   Brooks/Cole, Boston. Chapter 6.
 #' @seealso [strsmp()], [clssmp()] (systematic pps of clusters), [svymx()]
 #'   and [svyrat()] for the estimates.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' fr <- data.frame(e = runif(200), n = runif(200), calls = rpois(200, 20) + 1)
 #' s <- ppssmp(fr$calls, 20, seed = 3)

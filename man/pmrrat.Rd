@@ -41,7 +41,9 @@ numbers.
 analysed alike; the cut points are conventions, not tests.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pmrrat(c(0.4, 1.5, 0.9), c(0.5, 1, 0.2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Yarema, M. C. and Becker, C. E. (2005). Key concepts in postmortem

@@ -292,6 +292,7 @@ column for the effect.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 400
 x <- matrix(rnorm(n * 3), n)
@@ -301,6 +302,7 @@ f <- cfrst(y, d, x, fold = rep(1:2, length.out = n), ntree = 50,
            m = x[, 1] + 0.5 * (1 + x[, 2]), ps = 0.5)
 f
 cor(f$tau, 1 + x[, 2])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Athey, S., Tibshirani, J. and Wager, S. (2019). Generalized random

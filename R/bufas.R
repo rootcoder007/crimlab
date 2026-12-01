@@ -61,7 +61,7 @@
 #'   prevention activity. *Journal of Quantitative Criminology*, 19(3),
 #'   275-301. \doi{10.1023/A:1024909009240}
 #' @seealso [cgstat()] for the forms of the coordinates.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' p <- cbind(x = runif(200, 0, 5000), y = runif(200, 0, 5000))
 #' b <- bufas(p, site = cbind(c(1000, 3500), c(1200, 3000)),

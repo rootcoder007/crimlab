@@ -100,6 +100,7 @@ its accounts are stated on comparable principles.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # two years of one listed manufacturer (millions)
 altz(
   wc = c(120, 40), re = c(300, 180), ebit = c(90, -15),
@@ -108,6 +109,7 @@ altz(
 )
 altz(120, 300, 90, 600, 1000, 400, model = "nonmfg")
 try(altz(120, 300, 90, 600, 1000, 400))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Altman, E. I. (1968). Financial ratios, discriminant analysis and the

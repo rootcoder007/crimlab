@@ -69,12 +69,14 @@ airport's operating rule as the paper states it, not estimated here.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # wind from the east (70 degrees) at 4 m/s is a 4 m/s tailwind westbound
 tailwd(c(70, 340, 250), c(4, 4, 4))
 # hourly readings to the daily maximum, then Hener's instrument for a
 # municipality under the eastbound approach
 tw <- tailwd(c(70, 90, 250, 260), c(3, 2, 5, 1), by = c(1, 1, 2, 2))
 as.integer(tw$tw > 2.6)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hener, T. (2022). Noise pollution and violent crime. \emph{Journal of

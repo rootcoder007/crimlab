@@ -74,7 +74,7 @@
 #'   Problem-Oriented Guides for Police, Problem-Solving Tools Series No.
 #'   10. Office of Community Oriented Policing Services, U.S. Department of
 #'   Justice, Washington, DC. ISBN 1-932582-93-2.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # burglaries: treated 100 -> 60, buffer 50 -> 40, control 200 -> 180
 #' wdqx(a = c(100, 60), b = c(50, 40), c = c(200, 180))
 #' # Guerette (2009), Appendix D

@@ -82,6 +82,7 @@ of the penalised fit (a Laplace-type approximation), conditional on
 \eqn{\tau}{tau}; the model is not fitted by MCMC.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated survival times in three areas
 w <- rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0))
 i <- 0:29
@@ -90,6 +91,7 @@ t <- 0.5 + ((i * 7) \%\% 11) / 5 * exp(-0.5 * x - 0.3 * (i \%\% 3))
 f <- sfrail(t, as.numeric(i \%\% 5 != 0), x, i \%\% 3 + 1, w)
 f
 summary(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Banerjee, S., Wall, M. M. and Carlin, B. P. (2003). Frailty

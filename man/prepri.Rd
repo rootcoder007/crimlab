@@ -77,10 +77,12 @@ and the M/G/1 limit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # trims (5 min) interrupt full cuts (12.5 min), 5 customers an hour
 prepri(lam = c(5 / 3, 10 / 3), mu = c(12, 24 / 5))
 # Erlang-3 service for the lower class
 prepri(lam = c(5 / 3, 10 / 3), mu = c(12, 24 / 5), cs2 = c(1, 1 / 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

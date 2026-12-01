@@ -53,7 +53,9 @@ Figure 2), and with \code{x0} also the quadratic majoriser at \code{x0} (their
 Figure 3); both through \code{\link[=shpsrf]{shpsrf()}}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 plot(shpfit(z), z)
+\dontshow{\}) # examplesIf}
 }

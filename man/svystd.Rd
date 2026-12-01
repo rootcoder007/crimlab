@@ -252,6 +252,7 @@ standardises counts with a Poisson variance and no design.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 400
 d <- data.frame(region = rep(c("north", "south"), each = n / 2),
@@ -263,6 +264,7 @@ d$victim <- rbinom(n, 1, ifelse(d$age == "18-34", 0.3, 0.15))
 std <- c("18-34" = 0.3, "35-64" = 0.5, "65+" = 0.2)
 svystd(d$victim, d$w, d$age, d$sex, std, d$region, d$block, per = 1000)
 try(svystd(d$victim, d$w, d$age, d$sex, std[1:2], d$region, d$block))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Korn, E. L. and Graubard, B. I. (1999). \emph{Analysis of Health Surveys}.

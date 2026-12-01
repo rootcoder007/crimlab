@@ -56,9 +56,11 @@ the model's comparative static, not an estimate.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- 0:10
 detrsp(x, ben = 3 * sqrt(x) - (x \%\% 3 == 0), sanc = x^1.5,
        p = c(0.1, 0.3, 0.5, 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Becker, G. S. (1968). Crime and punishment: an economic approach.

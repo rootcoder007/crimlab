@@ -109,7 +109,7 @@
 #'   Northwestern University). NCJ 154019.
 #' @seealso [ptstaf()] for officers from workload, [erlstf()] for staff
 #'   from a queue target.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the three schemes of Wilson and Weiss (2014), tables 3.5 to 3.7
 #' srfac(c(8, 10, 12), c(1222.5, 1950.5, 2704))
 #' # the Police Allocation Manual's worksheet 8.2, and the cost of

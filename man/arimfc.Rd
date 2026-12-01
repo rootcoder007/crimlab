@@ -52,10 +52,12 @@ their standard errors come from the filter's predictions.
 difference, with Gaussian white noise; counts treated as continuous.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 48 simulated months of counts
 set.seed(1)
 y <- rpois(48, 50 + 10 * sin(1:48 / 6))
 arimfc(y, h = 6)$fc
+\dontshow{\}) # examplesIf}
 }
 \references{
 Box, G. E. P. and Jenkins, G. M. (1970). \emph{Time Series

@@ -101,10 +101,12 @@ interrupted.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- erlrel(mu = c(2, 4), rho = 2, ra = c(0.5, 1), plen = 2,
             tgt = 0.2, rules = "savg")
 print(r, what = "n110")
 summary(r)$main
+\dontshow{\}) # examplesIf}
 }
 \references{
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP

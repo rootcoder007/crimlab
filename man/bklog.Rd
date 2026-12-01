@@ -64,8 +64,10 @@ Errors: an arrival below 0 or after the horizon; a disposition before
 its arrival or infinite; \code{horizon} not positive; \code{target} below 0.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 bklog(arrive = c(0, 2, 3, 7, 9), dispose = c(5, 4, 12, NA, 15),
       horizon = 20, target = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Little, J. D. C. (1961). A proof for the queuing formula: L

@@ -133,11 +133,13 @@ no more rows than covariates plus two, \code{eff} not finite numbers,
 \code{nrep}, \code{level} or \code{tol} out of range.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 d <- data.frame(age = runif(200, 18, 60), t = rbinom(200, 1, 0.4))
 d$y <- 0.02 * d$age + rnorm(200)
 plntfx(d, "y", "t", x = "age", eff = c(0, 0.25, 0.5), nrep = 200,
        seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lipsitch, M., Tchetgen Tchetgen, E. and Cohen, T. (2010). Negative

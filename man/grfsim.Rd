@@ -121,6 +121,7 @@ distribution agrees).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(runif(30), runif(30))
 v <- sin(3 * p[, 1]) + rnorm(30, sd = 0.1)
@@ -128,6 +129,7 @@ vg <- list(model = "exponential", nugget = 0.01, psill = 0.5, range = 0.3)
 g <- as.matrix(expand.grid(seq(0, 1, 0.25), seq(0, 1, 0.25)))
 s <- grfsim(p, v = v, at = g, vgm = vg, nsim = 50, seed = 2)
 cbind(pred = s$pred, simmean = rowMeans(s$sim))[1:5, ]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Schabenberger, O. and Gotway, C. A. (2005). \emph{Statistical

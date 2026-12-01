@@ -344,7 +344,7 @@
 #' @seealso [kmrec()] for Kaplan-Meier curves and the log-rank test,
 #'   [spcure()] for a split-population model, [cmprk()] for competing
 #'   events, [rskval()] to validate predicted risks.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 200
 #' prior <- rbinom(n, 1, 0.4)

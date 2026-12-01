@@ -94,7 +94,7 @@
 #'   statistical model of criminal behavior. *Mathematical Models and
 #'   Methods in Applied Sciences*, 18(supp01), 1249-1267.
 #'   \doi{10.1142/S0218202508003029}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- sdbsim(20, 50, a0 = 1 / 30, omega = 1 / 15, eta = 0.03,
 #'             gam = 0.02, theta = 0.5, seed = 1)
 #' s
@@ -190,7 +190,7 @@ print.sdbsim <- function(x, ...) {
 #'   patterns in urban crime: hotspots, bifurcations, and suppression.
 #'   *SIAM Journal on Applied Dynamical Systems*, 9(2), 462-483.
 #'   \doi{10.1137/090759069}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' sdbthr(a0 = 1, omega = 1, eps = 2, dif = 1, gam = 1, eta = 0.01)
 #' sdbthr(a0 = 1, omega = 1, eps = 0, dif = 1, gam = 1, eta = 0.01)$unstable
 #' @export

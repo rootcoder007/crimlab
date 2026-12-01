@@ -106,6 +106,7 @@ the effective size, which is a heuristic, not an exact result, for
 complex designs.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 12\% of 400 respondents, standard error 2.1 points, 38 design df
 svypci(0.12, 0.021, 400, df = 38)
 for (m in c("beta", "wilson", "logit", "wald")) {
@@ -115,6 +116,7 @@ for (m in c("beta", "wilson", "logit", "wald")) {
 svypci(0.01, 0.008, 400, df = 38, method = "wald")
 svypci(0.01, 0.008, 400, df = 38, method = "wilson")
 try(svypci(1.2, 0.1, 400))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Korn, E. L. and Graubard, B. I. (1998). Confidence intervals for

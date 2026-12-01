@@ -134,6 +134,7 @@ results.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 n <- 500
 x <- cbind(age = rnorm(n), prior = rpois(n, 2))
@@ -144,6 +145,7 @@ aipwx(y, d, x = x)$tab
 r <- rbinom(n, 1, plogis(-1 + 0.8 * d + 0.5 * x[, 1]))
 aipwx(r, d, x = x, fam = "binomial")$tab
 try(aipwx(y, d))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Robins, J. M., Rotnitzky, A. and Zhao, L. P. (1994). Estimation of

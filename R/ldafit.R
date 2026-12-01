@@ -91,7 +91,7 @@
 #'   problems. *Annals of Eugenics*, 7(2), 179-188.
 #'   \doi{10.1111/j.1469-1809.1936.tb02137.x}
 #' @seealso [knnfit()], [nbfit()], [lgtreg()], [rfcls()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = rnorm(150), b = rnorm(150))
 #' y <- factor(ifelse(x[, 1] + x[, 2] + rnorm(150) > 0, "yes", "no"))

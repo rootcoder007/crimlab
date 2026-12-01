@@ -66,8 +66,10 @@ defaults are the words of Canadian oversight bodies; give a body's own
 for a subject official).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ovrsoc(c("Subject Officials\nSO #1 Interviewed\nSO #2 Declined",
          "Two subject officials were designated.",
          "Witness Officials\nWO #1\nWO #2",
          "No officers are named here."))
+\dontshow{\}) # examplesIf}
 }

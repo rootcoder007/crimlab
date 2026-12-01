@@ -35,7 +35,7 @@
 #'   first `-`; none for a preset of one's own unless given here.
 #' @return `data`, invisibly, when it passes; otherwise an error naming each
 #'   missing column and each unknown label with its column.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a table laid out as the published OTIS b03 table, simulated
 #' d <- data.frame(
 #'   EndFiscalYear = rep(2021:2022, each = 4),

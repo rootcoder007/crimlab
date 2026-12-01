@@ -85,6 +85,7 @@ Errors: a block that is not numeric or holds an infinite value; an
 accumulator that does not come from \code{onlsmry()}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- stats::rnorm(1000) # simulated
 # accumulate in blocks of 100
@@ -99,6 +100,7 @@ all.equal(smrystat(smrymrg(a, b)), smrystat(acc))
 # an empty accumulator reports nothing rather than zero
 smrystat(onlsmry())
 try(onlsmry(c("a", "b")))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).

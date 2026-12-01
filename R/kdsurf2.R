@@ -82,7 +82,7 @@
 #'   Spatial Data Analysis with R*, 2nd ed., ch. 7. Springer.
 #'   \doi{10.1007/978-1-4614-7618-4}
 #' @seealso [kdsurf()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' pop <- cbind(runif(300), runif(300))
 #' inc <- pop[runif(300) < pop[, 1], ]

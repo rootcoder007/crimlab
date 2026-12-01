@@ -103,7 +103,7 @@
 #'   Morris, T. P., White, I. R. and Crowther, M. J. (2019). Using
 #'   simulation studies to evaluate statistical methods. *Statistics in
 #'   Medicine*, 38(11), 2074-2102. \doi{10.1002/sim.8086}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' d <- data.frame(age = runif(200, 18, 60), t = rbinom(200, 1, 0.4))
 #' d$y <- 0.02 * d$age + rnorm(200)

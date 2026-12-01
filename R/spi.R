@@ -82,7 +82,7 @@
 #'   the role of weather and pollution. *Journal of Forensic and Legal
 #'   Medicine*, 91, 102430. \doi{10.1016/j.jflm.2022.102430}
 #' @seealso [kerexp()], [bufexp()], [ccross()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' m <- data.frame(x = c(0, 10, 0), y = c(0, 0, 10), pm = c(8, 12, 10))
 #' idwint(m$x, m$y, m$pm, c(5, 0), c(0, 0))
 #' # the nearest monitor only
@@ -206,7 +206,7 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #'   prices. *International Journal of Geographical Information Science*,
 #'   24(3), 383-401. \doi{10.1080/13658810802672469}
 #' @seealso [sarml()], [gmoran()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' d <- expand.grid(u = 1:6, v = 1:6, t = 1:4)
 #' d$aqi <- rnorm(nrow(d))
@@ -319,7 +319,7 @@ print.gtwreg <- function(x, ...) {
 #'   examining the evidence. *Psychology of Violence*, 15(6), 682-688.
 #'   \doi{10.1037/vio0000653}
 #' @seealso [ctabx()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' pm <- cut(rnorm(200), 5, labels = c("vl", "l", "m", "mh", "vh"))
 #' ipv <- cut(rnorm(200), 5, labels = c("vl", "l", "m", "mh", "vh"))

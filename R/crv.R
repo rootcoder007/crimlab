@@ -84,7 +84,7 @@
 #' @seealso [ctabx()] for the table from records, the tests and the exact
 #'   test; [exptrnd()] for the Cochran-Armitage test of a trend in
 #'   proportions when the columns are ordered.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # use of force by weapon, counted
 #' tab <- matrix(c(30, 6, 2, 9, 14, 3, 1, 4, 11), 3,
 #'               dimnames = list(c("none", "knife", "gun"),

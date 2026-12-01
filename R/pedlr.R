@@ -156,7 +156,7 @@
 #'   \doi{10.1201/9780367527709-8}
 #' @seealso [kinidx()] and [patidx()] for single relationships, [lrpost()]
 #'   to combine a ratio with prior odds.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # is AF the father of C? The mother M is typed too.
 #' trio <- data.frame(id = c("AF", "M", "C"), fid = c(NA, NA, "AF"),
 #'                    mid = c(NA, NA, "M"))

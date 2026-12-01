@@ -55,8 +55,10 @@ assumption: a description of the graph as recorded (missing ties
 lower every count).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ntdeg(c("a", "a", "b", "a"), c("b", "c", "c", "b"))
 ntdeg(c("a", "a"), c("b", "c"), nodes = c("c", "b", "a", "z"), dir = TRUE)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wasserman, S. and Faust, K. (1994). \emph{Social Network Analysis:

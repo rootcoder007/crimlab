@@ -143,6 +143,7 @@ columns by default; here they are used as given.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = rnorm(200), b = rnorm(200))
 y <- factor(ifelse(x[, 1]^2 + x[, 2]^2 > 1.4, "fail", "none"),
@@ -150,6 +151,7 @@ y <- factor(ifelse(x[, 1]^2 + x[, 2]^2 > 1.4, "fail", "none"),
 f <- svmfit(x, y, cost = 2, cw = c(none = 1, fail = 3))
 f
 predict(f, cbind(a = c(0, 2), b = c(0, 0)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cortes, C. and Vapnik, V. (1995). Support-vector networks. \emph{Machine

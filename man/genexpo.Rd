@@ -54,9 +54,11 @@ The answers are what the respondent knows; an unknown answer is not imputed.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA))
 genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA),
                     partial = "lowerbnd")
+\dontshow{\}) # examplesIf}
 }
 \references{
 McQuaid RJ, Bombay A, McInnis OA, Humeny C, Matheson K, Anisman H

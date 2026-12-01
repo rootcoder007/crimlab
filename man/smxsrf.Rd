@@ -83,12 +83,14 @@ The paper's example (p. 227): \eqn{n = 4}{n = 4}, \eqn{x_1 = (0, 0)}{x1 =
 \eqn{\varepsilon}{e} (\eqn{O(n_g^2 n^2)}{O(ng^2 n^2)} with \code{full}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 X <- rbind(c(0, 0), c(5, 0), c(2, -1), c(3, 1))
 D <- matrix(0, 4, 4)
 D[4, 1:3] <- D[1:3, 4] <- c(5, 3, 2)
 s <- smxsrf(X, D, k = 4, eps = c(2, 5), xlim = c(-2, 8),
             ylim = c(-4, 4), ngrid = 21, root = TRUE)
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global

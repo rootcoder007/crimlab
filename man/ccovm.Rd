@@ -35,11 +35,13 @@ algorithm). Assumptions: none; the result is a description, and it is
 positive semi-definite up to rounding.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 X <- cbind(a = c(1, 2, 3, 4), b = c(2, 4, 7, 8), c = c(5, 3, 2, 1))
 ccovm(X)
 all.equal(ccovm(X), stats::cov(X))
 ccovm(data.frame(u = 1:5, v = c(2, 1, 4, 3, 6)))
 try(ccovm(1:5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).

@@ -44,9 +44,11 @@ method, not its exact algorithm; the space is identified up to
 rotation and reflection.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 Y <- matrix(sample(1:4, 60, replace = TRUE), 15, 4)
 ordocl(Y, ndim = 1, maxit = 20)$correct
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hare, C., Liu, T.-P. and Lupton, R. N. (2018). What

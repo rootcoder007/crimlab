@@ -75,12 +75,14 @@ shares \eqn{P_{gj}}{P_gj} and the weights \eqn{w_{gj}}{w_gj} as above.
 intervals are asymptotic and poor in small arms.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the CRISP trial (Bang et al. 2004, table 7)
 x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE,
             dimnames = list(c("treatment", "control"),
                             c("treatment", "control", "dk")))
 blndix(x)
 try(blndix(x[, 1:2]))
+\dontshow{\}) # examplesIf}
 }
 \references{
 James, K. E., Bloch, D. A., Lee, K. K., Kraemer, H. C. and Fuller,

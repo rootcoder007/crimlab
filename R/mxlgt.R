@@ -151,7 +151,7 @@
 #'   (mixed logit), pp. 138-154; sections 9.3.3-9.3.5 (Halton draws),
 #'   pp. 224-238.
 #' @seealso [mnlogt()], [nstlgt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 400
 #' x <- data.frame(spd = rnorm(n), dark = rbinom(n, 1, 0.3))

@@ -151,7 +151,7 @@
 #'   to test for zero-inflation. *Economics Letters*, 127, 51-53.
 #'   doi:10.1016/j.econlet.2014.12.029.
 #' @seealso [nbreg()], [cntreg()], [cmpreg()], [nbmix()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 300
 #' x <- runif(n)

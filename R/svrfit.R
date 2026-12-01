@@ -85,7 +85,7 @@
 #'   vector machines. *ACM Transactions on Intelligent Systems and
 #'   Technology*, 2(3), 27. \doi{10.1145/1961189.1961199}
 #' @seealso [svmfit()], [svmkr()], [krrfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = runif(80), b = runif(80))
 #' y <- sin(4 * x[, 1]) + x[, 2] + rnorm(80, sd = 0.1)

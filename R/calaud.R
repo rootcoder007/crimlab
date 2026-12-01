@@ -118,7 +118,7 @@
 #' @seealso [scrdsp()] for the spread of the scores themselves,
 #'   [fairsim()] for recorded outcomes that follow enforcement, and
 #'   [stats::cor.test()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' d <- fairsim(4000, nareas = 24, bias = 0.5, seed = 1)
 #' # the recorded outcome is `det`: the incidents that were detected
@@ -217,7 +217,7 @@ calaud <- function(area, risk = NULL, outcome = NULL, group = NULL,
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' g <- rep(c("x", "y", "z"), c(40, 40, 20))
 #' s <- rnorm(100, c(x = 0, y = 0.5, z = 1)[g])

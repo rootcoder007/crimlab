@@ -304,6 +304,7 @@ samples of full rank.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 n <- 300
 d <- data.frame(prior = rpois(n, 2), trial = rbinom(n, 1, 0.3))
@@ -315,6 +316,7 @@ r$eq
 plot(r, term = "trial")
 qntreg(mo, d, tau = 0.5, se = "nid")$coef
 try(qntreg(mo, d, tau = 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Koenker, R. and Bassett, G. (1978). Regression quantiles.

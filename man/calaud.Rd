@@ -136,12 +136,14 @@ that group's areas; it does not say which order is right or why.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 d <- fairsim(4000, nareas = 24, bias = 0.5, seed = 1)
 # the recorded outcome is `det`: the incidents that were detected
 r <- calaud(d$area, d$risk, d$det, d$group, nperm = 499, seed = 1)
 r$groups
 r$spear
+\dontshow{\}) # examplesIf}
 }
 \references{
 Spearman, C. (1904). The proof and measurement of

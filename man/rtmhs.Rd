@@ -62,11 +62,13 @@ Errors: non-finite counts or cut, a negative weight, lengths or names
 that do not match, no place with weight above the cut.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 mu <- rgamma(300, 2, 0.5)
 x1 <- rpois(300, mu)
 x2 <- rpois(300, mu)
 rtmhs(x1, x2, cut = quantile(x1, 0.9))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Barnett, A. G., van der Pols, J. C. and Dobson, A. J. (2005).

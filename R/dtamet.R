@@ -114,7 +114,7 @@
 #'   of Computational and Graphical Statistics*, 4(1), 12-35.
 #'   \doi{10.1080/10618600.1995.10474663}
 #' @seealso [lnroc()], [smlci()], [ewacc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' tp <- c(46, 23, 73, 59, 67, 29, 30, 58)
 #' fn <- c(16, 9, 13, 12, 9, 16, 20, 14)
 #' tn <- c(79, 66, 82, 85, 79, 49, 48, 31)

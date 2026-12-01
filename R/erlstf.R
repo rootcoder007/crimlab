@@ -184,7 +184,7 @@
 #'   \doi{10.1111/j.1937-5956.2007.tb00164.x}
 #' @seealso [erlq()] for the measures at given numbers, [shmin()] for the
 #'   shifts that cover the numbers, [srfac()] for absences.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lam <- c(20, 15, 12, 10, 12, 20, 40, 60, 70, 75, 80, 80,
 #'          85, 80, 80, 85, 90, 95, 90, 80, 70, 55, 40, 30)
 #' # 90 per cent of calls answered within 15 seconds, 4-minute calls

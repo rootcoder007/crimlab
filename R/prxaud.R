@@ -126,7 +126,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   \url{https://fairmlbook.org/}
 #' @seealso [fair()], [fairdf()], [suplrn()], [lgtreg()], [rfor()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 400
 #' a <- rbinom(n, 1, 0.5)

@@ -111,6 +111,7 @@ normalisation (Garcia-Romero and Espy-Wilson 2011) are offered in \code{\link[=p
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 rec <- lapply(1:8, function(j) {
   matrix(rnorm(200, rep(c(j \%\% 2, -1), each = 100)), 100)
@@ -120,6 +121,7 @@ ubm <- list(w = c(0.5, 0.5), mu = rbind(c(0, -1), c(1, -1)),
 iv <- ivtrn(ubm, rec, r = 2, maxit = 5)
 iv
 plot(iv)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

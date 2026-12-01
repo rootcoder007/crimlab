@@ -68,7 +68,7 @@
 #'   Spiegelhalter, D. J. (2005). Funnel plots for comparing
 #'   institutional performance. *Statistics in Medicine*, 24(8), 1185-1202.
 #'   \doi{10.1002/sim.1970}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' plotlrnz(c(0, 0, 1, 1, 2, 3, 8, 25))
 #' plotfnl(obs = c(4, 20, 50, 2), expd = c(5, 22, 40, 20),
 #'         area = c("a", "b", "c", "d"))
@@ -196,7 +196,7 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #'   American Statistical Association*, 82(398), 424-436.
 #'   \doi{10.2307/2289444}
 #' @seealso [cconc()] for the Gini coefficient and its interval.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- c(rnorm(100), rnorm(100, 2))
 #' g <- rep(c("a", "b"), each = 100)
@@ -427,7 +427,7 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #'   perception of time series visualizations. *Proceedings of the SIGCHI
 #'   Conference on Human Factors in Computing Systems*, 1303-1312.
 #'   \doi{10.1145/1518701.1518897}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' days <- seq(as.Date("2024-01-01"), as.Date("2024-03-31"), by = "day")
 #' plotcal(days, seq_along(days) %% 7)
 #' d <- expand.grid(year = 2015:2020, area = c("n", "s", "e"))
@@ -593,7 +593,7 @@ plotbump <- function(y, prd, grp, desc = TRUE, ..., main = NULL, col = NULL,
 #' @param col,pal As for [plotlrnz()].
 #' @return Invisibly, a data frame of the points drawn: `panel`, `t`, `est`,
 #'   `lo` and `hi`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)
 #' first <- rep(c(2019, 2021, NA), each = 4)
@@ -673,7 +673,7 @@ plotevgrid <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' @inheritParams qntreg
 #' @return Invisibly, a data frame of the points drawn: `cohort`, `evtm`
 #'   (periods since adoption) and `value`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2012:2024, town = LETTERS[1:12])
 #' i <- match(d$town, LETTERS)
 #' d$first <- rep(c(2018, 2021, NA), each = 4)[i]

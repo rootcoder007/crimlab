@@ -40,9 +40,11 @@ cast; a vote is classified correctly when \eqn{p > 0.5} for a yea and
 are taken as given.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 v <- matrix(rbinom(20, 1, 0.5), 4, 5)
 irtlik(v, matrix(rnorm(4)), rep(0, 5), matrix(rnorm(5)))$loglik
+\dontshow{\}) # examplesIf}
 }
 \references{
 Clinton, J., Jackman, S. and Rivers, D. (2004). The

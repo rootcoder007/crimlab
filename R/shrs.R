@@ -54,7 +54,7 @@
 #'   succession, and statistical inference. *Journal of the American
 #'   Statistical Association*, 22(158), 209-212.
 #'   \doi{10.1080/01621459.1927.10502953}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated stops by division
 #' stops <- data.frame(division = c("North", "South", "East"),
 #'                     stops = c(412, 77, 3))

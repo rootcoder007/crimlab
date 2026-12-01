@@ -42,7 +42,7 @@
 #' 529-550. \doi{10.1007/BF02294553} (eq. 28 cites Tucker 1951 for the
 #' congruence coefficient).
 #' @seealso [smxlsm()], [smxtnl()], [plot.smxloc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 #' D <- (D + t(D)) / 2
@@ -82,7 +82,7 @@ print.smxloc <- function(x, ...) {
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 #' r <- smxloc((D + t(D)) / 2, nstart = 20, anchor = 1:3)
@@ -157,7 +157,7 @@ plot.smxloc <- function(x, which = c("hist", "minima", "config"),
 #' of Mathematical and Statistical Psychology, 24(1), 101-110.
 #' \doi{10.1111/j.2044-8317.1971.tb00452.x}
 #' @seealso [smxloc()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- smxlsm(n = c(5, 6), ndim = 1:2, err = c(0, 50), nstart = 10)
 #' s
 #' @export
@@ -177,7 +177,7 @@ smxlsm <- function(n = c(5, 10, 20, 40), ndim = c(1, 2, 3, 5, 10),
 #' @param x A [smxlsm()] result.
 #' @inheritParams adlas
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' print(smxlsm(n = 5, ndim = 1:2, err = c(0, 50), nstart = 5))
 #' @export
 print.smxlsm <- function(x, ...) {
@@ -224,7 +224,7 @@ print.smxlsm <- function(x, ...) {
 #' global optimization in multidimensional scaling. Psychometrika, 61(3),
 #' 529-550. \doi{10.1007/BF02294553}
 #' @seealso [smxloc()], [smxtnl()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' N <- matrix(rpois(36, 8), 6)
 #' g <- smxgrv(N)

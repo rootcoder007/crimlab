@@ -74,7 +74,7 @@
 #'   Recognition Workshop*, 213-218. International Speech Communication
 #'   Association.
 #' @seealso [mfccx()], [gmmubm()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(rnorm(500, 3, 2), rexp(500))
 #' w <- cepnm(x, "warp", win = 101)

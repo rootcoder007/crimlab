@@ -33,9 +33,11 @@ for example with \code{\link[=procrs]{procrs()}}.
 unfolding that produced \code{xr}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 u <- smunf(matrix(runif(12), 3), maxit = 20)
 ipsrec(u$xr, u$xs)$ideal
+\dontshow{\}) # examplesIf}
 }
 \references{
 Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,

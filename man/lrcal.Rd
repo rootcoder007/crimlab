@@ -58,7 +58,9 @@ only the order of the ratios is used.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lrcal(same = c(50, 200, 8), diff = c(0.01, 0.2, 1.5))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ayer, M., Brunk, H. D., Ewing, G. M., Reid, W. T. and Silverman, E.

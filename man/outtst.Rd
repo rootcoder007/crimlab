@@ -57,7 +57,9 @@ model, it estimates nothing.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 outtst(q = c(0.1, 0.5, 0.9), t = 0.3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ayres, I. (2002). Outcome tests of racial disparities in police

@@ -76,9 +76,11 @@ otherwise a least-squares fit to \eqn{B}, not to the dissimilarities.
 \eqn{B}, no iteration.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(40), 10)))
 cmdsf(D)$fit
+\dontshow{\}) # examplesIf}
 }
 \references{
 Torgerson, W. S. (1952). Multidimensional scaling: I.

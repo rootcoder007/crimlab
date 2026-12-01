@@ -286,6 +286,7 @@ same \eqn{W}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 240
 d <- data.frame(region = rep(c("north", "south"), each = n / 2),
@@ -300,6 +301,7 @@ svyglr(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
 svyglr(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
        fam = "binomial", type = "jkn")$coef
 try(svyglr(d$victim, d["age"], d$w, d$region, d$region))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Binder, D. A. (1983). On the variances of asymptotically normal

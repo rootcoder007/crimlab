@@ -114,6 +114,7 @@ housing figures) are accepted as approximations.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up numbers in the layout of a population profile table, for one
 # place and two groups (the published tables hold many more rows)
 nm <- c(
@@ -142,6 +143,7 @@ x <- data.frame(
 )
 p <- cnsprof(x)
 cnscwb(p, groups = c("Indigenous identity", "Non-Indigenous"), minpop = 0)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Indigenous Services Canada (2019). Report on trends in First

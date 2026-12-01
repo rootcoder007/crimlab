@@ -107,12 +107,14 @@ the log jump and its p-value in the axis title, and returns a list of
 what it drew (\code{bins}, \code{fit}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 rddens(runif(3000, -1, 1))
 # bunching just above the cutoff
 r <- rddens(c(runif(3000, -1, 1), runif(300, 0, 0.1)))
 r
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 McCrary, J. (2008). Manipulation of the running variable in the

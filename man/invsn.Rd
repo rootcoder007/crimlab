@@ -139,12 +139,14 @@ the readings it has, which favours inversions on days with few.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 invsn(c(10, 5, 2), c(8, 6, 2))
 # three-hourly readings, one row per day: inverted when every reading is
 invsn(c(1, 2, 3, 1, 2, 3), c(4, 5, 6, 4, 1, 6), by = c(1, 1, 1, 2, 2, 2))
 invsn(c(10, 5, 2), c(8, 6, 2), sign = "ground", brk = c(-Inf, -1, 0, Inf))
 # the share of days without an inversion and the support (check 3)
 attr(invsn(c(10, 5, 2), c(8, 6, 2)), "diag")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

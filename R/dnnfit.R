@@ -85,7 +85,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 8, pp. 311-323.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [mlpfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- scale(cbind(a = runif(200), b = runif(200)))
 #' y <- sin(3 * x[, 1]) + x[, 2]^2 + rnorm(200, sd = 0.1)

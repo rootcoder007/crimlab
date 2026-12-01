@@ -50,7 +50,7 @@
 #'   autoregressive-moving average models by means of Kalman filtering.
 #'   *Journal of the Royal Statistical Society C*, 29(3), 311-322.
 #'   \doi{10.2307/2346910}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 48 simulated months of counts
 #' set.seed(1)
 #' y <- rpois(48, 50 + 10 * sin(1:48 / 6))
@@ -110,7 +110,7 @@ arimfc <- function(y, h = 12) .sv("arimfc", list(y = y, h = h), "tsfit")
 #'   autoregressive-moving average models by means of Kalman filtering.
 #'   *Journal of the Royal Statistical Society C*, 29(3), 311-322.
 #'   \doi{10.2307/2346910}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' y <- rpois(60, 50 + 10 * sin(2 * pi * (1:60) / 12))
 #' sarfc(y, h = 6)[c("mape", "rmse")]
@@ -164,7 +164,7 @@ sarfc <- function(y, h = 12, order = c(1, 1, 1), seasonal = c(0, 1, 1, 12)) {
 #'   *Philosophical Transactions of the Royal Society A*, 187, 253-318.
 #'   \doi{10.1098/rsta.1896.0007}
 #'
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated events of three categories in 20 areas
 #' set.seed(1)
 #' a <- sprintf("%02d", 1:20)
@@ -246,7 +246,7 @@ catcor <- function(units) {
 #'   Kloeden, P. E. and Platen, E. (1992). *Numerical Solution of
 #'   Stochastic Differential Equations*. Springer.
 #'   \doi{10.1007/978-3-662-12616-5}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' y <- rpois(200, 20)
 #' ousim(y, npath = 20, days = 30)$q
@@ -312,7 +312,7 @@ ousim <- function(y, npath = 100, days = 365, dt = 1, seed = 42) {
 #'   Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.
 #'   (2007). *Numerical Recipes: The Art of Scientific Computing*, 3rd ed.
 #'   Cambridge University Press.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' f <- fpdens(rpois(200, 20))
 #' f$peak
@@ -365,7 +365,7 @@ fpdens <- function(y, ngrid = 64, nstep = 200) {
 #' @references D'Orsogna, M. R. and Perc, M. (2015). Statistical physics
 #'   of crime: a review. *Physics of Life Reviews*, 12, 1-21.
 #'   \doi{10.1016/j.plrev.2014.11.001}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lvfit(c(410, 455, 430, 470, 520, 498, 515), year = 2017:2023)$period
 #' @family counts over time
 #' @export

@@ -148,12 +148,14 @@ nine points of their Table 1: minimum variance 0.19883320109211).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 f <- shpfit(z)
 f$center
 f$var
 shpfit(z, p = Inf, rotate = TRUE)$angle
+\dontshow{\}) # examplesIf}
 }
 \references{
 Van Deun, K. and Groenen, P. J. F. (2005). Majorization

@@ -146,12 +146,14 @@ its optimiser and its centring differ, so smooths agree closely, not exactly.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = runif(300, 18, 60), prior = runif(300, 0, 10))
 y <- rbinom(300, 1, plogis(-1 + sin(x[, 1] / 8) + 0.2 * x[, 2]))
 f <- gamfit(x, y, "binomial", nseg = 10)
 f
 plot(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Eilers, P. H. C. and Marx, B. D. (1996). Flexible smoothing with

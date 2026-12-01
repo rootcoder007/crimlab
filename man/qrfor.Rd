@@ -89,11 +89,13 @@ interpolation between outcome values.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(runif(300 * 2), 300)
 y <- rpois(300, exp(1 + 2 * x[, 1]))
 f <- qrfor(x, y, newx = cbind(c(0.1, 0.9), 0.5), ntree = 100)
 f$q
+\dontshow{\}) # examplesIf}
 }
 \references{
 Meinshausen, N. (2006). Quantile regression forests. \emph{Journal of

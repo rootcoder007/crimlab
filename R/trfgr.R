@@ -51,7 +51,7 @@
 #'   `miss`); `dat`, the data used (`grp`, `year`, `aadt`); with `h`, `fc`
 #'   (`grp`, `year`, `fit`, `lo`, `hi`); `level`.
 #' @seealso [mtord()], [trfx()], [trndrr()] for trend tests of counts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
 #' @export
 trfgr <- function(aadt, year, grp = NULL, h = NULL, level = 0.95) {

@@ -149,7 +149,7 @@
 #'   National Emergency Number Association (2026). *NENA Standard for 9-1-1
 #'   Call Processing*, NENA-STA-020.2-2026.
 #' @seealso [erlstf()] for the servers each period needs to meet a target.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # calls per hour over a day, 4-minute calls (15 per hour per call-taker)
 #' lam <- c(20, 15, 12, 10, 12, 20, 40, 60, 70, 75, 80, 80,
 #'          85, 80, 80, 85, 90, 95, 90, 80, 70, 55, 40, 30)

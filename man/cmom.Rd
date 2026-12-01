@@ -47,11 +47,13 @@ values and kurtosis four; any \code{NA} or \code{NaN} makes every entry \code{Na
 constant vector has variance 0 and \code{NaN} shape statistics.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cmom(c(2, 4, 4, 4, 5, 5, 7, 9))
 m <- cmom(1:10)
 all.equal(m[["variance"]], stats::var(1:10))
 cmom(c(-2, -1, 0, 1, 2))[["skewness"]]
 cmom(c(1, 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Joanes, D. N. and Gill, C. A. (1998). Comparing measures

@@ -74,9 +74,11 @@ autocorrelation. At least 4 units, a non-constant \code{x} and \eqn{S_0 >
 0}{S0 > 0} are needed.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))
 gearc(p[, 1] + p[, 2] + rnorm(50, sd = 0.1), spwt(p, k = 4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Geary, R. C. (1954). The contiguity ratio and statistical

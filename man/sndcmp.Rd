@@ -176,6 +176,7 @@ The plot draws four panels, the series, the trend, the
 seasonal part and the remainder, and returns the components drawn.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(10, 14, 8, 12, 11, 15, 9, 13, 13, 17, 10, 15, 14, 19, 12, 16)
 d <- sndcmp(x, per = 4)
 d$figure
@@ -186,6 +187,7 @@ head(s$comp)
 op <- par(no.readonly = TRUE)
 plot(s)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cleveland, R. B., Cleveland, W. S., McRae, J. E. and Terpenning, I.

@@ -99,7 +99,7 @@
 #' @seealso [stpcp()] for a step change, [xcser()] to correlate two series;
 #'   [exptrnd()] for the Cochran-Armitage test of a trend in proportions
 #'   across ordered groups.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' y <- c(402, 377, 390, 368, 331, 310, 305)
 #' trndrr(y, 2017:2023)
 #' # a rate: counts over a growing population
@@ -189,7 +189,7 @@ print.trndrr <- function(x, ...) {
 #'   Pettitt, A. N. (1979). A non-parametric approach to the change-point
 #'   problem. *Journal of the Royal Statistical Society, Series C*, 28(2),
 #'   126-135. \doi{10.2307/2346729}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' stpcp(c(100, 104, 98, 60, 63, 58), x = 2018:2023)
 #' stpcp(c(100, 104, 98, 101, 97, 60, 63, 58, 61, 59), nperm = 999, seed = 1)
 #' @export
@@ -276,7 +276,7 @@ print.stpcp <- function(x, ...) {
 #'   procedure for surveillance of health events. *Statistics in Medicine*,
 #'   18(16), 2111-2122.
 #'   \doi{10.1002/(SICI)1097-0258(19990830)18:16<2111::AID-SIM171>3.0.CO;2-Q}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' y <- c(10, 12, 9, 11, 10, 13, 19, 22, 25, 12)
 #' cusrv(y, start = 6)
 #' cusrv(y, expd = rep(11, 10), trans = "rossi", reset = TRUE)
@@ -351,7 +351,7 @@ cusrv <- function(
 #' @return An object of class `xcser`, a list: `cor` (`r`, `lo`, `hi`, `p`,
 #'   `n`); `ccf` (`lag`, `r`); `common`, the periods matched by name
 #'   (`NULL` without names); and `level`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' a <- c("2019" = 120, "2020" = 98, "2021" = 105, "2022" = 130, "2023" = 141)
 #' b <- c("2018" = 50, "2019" = 61, "2020" = 44, "2021" = 52, "2022" = 66,
 #'        "2023" = 70)

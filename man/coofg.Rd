@@ -47,9 +47,11 @@ offenders, \eqn{O(\sum_I m_I^2)}{O(sum over incidents of m^2)} for
 the paragraph above qualifies.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- coofg(inc = c(1, 1, 1, 2, 2, 3), off = c("a", "b", "c", "a", "b", "d"))
 g$edges
 ntdeg(g$edges$from, g$edges$to, w = g$edges$w, nodes = g$nodes)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Reiss, A. J. (1988). Co-offending and criminal careers.

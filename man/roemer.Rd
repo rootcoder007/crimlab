@@ -116,9 +116,11 @@ Missing values: refused unless \code{narm = TRUE}. Types are sorted as
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(10, 12, 15, 20, 5, 8, 9, 14)
 ty <- rep(c("t1", "t2"), each = 4)
 roemer(y, ty, probs = c(0.25, 0.5, 0.75, 1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Roemer, J. E. (1998). \emph{Equality of Opportunity}. Cambridge,

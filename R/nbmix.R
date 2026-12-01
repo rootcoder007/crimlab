@@ -129,7 +129,7 @@
 #'   for vehicle crash data analysis. *Accident Analysis and Prevention*,
 #'   41(4), 683-691. doi:10.1016/j.aap.2009.03.007.
 #' @seealso [zicnt()], [cmpreg()], [nbreg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' x <- runif(400)
 #' g <- runif(400) < 0.4

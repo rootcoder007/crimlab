@@ -414,6 +414,7 @@ message names \code{var = "jkn"}); and
 those of \code{\link[=svymx]{svymx()}} (a stratum with one first-stage unit among them).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 np <- 400
 pop <- data.frame(
@@ -438,6 +439,7 @@ ncvrt(inc, pop, "violent", est = "total", pool = 2009:2010, var = "brr")
 ncvrt(inc, pop, "violent", est = "prev", year = 2010)
 ncvrt(inc, pop, "violent", est = "prev", year = 2010, prev = "old")
 try(ncvrt(inc, pop, "burglary"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). \emph{User's Guide

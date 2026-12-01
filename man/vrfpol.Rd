@@ -188,6 +188,7 @@ and the unexposed as alike apart from the exposure. The assumption log
 checks the ranges of the inputs, not these.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- vrfpol("no2", demo = TRUE)
 r$status
 r$pipeline$paf
@@ -211,6 +212,7 @@ bad <- vrfpol("no2", expomean = 20, expoprev = 1, brate = 0.008)
 bad$status
 # ... and an argument it cannot use is an error report, not an R error.
 vrfpol("no2")$error
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levin, M. L. (19(3)53). The occurrence of lung cancer in man. \emph{Acta Unio

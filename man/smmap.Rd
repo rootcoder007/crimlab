@@ -55,9 +55,11 @@ the coordinates of \code{polys} (x horizontal, y vertical, at an aspect of
 1), with no axes drawn.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 p <- list(sq(0, 0), sq(1, 0), sq(0, 1), sq(1, 1))
 v <- cbind(`2022` = c(3, 8, 5, 1), `2023` = c(4, 9, 2, 1),
            `2024` = c(6, 12, 2, 0))
 smmap(p, v, brk = 3)
+\dontshow{\}) # examplesIf}
 }

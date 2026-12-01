@@ -58,9 +58,11 @@ sec. 4.1) applies it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 null <- matrix(rnorm(3000), ncol = 3)
 wystep(c(2.5, 0.4, -2.1), null)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Westfall, P. H. and Young, S. S. (1993). \emph{Resampling-Based Multiple

@@ -234,6 +234,7 @@ estimate.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # monthly burglaries, with two months missing
 y <- c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80)
 k <- kalfl(y, h = 3)
@@ -244,6 +245,7 @@ kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
 # a large finite start variance instead of the exact diffuse one
 kalfl(y, h = 3, init = "approx")$par
 try(kalfl(y, var = c(0, 1)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kalman, R. E. (1960). A new approach to linear filtering and

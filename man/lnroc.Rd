@@ -196,6 +196,7 @@ Independent witnesses; the bootstrap is a large-sample approximation;
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 n <- 400
 tp <- rep(0:1, each = n / 2)
@@ -209,6 +210,7 @@ r$pauc
 plot(r$roc$far, r$roc$hr, col = factor(r$roc$proc))
 # predictive values if one lineup in three holds the culprit
 lnroc(tp, pick, conf, proc = proc, prev = 1 / 3)$roc
+\dontshow{\}) # examplesIf}
 }
 \references{
 Mickes, L., Flowe, H. D. and Wixted, J. T. (2012). Receiver operating

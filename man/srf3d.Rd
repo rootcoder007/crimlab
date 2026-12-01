@@ -125,9 +125,11 @@ corners. The levels are \code{levels} or about \code{nlev} values at 1, 2 or 5
 times a power of 10 within the range of \code{z}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- seq(-2, 2, length.out = 21)
 s <- srf3d(g, g, outer(g, g, function(a, b) a^2 + b^2))
 length(s$fs)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global

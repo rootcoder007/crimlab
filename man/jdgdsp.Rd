@@ -200,6 +200,7 @@ cases of a group).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(8)
 n <- 1500
 cell <- sample(sprintf("court\%d-q\%d", rep(1:3, 4), rep(1:4, each = 3)),
@@ -214,6 +215,7 @@ r$spread
 head(r$judges)
 r$gaptest
 try(jdgdsp(judge, d, grp = rep("a", n)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Anderson, J. M., Kling, J. R. and Stith, K. (1999). Measuring

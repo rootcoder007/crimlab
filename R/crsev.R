@@ -76,7 +76,7 @@
 #'   Canada, catalogue 85-004-X.
 #'   <https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001>
 #' @seealso [zcomp()] for an index of standardised counts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(city = rep(c("A", "B"), each = 2),
 #'                 off = rep(c("theft", "robbery"), 2),
 #'                 n = c(10, 2, 8, 3), pop = 1000)
@@ -147,7 +147,7 @@ crsev <- function(
 #'   `mean`, `sd` and `w`); `z`, the matrix of standardised counts, units by
 #'   categories.
 #' @seealso [crsev()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(hood = rep(c("a", "b", "c"), 2),
 #'                 kind = rep(c("assault", "theft"), each = 3),
 #'                 n = c(5, 9, 1, 30, 22, 41))

@@ -107,6 +107,7 @@ Figure 19.3 with \eqn{\delta = d - 1}{delta = d - 1}, \eqn{c^{[0]} = 4}{c[0]
 \eqn{0.997}, and the iteration reaches the true \eqn{c = 1}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Borg and Groenen (2005), Table 19.1: arcs on a unit circle
 D <- matrix(c(0, pi, pi / 4, pi / 2, pi, 0, 3 * pi / 4, pi / 2,
               pi / 4, 3 * pi / 4, 0, 3 * pi / 4,
@@ -117,6 +118,7 @@ X <- expand.grid(1:3, 1:3)
 G <- as.matrix(dist(X)) - 1
 diag(G) <- 0
 addcst(G, type = "ma", c0 = 4, maxit = 1)$roots
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cailliez, F. (1983). The analytical solution of the

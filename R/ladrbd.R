@@ -47,7 +47,7 @@
 #'   Machine Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
 #' @seealso [ldasrc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ladrbd(c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
 #' @export
 ladrbd <- function(loss, eta = 0.01) {

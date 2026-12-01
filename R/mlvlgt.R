@@ -272,7 +272,7 @@
 #'   82(398), 605-610. \doi{10.1080/01621459.1987.10478472} (The boundary test.)
 #' @seealso [cntmix()] for counts, [jdgdsp()] for the spread between
 #'   decision makers, [mnlogt()] for more than two outcomes.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' g <- rep(1:20, each = 25)
 #' d <- data.frame(night = rbinom(500, 1, 0.4))

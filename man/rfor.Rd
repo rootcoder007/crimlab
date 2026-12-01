@@ -256,6 +256,7 @@ default. Nodes of 5 rows are left unsplit, as both packages do.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(400 * 4), 400)
 y <- sin(2 * x[, 1]) + x[, 2] + rnorm(400, sd = 0.3)
@@ -264,6 +265,7 @@ mean((f$oob - y)^2)
 # a kept forest forecasts new rows without growing it again
 k <- rfor(x, y, ntree = 100, keep = TRUE)
 predict(k, x[1:3, ])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L. (2001). Random forests. \emph{Machine Learning},

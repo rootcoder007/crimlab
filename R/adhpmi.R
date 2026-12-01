@@ -155,7 +155,7 @@
 #'   profiles for the assessment of time of hatching in forensic
 #'   entomology. arXiv:1709.00623. \doi{10.48550/arXiv.1709.00623}
 #' @seealso [pmrrat()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' adhpmi(rep(16, 240), ldt = 1, req = c(1800, 3600))$start
 #' tg <- seq(0, 200, by = 10)
 #' cv <- cbind(pmin(tg / 10, 15), pmin(tg / 5, 15))

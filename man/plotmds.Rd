@@ -216,6 +216,7 @@ the configuration with the slide vector as an arrow from the origin
 (\code{"slide"}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(30), 10)))
 f <- smacf(D)
@@ -224,6 +225,7 @@ plot(f, "shepard", D = D)
 plot(f, "spp", D = D)
 plot(cmdsf(D), "scree")
 plot(nmdsf(D, maxit = 50), "shepard", D = D)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern

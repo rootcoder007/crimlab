@@ -103,6 +103,7 @@ coefficients) and is large-\eqn{N}{N}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 tt <- 30
 d <- expand.grid(year = 1:tt, prov = paste0("p", 1:25))
@@ -122,6 +123,7 @@ lrcce(r, c("x", "xl"))
 # CS-DL: x and its first difference; the coefficient of x is theta
 d$dx <- d$x - d$xl
 ccepnl(d$y[k], d[k, c("x", "dx")], d$prov[k], d$year[k], lags = 3)$mg
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ditzen, J. (2021). Estimating long-run effects and the exponent of

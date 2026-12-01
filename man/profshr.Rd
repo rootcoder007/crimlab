@@ -100,6 +100,7 @@ Non-response and imputation error are not carried.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # made-up numbers in the layout of a population profile table, for one
 # place and two groups (the published tables hold many more rows)
 nm <- c(
@@ -129,6 +130,7 @@ x <- data.frame(
 p <- cnsprof(x)
 # the share with no certificate, of the population aged 25 and over
 profshr(p, num = "No certificate, diploma or degree")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada (2022). Guide to the Census of Population,

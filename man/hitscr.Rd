@@ -41,7 +41,9 @@ home is in the search area; the score measures the ranking, not its
 uncertainty.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 hitscr(c(0.9, 0.5, 0.7, 0.5, 0.1), home = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rossmo, D. K. (2000). \emph{Geographic Profiling}. CRC Press.

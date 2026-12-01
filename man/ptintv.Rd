@@ -67,10 +67,12 @@ both of \code{units} and \code{pi}; \code{units} or \code{pi} not positive; \cod
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 120 miles of arterials, 3 units at 20 mph on free patrol 40\% of time
 ptintv(120, units = 3, speed = 20, fu = 0.4)
 # units and officers per day for a 2-hour interval, 24/7
 ptintv(120, speed = 20, fu = 0.4, pi = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Stenzel, W. W. (1993). \emph{Police Personnel Allocation Manual: User's

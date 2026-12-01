@@ -68,9 +68,11 @@ errors once the filter is in; the selected vectors are treated as
 fixed, so the standard errors after selection are optimistic.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 w <- 1 * (abs(outer(1:8, 1:8, "-")) == 1)
 v <- c(1, 2, 2.5, 4, 3.5, 3, 1.5, 1)
 evfilt(v, w, method = "aic")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Griffith, D. A. (2003). \emph{Spatial Autocorrelation and Spatial

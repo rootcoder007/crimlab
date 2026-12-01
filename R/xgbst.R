@@ -100,7 +100,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 6, pp. 259-289.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [sgbst()] for gradient boosting as `gbm` does it.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = runif(300), b = runif(300))
 #' y <- factor(cut(x[, 1] + 0.3 * rnorm(300), c(-Inf, 0.3, 0.7, Inf),

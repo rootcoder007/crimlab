@@ -102,6 +102,7 @@ not join (as at a bridge).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 rd <- list(a = cbind(c(0, 10), c(0, 0)), b = cbind(c(10, 10), c(0, 6)))
 set.seed(1)
 p <- cbind(c(runif(12, 2, 3), 10.1 + rnorm(4, 0, 0.1)),
@@ -109,6 +110,7 @@ p <- cbind(c(runif(12, 2, 3), 10.1 + rnorm(4, 0, 0.1)),
 r <- lnnidx(p, seg = rd)
 r$stat[c("mean", "exp", "index", "t", "pclu")]
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

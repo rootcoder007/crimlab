@@ -144,6 +144,7 @@ communication) dissimilarities are not printed in it: the examples use
 synthetic data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 D <- as.matrix(dist(matrix(runif(20), 10)))
 r <- smxcmp(D, nstart = 5, smooth = 5)
@@ -155,6 +156,7 @@ smxcmp(D, p = c(1, 1.5, 2), nstart = 3, smooth = 3,
 t1 <- smxcmp(as.matrix(dist(1:6)), ndim = 1, nstart = 3,
              methods = c("smacof", "tunnel"))
 t1$min
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global

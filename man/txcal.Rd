@@ -94,9 +94,11 @@ no interval is attached to a concentration read off the line, and a
 value outside the calibrated range is an extrapolation.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 conc <- c(5, 10, 25, 50, 100, 250)
 resp <- c(0.051, 0.098, 0.26, 0.49, 1.02, 2.47)
 txcal(conc, resp, unk = c(0.03, 0.6))
+\dontshow{\}) # examplesIf}
 }
 \references{
 ICH (2023). \emph{ICH Harmonised Guideline Q2(R2): Validation of

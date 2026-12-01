@@ -171,6 +171,7 @@ not remove autocorrelation, which the clustered errors allow for.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(9)
 d <- expand.grid(day = as.Date("2023-01-01") + 0:364, area = 1:4)
 d$pm <- rnorm(nrow(d), 15, 4)
@@ -198,6 +199,7 @@ h <- ccross(d, "crimes", "area", "day", x = c("no2", "hol"),
 b <- h$coef[h$coef$term == "no2", ]
 100 * (exp(c(b$est, b$lo, b$hi) * IQR(d$no2)) - 1)
 plot(h, terms = "no2")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ju, K., Xu, R., Huang, W., Zhang, Y., Ye, T., Yu, W., Yang, Z., Chen,

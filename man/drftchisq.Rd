@@ -66,11 +66,13 @@ counts large enough for the chi-square reference.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ref <- c(a = 50, b = 30, c = 20)
 drftchisq(c(a = 100, b = 60, c = 40), ref)
 drftchisq(c(a = 40, b = 60, c = 100), ref)
 drftchisq(c("a", "a", "b", "b"), c("a", "b"))
 drftchisq(c("a", "a", "b", "d"), c("a", "a", "b", "b"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pearson, K. (1900). On the criterion that a given system of

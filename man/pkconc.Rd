@@ -166,6 +166,7 @@ the table; \code{weight} missing where the volume is per kilogram; \code{sub},
 \code{route} or \code{unit} not one of the choices.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 100 micrograms of LSD by mouth: micrograms per litre (ng/mL)
 p <- pkconc(0:12, 100, sub = "lsd", thr = 0.5)
 p$cmax
@@ -177,6 +178,7 @@ pkconc(c(1, 2, 3, 6), c(70, 35), weight = 70, sub = "mdma", tabs = 0.5,
 # an intravenous bolus of 10 mg, every parameter given
 pkconc(0:4, 10, weight = 80, route = "iv", vd = 3, thalf = 3)$auc
 try(pkconc(1, 25, sub = "psilocin"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gibaldi, M. and Perrier, D. (1982). \emph{Pharmacokinetics}, 2nd ed.

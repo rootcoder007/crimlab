@@ -65,7 +65,9 @@ chi-square reference is asymptotic and poor for small \eqn{S}{S}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morisita, M. (1959). Measuring of the dispersion of

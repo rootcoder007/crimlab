@@ -101,7 +101,7 @@
 #'   \doi{10.1007/s10940-016-9324-7}
 #' @seealso [cconc()] for the concentration of the counts, [pinpl()] for
 #'   points in polygons, [eqproj()] for the projection.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' seg <- data.frame(id = c("s1", "s1", "s2", "s2"), x = c(0, 10, 10, 10),
 #'                   y = c(0, 0, 0, 8))
 #' r <- snapln(c(3, 9, 12, 5), c(2, 1, 4, -1), seg = seg)

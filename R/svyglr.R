@@ -232,7 +232,7 @@
 #' @seealso [svymx()] for means and totals under the same design,
 #'   [svyrep()] for the replicate weights, [cntreg()] and [lgtreg()] for
 #'   samples without a design.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 240
 #' d <- data.frame(region = rep(c("north", "south"), each = n / 2),

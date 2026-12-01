@@ -43,7 +43,7 @@
 #'   approach for staffing service systems that have cyclic demands.
 #'   *Operations Research*, 49(4), 549-564.
 #'   \doi{10.1287/opre.49.4.549.11228}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2, rules = "savg")
 #' op <- par(no.readonly = TRUE)
 #' plot(e, type = "rate")

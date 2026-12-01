@@ -105,6 +105,7 @@ list is fully determined by the seed and the settings, so the seed must
 be kept from those who enrol participants.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 a <- rndalc(40, seed = 12)
 a
 head(a$alloc)
@@ -112,6 +113,7 @@ s <- rndalc(arms = c("drug", "placebo"), ratio = c(2, 1),
             strata = c(Toronto = 30, Ottawa = 24), seed = 7)
 s$tab
 rndalc(20, block = 0, seed = 1)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rosenberger, W. F. and Lachin, J. M. (2016). \emph{Randomization in

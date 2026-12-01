@@ -311,6 +311,7 @@ count not positive, more respondents than eligible; \code{cvmax} not
 positive, \code{nmin} or \code{rbmax} below 0, \code{rrmin} outside 0 to 100.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 np <- 720
 pop <- data.frame(
@@ -342,6 +343,7 @@ r$cmp
 # 2017-2018 against 2018-2019 within each area, on the stacked file
 ncvst(inc, pop, "AREA", pool = list(2017:2018, 2018:2019),
       test = TRUE)$cmp
+\dontshow{\}) # examplesIf}
 }
 \references{
 Moore, A. and Berzofsky, M. (2023). \emph{National Crime Victimization

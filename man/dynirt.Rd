@@ -105,6 +105,7 @@ Gaussian random walk of each ideal point; sign identification by the
 \code{anchor}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 12 simulated justices over three terms of 15 cases
 set.seed(7)
 period <- rep(1:3, each = 15)
@@ -115,6 +116,7 @@ p <- pnorm(-rep(rnorm(45, 0, 0.5), each = 12) +
 V <- matrix(rbinom(length(p), 1, p), 12)
 f <- dynirt(V, period, nsamp = 100, burn = 50)
 cor(as.numeric(f$theta), as.numeric(truth))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Martin, A. D. and Quinn, K. M. (2002). Dynamic ideal point

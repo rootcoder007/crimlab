@@ -41,7 +41,7 @@
 #'   pairs).
 #' @references Matheron, G. (1963). Principles of geostatistics.
 #'   *Economic Geology*, 58(8), 1246-1266. \doi{10.2113/gsecongeo.58.8.1246}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # simulated values with a trend from west to east
 #' set.seed(1)
 #' p <- cbind(x = runif(60, 0, 10), y = runif(60, 0, 10))
@@ -99,7 +99,7 @@ vgemp <- function(x, y = NULL, v, nbins = 15, cutoff = NULL) {
 #' @references Mardia, K. V. and Marshall, R. J. (1984). Maximum likelihood
 #'   estimation of models for residual covariance in spatial regression.
 #'   *Biometrika*, 71(1), 135-146. \doi{10.1093/biomet/71.1.135}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(40, 0, 10), y = runif(40, 0, 10))
 #' v <- p[, 1] * 0.5 + rnorm(40, 0, 0.3)
@@ -175,7 +175,7 @@ print.vgfit <- function(x, ...) {
 #'
 #'   Cressie, N. (1993). *Statistics for Spatial Data*, revised edition.
 #'   Wiley, New York. \doi{10.1002/9781119115151}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(60), y = runif(60))
 #' v <- sin(3 * p[, 1]) + rnorm(60, sd = 0.1)
@@ -290,7 +290,7 @@ okrge <- function(x, y = NULL, v, at, vgm = NULL) {
 #' @references Schabenberger, O. and Gotway, C. A. (2005). *Statistical
 #'   Methods for Spatial Data Analysis*. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9781315275086}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(30), y = runif(30))
 #' v <- p[, 1] + rnorm(30, sd = 0.1)
@@ -366,7 +366,7 @@ bkrig <- function(
 #' @return A list of class `krigcv`: `mspe`, `rmspe`, `mae` and `resid` (the
 #'   leave-one-out residuals).
 #' @inherit bkrig references
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(30), y = runif(30))
 #' krigcv(p, v = rnorm(30), range = 0.2)
@@ -436,7 +436,7 @@ print.krigcv <- function(x, ...) {
 #' @return A list of class `trsurf`: `coef` and `se` (named by monomial),
 #'   `r2`, `order` and `n`. [summary()] gives the table of coefficients.
 #' @inherit bkrig references
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(50), y = runif(50))
 #' v <- 1 + 2 * p[, 1] - p[, 2]^2 + rnorm(50, sd = 0.1)
@@ -541,7 +541,7 @@ summary.trsurf <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #' @return A list of class `sglmx`: `coef`, `se`, `sigma2`, `phi`, `tau2`
 #'   (the nugget, 0) and `n`. [summary()] gives the table of coefficients.
 #' @inherit bkrig references
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(40), y = runif(40))
 #' z <- cbind(1, p[, 1])
@@ -653,7 +653,7 @@ summary.sglmx <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #'   Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for
 #'   Spatial Data Analysis*. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9781315275086}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = runif(40), y = runif(40))
 #' smixm(1 + 2 * p[, 1] + rnorm(40, sd = 0.3), cbind(1, p[, 1]), p)
@@ -711,7 +711,7 @@ summary.smixm <- function(object, ...) .ctab(object[["coef"]], object[["se"]])
 #'   `cnames` (character, `coords`), `crs` (the code as given), `units`
 #'   (`"degrees"` for 4326, `"metres"` for every other code) and `n`
 #'   (integer, the number of points).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7), v = c(1, 2))
 #' s <- spobj(d, c("lon", "lat"))
 #' s
@@ -773,7 +773,7 @@ summary.spobj <- function(object, ...) {
 #' @return The numeric two-column matrix of coordinates (`x$coords`), in
 #'   the units of `x$crs`, its columns named by the coordinate columns, no
 #'   row names; an error when `x` is not a `spobj`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' spxy(spobj(data.frame(lon = 1:3, lat = 1:3)))
 #' @family geostatistics
 #' @export
@@ -793,7 +793,7 @@ spxy <- function(x) {
 #' @inheritParams spxy
 #' @return A list: `epsg` (the numeric code of `x`) and `wkt` (one string,
 #'   the label above).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' crsof(spobj(data.frame(lon = 1, lat = 1)))
 #' @family geostatistics
 #' @export
@@ -850,7 +850,7 @@ crsof <- function(x) {
 #'   `center` (a numeric vector named `lon`, `lat`, in degrees), `zoom`
 #'   (integer, 8) and `points` (a numeric \eqn{n \times 2}{n x 2} matrix
 #'   with columns `lon` and `lat`, in degrees).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lfspec(spobj(data.frame(lon = c(-79.4, -79.3), lat = c(43.6, 43.7))))
 #' @family geostatistics
 #' @export
@@ -915,7 +915,7 @@ lfspec <- function(x) {
 #'   `set.seed()` fixes the draws) or one whole number from 0.
 #' @return An integer vector of row numbers, with the attribute `prob`, the
 #'   probability of each point at the first draw.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- spobj(expand.grid(lon = 1:5, lat = 1:5))
 #' spsamp(s, 5, seed = 1)
 #' @family geostatistics

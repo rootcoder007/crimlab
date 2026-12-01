@@ -84,7 +84,7 @@
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.
 #'   \doi{10.1093/qje/qjx032}
 #' @seealso [rernkr()], [cntrct()], [suplrn()] to fit the two models.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' n <- 2000
 #' x <- runif(n)

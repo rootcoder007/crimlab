@@ -299,11 +299,13 @@ with \code{trace}, more than \eqn{10^6}{1e6} calls in a replication.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 20 calls an hour on average, 30-minute calls, lognormal with cv2 2
 q <- qdes(lbar = 20, ra = 0.6, mu = 2, s = c(rep(17, 12), rep(10, 12)),
           svc = list(d = "lnorm", cv2 = 2), nrep = 5, nrec = 96)
 q
 head(q$per[, c("per", "pd", "pdlo", "pdhi", "wq")])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lewis, P. A. W. and Shedler, G. S. (1979). Simulation of

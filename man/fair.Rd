@@ -142,6 +142,7 @@ through \code{tpr} and \code{fpr}, and sufficiency through \code{ppv} and \code{
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 g <- rep(c("a", "b"), each = 100)
 y <- rbinom(200, 1, ifelse(g == "a", 0.3, 0.5))
@@ -151,6 +152,7 @@ fair(s, y, g)$met
 r <- fair(s, y, g, cut = c(0.5, 0.6), nboot = 199, seed = 1)
 r$rat[, c("group", "fpr", "fnfp")]
 r$rlo[, c("group", "fpr", "fnfp")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wilson, E. B. (1927). Probable inference, the law of

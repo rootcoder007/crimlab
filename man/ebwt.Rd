@@ -112,6 +112,7 @@ treated moments out of reach.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = rnorm(300, 30, 8), prior = rpois(300, 2))
 d <- rbinom(300, 1, plogis(-1 + 0.05 * (x[, 1] - 30) + 0.3 * x[, 2]))
@@ -120,6 +121,7 @@ e <- ebwt(d, x, mom = 2, y = y)
 e$bal
 e$att
 try(ebwt(d, cbind(x, again = x[, 1])))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hainmueller, J. (2012). Entropy balancing for causal effects: a

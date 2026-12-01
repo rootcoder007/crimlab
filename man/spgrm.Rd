@@ -89,11 +89,13 @@ who is speaking by itself.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 t <- (0:7999) / 8000
 x <- sin(2 * pi * 500 * t) + 0.5 * sin(2 * pi * 1500 * t)
 s <- spgrm(x, 8000)
 s
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

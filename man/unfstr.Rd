@@ -37,8 +37,10 @@ without \code{w}. The raw stress depends on the units of \code{D}.
 distribution.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 unfstr(matrix(rnorm(6), 3), matrix(rnorm(8), 4), matrix(runif(12), 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Coombs, C. H. (1964). \emph{A Theory of Data}. Wiley.

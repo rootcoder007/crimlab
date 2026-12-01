@@ -171,6 +171,7 @@ order of the rows. At least four rows are needed for the bootstrap.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 n <- 500
 x <- runif(n)
@@ -179,6 +180,7 @@ y <- d * 2 * x + rnorm(n)
 r <- ratetc(pri = x, y, d, m1 = 1, m0 = 0, ps = 0.5, nboot = 50)
 r
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Yadlowsky, S., Fleming, S., Shah, N., Brunskill, E. and Wager, S.

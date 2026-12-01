@@ -122,6 +122,7 @@ large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
       grp = c("a", "a", "a", "b", "b", "b"))
 # repeat incidents at three places, watched to day 100
@@ -129,6 +130,7 @@ kmrec(c(2, 9, 30, 5, 70, 11, 12, 13),
       unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)$med
 # durations tabulated with their counts
 kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kaplan, E. L. and Meier, P. (1958). Nonparametric estimation from

@@ -121,6 +121,7 @@ bandwidth selection and edge correction by its own rules).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 pop <- cbind(runif(300), runif(300))
 inc <- pop[runif(300) < pop[, 1], ]
@@ -128,6 +129,7 @@ r <- kdsurf2(inc, x2 = pop, h = 0.15, nx = 30, rel = TRUE,
              op = "logratio", win = c(0, 1, 0, 1))
 range(r$z, na.rm = TRUE)
 plot(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics

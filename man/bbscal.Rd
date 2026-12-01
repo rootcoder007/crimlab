@@ -57,12 +57,14 @@ missing responses missing at random. The dimensions are defined up to
 sign (and rotation within the space); no standard errors.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 30 simulated respondents on eight issues, ten answers missing
 set.seed(1)
 X <- matrix(rnorm(60), 30, 2) \%*\% matrix(rnorm(16), 2, 8) +
   matrix(rnorm(240, 0, 0.3), 30, 8)
 X[sample(240, 10)] <- NA
 bbscal(X, ndim = 2)$fit
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. (1998). Recovering a basic space from a set of

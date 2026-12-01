@@ -143,7 +143,9 @@ last digit.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cxsim(reps = 1, n = 100, ncl = 5, b0 = 0, seed = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data

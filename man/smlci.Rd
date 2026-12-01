@@ -146,6 +146,7 @@ Barocas, Hardt and Narayanan (2023, ch. 9, Figure 9.2) show accuracies on new
 test sets with 95 per cent Clopper-Pearson intervals.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 2 escapes in 40 transfers: five intervals
 for (m in c("wilson", "cp", "ac", "jeffreys", "midp")) {
   print(smlci(2, 40, method = m))
@@ -156,6 +157,7 @@ smlci(c(0, 3, 12), c(25, 25, 60), per = 100)
 smlci(4, expo = 18250, per = 1e5)
 smlci(4, expo = 18250, per = 1e5, method = "byar")
 try(smlci(5, 4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wilson, E. B. (1927). Probable inference, the law of succession, and

@@ -85,12 +85,14 @@ speakers and conditions need not suit another.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 spk <- rep(1:6, each = 5)
 x <- matrix(rnorm(90), 30) + rnorm(6 * 3, sd = 3)[(spk - 1) * 3 + 1]
 f <- cldfr(x, spk, k = 2)
 f
 plot(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and

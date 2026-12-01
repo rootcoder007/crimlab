@@ -74,7 +74,7 @@
 #'   with Applications in R*. Wiley. \doi{10.1002/9781118897126}
 #' @seealso [ruleinset()] for the ready-made rules; [catchk()] and
 #'   [prechk()] for other checks before an analysis.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(id = c(1, 2, 2, 4), age = c(34, -1, 51, NA),
 #'                 charge = c("assault", "theft", "theft", "arson"))
 #' r <- list(
@@ -286,7 +286,7 @@ print.valrules <- function(x, ...) {
 #'   estimation. *Journal of the American Statistical Association*,
 #'   69(346), 383-393. \doi{10.1080/01621459.1974.10482962}
 #' @seealso [rul()] and [valrules()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(year = c(2019, 2020, 2021, 2021),
 #'                 n = c(410, 395, 9000, 402),
 #'                 div = c("11", "14", "14", "5X"))

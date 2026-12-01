@@ -125,7 +125,7 @@
 #'   20(1), 5-10. \doi{10.1016/j.ijforecast.2003.09.015}
 #' @seealso [fcacc()] to score forecasts, [fcroll()] to backtest them,
 #'   [sarfc()] for seasonal ARIMA, [howprf()] for the weekly profile.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' hr <- 1:(24 * 21)
 #' y <- 30 + 12 * sin(2 * pi * hr / 24) + rnorm(length(hr), 0, 3)

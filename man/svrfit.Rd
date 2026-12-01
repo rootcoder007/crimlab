@@ -114,12 +114,14 @@ evaluation data).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(a = runif(80), b = runif(80))
 y <- sin(4 * x[, 1]) + x[, 2] + rnorm(80, sd = 0.1)
 f <- svrfit(x, y, cost = 2, gamma = 0.5)
 f
 predict(f, rbind(c(0.2, 0.5), c(0.8, 0.5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

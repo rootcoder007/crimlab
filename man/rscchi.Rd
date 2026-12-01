@@ -112,6 +112,7 @@ degrees of freedom are \eqn{K}. \code{rs2} has no \code{svychisq()} counterpart
 chi-squares of Rao and Scott 1984 instead).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- data.frame(region = rep(c("north", "south"), each = 60),
                 block = rep(1:12, each = 10),
@@ -119,6 +120,7 @@ d <- data.frame(region = rep(c("north", "south"), each = 60),
                 w = runif(120, 50, 150))
 d$victim <- rbinom(120, 1, ifelse(d$age == "young", 0.35, 0.2))
 rscchi(d$age, d$victim, d$w, d$region, d$block)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rao, J. N. K. and Scott, A. J. (1981). The analysis of categorical data

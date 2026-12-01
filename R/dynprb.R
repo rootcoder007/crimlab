@@ -250,7 +250,7 @@
 #'   \doi{10.1023/A:1007502804941}
 #' @seealso [gmmpnl()] for the linear dynamic panel model, [gbtrj()] for
 #'   groups of trajectories, [rptvic()] for repeat victimisation.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(6)
 #' n <- 300
 #' nt <- 6

@@ -134,6 +134,7 @@ examples standardise them first), and as
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 u <- runif(80)
 v <- runif(80)
@@ -142,6 +143,7 @@ y <- 1 + 2 * u * x1 + rnorm(80, sd = 0.3)
 m <- mgwreg(y, cbind(x1 = x1), u, v)
 m$bw
 plot(m)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Fotheringham, A. S., Yang, W. and Kang, W. (2017).

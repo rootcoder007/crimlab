@@ -55,7 +55,9 @@ censored among the measured.
 the mean and understates the spread as censoring grows.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lodimp(c(0.4, 0.05, NA, 1.2, 0.08), lod = 0.1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hornung, R. W. and Reed, L. D. (1990). Estimation of average

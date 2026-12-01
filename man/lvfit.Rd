@@ -51,7 +51,9 @@ differential equations is made.
 dynamical system: they are descriptive conventions, as said above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lvfit(c(410, 455, 430, 470, 520, 498, 515), year = 2017:2023)$period
+\dontshow{\}) # examplesIf}
 }
 \references{
 D'Orsogna, M. R. and Perc, M. (2015). Statistical physics

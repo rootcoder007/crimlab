@@ -168,12 +168,14 @@ columns only, but forecasts from a model with categories that R wrote
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(300), 100)
 y <- ifelse(x[, 1] + rnorm(100) > 0, "yes", "no")
 f <- cartr(x, y)
 j <- lrmdl(f)
 identical(lrprd(j, x[1:3, ])$pred, predict(f, x[1:3, ]))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C.

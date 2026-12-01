@@ -109,6 +109,7 @@ z tests assume independent cases (large-sample).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(9)
 j <- sample(paste0("J", 1:6), 1200, TRUE)
 len <- c(J1 = 0.2, J2 = 0.3, J3 = 0.35, J4 = 0.4, J5 = 0.5, J6 = 0.6)
@@ -116,6 +117,7 @@ d <- rbinom(1200, 1, len[j])
 g <- sample(c("adult", "youth"), 1200, TRUE)
 r <- jmono(j, d, grp = g)
 r$sub$summary
+\dontshow{\}) # examplesIf}
 }
 \references{
 Frandsen, B. R., Lefgren, L. J. and Leslie, E. C. (2023).

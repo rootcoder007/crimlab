@@ -134,6 +134,7 @@ questioned fragments).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Table 2.7: delta one standard error, 10 known and 5 questioned
 s <- 4e-5
 sdd <- s * sqrt(1 / 10 + 1 / 5)
@@ -143,6 +144,7 @@ pwr2s(sdd, s, power = 0.8)[c("n1", "n2", "power")]
 op <- par(no.readonly = TRUE)
 plot(pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01)))
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kaye, D. H. (2020). Frequentist methods for statistical inference. In

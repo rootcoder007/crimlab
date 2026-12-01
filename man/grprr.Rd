@@ -125,12 +125,14 @@ Swapping the groups changes the sign of the rate difference:
 \code{proof("grprr")}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # use-of-force incidents per 1,000 contacts by perceived race
 grprr(c(white = 120, black = 95, other = 30),
       c(white = 60000, black = 21000, other = 15000), per = 1000)
 # proportions from one row per case
 grprr(c(1, 0, 0, 1, 1, 0, 1, 1), grp = c(1, 1, 1, 1, 2, 2, 2, 2),
       type = "prop")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Garwood, F. (1936). Fiducial limits for the Poisson distribution.

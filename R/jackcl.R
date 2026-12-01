@@ -73,7 +73,7 @@
 #' exponential servers. *Operations Research* 15(2), 254-265.
 #' \doi{10.1287/opre.15.2.254}
 #' @seealso [jacknw()] for the open network.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Example 5.4: two machines, local and specialist repair
 #' rt <- rbind(c(0, 3 / 4, 1 / 4), c(2 / 3, 0, 1 / 3), c(1, 0, 0))
 #' jackcl(rt, mu = c(2, 1, 3), c = c(2, 1, 1), n = 2)

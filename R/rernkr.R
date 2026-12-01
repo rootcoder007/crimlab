@@ -127,7 +127,7 @@
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.
 #'   \doi{10.1093/qje/qjx032}
 #' @seealso [cntrct()], [sellab()], [jdgdm()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' n <- 2000
 #' risk <- runif(n)

@@ -174,7 +174,7 @@
 #' distances. Journal of Classification, 12(1), 3-19.
 #' \doi{10.1007/BF01202265}
 #' @seealso [smxtau()], [smxtun()], [smxloc()], [smxcmp()], [smacf()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # their Case 1: four objects, all dissimilarities 1/sqrt(6), from the
 #' # four points on a line (a saddle point in two dimensions)
 #' D <- matrix(1 / sqrt(6), 4, 4)
@@ -229,7 +229,7 @@ print.smxtnl <- function(x, ...) {
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' D <- matrix(1 / sqrt(6), 4, 4)
 #' diag(D) <- 0
 #' r <- smxtnl(D, X = cbind(c(-3, -1, 1, 3), 0) / 6, ntun = 1)
@@ -311,7 +311,7 @@ plot.smxtnl <- function(x, which = c("slice", "major"), ..., main = NULL) {
 #' global optimization in multidimensional scaling. Psychometrika, 61(3),
 #' 529-550. \doi{10.1007/BF02294553}
 #' @seealso [smxtnl()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(runif(12), 6)))
 #' Xs <- smxtnl(D, ntun = 0)$X
@@ -360,7 +360,7 @@ smxtau <- function(D, X, Xs, Y = NULL, p = 2, lambda = 1 / 3,
 #' global optimization in multidimensional scaling. Psychometrika, 61(3),
 #' 529-550. \doi{10.1007/BF02294553}
 #' @seealso [smxtnl()], [plot.smxtun()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- as.matrix(expand.grid(1:3, 1:3))
 #' D <- as.matrix(dist(g))
 #' set.seed(3)
@@ -393,7 +393,7 @@ smxtun <- function(D, X, lambda = 1 / seq(1.5, 10, by = 0.5),
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- as.matrix(expand.grid(1:3, 1:3))
 #' set.seed(3)
 #' r <- smxtun(as.matrix(dist(g)), X = matrix(rnorm(18), 9),

@@ -137,7 +137,7 @@
 #'   Efron, B. (2004). Large-scale simultaneous hypothesis testing: the
 #'   choice of a null hypothesis. *Journal of the American Statistical
 #'   Association*, 99(465), 96-104. \doi{10.1198/016214504000000089}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' n <- 3000
 #' off <- sample(sprintf("o%02d", 1:12), n, TRUE)

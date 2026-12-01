@@ -63,9 +63,11 @@ the result is the same on every system and in every language, and the
 session's random numbers are not touched.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 head(synfix("otis-b02", n = 20, seed = 3))
 x <- synfix("cuof", n = 5)
 names(x)
 synfix(list(year = 2019:2023, sex = c("F", "M")), n = 4, seed = 9)
 head(synfix())
+\dontshow{\}) # examplesIf}
 }

@@ -93,7 +93,7 @@
 #'   implications. *Forensic Science International*, 177(2-3), 120-132.
 #'   \doi{10.1016/j.forsciint.2007.11.008}
 #' @seealso [lrpost()], [lrverb()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lrdec(lr = c(10, 1e4, 1e7), prior = 1e-3)
 #' lrdec(lr = 1e5, prior = 1e-3, rl = 100)$tab
 #' @export

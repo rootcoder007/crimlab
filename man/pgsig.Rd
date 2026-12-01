@@ -341,6 +341,7 @@ stays inside the ring.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # plume widths 1 km downwind: neutral, then very stable, urban
 pgsig(1000, "D")
 pgsig(c(500, 1000, 2000), "F", set = "urban")
@@ -378,6 +379,7 @@ c(p$meanx, p$meany)
 # inputs that cannot be right are refused
 try(pgsig(100, "G"))
 try(briggs(100, u = 4, diam = 1, exitvel = 12, stktmp = 155, ambtmp = 20))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

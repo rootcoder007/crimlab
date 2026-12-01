@@ -118,6 +118,7 @@ coefficients vary smoothly over space and time at the scale of
 fixed and the local fits as unbiased. No test of nonstationarity is made.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 d <- expand.grid(u = 1:6, v = 1:6, t = 1:4)
 d$aqi <- rnorm(nrow(d))
@@ -126,6 +127,7 @@ r <- gtwreg(d$y, d["aqi"], d$u, d$v, d$t, h = c(1.5, 3, 6),
             tau = c(0, 1))
 r
 r$grid
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kuo, P.-F. and Putra, I. G. B. (2021). Analyzing the relationship

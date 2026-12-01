@@ -37,6 +37,7 @@ Errors: \code{x} that is not numeric; \code{bins} that is not one positive
 whole number.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 # A symmetric distribution peaks in the middle (simulated values).
 inlhist(stats::rnorm(1000))
@@ -55,6 +56,7 @@ inlhist(stats::rexp(1000), bins = 30)
 
 # text is not a distribution
 try(inlhist(c("a", "b")))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{profcols}}, which includes one per numeric column.

@@ -61,9 +61,11 @@ u_{i0}/d_{i0} + k}{g(x | x0) = sum d_i^2 - 2 mean(d0) sum_i u_i'u_i0 /
 d_i0 + k}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 plot(shpsrf(z, xlim = c(-20, 20), ylim = c(-20, 20), ngrid = 31))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for

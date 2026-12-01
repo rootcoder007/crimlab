@@ -67,10 +67,12 @@ over all \eqn{k (k - 1)} pairs, with \eqn{0 \log 0 = 0}{0 log 0 = 0} (Theil
 (k - 1))} when one pair carries them all.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- trnmat(c("N", "N", "E", "N", "W", "W", "E", "E"),
             c(1, 1, 1, 2, 2, 2, 3, 3), time = c(1, 2, 3, 1, 2, 3, 1, 2))
 r$prob
 r$pi
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kemeny, J. G. and Snell, J. L. (1960). \emph{Finite Markov Chains}. Van

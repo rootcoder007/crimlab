@@ -151,6 +151,7 @@ cross-validated predictions).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(300 * 3), 300)
 y <- rbinom(300, 1, plogis(-1 + x[, 1]))
@@ -162,6 +163,7 @@ stump <- list(
 r <- lrncmp(x, y, list(glm = "glm", stump = stump), cw = c(1, 2),
             nfold = 3)
 r$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Zeng, J., Ustun, B. and Rudin, C. (2017). Interpretable

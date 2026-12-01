@@ -119,6 +119,7 @@ with any result, and expect spurious accidentals from noise.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a synthetic tread: bright bars on a dark ground, lit unevenly
 m <- outer(1:60, 1:40, function(i, j) {
   (0.2 + 0.5 * ((i \%/\% 6) \%\% 2)) * (0.5 + j / 80)
@@ -126,6 +127,7 @@ m <- outer(1:60, 1:40, function(i, j) {
 p <- shprep(m, inv = FALSE, blk = 10)
 p
 plot(p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).

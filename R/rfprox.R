@@ -61,7 +61,7 @@
 #'   Perspective*, 2nd ed. Springer, Cham, ch. 5, pp. 205-258.
 #'   \doi{10.1007/978-3-319-44048-4}
 #' @seealso [rfcls()] with `prox = TRUE`; [cartr()] for one tree.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- data.frame(a = rnorm(150), b = rnorm(150))
 #' y <- factor(ifelse(x$a + x$b > 0, "yes", "no"))

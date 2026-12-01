@@ -125,6 +125,7 @@ signatures.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 s <- cumsum(rnorm(300))
 a <- s[21:280] + rnorm(260, 0, 0.3)
@@ -134,6 +135,7 @@ r[c("ccf", "lag", "d")]
 scr <- matrix(0.1, 6, 6)
 scr[cbind(1:6, c(3:6, 1:2))] <- 0.8
 blfeat(scr = scr)[c("sam", "kmax")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.

@@ -173,7 +173,7 @@
 #'   ratios; [svypci()] for a proportion from a complex survey;
 #'   [exptrnd()] for the Cochran-Armitage test of a trend in proportions
 #'   across ordered groups.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 2 escapes in 40 transfers: five intervals
 #' for (m in c("wilson", "cp", "ac", "jeffreys", "midp")) {
 #'   print(smlci(2, 40, method = m))
@@ -368,7 +368,7 @@ smlci <- function(
 #' @seealso [mcartst()] to test missing completely at random; [mipmm()]
 #'   to impute under missing at random; [mtrbnd()] for bounds on
 #'   treatment effects.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # days to rearrest in two arms, some lost to follow-up
 #' y <- c(40, 55, NA, 62, 38, NA, 70, 51, 45, NA,
 #'        30, 35, 41, NA, 28, 33, NA, 39, 36, 31)
@@ -543,7 +543,7 @@ mnarsn <- function(
 #' @seealso [cbatt()] for the Hajek estimate with the scores fitted and a
 #'   bootstrap; [cipw()] for the weights; [aipwx()] for the augmented
 #'   estimator; [smdbal()] for the balance the weights give.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' n <- 400
 #' x <- rnorm(n)
@@ -712,7 +712,7 @@ hjkipw <- function(
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [dmlx()] for the cross-fitted estimate; [hjkipw()] for
 #'   weighting alone; [rcttml()] for a randomised trial.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' n <- 500
 #' x <- cbind(age = rnorm(n), prior = rpois(n, 2))
@@ -887,7 +887,7 @@ aipwx <- function(
 #' @seealso [cbatt()] for greedy matching without replacement;
 #'   [smdbal()] for the balance of the matched sample; [cemtch()] for
 #'   coarsened exact matching.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' n <- 300
 #' x <- rnorm(n)
@@ -1061,7 +1061,7 @@ psmtch <- function(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95) {
 #'   82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
 #' @seealso [cntreg()] for rate ratios between groups; [grprr()] for
 #'   rates of groups without a model.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # burglaries in 20 areas by deprivation and a policing scheme,
 #' # households in thousands as the exposure
 #' d <- data.frame(

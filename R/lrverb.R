@@ -75,7 +75,7 @@
 #'   Jeffreys, H. (1983). *Theory of Probability* (3rd ed.). Clarendon
 #'   Press, Oxford.
 #' @seealso [preslr()], [lrpost()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lrverb(c(0.002, 1, 50, 2e4, 1e7))
 #' lrverb(c(0.002, 1, 50, 2e4, 1e7), "nordgaard")
 #' @export

@@ -70,7 +70,7 @@
 #'
 #' Lilliefors, H. W. (1966). Some confidence intervals for queues.
 #' *Operations Research*, 14(4), 723-727. \doi{10.1287/opre.14.4.723}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Example 7.7: 60 served in 400 hours, server busy 300 hours
 #' qmlfit(na = 60, nc = 60, t = 400, tb = 300)
 #' @export

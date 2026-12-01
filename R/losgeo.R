@@ -46,7 +46,7 @@
 #' consistent with the multidimensional unfolding model. Psychometrika,
 #' 41(3), 349-373. \doi{10.1007/BF02293560}
 #' @seealso [losord()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' V <- matrix(runif(400, -2, 2), 200)
 #' C <- rbind(c(-1, 0), c(1, 0.5), c(0, -1), c(0.5, 1.2))
@@ -83,7 +83,7 @@ losgeo <- function(V, C, pair = c(1, 2), expo = 3) {
 #' @inheritParams adlas
 #' @param main Title, or `NULL` for the default.
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' V <- matrix(runif(400, -2, 2), 200)
 #' C <- rbind(c(-1, 0), c(1, 0.5), c(0, -1), c(0.5, 1.2))

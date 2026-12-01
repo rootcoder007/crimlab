@@ -47,7 +47,7 @@
 #' inspecting circles, ellipses, squares, rectangles, and rhombi. Operations
 #' Research, 53(6), 957-967. \doi{10.1287/opre.1050.0253}
 #' @seealso [shpfit()], [shpsim()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' r <- shpnr(z, step = 4, nstart = 50)
@@ -102,7 +102,7 @@ shpnr <- function(z, lim = c(-20, 20), step = 2, tol = 1e-5, maxit = 1000,
 #' inspecting circles, ellipses, squares, rectangles, and rhombi. Operations
 #' Research, 53(6), 957-967. \doi{10.1287/opre.1050.0253}
 #' @seealso [shpnr()], [shpfit()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- shpsim(n = c(3, 6), angle = c(90, 360), nrep = 5)
 #' as.data.frame(s$table)
 #' @export
@@ -131,7 +131,7 @@ shpsim <- function(n = c(3, 4, 6, 10, 20), err = c(0, 0.05),
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' plot(shpnr(z, step = 4, nstart = 50))

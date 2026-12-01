@@ -138,7 +138,7 @@
 #'   <https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html>
 #' @seealso [eqthr()] for the rule at one stated rate; [eqbase()];
 #'   [cnftab()], [fairdf()], [impfpr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 150)
 #' y <- rbinom(300, 1, ifelse(g == "a", 0.4, 0.2))

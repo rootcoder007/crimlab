@@ -75,6 +75,7 @@ variogram (its estimation error is not in the variance).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(60), y = runif(60))
 v <- sin(3 * p[, 1]) + rnorm(60, sd = 0.1)
@@ -82,6 +83,7 @@ okrge(p, v = v, at = cbind(0.5, 0.5))
 okrge(p, v = v, at = cbind(0.5, 0.5),
       vgm = list(model = "exponential", nugget = 0.01, psill = 0.3,
                  range = 0.4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cressie, N. (1985). Fitting variogram models by weighted

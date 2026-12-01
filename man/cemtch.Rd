@@ -113,6 +113,7 @@ whole number of bins from 1 or increasing breaks covering the column.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- 300
 d <- data.frame(pov = rbinom(n, 1, 0.4), age = runif(n, 14, 18))
@@ -121,6 +122,7 @@ d$y <- 0.5 * d$lead + d$pov + 0.2 * d$age + rnorm(n)
 m <- cemtch(d, "lead", c("pov", "age"), cut = list(age = 4))
 m
 stats::lm(y ~ lead, d, weights = m$w, subset = m$keep)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Iacus, S. M., King, G. and Porro, G. (2012). Causal inference without

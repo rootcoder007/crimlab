@@ -169,6 +169,7 @@ choice is not in the intervals of \code{gini} and \code{bas}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 g <- rep(c("a", "b"), each = 200)
 y <- rbinom(400, 1, 0.3)
@@ -176,6 +177,7 @@ p <- rbinom(400, 1, ifelse(g == "a", 0.4, 0.25))
 r <- fairdf(p, g, y, nboot = 199, seed = 1)
 r$tab[, c("group", "ppos", "dp", "dplo", "dphi", "di", "dilo", "dihi")]
 r$sum
+\dontshow{\}) # examplesIf}
 }
 \references{
 Newcombe, R. G. (1998). Interval estimation for the

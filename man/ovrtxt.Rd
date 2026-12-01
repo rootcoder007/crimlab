@@ -38,7 +38,9 @@ only tidied that way, its line breaks kept. Nothing is fetched and
 nothing is written; the pass is linear in the length of the page.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ovrtxt("<h2>The Team</h2><p>Number of investigators assigned: 3</p>")
 ovrtxt("<p>WO\n#1 Interviewed</p><p>WO&nbsp;#2 Interviewed</p>")
 ovrtxt("a  b\r\nc", html = FALSE)
+\dontshow{\}) # examplesIf}
 }

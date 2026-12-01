@@ -174,10 +174,12 @@ point drawn with probability proportional to its squared distance
 \eqn{D(x)^2}{D(x)^2} to the nearest centre chosen so far.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- c(rnorm(30, 0), rnorm(30, 5))
 y <- c(rnorm(30, 0), rnorm(30, 5))
 kmpart(x, y, k = 2, seed = 1)$cen
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lloyd, S. (1982). Least squares quantization in PCM. \emph{IEEE

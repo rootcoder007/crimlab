@@ -76,7 +76,9 @@ replacement) lowers the crimes prevented below these values.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 incap(lam = c(low = 2, high = 10), q = 0.1, s = 1, share = c(0.8, 0.2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Avi-Itzhak, B. and Shinnar, R. (1973). Quantitative models in

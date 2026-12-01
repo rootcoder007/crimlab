@@ -150,6 +150,7 @@ influence is not known, so a conclusion that holds over the range considered
 may fail outside it.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # days to rearrest in two arms, some lost to follow-up
 y <- c(40, 55, NA, 62, 38, NA, 70, 51, 45, NA,
        30, 35, 41, NA, 28, 33, NA, 39, 36, 31)
@@ -162,6 +163,7 @@ mnarsn(y, d, delta = c(-10, 0, 10), arm = "both")$tip
 # a reoffence, 0 or 1: the worst-case bounds as well
 mnarsn(c(1, 0, 0, NA, 1, NA, 0, 0), lim = c(0, 1))$bounds
 try(mnarsn(c(1, NA, NA)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rubin, D. B. (1977). Formalizing subjective notions about the effect

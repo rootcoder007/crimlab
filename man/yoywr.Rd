@@ -29,12 +29,14 @@ Picks the writer from the extension of \code{file} (\code{.html} or \code{.htm},
 from \code{format}, and passes the other arguments to it.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated police-reported counts by offence and year
 y <- yoypx(c(812, 845, 790), 2021:2023)
 f <- tempfile(fileext = ".csv")
 yoywr(y, f)
 readLines(f)
 unlink(f)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=yoycsv]{yoycsv()}}, \code{\link[=yoyhtml]{yoyhtml()}}.

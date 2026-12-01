@@ -77,7 +77,7 @@
 #'   Hyndman, R. J. (1996). Computing and graphing highest density
 #'   regions. *The American Statistician*, 50(2), 120-126.
 #'   \doi{10.1080/00031305.1996.10474359}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = c(rnorm(80, 2, 0.5), runif(40, 0, 6)),
 #'            y = c(rnorm(80, 3, 0.5), runif(40, 0, 6)))

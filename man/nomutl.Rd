@@ -41,8 +41,10 @@ utility difference; the weights and \eqn{\beta}{beta} are taken as
 given.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 nomutl(matrix(rnorm(8), 4), matrix(rnorm(6), 3), matrix(rnorm(6), 3))$prob
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. and Rosenthal, H. (1985). A spatial model for

@@ -74,6 +74,7 @@ counts; a total of zero or below; a count larger than the total;
 \code{conflvl} outside (0, 1).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated stops by division
 stops <- data.frame(division = c("North", "South", "East"),
                     stops = c(412, 77, 3))
@@ -81,6 +82,7 @@ shrs(stops, stops, by = "division")
 shrs(stops, "stops", by = "division", total = 10000)
 shrs(c(murder = 3, robbery = 7))
 try(shrs(c(5, 2), total = 4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wilson, E. B. (1927). Probable inference, the law of

@@ -151,6 +151,7 @@ from 0, lengths that do not recycle to a common length, and (without
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # calls per hour over a day, 4-minute calls (15 per hour per call-taker)
 lam <- c(20, 15, 12, 10, 12, 20, 40, 60, 70, 75, 80, 80,
          85, 80, 80, 85, 90, 95, 90, 80, 70, 55, 40, 30)
@@ -158,6 +159,7 @@ q <- erlq(lam, mu = 15, c = ceiling(lam / 15) + 2, t = 15 / 3600)
 q
 # with callers who hang up after 2 minutes on average
 erlq(80, mu = 15, c = 6, t = 15 / 3600, pat = 2 / 60)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

@@ -272,6 +272,7 @@ as good as random within place and day, which is what the instruments of
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated counts in 12 areas over 40 days
 set.seed(1)
 d <- expand.grid(day = 1:40, area = 1:12)
@@ -289,6 +290,7 @@ summary(ppmlfe(d, "crimes", c("pm", "temp"), fe = c("area", "day"),
                expo = "pop", se = "twoway"))
 summary(ppmlfe(d, "crimes", c("pm", "temp"), fe = c("area", "day"),
                expo = "pop", se = "nw", time = "day", lag = 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the

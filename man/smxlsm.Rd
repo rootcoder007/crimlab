@@ -52,8 +52,10 @@ paper's random gauges are not reproduced: the design is theirs, the
 numbers differ.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- smxlsm(n = c(5, 6), ndim = 1:2, err = c(0, 50), nstart = 10)
 s
+\dontshow{\}) # examplesIf}
 }
 \references{
 Groenen, P. J. F. and Heiser, W. J. (1996). The tunneling method for

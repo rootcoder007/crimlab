@@ -242,7 +242,7 @@
 #' @seealso [qdesv()] for the effect of service variability, [erlcyc()]
 #'   and [erlisa()] with `eval = "sim"`, [qdesp] for the plots, [qsamp()]
 #'   for the bookkeeping of an observed log.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 20 calls an hour on average, 30-minute calls, lognormal with cv2 2
 #' q <- qdes(lbar = 20, ra = 0.6, mu = 2, s = c(rep(17, 12), rep(10, 12)),
 #'           svc = list(d = "lnorm", cv2 = 2), nrep = 5, nrec = 96)
@@ -327,7 +327,7 @@ print.qdes <- function(x, ...) {
 #'   *Fundamentals of Queueing Theory*, 5th ed. Wiley. ISBN
 #'   9781118943526. Section 6.1.
 #' @seealso [qdes()], [mgq()] for the moment formulas, [qdesp].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' v <- qdesv(lbar = 0.8, ra = 0, mu = 1, s = 1, cyc = 500, nrec = 50,
 #'            plen = 500, nrep = 5, cv2 = c(0, 1, 4))
 #' v$tab[, c("cv2", "wq", "wqlo", "wqhi", "pk")]

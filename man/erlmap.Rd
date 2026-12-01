@@ -87,9 +87,11 @@ reliability for slow service and large amplitude).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 m <- erlmap(lbar = 10, ra = c(0.1, 0.9), mu = c(0.5, 2), tgt = 0.2, np = 8)
 m
 plot(m)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP

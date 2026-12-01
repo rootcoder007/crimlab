@@ -136,7 +136,7 @@
 #'   \doi{10.1214/aoms/1177731314}
 #' @seealso [rndtst()] for a randomisation test of two groups;
 #'   [stpcp()] for change points in a series.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # above (A) or below (B) the usual high, ten days in a row
 #' runtst(c("A", "A", "B", "A", "B", "B", "A", "A", "A", "B"),
 #'        alt = "greater")

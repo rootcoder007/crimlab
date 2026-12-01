@@ -78,9 +78,11 @@ independent periods; the in-control run length depends on \eqn{k}
 and \eqn{h} and is not computed here.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(10, 12, 9, 11, 10, 13, 19, 22, 25, 12)
 cusrv(y, start = 6)
 cusrv(y, expd = rep(11, 10), trans = "rossi", reset = TRUE)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Page, E. S. (1954). Continuous inspection schemes. \emph{Biometrika},

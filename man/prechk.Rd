@@ -50,6 +50,7 @@ Data Catalogue, published under the Open Government Licence - Ontario
 (see \code{\link[=ckanres]{ckanres()}}); only the labels are reproduced. Nothing is fetched.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a table laid out as the published OTIS b03 table, simulated
 d <- data.frame(
   EndFiscalYear = rep(2021:2022, each = 4),
@@ -72,4 +73,5 @@ mine <- data.frame(preset = "my-cnt", generic = "cntreg",
                    recode = c("", "f=1;m=0"))
 e <- data.frame(count = c(4, 30, 6, 41), sex = c("f", "m", "f", "x"))
 try(prechk(e, mine))
+\dontshow{\}) # examplesIf}
 }

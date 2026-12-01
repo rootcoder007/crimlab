@@ -46,6 +46,7 @@ and regions are compared as text with spaces trimmed; units the route
 does not cover, and route entries that are \code{NA} or blank, are skipped.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cw <- data.frame(inst = c("North Jail", "South Jail", "Hill Jail"),
                  cd = c("3557", "3520", "3506"))
 route <- c("North Jail" = "3557", "South Jail" = "3521",
@@ -54,6 +55,7 @@ d <- rgnmapalt(cw, "inst", "cd", route, known = "Hill Jail")
 d
 sum(!d$known)
 try(rgnmapalt(cw, "inst", "cd", c("3557", "3520")))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=rgnmapcmp]{rgnmapcmp()}}, \code{\link[=rgnmapintg]{rgnmapintg()}}.

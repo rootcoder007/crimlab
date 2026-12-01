@@ -131,10 +131,12 @@ process in the rectangle; a study area that is not a rectangle biases
 the expectation.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- runif(200)
 y <- runif(200)
 nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Clark, P. J. and Evans, F. C. (1954). Distance to nearest

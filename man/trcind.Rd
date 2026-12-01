@@ -40,8 +40,10 @@ the availability of services) only through proxies. The direction is the
 direction of better health for the people measured.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ti <- trcind()
 ti[ti$call == "19", c("indicator", "table", "measure", "better")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Truth and Reconciliation Commission of Canada (2015). Truth and

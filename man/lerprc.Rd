@@ -32,7 +32,9 @@ Assumptions: symmetric weights (the Laplacian is then positive
 semi-definite and the precision positive definite for \code{rho < 1}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Leroux, B. G., Lei, X. and Breslow, N. (2000). Estimation of

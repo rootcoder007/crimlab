@@ -89,6 +89,7 @@ package's vignette (\code{vignette("crimlab")}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up percentages for one community in two surveys
 own <- data.frame(
   community = "Lakeside",
@@ -101,6 +102,7 @@ own <- data.frame(
 healchg(own, "community", "item", "survey", "pct", "lo", "hi",
         from = "2018", to = "2023", well = "Good mental health",
         distress = "Anxiety")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Stewart SL (2008), see \code{\link{holbal}}.

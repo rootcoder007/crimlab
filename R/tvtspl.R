@@ -67,7 +67,7 @@
 #'   Statistical Learning*, 2nd ed. Springer, New York, ch. 7.
 #'   \doi{10.1007/978-0-387-84858-7}
 #' @seealso [lrncmp()] for nested cross-validation, [strsmp()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- tvtspl(20, c(0.5, 0.25, 0.25), seed = 3)
 #' s$count
 #' table(s$set, rep(c("a", "b"), 10))

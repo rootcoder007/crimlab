@@ -209,7 +209,7 @@
 #'   <https://fairmlbook.org>
 #' @seealso [blkprm()] for the test within blocks with its own draws;
 #'   [rndalc()] for the randomisation lists; [pwrsim()] for power.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # ten units, five treated: 252 assignments, all enumerated
 #' y <- c(12, 15, 9, 14, 18, 7, 10, 8, 11, 6)
 #' tr <- c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0)
@@ -401,7 +401,7 @@ rndtst <- function(
 #'   Observational Studies using R*, ch. 5. Chapman and Hall/CRC.
 #'   \doi{10.1201/9781003033691}
 #' @seealso [rndalc()] for randomisation lists; [fct2k()] for factorial designs.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- ltnsq(5, seed = 1)
 #' s$sq
 #' ltnsq(4, graeco = TRUE, seed = 2)$gk
@@ -548,7 +548,7 @@ ltnsq <- function(
 #'   \doi{10.1201/9781003033691}
 #' @seealso [ltnsq()] for Latin squares; [pwranv()] for the power of an
 #'   analysis of variance.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' fct2k(3)$design
 #' # a half fraction of five factors, resolution V
 #' f <- fct2k(5, gen = "E = ABCD")
@@ -677,7 +677,7 @@ fct2k <- function(k, gen = NULL, y = NULL, level = 0.95) {
 #'   Principles for Clinical Trials E9*. ICH Harmonised Tripartite
 #'   Guideline, Step 4, 5 February 1998.
 #' @seealso [rndalc()] for the randomisation lists; [rctanc()] for the effect.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the CRISP trial (Bang et al. 2004, table 7)
 #' x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE,
 #'             dimnames = list(c("treatment", "control"),
@@ -832,7 +832,7 @@ blndix <- function(x, level = 0.95) {
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [rcttml()] for targeted maximum likelihood; [cbatt()] for
 #'   g-computation with bootstrap errors; [blndix()] for blinding.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
 #' tr <- rep(0:1, 60)

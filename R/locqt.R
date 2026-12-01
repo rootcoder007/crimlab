@@ -126,7 +126,7 @@
 #' @seealso [catcor()] for the correlation of types across areas,
 #'   [dissix()] for the unevenness of two groups over areas, [cconc()] for
 #'   the concentration of events in places.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' m <- matrix(c(30, 10, 5, 20, 40, 15, 10, 10, 60), 3, byrow = TRUE,
 #'             dimnames = list(c("A", "B", "C"),
 #'                             c("theft", "assault", "burglary")))

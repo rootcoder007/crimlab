@@ -86,7 +86,7 @@
 #'   and redistricting in urban emergency services. *Computers and
 #'   Operations Research*, 1(1), 67-95.
 #'   \doi{10.1016/0305-0548(74)90076-8}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' pref <- rbind(c(1, 2, 3), c(2, 1, 3), c(3, 2, 1), c(3, 1, 2))
 #' tt <- matrix(c(2, 5, 8, 6, 3, 7, 9, 6, 2, 7, 8, 3), 3)
 #' hypq(c(0.4, 0.7, 0.3, 0.6), pref, mu = 1.5, tt = tt)
@@ -156,7 +156,7 @@ print.hypq <- function(x, ...) {
 #'   Kolesar, P. and Blum, E. H. (1973). Square root laws for fire engine
 #'   response distances. *Management Science*, 19(12), 1368-1378.
 #'   \doi{10.1287/mnsc.19.12.1368}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' sqrtlw(100, 4)
 #' sqrtlw(100, 8, busy = 0.3, metric = "grid", speed = 0.5)
 #' @export

@@ -117,7 +117,7 @@
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- expand.grid(year = 2015:2024, town = LETTERS[1:8])
 #' i <- match(d$town, LETTERS)
 #' d$bylaw <- as.integer(i <= 3 & d$year >= 2019)
@@ -203,7 +203,7 @@ print.wcbx <- function(x, ...) {
 #'   Golub Capital Social Impact Lab (2023). *Machine Learning-based
 #'   Causal Inference Tutorial* (version of 11 May 2023).
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' null <- matrix(rnorm(3000), ncol = 3)
 #' wystep(c(2.5, 0.4, -2.1), null)

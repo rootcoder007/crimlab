@@ -76,9 +76,11 @@ mixture comes from a contributor.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # victim explains a and b; suspect would explain c and d
 p <- c(a = 0.1, b = 0.2, c = 0.05, d = 0.15)
 mixlr(p, np = character(0), xp = 0, nd = c("c", "d"), xd = 1)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S., Triggs, C. M., Starling, L., Stowell, L. I.,

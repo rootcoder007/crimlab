@@ -119,7 +119,7 @@
 #'   motor vehicle crashes. *Accident Analysis and Prevention*, 40(3),
 #'   1123-1134. doi:10.1016/j.aap.2007.12.003.
 #' @seealso [zicnt()], [nbreg()], [nbmix()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- runif(200)
 #' y <- rbinom(200, 8, plogis(-1 + x))  # under-dispersed counts

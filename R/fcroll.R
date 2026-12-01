@@ -67,7 +67,7 @@
 #'   forecast accuracy. *International Journal of Forecasting*, 22(4),
 #'   679-688. \doi{10.1016/j.ijforecast.2006.03.001}
 #' @seealso [fcacc()] for the scores of one forecast, [hwfc()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' y <- 50 + 10 * sin(2 * pi * (1:120) / 12) + rnorm(120, 0, 3)
 #' b <- fcroll(y, per = 12, h = 6, mthd = c("naive", "snaive", "smean"))

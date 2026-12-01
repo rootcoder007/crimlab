@@ -68,10 +68,12 @@ differ by more than chance would make them if the cases were shared at
 random; it is not a finding that any one decision maker decides wrongly.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dm <- rep(c("a", "b", "c", "d"), c(30, 28, 25, 4))
 dec <- rep(c("remain", "remove", "remain", "remove", "remain", "remove",
              "remain"), c(24, 6, 10, 18, 15, 10, 4))
 dmvar(dec, dm, out = "remain")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Sprott, J. B., Doob, A. N. and Iftene, A. (2021). \emph{Do Independent

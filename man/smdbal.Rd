@@ -98,12 +98,14 @@ worked example of balance and overlap diagnostics.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- data.frame(age = rnorm(200, 40, 10), prior = rpois(200, 2))
 d <- rbinom(200, 1, plogis((x$age - 40) / 10))
 smdbal(x, d)
 w <- cbatt(rnorm(200), d, x, est = "ebal", tgt = "att", reps = 0)$w
 smdbal(x, d, w = w)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Imbens, G. W. and Rubin, D. B. (2015). \emph{Causal Inference for

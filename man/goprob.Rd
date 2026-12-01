@@ -123,6 +123,7 @@ coefficients approximately normal with covariance \eqn{V}
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 n <- 600
 d <- data.frame(black = rbinom(n, 1, 0.3), female = rbinom(n, 1, 0.2),
@@ -139,6 +140,7 @@ at <- data.frame(black = c(0, 1, 0), female = c(0, 0, 1), agec = 0)
 goprob(f, at)
 goprob(f, at, nsim = 500, seed = 1)$ratio
 try(goprob(f, data.frame(black = 1)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk

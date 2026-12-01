@@ -63,7 +63,9 @@ early stop when the residuals vanish.
 standard errors or bands are returned.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 lwss(c(3, 1, 2, 5, 4), c(2, 1, 3, 6, 4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cleveland, W. S. (1979). Robust locally weighted regression

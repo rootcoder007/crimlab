@@ -92,7 +92,7 @@
 #'   with sparse training data. *IEEE Transactions on Speech and Audio
 #'   Processing*, 13(3), 345-354. \doi{10.1109/TSA.2004.840940}
 #' @seealso [gmmubm()], [cldfr()], [pldalr()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' rec <- lapply(1:8, function(j) {
 #'   matrix(rnorm(200, rep(c(j %% 2, -1), each = 100)), 100)

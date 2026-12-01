@@ -161,6 +161,7 @@ behaviour at half the table's size.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 ref <- data.frame(age = rnorm(300, 35, 9),
                   charge = sample(c("assault", "theft", "drugs"), 300, TRUE))
@@ -170,6 +171,7 @@ drfttab(ref, cur)
 # how often the screens fire when nothing changed
 drftcal(ref, n = 20)
 try(drfttab(ref, data.frame(other = 1)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dunn, O. J. (1961). Multiple comparisons among means. \emph{Journal of the

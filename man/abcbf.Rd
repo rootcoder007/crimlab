@@ -151,10 +151,12 @@ cost is \eqn{N}{N} simulations and distances.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s0 <- function(n) rnorm(n, 1)
 s1 <- function(n) rnorm(n, 0)
 r <- abcbf(0.8, s0, s1, n = 2e4, q = 0.02, seed = 1)
 c(r$bf, exact = dnorm(0.8, 1) / dnorm(0.8, 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical

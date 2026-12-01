@@ -69,7 +69,7 @@
 #'   segments in the city of Seattle. *Criminology*, 42(2), 283-322.
 #'   \doi{10.1111/j.1745-9125.2004.tb00521.x}
 #' @seealso [hsacc()] for how well a map of hot spots predicts.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 600
 #' p <- cbind(x = c(rnorm(300, 2, 0.3), runif(300, 0, 10)),

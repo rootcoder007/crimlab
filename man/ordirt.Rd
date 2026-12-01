@@ -72,12 +72,14 @@ identification only up to sign (and rotation with several
 dimensions), fixed by the reflection above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 th <- rnorm(60)
 Y <- matrix(cut(outer(th, runif(6, 0.8, 1.5)) + rnorm(360),
                 c(-Inf, -0.5, 0.5, Inf), labels = FALSE), 60, 6)
 f <- ordirt(Y, nsamp = 50, burn = 50)
 cor(f$ideal[, 1], th)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Quinn, K. M. (2004). Bayesian factor analysis for mixed

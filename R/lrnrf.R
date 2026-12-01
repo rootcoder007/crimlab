@@ -252,7 +252,7 @@
 #'   probability forests, [sgbst()] for boosted trees; [xpimp()],
 #'   [xppdp()], [xpale()] and [xpshap()], which take `function(z)
 #'   predict(fit, z, "vote")[, 2]` as their prediction function.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(age = round(runif(400, 18, 60)), prior = rpois(400, 2))
 #' y <- factor(ifelse(runif(400) < plogis(-0.06 * x[, 1] + 0.5 * x[, 2]),

@@ -194,6 +194,7 @@ the outcome by other paths (see \code{\link[=ivfe]{ivfe()}}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # two plumes on day 1, one on day 2; four county points (planar, km)
 s <- data.frame(x = c(0, 50, 0), y = c(0, 0, 0), day = c(1, 1, 2),
                 from = c(180, 270, 0))
@@ -212,6 +213,7 @@ dwnexp(c(0, 10), c(0, 0), c(2020, 2020), c(240, 250), c(30, -30, 5),
 # the wedge against a square county
 sq <- data.frame(id = 1, x = c(-10, 10, 10, -10), y = c(40, 40, 60, 60))
 dwnexp(0, 0, NULL, 180, sq$x, sq$y, sq$id, rule = "wedge", rad = 100)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from

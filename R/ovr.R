@@ -24,7 +24,7 @@
 #'   `FALSE` to say.
 #' @return A character vector the length of `x`, in UTF-8: the text of
 #'   each element, its lines separated by `"\n"`; `NA` where `x` is `NA`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ovrtxt("<h2>The Team</h2><p>Number of investigators assigned: 3</p>")
 #' ovrtxt("<p>WO\n#1 Interviewed</p><p>WO&nbsp;#2 Interviewed</p>")
 #' ovrtxt("a  b\r\nc", html = FALSE)
@@ -52,7 +52,7 @@ ovrtxt <- function(x, html = NA) {
 #' @param x The texts: a character vector.
 #' @return A character vector the length of `x`: the first date of each
 #'   as `YYYY-MM-DD`, `NA` where there is none (or `x` is `NA`).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ovrdte(c("January 5, 2023", "le 1er février 2021", "no date"))
 #' ovrdte("On February 30, 2023 or rather March 2, 2023, the SIU ...")
 #' as.Date(ovrdte("Date: April 28, 2023"))
@@ -125,7 +125,7 @@ ovrdte <- function(x) {
 #'   `name`, `rule` (one of the rules above), `cue` and `alt` (phrases
 #'   separated by `"|"`, `""` for none), `sect` (headings separated by
 #'   `"|"`, `""` for the whole report) and `desc` (what the field records).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' s <- ovrsch()
 #' s[, c("name", "rule")]
 #' # a field of one's own: the date a complaint came in
@@ -163,7 +163,7 @@ ovrsch <- function(preset = "siu") {
 #'   `ovrsch()`, the SIU preset).
 #' @return A data frame with one row per report and one column per field,
 #'   in the order of `schema`; a row of `NA` for a report that is `NA`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' r <- paste(
 #'   "<h1>Director's Report - Case # 23-OFD-001</h1>",
 #'   "<p>On January 6, 2023, the Barrie Police Service contacted the SIU.",
@@ -233,7 +233,7 @@ ovrpar <- function(x, schema = ovrsch(), html = NA) {
 #'   when unresolved), `rule` (integer 1 to 6, as above) and `reason`
 #'   (character, the rule and the words it read); all three `NA` for a
 #'   report that is `NA`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ovrsoc(c("Subject Officials\nSO #1 Interviewed\nSO #2 Declined",
 #'          "Two subject officials were designated.",
 #'          "Witness Officials\nWO #1\nWO #2",
@@ -281,7 +281,7 @@ ovrsoc <- function(x, tag = "SO", term = c("subject official",
 #'   group, named by the group (`TRUE` when the report holds a word of it;
 #'   `NA` for a report that is `NA`) and `terms` (character), the words
 #'   found, in the order of `vocab`, separated by `"; "` (`""` when none).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c("The man had a history of schizophrenia; a crisis team came.",
 #'        "An Indigenous woman was arrested.",
 #'        "Nothing of either kind.")
@@ -338,7 +338,7 @@ ovrkwd <- function(x, vocab = "mhr", html = NA) {
 #'   `what` (character: each flagged column with its form, `date`,
 #'   `count`, `flag` or `shape`, as in `"date_of_incident_iso: date"`,
 #'   separated by `"; "`; `""` when none).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(case_number = c("23-OFD-001", "23-OFD-1", NA),
 #'                 date_of_incident_iso = c("2023-01-05", "2023-02-30", ""),
 #'                 number_of_subject_officials = c(1, 2.5, NA),

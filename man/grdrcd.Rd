@@ -65,12 +65,14 @@ value that is neither mapped nor kept (in \code{relbl()}, a level, seen or
 not); with \code{keepna = FALSE}, a missing code.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated race codes of an imported file
 codes <- c(1, 2, 2, 3, 1, NA)
 deccodes(codes, c("1" = "White", "2" = "Black", "3" = "Indigenous"))
 grdrcd(c("M", "F", "F", "X"), c(M = "Male", F = "Female"), keep = "X")
 relbl(factor(c("a", "b", "a")), c(a = "Adult", b = "Youth"))
 try(grdrcd(c("M", "F", "U"), c(M = "Male", F = "Female")))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=grdlvls]{grdlvls()}}, \code{\link[=declbld]{declbld()}}, \code{\link[=vrfrcd]{vrfrcd()}}, \code{\link[=vrfmrg]{vrfmrg()}}.

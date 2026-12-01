@@ -82,6 +82,7 @@ unseen in a class gives that class probability 0. A category of
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- data.frame(age = rnorm(200, 30, 8),
                 prior = factor(sample(c("none", "some"), 200, TRUE)))
@@ -89,6 +90,7 @@ y <- factor(ifelse(x$age < 28 & x$prior == "some", "fail", "none"))
 f <- nbfit(x, y, laplace = 1)
 f
 predict(f, data.frame(age = 22, prior = factor("some")))$post
+\dontshow{\}) # examplesIf}
 }
 \references{
 James, G., Witten, D., Hastie, T. and Tibshirani, R. (2021). \emph{An

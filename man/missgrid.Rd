@@ -53,6 +53,7 @@ map, cut to \code{width} characters. A table with no rows prints
 columns; \code{height} not a positive whole number.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 df <- data.frame(
   complete = 1:100,
@@ -66,6 +67,7 @@ missgrid(df)
 missgrid(df, height = 5, width = 4)
 
 try(missgrid(df, height = 0))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{misspat}}, \code{\link{missruns}}

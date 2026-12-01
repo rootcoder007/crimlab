@@ -112,12 +112,14 @@ the same family (their \eqn{\lambda}{lambda} scales differ).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 x <- cbind(age = runif(150, 15, 60), prior = runif(150, 0, 10))
 y <- exp(-(x[, 1] - 20)^2 / 200) * x[, 2] / 3 + rnorm(150, sd = 0.3)
 s <- tpsreg(x, y)
 s
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

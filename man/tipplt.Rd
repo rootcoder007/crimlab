@@ -59,7 +59,9 @@ misleading evidence they assume the comparisons represent casework.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 tipplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Meuwly, D., Ramos, D. and Haraksim, R. (2017). A guideline

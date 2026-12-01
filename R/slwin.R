@@ -94,7 +94,7 @@
 #'   equations 4-47 and 4-48). AASHTO, Washington, DC.
 #'   ISBN 978-1-56051-477-0.
 #' @seealso [crtrt()], [ebsafe()], [pexcs()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- c(runif(20, 1.2, 2), runif(8, 1.45, 1.55))
 #' slwin(x, 1.2, 2, win = 0.3, step = 0.1)

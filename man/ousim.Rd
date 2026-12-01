@@ -69,9 +69,11 @@ the discretely observed series approximated by its Euler step at unit
 time; a stand-in for a count, as said above.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 y <- rpois(200, 20)
 ousim(y, npath = 20, days = 30)$q
+\dontshow{\}) # examplesIf}
 }
 \references{
 Uhlenbeck, G. E. and Ornstein, L. S. (1930). On the theory

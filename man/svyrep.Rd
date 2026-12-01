@@ -340,6 +340,7 @@ bootstrap is the centred sum over \eqn{R - 1}: here \code{type = "other"},
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 200
 d <- data.frame(id = 1:n, use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
@@ -363,6 +364,7 @@ st <- rep(1:4, each = 50)
 ps <- rep(1:20, each = 10)
 svyrep(d$use, d$w, strata = st, psu = ps)$est
 try(svyrep(d$use, d$w))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rao, J. N. K. and Wu, C. F. J. (1988). Resampling inference with

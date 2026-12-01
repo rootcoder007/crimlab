@@ -353,6 +353,7 @@ is not expected.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 500
 x <- matrix(rnorm(n * 5), n)
@@ -371,6 +372,7 @@ colMeans(a$score)
 # the result goes straight to the policy and heterogeneity functions
 polval(pol = x[, 1] > 0, score = a)$est
 try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E.,

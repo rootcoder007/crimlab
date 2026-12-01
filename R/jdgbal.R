@@ -101,7 +101,7 @@
 #'   Kolmogorov's distribution. *Journal of Statistical Software*, 8(18).
 #'   \doi{10.18637/jss.v008.i18}
 #' @seealso [cntrct()], [jdgdsp()], [blkprm()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 600
 #' cell <- sample(paste0("c", 1:12), n, TRUE)

@@ -75,9 +75,11 @@ publisher's rounding.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- rep(c("White", "Black", "Indigenous"), c(50, 30, 20))
 vrfmrg(x, c(White = 50, Black = 30, Indigenous = 20))
 vrfmrg(x, c(White = 30, Black = 50, Indigenous = 20), strict = FALSE)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=vrfrcd]{vrfrcd()}}, \code{\link[=xfrvrf]{xfrvrf()}}.

@@ -62,7 +62,7 @@
 #'   histograms. *IEEE Transactions on Systems, Man, and Cybernetics*,
 #'   9(1), 62-66. \doi{10.1109/TSMC.1979.4310076}
 #' @seealso [shprep()], [cclab()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' m <- outer(1:40, 1:40, function(i, j) 0.2 + 0.6 * ((i %/% 5) %% 2))
 #' m[] <- pmin(1, pmax(0, m + rnorm(1600, sd = 0.05)))

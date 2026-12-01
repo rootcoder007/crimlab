@@ -261,6 +261,7 @@ counts see \code{\link[=ppmlcf]{ppmlcf()}}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated: an unmeasured daily shock u raises both the exposure and
 # the outcome; the wind moves the exposure only
 set.seed(2)
@@ -324,6 +325,7 @@ b$n <- rpois(nrow(b), 20 + 5 * b$inside)
 b$one <- 1
 ivfe(b[abs(b$dist) <= 800, ], "n", x = c("inside", "dist", "dside"),
      fe = "one", se = "hc1")$coef[1, ]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air

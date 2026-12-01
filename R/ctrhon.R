@@ -133,7 +133,7 @@
 #'   <https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 #' @seealso [cfrst()] for a forest, [poltr()] for a tree of actions,
 #'   [cateq()] for effects by ranked prediction, [dmlx()] for nuisances.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' n <- 2000
 #' x <- matrix(runif(n * 3), n)

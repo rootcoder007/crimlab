@@ -70,9 +70,11 @@ times), which makes the counts overdispersed and the intervals too narrow.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 p <- data.frame(year = rep(2024:2026, c(50, 60, 70)), vm = rpois(180, 0.2),
                 np = rpois(180, 20) + 1)
 cxyoy(p)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data

@@ -338,6 +338,7 @@ variable importances and partial effects are not causal effects.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- cbind(age = round(runif(400, 18, 60)), prior = rpois(400, 2))
 y <- factor(ifelse(runif(400) < plogis(1 - 0.06 * x[, 1] + 0.5 * x[, 2]),
@@ -348,6 +349,7 @@ f <- sgbst(x, y, w = w, ntree = 100, nsplit = 2, fold = 5)
 f
 table(y, predict(f, x, "class"))
 predict(f, cbind(age = c(20, 50), prior = c(4, 0)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Freund, Y. and Schapire, R. E. (1997). A decision-theoretic

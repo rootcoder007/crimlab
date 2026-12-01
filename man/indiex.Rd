@@ -86,12 +86,14 @@ again as R tries it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 \donttest{
 # needs the internet
 indiex("mentalhealth")[, c("key", "rows")]
 x <- indiex("lifeexp", load = TRUE)
 }
 try(indiex("weather"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada (2023). \emph{Indigenous Population Profile, 2021 Census

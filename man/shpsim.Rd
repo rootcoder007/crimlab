@@ -59,8 +59,10 @@ others against the residual mean square; the effect size is
 denominators.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- shpsim(n = c(3, 6), angle = c(90, 360), nrep = 5)
 as.data.frame(s$table)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Van Deun, K. and Groenen, P. J. F. (2005). Majorization algorithms for

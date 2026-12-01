@@ -173,6 +173,7 @@ refit the same steps.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- expand.grid(id = 1:30, yr = 1:12)
 f <- cumsum(rnorm(12))
@@ -181,6 +182,7 @@ p$tr <- as.integer(p$id <= 6 & p$yr >= 9)
 p$y <- l[p$id] * f[p$yr] + 2 * p$tr + rnorm(nrow(p), 0, 0.3)
 r <- ifesc(p, "y", "tr", "id", "yr", r = 1, nboot = 50, seed = 1)
 r
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bai, J. (2009). Panel data models with interactive fixed effects.

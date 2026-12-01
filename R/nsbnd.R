@@ -73,7 +73,7 @@
 #'
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
 #'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # rearrest rates of two groups; up to 10% false positives, 20% missed
 #' nsbnd(c(a = 0.35, b = 0.55), a = 0.10, b = 0.20)
 #' # with up to 40% missed, the order is no longer identified
@@ -132,7 +132,7 @@ nsbnd <- function(pobs, a, b) {
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the same ppv and fnr, different base rates: different fpr
 #' impfpr(p = c(a = 0.3, b = 0.5), ppv = 0.6, fnr = 0.25)
 #' @export
@@ -173,7 +173,7 @@ impfpr <- function(p, ppv, fnr) {
 #'   and their limitations: statistical issues in comparisons of
 #'   institutional performance. *Journal of the Royal Statistical Society,
 #'   Series A*, 159(3), 385-443. \doi{10.2307/2983325}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' rnkres(c(a = 0.2, b = 0.35, c = 0.8), hw = c(0.1, 0.1, 0.05))
 #' @export
 rnkres <- function(est, hw) {

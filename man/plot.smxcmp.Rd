@@ -29,7 +29,9 @@ dimensionality (\code{smxsim}; the layout of Groenen, Heiser and Meulman
 1999, Figures 6-8), from the box statistics the core computed.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 D <- as.matrix(dist(matrix(runif(20), 10)))
 plot(smxcmp(D, nstart = 5, smooth = 5))
+\dontshow{\}) # examplesIf}
 }

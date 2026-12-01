@@ -46,6 +46,7 @@ centred form up to rounding; \eqn{O(n \log n)}{O(n log n)}. No test
 or interval is returned; no assumption is made about the data.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(1, 2, 3, 4, 5)
 y <- c(2, 4, 9, 16, 25)
 cspr(x, y)
@@ -56,6 +57,7 @@ all.equal(cspr(xt, yt), stats::cor(xt, yt, method = "spearman"))
 cmidrk(xt)
 cmidrk(c(3, NA, 1, 3))
 try(cspr(1:3, 1:4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Spearman, C. (1904). The proof and measurement of

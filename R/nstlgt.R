@@ -151,7 +151,7 @@
 #'   Cambridge University Press, Cambridge. ISBN 0-521-81696-3. Section
 #'   4.2 (nested logit), pp. 81-90.
 #' @seealso [mnlogt()], [mxlgt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- runif(500)
 #' y <- sample(c("PDO", "C", "B", "AK"), 500, TRUE)

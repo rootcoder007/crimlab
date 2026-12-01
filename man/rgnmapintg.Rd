@@ -44,6 +44,7 @@ compared as text after trimming spaces (so \code{"3506"} and \code{3506} match,
 \code{"03506"} does not).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a simulated crosswalk of facilities to census divisions
 cw <- data.frame(inst = c("North Jail", "South Jail", "East Jail"),
                  cd = c("3557", "3520", "3506"))
@@ -54,6 +55,7 @@ cw2 <- rbind(cw, data.frame(inst = c("North Jail", "West Jail"),
                             cd = c("3560", "")))
 rgnmapintg(cw2, "inst", "cd")
 try(rgnmapintg(cw, "institution", "cd"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=rgnmapcmp]{rgnmapcmp()}}, \code{\link[=rgnmapalt]{rgnmapalt()}}.

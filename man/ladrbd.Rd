@@ -60,7 +60,9 @@ independently of the submissions and losses bounded in \eqn{[0,
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ladrbd(c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Blum, A. and Hardt, M. (2015). The Ladder: a reliable

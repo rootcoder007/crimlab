@@ -121,9 +121,11 @@ only as good as the parameter ranges, which come from experiments
 rather than from the case.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 par <- c(80, 50, 0.5, 0.05, 0.8, 0.9, 0.1, 0.2, 0.4, 0.6, 0.05, 0.1,
          0.5, 0.7, 1, 1, 0.5)
 tfrp(par, ymax = 10, nsim = 100, seed = 1)$prob
+\dontshow{\}) # examplesIf}
 }
 \references{
 Curran, J. M., Triggs, C. M., Buckleton, J. S., Walsh, K. A.

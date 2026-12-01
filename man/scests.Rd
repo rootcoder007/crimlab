@@ -89,6 +89,7 @@ estimator; from a standard error, a normal one.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the layout of a downloaded table: percent and number of persons, with
 # limits for the percent
 d <- data.frame(
@@ -118,6 +119,7 @@ r <- data.frame(
   STATUS = ""
 )
 scests(r)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Statistics Canada (2023). Self-perceived mental health of First

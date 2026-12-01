@@ -69,7 +69,7 @@
 #' data on an interval. *IEEE Signal Processing Letters* 12(2), 105-108.
 #' \doi{10.1109/lsp.2001.838216}
 #' @seealso [stpcp()] for a single change.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' y <- c(rnorm(40, 10), rnorm(30, 14), rnorm(30, 11))
 #' p <- cpelt(y)

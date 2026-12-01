@@ -86,9 +86,11 @@ The parallel-axis identity behind the ellipse's centre is proved in Lean:
 see \code{proof("sdell")}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- rnorm(200)
 sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wang, B., Shi, W. and Miao, Z. (2015). Confidence analysis

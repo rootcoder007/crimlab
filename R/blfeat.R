@@ -109,7 +109,7 @@
 #'   bullet land impressions. *Annals of Applied Statistics*, 11(4),
 #'   2332-2356. \doi{10.1214/17-AOAS1080}
 #' @seealso [cmpsc()], [chmb()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' s <- cumsum(rnorm(300))
 #' a <- s[21:280] + rnorm(260, 0, 0.3)

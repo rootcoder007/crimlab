@@ -60,6 +60,7 @@ keys in both tables; duplicate keys in either table; no outcome row
 with an exposure.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ex <- data.frame(
   area = c("a", "a", "b"),
   day = c(1, 2, 1),
@@ -70,6 +71,7 @@ oc <- data.frame(area = c("a", "a", "b", "b"), day = c(1, 2, 1, 2),
 j <- expjn(ex, oc)
 j
 j$data
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=ppmlfe]{ppmlfe()}}, \code{\link[=plmfld]{plmfld()}}

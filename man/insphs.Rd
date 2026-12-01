@@ -163,6 +163,7 @@ structure. A simulation, not an estimate.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 ph <- insphs(seq(0.1, 1.8, by = 0.3), seq(0.1, 1.1, by = 0.25),
              steps = 200)
 round(ph$crime, 2)
@@ -171,6 +172,7 @@ sp <- insphs(0.4, 0.85, steps = 100, model = "perc", rew = 1,
              size = 40, seed = 1)
 tail(sp$traj[, , 1], 3)
 try(insphs(0.4, 0.85, model = "perc", noise = 0))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Perc, M., Donnay, K. and Helbing, D. (2013). Understanding recurrent

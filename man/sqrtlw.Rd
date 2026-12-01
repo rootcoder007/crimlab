@@ -61,8 +61,10 @@ networks and stations are ignored.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 sqrtlw(100, 4)
 sqrtlw(100, 8, busy = 0.3, metric = "grid", speed = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kolesar, P. and Blum, E. H. (1973). Square root laws for fire engine

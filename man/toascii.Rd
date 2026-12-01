@@ -36,10 +36,12 @@ result never depends on the session's locale. A missing value becomes
 \code{""}; other types are converted with \code{\link[=as.character]{as.character()}} first.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 toascii("Prof. \u00c1ngela Zorro Medina")
 toascii(c("Se\u00e1n", "Zo\u00eb", "na\u00efve", "\u0141\u00f3d\u017a"))
 all(charToRaw(toascii("caf\u00e9")) < 128)
 toascii(c(NA, "two\nlines"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=asciifb]{asciifb()}} to transliterate only when needed, \code{\link[=wrtxtfb]{wrtxtfb()}} to

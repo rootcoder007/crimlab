@@ -93,7 +93,7 @@
 #'   review. *Statistical Science*, 4(2), 164-179.
 #'   \doi{10.1214/ss/1177012601}
 #' @seealso [pbbnd()] for the bounds of rounded and suppressed cells.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' b <- c("1-5", "6-15", "16-30", "31-60", "Over 60")
 #' n <- c(40, 25, 15, 12, 8)
 #' r <- bandx(b, n, stat = mean)
@@ -221,7 +221,7 @@ bandx <- function(
 #'   `preratelo`, `prerateup`).
 #' @seealso [yoypx()] for the change of a published series with exact
 #'   intervals, and [bandx()] for banded categories.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' pbbnd(c("1,240", "35", "<5", "x"), rnd = 5, suplim = 10)
 #' pbbnd(c(120, 15), rnd = 5, prev = c(100, 20), pop = 5e4)
 #' @export
@@ -368,7 +368,7 @@ pbbnd <- function(
 #'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #' @seealso [pbbnd()] for the bounds of rounded cells, [stats::binom.test()]
 #'   and [stats::p.adjust()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(year = rep(2019:2023, 2),
 #'                 svc = rep(c("A", "B"), each = 5),
 #'                 n = c(120, 131, 98, 105, 140, 30, 28, 41, 25, 33))

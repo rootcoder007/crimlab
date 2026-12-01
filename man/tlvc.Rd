@@ -94,12 +94,14 @@ univariate, and close in form to the two-covariance model of Morrison et al.
 (2020, ch. 20, sec. 20.5.3).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 th <- matrix(rnorm(20, 10, 2), 10, 2)
 x <- th[rep(1:10, each = 3), ] + matrix(rnorm(60, 0, 0.2), 30, 2)
 bg <- tlvc(x, rep(1:10, each = 3))
 tlvlr(th[1, ], th[1, ] + 0.05, 3, 3, bg)
 tlvlr(th[1, ], th[2, ], 3, 3, bg)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Aitken, C. G. G. and Lucy, D. (2004). Evaluation of trace

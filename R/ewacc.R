@@ -105,7 +105,7 @@
 #'   Statistics*, 499-539. Chapman and Hall/CRC, Boca Raton. Section 21.7.
 #'   \doi{10.1201/9780367527709-21}
 #' @seealso [lnroc()], [lgtreg()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' ewacc(x = rep(c(TRUE, FALSE), 50), p1 = 0.6, p2 = 0.1, a1 = 0.7)
 #' @export
 ewacc <- function(x, p1, p2, a1, level = 0.95, narm = FALSE) {

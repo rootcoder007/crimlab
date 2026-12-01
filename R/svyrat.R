@@ -149,7 +149,7 @@
 #'   sampling).
 #' @seealso [svymx()] for the ratio of two estimated totals without a
 #'   known total; [ppssmp()] and [strsmp()] for drawing the sample.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # Lohr Example 4.9: photo (x) and field (y) counts on 25 of 100 plots
 #' x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
 #'        9, 6, 11, 7, 9, 11, 10, 10)
@@ -209,7 +209,7 @@ svyrat <- function(y, x, tx = NULL, w = NULL, strata = NULL, psu = NULL,
 #' @return `print()`: `x`, invisibly. `plot()`: the data drawn (a data
 #'   frame of `x` and `y`), invisibly.
 #' @seealso [svyrat()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
 #'        9, 6, 11, 7, 9, 11, 10, 10)
 #' y <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12,

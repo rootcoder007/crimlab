@@ -71,7 +71,7 @@
 #'   Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 #'   fiducial limits illustrated in the case of the binomial.
 #'   *Biometrika*, 26(4), 404-413. \doi{10.1093/biomet/26.4.404}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' days <- c(12, 40, 75, 90, 130, 150, 64, 20)
 #' first <- c(NA, 31, 48, NA, 61, NA, 33, NA)
 #' rvwtim(days, first, due = 60, cuts = c(60, 120))
@@ -186,7 +186,7 @@ rvwtim <- function(days, first, due, by = NULL, cuts = NULL, level = 0.95) {
 #'   Sprott, J. B. and Doob, A. N. (2021). *Solitary Confinement, Torture,
 #'   and Canada's Structured Intervention Units*. University of Toronto,
 #'   Centre for Criminology and Sociolegal Studies, 23 February 2021.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' miss <- c(100, 100, 80, 45, 10, 0, 100, 60)
 #' entcmp(miss, days = c(20, 35, 16, 40, 18, 5, 62, 30),
 #'        hours = c(0.4, 1.5, 2.2, 3, 3.5, NA, 0.8, 1),
@@ -298,7 +298,7 @@ entcmp <- function(miss, days = NULL, by = NULL, hours = NULL, ref = NULL,
 #'   sampling. *The London, Edinburgh, and Dublin Philosophical Magazine
 #'   and Journal of Science*, 50(302), 157-175.
 #'   \doi{10.1080/14786440009463897}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dm <- rep(c("a", "b", "c", "d"), c(30, 28, 25, 4))
 #' dec <- rep(c("remain", "remove", "remain", "remove", "remain", "remove",
 #'              "remain"), c(24, 6, 10, 18, 15, 10, 4))

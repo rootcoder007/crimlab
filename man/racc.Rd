@@ -192,6 +192,7 @@ thousand rows).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 d <- data.frame(u = rep(1:20, each = 6), x = rnorm(120))
 d$y <- 1 + 0.5 * d$x + rnorm(120)
@@ -200,4 +201,5 @@ coef(f)
 confint(f)
 vcov(f)
 nobs(f)
+\dontshow{\}) # examplesIf}
 }

@@ -158,6 +158,7 @@ The null hypothesis is Fisher's sharp null, \eqn{y_i(1) = y_i(0)}{y_i(1)
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 d <- data.frame(site = rep(1:6, each = 4), t = rep(c(1, 0, 1, 0), 6))
 d$y <- d$site + 0.8 * d$t + rnorm(24, sd = 0.5)
@@ -168,6 +169,7 @@ r <- blkprm(d[1:12, ], "y", "t", "site", stat = "rank", exact = TRUE,
             ci = TRUE)
 c(r$ci, r$pone)
 try(blkprm(d, "y", "t", "site", nperm = 1e6, ci = TRUE))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rosenbaum, P. R. (2002). \emph{Observational Studies}, 2nd ed. New York:

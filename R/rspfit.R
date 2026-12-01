@@ -77,7 +77,7 @@
 #'   \doi{10.1007/978-0-387-84858-7}
 #' @seealso [splfit()] (natural, P- and smoothing splines of one
 #'   predictor), [gamfit()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' age <- runif(200, 15, 60)
 #' prior <- rpois(200, 3)

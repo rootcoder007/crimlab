@@ -80,7 +80,7 @@
 #'   Table 41-10-0067-01. \doi{10.25318/4110006701-eng}
 #' @seealso \code{\link{sctidy}}, \code{\link{indgap}},
 #'   \code{\link{ordcmp}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # the layout of a downloaded table: percent and number of persons, with
 #' # limits for the percent
 #' d <- data.frame(
@@ -212,7 +212,7 @@ scests <- function(x) .igc("scests", x = x)
 #' @param pooled Optional labels of rows that pool other groups (see
 #'   \code{\link{indgap}}).
 #' @seealso \code{\link{scests}}, \code{\link{indgap}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: a made-up four-level rating for two groups, with limits
 #' own <- data.frame(
 #'   group = rep(c("Nation A", "Everyone else"), each = 4),
@@ -360,7 +360,7 @@ format.ordcmp <- function(x, ...) {
 #' Statistics Canada catalogue no. 99-011-X2019001.
 #' @seealso \code{\link{dastd}} for counts of events,
 #'   \code{\link{cnsstd}}, \code{\link{indgap}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # made-up percentages in three age groups for two groups, standardised to a
 #' # population of 500, 300 and 200 in those age groups
 #' stdprev(
@@ -513,7 +513,7 @@ format.stdprev <- function(x, ...) {
 #' Health 19(20):13402. \doi{10.3390/ijerph192013402}
 #' @seealso \code{\link{scests}}, \code{\link{indgap}},
 #'   \code{\link{ordcmp}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up percentages for two communities, with limits
 #' own <- data.frame(
 #'   community = rep(c("Lakeside", "Riverbend"), each = 4),
@@ -684,7 +684,7 @@ format.welprof <- function(x, ...) {
 #' on healing from Native counsellors in Canada. International Journal of Health
 #' Promotion and Education 46(2):49-56. \doi{10.1080/14635240.2008.10708129}
 #' @seealso \code{\link{welprof}}, \code{\link{dualcont}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up percentages of wellness in four domains a Nation
 #' # set for itself, for two communities
 #' own <- data.frame(
@@ -826,7 +826,7 @@ format.holbal <- function(x, ...) {
 #'
 #' Stewart SL (2008), see \code{\link{holbal}}.
 #' @seealso \code{\link{welprof}}.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # your own table: made-up percentages for two communities, with limits
 #' own <- data.frame(
 #'   community = rep(c("Lakeside", "Riverbend"), each = 4),

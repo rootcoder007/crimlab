@@ -181,12 +181,14 @@ far as the comparison they come from goes.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 r <- hwpwr(0.5)
 r[, c("kind", "name", "scope", "watts", "joules", "how")]
 a <- hwpwr(0)
 x <- sum(sqrt(seq_len(1e6)))
 b <- hwpwr(since = a)
 b[b$kind == "total", c("joules", "why")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Linux kernel documentation: Power Capping Framework; sysfs ABI of the

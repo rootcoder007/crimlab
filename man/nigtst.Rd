@@ -108,6 +108,7 @@ less than a test would, for small \eqn{n} more.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- round(exp(runif(2000, log(10), log(1e5))), 2)
 x <- c(x, rep(4999, 25))
@@ -117,6 +118,7 @@ r$chisq
 head(r$dup)
 head(r$sum[order(-r$sum$share), ])
 try(nigtst(c(1, 2, 3)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Nigrini, M. J. (2012). \emph{Benford's Law: Applications for Forensic

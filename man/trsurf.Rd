@@ -73,12 +73,14 @@ Least squares in closed form (normal equations, refused when
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(50), y = runif(50))
 v <- 1 + 2 * p[, 1] - p[, 2]^2 + rnorm(50, sd = 0.1)
 f <- trsurf(p, v = v)
 f
 summary(f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Schabenberger, O. and Gotway, C. A. (2005). \emph{Statistical

@@ -84,12 +84,14 @@ inputs are correlated, setting one while holding the others makes rows
 the data never contain.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(4)
 age <- runif(200, 18, 60)
 prior <- rpois(200, (60 - age) / 10)
 x <- cbind(prior, age)
 f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
 xpale(x, f, "age", nbin = 5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Apley, D. W. and Zhu, J. (2020). Visualizing the effects of predictor

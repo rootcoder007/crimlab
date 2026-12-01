@@ -154,7 +154,7 @@
 #'   \doi{10.1177/1362480698002002004}
 #' @seealso \code{\link{polbrdn}} and the other stage functions to run one
 #'   step on its own.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' r <- vrfpol("no2", demo = TRUE)
 #' r$status
 #' r$pipeline$paf

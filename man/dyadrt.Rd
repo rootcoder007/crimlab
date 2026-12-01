@@ -58,8 +58,10 @@ the null; real contact follows residence and routine, so a ratio above
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 pop <- c(a = 800, b = 200)
 dyadrt(count = outer(pop, pop) / 1000, pop = pop)
+\dontshow{\}) # examplesIf}
 }
 \references{
 O'Brien, R. M. (1987). The interracial nature of violent crimes: a

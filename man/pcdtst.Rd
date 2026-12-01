@@ -65,6 +65,7 @@ correlations average to zero.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 d <- expand.grid(year = 2009:2017, prov = paste0("p", 1:20))
 common <- rnorm(9)
@@ -74,6 +75,7 @@ pcdtst(d$e, d$prov, d$year)
 d$x <- rnorm(180)
 d$y <- d$x + d$e
 pcdtst(fepnl(d$y, d$x, d$prov, d$year)$resid, d$prov, d$year)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023).

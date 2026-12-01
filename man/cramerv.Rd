@@ -98,6 +98,7 @@ non-negative counts; \code{biascor} not \code{TRUE} or \code{FALSE}; a \code{lev
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # use of force by weapon, counted
 tab <- matrix(c(30, 6, 2, 9, 14, 3, 1, 4, 11), 3,
               dimnames = list(c("none", "knife", "gun"),
@@ -107,6 +108,7 @@ cramerv(tab, biascor = FALSE)[["v"]]
 # independence: the corrected V is 0
 cramerv(matrix(c(10, 20, 10, 20), 2))[["v"]]
 try(cramerv(1:4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cramer, H. (1946). \emph{Mathematical Methods of Statistics}. Princeton

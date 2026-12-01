@@ -272,6 +272,7 @@ lags of the averages, \code{lags}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 30 provinces over 12 years, one unobserved factor in y and x
 set.seed(9)
 d <- expand.grid(year = 1:12, prov = paste0("p", 1:30))
@@ -294,6 +295,7 @@ for (i in which(d$year > 1)) {
   d$y[i] <- 0.5 * d$y[i - 1] + 0.7 * d$x[i] + g[i] * f[i] + rnorm(1)
 }
 ccepnl(d$y, d["x"], d$prov, d$year, ylag = 1, bias = "jack")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pesaran, M. H. (2006). Estimation and inference in large heterogeneous

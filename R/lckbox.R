@@ -79,7 +79,7 @@
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.
 #'   \doi{10.1093/qje/qjx032}
 #' @seealso [strsmp()], [suplrn()], [rernkr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' j <- rep(paste0("j", 1:20), each = 25)
 #' day <- rep(1:25, 20)
 #' r <- lckbox(clus = j, time = day, after = 22, seed = 4)

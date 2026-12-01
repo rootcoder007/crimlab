@@ -88,6 +88,7 @@ Lenth's method, effect sparsity (most effects null); aliased effects
 cannot be told apart.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 fct2k(3)$design
 # a half fraction of five factors, resolution V
 f <- fct2k(5, gen = "E = ABCD")
@@ -99,6 +100,7 @@ y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
 e <- fct2k(4, y = y)
 e$eff[abs(e$eff$est) > e$me, ]
 try(fct2k(4, gen = "AE"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Box, G. E. P., Hunter, J. S. and Hunter, W. G. (2005). \emph{Statistics

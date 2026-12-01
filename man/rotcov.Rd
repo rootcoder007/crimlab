@@ -118,6 +118,7 @@ below 0.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # the 14-day 2-2-3 rotation, 12-hour shifts: two day and two night squads
 r <- rotcov(runs = c(2, 2, 3, 2, 2, 3), len = 12, start = c(7, 7, 19, 19),
             off = c(0, 7, 0, 7))
@@ -126,6 +127,7 @@ r$wkh
 # five on, two off, 8-hour shifts, five squads staggered by a day
 rotcov(runs = c(5, 2), len = 8, start = 8, off = 0:4, size = 2,
        need = 8)$hod
+\dontshow{\}) # examplesIf}
 }
 \references{
 Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and Slipka,

@@ -146,6 +146,7 @@ ignores the units with no events.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 n <- rnbinom(200, mu = 2, size = 0.4)
 r <- cconc(n, nsim = 200, seed = 1)
@@ -155,6 +156,7 @@ r$top
 cconc(c(1, 2, 4, 8), w = c(500, 120, 40, 9), nsim = 0)$stat["gini"]
 # the place of each incident, in order
 cconc(sample(letters[1:8], 60, TRUE, prob = 8:1), nsim = 0)$grow$mhat
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weisburd, D. (2015). The law of crime concentration and the

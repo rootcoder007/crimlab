@@ -79,7 +79,7 @@
 #'   Dijkstra, E. W. (1(1)959). A note on two problems in connexion with
 #'   graphs. *Numerische Mathematik*, 1, 269-271. \doi{10.1007/BF01386390}
 #' @seealso [nnidx()] (areal index), [snapln()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' rd <- list(a = cbind(c(0, 10), c(0, 0)), b = cbind(c(10, 10), c(0, 6)))
 #' set.seed(1)
 #' p <- cbind(c(runif(12, 2, 3), 10.1 + rnorm(4, 0, 0.1)),

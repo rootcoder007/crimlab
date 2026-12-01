@@ -81,6 +81,7 @@ sec. 12.2.4); no standard error is given.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- runif(2000, 0.1, 0.9)
 par1 <- rbind(rbinom(2000, 1, p), rbinom(2000, 1, p))
@@ -93,6 +94,7 @@ un <- t(replicate(6, rbinom(2000, 2, p)))
 g <- rbind(sib1 = kid(), sib2 = kid(), un)
 round(snpkin(g)$kin[1:3, 1:3], 3)
 round(snpkin(g, "king")$kin[1:3, 1:3], 3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.

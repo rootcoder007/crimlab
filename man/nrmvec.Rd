@@ -37,8 +37,10 @@ in degrees, \code{r2} the usual \eqn{R^2} of the fit.
 no standard error of the direction is given.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 nrmvec(matrix(rnorm(20), 10), rnorm(10))$degrees
+\dontshow{\}) # examplesIf}
 }
 \references{
 Armstrong, D. A., Bakker, R., Carroll, R., Hare, C.,

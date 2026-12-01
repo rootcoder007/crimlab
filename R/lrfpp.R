@@ -76,7 +76,7 @@
 #'   section 1.8.3. Chapman and Hall/CRC, Boca Raton.
 #'   \doi{10.1201/9780367527709-1}
 #' @seealso [gtmp()], [bbxerr()], [lrpost()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lrfpp(m = 1e-9, f = c(0, 1e-4, 1e-3))
 #' @export
 lrfpp <- function(m, f, fn = 0) {

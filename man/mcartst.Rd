@@ -96,6 +96,7 @@ rows (EM); \eqn{H_0}{H0}: the data are missing completely at random.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 300
 x <- stats::rnorm(n) # simulated
@@ -120,6 +121,7 @@ mcartst(data.frame(a = x, b = y))$df
 dup <- mcar
 dup$x2 <- dup$x
 try(mcartst(dup))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Little, R. J. A. (1988). A test of missing completely at

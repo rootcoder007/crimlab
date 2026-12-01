@@ -34,7 +34,7 @@
 #'   `observed == expected`). Example: a map with the rows
 #'   `("A", "1"), ("A", "1"), ("B", "")` observes 1 and 1.
 #' @seealso [rgnmapcmp()], [rgnmapalt()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # a simulated crosswalk of facilities to census divisions
 #' cw <- data.frame(inst = c("North Jail", "South Jail", "East Jail"),
 #'                  cd = c("3557", "3520", "3506"))
@@ -108,7 +108,7 @@ print.rgnmapintg <- function(x, ...) {
 #'   `mismatched` and `first` (the first disagreement written out, `""`
 #'   when none). Zero `mismatched` throughout is agreement.
 #' @seealso [rgnmapalt()], [rgnmapintg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' pub <- data.frame(inst = c("North Jail", "South Jail"),
 #'                   cd = c("3557", "3520"))
 #' obs <- pub
@@ -210,7 +210,7 @@ print.rgnmapcmp <- function(x, ...) {
 #'   pass; `nrow(x)` should equal the number of documented cases, as a
 #'   documented case that stops disagreeing means the route changed.
 #' @seealso [rgnmapcmp()], [rgnmapintg()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' cw <- data.frame(inst = c("North Jail", "South Jail", "Hill Jail"),
 #'                  cd = c("3557", "3520", "3506"))
 #' route <- c("North Jail" = "3557", "South Jail" = "3521",

@@ -38,7 +38,7 @@
 #'   Poole, K. T. and Rosenthal, H. (2021). *Analyzing Spatial Models of
 #'   Choice and Judgment*, 2nd ed. Chapman & Hall/CRC.
 #'   \doi{10.1201/9781315197609}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # five judges on eight simulated cases
 #' set.seed(1)
 #' v <- matrix(rbinom(40, 1, 0.5), 5, 8)
@@ -98,7 +98,7 @@ votagr <- function(x) .sv("votagr", list(x = x))
 #'   Poole, K. T. (1998). Recovering a basic space from a set of issue
 #'   scales. *American Journal of Political Science*, 42(3), 954-993.
 #'   \doi{10.2307/2991737}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 40 simulated respondents place five stimuli on a 1-7 scale
 #' set.seed(1)
 #' truth <- c(-1.2, -0.4, 0.1, 0.9, 1.5)
@@ -159,7 +159,7 @@ amscal <- function(Z) .sv("amscal", list(Z = Z))
 #' @references Poole, K. T. (1998). Recovering a basic space from a set of
 #'   issue scales. *American Journal of Political Science*, 42(3),
 #'   954-993. \doi{10.2307/2991737}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 30 simulated respondents on eight issues, ten answers missing
 #' set.seed(1)
 #' X <- matrix(rnorm(60), 30, 2) %*% matrix(rnorm(16), 2, 8) +
@@ -271,7 +271,7 @@ bbscal <- function(X, ndim = 2, minscale = 8) {
 #' @references Poole, K. T. (2000). Nonparametric unfolding of binary
 #'   choice data. *Political Analysis*, 8(3), 211-237.
 #'   \doi{10.1093/oxfordjournals.pan.a029814}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # 20 simulated legislators, 30 votes cut along one dimension
 #' set.seed(1)
 #' x <- sort(rnorm(20))
@@ -310,7 +310,7 @@ optcls <- function(votes, ndim = 1, maxit = 500, nstart = 10, seed = 42) {
 #' @references Torgerson, W. S. (1952). Multidimensional scaling: I.
 #'   Theory and method. *Psychometrika*, 17(4), 401-419.
 #'   \doi{10.1007/BF02288916}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' D <- as.matrix(dist(cbind(c(0, 1, 3, 4), c(0, 1, 0, 2))))
 #' dblctr(D)$B
 #' @family scaling
@@ -392,7 +392,7 @@ dblctr <- function(D) .sv("dblctr", list(D = D))
 #'   Mardia, K. V. (1978). Some properties of classical
 #'   multi-dimensional scaling. *Communications in Statistics - Theory and
 #'   Methods*, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(40), 10)))
 #' cmdsf(D)$fit
@@ -621,7 +621,7 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'
 #'   Gross, L. (1975). Logarithmic Sobolev inequalities. *American Journal
 #'   of Mathematics*, 97(4), 1061-1083. \doi{10.2307/2373688}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(40), 10)))
 #' smacf(D)$stress
@@ -704,7 +704,7 @@ smacf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, w = NULL,
 #' @references Kruskal, J. B. (1964). Nonmetric multidimensional scaling:
 #'   a numerical method. *Psychometrika*, 29(2), 115-129.
 #'   \doi{10.1007/BF02289694}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(40), 10)))
 #' nmdsf(D, maxit = 50)$stress
@@ -739,7 +739,7 @@ nmdsf <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #' @references Mardia, K. V. (1978). Some properties of classical
 #'   multi-dimensional scaling. *Communications in Statistics - Theory and
 #'   Methods*, 7(13), 1233-1241. \doi{10.1080/03610927808827707}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' mdsfit(c(4, 2, 1, 0.5))
 #' @family scaling
 #' @export
@@ -770,7 +770,7 @@ mdsfit <- function(ev) .sv("mdsfit", list(ev = ev))
 #' @inheritParams udscl
 #' @return A list of class `unfstr` with `stress`.
 #' @references Coombs, C. H. (1964). *A Theory of Data*. Wiley.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' unfstr(matrix(rnorm(6), 3), matrix(rnorm(8), 4), matrix(runif(12), 3))
 #' @family scaling
@@ -875,7 +875,7 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #'
 #'   Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional
 #'   Scaling*, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' D <- matrix(runif(120), 20, 6)
 #' D[3, 2] <- NA
@@ -1037,7 +1037,7 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #'   Borg, I. and Groenen, P. J. F. (2005). *Modern
 #'   Multidimensional Scaling*, 2nd ed. Springer.
 #'   \doi{10.1007/0-387-28981-X}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' smunf(matrix(runif(12), 3), maxit = 20)$stress
 #' @family scaling
@@ -1074,7 +1074,7 @@ smunf <- function(D, ndim = 2, maxit = 300, tol = 1e-6, type = "ratio",
 #'   Poole, K. T. and Rosenthal, H. (2021). *Analyzing Spatial Models of
 #'   Choice and Judgment*, 2nd ed. Chapman & Hall/CRC.
 #'   \doi{10.1201/9781315197609}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' u <- smunf(matrix(runif(12), 3), maxit = 20)
 #' ipsrec(u$xr, u$xs)$ideal
@@ -1112,7 +1112,7 @@ ipsrec <- function(xr, xs = NULL) .sv("ipsrec", list(xr = xr, xs = xs))
 #' @references Poole, K. T. and Rosenthal, H. (1985). A spatial model for
 #'   legislative roll call analysis. *American Journal of Political
 #'   Science*, 29(2), 357-384. \doi{10.2307/2111172}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' nomutl(matrix(rnorm(8), 4), matrix(rnorm(6), 3), matrix(rnorm(6), 3))$prob
 #' @family scaling
@@ -1155,7 +1155,7 @@ nomutl <- function(x, zy, zn, beta = 15, w = NULL) {
 #' @references Poole, K. T. and Rosenthal, H. (1985). A spatial model for
 #'   legislative roll call analysis. *American Journal of Political
 #'   Science*, 29(2), 357-384. \doi{10.2307/2111172}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' nompr(0.1, 0.3, -0.3)$prob
 #' @family scaling
 #' @export
@@ -1192,7 +1192,7 @@ nompr <- function(x, zy, zn, beta = 15, w = NULL) {
 #' @references Poole, K. T. and Rosenthal, H. (1997). *Congress: A
 #'   Political-Economic History of Roll Call Voting*. Oxford University
 #'   Press.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' v <- matrix(rbinom(20, 1, 0.5), 4, 5)
 #' nomll(v, matrix(rnorm(4)), matrix(rnorm(5)), matrix(rnorm(5)))
@@ -1233,7 +1233,7 @@ nomll <- function(votes, x, zy, zn, beta = 15, w = NULL) {
 #' @references Gower, J. C. and Dijksterhuis, G. B. (2004). *Procrustes
 #'   Problems*. Oxford University Press.
 #'   \doi{10.1093/acprof:oso/9780198510581.001.0001}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' A <- matrix(rnorm(20), 10)
 #' procrs(A, A %*% matrix(c(0, 1, -1, 0), 2))$rotation
@@ -1271,7 +1271,7 @@ procrs <- function(X, target) .sv("procrs", list(X = X, target = target))
 #' @references Clinton, J., Jackman, S. and Rivers, D. (2004). The
 #'   statistical analysis of roll call data. *American Political Science
 #'   Review*, 98(2), 355-370. \doi{10.1017/S0003055404001194}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' v <- matrix(rbinom(20, 1, 0.5), 4, 5)
 #' irtlik(v, matrix(rnorm(4)), rep(0, 5), matrix(rnorm(5)))$loglik
@@ -1325,7 +1325,7 @@ irtlik <- function(votes, x, alpha, beta) {
 #'   (legislators by dimensions), `nsamp` and `std`.
 #' @references Jackman, S. (2009). *Bayesian Analysis for the Social
 #'   Sciences*. Wiley. \doi{10.1002/9780470686621}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' irtpst(array(rnorm(100 * 5 * 2), c(100, 5, 2)))$mean
 #' @family scaling
@@ -1371,7 +1371,7 @@ irtpst <- function(chain, std = TRUE) {
 #'   Ordered Optimal Classification reveals about ideological structure,
 #'   cleavages, and polarization in the American mass public. *Public
 #'   Choice*, 176(1-2), 57-78. \doi{10.1007/s11127-018-0540-6}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' Y <- matrix(sample(1:4, 60, replace = TRUE), 15, 4)
 #' ordocl(Y, ndim = 1, maxit = 20)$correct
@@ -1446,7 +1446,7 @@ ordocl <- function(Y, ndim = 2, maxit = 500) {
 #'   Wand, J., King, G. and Lau, O. (2011). anchors: Software for
 #'   anchoring vignette data. *Journal of Statistical Software*, 42(3),
 #'   1-25. \doi{10.18637/jss.v042.i03}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' a <- anchv(sample(1:5, 30, TRUE), matrix(sample(1:5, 90, TRUE), 30))
 #' table(a$cs, a$ce)
@@ -1549,7 +1549,7 @@ anchv <- function(y, V, ncat = 5) .sv("anchv", list(y = y, V = V, ncat = ncat))
 #'   individual differences in multidimensional scaling via an N-way
 #'   generalization of "Eckart-Young" decomposition. *Psychometrika*,
 #'   35(3), 283-319. \doi{10.1007/BF02310791}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' X <- matrix(rnorm(20), 10)
 #' D1 <- as.matrix(dist(X %*% diag(c(1, 0.5))))
@@ -1591,7 +1591,7 @@ indscl <- function(D, ndim = 2, maxit = 300, tol = 1e-6) {
 #'   Poole, K. T. and Rosenthal, H. (2021). *Analyzing Spatial Models of
 #'   Choice and Judgment*, 2nd ed. Chapman & Hall/CRC.
 #'   \doi{10.1201/9781315197609}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' nrmvec(matrix(rnorm(20), 10), rnorm(10))$degrees
 #' @family scaling
@@ -1623,7 +1623,7 @@ nrmvec <- function(x, y) .sv("nrmvec", list(x = x, y = y))
 #'   y2), `angles` (degrees), `mids` (votes by 2) and `nlines`.
 #' @references Poole, K. T. (2005). *Spatial Models of Parliamentary
 #'   Voting*. Cambridge University Press. \doi{10.1017/CBO9780511614644}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' cutlns(matrix(rnorm(6), 3), c(0.1, -0.2, 0))$ends
 #' @family scaling
@@ -1667,7 +1667,7 @@ cutlns <- function(normals, cuts, xlim = c(-1, 1)) {
 #' @references Poole, K. T. and Rosenthal, H. (1997). *Congress: A
 #'   Political-Economic History of Roll Call Voting*. Oxford University
 #'   Press.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' v <- matrix(rbinom(600, 1, 0.5), 20, 30)
 #' dwnom(v, maxit = 20)$gmp
@@ -1711,7 +1711,7 @@ dwnom <- function(votes, ndim = 2, maxit = 100) {
 #' @references Lewis, J. B. and Poole, K. T. (2004). Measuring bias and
 #'   uncertainty in ideal point estimates via the parametric bootstrap.
 #'   *Political Analysis*, 12(2), 105-127. \doi{10.1093/pan/mph015}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' v <- matrix(rbinom(40, 1, 0.5), 5, 8)
 #' f <- dwnom(v, maxit = 5)
@@ -1768,7 +1768,7 @@ nombt <- function(votes, x, normals, cuts, nboot = 100, seed = 42) {
 #' @references Imai, K., Lo, J. and Olmsted, J. (2016). Fast estimation
 #'   of ideal points with massive data. *American Political Science
 #'   Review*, 110(4), 631-656. \doi{10.1017/S000305541600037X}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- rnorm(20)
 #' v <- matrix(rbinom(600, 1, pnorm(outer(x, rnorm(30)))), 20)
@@ -1886,7 +1886,7 @@ irtem <- function(votes, ndim = 1, maxit = 500, tol = 1e-6,
 #'   Fitting one matrix to another under choice of a central dilation
 #'   and a rigid motion.
 #'   *Psychometrika*, 35(2), 245-255. \doi{10.1007/BF02291266}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' Z <- matrix(rnorm(100), 20, 5) + rep(1:5, each = 20)
 #' scboot(Z, nboot = 10)$se
@@ -1934,7 +1934,7 @@ scboot <- function(Z, method = "am", nboot = 200, seed = 42, align = TRUE) {
 #'   for estimating time-series party positions from texts. *American
 #'   Journal of Political Science*, 52(3), 705-722.
 #'   \doi{10.1111/j.1540-5907.2008.00338.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' wrdfsh(matrix(rpois(600, 5), 20), maxit = 20)$pos
 #' @family scaling

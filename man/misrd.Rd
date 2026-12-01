@@ -62,7 +62,9 @@ Errors: a risk, \code{se} or \code{sp} outside 0 to 1, \code{prev} not strictly
 between 0 and 1, rates that leave a recorded group empty.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 misrd(r1 = 0.3, r0 = 0.1, prev = 0.4, se = 0.8, sp = 0.9)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bross, I. (1954). Misclassification in 2 x 2 tables.

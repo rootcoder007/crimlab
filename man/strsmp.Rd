@@ -120,6 +120,7 @@ optimal. Nothing is assumed of the outcome: the inference is design-based.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a frame of 900 addresses in three districts
 set.seed(3)
 fr <- data.frame(dist = rep(c("east", "north", "west"), c(500, 300, 100)),
@@ -133,6 +134,7 @@ strsmp(fr$dist, 90, "neyman", sd = c(0.3, 0.4, 0.49), seed = 11)$alloc
 d <- s$draw
 svymx(fr$victim[d$row], d$w, d$stratum, fpc = d$fpc, stat = "prop")
 try(strsmp(fr$dist, 2000))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Neyman, J. (1934). On the two different aspects of the representative

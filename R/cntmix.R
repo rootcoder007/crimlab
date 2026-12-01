@@ -201,7 +201,7 @@
 #'   nonstandard conditions. *Journal of the American Statistical
 #'   Association*, 82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
 #' @seealso [cntreg()] for counts without random effects, [cxvol()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' g <- rep(1:12, each = 40)
 #' d <- rbinom(480, 1, 0.3)

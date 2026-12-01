@@ -148,6 +148,7 @@ between 0 and 1; \code{alt} not one of the two.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # two factors, each a sensitivity analysis at three biases
 f <- evfac(list(c(`1` = 0.0001, `3` = 0.0136, `3.5` = 0.0304),
                 c(`1` = 0.0022, `1.4` = 0.0214, `1.8` = 0.0781)),
@@ -158,6 +159,7 @@ set.seed(1)
 y <- cbind(e1 = rexp(30, 1 / 5), e2 = rexp(30, 1 / 3), c = rexp(30))
 evfac(y = y)$fac
 try(evfac(c(0.2, 1.5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rosenbaum, P. R. (2020). \emph{Design of Observational Studies}, 2nd ed.

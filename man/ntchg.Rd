@@ -56,8 +56,10 @@ a set of nodes. Assumption: none beyond a connected recorded graph;
 the bounds are exact inequalities, \code{sweep} one set found.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # two triangles joined by one edge
 ntchg(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chung, F. R. K. (1997). \emph{Spectral Graph Theory}. CBMS

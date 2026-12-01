@@ -112,6 +112,7 @@ choice of them does.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up percentages for two communities, with limits;
 # one item stands for both meaning and purpose, and none for belonging
 own <- data.frame(
@@ -123,6 +124,7 @@ own <- data.frame(
 )
 mhcont(own, "community", "item", "pct", "lo", "hi", hope = "Hopeful",
        meaning = "Life has meaning", purp = "Life has meaning")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Health Canada, Assembly of First Nations (2015). First Nations

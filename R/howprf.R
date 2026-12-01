@@ -69,7 +69,7 @@
 #'   *Biometrika*, 28(3-4), 437-442. \doi{10.1093/biomet/28.3-4.437}
 #' @seealso [grprr()] for rates by any grouping, [erlstf()] and [ptstaf()]
 #'   for the staff the profile calls for.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' t0 <- as.POSIXct("2026-01-05", tz = "UTC") # a Monday
 #' tt <- t0 + sort(runif(2000, 0, 8 * 7 * 86400))

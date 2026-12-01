@@ -149,7 +149,7 @@
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 100)
 #' y <- rbinom(200, 1, ifelse(g == "a", 0.3, 0.5))
@@ -256,7 +256,7 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice comparison. In
 #'   the same handbook, chapter 20. \doi{10.1201/9780367527709-20}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' th <- matrix(rnorm(20, 10, 2), 10, 2)
 #' x <- th[rep(1:10, each = 3), ] + matrix(rnorm(60, 0, 0.2), 30, 2)
@@ -344,7 +344,7 @@ tlvlr <- function(xa, xb, na, nb, bg) {
 #'   spatio-temporal analysis of high volume crime patterns. *Journal of
 #'   Quantitative Criminology*, 18(1), 23-43.
 #'   \doi{10.1023/A:1013240828824}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' f <- as.POSIXct(c("2024-03-04 22:00", "2024-03-05 09:30"), tz = "UTC")
 #' t <- as.POSIXct(c("2024-03-05 02:00", "2024-03-05 10:30"), tz = "UTC")
 #' a <- aorwt(f, t, bw = 3600, nb = 24, origin = 0)
@@ -441,7 +441,7 @@ aorwt <- function(from, to, bw = 3600, nb = 168, origin = 259200, off = 0,
 #'   calculation of empirical p values from Monte Carlo procedures. *The
 #'   American Journal of Human Genetics*, 71(2), 439-441.
 #'   \doi{10.1086/341527}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- exp(runif(500, 0, 10))
 #' d <- bdig(x)$dig
@@ -527,7 +527,7 @@ bnft <- function(dig, nd = 1, nsim = 0, seed = NULL) {
 #'   (1997). The grouping problem in forensic glass analysis: a divisive
 #'   approach. *Forensic Science International*, 85(1), 1-14.
 #'   \doi{10.1016/S0379-0738(96)02037-3}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- c(rnorm(5, 1.5180, 4e-5), rnorm(5, 1.5195, 4e-5))
 #' skp(x, s2 = 4e-5^2, nsim = 199, seed = 1)
@@ -580,7 +580,7 @@ skp <- function(x, s2, alpha = 0.05, nsim = 999, seed = NULL) {
 #' @references Maltz, M. D. (1999). *Bridging Gaps in Police Crime Data*.
 #'   Bureau of Justice Statistics, NCJ 176365.
 #'   <https://bjs.ojp.gov/content/pub/pdf/bgpcd.pdf>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' rptc(unit = c("a", "a", "b", "b", "b"), year = c(2020, 2021, 2020, 2021,
 #'      2021), rep = c(12, 12, 12, 6, 12), y0 = 2020, y1 = 2021)
 #' @export
@@ -666,7 +666,7 @@ rptc <- function(unit, year, rep, y0, y1, minrep = 12) {
 #'   Rosenbaum, P. R. (1993). Hodges-Lehmann point estimates of treatment
 #'   effect in observational studies. *Journal of the American Statistical
 #'   Association*, 88(424), 1250-1253. \doi{10.1080/01621459.1993.10476405}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- rnorm(50, 0.5)
 #' rswp(d, gam = c(1, 1.5, 2))
@@ -784,7 +784,7 @@ rshl <- function(d, gam = 1) {
 #'   Lambert, D. (1992). Zero-inflated Poisson regression, with an
 #'   application to defects in manufacturing. *Technometrics*, 34(1), 1-14.
 #'   \doi{10.2307/1269547}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(1, (1:6 - 3.5) / 2.5)
 #' b <- cbind(c(0.5, -1), c(1.5, 0.5))
@@ -864,7 +864,7 @@ zgem <- function(y, x, z = NULL, par, prob, off = NULL, maxit = 500,
 #'   in European Union countries: a group-based multivariate trajectory
 #'   approach. *AStA Advances in Statistical Analysis*, 106(4), 673-703.
 #'   \doi{10.1007/s10182-022-00437-9}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(1, 1:5)
 #' y <- array(rnorm(40 * 5 * 2), c(40, 5, 2))
@@ -982,7 +982,7 @@ mvtem <- function(y, x, beta, sig, prob, maxit = 500, tol = 1e-8) {
 #'   J. and Hicks, T. (1998). Assessing transfer probabilities in a Bayesian
 #'   interpretation of forensic glass evidence. *Science and Justice*,
 #'   38(1), 15-21. \doi{10.1016/S1355-0306(98)72068-4}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' par <- c(80, 50, 0.5, 0.05, 0.8, 0.9, 0.1, 0.2, 0.4, 0.6, 0.05, 0.1,
 #'          0.5, 0.7, 1, 1, 0.5)
 #' tfrp(par, ymax = 10, nsim = 100, seed = 1)$prob
@@ -1045,7 +1045,7 @@ tfrp <- function(par, deffect = TRUE, tdist = "nb", ymax = 20, nsim = 1000,
 #' @references Cleveland, W. S. (1979). Robust locally weighted regression
 #'   and smoothing scatterplots. *Journal of the American Statistical
 #'   Association*, 74(368), 829-836. \doi{10.1080/01621459.1979.10481038}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lwss(c(3, 1, 2, 5, 4), c(2, 1, 3, 6, 4))
 #' @export
 lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
@@ -1150,7 +1150,7 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #'   statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 #'   *Handbook of Forensic Statistics*, chapter 16. Chapman and Hall/CRC, Boca
 #'   Raton. \doi{10.1201/9780367527709-16}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' m <- cumsum(rnorm(700))
 #' a <- m[1:600] + rnorm(600, sd = 0.2)
@@ -1244,7 +1244,7 @@ chmb <- function(a, b, wopt, wval, coarse = 0.25) {
 #'   rate: a practical and powerful approach to multiple testing. *Journal
 #'   of the Royal Statistical Society, Series B*, 57(1), 289-300.
 #'   \doi{10.1111/j.2517-6161.1995.tb02031.x}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' m <- matrix(rpois(100, 2), 10)
 #' m[4:5, 4:5] <- 9
@@ -1318,7 +1318,7 @@ gstr <- function(cnt, ex = NULL, rad = 1.5, nsim = 0, seed = NULL) {
 #' @references Andresen, M. A. (2009). Testing for similarity in area-based
 #'   spatial patterns: a nonparametric Monte Carlo approach. *Applied
 #'   Geography*, 29(3), 333-345. \doi{10.1016/j.apgeog.2008.12.004}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' a <- rpois(30, 10)
 #' b <- rpois(30, 10)

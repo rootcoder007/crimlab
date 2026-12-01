@@ -116,6 +116,7 @@ the centred columns with penalty \eqn{\lambda}{lambda} (tested).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 x <- cbind(age = runif(120, 15, 60), prior = rpois(120, 3))
 y <- sin(x[, 1] / 8) + 0.3 * x[, 2] + rnorm(120, sd = 0.3)
@@ -123,6 +124,7 @@ z <- scale(x)
 f <- krrfit(z, y, "anova", degree = 2)
 f
 predict(f, z[1:3, ])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

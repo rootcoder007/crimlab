@@ -45,9 +45,11 @@ votes cast (absences skipped), \eqn{q_{ij}} the probability of
 value is a log-likelihood at given parameters, not maximised here.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 v <- matrix(rbinom(20, 1, 0.5), 4, 5)
 nomll(v, matrix(rnorm(4)), matrix(rnorm(5)), matrix(rnorm(5)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. and Rosenthal, H. (1997). \emph{Congress: A

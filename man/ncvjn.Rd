@@ -95,6 +95,7 @@ Errors: a table that is not a data frame; a key or weight column
 missing; \code{per} missing for \code{unit = "person"}, \code{hh} for \code{unit = "household"}; \code{cap} not a whole number from 6.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 hh <- data.frame(IDHH = c("h1", "h2"), YEARQ = 2022.1,
                  WGTHHCY = c(1500, 1700))
 per <- data.frame(IDHH = c("h1", "h1", "h2"), IDPER = c("p1", "p2", "p3"),
@@ -109,6 +110,7 @@ inc <- data.frame(
 ncvjn(inc, per, hh)
 ncvjn(inc, per, hh, unit = "person")
 try(ncvjn(inc, unit = "person"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shook-Sa, B., Couzens, G. L. and Berzofsky, M. (2015). \emph{User's Guide

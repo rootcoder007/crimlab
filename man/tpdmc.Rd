@@ -84,8 +84,10 @@ is drawn step by step from \code{P}, until absorption or \code{steps}.
 probabilities given; not estimated, and not a dating method.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 tpdmc(pres = 0.4)$absorb
 tpdmc(pres = 0.4, steps = 50, seed = 1)$path
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kemeny, J. G. and Snell, J. L. (1960). \emph{Finite Markov Chains}. Van

@@ -72,7 +72,7 @@
 #'   fiducial limits illustrated in the case of the binomial. *Biometrika*,
 #'   26(4), 404-413. \doi{10.1093/biomet/26.4.404}
 #' @seealso [gtmp()], [smlci()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' hapmp(x = 0, n = 2e5, theta = 1e-5, mthd = "cp")
 #' hapmp(x = c(0, 3), n = 2e5)
 #' @export

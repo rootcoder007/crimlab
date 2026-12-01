@@ -135,6 +135,7 @@ typical person, not for the person. No standard error or interval is given.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # four drinks in two hours, 180 lb
 ebac(4, 180, 2, unit = "lb")
 # the same person at 0, 1, 2 and 3 hours, and a woman of the same weight
@@ -145,6 +146,7 @@ ebac(5, 62, 3, sex = "female", height = 164, beta = 0.017, grams = 13.6)
 # over 0.08?
 ebac(c(2, 5), c(70, 70), 1) >= 0.08
 try(ebac(4, 0, 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Widmark, E. M. P. (1932). \emph{Die theoretischen Grundlagen und die

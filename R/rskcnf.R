@@ -224,7 +224,7 @@
 #' @seealso [cstcut()] for the cut that gives a wanted ratio; [fair()],
 #'   [fairdf()] and [impfpr()] for two-class fairness tables; [eqthr()]
 #'   and [eqbase()] for remedies.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' y <- rbinom(400, 1, 0.2)
 #' p <- as.integer(plogis(rnorm(400, 2 * y - 1.5)) > 0.4)

@@ -202,6 +202,7 @@ binarise the predictors, and gives no standard errors for the points.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- cbind(a = c(1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0),
            b = c(1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1))
 y <- c(1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1)
@@ -209,6 +210,7 @@ r <- rskslm(x, y, size = 2, cmax = 2, imax = 3, c0 = 0.01)
 r$points
 r$tab
 rskslm(x, y, size = 2, cmax = 2, imax = 3, c0 = 0.01, loss = "01")$points
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ustun, B. and Rudin, C. (2019). Learning optimized risk

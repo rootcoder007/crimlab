@@ -378,6 +378,7 @@ score).
 }
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
 i <- match(d$town, LETTERS)
 first <- rep(c(2019, 2021, NA), each = 4)
@@ -402,6 +403,7 @@ p <- data.frame(id = rep(1:40, each = 5), time = rep(1:5, 40))
 p$y <- rpois(200, ifelse(p$id <= 15, 0.3, 0.5 * p$time))
 plot(gbtrj(p, "id", "y", k = 2, deg = 1))
 plot(crcar(p, "id", "y"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Friendly, M. (1994). Mosaic displays for multi-way contingency

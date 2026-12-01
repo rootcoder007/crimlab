@@ -162,6 +162,7 @@ inverts the rate ratio and its interval.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # placements by group in eight institutions over three years
 d <- data.frame(
   n = c(12, 30, 8, 25, 14, 41, 9, 22, 11, 35, 7, 28),
@@ -178,6 +179,7 @@ r <- cntreg(d$n, adj = d[c("female", "year")])
 r$coef[r$coef$fit == "nb", ]
 c(r$lr, r$plr)
 try(cntreg(d$n, adj = d["year"], ref = "a"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Venables, W. N. and Ripley, B. D. (2002). \emph{Modern Applied Statistics

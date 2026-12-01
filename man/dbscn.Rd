@@ -84,6 +84,7 @@ Errors: coordinates not of the forms \code{\link[=cgstat]{cgstat()}} accepts, or
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- rbind(cbind(x = rnorm(30, 0, 0.2), y = rnorm(30, 0, 0.2)),
            cbind(x = rnorm(30, 3, 0.2), y = rnorm(30, 1, 0.2)),
@@ -91,6 +92,7 @@ p <- rbind(cbind(x = rnorm(30, 0, 0.2), y = rnorm(30, 0, 0.2)),
 d <- dbscn(p, eps = 0.3, minpts = 5)
 d
 table(d$cl, useNA = "ifany")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ester, M., Kriegel, H.-P., Sander, J. and Xu, X. (1996). A

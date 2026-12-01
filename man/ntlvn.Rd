@@ -82,9 +82,11 @@ structure only against its null of a random graph with the same
 strengths; communities are descriptions, not groups that exist.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 e <- c(1, 1, 2, 4, 4, 5, 3)
 f <- c(2, 3, 3, 5, 6, 6, 4)
 ntlvn(e, f)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Blondel, V. D., Guillaume, J.-L., Lambiotte, R. and

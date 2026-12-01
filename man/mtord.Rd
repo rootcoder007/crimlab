@@ -99,12 +99,14 @@ column and line).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 f <- system.file("extdata", "mtosamp.csv", package = "crimlab")
 if (nzchar(f)) {
   m <- mtord(f)
   x <- trfx(m$tab$aadt, m$tab$len, year = m$tab$year)
   tapply(x$vkt, m$tab$year, sum, na.rm = TRUE)
 }
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ontario Ministry of Transportation (2022). \emph{Average Annual Daily

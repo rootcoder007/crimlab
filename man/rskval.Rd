@@ -430,6 +430,7 @@ symmetric, not on the logit scale). \code{int}, \code{slope} and \code{citl} are
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 n <- 500
 g <- sample(c("a", "b"), n, TRUE)
@@ -476,6 +477,7 @@ fit <- glm(fail ~ x, binomial, subset = out & len == "lenient")
 ph <- predict(fit, data.frame(x), type = "response")
 rskval(ph[out], fail[out], grp = len[out])$cal[c("grp", "oe", "citl")]
 try(rskval(c(0.1, 0.2), c(1, 1)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Hanley, J. A. and McNeil, B. J. (1982). The meaning and use of the

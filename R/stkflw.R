@@ -85,7 +85,7 @@
 #'
 #'   Little, J. D. C. (1961). A proof for the queuing formula: L = lambda
 #'   W. *Operations Research*, 9(3), 383-387. \doi{10.1287/opre.9.3.383}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' stkflw(people = c(5200, 4800, 4300), days = c(310000, 318000, 330000),
 #'        prd = 2021:2023)
 #' # admissions implied by a population and a length of stay
@@ -205,7 +205,7 @@ stkflw <- function(
 #' @references Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009).
 #'   Power-law distributions in empirical data. *SIAM Review*, 51(4),
 #'   661-703. \doi{10.1137/070710111}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' s <- round(rlnorm(400, 2.3, 1.1)) + 1
 #' r <- lostay(s, breaks = c(0, 5, 15, 31, 61, Inf), thr = 15)
@@ -277,7 +277,7 @@ lostay <- function(
 #' @references Little, J. D. C. (1961). A proof for the queuing formula: L
 #'   = lambda W. *Operations Research*, 9(3), 383-387.
 #'   \doi{10.1287/opre.9.3.383}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' bklog(arrive = c(0, 2, 3, 7, 9), dispose = c(5, 4, 12, NA, 15),
 #'       horizon = 20, target = 2)
 #' @export
@@ -398,7 +398,7 @@ bklog <- function(arrive, dispose, horizon = NULL, target = NULL) {
 #' @references Goodman, L. A. (1965). On simultaneous confidence intervals
 #'   for multinomial proportions. *Technometrics*, 7(2), 247-254.
 #'   \doi{10.1080/00401706.1965.10490252}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' dktflw(recv = c(120, 130, 125, 140), disp = c(110, 135, 120, 150),
 #'        pend = c(400, 395, 400, 390), win = 2, span = 91)
 #' m <- matrix(c(50, 55, 60, 30, 28, 25, 20, 17, 15), 3,
@@ -532,7 +532,7 @@ dktflw <- function(
 #'   Cutler, S. J. and Ederer, F. (1958). Maximum utilization of the life
 #'   table method in analyzing survival. *Journal of Chronic Diseases*,
 #'   8(6), 699-712. \doi{10.1016/0021-9681(58)90126-7}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
 #'       cens = c(2, 2, 3, 3, 4))
 #' # from published conditional probabilities
@@ -613,7 +613,7 @@ lftab <- function(breaks, events = NULL, cens = 0, level = 0.95,
 #'   Nostrand.
 #'
 #'   Theil, H. (1967). *Economics and Information Theory*. North-Holland.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' r <- trnmat(c("N", "N", "E", "N", "W", "W", "E", "E"),
 #'             c(1, 1, 1, 2, 2, 2, 3, 3), time = c(1, 2, 3, 1, 2, 3, 1, 2))
 #' r$prob

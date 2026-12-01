@@ -69,7 +69,7 @@
 #'   Mostashari, F. (2005). A space-time permutation scan statistic for
 #'   disease outbreak detection. *PLoS Medicine*, 2(3), e59.
 #'   \doi{10.1371/journal.pmed.0020059}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' p <- cbind(x = c(runif(150, 0, 20), rnorm(20, 5, 0.3)),
 #'            y = c(runif(150, 0, 20), rnorm(20, 15, 0.3)))

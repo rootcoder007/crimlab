@@ -161,6 +161,7 @@ a table. The package itself holds no table.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # offline: a mirror of one table in a temporary folder, read through a
 # file:// address, with the cache in the temporary folder too (the
 # guard: a file:// address of a Windows path is not tried here)
@@ -193,6 +194,7 @@ if (!is.null(tabs)) {
   str(x)
 }
 }
+\dontshow{\}) # examplesIf}
 }
 \references{
 National Institute of Standards and Technology (2015). \emph{Secure Hash

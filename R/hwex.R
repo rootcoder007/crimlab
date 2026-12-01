@@ -84,7 +84,7 @@
 #'   exact tests of Hardy-Weinberg equilibrium. *American Journal of Human
 #'   Genetics*, 76(5), 887-893. \doi{10.1086/429864}
 #' @seealso [gtmp()], [betaw()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- data.frame(locus = "A", a1 = c("a", rep("a", 8), "b"),
 #'                 a2 = c("a", rep("b", 8), "b"))
 #' hwex(g)

@@ -74,7 +74,7 @@
 #'   classification. *IEEE Transactions on Information Theory*, 13(1),
 #'   21-27. \doi{10.1109/TIT.1967.1053964}
 #' @seealso [ldafit()], [nbfit()], [rfcls()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(a = runif(200), b = runif(200))
 #' y <- factor(ifelse(x[, 1] > x[, 2], "yes", "no"))

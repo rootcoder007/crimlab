@@ -160,6 +160,7 @@ reported cuts are data values).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 n <- 300
 x <- matrix(runif(n * 3), n, dimnames = list(NULL, c("a", "b", "c")))
@@ -169,6 +170,7 @@ tr <- seq_len(n) <= 200
 f <- poltr(x[tr, ], y[tr], d[tr], m1 = 0, m0 = 0, ps = 0.5, depth = 1)
 f
 polval(y[!tr], d[!tr], pol = predict(f, x[!tr, ]) == 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Athey, S. and Wager, S. (2021). Policy learning with observational

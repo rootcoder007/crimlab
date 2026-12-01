@@ -193,6 +193,7 @@ For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # ten units, five treated: 252 assignments, all enumerated
 y <- c(12, 15, 9, 14, 18, 7, 10, 8, 11, 6)
 tr <- c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0)
@@ -210,6 +211,7 @@ cb <- c(rep(c(1, 1), 8), rep(c(1, 0), 20), rep(c(0, 1), 8),
         rep(c(0, 0), 4))
 rndtst(cb, rep(c(1, 0), 40), block = rep(1:40, each = 2),
        stat = "ratio")$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Fisher, R. A. (1935). \emph{The Design of Experiments}. Oliver and Boyd.

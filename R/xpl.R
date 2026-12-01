@@ -113,7 +113,7 @@
 #' @seealso [xppdp()], [xpale()], [xpcp()] and [xpshap()] for the shape of
 #'   an input's effect; [fair()] and [calaud()] for the audit of a risk
 #'   tool's scores.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- cbind(prior = rpois(200, 2), age = runif(200, 18, 60),
 #'            noise = rnorm(200))
@@ -240,7 +240,7 @@ print.xpimp <- function(x, ...) {
 #'   Berk, R. (2019). *Machine Learning Risk Assessments in Criminal Justice
 #'   Settings*. Springer, Cham. \doi{10.1007/978-3-030-02272-3}
 #' @seealso [xpcp()] for the same curve for single rows, [xpale()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(2)
 #' x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 #' f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
@@ -343,7 +343,7 @@ print.xppdp <- function(x, ...) {
 #'   Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
 #'   Learning: Limitations and Opportunities*. MIT Press.
 #'   <https://fairmlbook.org>
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 #' f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])
@@ -440,7 +440,7 @@ print.xpcp <- function(x, ...) {
 #'   variables in black box supervised learning models. *Journal of the
 #'   Royal Statistical Society Series B*, 82(4), 1059-1086.
 #'   \doi{10.1111/rssb.12377}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' age <- runif(200, 18, 60)
 #' prior <- rpois(200, (60 - age) / 10)
@@ -547,7 +547,7 @@ print.xpale <- function(x, ...) {
 #'   Shapley, L. S. (1953). A value for n-person games. In Kuhn, H. W. and
 #'   Tucker, A. W. (eds), *Contributions to the Theory of Games II*,
 #'   307-318. Princeton University Press. \doi{10.1515/9781400881970-018}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(5)
 #' x <- cbind(prior = rpois(100, 2), age = runif(100, 18, 60))
 #' f <- function(m) plogis(-1 + 0.5 * m[, "prior"] - 0.03 * m[, "age"])

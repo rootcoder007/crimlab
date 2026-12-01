@@ -222,6 +222,7 @@ magnitude, not a meter reading.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total
 fp$co2eg
@@ -264,6 +265,7 @@ fp3 <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 65,
 fp3$devices
 # a bad argument is refused before the expression runs
 try(co2fp(Sys.sleep(10), pue = 0.9))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green

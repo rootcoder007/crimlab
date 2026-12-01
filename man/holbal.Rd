@@ -129,6 +129,7 @@ package's vignette (\code{vignette("crimlab")}).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # your own table: made-up percentages of wellness in four domains a Nation
 # set for itself, for two communities
 own <- data.frame(
@@ -139,6 +140,7 @@ own <- data.frame(
   hi = c(67, 63, 75, 80, 61, 67, 72, 85)
 )
 holbal(own, "community", "domain", "pct", "lo", "hi", reps = 2000)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Atkinson AB (1970). On the measurement of inequality. Journal of

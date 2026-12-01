@@ -164,6 +164,7 @@ n)}{O(n log n)}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated plumes and PM2.5 in two places over 120 days
 set.seed(6)
 d <- data.frame(place = rep(c("a", "b"), each = 120),
@@ -174,6 +175,7 @@ d$near <- ifelse(d$place == "a", "b", "a")
 s <- smkiv(d, "plume", "place", "day", pm = "pm", adj = "own")
 table(raw = d$plume, adjusted = s$smoke)
 head(smkiv(d, "plume", "place", "day", pm = "pm", adj = "nbr", nbr = "near"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Childs, M. L., Li, J., Wen, J., Heft-Neal, S., Driscoll, A., Wang, S.,

@@ -28,7 +28,7 @@
 #' @param pal `NULL` or a palette name.
 #' @return The plotted data, invisibly.
 #' @seealso [qdes()], [qdesv()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' q <- qdes(lbar = 20, ra = 0.6, mu = 2, s = c(rep(17, 12), rep(10, 12)),
 #'           nrep = 5, nrec = 96, rel = "pre")
 #' plot(q, tgt = 0.2)

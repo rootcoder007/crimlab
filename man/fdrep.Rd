@@ -96,10 +96,12 @@ one value maps it to the median of the groups' maxima.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 x <- c(1, 2, 3, 4, 3, 4, 5, 6)
 g <- rep(c("a", "b"), each = 4)
 fdrep(x, g)$x
 fdrep(x, g, lambda = 0.5)$x
+\dontshow{\}) # examplesIf}
 }
 \references{
 Feldman, M., Friedler, S. A., Moeller, J., Scheidegger, C.

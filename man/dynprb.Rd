@@ -266,6 +266,7 @@ to the same columns (not compared here).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 n <- 300
 nt <- 6
@@ -282,6 +283,7 @@ r <- dynprb(d, id = "id", y = "y", time = "wave", x = "job")
 r
 r$ape
 try(dynprb(d, id = "id", y = "y", time = "wave", x = "nojob"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Heckman, J. J. (1981). The incidental parameters problem and the

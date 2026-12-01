@@ -77,7 +77,7 @@
 #'   J. and Buckleton, J. (1997). Interpreting DNA mixtures. *Journal of
 #'   Forensic Sciences*, 42(2), 213-222. \doi{10.1520/JFS14100J}
 #' @seealso [mixlr()], [ncntst()], [semilr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' mix <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
 #'                   allele = c(14, 15, 16, 17, 16, 17, 18))
 #' freq <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),

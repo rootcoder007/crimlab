@@ -49,7 +49,7 @@
 #'   frame with one row per column of every preset: `kind`, `column`,
 #'   `type` (`"labels"`, `"range"` or `"id"`) and `values` (the labels
 #'   separated by `"|"`, or the ends of the range).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' head(synfix("otis-b02", n = 20, seed = 3))
 #' x <- synfix("cuof", n = 5)
 #' names(x)

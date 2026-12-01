@@ -68,10 +68,12 @@ descriptive shares of these data, with no sampling error or test, and
 a rule found among many candidates can be chance.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 pm <- cut(rnorm(200), 5, labels = c("vl", "l", "m", "mh", "vh"))
 ipv <- cut(rnorm(200), 5, labels = c("vl", "l", "m", "mh", "vh"))
 asrule(pm, ipv, nm = c("pm25", "ipv"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Agrawal, R., Mannila, H., Srikant, R., Toivonen, H. and Verkamo, A. I.

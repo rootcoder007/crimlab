@@ -120,6 +120,7 @@ with one row per count, or with columns that the others explain;
 leaves the finite range.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # burglaries in 20 areas by deprivation and a policing scheme,
 # households in thousands as the exposure
 d <- data.frame(
@@ -134,6 +135,7 @@ r <- nbreg(d$n, d[c("scheme", "dep")], expo = d$hh)
 r$coef
 c(theta = r$theta, lr = r$lr, p = r$plr)
 try(nbreg(c(0, 0, 0)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cameron, A. C. and Trivedi, P. K. (2013). \emph{Regression Analysis of

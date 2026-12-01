@@ -91,7 +91,7 @@
 #'   kernlab: an S4 package for kernel methods in R. *Journal of
 #'   Statistical Software*, 11(9), 1-20. \doi{10.18637/jss.v011.i09}
 #' @seealso [tpsreg()], [svmkr()], [enpath()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' x <- cbind(age = runif(120, 15, 60), prior = rpois(120, 3))
 #' y <- sin(x[, 1] / 8) + 0.3 * x[, 2] + rnorm(120, sd = 0.3)

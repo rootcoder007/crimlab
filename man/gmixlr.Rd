@@ -195,6 +195,7 @@ within that model, and a local maximum gives a wrong ratio.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # a two-person mixture at two markers: is S a contributor, with the
 # victim V, or are V and an unknown person?
 peaks <- data.frame(locus = rep(c("D3", "vWA"), c(4, 3)),
@@ -208,6 +209,7 @@ ref <- data.frame(id = rep(c("V", "S"), each = 2),
                   locus = rep(c("D3", "vWA"), 2),
                   a1 = c(14, 16, 15, 17), a2 = c(16, 17, 17, 18))
 gmixlr(peaks, freq, ref, hp = c("V", "S"), nc = 2, hd = "V")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Cowell, R. G., Graversen, T., Lauritzen, S. L. and Mortera, J. (2015).

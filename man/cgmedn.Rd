@@ -52,7 +52,9 @@ Assumption: planar coordinates on axes that mean something (the
 result is not rotation invariant).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cgmedn(c(1, 2, 3, 10), c(5, 1, 2, 2))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Neft, D. S. (1966). \emph{Statistical Analysis for Areal

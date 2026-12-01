@@ -92,11 +92,13 @@ allowance for people exposed in an area other than their own.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # simulated areas
 t <- data.frame(fsa = c("A1", "B2"), exposure = c(28, 18),
                 population = c(40000, 60000), brate = 0.008)
 polbrdarea(t)
 try(polbrdarea(t[, c("fsa", "exposure")]))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link{expconcidx}} for how the burden is spread across income.

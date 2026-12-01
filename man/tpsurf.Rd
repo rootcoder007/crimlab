@@ -89,6 +89,7 @@ and no standard error of the surface is given; outside the convex hull
 of the points the surface extrapolates.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(2)
 x <- runif(40)
 y <- runif(40)
@@ -96,6 +97,7 @@ s <- tpsurf(x, y, sin(4 * x) + y^2 + rnorm(40, sd = 0.05), lam = 0.001,
             nx = 30)
 s
 plot(s)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Duchon, J. (1977). Splines minimizing rotation-invariant

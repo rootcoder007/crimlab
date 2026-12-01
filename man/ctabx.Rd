@@ -114,6 +114,7 @@ nats, the information form of independence in Barocas, Hardt and Narayanan
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # force type by weapon, one row per incident
 wp <- c("none", "none", "knife", "gun", "none", "knife", "gun", "none")
 fc <- c("hands", "hands", "CEW", "firearm", "CEW", "hands", "firearm",
@@ -125,6 +126,7 @@ ctabx(c("N", "N", "E", "W", "E"), c("N", "E", "E", "W", "E"))
 d <- data.frame(race = c("A", "A", "B", "B"), sex = c("F", "M", "F", "M"),
                 n = c(12, 40, 9, 51))
 ctabx(d$race, d$sex, w = d$n, exact = TRUE)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Agresti, A. (2013). \emph{Categorical Data Analysis}, 3rd ed. Hoboken, NJ:

@@ -98,7 +98,7 @@
 #'   <https://ucrbook.com/>
 #' @seealso [fbiblk()] for the bulk files; [nibjn()] to join NIBRS tables;
 #'   [srcls()] for other publishers.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' \dontrun{
 #' # needs the internet and a key in FBI_API_KEY
 #' v <- fbiget("summarized", "VT", "V", from = 2022)
@@ -235,7 +235,7 @@ fbiget <- function(
 #'   297-318. \doi{10.1023/A:1016060020848}
 #' @seealso [nibjn()] to join the tables of a NIBRS file; [fbiget()] for
 #'   the counts of the Explorer's interface; [srcget()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' fbiblk("alt")[, c("publisher", "doi")]
 #' \donttest{
 #' # needs the internet
@@ -394,7 +394,7 @@ fbiblk <- function(
 #'   297-318. \doi{10.1023/A:1016060020848}
 #' @seealso [fbiblk()] for the files; [fbiget()] for the counts the
 #'   interface serves.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' tabs <- list(
 #'   NIBRS_incident = data.frame(incident_id = c(1, 2), agency_id = 7,
 #'                               incident_hour = c(12, 3)),

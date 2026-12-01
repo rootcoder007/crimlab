@@ -79,9 +79,11 @@ al. (2018) Example 5.2.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # Example 5.2: menu, claims and policy service of a call centre (per h)
 rt <- rbind(c(0, 0.55, 0.45), c(0, 0, 0.02), c(0, 0.01, 0))
 jacknw(gam = c(35, 0, 0), rt = rt, mu = c(120, 10, 3), c = c(1, 3, 7))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).

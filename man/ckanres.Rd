@@ -203,6 +203,7 @@ chunks that a later call continues; see this section of \code{\link[=odtab]{odta
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 srcls()[, c("key", "publisher", "kind")]
 \donttest{
 # needs the internet
@@ -216,6 +217,7 @@ g$sha256
 scres("35-10-0177-01")
 }
 try(srcurl("nowhere"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,

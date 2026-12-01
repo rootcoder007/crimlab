@@ -88,7 +88,7 @@
 #'   Ortuzar, J. de D. and Willumsen, L. G. (2011). *Modelling Transport*,
 #'   4th ed., ch. 5. Wiley, Chichester. \doi{10.1002/9781119993308}
 #' @seealso [jtdecay()], [jtcal()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' xy <- cbind(c(0, 1, 2, 0), c(0, 0, 1, 2))
 #' cst <- as.matrix(dist(xy))
 #' g <- grvty(o = c(40, 10, 25, 5), d = c(20, 30, 20, 10), cost = cst,

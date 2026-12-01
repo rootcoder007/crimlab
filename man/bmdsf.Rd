@@ -63,10 +63,12 @@ distances in \eqn{d} dimensions; the configuration is identified up
 to translation, rotation and reflection only.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- as.matrix(dist(matrix(rnorm(16), 8)))
 f <- bmdsf(D, nsamp = 50, burn = 50)
 cor(f$dist[upper.tri(D)], D[upper.tri(D)])
+\dontshow{\}) # examplesIf}
 }
 \references{
 Bakker, R. and Poole, K. T. (2013). Bayesian metric

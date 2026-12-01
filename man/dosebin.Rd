@@ -128,6 +128,7 @@ are asymptotic chi-squared tests.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(11)
 d <- expand.grid(day = 1:100, area = 1:10)
 d$aqi <- rgamma(nrow(d), 4, 0.1)
@@ -135,6 +136,7 @@ d$crimes <- rpois(nrow(d), exp(1 + 0.3 * (d$aqi > 50)))
 b <- dosebin(d, "crimes", "aqi", fe = c("area", "day"))
 b
 plot(b)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chin, S., Lurbe, S. and Shakya, P. (2026). Air pollution and crime:

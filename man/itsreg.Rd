@@ -259,6 +259,7 @@ standard errors of 0 and no tests.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 y <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
        48, 45, 50, 47, 44, 46, 43, 45, 41, 44, 40, 42)
 r <- itsreg(y, at = 12)
@@ -270,6 +271,7 @@ itsreg(y, at = 12, mthd = "pw")$rho
 op <- par(no.readonly = TRUE)
 plot(r)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Wagner, A. K., Soumerai, S. B., Zhang, F. and Ross-Degnan, D.

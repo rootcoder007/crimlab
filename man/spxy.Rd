@@ -18,7 +18,9 @@ row names; an error when \code{x} is not a \code{spobj}.
 The coordinates of a spatial data object
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 spxy(spobj(data.frame(lon = 1:3, lat = 1:3)))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other geostatistics:

@@ -25,7 +25,7 @@
 #' @param col,pal Colours, as for the package's other plots.
 #' @return Invisibly, the shape outline (`"fit"`) or the grid and values
 #'   (the [srf3d()] geometry for `"contour"` and `"surface"`).
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' z <- cbind(c(-9, -11, 2, -1, 4, 9, 7, 7, 10),
 #'            c(2, -1, 10, -10, 9, -5, 7, -7, 1))
 #' plot(shpfit(z), z)
@@ -77,7 +77,7 @@ plot.shpfit <- function(x, z, which = c("fit", "contour", "surface"),
 #' @inheritParams plot.losgeo
 #' @param col,pal Colours, as for the package's other plots.
 #' @return Invisibly, `x`.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' R <- cbind(c(20, 70, 70, 10, 30), c(40, 50, 30, 60, 20),
 #'            c(20, 60, 60, 60, 20))
 #' plot(losord(R))

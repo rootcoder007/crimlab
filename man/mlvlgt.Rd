@@ -301,6 +301,7 @@ outcome (named); \code{at} without a column for a covariate; \code{level} outsid
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 g <- rep(1:20, each = 25)
 d <- data.frame(night = rbinom(500, 1, 0.4))
@@ -311,6 +312,7 @@ r$prob
 head(r$re)
 plot(r)
 try(mlvlgt(y, d, rep(1, 500)))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Pinheiro, J. C. and Bates, D. M. (1995). Approximations to the

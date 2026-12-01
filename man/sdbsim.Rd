@@ -131,12 +131,14 @@ attractiveness only decays: each step multiplies its largest value by
 at most \verb{1 - omega dt} (\code{proof("sdbsim")}) and its mean by exactly that.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- sdbsim(20, 50, a0 = 1 / 30, omega = 1 / 15, eta = 0.03,
             gam = 0.02, theta = 0.5, seed = 1)
 s
 p <- sdbsim(16, 200, mode = "pde", eps = 2, dt = 0.05,
             rho = matrix(0.07, 16, 16))
 range(p$b)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Short, M. B., D'Orsogna, M. R., Pasour, V. B., Tita, G. E.,

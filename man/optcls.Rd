@@ -110,11 +110,13 @@ heuristic finds a good, not necessarily the best, classification, and
 the space is identified only up to rotation and reflection.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 # 20 simulated legislators, 30 votes cut along one dimension
 set.seed(1)
 x <- sort(rnorm(20))
 v <- outer(x, rnorm(30), ">") * 1
 optcls(v, maxit = 20, nstart = 2)$pre
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. (2000). Nonparametric unfolding of binary

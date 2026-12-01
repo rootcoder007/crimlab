@@ -210,6 +210,7 @@ its normal interval; it returns a list of what it drew (\code{bins},
 \code{fit}, \code{placebo}).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 d <- data.frame(r = runif(2000, -1, 1))
 d$y <- 1 + 0.8 * d$r + 0.5 * (d$r >= 0) + rnorm(2000, 0, 0.3)
@@ -223,6 +224,7 @@ summary(rdloc(d, "y", "r", bw = "user", h = 0.3, kern = "uni",
 d$t <- as.numeric(runif(2000) < 0.2 + 0.6 * (d$r >= 0))
 d$y2 <- 1 + 0.8 * d$r + 0.7 * d$t + rnorm(2000, 0, 0.3)
 rdloc(d, "y2", "r", trt = "t")$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 Imbens, G. and Kalyanaraman, K. (2012). Optimal bandwidth choice for

@@ -158,7 +158,7 @@
 #'   \doi{10.1007/978-1-4899-4541-9}
 #' @seealso [cnftab()] for the table and its intervals at a given cut;
 #'   [eqthr()] for cuts by group; [fair()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' y <- rbinom(500, 1, 0.2)
 #' s <- plogis(rnorm(500, 1.5 * y - 1.8))

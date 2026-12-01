@@ -135,7 +135,7 @@
 #'   ISBN 978-0-471-48900-9.
 #' @seealso [svypci()] for the interval of a proportion from a survey,
 #'   [clprep()] to collect the design arguments once.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' d <- data.frame(region = rep(c("north", "south"), each = 60),
 #'                 block = rep(1:12, each = 10),

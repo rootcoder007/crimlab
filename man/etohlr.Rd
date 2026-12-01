@@ -50,7 +50,9 @@ measured 0 means absent; higher alcohols above \code{thr} come from
 microbial production. A screening rule, not a probability.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 etohlr(c(0.8, 0.5, 0.3), prop = c(0, 0.02, NA), etg = c(1.1, NA, NA))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kugelberg, F. C. and Jones, A. W. (2007). Interpreting results of

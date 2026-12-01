@@ -110,11 +110,13 @@ learning tables from data, and decision or utility nodes are not provided.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 st <- c("white", "blue")
 cab <- c(white = 0.62, blue = 0.38)
 wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),
              list(witness = st, cab = st))
 bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic

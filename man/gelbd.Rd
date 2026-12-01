@@ -189,6 +189,7 @@ in the coefficient, as \code{lm()} with and without the block gives it.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 400
 g <- rep(c("a", "b"), each = n / 2)
@@ -198,6 +199,7 @@ det <- 0.2 + 0.1 * pri + 0.2 * chg + 0.05 * (g == "b") + rnorm(n, 0, 0.3)
 r <- gelbd(det, g, data.frame(pri, chg))
 r$gap
 r$parts
+\dontshow{\}) # examplesIf}
 }
 \references{
 Gelbach, J. B. (2016). When do covariates matter? And which

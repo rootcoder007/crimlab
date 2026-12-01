@@ -141,9 +141,11 @@ assumptions) is detected by \eqn{r > v / (1 - \beta_{\max})}{r > v / (1
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 dkfig(v = c(0.12, 0.08), r = 0.03, amax = 0.01, bmax = 0.2, thr = 0.15)
 dkfig(va = 900, ra = 300, rb = 450, lam = 0.5)
 dkfig(k = c(1, 1, 2, 1, 3))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Manski, C. F. (2003). \emph{Partial Identification of Probability

@@ -125,12 +125,14 @@ block mean is that of the discretised block.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 p <- cbind(x = runif(30), y = runif(30))
 v <- p[, 1] + rnorm(30, sd = 0.1)
 bkrig(p, v = v, blocks = list(rbind(c(0, 0), c(0.5, 0.5)),
                               rbind(c(0.5, 0.5), c(1, 1))),
       range = 0.3)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Schabenberger, O. and Gotway, C. A. (2005). \emph{Statistical

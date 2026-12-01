@@ -62,6 +62,7 @@ sum of squared deviations from that mean (Chan, Golub and LeVeque
 precision. \eqn{O(n)}, no iteration.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 cmn(1:10)
 cmn(c(1, 2, NA))
 cmn(c(1e308, 1e308))
@@ -71,6 +72,7 @@ ccorr(1:10, (1:10)^2)
 ccorr(1:10, 10:1)
 try(cmn(c("1", "2")))
 try(ccorr(1:3, 1:4))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983).

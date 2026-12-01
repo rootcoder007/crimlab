@@ -56,6 +56,7 @@ or \code{k} above 2147483647; \code{seed} not a whole number from 0 to
 below \eqn{2^{53}}.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 rsvidx(1000, 5, seed = 1)
 rsvsmp(letters, 4, seed = 2)
 rsvidx(3, 10)
@@ -63,6 +64,7 @@ rsvidx(3, 10)
 df <- data.frame(id = 1:20, v = (1:20)^2)
 df[rsvidx(nrow(df), 3, seed = 7), ]
 try(rsvidx(10, -1))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Vitter, J. S. (1985). Random sampling with a reservoir. ACM

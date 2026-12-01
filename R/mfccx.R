@@ -92,7 +92,7 @@
 #'   Speech, and Signal Processing*, 34(1), 52-59.
 #'   \doi{10.1109/TASSP.1986.1164788}
 #' @seealso [spgrm()], [cepnm()], [vadrm()], [gmmubm()]
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' t <- (0:7999) / 8000
 #' x <- sin(2 * pi * 300 * t) * (1 + t) + 0.3 * sin(2 * pi * 1200 * t)
 #' m <- mfccx(x, 8000, band = c(100, 3800))

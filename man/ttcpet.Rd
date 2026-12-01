@@ -74,10 +74,12 @@ can be modelled with \code{\link[=gpdmle]{gpdmle()}}.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 g <- c(30, 25, 20, 15, 12, 10, 11, 13)
 ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),
        dt = 0.5, thr = 3)
 ttcpet(tout = c(10.2, 33.0), tin = c(11.5, 33.8))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety

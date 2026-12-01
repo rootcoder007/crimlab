@@ -90,6 +90,7 @@ Errors: \code{time} not date-times or numbers; a missing time without
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 t0 <- as.POSIXct("2026-01-05", tz = "UTC") # a Monday
 tt <- t0 + sort(runif(2000, 0, 8 * 7 * 86400))
@@ -98,6 +99,7 @@ head(p$tab)
 p$weeks
 # the busiest hours of the week
 p$tab[order(-p$tab$mean)[1:5], c("day", "hour", "mean", "lo", "hi")]
+\dontshow{\}) # examplesIf}
 }
 \references{
 Garwood, F. (1936). Fiducial limits for the Poisson distribution.

@@ -74,7 +74,7 @@
 #'   Political and Social Research. \doi{10.3886/ICPSR34562.v1}
 #' @seealso [crcar()] and [gbtrj()] for the long form; [trnmat()] for
 #'   moves between states.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(
 #'   PUBID = 1:3, SEX = c("(1) Male", "(2) Female", "(1) Male"),
 #'   DESTROY_CY14 = c("(0) No", "(1) Yes", ""),
@@ -284,7 +284,7 @@ wdlng <- function(
 #' @seealso [wdlng()] for the long form; [cconc()] for the concentration;
 #'   [agemix()] for the age-crime curve of a mixture of types; [gbtrj()]
 #'   for groups of trajectories.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' d <- data.frame(
 #'   id = rep(1:4, each = 6), age = rep(14:19, 4),
 #'   n = c(0, 1, 2, 0, 0, 0,  0, 0, 0, 0, 0, 0,
@@ -532,7 +532,7 @@ print.crcar <- function(x, ...) {
 #'   Series B*, 44(2), 226-233. \doi{10.1111/j.2517-6161.1982.tb01203.x}
 #' @seealso [wdlng()] for the long form; [crcar()] for careers;
 #'   [agemix()] for the aggregate curve of a mixture of types.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(7)
 #' age <- 12:24
 #' lam <- list(low = exp(-2 + 0 * age), peak = exp(1 - 0.08 * (age - 17)^2))

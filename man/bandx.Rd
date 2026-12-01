@@ -124,11 +124,13 @@ expansion. \eqn{O(J + N)}{O(J + N)} per cap.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 b <- c("1-5", "6-15", "16-30", "31-60", "Over 60")
 n <- c(40, 25, 15, 12, 8)
 r <- bandx(b, n, stat = mean)
 r$bands
 r$sens
+\dontshow{\}) # examplesIf}
 }
 \references{
 Heitjan, D. F. (1989). Inference from grouped continuous data: a

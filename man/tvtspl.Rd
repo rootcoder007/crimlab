@@ -81,10 +81,12 @@ more fully when \eqn{n} is small.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 s <- tvtspl(20, c(0.5, 0.25, 0.25), seed = 3)
 s$count
 table(s$set, rep(c("a", "b"), 10))
 tvtspl(20, strata = rep(c("a", "b"), 10), seed = 3)$count
+\dontshow{\}) # examplesIf}
 }
 \references{
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

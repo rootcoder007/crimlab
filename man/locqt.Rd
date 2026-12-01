@@ -159,6 +159,7 @@ recorded, not events that happened.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 m <- matrix(c(30, 10, 5, 20, 40, 15, 10, 10, 60), 3, byrow = TRUE,
             dimnames = list(c("A", "B", "C"),
                             c("theft", "assault", "burglary")))
@@ -172,6 +173,7 @@ locqt(ev$area, ev$type, pop = c(A = 1000, B = 3000, C = 2500))$lq
 op <- par(no.readonly = TRUE)
 plot(q)
 par(op)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Brantingham, P. L. and Brantingham, P. J. (1997). Mapping crime for

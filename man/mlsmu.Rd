@@ -99,10 +99,12 @@ variance; the result is a local minimum, defined up to rotation,
 reflection and translation.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 D <- matrix(runif(120), 20, 6)
 D[3, 2] <- NA
 mlsmu(D, nstart = 1, maxit = 50)$stress
+\dontshow{\}) # examplesIf}
 }
 \references{
 Poole, K. T. (1984). Least squares metric, unidimensional

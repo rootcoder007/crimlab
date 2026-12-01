@@ -83,9 +83,11 @@ nine projects, Intersection 2 first and Intersection 7 last).
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 safbc(ben = c(1.8e6, 1.2e6, 2.9e6), cost = c(1e5, 2e5, 2.25e5),
       proj = c("a", "b", "c"))
 safbc(ben = c(20000, 50000), cost = c(1e5, 3e5), i = 0.04, y = 20)
+\dontshow{\}) # examplesIf}
 }
 \references{
 American Association of State Highway and Transportation Officials

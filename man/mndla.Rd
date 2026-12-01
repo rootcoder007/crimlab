@@ -166,12 +166,14 @@ value that is not \code{TRUE}/\code{FALSE}, 0/1 or \code{"yes"}/\code{"no"}, \co
 whole number from 1, \code{thr} below 0, \code{level} outside (0, 1).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(6)
 d <- data.frame(id = sample(1:80, 150, TRUE), yr = sample(2021:2022, 150,
                 TRUE), days = rgeom(150, 0.08) + 1)
 mndla(d$days, d$id, d$yr)$tab
 # the rule of Rules 43 and 44 with hours out of cell
 mndla(c(5, 20, 30), hours = c(1, 1.5, 3), miss = c(100, 100, 40))$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 United Nations (2015). \emph{United Nations Standard Minimum Rules for the

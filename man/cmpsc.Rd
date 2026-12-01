@@ -132,11 +132,13 @@ comparison of the land engraved areas of bullets, the setting of this score.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 a <- cumsum(rnorm(600, sd = 0.5)) + sin(seq_len(600) / 9)
 b <- a[31:600] + rnorm(570, sd = 0.1)
 cmpsc(a, b)
 cmpsc(a, cumsum(rnorm(570, sd = 0.5)))$score
+\dontshow{\}) # examplesIf}
 }
 \references{
 Chen, Z., Chu, W., Soons, J. A., Thompson, R. M., Song, J. and Zhao,

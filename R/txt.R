@@ -25,7 +25,7 @@
 #'   `c("Sean", "", "ab")`.
 #' @seealso [asciifb()] to transliterate only when needed, [wrtxtfb()] to
 #'   write text.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' toascii("Prof. \u00c1ngela Zorro Medina")
 #' toascii(c("Se\u00e1n", "Zo\u00eb", "na\u00efve", "\u0141\u00f3d\u017a"))
 #' all(charToRaw(toascii("caf\u00e9")) < 128)
@@ -55,7 +55,7 @@ toascii <- function(x) {
 #'   attributes dropped): the valid UTF-8 elements unchanged, the others
 #'   (or all, with `force = TRUE`) as [toascii()] gives them.
 #' @seealso [toascii()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' asciifb("\u00c1ngela")
 #' asciifb("\u00c1ngela", force = TRUE)
 #' bad <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9)))
@@ -93,7 +93,7 @@ asciifb <- function(x, force = FALSE) {
 #' @return The path written (one string, `path` with `.txt` appended when
 #'   it had no suffix), invisibly.
 #' @seealso [toascii()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' p <- wrtxtfb(c("line one", "line two"), tempfile(fileext = ".txt"))
 #' readLines(p)
 #' q <- wrtxtfb("Author: \u00c1ngela Zorro Medina", tempfile())

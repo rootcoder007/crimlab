@@ -97,10 +97,12 @@ standard errors are large-sample and model-based.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 x <- matrix(rnorm(300 * 2), 300)
 y <- rbinom(300, 1, plogis(0.5 + x[, 1] - x[, 2]))
 lgtreg(x, y)$coef
+\dontshow{\}) # examplesIf}
 }
 \references{
 McCullagh, P. and Nelder, J. A. (1989). \emph{Generalized Linear

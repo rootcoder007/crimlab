@@ -122,7 +122,7 @@
 #'   Kish, L. (1965). *Survey Sampling*. New York: Wiley.
 #' @seealso [eqthr()] for a remedy after fitting; [fairfr()] for the
 #'   trade-off; [cnftab()], [fair()], [impfpr()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' g <- rep(c("a", "b"), each = 200)
 #' y <- rbinom(400, 1, ifelse(g == "a", 0.4, 0.2))

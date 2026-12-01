@@ -98,6 +98,7 @@ harder than others. The priors are weak but not neutral for rates near
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 ex <- rep(1:30, each = 20)
 truth <- rep(c(TRUE, FALSE), 300)
@@ -106,6 +107,7 @@ u <- runif(600) < p
 call <- ifelse(runif(600) < 0.5, "inc", "excl")
 call[u] <- "id"
 bbxbay(truth, call, ex)$tab
+\dontshow{\}) # examplesIf}
 }
 \references{
 Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical

@@ -179,11 +179,13 @@ a score when outcomes are seen only for the released.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(3)
 x <- matrix(rnorm(2000), 1000)
 p <- plogis(-1 + x[, 1] + x[, 1] * x[, 2])
 y <- rbinom(1000, 1, p)
 flgcmp(p, plogis(-1 + x[, 1]), y, top = c(0.05, 0.25))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and

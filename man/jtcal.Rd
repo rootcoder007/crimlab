@@ -41,9 +41,11 @@ Notation: trips \eqn{i} with lengths \eqn{d_i} and weights \eqn{w_i}
 offenders to be profiled (solved cases are a selected sample).
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 trips <- rexp(200, 1 / 2)
 jtcal(trips, t = seq(0, 10, 0.5), h = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Silverman, B. W. (1986). \emph{Density Estimation for Statistics

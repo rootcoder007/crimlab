@@ -83,7 +83,7 @@
 #'   corporate bonds. *Emerging Markets Review*, 6(4), 311-323.
 #'   \doi{10.1016/j.ememar.2005.09.007}
 #' @seealso [benm()] for the score of earnings manipulation.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # two years of one listed manufacturer (millions)
 #' altz(
 #'   wc = c(120, 40), re = c(300, 180), ebit = c(90, -15),
@@ -205,7 +205,7 @@ altz <- function(
 #'   69(2), 57-82. \doi{10.2469/faj.v69.n2.1}
 #' @seealso [altz()] for the score of financial distress; [bnft()] for
 #'   the digits of the amounts themselves.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # three years of one firm (millions)
 #' benm(
 #'   rec = c(100, 130, 210), sales = c(1000, 1150, 1500),

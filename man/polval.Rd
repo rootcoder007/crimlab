@@ -177,6 +177,7 @@ normal p-value of the hypothesis of equal values; both are asymptotic.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(1)
 n <- 400
 x <- runif(n)
@@ -184,6 +185,7 @@ d <- rbinom(n, 1, 0.5)
 y <- (x - 0.5) * d + rnorm(n, sd = 0.2)
 polval(y, d, pol = x > 0.5, pol2 = 0.5)
 polval(y, d, pol = x > 0.5, m1 = x - 0.5, m0 = 0, ps = 0.5)
+\dontshow{\}) # examplesIf}
 }
 \references{
 Athey, S. and Wager, S. (2021). Policy learning with observational

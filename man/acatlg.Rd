@@ -104,6 +104,7 @@ parallel slopes; Wald and likelihood-ratio inference is large-sample.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 set.seed(5)
 n <- 500
 d <- data.frame(race = rbinom(n, 1, 0.4), age = rnorm(n))
@@ -118,6 +119,7 @@ r <- acatlg(d, "risk", c("race", "age"), par = "age")
 r$coef
 r$wald
 try(acatlg(d, "risk", "sex"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Agresti, A. (2010). \emph{Analysis of Ordinal Categorical Data} (2nd ed.).

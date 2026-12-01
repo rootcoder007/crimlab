@@ -66,10 +66,12 @@ computes with the functions it names (their pages give the formulas
 and assumptions). Frost (1996) has no DOI.
 }
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 head(srchfig())
 srchfig("3-4")
 srchfig(5, 8)
 try(srchfig("9-9"))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Frost, J. R. (1996). The Theory of Search: A Simplified

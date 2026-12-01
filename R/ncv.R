@@ -100,7 +100,7 @@
 #'   Political and Social Research. \doi{10.3886/ICPSR38604.v1}
 #' @seealso [ncvrt()] for victimisation rates; [rptvic()] for repeat
 #'   victimisation.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' hh <- data.frame(IDHH = c("h1", "h2"), YEARQ = 2022.1,
 #'                  WGTHHCY = c(1500, 1700))
 #' per <- data.frame(IDHH = c("h1", "h1", "h2"), IDPER = c("p1", "p2", "p3"),
@@ -576,7 +576,7 @@ ncvjn <- function(
 #'   [ncvdf()] for the test of a difference, [ncvgvf()] for generalised
 #'   variance functions and [ncvplt()] to draw the results; [svymx()] for
 #'   the variance.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' np <- 400
 #' pop <- data.frame(
@@ -767,7 +767,7 @@ ncvrt <- function(
 #'   NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 #' @seealso [ncvrt()] for rates and totals, [ncvgvf()] for percentages
 #'   from published variance functions, [ncvplt()] to draw them.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' np <- 400
 #' pop <- data.frame(
@@ -939,7 +939,7 @@ ncvpc <- function(
 #'   NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 #' @seealso [ncvrt()] for the estimates, [ncvgvf()] for the test from
 #'   published variance functions, [ncvplt()] to compare p-values.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' np <- 600
 #' pop <- data.frame(
@@ -1193,7 +1193,7 @@ ncvdf <- function(
 #'   NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 #' @seealso [ncvrt()], [ncvpc()] and [ncvdf()] for the estimates and tests
 #'   from the microdata; [ncvplt()] to compare the two.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' # violent victimisations in 2012, the overall personal-crime parameters
 #' ncvgvf(6842593, a = -0.00025343, b = 6439, c = 3.704)
 #' # 2011 against 2012, two consecutive years: rho = 0.11
@@ -1535,7 +1535,7 @@ ncvgvf <- function(
 #' @seealso [ncvrt()], [ncvpc()] and [ncvdf()] for national estimates and
 #'   tests; [ncvplt()] draws `est` over the periods, the flagged ones
 #'   marked.
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(4)
 #' np <- 720
 #' pop <- data.frame(
@@ -1696,7 +1696,7 @@ ncvst <- function(
 #'   Tapp, S. N. and Coen, E. J. (2025). *Criminal Victimization, 2024*.
 #'   NCJ 310547. Bureau of Justice Statistics, Washington, DC.
 #' @seealso [ncvrt()], [ncvpc()], [ncvgvf()], [ncvdf()], [ncvst()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(3)
 #' np <- 600
 #' pop <- data.frame(

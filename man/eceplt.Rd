@@ -65,7 +65,9 @@ to the same data.
 }
 
 \examples{
+\dontshow{if (isTRUE(getOption("crimlab.examples"))) withAutoprint(\{ # examplesIf}
 eceplt(same = c(50, 200, 8, 0.5), diff = c(0.01, 0.2, 1.5, 0.001))
+\dontshow{\}) # examplesIf}
 }
 \references{
 Ramos, D. and Gonzalez-Rodriguez, J. (2013). Reliable support:

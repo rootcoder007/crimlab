@@ -63,7 +63,7 @@
 #'   Algorithms for computing the sample variance: analysis and
 #'   recommendations. The American Statistician 37(3), 242-247.
 #'   \doi{10.1080/00031305.1983.10483115}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- stats::rnorm(1000) # simulated
 #' # accumulate in blocks of 100
@@ -180,7 +180,7 @@ print.onlsmry <- function(x, ...) {
 #'   Lemire, D. (2019). Fast random integer generation in an interval. ACM
 #'   Transactions on Modeling and Computer Simulation 29(1), 3.
 #'   \doi{10.1145/3230636}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' rsvidx(1000, 5, seed = 1)
 #' rsvsmp(letters, 4, seed = 2)
 #' rsvidx(3, 10)
@@ -268,7 +268,7 @@ rsvsmp <- function(x, k, seed = 42L) {
 #'   algorithm. *Discrete Mathematics and Theoretical Computer Science*,
 #'   DMTCS Proceedings vol. AH (Analysis of Algorithms 2007), 137-156.
 #'   \doi{10.46298/dmtcs.3545}
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' set.seed(1)
 #' x <- sample(1:5000, 200000, replace = TRUE) # simulated
 #' dstncnt(dstnskch(x))

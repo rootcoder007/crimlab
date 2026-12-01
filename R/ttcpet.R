@@ -64,7 +64,7 @@
 #'   \doi{10.1038/s42256-026-01189-w}. arXiv:2505.13556. A recent source on
 #'   two-dimensional surrogate safety measures (its Table 4).
 #' @seealso [gpdmle()].
-#' @examples
+#' @examplesIf isTRUE(getOption("crimlab.examples"))
 #' g <- c(30, 25, 20, 15, 12, 10, 11, 13)
 #' ttcpet(g, vf = c(20, 20, 20, 20, 19, 17, 15, 14), vl = rep(14, 8),
 #'        dt = 0.5, thr = 3)
