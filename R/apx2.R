@@ -118,15 +118,16 @@
 #' @param seas `NULL` (meteorological seasons of a date `day`: dates, or
 #'   ISO date text such as `"2024-06-01"`; a `day` of numbers has no
 #'   seasons) or the name of a season column.
-#' @param dens `NULL` or the name of a density-class column (`NA` or `""`
-#'   for no plume).
+#' @param dens `NULL` (no density indicators) or the name of a
+#'   density-class column (`NA` or `""` for no plume).
 #' @param cf `"mean"`, `"median"` or `"childs"`: the background of `spm`.
-#' @param by `NULL` or the name of a grouping column (place-month) to
-#'   aggregate to.
+#' @param by `NULL` (one row per row of `data`) or the name of a grouping
+#'   column (place-month) to aggregate to.
 #' @return A data frame, one row per row of `data` (or per `by` group):
 #'   `smoke` (0 or 1, or the count of smoke days per group), `bg` (the
 #'   background, with `pm`), `spm` (with `pm`), and one indicator (or count)
-#'   per density class, `dens:<class>`.
+#'   per density class, `dens:<class>`. With `by`, the group column comes
+#'   first, under its own name.
 #' @references
 #'   Childs, M. L., Li, J., Wen, J., Heft-Neal, S., Driscoll, A., Wang, S.,
 #'   Gould, C. F., Qiu, M., Burney, J. and Burke, M. (2022). Daily
@@ -589,19 +590,22 @@ print.hetfx <- function(x, ...) {
 #'   `"2024-06-01"`, or numbers of days since 1970-01-01 (as the command
 #'   line gives dates).
 #' @param strat `"ymw"` or `"ym"`.
-#' @param ma `NULL` or the names of columns to average over days.
+#' @param ma `NULL` (no moving average) or the names of columns to average
+#'   over days.
 #' @param k The days of the moving average. Default `2`.
-#' @param lagv `NULL` or the names of columns to replace by their value
-#'   `lag` days before (single-day lags).
+#' @param lagv `NULL` (no lagged column) or the names of columns to
+#'   replace by their value `lag` days before (single-day lags).
 #' @param lag The lag in days for `lagv`. Default `0`.
-#' @param ns `NULL` or degrees of freedom named by column, for example
+#' @param ns `NULL` (no splines) or degrees of freedom named by column,
+#'   for example
 #'   `c(temp = 6, rh = 3)`: natural cubic splines of those columns join
 #'   the controls `x` (named `"<col>:ns<j>"`).
 #' @param est The estimator, [ppmlfe()] or [ppmlcf()].
 #' @param ... The other arguments of `est` (`x`, or `endo` and `inst`;
 #'   `clus` to change the clustering).
-#' @return The fit of `est`, with the stratum column `.strat` and the
-#'   year-month column `.ym` added to the data it used.
+#' @return The fit of `est` (its class and fields), made on the data with
+#'   two columns added: `.strat`, the stratum (the absorbed effect), and
+#'   `.ym`, the year-month (the clusters unless `clus` is given).
 #' @references
 #'   Ju, K., Xu, R., Huang, W., Zhang, Y., Ye, T., Yu, W., Yang, Z., Chen,
 #'   G., Liu, Y., Yu, P., Zhou, S., Wu, Y., Wen, B., Xu, Z., Saldiva, P. H.
@@ -778,8 +782,10 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #' @param form `"spline"` or `"linear"`.
 #' @param k1,k2 The knots of the spline bases (3 to 7).
 #'   Defaults `k1 = 5`, `k2 = 4`.
-#' @param p1 The two quantiles of `x1` compared (`cond`).
-#' @param p2 The quantiles of `x2` at which they are compared.
+#' @param p1 The two quantiles of `x1` compared (`cond`). Default
+#'   `c(0.1, 0.9)`.
+#' @param p2 The quantiles of `x2` at which they are compared. Default
+#'   `c(0.05, 0.5, 0.95)`.
 #' @param ref `NULL` (the medians) or the reference point of the surface.
 #' @param ngrid The points of the surface along each exposure, at most
 #'   8192 (`ngrid` times `ngrid` at most 2^26). Default `15`.
@@ -789,7 +795,7 @@ ccross <- function(data, y, unit, day, strat = c("ymw", "ym"), ma = NULL, k = 2,
 #'   of `x1` at `p1[2]` against `p1[1]` at each quantile of `x2`, with
 #'   `se`, `lo`, `hi`; `surf`, the grid (`x1`, `x2`, `est`, `se`, `rr`)
 #'   relative to `ref`; `test`, the Wald test that every interaction term
-#'   is 0; `fit`.
+#'   is 0; `fit`; `form`.
 #' @references
 #'   Heo, S., Berman, J. D. and Bell, M. L. (2026). Multi-city study of the
 #'   joint effects of ozone and temperature exposure on violent crime during
@@ -946,8 +952,8 @@ print.jntx <- function(x, ...) {
 #' @param var The name of the exposure column.
 #' @param nq The number of quantile bins (when `brk` is `NULL`), at most
 #'   67108864 (2^26). Default `5`.
-#' @param brk `NULL` or increasing breaks (right-closed; the lowest
-#'   included).
+#' @param brk `NULL` (quantile bins by `nq`) or increasing breaks
+#'   (right-closed; the lowest included).
 #' @param ref The reference bin, counted from 1. Default `1`.
 #' @param ctrl `NULL` or the names of other regressors.
 #' @param est The estimator, [ppmlfe()] or [ivfe()] as least squares.
@@ -956,7 +962,8 @@ print.jntx <- function(x, ...) {
 #' @param x An object of class `dosebin`.
 #' @return A list of class `dosebin`: `tab`, one row per bin (`bin`, `mid`,
 #'   the median exposure, `n`, `est`, `se`, `lo`, `hi`, `p`; the reference
-#'   with 0); `test`, the two Wald tests; `fit`.
+#'   with 0); `test`, the two Wald tests (`test`, `stat`, `df`, `p`);
+#'   `fit`.
 #' @references
 #'   Chin, S., Lurbe, S. and Shakya, P. (2026). Air pollution and crime:
 #'   heterogeneity by offense types and exposure intensity. SSRN working
@@ -1069,7 +1076,8 @@ print.dosebin <- function(x, ...) {
 #' @inheritParams dosebin
 #' @param ys The names of the outcome columns, one fit each.
 #' @param term The coefficient reported (the exposure).
-#' @param est The estimator.
+#' @param est The estimator: [ppmlfe()] (the default), or another with a
+#'   `data` argument such as [ivfe()].
 #' @param adj `"holm"`, `"bonferroni"`, `"BH"` or `"none"`.
 #' @param ... The other arguments of `est` (`x`, `fe`, ...).
 #'   For `plot()`, passed to the base-graphics call.

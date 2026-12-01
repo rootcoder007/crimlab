@@ -511,8 +511,8 @@ mortdisp <- function(
 #'   cubic metre. With \code{expoprev = 1} that is the population mean.
 #' @param expoprev Proportion of the population at that level (1 for
 #'   ambient air), in \code{[0, 1]}.
-#' @param brate Cases per person-year in the unexposed scenario (0.008 is
-#'   800 per 100,000).
+#' @param brate Cases per person-year at the current exposure (0.008 is
+#'   800 per 100,000); the attributable cases are a share of these.
 #' @param pop At-risk population (persons).
 #' @param poll \code{"PM2.5"} (also written \code{"PM25"}) or \code{"NO2"},
 #'   in either case. Default `"NO2"`.
