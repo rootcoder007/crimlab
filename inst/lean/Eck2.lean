@@ -4,7 +4,7 @@
   corran() (R/corran.R): the Eckart-Young bound for products X Yᵀ with Y
   not orthonormal (Eck.lean has the orthonormal case).
 
-    * eck_gen (projection form): for any symmetric idempotent Q with
+    * eck_gen (projection form): for any r, any symmetric idempotent Q with
       tr Q ≤ r and any M with M Q = M, ‖M − P‖² ≥ ‖P‖² − (λ_1 + … + λ_r).
       Proof: (M − P)(M − P)ᵀ = (M − PQ)(M − PQ)ᵀ + P Pᵀ − P Q Pᵀ (split_id),
       tr(P Q Pᵀ) = ∑ λ_j W_jj with W = Vᵀ Q V symmetric idempotent, so
@@ -12,9 +12,8 @@
       PᵀP) and the linear-programming step lp_le.
     * eck_full: every X Yᵀ with Yᵀ Y invertible (Y of full column rank r)
       satisfies the bound, with Q = Y (Yᵀ Y)⁻¹ Yᵀ (trace r).
-    * Not formalised: Y of column rank below r; the bound then needs the
-      orthogonal projector onto the column space of Y as a matrix with
-      trace equal to that rank (existence of Q in eck_gen).
+    * Every M of rank at most r, Y of any column rank included: Eck3.lean
+      builds the projector Q onto the row space of M (trace = rank M).
 -/
 import Eck
 
@@ -29,11 +28,22 @@ namespace Crimlab.Eck2
 
 variable {N : ℕ}
 
-/-- ∑ λ w ≤ λ_1 + … + λ_r for 0 ≤ w ≤ 1, ∑ w ≤ r, λ ≥ 0 non-increasing. -/
-lemma lp_le (lam w : Fin N → ℝ) {r : ℕ} (hr1 : 1 ≤ r) (hr : r ≤ N) (hl0 : ∀ j, 0 ≤ lam j)
+/-- ∑ λ w ≤ λ_1 + … + λ_r for 0 ≤ w ≤ 1, ∑ w ≤ r, λ ≥ 0 non-increasing, for every r:
+for r = 0 all w vanish, for r > N the bound holds term by term. -/
+lemma lp_le (lam w : Fin N → ℝ) {r : ℕ} (hl0 : ∀ j, 0 ≤ lam j)
     (hanti : ∀ i j : Fin N, i ≤ j → lam j ≤ lam i) (hw0 : ∀ j, 0 ≤ w j) (hw1 : ∀ j, w j ≤ 1)
     (hs : ∑ j, w j ≤ r) :
     ∑ j, lam j * w j ≤ ∑ j, lam j * (if (j : ℕ) < r then 1 else 0) := by
+  rcases Nat.eq_zero_or_pos r with rfl | hr1
+  · have hz := (Finset.sum_eq_zero_iff_of_nonneg fun j (_ : j ∈ univ) => hw0 j).1
+      (le_antisymm (by simpa using hs) (sum_nonneg fun j _ => hw0 j))
+    simp [hz]
+  by_cases hr : r ≤ N
+  swap
+  · refine sum_le_sum fun j _ => ?_
+    have := j.isLt
+    rw [ite_eq_left (by omega)]
+    exact mul_le_mul_of_nonneg_left (hw1 j) (hl0 j)
   set t := lam ⟨r - 1, by omega⟩
   have h : ∀ j : Fin N, lam j * (w j - if (j : ℕ) < r then 1 else 0) ≤
       t * (w j - if (j : ℕ) < r then 1 else 0) := by
@@ -86,7 +96,7 @@ of Q), ‖M − P‖² ≥ ‖P‖² − (λ_1 + … + λ_r), λ the eigenvalues
 non-increasing order. -/
 theorem eck_gen {n r : ℕ} (P : Matrix (Fin n) (Fin N) ℝ) (V : Matrix (Fin N) (Fin N) ℝ)
     (hV' : V * Vᵀ = 1) (lam : Fin N → ℝ) (hG : Pᵀ * P = V * diagonal lam * Vᵀ)
-    (hanti : ∀ i j : Fin N, i ≤ j → lam j ≤ lam i) (hr1 : 1 ≤ r) (hr : r ≤ N)
+    (hanti : ∀ i j : Fin N, i ≤ j → lam j ≤ lam i)
     (Q : Matrix (Fin N) (Fin N) ℝ) (hQs : Qᵀ = Q) (hQi : Q * Q = Q) (htr : trace Q ≤ r)
     (M : Matrix (Fin n) (Fin N) ℝ) (hM : M * Q = M) :
     trace (Pᵀ * P) - ∑ j, lam j * (if (j : ℕ) < r then 1 else 0) ≤
@@ -122,7 +132,7 @@ theorem eck_gen {n r : ℕ} (P : Matrix (Fin n) (Fin N) ℝ) (V : Matrix (Fin N)
   have hsum : ∑ j, W j j ≤ r := by
     have : trace W = ∑ j, W j j := rfl
     linarith
-  have hlp := lp_le lam (fun j => W j j) hr1 hr hl0 hanti (fun j => (hw j).1) (fun j => (hw j).2) hsum
+  have hlp := lp_le lam (fun j => W j j) hl0 hanti (fun j => (hw j).1) (fun j => (hw j).2) hsum
   linarith [tr_sq_nonneg (M - P * Q)]
 
 /-- corran(): every product X Yᵀ with Yᵀ Y invertible (Y of full column rank r) is
@@ -130,13 +140,13 @@ no better than the code's rank-r answer: the projection Q = Y (Yᵀ Y)⁻¹ Yᵀ
 trace r and X Yᵀ Q = X Yᵀ. -/
 theorem eck_full {n r : ℕ} (P : Matrix (Fin n) (Fin N) ℝ) (V : Matrix (Fin N) (Fin N) ℝ)
     (hV' : V * Vᵀ = 1) (lam : Fin N → ℝ) (hG : Pᵀ * P = V * diagonal lam * Vᵀ)
-    (hanti : ∀ i j : Fin N, i ≤ j → lam j ≤ lam i) (hr1 : 1 ≤ r) (hr : r ≤ N)
+    (hanti : ∀ i j : Fin N, i ≤ j → lam j ≤ lam i)
     (X : Matrix (Fin n) (Fin r) ℝ) (Y : Matrix (Fin N) (Fin r) ℝ) (hY : IsUnit (Yᵀ * Y).det) :
     trace (Pᵀ * P) - ∑ j, lam j * (if (j : ℕ) < r then 1 else 0) ≤
       trace ((X * Yᵀ - P)ᵀ * (X * Yᵀ - P)) := by
   have hGs : (Yᵀ * Y)ᵀ = Yᵀ * Y := by rw [transpose_mul, transpose_transpose]
   have hr' : (Yᵀ * Y) * (Yᵀ * Y)⁻¹ = 1 := mul_nonsing_inv _ hY
-  refine eck_gen P V hV' lam hG hanti hr1 hr (Y * (Yᵀ * Y)⁻¹ * Yᵀ) ?_ ?_ ?_ (X * Yᵀ) ?_
+  refine eck_gen P V hV' lam hG hanti (Y * (Yᵀ * Y)⁻¹ * Yᵀ) ?_ ?_ ?_ (X * Yᵀ) ?_
   · rw [transpose_mul, transpose_mul, transpose_transpose, transpose_nonsing_inv, hGs,
       Matrix.mul_assoc]
   · simp only [Matrix.mul_assoc]
