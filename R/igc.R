@@ -478,8 +478,8 @@ cnsstd <- function(
 #'   \code{highsch25p}, \code{uni25p}, \code{population}, \code{participation},
 #'   \code{employment}, \code{nomajrep}, \code{notcro} (percentages).
 #' @references Indigenous Services Canada (2019). Report on trends in First
-#'   Nations communities, 1981 to 2016 (Community Well-Being index).\cr
-#'   sac-isc.gc.ca/eng/1345816651029/1557323327644
+#'   Nations communities, 1981 to 2016 (Community Well-Being index). Catalogue
+#'   no. R122-2/2019E-PDF.\cr sac-isc.gc.ca/eng/1345816651029/1557323327644
 #' @seealso \code{\link{cwbscr}}.
 #' @examples
 #' # made-up numbers in the layout of a population profile table, for one
@@ -604,7 +604,7 @@ format.cnscwb <- function(x, ...) {
 #'   fetched.
 #' @references Truth and Reconciliation Commission of Canada (2015). Truth and
 #' Reconciliation Commission of Canada: Calls to Action. Winnipeg. Government of
-#' Canada catalogue IR4-8/2015E.
+#' Canada catalogue IR4-8/2015E-PDF.
 #' publications.gc.ca/collections/collection_2015/trc/IR4-8-2015-eng.pdf
 #' @seealso \code{\link{trchlthgap}}, \code{\link{trcprog}}.
 #' @examples

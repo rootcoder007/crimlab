@@ -111,8 +111,13 @@
 #'   P(\chi^2_1 \ge \mathrm{LR})\ (p = 1 \text{ at } \mathrm{LR} = 0),}{LR
 #'   = 2 (l - l0), p = P(chi2_1 >= LR) / 2 (1 at LR = 0),}
 #' the reference law of a single variance parameter on the boundary of
-#' its range being the 50:50 mixture of a point mass at 0 and the
-#' chi-square law of 1 degree of freedom, whose `level` quantile is
+#' its range, the others being interior, being the 50:50 mixture of a
+#' point mass at 0 and the chi-square law of 1 degree of freedom (Self
+#' and Liang 1987, Case 5, p. 608; for the negative binomial written
+#' with \eqn{a = 1/\theta}{a = 1/theta}, the test of \eqn{a = 0}, the
+#' Poisson model, has the same law: Lawless 1987, Section 5, p. 218,
+#' who notes that it overstates significance unless \eqn{n} or the
+#' means are large), whose `level` quantile is
 #' \eqn{c = \chi^2_{1,\,2\,\mathrm{level} - 1}}{c = the (2 level - 1)
 #' quantile of chi2_1}. When \eqn{\mathrm{LR} \le c}{LR <= c} (the test
 #' does not reject at \eqn{1 - \mathrm{level}}{1 - level}), or the
@@ -173,6 +178,15 @@
 #'   Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police
 #'   use of force and injury among persons with serious mental illness.
 #'   *BMC Psychiatry*, 21, 500. \doi{10.1186/s12888-021-03510-w}
+#'
+#'   Lawless, J. F. (1987). Negative binomial and mixed Poisson
+#'   regression. *The Canadian Journal of Statistics*, 15(3), 209-225.
+#'   \doi{10.2307/3314912}
+#'
+#'   Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of
+#'   maximum likelihood estimators and likelihood ratio tests under
+#'   nonstandard conditions. *Journal of the American Statistical
+#'   Association*, 82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
 #' @seealso [cntreg()] for counts without random effects, [cxvol()]
 #' @examples
 #' set.seed(2)

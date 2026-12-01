@@ -17,7 +17,7 @@
 #' \deqn{\bar d = \frac{1}{N}\sum_i d_i, \qquad E_{ran} = 0.5 \frac{L}{N -
 #'   1}, \qquad LNNI = \frac{\bar d}{E_{ran}}}{dbar = mean(d_i), E_ran =
 #'   0.5 L / (N - 1), LNNI = dbar / E_ran}
-#' (Levine 2015, eq. 6.11-6.12, after Hammond and McCullagh 1978). An
+#' (Levine 2013, eq. 6.11-6.12, after Hammond and McCullagh 1978). An
 #' index below 1 means incidents closer together than at random along the
 #' network; above 1, more spread out.
 #'
@@ -68,10 +68,10 @@
 #'   neighbour, 1-based); `snap` (0 for Manhattan); `dist`; and `x`, `y`
 #'   and `seg` (the lines as a data frame of vertices `x`, `y` and line
 #'   `id`; absent without lines), for the plot.
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 6, pp. 6.13-6.21. Ned Levine & Associates, Houston, and the
-#'   National Institute of Justice, Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 6, pp. 6.13-6.21. Ned Levine & Associates,
+#'   Houston, and the National Institute of Justice, Washington, DC.
 #'
 #'   Hammond, R. and McCullagh, P. S. (1978). *Quantitative Techniques in
 #'   Geography: An Introduction*, 2nd ed., p. 279. Clarendon Press, Oxford.

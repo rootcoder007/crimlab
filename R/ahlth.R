@@ -162,9 +162,9 @@
 #'   \doi{10.1289/ehp.1307049}
 #'
 #'   World Health Organization (2021). \emph{WHO Global Air Quality
-#'   Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen
-#'   Dioxide, Sulfur Dioxide and Carbon Monoxide}. Geneva: World Health
-#'   Organization.
+#'   Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide,
+#'   Sulfur Dioxide and Carbon Monoxide}. Geneva: World Health Organization.
+#'   ISBN 978-92-4-003422-8.
 #' @seealso \code{\link{attrfrac}}, \code{\link{polbrdn}},
 #'   \code{\link{mortdisp}}
 #' @examples

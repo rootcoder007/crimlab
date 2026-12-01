@@ -69,10 +69,10 @@
 #' @return A list of class `kdsurf2`: `x`, `y` (the grid), `z` (the
 #'   combined surface, one row per `x` and one column per `y`), `z1`, `z2`
 #'   (the two surfaces, relative when `rel`), `h`, `op`, `rel`.
-#' @references Levine, N. (2015). *CrimeStat IV: A Spatial Statistics
-#'   Program for the Analysis of Crime Incident Locations*, version 4.02,
-#'   ch. 10, pp. 10.22-10.33. Ned Levine & Associates, Houston, and the
-#'   National Institute of Justice, Washington, DC.
+#' @references Levine, N. (2013). *CrimeStat IV: A Spatial Statistics
+#'   Program for the Analysis of Crime Incident Locations*, NCJ 242960
+#'   (program version 4.02), ch. 10, pp. 10.22-10.33. Ned Levine & Associates,
+#'   Houston, and the National Institute of Justice, Washington, DC.
 #'
 #'   Kelsall, J. E. and Diggle, P. J. (1995). Non-parametric estimation of
 #'   spatial variation in relative risk. *Statistics in Medicine*,
