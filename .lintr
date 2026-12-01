@@ -12,4 +12,6 @@ exclusions: list(
     "src" = Inf,
     "dev" = Inf
   )
+# a help line that holds only a link cannot be wrapped: lintr skips such lines
+exclude: "#[[:space:]]*nolint|^#'[[:space:]]+<https?://[^[:space:]]+>$"
 encoding: "UTF-8"

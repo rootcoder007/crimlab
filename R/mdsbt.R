@@ -171,8 +171,9 @@ mdsbt <- function(V, diss = "rms", method = "cmds", ndim = 2, nboot = 200,
 #' set.seed(1)
 #' Z <- matrix(rnorm(20), 10)
 #' r <- function(a) matrix(c(cos(a), sin(a), -sin(a), cos(a)), 2)
-#' X <- lapply(1:3, function(k) 2 * k * Z %*% r(k) + k +
-#'               matrix(rnorm(20, sd = 0.05), 10))
+#' X <- lapply(1:3, function(k) {
+#'   2 * k * Z %*% r(k) + k + matrix(rnorm(20, sd = 0.05), 10)
+#' })
 #' g <- gproc(X)
 #' g$scale
 #' plot(g)

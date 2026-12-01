@@ -64,8 +64,9 @@ and Groenen 2005, sections 21.4-21.7) are not done; see \code{\link[=indscl]{ind
 set.seed(1)
 Z <- matrix(rnorm(20), 10)
 r <- function(a) matrix(c(cos(a), sin(a), -sin(a), cos(a)), 2)
-X <- lapply(1:3, function(k) 2 * k * Z \%*\% r(k) + k +
-              matrix(rnorm(20, sd = 0.05), 10))
+X <- lapply(1:3, function(k) {
+  2 * k * Z \%*\% r(k) + k + matrix(rnorm(20, sd = 0.05), 10)
+})
 g <- gproc(X)
 g$scale
 plot(g)
