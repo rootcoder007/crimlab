@@ -1063,7 +1063,7 @@ ncvdf <- function(
 #' and its standard error divided by \eqn{n_Y}).
 #'
 #' The interval: with \eqn{q} the normal quantile at `level` (1.96 at
-#' 95\%), `ci = "wald"` is \eqn{\hat\theta \pm q \sqrt{V}}{theta +/- q
+#' `level = 0.95`), `ci = "wald"` is \eqn{\hat\theta \pm q \sqrt{V}}{theta +/- q
 #' sqrt(V)}, the interval of BJS's bulletins (Tapp and Coen 2025,
 #' Methodology), and `ci = "log"` (the default) the range-preserving one
 #' that Williams et al. (2015, section 4.1) recommend: the log-transform
