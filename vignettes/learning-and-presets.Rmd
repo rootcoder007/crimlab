@@ -534,8 +534,9 @@ s
 ```{r svmkr}
 set.seed(1)
 x <- cbind(a = rnorm(120), b = rnorm(120))
-y <- factor(ifelse(x[, 1]^2 + x[, 2]^2 > 1.5, "far",
-                   ifelse(x[, 1] > 0, "east", "west")))
+y <- ifelse(x[, 1] > 0, "east", "west")
+y[x[, 1]^2 + x[, 2]^2 > 1.5] <- "far"
+y <- factor(y)
 f <- svmkr(x, y, "polynomial", degree = 2, cost = 5)
 f$conf
 ```

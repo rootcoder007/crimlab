@@ -37,7 +37,7 @@ test_that("knnfit() for numbers: length check, predict and print", {
                "`y` must have one value per row of `x`, 20", fixed = TRUE)
   f <- knnfit(kx, ky, k = 3)
   p <- predict(f, kx[1:2, ])
-  expect_true(is.numeric(p))
+  expect_type(p, "double")
   expect_length(p, 2L)
   expect_output(print(f), "Leave-one-out mean squared error:", fixed = TRUE)
 })

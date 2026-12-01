@@ -107,17 +107,6 @@ cpelt <- function(y, pen = NULL, s2 = NULL, minseg = 1) {
   .pelt2(y, pen, s2, minseg, n, f, last, i, cp)
 }
 
-#' The noise variance: given, or from the differences of y (MAD), else the
-#' variance of y, else 1.
-#' @noRd
-.pelts2 <- function(y, s2, fn) {
-  if (!is.null(s2)) return(.cknum(s2, "s2", fn, positive = TRUE))
-  s2 <- (stats::mad(diff(y)) / sqrt(2))^2
-  if (is.na(s2) || s2 <= 0) s2 <- stats::var(y)
-  if (is.na(s2) || s2 <= 0) s2 <- 1
-  s2
-}
-
 #' @export
 print.cpelt <- function(x, ...) {
   cat("cpelt: ", length(x$cpts), " change", if (length(x$cpts) != 1) "s",
@@ -152,6 +141,17 @@ plot.cpelt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   graphics::title(main = .pmain(main, "Changes in mean (PELT)", fn),
                   font.main = 2, cex.main = 1.05)
   invisible(s)
+}
+
+#' The noise variance: given, or from the differences of y (MAD), else the
+#' variance of y, else 1.
+#' @noRd
+.pelts2 <- function(y, s2, fn) {
+  if (!is.null(s2)) return(.cknum(s2, "s2", fn, positive = TRUE))
+  s2 <- (stats::mad(diff(y)) / sqrt(2))^2
+  if (is.na(s2) || s2 <= 0) s2 <- stats::var(y)
+  if (is.na(s2) || s2 <= 0) s2 <- 1
+  s2
 }
 
 #' cpelt() from here on, split off to keep it short.

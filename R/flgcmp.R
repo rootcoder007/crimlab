@@ -110,7 +110,6 @@
 #' @param obs `NULL` (the outcome is known where `y` is not missing), or
 #'   `TRUE`/`FALSE` per case: whether the outcome is known (released
 #'   cases, say); `y` must not be missing where it is `TRUE`.
-#' @param w `NULL` for equal weights, or one non-negative weight per case.
 #' @param more `NULL`, or further scores: a numeric matrix or data frame,
 #'   one column per system, one row per case.
 #' @param grp `NULL`, or a group of each case (labels) for `sys`.
@@ -118,6 +117,7 @@
 #' @param nperm The permutations of the test of `sys`: a whole number from
 #'   0 (no test). Default `0`.
 #' @inheritParams jdgbal
+#' @inheritParams cntrct
 #' @param narm `FALSE` refuses missing scores, weights, groups or strata;
 #'   `TRUE` drops those cases.
 #' @return A list of class `flgcmp`: `tab`, a data frame with one row per

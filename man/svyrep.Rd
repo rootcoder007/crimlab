@@ -345,9 +345,9 @@ n <- 200
 d <- data.frame(id = 1:n, use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
                 sex = rep(c("f", "m"), n / 2))
 # 40 bootstrap replicates: rescaled resampling of the respondents
-bw <- sapply(1:40, function(r) {
+bw <- vapply(1:40, function(r) {
   d$w * tabulate(sample(n, n - 1, TRUE), n) * n / (n - 1)
-})
+}, numeric(n))
 svyrep(d$use, d$w, bw, stat = "prop", ci = "logit")
 # the rates of two domains, their difference and their ratio
 svyrep(d$use, d$w, bw, stat = "prop", by = d$sex)$cmp
