@@ -17421,7 +17421,7 @@ func Rnnhcl(args string) (string, error) { return Jrun("rnnhcl", args) }
 // Analytical Procedures_, final version adopted 1 November 2023,
 // section 3.2.3.3. International Council for Harmonisation of
 // Technical Requirements for Pharmaceuticals for Human Use.
-// <https://www.ich.org/page/quality-guidelines>
+// <https://ich.org/guidelines/>
 func Txcal(args string) (string, error) { return Jrun("txcal", args) }
 
 // Lodimp runs lodimp() of the R package (arguments: x lod mthd?; ? marks an optional one).

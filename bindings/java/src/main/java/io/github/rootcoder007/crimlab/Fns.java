@@ -19131,7 +19131,7 @@ public final class Fns {
    * Analytical Procedures_, final version adopted 1 November 2023,
    * section 3.2.3.3. International Council for Harmonisation of
    * Technical Requirements for Pharmaceuticals for Human Use.
-   * &lt;https://www.ich.org/page/quality-guidelines&gt;
+   * &lt;https://ich.org/guidelines/&gt;
    * </pre>
    *
    * @param args the named arguments, a JSON object

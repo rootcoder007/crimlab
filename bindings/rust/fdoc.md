@@ -12499,8 +12499,7 @@ read off the line, and a value outside the calibrated range is an extrapolation.
 
 ICH (2023). *ICH Harmonised Guideline Q2(R2): Validation of Analytical Procedures*, final
 version adopted 1 November 2023, section 3.2.3.3. International Council for Harmonisation
-of Technical Requirements for Pharmaceuticals for Human Use.
-<https://www.ich.org/page/quality-guidelines>
+of Technical Requirements for Pharmaceuticals for Human Use. <https://ich.org/guidelines/>
 @@ lodimp
 Values below the limit of detection.
 

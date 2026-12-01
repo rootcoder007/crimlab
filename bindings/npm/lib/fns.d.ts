@@ -20666,7 +20666,7 @@ export interface Fns {
    * Analytical Procedures_, final version adopted 1 November 2023,
    * section 3.2.3.3. International Council for Harmonisation of
    * Technical Requirements for Pharmaceuticals for Human Use.
-   * <https://www.ich.org/page/quality-guidelines>
+   * <https://ich.org/guidelines/>
    *
    * The formulas in LaTeX:
    *

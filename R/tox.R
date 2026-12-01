@@ -83,7 +83,7 @@
 #'   Analytical Procedures*, final version adopted 1 November 2023, section
 #'   3.2.3.3. International Council for Harmonisation of Technical
 #'   Requirements for Pharmaceuticals for Human Use.
-#'   <https://www.ich.org/page/quality-guidelines>
+#'   <https://ich.org/guidelines/>
 #' @examples
 #' conc <- c(5, 10, 25, 50, 100, 250)
 #' resp <- c(0.051, 0.098, 0.26, 0.49, 1.02, 2.47)

@@ -44,7 +44,7 @@
 #' @seealso [smxlsm()], [smxtnl()], [plot.smxloc()]
 #' @examples
 #' set.seed(4)
-#' D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = .3))
+#' D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 #' D <- (D + t(D)) / 2
 #' r <- smxloc(D, nstart = 20, anchor = 1:3)
 #' r
@@ -84,7 +84,7 @@ print.smxloc <- function(x, ...) {
 #' @return Invisibly, `x`.
 #' @examples
 #' set.seed(4)
-#' D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = .3))
+#' D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 #' r <- smxloc((D + t(D)) / 2, nstart = 20, anchor = 1:3)
 #' plot(r, which = "hist")
 #' plot(r, which = "minima")
