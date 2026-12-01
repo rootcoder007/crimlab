@@ -259,10 +259,10 @@ int clusters(SEXP clus, const pevr::pan &pn, std::vector<int> &c1, std::vector<i
     fail("`clus` has one cluster: a cluster-robust variance needs two or more.");
   }
   if (*ncl < 10 || (!Rf_isNull(b) && *ncl2 < 10)) {
-    Rf_warningcall(R_NilValue,
-                   "%s: fewer than ten clusters; cluster-robust errors are unreliable with so "
-                   "few (wcbx() is made for this case).",
-                   clab::who);
+    clab::warn(nullptr,
+               "%s: fewer than ten clusters; cluster-robust errors are unreliable with so "
+               "few (wcbx() is made for this case).",
+               clab::who);
   }
   return Rf_isNull(b) ? 1 : 2;
 }
@@ -435,7 +435,7 @@ SEXP C_clab_r_didfe(SEXP y, SEXP unit, SEXP time, SEXP trt, SEXP adj, SEXP clus,
   }
   const fit f = run(m, all);
   if (!f.ok) fail("%s", absorbed);
-  if (fm == 0 && std::isnan(f.v[0])) Rf_warningcall(R_NilValue, "%s: %s", clab::who, vanish);
+  if (fm == 0 && std::isnan(f.v[0])) clab::warn(nullptr, "%s: %s", clab::who, vanish);
   SEXP co = PROTECT(ctab(f, x, 0, p, fm > 0, lv));
   ++np;
   // leave one treated unit out at a time

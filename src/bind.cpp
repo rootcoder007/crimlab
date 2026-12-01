@@ -769,10 +769,8 @@ bool allna(SEXP x) {
     case RAWSXP:
       return n == 0;
     default:
-      Rf_warningcall(PROTECT(clab::lang("is.na(q)")),
-                     "is.na() applied to non-(list or vector) of type '%s'",
-                     Rf_type2char(static_cast<SEXPTYPE>(TYPEOF(x))));
-      UNPROTECT(1);
+      clab::warn("is.na(q)", "is.na() applied to non-(list or vector) of type '%s'",
+                 Rf_type2char(static_cast<SEXPTYPE>(TYPEOF(x))));
       return n == 0;
   }
 }

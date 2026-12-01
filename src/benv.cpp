@@ -406,10 +406,10 @@ SEXP C_clab_r_fepnl(SEXP y, SEXP x, SEXP unit, SEXP time, SEXP in, SEXP clus, SE
   std::vector<int> cl;
   const int ncl = clust(clus, pn, cl);
   if (ncl < 10) {
-    Rf_warningcall(R_NilValue,
-                   "%s: fewer than ten clusters; cluster-robust errors are unreliable with so "
-                   "few (wcbx() is made for this case).",
-                   clab::who);
+    clab::warn(nullptr,
+               "%s: fewer than ten clusters; cluster-robust errors are unreliable with so "
+               "few (wcbx() is made for this case).",
+               clab::who);
   }
   const std::size_t sp = z(p), sn = z(n);
   std::vector<double> b(sp), vc(sp * sp), work(sn * (sp + 2) + sp * sp + 2 * z(pn.nu + pn.nt) +

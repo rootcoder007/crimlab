@@ -2,8 +2,9 @@
 //
 // Helpers of the R binding (bind.cpp): the argument checks the R wrappers
 // made, word for word, and the builders of R results. Every check stops
-// with Rf_errorcall(R_NilValue, ...), the condition stop(..., call. = FALSE)
-// gives. Nothing here calls back into the R evaluator.
+// with the condition stop(..., call. = FALSE) gives, raised by the entry
+// point (glue.cpp) once the binding's frames are gone: no R jump crosses a
+// C++ frame. Nothing here calls back into the R evaluator.
 #ifndef CLAB_RCHK_H
 #define CLAB_RCHK_H
 
@@ -13,6 +14,8 @@
 
 #include <cstddef>
 #include <limits>
+#include <string>
+#include <vector>
 
 // With R_NO_REMAP_RMATH (set where Rmath.h is included, so that its short
 // names do not replace identifiers here) older R headers declare the normal
@@ -46,6 +49,33 @@ extern const char *who;
 // stop(<message>, call. = FALSE), prefixed with who. R_PRINTF_FORMAT (R's own macro) lets the
 // compiler check every format against its arguments.
 [[noreturn]] void fail(const char *fmt, ...) R_PRINTF_FORMAT(1, 2);
+// Rf_error(<message>) (the call of the R function that made the .Call), as
+// an Err.
+[[noreturn]] void err(const char *fmt, ...) R_PRINTF_FORMAT(1, 2);
+
+// An error of the binding, thrown by fail(), err() and kchk() and raised
+// by the entry point (glue.cpp, raise()) after the binding has unwound, so
+// that no R jump crosses its C++ frames. msg is the whole message (in R's
+// transient memory, alive until the .Call returns); how 0 raises it with
+// no call (stop(call. = FALSE)), 1 with the call of the R function that
+// made the .Call (Rf_error()), 2 with the call parsed from src.
+struct Err {
+  const char *msg, *src;
+  int how;
+};
+[[noreturn]] void raise(const Err &e);
+
+// A warning of the binding (src: the call shown, parsed, or nullptr): kept
+// and issued by the entry point after the binding has returned, or before
+// its error, so that options(warn = 2) never jumps over C++ frames either.
+struct Warn {
+  std::string msg, src;
+  bool call;
+};
+void warn(const char *src, const char *fmt, ...) R_PRINTF_FORMAT(2, 3);
+// the warnings kept so far, and those kept since mark n issued (in order)
+std::size_t nwarn();
+void flush(std::size_t n);
 // s with every byte outside a valid UTF-8 sequence written as <xx> (as
 // .ckstop() writes it), so that a message quoting the input is valid text;
 // s itself when it is valid, else R's transient memory.
