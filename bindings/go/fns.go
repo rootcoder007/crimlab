@@ -13171,7 +13171,7 @@ func Chmb(args string) (string, error) { return Jrun("chmb", args) }
 //	      neighbourhood). Default 1.5.
 //
 //	nsim: The number of permutations: a whole number from 0.
-//	      Default '0' (no permutations: 'pp' is 'NaN').
+//	      Default '0' (no permutations).
 //
 //	seed: 'NULL' to draw the simulations' seed from R's generator
 //	      (so 'set.seed()' fixes them), or one whole number from 0.
@@ -16615,7 +16615,7 @@ func Spwt(args string) (string, error) { return Jrun("spwt", args) }
 //	      for as many units as 'x'.
 //
 //	nsim: The number of permutations: a whole number from 0.
-//	      Default '0' (no permutations: 'pp' is 'NaN').
+//	      Default '0' (no permutations).
 //
 //	seed: 'NULL' to draw the simulations' seed from R's generator
 //	      (so 'set.seed()' fixes them), or one whole number from 0.
@@ -16693,7 +16693,7 @@ func Gearc(args string) (string, error) { return Jrun("gearc", args) }
 //	      for as many units as 'x'.
 //
 //	nsim: The number of permutations: a whole number from 0.
-//	      Default '0' (no permutations: 'pp' is 'NaN').
+//	      Default '0' (no permutations).
 //
 //	seed: 'NULL' to draw the simulations' seed from R's generator
 //	      (so 'set.seed()' fixes them), or one whole number from 0.
@@ -16764,7 +16764,7 @@ func Gorg(args string) (string, error) { return Jrun("gorg", args) }
 //	      for as many units as 'x'.
 //
 //	nsim: The number of permutations: a whole number from 0.
-//	      Default '0' (no permutations: 'pp' is 'NaN').
+//	      Default '0' (no permutations).
 //
 //	seed: 'NULL' to draw the simulations' seed from R's generator
 //	      (so 'set.seed()' fixes them), or one whole number from 0.
@@ -30230,7 +30230,7 @@ func Kscan(args string) (string, error) { return Jrun("kscan", args) }
 //	      an n x n matrix of weights from 0 (zero diagonal).
 //
 //	nsim: The number of permutations: a whole number from 0.
-//	      Default '0' (no permutations: 'pp' is 'NaN').
+//	      Default '0' (no permutations).
 //
 //	seed: 'NULL' to draw the simulations' seed from R's generator
 //	      (so 'set.seed()' fixes them), or one whole number from 0.
