@@ -84,20 +84,20 @@
 #' @param x The count of each unit (numbers from 0 with a positive total),
 #'   or the place of each event in the order they happened (labels: text or
 #'   a factor).
-#' @param w `NULL`, or a multiplicity for each count (positive numbers): a
-#'   banded table of people by number of placements gives each band's count
-#'   once with its number of people. Counts only.
-#' @param by `NULL`, or a group for each unit (each event, for places):
-#'   labels. The Gini is also given within each group.
+#' @param w `NULL` (each count once), or a multiplicity for each count
+#'   (positive numbers): a banded table of people by number of placements
+#'   gives each band's count once with its number of people. Counts only.
+#' @param by `NULL` (no groups), or a group for each unit (each event, for
+#'   places): labels. The Gini is also given within each group.
 #' @param fracs The top shares to report: shares from 0 to 1 of the units.
-#' @param pop `NULL`, or the population of each unit (positive numbers;
-#'   counts only): the urban-scaling exponent of the counts on the
-#'   population is fitted, `log x = log pref + beta log pop`, over the units
-#'   with events.
+#'   Default `c(0.01, 0.05, 0.1, 0.25, 0.5)`.
+#' @param pop `NULL` (no scaling fit), or the population of each unit
+#'   (positive numbers; counts only): the urban-scaling exponent of the
+#'   counts on the population is fitted, `log x = log pref + beta log pop`,
+#'   over the units with events.
 #' @param nsim The number of Poisson samples at the observed mean for the
 #'   null distribution of the Gini (0 for none): a whole number, at most
-#'   67108864 (2^26). It needs a
-#'   whole number of units. Default `2000`.
+#'   67108864 (2^26). It needs a whole number of units. Default `2000`.
 #' @inheritParams agemix
 #' @return An object of class `cconc`, a list: `stat`, a named vector
 #'   (`units`, `total`, `mean`, `var`, `disp`, `ivar`, `isd`, `zero`,

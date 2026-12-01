@@ -67,6 +67,16 @@
 #' design (an observational comparison), `p` is a description of how
 #' unusual the split is, not a randomisation test.
 #'
+#' Errors: `data` not a data frame; `y`, `d` or `block` not one column of
+#' it; `d` not 0 or 1, or without both treated and control units; with
+#' `"strat"`, a block without both; `stat` or `alt` not one of theirs;
+#' `exact` with more than 1000000 arrangements; `nperm` not a whole number
+#' from 1 to 10000000; `seed` out of range; `ci = TRUE` with the units
+#' times the arrangements above 10000000 (every arrangement is kept).
+#'
+#' For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
+#' (2023, ch. 7).
+#'
 #' @section Setting and notation:
 #' Units \eqn{i = 1, \dots, n}{i = 1, ..., n} in blocks \eqn{b}{b} of
 #' size \eqn{m_b}{m_b} with \eqn{t_b}{t_b} treated; \eqn{d_i \in \{0,
@@ -79,25 +89,17 @@
 #' = y_i(0)} for every unit; with `ci`, \eqn{y_i(1) = y_i(0) + \tau}{y_i(1)
 #' = y_i(0) + tau}.
 #'
-#' Errors: `data` not a data frame; `y`, `d` or `block` not one column of
-#' it; `d` not 0 or 1, or without both treated and control units; with
-#' `"strat"`, a block without both; `stat` or `alt` not one of theirs;
-#' `exact` with more than 1000000 arrangements; `nperm` not a whole number
-#' from 1 to 10000000; `seed` out of range; `ci = TRUE` with the units
-#' times the arrangements above 10000000 (every arrangement is kept).
-#'
-#' For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
-#' (2023, ch. 7).
-#'
 #' @inheritParams cemtch
 #' @inheritParams ifesc
 #' @inheritParams pwrsim
+#' @param alt The alternative: `"two.sided"` (the default), `"greater"`
+#'   (the treated higher) or `"less"`.
 #' @param d The name of the treatment column: 0 or 1 (or `FALSE`, `TRUE`),
 #'   both present.
 #' @param block The name of the block column (labels).
-#' @param stat `"diff"` (the difference in means), `"strat"` (the
-#'   block-weighted mean of the blocks' differences) or `"rank"` (`"strat"`
-#'   in aligned ranks).
+#' @param stat `"diff"` (the difference in means, the default), `"strat"`
+#'   (the block-weighted mean of the blocks' differences) or `"rank"`
+#'   (`"strat"` in aligned ranks).
 #' @param nperm The number of arrangements drawn: a whole number from 1 to
 #'   10000000 (not used with `exact`). Default `2000`.
 #' @param exact `TRUE` to enumerate every arrangement. Default `FALSE`.

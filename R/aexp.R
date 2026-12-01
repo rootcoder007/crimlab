@@ -137,8 +137,9 @@
 #' @param data A data frame, one row per unit (an area and period, a person).
 #' @param y,expo,confs Column names: the outcome and the exposure (single
 #'   strings) and the confounders (one or more strings).
-#' @param nboot Number of resamples, a non-negative whole number (default
-#'   100); at least 10 must succeed.
+#' @param nboot Number of resamples, a whole number up to 1,000,000
+#'   (default 100); at least 10 must succeed, so a smaller `nboot` is an
+#'   error.
 #' @param rstate Seed for the resampling (default 42), a whole number from
 #'   -2147483647 to \eqn{2^{53} - 1}.
 #' @param estr \code{NULL} (the default) for the built-in cross-fitted
@@ -152,7 +153,8 @@
 #'   \code{seboot} (the standard deviation of the replicates), \code{cilobs}
 #'   and \code{ciupbs} (the 95% percentile interval), \code{nboot} (the
 #'   number of successful resamples) and \code{method} (the estimator's
-#'   method with \code{" + percentile bootstrap"}).
+#'   \code{method}, or \code{"exposure-response"} when it gives none, with
+#'   \code{" + percentile bootstrap"}).
 #' @references Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction
 #'   to the Bootstrap}. New York: Chapman and Hall.
 #'   \doi{10.1007/978-1-4899-4541-9}

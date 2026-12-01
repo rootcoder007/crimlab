@@ -19,6 +19,10 @@
 #' enough is a judgement about how far an effect can travel, and the
 #' counts in `n` show how many places each choice leaves.
 #'
+#' Errors: `x`, `y`, `site` or `comp` not coordinates of the forms
+#' [cgstat()] accepts, or not finite; `r` not one number above 0; `buf`
+#' below 0.
+#'
 #' @section Setting and notation:
 #' Places \eqn{i = 1, \dots, n}{i = 1, ..., n} at \eqn{s_i}{s_i}, sites
 #' \eqn{t_1, \dots, t_S}{t_1, ..., t_S}, comparison points \eqn{c_1,
@@ -41,17 +45,13 @@
 #' overstates it). Straight-line distance stands for exposure; along a
 #' street network it can be much longer.
 #'
-#' Errors: `x`, `y`, `site` or `comp` not coordinates of the forms
-#' [cgstat()] accepts, or not finite; `r` not one number above 0; `buf`
-#' below 0.
-#'
 #' @inheritParams cgstat
 #' @param site,comp The sites and the comparison points, as coordinates in
 #'   the form of `x` (longitude and latitude when `lonlat = TRUE`).
 #' @param r The treatment radius: positive, in the unit of the coordinates
 #'   (metres when `lonlat = TRUE`).
 #' @param buf The distance from every site a comparison place keeps, from
-#'   0.
+#'   0. Default `3 * r`.
 #' @return A list of class `bufas`: `pts`, a data frame with one row per
 #'   place: `grp` (a factor: treated, comparison, excluded), `dsite` and
 #'   `dcomp` (the distances to the nearest site and comparison point); `n`,

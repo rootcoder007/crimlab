@@ -37,10 +37,10 @@
 #'
 #' @param x A vector, a data frame, or a list of vectors (each one a
 #'   variable, named by its name or position).
-#' @param ref `NULL`, or the reference level the analysis intends: one
-#'   level for every variable, or levels named by variable (a named vector
-#'   or list). Matched exactly to the levels as text; a factor by its
-#'   label.
+#' @param ref `NULL` (no stated reference: `want` and `state` are `NA`),
+#'   or the reference level the analysis intends: one level for every
+#'   variable, or levels named by variable (a named vector or list).
+#'   Matched exactly to the levels as text; a factor by its label.
 #' @param nmin Levels counted fewer times (but at least once) are reported
 #'   as low: one whole number from 1 (default 5).
 #' @return An object of class `catchk`, a list: `ok` (`TRUE` when no
