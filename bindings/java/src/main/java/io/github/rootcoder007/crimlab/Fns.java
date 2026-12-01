@@ -70252,7 +70252,6 @@ public final class Fns {
    *
    * Holm, S. (1979). A simple sequentially rejective multiple test
    * procedure. _Scandinavian Journal of Statistics_, 6(2), 65-70.
-   * &lt;https://doi.org/10.2307/4615733&gt;
    *
    * Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
    * discovery rate: a practical and powerful approach to multiple
@@ -72205,7 +72204,7 @@ public final class Fns {
    * [Corrections and Conditional Release Act, Section 33]_. Reports and
    * Public Policy Documents 51, Schulich School of Law, Dalhousie
    * University, 10 May 2021.
-   * &lt;https://digitalcommons.schulichlaw.dal.ca/reports/51&gt;
+   * &lt;https://digitalcommons.schulichlaw.dal.ca/reports/51/&gt;
    *
    * Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
    * fiducial limits illustrated in the case of the binomial.
@@ -72403,7 +72402,7 @@ public final class Fns {
    * [Corrections and Conditional Release Act, Section 33]_. Reports and
    * Public Policy Documents 51, Schulich School of Law, Dalhousie
    * University, 10 May 2021.
-   * &lt;https://digitalcommons.schulichlaw.dal.ca/reports/51&gt;
+   * &lt;https://digitalcommons.schulichlaw.dal.ca/reports/51/&gt;
    *
    * Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
    * fiducial limits illustrated in the case of the binomial.

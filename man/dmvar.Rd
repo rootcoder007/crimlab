@@ -80,7 +80,7 @@ Structured Intervention Unit Is to End as Soon as Possible"?
 [Corrections and Conditional Release Act, Section 33]}. Reports and
 Public Policy Documents 51, Schulich School of Law, Dalhousie
 University, 10 May 2021.
-\url{https://digitalcommons.schulichlaw.dal.ca/reports/51}
+\url{https://digitalcommons.schulichlaw.dal.ca/reports/51/}
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial.

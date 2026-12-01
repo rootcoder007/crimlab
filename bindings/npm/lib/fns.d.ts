@@ -76403,7 +76403,6 @@ export interface Fns {
    *
    * Holm, S. (1979). A simple sequentially rejective multiple test
    * procedure. _Scandinavian Journal of Statistics_, 6(2), 65-70.
-   * <https://doi.org/10.2307/4615733>
    *
    * Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
    * discovery rate: a practical and powerful approach to multiple
@@ -78395,7 +78394,7 @@ export interface Fns {
    * [Corrections and Conditional Release Act, Section 33]_. Reports and
    * Public Policy Documents 51, Schulich School of Law, Dalhousie
    * University, 10 May 2021.
-   * <https://digitalcommons.schulichlaw.dal.ca/reports/51>
+   * <https://digitalcommons.schulichlaw.dal.ca/reports/51/>
    *
    * Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
    * fiducial limits illustrated in the case of the binomial.
@@ -78623,7 +78622,7 @@ export interface Fns {
    * [Corrections and Conditional Release Act, Section 33]_. Reports and
    * Public Policy Documents 51, Schulich School of Law, Dalhousie
    * University, 10 May 2021.
-   * <https://digitalcommons.schulichlaw.dal.ca/reports/51>
+   * <https://digitalcommons.schulichlaw.dal.ca/reports/51/>
    *
    * Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
    * fiducial limits illustrated in the case of the binomial.

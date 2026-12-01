@@ -44341,8 +44341,7 @@ def typefx(data: Any, ys: Any, term: Any, est: Any = None, adj: Any = "holm", **
     `https://doi.org/10.2139/ssrn.6906621 <https://doi.org/10.2139/ssrn.6906621>`__
 
     Holm, S. (1979). A simple sequentially rejective multiple test procedure.
-    *Scandinavian Journal of Statistics*, 6(2), 65-70. `https://doi.org/10.2307/4615733
-    <https://doi.org/10.2307/4615733>`__
+    *Scandinavian Journal of Statistics*, 6(2), 65-70.
 
     Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a
     practical and powerful approach to multiple testing. *Journal of the Royal
@@ -45946,8 +45945,8 @@ def rvwtim(days: Any, first: Any, due: Any, by: Any = None, cuts: Any = None, le
     Makers Ensure that "An Inmate's Confinement in a Structured Intervention Unit Is to
     End as Soon as Possible"? [Corrections and Conditional Release Act, Section 33]*.
     Reports and Public Policy Documents 51, Schulich School of Law, Dalhousie
-    University, 10 May 2021. `https://digitalcommons.schulichlaw.dal.ca/reports/51
-    <https://digitalcommons.schulichlaw.dal.ca/reports/51>`__
+    University, 10 May 2021. `https://digitalcommons.schulichlaw.dal.ca/reports/51/
+    <https://digitalcommons.schulichlaw.dal.ca/reports/51/>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
@@ -46123,8 +46122,8 @@ def dmvar(dec: Any, dm: Any, out: Any, nmin: Any = None, level: Any = None) -> A
     Makers Ensure that "An Inmate's Confinement in a Structured Intervention Unit Is to
     End as Soon as Possible"? [Corrections and Conditional Release Act, Section 33]*.
     Reports and Public Policy Documents 51, Schulich School of Law, Dalhousie
-    University, 10 May 2021. `https://digitalcommons.schulichlaw.dal.ca/reports/51
-    <https://digitalcommons.schulichlaw.dal.ca/reports/51>`__
+    University, 10 May 2021. `https://digitalcommons.schulichlaw.dal.ca/reports/51/
+    <https://digitalcommons.schulichlaw.dal.ca/reports/51/>`__
 
     Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
     illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
