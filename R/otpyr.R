@@ -111,38 +111,40 @@ otpyr <- function(
   ord = "region",
   keep = c("100", "010", "110", "011", "111", "000"),
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) .soft({
-  fn <- "otpyr"
-  d <- .otin(x, .otcn(cols, fn), base, fn)
-  ok <- .otok(d, years, fn)
-  d <- d[ok, , drop = FALSE]
-  key <- list(id = d$id, year = d$year)
-  v <- .clas(fn, plcvol(d$ra, d$rb, key, ord = ord))
-  a <- .clas(fn, alrtcx(d[c("mh", "sr", "sw")], key, keep = keep))
-  pk <- c("id", "year", "n")
-  if (!identical(unclass(v)[pk], unclass(a)[pk])) {
-    .ckstop(fn, "the two counts do not cover the same person-years")
-  }
-  k <- paste(d$id, d$year, sep = "\r")
-  first <- !duplicated(k)
-  out <- data.frame(
-    v[c("id", "year", "n")],
-    np = as.vector(tapply(as.numeric(d$np), factor(k, unique(k)), sum)),
-    v[c("within", "across", "vm")],
-    a[c("ac", "cx", "anyal")],
-    gender = d$gender[first],
-    age = d$age[first],
-    rc = .otrc(d$ra, d$rb, k),
-    stringsAsFactors = FALSE
-  )
-  structure(
-    out,
-    class = c("otpyr", "data.frame"),
-    years = sort(unique(d$year)),
-    drop = sum(!ok),
-    ord = ord
-  )
-})
+) {
+  .soft({
+    fn <- "otpyr"
+    d <- .otin(x, .otcn(cols, fn), base, fn)
+    ok <- .otok(d, years, fn)
+    d <- d[ok, , drop = FALSE]
+    key <- list(id = d$id, year = d$year)
+    v <- .clas(fn, plcvol(d$ra, d$rb, key, ord = ord))
+    a <- .clas(fn, alrtcx(d[c("mh", "sr", "sw")], key, keep = keep))
+    pk <- c("id", "year", "n")
+    if (!identical(unclass(v)[pk], unclass(a)[pk])) {
+      .ckstop(fn, "the two counts do not cover the same person-years")
+    }
+    k <- paste(d$id, d$year, sep = "\r")
+    first <- !duplicated(k)
+    out <- data.frame(
+      v[c("id", "year", "n")],
+      np = as.vector(tapply(as.numeric(d$np), factor(k, unique(k)), sum)),
+      v[c("within", "across", "vm")],
+      a[c("ac", "cx", "anyal")],
+      gender = d$gender[first],
+      age = d$age[first],
+      rc = .otrc(d$ra, d$rb, k),
+      stringsAsFactors = FALSE
+    )
+    structure(
+      out,
+      class = c("otpyr", "data.frame"),
+      years = sort(unique(d$year)),
+      drop = sum(!ok),
+      ord = ord
+    )
+  })
+}
 
 #' @export
 print.otpyr <- function(x, ...) {

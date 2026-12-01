@@ -17,8 +17,8 @@
 #' \eqn{\mathrm{alarm}_t = 1\{x_t > \mathrm{ub}\}}{alarm_t = [x_t > ub]},
 #' so a count equal to `ub` raises none. This is the rule of the code of
 #' `surveillance::algo.bayes()`; Hoehle (2007, sec. 3.1) and the package
-#' manual write the rule as \eqn{x_t \ge \mathrm{ub}}{x_t >= ub}, which alarms at
-#' equality as well. Notation: counts
+#' manual write the rule as \eqn{x_t \ge \mathrm{ub}}{x_t >= ub}, which
+#' alarms at equality as well. Notation: counts
 #' \eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{f} = `freq`; the reference
 #' set of \eqn{t} is \eqn{\{t - w, \dots, t - 1\}}{{t - w, ..., t - 1}}
 #' (with `acty`) and \eqn{\{t - i f - w, \dots, t - i f + w\}}{{t - i f

@@ -275,32 +275,34 @@ fbiblk <- function(
   dir = NULL,
   over = FALSE,
   wait = 600
-) .soft({
-  fn <- "fbiblk"
-  set <- .ckmarg("set", fn)
-  .fbistate(state, set, fn)
-  if (!is.null(year)) {
-    year <- .cknum(year, "year", fn, scalar = FALSE, whole = TRUE)
-  }
-  .fbidir(dir, fn)
-  if (set == "alt") {
-    return(.fbialt())
-  }
-  t <- switch(
-    set,
-    nibrs = .fbinib(fn),
-    srs = .fbisrs(fn),
-    .fbicol(if (set == "hate") "hate-crime" else "leoka", set, fn)
-  )
-  k <- (is.null(state) | t[["state"]] %in% toupper(state)) &
-    (is.null(year) | t[["year"]] %in% year)
-  t <- t[k, , drop = FALSE]
-  rownames(t) <- NULL
-  if (!is.null(dir)) {
-    t <- .fbidown(t, dir, over, wait, fn)
-  }
-  t
-})
+) {
+  .soft({
+    fn <- "fbiblk"
+    set <- .ckmarg("set", fn)
+    .fbistate(state, set, fn)
+    if (!is.null(year)) {
+      year <- .cknum(year, "year", fn, scalar = FALSE, whole = TRUE)
+    }
+    .fbidir(dir, fn)
+    if (set == "alt") {
+      return(.fbialt())
+    }
+    t <- switch(
+      set,
+      nibrs = .fbinib(fn),
+      srs = .fbisrs(fn),
+      .fbicol(if (set == "hate") "hate-crime" else "leoka", set, fn)
+    )
+    k <- (is.null(state) | t[["state"]] %in% toupper(state)) &
+      (is.null(year) | t[["year"]] %in% year)
+    t <- t[k, , drop = FALSE]
+    rownames(t) <- NULL
+    if (!is.null(dir)) {
+      t <- .fbidown(t, dir, over, wait, fn)
+    }
+    t
+  })
+}
 
 #' Join the segments of NIBRS into one table
 #'

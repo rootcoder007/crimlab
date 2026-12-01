@@ -173,11 +173,13 @@
 #'     Sys.setenv(R_USER_CACHE_DIR = old)
 #' }
 #' \donttest{
-#' # the project's service: needs the internet
+#' # the project's service: needs the internet (offline: a message, NULL)
 #' tabs <- odls()
-#' head(tabs[, c("key", "rows")])
-#' x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])
-#' str(x)
+#' if (!is.null(tabs)) {
+#'   print(head(tabs[, c("key", "rows")]))
+#'   x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])
+#'   str(x)
+#' }
 #' }
 #' @export
 odtab <- function(
@@ -185,49 +187,53 @@ odtab <- function(
   cols = NULL,
   refresh = FALSE,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) .soft({
-  fn <- "odtab"
-  if (!is.character(key) || length(key) != 1L || is.na(key)) {
-    .ckstop(fn, "`key` must be a single table key, as odls() lists them")
-  }
-  refresh <- .ckflag(refresh, "refresh", fn)
-  base <- .odbase(base, fn)
-  d <- .odent(.odman(base, fn), key, base, fn)
-  want <- .odsha(d)
-  if (is.na(want)) {
-    .ckstop(
-      fn,
-      "%s lists `%s` without a SHA-256: it cannot be checked, so is not used",
-      base,
-      key
-    )
-  }
-  dir <- file.path(tools::R_user_dir("crimlab", "cache"), d[["db"]])
-  path <- file.path(dir, paste0(d[["table"]], ".csv.gz"))
-  if (refresh || !file.exists(path) || .odhash(path, fn) != want) {
-    .odfetch(d, want, base, dir, path, fn)
-  }
-  .odread(path, cols, d, fn)
-})
+) {
+  .soft({
+    fn <- "odtab"
+    if (!is.character(key) || length(key) != 1L || is.na(key)) {
+      .ckstop(fn, "`key` must be a single table key, as odls() lists them")
+    }
+    refresh <- .ckflag(refresh, "refresh", fn)
+    base <- .odbase(base, fn)
+    d <- .odent(.odman(base, fn), key, base, fn)
+    want <- .odsha(d)
+    if (is.na(want)) {
+      .ckstop(
+        fn,
+        "%s lists `%s` without a SHA-256: it cannot be checked, so is not used",
+        base,
+        key
+      )
+    }
+    dir <- file.path(tools::R_user_dir("crimlab", "cache"), d[["db"]])
+    path <- file.path(dir, paste0(d[["table"]], ".csv.gz"))
+    if (refresh || !file.exists(path) || .odhash(path, fn) != want) {
+      .odfetch(d, want, base, dir, path, fn)
+    }
+    .odread(path, cols, d, fn)
+  })
+}
 
 #' @rdname odtab
 #' @export
 odls <- function(
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) .soft({
-  fn <- "odls"
-  base <- .odbase(base, fn)
-  ds <- Filter(is.list, .odman(base, fn)[["datasets"]])
-  out <- data.frame(
-    key = .odfld(ds, "key", NA_character_),
-    rows = .odfld(ds, "rows", NA_real_),
-    bytes = .odfld(ds, "bytes_gz", NA_real_),
-    sha256 = vapply(ds, .odsha, ""),
-    stringsAsFactors = FALSE
-  )
-  out$columns <- lapply(ds, function(d) as.character(unlist(d[["columns"]])))
-  out
-})
+) {
+  .soft({
+    fn <- "odls"
+    base <- .odbase(base, fn)
+    ds <- Filter(is.list, .odman(base, fn)[["datasets"]])
+    out <- data.frame(
+      key = .odfld(ds, "key", NA_character_),
+      rows = .odfld(ds, "rows", NA_real_),
+      bytes = .odfld(ds, "bytes_gz", NA_real_),
+      sha256 = vapply(ds, .odsha, ""),
+      stringsAsFactors = FALSE
+    )
+    out$columns <- lapply(ds, function(d) as.character(unlist(d[["columns"]])))
+    out
+  })
+}
 
 #' The service's address: one http(s):// or file:// address, without the
 #' trailing slashes.
@@ -693,7 +699,8 @@ odls <- function(
     return(FALSE)
   }
   # a host that cannot be found or reached (no network): not again
-  if (grepl("resolve host|resolve proxy|unreachable", m, ignore.case = TRUE)) {
+  no <- "resolve host|resolve proxy|unreachable|could not connect"
+  if (grepl(no, m, ignore.case = TRUE)) {
     return(FALSE)
   }
   st <- .odst(m)
