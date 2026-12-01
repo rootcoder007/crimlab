@@ -75,7 +75,10 @@ again as R tries it.
 \donttest{
 # needs the internet
 f <- ovrget(1234, tempfile(fileext = ".html"))
-if (!is.null(f)) substr(ovrtxt(readLines(f$path, warn = FALSE)), 1, 200)
+if (!is.null(f)) {
+  page <- paste(readLines(f$path, warn = FALSE), collapse = "\n")
+  substr(ovrtxt(page), 1, 200)
+}
 }
 try(ovrget(0, tempfile()))
 }
