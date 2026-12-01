@@ -99735,6 +99735,11 @@ export interface Fns {
    * or non-finite values; 'prior' not two positive numbers; distances
    * that are not finite numbers at least 0.
    *
+   * The user's functions run apart from the calling code: a restart or
+   * a calling handler established outside the call cannot be reached
+   * from inside them; an error or an interrupt in them is passed on
+   * unchanged once the core has stopped.
+   *
    * Value:
    *
    * A list: 'bf' and 'rr' at the tolerance, 'tol', 'acc' (named 'h0',
@@ -99988,6 +99993,11 @@ export interface Fns {
    * core draws from its own copy of the default generator, seeded from
    * the session's stream.) The means and standard deviations are
    * computed in the core.
+   *
+   * The user's functions run apart from the calling code: a restart or
+   * a calling handler established outside the call cannot be reached
+   * from inside them; an error or an interrupt in them is passed on
+   * unchanged once the core has stopped.
    *
    * Outside R (the command line, Python, Go, Rust, Java, JavaScript)
    * the same core runs, with 'fit' and 'perf' functions of that

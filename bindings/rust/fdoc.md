@@ -59905,6 +59905,10 @@ A\_1\\\)), `n` (named `h0`, `h1`: \\\(N\_0\, N\_1\\\)) and `prof`, a data frame 
 Errors: simulators that are not functions or return the wrong shape or non-finite values;
 `prior` not two positive numbers; distances that are not finite numbers at least 0.
 
+The user's functions run apart from the calling code: a restart or a calling handler
+established outside the call cannot be reached from inside them; an error or an interrupt
+in them is passed on unchanged once the core has stopped.
+
 ### Setting and notation
 
 Two propositions \\\(H\_0\\\) and \\\(H\_1\\\) (for fingerprints, the same-source
@@ -60069,6 +60073,10 @@ and restored afterwards when `seed` is given), which `fit` and `perf` also draw 
 between the resamples: the draws R's own `sample.int()` made. (With `RNGkind()` not the
 default, the core draws from its own copy of the default generator, seeded from the
 session's stream.) The means and standard deviations are computed in the core.
+
+The user's functions run apart from the calling code: a restart or a calling handler
+established outside the call cannot be reached from inside them; an error or an interrupt
+in them is passed on unchanged once the core has stopped.
 
 Outside R (the command line, Python, Go, Rust, Java, JavaScript) the same core runs, with
 `fit` and `perf` functions of that language, given the resampled rows; or, on the command

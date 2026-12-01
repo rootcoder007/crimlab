@@ -292,6 +292,10 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
     values; ``prior`` not two positive numbers; distances that are not finite numbers
     at least 0.
 
+    The user's functions run apart from the calling code: a restart or a calling
+    handler established outside the call cannot be reached from inside them; an error
+    or an interrupt in them is passed on unchanged once the core has stopped.
+
     **Setting and notation**
 
     Two propositions :math:`H_0` and :math:`H_1` (for fingerprints, the same-source
