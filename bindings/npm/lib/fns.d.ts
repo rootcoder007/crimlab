@@ -15262,8 +15262,11 @@ export interface Fns {
    * reproduces): with windows numbered from 1 to nr by their start, a
    * step backward is taken while the next start is at least 1, a step
    * forward while it is below nr, so the window flush with the end of a
-   * profile is never used while the one flush with its start is. The
-   * asymmetry is that of the reference software and is kept.
+   * profile is never used while the one flush with its start is. Hadler
+   * and Morris (2018, p. 851) fix only steps of 'wval' from the best
+   * pair with no pixel shared between windows; which boundary windows
+   * are used is not stated there. The asymmetry is that of the
+   * reference software and is kept.
    *
    * Arguments:
    *
@@ -18034,14 +18037,16 @@ export interface Fns {
    *   P / n, se = sqrt((4 - pi) / (4 pi lambda n)), z = (rbar_1 - E) / se,
    *
    * with E the plain or Donnelly expectation (Clark and Evans 1954;
-   * Donnelly 1978). The Monte Carlo p-values are (1 + #{rbar* <= rbar})
-   * / (1 + B) against clustering and (1 + #{rbar* >= rbar}) / (1 + B)
-   * against regularity, over the B = 'nsim' simulated patterns.
-   * Notation: r_ik the distance from point i to its k-th nearest other
-   * point. Algorithm: a grid search of neighbours; simulated patterns
-   * are uniform in 'win' from 'seed'. Assumptions: under the null, a
-   * homogeneous Poisson process in the rectangle; a study area that is
-   * not a rectangle biases the expectation.
+   * Donnelly 1978, as given in Dixon 2006, eq. 6, p. 2; checked against
+   * Dixon 2013, eqs. 3-5, p. 2, and the example on p. 5). The Monte
+   * Carlo p-values are (1 + #{rbar* <= rbar}) / (1 + B) against
+   * clustering and (1 + #{rbar* >= rbar}) / (1 + B) against regularity,
+   * over the B = 'nsim' simulated patterns. Notation: r_ik the distance
+   * from point i to its k-th nearest other point. Algorithm: a grid
+   * search of neighbours; simulated patterns are uniform in 'win' from
+   * 'seed'. Assumptions: under the null, a homogeneous Poisson process
+   * in the rectangle; a study area that is not a rectangle biases the
+   * expectation.
    *
    * Value:
    *
@@ -18076,7 +18081,16 @@ export interface Fns {
    * Donnelly, K. P. (1978). Simulations to determine the variance and
    * edge effect of total nearest-neighbour distance. In I. Hodder
    * (ed.), _Simulation Studies in Archaeology_, 91-95. Cambridge
-   * University Press.
+   * University Press, Cambridge. Not read here; as cited in Dixon
+   * (2013, ref. 20) and Dixon (2006, ref. 31).
+   *
+   * Dixon, P. M. (2006). Nearest neighbor methods. In _Encyclopedia of
+   * Environmetrics_. John Wiley & Sons (first published 2002).
+   * <https://doi.org/10.1002/9780470057339.van007>
+   *
+   * Dixon, P. M. (2013). Nearest neighbor methods. In _Encyclopedia of
+   * Environmetrics_, 2nd ed. John Wiley & Sons.
+   * <https://doi.org/10.1002/9780470057339.van007.pub2>
    *
    * The formulas in LaTeX:
    *
@@ -26846,9 +26860,23 @@ export interface Fns {
    * sections 4.4.2.9 and 4.4.2.10, pp. 4-52 to 4-58, equations 4-18 to
    * 4-25. AASHTO, Washington, DC. ISBN 978-1-56051-477-0.
    *
+   * Srinivasan, R., Gross, F., Lan, B. and Bahar, G. (2016).
+   * _Reliability of Safety Management Methods: Network Screening_.
+   * FHWA-SA-16-037. Federal Highway Administration, Office of Safety,
+   * Washington, DC. Table 1, p. 5 (both measures are not affected by
+   * regression to the mean when based on a long period).
+   *
+   * Federal Highway Administration (n.d.). _Screening Your Network to
+   * Improve Roadway Safety Performance - Getting Started_.
+   * FHWA-SA-17-008. Federal Highway Administration, Washington, DC. (A
+   * worked example of the method with HSM equations 4-18 to 4-23; its
+   * alpha uses the threshold proportion where equation 4-21 uses the
+   * mean proportion.)
+   *
    * Midwest Research Institute (2002). _White Paper for Module 1:
-   * Network Screening_. Federal Highway Administration, Washington, DC
-   * (the source the HSM cites for the method; not read here).
+   * Network Screening_. Federal Highway Administration, U.S. Department
+   * of Transportation, Washington, DC. As cited in the Highway Safety
+   * Manual (2010), chapter 4, reference 6, p. 4-84 (not read here).
    *
    * See Also:
    *
@@ -27681,8 +27709,15 @@ export interface Fns {
    * equations 11.1 to 11.3.
    *
    * Hayward, J. C. (1971). Near misses as a measure of safety at urban
-   * intersection. Thesis, The Pennsylvania State University (cited from
-   * Lord et al.; not read here).
+   * intersection. Master's thesis, The Pennsylvania State University
+   * (cited from Lord et al.; not read here).
+   *
+   * Jiao, Y., Calvert, S. C., van Cranenburgh, S. and van Lint, H.
+   * (2026). Learning collision risk proactively from naturalistic
+   * driving data at scale. _Nature Machine Intelligence_, 8(3),
+   * 337-350. <https://doi.org/10.1038/s42256-026-01189-w>.
+   * arXiv:2505.13556. A recent source on two-dimensional surrogate
+   * safety measures (its Table 4).
    *
    * See Also:
    *
@@ -46231,17 +46266,18 @@ export interface Fns {
    *
    * as 'stats::qnbinom()' names its parameters; its 1 - alpha quantile
    * is the upper bound 'ub', and a count above it raises an alarm (x_t
-   * > ub, strict). Notation: counts x_1, ..., x_n, f = 'freq'; the
-   * reference set of t is {t - w, ..., t - 1} (with 'acty') and {t - i
-   * f - w, ..., t - i f + w}, i = 1, ..., b. Algorithm: one sum per
-   * time and the negative binomial quantile, no iteration; a time whose
-   * reference set is empty or runs before the series is refused.
-   * Assumptions: the reference counts are Poisson with the same mean as
-   * x_t (no trend, no outbreak in the past windows); a trend or a past
-   * outbreak raises the bound. An alarm says the count is unusual
-   * against its own past, a reason to look at the records, not evidence
-   * of a cause. The series may be calls for service, emergency visits
-   * or reported crimes of one kind.
+   * > ub, strict, as the surveillance code does; Hoehle 2007, sec. 3.1,
+   * and the package manual write >=). Notation: counts x_1, ..., x_n, f
+   * = 'freq'; the reference set of t is {t - w, ..., t - 1} (with
+   * 'acty') and {t - i f - w, ..., t - i f + w}, i = 1, ..., b.
+   * Algorithm: one sum per time and the negative binomial quantile, no
+   * iteration; a time whose reference set is empty or runs before the
+   * series is refused. Assumptions: the reference counts are Poisson
+   * with the same mean as x_t (no trend, no outbreak in the past
+   * windows); a trend or a past outbreak raises the bound. An alarm
+   * says the count is unusual against its own past, a reason to look at
+   * the records, not evidence of a cause. The series may be calls for
+   * service, emergency visits or reported crimes of one kind.
    *
    * Arguments:
    *
@@ -46273,12 +46309,20 @@ export interface Fns {
    * References:
    *
    * Hoehle, M. (2007). surveillance: an R package for the monitoring of
-   * infectious diseases. _Computational Statistics_, 22(4), 571-582.
-   * <https://doi.org/10.1007/s00180-007-0074-8>
+   * infectious diseases. _Computational Statistics_, 22(4), 571-582,
+   * section 3.1. <https://doi.org/10.1007/s00180-007-0074-8>
    *
    * Riebler, A. (2004). _Empirischer Vergleich von statistischen
    * Methoden zur Ausbruchserkennung bei Surveillance Daten_. Bachelor's
-   * thesis, University of Munich.
+   * thesis, Department of Statistics, University of Munich. Not
+   * publicly available; cited as in Hoehle (2007, ref. 18), the
+   * surveillance package manual ('algo.bayes', Source) and Salmon,
+   * Schumacher and Hoehle (2016, Table 1).
+   *
+   * Salmon, M., Schumacher, D. and Hoehle, M. (2016). Monitoring count
+   * time series in R: aberration detection in public health
+   * surveillance. _Journal of Statistical Software_, 70(10).
+   * <https://doi.org/10.18637/jss.v070.i10>
    *
    * See Also:
    *
@@ -46293,6 +46337,7 @@ export interface Fns {
    * x_t \sim \mathrm{NegBin}\left(\mathrm{size} = s + \tfrac12,\; \mathrm{prob} = \frac{n}{n + 1}\right),
    * 1 - \alpha
    * x_t > \mathrm{ub}
+   * \ge
    * x_1, \dots, x_n
    * \{t - w, \dots, t - 1\}
    * \{t - i f - w, \dots, t - i f + w\}
@@ -51234,6 +51279,10 @@ export interface Fns {
    * Statistics Canada (2022). Guide to the Census of Population, 2021.
    * Catalogue no. 98-304-X.
    *
+   * Statistics Canada (2022). Indigenous Peoples Reference Guide,
+   * Census of Population, 2021. Catalogue no. 98-500-X2021009. Released
+   * November 9, 2022.
+   *
    * See Also:
    *
    * 'profshr', 'cnsstd', 'cnscwb'.
@@ -52564,7 +52613,10 @@ export interface Fns {
    *
    * For 2 < p < Inf the Hessian of d^2(t) = (sum_s |t_s|^p)^(2/p) has
    * largest eigenvalue at most 2 (p - 1) (Groenen, Heiser and Meulman
-   * 1999, sec. 3.2), so with u = z_i - z_j
+   * 1999, sec. 3.2; the bound used follows from the two-point
+   * inequality of Bonami 1970, Théorème 3, p. 376, and Gross 1975,
+   * Theorem 3, p. 1068, and the 2-uniform smoothness of Ball, Carlen
+   * and Lieb 1994, Theorem 1, p. 465), so with u = z_i - z_j
    *
    * d_ij^2(X) <= (p -
    * 1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) / d_ij(Z)^(p-2)) +
@@ -52643,8 +52695,19 @@ export interface Fns {
    * References:
    *
    * de Leeuw, J. (1977). Applications of convex analysis to
-   * multidimensional scaling. In J. R. Barra et al. (eds.), _Recent
-   * Developments in Statistics_, 133-145. North-Holland.
+   * multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+   * B. Van Cutsem (eds.), _Recent Developments in Statistics_, 133-146.
+   * North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+   * Statistics Papers, <https://escholarship.org/uc/item/7wg0k7xq>.
+   *
+   * Ball, K., Carlen, E. A. and Lieb, E. H. (1994). Sharp uniform
+   * convexity and smoothness inequalities for trace norms. _Inventiones
+   * Mathematicae_, 115(1), 463-482.
+   * <https://doi.org/10.1007/BF01231769>
+   *
+   * Bonami, A. (1970). Étude des coefficients de Fourier des fonctions
+   * de L^p(G). _Annales de l'Institut Fourier_, 20(2), 335-402.
+   * <https://doi.org/10.5802/aif.357>
    *
    * Borg, I. and Groenen, P. J. F. (2005). _Modern Multidimensional
    * Scaling_, 2nd ed. Springer. <https://doi.org/10.1007/0-387-28981-X>
@@ -52662,6 +52725,10 @@ export interface Fns {
    * optimization in least-squares multidimensional scaling by distance
    * smoothing. _Journal of Classification_, 16(2), 225-254.
    * <https://doi.org/10.1007/s003579900055>
+   *
+   * Gross, L. (1975). Logarithmic Sobolev inequalities. _American
+   * Journal of Mathematics_, 97(4), 1061-1083.
+   * <https://doi.org/10.2307/2373688>
    *
    * See Also:
    *
@@ -52758,6 +52825,7 @@ export interface Fns {
    * \lambda = 2 \max_i a_{ii}
    * x_s = \lambda^{-1}\big(g_s + (\lambda I - A_s) y_s\big),
    * y_s
+   * L^p(G)
    * ```
    */
   smacf(args?: Record<string, unknown> | string): Json;
@@ -53094,8 +53162,10 @@ export interface Fns {
    * <https://doi.org/10.1007/BF02306022>
    *
    * de Leeuw, J. (1977). Applications of convex analysis to
-   * multidimensional scaling. In J. R. Barra et al. (eds.), _Recent
-   * Developments in Statistics_, 133-145. North-Holland.
+   * multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+   * B. Van Cutsem (eds.), _Recent Developments in Statistics_, 133-146.
+   * North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+   * Statistics Papers, <https://escholarship.org/uc/item/7wg0k7xq>.
    *
    * Borg, I. and Groenen, P. J. F. (2005). _Modern Multidimensional
    * Scaling_, 2nd ed. Springer. <https://doi.org/10.1007/0-387-28981-X>
@@ -53298,8 +53368,10 @@ export interface Fns {
    * References:
    *
    * de Leeuw, J. (1977). Applications of convex analysis to
-   * multidimensional scaling. In J. R. Barra et al. (eds.), _Recent
-   * Developments in Statistics_, 133-145. North-Holland.
+   * multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+   * B. Van Cutsem (eds.), _Recent Developments in Statistics_, 133-146.
+   * North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+   * Statistics Papers, <https://escholarship.org/uc/item/7wg0k7xq>.
    *
    * Borg, I. and Groenen, P. J. F. (2005). _Modern Multidimensional
    * Scaling_, 2nd ed. Springer. <https://doi.org/10.1007/0-387-28981-X>
@@ -59725,7 +59797,10 @@ export interface Fns {
    * = C A' (reflections allowed), the dilation s = tr(X~'Y~_p T) /
    * tr(Y~_p'Y~_p) and the translation onto the centroid of X give Y*_p
    * = s Y~_p T + 1 xbar' (Schonemann and Carroll 1970; Jacoby and
-   * Armstrong 2014, p. 270).
+   * Armstrong 2014, p. 270). The rotation is the least-squares
+   * orthogonal Procrustes solution of Schonemann (1966): his problem
+   * (1.1)-(1.3), p. 1, with A = Y~_p and B = X~, has the solution T = W
+   * V' (1.17), p. 3, here C A'; sufficiency in his section 2, pp. 3-4.
    *
    * *Regions.* For stimulus i, S_i the m by m covariance of its q
    * aligned replicates (divisor q - 1); the region is
@@ -59763,6 +59838,10 @@ export interface Fns {
    * regions for multidimensional scaling solutions. _American Journal
    * of Political Science_, 58(1), 264-278.
    * <https://doi.org/10.1111/ajps.12056>
+   *
+   * Schönemann, P. H. (1966). A generalized solution of the orthogonal
+   * Procrustes problem. _Psychometrika_, 31(1), 1-10.
+   * <https://doi.org/10.1007/BF02289451>
    *
    * Schönemann, P. H. and Carroll, R. M. (1970). Fitting one matrix to
    * another under choice of a central dilation and a rigid motion.
@@ -59803,6 +59882,10 @@ export interface Fns {
    * T = C A^\top
    * s = \mathrm{tr}(\tilde X^\top \tilde Y_p T) / \mathrm{tr}(\tilde Y_p^\top \tilde Y_p)
    * Y^*_p = s \tilde Y_p T + 1 \bar x^\top
+   * A = \tilde Y_p
+   * B = \tilde X
+   * T = W V^\top
+   * C A^\top
    * S_i
    * m \times m
    * \{z : (z - x_i)^\top S_i^{-1} (z - x_i) \le \chi^2_{m}(\mathrm{level})\}
@@ -61261,7 +61344,7 @@ export interface Fns {
    * 'gamma' per leaf, a least hessian weight per child, row and column
    * subsampling. Losses: squared error, logistic, Poisson and the
    * multinomial (softmax) loss for several classes, one tree per class
-   * and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2020,
+   * and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2019,
    * ch. 12).
    *
    * Arguments:
@@ -61358,9 +61441,9 @@ export interface Fns {
    * boosting machine. _The Annals of Statistics_, 29(5), 1189-1232.
    * <https://doi.org/10.1214/aos/1013203451>
    *
-   * Boehmke, B. and Greenwell, B. (2020). _Hands-On Machine Learning
-   * with R_. Chapman and Hall/CRC, Boca Raton, ch. 12.
-   * <https://doi.org/10.1201/9780367816377>
+   * Boehmke, B. and Greenwell, B. M. (2019). _Hands-On Machine Learning
+   * with R_. Chapman and Hall/CRC (Taylor and Francis), Boca Raton, ch.
+   * 12. <https://doi.org/10.1201/9780367816377>
    *
    * Berk, R. A. (2016). _Statistical Learning from a Regression
    * Perspective_, 2nd ed. Springer, Cham, ch. 6, pp. 259-289.
@@ -79294,7 +79377,7 @@ export interface Fns {
    * Yeo, D., Mantel, H. and Liu, T.-P. (1999). Bootstrap variance
    * estimation for the National Population Health Survey. _Proceedings
    * of the Survey Research Methods Section_, American Statistical
-   * Association.
+   * Association, 778-783.
    *
    * Judkins, D. R. (1990). Fay's method for variance estimation.
    * _Journal of Official Statistics_, 6(3), 223-239.
@@ -103238,8 +103321,8 @@ export interface Fns {
    *
    * Exact null distribution:
    *
-   * Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3), for
-   * k >= 1:
+   * Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3; Wald
+   * and Wolfowitz 1940, eqs. 7 and 8, p. 150), for k >= 1:
    *
    * P(R = 2k)
    *   = 2 C(n1-1, k-1) C(n2-1, k-1) / C(n, n1),  P(R = 2k+1) = [C(n1-1, k)
@@ -103268,12 +103351,13 @@ export interface Fns {
    *
    * E R = 1 + 2 n1 n2 / n, Var R = 2 n1 n2 (2 n1 n2 - n) / (n^2 (n - 1))
    *
-   * for '"ab"' (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8) and E R
-   * = (2m - 1) / 3, Var R = (16 m - 29) / 90 for '"ud"' (Levene and
-   * Wolfowitz 1944; exact for m >= 4, and 2/9 is used at m = 3), with
-   * the continuity correction of eq. 3.2.11: z_l = (r + 0.5 - E R) / sd
-   * and pz = Phi(z_l) for '"less"', z_g = (r - 0.5 - E R) / sd and pz =
-   * 1 - Phi(z_g) for '"greater"', and pz = min(1, 2 min(Phi(z_l), 1 -
+   * for '"ab"' (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8; Wald
+   * and Wolfowitz 1940, eqs. 12 and 13, p. 151) and E R = (2m - 1) / 3,
+   * Var R = (16 m - 29) / 90 for '"ud"' (Levene and Wolfowitz 1944;
+   * exact for m >= 4, and 2/9 is used at m = 3), with the continuity
+   * correction of eq. 3.2.11: z_l = (r + 0.5 - E R) / sd and pz =
+   * Phi(z_l) for '"less"', z_g = (r - 0.5 - E R) / sd and pz = 1 -
+   * Phi(z_g) for '"greater"', and pz = min(1, 2 min(Phi(z_l), 1 -
    * Phi(z_g))) for '"two"' ('z' is then z_l when r < E R and z_g
    * otherwise). The exact 'p' is the one to report; 'pz' is for
    * comparison with software that gives only the approximation
@@ -105931,7 +106015,8 @@ export interface Fns {
    *
    * Kuglin, C. D. and Hines, D. C. (1975). The phase correlation image
    * alignment method. In _Proceedings of the IEEE International
-   * Conference on Cybernetics and Society_, 163-165.
+   * Conference on Cybernetics and Society_, New York, 163-165.
+   * Equations (1) and (2), p. 163.
    *
    * Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S.
    * (2020). Shoeprints: the path from practice to science. In Banks,

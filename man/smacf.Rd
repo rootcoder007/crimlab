@@ -136,7 +136,10 @@ stress of each, \code{nlocal} the number of distinct values (relative
 For \eqn{2 < p < \infty}{2 < p < Inf} the Hessian of \eqn{d^2(t) =
 (\sum_s |t_s|^p)^{2/p}}{d^2(t) = (sum_s |t_s|^p)^(2/p)} has largest
 eigenvalue at most \eqn{2(p - 1)}{2 (p - 1)} (Groenen, Heiser and
-Meulman 1999, sec. 3.2), so with \eqn{u = z_i - z_j}{u = z_i - z_j}
+Meulman 1999, sec. 3.2; the bound used follows from the two-point
+inequality of Bonami 1970, Théorème 3, p. 376, and Gross 1975, Theorem
+3, p. 1068, and the 2-uniform smoothness of Ball, Carlen and Lieb
+1994, Theorem 1, p. 465), so with \eqn{u = z_i - z_j}{u = z_i - z_j}
 \deqn{d_{ij}^2(X) \le (p - 1) \sum_s t_s^2 - 2 \sum_s t_s u_s \Big(p -
 1 - \frac{|u_s|^{p-2}}{d_{ij}^{p-2}(Z)}\Big) + c_{ij}}{d_ij^2(X) <= (p -
 1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) / d_ij(Z)^(p-2)) +
@@ -241,8 +244,18 @@ smacf(D, p = Inf, smooth = 5)$stress
 }
 \references{
 de Leeuw, J. (1977). Applications of convex analysis to
-multidimensional scaling. In J. R. Barra et al. (eds.), \emph{Recent
-Developments in Statistics}, 133-145. North-Holland.
+multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+B. Van Cutsem (eds.), \emph{Recent Developments in Statistics}, 133-146.
+North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+Statistics Papers, \url{https://escholarship.org/uc/item/7wg0k7xq}.
+
+Ball, K., Carlen, E. A. and Lieb, E. H. (1994). Sharp uniform
+convexity and smoothness inequalities for trace norms. \emph{Inventiones
+Mathematicae}, 115(1), 463-482. \doi{10.1007/BF01231769}
+
+Bonami, A. (1970). \enc{Étude}{Etude} des coefficients de Fourier des
+fonctions de \eqn{L^p(G)}{L^p(G)}. \emph{Annales de l'Institut Fourier},
+20(2), 335-402. \doi{10.5802/aif.357}
 
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern Multidimensional
 Scaling}, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
@@ -260,6 +273,9 @@ Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global
 optimization in least-squares multidimensional scaling by distance
 smoothing. \emph{Journal of Classification}, 16(2), 225-254.
 \doi{10.1007/s003579900055}
+
+Gross, L. (1975). Logarithmic Sobolev inequalities. \emph{American Journal
+of Mathematics}, 97(4), 1061-1083. \doi{10.2307/2373688}
 }
 \seealso{
 Other scaling:

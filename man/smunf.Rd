@@ -175,8 +175,10 @@ smunf(matrix(runif(12), 3), maxit = 20)$stress
 }
 \references{
 de Leeuw, J. (1977). Applications of convex analysis to
-multidimensional scaling. In J. R. Barra et al. (eds.), \emph{Recent
-Developments in Statistics}, 133-145. North-Holland.
+multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+B. Van Cutsem (eds.), \emph{Recent Developments in Statistics}, 133-146.
+North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+Statistics Papers, \url{https://escholarship.org/uc/item/7wg0k7xq}.
 
 Borg, I. and Groenen, P. J. F. (2005). \emph{Modern
 Multidimensional Scaling}, 2nd ed. Springer.

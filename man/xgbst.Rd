@@ -96,7 +96,7 @@ penalties of XGBoost (Chen and Guestrin 2016): an L2 penalty
 per leaf, a least hessian weight per child, row and column
 subsampling. Losses: squared error, logistic, Poisson and the
 multinomial (softmax) loss for several classes, one tree per class
-and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2020, ch.
+and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2019, ch.
 12).
 }
 \section{Estimator}{
@@ -160,8 +160,8 @@ Friedman, J. H. (2001). Greedy function approximation: a gradient
 boosting machine. \emph{The Annals of Statistics}, 29(5), 1189-1232.
 \doi{10.1214/aos/1013203451}
 
-Boehmke, B. and Greenwell, B. (2020). \emph{Hands-On Machine Learning with
-R}. Chapman and Hall/CRC, Boca Raton, ch. 12.
+Boehmke, B. and Greenwell, B. M. (2019). \emph{Hands-On Machine Learning
+with R}. Chapman and Hall/CRC (Taylor and Francis), Boca Raton, ch. 12.
 \doi{10.1201/9780367816377}
 
 Berk, R. A. (2016). \emph{Statistical Learning from a Regression

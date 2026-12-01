@@ -69,8 +69,8 @@ plus one, and \eqn{R} the number of runs of equal signs among them.
 
 \section{Exact null distribution}{
 
-Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3),
-for \eqn{k \ge 1}{k >= 1}:
+Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3; Wald and
+Wolfowitz 1940, eqs. 7 and 8, p. 150), for \eqn{k \ge 1}{k >= 1}:
 \deqn{P(R = 2k) = \frac{2 \binom{n_1 - 1}{k - 1}
   \binom{n_2 - 1}{k - 1}}{\binom{n}{n_1}}, \qquad
   P(R = 2k + 1) = \frac{\binom{n_1 - 1}{k} \binom{n_2 - 1}{k - 1} +
@@ -105,7 +105,8 @@ normal approximation uses the exact moments,
 \deqn{E R = 1 + \frac{2 n_1 n_2}{n}, \qquad \mathrm{Var}\, R = \frac{2
   n_1 n_2 (2 n_1 n_2 - n)}{n^2 (n - 1)}}{E R = 1 + 2 n1 n2 / n, Var R =
   2 n1 n2 (2 n1 n2 - n) / (n^2 (n - 1))}
-for \code{"ab"} (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8) and
+for \code{"ab"} (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8; Wald and
+Wolfowitz 1940, eqs. 12 and 13, p. 151) and
 \eqn{E R = (2m - 1)/3}{E R = (2m - 1) / 3}, \eqn{\mathrm{Var}\, R = (16 m
 - 29) / 90}{Var R = (16 m - 29) / 90} for \code{"ud"} (Levene and Wolfowitz
 1944; exact for \eqn{m \ge 4}{m >= 4}, and 2/9 is used at \eqn{m =

@@ -32,8 +32,10 @@ whose values this function reproduces): with windows numbered from 1 to
 \eqn{n_r}{nr} by their start, a step backward is taken while the next
 start is at least 1, a step forward while it is below
 \eqn{n_r}{nr}, so the window flush with the end of a profile is never
-used while the one flush with its start is. The asymmetry is that of
-the reference software and is kept.
+used while the one flush with its start is. Hadler and Morris (2018,
+p. 851) fix only steps of \code{wval} from the best pair with no pixel
+shared between windows; which boundary windows are used is not stated
+there. The asymmetry is that of the reference software and is kept.
 }
 \details{
 VanderPlas et al. (2020, ch. 16, sec. 16.3) list the Chumbley score among the

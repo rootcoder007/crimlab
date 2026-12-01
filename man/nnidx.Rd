@@ -106,7 +106,9 @@ the mean \eqn{k}-th neighbour distance,
   E}{\mathrm{se}},}{E_D = 0.5 / sqrt(lambda) + (0.0514 + 0.0412 / sqrt(n))
   P / n, se = sqrt((4 - pi) / (4 pi lambda n)), z = (rbar_1 - E) / se,}
 with \eqn{E} the plain or Donnelly expectation (Clark and Evans 1954;
-Donnelly 1978). The Monte Carlo p-values are \eqn{(1 + \#\{\bar r^*
+Donnelly 1978, as given in Dixon 2006, eq. 6, p. 2; checked against
+Dixon 2013, eqs. 3-5, p. 2, and the example on p. 5). The Monte Carlo
+p-values are \eqn{(1 + \#\{\bar r^*
 \le \bar r\}) / (1 + B)}{(1 + #{rbar* <= rbar}) / (1 + B)} against
 clustering and \eqn{(1 + \#\{\bar r^* \ge \bar r\}) / (1 + B)}{(1 +
 #{rbar* >= rbar}) / (1 + B)} against regularity, over the \eqn{B} =
@@ -135,5 +137,14 @@ population of randomly distributed individuals. \emph{Ecology}, 37(2),
 Donnelly, K. P. (1978). Simulations to determine the variance and edge
 effect of total nearest-neighbour distance. In I. Hodder (ed.),
 \emph{Simulation Studies in Archaeology}, 91-95. Cambridge University
-Press.
+Press, Cambridge. Not read here; as cited in Dixon (2013, ref. 20) and
+Dixon (2006, ref. 31).
+
+Dixon, P. M. (2006). Nearest neighbor methods. In \emph{Encyclopedia of
+Environmetrics}. John Wiley & Sons (first published 2002).
+\doi{10.1002/9780470057339.van007}
+
+Dixon, P. M. (2013). Nearest neighbor methods. In \emph{Encyclopedia of
+Environmetrics}, 2nd ed. John Wiley & Sons.
+\doi{10.1002/9780470057339.van007.pub2}
 }

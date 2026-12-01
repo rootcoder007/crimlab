@@ -131,9 +131,21 @@ def pexcs(x: Any, n: Any, grp: Any = None, pstar: Any = None, lim: Any = 0.9, si
     pp. 4-52 to 4-58, equations 4-18 to 4-25. AASHTO, Washington, DC. ISBN
     978-1-56051-477-0.
 
+    Srinivasan, R., Gross, F., Lan, B. and Bahar, G. (2016). *Reliability of Safety
+    Management Methods: Network Screening*. FHWA-SA-16-037. Federal Highway
+    Administration, Office of Safety, Washington, DC. Table 1, p. 5 (both measures are
+    not affected by regression to the mean when based on a long period).
+
+    Federal Highway Administration (n.d.). *Screening Your Network to Improve Roadway
+    Safety Performance - Getting Started*. FHWA-SA-17-008. Federal Highway
+    Administration, Washington, DC. (A worked example of the method with HSM equations
+    4-18 to 4-23; its alpha uses the threshold proportion where equation 4-21 uses the
+    mean proportion.)
+
     Midwest Research Institute (2002). *White Paper for Module 1: Network Screening*.
-    Federal Highway Administration, Washington, DC (the source the HSM cites for the
-    method; not read here).
+    Federal Highway Administration, U.S. Department of Transportation, Washington, DC.
+    As cited in the Highway Safety Manual (2010), chapter 4, reference 6, p. 4-84 (not
+    read here).
 
     .. rdoc end
 
@@ -892,7 +904,14 @@ def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: 
     pp. 376-377, equations 11.1 to 11.3.
 
     Hayward, J. C. (1971). Near misses as a measure of safety at urban intersection.
-    Thesis, The Pennsylvania State University (cited from Lord et al.; not read here).
+    Master's thesis, The Pennsylvania State University (cited from Lord et al.; not
+    read here).
+
+    Jiao, Y., Calvert, S. C., van Cranenburgh, S. and van Lint, H. (2026). Learning
+    collision risk proactively from naturalistic driving data at scale. *Nature Machine
+    Intelligence*, 8(3), 337-350. `https://doi.org/10.1038/s42256-026-01189-w
+    <https://doi.org/10.1038/s42256-026-01189-w>`__. arXiv:2505.13556. A recent source
+    on two-dimensional surrogate safety measures (its Table 4).
 
     .. rdoc end
 
