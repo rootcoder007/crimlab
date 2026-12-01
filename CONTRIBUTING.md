@@ -28,4 +28,4 @@ Before a pull request:
   names needs the Lean proof in `inst/lean` to still build.
 
 By contributing you agree that your contribution is licensed under the
-package licence (Apache-2.0 WITH LLVM-exception).
+package licence (GPL-3.0-or-later).
