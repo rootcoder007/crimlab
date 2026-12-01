@@ -90,9 +90,9 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #' come from `seed`, as [set.seed()] takes it.
 #'
 #' @param D A square matrix of dissimilarities.
+#' @inheritParams cmdsf
 #' @inheritParams bamscl
 #' @inheritParams optcls
-#' @param ndim The number of dimensions (default 2).
 #' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}
 #'   (default 1).
 #' @details

@@ -128,8 +128,7 @@ ivtrn <- function(ubm, trn, r = 10, maxit = 10, md = TRUE, new = NULL,
 }
 
 #' @rdname ivtrn
-#' @param ... Ignored by `print()`; passed to [graphics::plot()] by
-#'   `plot()`.
+#' @inheritParams print.vadrm
 #' @param x An `"ivtrn"` object.
 #' @export
 print.ivtrn <- function(x, ...) {

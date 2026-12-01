@@ -262,11 +262,9 @@ print.cmprk <- function(x, ...) {
 #' @param stack `FALSE` (the default: one panel, the curve of each cause
 #'   and one line type per group) or `TRUE` (the causes stacked as bands,
 #'   one panel per group).
-#' @param ... Passed to [graphics::plot()].
-#' @param main `NULL` (a default title) or one string.
+#' @inheritParams plot.cgba
+#' @inheritParams plotlrnz
 #' @param col `NULL` (the palette) or colours, one per cause.
-#' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
-#'   name for [blpal()].
 #' @export
 plot.cmprk <- function(x, stack = FALSE, ..., main = NULL, col = NULL,
                        pal = NULL) {

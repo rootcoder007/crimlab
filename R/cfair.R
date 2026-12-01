@@ -163,7 +163,7 @@ cfair <- function(data, dag, a, f, to = NULL, paths = NULL,
 #' @param x A result of [cfair()].
 #' @param digits The significant digits of the summary table printed:
 #'   default `4`.
-#' @param ... Not used.
+#' @inheritParams adlas
 #' @export
 print.cfair <- function(x, digits = 4, ...) {
   cat(sprintf("cfair: %d rows, model order %s\n", nrow(x$rows),

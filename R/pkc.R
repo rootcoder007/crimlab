@@ -127,7 +127,7 @@
 #'   one dose at the start.
 #' @param thr `NULL` or a concentration (unit of `dose` per litre) whose
 #'   crossing on the way down is wanted.
-#' @param unit `"kg"` (the default) or `"lb"`: the unit of `weight`.
+#' @inheritParams ebac
 #' @return A list: `conc`, a data frame of `t` and `conc`; `tmax` and
 #'   `cmax`, the peak; `auc`, the area under the curve to infinity (unit
 #'   of `dose` times hours per litre); `tbelow` (`NA` without `thr`); and
