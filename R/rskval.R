@@ -531,6 +531,10 @@ rskval <- function(
   structure(r, class = "rskval")
 }
 
+#' @rdname rskval
+#' @param x A result of [rskval()].
+#' @param ... Not used by `print()`; passed to [graphics::plot()] by
+#'   `plot()`.
 #' @export
 print.rskval <- function(x, ...) {
   cat("rskval: ", format(x[["n"]]), " cases",
@@ -568,6 +572,17 @@ print.rskval <- function(x, ...) {
   invisible(x)
 }
 
+#' @rdname rskval
+#' @param main `NULL` (a default title) or one string.
+#' @param col `NULL` (the palette) or colours, one per group drawn.
+#' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
+#'   name for [blpal()].
+#' @details `print()` gives the areas under the curve, their differences,
+#'   the risk bands, the Brier score and the calibration. `plot()` draws
+#'   the observed rate in each bin of the score against its mean
+#'   prediction, with its interval, one line per group (the groups only
+#'   when there are several), the diagonal for probabilities; it returns
+#'   the rows drawn invisibly.
 #' @export
 plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   .pck(x, "rskval", "tab")
