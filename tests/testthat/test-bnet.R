@@ -1,4 +1,4 @@
-# bnet(): the hit-and-run cab network of Dawid and Mortera (2021, Tables
+# bnet(): the hit-and-run cab network of Dawid and Mortera (2020, Tables
 # 8.1-8.6, Figures 8.2-8.8), each printed value also derived by hand.
 
 cabnet <- function(prior = c(white = 0.62, blue = 0.38), fleet = FALSE) {

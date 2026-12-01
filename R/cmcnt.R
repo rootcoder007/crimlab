@@ -7,7 +7,7 @@
 #' and a cell counts as congruent when its correlation is high and its
 #' registration agrees with that of the other cells. The count is a
 #' score: [detcrv()] gives its precision and recall against the cut-off
-#' over a set of comparisons of known truth (VanderPlas et al. 2021,
+#' over a set of comparisons of known truth (VanderPlas et al. 2020,
 #' sec. 16.4, Figures 16.6 and 16.8).
 #'
 #' @section Setting and notation:

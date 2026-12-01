@@ -11,7 +11,7 @@
 #' A trace measurement \eqn{e_u}{e_u}, a vector of \eqn{p} features, and
 #' \eqn{m} control measurements \eqn{e_{s1}, \dots, e_{sm}}{e_s1, ...,
 #' e_sm} of the known source, with mean \eqn{\bar e_s}{ebar_s}. The model is
-#' that of equation 13.2 of Neumann, Hendricks and Ausdemore (2021): under
+#' that of equation 13.2 of Neumann, Hendricks and Ausdemore (2020): under
 #' \eqn{H_0}{H0} (the known source left the trace) \eqn{e_u = \mu_d + u}{e_u
 #' = mu_d + u} and \eqn{e_{sj} = \mu_d + s_j}{e_sj = mu_d + s_j}; under
 #' \eqn{H_1}{H1} (another source did) \eqn{e_u = \mu + d + u}{e_u = mu + d

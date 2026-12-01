@@ -27,9 +27,9 @@
 #' person; it is not the chance that the person who matches is innocent,
 #' nor that someone else left the trace (see [lrpost()]).
 #'
-#' The two match probabilities are equations 11.3 of Weir (2021, ch. 11, sec.
+#' The two match probabilities are equations 11.3 of Weir (2020, ch. 11, sec.
 #' 11.3.3), from the allelic sampling formula given there and as equation 12.3
-#' of Weir (2021, ch. 12).
+#' of Weir (2020, ch. 12).
 #'
 #' @section A relative as the alternative source:
 #' With `rel`, the alternative source is a relative of the person whose
@@ -40,7 +40,7 @@
 #' identical by descent, and the sampling formula
 #' \eqn{\Pr(u \mid n_u \text{ of } n) = [n_u \theta + (1 - \theta)
 #' p_u] / [1 + (n - 1) \theta]}{Pr(u | n_u of n) = (n_u theta + (1 -
-#' theta) p_u) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3) gives each
+#' theta) p_u) / (1 + (n - 1) theta)} (Weir 2020, eq. 12.3) gives each
 #' set's chance, so that
 #' \deqn{P(uu \mid uu) = k_0 M_{uu} + k_1 \frac{2\theta + (1 - \theta)
 #' p}{1 + \theta} + k_2,}{P(uu | uu) = k0 M_uu + k1 (2 theta + (1 -
@@ -49,20 +49,20 @@
 #' (p + q)}{2 (1 + \theta)} + k_2,}{P(uv | uv) = k0 M_uv + k1 (2 theta +
 #' (1 - theta)(p + q)) / (2 (1 + theta)) + k2,}
 #' with \eqn{M_{uu}}{M_uu} and \eqn{M_{uv}}{M_uv} the unrelated match
-#' probabilities above (Weir 2021, sec. 12.2.2.1; checked by derivation
+#' probabilities above (Weir 2020, sec. 12.2.2.1; checked by derivation
 #' from the sampling formula). `mp` is then the chance that the relative
 #' has the profile, and `log10lr` the weight of the evidence for the
 #' person against the relative as the source. With \eqn{\theta = 0}{theta = 0}
 #' and
 #' full siblings a homozygote gives \eqn{(1 + p)^2 / 4}, the ratio
-#' \eqn{4 / (1 + p)^2} of Weir (2021, sec. 12.2.2). `rel = c(1, 0, 0)`
+#' \eqn{4 / (1 + p)^2} of Weir (2020, sec. 12.2.2). `rel = c(1, 0, 0)`
 #' gives the unrelated values. The loci are still multiplied, which
 #' assumes that the relationship acts independently at each locus.
 #'
 #' @section Inbreeding:
 #' With `f` above 0 (and \eqn{\theta = 0}{theta = 0}, no `rel`), `mp` is the
 #' genotype probability within a population with inbreeding coefficient
-#' \eqn{f} (also written \eqn{F_{IS}}), Weir (2021, eq. 12.1):
+#' \eqn{f} (also written \eqn{F_{IS}}), Weir (2020, eq. 12.1):
 #' \deqn{P_{uu} = p^2 + f p (1 - p), \quad P_{uv} = 2 p q (1 - f).}{P_uu
 #' = p^2 + f p (1 - p), P_uv = 2 p q (1 - f).}
 #' It is the chance of the genotype in a person of that population, not a
@@ -73,7 +73,7 @@
 #' With `w`, the reference population is a mixture of \eqn{S}
 #' subpopulations in proportions \eqn{w_s}, and `p` and `q` are matrices
 #' with a row per locus and a column per subpopulation. As in the
-#' Bayesian networks of Dawid and Mortera (2021, sec. 8.7.2), the
+#' Bayesian networks of Dawid and Mortera (2020, sec. 8.7.2), the
 #' alternative source belongs to one subpopulation for all loci, and given
 #' it the loci are independent, so
 #' \deqn{P = \sum_s w_s \prod_l P_{l}(s),}{P = sum_s w_s prod_l P_l(s),}
@@ -206,7 +206,7 @@ gtmp <- function(p, q = NULL, hom = FALSE, theta = 0, rel = NULL, f = 0,
 #' than reporting 1. [cllrmin()] splits the cost into discrimination and
 #' calibration.
 #'
-#' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.1 to 7.3.3) set
+#' Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, secs. 7.3.1 to 7.3.3) set
 #' out \eqn{C_{llr}}{Cllr} as the empirical cross-entropy at even prior odds,
 #' its split by the pool-adjacent-violators algorithm into discrimination and
 #' calibration, and its place in validation.
@@ -263,9 +263,9 @@ cllr <- function(same, diff) {
 #' The prior is not a matter for the DNA: it comes from the other
 #' evidence, and a court may not let an expert state one.
 #'
-#' The odds form is that of Kaye (2021, ch. 10, sec. 10.3.4). Banks and Tackett
-#' (2021, ch. 3, sec. 3.2) work the ELISA example, whose 0.1848 `lrpost(0.997 /
-#' 0.015, 0.0034)` reproduces; Sjerps (2021, ch. 14, sec. 14.5.3) discusses
+#' The odds form is that of Kaye (2020, ch. 10, sec. 10.3.4). Banks and Tackett
+#' (2020, ch. 3, sec. 3.2) work the ELISA example, whose 0.1848 `lrpost(0.997 /
+#' 0.015, 0.0034)` reproduces; Sjerps (2020, ch. 14, sec. 14.5.3) discusses
 #' reporting a table of prior against posterior probabilities.
 #'
 #' @param lr Likelihood ratios: positive numbers.

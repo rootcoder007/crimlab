@@ -6,7 +6,7 @@
 #' interval, the posterior probability above a threshold, the weight of
 #' the prior in the posterior mean, and the prior predictive probability of
 #' a count at least as large as the one observed (the computation of Banks
-#' and Tackett 2021, sec. 3.2.2, for a nurse with many deaths on his
+#' and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his
 #' shifts).
 #'
 #' @section Setting and notation:
@@ -55,7 +55,7 @@
 #' (equation of sec. 3.2.2 at \eqn{n = 1}), computed as one minus the
 #' distribution function at \eqn{x - 1}. It asks how surprising the count
 #' is for a unit whose rate is drawn from the prior; it is not a posterior
-#' quantity (Banks and Tackett 2021 call it a hybrid).
+#' quantity (Banks and Tackett 2020 call it a hybrid).
 #'
 #' @section Algorithm and assumptions:
 #' Closed forms; quantiles by [stats::qbeta()] and [stats::qgamma()],

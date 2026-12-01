@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // libcrimlab, the i-vector domain of forensic voice comparison (Morrison,
-// Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez 2021, Handbook of
+// Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez 2020, Handbook of
 // Forensic Statistics sec. 20.5 and appendix 20A): Baum-Welch statistics
 // of recordings against a diagonal-covariance UBM, the total variability
 // matrix T by EM with the minimum-divergence step and i-vector extraction

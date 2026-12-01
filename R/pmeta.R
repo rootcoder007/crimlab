@@ -4,7 +4,7 @@
 #' ratios, log error rates) by inverse-variance weights, fixed or random
 #' effects (DerSimonian-Laird), with the heterogeneity statistics, and,
 #' with moderators, the sequential weighted analysis of variance of
-#' Liu et al. (2021, sec. 21.8, Table 21.5); a forest plot.
+#' Liu et al. (2020, sec. 21.8, Table 21.5); a forest plot.
 #'
 #' @section Setting and notation:
 #' Study estimates \eqn{y_1, \dots, y_k}{y_1, ..., y_k}. With `se`,
@@ -52,7 +52,7 @@
 #' [stats::anova()] on [stats::lm()] with `weights`. Sequential sums of
 #' squares depend on the order of the terms.
 #'
-#' Reproduces Liu et al. (2021) Table 21.5 from Table 21.4 (sums of
+#' Reproduces Liu et al. (2020) Table 21.5 from Table 21.4 (sums of
 #' squares 8.03, 2.94, 14.74, 0.60, 10.42, 34.81, residual 7.12 against the
 #' printed 8.04, 2.94, 14.72, 0.59, 10.41, 34.80, 7.12, and the same
 #' p-values to rounding: the printed inputs are rounded).

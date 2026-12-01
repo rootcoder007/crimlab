@@ -5,7 +5,7 @@
 #' the three ways of counting inconclusive conclusions that the literature
 #' argues over, with exact two-sided intervals, the one-sided upper bound
 #' PCAST (2016) asks for, the likelihood ratios of a positive and of a
-#' negative conclusion (Kaye 2021, equation 10.1) with the intervals of
+#' negative conclusion (Kaye 2020, equation 10.1) with the intervals of
 #' Simel et al. (1991), the likelihood ratio of every category of
 #' conclusion, and, with examiners identified, intervals from resampling
 #' examiners.
@@ -23,7 +23,7 @@
 #' \eqn{i_n}{in} inconclusive.
 #'
 #' @section Estimators:
-#' `inc = "exclude"` (conclusive responses only, Kaye 2021, Table 2.2):
+#' `inc = "exclude"` (conclusive responses only, Kaye 2020, Table 2.2):
 #' \eqn{\mathrm{FPR} = f_p / (f_p + t_n)}{FPR = fp / (fp + tn)},
 #' \eqn{\mathrm{FNR} = f_n / (f_n + t_p)}{FNR = fn / (fn + tp)};
 #' `"include"` (inconclusives as correct non-errors): \eqn{f_p / n_n}{fp /
@@ -34,7 +34,7 @@
 #' \deqn{\mathrm{LR}^+ = \frac{1 - \mathrm{FNR}}{\mathrm{FPR}}, \qquad
 #' \mathrm{LR}^- = \frac{\mathrm{FNR}}{1 - \mathrm{FPR}}}{LR+ = (1 - FNR) /
 #' FPR, LR- = FNR / (1 - FPR)}
-#' (equation 10.1 of Kaye 2021), and, for every category \eqn{c} of
+#' (equation 10.1 of Kaye 2020), and, for every category \eqn{c} of
 #' conclusion (`cat`), \eqn{\mathrm{LR}_c = (x_{mc}/n_m)/(x_{nc}/n_n)}{LR_c
 #' = (x_mc / nm) / (x_nc / nn)}, the chance of that conclusion for mated
 #' over non-mated pairs, all responses counted.

@@ -968,7 +968,7 @@ bool dbsrch(Ctx &c, Val &out) {
     v.push_back((pi / (1 - pi)) / (de / (1 - de)));
     for (const char *s : {"post", "lrs", "lrd", "fac"}) nm.push_back(s);
   }
-  // the chance of a matching pair in the database (Sjerps 2021, sec.
+  // the chance of a matching pair in the database (Sjerps 2020, sec.
   // 14.4): the product exactly up to 1e7 profiles, then three terms of its
   // series, as .dbpair() of R/frns2.R
   double pr = 0;
@@ -1294,7 +1294,7 @@ void idx(const std::vector<std::string> &loc, const std::vector<double> &ix, Val
   put(out, "post", vnum(1 / (1 + rpow(10.0, -l10))));
 }
 
-// The kinship index of one locus with coancestry th (Weir 2021, secs.
+// The kinship index of one locus with coancestry th (Weir 2020, secs.
 // 12.2.2.1 and 12.3): genotypes a b and c d (allele codes), pa and pb the
 // frequencies of a and b, k the IBD probabilities. By the sampling formula
 // Pr(y | n alleles seen) = (n_y th + (1 - th) p_y) / (1 + (n - 1) th),
@@ -1316,7 +1316,7 @@ double kinth(int a, int b, int c, int d, double pa, double pb, const double *k, 
   return k[0] + k[1] * p1 / p0 + (eq ? k[2] / p0 : 0.0);
 }
 
-// The paternity index of one locus with coancestry th (Weir 2021, Table
+// The paternity index of one locus with coancestry th (Weir 2020, Table
 // 12.4): child c1 c2 (frequencies p1 p2), mother m, alleged father af. The
 // numerator is Mendel's; in the denominator the paternal allele is drawn
 // after the four alleles of the mother and the alleged father.

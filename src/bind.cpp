@@ -781,9 +781,9 @@ bool allna(SEXP x) {
 void kin(SEXP rel, double *k);
 
 // The match probability of a locus when the alternative source is a
-// relative (k the IBD probabilities; Weir 2021, sec. 12.2.2.1), from mp
+// relative (k the IBD probabilities; Weir 2020, sec. 12.2.2.1), from mp
 // that of an unrelated person, or with f > 0 the genotype probability
-// with inbreeding (Weir 2021, eq. 12.1).
+// with inbreeding (Weir 2020, eq. 12.1).
 double gtrel(double p, double q, bool hom, double th, const double *k,
              double f, double mp) {
   if (f > 0) return hom ? p * p + f * p * (1 - p) : 2 * p * q * (1 - f);
@@ -1452,7 +1452,7 @@ SEXP loci(std::initializer_list<SEXP> gs, SEXP freq, const char *const *nm,
   return b;
 }
 
-// The kinship index of one locus with coancestry th (Weir 2021, secs.
+// The kinship index of one locus with coancestry th (Weir 2020, secs.
 // 12.2.2.1 and 12.3): genotypes a b and c d (allele codes), pa and pb the
 // frequencies of a and b, k the IBD probabilities. By the sampling formula
 // Pr(y | n alleles seen) = (n_y th + (1 - th) p_y) / (1 + (n - 1) th),
@@ -1474,7 +1474,7 @@ double kinth(int a, int b, int c, int d, double pa, double pb, const double *k, 
   return k[0] + k[1] * p1 / p0 + (eq ? k[2] / p0 : 0.0);
 }
 
-// The paternity index of one locus with coancestry th (Weir 2021, Table
+// The paternity index of one locus with coancestry th (Weir 2020, Table
 // 12.4): child c1 c2 (frequencies p1 p2), mother m, alleged father af. The
 // numerator is Mendel's; in the denominator the paternal allele is drawn
 // after the four alleles of the mother and the alleged father.

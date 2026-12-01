@@ -38,7 +38,7 @@
 #' two classes weigh equally (prior odds 1) and the fitted log odds
 #' \eqn{a + b x} is the log ratio.
 #'
-#' `"kde"` (section 16.6 of VanderPlas et al. 2021): \eqn{\hat f_s(x) =
+#' `"kde"` (section 16.6 of VanderPlas et al. 2020): \eqn{\hat f_s(x) =
 #' N_s^{-1} \sum_i h_s^{-1} \phi((x - s_i)/h_s)}{f_s(x) = (1 / Ns) sum_i
 #' phi((x - s_i) / h_s) / h_s}, likewise \eqn{\hat f_d}{f_d}, with
 #' \eqn{\phi}{phi} the standard normal density and bandwidths `bw` (by
@@ -85,7 +85,7 @@
 #' @section Common-source and specific-source scores:
 #' The function estimates the score densities from whatever calibration
 #' pairs it is given, so the propositions it addresses are set by how
-#' `same` and `diff` were sampled (Neumann et al. 2021, sec. 13.4.2).
+#' `same` and `diff` were sampled (Neumann et al. 2020, sec. 13.4.2).
 #' Common source: `same` from one trace and one control of each of many
 #' random individuals, `diff` from traces and controls of random pairs of
 #' individuals; the result is \eqn{f(\delta \mid H_0^{CS}) / f(\delta \mid

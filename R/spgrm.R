@@ -3,7 +3,7 @@
 #' Cuts a signal into overlapping frames, multiplies each by a Hamming
 #' window and computes its power spectrum by a fast Fourier transform:
 #' steps 1 and 2 of the extraction of mel-frequency cepstral coefficients
-#' in Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2021,
+#' in Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2020,
 #' sec. 20.2.1, figure 20.1). The plot method draws the spectrogram.
 #'
 #' @section Setting and notation:

@@ -222,7 +222,7 @@ enpath <- function(x, y, fam = "gaussian", alpha = 1, lambda = NULL,
 #' top percentile by the logit, and those flagged by the logit alone have a
 #' lower observed crime rate.
 #'
-#' Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, sec. 21.3.4) review logistic
+#' Liu, Kafadar, Garrett and Yaffe (2020, ch. 21, sec. 21.3.4) review logistic
 #' regression of eyewitness identification accuracy on system and estimator
 #' variables.
 #'

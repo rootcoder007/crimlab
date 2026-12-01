@@ -88,7 +88,7 @@
 #' number from 0; `full` not `TRUE` or `FALSE`; with `full = FALSE`, `b`
 #' shorter than a widened segment.
 #'
-#' VanderPlas et al. (2021, ch. 16, sec. 16.5) describe the signature-based
+#' VanderPlas et al. (2020, ch. 16, sec. 16.5) describe the signature-based
 #' comparison of the land engraved areas of bullets, the setting of this score.
 #'
 #' @param a The comparison signature: numbers, `NA` for a missing point.

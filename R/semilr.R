@@ -4,7 +4,7 @@
 #' account of its contributors against another, from which alleles were
 #' seen, allowing alleles of a contributor to drop out and foreign alleles
 #' to drop in: the semi-continuous model (Gill et al. 2006; Gill and Haned
-#' 2013) that Weir (2021, section 11.4.1) describes. Peak heights are not
+#' 2013) that Weir (2020, section 11.4.1) describes. Peak heights are not
 #' used ([gmixlr()] uses them); with no drop-out and no drop-in the ratio is
 #' that of [mixlr()].
 #'

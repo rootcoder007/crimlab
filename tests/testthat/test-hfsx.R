@@ -1,8 +1,8 @@
 # Extensions of the forensic functions after the Handbook of Forensic
-# Statistics (Banks, Kafadar, Kaye and Tackett 2021): expected values
+# Statistics (Banks, Kafadar, Kaye and Tackett 2020): expected values
 # from the formulas written out here, not from the functions.
 
-# the sampling formula (Weir 2021, eq. 12.3): the chance of an ordered
+# the sampling formula (Weir 2020, eq. 12.3): the chance of an ordered
 # sequence of alleles, freq the allele frequencies by label
 sfp <- function(seq, freq, th) {
   pr <- 1
@@ -18,7 +18,7 @@ test_that("gtmp(rel =) is the match probability with a relative", {
   for (th in c(0, 0.01, 0.03)) {
     for (k in list(c(0.25, 0.5, 0.25), c(0.5, 0.5, 0), c(0, 1, 0),
                    c(0.375, 0.5, 0.125))) {
-      # Weir (2021, sec. 12.2.2.1): Pr(uu, uu) and Pr(uv, uv) over the
+      # Weir (2020, sec. 12.2.2.1): Pr(uu, uu) and Pr(uv, uv) over the
       # genotype of the person
       hh <- (k[1] * sfp(c("u", "u", "u", "u"), fr, th) +
                k[2] * sfp(c("u", "u", "u"), fr, th) +
@@ -35,7 +35,7 @@ test_that("gtmp(rel =) is the match probability with a relative", {
       expect_equal(r$log10lr, -r$log10mp, tolerance = testthat_tolerance())
     }
   }
-  # worked values: p = 0.1 homozygote, full sibling (Weir 2021, 12.2.2:
+  # worked values: p = 0.1 homozygote, full sibling (Weir 2020, 12.2.2:
   # LR 4 / (1 + p)^2 at theta 0)
   expect_equal(gtmp(0.1, hom = TRUE, rel = "sibling")$locus$mp, 0.3025,
                tolerance = 1e-15)
@@ -63,7 +63,7 @@ test_that("gtmp(rel =) is the match probability with a relative", {
 
 test_that("gtmp(f =) is the genotype probability with inbreeding", {
   r <- gtmp(c(a = 0.1, b = 0.2), c(0.3, NA), hom = c(FALSE, TRUE), f = 0.05)
-  # Weir (2021, eq. 12.1)
+  # Weir (2020, eq. 12.1)
   expect_equal(r$locus$mp, c(2 * 0.1 * 0.3 * 0.95, 0.04 + 0.05 * 0.2 * 0.8),
                tolerance = 1e-15)
   expect_equal(r$log10mp, log10(0.057) + log10(0.048), tolerance = 1e-14)
@@ -84,7 +84,7 @@ test_that("gtmp(w =) mixes subpopulations over the whole profile", {
   q <- cbind(c(0.2, NA, 0.1), c(0.1, NA, 0.3))
   hom <- c(FALSE, TRUE, FALSE)
   w <- c(x = 0.7, y = 0.3)
-  # Dawid and Mortera (2021, sec. 8.7.2): one subpopulation for all loci
+  # Dawid and Mortera (2020, sec. 8.7.2): one subpopulation for all loci
   ps <- c(2 * 0.1 * 0.2 * 0.2^2 * 2 * 0.05 * 0.1,
           2 * 0.3 * 0.1 * 0.1^2 * 2 * 0.2 * 0.3)
   r <- gtmp(p, q, hom = hom, w = w)
@@ -201,7 +201,7 @@ test_that("kinidx(theta =) follows the sampling formula", {
                "`theta` must be one number")
 })
 
-test_that("patidx(theta =) reproduces Table 12.4 of Weir (2021)", {
+test_that("patidx(theta =) reproduces Table 12.4 of Weir (2020)", {
   pu <- 0.1
   pv <- 0.2
   pw <- 0.3
@@ -275,7 +275,7 @@ test_that("dbsrch() gives both pairs of hypotheses and Dawid's factor", {
   m <- 1e-6
   n <- 1e4
   r <- dbsrch(m, n, prior = 1e-5, delta = 0.2)
-  # Sjerps (2021, sec. 14.2-14.3)
+  # Sjerps (2020, sec. 14.2-14.3)
   expect_equal(r[["lrs"]], (1 - 1e-5) / (0.8 * m), tolerance = 1e-14)
   expect_equal(r[["lrd"]], 1e-5 / (0.2 * m), tolerance = 1e-14)
   expect_equal(r[["fac"]], (1e-5 / (1 - 1e-5)) / (0.2 / 0.8),
@@ -318,7 +318,7 @@ test_that("dbsrch()$pair is the birthday chance of a matching pair", {
   }
   expect_equal(dbsrch(0.01, 50)[["pair"]], 1 - prod(1 - (1:49) * 0.01),
                tolerance = 1e-14)
-  # Sjerps (2021, sec. 14.4): n = 100000 and p = 1e-9 give 99 percent;
+  # Sjerps (2020, sec. 14.4): n = 100000 and p = 1e-9 give 99 percent;
   # n = 1 / sqrt(p) gives 1 - exp(-1/2), 40 percent
   p1 <- dbsrch(1e-9, 1e5)[["pair"]]
   expect_equal(p1, bp(1e-9, 1e5), tolerance = 1e-13)
@@ -351,7 +351,7 @@ test_that("lnroc() adds d', DPP and the predictive values", {
   d <- lnd()
   r <- lnroc(d$tp, d$pick, d$conf, proc = d$proc, prev = 0.25)
   ro <- r$roc
-  # Liu, Kafadar, Garrett and Yaffe (2021): eq. 21.2, 21.6, 21.20-21.23
+  # Liu, Kafadar, Garrett and Yaffe (2020): eq. 21.2, 21.6, 21.20-21.23
   expect_equal(ro$dprime, qnorm(ro$hr) - qnorm(ro$far), tolerance = 1e-15)
   expect_equal(ro$dpp, (1 - ro$hr) + ro$far, tolerance = 1e-15)
   o <- 0.25 / 0.75

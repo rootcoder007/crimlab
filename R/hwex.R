@@ -5,7 +5,7 @@
 #' conditional test given the allele counts: exactly for two alleles,
 #' by permutation of the alleles for more. A database is checked this way
 #' before its frequencies are multiplied into match probabilities (Weir
-#' 2021, section 11.3.1); a small p-value says the genotypes are not
+#' 2020, section 11.3.1); a small p-value says the genotypes are not
 #' independent pairs of alleles, through population structure, typing
 #' error (allele drop-out, null alleles) or chance among many markers.
 #'

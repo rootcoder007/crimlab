@@ -81,7 +81,7 @@
 #' symmetric about 0 and every assignment is enumerated (\eqn{c = 0}); with
 #' random draws (\eqn{c = 1}) `"abs"` is the Monte Carlo estimate above,
 #' with its +1 in numerator and denominator, and need not equal the
-#' two-sided value. `"abs"` is the count of Kaye (2021, sec. 2.8.2),
+#' two-sided value. `"abs"` is the count of Kaye (2020, sec. 2.8.2),
 #' whose glass data give 0.4462 by complete enumeration (the book's 0.44
 #' is from 9,999 random permutations); `"two.sided"` gives 0.4888. It is
 #' not offered for `stat = "ratio"`. When too few assignments exist to

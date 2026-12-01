@@ -7,7 +7,7 @@
 #' intervals, or by Hotelling's two-sample \eqn{T^2}{T^2} test; and, from a
 #' covariance matrix of the log concentrations, simulates the rate at which
 #' the chosen criterion declares a match when the true means differ by
-#' \eqn{\delta}{delta} on the log scale (Pan, Chen and Kafadar 2021, sec.
+#' \eqn{\delta}{delta} on the log scale (Pan, Chen and Kafadar 2020, sec.
 #' 18.3-18.4; Pan and Kafadar 2018).
 #'
 #' @section Setting and notation:
@@ -66,7 +66,7 @@
 #' @section Simulated match rates (sim):
 #' `sim` gives \eqn{V}{V}, a \eqn{p \times p}{p x p} covariance of the log
 #' concentrations of one replicate. For each \eqn{\delta}{delta} and each of
-#' `nsim` runs (Pan, Chen and Kafadar 2021, sec. 18.4.1, steps 1-6): (2) when
+#' `nsim` runs (Pan, Chen and Kafadar 2020, sec. 18.4.1, steps 1-6): (2) when
 #' `wdf` is given, \eqn{\hat V_1, \hat V_2}{V1^, V2^} are drawn independently
 #' as \eqn{W / \nu}{W / nu}, \eqn{W \sim \mathrm{Wishart}_p(\nu, V)}{W ~
 #' Wishart_p(nu, V)}, \eqn{\nu}{nu} = `wdf`, so that their mean is

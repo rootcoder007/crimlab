@@ -4,7 +4,7 @@
 #' bits, or IEEE floats of 32 or 64 bits, any number of channels) into one
 #' mono signal, the input of the feature extraction of automatic forensic
 #' voice comparison (Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
-#' Lozano-Diez 2021, sec. 20.2). The file is read on this machine only;
+#' Lozano-Diez 2020, sec. 20.2). The file is read on this machine only;
 #' nothing is sent anywhere. No other audio format is decoded.
 #'
 #' @section Setting and notation:

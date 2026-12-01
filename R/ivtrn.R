@@ -2,7 +2,7 @@
 #'
 #' Trains the total variability matrix \eqn{T}{T} of the i-vector model on
 #' a set of recordings and extracts one i-vector per recording, as in
-#' Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2021,
+#' Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2020,
 #' sec. 20.5.1 and appendix 20A), after Dehak, Kenny, Dehak, Dumouchel and
 #' Ouellet (2011) and Kenny, Boulianne and Dumouchel (2005). The universal
 #' background model is that of [gmmubm()].

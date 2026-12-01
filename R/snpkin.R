@@ -2,7 +2,7 @@
 #'
 #' Estimates the kinship coefficient of every pair of individuals typed at
 #' many biallelic SNPs: by the allele-matching estimator of Weir and Goudet
-#' (2017) described by Weir (2021, sec. 12.2.3), relative to the sample as
+#' (2017) described by Weir (2020, sec. 12.2.3), relative to the sample as
 #' reference population, or by the KING-robust estimator of Manichaikul
 #' et al. (2010), which needs no allele frequencies and is robust to
 #' population structure between families.
@@ -26,7 +26,7 @@
 #' M_{Bl})}{\sum_l (1 - \tilde M_{Bl})},}{beta_jj' = sum_l (M_jj'l - M_Bl)
 #' / sum_l (1 - M_Bl),}
 #' sums over the SNPs typed in both, numerator and denominator summed
-#' separately (Weir 2021). \eqn{\hat\beta}{beta} is the kinship relative
+#' separately (Weir 2020). \eqn{\hat\beta}{beta} is the kinship relative
 #' to the average pair of the sample: negative for pairs less related than
 #' that, and it changes with the sample chosen as reference. The diagonal
 #' is the same formula with \eqn{j = j'}{j = j'}.
@@ -48,7 +48,7 @@
 #' bias but correlate the terms); `"wg"` needs a reference sample of the
 #' population the pair is to be compared with; `"king"` assumes
 #' Hardy-Weinberg proportions within each individual's ancestry. Neither
-#' classifies relationships beyond the second degree reliably (Weir 2021,
+#' classifies relationships beyond the second degree reliably (Weir 2020,
 #' sec. 12.2.4); no standard error is given.
 #'
 #' @param g The genotypes: a numeric matrix (or data frame) with one row

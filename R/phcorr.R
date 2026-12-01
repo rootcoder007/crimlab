@@ -4,7 +4,7 @@
 #' and finds the translation that aligns them, by phase-only correlation
 #' (Kuglin and Hines 1975) or normalised cross-correlation, computed with
 #' the package's FFT in two dimensions. This goes beyond the methods of
-#' Wiesner, Kaplan-Damary, Eltzner and Huckemann (2021, ch. 17), which
+#' Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, ch. 17), which
 #' describe no comparison score; it is offered for score-based likelihood
 #' ratios built from same-source and different-source scores ([scrlr()]).
 #' The plot draws the correlation surface with its peak.

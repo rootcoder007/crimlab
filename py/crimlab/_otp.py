@@ -465,7 +465,7 @@ def bnet(cpt: Any, ev: Any = None) -> Any:
 
     **References**
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, 165-200. Chapman and Hall/CRC, Boca Raton. Section 8.3.
     `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__

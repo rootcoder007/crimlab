@@ -3,7 +3,7 @@
 #' Estimates the coancestry \eqn{\theta}{theta} of the sampling formula
 #' from allele counts of several populations, as the population-specific
 #' \eqn{\hat\beta_i}{beta_i} and their average \eqn{\hat\beta_W}{beta_W}
-#' (Weir 2021, section 12.2.1; Goudet, Kay and Weir 2018), or the kinship of
+#' (Weir 2020, section 12.2.1; Goudet, Kay and Weir 2018), or the kinship of
 #' every pair of people from SNP allele dosages (section 12.2.3; Weir and
 #' Goudet 2017). Both measure relationship relative to the average pair of
 #' the reference set, so they can be negative.

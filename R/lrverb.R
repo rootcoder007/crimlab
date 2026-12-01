@@ -12,14 +12,14 @@
 #' the second proposition; \eqn{a = |\log_{10}\mathrm{LR}|}{a = |log10 LR|}.
 #' A ratio above 1 supports the first proposition, below 1 the second.
 #' @section Scales:
-#' `"enfsi"` (as given by Aitken and Taroni 2021, section 1.11, and as
+#' `"enfsi"` (as given by Aitken and Taroni 2020, section 1.11, and as
 #' [preslr()] bands it): no support at \eqn{a = 0}{a = 0}; weak for \eqn{0 <
 #' a \le 1}{0 < a <= 1}; moderate for \eqn{1 < a \le 2}{1 < a <= 2};
 #' moderately strong to 3; strong to 4; very strong to 6; extremely strong
 #' above 6. `grade` is 0 to 6, negative when the second proposition is
 #' supported.
 #'
-#' `"nordgaard"` (Table 1.2 of Aitken and Taroni 2021): +4 for
+#' `"nordgaard"` (Table 1.2 of Aitken and Taroni 2020): +4 for
 #' \eqn{\mathrm{LR} \ge 10^6}{LR >= 1e6}, +3 for \eqn{6000 \le \mathrm{LR} <
 #' 10^6}{6000 <= LR < 1e6}, +2 for \eqn{100 \le \mathrm{LR} < 6000}{100 <= LR
 #' < 6000}, +1 for \eqn{6 \le \mathrm{LR} < 100}{6 <= LR < 100}, 0 for
@@ -31,7 +31,7 @@
 #' \eqn{\mathrm{LR} = 1/100}{LR = 1/100} in both \eqn{-1} and \eqn{-2}; it
 #' is given \eqn{-2} here, the reciprocal of the band of 100.
 #'
-#' `"jeffreys"` (Table 1.1 of Aitken and Taroni 2021, from Jeffreys 1983),
+#' `"jeffreys"` (Table 1.1 of Aitken and Taroni 2020, from Jeffreys 1983),
 #' with Jeffreys's \eqn{K} the ratio for the second proposition, \eqn{K =
 #' 1/\mathrm{LR}}{K = 1 / LR}: grade 0 (second proposition supported) for
 #' \eqn{\mathrm{LR} \le 1}{LR <= 1}; grade \eqn{g = 1, \dots, 4}{g = 1, ...,

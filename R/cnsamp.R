@@ -89,7 +89,7 @@
 #' sample information over the possible outcomes (EVSI, ENVSI), costs of
 #' inspection, and sample sizes that allow some negatives are not computed.
 #' @section Worked example:
-#' Taroni, Bozza and Biedermann (2021, sec. 5.3.2.3): before any
+#' Taroni, Bozza and Biedermann (2020, sec. 5.3.2.3): before any
 #' inspection, uniform prior, \eqn{\theta^* = 0.95}{thr = 0.95}, \eqn{l_1 =
 #' l_2 = 100000}{l1 = l2 = 100000}: \eqn{\mathrm{EL}(d_1) = 5000}{EL(d1) =
 #' 5000}, \eqn{\mathrm{EL}(d_2) = 95000}{EL(d2) = 95000}, \eqn{d_1}{d1}; with

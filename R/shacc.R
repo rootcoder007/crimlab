@@ -3,7 +3,7 @@
 #' Proposes candidate randomly acquired characteristics (accidentals) and
 #' wear on a binary shoeprint image in the way of the early
 #' ElementAccidentalSensor of Wiesner, Kaplan-Damary, Eltzner and
-#' Huckemann (2021, sec. 17.7.3): pixels where a region and the element
+#' Huckemann (2020, sec. 17.7.3): pixels where a region and the element
 #' fitted to it disagree (holes and notches in an element, parts sticking
 #' out of it) are accidental candidates; irregularly shaped regions are
 #' wear candidates. All are proposals for an examiner to confirm or

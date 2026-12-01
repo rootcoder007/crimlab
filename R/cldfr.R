@@ -1,7 +1,7 @@
 #' Canonical linear discriminant functions for i-vectors
 #'
 #' The i-vector domain mismatch compensation of Morrison, Enzinger, Ramos,
-#' Gonzalez-Rodriguez and Lozano-Diez (2021, sec. 20.5.2), called "LDA" in
+#' Gonzalez-Rodriguez and Lozano-Diez (2020, sec. 20.5.2), called "LDA" in
 #' the speaker-recognition literature: canonical linear discriminant
 #' functions (Fisher 1936; Klecka 1980) trained on vectors of several
 #' recordings per speaker, used to project vectors onto the few directions

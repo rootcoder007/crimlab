@@ -48,7 +48,7 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
 
     Thompson, Taroni and Aitken (2003) when :math:`f_n = 0`; the ratio never
     exceeds :math:`(1 - f_n) / (f (1 - m))`. No interval: pass the ends of an
-    interval for :math:`f` as further values. Aitken and Taroni (2021),
+    interval for :math:`f` as further values. Aitken and Taroni (2020),
     Handbook of Forensic Statistics, sec. 1.8.3.
 
 
@@ -122,7 +122,7 @@ def lrfpp(m: Any, f: Any, fn: Any = 0) -> Any:
     48(1), 47-54. `https://doi.org/10.1520/JFS2001171
     <https://doi.org/10.1520/JFS2001171>`__
 
-    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1, section 1.8.3. Chapman and
     Hall/CRC, Boca Raton.
@@ -171,7 +171,7 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
 
     Notes
     -----
-    Equation 11.4 of Weir (2021): :math:`P(A \mid A) = \theta + (1 - \theta)
+    Equation 11.4 of Weir (2020): :math:`P(A \mid A) = \theta + (1 - \theta)
     \hat\pi_A`, with :math:`x` copies in a database of :math:`n`;
     :math:`\hat\pi_A = (x + 1)/(n + 1)` (``"aug"``), :math:`x / n`
     (``"count"``) or the one-sided Clopper-Pearson bound
@@ -190,11 +190,11 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
     the type of the person of interest (the person's own entry not counted).
     :math:`\pi_A` is the population proportion of :math:`A` and :math:`\theta` the
     chance that two haplotypes drawn from the population are identical by descent (for
-    20 Y-STR loci of order :math:`10^{-5}`, Weir 2021).
+    20 Y-STR loci of order :math:`10^{-5}`, Weir 2020).
 
     **Estimator**
 
-    The match probability is equation 11.4 of Weir (2021),
+    The match probability is equation 11.4 of Weir (2020),
 
     .. math::
 
@@ -243,7 +243,7 @@ def hapmp(x: Any, n: Any, theta: Any = 0, mthd: Any = "aug", level: Any = 0.95) 
 
     **References**
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.3.4, equation 11.4. Chapman and Hall/CRC, Boca Raton.
 
@@ -291,7 +291,7 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
     -----
     With :math:`a = |\log_{10}\mathrm{LR}|`: ENFSI bands 0 (:math:`a = 0`),
     (0, 1], (1, 2], (2, 3], (3, 4], (4, 6], above 6, signed by direction.
-    Nordgaard et al. (2012), Table 1.2 of Aitken and Taroni (2021): +4 for
+    Nordgaard et al. (2012), Table 1.2 of Aitken and Taroni (2020): +4 for
     :math:`\mathrm{LR} \ge 10^6`, +3 from 6000, +2 from 100, +1 from 6, 0 from
     1/6, -1 above 1/100, -2 above 1/6000 up to 1/100, -3 above
     :math:`10^{-6}`, -4 at or below; 1/100, in two bands of the printed
@@ -313,13 +313,13 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
 
     **Scales**
 
-    ``"enfsi"`` (as given by Aitken and Taroni 2021, section 1.11, and as ``preslr()``
+    ``"enfsi"`` (as given by Aitken and Taroni 2020, section 1.11, and as ``preslr()``
     bands it): no support at :math:`a = 0`; weak for :math:`0 < a \le 1`; moderate for
     :math:`1 < a \le 2`; moderately strong to 3; strong to 4; very strong to 6; extremely
     strong above 6. ``grade`` is 0 to 6, negative when the second proposition is
     supported.
 
-    ``"nordgaard"`` (Table 1.2 of Aitken and Taroni 2021): +4 for
+    ``"nordgaard"`` (Table 1.2 of Aitken and Taroni 2020): +4 for
     :math:`\mathrm{LR} \ge 10^6`, +3 for :math:`6000 \le \mathrm{LR} < 10^6`, +2 for
     :math:`100 \le \mathrm{LR} < 6000`, +1 for :math:`6 \le \mathrm{LR} < 100`, 0 for
     :math:`1/6 \le \mathrm{LR} < 6`, :math:`-1` for :math:`1/100 < \mathrm{LR} < 1/6`,
@@ -329,7 +329,7 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
     both :math:`-1` and :math:`-2`; it is given :math:`-2` here, the reciprocal of the
     band of 100.
 
-    ``"jeffreys"`` (Table 1.1 of Aitken and Taroni 2021, from Jeffreys 1983), with
+    ``"jeffreys"`` (Table 1.1 of Aitken and Taroni 2020, from Jeffreys 1983), with
     Jeffreys's :math:`K` the ratio for the second proposition, :math:`K = 1/\mathrm{LR}`:
     grade 0 (second proposition supported) for :math:`\mathrm{LR} \le 1`; grade
     :math:`g = 1, \dots, 4` for :math:`10^{(g - 1)/2} < \mathrm{LR} \le 10^{g/2}` (not worth more
@@ -352,7 +352,7 @@ def lrverb(lr: Any, scale: Any = "enfsi") -> Any:
 
     **References**
 
-    Aitken, C. and Taroni, F. (2021). The history of forensic inference and statistics:
+    Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1, section 1.11, Tables 1.1 and
     1.2. Chapman and Hall/CRC, Boca Raton.
@@ -417,7 +417,7 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
     Notes
     -----
     Posterior :math:`p = \pi\mathrm{LR}/(\pi\mathrm{LR} + 1 - \pi)`. With the
-    utilities of Table 5.3 of Taroni, Bozza and Biedermann (2021),
+    utilities of Table 5.3 of Taroni, Bozza and Biedermann (2020),
     :math:`\mathrm{EU}(d_1) = p`, :math:`\mathrm{EU}(d_2) = 1 - \alpha`,
     :math:`\mathrm{EU}(d_3) = (1 - \alpha^*) p + 1 - p`, the largest chosen
     (ties: inconclusive, then exclusion). Transitions at
@@ -446,7 +446,7 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
     **Three decisions**
 
     Decisions :math:`d_1` identification, :math:`d_2` inconclusive, :math:`d_3`
-    exclusion, with the utilities of Table 5.3 of Taroni, Bozza and Biedermann (2021)
+    exclusion, with the utilities of Table 5.3 of Taroni, Bozza and Biedermann (2020)
     on a (0, 1) scale: :math:`U(d_1, \theta_1) = U(d_3, \theta_2) = 1`,
     :math:`U(d_1, \theta_2) = 0`, :math:`U(d_2, \cdot) = 1 - \alpha`,
     :math:`U(d_3, \theta_1) = 1 - \alpha^*`, where :math:`\alpha` (``alpha``) is the chance
@@ -489,7 +489,7 @@ def lrdec(lr: Any, prior: Any, rl: Any = None, alpha: Any = 0.001, astar: Any = 
 
     **References**
 
-    Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In Banks, D.,
+    Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 5, sections 5.2.5-5.2.6 and 5.3.2.1, Tables 5.3 and 5.4. Chapman and
     Hall/CRC, Boca Raton.
@@ -547,7 +547,7 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
 
     Notes
     -----
-    Model of eq. 13.2 of Neumann, Hendricks and Ausdemore (2021): trace
+    Model of eq. 13.2 of Neumann, Hendricks and Ausdemore (2020): trace
     :math:`e_u = \mu_d + u` under :math:`H_0`, :math:`e_u = \mu + d + u` under
     :math:`H_1`; controls :math:`e_{sj} = \mu_d + s_j`; :math:`d \sim N(0,
     C)`, :math:`u \sim N(0, U)`, :math:`s_j \sim N(0, S)`. A flat prior on
@@ -568,7 +568,7 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
     A trace measurement :math:`e_u`, a vector of :math:`p` features, and :math:`m`
     control measurements :math:`e_{s1}, \dots, e_{sm}` of the known source, with mean
     :math:`\bar e_s`. The model is that of equation 13.2 of Neumann, Hendricks and
-    Ausdemore (2021): under :math:`H_0` (the known source left the trace)
+    Ausdemore (2020): under :math:`H_0` (the known source left the trace)
     :math:`e_u = \mu_d + u` and :math:`e_{sj} = \mu_d + s_j`; under :math:`H_1` (another source
     did) :math:`e_u = \mu + d + u`, with :math:`d \sim N(0, C)` the between-source variation,
     :math:`u \sim N(0, U)` the variation of a trace, :math:`s_j \sim N(0, S)` that of a
@@ -611,7 +611,7 @@ def sslr(eu: Any, es: Any, mu: Any, cb: Any, cu: Any, cs: Any = None) -> Any:
 
     **References**
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.3,
     equations 13.2 and 13.4. Chapman and Hall/CRC, Boca Raton.
@@ -713,7 +713,7 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     different-source pairs, so that the two classes weigh equally (prior odds 1) and
     the fitted log odds :math:`a + b x` is the log ratio.
 
-    ``"kde"`` (section 16.6 of VanderPlas et al. 2021):
+    ``"kde"`` (section 16.6 of VanderPlas et al. 2020):
     :math:`\hat f_s(x) = N_s^{-1} \sum_i h_s^{-1} \phi((x - s_i)/h_s)`, likewise
     :math:`\hat f_d`, with :math:`\phi` the standard normal density and bandwidths
     ``bw`` (by default ``stats::bw.nrd0()`` of each class), and
@@ -759,7 +759,7 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
 
     The function estimates the score densities from whatever calibration pairs it is
     given, so the propositions it addresses are set by how ``same`` and ``diff`` were
-    sampled (Neumann et al. 2021, sec. 13.4.2). Common source: ``same`` from one trace
+    sampled (Neumann et al. 2020, sec. 13.4.2). Common source: ``same`` from one trace
     and one control of each of many random individuals, ``diff`` from traces and
     controls of random pairs of individuals; the result is
     :math:`f(\delta \mid H_0^{CS}) / f(\delta \mid H_1^{CS})` (their equation 13.6). It does
@@ -775,15 +775,15 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     **References**
 
     Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and Lozano-Diez,
-    A. (2021). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
+    A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter
     20, section 20.7. Chapman and Hall/CRC, Boca Raton.
 
-    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2021). An
+    VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In the same
     handbook, chapter 16, section 16.6.
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In the same handbook, chapter 13, section
     13.4.2.
 
@@ -839,7 +839,7 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
     -----
     Cllr and its PAV split (as ``cllrmin``); Brier score :math:`\pi_0
     N_s^{-1}\sum(1-P_i)^2 + (1-\pi_0)N_d^{-1}\sum P_j^2` (eq. 7.2 of Ramos et
-    al. 2021); rates of misleading evidence with Clopper-Pearson intervals;
+    al. 2020); rates of misleading evidence with Clopper-Pearson intervals;
     AUC by Mann-Whitney with the DeLong variance :math:`s_V^2/N_s +
     s_W^2/N_d`; the equal error rate of the lower convex hull of the DET
     points (:math:`\max_\pi \min_t \{\pi M_t + (1-\pi)F_t\}`); observed
@@ -861,7 +861,7 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
     **Metrics**
 
     ``cllr``, ``min``, ``cal``: as ``cllrmin()`` (bits). ``brier``: the quadratic rule
-    of equation 7.2 of Ramos et al. (2021), averaged within each class and weighted by
+    of equation 7.2 of Ramos et al. (2020), averaged within each class and weighted by
     the prior,
 
     .. math::
@@ -881,7 +881,7 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
     Preez 2006). ``bound``: for each :math:`k`, the observed
     :math:`\#\{\mathrm{LR}_j \ge k\}/N_d` and :math:`\#\{\mathrm{LR}_i \le 1/k\}/N_s`
     beside :math:`1/k`, which bounds both for ratios that are calibrated (Royall's
-    bound, as Kaye 2021 gives it). ``cal``: each ratio and its value after ``lrcal()``.
+    bound, as Kaye 2020 gives it). ``cal``: each ratio and its value after ``lrcal()``.
 
     **Variance and intervals**
 
@@ -916,12 +916,12 @@ def lrperf(same: Any, diff: Any, p0: Any = 0.5, k: Any = None, level: Any = 0.95
 
     **References**
 
-    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021). Validation of
+    Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7, section 7.3.
     Chapman and Hall/CRC, Boca Raton.
 
-    Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
+    Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same handbook,
     chapter 10, section 10.3.3.
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
@@ -998,7 +998,7 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
     counted as errors; two-sided Clopper-Pearson intervals and the one-sided
     bound :math:`B^{-1}(\mathrm{level}; x+1, n-x)`. :math:`\mathrm{LR}^+ =
     (1-\mathrm{FNR})/\mathrm{FPR}` and :math:`\mathrm{LR}^- = \mathrm{FNR}/(1
-    -\mathrm{FPR})` (Kaye 2021, eq. 10.1) with the log interval of Simel et
+    -\mathrm{FPR})` (Kaye 2020, eq. 10.1) with the log interval of Simel et
     al. (1991), :math:`\mathrm{se} = \sqrt{1/a - 1/n_1 + 1/b - 1/n_0}`;
     without false positives the lower end is :math:`(1-\mathrm{FNR})/` the
     upper FPR bound. Every category's ratio. With ``examiner`` and
@@ -1020,7 +1020,7 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
 
     **Estimators**
 
-    ``inc = "exclude"`` (conclusive responses only, Kaye 2021, Table 2.2):
+    ``inc = "exclude"`` (conclusive responses only, Kaye 2020, Table 2.2):
     :math:`\mathrm{FPR} = f_p / (f_p + t_n)`, :math:`\mathrm{FNR} = f_n / (f_n + t_p)`;
     ``"include"`` (inconclusives as correct non-errors): :math:`f_p / n_n`,
     :math:`f_n / n_m`; ``"error"`` (inconclusives as errors): :math:`(f_p + i_n)/n_n`,
@@ -1031,7 +1031,7 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
 
        \mathrm{LR}^+ = \frac{1 - \mathrm{FNR}}{\mathrm{FPR}}, \qquad \mathrm{LR}^- = \frac{\mathrm{FNR}}{1 - \mathrm{FPR}}
 
-    (equation 10.1 of Kaye 2021), and, for every category :math:`c` of conclusion
+    (equation 10.1 of Kaye 2020), and, for every category :math:`c` of conclusion
     (``cat``), :math:`\mathrm{LR}_c = (x_{mc}/n_m)/(x_{nc}/n_n)`, the chance of that
     conclusion for mated over non-mated pairs, all responses counted.
 
@@ -1077,16 +1077,16 @@ def bbxerr(truth: Any, call: Any, examiner: Any = None, pos: Any = "id", neg: An
 
     **References**
 
-    Kaye, D. H. (2021). Frequentist methods for statistical inference. In Banks, D.,
+    Kaye, D. H. (2020). Frequentist methods for statistical inference. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 2, section 2.4, Tables 2.2 and 2.3. Chapman and Hall/CRC, Boca Raton.
     `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
-    Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
+    Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same handbook,
     chapter 10, section 10.3.3, equation 10.1. `https://doi.org/10.1201/9780367527709
     <https://doi.org/10.1201/9780367527709>`__
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In the same handbook, chapter 13, section
     13.5. `https://doi.org/10.1201/9780367527709
     <https://doi.org/10.1201/9780367527709>`__
@@ -1203,7 +1203,7 @@ def hwex(geno: Any, nsim: Any = 10000, seed: Any = None, narm: Any = False) -> A
 
     **References**
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.3.1. Chapman and Hall/CRC, Boca Raton.
 
@@ -1269,7 +1269,7 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
     :math:`\tilde M_{Bl}` the mean over pairs of distinct populations of
     :math:`\sum_u \tilde p_{ilu}\tilde p_{i'lu}`, :math:`\hat\beta_i =
     \sum_l(\tilde M_{il}-\tilde M_{Bl})/\sum_l(1-\tilde M_{Bl})`,
-    :math:`\hat\beta_W` their mean (Weir 2021, sec. 12.2.1; Goudet, Kay and
+    :math:`\hat\beta_W` their mean (Weir 2020, sec. 12.2.1; Goudet, Kay and
     Weir 2018). From dosages: :math:`\tilde M_{jj'l} = [1 +
     (X_{jl}-1)(X_{j'l}-1)]/2` and :math:`\hat\beta_{jj'}` likewise (sec.
     12.2.3; Weir and Goudet 2017); diagonal missing. No standard errors.
@@ -1345,7 +1345,7 @@ def betaw(cnt: Any = None, dose: Any = None, narm: Any = False) -> Any:
 
     **References**
 
-    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.1 and 12.2.3.
     Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709
     <https://doi.org/10.1201/9780367527709>`__
@@ -1416,7 +1416,7 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
     (-1)^{|T|}(P - \sum_T p_a)^{2x}` (Weir et al. 1997), :math:`U_l` the
     alleles the known contributors do not explain; :math:`P(x\mid E) \propto
     \pi(x)L(x)` over :math:`x = x_0..x_{\max}`. No drop-out, drop-in or
-    coancestry (Dawid and Mortera 2021, sec. 8.6.1).
+    coancestry (Dawid and Mortera 2020, sec. 8.6.1).
 
 
     .. rdoc begin
@@ -1468,7 +1468,7 @@ def ncpost(mix: Any, freq: Any, ref: Any = None, known: Any = None, xmax: Any = 
 
     **References**
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 8, section 8.6.1. Chapman and Hall/CRC, Boca Raton.
 
@@ -1544,7 +1544,7 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
     -----
     :math:`p = P\{\mathrm{LR}(g) \ge \mathrm{LR}_{\mathrm{POI}}\}` for an
     unrelated genotype :math:`g` in Hardy-Weinberg proportions, under the
-    ``mixlr`` model (Gill and Haned 2013; Weir 2021, sec. 11.2). Exact
+    ``mixlr`` model (Gill and Haned 2013; Weir 2020, sec. 11.2). Exact
     enumeration when at most ``emax`` combinations, else ``nsim`` draws (of
     ``cunif`` at ``seed``) with a Clopper-Pearson interval. ``mean`` is
     :math:`E[\mathrm{LR}(g)]`, exactly 1 when ``xd == xp + 1``, whence
@@ -1630,11 +1630,11 @@ def ncntst(mix: Any, freq: Any, ref: Any, poi: Any, known: Any = None, xp: Any =
     7(2), 251-263. `https://doi.org/10.1016/j.fsigen.2012.11.002
     <https://doi.org/10.1016/j.fsigen.2012.11.002>`__
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.2. Chapman and Hall/CRC, Boca Raton.
 
-    Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same handbook,
+    Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same handbook,
     chapter 10, section 10.3.3.
 
     .. rdoc end
@@ -1704,7 +1704,7 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
     carried, else :math:`\prod C p_a` over the alleles seen and not carried
     (LRmix convention); unknowns' genotypes by the sampling formula given
     every reference profile; unseen alleles merged into one; exact
-    enumeration (at most 2 million terms a marker). Weir (2021), sec. 11.4.1;
+    enumeration (at most 2 million terms a marker). Weir (2020), sec. 11.4.1;
     Gill et al. (2006). :math:`D` and :math:`C` given, not integrated.
 
 
@@ -1762,7 +1762,7 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
 
     **References**
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.4.1. Chapman and Hall/CRC, Boca Raton.
 
@@ -1838,8 +1838,8 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
     ``mp`` at the sample proportions, ``mean`` and ``up`` (the ``q``
     quantile, type 7) of the Balding-Nichols match probability over
     ``nsim`` draws (gamma variates by inversion of ``cunif`` uniforms at
-    ``seed``). ``log10lo`` is :math:`-\log_{10}` of ``up``. Weir (2021), sec.
-    11.2; Dawid and Mortera (2021), sec. 8.7.1.
+    ``seed``). ``log10lo`` is :math:`-\log_{10}` of ``up``. Weir (2020), sec.
+    11.2; Dawid and Mortera (2020), sec. 8.7.1.
 
 
     .. rdoc begin
@@ -1886,12 +1886,12 @@ def alfreq(prof: Any, cnt: Any, theta: Any = 0, a: Any = 0.5, q: Any = 0.99, nsi
 
     **References**
 
-    Weir, B. S. (2021). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
+    Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11,
     section 11.2. Chapman and Hall/CRC, Boca Raton.
     `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
 
-    Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science. In the
+    Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In the
     same handbook, chapter 8, section 8.7.1. `https://doi.org/10.1201/9780367527709
     <https://doi.org/10.1201/9780367527709>`__
 
@@ -1947,7 +1947,7 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
     multiplied over markers (as ``kinidx``), with :math:`(k_0,k_1,k_2)` of
     self, parent, sibling, half or cousin; ranked by decreasing index.
     ``nfp`` is :math:`\min(N, N/\mathrm{KI})`, Markov's bound on the
-    expected unrelated pairs reaching the index. Weir (2021), sec. 12.2.2.3
+    expected unrelated pairs reaching the index. Weir (2020), sec. 12.2.2.3
     and 12.3; Brenner and Weir (2003).
 
 
@@ -2003,7 +2003,7 @@ def dviscr(rem: Any, refs: Any, freq: Any, rel: Any) -> Any:
 
     **References**
 
-    Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+    Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, sections 12.2.2.3 and 12.3.
     Chapman and Hall/CRC, Boca Raton.
 

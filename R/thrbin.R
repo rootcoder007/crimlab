@@ -3,7 +3,7 @@
 #' Sets every pixel of a grey image to white (pattern) or black
 #' (background) by one global threshold, chosen by the minimum cross
 #' entropy criterion of Li and Lee (1993) as in the ElementAccidentalSensor
-#' of Wiesner, Kaplan-Damary, Eltzner and Huckemann (2021, sec. 17.7.1),
+#' of Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, sec. 17.7.1),
 #' or by Otsu's (1979) between-class variance. The plot shows the binary
 #' image and the criterion against the threshold.
 #'

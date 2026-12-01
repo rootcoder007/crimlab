@@ -5,7 +5,7 @@
 #' the culprit, and from it each witness's probability of an accurate
 #' decision, given each witness's classifier probabilities of choosing the
 #' target and of not choosing when the target is absent (Liu, Kafadar,
-#' Garrett and Yaffe 2021, sec. 21.7).
+#' Garrett and Yaffe 2020, sec. 21.7).
 #'
 #' @section Setting and notation:
 #' Witnesses \eqn{i = 1, \dots, n}{i = 1, ..., n}, each shown one lineup;

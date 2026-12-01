@@ -6,7 +6,7 @@
 #' stated relationship to the person sought (the person's own sample, a
 #' parent, a full or half sibling, a cousin), and the pairs are ranked by
 #' the kinship index of that relationship against no relationship (Weir
-#' 2021, sections 12.2.2.3 and 12.3; Brenner and Weir 2003). Each index is
+#' 2020, sections 12.2.2.3 and 12.3; Brenner and Weir 2003). Each index is
 #' that of [kinidx()] at the markers both profiles have.
 #'
 #' @section Setting and notation:

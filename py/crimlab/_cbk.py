@@ -278,7 +278,7 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
         \qquad \widehat{\mathrm{rr}}(t) = \frac{A_0(t)/N_0}{A_1(t)/N_1},
 
     at ``tol`` or the type-1 quantile ``q`` of the :math:`N` distances
-    (Neumann, Hendricks and Ausdemore 2021, sec. 13.4.3, eq. 13.13). As
+    (Neumann, Hendricks and Ausdemore 2020, sec. 13.4.3, eq. 13.13). As
     :math:`N\to\infty` then :math:`t\to 0` it tends to the Bayes factor
     of the summaries, which is that of the data only for a summary
     sufficient across both propositions. No standard error is given.
@@ -362,7 +362,7 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
 
     **References**
 
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical support for
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical support for
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, 277-324. Chapman and
     Hall/CRC, Boca Raton. Section 13.4.3.
@@ -379,7 +379,7 @@ def abcbf(obs: Any, sim0: Any, sim1: Any, n: Any = 1e4, q: Any = 0.01, tol: Any 
 
     References
     ----------
-    Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+    Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
     support for conclusions in fingerprint examinations. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), Handbook of Forensic
     Statistics, 277-324. Chapman and Hall/CRC.

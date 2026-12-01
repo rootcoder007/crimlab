@@ -3,7 +3,7 @@
 #' Computes mel-frequency cepstral coefficients (MFCCs) and their deltas
 #' and double deltas from a recording or from its [spgrm()] spectra:
 #' steps 3 to 6 of Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
-#' Lozano-Diez (2021, sec. 20.2.1-20.2.2, figure 20.1), following Davis
+#' Lozano-Diez (2020, sec. 20.2.1-20.2.2, figure 20.1), following Davis
 #' and Mermelstein (1980) for the coefficients and Furui (1986) for the
 #' deltas. The plot method draws the coefficients as a heat map over time.
 #'

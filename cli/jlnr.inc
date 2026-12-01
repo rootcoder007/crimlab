@@ -90,7 +90,7 @@ bool lnroc(Ctx &c, Val &out) {
     for (int q = 0; q < 3; ++q) f.num(t == 0 ? rn[q] : cn[q], nav(src + zz(q) * m, m));
     if (t == 0) {
       // d', DPP and the predictive values (Liu, Kafadar, Garrett and Yaffe
-      // 2021), as .lnext() of R/lnroc.R
+      // 2020), as .lnext() of R/lnroc.R
       const std::vector<double> h = nav(src, m), fr = nav(src + m, m);
       std::vector<double> dp(m), dv(m), pp(m), nv(m);
       for (std::size_t k = 0; k < m; ++k) {

@@ -8,7 +8,7 @@
 #' length under the varying temperatures from the user's constant-temperature
 #' growth curves and choosing the hatching time whose expected length best
 #' fits the measured larvae (`method = "curve"`, Pigoli, Hall and Aston
-#' 2021, sec. 19.3 and 19.6).
+#' 2020, sec. 19.3 and 19.6).
 #'
 #' Errors: missing or non-finite temperatures; `udt` not above `ldt`;
 #' `curv` not `length(tg)` by `length(tc)`; `tc` or `tg` not increasing; a

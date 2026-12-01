@@ -4,9 +4,9 @@
 #' threshold of its scores (or log likelihood ratios), the equal error rate
 #' of the ROC convex hull, and precision and recall at each threshold;
 #' plots of the DET curve, of the histograms of the scores by class (the
-#' four panels of Ramos et al. 2021, Figure 7.3, without ROC and
+#' four panels of Ramos et al. 2020, Figure 7.3, without ROC and
 #' calibration, which [lrperf()] and [eceplt()] cover) and of precision
-#' and recall against the threshold (VanderPlas et al. 2021, Figure 16.8).
+#' and recall against the threshold (VanderPlas et al. 2020, Figure 16.8).
 #'
 #' @section Setting and notation:
 #' Scores \eqn{s_1, \dots, s_{N_s}}{s_1, ..., s_Ns} of same-source
@@ -51,7 +51,7 @@
 #' @section Assumptions:
 #' Comparisons independent and representative of casework; the curve
 #' measures discrimination only: a set of likelihood ratios with a good
-#' DET curve can be badly calibrated (Ramos et al. 2021, sec. 7.4). No
+#' DET curve can be badly calibrated (Ramos et al. 2020, sec. 7.4). No
 #' interval is computed.
 #'
 #' @param same,diff Scores (or log likelihood ratios) of same-source and

@@ -5,8 +5,8 @@
 #' interest's: the person of interest is replaced by people drawn from the
 #' population, and the share whose ratio reaches the observed one is the
 #' tail probability \eqn{P(\mathrm{LR} \ge \mathrm{LR}_{\mathrm{POI}} \mid
-#' H_d)}{P(LR >= LR_POI | Hd)} (Gill and Haned 2013; Weir 2021, section
-#' 11.2; Kaye 2021, section 10.3.3). Under the model of [mixlr()] the
+#' H_d)}{P(LR >= LR_POI | Hd)} (Gill and Haned 2013; Weir 2020, section
+#' 11.2; Kaye 2020, section 10.3.3). Under the model of [mixlr()] the
 #' distribution is computed exactly when it is small enough, by simulation
 #' otherwise.
 #'

@@ -33,8 +33,8 @@
 #' people that are not identical by descent are drawn by the sampling
 #' formula \eqn{\Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 -
 #' \theta) p_y] / [1 + (n - 1) \theta]}{Pr(y | n_y of n) = (n_y theta +
-#' (1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3), as
-#' Weir (2021, sec. 12.2.2.1) does for related people in a structured
+#' (1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2020, eq. 12.3), as
+#' Weir (2020, sec. 12.2.2.1) does for related people in a structured
 #' population. For \eqn{G_1 = ab}{G1 = ab} and \eqn{G_2 = cd}{G2 = cd},
 #' with \eqn{\Pr(\cdot \mid S)}{Pr(. | S)} the formula after the
 #' alleles \eqn{S},
@@ -61,7 +61,7 @@
 #' locus with a mutation between true relatives can give an index of 0.
 #'
 #' The k-coefficients and the ratios of a relationship against unrelated are
-#' Tables 12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds
+#' Tables 12.1 to 12.3 of Weir (2020, ch. 12); sec. 12.2.2.1 there adds
 #' population structure (\eqn{\theta}{theta}).
 #'
 #' @param g1,g2 The two genotypes: two-column matrices of allele labels, one
@@ -149,7 +149,7 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' [kinidx()]. A probability of paternity at prior odds of 1 is a
 #' convention, not a finding: other priors give other values.
 #'
-#' With \eqn{\theta}{theta} = `theta` above 0 (Weir 2021, sec. 12.2.2.2,
+#' With \eqn{\theta}{theta} = `theta` above 0 (Weir 2020, sec. 12.2.2.2,
 #' Table 12.4), \eqn{X} is unchanged and the paternal allele of an
 #' unrelated father is drawn after the four alleles of the mother and the
 #' alleged father, by the sampling formula of [kinidx()]:
@@ -203,9 +203,9 @@ kinidx <- function(g1, g2, freq, rel = "parent", theta = 0) {
 #' The first edition of the book (2005) was not available to check; the
 #' citation is to the second.
 #'
-#' Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
+#' Dawid and Mortera (2020, ch. 8, sec. 8.5.2) work a disputed paternity case at
 #' marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
-#' (2021, ch. 12, Table 12.4) gives the paternity index for structured
+#' (2020, ch. 12, Table 12.4) gives the paternity index for structured
 #' populations, with \eqn{\theta}{theta}.
 #'
 #' @param child,father Genotypes: two-column matrices of allele labels, one
@@ -299,7 +299,7 @@ patidx <- function(child, father, freq, mother = NULL, theta = 0,
 #' A mixture read without peak heights can be explained in more ways than
 #' the two accounts compared; the ratio weighs only those two.
 #'
-#' Weir (2021, ch. 11, sec. 11.2) discusses the probability of a random man not
+#' Weir (2020, ch. 11, sec. 11.2) discusses the probability of a random man not
 #' excluded, which is `den` with no alleles to explain and one unknown.
 #'
 #' @param p The population frequencies of the alleles in the mixture: named
@@ -369,13 +369,13 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' person; relatives, or other evidence, change it. None of the three is
 #' the chance that the matching person is innocent of the offence.
 #'
-#' Sjerps (2021, ch. 14, secs. 14.2 and 14.4) derives `post`, whose odds are
+#' Sjerps (2020, ch. 14, secs. 14.2 and 14.4) derives `post`, whose odds are
 #' \eqn{1 / ((N - n) m)} under equal priors, and the expected count \eqn{n m}
 #' and the chance \eqn{1 - (1 - m)^n}{1 - (1 - m)^n} of at least one
 #' adventitious match.
 #'
 #' @section Prior, two pairs of hypotheses, and Dawid's factor:
-#' Following Sjerps (2021, sec. 14.2-14.3, after Dawid 2001), the evidence
+#' Following Sjerps (2020, sec. 14.2-14.3, after Dawid 2001), the evidence
 #' \eqn{E} is that one person, Smith, of the \eqn{n} in the database
 #' matches and the others do not; \eqn{\pi}{pi} = `prior` is the prior
 #' probability that Smith is the donor and \eqn{\delta}{delta} = `delta` that
@@ -404,7 +404,7 @@ mixlr <- function(p, np, xp, nd, xd) {
 #' @section Matching pairs within the database:
 #' `pair` is the chance that a database of \eqn{n} unrelated profiles, each
 #' of profile probability \eqn{m}, holds at least one pair of matching
-#' profiles (the birthday problem; Sjerps 2021, sec. 14.4):
+#' profiles (the birthday problem; Sjerps 2020, sec. 14.4):
 #' \deqn{\mathrm{pair} = 1 - \prod_{k=1}^{n-1} (1 - k m) \approx 1 -
 #' e^{-n(n-1)m/2}.}{pair = 1 - prod_(k = 1)^(n - 1) (1 - k m), about 1 -
 #' exp(-n (n - 1) m / 2).}
@@ -501,7 +501,7 @@ dbsrch <- function(mp, n, pop = NULL, prior = NULL, delta = NULL) {
 #' [lrcal()]. The values are in bits: 0 is perfect, 1 is a system that
 #' always reports 1.
 #'
-#' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, secs. 7.3.2 and 7.3.3) set
+#' Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, secs. 7.3.2 and 7.3.3) set
 #' out this split into discrimination and calibration and its place in
 #' validation.
 #'
@@ -555,7 +555,7 @@ cllrmin <- function(same, diff) {
 #' different-source ratios. The calibration is fitted to these data: on
 #' the same data it flatters a system, so judge it on a separate set.
 #'
-#' Ramos, Meuwly, Haraksim and Berger (2021, ch. 7, sec. 7.3.2) give the
+#' Ramos, Meuwly, Haraksim and Berger (2020, ch. 7, sec. 7.3.2) give the
 #' pool-adjacent-violators algorithm as the means of separating discrimination
 #' from calibration.
 #'
@@ -609,7 +609,7 @@ lrcal <- function(same, diff) {
 #' same-source curve just above 0 is the rate in favour of different
 #' sources.
 #'
-#' Aitken and Taroni (2021, ch. 1, sec. 1.12) describe Tippett plots and the
+#' Aitken and Taroni (2020, ch. 1, sec. 1.12) describe Tippett plots and the
 #' rates of misleading evidence read off them; they count the values greater
 #' than a point, the curves here those at or above it, which differs only at
 #' ties.
@@ -682,8 +682,8 @@ tipplt <- function(same, diff, ...) {
 #' [lrcal()], and `ref` a ratio of 1 for every comparison. At \eqn{o = 0}
 #' `ece` and `min` equal `cllr` and `min` of [cllrmin()].
 #'
-#' The empirical cross-entropy is the formula of Aitken and Taroni (2021, ch. 1,
-#' sec. 1.12) and of Ramos et al. (2021, ch. 7, sec. 7.3.1).
+#' The empirical cross-entropy is the formula of Aitken and Taroni (2020, ch. 1,
+#' sec. 1.12) and of Ramos et al. (2020, ch. 7, sec. 7.3.1).
 #'
 #' @section Setting and notation:
 #' \eqn{o} the prior log10 odds (`lo`), \eqn{O = 10^o}{O = 10^o},

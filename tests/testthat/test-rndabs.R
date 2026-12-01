@@ -1,4 +1,4 @@
-# rndtst(alt = "abs"): the count of |T*| >= |T| (Kaye 2021, Handbook of
+# rndtst(alt = "abs"): the count of |T*| >= |T| (Kaye 2020, Handbook of
 # Forensic Statistics, sec. 2.8.2, glass refractive indices).
 
 gk <- c(1.51844, 1.51848, 1.51844, 1.51850, 1.51840, 1.51848, 1.51846,

@@ -2,7 +2,7 @@
 #'
 #' Groups the regions of a binary shoeprint image by single-linkage
 #' clustering and cuts the tree at its largest distance gap, as Wiesner,
-#' Kaplan-Damary, Eltzner and Huckemann (2021, sec. 17.7.2) propose for
+#' Kaplan-Damary, Eltzner and Huckemann (2020, sec. 17.7.2) propose for
 #' patterned elements that break into many small regions (a dotted square,
 #' a checkerboard: figure 17.5); the convex hull of each cluster is then
 #' the candidate element. The plot shows the sorted merge heights with the

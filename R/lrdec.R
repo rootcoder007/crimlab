@@ -2,7 +2,7 @@
 #'
 #' Turns a likelihood ratio and a prior into the decision that maximises
 #' expected utility among identification, inconclusive and exclusion, with
-#' the utilities of Taroni, Bozza and Biedermann (2021) set by two
+#' the utilities of Taroni, Bozza and Biedermann (2020) set by two
 #' indifference probabilities, and, given a loss ratio, into the two-action
 #' rule "identify when the posterior odds exceed the loss ratio" with the
 #' smallest ratio that makes identification the better decision. The prior
@@ -20,7 +20,7 @@
 #' @section Three decisions:
 #' Decisions \eqn{d_1}{d1} identification, \eqn{d_2}{d2} inconclusive,
 #' \eqn{d_3}{d3} exclusion, with the utilities of Table 5.3 of Taroni,
-#' Bozza and Biedermann (2021) on a (0, 1) scale: \eqn{U(d_1, \theta_1) =
+#' Bozza and Biedermann (2020) on a (0, 1) scale: \eqn{U(d_1, \theta_1) =
 #' U(d_3, \theta_2) = 1}{U(d1, theta1) = U(d3, theta2) = 1}, \eqn{U(d_1,
 #' \theta_2) = 0}{U(d1, theta2) = 0}, \eqn{U(d_2, \cdot) = 1 - \alpha}{U(d2,
 #' .) = 1 - alpha}, \eqn{U(d_3, \theta_1) = 1 - \alpha^*}{U(d3, theta1) = 1 -

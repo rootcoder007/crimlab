@@ -1,7 +1,7 @@
 #' Preprocessing of shoeprint images: contrast and filters
 #'
 #' The preprocessing of the ElementAccidentalSensor of Wiesner,
-#' Kaplan-Damary, Eltzner and Huckemann (2021, sec. 17.7.1): inversion so
+#' Kaplan-Damary, Eltzner and Huckemann (2020, sec. 17.7.1): inversion so
 #' that the pattern is bright on a dark background, global or local
 #' contrast adjustment by brightness maps \eqn{I_-}{I-} and \eqn{I_+}{I+},
 #' and Gaussian and Laplacian filters in either order. The result goes to

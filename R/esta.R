@@ -109,7 +109,7 @@
 #' one of the seven; `level` outside (0, 1); `per` not one positive
 #' number; arguments of different lengths (a length of 1 is repeated).
 #'
-#' Kaye (2021, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
+#' Kaye (2020, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
 #' proportion and for a false positive probability.
 #'
 #' Barocas, Hardt and Narayanan (2023, ch. 9, Figure 9.2) show accuracies on new

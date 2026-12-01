@@ -5,7 +5,7 @@
 #' random-effects model (Reitsma et al. 2005; Chu and Cole 2006), fitted by
 #' maximum likelihood with adaptive Gauss-Hermite quadrature, or by the
 #' fixed-effect nonparametric estimator of Zapf et al. (2015) with its
-#' study-level sandwich covariance (Liu, Kafadar, Garrett and Yaffe 2021,
+#' study-level sandwich covariance (Liu, Kafadar, Garrett and Yaffe 2020,
 #' sec. 21.4). In eyewitness research sensitivity is the hit rate and
 #' specificity one minus the false-alarm rate.
 #'
