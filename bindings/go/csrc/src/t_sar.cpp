@@ -31,7 +31,7 @@ void t_sar(tk &T, int) {
   // Koopman: u = 1 gives 1 - 2 / e
   double o[3];
   clab_sarcrc(1, 1, pi, o);
-  tk_eq(T, "sar.crc", o[1], 1 - 2 / std::exp(1.0), 1e-15);
+  tk_eq(T, "sar.crc", o[1], 1 - 2 / std::exp(1.0), 1e-14);  // libm: 1.3e-15 relative seen
   tk_ieq(T, "sar.crcs", clab_sarcrc(0, 1, 1, o), CLAB_EARG);
   // Bayes on three areas: POS 0.55
   const double poc[3] = {0.5, 0.3, 0.2}, D[3] = {0.8, 0.5, 0};

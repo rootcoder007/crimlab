@@ -165,9 +165,20 @@ int clab_lostay(const double *x, const double *w, int n, const double *br, int n
   const double np = pw.val();
   for (int k = 0; k < 6; ++k) fit[k] = kutil::nan();
   if (np >= 2) {
-    const double mu = pl.val() / np;
+    // the logs taken about the log of the smallest stay: equal stays give
+    // deviations of exactly 0, so the variance of the lognormal and the
+    // Pareto's sum below are exactly 0 for them, whatever the last bit of
+    // log() (sum log x / n - log x differed from 0 by rounding)
+    const double lxm = std::log(xm);
+    kutil::ksum pd;
     for (int i = 0; i < n; ++i) {
-      if (x[i] > 0) pl2.add((w ? w[i] : 1.0) * (std::log(x[i]) - mu) * (std::log(x[i]) - mu));
+      if (x[i] > 0) pd.add((w ? w[i] : 1.0) * (std::log(x[i]) - lxm));
+    }
+    const double md = pd.val() / np, mu = lxm + md;
+    for (int i = 0; i < n; ++i) {
+      if (!(x[i] > 0)) continue;
+      const double e = std::log(x[i]) - lxm - md;
+      pl2.add((w ? w[i] : 1.0) * e * e);
     }
     const double s2 = pl2.val() / np;
     const double pi = 3.14159265358979323846;
@@ -175,7 +186,7 @@ int clab_lostay(const double *x, const double *w, int n, const double *br, int n
     fit[0] = s2 > 0 ? 4 - 2 * (-pl.val() - np / 2 * std::log(2 * pi * s2) - np / 2) : kutil::nan();
     const double rate = np / px.val();
     fit[1] = 2 - 2 * (np * std::log(rate) - rate * px.val());
-    const double lr = pl.val() - np * std::log(xm);
+    const double lr = pd.val();
     if (lr > 0) {
       const double al = np / lr;
       fit[2] = 4 - 2 * (np * std::log(al) + np * al * std::log(xm) - (al + 1) * pl.val());

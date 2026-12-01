@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
 #include <numeric>
 #include <string>
@@ -47,11 +48,20 @@ struct View {
 void ticks(double lo, double hi, int n, std::vector<double> &at, std::vector<std::string> &lab) {
   const double raw = (hi - lo) / n;
   if (!(raw > 0)) return;
-  double st = std::pow(10.0, std::floor(std::log10(raw)));
+  // the power of 10 built exactly (a product of tens, or one division by
+  // it), and each tick a multiple of the step: a tick that is a whole
+  // number lands on it exactly, whatever the last bit of pow()
+  const int ex = static_cast<int>(std::floor(std::log10(raw)));
+  double p10 = 1;
+  for (int k = 0; k < std::abs(ex); ++k) p10 *= 10;
+  double st = ex >= 0 ? p10 : 1 / p10;
   const double e = raw / st;
   st *= e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1;
   const int dec = std::max(0, static_cast<int>(-std::floor(std::log10(st) + 1e-9)));
-  for (double v = std::ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-9; v += st) {
+  const double k0 = std::ceil(lo / st - 1e-9);
+  for (int i = 0;; ++i) {
+    const double v = (k0 + i) * st;
+    if (!(v <= hi + st * 1e-9)) break;
     const double t = std::fabs(v) < st * 1e-9 ? 0.0 : v;
     char b[64];
     std::snprintf(b, sizeof b, "%.*f", dec, t);
