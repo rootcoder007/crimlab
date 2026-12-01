@@ -23,32 +23,111 @@ namespace clab {
 
 const char *who = "crimlab";
 
+namespace {
+
+// f formatted into R's transient memory (first 256 bytes, then exactly the
+// size needed), as stop() hands a message to R: R truncates a long one
+// the same way.
+const char *vfmt(const char *f, std::va_list ap) {
+  std::va_list aq;
+  va_copy(aq, ap);
+  std::size_t len = 256;
+  char *buf = R_alloc(len, 1);
+  const int n = std::vsnprintf(buf, len, f, ap);
+  if (n >= 0 && static_cast<std::size_t>(n) >= len) {
+    len = static_cast<std::size_t>(n) + 1;
+    buf = R_alloc(len, 1);
+    std::vsnprintf(buf, len, f, aq);
+  }
+  va_end(aq);
+  return buf;
+}
+
+// "a: b" in R's transient memory
+const char *join(const char *a, const char *b) {
+  const std::size_t n = std::strlen(a) + std::strlen(b) + 3;
+  char *s = R_alloc(n, 1);
+  std::snprintf(s, n, "%s: %s", a, b);
+  return s;
+}
+
+}  // namespace
+
 //' @srrstats {G5.2a} Every message goes through fail() or kchk(), which put
 //'   the raising function's name (clab::who) in front: no two functions
 //'   raise the same message. errs() in tests/testthat/helper.R checks it.
 //' @noRd
 void fail(const char *f, ...) {
   if (clab_intrd(0) != 0) throw Intr{};
-  // The message is formatted into R's transient memory (first 256 bytes,
-  // then exactly the size needed) and handed to R as stop() hands it: R
-  // truncates a long one the same way.
   // (f is never null; saying so keeps gcc's -fsanitize=undefined
   // instrumentation from inventing a null-format path)
   if (f == nullptr) f = "";
-  std::size_t len = 256;
-  char *buf = R_alloc(len, 1);
   std::va_list ap;
   va_start(ap, f);
-  const int n = std::vsnprintf(buf, len, f, ap);
+  const char *m = vfmt(f, ap);
   va_end(ap);
-  if (n >= 0 && static_cast<std::size_t>(n) >= len) {
-    len = static_cast<std::size_t>(n) + 1;
-    buf = R_alloc(len, 1);
-    va_start(ap, f);
-    std::vsnprintf(buf, len, f, ap);
-    va_end(ap);
+  throw Err{join(who, u8esc(m)), nullptr, 0};
+}
+
+void err(const char *f, ...) {
+  std::va_list ap;
+  va_start(ap, f);
+  const char *m = vfmt(f, ap);
+  va_end(ap);
+  throw Err{m, nullptr, 1};
+}
+
+void raise(const Err &e) {
+  if (e.how == 0) Rf_errorcall(R_NilValue, "%s", e.msg);
+  if (e.how == 1) Rf_error("%s", e.msg);
+  Rf_errorcall(PROTECT(lang(e.src)), "%s", e.msg);
+}
+
+namespace {
+std::vector<Warn> warns;
+}
+
+void warn(const char *src, const char *f, ...) {
+  std::va_list ap;
+  va_start(ap, f);
+  const char *m = vfmt(f, ap);
+  va_end(ap);
+  warns.push_back(Warn{m, src != nullptr ? src : "", src != nullptr});
+}
+
+std::size_t nwarn() { return warns.size(); }
+
+void flush(std::size_t n) {
+  // copied into R's transient memory and taken off the list first: a
+  // warning made an error (warn = 2) leaves none behind
+  if (warns.size() <= n) return;
+  const std::size_t k = warns.size() - n;
+  const char **msg = reinterpret_cast<const char **>(R_alloc(k, sizeof(char *)));
+  const char **src = reinterpret_cast<const char **>(R_alloc(k, sizeof(char *)));
+  {
+    std::vector<Warn> w(warns.begin() + static_cast<std::ptrdiff_t>(n), warns.end());
+    warns.resize(n);
+    for (std::size_t i = 0; i < k; ++i) {
+      char *s = R_alloc(w[i].msg.size() + 1, 1);
+      std::memcpy(s, w[i].msg.c_str(), w[i].msg.size() + 1);
+      msg[i] = s;
+      src[i] = nullptr;
+      if (w[i].call) {
+        char *c = R_alloc(w[i].src.size() + 1, 1);
+        std::memcpy(c, w[i].src.c_str(), w[i].src.size() + 1);
+        src[i] = c;
+      }
+    }
   }
-  Rf_errorcall(R_NilValue, "%s: %s", who, u8esc(buf));
+  // no C++ object is alive from here: a warning may jump
+  for (std::size_t i = 0; i < k; ++i) {
+    if (src[i] == nullptr) {
+      Rf_warningcall(R_NilValue, "%s", msg[i]);
+    } else {
+      Rf_warningcall(PROTECT(lang(src[i])), "%s", msg[i]);
+      UNPROTECT(1);
+    }
+  }
 }
 
 namespace {
@@ -118,8 +197,7 @@ void kchk(int code, const char *src) {
   // Rf_error() gives the call of the R function that made the .Call, here
   // the exported one, as before. Where the old .Call sat in a helper, src
   // is that helper's call, parsed only on this error path.
-  if (src == nullptr) Rf_error("%s: %s", who, clab_strerror(code));
-  Rf_errorcall(PROTECT(lang(src)), "%s: %s", who, clab_strerror(code));
+  throw Err{join(who, clab_strerror(code)), src, src == nullptr ? 1 : 2};
 }
 
 void fmt(double x, char *buf, int n) {
@@ -142,7 +220,7 @@ void lfmt(double x, char *buf, int n) {
 
 int ilen(double n, const char *nm) {
   if (n > INT_MAX) {
-    if (nm == nullptr) Rf_error("%s: %s", who, clab_strerror(CLAB_EARG));
+    if (nm == nullptr) throw Err{join(who, clab_strerror(CLAB_EARG)), nullptr, 1};
     fail("`%s` is too long for crimlab: more than %d values.", nm, INT_MAX);
   }
   return static_cast<int>(n);

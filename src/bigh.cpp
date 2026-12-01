@@ -164,13 +164,13 @@ SEXP tor(const V &v) {
 extern "C" {
 
 SEXP C_clab_r_igh(SEXP fn, SEXP args) {
-  if (TYPEOF(fn) != STRSXP || clab::xlen(fn, "fn") != 1) Rf_error("igh: bad function name");
+  if (TYPEOF(fn) != STRSXP || clab::xlen(fn, "fn") != 1) clab::err("igh: bad function name");
   const char *f = CHAR(STRING_ELT(fn, 0));
   int k = 0;
   for (; k < igh::nfns; ++k) {
     if (std::strcmp(igh::fns[k].name, f) == 0) break;
   }
-  if (k == igh::nfns) Rf_error("igh: no function %s", f);
+  if (k == igh::nfns) clab::err("igh: no function %s", f);
   clab::who = igh::fns[k].name;
   // a NULL seed draws one from R's generator, as the session's stream would
   int seed = 0;
@@ -219,7 +219,7 @@ SEXP C_clab_r_igh(SEXP fn, SEXP args) {
   }
   if (code != CLAB_OK) clab::fail("%s", msg);
   for (R_xlen_t j = 0; j < XLENGTH(wv); ++j) {
-    Rf_warningcall(R_NilValue, "%s", clab::u8esc(Rf_translateCharUTF8(STRING_ELT(wv, j))));
+    clab::warn(nullptr, "%s", clab::u8esc(Rf_translateCharUTF8(STRING_ELT(wv, j))));
   }
   UNPROTECT(2);
   return res;

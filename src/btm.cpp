@@ -146,11 +146,11 @@ std::vector<double> evtimes(SEXP times, double hor, int nmin) {
 void tiewarn(const std::vector<double> &t, const char *fn) {
   for (std::size_t i = 1; i < t.size(); ++i) {
     if (t[i] == t[i - 1]) {
-      Rf_warningcall(R_NilValue,
-                     "%s: some times are tied; events at one instant do not excite each "
-                     "other. Times recorded to a resolution (days, say) are better spread "
-                     "across it first (`res`).",
-                     fn);
+      clab::warn(nullptr,
+                 "%s: some times are tied; events at one instant do not excite each "
+                 "other. Times recorded to a resolution (days, say) are better spread "
+                 "across it first (`res`).",
+                 fn);
       return;
     }
   }
@@ -272,11 +272,11 @@ SEXP C_clab_r_hwkfit(SEXP times, SEXP hor, SEXP kernel, SEXP base, SEXP per, SEX
   SEXP branch = p(clab::nvec(4, bn, br));
   clab::ichk(CLAB_OK);
   if (eta > 0.99) {
-    Rf_warningcall(R_NilValue,
-                   "hwkfit: the branching ratio is %.3f, near 1: the fit is near-critical "
-                   "and probably mistakes a trend or a cycle for contagion (try base = "
-                   "\"cycle\").",
-                   eta);
+    clab::warn(nullptr,
+               "hwkfit: the branching ratio is %.3f, near 1: the fit is near-critical "
+               "and probably mistakes a trend or a cycle for contagion (try base = "
+               "\"cycle\").",
+               eta);
   }
   SEXP tt = dvec(p, t.data(), n);
   SEXP cmp = frame(p, {{"kernel", ck}, {"base", cb}, {"loglik", cl}, {"k", ckp}, {"aic", ca},
@@ -450,10 +450,10 @@ SEXP C_clab_r_trndrr(SEXP y, SEXP x, SEXP expo, SEXP seas, SEXP alt, SEXP level)
   if (lo == hi && (lo == 0 || hi == n - 1)) {
     // all the events in the first or the last period: no finite trend
     rr[0] = lo == 0 ? 0.0 : R_PosInf;
-    Rf_warningcall(R_NilValue,
-                   "trndrr: every event falls in the %s period: the trend has no finite "
-                   "estimate.",
-                   lo == 0 ? "first" : "last");
+    clab::warn(nullptr,
+               "trndrr: every event falls in the %s period: the trend has no finite "
+               "estimate.",
+               lo == 0 ? "first" : "last");
   } else {
     double beta[2], vb[4], vc[4], st[8];
     int al[2], iw[2];

@@ -389,9 +389,9 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
       ok[f] = true;
     } else {
       clab::ichk(rc);
-      Rf_warningcall(R_NilValue,
-                     "cntreg: the negative binomial fit failed (theta has no finite "
-                     "estimate); its rows are NA.");
+      clab::warn(nullptr,
+                 "cntreg: the negative binomial fit failed (theta has no finite "
+                 "estimate); its rows are NA.");
     }
   }
   if (dogee) {
@@ -403,9 +403,9 @@ SEXP C_clab_r_cntreg(SEXP y, SEXP grp, SEXP adj, SEXP expo, SEXP clus, SEXP ref,
       ok[2] = true;
     } else {
       clab::ichk(rc);
-      Rf_warningcall(R_NilValue,
-                     "cntreg: the GEE fit failed (the exchangeable working correlation "
-                     "is not positive definite, or the scoring diverged); its rows are NA.");
+      clab::warn(nullptr,
+                 "cntreg: the GEE fit failed (the exchangeable working correlation "
+                 "is not positive definite, or the scoring diverged); its rows are NA.");
     }
   }
   const double fc = adjc && ncl > 1 ? static_cast<double>(ncl) / (ncl - 1) : 1.0;

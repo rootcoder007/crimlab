@@ -49,6 +49,10 @@ SEXP C_clab_r_pwrs(SEXP root, SEXP nvml, SEXP smi, SEXP ioreg, SEXP skip, SEXP p
     }
     c.pid = TYPEOF(pid) == INTSXP && clab::xlen(pid, "pid") == 1 && INTEGER(pid)[0] != NA_INTEGER ? INTEGER(pid)[0] : 0;
     txt = pwr::put(pwr::snap(c));
+  } catch (const clab::Err &) {
+    throw;
+  } catch (const clab::Intr &) {
+    throw;
   } catch (...) {
     ok = false;
   }
@@ -78,6 +82,10 @@ SEXP C_clab_r_pwrd(SEXP snaps, SEXP rated) {
       r = pwr::rows(s, rt);
       T = s.back().t - s.front().t;
     }
+  } catch (const clab::Err &) {
+    throw;
+  } catch (const clab::Intr &) {
+    throw;
   } catch (...) {
     err = 3;
   }

@@ -3,8 +3,9 @@
 // The R binding of libcrimlab: each entry point unpacks R vectors, calls one
 // kernel and packs the result. The R wrappers have checked every argument, so
 // a non-zero code here means the two layers disagree; it is reported in the
-// kernel's own words. No C++ object with a destructor is alive when
-// Rf_error() jumps.
+// kernel's own words. A refusal is thrown as clab::Err and a warning kept
+// by clab::warn(); the entry point raises them once the binding's frames
+// are gone, so no R jump crosses a C++ frame.
 //
 // Interrupts. The kernels poll rintr() (clab_onintr), which runs R's check
 // inside R_ToplevelExec(): an interrupt there ends that check only, never
@@ -47,6 +48,8 @@ template <class... A, SEXP (*F)(A...)>
 struct Safe<F> {
   static SEXP call(A... a) {
     clab_intrd(1);
+    const std::size_t w0 = clab::nwarn();
+    clab::Err e{nullptr, nullptr, 0};
     bool stop = false;
     const char *bad = nullptr;
     SEXP r = R_NilValue;
@@ -54,6 +57,8 @@ struct Safe<F> {
       r = F(a...);
     } catch (const clab::Intr &) {
       stop = true;
+    } catch (const clab::Err &x) {
+      e = x;
     } catch (const std::bad_alloc &) {
       bad = "not enough memory for this size.";
     } catch (const std::length_error &) {
@@ -64,9 +69,14 @@ struct Safe<F> {
     } catch (...) {
       bad = "an unexpected internal error.";
     }
+    // the binding has unwound: its warnings, then its error or interrupt
+    PROTECT(r);
+    clab::flush(w0);
+    UNPROTECT(1);
     const bool hit = clab_intrd(1) != 0 || stop;
     if (hit) Rf_onintr();  // returns only while R holds interrupts back
     if (bad != nullptr) Rf_errorcall(R_NilValue, "%s: %s", clab::who, clab::u8esc(bad));
+    if (e.msg != nullptr && !hit) clab::raise(e);
     return hit ? R_NilValue : r;
   }
 };
@@ -85,7 +95,7 @@ int len(SEXP x) { return clab::ilen(static_cast<double>(XLENGTH(x)), nullptr); }
 
 void check(int code) {
   if (code == CLAB_EINTR || clab_intrd(0) != 0) throw clab::Intr{};
-  if (code != CLAB_OK) Rf_error("%s: %s", clab::who, clab_strerror(code));
+  if (code != CLAB_OK) clab::err("%s: %s", clab::who, clab_strerror(code));
 }
 
 SEXP named_list(int n, const char *const *names) {
