@@ -49,6 +49,12 @@ for f in ["README.md", "NEWS.md"] + glob.glob("vignettes/*.Rmd"):
         open(f, "w", encoding="utf-8").write(t)
 PY
 python3 "$src/dev/cran_merge_vignettes.py"
+# byte-compiled, as rmoriebricklayer's CRAN copy is: with 143k lines of R
+# this keeps CRAN's Windows check inside its ten minutes
+# byte-compiled, as the CRAN copy of rmoriebricklayer is: it keeps the
+# Windows check of CRAN inside its ten minutes
+sed -i '/^ByteCompile:/d' DESCRIPTION
+printf 'ByteCompile: yes\n' >> DESCRIPTION
 cd "$out"
 NOT_CRAN=true CRIMLAB_PNGQ="$src/dev/pngq.py" R CMD build "$pkg" > "$out/build_$pkg.log" 2>&1 || { tail -20 "$out/build_$pkg.log" >&2; exit 1; }
 if tar tzf "$out"/${pkg}_*.tar.gz | grep -E '[.](o|so|dll|gcno|gcda|gcov)$|demo[.]svg$'; then
