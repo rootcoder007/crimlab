@@ -188,7 +188,7 @@ test_that("the dispersion models equal the reference implementation", {
     seed = 5, grid = c(-2, 6, -2, 6, 4, 4)
   )
   expect_equal(
-    c(p$x, p$y, p$mean_x, p$meany, p$concentration), ref$lg1,
+    c(p$x, p$y, p$meanx, p$meany, p$concentration), ref$lg1,
     tolerance = tol
   )
   p <- lagrprt(3, 0, 0, 1, 1, 1, 1, 1, 2, seed = -7)

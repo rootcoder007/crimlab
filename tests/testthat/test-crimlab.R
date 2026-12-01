@@ -503,7 +503,7 @@ test_that("every exported function answers one valid call in its shape", {
          c("field", "mass", "cfl", "difn", "stabn", "stable", "dt",
            "substeps", "x", "y", "dx", "dy", "units", "title")),
     list(quote(lagrprt(2, 0, 0, 1, 0, 1, 1, 1, 1)),
-         c("x", "y", "mean_x", "meany", "grid")),
+         c("x", "y", "meanx", "meany", "grid")),
     list(quote(plmfld(1, 1, 1, c(100, 200), 0)),
          c("field", "x", "y", "dx", "dy", "units", "title")),
     list(quote(crfpm25(12)),

@@ -244,7 +244,7 @@
 #'   \code{dt}, \code{substeps}, the axes \code{x} and \code{y}, \code{dx},
 #'   \code{dy}, \code{units} and \code{title}. \code{lagrprt()}: a list of
 #'   class \code{lagrprt} with \code{x}, \code{y} (final particle
-#'   positions), \code{mean_x}, \code{meany}, \code{grid} (as given) and,
+#'   positions), \code{meanx}, \code{meany}, \code{grid} (as given) and,
 #'   with a grid, \code{concentration} (an \code{nx} by \code{ny} matrix of
 #'   particle density per unit area, summing to the share of particles
 #'   inside the grid divided by the cell area).
@@ -320,7 +320,7 @@
 #' p <- lagrprt(2000, x0 = 0, y0 = 0, u = 1, v = 0, kx = 1, ky = 1,
 #'              dt = 1, nsteps = 10, seed = 1,
 #'              grid = c(-10, 30, -20, 20, 8, 8))
-#' c(p$mean_x, p$meany)
+#' c(p$meanx, p$meany)
 #'
 #' # inputs that cannot be right are refused
 #' try(pgsig(100, "G"))
@@ -539,7 +539,7 @@ lagrprt <- function(
     .lgnorm(n, c(x0, y0, u, v, kx, ky, dt), nsteps, seed, g, normals, f)
   }
   out <- list(
-    x = p[[1L]], y = p[[2L]], mean_x = p[[3L]][1L], meany = p[[3L]][2L],
+    x = p[[1L]], y = p[[2L]], meanx = p[[3L]][1L], meany = p[[3L]][2L],
     grid = grid
   )
   if (!is.null(grid)) out$concentration <- p[[4L]]
@@ -698,7 +698,7 @@ print.plmfld <- function(x, ...) {
 print.lagrprt <- function(x, ...) {
   cat(sprintf(
     "Lagrangian particles: %d, mean position x = %s, y = %s\n",
-    length(x$x), format(x$mean_x), format(x$meany)
+    length(x$x), format(x$meanx), format(x$meany)
   ))
   cat(sprintf(
     "x from %s to %s, y from %s to %s\n", format(min(x$x)), format(max(x$x)),

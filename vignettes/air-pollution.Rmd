@@ -68,7 +68,7 @@ round(f$mass, 3)
 p <- lagrprt(2000, x0 = 0, y0 = 0, u = 1, v = 0, kx = 1, ky = 1,
              dt = 1, nsteps = 10, seed = 1,
              grid = c(-10, 30, -20, 20, 8, 8))
-c(p$mean_x, p$meany)
+c(p$meanx, p$meany)
 
 # inputs that cannot be right are refused
 try(pgsig(100, "G"))
