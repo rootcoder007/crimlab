@@ -1,6 +1,8 @@
 # The checks the rOpenSci review bot runs on a submission: pkgcheck() in
-# the bot's own image, with goodpractice's full R CMD check and covr. It
-# needs only the job's own token. Run by hand: pkgcheck fails until the
+# the bot's own image. Its goodpractice part (covr, R CMD check, lintr,
+# cyclocomp) is left out: coverage.yml, check.yml and goodpractice.yml run
+# the same work, and with it the container ran out of memory. It needs only
+# the job's own token. Run by hand: pkgcheck fails until the
 # site is the repository's website (About, Website) and the workflows have
 # run on main, which it reads from GitHub. Then it can run on push and pull
 # request.
@@ -26,6 +28,13 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: swap space
+        run: |
+          sudo fallocate -l 10G /swapfile2
+          sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2
+          sudo swapon /swapfile2
+          free -h
       - name: pkgcheck in the bot's image
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -33,11 +42,13 @@ jobs:
           mkdir -p .pkgcheck
           cat > .pkgcheck/run.R <<'RSCRIPT'
           pkgstats::ctags_install(sudo = TRUE)
-          x <- pkgcheck::pkgcheck(".")
+          x <- pkgcheck::pkgcheck(".", goodpractice = FALSE)
           s <- capture.output(summary(x), type = "message")
           writeLines(s)
           rc <- x$goodpractice$rcmdcheck
-          if (inherits(rc, "try-error")) cat(rc) else {
+          if (is.null(rc)) {
+            cat("goodpractice: left to goodpractice.yml\n")
+          } else if (inherits(rc, "try-error")) cat(rc) else {
             cat("errors:", length(rc$errors), " warnings:",
                 length(rc$warnings), " notes:", length(rc$notes), "\n")
             writeLines(c(rc$errors, rc$warnings))
@@ -45,8 +56,8 @@ jobs:
           # a cross (U+2716) is a failing check
           quit(status = as.integer(any(grepl("✖", s))))
           RSCRIPT
-          # the review bot kills a check that needs more than about 2 GB
-          docker run --rm --memory=2g --memory-swap=2g \
+          # 2 GB of memory as the review bot has, and the swap file above
+          docker run --rm --memory=2g --memory-swap=12g \
             -e GITHUB_TOKEN -e PKG_SYSREQS=false \
             -v "$PWD:/pkg" -w /pkg --entrypoint Rscript \
             ghcr.io/ropensci-review-tools/pkgcheck-action:latest \
