@@ -58,7 +58,8 @@
 #' @return A list of class `crstn`: `fc` the forecast of the next `h`
 #'   periods (flat); `fit` the in-sample one-step forecasts; `z` the last
 #'   smoothed size, `p` the last smoothed interval (Croston, SBA) or `d`
-#'   the last smoothed chance of demand (TSB); `mse`; `type`, `a`, `b`.
+#'   the last smoothed chance of demand (TSB); `mse` (`NA` when no period
+#'   has a forecast); `type`, `a`, `b`.
 #' @references
 #' Croston, J. D. (1972). Forecasting and stock control for intermittent
 #' demands. *Operational Research Quarterly* 23, 289-303.

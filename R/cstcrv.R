@@ -89,7 +89,8 @@
 #'
 #' @section Edge cases:
 #' Missing values are refused, as are negative costs and a total cost
-#' of 0. A mean score of exactly 0 gives an area that is not a number.
+#' of 0, and fewer than four rows. A mean score of exactly 0 gives an area
+#' that is not a number.
 #' Constant priorities give the diagonal (area 0).
 #'
 #' @param pri The priority of each row: larger is treated first (for a
@@ -100,8 +101,8 @@
 #' @param cost The cost of treating each row, or a score of it: one
 #'   number for every row or one per row, none negative. Default `1`.
 #' @param q The shares treated at which the curve is reported: above 0,
-#'   at most 1.
-#' @param nboot The half-sample replicates: a whole number, 0 for no
+#'   at most 1. Default `seq(0.1, 1, 0.1)`.
+#' @param nboot The half-sample replicates: a whole number, 0 or 1 for no
 #'   standard errors. Default `200`.
 #' @param seed The seed of the replicates; the random number state is
 #'   restored afterwards. Default `1`.
@@ -183,7 +184,7 @@ print.cstcrv <- function(x, ...) {
 
 #' @rdname cstcrv
 #' @param by For `plot()`: `"cost"` to draw the gain against the
-#'   cumulative cost, `"share"` against the share treated.
+#'   cumulative cost (the default), `"share"` against the share treated.
 #' @export
 plot.cstcrv <- function(x, by = c("cost", "share"), ...) {
   .pck(x, "cstcrv", c("curve", "tot"))

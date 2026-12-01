@@ -49,10 +49,11 @@
 #' pen.value = p)`.
 #'
 #' @param y The series in time order: finite numbers, at least two.
-#' @param pen The penalty per change: one number from 0 (default
-#'   `2 * log(length(y))`).
-#' @param s2 The noise variance: one number above 0 (default the robust
-#'   estimate above).
+#' @param pen The penalty per change: one number from 0. `NULL` (the
+#'   default) is `2 * log(length(y))`.
+#' @param s2 The noise variance: one number above 0. `NULL` (the default)
+#'   takes the robust estimate above, or the variance of `y` when that is
+#'   0, or 1 when both are 0.
 #' @param minseg The shortest segment: one whole number from 1. Default `1`.
 #' @return A list of class `cpelt`: `cpts` the last period of every
 #'   segment but the final one; `seg`, a data frame (`start`, `end`, `n`,
