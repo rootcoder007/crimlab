@@ -132,10 +132,16 @@ tfarim	1e-7	1e-20	with fused multiply-adds (built with contraction on, as distri
 udscl	1e-14	1e-15	with fused multiply-adds (built with contraction on, as distributions may) coordinates that are zero up to rounding: 2.2e-16 absolute
 ulcate	1e-10	0	with fused multiply-adds (built with contraction on, as distributions may) an estimate iterated to a tolerance: 1e-11 relative
 zicnt	5e-8	0	with fused multiply-adds (built with contraction on, as distributions may) the zero-inflated fit by quasi-Newton to a tolerance: 7e-9 relative (macOS libm 1.9e-9)
-hwfc	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the Holt-Winters smoothing sums: 3.3e-12 relative; the optimiser takes the same steps (a different path would move results by its 1e-8 stopping tolerance)
-fcroll	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the rolling Holt-Winters refits: 8.4e-12 relative in a mean error near zero; same optimiser steps as hwfc
+hwfc	5e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the Holt-Winters smoothing sums: 3.3e-12 relative, with x87 (32-bit x86 without SSE2) residuals 1.3e-11; the optimiser takes the same steps (a different path would move results by its 1e-8 stopping tolerance)
+fcroll	5e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) the rolling Holt-Winters refits: 8.4e-12 relative in a mean error near zero, 1.2e-11 with x87; same optimiser steps as hwfc
 tpbhm	1e-11	0	with fused multiply-adds (macOS arm64 clang, contraction on) group means that nearly cancel: 1.4e-12 relative (3.9e-15 absolute)
 snapln	1e-12	1e-8	with lonlat the feet are metres from the centre of the projection, whose longitude is the atan2 of summed sines and cosines: libms differ there by one unit in the last place of -79.39 degrees (1.42e-14), which is 1.143e-9 m at latitude 43.65, the whole residual (musl and FreeBSD 0 against glibc 1.1433e-9)
 gtwreg	1e-12	1e-15	residuals that cancel to about 2e-4 of the response: their last digits are rounding of the kernel weights (exp()), 4.4e-16 absolute with another C library
 smacf	1e-12	1e-17	the stress of a nearly exact fit (about 2e-6) is a sum of squared residuals that cancel: 2.6e-18 absolute with another C library
 eqproj	1e-12	1e-8	without lon0 the centre is the circular mean of the longitudes, through sin, cos and atan2: one unit in the last place of it (1.4e-14 degrees) moves x by 1.1e-9 m
+rndtst	1e-12	1e-15	differences of means of values near 1.52 that cancel to about 1e-5: with x87 their last digits are the rounding of the values, 4.4e-16 absolute
+gbtrj:se	0.1	0	the two groups separate the outcomes, so a slope is not identified and its standard error (about 2e5) is the inverse of a near-zero curvature: with x87 it moves by 5.7e-2 relative, z and p with it	1,1,1]},"id":"id","y":"y","time":"t","k":2,"deg":1,"model":"logit"}
+gbtrj:z	0.1	0	as gbtrj:se	1,1,1]},"id":"id","y":"y","time":"t","k":2,"deg":1,"model":"logit"}
+gbtrj:p	1e-6	0	as gbtrj:se: p of such a z is 1 to 2.4e-7	1,1,1]},"id":"id","y":"y","time":"t","k":2,"deg":1,"model":"logit"}
+poltr:cut	0	0.4	with 8 bins two cuts of x2 at the second node give the same cost: x87 rounding picks the other one (-0.37 for -0.69), the same leaves and actions	"depth":2,"bins":8,"cost":0.20000000000000001}
+ediv:p	0	0.051	one of the 19 permutations has a statistic equal to the observed one up to rounding: x87 counts it, x86-64 does not (p 1 for 0.95)	"nperm":19,"minseg":4,"seed":5}
