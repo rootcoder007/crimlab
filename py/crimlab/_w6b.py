@@ -863,7 +863,7 @@ def gform(y: Any, d: Any, x: Any, est: str = "gform", fam: str = "gauss", int: b
     >>> a = [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0] + [1] * 9
     >>> y = [0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0]
     >>> r = gform(y, a, l, fam="binom", int=True, reps=0, seed=1)
-    >>> [round(v, 6) for v in r["res"]["est"]]
+    >>> [round(v, 6) + 0.0 for v in r["res"]["est"]]  # -0.0 printed as 0.0
     [0.5, 0.5, 0.0, 1.0]
     """
     return jcall("gform", y=y, d=d, x=x, est=est, fam=fam, int=int, reps=reps, seed=seed, level=level)
