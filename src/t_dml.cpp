@@ -697,11 +697,13 @@ void t_arm(tk &t) {
       tk_ieq(t, "arm.dml", clab_dmlx(md, sc, nullptr, n, 0, y, d, nullptr, nullptr, f, 1, 1,
                                      nullptr, 0, 0, &l, &l, 0.01, 0, pr, est, psi, w, iw),
              CLAB_OK);
-      for (int i = 0; i < 2 * n; ++i) g[i] = -1e300;
+      // a sentinel exact in double and long double: with x87 excess precision
+      // the constant -1e300 is a long double that no stored double equals
+      for (int i = 0; i < 2 * n; ++i) g[i] = -0x1p1000;
       tk_ieq(t, "arm.rc", clab_dmlarm(md, sc, y, d, pr, n, f, 1, 0.01, a, w, g), CLAB_OK);
       tk_near(t, "arm.diff", a[0] - a[2], est[0], 1e-12);
       if (sc == 1) {
-        tk_ieq(t, "arm.sc.att", g[0] == -1e300 ? 1 : 0, 1);
+        tk_ieq(t, "arm.sc.att", g[0] == -0x1p1000 ? 1 : 0, 1);
         continue;
       }
       // each arm's mean is the mean of its scores (TMLE: at convergence)

@@ -596,7 +596,13 @@ int pickc(const Path &p, const std::vector<double> &u, int mthd, double ratio, b
   const std::size_t m = p.tp.size();
   const double n = p.tp[0] + p.fp[0];
   capped = false;
-  auto ok = [&](std::size_t k) { return p.can[k] && (!hcap || (p.tp[k] + p.fp[k]) / n <= cap); };
+  // the share flagged, rounded to a double as R stores it before comparing
+  // (with excess precision, x87, 3 / 10 unrounded is above the double 0.3)
+  auto use = [&](std::size_t k) -> double {
+    const double v = (p.tp[k] + p.fp[k]) / n;
+    return v;
+  };
+  auto ok = [&](std::size_t k) { return p.can[k] && (!hcap || use(k) <= cap); };
   if (mthd == 3) {
     for (std::size_t k = 0; k < m; ++k) {
       if (ok(k)) return sat<int>(k);
@@ -605,8 +611,9 @@ int pickc(const Path &p, const std::vector<double> &u, int mthd, double ratio, b
   }
   if (mthd == 2) {
     std::size_t k = 0;
-    for (double x : u) k += x <= 1 / (1 + ratio);
-    if (!hcap || (p.tp[k] + p.fp[k]) / n <= cap) return sat<int>(k);
+    const double pb = 1 / (1 + ratio);
+    for (double x : u) k += x <= pb;
+    if (!hcap || use(k) <= cap) return sat<int>(k);
     capped = true;
     for (std::size_t q = k + 1; q < m; ++q) {
       if (ok(q)) return sat<int>(q);
