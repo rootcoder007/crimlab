@@ -3448,7 +3448,7 @@ inline bool gbdat(Ctx &c, const Pp &a, int model, int dg, Gb &m) {
   std::sort(m.tm.begin(), m.tm.end());
   m.tm.erase(std::unique(m.tm.begin(), m.tm.end()), m.tm.end());
   const int nt = sat<int>(m.tm.size());
-  if (dg >= nt) return ckstop(c, "`dg` must be below the number of distinct times, %d", nt);
+  if (dg >= nt) return ckstop(c, "`deg` must be below the number of distinct times, %d", nt);
   m.ce = (m.tm.front() + m.tm.back()) / 2;
   m.sc = nt > 1 ? (m.tm.back() - m.tm.front()) / 2 : 1;
   std::vector<double> x;

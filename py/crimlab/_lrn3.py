@@ -264,9 +264,9 @@ def xgbst(x: Any, y: Any, fam: Any = "gaussian", ntree: Any = 100, eta: Any = 0.
     *The Annals of Statistics*, 29(5), 1189-1232.
     `https://doi.org/10.1214/aos/1013203451 <https://doi.org/10.1214/aos/1013203451>`__
 
-    Boehmke, B. and Greenwell, B. (2020). *Hands-On Machine Learning with R*. Chapman
-    and Hall/CRC, Boca Raton, ch. 12. `https://doi.org/10.1201/9780367816377
-    <https://doi.org/10.1201/9780367816377>`__
+    Boehmke, B. and Greenwell, B. M. (2019). *Hands-On Machine Learning with R*.
+    Chapman and Hall/CRC (Taylor and Francis), Boca Raton, ch. 12.
+    `https://doi.org/10.1201/9780367816377 <https://doi.org/10.1201/9780367816377>`__
 
     Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed.
     Springer, Cham, ch. 6, pp. 259-289. `https://doi.org/10.1007/978-3-319-44048-4

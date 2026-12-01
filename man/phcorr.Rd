@@ -92,7 +92,8 @@ plot(p)
 \references{
 Kuglin, C. D. and Hines, D. C. (1975). The phase correlation image
 alignment method. In \emph{Proceedings of the IEEE International
-Conference on Cybernetics and Society}, 163-165.
+Conference on Cybernetics and Society}, New York, 163-165. Equations
+(1) and (2), p. 163.
 
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,

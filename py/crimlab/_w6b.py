@@ -87,7 +87,8 @@ def runtst(x: Any, thr: Any = None, type: str = "ab", alt: str = "two", narm: bo
 
     **Exact null distribution**
 
-    Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3), for :math:`k \ge 1`:
+    Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3; Wald and Wolfowitz
+    1940, eqs. 7 and 8, p. 150), for :math:`k \ge 1`:
 
     .. math::
 
@@ -119,17 +120,17 @@ def runtst(x: Any, thr: Any = None, type: str = "ab", alt: str = "two", narm: bo
 
        E R = 1 + \frac{2 n_1 n_2}{n}, \qquad \mathrm{Var}\, R = \frac{2 n_1 n_2 (2 n_1 n_2 - n)}{n^2 (n - 1)}
 
-    for ``"ab"`` (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8) and
-    :math:`E R = (2m - 1)/3`, :math:`\mathrm{Var}\, R = (16 m - 29) / 90` for ``"ud"`` (Levene and
-    Wolfowitz 1944; exact for :math:`m \ge 4`, and 2/9 is used at :math:`m = 3`), with the
-    continuity correction of eq. 3.2.11: :math:`z_l = (r + 0.5 - E R) / \mathrm{sd}` and
-    :math:`p_z = \Phi(z_l)` for ``"less"``, :math:`z_g = (r - 0.5 - E R) / \mathrm{sd}` and
-    :math:`p_z = 1 - \Phi(z_g)` for ``"greater"``, and
-    :math:`p_z = \min\{1, 2 \min(\Phi(z_l), 1 - \Phi(z_g))\}` for ``"two"`` (``z`` is then
-    :math:`z_l` when :math:`r < E R` and :math:`z_g` otherwise). The exact ``p`` is the
-    one to report; ``pz`` is for comparison with software that gives only the
-    approximation (``tseries::runs.test()`` gives ``"ab"`` at the mean of a two-valued
-    factor without the continuity correction, so its p differs).
+    for ``"ab"`` (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8; Wald and Wolfowitz
+    1940, eqs. 12 and 13, p. 151) and :math:`E R = (2m - 1)/3`,
+    :math:`\mathrm{Var}\, R = (16 m - 29) / 90` for ``"ud"`` (Levene and Wolfowitz 1944; exact
+    for :math:`m \ge 4`, and 2/9 is used at :math:`m = 3`), with the continuity correction
+    of eq. 3.2.11: :math:`z_l = (r + 0.5 - E R) / \mathrm{sd}` and :math:`p_z = \Phi(z_l)` for
+    ``"less"``, :math:`z_g = (r - 0.5 - E R) / \mathrm{sd}` and :math:`p_z = 1 - \Phi(z_g)` for
+    ``"greater"``, and :math:`p_z = \min\{1, 2 \min(\Phi(z_l), 1 - \Phi(z_g))\}` for ``"two"``
+    (``z`` is then :math:`z_l` when :math:`r < E R` and :math:`z_g` otherwise). The exact
+    ``p`` is the one to report; ``pz`` is for comparison with software that gives only
+    the approximation (``tseries::runs.test()`` gives ``"ab"`` at the mean of a
+    two-valued factor without the continuity correction, so its p differs).
 
     **Assumptions and edge cases**
 

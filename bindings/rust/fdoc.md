@@ -9434,8 +9434,9 @@ the best pair as the authors' own implementation steps them (toolmaRk 0.0.2,
 `chumbley_non_random()`, whose values this function reproduces): with windows numbered from
 1 to \\\(n\_r\\\) by their start, a step backward is taken while the next start is at least
 1, a step forward while it is below \\\(n\_r\\\), so the window flush with the end of a
-profile is never used while the one flush with its start is. The asymmetry is that of the
-reference software and is kept.
+profile is never used while the one flush with its start is. Hadler and Morris (2018, p. 851) fix only steps of `wval` from the best pair with no pixel shared between windows;
+which boundary windows are used is not stated there. The asymmetry is that of the reference
+software and is kept.
 
 ### Arguments
 
@@ -11029,14 +11030,15 @@ regular), and for the first order
 n\}\\Big\) \\frac\{P\}\{n\}\, \\qquad \\mathrm\{se\} \= \\sqrt\{\\frac\{4 \- \\pi\}\{4 \\pi
 \\lambda n\}\}\, \\qquad z \= \\frac\{\\bar r\_1 \- E\}\{\\mathrm\{se\}\}\,\$\$
 
-with \\\(E\\\) the plain or Donnelly expectation (Clark and Evans 1954; Donnelly 1978). The
-Monte Carlo p-values are \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\le \\bar r\\\}\) \/ \(1 \+
-B\)\\\) against clustering and \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\ge \\bar r\\\}\) \/ \(1 \+
-B\)\\\) against regularity, over the \\\(B\\\) = `nsim` simulated patterns. Notation:
-\\\(r\_\{ik\}\\\) the distance from point \\\(i\\\) to its \\\(k\\\)-th nearest other
-point. Algorithm: a grid search of neighbours; simulated patterns are uniform in `win` from
-`seed`. Assumptions: under the null, a homogeneous Poisson process in the rectangle; a
-study area that is not a rectangle biases the expectation.
+with \\\(E\\\) the plain or Donnelly expectation (Clark and Evans 1954; Donnelly 1978, as
+given in Dixon 2006, eq. 6, p. 2; checked against Dixon 2013, eqs. 3-5, p. 2, and the
+example on p. 5). The Monte Carlo p-values are \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\le \\bar
+r\\\}\) \/ \(1 \+ B\)\\\) against clustering and \\\(\(1 \+ \\\#\\\{\\bar r\^\* \\ge \\bar
+r\\\}\) \/ \(1 \+ B\)\\\) against regularity, over the \\\(B\\\) = `nsim` simulated
+patterns. Notation: \\\(r\_\{ik\}\\\) the distance from point \\\(i\\\) to its \\\(k\\\)-th
+nearest other point. Algorithm: a grid search of neighbours; simulated patterns are uniform
+in `win` from `seed`. Assumptions: under the null, a homogeneous Poisson process in the
+rectangle; a study area that is not a rectangle biases the expectation.
 
 ### References
 
@@ -11049,7 +11051,14 @@ randomly distributed individuals. *Ecology*, 37(2), 391-394.
 
 Donnelly, K. P. (1978). Simulations to determine the variance and edge effect of total
 nearest-neighbour distance. In I. Hodder (ed.), *Simulation Studies in Archaeology*, 91-95.
-Cambridge University Press.
+Cambridge University Press, Cambridge. Not read here; as cited in Dixon (2013, ref. 20) and
+Dixon (2006, ref. 31).
+
+Dixon, P. M. (2006). Nearest neighbor methods. In *Encyclopedia of Environmetrics*. John
+Wiley \& Sons (first published 2002). <https://doi.org/10.1002/9780470057339.van007>
+
+Dixon, P. M. (2013). Nearest neighbor methods. In *Encyclopedia of Environmetrics*, 2nd ed.
+John Wiley \& Sons. <https://doi.org/10.1002/9780470057339.van007.pub2>
 @@ ripk
 Ripley's K function.
 
@@ -16114,9 +16123,19 @@ American Association of State Highway and Transportation Officials (2010). *High
 Manual*, 1st edition, volume 1, chapter 4, sections 4.4.2.9 and 4.4.2.10, pp. 4-52 to 4-58,
 equations 4-18 to 4-25. AASHTO, Washington, DC. ISBN 978-1-56051-477-0.
 
+Srinivasan, R., Gross, F., Lan, B. and Bahar, G. (2016). *Reliability of Safety Management
+Methods: Network Screening*. FHWA-SA-16-037. Federal Highway Administration, Office of
+Safety, Washington, DC. Table 1, p. 5 (both measures are not affected by regression to the
+mean when based on a long period).
+
+Federal Highway Administration (n.d.). *Screening Your Network to Improve Roadway Safety
+Performance - Getting Started*. FHWA-SA-17-008. Federal Highway Administration, Washington,
+DC. (A worked example of the method with HSM equations 4-18 to 4-23; its alpha uses the
+threshold proportion where equation 4-21 uses the mean proportion.)
+
 Midwest Research Institute (2002). *White Paper for Module 1: Network Screening*. Federal
-Highway Administration, Washington, DC (the source the HSM cites for the method; not read
-here).
+Highway Administration, U.S. Department of Transportation, Washington, DC. As cited in the
+Highway Safety Manual (2010), chapter 4, reference 6, p. 4-84 (not read here).
 @@ slwin
 Sliding-window and peak-searching screening along a route.
 
@@ -16625,8 +16644,13 @@ Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety Analytics and Mo
 Elsevier, Amsterdam. ISBN 978-0-12-816818-9. Chapter 11, section 11.5.2, pp. 376-377,
 equations 11.1 to 11.3.
 
-Hayward, J. C. (1971). Near misses as a measure of safety at urban intersection. Thesis,
-The Pennsylvania State University (cited from Lord et al.; not read here).
+Hayward, J. C. (1971). Near misses as a measure of safety at urban intersection. Master's
+thesis, The Pennsylvania State University (cited from Lord et al.; not read here).
+
+Jiao, Y., Calvert, S. C., van Cranenburgh, S. and van Lint, H. (2026). Learning collision
+risk proactively from naturalistic driving data at scale. *Nature Machine Intelligence*,
+8(3), 337-350. <https://doi.org/10.1038/s42256-026-01189-w>. arXiv:2505.13556. A recent
+source on two-dimensional surrogate safety measures (its Table 4).
 @@ gpdmle
 Generalised Pareto and extreme-value fits with return levels.
 
@@ -27710,16 +27734,17 @@ model with the Jeffreys prior is
 \\mathrm\{prob\} \= \\frac\{n\}\{n \+ 1\}\\right\)\,\$\$
 
 as `stats::qnbinom()` names its parameters; its \\\(1 \- \\alpha\\\) quantile is the upper
-bound `ub`, and a count above it raises an alarm (\\\(x\_t \> \\mathrm\{ub\}\\\), strict).
-Notation: counts \\\(x\_1\, \\dots\, x\_n\\\), \\\(f\\\) = `freq`; the reference set of
-\\\(t\\\) is \\\(\\\{t \- w\, \\dots\, t \- 1\\\}\\\) (with `acty`) and \\\(\\\{t \- i f \-
-w\, \\dots\, t \- i f \+ w\\\}\\\), \\\(i \= 1\, \\dots\, b\\\). Algorithm: one sum per
-time and the negative binomial quantile, no iteration; a time whose reference set is empty
-or runs before the series is refused. Assumptions: the reference counts are Poisson with
-the same mean as \\\(x\_t\\\) (no trend, no outbreak in the past windows); a trend or a
-past outbreak raises the bound. An alarm says the count is unusual against its own past, a
-reason to look at the records, not evidence of a cause. The series may be calls for
-service, emergency visits or reported crimes of one kind.
+bound `ub`, and a count above it raises an alarm (\\\(x\_t \> \\mathrm\{ub\}\\\), strict,
+as the surveillance code does; Hoehle 2007, sec. 3.1, and the package manual write
+\\\(\\ge\\\)). Notation: counts \\\(x\_1\, \\dots\, x\_n\\\), \\\(f\\\) = `freq`; the
+reference set of \\\(t\\\) is \\\(\\\{t \- w\, \\dots\, t \- 1\\\}\\\) (with `acty`) and
+\\\(\\\{t \- i f \- w\, \\dots\, t \- i f \+ w\\\}\\\), \\\(i \= 1\, \\dots\, b\\\).
+Algorithm: one sum per time and the negative binomial quantile, no iteration; a time whose
+reference set is empty or runs before the series is refused. Assumptions: the reference
+counts are Poisson with the same mean as \\\(x\_t\\\) (no trend, no outbreak in the past
+windows); a trend or a past outbreak raises the bound. An alarm says the count is unusual
+against its own past, a reason to look at the records, not evidence of a cause. The series
+may be calls for service, emergency visits or reported crimes of one kind.
 
 ### Arguments
 
@@ -27739,10 +27764,18 @@ count is missing).
 ### References
 
 Hoehle, M. (2007). surveillance: an R package for the monitoring of infectious diseases.
-*Computational Statistics*, 22(4), 571-582. <https://doi.org/10.1007/s00180-007-0074-8>
+*Computational Statistics*, 22(4), 571-582, section 3.1.
+<https://doi.org/10.1007/s00180-007-0074-8>
 
 Riebler, A. (2004). *Empirischer Vergleich von statistischen Methoden zur
-Ausbruchserkennung bei Surveillance Daten*. Bachelor's thesis, University of Munich.
+Ausbruchserkennung bei Surveillance Daten*. Bachelor's thesis, Department of Statistics,
+University of Munich. Not publicly available; cited as in Hoehle (2007, ref. 18), the
+surveillance package manual (`algo.bayes`, Source) and Salmon, Schumacher and Hoehle (2016,
+Table 1).
+
+Salmon, M., Schumacher, D. and Hoehle, M. (2016). Monitoring count time series in R:
+aberration detection in public health surveillance. *Journal of Statistical Software*,
+70(10). <https://doi.org/10.18637/jss.v070.i10>
 @@ bufexp
 Exposure within a buffer.
 
@@ -30583,6 +30616,9 @@ answers scripts with 403); the Wayback Machine holds a copy of that address capt
 March 2026 (web.archive.org, snapshot 20260308015010).
 
 Statistics Canada (2022). Guide to the Census of Population, 2021. Catalogue no. 98-304-X.
+
+Statistics Canada (2022). Indigenous Peoples Reference Guide, Census of Population, 2021.
+Catalogue no. 98-500-X2021009. Released November 9, 2022.
 @@ profshr
 The share of a population with a characteristic, from the census profile.
 
@@ -31358,7 +31394,10 @@ transformations in this form are not done (see `nmdsf()`).
 
 For \\\(2 \< p \< \\infty\\\) the Hessian of \\\(d\^2\(t\) \= \(\\sum\_s
 \|t\_s\|\^p\)\^\{2\/p\}\\\) has largest eigenvalue at most \\\(2\(p \- 1\)\\\) (Groenen,
-Heiser and Meulman 1999, sec. 3.2), so with \\\(u \= z\_i \- z\_j\\\)
+Heiser and Meulman 1999, sec. 3.2; the bound used follows from the two-point inequality of
+Bonami 1970, Théorème 3, p. 376, and Gross 1975, Theorem 3, p. 1068, and the 2-uniform
+smoothness of Ball, Carlen and Lieb 1994, Theorem 1, p. 465), so with \\\(u \= z\_i \-
+z\_j\\\)
 
 \$\$d\_\{ij\}\^2\(X\) \\le \(p \- 1\) \\sum\_s t\_s\^2 \- 2 \\sum\_s t\_s u\_s \\Big\(p \-
 1 \- \\frac\{\|u\_s\|\^\{p\-2\}\}\{d\_\{ij\}\^\{p\-2\}\(Z\)\}\\Big\) \+ c\_\{ij\}\$\$
@@ -31437,7 +31476,16 @@ of the rule above.
 ### References
 
 de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling. In J. R.
-Barra et al. (eds.), *Recent Developments in Statistics*, 133-145. North-Holland.
+Barra, F. Brodeau, G. Romier and B. Van Cutsem (eds.), *Recent Developments in Statistics*,
+133-146. North-Holland, Amsterdam. Reprinted (2005), UCLA Department of Statistics Papers,
+<https://escholarship.org/uc/item/7wg0k7xq>.
+
+Ball, K., Carlen, E. A. and Lieb, E. H. (1994). Sharp uniform convexity and smoothness
+inequalities for trace norms. *Inventiones Mathematicae*, 115(1), 463-482.
+<https://doi.org/10.1007/BF01231769>
+
+Bonami, A. (1970). Étude des coefficients de Fourier des fonctions de \\\(L\^p\(G\)\\\).
+*Annales de l'Institut Fourier*, 20(2), 335-402. <https://doi.org/10.5802/aif.357>
 
 Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed. Springer.
 <https://doi.org/10.1007/0-387-28981-X>
@@ -31453,6 +31501,9 @@ multidimensional scaling for Minkowski distances. *Journal of Classification*, 1
 Groenen, P. J. F., Heiser, W. J. and Meulman, J. J. (1999). Global optimization in
 least-squares multidimensional scaling by distance smoothing. *Journal of Classification*,
 16(2), 225-254. <https://doi.org/10.1007/s003579900055>
+
+Gross, L. (1975). Logarithmic Sobolev inequalities. *American Journal of Mathematics*,
+97(4), 1061-1083. <https://doi.org/10.2307/2373688>
 @@ nmdsf
 Nonmetric multidimensional scaling.
 
@@ -31658,7 +31709,9 @@ Poole, K. T. (1984). Least squares metric, unidimensional unfolding. *Psychometr
 49(3), 311-323. <https://doi.org/10.1007/BF02306022>
 
 de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling. In J. R.
-Barra et al. (eds.), *Recent Developments in Statistics*, 133-145. North-Holland.
+Barra, F. Brodeau, G. Romier and B. Van Cutsem (eds.), *Recent Developments in Statistics*,
+133-146. North-Holland, Amsterdam. Reprinted (2005), UCLA Department of Statistics Papers,
+<https://escholarship.org/uc/item/7wg0k7xq>.
 
 Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed. Springer.
 <https://doi.org/10.1007/0-387-28981-X>
@@ -31787,7 +31840,9 @@ or interval d-hats are not done.
 ### References
 
 de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling. In J. R.
-Barra et al. (eds.), *Recent Developments in Statistics*, 133-145. North-Holland.
+Barra, F. Brodeau, G. Romier and B. Van Cutsem (eds.), *Recent Developments in Statistics*,
+133-146. North-Holland, Amsterdam. Reprinted (2005), UCLA Department of Statistics Papers,
+<https://escholarship.org/uc/item/7wg0k7xq>.
 
 Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed. Springer.
 <https://doi.org/10.1007/0-387-28981-X>
@@ -35312,7 +35367,11 @@ Y\_p \= A \\Phi C\^\\top\\\), the rotation \\\(T \= C A\^\\top\\\) (reflections 
 the dilation \\\(s \= \\mathrm\{tr\}\(\\tilde X\^\\top \\tilde Y\_p T\) \/
 \\mathrm\{tr\}\(\\tilde Y\_p\^\\top \\tilde Y\_p\)\\\) and the translation onto the
 centroid of \\\(X\\\) give \\\(Y\^\*\_p \= s \\tilde Y\_p T \+ 1 \\bar x\^\\top\\\)
-(Schonemann and Carroll 1970; Jacoby and Armstrong 2014, p. 270).
+(Schonemann and Carroll 1970; Jacoby and Armstrong 2014, p. 270). The rotation is the
+least-squares orthogonal Procrustes solution of Schonemann (1966): his problem (1.1)-(1.3),
+p. 1, with \\\(A \= \\tilde Y\_p\\\) and \\\(B \= \\tilde X\\\), has the solution \\\(T \=
+W V\^\\top\\\) (1.17), p. 3, here \\\(C A\^\\top\\\); sufficiency in his section 2, pp.
+3-4.
 
 **Regions.** For stimulus \\\(i\\\), \\\(S\_i\\\) the \\\(m \\times m\\\) covariance of its
 \\\(q\\\) aligned replicates (divisor \\\(q \- 1\\\)); the region is
@@ -35339,6 +35398,9 @@ Reproduces the procedure of Jacoby and Armstrong (2014), section "A Bootstrap Pr
 Jacoby, W. G. and Armstrong, D. A., II (2014). Bootstrap confidence regions for
 multidimensional scaling solutions. *American Journal of Political Science*, 58(1),
 264-278. <https://doi.org/10.1111/ajps.12056>
+
+Schönemann, P. H. (1966). A generalized solution of the orthogonal Procrustes problem.
+*Psychometrika*, 31(1), 1-10. <https://doi.org/10.1007/BF02289451>
 
 Schönemann, P. H. and Carroll, R. M. (1970). Fitting one matrix to another under choice of
 a central dilation and a rigid motion. *Psychometrika*, 35(2), 245-255.
@@ -36179,7 +36241,7 @@ and Guestrin 2016): an L2 penalty `lambda` and an L1 penalty `alpha` on the leaf
 cost `gamma` per leaf, a least hessian weight per child, row and column subsampling.
 Losses: squared error, logistic, Poisson and the multinomial (softmax) loss for several
 classes, one tree per class and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell
-2020, ch. 12).
+2019, ch. 12).
 
 ### Arguments
 
@@ -36246,8 +36308,8 @@ the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Min
 Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. *The
 Annals of Statistics*, 29(5), 1189-1232. <https://doi.org/10.1214/aos/1013203451>
 
-Boehmke, B. and Greenwell, B. (2020). *Hands-On Machine Learning with R*. Chapman and
-Hall/CRC, Boca Raton, ch. 12. <https://doi.org/10.1201/9780367816377>
+Boehmke, B. and Greenwell, B. M. (2019). *Hands-On Machine Learning with R*. Chapman and
+Hall/CRC (Taylor and Francis), Boca Raton, ch. 12. <https://doi.org/10.1201/9780367816377>
 
 Berk, R. A. (2016). *Statistical Learning from a Regression Perspective*, 2nd ed. Springer,
 Cham, ch. 6, pp. 259-289. <https://doi.org/10.1007/978-3-319-44048-4>
@@ -47123,7 +47185,7 @@ complex surveys. *Survey Methodology*, 18(2), 209-217.
 
 Yeo, D., Mantel, H. and Liu, T.-P. (1999). Bootstrap variance estimation for the National
 Population Health Survey. *Proceedings of the Survey Research Methods Section*, American
-Statistical Association.
+Statistical Association, 778-783.
 
 Judkins, D. R. (1990). Fay's method for variance estimation. *Journal of Official
 Statistics*, 6(3), 223-239.
@@ -62217,7 +62279,8 @@ arrangement of the \\\(n\_1\\\) and \\\(n\_2\\\) symbols; for `"ud"`: every orde
 
 ### Exact null distribution
 
-Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3), for \\\(k \\ge 1\\\):
+Runs above and below (Gibbons and Chakraborti 2011, eq. 3.2.3; Wald and Wolfowitz 1940,
+eqs. 7 and 8, p. 150), for \\\(k \\ge 1\\\):
 
 \$\$P\(R \= 2k\) \= \\frac\{2 \\binom\{n\_1 \- 1\}\{k \- 1\} \\binom\{n\_2 \- 1\}\{k \-
 1\}\}\{\\binom\{n\}\{n\_1\}\}\, \\qquad P\(R \= 2k \+ 1\) \= \\frac\{\\binom\{n\_1 \-
@@ -62248,17 +62311,17 @@ the observed runs. The normal approximation uses the exact moments,
 \$\$E R \= 1 \+ \\frac\{2 n\_1 n\_2\}\{n\}\, \\qquad \\mathrm\{Var\}\\\, R \= \\frac\{2
 n\_1 n\_2 \(2 n\_1 n\_2 \- n\)\}\{n\^2 \(n \- 1\)\}\$\$
 
-for `"ab"` (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8) and \\\(E R \= \(2m \-
-1\)\/3\\\), \\\(\\mathrm\{Var\}\\\, R \= \(16 m \- 29\) \/ 90\\\) for `"ud"` (Levene and
-Wolfowitz 1944; exact for \\\(m \\ge 4\\\), and 2/9 is used at \\\(m \= 3\\\)), with the
-continuity correction of eq. 3.2.11: \\\(z\_l \= \(r \+ 0\.5 \- E R\) \/ \\mathrm\{sd\}\\\)
-and \\\(p\_z \= \\Phi\(z\_l\)\\\) for `"less"`, \\\(z\_g \= \(r \- 0\.5 \- E R\) \/
-\\mathrm\{sd\}\\\) and \\\(p\_z \= 1 \- \\Phi\(z\_g\)\\\) for `"greater"`, and \\\(p\_z \=
-\\min\\\{1\, 2 \\min\(\\Phi\(z\_l\)\, 1 \- \\Phi\(z\_g\)\)\\\}\\\) for `"two"` (`z` is then
-\\\(z\_l\\\) when \\\(r \< E R\\\) and \\\(z\_g\\\) otherwise). The exact `p` is the one to
-report; `pz` is for comparison with software that gives only the approximation
-(`tseries::runs.test()` gives `"ab"` at the mean of a two-valued factor without the
-continuity correction, so its p differs).
+for `"ab"` (Gibbons and Chakraborti 2011, eq. 3.2.6, 3.2.8; Wald and Wolfowitz 1940, eqs.
+12 and 13, p. 151) and \\\(E R \= \(2m \- 1\)\/3\\\), \\\(\\mathrm\{Var\}\\\, R \= \(16 m
+\- 29\) \/ 90\\\) for `"ud"` (Levene and Wolfowitz 1944; exact for \\\(m \\ge 4\\\), and
+2/9 is used at \\\(m \= 3\\\)), with the continuity correction of eq. 3.2.11: \\\(z\_l \=
+\(r \+ 0\.5 \- E R\) \/ \\mathrm\{sd\}\\\) and \\\(p\_z \= \\Phi\(z\_l\)\\\) for `"less"`,
+\\\(z\_g \= \(r \- 0\.5 \- E R\) \/ \\mathrm\{sd\}\\\) and \\\(p\_z \= 1 \-
+\\Phi\(z\_g\)\\\) for `"greater"`, and \\\(p\_z \= \\min\\\{1\, 2 \\min\(\\Phi\(z\_l\)\, 1
+\- \\Phi\(z\_g\)\)\\\}\\\) for `"two"` (`z` is then \\\(z\_l\\\) when \\\(r \< E R\\\) and
+\\\(z\_g\\\) otherwise). The exact `p` is the one to report; `pz` is for comparison with
+software that gives only the approximation (`tseries::runs.test()` gives `"ab"` at the mean
+of a two-valued factor without the continuity correction, so its p differs).
 
 ### Assumptions and edge cases
 
@@ -63880,7 +63943,8 @@ and different-source pairs from a relevant population and calibrate (`scrlr()`, 
 ### References
 
 Kuglin, C. D. and Hines, D. C. (1975). The phase correlation image alignment method. In
-*Proceedings of the IEEE International Conference on Cybernetics and Society*, 163-165.
+*Proceedings of the IEEE International Conference on Cybernetics and Society*, New York,
+163-165. Equations (1) and (2), p. 163.
 
 Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020). Shoeprints: the path
 from practice to science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),

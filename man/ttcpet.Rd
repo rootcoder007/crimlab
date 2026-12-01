@@ -85,8 +85,14 @@ Analytics and Modeling}. Elsevier, Amsterdam. ISBN 978-0-12-816818-9.
 Chapter 11, section 11.5.2, pp. 376-377, equations 11.1 to 11.3.
 
 Hayward, J. C. (1971). Near misses as a measure of safety at urban
-intersection. Thesis, The Pennsylvania State University (cited from
-Lord et al.; not read here).
+intersection. Master's thesis, The Pennsylvania State University
+(cited from Lord et al.; not read here).
+
+Jiao, Y., Calvert, S. C., van Cranenburgh, S. and van Lint, H. (2026).
+Learning collision risk proactively from naturalistic driving data at
+scale. \emph{Nature Machine Intelligence}, 8(3), 337-350.
+\doi{10.1038/s42256-026-01189-w}. arXiv:2505.13556. A recent source on
+two-dimensional surrogate safety measures (its Table 4).
 }
 \seealso{
 \code{\link[=gpdmle]{gpdmle()}}.

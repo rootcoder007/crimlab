@@ -40,7 +40,9 @@ their number, the posterior predictive distribution of the count
   prob = n / (n + 1)),}
 as \code{\link[stats:qnbinom]{stats::qnbinom()}} names its parameters; its \eqn{1 - \alpha}{1 -
 alpha} quantile is the upper bound \code{ub}, and a count above it raises an
-alarm (\eqn{x_t > \mathrm{ub}}{x_t > ub}, strict). Notation: counts
+alarm (\eqn{x_t > \mathrm{ub}}{x_t > ub}, strict, as the surveillance
+code does; Hoehle 2007, sec. 3.1, and the package manual write
+\eqn{\ge}{>=}). Notation: counts
 \eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{f} = \code{freq}; the reference
 set of \eqn{t} is \eqn{\{t - w, \dots, t - 1\}}{{t - w, ..., t - 1}}
 (with \code{acty}) and \eqn{\{t - i f - w, \dots, t - i f + w\}}{{t - i f
@@ -60,11 +62,19 @@ bayout(c(3, 5, 2, 4, 6, 3, 4, 12), w = 6, at = 8)
 \references{
 Hoehle, M. (2007). surveillance: an R package for the
 monitoring of infectious diseases. \emph{Computational Statistics}, 22(4),
-571-582. \doi{10.1007/s00180-007-0074-8}
+571-582, section 3.1. \doi{10.1007/s00180-007-0074-8}
 
 Riebler, A. (2004). \emph{Empirischer Vergleich von statistischen Methoden
 zur Ausbruchserkennung bei Surveillance Daten}. Bachelor's thesis,
-University of Munich.
+Department of Statistics, University of Munich. Not publicly
+available; cited as in Hoehle (2007, ref. 18), the surveillance
+package manual (\code{algo.bayes}, Source) and Salmon, Schumacher and
+Hoehle (2016, Table 1).
+
+Salmon, M., Schumacher, D. and Hoehle, M. (2016). Monitoring count
+time series in R: aberration detection in public health
+surveillance. \emph{Journal of Statistical Software}, 70(10).
+\doi{10.18637/jss.v070.i10}
 }
 \seealso{
 Other spatial epidemiology:

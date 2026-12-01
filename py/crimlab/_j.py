@@ -4686,13 +4686,15 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
        E_D = \\frac{0.5}{\\sqrt\\lambda} + \\Big(0.0514 + \\frac{0.0412}{\\sqrt n}\\Big) \\frac{P}{n}, \\qquad \\mathrm{se} = \\sqrt{\\frac{4 - \\pi}{4 \\pi \\lambda n}}, \\qquad z = \\frac{\\bar r_1 - E}{\\mathrm{se}},
 
     with :math:`E` the plain or Donnelly expectation (Clark and Evans 1954; Donnelly
-    1978). The Monte Carlo p-values are :math:`(1 + \\#\\{\\bar r^* \\le \\bar r\\}) / (1 + B)` against
-    clustering and :math:`(1 + \\#\\{\\bar r^* \\ge \\bar r\\}) / (1 + B)` against regularity, over the
-    :math:`B` = ``nsim`` simulated patterns. Notation: :math:`r_{ik}` the distance from
-    point :math:`i` to its :math:`k`-th nearest other point. Algorithm: a grid search
-    of neighbours; simulated patterns are uniform in ``win`` from ``seed``.
-    Assumptions: under the null, a homogeneous Poisson process in the rectangle; a
-    study area that is not a rectangle biases the expectation.
+    1978, as given in Dixon 2006, eq. 6, p. 2; checked against Dixon 2013, eqs. 3-5, p.
+    2, and the example on p. 5). The Monte Carlo p-values are
+    :math:`(1 + \\#\\{\\bar r^* \\le \\bar r\\}) / (1 + B)` against clustering and
+    :math:`(1 + \\#\\{\\bar r^* \\ge \\bar r\\}) / (1 + B)` against regularity, over the :math:`B` =
+    ``nsim`` simulated patterns. Notation: :math:`r_{ik}` the distance from point
+    :math:`i` to its :math:`k`-th nearest other point. Algorithm: a grid search of
+    neighbours; simulated patterns are uniform in ``win`` from ``seed``. Assumptions:
+    under the null, a homogeneous Poisson process in the rectangle; a study area that
+    is not a rectangle biases the expectation.
 
     **References**
 
@@ -4706,7 +4708,17 @@ def nnidx(x: Any, y: Any = None, win: Any = None, kmax: Any = 1, nsim: Any = 0, 
 
     Donnelly, K. P. (1978). Simulations to determine the variance and edge effect of
     total nearest-neighbour distance. In I. Hodder (ed.), *Simulation Studies in
-    Archaeology*, 91-95. Cambridge University Press.
+    Archaeology*, 91-95. Cambridge University Press, Cambridge. Not read here; as cited
+    in Dixon (2013, ref. 20) and Dixon (2006, ref. 31).
+
+    Dixon, P. M. (2006). Nearest neighbor methods. In *Encyclopedia of Environmetrics*.
+    John Wiley & Sons (first published 2002).
+    `https://doi.org/10.1002/9780470057339.van007
+    <https://doi.org/10.1002/9780470057339.van007>`__
+
+    Dixon, P. M. (2013). Nearest neighbor methods. In *Encyclopedia of Environmetrics*,
+    2nd ed. John Wiley & Sons. `https://doi.org/10.1002/9780470057339.van007.pub2
+    <https://doi.org/10.1002/9780470057339.van007.pub2>`__
 
     .. rdoc end
 
@@ -27323,6 +27335,8 @@ def cnsprof(x: Any) -> Any:
     Statistics Canada (2022). Guide to the Census of Population, 2021. Catalogue no.
     98-304-X.
 
+    Statistics Canada (2022). Indigenous Peoples Reference Guide, Census of Population, 2021. Catalogue no. 98-500-X2021009. Released November 9, 2022.
+
     .. rdoc end
 
     Examples
@@ -28958,13 +28972,20 @@ def bayout(x: Any, freq: Any = 52, b: Any = 0, w: Any = 6, acty: Any = True, alp
     **References**
 
     Hoehle, M. (2007). surveillance: an R package for the monitoring of infectious
-    diseases. *Computational Statistics*, 22(4), 571-582.
+    diseases. *Computational Statistics*, 22(4), 571-582, section 3.1.
     `https://doi.org/10.1007/s00180-007-0074-8
     <https://doi.org/10.1007/s00180-007-0074-8>`__
 
     Riebler, A. (2004). *Empirischer Vergleich von statistischen Methoden zur
-    Ausbruchserkennung bei Surveillance Daten*. Bachelor's thesis, University of
-    Munich.
+    Ausbruchserkennung bei Surveillance Daten*. Bachelor's thesis, Department of
+    Statistics, University of Munich. Not publicly available; cited as in Hoehle (2007,
+    ref. 18), the surveillance package manual (``algo.bayes``, Source) and Salmon,
+    Schumacher and Hoehle (2016, Table 1).
+
+    Salmon, M., Schumacher, D. and Hoehle, M. (2016). Monitoring count time series in
+    R: aberration detection in public health surveillance. *Journal of Statistical
+    Software*, 70(10). `https://doi.org/10.18637/jss.v070.i10
+    <https://doi.org/10.18637/jss.v070.i10>`__
 
     .. rdoc end
 
@@ -35419,7 +35440,9 @@ def smacf(
 
     For :math:`2 < p < \\infty` the Hessian of :math:`d^2(t) = (\\sum_s |t_s|^p)^{2/p}` has
     largest eigenvalue at most :math:`2(p - 1)` (Groenen, Heiser and Meulman 1999, sec.
-    3.2), so with :math:`u = z_i - z_j`
+    3.2; the bound used follows from the two-point inequality of Bonami 1970, Théorème
+    3, p. 376, and Gross 1975, Theorem 3, p. 1068, and the 2-uniform smoothness of
+    Ball, Carlen and Lieb 1994, Theorem 1, p. 465), so with :math:`u = z_i - z_j`
 
     .. math::
 
@@ -35502,8 +35525,19 @@ def smacf(
     **References**
 
     de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling.
-    In J. R. Barra et al. (eds.), *Recent Developments in Statistics*, 133-145.
-    North-Holland.
+    In J. R. Barra, F. Brodeau, G. Romier and B. Van Cutsem (eds.), *Recent
+    Developments in Statistics*, 133-146. North-Holland, Amsterdam. Reprinted (2005),
+    UCLA Department of Statistics Papers, `https://escholarship.org/uc/item/7wg0k7xq
+    <https://escholarship.org/uc/item/7wg0k7xq>`__.
+
+    Ball, K., Carlen, E. A. and Lieb, E. H. (1994). Sharp uniform convexity and
+    smoothness inequalities for trace norms. *Inventiones Mathematicae*, 115(1),
+    463-482. `https://doi.org/10.1007/BF01231769
+    <https://doi.org/10.1007/BF01231769>`__
+
+    Bonami, A. (1970). Étude des coefficients de Fourier des fonctions de
+    :math:`L^p(G)`. *Annales de l'Institut Fourier*, 20(2), 335-402.
+    `https://doi.org/10.5802/aif.357 <https://doi.org/10.5802/aif.357>`__
 
     Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed.
     Springer. `https://doi.org/10.1007/0-387-28981-X
@@ -35522,6 +35556,10 @@ def smacf(
     least-squares multidimensional scaling by distance smoothing. *Journal of
     Classification*, 16(2), 225-254. `https://doi.org/10.1007/s003579900055
     <https://doi.org/10.1007/s003579900055>`__
+
+    Gross, L. (1975). Logarithmic Sobolev inequalities. *American Journal of
+    Mathematics*, 97(4), 1061-1083. `https://doi.org/10.2307/2373688
+    <https://doi.org/10.2307/2373688>`__
 
     .. rdoc end
 
@@ -35820,8 +35858,10 @@ def mlsmu(D: Any, ndim: Any = 2, maxit: Any = 200, tol: Any = 1e-06, nstart: Any
     <https://doi.org/10.1007/BF02306022>`__
 
     de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling.
-    In J. R. Barra et al. (eds.), *Recent Developments in Statistics*, 133-145.
-    North-Holland.
+    In J. R. Barra, F. Brodeau, G. Romier and B. Van Cutsem (eds.), *Recent
+    Developments in Statistics*, 133-146. North-Holland, Amsterdam. Reprinted (2005),
+    UCLA Department of Statistics Papers, `https://escholarship.org/uc/item/7wg0k7xq
+    <https://escholarship.org/uc/item/7wg0k7xq>`__.
 
     Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed.
     Springer. `https://doi.org/10.1007/0-387-28981-X
@@ -35978,8 +36018,10 @@ def smunf(D: Any, ndim: Any = 2, maxit: Any = 300, tol: Any = 1e-06, type: Any =
     **References**
 
     de Leeuw, J. (1977). Applications of convex analysis to multidimensional scaling.
-    In J. R. Barra et al. (eds.), *Recent Developments in Statistics*, 133-145.
-    North-Holland.
+    In J. R. Barra, F. Brodeau, G. Romier and B. Van Cutsem (eds.), *Recent
+    Developments in Statistics*, 133-146. North-Holland, Amsterdam. Reprinted (2005),
+    UCLA Department of Statistics Papers, `https://escholarship.org/uc/item/7wg0k7xq
+    <https://escholarship.org/uc/item/7wg0k7xq>`__.
 
     Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling*, 2nd ed.
     Springer. `https://doi.org/10.1007/0-387-28981-X
@@ -59387,7 +59429,10 @@ def mdsbt(V: Any, diss: Any = "rms", method: Any = "cmds", ndim: Any = 2, nboot:
     :math:`s = \\mathrm{tr}(\\tilde X^\\top \\tilde Y_p T) / \\mathrm{tr}(\\tilde Y_p^\\top \\tilde Y_p)`
     and the translation onto the centroid of :math:`X` give
     :math:`Y^*_p = s \\tilde Y_p T + 1 \\bar x^\\top` (Schonemann and Carroll 1970; Jacoby and
-    Armstrong 2014, p. 270).
+    Armstrong 2014, p. 270). The rotation is the least-squares orthogonal Procrustes
+    solution of Schonemann (1966): his problem (1.1)-(1.3), p. 1, with
+    :math:`A = \\tilde Y_p` and :math:`B = \\tilde X`, has the solution :math:`T = W V^\\top`
+    (1.17), p. 3, here :math:`C A^\\top`; sufficiency in his section 2, pp. 3-4.
 
     **Regions.** For stimulus :math:`i`, :math:`S_i` the :math:`m \\times m` covariance of
     its :math:`q` aligned replicates (divisor :math:`q - 1`); the region is
@@ -59418,6 +59463,10 @@ def mdsbt(V: Any, diss: Any = "rms", method: Any = "cmds", ndim: Any = 2, nboot:
     multidimensional scaling solutions. *American Journal of Political Science*, 58(1),
     264-278. `https://doi.org/10.1111/ajps.12056
     <https://doi.org/10.1111/ajps.12056>`__
+
+    Schönemann, P. H. (1966). A generalized solution of the orthogonal Procrustes
+    problem. *Psychometrika*, 31(1), 1-10. `https://doi.org/10.1007/BF02289451
+    <https://doi.org/10.1007/BF02289451>`__
 
     Schönemann, P. H. and Carroll, R. M. (1970). Fitting one matrix to another under
     choice of a central dilation and a rigid motion. *Psychometrika*, 35(2), 245-255.
