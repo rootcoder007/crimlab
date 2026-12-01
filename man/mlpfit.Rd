@@ -177,9 +177,7 @@ path, the weights agree across platforms to rounding (to
 \eqn{10^{-13}}{1e-13} relative, fitted values to \eqn{10^{-12}}{1e-12},
 over the builds measured for the tests) and differ from those of 'nnet'
 by what BFGS left (\eqn{3 \times 10^{-4}}{3e-4} in the weights of the
-test case). Use \code{"bfgs"} to reproduce 'nnet', \code{"newton"}
-for results that are the same on every platform. Each step costs
-\eqn{2 h(p + 2) + 3} gradients.
+test case). Each step costs \eqn{2 h(p + 2) + 3} gradients.
 }
 
 \section{Assumptions and what is not done}{

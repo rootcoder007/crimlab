@@ -15014,9 +15014,8 @@ weights are returned with the reason in `notes`. Since the end point solves \\\(
 \= 0\\\) and does not depend on the path, the weights agree across platforms to rounding
 (to \\\(10\^\{\-13\}\\\) relative, fitted values to \\\(10\^\{\-12\}\\\), over the builds
 measured for the tests) and differ from those of 'nnet' by what BFGS left (\\\(3 \\times
-10\^\{\-4\}\\\) in the weights of the test case). Use `"bfgs"` to reproduce 'nnet',
-`"newton"` for results that are the same on every platform. Each step costs \\\(2 h\(p \+
-2\) \+ 3\\\) gradients.
+10\^\{\-4\}\\\) in the weights of the test case). Each step costs \\\(2 h\(p \+ 2\) \+
+3\\\) gradients.
 
 ### Assumptions and what is not done
 

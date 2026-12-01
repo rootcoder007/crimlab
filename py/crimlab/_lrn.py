@@ -1162,8 +1162,7 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     weights agree across platforms to rounding (to :math:`10^{-13}` relative, fitted
     values to :math:`10^{-12}`, over the builds measured for the tests) and differ from
     those of 'nnet' by what BFGS left (:math:`3 \times 10^{-4}` in the weights of the
-    test case). Use ``"bfgs"`` to reproduce 'nnet', ``"newton"`` for results that are
-    the same on every platform. Each step costs :math:`2 h(p + 2) + 3` gradients.
+    test case). Each step costs :math:`2 h(p + 2) + 3` gradients.
 
     **Assumptions and what is not done**
 

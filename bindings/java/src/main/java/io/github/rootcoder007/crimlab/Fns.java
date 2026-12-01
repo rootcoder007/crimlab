@@ -22994,9 +22994,8 @@ public final class Fns {
    * and does not depend on the path, the weights agree across platforms
    * to rounding (to 1e-13 relative, fitted values to 1e-12, over the
    * builds measured for the tests) and differ from those of 'nnet' by
-   * what BFGS left (3e-4 in the weights of the test case). Use '"bfgs"'
-   * to reproduce 'nnet', '"newton"' for results that are the same on
-   * every platform. Each step costs 2 h(p + 2) + 3 gradients.
+   * what BFGS left (3e-4 in the weights of the test case). Each step
+   * costs 2 h(p + 2) + 3 gradients.
    *
    * Assumptions and what is not done:
    *
