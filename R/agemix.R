@@ -83,12 +83,15 @@
 #' permutation test assumes the individuals are exchangeable under
 #' \eqn{H_0}{H0}; it is not adjusted for covariates or exposure time.
 #'
-#' @param curves `NULL`, or the curves of the types: a numeric matrix or a
-#'   data frame, one row per age and one column per type (at most 30).
+#' @param curves `NULL` (no curves: the panel test alone), or the curves of
+#'   the types: a numeric matrix or a data frame, one row per age and one
+#'   column per type (at most 30).
 #' @param shares The share of each type: numbers from 0 that sum to 1.
+#'   Needed with `curves`; `NULL` (the default) otherwise.
 #' @param ages `NULL` (1, 2, ...) or the age of each row of `curves`.
-#' @param panel `NULL`, or the outcomes of individuals at two ages: a
-#'   numeric matrix or data frame of two columns, at least three rows.
+#' @param panel `NULL` (no panel test), or the outcomes of individuals at
+#'   two ages: a numeric matrix or data frame of two columns, at least three
+#'   rows.
 #' @param nperm The number of permutations of the second age's outcomes for
 #'   the panel test: a whole number from 0. Default `2000`.
 #' @param seed `NULL` (the draws follow [set.seed()]) or a whole number
@@ -206,7 +209,8 @@ agemix <- function(
 #' @param pop The population at each age: positive numbers.
 #' @param atrisk `NULL` (the population less those already with an event)
 #'   or the number at risk at each age.
-#' @param dth `NULL`, or the death rate at each age, from 0 to below 1.
+#' @param dth `NULL` (no deaths), or the death rate at each age, from 0 to
+#'   below 1.
 #' @param level The level of the interval: one number between 0 and 1.
 #'   Default `0.95`.
 #' @return A data frame of class `cumrsk`: `age`, `hazard`, `atrisk`,
@@ -289,8 +293,8 @@ cumrsk <- function(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95) {
 #' @param win The window, in periods: a whole number from 1. Default `12`.
 #' @param lag The lag between the stages, in periods: a whole number from
 #'   0. Default `0`.
-#' @param grp `NULL`, or the group of each period (each group in time
-#'   order): labels.
+#' @param grp `NULL` (one group), or the group of each period (each group
+#'   in time order): labels.
 #' @return A data frame of class `jpipe` with one row per period, the
 #'   groups in label order: `group`, `index` (the period within its group),
 #'   `num` and `den` (the window sums, `NA` until a full window), `rate`.

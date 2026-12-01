@@ -91,7 +91,8 @@
 #' @param m0 The predicted outcome of each row if untreated.
 #' @param ps The probability of treatment of each row (one number for a
 #'   trial), above 0 and below 1.
-#' @param score `NULL`, or the doubly robust scores: a matrix of two
+#' @param score `NULL` (the scores are formed from `y`, `d`, `m1`, `m0`
+#'   and `ps`), or the doubly robust scores: a matrix of two
 #'   columns (untreated, treated), the vector of their differences, or the
 #'   result of [dmlx()] with `arm = TRUE` (its `score`).
 #' @return An object of class `blproj`, a list: `coef`, a data frame

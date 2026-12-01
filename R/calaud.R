@@ -28,6 +28,13 @@
 #' the areas, `nperm` times; `between` tests all groups at once by the
 #' between-group sum of squares of the gaps (the gaps sum to 0).
 #'
+#' Errors: neither a data frame of the columns nor `risk`, `outcome` and
+#' `group`; a data frame without the four columns; no record; arguments
+#' of different lengths, or `risk` or `outcome` not finite; fewer than
+#' three areas; `population` not positive, not one value within an area,
+#' not one per record or per area, naming an area twice or missing one;
+#' `nperm` not a whole number from 0; `seed` out of range.
+#'
 #' @section Setting and notation:
 #' Records are rolled up to areas \eqn{j = 1, \dots, m}{j = 1, ..., m};
 #' groups \eqn{h}{h}; \eqn{B}{B} permutations.
@@ -72,25 +79,19 @@
 #' recorded more (see [fairsim()]). A gap says the two orders disagree for
 #' that group's areas; it does not say which order is right or why.
 #'
-#' Errors: neither a data frame of the columns nor `risk`, `outcome` and
-#' `group`; a data frame without the four columns; no record; arguments
-#' of different lengths, or `risk` or `outcome` not finite; fewer than
-#' three areas; `population` not positive, not one value within an area,
-#' not one per record or per area, naming an area twice or missing one;
-#' `nperm` not a whole number from 0; `seed` out of range.
-#'
 #' @param area The area of each record: labels; or a data frame with
 #'   columns `area`, `risk`, `outcome`, `group` and optionally
 #'   `population`, the other arguments then left out.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the
 #'   arguments by name.
 #' @param risk The risk the algorithm predicts for each record: finite
-#'   numbers.
+#'   numbers (`NULL` when `area` is a data frame or a `clpre` list).
 #' @param outcome The recorded outcome of each record (a 0 or 1, or a
 #'   count): finite numbers.
 #' @param group The group of each record (or area): labels.
-#' @param population `NULL`, or the population of each area: positive, one
-#'   per record (the same within an area) or one per area named by area.
+#' @param population `NULL` (an area's rate is its mean outcome), or the
+#'   population of each area: positive, one per record (the same within an
+#'   area) or one per area named by area.
 #' @param nperm The number of permutations: a whole number from 0 (none).
 #'   Default `999`.
 #' @inheritParams fairdf

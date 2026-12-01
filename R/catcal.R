@@ -99,15 +99,15 @@
 #' @inheritParams polval
 #' @inheritParams ctrhon
 #' @param tau The predicted effect of each row, out of fold.
-#' @param m `NULL`, or the predicted outcome of each row given its
-#'   covariates alone, out of fold.
+#' @param m `NULL` (formed from `m1`, `m0` and `ps`), or the predicted
+#'   outcome of each row given its covariates alone, out of fold.
 #' @param ps The probability of treatment of each row (one number for a
 #'   trial), above 0 and below 1. Not needed with `score`.
 #' @param m1 With `m0`, in place of `m`: the predicted outcome of each
 #'   row if treated.
-#' @param score `NULL`, or doubly robust scores: an n x 2 matrix
-#'   (untreated, treated), a vector of effect scores, or the result of
-#'   [dmlx()] with `arm = TRUE` (its `score`); `y`, `d`, `m`,
+#' @param score `NULL` (the residual form), or doubly robust scores: an
+#'   n x 2 matrix (untreated, treated), a vector of effect scores, or the
+#'   result of [dmlx()] with `arm = TRUE` (its `score`); `y`, `d`, `m`,
 #'   `ps`, `m1` and `m0` are then not used.
 #' @return An object of class `catcal`, a list: `coef`, a data frame
 #'   with rows `mean` (the mean prediction) and `dif` (the differential

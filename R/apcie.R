@@ -28,8 +28,8 @@
 #' the last level of each factor is minus the sum of the others. An effect
 #' of 0.2 for an age group means a rate \eqn{e^{0.2}}{exp(0.2)} times the
 #' geometric mean over ages, the period and cohort held. The model is
-#' fitted by the iteratively
-#' reweighted least squares of `glm()` (as [cntreg()] fits).
+#' fitted by iteratively reweighted least squares in the compiled core of
+#' [cntreg()], the steps of `glm.fit()`.
 #'
 #' The constraint is a choice, like any other that identifies the model:
 #' the age, period and cohort trends it reports are one of many that fit
@@ -70,8 +70,8 @@
 #'
 #' @section Algorithm:
 #' (1) The effect-coded design and the offset \eqn{\log expo_{ij}}{log
-#' expo_ij}. (2) The Poisson fit of [cntreg()]: the iteratively reweighted
-#' least squares of `glm.fit()` from \eqn{\mu = y + 0.1}{mu = y + 0.1},
+#' expo_ij}. (2) The Poisson fit of [cntreg()]: iteratively reweighted
+#' least squares as `glm.fit()` runs it, from \eqn{\mu = y + 0.1}{mu = y + 0.1},
 #' stopping when the relative change of the deviance, \eqn{|D - D_{old}| /
 #' (|D| + 0.1)}{|D - D_old| / (|D| + 0.1)}, is below \eqn{10^{-10}}{1e-10},
 #' at most `maxit` steps (`conv` 0 when that is reached), the pivoted QR
