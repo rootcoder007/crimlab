@@ -2587,7 +2587,7 @@ def enfal(w: Any, total: Any, min: Any = 0) -> Any:
     return jcall("enfal", w=w, total=total, min=min)
 
 
-def mtord(file: Any, keep9999: Any = False) -> Any:
+def mtord(file: Any = None, keep9999: Any = False, text: Any = None) -> Any:
     r"""Read the Ontario Ministry of Transportation's provincial traffic
     volumes (CSV): commas in numbers, ``N/A`` missing, year 9999 rows left
     out, key LHRS+Offset. The arguments and result are those of R's
@@ -2601,6 +2601,9 @@ def mtord(file: Any, keep9999: Any = False) -> Any:
         The path of the CSV file.
     keep9999
         ``TRUE`` to keep the rows of year 9999.
+    text
+        In place of ``file``: the file's contents, as one string, its lines (a
+        character vector) or its bytes (a raw vector).
 
     Returns
     -------
@@ -2686,7 +2689,7 @@ def mtord(file: Any, keep9999: Any = False) -> Any:
     .. rdoc end
 
     """
-    return jcall("mtord", file=file, keep9999=keep9999)
+    return jcall("mtord", file=file, keep9999=keep9999, text=text)
 
 
 def erlcmp(lam: Any, mu: Any, tgt: Any = 0.2, rules: Any = None, plen: Any = 1, nstep: Any = 60) -> Any:

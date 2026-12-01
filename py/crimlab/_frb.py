@@ -326,10 +326,11 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
 
 
 def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
-           level: Any = 0.95, log: Any = False) -> Any:
+           level: Any = 0.95, log: Any = False, sim: Any = None) -> Any:
     r"""Glass elemental comparison: ASTM match interval, t intervals, T2.
 
-    Arguments and result as R's ``glsmch()`` (``sim`` is R only).
+    Arguments and result as R's ``glsmch()``; a ``sim`` other than None is
+    refused, as on the command line (it needs R's random streams).
 
 
     .. rdoc begin
@@ -354,6 +355,12 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     log
         ``TRUE`` to compare natural logarithms (all concentrations then positive).
         Default ``FALSE``.
+    sim
+        ``NULL``, or a list with ``v`` (the covariance matrix of the log
+        concentrations, :math:`p \times p`, positive definite) and optionally ``delta``
+        (default ``seq(0, 0.3, by = 0.05)``), ``nrep`` (3), ``nsim`` (10000), ``wdf``
+        (``NULL``: no Wishart draw), ``tdf`` (``Inf``: normal; otherwise above 2) and
+        ``seed`` (``NULL``: R's generator in its current state).
 
     Returns
     -------
@@ -505,7 +512,8 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     .. rdoc end
 
     """
-    return jcall("glsmch", k=k, r=r, nsd=nsd, rsd=rsd, mthd=mthd, level=level, log=log)
+    return jcall("glsmch", k=k, r=r, nsd=nsd, rsd=rsd, mthd=mthd, level=level, log=log,
+                 sim=sim)
 
 
 def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = None,
@@ -857,7 +865,7 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
 
 
 def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None,
-           maxit: Any = 200, tol: Any = 1e-8, vfl: Any = 1e-3) -> Any:
+           maxit: Any = 200, tol: Any = 1e-8, vfl: Any = 1e-3, seed: Any = None) -> Any:
     r"""GMM-UBM score for forensic voice comparison.
 
     Arguments and result as R's ``gmmubm()``; ``init`` (a g by d matrix of
@@ -890,6 +898,9 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     vfl
         Variance floor as a share of each dimension's overall variance: at least 0 and
         below 1. Default ``0.001``.
+    seed
+        ``NULL`` (k-means draws from the caller's random stream), or a seed for the
+        k-means start (the caller's random stream is restored).
 
     Returns
     -------
@@ -1013,10 +1024,11 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
 
     """
     return jcall("gmmubm", bg=bg, kn=kn, q=q, g=g, tau=tau, init=init, maxit=maxit, tol=tol,
-                 vfl=vfl)
+                 vfl=vfl, seed=seed)
 
 
-def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 0.95) -> Any:
+def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 0.95,
+           nq: Any = 11) -> Any:
     r"""Nonparametric meta-analysis of sensitivity and specificity.
 
     Arguments and result as R's ``dtamet(method="np")``; the bivariate
@@ -1047,6 +1059,9 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
         ``"ml"`` (the default) or ``"np"``.
     level
         Level of the intervals: strictly between 0 and 1. Default ``0.95``.
+    nq
+        Quadrature nodes per dimension (``"ml"``): a whole number from 1 to 50. Default
+        ``11``.
 
     Returns
     -------
@@ -1165,4 +1180,4 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
     .. rdoc end
 
     """
-    return jcall("dtamet", tp=tp, fn=fn, tn=tn, fp=fp, method=method, level=level)
+    return jcall("dtamet", tp=tp, fn=fn, tn=tn, fp=fp, method=method, level=level, nq=nq)

@@ -18,7 +18,7 @@ from ._util import jcall
 def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
           crit: Any = "gini", minsplit: Any = 20, minbkt: Any = None, maxdepth: Any = 30,
           cp: Any = 0.01, maxcat: Any = 10, fold: Any = None, rule: Any = "min",
-          newx: Any = None, seed: Any = 1) -> Any:
+          newx: Any = None, seed: Any = 1, sur: Any = 0) -> Any:
     r"""Classification and regression tree.
 
     The arguments and the result are those of R's ``cartr()`` (see its
@@ -87,6 +87,25 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     seed
         The seed of the folds: one whole number from 0 to 4294967295. The same seed and
         data give the same folds on every platform. Default ``1``.
+    sur
+        The most surrogate splits kept per split: one whole number from 0 to 100 (0,
+        the default, for none), or ``TRUE`` for 5 and ``FALSE`` for 0. With ``sur > 0``,
+        ``x`` may have missing values (``NA``), and rows with a missing ``y`` are
+        dropped with a message. The split of a node on a column is then searched on the
+        rows that column observes, and its decrease of impurity is that of those rows
+        in units of weight, not scaled by the share of the node they hold (as rpart's
+        code computes its improvement; Therneau and Atkinson, "An Introduction to
+        Recursive Partitioning Using the RPART Routines", sec. 5); ``minbkt`` counts
+        the rows observed. Each split keeps, among the other columns, the splits that
+        best mimic it (CART's surrogate splits): a cut of a numeric column, or the best
+        two-way partition of a categorical column's levels, each level going to the
+        side to which the split sends most of its weight. They are computed on the rows
+        observed on both columns, kept when they agree more than the majority rule on
+        those rows, and ranked by the agreeing weight over the weight observed on the
+        primary column. A row missing the chosen column goes down by the first
+        surrogate whose column it has, else the majority way (rpart's
+        ``usesurrogate = 2``), and counts in the children. ``predict()``, ``newx`` and
+        ``lrprd()`` accept rows with missing values by the same rule.
 
     Returns
     -------
@@ -316,7 +335,7 @@ def cartr(x: Any, y: Any, w: Any = None, prior: Any = None, loss: Any = None,
     """
     return jcall("cartr", x=x, y=y, w=w, prior=prior, loss=loss, crit=crit, minsplit=minsplit,
                  minbkt=minbkt, maxdepth=maxdepth, cp=cp, maxcat=maxcat, fold=fold, rule=rule,
-                 newx=newx, seed=seed)
+                 newx=newx, seed=seed, sur=sur)
 
 
 def rfcls(x: Any, y: Any, w: Any = None, nbag: Any = None, repl: Any = True, ntree: Any = 500,
@@ -1218,7 +1237,7 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
 def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 200,
            ndpost: Any = 1000, nskip: Any = 100, base: Any = 0.95, power: Any = 2, k: Any = 2,
            nu: Any = 3, q: Any = 0.9, sigest: Any = None, numcut: Any = 100, level: Any = 0.95,
-           newx: Any = None, seed: Any = 1) -> Any:
+           newx: Any = None, seed: Any = 1, moves: Any = "bd") -> Any:
     r"""Bayesian additive regression trees.
 
     The arguments and the result are those of R's ``bartfx()`` (see its
@@ -1273,6 +1292,10 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
         columns of ``x``, for ``bartfx()``.
     seed
         The seed of the chain: one whole number from 0 to 4294967295. Default ``1``.
+    moves
+        ``"bd"`` (birth and death proposals only) or ``"all"``: also change
+        (probability 0.4) and swap (0.1) proposals, birth or death otherwise (Chipman,
+        George and McCulloch 1998). Default ``"bd"``.
 
     Returns
     -------
@@ -1448,4 +1471,4 @@ def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 20
     """
     return jcall("bartfx", x=x, y=y, fam=fam, w=w, ntree=ntree, ndpost=ndpost, nskip=nskip,
                  base=base, power=power, k=k, nu=nu, q=q, sigest=sigest, numcut=numcut,
-                 level=level, newx=newx, seed=seed)
+                 level=level, newx=newx, seed=seed, moves=moves)
