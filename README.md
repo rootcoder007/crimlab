@@ -625,8 +625,7 @@ installed package.
 
 Copyright 2026 Vansh Singh Ruhela (`rootcoder007`). GNU General Public
 License, version 3 or later; see `COPYING`. The SPDX identifier is
-`GPL-3.0-or-later`. Releases up to 0.0.4 remain under the licence they
-were published with (see NEWS.md).
+`GPL-3.0-or-later`.
 
 ## Python and other languages
 
