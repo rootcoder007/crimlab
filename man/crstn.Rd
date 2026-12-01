@@ -17,13 +17,14 @@ crstn(y, a = 0.1, b = a, type = c("croston", "sba", "tsb"), h = 1)
 
 \item{type}{\code{"croston"} (default), \code{"sba"} or \code{"tsb"}.}
 
-\item{h}{The periods ahead to forecast: one whole number from 1.}
+\item{h}{The periods ahead to forecast: one whole number from 1. Default \code{1}.}
 }
 \value{
 A list of class \code{crstn}: \code{fc} the forecast of the next \code{h}
 periods (flat); \code{fit} the in-sample one-step forecasts; \code{z} the last
 smoothed size, \code{p} the last smoothed interval (Croston, SBA) or \code{d}
-the last smoothed chance of demand (TSB); \code{mse}; \code{type}, \code{a}, \code{b}.
+the last smoothed chance of demand (TSB); \code{mse} (\code{NA} when no period
+has a forecast); \code{type}, \code{a}, \code{b}.
 }
 \description{
 Forecasts of a count series with many zeros (rare offences, calls of a
@@ -89,16 +90,16 @@ crstn(y, a = 0.2, b = 0.1, type = "tsb")
 }
 \references{
 Croston, J. D. (1972). Forecasting and stock control for intermittent
-demands. \emph{Operational Research Quarterly} 23, 289-303.
+demands. \emph{Operational Research Quarterly} 23(3), 289-303.
 \doi{10.1057/jors.1972.50}
 
 Syntetos, A. A. and Boylan, J. E. (2005). The accuracy of intermittent
-demand estimates. \emph{International Journal of Forecasting} 21, 303-314.
+demand estimates. \emph{International Journal of Forecasting} 21(2), 303-314.
 \doi{10.1016/j.ijforecast.2004.10.001}
 
 Teunter, R. H., Syntetos, A. A. and Babai, M. Z. (2011). Intermittent
 demand: linking forecasting to inventory obsolescence. \emph{European
-Journal of Operational Research} 214, 606-615.
+Journal of Operational Research} 214(3), 606-615.
 \doi{10.1016/j.ejor.2011.05.018}
 }
 \seealso{

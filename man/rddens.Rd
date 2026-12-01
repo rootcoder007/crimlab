@@ -18,13 +18,13 @@ rddens(r, cut = 0, b = NULL, h = NULL, level = 0.95)
 \arguments{
 \item{r}{The running variable (numbers).}
 
-\item{cut}{The cutoff.}
+\item{cut}{The cutoff. Default 0.}
 
 \item{b}{\code{NULL} (the rule above) or the binsize.}
 
 \item{h}{\code{NULL} (the rule above) or the bandwidth.}
 
-\item{level}{The confidence level.}
+\item{level}{The confidence level. Default \code{0.95}.}
 
 \item{x}{An object of class \code{rddens}.}
 

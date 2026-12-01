@@ -32,26 +32,28 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
     w
         The sampling weights: finite numbers from 0.
     rep
-        ``NULL`` or the replicate weights: a numeric matrix or data frame, one row per
-        respondent and one column per replicate, holding whole weights (not factors of
-        ``w``).
+        ``NULL`` (the default: the jackknife built from ``strata`` and ``psu``) or the
+        replicate weights: a numeric matrix or data frame, one row per respondent and
+        one column per replicate, holding whole weights (not factors of ``w``).
     stat
-        ``"mean"``, ``"total"``, ``"prop"``, ``"ratio"`` or ``"quantile"``.
+        ``"mean"``, ``"total"``, ``"prop"``, ``"ratio"`` or ``"quantile"`` (default
+        ``"mean"``).
     den
         For ``"ratio"``, the denominator variable.
     by
-        ``NULL`` or the domain of each respondent: labels.
+        ``NULL`` (the default: one domain, the whole sample) or the domain of each
+        respondent: labels.
     ref
         The reference domain of the comparisons: a label or a position; the first by
         default.
     type
         How ``rep`` was made: ``"boot"`` (bootstrap or mean bootstrap), ``"brr"``,
-        ``"fay"``, ``"jk1"``, ``"jkn"`` or ``"other"``.
+        ``"fay"``, ``"jk1"``, ``"jkn"`` or ``"other"`` (default ``"boot"``).
     mean
         For ``"boot"``, the number of bootstrap samples averaged into each replicate
-        weight: one number from 1.
+        weight: one number from 1 (default 1).
     fay
-        For ``"fay"``, Fay's coefficient: one number from 0, below 1.
+        For ``"fay"``, Fay's coefficient: one number from 0, below 1 (default 0).
     scale
         For ``"other"``, the factor :math:`c`: one positive number.
     rscales
@@ -66,40 +68,45 @@ def svyrep(y: Any, w: Any, rep: Any = None, stat: Any = "mean", den: Any = None,
         (labels; ``NULL`` for one stratum, or each respondent a unit), from which the
         stratified jackknife is built.
     id
-        ``NULL`` or the identifier of each respondent (labels, none missing or
-        repeated), by which the rows of the data frame ``rep`` are matched.
+        ``NULL`` (the default: the rows of ``rep`` are in the order of ``y``) or the
+        identifier of each respondent (labels, none missing or repeated), by which the
+        rows of the data frame ``rep`` are matched.
     key
         With ``id``: the name of the identifier column of ``rep``; its first column by
         default.
     ctr
         The centre of the squares: ``"est"``, the estimate, or ``"mean"``, the mean of
-        the replicate estimates.
+        the replicate estimates (default ``"est"``).
     q
-        For ``"quantile"``, the share: one number strictly between 0 and 1.
+        For ``"quantile"``, the share: one number strictly between 0 and 1 (default
+        0.5).
     ci
-        The interval: ``"t"``, or ``"logit"`` (for ``"prop"`` only).
+        The interval: ``"t"``, or ``"logit"`` (for ``"prop"`` only). Default ``"t"``.
     df
-        ``NULL`` or the degrees of freedom: one number from 1.
+        ``NULL`` (the default: the degrees of freedom of the design, as stated above)
+        or the degrees of freedom: one number from 1.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
     narm
-        ``TRUE`` to drop the rows with a missing ``y``, ``den`` or ``by``.
+        ``TRUE`` to drop the rows with a missing ``y``, ``den`` or ``by`` (default
+        ``FALSE``).
     cvlo
         The thresholds of ``qual``, as in ``svyqual()``: the coefficients of variation
         (percent) up to which an estimate is acceptable and marginal, and the fewest
-        unweighted observations in ``n`` and in ``d``.
+        unweighted observations in ``n`` and in ``d`` (defaults 16.6, 33.3, 10 and 50).
     cvhi
         The thresholds of ``qual``, as in ``svyqual()``: the coefficients of variation
         (percent) up to which an estimate is acceptable and marginal, and the fewest
-        unweighted observations in ``n`` and in ``d``.
+        unweighted observations in ``n`` and in ``d`` (defaults 16.6, 33.3, 10 and 50).
     nmin
         The thresholds of ``qual``, as in ``svyqual()``: the coefficients of variation
         (percent) up to which an estimate is acceptable and marginal, and the fewest
-        unweighted observations in ``n`` and in ``d``.
+        unweighted observations in ``n`` and in ``d`` (defaults 16.6, 33.3, 10 and 50).
     dmin
         The thresholds of ``qual``, as in ``svyqual()``: the coefficients of variation
         (percent) up to which an estimate is acceptable and marginal, and the fewest
-        unweighted observations in ``n`` and in ``d``.
+        unweighted observations in ``n`` and in ``d`` (defaults 16.6, 33.3, 10 and 50).
 
     Returns
     -------
@@ -463,37 +470,43 @@ def svyglr(y: Any, x: Any = None, w: Any = None, strata: Any = None, psu: Any = 
         matrix, one row per respondent. Factor, text and logical columns enter as
         indicators of each level but the first.
     w
-        ``NULL`` or the sampling weights: finite numbers from 0.
+        ``NULL`` (default; every weight 1) or the sampling weights: finite numbers from
+        0.
     strata
-        ``NULL`` or the stratum of each respondent: labels.
+        ``NULL`` (the default: one stratum) or the stratum of each respondent: labels.
     psu
         ``NULL`` (each respondent its own) or the first-stage unit of each respondent:
         labels.
     fpc
-        ``NULL`` or the number of first-stage units in the population of each
-        respondent's stratum (constant within strata).
+        ``NULL`` (the default: first-stage units drawn with replacement, :math:`f_h = 0`)
+        or the number of first-stage units in the population of each respondent's
+        stratum (constant within strata).
     rep
-        ``NULL`` or the replicate weights, as in ``svyrep()``.
+        ``NULL`` (default; linearisation, or the jackknife built here with
+        ``type = "jkn"``) or the replicate weights, as in ``svyrep()``.
     fam
         ``"gaussian"`` (linear), ``"binomial"`` (logistic) or ``"poisson"``
-        (log-linear).
+        (log-linear). Default ``"gaussian"``.
     lonely
         What a stratum with one first-stage unit does to the variance by linearisation:
-        ``"fail"``, ``"certainty"`` or ``"adjust"``.
+        ``"fail"``, ``"certainty"`` or ``"adjust"`` (default ``"fail"``).
     expo
-        For ``"poisson"``: ``NULL`` or the exposure of each respondent, positive
-        numbers; its logarithm is the offset.
+        For ``"poisson"``: ``NULL`` (the default: offset 0) or the exposure of each
+        respondent, positive numbers; its logarithm is the offset.
     df
-        ``NULL`` or the degrees of freedom of the tests and intervals: one number from
-        1.
+        ``NULL`` (the default: :math:`d` as stated above) or the degrees of freedom of
+        the tests and intervals: one number from 1.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
     tol
-        The convergence tolerance on the coefficients: one positive number.
+        The convergence tolerance on the coefficients: one positive number (default
+        1e-10).
     maxit
-        The most iterations: one whole number from 1.
+        The most iterations: one whole number from 1 (default 50).
     narm
-        ``TRUE`` to leave out the rows with a missing ``y``, ``x`` or ``expo``.
+        ``TRUE`` to leave out the rows with a missing ``y``, ``x`` or ``expo`` (default
+        ``FALSE``).
 
     Returns
     -------
@@ -826,46 +839,54 @@ def svystd(y: Any, w: Any = None, strat: Any = None, grp: Any = None, std: Any =
         The analysis variable: numbers, one per respondent (0 and 1 for a proportion; a
         count of events with ``den``).
     w
-        ``NULL`` or the sampling weights: finite numbers from 0.
+        ``NULL`` (default; every weight 1) or the sampling weights: finite numbers from
+        0.
     strat
-        The standardising variable (age band) of each respondent: labels.
+        The standardising variable (age band) of each respondent: labels. It must be
+        given: the default ``NULL`` is refused.
     grp
         ``NULL`` (one group, ``"all"``) or the group of each respondent: labels.
     std
         ``NULL`` (the shares of the weighted sample) or the standard population:
         positive numbers named by the levels of ``strat``, shares or counts.
     strata
-        ``NULL`` or the design stratum of each respondent: labels.
+        ``NULL`` (default; one stratum) or the design stratum of each respondent:
+        labels.
     psu
         ``NULL`` (each respondent its own) or the first-stage unit of each respondent:
         labels.
     fpc
-        ``NULL`` or the number of first-stage units in the population of each
-        respondent's stratum.
+        ``NULL`` (default; no finite population correction, :math:`f_h = 0`) or the
+        number of first-stage units in the population of each respondent's stratum.
     rep
-        ``NULL`` or the replicate weights, as in ``svyrep()``.
+        ``NULL`` (default; linearisation, or the jackknife built here with
+        ``type = "jkn"``) or the replicate weights, as in ``svyrep()``.
     den
-        ``NULL`` or the denominator variable of the rates (exposure, persons).
+        ``NULL`` (default; 1 for every respondent: a mean or a proportion) or the
+        denominator variable of the rates (exposure, persons).
     per
-        The multiplier of the rates (1000 for rates per 1,000): one positive number.
+        The multiplier of the rates (1000 for rates per 1,000): one positive number
+        (default 1).
     ref
         The reference group of the comparisons: a label or a position; the first by
         default.
     empty
         ``"stop"`` to refuse a group with an empty cell, ``"renorm"`` to rescale its
-        shares over the cells it has.
+        shares over the cells it has (default ``"stop"``).
     lonely
         What a design stratum with one first-stage unit does to the variance by
         linearisation: ``"fail"``, ``"certainty"`` (no variance from it) or
         ``"adjust"`` (its total centred at the mean of all units' totals), as in
-        ``svyglr()``.
+        ``svyglr()`` (default ``"fail"``).
     df
-        ``NULL`` or the degrees of freedom: one number from 1.
+        ``NULL`` (default; the degrees of freedom stated under Intervals and tests) or
+        the degrees of freedom: one number from 1.
     level
-        The confidence level of the intervals: one number strictly between 0 and 1.
+        The confidence level of the intervals: one number strictly between 0 and 1
+        (default 0.95).
     narm
         ``TRUE`` to leave out the rows with a missing ``y``, ``den``, ``strat`` or
-        ``grp``.
+        ``grp`` (default ``FALSE``).
 
     Returns
     -------
@@ -1132,21 +1153,22 @@ def panatt(d: Any, id: Any, time: Any, resp: Any = None, x: Any = None, y: Any =
         ``NULL`` or the name of the column holding the baseline weight: positive
         numbers.
     meth
-        ``"logit"``, the logistic response model, or ``"class"``, weighting classes.
+        ``"logit"`` (the default), the logistic response model, or ``"class"``,
+        weighting classes.
     mono
-        ``TRUE`` for monotone attrition (cumulative weights), ``FALSE`` for a model of
-        each period on its own.
+        ``TRUE`` (the default) for monotone attrition (cumulative weights), ``FALSE``
+        for a model of each period on its own.
     trim
         The two quantiles at which the factors are cut: two increasing numbers from 0
-        to 1; ``NULL`` or ``c(0, 1)`` for no cut.
+        to 1; ``NULL`` or ``c(0, 1)`` for no cut. Default ``c(0.01, 0.99)``.
     stab
-        ``TRUE`` for stabilised weights.
+        ``TRUE`` (the default) for stabilised weights.
     rng
         ``NULL`` or the two limits between which ``y`` must lie, for the bounds: two
         increasing numbers.
     level
         The confidence level of ``blo`` and ``bhi``: one number strictly between 0 and
-        1.
+        1. Default 0.95.
 
     Returns
     -------

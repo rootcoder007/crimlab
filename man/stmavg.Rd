@@ -78,7 +78,7 @@ stmavg(x = 1:7, y = c(1, 1, 2, 3, 5, 8, 13), t = 7:1, span = 3)
 }
 \references{
 Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics Program for the
-Analysis of Crime Incident Locations} (version 4.0). Ned Levine &
-Associates, Houston, TX, and the National Institute of Justice,
+Analysis of Crime Incident Locations} (version 4.0). NCJ 242960. Ned
+Levine & Associates, Houston, TX, and the National Institute of Justice,
 Washington, DC.
 }

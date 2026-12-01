@@ -12,7 +12,7 @@ chmb(a, b, wopt, wval, coarse = 0.25)
 \item{wopt, wval}{The window lengths of the optimisation and validation
 steps: whole numbers from 2 with \code{wval <= wopt}.}
 
-\item{coarse}{The lowess span of the detrending: positive.}
+\item{coarse}{The lowess span of the detrending: positive (default 0.25).}
 }
 \value{
 A named numeric vector: \code{nsame}, \code{ndiff} (window pairs used),
@@ -33,11 +33,10 @@ whose values this function reproduces): with windows numbered from 1 to
 start is at least 1, a step forward while it is below
 \eqn{n_r}{nr}, so the window flush with the end of a profile is never
 used while the one flush with its start is. The asymmetry is that of
-the reference software; the papers were not available to check whether
-the method itself intends it, so it is kept, and stated here.
+the reference software and is kept.
 }
 \details{
-VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
+VanderPlas et al. (2020, ch. 16, sec. 16.3) list the Chumbley score among the
 methods that measure the similarity of two marks from 2D and 3D images.
 
 \strong{Detrending.} Each profile of length \eqn{n} is trimmed to the
@@ -112,8 +111,8 @@ tool mark comparison algorithm. \emph{Journal of Forensic Sciences}, 63(3),
 849-855. \doi{10.1111/1556-4029.13640}
 
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-(2021). An introduction to firearms examination for researchers in
+(2020). An introduction to firearms examination for researchers in
 statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 \emph{Handbook of Forensic Statistics}, chapter 16. Chapman and Hall/CRC, Boca
-Raton. \doi{10.1201/9780367527709}
+Raton. \doi{10.1201/9780367527709-16}
 }

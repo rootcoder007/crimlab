@@ -38,10 +38,10 @@ column per fold, column \code{k} the forecasts of the model fitted
 without fold \code{k}.}
 
 \item{level}{The coverage asked for, \eqn{1 - \alpha}{1 - alpha}: one
-number strictly between 0 and 1.}
+number strictly between 0 and 1. Default \code{0.9}.}
 
-\item{grp}{\code{NULL}, or the group of each calibration row (Mondrian
-conformal): a vector without missing values.}
+\item{grp}{\code{NULL} (one group, \code{all}), or the group of each calibration
+row (Mondrian conformal): a vector without missing values.}
 
 \item{newgrp}{The group of each new row, among those of \code{grp}; needed
 with \code{grp}.}
@@ -50,14 +50,15 @@ with \code{grp}.}
 calibration row, whole numbers 1 to K (CV+, numeric outcome only).}
 
 \item{bycls}{For a categorical outcome, \code{TRUE} to calibrate each class
-on its own rows (class-conditional coverage); \code{FALSE}, one threshold.}
+on its own rows (class-conditional coverage); \code{FALSE}, one threshold.
+Default \code{FALSE}.}
 
 \item{ynew}{\code{NULL}, or the outcomes of the new rows, to report the
 coverage achieved (overall and by group).}
 
 \item{x}{A \code{cnfprd} object.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 
 \item{...}{Not used.}
 
@@ -75,7 +76,8 @@ threshold \eqn{R_{(k)}} by group (split; by group and class with
 the group of each new row; \code{level}; and with \code{ynew}, \code{cover}, a data
 frame of the share of new rows covered, overall and by group
 (\code{group}, \code{n}, \code{cover}), and \code{hit}, whether each new row was
-covered, and \code{ynew}. \code{print()} and \code{plot()} return the object invisibly;
+covered, and for a numeric outcome \code{ynew}. \code{print()} and \code{plot()}
+return the object invisibly;
 \code{plot()} draws the intervals of the new rows ordered by forecast
 (the true values marked when \code{ynew} is given), or the bar chart of
 set sizes.

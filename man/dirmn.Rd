@@ -26,12 +26,13 @@ when every one is named and no name repeats, as elsewhere in the
 package; otherwise by position. No missing or infinite values.}
 
 \item{origin}{For points: the origin \code{c(x, y)} (in degrees when
-\code{lonlat = TRUE}); no point may lie on it.}
+\code{lonlat = TRUE}); no point may lie on it (default \code{c(0, 0)}).}
 
-\item{w}{\code{NULL}, or one weight from 0 per direction, positive sum.}
+\item{w}{\code{NULL} (the default: weight 1 each), or one weight from 0 per
+direction, positive sum.}
 
 \item{angle}{Instead of points: angles in radians, anticlockwise from
-east (the x axis).}
+east (the x axis); \code{NULL} (the default) to take the points.}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and

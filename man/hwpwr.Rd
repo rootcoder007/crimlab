@@ -18,29 +18,30 @@ hwpwr(
 \item{dt}{Seconds to measure over: one number from 0 to 604800 (a
 week). With 0, one reading
 (power where a device gives it, for a later \code{since}). Not used with
-\code{since}.}
+\code{since}. Default \code{1}.}
 
 \item{since}{\code{NULL}, or an earlier result of \code{hwpwr()} in this session:
 the interval runs from that reading to now.}
 
-\item{step}{Seconds between readings within \code{dt}: one number above 0.}
+\item{step}{Seconds between readings within \code{dt}: one number above 0.
+Default \code{0.25}.}
 
 \item{rated}{\code{NULL}, or rated powers in watts by kind, \code{c(cpu = , gpu = )}: each CPU package's and each GPU's, used for an estimate where a
 device gives a utilisation but no power.}
 
 \item{pid}{The process whose share is reported: a process id, a whole
-number from 0 to 2147483647.}
+number from 0 to 2147483647. Default \code{Sys.getpid()}.}
 
 \item{skip}{Sources not to use: any of \code{"rapl"}, \code{"gpu"}, \code{"battery"},
 \code{"proc"}, \code{"nvml"}, \code{"smi"}, \code{"ioreport"}, \code{"ioreg"}, \code{"emi"}. \code{"gpu"}
 leaves out every graphics processor on Linux and Windows (the kernel's
 cards and both NVIDIA readers); \code{"nvml"} and \code{"smi"} leave out one
-NVIDIA reader each.}
+NVIDIA reader each. Default \code{character()}.}
 
 \item{paths}{Locations to read instead of the system's, by name: \code{root}
 (a folder holding a copy of \code{sys} and \code{proc}), \code{nvml} (the NVIDIA
 library), \code{smi} (the \code{nvidia-smi} program), \code{ioreg} (the \code{ioreg}
-program); \code{""} turns a program off.}
+program); \code{""} turns a program off. Default \code{character()}.}
 }
 \value{
 A data frame: \code{kind} (\code{cpu}, \code{memory}, \code{gpu}, \code{accelerator},

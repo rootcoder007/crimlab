@@ -35,15 +35,16 @@ Every unit and every period needs an untreated row.}
 \item{lam}{\code{NULL} (cross-validation) or the penalty \eqn{\lambda}{
 lambda}, a positive number.}
 
-\item{nlam}{The number of penalties tried, at least 2.}
+\item{nlam}{The number of penalties tried, at least 2. Default 10.}
 
-\item{nfold}{The folds of the cross-validation, at least 2.}
+\item{nfold}{The folds of the cross-validation, at least 2. Default 5.}
 
-\item{tol}{The relative change of the fit that stops the iterations.}
+\item{tol}{The relative change of the fit that stops the iterations.
+Default \code{1e-6}.}
 
-\item{maxit}{The most iterations of one fit.}
+\item{maxit}{The most iterations of one fit. Default 5000.}
 
-\item{seed}{The seed of the folds; R's random state is restored.}
+\item{seed}{The seed of the folds; R's random state is restored. Default 1.}
 
 \item{x}{A result of \code{mcnnm()}.}
 

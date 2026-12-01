@@ -27,15 +27,15 @@ values. For \code{print()}, a \code{marsfit} object.}
 
 \item{y}{The response: one number per row of \code{x}.}
 
-\item{degree}{The most factors in a term (1: additive).}
+\item{degree}{The most factors in a term (1, the default: additive).}
 
 \item{nk}{\code{NULL} (\eqn{\min(200, \max(20, 2p)) + 1}{min(200, max(20, 2
 p)) + 1}, as 'earth'), or the most terms of the forward pass, from 3.}
 
-\item{nknot}{The most knots tried per variable and parent.}
+\item{nknot}{The most knots tried per variable and parent. Default 50.}
 
 \item{thresh}{The forward pass stops when the best fall in RSS is
-below \code{thresh} times the RSS: from 0 to 1.}
+below \code{thresh} times the RSS: from 0 to 1. Default 0.001.}
 
 \item{penalty}{\code{NULL}, or \eqn{d} of the GCV, from 0.}
 

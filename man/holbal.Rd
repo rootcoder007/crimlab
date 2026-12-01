@@ -38,14 +38,16 @@ one).}
 \item{seed}{Seed for the draws, so the intervals are reproducible (default
 1).}
 
-\item{conflvl}{Confidence level of the balance intervals (default 0.95).}
+\item{conflvl}{Confidence level of the published limits and of the
+intervals (default 0.95).}
 }
 \value{
 A data frame of class \code{holbal}: \code{group},
-\code{level}, \code{lvllo}, \code{lvlup}, \code{balance}, \code{ballo},
-\code{balup}, \code{weadom}, \code{usewithcau}; the attributes
-\code{domains} (the matrix of domain levels, groups by domains) and
-\code{weights}.
+\code{level}, \code{lvllo}, \code{lvlup} (percent), \code{balance},
+\code{ballo}, \code{balup}, \code{weadom} (the domain with the lowest
+level), \code{usewithcau}; the attributes \code{domains} (the matrix of
+domain levels in percent, groups by domains), \code{weights} (rescaled
+to sum to one) and \code{conflvl}.
 }
 \description{
 For each group, from published percentages of wellness in each holistic

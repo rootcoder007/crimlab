@@ -40,45 +40,46 @@ Treatment is taken to stay on.}
 
 \item{leads, lags}{The periods before and after adoption estimated: whole
 numbers, \code{leads} at least 1 and \code{lags} at least 0, with \code{leads} plus
-\code{lags} at most the number of rows.}
+\code{lags} at most the number of rows. Defaults \code{leads = 4}, \code{lags = 4}.}
 
 \item{ref}{The event time left out: a whole number from \code{-leads} to
-\code{lags}.}
+\code{lags}. Default \code{-1}.}
 
 \item{bin}{\code{TRUE} to bin event times beyond the window into its ends,
-\code{FALSE} to drop their rows.}
+\code{FALSE} to drop their rows. Default \code{TRUE}.}
 
 \item{adj}{\code{NULL} or time-varying controls: a data frame or list of
 columns, a numeric matrix, or one vector, one value per row. Factor,
 text and logical columns enter as indicators of each level but the
-first.}
+first. \code{NULL}, the default, fits no controls.}
 
 \item{clus}{\code{NULL} (cluster by unit), the cluster of each row (labels),
 or a list or data frame of two such columns for two-way clustering.}
 
-\item{w}{\code{NULL} or weights from 0, one per row (population, matching
-weights); rows of weight 0 take no part.}
+\item{w}{\code{NULL} (the default: every row weight 1) or weights from 0, one
+per row (population, matching weights); rows of weight 0 take no part.}
 
 \item{ma}{The width of the moving average of the cohort means: a whole
-number, at least 1 (1 for none).}
+number, at least 1 (1 for none). Default \code{1}.}
 
 \item{norm}{\code{TRUE} to scale each cohort's means to 1 in the period
-before adoption.}
+before adoption. Default \code{TRUE}.}
 
-\item{mbar}{\code{NULL}, or the bounds on the departure from parallel trends
+\item{mbar}{\code{NULL} (the default: no sensitivity bounds), or the bounds
+on the departure from parallel trends
 relative to the largest before adoption: numbers from 0.}
 
 \item{target}{\code{NULL} for the mean effect after adoption, or one event
 time from 0.}
 
 \item{draws}{The normal draws of the sensitivity interval: a whole
-number from 100 to 67108864 (2^26).}
+number from 100 to 67108864 (2^26). Default \code{5000}.}
 
 \item{seed}{The seed of the draws: \code{NULL} to draw it from R's generator,
 or a whole number from 0.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{evtst}, a list: \code{est}, one row per event

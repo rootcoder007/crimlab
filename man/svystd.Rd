@@ -29,10 +29,11 @@ svystd(
 \item{y}{The analysis variable: numbers, one per respondent (0 and 1
 for a proportion; a count of events with \code{den}).}
 
-\item{w}{\code{NULL} or the sampling weights: finite numbers from 0.}
+\item{w}{\code{NULL} (default; every weight 1) or the sampling weights:
+finite numbers from 0.}
 
 \item{strat}{The standardising variable (age band) of each respondent:
-labels.}
+labels. It must be given: the default \code{NULL} is refused.}
 
 \item{grp}{\code{NULL} (one group, \code{"all"}) or the group of each
 respondent: labels.}
@@ -41,40 +42,45 @@ respondent: labels.}
 population: positive numbers named by the levels of \code{strat}, shares
 or counts.}
 
-\item{strata}{\code{NULL} or the design stratum of each respondent: labels.}
+\item{strata}{\code{NULL} (default; one stratum) or the design stratum of
+each respondent: labels.}
 
 \item{psu}{\code{NULL} (each respondent its own) or the first-stage unit of
 each respondent: labels.}
 
-\item{fpc}{\code{NULL} or the number of first-stage units in the population
-of each respondent's stratum.}
+\item{fpc}{\code{NULL} (default; no finite population correction, \eqn{f_h =
+0}) or the number of first-stage units in the population of each
+respondent's stratum.}
 
-\item{rep}{\code{NULL} or the replicate weights, as in \code{\link[=svyrep]{svyrep()}}.}
+\item{rep}{\code{NULL} (default; linearisation, or the jackknife built here
+with \code{type = "jkn"}) or the replicate weights, as in \code{\link[=svyrep]{svyrep()}}.}
 
-\item{den}{\code{NULL} or the denominator variable of the rates (exposure,
+\item{den}{\code{NULL} (default; 1 for every respondent: a mean or a
+proportion) or the denominator variable of the rates (exposure,
 persons).}
 
 \item{per}{The multiplier of the rates (1000 for rates per 1,000): one
-positive number.}
+positive number (default 1).}
 
 \item{ref}{The reference group of the comparisons: a label or a
 position; the first by default.}
 
 \item{empty}{\code{"stop"} to refuse a group with an empty cell, \code{"renorm"}
-to rescale its shares over the cells it has.}
+to rescale its shares over the cells it has (default \code{"stop"}).}
 
 \item{lonely}{What a design stratum with one first-stage unit does to
 the variance by linearisation: \code{"fail"}, \code{"certainty"} (no variance
 from it) or \code{"adjust"} (its total centred at the mean of all units'
-totals), as in \code{\link[=svyglr]{svyglr()}}.}
+totals), as in \code{\link[=svyglr]{svyglr()}} (default \code{"fail"}).}
 
-\item{df}{\code{NULL} or the degrees of freedom: one number from 1.}
+\item{df}{\code{NULL} (default; the degrees of freedom stated under
+Intervals and tests) or the degrees of freedom: one number from 1.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 
 \item{narm}{\code{TRUE} to leave out the rows with a missing \code{y}, \code{den},
-\code{strat} or \code{grp}.}
+\code{strat} or \code{grp} (default \code{FALSE}).}
 
 \item{...}{With \code{rep} (or for \code{type = "jkn"}): \code{type}, \code{mean}, \code{fay},
 \code{scale}, \code{rscales}, \code{ctr}, \code{id} and \code{key} of \code{\link[=svyrep]{svyrep()}}.}

@@ -24,11 +24,13 @@ part, one row per period.}
 
 \item{prob}{The group shares: positive numbers summing to 1.}
 
-\item{off}{\code{NULL}, or log exposures with the dimensions of \code{y}.}
+\item{off}{\code{NULL} (the default: log exposure 0), or log exposures with
+the dimensions of \code{y}.}
 
-\item{maxit}{The most iterations: a whole number from 1.}
+\item{maxit}{The most iterations: a whole number from 1 (default 500).}
 
-\item{tol}{Stop when an iteration gains at most \verb{tol (1 + |ll|)}.}
+\item{tol}{Stop when an iteration gains at most \verb{tol (1 + |ll|)}
+(default 1e-8).}
 }
 \value{
 \code{zgll()}: a list of \code{ll} and \code{post} (a matrix of posterior
@@ -114,7 +116,7 @@ f$par
 \references{
 Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977).
 Maximum likelihood from incomplete data via the EM algorithm. \emph{Journal
-of the Royal Statistical Society, Series B}, 39(1), 1-38.
+of the Royal Statistical Society, Series B}, 39(1), 1-22.
 \doi{10.1111/j.2517-6161.1977.tb01600.x}
 
 Nagin, D. S. (1999). Analyzing developmental trajectories: a

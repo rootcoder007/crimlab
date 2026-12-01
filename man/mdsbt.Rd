@@ -19,20 +19,22 @@ mdsbt(
 \arguments{
 \item{V}{A numeric matrix, respondents by stimuli, \code{NA} for missing.}
 
-\item{diss}{\code{"rms"}, \code{"abs"} or \code{"cor"}.}
+\item{diss}{\code{"rms"} (the default), \code{"abs"} or \code{"cor"}.}
 
-\item{method}{\code{"cmds"} (\code{\link[=cmdsf]{cmdsf()}}), \code{"smacof"} (\code{\link[=smacf]{smacf()}}) or \code{"nmds"}
-(\code{\link[=nmdsf]{nmdsf()}}).}
+\item{method}{\code{"cmds"} (\code{\link[=cmdsf]{cmdsf()}}, the default), \code{"smacof"} (\code{\link[=smacf]{smacf()}})
+or \code{"nmds"} (\code{\link[=nmdsf]{nmdsf()}}).}
 
-\item{ndim}{The dimensions.}
+\item{ndim}{The dimensions. Default \code{2}.}
 
-\item{nboot}{The bootstrap replicates (2 at least).}
+\item{nboot}{The bootstrap replicates (2 at least). Default 200.}
 
-\item{level}{The confidence level of the regions.}
+\item{level}{The confidence level of the regions. Default 0.95.}
 
-\item{seed}{The seed of the resampling, as \code{\link[=set.seed]{set.seed()}} takes it.}
+\item{seed}{The seed of the resampling, as \code{\link[=set.seed]{set.seed()}} takes it, and of
+the random start of the SMACOF fit to all the data. Default 42.}
 
-\item{maxit, tol}{Passed to \code{\link[=smacf]{smacf()}} or \code{\link[=nmdsf]{nmdsf()}}.}
+\item{maxit, tol}{Passed to \code{\link[=smacf]{smacf()}} or \code{\link[=nmdsf]{nmdsf()}}: 300 and \code{1e-6} by
+default.}
 }
 \value{
 A list of class \code{mdsbt}: \code{est} (\eqn{X}), \code{reps} (the aligned

@@ -20,7 +20,8 @@ xpcp(
 }
 \arguments{
 \item{x}{The rows at which to predict: a numeric matrix, its column
-names those \code{f} sees, no missing values.}
+names those \code{f} sees, no missing values; for \code{print()}, a result
+of \code{xpcp()}.}
 
 \item{f}{The prediction function: a function of a numeric matrix
 returning one finite number per row, or the names of learners of
@@ -32,17 +33,18 @@ returning one finite number per row, or the names of learners of
 \code{x} (by default its first row).}
 
 \item{y}{The outcome at the rows of \code{x}, needed only to fit the learners
-named in \code{f}.}
+named in \code{f} (default \code{NULL}).}
 
 \item{grid}{The number of grid points, one whole number from 2, or the
-values of the grid (at least two).}
+values of the grid (at least two). Default 20.}
 
 \item{gtype}{\code{"even"} for points evenly spaced over the column's range,
-\code{"quant"} for its quantiles.}
+\code{"quant"} for its quantiles (default \code{"even"}).}
 
 \item{lctl}{The settings of the learners named in \code{f}: a list named by
 arguments of \code{\link[=suplrn]{suplrn()}} (\code{fam}, \code{nfold}, \code{fold}, \code{disc}, \code{alpha},
-\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function.}
+\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function
+(default \code{list()}).}
 
 \item{...}{Not used by \code{print()}.}
 }

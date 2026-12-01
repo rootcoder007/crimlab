@@ -27,13 +27,15 @@ in \code{x} with \code{y = NULL}; planar.}
 \item{vgm}{The variogram: a \code{\link[=vgfit]{vgfit()}} result or a list with \code{model},
 \code{nugget}, \code{psill}, \code{range}.}
 
-\item{nsim}{The number of draws, from 1.}
+\item{nsim}{The number of draws, from 1. Default \code{1}.}
 
-\item{krig}{\code{"ordinary"} or \code{"simple"}.}
+\item{krig}{\code{"ordinary"} or \code{"simple"}. Default \code{"ordinary"}.}
 
-\item{mean}{The known mean for simple kriging.}
+\item{mean}{The known mean for simple kriging. \code{NULL} (the default) is
+accepted with \code{krig = "ordinary"}, which does not read it; with
+\code{krig = "simple"} it must be one number.}
 
-\item{seed}{The seed of the normal draws.}
+\item{seed}{The seed of the normal draws. Default \code{42}.}
 }
 \value{
 A list of class \code{grfsim}: \code{sim} (a matrix, one row per target

@@ -11,18 +11,18 @@ ordirt(Y, ndim = 1, nsamp = 500, burn = 100, seed = 42, lprec = 0)
 numeric coding), \code{NA} for missing.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1.}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 500.}
 
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} must be at
-most 2147483647.}
+most 2147483647. Default 100.}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 
 \item{lprec}{The prior precision \eqn{L_0} of the loadings and
-intercepts (0, flat).}
+intercepts (0, flat). Default 0.}
 }
 \value{
 A list of class \code{ordirt}: \code{ideal} and \code{sd}, \code{disc} (items by

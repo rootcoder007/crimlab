@@ -34,15 +34,18 @@ not scale-invariant. For the methods, a \code{dnnfit} object.}
 \item{y}{The outcome: numbers (\code{"gaussian"}), two classes
 (\code{"binomial"}) or classes (\code{"multinom"}).}
 
-\item{size}{The units of each hidden layer: whole numbers from 1.}
+\item{size}{The units of each hidden layer: whole numbers from 1 to
+1000. Default \code{c(5, 5)}, two layers of five.}
 
-\item{fam}{\code{"gaussian"}, \code{"binomial"} or \code{"multinom"}.}
+\item{fam}{\code{"gaussian"} (the default), \code{"binomial"} or \code{"multinom"}.}
 
-\item{act}{The hidden activation: \code{"logistic"} or \code{"relu"}.}
+\item{act}{The hidden activation: \code{"logistic"} (the default) or
+\code{"relu"}.}
 
-\item{decay}{The weight decay \eqn{\lambda}{lambda}: from 0.}
+\item{decay}{The weight decay \eqn{\lambda}{lambda}: from 0. Default \code{0}.}
 
-\item{w}{\code{NULL}, or case weights, none negative.}
+\item{w}{\code{NULL} (the default: every case weight 1), or case weights,
+none negative.}
 
 \item{wts}{\code{NULL} for starting weights drawn uniformly on
 \eqn{[-rang, rang]}{[-rang, rang]} by the core's generator from
@@ -50,18 +53,21 @@ not scale-invariant. For the methods, a \code{dnnfit} object.}
 (layer by layer, each a matrix with
 the bias in the first row, by columns).}
 
-\item{rang, seed}{The range and seed of the starting weights.}
+\item{rang, seed}{The range and seed of the starting weights.
+Defaults \code{rang = 0.7}, \code{seed = 1}.}
 
 \item{maxit, reltol}{The iterations and relative tolerance of the BFGS
-of \code{\link[stats:optim]{stats::optim()}} (the core's copy of it).}
+of \code{\link[stats:optim]{stats::optim()}} (the core's copy of it).
+Defaults \code{maxit = 200}, \code{reltol = 1e-8}.}
 
-\item{newx}{\code{NULL}, or rows to forecast, for \code{dnnfit()}.}
+\item{newx}{\code{NULL} (the default: no \code{pred}), or rows to forecast, for
+\code{dnnfit()}.}
 
 \item{object}{A \code{dnnfit} object (for \code{predict()}).}
 
 \item{...}{Not used.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{dnnfit}, a list: \code{fit} (forecasts at the
@@ -122,7 +128,7 @@ f
 }
 \references{
 Rumelhart, D. E., Hinton, G. E. and Williams, R. J. (1986). Learning
-representations by back-propagating errors. \emph{Nature}, 323, 533-536.
+representations by back-propagating errors. \emph{Nature}, 323(6088), 533-536.
 \doi{10.1038/323533a0}
 
 Ripley, B. D. (1996). \emph{Pattern Recognition and Neural Networks}.

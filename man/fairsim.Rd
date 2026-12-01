@@ -15,20 +15,21 @@ fairsim(
 )
 }
 \arguments{
-\item{n}{The number of records: a whole number from 1.}
+\item{n}{The number of records: a whole number from 1. Default \code{2000}.}
 
-\item{groups}{The group labels, at least two, the reference first.}
+\item{groups}{The group labels, at least two, the reference first.
+Default \code{c("A", "B")}.}
 
 \item{props}{\code{NULL} for equal shares, or one weight from 0 per group (not
 all 0).}
 
 \item{nareas}{The number of areas: a whole number, at least the number
-of groups.}
+of groups. Default \code{20}.}
 
 \item{base}{The true rate, and the reference group's recorded rate: one
-number from 0 to 1.}
+number from 0 to 1. Default \code{0.3}.}
 
-\item{bias}{The disparity injected: one number from -1 to 1.}
+\item{bias}{The disparity injected: one number from -1 to 1. Default \code{0.5}.}
 
 \item{seed}{\code{NULL} to draw the seed from R's generator, or one whole
 number from 0; the records come from crimlab's own generator, the

@@ -23,6 +23,8 @@ A data frame with a row per table: \code{key} (character, the
 \code{\link[=odtab]{odtab()}} key), \code{rows} (numeric, the table's row count as the
 manifest states it), \code{description}, \code{licence} and \code{source}
 (character, from the manifest; \code{""} where it states none).
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 Lists the tables of the project's open data service drawn from
@@ -76,7 +78,7 @@ again as R tries it.
 }
 
 \examples{
-\dontrun{
+\donttest{
 # needs the internet
 t <- indtabs("mental health")
 t[, c("key", "rows")]
@@ -84,8 +86,8 @@ t[, c("key", "rows")]
 try(indtabs(pat = ""))
 }
 \references{
-Statistics Canada. \emph{Indigenous Population Profile, 2021 Census of
-Population}. Ottawa.
+Statistics Canada (2023). \emph{Indigenous Population Profile, 2021 Census
+of Population}. Catalogue no. 98-510-X. Ottawa.
 
 Statistics Canada. \emph{Statistics Canada Open Licence}.
 \url{https://www.statcan.gc.ca/en/reference/licence}

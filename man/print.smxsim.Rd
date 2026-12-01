@@ -10,9 +10,9 @@
 \item{x}{A \code{\link[=smxsim]{smxsim()}} result.}
 
 \item{table}{\code{"mean"} (mean and sd: Table 1), \code{"min"} (Tables 3 and 4),
-or \code{"aov"} (Table 2).}
+or \code{"aov"} (Table 2). Default \code{"mean"}.}
 
-\item{digits}{Digits printed.}
+\item{digits}{Digits printed (default 3).}
 
 \item{...}{Not used.}
 }

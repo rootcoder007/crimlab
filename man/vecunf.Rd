@@ -17,17 +17,18 @@ vecunf(
 \arguments{
 \item{P}{A numeric matrix of preferences, objects by individuals.}
 
-\item{ndim}{The dimensions.}
+\item{ndim}{The dimensions. Default \code{2}.}
 
-\item{ctr}{\code{TRUE} to centre each individual's preferences.}
+\item{ctr}{\code{TRUE} to centre each individual's preferences. Default \code{FALSE}.}
 
-\item{xs}{\code{NULL}, or a given object configuration (objects by
-dimensions).}
+\item{xs}{\code{NULL} (internal analysis: the configuration is fitted), or
+a given object configuration (objects by dimensions).}
 
-\item{unit}{\code{TRUE} for unit-length individual vectors (eq. 16.2).}
+\item{unit}{\code{TRUE} for unit-length individual vectors (eq. 16.2).
+Default \code{FALSE}.}
 
 \item{maxit, tol}{With \code{unit = TRUE}, the step limit and the relative
-tolerance on the loss.}
+tolerance on the loss. Defaults \code{maxit = 500}, \code{tol = 1e-10}.}
 }
 \value{
 A list of class \code{vecunf}: \code{coords}, \code{vectors}, \code{sv} (the

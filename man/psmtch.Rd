@@ -15,13 +15,17 @@ psmtch(d, ps, y = NULL, k = 1, calip = NULL, level = 0.95)
 per unit.}
 
 \item{k}{The controls matched to each treated unit: a whole number from
-1.}
+\enumerate{
+\item Default \code{1}.
+}}
 
 \item{calip}{\code{NULL} (no caliper) or the caliper in standard deviations
 of the logit of the score: one positive number.}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
 }
 \value{
 A list: \code{res}, one row (\code{est}, \code{se}, \code{lo}, \code{hi}, \code{n1} the

@@ -40,7 +40,8 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
         The outcome: 0 or 1 (or ``FALSE``/``TRUE``), one per case; ``NA`` where it is
         unknown.
     top
-        The top shares: numbers above 0 and at most 1.
+        The top shares: numbers above 0 and at most 1. Default
+        ``c(0.01, 0.05, 0.1, 0.25)``.
     obs
         ``NULL`` (the outcome is known where ``y`` is not missing), or
         ``TRUE``/``FALSE`` per case: whether the outcome is known (released cases,
@@ -56,6 +57,7 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
         ``NULL``, or the strata within which flags are permuted: labels.
     nperm
         The permutations of the test of ``sys``: a whole number from 0 (no test).
+        Default ``0``.
     seed
         ``NULL`` (drawn from R's generator) or a whole number from 0.
     narm
@@ -124,7 +126,7 @@ def flgcmp(a: Any, b: Any, y: Any, top: Any = None, obs: Any = None, w: Any = No
     ``both`` :math:`= \bar y(A_q \cap B_q)`, ``aonly`` :math:`= \bar y(A_q \setminus B_q)`,
     ``bonly`` :math:`= \bar y(B_q \setminus A_q)`, ``a`` :math:`= \bar y(A_q)` and ``b``
     :math:`= \bar y(B_q)`; ``oboth``, ``oaonly`` and ``obonly`` count the cases with a
-    known outcome behind the first three rates.
+    known outcome and a positive weight behind the first three rates.
 
     **Systemic failure across K systems**
 
@@ -223,22 +225,25 @@ def lckbox(n: Any = None, clus: Any = None, time: Any = None, after: Any = None,
     Parameters
     ----------
     n
-        ``NULL`` (the length of ``clus`` or ``time``), or the number of cases: a whole
-        number from 1.
+        ``NULL`` (the default: the length of ``clus`` or ``time``), or the number of
+        cases: a whole number from 1.
     clus
-        ``NULL``, or the cluster of each case: labels.
+        ``NULL`` (the default) for no clusters, or the cluster of each case: labels.
     time
-        ``NULL``, or the time of each case: numbers or dates.
+        ``NULL`` (the default) for no times, or the time of each case: numbers or
+        dates.
     after
-        ``NULL``, or one time of the class of ``time``: cases after it are held.
+        ``NULL`` (the default, only without ``time``), or one time of the class of
+        ``time``: cases after it are held.
     hold
         The shares held: a named vector with ``clus`` and ``case`` (either may be left
-        out, 0), each from 0 to 1.
+        out, 0), each from 0 to 1. Default ``c(clus = 0.1, case = 0.1)``.
     parts
         The parts of the rest and their shares: a named vector of positive numbers,
-        distinct names other than ``"lock"``.
+        distinct names other than ``"lock"``. Default
+        ``c(train = 0.4, imp = 0.4, test = 0.2)``.
     seed
-        The seed: a whole number from 0.
+        The seed: a whole number from 0 to 2147483647. Default ``1``.
 
     Returns
     -------
@@ -292,7 +297,8 @@ def lckbox(n: Any = None, clus: Any = None, time: Any = None, after: Any = None,
 
     A missing cluster label puts a case in no cluster (it can still be held by time or
     at random); a missing time is never after ``after``. With no ``clus``, no ``time``
-    or a zero share, that step is skipped.
+    or a zero share, that step is skipped; ``time`` and ``after`` are given together or
+    not at all.
 
     **Algorithm**
 
@@ -337,7 +343,8 @@ def jdgbal(idx: Any, len: Any = None, strata: Any = None, dm: Any = None,  # noq
     idx
         The index of baseline risk: numbers, one per case.
     len
-        ``NULL``, or the leniency group of each case: labels.
+        ``NULL`` (the groups are then formed from ``dm`` and ``rel``), or the leniency
+        group of each case: labels.
     strata
         ``NULL`` (one cell), or the cell of each case: labels.
     dm
@@ -345,16 +352,18 @@ def jdgbal(idx: Any, len: Any = None, strata: Any = None, dm: Any = None,  # noq
         ``rel``).
     q
         The number of leniency groups formed in each cell: a whole number from 2.
+        Default ``5``.
     minj
         The fewest decision-makers a cell needs for groups: ``NULL`` (``q``) or a whole
         number from 2.
     nperm
         The most arrangements enumerated, and the random permutations otherwise: a
-        whole number from 1.
+        whole number from 1 to 1e6. Default ``1000``.
     seed
         ``NULL`` (drawn from R's generator) or a whole number from 0.
     narm
-        ``FALSE`` refuses missing values; ``TRUE`` drops those cases.
+        ``FALSE`` refuses missing values; ``TRUE`` drops those cases. Default
+        ``FALSE``.
 
     Returns
     -------
@@ -498,27 +507,29 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
         when ``len`` is ``NULL``, and for intervals.
     q
         The number of leniency groups formed in each cell: a whole number from 2.
+        Default ``5``.
     minj
         The fewest decision-makers a cell needs for groups: ``NULL`` (``q``) or a whole
         number from 2.
     ref
         ``NULL`` (the most lenient group), or the label of the reference group.
     grp
-        ``NULL``, or two groups of cases (race, say): labels; the second in sorted
-        order is the one followed.
+        ``NULL`` (no columns on a group of cases), or two groups of cases (race, say):
+        labels; the second in sorted order is the one followed.
     bins
-        The bins of ``marg``: a whole number from 1.
+        The bins of ``marg``: a whole number from 1. Default ``20``.
     w
         ``NULL`` for equal weights, or one non-negative weight per case.
     nboot
-        The bootstrap replicates: a whole number from 0.
+        The bootstrap replicates: a whole number from 0. Default ``0``.
     seed
         ``NULL`` (drawn from R's generator) or a whole number from 0: the seed of the
         bootstrap.
     level
-        The level of the intervals: one number in (0, 1).
+        The level of the intervals: one number in (0, 1). Default ``0.95``.
     narm
-        ``FALSE`` refuses missing values; ``TRUE`` drops those cases.
+        ``FALSE`` refuses missing values; ``TRUE`` drops those cases. Default
+        ``FALSE``.
 
     Returns
     -------
@@ -634,11 +645,11 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
     every case is kept as in the data (the intervals are conditional on the groups).
     ``ci`` holds the percentile interval (type-7 quantiles at
     :math:`(1 - \mathrm{level}) / 2` and :math:`(1 + \mathrm{level}) / 2` of the finite
-    replicates) of ``cjail``, ``xcrime``, ``jratio`` and ``cratio``. Replicate
-    :math:`b` draws its units by the uniforms of ``cunif()`` at a seed of its own,
-    :math:`\lfloor 2^{52} u_b \rfloor` with :math:`u_b` the :math:`b`-th of
-    ``cunif(nboot, seed)``, so the command line and Python give the same replicates. No
-    test is made.
+    replicates, ``NA`` with fewer than two) of ``cjail``, ``xcrime``, ``jratio`` and
+    ``cratio``. Replicate :math:`b` draws its units by the uniforms of ``cunif()`` at a
+    seed of its own, :math:`\lfloor 2^{52} u_b \rfloor` with :math:`u_b` the :math:`b`-th
+    of ``cunif(nboot, seed)``, so the command line and Python give the same replicates.
+    No test is made.
 
     **Algorithm**
 
@@ -697,8 +708,9 @@ def cntrct(y: Any, rel: Any, pri: Any, len: Any = None, dm: Any = None,  # noqa:
     <https://doi.org/10.1093/qje/qjx032>`__
 
     Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017).
-    The selective labels problem. *Proceedings of the 23rd ACM SIGKDD International
-    Conference on Knowledge Discovery and Data Mining*, 275-284.
+    The selective labels problem: evaluating algorithmic predictions in the presence of
+    unobservables. *Proceedings of the 23rd ACM SIGKDD International Conference on
+    Knowledge Discovery and Data Mining*, 275-284.
     `https://doi.org/10.1145/3097983.3098066
     <https://doi.org/10.1145/3097983.3098066>`__
 
@@ -745,19 +757,21 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
     rule
         ``NULL``, or the rule's release set: ``TRUE``/``FALSE`` per case.
     alpha
-        The bound's factors: numbers from 1, ``Inf`` allowed.
+        The bound's factors: numbers from 1, ``Inf`` allowed. Default
+        ``c(1, 1.25, 1.5, 2, 3, Inf)``.
     rmax
         ``NULL``, or the most lenient release rate in each bin: ``bins`` numbers from 0
         to 1.
     bins
-        The bins of imputed risk: a whole number from 1.
+        The bins of imputed risk: a whole number from 1. Default 100.
     len
         ``NULL``, or the leniency group of each case: labels (``NA`` for none).
     strata
-        ``NULL``, or the cell of each case within which cases are assigned as if at
-        random: labels.
+        ``NULL`` (one cell), or the cell of each case within which cases are assigned
+        as if at random: labels.
     q
         The number of leniency groups formed in each cell: a whole number from 2.
+        Default ``5``.
     minj
         The fewest decision-makers a cell needs for groups: ``NULL`` (``q``) or a whole
         number from 2.
@@ -766,14 +780,15 @@ def rernkr(y: Any, rel: Any, risk: Any, imp: Any = None, rule: Any = None,
     w
         ``NULL`` for equal weights, or one non-negative weight per case.
     nboot
-        The bootstrap replicates: a whole number from 0.
+        The bootstrap replicates: a whole number from 0. Default ``0``.
     seed
         ``NULL`` (drawn from R's generator) or a whole number from 0: the seed of the
         bootstrap.
     level
-        The level of the intervals: one number in (0, 1).
+        The level of the intervals: one number in (0, 1). Default ``0.95``.
     narm
-        ``FALSE`` refuses missing values; ``TRUE`` drops those cases.
+        ``FALSE`` refuses missing values; ``TRUE`` drops those cases. Default
+        ``FALSE``.
 
     Returns
     -------
@@ -928,30 +943,32 @@ def jdgdm(y: Any, rel: Any, risk: Any, jhat: Any, imp: Any = None, cells: Any = 
     imp
         ``NULL`` (``risk``), or the imputed risk: numbers from 0 to 1.
     cells
-        The cells of ``jhat``: a whole number from 1.
+        The cells of ``jhat``: a whole number from 1. Default ``100``.
     alpha
-        The bound's factor of ``rernkr()``: one number from 1.
+        The bound's factor of ``rernkr()``: one number from 1. Default ``1``.
     rmax
         ``NULL``, or the most lenient release rate in each bin: ``bins`` numbers from 0
         to 1.
     bins
-        The bins of imputed risk: a whole number from 1.
+        The bins of imputed risk: a whole number from 1. Default 100.
     len
         ``NULL``, or the leniency group of each case: labels (``NA`` for none).
     strata
-        ``NULL``, or the cell of each case within which cases are assigned as if at
-        random: labels.
+        ``NULL`` (one cell), or the cell of each case within which cases are assigned
+        as if at random: labels.
     q
         The number of leniency groups formed in each cell: a whole number from 2.
+        Default ``5``.
     minj
         The fewest decision-makers a cell needs for groups: ``NULL`` (``q``) or a whole
         number from 2.
     nq
-        The bins of risk of ``spread``: a whole number from 1.
+        The bins of risk of ``spread``: a whole number from 1. Default ``5``.
     w
         ``NULL`` for equal weights, or one non-negative weight per case.
     narm
-        ``FALSE`` refuses missing values; ``TRUE`` drops those cases.
+        ``FALSE`` refuses missing values; ``TRUE`` drops those cases. Default
+        ``FALSE``.
 
     Returns
     -------
@@ -1075,22 +1092,25 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
         ``NULL`` (each column in turn), or the columns to drop: names or numbers, each
         dropped in turn, or a list of such sets.
     lrn
-        The learner: ``"forest"`` or ``"logit"``.
+        The learner: ``"forest"`` (the default) or ``"logit"``.
     nfold
-        The folds: a whole number from 2 to ``n``.
+        The folds: a whole number from 2 to ``n``. Default 5.
     cut
         ``NULL`` (the share of ``y`` equal to 1), or the cut: one number.
     ntree
-        The trees of the forest: a whole number from 1.
+        The trees of the forest: a whole number from 1. Default 500.
     seed
         The seed of the folds, the forest and the permutations: a whole number from 0.
+        Default 1.
     nperm
-        The permutations of the test of recovery: a whole number from 0 (no test).
+        The permutations of the test of recovery: a whole number from 0 (no test, the
+        default).
     strata
         ``NULL``, or the strata within which ``grp`` is permuted (precinct, say):
         labels.
     narm
-        ``FALSE`` refuses missing values; ``TRUE`` drops those cases.
+        ``FALSE`` refuses missing values; ``TRUE`` drops those cases. Default
+        ``FALSE``.
 
     Returns
     -------
@@ -1206,6 +1226,8 @@ def prxaud(x: Any, y: Any, grp: Any, drop: Any = None, lrn: Any = "forest", nfol
 
     Datta, A., Tschantz, M. C. and Datta, A. (2015). Automated experiments on ad
     privacy settings. *Proceedings on Privacy Enhancing Technologies*, 2015(1), 92-112.
+    `https://doi.org/10.1515/popets-2015-0007
+    <https://doi.org/10.1515/popets-2015-0007>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press. `https://fairmlbook.org/

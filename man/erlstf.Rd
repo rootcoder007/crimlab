@@ -24,12 +24,12 @@ erlstf(
 \arguments{
 \item{lam}{The arrival rate of each period: numbers from 0.}
 
-\item{mu}{The service rate: positive numbers.}
+\item{mu}{The service rate: positive numbers. Default \code{1}.}
 
 \item{tgt}{The target: one number (a share for \code{"sl"}, \code{"pw"}, \code{"pab"},
-a time for \code{"wq"}).}
+a time for \code{"wq"}). Default \code{0.8}.}
 
-\item{t}{The answer-time target of \code{"sl"}: one number from 0.}
+\item{t}{The answer-time target of \code{"sl"}: one number from 0. Default \code{0}.}
 
 \item{by}{\code{"sl"} (share answered within \code{t}, the default), \code{"pw"}
 (probability of waiting), \code{"wq"} (mean wait) or \code{"pab"} (share
@@ -43,16 +43,17 @@ the most servers to try: one whole number from 1.}
 
 \item{lag}{\code{"none"} (plain SIPP), \code{"mean"}, \code{"max"} or \code{"mix"} (the
 rate lagged by a mean service time: average, largest, or the mixed
-rule) or \code{"inf"} (infinite-server offered load): see the section.}
+rule) or \code{"inf"} (infinite-server offered load): see the section.
+Default \code{"none"}.}
 
 \item{plen}{The length of each period in the unit of time of \code{lam}
-(with \code{lag}): one positive number.}
+(with \code{lag}): one positive number. Default \code{1}.}
 
 \item{tv}{\code{TRUE} to evaluate the staffing on the time-varying queue
-(see the section; needs one \code{mu}).}
+(see the section; needs one \code{mu}). Default \code{FALSE}.}
 
 \item{nstep}{The Runge-Kutta steps per period of that evaluation: one
-whole number from 4 to 1e4.}
+whole number from 4 to 1e4. Default \code{60}.}
 
 \item{pre}{\code{NULL}, the name of a preset (see \code{\link[=opspre]{opspre()}}) or a named
 list of values: the values are used for the arguments the call does
@@ -65,9 +66,10 @@ named lists of values (see \code{\link[=opsreg]{opsreg()}}).}
 }
 \value{
 A list of class \code{erlstf}: \code{tab}, the \code{\link[=erlq]{erlq()}} table at the
-chosen numbers (\code{c} is \eqn{c^*}) with \code{beta} and \code{csr} (and with
+chosen numbers (\code{c} is \eqn{c^*}) with \code{leff} (the arrival rate
+staffed for, \code{lam} itself without \code{lag}), \code{beta} and \code{csr} (and with
 \code{tv}, \code{pdmax} and \code{pdavg}); with \code{tv} also \code{tv}, the curve (\code{t},
-\code{pd}) and \code{plen}; \code{tgt}, \code{by},
+\code{pd}) and \code{plen}; \code{tgt}, \code{by}, \code{lag},
 \code{t}, \code{pat}, \code{model} and \code{need}, the sum of \eqn{c^*} over the periods
 (staff-periods).
 }
@@ -110,7 +112,8 @@ Whitt 1981; Shortle et al. 2018, section 3.4, theorem 3.1 and
 equation 3.46); it is solved by bisection on \eqn{[0, 40]} to
 \eqn{10^{-12}} and given as \code{csr} when \code{by = "pw"} (else \code{NA}). For
 every period \code{beta} is \eqn{(c^* - a)/\sqrt{a}}{(c* - a)/sqrt(a)}, the
-safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}.
+safety staffing of the chosen number in units of \eqn{\sqrt{a}}{sqrt(a)}
+(\code{NA} in a period without load).
 }
 
 \section{Assumptions and limits}{
@@ -204,7 +207,9 @@ Errors: those of \code{\link[=erlq]{erlq()}}; \code{by} not one of the four; \co
 \enumerate{
 \item for \code{"sl"}, \code{"pw"}, \code{"pab"} or not positive for \code{"wq"}; \code{by = "pab"}
 without \code{pat}; \code{cmax} below 1; no number of servers up to \code{cmax} meeting
-the target in a period (named).
+the target in a period (named); \code{lag} other than \code{"none"}, or \code{tv}, with
+more than one service rate; \code{plen} not positive; \code{nstep} not a whole
+number from 4 to 1e4.
 }
 }
 

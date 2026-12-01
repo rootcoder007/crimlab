@@ -11,10 +11,11 @@ skp(x, s2, alpha = 0.05, nsim = 999, seed = NULL)
 
 \item{s2}{The variance of one measurement, on the scale of \code{x}: positive.}
 
-\item{alpha}{The level of each split's test, strictly between 0 and 1.}
+\item{alpha}{The level of each split's test, strictly between 0 and 1
+(default 0.05).}
 
 \item{nsim}{The number of simulated samples per test: a whole number from
-1.}
+1 (default 999).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

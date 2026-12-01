@@ -49,19 +49,21 @@ def gelbd(y: Any, grp: Any, x: Any, keep: Any = None, blocks: Any = None, base: 
     base
         The base group: ``NULL`` for the first, its label, or its position.
     w
-        ``NULL``, or weights of the least squares fits: numbers from 0.
+        ``NULL`` (every weight 1), or weights of the least squares fits: numbers from
+        0.
     clus
         ``NULL``, or cluster labels for the cluster-robust variance and the cluster
         bootstrap.
     level
-        The confidence level of the intervals, between 0 and 1.
+        The confidence level of the intervals, between 0 and 1. Default ``0.95``.
     nboot
         0 for the delta-method standard errors, or the number of bootstrap replicates.
+        Default ``0``.
     seed
         ``NULL`` to use R's generator as it stands, or one whole number for the
         bootstrap (the caller's stream is restored).
     narm
-        ``TRUE`` to drop cases with a missing value in any input.
+        ``TRUE`` to drop cases with a missing value in any input. Default ``FALSE``.
 
     Returns
     -------
@@ -264,13 +266,14 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
         ``NULL`` or mediator values for the controlled direct effects: by default every
         level for ``"plug"``, none for ``"reg"``.
     est
-        ``"plug"`` (mediation formula on cells) or ``"reg"`` (linear regressions).
+        ``"plug"`` (mediation formula on cells, the default) or ``"reg"`` (linear
+        regressions).
     w
         ``NULL``, or frequency weights: numbers from 0.
     level
-        The confidence level, between 0 and 1.
+        The confidence level, between 0 and 1. Default 0.95.
     nboot
-        0 for the delta method, or the bootstrap replicates.
+        0 (the default) for the delta method, or the bootstrap replicates.
     seed
         ``NULL`` to use R's generator as it stands, or one whole number (the caller's
         stream is restored).
@@ -473,6 +476,8 @@ def medpth(y: Any, a: Any, m: Any, x: Any = None, n: Any = None, ref: Any = None
 
     Jackson, J. W. and VanderWeele, T. J. (2018). Decomposition analysis to identify
     intervention targets for reducing disparities. *Epidemiology*, 29(6), 825-835.
+    `https://doi.org/10.1097/ede.0000000000000901
+    <https://doi.org/10.1097/ede.0000000000000901>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
@@ -522,17 +527,17 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
         ``NULL`` (every path), or the names (modelled variables and possibly ``a``)
         whose paths carry the change.
     link
-        For coefficients ``f``: ``"identity"`` or ``"logit"``.
+        For coefficients ``f``: ``"identity"`` (the default) or ``"logit"``.
     tol
-        The size of a difference counted in ``share``.
+        The size of a difference counted in ``share``. Default ``0.01``.
     nboot
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     seed
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     level
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     narm
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
 
     Returns
     -------
@@ -613,8 +618,9 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
 
     :math:`\alpha_j, \beta_{jk}` by least squares of each :math:`V_j` on its parents. No
     analytic variance: with ``nboot`` :math:`> 0`, rows are drawn with replacement, the
-    model refitted and the summaries recomputed; ``sum`` gives the replicates' standard
-    deviation and their percentile interval for ``mean`` and ``meanabs``.
+    model refitted and the summaries recomputed; ``boot`` gives the replicates'
+    standard deviation and their percentile interval for the overall ``mean`` and
+    ``meanabs``.
 
     **Algorithm**
 
@@ -647,7 +653,7 @@ def cfair(data: Any, dag: Any, a: Any, f: Any, to: Any = None, paths: Any = None
     fairness. *Advances in Neural Information Processing Systems 30*, 4069-4079.
 
     Chiappa, S. (2019). Path-specific counterfactual fairness. *Proceedings of the AAAI
-    Conference on Artificial Intelligence*, 33, 7801-7808.
+    Conference on Artificial Intelligence*, 33(01), 7801-7808.
     `https://doi.org/10.1609/aaai.v33i01.33017801
     <https://doi.org/10.1609/aaai.v33i01.33017801>`__
 
@@ -693,26 +699,28 @@ def ldasrc(pred: Any, y: Any, grp: Any, eps: Any = 0.01, loss: Any = "brier",
     grp
         The groups: labels, or a list of label vectors.
     eps
-        The tolerance on the loss defining the near-optimal set.
+        The tolerance on the loss defining the near-optimal set. Default ``0.01``.
     loss
-        ``"brier"``, ``"err"`` or ``"cost"``.
+        ``"brier"``, ``"err"`` or ``"cost"``. Default ``"brier"``.
     disp
-        ``"dfpr"``, ``"dtpr"``, ``"dp"`` or ``"di"``.
+        ``"dfpr"``, ``"dtpr"``, ``"dp"`` or ``"di"``. Default ``"dfpr"``.
     cut
-        The cut: a case is flagged when its prediction is at least ``cut``.
+        The cut: a case is flagged when its prediction is at least ``cut``. Default
+        ``0.5``.
     base
         The base group: ``NULL`` for the first, a label or a position.
     cost
         The costs of a false positive and a false negative, for ``loss = "cost"``: two
-        numbers from 0 (named ``fp``, ``fn``, or in that order).
+        numbers from 0 (named ``fp``, ``fn``, or in that order). Default
+        ``c(fp = 1, fn = 1)``.
     nboot
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     seed
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     level
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     narm
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
 
     Returns
     -------
@@ -847,21 +855,21 @@ def fbloop(lambda_: Any, days: Any = 365, prior: Any = 1, fix: Any = False, nrep
     Parameters
     ----------
     lambda_
-        The discovery rates of the regions: at least two numbers from 0 to 1, named or
-        not.
+        The discovery rates of the regions: at least two numbers from 0 to 1, at least
+        one above 0, named or not.
     days
-        The days simulated: a whole number from 1.
+        The days simulated: a whole number from 1. Default ``365``.
     prior
-        The initial urn weights: one positive number or one per region.
+        The initial urn weights: one positive number or one per region. Default ``1``.
     fix
-        ``TRUE`` for the inverse-probability update.
+        ``TRUE`` for the inverse-probability update. Default ``FALSE``.
     nrep
-        The runs: a whole number from 1.
+        The runs: a whole number from 1. Default ``100``.
     seed
         ``NULL`` to use R's generator as it stands, or one whole number (the caller's
         stream is restored).
     level
-        The coverage of the bands.
+        The coverage of the bands. Default ``0.9``.
 
     Returns
     -------
@@ -984,9 +992,9 @@ def rcours(x: Any, w: Any, b: Any = 0, t: Any = 0, act: Any = None, lo: Any = No
         The score's weights: one per column of ``x`` (matched by name when both are
         named).
     b
-        The score's constant.
+        The score's constant. Default 0.
     t
-        The cut: a person is flagged when the score is above it.
+        The cut: a person is flagged when the score is above it. Default 0.
     act
         ``NULL`` (all features actionable), or the actionable features: names,
         positions or one logical per feature.
@@ -1001,7 +1009,7 @@ def rcours(x: Any, w: Any, b: Any = 0, t: Any = 0, act: Any = None, lo: Any = No
     grp
         ``NULL``, or group labels for the summary.
     maxcomb
-        The most step combinations enumerated for one person.
+        The most step combinations enumerated for one person. Default ``1e6``.
 
     Returns
     -------
@@ -1117,17 +1125,17 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
     effort
         ``NULL``, or a measure of effort: numbers.
     probs
-        The effort quantiles: numbers in (0, 1].
+        The effort quantiles: numbers in (0, 1]. Default ``seq(0.1, 0.9, 0.1)``.
     w
         ``NULL``, or weights: numbers from 0.
     nboot
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     seed
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     level
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
     narm
-        As in ``gelbd()``.
+        As in ``gelbd()``. Defaults ``nboot = 0``, ``level = 0.95``, ``narm = FALSE``.
 
     Returns
     -------
@@ -1211,7 +1219,8 @@ def roemer(y: Any, type: Any, effort: Any = None, probs: Any = None, w: Any = No
     **References**
 
     Roemer, J. E. (1998). *Equality of Opportunity*. Cambridge, MA: Harvard University
-    Press.
+    Press. `https://doi.org/10.4159/9780674042872
+    <https://doi.org/10.4159/9780674042872>`__
 
     Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine Learning:
     Limitations and Opportunities*. MIT Press. `https://fairmlbook.org
@@ -1246,9 +1255,9 @@ def fdrep(x: Any, grp: Any, lambda_: Any = 1, narm: Any = False) -> Any:
     grp
         The groups: labels, or a list of label vectors.
     lambda_
-        The amount of repair, from 0 (none) to 1 (full).
+        The amount of repair, from 0 (none) to 1 (full). Default ``1``.
     narm
-        ``TRUE`` to leave rows with a missing group unchanged.
+        ``TRUE`` to leave rows with a missing group unchanged. Default ``FALSE``.
 
     Returns
     -------
@@ -1360,7 +1369,7 @@ def ladrbd(loss: Any, eta: Any = 0.01) -> Any:
     loss
         The submissions' holdout losses, in order: finite numbers.
     eta
-        The margin: one positive number.
+        The margin: one positive number. Default ``0.01``.
 
     Returns
     -------

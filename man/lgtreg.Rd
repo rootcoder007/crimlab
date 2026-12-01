@@ -13,9 +13,9 @@ plus one, with no missing values; an intercept is always added.}
 \item{y}{The outcome: 0 or 1, one per row of \code{x}, both present.}
 
 \item{tol}{Newton steps stop when none moves a coefficient by more than
-\verb{tol (1 + |coefficient|)}: one positive number.}
+\verb{tol (1 + |coefficient|)}: one positive number. Default \code{1e-10}.}
 
-\item{maxit}{The most Newton steps: one whole number.}
+\item{maxit}{The most Newton steps: one whole number. Default \code{50}.}
 
 \item{w}{\code{NULL} (every row 1), or the case weight of each row: positive
 numbers.}
@@ -65,7 +65,7 @@ the top percentile of predicted risk by the trees, 30.6 per cent are in the
 top percentile by the logit, and those flagged by the logit alone have a
 lower observed crime rate.
 
-Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, sec. 21.3.4) review logistic
+Liu, Kafadar, Garrett and Yaffe (2020, ch. 21, sec. 21.3.4) review logistic
 regression of eyewitness identification accuracy on system and estimator
 variables.
 
@@ -86,8 +86,8 @@ likelihood.
 \section{Algorithm}{
 
 Newton-Raphson as above, on centred columns, stopping when no
-step moves a coefficient by more than \code{tol} (or an error after
-\code{maxit} steps).
+step moves a coefficient by more than \verb{tol (1 + |coefficient|)} (or an
+error after \code{maxit} steps).
 }
 
 \section{Assumptions}{
@@ -113,10 +113,11 @@ Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 (2018). Human decisions and machine predictions. \emph{The Quarterly Journal of
 Economics}, 133(1), 237-293. \doi{10.1093/qje/qjx032}
 
-Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing new
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
 statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K.,
 Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics},
 chapter 21. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-21}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
 Learning: Limitations and Opportunities}. MIT Press.

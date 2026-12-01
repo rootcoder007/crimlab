@@ -32,19 +32,22 @@ numbers from 0; the column names name the factors.}
 per period.}
 
 \item{type}{\code{"time"} (change between periods) or \code{"space"} (gap to the
-reference region of each period).}
+reference region of each period). Default \code{"time"}.}
 
 \item{at}{\code{NULL} or the periods to use, increasing: for \code{"time"}, the
 end points of consecutive intervals (default the first and last
 period; Duan et al. used 2016, 2018, 2020 and 2023); for \code{"space"},
 the periods to decompose (default all).}
 
-\item{ref}{\code{"mean"} or \code{"gmean"}: the reference region of \code{"space"}.}
+\item{ref}{\code{"mean"} or \code{"gmean"}: the reference region of \code{"space"}.
+Default \code{"mean"}.}
 
 \item{zero}{\code{0} (rows with a zero get \code{NA}) or a positive number put in
-place of the zeros.}
+place of the zeros. Default \code{0}.}
 
-\item{fnm}{\code{NULL} or the names of the \code{ncol(q) + 1} factors.}
+\item{fnm}{\code{NULL} or the names of the \code{ncol(q) + 1} factors. \code{NULL},
+the default, names them from the columns of \code{q}: \code{y/q1}, \code{q1/q2},
+..., \code{qm}.}
 
 \item{x}{An \code{lmdix} result.}
 
@@ -67,7 +70,7 @@ followed by one column of contributions per factor; \code{fac}, the count
 and the factor values of every row (\code{unit}, \code{time}, \code{y}, one column
 per factor); \code{ref}, for \code{"space"}, the reference region's count and
 factors by period, else \code{NULL}; \code{factors}, the factor names; \code{type};
-and \code{refkind}.
+and \code{refkind} (\code{ref}: \code{"mean"} or \code{"gmean"}).
 }
 \description{
 How much of a change in recorded environmental offences (pollution

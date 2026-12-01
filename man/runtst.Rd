@@ -17,7 +17,8 @@ runtst(
 (text, a factor, TRUE and FALSE).}
 
 \item{thr}{\code{NULL}, or for numbers the value that splits them into below
-and above (\code{"ab"} only); \code{NULL} takes the median, or the two values
+and above (\code{"ab"} only); \code{NULL} (the default) takes the median, or the
+two values
 themselves when \code{x} has only two.}
 
 \item{type}{\code{"ab"} (runs above and below, the default) or \code{"ud"} (runs
@@ -134,8 +135,9 @@ changing \eqn{R} or its distribution.
 
 Reproduces Gibbons and Chakraborti (2011) Example 3.2.1 (R = 6, n1 =
 4, n2 = 6: exact P(R >= 6) = 0.5952, P(R = 6) = 0.2857, mean 5.8, sd
-1.424, normal 0.5835) and the left tail of Example 3.4.1 (13 annual
-counts, R = 2 runs up and down, P(R <= 4) = 0.0026).
+1.424, normal 0.5835) and Example 3.4.1, p. 94 (13 annual counts,
+R = 2 runs up and down; the book's left-tail critical value at the 0.01
+level is R = 4, exact level P(R <= 4) = 0.0026, so R = 2 rejects).
 
 Errors: \code{x} not numbers, text, a factor or TRUE and FALSE; missing
 values without \code{narm}; \code{thr} not one finite number, or given for \code{"ud"}
@@ -167,7 +169,7 @@ from the same population. \emph{The Annals of Mathematical Statistics},
 
 Levene, H. and Wolfowitz, J. (1944). The covariance matrix of runs up
 and down. \emph{The Annals of Mathematical Statistics}, 15(1), 58-69.
-\doi{10.1214/aoms/1177731315}
+\doi{10.1214/aoms/1177731314}
 }
 \seealso{
 \code{\link[=rndtst]{rndtst()}} for a randomisation test of two groups;

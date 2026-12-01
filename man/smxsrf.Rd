@@ -24,27 +24,29 @@ smxsrf(
 \item{D}{The \eqn{n \times n}{n x n} dissimilarities
 \eqn{\delta_{ij}}{delta_ij}.}
 
-\item{k}{The point moved.}
+\item{k}{The point moved (default 1).}
 
-\item{j}{\code{NULL}, or one other point: only the error term of the pair
-\eqn{(k, j)}{(k, j)} (their Figures 1 and 4).}
+\item{j}{\code{NULL} (the default: every pair with \code{k}), or one other point:
+only the error term of the pair \eqn{(k, j)}{(k, j)} (their Figures 1
+and 4).}
 
 \item{eps}{Smoothing values \eqn{\varepsilon \ge 0}{eps >= 0}, one surface
-each (0: no smoothing).}
+each (0: no smoothing). Default 0.}
 
-\item{p}{The Minkowski exponent \eqn{q \ge 1}{q >= 1} (\code{Inf} allowed).}
+\item{p}{The Minkowski exponent \eqn{q \ge 1}{q >= 1} (\code{Inf} allowed).
+Default 2.}
 
 \item{xlim, ylim}{\code{NULL} (the range of \code{X} widened by half its width) or
 the grid's range for the two coordinates of point \code{k}.}
 
-\item{ngrid}{Grid points per axis (at most 401).}
+\item{ngrid}{Grid points per axis (at most 401). Default 41.}
 
 \item{full}{\code{FALSE}: the terms of the pairs with \code{k} (the part of Stress
-that varies, as the paper plots it); \code{TRUE}: all pairs.}
+that varies, as the paper plots it); \code{TRUE}: all pairs (default \code{FALSE}).}
 
 \item{root}{\code{TRUE} for the square root of the sum, \eqn{\sigma}{sigma}
 itself (their Figures 2 and 5 plot \eqn{\sigma(x_{41},
-x_{42})}{sigma(x41, x42)}, whose square is the sum).}
+x_{42})}{sigma(x41, x42)}, whose square is the sum). Default \code{FALSE}.}
 }
 \value{
 A list of class \code{smxsrf}: \code{x}, \code{y} (the grid), \code{z} (an \code{ngrid}

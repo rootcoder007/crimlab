@@ -24,20 +24,22 @@ fcacc(
 \item{ins}{\code{NULL}, or the training series of the forecast, for MASE.}
 
 \item{per}{The seasonal period of the naive scale: one whole number
-from 1.}
+from 1. Default \code{1}.}
 
 \item{lo, hi}{\code{NULL}, or the limits of prediction intervals.}
 
-\item{level}{The nominal level of the intervals.}
+\item{level}{The nominal level of the intervals. Default \code{0.95}.}
 
 \item{q}{\code{NULL}, or quantile forecasts: a matrix with a row per value of
 \code{y} and a column per \code{tau} (a vector for one \code{tau}).}
 
-\item{tau}{The probabilities of the columns of \code{q}.}
+\item{tau}{The probabilities of the columns of \code{q}: numbers in (0, 1),
+required with \code{q}. \code{NULL}, the default, is read only without \code{q}.}
 }
 \value{
 A list of class \code{fcacc}: \code{acc}, a one-row data frame (\code{n},
-\code{me}, \code{mae}, \code{rmse}, \code{mape}, \code{nzero}, \code{mase}); with intervals \code{int}
+\code{me}, \code{mae}, \code{rmse}, \code{mape}, \code{nzero}, \code{mase}, \code{NA} without \code{ins});
+with intervals \code{int}
 (\code{level}, \code{cover}, \code{width}, \code{score}); with quantiles \code{pin} (\code{tau},
 \code{loss}); \code{scale}, the MASE denominator (\code{NA} without \code{ins}).
 }

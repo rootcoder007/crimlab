@@ -27,13 +27,14 @@ plotcoh(
 a unit never treated (those are not drawn).}
 
 \item{win}{The periods before and after adoption to show: two whole
-numbers, the first -1 or below and the second 0 or above.}
+numbers, the first -1 or below and the second 0 or above. Default
+\code{c(-12, 12)}.}
 
 \item{ma}{The periods in the moving average: a whole number from 1 (no
-smoothing) to 100.}
+smoothing) to 100, 3 by default.}
 
-\item{norm}{\code{TRUE} to divide each cohort by its value in the period
-before adoption.}
+\item{norm}{\code{TRUE} (the default) to divide each cohort by its value in
+the period before adoption.}
 
 \item{...}{Passed to the base-graphics call that draws the frame.}
 

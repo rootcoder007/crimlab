@@ -19,11 +19,12 @@ squares) or 3 (and the cubes).}
 unit (those of the treated are not used).}
 
 \item{y}{\code{NULL}, or the outcome, one per unit, for the effect on the
-treated.}
+treated. With \code{NULL}, the default, \code{att} is \code{NA}.}
 
-\item{tol}{The largest imbalance allowed, in standard deviations.}
+\item{tol}{The largest imbalance allowed, in standard deviations.
+Default \code{1e-8}.}
 
-\item{maxit}{The most Newton steps, for \code{ebwt()}.}
+\item{maxit}{The most Newton steps, for \code{ebwt()}. Default \code{200}.}
 }
 \value{
 An object of class \code{ebwt}, a list: \code{w} (one per unit); \code{lam},

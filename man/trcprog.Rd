@@ -14,14 +14,15 @@ trcprog(
 }
 \arguments{
 \item{done}{Cumulative number completed at each date (default:
-\code{\link{trccmpl}}).}
+\code{trccmpl()$cumulative}, see \code{\link{trccmpl}}).}
 
-\item{yearend}{The year each count was made to (end of year).}
+\item{yearend}{The year each count was made to (end of year).
+Default \code{trccmpl()$yearend}.}
 
-\item{total}{Number of Calls to Action (94).}
+\item{total}{Number of Calls to Action (94). Default \code{94}.}
 
 \item{start}{When counting began, as a year with a fraction (2015.96:
-December 15, 2015).}
+December 15, 2015). Default \code{2015.96}.}
 
 \item{conflvl}{Confidence level of the completion rate (default 0.95).}
 }
@@ -29,7 +30,10 @@ December 15, 2015).}
 A one-row data frame of class \code{trcprog} with the
 columns \code{completed}, \code{remaining}, \code{years}, \code{rate},
 \code{ratelo}, \code{rateup}, \code{cmplby}, \code{cmplbyearly} and
-\code{cmplbylate};
+\code{cmplbylate} (the projected year at the rate, at its upper limit
+and at its lower limit; \code{Inf} at a rate of 0); the attributes
+\code{history} (the counts by year, from \code{start}) and
+\code{total}.
 }
 \description{
 From cumulative counts of completed Calls to Action over time, the completion

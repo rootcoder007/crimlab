@@ -39,41 +39,45 @@ counts (\code{"poisson"}) or classes (\code{"multinom"}: a factor, text or
 values).}
 
 \item{fam}{The loss: \code{"gaussian"}, \code{"binomial"}, \code{"poisson"} or
-\code{"multinom"}.}
+\code{"multinom"} (default \code{"gaussian"}).}
 
-\item{ntree}{The rounds of boosting.}
+\item{ntree}{The rounds of boosting (default 100).}
 
-\item{eta}{The shrinkage of each tree: in (0, 1].}
+\item{eta}{The shrinkage of each tree: in (0, 1] (default 0.3).}
 
-\item{depth}{The largest depth of a tree: from 1 to 20.}
+\item{depth}{The largest depth of a tree: from 1 to 20 (default 6).}
 
-\item{lambda, alpha}{The L2 and L1 penalties on the leaf values: from 0.}
+\item{lambda, alpha}{The L2 and L1 penalties on the leaf values: from 0
+(defaults 1 and 0).}
 
-\item{gamma}{The least gain of a split (the cost of a leaf): from 0.}
+\item{gamma}{The least gain of a split (the cost of a leaf): from 0
+(default 0).}
 
-\item{minchild}{The least sum of hessians in a child: from 0.}
+\item{minchild}{The least sum of hessians in a child: from 0 (default 1).}
 
 \item{subsample, colsample}{The shares of rows (drawn without
-replacement for each tree) and of columns (for each tree): in (0, 1].}
+replacement for each tree) and of columns (for each tree): in (0, 1]
+(default 1 each).}
 
-\item{newx}{\code{NULL}, or rows to forecast, with the columns of \code{x}, for
-\code{xgbst()}.}
+\item{newx}{\code{NULL} (default for \code{xgbst()}; no \code{pred}), or rows to
+forecast, with the columns of \code{x}.}
 
 \item{seed}{The seed of the subsamples: the core's generator draws them
 as R's \code{sample.int()} draws after \code{set.seed(seed)}, so R, the command
-line and Python give the same trees (R's own stream is not touched).}
+line and Python give the same trees (R's own stream is not touched).
+Default 1.}
 
 \item{object}{A \code{xgbst} object (for \code{predict()}; \code{x} of \code{print()} and
 \code{plot()} is one too).}
 
 \item{type}{For \code{predict()}: \code{"response"} (means, probabilities;
-for classes a matrix) or \code{"link"}.}
+for classes a matrix) or \code{"link"} (default \code{"response"}).}
 
 \item{...}{Not used by \code{xgbst()}.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 
-\item{main}{Title of the plot.}
+\item{main}{Title of the plot; \code{NULL} (default) gives \code{"Training loss by round"}.}
 }
 \value{
 An object of class \code{xgbst}, a list: \code{fit} (fitted response:

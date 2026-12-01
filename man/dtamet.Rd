@@ -11,19 +11,21 @@ dtamet(tp, fn, tn, fp, method = c("ml", "np"), level = 0.95, nq = 11)
 true negatives and false positives: whole numbers at least 0, one per
 study, every study with some positive and some negative cases.}
 
-\item{method}{\code{"ml"} or \code{"np"}.}
+\item{method}{\code{"ml"} (the default) or \code{"np"}.}
 
-\item{level}{Level of the intervals: strictly between 0 and 1.}
+\item{level}{Level of the intervals: strictly between 0 and 1.
+Default \code{0.95}.}
 
 \item{nq}{Quadrature nodes per dimension (\code{"ml"}): a whole number from 1
-to 50.}
+to 50. Default \code{11}.}
 }
 \value{
 A list: \code{se} and \code{sp}, each a named vector \code{est}, \code{lo}, \code{hi},
 \code{sterr} (the standard error of the logit for \code{"ml"}, of the proportion
 for \code{"np"}); \code{lrpos}, \code{lrneg}; \code{m}. For \code{"ml"} also \code{coef} (named
 \code{muA}, \code{muB}, \code{sA2}, \code{sB2}, \code{rho}), \code{vcov} (of \code{muA}, \code{muB}), \code{loglik},
-\code{conv}; for \code{"np"} \code{vcov}, \eqn{\hat V / m}{V^ / m}.
+\code{conv} (\code{TRUE} when BFGS reported convergence); for \code{"np"} \code{vcov},
+\eqn{\hat V / m}{V^ / m}.
 
 Errors: counts that are not whole numbers at least 0 or of different
 lengths; a study with no positive or no negative cases; fewer than 3
@@ -35,7 +37,7 @@ procedure over several studies: by the logit-normal bivariate
 random-effects model (Reitsma et al. 2005; Chu and Cole 2006), fitted by
 maximum likelihood with adaptive Gauss-Hermite quadrature, or by the
 fixed-effect nonparametric estimator of Zapf et al. (2015) with its
-study-level sandwich covariance (Liu, Kafadar, Garrett and Yaffe 2021,
+study-level sandwich covariance (Liu, Kafadar, Garrett and Yaffe 2020,
 sec. 21.4). In eyewitness research sensitivity is the hit rate and
 specificity one minus the false-alarm rate.
 }
@@ -77,7 +79,7 @@ definite (for example a variance at its boundary 0). The summary
 sensitivity and specificity are \eqn{\mathrm{expit}(\hat\mu_A)}{expit(muA^)}
 and \eqn{\mathrm{expit}(\hat\mu_B)}{expit(muB^)}, the medians of the
 study-level values (not their means), with Wald intervals
-\eqn{\mathrm{expit}(\hat\mu \pm z_{(1 + \gamma)/2} \,
+\eqn{\mathrm{expit}(\hat\mu \pm z_{(1 + \mathrm{level})/2} \,
 \mathrm{se})}{expit(mu^ +/- qnorm((1 + level) / 2) se)}. The likelihood
 ratios are \eqn{\mathrm{LR}^+ = \mathrm{Se} / (1 - \mathrm{Sp})}{LR+ =
 Se / (1 - Sp)} and \eqn{\mathrm{LR}^- = (1 - \mathrm{Se}) /
@@ -114,10 +116,11 @@ dtamet(tp, fn, tn, fp, nq = 5)$se
 dtamet(tp, fn, tn, fp, method = "np")$sp
 }
 \references{
-Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing
 new statistical approaches to eyewitness evidence. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 499-539. Chapman and Hall/CRC, Boca Raton. Section 21.4.
+\doi{10.1201/9780367527709-21}
 
 Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M.,
 Bossuyt, P. M. and Zwinderman, A. H. (2005). Bivariate analysis of

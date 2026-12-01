@@ -38,6 +38,8 @@ A data frame of class \code{profshr} with \code{geo},
 \code{dguid}, \code{residence}, \code{gender}, \code{age}, \code{group},
 \code{numerator}, \code{denominator}, \code{estimate} (percent),
 \code{lower}, \code{upper}, \code{quality}; ready for \code{\link{indgap}}.
+The attribute \code{characteristics} names the numerator's and the
+denominator's characteristics, and \code{conflvl} is the level.
 }
 \description{
 The share of a group with a characteristic of the 2021 Census Indigenous

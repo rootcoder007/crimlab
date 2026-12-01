@@ -34,27 +34,31 @@ columns), no missing values.}
 \code{"binomial"} (a factor, its second level the class 1; or values,
 sorted).}
 
-\item{size}{The hidden units \eqn{h}: one whole number from 1 to 1000.}
+\item{size}{The hidden units \eqn{h}: one whole number from 1 to 1000.
+Default \code{2}.}
 
-\item{fam}{\code{"gaussian"} or \code{"binomial"}.}
+\item{fam}{\code{"gaussian"} or \code{"binomial"}. Default \code{"gaussian"}.}
 
-\item{decay}{The decay \eqn{\lambda \ge 0}{lambda >= 0}.}
+\item{decay}{The decay \eqn{\lambda \ge 0}{lambda >= 0}. Default \code{0}.}
 
 \item{w}{\code{NULL} for 1, or one weight per row, none negative.}
 
-\item{wts}{\code{NULL}, or the \eqn{h(p + 2) + 1} starting weights.}
+\item{wts}{\code{NULL} (the default) for uniform starting weights drawn with
+\code{rang} and \code{seed}, or the \eqn{h(p + 2) + 1} starting weights.}
 
-\item{rang}{The half-width of the uniform starting weights.}
+\item{rang}{The half-width of the uniform starting weights. Default \code{0.7}.}
 
-\item{maxit}{The most iterations of BFGS: one whole number (0: none).}
+\item{maxit}{The most iterations of BFGS: one whole number (0: none).
+Default \code{100}.}
 
-\item{abstol, reltol}{The stopping tolerances, as in \code{optim()}.}
+\item{abstol, reltol}{The stopping tolerances, as in \code{optim()}.
+Defaults \code{abstol = 1e-04}, \code{reltol = 1e-08}.}
 
 \item{newx}{The rows to forecast in \code{pred}: \code{NULL} for the rows of \code{x},
 or a matrix with the columns of \code{x}.}
 
 \item{seed}{The seed of the starting weights: one whole number from 0
-to 4294967295.}
+to 4294967295. Default \code{1}.}
 
 \item{object}{An \code{mlpfit} object.}
 
@@ -63,7 +67,7 @@ to 4294967295.}
 
 \item{...}{Not used here.}
 
-\item{digits}{The significant digits printed.}
+\item{digits}{The significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{mlpfit}, a list: \code{fit}, \eqn{\hat
@@ -154,7 +158,7 @@ predict(f, cbind(a = c(-1, 1), b = c(0, 0)))
 }
 \references{
 Ripley, B. D. (1996). \emph{Pattern Recognition and Neural Networks}.
-Cambridge University Press, Cambridge.
+Cambridge University Press, Cambridge. \doi{10.1017/cbo9780511812651}
 
 Venables, W. N. and Ripley, B. D. (2002). \emph{Modern Applied Statistics
 with S}, 4th ed. Springer, New York. \doi{10.1007/978-0-387-21706-2}

@@ -24,12 +24,13 @@ by groups (columns), from the most exposed group to the control.}
 \item{trunc}{The truncation point \eqn{\tau}{tau}: a number above 0 up
 to 1; 1 (the default) is Fisher's method.}
 
-\item{alpha}{The level of the closed test.}
+\item{alpha}{The level of the closed test. Default \code{0.05}.}
 
 \item{alt}{For \code{y}: \code{"less"} (each later group lower, the default) or
 \code{"greater"}.}
 
-\item{narm}{\code{TRUE} to drop blocks of \code{y} with a missing value.}
+\item{narm}{\code{TRUE} to drop blocks of \code{y} with a missing value. Default
+\code{FALSE}.}
 }
 \value{
 An object of class \code{evfac}, a list: \code{fac}, a data frame of the
@@ -96,7 +97,7 @@ corroborated by each factor whose own P-value is at most
 \eqn{\alpha}{alpha}. For \eqn{K = 2} this controls the family-wise
 error of the three statements; for \eqn{K > 2} the corroboration given
 here is that of the marginal tests and does not run the full closed
-procedure over subsets (it is not done).
+procedure over subsets.
 }
 
 \section{Partial-rank factors from \code{y}}{

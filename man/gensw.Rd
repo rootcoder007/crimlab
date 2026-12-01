@@ -18,12 +18,12 @@ trial, 0 outside it (or \code{TRUE}, \code{FALSE}), both present.}
 \item{x}{The names of the covariate columns (numbers) of the sampling
 model; for \code{print()}, an object of class \code{gensw}.}
 
-\item{target}{\code{"generalize"} or \code{"transport"}.}
+\item{target}{\code{"generalize"} or \code{"transport"}. Default \code{"generalize"}.}
 
-\item{trim}{The bound of the scores, from 0 to below 0.5.}
+\item{trim}{The bound of the scores, from 0 to below 0.5. Default \code{0}.}
 
 \item{bins}{The bins of Tipton's index: a whole number from 1 to
-10000.}
+10000. Default \code{10}.}
 
 \item{...}{Not used by \code{print()}.}
 }

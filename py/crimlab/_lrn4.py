@@ -31,12 +31,12 @@ def tvtspl(n: Any, frac: Any = (0.5, 0.25, 0.25), strata: Any = None, seed: Any 
         The number of rows: one whole number, at least 3.
     frac
         The shares of the training, evaluation and test sets: three numbers, the first
-        positive, none negative (scaled to sum 1).
+        positive, none negative (scaled to sum 1). Default ``c(0.5, 0.25, 0.25)``.
     strata
-        ``NULL``, or one value per row (factor, text or numbers): each stratum is split
-        in the shares ``frac``. No missing values.
+        ``NULL`` (default; one stratum), or one value per row (factor, text or
+        numbers): each stratum is split in the shares ``frac``. No missing values.
     seed
-        The seed of the draws: one whole number from 0 to 2147483647.
+        The seed of the draws: one whole number from 0 to 2147483647 (default 1).
 
     Returns
     -------
@@ -135,13 +135,14 @@ def knnsm(x: Any, y: Any, k: Any = None, span: Any = 0.25, newx: Any = None) -> 
     y
         The response: one number per row of ``x``.
     k
-        ``NULL``, or the number of neighbours: one whole number from 1 to :math:`n`.
+        ``NULL`` (the default) to set it from ``span``, or the number of neighbours:
+        one whole number from 1 to :math:`n`.
     span
         Used when ``k`` is ``NULL``: the share of the rows in each neighbourhood, from
-        0 to 1.
+        0 to 1. Default ``0.25``.
     newx
-        ``NULL``, or points at which to smooth: a vector (one predictor) or a matrix
-        with the columns of ``x``.
+        ``NULL`` (the default) for no predictions, or points at which to smooth: a
+        vector (one predictor) or a matrix with the columns of ``x``.
 
     Returns
     -------
@@ -278,17 +279,18 @@ def rspfit(x: Any, y: Any, deg: Any = 1, k: Any = 3, knots: Any = None, newx: An
     y
         The response: one number per row of ``x``.
     deg
-        The degree: 1 (piecewise linear) or 3 (cubic).
+        The degree: 1 (piecewise linear) or 3 (cubic). Default 1.
     k
         The number of knots of each column at its quantiles, from 0 (a global
-        polynomial), when ``knots`` is ``NULL``.
+        polynomial), when ``knots`` is ``NULL`` (default 3).
     knots
-        ``NULL``, or a list of one vector of knots per column (a vector for one
-        predictor).
+        ``NULL`` (the default) for ``k`` knots at the quantiles of each column, or a
+        list of one vector of knots per column (a vector for one predictor).
     newx
-        ``NULL``, or points at which to predict, with the columns of ``x``.
+        ``NULL`` (the default; ``pred`` is then ``NULL``), or points at which to
+        predict, with the columns of ``x``.
     level
-        The level of the intervals, between 0 and 1.
+        The level of the intervals, between 0 and 1 (default 0.95).
 
     Returns
     -------
@@ -385,13 +387,14 @@ def tpsreg(x: Any, y: Any, lambda_: Any = None, df: Any = None, newx: Any = None
     y
         The response: one number per row of ``x``.
     lambda_
-        ``NULL``, or the smoothing parameter: one positive number.
+        ``NULL`` (default; chosen by ``df`` or by GCV), or the smoothing parameter: one
+        positive number.
     df
-        ``NULL``, or the degrees of freedom to fit, above 3 and below :math:`n`
-        (instead of ``lambda``).
+        ``NULL`` (default), or the degrees of freedom to fit, above 3 and below
+        :math:`n` (instead of ``lambda``).
     newx
-        ``NULL``, or points at which to evaluate the surface: a matrix with two
-        columns.
+        ``NULL`` (default; ``pred`` is ``NULL``), or points at which to evaluate the
+        surface: a matrix with two columns.
 
     Returns
     -------
@@ -480,6 +483,8 @@ def tpsreg(x: Any, y: Any, lambda_: Any = None, df: Any = None, newx: Any = None
 
     Green, P. J. and Silverman, B. W. (1994). *Nonparametric Regression and Generalized
     Linear Models*. Chapman and Hall, London, ch. 7.
+    `https://doi.org/10.1007/978-1-4899-4473-3
+    <https://doi.org/10.1007/978-1-4899-4473-3>`__
 
     Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline functions.
     *Numerische Mathematik*, 31(4), 377-403. `https://doi.org/10.1007/BF01404567
@@ -513,18 +518,21 @@ def krrfit(x: Any, y: Any, kern: Any = "radial", sigma: Any = None, degree: Any 
     y
         The response: one number per row of ``x``.
     kern
-        The kernel: ``"radial"``, ``"anova"`` or ``"linear"``.
+        The kernel: ``"radial"``, ``"anova"`` or ``"linear"``. Default ``"radial"``.
     sigma
-        ``NULL`` (:math:`1/p`), or the kernel's :math:`\sigma`: one positive number.
+        ``NULL`` (the default, :math:`1/p`), or the kernel's :math:`\sigma`: one
+        positive number.
     degree
-        The ANOVA kernel's :math:`D`: one whole number from 1.
+        The ANOVA kernel's :math:`D`: one whole number from 1. Default ``1``.
     lambda_
-        ``NULL``, or the penalty: one positive number.
+        ``NULL`` (the default), or the penalty: one positive number. With ``lambda``
+        and ``df`` both ``NULL``, :math:`\lambda` is chosen by GCV.
     df
-        ``NULL``, or the degrees of freedom to fit, above 1 and below :math:`n`
-        (instead of ``lambda``).
+        ``NULL`` (the default), or the degrees of freedom to fit, above 1 and below
+        :math:`n` (instead of ``lambda``).
     newx
-        ``NULL``, or rows at which to predict, with the columns of ``x``.
+        ``NULL`` (the default) for no predictions, or rows at which to predict, with
+        the columns of ``x``.
 
     Returns
     -------
@@ -640,15 +648,16 @@ def ssinf(x: Any, y: Any, frac: Any = 0.5, crit: Any = "aic", maxp: Any = None, 
         The response: one number per row of ``x``.
     frac
         The share of the rows that selects: from 0 to 1, leaving at least 3 rows on
-        each side.
+        each side (default 0.5).
     crit
-        ``"aic"`` or ``"bic"``.
+        ``"aic"`` or ``"bic"`` (default ``"aic"``).
     maxp
-        ``NULL``, or the most predictors to choose: one whole number from 0.
+        ``NULL`` (the default: :math:`\min(p, n_A - 2, n_B - 2)`), or the most predictors to
+        choose: one whole number from 0, capped at that bound.
     level
-        The level of the intervals, between 0 and 1.
+        The level of the intervals, between 0 and 1 (default 0.95).
     seed
-        The seed of the split: one whole number from 0 to 2147483647.
+        The seed of the split: one whole number from 0 to 2147483647 (default 1).
 
     Returns
     -------
@@ -763,28 +772,31 @@ def adlas(x: Any, y: Any, gamma: Any = 1, init: Any = None, pf: Any = None, lamb
         The response: one number per row of ``x``.
     gamma
         The power :math:`\gamma` of the adaptive weights: one number from 0 (0: the
-        plain lasso on these scales).
+        plain lasso on these scales). Default ``1``.
     init
         ``NULL`` (least squares), or initial estimates, one per column.
     pf
-        ``NULL``, or penalty factors, one per column, from 0 (used instead of the
-        adaptive weights).
+        ``NULL`` (the adaptive weights), or penalty factors, one per column, from 0
+        (used instead of the adaptive weights).
     lambda_
-        ``NULL``, or a decreasing path of penalties from 0.
+        ``NULL`` (a path of ``nlam`` values from :math:`\lambda_{max}`, see Algorithm),
+        or a decreasing path of penalties from 0.
     nlam
         The length of a path chosen here and the ratio of its last to its first value
-        (above 0).
+        (above 0). Defaults ``nlam = 100``, ``lmr = 0.001``.
     lmr
         The length of a path chosen here and the ratio of its last to its first value
-        (above 0).
+        (above 0). Defaults ``nlam = 100``, ``lmr = 0.001``.
     fold
-        0, or the folds of cross-validation: from 2 to :math:`n`.
+        0, or the folds of cross-validation: from 2 to :math:`n`. Default ``10``.
     seed
-        The seed of the folds: one whole number from 0.
+        The seed of the folds: one whole number from 0. Default ``1``.
     tol
-        The convergence threshold and the most passes.
+        The convergence threshold and the most passes. Defaults ``tol = 1e-10``,
+        ``maxit = 1e5``.
     maxit
-        The convergence threshold and the most passes.
+        The convergence threshold and the most passes. Defaults ``tol = 1e-10``,
+        ``maxit = 1e5``.
 
     Returns
     -------
@@ -827,6 +839,20 @@ def adlas(x: Any, y: Any, gamma: Any = 1, init: Any = None, pf: Any = None, lamb
     (:math:`w_j = \infty`): :math:`b_j = 0`. The solution satisfies, with
     :math:`r = y - \hat a_0 - X \hat b`, :math:`x_j' r / n = \lambda w_j \operatorname{sign}(\hat b_j)`
     when :math:`\hat b_j \ne 0` and :math:`|x_j' r| / n \le \lambda w_j` otherwise (tested).
+
+    **Assumptions**
+
+    Zou (2006, Section 2, p. 1419) assumes :math:`y_i = x_i'\beta^* + \epsilon_i` with iid
+    errors of mean 0 and variance :math:`\sigma^2`, and :math:`X'X/n \to C` positive
+    definite; :math:`\tilde b` root-:math:`n` consistent (the least-squares default is)
+    and :math:`\gamma > 0`. His Theorem 2 (p. 1420), in his scale
+    :math:`\lambda_n = 2n\lambda`: if :math:`\lambda_n/\sqrt n \to 0` and
+    :math:`\lambda_n n^{(\gamma - 1)/2} \to \infty`, the set of nonzero coefficients is
+    selected with probability tending to 1 and the nonzero coefficients are
+    :math:`\sqrt n`-asymptotically normal with covariance :math:`\sigma^2 C_{11}^{-1}`,
+    as if the true model were known. Both are limits as :math:`n` grows with :math:`p`
+    fixed; a :math:`\lambda` chosen by cross-validation on one sample is not shown to
+    satisfy them.
 
     **Algorithm**
 
@@ -901,23 +927,24 @@ def svrfit(x: Any, y: Any, kern: Any = "radial", cost: Any = 1, epsilon: Any = 0
     y
         The response: one number per row of ``x``.
     kern
-        ``"radial"``, ``"linear"`` or ``"polynomial"``.
+        ``"radial"``, ``"linear"`` or ``"polynomial"`` (default ``"radial"``).
     cost
-        The bound :math:`C`: one positive number.
+        The bound :math:`C`: one positive number. Default ``1``.
     epsilon
-        The half width of the insensitive tube: one number from 0.
+        The half width of the insensitive tube: one number from 0 (default 0.1).
     gamma
         ``NULL`` (:math:`1/p`) or one positive number.
     coef0
-        :math:`c_0` and :math:`d` of the polynomial kernel.
+        :math:`c_0` and :math:`d` of the polynomial kernel (``degree`` default 3).
     degree
-        :math:`c_0` and :math:`d` of the polynomial kernel.
+        :math:`c_0` and :math:`d` of the polynomial kernel (``degree`` default 3).
     eps
-        The stopping tolerance: one positive number.
+        The stopping tolerance: one positive number. Default ``0.001``.
     maxit
-        The most iterations, for ``svrfit()``.
+        The most iterations, for ``svrfit()`` (default 1e6).
     newx
-        ``NULL``, or rows at which to predict, for ``svrfit()``.
+        ``NULL`` (the default: ``pred`` is ``NULL``), or rows at which to predict, for
+        ``svrfit()``.
 
     Returns
     -------
@@ -1079,15 +1106,15 @@ def marsfit(x: Any, y: Any, degree: Any = 1, nk: Any = None, nknot: Any = 50, th
     y
         The response: one number per row of ``x``.
     degree
-        The most factors in a term (1: additive).
+        The most factors in a term (1, the default: additive).
     nk
         ``NULL`` (:math:`\min(200, \max(20, 2p)) + 1`, as 'earth'), or the most terms of
         the forward pass, from 3.
     nknot
-        The most knots tried per variable and parent.
+        The most knots tried per variable and parent. Default 50.
     thresh
         The forward pass stops when the best fall in RSS is below ``thresh`` times the
-        RSS: from 0 to 1.
+        RSS: from 0 to 1. Default 0.001.
     penalty
         ``NULL``, or :math:`d` of the GCV, from 0.
     newx
@@ -1228,25 +1255,33 @@ def gasel(x: Any, y: Any, lrn: Any = "ols", fold: Any = 5, popsize: Any = 50, ma
         For ``gasel()``: the folds :math:`K`, from 2 to :math:`n`.
     popsize
         The population size (from 2), the most generations and the generations without
-        improvement that stop it.
+        improvement that stop it. Defaults ``popsize = 50``, ``maxgen = 100``,
+        ``stall = 20``.
     maxgen
         The population size (from 2), the most generations and the generations without
-        improvement that stop it.
+        improvement that stop it. Defaults ``popsize = 50``, ``maxgen = 100``,
+        ``stall = 20``.
     stall
         The population size (from 2), the most generations and the generations without
-        improvement that stop it.
+        improvement that stop it. Defaults ``popsize = 50``, ``maxgen = 100``,
+        ``stall = 20``.
     pc
         The crossover and mutation probabilities (``pm`` ``NULL``: :math:`1/q`).
+        Default ``0.8``.
     pm
         The crossover and mutation probabilities (``pm`` ``NULL``: :math:`1/q`).
+        Default ``0.8``.
     elite
         The members kept unchanged (below ``popsize``) and the tournament size.
+        Defaults ``elite = 2``, ``tour = 3``.
     tour
         The members kept unchanged (below ``popsize``) and the tournament size.
+        Defaults ``elite = 2``, ``tour = 3``.
     xover
-        ``"uniform"`` or ``"onepoint"``.
+        ``"uniform"`` or ``"onepoint"``. Default ``"uniform"``.
     seed
         The seed: one whole number from 0, with ``seed + maxgen`` at most 2147483647.
+        Default ``1``.
 
     Returns
     -------

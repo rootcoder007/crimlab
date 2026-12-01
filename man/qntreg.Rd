@@ -30,12 +30,12 @@ are, factors and text as indicators of each level but the first) or a
 numeric matrix, one row per outcome; an intercept is added.}
 
 \item{tau}{The quantiles: distinct numbers strictly between 0 and 1
-(reported in increasing order).}
+(reported in increasing order). Default \code{c(0.25, 0.5, 0.75)}.}
 
-\item{se}{\code{"boot"}, \code{"iid"} or \code{"nid"}: how the standard errors are
-found.}
+\item{se}{\code{"boot"} (the default), \code{"iid"} or \code{"nid"}: how the standard
+errors are found.}
 
-\item{nboot}{The bootstrap samples, for \code{se = "boot"}.}
+\item{nboot}{The bootstrap samples, for \code{se = "boot"}. Default 200.}
 
 \item{clus}{\code{NULL}, or the cluster of each row, for the cluster
 bootstrap (\code{se = "boot"} only).}
@@ -45,7 +45,7 @@ bootstrap (\code{se = "boot"} only).}
 \item{seed}{The seed of the bootstrap, a whole number from 0 below
 \eqn{2^{53}}{2^53}; \code{NULL} draws one from R's generator.}
 
-\item{level}{The confidence level of each interval.}
+\item{level}{The confidence level of each interval. Default 0.95.}
 
 \item{...}{Not used by \code{print()}; passed to the plot by \code{plot()}.}
 
@@ -332,28 +332,32 @@ Numerical Analysis}, 10(5), 839-848. \doi{10.1137/0710069}
 Hall, P. and Sheather, S. J. (1988). On the distribution of a
 studentized quantile. \emph{Journal of the Royal Statistical Society
 Series B}, 50(3), 381-391. (The bandwidth.)
+\doi{10.1111/j.2517-6161.1988.tb01735.x}
 
 Hendricks, W. and Koenker, R. (1992). Hierarchical spline models for
 conditional quantiles and the demand for electricity. \emph{Journal of the
 American Statistical Association}, 87(417), 58-68. (The densities of
-\code{"nid"}.)
+\code{"nid"}.) \doi{10.1080/01621459.1992.10475175}
 
 Siddiqui, M. M. (1960). Distribution of quantiles in samples from a
 bivariate population. \emph{Journal of Research of the National Bureau of
 Standards}, 64B(3), 145-150. (The sparsity estimate.)
+\doi{10.6028/jres.064b.017}
 
 Koenker, R. and Machado, J. A. F. (1999). Goodness of fit and related
 inference processes for quantile regression. \emph{Journal of the American
 Statistical Association}, 94(448), 1296-1310.
+\doi{10.1080/01621459.1999.10473882}
 
 Angrist, J., Chernozhukov, V. and Fernandez-Val, I. (2006). Quantile
 regression under misspecification, with an application to the U.S.
 wage structure. \emph{Econometrica}, 74(2), 539-563.
+\doi{10.1111/j.1468-0262.2006.00671.x}
 
 Britt, C. L. (2009). Modeling the distribution of sentence length
 decisions under a guidelines system: an application of quantile
 regression models. \emph{Journal of Quantitative Criminology}, 25(4),
-341-370.
+341-370. \doi{10.1007/s10940-009-9066-x}
 }
 \seealso{
 \code{\link[=oaxbd]{oaxbd()}} for differences in means, \code{\link[=cntreg]{cntreg()}} for counts.

@@ -16,7 +16,7 @@ rptc(unit, year, rep, y0, y1, minrep = 12)
 \item{y0, y1}{The first and last years, \code{y0 <= y1}, from 0.}
 
 \item{minrep}{The fewest months that count as reporting: a whole number
-from 0.}
+from 0 (default 12).}
 }
 \value{
 A data frame with one row per unit (sorted): \code{unit} and \code{const}

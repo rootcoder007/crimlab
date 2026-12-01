@@ -20,10 +20,11 @@ for \code{\link[=rfor]{rfor()}}.}
 \code{x} (in-sample, so too narrow for honest intervals).}
 
 \item{tau}{The probabilities of the quantiles: numbers strictly between
-0 and 1.}
+0 and 1. Default \code{c(0.1, 0.5, 0.9)}.}
 
-\item{ntree, seed, ...}{The trees, the seed and further arguments of
-\code{\link[=rfor]{rfor()}} (\code{mtry}, \code{minnode}, \code{frac}, \code{repl}, \code{hon}, \code{imb}, \code{w}).}
+\item{ntree, seed, ...}{The trees (500 by default), the seed (1 by
+default) and further arguments of \code{\link[=rfor]{rfor()}} (\code{mtry}, \code{minnode}, \code{frac},
+\code{repl}, \code{hon}, \code{imb}, \code{w}).}
 
 \item{object}{A \code{qrfor} object (for \code{predict()}; \code{x} of \code{print()} and
 \code{plot()} is one too).}

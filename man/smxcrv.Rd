@@ -7,15 +7,15 @@
 smxcrv(eps = 1, gamma = 0.692258, n = 401, lim = 1.6)
 }
 \arguments{
-\item{eps}{\eqn{\varepsilon > 0}{e > 0}.}
+\item{eps}{\eqn{\varepsilon > 0}{e > 0} (default 1).}
 
 \item{gamma}{The ratio \eqn{\gamma/\varepsilon}{gamma / e}; .692258 by
 default, the minimiser of their eq. 6.}
 
-\item{n}{Points on the curve.}
+\item{n}{Points on the curve (default 401).}
 
 \item{lim}{The curves are drawn for \eqn{|t| \le}{|t| <=} \code{lim} \eqn{\cdot
-\varepsilon}{* e}.}
+\varepsilon}{* e} (default 1.6).}
 }
 \value{
 A list of class \code{smxcrv}: \code{t}, \code{abs}, \code{g}, \code{h}, \code{hg}

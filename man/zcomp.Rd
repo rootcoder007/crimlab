@@ -40,6 +40,9 @@ the \eqn{m} units (divisor \eqn{m - 1}),
   z_uc.}
 The composite ranks units against one another in this set; it has no
 unit, and adding or removing a unit changes every value.
+
+Errors: \code{x} below 0; \code{unit} with fewer than two units; \code{cat} not one
+label per row; \code{w} below 0, or unnamed and not one per category.
 }
 \section{Setting and notation}{
 
@@ -62,9 +65,6 @@ Standardising treats a unit's excess in a rare category like the same
 excess in a common one; with skewed counts a single extreme unit
 dominates the standard deviation. Counts are not divided by population
 here: give rates for units of different sizes.
-
-Errors: \code{x} below 0; \code{unit} with fewer than two units; \code{cat} not one
-label per row; \code{w} below 0, or unnamed and not one per category.
 }
 
 \examples{

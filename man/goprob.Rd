@@ -13,15 +13,15 @@ goprob(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0, seed = NULL)
 \item{at}{A data frame of covariate profiles, one per row, with a
 column for every covariate of the fit (other columns are ignored).}
 
-\item{ref}{The row of \code{at} the others are compared with.}
+\item{ref}{The row of \code{at} the others are compared with. Default \code{1}.}
 
 \item{x}{For a fit of \code{\link[=lgtreg]{lgtreg()}} only: the matrix of predictors it was
-given.}
+given (needed there; \code{NULL}, the default, otherwise).}
 
-\item{level}{The confidence level of each interval.}
+\item{level}{The confidence level of each interval. Default 0.95.}
 
 \item{nsim}{0 for delta-method intervals, or the number of simulated
-coefficient vectors (from 2).}
+coefficient vectors (from 2). Default \code{0}.}
 
 \item{seed}{The seed of the simulation, a whole number from 0 below
 \eqn{2^{53}}; \code{NULL} draws one from R's generator.}

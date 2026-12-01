@@ -19,7 +19,7 @@ size of each overlap, from 0.}
 once; by default \code{names(x)}.}
 
 \item{top}{The numbers of largest targets whose share is reported:
-whole numbers from 1.}
+whole numbers from 1. Default \code{c(10, 20)}.}
 }
 \value{
 A list of class \code{arwt}: \code{out}, a data frame of \code{to} and \code{value}

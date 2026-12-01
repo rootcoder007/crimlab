@@ -22,17 +22,18 @@ value of \code{y}.}
 \item{bw}{\code{NULL} to search, or one whole number of neighbours per
 column (intercept first).}
 
-\item{nmin}{The smallest number of neighbours searched.}
+\item{nmin}{The smallest number of neighbours searched. Default 10.}
 
 \item{tol, maxit}{The convergence tolerance and the most rounds of each
-backfitting run.}
+backfitting run: \code{1e-5} and 200 by default.}
 
 \item{...}{Passed on to \code{\link[=ptmap]{ptmap()}}.}
 
 \item{which}{The covariate whose local coefficients are drawn: a name
-or number.}
+or number; by default the last.}
 
-\item{main, pal}{Title and palette as in \link{plotm}.}
+\item{main, pal}{Title and palette as in \link{plotm}.
+\code{NULL}, the defaults, give the default title and the session palette.}
 }
 \value{
 A list of class \code{mgwreg}: \code{coef}, \code{se} (matrices, one row per

@@ -27,24 +27,28 @@ lnroc(
 \item{conf}{The confidence of each witness: numbers, higher for surer;
 \code{NA} is allowed where \code{pick} is \code{"none"}.}
 
-\item{proc}{\code{NULL} or the procedure of each witness (simultaneous,
-sequential): labels.}
+\item{proc}{\code{NULL} (the default) for one procedure, or the procedure
+of each witness (simultaneous, sequential): labels.}
 
-\item{size}{\code{NULL} when target-absent lineups hold a designated innocent
-suspect, or the number of people in a lineup: one whole number from 2.}
+\item{size}{\code{NULL} (the default) when target-absent lineups hold a
+designated innocent suspect, or the number of people in a lineup:
+one whole number from 2.}
 
-\item{far}{\code{NULL} or the false alarm rate up to which the partial area
-runs: one number above 0, at most 1.}
+\item{far}{\code{NULL} (the default) for the smallest of the procedures'
+largest false alarm rates, or the false alarm rate up to which the
+partial area runs: one number above 0, at most 1.}
 
-\item{nboot}{The bootstrap samples: one whole number from 0 (none).}
+\item{nboot}{The bootstrap samples: one whole number from 0 (none).
+Default \code{0}.}
 
-\item{seed}{The seed of the bootstrap: \code{NULL} to draw it from R's
-generator, or one whole number from 0.}
+\item{seed}{The seed of the bootstrap: \code{NULL} (the default) to draw it
+from R's generator, or one whole number from 0.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 
-\item{prev}{\code{NULL}, or the prior chance that the suspect is the culprit,
+\item{prev}{\code{NULL} (the default) for no predictive values, or the
+prior chance that the suspect is the culprit,
 for the predictive values: one number strictly between 0 and 1.}
 }
 \value{
@@ -52,10 +56,12 @@ An object of class \code{lnroc}, a list: \code{roc}, one row per
 procedure (\code{proc}, when given) and cut (\code{conf}, \code{hr}, \code{far}, \code{dr},
 \code{dprime}, \code{dpp}, and with \code{prev} \code{ppv} and \code{npv});
 \code{cac}, one row per procedure and confidence level (\code{conf}, \code{hr},
-\code{far}, \code{acc}); \code{pauc}, one row per procedure (\code{pauc}, \code{se}, \code{lo},
-\code{hi}, and \code{diff}, \code{dse}, \code{p} against the first procedure; the
-standard errors \code{NA} without the bootstrap; \code{dpp}, the mean deviation
-from perfect performance); \code{far}, the false alarm rate used; \code{size};
+\code{far}, \code{acc}); \code{pauc}, one row per procedure (\code{pauc}, \code{se}, \code{lo} and
+\code{hi}, the normal interval \code{pauc} \eqn{\pm z}{+/- z} \code{se} at \code{level};
+\code{diff}, \code{dse} and \code{p}, the two-sided normal p-value of
+\code{diff / dse}, against the first procedure; the standard errors \code{NA}
+without the bootstrap; \code{dpp}, the mean deviation from perfect
+performance); \code{far}, the false alarm rate used; \code{size};
 and \code{nboot}.
 }
 \description{
@@ -119,7 +125,7 @@ common.
 }
 \section{Discriminability, DPP and predictive values}{
 
-Liu, Kafadar, Garrett and Yaffe (2021, ch. 21) add three summaries of
+Liu, Kafadar, Garrett and Yaffe (2020, ch. 21) add three summaries of
 each point of the curve, given here as columns of \code{roc}:
 \itemize{
 \item \code{dprime}, the discriminability \eqn{d' = z(\mathrm{hr}) -
@@ -150,7 +156,8 @@ put the culprit in a lineup, which the experiment does not show.
 
 No intervals are given for these columns, and the simultaneous
 confidence bands and the over/underconfidence statistic that chapter
-reviews are not computed: it does not print their formulas.
+reviews are not computed, because the chapter does not print their
+formulas.
 
 The curves compare procedures over many witnesses; they do not say
 whether one witness's identification is correct, and the accuracy of
@@ -161,7 +168,7 @@ The ROC points and the partial areas reproduce the rates of Table 3 of
 Mickes, Flowe and Wixted (2012) and, on their scale, its partial areas
 (see the tests).
 
-Liu, Kafadar, Garrett and Yaffe (2021, ch. 21, secs. 21.3.1 to 21.3.3) review
+Liu, Kafadar, Garrett and Yaffe (2020, ch. 21, secs. 21.3.1 to 21.3.3) review
 diagnosticity ratios, ROC curves and partial areas for lineups.
 }
 
@@ -221,13 +228,13 @@ Smith, A. M., Lampinen, J. M., Wells, G. L., Smalarz, L. and
 Mackovichova, S. (2019). Deviation from perfect performance measures
 the diagnostic utility of eyewitness lineups but partial area under
 the ROC curve does not. \emph{Journal of Applied Research in Memory and
-Cognition}, 8(1), 50-59.
+Cognition}, 8(1), 50-59. \doi{10.1016/j.jarmac.2018.09.003}
 
-Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2021). Bringing
+Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing
 new statistical approaches to eyewitness evidence. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, ch. 21. Chapman and Hall/CRC, Boca Raton.
-ISBN 978-1-138-29540-7.
+ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-21}
 }
 \seealso{
 \code{\link[=lnsize]{lnsize()}} for the fairness of a lineup.

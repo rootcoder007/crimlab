@@ -33,7 +33,8 @@ frequency and start then give \code{per} and \code{start}.}
 
 \item{per}{The period \eqn{n_p}: the number of values in a cycle (12
 for months, 4 for quarters, 7 for days of the week), a whole number
-from 2.}
+from 2; \code{NULL} (the default) takes the frequency of a \code{ts} \code{y} and is
+refused otherwise.}
 
 \item{mthd}{\code{"classical"} (the default) or \code{"stl"}.}
 
@@ -52,7 +53,8 @@ loop (from 1) and of the outer, robustness loop (from 0).}
 \item{robust}{\code{TRUE} for the robust fit: sets the defaults of \code{ni} and
 \code{no}.}
 
-\item{sdeg, tdeg, ldeg}{The degrees of the three loess fits: 0 or 1.}
+\item{sdeg, tdeg, ldeg}{The degrees of the three loess fits: 0 or 1
+(\code{ldeg} defaults to \code{tdeg}).}
 
 \item{sjump, tjump, ljump}{\code{NULL} (a tenth of the span, rounded up), or
 the three loess fits are computed at every that many points and

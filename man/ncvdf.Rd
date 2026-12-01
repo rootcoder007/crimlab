@@ -35,8 +35,8 @@ crimes: \code{IDHH}, \code{YEARQ}, \code{WGTHHCY}, \code{V2117}, \code{V2118}).}
 \item{a, b}{The years of the two estimates: one year each, or the years
 pooled for each.}
 
-\item{type}{The type of crime: one of the names above, or \code{V4529}
-codes.}
+\item{type}{The type of crime: one of the names above (\code{"violent"} by
+default), or \code{V4529} codes.}
 
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
 domains (sex, age group, region): a characteristic of the person or
@@ -58,7 +58,7 @@ from 6, 10 by default (BJS since 2012).}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers, the last \code{Inf} for a group without
-an end.}
+an end. Default \code{c(1993, 1997, 2006, 2016, Inf)}.}
 
 \item{prev}{For \code{est = "prev"}, the method: \code{"ovam"} (the default),
 \code{"old"} or \code{"oiam"}.}

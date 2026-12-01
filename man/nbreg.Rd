@@ -17,11 +17,14 @@ an intercept is always added.}
 person-years): positive numbers; its logarithm is the offset.}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
 
-\item{tol}{The convergence threshold: one positive number.}
+\item{tol}{The convergence threshold: one positive number. Default \code{1e-10}.}
 
-\item{maxit}{The most steps of each stage: a whole number from 1.}
+\item{maxit}{The most steps of each stage: a whole number from 1.
+Default \code{100}.}
 }
 \value{
 A list: \code{coef}, a data frame with a row per term (\code{term},

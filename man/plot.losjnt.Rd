@@ -18,12 +18,12 @@
 \arguments{
 \item{x}{A \code{\link[=losjnt]{losjnt()}} result.}
 
-\item{which}{\code{"config"}, \code{"joint"} or \code{"groups"}.}
+\item{which}{\code{"config"}, \code{"joint"} or \code{"groups"}. Default \code{"joint"}.}
 
 \item{sub}{For \code{"joint"}: draw only the individuals who voted for this
-column of \code{R}.}
+column of \code{R}. \code{NULL}, the default, draws all.}
 
-\item{lines}{For \code{"joint"}: draw the boundaries.}
+\item{lines}{For \code{"joint"}: draw the boundaries. Default \code{TRUE}.}
 
 \item{clab}{The labels of the objects (\code{NULL}: column names or numbers).}
 

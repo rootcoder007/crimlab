@@ -20,7 +20,7 @@ xpshap(
 \arguments{
 \item{x}{The reference data: a numeric matrix, its column names those
 \code{f} sees, no missing values (the rows the learners in \code{f} are fitted
-to).}
+to); for \code{print()}, a result of \code{xpshap()}.}
 
 \item{f}{The prediction function: a function of a numeric matrix
 returning one finite number per row, or the names of learners of
@@ -30,15 +30,17 @@ returning one finite number per row, or the names of learners of
 \code{x} (by default its first row).}
 
 \item{y}{The outcome at the rows of \code{x}, needed only to fit the learners
-named in \code{f}.}
+named in \code{f} (default \code{NULL}).}
 
-\item{nsamp}{The samples of each value: one whole number from 1.}
+\item{nsamp}{The samples of each value: one whole number from 1
+(default 200).}
 
-\item{seed}{The seed of the draws: one number, at least 0.}
+\item{seed}{The seed of the draws: one number, at least 0 (default 1).}
 
 \item{lctl}{The settings of the learners named in \code{f}: a list named by
 arguments of \code{\link[=suplrn]{suplrn()}} (\code{fam}, \code{nfold}, \code{fold}, \code{disc}, \code{alpha},
-\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function.}
+\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function
+(default \code{list()}).}
 
 \item{...}{Not used by \code{print()}.}
 }

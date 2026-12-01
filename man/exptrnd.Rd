@@ -11,15 +11,16 @@ exptrnd(cases, n, dose = seq_along(cases) - 1L, conflvl = 0.95)
 
 \item{n}{Number of people at each level.}
 
-\item{dose}{The exposure levels, in order (default \code{0, 1, 2, ...}); the
-trend test scores them.}
+\item{dose}{The exposure levels, strictly increasing (default
+\code{0, 1, 2, ...}); the trend test scores them.}
 
 \item{conflvl}{Confidence level of the odds ratios' intervals (default 0.95).}
 }
 \value{
-A data frame with \code{dose}, \code{cases}, \code{n},
-\code{proportion}, \code{orratio}, \code{lower}, \code{upper}; the trend
-test is the attribute \code{trend} (an \code{htest}).
+A data frame of class \code{c("exptrnd", "data.frame")} with
+\code{dose}, \code{cases}, \code{n}, \code{proportion}, \code{orratio},
+\code{lower}, \code{upper} (1 on the lowest level); the trend test is the
+attribute \code{trend} (an \code{htest}).
 }
 \description{
 For counts of an outcome (suicidal thoughts, distress) among people with 0, 1

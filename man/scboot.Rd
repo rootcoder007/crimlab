@@ -9,23 +9,23 @@ scboot(Z, method = "am", nboot = 200, seed = 42, align = TRUE)
 \arguments{
 \item{Z}{A respondent-by-stimulus (or issue) matrix, \code{NA} for missing.}
 
-\item{method}{\code{"am"}, \code{"blackbox"} or \code{"blackbox_t"}.}
+\item{method}{\code{"am"}, \code{"blackbox"} or \code{"blackbox_t"} (default \code{"am"}).}
 
 \item{nboot}{The replicates; \code{nboot} times the positions (rows and
-columns of \code{Z}) must be at most 67108864 (2^26).}
+columns of \code{Z}) must be at most 67108864 (2^26). Default 200.}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 
 \item{align}{\code{TRUE} (the default) to align each replicate as above;
-\code{FALSE} summarises the replicates as they come, as before 0.1.0 and as
-rmorie's nonparametric bootstrap does (a dimension whose sign or scale
+\code{FALSE} summarises the replicates as they come, as rmorie's
+nonparametric bootstrap does (a dimension whose sign or scale
 changes between replicates then inflates \code{se}).}
 }
 \value{
 A list of class \code{scboot}: \code{se}, \code{mean}, \code{lo}, \code{hi} (2.5\% and
 97.5\%), \code{est} (the full-data positions), \code{elo}, \code{ehi} (the 95\% region
-of Jacoby and Armstrong), \code{reps} (the aligned replicates, one row
-each) and \code{nboot}.
+of Jacoby and Armstrong), \code{reps} (the replicates, aligned unless
+\code{align = FALSE}, one row each) and \code{nboot}.
 }
 \description{
 Standard errors and percentile intervals of Aldrich-McKelvey stimulus
@@ -83,7 +83,8 @@ recomputes \eqn{\hat\theta^*_b}{theta*_b}: the stimulus positions
 \code{\link[=bbscal]{bbscal()}} with \code{ndim = 2} and \code{minscale = 8} on the resampled matrix
 (\code{"blackbox"}) or on its transpose (\code{"blackbox_t"}).
 
-\strong{Summaries.} For each position \eqn{j},
+\strong{Summaries.} For each position \eqn{j}, over the replicates
+(aligned as above unless \code{align = FALSE}),
 \deqn{\mathrm{se}_j = \Big[\frac{1}{B - 1} \sum_b (\hat\theta^*_{bj} -
 \bar\theta^*_j)^2\Big]^{1/2}, \quad \mathrm{mean}_j =
 \bar\theta^*_j,}{se_j = sd_b(theta*_bj) (divisor B - 1), mean_j =
@@ -93,14 +94,13 @@ and \code{lo}, \code{hi} the 0.025 and 0.975 quantiles of type 7 of the
 correction or acceleration). The bootstrap treats respondents as
 independent and identically distributed and is valid to the extent
 that the scaling is a smooth function of their empirical distribution.
-The estimate on the full data is not returned (compute it with
-\code{\link[=amscal]{amscal()}} or \code{\link[=bbscal]{bbscal()}}); \code{mean - estimate} estimates the bias. A
-replicate on which the scaling fails stops the whole call. The
-replicates are not aligned: a Basic Space dimension whose sign flips
-between replicates inflates \code{se}. \code{nboot = 1} gives \code{se} \code{NaN}.
+The estimate on the full data is \code{est}; \code{mean - est} estimates the
+bias. A replicate on which the scaling fails stops the whole call.
+With \code{align = FALSE} the replicates are not aligned, and a Basic Space
+dimension whose sign flips between replicates inflates \code{se}.
 
 \strong{Notation, algorithm and assumptions.} As in the paragraphs
-above; the key assumption is that respondents are independent and
+above; the assumption is that respondents are independent and
 identically distributed.
 }
 \examples{

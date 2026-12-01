@@ -14,9 +14,9 @@ cepnm(x, mthd = c("cms", "cmvn", "warp"), win = NULL)
 }
 \arguments{
 \item{x}{A numeric matrix of frames by dimensions, or an \code{\link[=mfccx]{mfccx()}}
-result (its \code{c}).}
+result (its \code{c}). For \code{print()} and \code{plot()}, a \code{cepnm} result.}
 
-\item{mthd}{\code{"cms"}, \code{"cmvn"} or \code{"warp"}.}
+\item{mthd}{\code{"cms"} (the default), \code{"cmvn"} or \code{"warp"}.}
 
 \item{win}{\code{NULL} (the whole recording for CMS and CMVN, 301 frames for
 warping, as in the chapter), 0 (the whole recording) or an odd
@@ -24,7 +24,7 @@ number of frames.}
 
 \item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot).}
 
-\item{dim}{The dimension (column) to draw.}
+\item{dim}{The dimension (column) to draw. Default \code{1}.}
 }
 \value{
 An object of class \code{"cepnm"}: \code{x} (the normalised matrix, the
@@ -32,7 +32,7 @@ input's dimension names), \code{raw} (the input), \code{mthd}, \code{win}.
 }
 \description{
 Mismatch compensation in the feature domain (Morrison, Enzinger, Ramos,
-Gonzalez-Rodriguez and Lozano-Diez 2021, sec. 20.3): cepstral mean
+Gonzalez-Rodriguez and Lozano-Diez 2020, sec. 20.3): cepstral mean
 subtraction (CMS; Furui 1981), cepstral mean and variance normalisation
 (CMVN; Viikki and Laurila 1998) and feature warping to a standard
 normal distribution (Pelecanos and Sridharan 2001), globally or over a
@@ -92,10 +92,10 @@ plot(w)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
-Hall/CRC, Boca Raton. Section 20.3.
+Hall/CRC, Boca Raton. Section 20.3. \doi{10.1201/9780367527709-20}
 
 Furui, S. (1981). Cepstral analysis technique for automatic speaker
 verification. \emph{IEEE Transactions on Acoustics, Speech, and Signal
@@ -103,7 +103,7 @@ Processing}, 29(2), 254-272. \doi{10.1109/TASSP.1981.1163530}
 
 Viikki, O. and Laurila, K. (1998). Cepstral domain segmental feature
 vector normalization for noise robust speech recognition. \emph{Speech
-Communication}, 25, 133-147. \doi{10.1016/S0167-6393(98)00033-8}
+Communication}, 25(1-3), 133-147. \doi{10.1016/S0167-6393(98)00033-8}
 
 Pelecanos, J. and Sridharan, S. (2001). Feature warping for robust
 speaker verification. In \emph{Proceedings of Odyssey 2001: The Speaker

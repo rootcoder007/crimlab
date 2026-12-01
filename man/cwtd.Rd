@@ -21,7 +21,7 @@ weighted by population, or measurements weighted by their precision.
 }
 \details{
 The mean is \eqn{\bar x_w = \sum_i w_i x_i / \sum_i w_i}{xbar_w = sum_i w_i
-x_i / sum_i w_i}. The weights are read as RELIABILITY weights, so the
+x_i / sum_i w_i}. The weights are read as reliability weights, so the
 variance is \deqn{s_w^2 = \frac{\sum_i w_i (x_i - \bar x_w)^2}
   {\sum_i w_i - \sum_i w_i^2 / \sum_i w_i},}{s_w^2 = ((sum_i w_i (x_i -
 xbar_w)^2) / (sum_i w_i - sum_i w_i^2 / sum_i w_i)),}

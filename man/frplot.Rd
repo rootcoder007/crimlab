@@ -43,7 +43,7 @@ The plot methods return the drawn data invisibly: a data frame.
 Plot methods for the results of \code{\link[=glsmch]{glsmch()}}, \code{\link[=adhpmi]{adhpmi()}}, \code{\link[=lrdec]{lrdec()}} and
 \code{\link[=bnet]{bnet()}}, drawing the figure types of the Handbook of Forensic
 Statistics with the package's plotting layer. Their print methods print
-the result as the plain list it was before it had a class.
+the result without its class, as a plain list, and return it invisibly.
 }
 \details{
 \describe{
@@ -51,7 +51,7 @@ the result as the plain list it was before it had a class.
 change of the means \eqn{\delta}{delta}, with a band of \eqn{\pm 2}{+/-
     2}
 simulation standard errors (\code{rate}, \code{se} of \code{glsmch(sim = )}): the
-type of Figures 18.6-18.10 (Pan et al. 2021). The rate at
+type of Figures 18.6-18.10 (Pan et al. 2020). The rate at
 \eqn{\delta = 0}{delta = 0} is the true match rate, elsewhere the
 false match rate.}
 \item{\code{plot.adhpmi}}{For \code{method = "adh"}, the accumulated degree
@@ -60,20 +60,20 @@ each required sum \code{req} is reached as dotted lines (the
 thermal-summation reading of Figure 19.1); for \code{"curve"}, the
 criterion \eqn{Q} against the candidate hatching time, the estimate
 as a dotted line (the right panel of Figure 19.2; Pigoli et al.
-2021).}
+2020).}
 \item{\code{plot.lrdec}}{The expected utilities of identification,
 inconclusive and exclusion as straight lines in the posterior
 probability of the first proposition, \eqn{\bar u_1(p) = p}{u1(p) =
     p}, \eqn{\bar u_2(p) = 1 - \alpha}{u2(p) = 1 - alpha},
 \eqn{\bar u_3(p) = 1 - \alpha^* p}{u3(p) = 1 - astar p}, with the
 posteriors of the result marked by dotted lines: Figures 5.1-5.2
-(Taroni et al. 2021). \eqn{\alpha}{alpha} and \eqn{\alpha^*}{astar}
+(Taroni et al. 2020). \eqn{\alpha}{alpha} and \eqn{\alpha^*}{astar}
 are recovered from the result (\code{eu2} and \code{eu3} at a posterior above
 0).}
 \item{\code{plot.bnet}}{The marginal of every node as horizontal bars, one
 bar per node and state ("node: state"), the probabilities given the
 evidence; the numbers of the node boxes of Figures 8.3-8.8 (Dawid
-and Mortera 2021). The graph of the network is not drawn.}
+and Mortera 2020). The graph of the network is not drawn.}
 }
 }
 \examples{
@@ -88,11 +88,11 @@ plot(bnet(cpt, ev = c(witness = "blue")))
 par(op)
 }
 \references{
-Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.) (2021).
+Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.) (2020).
 \emph{Handbook of Forensic Statistics}. Chapman and Hall/CRC, Boca Raton.
 ISBN 978-1-138-29540-7. Chapters 5 (Taroni, Bozza and Biedermann), 8
 (Dawid and Mortera), 18 (Pan, Chen and Kafadar) and 19 (Pigoli, Hall
-and Aston).
+and Aston). \doi{10.1201/9780367527709}
 }
 \seealso{
 \code{\link[=glsmch]{glsmch()}}, \code{\link[=adhpmi]{adhpmi()}}, \code{\link[=lrdec]{lrdec()}}, \code{\link[=bnet]{bnet()}}.

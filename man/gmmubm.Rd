@@ -28,22 +28,26 @@ columns of \code{bg}.}
 columns of \code{bg}.}
 
 \item{g}{\eqn{G}{G}, the number of components: a whole number at least
-1.}
+\enumerate{
+\item Default \code{8}.
+}}
 
-\item{tau}{The relevance factor \eqn{\tau}{tau}: at least 0.}
+\item{tau}{The relevance factor \eqn{\tau}{tau}: at least 0. Default \code{16}.}
 
 \item{init}{\code{NULL} for k-means starting means, or a \code{g} by \code{ncol(bg)}
 matrix of starting means.}
 
-\item{maxit}{Largest number of EM iterations: a whole number at least 1.}
+\item{maxit}{Largest number of EM iterations: a whole number at least 1.
+Default \code{200}.}
 
-\item{tol}{Relative tolerance on the mean log-likelihood: positive.}
+\item{tol}{Relative tolerance on the mean log-likelihood: positive.
+Default \code{1e-08}.}
 
 \item{vfl}{Variance floor as a share of each dimension's overall
-variance: at least 0 and below 1.}
+variance: at least 0 and below 1. Default \code{0.001}.}
 
-\item{seed}{\code{NULL}, or a seed for the k-means start (the caller's random
-stream is restored).}
+\item{seed}{\code{NULL} (k-means draws from the caller's random stream), or a
+seed for the k-means start (the caller's random stream is restored).}
 }
 \value{
 A list: \code{score} (\eqn{S}{S}), \code{llr} (the \eqn{\lambda_i}{lambda_i}),
@@ -62,7 +66,7 @@ background model, UBM) by the EM algorithm, adapts its means to the
 known speaker's feature vectors by maximum a posteriori (MAP) adaptation,
 and scores the questioned recording by the mean over its feature vectors
 of the log ratio of the two mixture densities (Morrison, Enzinger,
-Ramos, Gonzalez-Rodriguez and Lozano-Diez 2021, sec. 20.4; Reynolds,
+Ramos, Gonzalez-Rodriguez and Lozano-Diez 2020, sec. 20.4; Reynolds,
 Quatieri and Dunn 2000).
 }
 \section{Setting and notation}{
@@ -82,9 +86,11 @@ phi(x_j; mu_gj, sigma2_gj), sum_g w_g = 1, w_g >= 0}
 \section{EM for the UBM}{
 
 Start: means from k-means of the background vectors into \eqn{G}{G}
-clusters (\code{stats::kmeans}, one start, Hartigan-Wong) or the user's \code{init};
-every variance the sample variance of its dimension over all background
-vectors; weights \eqn{1/G}{1/G}. E step (eq. 20.2):
+clusters (\code{stats::kmeans}, one start, Hartigan-Wong, at most 50
+iterations; the overall mean when \eqn{G = 1}{G = 1}) or the user's
+\code{init}; every variance the variance (divisor \eqn{N}{N}) of its
+dimension over all background vectors; weights \eqn{1/G}{1/G}. E step
+(eq. 20.2):
 \deqn{\gamma_{gi} = \frac{w_g p_g(x_i)}{\sum_h w_h p_h(x_i)},}{gamma_gi =
 w_g p_g(x_i) / sum_h w_h p_h(x_i),}
 computed on the log scale (log-sum-exp). M step (eq. 20.3-20.5), with
@@ -147,10 +153,10 @@ gmmubm(bg, kn, q, g = 2, seed = 1)$score
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
-Hall/CRC, Boca Raton. Section 20.4.
+Hall/CRC, Boca Raton. Section 20.4. \doi{10.1201/9780367527709-20}
 
 Reynolds, D. A., Quatieri, T. F. and Dunn, R. B. (2000). Speaker
 verification using adapted Gaussian mixture models. \emph{Digital Signal
@@ -158,7 +164,7 @@ Processing}, 10(1-3), 19-41. \doi{10.1006/dspr.1999.0361}
 
 Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum
 likelihood from incomplete data via the EM algorithm. \emph{Journal of the
-Royal Statistical Society, Series B}, 39(1), 1-38.
+Royal Statistical Society, Series B}, 39(1), 1-22.
 \doi{10.1111/j.2517-6161.1977.tb01600.x}
 }
 \seealso{

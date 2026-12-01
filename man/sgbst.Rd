@@ -71,38 +71,40 @@ start \eqn{F_k = \log \hat\pi_k}{F_k = log pi_k}, the loss
 matrices of the \eqn{F_k}{F_k}, \code{"response"} of the probabilities,
 \code{"class"} the largest; its kept model holds the \eqn{K}{K} tree
 sequences one after another, for \code{\link[=lrprd]{lrprd()}}); or \code{"adam1"}, discrete
-AdaBoost.M1 (see its section).}
+AdaBoost.M1 (see its section). Default \code{"binomial"}.}
 
 \item{alpha}{For \code{"quantile"}, the quantile: one number strictly
-between 0 and 1.}
+between 0 and 1. Default \code{0.5}.}
 
 \item{w}{Case weights: \code{NULL} for 1, or one number per row, none
 negative, at least two positive.}
 
 \item{ntree}{The number of trees \eqn{M}, or with \code{fold} the most: one
-whole number, at least 1.}
+whole number, at least 1. Default \code{100}.}
 
 \item{shr}{The shrinkage \eqn{\nu}{nu}: one positive number, or with
-\code{fold} several to choose from.}
+\code{fold} several to choose from. Default \code{0.1}.}
 
 \item{nsplit}{The splits of each tree (\code{interaction.depth} of 'gbm';
 1 for stumps): one whole number from 1 to 30, or with \code{fold} several
-to choose from.}
+to choose from. Default \code{1}.}
 
 \item{bag}{The share of the rows of positive weight drawn for each
-tree: one number in (0, 1].}
+tree: one number in (0, 1]. Default \code{0.5}.}
 
 \item{minnode}{The fewest rows of the bag in a child: one whole number,
-at least 1.}
+at least 1. Default \code{10}.}
 
-\item{fold}{\code{NULL}; one whole number \eqn{K \ge 2}{K >= 2} to deal the
+\item{fold}{\code{NULL} (the default) for no cross-validation: one \code{shr}
+and one \code{nsplit}, \code{ntree} trees; one whole number
+\eqn{K \ge 2}{K >= 2} to deal the
 rows of positive weight into \eqn{K} folds from \code{seed}; or the fold
 of each row (whole numbers from 1).}
 
 \item{seed}{The seed of the bags and folds: one whole number from 0 to
-4294967295.}
+4294967295. Default \code{1}.}
 
-\item{digits}{The significant digits printed.}
+\item{digits}{The significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{sgbst}, a list: \code{f0}, \eqn{F_0}; \code{fit},

@@ -10,12 +10,14 @@ cxvol(x, by = c("pool", "year"), yterm = TRUE, fam = c("nb", "poisson"), ...)
 \item{x}{A person-year table from \code{\link[=otpyr]{otpyr()}}, or what \code{\link[=otpyr]{otpyr()}} takes (a
 data frame of the release or a table key).}
 
-\item{by}{\code{"pool"} for the years together, \code{"year"} for each year.}
+\item{by}{\code{"pool"} (the default) for the years together, \code{"year"} for
+each year.}
 
 \item{yterm}{\code{TRUE} to adjust for the fiscal year in the pooled
-propensity and count models.}
+propensity and count models. Default \code{TRUE}.}
 
-\item{fam}{The family of \code{\link[=cntmix]{cntmix()}}.}
+\item{fam}{The family of \code{\link[=cntmix]{cntmix()}}: \code{"nb"} (the default) or
+\code{"poisson"}.}
 
 \item{...}{Passed to \code{\link[=otpyr]{otpyr()}} when \code{x} is not a person-year table.}
 }
@@ -46,9 +48,9 @@ frame with no assumption and under monotone treatment response and
 selection (\code{\link[=mtrbnd]{mtrbnd()}}).
 }
 \details{
-The question it answers: do person-years with complex alert profiles
-see more regional placement changes than comparable person-years
-without? In symbols, with \eqn{\bar v_1}{vbar1} and \eqn{\bar v_0}{vbar0}
+It asks whether person-years with complex alert profiles see more
+regional placement changes than comparable person-years without. In
+symbols, with \eqn{\bar v_1}{vbar1} and \eqn{\bar v_0}{vbar0}
 the mean
 changes (\code{vm}) of person-years with and without complex alerts,
 \code{crude} is \eqn{\bar v_1 / \bar v_0}{vbar1 / vbar0} on the whole
@@ -81,7 +83,9 @@ records do not hold, which is why the bounds are reported beside it.
 A single fiscal year cannot identify a year term: \code{by = "pool"} with one
 year and \code{yterm = TRUE} is refused; \code{by = "year"} drops the term in each
 year and says so. A sample with no complex person-year, or none without,
-is refused, naming it.
+is refused, naming it. A covariate with one value in a sample (one
+gender in a year, say) is left out of that sample's models; a sample
+with one value of every covariate is refused.
 }
 \section{Setting and notation}{
 

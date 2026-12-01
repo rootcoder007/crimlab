@@ -25,15 +25,16 @@ every point.}
 \item{sigma}{\code{NULL} for no segregation test, or the kernel's standard
 deviation, positive.}
 
-\item{nsim}{The number of relabellings: a whole number from 0.}
+\item{nsim}{The number of relabellings: a whole number from 0. Default \code{99}.}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}
 }
 \value{
 A list of class \code{crossk}: \code{k}, a data frame of \code{r}, \code{k}, \code{l} and
-\code{theo} (\verb{pi r^2}); \code{seg}, \code{NULL} or a named vector of \code{t}, \code{p} (\code{NaN}
-without relabellings) and \code{nsim}; \code{i} and \code{j}, the types' labels.
+\code{theo} (\verb{pi r^2}); \code{seg}, \code{NULL} without \code{sigma}, or a named vector
+of \code{t}, \code{p} (\code{NaN} without relabellings) and \code{nsim}; \code{i} and \code{j},
+the types' labels.
 }
 \description{
 Whether incidents of one type (\code{i}) have incidents of another (\code{j})

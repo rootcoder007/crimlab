@@ -15,15 +15,16 @@ fair(score, y, grp, cut = 0.5, base = 1, conf = 0.95, nboot = 0, seed = NULL)
 missing values. Groups are ordered as the factor's levels, or sorted.}
 
 \item{cut}{The cut: one number, or one number per group in the order of
-the groups.}
+the groups (default 0.5).}
 
 \item{base}{The group the ratios are taken against: its label, or its
-position from 1.}
+position from 1 (default 1).}
 
 \item{conf}{The confidence level of the intervals, strictly between 0
-and 1.}
+and 1 (default 0.95).}
 
-\item{nboot}{The bootstrap replicates: a whole number from 0 (none).}
+\item{nboot}{The bootstrap replicates: a whole number from 0 (none).
+Default 0.}
 
 \item{seed}{\code{NULL} to draw the seed of the bootstrap from R's generator,
 so that \code{\link[=set.seed]{set.seed()}} fixes it, or one whole number from 0.}

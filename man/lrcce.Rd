@@ -11,12 +11,13 @@ lrcce(object, x, ylag = NULL, level = 0.95)
 of unit estimates with one named column per term (as its \code{bi}).}
 
 \item{x}{The terms of one regressor and its lags (columns of \code{bi}), or
-a named list of such sets, one long-run effect each.}
+a named list of such sets, one long-run effect each (a set without a
+name is named by its first column).}
 
-\item{ylag}{\code{NULL} (the columns named \code{L1.y}, \code{L2.y}, ... of \code{bi}) or
-the names of the columns holding the lags of \code{y}.}
+\item{ylag}{\code{NULL} (the default: the columns named \code{L1.y}, \code{L2.y},
+... of \code{bi}) or the names of the columns holding the lags of \code{y}.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 }
 \value{
 A data frame, one row per long-run effect and a last row

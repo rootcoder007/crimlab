@@ -20,7 +20,7 @@ package; otherwise by position. No missing or infinite values.}
 
 \item{v}{The values: finite numbers, one per point.}
 
-\item{order}{The degree: 0, 1, 2 or 3.}
+\item{order}{The degree: 0, 1, 2 or 3. Default \code{2}.}
 }
 \value{
 A list of class \code{trsurf}: \code{coef} and \code{se} (named by monomial),

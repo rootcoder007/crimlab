@@ -38,9 +38,9 @@ jurisdiction) on every row.
 }
 \details{
 A constant column carries no information and breaks anything that scales
-by variance, so it is worth removing -- but it is also a FINDING. A column
-that was informative in an earlier release and is constant in a fresh one
-means the source changed, so check that before deleting it and moving on.
+by variance, so it can go; it is also a finding. A column that was
+informative in an earlier release and is constant in a fresh one means
+the source changed, so check that before deleting it and moving on.
 
 \code{drpempty()} removes all-\code{NA} columns first, then all-\code{NA}
 rows among the remaining columns, and resets the row names. An empty

@@ -34,18 +34,20 @@ one number from 0 to 1.}
 
 \item{grp}{\code{NULL}, or the group of each case, for the table by group.}
 
-\item{mthd}{With \code{ratio}: \code{"ratio"}, \code{"cost"} or \code{"bayes"}.}
+\item{mthd}{With \code{ratio}: \code{"ratio"} (the default), \code{"cost"} or
+\code{"bayes"}.}
 
-\item{level}{The confidence level, strictly between 0 and 1.}
+\item{level}{The confidence level, strictly between 0 and 1. Default 0.95.}
 
-\item{nboot}{0 for no intervals, or the number of bootstrap replicates.}
+\item{nboot}{0 (the default) for no intervals, or the number of
+bootstrap replicates.}
 
 \item{seed}{\code{NULL} to draw from R's generator, or one whole number: the
 generator is set from it and restored afterwards.}
 
 \item{x}{A result of \code{cstcut()}.}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }
@@ -210,7 +212,7 @@ inform sentencing decisions. \emph{Federal Sentencing Reporter}, 27(4),
 
 Elkan, C. (2001). The foundations of cost-sensitive learning. In
 \emph{Proceedings of the Seventeenth International Joint Conference on
-Artificial Intelligence (IJCAI-01)}, 973-978.
+Artificial Intelligence (IJCAI-01)}, 973-977.
 
 Efron, B. and Tibshirani, R. J. (1993). \emph{An Introduction to the
 Bootstrap}. New York: Chapman and Hall.

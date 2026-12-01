@@ -11,7 +11,7 @@ drfthomog(x, y, seed = 1L)
 the new sample.}
 
 \item{seed}{The seed of the Monte Carlo branch, one whole number from
--2147483647 to 2147483647.}
+-2147483647 to 2147483647. Default \code{1}.}
 }
 \value{
 A named numeric vector of class \code{drfthomog}: \code{statistic}, \code{df},

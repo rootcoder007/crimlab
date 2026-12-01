@@ -16,7 +16,7 @@ rsvsmp(x, k, seed = 42L)
 length return the whole stream.}
 
 \item{seed}{Seed for the generator, a whole number from 0 to below
-\eqn{2^{53}}.}
+\eqn{2^{53}} (default \code{42L}).}
 
 \item{x}{Vector to sample from.}
 }

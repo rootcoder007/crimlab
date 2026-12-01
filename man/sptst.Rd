@@ -11,14 +11,17 @@ sptst(a, b, nboot = 200, seed = NULL, alpha = 0.05, scale = 100)
 numbers from 0; \code{NA} in either leaves the unit out (counted, never
 taken as 0).}
 
-\item{nboot}{The number of bootstrap resamples: a whole number from 1.}
+\item{nboot}{The number of bootstrap resamples: a whole number from 1
+(default 200).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}
 
-\item{alpha}{The level of each unit's test, strictly between 0 and 1.}
+\item{alpha}{The level of each unit's test, strictly between 0 and 1
+(default 0.05).}
 
-\item{scale}{The multiplier of the differences (100: percentage points).}
+\item{scale}{The multiplier of the differences (100: percentage points).
+Default 100.}
 }
 \value{
 A list: \code{units}, a data frame with one row per unit of \code{diff}, \code{p}

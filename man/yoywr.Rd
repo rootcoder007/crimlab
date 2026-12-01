@@ -7,17 +7,13 @@
 yoywr(x, file, format = "auto", ...)
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
-The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
-\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
-(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
-\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
 \item{file}{The file path. A name with no suffix is given the
 format's own (\code{.html}, \code{.pdf}).}
 
 \item{format}{\code{"auto"} (from the extension), or one of \code{"html"}, \code{"pdf"},
-\code{"csv"}, \code{"tsv"}, \code{"json"}, \code{"markdown"}.}
+\code{"csv"}, \code{"tsv"}, \code{"json"}, \code{"markdown"} (default \code{"auto"}).}
 
 \item{...}{The arguments of the chosen writer.}
 }

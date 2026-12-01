@@ -26,7 +26,8 @@ typefx(
 
 \item{term}{The coefficient reported (the exposure).}
 
-\item{est}{The estimator.}
+\item{est}{The estimator: \code{\link[=ppmlfe]{ppmlfe()}} (the default), or another with a
+\code{data} argument such as \code{\link[=ivfe]{ivfe()}}.}
 
 \item{adj}{\code{"holm"}, \code{"bonferroni"}, \code{"BH"} or \code{"none"}.}
 
@@ -123,6 +124,7 @@ paper. \doi{10.2139/ssrn.6906621}
 
 Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. \emph{Scandinavian Journal of Statistics}, 6(2), 65-70.
+\doi{10.2307/4615733}
 
 Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
 discovery rate: a practical and powerful approach to multiple

@@ -25,25 +25,28 @@ yoypx(
 \item{prd}{The period of each row: numbers (a year, a month index); the
 earlier period is \code{prd - lag}.}
 
-\item{by}{\code{NULL}, or the group of each row: labels.}
+\item{by}{\code{NULL} (one group), or the group of each row: labels.}
 
-\item{lag}{How many periods back: one positive number.}
+\item{lag}{How many periods back: one positive number. Default \code{1}.}
 
-\item{units}{\code{"count"}, \code{"continuous"} or \code{"percent"}.}
+\item{units}{\code{"count"}, \code{"continuous"} or \code{"percent"}. Default \code{"count"}.}
 
 \item{minbase}{Changes from an earlier value below this are flagged: one
-number from 0.}
+number from 0. Default \code{0}.}
 
-\item{level}{The level of the intervals: one number between 0 and 1.}
+\item{level}{The level of the intervals: one number between 0 and 1
+(default 0.95).}
 
-\item{rnd}{\code{NULL}, or the rounding base of the counts.}
+\item{rnd}{\code{NULL} (the counts are exact: no envelope), or the rounding
+base of the counts.}
 
-\item{kind}{\code{"nearest"} or \code{"random"} rounding.}
+\item{kind}{\code{"nearest"} or \code{"random"} rounding. Default \code{"nearest"}.}
 
 \item{adj}{The adjustment of the p-values: \code{"none"}, \code{"bonferroni"},
-\code{"holm"}, \code{"hochberg"}, \code{"BH"} or \code{"BY"}.}
+\code{"holm"}, \code{"hochberg"}, \code{"BH"} or \code{"BY"}. Default \code{"BH"}.}
 
-\item{alpha}{The level at which \code{signif} marks an adjusted p-value.}
+\item{alpha}{The level at which \code{signif} marks an adjusted p-value.
+Default \code{0.05}.}
 }
 \value{
 A data frame of class \code{yoypx} with one row per group and period

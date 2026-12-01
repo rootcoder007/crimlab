@@ -16,7 +16,7 @@ kilogram (\code{perkg}).}
 
 \item{mush}{\code{NULL} or masses of dried mushroom in grams.}
 
-\item{unit}{\code{"kg"} or \code{"lb"}: the unit of \code{weight}.}
+\item{unit}{\code{"kg"} (the default) or \code{"lb"}: the unit of \code{weight}.}
 }
 \value{
 A list: \code{tab}, the studies' doses (\code{sub}, \code{dose}, \code{unit},

@@ -19,7 +19,7 @@ mortdisp(expdel, pop, brate, betaperunit, rare = FALSE, hirate = FALSE)
 per 10), a single finite number.}
 
 \item{rare, hirate}{\code{TRUE} to admit a baseline rate below 1e-5 or
-above 0.1 per person-year.}
+above 0.1 per person-year. Defaults \code{rare = FALSE}, \code{hirate = FALSE}.}
 }
 \value{
 A single number: the expected cases avoided per year (negative

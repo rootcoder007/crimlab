@@ -29,22 +29,24 @@ frame, one column per model, one row per case (probabilities from 0 to
 
 \item{grp}{The groups: labels, or a list of label vectors.}
 
-\item{eps}{The tolerance on the loss defining the near-optimal set.}
+\item{eps}{The tolerance on the loss defining the near-optimal set.
+Default \code{0.01}.}
 
-\item{loss}{\code{"brier"}, \code{"err"} or \code{"cost"}.}
+\item{loss}{\code{"brier"}, \code{"err"} or \code{"cost"}. Default \code{"brier"}.}
 
-\item{disp}{\code{"dfpr"}, \code{"dtpr"}, \code{"dp"} or \code{"di"}.}
+\item{disp}{\code{"dfpr"}, \code{"dtpr"}, \code{"dp"} or \code{"di"}. Default \code{"dfpr"}.}
 
 \item{cut}{The cut: a case is flagged when its prediction is at least
-\code{cut}.}
+\code{cut}. Default \code{0.5}.}
 
 \item{base}{The base group: \code{NULL} for the first, a label or a position.}
 
 \item{cost}{The costs of a false positive and a false negative, for
 \code{loss = "cost"}: two numbers from 0 (named \code{fp}, \code{fn}, or in that
-order).}
+order). Default \code{c(fp = 1, fn = 1)}.}
 
-\item{nboot, seed, level, narm}{As in \code{\link[=gelbd]{gelbd()}}.}
+\item{nboot, seed, level, narm}{As in \code{\link[=gelbd]{gelbd()}}.
+Defaults \code{nboot = 0}, \code{level = 0.95}, \code{narm = FALSE}.}
 }
 \value{
 An object of class \code{ldasrc}, a list: \code{tab}, one row per model:

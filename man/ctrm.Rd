@@ -14,18 +14,18 @@ cwinsmean(x, trim = 0.1)
 \item{x}{Numeric (or logical) vector.}
 
 \item{trim}{The proportion trimmed (or winsorized) at each end, one
-number from 0 to 0.5.}
+number from 0 to 0.5. Default 0.1.}
 }
 \value{
 A number in the units of \code{x}.
 }
 \description{
 Two ways to stop a handful of extreme rows dominating a column's
-centre. \code{ctrmmean()} DISCARDS the \code{floor(n * trim)} largest and
+centre. \code{ctrmmean()} drops the \code{floor(n * trim)} largest and
 smallest values, as \code{mean(x, trim = )} does. \code{cwinsmean()} instead
-PULLS THEM IN to the most extreme surviving values, so every
-observation still counts, usually the better choice when the extremes
-are real measurements rather than errors.
+sets them to the most extreme remaining values, so every observation
+still counts; it is usually the better choice when the extremes are
+real measurements and not errors.
 }
 \details{
 With \eqn{g = \lfloor n \cdot \mathrm{trim} \rfloor}{g = floor(n trim)} and

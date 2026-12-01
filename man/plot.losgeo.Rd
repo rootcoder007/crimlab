@@ -9,14 +9,16 @@
 \arguments{
 \item{x}{A \code{\link[=losgeo]{losgeo()}} result.}
 
-\item{which}{The panels drawn (1, 2 or both).}
+\item{which}{The panels drawn (1, 2 or both). Default \code{1:2}.}
 
-\item{vlab}{\code{NULL} (no labels), \code{TRUE} (\code{V1}, \code{V2}, ...) or the labels
+\item{vlab}{\code{NULL} (the default: no labels), \code{TRUE} (\code{V1}, \code{V2}, ...) or the
+labels
 of the ideal points.}
 
 \item{clab}{The labels of the objects (\code{NULL}: \code{C1}, \code{C2}, ...).}
 
-\item{line}{Draw the line and segment of the pair.}
+\item{line}{Draw the line and segment of the pair and fill the two
+individuals. Default \code{TRUE}.}
 
 \item{...}{Not used.}
 
@@ -27,9 +29,10 @@ Invisibly, \code{x}.
 }
 \description{
 Panel 1: the ideal points (dots, labelled with \code{vlab}), the objects
-(labelled circles), the line through the pair (dashed, with \code{line}) and
-its segment (solid), the individuals with the largest difference and
-the smallest sum filled: the drawing of Rabinowitz (1976), Figures 1-3,
+(labelled circles) and, with \code{line}, the line through the pair
+(dashed), its segment (solid) and, filled, the individuals with the
+largest difference and the smallest sum: the drawing of Rabinowitz (1976),
+Figures 1-3,
 on data (his Figures 2 and 3 have no line: \code{line = FALSE}). Panel 2:
 \code{\link[=losord]{losord()}}'s order of the pairs against their true distances. Every
 position comes from the core result (\code{lx}, \code{ly}, \code{lv}, \code{box}).

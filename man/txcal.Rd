@@ -13,12 +13,13 @@ least three.}
 \item{resp}{The response of each calibrator: finite numbers.}
 
 \item{w}{The weights: \code{"1/x^2"}, \code{"1/x"}, \code{"none"}, or positive numbers,
-one per calibrator.}
+one per calibrator (default \code{"1/x^2"}).}
 
-\item{unk}{\code{NULL}, or the responses of unknown samples: numbers or \code{NA}.}
+\item{unk}{\code{NULL} (default; no unknowns), or the responses of unknown
+samples: numbers or \code{NA}.}
 
 \item{k}{The multipliers of the limits of detection and quantitation:
-two positive numbers.}
+two positive numbers (default \code{c(3.3, 10)}).}
 }
 \value{
 A list: \code{fit}, a named vector (\code{int} and \code{slope} of the line,
@@ -68,14 +69,11 @@ With calibrators \eqn{(x_i, y_i)}, weights \eqn{w_i} and weighted means
 An unknown is \code{below_lod} when \eqn{\hat x <}{conc <} LOD, \code{below_loq}
 when below LOQ, and \code{quantifiable} otherwise.
 
-With weights, \eqn{s} itself is in units of the response only where
-\eqn{w = 1}, which is why the limits use \eqn{\sigma_0}{s0}, the
-response standard deviation the weighted model gives at the lowest
-calibrator; the limits then scale with the unit of \code{conc} under every
-weighting. They rest on the weighted model's variance function being
-right near the low end. A concentration read off the line is an estimate with
-its own
-error; a flag is a screen to be confirmed by the laboratory.
+With weights, \eqn{s} is in units of the response only where
+\eqn{w = 1}; that is why the limits use \eqn{\sigma_0}{s0}. They rest on the
+weighted model's variance function being right near the low end. A
+concentration read off the line is an estimate with its own error; a flag is
+a screen to be confirmed by the laboratory.
 
 Errors: fewer than three calibrators; \code{conc} not positive, \code{resp} not
 finite or of another length; weights not positive; \code{k} not two

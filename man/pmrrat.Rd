@@ -10,7 +10,8 @@ pmrrat(cen, per, cut = c(1, 2))
 \item{cen, per}{The central and peripheral blood concentrations: positive
 numbers, one per case.}
 
-\item{cut}{The two cut points of the ratio: positive, increasing.}
+\item{cut}{The two cut points of the ratio: positive, increasing
+(default \code{c(1, 2)}).}
 }
 \value{
 A data frame with one row per case: \code{cen}, \code{per}, \code{ratio} (\code{cen / per}) and \code{redist}, a factor (\code{minimal}, \code{modest}, \code{significant}).

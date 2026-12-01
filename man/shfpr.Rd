@@ -11,7 +11,7 @@ shfpr(xb, nb, xa, na, level = 0.9)
 
 \item{xa, na}{Target and all collisions of each site after.}
 
-\item{level}{The confidence level of the decision.}
+\item{level}{The confidence level of the decision (default 0.9).}
 }
 \value{
 A list of class \code{shfpr}: \code{tab} (\code{pb}, \code{pa}, \code{d}, \code{rank}, the
@@ -78,9 +78,9 @@ sample problem 9.12 (pp. 9-31 to 9-33) and appendix 9A.3 (equations
 9A.3-1 to 9A.3-7, pp. 9-41 to 9-43). AASHTO, Washington, DC.
 ISBN 978-1-56051-477-0.
 
-Hollander, M. and Wolfe, D. A. (1999). \emph{Nonparametric Statistical
-Methods}, 2nd edition. Wiley, New York (the table the HSM cites; the
-signed-rank law is computed here, not read from it).
+Hollander, M. and Wolfe, D. A. (1973). \emph{Nonparametric Statistical
+Methods}. Wiley, New York (the edition the HSM cites; the signed-rank
+law is computed here, not read from it).
 }
 \seealso{
 \code{\link[=cgba]{cgba()}}, \code{\link[=ebsafe]{ebsafe()}}.

@@ -38,14 +38,15 @@ case.}
 
 \item{imp}{\code{NULL} (\code{risk}), or the imputed risk: numbers from 0 to 1.}
 
-\item{cells}{The cells of \code{jhat}: a whole number from 1.}
+\item{cells}{The cells of \code{jhat}: a whole number from 1. Default \code{100}.}
 
-\item{alpha}{The bound's factor of \code{\link[=rernkr]{rernkr()}}: one number from 1.}
+\item{alpha}{The bound's factor of \code{\link[=rernkr]{rernkr()}}: one number from 1.
+Default \code{1}.}
 
 \item{rmax}{\code{NULL}, or the most lenient release rate in each bin:
 \code{bins} numbers from 0 to 1.}
 
-\item{bins}{The bins of imputed risk: a whole number from 1.}
+\item{bins}{The bins of imputed risk: a whole number from 1. Default 100.}
 
 \item{len}{\code{NULL}, or the leniency group of each case: labels (\code{NA}
 for none).}
@@ -53,20 +54,21 @@ for none).}
 \item{dm}{\code{NULL}, or the decision-maker of each case: labels. Needed
 to form the groups when \code{len} is \code{NULL}, and for intervals.}
 
-\item{strata}{\code{NULL}, or the cell of each case within which cases are
-assigned as if at random: labels.}
+\item{strata}{\code{NULL} (one cell), or the cell of each case within
+which cases are assigned as if at random: labels.}
 
 \item{q}{The number of leniency groups formed in each cell: a whole
-number from 2.}
+number from 2. Default \code{5}.}
 
 \item{minj}{The fewest decision-makers a cell needs for groups: \code{NULL}
 (\code{q}) or a whole number from 2.}
 
-\item{nq}{The bins of risk of \code{spread}: a whole number from 1.}
+\item{nq}{The bins of risk of \code{spread}: a whole number from 1. Default \code{5}.}
 
 \item{w}{\code{NULL} for equal weights, or one non-negative weight per case.}
 
-\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.}
+\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.
+Default \code{FALSE}.}
 }
 \value{
 A list of class \code{jdgdm}: \code{c}, a named vector (\code{cj}, \code{cJ}, \code{cG},

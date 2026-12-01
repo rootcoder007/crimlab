@@ -14,13 +14,14 @@ a stay never reviewed: numbers from 0.}
 
 \item{due}{The day by which a review is due: one number above 0.}
 
-\item{by}{\code{NULL}, or the group of each stay: labels.}
+\item{by}{\code{NULL} (the default) for all stays as one group, or the group
+of each stay: labels.}
 
 \item{cuts}{\code{NULL} (two bands of length, up to \code{due} and over it) or the
 lengths that part the bands: increasing numbers above 0.}
 
 \item{level}{The level of the exact intervals: one number between 0 and
-1.}
+1 (default 0.95).}
 }
 \value{
 A list: \code{cov}, a data frame with one row per group (then
@@ -82,8 +83,11 @@ rvwtim(days, first, due = 60, cuts = c(60, 120))
 \references{
 Sprott, J. B., Doob, A. N. and Iftene, A. (2021). \emph{Do Independent
 External Decision Makers Ensure that "An Inmate's Confinement in a
-Structured Intervention Unit Is to End as Soon as Possible"?}
-Schulich School of Law, Dalhousie University, 10 May 2021.
+Structured Intervention Unit Is to End as Soon as Possible"?
+[Corrections and Conditional Release Act, Section 33]}. Reports and
+Public Policy Documents 51, Schulich School of Law, Dalhousie
+University, 10 May 2021.
+\url{https://digitalcommons.schulichlaw.dal.ca/reports/51}
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial.

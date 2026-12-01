@@ -24,11 +24,14 @@ spsir(
 \item{pop}{\code{NULL} for 1000 per patch, or the populations (positive, at
 least \code{i0}).}
 
-\item{beta, gamma}{The transmission and recovery rates: numbers from 0.}
+\item{beta, gamma}{The transmission and recovery rates: numbers from 0
+(defaults 0.5 and 0.2).}
 
-\item{kappa}{The share of the pressure from neighbours: from 0 to 1.}
+\item{kappa}{The share of the pressure from neighbours: from 0 to 1
+(default 0.1).}
 
-\item{tmax, dt}{The horizon and the step: positive; at most 1e6 steps.}
+\item{tmax, dt}{The horizon and the step: positive; at most 1e6 steps
+(defaults 100 and 0.1).}
 }
 \value{
 A list of class \code{spsir}: \code{attack} (the final attack rate, \verb{sum R / sum N}), \code{r0} (\code{beta / gamma}), \code{t} (the times) and \code{S}, \code{I}, \code{R}

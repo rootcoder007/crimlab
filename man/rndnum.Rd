@@ -18,9 +18,10 @@ labels, one per amount.}
 \item{w}{\code{NULL} (a tenth of \code{lim}), or the width of the bands below and
 above the limit.}
 
-\item{dp}{The decimals the amounts are recorded to (2: cents).}
+\item{dp}{The decimals the amounts are recorded to (2: cents). Default \code{2}.}
 
-\item{mult}{The multiples of the round number test.}
+\item{mult}{The multiples of the round number test.
+Default \code{c(10, 100, 1000)}.}
 }
 \value{
 A list: \code{round}, a data frame with a row per subset and

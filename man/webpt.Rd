@@ -33,9 +33,10 @@ package; otherwise by position. No missing or infinite values.}
 degrees when \code{lonlat = TRUE}).}
 
 \item{tol}{Stop when a step is at most \code{tol} times the root mean squared
-distance to the mean centre: one positive number.}
+distance to the mean centre: one positive number (default 1e-10).}
 
-\item{maxit}{The largest number of steps: one whole number from 0.}
+\item{maxit}{The largest number of steps: one whole number from 0
+(default 1000).}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -78,7 +79,7 @@ webpt(c(0, 1, 0, 10), c(0, 0, 1, 10))
 \references{
 Weiszfeld, E. and Plastria, F. (2009). On the point for
 which the sum of the distances to n given points is minimum. \emph{Annals of
-Operations Research}, 167, 7-41 (translation of the 1937 paper).
+Operations Research}, 167(1), 7-41 (translation of the 1937 paper).
 \doi{10.1007/s10479-008-0352-z}
 
 Vardi, Y. and Zhang, C.-H. (2000). The multivariate L1-median and

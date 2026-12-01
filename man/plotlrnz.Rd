@@ -39,9 +39,10 @@ positive.}
 \item{area}{\code{NULL} or a label per area.}
 
 \item{lvls}{The levels of the control limits: probabilities strictly
-between 0 and 1.}
+between 0 and 1. Default \code{c(0.95, 0.998)}.}
 
-\item{target}{The ratio expected under no excess: one positive number.}
+\item{target}{The ratio expected under no excess: one positive number,
+1 by default.}
 }
 \value{
 Invisibly, the data drawn: for \code{plotlrnz()} the curve (\code{pop},

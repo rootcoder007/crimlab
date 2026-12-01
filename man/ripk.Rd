@@ -21,7 +21,7 @@ area.}
 in the unit of the coordinates.}
 
 \item{corr}{The edge correction: \code{"iso"}, \code{"border"}, \code{"modif"} or
-\code{"none"}.}
+\code{"none"} (default \code{"iso"}).}
 
 \item{metric}{The distance: \code{"euclid"} or \code{"manhattan"} (\verb{|dx| + |dy|},
 a street grid aligned with the axes), as in \code{\link[=spwt]{spwt()}} and \code{\link[=jtsurf]{jtsurf()}}.
@@ -30,7 +30,7 @@ randomness; the border and modified border
 corrections carry over (a Manhattan ball of radius \code{r} lies in the
 rectangle exactly when its centre is at least \code{r} from every edge),
 while the isotropic correction, the share of a circle, has no
-Manhattan form and is refused.}
+Manhattan form and is refused. Default \code{"euclid"}.}
 }
 \value{
 A data frame with one row per radius: \code{r}, \code{k} (in the square of

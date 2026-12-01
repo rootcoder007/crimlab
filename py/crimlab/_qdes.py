@@ -28,7 +28,8 @@ def qdes(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None
     ----------
     lam
         ``NULL`` or the arrival rate on equal cells of the cycle: rates from 0 (a step
-        function, or with ``interp = "linear"`` the rates at the cell starts).
+        function, or with ``interp = "linear"`` the rates at the cell starts). ``NULL``,
+        the default, takes the sinusoid of ``lbar`` and ``ra``.
     interp
         ``"step"`` (the default: ``lam`` constant on each cell) or ``"linear"``
         (``lam`` joined by straight lines, periodic).
@@ -58,13 +59,13 @@ def qdes(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = None
     room
         ``NULL`` (unlimited) or the waiting places: one whole number from 0.
     tau
-        The service-level threshold: one number from 0.
+        The service-level threshold: one number from 0 (0).
     cyc
-        The cycle length: one number above 0 (24).
+        The cycle length: one number above 0. Default ``24``.
     ph
-        The shift of the sinusoid: one number (0).
+        The shift of the sinusoid: one number. Default ``0``.
     plen
-        The planning period of the summaries: one number dividing ``cyc``.
+        The planning period of the summaries: one number dividing ``cyc``. Default 1.
     nrec
         The record points of the cycle: one whole number, a multiple of the periods
         (288).
@@ -314,7 +315,8 @@ def qdesv(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = Non
     ----------
     lam
         ``NULL`` or the arrival rate on equal cells of the cycle: rates from 0 (a step
-        function, or with ``interp = "linear"`` the rates at the cell starts).
+        function, or with ``interp = "linear"`` the rates at the cell starts). ``NULL``,
+        the default, takes the sinusoid of ``lbar`` and ``ra``.
     interp
         ``"step"`` (the default: ``lam`` constant on each cell) or ``"linear"``
         (``lam`` joined by straight lines, periodic).
@@ -347,13 +349,13 @@ def qdesv(lam: Any = None, interp: Any = "step", lbar: Any = None, ra: Any = Non
     room
         ``NULL`` (unlimited) or the waiting places: one whole number from 0.
     tau
-        The service-level threshold: one number from 0.
+        The service-level threshold: one number from 0 (0).
     cyc
-        The cycle length: one number above 0 (24).
+        The cycle length: one number above 0. Default ``24``.
     ph
-        The shift of the sinusoid: one number (0).
+        The shift of the sinusoid: one number. Default ``0``.
     plen
-        The planning period of the summaries: one number dividing ``cyc``.
+        The planning period of the summaries: one number dividing ``cyc``. Default 1.
     nrec
         The record points of the cycle: one whole number, a multiple of the periods
         (288).

@@ -30,8 +30,8 @@ the estimate (percent) and its published limits.}
 direction, or \code{NULL} where the tables have none.}
 
 \item{qual}{Optional column of quality flags: \code{"E"} rows are marked use
-with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."})
-get no estimate.}
+with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."},
+\code{"..."}) get no estimate.}
 
 \item{conflvl}{Confidence level of the published intervals (default 0.95).}
 }
@@ -40,7 +40,8 @@ A data frame with the classes \code{mhcont} and
 \code{welprof}. Its columns are \code{group},
 \code{indicator} (the direction), \code{side} (\code{"wellness"}),
 \code{domain} (the proxies), \code{estimate}, \code{lower}, \code{upper},
-\code{usewithcau}, \code{shared}, \code{proxy} (always \code{TRUE}).
+\code{usewithcau}, \code{shared}, \code{proxy} (always \code{TRUE});
+attribute \code{conflvl}.
 }
 \description{
 Lays out a group's published indicators under the four outcomes of the First
@@ -125,8 +126,9 @@ mhcont(own, "community", "item", "pct", "lo", "hi", hope = "Hopeful",
 }
 \references{
 Health Canada, Assembly of First Nations (2015). First Nations
-Mental Wellness Continuum Framework. Ottawa: Health Canada. Summary
-report:\cr sac-isc.gc.ca/eng/1576093687903/1576093725971
+Mental Wellness Continuum Framework. Ottawa: Health Canada. Catalogue no.
+H34-278/1-2014E-PDF, ISBN 978-1-100-25328-2. Summary report:\cr
+sac-isc.gc.ca/eng/1576093687903/1576093725971
 }
 \seealso{
 \code{\link{welprof}}, \code{\link{holbal}}.

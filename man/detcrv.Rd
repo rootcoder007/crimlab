@@ -22,8 +22,9 @@ different-source comparisons: finite numbers, at least one each.}
 
 \item{x}{A \code{detcrv} result.}
 
-\item{type}{\code{"det"} (miss against false-alarm rate on normal-deviate
-scales, with the EER marked), \code{"hist"} (histograms of the scores of
+\item{type}{\code{"det"} (the default: miss against false-alarm rate on
+normal-deviate scales, with the EER marked), \code{"hist"} (histograms of
+the scores of
 the two classes) or \code{"pr"} (precision and recall against the
 threshold).}
 
@@ -44,9 +45,9 @@ The miss and false-alarm rates of a comparison system at every
 threshold of its scores (or log likelihood ratios), the equal error rate
 of the ROC convex hull, and precision and recall at each threshold;
 plots of the DET curve, of the histograms of the scores by class (the
-four panels of Ramos et al. 2021, Figure 7.3, without ROC and
+four panels of Ramos et al. 2020, Figure 7.3, without ROC and
 calibration, which \code{\link[=lrperf]{lrperf()}} and \code{\link[=eceplt]{eceplt()}} cover) and of precision
-and recall against the threshold (VanderPlas et al. 2021, Figure 16.8).
+and recall against the threshold (VanderPlas et al. 2020, Figure 16.8).
 }
 \section{Setting and notation}{
 
@@ -98,7 +99,7 @@ changes sign.
 
 Comparisons independent and representative of casework; the curve
 measures discrimination only: a set of likelihood ratios with a good
-DET curve can be badly calibrated (Ramos et al. 2021, sec. 7.4). No
+DET curve can be badly calibrated (Ramos et al. 2020, sec. 7.4). No
 interval is computed.
 }
 
@@ -113,20 +114,21 @@ plot(r, type = "pr")
 par(op)
 }
 \references{
-Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2021).
+Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020).
 Validation of forensic automatic likelihood ratio methods. In Banks,
 D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 7, section 7.4, Figure 7.3. Chapman and
-Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7. \doi{10.1201/9780367527709-7}
 
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-(2021). An introduction to firearms examination for researchers in
+(2020). An introduction to firearms examination for researchers in
 statistics. In the same handbook, chapter 16, section 16.4, Figure
-16.8.
+16.8. \doi{10.1201/9780367527709-16}
 
 Martin, A., Doddington, G., Kamm, T., Ordowski, M. and Przybocki, M.
 (1997). The DET curve in assessment of detection task performance.
 \emph{Proceedings of Eurospeech 1997}, 1895-1898.
+\doi{10.21437/eurospeech.1997-504}
 
 Brummer, N. and du Preez, J. (2006). Application-independent evaluation
 of speaker detection. \emph{Computer Speech and Language}, 20(2-3),

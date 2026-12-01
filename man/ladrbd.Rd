@@ -9,7 +9,7 @@ ladrbd(loss, eta = 0.01)
 \arguments{
 \item{loss}{The submissions' holdout losses, in order: finite numbers.}
 
-\item{eta}{The margin: one positive number.}
+\item{eta}{The margin: one positive number. Default \code{0.01}.}
 }
 \value{
 An object of class \code{ladrbd}, a list: \code{tab}, a data frame with

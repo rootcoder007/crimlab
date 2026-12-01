@@ -28,8 +28,8 @@ The statistics are ordered by size, \verb{|t_(1)| >= ... >= |t_(K)|}. For each
 null draw \code{b}, \verb{q_bj = max_\{r >= j\} |t*_b(r)|}; the adjusted p-value of
 the \code{j}-th is the share of draws with \verb{q_bj >= |t_(j)|}, made monotone:
 \verb{p~_(j) = max(p~_(j-1), p_(j))} (Westfall and Young 1993, algorithm
-2.8). Draws with a missing or infinite statistic are left out. In
-LaTeX, with \eqn{B} draws:
+2.8). Draws with a missing or infinite statistic are left out. With
+\eqn{B} draws:
 \deqn{q_{bj} = \max_{r \ge j} |t^*_{b(r)}|, \quad \tilde p_{(j)} =
   \max_{l \le j} \frac{1}{B} \sum_b 1(q_{bl} \ge |t_{(l)}|).}{q_bj =
   max_(r >= j) |t*_b(r)|, p~_(j) = max_(l <= j) #(q_bl >= |t_(l)|) /

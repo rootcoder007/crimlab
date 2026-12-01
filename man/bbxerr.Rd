@@ -22,33 +22,31 @@ bbxerr(
 
 \item{call}{The conclusion of each response: labels.}
 
-\item{examiner}{\code{NULL}, or the examiner of each response: labels.}
+\item{examiner}{\code{NULL} (no resampling of examiners), or the examiner of
+each response: labels.}
 
-\item{pos, neg}{The labels of an identification and of an exclusion.}
+\item{pos, neg}{The labels of an identification and of an exclusion.
+Defaults \code{pos = "id"}, \code{neg = "excl"}.}
 
-\item{inc}{How inconclusives count: \code{"exclude"}, \code{"include"} or
-\code{"error"}.}
+\item{inc}{How inconclusives count: \code{"exclude"} (the default),
+\code{"include"} or \code{"error"}.}
 
-\item{level}{The confidence level.}
+\item{level}{The confidence level. Default \code{0.95}.}
 
-\item{nboot}{The number of examiner resamples, 0 for none.}
+\item{nboot}{The number of examiner resamples, 0 for none. Default \code{0}.}
 
 \item{seed}{\code{NULL} (one is drawn from R's generator) or a whole number
 from 0 to 2147483647.}
 
-\item{narm}{\code{TRUE} to drop responses with a missing value.}
+\item{narm}{\code{TRUE} to drop responses with a missing value. Default \code{FALSE}.}
 }
 \value{
 A list: \code{rate}, a data frame (\code{kind} \code{"fpr"}/\code{"fnr"}, \code{x}, \code{n},
 \code{est}, \code{lo}, \code{hi}, \code{up}, and \code{blo}, \code{bhi} with resampling); \code{lr}, a data
 frame (\code{kind} \code{"lr+"}/\code{"lr-"}, \code{est}, \code{lo}, \code{hi}, \code{meth}); \code{cat}, a data
 frame (\code{call}, in byte order, \code{mated}, \code{nonmated}, \code{lr}, \code{lo}, \code{hi});
-\code{inc}; \code{seed}
-(\code{NULL} without resampling).
-
-Errors: lengths that differ; a truth that is not logical or 0/1; no
-mated or no non-mated response; missing values without \code{narm};
-\code{nboot} above 0 without \code{examiner}.
+\code{inc}; \code{seed}, the seed of the resampling (drawn when \code{seed} is
+\code{NULL}; \code{NULL} without resampling).
 }
 \description{
 The false positive and false negative rates of examiners' conclusions on
@@ -56,10 +54,15 @@ pairs of known truth (fingerprints, firearms, handwriting, hair), under
 the three ways of counting inconclusive conclusions that the literature
 argues over, with exact two-sided intervals, the one-sided upper bound
 PCAST (2016) asks for, the likelihood ratios of a positive and of a
-negative conclusion (Kaye 2021, equation 10.1) with the intervals of
+negative conclusion (Kaye 2020, equation 10.1) with the intervals of
 Simel et al. (1991), the likelihood ratio of every category of
 conclusion, and, with examiners identified, intervals from resampling
 examiners.
+}
+\details{
+Errors: lengths that differ; a truth that is not logical or 0/1; no
+mated or no non-mated response; missing values without \code{narm}; \code{nboot}
+above 0 without \code{examiner}.
 }
 \section{Setting and notation}{
 
@@ -73,7 +76,7 @@ conclusion: \code{pos} (identification), \code{neg} (exclusion) or anything else
 
 \section{Estimators}{
 
-\code{inc = "exclude"} (conclusive responses only, Kaye 2021, Table 2.2):
+\code{inc = "exclude"} (conclusive responses only, Kaye 2020, Table 2.2):
 \eqn{\mathrm{FPR} = f_p / (f_p + t_n)}{FPR = fp / (fp + tn)},
 \eqn{\mathrm{FNR} = f_n / (f_n + t_p)}{FNR = fn / (fn + tp)};
 \code{"include"} (inconclusives as correct non-errors): \eqn{f_p / n_n}{fp /
@@ -84,7 +87,7 @@ The likelihood ratios of a positive and of a negative conclusion are
 \deqn{\mathrm{LR}^+ = \frac{1 - \mathrm{FNR}}{\mathrm{FPR}}, \qquad
 \mathrm{LR}^- = \frac{\mathrm{FNR}}{1 - \mathrm{FPR}}}{LR+ = (1 - FNR) /
 FPR, LR- = FNR / (1 - FPR)}
-(equation 10.1 of Kaye 2021), and, for every category \eqn{c} of
+(equation 10.1 of Kaye 2020), and, for every category \eqn{c} of
 conclusion (\code{cat}), \eqn{\mathrm{LR}_c = (x_{mc}/n_m)/(x_{nc}/n_n)}{LR_c
 = (x_mc / nm) / (x_nc / nn)}, the chance of that conclusion for mated
 over non-mated pairs, all responses counted.
@@ -132,9 +135,9 @@ quantiles at \eqn{\alpha/2}{alpha / 2} and \eqn{1 - \alpha/2}{1 - alpha
 \section{Assumptions}{
 
 Responses independent for the binomial intervals; the study's pairs and
-examiners represent casework. No choice of denominator is neutral: the
-three are reported side by side so a reader can see what the choice
-does. A beta-binomial model of examiner heterogeneity is not fitted.
+examiners represent casework. No choice of denominator is neutral: one
+call reports one \code{inc}, so run the three side by side to see what the
+choice does. A beta-binomial model of examiner heterogeneity is not fitted.
 }
 
 \examples{
@@ -146,22 +149,23 @@ bbxerr(truth, call)$rate
 bbxerr(truth, call, inc = "include")$lr
 }
 \references{
-Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 2, section 2.4, Tables 2.2 and 2.3.
-Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709}
+Chapman and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-2}
 
-Kaye, D. H. (2021). Forensic statistics in the courtroom. In the same
+Kaye, D. H. (2020). Forensic statistics in the courtroom. In the same
 handbook, chapter 10, section 10.3.3, equation 10.1.
-\doi{10.1201/9780367527709}
+\doi{10.1201/9780367527709-10}
 
-Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 support for conclusions in fingerprint examinations. In the same
-handbook, chapter 13, section 13.5. \doi{10.1201/9780367527709}
+handbook, chapter 13, section 13.5. \doi{10.1201/9780367527709-13}
 
 Simel, D. L., Samsa, G. P. and Matchar, D. B. (1991). Likelihood ratios
 with confidence: sample size estimation for diagnostic test studies.
-\emph{Journal of Clinical Epidemiology}, 44, 763-770.
+\emph{Journal of Clinical Epidemiology}, 44(8), 763-770.
+\doi{10.1016/0895-4356(91)90128-v}
 }
 \seealso{
 \code{\link[=smlci]{smlci()}}, \code{\link[=lrfpp]{lrfpp()}}.

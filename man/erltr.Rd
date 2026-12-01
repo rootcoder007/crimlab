@@ -17,12 +17,13 @@ erltr(lam, mu, c, plen = 1, tgt = NULL, days = 2, nmax = NULL)
 \item{c}{The servers of each period: whole numbers from 1 (recycled).}
 
 \item{plen}{The length of a period in the time unit of \code{lam}: one
-number above 0.}
+number above 0. Default \code{1}.}
 
-\item{tgt}{\code{NULL}, or the target probability of delay: one number in
-(0, 1).}
+\item{tgt}{\code{NULL} (no target: \code{rel} and \code{ok} are \code{NA}), or the target
+probability of delay: one number in (0, 1).}
 
-\item{days}{The repeats of the day computed: one whole number from 1.}
+\item{days}{The repeats of the day computed: one whole number from 1.
+Default \code{2}.}
 
 \item{nmax}{\code{NULL} (the default above) or the truncation of the state.}
 
@@ -32,14 +33,17 @@ number above 0.}
 
 \item{main}{The title (default a description), for \code{plot.erltr()}.}
 
-\item{col}{Two colours: transient and stationary probability.}
+\item{col}{Two colours: transient and stationary probability.
+\code{NULL} (the default) takes them from \code{pal}.}
 
-\item{pal}{A palette name for the colours, for \code{plot.erltr()}.}
+\item{pal}{A palette name for the colours, for \code{plot.erltr()}.
+\code{NULL} (the default) is the session palette.}
 }
 \value{
 A list of class \code{erltr}: \code{tab}, a data frame with a row per
 period (\code{per}, \code{lam}, \code{c}, \code{pd} the probability of delay, \code{lq}, \code{pst}
-the stationary Erlang C probability of the period, \code{ok}); \code{rel} the
+the stationary Erlang C probability of the period, 1 when its load is
+not below its servers, \code{ok}); \code{rel} the
 reliability (\code{NA} without \code{tgt}); \code{pdmax}, \code{pdavg}; \code{path}, a data
 frame (\code{t}, \code{pd}, \code{lq}) on the step grid of the last day; \code{tgt}.
 }
@@ -124,10 +128,12 @@ plot(e)
 Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP
 approach for staffing service systems that have cyclic demands.
 \emph{Operations Research} 49, 549-564. Sections 3-5.
+\doi{10.1287/opre.49.4.549.11228}
 
 Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with
 time-varying demand when setting staffing requirements for a service
-system. \emph{Production and Operations Management} 16, 13-39. Section 4.
+system. \emph{Production and Operations Management} 16(1), 13-39. Section 4.
+\doi{10.1111/j.1937-5956.2007.tb00164.x}
 }
 \seealso{
 \code{\link[=erlmap]{erlmap()}}, \code{\link[=erlstf]{erlstf()}}, \code{\link[=bdq]{bdq()}}.

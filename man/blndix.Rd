@@ -12,7 +12,7 @@ blndix(x, level = 0.95)
 know).}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 }
 \value{
 A data frame with three rows, \code{index} (\code{"james"}, \code{"bang"},

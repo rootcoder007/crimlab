@@ -33,9 +33,10 @@ def cnfprd(pcal: Any, ycal: Any, pnew: Any, level: Any = 0.9, grp: Any = None, n
         forecasts of the model fitted without fold ``k``.
     level
         The coverage asked for, :math:`1 - \alpha`: one number strictly between 0 and 1.
+        Default ``0.9``.
     grp
-        ``NULL``, or the group of each calibration row (Mondrian conformal): a vector
-        without missing values.
+        ``NULL`` (one group, ``all``), or the group of each calibration row (Mondrian
+        conformal): a vector without missing values.
     newgrp
         The group of each new row, among those of ``grp``; needed with ``grp``.
     fold
@@ -43,7 +44,7 @@ def cnfprd(pcal: Any, ycal: Any, pnew: Any, level: Any = 0.9, grp: Any = None, n
         numbers 1 to K (CV+, numeric outcome only).
     bycls
         For a categorical outcome, ``TRUE`` to calibrate each class on its own rows
-        (class-conditional coverage); ``FALSE``, one threshold.
+        (class-conditional coverage); ``FALSE``, one threshold. Default ``FALSE``.
     ynew
         ``NULL``, or the outcomes of the new rows, to report the coverage achieved
         (overall and by group).
@@ -58,10 +59,10 @@ def cnfprd(pcal: Any, ycal: Any, pnew: Any, level: Any = 0.9, grp: Any = None, n
     with ``bycls``, a matrix); ``ncal``, the calibration rows by group; ``grp``, the
     group of each new row; ``level``; and with ``ynew``, ``cover``, a data frame of the
     share of new rows covered, overall and by group (``group``, ``n``, ``cover``), and
-    ``hit``, whether each new row was covered, and ``ynew``. ``print()`` and ``plot()``
-    return the object invisibly; ``plot()`` draws the intervals of the new rows ordered
-    by forecast (the true values marked when ``ynew`` is given), or the bar chart of
-    set sizes.
+    ``hit``, whether each new row was covered, and for a numeric outcome ``ynew``.
+    ``print()`` and ``plot()`` return the object invisibly; ``plot()`` draws the
+    intervals of the new rows ordered by forecast (the true values marked when ``ynew``
+    is given), or the bar chart of set sizes.
 
     .. rdoc end
 
@@ -289,7 +290,7 @@ def rcalib(score: Any, y: Any, newscore: Any = None, method: Any = "platt", link
 
     with :math:`h(s) = \log\{s/(1 - s)\}` (``link = "logit"``) or :math:`h(s) = s`, and
     :math:`(a, b)` the weighted maximum likelihood estimates of the logistic regression
-    of :math:`y` on :math:`h(s)` (Platt 1999). Platt's adjustment of the 0/1 targets is
+    of :math:`y` on :math:`h(s)` (Platt 2000). Platt's adjustment of the 0/1 targets is
     not applied.
 
     **Beta calibration**
@@ -349,7 +350,7 @@ def rcalib(score: Any, y: Any, newscore: Any = None, method: Any = "platt", link
 
     **References**
 
-    Platt, J. C. (1999). Probabilistic outputs for support vector machines and
+    Platt, J. C. (2000). Probabilistic outputs for support vector machines and
     comparisons to regularized likelihood methods. In Smola, A. J., Bartlett, P.,
     Schoelkopf, B. and Schuurmans, D. (eds.), *Advances in Large Margin Classifiers*,
     61-74. MIT Press, Cambridge, MA.

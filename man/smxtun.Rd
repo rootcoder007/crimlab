@@ -24,10 +24,10 @@ smxtun(
 \item{X}{The start of the local search.}
 
 \item{lambda}{Pole strengths in (0, 1] (the paper: \eqn{1/1.5, 1/2,
-\dots, 1/10}{1/1.5, 1/2, ..., 1/10}).}
+\dots, 1/10}{1/1.5, 1/2, ..., 1/10}). Default \code{1/seq(1.5, 10, by = 0.5)}.}
 
 \item{omega}{Pole widths (the paper: .5, 1, 2, ..., 8), on the
-normalised scale of \code{\link[=smxtnl]{smxtnl()}}.}
+normalised scale of \code{\link[=smxtnl]{smxtnl()}} (default \code{c(0.5, 1:8)}).}
 }
 \value{
 A list of class \code{smxtun}: \code{x} (\eqn{1/\lambda}{1/lambda}), \code{y}

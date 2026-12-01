@@ -30,12 +30,12 @@ dosebin(
 \item{var}{The name of the exposure column.}
 
 \item{nq}{The number of quantile bins (when \code{brk} is \code{NULL}), at most
-67108864 (2^26).}
+67108864 (2^26). Default \code{5}.}
 
-\item{brk}{\code{NULL} or increasing breaks (right-closed; the lowest
-included).}
+\item{brk}{\code{NULL} (quantile bins by \code{nq}) or increasing breaks
+(right-closed; the lowest included).}
 
-\item{ref}{The reference bin, counted from 1.}
+\item{ref}{The reference bin, counted from 1. Default \code{1}.}
 
 \item{ctrl}{\code{NULL} or the names of other regressors.}
 
@@ -56,7 +56,8 @@ name for \code{\link[=blpal]{blpal()}}.}
 \value{
 A list of class \code{dosebin}: \code{tab}, one row per bin (\code{bin}, \code{mid},
 the median exposure, \code{n}, \code{est}, \code{se}, \code{lo}, \code{hi}, \code{p}; the reference
-with 0); \code{test}, the two Wald tests; \code{fit}.
+with 0); \code{test}, the two Wald tests (\code{test}, \code{stat}, \code{df}, \code{p});
+\code{fit}.
 }
 \description{
 Replaces a continuous exposure by indicators of its bins, the

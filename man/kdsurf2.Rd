@@ -36,17 +36,21 @@ kernel, used for both sets.}
 
 \item{win}{\code{NULL}, or the study rectangle \code{c(xmin, xmax, ymin, ymax)}.}
 
-\item{nx, ny}{The grid's number of columns and rows: whole numbers from 2.}
+\item{nx, ny}{The grid's number of columns and rows: whole numbers from 2.
+Defaults \code{nx = 100}, \code{ny = nx}.}
 
-\item{op}{\code{"ratio"}, \code{"logratio"}, \code{"diff"} or \code{"sum"}.}
+\item{op}{\code{"ratio"}, \code{"logratio"}, \code{"diff"} or \code{"sum"}. Default \code{"ratio"}.}
 
-\item{rel}{\code{TRUE} to divide each surface by its total weight first.}
+\item{rel}{\code{TRUE} to divide each surface by its total weight first.
+Default \code{FALSE}.}
 
-\item{edge}{\code{"none"}, \code{"uniform"} or \code{"diggle"}, as in \code{\link[=kdsurf]{kdsurf()}}.}
+\item{edge}{\code{"none"}, \code{"uniform"} or \code{"diggle"}, as in \code{\link[=kdsurf]{kdsurf()}}.
+Default \code{"none"}.}
 
 \item{...}{Passed to the plotting layer.}
 
-\item{main, pal}{Title and palette as in \link{plotm}.}
+\item{main, pal}{Title and palette as in \link{plotm}.
+\code{NULL}, the defaults, give the default title and the session palette.}
 }
 \value{
 A list of class \code{kdsurf2}: \code{x}, \code{y} (the grid), \code{z} (the
@@ -92,7 +96,7 @@ Without \code{win} the grid spans both sets of points plus three bandwidths
 on each side, \code{nx} by \code{ny} equally spaced nodes; with \code{win} it spans
 \code{win}. The bandwidth \code{h} (one or two standard deviations) is used for
 both surfaces; \code{NULL} takes the normal reference bandwidth of
-\code{\link[=kdsurf]{kdsurf()}} computed on the FIRST set, \eqn{1.06 \min(s, IQR/1.34)
+\code{\link[=kdsurf]{kdsurf()}} computed on the first set, \eqn{1.06 \min(s, IQR/1.34)
 n_1^{-1/5}}{1.06 min(sd, IQR / 1.34) n1^(-1/5)} on each axis. Each
 surface costs \eqn{O((n_x + n_y) n + n_x n_y n)}{O((nx + ny) n + nx ny
 n)}.
@@ -126,10 +130,10 @@ range(r$z, na.rm = TRUE)
 plot(r)
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 10, pp. 10.22-10.33. Ned Levine & Associates, Houston, and the
-National Institute of Justice, Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 10, pp. 10.22-10.33. Ned Levine & Associates,
+Houston, and the National Institute of Justice, Washington, DC.
 
 Kelsall, J. E. and Diggle, P. J. (1995). Non-parametric estimation of
 spatial variation in relative risk. \emph{Statistics in Medicine},

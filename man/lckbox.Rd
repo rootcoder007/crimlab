@@ -15,23 +15,29 @@ lckbox(
 )
 }
 \arguments{
-\item{n}{\code{NULL} (the length of \code{clus} or \code{time}), or the number of
+\item{n}{\code{NULL} (the default: the length of \code{clus} or \code{time}), or the number
+of
 cases: a whole number from 1.}
 
-\item{clus}{\code{NULL}, or the cluster of each case: labels.}
+\item{clus}{\code{NULL} (the default) for no clusters, or the cluster of
+each case: labels.}
 
-\item{time}{\code{NULL}, or the time of each case: numbers or dates.}
+\item{time}{\code{NULL} (the default) for no times, or the time of each
+case: numbers or dates.}
 
-\item{after}{\code{NULL}, or one time of the class of \code{time}: cases after it
-are held.}
+\item{after}{\code{NULL} (the default, only without \code{time}), or one time of
+the class of \code{time}: cases after it are held.}
 
 \item{hold}{The shares held: a named vector with \code{clus} and \code{case}
-(either may be left out, 0), each from 0 to 1.}
+(either may be left out, 0), each from 0 to 1.
+Default \code{c(clus = 0.1, case = 0.1)}.}
 
 \item{parts}{The parts of the rest and their shares: a named vector of
-positive numbers, distinct names other than \code{"lock"}.}
+positive numbers, distinct names other than \code{"lock"}.
+Default \code{c(train = 0.4, imp = 0.4, test = 0.2)}.}
 
-\item{seed}{The seed: a whole number from 0.}
+\item{seed}{The seed: a whole number from 0 to 2147483647. Default
+\code{1}.}
 }
 \value{
 A list of class \code{lckbox}: \code{part}, the part of each case
@@ -91,7 +97,8 @@ model that does not transfer to other times or places.
 
 A missing cluster label puts a case in no cluster (it can still be held
 by time or at random); a missing time is never after \code{after}. With no
-\code{clus}, no \code{time} or a zero share, that step is skipped.
+\code{clus}, no \code{time} or a zero share, that step is skipped; \code{time} and
+\code{after} are given together or not at all.
 }
 
 \section{Algorithm}{

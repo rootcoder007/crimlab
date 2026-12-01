@@ -38,15 +38,16 @@ square cells of side \code{cell} from its lower left corner.}
 raises a cell's risk: one positive number.}
 
 \item{tw}{The time before \code{at} within which an incident counts: one
-positive number.}
+positive number. Default 60.}
 
-\item{tunit}{The unit of age in the weight (7 for weeks when \code{t} is in
-days): one positive number.}
+\item{tunit}{The unit of age in the weight (7, the default, for weeks
+when \code{t} is in days): one positive number.}
 
-\item{top}{The share of the cells marked hot: above 0 and at most 1.}
+\item{top}{The share of the cells marked hot: above 0 and at most 1.
+Default 0.1.}
 
 \item{ahead}{The time after \code{at} whose incidents test the forecast: one
-number from 0.}
+number from 0. Default 7.}
 }
 \value{
 An object of class \code{prohs}, a list: \code{x}, \code{y}, the centres of the

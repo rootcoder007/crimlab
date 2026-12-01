@@ -16,9 +16,10 @@ as the number of co-offences).}
 \item{nodes}{\code{NULL}, or every node's label once: the node order of the
 results and the way to include isolated nodes.}
 
-\item{tol}{The stopping tolerance: one number between 0 and 1.}
+\item{tol}{The stopping tolerance: one number between 0 and 1.
+Default \code{1e-10}.}
 
-\item{maxit}{The most steps: one whole number, at least 1.}
+\item{maxit}{The most steps: one whole number, at least 1. Default \code{1e5}.}
 }
 \value{
 A list: \code{bound}, a named vector \code{lambda2}, \code{lower}

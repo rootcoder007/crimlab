@@ -26,17 +26,18 @@ intercept is always added.}
 \item{z}{\code{NULL} (an intercept only) or the covariates of the zero part,
 as \code{x}.}
 
-\item{expo}{\code{NULL} or the exposure of each count (vehicle-kilometres,
+\item{expo}{\code{NULL} (default; exposure 1, no offset) or the exposure of
+each count (vehicle-kilometres,
 years): positive numbers; its logarithm is the offset of the count
 part.}
 
-\item{dist}{\code{"poisson"} or \code{"negbin"} (NB2).}
+\item{dist}{\code{"poisson"} or \code{"negbin"} (NB2). Default \code{"poisson"}.}
 
-\item{type}{\code{"zi"} (zero-inflated) or \code{"hurdle"}.}
+\item{type}{\code{"zi"} (zero-inflated) or \code{"hurdle"} (default \code{"zi"}).}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
-\item{maxit}{The most BFGS steps: a whole number from 1.}
+\item{maxit}{The most BFGS steps: a whole number from 1. Default \code{500}.}
 }
 \value{
 A list of class \code{zicnt}: \code{coef}, a data frame with a row per

@@ -25,14 +25,17 @@ one grid, with \code{NA} for missing pixels.}
 
 \item{cell}{The cell side in pixels: a whole number from 3.}
 
-\item{ang}{The rotation angles of \code{b} to try, in degrees.}
+\item{ang}{The rotation angles of \code{b} to try, in degrees. Default
+\code{seq(-30, 30, by = 3)}.}
 
-\item{maxs}{The largest shift in pixels: a whole number from 0.}
+\item{maxs}{The largest shift in pixels: a whole number from 0. Default \code{10}.}
 
 \item{tccf, tang, ttr}{The thresholds \eqn{T_\rho, T_\theta, T_x}{T_rho,
-T_theta, T_x}: correlation, degrees, pixels.}
+T_theta, T_x}: correlation, degrees, pixels.
+Defaults \code{tccf = 0.5}, \code{tang = 6}, \code{ttr = 5}.}
 
-\item{minv}{The smallest share of valid pixels of a cell: in (0, 1].}
+\item{minv}{The smallest share of valid pixels of a cell: in (0, 1].
+Default \code{0.5}.}
 
 \item{x}{A \code{cmcnt} result.}
 
@@ -60,7 +63,7 @@ surface by the rotation and translation that maximise its correlation,
 and a cell counts as congruent when its correlation is high and its
 registration agrees with that of the other cells. The count is a
 score: \code{\link[=detcrv]{detcrv()}} gives its precision and recall against the cut-off
-over a set of comparisons of known truth (VanderPlas et al. 2021,
+over a set of comparisons of known truth (VanderPlas et al. 2020,
 sec. 16.4, Figures 16.6 and 16.8).
 }
 \section{Setting and notation}{
@@ -107,7 +110,9 @@ is correlated at every shift. The cost is \eqn{O(\text{cells} \times
 angles (2 maxs + 1)^2 c^2)}: meant for modest images and search ranges
 (an FFT search is the tool for large ones). A cell with less than
 \code{minv} of its pixels valid in \eqn{A}, or a position with less than
-\code{minv} of the cell valid in both, is skipped; a cell with no admissible
+\code{minv} of the cell valid in both, is skipped, as is a shift that moves
+the cell off the grid or a position where either cell is constant; a
+cell with no admissible
 position has \code{NA} results and is not a CMC. Ties keep the first
 maximum in the order angle, then \eqn{\Delta y}{dy}, then \eqn{\Delta
 x}{dx}.
@@ -134,11 +139,11 @@ par(op)
 }
 \references{
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-(2021). An introduction to firearms examination for researchers in
+(2020). An introduction to firearms examination for researchers in
 statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, chapter 16, section 16.4,
 Figures 16.6-16.8. Chapman and Hall/CRC, Boca Raton. ISBN
-978-1-138-29540-7.
+978-1-138-29540-7. \doi{10.1201/9780367527709-16}
 
 Song, J. (2013). Proposed NIST ballistics identification system (NBIS)
 based on 3D topography measurements on correlation cells. \emph{AFTE

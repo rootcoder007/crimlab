@@ -23,9 +23,10 @@
 
 \item{z}{The points the shape was fitted to.}
 
-\item{which}{\code{"fit"}, \code{"contour"} or \code{"surface"}.}
+\item{which}{\code{"fit"} (the default), \code{"contour"} or \code{"surface"}.}
 
-\item{ngrid}{Grid points per axis for \code{"contour"} and \code{"surface"}.}
+\item{ngrid}{Grid points per axis for \code{"contour"} and \code{"surface"}.
+Default 61.}
 
 \item{...}{Passed to the plotting frame.}
 

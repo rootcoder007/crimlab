@@ -9,17 +9,17 @@ addcst(D, type = "cailliez", ndim = 2, c0 = NULL, maxit = 100, tol = 1e-10)
 \arguments{
 \item{D}{A symmetric matrix of dissimilarities, for \code{addcst()}.}
 
-\item{type}{\code{"cailliez"} (the smallest Euclidean constant) or \code{"ma"}
-(Messick-Abelson).}
+\item{type}{\code{"cailliez"} (the smallest Euclidean constant, the default)
+or \code{"ma"} (Messick-Abelson).}
 
 \item{ndim}{With \code{type = "ma"}, the dimensionality \eqn{r}, from 1 to
-\eqn{n - 2}.}
+\eqn{n - 2}. Default 2.}
 
 \item{c0}{With \code{type = "ma"}, the start \eqn{c^{[0]}}{c[0]}; \code{NULL}
 for the triangle-inequality constant.}
 
 \item{maxit, tol}{With \code{type = "ma"}, the step limit and relative
-tolerance of the iteration.}
+tolerance of the iteration: 100 and \code{1e-10} by default.}
 }
 \value{
 A list of class \code{addcst}: \code{c}, \code{D} (the dissimilarities plus
@@ -129,7 +129,8 @@ pp. 418-419, and section 19.4, pp. 420-424.
 \doi{10.1007/0-387-28981-X}
 
 Messick, S. J. and Abelson, R. P. (1956). The additive constant
-problem in multidimensional scaling. \emph{Psychometrika}, 21, 1-15.
+problem in multidimensional scaling. \emph{Psychometrika}, 21(1), 1-15.
+\doi{10.1007/bf02289083}
 }
 \seealso{
 \code{\link[=cmdsf]{cmdsf()}} (its \code{ev} shows negative eigenvalues).

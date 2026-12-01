@@ -18,7 +18,8 @@ erlinf(
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
 from 0 (a step function, or with \code{interp = "linear"} the rates at the
-cell starts).}
+cell starts). \code{NULL}, the default, takes the sinusoid of \code{lbar} and
+\code{ra}.}
 
 \item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
 \code{"linear"} (\code{lam} joined by straight lines, periodic).}
@@ -28,11 +29,12 @@ relative amplitude (from 0 to 1) of the sinusoid.}
 
 \item{mu}{The service rate: one number above 0 (per unit of \code{cyc}).}
 
-\item{cyc}{The cycle length: one number above 0 (24).}
+\item{cyc}{The cycle length: one number above 0. Default \code{24}.}
 
-\item{ph}{The shift of the sinusoid: one number (0).}
+\item{ph}{The shift of the sinusoid: one number. Default \code{0}.}
 
-\item{n}{The points of the cycle: one whole number from 2.}
+\item{n}{The points of the cycle: one whole number from 2 to
+\eqn{10^6}{1e6}. Default \code{288}.}
 }
 \value{
 A list of class \code{erlinf}: \code{curve} (\code{t}, \code{lam}, \code{m}, \code{psa},

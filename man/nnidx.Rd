@@ -33,15 +33,16 @@ of the coordinates. The intensity is the number of points over its
 area.}
 
 \item{kmax}{The highest neighbour order: one whole number from 1 to the
-number of points less 1.}
+number of points less 1 (default 1).}
 
 \item{nsim}{The number of simulated patterns for the Monte Carlo test:
-one whole number from 0 (no test).}
+one whole number from 0 (no test). Default 0.}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}
 
-\item{dist}{\code{TRUE} to return every point's neighbour distances.}
+\item{dist}{\code{TRUE} to return every point's neighbour distances
+(default \code{FALSE}).}
 
 \item{metric}{The distance: \code{"euclid"} or \code{"manhattan"} (\verb{|dx| + |dy|},
 a street grid aligned with the axes), as in \code{\link[=spwt]{spwt()}} and \code{\link[=jtsurf]{jtsurf()}}.
@@ -49,9 +50,11 @@ Under Manhattan distance the expectations use the area of the
 Manhattan ball, \verb{2 r^2}: the mean k-th distance is
 \code{sqrt(pi / 2)} times the Euclidean expectation and \verb{E R_k^2 = k / (2 lambda)}; no edge-corrected (Donnelly) expectation is published for it,
 so \code{ce} holds \code{NaN} except \code{z}, about the uncorrected expectation with
-\verb{Var R_1 = (4 - pi) / (8 lambda)}. The Monte Carlo test is unchanged.}
+\verb{Var R_1 = (4 - pi) / (8 lambda)}. The Monte Carlo test is unchanged.
+Default \code{"euclid"}.}
 
-\item{...}{Passed to the plotting of lines (as in \link{plotm}).}
+\item{...}{Passed to the plotting of lines (as in \link{plotm}) by
+\code{plot()} and to \code{\link[=print]{print()}} by \code{print()}.}
 
 \item{main, col, pal}{Title, colours and palette as in \link{plotm}.}
 }
@@ -64,10 +67,13 @@ regularity, \code{NaN} without simulations) and \code{sd} (the standard deviatio
 of one k-th distance under CSR). \code{ce}, a named vector for the first
 order: \code{donnelly} (the edge-corrected expectation), \code{ratio} (the index
 against it), \code{z} and \code{zc} (the Clark-Evans z statistics about the
-uncorrected and the corrected expectation). \code{dist}, \code{NULL} or a matrix
-with one row per point (input order) and one column per order.
+uncorrected and the corrected expectation). \code{dist}, \code{NULL} unless
+\code{dist = TRUE}, then a matrix with one row per point (input order) and
+one column per order.
 Distances are in the unit of the coordinates.
 
+\code{print()} and \code{plot()} take the result of \code{nnidx()} as \code{x};
+\code{print()} returns it invisibly.
 \code{plot()}: the mean k-th neighbour distance and its expectation
 under complete spatial randomness, by order, invisibly the data drawn.
 }

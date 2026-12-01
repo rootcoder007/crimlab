@@ -20,7 +20,7 @@ as the number of co-offences).}
 \item{nodes}{\code{NULL}, or every node's label once: the node order of the
 results and the way to include isolated nodes.}
 
-\item{res}{The resolution: one number, at least 0.}
+\item{res}{The resolution: one number, at least 0. Default 1.}
 }
 \value{
 The modularity, one number.

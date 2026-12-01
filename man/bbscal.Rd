@@ -10,10 +10,10 @@ bbscal(X, ndim = 2, minscale = 8)
 \item{X}{A respondent-by-issue matrix of responses, \code{NA} for missing.}
 
 \item{ndim}{The number of dimensions (at most one fewer than the
-issues and than the scaled respondents).}
+issues and than the scaled respondents). Default 2.}
 
 \item{minscale}{The fewest responses a respondent needs to be scaled
-(capped at the number of issues).}
+(capped at the number of issues). Default 8.}
 }
 \value{
 A list of class \code{bbscal}: \code{ideal} (respondents by dimensions,

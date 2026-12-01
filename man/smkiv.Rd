@@ -34,25 +34,27 @@ smkiv(
 \item{nbr}{For \code{"nbr"}, the name of the column naming each row's nearest
 neighbouring place (a value of \code{unit}).}
 
-\item{z}{The number of standard deviations above the background.}
+\item{z}{The number of standard deviations above the background.
+Default \code{1.64}.}
 
 \item{seas}{\code{NULL} (meteorological seasons of a date \code{day}: dates, or
 ISO date text such as \code{"2024-06-01"}; a \code{day} of numbers has no
 seasons) or the name of a season column.}
 
-\item{dens}{\code{NULL} or the name of a density-class column (\code{NA} or \code{""}
-for no plume).}
+\item{dens}{\code{NULL} (no density indicators) or the name of a
+density-class column (\code{NA} or \code{""} for no plume).}
 
 \item{cf}{\code{"mean"}, \code{"median"} or \code{"childs"}: the background of \code{spm}.}
 
-\item{by}{\code{NULL} or the name of a grouping column (place-month) to
-aggregate to.}
+\item{by}{\code{NULL} (one row per row of \code{data}) or the name of a grouping
+column (place-month) to aggregate to.}
 }
 \value{
 A data frame, one row per row of \code{data} (or per \code{by} group):
 \code{smoke} (0 or 1, or the count of smoke days per group), \code{bg} (the
 background, with \code{pm}), \code{spm} (with \code{pm}), and one indicator (or count)
-per density class, \verb{dens:<class>}.
+per density class, \verb{dens:<class>}. With \code{by}, the group column comes
+first, under its own name.
 }
 \description{
 Builds the wildfire-smoke instruments of the recent papers from a daily
@@ -195,7 +197,8 @@ crime. \emph{Environmental and Resource Economics}, 89, 5.
 \doi{10.1007/s10640-025-01053-2}
 
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-California. Working paper, Renmin University of China.
+California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+\doi{10.22004/ag.econ.404441}
 }
 \seealso{
 \code{\link[=ppmlcf]{ppmlcf()}}, \code{\link[=exprun]{exprun()}}, \code{\link[=dwnexp]{dwnexp()}}

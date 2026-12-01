@@ -29,34 +29,39 @@ drftcal(
 \item{ref, cur}{The reference and the current table: data frames. Only
 the columns named in both are compared.}
 
-\item{alpha}{The level of each column's test, in (0, 1).}
+\item{alpha}{The level of each column's test, in (0, 1). Default \code{0.01}.}
 
 \item{psithr}{The population stability index above which a numeric
-column is flagged; 0.25 is the conventional "material shift".}
+column is flagged; 0.25 is the conventional "material shift".
+Default \code{0.25}.}
 
 \item{psiminn}{The fewest values each sample needs for \code{psithr} to
-count.}
+count. Default \code{100}.}
 
 \item{bins}{The number of quantile bins of the reference, one whole
-number from 2 to 1,000,000; fewer are used when quantiles tie.}
+number from 2 to 1,000,000; fewer are used when quantiles tie.
+Default \code{10}.}
 
 \item{seed}{The seed of the Monte Carlo p-value \code{\link[=drfthomog]{drfthomog()}} uses for
 small expected counts, and in \code{drftcal()} of the random splits too
-(there a whole number from 0: \code{\link[=cunif]{cunif()}} draws a seed for each split
+(there a whole number from 0, below \eqn{2^{53}}{2^53}: \code{\link[=cunif]{cunif()}}
+draws a seed for each split
 from it, and a split takes the rows of the smaller half of the
 uniforms drawn at its seed, so a seed gives the same splits in every
-language of the package).}
+language of the package). Default \code{1}.}
 
 \item{data}{One table, known not to have drifted (one release).}
 
-\item{n}{The number of random half-splits, from 1 to 1,000,000.}
+\item{n}{The number of random half-splits, from 1 to 1,000,000. Default \code{50}.}
 }
 \value{
 \code{drfttab()} an object of class \code{drfttab}, a data frame with a
-row per shared column: \code{column}, \code{type} (\code{"numeric"} or \code{"label"}),
-\code{test}, \code{statistic}, \code{p}, \code{psi} (\code{NA} for a label column), \code{nref},
-\code{ncur}, \code{flag} and \code{note}; the attributes \code{only} (the columns in one
-table alone), \code{alpha}, \code{psithr} and \code{psiminn}. \code{drftcal()} an object
+row per shared column: \code{column}, \code{type} (\code{"numeric"}, \code{"label"} or
+\code{"other"}), \code{test} (\code{"ks"}, \code{"homogeneity"} or \code{"none"}),
+\code{statistic}, \code{p}, \code{psi} (\code{NA} for a label column), \code{nref}, \code{ncur},
+\code{flag} and \code{note}; the attributes \code{only} (the columns in one table
+alone: a list of \code{ref} and \code{cur}), \code{alpha}, \code{psithr} and \code{psiminn}.
+\code{drftcal()} an object
 of class \code{drftcal}, a list: \code{columns}, a data frame of \code{column} and
 \code{far} (the share of splits on which it was flagged); \code{anyflag}, the
 share of splits with at least one flag; \code{alpha}; \code{n}; and \code{alphafam},

@@ -23,9 +23,9 @@ slope for every threshold).}
 each present in the data; needed for text.}
 
 \item{level}{The confidence level of the Wald intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
-\item{maxit}{The most Newton steps.}
+\item{maxit}{The most Newton steps. Default \code{100}.}
 }
 \value{
 An object of class \code{acatlg}, a list laid out as \code{\link[=gologt]{gologt()}}'s:

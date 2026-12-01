@@ -21,12 +21,12 @@ since 1970-01-01 00:00 UTC.}
 \item{w}{\code{NULL}, or the count of each time: numbers from 0.}
 
 \item{tz}{The offset of local time from UTC in hours: one number (-5
-for Eastern Standard Time).}
+for Eastern Standard Time). Default \code{0} (UTC).}
 
 \item{from, to}{\code{NULL}, or the start and end of the window: date-times or
 seconds (the end excluded).}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
 \item{narm}{\code{TRUE} to drop events with a missing time (counted in
 \code{miss}); \code{FALSE} (the default) refuses them.}

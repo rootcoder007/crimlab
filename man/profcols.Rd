@@ -34,15 +34,13 @@ last.
 }
 \description{
 One row per column: type, missingness, and the summaries that suit the
-column's type -- mean and standard deviation alongside their robust
+column's type: mean and standard deviation beside their robust
 counterparts (median, MAD) for a numeric column, and the number of
-distinct levels plus the most common one for a categorical column.
+distinct levels and the most common one for a categorical column.
 }
 \details{
-Reporting the classical and robust centres side by side is the point:
-where they disagree, the column has outliers or a heavy tail, and the mean
-is not describing it. That is visible in one glance here and in no single
-number.
+Where the classical and robust centres disagree, the column has outliers
+or a heavy tail, and the mean does not describe it.
 
 A column is numeric when \code{is.numeric()} is \code{TRUE}; every other
 column (character, factor, logical, \code{Date}, ...) is treated as
@@ -94,7 +92,7 @@ df <- data.frame( # simulated columns
 profcols(df)
 
 # The mean and the median agree on `clean` and disagree sharply on
-# `skewed`, which is the outlier announcing itself.
+# `skewed`, because of its outlier.
 p <- profcols(df)
 p[p$column \%in\% c("clean", "skewed"), c("column", "mean", "median")]
 

@@ -30,14 +30,15 @@ row per unit, for \code{gform()}.}
 default) or \code{"binom"} (logistic).}
 
 \item{int}{\code{TRUE} for products of the treatment with every column of
-\code{x} (in the outcome model, or as effect modifiers of \code{"gest"}).}
+\code{x} (in the outcome model, or as effect modifiers of \code{"gest"}).
+Default \code{FALSE}.}
 
-\item{reps}{The bootstrap samples: a whole number from 0.}
+\item{reps}{The bootstrap samples: a whole number from 0. Default \code{199}.}
 
 \item{seed}{The seed of the bootstrap: \code{NULL} to draw it from R's
 generator, or a whole number from 0.}
 
-\item{level}{The confidence level of the normal interval.}
+\item{level}{The confidence level of the normal interval. Default \code{0.95}.}
 }
 \value{
 An object of class \code{gform}, a list: \code{res}, a data frame (\code{par},
@@ -133,7 +134,7 @@ exchangeability (no unmeasured confounding given \eqn{L}), positivity
 The g-formula also needs a correct outcome model, g-estimation a
 correct treatment model and a correct structural model (no effect
 modification beyond \eqn{q(L)}); when the models are wrong the
-estimates are biased in different directions, so a large gap between
+estimates are biased in different ways, so a large gap between
 the two is a warning. Time-varying treatments (the general g-formula by
 Monte Carlo simulation) are not done.
 

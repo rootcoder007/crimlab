@@ -29,25 +29,29 @@ grvty(
 \item{cost}{\code{NULL} or the \code{length(o)} by \code{length(d)} matrix of costs
 (needed unless \code{imp} is given; also used for \code{mcost}).}
 
-\item{par}{The decay parameter \eqn{\beta}{beta}, from 0.}
+\item{par}{The decay parameter \eqn{\beta}{beta}: one number from 0.
+\code{NULL} (the default) is accepted only with \code{imp}, which makes it
+unused; without \code{imp} it must be given.}
 
-\item{fun}{\code{"negexp"} or \code{"power"}.}
+\item{fun}{\code{"negexp"} or \code{"power"}. Default \code{"negexp"}.}
 
 \item{imp}{\code{NULL}, or the impedance matrix itself (from 0); then \code{fun}
 and \code{par} are ignored.}
 
-\item{cons}{\code{"both"}, \code{"origin"} or \code{"dest"}.}
+\item{cons}{\code{"both"}, \code{"origin"} or \code{"dest"}. Default \code{"both"}.}
 
 \item{lam, tau}{The exponents of the productions and attractions in the
-singly constrained models.}
+singly constrained models. Defaults \code{lam = 1}, \code{tau = 1}.}
 
-\item{tol, maxit}{The tolerance and the most rounds of the balancing.}
+\item{tol, maxit}{The tolerance and the most rounds of the balancing.
+Defaults \code{tol = 1e-10}, \code{maxit = 1000}.}
 
 \item{x}{A \code{grvty} result.}
 
 \item{...}{Passed to the plotting layer.}
 
-\item{main, pal}{Title and palette as in \link{plotm}.}
+\item{main, pal}{Title and palette as in \link{plotm}.
+\code{NULL}, the defaults, give the default title and the session palette.}
 }
 \value{
 A list of class \code{grvty}: \code{trips} (the origin by destination
@@ -73,7 +77,7 @@ Origins \eqn{i = 1, \dots, I}{i = 1, ..., I} with productions
 \eqn{c_{ij}}{c_ij} (distance, time); impedance \eqn{f_{ij} =
 e^{-\beta c_{ij}}}{f_ij = exp(-beta c_ij)} (\code{fun = "negexp"}),
 \eqn{c_{ij}^{-\beta}}{c_ij^(-beta)} (\code{"power"}), with \eqn{\beta}{beta}
-= \code{par}, or a given matrix \code{imp}. The model (Levine 2015, eq. 28.12,
+= \code{par}, or a given matrix \code{imp}. The model (Levine 2013, eq. 28.12,
 28.14-28.16; Wilson 1970) is \eqn{T_{ij} = a_i O_i^{\lambda} b_j
 D_j^{\tau} f_{ij}}{T_ij = a_i O_i^lam b_j D_j^tau f_ij} with
 \deqn{\text{origin: } a_i = \frac{1}{\sum_j D_j^{\tau} f_{ij}},\ T_{ij}
@@ -130,11 +134,11 @@ round(g$trips, 2)
 plot(g)
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 28 (and ch. 25-29 for the whole crime travel demand model). Ned
-Levine & Associates, Houston, and the National Institute of Justice,
-Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 28 (and ch. 25-29 for the whole crime travel
+demand model). Ned Levine & Associates, Houston, and the National
+Institute of Justice, Washington, DC.
 
 Wilson, A. G. (1970). \emph{Entropy in Urban and Regional Modelling}.
 Pion, London.

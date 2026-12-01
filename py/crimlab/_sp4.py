@@ -37,24 +37,26 @@ def spcorr(x: Any, y: Any, v: Any, breaks: Any = None, nb: Any = 10, stat: Any =
     v
         The values: finite numbers, one per point.
     breaks
-        ``NULL`` or increasing band limits from 0 (at least two).
+        ``NULL`` (the default: ``nb`` equal bands) or increasing band limits from 0 (at
+        least two).
     nb
         The number of equal bands up to the largest distance when ``breaks`` is
-        ``NULL``.
+        ``NULL`` (default 10).
     stat
-        ``"moran"``, ``"geary"`` or ``"getis"``.
+        ``"moran"``, ``"geary"`` or ``"getis"`` (default ``"moran"``).
     wt
-        ``"binary"`` or ``"inverse"`` (distance) weights within a band.
+        ``"binary"`` or ``"inverse"`` (distance) weights within a band (default
+        ``"binary"``).
     dmin
-        Distances below ``dmin`` count as ``dmin`` in inverse weights.
+        Distances below ``dmin`` count as ``dmin`` in inverse weights (default 0).
     cum
-        ``TRUE`` for cumulative bands (all pairs up to each limit).
+        ``TRUE`` for cumulative bands (all pairs up to each limit). Default ``FALSE``.
     nsim
-        The number of permutations for the envelope (0 for none).
+        The number of permutations for the envelope (0 for none). Default 99.
     seed
-        The seed of the permutations.
+        The seed of the permutations (default 42).
     level
-        The coverage of the pointwise envelope.
+        The coverage of the pointwise envelope (default 0.95).
 
     Returns
     -------
@@ -160,9 +162,10 @@ def spcorr(x: Any, y: Any, v: Any, breaks: Any = None, nb: Any = 10, stat: Any =
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 5, pp. 5.26-5.39. Ned Levine &
-    Associates, Houston, and the National Institute of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 5, pp. 5.26-5.39.
+    Ned Levine & Associates, Houston, and the National Institute of Justice,
+    Washington, DC.
 
     Cliff, A. D. and Ord, J. K. (1981). *Spatial Processes: Models and Applications*.
     Pion, London.
@@ -222,15 +225,18 @@ def kdsurf2(x: Any, y: Any, x2: Any, y2: Any, w: Any = None, w2: Any = None, h: 
     win
         ``NULL``, or the study rectangle ``c(xmin, xmax, ymin, ymax)``.
     nx
-        The grid's number of columns and rows: whole numbers from 2.
+        The grid's number of columns and rows: whole numbers from 2. Defaults
+        ``nx = 100``, ``ny = nx``.
     ny
-        The grid's number of columns and rows: whole numbers from 2.
+        The grid's number of columns and rows: whole numbers from 2. Defaults
+        ``nx = 100``, ``ny = nx``.
     op
-        ``"ratio"``, ``"logratio"``, ``"diff"`` or ``"sum"``.
+        ``"ratio"``, ``"logratio"``, ``"diff"`` or ``"sum"``. Default ``"ratio"``.
     rel
-        ``TRUE`` to divide each surface by its total weight first.
+        ``TRUE`` to divide each surface by its total weight first. Default ``FALSE``.
     edge
-        ``"none"``, ``"uniform"`` or ``"diggle"``, as in ``kdsurf()``.
+        ``"none"``, ``"uniform"`` or ``"diggle"``, as in ``kdsurf()``. Default
+        ``"none"``.
 
     Returns
     -------
@@ -287,7 +293,7 @@ def kdsurf2(x: Any, y: Any, x2: Any, y2: Any, w: Any = None, w2: Any = None, h: 
     Without ``win`` the grid spans both sets of points plus three bandwidths on each
     side, ``nx`` by ``ny`` equally spaced nodes; with ``win`` it spans ``win``. The
     bandwidth ``h`` (one or two standard deviations) is used for both surfaces;
-    ``NULL`` takes the normal reference bandwidth of ``kdsurf()`` computed on the FIRST
+    ``NULL`` takes the normal reference bandwidth of ``kdsurf()`` computed on the first
     set, :math:`1.06 \min(s, IQR/1.34) n_1^{-1/5}` on each axis. Each surface costs
     :math:`O((n_x + n_y) n + n_x n_y n)`.
 
@@ -307,9 +313,10 @@ def kdsurf2(x: Any, y: Any, x2: Any, y2: Any, w: Any = None, w2: Any = None, h: 
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 10, pp. 10.22-10.33. Ned Levine &
-    Associates, Houston, and the National Institute of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 10, pp.
+    10.22-10.33. Ned Levine & Associates, Houston, and the National Institute of
+    Justice, Washington, DC.
 
     Kelsall, J. E. and Diggle, P. J. (1995). Non-parametric estimation of spatial
     variation in relative risk. *Statistics in Medicine*, 14(21-22), 2335-2342.
@@ -354,9 +361,10 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
         The incidents: ``x`` and ``y`` vectors, or a two-column matrix in ``x`` with
         ``y = NULL``; at least 3.
     len
-        ``NULL``, or the network length :math:`L` (overrides the length of ``seg``).
+        ``NULL`` (the default) for the length of ``seg``, or the network length
+        :math:`L` (it overrides the length of ``seg``).
     dist
-        ``"network"`` or ``"manhattan"``.
+        ``"network"`` or ``"manhattan"``. Default ``"network"``.
 
     Returns
     -------
@@ -396,7 +404,7 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
 
        \bar d = \frac{1}{N}\sum_i d_i, \qquad E_{ran} = 0.5 \frac{L}{N - 1}, \qquad LNNI = \frac{\bar d}{E_{ran}}
 
-    (Levine 2015, eq. 6.11-6.12, after Hammond and McCullagh 1978). An index below 1
+    (Levine 2013, eq. 6.11-6.12, after Hammond and McCullagh 1978). An index below 1
     means incidents closer together than at random along the network; above 1, more
     spread out.
 
@@ -419,9 +427,9 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
     **Algorithm**
 
     Each incident is snapped to the nearest point of the nearest segment (perpendicular
-    projection, clamped to the segment; the first segment of equals); ``snap`` is that
-    distance. Lines join where vertices have equal coordinates. The network is the
-    graph of vertices and snapped incidents with the segment pieces as edges, and
+    projection, clamped to the segment; of equally near segments, the first); ``snap``
+    is that distance. Lines join where vertices have equal coordinates. The network is
+    the graph of vertices and snapped incidents with the segment pieces as edges, and
     :math:`d_i` is found by Dijkstra's algorithm from each incident, stopping at the
     first other incident reached: :math:`O(N (V + E) \log V)`. Manhattan distances are
     :math:`O(N^2)`.
@@ -435,14 +443,15 @@ def lnnidx(x: Any, y: Any, sx: Any = None, sy: Any = None, sid: Any = None, len:
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 6, pp. 6.13-6.21. Ned Levine &
-    Associates, Houston, and the National Institute of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 6, pp. 6.13-6.21.
+    Ned Levine & Associates, Houston, and the National Institute of Justice,
+    Washington, DC.
 
     Hammond, R. and McCullagh, P. S. (1978). *Quantitative Techniques in Geography: An
     Introduction*, 2nd ed., p. 279. Clarendon Press, Oxford.
 
-    Dijkstra, E. W. (1959). A note on two problems in connexion with graphs.
+    Dijkstra, E. W. (1(1)959). A note on two problems in connexion with graphs.
     *Numerische Mathematik*, 1, 269-271. `https://doi.org/10.1007/BF01386390
     <https://doi.org/10.1007/BF01386390>`__
 
@@ -478,24 +487,28 @@ def grvty(o: Any, d: Any, cost: Any = None, par: Any = None, fun: Any = "negexp"
         ``NULL`` or the ``length(o)`` by ``length(d)`` matrix of costs (needed unless
         ``imp`` is given; also used for ``mcost``).
     par
-        The decay parameter :math:`\beta`, from 0.
+        The decay parameter :math:`\beta`: one number from 0. ``NULL`` (the default) is
+        accepted only with ``imp``, which makes it unused; without ``imp`` it must be
+        given.
     fun
-        ``"negexp"`` or ``"power"``.
+        ``"negexp"`` or ``"power"``. Default ``"negexp"``.
     imp
         ``NULL``, or the impedance matrix itself (from 0); then ``fun`` and ``par`` are
         ignored.
     cons
-        ``"both"``, ``"origin"`` or ``"dest"``.
+        ``"both"``, ``"origin"`` or ``"dest"``. Default ``"both"``.
     lam
         The exponents of the productions and attractions in the singly constrained
-        models.
+        models. Defaults ``lam = 1``, ``tau = 1``.
     tau
         The exponents of the productions and attractions in the singly constrained
-        models.
+        models. Defaults ``lam = 1``, ``tau = 1``.
     tol
-        The tolerance and the most rounds of the balancing.
+        The tolerance and the most rounds of the balancing. Defaults ``tol = 1e-10``,
+        ``maxit = 1000``.
     maxit
-        The tolerance and the most rounds of the balancing.
+        The tolerance and the most rounds of the balancing. Defaults ``tol = 1e-10``,
+        ``maxit = 1000``.
 
     Returns
     -------
@@ -530,7 +543,7 @@ def grvty(o: Any, d: Any, cost: Any = None, par: Any = None, fun: Any = "negexp"
     :math:`j = 1, \dots, J` with attractions :math:`D_j \ge 0`; costs :math:`c_{ij}`
     (distance, time); impedance :math:`f_{ij} = e^{-\beta c_{ij}}` (``fun = "negexp"``),
     :math:`c_{ij}^{-\beta}` (``"power"``), with :math:`\beta` = ``par``, or a given
-    matrix ``imp``. The model (Levine 2015, eq. 28.12, 28.14-28.16; Wilson 1970) is
+    matrix ``imp``. The model (Levine 2013, eq. 28.12, 28.14-28.16; Wilson 1970) is
     :math:`T_{ij} = a_i O_i^{\lambda} b_j D_j^{\tau} f_{ij}` with
 
     .. math::
@@ -573,10 +586,10 @@ def grvty(o: Any, d: Any, cost: Any = None, par: Any = None, fun: Any = "negexp"
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 28 (and ch. 25-29 for the whole crime
-    travel demand model). Ned Levine & Associates, Houston, and the National Institute
-    of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 28 (and ch. 25-29
+    for the whole crime travel demand model). Ned Levine & Associates, Houston, and the
+    National Institute of Justice, Washington, DC.
 
     Wilson, A. G. (1970). *Entropy in Urban and Regional Modelling*. Pion, London.
 
@@ -615,11 +628,13 @@ def clgt(y: Any, x: Any, case: Any, level: Any = 0.95, tol: Any = 1e-10, maxit: 
     case
         The name of the column identifying the case.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
     tol
-        The convergence tolerance and the most Newton steps.
+        The convergence tolerance and the most Newton steps. Defaults ``tol = 1e-10``,
+        ``maxit = 100``.
     maxit
-        The convergence tolerance and the most Newton steps.
+        The convergence tolerance and the most Newton steps. Defaults ``tol = 1e-10``,
+        ``maxit = 100``.
 
     Returns
     -------
@@ -707,9 +722,9 @@ def clgt(y: Any, x: Any, case: Any, level: Any = 0.95, tol: Any = 1e-10, maxit: 
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 21-22. Ned Levine & Associates,
-    Houston, and the National Institute of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 21-22. Ned Levine
+    & Associates, Houston, and the National Institute of Justice, Washington, DC.
 
     McFadden, D. (1974). Conditional logit analysis of qualitative choice behavior. In
     P. Zarembka (ed.), *Frontiers in Econometrics*, 105-142. Academic Press, New York.
@@ -759,13 +774,15 @@ def grfsim(x: Any, y: Any, v: Any, ax: Any, ay: Any, model: Any, nugget: Any, ps
     v
         The observed values, one per data location.
     krig
-        ``"ordinary"`` or ``"simple"``.
+        ``"ordinary"`` or ``"simple"``. Default ``"ordinary"``.
     mean
-        The known mean for simple kriging.
+        The known mean for simple kriging. ``NULL`` (the default) is accepted with
+        ``krig = "ordinary"``, which does not read it; with ``krig = "simple"`` it must be
+        one number.
     nsim
-        The number of draws, from 1.
+        The number of draws, from 1. Default ``1``.
     seed
-        The seed of the normal draws.
+        The seed of the normal draws. Default ``42``.
 
     Returns
     -------
@@ -892,11 +909,13 @@ def mgwreg(y: Any, x: Any, u: Any, v: Any, bw: Any = None, nmin: Any = 10, tol: 
         ``NULL`` to search, or one whole number of neighbours per column (intercept
         first).
     nmin
-        The smallest number of neighbours searched.
+        The smallest number of neighbours searched. Default 10.
     tol
-        The convergence tolerance and the most rounds of each backfitting run.
+        The convergence tolerance and the most rounds of each backfitting run: ``1e-5``
+        and 200 by default.
     maxit
-        The convergence tolerance and the most rounds of each backfitting run.
+        The convergence tolerance and the most rounds of each backfitting run: ``1e-5``
+        and 200 by default.
 
     Returns
     -------
@@ -1051,19 +1070,24 @@ def plncar(y: Any, x: Any, w: Any, e: Any = None, nsamp: Any = 2000, burn: Any =
     e
         ``NULL`` or the exposures: positive numbers, one per area.
     nsamp
-        Draws kept, sweeps discarded first, and the thinning.
+        Draws kept, sweeps discarded first, and the thinning: 2000, 1000 and 1 by
+        default.
     burn
-        Draws kept, sweeps discarded first, and the thinning.
+        Draws kept, sweeps discarded first, and the thinning: 2000, 1000 and 1 by
+        default.
     thin
-        Draws kept, sweeps discarded first, and the thinning.
+        Draws kept, sweeps discarded first, and the thinning: 2000, 1000 and 1 by
+        default.
     seed
-        The seed of the chain.
+        The seed of the chain. Default 42.
     a0
-        The shape and rate of the gamma priors of the precisions.
+        The shape and rate of the gamma priors of the precisions: 1 and 0.01 by
+        default.
     b0
-        The shape and rate of the gamma priors of the precisions.
+        The shape and rate of the gamma priors of the precisions: 1 and 0.01 by
+        default.
     level
-        The level of the posterior intervals.
+        The level of the posterior intervals. Default 0.95.
 
     Returns
     -------
@@ -1147,9 +1171,10 @@ def plncar(y: Any, x: Any, w: Any, e: Any = None, nsamp: Any = 2000, burn: Any =
 
     **References**
 
-    Levine, N. (2015). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
-    Crime Incident Locations*, version 4.02, ch. 17 and 19. Ned Levine & Associates,
-    Houston, and the National Institute of Justice, Washington, DC.
+    Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the Analysis of
+    Crime Incident Locations*, NCJ 242960 (program version 4.02), ch. 17 and 19. Ned
+    Levine & Associates, Houston, and the National Institute of Justice, Washington,
+    DC.
 
     Lord, D., Qin, X. and Geedipally, S. R. (2021). *Highway Safety Analytics and
     Modeling*, ch. 7 and 9. Elsevier, Amsterdam.

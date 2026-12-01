@@ -17,14 +17,15 @@ smxlsm(
 }
 \arguments{
 \item{n}{Numbers of objects (the paper: 5, 10, 20, 40; city-block 5,
-10).}
+10). Default \code{c(5, 10, 20, 40)}.}
 
-\item{ndim}{Dimensionalities (the paper: 1, 2, 3, 5, 10).}
+\item{ndim}{Dimensionalities (the paper: 1, 2, 3, 5, 10).
+Default \code{c(1, 2, 3, 5, 10)}.}
 
 \item{err}{Error levels \eqn{a}{a} in percent (the paper: 0, 50, 100,
-250).}
+250). Default \code{c(0, 50, 100, 250)}.}
 
-\item{p}{2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2.}
+\item{p}{2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2 (default 2).}
 
 \item{nstart, maxit, seed, tol}{As for \code{\link[=smxloc]{smxloc()}} (100 starts in the
 paper).}

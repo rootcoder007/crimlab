@@ -13,10 +13,10 @@ cnormlpdf(x, mean = 0, sd = 1)
 \arguments{
 \item{x}{Numeric vector of quantiles.}
 
-\item{mean}{The mean \eqn{\mu}{mu}, one finite number.}
+\item{mean}{The mean \eqn{\mu}{mu}, one finite number, 0 by default.}
 
 \item{sd}{The standard deviation \eqn{\sigma}{sigma}, one positive finite
-number.}
+number, 1 by default.}
 }
 \value{
 A numeric vector the length of \code{x}.

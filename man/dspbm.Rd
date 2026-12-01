@@ -18,7 +18,7 @@ position (only names protect against a mismatch).}
 \code{pop}, matched by name.}
 
 \item{ref}{The reference group, by name (matched exactly, case included;
-a factor by its label) or by position in \code{pop} as given.}
+a factor by its label) or by position in \code{pop} as given. Default \code{1}.}
 }
 \value{
 A data frame with one row per group, in the order of \code{pop}:

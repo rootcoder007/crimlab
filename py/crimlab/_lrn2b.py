@@ -33,10 +33,10 @@ def ldafit(x: Any = None, y: Any = None, type: Any = "lda", prior: Any = None,  
         The class of each row: a factor (its levels in their order), or text, logical
         or numeric values (sorted).
     type
-        ``"lda"`` or ``"qda"``.
+        ``"lda"`` or ``"qda"``. Default ``"lda"``.
     prior
-        ``NULL`` for the class shares of ``y``, or one probability per class (by name
-        when named), positive and summing to 1.
+        ``NULL`` (the default) for the class shares of ``y``, or one probability per
+        class (by name when named), positive and summing to 1.
 
     Returns
     -------
@@ -169,12 +169,13 @@ def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale:
         a numeric ``y``).
     k
         The number of neighbours: one whole number from 1 to the rows of ``x`` less
-        one.
+        one. Default ``5``.
     scale
         ``TRUE`` to standardise each column by the mean and standard deviation of ``x``
-        before the distances (a constant column is left out).
+        before the distances (a constant column is left out). Default ``TRUE``.
     newx
-        ``NULL``, or rows to forecast: a matrix with the columns of ``x``.
+        ``NULL`` (the default) for no forecasts, or rows to forecast: a matrix with the
+        columns of ``x``.
 
     Returns
     -------
@@ -182,13 +183,13 @@ def knnfit(x: Any = None, y: Any = None, task: Any = "class", k: Any = 5, scale:
     ``k``; for classes ``prob`` (leave-one-out vote shares of the rows of ``x``) and
     ``class``, and ``conf``, the table of classes and forecasts; for numbers ``fit``
     and ``mse``, the leave-one-out mean squared error; with ``newx``, ``pprob`` and
-    ``pred`` (or ``pred`` alone); ``x``, ``y``, ``ctr``, ``scl``, ``lev``; and ``mdl``,
-    the kept model (format "crimlab model", kind "knnfit": ``k``, ``K`` (0 for
-    numbers), ``ctr``, ``scl`` (0 for a column left out), ``x``, ``y`` (class codes
-    from 0), ``lev``), from which ``predict()``, ``lrprd()``, the command line and
-    Python forecast by the same kernel. ``predict()`` returns the forecasts at ``newx``
-    (a list of ``class`` and ``prob`` for classes); ``print()`` returns the object
-    invisibly.
+    ``pred`` (or ``pred`` alone); ``x``, ``y``, ``ctr``, ``scl`` (``Inf`` for a column
+    left out), ``lev``; and ``mdl``, the kept model (format "crimlab model", kind
+    "knnfit": ``k``, ``K`` (0 for numbers), ``ctr``, ``scl`` (0 for a column left out),
+    ``x``, ``y`` (class codes from 0), ``lev``), from which ``predict()``, ``lrprd()``,
+    the command line and Python forecast by the same kernel. ``predict()`` returns the
+    forecasts at ``newx`` (a list of ``class`` and ``prob`` for classes); ``print()``
+    returns the object invisibly.
 
     .. rdoc end
 
@@ -385,13 +386,16 @@ def qrfor(x: Any = None, y: Any = None, newx: Any = None, tau: Any = (0.1, 0.5, 
         The rows at which to estimate the quantiles; by default ``x`` (in-sample, so
         too narrow for honest intervals).
     tau
-        The probabilities of the quantiles: numbers strictly between 0 and 1.
+        The probabilities of the quantiles: numbers strictly between 0 and 1. Default
+        ``c(0.1, 0.5, 0.9)``.
     ntree
-        The trees, the seed and further arguments of ``rfor()`` (``mtry``, ``minnode``,
-        ``frac``, ``repl``, ``hon``, ``imb``, ``w``).
+        The trees (500 by default), the seed (1 by default) and further arguments of
+        ``rfor()`` (``mtry``, ``minnode``, ``frac``, ``repl``, ``hon``, ``imb``,
+        ``w``).
     seed
-        The trees, the seed and further arguments of ``rfor()`` (``mtry``, ``minnode``,
-        ``frac``, ``repl``, ``hon``, ``imb``, ``w``).
+        The trees (500 by default), the seed (1 by default) and further arguments of
+        ``rfor()`` (``mtry``, ``minnode``, ``frac``, ``repl``, ``hon``, ``imb``,
+        ``w``).
 
     Returns
     -------
@@ -497,14 +501,15 @@ def gamfit(x: Any = None, y: Any = None, fam: Any = "gaussian", nseg: Any = 20, 
         (``"poisson"``).
     fam
         ``"gaussian"`` (identity link), ``"binomial"`` (logit) or ``"poisson"`` (log).
+        Default ``"gaussian"``.
     nseg
         The segments of each spline's range (the basis has ``nseg + 3`` B-splines, one
-        fewer after centring): from 1 to 100.
+        fewer after centring): from 1 to 100. Default ``20``.
     lambda_
         ``NULL`` to choose the penalties by GCV, or one number from 0 (recycled) or one
         per column.
     w
-        ``NULL``, or prior weights, positive.
+        ``NULL`` (every weight 1), or prior weights, positive.
     newx
         ``NULL``, or rows to forecast, inside the range of ``x``.
 
@@ -597,12 +602,14 @@ def gamfit(x: Any = None, y: Any = None, fam: Any = "gaussian", nseg: Any = 20, 
     penalties. *Statistical Science*, 11(2), 89-121.
     `https://doi.org/10.1214/ss/1038425655 <https://doi.org/10.1214/ss/1038425655>`__
 
-    Craven, P. and Wahba, G. (1979). Smoothing noisy data with spline functions.
-    *Numerische Mathematik*, 31, 377-403. `https://doi.org/10.1007/BF01404567
+    Craven, P. and Wahba, G. (1978). Smoothing noisy data with spline functions.
+    *Numerische Mathematik*, 31(4), 377-403. `https://doi.org/10.1007/BF01404567
     <https://doi.org/10.1007/BF01404567>`__
 
     Wahba, G. (1983). Bayesian "confidence intervals" for the cross-validated smoothing
     spline. *Journal of the Royal Statistical Society B*, 45(1), 133-150.
+    `https://doi.org/10.1111/j.2517-6161.1983.tb01239.x
+    <https://doi.org/10.1111/j.2517-6161.1983.tb01239.x>`__
 
     Wood, S. N. (2017). *Generalized Additive Models: An Introduction with R*, 2nd ed.
     Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9781315370279

@@ -25,7 +25,7 @@ the form of \code{x} (longitude and latitude when \code{lonlat = TRUE}).}
 (metres when \code{lonlat = TRUE}).}
 
 \item{buf}{The distance from every site a comparison place keeps, from
-0.}
+0. Default \code{3 * r}.}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -59,6 +59,10 @@ of the coordinates (projected to metres when \code{lonlat = TRUE}). The
 assignment is a design, not a finding: whether the buffer is wide
 enough is a judgement about how far an effect can travel, and the
 counts in \code{n} show how many places each choice leaves.
+
+Errors: \code{x}, \code{y}, \code{site} or \code{comp} not coordinates of the forms
+\code{\link[=cgstat]{cgstat()}} accepts, or not finite; \code{r} not one number above 0; \code{buf}
+below 0.
 }
 \section{Setting and notation}{
 
@@ -86,10 +90,6 @@ spill over no farther than \eqn{B}{B}: a comparison place within the
 true reach of a site understates the effect (or, with displacement,
 overstates it). Straight-line distance stands for exposure; along a
 street network it can be much longer.
-
-Errors: \code{x}, \code{y}, \code{site} or \code{comp} not coordinates of the forms
-\code{\link[=cgstat]{cgstat()}} accepts, or not finite; \code{r} not one number above 0; \code{buf}
-below 0.
 }
 
 \examples{

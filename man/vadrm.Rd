@@ -13,17 +13,19 @@ vadrm(x, rate = NULL, thr = -30, wlen = 0.02, step = 0.01)
 \method{plot}{vadrm}(x, ...)
 }
 \arguments{
-\item{x}{A numeric signal or a \code{\link[=wavrd]{wavrd()}} result.}
+\item{x}{A numeric signal or a \code{\link[=wavrd]{wavrd()}} result. For \code{print()} and
+\code{plot()}, a \code{vadrm} result.}
 
-\item{rate}{Sampling rate (Hz) of a numeric signal.}
+\item{rate}{Sampling rate (Hz) of a numeric signal; \code{NULL} (default)
+when \code{x} is a \code{\link[=wavrd]{wavrd()}} result, which carries its rate.}
 
 \item{thr}{Threshold \eqn{\theta}{theta} in dB below the loudest frame
-(at most 0).}
+(at most 0). Default -30.}
 
 \item{wlen, step}{Frame length and advance in seconds, as \code{\link[=spgrm]{spgrm()}}.}
 
-\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot), for
-\code{print.vadrm()}.}
+\item{...}{Ignored by \code{print()}; passed to \code{\link[graphics:plot]{graphics::plot()}} by
+\code{plot()}.}
 }
 \value{
 An object of class \code{"vadrm"}: \code{db} (\eqn{D_t}{D_t}), \code{keep}
@@ -34,7 +36,7 @@ An object of class \code{"vadrm"}: \code{db} (\eqn{D_t}{D_t}), \code{keep}
 Marks the frames of a recording whose root-mean-square (RMS) amplitude
 is within \code{thr} decibels of the loudest frame: the simple voice-activity
 detector of Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
-Lozano-Diez (2021, sec. 20.2.3), which "simply finds louder parts of
+Lozano-Diez (2020, sec. 20.2.3), which "simply finds louder parts of
 the recording". The frames are those of \code{\link[=spgrm]{spgrm()}} and \code{\link[=mfccx]{mfccx()}} with
 the same \code{wlen} and \code{step}, so \code{m$c[v$keep, ]} keeps the coefficients of
 the active frames. The plot method draws the level track and the
@@ -79,10 +81,10 @@ plot(v)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
-Hall/CRC, Boca Raton. Section 20.2.3.
+Hall/CRC, Boca Raton. Section 20.2.3. \doi{10.1201/9780367527709-20}
 
 Mandasari, M. I., McLaren, M. and van Leeuwen, D. A. (2012). The
 effect of noise on modern automatic speaker recognition systems. In

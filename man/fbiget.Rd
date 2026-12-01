@@ -23,7 +23,9 @@ fbiget(
 \item{place}{\code{NULL} (the nation), a state's postal abbreviation
 (\code{"VT"}) or an agency's ORI (\code{"VT0090200"}, as \code{"agency"} lists).}
 
-\item{offense}{The offense (or bias) code, as above.}
+\item{offense}{The offense (or bias) code, as above. \code{NULL} (the
+default) means \code{"all"} for \code{"arrest"} and \code{"hate"} and is refused
+for the other groups that need a code.}
 
 \item{from, to}{The first and last years (\code{to} is \code{from} by default);
 not used for \code{"agency"}.}
@@ -33,7 +35,7 @@ take it.}
 
 \item{key}{The api.data.gov key; \code{NULL} reads \code{FBI_API_KEY}.}
 
-\item{wait}{The seconds to wait for the answer.}
+\item{wait}{The seconds to wait for the answer. Default \code{60}.}
 }
 \value{
 A data frame: for \code{"agency"} a row per agency with the fields

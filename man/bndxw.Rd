@@ -15,8 +15,8 @@ its elements fill the arguments by name.}
 
 \item{unit}{The source area of each record: labels (as in \code{from}).}
 
-\item{w}{\code{NULL} (every link weight 1), or the share of each link: numbers
-from 0.}
+\item{w}{\code{NULL} (default; every link weight 1), or the share of each
+link: numbers from 0.}
 }
 \value{
 A list: \code{tab}, a data frame with one row per target (\code{to},

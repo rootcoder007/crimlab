@@ -32,7 +32,7 @@ increasing numbers.}
 
 \item{at}{The interruptions: one or more values on the scale of \code{t},
 each the last period before a change (a value between two periods
-does as well).}
+does as well). \code{NULL}, the default, is refused.}
 
 \item{expo}{\code{NULL}, or the exposure of each period for the count
 models (population, days): positive numbers.}
@@ -41,7 +41,7 @@ models (population, days): positive numbers.}
 labels.}
 
 \item{harm}{The number of pairs of sine and cosine terms: a whole
-number from 0; needs \code{per}.}
+number from 0; needs \code{per}. Default \code{0}.}
 
 \item{per}{\code{NULL}, or the length of the seasonal cycle on the scale
 of \code{t}: one positive number.}
@@ -59,7 +59,7 @@ periods.}
 \item{k}{\code{NULL} (1 and the periods from each interruption to the
 end), or the horizons of \code{eff}: numbers from 0, in units of \code{t}.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{x}{An \code{itsreg} result.}
 

@@ -16,7 +16,7 @@ with \code{pairs}, \code{NULL} (all 1) or one number from 0 per pair.}
 \item{pairs}{\code{NULL}, or the pairs to audit: a matrix of two columns of
 person numbers from 1.}
 
-\item{lip}{The constant: one number from 0.}
+\item{lip}{The constant: one number from 0. Default \code{1}.}
 }
 \value{
 A list: \code{lreq} (the smallest constant the scores satisfy on these

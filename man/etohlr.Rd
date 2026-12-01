@@ -10,12 +10,13 @@ etohlr(eth, prop = 0, but = 0, etg = NA, thr = 0)
 \item{eth}{The ethanol concentration: numbers from 0, one per case.}
 
 \item{prop, but}{The n-propanol and n-butanol concentrations: numbers or
-\code{NA} (not measured), one per case or one for all.}
+\code{NA} (not measured), one per case or one for all (default 0 each).}
 
 \item{etg}{The ethyl glucuronide concentration: numbers or \code{NA} (not
-measured), one per case or one for all.}
+measured), one per case or one for all (default \code{NA}).}
 
-\item{thr}{The level a higher alcohol must exceed: one number from 0.}
+\item{thr}{The level a higher alcohol must exceed: one number from 0
+(default 0).}
 }
 \value{
 A data frame with one row per case: \code{eth}, \code{prop}, \code{but}, \code{etg},

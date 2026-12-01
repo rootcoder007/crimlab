@@ -29,24 +29,25 @@ period, whose means are taken), and the average length of stay
 its elements fill the arguments by name.}
 
 \item{t}{The length of each period in days: one positive number or one
-per period.}
+per period (default 365).}
 
 \item{prd}{\code{NULL} (1, 2, ...) or the label of each period.}
 
-\item{from, to}{\code{NULL}, or the first and last day of each period (dates
-or date strings); then \code{t} is the days from one to the other,
+\item{from, to}{\code{NULL} (the default: \code{t} as given), or the first and
+last day of each period (dates
+(dates or date strings); then \code{t} is the days from one to the other,
 counting both.}
 
-\item{expo}{\code{NULL}, or the population at risk: one positive number or
-one per period, for rates per \code{per}.}
+\item{expo}{\code{NULL} (the default: no rates), or the population at risk:
+one positive number or one per period, for rates per \code{per}.}
 
 \item{per}{The rates are per \code{per} people: one positive number.}
 
 \item{base}{Changes against the \code{"first"} period or the \code{"previous"}
-one.}
+one (default \code{"first"}).}
 
-\item{rel, early}{\code{NULL}, or the releases of each period and the days by
-which every release is brought forward.}
+\item{rel, early}{\code{NULL} (the default: no \code{cut}), or the releases of
+each period and the days by which every release is brought forward.}
 }
 \value{
 An object of class \code{stkflw}, a list: \code{flow}, a data frame with

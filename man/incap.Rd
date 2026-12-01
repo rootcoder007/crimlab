@@ -19,8 +19,9 @@ named (unnamed, by position: only names protect against a mismatch).}
 \item{s}{Sentence lengths in years: non-negative numbers, recycled; one
 per group, in the forms of \code{lam}, matched by name.}
 
-\item{share}{\code{NULL}, or one non-negative population share per group,
-summing to 1, in the forms of \code{lam}, matched by name.}
+\item{share}{\code{NULL} (no \code{all} row), or one non-negative population
+share per group, summing to 1, in the forms of \code{lam}, matched by
+name.}
 }
 \value{
 A data frame with one row per group: \code{group}, \code{lam}, \code{q}, \code{s},
@@ -28,7 +29,7 @@ A data frame with one row per group: \code{group}, \code{lam}, \code{q}, \code{s
 \code{marg} (the crimes a year one more year of sentence prevents). With
 \code{share}, a last row \code{all} holds the weighted free rate in \code{lam}, the
 weighted rate in \code{rate} and the share of all offending prevented in
-\code{prev}.
+\code{prev} (\code{q}, \code{s} and \code{marg} are \code{NA} there).
 }
 \description{
 An offender commits crimes at rate \code{lam} a year while free, and each crime
@@ -36,8 +37,8 @@ leads to a custodial sentence of \code{s} years with probability \code{q}. Over 
 career the crime rate is \verb{lam / (1 + lam q s)}: the share of offending
 prevented, \verb{lam q s / (1 + lam q s)}, never reaches 1, longer or surer
 sentences lower the rate, and one more year of sentence prevents
-\verb{lam^2 q / ((1 + lam q s) (1} \verb{+ lam q (s + 1)))} crimes a year, less for
-each year added. A sentence uniform across offenders prevents a larger
+\verb{lam^2 q / ((1 + lam q s) (1 + lam q (s + 1)))} crimes a year, less
+for each year added. A sentence uniform across offenders prevents a larger
 share of the offending of those with the higher rate. The model holds
 the rate fixed over the career and replaces nobody; see \code{\link[=incapr]{incapr()}} for
 both. See \code{proof("incap")}.

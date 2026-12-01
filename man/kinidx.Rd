@@ -18,7 +18,7 @@ position, so only names protect against a mismatch.}
 \item{rel}{The relationship: \code{"parent"}, \code{"sibling"}, \code{"half"} (half
 siblings, grandparent or uncle) or \code{"cousin"}, or the three
 probabilities of sharing 0, 1 and 2 alleles by descent. Names are
-matched exactly, in lower case.}
+matched exactly, in lower case. Default \code{"parent"}.}
 
 \item{theta}{The coancestry coefficient: one number from 0 up to, not
 including, 1 (0, the default, ignores population structure).}
@@ -70,8 +70,8 @@ With \eqn{\theta}{theta} = \code{theta} above 0, the alleles of the two
 people that are not identical by descent are drawn by the sampling
 formula \eqn{\Pr(y \mid n_y \text{ of } n) = [n_y \theta + (1 -
 \theta) p_y] / [1 + (n - 1) \theta]}{Pr(y | n_y of n) = (n_y theta +
-(1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2021, eq. 12.3), as
-Weir (2021, sec. 12.2.2.1) does for related people in a structured
+(1 - theta) p_y) / (1 + (n - 1) theta)} (Weir 2020, eq. 12.3), as
+Weir (2020, sec. 12.2.2.1) does for related people in a structured
 population. For \eqn{G_1 = ab}{G1 = ab} and \eqn{G_2 = cd}{G2 = cd},
 with \eqn{\Pr(\cdot \mid S)}{Pr(. | S)} the formula after the
 alleles \eqn{S},
@@ -98,7 +98,7 @@ Frequencies must come from a database for the relevant population; a
 locus with a mutation between true relatives can give an index of 0.
 
 The k-coefficients and the ratios of a relationship against unrelated are
-Tables 12.1 to 12.3 of Weir (2021, ch. 12); sec. 12.2.2.1 there adds
+Tables 12.1 to 12.3 of Weir (2020, ch. 12); sec. 12.2.2.1 there adds
 population structure (\eqn{\theta}{theta}).
 }
 
@@ -137,9 +137,10 @@ Weir, B. S., Anderson, A. D. and Hepler, A. B. (2006). Genetic
 relatedness analysis: modern data and new challenges. \emph{Nature Reviews
 Genetics}, 7(10), 771-780. \doi{10.1038/nrg1960}
 
-Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.
 Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+\doi{10.1201/9780367527709-12}
 }
 \seealso{
 \code{\link[=patidx]{patidx()}} for paternity with the mother typed, \code{\link[=gtmp]{gtmp()}} for a

@@ -20,9 +20,12 @@ one of \code{"wilson"}, \code{"cp"}, \code{"ac"}, \code{"jeffreys"}, \code{"midp
 \code{"garwood"}, \code{"byar"} (without).}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
 
-\item{per}{The scale of a rate or a proportion: one positive number.}
+\item{per}{The scale of a rate or a proportion: one positive number.
+Default \code{1}.}
 }
 \value{
 A data frame with a row per count: \code{x}, \code{est} (the proportion,
@@ -137,7 +140,7 @@ for a proportion without \code{n}, or one for a count with \code{n}; \code{metho
 one of the seven; \code{level} outside (0, 1); \code{per} not one positive
 number; arguments of different lengths (a length of 1 is repeated).
 
-Kaye (2021, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
+Kaye (2020, ch. 2, Tables 2.1 and 2.4) gives Wilson intervals for an allele
 proportion and for a false positive probability.
 
 Barocas, Hardt and Narayanan (2023, ch. 9, Figure 9.2) show accuracies on new
@@ -188,9 +191,10 @@ Government Printing Office.
 National Cancer Institute. SEER*Stat help: Byar approximate
 confidence limits for the standardized incidence ratio.
 
-Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 2. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-2}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
 Learning: Limitations and Opportunities}. MIT Press.

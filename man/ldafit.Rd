@@ -22,21 +22,22 @@ columns), no missing values. For the methods, a \code{ldafit} object.}
 \item{y}{The class of each row: a factor (its levels in their order),
 or text, logical or numeric values (sorted).}
 
-\item{type}{\code{"lda"} or \code{"qda"}.}
+\item{type}{\code{"lda"} or \code{"qda"}. Default \code{"lda"}.}
 
-\item{prior}{\code{NULL} for the class shares of \code{y}, or one probability per
-class (by name when named), positive and summing to 1.}
+\item{prior}{\code{NULL} (the default) for the class shares of \code{y}, or one
+probability per class (by name when named), positive and summing to 1.}
 
-\item{newx}{\code{NULL}, or rows to forecast: a matrix with the columns of
-\code{x}.}
+\item{newx}{\code{NULL} (the default) for no forecasts, or rows to forecast:
+a matrix with the columns of \code{x}.}
 
 \item{object}{A \code{ldafit} object (for \code{predict()}).}
 
 \item{...}{Not used.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 
-\item{main, col, pal}{Title, colours and palette of the plot, for \code{ldafit()}.}
+\item{main, col, pal}{Title, colours and palette of the plot, for
+\code{plot()}.}
 }
 \value{
 An object of class \code{ldafit}, a list: \code{type}; \code{lev}, the

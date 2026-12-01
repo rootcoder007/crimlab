@@ -28,7 +28,7 @@ sample).}
 \item{method}{\code{"beta"} (the default), \code{"wilson"}, \code{"logit"} or
 \code{"wald"}.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{trunc}{\code{TRUE} (the default) keeps the effective sample size at
 or below \code{n}.}

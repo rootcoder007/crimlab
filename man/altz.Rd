@@ -61,8 +61,8 @@ without the sales ratio:
 distress below 1.10 and safe above 2.60. The three models, their
 weights and their zones are set out in Altman et al. (2017). Between
 the two cut-offs the score decides nothing: the "grey" zone. A score
-equal to the lower cut-off is grey and one equal to the upper cut-off is
-grey too. The emerging-market score of Altman (2005) adds a constant
+equal to either cut-off is grey. The emerging-market score of Altman
+(2005) adds a constant
 3.25 to \eqn{Z''} and has zones of its own; this function does not add
 it.
 

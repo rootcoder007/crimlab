@@ -85,6 +85,7 @@ Fazel, S., Chang, Z., Fanshawe, T., Langstrom, N., Lichtenstein, P.,
 Larsson, H. and Mallett, S. (2016). Prediction of violent reoffending
 on release from prison: derivation and external validation of a
 scalable tool. \emph{The Lancet Psychiatry}, 3(6), 535-543.
+\doi{10.1016/s2215-0366(16)00103-6}
 }
 \seealso{
 \code{\link[=optbs]{optbs()}}, \code{\link[=lrncmp]{lrncmp()}}, \code{\link[=rskslm]{rskslm()}} for the analyses items 10b,

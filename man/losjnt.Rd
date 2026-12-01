@@ -19,20 +19,25 @@ losjnt(
 \item{R}{An \eqn{n \times q}{n x q} matrix of ratings, individuals in
 rows, \code{NA} for a missing rating.}
 
-\item{C}{\code{NULL}, or the object configuration (\eqn{q}{q} by \code{ndim}).}
+\item{C}{\code{NULL} (the default) to find it as in Details, or the object
+configuration (\eqn{q}{q} by \code{ndim}).}
 
-\item{X}{\code{NULL}, or the ideal points (\eqn{n}{n} by \code{ndim}).}
+\item{X}{\code{NULL} (the default) to find them as in Details, or the ideal
+points (\eqn{n}{n} by \code{ndim}).}
 
-\item{vote}{\code{NULL}, or each individual's vote: a column of \code{R}, \code{NA}
+\item{vote}{\code{NULL} (the default) for no regions of a vote, or each
+individual's vote: a column of \code{R}, \code{NA}
 for none.}
 
-\item{grp}{\code{NULL}, or a group per individual (factor, or integers from
+\item{grp}{\code{NULL} (the default) for no groups, or a group per
+individual (factor, or integers from
 1), \code{NA} for none.}
 
-\item{ndim}{The dimensionality.}
+\item{ndim}{The dimensionality. Default \code{2}.}
 
 \item{expo, rev}{Passed to \code{\link[=losord]{losord()}} (\code{rev = TRUE}: high ratings are
-favourable, as a feeling thermometer).}
+favourable, as a feeling thermometer). Defaults \code{expo = 3},
+\code{rev = TRUE}.}
 }
 \value{
 A list of class \code{losjnt}: \code{C}, \code{X}, \code{rho} (\code{\link[=losord]{losord()}}'s, \code{NA}

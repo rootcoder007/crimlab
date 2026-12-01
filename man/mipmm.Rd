@@ -30,13 +30,15 @@ mipmm(
 \item{x}{\code{NULL} or the names of complete numeric columns that predict
 them; for \code{print()}, an object of class \code{mipmm}.}
 
-\item{m}{The imputations: a whole number from 2 to 1000.}
+\item{m}{The imputations: a whole number from 2 to 1000. Default 5.}
 
-\item{k}{The donors to draw from: a whole number from 1 to 10000.}
+\item{k}{The donors to draw from: a whole number from 1 to 10000. Default 5.}
 
-\item{maxit}{The rounds of each chain: a whole number from 1 to 1000.}
+\item{maxit}{The rounds of each chain: a whole number from 1 to 1000.
+Default 5.}
 
-\item{ridge}{The ridge, as a share of the diagonal: a number from 0.}
+\item{ridge}{The ridge, as a share of the diagonal: a number from 0.
+Default \code{1e-5}.}
 
 \item{fy}{\code{NULL} or the outcome of the analysis: a column of \code{y} or \code{x}.}
 
@@ -44,7 +46,7 @@ them; for \code{print()}, an object of class \code{mipmm}.}
 \code{fy}.}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647.}

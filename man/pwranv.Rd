@@ -15,7 +15,9 @@ most 10000000.}
 \item{f}{The effect sizes to try: numbers from 0.}
 
 \item{alpha}{The level of the test: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default 0.05.
+}}
 
 \item{power}{\code{NULL}, or the power wanted: one number above \code{alpha} and
 below 1. Give one of \code{n} and \code{power}.}

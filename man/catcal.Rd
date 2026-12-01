@@ -28,8 +28,8 @@ catcal(
 
 \item{tau}{The predicted effect of each row, out of fold.}
 
-\item{m}{\code{NULL}, or the predicted outcome of each row given its
-covariates alone, out of fold.}
+\item{m}{\code{NULL} (formed from \code{m1}, \code{m0} and \code{ps}), or the predicted
+outcome of each row given its covariates alone, out of fold.}
 
 \item{ps}{The probability of treatment of each row (one number for a
 trial), above 0 and below 1. Not needed with \code{score}.}
@@ -39,12 +39,12 @@ row if treated.}
 
 \item{m0}{The predicted outcome of each row if untreated.}
 
-\item{score}{\code{NULL}, or doubly robust scores: an n x 2 matrix
-(untreated, treated), a vector of effect scores, or the result of
-\code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}); \code{y}, \code{d}, \code{m},
+\item{score}{\code{NULL} (the residual form), or doubly robust scores: an
+n x 2 matrix (untreated, treated), a vector of effect scores, or the
+result of \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}); \code{y}, \code{d}, \code{m},
 \code{ps}, \code{m1} and \code{m0} are then not used.}
 
-\item{level}{The level of the intervals: above 0, below 1.}
+\item{level}{The level of the intervals: above 0, below 1. Default 0.95.}
 
 \item{x}{A result of \code{catcal()}.}
 

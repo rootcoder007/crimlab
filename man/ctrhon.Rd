@@ -35,31 +35,36 @@ columns, one row per observation. For \code{print()}, a result of
 
 \item{d}{The treatment, 0 or 1; not needed with \code{score}.}
 
-\item{m1}{\code{NULL}, or the predicted outcome of each row if treated.}
+\item{m1}{\code{NULL} (only with \code{score}), or the predicted outcome of
+each row if treated.}
 
-\item{m0}{\code{NULL}, or the predicted outcome of each row if untreated.}
+\item{m0}{\code{NULL} (only with \code{score}), or the predicted outcome of each
+row if untreated.}
 
-\item{ps}{\code{NULL}, or the probability of treatment of each row (one
-number for a trial), above 0 and below 1.}
+\item{ps}{\code{NULL} (only with \code{score}), or the probability of treatment
+of each row (one number for a trial), above 0 and below 1.}
 
-\item{score}{\code{NULL}, or the doubly robust scores: an n x 2 matrix
+\item{score}{\code{NULL} (scores from \code{y}, \code{d}, \code{m1}, \code{m0} and \code{ps}), or
+the doubly robust scores: an n x 2 matrix
 (untreated, treated), a vector of effect scores, or the result of
 \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}).}
 
-\item{split}{\code{NULL}, or \code{TRUE} for each training row and \code{FALSE} for
-each estimation row.}
+\item{split}{\code{NULL} (a random share \code{frac}), or \code{TRUE} for each
+training row and \code{FALSE} for each estimation row.}
 
 \item{frac}{Without \code{split}, the share of rows drawn at random for
-training, above 0 and below 1.}
+training, above 0 and below 1. Default \code{0.5}.}
 
-\item{depth}{The largest depth, a whole number from 0 (one leaf).}
+\item{depth}{The largest depth, a whole number from 0 (one leaf).
+Default \code{3}.}
 
-\item{minnode}{The fewest training rows of a leaf, at least 2.}
+\item{minnode}{The fewest training rows of a leaf, at least 2.
+Default \code{10}.}
 
 \item{seed}{The seed of the draw of the training rows; R's random
-state is restored afterwards.}
+state is restored afterwards. Default \code{1}.}
 
-\item{level}{The confidence level of each interval.}
+\item{level}{The confidence level of each interval. Default 0.95.}
 
 \item{object}{A result of \code{ctrhon()}.}
 

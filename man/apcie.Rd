@@ -16,9 +16,9 @@ effects.}
 dimensions, positive.}
 
 \item{level}{The confidence level of the Wald intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
-\item{maxit}{The steps of the fit: one whole number from 1.}
+\item{maxit}{The steps of the fit: one whole number from 1. Default \code{100}.}
 }
 \value{
 An object of class \code{apcie}, a list: \code{coef}, one row for the
@@ -56,8 +56,8 @@ covariance, the null vector \eqn{B_0} has 0 for the intercept,
 the last level of each factor is minus the sum of the others. An effect
 of 0.2 for an age group means a rate \eqn{e^{0.2}}{exp(0.2)} times the
 geometric mean over ages, the period and cohort held. The model is
-fitted by the iteratively
-reweighted least squares of \code{glm()} (as \code{\link[=cntreg]{cntreg()}} fits).
+fitted by iteratively reweighted least squares in the compiled core of
+\code{\link[=cntreg]{cntreg()}}, the steps of \code{glm.fit()}.
 }
 \details{
 The constraint is a choice, like any other that identifies the model:
@@ -104,8 +104,8 @@ deviance.
 \section{Algorithm}{
 
 (1) The effect-coded design and the offset \eqn{\log expo_{ij}}{log
-expo_ij}. (2) The Poisson fit of \code{\link[=cntreg]{cntreg()}}: the iteratively reweighted
-least squares of \code{glm.fit()} from \eqn{\mu = y + 0.1}{mu = y + 0.1},
+expo_ij}. (2) The Poisson fit of \code{\link[=cntreg]{cntreg()}}: iteratively reweighted
+least squares as \code{glm.fit()} runs it, from \eqn{\mu = y + 0.1}{mu = y + 0.1},
 stopping when the relative change of the deviance, \eqn{|D - D_{old}| /
 (|D| + 0.1)}{|D - D_old| / (|D| + 0.1)}, is below \eqn{10^{-10}}{1e-10},
 at most \code{maxit} steps (\code{conv} 0 when that is reached), the pivoted QR

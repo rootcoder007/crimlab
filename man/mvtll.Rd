@@ -23,9 +23,10 @@ groups, each positive definite.}
 
 \item{prob}{The group shares: positive numbers summing to 1.}
 
-\item{maxit}{The most iterations: a whole number from 1.}
+\item{maxit}{The most iterations: a whole number from 1 (default 500).}
 
-\item{tol}{Stop when an iteration gains at most \verb{tol (1 + |ll|)}.}
+\item{tol}{Stop when an iteration gains at most \verb{tol (1 + |ll|)}
+(default 1e-8).}
 }
 \value{
 \code{mvtll()}: a list of \code{ll} and \code{post}. \code{mvtem()}: a list of the

@@ -17,24 +17,25 @@ ltnsq(
 )
 }
 \arguments{
-\item{k}{The order of the square to build: a whole number from 2 to 26.}
+\item{k}{The order of the square to build: a whole number from 2 to 26;
+\code{NULL} (default) when \code{y} is given.}
 
 \item{y}{\code{NULL} to build a square, or the outcome of each cell of one
 that was run: finite numbers.}
 
 \item{row, col, trt}{The row, the column and the treatment of each value
-of \code{y}: labels.}
+of \code{y}: labels (default \code{NULL}; needed with \code{y}).}
 
-\item{greek}{\code{NULL} or the Greek symbol of each value of \code{y}: labels.}
+\item{greek}{\code{NULL} (default; a Latin square) or the Greek symbol of
+each value of \code{y}: labels.}
 
-\item{graeco}{\code{TRUE} to build a Graeco-Latin square.}
+\item{graeco}{\code{TRUE} to build a Graeco-Latin square (default \code{FALSE}).}
 
 \item{level}{The level of Tukey's intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
-or a whole number from 0 to 2147483647; not used when every
-assignment is enumerated.}
+or a whole number from 0 to 2147483647; used only to build a square.}
 }
 \value{
 To build: a list with \code{sq}, the square of treatments (capital

@@ -50,35 +50,41 @@ weight), drawn from all rows; or the rows to draw from each class,
 whole numbers in the order of the classes or named by them.}
 
 \item{repl}{\code{TRUE} to draw with replacement, \code{FALSE} without (a
-stratum then needs as many rows as are drawn from it).}
+stratum then needs as many rows as are drawn from it). Default \code{TRUE}.}
 
-\item{ntree}{The number of trees: one whole number, at least 1.}
+\item{ntree}{The number of trees: one whole number, at least 1.
+Default \code{500}.}
 
 \item{mtry}{The columns tried at each split: \code{NULL} for the whole part
 of \eqn{\sqrt{p}}{sqrt(p)}, \eqn{p} the number of columns, or one
 whole number from 1 to \eqn{p}.}
 
 \item{minnode}{A node with at most this many bagged rows is not split:
-one whole number, at least 1.}
+one whole number, at least 1. Default \code{1}.}
 
 \item{maxcat}{With more than two classes, the most levels of a
 categorical column for which every division into two sets is tried
-(see \code{\link[=cartr]{cartr()}}): one whole number from 2 to 15.}
+(see \code{\link[=cartr]{cartr()}}): one whole number from 2 to 15. Default \code{10}.}
 
-\item{imp}{\code{TRUE} to compute the importance of each column.}
+\item{imp}{\code{TRUE} to compute the importance of each column. Default
+\code{FALSE}.}
 
-\item{keep}{\code{TRUE} to keep the forest in the result, for \code{predict()}.}
+\item{keep}{\code{TRUE} to keep the forest in the result, for \code{predict()}.
+Default \code{FALSE}.}
 
-\item{newx}{\code{NULL}, or rows to forecast now: a numeric matrix with the
+\item{newx}{\code{NULL} (the default) for no forecasts, or rows to forecast
+now: a numeric matrix with the
 columns of \code{x} (a data frame when some are categories).}
 
 \item{seed}{The seed of the draws: one whole number from 0 to
 4294967295. The same seed and data give the same forest on every
-platform.}
+platform. Default \code{1}.}
 
-\item{prox}{\code{TRUE} for the proximities of the rows of \code{x}.}
+\item{prox}{\code{TRUE} for the proximities of the rows of \code{x}. Default
+\code{FALSE}.}
 
-\item{gini}{\code{TRUE} for the Gini importance of each column.}
+\item{gini}{\code{TRUE} for the Gini importance of each column. Default
+\code{FALSE}.}
 
 \item{object}{An \code{rfcls} object.}
 
@@ -92,7 +98,7 @@ Berk (2019, sec. 5.5.3).}
 \item{...}{For \code{plot()}, passed to \code{\link[graphics:hist]{graphics::hist()}}; otherwise not
 used.}
 
-\item{digits}{The significant digits printed.}
+\item{digits}{The significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{rfcls}, a list: \code{vote}, the out-of-bag

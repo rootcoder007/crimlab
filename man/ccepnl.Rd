@@ -36,7 +36,9 @@ of \code{y}. For \code{plot()}, a \code{ccepnl} result.}
 per period.}
 
 \item{fac}{\code{NULL} or observed common factors: a numeric matrix or data
-frame, one row per row of \code{y}, constant within each period.}
+frame, one row per row of \code{y}, constant within each period. \code{NULL},
+the default, leaves the constant of \code{cons} as the only observed
+factor.}
 
 \item{cons}{\code{TRUE} (default) for a constant among the observed factors,
 unit-specific intercepts.}
@@ -67,7 +69,7 @@ estimate, as above.}
 \item{pvar}{\code{"pesaran"} (default, eqs 67-69 of Pesaran 2006) or \code{"bsw"}
 (Brown, Schmidt and Wooldridge 2026): the variance of CCEP.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{...}{Passed to the base-graphics call.}
 
@@ -84,7 +86,8 @@ CCEMG and CCEP estimates (\code{term}, \code{est}, \code{se}, \code{z}, \code{p}
 \code{pooled} \code{NULL} when not made); \code{mg0}, the uncorrected mean group
 estimate with \code{bias} (\code{NULL} otherwise); \code{bi}, the unit estimates
 (units by regressors, corrected with \code{bias}); \code{vmg}, \code{vp} and \code{vmg0},
-the variances; \code{hb}, the heterogeneity-bias test of CCEP (\code{NULL}
+the variances (\code{vp} \code{NULL} without CCEP, \code{vmg0} \code{NULL} without
+\code{bias}); \code{hb}, the heterogeneity-bias test of CCEP (\code{NULL}
 without CCEP); \code{nfac}, the number of factors (\code{er}, \code{thr}, \code{avg});
 \code{fit}, one row (\code{units}, \code{periods}, \code{k}, \code{h} the columns of \code{H}, \code{n}
 the rows of the regressions, \code{lags}, \code{ylag}); \code{w}, the weights by unit;
@@ -160,7 +163,7 @@ periods than its regression needs (twice the regressors and lags of
 \code{y}, the averages kept with their lags and the observed factors), is
 refused by name.
 
-\strong{Dynamic panels.} With \code{ylag > 0} the lags \verb{1..ylag} of \code{y} join the
+Dynamic panels. With \code{ylag > 0} the lags \verb{1..ylag} of \code{y} join the
 regressors (as \code{L1.y}, ...), and with \code{lags = p} the averages kept enter
 \code{H} with their lags \verb{1..p} as well: the cross-sectionally augmented
 regression of Chudik and Pesaran (2015, eq 24) for heterogeneous panels
@@ -202,7 +205,7 @@ applied to the corrected unit estimates (\code{bi}: \verb{2 b_i - (b_i^a + b_i^b
 \code{"rma"}), and the uncorrected estimate and its variance are returned in
 \code{mg0} and \code{vmg0} for comparison.
 
-\strong{Five lessons.} Juodis and Reese (2026) draw five lessons for applied
+Five lessons. Juodis and Reese (2026) draw five lessons for applied
 work. (1) The averages are factor estimates measured with error, which
 can bias the estimates and change their variance: results should be
 checked against the number and kind of averages (\code{avg} keeps a subset),
@@ -235,7 +238,7 @@ nonlinear models, where the average of \code{y} should not be among the
 proxies (sec. 3.5); this function is linear. For cross-sectional
 dependence in the residuals see \code{\link[=pcdtst]{pcdtst()}}.
 
-\strong{Fixed-T variance.} Brown, Schmidt and Wooldridge (2026, eqs 12-14
+Fixed-T variance. Brown, Schmidt and Wooldridge (2026, eqs 12-14
 and Theorem 1) show that CCEP is the pooled least-squares estimate of
 \code{y} on the regressors with the columns of \code{H} partialled out unit by
 unit, and that time-varying regressors \code{d_t} added to it get

@@ -52,25 +52,29 @@ numeric vector) returning one number, larger better.}
 
 \item{nv}{The genes of a chromosome: one whole number from 1.}
 
-\item{type}{\code{"binary"} or \code{"real"}.}
+\item{type}{\code{"binary"} or \code{"real"}. Default \code{"binary"}.}
 
-\item{lo, hi}{For \code{"real"}: the bounds of each gene, \code{nv} numbers each.}
+\item{lo, hi}{For \code{"real"}: the bounds of each gene, \code{nv} numbers each,
+\code{lo} below \code{hi}; required there. \code{NULL} (the default) suits
+\code{"binary"}, which does not read them.}
 
 \item{popsize, maxgen, stall}{The population size (from 2), the most
-generations and the generations without improvement that stop it.}
+generations and the generations without improvement that stop it.
+Defaults \code{popsize = 50}, \code{maxgen = 100}, \code{stall = 20}.}
 
 \item{pc, pm}{The crossover and mutation probabilities (\code{pm} \code{NULL}:
-\eqn{1/q}).}
+\eqn{1/q}). Default \code{0.8}.}
 
 \item{elite, tour}{The members kept unchanged (below \code{popsize}) and the
-tournament size.}
+tournament size. Defaults \code{elite = 2}, \code{tour = 3}.}
 
-\item{xover}{\code{"uniform"} or \code{"onepoint"}.}
+\item{xover}{\code{"uniform"} or \code{"onepoint"}. Default \code{"uniform"}.}
 
-\item{sigma}{The sd of a real-coded mutation, as a share of the range.}
+\item{sigma}{The sd of a real-coded mutation, as a share of the range.
+Default \code{0.1}.}
 
 \item{seed}{The seed: one whole number from 0, with \code{seed + maxgen} at
-most 2147483647.}
+most 2147483647. Default \code{1}.}
 
 \item{...}{For \code{gaopt()}, further arguments of \code{f}; otherwise not used.}
 

@@ -15,8 +15,8 @@ its parents', with named \code{dimnames}: the names of the dimensions are
 the node then its parents, the names within each dimension the states.
 A parent's states must be those of its own table (any order).}
 
-\item{ev}{\code{NULL}, or evidence: a named list or named character vector
-from node to observed state.}
+\item{ev}{\code{NULL} (no evidence), or evidence: a named list or named
+character vector from node to observed state.}
 }
 \value{
 A list of class \code{bnet} (plot method: the marginals as bars,
@@ -26,19 +26,20 @@ distribution given the evidence (the prior marginal without
 evidence).}
 \item{pev}{\eqn{P(E)}{P(E)}, the probability of the evidence (1
 without evidence).}
-
-Errors: tables that are not probabilities or do not sum to 1 over the
-node's states (to within 1e-9) for each parent configuration; a parent
-that is not a node; parent states that differ from the parent's own; a
-directed cycle; evidence naming an unknown node or state; evidence of
-probability 0; a joint table above 1e6 cells.
 }
 \description{
 Gives the marginal distribution of every node of a discrete Bayesian
 network, before or after evidence on some nodes, and the probability of
 that evidence, by exact enumeration of the joint distribution: the
 computation that software such as HUGIN or gRain performs, for networks
-small enough to tabulate (Dawid and Mortera 2021, sec. 8.3).
+small enough to tabulate (Dawid and Mortera 2020, sec. 8.3).
+}
+\details{
+Errors: tables that are not probabilities or do not sum to 1 over the
+node's states (to within 1e-9) for each parent configuration; a parent
+that is not a node; parent states that differ from the parent's own; a
+directed cycle; evidence naming an unknown node or state; evidence of
+probability 0; a joint table above 1e6 cells.
 }
 \section{Setting and notation}{
 
@@ -120,15 +121,15 @@ wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),
 bnet(list(cab = cab, witness = wit), ev = c(witness = "blue"))
 }
 \references{
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
 science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
-(eds.), \emph{Handbook of Forensic Statistics}, 165-200. Chapman and
-Hall/CRC, Boca Raton. Section 8.3. \doi{10.1201/9780367527709}
+(eds.), \emph{Handbook of Forensic Statistics}, 165-197. Chapman and
+Hall/CRC, Boca Raton. Section 8.3. \doi{10.1201/9780367527709-8}
 
 Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations
 with probabilities on graphical structures and their application to
 expert systems. \emph{Journal of the Royal Statistical Society, Series B},
-50(2), 157-224. \doi{10.1111/j.2517-6161.1988.tb01721.x}
+50(2), 157-194. \doi{10.1111/j.2517-6161.1988.tb01721.x}
 }
 \seealso{
 \code{\link[=lrpost]{lrpost()}}, \code{\link[=pedlr]{pedlr()}}

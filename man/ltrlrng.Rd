@@ -72,7 +72,8 @@ opteffort(poc, area = NULL, W, effort, tol = 1e-14)
 \arguments{
 \item{x}{Numeric vector: lateral ranges (distances from the track), any
 sign. For \code{swpwdth()}, strictly increasing abscissae, or an
-\code{ltrlrng} object (then \code{p} is taken from it).}
+\code{ltrlrng} object (then \code{p} is taken from it). For the
+\code{print()} methods, the result to print.}
 
 \item{W}{Positive number: the sweep width, in the distance unit of the
 grid and the effort (nautical miles, kilometres: one unit throughout).
@@ -92,7 +93,9 @@ range. Default 1.}
 \item{navsd}{Non-negative number: the standard deviation of the
 cross-track navigation error, in the units of \code{x}. Default 0.}
 
-\item{p}{Numeric vector in [0, 1]: the lateral range curve at \code{x}.}
+\item{p}{Numeric vector in [0, 1]: the lateral range curve at \code{x}.
+Default \code{NULL}: taken from \code{x} when it is an \code{ltrlrng}
+object (otherwise an error).}
 
 \item{coverage}{Non-negative numeric vector of coverages (sweep width
 times track length over the area searched; 1 means the effort equals
@@ -147,16 +150,19 @@ or a corner of an area datum. Default \code{c(0, 0)}.}
 normal position error, in the distance unit (a total probable error
 \code{E} is \code{1.1774 sigma}). Default 1.}
 
-\item{end}{Two numbers: the end of a line datum or the opposite corner of
-an area datum; \code{NULL} for a point datum.}
+\item{end}{Two numbers: the end of a line or corridor datum or the
+opposite corner of an area datum. Default \code{NULL}, accepted only
+by a point or general datum, which do not use it.}
 
 \item{nodes}{Whole number from 2 to 1000: Gauss-Legendre nodes along a
 line datum. Default 64.}
 
 \item{wts}{For \code{datum = "general"}: a non-negative matrix of cell
-weights, one row per \code{y} cell and one column per \code{x} cell.}
+weights, one row per \code{y} cell and one column per \code{x} cell.
+Default \code{NULL}; the other datums ignore it.}
 
-\item{tol}{Positive number: the bisection tolerance on log lambda.}
+\item{tol}{Positive number: the bisection tolerance on log lambda
+(default 1e-14).}
 
 \item{...}{Not used here.}
 }
@@ -318,7 +324,8 @@ ltrlrng(c(0.5, 1, 2), W = 1)
 xs <- seq(-200, 200, by = 0.01)
 swpwdth(xs, ltrlrng(xs, W = 1, model = "definite"))
 
-# POD at coverage 1 under the three models
+# POD at coverage 1 (random search), then an inverse cube sweep at three
+# coverages
 srchpod(1)
 srchpod(c(0.5, 1, 2), model = "invcube")
 

@@ -33,15 +33,16 @@ distress; with \code{distress} given, any other indicator is marked
 \code{"other"}.}
 
 \item{qual}{Optional column of quality flags: \code{"E"} rows are marked use
-with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."})
-get no estimate.}
+with caution, and suppressed ones (\code{"F"}, \code{"x"}, \code{".."},
+\code{"..."}) get no estimate.}
 
 \item{conflvl}{Confidence level of each change's interval (default 0.95).}
 }
 \value{
 A data frame of class \code{healchg}: \code{group},
 \code{indicator}, \code{side}, \code{from}, \code{to}, \code{change},
-\code{lower}, \code{upper}, \code{usewithcau}.
+\code{lower}, \code{upper}, \code{usewithcau}; the attribute
+\code{periods} holds \code{from} and \code{to}.
 }
 \description{
 For each group and indicator, the change between two survey periods with its

@@ -11,7 +11,7 @@ enfal(w, total, min = 0)
 
 \item{total}{The hours (or units) to share: one whole number from 0.}
 
-\item{min}{The floor of each site: whole numbers from 0.}
+\item{min}{The floor of each site: whole numbers from 0. Default \code{0}.}
 }
 \value{
 A data frame with a row per site: \code{site} (the names of \code{w}, or
@@ -37,6 +37,13 @@ remainders, ties to the earlier site (Hamilton's method of largest
 remainders). \eqn{H} and the floors must be whole for \code{int}.
 }
 
+\section{Algorithm}{
+
+The quotas \eqn{(H - \sum f)\, w_i / \sum w}{(H - sum f) w_i / sum w},
+their whole parts, then the units left given in order of decreasing
+remainder (ties by position). Closed form, one sort.
+}
+
 \section{Assumptions}{
  choosing weights:
 The weights are a policy choice, not an estimate. Raw collision counts
@@ -57,7 +64,7 @@ enfal(c(a = 10.2, b = 9.6, c = 6.1, d = 4.5), total = 100, min = 5)
 \references{
 Hauer, E., Harwood, D. W., Council, F. M. and Griffith, M. S. (2002).
 Estimating safety by the empirical Bayes method: a tutorial.
-\emph{Transportation Research Record}, 1784, 126-131.
+\emph{Transportation Research Record}, 1784(1), 126-131.
 \doi{10.3141/1784-16}
 }
 \seealso{

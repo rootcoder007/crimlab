@@ -32,10 +32,12 @@ display, not a recommendation).}
 the worst-case bounds.}
 
 \item{null}{The value of the mean or the difference against which the
-conclusion is drawn: one number.}
+conclusion is drawn: one number. Default \code{0}.}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
 }
 \value{
 A list: \code{tab}, a data frame with a row per shift (\code{delta},

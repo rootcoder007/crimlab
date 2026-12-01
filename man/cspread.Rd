@@ -15,7 +15,7 @@ cdistm(a, b)
 length.}
 
 \item{ddof}{The delta degrees of freedom, one whole number from 0: the
-divisor is \code{n - ddof}.}
+divisor is \code{n - ddof}. Default 1.}
 }
 \value{
 A number: the standard deviation in the units of \code{x}, or the

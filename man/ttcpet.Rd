@@ -15,16 +15,18 @@ ttcpet(
 )
 }
 \arguments{
-\item{gap}{The gap \eqn{D_t} at each time step (\code{NULL} with only PET).}
+\item{gap}{The gap \eqn{D_t} at each time step; \code{NULL} (default) with
+only PET.}
 
-\item{vf, vl}{The speeds of the follower and the leader.}
+\item{vf, vl}{The speeds of the follower and the leader (default
+\code{NULL}; needed with \code{gap}).}
 
-\item{dt}{The time step \eqn{\tau}{tau}.}
+\item{dt}{The time step \eqn{\tau}{tau} (default 0.1).}
 
-\item{thr}{The TTC threshold \eqn{T^*}.}
+\item{thr}{The TTC threshold \eqn{T^*} (default 1.5).}
 
-\item{tout, tin}{\code{NULL}, or for each event the time the first road user
-left the conflict area and the time the second entered it.}
+\item{tout, tin}{\code{NULL} (default; no PET), or for each event the time the
+first road user left the conflict area and the time the second entered it.}
 }
 \value{
 A list of class \code{ttcpet}: \code{ttc} (per step), \code{min}, \code{tet}, \code{tit},
@@ -83,8 +85,8 @@ Analytics and Modeling}. Elsevier, Amsterdam. ISBN 978-0-12-816818-9.
 Chapter 11, section 11.5.2, pp. 376-377, equations 11.1 to 11.3.
 
 Hayward, J. C. (1971). Near misses as a measure of safety at urban
-intersections. Pennsylvania State University (cited from Lord et al.;
-not read here).
+intersection. Thesis, The Pennsylvania State University (cited from
+Lord et al.; not read here).
 }
 \seealso{
 \code{\link[=gpdmle]{gpdmle()}}.

@@ -26,18 +26,20 @@ or one point as a vector.}
 \item{pred}{\code{"mean"} (default) for the interval of the mean at each
 point, \code{"new"} for that of one new row.}
 
-\item{level}{The level of the intervals: one number between 0 and 1.}
+\item{level}{The level of the intervals: one number between 0 and 1
+(default 0.95).}
 
-\item{cook}{The Cook's distance above which \code{print()} counts a row.}
+\item{cook}{The Cook's distance above which \code{print()} counts a row
+(default 1).}
 
 \item{lev}{Two leverages: \code{print()} counts the rows between them and
-those above the second.}
+those above the second (default \code{c(0.2, 0.5)}).}
 
 \item{r}{The absolute correlation above which \code{print()} counts a pair of
-predictors.}
+predictors (default 0.7).}
 
 \item{vif}{The variance inflation factor above which \code{print()} counts a
-predictor.}
+predictor (default 10).}
 
 \item{...}{Not used here.}
 }

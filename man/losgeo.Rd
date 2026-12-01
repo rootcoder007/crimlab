@@ -11,9 +11,9 @@ losgeo(V, C, pair = c(1, 2), expo = 3)
 
 \item{C}{A \eqn{q \times 2}{q x 2} matrix of objects.}
 
-\item{pair}{Two rows of \code{C}.}
+\item{pair}{Two rows of \code{C}. Default \code{c(1, 2)}.}
 
-\item{expo}{Passed to \code{\link[=losord]{losord()}}.}
+\item{expo}{Passed to \code{\link[=losord]{losord()}}. Default \code{3}.}
 }
 \value{
 A list of class \code{losgeo}: \code{R}, \code{dif}, \code{sum}, \code{dab}

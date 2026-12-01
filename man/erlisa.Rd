@@ -35,7 +35,8 @@ erlisa(
 \arguments{
 \item{lam}{\code{NULL} or the arrival rate on equal cells of the cycle: rates
 from 0 (a step function, or with \code{interp = "linear"} the rates at the
-cell starts).}
+cell starts). \code{NULL}, the default, takes the sinusoid of \code{lbar} and
+\code{ra}.}
 
 \item{interp}{\code{"step"} (the default: \code{lam} constant on each cell) or
 \code{"linear"} (\code{lam} joined by straight lines, periodic).}
@@ -45,21 +46,26 @@ relative amplitude (from 0 to 1) of the sinusoid.}
 
 \item{mu}{The service rate: one number above 0 (per unit of \code{cyc}).}
 
-\item{tgt}{The target \eqn{\alpha}{alpha}: one number in (0, 1).}
+\item{tgt}{The target \eqn{\alpha}{alpha}: one number in (0, 1).
+Default \code{0.2}.}
 
-\item{plen}{The planning period of \code{per}: one number dividing \code{cyc}.}
+\item{plen}{The planning period of \code{per}: one number dividing \code{cyc}.
+Default \code{1}.}
 
-\item{pat}{\code{NULL} or the mean patience (Erlang A): one number above 0.}
+\item{pat}{\code{NULL} or the mean patience (Erlang A): one number above 0.
+\code{NULL}, the default, means no abandonment (Erlang C).}
 
-\item{cyc}{The cycle length: one number above 0 (24).}
+\item{cyc}{The cycle length: one number above 0. Default \code{24}.}
 
-\item{ph}{The shift of the sinusoid: one number (0).}
+\item{ph}{The shift of the sinusoid: one number. Default \code{0}.}
 
-\item{nrec}{The record points of the cycle: one whole number (288).}
+\item{nrec}{The record points of the cycle: one whole number from 2 to
+\eqn{10^5}{1e5}. Default \code{288}.}
 
-\item{nint}{The intervals of the error count: one whole number (48).}
+\item{nint}{The intervals of the error count: one whole number.
+Default \code{48}.}
 
-\item{maxit}{The most iterations: one whole number from 1 (50).}
+\item{maxit}{The most iterations: one whole number from 1. Default \code{50}.}
 
 \item{tol}{The largest change that stops: one whole number from 0
 (\code{NULL}: 0 with \code{eval = "exact"}, 1 with \code{eval = "sim"}).}
@@ -70,7 +76,10 @@ by the simulation of \code{\link[=qdes]{qdes()}} (see Simulation).}
 
 \item{svc, patd, rel, room, tau, nrep, ncyc, nwarm, level, seed}{With
 \code{eval = "sim"}: the simulation settings of \code{\link[=qdes]{qdes()}}; ignored with
-\code{eval = "exact"}.}
+\code{eval = "exact"}.
+Defaults \code{rel = "exh"}, \code{tau = 0}, \code{nrep = 20}, \code{ncyc = 3}, \code{nwarm = 1},
+\code{level = 0.95}, \code{seed = 42}; \code{svc} and \code{patd} \code{NULL} (exponential),
+\code{room} \code{NULL} (unlimited).}
 }
 \value{
 A list of class \code{erlisa}: \code{curve} (\code{t}, \code{lam}, \code{s}, \code{pd}, \code{lq}),

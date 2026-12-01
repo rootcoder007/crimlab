@@ -48,30 +48,31 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
         Standard Time, -5 during daylight saving), one or one per stop; or, in R, one
         Olson name such as ``"America/Chicago"``, from which the offset of each stop is
         taken with its daylight saving (the command line and Python take offsets only).
+        Default 0.
     ref
         ``NULL`` (the first group in sorted order) or the label of the reference group.
     win
         ``"evening"`` (the default) or ``"morning"``.
     zen
         The zenith distance of the sun that ends twilight, in degrees: above 90.833 and
-        at most 108; 96 is civil twilight.
+        at most 108; 96 is civil twilight (default 96).
     drop
         ``TRUE`` (the default) leaves out the stops in twilight; ``FALSE`` counts them
         as daylight.
     k
-        The knots of the spline in clock time: 3 to 7.
+        The knots of the spline in clock time: 3 to 7 (default 5).
     dow
-        ``TRUE`` adds the day of the week to the regression.
+        ``TRUE`` adds the day of the week to the regression (default ``FALSE``).
     by
-        ``NULL``, or a stratum of each stop (a precinct): labels.
+        ``NULL`` (default; no strata), or a stratum of each stop (a precinct): labels.
     x
-        ``NULL``, or further covariates: a numeric vector, matrix or data frame with a
-        row per stop and no missing value.
+        ``NULL`` (default; none), or further covariates: a numeric vector, matrix or
+        data frame with a row per stop and no missing value.
     clus
         ``NULL`` (the model's standard errors), or the cluster of each stop for
         cluster-robust ones: labels.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -277,6 +278,7 @@ def vodprp(date: Any, time: Any, grp: Any, lat: Any, lon: Any, tz: Any = 0, ref:
 
     Ridgeway, G. (2009). *Cincinnati Police Department Traffic Stops: Applying RAND's
     Framework to Analyze Racial Disparities*. RAND Corporation, Santa Monica, CA.
+    `https://doi.org/10.7249/mg914 <https://doi.org/10.7249/mg914>`__
 
     Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker,
     A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R. and Goel, S. (2020).
@@ -333,7 +335,8 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
         numbers.
     at
         The interruptions: one or more values on the scale of ``t``, each the last
-        period before a change (a value between two periods does as well).
+        period before a change (a value between two periods does as well). ``NULL``,
+        the default, is refused.
     expo
         ``NULL``, or the exposure of each period for the count models (population,
         days): positive numbers.
@@ -341,7 +344,7 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
         ``NULL``, or the season of each period (month, quarter): labels.
     harm
         The number of pairs of sine and cosine terms: a whole number from 0; needs
-        ``per``.
+        ``per``. Default ``0``.
     per
         ``NULL``, or the length of the seasonal cycle on the scale of ``t``: one
         positive number.
@@ -358,7 +361,7 @@ def itsreg(y: Any, t: Any = None, at: Any = None, expo: Any = None, seas: Any = 
         ``NULL`` (1 and the periods from each interruption to the end), or the horizons
         of ``eff``: numbers from 0, in units of ``t``.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -620,7 +623,8 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
         start then give ``per`` and ``start``.
     per
         The period :math:`n_p`: the number of values in a cycle (12 for months, 4 for
-        quarters, 7 for days of the week), a whole number from 2.
+        quarters, 7 for days of the week), a whole number from 2; ``NULL`` (the
+        default) takes the frequency of a ``ts`` ``y`` and is refused otherwise.
     mthd
         ``"classical"`` (the default) or ``"stl"``.
     type
@@ -643,11 +647,11 @@ def sndcmp(y: Any, per: Any = None, mthd: Any = "classical", type: Any = "add",
     robust
         ``TRUE`` for the robust fit: sets the defaults of ``ni`` and ``no``.
     sdeg
-        The degrees of the three loess fits: 0 or 1.
+        The degrees of the three loess fits: 0 or 1 (``ldeg`` defaults to ``tdeg``).
     tdeg
-        The degrees of the three loess fits: 0 or 1.
+        The degrees of the three loess fits: 0 or 1 (``ldeg`` defaults to ``tdeg``).
     ldeg
-        The degrees of the three loess fits: 0 or 1.
+        The degrees of the three loess fits: 0 or 1 (``ldeg`` defaults to ``tdeg``).
     sjump
         ``NULL`` (a tenth of the span, rounded up), or the three loess fits are
         computed at every that many points and joined by straight lines: whole numbers
@@ -829,7 +833,8 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
         the table of areas (rows) by types (columns): a numeric matrix, a 2-d table or
         a data frame of numeric columns, with counts from 0.
     type
-        ``NULL``, or the type of each event: labels, one per value of ``area``.
+        ``NULL`` (the default) when ``area`` is a table, or the type of each event:
+        labels, one per value of ``area``.
     w
         ``NULL`` (each row one event), or the count of each row of ``area`` and
         ``type``: numbers from 0.
@@ -845,7 +850,7 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
     ci
         ``"delta"`` (the default) or ``"exact"``.
     level
-        The confidence level of the intervals.
+        The confidence level of the intervals. Default ``0.95``.
 
     Returns
     -------
@@ -934,8 +939,8 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
     one positive number per type or area, or both given; ``ci`` not one of the two;
     ``level`` outside (0, 1).
 
-    The plot is a heat map of the log quotients (areas down, types across), each cell
-    labelled with its quotient, and returns what it drew.
+    The plot is a heat map of the base-2 log quotients (areas down, types across), each
+    cell labelled with its quotient, and returns what it drew.
 
     **Setting and notation**
 
@@ -956,7 +961,7 @@ def locqt(area: Any, type: Any = None, w: Any = None, ref: Any = None, pop: Any 
 
     **References**
 
-    Brantingham, P. L. and Brantingham, P. J. (1998). Mapping crime for analytic
+    Brantingham, P. L. and Brantingham, P. J. (1997). Mapping crime for analytic
     purposes: location quotients, counts and rates. In D. Weisburd and T. McEwen (eds),
     *Crime Mapping and Crime Prevention*, Crime Prevention Studies 8, 263-288. Criminal
     Justice Press, Monsey, NY.
@@ -1008,12 +1013,13 @@ def snapln(x: Any, y: Any = None, seg: Any = None, maxd: Any = None,
         line's label; the lines are then in the sorted order of their labels), the form
         ``pinpl()`` takes for polygons; or a list with one two-column matrix of
         vertices per line, named by the lines' labels (numbered when unnamed; the lines
-        are then in the order of the list).
+        are then in the order of the list). Required: the default ``NULL`` is refused.
     maxd
         The greatest distance at which a point is assigned: one number from 0, ``Inf``
         (the default) for no limit.
     lonlat
         ``FALSE`` (planar coordinates) or ``TRUE`` (longitude and latitude in degrees).
+        Default ``FALSE``.
 
     Returns
     -------

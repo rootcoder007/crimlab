@@ -1042,27 +1042,35 @@ def qntreg(y: Any, x: Any, tau: Any = None, se: Any = None, nboot: Any = 200, cl
 
     Hall, P. and Sheather, S. J. (1988). On the distribution of a studentized quantile.
     *Journal of the Royal Statistical Society Series B*, 50(3), 381-391. (The
-    bandwidth.)
+    bandwidth.) `https://doi.org/10.1111/j.2517-6161.1988.tb01735.x
+    <https://doi.org/10.1111/j.2517-6161.1988.tb01735.x>`__
 
     Hendricks, W. and Koenker, R. (1992). Hierarchical spline models for conditional
     quantiles and the demand for electricity. *Journal of the American Statistical
     Association*, 87(417), 58-68. (The densities of ``"nid"``.)
+    `https://doi.org/10.1080/01621459.1992.10475175
+    <https://doi.org/10.1080/01621459.1992.10475175>`__
 
     Siddiqui, M. M. (1960). Distribution of quantiles in samples from a bivariate
     population. *Journal of Research of the National Bureau of Standards*, 64B(3),
-    145-150. (The sparsity estimate.)
+    145-150. (The sparsity estimate.) `https://doi.org/10.6028/jres.064b.017
+    <https://doi.org/10.6028/jres.064b.017>`__
 
     Koenker, R. and Machado, J. A. F. (1999). Goodness of fit and related inference
     processes for quantile regression. *Journal of the American Statistical
-    Association*, 94(448), 1296-1310.
+    Association*, 94(448), 1296-1310. `https://doi.org/10.1080/01621459.1999.10473882
+    <https://doi.org/10.1080/01621459.1999.10473882>`__
 
     Angrist, J., Chernozhukov, V. and Fernandez-Val, I. (2006). Quantile regression
     under misspecification, with an application to the U.S. wage structure.
-    *Econometrica*, 74(2), 539-563.
+    *Econometrica*, 74(2), 539-563. `https://doi.org/10.1111/j.1468-0262.2006.00671.x
+    <https://doi.org/10.1111/j.1468-0262.2006.00671.x>`__
 
     Britt, C. L. (2009). Modeling the distribution of sentence length decisions under a
     guidelines system: an application of quantile regression models. *Journal of
     Quantitative Criminology*, 25(4), 341-370.
+    `https://doi.org/10.1007/s10940-009-9066-x
+    <https://doi.org/10.1007/s10940-009-9066-x>`__
 
     .. rdoc end
 

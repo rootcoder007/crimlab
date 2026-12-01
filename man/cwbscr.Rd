@@ -28,8 +28,9 @@ cwbscr(
 75000).}
 }
 \value{
-A data frame, one row per community: \code{income}, \code{education},
-\code{housing}, \code{labour}, \code{cwb}.
+A data frame of class \code{cwbscr}, one row per community:
+\code{income}, \code{education}, \code{housing}, \code{labour},
+\code{cwb} (\code{NA} where any component is \code{NA}).
 }
 \description{
 Indigenous Services Canada's Community Well-Being (CWB) index: income,
@@ -38,7 +39,7 @@ their mean, from census profile figures.
 }
 \details{
 The components, as the index's methodology sets them out (Penney,
-O'Sullivan and Senecal 2012; O'Sullivan and McHardy 2013; Indigenous Services
+O'Sullivan and Senecal 2012; O'Sullivan and McHardy 2008; Indigenous Services
 Canada's reports on trends, 1981 to 2016 and 2021): \describe{
 \item{income}{\eqn{100 (\log y - \log a) / (\log b - \log a)}{100 (log y -
 log a) / (log b - log a)} for income per capita \eqn{y} (total income over
@@ -92,15 +93,17 @@ cwbscr(incpercap = c(18000, 31000), highsch20p = c(58, 81),
 }
 \references{
 Penney C, O'Sullivan E, Senecal S (2012). The Community
-Well-Being Index (CWB): Examining Well-Being in Inuit Communities, 1981-2006.
-Aboriginal Affairs and Northern Development Canada.
+Well-Being Index (CWB): Examining Well-Being in Inuit Communities,
+1981-2006. Ottawa: Aboriginal Affairs and Northern Development Canada. ISBN
+978-1-100-21123-7.
 
-O'Sullivan E, McHardy M (2013). The Community Well-Being (CWB) Index:
-Disparity in Well-Being Between First Nations and Other Canadian Communities
-Over Time. In White JP, Peters J, Beavon D, Spence N (eds), Aboriginal
-Well-Being: Canada's Continuing Challenge. Thompson Educational.
+O'Sullivan E, McHardy M (2008). The Community Well-being Index (CWB):
+Well-being in First Nations Communities, Present, Past, and Future. In
+White JP, Beavon D, Spence N (eds), Aboriginal Well-Being: Canada's
+Continuing Challenge. Thompson Educational, Toronto. ISBN
+978-1-55077-177-0.
 
 Indigenous Services Canada (2019). Report on trends in First Nations
-communities, 1981 to 2016 (Community Well-Being index).\cr
-sac-isc.gc.ca/eng/1345816651029/1557323327644
+communities, 1981 to 2016 (Community Well-Being index). Catalogue no.
+R122-2/2019E-PDF.\cr sac-isc.gc.ca/eng/1345816651029/1557323327644
 }

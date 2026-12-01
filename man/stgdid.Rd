@@ -35,26 +35,28 @@ within units; \code{NA}, 0 or \code{Inf} for never), or \code{NULL} with \code{t
 \item{trt}{The treatment of each row, 0 or 1, or \code{NULL} with \code{first}.
 For \code{mthd = "csa"} and \code{"wool"} it must stay on once on.}
 
-\item{mthd}{\code{"csa"}, \code{"wool"} or \code{"dcdh"}.}
+\item{mthd}{\code{"csa"}, \code{"wool"} or \code{"dcdh"} (default \code{"csa"}).}
 
-\item{ctrl}{\code{"notyet"} or \code{"never"}: the comparison units of \code{"csa"}.}
+\item{ctrl}{\code{"notyet"} or \code{"never"}: the comparison units of \code{"csa"}
+(default \code{"notyet"}).}
 
-\item{adj}{\code{NULL} or covariates for \code{"csa"}: a data frame or list of
-columns, a numeric matrix or one vector, one value per row.}
+\item{adj}{\code{NULL} (the default: no covariates) or covariates for
+\code{"csa"}: a data frame or list of columns, a numeric matrix or one
+vector, one value per row.}
 
-\item{est}{With \code{adj}: \code{"dr"}, \code{"ipw"} or \code{"reg"}.}
+\item{est}{With \code{adj}: \code{"dr"}, \code{"ipw"} or \code{"reg"} (default \code{"dr"}).}
 
 \item{clus}{\code{NULL} (resample units) or the cluster of each row, constant
 within units.}
 
 \item{reps}{The bootstrap samples: a whole number from 0 (no standard
-errors).}
+errors). Default 499.}
 
 \item{seed}{The seed of the bootstrap: \code{NULL} to draw it from R's
 generator (so \code{\link[=set.seed]{set.seed()}} fixes it), or a whole number from 0.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{stgdid}, a list: \code{att}, the group-time

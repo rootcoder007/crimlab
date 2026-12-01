@@ -12,7 +12,7 @@ locgi(x, w, star = TRUE)
 \item{w}{The weights: \code{\link[=spwt]{spwt()}}'s list, or an spdep \code{listw} object, for as
 many units as \code{x}.}
 
-\item{star}{\code{TRUE} for G*, \code{FALSE} for G.}
+\item{star}{\code{TRUE} for G*, \code{FALSE} for G (default \code{TRUE}).}
 }
 \value{
 A numeric vector of z values, one per unit; \code{NaN} for a unit

@@ -202,7 +202,8 @@ def svgpng(svg: Any, scale: Any = None, dpi: Any = None,
     **References**
 
     Porter, T. and Duff, T. (1984). Compositing digital images. *Computer Graphics*
-    18(3), 253-259.
+    18(3), 253-259. `https://doi.org/10.1145/964965.808606
+    <https://doi.org/10.1145/964965.808606>`__
 
     Deutsch, P. and Gailly, J.-L. (1996). *ZLIB Compressed Data Format Specification
     version 3.3*. RFC 1950. `https://doi.org/10.17487/RFC1950

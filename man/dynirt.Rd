@@ -30,25 +30,28 @@ dynirt(
 \item{period}{The period (term) of each vote, one per column.}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 500.}
 
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} times
-\code{thin} must be at most 2147483647.}
+\code{thin} must be at most 2147483647 (default 100).}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 
-\item{thin}{Keep every \code{thin}-th sweep.}
+\item{thin}{Keep every \code{thin}-th sweep (default 1).}
 
-\item{tau2}{The evolution variance (its start when estimated).}
+\item{tau2}{The evolution variance (its start when estimated). Default 1.}
 
 \item{c0, d0}{The inverse-gamma prior of \eqn{\tau^2}{tau^2}, held at \code{tau2}
-unless both are positive.}
+unless both are positive (default -1 each).}
 
-\item{e0, E0}{The prior mean and variance of the first ideal point.}
+\item{e0, E0}{The prior mean and variance of the first ideal point
+(defaults 0 and 1).}
 
-\item{a0, A0}{The prior mean and precision of \eqn{\alpha}{alpha}.}
+\item{a0, A0}{The prior mean and precision of \eqn{\alpha}{alpha}
+(defaults 0 and 0.1).}
 
-\item{b0, B0}{The prior mean and precision of \eqn{\beta}{beta}.}
+\item{b0, B0}{The prior mean and precision of \eqn{\beta}{beta}
+(defaults 0 and 0.1).}
 
 \item{anchor}{\code{NULL} (the largest first principal component score) or
 the row kept on the positive side.}

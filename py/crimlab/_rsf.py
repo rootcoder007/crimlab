@@ -30,7 +30,7 @@ def pexcs(x: Any, n: Any, grp: Any = None, pstar: Any = None, lim: Any = 0.9, si
         ``NULL`` (the threshold proportion of each population, eq. 4-19), or one number
         in (0, 1), or one per population named by its label.
     lim
-        The limiting probability of the excess proportion.
+        The limiting probability of the excess proportion. Default 0.9.
     site
         ``NULL``, or the names of the sites.
 
@@ -157,21 +157,25 @@ def slwin(pos: Any, from_: Any, to: Any, win: Any = 0.1, step: Any = None, w: An
     to
         The start and end of the route.
     win
-        The window length (the base length of peak searching).
+        The window length (the base length of peak searching). Default 0.1.
     step
-        The increment of the sliding window.
+        The increment of the sliding window (default ``win``).
     w
-        ``NULL``, or a weight per collision (a cost).
+        ``NULL`` (the default) for a weight of 1 per collision, or a weight per
+        collision (a cost).
     meth
-        ``"slide"`` or ``"peak"``.
+        ``"slide"`` or ``"peak"`` (default ``"slide"``).
     spf
-        ``NULL``, or the SPF's collisions per unit length over the study period.
+        ``NULL`` (the default) for no predicted count (then ``pred``, ``eb``,
+        ``excess`` and ``cv`` are ``NA``, and ``"peak"`` is refused), or the SPF's
+        collisions per unit length over the study period.
     k
-        The overdispersion of the SPF (with ``spf``).
+        The overdispersion of the SPF: a number from 0, needed with ``spf`` (default
+        ``NULL``).
     kper
-        ``TRUE`` when ``k`` is per unit length.
+        ``TRUE`` when ``k`` is per unit length (default ``FALSE``).
     cv
-        The limiting coefficient of variation of peak searching.
+        The limiting coefficient of variation of peak searching (default 0.5).
     stat
         The ranking measure: ``"n"``, ``"sum"``, ``"mean"`` or ``"excess"``; by default
         ``"excess"`` with ``spf``, else ``"mean"`` with ``w``, else ``"n"``.
@@ -281,7 +285,7 @@ def cgba(trt: Any, cmp: Any, yrs: Any, level: Any = 0.95) -> Any:
         The lengths of the periods in years: ``c(tb, ta, cb, ca)``, treated before and
         after, comparison before and after.
     level
-        The level of the interval of OR.
+        The level of the interval of OR. Default ``0.95``.
 
     Returns
     -------
@@ -289,6 +293,10 @@ def cgba(trt: Any, cmp: Any, yrs: Any, level: Any = 0.95) -> Any:
     ``cb``, ``ca``, ``r``, ``exa``, ``or``, ``lor``, ``s2``, ``w``); ``or``, ``lor``,
     ``eff``, ``se``, ``z``, ``lo``, ``hi`` (interval of OR), ``sw`` (sum of weights),
     ``used`` (sites pooled), ``level``.
+
+    ``plot()``: each pooled site's log odds ratio with its interval
+    :math:`R_i \pm z_{1-\alpha/2} s_i` at the fit's ``level``, the pooled :math:`R`
+    dashed; invisibly, the data drawn (``site``, ``lor``, ``lo``, ``hi``).
 
     .. rdoc end
 
@@ -339,14 +347,19 @@ def cgba(trt: Any, cmp: Any, yrs: Any, level: Any = 0.95) -> Any:
     :math:`\exp(R \pm z_{1-\alpha/2} / \sqrt{\sum w_i})` (normal on the log scale; not in
     the manual).
 
+    **Algorithm**
+
+    Closed forms: for each treated site the sums over the comparison sites, then the
+    pooling; of the order of :math:`n m` operations.
+
     **Assumptions and failure**
 
     The comparison sites share the treated sites' trends in traffic, weather and
     reporting (the comparison ratio carries them), and the treated sites were not
     chosen for high before counts (no correction for regression to the mean: use
     ``ebsafe()`` for that). Collisions are Poisson (the variance terms are
-    :math:`1/X`). A treated site with no collisions in either period has no log odds
-    ratio: it is left out of the pooling with a warning and ``NA`` in its row (the
+    :math:`1/X`). A treated site with no collisions in one of the periods has no log
+    odds ratio: it is left out of the pooling with a warning and ``NA`` in its row (the
     manual's sample problem drops three such sites); every comparison sum
     :math:`C_{iB}, C_{iA}` must be positive.
 
@@ -388,7 +401,7 @@ def shfpr(xb: Any, nb: Any, xa: Any, na: Any, level: Any = 0.9) -> Any:
     na
         Target and all collisions of each site after.
     level
-        The confidence level of the decision.
+        The confidence level of the decision (default 0.9).
 
     Returns
     -------
@@ -459,9 +472,9 @@ def shfpr(xb: Any, nb: Any, xa: Any, na: Any, level: Any = 0.9) -> Any:
     9-33) and appendix 9A.3 (equations 9A.3-1 to 9A.3-7, pp. 9-41 to 9-43). AASHTO,
     Washington, DC. ISBN 978-1-56051-477-0.
 
-    Hollander, M. and Wolfe, D. A. (1999). *Nonparametric Statistical Methods*, 2nd
-    edition. Wiley, New York (the table the HSM cites; the signed-rank law is computed
-    here, not read from it).
+    Hollander, M. and Wolfe, D. A. (1973). *Nonparametric Statistical Methods*. Wiley,
+    New York (the edition the HSM cites; the signed-rank law is computed here, not read
+    from it).
 
     .. rdoc end
 
@@ -482,13 +495,17 @@ def safbc(ben: Any, cost: Any, i: Any = None, y: Any = None, red: Any = None, pr
     cost
         Present cost of each project: positive numbers.
     i
-        ``NULL``, or the discount rate (0.04 for 4 per cent).
+        ``NULL`` (the default: ``ben`` is already a present value), or the discount
+        rate (0.04 for 4 per cent).
     y
-        The service life in years (with ``i``).
+        The service life in years: one positive number, needed with ``i`` and not read
+        without it (default ``NULL``).
     red
-        ``NULL``, or the collisions each project avoids.
+        ``NULL`` (the default; ``ceff`` is then ``NA``), or the collisions each project
+        avoids: positive numbers.
     proj
-        ``NULL``, or project names.
+        ``NULL`` (the default: the projects are numbered ``"1"``, ``"2"``, ...), or
+        project names.
 
     Returns
     -------
@@ -578,14 +595,16 @@ def spfprd(nspf: Any, cmf: Any = None, cal: Any = 1, obs: Any = None, k: Any = N
         ``NULL`` (all 1), the combined CMF of each site, or a matrix of CMFs with a row
         per site (with one site: a vector of its CMFs).
     cal
-        The calibration factor: positive.
+        The calibration factor: positive (default 1).
     obs
-        ``NULL``, or the observed collisions of each site.
+        ``NULL`` (the default: no EB estimate and no ``chat``), or the observed
+        collisions of each site.
     k
-        ``NULL``, or the overdispersion (one, or one per site) for the EB estimate.
+        ``NULL`` (the default: no EB estimate), or the overdispersion (one, or one per
+        site) for the EB estimate.
     proj
         ``TRUE`` for the project-level EB method: ``obs`` is then the project's
-        observed total (one number) and ``k`` is needed.
+        observed total (one number) and ``k`` is needed (default ``FALSE``).
 
     Returns
     -------
@@ -706,9 +725,9 @@ def curepl(y: Any, mu: Any, x: Any = None, z: Any = 2, adj: Any = False) -> Any:
     x
         ``NULL`` (the fitted values), or the variable to order by.
     z
-        The multiplier of the limits.
+        The multiplier of the limits. Default ``2``.
     adj
-        ``TRUE`` for the curve adjusted to start and end at 0.
+        ``TRUE`` for the curve adjusted to start and end at 0. Default ``FALSE``.
 
     Returns
     -------
@@ -749,6 +768,14 @@ def curepl(y: Any, mu: Any, x: Any = None, z: Any = 2, adj: Any = False) -> Any:
     so that it starts and ends at 0 (the adjustment Lord et al. describe for comparing
     models).
 
+    **Algorithm**
+
+    Order the rows by :math:`x` (a stable sort), then the cumulative sums of the
+    residuals and of their squares, :math:`\sigma^*_j` and the limits; with ``adj``,
+    the straight line taken off (when all :math:`x` are equal, :math:`S_1` alone). One
+    pass after the sort. A set of residuals that are all 0 is refused: there is no
+    band.
+
     **Assumptions and use**
 
     Residuals independent; the band is pointwise and approximate (about 95 per cent at
@@ -787,21 +814,23 @@ def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: 
     Parameters
     ----------
     gap
-        The gap :math:`D_t` at each time step (``NULL`` with only PET).
+        The gap :math:`D_t` at each time step; ``NULL`` (default) with only PET.
     vf
-        The speeds of the follower and the leader.
+        The speeds of the follower and the leader (default ``NULL``; needed with
+        ``gap``).
     vl
-        The speeds of the follower and the leader.
+        The speeds of the follower and the leader (default ``NULL``; needed with
+        ``gap``).
     dt
-        The time step :math:`\tau`.
+        The time step :math:`\tau` (default 0.1).
     thr
-        The TTC threshold :math:`T^*`.
+        The TTC threshold :math:`T^*` (default 1.5).
     tout
-        ``NULL``, or for each event the time the first road user left the conflict area
-        and the time the second entered it.
+        ``NULL`` (default; no PET), or for each event the time the first road user left
+        the conflict area and the time the second entered it.
     tin
-        ``NULL``, or for each event the time the first road user left the conflict area
-        and the time the second entered it.
+        ``NULL`` (default; no PET), or for each event the time the first road user left
+        the conflict area and the time the second entered it.
 
     Returns
     -------
@@ -862,8 +891,8 @@ def ttcpet(gap: Any = None, vf: Any = None, vl: Any = None, dt: Any = 0.1, thr: 
     Modeling*. Elsevier, Amsterdam. ISBN 978-0-12-816818-9. Chapter 11, section 11.5.2,
     pp. 376-377, equations 11.1 to 11.3.
 
-    Hayward, J. C. (1971). Near misses as a measure of safety at urban intersections.
-    Pennsylvania State University (cited from Lord et al.; not read here).
+    Hayward, J. C. (1971). Near misses as a measure of safety at urban intersection.
+    Thesis, The Pennsylvania State University (cited from Lord et al.; not read here).
 
     .. rdoc end
 
@@ -880,9 +909,9 @@ def gpdmle(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     Returns
     -------
     A list of class ``gpdmle``: ``par`` (a data frame of ``est``, ``se``, ``lo``,
-    ``hi`` by parameter), ``cov``, ``loglik``, ``rl`` (return levels with ``se``,
-    ``lo``, ``hi``), ``n``, ``k`` (excesses), ``zeta``, ``u``, ``type``, ``conv``,
-    ``iter``, ``y`` (the excesses or maxima), ``level``.
+    ``hi`` by parameter), ``cov``, ``loglik``, ``rl`` (a data frame of ``rp``, ``est``,
+    ``se``, ``lo``, ``hi``), ``n``, ``k`` (excesses), ``zeta``, ``u``, ``type``,
+    ``conv``, ``iter``, ``y`` (the excesses or maxima), ``level``.
 
     .. rdoc end
 
@@ -966,7 +995,9 @@ def gpdmle(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     be obtainable. The statement is made for the GEV; the GPD has the same kind of
     finite upper end point :math:`u - \sigma/\xi` when :math:`\xi < 0`. The standard errors
     and intervals returned are not valid when :math:`\hat\xi \le -0.5`; such fits are not
-    refused. Fewer than 5 excesses or maxima are refused.
+    refused. Fewer than 5 excesses or maxima are refused, as are return periods not
+    above the mean spacing of the excesses :math:`n/k` (GPD) or not above 1 block
+    (GEV), and a fit whose information matrix is not positive definite.
 
     **References**
 
@@ -981,8 +1012,9 @@ def gpdmle(x: Any, u: Any = None, type: Any = None, rp: Any = None, level: Any =
     theory of traffic conflicts).
 
     Smith, R. L. (1985). Maximum likelihood estimation in a class of nonregular cases.
-    *Biometrika*, 72(1), 67-90. doi:10.1093/biomet/72.1.67. (The regularity conditions
-    on :math:`\xi`, as reported by Coles 2001, section 3.3.1.)
+    *Biometrika*, 72(1), 67-90. `https://doi.org/10.1093/biomet/72.1.67
+    <https://doi.org/10.1093/biomet/72.1.67>`__. (The regularity conditions on
+    :math:`\xi`, as reported by Coles 2001, section 3.3.1.)
 
     .. rdoc end
 
@@ -1007,14 +1039,15 @@ def zicnt(y: Any, x: Any = None, z: Any = None, expo: Any = None, dist: Any = No
     z
         ``NULL`` (an intercept only) or the covariates of the zero part, as ``x``.
     expo
-        ``NULL`` or the exposure of each count (vehicle-kilometres, years): positive
-        numbers; its logarithm is the offset of the count part.
+        ``NULL`` (default; exposure 1, no offset) or the exposure of each count
+        (vehicle-kilometres, years): positive numbers; its logarithm is the offset of
+        the count part.
     dist
-        ``"poisson"`` or ``"negbin"`` (NB2).
+        ``"poisson"`` or ``"negbin"`` (NB2). Default ``"poisson"``.
     type
-        ``"zi"`` (zero-inflated) or ``"hurdle"``.
+        ``"zi"`` (zero-inflated) or ``"hurdle"`` (default ``"zi"``).
     maxit
-        The most BFGS steps: a whole number from 1.
+        The most BFGS steps: a whole number from 1. Default ``500``.
 
     Returns
     -------
@@ -1165,12 +1198,12 @@ def cmpreg(y: Any, x: Any = None, z: Any = None, expo: Any = None, level: Any = 
         ``NULL`` (an intercept only, one shape) or the covariates of :math:`\nu`, as
         ``x``.
     expo
-        ``NULL`` or positive exposures; their logarithm is the offset of
-        :math:`\log\mu`.
+        ``NULL`` (every exposure 1) or positive exposures; their logarithm is the
+        offset of :math:`\log\mu`.
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
     maxit
-        The most BFGS steps: a whole number from 1.
+        The most BFGS steps: a whole number from 1. Default ``500``.
 
     Returns
     -------
@@ -1257,9 +1290,10 @@ def cmpreg(y: Any, x: Any = None, z: Any = None, expo: Any = None, level: Any = 
     (their exercise 3.3, data not printed).
 
     Errors: ``y`` not whole numbers from 0 or all 0; ``x``, ``z`` not finite numeric
-    columns, one row per count; ``expo`` not positive; ``level`` outside (0, 1); a
-    normalising sum needing more than 131072 terms; an information matrix that is not
-    positive definite at the fit.
+    columns, one row per count, or a column of either that is constant or a combination
+    of the others; ``expo`` not positive; ``level`` outside (0, 1); a normalising sum
+    needing more than 131072 terms; an information matrix that is not positive definite
+    at the fit.
 
     **References**
 
@@ -1302,18 +1336,19 @@ def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, nstart: Any = 10,
         ``NULL`` (intercepts only) or the covariates: a numeric vector, matrix or data
         frame, one row per count; an intercept is added.
     k
-        The number of components :math:`K`: a whole number from 2.
+        The number of components :math:`K`: a whole number from 2. Default 2.
     expo
         ``NULL`` or positive exposures (offset :math:`\log E_i`).
     nstart
         The number of starts: a whole number from 1 (the quantile start alone) to 1000.
+        Default 10.
     seed
         The seed of the random starts: a whole number from 0 to :math:`2^{31} - 1`; the
-        caller's random-number state is left as it was.
+        caller's random-number state is left as it was. Default 1.
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
     maxit
-        The most BFGS steps: a whole number from 1.
+        The most BFGS steps: a whole number from 1. Default ``500``.
 
     Returns
     -------
@@ -1399,7 +1434,7 @@ def nbmix(y: Any, x: Any = None, k: Any = 2, expo: Any = None, nstart: Any = 10,
     labels are resolved by ordering the components by intercept. Lord et al. (2021)
     give the model, not an estimation algorithm (Park and Lord 2009 fit it by Gibbs
     sampling); EM would reach the same maxima. ``conv`` is ``FALSE`` when the steps of
-    the best start ran out :math:`\theta_k < 10^{-100}` is outside the domain; large
+    the best start ran out; :math:`\theta_k < 10^{-100}` is outside the domain; large
     :math:`\theta_k` are computed as in ``zicnt()``.
 
     **Assumptions**
@@ -1455,9 +1490,9 @@ def nstlgt(y: Any, x: Any = None, nest: Any = None, ref: Any = None, common: Any
     common
         ``TRUE`` for one :math:`\lambda` shared by all nests of two or more categories.
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
     maxit
-        The most BFGS steps of each fit: a whole number from 1.
+        The most BFGS steps of each fit: a whole number from 1. Default 1000.
 
     Returns
     -------
@@ -1607,15 +1642,17 @@ def mxlgt(y: Any, x: Any, rand: Any, dist: Any = "n", ref: Any = None, ndraw: An
         of columns of ``x`` (``"x1"``, ... when unnamed) or ``"(Intercept)"``.
     dist
         The distribution of each ``rand`` term: ``"n"`` (normal) or ``"ln"``
-        (lognormal), recycled.
+        (lognormal), recycled. Default ``"n"``.
     ref
-        The reference category: a label or a position.
+        The reference category: a label or a position; ``NULL`` (the default) for the
+        first level.
     ndraw
-        The Halton draws per unit :math:`R`: a whole number from 10 to 10000.
+        The Halton draws per unit :math:`R`: a whole number from 10 to 10000. Default
+        100.
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
     maxit
-        The most BFGS steps of each fit: a whole number from 1.
+        The most BFGS steps of each fit: a whole number from 1. Default 1000.
 
     Returns
     -------

@@ -30,13 +30,14 @@ neighbours), an \code{\link[=spwt]{spwt()}} list or an spdep \code{listw} object
 \item{e}{\code{NULL} or the exposures: positive numbers, one per area.}
 
 \item{nsamp, burn, thin}{Draws kept, sweeps discarded first, and the
-thinning.}
+thinning: 2000, 1000 and 1 by default.}
 
-\item{seed}{The seed of the chain.}
+\item{seed}{The seed of the chain. Default 42.}
 
-\item{a0, b0}{The shape and rate of the gamma priors of the precisions.}
+\item{a0, b0}{The shape and rate of the gamma priors of the precisions:
+1 and 0.01 by default.}
 
-\item{level}{The level of the posterior intervals.}
+\item{level}{The level of the posterior intervals. Default 0.95.}
 }
 \value{
 A list of class \code{plncar}: \code{coef} (a data frame: \code{term}, \code{mean},
@@ -132,10 +133,10 @@ f <- plncar(y, cbind(x1 = x1), w, nsamp = 500, burn = 500)
 f$coef
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 17 and 19. Ned Levine & Associates, Houston, and the National
-Institute of Justice, Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 17 and 19. Ned Levine & Associates, Houston,
+and the National Institute of Justice, Washington, DC.
 
 Lord, D., Qin, X. and Geedipally, S. R. (2021). \emph{Highway Safety
 Analytics and Modeling}, ch. 7 and 9. Elsevier, Amsterdam.

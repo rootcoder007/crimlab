@@ -30,7 +30,7 @@ region numbers otherwise), \code{reg} (a data frame of \code{id}, \code{area}, \
 Segments the white (pattern) pixels of a binary image into contiguous
 regions, the "contiguous (arbitrarily shaped) white regions" of the
 element detection of Wiesner, Kaplan-Damary, Eltzner and Huckemann
-(2021, sec. 17.7.2), with each region's size, position, extent and
+(2020, sec. 17.7.2), with each region's size, position, extent and
 convexity. The plot colours the regions and numbers them.
 }
 \section{Setting and notation}{
@@ -74,11 +74,11 @@ r$reg
 plot(r)
 }
 \references{
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton. Section
-17.7.2.
+17.7.2. \doi{10.1201/9780367527709-17}
 }
 \seealso{
 \code{\link[=thrbin]{thrbin()}}, \code{\link[=rgsl]{rgsl()}}, \code{\link[=shacc]{shacc()}}

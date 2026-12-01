@@ -43,6 +43,7 @@ procrs(A, A \%*\% matrix(c(0, 1, -1, 0), 2))$rotation
 \references{
 Gower, J. C. and Dijksterhuis, G. B. (2004). \emph{Procrustes
 Problems}. Oxford University Press.
+\doi{10.1093/acprof:oso/9780198510581.001.0001}
 }
 \seealso{
 Other scaling:

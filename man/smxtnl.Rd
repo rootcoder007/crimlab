@@ -25,40 +25,42 @@ smxtnl(
 \item{D}{An \eqn{n \times n}{n x n} symmetric matrix of dissimilarities
 \eqn{\delta_{ij}}{delta_ij}; \code{NA} for a missing one (weight 0).}
 
-\item{ndim}{The dimensionality (their \eqn{p}{p}).}
+\item{ndim}{The dimensionality (their \eqn{p}{p}). Default 2.}
 
-\item{p}{The Minkowski exponent (their \eqn{q}{q}), from 1 to 2.}
+\item{p}{The Minkowski exponent (their \eqn{q}{q}), from 1 to 2 (default 2).}
 
-\item{X}{\code{NULL}, or a start configuration (\eqn{n}{n} rows; its
-columns fix the dimensionality).}
+\item{X}{\code{NULL} (the default) to start as \code{init} says, or a start
+configuration (\eqn{n}{n} rows; its columns fix the dimensionality).}
 
 \item{init}{Without \code{X}: \code{"random"} (standard normal coordinates) or
-\code{"classical"} (classical scaling of \code{D}).}
+\code{"classical"} (classical scaling of \code{D}). Default \code{"random"}.}
 
 \item{lambda}{The pole strength \eqn{\lambda}{lambda}, in (0, 1]; 1/3
-as the paper recommends.}
+as the paper recommends (default \code{1/3}).}
 
 \item{omega}{The pole width \eqn{\omega}{omega} on the normalised scale
-below; \code{NULL} for \eqn{n/4}{n/4}, as the paper recommends.}
+below; \code{NULL} (the default) for \eqn{n/4}{n/4}, as the paper
+recommends.}
 
 \item{ntun}{The most tunnelling steps (a safeguard: the method stops at
-its first failed step).}
+its first failed step). Default 100.}
 
-\item{maxit}{The most iterations of each SMACOF local search.}
+\item{maxit}{The most iterations of each SMACOF local search (default 1000).}
 
-\item{seed}{The seed of the random start and the perturbations.}
+\item{seed}{The seed of the random start and the perturbations (default 42).}
 
 \item{relax}{The relaxed SMACOF update (De Leeuw and Heiser 1980) when
-it gives the lower stress.}
+it gives the lower stress (default \code{TRUE}).}
 
 \item{tmax}{The most iterations of one tunnelling step (1000 in the
-paper, section 5).}
+paper, section 5). Default 1000.}
 
 \item{npole}{The most poles of one tunnelling step (10: Groenen 1993,
-p. 79).}
+p. 79). Default 10.}
 
-\item{w}{\code{NULL}, or a symmetric matrix of non-negative weights
-\eqn{w_{ij}}{w_ij} (0: missing).}
+\item{w}{\code{NULL} (the default) for weight 1 on every pair whose
+dissimilarity is not \code{NA}, or a symmetric matrix of non-negative
+weights \eqn{w_{ij}}{w_ij} (0: missing).}
 }
 \value{
 A list of class \code{smxtnl}: \code{X} (the candidate global minimum),

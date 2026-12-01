@@ -242,8 +242,9 @@ def sellab(y: Vec, rel: Any, rule: Any, w: Vec | None = None, per: str = "releas
     **References**
 
     Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and Mullainathan, S. (2017).
-    The selective labels problem. *Proceedings of the 23rd ACM SIGKDD International
-    Conference on Knowledge Discovery and Data Mining*, 275-284.
+    The selective labels problem: evaluating algorithmic predictions in the presence of
+    unobservables. *Proceedings of the 23rd ACM SIGKDD International Conference on
+    Knowledge Discovery and Data Mining*, 275-284.
     `https://doi.org/10.1145/3097983.3098066
     <https://doi.org/10.1145/3097983.3098066>`__
 

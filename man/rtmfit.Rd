@@ -13,16 +13,17 @@ rtmfit(y, lay, cell = NULL, rad = NULL, kind = "prox", level = 0.95)
 or a list of feature coordinates, a two-column matrix for each layer.
 Names of the columns or list elements name the layers.}
 
-\item{cell}{\code{NULL}, or the cells' centres: a matrix of two columns with
-one row per cell.}
+\item{cell}{\code{NULL} (the default) when \code{lay} holds the layers as columns,
+or the cells' centres: a matrix of two columns with one row per cell.}
 
 \item{rad}{With \code{cell}: the distance within which features count, or the
-kernel bandwidth: one positive number.}
+kernel bandwidth: one positive number. Default \code{NULL}, which only a
+call without \code{cell} accepts.}
 
-\item{kind}{With \code{cell}: \code{"prox"}, \code{"dens"} or \code{"kde"}.}
+\item{kind}{With \code{cell}: \code{"prox"}, \code{"dens"} or \code{"kde"} (default \code{"prox"}).}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 A list: \code{coef}, a data frame with one row per term (\code{term}, \code{est}

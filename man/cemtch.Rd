@@ -18,9 +18,11 @@ cemtch(data, d, x, cut = NULL, lcut = NULL)
 
 \item{cut}{\code{NULL} or a named list: for a numeric covariate, the number
 of bins (a whole number from 1) or the breaks (increasing, covering
-its range).}
+its range). A numeric covariate it does not name, and every one when
+it is \code{NULL}, gets \code{nclass.Sturges()} equal-width bins.}
 
-\item{lcut}{The same for the coarsening on which \code{l1} is measured.}
+\item{lcut}{The same for the coarsening on which \code{l1} is measured, with
+\code{nclass.scott()} bins where it names none.}
 
 \item{...}{Not used by \code{print()}.}
 }

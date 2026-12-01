@@ -32,9 +32,9 @@ def mgq(lam: float, mu: float, cs2: float = 1, c: int = 1, ca2: float = 1) -> An
         time unit of ``lam``.
     cs2
         The squared coefficient of variation of the service time (variance times
-        ``mu^2``): one number from 0; 1 is exponential service.
+        ``mu^2``): one number from 0; 1 (the default) is exponential service.
     c
-        The servers: one whole number from 1.
+        The servers: one whole number from 1. Default ``1``.
     ca2
         The squared coefficient of variation of the interarrival time: one number from
         0; 1 (the default) is Poisson arrivals.
@@ -121,7 +121,9 @@ def mgq(lam: float, mu: float, cs2: float = 1, c: int = 1, ca2: float = 1) -> An
     Science Applications*, 2nd ed. Academic Press, New York.
 
     Kingman, J. F. C. (1962). On queues in heavy traffic. *Journal of the Royal
-    Statistical Society B* 24, 383-392.
+    Statistical Society B* 24(2), 383-392.
+    `https://doi.org/10.1111/j.2517-6161.1962.tb00465.x
+    <https://doi.org/10.1111/j.2517-6161.1962.tb00465.x>`__
 
     .. rdoc end
 
@@ -151,13 +153,13 @@ def bdq(lam: float, mu: float, c: int = 1, k: float = float("inf"), src: float =
     mu
         The service rate of one server: one number above 0.
     c
-        The servers: one whole number from 1.
+        The servers: one whole number from 1. Default ``1``.
     k
         The most people the station holds (in service and waiting): one whole number
-        from ``c``, or ``Inf`` (no limit).
+        from ``c``, or ``Inf`` (no limit). Default ``Inf``.
     src
         The size of the calling population: one whole number from 1, or ``Inf``
-        (Poisson arrivals).
+        (Poisson arrivals). Default ``Inf``.
     mu0
         The service rate of one server while fewer than ``ks`` people are present: one
         number above 0 (default ``mu``).
@@ -342,8 +344,9 @@ def jacknw(gam: Any, rt: Any, mu: Any, c: Any = 1) -> Any:
     of Queueing Theory*, 5th ed. Wiley, Hoboken. ISBN 9781118943526. Section 5.2 (open
     Jackson networks, equation 5.10b, Example 5.2).
 
-    Jackson, J. R. (1957). Networks of waiting lines. *Operations Research* 5, 518-521.
-    `https://doi.org/10.1287/opre.5.4.518 <https://doi.org/10.1287/opre.5.4.518>`__
+    Jackson, J. R. (195(4)7). Networks of waiting lines. *Operations Research* 5,
+    518-521. `https://doi.org/10.1287/opre.5.4.518
+    <https://doi.org/10.1287/opre.5.4.518>`__
 
     .. rdoc end
 
@@ -442,7 +445,8 @@ def fluidq(tb: Any, lam: Any, mu: Any) -> Any:
     (deterministic fluid queues, Examples 8.5 and 8.6).
 
     Daganzo, C. F. (1997). *Fundamentals of Transportation and Traffic Operations*.
-    Pergamon, Oxford.
+    Pergamon, Oxford. `https://doi.org/10.1108/9780585475301
+    <https://doi.org/10.1108/9780585475301>`__
 
     .. rdoc end
 
@@ -469,7 +473,7 @@ def qsamp(at: Any, st: Any, c: int = 1) -> Any:
     st
         The service times: finite numbers from 0, one per arrival.
     c
-        The servers: one whole number from 1.
+        The servers: one whole number from 1. Default ``1``.
 
     Returns
     -------
@@ -553,12 +557,14 @@ def qsamp(at: Any, st: Any, c: int = 1) -> Any:
     (Tables 1.4-1.6, equation 1.7, Figures 1.12-1.13).
 
     Lindley, D. V. (1952). The theory of queues with a single server. *Mathematical
-    Proceedings of the Cambridge Philosophical Society* 48, 277-289.
+    Proceedings of the Cambridge Philosophical Society* 48(2), 277-289.
     `https://doi.org/10.1017/S0305004100027638
     <https://doi.org/10.1017/S0305004100027638>`__
 
     Kiefer, J. and Wolfowitz, J. (1955). On the theory of queues with many servers.
-    *Transactions of the American Mathematical Society* 78, 1-18.
+    *Transactions of the American Mathematical Society* 78(1), 1-18.
+    `https://doi.org/10.1090/s0002-9947-1955-0066587-3
+    <https://doi.org/10.1090/s0002-9947-1955-0066587-3>`__
 
     .. rdoc end
 
@@ -590,8 +596,8 @@ def erlcost(lam: float, mu: float, cs: float, cw: float, on: str = "l", cmax: An
     on
         ``"l"`` (default: customers present) or ``"lq"`` (waiting).
     cmax
-        The largest number of servers tried: one whole number (default 20 above the
-        smallest stable).
+        The largest number of servers tried: ``NULL`` (the default: 20 above the
+        smallest stable number) or one whole number from the smallest stable number.
 
     Returns
     -------
@@ -677,7 +683,7 @@ def qmlfit(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
     tb
         The time the server was busy: a number above 0, not above ``t``.
     level
-        The confidence level: one number in (0, 1).
+        The confidence level: one number in (0, 1). Default 0.95.
 
     Returns
     -------
@@ -744,7 +750,7 @@ def qmlfit(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
     (statistical inference in queueing, equation 7.33, Example 7.7).
 
     Clarke, A. B. (1957). Maximum likelihood estimates in a simple queue. *Annals of
-    Mathematical Statistics* 28, 1036-1040. `https://doi.org/10.1214/aoms/1177706808
+    Mathematical Statistics* 28(4), 1036-1040. `https://doi.org/10.1214/aoms/1177706808
     <https://doi.org/10.1214/aoms/1177706808>`__
 
     Cox, D. R. (1965). Some problems of statistical analysis connected with congestion.
@@ -752,7 +758,8 @@ def qmlfit(na: int, nc: int, t: float, tb: float, level: float = 0.95) -> Any:
     Congestion Theory*. University of North Carolina Press, Chapel Hill.
 
     Lilliefors, H. W. (1966). Some confidence intervals for queues. *Operations
-    Research* 14, 723-727.
+    Research*, 14(4), 723-727. `https://doi.org/10.1287/opre.14.4.723
+    <https://doi.org/10.1287/opre.14.4.723>`__
 
     .. rdoc end
 
@@ -785,14 +792,14 @@ def crstn(y: Any, a: float = 0.1, b: Any = None, type: str = "croston", h: int =
     type
         ``"croston"`` (default), ``"sba"`` or ``"tsb"``.
     h
-        The periods ahead to forecast: one whole number from 1.
+        The periods ahead to forecast: one whole number from 1. Default ``1``.
 
     Returns
     -------
     A list of class ``crstn``: ``fc`` the forecast of the next ``h`` periods (flat);
     ``fit`` the in-sample one-step forecasts; ``z`` the last smoothed size, ``p`` the
     last smoothed interval (Croston, SBA) or ``d`` the last smoothed chance of demand
-    (TSB); ``mse``; ``type``, ``a``, ``b``.
+    (TSB); ``mse`` (``NA`` when no period has a forecast); ``type``, ``a``, ``b``.
 
     .. rdoc end
 
@@ -857,17 +864,17 @@ def crstn(y: Any, a: float = 0.1, b: Any = None, type: str = "croston", h: int =
     **References**
 
     Croston, J. D. (1972). Forecasting and stock control for intermittent demands.
-    *Operational Research Quarterly* 23, 289-303. `https://doi.org/10.1057/jors.1972.50
-    <https://doi.org/10.1057/jors.1972.50>`__
+    *Operational Research Quarterly* 23(3), 289-303.
+    `https://doi.org/10.1057/jors.1972.50 <https://doi.org/10.1057/jors.1972.50>`__
 
     Syntetos, A. A. and Boylan, J. E. (2005). The accuracy of intermittent demand
-    estimates. *International Journal of Forecasting* 21, 303-314.
+    estimates. *International Journal of Forecasting* 21(2), 303-314.
     `https://doi.org/10.1016/j.ijforecast.2004.10.001
     <https://doi.org/10.1016/j.ijforecast.2004.10.001>`__
 
     Teunter, R. H., Syntetos, A. A. and Babai, M. Z. (2011). Intermittent demand:
     linking forecasting to inventory obsolescence. *European Journal of Operational
-    Research* 214, 606-615. `https://doi.org/10.1016/j.ejor.2011.05.018
+    Research* 214(3), 606-615. `https://doi.org/10.1016/j.ejor.2011.05.018
     <https://doi.org/10.1016/j.ejor.2011.05.018>`__
 
     .. rdoc end
@@ -893,11 +900,13 @@ def cpelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
     y
         The series in time order: finite numbers, at least two.
     pen
-        The penalty per change: one number from 0 (default ``2 * log(length(y))``).
+        The penalty per change: one number from 0. ``NULL`` (the default) is
+        ``2 * log(length(y))``.
     s2
-        The noise variance: one number above 0 (default the robust estimate above).
+        The noise variance: one number above 0. ``NULL`` (the default) takes the robust
+        estimate above, or the variance of ``y`` when that is 0, or 1 when both are 0.
     minseg
-        The shortest segment: one whole number from 1.
+        The shortest segment: one whole number from 1. Default ``1``.
 
     Returns
     -------
@@ -964,11 +973,13 @@ def cpelt(y: Any, pen: Any = None, s2: Any = None, minseg: int = 1) -> Any:
 
     Killick, R., Fearnhead, P. and Eckley, I. A. (2012). Optimal detection of
     changepoints with a linear computational cost. *Journal of the American Statistical
-    Association* 107, 1590-1598. `https://doi.org/10.1080/01621459.2012.737745
+    Association* 107(500), 1590-1598. `https://doi.org/10.1080/01621459.2012.737745
     <https://doi.org/10.1080/01621459.2012.737745>`__
 
     Jackson, B., Scargle, J. D. et al. (2005). An algorithm for optimal partitioning of
-    data on an interval. *IEEE Signal Processing Letters* 12, 105-108.
+    data on an interval. *IEEE Signal Processing Letters* 12(2), 105-108.
+    `https://doi.org/10.1109/lsp.2001.838216
+    <https://doi.org/10.1109/lsp.2001.838216>`__
 
     .. rdoc end
 
@@ -996,7 +1007,7 @@ def prepri(lam: Any, mu: Any, cs2: Any = 1) -> Any:
         The service rate of each class: numbers above 0 (recycled).
     cs2
         The squared coefficient of variation of service of each class: numbers from 0
-        (recycled; 1 exponential, ``1/k`` Erlang-k).
+        (recycled; 1, the default, exponential; ``1/k`` Erlang-k).
 
     Returns
     -------
@@ -1061,10 +1072,12 @@ def prepri(lam: Any, mu: Any, cs2: Any = 1) -> Any:
     (preemptive priorities).
 
     Avi-Itzhak, B. and Naor, P. (1963). Some queuing problems with the service station
-    subject to breakdown. *Operations Research* 11, 303-320.
+    subject to breakdown. *Operations Research* 11(3), 303-320.
+    `https://doi.org/10.1287/opre.11.3.303 <https://doi.org/10.1287/opre.11.3.303>`__
 
     White, H. and Christie, L. S. (1958). Queuing with preemptive priorities or with
-    breakdown. *Operations Research* 6, 79-95.
+    breakdown. *Operations Research* 6(1), 79-95. `https://doi.org/10.1287/opre.6.1.79
+    <https://doi.org/10.1287/opre.6.1.79>`__
 
     .. rdoc end
 
@@ -1161,10 +1174,12 @@ def jackcl(rt: Any, mu: Any, c: Any = 1, n: int = 1) -> Any:
     (Example 7.6, Table 7.2).
 
     Buzen, J. P. (1973). Computational algorithms for closed queueing networks with
-    exponential servers. *Communications of the ACM* 16, 527-531.
+    exponential servers. *Communications of the ACM* 16(9), 527-531.
+    `https://doi.org/10.1145/362342.362345 <https://doi.org/10.1145/362342.362345>`__
 
     Gordon, W. J. and Newell, G. F. (1967). Closed queuing systems with exponential
-    servers. *Operations Research* 15, 254-265.
+    servers. *Operations Research* 15(2), 254-265.
+    `https://doi.org/10.1287/opre.15.2.254 <https://doi.org/10.1287/opre.15.2.254>`__
 
     .. rdoc end
 
@@ -1193,11 +1208,13 @@ def erltr(lam: Any, mu: float, c: Any, plen: float = 1, tgt: Any = None, days: i
     c
         The servers of each period: whole numbers from 1 (recycled).
     plen
-        The length of a period in the time unit of ``lam``: one number above 0.
+        The length of a period in the time unit of ``lam``: one number above 0. Default
+        ``1``.
     tgt
-        ``NULL``, or the target probability of delay: one number in (0, 1).
+        ``NULL`` (no target: ``rel`` and ``ok`` are ``NA``), or the target probability
+        of delay: one number in (0, 1).
     days
-        The repeats of the day computed: one whole number from 1.
+        The repeats of the day computed: one whole number from 1. Default ``2``.
     nmax
         ``NULL`` (the default above) or the truncation of the state.
 
@@ -1205,9 +1222,10 @@ def erltr(lam: Any, mu: float, c: Any, plen: float = 1, tgt: Any = None, days: i
     -------
     A list of class ``erltr``: ``tab``, a data frame with a row per period (``per``,
     ``lam``, ``c``, ``pd`` the probability of delay, ``lq``, ``pst`` the stationary
-    Erlang C probability of the period, ``ok``); ``rel`` the reliability (``NA``
-    without ``tgt``); ``pdmax``, ``pdavg``; ``path``, a data frame (``t``, ``pd``,
-    ``lq``) on the step grid of the last day; ``tgt``.
+    Erlang C probability of the period, 1 when its load is not below its servers,
+    ``ok``); ``rel`` the reliability (``NA`` without ``tgt``); ``pdmax``, ``pdavg``;
+    ``path``, a data frame (``t``, ``pd``, ``lq``) on the step grid of the last day;
+    ``tgt``.
 
     .. rdoc end
 
@@ -1276,11 +1294,14 @@ def erltr(lam: Any, mu: float, c: Any, plen: float = 1, tgt: Any = None, days: i
 
     Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP approach for
     staffing service systems that have cyclic demands. *Operations Research* 49,
-    549-564. Sections 3-5.
+    549-564. Sections 3-5. `https://doi.org/10.1287/opre.49.4.549.11228
+    <https://doi.org/10.1287/opre.49.4.549.11228>`__
 
     Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with time-varying demand
     when setting staffing requirements for a service system. *Production and Operations
-    Management* 16, 13-39. Section 4.
+    Management* 16(1), 13-39. Section 4.
+    `https://doi.org/10.1111/j.1937-5956.2007.tb00164.x
+    <https://doi.org/10.1111/j.1937-5956.2007.tb00164.x>`__
 
     .. rdoc end
 
@@ -1311,11 +1332,11 @@ def erlmap(lbar: float, ra: Any, mu: Any, tgt: float, np: int = 24, plen: float 
     tgt
         The target probability of delay: one number in (0, 1).
     np
-        The periods of the day: one whole number from 2.
+        The periods of the day: one whole number from 2. Default ``24``.
     plen
-        The period length: one number above 0.
+        The period length: one number above 0. Default ``1``.
     days
-        The repeats of the day: one whole number from 1.
+        The repeats of the day: one whole number from 1. Default ``2``.
 
     Returns
     -------
@@ -1370,12 +1391,14 @@ def erlmap(lbar: float, ra: Any, mu: Any, tgt: float, np: int = 24, plen: float 
     **References**
 
     Green, L. V., Kolesar, P. J. and Soares, J. (2001). Improving the SIPP approach for
-    staffing service systems that have cyclic demands. *Operations Research* 49,
-    549-564.
+    staffing service systems that have cyclic demands. *Operations Research* 49(4),
+    549-564. `https://doi.org/10.1287/opre.49.4.549.11228
+    <https://doi.org/10.1287/opre.49.4.549.11228>`__
 
     Green, L. V., Kolesar, P. J. and Whitt, W. (2007). Coping with time-varying demand
     when setting staffing requirements for a service system. *Production and Operations
-    Management* 16, 13-39.
+    Management* 16(1), 13-39. `https://doi.org/10.1111/j.1937-5956.2007.tb00164.x
+    <https://doi.org/10.1111/j.1937-5956.2007.tb00164.x>`__
 
     .. rdoc end
 
@@ -1398,17 +1421,19 @@ def ediv(x: Any, sig: float = 0.05, nperm: int = 199, minseg: int = 30, alpha: f
     Parameters
     ----------
     x
-        The series: finite numbers in time order, or a matrix with a row per time.
+        The series: finite numbers in time order, or a matrix with a row per time. For
+        ``plot()``, an ``ediv`` result.
     sig
-        The significance level of each split: one number in (0, 1).
+        The significance level of each split: one number in (0, 1]. Default ``0.05``.
     nperm
-        The permutations of each test: one whole number from 1.
+        The permutations of each test: one whole number from 1. Default ``199``.
     minseg
-        The shortest segment: one whole number from 2.
+        The shortest segment: one whole number from 2. Default ``30``.
     alpha
-        The distance index: one number in (0, 2].
+        The distance index: one number in (0, 2]. Default ``1``.
     seed
-        ``NULL`` (drawn) or the seed of the permutations.
+        ``NULL`` (the default: drawn from R's generator, so ``set.seed()`` fixes it) or
+        the seed of the permutations: a whole number from 0 to 2147483647.
 
     Returns
     -------
@@ -1490,7 +1515,8 @@ def ediv(x: Any, sig: float = 0.05, nperm: int = 199, minseg: int = 30, alpha: f
 
     Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via joint
     between-within distances: extending Ward's minimum variance method. *Journal of
-    Classification* 22, 151-183.
+    Classification* 22(2), 151-183. `https://doi.org/10.1007/s00357-005-0012-9
+    <https://doi.org/10.1007/s00357-005-0012-9>`__
 
     .. rdoc end
 
@@ -1517,7 +1543,7 @@ def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str
     y
         The series, oldest first: finite numbers, at least 4.
     per
-        The season length: one whole number from 1 (1: no season).
+        The season length: one whole number from 1 (1: no season). Default ``1``.
     model
         ``"ZZZ"`` (default: choose every letter) or three letters, each of error
         ``A``/``M``/``Z``, trend ``N``/``A``/``Z`` and season ``N``/``A``/``M``/``Z``
@@ -1528,11 +1554,12 @@ def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str
     ic
         ``"aicc"`` (default), ``"aic"`` or ``"bic"``.
     h
-        The steps to forecast: one whole number from 1.
+        The steps to forecast: one whole number from 1. Default ``10``.
     level
-        The level of the prediction intervals: one number in (0, 1).
+        The level of the prediction intervals: one number in (0, 1). Default ``0.95``.
     nsim
-        The simulated paths for the intervals: one whole number from 10.
+        The simulated paths for the intervals: one whole number from 10. Default
+        ``1000``.
     seed
         ``NULL`` (drawn) or the seed of the simulated paths.
 
@@ -1543,7 +1570,7 @@ def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str
     (``l``, ``b``, then the seasonal starts); ``fit``, ``res`` the one-step forecasts
     and innovations; ``sigma2``; ``loglik``, ``aic``, ``aicc``, ``bic``, ``k``; ``tab``
     the criteria of every candidate fitted; ``fc``, a data frame (``h``, ``mean``,
-    ``lo``, ``hi``); ``y``, ``per``, ``level``, ``seed``.
+    ``lo``, ``hi``); ``y``, ``per``, ``level``, ``seed``, ``ic``.
 
     .. rdoc end
 
@@ -1605,20 +1632,21 @@ def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str
     Starting states: with a season, the classical decomposition of the first two
     seasons that ``hwfc()`` uses (the seasonal starts are kept fixed, normalised to sum
     0 or average 1); without, the level and trend of a least-squares line through the
-    first :math:`\min(10, n)` values. The smoothing parameters are mapped to the usual
-    region :math:`0 < \alpha < 1`, :math:`0 < \beta < \alpha`, :math:`0 < \gamma < 1 - \alpha`,
-    :math:`0.8 \le \phi \le 0.98` by logistic transforms and, with the starting level and
-    trend, optimised by the Nelder-Mead search of ``hwfc()`` (deterministic, tolerance
-    :math:`10^{-10}`, at most 2000 evaluations). A model whose recursion gives a
-    non-positive :math:`\mu_t` or level under a multiplicative component scores
-    :math:`+\infty`. Candidates: every combination of error A/M, trend N/A/Ad and
-    season N/A/M (season only when :math:`m > 1` and :math:`n \ge 2m`), less the
-    additive-error multiplicative-season models (numerically unstable, as Hyndman and
-    Khandakar exclude them) and, for series with a value :math:`\le 0`, every
-    multiplicative one. Forecasts: the mean path with :math:`\varepsilon = 0` (the exact
-    mean for additive models, the usual point forecast otherwise) and intervals from
-    ``nsim`` simulated paths with normal innovations of variance :math:`\hat\sigma^2`
-    drawn from the package generator (``cunif()``, from ``seed``).
+    first :math:`\min(10, n)` values (the level their mean without a trend). The
+    smoothing parameters are mapped to the usual region :math:`0 < \alpha < 1`,
+    :math:`0 < \beta < \alpha`, :math:`0 < \gamma < 1 - \alpha`, :math:`0.8 \le \phi \le 0.98` by
+    logistic transforms and, with the starting level and trend, optimised by the
+    Nelder-Mead search of ``hwfc()`` (deterministic, tolerance :math:`10^{-10}`, at
+    most 2000 evaluations). A model whose recursion gives a non-positive :math:`\mu_t`
+    or level under a multiplicative component scores :math:`+\infty`. Candidates: every
+    combination of error A/M, trend N/A/Ad and season N/A/M (season only when
+    :math:`m > 1` and :math:`n \ge 2m`), less the additive-error multiplicative-season
+    models (numerically unstable, as Hyndman and Khandakar exclude them) and, for
+    series with a value :math:`\le 0`, every multiplicative one. Forecasts: the mean
+    path with :math:`\varepsilon = 0` (the exact mean for additive models, the usual
+    point forecast otherwise) and intervals from ``nsim`` simulated paths with normal
+    innovations of variance :math:`\hat\sigma^2` drawn from the package generator
+    (``cunif()``, from ``seed``).
 
     **Assumptions**
 
@@ -1642,11 +1670,14 @@ def etsfit(y: Any, per: int = 1, model: str = "ZZZ", damped: Any = None, ic: str
 
     Hyndman, R. J., Koehler, A. B., Ord, J. K. and Snyder, R. D. (2008). *Forecasting
     with Exponential Smoothing: The State Space Approach*. Springer, Berlin. Chapter 2
-    (Table 2.3) and Chapter 5.
+    (Table 2.3) and Chapter 5. `https://doi.org/10.1007/978-3-540-71918-2
+    <https://doi.org/10.1007/978-3-540-71918-2>`__
 
     Hyndman, R. J., Koehler, A. B., Snyder, R. D. and Grose, S. (2002). A state space
     framework for automatic forecasting using exponential smoothing methods.
-    *International Journal of Forecasting* 18, 439-454.
+    *International Journal of Forecasting* 18(3), 439-454.
+    `https://doi.org/10.1016/S0169-2070(01)00110-8
+    <https://doi.org/10.1016/S0169-2070(01)00110-8>`__
 
     .. rdoc end
 
@@ -1673,20 +1704,21 @@ def tfarim(y: Any, x: Any = None, tf: Any = None, order: Any = (0, 0, 0), mean: 
     y
         The series, oldest first: finite numbers.
     x
-        ``NULL``, or the inputs: a numeric vector, matrix or data frame with a row per
-        time (a step: ``as.numeric(seq_along(y) >= t0)``).
+        ``NULL`` (default; no inputs: an ARIMA model of ``y``), or the inputs: a
+        numeric vector, matrix or data frame with a row per time (a step:
+        ``as.numeric(seq_along(y) >= t0)``). For ``plot()``, a result of ``tfarim()``.
     tf
         The orders of each input: ``NULL`` (all (0, 0, 0)), or a matrix (or one vector)
         with a row ``c(r, s, b)`` per input, whole numbers from 0.
     order
-        The ARIMA orders ``c(p, d, q)`` of the noise.
+        The ARIMA orders ``c(p, d, q)`` of the noise (default ``c(0, 0, 0)``).
     mean
         ``TRUE`` to fit :math:`\mu` (default when ``d`` is 0).
     xnew
-        ``NULL``, or the inputs of the periods to forecast (a row per period; with no
-        inputs, ``matrix(0, h, 0)`` for ``h`` periods).
+        ``NULL`` (default; no forecasts), or the inputs of the periods to forecast (a
+        row per period; with no inputs, ``matrix(0, h, 0)`` for ``h`` periods).
     level
-        The level of the forecast intervals: one number in (0, 1).
+        The level of the forecast intervals: one number in (0, 1). Default 0.95.
 
     Returns
     -------
@@ -1712,7 +1744,7 @@ def tfarim(y: Any, x: Any = None, tf: Any = None, order: Any = (0, 0, 0), mean: 
 
     ``plot()`` draws the series with the fitted values and, below, the estimated effect
     path of each input (the dynamic response to an intervention); it returns the effect
-    matrix.
+    matrix invisibly.
 
     **Setting and notation**
 

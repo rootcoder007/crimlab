@@ -11,7 +11,8 @@ blfeat(a = NULL, b = NULL, scr = NULL, maxlag = NULL)
 \item{a, b}{Two signatures: numeric vectors (missing values allowed), or
 both \code{NULL} when only \code{scr} is given.}
 
-\item{scr}{\code{NULL}, or a square numeric matrix of land-to-land scores.}
+\item{scr}{\code{NULL} (no sequence averages), or a square numeric matrix of
+land-to-land scores.}
 
 \item{maxlag}{Largest shift \eqn{L}{L} in positions: a whole number at
 least 0; \code{NULL} for half the shorter signature.}
@@ -21,10 +22,6 @@ A list with, when \code{a} and \code{b} are given, \code{ccf}, \code{lag}, \code
 (\eqn{m_\ell}{m_l} at \code{lag}) and \code{prof}, a data frame of \code{lag}, \code{ccf}
 and \code{n} over the shifts tried; and, when \code{scr} is given, \code{sa} (named by
 \code{k}), \code{sam} and \code{kmax}.
-
-Errors: non-numeric signatures; fewer than three overlapping present
-pairs at every shift; a signature with no variation over every overlap;
-\code{scr} not square or with missing values.
 }
 \description{
 Compares two bullet land signatures (striation heights along the land
@@ -33,7 +30,12 @@ cross-correlation over relative shifts, the shift where it is reached
 and the root-mean-square height difference there; and summarises a
 land-by-land matrix of similarity scores between two bullets by its
 sequence averages and their maximum, SAM (VanderPlas, Carriquiry,
-Hofmann, Hamby and Tai 2021, sec. 16.5.1).
+Hofmann, Hamby and Tai 2020, sec. 16.5.1).
+}
+\details{
+Errors: non-numeric signatures; fewer than three overlapping present
+pairs at every shift; a signature with no variation over every overlap;
+\code{scr} not square or with missing values.
 }
 \section{Setting and notation}{
 
@@ -70,8 +72,8 @@ stated here. Hare, Hofmann and Carriquiry (2017) define seven features
 (including consecutive matching striae and counts of matching and
 non-matching striae, from peaks and valleys of smoothed signatures); the
 handbook names them without their definitions, and the striae features
-are NOT computed here. Their random-forest score is not provided either
-(see \code{rfcls()} when available).
+are not computed here. Their random-forest score is not provided either
+(\code{\link[=rfcls]{rfcls()}} fits a random forest to features the user supplies).
 }
 
 \section{Sequence average maximum}{
@@ -135,10 +137,10 @@ blfeat(scr = scr)[c("sam", "kmax")]
 }
 \references{
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-(2021). An introduction to firearms examination for researchers in
+(2020). An introduction to firearms examination for researchers in
 statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 365-390. Chapman and
-Hall/CRC, Boca Raton. Section 16.5.1.
+Hall/CRC, Boca Raton. Section 16.5.1. \doi{10.1201/9780367527709-16}
 
 Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of
 bullet land impressions. \emph{Annals of Applied Statistics}, 11(4),

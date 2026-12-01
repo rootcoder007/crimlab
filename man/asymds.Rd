@@ -10,13 +10,13 @@ asymds(P, model = "gower", ndim = 2, maxit = 300, tol = 1e-06)
 \item{P}{A square matrix of asymmetric proximities, \code{NA} allowed on the
 diagonal.}
 
-\item{model}{\code{"gower"} or \code{"slide"}.}
+\item{model}{\code{"gower"} (the default) or \code{"slide"}.}
 
-\item{ndim}{The dimensions of the slide-vector model.}
+\item{ndim}{The dimensions of the slide-vector model. Default 2.}
 
-\item{maxit}{The most steps.}
+\item{maxit}{The most steps (default 300).}
 
-\item{tol}{The convergence tolerance on the change in stress.}
+\item{tol}{The convergence tolerance on the change in stress (default 1e-6).}
 }
 \value{
 A list of class \code{asymds}. \code{"gower"}: \code{M}, \code{N}, \code{sstot},

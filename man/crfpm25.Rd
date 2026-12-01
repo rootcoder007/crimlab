@@ -21,7 +21,7 @@ non-negative number or a vector of them (one per area, day or person).}
 Huangfu and Atkinson 2020, RR 1.02 and 1.03 per 10 micrograms per cubic
 metre) or \code{"chiast"} (incident childhood asthma, not deaths;
 Khreis et al. 2017, OR 1.05 per 4 micrograms per cubic metre, scaled to
-per 10).}
+per 10). Default \code{"allcause"}.}
 
 \item{refconc}{Counterfactual concentration below which no excess risk is
 assumed. PM2.5 default 5.8, the lower bound of the GBD 2019 theoretical
@@ -182,7 +182,8 @@ contemporaneous relationship between air pollution and crime.
 Economists}, 7(3), 555-585. \doi{10.1086/707127}
 
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
-pollution as a cause of violent crime. Working paper. Published as
+pollution as a cause of violent crime. Working paper (data from Los
+Angeles). A different study by the same authors, with data from Chicago:
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2021). Air
 pollution and criminal activity: microgeographic evidence from
 Chicago. \emph{American Economic Journal: Applied Economics}, 13(4),
@@ -216,9 +217,9 @@ attributable to ambient fine particulate matter exposure.
 \doi{10.1289/ehp.1307049}
 
 World Health Organization (2021). \emph{WHO Global Air Quality
-Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen
-Dioxide, Sulfur Dioxide and Carbon Monoxide}. Geneva: World Health
-Organization.
+Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide,
+Sulfur Dioxide and Carbon Monoxide}. Geneva: World Health Organization.
+ISBN 978-92-4-003422-8.
 }
 \seealso{
 \code{\link{attrfrac}}, \code{\link{polbrdn}},

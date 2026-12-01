@@ -19,22 +19,24 @@ irtem(
 \item{votes}{A legislator-by-vote matrix: 1 yea, 0 nay, \code{NA} absent.}
 
 \item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1.}
 
-\item{maxit}{The most iterations, for \code{irtem()}.}
+\item{maxit}{The most iterations, for \code{irtem()} (default 500).}
 
-\item{tol}{The convergence threshold.}
+\item{tol}{The convergence threshold (default 1e-6).}
 
-\item{xprior}{The prior mean and variance of the ideal points.}
+\item{xprior}{The prior mean and variance of the ideal points
+(default \code{c(0, 1)}).}
 
 \item{bprior}{The prior mean and variance of the intercepts and
-slopes.}
+slopes (default \code{c(0, 25)}).}
 
-\item{start}{\code{NULL}, or a list of the starting intercepts, slopes and
-ideal points.}
+\item{start}{\code{NULL} (the default: the start described above), or a
+list of the starting intercepts, slopes and ideal points.}
 
 \item{conv}{\code{"cor"} (1 minus the smallest correlation of old and new
-values, column by column) or \code{"abs"} (the largest absolute change).}
+values, column by column) or \code{"abs"} (the largest absolute change).
+Default \code{"cor"}.}
 }
 \value{
 A list of class \code{irtem}: \code{ideal}, \code{disc}, \code{diff} (the

@@ -15,21 +15,22 @@ tpdmc(
 )
 }
 \arguments{
-\item{pres}{The preservation: one number from 0 to 1.}
+\item{pres}{The preservation: one number from 0 to 1 (default 0).}
 
 \item{decay}{The chance to advance a stage without preservation: one
-number above 0, at most 1.}
+number above 0, at most 1 (default 0.5).}
 
 \item{mum}{The chance to mummify at full preservation: one number from 0
-to 1.}
+to 1 (default 0.5).}
 
-\item{states}{The names of the transient stages, in order.}
+\item{states}{The names of the transient stages, in order
+(default \code{c("fresh", "bloat", "active", "advanced")}).}
 
 \item{start}{The stage a drawn path starts from: a name of \code{states} or
-its number.}
+its number (default 1).}
 
 \item{steps}{The longest path drawn (it stops when absorbed): one whole
-number from 0 to 67108864 (2^26), 0 for none.}
+number from 0 to 67108864 (2^26), 0 for none (default 0).}
 
 \item{seed}{\code{NULL} (the draws follow \code{\link[=set.seed]{set.seed()}}) or a whole number
 from 0.}

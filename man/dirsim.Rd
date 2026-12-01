@@ -14,7 +14,7 @@ dirsim(n, alpha, total = 1, seed = NULL)
 at least two; their names name the columns.}
 
 \item{total}{What each composition sums to: one positive number (1 for
-shares, 1e6 for parts per million).}
+shares, 1e6 for parts per million). Default 1.}
 
 \item{seed}{\code{NULL} to draw the seed from R's generator, or one whole
 number from 0.}

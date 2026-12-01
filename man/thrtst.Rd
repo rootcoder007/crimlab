@@ -31,31 +31,33 @@ thrtst(
 \item{grp}{The group of the people stopped: labels, two groups at least,
 each with searches.}
 
-\item{area}{\code{NULL} or the area (department, precinct) of each row:
+\item{area}{\code{NULL} (default; one area, with which the threshold model
+is not identified) or the area (department, precinct) of each row:
 labels.}
 
-\item{off}{\code{NULL} or the group of the officers of each row: labels, two
-groups at least.}
+\item{off}{\code{NULL} (default; no rank-order tests) or the group of the
+officers of each row: labels, two groups at least.}
 
-\item{ref}{The reference group: a label or a position; the first group
-by default. Only with \code{grp}.}
+\item{ref}{The reference group: a label or a position; \code{NULL} (default)
+takes the first group.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 
 \item{maxit}{The quasi-Newton steps of each of the three starts of each
-fit: one whole number from 1.}
+fit: one whole number from 1 (default 2000).}
 
 \item{rank}{\code{"pair"} or \code{"joint"}: the rank-order test by pairs of officer
-groups or for all of them at once.}
+groups or for all of them at once (default \code{"pair"}).}
 
 \item{fit}{\code{"ml"} or \code{"bayes"}: the threshold model by maximum likelihood
-or by Bayesian inference.}
+or by Bayesian inference (default \code{"ml"}).}
 
-\item{chains}{The chains of the Bayesian fit: one whole number from 2.}
+\item{chains}{The chains of the Bayesian fit: one whole number from 2
+(default 4).}
 
 \item{iter}{The steps of each chain, half of them warm-up: one whole
-number from 20.}
+number from 20 (default 1000).}
 
 \item{seed}{The seed of the Bayesian fit: \code{NULL} to draw it from R's
 generator, or one whole number from 0.}

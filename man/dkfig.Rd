@@ -18,25 +18,27 @@ dkfig(
 )
 }
 \arguments{
-\item{v}{\code{NULL}, or survey (true) victimisation rates: numbers from 0 to
-1.}
+\item{v}{\code{NULL} (no \code{bnd}), or the survey's victimisation rates:
+numbers from 0 to 1.}
 
-\item{r}{The recorded rates: one number or one per \code{v}, from 0 to 1.}
+\item{r}{The recorded rates, needed with \code{v}: one number or one per
+\code{v}, from 0 to 1.}
 
 \item{amax, bmax}{The largest false-positive and false-negative rates of
-the survey: numbers from 0, with a sum below 1.}
+the survey: numbers from 0, with a sum below 1.
+Defaults \code{amax = 0}, \code{bmax = 0}.}
 
-\item{thr}{\code{NULL}, or a threshold above every \code{v}.}
+\item{thr}{\code{NULL} (no \code{brk}), or a threshold above every \code{v}.}
 
-\item{va, ra, rb}{\code{NULL}, or the survey's offences of the covered type,
-the recorded ones of that type (both above 0, \code{ra} at most \code{va}) and
-the recorded offences of the uncovered type (from 0).}
+\item{va, ra, rb}{\code{NULL} (no \code{cmp}), or the survey's offences of the
+covered type, the recorded ones of that type (both above 0, \code{ra} at
+most \code{va}) and the recorded offences of the uncovered type (from 0).}
 
 \item{lam}{The least ratio of the uncovered type's recording rate to the
-covered type's: above 0, at most 1.}
+covered type's: above 0, at most 1. Default \code{1}.}
 
-\item{k}{\code{NULL}, or the number of offences in each incident: whole
-numbers from 1.}
+\item{k}{\code{NULL} (no \code{hier}), or the number of offences in each
+incident: whole numbers from 1.}
 }
 \value{
 An object of class \code{dkfig}, a list: \code{bnd} (with \code{v}: \code{v}, \code{r},
@@ -56,9 +58,9 @@ limits on the errors (Manski 2003).
 \itemize{
 \item With a survey rate \code{v} and a recorded rate \code{r}, and survey false
 positives at most \code{amax} and false negatives at most \code{bmax}, the true
-rate lies in \verb{[max(r, (v - amax) / (1 -} \verb{amax)), min(1, v / (1 -}
-\verb{bmax))]} and the dark figure (true minus recorded) in that interval
-shifted by \code{r}. Given \code{thr}, \code{brk} is the largest \code{bmax} under which
+rate lies in \verb{[max(r, (v - amax) / (1 - amax)), min(1, v / (1 - bmax))]}
+and the dark figure (true minus recorded) in that interval shifted by
+\code{r}. Given \code{thr}, \code{brk} is the largest \code{bmax} under which
 the conclusion "the true rate is below \code{thr}" survives: \code{1 - v / thr}.
 \item When the survey covers only some offences (type A, \code{va} of them, \code{ra}
 recorded) and the recorded count of the rest is \code{rb}, recorded at no
@@ -89,8 +91,8 @@ the dark figure \eqn{\theta - r}{theta - r} in \verb{[lo - r, hi - r]};
 \code{ratio} is \code{hi / r} (\code{NA} when \eqn{r = 0}). When the data contradict
 the assumptions (\eqn{r > v / (1 - \beta_{\max})}{r > v / (1 - bmax)})
 the set is empty: \code{lo}, \code{hi}, \code{dlo}, \code{dhi} and \code{ratio} are then \code{NaN}
-for that row and a warning names the rows (before 0.1.0 a point
-\eqn{[lo, lo]} was returned silently). \code{brk} \eqn{= 1 - v/\mathrm{thr}}{= 1 -
+for that row and a warning names the rows. \code{brk} \eqn{= 1 -
+v/\mathrm{thr}}{= 1 -
 v / thr} is
 the supremum of \eqn{\beta_{\max}}{bmax} for which \eqn{v / (1 -
 \beta_{\max}) < \mathrm{thr}}{v / (1 - bmax) < thr}, so the conclusion

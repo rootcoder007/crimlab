@@ -18,9 +18,10 @@ tpsurf(x, y, z, lam = 0, nx = 50L, ny = nx)
 
 \item{z}{The value at each point.}
 
-\item{lam}{The smoothing: one number from 0 (0 interpolates).}
+\item{lam}{The smoothing: one number from 0 (0 interpolates). Default 0.}
 
-\item{nx, ny}{The size of the grid: whole numbers from 2 to 1000.}
+\item{nx, ny}{The size of the grid: whole numbers from 2 to 1000
+(default 50; \code{ny} defaults to \code{nx}).}
 
 \item{...}{Not used by \code{print()}; for \code{plot()}, passed to
 \code{\link[graphics:image]{graphics::image()}}.}

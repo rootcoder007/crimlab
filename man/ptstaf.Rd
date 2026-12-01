@@ -25,19 +25,19 @@ data: numbers from 0 (or the obligated hours, with \code{tpc = 1}).}
 \item{tpc}{The mean time per call, in hours: numbers from 0.}
 
 \item{bkup}{The share of calls with a back-up unit: numbers from 0
-(0.25 in Wilson and Weiss's examples).}
+(0.25 in Wilson and Weiss's examples). Default 0.}
 
 \item{plen}{The hours of the period in a day: numbers in (0, 24] (8 for
-a shift, 1 for an hour).}
+a shift, 1 for an hour). Default 8.}
 
 \item{days}{The days the counts cover: positive numbers (365 for a
-year, 1 for a day's or an hour's average).}
+year, 1 for a day's or an hour's average). Default 365.}
 
 \item{share}{The share of on-duty time to be spent on calls: numbers in
-(0, 1].}
+(0, 1]. Default \code{1/3}.}
 
-\item{srf}{The shift-relief factor: positive numbers (1 for officers on
-duty only).}
+\item{srf}{The shift-relief factor: positive numbers (1, the default,
+for officers on duty only).}
 
 \item{on}{\code{NULL}, or the officers on duty now in each period: positive
 numbers (for the saturation index).}

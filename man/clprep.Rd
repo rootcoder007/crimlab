@@ -34,9 +34,9 @@ file) feed the arguments of one of crimlab's generic functions, so that
 \code{generic(clprep(data, preset))} gives the published analysis while the
 same generic runs on anyone's data given as plain vectors. A preset
 describes a layout and ships no data: the user supplies the table. The
-columns a preset reads, as \code{clprep()} lists them, are the layout a table
-needs (what a zero-row template would hold); \code{\link[=prechk]{prechk()}} checks a table
-against them.
+columns a preset reads (directly, in a filter or in a recipe) are the
+layout a table needs (what a zero-row template would hold); \code{\link[=prechk]{prechk()}}
+checks a table against them.
 }
 \details{
 The presets are rows of \code{presets.tsv} (in the installed package's \code{presets}
@@ -97,8 +97,9 @@ and gentrified when it is eligible and
 Every other recode copies, relabels or counts.
 
 Rows with a missing value in any column the preset reads are dropped,
-as the source analyses drop them; their number is the attribute
-\code{drop}.
+as the source analyses drop them, and so are the rows a \code{filter} leaves
+out and those a mapping sends to \code{NA}. Their number is the attribute
+\code{drop}; rows a recipe removes are not counted in it.
 
 Outside R, \code{clab_jrun()} (the command line, Python and the bindings)
 gives the same result: \code{args}, the generic's arguments, beside \code{preset},

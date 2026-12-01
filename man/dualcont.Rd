@@ -18,7 +18,8 @@ dualcont(x, well, distress, conflvl = 0.95)
 A data frame of class \code{dualcont} with \code{group},
 \code{wellness}, \code{wello}, \code{welup}, \code{distress},
 \code{distrlo}, \code{distrup}, \code{strratio},
-\code{ratiolo}, \code{ratioup} and \code{usewithcau}.
+\code{ratiolo}, \code{ratioup} and \code{usewithcau}; the attribute
+\code{labels} names the two indicators.
 }
 \description{
 For each group, one wellness indicator against one distress indicator, each

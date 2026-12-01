@@ -60,7 +60,7 @@ again as R tries it.
 }
 
 \examples{
-\dontrun{
+\donttest{
 # needs the internet
 updchk()
 }

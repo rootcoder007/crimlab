@@ -11,17 +11,21 @@ ediv(x, sig = 0.05, nperm = 199, minseg = 30, alpha = 1, seed = NULL)
 }
 \arguments{
 \item{x}{The series: finite numbers in time order, or a matrix with a
-row per time.}
+row per time. For \code{plot()}, an \code{ediv} result.}
 
-\item{sig}{The significance level of each split: one number in (0, 1).}
+\item{sig}{The significance level of each split: one number in (0, 1].
+Default \code{0.05}.}
 
-\item{nperm}{The permutations of each test: one whole number from 1.}
+\item{nperm}{The permutations of each test: one whole number from 1.
+Default \code{199}.}
 
-\item{minseg}{The shortest segment: one whole number from 2.}
+\item{minseg}{The shortest segment: one whole number from 2. Default \code{30}.}
 
-\item{alpha}{The distance index: one number in (0, 2].}
+\item{alpha}{The distance index: one number in (0, 2]. Default \code{1}.}
 
-\item{seed}{\code{NULL} (drawn) or the seed of the permutations.}
+\item{seed}{\code{NULL} (the default: drawn from R's generator, so
+\code{\link[=set.seed]{set.seed()}} fixes it) or the seed of the permutations: a whole
+number from 0 to 2147483647.}
 
 \item{...}{Graphical parameters passed to \code{plot()}, for \code{plot.ediv()}.}
 
@@ -122,7 +126,8 @@ American Statistical Association} 109(505), 334-345.
 
 Szekely, G. J. and Rizzo, M. L. (2005). Hierarchical clustering via
 joint between-within distances: extending Ward's minimum variance
-method. \emph{Journal of Classification} 22, 151-183.
+method. \emph{Journal of Classification} 22(2), 151-183.
+\doi{10.1007/s00357-005-0012-9}
 }
 \seealso{
 \code{\link[=cpelt]{cpelt()}} for changes in mean with a penalty.

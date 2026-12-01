@@ -11,7 +11,8 @@ lrfpp(m, f, fn = 0)
 
 \item{f}{The false positive probability: numbers from 0, below 1.}
 
-\item{fn}{The false negative probability: numbers from 0, below 1.}
+\item{fn}{The false negative probability: numbers from 0, below 1.
+Default \code{0}.}
 }
 \value{
 A data frame, one row per case: \code{m}, \code{f}, \code{fn}, \code{lr} and
@@ -69,15 +70,12 @@ end of the ratio.
 \section{Assumptions}{
 
 The false positive probability applies to this case (proficiency results
-need not); a false positive is equally likely whatever the true source's
+need not) and is the same for every case of the laboratory; its value is
+an input (from proficiency tests, say), and its uncertainty is not
+carried. A false positive is equally likely whatever the true source's
 profile; the reported match and the coincidental match are the only
 routes to \eqn{R}; relatives of the person of interest are not among the
 alternatives.
-
-
-A false positive probability that is the same for every case of the
-laboratory, independent of the profiles' match; its value is an input
-(from proficiency tests, say), and its uncertainty is not carried.
 }
 
 \section{Edge cases}{
@@ -107,10 +105,11 @@ Thompson, W. C., Taroni, F. and Aitken, C. G. G. (2003). How the
 probability of a false positive affects the value of DNA evidence.
 \emph{Journal of Forensic Sciences}, 48(1), 47-54. \doi{10.1520/JFS2001171}
 
-Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D.
 H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 1,
 section 1.8.3. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-1}
 }
 \seealso{
 \code{\link[=gtmp]{gtmp()}}, \code{\link[=bbxerr]{bbxerr()}}, \code{\link[=lrpost]{lrpost()}}.

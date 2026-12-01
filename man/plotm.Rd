@@ -411,4 +411,5 @@ tables. \emph{Journal of the American Statistical Association}, 89(425),
 Friendly, M. and Meyer, D. (2016). \emph{Discrete Data Analysis with R:
 Visualization and Modeling Techniques for Categorical and Count Data}.
 Chapman and Hall/CRC, Boca Raton. Chapter 5, section 5.2.
+\doi{10.1201/b19022}
 }

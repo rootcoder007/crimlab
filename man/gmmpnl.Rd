@@ -36,8 +36,9 @@ gmmpnl(
 \item{y}{The count of each row (a unit in a period): numbers from 0.}
 
 \item{x}{\code{NULL} or the regressors: a numeric matrix or data frame, one
-row per row of \code{y}; the column names name them. For \code{plot()}, a
-\code{gmmpnl} result.}
+row per row of \code{y}; the column names name them. \code{NULL}, the default,
+leaves the lags of \code{y} (and the time dummies and constant) as the
+only regressors. For \code{plot()}, a \code{gmmpnl} result.}
 
 \item{unit}{The unit of each row: labels.}
 
@@ -48,14 +49,15 @@ per period.}
 (default 1, the first-order model of Arellano and Bond 1991, eq 1).}
 
 \item{gmm}{\code{NULL} or the names of columns of \code{x} instrumented
-GMM-style, as the lagged outcome is.}
+GMM-style, as the lagged outcome is. \code{NULL}, the default, makes
+GMM-style instruments for the lagged outcome only.}
 
 \item{iv}{\code{NULL} (every column of \code{x} not in \code{gmm}) or the names of the
 columns of \code{x} that instrument themselves, IV-style; \code{character(0)}
 for none.}
 
 \item{z}{\code{NULL} or excluded IV-style instruments: a numeric matrix or
-data frame, one row per row of \code{y}.}
+data frame, one row per row of \code{y}. \code{NULL}, the default, adds none.}
 
 \item{lagmin, lagmax}{The lags of the GMM-style instruments: one value,
 or one per GMM-style variable (the lagged outcome first); whole
@@ -100,7 +102,7 @@ system GMM; ignored by difference GMM, which removes it.}
 \item{ar}{The highest order of the Arellano-Bond tests: a whole number
 from 0 (default 2, as xtabond2).}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{...}{Passed to the base-graphics call.}
 
@@ -267,7 +269,7 @@ included; Andreatta et al. (2023, p. 1376) pass such residuals of the
 dynamic model to Pesaran's test of cross-sectional dependence
 (\code{\link[=pcdtst]{pcdtst()}}) and to Moran's I for each year (\code{\link[=gmoran]{gmoran()}}).
 
-\strong{Andreatta et al. (2023), step by step.} Their table 3 is one-step
+Andreatta et al. (2023), step by step. Their table 3 is one-step
 system GMM with robust errors "with small-sample adjustments" (note):
 \code{type = "system"}, \code{steps = 1}, \code{robust = TRUE}, \code{small = TRUE}; time
 effects, \code{tdum = TRUE}; the lagged rate, \code{ylag = 1}, and the four

@@ -32,8 +32,8 @@ ncvrt(
 \code{WGTPERCY}, \code{V2117}, \code{V2118}) or the household file (for property
 crimes: \code{IDHH}, \code{YEARQ}, \code{WGTHHCY}, \code{V2117}, \code{V2118}).}
 
-\item{type}{The type of crime: one of the names above, or \code{V4529}
-codes.}
+\item{type}{The type of crime: one of the names above (\code{"violent"} by
+default), or \code{V4529} codes.}
 
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
 domains (sex, age group, region): a characteristic of the person or
@@ -50,7 +50,7 @@ States.}
 \item{cap}{The most victimisations a series counts for: a whole number
 from 6, 10 by default (BJS since 2012).}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{est}{\code{"rate"} (the default), \code{"total"}, the number of
 victimisations, \code{"prev"}, the prevalence, or \code{"incident"}, the number
@@ -74,7 +74,7 @@ not flagged: 30 by default.}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers, the last \code{Inf} for a group without
-an end.}
+an end. Default \code{c(1993, 1997, 2006, 2016, Inf)}.}
 
 \item{prev}{For \code{est = "prev"}, the method: \code{"ovam"} (the default),
 \code{"old"} or \code{"oiam"}.}
@@ -459,7 +459,7 @@ Springer. \doi{10.1007/978-0-387-35099-8}
 
 Rust, K. F. and Rao, J. N. K. (1996). Variance estimation for complex
 surveys using replication techniques. \emph{Statistical Methods in Medical
-Research}, 5(3), 283-310.
+Research}, 5(3), 283-310. \doi{10.1177/096228029600500305}
 
 Berg, E. and Tapp, S. N. (2024). \emph{A New Measure of Prevalence for the
 National Crime Victimization Survey}. NCJ 307554. Bureau of Justice
@@ -468,6 +468,7 @@ Statistics, Washington, DC.
 Berzofsky, M., Zimmer, S. and Krebs, C. (2024). \emph{National Crime
 Victimization Survey: Prevalence Estimation Methods}. NCJ 308745. RTI
 International, for the Bureau of Justice Statistics, Washington, DC.
+\doi{10.21428/cb6ab371.8c56e13f}
 
 Bureau of Justice Statistics (2017). \emph{National Crime Victimization
 Survey, 2016: Technical Documentation}. NCJ 251442. Washington, DC.

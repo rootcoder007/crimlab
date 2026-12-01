@@ -41,44 +41,47 @@ columns, one row per observation. For \code{print()}, a result of
 \item{fold}{The fold of each row (numbers, or labels), at least two
 folds.}
 
-\item{m}{\code{NULL}, or the predicted outcome \eqn{\hat m(X_i)}{m(X_i)} of
+\item{m}{\code{NULL} (random forests estimate both nuisances), or the
+predicted outcome \eqn{\hat m(X_i)}{m(X_i)} of
 each row (out of fold); with \code{ps}.}
 
-\item{ps}{\code{NULL}, or the propensity of each row, above 0 and below 1;
-with \code{m}.}
+\item{ps}{\code{NULL} (estimated with \code{m}), or the propensity of each row,
+above 0 and below 1; with \code{m}.}
 
-\item{score}{\code{NULL}, or doubly robust scores: an n x 2 matrix
+\item{score}{\code{NULL} (the R-learner forest on \code{y} and \code{d}), or doubly
+robust scores: an n x 2 matrix
 (untreated, treated), a vector of effect scores, or the result of
 \code{\link[=dmlx]{dmlx()}} with \code{arm = TRUE} (its \code{score}); \code{y}, \code{d}, \code{m} and
 \code{ps} are then not used.}
 
-\item{newx}{\code{NULL}, or a matrix with the columns of \code{x}: effects there
-from the mean of the fold forests.}
+\item{newx}{\code{NULL} (no \code{new} in the result), or a matrix with the
+columns of \code{x}: effects there from the mean of the fold forests.}
 
-\item{ntree}{Trees per forest, at least 2 (rounded up to even).}
+\item{ntree}{Trees per forest, at least 2 (rounded up to even).
+Default \code{500}.}
 
 \item{mtry}{Columns tried at each split; \code{NULL} is
 \code{min(ceiling(sqrt(p) + 20), p)}.}
 
 \item{minnode}{The smallest number of rows of a child (and of rows
-on each side of the mean treatment residual in it).}
+on each side of the mean treatment residual in it). Default \code{5}.}
 
 \item{frac}{The share \eqn{f} of the training rows in each tree, above
-0 and at most 0.5.}
+0 and at most 0.5. Default \code{0.5}.}
 
-\item{hon}{\code{TRUE} for honest trees.}
+\item{hon}{\code{TRUE} for honest trees. Default \code{TRUE}.}
 
 \item{imb}{The smallest share of a node each child must hold, at
-least 0 and below 0.5.}
+least 0 and below 0.5. Default \code{0.05}.}
 
 \item{trim}{The clipping of the forest propensities, at least 0 and
-below 0.5 (not applied to \code{ps}).}
+below 0.5 (not applied to \code{ps}). Default \code{0.01}.}
 
 \item{seed}{A whole number: the seeds of the nuisance forests are
 \code{seed + k} and of the causal forests \code{seed + 1000 + k}. The forests
-draw from their own generator: R's random state is not used.}
+draw from their own generator: R's random state is not used. Default \code{1}.}
 
-\item{level}{The confidence level of each interval.}
+\item{level}{The confidence level of each interval. Default 0.95.}
 
 \item{...}{Not used here.}
 }
@@ -206,9 +209,9 @@ in L_b(x)) / |L_b(x)|}),
   Ybar_a) / sum_i alpha_i(x) (Dt_i - Dbar_a)^2,}
 \code{NA} when the denominator is below \eqn{10^{-12}}{1e-12}. With scores,
 \eqn{\hat\tau(x) = \sum_i \alpha_i(x) \Gamma_i}{tau(x) = sum_i
-alpha_i(x) G_i}. For a row of fold \eqn{k} and for \code{newx} (the mean
-over the \eqn{K} fold forests) the forests of the folds are used as
-described above.
+alpha_i(x) G_i}. A row of fold \eqn{k} takes its effect from the
+forest of fold \eqn{k}; a row of \code{newx} takes the mean of the effects
+and of the variances of the \eqn{K} fold forests.
 }
 
 \section{Variance and interval}{
@@ -262,7 +265,7 @@ For each fold \eqn{k}{k}: (1) the nuisance forests on \eqn{T_k}{T_k}
 section Trees on \eqn{T_k}{T_k} (seed \code{seed + 1000 + k}), each tree
 grown greedily by the gradient criterion until no node can be split;
 (3) the estimate and its variance at the rows of fold \eqn{k}{k}, as
-below. Then the AIPW scores and the average effect over all rows. No
+above. Then the AIPW scores and the average effect over all rows. No
 iterative fitting: each tree is a fixed number of greedy splits. Cost
 about \eqn{O(K B\, \mathrm{mtry}\, N \log N)}{O(K B mtry N log N)}.
 }

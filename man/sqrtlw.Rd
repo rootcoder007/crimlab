@@ -12,10 +12,10 @@ units).}
 
 \item{units}{The units deployed: one positive number.}
 
-\item{busy}{The share of units busy: one number from 0, below 1.}
+\item{busy}{The share of units busy: one number from 0, below 1. Default \code{0}.}
 
 \item{metric}{\code{"euclid"} (straight lines) or \code{"grid"} (right-angle
-streets).}
+streets). Default \code{"euclid"}.}
 
 \item{speed}{\code{NULL} or the travel speed (distance per unit time): one
 positive number.}

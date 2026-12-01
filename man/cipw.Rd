@@ -12,7 +12,8 @@ cipw(treat, ps, trimlo = 0.01, trimhi = 0.99)
 \item{ps}{Propensity scores in \eqn{[0, 1]}, the length of \code{treat};
 \code{NA} allowed.}
 
-\item{trimlo, trimhi}{The clamp bounds, \verb{0 < trimlo < trimhi < 1}.}
+\item{trimlo, trimhi}{The clamp bounds, \verb{0 < trimlo < trimhi < 1}:
+0.01 and 0.99 by default.}
 }
 \value{
 The weights, the length of \code{treat}.

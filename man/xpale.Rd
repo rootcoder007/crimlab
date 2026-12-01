@@ -11,7 +11,8 @@ xpale(x, f, v, y = NULL, nbin = 10, lctl = list())
 }
 \arguments{
 \item{x}{The rows at which to predict: a numeric matrix, its column
-names those \code{f} sees, no missing values.}
+names those \code{f} sees, no missing values; for \code{print()}, a result
+of \code{xpale()}.}
 
 \item{f}{The prediction function: a function of a numeric matrix
 returning one finite number per row, or the names of learners of
@@ -20,14 +21,15 @@ returning one finite number per row, or the names of learners of
 \item{v}{The input: the name or the number of one column of \code{x}.}
 
 \item{y}{The outcome at the rows of \code{x}, needed only to fit the learners
-named in \code{f}.}
+named in \code{f} (default \code{NULL}).}
 
 \item{nbin}{The intervals asked for: one whole number from 1 to
-67108864.}
+67108864 (default 10).}
 
 \item{lctl}{The settings of the learners named in \code{f}: a list named by
 arguments of \code{\link[=suplrn]{suplrn()}} (\code{fam}, \code{nfold}, \code{fold}, \code{disc}, \code{alpha},
-\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function.}
+\code{nlam}, \code{nfin}, \code{ntree}, \code{mtry}, \code{seed}); empty for a function
+(default \code{list()}).}
 
 \item{...}{Not used by \code{print()}.}
 }

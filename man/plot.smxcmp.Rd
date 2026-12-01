@@ -16,7 +16,8 @@
 
 \item{main}{Title, or \code{NULL} for the default.}
 
-\item{ndim}{For \code{smxsim}: the dimensionality drawn.}
+\item{ndim}{For \code{smxsim}: the dimensionality drawn
+(default \code{x$cells$ndim[1]}).}
 }
 \value{
 Invisibly, \code{x}.

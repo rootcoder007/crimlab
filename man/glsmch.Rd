@@ -24,23 +24,25 @@ rows.}
 \item{r}{Recovered fragment: a matrix of replicates with the columns of
 \code{k}, or a vector of its mean concentrations (one per element).}
 
-\item{nsd}{\eqn{k}{k}, the number of SDs of the match interval: positive.}
+\item{nsd}{\eqn{k}{k}, the number of SDs of the match interval: positive.
+Default \code{4}.}
 
-\item{rsd}{\eqn{c}{c}, the minimum relative SD: at least 0.}
+\item{rsd}{\eqn{c}{c}, the minimum relative SD: at least 0. Default \code{0.03}.}
 
-\item{mthd}{\code{"astm"}, \code{"t"} or \code{"t2"}: the criterion.}
+\item{mthd}{\code{"astm"}, \code{"t"} or \code{"t2"}: the criterion. Default \code{"astm"}.}
 
 \item{level}{Level of the \code{"t"} intervals and of the \code{"t2"} test: one
-number strictly between 0 and 1.}
+number strictly between 0 and 1. Default \code{0.95}.}
 
 \item{log}{\code{TRUE} to compare natural logarithms (all concentrations then
-positive).}
+positive). Default \code{FALSE}.}
 
 \item{sim}{\code{NULL}, or a list with \code{v} (the covariance matrix of the log
 concentrations, \eqn{p \times p}{p x p}, positive definite) and
 optionally \code{delta} (default \code{seq(0, 0.3, by = 0.05)}), \code{nrep} (3),
 \code{nsim} (10000), \code{wdf} (\code{NULL}: no Wishart draw), \code{tdf} (\code{Inf}: normal;
-otherwise above 2) and \code{seed} (\code{NULL}).}
+otherwise above 2) and \code{seed} (\code{NULL}: R's generator in its current
+state).}
 }
 \value{
 A list of class \code{glsmch} (plot method: the match rates of
@@ -67,7 +69,7 @@ n SD" match interval (E2330, E2927, E2926), by per-element two-sample t
 intervals, or by Hotelling's two-sample \eqn{T^2}{T^2} test; and, from a
 covariance matrix of the log concentrations, simulates the rate at which
 the chosen criterion declares a match when the true means differ by
-\eqn{\delta}{delta} on the log scale (Pan, Chen and Kafadar 2021, sec.
+\eqn{\delta}{delta} on the log scale (Pan, Chen and Kafadar 2020, sec.
 18.3-18.4; Pan and Kafadar 2018).
 }
 \section{Setting and notation}{
@@ -127,15 +129,15 @@ d' S_p^{-1} d, F = (m + n - p - 1) / ((m + n - 2) p) T^2 ~ F(p, m + n - p
 under \eqn{H_0: \mu_X = \mu_Y}{H0: mu_X = mu_Y}, exactly for normal
 replicates with a common covariance (Hotelling 1931); \code{p} is the upper
 tail. \code{match} when \eqn{p > 1 - \gamma}{p > 1 - level}. Needs \eqn{m + n
-- 2 \ge p}{m + n - 2 >= p} and \eqn{S_p}{S_p} of full rank, which the
-handbook's point is that casework rarely has.
+- 2 \ge p}{m + n - 2 >= p} and \eqn{S_p}{S_p} of full rank; the
+handbook's point is that casework rarely has them.
 }
 
 \section{Simulated match rates (sim)}{
 
 \code{sim} gives \eqn{V}{V}, a \eqn{p \times p}{p x p} covariance of the log
 concentrations of one replicate. For each \eqn{\delta}{delta} and each of
-\code{nsim} runs (Pan, Chen and Kafadar 2021, sec. 18.4.1, steps 1-6): (2) when
+\code{nsim} runs (Pan, Chen and Kafadar 2020, sec. 18.4.1, steps 1-6): (2) when
 \code{wdf} is given, \eqn{\hat V_1, \hat V_2}{V1^, V2^} are drawn independently
 as \eqn{W / \nu}{W / nu}, \eqn{W \sim \mathrm{Wishart}_p(\nu, V)}{W ~
 Wishart_p(nu, V)}, \eqn{\nu}{nu} = \code{wdf}, so that their mean is
@@ -199,14 +201,14 @@ glsmch(k, c(30400, 2321, 240), log = TRUE,
        sim = list(v = v, delta = c(0, 0.1, 0.2), nsim = 500, seed = 1))
 }
 \references{
-Pan, K., Chen, J. and Kafadar, K. (2021). Forensic glass evidence. In
+Pan, K., Chen, J. and Kafadar, K. (2020). Forensic glass evidence. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook
 of Forensic Statistics}, 411-442. Chapman and Hall/CRC, Boca Raton.
-Table 18.1 and sections 18.3-18.4.
+Table 18.1 and sections 18.3-18.4. \doi{10.1201/9780367527709-18}
 
 Pan, K. and Kafadar, K. (2018). Statistical modeling and analysis of
 trace element concentrations in forensic glass evidence. \emph{Annals of
-Applied Statistics}, 12(2), 788-814. \doi{10.1214/18-AOAS1187}
+Applied Statistics}, 12(2), 788-814. \doi{10.1214/18-AOAS1180}
 
 Hotelling, H. (1931). The generalization of Student's ratio. \emph{Annals
 of Mathematical Statistics}, 2(3), 360-378.

@@ -13,10 +13,10 @@ by membership: \code{"100"}, \code{"010"}, \code{"001"}, \code{"110"}, \code{"10
 \code{"111"}. Counts from 0.}
 
 \item{kappa}{The largest factor by which being on one list changes the
-odds of being on the other: one number from 1 (two lists).}
+odds of being on the other: one number from 1 (two lists). Default \code{1}.}
 
-\item{int}{\code{NULL}, or three-way log interactions at which to give the
-missing cell (three lists).}
+\item{int}{\code{NULL} (no \code{sens}), or three-way log interactions at which
+to give the missing cell (three lists).}
 }
 \value{
 An object of class \code{crcap}, a list: \code{type} (\code{"two"} or

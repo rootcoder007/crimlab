@@ -32,11 +32,11 @@ including, 1 (0, the default, ignores population structure).}
 locus (one value, or one per locus).}
 
 \item{mum}{The maternal mutation rate per locus (0: maternal mutation
-not considered).}
+not considered). Default \code{0}.}
 
 \item{steps}{The shares \eqn{s_1, s_2, \dots}{s_1, s_2, ...} of
 mutations of one, two, ... repeat steps (the book's example: 0.9 for
-single steps).}
+single steps). Default \code{0.9}.}
 }
 \value{
 A list: \code{locus}, a data frame with \code{locus} and \code{idx} (\code{NaN} where
@@ -69,7 +69,7 @@ an unrelated man. The combined index is the product over loci and
 \code{\link[=kinidx]{kinidx()}}. A probability of paternity at prior odds of 1 is a
 convention, not a finding: other priors give other values.
 
-With \eqn{\theta}{theta} = \code{theta} above 0 (Weir 2021, sec. 12.2.2.2,
+With \eqn{\theta}{theta} = \code{theta} above 0 (Weir 2020, sec. 12.2.2.2,
 Table 12.4), \eqn{X} is unchanged and the paternal allele of an
 unrelated father is drawn after the four alleles of the mother and the
 alleged father, by the sampling formula of \code{\link[=kinidx]{kinidx()}}:
@@ -123,9 +123,9 @@ book's formulas have no coancestry), and so is \code{mu} without the mother.
 The first edition of the book (2005) was not available to check; the
 citation is to the second.
 
-Dawid and Mortera (2021, ch. 8, sec. 8.5.2) work a disputed paternity case at
+Dawid and Mortera (2020, ch. 8, sec. 8.5.2) work a disputed paternity case at
 marker D7S820 (likelihood ratio 3.01, which this function reproduces); Weir
-(2021, ch. 12, Table 12.4) gives the paternity index for structured
+(2020, ch. 12, Table 12.4) gives the paternity index for structured
 populations, with \eqn{\theta}{theta}.
 }
 \section{Setting and notation}{
@@ -164,13 +164,15 @@ Evett, I. W. and Weir, B. S. (1998). \emph{Interpreting DNA Evidence:
 Statistical Genetics for Forensic Scientists}. Sinauer Associates,
 Sunderland, MA. Chapter 7.
 
-Dawid, A. P. and Mortera, J. (2021). Bayesian networks in forensic science.
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science.
 In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 8. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-8}
 
-Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
+Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H.
 and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, ch. 12.
 Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+\doi{10.1201/9780367527709-12}
 
 Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016).
 \emph{Forensic DNA Evidence Interpretation}, 2nd ed. CRC Press, Boca Raton.

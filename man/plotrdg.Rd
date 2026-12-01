@@ -26,7 +26,7 @@ plotgain(x, grp = NULL, ..., main = NULL, col = NULL, pal = NULL)
 
 \item{bw}{The kernel bandwidth: one positive number or a rule known to
 \code{\link[stats:density]{stats::density()}} (\code{"nrd0"}, \code{"nrd"}, \code{"ucv"}, \code{"bcv"}, \code{"sj"},
-\code{"sj-ste"}, \code{"sj-dpi"}).}
+\code{"sj-ste"}, \code{"sj-dpi"}). Default \code{"nrd0"}.}
 
 \item{...}{Passed to the base-graphics call that draws the frame.}
 
@@ -40,7 +40,7 @@ name for \code{\link[=blpal]{blpal()}}.}
 \item{y}{For \code{plothex()}, numbers, one per value of \code{x}.}
 
 \item{bins}{The number of hexagons across: one whole number from 2 to
-500.}
+500, 30 by default.}
 }
 \value{
 Invisibly, a data frame of what was drawn: \code{grp}, \code{x} and \code{y}

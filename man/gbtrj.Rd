@@ -28,11 +28,13 @@ gbtrj(
 from 0, or 0 and 1; \code{NA} for a period not observed.}
 
 \item{time}{The name of the column of periods (years or ages):
-numbers.}
+numbers. Default \code{"time"}.}
 
-\item{k}{The number of groups: a whole number from 1 to 10.}
+\item{k}{The number of groups: a whole number from 1 to 10, 2 by
+default.}
 
-\item{deg}{The degree of the polynomials: a whole number from 0 to 5.}
+\item{deg}{The degree of the polynomials: a whole number from 0 to 5,
+2 by default.}
 
 \item{model}{\code{"poisson"} (the default), \code{"zip"}, \code{"logit"} or
 \code{"cnorm"}.}
@@ -40,12 +42,13 @@ numbers.}
 \item{lo, hi}{For \code{"cnorm"}, the censoring points: \code{NULL} for the
 smallest and the largest \code{y}.}
 
-\item{starts}{The number of starts: a whole number from 1 to 5.}
+\item{starts}{The number of starts: a whole number from 1 to 5, 1 by
+default.}
 
-\item{maxit}{The most iterations of each start.}
+\item{maxit}{The most iterations of each start: 500 by default.}
 
 \item{tol}{The relative change of the log-likelihood that ends the
-iterations.}
+iterations: \code{1e-10} by default.}
 }
 \value{
 An object of class \code{gbtrj}, a list: \code{groups} (\code{group},
@@ -211,7 +214,7 @@ based on mixture models for estimating developmental trajectories.
 
 Nagin, D. S. and Odgers, C. L. (2010). Group-based trajectory
 modeling in clinical research. \emph{Annual Review of Clinical
-Psychology}, 6, 109-138.
+Psychology}, 6(1), 109-138.
 \doi{10.1146/annurev.clinpsy.121208.131413}
 
 Nagin, D. S. and Tremblay, R. E. (2005). Developmental trajectory
@@ -229,7 +232,7 @@ elasticities with PIMS data. \emph{Marketing Science}, 12(1), 103-124.
 
 Louis, T. A. (1982). Finding the observed information matrix when
 using the EM algorithm. \emph{Journal of the Royal Statistical Society,
-Series B}, 44(2), 226-233.
+Series B}, 44(2), 226-233. \doi{10.1111/j.2517-6161.1982.tb01203.x}
 }
 \seealso{
 \code{\link[=wdlng]{wdlng()}} for the long form; \code{\link[=crcar]{crcar()}} for careers;

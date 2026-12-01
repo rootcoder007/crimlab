@@ -12,15 +12,16 @@ spfprd(nspf, cmf = NULL, cal = 1, obs = NULL, k = NULL, proj = FALSE)
 \item{cmf}{\code{NULL} (all 1), the combined CMF of each site, or a matrix
 of CMFs with a row per site (with one site: a vector of its CMFs).}
 
-\item{cal}{The calibration factor: positive.}
+\item{cal}{The calibration factor: positive (default 1).}
 
-\item{obs}{\code{NULL}, or the observed collisions of each site.}
+\item{obs}{\code{NULL} (the default: no EB estimate and no \code{chat}), or the
+observed collisions of each site.}
 
-\item{k}{\code{NULL}, or the overdispersion (one, or one per site) for the
-EB estimate.}
+\item{k}{\code{NULL} (the default: no EB estimate), or the overdispersion
+(one, or one per site) for the EB estimate.}
 
 \item{proj}{\code{TRUE} for the project-level EB method: \code{obs} is then the
-project's observed total (one number) and \code{k} is needed.}
+project's observed total (one number) and \code{k} is needed (default \code{FALSE}).}
 }
 \value{
 A list of class \code{spfprd}: \code{tab} with one row per site

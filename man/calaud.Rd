@@ -22,17 +22,19 @@ A \code{clpre} list from \code{\link[=clprep]{clprep()}} is taken too: its eleme
 arguments by name.}
 
 \item{risk}{The risk the algorithm predicts for each record: finite
-numbers.}
+numbers (\code{NULL} when \code{area} is a data frame or a \code{clpre} list).}
 
 \item{outcome}{The recorded outcome of each record (a 0 or 1, or a
 count): finite numbers.}
 
 \item{group}{The group of each record (or area): labels.}
 
-\item{population}{\code{NULL}, or the population of each area: positive, one
-per record (the same within an area) or one per area named by area.}
+\item{population}{\code{NULL} (an area's rate is its mean outcome), or the
+population of each area: positive, one per record (the same within an
+area) or one per area named by area.}
 
-\item{nperm}{The number of permutations: a whole number from 0 (none).}
+\item{nperm}{The number of permutations: a whole number from 0 (none).
+Default \code{999}.}
 
 \item{seed}{\code{NULL} to draw the seed of the bootstrap (or the permutations)
 from R's generator, so that \code{\link[=set.seed]{set.seed()}} fixes it, or one whole number
@@ -76,6 +78,13 @@ large-sample one from the t distribution, as \code{\link[stats:cor.test]{stats::
 them. A group's mean gap is tested against shuffling the groups across
 the areas, \code{nperm} times; \code{between} tests all groups at once by the
 between-group sum of squares of the gaps (the gaps sum to 0).
+
+Errors: neither a data frame of the columns nor \code{risk}, \code{outcome} and
+\code{group}; a data frame without the four columns; no record; arguments
+of different lengths, or \code{risk} or \code{outcome} not finite; fewer than
+three areas; \code{population} not positive, not one value within an area,
+not one per record or per area, naming an area twice or missing one;
+\code{nperm} not a whole number from 0; \code{seed} out of range.
 }
 \section{Setting and notation}{
 
@@ -124,13 +133,6 @@ happened, so a group's areas can look over-predicted because their
 incidents were recorded less, or under-predicted because they were
 recorded more (see \code{\link[=fairsim]{fairsim()}}). A gap says the two orders disagree for
 that group's areas; it does not say which order is right or why.
-
-Errors: neither a data frame of the columns nor \code{risk}, \code{outcome} and
-\code{group}; a data frame without the four columns; no record; arguments
-of different lengths, or \code{risk} or \code{outcome} not finite; fewer than
-three areas; \code{population} not positive, not one value within an area,
-not one per record or per area, naming an area twice or missing one;
-\code{nperm} not a whole number from 0; \code{seed} out of range.
 }
 
 \examples{

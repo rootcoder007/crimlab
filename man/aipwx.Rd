@@ -33,13 +33,16 @@ frame of numeric columns, one row per unit; needed for every nuisance
 not given.}
 
 \item{fam}{The outcome models fitted from \code{x}: \code{"gaussian"} (least
-squares) or \code{"binomial"} (logistic, for an outcome of 0 and 1).}
+squares) or \code{"binomial"} (logistic, for an outcome of 0 and 1).
+Default \code{"gaussian"}.}
 
 \item{trim}{The scores are kept within \code{trim} of 0 and 1: one number in
-(0, 0.5).}
+(0, 0.5). Default \code{0.025}.}
 
 \item{level}{The confidence level: one number strictly between 0 and
-1.}
+\enumerate{
+\item Default \code{0.95}.
+}}
 }
 \value{
 A list: \code{tab}, a data frame with rows \code{mu1}, \code{mu0}, \code{ate}

@@ -26,12 +26,12 @@ assigned at random (court by month, say): labels.}
 \item{grp}{\code{NULL}, or the group of each defendant: labels, two groups.}
 
 \item{nperm}{The permutations of the test: one whole number from 0 (no
-permutation test).}
+permutation test). Default \code{0}.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{q}{\code{NULL}, or the number of leniency groups of judges within each
 stratum: one whole number from 2 (5 for quintiles).}
@@ -239,7 +239,7 @@ error in adjudication. \emph{American Law and Economics Review}, 16(1),
 Landis, J. R., Heyman, E. R. and Koch, G. G. (1978). Average partial
 association in three-way contingency tables: a review and discussion
 of alternative tests. \emph{International Statistical Review}, 46(3),
-237-254.
+237-254. \doi{10.2307/1402373}
 
 Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and Mullainathan, S.
 (2018). Human decisions and machine predictions. \emph{The Quarterly Journal of

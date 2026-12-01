@@ -21,7 +21,8 @@ cnscwb(
 \item{groups}{The groups to score (default First Nations, Metis, Inuit and
 non-Indigenous people).}
 
-\item{bounds}{Income bounds of \code{\link{cwbscr}}.}
+\item{bounds}{Income bounds of \code{\link{cwbscr}}.
+Default \code{c(2650, 75000)}.}
 
 \item{resid}{On or off reserve, in the tables that split it (default the
 total).}
@@ -144,8 +145,8 @@ cnscwb(p, groups = c("Indigenous identity", "Non-Indigenous"), minpop = 0)
 }
 \references{
 Indigenous Services Canada (2019). Report on trends in First
-Nations communities, 1981 to 2016 (Community Well-Being index).\cr
-sac-isc.gc.ca/eng/1345816651029/1557323327644
+Nations communities, 1981 to 2016 (Community Well-Being index). Catalogue
+no. R122-2/2019E-PDF.\cr sac-isc.gc.ca/eng/1345816651029/1557323327644
 }
 \seealso{
 \code{\link{cwbscr}}.

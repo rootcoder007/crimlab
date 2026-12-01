@@ -28,7 +28,8 @@ mndla(
 
 \item{w}{\code{NULL}, or the count each row stands for: numbers from 0.}
 
-\item{thr}{The days beyond which a stay is prolonged: one number from 0.}
+\item{thr}{The days beyond which a stay is prolonged: one number from 0.
+Default 15.}
 
 \item{hours, miss}{\code{NULL}, or the average hours out of cell (from 0) and
 the percentage of days without four hours out (0 to 100) of each stay.}
@@ -38,14 +39,16 @@ matrix, data frame or list), each \code{TRUE}/\code{FALSE}, 0/1 or
 \code{"yes"}/\code{"no"}.}
 
 \item{amin}{The alerts at which a stay qualifies whatever its length:
-a whole number from 1.}
+a whole number from 1. Default 2.}
 
 \item{elig, excl}{\code{NULL}, or for each stay \code{TRUE} when it may qualify
 (\code{elig}) or when contact meeting the rules was recorded (\code{excl}), in
 the forms \code{alert} takes.}
 
 \item{level}{The level of the exact intervals: one number between 0 and
-1.}
+\enumerate{
+\item Default 0.95.
+}}
 }
 \value{
 An object of class \code{mndla}, a list: \code{tab}, a data frame with

@@ -39,10 +39,10 @@ characteristic (\code{"V4399"}, reported to the police, say).}
 labelled value \code{"(1) Yes"} is read as its code). \code{NULL} (or \code{"all"},
 the form the command line and the other languages take) gives the
 whole distribution: the percentage of each code found in the
-victimisations of the type, one after the other.}
+victimisations of the type, one after the other. 1 by default.}
 
-\item{type}{The type of crime: one of the names above, or \code{V4529}
-codes.}
+\item{type}{The type of crime: one of the names above (\code{"violent"} by
+default), or \code{V4529} codes.}
 
 \item{by}{\code{NULL} or the name of a column of \code{pop} whose values are the
 domains (sex, age group, region): a characteristic of the person or
@@ -59,7 +59,7 @@ States.}
 \item{cap}{The most victimisations a series counts for: a whole number
 from 6, 10 by default (BJS since 2012).}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{pool}{\code{NULL}, or the years to pool: a vector of years (one
 estimate) or a list of them (one estimate each, named by the list's
@@ -77,7 +77,7 @@ not flagged: 30 by default.}
 
 \item{ygrp}{The first year of each Year Group and the year after the
 last: increasing whole numbers, the last \code{Inf} for a group without
-an end.}
+an end. Default \code{c(1993, 1997, 2006, 2016, Inf)}.}
 
 \item{est}{\code{"vic"} (the default), percentages of victimisations, or
 \code{"incident"}, percentages of incidents.}

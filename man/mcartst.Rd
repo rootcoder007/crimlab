@@ -32,17 +32,17 @@ the statistic), \code{nvars} (columns used), \code{iterations} (EM
 iterations), \code{mu} (named ML means), \code{sigma} (ML covariance
 matrix), and \code{note} (a caveat when the test is degenerate or a
 pattern was skipped, else \code{NA}). With complete data \code{df} is 0
-and \code{p_value} is \code{NA} -- there is nothing to test.
+and \code{p_value} is \code{NA}: there is nothing to test.
 }
 \description{
 Tests the MCAR assumption: that whether a value is missing is unrelated to
 any value in the data, observed or not.
 }
 \details{
-The assumption matters because it is what licenses the easy options.
-Dropping incomplete rows is unbiased under MCAR and biased otherwise; mean
-imputation understates variance under MCAR and distorts the centre as well
-otherwise. A small p-value here says the easy options are not available.
+The easy options rest on it. Dropping incomplete rows is unbiased under
+MCAR and biased otherwise; mean imputation understates variance under
+MCAR and distorts the centre as well otherwise. A small p-value here says
+the easy options are not available.
 Run it on the numeric columns of a table before deciding how to handle its
 missing values.
 
@@ -59,17 +59,17 @@ variables, and is compared with a chi-square distribution on
 \eqn{\sum_j p_j - p}{sum_j p_j - p} degrees of freedom (Little 1988).
 
 The overall \eqn{\hat\mu}{mu} and \eqn{\hat\Sigma}{Sigma} are the
-MAXIMUM-LIKELIHOOD estimates under multivariate normality WITH the missing
-data, obtained by expectation-maximisation -- not the complete-case
-estimates, which would already embed the bias the test is looking for.
+maximum-likelihood estimates under multivariate normality from all rows,
+incomplete ones included, obtained by expectation-maximisation. The
+complete-case estimates would already carry the bias the test looks for.
 
-A large p-value is NOT evidence that the data are MCAR; it is a failure to
+A large p-value is not evidence that the data are MCAR, only a failure to
 detect a departure, and the test has little power on small samples or
 with many patterns. The test also assumes multivariate normality, so on
-markedly non-normal columns a rejection may be telling you about the
-distribution rather than the missingness. Neither this test nor any other
-can distinguish missing-at-random from missing-NOT-at-random, because that
-distinction depends on the values that were never observed.
+markedly non-normal columns a rejection may reflect the distribution
+rather than the missingness. No test, this one included, can distinguish
+missing at random from missing not at random, because that distinction
+depends on the values that were never observed.
 
 Collinear or constant columns are refused rather than worked around: the
 likelihood is degenerate there, and the EM step's eigenvalue floor would
@@ -108,7 +108,7 @@ mcar <- data.frame(x = x, y = y)
 mcar$y[sample(n, 90)] <- NA
 mcartst(mcar)
 
-# Missing depending on the OTHER, observed variable: not MCAR, and
+# Missing depending on the other, observed variable: not MCAR, and
 # detectable, because the pattern's mean of x is shifted.
 mar <- data.frame(x = x, y = y)
 mar$y[x > 0.4] <- NA

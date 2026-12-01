@@ -18,9 +18,10 @@ columns are never taken by position. Vectors given separately (\code{x},
 when every one is named and no name repeats, as elsewhere in the
 package; otherwise by position. No missing or infinite values.}
 
-\item{h}{The number of steps ahead: a whole number from 1.}
+\item{h}{The number of steps ahead: a whole number from 1 (default 1).}
 
-\item{nsim}{The number of simulated continuations: a whole number from 1.}
+\item{nsim}{The number of simulated continuations: a whole number from 1
+(default 999).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

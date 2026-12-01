@@ -33,7 +33,7 @@ ratios), \code{lr}, \code{mu}, \code{sw}, \code{sb}, \code{vq}, \code{vk}.
 }
 \description{
 The probabilistic linear discriminant analysis (PLDA) of Morrison,
-Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2021, sec. 20.5.3,
+Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2020, sec. 20.5.3,
 eq. 20.10-20.17) in its two-covariance version: Gaussian within- and
 between-speaker distributions estimated from a sample of the relevant
 population, and for each pair of a questioned- and a known-speaker
@@ -105,11 +105,11 @@ plot(p)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
 Hall/CRC, Boca Raton. Section 20.5.3. Reproduces the example of eq.
-20.16.
+20.16. \doi{10.1201/9780367527709-20}
 
 Prince, S. J. D. and Elder, J. H. (2007). Probabilistic linear
 discriminant analysis for inferences about identity. In \emph{Proceedings

@@ -26,7 +26,7 @@ missing or given twice. Rows and columns without names are labelled
 \item{value}{The reported value: one finite number.}
 
 \item{type}{The kind of contrast the report claims: \code{"or"} (odds ratio),
-\code{"rr"} (risk ratio) or \code{"rd"} (risk difference).}
+\code{"rr"} (risk ratio) or \code{"rd"} (risk difference). Default \code{"or"}.}
 
 \item{group, ref, event}{The labelling the report claims, each \code{NULL} (not
 stated) or a label (matched exactly, case included; a factor by its

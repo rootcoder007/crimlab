@@ -14,9 +14,9 @@ mtrbnd(y, z, ylo = 0, yhi = 1, assume = "both", w = NULL)
 (a factor's levels, or the sorted values), two at least.}
 
 \item{ylo, yhi}{The least and the greatest possible outcome: one number
-each, \code{ylo} below \code{yhi}.}
+each, \code{ylo} below \code{yhi}; 0 and 1 by default.}
 
-\item{assume}{\code{"none"}, \code{"mtr"}, \code{"mts"} or \code{"both"}.}
+\item{assume}{\code{"none"}, \code{"mtr"}, \code{"mts"} or \code{"both"} (the default).}
 
 \item{w}{\code{NULL} for equal weights, or one weight from 0 per person.}
 }

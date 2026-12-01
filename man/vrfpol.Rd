@@ -33,47 +33,50 @@ case: one name (another name gives a report whose assumption on the
 pollutant fails; anything but one name is an R error).}
 
 \item{y}{Outcome key for the concentration-response function; the
-mortality outcomes count deaths, \code{"chiast"} incident cases.}
+mortality outcomes count deaths, \code{"chiast"} incident cases
+(default \code{"allcause"}).}
 
-\item{reg, years}{Labels for the report.}
+\item{reg, years}{Labels for the report; \code{NULL} (default) leaves the
+line out of the printed report.}
 
-\item{demo}{Use simulated demo data (\code{TRUE} or \code{FALSE}).}
+\item{demo}{Use simulated demo data (\code{TRUE} or \code{FALSE}).
+Default \code{FALSE}.}
 
-\item{expcsv}{Path of a CSV with an \code{exposure} column in micrograms
-per cubic metre, or a NAPS pull with a \code{value} column and a
-\code{unit} column (required with \code{value}): each row is converted by
-its own unit, NO2 in ppb at 1.88 micrograms per cubic metre per ppb (the
-WHO 2021 conversion at 25 C and 1 atm), and any other unit is an error.
-With a CSV or the demo data the exposed are the rows above \code{ref}:
-\code{expoprev} is their share and \code{expomean} their mean, so Levin's
-formula is not diluted twice.}
+\item{expcsv}{\code{NULL} (default; no file) or the path of a CSV with an
+\code{exposure} column in micrograms per cubic metre, or a NAPS pull with a
+\code{value} column and a \code{unit} column (required with \code{value}):
+each row is converted by its own unit, NO2 in ppb at 1.88 micrograms per
+cubic metre per ppb (the WHO 2021 conversion at 25 C and 1 atm), and any
+other unit is an error. With a CSV or the demo data the exposed are the
+rows above \code{ref}: \code{expoprev} is their share and \code{expomean}
+their mean, so Levin's formula is not diluted twice.}
 
 \item{expomean, expoprev}{Scalar inputs used when neither \code{demo} nor
 \code{expcsv} is given: the mean exposure among the exposed and the share
 of the population exposed. They are required together: a prevalence of
-zero silently zeroes the burden.}
+zero silently zeroes the burden. Default \code{NULL} (not given).}
 
 \item{ref}{Counterfactual reference concentration; \code{NULL} takes the
 pollutant's default (PM2.5 5.8, NO2 10; see \code{\link{crfpm25}}).}
 
 \item{brate}{Baseline outcome rate per 100,000 per year (unlike
-\code{\link{polbrdn}}, which takes a rate per person-year).}
+\code{\link{polbrdn}}, which takes a rate per person-year). Default 500.}
 
 \item{basrateper}{The denominator \code{brate} is quoted per: 100,000 (the
 default), or 1 for a rate per person-year such as a crude death rate of
 0.012.}
 
-\item{pop}{Population at risk (persons).}
+\item{pop}{Population at risk (persons). Default 1e6.}
 
 \item{rare}{\code{TRUE} when the outcome really is rarer than one case per
 100,000 per year. Without it a rate that converts to less than that is an
 assumption failure, because it is also what a rate per person-year passed
 as per 100,000 looks like (0.008 per person-year is 800 per 100,000; as
-0.008 per 100,000 the burden is 100,000 times too small).}
+0.008 per 100,000 the burden is 100,000 times too small). Default \code{FALSE}.}
 
 \item{hirate}{\code{TRUE} when the outcome really is more common than
 10,000 per 100,000 a year (no population's all-cause death rate is);
-without it such a rate is an assumption failure.}
+without it such a rate is an assumption failure (default \code{FALSE}).}
 
 \item{report}{A result of \code{vrfpol()} (or a list with the same parts);
 anything else is refused with an R error.}
@@ -92,14 +95,20 @@ outcome, a missing reference, a directory as \code{expcsv}) is an
 \code{"error"} report with exit status 2, not an R error (\code{poll}
 aside, see the description); an exposure
 at or below the reference is a valid run with zero attributable cases.
-On \code{"ok"} the report also holds \code{inputs} (the resolved exposure
+An \code{"error"} report holds only \code{status} and \code{error} (the
+message). The others hold \code{command}, \code{pollutant},
+\code{outcome}, \code{region}, \code{years}, \code{dsou} (the data
+source), \code{inputs} (the resolved exposure
 mean and prevalence, the rate per 100,000, the population, the reference
 and the rows dropped), \code{assumptions} (a list of \code{assumption},
 \code{ok}, \code{note}) and \code{pipeline} (\code{crf}, \code{paf},
 \code{pafci}, \code{displaced}, \code{burden} and \code{equity}, which is
-\code{NULL} without income data). \code{polrpttxt()}: a single character
+\code{NULL} without income data); with \code{"assumption_failure"}
+\code{pipeline} is \code{list(skipped = TRUE, reason = "assumptions")}.
+\code{polrpttxt()}: a single character
 string with embedded newlines, ending in a \code{STATUS:} line (or
 \code{"ERROR:"} and the message for an error report).
+\code{print()} writes that text and returns \code{x} invisibly.
 }
 \description{
 Resolves the exposure (simulated demo data, a CSV with an \code{exposure}
@@ -196,7 +205,7 @@ bad$status
 vrfpol("no2")$error
 }
 \references{
-Levin, M. L. (1953). The occurrence of lung cancer in man. \emph{Acta Unio
+Levin, M. L. (19(3)53). The occurrence of lung cancer in man. \emph{Acta Unio
 Internationalis Contra Cancrum}, 9, 531-541.
 
 World Health Organization (2021). \emph{WHO global air quality guidelines:

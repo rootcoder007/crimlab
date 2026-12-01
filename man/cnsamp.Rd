@@ -13,20 +13,21 @@ cnsamp(z, n, thr = 0.95, a = 1, b = 1, loss = c(1, 1), nc = NULL, prob = 0.95)
 \item{n}{Number of units inspected: one whole number, at least 0.}
 
 \item{thr}{The threshold proportion \eqn{\theta^*}{thr}: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
 \item{a, b}{Parameters of the beta prior: positive numbers (1 and 1: the
-uniform prior).}
+uniform prior). Defaults \code{a = 1}, \code{b = 1}.}
 
 \item{loss}{Two positive numbers: \eqn{l_1}{l1}, the loss of deciding
 \eqn{\theta \le \theta^*}{theta <= thr} when it is not, and
 \eqn{l_2}{l2}, the loss of deciding \eqn{\theta > \theta^*}{theta >
-thr} when it is not.}
+thr} when it is not. Default \code{c(1, 1)}.}
 
 \item{nc}{\code{NULL} for a large consignment, or the number of units in it: a
 whole number, at least 1 and \code{n} (and at most 1e6).}
 
-\item{prob}{The level for \code{nreq}: one number strictly between 0 and 1.}
+\item{prob}{The level for \code{nreq}: one number strictly between 0 and 1.
+Default \code{0.95}.}
 }
 \value{
 A list:
@@ -152,7 +153,7 @@ inspection, and sample sizes that allow some negatives are not computed.
 
 \section{Worked example}{
 
-Taroni, Bozza and Biedermann (2021, sec. 5.3.2.3): before any
+Taroni, Bozza and Biedermann (2020, sec. 5.3.2.3): before any
 inspection, uniform prior, \eqn{\theta^* = 0.95}{thr = 0.95}, \eqn{l_1 =
 l_2 = 100000}{l1 = l2 = 100000}: \eqn{\mathrm{EL}(d_1) = 5000}{EL(d1) =
 5000}, \eqn{\mathrm{EL}(d_2) = 95000}{EL(d2) = 95000}, \eqn{d_1}{d1}; with
@@ -167,13 +168,13 @@ cnsamp(0, 0, a = 3, b = 0.3, loss = c(1e5, 1e5))
 cnsamp(z = 20, n = 20, nc = 200)
 }
 \references{
-Taroni, F., Bozza, S. and Biedermann, A. (2021). Decision theory. In
+Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook
 of Forensic Statistics}, 103-130. Chapman and Hall/CRC, Boca Raton.
-Section 5.3.2.3. \doi{10.1201/9780367527709}
+Section 5.3.2.3. \doi{10.1201/9780367527709-5}
 
 Aitken, C. G. G. (1999). Sampling: how big a sample? \emph{Journal of
-Forensic Sciences}, 44(4), 750-760.
+Forensic Sciences}, 44(4), 750-760. \doi{10.1520/jfs14549j}
 }
 \seealso{
 \code{\link[=lrpost]{lrpost()}}, \code{\link[=smlci]{smlci()}}

@@ -13,10 +13,10 @@ rshl(d, gam = 1)
 \item{d}{The treated-minus-control differences: finite numbers, one per
 pair.}
 
-\item{gam}{Values of Gamma: numbers from 1.}
+\item{gam}{Values of Gamma: numbers from 1 (default 1).}
 
 \item{alpha}{The level for the critical Gamma, strictly between 0 and
-0.5.}
+0.5 (default 0.05).}
 }
 \value{
 \code{rswp()}: a list of \code{p} (a data frame of \code{gam}, \code{plo}, \code{pup}),

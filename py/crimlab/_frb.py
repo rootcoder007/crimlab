@@ -30,19 +30,22 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
         Number of units inspected: one whole number, at least 0.
     thr
         The threshold proportion :math:`\theta^*`: one number strictly between 0 and 1.
+        Default ``0.95``.
     a
         Parameters of the beta prior: positive numbers (1 and 1: the uniform prior).
+        Defaults ``a = 1``, ``b = 1``.
     b
         Parameters of the beta prior: positive numbers (1 and 1: the uniform prior).
+        Defaults ``a = 1``, ``b = 1``.
     loss
         Two positive numbers: :math:`l_1`, the loss of deciding
         :math:`\theta \le \theta^*` when it is not, and :math:`l_2`, the loss of deciding
-        :math:`\theta > \theta^*` when it is not.
+        :math:`\theta > \theta^*` when it is not. Default ``c(1, 1)``.
     nc
         ``NULL`` for a large consignment, or the number of units in it: a whole number,
         at least 1 and ``n`` (and at most 1e6).
     prob
-        The level for ``nreq``: one number strictly between 0 and 1.
+        The level for ``nreq``: one number strictly between 0 and 1. Default ``0.95``.
 
     Returns
     -------
@@ -176,10 +179,12 @@ def cnsamp(z: Any, n: Any, thr: Any = 0.95, a: Any = 1, b: Any = 1, loss: Any = 
     Taroni, F., Bozza, S. and Biedermann, A. (2020). Decision theory. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     103-130. Chapman and Hall/CRC, Boca Raton. Section 5.3.2.3.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    `https://doi.org/10.1201/9780367527709-5
+    <https://doi.org/10.1201/9780367527709-5>`__
 
     Aitken, C. G. G. (1999). Sampling: how big a sample? *Journal of Forensic
-    Sciences*, 44(4), 750-760.
+    Sciences*, 44(4), 750-760. `https://doi.org/10.1520/jfs14549j
+    <https://doi.org/10.1520/jfs14549j>`__
 
     .. rdoc end
 
@@ -209,7 +214,7 @@ def ewacc(x: Any, p1: Any, p2: Any, a1: Any, level: Any = 0.95, narm: Any = Fals
         Probability of choosing no one when the target is absent: as ``p1``.
     level
         Level of the likelihood-ratio interval for :math:`\theta`: one number strictly
-        between 0 and 1.
+        between 0 and 1. Default ``0.95``.
     narm
         ``TRUE`` to drop witnesses with a missing value in any argument; ``FALSE`` (the
         default) refuses them.
@@ -338,16 +343,17 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
         Recovered fragment: a matrix of replicates with the columns of ``k``, or a
         vector of its mean concentrations (one per element).
     nsd
-        :math:`k`, the number of SDs of the match interval: positive.
+        :math:`k`, the number of SDs of the match interval: positive. Default ``4``.
     rsd
-        :math:`c`, the minimum relative SD: at least 0.
+        :math:`c`, the minimum relative SD: at least 0. Default ``0.03``.
     mthd
-        ``"astm"``, ``"t"`` or ``"t2"``: the criterion.
+        ``"astm"``, ``"t"`` or ``"t2"``: the criterion. Default ``"astm"``.
     level
         Level of the ``"t"`` intervals and of the ``"t2"`` test: one number strictly
-        between 0 and 1.
+        between 0 and 1. Default ``0.95``.
     log
         ``TRUE`` to compare natural logarithms (all concentrations then positive).
+        Default ``FALSE``.
 
     Returns
     -------
@@ -431,8 +437,8 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
 
     under :math:`H_0: \mu_X = \mu_Y`, exactly for normal replicates with a common
     covariance (Hotelling 1931); ``p`` is the upper tail. ``match`` when
-    :math:`p > 1 - \gamma`. Needs :math:`m + n - 2 \ge p` and :math:`S_p` of full rank, which the
-    handbook's point is that casework rarely has.
+    :math:`p > 1 - \gamma`. Needs :math:`m + n - 2 \ge p` and :math:`S_p` of full rank; the
+    handbook's point is that casework rarely has them.
 
     **Simulated match rates (sim)**
 
@@ -484,11 +490,13 @@ def glsmch(k: Any, r: Any, nsd: Any = 4, rsd: Any = 0.03, mthd: Any = "astm",
     Pan, K., Chen, J. and Kafadar, K. (2020). Forensic glass evidence. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     411-442. Chapman and Hall/CRC, Boca Raton. Table 18.1 and sections 18.3-18.4.
+    `https://doi.org/10.1201/9780367527709-18
+    <https://doi.org/10.1201/9780367527709-18>`__
 
     Pan, K. and Kafadar, K. (2018). Statistical modeling and analysis of trace element
     concentrations in forensic glass evidence. *Annals of Applied Statistics*, 12(2),
-    788-814. `https://doi.org/10.1214/18-AOAS1187
-    <https://doi.org/10.1214/18-AOAS1187>`__
+    788-814. `https://doi.org/10.1214/18-AOAS1180
+    <https://doi.org/10.1214/18-AOAS1180>`__
 
     Hotelling, H. (1931). The generalization of Student's ratio. *Annals of
     Mathematical Statistics*, 2(3), 360-378. `https://doi.org/10.1214/aoms/1177732979
@@ -517,17 +525,17 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
         Temperatures (degrees Celsius), oldest first, one per step, the last step
         ending at collection: finite numbers.
     dt
-        Step length in hours: positive.
+        Step length in hours: positive. Default ``1``.
     ldt
         Lower and upper developmental thresholds (``"adh"``): numbers, ``ldt`` below
-        ``udt`` (``udt`` may be ``Inf``).
+        ``udt`` (``udt`` may be ``Inf``). Default ``udt = Inf``.
     udt
         Lower and upper developmental thresholds (``"adh"``): numbers, ``ldt`` below
-        ``udt`` (``udt`` may be ``Inf``).
+        ``udt`` (``udt`` may be ``Inf``). Default ``udt = Inf``.
     req
         Required ADH for the stage observed (``"adh"``): positive numbers.
     method
-        ``"adh"`` or ``"curve"``.
+        ``"adh"`` (the default) or ``"curve"``.
     curv
         Growth curves (``"curve"``): a numeric matrix, one row per grid time of ``tg``,
         one column per temperature of ``tc``.
@@ -540,10 +548,10 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
         Larval lengths measured at collection (``"curve"``), in the units of ``curv``.
     post
         ``TRUE``, ``FALSE`` or ``NA``: whether the larvae were seen to be post-feeding
-        (see the growth-curve section).
+        (see the growth-curve section). Default ``NA``.
     nmax
-        ``NULL`` for every step as a candidate start, or the number of most recent
-        steps to consider.
+        ``NULL`` (every step a candidate start), or the number of most recent steps to
+        consider.
 
     Returns
     -------
@@ -555,10 +563,6 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     ``len``, its reconstructed length at collection; ``prof``, a data frame of
     ``before``, ``len``, ``post`` (falling phase at collection), ``crit`` (:math:`Q`)
     and ``ok`` (admissible), one row per candidate.
-
-    Errors: missing or non-finite temperatures; ``udt`` not above ``ldt``; ``curv`` not
-    ``length(tg)`` by ``length(tc)``; ``tc`` or ``tg`` not increasing; a temperature
-    outside ``tc``.
 
     .. rdoc end
 
@@ -576,6 +580,10 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     .. rdoc begin
 
     From the R help page:
+
+    Errors: missing or non-finite temperatures; ``udt`` not above ``ldt``; ``curv`` not
+    ``length(tg)`` by ``length(tc)``; ``tc`` or ``tg`` not increasing; a temperature
+    outside ``tc``.
 
     **Setting and notation**
 
@@ -621,7 +629,7 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
 
        \mathcal{L}_T(u_g) = \frac{T^*_{k+1} - T}{T^*_{k+1} - T^*_k} \mathcal{L}_{T^*_k}(u_g) + \frac{T - T^*_k}{T^*_{k+1} - T^*_k} \mathcal{L}_{T^*_{k+1}}(u_g),
 
-    and linearly in :math:`u` between grid times. This is NOT the handbook's
+    and linearly in :math:`u` between grid times. This differs from the handbook's
     interpolation: Pigoli et al. first register the curves (landmark warping of
     hatching, peak and pupation times) and interpolate the shapes and the warping
     functions separately; without registration, interpolating curves whose peaks fall
@@ -691,7 +699,8 @@ def adhpmi(temp: Any, dt: Any = 1, ldt: Any = None, udt: Any = None, req: Any = 
     assessing minimum post-mortem interval in forensic entomology casework. In Banks,
     D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 19. Chapman and Hall/CRC, Boca Raton. Sections 19.3 and 19.6.
-    `https://doi.org/10.1201/9780367527709 <https://doi.org/10.1201/9780367527709>`__
+    `https://doi.org/10.1201/9780367527709-19
+    <https://doi.org/10.1201/9780367527709-19>`__
 
     Pigoli, D., Aston, J. A. D., Ferraty, F., Mazumder, A., Richards, C. and Hall, M.
     J. R. (2017). Estimation of temperature-dependent growth profiles for the
@@ -723,7 +732,8 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
         Two signatures: numeric vectors (missing values allowed), or both ``NULL`` when
         only ``scr`` is given.
     scr
-        ``NULL``, or a square numeric matrix of land-to-land scores.
+        ``NULL`` (no sequence averages), or a square numeric matrix of land-to-land
+        scores.
     maxlag
         Largest shift :math:`L` in positions: a whole number at least 0; ``NULL`` for
         half the shorter signature.
@@ -734,10 +744,6 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     (:math:`m_\ell` at ``lag``) and ``prof``, a data frame of ``lag``, ``ccf`` and
     ``n`` over the shifts tried; and, when ``scr`` is given, ``sa`` (named by ``k``),
     ``sam`` and ``kmax``.
-
-    Errors: non-numeric signatures; fewer than three overlapping present pairs at every
-    shift; a signature with no variation over every overlap; ``scr`` not square or with
-    missing values.
 
     .. rdoc end
 
@@ -752,6 +758,10 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     .. rdoc begin
 
     From the R help page:
+
+    Errors: non-numeric signatures; fewer than three overlapping present pairs at every
+    shift; a signature with no variation over every overlap; ``scr`` not square or with
+    missing values.
 
     **Setting and notation**
 
@@ -785,8 +795,8 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     Hare, Hofmann and Carriquiry (2017) define seven features (including consecutive
     matching striae and counts of matching and non-matching striae, from peaks and
     valleys of smoothed signatures); the handbook names them without their definitions,
-    and the striae features are NOT computed here. Their random-forest score is not
-    provided either (see ``rfcls()`` when available).
+    and the striae features are not computed here. Their random-forest score is not
+    provided either (``rfcls()`` fits a random forest to features the user supplies).
 
     **Sequence average maximum**
 
@@ -833,6 +843,8 @@ def blfeat(a: Any = None, b: Any = None, scr: Any = None, maxlag: Any = None) ->
     introduction to firearms examination for researchers in statistics. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     365-390. Chapman and Hall/CRC, Boca Raton. Section 16.5.1.
+    `https://doi.org/10.1201/9780367527709-16
+    <https://doi.org/10.1201/9780367527709-16>`__
 
     Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of bullet land
     impressions. *Annals of Applied Statistics*, 11(4), 2332-2356.
@@ -865,19 +877,19 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
         Questioned-recording feature vectors: a numeric matrix with the columns of
         ``bg``.
     g
-        :math:`G`, the number of components: a whole number at least 1.
+        :math:`G`, the number of components: a whole number at least - Default ``8``.
     tau
-        The relevance factor :math:`\tau`: at least 0.
+        The relevance factor :math:`\tau`: at least 0. Default ``16``.
     init
         ``NULL`` for k-means starting means, or a ``g`` by ``ncol(bg)`` matrix of
         starting means.
     maxit
-        Largest number of EM iterations: a whole number at least 1.
+        Largest number of EM iterations: a whole number at least 1. Default ``200``.
     tol
-        Relative tolerance on the mean log-likelihood: positive.
+        Relative tolerance on the mean log-likelihood: positive. Default ``1e-08``.
     vfl
         Variance floor as a share of each dimension's overall variance: at least 0 and
-        below 1.
+        below 1. Default ``0.001``.
 
     Returns
     -------
@@ -922,9 +934,10 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     **EM for the UBM**
 
     Start: means from k-means of the background vectors into :math:`G` clusters
-    (``stats::kmeans``, one start, Hartigan-Wong) or the user's ``init``; every
-    variance the sample variance of its dimension over all background vectors; weights
-    :math:`1/G`. E step (eq. 20.2):
+    (``stats::kmeans``, one start, Hartigan-Wong, at most 50 iterations; the overall
+    mean when :math:`G = 1`) or the user's ``init``; every variance the variance (divisor
+    :math:`N`) of its dimension over all background vectors; weights :math:`1/G`. E
+    step (eq. 20.2):
 
     .. math::
 
@@ -984,6 +997,8 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     A. (2020). Statistical models in forensic voice comparison. In Banks, D., Kafadar,
     K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 451-497.
     Chapman and Hall/CRC, Boca Raton. Section 20.4.
+    `https://doi.org/10.1201/9780367527709-20
+    <https://doi.org/10.1201/9780367527709-20>`__
 
     Reynolds, D. A., Quatieri, T. F. and Dunn, R. B. (2000). Speaker verification using
     adapted Gaussian mixture models. *Digital Signal Processing*, 10(1-3), 19-41.
@@ -991,7 +1006,7 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
 
     Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum likelihood from
     incomplete data via the EM algorithm. *Journal of the Royal Statistical Society,
-    Series B*, 39(1), 1-38. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    Series B*, 39(1), 1-22. `https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
     <https://doi.org/10.1111/j.2517-6161.1977.tb01600.x>`__
 
     .. rdoc end
@@ -1029,17 +1044,17 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
         positives: whole numbers at least 0, one per study, every study with some
         positive and some negative cases.
     method
-        ``"ml"`` or ``"np"``.
+        ``"ml"`` (the default) or ``"np"``.
     level
-        Level of the intervals: strictly between 0 and 1.
+        Level of the intervals: strictly between 0 and 1. Default ``0.95``.
 
     Returns
     -------
     A list: ``se`` and ``sp``, each a named vector ``est``, ``lo``, ``hi``, ``sterr``
     (the standard error of the logit for ``"ml"``, of the proportion for ``"np"``);
     ``lrpos``, ``lrneg``; ``m``. For ``"ml"`` also ``coef`` (named ``muA``, ``muB``,
-    ``sA2``, ``sB2``, ``rho``), ``vcov`` (of ``muA``, ``muB``), ``loglik``, ``conv``;
-    for ``"np"`` ``vcov``, :math:`\hat V / m`.
+    ``sA2``, ``sB2``, ``rho``), ``vcov`` (of ``muA``, ``muB``), ``loglik``, ``conv``
+    (``TRUE`` when BFGS reported convergence); for ``"np"`` ``vcov``, :math:`\hat V / m`.
 
     Errors: counts that are not whole numbers at least 0 or of different lengths; a
     study with no positive or no negative cases; fewer than 3 studies (``"ml"``) or 2
@@ -1095,8 +1110,8 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
     (for example a variance at its boundary 0). The summary sensitivity and specificity
     are :math:`\mathrm{expit}(\hat\mu_A)` and :math:`\mathrm{expit}(\hat\mu_B)`, the
     medians of the study-level values (not their means), with Wald intervals
-    :math:`\mathrm{expit}(\hat\mu \pm z_{(1 + \gamma)/2} \, \mathrm{se})`. The likelihood
-    ratios are :math:`\mathrm{LR}^+ = \mathrm{Se} / (1 - \mathrm{Sp})` and
+    :math:`\mathrm{expit}(\hat\mu \pm z_{(1 + \mathrm{level})/2} \, \mathrm{se})`. The
+    likelihood ratios are :math:`\mathrm{LR}^+ = \mathrm{Se} / (1 - \mathrm{Sp})` and
     :math:`\mathrm{LR}^- = (1 - \mathrm{Se}) / \mathrm{Sp}` at the summary point (no
     interval). The composite likelihood of Chen et al. (eq. 21.9-21.10), covariates,
     prediction regions and summary ROC curves are not provided.
@@ -1123,7 +1138,8 @@ def dtamet(tp: Any, fn: Any, tn: Any, fp: Any, method: Any = "np", level: Any = 
     Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
     statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
     H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, 499-539. Chapman and
-    Hall/CRC, Boca Raton. Section 21.4.
+    Hall/CRC, Boca Raton. Section 21.4. `https://doi.org/10.1201/9780367527709-21
+    <https://doi.org/10.1201/9780367527709-21>`__
 
     Reitsma, J. B., Glas, A. S., Rutjes, A. W. S., Scholten, R. J. P. M., Bossuyt, P.
     M. and Zwinderman, A. H. (2005). Bivariate analysis of sensitivity and specificity

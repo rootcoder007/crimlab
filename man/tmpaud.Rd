@@ -17,7 +17,8 @@ missing values. Groups are ordered as the factor's levels, or sorted.}
 
 \item{period}{The period of each case: labels (text, numbers or a
 factor), sorted as \code{\link[=fair]{fair()}} sorts groups; ISO dates as text sort in
-time order.}
+time order. The default \code{NULL} is refused unless \code{pred} is a \code{clpre}
+list from \code{\link[=clprep]{clprep()}} that holds \code{period}.}
 
 \item{city}{\code{NULL} (one place, labelled \code{"all"}), or the city of each
 case: labels.}

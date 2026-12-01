@@ -10,15 +10,14 @@ mlsmu(D, ndim = 2, maxit = 200, tol = 1e-06, nstart = 5)
 \item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
 missing.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The most sweeps per start.}
+\item{maxit}{The most sweeps per start (default 200).}
 
 \item{tol}{The convergence tolerance on the relative decrease in
-stress.}
+stress (default 1e-6).}
 
-\item{nstart}{The random starts.}
+\item{nstart}{The random starts (default 5).}
 }
 \value{
 A list of class \code{mlsmu}: \code{xr} (respondents by dimensions),
@@ -92,11 +91,7 @@ matrix, no weights, no transformation of the data (such as feeling
 thermometers to distances) and no standard errors. The solution is
 defined up to rotation and reflection. A respondent or stimulus with
 no observed cell, and a negative or infinite \eqn{\delta}{delta}, are
-refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}. Before 0.1.0 the steps
-were gradient steps against row-centred dissimilarities while the
-stress was measured against the raw ones, each set was centred on its
-own (which moved the two clouds against each other), and any missing
-cell failed: results differ from 0.0.4.
+refused. Each sweep is \eqn{O(|O| d)}{O(|O| d)}.
 
 \strong{Assumptions.} Each respondent's dissimilarities are distances
 to the stimuli in one common space, observed with error of equal

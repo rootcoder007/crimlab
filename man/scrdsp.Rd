@@ -17,7 +17,7 @@ arguments by name.}
 (the first on ties), its label, or its position from 1.}
 
 \item{conf}{The confidence level of the intervals, strictly between 0
-and 1.}
+and 1 (default 0.95).}
 }
 \value{
 A list: \code{tab}, a data frame with one row per group: \code{group}, \code{n},

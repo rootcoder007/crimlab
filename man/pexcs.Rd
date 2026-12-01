@@ -18,7 +18,7 @@ each site: labels.}
 4-19), or one number in (0, 1), or one per population named by its
 label.}
 
-\item{lim}{The limiting probability of the excess proportion.}
+\item{lim}{The limiting probability of the excess proportion. Default 0.9.}
 
 \item{site}{\code{NULL}, or the names of the sites.}
 }

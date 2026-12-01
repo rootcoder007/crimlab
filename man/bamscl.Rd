@@ -11,14 +11,14 @@ bamscl(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42)
 missing.}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1000.}
 
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} must be at
-most 2147483647.}
+most 2147483647. Default 200.}
 
-\item{polarity}{The column of the stimulus placed on the left.}
+\item{polarity}{The column of the stimulus placed on the left (default 1).}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 }
 \value{
 A list of class \code{bamscl}: \code{zeta}, \code{sd} and \code{interval} (2.5\%

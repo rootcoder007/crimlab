@@ -17,13 +17,13 @@ vertex, in order along each line, and columns \code{x}, \code{y} (or \code{lon},
 order of their labels), the form \code{\link[=pinpl]{pinpl()}} takes for polygons; or a
 list with one two-column matrix of vertices per line, named by the
 lines' labels (numbered when unnamed; the lines are then in the order
-of the list).}
+of the list). Required: the default \code{NULL} is refused.}
 
 \item{maxd}{The greatest distance at which a point is assigned: one
 number from 0, \code{Inf} (the default) for no limit.}
 
 \item{lonlat}{\code{FALSE} (planar coordinates) or \code{TRUE} (longitude and
-latitude in degrees).}
+latitude in degrees). Default \code{FALSE}.}
 }
 \value{
 A list of class \code{snapln}: \code{pts}, a data frame with a row per

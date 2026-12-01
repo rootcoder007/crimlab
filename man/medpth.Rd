@@ -40,14 +40,15 @@ position.}
 \item{mval}{\code{NULL} or mediator values for the controlled direct
 effects: by default every level for \code{"plug"}, none for \code{"reg"}.}
 
-\item{est}{\code{"plug"} (mediation formula on cells) or \code{"reg"} (linear
-regressions).}
+\item{est}{\code{"plug"} (mediation formula on cells, the default) or
+\code{"reg"} (linear regressions).}
 
 \item{w}{\code{NULL}, or frequency weights: numbers from 0.}
 
-\item{level}{The confidence level, between 0 and 1.}
+\item{level}{The confidence level, between 0 and 1. Default 0.95.}
 
-\item{nboot}{0 for the delta method, or the bootstrap replicates.}
+\item{nboot}{0 (the default) for the delta method, or the bootstrap
+replicates.}
 
 \item{seed}{\code{NULL} to use R's generator as it stands, or one whole number
 (the caller's stream is restored).}
@@ -262,7 +263,7 @@ robustness and sensitivity analysis. \emph{Annals of Statistics}, 40(3),
 
 Jackson, J. W. and VanderWeele, T. J. (2018). Decomposition analysis
 to identify intervention targets for reducing disparities.
-\emph{Epidemiology}, 29(6), 825-835.
+\emph{Epidemiology}, 29(6), 825-835. \doi{10.1097/ede.0000000000000901}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and
 Machine Learning: Limitations and Opportunities}. MIT Press.

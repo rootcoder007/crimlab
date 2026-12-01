@@ -40,9 +40,9 @@ added: the slopes are those of the first at values of the second.}
 \item{at}{\code{NULL} or the values of \code{int[2]} for the simple slopes.}
 
 \item{ssc}{\code{"cr1"} or \code{"none"}: the small-sample factor of the
-variance.}
+variance. Default \code{"cr1"}.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{...}{Passed to the base-graphics call.}
 

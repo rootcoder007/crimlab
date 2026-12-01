@@ -24,22 +24,26 @@ dynprb(
 \item{y}{The name of the 0/1 outcome column (\code{NA} where not
 observed).}
 
-\item{time}{The name of the period column: numbers, equally spaced.}
+\item{time}{The name of the period column: numbers, equally spaced.
+Default \code{"time"}.}
 
 \item{x}{\code{NULL} or the names of the covariate columns: numbers (\code{NA}
-where not observed).}
+where not observed). \code{NULL}, the default, fits the model with the
+lagged outcome, \code{y0} and the intercept only.}
 
 \item{nq}{The number of quadrature points: a whole number from 2 to
-200.}
+200. Default \code{12}.}
 
 \item{level}{The confidence level of the intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
 \item{maxit}{The most Newton-Raphson iterations: a whole number from
-1.}
+\enumerate{
+\item Default \code{100}.
+}}
 
 \item{tol}{The largest change of a parameter in a step that ends the
-iterations: one positive number.}
+iterations: one positive number. Default \code{1e-8}.}
 }
 \value{
 An object of class \code{dynprb}, a list: \code{coef}, one row per
@@ -56,7 +60,7 @@ that enter, \code{ndrop}); \code{var} and \code{rvar}, the variance matrices;
 }
 \description{
 People who offended (or were victimised) last period are more likely
-to this period. Either the event itself changes what follows (state
+to do so this period. Either the event itself changes what follows (state
 dependence: contagion in a criminal career, the boost of repeat
 victimisation), or the same people are at higher risk throughout
 (heterogeneity: the flag), and a regression on the lagged outcome
@@ -172,10 +176,12 @@ correlation of that composite error between two periods.
 
 \eqn{H_0: \sigma = 0}{H0: sigma = 0} against \eqn{\sigma > 0}{sigma >
 0} by the likelihood-ratio statistic \code{lr} \eqn{= 2 (\ell -
-\ell_0)}{= 2 (l - l0)} (taken as 0 if negative), \eqn{\ell_0}{l0}
-the pooled probit's. The null value is on the boundary of the
-parameter space, so the asymptotic reference distribution is the
-equal mixture of a point mass at 0 and a chi-square on 1 degree of
+\ell_0)}{= 2 (l - l0)}, \eqn{\ell_0}{l0} the pooled probit's, taken
+as 0 when at most \eqn{10^{-10} \max(1, |\ell_0|)}{1e-10 max(1, |l0|)}
+(negative, or a difference at the rounding of the two log-likelihoods).
+The null value is on the boundary of the parameter space, so the
+asymptotic reference distribution is the equal mixture of a point mass
+at 0 and a chi-square on 1 degree of
 freedom (Self and Liang 1987): \code{plr} is \eqn{\frac12 P(\chi^2_1 >
 lr)}{P(chisq_1 > lr) / 2}, and 1 when \code{lr} is 0. A lag coefficient
 that falls from the pooled probit (\code{pool}) to this fit is the part

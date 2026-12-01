@@ -25,18 +25,20 @@ value of \code{y} (columns named), or \code{NULL} for the constant alone.}
 
 \item{u, v}{The coordinates of each observation.}
 
-\item{t}{\code{NULL} or the time of each observation (numbers).}
+\item{t}{\code{NULL} (the default: geographically weighted regression, no
+time distance) or the time of each observation (numbers).}
 
 \item{h}{The bandwidths tried: positive numbers.}
 
 \item{tau}{The ratios of the time to the space scale tried: numbers
-from 0.}
+from 0 (default 0).}
 
-\item{crit}{\code{"cv"} or \code{"aicc"}: how \code{h} and \code{tau} are chosen.}
+\item{crit}{\code{"cv"} or \code{"aicc"}: how \code{h} and \code{tau} are chosen
+(default \code{"cv"}).}
 
-\item{lonlat}{\code{TRUE} for longitude and latitude in degrees.}
+\item{lonlat}{\code{TRUE} for longitude and latitude in degrees (default \code{FALSE}).}
 
-\item{cons}{\code{TRUE} for a local constant.}
+\item{cons}{\code{TRUE} for a local constant (default \code{TRUE}).}
 }
 \value{
 An object of class \code{gtwreg}, a list: \code{coef} and \code{se}, matrices

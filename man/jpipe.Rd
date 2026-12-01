@@ -13,17 +13,18 @@ jpipe(num, den, win = 12, lag = 0, grp = NULL)
 \item{den}{The counts of the earlier stage: numbers from 0, one per
 \code{num}.}
 
-\item{win}{The window, in periods: a whole number from 1.}
+\item{win}{The window, in periods: a whole number from 1. Default \code{12}.}
 
 \item{lag}{The lag between the stages, in periods: a whole number from
-0.}
+0. Default \code{0}.}
 
-\item{grp}{\code{NULL}, or the group of each period (each group in time
-order): labels.}
+\item{grp}{\code{NULL} (one group), or the group of each period (each group
+in time order): labels.}
 }
 \value{
 A data frame of class \code{jpipe} with one row per period, the
-groups in label order: \code{group}, \code{index} (the period within its group),
+groups in label order: \code{group} (\code{"all"} when \code{grp} is \code{NULL}),
+\code{index} (the period within its group),
 \code{num} and \code{den} (the window sums, \code{NA} until a full window), \code{rate}.
 }
 \description{

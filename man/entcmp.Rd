@@ -18,22 +18,26 @@ entcmp(
 \item{miss}{The percentage of the days of each stay on which the
 entitlement was missed: numbers from 0 to 100.}
 
-\item{days}{\code{NULL}, or the length of each stay in days (numbers from 0),
+\item{days}{\code{NULL} (the default; \code{dayshr} is then \code{NA}), or the length
+of each stay in days (numbers from 0),
 for the share of all days missed.}
 
-\item{by}{\code{NULL}, or the group of each stay: labels.}
+\item{by}{\code{NULL} (the default) for all stays as one group, or the group
+of each stay: labels.}
 
-\item{hours}{\code{NULL}, or the hours received on average on the days the
+\item{hours}{\code{NULL} (the default; no \code{hrs}), or the hours received on
+average on the days the
 entitlement was missed (numbers from 0; \code{NA} where none was missed).}
 
-\item{ref}{\code{NULL}, or the percentage of the days of each stay on which
+\item{ref}{\code{NULL} (the default; no \code{ref} table), or the percentage of
+the days of each stay on which
 the person refused: numbers from 0 to 100.}
 
 \item{cuts}{The percentages that part the bands between never and
-always: increasing numbers above 0 and below 100.}
+always: increasing numbers above 0 and below 100 (default \code{c(20, 50)}).}
 
 \item{level}{The level of the exact intervals: one number between 0 and
-1.}
+1 (default 0.95).}
 }
 \value{
 A list: \code{tab}, a data frame with one row per group (then
@@ -42,7 +46,8 @@ group (\code{group}, \code{n}, \code{none} the stays that never missed, \code{al
 that missed every day, \code{share} their share, \code{lo}, \code{hi}, \code{half} the
 stays that missed on half their days or more, \code{dayshr} the share of
 all days missed, \code{NA} without \code{days}); \code{hrs} (with \code{hours}), the stays
-that missed by the hours they received (\code{band}, \code{n}, \code{share}); \code{ref}
+that missed some day, in bands of the hours they received cut at 0.5,
+1, 2 and 3 (\code{band}, \code{n}, \code{share}); \code{ref}
 (with \code{ref}), one row per group (\code{group}, \code{n}, \code{most} the stays that
 refused on more than half their days, \code{net} those that missed on more
 days than they refused); and \code{level}.

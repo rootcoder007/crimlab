@@ -31,17 +31,19 @@ package; otherwise by position. No missing or infinite values.}
 
 \item{v}{The values to smooth: finite numbers, one per point.}
 
-\item{w}{\code{NULL}, or positive weights, one per point.}
+\item{w}{\code{NULL} (the default: unweighted medians), or positive weights,
+one per point.}
 
 \item{nn}{The number of nearest neighbours searched: from 2 to the
-number of points less 1.}
+number of points less 1 (default 8).}
 
 \item{ang}{The smallest angle at \code{i} of a triple, in degrees, from 90 to
-180 (135 by convention).}
+180 (135 by convention). Default 135.}
 
-\item{ntrip}{The most triples used per unit, nearest first; 0 for all.}
+\item{ntrip}{The most triples used per unit, nearest first; 0 for all
+(default 0).}
 
-\item{iter}{The number of passes: a whole number from 0.}
+\item{iter}{The number of passes: a whole number from 0 (default 1).}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and
@@ -49,8 +51,9 @@ latitude in degrees, which are then projected to metres by \code{\link[=eqproj]{
 about their own centre, and centres are returned in degrees. It is
 never guessed.}
 
-\item{grid}{\code{NULL}, or the interpolated head-bang of CrimeStat IV
-(Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
+\item{grid}{\code{NULL} (the default: no surface), or the interpolated
+head-bang of CrimeStat IV
+(Levine 2013, ch. 11, pp. 11.23-11.28): a list of arguments of
 \code{\link[=kdsurf]{kdsurf()}} (\code{h}, \code{win}, \code{nx}, \code{ny}, \code{edge}) for a kernel surface of
 the smoothed values. The surface is
 \eqn{\hat\lambda(u) = \sum_i \tilde v_i \phi_{h_x}(u_x - x_i)
@@ -140,10 +143,10 @@ r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
 plot(r$surf)
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 11. Ned Levine & Associates, Houston, and the National Institute
-of Justice, Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 11. Ned Levine & Associates, Houston, and the
+National Institute of Justice, Washington, DC.
 
 Hansen, K. M. (1991). Head-banging: robust smoothing in the
 plane. \emph{IEEE Transactions on Geoscience and Remote Sensing}, 29(3),

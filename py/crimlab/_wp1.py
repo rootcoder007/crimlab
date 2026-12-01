@@ -29,9 +29,10 @@ def frstat(x: Any, same: Any, diff: Any, mthd: Any = "emp", dir: Any = "high") -
         Calibration scores of mated and non-mated pairs: finite numbers, at least two
         each.
     mthd
-        ``"emp"`` (empirical tails) or ``"gauss"`` (normal tails).
+        ``"emp"`` (empirical tails) or ``"gauss"`` (normal tails). Default ``"emp"``.
     dir
-        ``"high"`` (larger scores more similar) or ``"low"`` (a distance).
+        ``"high"`` (larger scores more similar) or ``"low"`` (a distance). Default
+        ``"high"``.
 
     Returns
     -------
@@ -97,6 +98,8 @@ def frstat(x: Any, same: Any, diff: Any, mthd: Any = "emp", dir: Any = "high") -
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.6.
     Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     Swofford, H. J., Koertner, A. J., Zemp, F., Ausdemore, M., Liu, A. and Salyards, M.
     J. (2018). A method for the statistical interpretation of friction ridge skin
@@ -210,14 +213,19 @@ def detcrv(same: Any, diff: Any) -> Any:
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7, section 7.4,
     Figure 7.3. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-7
+    <https://doi.org/10.1201/9780367527709-7>`__
 
     VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H. (2020). An
     introduction to firearms examination for researchers in statistics. In the same
     handbook, chapter 16, section 16.4, Figure 16.8.
+    `https://doi.org/10.1201/9780367527709-16
+    <https://doi.org/10.1201/9780367527709-16>`__
 
     Martin, A., Doddington, G., Kamm, T., Ordowski, M. and Przybocki, M. (1997). The
     DET curve in assessment of detection task performance. *Proceedings of Eurospeech
-    1997*, 1895-1898.
+    1997*, 1895-1898. `https://doi.org/10.21437/eurospeech.1997-504
+    <https://doi.org/10.21437/eurospeech.1997-504>`__
 
     Brummer, N. and du Preez, J. (2006). Application-independent evaluation of speaker
     detection. *Computer Speech and Language*, 20(2-3), 230-275.
@@ -252,17 +260,17 @@ def cjpost(x: Any, n: Any, fam: Any = "binom", a: Any = 1, b: Any = 1, level: An
         The trials (``"binom"``, a whole number from 0) or the exposure (``"pois"``, a
         number from 0).
     fam
-        ``"binom"`` (beta prior) or ``"pois"`` (gamma prior).
+        ``"binom"`` (beta prior, the default) or ``"pois"`` (gamma prior).
     a
         The prior parameters :math:`\alpha, \beta`: positive numbers (for ``"pois"``
-        ``b`` is the rate).
+        ``b`` is the rate). Defaults ``a = 1``, ``b = 1``.
     b
         The prior parameters :math:`\alpha, \beta`: positive numbers (for ``"pois"``
-        ``b`` is the rate).
+        ``b`` is the rate). Defaults ``a = 1``, ``b = 1``.
     level
-        The level of the credible interval.
+        The level of the credible interval. Default ``0.95``.
     thr
-        ``NULL``, or thresholds :math:`\theta_0` for ``pthr``.
+        ``NULL`` (no ``thr`` table), or thresholds :math:`\theta_0` for ``pthr``.
 
     Returns
     -------
@@ -347,6 +355,8 @@ def cjpost(x: Any, n: Any, fam: Any = "binom", a: Any = 1, b: Any = 1, level: An
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 3, sections 3.2.1 and 3.2.2, Figures 3.1 and 3.2. Chapman and
     Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-3
+    <https://doi.org/10.1201/9780367527709-3>`__
 
     Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A. and Rubin, D.
     B. (2013). *Bayesian Data Analysis*, 3rd ed., chapter 2. Chapman and Hall/CRC, Boca
@@ -385,16 +395,18 @@ def pwr2s(delta: Any, sd: Any, n1: Any = None, n2: Any = None, alpha: Any = 0.05
         The sample sizes: whole numbers from 1 (with ``n1 + n2`` above 2 for ``"t"``);
         ``n2`` defaults to ``n1``. ``NULL`` for ``n1`` with ``power`` given.
     alpha
-        The sizes of the test: numbers strictly between 0 and 1 (one row each).
+        The sizes of the test: numbers strictly between 0 and 1 (one row each). Default
+        0.05.
     power
         ``NULL``, or the power wanted: one number above ``alpha`` and below 1; the
         sample sizes are then solved for.
     ratio
-        With ``power``: :math:`n_2 / n_1`, one positive number.
+        With ``power``: :math:`n_2 / n_1`, one positive number. Default 1.
     alt
-        ``"two.sided"``, ``"greater"`` (the second mean higher) or ``"less"``.
+        ``"two.sided"`` (the default), ``"greater"`` (the second mean higher) or
+        ``"less"``.
     test
-        ``"z"`` (known ``sd``) or ``"t"``.
+        ``"z"`` (known ``sd``, the default) or ``"t"``.
 
     Returns
     -------
@@ -481,7 +493,8 @@ def pwr2s(delta: Any, sd: Any, n1: Any = None, n2: Any = None, alpha: Any = 0.05
     Kaye, D. H. (2020). Frequentist methods for statistical inference. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 2, sections 2.5.1 and 2.6.1, Table 2.7, Figure 2.6. Chapman and Hall/CRC,
-    Boca Raton. ISBN 978-1-138-29540-7.
+    Boca Raton. ISBN 978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-2
+    <https://doi.org/10.1201/9780367527709-2>`__
 
     Lenth, R. V. (1989). Algorithm AS 243: cumulative distribution function of the
     non-central t distribution. *Journal of the Royal Statistical Society, Series C*,
@@ -524,11 +537,11 @@ def pmeta(y: Any, se: Any = None, w: Any = None, mod: Any = None, ord: Any = 1,
         ``NULL``, or a data frame of moderators, one row per study: factors, character
         or numeric columns.
     ord
-        With ``mod``: 1 (main effects) or 2 (and two-way interactions).
+        With ``mod``: 1 (main effects, the default) or 2 (and two-way interactions).
     method
-        ``"fixed"`` or ``"dl"`` (random effects; needs ``se``).
+        ``"fixed"`` (the default) or ``"dl"`` (random effects; needs ``se``).
     level
-        The level of the intervals.
+        The level of the intervals. Default ``0.95``.
     lab
         ``NULL``, or a label per study for the plot.
 
@@ -616,10 +629,12 @@ def pmeta(y: Any, se: Any = None, w: Any = None, mod: Any = None, ord: Any = 1,
 
     **References**
 
-    Liu, D., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new statistical
-    approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D. H. and
-    Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 21, section 21.8,
-    Tables 21.4 and 21.5. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    Liu, A. J., Kafadar, K., Garrett, B. L. and Yaffe, J. (2020). Bringing new
+    statistical approaches to eyewitness evidence. In Banks, D., Kafadar, K., Kaye, D.
+    H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 21, section
+    21.8, Tables 21.4 and 21.5. Chapman and Hall/CRC, Boca Raton. ISBN
+    978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-21
+    <https://doi.org/10.1201/9780367527709-21>`__
 
     DerSimonian, R. and Laird, N. (1986). Meta-analysis in clinical trials. *Controlled
     Clinical Trials*, 7(3), 177-188. `https://doi.org/10.1016/0197-2456(86)90046-2
@@ -656,13 +671,14 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
     call
         The conclusion of each response: labels.
     examiner
-        The examiner of each response: labels.
+        The examiner of each response: labels (required; the ``NULL`` default is
+        refused).
     level
-        The confidence level.
+        The confidence level. Default ``0.95``.
     ngrid
-        The grid points per parameter: a whole number from 20 to 2000.
+        The grid points per parameter: a whole number from 20 to 2000. Default ``100``.
     narm
-        ``TRUE`` to drop responses with a missing value.
+        ``TRUE`` to drop responses with a missing value. Default ``FALSE``.
 
     Returns
     -------
@@ -670,8 +686,6 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
     (``truth`` ``"mated"``/``"nonmated"``, ``call`` in byte order, ``x``, ``n``,
     ``nexam`` (examiners with responses in the class), ``raw``, ``est``, ``mean``,
     ``lo``, ``hi``); ``level``; ``ngrid``.
-
-    Errors: those of ``bbxerr()``; no ``examiner``; ``ngrid`` out of range.
 
     .. rdoc end
 
@@ -687,6 +701,8 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
     .. rdoc begin
 
     From the R help page:
+
+    Errors: those of ``bbxerr()``; no ``examiner``; ``ngrid`` out of range.
 
     **Setting and notation**
 
@@ -721,7 +737,7 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
     multiplicity, normalised after subtracting the maximum. The median is interpolated
     within its cell (mass uniform in the logit); the HPD interval is the span of the
     highest cells holding ``level``, which assumes a unimodal marginal, with a
-    resolution of one cell (:math:`28.2 / \mathrm{ngrid}` on the logit scale). Mass
+    resolution of one cell (:math:`32.2 / \mathrm{ngrid}` on the logit scale). Mass
     outside the grid is ignored. :math:`O(\mathrm{ngrid}^2 \times \text{pairs})` per
     category.
 
@@ -738,6 +754,8 @@ def bbxbay(truth: Any, call: Any, examiner: Any, level: Any = 0.95, ngrid: Any =
     conclusions in fingerprint examinations. In Banks, D., Kafadar, K., Kaye, D. H. and
     Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 13, section 13.5.3,
     Table 13.4. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-13
+    <https://doi.org/10.1201/9780367527709-13>`__
 
     Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A. and Rubin, D.
     B. (2013). *Bayesian Data Analysis*, 3rd ed., section 5.3 (the hierarchical
@@ -772,7 +790,8 @@ def snpkin(g: Any, method: Any = "wg") -> Any:
         The genotypes: a numeric matrix (or data frame) with one row per individual and
         one column per SNP, values 0, 1, 2 or ``NA``; at least two rows.
     method
-        ``"wg"`` (Weir-Goudet allele matching) or ``"king"`` (KING-robust).
+        ``"wg"`` (Weir-Goudet allele matching) or ``"king"`` (KING-robust). Default
+        ``"wg"``.
 
     Returns
     -------
@@ -848,6 +867,8 @@ def snpkin(g: Any, method: Any = "wg") -> Any:
     Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 12, section 12.2.3. Chapman and
     Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-12
+    <https://doi.org/10.1201/9780367527709-12>`__
 
     Weir, B. S. and Goudet, J. (2017). A unified characterization of population
     structure and relatedness. *Genetics*, 206(4), 2085-2103.
@@ -890,17 +911,20 @@ def cmcnt(a: Any, b: Any, cell: Any, ang: Any = None, maxs: Any = 10, tccf: Any 
     cell
         The cell side in pixels: a whole number from 3.
     ang
-        The rotation angles of ``b`` to try, in degrees.
+        The rotation angles of ``b`` to try, in degrees. Default ``seq(-30, 30, by = 3)``.
     maxs
-        The largest shift in pixels: a whole number from 0.
+        The largest shift in pixels: a whole number from 0. Default ``10``.
     tccf
         The thresholds :math:`T_\rho, T_\theta, T_x`: correlation, degrees, pixels.
+        Defaults ``tccf = 0.5``, ``tang = 6``, ``ttr = 5``.
     tang
         The thresholds :math:`T_\rho, T_\theta, T_x`: correlation, degrees, pixels.
+        Defaults ``tccf = 0.5``, ``tang = 6``, ``ttr = 5``.
     ttr
         The thresholds :math:`T_\rho, T_\theta, T_x`: correlation, degrees, pixels.
+        Defaults ``tccf = 0.5``, ``tang = 6``, ``ttr = 5``.
     minv
-        The smallest share of valid pixels of a cell: in (0, 1].
+        The smallest share of valid pixels of a cell: in (0, 1]. Default ``0.5``.
 
     Returns
     -------
@@ -969,9 +993,10 @@ def cmcnt(a: Any, b: Any, cell: Any, ang: Any = None, maxs: Any = 10, tccf: Any 
     :math:`O(\text{cells} \times \text{angles} \times (2\,\mathrm{maxs} + 1)^2 \times c^2)`:
     meant for modest images and search ranges (an FFT search is the tool for large
     ones). A cell with less than ``minv`` of its pixels valid in :math:`A`, or a
-    position with less than ``minv`` of the cell valid in both, is skipped; a cell with
-    no admissible position has ``NA`` results and is not a CMC. Ties keep the first
-    maximum in the order angle, then :math:`\Delta y`, then :math:`\Delta x`.
+    position with less than ``minv`` of the cell valid in both, is skipped, as is a
+    shift that moves the cell off the grid or a position where either cell is constant;
+    a cell with no admissible position has ``NA`` results and is not a CMC. Ties keep
+    the first maximum in the order angle, then :math:`\Delta y`, then :math:`\Delta x`.
 
     **Assumptions**
 
@@ -986,7 +1011,8 @@ def cmcnt(a: Any, b: Any, cell: Any, ang: Any = None, maxs: Any = 10, tccf: Any 
     introduction to firearms examination for researchers in statistics. In Banks, D.,
     Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*,
     chapter 16, section 16.4, Figures 16.6-16.8. Chapman and Hall/CRC, Boca Raton. ISBN
-    978-1-138-29540-7.
+    978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-16
+    <https://doi.org/10.1201/9780367527709-16>`__
 
     Song, J. (2013). Proposed NIST ballistics identification system (NBIS) based on 3D
     topography measurements on correlation cells. *AFTE Journal*, 45(2), 184-194.

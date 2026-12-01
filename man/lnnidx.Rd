@@ -13,19 +13,22 @@ lnnidx(x, y = NULL, seg = NULL, len = NULL, dist = "network")
 \item{x, y}{The incidents: \code{x} and \code{y} vectors, or a two-column matrix in
 \code{x} with \code{y = NULL}; at least 3.}
 
-\item{seg}{\code{NULL} or the lines, in the forms of \code{\link[=snapln]{snapln()}}: a data frame
+\item{seg}{\code{NULL} (the default) or the lines, in the forms of \code{\link[=snapln]{snapln()}}: a
+data frame
 with columns \code{x}, \code{y}, \code{id} (one row per vertex in order along each
 line), or a list of two-column vertex matrices. Needed for network
 distances.}
 
-\item{len}{\code{NULL}, or the network length \eqn{L}{L} (overrides the
-length of \code{seg}).}
+\item{len}{\code{NULL} (the default) for the length of \code{seg}, or the
+network length \eqn{L}{L} (it overrides the length of \code{seg}).}
 
-\item{dist}{\code{"network"} or \code{"manhattan"}.}
+\item{dist}{\code{"network"} or \code{"manhattan"}. Default \code{"network"}.}
 
 \item{...}{Passed on to \code{\link[=ptmap]{ptmap()}}.}
 
-\item{main, col, pal}{The title, colours and palette, as for \link{plotm}.}
+\item{main, col, pal}{The title, colours and palette, as for \link{plotm}.
+\code{NULL}, the defaults, give the default title, colours from \code{pal} and
+the session palette.}
 }
 \value{
 A list of class \code{lnnidx}: \code{stat}, a named vector (\code{n}, \code{mean},
@@ -56,7 +59,7 @@ y_j|}{|x_i - x_j| + |y_i - y_j|} (\code{dist = "manhattan"}). Then
 \deqn{\bar d = \frac{1}{N}\sum_i d_i, \qquad E_{ran} = 0.5 \frac{L}{N -
   1}, \qquad LNNI = \frac{\bar d}{E_{ran}}}{dbar = mean(d_i), E_ran =
   0.5 L / (N - 1), LNNI = dbar / E_ran}
-(Levine 2015, eq. 6.11-6.12, after Hammond and McCullagh 1978). An
+(Levine 2013, eq. 6.11-6.12, after Hammond and McCullagh 1978). An
 index below 1 means incidents closer together than at random along the
 network; above 1, more spread out.
 }
@@ -79,8 +82,9 @@ along the lines) is not done here.
 \section{Algorithm}{
 
 Each incident is snapped to the nearest point of the nearest segment
-(perpendicular projection, clamped to the segment; the first segment of
-equals); \code{snap} is that distance. Lines join where vertices have equal
+(perpendicular projection, clamped to the segment; of equally near
+segments, the first); \code{snap} is that distance. Lines join where vertices
+have equal
 coordinates. The network is the graph of vertices and snapped incidents
 with the segment pieces as edges, and \eqn{d_i}{d_i} is found by
 Dijkstra's algorithm from each incident, stopping at the first other
@@ -107,15 +111,15 @@ r$stat[c("mean", "exp", "index", "t", "pclu")]
 plot(r)
 }
 \references{
-Levine, N. (2015). \emph{CrimeStat IV: A Spatial Statistics
-Program for the Analysis of Crime Incident Locations}, version 4.02,
-ch. 6, pp. 6.13-6.21. Ned Levine & Associates, Houston, and the
-National Institute of Justice, Washington, DC.
+Levine, N. (2013). \emph{CrimeStat IV: A Spatial Statistics
+Program for the Analysis of Crime Incident Locations}, NCJ 242960
+(program version 4.02), ch. 6, pp. 6.13-6.21. Ned Levine & Associates,
+Houston, and the National Institute of Justice, Washington, DC.
 
 Hammond, R. and McCullagh, P. S. (1978). \emph{Quantitative Techniques in
 Geography: An Introduction}, 2nd ed., p. 279. Clarendon Press, Oxford.
 
-Dijkstra, E. W. (1959). A note on two problems in connexion with
+Dijkstra, E. W. (1(1)959). A note on two problems in connexion with
 graphs. \emph{Numerische Mathematik}, 1, 269-271. \doi{10.1007/BF01386390}
 }
 \seealso{

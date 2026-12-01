@@ -20,15 +20,16 @@ rotcov(
 \arguments{
 \item{pat}{\code{NULL}, or the cycle day by day: 0 (off) and 1 (on).}
 
-\item{len}{The shift length: one whole number of hours from 1 to 24.}
+\item{len}{The shift length: one whole number of hours from 1 to 24.
+Default 12.}
 
 \item{start}{The start hour of each squad's shift: whole numbers from 0
-to 23.}
+to 23. Default 7.}
 
 \item{off}{The day of the pattern each squad is on at day 0: whole
-numbers from 0.}
+numbers from 0. Default 0.}
 
-\item{size}{The officers in each squad: numbers from 0.}
+\item{size}{The officers in each squad: numbers from 0. Default 1.}
 
 \item{need}{\code{NULL}, or the officers required on duty: one number, 24
 (by hour of day) or 168 (by hour of week).}
@@ -109,9 +110,8 @@ legal limits on hours, rest between shifts and overtime rules are not
 checked.
 
 Errors: neither or both of \code{pat} and \code{runs}; \code{pat} not a 0/1 vector
-with a day on; \code{runs} not an even count of whole positive numbers; \code{len} not
-a
-whole number from 1 to 24; \code{start} not whole hours from 0 to 23; \code{off}
+with a day on; \code{runs} not an even count of whole positive numbers; \code{len}
+not a whole number from 1 to 24; \code{start} not whole hours from 0 to 23; \code{off}
 not whole numbers from 0; \code{size} below 0; lengths of \code{start}, \code{off}
 and \code{size} that do not recycle; \code{need} not of length 1, 24 or 168 or
 below 0.

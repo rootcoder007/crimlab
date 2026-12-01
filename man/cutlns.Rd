@@ -11,7 +11,7 @@ cutlns(normals, cuts, xlim = c(-1, 1))
 
 \item{cuts}{Each vote's cutpoint \eqn{c}.}
 
-\item{xlim}{The horizontal range.}
+\item{xlim}{The horizontal range (default \code{c(-1, 1)}).}
 }
 \value{
 A list of class \code{cutlns}: \code{ends} (votes by 4: x1, y1, x2,

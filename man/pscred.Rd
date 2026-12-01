@@ -10,7 +10,7 @@ pscred(days, ratio = 1.5, sentence = NULL)
 \item{days}{The days held in custody before sentence: numbers from 0.}
 
 \item{ratio}{The credit for each day: one number, or one per value of
-\code{days}, from 0 to 1.5.}
+\code{days}, from 0 to 1.5. Default 1.5.}
 
 \item{sentence}{\code{NULL}, or the sentence imposed, in days: one number, or
 one per value of \code{days}, from 0.}

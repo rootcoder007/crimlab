@@ -31,18 +31,18 @@ above 2 for \code{"t"}); \code{n2} defaults to \code{n1}. \code{NULL} for \code{
 \code{power} given.}
 
 \item{alpha}{The sizes of the test: numbers strictly between 0 and 1
-(one row each).}
+(one row each). Default 0.05.}
 
 \item{power}{\code{NULL}, or the power wanted: one number above \code{alpha} and
 below 1; the sample sizes are then solved for.}
 
 \item{ratio}{With \code{power}: \eqn{n_2 / n_1}{n2 / n1}, one positive
-number.}
+number. Default 1.}
 
-\item{alt}{\code{"two.sided"}, \code{"greater"} (the second mean higher) or
-\code{"less"}.}
+\item{alt}{\code{"two.sided"} (the default), \code{"greater"} (the second mean
+higher) or \code{"less"}.}
 
-\item{test}{\code{"z"} (known \code{sd}) or \code{"t"}.}
+\item{test}{\code{"z"} (known \code{sd}, the default) or \code{"t"}.}
 
 \item{x}{A \code{pwr2s} result.}
 
@@ -68,7 +68,7 @@ test that two means are equal, against a true difference \code{delta}, for a
 z test (known standard deviation) or a two-sample t test (pooled
 standard deviation); or, given the power wanted, the smallest sample
 sizes that reach it. The test of the equality of the refractive indices
-of known and questioned glass of Kaye (2021, sec. 2.6.1) is the z case.
+of known and questioned glass of Kaye (2020, sec. 2.6.1) is the z case.
 }
 \section{Setting and notation}{
 
@@ -125,9 +125,9 @@ AS 243 of Lenth 1989; the command line has the same algorithm).
 Independent normal observations with one known (\code{"z"}) or common
 (\code{"t"}) standard deviation; power is a prospective quantity, and the
 power at the observed difference ("post hoc power") is not a measure of
-the evidence (Kaye 2021, sec. 2.6.1.2).
+the evidence (Kaye 2020, sec. 2.6.1.2).
 
-Reproduces Kaye (2021) Table 2.7: power 0.17, 0.058 and 0.011 and
+Reproduces Kaye (2020) Table 2.7: power 0.17, 0.058 and 0.011 and
 \eqn{\beta}{beta} 0.83, 0.94 and 0.99 at \eqn{\alpha}{alpha} 0.05,
 0.01 and 0.001 for \eqn{\delta = \sigma_d}{delta = sigma_d}
 (\eqn{\sigma = 4 \times 10^{-5}}{sigma = 4e-5}, 10 known and 5
@@ -146,10 +146,11 @@ plot(pwr2s(sdd, s, 10, 5, alpha = c(0.05, 0.01)))
 par(op)
 }
 \references{
-Kaye, D. H. (2021). Frequentist methods for statistical inference. In
+Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of
 Forensic Statistics}, chapter 2, sections 2.5.1 and 2.6.1, Table 2.7,
 Figure 2.6. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+\doi{10.1201/9780367527709-2}
 
 Lenth, R. V. (1989). Algorithm AS 243: cumulative distribution function
 of the non-central t distribution. \emph{Journal of the Royal Statistical

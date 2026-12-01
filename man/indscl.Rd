@@ -11,13 +11,12 @@ indscl(D, ndim = 2, maxit = 300, tol = 1e-06)
 matrices of one size, one per individual (judge, panel, survey
 wave).}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The most sweeps.}
+\item{maxit}{The most sweeps (default 300).}
 
 \item{tol}{The convergence tolerance on the relative decrease of the
-loss.}
+loss (default 1e-6).}
 }
 \value{
 A list of class \code{indscl}: \code{config} (stimuli by dimensions),
@@ -91,9 +90,7 @@ so the two give different solutions. A local minimum may be found. The
 matrices must be symmetric, finite and of one size; mean scalar
 products with fewer than \code{ndim} positive eigenvalues, or a step that
 meets a singular system, are refused. Each sweep is \eqn{O(K n^2
-d)}{O(K n^2 d)}. Before 0.1.0 the function used a heuristic that mixed
-weights on distances and on squared coordinates and could diverge:
-results differ from 0.0.4.
+d)}{O(K n^2 d)}.
 
 \strong{Notation.} Subjects \eqn{k}, stimuli \eqn{i}, the
 double-centred matrices \eqn{B_k}, the group space \eqn{X} and the

@@ -17,18 +17,20 @@ mfccx(x, rate = NULL, nfilt = 26, band = NULL, ncep = 14, ord = 2, k = 2, ...)
 
 \item{rate}{Sampling rate (Hz) of a numeric signal.}
 
-\item{nfilt}{Number of mel filters \eqn{J}{J} (26 in the chapter).}
+\item{nfilt}{Number of mel filters \eqn{J}{J}: 26 by default, as in the
+chapter.}
 
 \item{band}{\code{NULL} (0 to the Nyquist frequency) or two frequencies in
 Hz, e.g. \code{c(300, 3400)} for landline telephone speech.}
 
-\item{ncep}{Number of coefficients \eqn{R}{R} kept, below \code{nfilt}.}
+\item{ncep}{Number of coefficients \eqn{R}{R} kept, below \code{nfilt}.
+Default 14.}
 
 \item{ord}{0 (coefficients only), 1 (with deltas) or 2 (with deltas and
-double deltas).}
+double deltas, the default).}
 
 \item{k}{Half-width of the delta regression window (2 or 3 in the
-chapter).}
+chapter). Default 2.}
 
 \item{...}{Framing arguments of \code{\link[=spgrm]{spgrm()}} (\code{wlen}, \code{step}, \code{pre},
 \code{nfft}) for a signal; ignored for a \code{\link[=spgrm]{spgrm()}} result.}
@@ -43,7 +45,7 @@ frames by \code{nfilt}), \code{freq} (bin frequencies), \code{band}, \code{ord},
 Computes mel-frequency cepstral coefficients (MFCCs) and their deltas
 and double deltas from a recording or from its \code{\link[=spgrm]{spgrm()}} spectra:
 steps 3 to 6 of Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
-Lozano-Diez (2021, sec. 20.2.1-20.2.2, figure 20.1), following Davis
+Lozano-Diez (2020, sec. 20.2.1-20.2.2, figure 20.1), following Davis
 and Mermelstein (1980) for the coefficients and Furui (1986) for the
 deltas. The plot method draws the coefficients as a heat map over time.
 }
@@ -111,10 +113,11 @@ plot(m)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
 Hall/CRC, Boca Raton. Sections 20.2.1-20.2.2.
+\doi{10.1201/9780367527709-20}
 
 Davis, S. and Mermelstein, P. (1980). Comparison of parametric
 representations for monosyllabic word recognition in continuously

@@ -9,7 +9,7 @@ lrverb(lr, scale = c("enfsi", "nordgaard", "jeffreys"))
 \arguments{
 \item{lr}{Likelihood ratios: numbers from 0 (\code{Inf} allowed, \code{NA} kept).}
 
-\item{scale}{\code{"enfsi"}, \code{"nordgaard"} or \code{"jeffreys"}.}
+\item{scale}{\code{"enfsi"} (the default), \code{"nordgaard"} or \code{"jeffreys"}.}
 }
 \value{
 A data frame, one row per ratio: \code{lr}, \code{log10lr}, \code{grade} (the
@@ -35,14 +35,14 @@ A ratio above 1 supports the first proposition, below 1 the second.
 
 \section{Scales}{
 
-\code{"enfsi"} (as given by Aitken and Taroni 2021, section 1.11, and as
+\code{"enfsi"} (as given by Aitken and Taroni 2020, section 1.11, and as
 \code{\link[=preslr]{preslr()}} bands it): no support at \eqn{a = 0}{a = 0}; weak for \eqn{0 <
 a \le 1}{0 < a <= 1}; moderate for \eqn{1 < a \le 2}{1 < a <= 2};
 moderately strong to 3; strong to 4; very strong to 6; extremely strong
 above 6. \code{grade} is 0 to 6, negative when the second proposition is
 supported.
 
-\code{"nordgaard"} (Table 1.2 of Aitken and Taroni 2021): +4 for
+\code{"nordgaard"} (Table 1.2 of Aitken and Taroni 2020): +4 for
 \eqn{\mathrm{LR} \ge 10^6}{LR >= 1e6}, +3 for \eqn{6000 \le \mathrm{LR} <
 10^6}{6000 <= LR < 1e6}, +2 for \eqn{100 \le \mathrm{LR} < 6000}{100 <= LR
 < 6000}, +1 for \eqn{6 \le \mathrm{LR} < 100}{6 <= LR < 100}, 0 for
@@ -54,7 +54,7 @@ supported.
 \eqn{\mathrm{LR} = 1/100}{LR = 1/100} in both \eqn{-1} and \eqn{-2}; it
 is given \eqn{-2} here, the reciprocal of the band of 100.
 
-\code{"jeffreys"} (Table 1.1 of Aitken and Taroni 2021, from Jeffreys 1983),
+\code{"jeffreys"} (Table 1.1 of Aitken and Taroni 2020, from Jeffreys 1983),
 with Jeffreys's \eqn{K} the ratio for the second proposition, \eqn{K =
 1/\mathrm{LR}}{K = 1 / LR}: grade 0 (second proposition supported) for
 \eqn{\mathrm{LR} \le 1}{LR <= 1}; grade \eqn{g = 1, \dots, 4}{g = 1, ...,
@@ -87,17 +87,18 @@ lrverb(c(0.002, 1, 50, 2e4, 1e7))
 lrverb(c(0.002, 1, 50, 2e4, 1e7), "nordgaard")
 }
 \references{
-Aitken, C. and Taroni, F. (2021). The history of forensic inference and
+Aitken, C. and Taroni, F. (2020). The history of forensic inference and
 statistics: a thematic perspective. In Banks, D., Kafadar, K., Kaye, D.
 H. and Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 1,
 section 1.11, Tables 1.1 and 1.2. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-1}
 
 ENFSI (2015). \emph{ENFSI Guideline for Evaluative Reporting in Forensic
 Science}. European Network of Forensic Science Institutes.
 
 Nordgaard, A., Ansell, R., Drotz, W. and Jaeger, L. (2012). Scale of
 conclusions for the value of evidence. \emph{Law, Probability and Risk},
-11, 1-24.
+11(1), 1-24. \doi{10.1093/lpr/mgr020}
 
 Jeffreys, H. (1983). \emph{Theory of Probability} (3rd ed.). Clarendon
 Press, Oxford.

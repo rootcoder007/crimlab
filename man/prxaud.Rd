@@ -30,24 +30,25 @@ one row per case; column names are used for \code{drop}.}
 \item{drop}{\code{NULL} (each column in turn), or the columns to drop: names
 or numbers, each dropped in turn, or a list of such sets.}
 
-\item{lrn}{The learner: \code{"forest"} or \code{"logit"}.}
+\item{lrn}{The learner: \code{"forest"} (the default) or \code{"logit"}.}
 
-\item{nfold}{The folds: a whole number from 2 to \code{n}.}
+\item{nfold}{The folds: a whole number from 2 to \code{n}. Default 5.}
 
 \item{cut}{\code{NULL} (the share of \code{y} equal to 1), or the cut: one number.}
 
-\item{ntree}{The trees of the forest: a whole number from 1.}
+\item{ntree}{The trees of the forest: a whole number from 1. Default 500.}
 
 \item{seed}{The seed of the folds, the forest and the permutations: a
-whole number from 0.}
+whole number from 0. Default 1.}
 
 \item{nperm}{The permutations of the test of recovery: a whole number
-from 0 (no test).}
+from 0 (no test, the default).}
 
 \item{strata}{\code{NULL}, or the strata within which \code{grp} is permuted
 (precinct, say): labels.}
 
-\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.}
+\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.
+Default \code{FALSE}.}
 }
 \value{
 A list of class \code{prxaud}: \code{auc}, the recovery of \code{grp};
@@ -176,7 +177,7 @@ classifier performance. \emph{Journal of Machine Learning Research}, 11,
 
 Datta, A., Tschantz, M. C. and Datta, A. (2015). Automated
 experiments on ad privacy settings. \emph{Proceedings on Privacy Enhancing
-Technologies}, 2015(1), 92-112.
+Technologies}, 2015(1), 92-112. \doi{10.1515/popets-2015-0007}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and
 Machine Learning: Limitations and Opportunities}. MIT Press.

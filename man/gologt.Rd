@@ -35,12 +35,12 @@ slope for every threshold).}
 each present in the data; needed for text.}
 
 \item{level}{The confidence level of the Wald intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
-\item{maxit}{The quasi-Newton steps: one whole number from 1.}
+\item{maxit}{The quasi-Newton steps: one whole number from 1 (default 500).}
 
 \item{fam}{\code{"cum"}, the cumulative logit, or \code{"acat"}, the
-adjacent-category logit.}
+adjacent-category logit. Default \code{"cum"}.}
 
 \item{...}{Not used by \code{print()}.}
 }
@@ -52,7 +52,7 @@ per covariate (\code{term}, \code{stat}, \code{df}, \code{p}; \code{NA} for a pa
 \code{lr}, the test against proportional odds (\code{stat}, \code{df}, \code{p}; \code{NA} when
 every slope is parallel); \code{fit} (\code{loglik}, \code{aic}, \code{iter}, \code{conv}, 1
 when converged); \code{vcov}; \code{lev}; \code{n}; and, for \code{fam = "acat"} only,
-\code{fam}, \code{"acat"} (the cumulative fit has no \code{fam}, as before).
+\code{fam}, \code{"acat"} (the cumulative fit has no \code{fam} element).
 }
 \description{
 An ordered outcome (a risk level, a charge's seriousness, a sentence

@@ -19,10 +19,10 @@ domain (the denominator); \code{NULL} (the default) for a mean or a
 total.}
 
 \item{cvlo, cvhi}{The coefficients of variation, in per cent, up to
-which an estimate is acceptable and marginal.}
+which an estimate is acceptable and marginal (defaults 16.6 and 33.3).}
 
 \item{nmin, dmin}{The fewest observations: with the characteristic, and
-in the domain.}
+in the domain (defaults 10 and 50).}
 }
 \value{
 A character vector: \code{"acceptable"}, \code{"marginal"} or

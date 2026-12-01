@@ -16,9 +16,11 @@ cumrsk(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95)
 \item{atrisk}{\code{NULL} (the population less those already with an event)
 or the number at risk at each age.}
 
-\item{dth}{\code{NULL}, or the death rate at each age, from 0 to below 1.}
+\item{dth}{\code{NULL} (no deaths), or the death rate at each age, from 0 to
+below 1.}
 
-\item{level}{The level of the interval: one number between 0 and 1.}
+\item{level}{The level of the interval: one number between 0 and 1.
+Default \code{0.95}.}
 }
 \value{
 A data frame of class \code{cumrsk}: \code{age}, \code{hazard}, \code{atrisk},
@@ -114,7 +116,8 @@ Bonczar, T. P. (2003). \emph{Prevalence of Imprisonment in the U.S.
 Population, 1974-2001}. Bureau of Justice Statistics Special Report,
 NCJ 197976. Washington, DC: U.S. Department of Justice.
 
-Greenwood, M. (1926). \emph{The Natural Duration of Cancer}. Reports on
+Greenwood, M. (1926). \emph{A Report on the Natural Duration of Cancer}. Reports
+on
 Public Health and Medical Subjects, 33. London: His Majesty's
 Stationery Office.
 

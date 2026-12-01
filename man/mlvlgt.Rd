@@ -24,12 +24,12 @@ them with two rows or more.}
 
 \item{w}{\code{NULL} or a case weight from 0 for each row.}
 
-\item{nq}{The number of quadrature nodes, 1 (Laplace) to 100.}
+\item{nq}{The number of quadrature nodes, 1 (Laplace) to 100. Default 12.}
 
 \item{at}{\code{NULL}, or a data frame of covariate profiles, one per row,
 with a column for every covariate, for predicted probabilities.}
 
-\item{level}{The confidence level of each interval.}
+\item{level}{The confidence level of each interval. Default 0.95.}
 
 \item{...}{Not used by \code{print()}; passed to the plot by \code{plot()}.}
 

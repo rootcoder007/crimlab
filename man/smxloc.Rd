@@ -20,12 +20,14 @@ smxloc(
 \item{D, w, ndim, p, maxit, seed}{As for \code{\link[=smxtnl]{smxtnl()}}.}
 
 \item{nstart}{The number of random starts (standard normal
-coordinates; the paper does not state the distribution).}
+coordinates; the paper does not state the distribution). Default 100.}
 
 \item{tol}{Two solutions are one local minimum when the congruence of
-their distances exceeds \code{1 - tol} (\eqn{10^{-7}}{1e-7} in the paper).}
+their distances exceeds \code{1 - tol} (\eqn{10^{-7}}{1e-7} in the paper).
+Default 1e-7.}
 
-\item{anchor}{\code{NULL}, or up to three object numbers \eqn{a, b, c}{a, b,
+\item{anchor}{\code{NULL} (the default: centred configurations), or up to
+three object numbers \eqn{a, b, c}{a, b,
 c} (two dimensions): \eqn{a}{a} is placed at the origin, \eqn{b}{b} on
 the positive first axis and \eqn{c}{c} on the positive side of the
 second (their Figure 5); otherwise the configurations are centred.}

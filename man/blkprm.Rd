@@ -31,26 +31,26 @@ both present.}
 
 \item{block}{The name of the block column (labels).}
 
-\item{stat}{\code{"diff"} (the difference in means), \code{"strat"} (the
-block-weighted mean of the blocks' differences) or \code{"rank"} (\code{"strat"}
-in aligned ranks).}
+\item{stat}{\code{"diff"} (the difference in means, the default), \code{"strat"}
+(the block-weighted mean of the blocks' differences) or \code{"rank"}
+(\code{"strat"} in aligned ranks).}
 
-\item{alt}{The alternative: \code{"two.sided"}, \code{"greater"} (the treated
-higher) or \code{"less"}.}
+\item{alt}{The alternative: \code{"two.sided"} (the default), \code{"greater"}
+(the treated higher) or \code{"less"}.}
 
 \item{nperm}{The number of arrangements drawn: a whole number from 1 to
-10000000 (not used with \code{exact}).}
+10000000 (not used with \code{exact}). Default \code{2000}.}
 
-\item{exact}{\code{TRUE} to enumerate every arrangement.}
+\item{exact}{\code{TRUE} to enumerate every arrangement. Default \code{FALSE}.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647; not used with \code{exact}.}
 
 \item{ci}{\code{TRUE} for the interval of a constant effect and the
-arrangements.}
+arrangements. Default \code{FALSE}.}
 
 \item{level}{The level of the interval: one number strictly between 0
-and 1.}
+and 1. Default \code{0.95}.}
 
 \item{x}{An object of class \code{blkprm}.}
 
@@ -133,6 +133,16 @@ of the outcome: its only assumption is that treatment was assigned at
 random within blocks, with the numbers treated fixed. Without that
 design (an observational comparison), \code{p} is a description of how
 unusual the split is, not a randomisation test.
+
+Errors: \code{data} not a data frame; \code{y}, \code{d} or \code{block} not one column of
+it; \code{d} not 0 or 1, or without both treated and control units; with
+\code{"strat"}, a block without both; \code{stat} or \code{alt} not one of theirs;
+\code{exact} with more than 1000000 arrangements; \code{nperm} not a whole number
+from 1 to 10000000; \code{seed} out of range; \code{ci = TRUE} with the units
+times the arrangements above 10000000 (every arrangement is kept).
+
+For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
+(2023, ch. 7).
 }
 \section{Setting and notation}{
 
@@ -146,16 +156,6 @@ permutes the labels within every block, \eqn{M = \prod_b
 The null hypothesis is Fisher's sharp null, \eqn{y_i(1) = y_i(0)}{y_i(1)
 = y_i(0)} for every unit; with \code{ci}, \eqn{y_i(1) = y_i(0) + \tau}{y_i(1)
 = y_i(0) + tau}.
-
-Errors: \code{data} not a data frame; \code{y}, \code{d} or \code{block} not one column of
-it; \code{d} not 0 or 1, or without both treated and control units; with
-\code{"strat"}, a block without both; \code{stat} or \code{alt} not one of theirs;
-\code{exact} with more than 1000000 arrangements; \code{nperm} not a whole number
-from 1 to 10000000; \code{seed} out of range; \code{ci = TRUE} with the units
-times the arrangements above 10000000 (every arrangement is kept).
-
-For paired audit and correspondence studies, see Barocas, Hardt and Narayanan
-(2023, ch. 7).
 }
 
 \examples{

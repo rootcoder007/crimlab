@@ -13,7 +13,7 @@ nompr(x, zy, zn, beta = 15, w = NULL)
 
 \item{zn}{The nay outcome.}
 
-\item{beta}{The signal-to-noise ratio.}
+\item{beta}{The signal-to-noise ratio (default 15).}
 
 \item{w}{\code{NULL} for weights of 1, or one weight per dimension.}
 }

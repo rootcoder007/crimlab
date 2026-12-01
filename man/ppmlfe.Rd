@@ -47,8 +47,8 @@ ppmlfe(
 example \code{c("area", "day")}, or \code{c("area", "day", "hour")} for a third
 set: each is absorbed (see the alternating projections above).}
 
-\item{expo}{\code{NULL} or the name of a column of positive exposures
-(population): its logarithm is the offset.}
+\item{expo}{\code{NULL} (no offset) or the name of a column of positive
+exposures (population): its logarithm is the offset.}
 
 \item{clus}{\code{NULL} (the fixed effects: the first, or both for
 \code{se = "twoway"}) or the names of one or two cluster columns.}
@@ -63,16 +63,17 @@ set: each is absorbed (see the alternating projections above).}
 
 \item{lag}{\code{NULL} (the rule above) or the Newey-West lag in days.}
 
-\item{nboot, seed}{The bootstrap draws (at least 2) and \code{NULL} or a whole
-number for R's generator, for \code{se = "boot"}.}
+\item{nboot, seed}{The bootstrap draws (at least 2) and \code{NULL} (the
+generator as it stands) or a whole number set for the draws, with the
+generator's state put back afterwards, for \code{se = "boot"}.}
 
 \item{sep}{\code{"fe"}, \code{"sst"} or \code{"none"}: see Separation.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
-\item{tol}{The convergence tolerance of the demeaning.}
+\item{tol}{The convergence tolerance of the demeaning. Default \code{1e-12}.}
 
-\item{maxit}{The most iterations of the fit.}
+\item{maxit}{The most iterations of the fit. Default \code{100}.}
 
 \item{twc, psd}{The two-way factors, \code{"min"} or \code{"each"}, and \code{"none"}
 or \code{"eig"}: see Two-way clustering.}
@@ -110,7 +111,7 @@ and day, absorbed rather than estimated as columns, an optional exposure
 (offset) and robust standard errors of several kinds. This is the
 estimator of Bondy, Roth and Sager (2020): daily counts of offences by
 ward, ward fixed effects and time effects, and ward population as the
-offset. It serves any count by place and period against any exposure.
+offset. It applies to any count by place and period and any exposure.
 }
 \details{
 The model is
@@ -148,7 +149,7 @@ The fit is iteratively reweighted least squares in which each step
 demeans the working response and the regressors by the fixed effects
 (alternating projections, until the group means left are below \code{tol} of
 each column's largest value; with three or more sets each sweep takes
-every set in turn, and one or two sets are done exactly as before), starting
+every set in turn), starting
 from \code{mu = (y + mean(y)) / 2},
 until the relative change of the deviance is below 1e-10. A regressor
 that does not vary within the fixed effects is refused.
@@ -183,9 +184,9 @@ The mechanism. Laboratory and field studies in psychology report that
 polluted air raises anxiety and unethical behaviour (Lu et al. 2018),
 summarised in a meta-analysis (Lu et al. 2020); a commentary with new
 studies argued that the effect is limited in generality (Heck et al.
-2020). These are experiments
-and a meta-analysis, not estimators: they motivate the designs here and
-are cited as their mechanism literature and its critique.
+2020). These experiments and the meta-analysis supply no estimator; they
+are cited for the mechanism that motivates the designs here, and for its
+critique.
 
 Standard errors (\code{se}), all from the rows' scores \code{s_i} at the final fit
 and the bread \verb{(X'WX)^-1} of the demeaned regressors \code{X}:
@@ -206,8 +207,8 @@ and p. 635) for the Bartlett kernel without their prewhitening:
 \code{n = floor(4 (T / 100)^(2/9))},
 \code{T} the most days of a unit and \code{sigma_j} the sum of the
 products of the rows' scores (summed over the coefficients) of one unit
-\code{j} days apart (the earlier default here, \code{floor(4 (T / 100)^(2/9))}, is
-their lag-selection parameter \code{n}, not the lag); the appendix of
+\code{j} days apart (\code{n} is their lag-selection parameter, not the lag); the
+appendix of
 Herrnstadt and others 2021); \code{"boot"} (a cluster bootstrap
 over the first \code{clus} column, \code{nboot} draws from R's generator, each
 refitting the model); \code{"quasi"} (the quasi-Poisson variance, the

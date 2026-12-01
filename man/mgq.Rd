@@ -13,9 +13,10 @@ mgq(lam, mu, cs2 = 1, c = 1, ca2 = 1)
 above 0, in the time unit of \code{lam}.}
 
 \item{cs2}{The squared coefficient of variation of the service time
-(variance times \code{mu^2}): one number from 0; 1 is exponential service.}
+(variance times \code{mu^2}): one number from 0; 1 (the default) is
+exponential service.}
 
-\item{c}{The servers: one whole number from 1.}
+\item{c}{The servers: one whole number from 1. Default \code{1}.}
 
 \item{ca2}{The squared coefficient of variation of the interarrival
 time: one number from 0; 1 (the default) is Poisson arrivals.}
@@ -107,7 +108,8 @@ Allen, A. O. (1990). \emph{Probability, Statistics, and Queueing Theory with
 Computer Science Applications}, 2nd ed. Academic Press, New York.
 
 Kingman, J. F. C. (1962). On queues in heavy traffic. \emph{Journal of the
-Royal Statistical Society B} 24, 383-392.
+Royal Statistical Society B} 24(2), 383-392.
+\doi{10.1111/j.2517-6161.1962.tb00465.x}
 }
 \seealso{
 \code{\link[=erlq]{erlq()}} for exponential service with abandonment.

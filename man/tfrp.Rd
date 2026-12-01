@@ -24,17 +24,19 @@ the others, uniform), \code{ls0}, \code{us0} (of the high-persistence ones),
 recovered), \code{lt}, \code{ut} (hours since the offence: fixed when equal) and
 \code{r} (the negative binomial probability of the time).}
 
-\item{deffect}{\code{TRUE} for the distance effect, \code{FALSE} without it.}
+\item{deffect}{\code{TRUE} for the distance effect, \code{FALSE} without it
+(default \code{TRUE}).}
 
 \item{tdist}{The law of the time when \code{lt < ut}: \code{"nb"} (negative
 binomial with size \code{(lt + ut) / 2} and probability \code{r}), \code{"nbtrunc"}
 (that law on \code{floor(lt)} to \code{ceiling(ut)}) or \code{"unif"} (uniform on those
-hours).}
+hours). Default \code{"nb"}.}
 
 \item{ymax}{The largest count reported: a whole number from 0, below
-67108864 (2^26).}
+67108864 (2^26). Default 20.}
 
-\item{nsim}{The Monte Carlo draws of the rates: a whole number from 1.}
+\item{nsim}{The Monte Carlo draws of the rates: a whole number from 1
+(default 1000).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

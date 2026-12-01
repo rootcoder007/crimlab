@@ -20,17 +20,19 @@ shacc(
 \method{plot}{shacc}(x, ...)
 }
 \arguments{
-\item{x}{A \code{\link[=cclab]{cclab()}} result, or a binary image (labelled with \code{conn}).}
+\item{x}{A \code{\link[=cclab]{cclab()}} result, or a binary image (labelled with \code{conn}).
+For \code{print()} and \code{plot()}, a \code{shacc} result.}
 
-\item{shape}{\code{"hull"} or \code{"ellipse"}, the element fitted to a region.}
+\item{shape}{\code{"hull"} or \code{"ellipse"}, the element fitted to a region
+(default \code{"hull"}).}
 
-\item{minpx}{Least pixels of a candidate.}
+\item{minpx}{Least pixels of a candidate (default 4).}
 
-\item{swear}{Solidity below which a region is a wear candidate.}
+\item{swear}{Solidity below which a region is a wear candidate (default 0.8).}
 
-\item{minwear}{Least area (pixels) of a wear candidate.}
+\item{minwear}{Least area (pixels) of a wear candidate (default 50).}
 
-\item{conn}{Adjacency used to label a binary image.}
+\item{conn}{Adjacency used to label a binary image (default 8).}
 
 \item{...}{Ignored (print) or passed to \code{\link[graphics:image]{graphics::image()}} (plot).}
 }
@@ -44,7 +46,7 @@ candidates), \code{cand} (integer image of candidate ids), \code{lab}, \code{sha
 Proposes candidate randomly acquired characteristics (accidentals) and
 wear on a binary shoeprint image in the way of the early
 ElementAccidentalSensor of Wiesner, Kaplan-Damary, Eltzner and
-Huckemann (2021, sec. 17.7.3): pixels where a region and the element
+Huckemann (2020, sec. 17.7.3): pixels where a region and the element
 fitted to it disagree (holes and notches in an element, parts sticking
 out of it) are accidental candidates; irregularly shaped regions are
 wear candidates. All are proposals for an examiner to confirm or
@@ -112,11 +114,11 @@ a
 plot(a)
 }
 \references{
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton. Sections
-17.5-17.7.
+17.5-17.7. \doi{10.1201/9780367527709-17}
 
 Kaplan Damary, N., Mandel, M., Wiesner, S., Yekutieli, Y., Shor, Y.
 and Spiegelman, C. (2018). Dependence among randomly acquired
@@ -125,7 +127,7 @@ International}, 283, 173-179. \doi{10.1016/j.forsciint.2017.11.038}
 
 Stone, R. S. (2006). Footwear examinations: mathematical
 probabilities of theoretical individual characteristics. \emph{Journal of
-Forensic Identification}, 56(4), 577.
+Forensic Identification}, 56(4), 577-599.
 }
 \seealso{
 \code{\link[=cclab]{cclab()}}, \code{\link[=rgsl]{rgsl()}}, \code{\link[=shprep]{shprep()}}, \code{\link[=thrbin]{thrbin()}}

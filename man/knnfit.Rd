@@ -20,12 +20,14 @@ columns), at least two rows, no missing values.}
 or logical values).}
 
 \item{k}{The number of neighbours: one whole number from 1 to the rows
-of \code{x} less one.}
+of \code{x} less one. Default \code{5}.}
 
 \item{scale}{\code{TRUE} to standardise each column by the mean and standard
-deviation of \code{x} before the distances (a constant column is left out).}
+deviation of \code{x} before the distances (a constant column is left out).
+Default \code{TRUE}.}
 
-\item{newx}{\code{NULL}, or rows to forecast: a matrix with the columns of \code{x}.}
+\item{newx}{\code{NULL} (the default) for no forecasts, or rows to forecast:
+a matrix with the columns of \code{x}.}
 
 \item{task}{\code{NULL} (the default) to take classes for a factor, text or
 logical \code{y} and numbers otherwise; \code{"class"} to take a numeric \code{y} as
@@ -36,7 +38,7 @@ or \code{"numeric"} (which needs a numeric \code{y}).}
 
 \item{...}{Not used.}
 
-\item{digits}{Significant digits printed.}
+\item{digits}{Significant digits printed. Default \code{4}.}
 }
 \value{
 An object of class \code{knnfit}, a list: \code{task} (\code{"class"} or
@@ -44,7 +46,8 @@ An object of class \code{knnfit}, a list: \code{task} (\code{"class"} or
 the rows of \code{x}) and \code{class}, and \code{conf}, the table of classes and
 forecasts; for numbers \code{fit} and \code{mse}, the leave-one-out mean
 squared error; with \code{newx}, \code{pprob} and \code{pred} (or \code{pred} alone);
-\code{x}, \code{y}, \code{ctr}, \code{scl}, \code{lev}; and \code{mdl}, the kept model (format
+\code{x}, \code{y}, \code{ctr}, \code{scl} (\code{Inf} for a column left out), \code{lev}; and
+\code{mdl}, the kept model (format
 "crimlab model", kind "knnfit": \code{k}, \code{K} (0 for numbers), \code{ctr},
 \code{scl} (0 for a column left out), \code{x}, \code{y} (class codes from 0),
 \code{lev}), from which \code{predict()}, \code{\link[=lrprd]{lrprd()}}, the command line and

@@ -37,40 +37,41 @@ each unit at most once per period.}
 \item{adj}{\code{NULL} or time-varying controls: a data frame or list of
 columns, a numeric matrix, or one vector, one value per row. Factor,
 text and logical columns enter as indicators of each level but the
-first.}
+first. \code{NULL}, the default, fits no controls.}
 
 \item{clus}{\code{NULL} (cluster by unit), the cluster of each row (labels),
 or a list or data frame of two such columns for two-way clustering.}
 
-\item{w}{\code{NULL} or weights from 0, one per row (population, matching
-weights); rows of weight 0 take no part.}
+\item{w}{\code{NULL} (the default: every row weight 1) or weights from 0, one
+per row (population, matching weights); rows of weight 0 take no part.}
 
 \item{fe}{\code{"both"} (unit and period effects) or \code{"time"} (period effects
-only).}
+only). Default \code{"both"}.}
 
 \item{fam}{\code{"ols"} (least squares), \code{"pois"} (Poisson) or \code{"nb"}
-(negative binomial) regression.}
+(negative binomial) regression. Default \code{"ols"}.}
 
-\item{expo}{\code{NULL} or the exposure of each row for counts (population,
-person-days): positive numbers; its logarithm is the offset.}
+\item{expo}{\code{NULL} (the default: no offset) or the exposure of each row
+for counts (population, person-days): positive numbers; its logarithm
+is the offset.}
 
 \item{loo}{\code{TRUE} for the estimate leaving out each ever-treated unit in
-turn.}
+turn. Default \code{FALSE}.}
 
-\item{bacon}{\code{TRUE} for the Goodman-Bacon decomposition.}
+\item{bacon}{\code{TRUE} for the Goodman-Bacon decomposition. Default \code{FALSE}.}
 
 \item{mtch}{\code{0}, or the number of comparison units matched to each
 treated unit before the fit (more than there are comparison units
-matches them all).}
+matches them all). Default \code{0}.}
 
-\item{exact}{\code{NULL} or labels, constant within units: match only within
-them (a region, a district).}
+\item{exact}{\code{NULL} (the default: no exact groups) or labels, constant
+within units: match only within them (a region, a district).}
 
-\item{calip}{\code{NULL} or the largest distance of a match, in standard
-deviations of the distances.}
+\item{calip}{\code{NULL} (the default: no caliper) or the largest distance of
+a match, in standard deviations of the distances.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{didfe}, a list: \code{coef}, one row per term
@@ -260,7 +261,7 @@ nonlinear panel data models. \emph{Journal of Econometrics}, 90(1), 77-97.
 \doi{10.1016/S0304-4076(98)00033-5}
 
 Allison, P. D. and Waterman, R. P. (2002). Fixed-effects negative
-binomial regression models. \emph{Sociological Methodology}, 32, 247-265.
+binomial regression models. \emph{Sociological Methodology}, 32(1), 247-265.
 \doi{10.1111/1467-9531.00117}
 
 Daw, J. R. and Hatfield, L. A. (2018). Matching and regression to the

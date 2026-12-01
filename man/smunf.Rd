@@ -19,29 +19,30 @@ smunf(
 \item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
 missing.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
-\item{maxit}{The most steps.}
+\item{maxit}{The most steps (default 300).}
 
-\item{tol}{The convergence tolerance on the change in stress.}
+\item{tol}{The convergence tolerance on the change in stress (default 1e-6).}
 
 \item{type}{\code{"ratio"} (the dissimilarities are fitted as they are),
 \code{"interval"} (d-hats \eqn{\hat d_{ij} = b(\delta_{ij} + t)}{dhat_ij =
 b (delta_ij + t)}, \eqn{t} and \eqn{b > 0} estimated) or \code{"ordinal"}
-(d-hats non-negative and non-decreasing in \eqn{\delta}{delta}).}
+(d-hats non-negative and non-decreasing in \eqn{\delta}{delta}).
+Default \code{"ratio"}.}
 
-\item{pen}{\code{NULL}, or \code{c(lambda, omega)} for the PREFSCAL penalty of
-Busing, Groenen and Heiser (2005) with \code{type = "interval"} or
-\code{"ordinal"};
-\code{c(0.5, 0.5)} is their recommendation.}
+\item{pen}{\code{NULL} (the default: no penalty), or \code{c(lambda, omega)} for
+the PREFSCAL penalty of Busing, Groenen and Heiser (2005) with
+\code{type = "interval"} or \code{"ordinal"}; \code{c(0.5, 0.5)} is their
+recommendation.}
 
-\item{xs}{\code{NULL}, or the stimulus coordinates (stimuli by \code{ndim}) held
-fixed: external unfolding, only the respondents are placed.}
+\item{xs}{\code{NULL} (the default: respondents and stimuli are both
+placed), or the stimulus coordinates (stimuli by \code{ndim}) held fixed:
+external unfolding, only the respondents are placed.}
 
 \item{cond}{\code{"matrix"} (one transformation for all cells) or \code{"row"}
 (one per respondent, with \code{type = "ordinal"}; the penalty is then
-eq. 15.6).}
+eq. 15.6). Default \code{"matrix"}.}
 }
 \value{
 A list of class \code{smunf}: \code{xr} (respondents by dimensions),
@@ -96,11 +97,7 @@ and no random restarts; the solution is a local minimum from one start
 and is defined up to rotation, reflection and translation. A
 respondent or stimulus with no observed cell, and a negative or
 infinite \eqn{\delta}{delta}, are refused. Each step is \eqn{O(N^2 d)}{O(N^2
-d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse. Before 0.1.0 the
-step multiplied by \eqn{\mathrm{diag}(W\mathbf{1})^{-1}}{diag(W 1)^-1}
-instead of \eqn{V^{+}}{V^+}, which is not a SMACOF step and could
-increase the stress, and missing cells were refused: results differ
-from 0.0.4.
+d)} after one \eqn{O(N^3)}{O(N^3)} pseudo-inverse.
 
 \strong{Assumptions.} Those of \code{\link[=mlsmu]{mlsmu()}}: distances in one common space
 with errors of equal variance; a local minimum from one start.

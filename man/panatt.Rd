@@ -39,22 +39,23 @@ enter as indicators of each level but the first.}
 \item{base}{\code{NULL} or the name of the column holding the baseline
 weight: positive numbers.}
 
-\item{meth}{\code{"logit"}, the logistic response model, or \code{"class"},
-weighting classes.}
+\item{meth}{\code{"logit"} (the default), the logistic response model, or
+\code{"class"}, weighting classes.}
 
-\item{mono}{\code{TRUE} for monotone attrition (cumulative weights),
-\code{FALSE} for a model of each period on its own.}
+\item{mono}{\code{TRUE} (the default) for monotone attrition (cumulative
+weights), \code{FALSE} for a model of each period on its own.}
 
 \item{trim}{The two quantiles at which the factors are cut: two
-increasing numbers from 0 to 1; \code{NULL} or \code{c(0, 1)} for no cut.}
+increasing numbers from 0 to 1; \code{NULL} or \code{c(0, 1)} for no cut.
+Default \code{c(0.01, 0.99)}.}
 
-\item{stab}{\code{TRUE} for stabilised weights.}
+\item{stab}{\code{TRUE} (the default) for stabilised weights.}
 
 \item{rng}{\code{NULL} or the two limits between which \code{y} must lie, for
 the bounds: two increasing numbers.}
 
 \item{level}{The confidence level of \code{blo} and \code{bhi}: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default 0.95.}
 }
 \value{
 An object of class \code{panatt}, a list: \code{per}, one row per period

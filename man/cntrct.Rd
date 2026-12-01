@@ -38,11 +38,11 @@ for none).}
 \item{dm}{\code{NULL}, or the decision-maker of each case: labels. Needed
 to form the groups when \code{len} is \code{NULL}, and for intervals.}
 
-\item{strata}{\code{NULL}, or the cell of each case within which cases are
-assigned as if at random: labels.}
+\item{strata}{\code{NULL} (one cell), or the cell of each case within
+which cases are assigned as if at random: labels.}
 
 \item{q}{The number of leniency groups formed in each cell: a whole
-number from 2.}
+number from 2. Default \code{5}.}
 
 \item{minj}{The fewest decision-makers a cell needs for groups: \code{NULL}
 (\code{q}) or a whole number from 2.}
@@ -50,21 +50,24 @@ number from 2.}
 \item{ref}{\code{NULL} (the most lenient group), or the label of the
 reference group.}
 
-\item{grp}{\code{NULL}, or two groups of cases (race, say): labels; the
-second in sorted order is the one followed.}
+\item{grp}{\code{NULL} (no columns on a group of cases), or two groups of
+cases (race, say): labels; the second in sorted order is the one
+followed.}
 
-\item{bins}{The bins of \code{marg}: a whole number from 1.}
+\item{bins}{The bins of \code{marg}: a whole number from 1. Default \code{20}.}
 
 \item{w}{\code{NULL} for equal weights, or one non-negative weight per case.}
 
-\item{nboot}{The bootstrap replicates: a whole number from 0.}
+\item{nboot}{The bootstrap replicates: a whole number from 0. Default \code{0}.}
 
 \item{seed}{\code{NULL} (drawn from R's generator) or a whole number from 0:
 the seed of the bootstrap.}
 
-\item{level}{The level of the intervals: one number in (0, 1).}
+\item{level}{The level of the intervals: one number in (0, 1).
+Default \code{0.95}.}
 
-\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.}
+\item{narm}{\code{FALSE} refuses missing values; \code{TRUE} drops those cases.
+Default \code{FALSE}.}
 }
 \value{
 A list of class \code{cntrct}: \code{curve}, a data frame (\code{jail}
@@ -183,7 +186,8 @@ decision-maker is drawn; the leniency group of every case is kept as
 in the data (the intervals are conditional on the groups). \code{ci} holds
 the percentile interval (type-7 quantiles at \eqn{(1 - \mathrm{level})
 / 2}{(1 - level) / 2} and \eqn{(1 + \mathrm{level}) / 2}{(1 + level) /
-2} of the finite replicates) of \code{cjail}, \code{xcrime}, \code{jratio} and
+2} of the finite replicates, \code{NA} with fewer than two) of \code{cjail},
+\code{xcrime}, \code{jratio} and
 \code{cratio}. Replicate \eqn{b} draws its units by the uniforms of
 \code{\link[=cunif]{cunif()}} at a seed of its own, \eqn{\lfloor 2^{52} u_b \rfloor}{floor(2^52
 u_b)} with \eqn{u_b} the \eqn{b}-th of \code{cunif(nboot, seed)}, so the
@@ -267,7 +271,8 @@ Mullainathan, S. (2018). Human decisions and machine predictions.
 \doi{10.1093/qje/qjx032}
 
 Lakkaraju, H., Kleinberg, J., Leskovec, J., Ludwig, J. and
-Mullainathan, S. (2017). The selective labels problem. \emph{Proceedings
+Mullainathan, S. (2017). The selective labels problem: evaluating
+algorithmic predictions in the presence of unobservables. \emph{Proceedings
 of the 23rd ACM SIGKDD International Conference on Knowledge Discovery
 and Data Mining}, 275-284. \doi{10.1145/3097983.3098066}
 }

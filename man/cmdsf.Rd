@@ -9,7 +9,7 @@ cmdsf(D, ndim = 2)
 \arguments{
 \item{D}{A symmetric matrix of distances.}
 
-\item{ndim}{The number of dimensions.}
+\item{ndim}{The number of dimensions (default 2).}
 }
 \value{
 A list of class \code{cmdsf}: \code{coords}, \code{eigen} (the first \code{ndim}

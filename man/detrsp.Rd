@@ -29,8 +29,9 @@ maximise the benefit less the expected sanction,
 \eqn{B} = \code{ben}, \eqn{S} = \code{sanc} increasing in \eqn{x}, \eqn{p} the
 certainty (Becker 1968). For any shape of the benefit (no concavity, no
 smoothness) the chosen level never rises with the certainty \code{p}, and
-never rises when the sanction schedule grows faster: convexity buys a
-unique and smooth response, not its direction. Gives the chosen level at
+never rises when the sanction schedule grows faster. Convexity makes the
+response unique and smooth; it does not set its direction. Gives the
+chosen level at
 each certainty; of tied optima (within \code{1e-12}), the largest.
 }
 \section{Setting and notation}{

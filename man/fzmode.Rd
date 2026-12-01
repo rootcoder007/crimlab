@@ -27,7 +27,7 @@ per zone (\code{x}, \code{y} the zones' centroids); the result is then each
 zone's total count within \code{r} of it, its own included.}
 
 \item{metric}{The distance: \code{"euclid"} or \code{"manhattan"} (\verb{|dx| + |dy|}),
-as in \code{\link[=spwt]{spwt()}} and \code{\link[=jtsurf]{jtsurf()}}.}
+as in \code{\link[=spwt]{spwt()}} and \code{\link[=jtsurf]{jtsurf()}} (default \code{"euclid"}).}
 
 \item{lonlat}{\code{FALSE} (the default) when \code{x} and \code{y} are planar
 coordinates in one length unit; \code{TRUE} when they are longitude and

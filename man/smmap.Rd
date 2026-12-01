@@ -27,9 +27,10 @@ periods.}
 
 \item{brk}{The number of classes (a whole number from 1 to 9), or the
 breaks themselves (increasing numbers covering the finite values of
-\code{v}).}
+\code{v}). Default 5.}
 
-\item{mthd}{How a number of classes is cut: \code{"quantile"} or \code{"equal"}.}
+\item{mthd}{How a number of classes is cut: \code{"quantile"} (the default)
+or \code{"equal"}.}
 
 \item{...}{Passed to \code{\link[graphics:plot.window]{graphics::plot.window()}}.}
 

@@ -20,14 +20,15 @@ shrs(x, ...)
 \item{count}{The column of counts (required for a data frame), unquoted
 or as a string: non-negative numbers.}
 
-\item{by}{\code{NULL}, or the grouping columns (names).}
+\item{by}{\code{NULL} (the default) for one total over all rows, or the
+grouping columns (names).}
 
 \item{total}{The denominator: \code{NULL} (the sum of the counts, so the
 shares sum to 100), one non-negative number, or (for a data frame) the
 name of a column whose sum is the total, for when some of it is not in
 the table.}
 
-\item{conflvl}{The level of the interval, in (0, 1).}
+\item{conflvl}{The level of the interval, in (0, 1). Default 0.95.}
 }
 \value{
 A data frame of class \code{shrs}: the \code{by} columns (or \code{label}),
@@ -51,9 +52,9 @@ the interval is Wilson's score interval for \eqn{\hat p = y/n}{phat = y/n},
 (1 - phat) / n + z^2 / (4n^2))) / (1 + z^2 / n),} with \eqn{z} the standard
 normal quantile for \code{conflvl}, in percent and clipped to \eqn{[0, 100]}
 (exactly 0 at a count of 0 and 100 at the whole total). The normal interval
-on a proportion is wrong in exactly the cases people reach for it (small
-counts, shares near 0 or 100), where it runs past the ends of the scale;
-Wilson's stays inside and is accurate there (Wilson, 1927). It treats each
+on a proportion fails for small counts and for shares near 0 or 100,
+where it runs past the ends of the scale; Wilson's stays inside and is
+accurate there (Wilson, 1927). It treats each
 count as a binomial draw from the total, an approximation when the total is
 the sum of the counts.
 

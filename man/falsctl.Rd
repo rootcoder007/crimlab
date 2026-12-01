@@ -24,28 +24,30 @@ falsctl(
 \arguments{
 \item{data}{A data frame, one row per unit.}
 
-\item{y}{\code{NULL} or the name of the outcome of interest (numbers).}
+\item{y}{\code{NULL} (the default: the controls only) or the name of the
+outcome of interest (numbers).}
 
 \item{d}{The name of the treatment column (numbers; it must vary).}
 
 \item{nc}{The names of the negative-control outcome columns (numbers).}
 
-\item{x}{\code{NULL} or the names of the covariate columns (numbers); for
+\item{x}{\code{NULL} (the default: no covariates) or the names of the
+covariate columns (numbers); for
 \code{print()}, an object of class \code{falsctl}.}
 
-\item{se}{\code{"hc1"} or \code{"iid"}.}
+\item{se}{\code{"hc1"} (the default) or \code{"iid"}.}
 
 \item{nperm}{The permutations: a whole number from 0 (none) to
-1000000.}
+1000000. Default \code{0}.}
 
 \item{adj}{The adjustment of the controls' p-values: \code{"holm"},
-\code{"bonferroni"}, \code{"hochberg"}, \code{"BH"}, \code{"BY"} or \code{"none"}.}
+\code{"bonferroni"}, \code{"hochberg"}, \code{"BH"}, \code{"BY"} or \code{"none"}. Default \code{"holm"}.}
 
 \item{alpha}{The level at which a control is flagged: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.05}.}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647; not used without

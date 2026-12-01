@@ -17,26 +17,29 @@ cxsim(
 )
 }
 \arguments{
-\item{reps}{The replicates: a whole number from 1 to 10000000.}
+\item{reps}{The replicates: a whole number from 1 to 10000000. Default \code{200}.}
 
 \item{n}{The person-years of each table: a whole number from 50 to
-10000000.}
+10000000. Default \code{2000}.}
 
-\item{beta}{The log rate ratio of \code{cx}, from -20 to 20.}
+\item{beta}{The log rate ratio of \code{cx}, from -20 to 20. Default
+\code{log(1.3)}.}
 
 \item{ncl, sdcl}{The clusters (a whole number from 2 to \code{n / 10}) and the
-standard deviation of their intercepts (from 0 to 10).}
+standard deviation of their intercepts (from 0 to 10).
+Defaults \code{ncl = 24}, \code{sdcl = 1}.}
 
 \item{theta}{The negative binomial dispersion (the size): above 0; a
-larger value is closer to Poisson.}
+larger value is closer to Poisson. Default \code{2}.}
 
-\item{b0}{The intercept of the log mean, from -20 to 20.}
+\item{b0}{The intercept of the log mean, from -20 to 20. Default \code{-2.5}.}
 
-\item{conf}{0, or the effect of the unobserved trait, from -20 to 20.}
+\item{conf}{0, or the effect of the unobserved trait, from -20 to 20.
+Default \code{0}.}
 
 \item{seed}{The seed of the whole run, set once before the first table is
 drawn: one whole number. The session's own random stream is left as it
-was.}
+was. Default \code{1}.}
 }
 \value{
 An object of class \code{cxsim}, a list: \code{res}, one row per estimator

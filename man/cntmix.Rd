@@ -24,16 +24,17 @@ per count; an intercept is added.}
 \item{grp}{The cluster of each count: labels, at least two clusters, one
 of them with two rows or more.}
 
-\item{fam}{\code{"nb"} or \code{"poisson"}.}
+\item{fam}{\code{"nb"} (the default) or \code{"poisson"}.}
 
-\item{w}{\code{NULL} or a weight from 0 for each count.}
+\item{w}{\code{NULL} (weight 1) or a weight from 0 for each count.}
 
-\item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+\item{level}{The level of the intervals of the coefficients and of the
+variance parameters: one number strictly between 0 and 1. Default
+\code{0.95}.}
 
-\item{expo}{\code{NULL} or the exposure of each count (population,
-person-days): positive finite numbers, one per count; its logarithm is
-the offset.}
+\item{expo}{\code{NULL} (every exposure 1, no offset) or the exposure of
+each count (population, person-days): positive finite numbers, one
+per count; its logarithm is the offset.}
 }
 \value{
 An object of class \code{cntmix}, a list: \code{coef}, a data frame
@@ -41,8 +42,11 @@ An object of class \code{cntmix}, a list: \code{coef}, a data frame
 that cannot be estimated); \code{sigma}, the standard deviation of the
 intercepts; \code{theta} (\code{NA} for Poisson); \code{loglik}, \code{aic}; \code{fam}, the
 family reported; \code{n}, \code{ngrp}; \code{conv}, the optimiser's code (0 when it
-converged); \code{level}; \code{notes}, why a term has no estimate (empty when
-every term has one).
+converged); \code{level}; \code{notes}, why a term or a variance parameter has
+no estimate, standard error or limit (empty when every one has);
+\code{vc}, a data frame of the variance parameters (\code{par}: \code{"sigma"}, and
+\code{"theta"} for the negative binomial; \code{est}, \code{se}, \code{lo}, \code{hi}, \code{kind});
+\code{lr0}, the tests of their boundaries (\code{par}, \code{stat}, \code{p}).
 }
 \description{
 Fits the log-linear model of a count with a normal random intercept
@@ -108,9 +112,9 @@ on one side are 0 (separation: its rate ratio is 0 or infinite, and so
 is the intercept's when the zeros are where the column is 0); and an
 estimate whose variance from the Hessian is not a positive number.
 
-\code{exp(beta)} is a ratio of rates with the other terms and the cluster held
-fixed, and the negative binomial variance exceeds the Poisson one:
-\code{proof("cntmix")}.
+\code{proof("cntmix")} checks that \code{exp(beta)} is a ratio of rates with the
+other terms and the cluster held fixed, and that the negative binomial
+variance exceeds the Poisson one.
 }
 \section{Setting and notation}{
 
@@ -122,8 +126,9 @@ deviation \eqn{\sigma}{sigma}; \eqn{\theta}{theta} the negative
 binomial size (NB2: variance \eqn{\mu + \mu^2 / \theta}{mu + mu^2 /
 theta}, \eqn{\alpha = 1 / \theta}{alpha = 1 / theta} in the other
 parameterisation). The optimisation is over \eqn{(\beta, \log\sigma,
-\log\theta)}{(beta, log sigma, log theta)}; standard errors of
-\eqn{\sigma}{sigma} and \eqn{\theta}{theta} are on the log scale.
+\log\theta)}{(beta, log sigma, log theta)}; \eqn{\hat\ell}{l} is the
+maximum of the log-likelihood and \eqn{\chi^2_{1,\mathrm{level}}}{q}
+the \code{level} quantile of the chi-square law of 1 degree of freedom.
 \eqn{z}{z} is \eqn{z_{(1 + \mathrm{level})/2}}{z_((1 + level)/2)}.
 }
 
@@ -134,8 +139,64 @@ each other; given them the counts are independent Poisson or NB2. The
 coefficients are conditional (cluster-specific) effects, not
 population-averaged ones. The Laplace approximation is accurate when
 clusters carry enough counts; with small counts per cluster it can bias
-\eqn{\sigma}{sigma} downwards. Wald intervals for \eqn{\sigma}{sigma}
-near 0 are poor (the boundary).
+\eqn{\sigma}{sigma} downwards. A \eqn{\sigma}{sigma} near 0, or a
+\eqn{\theta}{theta} so large that the counts are nearly Poisson, lies
+near the boundary of its range, where a Wald interval is poor: the
+profile likelihood interval is given there (see Variance parameters).
+}
+
+\section{Variance parameters}{
+
+For \eqn{\psi = \log\sigma}{psi = log sigma} and \eqn{\psi =
+\log\theta}{psi = log theta}, \eqn{\widehat{\mathrm{se}}(\hat\psi)}{se(psi)}
+is the square root of its diagonal element of the inverse Hessian of
+\eqn{-\ell} at the maximum, and by the delta method
+\deqn{\widehat{\mathrm{se}}(e^{\hat\psi}) = e^{\hat\psi}\,
+  \widehat{\mathrm{se}}(\hat\psi).}{se(exp(psi)) = exp(psi) se(psi).}
+The interval is Wald on the log scale, \eqn{\exp(\hat\psi \pm z\,
+\widehat{\mathrm{se}}(\hat\psi))}{exp(psi +- z se(psi))}, which stays
+positive, unless the parameter's boundary lies inside the
+likelihood-ratio region or the Hessian gives \eqn{\hat\psi}{psi} no
+positive variance. The boundaries are \eqn{\sigma = 0}{sigma = 0} (the
+model without random intercepts, log-likelihood \eqn{\ell_0}{l0}) and,
+for the negative binomial, \eqn{\theta = \infty}{theta = Inf} (the
+Poisson model with random intercepts); each is tested by
+\deqn{\mathrm{LR} = 2(\hat\ell - \ell_0),\quad p = \tfrac{1}{2}
+  P(\chi^2_1 \ge \mathrm{LR})\ (p = 1 \text{ at } \mathrm{LR} = 0),}{LR
+  = 2 (l - l0), p = P(chi2_1 >= LR) / 2 (1 at LR = 0),}
+the reference law of a single variance parameter on the boundary of
+its range, the others being interior, being the 50:50 mixture of a
+point mass at 0 and the chi-square law of 1 degree of freedom (Self
+and Liang 1987, Case 5, p. 608; for the negative binomial written
+with \eqn{a = 1/\theta}{a = 1/theta}, the test of \eqn{a = 0}, the
+Poisson model, has the same law: Lawless 1987, Section 5, p. 218,
+who notes that it overstates significance unless \eqn{n} or the
+means are large), whose \code{level} quantile is
+\eqn{c = \chi^2_{1,\,2\,\mathrm{level} - 1}}{c = the (2 level - 1)
+quantile of chi2_1}. When \eqn{\mathrm{LR} \le c}{LR <= c} (the test
+does not reject at \eqn{1 - \mathrm{level}}{1 - level}), or the
+variance is not positive, the interval is the profile likelihood one,
+with \eqn{\ell_p(\psi)}{l_p(psi)} the maximum of \eqn{\ell}{l} over
+the other parameters at \eqn{\psi}{psi}: its end away from the
+boundary solves \eqn{2(\hat\ell - \ell_p(\psi)) =
+\chi^2_{1,\mathrm{level}}}{2 (l - l_p(psi)) = q}; its end on the
+boundary's side is the boundary (\eqn{\sigma = 0}{sigma = 0},
+\eqn{\theta = \infty}{theta = Inf}) when \eqn{\mathrm{LR} \le c}{LR
+<= c}, and otherwise solves \eqn{2(\hat\ell - \ell_p(\psi)) = c}{2 (l
+- l_p(psi)) = c}, so that the boundary is in the interval exactly when
+its test does not reject. Both are brought back by \eqn{\exp}{exp}.
+Each boundary is tested with the other parameter free. When neither
+test rejects, both parameters may lie on their boundaries at once,
+where the reference law is another mixture (Self and Liang 1987, Cases
+7-8, p. 608); it is not computed here: the 50:50 mixture is still used
+for each test, and \code{notes} says so.
+Algorithm: \eqn{\ell_0}{l0} and each
+\eqn{\ell_p(\psi)}{l_p(psi)} by BFGS from the estimates (as the fit);
+a limit is bracketed by steps of 1 in \eqn{\psi}{psi} from
+\eqn{\hat\psi}{psi} (at most 50; the boundary when none leaves the
+region, with a note) and found by Brent's root finder (\code{\link[stats:uniroot]{stats::uniroot()}},
+tolerance \eqn{10^{-8}}{1e-8}). \code{vc$kind} says which interval each row
+has: \code{"wald-log"} or \code{"profile"}.
 }
 
 \examples{
@@ -165,6 +226,15 @@ zero-inflated generalized linear mixed modeling. \emph{The R Journal},
 Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police
 use of force and injury among persons with serious mental illness.
 \emph{BMC Psychiatry}, 21, 500. \doi{10.1186/s12888-021-03510-w}
+
+Lawless, J. F. (1987). Negative binomial and mixed Poisson
+regression. \emph{The Canadian Journal of Statistics}, 15(3), 209-225.
+\doi{10.2307/3314912}
+
+Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of
+maximum likelihood estimators and likelihood ratio tests under
+nonstandard conditions. \emph{Journal of the American Statistical
+Association}, 82(398), 605-610. \doi{10.1080/01621459.1987.10478472}
 }
 \seealso{
 \code{\link[=cntreg]{cntreg()}} for counts without random effects, \code{\link[=cxvol]{cxvol()}}

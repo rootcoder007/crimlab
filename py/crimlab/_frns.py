@@ -179,15 +179,19 @@ def gtmp(p: Vec, q: Vec | None = None, hom: Any = False, theta: float = 0, rel: 
 
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11.
-    Chapman and Hall/CRC, Boca Raton.
+    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
-    Raton. ISBN 978-1-138-29540-7.
+    Raton. ISBN 978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-12
+    <https://doi.org/10.1201/9780367527709-12>`__
 
     Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, ch. 8. Chapman and Hall/CRC, Boca Raton. ISBN 978-1-138-29540-7.
+    `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
     .. rdoc end
 
@@ -293,7 +297,8 @@ def cllr(same: Vec, diff: Vec) -> float:
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7. Chapman and
-    Hall/CRC, Boca Raton.
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-7
+    <https://doi.org/10.1201/9780367527709-7>`__
 
     .. rdoc end
 
@@ -367,13 +372,17 @@ def lrpost(lr: Vec, prior: Vec) -> list[float]:
     <https://doi.org/10.1007/BF01044641>`__
 
     Kaye, D. H. (2020). Forensic statistics in the courtroom. In Banks, D., Kafadar,
-    K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton.
+    K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 10. Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-10
+    <https://doi.org/10.1201/9780367527709-10>`__
 
     Banks, D. and Tackett, M. (2020). Bayesian methods and forensic inference. In the
-    same handbook, chapter 3.
+    same handbook, chapter 3. `https://doi.org/10.1201/9780367527709-3
+    <https://doi.org/10.1201/9780367527709-3>`__
 
-    Sjerps, M. J. (2020). Probabilistic considerations when interpreting data base
+    Sjerps, M. J. (2020). Probabilistic considerations when interpreting database
     search and selection effects. In the same handbook, chapter 14.
+    `https://doi.org/10.1201/9780367527709-14
+    <https://doi.org/10.1201/9780367527709-14>`__
 
     .. rdoc end
 
@@ -472,7 +481,8 @@ def mixlr(p: Mapping[Any, float] | Any, np: str | Sequence[Any], xp: int,
 
     Weir, B. S. (2020). DNA frequencies and probabilities. In Banks, D., Kafadar, K.,
     Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 11.
-    Chapman and Hall/CRC, Boca Raton.
+    Chapman and Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-11
+    <https://doi.org/10.1201/9780367527709-11>`__
 
     .. rdoc end
 
@@ -605,10 +615,11 @@ def dbsrch(mp: float, n: float, pop: float | None = None, prior: float | None = 
     976-978. `https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x
     <https://doi.org/10.1111/j.0006-341X.2001.975_3_3.x>`__
 
-    Sjerps, M. J. (2020). Probabilistic considerations when interpreting data base
+    Sjerps, M. J. (2020). Probabilistic considerations when interpreting database
     search and selection effects. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett,
     M. (eds.), *Handbook of Forensic Statistics*, ch. 14. Chapman and Hall/CRC, Boca
-    Raton. ISBN 978-1-138-29540-7.
+    Raton. ISBN 978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-14
+    <https://doi.org/10.1201/9780367527709-14>`__
 
     .. rdoc end
 
@@ -684,7 +695,8 @@ def cllrmin(same: Vec, diff: Vec) -> Vector:
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7. Chapman and
-    Hall/CRC, Boca Raton.
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-7
+    <https://doi.org/10.1201/9780367527709-7>`__
 
     .. rdoc end
 
@@ -763,7 +775,8 @@ def lrcal(same: Vec, diff: Vec) -> Record:
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In Banks, D., Kafadar, K., Kaye, D. H.
     and Tackett, M. (eds.), *Handbook of Forensic Statistics*, chapter 7. Chapman and
-    Hall/CRC, Boca Raton.
+    Hall/CRC, Boca Raton. `https://doi.org/10.1201/9780367527709-7
+    <https://doi.org/10.1201/9780367527709-7>`__
 
     .. rdoc end
 
@@ -840,7 +853,8 @@ def tipplt(same: Vec, diff: Vec) -> Tip:
     Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1. Chapman and Hall/CRC, Boca
-    Raton.
+    Raton. `https://doi.org/10.1201/9780367527709-1
+    <https://doi.org/10.1201/9780367527709-1>`__
 
     .. rdoc end
 
@@ -920,10 +934,13 @@ def eceplt(same: Vec, diff: Vec, lo: Vec = LO) -> Table:
     Aitken, C. and Taroni, F. (2020). The history of forensic inference and statistics:
     a thematic perspective. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, chapter 1. Chapman and Hall/CRC, Boca
-    Raton.
+    Raton. `https://doi.org/10.1201/9780367527709-1
+    <https://doi.org/10.1201/9780367527709-1>`__
 
     Ramos, D., Meuwly, D., Haraksim, R. and Berger, C. E. H. (2020). Validation of
     forensic automatic likelihood ratio methods. In the same handbook, chapter 7.
+    `https://doi.org/10.1201/9780367527709-7
+    <https://doi.org/10.1201/9780367527709-7>`__
 
     .. rdoc end
 
@@ -1077,7 +1094,8 @@ def kinidx(g1: Any, g2: Any, freq: Any, rel: Any = "parent", theta: float = 0) -
 
     Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
-    Raton. ISBN 978-1-138-29540-7.
+    Raton. ISBN 978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-12
+    <https://doi.org/10.1201/9780367527709-12>`__
 
     .. rdoc end
 
@@ -1252,10 +1270,13 @@ def patidx(child: Any, father: Any, freq: Any, mother: Any = None, theta: float 
     Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic science. In
     Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of Forensic
     Statistics*, chapter 8. Chapman and Hall/CRC, Boca Raton.
+    `https://doi.org/10.1201/9780367527709-8
+    <https://doi.org/10.1201/9780367527709-8>`__
 
     Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
     (eds.), *Handbook of Forensic Statistics*, ch. 12. Chapman and Hall/CRC, Boca
-    Raton. ISBN 978-1-138-29540-7.
+    Raton. ISBN 978-1-138-29540-7. `https://doi.org/10.1201/9780367527709-12
+    <https://doi.org/10.1201/9780367527709-12>`__
 
     Buckleton, J. S., Bright, J.-A. and Taylor, D. (eds.) (2016). *Forensic DNA
     Evidence Interpretation*, 2nd ed. CRC Press, Boca Raton. Chapter 11, Parentage

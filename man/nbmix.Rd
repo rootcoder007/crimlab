@@ -21,19 +21,21 @@ nbmix(
 \item{x}{\code{NULL} (intercepts only) or the covariates: a numeric vector,
 matrix or data frame, one row per count; an intercept is added.}
 
-\item{k}{The number of components \eqn{K}: a whole number from 2.}
+\item{k}{The number of components \eqn{K}: a whole number from 2.
+Default 2.}
 
 \item{expo}{\code{NULL} or positive exposures (offset \eqn{\log E_i}{log E_i}).}
 
 \item{nstart}{The number of starts: a whole number from 1 (the
-quantile start alone) to 1000.}
+quantile start alone) to 1000. Default 10.}
 
 \item{seed}{The seed of the random starts: a whole number from 0 to
-\eqn{2^{31} - 1}; the caller's random-number state is left as it was.}
+\eqn{2^{31} - 1}; the caller's random-number state is left as it was.
+Default 1.}
 
-\item{level}{The level of the intervals.}
+\item{level}{The level of the intervals. Default \code{0.95}.}
 
-\item{maxit}{The most BFGS steps: a whole number from 1.}
+\item{maxit}{The most BFGS steps: a whole number from 1. Default \code{500}.}
 }
 \value{
 A list of class \code{nbmix}: \code{coef} (\code{comp}, \code{term}, \code{est}, \code{se},
@@ -129,7 +131,7 @@ fit (raise \code{nstart}, reconsider \eqn{K}). The component labels are
 resolved by ordering the components by intercept. Lord et al. (2021)
 give the model, not an estimation algorithm (Park and Lord 2009 fit it
 by Gibbs sampling); EM would reach the same maxima. \code{conv}
-is \code{FALSE} when the steps of the best start ran out \eqn{\theta_k <
+is \code{FALSE} when the steps of the best start ran out; \eqn{\theta_k <
 10^{-100}}{theta_k < 10^(-100)} is outside the domain; large
 \eqn{\theta_k}{theta_k} are computed as
 in \code{\link[=zicnt]{zicnt()}}.

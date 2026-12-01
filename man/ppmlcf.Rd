@@ -55,7 +55,8 @@ column: the unit the bootstrap draws and the naive errors cluster by.}
 
 \item{nboot}{The number of bootstrap draws, at least 2.}
 
-\item{seed}{\code{NULL} (the generator's current state) or one whole number.}
+\item{seed}{\code{NULL} (the generator's current state) or one whole number,
+set for the draws, with the generator's state put back afterwards.}
 
 \item{family}{\code{"poisson"} (the default) or \code{"nb"}: the second stage's
 likelihood (\code{"nb"} needs \code{how = "cf"}).}
@@ -79,8 +80,9 @@ draw.}
 An object of class \code{ppmlcf}, a list: \code{coef} (as in \code{\link[=ppmlfe]{ppmlfe()}},
 the endogenous columns, the controls, then for \code{"cf"} the residual
 terms \code{"vhat:<endo>"}); \code{first} (as in \code{\link[=ivfe]{ivfe()}}); \code{draws}, the
-bootstrap estimates (one row per draw; \code{NULL} for \code{"naive"}); \code{nfail};
-\code{n}; \code{nsep}; \code{ncl}; \code{nboot}; \code{how}, \code{se}; \code{fe}, \code{clus} and \code{level};
+bootstrap estimates (one row per draw; \code{NULL} for \code{"naive"}); \code{nfail},
+the draws that could not be fitted; \code{n}; \code{nsep}; \code{ncl}; \code{nboot} (0 for
+\code{"naive"}); \code{how}, \code{se}; \code{fe}, \code{clus} and \code{level};
 with \code{family = "nb"}, \code{family} and \code{theta}. \code{summary()} returns
 \code{coef}.
 }

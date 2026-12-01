@@ -19,12 +19,12 @@ scrlr(
 \item{same, diff}{Calibration scores of same-source and different-source
 pairs: finite numbers, at least two each.}
 
-\item{mthd}{\code{"logit"}, \code{"gauss"} or \code{"kde"}.}
+\item{mthd}{\code{"logit"}, \code{"gauss"} or \code{"kde"} (default \code{"logit"}).}
 
-\item{bw}{For \code{"kde"}: \code{NULL}, or one or two positive bandwidths (same,
-different).}
+\item{bw}{For \code{"kde"}: \code{NULL} (the default) for \code{\link[stats:bw.nrd0]{stats::bw.nrd0()}} of
+each class, or one or two positive bandwidths (same, different).}
 
-\item{level}{The confidence level of the interval.}
+\item{level}{The confidence level of the interval. Default 0.95.}
 }
 \value{
 A list: \code{tab}, a data frame with one row per case score: \code{x},
@@ -55,7 +55,7 @@ different-source pairs; \code{llr} is its natural logarithm.
 
 \section{Estimators}{
 
-\code{"gauss"} (equations 20.19 to 20.22 of Morrison et al. 2021): the class
+\code{"gauss"} (equations 20.19 to 20.22 of Morrison et al. 2020): the class
 means \eqn{\hat\mu_s, \hat\mu_d}{mu_s, mu_d} and the pooled variance
 \eqn{\hat\sigma^2 = \{\sum_i (s_i - \hat\mu_s)^2 + \sum_j (d_j -
 \hat\mu_d)^2\} / (N - 2)}{sigma2 = (sum_i (s_i - mu_s)^2 + sum_j (d_j -
@@ -76,7 +76,7 @@ with weights \eqn{w = N / (2 N_s)}{w = N / (2 Ns)} for same-source and
 two classes weigh equally (prior odds 1) and the fitted log odds
 \eqn{a + b x} is the log ratio.
 
-\code{"kde"} (section 16.6 of VanderPlas et al. 2021): \eqn{\hat f_s(x) =
+\code{"kde"} (section 16.6 of VanderPlas et al. 2020): \eqn{\hat f_s(x) =
 N_s^{-1} \sum_i h_s^{-1} \phi((x - s_i)/h_s)}{f_s(x) = (1 / Ns) sum_i
 phi((x - s_i) / h_s) / h_s}, likewise \eqn{\hat f_d}{f_d}, with
 \eqn{\phi}{phi} the standard normal density and bandwidths \code{bw} (by
@@ -131,7 +131,7 @@ of the calibration scores, where every method extrapolates.
 
 The function estimates the score densities from whatever calibration
 pairs it is given, so the propositions it addresses are set by how
-\code{same} and \code{diff} were sampled (Neumann et al. 2021, sec. 13.4.2).
+\code{same} and \code{diff} were sampled (Neumann et al. 2020, sec. 13.4.2).
 Common source: \code{same} from one trace and one control of each of many
 random individuals, \code{diff} from traces and controls of random pairs of
 individuals; the result is \eqn{f(\delta \mid H_0^{CS}) / f(\delta \mid
@@ -156,18 +156,19 @@ scrlr(c(-1, 0, 1.5), s, d, "gauss")$tab
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice comparison.
+Lozano-Diez, A. (2020). Statistical models in forensic voice comparison.
 In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
 \emph{Handbook of Forensic Statistics}, chapter 20, section 20.7. Chapman
-and Hall/CRC, Boca Raton.
+and Hall/CRC, Boca Raton. \doi{10.1201/9780367527709-20}
 
 VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
-(2021). An introduction to firearms examination for researchers in
+(2020). An introduction to firearms examination for researchers in
 statistics. In the same handbook, chapter 16, section 16.6.
+\doi{10.1201/9780367527709-16}
 
-Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 support for conclusions in fingerprint examinations. In the same
-handbook, chapter 13, section 13.4.2.
+handbook, chapter 13, section 13.4.2. \doi{10.1201/9780367527709-13}
 }
 \seealso{
 \code{\link[=lrcal]{lrcal()}}, \code{\link[=cllr]{cllr()}}, \code{\link[=lrperf]{lrperf()}}, \code{\link[=frstat]{frstat()}}, \code{\link[=detcrv]{detcrv()}}.

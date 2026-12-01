@@ -29,7 +29,7 @@ of the union of its regions, \code{hull} its convex hull area), \code{lab}.
 \description{
 Groups the regions of a binary shoeprint image by single-linkage
 clustering and cuts the tree at its largest distance gap, as Wiesner,
-Kaplan-Damary, Eltzner and Huckemann (2021, sec. 17.7.2) propose for
+Kaplan-Damary, Eltzner and Huckemann (2020, sec. 17.7.2) propose for
 patterned elements that break into many small regions (a dotted square,
 a checkerboard: figure 17.5); the convex hull of each cluster is then
 the candidate element. The plot shows the sorted merge heights with the
@@ -59,7 +59,7 @@ Boundary pixels of each region (those with a 4-neighbour outside it),
 all pairwise distances between boundaries, Prim's algorithm on the
 \eqn{K \times K}{K x K} distances, union-find for the clusters:
 \eqn{O(B^2 + K^2)}{O(B^2 + K^2)} for \eqn{B}{B} boundary pixels in all.
-note: quadratic in the boundary pixels; for large images with many
+The cost is quadratic in the boundary pixels; for large images with many
 regions crop to the area of interest first.
 }
 
@@ -81,11 +81,11 @@ g
 plot(g)
 }
 \references{
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton. Section
-17.7.2.
+17.7.2. \doi{10.1201/9780367527709-17}
 
 Gower, J. C. and Ross, G. J. S. (1969). Minimum spanning trees and
 single linkage cluster analysis. \emph{Journal of the Royal Statistical

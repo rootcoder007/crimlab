@@ -37,27 +37,28 @@ rdloc(
 
 \item{run}{The name of the running-variable column.}
 
-\item{cut}{The cutoff (treated from \code{cut} on).}
+\item{cut}{The cutoff (treated from \code{cut} on). Default 0.}
 
 \item{trt}{\code{NULL} (sharp) or the name of the treatment column (fuzzy).}
 
-\item{bw}{\code{"ik"} or \code{"user"}.}
+\item{bw}{\code{"ik"} (the default) or \code{"user"}.}
 
 \item{h}{The bandwidth, for \code{bw = "user"}.}
 
-\item{kern}{\code{"tri"}, \code{"uni"} or \code{"epa"}.}
+\item{kern}{\code{"tri"} (the default), \code{"uni"} or \code{"epa"}.}
 
-\item{ci}{\code{"robust"} or \code{"conventional"}: the interval named first.}
+\item{ci}{\code{"robust"} (the default) or \code{"conventional"}: the interval
+named first.}
 
-\item{se}{\code{"hc1"} or \code{"cluster"}.}
+\item{se}{\code{"hc1"} (the default) or \code{"cluster"}.}
 
 \item{clus}{The name of the cluster column, for \code{se = "cluster"}.}
 
-\item{ssc}{\code{"G"} or \code{"none"}.}
+\item{ssc}{\code{"G"} (the default) or \code{"none"}.}
 
 \item{plac}{\code{NULL} or false cutoffs, none equal to \code{cut}.}
 
-\item{level}{The confidence level.}
+\item{level}{The confidence level. Default \code{0.95}.}
 
 \item{x}{An object of class \code{rdloc}.}
 
@@ -190,9 +191,10 @@ fuzzy ratio further needs monotone take-up and exclusion. With
 diag(K(r_i / h))} and \eqn{\hat e_i}{e_i} the residuals, the \code{"hc1"}
 variance is \eqn{c\, [(X^\top W X)^{-1} X^\top W
 \mathrm{diag}(\hat e_i^2) W X (X^\top W X)^{-1}]_{\tau\tau}}{c
-[(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = G / (G -
-1)} under \code{ssc = "G"} (\eqn{G} the rows of positive weight) and 1
-under \code{"none"}; no further \eqn{m / (m - k)} factor is applied.
+[(X'WX)^-1 X'W diag(e^2) WX (X'WX)^-1]_tau} with \eqn{c = \frac{G}{G -
+1} \frac{m - 1}{m - k} = \frac{m}{m - k}}{c = (G / (G - 1)) (m - 1) /
+(m - k) = m / (m - k)} under \code{ssc = "G"} (\eqn{G = m}, the rows of
+positive weight) and 1 under \code{"none"}.
 Algorithm: weighted least squares in closed form; the IK
 bandwidth is the closed-form sequence of steps above, nothing is
 iterated.

@@ -21,25 +21,31 @@ trfx(
 )
 }
 \arguments{
-\item{aadt}{Average annual daily traffic: numbers from 0 (or \code{NA}).}
+\item{aadt}{Average annual daily traffic: numbers from 0 (or \code{NA}).
+Default \code{NULL}: needed with \code{len} unless \code{tev} is given.}
 
-\item{len}{Section length in km: numbers from 0.}
+\item{len}{Section length in km: numbers from 0 (default \code{NULL}, as
+\code{aadt}).}
 
-\item{year}{\code{NULL}, or the year of each row (leap years have 366 days).}
+\item{year}{\code{NULL} (default; \code{days} days in every year), or the year of
+each row (leap years have 366 days).}
 
-\item{days}{The days of a year without \code{year}: one number (365).}
+\item{days}{The days of a year without \code{year}: one number (default 365).}
 
-\item{dhv, dsplit, trk}{\code{NULL}, or the DHV percentage, the design-hour
+\item{dhv, dsplit, trk}{\code{NULL} (default; their columns are left out), or
+the DHV percentage, the design-hour
 directional split percentage and the truck percentage of each row.}
 
-\item{sadt, sawdt, wadt}{\code{NULL}, or the seasonal volumes of each row.}
+\item{sadt, sawdt, wadt}{\code{NULL} (default; their ratios are left out), or
+the seasonal volumes of each row.}
 
-\item{n}{\code{NULL}, or the collisions of each row over \code{yrs} years.}
+\item{n}{\code{NULL} (default; no rate), or the collisions of each row over \code{yrs}
+years.}
 
-\item{yrs}{The years the collisions cover: one positive number.}
+\item{yrs}{The years the collisions cover: one positive number (default 1).}
 
-\item{tev}{\code{NULL}, or the total entering vehicles per day of each
-intersection (in place of \code{aadt} and \code{len}).}
+\item{tev}{\code{NULL} (default; road sections), or the total entering vehicles
+per day of each intersection (in place of \code{aadt} and \code{len}).}
 }
 \value{
 A data frame with a row per section: for sections \code{vkt},

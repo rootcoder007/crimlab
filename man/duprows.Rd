@@ -26,10 +26,9 @@ Zero rows (with the same columns) when there are none.
 }
 \description{
 Returns the rows that share a combination of \code{cols} with at least one
-other row, grouped so the duplicates sit together. A duplicate is usually
-a join that fanned out or a re-release appended rather than replaced,
-both of which are visible only once the offending rows are in front of
-you.
+other row, grouped so the duplicates sit together. A duplicate usually
+comes from a join that fanned out or from a re-release appended to the
+old one instead of replacing it; the rows themselves show which.
 }
 \details{
 Two rows are duplicates when their values, converted to text, are equal in

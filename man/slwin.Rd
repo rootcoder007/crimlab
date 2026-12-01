@@ -24,22 +24,27 @@ slwin(
 
 \item{from, to}{The start and end of the route.}
 
-\item{win}{The window length (the base length of peak searching).}
+\item{win}{The window length (the base length of peak searching).
+Default 0.1.}
 
-\item{step}{The increment of the sliding window.}
+\item{step}{The increment of the sliding window (default \code{win}).}
 
-\item{w}{\code{NULL}, or a weight per collision (a cost).}
+\item{w}{\code{NULL} (the default) for a weight of 1 per collision, or a
+weight per collision (a cost).}
 
-\item{meth}{\code{"slide"} or \code{"peak"}.}
+\item{meth}{\code{"slide"} or \code{"peak"} (default \code{"slide"}).}
 
-\item{spf}{\code{NULL}, or the SPF's collisions per unit length over the
-study period.}
+\item{spf}{\code{NULL} (the default) for no predicted count (then \code{pred},
+\code{eb}, \code{excess} and \code{cv} are \code{NA}, and \code{"peak"} is refused), or
+the SPF's collisions per unit length over the study period.}
 
-\item{k}{The overdispersion of the SPF (with \code{spf}).}
+\item{k}{The overdispersion of the SPF: a number from 0, needed with
+\code{spf} (default \code{NULL}).}
 
-\item{kper}{\code{TRUE} when \code{k} is per unit length.}
+\item{kper}{\code{TRUE} when \code{k} is per unit length (default \code{FALSE}).}
 
-\item{cv}{The limiting coefficient of variation of peak searching.}
+\item{cv}{The limiting coefficient of variation of peak searching
+(default 0.5).}
 
 \item{stat}{The ranking measure: \code{"n"}, \code{"sum"}, \code{"mean"} or
 \code{"excess"}; by default \code{"excess"} with \code{spf}, else \code{"mean"} with \code{w},

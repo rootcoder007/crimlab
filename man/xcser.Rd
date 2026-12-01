@@ -12,12 +12,15 @@ period. A series whose values are all the same is refused: its
 correlation with anything, at every lag, is undefined (0 / 0;
 \code{\link[stats:cor]{stats::cor()}} gives \code{NA} and \code{\link[stats:ccf]{stats::ccf()}} \code{NaN}).}
 
-\item{lagmax}{\code{NULL} or the largest lag: one whole number from 0, below
+\item{lagmax}{\code{NULL} (default; the \eqn{K} of \code{ccf()} above) or the
+largest lag: one whole number from 0, below
 the number of periods.}
 
-\item{dif}{\code{TRUE} to correlate the period-to-period changes.}
+\item{dif}{\code{TRUE} to correlate the period-to-period changes
+(default \code{FALSE}).}
 
-\item{level}{The confidence level: one number strictly between 0 and 1.}
+\item{level}{The confidence level: one number strictly between 0 and 1.
+Default \code{0.95}.}
 }
 \value{
 An object of class \code{xcser}, a list: \code{cor} (\code{r}, \code{lo}, \code{hi}, \code{p},

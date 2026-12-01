@@ -16,7 +16,7 @@ phcorr(a, b, mthd = c("poc", "ncc"))
 \item{a, b}{Two grey images of the same size: numeric matrices, or
 \code{\link[=pnmrd]{pnmrd()}}, \code{\link[=shprep]{shprep()}} or \code{\link[=thrbin]{thrbin()}} results.}
 
-\item{mthd}{\code{"poc"} (phase-only) or \code{"ncc"}.}
+\item{mthd}{\code{"poc"} (phase-only, the default) or \code{"ncc"}.}
 
 \item{x}{A \code{"phcorr"} object.}
 
@@ -32,7 +32,7 @@ Scores the similarity of a questioned impression and a reference image
 and finds the translation that aligns them, by phase-only correlation
 (Kuglin and Hines 1975) or normalised cross-correlation, computed with
 the package's FFT in two dimensions. This goes beyond the methods of
-Wiesner, Kaplan-Damary, Eltzner and Huckemann (2021, ch. 17), which
+Wiesner, Kaplan-Damary, Eltzner and Huckemann (2020, ch. 17), which
 describe no comparison score; it is offered for score-based likelihood
 ratios built from same-source and different-source scores (\code{\link[=scrlr]{scrlr()}}).
 The plot draws the correlation surface with its peak.
@@ -94,10 +94,11 @@ Kuglin, C. D. and Hines, D. C. (1975). The phase correlation image
 alignment method. In \emph{Proceedings of the IEEE International
 Conference on Cybernetics and Society}, 163-165.
 
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-17}
 }
 \seealso{
 \code{\link[=shprep]{shprep()}}, \code{\link[=scrlr]{scrlr()}}

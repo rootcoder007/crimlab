@@ -13,16 +13,17 @@ of follow-up: positive numbers.}
 \item{event}{Whether each time is a failure (1 or \code{TRUE}) or the end of
 follow-up (0 or \code{FALSE}); failures and censored times both.}
 
-\item{x}{\code{NULL} or the covariates of both parts: a numeric matrix, a
-data frame or list of numeric columns, or one numeric vector, one row
-per person.}
+\item{x}{\code{NULL} (the default: the intercepts alone) or the covariates
+of both parts: a numeric matrix, a data frame or list of numeric
+columns, or one numeric vector, one row per person.}
 
-\item{dist}{The time to failure: \code{"weibull"}, \code{"exp"} or \code{"lognormal"}.}
+\item{dist}{The time to failure: \code{"weibull"}, \code{"exp"} or \code{"lognormal"}
+(default \code{"weibull"}).}
 
 \item{level}{The confidence level of the Wald intervals: one number
-strictly between 0 and 1.}
+strictly between 0 and 1. Default \code{0.95}.}
 
-\item{maxit}{The quasi-Newton steps: one whole number from 1.}
+\item{maxit}{The quasi-Newton steps: one whole number from 1 (default 500).}
 }
 \value{
 An object of class \code{spcure}, a list: \code{coef}, one row per
@@ -81,8 +82,8 @@ parameter vector is \eqn{\theta = (\gamma, \beta, \log k)}{theta =
 log sigma)} (lognormal). The Weibull densities are
 \eqn{\log f_i(t) = \log k - k\eta_i + (k - 1)\log t - (t /
 \lambda_i)^k}{log f_i(t) = log k - k eta_i + (k - 1) log t - (t /
-lambda_i)^k}, so \code{R}'s \code{dweibull(t, shape = k, scale = lambda_i)};
-the lognormal is \code{dlnorm(t, eta_i, sigma)}.
+lambda_i)^k}, as R's \code{dweibull(t, shape = k, scale = lambda_i)} gives
+them; the lognormal is \code{dlnorm(t, eta_i, sigma)}.
 
 \strong{Algorithm.} \eqn{\hat\theta}{theta_hat} maximises
 \eqn{\ell}{l} above by BFGS on the inverse Hessian with the analytic

@@ -21,7 +21,7 @@ package; otherwise by position. No missing or infinite values.}
 \item{v}{The values: finite numbers, one per point.}
 
 \item{nugget, sill, range}{The covariance: \code{nugget} from 0, \code{sill} at least
-\code{nugget}, \code{range} positive.}
+\code{nugget}, \code{range} positive. Defaults \code{sill = 1}, \code{range = 1}.}
 }
 \value{
 A list of class \code{krigcv}: \code{mspe}, \code{rmspe}, \code{mae} and \code{resid} (the

@@ -22,6 +22,8 @@ refuses.}
 \value{
 As \code{\link[=srcget]{srcget()}}: invisibly, a list of \code{path}, \code{bytes}, \code{sha256}
 and \code{url}.
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 Downloads a director's report of Ontario's Special Investigations
@@ -71,7 +73,7 @@ again as R tries it.
 }
 
 \examples{
-\dontrun{
+\donttest{
 # needs the internet
 f <- ovrget(1234, tempfile(fileext = ".html"))
 substr(ovrtxt(readLines(f$path, warn = FALSE)), 1, 200)

@@ -89,7 +89,7 @@ Shortle, J. F., Thompson, J. M., Gross, D. and Harris, C. M. (2018).
 ISBN 9781118943526. Section 5.2 (open Jackson networks, equation
 5.10b, Example 5.2).
 
-Jackson, J. R. (1957). Networks of waiting lines. \emph{Operations
+Jackson, J. R. (195(4)7). Networks of waiting lines. \emph{Operations
 Research} 5, 518-521. \doi{10.1287/opre.5.4.518}
 }
 \seealso{

@@ -9,9 +9,10 @@ lwss(x, y, f = 2/3, iter = 3, delta = NULL)
 \arguments{
 \item{x, y}{The points: finite numbers of equal length.}
 
-\item{f}{The share of points in each neighbourhood: positive.}
+\item{f}{The share of points in each neighbourhood: positive (default \code{2/3}).}
 
-\item{iter}{The number of robustness steps: a whole number from 0.}
+\item{iter}{The number of robustness steps: a whole number from 0
+(default 3).}
 
 \item{delta}{Points within \code{delta} of the last fitted one are
 interpolated: \code{NULL} for 1 per cent of the range of \code{x}, or a number

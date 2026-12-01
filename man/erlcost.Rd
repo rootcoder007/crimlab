@@ -17,8 +17,9 @@ erlcost(lam, mu, cs, cw, on = c("l", "lq"), cmax = NULL)
 
 \item{on}{\code{"l"} (default: customers present) or \code{"lq"} (waiting).}
 
-\item{cmax}{The largest number of servers tried: one whole number
-(default 20 above the smallest stable).}
+\item{cmax}{The largest number of servers tried: \code{NULL} (the default:
+20 above the smallest stable number) or one whole number from the
+smallest stable number.}
 }
 \value{
 A list of class \code{erlcost}: \code{tab} (\code{c}, \code{l}, \code{lq}, \code{cost}),

@@ -11,11 +11,12 @@ tailwd(dir, spd, course = 250, by = NULL, agg = "max")
 
 \item{spd}{Wind speeds, one per direction, 0 or more (\code{NA} allowed).}
 
-\item{course}{The course flown, degrees clockwise from north.}
+\item{course}{The course flown, degrees clockwise from north. Default \code{250}.}
 
-\item{by}{\code{NULL} or the group of each reading.}
+\item{by}{\code{NULL} (the default: one value per reading) or the group of
+each reading.}
 
-\item{agg}{\code{"max"} or \code{"mean"}: a group's value.}
+\item{agg}{\code{"max"} or \code{"mean"}: a group's value. Default \code{"max"}.}
 }
 \value{
 Without \code{by}, the tailwind component of each reading; with

@@ -26,15 +26,17 @@ rows of a numeric matrix with \code{length(obs)} columns (or a vector of \code{n
 numbers when \code{obs} is one number). Each draws its parameters from
 their prior and then the data.}
 
-\item{n}{\eqn{N}{N}, the number of iterations: a whole number at least 2.}
+\item{n}{\eqn{N}{N}, the number of iterations: a whole number at least 2.
+Default \code{10000}.}
 
 \item{q}{The share of all draws accepted: one number strictly between 0
-and 1 (not read when \code{tol} is given).}
+and 1 (not read when \code{tol} is given). Default \code{0.01}.}
 
-\item{tol}{\code{NULL}, or the tolerance \eqn{t}{t}: one number at least 0.}
+\item{tol}{\code{NULL} (the \code{q} quantile of the distances), or the tolerance
+\eqn{t}{t}: one number at least 0.}
 
 \item{prior}{\eqn{(\pi_0, \pi_1)}{(pi0, pi1)}: two positive numbers,
-scaled to sum to 1.}
+scaled to sum to 1. Default \code{c(0.5, 0.5)}.}
 
 \item{dist}{\code{NULL} for the Euclidean distance, or a function of the
 observed summary and the matrix of simulated summaries returning one
@@ -49,10 +51,6 @@ A list: \code{bf} and \code{rr} at the tolerance, \code{tol}, \code{acc} (named
 \code{h0}, \code{h1}: \eqn{A_0, A_1}{A_0, A_1}), \code{n} (named \code{h0}, \code{h1}:
 \eqn{N_0, N_1}{N0, N1}) and \code{prof}, a data frame of \code{q}, \code{tol}, \code{a0},
 \code{a1}, \code{bf} and \code{rr}.
-
-Errors: simulators that are not functions or return the wrong shape
-or non-finite values; \code{prior} not two positive numbers; distances that
-are not finite numbers at least 0.
 }
 \description{
 Estimates the Bayes factor between two propositions whose likelihoods
@@ -60,8 +58,13 @@ cannot be written down but can be simulated from, by rejection ABC model
 choice: draw a proposition from its prior, simulate a pseudo-observation
 under it, and count how often the pseudo-observations fall within a
 tolerance of the observed summary under each proposition (Neumann,
-Hendricks and Ausdemore 2021, sec. 13.4.3, eq. 13.13 and Algorithm 1).
+Hendricks and Ausdemore 2020, sec. 13.4.3, eq. 13.13 and Algorithm 1).
 \if{latex}{\out{\global\emergencystretch=8em}}
+}
+\details{
+Errors: simulators that are not functions or return the wrong shape or
+non-finite values; \code{prior} not two positive numbers; distances that are
+not finite numbers at least 0.
 }
 \section{Setting and notation}{
 
@@ -150,10 +153,11 @@ r <- abcbf(0.8, s0, s1, n = 2e4, q = 0.02, seed = 1)
 c(r$bf, exact = dnorm(0.8, 1) / dnorm(0.8, 0))
 }
 \references{
-Neumann, C., Hendricks, J. and Ausdemore, M. (2021). Statistical
+Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 support for conclusions in fingerprint examinations. In Banks, D.,
 Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 277-324. Chapman and Hall/CRC, Boca Raton. Section 13.4.3.
+\doi{10.1201/9780367527709-13}
 
 Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
 variate generation. \emph{Communications of the ACM}, 31(2), 216-222.
@@ -162,6 +166,16 @@ variate generation. \emph{Communications of the ACM}, 31(2), 216-222.
 Didelot, X., Everitt, R. G., Johansen, A. M. and Lawson, D. J. (2011).
 Likelihood-free estimation of model evidence. \emph{Bayesian Analysis},
 6(1), 49-76. \doi{10.1214/11-BA602}
+
+Robert, C. P., Cornuet, J.-M., Marin, J.-M. and Pillai, N. S. (2011).
+Lack of confidence in approximate Bayesian computation model choice.
+\emph{Proceedings of the National Academy of Sciences}, 108(37),
+15112-15117. \doi{10.1073/pnas.1102900108}
+
+Hendricks, J. H., Neumann, C. and Saunders, C. P. (2019). A ROC-based
+approximate Bayesian computation algorithm for model selection:
+application to fingerprint comparisons in forensic science. Technical
+report, arXiv:1803.10121. \doi{10.48550/arXiv.1803.10121}
 }
 \seealso{
 \code{\link[=lrpost]{lrpost()}}, \code{\link[=tlvlr]{tlvlr()}}

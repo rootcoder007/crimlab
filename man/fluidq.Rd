@@ -24,9 +24,11 @@ from 0 (recycled).}
 
 \item{main}{The title (default a description), for \code{plot.fluidq()}.}
 
-\item{col}{Two colours: arrivals and departures.}
+\item{col}{Two colours: arrivals and departures.
+\code{NULL} (the default) takes them from \code{pal}.}
 
-\item{pal}{A palette name for the colours, for \code{plot.fluidq()}.}
+\item{pal}{A palette name for the colours, for \code{plot.fluidq()}.
+\code{NULL} (the default) is the session palette.}
 }
 \value{
 A list of class \code{fluidq}: \code{path}, a data frame of the vertices
@@ -110,7 +112,7 @@ ISBN 9781118943526. Section 8.3 (deterministic fluid queues, Examples
 8.5 and 8.6).
 
 Daganzo, C. F. (1997). \emph{Fundamentals of Transportation and Traffic
-Operations}. Pergamon, Oxford.
+Operations}. Pergamon, Oxford. \doi{10.1108/9780585475301}
 }
 \seealso{
 \code{\link[=bdq]{bdq()}} for the stochastic queue in steady state.

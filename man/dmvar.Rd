@@ -15,10 +15,10 @@ dmvar(dec, dm, out, nmin = 5, level = 0.95)
 \code{dec}.}
 
 \item{nmin}{The cases below which a decision maker is left out of the
-second test: a whole number from 1.}
+second test: a whole number from 1 (default 5).}
 
 \item{level}{The level of the exact intervals: one number between 0 and
-1.}
+1 (default 0.95).}
 }
 \value{
 A list: \code{tab}, a data frame with one row per decision maker
@@ -76,8 +76,11 @@ dmvar(dec, dm, out = "remain")
 \references{
 Sprott, J. B., Doob, A. N. and Iftene, A. (2021). \emph{Do Independent
 External Decision Makers Ensure that "An Inmate's Confinement in a
-Structured Intervention Unit Is to End as Soon as Possible"?}
-Schulich School of Law, Dalhousie University, 10 May 2021.
+Structured Intervention Unit Is to End as Soon as Possible"?
+[Corrections and Conditional Release Act, Section 33]}. Reports and
+Public Policy Documents 51, Schulich School of Law, Dalhousie
+University, 10 May 2021.
+\url{https://digitalcommons.schulichlaw.dal.ca/reports/51}
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial.

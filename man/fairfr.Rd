@@ -24,17 +24,18 @@ higher risk.}
 
 \item{grp}{The group of each case: labels, no missing values.}
 
-\item{crit}{The rate whose gap between groups is constrained: \code{"fpr"},
-\code{"tpr"} or \code{"use"} (the share flagged).}
+\item{crit}{The rate whose gap between groups is constrained: \code{"fpr"}
+(the default), \code{"tpr"} or \code{"use"} (the share flagged).}
 
 \item{ratio}{The cost of a false negative relative to a false positive:
-a positive number.}
+a positive number. Default 1.}
 
-\item{grid}{\code{NULL}, or the tolerated gaps: numbers in [0, 1].}
+\item{grid}{\code{NULL} (11 gaps from 0 to that of the unconstrained rules),
+or the tolerated gaps: numbers in [0, 1].}
 
 \item{x}{A result of \code{fairfr()}.}
 
-\item{digits}{The number of significant digits printed.}
+\item{digits}{The number of significant digits printed. Default 4.}
 
 \item{...}{Not used here.}
 }
@@ -157,7 +158,8 @@ It searches one cut per group, with a probability at that cut. Mixing
 two cuts per group reaches the convex hull of the group's ROC curve and
 can do better where the curve is not concave; that, and constraints on
 two rates at once (equalised odds, Hardt, Price and Srebro 2016), are
-searched here (see \code{\link[=eqthr]{eqthr()}} for equalised odds at least cost). It
+not searched for the frontier; only the policies \code{opp} and \code{odds} use
+the ROC hulls (see \code{\link[=eqthr]{eqthr()}} for equalised odds at least cost). It
 does not refit the score: remedies before or within fitting
 (\code{\link[=eqbase]{eqbase()}}) can move the frontier itself; training under a fairness
 constraint is not provided.
@@ -184,7 +186,8 @@ Criminal Justice Settings}. Springer.
 
 Hardt, M., Price, E. and Srebro, N. (2016). Equality of opportunity
 in supervised learning. \emph{Advances in Neural Information Processing
-Systems}, 29, 3315-3323.
+Systems}, 29. Curran Associates.
+\url{https://proceedings.neurips.cc/paper_files/paper/2016/hash/6a9659feb1216f14f7384ba499518b38-Abstract.html}
 }
 \seealso{
 \code{\link[=eqthr]{eqthr()}} for the rule at one stated rate; \code{\link[=eqbase]{eqbase()}};

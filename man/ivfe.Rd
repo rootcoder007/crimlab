@@ -48,7 +48,8 @@ many as \code{endo} (from \code{\link[=windiv]{windiv()}} or \code{\link[=invsn]
 \code{print()} and \code{plot()}, an object of class \code{ivfe}.}
 
 \item{fe, clus, se, ssc, time, lag, nboot, seed, level, tol, twc, psd}{As in
-\code{\link[=ppmlfe]{ppmlfe()}}.}
+\code{\link[=ppmlfe]{ppmlfe()}}, except that \code{se} takes \code{"dk"} (above) in place of
+\code{"quasi"}.}
 
 \item{...}{Not used by \code{print()} and \code{summary()}; for \code{plot()}, passed
 to the base-graphics call.}
@@ -75,7 +76,8 @@ behind the J test (else \code{NULL}); \code{fstab}, the first-stage coefficient
 of each
 excluded instrument (\code{endo}, \code{inst}, \code{est}, \code{se}, and \code{rel}, \code{est}
 over the mean of the endogenous column; \code{NULL} without \code{endo});
-\code{vcov}; \code{n}; \code{ncl}; \code{se}, \code{ssc}, \code{lag}; \code{rss};
+\code{vcov}; \code{n}; \code{ncl}; \code{se}, \code{ssc}, \code{lag}; \code{rss}, the sum of squared
+structural residuals;
 \code{draws} for the bootstrap; \code{fe}, \code{clus} and \code{level}. \code{summary()}
 returns \code{coef}.
 }
@@ -101,7 +103,7 @@ days whose exposure the instrument moves (a local effect when effects
 differ between them).
 }
 \details{
-What an instrument must satisfy, in plain words. Relevance: it moves the
+What an instrument must satisfy. Relevance: it moves the
 exposure, after the fixed effects and controls. Exclusion: it changes
 the outcome only through the exposure. Wind direction moves pollution,
 but if it also moves where people are (a wind off a lake on a warm day)
@@ -361,14 +363,15 @@ crime. \emph{Journal of Environmental Economics and Management},
 
 Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and
 crime. Evidence from India. Working paper, Hong Kong University of
-Science and Technology.
+Science and Technology. \doi{10.31235/osf.io/hs4xj}
 
 Wesselbaum, D. (2022). Violent crimes and homicide in New York City:
 the role of weather and pollution. \emph{Journal of Forensic and Legal
 Medicine}, 91, 102430. \doi{10.1016/j.jflm.2022.102430}
 
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-California. Working paper, Renmin University of China.
+California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+\doi{10.22004/ag.econ.404441}
 
 Driscoll, J. and Kraay, A. (1998). Consistent covariance matrix
 estimation with spatially dependent panel data. \emph{Review of Economics

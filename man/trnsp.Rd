@@ -34,15 +34,16 @@ trial, 0 outside it (or \code{TRUE}, \code{FALSE}), both present.}
 \item{x}{The names of the covariate columns (numbers), complete in
 every row; for \code{print()}, an object of class \code{trnsp}.}
 
-\item{target}{\code{"transport"} or \code{"generalize"}.}
+\item{target}{\code{"transport"} or \code{"generalize"} (default \code{"transport"}).}
 
-\item{trim}{The bound of the sampling scores, from 0 to below 0.5.}
+\item{trim}{The bound of the sampling scores, from 0 to below 0.5
+(default 0).}
 
 \item{nboot}{The bootstrap draws: a whole number from 0 (no standard
-errors) to 100000.}
+errors) to 100000 (default 200).}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 
 \item{seed}{\code{NULL} (drawn from R's generator, so \code{\link[=set.seed]{set.seed()}} fixes it)
 or a whole number from 0 to 2147483647; not used without draws.}

@@ -58,16 +58,18 @@ source is a point).}
 \item{area}{\code{NULL} or the name of the area column (needed for point
 sources and for \code{agg = FALSE}).}
 
-\item{tol}{The angle in degrees, above 0 and at most 90.}
+\item{tol}{The angle in degrees, above 0 and at most 90. Default \code{60}.}
 
 \item{band}{The largest distance of an area from its source, in the
-coordinates' unit.}
+coordinates' unit. Default \code{Inf}.}
 
-\item{dist}{\code{NULL} or increasing breaks of distance from 0 for rings.}
+\item{dist}{\code{NULL} (one downwind term) or increasing breaks of distance
+from 0 for rings.}
 
 \item{twin}{\code{"drop"}, \code{"near"} or \code{"keep"}.}
 
-\item{agg}{\code{TRUE} to sum the areas on each side of each segment by day.}
+\item{agg}{\code{TRUE} to sum the areas on each side of each segment by day.
+Default \code{TRUE}.}
 
 \item{norm}{\code{"mean"}, \code{"none"}, \code{"log"} or \code{"pois"}.}
 
@@ -75,7 +77,7 @@ coordinates' unit.}
 and day.}
 
 \item{se, ssc, lag, nboot, seed}{As in \code{\link[=ppmlfe]{ppmlfe()}}; the units of \code{"nw"} are
-the sides (areas) and the time is \code{day}.}
+the sides (areas) and the time is \code{day}. Default \code{nboot = 199}.}
 
 \item{clus}{\code{NULL} (for \code{"cluster"}, the sides) or the names of cluster
 columns, constant within each side (area) and day.}
@@ -83,7 +85,7 @@ columns, constant within each side (area) and day.}
 \item{offs}{\code{NULL} or offsets (in the coordinates' unit, positive to the
 left of each segment) for the placebo segments; segments only.}
 
-\item{level}{The confidence level.}
+\item{level}{The confidence level. Default \code{0.95}.}
 
 \item{...}{Not used by \code{print()} and \code{summary()}; for \code{plot()}, passed
 to the base-graphics call.}

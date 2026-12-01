@@ -26,20 +26,21 @@ hours in a week, 52 for weeks in a year): one whole number from 2.}
 
 \item{type}{\code{"additive"} (the default) or \code{"multiplicative"}.}
 
-\item{h}{The steps to forecast: one whole number from 1, for \code{hwfc()}.}
+\item{h}{The steps to forecast: one whole number from 1, for \code{hwfc()}.
+Default \code{per}.}
 
 \item{alpha, beta, gamma}{\code{NULL} (estimated) or the smoothing parameter
 of the level, trend and season: one number in [0, 1] (\code{alpha} above 0).}
 
 \item{trend}{\code{TRUE} (the default) for a trend term, \code{FALSE} without.}
 
-\item{level}{The level of the prediction intervals.}
+\item{level}{The level of the prediction intervals. Default \code{0.95}.}
 
 \item{nsim}{The simulated paths of the multiplicative intervals: one
-whole number from 10 to 1e6.}
+whole number from 10 to 1e6. Default \code{2000}.}
 
 \item{seed}{The seed of those paths: one whole number (R's generator;
-the caller's random stream is left as it was).}
+the caller's random stream is left as it was). Default \code{42}.}
 }
 \value{
 A list of class \code{hwfc}: \code{fc}, a data frame (\code{h}, \code{fit}, \code{lo},

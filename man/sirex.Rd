@@ -20,7 +20,7 @@ reference rate of each stratum: numbers from 0, named by stratum or in
 the order of the strata.}
 
 \item{level}{The confidence level of the intervals: one number strictly
-between 0 and 1.}
+between 0 and 1 (default 0.95).}
 }
 \value{
 An object of class \code{sirex}, a list: \code{sir}, a data frame (\code{group},

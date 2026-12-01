@@ -13,12 +13,13 @@ numeric columns, or one numeric vector, one row per unit.}
 \item{d}{The treatment: 0 or 1 (or \code{FALSE} or \code{TRUE}), two units in each
 arm at least.}
 
-\item{w}{\code{NULL} or weights from 0, one per unit (from \code{\link[=cbatt]{cbatt()}}, say).}
+\item{w}{\code{NULL} (no weighted columns) or weights from 0, one per unit
+(from \code{\link[=cbatt]{cbatt()}}, say).}
 
-\item{ps}{\code{NULL} or the propensity of each unit, strictly between 0 and
-1.}
+\item{ps}{\code{NULL} (the logistic regression of \code{d} on \code{x}) or the
+propensity of each unit, strictly between 0 and 1.}
 
-\item{thr}{The threshold of the verdict: one positive number.}
+\item{thr}{The threshold of the verdict: one positive number. Default \code{0.1}.}
 }
 \value{
 An object of class \code{smdbal}, a list: \code{tab}, one row per

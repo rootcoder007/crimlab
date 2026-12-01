@@ -14,7 +14,7 @@ indiex(
 \arguments{
 \item{name}{The subject: \code{"health"}, \code{"mentalhealth"}, \code{"wellbeing"},
 \code{"suicide"}, \code{"censuspop"}, \code{"censushh"}, \code{"lifeexp"} or
-\code{"infantmort"}.
+\code{"infantmort"} (default \code{"health"}).
 The rule: the rows of \code{\link[=indtabs]{indtabs()}} whose description matches, without
 regard to case, the regular expression of the subject: \code{health}
 \code{"health indicator|chronic condition|health characteristic"},
@@ -36,6 +36,8 @@ the project's service when that is not set.}
 \value{
 The rows of \code{\link[=indtabs]{indtabs()}} for the subject (same columns); with
 \code{load = TRUE}, the first of those tables as \code{\link[=odtab]{odtab()}} returns it.
+Without the internet, or when the publisher does not answer, a
+message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 The tables of the project's open data service that hold what is most
@@ -85,7 +87,7 @@ again as R tries it.
 }
 
 \examples{
-\dontrun{
+\donttest{
 # needs the internet
 indiex("mentalhealth")[, c("key", "rows")]
 x <- indiex("lifeexp", load = TRUE)
@@ -93,8 +95,8 @@ x <- indiex("lifeexp", load = TRUE)
 try(indiex("weather"))
 }
 \references{
-Statistics Canada. \emph{Indigenous Population Profile, 2021 Census of
-Population}. Ottawa.
+Statistics Canada (2023). \emph{Indigenous Population Profile, 2021 Census
+of Population}. Catalogue no. 98-510-X. Ottawa.
 
 Statistics Canada. \emph{Statistics Canada Open Licence}.
 \url{https://www.statcan.gc.ca/en/reference/licence}

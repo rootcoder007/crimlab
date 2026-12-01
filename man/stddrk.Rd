@@ -15,7 +15,8 @@ stddrk(vol, abv, std = c("ca", "us", "uk", "au", "who"), grams = NULL)
 (United States, 14 g), \code{"uk"} (a unit, 8 g), \code{"au"} (Australia, 10 g)
 or \code{"who"} (World Health Organization, 10 g).}
 
-\item{grams}{The grams of ethanol in one drink, in place of \code{std}.}
+\item{grams}{\code{NULL} (the grams of \code{std}) or the grams of ethanol in one
+drink, in place of \code{std}.}
 }
 \value{
 A numeric vector: standard drinks.

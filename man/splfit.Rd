@@ -26,14 +26,14 @@ smoothing spline).}
 
 \item{k}{The knots of \code{"ns"}: 3 to 7, 5 by default.}
 
-\item{nseg}{The segments of the B-spline basis of \code{"ps"}.}
+\item{nseg}{The segments of the B-spline basis of \code{"ps"}. Default \code{20}.}
 
 \item{lambda}{\code{NULL} (chosen by GCV), or the smoothing parameter of
 \code{"ps"} or \code{"ss"}: one number from 0.}
 
 \item{newx}{\code{NULL}, or values of \code{x} at which to predict.}
 
-\item{level}{The confidence level of the intervals.}
+\item{level}{The confidence level of the intervals. Default \code{0.95}.}
 
 \item{df}{\code{NULL}, or for \code{"ss"} the degrees of freedom to fit, above 2
 and at most the distinct values of \code{x} (instead of \code{lambda}).}
@@ -212,6 +212,7 @@ Mathematik}, 10(3), 177-183. \doi{10.1007/BF02162161}
 
 Green, P. J. and Silverman, B. W. (1994). \emph{Nonparametric Regression
 and Generalized Linear Models}. Chapman and Hall, London.
+\doi{10.1007/978-1-4899-4473-3}
 
 Hutchinson, M. F. and de Hoog, F. R. (1985). Smoothing noisy data with
 spline functions. \emph{Numerische Mathematik}, 47(1), 99-106.
@@ -220,6 +221,7 @@ spline functions. \emph{Numerische Mathematik}, 47(1), 99-106.
 Wahba, G. (1983). Bayesian "confidence intervals" for the
 cross-validated smoothing spline. \emph{Journal of the Royal Statistical
 Society, Series B}, 45(1), 133-150.
+\doi{10.1111/j.2517-6161.1983.tb01239.x}
 }
 \seealso{
 \code{\link[=jntx]{jntx()}} for the tensor product of two restricted cubic

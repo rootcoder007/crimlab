@@ -17,9 +17,9 @@ jtcal(d, t, h, w = NULL, kern = "normal", refl = TRUE)
 positive sum.}
 
 \item{kern}{The kernel: \code{"normal"}, \code{"quartic"}, \code{"triangular"},
-\code{"uniform"} or \code{"laplace"} (double exponential).}
+\code{"uniform"} or \code{"laplace"} (double exponential). Default \code{"normal"}.}
 
-\item{refl}{\code{TRUE} to reflect at 0.}
+\item{refl}{\code{TRUE} to reflect at 0 (default \code{TRUE}).}
 }
 \value{
 A numeric vector of densities, one per value of \code{t}.

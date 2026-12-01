@@ -10,8 +10,9 @@ crchyp(x, y, home = NULL)
 \item{x, y}{The coordinates of the crime sites: finite numbers, at least
 two sites, in a planar projection (metres, feet).}
 
-\item{home}{\code{NULL}, or the home of the offender: \code{c(x, y)}, or a matrix of
-two columns with one row per candidate home.}
+\item{home}{\code{NULL} (the default; \code{mar} is then \code{NULL}), or the home of
+the offender: \code{c(x, y)}, or a matrix of two columns with one row per
+candidate home.}
 }
 \value{
 A list: \code{centre} (\code{x} and \code{y}), \code{r} the radius, \code{pair} the two

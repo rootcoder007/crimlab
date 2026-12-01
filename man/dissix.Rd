@@ -10,10 +10,10 @@ dissix(x, delta = 0.5, w = NULL)
 \item{x}{The counts: a matrix or data frame of numbers from 0, units by
 groups (named columns), every group with a positive total.}
 
-\item{delta}{Atkinson's shape, above 0 and below 1.}
+\item{delta}{Atkinson's shape, above 0 and below 1. Default \code{0.5}.}
 
-\item{w}{\code{NULL}, or weights between the units (as \code{\link[=gmoran]{gmoran()}} takes
-them), with a positive total.}
+\item{w}{\code{NULL} (no adjusted index: \code{dm} is \code{NULL}), or weights between
+the units (as \code{\link[=gmoran]{gmoran()}} takes them), with a positive total.}
 }
 \value{
 A list of class \code{dissix}: \code{d}, the matrix of \code{D}; \code{grp}, a data

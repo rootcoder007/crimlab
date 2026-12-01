@@ -10,16 +10,15 @@ bunfld(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42)
 \item{D}{A respondent-by-stimulus matrix of dissimilarities, \code{NA} for
 missing.}
 
-\item{ndim}{The number of dimensions; \code{ndim} times the points scaled
-must be at most 67108864 (2^26).}
+\item{ndim}{The number of dimensions (default 2).}
 
 \item{nsamp}{The draws kept; \code{nsamp} times the values kept per draw
-must be at most 67108864 (2^26).}
+must be at most 67108864 (2^26). Default 1000.}
 
 \item{burn}{The sweeps discarded first; \code{burn} plus \code{nsamp} must be at
-most 2147483647.}
+most 2147483647. Default 200.}
 
-\item{seed}{The seed of the random draws.}
+\item{seed}{The seed of the random draws (default 42).}
 }
 \value{
 A list of class \code{bunfld}: \code{stim} (aligned posterior means),

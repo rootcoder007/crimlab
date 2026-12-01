@@ -19,21 +19,22 @@ matrices), as \code{gmmubm(...)$ubm}.}
 \item{trn}{Training recordings: a list of numeric matrices (frames by
 M), at least two.}
 
-\item{r}{Number of i-vector dimensions \eqn{R}{R}.}
+\item{r}{Number of i-vector dimensions \eqn{R}{R}. Default \code{10}.}
 
-\item{maxit}{Number of EM iterations.}
+\item{maxit}{Number of EM iterations. Default \code{10}.}
 
-\item{md}{\code{TRUE} for the minimum-divergence step after each iteration.}
+\item{md}{\code{TRUE} for the minimum-divergence step after each iteration.
+Default \code{TRUE}.}
 
 \item{new}{\code{NULL} or a list of further recordings to extract i-vectors
 from with the trained \eqn{T}{T}.}
 
-\item{seed}{Seed of the standard normal start of \eqn{T}{T}.}
+\item{seed}{Seed of the standard normal start of \eqn{T}{T}. Default \code{1}.}
 
 \item{x}{An \code{"ivtrn"} object.}
 
-\item{...}{Ignored (print) or passed to \code{\link[graphics:plot]{graphics::plot()}} (plot), for
-\code{print.ivtrn()}.}
+\item{...}{Ignored by \code{print()}; passed to \code{\link[graphics:plot]{graphics::plot()}} by
+\code{plot()}.}
 }
 \value{
 An object of class \code{"ivtrn"}: \code{T} (\eqn{GM \times R}{GM x R},
@@ -44,7 +45,7 @@ i-vectors), \code{new} (i-vectors of \code{new}, or \code{NULL}), \code{ubm}, \c
 \description{
 Trains the total variability matrix \eqn{T}{T} of the i-vector model on
 a set of recordings and extracts one i-vector per recording, as in
-Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2021,
+Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and Lozano-Diez (2020,
 sec. 20.5.1 and appendix 20A), after Dehak, Kenny, Dehak, Dumouchel and
 Ouellet (2011) and Kenny, Boulianne and Dumouchel (2005). The universal
 background model is that of \code{\link[=gmmubm]{gmmubm()}}.
@@ -123,10 +124,11 @@ plot(iv)
 }
 \references{
 Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
-Lozano-Diez, A. (2021). Statistical models in forensic voice
+Lozano-Diez, A. (2020). Statistical models in forensic voice
 comparison. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
 (eds.), \emph{Handbook of Forensic Statistics}, 451-497. Chapman and
 Hall/CRC, Boca Raton. Section 20.5.1 and appendix 20A.
+\doi{10.1201/9780367527709-20}
 
 Dehak, N., Kenny, P. J., Dehak, R., Dumouchel, P. and Ouellet, P.
 (2011). Front-end factor analysis for speaker verification. \emph{IEEE
@@ -135,7 +137,7 @@ Transactions on Audio, Speech, and Language Processing}, 19(4),
 
 Kenny, P., Boulianne, G. and Dumouchel, P. (2005). Eigenvoice modeling
 with sparse training data. \emph{IEEE Transactions on Speech and Audio
-Processing}, 13, 345-354. \doi{10.1109/TSA.2004.840940}
+Processing}, 13(3), 345-354. \doi{10.1109/TSA.2004.840940}
 }
 \seealso{
 \code{\link[=gmmubm]{gmmubm()}}, \code{\link[=cldfr]{cldfr()}}, \code{\link[=pldalr]{pldalr()}}

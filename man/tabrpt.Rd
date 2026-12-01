@@ -29,14 +29,16 @@ tabrpt(
 \item{prd}{The column of the periods (numbers: a year, a month index):
 one name.}
 
-\item{by}{\code{NULL} (default), or the columns of the groups: names.}
+\item{by}{\code{NULL} (default; one group, \code{"all"}), or the columns of the
+groups: names.}
 
-\item{pop}{\code{NULL} (default), or the column of the populations: one name.}
+\item{pop}{\code{NULL} (default; no rates), or the column of the
+populations: one name.}
 
 \item{rnd}{\code{NULL} (default: the counts are exact), or the rounding base
 of the published counts.}
 
-\item{kind}{\code{"nearest"} or \code{"random"} rounding.}
+\item{kind}{\code{"nearest"} or \code{"random"} rounding. Default \code{"nearest"}.}
 
 \item{per}{The rates are given per \code{per} of \code{pop}: one positive number
 (default 1000).}
@@ -61,14 +63,14 @@ list of \code{\link[=trndrr]{trndrr()}} results named by group, \code{NULL} for 
 short to test).
 }
 \description{
-The questions asked of a table an agency publishes are nearly always
-the same: are its categories sound, what changed from one period to
+\code{tabrpt()} answers, in one call on a table in long form (one row per
+period and group), the usual questions about a table an agency
+publishes: are its categories sound, what changed from one period to
 the next and how sure can one be, what are the rates where there is a
-population, and does a short series trend. \code{tabrpt()} answers them in
-one call on a table in long form (one row per period and group), with
-the steps a reviewer needs and that are easy to forget on a deadline:
-exact intervals and p-values adjusted over every comparison, and the
-envelope that rounding in the release allows.
+population, and does a short series trend. It includes the steps a
+reviewer needs and that are easy to forget on a deadline: exact
+intervals, p-values adjusted over every comparison, and the envelope
+that rounding in the release allows.
 }
 \details{
 The steps: \code{\link[=catchk]{catchk()}} on the group columns (with \code{by}); \code{\link[=yoypx]{yoypx()}} on

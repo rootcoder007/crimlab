@@ -22,7 +22,8 @@ etsfit(
 \arguments{
 \item{y}{The series, oldest first: finite numbers, at least 4.}
 
-\item{per}{The season length: one whole number from 1 (1: no season).}
+\item{per}{The season length: one whole number from 1 (1: no season).
+Default \code{1}.}
 
 \item{model}{\code{"ZZZ"} (default: choose every letter) or three letters,
 each of error \code{A}/\code{M}/\code{Z}, trend \code{N}/\code{A}/\code{Z} and season \code{N}/\code{A}/\code{M}/\code{Z}
@@ -33,13 +34,13 @@ damped (only with a trend).}
 
 \item{ic}{\code{"aicc"} (default), \code{"aic"} or \code{"bic"}.}
 
-\item{h}{The steps to forecast: one whole number from 1.}
+\item{h}{The steps to forecast: one whole number from 1. Default \code{10}.}
 
 \item{level}{The level of the prediction intervals: one number in (0,
-1).}
+1). Default \code{0.95}.}
 
 \item{nsim}{The simulated paths for the intervals: one whole number
-from 10.}
+from 10. Default \code{1000}.}
 
 \item{seed}{\code{NULL} (drawn) or the seed of the simulated paths.}
 
@@ -49,9 +50,11 @@ from 10.}
 
 \item{main}{The title (default the model name).}
 
-\item{col}{Three colours: data, fit and forecast.}
+\item{col}{Three colours: data, fit and forecast.
+\code{NULL} (the default) takes them from \code{pal}.}
 
-\item{pal}{A palette name for the colours, for \code{plot.etsfit()}.}
+\item{pal}{A palette name for the colours, for \code{plot.etsfit()}.
+\code{NULL} (the default) is the session palette.}
 }
 \value{
 A list of class \code{etsfit}: \code{model} the chosen name (as
@@ -60,7 +63,7 @@ absent); \code{init} (\code{l}, \code{b}, then the seasonal starts); \code{fit},
 the one-step forecasts and innovations; \code{sigma2}; \code{loglik}, \code{aic},
 \code{aicc}, \code{bic}, \code{k}; \code{tab} the criteria of every candidate fitted;
 \code{fc}, a data frame (\code{h}, \code{mean}, \code{lo}, \code{hi}); \code{y}, \code{per}, \code{level},
-\code{seed}.
+\code{seed}, \code{ic}.
 }
 \description{
 Fits the innovations state-space forms of exponential smoothing,
@@ -122,7 +125,8 @@ Starting states: with a season, the classical decomposition of the
 first two seasons that \code{hwfc()} uses (the seasonal starts are kept
 fixed, normalised to sum 0 or average 1); without, the level and trend
 of a least-squares line through the first \eqn{\min(10, n)}{min(10,
-n)} values. The smoothing parameters are mapped to the usual region
+n)} values (the level their mean without a trend). The smoothing
+parameters are mapped to the usual region
 \eqn{0 < \alpha < 1}{0 < alpha < 1}, \eqn{0 < \beta < \alpha}{0 < beta
 < alpha}, \eqn{0 < \gamma < 1 - \alpha}{0 < gamma < 1 - alpha},
 \eqn{0.8 \le \phi \le 0.98}{0.8 <= phi <= 0.98} by logistic
@@ -175,11 +179,12 @@ Software} 27(3), 1-22. \doi{10.18637/jss.v027.i03}
 Hyndman, R. J., Koehler, A. B., Ord, J. K. and Snyder, R. D. (2008).
 \emph{Forecasting with Exponential Smoothing: The State Space Approach}.
 Springer, Berlin. Chapter 2 (Table 2.3) and Chapter 5.
+\doi{10.1007/978-3-540-71918-2}
 
 Hyndman, R. J., Koehler, A. B., Snyder, R. D. and Grose, S. (2002). A
 state space framework for automatic forecasting using exponential
-smoothing methods. \emph{International Journal of Forecasting} 18,
-439-454.
+smoothing methods. \emph{International Journal of Forecasting} 18(3),
+439-454. \doi{10.1016/S0169-2070(01)00110-8}
 }
 \seealso{
 \code{\link[=hwfc]{hwfc()}}, \code{\link[=fcacc]{fcacc()}}, \code{\link[=fcroll]{fcroll()}}.

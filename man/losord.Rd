@@ -11,7 +11,7 @@ losord(R, expo = 3, rev = FALSE)
 and objects in columns, low values favourable (as in the paper).}
 
 \item{expo}{The exponent of DENSE in the adequacy measure (the paper's
-EXPO, 3).}
+EXPO, 3). Default \code{3}.}
 
 \item{rev}{\code{TRUE} when high values are favourable: each rating is then
 subtracted from the largest rating first.}

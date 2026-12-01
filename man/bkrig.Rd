@@ -26,10 +26,10 @@ upper corner, columns: x and y), or a matrix of two columns of points.}
 \item{nq}{The size of the grid of a box: one whole number from 1. A box
 is averaged over \code{round(sqrt(nq))^2} points (\code{nq} rounded to a square:
 10 gives 9). The points of all the blocks must be at most 67108864
-(2^26).}
+(2^26). Default \code{25}.}
 
 \item{nugget, sill, range}{The covariance: \code{nugget} from 0, \code{sill} at least
-\code{nugget}, \code{range} positive.}
+\code{nugget}, \code{range} positive. Defaults \code{sill = 1}, \code{range = 1}.}
 }
 \value{
 A data frame with one row per block: \code{est} (the kriged mean) and

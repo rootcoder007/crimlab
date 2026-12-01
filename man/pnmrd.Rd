@@ -27,7 +27,7 @@ grey matrix), \code{maxval}, \code{chan} (1 grey, 3 colour).
 Reads a portable greymap or pixmap (PGM, PPM; ASCII or binary, 8 or 16
 bits) into a grey-level matrix in \eqn{[0, 1]}{[0, 1]}, the input of the
 shoeprint preprocessing of Wiesner, Kaplan-Damary, Eltzner and
-Huckemann (2021, sec. 17.7.1), which starts by converting the image to
+Huckemann (2020, sec. 17.7.1), which starts by converting the image to
 grey scale. The file is read on this machine only; nothing is sent
 anywhere. PNG files are read by \code{\link[=pngrd]{pngrd()}}; JPEG and TIFF are not
 decoded (crimlab takes no dependency): convert them to PNG or PGM with
@@ -74,11 +74,11 @@ plot(p)
 unlink(f)
 }
 \references{
-Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2021).
+Wiesner, S., Kaplan-Damary, N., Eltzner, B. and Huckemann, S. (2020).
 Shoeprints: the path from practice to science. In Banks, D., Kafadar,
 K., Kaye, D. H. and Tackett, M. (eds.), \emph{Handbook of Forensic
 Statistics}, 391-410. Chapman and Hall/CRC, Boca Raton. Section
-17.7.1.
+17.7.1. \doi{10.1201/9780367527709-17}
 }
 \seealso{
 \code{\link[=pngrd]{pngrd()}}, \code{\link[=shprep]{shprep()}}, \code{\link[=thrbin]{thrbin()}}

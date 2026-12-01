@@ -7,8 +7,10 @@
 jdgiv(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0)
 }
 \arguments{
-\item{z}{\code{NULL}, or the instrument of each case: 0 for the strict judge,
-1 for the lenient (or \code{FALSE}, \code{TRUE}).}
+\item{z}{\code{NULL}, or the instrument of each case: 0 or 1 (or \code{FALSE},
+\code{TRUE}), 1 for the judge whose decision is more often 1 (the lenient
+judge when the decision is release, the strict one when it is
+detention).}
 
 \item{d}{The decision of each case: 0 or 1; with \code{z = NULL}, two
 columns (a matrix or data frame), the decisions under the strict and
@@ -19,9 +21,10 @@ columns, the outcomes without and with the decision.}
 
 \item{w}{\code{NULL}, or a weight from 0 for each case.}
 
-\item{dsh}{Defier shares for the sensitivity grid: shares from 0 to 1.}
+\item{dsh}{Defier shares for the sensitivity grid: shares from 0 to 1.
+Default \code{c(0, 0.05, 0.1)}.}
 
-\item{deff}{Defier effects for the sensitivity grid: numbers.}
+\item{deff}{Defier effects for the sensitivity grid: numbers. Default \code{0}.}
 }
 \value{
 An object of class \code{jdgiv}, a list: \code{type} (\code{"obs"} or
@@ -44,8 +47,8 @@ lenient judge and released by the strict one). With a share of defiers
 and their effect is \code{(wald * fs + s * e) / (fs + s)}; \code{sens} gives it
 over a grid, so a reader sees how far the conclusion rests on
 monotonicity (de Chaisemartin 2017). Code \code{z} so that the first stage
-is positive (1 for the judge whose decision is more often 1); with a
-negative one the complier share is negative and \code{ceff} is \code{NA}.
+is positive (1 for the judge whose decision is more often 1); \code{ceff} is
+\code{NA} wherever the complier share \code{fs + s} is not above 0.
 }
 \details{
 In symbols, with \eqn{\bar y_z}{ybar_z} and \eqn{\bar d_z}{dbar_z} the
@@ -100,7 +103,7 @@ grid shows what a violation of the last does.
 \examples{
 set.seed(7)
 z <- rbinom(1000, 1, 0.5)
-d <- rbinom(1000, 1, ifelse(z == 1, 0.3, 0.5))
+d <- rbinom(1000, 1, ifelse(z == 1, 0.5, 0.3))
 y <- rbinom(1000, 1, 0.2 + 0.1 * d)
 jdgiv(z, d, y)
 }

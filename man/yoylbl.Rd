@@ -10,11 +10,7 @@ yoylbl(x, labels)
 fylbl(endyear, sep = "/", short = TRUE)
 }
 \arguments{
-\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).
-The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
-\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
-(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
-\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.}
+\item{x}{A change table (\code{\link[=yoypx]{yoypx()}}).}
 
 \item{labels}{A function of the period column returning one label per
 row, a named vector or one label per distinct period.}
@@ -34,9 +30,9 @@ plus a character column \code{perlbl} (replaced when \code{x} already has one).
 \code{endyear} is missing or is text that is not a number.
 }
 \description{
-A period's value and its name are not the same thing: a fiscal year
-keyed by the year it ends (2023 for the year that runs from 2022
-into 2023) printed as "2023" names a calendar year the row is not about.
+A fiscal year keyed by the year it ends (2023 for the year that runs
+from 2022 into 2023) and printed as "2023" names a calendar year the row
+is not about.
 \code{yoylbl()} adds a column \code{perlbl} that the writers show in place of the
 period; the comparison still runs on the value, so relabelling cannot
 change an answer. \code{fylbl()} names a fiscal year by the years it spans.
@@ -46,6 +42,11 @@ change an answer. \code{fylbl()} names a fiscal year by the years it spans.
 partial mapping: periods it does not name keep their value), or an
 unnamed vector with one label per distinct period, in their order of
 appearance.
+
+The rule of \code{fylbl()}: a fiscal year ending in year \eqn{y} is named
+\code{paste0(y - 1, sep, y \%\% 100)} with the second year as two digits
+(\code{short = TRUE}), or \code{paste0(y - 1, sep, y)}; so \code{fylbl(2023)} is
+\code{"2022/23"} and \code{fylbl(2000)} is \code{"1999/00"}.
 }
 \examples{
 fylbl(c(2023, 2024))

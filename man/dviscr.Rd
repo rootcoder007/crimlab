@@ -15,7 +15,8 @@ dviscr(rem, refs, freq, rel)
 \item{freq}{The allele frequencies: a data frame with columns \code{locus},
 \code{allele} and \code{freq}; every allele of \code{rem} must be listed.}
 
-\item{rel}{The relationship of each reference to the person sought: a
+\item{rel}{The relationship of each reference to the person sought:
+\code{"self"}, \code{"parent"}, \code{"sibling"}, \code{"half"} or \code{"cousin"}, as a
 character vector named by the ids of \code{refs}, or one value for all.}
 }
 \value{
@@ -33,7 +34,7 @@ compared with every reference profile, each reference standing in a
 stated relationship to the person sought (the person's own sample, a
 parent, a full or half sibling, a cousin), and the pairs are ranked by
 the kinship index of that relationship against no relationship (Weir
-2021, sections 12.2.2.3 and 12.3; Brenner and Weir 2003). Each index is
+2020, sections 12.2.2.3 and 12.3; Brenner and Weir 2003). Each index is
 that of \code{\link[=kinidx]{kinidx()}} at the markers both profiles have.
 }
 \section{Setting and notation}{
@@ -74,7 +75,8 @@ pairs screened, an upper bound on the unrelated ones), so an index below
 
 For every pair of a remains profile and a reference: the markers typed
 in both, the marker index above from \code{freq} (an allele absent from
-\code{freq} is refused), their product, and \code{nfp} \eqn{= N / KI}{= N / KI};
+\code{freq} is refused), their product, and \code{nfp} \eqn{= \min(N, N /
+KI)}{= min(N, N / KI)};
 the pairs sorted by index, largest first (ties by \code{rem}, then \code{ref}).
 \eqn{O(n_{rem}\, n_{ref}\, L)}{O(n_rem n_ref L)} for \eqn{L}{L} markers.
 }
@@ -99,9 +101,10 @@ refs <- data.frame(id = rep(c("F1", "F2"), each = 2), locus = c("L", "M"),
 dviscr(rem, refs, freq, rel = c(F1 = "parent", F2 = "sibling"))
 }
 \references{
-Weir, B. S. (2021). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
+Weir, B. S. (2020). Kinship. In Banks, D., Kafadar, K., Kaye, D. H. and
 Tackett, M. (eds.), \emph{Handbook of Forensic Statistics}, chapter 12,
 sections 12.2.2.3 and 12.3. Chapman and Hall/CRC, Boca Raton.
+\doi{10.1201/9780367527709-12}
 
 Brenner, C. H. and Weir, B. S. (2003). Issues and strategies in the DNA
 identification of World Trade Center victims. \emph{Theoretical Population

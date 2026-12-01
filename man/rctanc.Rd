@@ -12,12 +12,15 @@ rctanc(y, tr, x = NULL, fam = c("gaussian", "binomial"), level = 0.95)
 \item{tr}{The arm of each participant: 0 or 1 (or \code{FALSE}, \code{TRUE}).}
 
 \item{x}{\code{NULL} or the baseline covariates: a numeric vector, matrix or
-data frame of numeric columns, one row per participant.}
+data frame of numeric columns, one row per participant. With \code{NULL}
+(default) the \code{lin} row is the difference in means with Neyman's
+standard error.}
 
-\item{fam}{\code{"gaussian"} or \code{"binomial"} (a 0/1 outcome).}
+\item{fam}{\code{"gaussian"} or \code{"binomial"} (a 0/1 outcome).
+Default \code{"gaussian"}.}
 
 \item{level}{The level of the intervals: one number strictly between 0
-and 1.}
+and 1. Default 0.95.}
 }
 \value{
 A list: \code{tab}, a data frame with rows \code{lin}, \code{unadj} (and
