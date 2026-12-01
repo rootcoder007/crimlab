@@ -74,21 +74,22 @@
 #' @param y Outcome key for the concentration-response function; the
 #'   mortality outcomes count deaths, \code{"chiast"} incident cases
 #'   (default `"allcause"`).
-#' @param reg,years Labels for the report.
+#' @param reg,years Labels for the report; `NULL` (default) leaves the
+#'   line out of the printed report.
 #' @param demo Use simulated demo data (\code{TRUE} or \code{FALSE}).
 #'   Default `FALSE`.
-#' @param expcsv Path of a CSV with an \code{exposure} column in micrograms
-#'   per cubic metre, or a NAPS pull with a \code{value} column and a
-#'   \code{unit} column (required with \code{value}): each row is converted by
-#'   its own unit, NO2 in ppb at 1.88 micrograms per cubic metre per ppb (the
-#'   WHO 2021 conversion at 25 C and 1 atm), and any other unit is an error.
-#'   With a CSV or the demo data the exposed are the rows above \code{ref}:
-#'   \code{expoprev} is their share and \code{expomean} their mean, so Levin's
-#'   formula is not diluted twice.
+#' @param expcsv `NULL` (default; no file) or the path of a CSV with an
+#'   \code{exposure} column in micrograms per cubic metre, or a NAPS pull with a
+#'   \code{value} column and a \code{unit} column (required with \code{value}):
+#'   each row is converted by its own unit, NO2 in ppb at 1.88 micrograms per
+#'   cubic metre per ppb (the WHO 2021 conversion at 25 C and 1 atm), and any
+#'   other unit is an error. With a CSV or the demo data the exposed are the
+#'   rows above \code{ref}: \code{expoprev} is their share and \code{expomean}
+#'   their mean, so Levin's formula is not diluted twice.
 #' @param expomean,expoprev Scalar inputs used when neither \code{demo} nor
 #'   \code{expcsv} is given: the mean exposure among the exposed and the share
 #'   of the population exposed. They are required together: a prevalence of
-#'   zero silently zeroes the burden.
+#'   zero silently zeroes the burden. Default `NULL` (not given).
 #' @param ref Counterfactual reference concentration; \code{NULL} takes the
 #'   pollutant's default (PM2.5 5.8, NO2 10; see \code{\link{crfpm25}}).
 #' @param brate Baseline outcome rate per 100,000 per year (unlike
@@ -118,14 +119,20 @@
 #'   \code{"error"} report with exit status 2, not an R error (\code{poll}
 #'   aside, see the description); an exposure
 #'   at or below the reference is a valid run with zero attributable cases.
-#'   On \code{"ok"} the report also holds \code{inputs} (the resolved exposure
+#'   An \code{"error"} report holds only \code{status} and \code{error} (the
+#'   message). The others hold \code{command}, \code{pollutant},
+#'   \code{outcome}, \code{region}, \code{years}, \code{dsou} (the data
+#'   source), \code{inputs} (the resolved exposure
 #'   mean and prevalence, the rate per 100,000, the population, the reference
 #'   and the rows dropped), \code{assumptions} (a list of \code{assumption},
 #'   \code{ok}, \code{note}) and \code{pipeline} (\code{crf}, \code{paf},
 #'   \code{pafci}, \code{displaced}, \code{burden} and \code{equity}, which is
-#'   \code{NULL} without income data). \code{polrpttxt()}: a single character
+#'   \code{NULL} without income data); with \code{"assumption_failure"}
+#'   \code{pipeline} is \code{list(skipped = TRUE, reason = "assumptions")}.
+#'   \code{polrpttxt()}: a single character
 #'   string with embedded newlines, ending in a \code{STATUS:} line (or
 #'   \code{"ERROR:"} and the message for an error report).
+#'   \code{print()} writes that text and returns \code{x} invisibly.
 #' @references
 #'   Levin, M. L. (1953). The occurrence of lung cancer in man. *Acta Unio
 #'   Internationalis Contra Cancrum*, 9, 531-541.

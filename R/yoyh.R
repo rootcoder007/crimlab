@@ -22,9 +22,9 @@
 #' (a completion rate) in the colour for better, and with `"neutral"` (the
 #' default) every change in the neutral colour. The palette `"safe"`
 #' (blue and orange) stays apart in the common forms of colour blindness;
-#' `"mono"` is for print. The first period of each series, with nothing to
-#' compare with, is said once under the table rather than on every first
-#' row. The PDF holds ASCII only: dashes and arrows become `-` and `+`,
+#' `"mono"` is for print. The first period of each series has nothing to
+#' compare with; one note under the table says so for all the series.
+#' The PDF holds ASCII only: dashes and arrows become `-` and `+`,
 #' other characters their transliteration ([toascii()]).
 #'
 #' What is drawn: one row per row of `x` with the columns of [yoymd()]

@@ -33,7 +33,10 @@
 #' correct them by hand. Separating the speaker of interest from other
 #' speakers (diarization) is not done.
 #'
-#' @param x A numeric signal or a [wavrd()] result.
+#' @param x A numeric signal or a [wavrd()] result. For `print()` and
+#'   `plot()`, a `vadrm` result.
+#' @param rate Sampling rate (Hz) of a numeric signal; `NULL` (default)
+#'   when `x` is a [wavrd()] result, which carries its rate.
 #' @inheritParams mfccx
 #' @param thr Threshold \eqn{\theta}{theta} in dB below the loudest frame
 #'   (at most 0). Default -30.
@@ -87,8 +90,8 @@ vadrm <- function(x, rate = NULL, thr = -30, wlen = 0.02, step = 0.01) {
 }
 
 #' @rdname vadrm
-#' @param ... Ignored (print) or passed to [graphics::plot()] (plot), for
-#'   `print.vadrm()`.
+#' @param ... Ignored by `print()`; passed to [graphics::plot()] by
+#'   `plot()`.
 #' @export
 print.vadrm <- function(x, ...) {
   cat(sprintf("RMS voice activity: %d of %d frames kept (%.1f%%), %g dB\n",

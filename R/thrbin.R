@@ -40,7 +40,8 @@
 #' applied to 16-bit images too.
 #'
 #' @param x A grey image: a numeric matrix in \eqn{[0, 1]}{[0, 1]}, or a
-#'   [pnmrd()] or [shprep()] result.
+#'   [pnmrd()] or [shprep()] result. For `print()` and `plot()`, a
+#'   `thrbin` result.
 #' @param mthd `"li"` (minimum cross entropy, the chapter's choice) or
 #'   `"otsu"` (default `"li"`).
 #' @return An object of class `"thrbin"`: `img` (logical matrix, `TRUE`

@@ -254,8 +254,8 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #'   the arguments by name.
 #' @param x The predictors: a numeric matrix or data frame of finite
 #'   numbers, one row per case (code a factor as indicator columns first).
-#' @param grp `NULL`, or the group of each case: labels, at least two
-#'   groups.
+#' @param grp `NULL` (default; no group effects, so `groups` is `NULL`),
+#'   or the group of each case: labels, at least two groups.
 #' @param pm,psd The prior means and standard deviations of the intercept
 #'   and the coefficients: one number each or one per term (`psd`
 #'   positive). Defaults 0 and 10.
