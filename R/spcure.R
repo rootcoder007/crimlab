@@ -50,8 +50,8 @@
 #' log sigma)} (lognormal). The Weibull densities are
 #' \eqn{\log f_i(t) = \log k - k\eta_i + (k - 1)\log t - (t /
 #' \lambda_i)^k}{log f_i(t) = log k - k eta_i + (k - 1) log t - (t /
-#' lambda_i)^k}, so `R`'s `dweibull(t, shape = k, scale = lambda_i)`;
-#' the lognormal is `dlnorm(t, eta_i, sigma)`.
+#' lambda_i)^k}, as R's `dweibull(t, shape = k, scale = lambda_i)` gives
+#' them; the lognormal is `dlnorm(t, eta_i, sigma)`.
 #'
 #' \strong{Algorithm.} \eqn{\hat\theta}{theta_hat} maximises
 #' \eqn{\ell}{l} above by BFGS on the inverse Hessian with the analytic
@@ -96,9 +96,9 @@
 #'   of follow-up: positive numbers.
 #' @param event Whether each time is a failure (1 or `TRUE`) or the end of
 #'   follow-up (0 or `FALSE`); failures and censored times both.
-#' @param x `NULL` or the covariates of both parts: a numeric matrix, a
-#'   data frame or list of numeric columns, or one numeric vector, one row
-#'   per person.
+#' @param x `NULL` (the default: the intercepts alone) or the covariates
+#'   of both parts: a numeric matrix, a data frame or list of numeric
+#'   columns, or one numeric vector, one row per person.
 #' @param dist The time to failure: `"weibull"`, `"exp"` or `"lognormal"`
 #'   (default `"weibull"`).
 #' @param maxit The quasi-Newton steps: one whole number from 1 (default 500).

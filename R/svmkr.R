@@ -17,7 +17,7 @@
 #'   3).
 #' @param eps The tolerance of the optimality conditions (default 0.001).
 #' @param maxit The most iterations of each machine (default 1e5).
-#' @param newx `NULL`, or rows to forecast.
+#' @param newx `NULL` (the default: no `pred`), or rows to forecast.
 #' @param object A `svmkr` object (for `predict()`; `x` of `print()` and
 #'   `plot()` is one too).
 #' @param type For `predict()`: `"class"` or `"dec"` (the decision values,

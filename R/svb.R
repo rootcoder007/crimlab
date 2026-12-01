@@ -23,9 +23,9 @@
 #' @param Z A respondent-by-stimulus matrix of placements, `NA` for
 #'   missing.
 #' @param nsamp The draws kept; `nsamp` times the values kept per draw
-#'   must be at most 67108864 (2^26).
+#'   must be at most 67108864 (2^26). Default 1000.
 #' @param burn The sweeps discarded first; `burn` plus `nsamp` must be at
-#'   most 2147483647.
+#'   most 2147483647. Default 200.
 #' @param polarity The column of the stimulus placed on the left (default 1).
 #' @param seed The seed of the random draws (default 42).
 #' @details
@@ -92,6 +92,7 @@ bamscl <- function(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42) {
 #' @param D A square matrix of dissimilarities.
 #' @inheritParams bamscl
 #' @inheritParams optcls
+#' @param ndim The number of dimensions (default 2).
 #' @param sigma The starting \eqn{\sigma = \tau^{-1/2}}{sigma = tau^(-1/2)}
 #'   (default 1).
 #' @details
@@ -212,7 +213,9 @@ bunfld <- function(D, ndim = 2, nsamp = 1000, burn = 200, seed = 42) {
 #' @inheritParams optcls
 #' @inheritParams bamscl
 #' @param bvar The prior variance \eqn{v} of the vote parameters (default 25).
-#' @param start `NULL`, or starting ideal points.
+#' @param start `NULL` (the default) to start from the posterior mode of
+#'   [irtem()] with its default settings, or starting ideal points
+#'   (legislators by dimensions).
 #' @param seed The Philox key, a whole number from 0 (default 0).
 #' @param chains Whether to return the draws as well (default `TRUE`).
 #' @details
@@ -291,6 +294,8 @@ cjrirt <- function(votes, ndim = 1, nsamp = 1000, burn = 200, bvar = 25,
 #'
 #' @inheritParams bamscl
 #' @inheritParams optcls
+#' @param nsamp The draws kept; `nsamp` times the values kept per draw
+#'   must be at most 67108864 (2^26). Default 500.
 #' @param burn The sweeps discarded first; `burn` plus `nsamp` times
 #'   `thin` must be at most 2147483647 (default 100).
 #' @param thin Keep every `thin`-th sweep after `burn` (default 1).
@@ -379,6 +384,10 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #'   numeric coding), `NA` for missing.
 #' @inheritParams bamscl
 #' @inheritParams optcls
+#' @param nsamp The draws kept; `nsamp` times the values kept per draw
+#'   must be at most 67108864 (2^26). Default 500.
+#' @param burn The sweeps discarded first; `burn` plus `nsamp` must be at
+#'   most 2147483647. Default 100.
 #' @param lprec The prior precision \eqn{L_0} of the loadings and
 #'   intercepts (0, flat). Default 0.
 #' @details

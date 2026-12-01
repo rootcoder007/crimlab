@@ -189,18 +189,22 @@
 #'   columns enter as indicators of each level but the first.
 #' @inheritParams svystd
 #' @inheritParams svyrep
-#' @param strata `NULL` or the stratum of each respondent: labels.
-#' @param fpc `NULL` or the number of first-stage units in the population
-#'   of each respondent's stratum (constant within strata).
+#' @param strata `NULL` (the default: one stratum) or the stratum of each
+#'   respondent: labels.
+#' @param fpc `NULL` (the default: first-stage units drawn with
+#'   replacement, \eqn{f_h = 0}) or the number of first-stage units in
+#'   the population of each respondent's stratum (constant within
+#'   strata).
 #' @param fam `"gaussian"` (linear), `"binomial"` (logistic) or
 #'   `"poisson"` (log-linear). Default `"gaussian"`.
 #' @param lonely What a stratum with one first-stage unit does to the
 #'   variance by linearisation: `"fail"`, `"certainty"` or `"adjust"`
 #'   (default `"fail"`).
-#' @param expo For `"poisson"`: `NULL` or the exposure of each
-#'   respondent, positive numbers; its logarithm is the offset.
-#' @param df `NULL` or the degrees of freedom of the tests and intervals:
-#'   one number from 1.
+#' @param expo For `"poisson"`: `NULL` (the default: offset 0) or the
+#'   exposure of each respondent, positive numbers; its logarithm is the
+#'   offset.
+#' @param df `NULL` (the default: \eqn{d} as stated above) or the degrees
+#'   of freedom of the tests and intervals: one number from 1.
 #' @param tol The convergence tolerance on the coefficients: one positive
 #'   number (default 1e-10).
 #' @param maxit The most iterations: one whole number from 1 (default 50).
