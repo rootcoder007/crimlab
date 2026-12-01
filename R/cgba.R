@@ -141,21 +141,30 @@ print.cgba <- function(x, ...) {
   invisible(x)
 }
 
+#' @param x A result of [cgba()].
+#' @param ... Passed to [graphics::plot()].
+#' @return `plot()`: each pooled site's log odds ratio with its interval
+#'   \eqn{R_i \pm z_{1-\alpha/2} s_i}{R_i +- z s_i} at the fit's `level`,
+#'   the pooled \eqn{R} dashed; invisibly, the data drawn (`site`, `lor`,
+#'   `lo`, `hi`).
+#' @rdname cgba
 #' @export
 plot.cgba <- function(x, ...) {
   .pck(x, "cgba", "tab")
   t <- x$tab
   i <- which(!is.na(t$lor))
   se <- sqrt(t$s2[i])
-  lo <- t$lor[i] - 1.96 * se
-  hi <- t$lor[i] + 1.96 * se
+  # the fit's level, as its interval of OR
+  z <- stats::qnorm(1 - (1 - x$level) / 2)
+  lo <- t$lor[i] - z * se
+  hi <- t$lor[i] + z * se
   graphics::plot(t$lor[i], seq_along(i), xlim = range(c(lo, hi, 0)),
                  pch = 15, cex = sqrt(t$w[i] / max(t$w[i])) * 1.5,
                  yaxt = "n", xlab = "log odds ratio", ylab = "site", ...)
   graphics::axis(2, at = seq_along(i), labels = i, las = 1)
   graphics::segments(lo, seq_along(i), hi, seq_along(i))
   graphics::abline(v = c(0, x$lor), lty = c(1, 2))
-  invisible(x)
+  invisible(data.frame(site = i, lor = t$lor[i], lo = lo, hi = hi))
 }
 
 #' A data frame of sites with xb, xa, pb, pa.

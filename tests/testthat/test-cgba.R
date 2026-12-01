@@ -62,6 +62,13 @@ test_that("cgba follows its formulas literally", {
                tolerance = 1e-12)
   r2 <- cgba(tr[2:1, ], cm[3:1, ], yrs = c(3, 1, 4, 2))
   expect_equal(r2$or, r$or, tolerance = 1e-12)
+  # each site's interval is drawn at the fit's level
+  for (lv in c(0.90, 0.99)) {
+    p <- drw(plot(cgba(tr, cm, yrs = c(3, 1, 4, 2), level = lv)))
+    h <- qnorm(1 - (1 - lv) / 2) * sqrt(1 / w)
+    expect_equal(p$lo, log(or) - h, tolerance = 1e-12)
+    expect_equal(p$hi, log(or) + h, tolerance = 1e-12)
+  }
 })
 
 test_that("cgba refusals", {
