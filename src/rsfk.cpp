@@ -56,6 +56,63 @@ double gvnl(const std::vector<double> &y, double mu, double s, double xi) {
   return m * std::log(s) + (1 + 1 / xi) * a + b;
 }
 
+// The gradients of gpnl() in (s, xi) and of gvnl() in (mu, s, xi), for
+// |xi| >= 1e-6 inside the support; false outside it.
+static bool gpgr(const std::vector<double> &y, const std::vector<double> &p, std::vector<double> &g) {
+  const double s = p[0], xi = p[1];
+  if (!(s > 0)) return false;
+  double sl = 0, sz = 0, sy = 0;
+  for (double v : y) {
+    const double w = 1 + xi * v / s;
+    if (!(w > 0)) return false;
+    sl += std::log(w);
+    sz += v / (s * w);
+    sy += v / w;
+  }
+  const double k = static_cast<double>(y.size());
+  g = {k / s - (xi + 1) * sy / (s * s), -sl / (xi * xi) + (1 + 1 / xi) * sz};
+  return true;
+}
+
+static bool gvgr(const std::vector<double> &y, const std::vector<double> &p, std::vector<double> &g) {
+  const double mu = p[0], s = p[1], xi = p[2];
+  if (!(s > 0)) return false;
+  g.assign(3, 0.0);
+  g[1] = static_cast<double>(y.size()) / s;
+  for (double v : y) {
+    const double z = (v - mu) / s, w = 1 + xi * z;
+    if (!(w > 0)) return false;
+    const double lw = std::log(w), t = std::exp(-lw / xi), c = (t - xi - 1) / (s * w);
+    g[0] += c;
+    g[1] += c * z;
+    g[2] += (t - 1) * lw / (xi * xi) + (1 + 1 / xi) * z / w - t * z / (xi * w);
+  }
+  return true;
+}
+
+// The Hessian by central differences of an analytic gradient: rounding
+// enters as eps |g| / h, about 1e-11, where second differences of the
+// objective carry eps |f| / h^2, about 1e-7, and so differ with the last
+// bits of log() and pow() between C libraries.
+static bool grhess(const std::function<bool(const std::vector<double> &, std::vector<double> &)> &gr,
+                   const std::vector<double> &p, std::vector<double> &h) {
+  const std::size_t q = p.size();
+  h.assign(q * q, 0.0);
+  std::vector<double> a, b;
+  for (std::size_t j = 0; j < q; ++j) {
+    const double e = 1e-5 * std::max(1.0, std::fabs(p[j]));
+    std::vector<double> u = p, d = p;
+    u[j] += e;
+    d[j] -= e;
+    if (!gr(u, a) || !gr(d, b)) return false;
+    for (std::size_t i = 0; i < q; ++i) h[i * q + j] = (a[i] - b[i]) / (2 * e);
+  }
+  for (std::size_t i = 0; i < q; ++i) {
+    for (std::size_t j = 0; j < i; ++j) h[i * q + j] = h[j * q + i] = 0.5 * (h[i * q + j] + h[j * q + i]);
+  }
+  return true;
+}
+
 // .gpnm(): Nelder-Mead as in R/gpdmle.R.
 static std::vector<double> gpnm(const std::function<double(const std::vector<double> &)> &f, std::vector<double> x0,
                                 double &val, bool &conv, int &it) {
@@ -812,7 +869,43 @@ void gpfit(const std::vector<double> &y, int ty, Fit &f) {
   f.fv = val;
   f.rc = conv ? 1 : 0;
   const std::size_t q = f.t.size();
-  bool ok = sminv(gphess(g, f.t), q, f.v);
+  // Nelder-Mead fixes the minimum only to about the square root of the
+  // rounding of the likelihood (1e-8 relative), so the last bits of log()
+  // and pow() moved the estimates and the covariance by up to 5e-7 between
+  // C libraries. Newton steps on the analytic score then place the
+  // estimates to rounding, and the Hessian comes from the score.
+  const int iy = ty;
+  auto gr = [&](const std::vector<double> &p, std::vector<double> &o) {
+    return iy == 0 ? gpgr(y, p, o) : gvgr(y, p, o);
+  };
+  std::vector<double> hs;
+  const std::size_t ix = q - 1;  // the shape
+  const bool nw = std::fabs(f.t[ix]) >= 1e-5;
+  for (int k = 0; nw && k < 50; ++k) {
+    std::vector<double> gv, hv;
+    if (!gr(f.t, gv) || !grhess(gr, f.t, hv) || !sminv(hv, q, hs)) break;
+    std::vector<double> t1 = f.t;
+    double big = 0;
+    for (std::size_t i = 0; i < q; ++i) {
+      double d = 0;
+      for (std::size_t j = 0; j < q; ++j) d += hs[i * q + j] * gv[j];
+      t1[i] -= d;
+      big = std::max(big, std::fabs(d) / std::max(1.0, std::fabs(f.t[i])));
+    }
+    // a Newton step that leaves the support, crosses into the limit form
+    // of the shape or raises the likelihood by more than rounding is not
+    // taken: the Nelder-Mead point stands
+    const double v1 = g(t1);
+    if (!std::isfinite(v1) || std::fabs(t1[ix]) < 1e-5 ||
+        v1 > g(f.t) + 1e-10 * (1 + std::fabs(f.fv))) {
+      break;
+    }
+    f.t = t1;
+    f.fv = v1;
+    if (big < 1e-13) break;
+  }
+  std::vector<double> hh;
+  bool ok = nw && grhess(gr, f.t, hh) ? sminv(hh, q, f.v) : sminv(gphess(g, f.t), q, f.v);
   for (std::size_t i = 0; ok && i < q; ++i) ok = f.v[i * q + i] > 0;
   if (!ok) f.st = 1;
 }
