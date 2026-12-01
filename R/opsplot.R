@@ -42,7 +42,7 @@
 #' @param x A result of one of the functions named above.
 #' @param ... Passed to the plotting layer's frame ([graphics::plot()]).
 #' @param main `NULL` (the default title) or a title: one string.
-#' @inheritParams erlcycp
+#' @inheritParams plot.erlinf
 #' @return The data drawn, invisibly.
 #' @seealso `plotsvg()` for the same plots as SVG in every language.
 #' @examples
