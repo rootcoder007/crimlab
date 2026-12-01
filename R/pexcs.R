@@ -91,9 +91,22 @@
 #'   sections 4.4.2.9 and 4.4.2.10, pp. 4-52 to 4-58, equations 4-18 to
 #'   4-25. AASHTO, Washington, DC. ISBN 978-1-56051-477-0.
 #'
-#'   Midwest Research Institute (2002). *White Paper for Module 1:
-#'   Network Screening*. Federal Highway Administration, Washington, DC
-#'   (the source the HSM cites for the method; not read here).
+#'   Srinivasan, R., Gross, F., Lan, B. and Bahar, G. (2016). *Reliability
+#'   of Safety Management Methods: Network Screening*. FHWA-SA-16-037.
+#'   Federal Highway Administration, Office of Safety, Washington, DC.
+#'   Table 1, p. 5 (both measures are not affected by regression to the
+#'   mean when based on a long period).
+#'
+#'   Federal Highway Administration (n.d.). *Screening Your Network to
+#'   Improve Roadway Safety Performance - Getting Started*. FHWA-SA-17-008.
+#'   Federal Highway Administration, Washington, DC. (A worked example of
+#'   the method with HSM equations 4-18 to 4-23; its alpha uses the
+#'   threshold proportion where equation 4-21 uses the mean proportion.)
+#'
+#'   Midwest Research Institute (2002). *White Paper for Module 1: Network
+#'   Screening*. Federal Highway Administration, U.S. Department of
+#'   Transportation, Washington, DC. As cited in the Highway Safety Manual
+#'   (2010), chapter 4, reference 6, p. 4-84 (not read here).
 #' @seealso [crtrt()], [ebsafe()], [ebshr()].
 #' @examples
 #' x <- c(21, 2, 5, 2, 1, 2, 0, 12, 3, 9)

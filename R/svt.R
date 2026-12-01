@@ -487,7 +487,10 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' For \eqn{2 < p < \infty}{2 < p < Inf} the Hessian of \eqn{d^2(t) =
 #' (\sum_s |t_s|^p)^{2/p}}{d^2(t) = (sum_s |t_s|^p)^(2/p)} has largest
 #' eigenvalue at most \eqn{2(p - 1)}{2 (p - 1)} (Groenen, Heiser and
-#' Meulman 1999, sec. 3.2), so with \eqn{u = z_i - z_j}{u = z_i - z_j}
+#' Meulman 1999, sec. 3.2; the bound used follows from the two-point
+#' inequality of Bonami 1970, Théorème 3, p. 376, and Gross 1975, Theorem
+#' 3, p. 1068, and the 2-uniform smoothness of Ball, Carlen and Lieb
+#' 1994, Theorem 1, p. 465), so with \eqn{u = z_i - z_j}{u = z_i - z_j}
 #' \deqn{d_{ij}^2(X) \le (p - 1) \sum_s t_s^2 - 2 \sum_s t_s u_s \Big(p -
 #' 1 - \frac{|u_s|^{p-2}}{d_{ij}^{p-2}(Z)}\Big) + c_{ij}}{d_ij^2(X) <= (p -
 #' 1) sum_s t_s^2 - 2 sum_s t_s u_s (p - 1 - |u_s|^(p-2) / d_ij(Z)^(p-2)) +
@@ -586,8 +589,18 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'   \eqn{p = 2} `lackfit` and `lackcon`), with `nstart > 1` `starts`,
 #'   `nlocal` and `nexp`.
 #' @references de Leeuw, J. (1977). Applications of convex analysis to
-#'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
-#'   Developments in Statistics*, 133-145. North-Holland.
+#'   multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+#'   B. Van Cutsem (eds.), *Recent Developments in Statistics*, 133-146.
+#'   North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+#'   Statistics Papers, <https://escholarship.org/uc/item/7wg0k7xq>.
+#'
+#'   Ball, K., Carlen, E. A. and Lieb, E. H. (1994). Sharp uniform
+#'   convexity and smoothness inequalities for trace norms. *Inventiones
+#'   Mathematicae*, 115(1), 463-482. \doi{10.1007/BF01231769}
+#'
+#'   Bonami, A. (1970). \enc{Étude}{Etude} des coefficients de Fourier des
+#'   fonctions de \eqn{L^p(G)}{L^p(G)}. *Annales de l'Institut Fourier*,
+#'   20(2), 335-402. \doi{10.5802/aif.357}
 #'
 #'   Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional
 #'   Scaling*, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
@@ -605,6 +618,9 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #'   optimization in least-squares multidimensional scaling by distance
 #'   smoothing. *Journal of Classification*, 16(2), 225-254.
 #'   \doi{10.1007/s003579900055}
+#'
+#'   Gross, L. (1975). Logarithmic Sobolev inequalities. *American Journal
+#'   of Mathematics*, 97(4), 1061-1083. \doi{10.2307/2373688}
 #' @examples
 #' set.seed(1)
 #' D <- as.matrix(dist(matrix(rnorm(40), 10)))
@@ -852,8 +868,10 @@ unfstr <- function(xr, xs, D, w = NULL) {
 #'   unfolding. *Psychometrika*, 49(3), 311-323. \doi{10.1007/BF02306022}
 #'
 #'   de Leeuw, J. (1977). Applications of convex analysis to
-#'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
-#'   Developments in Statistics*, 133-145. North-Holland.
+#'   multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+#'   B. Van Cutsem (eds.), *Recent Developments in Statistics*, 133-146.
+#'   North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+#'   Statistics Papers, <https://escholarship.org/uc/item/7wg0k7xq>.
 #'
 #'   Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional
 #'   Scaling*, 2nd ed. Springer. \doi{10.1007/0-387-28981-X}
@@ -1011,8 +1029,10 @@ mlsmu <- function(D, ndim = 2, maxit = 200, tol = 1e-6, nstart = 5) {
 #'   `int` (\eqn{b t}), `slope` (\eqn{b}) and `nu`; `stress` is then the raw
 #'   stress of the d-hats.
 #' @references de Leeuw, J. (1977). Applications of convex analysis to
-#'   multidimensional scaling. In J. R. Barra et al. (eds.), *Recent
-#'   Developments in Statistics*, 133-145. North-Holland.
+#'   multidimensional scaling. In J. R. Barra, F. Brodeau, G. Romier and
+#'   B. Van Cutsem (eds.), *Recent Developments in Statistics*, 133-146.
+#'   North-Holland, Amsterdam. Reprinted (2005), UCLA Department of
+#'   Statistics Papers, <https://escholarship.org/uc/item/7wg0k7xq>.
 #'
 #'   Borg, I. and Groenen, P. J. F. (2005). *Modern
 #'   Multidimensional Scaling*, 2nd ed. Springer.

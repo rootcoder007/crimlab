@@ -53,6 +53,9 @@
 #'
 #' Statistics Canada (2022). Guide to the Census of Population, 2021. Catalogue
 #' no. 98-304-X.
+#'
+#' Statistics Canada (2022). Indigenous Peoples Reference Guide, Census of
+#' Population, 2021. Catalogue no. 98-500-X2021009. Released November 9, 2022.
 #' @seealso \code{\link{profshr}}, \code{\link{cnsstd}},
 #'   \code{\link{cnscwb}}.
 #' @examples
