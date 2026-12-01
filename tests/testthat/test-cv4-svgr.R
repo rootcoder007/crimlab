@@ -51,7 +51,8 @@ test_that("a negative dash turns the dashes off", {
   expect_equal(g, grey(doc(paste0(a, "/>"))), tolerance = 0)
   d <- grey(doc(paste0(a, ' style="stroke-dasharray:2 2;',
                        'stroke-dashoffset:1;stroke-miterlimit:8"/>')))
-  expect_true(any(d[6, ] == 1) && any(d[6, ] == 0))
+  expect_true(any(d[6, ] == 1))
+  expect_true(any(d[6, ] == 0))
 })
 
 test_that("polygon, polyline and line draw as the path of their points", {

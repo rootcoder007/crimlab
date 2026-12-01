@@ -37,7 +37,8 @@ test_that("knnfit() for numbers: length check, predict and print", {
                "`y` must have one value per row of `x`, 20", fixed = TRUE)
   f <- knnfit(kx, ky, k = 3)
   p <- predict(f, kx[1:2, ])
-  expect_true(is.numeric(p) && length(p) == 2L)
+  expect_true(is.numeric(p))
+  expect_length(p, 2L)
   expect_output(print(f), "Leave-one-out mean squared error:", fixed = TRUE)
 })
 
@@ -91,7 +92,8 @@ test_that("cntrct(): one outcome, one group, a followed group's caps", {
   # b as reference: a releases more, no contraction to compare
   m <- cntrct(k$y, k$rel, k$pri, len = k$len, grp = gr, ref = "b")$cmp
   expect_equal(m$djail, -0.2, tolerance = 1e-15)
-  expect_true(is.na(m$xcap) && is.na(m$frule))
+  expect_true(is.na(m$xcap))
+  expect_true(is.na(m$frule))
 })
 
 test_that("cmpreg(): exposure, refusals and the convergence note", {
