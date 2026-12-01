@@ -33,7 +33,7 @@ one. `?name` gives the arguments and the value in full.
 
 ## Column report for a data frame
 
-`profcols()`: One row per column: type, missingness, and the summaries that suit the column's type - mean and standard deviation alongside their robust counterparts (median, MAD) for a numeric column, and the number of distinct levels plus the most common one for a categorical column.
+`profcols()`: One row per column: type, missingness, and the summaries that suit the column's type: mean and standard deviation beside their robust counterparts (median, MAD) for a numeric column, and the number of distinct levels and the most common one for a categorical column.
 
 ```{r profcols}
 set.seed(9)
@@ -47,7 +47,7 @@ df <- data.frame( # simulated columns
 profcols(df)
 
 # The mean and the median agree on `clean` and disagree sharply on
-# `skewed`, which is the outlier announcing itself.
+# `skewed`, because of its outlier.
 p <- profcols(df)
 p[p$column %in% c("clean", "skewed"), c("column", "mean", "median")]
 
@@ -68,7 +68,7 @@ try(profcols(df[, 0]))
 
 ## Inline histogram for a numeric vector
 
-`inlhist()`: Draws a one-line sketch of a column's distribution, as block characters (or ASCII where the console cannot render them). The point is density of information: a mean and a standard deviation cannot tell you a column is bimodal, skewed or has a gap, and this can, in the width of a table cell. `profcols` shows one for every numeric column.
+`inlhist()`: Draws a one-line sketch of a column's distribution, as block characters (or ASCII where the console cannot render them). A mean and a standard deviation cannot show that a column is bimodal, skewed or has a gap; the sketch shows it in the width of a table cell. `profcols` shows one for every numeric column.
 
 ```{r inlhist}
 set.seed(1)
@@ -120,7 +120,7 @@ try(freqtbl(df))
 
 ## Full pairwise correlation table
 
-`cortbl()`: Computes the correlation of every pair of numeric columns and returns it in long form - one row per pair, which is easier to sort, filter and join than a matrix - with the number of complete pairs each figure rests on.
+`cortbl()`: Computes the correlation of every pair of numeric columns and returns it in long form (one row per pair, which is easier to sort, filter and join than a matrix), with the number of complete pairs each figure rests on.
 
 ```{r cortbl}
 set.seed(1)
@@ -235,7 +235,7 @@ try(clncolnms("a b", case = "kebab"))
 
 ## Multivariate outliers by Mahalanobis distance
 
-`mahaoutl()`: Finds the rows of a numeric table that are unusual as a combination of values, not just on one variable at a time, and gives each row a distance, a p-value and an outlier flag. Use it before modelling to find records that are probably data-entry or linkage errors.
+`mahaoutl()`: Finds the rows of a numeric table whose combination of values is unusual, even when no single value is, and gives each row a distance, a p-value and an outlier flag. Use it before modelling to find records that are probably data-entry or linkage errors.
 
 ```{r mahaoutl}
 set.seed(1)
@@ -315,10 +315,10 @@ try(missgrid(df, height = 0))
 
 ## Which columns are missing together
 
-`misspat()`: Counts the distinct PATTERNS of missingness across rows - which combination of columns is missing in each row - rather than the per-column rates `profcols` reports. Use it before deciding how to handle gaps (drop rows, impute, model separately), because the right choice depends on whether columns are missing together.
+`misspat()`: Counts the distinct patterns of missingness across rows (which combination of columns is missing in each row); `profcols` reports the per-column rates. Use it before deciding how to handle gaps (drop rows, impute, model separately), because the right choice depends on whether columns are missing together.
 
 ```{r misspat}
-# Two columns missing in the SAME rows: one structural gap.
+# Two columns missing in the same rows: one structural gap.
 structural <- data.frame(
   id = 1:10,
   a = c(rep(NA, 3), 4:10),
@@ -379,7 +379,7 @@ mcar <- data.frame(x = x, y = y)
 mcar$y[sample(n, 90)] <- NA
 mcartst(mcar)
 
-# Missing depending on the OTHER, observed variable: not MCAR, and
+# Missing depending on the other, observed variable: not MCAR, and
 # detectable, because the pattern's mean of x is shifted.
 mar <- data.frame(x = x, y = y)
 mar$y[x > 0.4] <- NA
@@ -414,7 +414,7 @@ head(r$imp$priors)
 
 ## Duplicated rows, with their groups
 
-`duprows()`: Returns the rows that share a combination of `cols` with at least one other row, grouped so the duplicates sit together. A duplicate is usually a join that fanned out or a re-release appended rather than replaced, both of which are visible only once the offending rows are in front of you.
+`duprows()`: Returns the rows that share a combination of `cols` with at least one other row, grouped so the duplicates sit together. A duplicate usually comes from a join that fanned out or from a re-release appended to the old one instead of replacing it; the rows themselves show which.
 
 ```{r duprows}
 df <- data.frame(

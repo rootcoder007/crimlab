@@ -56,6 +56,10 @@ plot(trnmat(c("N", "N", "E", "N", "W", "W", "E", "E"),
             c(1, 1, 1, 2, 2, 2, 3, 3), time = c(1, 2, 3, 1, 2, 3, 1, 2)))
 set.seed(1)
 plot(cconc(rpois(200, 2), nsim = 0))
+p <- data.frame(id = rep(1:40, each = 5), time = rep(1:5, 40))
+p$y <- rpois(200, ifelse(p$id <= 15, 0.3, 0.5 * p$time))
+plot(gbtrj(p, "id", "y", k = 2, deg = 1))
+plot(crcar(p, "id", "y"))
 ```
 
 ## Plot styling: palettes and session options
@@ -111,7 +115,7 @@ plotbump(d$v, d$year, d$area)
 
 ## Event studies for several outcomes in one grid
 
-`plotevgrid()`: Draws the event-study path of each result in a named list, one panel each, as `plot()` draws one: estimates by time since adoption with their intervals, before adoption in open circles and after in filled ones.
+`plotevgrid()`: Draws the event-study path of each result in a named list, one panel each, as `plot()` draws one: estimates by time since adoption with their intervals, before adoption in open circles and after in filled ones. In each panel the horizontal axis is the event time `t` (periods relative to adoption) and the vertical axis the estimate `est` with its interval `lo` to `hi`, all taken from that result's event-study table.
 
 ```{r plotevgrid}
 d <- expand.grid(year = 2015:2024, town = LETTERS[1:12])
@@ -140,6 +144,68 @@ d$rate <- 30 + i + 0.5 * (d$year - 2012) + sin(seq_len(156)) -
 plotcoh(d$rate, d$town, d$year, d$first, win = c(-4, 3), ma = 1)
 ```
 
+## Plot methods for scaling results
+
+`?plotmds`: Pictures of the results of the scaling family, in the forms of Borg and Groenen (2005) and Jacoby and Armstrong (2014). Each returns, invisibly, the data it drew.
+
+```{r plotmds}
+set.seed(1)
+D <- as.matrix(dist(matrix(rnorm(30), 10)))
+f <- smacf(D)
+plot(f)
+plot(f, "shepard", D = D)
+plot(f, "spp", D = D)
+plot(cmdsf(D), "scree")
+plot(nmdsf(D, maxit = 50), "shepard", D = D)
+```
+
+```{r plotmds-plot}
+plot(f)
+```
+
+## Plots of cyclic staffing: the figures of Green, Kolesar and Soares
+
+`?erlcycp`: `plot()` methods for `erlcyc()`, `erlinf()` and `erlisa()`, drawn with the package's plotting layer as the figures of Green, Kolesar and Soares (2001) and Green, Kolesar and Whitt (2007) show them; `plotsvg()` draws the same in the other languages.
+
+```{r erlcycp}
+e <- erlcyc(lbar = 256, ra = 1, mu = 16, tgt = 0.2, rules = "savg")
+op <- par(no.readonly = TRUE)
+plot(e, type = "rate")
+plot(e)
+par(op)
+```
+
+```{r erlcycp-plot}
+plot(e)
+```
+
+## Plots of the police operations and traffic results
+
+`?opsplot`: `plot()` methods for the results of `erlq()`, `erlstf()`, `erlcmp()`, `rotcov()`, `shmin()`, `howprf()`, `hwfc()`, `fcroll()`, `trfgr()`, `crtrt()` and `ebsafe()`, drawn with the package's plotting layer (the same series, titles, axis labels and reference lines as `plotsvg()` draws for the other languages). Each returns, invisibly, the data it drew.
+
+```{r opsplot}
+op <- par(no.readonly = TRUE)
+plot(erlq(c(20, 40, 80), mu = 15, c = c(3, 5, 8)))
+plot(shmin(c(3, 2, 2, 4, 6, 8, 8, 7, 6, 5, 5, 4), len = 4))
+par(op)
+```
+
+## Plots of glass, entomology, decision and Bayesian-network results
+
+`?frplot`: Plot methods for the results of `glsmch()`, `adhpmi()`, `lrdec()` and `bnet()`, drawing the figure types of the Handbook of Forensic Statistics with the package's plotting layer. Their print methods print the result without its class, as a plain list, and return it invisibly.
+
+```{r frplot}
+op <- par(no.readonly = TRUE)
+plot(lrdec(c(10, 1000, 1e5), prior = 0.01))
+plot(adhpmi(rep(c(12, 18), 60), ldt = 6, req = c(500, 900)))
+st <- c("white", "blue")
+wit <- array(c(0.8, 0.2, 0.3, 0.7), c(2, 2),
+             list(witness = st, cab = st))
+cpt <- list(cab = c(white = 0.62, blue = 0.38), witness = wit)
+plot(bnet(cpt, ev = c(witness = "blue")))
+par(op)
+```
+
 # Proofs
 
 ## Machine-checked proofs behind the package
@@ -157,10 +223,8 @@ proof("vodtst")
 `updchk()`: Asks the project's release page once, now, for the number of the latest release, and says whether it is newer than the installed package. Nothing is sent but that request (a limit of two seconds), and nothing is kept.
 
 ```{r updchk}
-## Not run:
-##D # needs the internet
-##D updchk()
-## End(Not run)
+# needs the internet
+updchk()
 ```
 
 ## Power and energy of the machine's devices

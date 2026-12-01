@@ -47,6 +47,8 @@ conf <- ifelse(pick == "none", NA, sample(1:5, n, TRUE))
 r <- lnroc(tp, pick, conf, proc = proc, nboot = 200, seed = 1)
 r$pauc
 plot(r$roc$far, r$roc$hr, col = factor(r$roc$proc))
+# predictive values if one lineup in three holds the culprit
+lnroc(tp, pick, conf, proc = proc, prev = 1 / 3)$roc
 ```
 
 ```{r lnroc-plot}

@@ -131,6 +131,8 @@ kmrec(c(3, 8, 8, 12, 20, 24), event = c(1, 1, 0, 1, 0, 1),
 # repeat incidents at three places, watched to day 100
 kmrec(c(2, 9, 30, 5, 70, 11, 12, 13),
       unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)$med
+# durations tabulated with their counts
+kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
 ```
 
 ```{r kmrec-plot}
@@ -265,10 +267,12 @@ k$par
 head(k$states)
 k$fc
 kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
+# a large finite start variance instead of the exact diffuse one
+kalfl(y, h = 3, init = "approx")$par
 try(kalfl(y, var = c(0, 1)))
 ```
 
-## Spline regression: natural cubic spline or penalised B-spline
+## Spline regression: natural cubic, penalised B- or smoothing spline
 
 `splfit()`: Fits a smooth curve of `y` on one `x` (offences on age, say, or a risk on a score) by least squares, with pointwise standard errors and intervals, and predicts it at new values.
 
@@ -282,6 +286,183 @@ s$pred
 p <- splfit(y, age, "ps")
 c(edf = p$edf, lambda = p$lambda)
 try(splfit(y, age, "ps", newx = 70))
+q <- splfit(y, age, "ss", newx = c(15, 70))
+c(edf = q$edf, lambda = q$lambda)
+```
+
+## Cox proportional-hazards regression
+
+`coxphr()`: How the hazard of an event (a first arrest, a reconviction, the end of a placement, the disposition of a case) differs with covariates, with no assumption about the shape of the hazard over time (Cox 1972). `coxphr()` maximises the partial likelihood with Efron's or Breslow's treatment of tied event times, within strata when asked, for durations or for (start, time] intervals (left truncation, covariates that change over time), with weights, and returns the coefficients and hazard ratios with their intervals, the likelihood-ratio, score and Wald tests, a variance robust to clustering, the baseline cumulative hazard, absolute risks by given times, Schoenfeld residuals with the test of proportional hazards of Grambsch and Therneau (1994), and Harrell's concordance. With `coef` (and `base`) nothing is estimated: a published model is applied to the data as it stands, which is the external validation of a risk tool such as OxRec (Fazel et al. 2016).
+
+```{r coxphr}
+set.seed(4)
+n <- 200
+prior <- rbinom(n, 1, 0.4)
+age <- round(runif(n, 18, 50))
+tt <- rexp(n, 0.01 * exp(0.7 * prior - 0.03 * (age - 30)))
+cens <- runif(n, 50, 400)
+d <- data.frame(prior, age)
+r <- coxphr(pmin(tt, cens), tt <= cens, d)
+r
+r$zph
+# the risk of an event within 100 and 200 days, 25 years old, a prior
+coxphr(pmin(tt, cens), tt <= cens, d, at = c(100, 200),
+       newx = data.frame(prior = 1, age = 25))$risk
+# a published model applied as it stands: no refit
+f <- coxphr(pmin(tt, cens), tt <= cens, d,
+            coef = c(prior = 0.7, age = -0.03), at = 200)
+f$conc
+head(f$risk)
+try(coxphr(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
+```
+
+## Competing risks: cumulative incidence and Gray's test
+
+`cmprk()`: When a spell can end in several ways (a case by plea, verdict or withdrawal; a release by rearrest, failure to appear or disposition; a placement by return, transfer or discharge), the share that has ended in one way by time t is that cause's cumulative incidence. One minus a Kaplan-Meier curve that treats the other endings as censoring overstates it, because it describes a world in which the other endings cannot happen. `cmprk()` gives the Aalen-Johansen estimate for every cause, by group, with its standard error and interval, and Gray's (1988) test that a cause's cumulative incidence is the same in every group.
+
+```{r cmprk}
+set.seed(2)
+n <- 300
+bail <- rep(c("held", "released"), each = n / 2)
+plea <- rexp(n, ifelse(bail == "held", 0.02, 0.01))
+trial <- rexp(n, 0.004)
+drop <- rexp(n, 0.006)
+seen <- runif(n, 30, 365)
+t <- pmin(plea, trial, drop, seen)
+how <- c("plea", "trial", "withdrawn", "open")[
+  apply(cbind(plea, trial, drop, seen), 1, which.min)
+]
+r <- cmprk(t, how, grp = bail, cens = "open")
+r
+op <- par(no.readonly = TRUE)
+plot(r)
+par(op)
+try(cmprk(c(1, 2), c("open", "open"), cens = "open"))
+```
+
+```{r cmprk-plot}
+plot(r)
+```
+
+## Interrupted time series: segmented regression
+
+`itsreg()`: Estimates how the level and the slope of a series changed at one or more known dates (a policy, a reform, the start of the pandemic), with the counterfactual the earlier trend implies, by segmented regression (Wagner et al. 2002; Bernal, Cummins and Gasparrini 2017): least squares with Newey-West standard errors, Prais-Winsten regression for first-order autocorrelation, or a log-linear Poisson model with an exposure for counts. A control series turns it into a comparative interrupted time series. It does not choose the date (see `stpcp()`), and it does not model autocorrelation beyond these two corrections (see `sarfc()`).
+
+```{r itsreg}
+y <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
+       48, 45, 50, 47, 44, 46, 43, 45, 41, 44, 40, 42)
+r <- itsreg(y, at = 12)
+r
+r$eff
+# counts with an exposure, and Prais-Winsten for the same series
+itsreg(y, at = 12, mthd = "poisson", expo = rep(1000, 24))$eff
+itsreg(y, at = 12, mthd = "pw")$rho
+op <- par(no.readonly = TRUE)
+plot(r)
+par(op)
+```
+
+```{r itsreg-plot}
+plot(r)
+```
+
+## Seasonal decomposition: classical and STL
+
+`sndcmp()`: Splits a monthly, quarterly, weekly or daily series into a trend, a seasonal part and a remainder, and returns the seasonal figure, the seasonally adjusted series and the strength of the trend and of the seasonality. `mthd = "classical"` is the decomposition by moving averages, as `stats::decompose()`; `mthd = "stl"` is the seasonal-trend decomposition by loess of Cleveland, Cleveland, McRae and Terpenning (1990), as `stats::stl()`, with its robust version for series with outliers.
+
+```{r sndcmp}
+x <- c(10, 14, 8, 12, 11, 15, 9, 13, 13, 17, 10, 15, 14, 19, 12, 16)
+d <- sndcmp(x, per = 4)
+d$figure
+d$strength
+# STL of a monthly series, robust to its outliers
+s <- sndcmp(log(AirPassengers), mthd = "stl", ns = 13, robust = TRUE)
+head(s$comp)
+op <- par(no.readonly = TRUE)
+plot(s)
+par(op)
+```
+
+```{r sndcmp-plot}
+plot(s)
+```
+
+## Intermittent-demand forecasts: Croston, SBA and TSB
+
+`crstn()`: Forecasts of a count series with many zeros (rare offences, calls of a rare type, seizures of one drug at one station) by Croston's method, its Syntetos-Boylan bias correction (SBA) and the Teunter-Syntetos-Babai method (TSB), which also follows a falling chance of any demand.
+
+```{r crstn}
+y <- c(0, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0)
+crstn(y, a = 0.2, type = "sba", h = 3)
+crstn(y, a = 0.2, b = 0.1, type = "tsb")
+```
+
+## Multiple change points in distribution by energy statistics
+
+`ediv()`: The e-divisive method of Matteson and James (2014): a nonparametric hierarchical search for changes in the whole distribution of a series (mean, spread or shape; one or several columns), each new change kept only while a permutation test finds it significant.
+
+```{r ediv}
+set.seed(2)
+x <- c(rnorm(60), rnorm(60, 0, 3), rnorm(60, 2))
+e <- ediv(x, nperm = 99, seed = 1)
+e
+plot(e)
+```
+
+```{r ediv-plot}
+plot(e)
+```
+
+## Exponential smoothing state-space models with automatic selection
+
+`etsfit()`: Fits the innovations state-space forms of exponential smoothing, ETS(error, trend, season) with additive or multiplicative errors, no, additive or damped trend and no, additive or multiplicative season, by maximum likelihood, and picks the model with the least information criterion, as in the automatic procedure of Hyndman and Khandakar (2008); forecasts with simulated prediction intervals.
+
+```{r etsfit}
+set.seed(1)
+y <- 50 + 0.4 * (1:72) + 8 * sin(2 * pi * (1:72) / 12) + rnorm(72, 0, 2)
+e <- etsfit(y, per = 12, h = 12, nsim = 200, seed = 1)
+e
+plot(e)
+```
+
+```{r etsfit-plot}
+plot(e)
+```
+
+## Multiple changes in mean by PELT
+
+`cpelt()`: The exact penalised least-squares segmentation of a series into stretches of constant mean (crime counts before and after a policy, a patrol change, a recording change), found by the pruned exact linear time (PELT) search of Killick, Fearnhead and Eckley (2012).
+
+```{r cpelt}
+set.seed(1)
+y <- c(rnorm(40, 10), rnorm(30, 14), rnorm(30, 11))
+p <- cpelt(y)
+p
+plot(p)
+```
+
+```{r cpelt-plot}
+plot(p)
+```
+
+## Transfer-function and intervention ARIMA models
+
+`tfarim()`: The Box-Jenkins transfer-function model: a series driven by one or more inputs through rational distributed lags (an intervention such as a new law or a patrol change entered as a step or pulse, or a leading series such as calls for service), plus ARIMA noise; fitted by conditional least squares, with the estimated effect path of each input and forecasts when future inputs are given.
+
+```{r tfarim}
+set.seed(3)
+n <- 120
+st <- as.numeric(seq_len(n) >= 61)
+u <- stats::filter(5 * st, 0.6, method = "recursive")
+y <- 20 + u + stats::arima.sim(list(ar = 0.5), n)
+m <- tfarim(y, st, tf = c(1, 0, 0), order = c(1, 0, 0),
+            xnew = matrix(1, 6, 1))
+m
+plot(m)
+```
+
+```{r tfarim-plot}
+plot(m)
 ```
 
 # Counts over time and across categories
@@ -319,7 +500,7 @@ ousim(y, npath = 20, days = 30)$q
 
 ## Fokker-Planck evolution of a count density
 
-`fpdens()`: Fokker-Planck evolution of a count density
+`fpdens()`: The density of the Ornstein-Uhlenbeck process fitted as in `ousim()`, evolved by the Fokker-Planck equation dp/dt = -d/dx (theta (mu - x) p) + (1/2) sigma^2 d^2p/dx^2.
 
 ```{r fpdens}
 set.seed(1)

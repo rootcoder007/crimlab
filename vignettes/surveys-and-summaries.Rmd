@@ -217,11 +217,13 @@ inc <- data.frame(
 # the percentage of violent victimisations reported to the police
 ncvpc(inc, pop, "V4399", 1)
 ncvpc(inc, pop, "V4399", 1, by = "V3018")
+# every code of the column in one call
+ncvpc(inc, pop, "V4399", val = NULL)
 ```
 
 ## Test of the difference between two NCVS estimates
 
-`ncvdf()`: Whether two victimisation rates, totals, prevalences or numbers of incidents of the National Crime Victimization Survey differ: two years, two poolings of years, or two groups of victims in the same years, with the covariance of the two estimates taken from the design.
+`ncvdf()`: Whether two victimisation rates, totals, prevalences, numbers of incidents or percentages of the National Crime Victimization Survey differ: two years, two poolings of years, or two groups of victims in the same years, with the covariance of the two estimates taken from the design.
 
 ```{r ncvdf}
 set.seed(3)
@@ -336,6 +338,162 @@ ncvplt(r)
 ncvplt(r, ncvrt(inc, pop, by = "V3018", var = "brr"), type = "cmp")
 ```
 
+## Survey estimates and variances from replicate weights
+
+`svyrep()`: Means, totals, proportions, ratios and quantiles from a survey whose file carries replicate weights (bootstrap, mean bootstrap, balanced repeated replication, Fay's method, jackknife) in place of strata and first-stage units, by domain and with the differences and ratios between domains; or from strata and first-stage units, by the stratified jackknife. It does not make bootstrap or balanced replicates, post-stratify, or test more than two domains at once.
+
+```{r svyrep}
+set.seed(1)
+n <- 200
+d <- data.frame(id = 1:n, use = rbinom(n, 1, 0.3), w = runif(n, 50, 150),
+                sex = rep(c("f", "m"), n / 2))
+# 40 bootstrap replicates: rescaled resampling of the respondents
+bw <- sapply(1:40, function(r) {
+  d$w * tabulate(sample(n, n - 1, TRUE), n) * n / (n - 1)
+})
+svyrep(d$use, d$w, bw, stat = "prop", ci = "logit")
+# the rates of two domains, their difference and their ratio
+svyrep(d$use, d$w, bw, stat = "prop", by = d$sex)$cmp
+# mean bootstrap weights (each the mean of 12 samples) need mean = 12;
+# here in a table of their own, matched by an identifier
+mb <- data.frame(id = rev(d$id), (bw[n:1, ] - d$w[n:1]) / sqrt(12) +
+                   d$w[n:1])
+svyrep(d$use, d$w, mb, stat = "prop", mean = 12, id = d$id)$est
+# an agency's release rule: at least 30 in the denominator
+svyrep(d$use, d$w, bw, stat = "prop", by = d$sex, dmin = 30)$est
+# no replicates: the jackknife from strata and first-stage units
+st <- rep(1:4, each = 50)
+ps <- rep(1:20, each = 10)
+svyrep(d$use, d$w, strata = st, psu = ps)$est
+try(svyrep(d$use, d$w))
+```
+
+## Regression with design-based standard errors
+
+`svyglr()`: Linear, logistic and Poisson regression on a weighted, stratified, clustered sample: the coefficients solve the weighted estimating equations and their standard errors respect the design, by linearisation over strata and first-stage units or from replicate weights; with Wald tests of each term. It gives no model-based (likelihood) standard errors, dispersion estimate, likelihood-ratio test or prediction, and takes the first stage of the design only.
+
+```{r svyglr}
+set.seed(1)
+n <- 240
+d <- data.frame(region = rep(c("north", "south"), each = n / 2),
+                block = rep(1:24, each = 10),
+                age = round(runif(n, 18, 80)),
+                sex = sample(c("f", "m"), n, TRUE),
+                w = runif(n, 50, 150))
+d$victim <- rbinom(n, 1, plogis(-0.5 - 0.02 * (d$age - 40)))
+svyglr(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
+       fam = "binomial")
+# the same by the stratified jackknife
+svyglr(d$victim, d[c("age", "sex")], d$w, d$region, d$block,
+       fam = "binomial", type = "jkn")$coef
+try(svyglr(d$victim, d["age"], d$w, d$region, d$region))
+```
+
+## Directly standardised rates from a survey
+
+`svystd()`: Rates, proportions or means standardised to a fixed distribution of a standardising variable (age bands, say), by group, with standard errors that respect the design (linearisation over strata and first-stage units, or replicate weights), and the difference and the ratio of each group's standardised rate to a reference group's. It does no indirect standardisation, takes the standard shares as known, and gives Student intervals, not the gamma intervals used for rare events.
+
+```{r svystd}
+set.seed(1)
+n <- 400
+d <- data.frame(region = rep(c("north", "south"), each = n / 2),
+                block = rep(1:40, each = 10),
+                age = sample(c("18-34", "35-64", "65+"), n, TRUE),
+                sex = sample(c("f", "m"), n, TRUE),
+                w = runif(n, 50, 150))
+d$victim <- rbinom(n, 1, ifelse(d$age == "18-34", 0.3, 0.15))
+std <- c("18-34" = 0.3, "35-64" = 0.5, "65+" = 0.2)
+svystd(d$victim, d$w, d$age, d$sex, std, d$region, d$block, per = 1000)
+try(svystd(d$victim, d$w, d$age, d$sex, std[1:2], d$region, d$block))
+```
+
+## Panel attrition: response model, weights and worst-case bounds
+
+`panatt()`: For a panel in person-period form: the response rate of each period, a model of response on baseline covariates (logistic, or weighting classes), the inverse-probability weights that restore the baseline sample among those who remain, their spread, the balance of the covariates before and after weighting, and, for an outcome, its weighted mean beside the bounds that hold whatever the reasons for attrition. It uses baseline covariates only (none that change over time), gives no standard error for the weighted mean, and no bounds under partial assumptions on the attrition.
+
+```{r panatt}
+set.seed(1)
+n <- 300
+p <- data.frame(id = rep(1:n, 3), wave = rep(1:3, each = n),
+                age = rep(round(runif(n, 16, 60)), 3),
+                sex = rep(sample(c("f", "m"), n, TRUE), 3))
+p$arrest <- rbinom(3 * n, 1, 0.3 - 0.003 * (p$age - 16))
+# the young leave more often, and stay out
+gone <- rbinom(n, 1, plogis(-1.5 - 0.04 * (p$age[1:n] - 38)))
+gone3 <- pmax(gone, rbinom(n, 1, 0.15))
+p$arrest[p$wave == 2 & gone == 1] <- NA
+p$arrest[p$wave == 3 & gone3 == 1] <- NA
+r <- panatt(p, "id", "wave", x = c("age", "sex"), y = "arrest")
+r$per
+r$bal
+try(panatt(p, "id", "wave"))
+```
+
+## Probability-proportional-to-size, balanced and spread samples
+
+`ppssmp()`: Draws a sample of fixed size `n` without replacement from a frame of N units (addresses, street segments, grid cells, police beats) with inclusion probabilities proportional to a measure of size, from a seed, so that the same seed gives the same rows in R and on the command line. `"sys"` is systematic sampling in frame order, `"pivot"` the ordered pivotal method, `"lpm"` the local pivotal method, which spreads the sample over the space of `x` (coordinates), and `"cube"` the cube method, which balances the sample on the totals of the columns of `x`. The weights 1 / pi_k go to `svymx()` or `svyrat()`.
+
+```{r ppssmp}
+set.seed(1)
+fr <- data.frame(e = runif(200), n = runif(200), calls = rpois(200, 20) + 1)
+s <- ppssmp(fr$calls, 20, seed = 3)
+head(s$draw)
+# spread over the map, and balanced on the calls and the coordinates
+ppssmp(fr$calls, 20, "lpm", x = fr[, c("e", "n")], seed = 3)$bal
+ppssmp(fr$calls, 20, "cube", x = fr[, c("calls", "e")], seed = 3)$bal
+try(ppssmp(fr$calls, 20, "lpm", seed = 3))
+```
+
+```{r ppssmp-plot}
+plot(s)
+```
+
+## Ratio and regression estimators, one- and two-phase
+
+`svyrat()`: Estimates the total and the mean of a survey variable `y` with the help of an auxiliary variable `x` whose population total `tx` is known (the recorded offences of every division, the calls of every beat, last year's census count): the ratio estimator, which scales the estimated ratio B = ty / tx by `tx`, and the regression estimator, which corrects the estimated total along the fitted line. With `x1`, the auxiliary total is itself estimated from a larger first-phase simple random sample (two-phase, or double, sampling). Standard errors are by linearisation in the design of `svymx()`: strata, first-stage units, weights and finite population corrections.
+
+```{r svyrat}
+# Lohr Example 4.9: photo (x) and field (y) counts on 25 of 100 plots
+x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
+       9, 6, 11, 7, 9, 11, 10, 10)
+y <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12,
+       9, 12, 13, 11, 10, 9, 8)
+r <- svyrat(y, x, tx = 1130, w = rep(4, 25), fpc = rep(100, 25),
+            type = "reg", N = 100)
+r$est
+svyrat(y, x, tx = 1130, w = rep(4, 25), fpc = rep(100, 25), N = 100)$est
+# two-phase: x on 60 plots, y on 25 of them
+set.seed(1)
+x1 <- c(x, rpois(35, 11))
+svyrat(y, x, x1 = x1, N = 100)$est
+op <- par(no.readonly = TRUE)
+plot(r)
+par(op)
+```
+
+```{r svyrat-plot}
+plot(r)
+```
+
+## Print and plot a ratio or regression estimate
+
+`?svyratmth`: `print()` writes the kind of estimator, the respondents and the degrees of freedom, then the table of estimates of a `svyrat()` result. `plot()` draws the sample (`y` against the auxiliary `x`), the fitted line (through the origin for the ratio estimator, the least-squares line for the regression estimator), the sample means (a plus sign) and, when the population mean of `x` is known, a dashed line at it and the estimate on the line (a cross).
+
+```{r svyratmth}
+x <- c(10, 12, 7, 13, 13, 6, 17, 16, 15, 10, 14, 12, 10, 5, 12, 10, 10,
+       9, 6, 11, 7, 9, 11, 10, 10)
+y <- c(15, 14, 9, 14, 8, 5, 18, 15, 13, 15, 11, 15, 12, 8, 13, 9, 11, 12,
+       9, 12, 13, 11, 10, 9, 8)
+r <- svyrat(y, x, tx = 1130, w = rep(4, 25), fpc = rep(100, 25),
+            type = "reg", N = 100)
+print(r)
+plot(r)
+```
+
+```{r svyratmth-plot}
+plot(r)
+```
+
 # Summary statistics
 
 ## Mean, variance and correlation (C backend)
@@ -416,7 +574,7 @@ try(cqnt(x, 1.5))
 
 ## Trimmed and winsorized means (C backend)
 
-`ctrmmean()`, `cwinsmean()`: Two ways to stop a handful of extreme rows dominating a column's centre. `ctrmmean()` DISCARDS the `floor(n * trim)` largest and smallest values, as `mean(x, trim = )` does. `cwinsmean()` instead PULLS THEM IN to the most extreme surviving values, so every observation still counts, usually the better choice when the extremes are real measurements rather than errors.
+`ctrmmean()`, `cwinsmean()`: Two ways to stop a handful of extreme rows dominating a column's centre. `ctrmmean()` drops the `floor(n * trim)` largest and smallest values, as `mean(x, trim = )` does. `cwinsmean()` instead sets them to the most extreme remaining values, so every observation still counts; it is usually the better choice when the extremes are real measurements and not errors.
 
 ```{r ctrm}
 x <- c(1, 2, 3, 4, 5, 6, 7, 8, 9, 100)

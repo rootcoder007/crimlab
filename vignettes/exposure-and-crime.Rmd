@@ -31,7 +31,7 @@ one. `?name` gives the arguments and the value in full.
 
 ## Poisson pseudo-maximum likelihood with absorbed fixed effects
 
-`ppmlfe()`: Fits a count model with one or two sets of fixed effects, such as place and day, absorbed rather than estimated as columns, an optional exposure (offset) and robust standard errors of several kinds. This is the estimator of Bondy, Roth and Sager (2020): daily counts of offences by ward, ward fixed effects and time effects, and ward population as the offset. It serves any count by place and period against any exposure.
+`ppmlfe()`: Fits a count model with one or two sets of fixed effects, such as place and day, absorbed rather than estimated as columns, an optional exposure (offset) and robust standard errors of several kinds. This is the estimator of Bondy, Roth and Sager (2020): daily counts of offences by ward, ward fixed effects and time effects, and ward population as the offset. It applies to any count by place and period and any exposure.
 
 ```{r ppmlfe}
 # simulated counts in 12 areas over 40 days

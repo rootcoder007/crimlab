@@ -104,7 +104,7 @@ cxvol(p, fam = "poisson")
 
 ## Double machine learning of the effect of alert complexity
 
-`cxdml()`: The interactive regression model of Chernozhukov et al. (2018) for the effect of complex alert profiles (`cx`) on placement volatility (`vm`) on the person-year table, by `dmlx()`: random forests (or another learner of `dmlx()`) for the outcome regressions and the propensity, `nfold`-fold cross-fitting, propensities kept within `trim` of 0 and 1, covariates gender, age group, regional cluster and (pooled, with `yterm`) fiscal year. Both the average effect (ATE) and the effect on the treated (ATTE) are given, from one set of cross-fitted nuisances. The same refusals as `cxvol()` apply.
+`cxdml()`: The interactive regression model of Chernozhukov et al. (2018) for the effect of complex alert profiles (`cx`) on placement volatility (`vm`) on the person-year table, by `dmlx()`: random forests (or another learner of `dmlx()`) for the outcome regressions and the propensity, `nfold`-fold cross-fitting, propensities kept within `trim` of 0 and 1, covariates gender, age group, regional cluster and (pooled, with `yterm`) fiscal year. Both the average effect (ATE) and the effect on the treated (ATTE) are given, from one set of cross-fitted nuisances. The same refusals as `cxvol()` apply, and a sample with fewer person-years than `nfold` in either group is refused.
 
 ```{r cxdml}
 set.seed(5)

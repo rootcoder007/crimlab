@@ -216,7 +216,8 @@ ltrlrng(c(0.5, 1, 2), W = 1)
 xs <- seq(-200, 200, by = 0.01)
 swpwdth(xs, ltrlrng(xs, W = 1, model = "definite"))
 
-# POD at coverage 1 under the three models
+# POD at coverage 1 (random search), then an inverse cube sweep at three
+# coverages
 srchpod(1)
 srchpod(c(0.5, 1, 2), model = "invcube")
 

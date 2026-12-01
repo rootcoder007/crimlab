@@ -114,6 +114,8 @@ set.seed(8)
 hh <- sample(1:400, 300, TRUE, prob = rgamma(400, 0.5))
 day <- sort(sample(1:365, 300, TRUE))
 rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
+# one row per victim with its number of incidents
+rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
 ```
 
 ```{r rptvic-plot}
@@ -194,7 +196,7 @@ try(insphs(0.4, 0.85, model = "perc", noise = 0))
 
 ## Collider bias of arrest data
 
-`colarr()`: Two causes of arrest with prevalences `a` and `e`, independent in the population, and a background cause of prevalence b_g (`bg`); a person is arrested when any is present. Among arrestees the two causes are no longer independent: with c11 ~ a e, c10 ~ a (1 - e), c01 ~ (1 - a) e and c00 ~ (1 - a)(1 - e) bg, their odds ratio c11 c00 / (c10 c01) is exactly b_g, below 1, and the negative association grows as arrests for other reasons become rare. Studying arrestees alone manufactures it (Hernan and Robins, Fine Point 8.2).
+`colarr()`: Two causes of arrest with prevalences `a` and `e`, independent in the population, and a background cause of prevalence b_g (`bg`); a person is arrested when any is present. Among arrestees the two causes are no longer independent: with c11 ~ a e, c10 ~ a (1 - e), c01 ~ (1 - a) e and c00 ~ (1 - a)(1 - e) bg, their odds ratio c11 c00 / (c10 c01) is exactly b_g, below 1 whenever bg < 1, and the negative association grows as arrests for other reasons become rare. Studying arrestees alone manufactures it (Hernan and Robins, Fine Point 8.2).
 
 ```{r colarr}
 colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
