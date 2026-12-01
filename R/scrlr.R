@@ -17,7 +17,7 @@
 #' different-source pairs; `llr` is its natural logarithm.
 #'
 #' @section Estimators:
-#' `"gauss"` (equations 20.19 to 20.22 of Morrison et al. 2021): the class
+#' `"gauss"` (equations 20.19 to 20.22 of Morrison et al. 2020): the class
 #' means \eqn{\hat\mu_s, \hat\mu_d}{mu_s, mu_d} and the pooled variance
 #' \eqn{\hat\sigma^2 = \{\sum_i (s_i - \hat\mu_s)^2 + \sum_j (d_j -
 #' \hat\mu_d)^2\} / (N - 2)}{sigma2 = (sum_i (s_i - mu_s)^2 + sum_j (d_j -

@@ -899,7 +899,7 @@ def gmmubm(bg: Any, kn: Any, q: Any, g: Any = 8, tau: Any = 16, init: Any = None
     \bar z_g + (1 - \alpha_g)\mu_g`, :math:`\alpha_g = n_g/(n_g + \tau)`
     (eq. 20.6); score :math:`S = Q^{-1}\sum_i \log(p_k(y_i)/p_{UBM}(y_i))`
     (eq. 20.7-20.8), not a calibrated likelihood ratio. Morrison et al.
-    (2021), sec. 20.4; Reynolds, Quatieri and Dunn (2000).
+    (2020), sec. 20.4; Reynolds, Quatieri and Dunn (2000).
 
     .. rdoc begin
 

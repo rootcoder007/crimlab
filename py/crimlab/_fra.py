@@ -666,7 +666,7 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
 
     Notes
     -----
-    ``"gauss"`` (Morrison et al. 2021, eq. 20.19-20.22): :math:`\log\mathrm{LR}
+    ``"gauss"`` (Morrison et al. 2020, eq. 20.19-20.22): :math:`\log\mathrm{LR}
     = a + bx`, :math:`b = (\hat\mu_s - \hat\mu_d)/\hat\sigma^2`, :math:`a =
     -b(\hat\mu_s + \hat\mu_d)/2`, :math:`\hat\sigma^2` pooled with divisor
     :math:`N - 2`; delta-method variance :math:`(x-\hat\mu_s)^2/(\hat\sigma^2
@@ -693,7 +693,7 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
 
     **Estimators**
 
-    ``"gauss"`` (equations 20.19 to 20.22 of Morrison et al. 2021): the class means
+    ``"gauss"`` (equations 20.19 to 20.22 of Morrison et al. 2020): the class means
     :math:`\hat\mu_s, \hat\mu_d` and the pooled variance
     :math:`\hat\sigma^2 = \{\sum_i (s_i - \hat\mu_s)^2 + \sum_j (d_j - \hat\mu_d)^2\} / (N - 2)` give
 
