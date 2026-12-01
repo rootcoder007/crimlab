@@ -23,7 +23,7 @@ void run(tk &tt, int big) {
     tk_true(tt, "nordet.rc", clab_nordet(cx, cy, 2, ox, oy, 3, 5, 0.5, 0, 0, k, p, det) == CLAB_OK);
     tk_ieq(tt, "nordet.k0", k[0], 2);
     tk_ieq(tt, "nordet.k1", k[1], 0);
-    tk_near(tt, "nordet.p0", p[0], 0.75, 1e-16);
+    tk_near(tt, "nordet.p0", p[0], 0.75, 1e-15);  // 1.1e-16 (one unit in the last place) with exp or log one unit off
     tk_near(tt, "nordet.p1", p[1], 0, 0);
     clab_nordet(cx, cy, 2, ox, oy, 3, 5, 1, 1, 3, k, p, det);
     tk_true(tt, "nordet.certain", p[0] == 1 && det[0] == 1 && det[1] == 0);
