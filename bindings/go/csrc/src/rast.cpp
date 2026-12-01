@@ -150,7 +150,7 @@ void Canvas::fill(const Path &p, bool evenodd, std::uint32_t rgb, double a) {
       const int t = cov[x] + run;
       cov[x] = 0;
       dif[x] = 0;
-      const int sa = (A * t + kSub * kFx / 2) / static_cast<int>(kSub * kFx);
+      const int sa = static_cast<int>((static_cast<std::int64_t>(A) * t + kSub * kFx / 2) / (kSub * kFx));
       if (sa <= 0) continue;
       unsigned char *q = &px[(static_cast<std::size_t>(r) * w + x) * 4];
       const int da = q[3], oa = sa + (da * (255 - sa) + 127) / 255;

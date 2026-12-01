@@ -436,7 +436,7 @@ inline bool costs(Ctx &c, double def, int n, int a, std::vector<double> &cs) {
   std::vector<double> v = d.v;
   if (v.size() == 1) v.assign(sz(a), d[0]);
   if (sat<int>(v.size()) != a) return ckstop(c, "`cost` must be one number, one per action (%d) or a matrix", a);
-  for (int k = 0; k < a; ++k) std::fill(cs.begin() + k * n, cs.begin() + (k + 1) * n, v[sz(k)]);
+  for (int k = 0; k < a; ++k) std::fill(cs.begin() + static_cast<std::ptrdiff_t>(k) * n, cs.begin() + static_cast<std::ptrdiff_t>(k + 1) * n, v[sz(k)]);
   return true;
 }
 
