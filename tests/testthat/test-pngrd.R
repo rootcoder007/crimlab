@@ -68,6 +68,7 @@ test_that("pngrd reads what R's png device writes", {
     graphics::plot.new()
     graphics::rect(0, 0, 0.5, 1, col = "black", border = NA)
     grDevices::dev.off()
+    if (!file.exists(f)) return(NULL)
     p <- pngrd(f)
     unlink(f)
     p
@@ -76,6 +77,8 @@ test_that("pngrd reads what R's png device writes", {
   expect_equal(dim(p$img), c(40, 60), tolerance = testthat_tolerance())
   skip_if_not(capabilities("cairo"))
   p <- draw(tempfile(fileext = ".png"), type = "cairo", antialias = "none")
+  # macOS R reports cairo but its png(type = "cairo") can write no file
+  skip_if(is.null(p), "png(type = \"cairo\") wrote no file")
   expect_equal(dim(p$img), c(40, 60), tolerance = testthat_tolerance())
   expect_true(all(p$img[, 1:30] < 0.1))
   expect_true(all(p$img[, 31:60] > 0.9))
