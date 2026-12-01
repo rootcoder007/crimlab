@@ -45,6 +45,37 @@ func same(got, want string, rel, abs float64) bool {
 	return true
 }
 
+var cutk = regexp.MustCompile(`[\[\]{},]`)
+var keyre = regexp.MustCompile(`^\s*"([^"]*)"\s*:`)
+
+// samek is same() with a bound for each key: bd(key) gives the bounds of
+// the numbers under the nearest key above them (cli/tol.tsv rows
+// function:key), as cli/test.sh reads them.
+func samek(got, want string, bd func(string) [2]float64) bool {
+	a, b := cutk.Split(got, -1), cutk.Split(want, -1)
+	if len(a) != len(b) {
+		return false
+	}
+	k := ""
+	for i := range a {
+		x, y := a[i], b[i]
+		if m := keyre.FindStringSubmatchIndex(y); m != nil {
+			if len(x) < m[1] || x[:m[1]] != y[:m[1]] {
+				return false
+			}
+			k, x, y = y[m[2]:m[3]], x[m[1]:], y[m[1]:]
+		}
+		if x == y {
+			continue
+		}
+		t := bd(k)
+		if !same(x, y, t[0], t[1]) {
+			return false
+		}
+	}
+	return true
+}
+
 // The table of the command-line program (cli/test.tsv: a function, its
 // arguments, the result the R package gives or ! and its message), when
 // the package sits in the repository.
@@ -56,6 +87,12 @@ func TestTable(t *testing.T) {
 	defer f.Close()
 	// the functions with a bound of their own: name, relative, absolute
 	tol := map[string][2]float64{}
+	// the rows function:key, with the text the arguments must hold ("": any)
+	type krow struct {
+		txt string
+		b   [2]float64
+	}
+	ktol := map[string][]krow{}
 	if b, err := os.ReadFile("../../cli/tol.tsv"); err == nil {
 		for _, ln := range strings.Split(string(b), "\n") {
 			p := strings.Split(strings.TrimRight(ln, "\r"), "\t")
@@ -64,6 +101,14 @@ func TestTable(t *testing.T) {
 			}
 			r, _ := strconv.ParseFloat(p[1], 64)
 			a, _ := strconv.ParseFloat(p[2], 64)
+			if strings.Contains(p[0], ":") {
+				t := ""
+				if len(p) > 4 {
+					t = p[4]
+				}
+				ktol[p[0]] = append(ktol[p[0]], krow{t, [2]float64{r, a}})
+				continue
+			}
 			tol[p[0]] = [2]float64{r, a}
 		}
 	}
@@ -84,7 +129,24 @@ func TestTable(t *testing.T) {
 			}
 		} else if err != nil {
 			t.Errorf("%s %s: %v", p[0], p[1], err)
-		} else if tl, ok := tol[p[0]]; ok && !same(got, p[2], tl[0], tl[1]) || !ok && !same(got, p[2], 1e-12, 0) {
+		} else if !samek(got, p[2], func(k string) [2]float64 {
+			g, has := [2]float64{}, false
+			for _, r := range ktol[p[0]+":"+k] {
+				if r.txt != "" && strings.Contains(p[1], r.txt) {
+					return r.b
+				}
+				if r.txt == "" && !has {
+					g, has = r.b, true
+				}
+			}
+			if has {
+				return g
+			}
+			if tl, ok := tol[p[0]]; ok {
+				return tl
+			}
+			return [2]float64{1e-12, 0}
+		}) {
 			t.Errorf("%s %s\n got:  %s\n want: %s", p[0], p[1], got, p[2])
 		}
 		n++

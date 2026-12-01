@@ -24,12 +24,33 @@ NJ = 682
 TSV = Path(__file__).resolve().parents[2] / "cli" / "test.tsv"
 # cli/tol.tsv: the functions with bounds other than 1e-12 relative
 # (relative, absolute: a number within either passes)
+# (relative, absolute: a number within either passes); rows function:key
+# bound the numbers under that key, those with a fifth field only in the
+# cases whose arguments hold its text (and before a row without one)
 TOL = {}
+KTOL = {}
 if TSV.with_name("tol.tsv").is_file():
     for ln in TSV.with_name("tol.tsv").read_text(encoding="utf-8").splitlines():
         if ln and not ln.startswith("#"):
             p = ln.split("\t")
-            TOL[p[0]] = (float(p[1]), float(p[2]))
+            if ":" in p[0]:
+                KTOL.setdefault(p[0], []).append((p[4] if len(p) > 4 else "", float(p[1]), float(p[2])))
+            else:
+                TOL[p[0]] = (float(p[1]), float(p[2]))
+
+
+def kbound(f, a):
+    """The bounds of the numbers under key k of the case f(a), or d."""
+    def b(k, d):
+        rs = KTOL.get(f"{f}:{k}", [])
+        for t, r, ab in rs:
+            if t and t in a:
+                return r, ab
+        for t, r, ab in rs:
+            if not t:
+                return r, ab
+        return d
+    return b
 CASES = []
 if TSV.is_file():
     for ln in TSV.read_text(encoding="utf-8").splitlines():
@@ -62,16 +83,16 @@ def num(x):
     return float(x) if isinstance(x, str) and x in ("NaN", "Inf", "-Inf") else x
 
 
-def same(py, r, where, rel=1e-12, ab=0.0):
+def same(py, r, where, rel=1e-12, ab=0.0, kb=None):
     r = num(r)
     if isinstance(r, dict):
         assert isinstance(py, dict) and list(py) == list(r), (where, py)
         for k in r:
-            same(py[k], r[k], f"{where}${k}", rel, ab)
+            same(py[k], r[k], f"{where}${k}", *(kb(k, (rel, ab)) if kb else (rel, ab)), kb)
     elif isinstance(r, list):
         assert isinstance(py, list) and len(py) == len(r), (where, py)
         for i, (a, b) in enumerate(zip(py, r)):
-            same(a, b, f"{where}[{i}]", rel, ab)
+            same(a, b, f"{where}[{i}]", rel, ab, kb)
     elif isinstance(r, bool) or r is None or isinstance(r, str):
         assert py == r and type(py) is type(r), (where, py, r)
     elif math.isnan(r):
@@ -86,13 +107,13 @@ def same(py, r, where, rel=1e-12, ab=0.0):
 def test_result_matches_r(f, a, w):
     if f == "smlci" and json.loads(a).get("x", 0) is None:
         pytest.skip("smlci(x = NA): None is an argument left out in Python")
-    same(getattr(crimlab, f)(**kw(a)), json.loads(w), f, *TOL.get(f, (1e-12, 0.0)))
+    same(getattr(crimlab, f)(**kw(a)), json.loads(w), f, *TOL.get(f, (1e-12, 0.0)), kbound(f, a))
 
 
 @pytest.mark.parametrize("f,a,w", FCASES, ids=lambda x: x[:20])
 def test_file_result_matches_r(f, a, w, monkeypatch):
     monkeypatch.chdir(TSV.parent)
-    same(getattr(crimlab, f)(**kw(a)), json.loads(w), f, *TOL.get(f, (1e-12, 0.0)))
+    same(getattr(crimlab, f)(**kw(a)), json.loads(w), f, *TOL.get(f, (1e-12, 0.0)), kbound(f, a))
 
 
 @pytest.mark.parametrize("f,a,w", [c for c in CASES if c[2].startswith("!")], ids=lambda x: x[:20])

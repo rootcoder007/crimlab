@@ -18,10 +18,14 @@ const norx = (e) => /this build has no regular expressions/.test(e.message);
 test('every case of cli/test.tsv, as the R package gives it', () => {
   const rows = readFileSync(new URL('../../../cli/test.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/);
   const tol = {};
+  // rows function:key: the numbers under that key, those with a fifth
+  // field only in the cases whose arguments hold its text (and first)
+  const ktol = {};
   for (const r of readFileSync(new URL('../../../cli/tol.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/)) {
     if (r.startsWith('#')) continue;
     const [f, rel, abs, , args] = r.split('\t');
-    tol[f] = [Number(rel), Number(abs), args];
+    if (f.includes(':')) (ktol[f] ??= []).push([Number(rel), Number(abs), args]);
+    else tol[f] = [Number(rel), Number(abs), args];
   }
   for (const r of rows) {
     if (r.startsWith('#')) continue;
@@ -55,6 +59,11 @@ test('every case of cli/test.tsv, as the R package gives it', () => {
     // field, in that case only, and a text component there is compared
     // as cli/test.sh compares texts: its numbers within the bound
     const tl = (q, t) => (tol[q] && (tol[q][2] === undefined || tol[q][2] === a) ? tol[q] : t);
+    const kt = (k, t) => {
+      const rs = ktol[`${f}:${k}`] ?? [];
+      const r = rs.find((x) => x[2] && a.includes(x[2])) ?? rs.find((x) => !x[2]);
+      return r ? [r[0], r[1]] : t;
+    };
     const num = /(-?[0-9.]+(?:e[-+]?[0-9]+)?)/;
     const close = (x, y, [rel, abs]) =>
       Math.abs(x - y) <= rel * (y === 0 ? 1 : Math.max(Math.abs(x), Math.abs(y))) || Math.abs(x - y) <= abs;
@@ -65,7 +74,7 @@ test('every case of cli/test.tsv, as the R package gives it', () => {
           ? x.length === y.length && x.every((v, k) => near(v, y[k], tl(`${p}[${k}]`, t), `${p}[${k}]`))
           : x && typeof x === 'object'
             ? Object.keys(x).join() === Object.keys(y).join() &&
-              Object.keys(x).every((k) => near(x[k], y[k], tl(`${p}.${k}`, t), `${p}.${k}`))
+              Object.keys(x).every((k) => near(x[k], y[k], tl(`${p}.${k}`, kt(k, t)), `${p}.${k}`))
             : typeof x === 'string' && typeof y === 'string' && t[2] !== undefined && x !== y
               ? ((u, v) => u.length === v.length && u.every((s, k) => (k % 2 ? close(Number(s), Number(v[k]), t) : s === v[k])))(x.split(num), y.split(num))
               : x === y;
