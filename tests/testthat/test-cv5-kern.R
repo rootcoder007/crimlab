@@ -16,7 +16,7 @@ test_that("sgbst() quantile loss at alpha just below 1 takes the largest y", {
 })
 
 test_that("the Kolmogorov-Smirnov kernel gives NaN for NaN or no values", {
-  ks <- function(x, y) crimlab:::.pcall(19L, x, y)
+  ks <- function(x, y) .pcall(19L, x, y)
   expect_identical(ks(c(1, NaN), c(1, 2)), c(NaN, NaN, 1))
   expect_identical(ks(c(1, 2), c(NaN, 2, 3)), c(NaN, NaN, 1.2))
   expect_identical(ks(numeric(0), c(1, 2)), c(NaN, NaN, 0))

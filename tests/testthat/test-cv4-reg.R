@@ -1,7 +1,7 @@
 # tvtspl(), rspfit() and plncar(): the kernels' checks of their inputs
 # (src/tvtspl.cpp, src/rspfit.cpp, src/plc.cpp).
 
-k <- function(fn, ...) crimlab:::.sv(fn, list(...), "list")
+k <- function(fn, ...) .sv(fn, list(...), "list")
 
 test_that("the tvtspl kernel checks n, frac and strata", {
   expect_error(k("tvtspl", n = 2, frac = c(1, 1, 1), seed = 1),

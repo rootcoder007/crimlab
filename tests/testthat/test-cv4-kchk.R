@@ -13,7 +13,7 @@ kk <- function(...) {
   a <- list(x = d$x, y = d$y, sigma = 1, degree = 2, lambda = 1, df = NULL)
   m <- list(...)
   a[names(m)] <- m
-  crimlab:::.sv("krrfit", a, "list")
+  .sv("krrfit", a, "list")
 }
 
 test_that("a choice is the first when left out and a unique prefix", {
@@ -59,7 +59,7 @@ test_that("the xgbst kernel checks eta, depth and y", {
   a <- list(x = d$x, y = d$y, fam = "gaussian", ntree = 3, eta = 0,
             depth = 3, lambda = 1, alpha = 0, gamma = 0, minchild = 1,
             subsample = 1, colsample = 1, nm = c("a", "b"), seed = 1)
-  kx <- function(a) crimlab:::.sv("xgbst", a, "list")
+  kx <- function(a) .sv("xgbst", a, "list")
   expect_error(kx(a), "must be in \\(0, 1\\] and `depth` at most 20")
   a$eta <- 0.3
   a$depth <- "a"
@@ -88,7 +88,7 @@ test_that("the svmkr kernel checks maxit and a constant y", {
   a <- list(x = d$x, y = rep("a", 20), kernel = "radial", gamma = 0.5,
             coef0 = 0, degree = 3, cost = 1, eps = 0.001, maxit = 100,
             lev = "a", nm = c("a", "b"))
-  ks <- function(a) crimlab:::.sv("svmkr", a, "list")
+  ks <- function(a) .sv("svmkr", a, "list")
   expect_error(ks(a), "`y` is constant")
   a$maxit <- 0
   expect_error(ks(a), "`maxit` must be one whole number")

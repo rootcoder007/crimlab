@@ -13,7 +13,7 @@ test_that("with no spread, Welch's p is 0 or 1 by the direction tested", {
 })
 
 test_that("the bootstrap interval of no estimates is NaN", {
-  r <- .Call(crimlab:::C_clab_r_bootci, numeric(0), c(0.025, 0.975))
+  r <- .Call(C_clab_r_bootci, numeric(0), c(0.025, 0.975))
   expect_true(all(is.nan(r)))
   expect_length(r, 3L)
 })

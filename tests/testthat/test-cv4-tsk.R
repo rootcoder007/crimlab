@@ -1,7 +1,7 @@
 # The transfer-function ARIMA kernel (src/tsfk.cpp) and the support vector
 # regression kernel (src/svrfit.cpp): their own checks of the arguments.
 
-k <- function(fn, a) crimlab:::.sv(fn, a, "list")
+k <- function(fn, a) .sv(fn, a, "list")
 
 test_that("the transfer-function kernel checks na, x and tf", {
   set.seed(1)

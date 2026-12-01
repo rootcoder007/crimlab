@@ -27,7 +27,7 @@ test_that("ssinf() checks level, crit and seed", {
     a <- list(x = x, y = y, frac = 0.5, crit = "aic", level = 0.9, seed = 1)
     m <- list(...)
     a[names(m)] <- m
-    crimlab:::.sv("ssinf", a)
+    .sv("ssinf", a)
   }
   expect_error(k(crit = "x"), "`crit` must be \"aic\" or \"bic\"")
   expect_error(k(seed = -1), "`seed` must be one whole number")
@@ -64,7 +64,7 @@ test_that("the rfijv kernel checks seed, shapes and the bag size", {
               frac = 1, repl = TRUE, hon = FALSE, imb = 0, seed = 7)
     m <- list(...)
     a[names(m)] <- m
-    crimlab:::.sv("rfijv", a)
+    .sv("rfijv", a)
   }
   expect_error(rf(seed = 1.5), "`seed` must be one whole number from 0")
   expect_error(rf(mtry = 9), "`mtry` at most 3")

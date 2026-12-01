@@ -36,7 +36,7 @@ test_that("qrfor() caps the nodes of the forest", {
 test_that("the kernel refuses a broken model, an empty newx and bad tau", {
   d <- dat()
   f <- qrfor(d$x, d$y, ntree = 5)
-  k <- function(...) crimlab:::.l2k("qrfor", list(...))
+  k <- function(...) .l2k("qrfor", list(...))
   m <- f$mdl
   m$val <- NULL
   expect_error(k(mdl = m, newx = d$x), "`val` must be a numeric vector")

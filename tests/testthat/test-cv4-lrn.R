@@ -1,7 +1,7 @@
 # nbfit() and rsfor(): the kernels' checks of the data and of a kept
 # model (src/nbfit.cpp, src/rsfor.cpp), and the mortality prediction.
 
-kn <- function(...) crimlab:::.l2k("nbfit", list(...))
+kn <- function(...) .l2k("nbfit", list(...))
 
 nbd <- function() {
   set.seed(3)
@@ -75,7 +75,7 @@ test_that("the survival forest kernel checks mtry and ntree", {
               nsplit = 2, imp = FALSE, nm = c("a", "b"), seed = 1)
     m <- list(...)
     a[names(m)] <- m
-    crimlab:::.sv("rsfor", a, "list")
+    .sv("rsfor", a, "list")
   }
   expect_error(k(mtry = 5), "`mtry` must be between 1 and 2")
   expect_error(k(mtry = 1.5), "`mtry` must be a whole number")

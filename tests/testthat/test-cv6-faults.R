@@ -20,16 +20,17 @@ test_that("dynprb() gives only its own warning for a separated panel", {
   # stays positive, so no NaN warning leaks from sqrt()
   d <- data.frame(id = rep(1:5, each = 3), time = rep(1:3, 5),
                   y = c(0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0))
-  w <- character()
+  w <- new.env()
+  w$m <- character()
   withCallingHandlers(
     dynprb(d, "id", "y"),
     warning = function(e) {
-      w <<- c(w, conditionMessage(e))
+      w$m <- c(w$m, conditionMessage(e))
       invokeRestart("muffleWarning")
     }
   )
-  expect_length(w, 1L)
-  expect_match(w, "the information matrix is not positive definite")
+  expect_length(w$m, 1L)
+  expect_match(w$m, "the information matrix is not positive definite")
 })
 
 test_that("gtmp() keeps a match probability below the double range", {
