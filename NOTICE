@@ -2,8 +2,7 @@ crimlab
 Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 This product is licensed under the GNU General Public License, version 3
-or later (SPDX: GPL-3.0-or-later); see COPYING. Releases up to 0.0.4
-remain under Apache-2.0 WITH LLVM-exception.
+or later (SPDX: GPL-3.0-or-later); see COPYING.
 
 Attribution of bundled data: the code labels of the Ontario segregation
 and restrictive confinement data (inst/presets/codes.tsv) are from the
