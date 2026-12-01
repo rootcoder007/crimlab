@@ -521,96 +521,18 @@ print.cntmix <- function(x, ...) {
 .cmvc <- function(r, fit, y, X, g, w, off, level) {
   p <- ncol(X)
   k <- length(fit$par)
-  fam <- if (fit$nb) "nb" else "poisson"
   v <- tryCatch(solve(fit$hess), error = function(err) NULL)
-  dv <- if (is.null(v)) rep(NA_real_, k) else diag(v)
-  z <- stats::qnorm(1 - (1 - level) / 2)
-  q <- stats::qchisq(level, 1)
-  # the level quantile of the 50:50 mixture of chi-square 0 and 1, for the
-  # side of the boundary
-  qb <- stats::qchisq(max(2 * level - 1, 0), 1)
-  ctl <- list(maxit = 1000, reltol = 1e-12)
-  opt <- function(b, f) {
-    -stats::optim(b, f, method = "BFGS", control = ctl)$value
-  }
-  # the log-likelihood at each boundary: no random intercepts (sigma -> 0),
-  # and for the negative binomial the Poisson model (theta -> Inf)
-  lb <- opt(fit$par[-(p + 1L)], function(b) {
-    th <- if (fit$nb) exp(b[p + 1L]) else NA
-    -sum(w * .cmll(y, drop(X %*% b[seq_len(p)]) + off, th)$l)
-  })
-  if (fit$nb) {
-    lb <- c(lb, opt(fit$par[-k], function(b) {
-      -.cmlap(b, y, X, g, w, "poisson", off)
-    }))
-  }
-  one <- function(i, j) {
-    nm <- c("sigma", "theta")[j]
-    t0 <- unname(fit$par[i])
-    sl <- if (is.finite(dv[i]) && dv[i] > 0) sqrt(dv[i]) else NA
-    lr <- max(2 * (fit$ll - lb[j]), 0)
-    # 2 (loglik - profile loglik at log parameter t)
-    dp <- function(t) {
-      2 * (fit$ll - opt(fit$par[-i], function(b) {
-        -.cmlap(append(b, t, i - 1L), y, X, g, w, fam, off)
-      }))
-    }
-    # from t0 in steps of 1 to the first point outside the region, then
-    # uniroot() between the last two; the boundary when there is none
-    lim <- function(dir, cr) {
-      gp <- function(t) dp(t) - cr
-      a <- t0
-      fa <- -cr
-      for (s in 1:50) {
-        b <- t0 + dir * s
-        fb <- gp(b)
-        if (fb > 0) {
-          u <- if (dir > 0) c(a, b, fa, fb) else c(b, a, fb, fa)
-          return(exp(stats::uniroot(gp, u[1:2], f.lower = u[3],
-                                    f.upper = u[4], tol = 1e-8,
-                                    maxiter = 1000)$root))
-        }
-        a <- b
-        fa <- fb
-      }
-      if (dir > 0) Inf else 0
-    }
-    prof <- lr <= qb || is.na(sl)
-    lh <- if (!prof) {
-      exp(t0 + c(-z, z) * sl)
-    } else if (j == 1L) {
-      c(if (lr <= qb) 0 else lim(-1, qb), lim(1, q))
-    } else {
-      c(lim(-1, q), if (lr <= qb) Inf else lim(1, qb))
-    }
-    nt <- c(
-      if (is.na(sl)) {
-        paste0(nm, ": the Hessian gives log ", nm,
-               " no positive variance, so no standard error")
-      },
-      if (j == 1L && is.infinite(lh[2L]) ||
-            j == 2L && is.infinite(lh[2L]) && lr > qb) {
-        paste0(nm, ": the profile likelihood stays in the region: no ",
-               "upper limit")
-      },
-      if (j == 2L && lh[1L] == 0) {
-        "theta: the profile likelihood stays in the region: no lower limit"
-      }
-    )
-    list(
-      vc = data.frame(par = nm, est = exp(t0), se = exp(t0) * sl,
-                      lo = lh[1L], hi = lh[2L],
-                      kind = if (prof) "profile" else "wald-log"),
-      lr = data.frame(par = nm, stat = lr, p = if (lr > 0) {
-        0.5 * stats::pchisq(lr, 1, lower.tail = FALSE)
-      } else {
-        1
-      }),
-      notes = nt
-    )
-  }
-  a <- list(one(p + 1L, 1L))
-  if (fit$nb) a[[2L]] <- one(k, 2L)
+  cx <- list(fit = fit, y = y, X = X, g = g, w = w, off = off,
+             fam = if (fit$nb) "nb" else "poisson",
+             dv = if (is.null(v)) rep(NA_real_, k) else diag(v),
+             z = stats::qnorm(1 - (1 - level) / 2),
+             q = stats::qchisq(level, 1),
+             # the level quantile of the 50:50 mixture of chi-square 0 and
+             # 1, for the side of the boundary
+             qb = stats::qchisq(max(2 * level - 1, 0), 1),
+             lb = .cmlb(fit, y, X, g, w, off))
+  a <- list(.cmone(cx, p + 1L, 1L))
+  if (fit$nb) a[[2L]] <- .cmone(cx, k, 2L)
   r$vc <- do.call(rbind, lapply(a, `[[`, "vc"))
   # the test of each boundary: a 50:50 mixture of chi-square 0 and 1
   # degrees of freedom
@@ -627,4 +549,109 @@ print.cntmix <- function(x, ...) {
     ))
   }
   r
+}
+
+#' The maximum of minus f from b (BFGS, as the fit of cntmix()).
+#' @noRd
+.cmopt <- function(b, f) {
+  ctl <- list(maxit = 1000, reltol = 1e-12)
+  -stats::optim(b, f, method = "BFGS", control = ctl)$value
+}
+
+#' The log-likelihood at each boundary of .cmvc(): no random intercepts
+#' (sigma -> 0), and for the negative binomial the Poisson model
+#' (theta -> Inf).
+#' @noRd
+.cmlb <- function(fit, y, X, g, w, off) {
+  p <- ncol(X)
+  k <- length(fit$par)
+  lb <- .cmopt(fit$par[-(p + 1L)], function(b) {
+    th <- if (fit$nb) exp(b[p + 1L]) else NA
+    -sum(w * .cmll(y, drop(X %*% b[seq_len(p)]) + off, th)$l)
+  })
+  if (fit$nb) {
+    lb <- c(lb, .cmopt(fit$par[-k], function(b) {
+      -.cmlap(b, y, X, g, w, "poisson", off)
+    }))
+  }
+  lb
+}
+
+#' A limit of a profile interval of .cmvc(): from t0 in steps of 1 to the
+#' first point outside the region dp(t) <= cr, then uniroot() between the
+#' last two; the boundary (0 or Inf) when there is none.
+#' @noRd
+.cmlim <- function(dp, t0, dir, cr) {
+  gp <- function(t) dp(t) - cr
+  a <- t0
+  fa <- -cr
+  for (s in 1:50) {
+    b <- t0 + dir * s
+    fb <- gp(b)
+    if (fb > 0) {
+      u <- if (dir > 0) c(a, b, fa, fb) else c(b, a, fb, fa)
+      return(exp(stats::uniroot(gp, u[1:2], f.lower = u[3],
+                                f.upper = u[4], tol = 1e-8,
+                                maxiter = 1000)$root))
+    }
+    a <- b
+    fa <- fb
+  }
+  if (dir > 0) Inf else 0
+}
+
+#' The estimate, interval, boundary test and notes of parameter i of
+#' .cmvc() (j = 1 sigma, j = 2 theta).
+#' @noRd
+.cmone <- function(cx, i, j) {
+  fit <- cx$fit
+  qb <- cx$qb
+  nm <- c("sigma", "theta")[j]
+  t0 <- unname(fit$par[i])
+  sl <- if (is.finite(cx$dv[i]) && cx$dv[i] > 0) sqrt(cx$dv[i]) else NA
+  lr <- max(2 * (fit$ll - cx$lb[j]), 0)
+  # 2 (loglik - profile loglik at log parameter t)
+  dp <- function(t) {
+    2 * (fit$ll - .cmopt(fit$par[-i], function(b) {
+      -.cmlap(append(b, t, i - 1L), cx$y, cx$X, cx$g, cx$w, cx$fam, cx$off)
+    }))
+  }
+  prof <- lr <= qb || is.na(sl)
+  lh <- if (!prof) {
+    exp(t0 + c(-cx$z, cx$z) * sl)
+  } else if (j == 1L) {
+    c(if (lr <= qb) 0 else .cmlim(dp, t0, -1, qb), .cmlim(dp, t0, 1, cx$q))
+  } else {
+    c(.cmlim(dp, t0, -1, cx$q), if (lr <= qb) Inf else .cmlim(dp, t0, 1, qb))
+  }
+  list(
+    vc = data.frame(par = nm, est = exp(t0), se = exp(t0) * sl,
+                    lo = lh[1L], hi = lh[2L],
+                    kind = if (prof) "profile" else "wald-log"),
+    lr = data.frame(par = nm, stat = lr, p = if (lr > 0) {
+      0.5 * stats::pchisq(lr, 1, lower.tail = FALSE)
+    } else {
+      1
+    }),
+    notes = .cmnt(nm, sl, lh, j, lr, qb)
+  )
+}
+
+#' The notes of .cmone(): no standard error, no upper or no lower limit.
+#' @noRd
+.cmnt <- function(nm, sl, lh, j, lr, qb) {
+  c(
+    if (is.na(sl)) {
+      paste0(nm, ": the Hessian gives log ", nm,
+             " no positive variance, so no standard error")
+    },
+    if (j == 1L && is.infinite(lh[2L]) ||
+          j == 2L && is.infinite(lh[2L]) && lr > qb) {
+      paste0(nm, ": the profile likelihood stays in the region: no ",
+             "upper limit")
+    },
+    if (j == 2L && lh[1L] == 0) {
+      "theta: the profile likelihood stays in the region: no lower limit"
+    }
+  )
 }

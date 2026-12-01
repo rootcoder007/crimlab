@@ -354,19 +354,26 @@ sgbst <- function(x, y, fam = c("binomial", "gaussian", "poisson",
   ctl[2L] <- nsplit
   r <- .Call(C_clab_r_sgbst, x, xi$ncat, d, alpha, a$y, w, as.integer(ctl),
              shr, bag, seed, NULL, 0L)
+  o <- .bstobj(r, n, d, a$lev, cv, ctl[1L], shr, nsplit, fam, alpha, xi)
+  o$pred <- .bstprd(o, newx, "response", o$ntree)
+  o
+}
+
+#' The sgbst object (without pred) from the C fit r of n rows.
+#' @noRd
+.bstobj <- function(r, n, d, lev, cv, ntree, shr, nsplit, fam, alpha, xi) {
   # the cut point of a leaf or of a split on categories, unused, as 0
   r$mdl$cut[r$mdl$var < 0L | r$mdl$cat >= 0L] <- 0
   if (d == 6L) {
-    r$fit <- matrix(r$fit, n, length(a$lev), dimnames = list(NULL, a$lev))
+    r$fit <- matrix(r$fit, n, length(lev), dimnames = list(NULL, lev))
   }
   o <- list(f0 = r$f0, fit = r$fit, pred = NULL, dev = r$dev,
-            cvtab = cv$tab, cvpath = cv$path, ntree = as.integer(ctl[1L]),
+            cvtab = cv$tab, cvpath = cv$path, ntree = as.integer(ntree),
             shr = shr, nsplit = as.integer(nsplit), fam = fam,
-            alpha = alpha, lev = a$lev,
+            alpha = alpha, lev = lev,
             infl = .bstinf(r$infl, xi$nm), xi = xi[-1L],
-            mdl = .bstmdl(xi, fam, a$lev, r, ctl[1L]))
+            mdl = .bstmdl(xi, fam, lev, r, ntree))
   class(o) <- "sgbst"
-  o$pred <- .bstprd(o, newx, "response", o$ntree)
   o
 }
 
@@ -556,8 +563,8 @@ plot.sgbst <- function(x, ...) {
   e / rowSums(e)
 }
 
-#' The kept model of sgbst() ("crimlab model"): the head, the columns'
-#' categories, the family, the classes, f0, the trees.
+#' The kept model of sgbst() ("crimlab model"): the head, the categories
+#' of the columns, the family, the classes, f0, the trees.
 #' @noRd
 .bstmdl <- function(xi, fam, lev, r, ntree) {
   c(.lrhead("sgbst", xi$nm),

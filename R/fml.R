@@ -71,18 +71,7 @@
     attr(m, "var") <- character(0)
     return(m)
   }
-  if (is.atomic(x) && is.null(dim(x))) {
-    x <- data.frame(x)
-    names(x) <- what
-  }
-  if (is.matrix(x)) x <- as.data.frame(x, stringsAsFactors = FALSE)
-  if (!is.data.frame(x)) {
-    .ckstop(fn, "`%s` must be a vector, a matrix or a data frame", what)
-  }
-  if (nrow(x) != n) {
-    .ckstop(fn, "`%s` must have one row per case (%d), not %d", what, n,
-            nrow(x))
-  }
+  x <- .fmdf(x, n, what, fn)
   nm <- names(x)
   nm[!nzchar(nm)] <- paste0(what, which(!nzchar(nm)))
   # a name twice would keep only the last such column (as apx.R refuses)
@@ -115,6 +104,25 @@
   m <- if (length(cols)) do.call(cbind, cols) else matrix(0, n, 0L)
   attr(m, "var") <- var
   m
+}
+
+#' The input of .fmmat() as a data frame of n rows (a vector becomes its
+#' one column, named `what`).
+#' @noRd
+.fmdf <- function(x, n, what, fn) {
+  if (is.atomic(x) && is.null(dim(x))) {
+    x <- data.frame(x)
+    names(x) <- what
+  }
+  if (is.matrix(x)) x <- as.data.frame(x, stringsAsFactors = FALSE)
+  if (!is.data.frame(x)) {
+    .ckstop(fn, "`%s` must be a vector, a matrix or a data frame", what)
+  }
+  if (nrow(x) != n) {
+    .ckstop(fn, "`%s` must have one row per case (%d), not %d", what, n,
+            nrow(x))
+  }
+  x
 }
 
 #' level: one number strictly between 0 and 1.
