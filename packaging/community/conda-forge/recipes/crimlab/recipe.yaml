@@ -55,9 +55,9 @@ about:
     weigh DNA and score-based evidence, evaluate a policy, audit a risk
     score, and describe sentences, custody and crime places.
   license: GPL-3.0-or-later
+  # COPYING from 0.1.0 on; the releases before it carry LICENSE
   license_file:
-    - COPYING
-    - NOTICE
+    - "{COPYING,LICENSE,NOTICE}"
 
 extra:
   recipe-maintainers:
