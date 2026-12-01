@@ -29,7 +29,8 @@ lrdg(drinks, sex, f = 2, m = 3)
 
 - f, m:
 
-  The thresholds for women and for men.
+  The thresholds for women and for men. Defaults `f = 4`, `m = 5` for
+  `hvydrk()` and `f = 2`, `m = 3` for `lrdg()`.
 
 ## Value
 
@@ -46,6 +47,14 @@ Alcohol and Health, which gives a continuum of risk by drinks a week and
 no daily limit by sex; the survey variables, and so the defaults here,
 are those of 2011.
 
+The limits are by sex, so `sex` is the respondent's sex (in the Canadian
+surveys the sex that routes the drinking items), not gender; a gender
+variable gives other rows where the two differ. The United States' heavy
+drinking of the Behavioral Risk Factor Surveillance System, more than 7
+drinks a week for women and 14 for men (its variable `_RFDRHV8`, from
+the weekly drinks `_DRNKWK2` and the sex `_SEX`), is
+`lrdg(drinks, sex, f = 7, m = 14)` with the drinks of a week.
+
 Errors: `drinks` not numeric or negative; `sex` not `"male"` or
 `"female"`; `f` or `m` not one number from 0; `drinks` and `sex` of
 different lengths (a length of 1 is repeated).
@@ -53,6 +62,27 @@ different lengths (a length of 1 is repeated).
 A `clpre` list from
 [`clprep()`](https://rootcoder007.github.io/crimlab/reference/clprep.md)
 may be given as `drinks`: its elements fill the arguments.
+
+## Setting and notation
+
+For person \\i\\, \\d_i\\ the drinks and \\t\_{s_i}\\ the threshold of
+the person's sex (\\t_f\\ = `f`, \\t_m\\ = `m`): `hvydrk()` is \\1\\d_i
+\ge t\_{s_i}\\\\ and `lrdg()` is \\1\\d_i \> t\_{s_i}\\\\.
+
+## Algorithm
+
+One comparison per value, vectorised (a length-1 `drinks` or `sex` is
+repeated); a missing `drinks` gives `NA`. Fractional drinks are compared
+as they are, not rounded.
+
+## Assumptions
+
+The drinks are standard drinks of the guideline's standard (13.45 g in
+Canada) and were counted over the period the definition names (one
+occasion; one day). The flags are survey definitions, not measures of
+blood alcohol: see
+[`ebac()`](https://rootcoder007.github.io/crimlab/reference/ebac.md) for
+that.
 
 ## References
 

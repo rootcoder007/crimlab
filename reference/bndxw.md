@@ -35,8 +35,8 @@ bndxw(from, to, x, unit, w = NULL)
 
 - w:
 
-  `NULL` (every link weight 1), or the share of each link: numbers from
-  0.
+  `NULL` (default; every link weight 1), or the share of each link:
+  numbers from 0.
 
 ## Value
 
@@ -45,6 +45,29 @@ A list: `tab`, a data frame with one row per target (`to`, `value`);
 share, the first of ties; `share`, that share; `wsum`, the sum of its
 shares, 1 when nothing is lost or counted twice); `lost`, the total of
 the records whose area is not in `from`; `unmatched`, those areas.
+
+## Details
+
+With \\X_s\\ the total of the records of source \\s\\ and \\w\_{st}\\
+the share of the link from \\s\\ to \\t\\, \$\$V_t = \sum\_{links\\
+(s,t)} w\_{st} X_s, \quad wsum_s = \sum_t w\_{st};\$\$ a source with
+\\wsum_s \ne 1\\ loses or double-counts part of its value. Area weights
+assume the counts are spread evenly over a source, which crime rarely
+is: a crosswalked count is an estimate.
+
+Errors: link and record vectors of different lengths, negative or
+non-finite `w`, non-finite `x`.
+
+**Notation.** Links \\(s, t)\\ from source to target areas with shares
+\\w\_{st}\\ (1 without `w`); records with value \\x\\ in source area
+`unit`.
+
+**Algorithm.** The records are totalled by source, then distributed over
+the links; closed form.
+
+**Assumptions.** The value of a source is spread over its targets in
+proportion to the shares (area weights assume an even spread), as said
+above.
 
 ## Examples
 

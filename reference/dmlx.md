@@ -14,9 +14,9 @@ results can be matched with other software fold for fold.
 dmlx(
   y,
   d,
-  x,
+  x = NULL,
   model = "plr",
-  fold,
+  fold = NULL,
   z = NULL,
   s = NULL,
   t = NULL,
@@ -37,7 +37,8 @@ dmlx(
   stk = c("glm", "lasso", "forest"),
   nstk = 5,
   disc = FALSE,
-  seed = 1
+  seed = 1,
+  arm = FALSE
 )
 ```
 
@@ -54,30 +55,41 @@ dmlx(
 
 - x:
 
-  The covariates: a numeric matrix, one row per observation.
+  The covariates: a numeric matrix, one row per observation; may be
+  `NULL` when `pred` is given (no learner then reads it).
 
 - model:
 
   One of `"plr"`, `"pliv"`, `"irm"`, `"iivm"`, `"aipw"`, `"tmle"`,
-  `"did"`, `"didcs"`, `"ssm"`.
+  `"did"`, `"didcs"`, `"ssm"`. Default `"plr"`.
 
 - fold:
 
   The fold of each row, whole numbers from 1 to the number of folds (at
   least 2), each used; or a matrix of them, one column per repetition of
-  the cross-fitting.
+  the cross-fitting. `NULL` (the default) without `pred`: five folds of
+  sizes that differ by at most one, the rows dealt at random from `seed`
+  by the generator
+  [`suplrn()`](https://rootcoder007.github.io/crimlab/reference/suplrn.md)
+  deals its folds with (the same folds in R, on the command line and in
+  Python; at least five rows). With `pred` given, `NULL` puts every row
+  in one fold: for `"atte"` the treated share is then that of the whole
+  sample.
 
 - z:
 
-  The instrument (`"pliv"`; 0 and 1 for `"iivm"`), else `NULL`.
+  The instrument (`"pliv"`; 0 and 1 for `"iivm"`), else `NULL` (the
+  default).
 
 - s:
 
-  For `"ssm"`, 1 where the outcome is observed and 0 where not.
+  For `"ssm"`, 1 where the outcome is observed and 0 where not; else
+  `NULL` (the default).
 
 - t:
 
-  For `"didcs"`, the period of each row, 0 or 1.
+  For `"didcs"`, the period of each row, 0 or 1; else `NULL` (the
+  default).
 
 - score:
 
@@ -98,46 +110,55 @@ dmlx(
   training folds), or `"forest"` (the random forest of
   [`rfor()`](https://rootcoder007.github.io/crimlab/reference/rfor.md)
   with `ntree` trees and `mtry` columns per split, nodes of 5 rows, or
-  10 for a probability, left unsplit), or `"stack"` (the super learner
-  of
+  10 for a probability, left unsplit), `"cart"` (the regression tree of
+  [`cartr()`](https://rootcoder007.github.io/crimlab/reference/cartr.md)
+  with `minsplit = 20`, `minbkt = 7` and `cp = 0.01`; its leaf means are
+  the probabilities for a 0/1 target), `"boost"` (the boosting of
+  [`sgbst()`](https://rootcoder007.github.io/crimlab/reference/sgbst.md):
+  squared error, or the binomial deviance for a 0/1 target, `ntree`
+  trees of 3 splits, shrinkage 0.1, half the rows per tree, nodes of at
+  least 10 rows, drawn from `seed`), or `"stack"` (the super learner of
   [`suplrn()`](https://rootcoder007.github.io/crimlab/reference/suplrn.md)
   over the learners `stk`, fitted on `nstk` inner folds of each training
-  set).
+  set). Default `"lasso"`.
 
 - lrnd:
 
   The learner of the treatment, instrument and selection nuisances, from
-  the same choices.
+  the same choices. Default `lrn`.
 
 - alpha:
 
-  The mixing parameter of `"enet"`, from 0 to 1.
+  The mixing parameter of `"enet"`, from 0 to 1. Default `0.5`.
 
 - nlam:
 
   The number of penalties on each elastic net path, at most 67108864
-  (2^26).
+  (2^26). Default `100`.
 
 - nfin:
 
   The number of inner folds that choose the penalty, at least 2 and at
-  most the rows of `x`.
+  most the rows of `x`. Default `5`.
 
 - tol, scr:
 
   The convergence threshold and the screening of the elastic net
   learners, as in
   [`enpath()`](https://rootcoder007.github.io/crimlab/reference/enpath.md).
+  Defaults `tol = 1e-7`, `scr = TRUE`.
 
 - hon:
 
   `TRUE` for honest forests, on half-samples without replacement with
   `imb = 0.05`, as 'grf' grows them (see
   [`rfor()`](https://rootcoder007.github.io/crimlab/reference/rfor.md)).
+  Default `FALSE`.
 
 - ntree:
 
-  The number of trees of `"forest"`: a whole number, at least 1.
+  The number of trees of `"forest"` and of `"boost"`: a whole number, at
+  least 1 (default 500).
 
 - mtry:
 
@@ -156,14 +177,15 @@ dmlx(
 
 - clu:
 
-  `NULL`, or the cluster of each row (whole numbers from 1 to the number
-  of clusters, each used), for `"plr"` and `"pliv"`; folds must then be
-  constant within clusters. For two-way clustering, a matrix of two such
-  columns, one per kind of cluster; `fold` is then a matrix of two
-  columns, the fold of each row's cluster of each kind (constant within
-  it), the test set of each pair of folds is the rows in both and its
-  training set the rows in neither, and the variance is the two-way form
-  of Chiang et al. (2022) as 'DoubleML' computes it.
+  `NULL` (the default: no clusters), or the cluster of each row (whole
+  numbers from 1 to the number of clusters, each used), for `"plr"` and
+  `"pliv"`; folds must then be constant within clusters. For two-way
+  clustering, a matrix of two such columns, one per kind of cluster;
+  `fold` is then a matrix of two columns, the fold of each row's cluster
+  of each kind (constant within it), the test set of each pair of folds
+  is the rows in both and its training set the rows in neither, and the
+  variance is the two-way form of Chiang et al. (2022) as 'DoubleML'
+  computes it.
 
 - pred:
 
@@ -175,22 +197,28 @@ dmlx(
 - stk:
 
   The learners of `"stack"`, each named once, from the other choices of
-  `lrn`.
+  `lrn`. Default `c("glm", "lasso", "forest")`.
 
 - nstk:
 
-  The number of inner folds of `"stack"`, at least 2.
+  The number of inner folds of `"stack"`, at least 2. Default `5`.
 
 - disc:
 
   `TRUE` for the discrete super learner in `"stack"` (the one learner of
   least cross-validated risk), `FALSE` for non-negative weights summing
-  to 1.
+  to 1. Default `FALSE`.
 
 - seed:
 
-  The seed of the inner folds and of the forests: one number, at least
-  0.
+  The seed of the inner folds and of the forests: one number, at
+  least 0. Default `1`.
+
+- arm:
+
+  `TRUE` to add the mean outcome under each arm, with its standard error
+  (models `"irm"`, `"aipw"` and `"tmle"`, one column of `fold`); see
+  Details. Default `FALSE`.
 
 ## Value
 
@@ -198,7 +226,10 @@ A list: `coef` and `se`, the estimate and its standard error; `reps`, a
 data frame with each repetition's `coef` and `se`; `psia` and `psib`,
 the score elements (one column per repetition; the estimate solves
 `mean(psia * coef + psib) = 0`); `pred`, the out-of-fold predictions, an
-array named by nuisance.
+array named by nuisance; with `arm = TRUE`, `arm`, a data frame with
+rows `mu1` and `mu0` (`term`, `est`, `se`), and `score`, the n x 2
+doubly robust scores (`g0`, `g1`) of the average effect (`NULL` for
+`"atte"`; see Details).
 
 ## Details
 
@@ -210,7 +241,8 @@ The models are those of 'DoubleML', with its scores and its defaults:
   `y - theta0 d` with `theta0` from the partialling-out score);
 
 - `"pliv"`, the partially linear IV model with one instrument `z`
-  (nuisances `l`, `m = E[z | x]`, `r = E[d | x]`, and `g` for `"iv"`);
+  (nuisances `l`, `m = E[z | x]`, \\r = E\[d \| x\]\\, and `g` for
+  `"iv"`);
 
 - `"irm"`, the interactive regression model for a 0/1 treatment, score
   `"ate"` or `"atte"` (nuisances `g0`, `g1`, the outcome regressions
@@ -231,7 +263,7 @@ The models are those of 'DoubleML', with its scores and its defaults:
 
 - `"ssm"`, the average effect when the outcome is observed only where
   `s` is 1, missing at random given `d` and `x` (Bia, Huber and Laffers
-  2023; nuisances `pi = P(s = 1 | d, x)`, `m`, `g0`, `g1`);
+  2024; nuisances `pi = P(s = 1 | d, x)`, `m`, `g0`, `g1`);
 
 - `"aipw"` and `"tmle"`, the average effect of a 0/1 treatment from the
   nuisances of `"irm"`: augmented inverse probability weighting, with
@@ -243,12 +275,145 @@ The partialling-out score is Neyman-orthogonal, the AIPW term is
 unbiased when either nuisance is right, and the estimate is the root of
 the empirical score: see `proof("dmlx")`.
 
-The estimate solves the mean of the score over all folds (DoubleML's
-`"dml2"`); its variance is `mean(psi^2) / mean(psi_a)^2 / n`, or, with
-clusters (one-way, models `"plr"` and `"pliv"`), the cluster-robust form
-of Chiang et al. (2022). With several repetitions of the folds (columns
-of `fold`), the estimate is the median over repetitions and the variance
-the median of `var + (theta_r - theta)^2`.
+Every score is linear in the parameter, \\\psi_i(\theta) = \psi^a_i
+\theta + \psi^b_i\\, with the nuisances at their out-of-fold
+predictions. For `"plr"` with `"po"`, \\\psi^a_i = -(d_i - \hat m_i)^2\\
+and \\\psi^b_i = (y_i - \hat l_i)(d_i - \hat m_i)\\; for `"irm"` with
+`"ate"`, \\\psi^a_i = -1\\ and \$\$\psi^b_i = \hat g_1(x_i) - \hat
+g_0(x_i) + \frac{d_i (y_i - \hat g_1(x_i))}{\hat m(x_i)} - \frac{(1 -
+d_i)(y_i - \hat g_0(x_i))}{1 - \hat m(x_i)}.\$\$ The estimate is
+\\\hat\theta = -\sum_i \psi^b_i / \sum_i \psi^a_i\\ over all folds
+(DoubleML's `"dml2"`), and its variance \\n^{-1} \overline{\psi^2} /
+\overline{\psi^a}^2\\, or, with clusters (one-way, models `"plr"` and
+`"pliv"`), the cluster-robust form of Chiang et al. (2022). With several
+repetitions of the folds (columns of `fold`), the estimate is the median
+over repetitions and the variance the median of \\\hat\sigma_r^2 +
+(\hat\theta_r - \hat\theta)^2\\.
+
+The estimate is causal only under the model's own assumptions (no
+unmeasured confounding given `x` for `"plr"` and `"irm"`, a valid
+instrument for `"pliv"` and `"iivm"`, parallel trends for `"did"`);
+flexible learners do not remove the need for them. Results depend on the
+folds: report several repetitions.
+
+Errors: `x` with fewer than four rows or no column; `y` not one number
+per row (finite where `s` is 1 for `"ssm"`); `d`, `z`, `s` or `t` not of
+the form the model needs; `model`, `score`, `lrn` or `lrnd` not one of
+theirs, or a `score` the model does not take; `fold` not one row per
+row, not finite, not numbering the same folds in every column; `clu`
+with a model other than `"plr"` and `"pliv"`, or folds not constant
+within clusters; `nlam`, `nfin`, `nstk` or `trim` out of range; `pred`
+of the wrong shape or not finite; a learner that fails on a training
+set.
+
+With `arm = TRUE` the effect is split into the mean outcome under
+treatment and under control, whose difference is `coef`. For the average
+effect (`"irm"` with `"ate"`, `"aipw"`), with \\g_0\\, \\g_1\\ the
+outcome regressions and \\m\\ the propensity, \$\$\psi\_{1i} = g\_{1i} +
+d_i (y_i - g\_{1i}) / m_i, \quad \psi\_{0i} = g\_{0i} + (1 - d_i) (y_i -
+g\_{0i}) / (1 - m_i),\$\$ each mean the mean of its \\\psi\\; for the
+effect on the treated (`"atte"`), with \\q\\ the treated share of the
+row's fold, \$\$\mu_1 = \frac{\sum_i d_i y_i / q_i}{\sum_i d_i / q_i},
+\quad \mu_0 = \frac{\sum_i \\d_i g\_{0i} + m_i (1 - d_i) (y_i - g\_{0i})
+/ (1 - m_i)\\ / q_i}{\sum_i d_i / q_i},\$\$ the mean among the treated
+and the mean they would have had untreated. Each standard error is the
+effect's rule applied to the arm's score (the standard deviation over
+\\\sqrt n\\ for `"aipw"`, as
+[`aipwx()`](https://rootcoder007.github.io/crimlab/reference/aipwx.md)
+and the 'AIPW' package). For `"tmle"` the means are the plug-in means of
+the fluctuated outcome predictions, each with the standard deviation of
+its arm's influence function.
+
+With `arm = TRUE` and the average effect (`"irm"` with `"ate"`,
+`"aipw"`, `"tmle"`) the result also holds `score`, the n x 2 matrix of
+the doubly robust scores of the two arms, columns `g0` and `g1`: row
+\\i\\ holds \\(\psi\_{0i}, \psi\_{1i})\\ above, with the out-of-fold
+nuisances and the propensity clipped to \\\[t, 1 - t\]\\ as the estimate
+clips it; for `"tmle"`, \\\psi\_{1i} = q\_{1i} + d_i (y_i - q\_{1i}) /
+\max(m_i, t)\\ and \\\psi\_{0i} = q\_{0i} + (1 - d_i)(y_i - q\_{0i}) /
+\max(1 - m_i, t)\\, with \\q\\ the fluctuated predictions. The column
+means are `mu0` and `mu1` (for `"tmle"` to the convergence of the
+fluctuation, about \\10^{-13}\\), and `g1 - g0` are the effect scores
+whose mean is `coef`. These are the scores
+[`polval()`](https://rootcoder007.github.io/crimlab/reference/polval.md),
+[`ratetc()`](https://rootcoder007.github.io/crimlab/reference/ratetc.md),
+[`cateq()`](https://rootcoder007.github.io/crimlab/reference/cateq.md),
+[`catcal()`](https://rootcoder007.github.io/crimlab/reference/catcal.md),
+[`blproj()`](https://rootcoder007.github.io/crimlab/reference/blproj.md),
+[`poltr()`](https://rootcoder007.github.io/crimlab/reference/poltr.md),
+[`cstcrv()`](https://rootcoder007.github.io/crimlab/reference/cstcrv.md),
+[`cfrst()`](https://rootcoder007.github.io/crimlab/reference/cfrst.md)
+and
+[`ctrhon()`](https://rootcoder007.github.io/crimlab/reference/ctrhon.md)
+take as `score`; they also take the result of `dmlx()` itself there. On
+the treated (`"atte"`) no such per-row arm scores exist (the estimate is
+a ratio of sums) and `score` is `NULL`.
+
+Nuisances learned elsewhere (or on the whole sample, as
+[`aipwx()`](https://rootcoder007.github.io/crimlab/reference/aipwx.md)
+fits them) go in `pred`; `fold = NULL` and `x = NULL` then give the
+closed form on all rows. The cross-fitted estimate needs the folds:
+without them, predictions fitted on the same rows they are evaluated on
+can bias the estimate when the learners are flexible.
+
+Errors, beyond each argument's own: `x` `NULL` without `pred`, or `fold`
+`NULL` without `pred` when there are fewer than five rows or `seed` is
+not a number from 0; `arm = TRUE` for another model or with several
+columns of `fold`; an arm mean that is not finite.
+
+## Setting and notation
+
+Observations \\i = 1, \dots, n\\ with outcome \\y_i\\, treatment \\d_i\\
+(the \\D_i\\ of the shared notation), covariates \\x_i\\, instrument
+\\z_i\\ where the model has one; folds \\k(i)\\, \\K\\ of them;
+nuisances \\\eta = (l, m, r, g, g_0, g_1, \dots)\\ predicted for row
+\\i\\ by learners fitted without fold \\k(i)\\; \\\psi(W_i; \theta,
+\eta) = \psi_a \theta + \psi_b\\ the linear orthogonal score of `"plr"`,
+`"pliv"`, `"irm"` and `"iivm"`, \\\hat\theta = -\sum \psi_b / \sum
+\psi_a\\ (DML2, all folds pooled), \\\hat J = n^{-1}\sum \psi_a\\ and
+\\\mathrm{se} = \\n^{-1} \sum \psi_i^2 / \hat J^2 / n\\^{1/2}\\; \\t\\ =
+`trim`.
+
+## Forest propensities
+
+The default `mtry` of `"forest"`, \\\min(\lceil \sqrt p + 20 \rceil,
+p)\\ (the rule of 'grf', chosen for
+[`rfor()`](https://rootcoder007.github.io/crimlab/reference/rfor.md) by
+prediction error with 20 and 200 columns), is every column when \\p \le
+26\\. The trees are then bagged trees grown to nodes of 10 rows,
+strongly correlated with each other, and with coarse covariates (integer
+codes) their out-of-fold propensities pile up at 0 and 1. The scores
+then carry weights \\1 / \hat m\\ and \\1 / (1 - \hat m)\\ of up to \\1
+/ t\\, and the estimate itself is more variable: its standard error is
+wide because the estimate is, not because the variance formula is wrong.
+On the welfare experiment of the General Social Survey made
+observational by selecting rows on age and political views (9078 rows,
+six integer covariates, true propensities from 0.15 to 0.85),
+`model = "irm"`, `lrn = "forest"`, `ntree = 200` and `trim = 0.01` gave
+out-of-fold propensities from 0 to 1 (3.3 per cent outside 0.02 to 0.98)
+and a standard error of 0.037; on the same folds `mtry = 2` gave 0.013
+and `hon = TRUE` 0.011, and 'grf' 0.012 on the same rows. In 100
+simulated samples of 2000 rows with such covariates (`dev/dmlcov.R`),
+the 95 per cent intervals covered the true effect in 95, 97 and 96 per
+cent of the samples for the default forests, honest forests
+(`hon = TRUE`) and a forest outcome with a logistic propensity
+(`lrnd = "glm"`), with mean standard errors 0.066, 0.025 and 0.033
+against standard deviations of the estimates of 0.060, 0.028 and 0.028:
+the default is valid but wasteful. For propensities from a forest with
+few columns use `hon = TRUE`, a smaller `mtry`, or another `lrnd`, and
+look at the range of `pred[, "m", ]` first; trimming bounds the scores,
+it does not make the propensities right.
+
+## Worked example
+
+The tutorial of the Golub Capital Social Impact Lab (2023, ch. 3)
+derives the AIPW estimator step by step on the public GSS
+welfare-wording data. On a subsample drawn by the rule of its sec. 3.3
+(not the tutorial's draw: seed 1, 9078 rows),
+`dmlx(model = "aipw", lrn = "lasso")` with five folds gives -0.357
+(standard error 0.0099); the tutorial prints -0.355 (0.0090) for its own
+draw (sec. 3.6). The two agree to the second decimal; the draws differ,
+so closer agreement is not expected.
 
 ## References
 
@@ -272,7 +437,7 @@ difference-in-differences models. *The Econometrics Journal*, 23(2),
 177-191.
 [doi:10.1093/ectj/utaa001](https://doi.org/10.1093/ectj/utaa001)
 
-Bia, M., Huber, M. and Laffers, L. (2023). Double machine learning for
+Bia, M., Huber, M. and Laffers, L. (2024). Double machine learning for
 sample selection models. *Journal of Business and Economic Statistics*,
 42(3), 958-969.
 [doi:10.1080/07350015.2023.2271071](https://doi.org/10.1080/07350015.2023.2271071)
@@ -281,6 +446,10 @@ Gruber, S. and van der Laan, M. J. (2012). tmle: an R package for
 targeted maximum likelihood estimation. *Journal of Statistical
 Software*, 51(13), 1-35.
 [doi:10.18637/jss.v051.i13](https://doi.org/10.18637/jss.v051.i13)
+
+Golub Capital Social Impact Lab (2023). *Machine Learning-based Causal
+Inference Tutorial* (version of 11 May 2023).
+<https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/>
 
 ## Examples
 
@@ -294,4 +463,22 @@ fold <- sample(rep(1:5, length.out = n))
 r <- dmlx(y, d, x, "plr", fold, lrn = "glm", lrnd = "glm")
 c(r$coef, r$se)
 #> [1] 0.52843259 0.04737872
+# the arm means from given nuisances, all rows one fold
+dt <- rbinom(n, 1, plogis(x[, 1]))
+yt <- dt + x[, 1] + rnorm(n)
+pr <- cbind(g0 = x[, 1], g1 = 1 + x[, 1], m = plogis(x[, 1]))
+a <- dmlx(yt, dt, model = "aipw", pred = pr, arm = TRUE)
+a$arm
+#>   term         est         se
+#> 1  mu1  1.00871621 0.07455171
+#> 2  mu0 -0.00171465 0.07586316
+colMeans(a$score)
+#>          g0          g1 
+#> -0.00171465  1.00871621 
+# the result goes straight to the policy and heterogeneity functions
+polval(pol = x[, 1] > 0, score = a)$est
+#>    term       est         se        lo        hi  z  p
+#> 1 value 0.4625039 0.08661767 0.2927364 0.6322715 NA NA
+try(dmlx(yt, dt, model = "plr", pred = pr[, 1:2], arm = TRUE))
+#> Error : dmlx: `arm` is for models "irm", "aipw" and "tmle".
 ```

@@ -47,12 +47,12 @@ spwt(
 
 - type:
 
-  `"knn"`, `"band"` or `"contig"`.
+  `"knn"`, `"band"` or `"contig"` (default `"knn"`).
 
 - k:
 
   For `"knn"`: the number of neighbours, from 1 to the number of points
-  less 1.
+  less 1 (default 4).
 
 - d:
 
@@ -67,15 +67,15 @@ spwt(
 - idw:
 
   The power of the inverse distance: 0 (binary weights) or more; above 0
-  it needs the points.
+  it needs the points (default 0).
 
 - style:
 
-  `"row"` or `"raw"`.
+  `"row"` or `"raw"` (default `"row"`).
 
 - metric:
 
-  `"euclid"` or `"manhattan"` (`|dx| + |dy|`).
+  `"euclid"` or `"manhattan"` (`|dx| + |dy|`). Default `"euclid"`.
 
 - lonlat:
 
@@ -92,6 +92,39 @@ A list: `n` (the number of units), and one element per neighbour pair,
 in order of unit then neighbour: `i`, `j` (integer unit numbers), `d`
 (their distance, `NA` for contiguity without points) and `w` (the
 weight). `x` may be `NULL` for contiguity with binary weights.
+
+## Details
+
+For units \\i = 1, \dots, n\\ at points \\s_i\\ with distance
+\\d\_{ij}\\ (`metric = "euclid"`: \\\lVert s_i - s_j \rVert_2\\;
+`"manhattan"`: \\\|\Delta x\| + \|\Delta y\|\\; with `lonlat = TRUE`
+both are taken on the Lambert azimuthal equal-area projection of
+[`eqproj()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md)
+about the centre of the points, in metres), the neighbour set \\N(i)\\
+is \$\$N(i) = \begin{cases} \text{the } k \text{ units } j \ne i \text{
+of smallest } d\_{ij} & \text{knn} \\ \\j \ne i : d\_{ij} \le d\\ &
+\text{band} \\ \\j : j \in nb_i\\ & \text{contig} \end{cases}\$\$ (for
+knn, ties at the \\k\\-th distance go to the lower row number, so
+\\\|N(i)\| = k\\ exactly and the relation need not be symmetric). The
+raw and row-standardised weights are \$\$w^{0}\_{ij} = \begin{cases} 1 &
+\alpha = 0 \\ d\_{ij}^{-\alpha} & \alpha \> 0 \end{cases}, \qquad
+w\_{ij} = \frac{w^0\_{ij}}{\sum\_{k \in N(i)} w^0\_{ik}}\\ (\text{row}),
+\quad w\_{ij} = w^0\_{ij}\\ (\text{raw}),\$\$ for \\j \in N(i)\\ and 0
+otherwise, \\\alpha\\ = `idw`. With row standardisation each unit with
+neighbours has weights summing to 1, so \\S_0 = \sum\_{ij} w\_{ij}\\ is
+the number of such units. Inverse-distance weights need every neighbour
+distance positive: two neighbours at the same place are refused. Only
+the pairs with \\j \in N(i)\\ are returned (sparse form). The k nearest
+neighbours are found on a grid of cells holding about \\k + 1\\ points
+each, searched ring by ring until no closer point can remain; the result
+is exact.
+
+**Notation, algorithm and assumptions.** The symbols are those of the
+display above. The band set holds every pair within `d`; the contiguity
+set is `nb` as given. The weights encode an assumption the statistics
+that use them inherit: that interaction falls off as the chosen
+neighbourhood says; results can change with `k`, `d` or the style, so a
+choice made after seeing the results is not neutral.
 
 ## References
 

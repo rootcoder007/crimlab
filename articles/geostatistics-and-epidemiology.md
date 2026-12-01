@@ -17,8 +17,9 @@ The classical estimator of Matheron (1963): half the mean squared
 difference of the values over the pairs of points whose distance falls
 in each of `nbins` equal bins of (0, cutoff\] (the first bin closed at
 0). Bins without pairs are left out. The semivariogram describes how
-dissimilar values become with distance, the first step of kriging: rates
-of a crime, a disease or a survey outcome measured at places.
+dissimilar values become with distance and is the first step of kriging,
+for example of the rates of a crime, a disease or a survey outcome
+measured at places.
 
 ``` r
 
@@ -49,8 +50,8 @@ vgemp(p, v = v)
 [`vgfit()`](https://rootcoder007.github.io/crimlab/reference/vgfit.md):
 Fits the nugget, partial sill and range of a spherical, exponential or
 Gaussian covariance model by maximising the Gaussian log-likelihood of
-the values about a constant mean (Mardia and Marshall 1984). The search
-is the Nelder-Mead simplex of R’s
+the values about their mean (Mardia and Marshall 1984). The search is
+the Nelder-Mead simplex of R’s
 [`optim()`](https://rdrr.io/r/stats/optim.html) (at most 800
 evaluations) on the logarithms of the three parameters, from 0.1 and 0.9
 of the variance of the values and a quarter of the largest distance. The
@@ -119,8 +120,8 @@ bkrig(p, v = v, blocks = list(rbind(c(0, 0), c(0.5, 0.5)),
                               rbind(c(0.5, 0.5), c(1, 1))),
       range = 0.3)
 #>         est        se
-#> 1 0.3357770 0.1852905
-#> 2 0.7159535 0.2114923
+#> 1 0.3144136 0.1899560
+#> 2 0.7393122 0.2033575
 ```
 
 ### Leave-one-out cross-validation of ordinary kriging
@@ -267,7 +268,10 @@ spxy(spobj(data.frame(lon = 1:3, lat = 1:3)))
 
 [`crsof()`](https://rootcoder007.github.io/crimlab/reference/crsof.md):
 Gives the system as its EPSG code and a label in the style of WKT2,
-never as a PROJ string.
+never as a PROJ string. The label is not a full WKT2 definition: it is
+`GEOGCRS["WGS 84", EPSG:4326]` for 4326,
+`PROJCRS["WGS 84 / Pseudo-Mercator", EPSG:3857]` for 3857 and
+EPSG:` for any other code.`
 
 ``` r
 
@@ -286,7 +290,8 @@ Describes an interactive map of the points as data, for a mapping
 library to draw: the tile provider, the centre (the mean longitude and
 latitude), a zoom level and the points in longitude and latitude. Web
 Mercator coordinates (EPSG:3857) are taken back to longitude and
-latitude by the inverse of the spherical Mercator projection.
+latitude by the inverse of the spherical Mercator projection. Nothing is
+drawn or fetched.
 
 ``` r
 
@@ -331,6 +336,33 @@ spsamp(s, 5, seed = 1)
 #> [22] 0.03618420 0.03918600 0.03618420 0.02818869
 ```
 
+### Conditional simulation of a Gaussian random field
+
+[`grfsim()`](https://rootcoder007.github.io/crimlab/reference/grfsim.md):
+Draws realisations of a Gaussian random field at target locations that
+honour the observed values, by conditioning an unconditional simulation
+on the data through kriging (Schabenberger and Gotway 2005, sec. 7.2.2):
+the spread of the draws shows the uncertainty a single kriged map hides,
+and functions of the field (the area above a threshold) can be computed
+on each draw.
+
+``` r
+
+set.seed(1)
+p <- cbind(runif(30), runif(30))
+v <- sin(3 * p[, 1]) + rnorm(30, sd = 0.1)
+vg <- list(model = "exponential", nugget = 0.01, psill = 0.5, range = 0.3)
+g <- as.matrix(expand.grid(seq(0, 1, 0.25), seq(0, 1, 0.25)))
+s <- grfsim(p, v = v, at = g, vgm = vg, nsim = 50, seed = 2)
+cbind(pred = s$pred, simmean = rowMeans(s$sim))[1:5, ]
+#>           pred   simmean
+#> [1,] 0.4722191 0.4768013
+#> [2,] 0.7961392 0.8245608
+#> [3,] 0.9488250 0.9430265
+#> [4,] 0.8034661 0.7769791
+#> [5,] 0.5302448 0.5356515
+```
+
 ## Spatial epidemiology
 
 ### Bayes outbreak detection
@@ -340,12 +372,7 @@ The Bayes detector of `surveillance::algo.bayes()` (Riebler 2004; Hoehle
 2007) for a series of counts: at each time `t` the reference counts are
 the `w` before it (`acty = TRUE`) and, in each of the `b` years before,
 the 2 w + 1 counts around the same time of year (`freq` counts per
-year); missing counts are left out. With `s` their sum and `n` their
-number, the posterior predictive distribution of the count at `t` under
-a Poisson model with a flat prior is negative binomial of size `s + 0.5`
-and probability `n / (n + 1)`; its `1 - alpha` quantile is the upper
-bound, and a count above it raises an alarm. The same series may be
-calls for service, emergency visits or reported crimes of one kind.
+year); missing counts are left out.
 
 ``` r
 
@@ -378,10 +405,7 @@ bufexp(rec, src = src, r = 1.5)
 ### Exposure by kernel
 
 [`kerexp()`](https://rootcoder007.github.io/crimlab/reference/kerexp.md):
-The kernel-weighted density of sources at each receptor, sum_j w_j
-K(d_ij / h) / h^2, with the bivariate normal kernel exp(-u^2 / 2) / (2
-pi) or the quartic kernel `3 / pi (1 - u^2)^2` (for `u < 1`, 0 beyond)
-of Bailey and Gatrell (1995). Planar coordinates.
+Exposure by kernel
 
 ``` r
 
@@ -393,10 +417,7 @@ kerexp(rbind(c(0.2, 0.3)), src = rbind(c(0.25, 0.35), c(0.6, 0.8)),
 ### The Leroux precision matrix
 
 [`lerprc()`](https://rootcoder007.github.io/crimlab/reference/lerprc.md):
-The precision of the area effects in the model of Leroux, Lei and
-Breslow (2000), tau (rho Q + (1 - rho) I), with `Q = D - W` the
-Laplacian of the neighbour weights: independent effects at `rho = 0`,
-the intrinsic conditional autoregression at `rho = 1`.
+The Leroux precision matrix
 
 ``` r
 
@@ -410,13 +431,7 @@ lerprc(rbind(c(0, 1, 0), c(1, 0, 1), c(0, 1, 0)), 0.5, 2)
 ### The BYM2 area structure
 
 [`bym2sc()`](https://rootcoder007.github.io/crimlab/reference/bym2sc.md):
-The scaled structure of the BYM2 model of Riebler et al. (2016): the
-generalised inverse `G` of the Laplacian `Q` of the neighbour weights
-(from its eigenvalues above `tol` times the largest), the scaling factor
-`s`, the geometric mean of the diagonal of `G`, so that the structured
-effect has a generalised variance of 1, and the covariance of the area
-effects ((1 - phi) I + phi G / s) / tau. The graph must be connected and
-every area must have a neighbour.
+The BYM2 area structure
 
 ``` r
 
@@ -456,13 +471,14 @@ Adds Moran eigenvectors of the neighbour weights to the regression of
 lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and
 Griffith 2007). The Moran eigenvectors are the eigenvectors of the
 symmetrised weights (W + W’) / 2 orthogonal to the constant (computed in
-the Helmert basis), each with Moran’s I n / S0 lambda; the candidates
-are those with Moran’s I above `-1 / (n - 1)` (`"positive"`, the usual
-choice), below it, or all. Selection by `method`: `"moran"` takes the
-vector that most reduces the absolute residual Moran’s I until it is
-below `tol`; `"aic"` and `"press"` (the leave-one-out prediction error)
-while they fall; `"r2"` while R-squared rises by `tol` or more. At least
-two residual degrees of freedom are kept.
+the Helmert basis), each with Moran’s I (n / S0) lambda_k, lambda_k its
+eigenvalue and S_0 the sum of the weights; the candidates are those with
+Moran’s I above -1 / (n - 1) (`"positive"`, the usual choice), below it,
+or all. Selection by `method`: `"moran"` takes the vector that most
+reduces the absolute residual Moran’s I until it is below `tol`; `"aic"`
+and `"press"` (the leave-one-out prediction error) while they fall;
+`"r2"` while R-squared rises by `tol` or more. At least two residual
+degrees of freedom are kept.
 
 ``` r
 
@@ -476,13 +492,7 @@ evfilt(v, w, method = "aic")
 
 [`spsir()`](https://rootcoder007.github.io/crimlab/reference/spsir.md):
 The deterministic SIR model on patches (Keeling and Rohani 2008,
-sec. 7.3): the force of infection on patch `i` is beta sum_j C_ij I_j /
-N_j with the coupling C = (1 - kappa) I + kappa W~, W~ the
-row-standardised neighbour weights, so that a share `kappa` of the
-pressure comes from neighbours; recovery is at rate `gamma`. Integrated
-by the classical fourth-order Runge-Kutta method in steps of `dt`. The
-same equations describe the spread of an outbreak of violence between
-neighbourhoods in contagion models.
+sec. 7.3).
 
 ``` r
 
@@ -496,20 +506,7 @@ spsir(c(10, 0, 0), w, rep(1000, 3), beta = 0.6, gamma = 0.2,
 
 [`sfrail()`](https://rootcoder007.github.io/crimlab/reference/sfrail.md),
 [`sfcure()`](https://rootcoder007.github.io/crimlab/reference/sfrail.md):
-[`sfrail()`](https://rootcoder007.github.io/crimlab/reference/sfrail.md)
-fits the Weibull proportional hazards model with log-frailties of the
-areas under an intrinsic conditional autoregression, h(t) = rho
-t^(rho - 1) exp(x beta + u_area) (Banerjee, Wall and Carlin 2003);
-[`sfcure()`](https://rootcoder007.github.io/crimlab/reference/sfrail.md)
-the promotion-time cure model (Chen, Ibrahim and Sinha 1999), S(t) =
-exp(-theta (1 - exp(-G(t)))), theta = exp(x beta + u_area) and G(t) =
-exp(c + rho log t), whose cure fraction is `exp(-theta)`. Both maximise
-the penalised likelihood, the penalty tau u’Qu / 2 with `Q` the
-Laplacian of the neighbour weights, by Newton-Raphson from 0 on the
-analytic gradient with a Hessian by central differences, the step halved
-while the objective falls, until a step is below `tol` (200 iterations
-at most). The standard errors come from the last Hessian; the first is
-that of the log shape.
+Spatial frailty and cure models
 
 ``` r
 
@@ -553,4 +550,28 @@ spbias(d, b = c(1, 0.5, 0.25))
 #> 
 #> $ub
 #> [1] -10
+```
+
+### Poisson-lognormal regression with a CAR area effect by MCMC
+
+[`plncar()`](https://rootcoder007.github.io/crimlab/reference/plncar.md):
+Counts of crimes (or crashes) by area regressed on area covariates with
+two random effects, an unstructured lognormal one (overdispersion) and
+an intrinsic conditional autoregressive one (spatial smoothing between
+neighbouring areas), fitted by Markov chain Monte Carlo: the
+Poisson-lognormal-CAR model of CrimeStat IV and Lord, Qin and Geedipally
+(2021).
+
+``` r
+
+g <- expand.grid(r = 1:6, c = 1:6)
+w <- as.matrix(dist(g)) == 1
+set.seed(1)
+x1 <- rnorm(36)
+y <- rpois(36, 20 * exp(0.4 * x1 + 0.1 * g$r - 0.35))
+f <- plncar(y, cbind(x1 = x1), w, nsamp = 500, burn = 500)
+f$coef
+#>          term      mean         sd        lo        hi        rr
+#> 1 (Intercept) 3.0031740 0.03973203 2.9304025 3.0872651 20.149389
+#> 2          x1 0.4014084 0.05240318 0.2921439 0.5036952  1.493927
 ```

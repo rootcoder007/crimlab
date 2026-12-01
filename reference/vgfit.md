@@ -2,8 +2,8 @@
 
 Fits the nugget, partial sill and range of a spherical, exponential or
 Gaussian covariance model by maximising the Gaussian log-likelihood of
-the values about a constant mean (Mardia and Marshall 1984). The search
-is the Nelder-Mead simplex of R's
+the values about their mean (Mardia and Marshall 1984). The search is
+the Nelder-Mead simplex of R's
 [`optim()`](https://rdrr.io/r/stats/optim.html) (at most 800
 evaluations) on the logarithms of the three parameters, from 0.1 and 0.9
 of the variance of the values and a quarter of the largest distance. The
@@ -37,13 +37,40 @@ vgfit(x, y = NULL, v, model = "exponential")
 
 - model:
 
-  `"exponential"`, `"spherical"` or `"gaussian"`.
+  `"exponential"`, `"spherical"` or `"gaussian"`. Default
+  `"exponential"`.
 
 ## Value
 
 A list of class `vgfit`: `model`, `nugget`, `psill`, `range`, `loglik`
-(the log-likelihood less `n / 2 log(2 pi)`), `conv` (`TRUE` when the
-simplex converged) and `nfn` (the evaluations).
+(the log-likelihood without its constant term `-(n / 2) log(2 pi)`),
+`conv` (`TRUE` when the simplex converged) and `nfn` (the evaluations).
+
+## Details
+
+With nugget \\c_0\\, partial sill \\c_1\\ and range \\a\\, the
+semivariance at distance \\h \> 0\\ is \\\gamma(h) = c_0 + c_1 s(h)\\ (0
+at \\h = 0\\), with \$\$s(h) = \tfrac{3}{2}\tfrac{h}{a} -
+\tfrac{1}{2}\big(\tfrac{h}{a}\big)^3 \\ (h \< a),\\ 1\\ (h \ge a); \quad
+s(h) = 1 - e^{-h/a}; \quad s(h) = 1 - e^{-(h/a)^2}\$\$ for the
+spherical, exponential and Gaussian models; the covariance is \\c_0 +
+c_1 - \gamma(h)\\. For the exponential and Gaussian models `range` is a
+scale: \\s(h)\\ reaches 0.95 (the semivariance 95% of the way from the
+nugget to the sill) at about \\3a\\ and \\\sqrt{3}\\a\\.
+
+## Setting and notation
+
+As in
+[`vgemp()`](https://rootcoder007.github.io/crimlab/reference/vgemp.md);
+\\c_0\\, \\c_1\\, \\a\\ the nugget, partial sill and range, \\\mu\\ the
+constant mean (fixed at the mean of the values, not estimated with the
+covariance), \\\ell\\ the Gaussian log-likelihood.
+
+## Assumptions
+
+A Gaussian, second-order stationary, isotropic process with the chosen
+covariance family; the likelihood can have several local maxima, and the
+simplex returns the one it reaches.
 
 ## References
 

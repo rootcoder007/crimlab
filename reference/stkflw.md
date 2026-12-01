@@ -3,14 +3,15 @@
 Person-days divided by the length of a period give the average daily
 population (a stock: how many are held at once); divided by the people
 admitted or released, the average length of stay (how long each stays).
-The two share a numerator and `days = adp * t = people * alos` (Little's
-law in the words of corrections planning; Lakner 1976), so any two of
-people, days, average daily population and average length of stay give
-the rest, except days with the average daily population, which carry the
-same information. When the length of stay moves, the stock and the flow
-can move in opposite directions; `pshare` is the share of the change in
-days (on the log scale) that the change in people accounts for, the rest
-coming from the length of stay. See `proof("stkflw")`.
+With \\P\\ the people of a period, \\D\\ its person-days, \\t\\ its
+length in days, \\A\\ the average daily population and \\L\\ the average
+length of stay, the two share a numerator: \$\$D = A\\ t = P\\ L,\$\$
+Little's law in the words of corrections planning (Little 1961; Lakner
+1976). Any two of \\P\\, \\D\\, \\A\\ and \\L\\ give the rest, except
+\\D\\ with \\A\\, which carry the same information. The identity holds
+for a population in a steady state; over a short period with stays that
+start before it or run past it, `alos` is the person-days per person of
+the period, not the mean of completed stays.
 
 ## Usage
 
@@ -46,7 +47,7 @@ stkflw(
 - t:
 
   The length of each period in days: one positive number or one per
-  period.
+  period (default 365).
 
 - prd:
 
@@ -54,13 +55,14 @@ stkflw(
 
 - from, to:
 
-  `NULL`, or the first and last day of each period (dates or date
-  strings); then `t` is the days from one to the other, counting both.
+  `NULL` (the default: `t` as given), or the first and last day of each
+  period (dates (dates or date strings); then `t` is the days from one
+  to the other, counting both.
 
 - expo:
 
-  `NULL`, or the population at risk: one positive number or one per
-  period, for rates per `per`.
+  `NULL` (the default: no rates), or the population at risk: one
+  positive number or one per period, for rates per `per`.
 
 - per:
 
@@ -68,12 +70,13 @@ stkflw(
 
 - base:
 
-  Changes against the `"first"` period or the `"previous"` one.
+  Changes against the `"first"` period or the `"previous"` one (default
+  `"first"`).
 
 - rel, early:
 
-  `NULL`, or the releases of each period and the days by which every
-  release is brought forward.
+  `NULL` (the default: no `cut`), or the releases of each period and the
+  days by which every release is brought forward.
 
 ## Value
 
@@ -86,11 +89,40 @@ and `alos`; `base` and `per`.
 
 ## Details
 
-Given the releases of each period and a number of days by which every
-release is brought forward, `cut` is the stock that removes in a steady
-state, `rel * early / t` (releasing everyone six months early removes
-six months of releases at once), and `cutpct` that share of the average
-daily population.
+The percent changes are \\100 (v_i / v_b - 1)\\ with \\b\\ the first
+period (`base = "first"`) or the one before (`"previous"`). When the
+length of stay moves, the stock and the flow can move in opposite
+directions. Since \\D_i / D_b = (P_i / P_b)(L_i / L_b)\\, the share of
+the change in days (on the log scale) that the change in people accounts
+for is \$\$\mathrm{pshare} = \frac{\log(P_i / P_b)}{\log(D_i /
+D_b)},\$\$ the rest coming from the length of stay (`NA` when days did
+not change). With `expo`, the rates are \\\mathrm{per} \cdot P / E\\
+(`flowrate`) and \\\mathrm{per} \cdot A / E\\ (`stkrate`), \\E\\ the
+population at risk. See `proof("stkflw")`.
+
+Given the releases \\R\\ of each period and a number of days \\e\\ by
+which every release is brought forward, `cut` is the stock that removes
+in a steady state, \\R e / t\\ (releasing everyone six months early
+removes six months of releases at once), and `cutpct` that share of the
+average daily population, \\100\\ R e / (t A)\\.
+
+**Notation.** Periods \\i = 1, \dots, I\\ with \\P_i\\, \\D_i\\,
+\\A_i\\, \\L_i\\, \\t_i\\ as above; \\b\\ the base period of a change;
+\\E_i\\ the population at risk; \\R_i\\ the releases and \\e\\ the days
+brought forward.
+
+**Algorithm.** Closed form: from the two quantities given the others
+follow by \\D = A t = P L\\, then the changes, shares and rates.
+
+**Assumptions.** Little's law in the form \\A = (P / t) L\\ needs a
+steady state over the period (admissions and releases balanced, stays
+short against the period); `cut` assumes the early release changes no
+other flow. No sampling error is attached: the quantities are counts of
+a whole population.
+
+Errors: not exactly two of `people`, `days`, `adp` and `alos`, or `days`
+with `adp`; values outside the ranges below; `t`, `expo` or `prd` of the
+wrong length; `rel` without `early` or the reverse.
 
 ## References
 

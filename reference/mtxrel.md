@@ -6,7 +6,11 @@ a reliability in a fresh body, `base`, which the user sets from the
 literature for the analyte at hand; decomposition lowers every matrix by
 `stage / smax`, at most by `scap`, and water dilutes the matrices marked
 `dil` (blood, urine) by a further `days / dmax`, at most `dcap`. A
-transparent ordering, not an estimate.
+transparent ordering, not an estimate. The losses multiply:
+\$\$\mathrm{rel}\_m = \mathrm{base}\_m \\1 - \min(s / s\_{\max}, c_s)\\
+\\1 - \min(d / d\_{\max}, c_d)\\^{\mathrm{dil}\_m},\$\$ with \\s\\ the
+stage, \\d\\ the days, and \\\mathrm{dil}\_m\\ 1 for a matrix water
+dilutes and 0 otherwise. Ties keep the order of `base`.
 
 ## Usage
 
@@ -36,27 +40,40 @@ mtxrel(
 
 - days:
 
-  The days the body was submerged: one number from 0.
+  The days the body was submerged: one number from 0 (default 0).
 
 - stage:
 
-  The decomposition stage (0 fresh): one number from 0.
+  The decomposition stage (0 fresh): one number from 0 (default 0).
 
 - dmax, smax:
 
   The days and the stage at which the loss reaches its rate's full
-  scale: positive numbers.
+  scale: positive numbers (defaults 30 and 10).
 
 - dcap, scap:
 
   The largest losses to dilution and to decomposition: numbers from 0 to
-  1.
+  1 (defaults 0.8 and 0.6).
 
 ## Value
 
 A data frame with one row per matrix, the most reliable first: `matrix`
 (the names of `base`, or their numbers), `base`, `rel` the reliability
 after the losses, `dil`, `rank`.
+
+## Details
+
+Errors: `base` below 0; `days` or `stage` below 0; `dmax` or `smax` not
+positive; `dcap` or `scap` outside 0 to 1.
+
+**Notation.** Matrices \\m\\ with base reliability \\\mathrm{base}\_m\\;
+\\s\\, \\d\\ as above.
+
+**Algorithm.** Elementwise, then a stable sort by decreasing `rel`.
+
+**Assumptions.** The linear capped losses are an ordering device chosen
+by the user, not estimated from data.
 
 ## References
 

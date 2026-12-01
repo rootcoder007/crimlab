@@ -34,9 +34,25 @@ higher), `ties` (the cells scored the same, the home included), `rank`
 (`100 * above / length(s)`) and `hitt`
 (`100 * (above + ties) / length(s)`).
 
+## Details
+
+With \\N\\ cells, scores \\s_c\\ and the home cell \\h\\, \$\$a_h =
+\\\\c : s_c \> s_h\\, \quad t_h = \\\\c : s_c = s_h\\, \quad
+\mathrm{hit} = 100\\\frac{a_h}{N}, \quad \mathrm{hitt} =
+100\\\frac{a_h + t_h}{N},\$\$ so `hit` counts the cells searched before
+the home under the most favourable order of ties and `hitt` includes the
+home's cell and every tie. Compare
+[`jtacc()`](https://rootcoder007.github.io/crimlab/reference/jtacc.md),
+whose `hitbest` is \\(a_h + 1)/N\\ as a share. The score depends only on
+the ranks of \\s\\; cells of unequal area are counted equally.
+Algorithm: one pass over the cells per home, \\O(N)\\, exact comparisons
+(no tolerance for ties). Assumptions: the home is in the search area;
+the score measures the ranking, not its uncertainty.
+
 ## References
 
 Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
+[doi:10.1201/9781420048780](https://doi.org/10.1201/9781420048780)
 
 ## Examples
 

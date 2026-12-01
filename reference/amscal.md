@@ -32,6 +32,26 @@ A list of class `amscal`: `zhat` (stimulus positions), `alpha` and
 `beta` (each respondent's intercept and slope) and `weights`
 (\\\|b_i\|\\ scaled to sum to the number of respondents).
 
+## Details
+
+**Notation.** Respondents \\i = 1, \dots, n\\, stimuli \\j = 1, \dots,
+J\\, \\z_i\\ the vector of respondent \\i\\'s placements, \\a_i\\,
+\\b_i\\ the intercept (`alpha`) and slope (`beta`), \\\hat z\\ the
+positions.
+
+**Algorithm.** The \\J \times J\\ matrix \\\sum_i (I - P_i)\\ is
+accumulated over the complete respondents and eigen-decomposed; the
+eigenvector of the smallest eigenvalue orthogonal to the constant is
+standardised and signed; each respondent's \\(a_i, b_i)\\ is then a
+least-squares line, no iteration.
+
+**Assumptions.** Every respondent sees the same positions up to a linear
+distortion, with errors of equal variance across stimuli; the solution
+is the least-squares one, with no standard error (see
+[`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md)
+or
+[`bamscl()`](https://rootcoder007.github.io/crimlab/reference/bamscl.md)).
+
 ## References
 
 Aldrich, J. H. and McKelvey, R. D. (1977). A method of scaling with
@@ -46,23 +66,29 @@ scales. *American Journal of Political Science*, 42(3), 954-993.
 ## See also
 
 Other scaling:
+[`addcst()`](https://rootcoder007.github.io/crimlab/reference/addcst.md),
 [`anchv()`](https://rootcoder007.github.io/crimlab/reference/anchv.md),
 [`anomin()`](https://rootcoder007.github.io/crimlab/reference/anomin.md),
+[`asymds()`](https://rootcoder007.github.io/crimlab/reference/asymds.md),
 [`bamscl()`](https://rootcoder007.github.io/crimlab/reference/bamscl.md),
 [`bbscal()`](https://rootcoder007.github.io/crimlab/reference/bbscal.md),
 [`bmdsf()`](https://rootcoder007.github.io/crimlab/reference/bmdsf.md),
 [`bunfld()`](https://rootcoder007.github.io/crimlab/reference/bunfld.md),
 [`cjrirt()`](https://rootcoder007.github.io/crimlab/reference/cjrirt.md),
 [`cmdsf()`](https://rootcoder007.github.io/crimlab/reference/cmdsf.md),
+[`corran()`](https://rootcoder007.github.io/crimlab/reference/corran.md),
 [`cutlns()`](https://rootcoder007.github.io/crimlab/reference/cutlns.md),
 [`dblctr()`](https://rootcoder007.github.io/crimlab/reference/dblctr.md),
 [`dwnom()`](https://rootcoder007.github.io/crimlab/reference/dwnom.md),
 [`dynirt()`](https://rootcoder007.github.io/crimlab/reference/dynirt.md),
+[`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md),
 [`indscl()`](https://rootcoder007.github.io/crimlab/reference/indscl.md),
 [`ipsrec()`](https://rootcoder007.github.io/crimlab/reference/ipsrec.md),
 [`irtem()`](https://rootcoder007.github.io/crimlab/reference/irtem.md),
 [`irtlik()`](https://rootcoder007.github.io/crimlab/reference/irtlik.md),
 [`irtpst()`](https://rootcoder007.github.io/crimlab/reference/irtpst.md),
+[`losord()`](https://rootcoder007.github.io/crimlab/reference/losord.md),
+[`mdsbt()`](https://rootcoder007.github.io/crimlab/reference/mdsbt.md),
 [`mdsfit()`](https://rootcoder007.github.io/crimlab/reference/mdsfit.md),
 [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md),
 [`nmdsf()`](https://rootcoder007.github.io/crimlab/reference/nmdsf.md),
@@ -76,10 +102,14 @@ Other scaling:
 [`ordocl()`](https://rootcoder007.github.io/crimlab/reference/ordocl.md),
 [`procrs()`](https://rootcoder007.github.io/crimlab/reference/procrs.md),
 [`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md),
+[`shpfit()`](https://rootcoder007.github.io/crimlab/reference/shpfit.md),
 [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md),
 [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md),
+[`udscl()`](https://rootcoder007.github.io/crimlab/reference/udscl.md),
 [`unfstr()`](https://rootcoder007.github.io/crimlab/reference/unfstr.md),
+[`vecunf()`](https://rootcoder007.github.io/crimlab/reference/vecunf.md),
 [`votagr()`](https://rootcoder007.github.io/crimlab/reference/votagr.md),
+[`webip()`](https://rootcoder007.github.io/crimlab/reference/webip.md),
 [`wrdfsh()`](https://rootcoder007.github.io/crimlab/reference/wrdfsh.md)
 
 ## Examples

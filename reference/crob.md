@@ -32,7 +32,8 @@ ctkyfnc(x, k = 1.5)
 
 - probs:
 
-  Probabilities, each in \\\[0, 1\]\\.
+  Probabilities, each in \\\[0, 1\]\\. Default
+  `c(0, 0.25, 0.5, 0.75, 1)`.
 
 - const:
 
@@ -43,8 +44,8 @@ ctkyfnc(x, k = 1.5)
 
 - k:
 
-  The fence width in IQRs, one number from 0 (1.5 is Tukey's convention,
-  3 the usual far-out cut).
+  The fence width in IQRs, one number from 0: 1.5 by default, Tukey's
+  convention (3 is the usual far-out cut).
 
 ## Value
 
@@ -63,6 +64,15 @@ x\_{(j)})\\ (Hyndman and Fan, 1996). The MAD is \\c \cdot
 Q(0.25)\\; the fences \\Q(0.25) - k \cdot \mathrm{IQR}\\ and \\Q(0.75) +
 k \cdot \mathrm{IQR}\\ (Tukey, 1977).
 
+Notation: \\x\_{(1)} \le \dots \le x\_{(n)}\\ the sorted values, \\c\\ =
+`const`, \\k\\ = `k`, \\\mathrm{IQR} = Q(0.75) - Q(0.25)\\. Algorithm:
+one sort (\\O(n \log n)\\); \\Q(p)\\ is \\x\_{(j)}\\ alone when \\h =
+j\\ (no weight on the upper value), else the interpolation above; the
+MAD sorts the absolute deviations from the type-7 median and takes their
+type-7 median. Assumptions: `const = 1.4826` makes the MAD consistent
+for \\\sigma\\ only under normality; the fences flag values for
+inspection, not as errors.
+
 Missing values are not removed: an `NA` or `NaN` anywhere makes every
 result `NaN` (where
 [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) stops). An
@@ -71,11 +81,12 @@ probability outside \\\[0, 1\]\\ or missing.
 
 ## References
 
-Hyndman RJ, Fan Y (1996). Sample quantiles in statistical packages. *The
-American Statistician* 50(4), 361–365.
+Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical
+packages. *The American Statistician*, 50(4), 361-365.
 [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
 
-Tukey JW (1977). *Exploratory Data Analysis*. Addison-Wesley.
+Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley,
+Reading, MA.
 
 ## See also
 

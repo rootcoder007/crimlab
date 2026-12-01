@@ -1,12 +1,14 @@
 # Offending chosen under certainty and severity of sanction
 
-An offender picks the level of offending `x` from a menu to maximise the
-benefit less the expected sanction, `ben - p * sanc`, with the sanction
-increasing in `x`. For any shape of the benefit (no concavity, no
-smoothness) the chosen level never rises with the certainty `p`, and
-never rises when the sanction schedule grows faster: convexity buys a
-unique and smooth response, not its direction. Gives the chosen level at
-each certainty; of tied optima (within `1e-12`), the largest.
+An offender picks the level of offending \\x\\ from a menu to maximise
+the benefit less the expected sanction, \$\$x^\*(p) = \arg\max_x
+\\B(x) - p\\ S(x)\\,\$\$ \\B\\ = `ben`, \\S\\ = `sanc` increasing in
+\\x\\, \\p\\ the certainty (Becker 1968). For any shape of the benefit
+(no concavity, no smoothness) the chosen level never rises with the
+certainty `p`, and never rises when the sanction schedule grows faster.
+Convexity makes the response unique and smooth; it does not set its
+direction. Gives the chosen level at each certainty; of tied optima
+(within `1e-12`), the largest.
 
 ## Usage
 
@@ -37,6 +39,23 @@ detrsp(x, ben, sanc, p)
 
 A data frame with one row per certainty: `p`, `xopt` (the level chosen)
 and `value` (its net benefit).
+
+## Setting and notation
+
+Levels \\x_1 \< \dots \< x_n\\ with benefits \\B(x_k)\\ and sanctions
+\\S(x_k)\\ (increasing); certainties \\p \ge 0\\.
+
+## Algorithm
+
+For each \\p\\, the net benefit at every level, its maximum, and the
+largest level within \\10^{-12}\\ of it. \\O(n)\\ per certainty; exact
+on the menu.
+
+## Assumptions
+
+A risk-neutral offender who knows \\p\\ and \\S\\ and chooses from a
+finite menu; perceived and actual certainty are the same. It is the
+model's comparative static, not an estimate.
 
 ## References
 

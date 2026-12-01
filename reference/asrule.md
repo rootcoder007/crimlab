@@ -27,15 +27,16 @@ asrule(x, y, minsup = 0.1, minconf = 0.2, empty = TRUE, nm = c("x", "y"))
 
 - minsup, minconf:
 
-  The least support and confidence, from 0 to 1.
+  The least support and confidence, from 0 to 1 (defaults 0.1 and 0.2).
 
 - empty:
 
-  `TRUE` to keep the rules with an empty left-hand side.
+  `TRUE` to keep the rules with an empty left-hand side (default
+  `TRUE`).
 
 - nm:
 
-  The names of the two variables in the items.
+  The names of the two variables in the items (default `c("x", "y")`).
 
 ## Value
 
@@ -48,9 +49,30 @@ for the empty set), `support`, `confidence`, `coverage`, `lift` and
 Support is the share of observations holding both sides; confidence, the
 support over that of the left-hand side (its coverage); lift, the
 confidence over the support of the right-hand side, 1 for a side that
-tells nothing of the other. Two levels of one variable never occur
-together, so no rule joins them, and a pair of levels never observed
-together is no rule.
+tells nothing of the other. With \\N\\ observations, \$\$\mathrm{supp}(a
+\Rightarrow b) = \frac{N\_{ab}}{N}, \quad \mathrm{conf} =
+\frac{N\_{ab}}{N_a}, \quad \mathrm{cov} = \frac{N_a}{N}, \quad
+\mathrm{lift} = \frac{N\_{ab} N}{N_a N_b},\$\$ with \\N\_{ab}\\ the
+observations holding both levels and \\N_a\\, \\N_b\\ each (for \\\\\\
+\Rightarrow b\\, \\N_a = N\\). A rule is an association in these data,
+not a cause. Two levels of one variable never occur together, so no rule
+joins them, and a pair of levels never observed together is no rule.
+
+**Notation.** Observations \\i = 1, \dots, N\\ with one level \\a\\ of
+`x` and one level \\b\\ of `y`; the items are the levels of either
+variable, named `name=level`.
+
+**Algorithm.** One cross-tabulation gives \\N_a\\, \\N_b\\ and
+\\N\_{ab}\\. The candidate rules are \\\\\\ \Rightarrow b\\ for every
+level of either variable (with `empty`), and \\a \Rightarrow b\\ for
+every pair of levels of the two variables in either direction; a rule is
+kept when its support is at least `minsup` and its confidence at least
+`minconf` (the same thresholds as Apriori, which with two variables
+finds exactly these rules).
+
+**Assumptions.** None beyond the counts: the measures are descriptive
+shares of these data, with no sampling error or test, and a rule found
+among many candidates can be chance.
 
 ## References
 

@@ -8,6 +8,7 @@ articles:
   corrections-and-custody: corrections-and-custody.html
   counts-rates-and-tables: counts-rates-and-tables.html
   courts-and-life-course: courts-and-life-course.html
+  crimestat-methods: crimestat-methods.html
   crimlab: crimlab.html
   describing-a-table: describing-a-table.html
   disparities-and-checks: disparities-and-checks.html
@@ -15,22 +16,29 @@ articles:
   experiments-and-policy: experiments-and-policy.html
   exposure-and-crime: exposure-and-crime.html
   eyewitness-and-toxicology: eyewitness-and-toxicology.html
+  forensic-statistics: forensic-statistics.html
   forensics: forensics.html
   geostatistics-and-epidemiology: geostatistics-and-epidemiology.html
   indigenous-health: indigenous-health.html
   learning-and-presets: learning-and-presets.html
+  mds-configurations: mds-configurations.html
   networks: networks.html
   oversight-reports: oversight-reports.html
   placement-and-alerts: placement-and-alerts.html
   plots-and-proofs: plots-and-proofs.html
+  police-operations-and-crashes: police-operations-and-crashes.html
   policing-and-deterrence: policing-and-deterrence.html
+  queues-and-staffing: queues-and-staffing.html
+  risk-forecasts: risk-forecasts.html
   risk-tools: risk-tools.html
+  road-safety: road-safety.html
   scaling: scaling.html
+  shoeprints-and-voice: shoeprints-and-voice.html
   spatial-crime-analysis: spatial-crime-analysis.html
   spatial-geometry: spatial-geometry.html
   surveys-and-summaries: surveys-and-summaries.html
   time-and-contagion: time-and-contagion.html
-last_built: 2026-11-21T22:13Z
+last_built: 2026-12-01T16:12Z
 urls:
   reference: https://rootcoder007.github.io/crimlab/reference
   article: https://rootcoder007.github.io/crimlab/articles

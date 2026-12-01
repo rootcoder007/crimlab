@@ -26,7 +26,7 @@ spsamp(x, size, dens = TRUE, seed = NULL)
 
 - dens:
 
-  `TRUE` to sample by local density.
+  `TRUE` to sample by local density. Default `TRUE`.
 
 - seed:
 
@@ -38,6 +38,45 @@ spsamp(x, size, dens = TRUE, seed = NULL)
 
 An integer vector of row numbers, with the attribute `prob`, the
 probability of each point at the first draw.
+
+## Details
+
+With \\d\_{ij}\\ the distance between points \\i\\ and \\j\\ (Euclidean
+in the units of the coordinates; for EPSG:4326 the haversine distance on
+a sphere of radius 6371008.8 m) and \\b\\ the median of the positive
+\\d\_{ij}\\, the density weight and its normalised form are \$\$w_i =
+\sum\_{j=1}^{n} \exp\\-(d\_{ij}/b)^2\\, \qquad p_i = \frac{w_i}{\sum_k
+w_k},\$\$ the sum including \\j = i\\ (a term 1); `dens = FALSE` gives
+\\p_i = 1/n\\. The draws are sequential without replacement: at draw
+\\r\\, unit \\i\\ not yet drawn is chosen with probability \\p_i /
+\sum\_{k \in U_r} p_k\\, \\U_r\\ the units left (successive sampling).
+The attribute `prob` is \\p\\, the probability at the first draw only:
+the inclusion probabilities of a sample of `size` \> 1 are not
+proportional to \\p\\ and are not computed, so the sample is not a
+probability-proportional-to-size design with known inclusion
+probabilities. The draws come from the package's own generator seeded by
+`seed`; they are the same on every platform for the same seed, and R's
+random number state is used only to draw a seed when `seed` is `NULL`.
+Points that all coincide (no positive distance) are refused; \\O(n^2)\\
+time and memory. This is a heuristic of this package that combines a
+Gaussian kernel density with sequential unequal-probability sampling; no
+source defining this rule was found, and none is cited for it.
+
+## Setting and notation
+
+Points \\i = 1, \dots, n\\, distances \\d\_{ij}\\, \\b\\, \\w_i\\,
+\\p_i\\ and the units left \\U_r\\ as above.
+
+## Algorithm
+
+The \\n\\ by \\n\\ distances (\\O(n^2)\\), the weights, then `size`
+sequential draws, each from one uniform of the package's generator.
+
+## Assumptions
+
+None for the draw; the weights are a heuristic for density, with the
+median distance as a fixed bandwidth, and the sample is not a design
+with known inclusion probabilities (see above).
 
 ## See also
 

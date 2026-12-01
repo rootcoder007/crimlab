@@ -34,7 +34,7 @@ incapr(lam, t0, s, r = 0)
 
 - r:
 
-  The replacement share: one number from 0 to 1.
+  The replacement share: one number from 0 to 1. Default `0`.
 
 ## Value
 
@@ -42,6 +42,26 @@ A named numeric vector: `prev` (crimes prevented), `net` (net of
 replacement), `upper` (`s * lam` at age `t0`), `lower` (`s * lam` at age
 `t0 + s`) and `later` (crimes prevented by the same sentence from age
 `t0 + 1`).
+
+## Setting and notation
+
+With \\\lambda_t\\ the rate at career age \\t\\ (`lam[t + 1]`),
+\$\$\mathrm{prev} = \sum\_{j=0}^{s-1} \lambda\_{t_0 + j}, \qquad
+\mathrm{net} = (1 - r)\\ \mathrm{prev}, \qquad s \lambda\_{t_0 + s} \le
+\mathrm{prev} \le s \lambda\_{t_0},\$\$ and `later` is the same sum from
+\\t_0 + 1\\.
+
+## Algorithm
+
+Sums of the given rates; the non-increase of `lam` is checked, since the
+bounds rest on it. No iteration.
+
+## Assumptions
+
+The rates by career age are those of the person sentenced had he been
+free (no effect of the sentence on later offending), offending in
+custody is 0, and a fixed share \\r\\ of the prevented crimes is
+replaced.
 
 ## References
 

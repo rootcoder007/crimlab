@@ -43,12 +43,41 @@ A list: `coef`, the logistic fit (`term`, `est`, `se`); `areas`, a data
 frame with one row per area (`rate`, `pop`, `expo`); `total`, the summed
 exposure; `dev`, the fit's deviance.
 
+## Details
+
+With \\\hat\beta\\ the logistic fit and \\a_k\\ the covariates of area
+\\k\\, \$\$rate_k = \frac{1}{1 + \exp(-\hat\beta_0 - a_k'\hat\beta)},
+\quad expo_k = rate_k \\ pop_k.\$\$ Putting area shares into a model
+fitted to individuals ignores the spread of the covariates within an
+area (\\E\[g(x)\] \ne g(E\[x\])\\ for the logistic \\g\\), so the rates
+are a plug-in approximation; `se` describes the survey fit, not the area
+rates.
+
+**Notation.** Respondents \\i\\ with trait \\y_i\\ and covariates
+\\x_i\\; areas \\k\\ with covariates \\a_k\\ (means or shares) and
+population \\pop_k\\.
+
+**Algorithm.** The logistic fit by iteratively reweighted least squares,
+then the plug-in rates; `se` from the inverse information of the fit.
+
+**Assumptions.** The individual-level model holds in every area
+(synthetic assumption); the survey is unweighted or its design ignored;
+the plug-in approximation above.
+
 ## References
 
 Gonzalez, M. E. and Hoza, C. (1978). Small-area estimation with
 application to unemployment and housing estimates. *Journal of the
 American Statistical Association*, 73(361), 7-15.
 [doi:10.1080/01621459.1978.10479991](https://doi.org/10.1080/01621459.1978.10479991)
+
+Laniyonu, A. and Goff, P. A. (2021). Measuring disparities in police use
+of force and injury among persons with serious mental illness. *BMC
+Psychiatry*, 21, 500.
+[doi:10.1186/s12888-021-03510-w](https://doi.org/10.1186/s12888-021-03510-w)
+(this estimate of the adults with serious mental illness, from the
+National Comorbidity Survey Replication and the American Community
+Survey, as the benchmark of force and injury).
 
 ## Examples
 

@@ -46,6 +46,56 @@ A list of class `sglmx`: `coef`, `se`, `sigma2`, `phi`, `tau2` (the
 nugget, 0) and `n`. [`summary()`](https://rdrr.io/r/base/summary.html)
 gives the table of coefficients.
 
+## Details
+
+**Model.** \\v \sim N(Z\beta, \sigma^2 R\_\phi)\\ with \\(R\_\phi)\_{ij}
+= \exp(-h\_{ij}/\phi) + 10^{-8} \mathbf{1}\\i = j\\\\, \\h\_{ij}\\ the
+Euclidean distance between points \\i\\ and \\j\\ and \\Z\\ of rank \\p
+\< n\\. The \\10^{-8}\\ keeps \\R\_\phi\\ positive definite; there is no
+nugget otherwise.
+
+**Estimator.** For fixed \\\phi\\, \$\$\hat\beta(\phi) = (Z^\top
+R\_\phi^{-1} Z)^{-1} Z^\top R\_\phi^{-1} v, \quad Q(\phi) = (v -
+Z\hat\beta)^\top R\_\phi^{-1} (v - Z\hat\beta),\$\$ and, with
+\\\sigma^2\\ profiled out at \\Q/n\\, the negative profile
+log-likelihood \$\$-\ell_p(\phi) = \tfrac{1}{2}\big\[n \log(2\pi
+Q(\phi)/n) + \log \|R\_\phi\| + n\big\]\$\$ is minimised over \\\log\phi
+\in \[\log \max(h\_{\max}/100, 10^{-3}), \log \max(3 h\_{\max}, 1)\]\\
+by Brent's golden-section and parabolic search with tolerance
+\\\epsilon^{1/4}\\ on \\\log\phi\\, \\\epsilon\\ the double precision
+machine epsilon (the default of
+[`optimize()`](https://rdrr.io/r/stats/optimize.html)). The search finds
+a local minimum in that interval; a maximum outside it is returned at
+the end point without warning. Each evaluation costs a Cholesky
+factorisation, \\O(n^3)\\.
+
+**Variance.** Returned are \\\hat\phi\\, \\\hat\beta =
+\hat\beta(\hat\phi)\\, \$\$\hat\sigma^2 = \frac{Q(\hat\phi)}{n - p},
+\qquad \mathrm{se}(\hat\beta_j) = \sqrt{\hat\sigma^2\\\[(Z^\top
+R\_{\hat\phi}^{-1} Z)^{-1}\]\_{jj}},\$\$ so `sigma2` is not the maximum
+likelihood value \\Q/n\\; the standard errors treat \\\phi\\ as known.
+[`summary()`](https://rdrr.io/r/base/summary.html) gives the Wald ratio
+`z = est / se`; no p-value or interval is returned (\\z\\ is
+approximately standard normal for large \\n\\).
+
+**Relation to other software.** The estimates of \\\beta\\ and \\\phi\\
+agree with `geoR::likfit()` with the nugget fixed at 0 to the tolerance
+of the two optimisers, and its \\\hat\sigma^2\\ is
+`sigma2 * (n - p) / n`. For a nugget, use
+[`smixm()`](https://rootcoder007.github.io/crimlab/reference/smixm.md).
+
+## Setting and notation
+
+Points \\i = 1, \dots, n\\ with outcome \\v_i\\, design rows \\z_i\\
+(\\Z\\, rank \\p\\), distances \\h\_{ij}\\; \\\beta\\, \\\sigma^2\\,
+\\\phi\\ as above.
+
+## Assumptions
+
+A Gaussian process with exponential covariance and no nugget, isotropic
+and stationary; the standard errors treat \\\phi\\ as known and are
+large-sample.
+
 ## References
 
 Schabenberger, O. and Gotway, C. A. (2005). *Statistical Methods for

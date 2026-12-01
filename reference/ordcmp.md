@@ -66,7 +66,9 @@ ordcmp(
 
 A data frame of class `ordcmp`: `group`, `reference`, `probbet`,
 `lower`, `upper`, `delta`, `neff`, `neffref`, `usewithcau`, `poogrp`;
-the attribute `shares` is the matrix of shares (groups by levels), which
+the attribute `shares` is the matrix of shares (groups, the reference
+among them, by levels; each row sums to one, `NA` for a group not
+compared) and `conflvl` the confidence level.
 
 ## Details
 
@@ -102,6 +104,26 @@ published interval misses its own estimate is not compared.
 A higher rating means better only on a scale that runs that way. Give
 `lvls` from the least to the most favourable so that `probbet` reads as
 its name says.
+
+## Setting and notation
+
+Categories \\i = 1, \dots, K\\ (`lvls`, lowest first); \\p_i\\, \\q_i\\
+the shares in the group and the reference, \\Q_i\\ the reference's
+cumulative shares, \\A\\ the probability of a higher rating, \\n_1\\,
+\\n_0\\ the effective sizes, \\\sigma_1^2\\, \\\sigma_0^2\\ the
+placement variances.
+
+## Algorithm
+
+Closed forms; the interval \\\mathrm{logit}^{-1}(\mathrm{logit}(A) \pm
+z\\ \mathrm{se}(A) / (A (1 - A)))\\, the delta method on the logit
+scale.
+
+## Assumptions
+
+Independent samples of group and reference; the effective sizes stand
+for the designs (one per group, the median over categories); the scale
+is ordinal and runs from least to most favourable.
 
 ## References
 

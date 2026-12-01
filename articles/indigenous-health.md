@@ -12,8 +12,10 @@ arguments and the value in full.
 
 [`sctidy()`](https://rootcoder007.github.io/crimlab/reference/sctidy.md):
 Tidies a Statistics Canada full-table download (the “CSV for database
-loading” form, ): `VALUE` as a number, and the quality flags kept beside
-it in `quality`.
+loading” form): `VALUE` as a number, and the quality flags kept beside
+it in `quality`. The function reads a table the user has downloaded; it
+serves no data. Statistics Canada publishes its tables under the
+Statistics Canada Open Licence.
 
 ``` r
 
@@ -52,7 +54,7 @@ and high confidence limits, or its coefficient of variation or standard
 error, all in one statistics column (`Statistics`, `Characteristics`,
 `Statistics (3)`, …). This puts them side by side, one row per cell of
 the table and measure, ready for `indgap`, `ordcmp`, `stdprev` and the
-rest. Every table reads: one without a statistics column (a census
+rest. Any table is accepted: one without a statistics column (a census
 count) gives each value as its own estimate, with no limits.
 
 ``` r
@@ -826,14 +828,16 @@ genexpo(c(TRUE, FALSE, TRUE, NA, FALSE), c(TRUE, FALSE, FALSE, TRUE, NA),
 #> [1]  2  0  1  1 NA
 ```
 
-## A dose-response across generations of exposure
+## The Cochran-Armitage trend test and odds ratios across ordered levels
 
 [`exptrnd()`](https://rootcoder007.github.io/crimlab/reference/exptrnd.md):
 For counts of an outcome (suicidal thoughts, distress) among people with
 0, 1 or 2 generations of residential school attendance in their family
 (or any ordered exposure), the odds ratio of each level against the
 lowest level, with Woolf intervals, and the Cochran-Armitage test for a
-trend across the levels.
+trend across the levels. The test is the general one for a trend in
+proportions: `cases` and `n` may be the counts of any outcome in any
+ordered groups (years, age bands, risk levels), scored by `dose`.
 
 ``` r
 
@@ -875,7 +879,13 @@ Population (Statistics Canada catalogue 98-510-X2021001 to
 98-510-X2021016), as published, into one row per geography, gender, age
 group, characteristic and group: First Nations, Metis, Inuit, the other
 identity groups and non-Indigenous people (or, in the household tables,
-Indigenous and non-Indigenous households), each in its own rows.
+Indigenous and non-Indigenous households), each in its own rows. The
+function reads a table the user has downloaded (published under the
+Statistics Canada Open Licence); it serves no data. `value` is numeric,
+in the unit of the characteristic (persons, dollars, percent or years,
+as its name says); `level`, `chaid`, `parid` and `rootid` are integers;
+`quality` is a factor (`ok`, `E`, `F`, `x`, `..`, `...`); `tnrsf` and
+`tnrlf` are numeric (percent); the other columns are character.
 
 ``` r
 

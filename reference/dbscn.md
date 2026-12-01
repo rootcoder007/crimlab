@@ -40,11 +40,11 @@ dbscn(x, y = NULL, eps, minpts = 5, border = TRUE, lonlat = FALSE)
 - minpts:
 
   The fewest points (the point itself included) within `eps` of a core
-  point: a whole number from 1.
+  point: a whole number from 1. Default `5`.
 
 - border:
 
-  `TRUE` to put border points in clusters.
+  `TRUE` to put border points in clusters. Default `TRUE`.
 
 - lonlat:
 
@@ -61,16 +61,49 @@ A list of class `dbscn`: `cl` (each point's cluster from 1, `NA` for
 noise), `core` (whether each point is a core point) and `sizes` (the
 points in each cluster).
 
+## Setting and notation
+
+Points \\p\\ with distance \\d\\ (Euclidean in the plane of the
+coordinates; with `lonlat = TRUE`, in metres after longitude and
+latitude are projected about their centre); \\\varepsilon\\ = `eps`. In
+symbols, with \\N\_\varepsilon(p) = \\q : d(p, q) \le \varepsilon\\\\
+(the point itself included), \\p\\ is a core point when
+\\\|N\_\varepsilon(p)\| \ge\\ `minpts`. A cluster is a set of core
+points joined by chains of core points each within \\\varepsilon\\ of
+the next, with (when `border = TRUE`) the non-core points within
+\\\varepsilon\\ of one of them.
+
+## Algorithm
+
+The neighbourhoods of all points (the pairs within \\\varepsilon\\), the
+core flags, then clusters grown by a graph search from each core point
+not yet in a cluster, in input order, through core points; border points
+(when kept) join the first cluster that reaches them. Clusters are
+numbered in the order they are started. \\O(n + P)\\ for \\P\\ pairs
+within \\\varepsilon\\.
+
+## Assumptions
+
+A cluster is a region of dense points under the chosen `eps` and
+`minpts`; other values give other clusters. It is a description of where
+incidents bunch, not evidence that they are linked.
+
+Errors: coordinates not of the forms
+[`cgstat()`](https://rootcoder007.github.io/crimlab/reference/cgstat.md)
+accepts, or not finite; `eps` not one number above 0; `minpts` not a
+whole number from 1; `border` not `TRUE` or `FALSE`.
+
 ## References
 
 Ester, M., Kriegel, H.-P., Sander, J. and Xu, X. (1996). A density-based
 algorithm for discovering clusters in large spatial databases with
 noise. *Proceedings of the Second International Conference on Knowledge
-Discovery and Data Mining*, 226-231.
+Discovery and Data Mining*, 226-231. Menlo Park, CA: AAAI Press.
 
 Campello, R. J. G. B., Moulavi, D. and Sander, J. (2013). Density-based
 clustering based on hierarchical density estimates. *Advances in
-Knowledge Discovery and Data Mining*, 160-172.
+Knowledge Discovery and Data Mining* (PAKDD 2013), Lecture Notes in
+Computer Science 7819, 160-172.
 [doi:10.1007/978-3-642-37456-2_14](https://doi.org/10.1007/978-3-642-37456-2_14)
 
 ## Examples

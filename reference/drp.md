@@ -45,20 +45,39 @@ the columns that were dropped are attached as the `"dropped"` attribute
 ## Details
 
 A constant column carries no information and breaks anything that scales
-by variance, so it is worth removing – but it is also a FINDING. A
-column that was informative in an earlier release and is constant in a
-fresh one means the source changed, so check that before deleting it and
-moving on.
+by variance, so it can go; it is also a finding. A column that was
+informative in an earlier release and is constant in a fresh one means
+the source changed, so check that before deleting it and moving on.
 
 `drpempty()` removes all-`NA` columns first, then all-`NA` rows among
 the remaining columns, and resets the row names. An empty string is a
-value, not missing. `drpconst()` counts the distinct non-missing values
-of each column (with `naasval = TRUE`, `NA` counts as a value), so an
-all-`NA` column is also dropped by default. Neither function modifies
-anything in place.
+value, not missing. `drpconst()` drops column \\j\\ when it has at most
+one distinct value, \\\|\\x\_{ij}\\\| \le 1\\, counting the non-missing
+values (with `naasval = TRUE`, `NA` counts as a value): an all-`NA`
+column has none (one with `naasval = TRUE`) and is dropped in both
+cases, as `janitor::remove_constant()` does; it has no variation either.
+Neither function modifies anything in place.
 
 Errors: `data` not a data frame (or with missing or duplicated names);
 `which` other than `"rows"` and/or `"cols"`.
+
+## Setting and notation
+
+A table of \\n\\ rows and \\p\\ columns, \\x\_{ij}\\ its cells; column
+\\j\\ is empty when \\x\_{ij}\\ is missing for every \\i\\, constant
+when it has one distinct non-missing value (\\\|\\x\_{ij}\\\| = 1\\,
+`NA` counted as a value with `naasval`); a row is empty when every
+remaining cell is missing.
+
+## Algorithm
+
+One pass over the columns (and, for rows, over the rows) testing those
+definitions, then the subset. No estimation.
+
+## Assumptions
+
+None; the functions remove what carries no information in this table,
+which may carry information when tables are compared (see above).
 
 ## See also
 

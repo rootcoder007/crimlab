@@ -1,15 +1,17 @@
 # Global Moran's I with its inference
 
-Moran's (1950) I of values on units with spatial weights `w`: with
-`z = x - mean(x)`, `I = n / S0 sum_ij w_ij z_i` `z_j / sum z_i^2`, its
-expectation `-1 / (n - 1)` and its variance under normality and under
+Moran's (1950) I of values on units with spatial weights \\w\_{ij}\\:
+with \\z_i = x_i - \bar x\\ and \\S_0 = \sum\_{ij} w\_{ij}\\, \$\$I =
+\frac{n}{S_0} \frac{\sum\_{ij} w\_{ij} z_i z_j}{\sum_i z_i^2},\$\$ its
+expectation \\-1 / (n - 1)\\ and its variance under normality and under
 randomisation (Cliff and Ord 1981), the z statistics and their upper
 normal tails (positive autocorrelation: neighbours alike), and, with
-`nsim > 0`, the permutation p-value `(1 + #{I* >= I}) / (nsim + 1)`, the
-values shuffled over the units from `seed`. These are the statistics of
-`spdep::moran.test()` and `spdep::moran.mc()`. Given a matrix or data
-frame, each column is tested on the same weights: one row per category
-or year, a sweep of a variable across a polygon surface.
+`nsim > 0`, the permutation p-value \\(1 + \\\\I^\* \ge I\\) /
+(\mathrm{nsim} + 1)\\, the values shuffled over the units from `seed`.
+These are the statistics of `spdep::moran.test()` and
+`spdep::moran.mc()`. Given a matrix or data frame, each column is tested
+on the same weights: one row per category or year, a sweep of a variable
+across a polygon surface.
 [`lmorn()`](https://rootcoder007.github.io/crimlab/reference/lmorn.md)
 gives the local statistics, which add up to `S0 I` with row-standardised
 weights.
@@ -36,7 +38,8 @@ gmoran(x, w, nsim = 0, seed = NULL)
 
 - nsim:
 
-  The number of permutations: a whole number from 0.
+  The number of permutations: a whole number from 0. Default `0` (no
+  permutations).
 
 - seed:
 
@@ -51,6 +54,28 @@ and `vr`, `zn` and `zr`, `pn` and `pr`, `pperm` (`NaN` without
 permutations) and `s0` (the sum of the weights); `NA` but `s0` for a
 constant variable.
 
+## Details
+
+The variances, with \\S_1 = \tfrac12 \sum\_{ij} (w\_{ij} + w\_{ji})^2\\,
+\\S_2 = \sum_i (w\_{i\cdot} + w\_{\cdot i})^2\\ and \\b_2 = n \sum_i
+z_i^4 / (\sum_i z_i^2)^2\\, are \$\$V_N = \frac{n^2 S_1 - n S_2 + 3
+S_0^2}{(n^2 - 1) S_0^2} - E^2,\$\$ \$\$V_R = \frac{n\\(n^2 - 3n + 3)
+S_1 - n S_2 + 3 S_0^2\\ - b_2\\(n^2 - n) S_1 - 2 n S_2 + 6 S_0^2\\}{(n -
+1)(n - 2)(n - 3) S_0^2} - E^2,\$\$ \\E = -1/(n-1)\\, \\z = (I - E) /
+\sqrt V\\, \\p = 1 - \Phi(z)\\. Algorithm: sums over the nonzero
+weights, one shuffle per permutation from `seed`. Assumptions: under the
+null the values are exchangeable over the units (randomisation) or
+independent normal.
+
+The expectation, variances and permutations treat `x` as raw values.
+Residuals of a regression are not: their null moments depend on the
+design, and they are not exchangeable over the units. On residuals, `i`
+is still Moran's I, but `e`, the variances, the z statistics and the
+p-values (`pperm` included) are approximate;
+[`lmspd()`](https://rootcoder007.github.io/crimlab/reference/lmspd.md)
+tests the residuals of a least-squares fit with the moments of
+regression residuals, and gives the Lagrange multiplier tests.
+
 ## References
 
 Moran, P. A. P. (1950). Notes on continuous stochastic phenomena.
@@ -64,9 +89,12 @@ Bivand, R. S., Pebesma, E. and Gomez-Rubio, V. (2013). *Applied Spatial
 Data Analysis with R*, 2nd ed., sec. 9.3. Springer.
 [doi:10.1007/978-1-4614-7618-4](https://doi.org/10.1007/978-1-4614-7618-4)
 
-Laniyonu (2017), on policing practices in gentrifying neighbourhoods,
-uses Moran's I as here, to establish that areal residuals are spatially
-dependent.
+Laniyonu, A. (2018). Coffee shops and street stops: policing practices
+in gentrifying neighborhoods. *Urban Affairs Review*, 54(5), 898-930.
+[doi:10.1177/1078087416689728](https://doi.org/10.1177/1078087416689728)
+(Moran's I and robust Lagrange multiplier tests on the residuals of a
+least-squares fit of stops by census tract, which lead to spatial Durbin
+models).
 
 ## Examples
 

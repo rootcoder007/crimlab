@@ -27,7 +27,8 @@ rsvsmp(x, k, seed = 42L)
 
 - seed:
 
-  Seed for the generator, a whole number from 0 to below \\2^{53}\\.
+  Seed for the generator, a whole number from 0 to below \\2^{53}\\
+  (default `42L`).
 
 - x:
 
@@ -41,9 +42,13 @@ elements of `x` at them.
 ## Details
 
 The first `k` items fill the reservoir; item \\i \> k\\ then replaces a
-uniformly chosen slot with probability \\k / i\\, so after \\n\\ items
-every item is in the sample with probability \\k / n\\ (Vitter 1985).
-The positions are returned sorted.
+uniformly chosen slot with probability \\k / i\\ (a draw \\t\\ uniform
+on \\1, \dots, i\\ replaces slot \\t\\ when \\t \le k\\), so after \\n\\
+items every item is in the sample with probability \\k / n\\ (Vitter
+1985). The positions are returned sorted. Notation: \\n\\ the stream's
+length, \\k\\ the sample size. Algorithm: one pass, \\O(n)\\ time and
+\\O(k)\\ memory. Assumption: the stream's length is the `n` given (the
+sample is uniform among all \\\binom{n}{k}\\ subsets only then).
 
 The stream is sampled with the package's own generator seeded by `seed`,
 not R's, so the sample is reproducible and R's random stream is left

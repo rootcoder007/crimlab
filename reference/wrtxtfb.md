@@ -27,7 +27,8 @@ wrtxtfb(text, path)
 
 ## Value
 
-The path written, invisibly.
+The path written (one string, `path` with `.txt` appended when it had no
+suffix), invisibly.
 
 ## Details
 
@@ -36,9 +37,8 @@ bytes are written through a binary connection, so the file is UTF-8
 whatever the session locale and its line endings are `"\n"` on every
 platform. An existing file is overwritten. A missing element is written
 as the two letters `NA`, and an empty `text` writes a file holding a
-single newline. A `path` that is not one non-empty string is refused
-before anything is written; a directory that does not exist is an error
-of the write.
+single newline. A `path` that is not one non-empty string, or whose
+directory does not exist, is refused before anything is written.
 
 ## See also
 

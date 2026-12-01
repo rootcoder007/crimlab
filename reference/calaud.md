@@ -36,7 +36,8 @@ calaud(
 
 - risk:
 
-  The risk the algorithm predicts for each record: finite numbers.
+  The risk the algorithm predicts for each record: finite numbers
+  (`NULL` when `area` is a data frame or a `clpre` list).
 
 - outcome:
 
@@ -49,12 +50,14 @@ calaud(
 
 - population:
 
-  `NULL`, or the population of each area: positive, one per record (the
-  same within an area) or one per area named by area.
+  `NULL` (an area's rate is its mean outcome), or the population of each
+  area: positive, one per record (the same within an area) or one per
+  area named by area.
 
 - nperm:
 
-  The number of permutations: a whole number from 0 (none).
+  The number of permutations: a whole number from 0 (none). Default
+  `999`.
 
 - seed:
 
@@ -94,6 +97,48 @@ A group's mean gap is tested against shuffling the groups across the
 areas, `nperm` times; `between` tests all groups at once by the
 between-group sum of squares of the gaps (the gaps sum to 0).
 
+Errors: neither a data frame of the columns nor `risk`, `outcome` and
+`group`; a data frame without the four columns; no record; arguments of
+different lengths, or `risk` or `outcome` not finite; fewer than three
+areas; `population` not positive, not one value within an area, not one
+per record or per area, naming an area twice or missing one; `nperm` not
+a whole number from 0; `seed` out of range.
+
+## Setting and notation
+
+Records are rolled up to areas \\j = 1, \dots, m\\; groups \\h\\; \\B\\
+permutations. With \\R_j\\ and \\Q_j\\ the risk and outcome ranks of
+area \\j\\ of \\m\\, the gap is \\g_j = Q_j - R_j\\, Spearman's
+statistic \\S = \sum_j (R_j - Q_j)^2\\, \\\rho\\ the Pearson correlation
+of the ranks (equal to \\1 - 6 S / (m^3 - m)\\ without ties; with ties,
+mid-ranks, \\S\\ still the sum of squared gaps and \\\rho\\ the
+tie-corrected form, so `stats::cor.test(method = "spearman")`, which
+reports \\(m^3 - m)(1 - \rho) / 6\\ as its S, differs there) and \\t =
+\rho \sqrt{(m - 2) / (1 - \rho^2)}\\ on \\m - 2\\ degrees of freedom.
+With \\m_h\\ the areas of group \\h\\ and \\\bar g_h\\ their mean gap,
+`between` is \\SS = \sum_h m_h \bar g_h^2\\. A group's `p` is \\(1 + G)
+/ (1 + B)\\, \\B\\ = `nperm` and \\G\\ the permutations whose group sum
+of gaps is at least the observed one in absolute value; `between`'s `p`
+is the same with \\SS\\.
+
+## Algorithm
+
+\(1\) Roll-up by area as above. (2) Ranks by
+[`rank()`](https://rdrr.io/r/base/rank.html) of the negated values (ties
+averaged). (3) \\\rho\\, `pex` by AS 89 and `pt`. (4) The group sums of
+the gaps; then \\B\\ times the group labels of the areas are shuffled (a
+permutation of the \\m\\ labels, drawn at `seed`) and the sums and
+\\SS\\ recomputed; values within rounding of the observed one count as
+at least as large. \\O(B m)\\.
+
+## Assumptions
+
+The permutation test treats the areas' group labels as exchangeable
+under the null of no association between group and gap; areas that are
+spatially correlated (neighbours alike in group and gap) make it too
+liberal. The ranking comparison ignores how much the values differ: two
+areas a rank apart may be nearly equal.
+
 The audit compares the algorithm with the records, not with crime: a
 recorded outcome follows where the police looked as well as what
 happened, so a group's areas can look over-predicted because their
@@ -111,12 +156,20 @@ two things. *American Journal of Psychology*, 15(1), 72-101.
 
 Best, D. J. and Roberts, D. E. (1975). Algorithm AS 89: the upper tail
 probabilities of Spearman's rho. *Journal of the Royal Statistical
-Society, Series C*, 24(3), 377-379.
+Society, Series C (Applied Statistics)*, 24(3), 377-379.
 [doi:10.2307/2347111](https://doi.org/10.2307/2347111)
 
 Lacherade, P., Szabo, B., Krikava, J. and Aeby, M. (2021). Predictive
 policing in the City of Chicago. Group project, Decoding Biases in AI,
 Sciences Po. <https://github.com/marquito95/Predictive-policing-Chicago>
+
+## See also
+
+[`scrdsp()`](https://rootcoder007.github.io/crimlab/reference/scrdsp.md)
+for the spread of the scores themselves,
+[`fairsim()`](https://rootcoder007.github.io/crimlab/reference/fairsim.md)
+for recorded outcomes that follow enforcement, and
+[`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html).
 
 ## Examples
 

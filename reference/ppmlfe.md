@@ -5,7 +5,7 @@ and day, absorbed rather than estimated as columns, an optional exposure
 (offset) and robust standard errors of several kinds. This is the
 estimator of Bondy, Roth and Sager (2020): daily counts of offences by
 ward, ward fixed effects and time effects, and ward population as the
-offset. It serves any count by place and period against any exposure.
+offset. It applies to any count by place and period and any exposure.
 
 ## Usage
 
@@ -66,8 +66,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 
 - expo:
 
-  `NULL` or the name of a column of positive exposures (population): its
-  logarithm is the offset.
+  `NULL` (no offset) or the name of a column of positive exposures
+  (population): its logarithm is the offset.
 
 - clus:
 
@@ -93,8 +93,9 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 
 - nboot, seed:
 
-  The bootstrap draws (at least 2) and `NULL` or a whole number for R's
-  generator, for `se = "boot"`.
+  The bootstrap draws (at least 2) and `NULL` (the generator as it
+  stands) or a whole number set for the draws, with the generator's
+  state put back afterwards, for `se = "boot"`.
 
 - sep:
 
@@ -102,15 +103,15 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 - tol:
 
-  The convergence tolerance of the demeaning.
+  The convergence tolerance of the demeaning. Default `1e-12`.
 
 - maxit:
 
-  The most iterations of the fit.
+  The most iterations of the fit. Default `100`.
 
 - twc, psd:
 
@@ -162,18 +163,29 @@ for `se = "quasi"` (else `NA`); `ncl`, the number of clusters (rows for
 
 ## Details
 
-The model is `E(y | x) = exp(x'b + a_i +` `g_t + log(expo))`. Poisson
-pseudo-maximum likelihood (Santos Silva and Tenreyro 2006) needs only
-that mean to be right: the counts need not be Poisson, their variance
-need not equal their mean, and zero counts are kept (a regression of the
-log of the count would have to drop them). The fixed effects take out
-everything about a place that does not change from day to day, and
-everything about a day that is common to all places; the coefficients
-are then identified from changes within a place over days, relative to
-the other places on the same day. What is left that moves with the
-exposure from day to day in one place and not the others (traffic, an
-event, the weather if it is not a regressor) still biases them: that is
-what the instruments of
+The model is \$\$E(y\_{it} \mid x\_{it}) = \mu\_{it} = \exp(x\_{it}'b +
+a_i + g_t + \log expo\_{it}),\$\$ \\a_i\\ the place and \\g_t\\ the day
+effects, and the estimate solves the Poisson score equations
+\\\sum\_{i,t} (y\_{it} - \hat\mu\_{it}) \\ (x\_{it}, d\_{it}) = 0\\,
+\\d\_{it}\\ the indicators of the effects. With \\\tilde X\\ the
+regressors demeaned by the effects with weights \\\hat\mu\\, \\W =
+\mbox{diag}(\hat\mu)\\ and \\s_g = \sum\_{(i,t) \in g} (y\_{it} -
+\hat\mu\_{it}) \tilde x\_{it}\\ the score of cluster \\g\\, the
+clustered variance is \$\$\hat V = c \\ (\tilde X' W \tilde X)^{-1}
+\Big(\sum_g s_g s_g'\Big) (\tilde X' W \tilde X)^{-1},\$\$ \\c\\ the
+small-sample factor `ssc` below. \\\exp(b_k)\\ is the rate ratio per
+unit of regressor \\k\\; \\100 (e^{b_k} - 1)\\ the percent change.
+Poisson pseudo-maximum likelihood (Santos Silva and Tenreyro 2006) needs
+only that mean to be right: the counts need not be Poisson, their
+variance need not equal their mean, and zero counts are kept (a
+regression of the log of the count would have to drop them). The fixed
+effects take out everything about a place that does not change from day
+to day, and everything about a day that is common to all places; the
+coefficients are then identified from changes within a place over days,
+relative to the other places on the same day. What is left that moves
+with the exposure from day to day in one place and not the others
+(traffic, an event, the weather if it is not a regressor) still biases
+them: that is what the instruments of
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md) and
 [`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md)
 are for.
@@ -182,10 +194,9 @@ The fit is iteratively reweighted least squares in which each step
 demeans the working response and the regressors by the fixed effects
 (alternating projections, until the group means left are below `tol` of
 each column's largest value; with three or more sets each sweep takes
-every set in turn, and one or two sets are done exactly as before),
-starting from `mu = (y + mean(y)) / 2`, until the relative change of the
-deviance is below 1e-10. A regressor that does not vary within the fixed
-effects is refused.
+every set in turn), starting from `mu = (y + mean(y)) / 2`, until the
+relative change of the deviance is below 1e-10. A regressor that does
+not vary within the fixed effects is refused.
 
 Separation (`sep`). The Poisson estimates may not exist: the likelihood
 can rise without end as a coefficient goes to infinity. Santos Silva and
@@ -214,10 +225,11 @@ Roth and Sager nor Herrnstadt and others discuss separation.
 
 The mechanism. Laboratory and field studies in psychology report that
 polluted air raises anxiety and unethical behaviour (Lu et al. 2018),
-summarised in a meta-analysis (Lu et al. 2020); a replication found the
-effect limited in generality (Heck et al. 2020). These are experiments
-and a meta-analysis, not estimators: they motivate the designs here and
-are cited as their mechanism literature and its critique.
+summarised in a meta-analysis (Lu et al. 2020); a commentary with new
+studies argued that the effect is limited in generality (Heck et al.
+2020). These experiments and the meta-analysis supply no estimator; they
+are cited for the mechanism that motivates the designs here, and for its
+critique.
 
 Standard errors (`se`), all from the rows' scores `s_i` at the final fit
 and the bread `(X'WX)^-1` of the demeaned regressors `X`: `"cluster"`
@@ -235,24 +247,23 @@ and p. 635) for the Bartlett kernel without their prewhitening:
 `s1 = 2 sum_j j sigma_j`, `s0 = sigma_0 + 2 sum_j sigma_j` over
 `j = 1..n`, `n = floor(4 (T / 100)^(2/9))`, `T` the most days of a unit
 and `sigma_j` the sum of the products of the rows' scores (summed over
-the coefficients) of one unit `j` days apart (the earlier default here,
-`floor(4 (T / 100)^(2/9))`, is their lag-selection parameter `n`, not
-the lag); the appendix of Herrnstadt and others 2021); `"boot"` (a
-cluster bootstrap over the first `clus` column, `nboot` draws from R's
-generator, each refitting the model); `"quasi"` (the quasi-Poisson
-variance, the model-based `(X'WX)^-1` times the dispersion `psi`,
-Pearson's chi-squared over the residual degrees of freedom `n - K` with
-`K` the coefficients and the effects' levels less one each and the
-intercept, as Armstrong, Gasparrini and Tobias (2014, p. 4) estimate the
-overdispersion of a case-crossover count, returned as `psi`; not robust
-to correlation, and `ssc` does not apply). The small-sample factor
-`ssc`: `"G"` (the default) `G / (G - 1)` with `G` the (smaller) number
-of clusters, or `n / (n - 1)` for `"hc1"` and `"nw"`; `"nk"` that times
-`(n - 1) / (n - K)`, `K` the coefficients, an intercept and the levels
-less one of each fixed effect not nested in a cluster (fixest's default
-for clustered errors); `"none"` no factor. `"cluster"` with `"G"` equals
-`fixest::fepois()` with `ssc(K.adj = FALSE, G.adj =`
-`TRUE, G.df = "min")`.
+the coefficients) of one unit `j` days apart (`n` is their lag-selection
+parameter, not the lag); the appendix of Herrnstadt and others 2021);
+`"boot"` (a cluster bootstrap over the first `clus` column, `nboot`
+draws from R's generator, each refitting the model); `"quasi"` (the
+quasi-Poisson variance, the model-based `(X'WX)^-1` times the dispersion
+`psi`, Pearson's chi-squared over the residual degrees of freedom
+`n - K` with `K` the coefficients and the effects' levels less one each
+and the intercept, as Armstrong, Gasparrini and Tobias (2014, p. 4)
+estimate the overdispersion of a case-crossover count, returned as
+`psi`; not robust to correlation, and `ssc` does not apply). The
+small-sample factor `ssc`: `"G"` (the default) `G / (G - 1)` with `G`
+the (smaller) number of clusters, or `n / (n - 1)` for `"hc1"` and
+`"nw"`; `"nk"` that times `(n - 1) / (n - K)`, `K` the coefficients, an
+intercept and the levels less one of each fixed effect not nested in a
+cluster (fixest's default for clustered errors); `"none"` no factor.
+`"cluster"` with `"G"` equals `fixest::fepois()` with
+`ssc(K.adj = FALSE, G.adj =` `TRUE, G.df = "min")`.
 
 Two-way clustering (`twc`, `psd`), as Cameron, Gelbach and Miller (2011,
 p. 241) give it: `twc = "min"` (the default, their second method and
@@ -271,6 +282,35 @@ are of this class (or of
 [`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md)'s),
 so their spline terms can be left out with `terms`.
 
+## Setting and notation
+
+Rows \\(i, t)\\: a place \\i\\ (the first `fe` column) and a period
+\\t\\ (the second), \\n\\ rows in all after separated groups are
+dropped; \\y\_{it} \ge 0\\ the count, \\x\_{it} \in \mathbb{R}^p\\ the
+regressors (`x`), \\expo\_{it}\\ the exposure, \\b\\ the \\p\\
+coefficients (the \\\beta\\ of the shared notation), \\a_i, g_t\\ the
+absorbed effects (a third set adds one more term to the index). Clusters
+\\g = 1, \dots, G\\; \\K\\ the coefficients plus the levels less one of
+each effect plus the intercept. The estimand is \\b\\ of the conditional
+mean; \\\hat b\\ solves the score equations, and each interval is \\\hat
+b_k \pm z\_{1 - \alpha/2}\\ \mathrm{se}\_k\\ on the log scale (`stat` =
+\\\hat b_k / \mathrm{se}\_k\\, `p` two-sided from the normal), with `rr`
+= \\e^{\hat b_k}\\ and the limits exponentiated for the rate ratio.
+
+## Assumptions
+
+Consistency needs only the conditional mean to be right, \\E(y\_{it}
+\mid x, a, g) = \mu\_{it}\\, with the regressors strictly exogenous
+given the effects (no feedback from past counts to the exposure). No
+correction for incidental-parameter bias is made. The clustered variance
+is valid as the number of clusters grows (a few dozen at least); with
+few clusters use `"boot"` or `ssc = "nk"` and read the intervals with
+care. A causal reading needs the exposure to be as good as random within
+place and day, which is what the instruments of
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md) and
+[`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md)
+relax.
+
 ## References
 
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the
@@ -286,10 +326,11 @@ pollution and criminal activity: microgeographic evidence from Chicago.
 Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional
 Poisson models: a flexible alternative to conditional logistic case
 cross-over analysis. *BMC Medical Research Methodology*, 14, 122.
+[doi:10.1186/1471-2288-14-122](https://doi.org/10.1186/1471-2288-14-122)
 
 Santos Silva, J. M. C. and Tenreyro, S. (2010). On the existence of the
 maximum likelihood estimates in Poisson regression. *Economics Letters*,
-107(3), 310-312.
+107(2), 310-312.
 [doi:10.1016/j.econlet.2010.02.020](https://doi.org/10.1016/j.econlet.2010.02.020)
 
 Correia, S., Guimaraes, P. and Zylkin, T. (2020). Fast Poisson
@@ -312,17 +353,18 @@ covariance matrix estimation. *Review of Economic Studies*, 61(4),
 
 Lu, J. G., Lee, J. J., Gino, F. and Galinsky, A. D. (2018). Polluted
 morality: air pollution predicts criminal activity and unethical
-behavior. *Psychological Science*.
+behavior. *Psychological Science*, 29(3), 340-355.
 [doi:10.1177/0956797617735807](https://doi.org/10.1177/0956797617735807)
 
 Lu, J. G., Lee, J. J., Gino, F. and Galinsky, A. D. (2020). Air
 pollution, state anxiety, and unethical behavior: a meta-analytic
-review. *Psychological Science*.
+review. *Psychological Science*, 31(6), 748-755.
 [doi:10.1177/0956797620924765](https://doi.org/10.1177/0956797620924765)
 
-Heck, D. W., Thielmann, I., Klein, S. A. and others (2020). On the
-limited generality of air pollution and anxiety as causal determinants
-of unethical behavior. *Psychological Science*.
+Heck, D. W., Thielmann, I., Klein, S. A. and Hilbig, B. E. (2020). On
+the limited generality of air pollution and anxiety as causal
+determinants of unethical behavior: commentary on Lu, Lee, Gino, and
+Galinsky (2018). *Psychological Science*, 31(6), 741-747.
 [doi:10.1177/0956797619866627](https://doi.org/10.1177/0956797619866627)
 
 ## See also

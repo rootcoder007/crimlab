@@ -29,8 +29,12 @@ rgnmapintg(map, unit, reg, regs = NULL)
 
 ## Value
 
-A data frame of class `rgnmapintg`, one row per check: `check`,
-`observed`, `expected` (always 0) and `pass`.
+A data frame of class `c("rgnmapintg", "data.frame")`, one row per check
+(two, or three with `regs`): `check` (character, the check as named
+above), `observed` (numeric, the count of offending rows), `expected`
+(numeric, always 0) and `pass` (logical, `observed == expected`).
+Example: a map with the rows `("A", "1"), ("A", "1"), ("B", "")`
+observes 1 and 1.
 
 ## Details
 

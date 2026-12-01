@@ -32,7 +32,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -42,18 +42,38 @@ naming each factor's source).
 
 ## Details
 
-The conversions are plain divisions: \\\mathrm{km} = g / 175\\ and
-\\\mathrm{tree\\ months} = g / 917\\. Both factors are averages and the
-comparisons are illustrations, not offsets: a tree-month is the carbon
-one mature tree takes up in a month, not a promise that planting one
-cancels the emission. Errors when `co2eg` is not a single finite,
-non-negative number.
+The conversions are plain divisions: \\km = g / 175\\ and
+\\\mbox{tree-months} = g / 917\\, \\g\\ the grams of CO2-equivalent.
+Both factors are averages and the comparisons are illustrations, not
+offsets: a tree-month is the carbon one mature tree takes up in a month,
+not a promise that planting one cancels the emission. Errors when
+`co2eg` is not a single finite, non-negative number.
+
+## Setting and notation
+
+\\g\\ the grams of CO2-equivalent; the two factors 175 gCO2/km and 917
+gCO2 per tree-month are fixed constants.
+
+## Algorithm
+
+Two divisions (a closed form).
 
 ## References
 
 Green Algorithms data v3.1, context table: car factor from Helmers et
-al. (2019) Atmospheric Environment and UK BEIS 2019 conversion factors;
-tree sequestration from Bernal et al. (2018) via the same table.
+al. (2019) and the UK BEIS 2019 conversion factors; tree sequestration
+from Bernal et al. (2018) via the same table.
+
+Helmers, E., Leitao, J., Tietge, U. and Butler, T. (2019).
+CO2-equivalent emissions from European passenger vehicles in the years
+1995-2015 based on real-world use: assessing the climate benefit of the
+European "diesel boom". *Atmospheric Environment*, 198, 122-132.
+[doi:10.1016/j.atmosenv.2018.10.039](https://doi.org/10.1016/j.atmosenv.2018.10.039)
+
+Bernal, B., Murray, L. T. and Pearson, T. R. H. (2018). Global carbon
+dioxide removal rates from forest landscape restoration activities.
+*Carbon Balance and Management*, 13, 22.
+[doi:10.1186/s13021-018-0110-8](https://doi.org/10.1186/s13021-018-0110-8)
 
 ## See also
 
@@ -72,7 +92,7 @@ fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 45,
             memgb = 8)
 unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 #>        carkm      treemon 
-#> 5.733998e-09 1.094274e-09 
+#> 2.054767e-09 3.921311e-10 
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))

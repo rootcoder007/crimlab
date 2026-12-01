@@ -33,7 +33,8 @@ ebshr(y, v = NULL, w = NULL, b = NULL)
 
 - w:
 
-  `NULL`, or one weight from 0 per place, positive sum.
+  `NULL` (the default: weight 1 for every place), or one weight from 0
+  per place, positive sum.
 
 - b:
 
@@ -46,7 +47,49 @@ weighted scatter of `y`), `noise` (`v`), `signal` (the estimated
 variance of the rates), `bstar` and `b` (the factor used); `est`, a data
 frame with one row per place: `y`, `shrunk` and `fall`.
 
+## Details
+
+With weights \\w_i\\ (1 by default) and \\W = \sum_i w_i\\, the
+estimates are \$\$\bar y = \frac{1}{W} \sum_i w_i y_i, \qquad S_y =
+\frac{1}{W} \sum_i w_i (y_i - \bar y)^2, \qquad \hat S\_\theta =
+\max(S_y - v, 0),\$\$ \\B^\* = v / (v + \hat S\_\theta)\\ (0 when both
+are 0), the shrunk value \\(1 - B) y_i + B \bar y\\ and the fall \\B
+(y_i - \bar y)\\, with \\v\\ = `v` (by default \\\bar y\\) and \\B\\ =
+`b` or \\B^\*\\. `S_y` has divisor \\W\\, not \\W - 1\\. The guarantee
+that shrinkage does no worse holds at the true variances; with \\\hat
+S\_\theta\\ estimated from a few places it holds only approximately.
+
+The shrunk count is an estimate of a place's underlying rate, not a
+forecast that it will fall; a place whose count does not fall by `fall`
+after a programme is not thereby shown to have been helped or harmed.
+
+Errors: `y` not finite numbers, or fewer than two; `v` below 0; `w` not
+one weight from 0 per place, or with a sum of 0; `b` not from 0 to 1.
+
+## Setting and notation
+
+Places \\i = 1, \dots, n\\, \\y_i = \theta_i + e_i\\, weights \\w_i\\;
+\\S_e\\ the noise variance (`v`) and \\S\_\theta\\ the weighted scatter
+of the true rates; the symbols above.
+
+## Algorithm
+
+Closed forms in one pass: \\\bar y\\, \\S_y\\, \\\hat S\_\theta\\,
+\\B^\*\\ (or `b`), the shrunk values and the falls. No iteration.
+
+## Assumptions
+
+The noise has weighted mean 0, equal variance \\v\\ at every place and
+is uncorrelated with the rates; with Poisson counts of different means
+the variance differs by place, which a single \\v\\ ignores (places with
+large counts are shrunk too much, small ones too little).
+
 ## References
+
+James, W. and Stein, C. (1961). Estimation with quadratic loss. In J.
+Neyman (ed.), *Proceedings of the Fourth Berkeley Symposium on
+Mathematical Statistics and Probability*, Vol. 1, 361-379. Berkeley:
+University of California Press.
 
 Efron, B. and Morris, C. (1975). Data analysis using Stein's estimator
 and its generalizations. *Journal of the American Statistical

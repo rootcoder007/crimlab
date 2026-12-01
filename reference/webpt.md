@@ -5,9 +5,18 @@ The point `c` that minimises the weighted sum of distances
 which, unlike the median centre, does not depend on the axes. It is
 found by Weiszfeld's iteration with the modification of Vardi and Zhang
 (2000), which keeps every step defined and the sum non-increasing when
-an iterate lands on a data point. The optimality gap certifies the
+an iterate lands on a data point: \$\$c \leftarrow c + \Big(1 -
+\frac{\eta(c)}{\\R(c)\\}\Big) \frac{R(c)}{\sum\_{p_i \ne c} w_i /
+\\p_i - c\\}, \qquad R(c) = \sum\_{p_i \ne c} w_i \frac{p_i - c}{\\p_i -
+c\\},\$\$ with \\\eta(c)\\ the weight of the points at \\c\\ (0 off the
+data). The optimality gap \\\max(\\R(c)\\ - \eta(c), 0)\\ certifies the
 answer: it is 0 exactly at a minimiser. The minimiser is unique unless
-all the points lie on one line with the weight split evenly.
+all the points lie on one line with the weight split evenly. Notation:
+points \\p_i\\ with weights \\w_i\\, centre \\c\\. Algorithm: from
+`start` (the mean centre by default), the step above until it is at most
+`tol` times the root mean squared distance to the mean centre, a data
+point is an exact minimiser, or `maxit` steps; `code` says which.
+Assumption: planar coordinates.
 
 ## Usage
 
@@ -51,11 +60,11 @@ webpt(
 - tol:
 
   Stop when a step is at most `tol` times the root mean squared distance
-  to the mean centre: one positive number.
+  to the mean centre: one positive number (default 1e-10).
 
 - maxit:
 
-  The largest number of steps: one whole number from 0.
+  The largest number of steps: one whole number from 0 (default 1000).
 
 - lonlat:
 
@@ -78,7 +87,7 @@ reached.
 
 Weiszfeld, E. and Plastria, F. (2009). On the point for which the sum of
 the distances to n given points is minimum. *Annals of Operations
-Research*, 167, 7-41 (translation of the 1937 paper).
+Research*, 167(1), 7-41 (translation of the 1937 paper).
 [doi:10.1007/s10479-008-0352-z](https://doi.org/10.1007/s10479-008-0352-z)
 
 Vardi, Y. and Zhang, C.-H. (2000). The multivariate L1-median and

@@ -18,7 +18,9 @@ spxy(x)
 
 ## Value
 
-The two-column matrix of coordinates, named by their columns.
+The numeric two-column matrix of coordinates (`x$coords`), in the units
+of `x$crs`, its columns named by the coordinate columns, no row names;
+an error when `x` is not a `spobj`.
 
 ## See also
 

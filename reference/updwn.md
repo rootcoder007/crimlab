@@ -82,16 +82,17 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - tol:
 
-  The angle in degrees, above 0 and at most 90.
+  The angle in degrees, above 0 and at most 90. Default `60`.
 
 - band:
 
   The largest distance of an area from its source, in the coordinates'
-  unit.
+  unit. Default `Inf`.
 
 - dist:
 
-  `NULL` or increasing breaks of distance from 0 for rings.
+  `NULL` (one downwind term) or increasing breaks of distance from 0 for
+  rings.
 
 - twin:
 
@@ -99,7 +100,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - agg:
 
-  `TRUE` to sum the areas on each side of each segment by day.
+  `TRUE` to sum the areas on each side of each segment by day. Default
+  `TRUE`.
 
 - norm:
 
@@ -115,6 +117,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
   As in
   [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md);
   the units of `"nw"` are the sides (areas) and the time is `day`.
+  Default `nboot = 199`.
 
 - clus:
 
@@ -128,7 +131,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - level:
 
-  The confidence level.
+  The confidence level. Default `0.95`.
 
 - ...:
 
@@ -187,7 +190,15 @@ degrees of the line orthogonal to the road pointing to its side, upwind
 when within `tol` of the opposite direction, and the day is dropped for
 that road otherwise (wind along the road). For a point source the same
 rule applies to the direction from the source to the area: this extends
-the design and is not in the papers.
+the design and is not in the papers. In symbols, with \\\theta\\ the
+direction the wind blows from, the wind blows to \\t = (-\sin\theta,
+-\cos\theta)\\ (east, north); with \\\nu\\ the normal of the road
+towards the area (for a point, the vector from the source to the area)
+and \\\phi\\ the angle between \\t\\ and \\\nu\\ in degrees, the row is
+downwind when \\\phi \le tol\\, upwind when \\\phi \ge 180 - tol\\, and
+along otherwise. The distance to a segment is to its nearest point (the
+foot of the perpendicular, clamped to the ends); an area on the line
+itself is `onsource`.
 
 The choices, with the paper's own first:
 
@@ -223,12 +234,13 @@ The choices, with the paper's own first:
   [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md).
   Stata's robust errors use `n / (n - K)`; here that is `ssc = "nk"`.
 
-The estimate is the paper's equation (3), p. 12:
-`y_ist = a_is + g_it + b` `downwind_ist + e_ist`, with route-side fixed
-effects `a_is` and route-date fixed effects `g_it`; with `agg = TRUE`
-the counts of the areas on one side of one segment are summed by day
-first, as the paper counts crimes by interstate side and day. Without
-aggregation (and for point sources) the first effect is the area.
+The estimate is the paper's equation (3), p. 12, \$\$y\_{ist} =
+a\_{is} + g\_{it} + b \\ downwind\_{ist} + e\_{ist},\$\$ with route-side
+fixed effects \\a\_{is}\\ and route-date fixed effects \\g\_{it}\\; with
+`agg = TRUE` the counts of the areas on one side of one segment are
+summed by day first, as the paper counts crimes by interstate side and
+day. Without aggregation (and for point sources) the first effect is the
+area.
 
 Placebos. Run the design on an outcome the exposure should not affect
 (the paper uses property crime); and, with `offs`, move every segment
@@ -243,6 +255,46 @@ with the source itself marked (with `offs`), and the rows of each
 classification; it returns a list of what it drew (`coef`, `placebo`,
 `class`). The object holds the difference of the two sides, not each
 side's level, so the sides are not drawn apart.
+
+## Setting and notation
+
+Routes (sources) \\i\\, sides \\s\\ (the two sides of a segment; for a
+point source, the areas), days \\t\\; areas \\a\\ with coordinates
+\\(x_a, y_a)\\; \\downwind\_{ist}\\ the indicator of the classification
+above (one per ring with `dist`), \\y\_{ist}\\ the outcome as `norm`
+makes it. The estimand \\b\\ is the difference in the outcome between
+the downwind and the upwind side of the same route on the same day,
+averaged over routes and days; with `norm = "mean"` it is a share of the
+mean count and with `"pois"` a log rate ratio.
+
+## Algorithm
+
+\(1\) Each area is assigned to the sources within `band` (by the
+distance to the segment or point; `twin` settles areas near two), and
+its side found by the sign of the cross product with the segment's
+direction. (2) Each row is classified from \\\phi\\; rows along the
+road, without a source or with a missing wind are dropped and counted in
+`class`. (3) With `agg`, the counts are summed by route, side and day.
+(4) The outcome is transformed by `norm` and fitted with
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)
+(least squares) or
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+(`"pois"`) with the route-side and route-date effects absorbed, `wx`
+interactions added as columns, and the errors of `se`. (5) With `offs`,
+steps (1) to (4) rerun with every segment moved by each offset along its
+left normal.
+
+## Assumptions
+
+Identification comes from the day-to-day change of which side is
+downwind: it needs the wind direction to be as good as random with
+respect to other causes of the outcome that differ between the two sides
+on the same day, and the side effects to capture fixed differences
+between the sides. Straight segments and one wind per row are assumed;
+the planar coordinates must be projected (in degrees of longitude and
+latitude the angles are distorted). The rows of one side are correlated
+over days: robust (`"hc1"`) errors ignore that, and clustering by side
+or Newey-West errors are safer.
 
 ## References
 

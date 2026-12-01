@@ -44,13 +44,41 @@ okrge(x, y = NULL, v, at, vgm = NULL)
 
 - vgm:
 
-  `NULL`, or a list with `model` (`"exponential"`, `"spherical"` or
-  `"gaussian"`), `nugget`, `psill` (from 0) and `range` (positive).
+  `NULL` (the default) for the exponential model fitted by weighted
+  least squares as described above, or a list with `model`
+  (`"exponential"`, `"spherical"` or `"gaussian"`), `nugget`, `psill`
+  (from 0) and `range` (positive).
 
 ## Value
 
 A data frame with one row per prediction location: `pred` and `var` (the
 kriging variance, at least 0).
+
+## Details
+
+The prediction at \\s_0\\ is \\\hat Z(s_0) = \sum_i \lambda_i Z(s_i)\\,
+the weights solving \$\$\sum_j \lambda_j \gamma(s_i - s_j) + m =
+\gamma(s_i - s_0), \quad \sum_j \lambda_j = 1,\$\$ with \\m\\ the
+Lagrange multiplier, and the kriging variance is \\\sigma^2(s_0) =
+\sum_i \lambda_i \gamma(s_i - s_0) + m\\. The variance assumes the
+variogram known: it leaves out the error of estimating it.
+
+## Setting and notation
+
+Values \\Z(s_i)\\ at points \\s_i\\, a prediction location \\s_0\\,
+\\\gamma\\ the variogram, \\\lambda_i\\ the weights, \\m\\ the Lagrange
+multiplier, \\\sigma^2(s_0)\\ the kriging variance.
+
+## Algorithm
+
+One \\(n + 1)\\ by \\(n + 1)\\ kriging system factorised once and solved
+for every location (\\O(n^3 + n^2 n_0)\\); the default variogram by
+weighted least squares on the 15-bin semivariogram.
+
+## Assumptions
+
+Intrinsic stationarity with an unknown constant mean, and a known
+variogram (its estimation error is not in the variance).
 
 ## References
 

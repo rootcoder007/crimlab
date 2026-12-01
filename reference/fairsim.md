@@ -24,11 +24,12 @@ fairsim(
 
 - n:
 
-  The number of records: a whole number from 1.
+  The number of records: a whole number from 1. Default `2000`.
 
 - groups:
 
-  The group labels, at least two, the reference first.
+  The group labels, at least two, the reference first. Default
+  `c("A", "B")`.
 
 - props:
 
@@ -37,15 +38,16 @@ fairsim(
 - nareas:
 
   The number of areas: a whole number, at least the number of groups.
+  Default `20`.
 
 - base:
 
   The true rate, and the reference group's recorded rate: one number
-  from 0 to 1.
+  from 0 to 1. Default `0.3`.
 
 - bias:
 
-  The disparity injected: one number from -1 to 1.
+  The disparity injected: one number from -1 to 1. Default `0.5`.
 
 - seed:
 
@@ -76,12 +78,55 @@ on `risk` a gap near `100 bias`, and
 [`calaud()`](https://rootcoder007.github.io/crimlab/reference/calaud.md)
 the other groups' areas ranked as riskier than their recorded outcomes.
 
+In symbols, for a record of group \\g\\ with \\\beta\\ = `bias`, \\p_0\\
+= `base` and \\\delta_g = 0\\ for the reference group and 1 for the
+others: \\P(\mathrm{truth} = 1) = p_0\\, \\P(\mathrm{det} = 1) = \min(1,
+\max(0, p_0 (1 - \delta_g \beta)))\\ and \\\mathrm{risk} \sim N(250 +
+100 \delta_g \beta, 40^2)\\ clamped to \\\[0, 500\]\\. `truth`, `det`
+and `risk` are drawn independently given the group.
+
+The records are made up, for testing an audit; they describe no real
+place or people.
+
+## Setting and notation
+
+Records \\i = 1, \dots, n\\; groups \\g = 1, \dots, G\\ (`groups`, the
+first the reference) with shares \\\pi_g\\ proportional to `props`
+(equal without it); areas \\a = 1, \dots, A\\ (`nareas`); \\p_0\\,
+\\\beta\\ and \\\delta_g\\ as above. Everything is a draw from the
+stated model; nothing is estimated.
+
+## Algorithm
+
+One generator (the package's, seeded by `seed`) and, for each record in
+turn: the group (a uniform index, or by the cumulated `props`); an area
+uniform among the \\\lfloor (A - g) / G \rfloor + 1\\ areas \\g, g + G,
+g + 2G, \dots\\ of its group; `truth` and `det` from one uniform each;
+`risk` from a standard normal by the Box-Muller transform (its cosine
+half), scaled and clamped. \\O(n)\\.
+
+## Assumptions
+
+The data obey the model exactly: equal true rates, a recording gap and a
+risk gap fixed by `bias`, full segregation of areas. An audit run on
+them is checked against this known truth; the model makes no claim about
+real recording or real patrols.
+
 ## References
 
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities in simulated
 patrol detection: a reproducible generative-model audit across Baltimore
-and Chicago.
+and Chicago. arXiv preprint 2603.18987, version 3.
 [doi:10.48550/arXiv.2603.18987](https://doi.org/10.48550/arXiv.2603.18987)
+
+## See also
+
+[`nordet()`](https://rootcoder007.github.io/crimlab/reference/nordet.md),
+and the audits
+[`fairdf()`](https://rootcoder007.github.io/crimlab/reference/fairdf.md),
+[`scrdsp()`](https://rootcoder007.github.io/crimlab/reference/scrdsp.md)
+and
+[`calaud()`](https://rootcoder007.github.io/crimlab/reference/calaud.md).
 
 ## Examples
 

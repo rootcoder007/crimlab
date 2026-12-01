@@ -5,7 +5,13 @@ Population (Statistics Canada catalogue 98-510-X2021001 to
 98-510-X2021016), as published, into one row per geography, gender, age
 group, characteristic and group: First Nations, Metis, Inuit, the other
 identity groups and non-Indigenous people (or, in the household tables,
-Indigenous and non-Indigenous households), each in its own rows.
+Indigenous and non-Indigenous households), each in its own rows. The
+function reads a table the user has downloaded (published under the
+Statistics Canada Open Licence); it serves no data. `value` is numeric,
+in the unit of the characteristic (persons, dollars, percent or years,
+as its name says); `level`, `chaid`, `parid` and `rootid` are integers;
+`quality` is a factor (`ok`, `E`, `F`, `x`, `..`, `...`); `tnrsf` and
+`tnrlf` are numeric (percent); the other columns are character.
 
 ## Usage
 
@@ -55,6 +61,10 @@ that address captured on 8 March 2026 (web.archive.org, snapshot
 
 Statistics Canada (2022). Guide to the Census of Population, 2021.
 Catalogue no. 98-304-X.
+
+Statistics Canada (2022). Indigenous Peoples Reference Guide, Census of
+Population, 2021. Catalogue no. 98-500-X2021009. Released November 9,
+2022.
 
 ## See also
 

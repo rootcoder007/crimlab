@@ -5,7 +5,9 @@ with the same class breaks and colours, so that a change between periods
 is a change of shade. The areas, breaks and classes are those of
 [`chomap()`](https://rootcoder007.github.io/crimlab/reference/chomap.md),
 the breaks computed from the values of every period together; the legend
-is drawn in the last panel.
+is drawn in the last panel. Each panel is a map in the coordinates of
+`polys` (x horizontal, y vertical, at an aspect of 1), with no axes
+drawn.
 
 ## Usage
 
@@ -28,7 +30,8 @@ smmap(
 
   A list of areas, each a numeric matrix of two columns (x and y) with
   at least three points; the rings of one area are separated by a row of
-  `NA`. Names, when given, label the areas.
+  `NA` (rows of `NA` at the start or end are ignored). Names, when
+  given, label the areas.
 
 - v:
 
@@ -39,10 +42,12 @@ smmap(
 
   The number of classes (a whole number from 1 to 9), or the breaks
   themselves (increasing numbers covering the finite values of `v`).
+  Default 5.
 
 - mthd:
 
-  How a number of classes is cut: `"quantile"` or `"equal"`.
+  How a number of classes is cut: `"quantile"` (the default) or
+  `"equal"`.
 
 - ...:
 

@@ -26,11 +26,24 @@ spbias(d, b, ub = -10)
 
 - ub:
 
-  The bias of an unreachable pair: one number.
+  The bias of an unreachable pair: one number (default -10).
 
 ## Value
 
 A list: `bias` (a matrix the shape of `d`) and `ub`.
+
+## Details
+
+With \\b = (b_0, \dots, b\_{K-1})\\ (`b[1]` is \\b_0\\), the result is
+\$\$B\_{ij} = \begin{cases} u_b & d\_{ij} = -1 \\ b\_{\min(d\_{ij}, K -
+1)} & d\_{ij} \ge 0, \end{cases}\$\$ a lookup: no parameter is learned
+here (in a model the \\b_k\\ are trained with the network). In
+Graphormer the attention of node \\i\\ to \\j\\ is
+\\\mathrm{softmax}\_j(q_i^\top k_j / \sqrt{d_k} + B\_{ij})\\. Notation:
+nodes \\i, j\\, \\d\_{ij}\\ the hop distance, \\K\\ the length of `b`,
+\\u_b\\ = `ub`. Algorithm: one lookup per entry, \\O(n^2)\\.
+Assumptions: none; the distances are taken as given (the table is a
+learned quantity in a model, not estimated here).
 
 ## References
 

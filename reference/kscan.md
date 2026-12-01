@@ -4,11 +4,12 @@ Kulldorff's space-time permutation scan (Kulldorff, Heffernan, Hartman,
 Assuncao and Mostashari 2005), which needs the incidents alone, no
 population: cylinders are circles of radius `r` about each distinct
 incident location times windows `[s, s + tw)` that start at each
-distinct incident time. A cylinder holding `c` incidents, of `n_C` in
-its circle (at any time) and `n_W` in its window (anywhere), expects
-`e = n_C n_W / n` when place and time are independent, and scores the
-Poisson log-likelihood ratio `c log(c / e) + (n - c)`
-`log((n - c) / (n - e))` when `c > e`, 0 otherwise (Kulldorff 1997). The
+distinct incident time. A cylinder holding \\c\\ incidents, of \\n_C\\
+in its circle (at any time) and \\n_W\\ in its window (anywhere), of
+\\n\\ in all, expects \\e = n_C n_W / n\\ when place and time are
+independent, and scores the Poisson log-likelihood ratio
+\$\$\mathrm{LLR} = c \log\frac{c}{e} + (n - c) \log\frac{n - c}{n - e}
+\quad (c \> e), \qquad 0 \text{ otherwise}\$\$ (Kulldorff 1997). The
 most likely cluster has the largest ratio; secondary clusters follow in
 order of their ratio, each the best of its circle among those whose
 circles overlap none chosen before. Each p-value compares the cluster's
@@ -20,7 +21,8 @@ do not depend on the order of the rows; a tie in the ratio goes to the
 centre first in that order. That the ratio is never negative is proved
 in Lean: see `proof("kscan")`. The work grows as the number of locations
 times `length(r)` times the distinct times times `length(tw)`, for the
-scan and for each permutation.
+scan and for each permutation. A cluster is a place and time to look at
+more closely, not a finding about anyone in it.
 
 ## Usage
 
@@ -70,15 +72,16 @@ kscan(
 
 - minc:
 
-  The fewest incidents a cluster holds: a whole number from 1.
+  The fewest incidents a cluster holds: a whole number from 1. Default
+  `2`.
 
 - top:
 
-  The most clusters reported: a whole number from 1.
+  The most clusters reported: a whole number from 1. Default `1`.
 
 - nsim:
 
-  The number of permutations: a whole number from 0.
+  The number of permutations: a whole number from 0. Default `999`.
 
 - seed:
 
@@ -105,6 +108,27 @@ its circle and in its window), `rr` (the relative risk inside against
 outside), `llr` and `p` (`(1 + #{max* >= llr}) / (nsim + 1)`, `NaN`
 without permutations); `memb`, each incident's cluster or `NA`; `n` and
 `nsim`.
+
+## Setting and notation
+
+Incidents \\i = 1, \dots, n\\ at \\s_i\\ and times \\t_i\\; a cylinder
+\\Z\\ (a circle of radius `r` about an incident location, a window of
+length `tw` from an incident time); \\c\\, \\n_C\\, \\n_W\\, \\e\\ and
+LLR as above; `rr` is \\(c / e) / ((n - c) / (n - e))\\.
+
+## Algorithm
+
+Every cylinder enumerated (the cost above); the clusters chosen greedily
+by ratio under the non-overlap rule; `nsim` permutations of the times
+among the locations, each rescanned for its largest ratio.
+
+## Assumptions
+
+Under the null, place and time are independent (the space-time
+interaction is what is tested); the circles and windows are the only
+shapes searched; the test conditions on the observed margins, so a
+change of the population at risk in both space and time can mimic a
+cluster.
 
 ## References
 

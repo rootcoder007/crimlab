@@ -30,8 +30,8 @@ print(x, ...)
 
 - nboot:
 
-  Number of resamples, a non-negative whole number (default 100); at
-  least 10 must succeed.
+  Number of resamples, a whole number up to 1,000,000 (default 100); at
+  least 10 must succeed, so a smaller `nboot` is an error.
 
 - rstate:
 
@@ -51,15 +51,16 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
 A list of class `exprspplr` with `ate` (the full-sample estimate),
 `seana` (the estimator's standard error), `seboot` (the standard
-deviation of the replicates), `cilobs` and `ciupbs` (the 95\\ number of
-successful resamples) and `method` (the estimator's method with
-`" + percentile bootstrap"`).
+deviation of the replicates), `cilobs` and `ciupbs` (the 95% percentile
+interval), `nboot` (the number of successful resamples) and `method`
+(the estimator's `method`, or `"exposure-response"` when it gives none,
+with `" + percentile bootstrap"`).
 
 ## Details
 
@@ -75,33 +76,116 @@ rows with every column present are split at random into five folds, the
 outcome and the exposure are each regressed on the confounders by
 ordinary least squares on four folds and predicted on the fifth, and
 \\\theta\\ is the regression of the outcome's residuals on the
-exposure's, with the heteroskedasticity-robust standard error. The folds
-are drawn from R's generator seeded with 1 for every fit, the stream
-then restored, so the estimate does not depend on the session. It
-refuses a column that is not numeric, fewer than ten complete rows, and
-an exposure with no variation left after the confounders are partialled
-out.
+exposure's, with the heteroskedasticity-robust standard error:
+\$\$\hat\theta = \frac{\sum_i \tilde v_i \tilde u_i}{\sum_i \tilde
+v_i^2}, \qquad se(\hat\theta) = \frac{\sqrt{\sum_i \tilde v_i^2 (\tilde
+u_i - \hat\theta \tilde v_i)^2}}{\sum_i \tilde v_i^2},\$\$ with \\\tilde
+u_i = y_i - \hat\ell(x_i)\\ and \\\tilde v_i = d_i - \hat m(x_i)\\ the
+residuals of the outcome and the exposure on the confounders (with a
+constant), each predicted from the four folds that do not hold row
+\\i\\. \\\hat\theta\\ is the change in the mean outcome per unit of
+exposure at fixed confounders, causal only if the confounders hold every
+common cause of the two and their effect on both is linear (OLS
+nuisances). The folds are drawn from R's generator seeded with 1 for
+every fit, the stream then restored, so the estimate does not depend on
+the session. It refuses a column that is not numeric, fewer than ten
+complete rows, and an exposure with no variation left after the
+confounders are partialled out.
 
 Each resample draws `nrow(data)` rows with replacement and calls
 `estr(resample, y, expo, confs)`; a resample on which the estimator
-fails is skipped, and the run stops if fewer than 10 succeed. The
-interval is the 2.5\\ `seboot` their standard deviation. Resampling uses
-R's generator seeded with `rstate` and restores R's own random stream
-afterwards. The cost is `nboot + 1` estimator calls; the built-in
-estimator runs in the compiled core.
+fails is skipped, and the run stops if fewer than 10 succeed. With the
+built-in estimator the rows of a resample with a missing value are then
+left out (so resamples differ in size), and a resample with fewer than
+ten complete rows is skipped. The interval is the 2.5% and 97.5% type-7
+quantiles of the replicate estimates, and `seboot` their standard
+deviation. Resampling uses R's generator seeded with `rstate` and
+restores R's own random stream afterwards. The cost is `nboot + 1`
+estimator calls; the built-in estimator runs in the compiled core.
 
 Refusals: column names that are not strings, an `nboot` that is not a
 single non-negative whole number, an estimator that is not a function,
 and the estimator's own errors on the full sample.
 
+## Setting and notation
+
+Units \\i = 1, \dots, n\\ (the complete rows of `data` in the columns
+named), outcome \\y_i\\ (`y`), exposure \\d_i\\ (`expo`; the treatment
+\\D_i\\ of the shared notation, here continuous) and confounders \\x_i
+\in \mathbb{R}^p\\ (`confs`). The model is \\y_i = \theta d_i + g(x_i) +
+e_i\\, \\E\[e_i \mid d_i, x_i\] = 0\\; the estimand is \\\theta\\. The
+nuisances \\\ell(x) = E\[y \mid x\]\\ and \\m(x) = E\[d \mid x\]\\ are
+fitted by least squares on \\(1, x_i^\top)\\. Folds \\k(i) \in \\1,
+\dots, 5\\\\; \\\hat\ell\_{-k}, \hat m\_{-k}\\ the fits on the rows
+outside fold \\k\\. Bootstrap replicates \\\hat\theta^\*\_b\\, \\b = 1,
+\dots, B\\ (\\B\\ those that succeeded, `nboot` in the result).
+
+## Estimator and standard errors
+
+\\\hat\theta\\ and \\\mathrm{se}(\hat\theta)\\ are the formulas above,
+with \\\tilde u_i = y_i - \hat\ell\_{-k(i)}(x_i)\\ and \\\tilde v_i =
+d_i - \hat m\_{-k(i)}(x_i)\\. The standard error is the plug-in sandwich
+\\\\\hat J^{-2} n^{-1} \sum_i \hat\psi_i^2 / n\\^{1/2}\\ with \\\hat J =
+n^{-1} \sum_i \tilde v_i^2\\ and \\\hat\psi_i = (\tilde u_i - \hat\theta
+\tilde v_i) \tilde v_i\\: no degrees-of-freedom correction. Then
+\$\$\mathrm{se}\_{boot} = \Big\\\frac{1}{B - 1} \sum_b
+(\hat\theta^\*\_b - \bar\theta^\*)^2\Big\\^{1/2}, \qquad \[\hat
+Q^\*(0.025), \hat Q^\*(0.975)\],\$\$ \\\hat Q^\*(p)\\ the type-7
+quantile of the replicates: with the sorted replicates
+\\\theta^\*\_{(1)} \le \dots \le \theta^\*\_{(B)}\\ and \\h = 1 +
+(B - 1) p\\, \\\hat Q^\*(p) = \theta^\*\_{(\lfloor h \rfloor)} + (h -
+\lfloor h \rfloor)(\theta^\*\_{(\lceil h \rceil)} - \theta^\*\_{(\lfloor
+h \rfloor)})\\. The interval is on the scale of \\\theta\\; nothing is
+transformed.
+
+## Algorithm
+
+\(1\) The complete rows are kept (at least 10). (2) The folds are
+`sample(rep_len(1:5, m))` for a sample of \\m\\ rows, drawn with
+`set.seed(1)` (so every sample of the same size gets the same fold
+pattern by position). (3) The resamples are
+`sample.int(n, n, replace = TRUE)` for \\b = 1, \dots,\\ `nboot` after
+`set.seed(rstate)` (`n = nrow(data)`), each then cut to its complete
+rows and skipped below 10. (4) For each sample and fold, \\y\\ and \\d\\
+are regressed on the intercept and the confounders of the other folds:
+by the Cholesky factor of the cross-products of the design with the
+confounders centred and scaled by their mean and root mean square
+deviation in the sample, or, when that factor fails or its reciprocal
+1-norm condition number is below \\10^{-5}\\, by the Householder QR with
+limited pivoting of [`lm.fit()`](https://rdrr.io/r/stats/lmfit.html)
+(tolerance \\10^{-7}\\, aliased coefficients 0). (5) The residuals of
+the held-out fold are formed and \\\hat\theta\\ and its standard error
+computed (sums in long double). A sample with \\\sum_i \tilde v_i^2 \le
+10^{-10} \max\\1, \sum_i (d_i - \bar d)^2\\\\ has no estimate: an error
+for the full sample, a skipped replicate otherwise. Cost \\O((B + 1)\\
+5\\ m p^2)\\. With `estr` given, steps (2) to (5) are that function's,
+called on `data[idx, ]` (the incomplete rows kept).
+
+## Assumptions
+
+\\\hat\theta\\ is consistent for \\\theta\\ and asymptotically normal
+when \\g\\ and \\m\\ are linear in \\x\\ (the least squares nuisances
+are then correctly specified; otherwise the estimate is the
+partialling-out coefficient of the linear projection, not \\\theta\\),
+the rows are independent, and \\\mathrm{Var}(d \mid x) \> 0\\. A causal
+reading also needs no unmeasured confounding and a constant effect per
+unit of exposure. The row bootstrap assumes independent rows: with areas
+observed over several periods or spatially dependent units it
+understates the variability, as does the analytic error. With five folds
+and least squares nuisances the cross-fitting changes little against
+ordinary regression of `y` on `expo` and `confs`; it is the building
+block for other learners in
+[`dmlx()`](https://rootcoder007.github.io/crimlab/reference/dmlx.md).
+
 ## References
 
-Efron, B. and Tibshirani, R. J. (1993). An Introduction to the
-Bootstrap. Chapman and Hall.
+Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
+Bootstrap*. New York: Chapman and Hall.
+[doi:10.1007/978-1-4899-4541-9](https://doi.org/10.1007/978-1-4899-4541-9)
 
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C.,
 Newey, W. and Robins, J. (2018). Double/debiased machine learning for
-treatment and structural parameters. The Econometrics Journal 21(1),
+treatment and structural parameters. *The Econometrics Journal*, 21(1),
 C1-C68. [doi:10.1111/ectj.12097](https://doi.org/10.1111/ectj.12097)
 
 ## See also

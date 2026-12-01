@@ -35,11 +35,12 @@ dmvar(dec, dm, out, nmin = 5, level = 0.95)
 - nmin:
 
   The cases below which a decision maker is left out of the second test:
-  a whole number from 1.
+  a whole number from 1 (default 5).
 
 - level:
 
-  The level of the exact intervals: one number between 0 and 1.
+  The level of the exact intervals: one number between 0 and 1 (default
+  0.95).
 
 ## Value
 
@@ -52,6 +53,12 @@ an expected count under 5); `drop`, one row per decision maker left out
 
 ## Details
 
+Notation as below; the leave-one-out row of decision maker \\j\\ is the
+same test on the others. Algorithm: one tabulation, closed forms,
+\\O(n + m^2)\\. Assumptions: the cases are independent and assigned to
+decision makers without regard to their features (as if at random); the
+chi-square reference is asymptotic.
+
 The test takes the cases as shared without regard to who decides; where
 they are not, a difference may be one of the cases and not of the
 decision makers
@@ -60,12 +67,40 @@ and
 [`jmono()`](https://rootcoder007.github.io/crimlab/reference/jmono.md)
 treat that question).
 
+The test is Pearson's chi-square on the table of decisions by decision
+maker: with \\n_j\\ the cases of decision maker \\j\\, \\k_j\\ those
+decided `out`, \\m\\ the decision makers and \\\hat p = \sum_j k_j /
+\sum_j n_j\\, \$\$X^2 = \sum_j \left\[\frac{(k_j - n_j \hat p)^2}{n_j
+\hat p} + \frac{(n_j - k_j - n_j (1 - \hat p))^2}{n_j (1 - \hat
+p)}\right\]\$\$ on \\m - 1\\ degrees of freedom, with no continuity
+correction (`NA` when \\m \< 2\\ or \\\hat p\\ is 0 or 1). `low` counts
+the expected counts under 5, where the chi-square approximation is poor.
+The rates carry Clopper-Pearson intervals. A small p-value says the
+rates differ by more than chance would make them if the cases were
+shared at random; it is not a finding that any one decision maker
+decides wrongly.
+
 ## References
 
 Sprott, J. B., Doob, A. N. and Iftene, A. (2021). *Do Independent
 External Decision Makers Ensure that "An Inmate's Confinement in a
-Structured Intervention Unit Is to End as Soon as Possible"?* Schulich
-School of Law, Dalhousie University, 10 May 2021.
+Structured Intervention Unit Is to End as Soon as Possible"?
+\[Corrections and Conditional Release Act, Section 33\]*. Reports and
+Public Policy Documents 51, Schulich School of Law, Dalhousie
+University, 10 May 2021.
+<https://digitalcommons.schulichlaw.dal.ca/reports/51/>
+
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial. *Biometrika*,
+26(4), 404-413.
+[doi:10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404)
+
+Pearson, K. (1900). On the criterion that a given system of deviations
+from the probable in the case of a correlated system of variables is
+such that it can be reasonably supposed to have arisen from random
+sampling. *The London, Edinburgh, and Dublin Philosophical Magazine and
+Journal of Science*, 50(302), 157-175.
+[doi:10.1080/14786440009463897](https://doi.org/10.1080/14786440009463897)
 
 ## Examples
 

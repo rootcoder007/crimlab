@@ -30,29 +30,32 @@ tpdmc(
 
 - pres:
 
-  The preservation: one number from 0 to 1.
+  The preservation: one number from 0 to 1 (default 0).
 
 - decay:
 
   The chance to advance a stage without preservation: one number above
-  0, at most 1.
+  0, at most 1 (default 0.5).
 
 - mum:
 
-  The chance to mummify at full preservation: one number from 0 to 1.
+  The chance to mummify at full preservation: one number from 0 to 1
+  (default 0.5).
 
 - states:
 
-  The names of the transient stages, in order.
+  The names of the transient stages, in order (default
+  `c("fresh", "bloat", "active", "advanced")`).
 
 - start:
 
-  The stage a drawn path starts from: a name of `states` or its number.
+  The stage a drawn path starts from: a name of `states` or its number
+  (default 1).
 
 - steps:
 
   The longest path drawn (it stops when absorbed): one whole number from
-  0 to 67108864 (2^26), 0 for none.
+  0 to 67108864 (2^26), 0 for none (default 0).
 
 - seed:
 
@@ -67,6 +70,31 @@ A list: `P`, the transition matrix (stages, then `skeletal` and
 `absorb`, the probability of ending `skeletal` or `mummified` from each
 stage; `time`, the expected steps to absorption from each stage;
 `start`; `path`, `NULL` or the states of the drawn path.
+
+## Details
+
+With \\k\\ transient stages, \\a = \mathrm{decay}(1 - \mathrm{pres})\\
+and \\u = \mathrm{mum} \cdot \mathrm{pres}\\, each transient stage stays
+with probability \\1 - a - u\\, advances with \\a\\ and mummifies with
+\\u\\. With \\Q\\ the transient block of `P` and \\R\\ its columns into
+the two absorbing states (Kemeny and Snell 1960), \$\$N = (I - Q)^{-1},
+\qquad B = N R, \qquad t = N \mathbf{1},\$\$ so `N[i, j]` is the
+expected visits to stage \\j\\ from \\i\\. The probabilities are chosen
+by the user, not estimated from data: the chain is a way to reason about
+the stages, not a dating method.
+
+Errors: `pres` or `mum` outside 0 to 1; `decay` not above 0 or above 1;
+\\a + u = 0\\ (no stage is ever left); `states` not distinct labels;
+`start` not a stage; `steps` outside its range.
+
+**Notation.** Transient stages \\1, \dots, k\\, the absorbing states
+skeletal and mummified, \\P\\, \\Q\\, \\R\\, \\N\\ as above.
+
+**Algorithm.** \\N\\ by solving \\(I - Q) N = I\\; the path is drawn
+step by step from `P`, until absorption or `steps`.
+
+**Assumptions.** A time-homogeneous Markov chain with the probabilities
+given; not estimated, and not a dating method.
 
 ## References
 

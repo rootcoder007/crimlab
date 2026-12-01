@@ -37,7 +37,8 @@ print(x, ...)
 
 - y:
 
-  `NULL` or the name of the outcome of interest (numbers).
+  `NULL` (the default: the controls only) or the name of the outcome of
+  interest (numbers).
 
 - d:
 
@@ -49,31 +50,33 @@ print(x, ...)
 
 - x:
 
-  `NULL` or the names of the covariate columns (numbers); for
-  [`print()`](https://rdrr.io/r/base/print.html), an object of class
-  `falsctl`.
+  `NULL` (the default: no covariates) or the names of the covariate
+  columns (numbers); for [`print()`](https://rdrr.io/r/base/print.html),
+  an object of class `falsctl`.
 
 - se:
 
-  `"hc1"` or `"iid"`.
+  `"hc1"` (the default) or `"iid"`.
 
 - nperm:
 
-  The permutations: a whole number from 0 (none) to 1000000.
+  The permutations: a whole number from 0 (none) to 1000000. Default
+  `0`.
 
 - adj:
 
   The adjustment of the controls' p-values: `"holm"`, `"bonferroni"`,
-  `"hochberg"`, `"BH"`, `"BY"` or `"none"`.
+  `"hochberg"`, `"BH"`, `"BY"` or `"none"`. Default `"holm"`.
 
 - alpha:
 
   The level at which a control is flagged: one number strictly between 0
-  and 1.
+  and 1. Default `0.05`.
 
 - level:
 
   The level of the intervals: one number strictly between 0 and 1.
+  Default 0.95.
 
 - seed:
 
@@ -107,6 +110,52 @@ ones when drawn) are adjusted for their number by `adj` (the methods of
 [`p.adjust()`](https://rdrr.io/r/stats/p.adjust.html)); `nflag` counts
 the controls whose adjusted p-value is at most `alpha`.
 
+For each outcome \\Y\\, the fit is \\Y = \alpha + x^\top \gamma + \beta
+d + \varepsilon\\ and `est` is \\\hat\beta\\, with the HC1 variance
+\\\frac{n}{n - K} (X^\top X)^{-1} X^\top \mathrm{diag}(\hat e_i^2) X
+(X^\top X)^{-1}\\, \\K\\ the columns of \\X\\. Kennedy's test permutes
+\\\tilde Y\\, the residuals of \\Y\\ on the covariates, against \\\tilde
+d\\, those of \\d\\, and counts in \\k\\ the permutations whose
+\\\|\hat\beta\|\\ is at least the observed one.
+
+A clean result is weak evidence: a control can miss a bias that does not
+reach it. A flagged control says the adjustment leaves something out; it
+does not say how large the bias on the primary outcome is.
+
+Errors: `data` not a data frame, or with no more rows than covariates
+plus two; `y`, `d`, `nc` or `x` not columns of numbers, or naming the
+same column twice; `d` that does not vary; `se` or `adj` not one of
+theirs; `nperm` not a whole number from 0 to 1000000; `alpha` or `level`
+not strictly between 0 and 1; `seed` out of range.
+
+## Setting and notation
+
+Rows \\i = 1, \dots, n\\; treatment \\d_i\\ (`d`); covariates \\x_i \in
+\mathbb{R}^{p}\\ (`x`); outcomes \\Y\\: the primary (`y`) and the
+negative controls (`nc`); \\X\\ the \\n\\ by \\K = p + 2\\ matrix of the
+intercept, \\x\\ and \\d\\; \\\hat e_i\\ the residuals; \\\beta\\ the
+coefficient of \\d\\, whose true value is 0 for a negative control.
+
+## Algorithm
+
+One least squares fit per outcome (closed form). With `nperm`, one
+permutation of the rows per replicate, from the package's generator
+seeded by `seed`, applied to every outcome's \\\tilde Y\\; the
+coefficient of \\\tilde d\\ recomputed on the permuted residuals. The
+adjustment is that of
+[`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) over the
+controls only (the primary outcome is not adjusted).
+
+## Assumptions
+
+The test of a control is valid when its regression is correctly
+specified for its mean and its errors are independent (HC1 allows
+unequal variances; `"iid"` assumes them equal); Kennedy's test is
+approximate (the residuals are not exchangeable exactly). The
+falsification logic assumes the control shares the confounding of the
+primary outcome and has no causal path from \\d\\: a control outside
+that is no check.
+
 ## References
 
 Lipsitch, M., Tchetgen Tchetgen, E. and Cohen, T. (2010). Negative
@@ -122,6 +171,11 @@ Reports*, 7(4), 190-202.
 Kennedy, P. E. (1995). Randomization tests in econometrics. *Journal of
 Business and Economic Statistics*, 13(1), 85-94.
 [doi:10.1080/07350015.1995.10524581](https://doi.org/10.1080/07350015.1995.10524581)
+
+## See also
+
+[`blkprm()`](https://rootcoder007.github.io/crimlab/reference/blkprm.md)
+for a randomisation test of the main effect.
 
 ## Examples
 

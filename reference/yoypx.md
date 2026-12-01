@@ -42,41 +42,42 @@ yoypx(
 
 - by:
 
-  `NULL`, or the group of each row: labels.
+  `NULL` (one group), or the group of each row: labels.
 
 - lag:
 
-  How many periods back: one positive number.
+  How many periods back: one positive number. Default `1`.
 
 - units:
 
-  `"count"`, `"continuous"` or `"percent"`.
+  `"count"`, `"continuous"` or `"percent"`. Default `"count"`.
 
 - minbase:
 
-  Changes from an earlier value below this are flagged: one number from
-  0.
+  Changes from an earlier value below this are flagged: one number
+  from 0. Default `0`.
 
 - level:
 
-  The level of the intervals: one number between 0 and 1.
+  The level of the intervals: one number between 0 and 1 (default 0.95).
 
 - rnd:
 
-  `NULL`, or the rounding base of the counts.
+  `NULL` (the counts are exact: no envelope), or the rounding base of
+  the counts.
 
 - kind:
 
-  `"nearest"` or `"random"` rounding.
+  `"nearest"` or `"random"` rounding. Default `"nearest"`.
 
 - adj:
 
   The adjustment of the p-values: `"none"`, `"bonferroni"`, `"holm"`,
-  `"hochberg"`, `"BH"` or `"BY"`.
+  `"hochberg"`, `"BH"` or `"BY"`. Default `"BH"`.
 
 - alpha:
 
-  The level at which `signif` marks an adjusted p-value.
+  The level at which `signif` marks an adjusted p-value. Default `0.05`.
 
 ## Value
 
@@ -85,13 +86,91 @@ order): `group` (with `by`), `prd`, `value`, `prev`, `change`, `pctchg`
 (`ppchg` for percentages), `flag`; for counts also `pctlo`, `pctup`,
 `p`, `padj`, `signif`, and with `rnd` `envlo`, `envup`, `envplo`,
 `envpup` (the envelope of the change and of the percent change) and
-`cpctlo`, `cpctup`.
+`cpctlo`, `cpctup` (the percent change interval that covers both).
+`pctchg`, `pctlo` and `pctup` are in percent; `flag` is `NA` where
+nothing is flagged.
 
 ## Details
 
 Rows that share a group and a period are summed (counts) or averaged. A
 flag marks a change with no earlier period, an earlier period of 0, or
 one below `minbase`.
+
+With \\x_1\\ the value now and \\x_0\\ the value `lag` periods before in
+the same group, `change` is \\x_1 - x_0\\ and `pctchg` is \\100 (x_1 -
+x_0) / x_0\\. For counts, the two are taken as Poisson with means
+\\\lambda_1\\ and \\\lambda_0\\; given their sum, \\x_1\\ is binomial
+with \\\pi = \lambda_1 / (\lambda_1 + \lambda_0)\\ (Przyborowski and
+Wilenski 1940). The Clopper and Pearson (1934) limits of \\\pi\\ at
+level \\1 - \alpha\\, \$\$\pi_L = B(\alpha/2; x_1, x_0 + 1), \quad \pi_U
+= B(1 - \alpha/2; x_1 + 1, x_0),\$\$ with \\B(q; a, b)\\ the \\q\\
+quantile of the beta distribution (\\\pi_L = 0\\ when \\x_1 = 0\\,
+\\\pi_U = 1\\ when \\x_0 = 0\\), give `pctlo` and `pctup` as \\100 (\pi
+/ (1 - \pi) - 1)\\, an upper end of `Inf` when \\\pi_U = 1\\. `p` is the
+exact two-sided binomial p-value of \\\pi = 1/2\\ (no change), as
+[`stats::binom.test()`](https://rdrr.io/r/stats/binom.test.html). The
+interval and the test assume the two periods have the same exposure
+(population, length): for a change in rate, compare rates, not counts.
+`padj` adjusts the p-values of all the changes together, by `adj`
+(Benjamini and Hochberg 1995 for the default `"BH"`). With `rnd`,
+`envlo` to `envpup` are the bounds of
+[`pbbnd()`](https://rootcoder007.github.io/crimlab/reference/pbbnd.md)
+on the change, and `cpctlo`, `cpctup` the wider of the exact interval
+and that envelope.
+
+A significant change says the count moved by more than chance alone
+would make likely; it does not say why. A flagged row (a small or zero
+base) gives a percent change that is unstable or undefined.
+
+Errors: `x` not numbers (counts from 0 for `"count"`); `prd` not one
+number per row; `by` not one label per row; `lag` not above 0; `minbase`
+below 0; `level` or `alpha` not between 0 and 1; `units`, `kind` or
+`adj` not one of theirs; `rnd` not above 0, or given with `units` other
+than `"count"`; a period and the one before adding up to more than
+\\2^{53}\\.
+
+## Setting and notation
+
+Groups \\g\\ (`by`), periods \\t\\ (`prd`), the value \\x\_{gt}\\
+(summed for counts, averaged otherwise over rows of the same group and
+period), \\x_1 = x\_{gt}\\ and \\x_0 = x\_{g,t - \ell}\\ with \\\ell\\ =
+`lag`; \\\alpha = 1 -\\ `level` for the interval and `alpha` for
+`signif`.
+
+## Algorithm
+
+Rows are aggregated by group and period, each period matched to the one
+exactly `lag` before in its group (none: the row is flagged), the change
+and percent change computed, and for counts the Clopper-Pearson limits
+by beta quantiles and the two-sided binomial p-value (the sum of the
+probabilities of the outcomes no more likely than the observed one, as
+[`binom.test()`](https://rdrr.io/r/stats/binom.test.html)), then
+[`p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) over all rows with
+a p-value. Closed forms; \\O(n \log n)\\ for the grouping.
+
+## References
+
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial. *Biometrika*,
+26(4), 404-413.
+[doi:10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404)
+
+Przyborowski, J. and Wilenski, H. (1940). Homogeneity of results in
+testing samples from Poisson series. *Biometrika*, 31(3-4), 313-323.
+[doi:10.1093/biomet/31.3-4.313](https://doi.org/10.1093/biomet/31.3-4.313)
+
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery
+rate: a practical and powerful approach to multiple testing. *Journal of
+the Royal Statistical Society: Series B (Methodological)*, 57(1),
+289-300.
+[doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+
+## See also
+
+[`pbbnd()`](https://rootcoder007.github.io/crimlab/reference/pbbnd.md)
+for the bounds of rounded cells,
+[`stats::binom.test()`](https://rdrr.io/r/stats/binom.test.html) and
+[`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html).
 
 ## Examples
 

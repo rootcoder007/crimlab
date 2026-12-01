@@ -17,12 +17,14 @@ ovrsch(preset = "siu")
 
 - preset:
 
-  The name of a preset: `"siu"`.
+  The name of a preset: `"siu"` (the default and the only one).
 
 ## Value
 
-A data frame with one row per field: `name`, `rule`, `cue`, `alt`,
-`sect` and `desc` (what the field records).
+A data frame with one row per field and six character columns: `name`,
+`rule` (one of the rules above), `cue` and `alt` (phrases separated by
+`"|"`, `""` for none), `sect` (headings separated by `"|"`, `""` for the
+whole report) and `desc` (what the field records).
 
 ## Details
 
@@ -77,6 +79,23 @@ civilian witnesses and subject officials, the age and sex of the
 affected person, whether the director found grounds for charges, the
 director's name, the municipality, the injuries and the provisions
 considered.
+
+The schema is read by
+[`ovrpar()`](https://rootcoder007.github.io/crimlab/reference/ovrpar.md)
+(every column but `desc`) and by
+[`ovrchk()`](https://rootcoder007.github.io/crimlab/reference/ovrchk.md)
+(`name` and `rule`); the `name` column gives the column names of the
+table
+[`ovrpar()`](https://rootcoder007.github.io/crimlab/reference/ovrpar.md)
+returns. The `"siu"` preset has 17 fields: `case_number`,
+`police_service`, `date_of_incident_iso`, `date_siu_notified_iso`,
+`date_of_director_decision_iso`, `siu_investigators`,
+`siu_forensics_investigators`, `number_of_witness_officials`,
+`number_of_civilian_witnesses`, `number_of_subject_officials`,
+`age_affected`, `sex_gender_affected`, `charges_recommended`,
+`directors_name`, `location_of_call`, `specific_injuries` and
+`relevant_legislation`. No report text ships with the package; the
+schema holds only the cue phrases.
 
 ## Examples
 

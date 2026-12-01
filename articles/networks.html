@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -105,13 +114,15 @@ in full.</p>
 <div class="section level2">
 <h2 id="co-offending-graph-from-an-incident-table">Co-offending graph from an incident table<a class="anchor" aria-label="anchor" href="#co-offending-graph-from-an-incident-table"></a>
 </h2>
-<p><code><a href="../reference/coofg.html">coofg()</a></code>: The one-mode projection of offenders onto
-incidents: two offenders are joined when they are recorded in the same
-incident, and the weight of the tie is the number of incidents they
-share. An offender recorded twice in one incident counts once there.
-Offenders who never offend with anyone appear in <code>nodes</code> but
-in no edge; give <code>nodes</code> to the network functions to keep
-them as isolated nodes.</p>
+<p><code><a href="../reference/coofg.html">coofg()</a></code>: Turns a table of who was recorded in which
+incident into a network of who offended with whom. It is the one-mode
+projection of offenders onto incidents: two offenders are joined when
+they are recorded in the same incident, and the weight of the tie is the
+number of incidents they share, w_ab = |I_a and I_b| with I_a the set of
+incidents of offender a. An offender recorded twice in one incident
+counts once there. Offenders who never offend with anyone appear in
+<code>nodes</code> but in no edge; give <code>nodes</code> to the
+network functions to keep them as isolated nodes.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coofg.html">coofg</a></span><span class="op">(</span>inc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, off <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">g</span><span class="op">$</span><span class="va">edges</span></span>
@@ -148,12 +159,9 @@ function in crimlab.</p>
 <div class="section level2">
 <h2 id="betweenness-of-each-node">Betweenness of each node<a class="anchor" aria-label="anchor" href="#betweenness-of-each-node"></a>
 </h2>
-<p><code><a href="../reference/ntbtw.html">ntbtw()</a></code>: The sum, over pairs of other nodes, of the
-share of their shortest paths that pass through the node (Freeman 1977),
-by Brandes’ algorithm in O(nodes x edges) time. Paths are counted in
-steps: weights are tie strengths, not lengths, and are not taken. An
-undirected pair is counted once. Graph rules as in
-<code><a href="../reference/ntdeg.html">ntdeg()</a></code>.</p>
+<p><code><a href="../reference/ntbtw.html">ntbtw()</a></code>: How often a node lies on the shortest paths
+between other nodes: a high score marks a go-between whose removal would
+lengthen or cut paths.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ntbtw.html">ntbtw</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   node btw</span></span>
@@ -165,15 +173,8 @@ undirected pair is counted once. Graph rules as in
 <div class="section level2">
 <h2 id="closeness-of-each-node">Closeness of each node<a class="anchor" aria-label="anchor" href="#closeness-of-each-node"></a>
 </h2>
-<p><code><a href="../reference/ntcls.html">ntcls()</a></code>: Distances are counted in steps (weights are not
-taken), along edges’ directions when <code>dir = TRUE</code>
-(out-distances). A disconnected graph is handled in the two standard
-ways, both returned: <code>cls</code> and <code>ncls</code> count only
-the nodes a node reaches (as <code>igraph::closeness()</code> does), so
-a node close to the few it reaches scores high; <code>hrm</code>, the
-harmonic centrality, sums <code>1 / distance</code> over every other
-node, an unreachable one adding 0, so reaching more nodes always scores
-more. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></code>.</p>
+<p><code><a href="../reference/ntcls.html">ntcls()</a></code>: How near a node is to the others, in steps
+along the ties.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ntcls.html">ntcls</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, nodes <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   node reach       cls ncls      hrm</span></span>
@@ -186,16 +187,8 @@ more. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></cod
 <div class="section level2">
 <h2 id="eigenvector-centrality-of-each-node">Eigenvector centrality of each node<a class="anchor" aria-label="anchor" href="#eigenvector-centrality-of-each-node"></a>
 </h2>
-<p><code><a href="../reference/ntevc.html">ntevc()</a></code>: The leading eigenvector of the (weighted)
-adjacency matrix of the undirected graph, scaled to a maximum of 1
-(Bonacich 1972). It is found by power iteration on A + c I,
-<code>c</code> the largest weight, which has the same eigenvectors and
-whose leading eigenvalue is strictly dominant even on a bipartite graph
-(a co-offending network between two roles, a star), where plain power
-iteration oscillates. The iteration starts from 1 for every node and
-stops when no value changes by <code>tol</code> or more between two
-steps, or after <code>maxit</code> steps (then <code>conv</code> is
-<code>FALSE</code>).</p>
+<p><code><a href="../reference/ntevc.html">ntevc()</a></code>: Scores a node high when it is tied to nodes
+that themselves score high: well connected to the well connected.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ntevc.html">ntevc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hub"</span>, <span class="st">"hub"</span>, <span class="st">"hub"</span>, <span class="st">"a"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $cent</span></span>
@@ -222,7 +215,8 @@ that it belongs to a subgraph in which every node has at least k
 neighbours (Seidman 1983), computed in O(nodes + edges) by the algorithm
 of Batagelj and Zaversnik. The cores are nested: the (k + 1)-core lies
 inside the k-core (<code>proof("ntcore")</code>). Edges are taken as
-undirected, without weights. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></code>.</p>
+undirected, without weights. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></code>.
+Assumption: none; a description of the recorded graph.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ntcore.html">ntcore</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   node core</span></span>
@@ -285,13 +279,7 @@ the same input and seed.</p>
 <div class="section level2">
 <h2 id="modularity-of-a-partition">Modularity of a partition<a class="anchor" aria-label="anchor" href="#modularity-of-a-partition"></a>
 </h2>
-<p><code><a href="../reference/ntmod.html">ntmod()</a></code>: Q = sum over communities of in / 2m - res (tot
-/ 2m)^2, where in is the weight of edges inside the community (counted
-from both ends), <code>tot</code> the summed strength of its nodes and
-2m the total strength (Newman and Girvan 2004), on the undirected,
-weighted graph. At <code>res = 1</code> it lies between -1/2 and 1
-(<code>proof("ntmod")</code>). <code>NaN</code> for a graph without
-edges. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></code>.</p>
+<p><code><a href="../reference/ntmod.html">ntmod()</a></code>: Modularity of a partition</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ntmod.html">ntmod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>      memb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
@@ -300,18 +288,20 @@ edges. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></co
 <div class="section level2">
 <h2 id="brokerage-roles">Brokerage roles<a class="anchor" aria-label="anchor" href="#brokerage-roles"></a>
 </h2>
-<p><code><a href="../reference/ntbrk.html">ntbrk()</a></code>: Counts, for each node v, the two-paths
-<code>i -&gt; v -&gt; j</code> with <code>i != j</code> and no tie
-<code>i -&gt; j</code> (v brokers between them), by the roles of Gould
-and Fernandez (1989), given each node’s group: <code>coord</code>
-(coordinator: i, v and j in one group), <code>itin</code> (itinerant: i
-and j in one group, v in another), <code>repr</code> (representative: v
-in i’s group, j outside), <code>gate</code> (gatekeeper: v in j’s group,
-i outside) and <code>liais</code> (liaison: three groups). Undirected,
-each tie runs both ways, so each unordered pair of neighbours counts
-twice and <code>repr</code> equals <code>gate</code>. Weights are not
-taken. Graph rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></code>. Raw counts only: the
-expected counts and z-scores of Gould and Fernandez are not given.</p>
+<p><code><a href="../reference/ntbrk.html">ntbrk()</a></code>: Counts how often each node stands between two
+others who have no tie of their own, by the groups the three belong to.
+For each node v it counts the two-paths <code>i -&gt; v -&gt; j</code>
+with <code>i != j</code> and no tie <code>i -&gt; j</code> (v brokers
+between them), by the roles of Gould and Fernandez (1989), given each
+node’s group: <code>coord</code> (coordinator: i, v and j in one group),
+<code>itin</code> (itinerant: i and j in one group, v in another),
+<code>repr</code> (representative: v in i’s group, j outside),
+<code>gate</code> (gatekeeper: v in j’s group, i outside) and
+<code>liais</code> (liaison: three groups). Undirected, each tie runs
+both ways, so each unordered pair of neighbours counts twice and
+<code>repr</code> equals <code>gate</code>. Weights are not taken. Graph
+rules as in <code><a href="../reference/ntdeg.html">ntdeg()</a></code>. Raw counts only: the expected counts
+and z-scores of Gould and Fernandez are not given.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ntbrk.html">ntbrk</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span><span class="op">)</span>,</span>
 <span>      grp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"x"</span>, b <span class="op">=</span> <span class="st">"y"</span>, c <span class="op">=</span> <span class="st">"y"</span>, d <span class="op">=</span> <span class="st">"z"</span><span class="op">)</span>, dir <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -324,16 +314,9 @@ expected counts and z-scores of Gould and Fernandez are not given.</p>
 <div class="section level2">
 <h2 id="cheeger-bounds-on-a-networks-bottleneck">Cheeger bounds on a network’s bottleneck<a class="anchor" aria-label="anchor" href="#cheeger-bounds-on-a-networks-bottleneck"></a>
 </h2>
-<p><code><a href="../reference/ntchg.html">ntchg()</a></code>: The conductance of a set of nodes S is the
-weight of the edges leaving it over the smaller of its volume and that
-of the rest (volume: summed strength); the graph’s conductance h is the
-least over all sets, a measure of how cleanly the network splits in two.
-Finding h is hard, but the second-smallest eigenvalue
-<code>lambda2</code> of the normalised Laplacian I - D^-1/2 A D^-1/2
-brackets it: lambda2 / 2 &lt;= h &lt;= sqrt(2 lambda2) (Cheeger’s
-inequality; the lower half is <code>proof("ntchg")</code>). The sweep
-over the eigenvector finds a set whose conductance (<code>sweep</code>)
-is at most sqrt(2 lambda2); h is at most <code>sweep</code>.</p>
+<p><code><a href="../reference/ntchg.html">ntchg()</a></code>: Says how cleanly a network splits in two: a
+small value means a bottleneck, a few ties holding two parts
+together.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># two triangles joined by one edge</span></span>
 <span><span class="fu"><a href="../reference/ntchg.html">ntchg</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>

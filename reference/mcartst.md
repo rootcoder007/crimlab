@@ -34,7 +34,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -45,37 +45,39 @@ patterns that entered the statistic), `nvars` (columns used),
 `iterations` (EM iterations), `mu` (named ML means), `sigma` (ML
 covariance matrix), and `note` (a caveat when the test is degenerate or
 a pattern was skipped, else `NA`). With complete data `df` is 0 and
-`p_value` is `NA` – there is nothing to test.
+`p_value` is `NA`: there is nothing to test.
 
 ## Details
 
-The assumption matters because it is what licenses the easy options.
-Dropping incomplete rows is unbiased under MCAR and biased otherwise;
-mean imputation understates variance under MCAR and distorts the centre
-as well otherwise. A small p-value here says the easy options are not
-available. Run it on the numeric columns of a table before deciding how
-to handle its missing values.
+The easy options rest on it. Dropping incomplete rows is unbiased under
+MCAR and biased otherwise; mean imputation understates variance under
+MCAR and distorts the centre as well otherwise. A small p-value here
+says the easy options are not available. Run it on the numeric columns
+of a table before deciding how to handle its missing values.
 
 Rows are grouped by their pattern of missingness. If missingness is
 unrelated to the values, then each pattern's observed-variable means
 should agree with the overall estimates, up to sampling error. The
 statistic sums those disagreements, \$\$d^2 = \sum_j n_j (\bar{x}\_j -
 \hat{\mu}\_j)' \hat{\Sigma}\_j^{-1} (\bar{x}\_j - \hat{\mu}\_j),\$\$
-over the variables observed in pattern \\j\\, and is compared with a
-chi-square distribution on \\\sum_j p_j - p\\ degrees of freedom.
+with \\n_j\\ the rows of pattern \\j\\, \\\bar x_j\\ their means of the
+\\p_j\\ variables observed in it, and \\\hat\mu_j\\ and \\\hat\Sigma_j\\
+the parts of the overall estimates for those variables, and is compared
+with a chi-square distribution on \\\sum_j p_j - p\\ degrees of freedom
+(Little 1988).
 
-The overall \\\hat\mu\\ and \\\hat\Sigma\\ are the MAXIMUM-LIKELIHOOD
-estimates under multivariate normality WITH the missing data, obtained
-by expectation-maximisation – not the complete-case estimates, which
-would already embed the bias the test is looking for.
+The overall \\\hat\mu\\ and \\\hat\Sigma\\ are the maximum-likelihood
+estimates under multivariate normality from all rows, incomplete ones
+included, obtained by expectation-maximisation. The complete-case
+estimates would already carry the bias the test looks for.
 
-A large p-value is NOT evidence that the data are MCAR; it is a failure
+A large p-value is not evidence that the data are MCAR, only a failure
 to detect a departure, and the test has little power on small samples or
 with many patterns. The test also assumes multivariate normality, so on
-markedly non-normal columns a rejection may be telling you about the
-distribution rather than the missingness. Neither this test nor any
-other can distinguish missing-at-random from missing-NOT-at-random,
-because that distinction depends on the values that were never observed.
+markedly non-normal columns a rejection may reflect the distribution
+rather than the missingness. No test, this one included, can distinguish
+missing at random from missing not at random, because that distinction
+depends on the values that were never observed.
 
 Collinear or constant columns are refused rather than worked around: the
 likelihood is degenerate there, and the EM step's eigenvalue floor would
@@ -93,16 +95,25 @@ most \\10^{-12}\\ times the column's largest absolute value); EM
 estimates that cannot be inverted. Non-numeric columns are dropped with
 a warning.
 
+## Setting and notation
+
+Rows \\i\\ of the \\p\\ numeric columns; missingness patterns \\j = 1,
+\dots, J\\ with \\n_j\\ rows and \\p_j\\ observed variables; \\\hat\mu,
+\hat\Sigma\\ the maximum likelihood estimates under multivariate
+normality from all rows (EM); \\H_0\\: the data are missing completely
+at random.
+
 ## References
 
 Little, R. J. A. (1988). A test of missing completely at random for
-multivariate data with missing values. Journal of the American
-Statistical Association 83(404), 1198-1202.
+multivariate data with missing values. *Journal of the American
+Statistical Association*, 83(404), 1198-1202.
 [doi:10.1080/01621459.1988.10478722](https://doi.org/10.1080/01621459.1988.10478722)
 
 Dempster, A. P., Laird, N. M. and Rubin, D. B. (1977). Maximum
-likelihood from incomplete data via the EM algorithm. Journal of the
-Royal Statistical Society B 39(1), 1-38.
+likelihood from incomplete data via the EM algorithm. *Journal of the
+Royal Statistical Society, Series B*, 39(1), 1-22.
+[doi:10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)
 
 ## See also
 
@@ -128,7 +139,7 @@ mcartst(mcar)
 #>   Statistic 1.094 on 1 df, p = 0.296
 #>   Patterns 2, variables 2, rows used 300, EM iterations 13
 
-# Missing depending on the OTHER, observed variable: not MCAR, and
+# Missing depending on the other, observed variable: not MCAR, and
 # detectable, because the pattern's mean of x is shifted.
 mar <- data.frame(x = x, y = y)
 mar$y[x > 0.4] <- NA

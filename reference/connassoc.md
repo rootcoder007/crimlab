@@ -87,6 +87,28 @@ persons; a handful of places gives little power; and a correlation is
 not a measure of the relationship the authors describe. It is a
 description of how the published indicators move together.
 
+## Setting and notation
+
+Places \\i = 1, \dots, n\\ with estimates \\x_i\\, \\y_i\\ and,
+optionally, published limits from which standard errors \\s\_{x,i}\\,
+\\s\_{y,i}\\ are taken as in
+[`mhcont()`](https://rootcoder007.github.io/crimlab/reference/mhcont.md);
+\\\rho\\ Spearman's correlation of the \\x_i\\ and \\y_i\\, \\R\\ =
+`reps`.
+
+## Algorithm
+
+\\\rho\\ as the Pearson correlation of the ranks (average ranks on
+ties). The p-value over all \\n!\\ orderings of \\y\\ for \\n \le 8\\,
+otherwise over \\R\\ random orderings; the band over \\R\\ normal draws
+of both indicators, all from `seed`.
+
+## Assumptions
+
+Under the null the orderings are exchangeable (no association across
+places); the band assumes normal, independent sampling errors with the
+published standard errors.
+
 ## Acknowledgement
 
 This estimator puts to quantitative use the work of Professor Angela

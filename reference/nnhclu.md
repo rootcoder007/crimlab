@@ -5,16 +5,21 @@ groups the groups, order by order (after Johnson 1967, as used for crime
 hot spots). At the first order two points are linked when their distance
 is below the threshold: `fixd`, or the mean nearest-neighbour distance
 expected under complete spatial randomness in an area `area` plus `z`
-standard errors, `0.5 sqrt(A / m) + z sqrt((4` `- pi) A / (4 pi)) / m`
-for `m` units, with `z = qnorm(p)` (`p = 0.5` gives the expectation
-itself, smaller `p` a stricter threshold). Points with a linked
-neighbour are taken in decreasing number of links; each one not yet
-clustered takes every unclustered point linked to it; groups of at least
-`minpts` points are kept. Their centres of minimum distance become the
-units of the next order, with the threshold recomputed for their number,
-while at least four remain, up to `maxord` orders. The iterative
-reassignment some descriptions add after the first pass is not done: its
-rule is not stated unambiguously.
+standard errors, \$\$d^\* = \frac12 \sqrt{\frac{A}{m}} + z \frac{1}{m}
+\sqrt{\frac{(4 - \pi) A}{4 \pi}}\$\$ for \\m\\ units, with \\z =
+\Phi^{-1}(p)\\ (`p = 0.5` gives the expectation itself, smaller `p` a
+stricter threshold). Points with a linked neighbour are taken in
+decreasing number of links; each one not yet clustered takes every
+unclustered point linked to it; groups of at least `minpts` points are
+kept. Their centres of minimum distance become the units of the next
+order, with the threshold recomputed for their number, while at least
+four remain, up to `maxord` orders. The iterative reassignment some
+descriptions add after the first pass is not done: its rule is not
+stated unambiguously. Notation: units \\m\\ at each order, \\A\\ =
+`area`. Algorithm: all pairs per order, \\O(m^2)\\, the greedy seeding
+above, no iteration within an order. Assumptions: the threshold's
+reference is complete spatial randomness in an area \\A\\; the clusters
+depend on `p` and `minpts` and carry no significance.
 
 ## Usage
 
@@ -33,6 +38,12 @@ nnhclu(
   count = NULL,
   lonlat = FALSE
 )
+
+# S3 method for class 'nnhclu'
+print(x, ...)
+
+# S3 method for class 'nnhclu'
+plot(x, pts = NULL, ..., main = NULL, col = NULL, pal = NULL)
 ```
 
 ## Arguments
@@ -63,25 +74,28 @@ nnhclu(
 - p:
 
   The one-tailed probability that a pair is as close by chance: one
-  number strictly between 0 and 1.
+  number strictly between 0 and 1 (default 0.5).
 
 - minpts, minhi:
 
   The fewest points (order 1) and member units (higher orders) a cluster
-  keeps: whole numbers from 2.
+  keeps: whole numbers from 2 (default 10; `minhi` defaults to
+  `minpts`).
 
 - maxord:
 
-  The highest order: one whole number from 1 to 20.
+  The highest order: one whole number from 1 to 20 (default 3).
 
 - k:
 
-  The divisor offset: 0, 1 or 2; the total weight must exceed it.
+  The divisor offset: 0, 1 or 2; the total weight must exceed it
+  (default 1).
 
 - c:
 
   The multiplier of each cluster's standard deviational ellipse (see
   [`sdell()`](https://rootcoder007.github.io/crimlab/reference/sdell.md)).
+  Default 1.
 
 - count:
 
@@ -100,6 +114,23 @@ nnhclu(
   about their own centre, and centres are returned in degrees. It is
   never guessed.
 
+- ...:
+
+  Passed to
+  [`ptmap()`](https://rootcoder007.github.io/crimlab/reference/ptmap.md)
+  by [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and to
+  [`print()`](https://rdrr.io/r/base/print.html) by
+  [`print()`](https://rdrr.io/r/base/print.html).
+
+- pts:
+
+  `NULL`, or the points that were clustered, drawn under the ellipses.
+
+- main, col, pal:
+
+  Title, colours and palette as in
+  [plotm](https://rootcoder007.github.io/crimlab/reference/plotm.md).
+
 ## Value
 
 A list. `cl`, an integer matrix with one row per point (input order) and
@@ -110,6 +141,15 @@ centre), `wx`, `wy` (centre of minimum distance; both in degrees when
 `lonlat = TRUE`), `a`, `b`, `angle` (the ellipse of the member units,
 `NaN` when too few for the divisor) and `thresh` (the threshold distance
 used).
+
+[`print()`](https://rdrr.io/r/base/print.html) and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) take the result
+of `nnhclu()` as `x`; [`print()`](https://rdrr.io/r/base/print.html)
+returns it invisibly.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html): what
+[`ptmap()`](https://rootcoder007.github.io/crimlab/reference/ptmap.md)
+returns, invisibly: the ellipse and the mean centre of every cluster of
+every order.
 
 ## References
 

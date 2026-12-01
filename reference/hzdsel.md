@@ -48,6 +48,25 @@ A named numeric vector: `share0`, `share1` (the high-risk share among
 the survivors of each arm), `haz0`, `haz1` (the period-two hazard in
 each arm) and `ratio` (`haz1 / haz0`).
 
+## Setting and notation
+
+With \\a_k\\ and \\b_k\\ the period-one survival of the high- and
+low-risk types in arm \\k\\, the high-risk share among the survivors and
+the period-two hazard are \$\$\sigma_k = \frac{s a_k}{s a_k + (1 - s)
+b_k}, \qquad \eta_k = \sigma_k h + (1 - \sigma_k) l,\$\$ and `ratio` is
+\\\eta_1 / \eta_0\\.
+
+## Algorithm
+
+Closed forms for the two arms. No iteration.
+
+## Assumptions
+
+Two latent types with constant hazards \\h\\ and \\l\\ in period two,
+the same in both arms (no effect of the programme in period two), and a
+common starting share \\s\\ (randomised arms). The result illustrates
+the selection; it is not an estimator.
+
 ## References
 
 Hernan, M. A. (2010). The hazards of hazard ratios. *Epidemiology*,

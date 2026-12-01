@@ -34,7 +34,8 @@ hsacc(pred, obs, area = NULL, top = 0.1, prev = NULL, ties = "in")
 - top:
 
   The shares of the area to mark hot: numbers above 0 and at most 1, one
-  row of the result each (not read when `pred` is logical).
+  row of the result each (not read when `pred` is logical). Default
+  `0.1`.
 
 - prev:
 
@@ -51,15 +52,17 @@ hsacc(pred, obs, area = NULL, top = 0.1, prev = NULL, ties = "in")
   fractional. The sources cited do not say how ties are broken. With any
   of the three the result does not depend on the order of the cells;
   with no tie across the cut-off all three give the first cells by score
-  whose areas reach `top`, as before `ties` was added (when ties were
-  broken by position, so that reordering the cells could change the
-  result).
+  whose areas reach `top`.
 
 ## Value
 
 A data frame with one row per `top`: `top`, `cells`, `area` (hot),
 `ashare`, `n`, `N`, `hit`, `pai`, `nmax`, `pei` and `rri` (`NA` without
-`prev`).
+`prev`): `ashare` is \\a / A\\, `hit` is \\n / N\\.
+
+Errors: `obs` all 0 or negative; lengths that differ; an area not
+positive; a `top` not above 0 and at most 1; a `ties` not one of the
+three.
 
 ## Details
 
@@ -77,6 +80,42 @@ A data frame with one row per `top`: `top`, `cells`, `area` (hot),
   recapture rate index of Levine (2008), `(n / n_prev) / (N / N_prev)`:
   whether the hot cells kept their crimes better than the whole area.
 
+In symbols, with \\H\\ the hot cells, \\a = \sum\_{i \in H} a_i\\ of
+total area \\A\\, \\n = \sum\_{i \in H} o_i\\ of \\N\\ crimes in the
+evaluation period, and \\n\_{\mathrm{prev}}\\ of \\N\_{\mathrm{prev}}\\
+in the period before, \$\$\mathrm{PAI} = \frac{n / N}{a / A}, \quad
+\mathrm{PEI} = \frac{n}{n\_{\max}}, \quad \mathrm{RRI} = \frac{n /
+n\_{\mathrm{prev}}}{N / N\_{\mathrm{prev}}},\$\$ where \\n\_{\max}\\
+counts the crimes of the cells of highest observed density \\o_i / a_i\\
+whose areas first reach \\a\\ (cells tied at the cut all taken). A PAI
+of 1 is no better than cells picked at random; higher is better, and PAI
+grows as the hot area shrinks, so compare maps at the same `top`. `pai`,
+`pei` and `rri` are `NaN` when their denominator is 0.
+
+A hot cell is a place where crimes were recorded, not a judgement on the
+people who live or pass there; recorded counts follow where police look
+as well as where crime happens.
+
+## Setting and notation
+
+Cells \\i = 1, \dots, n\\ with predicted score, area \\a_i\\, crimes
+\\o_i\\ in the evaluation period (and \\o^{\mathrm{prev}}\_i\\ before);
+\\H\\, \\a\\, \\A\\, \\n\\, \\N\\, \\n\_{\max}\\ as above, for each
+share `top`.
+
+## Algorithm
+
+Sort the cells by decreasing score; take them in turn until their area
+first reaches `top` times \\A\\ (ties at the cut by `ties`); the same
+with the cells sorted by decreasing observed density for \\n\_{\max}\\;
+then the closed forms. \\O(n \log n)\\.
+
+## Assumptions
+
+None for the indices, which describe the two periods. Comparing maps
+assumes the same cells and the same `top`; the counts are recorded
+crimes, with their recording biases.
+
 ## References
 
 Chainey, S., Tompson, L. and Uhlig, S. (2008). The utility of hotspot
@@ -92,6 +131,15 @@ utility of hotspot mapping for predicting spatial patterns of crime".
 Drawve, G. (2016). A metric comparison of predictive hot spot techniques
 and RTM. *Justice Quarterly*, 33(3), 369-397.
 [doi:10.1080/07418825.2014.904393](https://doi.org/10.1080/07418825.2014.904393)
+
+## See also
+
+[`kdsurf()`](https://rootcoder007.github.io/crimlab/reference/kdsurf.md)
+and
+[`prohs()`](https://rootcoder007.github.io/crimlab/reference/prohs.md)
+for the maps,
+[`hsper()`](https://rootcoder007.github.io/crimlab/reference/hsper.md)
+for how long hot spots last.
 
 ## Examples
 

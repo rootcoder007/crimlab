@@ -44,6 +44,40 @@ which the reference gives probability zero contradicts it outright:
 is nothing to test: `df` is 0 and the p-values `NA`. The approximation
 is poor below expected counts of about 5.
 
+Unequal representation of groups is one of the properties of a dataset
+that Barocas, Hardt and Narayanan (2023, ch. 9) list as able to carry
+over to models; this test compares a sample's group counts with known
+population shares.
+
+## Setting and notation
+
+Categories \\j = 1, \dots, k\\ (the union of both arguments' names),
+\\O_j\\, \\e_j\\ (counts or proportions), \\N = \sum O_j\\; \\H_0\\: the
+new sample is multinomial with probabilities \\e_j / \sum e\\.
+
+## Algorithm
+
+Alignment by name, \\E_j\\, \\X^2\\ and \\P(\chi^2\_{k-1} \ge X^2)\\.
+Closed form.
+
+## Assumptions
+
+Independent observations; the reference taken without error; expected
+counts large enough for the chi-square reference.
+
+## References
+
+Pearson, K. (1900). On the criterion that a given system of deviations
+from the probable in the case of a correlated system of variables is
+such that it can be reasonably supposed to have arisen from random
+sampling. *The London, Edinburgh, and Dublin Philosophical Magazine and
+Journal of Science*, 50(302), 157-175.
+[doi:10.1080/14786440009463897](https://doi.org/10.1080/14786440009463897)
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
+
 ## See also
 
 [`drfthomog()`](https://rootcoder007.github.io/crimlab/reference/drfthomog.md),

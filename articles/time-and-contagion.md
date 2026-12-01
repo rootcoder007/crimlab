@@ -42,11 +42,11 @@ hwkfit(x$t, 200, kernel = c("exp", "lomax"))$cmp
 
 [`hwkres()`](https://rootcoder007.github.io/crimlab/reference/hwkres.md):
 Transforms event times by the compensator of a Hawkes process, Lambda(t)
-= *0^t lambda: under the model the gaps tau_i = Lambda(t_i) -
-Lambda(t*{i-1}) (with t_0 = 0) are independent standard exponentials, so
-`u = 1 - exp(-tau)` are uniform on \[0, 1\]. The Kolmogorov-Smirnov test
-compares `u` with the uniform, with R’s exact p-value below 100 events
-without ties and the limiting distribution otherwise, as
+= integral_0^t lambda: under the model the gaps tau_i = Lambda(t_i) -
+Lambda(t\_(i-1)) (with t_0 = 0) are independent standard exponentials,
+so `u = 1 - exp(-tau)` are uniform on \[0, 1\]. The Kolmogorov-Smirnov
+test compares `u` with the uniform, with R’s exact p-value below 100
+events without ties and the limiting distribution otherwise, as
 [`stats::ks.test()`](https://rdrr.io/r/stats/ks.test.html) does.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 uniform quantile plot with the test’s 95% band.
@@ -190,25 +190,7 @@ hwksim(c(a0 = log(0.01), eta = 0.5, beta = 1), 50,
 
 [`trndrr()`](https://rootcoder007.github.io/crimlab/reference/trndrr.md):
 Measures the trend in a short series of counts (admissions, incidents or
-placements per year) three ways. The Poisson log-linear model mu_t =
-b_0 + b_1 (x_t - x) + e_t gives the rate ratio per unit of `x`,
-`exp(b1)` (0.85: a fall of 15% a period), with the exposure `expo` as
-offset so that the trend is in the rate; when the Pearson dispersion
-(over `n - 2`) is above 1.5 the interval and p-value are the
-quasi-Poisson ones (standard error times the square root of the
-dispersion, the t distribution on `n - 2` degrees of freedom). The fit
-takes the steps of [`stats::glm()`](https://rdrr.io/r/stats/glm.html).
-Mann-Kendall’s rank test and the Theil-Sen slope (the median of the
-pairwise slopes, with Sen’s distribution-free interval) make no
-distributional assumption; the p-value is exact over every ordering of
-the observed values up to 8 periods (ties kept) and normal with the tie
-and continuity corrections beyond. Negating the series negates S, so
-rises and falls are treated alike (`proof("trndrr")`). `yoy` holds the
-change on the period before, and with `seas` the totals by season are
-tested for equality (chi-square). Given the counts of one cycle with
-each season once (incidents by month of the year, by day of the week or
-by hour of the day), that test is the one that the counts are spread
-evenly over the cycle, as `chisq.test(y)`.
+placements per year) three ways.
 
 ``` r
 
@@ -251,17 +233,7 @@ plot(res)
 ### Change point: a step in a series and Pettitt’s test
 
 [`stpcp()`](https://rootcoder007.github.io/crimlab/reference/stpcp.md):
-Asks whether a series moved to a new level, and where. The step scan
-takes every split after period `k` with at least `minseg` periods on
-each side, and the largest between-segment sum of squares T_k = k (n -
-k) / n (y_a - y_b)^2; its p-value comes from the same maximum over
-reorderings of the series (every ordering when n! is at most `nperm`,
-giving an exact p-value; otherwise `nperm` random ones, (1 + \#{T\* \>=
-T}) / (1 + nperm)), so it is a test of a step anywhere, not of the best
-split alone. Pettitt’s rank test takes the split with the largest
-\|U_t\|, U_t = sum\_{i \<= t \< j} sign(y_j - y_i), with its approximate
-p-value 2 (-6 K^2 / (n^3 + n^2)). Both assume exchangeable periods under
-no change: a steady trend can read as a step.
+Asks whether a series moved to a new level, and where.
 
 ``` r
 
@@ -280,15 +252,7 @@ stpcp(c(100, 104, 98, 101, 97, 60, 63, 58, 61, 59), nperm = 999, seed = 1)
 ### CUSUM surveillance of counts
 
 [`cusrv()`](https://rootcoder007.github.io/crimlab/reference/cusrv.md):
-Watches a series of counts for a rise above what is expected: the
-cumulative sum s_t = (0, s\_{t-1} + z_t - k) of the standardised excess
-z_t raises an alarm where s_t \>= h. The expected counts are given
-(`expd`), or are the mean of the counts before `start`, the first period
-watched. `z` is `(y - m) / sqrt(m)` (`"std"`), Rossi’s transform (y - 3
-m + 2 sqrt(y m)) / (2 sqrt(m)) (`"rossi"`), Anscombe’s
-`1.5 (y^(2/3) - m^(2/3)) / m^(1/6)` (`"anscombe"`) or the count itself
-(`"none"`, for `k` and `h` on the count scale). With `reset` the sum
-starts again from 0 after an alarm.
+CUSUM surveillance of counts
 
 ``` r
 
@@ -317,19 +281,7 @@ cusrv(y, expd = rep(11, 10), trans = "rossi", reset = TRUE)
 ### Correlation of two series, at lags
 
 [`xcser()`](https://rootcoder007.github.io/crimlab/reference/xcser.md):
-Correlates two series period by period: Pearson’s r with Fisher’s
-interval and the t-test p-value of
-[`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html), and the
-cross-correlations at lags -K..K as
-[`stats::ccf()`](https://rdrr.io/r/stats/acf.html) estimates them (lag
-`k` is the correlation of `x[t + k]` with `y[t]`; the default `K` is
-[`ccf()`](https://rdrr.io/r/stats/acf.html)’s, floor(10 log10(n / 2))).
-Two named series are matched by name (the periods both have, in the
-order of `x`), so counts from two sources for the same years line up
-whatever years each covers. With `dif` the changes from one period to
-the next are correlated instead of the levels: two series that both
-trend correlate in level whether or not they move together. Every
-correlation lies in \[-1, 1\] (Cauchy-Schwarz, `proof("xcser")`).
+Correlation of two series, at lags
 
 ``` r
 
@@ -388,6 +340,12 @@ kmrec(c(2, 9, 30, 5, 70, 11, 12, 13),
       unit = rep(c("p", "q", "r"), c(3, 2, 3)), end = 100)$med
 #>   grp n events median
 #> 1 all 8      5     43
+# durations tabulated with their counts
+kmrec(c(3, 8, 12), event = c(1, 0, 1), w = c(4, 2, 5))$km
+#>   grp time nrisk nevent ncens      surv        se        lo       hi    cumhaz
+#> 1 all    3    11      4     0 0.6363636 0.1450407 0.4070976 0.994746 0.3636364
+#> 2 all    8     7      0     2 0.6363636 0.1450407 0.4070976 0.994746 0.3636364
+#> 3 all   12     5      5     0 0.0000000        NA        NA       NA 1.3636364
 ```
 
 ``` r
@@ -406,17 +364,7 @@ Asks two questions that an ordinary survival model runs together: what
 share of people released will ever be reconvicted, and how soon those
 who are reconvicted fail. A Kaplan-Meier curve of time to reconviction
 levels off well above 0: many released people never fail, however long
-they are followed. Schmidt and Witte (1989) model this with a split
-population: each person would eventually fail with chance delta = 1 /
-(1 + exp(-x’gamma)) (the `"fail"` part), and the time to failure of
-those who would fail follows a distribution with scale exp(x’beta) (the
-`"time"` part): a Weibull with a common shape, an exponential, or a
-lognormal (log time normal with mean x’beta and a common standard
-deviation `sigma`). A person followed to time `t` without failing
-contributes 1 - delta + delta S(t), one who failed at `t` contributes
-delta f(t). The parameters are estimated by maximum likelihood
-(quasi-Newton steps with the analytic gradient) with standard errors
-from the inverse of the Hessian.
+they are followed.
 
 ``` r
 
@@ -482,15 +430,7 @@ plot(res)
 ### Square-root law of response distance
 
 [`sqrtlw()`](https://rootcoder007.github.io/crimlab/reference/sqrtlw.md):
-Kolesar and Blum’s square-root law: with available units spread like a
-random (Poisson) pattern over a region of area `area`, the mean distance
-from a call to the nearest available unit is c sqrt{A / (u (1 - b))} for
-`units` u of which a share `busy` b is busy; c = 1/2 in straight lines
-and sqrt{2 pi} / 4 on a rectangular street grid. Quadrupling the units
-halves the distance and scaling area and units together leaves it
-unchanged (`proof("sqrtlw")`). The busy share can come from
-[`hypq()`](https://rootcoder007.github.io/crimlab/reference/hypq.md)’s
-workloads.
+Square-root law of response distance
 
 ``` r
 
@@ -524,20 +464,10 @@ sqrtlw(100, 8, busy = 0.3, metric = "grid", speed = 0.5)
 
 [`sdbsim()`](https://rootcoder007.github.io/crimlab/reference/sdbsim.md):
 Simulates the model of residential burglary of Short et al. (2008) on an
-`n` by `n` grid of houses that wraps at its edges. Each site has an
-attractiveness `a0 + b`; `b` rises by `theta` with every burglary there,
-spreads to the four neighbours at rate `eta` and decays at rate `omega`,
-so that burglaries draw further burglaries (repeat and near-repeat
-victimisation). In the `"agent"` model offenders (`rho`, whole numbers
-per site) burgle with probability 1 - e^{-(a_0 + b) dt} and leave, or
-else move to a neighbouring site chosen in proportion to its
-attractiveness; new offenders arrive at `gam` per site per unit time. In
-the `"pde"` model the densities follow the continuum limit, b_t = (eta D
-/ z) Delta b - omega b + epsilon D rho A and rho_t = (D / z)(Delta rho -
-2 (rho A / A)) - rho A + gamma with A = a_0 + b, by explicit Euler steps
-on a grid of spacing `dx`; `sup` marks sites where policing suppresses
-crime (no burglaries there). The step must satisfy dt \<= z dx^2 / (4
-dif max(1, eta)).
+`n` by `n` grid of houses that wraps at its edges, so that burglaries
+draw further burglaries (repeat and near-repeat victimisation). Each
+site s has an attractiveness A_s = a0 + B_s, with B_s the dynamic part
+`b`.
 
 ``` r
 
@@ -563,26 +493,13 @@ plot(p)
 ### Hot-spot threshold of the Short-D’Orsogna-Brantingham model
 
 [`sdbthr()`](https://rootcoder007.github.io/crimlab/reference/sdbthr.md):
-The continuum model of
-[`sdbsim()`](https://rootcoder007.github.io/crimlab/reference/sdbsim.md)
-has one uniform steady state, b = epsilon D gamma / omega, A = a_0 + b,
-= gamma / A. Linearised about it, a disturbance of wavenumber-squared k
-evolves by a 2 by 2 matrix whose trace is negative at every k and whose
-determinant is P k^2 - Q k + R, R = omega A \> 0: a mode grows exactly
-when the determinant is negative. So hot spots form when Q \> 0, that is
-3 epsilon D \> omega + eta A (repeat victimisation outweighs decay and
-spreading), and Q^2 \> 4 P R; the fastest-growing mode is near k^\* = Q
-/ (2 P). Without reinforcement (`eps = 0`) the uniform state is stable
-at every wavelength (`proof("sdbthr")`). `z` places the lattice’s
-neighbour count on both diffusion terms, as
-[`sdbsim()`](https://rootcoder007.github.io/crimlab/reference/sdbsim.md)
-does (`z = 1` is the continuum form).
+Hot-spot threshold of the Short-D’Orsogna-Brantingham model
 
 ``` r
 
 sdbthr(a0 = 1, omega = 1, eps = 2, dif = 1, gam = 1, eta = 0.01)
 #> sdbthr: steady b 2, rho 0.3333333; 3 eps dif rho = 2 against omega + eta A = 1.03
-#> hot spots form; critical k 48.5
+#> hot spots form; critical k 194
 sdbthr(a0 = 1, omega = 1, eps = 0, dif = 1, gam = 1, eta = 0.01)$unstable
 #> [1] FALSE
 ```
@@ -590,9 +507,9 @@ sdbthr(a0 = 1, omega = 1, eps = 0, dif = 1, gam = 1, eta = 0.01)$unstable
 ### ETAS: a self-exciting process with marks and the Omori law
 
 [`etasf()`](https://rootcoder007.github.io/crimlab/reference/etasf.md):
-Fits the temporal epidemic-type aftershock sequence (ETAS) model of
-Ogata (1988) to event times with marks (a magnitude, the number of
-victims, the severity of an incident):
+Asks whether larger or more serious events (a magnitude, the number of
+victims, the severity of an incident) set off more events after them,
+and how slowly that effect fades.
 
 ``` r
 
@@ -611,8 +528,9 @@ etasf(x$t, 800)
 ### Multivariate Hawkes process: types that excite each other
 
 [`mvhwk()`](https://rootcoder007.github.io/crimlab/reference/mvhwk.md):
-Fits a multivariate Hawkes process with exponential kernels to event
-times of several types (offence types, gangs, areas):
+Asks whether events of one kind raise the rate of events of another kind
+soon after (retaliation between gangs, one crime type leading to
+another).
 
 ``` r
 
@@ -634,8 +552,8 @@ mvhwk(d$t, d$type, 400)
 ### Space-time Hawkes process
 
 [`sthwk()`](https://rootcoder007.github.io/crimlab/reference/sthwk.md):
-Fits the self-exciting point process of crime in space and time of
-Mohler et al. (2011):
+Asks whether crimes come in near-repeat clusters: whether one event
+raises the rate of events close to it in space and soon after it.
 
 ``` r
 
@@ -679,6 +597,482 @@ a$tot
 #> [17] 0.00 0.00 0.00 0.00 0.00 0.00 0.25 0.25
 ```
 
+### Kalman filter and smoother of a local level or local linear trend
+
+[`kalfl()`](https://rootcoder007.github.io/crimlab/reference/kalfl.md):
+Kalman filter and smoother of a local level or local linear trend
+
+``` r
+
+# monthly burglaries, with two months missing
+y <- c(52, 48, 55, 61, NA, 58, 63, 70, 66, NA, 74, 71, 78, 80)
+k <- kalfl(y, h = 3)
+k$par
+#>       eps       eta 
+#>  3.856923 19.212953
+head(k$states)
+#>   t  y     pred   predse      resid     filt      fse      smo      sse
+#> 1 1 52       NA       NA         NA 52.00000 1.963905 51.58265 1.814565
+#> 2 2 48 52.00000 5.189104 -0.7708460 48.57295 1.817820 49.50366 1.697492
+#> 3 3 55 48.57295 5.135596  1.2514713 54.06012 1.814634 54.91504 1.696005
+#> 4 4 61 54.06012 5.134469  1.3516251 59.98468 1.814566 59.90321 1.746936
+#> 5 5 NA 59.98468 5.134445         NA 59.98468 4.744007 59.42781 3.354519
+#> 6 6 58 59.98468 6.750961 -0.2939852 58.16796 1.878969 58.95240 1.746935
+k$fc
+#>   h       fc       se       lo       hi
+#> 1 1 79.56491 5.134445 69.50158 89.62824
+#> 2 2 79.56491 6.750961 66.33327 92.79655
+#> 3 3 79.56491 8.049126 63.78891 95.34091
+kalfl(y, "trend", var = c(9, 1, 0.1), h = 3)$fc
+#>   h       fc       se       lo       hi
+#> 1 1 81.57766 3.992888 73.75174 89.40358
+#> 2 2 83.85578 4.485663 75.06404 92.64752
+#> 3 3 86.13390 5.069486 76.19789 96.06991
+# a large finite start variance instead of the exact diffuse one
+kalfl(y, h = 3, init = "approx")$par
+#>       eps       eta 
+#>  3.856923 19.212953
+try(kalfl(y, var = c(0, 1)))
+#> Error : kalfl: `var` must be 2 numbers from 0, the first above 0.
+```
+
+### Spline regression: natural cubic, penalised B- or smoothing spline
+
+[`splfit()`](https://rootcoder007.github.io/crimlab/reference/splfit.md):
+Fits a smooth curve of `y` on one `x` (offences on age, say, or a risk
+on a score) by least squares, with pointwise standard errors and
+intervals, and predicts it at new values.
+
+``` r
+
+# arrests by age: the age-crime curve
+set.seed(4)
+age <- runif(300, 12, 60)
+y <- 40 * dgamma(age - 10, 3, 0.3) + rnorm(300, 0, 0.3)
+s <- splfit(y, age, newx = c(15, 20, 30, 50))
+s$pred
+#>    x       fit         se           lo        hi
+#> 1 15 2.6406272 0.06688542 2.5089941499 2.7722603
+#> 2 20 2.2216473 0.04837211 2.1264491690 2.3168455
+#> 3 30 0.7812105 0.04727443 0.6881726700 0.8742484
+#> 4 50 0.1108229 0.05606040 0.0004938782 0.2211519
+p <- splfit(y, age, "ps")
+c(edf = p$edf, lambda = p$lambda)
+#>        edf     lambda 
+#> 14.9889734  0.3162278
+try(splfit(y, age, "ps", newx = 70))
+#> Error : splfit: `newx` must lie within the range of `x` for type "ps".
+q <- splfit(y, age, "ss", newx = c(15, 70))
+c(edf = q$edf, lambda = q$lambda)
+#>       edf    lambda 
+#> 17.119543  7.258604
+```
+
+### Cox proportional-hazards regression
+
+[`coxphr()`](https://rootcoder007.github.io/crimlab/reference/coxphr.md):
+How the hazard of an event (a first arrest, a reconviction, the end of a
+placement, the disposition of a case) differs with covariates, with no
+assumption about the shape of the hazard over time (Cox 1972).
+[`coxphr()`](https://rootcoder007.github.io/crimlab/reference/coxphr.md)
+maximises the partial likelihood with Efron’s or Breslow’s treatment of
+tied event times, within strata when asked, for durations or for (start,
+time\] intervals (left truncation, covariates that change over time),
+with weights, and returns the coefficients and hazard ratios with their
+intervals, the likelihood-ratio, score and Wald tests, a variance robust
+to clustering, the baseline cumulative hazard, absolute risks by given
+times, Schoenfeld residuals with the test of proportional hazards of
+Grambsch and Therneau (1994), and Harrell’s concordance. With `coef`
+(and `base`) nothing is estimated: a published model is applied to the
+data as it stands, which is the external validation of a risk tool such
+as OxRec (Fazel et al. 2016).
+
+``` r
+
+set.seed(4)
+n <- 200
+prior <- rbinom(n, 1, 0.4)
+age <- round(runif(n, 18, 50))
+tt <- rexp(n, 0.01 * exp(0.7 * prior - 0.03 * (age - 30)))
+cens <- runif(n, 50, 400)
+d <- data.frame(prior, age)
+r <- coxphr(pmin(tt, cens), tt <= cens, d)
+r
+#> coxphr: 200 rows, 172 events; efron ties
+#>   term         est          se         z            p        hr        lo        hi
+#>  prior  0.50923951 0.158450325  3.213875 0.0013095675 1.6640252 1.2197947 2.2700377
+#>    age -0.02898538 0.008487069 -3.415241 0.0006372568 0.9714307 0.9554052 0.9877249
+#> log-likelihood -762.1275; likelihood-ratio chi-square 24.14475 on 2 df, p 5.715243e-06
+#> concordance 0.6123231 (se 0.02431709); proportional hazards, global p 0.8933276
+r$zph
+#>     term       chisq df         p
+#> 1  prior 0.006519646  1 0.9356453
+#> 2    age 0.224515029  1 0.6356210
+#> 3 GLOBAL 0.225603797  2 0.8933276
+# the risk of an event within 100 and 200 days, 25 years old, a prior
+coxphr(pmin(tt, cens), tt <= cens, d, at = c(100, 200),
+       newx = data.frame(prior = 1, age = 25))$risk
+#>   strata row time        lp      risk
+#> 1    all   1  100 -0.215395 0.8885675
+#> 2    all   1  200 -0.215395 0.9833033
+# a published model applied as it stands: no refit
+f <- coxphr(pmin(tt, cens), tt <= cens, d,
+            coef = c(prior = 0.7, age = -0.03), at = 200)
+f$conc
+#>            c           se          con          dis          tie 
+#> 6.117910e-01 2.424485e-02 1.135800e+04 7.156000e+03 2.800000e+02
+head(f$risk)
+#>   strata row time    lp      risk
+#> 1    all   1  200 -1.26 0.7486539
+#> 2    all   2  200 -1.29 0.7381837
+#> 3    all   3  200 -0.99 0.8361759
+#> 4    all   4  200 -0.90 0.8618368
+#> 5    all   5  200 -0.20 0.9814235
+#> 6    all   6  200 -0.60 0.9308725
+try(coxphr(c(1, 2, 3), c(0, 0, 0), c(1, 2, 3)))
+#> Error : coxphr: `event` has no events: every time is censored.
+```
+
+### Competing risks: cumulative incidence and Gray’s test
+
+[`cmprk()`](https://rootcoder007.github.io/crimlab/reference/cmprk.md):
+When a spell can end in several ways (a case by plea, verdict or
+withdrawal; a release by rearrest, failure to appear or disposition; a
+placement by return, transfer or discharge), the share that has ended in
+one way by time t is that cause’s cumulative incidence. One minus a
+Kaplan-Meier curve that treats the other endings as censoring overstates
+it, because it describes a world in which the other endings cannot
+happen.
+[`cmprk()`](https://rootcoder007.github.io/crimlab/reference/cmprk.md)
+gives the Aalen-Johansen estimate for every cause, by group, with its
+standard error and interval, and Gray’s (1988) test that a cause’s
+cumulative incidence is the same in every group.
+
+``` r
+
+set.seed(2)
+n <- 300
+bail <- rep(c("held", "released"), each = n / 2)
+plea <- rexp(n, ifelse(bail == "held", 0.02, 0.01))
+trial <- rexp(n, 0.004)
+drop <- rexp(n, 0.006)
+seen <- runif(n, 30, 365)
+t <- pmin(plea, trial, drop, seen)
+how <- c("plea", "trial", "withdrawn", "open")[
+  apply(cbind(plea, trial, drop, seen), 1, which.min)
+]
+r <- cmprk(t, how, grp = bail, cens = "open")
+r
+#> cmprk: 300 times, 3 causes
+#>       grp     cause   n events       cif
+#>      held      plea 150     91 0.6592522
+#>      held     trial 150     22 0.1617503
+#>      held withdrawn 150     25 0.1789975
+#>  released      plea 150     72 0.4857771
+#>  released     trial 150     26 0.1937507
+#>  released withdrawn 150     43 0.3204722
+#> Gray's test between groups:
+#>      cause      stat df           p
+#>       plea 8.8738196  1 0.002892892
+#>      trial 0.0351567  1 0.851267677
+#>  withdrawn 2.5541909  1 0.110002114
+op <- par(no.readonly = TRUE)
+plot(r)
+```
+
+![](time-and-contagion_files/figure-html/cmprk-1.png)
+
+``` r
+
+par(op)
+try(cmprk(c(1, 2), c("open", "open"), cens = "open"))
+#> Error : cmprk: `cause` has no endings: every time is censored (open).
+```
+
+``` r
+
+plot(r)
+```
+
+![](time-and-contagion_files/figure-html/cmprk-plot-1.png)
+
+### Interrupted time series: segmented regression
+
+[`itsreg()`](https://rootcoder007.github.io/crimlab/reference/itsreg.md):
+Estimates how the level and the slope of a series changed at one or more
+known dates (a policy, a reform, the start of the pandemic), with the
+counterfactual the earlier trend implies, by segmented regression
+(Wagner et al. 2002; Bernal, Cummins and Gasparrini 2017): least squares
+with Newey-West standard errors, Prais-Winsten regression for
+first-order autocorrelation, or a log-linear Poisson model with an
+exposure for counts. A control series turns it into a comparative
+interrupted time series. It does not choose the date (see
+[`stpcp()`](https://rootcoder007.github.io/crimlab/reference/stpcp.md)),
+and it does not model autocorrelation beyond these two corrections (see
+[`sarfc()`](https://rootcoder007.github.io/crimlab/reference/sarfc.md)).
+
+``` r
+
+y <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
+       48, 45, 50, 47, 44, 46, 43, 45, 41, 44, 40, 42)
+r <- itsreg(y, at = 12)
+r
+#> itsreg: 24 periods, least squares, Newey-West (lag 2); interruption after 12
+#>     term      est      se    stat          p        lo       hi
+#>  (const)  50.3180 0.93242  53.965 3.8515e-23  48.37300  52.2630
+#>    trend   1.1818 0.10585  11.165 4.8066e-10   0.96103   1.4026
+#>    level -15.7580 1.03010 -15.298 1.6738e-12 -17.90600 -13.6090
+#>    slope  -1.8217 0.12108 -15.046 2.2757e-12  -2.07420  -1.5691
+#> change against the earlier trend, k periods after:
+#>  at  k     est     se      lo      hi          p
+#>  12  1 -17.579 1.0309 -19.730 -15.429 2.2133e-13
+#>  12 12 -37.618 1.7371 -41.241 -33.994 2.3552e-15
+#> residuals: Durbin-Watson 3.473, Ljung-Box 25.2 on 4 df, p 4.59e-05
+r$eff
+#>   at  k       est       se        lo        hi            p
+#> 1 12  1 -17.57925 1.030926 -19.72973 -15.42878 2.213285e-13
+#> 2 12 12 -37.61772 1.737147 -41.24134 -33.99409 2.355209e-15
+# counts with an exposure, and Prais-Winsten for the same series
+itsreg(y, at = 12, mthd = "poisson", expo = rep(1000, 24))$eff
+#>   at  k       est         se        lo        hi             p
+#> 1 12  1 0.7294704 0.01897163 0.7028441 0.7571054  4.461558e-62
+#> 2 12 12 0.4977037 0.02885075 0.4703413 0.5266580 3.213672e-129
+itsreg(y, at = 12, mthd = "pw")$rho
+#> [1] -0.7570061
+op <- par(no.readonly = TRUE)
+plot(r)
+```
+
+![](time-and-contagion_files/figure-html/itsreg-1.png)
+
+``` r
+
+par(op)
+```
+
+``` r
+
+plot(r)
+```
+
+![](time-and-contagion_files/figure-html/itsreg-plot-1.png)
+
+### Seasonal decomposition: classical and STL
+
+[`sndcmp()`](https://rootcoder007.github.io/crimlab/reference/sndcmp.md):
+Splits a monthly, quarterly, weekly or daily series into a trend, a
+seasonal part and a remainder, and returns the seasonal figure, the
+seasonally adjusted series and the strength of the trend and of the
+seasonality. `mthd = "classical"` is the decomposition by moving
+averages, as
+[`stats::decompose()`](https://rdrr.io/r/stats/decompose.html);
+`mthd = "stl"` is the seasonal-trend decomposition by loess of
+Cleveland, Cleveland, McRae and Terpenning (1990), as
+[`stats::stl()`](https://rdrr.io/r/stats/stl.html), with its robust
+version for series with outliers.
+
+``` r
+
+x <- c(10, 14, 8, 12, 11, 15, 9, 13, 13, 17, 10, 15, 14, 19, 12, 16)
+d <- sndcmp(x, per = 4)
+d$figure
+#>   season     effect
+#> 1      1 -0.5312500
+#> 2      2  3.4687500
+#> 3      3 -3.4479167
+#> 4      4  0.5104167
+d$strength
+#>     trend  seasonal 
+#> 0.9550205 0.9871101
+# STL of a monthly series, robust to its outliers
+s <- sndcmp(log(AirPassengers), mthd = "stl", ns = 13, robust = TRUE)
+head(s$comp)
+#>   t season        y    trend     seasonal   remainder adjusted
+#> 1 1      1 4.718499 4.810856 -0.081504283 -0.01085290 4.800003
+#> 2 2      2 4.770685 4.815553 -0.074224714  0.02935651 4.844909
+#> 3 3      3 4.882802 4.820250  0.030356110  0.03219621 4.852446
+#> 4 4      4 4.859812 4.824946 -0.009303519  0.04416955 4.869116
+#> 5 5      5 4.795791 4.830249 -0.019342145 -0.01511632 4.815133
+#> 6 6      6 4.905275 4.835552  0.099650291 -0.02992717 4.805624
+op <- par(no.readonly = TRUE)
+plot(s)
+```
+
+![](time-and-contagion_files/figure-html/sndcmp-1.png)
+
+``` r
+
+par(op)
+```
+
+``` r
+
+plot(s)
+```
+
+![](time-and-contagion_files/figure-html/sndcmp-plot-1.png)
+
+### Intermittent-demand forecasts: Croston, SBA and TSB
+
+[`crstn()`](https://rootcoder007.github.io/crimlab/reference/crstn.md):
+Forecasts of a count series with many zeros (rare offences, calls of a
+rare type, seizures of one drug at one station) by Croston’s method, its
+Syntetos-Boylan bias correction (SBA) and the Teunter-Syntetos-Babai
+method (TSB), which also follows a falling chance of any demand.
+
+``` r
+
+y <- c(0, 0, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0)
+crstn(y, a = 0.2, type = "sba", h = 3)
+#> crstn: sba forecast 0.6631 a period (3 ahead); a = 0.2; in-sample mse 1.17
+crstn(y, a = 0.2, b = 0.1, type = "tsb")
+#> crstn: tsb forecast 0.5787 a period (1 ahead); a = 0.2, b = 0.1; in-sample mse 1.285
+```
+
+### Multiple change points in distribution by energy statistics
+
+[`ediv()`](https://rootcoder007.github.io/crimlab/reference/ediv.md):
+The e-divisive method of Matteson and James (2014): a nonparametric
+hierarchical search for changes in the whole distribution of a series
+(mean, spread or shape; one or several columns), each new change kept
+only while a permutation test finds it significant.
+
+``` r
+
+set.seed(2)
+x <- c(rnorm(60), rnorm(60, 0, 3), rnorm(60, 2))
+e <- ediv(x, nperm = 99, seed = 1)
+e
+#> ediv: 2 changes in distribution (alpha = 1, 99 permutations, level 0.05, seed 1)
+#>  start end  n
+#>      1  60 60
+#>     61 112 52
+#>    113 180 68
+plot(e)
+```
+
+![](time-and-contagion_files/figure-html/ediv-1.png)
+
+``` r
+
+plot(e)
+```
+
+![](time-and-contagion_files/figure-html/ediv-plot-1.png)
+
+### Exponential smoothing state-space models with automatic selection
+
+[`etsfit()`](https://rootcoder007.github.io/crimlab/reference/etsfit.md):
+Fits the innovations state-space forms of exponential smoothing,
+ETS(error, trend, season) with additive or multiplicative errors, no,
+additive or damped trend and no, additive or multiplicative season, by
+maximum likelihood, and picks the model with the least information
+criterion, as in the automatic procedure of Hyndman and Khandakar
+(2008); forecasts with simulated prediction intervals.
+
+``` r
+
+set.seed(1)
+y <- 50 + 0.4 * (1:72) + 8 * sin(2 * pi * (1:72) / 12) + rnorm(72, 0, 2)
+e <- etsfit(y, per = 12, h = 12, nsim = 200, seed = 1)
+e
+#> etsfit: ETS(A,A,A) chosen by aicc among 15 models; sigma2 = 4.59
+#> alpha = 9.147e-11, beta = 9.144e-11, gamma = 3.269e-01, phi = 1.000e+00 
+#>  h  mean    lo    hi
+#>  1 84.55 80.65 89.07
+#>  2 86.24 82.22 89.89
+#>  3 89.28 84.91 93.53
+#>  4 87.20 83.47 90.88
+#>  5 84.41 80.41 87.74
+#>  6 81.16 76.43 85.71
+plot(e)
+```
+
+![](time-and-contagion_files/figure-html/etsfit-1.png)
+
+``` r
+
+plot(e)
+```
+
+![](time-and-contagion_files/figure-html/etsfit-plot-1.png)
+
+### Multiple changes in mean by PELT
+
+[`cpelt()`](https://rootcoder007.github.io/crimlab/reference/cpelt.md):
+The exact penalised least-squares segmentation of a series into
+stretches of constant mean (crime counts before and after a policy, a
+patrol change, a recording change), found by the pruned exact linear
+time (PELT) search of Killick, Fearnhead and Eckley (2012).
+
+``` r
+
+set.seed(1)
+y <- c(rnorm(40, 10), rnorm(30, 14), rnorm(30, 11))
+p <- cpelt(y)
+p
+#> cpelt: 2 changes in mean (pen = 9.21, s2 = 0.9479)
+#>  start end  n  mean
+#>      1  40 40 10.09
+#>     41  70 30 14.24
+#>     71 100 30 11.00
+plot(p)
+```
+
+![](time-and-contagion_files/figure-html/cpelt-1.png)
+
+``` r
+
+plot(p)
+```
+
+![](time-and-contagion_files/figure-html/cpelt-plot-1.png)
+
+### Transfer-function and intervention ARIMA models
+
+[`tfarim()`](https://rootcoder007.github.io/crimlab/reference/tfarim.md):
+The Box-Jenkins transfer-function model: a series driven by one or more
+inputs through rational distributed lags (an intervention such as a new
+law or a patrol change entered as a step or pulse, or a leading series
+such as calls for service), plus ARIMA noise; fitted by conditional
+least squares, with the estimated effect path of each input and
+forecasts when future inputs are given.
+
+``` r
+
+set.seed(3)
+n <- 120
+st <- as.numeric(seq_len(n) >= 61)
+u <- stats::filter(5 * st, 0.6, method = "recursive")
+y <- 20 + u + stats::arima.sim(list(ar = 0.5), n)
+m <- tfarim(y, st, tf = c(1, 0, 0), order = c(1, 0, 0),
+            xnew = matrix(1, 6, 1))
+m
+#> tfarim: transfer-function model with ARIMA(1,0,0) noise, 1 input; sigma2 = 0.738 on 119 residuals
+#>   term     est      se      z         p
+#>  x1.w0  5.5428 0.61547  9.006 2.140e-19
+#>  x1.d1  0.5630 0.04893 11.506 1.224e-30
+#>     mu 19.9143 0.21952 90.718 0.000e+00
+#>    ar1  0.4992 0.07992  6.246 4.209e-10
+#>  h  mean     se    lo    hi
+#>  1 32.62 0.8591 30.94 34.31
+#>  2 32.61 0.9601 30.73 34.49
+#>  3 32.61 0.9837 30.68 34.53
+#>  4 32.60 0.9895 30.66 34.54
+#>  5 32.60 0.9909 30.66 34.54
+#>  6 32.60 0.9913 30.66 34.54
+plot(m)
+```
+
+![](time-and-contagion_files/figure-html/tfarim-1.png)
+
+``` r
+
+plot(m)
+```
+
+![](time-and-contagion_files/figure-html/tfarim-plot-1.png)
+
 ## Counts over time and across categories
 
 ### ARIMA(1,1,1) forecast of a count series
@@ -688,8 +1082,7 @@ Fits ARIMA(1,1,1) to a series of counts (monthly incidents, calls for
 service, admissions) by exact maximum likelihood, the Kalman filter on
 the state-space form with the conditional-sum-of-squares fit as its
 start, as [`stats::arima()`](https://rdrr.io/r/stats/arima.html) does by
-default, and forecasts `h` periods ahead with their standard errors. AIC
-is -2 L + 2(k + 1); BIC is + (k + 1)(n - 2), k the ARMA coefficients.
+default, and forecasts `h` periods ahead with their standard errors.
 
 ``` r
 
@@ -708,8 +1101,7 @@ Fits SARIMA(p,d,q)(P,D,Q)\_s (by the method of
 to all but the last `h` values of a count series, forecasts those `h`,
 and scores the forecasts against them: the mean absolute percentage
 error (each error over the larger of the count and 1) and the root mean
-square error. The model must difference the series once at least
-(`order[2]` or `seasonal[2]` above 0), so it has no mean.
+square error.
 
 ``` r
 
@@ -726,20 +1118,14 @@ sarfc(y, h = 6)[c("mape", "rmse")]
 ### Ornstein-Uhlenbeck (Langevin) fit and simulation of a count series
 
 [`ousim()`](https://rootcoder007.github.io/crimlab/reference/ousim.md):
-Treats a daily count series as a noisy mean-reverting intensity, dX_t =
-theta (mu - X_t) dt + sigma dW_t: theta, mu and sigma from the
-least-squares regression of the first differences on the lagged values
-(theta = -b, at least 10^{-6}, mu = -a/b, sigma the residual standard
-deviation), then `npath` Euler-Maruyama paths of `days / dt` steps from
-the last value. Draws come from `seed`, as
-[`set.seed()`](https://rdrr.io/r/base/Random.html) takes it.
+Ornstein-Uhlenbeck (Langevin) fit and simulation of a count series
 
 ``` r
 
 set.seed(1)
 y <- rpois(200, 20)
 ousim(y, npath = 20, days = 30)$q
-#> [1] 11.14984 19.07234 24.60097
+#> [1] 12.07615 18.92129 24.61053
 ```
 
 ### Fokker-Planck evolution of a count density
@@ -747,13 +1133,8 @@ ousim(y, npath = 20, days = 30)$q
 [`fpdens()`](https://rootcoder007.github.io/crimlab/reference/fpdens.md):
 The density of the Ornstein-Uhlenbeck process fitted as in
 [`ousim()`](https://rootcoder007.github.io/crimlab/reference/ousim.md),
-evolved by the Fokker-Planck equation \_t p = -\_x (theta (mu - x) p) +
-sigma^2 \_x^2 p, here with the drift taken outside the derivative as in
-the explicit scheme used: central differences on `ngrid` points from 0
-to 1.5 times the largest count plus 1, `nstep` steps of 0.05, edges
-copied from their neighbours, the density kept non-negative and of
-total 1. It starts as a normal curve at the last count with standard
-deviation sigma + 1. The stationary variance is sigma^2 / (2 theta).
+evolved by the Fokker-Planck equation dp/dt = -d/dx (theta (mu - x) p) +
+(1/2) sigma^2 d^(2p/dx)2.
 
 ``` r
 
@@ -766,14 +1147,7 @@ f$peak
 ### Lotka-Volterra rates of a yearly count series
 
 [`lvfit()`](https://rootcoder007.github.io/crimlab/reference/lvfit.md):
-Treats yearly counts as the prey x(t) and their three-year trailing mean
-as a stand-in predator y(t) (an enforcement series can take its place)
-in x = alpha x - beta x y, y = delta x y - gamma y: alpha is the median
-log growth of x plus 0.05, gamma minus the median log growth of y plus
-0.05, beta = alpha / (y), delta = gamma / (x), and the linearised cycle
-has period 2pi / sqrt{alphagamma} (D’Orsogna and Perc 2015, section
-3.4). The rates describe the series; they are not a fitted dynamical
-model.
+Lotka-Volterra rates of a yearly count series
 
 ``` r
 

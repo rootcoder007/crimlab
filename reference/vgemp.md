@@ -4,8 +4,9 @@ The classical estimator of Matheron (1963): half the mean squared
 difference of the values over the pairs of points whose distance falls
 in each of `nbins` equal bins of `(0, cutoff]` (the first bin closed at
 0). Bins without pairs are left out. The semivariogram describes how
-dissimilar values become with distance, the first step of kriging: rates
-of a crime, a disease or a survey outcome measured at places.
+dissimilar values become with distance and is the first step of kriging,
+for example of the rates of a crime, a disease or a survey outcome
+measured at places.
 
 ## Usage
 
@@ -35,7 +36,7 @@ vgemp(x, y = NULL, v, nbins = 15, cutoff = NULL)
 - nbins:
 
   The number of distance bins: one whole number from 1 to 67108864
-  (2^26).
+  (2^26). Default `15`.
 
 - cutoff:
 
@@ -46,6 +47,31 @@ vgemp(x, y = NULL, v, nbins = 15, cutoff = NULL)
 
 A data frame with one row per bin holding pairs: `dist` (the centre of
 the bin), `gamma` (the semivariance) and `np` (the number of pairs).
+
+## Details
+
+In symbols, with \\N(h)\\ the pairs \\(i, j)\\ whose distance falls in
+the bin centred at \\h\\, \$\$\hat\gamma(h) = \frac{1}{2 \|N(h)\|}
+\sum\_{(i,j) \in N(h)} (v_i - v_j)^2.\$\$ A semivariance that keeps
+rising with distance, as in the example, points to a trend (see
+[`trsurf()`](https://rootcoder007.github.io/crimlab/reference/trsurf.md))
+rather than to spatial dependence.
+
+## Setting and notation
+
+Points \\s_i \in \mathbb{R}^2\\, \\i = 1, \dots, n\\, with values
+\\v_i\\; \\h\\ a bin centre, \\N(h)\\ its pairs, \\\hat\gamma(h)\\ the
+semivariance.
+
+## Algorithm
+
+Every pair once, \\O(n^2)\\; the bins of width `cutoff / nbins`.
+
+## Assumptions
+
+Intrinsic stationarity and isotropy: \\E(v_i - v_j) = 0\\ and
+\\\mathrm{Var}(v_i - v_j) = 2\gamma(h\_{ij})\\ depending on the distance
+alone.
 
 ## References
 

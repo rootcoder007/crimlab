@@ -172,7 +172,18 @@ level; fit again with the `level` wanted.
 stores no interval, and its
 [`confint()`](https://rdrr.io/r/stats/confint.html) is the normal one,
 estimate plus or minus the quantile times the standard error, at any
-`level`.
+`level`: \$\$\hat\beta_j \pm z\_{(1 + c)/2}\\
+\mathrm{se}(\hat\beta_j),\$\$ with \\\hat\beta_j\\ the estimate of term
+\\j\\, \\\mathrm{se}(\hat\beta_j)\\ its standard error, \\c\\ the level
+and \\z_q\\ the \\q\\ quantile of the standard normal distribution.
+
+Errors: an object with no table of estimates (not a complete fit); a
+`parm` naming a term the fit does not have; a `level` that is not one
+number strictly between 0 and 1, or, for a fit that stored its
+intervals, not the fit's own level;
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) of a fit that stored no
+covariance matrix; [`nobs()`](https://rdrr.io/r/stats/nobs.html) of a
+fit that records no count of rows.
 
 [`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md)
 (bootstrap) and

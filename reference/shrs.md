@@ -38,7 +38,8 @@ shrs(x, total = NULL, conflvl = 0.95, ...)
 
 - by:
 
-  `NULL`, or the grouping columns (names).
+  `NULL` (the default) for one total over all rows, or the grouping
+  columns (names).
 
 - total:
 
@@ -49,7 +50,7 @@ shrs(x, total = NULL, conflvl = 0.95, ...)
 
 - conflvl:
 
-  The level of the interval, in (0, 1).
+  The level of the interval, in (0, 1). Default 0.95.
 
 ## Value
 
@@ -65,11 +66,17 @@ p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} +
 \frac{z^2}{4n^2}}}{1 + z^2/n},\$\$ with \\z\\ the standard normal
 quantile for `conflvl`, in percent and clipped to \\\[0, 100\]\\
 (exactly 0 at a count of 0 and 100 at the whole total). The normal
-interval on a proportion is wrong in exactly the cases people reach for
-it (small counts, shares near 0 or 100), where it runs past the ends of
-the scale; Wilson's stays inside and is accurate there (Wilson, 1927).
-It treats each count as a binomial draw from the total, an approximation
-when the total is the sum of the counts.
+interval on a proportion fails for small counts and for shares near 0 or
+100, where it runs past the ends of the scale; Wilson's stays inside and
+is accurate there (Wilson, 1927). It treats each count as a binomial
+draw from the total, an approximation when the total is the sum of the
+counts.
+
+Notation: groups \\g\\ with counts \\y_g\\ and the total \\n\\.
+Algorithm: the sums, then the closed form for each group; nothing is
+iterated. Assumption of the interval: each count binomial out of the
+total, independent of the others (it is not, when the total is their
+sum: the intervals are then individually, not jointly, valid).
 
 With a data frame, counts are summed within each combination of the `by`
 columns (missing values ignored), the groups sorted as
@@ -83,9 +90,9 @@ counts; a total of zero or below; a count larger than the total;
 
 ## References
 
-Wilson EB (1927). Probable inference, the law of succession, and
-statistical inference. *Journal of the American Statistical Association*
-22(158), 209–212.
+Wilson, E. B. (1927). Probable inference, the law of succession, and
+statistical inference. *Journal of the American Statistical
+Association*, 22(158), 209-212.
 [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953)
 
 ## Examples

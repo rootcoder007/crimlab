@@ -44,7 +44,8 @@ fzmode(x, y = NULL, r, count = NULL, metric = "euclid", lonlat = FALSE)
   The distance: `"euclid"` or `"manhattan"` (`|dx| + |dy|`), as in
   [`spwt()`](https://rootcoder007.github.io/crimlab/reference/spwt.md)
   and
-  [`jtsurf()`](https://rootcoder007.github.io/crimlab/reference/jtsurf.md).
+  [`jtsurf()`](https://rootcoder007.github.io/crimlab/reference/jtsurf.md)
+  (default `"euclid"`).
 
 - lonlat:
 
@@ -59,6 +60,25 @@ fzmode(x, y = NULL, r, count = NULL, metric = "euclid", lonlat = FALSE)
 
 An integer vector, one count per point, in input order (with `count`, a
 numeric vector of zone totals).
+
+## Details
+
+With \\d\_{ij}\\ the distance (Euclidean, or \\\|\Delta x\| + \|\Delta
+y\|\\ for `"manhattan"`, on the
+[`eqproj()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md)
+projection when `lonlat = TRUE`), \$\$f_i = \sum\_{j=1}^n
+\mathbf{1}\\d\_{ij} \le r\\, \qquad f_i^{\mathrm{zone}} = \sum\_{j=1}^n
+c_j\\ \mathbf{1}\\d\_{ij} \le r\\,\$\$ the sums including \\j = i\\, so
+\\f_i \ge 1\\ for points; \\c_j\\ = `count`. The neighbourhoods overlap,
+so the \\f_i\\ sum to more than \\n\\ whenever two points are within
+\\r\\. The point (or zone) of largest \\f_i\\ is the fuzzy mode; ties
+are not broken. Points are found through a grid of cells of side at
+least \\r\\; the test is \\\Delta x^2 + \Delta y^2 \le r^2\\ in floating
+point (Euclidean), so a pair at distance \\r\\ up to rounding may fall
+either way. Notation: points \\i, j = 1, \dots, n\\. Algorithm: the grid
+search, about \\O(n)\\ for spread points, \\O(n^2)\\ when all are within
+\\r\\. Assumptions: none beyond the coordinates; the count describes the
+data.
 
 ## References
 

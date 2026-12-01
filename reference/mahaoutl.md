@@ -1,9 +1,9 @@
 # Multivariate outliers by Mahalanobis distance
 
-Finds the rows of a numeric table that are unusual as a combination of
-values, not just on one variable at a time, and gives each row a
-distance, a p-value and an outlier flag. Use it before modelling to find
-records that are probably data-entry or linkage errors.
+Finds the rows of a numeric table whose combination of values is
+unusual, even when no single value is, and gives each row a distance, a
+p-value and an outlier flag. Use it before modelling to find records
+that are probably data-entry or linkage errors.
 
 ## Usage
 
@@ -36,7 +36,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -51,10 +51,10 @@ number of flagged rows and the ten most distant.
 
 ## Details
 
-Ranks rows by how far they sit from the centre of the data ONCE THE
-CORRELATIONS ARE ACCOUNTED FOR, which is what a per-column check cannot
-do: a row can be unremarkable on every variable separately and still be
-impossible jointly – a person 1.5 m tall weighing 140 kg is inside both
+Ranks rows by how far they sit from the centre of the data once the
+correlations are accounted for, which a per-column check cannot do: a
+row can be unremarkable on every variable separately and still be
+impossible jointly. A person 1.5 m tall weighing 140 kg is inside both
 marginal ranges and outside the cloud.
 
 With centre \\c\\ and scatter matrix \\S\\, the squared distance of row
@@ -65,31 +65,52 @@ cut-off.
 
 `robust = TRUE` centres each column on its median and scales it by its
 MAD (the 1.4826-scaled median absolute deviation; a column whose MAD is
-zero falls back to its standard deviation), then takes \\S\\ as the
-sample covariance of the standardised data. `robust = FALSE` uses the
-column means and the sample covariance. The robust centre and scales
-resist outliers; the correlation shape in \\S\\ is still a classical
-estimate, so this is not a high-breakdown estimator such as the minimum
-covariance determinant. The choice matters more than it sounds: outliers
-inflate the very covariance used to judge them, so with several of them
-the classical distance hides exactly the rows it is meant to find (the
-masking effect).
+zero falls back to its standard deviation, and to 1 when that is zero
+too), then takes \\S\\ as the sample covariance of the standardised
+data. `robust = FALSE` uses the column means and the sample covariance.
+The robust centre and scales resist outliers; the correlation shape in
+\\S\\ is still a classical estimate, so this is not a high-breakdown
+estimator such as the minimum covariance determinant. Outliers inflate
+the covariance used to judge them, so with several of them the classical
+distance hides the rows it is meant to find (the masking effect).
 
 Exactly collinear columns are refused rather than repaired: the distance
 is undefined there, and flooring the covariance's eigenvalues to make it
 invertible would return numbers governed by the floor rather than by the
-data. Drop the redundant column first –
+data. Drop the redundant column first;
 [`topcors`](https://rootcoder007.github.io/crimlab/reference/topcors.md)
-will identify it.
+finds it.
 
 Errors: `data` neither a data frame nor a matrix; no numeric columns; no
 more complete rows than columns; collinear columns (smallest eigenvalue
 of \\S\\ at most \\10^{-8}\\ times the largest); `alpha` outside (0, 1).
 
+## Setting and notation
+
+Rows \\x_i \in \mathbb{R}^p\\ of the numeric columns (complete rows),
+centre \\c\\ and scatter \\S\\ as above, \\d^2_i\\ the squared distance,
+\\p_i = P(\chi^2_p \ge d^2_i)\\ and the flag \\p_i \< \alpha\\
+(`alpha`).
+
+## Algorithm
+
+Centre and scales (medians and MADs, or means and standard deviations),
+the covariance of the standardised data and its inverse (fewer complete
+rows than columns, or a singular \\S\\, refused), the distances and the
+chi-square tail. Closed forms, \\O(n p^2 + p^3)\\.
+
+## Assumptions
+
+The chi-square reference holds for multivariate normal rows with known
+centre and scatter; with estimated ones and heavy tails it is
+approximate, and several outliers can mask one another (the scatter is
+not high-breakdown).
+
 ## References
 
 Mahalanobis, P. C. (1936). On the generalised distance in statistics.
-Proceedings of the National Institute of Sciences of India 2(1), 49-55.
+*Proceedings of the National Institute of Sciences of India*, 2(1),
+49-55.
 
 ## See also
 

@@ -35,12 +35,16 @@ commidx(
 - w:
 
   Named weights, one per indicator used: positive for a protective
-  factor, negative for a risk factor.
+  factor, negative for a risk factor. Required: the default `NULL` is
+  refused with an error, since the function does not choose weights. A
+  group missing one of these indicators, or with it suppressed, gets an
+  `NA` index.
 
 - qual:
 
   Optional column of quality flags: `"E"` rows are marked use with
-  caution, and suppressed ones (`"F"`, `"x"`, `".."`) get no estimate.
+  caution, and suppressed ones (`"F"`, `"x"`, `".."`, `"..."`) get no
+  estimate.
 
 - conflvl:
 
@@ -65,6 +69,23 @@ for protective, negative for risk. The index is \\\sum_i w_i p_i /
 It is a summary of the indicators under the weights given; with other
 weights it ranks places otherwise, and it is never a ranking of Nations
 or communities on their culture. For Inuit regions, use Inuit data only.
+
+## Setting and notation
+
+For a group, indicators \\i\\ with estimates \\p_i\\, standard errors
+\\s_i\\ (from the published limits, as in
+[`mhcont()`](https://rootcoder007.github.io/crimlab/reference/mhcont.md))
+and the given weights \\w_i\\.
+
+## Algorithm
+
+A closed form per group; the interval \\\pm z\\ standard errors.
+
+## Assumptions
+
+Independent estimates (indicators from one survey share respondents, so
+the standard error is too small when they are positively correlated);
+the weights are the community's and are not tested.
 
 ## References
 

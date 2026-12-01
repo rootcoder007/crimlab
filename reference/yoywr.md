@@ -25,7 +25,7 @@ yoywr(x, file, format = "auto", ...)
 - format:
 
   `"auto"` (from the extension), or one of `"html"`, `"pdf"`, `"csv"`,
-  `"tsv"`, `"json"`, `"markdown"`.
+  `"tsv"`, `"json"`, `"markdown"` (default `"auto"`).
 
 - ...:
 
@@ -33,7 +33,10 @@ yoywr(x, file, format = "auto", ...)
 
 ## Value
 
-The path written, invisibly.
+What the chosen writer returns for a `file`: the path written (one
+string, with its suffix), invisibly. The extension is read without
+regard to case; any other extension, with `format = "auto"`, is an error
+naming the file.
 
 ## See also
 

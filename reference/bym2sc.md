@@ -1,12 +1,21 @@
 # The BYM2 area structure
 
-The scaled structure of the BYM2 model of Riebler et al. (2016): the
-generalised inverse `G` of the Laplacian `Q` of the neighbour weights
+The scaled structure of the BYM2 model of Riebler et al. (2016), the
+reparametrised model of Besag, York and Mollie (1991): the generalised
+inverse \\G\\ of the Laplacian \\Q = D - W\\ of the neighbour weights
 (from its eigenvalues above `tol` times the largest), the scaling factor
-`s`, the geometric mean of the diagonal of `G`, so that the structured
-effect has a generalised variance of 1, and the covariance of the area
-effects `((1 - phi) I + phi G / s) / tau`. The graph must be connected
-and every area must have a neighbour.
+\\s = \exp\left(\frac1n \sum_i \log G\_{ii}\right)\\, the geometric mean
+of the diagonal of \\G\\, so that the structured effect has a
+generalised variance of 1, and the covariance of the area effects
+\$\$\frac{1}{\tau}\left((1 - \phi) I + \phi \frac{G}{s}\right).\$\$ The
+graph must be connected and every area must have a neighbour. Notation
+as in
+[`lerprc()`](https://rootcoder007.github.io/crimlab/reference/lerprc.md).
+Algorithm: the eigen decomposition of \\Q\\ by Jacobi rotations, \\G =
+\sum\_{k: \lambda_k \> \mathrm{tol}\\\lambda\_{\max}} \lambda_k^{-1} v_k
+v_k^\top\\, \\O(n^3)\\. Assumptions: symmetric weights of a connected
+graph (one zero eigenvalue), for which the scaling makes priors
+comparable across graphs.
 
 ## Usage
 
@@ -25,16 +34,17 @@ bym2sc(w, tau = 1, phi = 0.5, tol = 1e-10)
 
 - tau:
 
-  The precision: one positive number.
+  The precision: one positive number (default 1).
 
 - phi:
 
-  The share of the variance that is structured: one number from 0 to 1.
+  The share of the variance that is structured: one number from 0 to 1
+  (default 0.5).
 
 - tol:
 
-  The relative eigenvalue tolerance: one number strictly between 0 and
-  1.
+  The relative eigenvalue tolerance: one number strictly between 0 and 1
+  (default 1e-10).
 
 ## Value
 
@@ -46,6 +56,11 @@ Riebler, A., Sorbye, S. H., Simpson, D. and Rue, H. (2016). An intuitive
 Bayesian spatial model for disease mapping that accounts for scaling.
 *Statistical Methods in Medical Research*, 25(4), 1145-1165.
 [doi:10.1177/0962280216660421](https://doi.org/10.1177/0962280216660421)
+
+Besag, J., York, J. and Mollie, A. (1991). Bayesian image restoration,
+with two applications in spatial statistics. *Annals of the Institute of
+Statistical Mathematics*, 43(1), 1-20.
+[doi:10.1007/BF00116466](https://doi.org/10.1007/BF00116466)
 
 ## See also
 

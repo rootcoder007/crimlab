@@ -1,25 +1,17 @@
 # Trend in a series: rate ratio, Mann-Kendall and Theil-Sen
 
 Measures the trend in a short series of counts (admissions, incidents or
-placements per year) three ways. The Poisson log-linear model \\\log
-\mu_t = b_0 + b_1 (x_t - \bar x) + \log e_t\\ gives the rate ratio per
-unit of `x`, `exp(b1)` (0.85: a fall of 15% a period), with the exposure
-`expo` as offset so that the trend is in the rate; when the Pearson
-dispersion (over `n - 2`) is above 1.5 the interval and p-value are the
-quasi-Poisson ones (standard error times the square root of the
-dispersion, the t distribution on `n - 2` degrees of freedom). The fit
-takes the steps of [`stats::glm()`](https://rdrr.io/r/stats/glm.html).
-Mann-Kendall's rank test and the Theil-Sen slope (the median of the
-pairwise slopes, with Sen's distribution-free interval) make no
-distributional assumption; the p-value is exact over every ordering of
-the observed values up to 8 periods (ties kept) and normal with the tie
-and continuity corrections beyond. Negating the series negates S, so
-rises and falls are treated alike (`proof("trndrr")`). `yoy` holds the
-change on the period before, and with `seas` the totals by season are
-tested for equality (chi-square). Given the counts of one cycle with
-each season once (incidents by month of the year, by day of the week or
-by hour of the day), that test is the one that the counts are spread
-evenly over the cycle, as `chisq.test(y)`.
+placements per year) three ways. The Poisson log-linear model \$\$\log
+\mu_t = b_0 + b_1 (x_t - \bar x) + \log e_t\$\$ gives the rate ratio per
+unit of `x`, \\\exp(b_1)\\ (0.85: a fall of 15% a period), with the
+exposure \\e_t\\ (`expo`) as offset so that the trend is in the rate.
+With the Pearson dispersion \\\hat\phi = \sum_t (y_t - \hat\mu_t)^2 /
+\hat\mu_t / (n - 2)\\, the interval is \\\exp(b_1 \pm q\\ \mathrm{se})\\
+with \\q\\ the normal quantile of the `level` and a normal p-value; when
+\\\hat\phi \> 1.5\\ they are the quasi-Poisson ones (\\\mathrm{se}\\
+times \\\sqrt{\hat\phi}\\, \\q\\ and the p-value from Student's \\t\\ on
+\\n - 2\\). The fit takes the steps of
+[`stats::glm()`](https://rdrr.io/r/stats/glm.html).
 
 ## Usage
 
@@ -40,22 +32,23 @@ trndrr(y, x = NULL, expo = NULL, seas = NULL, alt = "both", level = 0.95)
 
 - expo:
 
-  `NULL` or the exposure of each period (population, person-days):
-  positive numbers.
+  `NULL` (default; no offset, the trend in the counts) or the exposure
+  of each period (population, person-days): positive numbers.
 
 - seas:
 
-  `NULL` or the season of each count (month, day of week): labels, two
-  or more.
+  `NULL` (default; no test of the seasons) or the season of each count
+  (month, day of week): labels, two or more.
 
 - alt:
 
-  The alternative of the Mann-Kendall test: `"both"`, `"up"` or
-  `"down"`.
+  The alternative of the Mann-Kendall test: `"both"`, `"up"` or `"down"`
+  (default `"both"`).
 
 - level:
 
-  The confidence level: one number strictly between 0 and 1.
+  The confidence level: one number strictly between 0 and 1. Default
+  `0.95`.
 
 ## Value
 
@@ -65,15 +58,57 @@ An object of class `trndrr`, a list: `rr`, the rate ratio row (`rr`,
 variance `var`, `tau`, `p`, `exact`); `sen` (`slope`, `int`, `lo`, `hi`,
 `clamp`); `yoy` (`x`, `y`, the change `chg` and per cent change `pct` on
 the period before); `seas`, `NULL` or a list of `tab` (`season`, `n`,
-`expd`), `stat`, `df` and `p`; `fitted`, the Poisson fitted counts; `n`,
-`alt` and `level`.
+`expd`; one row per season, in numeric order for numbers, in the order
+of the levels for a factor, sorted for text), `stat`, `df` and `p`;
+`fitted`, the Poisson fitted counts; `n`, `alt` and `level`.
 
 ## Details
+
+Mann-Kendall's rank test and the Theil-Sen slope make no distributional
+assumption. With \\y_1, \dots, y_n\\ in period order, \\g_u\\ the size
+of the \\u\\-th group of tied values and \\m = n(n - 1)/2\\ pairs, \$\$S
+= \sum\_{i \< j} \mathrm{sign}(y_j - y_i), \quad \mathrm{Var}(S) =
+\frac{n(n - 1)(2n + 5) - \sum_u g_u (g_u - 1)(2 g_u + 5)}{18}, \quad
+\tau = \frac{S}{m}.\$\$ The p-value is exact over every ordering of the
+observed values up to 8 periods (ties kept) and otherwise normal with
+the continuity correction, \\Z = (S - \mathrm{sign}(S)) /
+\sqrt{\mathrm{Var}(S)}\\. The Theil-Sen slope is the median of the \\m\\
+pairwise slopes \\(y_j - y_i) / (x_j - x_i)\\, the intercept the median
+of \\y_t - \hat b x_t\\, and Sen's (1968) interval runs from the
+\\M_1\\-th to the \\M_2\\-th ordered slope, \\M_1 = \lfloor (m - C)/2
+\rfloor\\, \\M_2 = \lceil (m + C)/2 \rceil + 1\\, \\C = q
+\sqrt{\mathrm{Var}(S)}\\. Negating the series negates \\S\\, so rises
+and falls are treated alike (`proof("trndrr")`). The tests assume
+independent periods; a series with autocorrelation gives p-values that
+are too small (Hamed and Rao 1998).
+
+`yoy` holds the change on the period before. With `seas` the totals
+\\N_g\\ of the \\G\\ seasons are tested for equality, \\X^2 = \sum_g
+(N_g - \bar N)^2 / \bar N\\ on \\G - 1\\ degrees of freedom, \\\bar N\\
+the mean total; so give every season the same number of periods (and no
+exposure enters this test). Given the counts of one cycle with each
+season once (incidents by month of the year, by day of the week or by
+hour of the day), that test is the one that the counts are spread evenly
+over the cycle, as `chisq.test(y)`.
 
 When every count falls in the first or the last period the likelihood
 rises without bound: the rate ratio is 0 or `Inf`, with `NA` for the
 rest of its row, and a warning. Sen's interval needs enough periods:
 `clamp` is `TRUE` when an end had to be the extreme slope.
+
+**Notation.** Periods \\t = 1, \dots, n\\ with counts \\y_t\\, times
+\\x_t\\ (1, 2, ... by default) and exposures \\e_t\\; \\\mu_t\\ the
+fitted mean.
+
+**Algorithm.** The Poisson fit by iteratively reweighted least squares,
+the steps and convergence rule of
+[`stats::glm()`](https://rdrr.io/r/stats/glm.html); the exact
+Mann-Kendall law by enumerating the orderings (at most 8 periods); the
+rest closed form.
+
+**Assumptions.** Independent periods (see above); a log-linear trend in
+the rate for the rate ratio; the quasi-Poisson switch at \\\hat\phi \>
+1.5\\ is a rule of thumb, not a test.
 
 ## References
 
@@ -91,7 +126,10 @@ for autocorrelated data. *Journal of Hydrology*, 204(1-4), 182-196.
 [`stpcp()`](https://rootcoder007.github.io/crimlab/reference/stpcp.md)
 for a step change,
 [`xcser()`](https://rootcoder007.github.io/crimlab/reference/xcser.md)
-to correlate two series.
+to correlate two series;
+[`exptrnd()`](https://rootcoder007.github.io/crimlab/reference/exptrnd.md)
+for the Cochran-Armitage test of a trend in proportions across ordered
+groups.
 
 ## Examples
 

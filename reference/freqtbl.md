@@ -42,7 +42,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -53,24 +53,46 @@ missing row).
 
 ## Details
 
-Two percentage columns, because both questions get asked and conflating
-them is how missingness gets hidden: `pct` is the share of ALL rows,
-`pctvalid` the share of rows where the value is present. When a column
-is 40\\ the values that are actually there.
+There are two percentage columns: `pct` is the share of all rows,
+`pctvalid` the share of rows where the value is present. Mixing them up
+hides missingness. When a column is 40% missing the two differ a lot,
+and only the second describes the values that are there.
+
+With \\N\\ values in all, \\N\_{NA}\\ of them missing, and \\n_v\\
+occurrences of value \\v\\, \$\$\mathrm{pct}\_v = 100\\\frac{n_v}{N},
+\qquad \mathrm{pctvalid}\_v = 100\\\frac{n_v}{N - N\_{NA}}\$\$
+(`pctvalid` is `NA` on every row when no value is present).
 
 Values are tabulated as text
 ([`as.character()`](https://rdrr.io/r/base/character.html)), so numbers
 and factors are counted by their printed value, and factor levels that
 do not occur get no row. Rows are sorted by descending count (ties in
-the order [`table()`](https://rdrr.io/r/base/table.html) gives) or kept
-in sorted value order with `sort = FALSE`. Beyond `maxlvl` distinct
-values, the rest are folded into one `"(other)"` row so the percentages
-still sum to 100. The missing row, when there is one, comes last, with
-`value` `NA` and `pctvalid` `NA`. An empty input gives a table with no
-rows. The print method adds a bar column.
+[`sort()`](https://rdrr.io/r/base/sort.html) order of the text values, a
+stable sort) or kept in [`sort()`](https://rdrr.io/r/base/sort.html)
+order with `sort = FALSE`. Beyond `maxlvl` distinct values, the rest are
+folded into one `"(other)"` row so the percentages still sum to 100. The
+missing row, when there is one, comes last, with `value` `NA` and
+`pctvalid` `NA`. An empty input gives a table with no rows. The print
+method adds a bar column.
 
 Errors: a data frame without `col`; a `col` that is not in `data`;
 `maxlvl` not one positive whole number.
+
+## Setting and notation
+
+A column of \\N\\ values; distinct values \\v\\ (as text) with counts
+\\n_v\\; \\N\_{NA}\\ missing.
+
+## Algorithm
+
+[`table()`](https://rdrr.io/r/base/table.html) of the text values, the
+stable sort, the fold of the rows past `maxlvl` into one, the missing
+row appended, and the two shares. No estimation.
+
+## Assumptions
+
+None: the table describes the values given. The shares of non-missing
+values describe the population only if the values are missing at random.
 
 ## See also
 

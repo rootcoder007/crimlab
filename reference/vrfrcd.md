@@ -21,12 +21,22 @@ vrfrcd(orig, recd, decl)
 
 - decl:
 
-  The declared mapping, a named vector old = new.
+  The declared mapping, a named vector old = new; an original label not
+  named in it must be left unchanged.
 
 ## Value
 
-The cross-tabulation as a data frame (`original`, `recoded`, `Freq`),
-invisibly; an error at the first failed check.
+The cross-tabulation of the non-missing rows as a data frame, invisibly:
+`original` and `recoded` (factors, levels sorted) and `Freq` (integer
+count), one row for every pair of an original and a recoded label, pairs
+that never occur included with `Freq` 0. An error at the first failed
+check.
+
+## Details
+
+Errors (the checks, in order): `orig` or `recd` not a vector; lengths
+that differ; missing values in different rows; an original label sent to
+two new ones; an original label sent elsewhere than `decl` says.
 
 ## See also
 

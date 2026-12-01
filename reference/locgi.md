@@ -5,8 +5,17 @@ The local statistics of Getis and Ord (1992) as z values (Ord and Getis
 its expectation from the other `n - 1` values; `G*_i` (`star = TRUE`)
 includes the unit itself with weight 1 and uses all `n`. Large positive
 values mark concentrations of high values, large negative ones of low
-values. With `star = TRUE` the weights are best binary
-(`style = "raw"`).
+values. With \\W_i = \sum_j w\_{ij}\\ and \\S\_{1i} = \sum_j
+w\_{ij}^2\\, \$\$G_i = \frac{\sum\_{j} w\_{ij} x_j - W_i \bar
+x\_{(i)}}{s\_{(i)} \sqrt{\\(n - 1) S\_{1i} - W_i^2\\ / (n - 2)}}, \qquad
+G^\*\_i = \frac{\sum\_{j} w^\*\_{ij} x_j - W^\*\_i \bar x}{s \sqrt{(n
+S^\*\_{1i} - W_i^{\*2}) / (n - 1)}},\$\$ with \\\bar x\_{(i)}\\ and
+\\s\_{(i)}\\ the mean and standard deviation (divisor \\n - 1\\, their
+number) of the values other than \\x_i\\, \\\bar x\\ and \\s\\ (divisor
+\\n\\) those of all, and \\w^\*\\ the weights with \\w^\*\_{ii} = 1\\
+added. With `star = TRUE` the weights are best binary (`style = "raw"`).
+The z values are screens over many overlapping neighbourhoods, not
+independent tests: adjust them before calling a place a hot spot.
 
 ## Usage
 
@@ -28,7 +37,7 @@ locgi(x, w, star = TRUE)
 
 - star:
 
-  `TRUE` for G\*, `FALSE` for G.
+  `TRUE` for G\*, `FALSE` for G (default `TRUE`).
 
 ## Value
 
@@ -36,6 +45,25 @@ A numeric vector of z values, one per unit; `NaN` for a unit without
 neighbours and, for G, for a unit whose value is the only one unlike the
 rest (the others, its reference, then do not vary). A constant `x` is
 refused: no z is defined.
+
+## Details
+
+**Notation.** Units \\i, j = 1, \dots, n\\, values \\x_i\\, weights
+\\w\_{ij}\\ (\\w\_{ii} = 0\\) as
+[`spwt()`](https://rootcoder007.github.io/crimlab/reference/spwt.md)
+returns them, \\\bar x\\ the mean; \\S_0 = \sum\_{ij} w\_{ij}\\, \\S_1 =
+\tfrac12 \sum\_{ij} (w\_{ij} + w\_{ji})^2\\, \\S_2 = \sum_i
+(w\_{i\cdot} + w\_{\cdot i})^2\\ with row and column sums
+\\w\_{i\cdot}\\, \\w\_{\cdot i}\\.
+
+**Algorithm.** Closed form per unit from the sparse rows: the
+leave-one-out mean and standard deviation for \\G_i\\, the full ones for
+\\G^\*\_i\\; no permutation.
+
+**Assumptions.** Ord and Getis (1995): the z values are approximately
+normal when the neighbourhood holds enough units and the values are not
+strongly skewed; G of a unit whose neighbours are all its reference
+values is undefined (`NaN`).
 
 ## References
 

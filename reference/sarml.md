@@ -1,22 +1,24 @@
 # Spatial regression: lag, error and combined models
 
-Fits the spatial lag model `y = rho W y + X beta + e`, the spatial error
-model `y = X beta + u` with `u = lambda W u + e`, or both at once
-(`"sac"`, one weights matrix for both), with normal errors, by maximum
-likelihood (Ord 1975; Anselin 1988): the likelihood is concentrated in
-`rho` or `lambda` and maximised by Brent's method on `(-1 / m, 1 / m)`,
-`m` the largest row sum of `W` (which bounds its spectral radius), with
-`log |I - rho W|` from a dense LU factorisation, so the cost grows as
-`n^3` per evaluation (at most 5000 units). The combined model is
-maximised over both parameters by Nelder and Mead's simplex. Standard
-errors come from the inverse of the expected information matrix (Anselin
-1988, ch. 6); these are the estimates of `spatialreg::lagsarlm()`,
-`errorsarlm()` and `sacsarlm()`. `durbin = TRUE` adds the lags `W x` of
-the varying columns (the spatial Durbin model, or the Durbin error
-model). `method = "2sls"` fits the lag model by two-stage least squares
-with the instruments `W x` and `W^2 x` (Kelejian and Prucha 1998), as
-`spatialreg::stsls()` does, without a likelihood; its standard errors
-divide the residual sum of squares by `n` less the coefficients.
+Fits the spatial lag model, the spatial error model, or both at once
+(`"sac"`, one weights matrix \\W\\ for both), \$\$y = \rho W y + X
+\beta + e, \qquad y = X \beta + u,\\ u = \lambda W u + e, \qquad y =
+\rho W y + X \beta + u,\\ u = \lambda W u + e,\$\$ with \\e \sim N(0,
+\sigma^2 I)\\, by maximum likelihood (Ord 1975; Anselin 1988): the
+likelihood is concentrated in `rho` or `lambda` and maximised by Brent's
+method on `(-1 / m, 1 / m)`, `m` the largest row sum of `W` (which
+bounds its spectral radius), with `log |I - rho W|` from a dense LU
+factorisation, so the cost grows as `n^3` per evaluation (at most 5000
+units). The combined model is maximised over both parameters by Nelder
+and Mead's simplex. Standard errors come from the inverse of the
+expected information matrix (Anselin 1988, ch. 6); these are the
+estimates of `spatialreg::lagsarlm()`, `errorsarlm()` and `sacsarlm()`.
+`durbin = TRUE` adds the lags `W x` of the varying columns (the spatial
+Durbin model, or the Durbin error model). `method = "2sls"` fits the lag
+model by two-stage least squares with the instruments `W x` and `W^2 x`
+(Kelejian and Prucha 1998), as `spatialreg::stsls()` does, without a
+likelihood; its standard errors divide the residual sum of squares by
+`n` less the coefficients.
 
 ## Usage
 
@@ -37,26 +39,24 @@ sarml(y, x, w, model = "lag", durbin = FALSE, method = "ml", int = TRUE)
 
 - w:
 
-  The weights:
-  [`spwt()`](https://rootcoder007.github.io/crimlab/reference/spwt.md)'s
-  list, an spdep `listw` object, or an `n x n` matrix of weights from 0
-  (zero diagonal).
+  `NULL` or inverse probability weights of the average effect, each
+  above 1, in place of `ps`.
 
 - model:
 
-  `"lag"`, `"error"` or `"sac"`.
+  `"lag"`, `"error"` or `"sac"` (default `"lag"`).
 
 - durbin:
 
-  `TRUE` to add the lagged covariates.
+  `TRUE` to add the lagged covariates (default `FALSE`).
 
 - method:
 
-  `"ml"` or `"2sls"` (the lag model only).
+  `"ml"` or `"2sls"` (the lag model only). Default `"ml"`.
 
 - int:
 
-  `TRUE` to add an intercept.
+  `TRUE` to add an intercept (default `TRUE`).
 
 ## Value
 
@@ -72,6 +72,15 @@ covariate, `rho` and `lambda` (`NaN` for the one not in the model);
 
 ## Details
 
+Notation: units \\i = 1, \dots, n\\, \\X\\ the \\n \times p\\ design,
+\\W\\ the weights. Algorithm: Brent's minimiser on \\(-1/m + 10^{-9},
+1/m - 10^{-9})\\ to a tolerance of \\10^{-10}\\; the combined model's
+simplex stops when its points are within \\10^{-11}\\ and their values
+within \\10^{-12}\\ relative; a maximum on the boundary of the interval
+is not an interior estimate. Assumptions: normal, homoskedastic errors;
+\\W\\ known and exogenous; \\I - \rho W\\ invertible; the model's form
+correct (a lag and an error process are hard to tell apart).
+
 Next to each coefficient is ordinary least squares on the same columns
 and its usual standard error: leaving out a real spatial lag biases
 those coefficients, leaving out a spatial error leaves them unbiased but
@@ -84,6 +93,10 @@ effect of its variable: see
 Anselin, L. (1988). *Spatial Econometrics: Methods and Models*. Kluwer,
 Dordrecht.
 [doi:10.1007/978-94-015-7799-1](https://doi.org/10.1007/978-94-015-7799-1)
+
+Ord, K. (1975). Estimation methods for models of spatial interaction.
+*Journal of the American Statistical Association*, 70(349), 120-126.
+[doi:10.1080/01621459.1975.10480272](https://doi.org/10.1080/01621459.1975.10480272)
 
 Kelejian, H. H. and Prucha, I. R. (1998). A generalized spatial
 two-stage least squares procedure for estimating a spatial

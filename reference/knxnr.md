@@ -7,15 +7,18 @@ of burglary and shootings (Knox 1964; Townsley, Homel and Chaseling
 band of distance, `(ds[k - 1], ds[k]]`, and a band of time,
 `(dt[l - 1], dt[l]]` (the first bands start at 0 and include it), and
 each cell's count is compared with its expectation when the times are
-exchangeable among the locations, which is exact: `E = S_k T_l / P`,
-with `S_k` the pairs in distance band `k`, `T_l` the pairs in time band
-`l` and `P = n (n - 1) / 2`. Each cell has a one-sided permutation
-p-value, the times shuffled among the locations `nsim` times from
-`seed`, and the Poisson tail `P(X >= obs)` with the expectation as its
-mean, the classical Knox approximation for a rare cell. Cells are tested
-separately: a table of many cells shows some small p-values by chance
-alone. A near-repeat pattern also arises when one offender commits a
-series; the test speaks to timing, not to its cause.
+exchangeable among the locations, which is exact: \$\$E\_{kl} =
+\frac{S_k T_l}{P}, \quad P = \frac{n (n - 1)}{2},\$\$ with \\S_k\\ the
+pairs in distance band \\k\\, \\T_l\\ the pairs in time band \\l\\ and
+\\n\\ the incidents. A ratio \\O\_{kl} / E\_{kl}\\ above 1 means more
+pairs close in both space and time than chance gives. Each cell has a
+one-sided permutation p-value, the times shuffled among the locations
+`nsim` times from `seed`, and the Poisson tail `P(X >= obs)` with the
+expectation as its mean, the classical Knox approximation for a rare
+cell. Cells are tested separately: a table of many cells shows some
+small p-values by chance alone. A near-repeat pattern also arises when
+one offender commits a series; the test speaks to timing, not to its
+cause.
 
 ## Usage
 
@@ -55,7 +58,8 @@ knxnr(x, y = NULL, t, ds, dt, nsim = 999, seed = NULL, lonlat = FALSE)
 
 - nsim:
 
-  The number of permutations: a whole number from 0 (none).
+  The number of permutations: a whole number from 0 (none). Default
+  `999`.
 
 - seed:
 
@@ -80,6 +84,25 @@ distance bands varying fastest: `dlo`, `dhi`, `tlo`, `thi`, `obs`
 `p` (`(1 + #{obs* >= obs}) / (nsim + 1)`, `NaN` without permutations)
 and `ppois`; `n` (incidents), `pairs` (pairs within the largest
 distance) and `nsim`.
+
+## Setting and notation
+
+Incidents \\i = 1, \dots, n\\ at \\s_i\\ and times \\t_i\\; pairs \\(i,
+i')\\, their distance \\d\_{ii'}\\ and time gap \\\|t_i - t\_{i'}\|\\;
+bands \\k\\, \\l\\; \\O\_{kl}\\, \\E\_{kl}\\, \\S_k\\, \\T_l\\, \\P\\ as
+above.
+
+## Algorithm
+
+Every pair within the largest distance band, \\O(n^2)\\; the
+permutations shuffle the times among the locations (`nsim` times from
+`seed`) and recount; the Poisson tail by `ppois`.
+
+## Assumptions
+
+Under the null the times are exchangeable among the locations (space and
+time independent); the Poisson tail is an approximation, the permutation
+p-value exact for that null.
 
 ## References
 

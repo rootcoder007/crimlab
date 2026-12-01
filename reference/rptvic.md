@@ -7,7 +7,7 @@ record per incident with the target's identifier (and its date):
 ## Usage
 
 ``` r
-rptvic(id, t = NULL, pop = NULL, brk = NULL)
+rptvic(id, t = NULL, pop = NULL, brk = NULL, w = NULL)
 ```
 
 ## Arguments
@@ -29,6 +29,13 @@ rptvic(id, t = NULL, pop = NULL, brk = NULL)
 
   `NULL` or the edges of the intervals of time since the previous
   incident: increasing numbers, two at least (needs `t`).
+
+- w:
+
+  `NULL`, or the number of incidents each row stands for: whole numbers
+  from 1, one per row. The result is exactly that of the rows repeated
+  `w` times (with `t`, the copies of a row are incidents at one time, so
+  their gaps are 0).
 
 ## Value
 
@@ -65,6 +72,27 @@ them. The Poisson comparison assumes every target has the same risk, so
 it measures how far risk varies, and does not by itself tell a target's
 lasting attractiveness ("flag") from a first incident raising the risk
 of the next ("boost").
+
+With \\I\\ the incidents, \\V\\ the victims (targets with one incident
+or more), \\N\\ the targets at risk (`pop`) and \\V_k\\ the victims with
+exactly \\k\\ incidents: \$\$\mathrm{incid} = I / N, \quad \mathrm{prev}
+= V / N, \quad \mathrm{conc} = I / V, \quad \mathrm{repeats} = I - V,
+\quad \mathrm{rshare} = (I - V) / I.\$\$ The Poisson comparison uses
+\\\lambda = I / N\\: the expected victims with \\k\\ incidents are \\N
+e^{-\lambda} \lambda^k / k!\\, the expected repeat victims
+\\\mathrm{erep} = N (1 - e^{-\lambda} - \lambda e^{-\lambda})\\, and
+\\\mathrm{ratio} = \mathrm{rvict} / \mathrm{erep}\\, with
+\\\mathrm{rvict} = \sum\_{k \ge 2} V_k\\. Notation for the times: for a
+target with incidents at \\t\_{(1)} \le \dots \le t\_{(m)}\\ the gaps
+are \\t\_{(k)} - t\_{(k-1)}\\, \\k = 2, \dots, m\\, pooled over targets
+for their number, mean and median; with `brk` \\= (b_0 \< \dots \<
+b_J)\\ each gap is counted in the half-open interval \\\[b\_{j-1},
+b_j)\\ that holds it, and the shares are over all gaps (a gap outside
+every interval is in none). Algorithm: one sort of the gaps and two
+binary searches per interval; closed forms, no iteration and no sampling
+error. The figures describe how recorded crime is spread over targets; a
+high count for one target is a reason for prevention there, not a
+judgement of the people at it.
 
 ## References
 
@@ -103,4 +131,10 @@ rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
 #>   7  30 26 0.17931034 0.24137931
 #>  30  90 58 0.40000000 0.64137931
 #>  90 365 52 0.35862069 1.00000000
+# one row per victim with its number of incidents
+rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
+#> incidents   victims   repeats    rshare      conc     incid      prev     rvict 
+#>  5.000000  3.000000  2.000000  0.400000  1.666667  0.100000  0.060000  1.000000 
+#>      erep     ratio 
+#>  0.233942  4.274564 
 ```

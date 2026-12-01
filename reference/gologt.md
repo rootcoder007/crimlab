@@ -8,14 +8,29 @@ same way at every cut of the scale. For an outcome with levels
 (Peterson and Harrell 1990; Williams 2006, the parameterisation of
 'gologit2'); a covariate named in `par` keeps one slope for all the
 thresholds, as in the proportional-odds model, so that `par = x` is that
-model. O'Connell and Laniyonu (2025) find racial disparity in a risk
-tool concentrated at the low-to-medium cut and absent at the
-medium-to-high one, which a proportional-odds fit averages away.
+model. O'Connell and Laniyonu (2025) fit Bayesian ordinal models whose
+effects vary by threshold to the low, medium and high risk scores of
+people in Canadian federal prisons, and find the disadvantage of Black
+and Indigenous men in the offender security level larger at the
+low-to-medium threshold than at the medium-to-high one; a
+proportional-odds model would give a single effect for both. `gologt()`
+fits these models by maximum likelihood (the cumulative one, or with
+`fam = "acat"` the adjacent-category one), not their Bayesian model, so
+its estimates are not expected to match theirs.
 
 ## Usage
 
 ``` r
-gologt(data, y, x, par = NULL, lev = NULL, level = 0.95, maxit = 500)
+gologt(
+  data,
+  y,
+  x,
+  par = NULL,
+  lev = NULL,
+  level = 0.95,
+  maxit = 500,
+  fam = c("cum", "acat")
+)
 
 # S3 method for class 'gologt'
 print(x, ...)
@@ -50,11 +65,16 @@ print(x, ...)
 - level:
 
   The confidence level of the Wald intervals: one number strictly
-  between 0 and 1.
+  between 0 and 1. Default `0.95`.
 
 - maxit:
 
-  The quasi-Newton steps: one whole number from 1.
+  The quasi-Newton steps: one whole number from 1 (default 500).
+
+- fam:
+
+  `"cum"`, the cumulative logit, or `"acat"`, the adjacent-category
+  logit. Default `"cum"`.
 
 - ...:
 
@@ -68,7 +88,8 @@ slope; `est`, `se`, `z`, `p`, `lo`, `hi`); `wald`, one row per covariate
 (`term`, `stat`, `df`, `p`; `NA` for a parallel one); `lr`, the test
 against proportional odds (`stat`, `df`, `p`; `NA` when every slope is
 parallel); `fit` (`loglik`, `aic`, `iter`, `conv`, 1 when converged);
-`vcov`; `lev`; and `n`.
+`vcov`; `lev`; `n`; and, for `fam = "acat"` only, `fam`, `"acat"` (the
+cumulative fit has no `fam` element).
 
 ## Details
 
@@ -80,6 +101,72 @@ refuses such points within the data. `wald` tests, for each free
 covariate, that its slopes are equal at every threshold (the test
 'gologit2' uses to choose the parallel ones), and `lr` is the
 likelihood-ratio test of the fit against the proportional-odds model.
+
+In symbols, with \\F(u) = 1 / (1 + e^{-u})\\ and \\\eta_j = \alpha_j +
+x^\top \beta_j\\ for \\j = 1, \dots, M - 1\\, \$\$P(y = 1) = 1 -
+F(\eta_1), \quad P(y = j) = F(\eta\_{j-1}) - F(\eta_j), \quad P(y = M) =
+F(\eta\_{M-1}),\$\$ with \\\beta\_{jk} = \beta_k\\ for every \\j\\ when
+covariate \\k\\ is in `par`. A positive slope raises the chance of being
+above cut \\j\\; \\e^{\beta\_{jk}}\\ is the odds ratio for \\y \> j\\
+per unit of covariate \\k\\. For a free covariate, the Wald statistic is
+\$\$W = (R\hat\beta_k)^\top (R \hat V_k R^\top)^{-1} (R\hat\beta_k)\$\$
+with \\\hat\beta_k\\ its \\M - 1\\ slopes, \\\hat V_k\\ their covariance
+and \\R\\ the \\M - 2\\ successive differences, referred to
+\\\chi^2\_{M-2}\\; the likelihood-ratio statistic is \\2(\ell -
+\ell_0)\\, \\\ell_0\\ the log likelihood with every covariate parallel,
+on \\(M - 2)\\ times the number of free covariates degrees of freedom.
+Intervals are \\\hat\theta \pm z\_{(1 + c)/2}\\\mathrm{se}\\ at level
+\\c\\, and `p` is two-sided from the normal; `aic` is \\-2\ell + 2q\\,
+\\q\\ the number of parameters.
+
+With `fam = "acat"` the model is the adjacent-category logit instead
+(Agresti 2010): each pair of neighbouring levels has its own log odds,
+\$\$\log\frac{P(y = j + 1)}{P(y = j)} = \alpha_j + x^\top\beta_j, \quad
+j = 1, \dots, M - 1,\$\$ so that, with \\S_1 = 0\\ and \\S_m = \sum\_{j
+\< m} (\alpha_j + x^\top\beta_j)\\, \\P(y = m) = e^{S_m} / \sum_l
+e^{S_l}\\. Here \\e^{\beta\_{jk}}\\ is the odds ratio of level \\j + 1\\
+against level \\j\\ per unit of covariate \\k\\, and \\-\alpha_j\\ is
+the threshold \\\tau_j\\ of the form \\x^\top\beta_j - \tau_j\\. The
+probabilities are positive for every \\x\\, so slopes that differ by
+threshold never cross, and the likelihood is concave; with every slope
+free the model is the baseline-category (multinomial) logit
+reparameterised, its coefficients of level \\m\\ the sums of the
+\\\alpha_j\\ and \\\beta_j\\ below it. `par` holds a slope equal across
+the pairs, `wald` and `lr` test the same equality, and the covariance is
+the inverse of the analytic Hessian. The two families are different
+models: their coefficients are on different scales and are not to be
+compared with each other. Use `"acat"` when a study reports
+adjacent-category effects, as the figures of O'Connell and Laniyonu
+(2025) appear to, or when a free cumulative fit crosses.
+[`acatlg()`](https://rootcoder007.github.io/crimlab/reference/acatlg.md)
+fits the same adjacent-category model, with the same estimates and
+standard errors.
+
+A slope that differs between cuts describes the data; it does not by
+itself show that a tool treats people unfairly, and a difference by
+group may reflect variables the model leaves out.
+
+Errors: fewer than three levels, or a level of `lev` absent; columns
+missing or not numeric or logical; `par` not among `x`; `level` not
+strictly between 0 and 1; fitted probabilities that are negative at
+points of the data (crossing slopes).
+
+## Setting and notation
+
+Rows \\i = 1, \dots, n\\ with outcome \\y_i \in \\1, \dots, M\\\\ (the
+levels of `lev`, lowest first) and covariates \\x_i \in \mathbb{R}^p\\
+(`x`); thresholds \\j = 1, \dots, M - 1\\ with intercepts \\\alpha_j\\
+and slopes \\\beta_j\\; \\\ell\\ the log likelihood \\\sum_i \log P(y =
+y_i \mid x_i)\\, \\\hat V\\ the inverse of the Hessian of \\-\ell\\ at
+the estimate, \\q\\ the parameters.
+
+## Assumptions
+
+Independent rows; the logistic link with the stated pattern of free and
+parallel slopes; the standard errors and tests are large-sample (Wald
+and likelihood ratio), poor with sparse outcome levels. Under `"cum"`
+with free slopes the model is valid only where the fitted probabilities
+are positive, which is checked at the data and nowhere else.
 
 ## References
 
@@ -93,9 +180,14 @@ models for ordinal dependent variables. *The Stata Journal*, 6(1),
 58-82.
 [doi:10.1177/1536867X0600600104](https://doi.org/10.1177/1536867X0600600104)
 
-O'Connell, M. and Laniyonu, A. (2025). Threshold-specific
-cumulative-logit models for actuarial-risk audit. *Race and Justice*,
-15(3), 428-453.
+O'Connell, S. and Laniyonu, A. (2025). Race, gender, and risk
+assessments in Canadian federal prison. *Race and Justice*, 15(3),
+428-453.
+[doi:10.1177/21533687231153993](https://doi.org/10.1177/21533687231153993)
+
+Agresti, A. (2010). *Analysis of Ordinal Categorical Data*, 2nd ed.
+Wiley.
+[doi:10.1002/9780470594001](https://doi.org/10.1002/9780470594001)
 
 ## See also
 
@@ -129,4 +221,22 @@ r
 #>   0.3109556
 #>  -0.3797383
 #> against proportional odds: LR 8.875 on 1 df, p 0.00289
+# the adjacent-category logit
+gologt(d, "risk", c("race", "age"), par = "age", fam = "acat")
+#> gologt: adjacent-category logit, 400 rows, 3 levels; log-likelihood -414.947
+#>         term      thr         est         se          z            p         lo
+#>  (Intercept)  low|med -0.12942239 0.16488748 -0.7849134 4.325043e-01 -0.4525959
+#>  (Intercept) med|high -0.06542322 0.17244880 -0.3793777 7.044074e-01 -0.4034167
+#>         race  low|med  0.80885941 0.25234561  3.2053634 1.348920e-03  0.3142711
+#>         race med|high -0.43667195 0.24866643 -1.7560551 7.907900e-02 -0.9240492
+#>          age      all -0.39311020 0.07020423 -5.5995228 2.149426e-08 -0.5307080
+#>          hi
+#>   0.1937511
+#>   0.2725702
+#>   1.3034477
+#>   0.0507053
+#>  -0.2555124
+#> against parallel slopes: LR 8.857 on 1 df, p 0.00292
+try(gologt(d, "risk", "race", fam = "probit"))
+#> Error : gologt: `fam` must be one of "cum", "acat", not "probit".
 ```

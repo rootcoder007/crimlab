@@ -1,11 +1,20 @@
 # Betweenness of each node
 
-The sum, over pairs of other nodes, of the share of their shortest paths
-that pass through the node (Freeman 1977), by Brandes' algorithm in
-O(nodes x edges) time. Paths are counted in steps: weights are tie
-strengths, not lengths, and are not taken. An undirected pair is counted
-once. Graph rules as in
+How often a node lies on the shortest paths between other nodes: a high
+score marks a go-between whose removal would lengthen or cut paths. The
+betweenness of node \\v\\ is the sum, over pairs of other nodes, of the
+share of their shortest paths that pass through it (Freeman 1977),
+\$\$C_B(v) = \sum\_{s \ne v \ne t}
+\frac{\sigma\_{st}(v)}{\sigma\_{st}},\$\$ with \\\sigma\_{st}\\ the
+number of shortest paths from \\s\\ to \\t\\ and \\\sigma\_{st}(v)\\ the
+number of them through \\v\\ (a pair with no path adds 0), by Brandes'
+algorithm in O(nodes x edges) time. Paths are counted in steps: weights
+are tie strengths, not lengths, and are not taken. An undirected pair is
+counted once. Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Notation: nodes \\s, t, v\\. Algorithm: Brandes' breadth-first
+accumulation from every source. Assumption: information or influence
+travels along shortest paths only, which real networks need not follow.
 
 ## Usage
 

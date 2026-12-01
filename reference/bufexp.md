@@ -44,11 +44,29 @@ bufexp(x, y = NULL, src, r, w = NULL, lonlat = FALSE)
 - lonlat:
 
   `TRUE` when the receptors and sources are longitude and latitude in
-  degrees.
+  degrees (default `FALSE`).
 
 ## Value
 
 A data frame with one row per receptor: `count`, `wsum` and `near`.
+
+## Details
+
+For receptor \\i\\ and sources \\j = 1, \dots, m\\ with weights \\w_j\\
+and distance \\d\_{ij}\\, \$\$\mathrm{count}\_i = \sum_j
+\mathbf{1}\\d\_{ij} \le r\\, \quad \mathrm{wsum}\_i = \sum_j w_j
+\mathbf{1}\\d\_{ij} \le r\\, \quad \mathrm{near}\_i = \min_j
+d\_{ij},\$\$ \\d\_{ij}\\ Euclidean, or with `lonlat = TRUE` the
+haversine distance on a sphere of radius \\R = 6371008.8\\ m, \\d = 2R
+\arcsin\sqrt{\sin^2(\Delta\varphi/2) + \cos\varphi_1 \cos\varphi_2
+\sin^2(\Delta\lambda/2)}\\ (latitudes \\\varphi\\, longitudes
+\\\lambda\\ in radians). A source at exactly \\r\\ counts. This is a
+crude exposure measure: it ignores the distance within the buffer (see
+the kernel measures of the same family) and the time spent at the
+receptor. \\O(nm)\\. Notation: receptors \\i = 1, \dots, n\\, sources
+\\j\\. Algorithm: every pair once, no index, no iteration. Assumptions:
+exposure is where the receptor is, and every source within \\r\\ acts
+alike.
 
 ## References
 

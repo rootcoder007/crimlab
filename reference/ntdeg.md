@@ -56,6 +56,15 @@ number of distinct edges: see `proof("ntdeg")`.
 
 - A missing value in any argument is an error.
 
+Undirected, the degree of node \\v\\ is \\d_v = \|N(v)\|\\, the count of
+its distinct neighbours \\N(v)\\, and its strength is \\s_v = \sum\_{u
+\in N(v)} w\_{uv}\\, with \\w\_{uv}\\ the merged weight of the tie;
+directed, `in` and `out` count the distinct senders and receivers and
+`win` and `wout` sum the weights of the ties in and out. Notation: \\V\\
+the nodes, \\E\\ the merged edges. Algorithm: one pass, \\O(\|E\|)\\. No
+assumption: a description of the graph as recorded (missing ties lower
+every count).
+
 ## References
 
 Wasserman, S. and Faust, K. (1994). *Social Network Analysis: Methods

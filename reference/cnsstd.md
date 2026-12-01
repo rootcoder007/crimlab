@@ -59,6 +59,29 @@ by default (0 to 4, 5 to 9, 10 to 14, 15 to 19, 20 to 24, 25 to 34, 35
 to 44, 45 to 54, 55 to 64, 65 to 74, 75 and over); collapse them to the
 age groups of the rates being standardised.
 
+With \\P_a\\ the population of age group \\a\\ for the group and
+geography, `weight` is \\w_a = P_a / \sum\_{a'} P\_{a'}\\, the sum over
+the age groups asked for; the weights of direct standardisation,
+\\\sum_a w_a r_a\\ for age-specific rates \\r_a\\. The counts are
+rounded to multiples of 5 in the profile, and so are the weights'
+inputs.
+
+## Setting and notation
+
+Age groups \\a\\ of the population in private households of one group
+and geography, \\P_a\\ their counts, \\w_a\\ the weights, \\r_a\\
+age-specific rates to be standardised.
+
+## Algorithm
+
+The counts of the age groups asked for, divided by their sum.
+
+## Assumptions
+
+The rounded counts stand for the true ones (rounding to 5 moves a weight
+by at most \\2.5 / \sum_a P_a\\ per group in practice); the age groups
+do not overlap.
+
 ## References
 
 Kumar MB, Tjepkema M (2019). Suicide among First Nations people, Metis

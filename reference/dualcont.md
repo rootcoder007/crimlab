@@ -31,7 +31,8 @@ dualcont(x, well, distress, conflvl = 0.95)
 
 A data frame of class `dualcont` with `group`, `wellness`, `wello`,
 `welup`, `distress`, `distrlo`, `distrup`, `strratio`, `ratiolo`,
-`ratioup` and `usewithcau`.
+`ratioup` and `usewithcau`; the attribute `labels` names the two
+indicators.
 
 ## Details
 
@@ -49,6 +50,21 @@ covariance is not published, so the interval treats them as independent
 and is too narrow when they are negatively correlated, as answers about
 wellness and distress usually are. Any two indicators on one scale can
 be set against each other.
+
+## Setting and notation
+
+For a group, \\W\\ and \\D\\ the published wellness and distress
+estimates, \\\sigma_W\\, \\\sigma_D\\ the log-scale standard errors from
+their limits, \\(\log u - \log l) / (2z)\\, \\R = W / D\\.
+
+## Algorithm
+
+A closed form per group.
+
+## Assumptions
+
+The two estimates are treated as independent (see above for why the
+interval is then too narrow) with log-normal errors.
 
 ## Acknowledgement
 

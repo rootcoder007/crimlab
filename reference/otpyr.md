@@ -43,12 +43,16 @@ otpyr(
 - ord:
 
   The order of the records for
-  [`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md).
+  [`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md)
+  (default `"region"`).
 
 - keep:
 
   The alert configurations counted by
-  [`alrtcx()`](https://rootcoder007.github.io/crimlab/reference/alrtcx.md).
+  [`alrtcx()`](https://rootcoder007.github.io/crimlab/reference/alrtcx.md):
+  three-digit codes of the flags `mh`, `sr`, `sw` in that order, 1 for
+  yes (default the six of the release,
+  `c("100", "010", "110", "011", "111", "000")`).
 
 - base:
 
@@ -57,9 +61,27 @@ otpyr(
 
 ## Value
 
-A data frame of class `otpyr`, one row per person-year: `id`, `year`,
-`n` (rows), `np` (placements), `within`, `across`, `vm`, `ac`, `cx`,
-`anyal`, `gender`, `age`, `rc`; attributes `years`, `drop`, `ord`.
+A data frame of class `otpyr`, one row per person-year, in the order
+[`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md)
+gives them: `id` (the identifier of the release), `year` (the fiscal
+year), `n` (rows of the release), `np` (placements, the sum of the
+column `np`), `within`, `across` and `vm` (the changes of region within
+a record, between records, and their sum, as
+[`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md)
+counts them), `ac` (distinct alert configurations among `keep`), `cx` (1
+when `ac` is 2 or more, else 0) and `anyal` (1 when any record carries
+an alert), as
+[`alrtcx()`](https://rootcoder007.github.io/crimlab/reference/alrtcx.md)
+counts them, `gender` and `age` (those of the person-year's first row)
+and `rc` (the regional cluster). Attributes: `years` (the fiscal years
+kept), `drop` (the rows dropped) and `ord`. Printing shows, per fiscal
+year, the person-years and the means of `cx` and `vm`.
+
+The counts describe records, not people: a high volatility or complexity
+is a feature of how placements were recorded in a year, not a finding
+about the person behind an identifier. Without the internet, or when the
+publisher does not answer, a message saying why and an invisible `NULL`
+(no error).
 
 ## Details
 
@@ -77,7 +99,52 @@ an alert flag that is neither yes nor no (nor 1 or 0) is a missing one.
 Alert complexity counts the six configurations the release shows
 (`keep`), as the published analysis does.
 
+**Setting and notation.** A release row \\r\\ carries a person-year
+\\(i, t)\\ (identifier and fiscal year), the regions \\A_r\\ at
+placement and \\B_r\\ of the most recent placement, the flags
+\\(f\_{r1}, f\_{r2}, f\_{r3})\\ of `mh`, `sr`, `sw` and the placement
+count \\N_r\\ (`np`). For the rows \\R\_{it}\\ of person-year \\(i,
+t)\\, \\n = \|R\_{it}\|\\, \\\mathrm{np} = \sum\_{r \in R\_{it}} N_r\\,
+`within`, `across`, `vm` are \\v\\ of
+[`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md)
+and `ac`, `cx`, `anyal` those of
+[`alrtcx()`](https://rootcoder007.github.io/crimlab/reference/alrtcx.md)
+on the same rows, and \$\$\mathrm{rc} =
+\mathrm{join}\big(\mathrm{sort}\\A_r, B_r : r \in R\_{it}\\, \text{" +
+"}\big)\$\$ (the distinct regions, sorted bytewise); `gender` and `age`
+are those of the first row of the person-year. The printed yearly means
+are \\\bar{\mathrm{cx}}\_t\\ and \\\bar v_t\\ over the person-years of
+year \\t\\; the pooled mean over years is \\\sum_t m_t \bar v_t / \sum_t
+m_t\\, \\m_t\\ the person-years of year \\t\\, that is the mean over all
+person-years: `proof("otpyr")`.
+
+**Algorithm.** The columns are matched, the rows with any used column
+missing (or a flag in none of the accepted forms) dropped, so both
+counts see the same rows;
+[`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md)
+and
+[`alrtcx()`](https://rootcoder007.github.io/crimlab/reference/alrtcx.md)
+run on the kept rows with the key (identifier, year), and their
+person-years must agree. One ordering of the rows, \\O(n \log n)\\;
+nothing is estimated, so there is no variance.
+
+**Assumptions.** An identifier names one person within a fiscal year
+only (the release reassigns them); rows of the release are complete
+records of placements. The release has no dates, so `across` rests on
+the order `ord` imposes.
+
+The release is the Ontario Ministry of the Solicitor General's, in the
+Ontario Data Catalogue under the Open Government Licence - Ontario (see
+[`ckanres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md));
+the package holds none of it. With a key, `x` is loaded by
+[`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)
+(its requests, checks and errors); with a data frame nothing is fetched.
+
 ## References
+
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with
+Provenance. R package version 1.1.1.
+[doi:10.32614/CRAN.package.rmoriebricklayer](https://doi.org/10.32614/CRAN.package.rmoriebricklayer)
 
 Ruhela, V. S. (2026). Alert complexity and placement volatility in
 Ontario restrictive confinement data. Major research paper, Centre for

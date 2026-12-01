@@ -10,7 +10,20 @@ and the inputs before it (`w`'s on the rest) less the prediction with
 `j` too taken from `w`. The value is the mean over `nsamp` samples, its
 standard error their standard deviation over `sqrt(nsamp)`. Over all the
 inputs the values add up, in expectation, to the person's prediction
-less the mean prediction over `x`.
+less the mean prediction over `x`. In symbols, for sample \\t\\ with
+order \\\pi_t\\ and reference row \\w_t\\, let \\b_1\\ take the person's
+values on \\j\\ and the inputs before it in \\\pi_t\\ and \\w_t\\'s
+elsewhere, and \\b_2\\ the same with \\j\\ from \\w_t\\; then
+\$\$\hat\phi_j = \frac{1}{M} \sum\_{t=1}^M \[\hat f(b_1) - \hat
+f(b_2)\], \quad se_j = s / \sqrt{M},\$\$ \\M\\ = `nsamp`, \\s\\ the
+standard deviation of the \\M\\ differences. The draws of the inputs are
+independent, so the values add up to the prediction less the mean
+prediction only up to sampling error: the gap has standard error about
+\\\sqrt{\sum_j se_j^2}\\ and shrinks as \\1/\sqrt{M}\\ (efficiency holds
+exactly for the exact values, a sum over the \\2^p\\ subsets of inputs,
+which are not computed). A value describes the tool's arithmetic for
+this person, not a reason in the world: correlated inputs share credit
+in ways that depend on the reference data.
 
 ## Usage
 
@@ -34,7 +47,9 @@ print(x, ...)
 - x:
 
   The reference data: a numeric matrix, its column names those `f` sees,
-  no missing values (the rows the learners in `f` are fitted to).
+  no missing values (the rows the learners in `f` are fitted to); for
+  [`print()`](https://rdrr.io/r/base/print.html), a result of
+  `xpshap()`.
 
 - f:
 
@@ -51,15 +66,15 @@ print(x, ...)
 - y:
 
   The outcome at the rows of `x`, needed only to fit the learners named
-  in `f`.
+  in `f` (default `NULL`).
 
 - nsamp:
 
-  The samples of each value: one whole number from 1.
+  The samples of each value: one whole number from 1 (default 200).
 
 - seed:
 
-  The seed of the draws: one number, at least 0.
+  The seed of the draws: one number, at least 0 (default 1).
 
 - lctl:
 
@@ -67,7 +82,8 @@ print(x, ...)
   of
   [`suplrn()`](https://rootcoder007.github.io/crimlab/reference/suplrn.md)
   (`fam`, `nfold`, `fold`, `disc`, `alpha`, `nlam`, `nfin`, `ntree`,
-  `mtry`, `seed`); empty for a function.
+  `mtry`, `seed`); empty for a function (default
+  [`list()`](https://rdrr.io/r/base/list.html)).
 
 - ...:
 
@@ -85,6 +101,18 @@ prediction over the rows of `x`; and `nsamp`.
 The orders and rows are drawn in the compiled core from `seed`, the same
 on every platform; `f` is called once on all the rows.
 
+**Notation.** As above: \\M\\ sampled orders and background rows,
+\\b_1\\, \\b_2\\ the two hybrid rows of each draw.
+
+**Algorithm.** Monte Carlo over random input orders and rows of `x` (the
+compiled core's generator from `seed`), two calls of `f` per draw and
+input; the standard error is that of the Monte Carlo mean.
+
+**Assumptions.** The explanation describes the prediction function `f`
+on these rows, not the world: it is not causal, and where inputs are
+correlated, setting one while holding the others makes rows the data
+never contain.
+
 ## References
 
 Strumbelj, E. and Kononenko, I. (2014). Explaining prediction models and
@@ -93,8 +121,9 @@ Information Systems*, 41(3), 647-665.
 [doi:10.1007/s10115-013-0679-x](https://doi.org/10.1007/s10115-013-0679-x)
 
 Shapley, L. S. (1953). A value for n-person games. In Kuhn, H. W. and
-Tucker, A. W. (eds), *Contributions to the Theory of Games II*, 307-317.
+Tucker, A. W. (eds), *Contributions to the Theory of Games II*, 307-318.
 Princeton University Press.
+[doi:10.1515/9781400881970-018](https://doi.org/10.1515/9781400881970-018)
 
 ## Examples
 

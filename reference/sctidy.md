@@ -1,8 +1,10 @@
 # Read a Statistics Canada table as published
 
 Tidies a Statistics Canada full-table download (the “CSV for database
-loading” form, ): `VALUE` as a number, and the quality flags kept beside
-it in `quality`.
+loading” form): `VALUE` as a number, and the quality flags kept beside
+it in `quality`. The function reads a table the user has downloaded; it
+serves no data. Statistics Canada publishes its tables under the
+Statistics Canada Open Licence.
 
 ## Usage
 

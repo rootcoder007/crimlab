@@ -32,7 +32,7 @@ lipaud(h, d = NULL, pairs = NULL, lip = 1)
 
 - lip:
 
-  The constant: one number from 0.
+  The constant: one number from 0. Default `1`.
 
 ## Value
 
@@ -50,12 +50,53 @@ gap between their scores breaks the rule, and no constant repairs it
 whether the scores treat alike those the distance calls alike, not
 whether the distance is the right one.
 
+This is the similarity criterion of individual fairness discussed in
+Barocas, Hardt and Narayanan (2023, ch. 4).
+
+For each audited pair \\k = (i, j)\\ with distance \\d_k \ge 0\\ and
+scores \\h_i, h_j\\, \$\$\mathrm{gap}\_k = \|h_i - h_j\|, \qquad
+\mathrm{ratio}\_k = \begin{cases} \mathrm{gap}\_k / d_k & d_k \> 0 \\
+\infty & d_k = 0,\\ \mathrm{gap}\_k \> 0 \\ 0 & d_k = 0,\\
+\mathrm{gap}\_k = 0 \end{cases}\$\$ \\\mathrm{viol}\_k =
+\mathbf{1}\\\mathrm{gap}\_k \> L\\ d_k\\\\ (strict), \\L\\ = `lip`, and
+\$\$\mathrm{lreq} = \max_k \mathrm{ratio}\_k, \quad \mathrm{nviol} =
+\sum_k \mathrm{viol}\_k, \quad \mathrm{rate} = \mathrm{nviol} / m,\$\$
+over the \\m\\ pairs, so the scores satisfy \\\|h_i - h_j\| \le L
+d\_{ij}\\ on them exactly when \\L \ge\\ `lreq`. With `pairs` `NULL`
+every pair \\i \< j\\ is audited, in the order \\(1, 2), (1, 3), \dots,
+(n - 1, n)\\. `worst` is the first pair of largest ratio and `maxgap`
+the largest gap. The audit is exact on the pairs given and says nothing
+about pairs left out; no statistical uncertainty is attached (the scores
+are taken as fixed).
+
+## Setting and notation
+
+People \\i = 1, \dots, n\\ with scores \\h_i\\; a distance \\d\_{ij}\\
+between people \\i\\ and \\j\\ (or one \\d_k\\ per audited pair \\k = 1,
+\dots, m\\); the Lipschitz constant \\L\\ (`lip`).
+
+## Algorithm
+
+A closed form for each pair, then a maximum and a count over the \\m\\
+pairs: \\O(m)\\, \\m = n (n - 1) / 2\\ with all pairs.
+
+## Assumptions
+
+The scores and distances are taken as fixed and exact; the result is a
+statement about them, not an estimate. That the distance measures who
+should be treated alike is the assumption the criterion rests on and is
+not checked.
+
 ## References
 
 Dwork, C., Hardt, M., Pitassi, T., Reingold, O. and Zemel, R. (2012).
 Fairness through awareness. *Proceedings of the 3rd Innovations in
 Theoretical Computer Science Conference*, 214-226.
 [doi:10.1145/2090236.2090255](https://doi.org/10.1145/2090236.2090255)
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
 
 ## Examples
 

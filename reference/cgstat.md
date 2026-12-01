@@ -7,14 +7,31 @@ means of the coordinates (Bachi 1959; Neft 1966). The mean centre is the
 point that minimises the sum of squared distances to the points. The
 dispersions divide by the total weight less `k`: `k = 1` makes the
 squared values unbiased for the variances; `k = 2` is the convention of
-some crime-mapping texts; `k = 0` divides by the total weight. That the
-mean centre minimises the weighted sum of squared distances is proved in
-Lean: see `proof("cgstat")`.
+some crime-mapping texts; `k = 0` divides by the total weight. With
+weights \\w_i\\ (1 by default) and \\W = \sum_i w_i\\, \$\$\bar x =
+\frac{\sum_i w_i x_i}{W}, \quad s_x = \sqrt{\frac{\sum_i w_i (x_i - \bar
+x)^2}{W - k}}, \quad \mathrm{sdd} = \sqrt{\frac{\sum_i w_i \\(x_i - \bar
+x)^2 + (y_i - \bar y)^2\\}{W - k}},\$\$ and likewise for \\y\\; the
+geometric and harmonic means are \\\exp(\sum_i w_i \log x_i / W)\\ and
+\\W / \sum_i (w_i / x_i)\\. Notation: points \\(x_i, y_i)\\, \\i = 1,
+\dots, n\\. Algorithm: two passes, closed form. Assumptions: planar
+coordinates (with `lonlat`, those of
+[`eqproj()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md));
+the geometric and harmonic means need positive coordinates. As estimates
+of a centre of a population of events, the points are taken as
+independent draws. That the mean centre minimises the weighted sum of
+squared distances is proved in Lean: see `proof("cgstat")`.
 
 ## Usage
 
 ``` r
 cgstat(x, y = NULL, w = NULL, k = 1, lonlat = FALSE)
+
+# S3 method for class 'cgstat'
+print(x, ...)
+
+# S3 method for class 'cgstat'
+plot(x, pts = NULL, ..., main = NULL, col = NULL, pal = NULL)
 ```
 
 ## Arguments
@@ -39,7 +56,8 @@ cgstat(x, y = NULL, w = NULL, k = 1, lonlat = FALSE)
 
 - k:
 
-  The divisor offset: 0, 1 or 2; the total weight must exceed it.
+  The divisor offset: 0, 1 or 2; the total weight must exceed it
+  (default 1).
 
 - lonlat:
 
@@ -50,6 +68,23 @@ cgstat(x, y = NULL, w = NULL, k = 1, lonlat = FALSE)
   about their own centre, and centres are returned in degrees. It is
   never guessed.
 
+- ...:
+
+  Passed to
+  [`ptmap()`](https://rootcoder007.github.io/crimlab/reference/ptmap.md)
+  by [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and to
+  [`print()`](https://rdrr.io/r/base/print.html) by
+  [`print()`](https://rdrr.io/r/base/print.html).
+
+- pts:
+
+  `NULL`, or the points the result was computed from, drawn under it.
+
+- main, col, pal:
+
+  Title, colours and palette as in
+  [plotm](https://rootcoder007.github.io/crimlab/reference/plotm.md).
+
 ## Value
 
 A named numeric vector: `w` (the total weight), `mx`, `my` (the mean
@@ -59,6 +94,16 @@ deviations of the coordinates), `sdd` (the standard distance deviation),
 four are `NaN` for a coordinate with a non-positive value under positive
 weight, and for `lonlat = TRUE` (they depend on the origin of the
 coordinates). Lengths are in the unit of the coordinates, or metres.
+
+[`print()`](https://rdrr.io/r/base/print.html) and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) take the result
+of `cgstat()` as `x`; [`print()`](https://rdrr.io/r/base/print.html)
+returns it invisibly.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html): what
+[`ptmap()`](https://rootcoder007.github.io/crimlab/reference/ptmap.md)
+returns, invisibly: the mean centre (cross) with the circle of the
+standard distance, and the geometric and harmonic centres where they
+exist.
 
 ## References
 

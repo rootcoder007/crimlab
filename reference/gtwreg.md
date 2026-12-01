@@ -41,7 +41,8 @@ gtwreg(
 
 - t:
 
-  `NULL` or the time of each observation (numbers).
+  `NULL` (the default: geographically weighted regression, no time
+  distance) or the time of each observation (numbers).
 
 - h:
 
@@ -49,19 +50,20 @@ gtwreg(
 
 - tau:
 
-  The ratios of the time to the space scale tried: numbers from 0.
+  The ratios of the time to the space scale tried: numbers from 0
+  (default 0).
 
 - crit:
 
-  `"cv"` or `"aicc"`: how `h` and `tau` are chosen.
+  `"cv"` or `"aicc"`: how `h` and `tau` are chosen (default `"cv"`).
 
 - lonlat:
 
-  `TRUE` for longitude and latitude in degrees.
+  `TRUE` for longitude and latitude in degrees (default `FALSE`).
 
 - cons:
 
-  `TRUE` for a local constant.
+  `TRUE` for a local constant (default `TRUE`).
 
 ## Value
 
@@ -73,22 +75,53 @@ named vector (`h`, `tau`, `rss`, `trs`, `trss`, `sigma2`, `cv`, `aicc`,
 
 ## Details
 
-With the spatial distance `ds` (planar, or kilometres on the sphere with
-`lonlat`) and the time distance `dt`, the space-time distance is
-`d^2 = ds^2 + tau dt^2` (eq 7, the spatial scale set to 1) and the
-weight `w = exp(-d^2 / h^2)` (eq 8); `beta_i = (X'W_i X)^-1 X'W_i y` (eq
-5). Without `t` (or with `tau = 0`) it is geographically weighted
-regression. The cross-validation score is `sum (y_i - y_(-i))^2` (eq 9),
-the leave-one-out prediction from the fit at `i` without observation `i`
-(computed as `e_i / (1 - S_ii)`, `S` the hat matrix). Kuo and Putra
+With the spatial distance \\d_s\\ (planar, or kilometres on the sphere
+with `lonlat`) and the time distance \\d_t\\ between observations \\i\\
+and \\j\\, \$\$d\_{ij}^2 = d_s^2 + \tau d_t^2, \qquad w\_{ij} =
+\exp(-d\_{ij}^2 / h^2), \qquad \hat\beta_i = (X^\top W_i X)^{-1} X^\top
+W_i y\$\$ (eqs 5, 7 and 8, the spatial scale set to 1), with \\W_i =
+\mathrm{diag}(w\_{i1}, \dots, w\_{in})\\. Without `t` (or with
+`tau = 0`) it is geographically weighted regression. With \\S\\ the hat
+matrix (row \\i\\ is \\x_i^\top (X^\top W_i X)^{-1} X^\top W_i\\) and
+\\e_i\\ the residuals, the scores are \$\$\mathrm{CV} = \sum_i
+\Big(\frac{e_i}{1 - S\_{ii}}\Big)^2, \qquad \mathrm{AICc} = n
+\log\frac{\mathrm{RSS}}{n} + n \log(2\pi) + n \frac{n + \mathrm{tr}
+S}{n - 2 - \mathrm{tr} S}\$\$ (the CV score is eq 9, the leave-one-out
+residual from the fit at \\i\\ without observation \\i\\). Kuo and Putra
 choose `tau` and the bandwidth `h` by cross-validation or by "the
 corrected Akaike information criterion" without giving it; the `aicc`
-here is the one of the GWR literature, `n log(RSS / n) + n log(2 pi)`
-`+ n (n + tr S) / (n - 2 - tr` `S)`. Give several values of `h` and
+here is the one of the GWR literature. Give several values of `h` and
 `tau` and the pair with the smallest `crit` is fitted; all are in
-`grid`. The local standard errors are `sigma^2` times the diagonal of
-`(X'W_iX)^-1 X'W_i^2 X (X'W_iX)^-1`, `sigma^2 = RSS / (n - 2 tr S`
-`+ tr S'S)`.
+`grid`. The local standard errors are the roots of the diagonal of
+\$\$\hat\sigma^2 (X^\top W_i X)^{-1} X^\top W_i^2 X (X^\top W_i X)^{-1},
+\qquad \hat\sigma^2 = \frac{\mathrm{RSS}}{n - 2\\ \mathrm{tr} S +
+\mathrm{tr}(S^\top S)}.\$\$ They ignore the choice of the bandwidth, so
+local tests from them are too optimistic; maps of local coefficients
+describe the data and are not separate findings for each place.
+
+**Notation.** Observations \\i, j = 1, \dots, n\\ at \\(u_i, v_i)\\ and
+time \\t_i\\; \\d_s\\ the Euclidean distance of \\(u, v)\\ (the
+haversine in km with `lonlat`), \\d_t = \|t_i - t_j\|\\; \\x_i\\ the row
+of the regressors, an intercept first when `cons = TRUE`; \\p\\ its
+length.
+
+**Algorithm.** For each pair \\(h, \tau)\\ of the grid (all of `h`
+crossed with all of `tau`), every local fit is made: \\A_i = X^\top W_i
+X\\ inverted by Cholesky (a singular \\A_i\\ is refused), \\S\_{ii} =
+x_i^\top A_i^{-1} x_i\\ (\\w\_{ii} = 1\\), the loo residual \\e_i / (1 -
+S\_{ii})\\ (exactly the residual of the weighted fit at \\i\\ without
+observation \\i\\), `trs` \\= \mathrm{tr} S\\, `trss` \\=
+\mathrm{tr}(S^\top S)\\, `edf` \\= n - 2\\\mathrm{tr} S +
+\mathrm{tr}(S^\top S)\\ and `sigma2` \\= \mathrm{RSS} / \mathrm{edf}\\;
+`aicc` is `NaN` when \\n - 2 - \mathrm{tr} S \le 0\\. The pair with the
+smallest `crit` (the first on ties) is refitted and returned; `r2` \\=
+1 - \mathrm{RSS} / \sum_i (y_i - \bar y)^2\\. Cost \\O(n^2 p^2)\\ per
+pair.
+
+**Assumptions.** Independent errors with a common variance; the
+coefficients vary smoothly over space and time at the scale of \\h\\;
+the standard errors treat \\h\\ and \\\tau\\ as fixed and the local fits
+as unbiased. No test of nonstationarity is made.
 
 ## References
 

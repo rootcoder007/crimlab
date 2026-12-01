@@ -48,31 +48,7 @@ invsn(
 
   With `by`, when a group is an inversion: `"all"` (every reading with
   both temperatures inverted), `"any"` or `"mean"` (the mean difference
-  above 0). Cautions from a review of 81 studies that use the instrument
-  (Yamada 2026, section 7 and table 8, pp. 24-25), whose nine checks the
-  help here follows. The instrument's strong first stages, mostly from
-  China, do not carry over: in Sub-Saharan Africa and South Asia
-  definitions drawn from published practice gave first stages that were
-  strong yet second stages of opposite sign, and an inversion day moved
-  PM2.5 by about one microgram per cubic metre, small beside the direct
-  effects of the cold, still weather that comes with it, so the
-  exclusion restriction fails through weather and season. The
-  checks: (1) the reference layers must lie above ground everywhere in
-  the study area; (2) the temperatures should be taken at local
-  dawn; (3) report the share of zeros and the support of the instrument
-  (the `diag` attribute of the result gives them); (4) estimate with
-  both a pressure-level and a surface-layer definition and report
-  both; (5) report the first stage in physical units relative to the
-  mean exposure, not only its F (the `fstab` table of
-  [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)); (6)
-  where two definitions are available, test them against each other (an
-  over-identification test across them; not computed here); (7) run a
-  placebo outcome without a pollution pathway (any outcome in
-  [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)
-  or
-  [`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md)); (8)
-  check robustness to place-by-month fixed effects; (9) validate the
-  exposure against ground monitors at the scale of the contrasts used.
+  above 0).
 
 ## Value
 
@@ -120,6 +96,58 @@ an instrument the inversion must affect the outcome only through the
 exposure; inversions come with cold, still, clear weather, which may
 change what people do as well, so weather controls matter (see
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)).
+
+Cautions from a review of 81 studies that use the instrument (Yamada
+2026, section 7 and table 8, pp. 24-25), whose nine checks the help here
+follows. The instrument's strong first stages, mostly from China, do not
+carry over: in Sub-Saharan Africa and South Asia definitions drawn from
+published practice gave first stages that were strong yet second stages
+of opposite sign, and an inversion day moved PM2.5 by about one
+microgram per cubic metre, small beside the direct effects of the cold,
+still weather that comes with it, so the exclusion restriction fails
+through weather and season. The checks: (1) the reference layers must
+lie above ground everywhere in the study area; (2) the temperatures
+should be taken at local dawn; (3) report the share of zeros and the
+support of the instrument (the `diag` attribute of the result gives
+them); (4) estimate with both a pressure-level and a surface-layer
+definition and report both; (5) report the first stage in physical units
+relative to the mean exposure, not only its F (the `fstab` table of
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md));
+(6) where two definitions are available, test them against each other
+(an over-identification test across them; not computed here); (7) run a
+placebo outcome without a pollution pathway (any outcome in
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md) or
+[`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md));
+(8) check robustness to place-by-month fixed effects; (9) validate the
+exposure against ground monitors at the scale of the contrasts used.
+
+## Setting and notation
+
+Readings \\h\\ (rows), groups \\g\\ (`by`). With \\T^{up}\\ and
+\\T^{low}\\ the two temperatures, \\\Delta = T^{up} - T^{low}\\
+(`"upper"`) or \\-\Delta\\ (`"ground"`) is `diff` and \\inv = 1(\Delta
+\> 0)\\. With `by`, over the \\n_g\\ readings of group \\g\\ with both
+temperatures, `diff` is the mean difference and \\inv_g = \prod_h
+1(\Delta_h \> 0)\\ (`"all"`), \\\max_h 1(\Delta_h \> 0)\\ (`"any"`) or
+\\1(\bar\Delta_g \> 0)\\ (`"mean"`).
+
+## Algorithm
+
+Element by element: the difference by `sign`, the indicator \\\Delta \>
+0\\ (equal temperatures are not an inversion), the bins by
+`cut(diff, brk)` (right-closed). With `by`, the readings with both
+temperatures are grouped (groups sorted), `n` counted, `diff` averaged
+and `inv` set by `rule`; a group without such a reading has `NA`. `diag`
+counts the rows (or groups) with a value, the share with \\inv = 0\\ and
+the range of `diff`. \\O(n)\\.
+
+## Assumptions
+
+The two series are at the same place and time and in the same unit; the
+upper one is a real layer above the ground everywhere (check 1 above),
+and readings near dawn are what an inversion measure needs (check 2).
+The rule `"all"` over readings with gaps judges a day by the readings it
+has, which favours inversions on days with few.
 
 ## References
 

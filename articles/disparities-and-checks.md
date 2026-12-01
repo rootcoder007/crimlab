@@ -33,6 +33,11 @@ vodtst(stops)
 #>   group   ref shday shnight    ratio sign
 #> 1 white  TRUE   0.6     0.7 1.000000   -1
 #> 2 black FALSE   0.4     0.3 1.555556    1
+# with Woolf's interval and test
+vodtst(stops, level = 0.95)
+#>   group   ref shday shnight    ratio sign         se       lo       hi            p
+#> 1 white  TRUE   0.6     0.7 1.000000   -1         NA       NA       NA           NA
+#> 2 black FALSE   0.4     0.3 1.555556    1 0.09449112 1.292571 1.872046 2.926411e-06
 ```
 
 ### Risks behind an odds ratio
@@ -70,8 +75,7 @@ outtst(q = c(0.1, 0.5, 0.9), t = 0.3)
 
 [`thrtst()`](https://rootcoder007.github.io/crimlab/reference/thrtst.md):
 Asks whether the police search people of one group on less evidence than
-people of another. Three tests read the same counts of stops, searches
-and successful searches (“hits”, contraband found):
+people of another.
 
 ``` r
 
@@ -128,19 +132,19 @@ plot(res)
 Asks whether an officer stops more people of a group (or searches,
 arrests, uses force more often) than other officers do in the same
 circumstances. Officers work different places and hours, so each
-officer’s stops are compared not with all other stops but with the other
-officers’ stops weighted to look like this officer’s: the propensity
-`e(x)` that a stop with circumstances `x` (place, hour, day, reason) is
-this officer’s comes from a logistic regression on `x` (over all stops),
-and each other officer’s stop gets the weight `e / (1 - e)`, the weights
-of the effect on the treated (Ridgeway and MacDonald 2009). The
-benchmark is the weighted share of the outcome among those stops, and
-the z statistic compares the officer’s share with it, with the variance
-of a proportion for the officer and, for the benchmark, that of a
-proportion over its effective number of stops, (sum w)^2 / sum w^2. With
-many officers some will stand out by chance: `q` is the false discovery
-rate of Benjamini and Hochberg (1995) over the officers tested, and
-`flag` marks those with `q` below `fdr`.
+officer’s stops are compared with the other officers’ stops, weighted to
+look like this officer’s: the propensity `e(x)` that a stop with
+circumstances `x` (place, hour, day, reason) is this officer’s comes
+from a logistic regression on `x` (over all stops), and each other
+officer’s stop gets the weight `e / (1 - e)`, the weights of the effect
+on the treated (Ridgeway and MacDonald 2009). The benchmark is the
+weighted share of the outcome among those stops, and the z statistic
+compares the officer’s share with it, with the variance of a proportion
+for the officer and, for the benchmark, that of a proportion over its
+effective number of stops, (sum w)^2 / sum w^2. With many officers some
+will stand out by chance: `q` is the false discovery rate of Benjamini
+and Hochberg (1995) over the officers tested, and `flag` marks those
+with `q` below `fdr`.
 
 ``` r
 
@@ -225,6 +229,48 @@ dyadrt(count = outer(pop, pop) / 1000, pop = pop)
 #> 4   b   b    40   0.2      1     0.2     1
 ```
 
+### Veil of darkness from stop records
+
+[`vodprp()`](https://rootcoder007.github.io/crimlab/reference/vodprp.md):
+Prepares stop records for the veil-of-darkness test of Grogger and
+Ridgeway (2006) and runs it: computes sunrise, sunset and civil twilight
+for the date and place of each stop, finds the inter-twilight window
+(the clock times that are light on some dates and dark on others),
+classes each stop in it as daylight or dark, leaving out the ambiguous
+twilight, and compares the groups’ shares of stops in daylight and in
+darkness: the raw odds ratio, which is what
+[`vodtst()`](https://rootcoder007.github.io/crimlab/reference/vodtst.md)
+gives for the counts, and the ratio adjusted for clock time by a
+logistic regression with a natural cubic spline. It does not guess time
+zones or daylight saving: `tz` states them.
+
+``` r
+
+# stops in Nashville over a year, between 4 and 10 pm
+set.seed(1)
+n <- 3000
+d <- as.Date("2018-01-01") + sample(0:364, n, TRUE)
+h <- runif(n, 16, 22)
+g <- sample(c("white", "black"), n, TRUE, c(0.6, 0.4))
+cdt <- d >= as.Date("2018-03-11") & d < as.Date("2018-11-04")
+v <- vodprp(d, h, g, lat = 36.1627, lon = -86.7816,
+            tz = ifelse(cdt, -5, -6), ref = "white")
+v
+#> vodprp: window 17:01 to 20:39 local time; 1614 of 3000 stops kept (777 daylight, 837 dark), 203 in twilight, 1183 outside, 0 missing
+#> daylight over darkness odds ratio against the reference (adj: by clock time):
+#>  group   ref    raw   rlo   rhi    adj     lo    hi      p
+#>  black FALSE 0.9272 0.759 1.133 0.9207 0.7252 1.169 0.4978
+#>  white  TRUE 1.0000    NA    NA     NA     NA    NA     NA
+vodtst(v$tab, ref = "white")
+#>   group   ref     shday   shnight     ratio sign
+#> 1 black FALSE 0.3822394 0.4002389 0.9272015   -1
+#> 2 white  TRUE 0.6177606 0.5997611 1.0000000    1
+# sunrise and sunset alone: the solar times of a date
+vodprp("2018-06-21", 12, "a", 36.1627, -86.7816, tz = -5)$stops
+#>       rise     set     dawn     dusk   light
+#> 1 5.504383 20.1279 4.998089 20.63418 outside
+```
+
 ## Checks
 
 ### Which labelling reproduces a reported contrast?
@@ -236,7 +282,10 @@ the table holds the groups.
 [`relchk()`](https://rootcoder007.github.io/crimlab/reference/relchk.md)
 recomputes the contrast from the table under every such reading and says
 which ones reproduce the reported value: the labelling the report
-states, another one, or none.
+states, another one, or none. Use it to check a figure in a report, a
+paper or a briefing note against the table it came from. A value that no
+reading reproduces is a reason to ask the author, not proof of an error:
+the table may be a different one, or the figure adjusted.
 
 ``` r
 

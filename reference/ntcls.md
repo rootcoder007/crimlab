@@ -1,13 +1,22 @@
 # Closeness of each node
 
-Distances are counted in steps (weights are not taken), along edges'
-directions when `dir = TRUE` (out-distances). A disconnected graph is
-handled in the two standard ways, both returned: `cls` and `ncls` count
-only the nodes a node reaches (as `igraph::closeness()` does), so a node
-close to the few it reaches scores high; `hrm`, the harmonic centrality,
-sums `1 / distance` over every other node, an unreachable one adding 0,
-so reaching more nodes always scores more. Graph rules as in
+How near a node is to the others, in steps along the ties. With \\d(v,
+u)\\ the length of the shortest path from \\v\\ to \\u\\ and \\R(v)\\
+the other nodes \\v\\ reaches, \$\$\mathrm{cls}(v) = \frac{1}{\sum\_{u
+\in R(v)} d(v, u)}, \quad \mathrm{ncls}(v) = \frac{\|R(v)\|}{\sum\_{u
+\in R(v)} d(v, u)}, \quad \mathrm{hrm}(v) = \sum\_{u \ne v}
+\frac{1}{d(v, u)},\$\$ where in `hrm` a node not reached adds 0 (Freeman
+1978; Marchiori and Latora 2000). Distances are counted in steps
+(weights are not taken), along edges' directions when `dir = TRUE`
+(out-distances). A disconnected graph is handled in the two standard
+ways, both returned: `cls` and `ncls` count only the nodes a node
+reaches (as `igraph::closeness()` does), so a node close to the few it
+reaches scores high; `hrm`, the harmonic centrality, sums `1 / distance`
+over every other node, an unreachable one adding 0, so reaching more
+nodes always scores more. Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Notation: nodes \\u, v\\. Algorithm: one breadth-first search per node,
+\\O(\|V\| \|E\|)\\. Assumption: distance in steps is the relevant one.
 
 ## Usage
 

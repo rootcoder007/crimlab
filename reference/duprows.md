@@ -1,10 +1,9 @@
 # Duplicated rows, with their groups
 
 Returns the rows that share a combination of `cols` with at least one
-other row, grouped so the duplicates sit together. A duplicate is
-usually a join that fanned out or a re-release appended rather than
-replaced, both of which are visible only once the offending rows are in
-front of you.
+other row, grouped so the duplicates sit together. A duplicate usually
+comes from a join that fanned out or from a re-release appended to the
+old one instead of replacing it; the rows themselves show which.
 
 ## Usage
 
@@ -31,10 +30,13 @@ duprows(data, cols = NULL, quiet = FALSE)
 
 ## Value
 
-A data frame: the duplicated rows (every occurrence, including the
-first), ordered so each group sits together, with an integer
-`dupe_count` column giving each group's size and row names reset. Zero
-rows (with the same columns) when there are none.
+A data frame with the columns of `data`: the duplicated rows (every
+occurrence, including the first). Groups are ordered by
+[`sort()`](https://rdrr.io/r/base/sort.html) of their key (the text
+values of `cols` joined), and rows within a group keep their original
+order; there is an integer `dupe_count` column giving each group's size
+and row names reset. Zero rows (with the same columns) when there are
+none.
 
 ## Details
 

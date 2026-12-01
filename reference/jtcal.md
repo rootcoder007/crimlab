@@ -3,11 +3,19 @@
 A kernel density estimate of trip lengths from known offender trips, to
 calibrate a decay function (Levine 2009; Silverman 1986). With
 `refl = TRUE` the kernels are reflected at 0, so no mass falls below 0
-and the estimate integrates to 1 over `[0, Inf)`. Tabulated at evenly
-spaced distances it is a `"table"` decay for
+and the estimate integrates to 1 over `[0, Inf)`: \$\$\hat f(t) =
+\frac{1}{h \sum_i w_i} \sum_i w_i \Big\\K\Big(\frac{t - d_i}{h}\Big) +
+K\Big(\frac{t + d_i}{h}\Big)\Big\\,\$\$ the second term only with
+`refl = TRUE`, \\d_i\\ the trip lengths and \\K\\ the kernel `kern` with
+bandwidth \\h\\. Tabulated at evenly spaced distances it is a `"table"`
+decay for
 [`jtdecay()`](https://rootcoder007.github.io/crimlab/reference/jtdecay.md)
 and
 [`jtsurf()`](https://rootcoder007.github.io/crimlab/reference/jtsurf.md).
+Notation: trips \\i\\ with lengths \\d_i\\ and weights \\w_i\\ (1
+without `w`). Algorithm: closed form, \\O(n)\\ per value of `t`.
+Assumptions: the solved trips are representative of the offenders to be
+profiled (solved cases are a selected sample).
 
 ## Usage
 
@@ -37,11 +45,11 @@ jtcal(d, t, h, w = NULL, kern = "normal", refl = TRUE)
 - kern:
 
   The kernel: `"normal"`, `"quartic"`, `"triangular"`, `"uniform"` or
-  `"laplace"` (double exponential).
+  `"laplace"` (double exponential). Default `"normal"`.
 
 - refl:
 
-  `TRUE` to reflect at 0.
+  `TRUE` to reflect at 0 (default `TRUE`).
 
 ## Value
 

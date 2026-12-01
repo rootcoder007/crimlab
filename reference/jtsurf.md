@@ -7,8 +7,16 @@ to the cell (Canter et al. 2000; Levine 2009); `mode = "lik"` gives the
 sum of the logarithms, the log-likelihood of the cell as base when the
 decay function is the planar density of an incident about the base and
 the incidents are independent (O'Leary 2009), so that `prob` is the
-posterior over cells under a uniform prior. The sum surface is not a
-likelihood.
+posterior over cells under a uniform prior: with \\d\_{ic}\\ the
+distance from incident \\i\\ to cell \\c\\, \$\$S_c = \sum_i f(d\_{ic}),
+\qquad \ell_c = \sum_i \log f(d\_{ic}), \qquad \mathrm{prob}\_c =
+\frac{S_c}{\sum\_{c'} S\_{c'}} \\ \text{or}\\
+\frac{e^{\ell_c}}{\sum\_{c'} e^{\ell\_{c'}}}.\$\$ The sum surface is not
+a likelihood. Notation: incidents \\i\\, cells \\c\\ of the \\n_x \times
+n_y\\ grid over `win` (cell centres), \\f\\ the decay of
+[`jtdecay()`](https://rootcoder007.github.io/crimlab/reference/jtdecay.md).
+Algorithm: every incident-cell pair, \\O(n\\ n_x n_y)\\; the posterior
+is normalised after subtracting the largest \\\ell_c\\.
 
 ## Usage
 
@@ -62,11 +70,11 @@ jtsurf(
 - metric:
 
   `"euclid"` (straight-line distance) or `"manhattan"` (`|dx| + |dy|`, a
-  street grid aligned with the axes).
+  street grid aligned with the axes). Default `"euclid"`.
 
 - mode:
 
-  `"sum"` or `"lik"`.
+  `"sum"` or `"lik"` (default `"sum"`).
 
 ## Value
 

@@ -30,16 +30,18 @@ print(x, ...)
 
 - arms:
 
-  The names of the arms: two or more, each once.
+  The names of the arms: two or more, each once. Default `c("A", "B")`.
 
 - ratio:
 
-  The allocation ratio: one whole number from 1 per arm.
+  The allocation ratio: one whole number from 1 per arm. Default 1 for
+  every arm.
 
 - block:
 
   The block sizes drawn from: whole numbers, each a multiple of
-  `sum(ratio)`; 0 for simple randomisation.
+  `sum(ratio)`; 0 for simple randomisation. Default
+  `c(2, 3) * sum(ratio)`.
 
 - strata:
 
@@ -54,7 +56,7 @@ print(x, ...)
 
 - prefix:
 
-  The start of the participant ids: one string.
+  The start of the participant ids: one string. Default `"P"`.
 
 - x:
 
@@ -89,6 +91,34 @@ The draws come from the package's own generator (xorshift64\* seeded
 through splitmix64; Vigna 2016), the same on every platform; the seed is
 returned with the list. Sealing the list (a commitment signed and
 timestamped before enrolment) is left to other tools.
+
+**Notation.** With arms \\a = 1, \dots, K\\, ratio \\(r_1, \dots,
+r_K)\\, \\R = \sum_a r_a\\ and block sizes \\B = \\b_1, \dots, b_q\\\\
+(each a multiple of \\R\\): simple randomisation draws each arm
+independently with \\P(A_i = a) = r_a / R\\; block randomisation draws,
+for each new block, its size \\b\\ uniformly from the \\q\\ values
+listed (a repeated value counts twice) and a uniformly random
+permutation of the multiset with \\r_a b / R\\ copies of arm \\a\\. In
+every complete block the arms are in the exact ratio, so after any
+number of participants a stratum's imbalance between arms \\a\\ and
+\\c\\ satisfies \\\|N_a - N_c r_a / r_c\| \le r_a \max B / R\\ (at most
+one incomplete block). Strata are filled in the order given, each with
+its own blocks, all from one stream of the generator.
+
+**Algorithm.** One xorshift64\* stream from `seed`; a block size is an
+unbiased draw from \\\\1, \dots, q\\\\, the order a Fisher-Yates shuffle
+of the multiset, simple allocation the arm whose cumulative share
+\\\sum\_{a' \le a} r\_{a'} / R\\ first exceeds a uniform draw; \\O(n)\\.
+
+**Assumptions.** The list is valid randomisation only if it is used in
+its order, kept from those who enrol, and not regenerated with another
+seed after a look at it; the balance bound assumes the strata are filled
+as listed.
+
+**Not done.** No minimisation or other covariate-adaptive allocation, no
+response-adaptive allocation, and no concealment: the list is fully
+determined by the seed and the settings, so the seed must be kept from
+those who enrol participants.
 
 ## References
 

@@ -21,20 +21,22 @@ trcprog(
 - done:
 
   Cumulative number completed at each date (default:
+  `trccmpl()$cumulative`, see
   [`trccmpl`](https://rootcoder007.github.io/crimlab/reference/trccmpl.md)).
 
 - yearend:
 
-  The year each count was made to (end of year).
+  The year each count was made to (end of year). Default
+  `trccmpl()$yearend`.
 
 - total:
 
-  Number of Calls to Action (94).
+  Number of Calls to Action (94). Default `94`.
 
 - start:
 
   When counting began, as a year with a fraction (2015.96: December 15,
-  2015).
+  2015). Default `2015.96`.
 
 - conflvl:
 
@@ -44,7 +46,9 @@ trcprog(
 
 A one-row data frame of class `trcprog` with the columns `completed`,
 `remaining`, `years`, `rate`, `ratelo`, `rateup`, `cmplby`,
-`cmplbyearly` and `cmplbylate`;
+`cmplbyearly` and `cmplbylate` (the projected year at the rate, at its
+upper limit and at its lower limit; `Inf` at a rate of 0); the
+attributes `history` (the counts by year, from `start`) and `total`.
 
 ## Details
 
@@ -60,6 +64,22 @@ gives 2067. The pace has not been constant, so the projection is a
 description of the pace so far, not a forecast. Any count of commitments
 completed over time can be modelled the same way: set `total` and
 `start`.
+
+## Setting and notation
+
+\\c\\ the Calls completed by the last count, \\T\\ the years from
+`start` to that count's year end, \\N\\ = `total`, \\\hat r = c / T\\
+the rate, \\(r_l, r_u)\\ its exact Poisson interval
+\\(\chi^2\_{2c,\alpha/2} / 2T, \chi^2\_{2c+2,1-\alpha/2} / 2T)\\, and
+the projected year \\y\_{last} + (N - c) / r\\ at each rate.
+
+## Algorithm
+
+Closed forms.
+
+## Assumptions
+
+A Poisson process of constant rate from `start`, as said above.
 
 ## See also
 

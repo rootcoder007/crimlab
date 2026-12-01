@@ -34,13 +34,48 @@ trsurf(x, y = NULL, v, order = 2)
 
 - order:
 
-  The degree: 0, 1, 2 or 3.
+  The degree: 0, 1, 2 or 3. Default `2`.
 
 ## Value
 
 A list of class `trsurf`: `coef` and `se` (named by monomial), `r2`,
 `order` and `n`. [`summary()`](https://rdrr.io/r/base/summary.html)
 gives the table of coefficients.
+
+## Details
+
+With \\s_i = (x_i, y_i)\\ the raw coordinates (not centred or scaled)
+and \\F\\ the \\n \times p\\ matrix of the monomials, \\p = 1, 3, 6,
+10\\ for `order` 0 to 3 (the complete polynomial of that degree, columns
+in the order above), the model is \\v = F\beta + \varepsilon\\,
+\\E\varepsilon = 0\\, \\\mathrm{Var}\\\varepsilon = \sigma^2 I\\, and
+\$\$\hat\beta = (F^\top F)^{-1} F^\top v, \quad \hat\sigma^2 =
+\frac{\lVert v - F\hat\beta \rVert^2}{\max(n - p, 1)}, \quad
+\mathrm{se}\_j = \sqrt{\hat\sigma^2 \[(F^\top F)^{-1}\]\_{jj}},\$\$
+\$\$R^2 = 1 - \frac{\lVert v - F\hat\beta \rVert^2}{\sum_i (v_i - \bar
+v)^2}\$\$ (1 when the values are constant). These are the estimates,
+standard errors and R-squared of
+`lm(v ~ x + y + I(x^2) + I(y^2) + I(x * y))` for order 2. The standard
+errors assume independent errors of equal variance: with spatially
+correlated residuals they are too small, and
+[`sglmx()`](https://rootcoder007.github.io/crimlab/reference/sglmx.md)
+or
+[`smixm()`](https://rootcoder007.github.io/crimlab/reference/smixm.md)
+model the correlation. No test or interval is returned
+([`summary()`](https://rdrr.io/r/base/summary.html) gives `est / se` as
+`z`). With \\n = p\\ the fit is exact and the standard errors are 0.
+Collinear monomials (for example all points on a line) are refused. High
+orders on raw coordinates far from the origin are ill-conditioned:
+centre the coordinates first.
+
+## Setting and notation
+
+As above: \\s_i = (x_i, y_i)\\, \\F\\, \\p\\, \\\beta\\, \\\sigma^2\\.
+
+## Algorithm
+
+Least squares in closed form (normal equations, refused when \\F\\ is of
+lower rank).
 
 ## References
 

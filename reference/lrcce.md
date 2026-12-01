@@ -21,16 +21,17 @@ lrcce(object, x, ylag = NULL, level = 0.95)
 - x:
 
   The terms of one regressor and its lags (columns of `bi`), or a named
-  list of such sets, one long-run effect each.
+  list of such sets, one long-run effect each (a set without a name is
+  named by its first column).
 
 - ylag:
 
-  `NULL` (the columns named `L1.y`, `L2.y`, ... of `bi`) or the names of
-  the columns holding the lags of `y`.
+  `NULL` (the default: the columns named `L1.y`, `L2.y`, ... of `bi`) or
+  the names of the columns holding the lags of `y`.
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 ## Value
 
@@ -41,18 +42,35 @@ of the table).
 
 ## Details
 
-A dynamic panel `y_it = mu_i + sum_l` `lambda_l,i y_i,t-l + sum_l`
-`beta_l,i x_i,t-l + averages` `+ e_it` fitted unit by unit
+A dynamic panel \$\$y\_{it} = \mu_i + \sum\_{l=1}^{p} \lambda\_{l,i}
+y\_{i,t-l} + \sum\_{l=0}^{q} \beta\_{l,i} x\_{i,t-l} + \text{averages} +
+e\_{it}\$\$ fitted unit by unit
 ([`ccepnl()`](https://rootcoder007.github.io/crimlab/reference/ccepnl.md)
-with `ylag` lags of `y` and the lags of `x` as columns of its `x`) has
-the long-run effect of `x` on the steady state of `y`
-`theta_i = sum_l beta_l,i /` `(1 - sum_l lambda_l,i)` (Ditzen 2021, eq.
-3 and sec. 3.2). Each unit's `theta_i` is computed from its estimates;
-the mean group estimate is their mean and its variance the mean group
-variance `sum_i (theta_i - mean)^2 /` `(N (N - 1))` (Pesaran and Smith
-1995, as Chudik et al. 2016 apply it). The adjustment speed
-`phi_i = 1 - sum_l lambda_l,i` of the error-correction form (Ditzen
-2021, sec. 3.1) is reported the same way as `"phi"`.
+with `ylag` lags of `y` and the lags of `x` as columns of its `x`;
+"averages" are the cross-sectional means that absorb common factors) has
+the long-run effect of `x` on the steady state of `y` and the adjustment
+speed \$\$\theta_i = \frac{\sum_l \beta\_{l,i}}{1 - \sum_l
+\lambda\_{l,i}}, \qquad \phi_i = 1 - \sum_l \lambda\_{l,i}\$\$ (Ditzen
+2021, eq. 3 and secs. 3.1 and 3.2). Each unit's \\\theta_i\\ is computed
+from its estimates; the mean group estimate and its variance are
+\$\$\bar\theta = \frac{1}{N} \sum_i \theta_i, \qquad
+\widehat{\mathrm{Var}}(\bar\theta) = \frac{\sum_i (\theta_i -
+\bar\theta)^2}{N (N - 1)}\$\$ over the \\N\\ units (Pesaran and Smith
+1995, as Chudik et al. 2016 apply it), with `z` the estimate over its
+standard error and a normal interval at `level`. \\\phi_i\\ is reported
+the same way as `"phi"`; a mean \\\phi\\ near 0 means slow adjustment
+and an unstable long-run effect.
+
+The long-run effect is a ratio: a unit whose lags of `y` sum close to 1
+has a huge \\\theta_i\\ that can dominate the mean, so look at the unit
+values (attribute `units`) before reading the mean. The estimate is of
+an association that persists in the series; it is causal only under the
+assumptions of the underlying model.
+
+Errors: `object` not a fit or a matrix of unit estimates with named
+columns, fewer than two units, `x` or `ylag` naming columns that are not
+there, a fit with no lags of `y`, a unit whose lags of `y` sum to 1,
+`level` out of range.
 
 The cross-sectionally augmented distributed lag (CS-DL) estimator of the
 same paper needs no function of its own:
@@ -69,6 +87,24 @@ Pesaran (2016), the other topic of Ditzen (2021), is not built here (its
 bias correction is not set out in Ditzen 2021); Pesaran's CD test is
 [`pcdtst()`](https://rootcoder007.github.io/crimlab/reference/pcdtst.md).
 
+## Setting and notation
+
+Units \\i = 1, \dots, N\\, their estimates \\\hat\lambda\_{l,i}\\ (lags
+\\l = 1, \dots, p\\ of \\y\\) and \\\hat\beta\_{l,i}\\ (lags \\l = 0,
+\dots, q\\ of \\x\\); \\\theta_i\\, \\\phi_i\\ and their means as above.
+
+## Algorithm
+
+The closed forms unit by unit, then the mean group estimate and its
+variance.
+
+## Assumptions
+
+Those of the
+[`ccepnl()`](https://rootcoder007.github.io/crimlab/reference/ccepnl.md)
+fit; the mean group variance treats the unit estimates as independent
+draws around a common mean (random coefficients) and is large-\\N\\.
+
 ## References
 
 Ditzen, J. (2021). Estimating long-run effects and the exponent of
@@ -80,15 +116,16 @@ Chudik, A., Mohaddes, K., Pesaran, M. H. and Raissi, M. (2016). Long-run
 effects in large heterogeneous panel data models with cross-sectionally
 correlated errors. In *Essays in Honor of Aman Ullah* (Advances in
 Econometrics, vol. 36), 85-135. Emerald.
+[doi:10.1108/S0731-905320160000036013](https://doi.org/10.1108/S0731-905320160000036013)
 
 Pesaran, M. H. and Smith, R. (1995). Estimating long-run relationships
-from dynamic heterogeneous panels. *Journal of Econometrics*, 68,
+from dynamic heterogeneous panels. *Journal of Econometrics*, 68(1),
 79-113.
 [doi:10.1016/0304-4076(94)01644-F](https://doi.org/10.1016/0304-4076%2894%2901644-F)
 
 Bailey, N., Kapetanios, G. and Pesaran, M. H. (2016). Exponent of
 cross-sectional dependence: estimation and inference. *Journal of
-Applied Econometrics*, 31, 929-960.
+Applied Econometrics*, 31(6), 929-960.
 [doi:10.1002/jae.2476](https://doi.org/10.1002/jae.2476)
 
 ## Examples

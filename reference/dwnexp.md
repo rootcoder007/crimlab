@@ -39,7 +39,7 @@ dwnexp(
 
 - sper:
 
-  `NULL` (one period) or the period of each source (labels).
+  `NULL` (one period, labelled 1) or the period of each source (labels).
 
 - sdir:
 
@@ -52,38 +52,42 @@ dwnexp(
 
 - rid:
 
-  `NULL` (each row a place) or the place of each row of `rx` (labels);
-  for `rule = "wedge"`, the vertices of a place in order.
+  `NULL` (each row a place, labelled by its row number) or the place of
+  each row of `rx` (labels); for `rule = "wedge"`, which refuses `NULL`,
+  the vertices of a place in order (three or more).
 
 - rule:
 
-  `"sector"`, `"wedge"` or `"angle"`.
+  `"sector"`, `"wedge"` or `"angle"`. Default `"sector"`.
 
 - half:
 
-  The half-angle of the sector, degrees from 0 to 180.
+  The half-angle of the sector or wedge, degrees from 0 to 180. Default
+  `30`.
 
 - rad:
 
-  The radius of the sector: a positive number or `Inf`.
+  The radius of the sector or wedge: a positive number or `Inf`. Default
+  `Inf`.
 
 - from:
 
-  `TRUE` when `sdir` is where the wind blows from.
+  `TRUE` when `sdir` is where the wind blows from. Default `TRUE`.
 
 - lonlat:
 
   `TRUE` for longitude and latitude in degrees (latitudes from -90 to
-  90).
+  90). Default `FALSE`.
 
 - wrap:
 
-  `TRUE` for the angle about the circle (`rule = "angle"`).
+  `TRUE` for the angle about the circle (`rule = "angle"`). Default
+  `TRUE`.
 
 - dwt:
 
   `"mult"`, `"div"` or `"none"`: the distance weight of the angle
-  (`rule = "angle"`).
+  (`rule = "angle"`). Default `"mult"`.
 
 ## Value
 
@@ -136,6 +140,35 @@ sum of `any` over the days of a county-month (their eq 1), which
 (see the examples). With several plumes a day, give each its own row
 with that day's period.
 
+## Setting and notation
+
+Sources \\s\\ in periods \\p\\, places \\r\\ (points or polygons); the
+symbols below. In symbols, with \\\theta_s\\ the direction the wind
+blows to at source \\s\\ (\\(sdir_s + 180) \bmod 360\\ with
+`from = TRUE`), \\\beta(a, b)\\ the bearing from point \\a\\ to point
+\\b\\, \\d(a, b)\\ their distance and \$\$\delta(u, v) = \min\big(\|u -
+v\| \bmod 360, \\ 360 - \|u - v\| \bmod 360\big)\$\$ the angle between
+two directions (0 to 180), place \\r\\ is reached by source \\s\\ under
+`"sector"` when \\d(s, r) = 0\\, or when \\d(s, r) \le rad\\ and
+\\\delta(\beta(s, r), \theta_s) \le half\\; and `n` is the number of a
+period's sources that reach it. Under `"angle"`, with \\\bar s_p\\ the
+mean of the coordinates of the \\n_p\\ sources of period \\p\\,
+\$\$\bar\theta_p = \mbox{atan2}\Big(\sum_s \sin\theta_s, \sum_s
+\cos\theta_s\Big), \qquad angle\_{rp} = \delta(\beta(\bar s_p, r),
+\bar\theta_p), \qquad dist\_{rp} = \frac{1}{k\_{rp}} \sum\_{s: d(s, r)
+\> 0} d(s, r),\$\$ the mean of unit vectors (wind speed plays no part),
+\\k\_{rp}\\ the sources not at the place (with `wrap = FALSE` the angle
+is \\\|\beta - \bar\theta_p\|\\, 0 to 360). Planar bearings are
+\\\mbox{atan2}(\Delta x, \Delta y)\\; with `lonlat`, \\\beta =
+\mbox{atan2}(\sin\Delta\lambda \cos\phi_1, \cos\phi_0 \sin\phi_1 -
+\sin\phi_0 \cos\phi_1 \cos\Delta\lambda)\\ and \\d = 2R
+\arcsin\sqrt{\sin^2(\Delta\phi / 2) + \cos\phi_0 \cos\phi_1
+\sin^2(\Delta\lambda / 2)}\\, \\R = 6371.0088\\ km, \\\phi\\ the
+latitudes and \\\lambda\\ the longitudes of the start (0) and the end
+(1). The mean point \\\bar s_p\\ is the plain mean of longitudes and
+latitudes, close to the centre only for sources near one another (not
+across the 180th meridian).
+
 The choices the papers leave open, as arguments:
 
 - `from`: Bao and Da convert the "from-direction" to a "to-direction" by
@@ -167,10 +200,27 @@ heavy density
 reads those classes). As instruments these are valid only if the wind
 carries the outcome nowhere but through the exposure.
 
+## Algorithm
+
+For each period, every source against every place: the bearing and
+distance (in the plane, or from longitude and latitude with `lonlat`),
+the rule's test (for `"wedge"` the polygon against the wedge's two rays
+and arc), and the counts or the angle per place and period. \\O(n_s
+n_r)\\ per period.
+
+## Assumptions
+
+The plume follows the wind direction at its source in a straight line
+over the period; terrain, changes of wind along the path and plume rise
+are ignored. As an instrument the exposure needs the wind not to move
+the outcome by other paths (see
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)).
+
 ## References
 
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-California. Working paper, Renmin University of China.
+California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+[doi:10.22004/ag.econ.404441](https://doi.org/10.22004/ag.econ.404441)
 
 Ayesh, A. (2023). Burned agricultural biomass, air pollution and crime.
 *Journal of Environmental Economics and Management*, 122, 102887.

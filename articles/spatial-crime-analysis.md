@@ -14,19 +14,7 @@ arguments and the value in full.
 Asks whether incidents close together in space also happen close
 together in time more often than chance gives: the near-repeat pattern
 of burglary and shootings (Knox 1964; Townsley, Homel and Chaseling
-2003). Every pair of incidents within the largest distance is put in a
-band of distance, (ds\[k - 1\], ds\[k\]\], and a band of time, (dt\[l -
-1\], dt\[l\]\] (the first bands start at 0 and include it), and each
-cell’s count is compared with its expectation when the times are
-exchangeable among the locations, which is exact: E = S_k T_l / P, with
-`S_k` the pairs in distance band `k`, `T_l` the pairs in time band `l`
-and `P = n (n - 1) / 2`. Each cell has a one-sided permutation p-value,
-the times shuffled among the locations `nsim` times from `seed`, and the
-Poisson tail `P(X >= obs)` with the expectation as its mean, the
-classical Knox approximation for a rare cell. Cells are tested
-separately: a table of many cells shows some small p-values by chance
-alone. A near-repeat pattern also arises when one offender commits a
-series; the test speaks to timing, not to its cause.
+2003).
 
 ``` r
 
@@ -53,23 +41,7 @@ plot(k)
 ## Kernel intensity surface of incidents
 
 [`kdsurf()`](https://rootcoder007.github.io/crimlab/reference/kdsurf.md):
-Where incidents cluster: the intensity lambda(u) = sum_j w_j k(u - p_j)
-with the product normal kernel of standard deviations `h` (along x and
-y), in incidents per unit area, on a regular grid or at given locations.
-On a grid it is the surface of
-[`MASS::kde2d()`](https://rdrr.io/pkg/MASS/man/kde2d.html) times the
-number of points, with the same default bandwidth (the normal reference
-1.06 min(sd, IQR / 1.34) n^(-1/5) on each axis, a quarter of
-[`MASS::bandwidth.nrd()`](https://rdrr.io/pkg/MASS/man/bandwidth.nrd.html)).
-With a study rectangle `win` the edge corrections of
-`spatstat.explore::density.ppp()` apply: `"uniform"` divides the
-intensity at `u` by `e(u)`, the share of the kernel centred at `u`
-inside `win` (Diggle 1985), and `"diggle"` divides each point’s kernel
-by its own share `e(p_j)` (Jones 1993). On a grid the smallest sets of
-cells holding each share `cover` of the surface’s mass (highest density
-regions, Hyndman 1996) are reported with their area: half the incidents
-in a few per cent of the map is concentration. The bandwidth decides how
-sharp the surface is and should be reported with any map.
+Kernel intensity surface of incidents
 
 ``` r
 
@@ -228,23 +200,7 @@ Kulldorff’s space-time permutation scan (Kulldorff, Heffernan, Hartman,
 Assuncao and Mostashari 2005), which needs the incidents alone, no
 population: cylinders are circles of radius `r` about each distinct
 incident location times windows \[s, s + tw) that start at each distinct
-incident time. A cylinder holding `c` incidents, of `n_C` in its circle
-(at any time) and `n_W` in its window (anywhere), expects e = n_C n_W /
-n when place and time are independent, and scores the Poisson
-log-likelihood ratio c log(c / e) + (n - c) `log((n - c) / (n - e))`
-when `c > e`, 0 otherwise (Kulldorff 1997). The most likely cluster has
-the largest ratio; secondary clusters follow in order of their ratio,
-each the best of its circle among those whose circles overlap none
-chosen before. Each p-value compares the cluster’s ratio with the
-largest ratio of the whole scan with the times shuffled among the
-locations `nsim` times from `seed`, so a secondary cluster’s p-value is
-conservative. The shuffles run over the incidents in the order of their
-coordinates and times, so the clusters and the p-values do not depend on
-the order of the rows; a tie in the ratio goes to the centre first in
-that order. That the ratio is never negative is proved in Lean: see
-`proof("kscan")`. The work grows as the number of locations times
-`length(r)` times the distinct times times `length(tw)`, for the scan
-and for each permutation.
+incident time.
 
 ``` r
 
@@ -271,19 +227,7 @@ plot(s)
 ## Global Moran’s I with its inference
 
 [`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md):
-Moran’s (1950) I of values on units with spatial weights `w`: with
-`z = x - mean(x)`, I = n / S0 sum_ij w_ij z_i z_j / sum z_i^2, its
-expectation `-1 / (n - 1)` and its variance under normality and under
-randomisation (Cliff and Ord 1981), the z statistics and their upper
-normal tails (positive autocorrelation: neighbours alike), and, with
-`nsim > 0`, the permutation p-value (1 + \#{I\* \>= I}) / (nsim + 1),
-the values shuffled over the units from `seed`. These are the statistics
-of `spdep::moran.test()` and `spdep::moran.mc()`. Given a matrix or data
-frame, each column is tested on the same weights: one row per category
-or year, a sweep of a variable across a polygon surface.
-[`lmorn()`](https://rootcoder007.github.io/crimlab/reference/lmorn.md)
-gives the local statistics, which add up to S0 I with row-standardised
-weights.
+Global Moran’s I with its inference
 
 ``` r
 
@@ -311,16 +255,7 @@ gmoran(data.frame(y1 = rpois(50, 3), y2 = rpois(50, 3 + 4 * p[, 1]),
 ## Bivariate Moran’s I
 
 [`bvmor()`](https://rootcoder007.github.io/crimlab/reference/bvmor.md):
-Whether high values of one variable sit next to high values of another
-(Wartenberg 1985): with `zx` and `zy` the centred values, I = n / S0
-sum_ij w_ij zx_i zy_j / sqrt(sum zx^2 sum zy^2), which is Moran’s I
-([`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md))
-when `y` is `x` (proved in Lean: see `proof("bvmor")`) and, with
-row-standardised weights, `spdep::moran_bv()`‘s statistic. Inference is
-by permutation: `y`’s values are shuffled over the units `nsim` times
-from `seed` while `x` stays, so under the null its expectation is 0. The
-statistic mixes the two variables’ correlation at a unit with their
-spatial association; it is not a test of spillover from `x` to `y`.
+Bivariate Moran’s I
 
 ``` r
 
@@ -336,23 +271,7 @@ bvmor(a, b, spwt(p, k = 5), nsim = 199, seed = 1)
 ## Spatial regression: lag, error and combined models
 
 [`sarml()`](https://rootcoder007.github.io/crimlab/reference/sarml.md):
-Fits the spatial lag model y = rho W y + X beta + e, the spatial error
-model y = X beta + u with u = lambda W u + e, or both at once (`"sac"`,
-one weights matrix for both), with normal errors, by maximum likelihood
-(Ord 1975; Anselin 1988): the likelihood is concentrated in `rho` or
-`lambda` and maximised by Brent’s method on (-1 / m, 1 / m), `m` the
-largest row sum of `W` (which bounds its spectral radius), with log
-\|I - rho W\| from a dense LU factorisation, so the cost grows as `n^3`
-per evaluation (at most 5000 units). The combined model is maximised
-over both parameters by Nelder and Mead’s simplex. Standard errors come
-from the inverse of the expected information matrix (Anselin 1988,
-ch. 6); these are the estimates of `spatialreg::lagsarlm()`,
-`errorsarlm()` and `sacsarlm()`. `durbin = TRUE` adds the lags W x of
-the varying columns (the spatial Durbin model, or the Durbin error
-model). `method = "2sls"` fits the lag model by two-stage least squares
-with the instruments W x and W^2 x (Kelejian and Prucha 1998), as
-`spatialreg::stsls()` does, without a likelihood; its standard errors
-divide the residual sum of squares by `n` less the coefficients.
+Spatial regression: lag, error and combined models
 
 ``` r
 
@@ -385,19 +304,7 @@ plot(f)
 ## Direct, indirect and total effects of a spatial lag model
 
 [`spill()`](https://rootcoder007.github.io/crimlab/reference/spill.md):
-In a model with a spatial lag of the outcome, y = rho W y + X beta + W X
-`theta + e`, a change in covariate `k` at every unit moves the outcomes
-by S_k = (I - rho W)^-1 (beta_k I + theta_k W): the mean of its diagonal
-is the direct effect, the mean row sum the total, and their difference
-the indirect effect, the spillover to other units (LeSage and Pace
-2009). An analysis that reads `beta_k` alone can report “no effect”
-where the effect is all spillover. With row-standardised weights the
-total is `(beta_k + theta_k) / (1 - rho)`, proved in Lean: see
-`proof("spill")`. Standard errors are by the delta method in `rho`,
-`beta_k` and `theta_k`, with the exact derivatives d (I - rho W)^-1 / d
-rho = (I - rho W)^-1 W (I - rho W)^-1. The effects are those of
-`spatialreg::impacts()`, which gives simulated rather than delta-method
-standard errors.
+Direct, indirect and total effects of a spatial lag model
 
 ``` r
 
@@ -412,16 +319,7 @@ spill(w = w, rho = 0.4, b = c(gent = 0.1), th = 0.3)
 ## Cross-type K function and the segregation test
 
 [`crossk()`](https://rootcoder007.github.io/crimlab/reference/crossk.md):
-Whether incidents of one type (`i`) have incidents of another (`j`) near
-them more than independence gives: the cross-type K function K_ij(r) = A
-/ (n_i n_j) sum e_ab 1(d_ab \<= r) over pairs of a point `a` of type `i`
-and a point `b` of type `j` in the rectangle `win` of area `A`, with
-Ripley’s (1977) isotropic correction `e_ab` (the length of the circle
-about `a` through `b` over its length inside `win`), and
-`L = sqrt(K / pi)` (Lotwick and Silverman 1982). Under independence K =
-pi r^2. With `i` equal to `j` it is Ripley’s K of that type. These are
-the values of `spatstat.explore::Kcross()` with
-`correction = "isotropic"`.
+Cross-type K function and the segregation test
 
 ``` r
 
@@ -452,16 +350,7 @@ plot(res)
 ## Quadrat count test
 
 [`qdrtst()`](https://rootcoder007.github.io/crimlab/reference/qdrtst.md):
-Counts the points in an `nx` by `ny` grid of equal tiles of the
-rectangle `win` and tests complete spatial randomness by Pearson’s
-chi-square, `X2 = sum (n_k - e)^2 / e` with `e` the mean count, on nx
-ny - 1 degrees of freedom: the upper tail against clustering and the
-two-sided p-value (twice the smaller tail, `quadrat.test()`’s default),
-which also flags regular patterns. A point on an inner tile boundary
-goes to the tile above or to its right, one on the outer edge to the
-tile inside. These are the values of `spatstat.explore::quadrat.test()`.
-The counts feed
-[`morsta()`](https://rootcoder007.github.io/crimlab/reference/morsta.md).
+Quadrat count test
 
 ``` r
 
@@ -488,15 +377,7 @@ plot(q)
 ## Morisita’s index of dispersion
 
 [`morsta()`](https://rootcoder007.github.io/crimlab/reference/morsta.md):
-Morisita’s (1959) index of the counts in `n` equal quadrats, I = n (sum
-x^2 - S) / (S^2 - S) with `S` the total: 1 for a random pattern, above
-for clumping (`n` when all fall in one quadrat), below for an even
-spread. The uniform and clumped indices are the values of `I` at the
-`crit / 2` tails of chi-square on `n - 1` degrees of freedom, and the
-standardised index of Smith-Gill (1975) maps `I` onto \[-1, 1\] with
-them at `-0.5` and `0.5`; `chi = I (S - 1) + n - S` has the chi-square
-distribution under randomness. These are the values of
-`vegan::dispindmorisita()`.
+Morisita’s index of dispersion
 
 ``` r
 
@@ -508,18 +389,7 @@ morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
 ## Indices of residential segregation
 
 [`dissix()`](https://rootcoder007.github.io/crimlab/reference/dissix.md):
-The evenness of groups across areal units (Massey and Denton 1988), from
-a table of counts with one row per unit and one column per group:
-Duncan’s dissimilarity D = sum \|x_ik / X_k - x_il / X_l\| / 2 between
-each pair of groups (the share of either group that would have to move
-for the two to be spread alike), and for each group against the rest the
-segregation index `IS`, Theil’s entropy index `H`, Atkinson’s index with
-shape `delta` and the Gini index. With weights `w` between the units,
-Morrill’s (1991) adjusted `D` subtracts the weighted mean absolute
-difference of the pair’s shares between neighbouring units, so that
-segregation across a boundary counts less than segregation within. Units
-with no one in them are left out. That `D` lies between 0 and 1 is
-proved in Lean: see `proof("dissix")`.
+Indices of residential segregation
 
 ``` r
 
@@ -550,14 +420,16 @@ plot(res)
 ## Points in polygons, and the population the units cover
 
 [`pinpl()`](https://rootcoder007.github.io/crimlab/reference/pinpl.md):
-Finds the region holding each point (a facility, a station, an incident)
-by the even-odd rule, a point on a boundary counting as inside; a region
-given as several rings (parts and holes) is one region, and a hole is
-any ring inside another of the same region. A point outside every region
-gets `NA`; one inside overlapping regions takes the first by label and
-`nreg` says how many hold it. Coordinates are taken as planar (longitude
-and latitude work for regions small enough that their edges are straight
-in degrees).
+Says which region (a ward, a patrol zone, a census tract) each point
+lies in. Finds the region holding each point (a facility, a station, an
+incident) by the even-odd rule (a ray from the point crosses the
+region’s edges an odd number of times; Shimrat 1962), a point on a
+boundary counting as inside; a region given as several rings (parts and
+holes) is one region, and a hole is any ring inside another of the same
+region. A point outside every region gets `NA`; one inside overlapping
+regions takes the first by label and `nreg` says how many hold it.
+Coordinates are taken as planar (longitude and latitude work for regions
+small enough that their edges are straight in degrees).
 
 ``` r
 
@@ -587,18 +459,7 @@ plot(u)
 ## Crosswalk of counts between two sets of areal units
 
 [`arwt()`](https://rootcoder007.github.io/crimlab/reference/arwt.md):
-Moves values (counts, populations) kept on one set of units (an old
-boundary version, say) onto another, through the pairs of a source and a
-target unit that overlap: each source’s value is split among its targets
-in proportion to `area`, the size of the overlap (its area, or its
-population for a population-weighted crosswalk), which assumes the value
-spread uniformly over the source. Where each source lies in one target
-(a boundary version that only merges units) the result is exact
-aggregation and `exact` is `TRUE`; splitting a source is an
-approximation. A source with no pair is lost (`lost`), and each source’s
-main target (its largest share) maps an old identifier onto the new
-scheme. The concentration of the result across the targets is reported
-as the Gini coefficient and the share of the largest `top` targets.
+Crosswalk of counts between two sets of areal units
 
 ``` r
 
@@ -728,9 +589,7 @@ benefits). Counts before and after the intervention are needed for the
 treated area `a`, a buffer `b` around it and a control area `c` that
 neither can reach (see
 [`bufas()`](https://rootcoder007.github.io/crimlab/reference/bufas.md)
-for drawing them). With subscripts 0 before and 1 after, the measures of
-Bowers and Johnson (2003), as Guerette (2009, Appendix B, equations 1 to
-4) states them:
+for drawing them).
 
 ``` r
 
@@ -752,10 +611,7 @@ wdqx(a = c(207, 110), b = c(178, 157), c = c(308, 318))
 
 [`prohs()`](https://rootcoder007.github.io/crimlab/reference/prohs.md):
 Asks which places are at most risk in the coming days, given where and
-when crimes happened recently. Burglary risk is raised near a recent
-burglary for a few weeks (the near-repeat pattern), so Bowers, Johnson
-and Pease (2004) score each cell of a grid by the recent incidents near
-it, each weighted down with its distance and its age:
+when crimes happened recently.
 
 ``` r
 
@@ -836,7 +692,7 @@ Asks how well a map of predicted hot spots (from
 or any score per cell) caught the crimes that followed. The hot cells
 are those of highest predicted score whose areas together first reach
 the share `top` of the study area (or the cells marked `TRUE` when
-`pred` is logical). Then:
+`pred` is logical).
 
 ``` r
 
@@ -945,7 +801,9 @@ same class breaks and colours, so that a change between periods is a
 change of shade. The areas, breaks and classes are those of
 [`chomap()`](https://rootcoder007.github.io/crimlab/reference/chomap.md),
 the breaks computed from the values of every period together; the legend
-is drawn in the last panel.
+is drawn in the last panel. Each panel is a map in the coordinates of
+`polys` (x horizontal, y vertical, at an aspect of 1), with no axes
+drawn.
 
 ``` r
 
@@ -969,7 +827,9 @@ or a cluster number per point. Each cluster has its own colour and point
 shape (so the clusters read in grey print too) and its number at its
 centre, the mean of its points; noise is drawn as grey crosses. The box
 and the cluster centres are computed by the compiled kernel; R only
-draws. [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+draws. The plot is in the coordinates of the points (x horizontal, y
+vertical, one unit the same length on both); no axes are drawn.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
 [`dbscn()`](https://rootcoder007.github.io/crimlab/reference/dbscn.md)
 result draws it through
 [`ptmap()`](https://rootcoder007.github.io/crimlab/reference/ptmap.md),
@@ -1087,3 +947,275 @@ plot(s)
 ```
 
 ![](spatial-crime-analysis_files/figure-html/tpsurf-plot-1.png)
+
+## Location quotient
+
+[`locqt()`](https://rootcoder007.github.io/crimlab/reference/locqt.md):
+Says which kinds of event are over-represented in which area (offence
+types by neighbourhood, charges by court, bias types by division): the
+share a type takes of an area’s events, over the share it takes in the
+reference, with an interval for each cell. A quotient above 1 says the
+area has more of the type than its total would lead one to expect; it
+says nothing of the area’s volume or rate of crime (Brantingham and
+Brantingham 1997).
+
+``` r
+
+m <- matrix(c(30, 10, 5, 20, 40, 15, 10, 10, 60), 3, byrow = TRUE,
+            dimnames = list(c("A", "B", "C"),
+                            c("theft", "assault", "burglary")))
+q <- locqt(m)
+q
+#> locqt: 3 areas by 3 types, 200 events
+#>   theft assault burglary
+#> A 2.222   0.741    0.278
+#> B 0.889   1.778    0.500
+#> C 0.417   0.417    1.875
+#> 3 cells above 1 and 4 below at the 95% level (delta intervals); 0 with an expected count below 5
+q$tab[q$tab$lo > 1, c("area", "type", "lq", "lo", "hi")]
+#>   area     type       lq       lo       hi
+#> 1    A    theft 2.222222 1.798238 2.746172
+#> 5    B  assault 1.777778 1.495576 2.113228
+#> 9    C burglary 1.875000 1.623135 2.165948
+# one row per event, and rates against the areas' populations
+ev <- data.frame(area = rep(c("A", "B", "C"), c(45, 75, 80)),
+                 type = rep(rep(colnames(m), 3), t(m)))
+locqt(ev$area, ev$type, pop = c(A = 1000, B = 3000, C = 2500))$lq
+#>     assault burglary     theft
+#> A 1.0833333  0.40625 3.2500000
+#> B 1.4444444  0.40625 0.7222222
+#> C 0.4333333  1.95000 0.4333333
+op <- par(no.readonly = TRUE)
+plot(q)
+```
+
+![](spatial-crime-analysis_files/figure-html/locqt-1.png)
+
+``` r
+
+par(op)
+```
+
+``` r
+
+plot(q)
+```
+
+![](spatial-crime-analysis_files/figure-html/locqt-plot-1.png)
+
+## Snap points to street segments and count them per segment
+
+[`snapln()`](https://rootcoder007.github.io/crimlab/reference/snapln.md):
+Joins each point (an incident) to the nearest line (a street segment of
+a centreline file), with the distance to it and the place along it, and
+counts the points of each line: the unit at which the law of crime
+concentration is stated (Weisburd 2015). A point further than `maxd`
+from every line is left unassigned.
+
+``` r
+
+seg <- data.frame(id = c("s1", "s1", "s2", "s2"), x = c(0, 10, 10, 10),
+                  y = c(0, 0, 0, 8))
+r <- snapln(c(3, 9, 12, 5), c(2, 1, 4, -1), seg = seg)
+r$pts
+#>   seg dist pos ties fx fy
+#> 1  s1    2 0.3    1  3  0
+#> 2  s1    1 0.9    2  9  0
+#> 3  s2    2 0.5    1 10  4
+#> 4  s1    1 0.5    1  5  0
+r$cnt
+#>   id len n  rate
+#> 1 s1  10 3 0.300
+#> 2 s2   8 1 0.125
+# the same lines as a list of matrices, and a cut-off
+ln <- list(s1 = cbind(c(0, 10), c(0, 0)), s2 = cbind(c(10, 10), c(0, 8)))
+snapln(cbind(c(3, 30), c(2, 2)), seg = ln, maxd = 5)$pts
+#>    seg dist pos ties fx fy
+#> 1   s1    2 0.3    1  3  0
+#> 2 <NA>   20  NA   NA NA NA
+```
+
+## Conditional logit of crime location choice
+
+[`clgt()`](https://rootcoder007.github.io/crimlab/reference/clgt.md):
+McFadden’s conditional logit for a choice among alternatives described
+by their own attributes: which neighbourhood an offender chooses to
+offend in, given its distance from home, its targets and its guardians
+(Bernasco and Nieuwbeerta 2005), as in the discrete choice chapters of
+CrimeStat IV. Each case (an offence) has one chosen alternative among
+its alternatives (all areas, or a sample of them).
+
+``` r
+
+set.seed(1)
+d <- expand.grid(alt = 1:6, case = 1:150)
+d$dist <- runif(nrow(d), 0, 5)
+d$targets <- rpois(nrow(d), 20)
+u <- -0.8 * d$dist + 0.05 * d$targets + -log(-log(runif(nrow(d))))
+d$y <- as.numeric(ave(u, d$case, FUN = function(v) v == max(v)))
+clgt(d, "y", c("dist", "targets"), "case")$coef
+#>      term         est         se         z            p        or        lo       hi
+#> 1    dist -0.73039911 0.08319431 -8.779435 1.642972e-18 0.4817167 0.4092386 0.567031
+#> 2 targets  0.04423091 0.02085520  2.120858 3.393377e-02 1.0452237 1.0033611 1.088833
+```
+
+## Gravity model of crime trip distribution
+
+[`grvty()`](https://rootcoder007.github.io/crimlab/reference/grvty.md):
+Trips between zones (offenders’ origin zones to the zones where they
+offend) from the trips produced by each origin, the trips attracted by
+each destination and an impedance that falls with the cost of travel:
+the trip distribution step of the crime travel demand model of CrimeStat
+IV, singly or doubly constrained.
+
+``` r
+
+xy <- cbind(c(0, 1, 2, 0), c(0, 0, 1, 2))
+cst <- as.matrix(dist(xy))
+g <- grvty(o = c(40, 10, 25, 5), d = c(20, 30, 20, 10), cost = cst,
+           par = 0.8)
+round(g$trips, 2)
+#>       [,1]  [,2]  [,3] [,4]
+#> [1,] 16.41 15.61  3.83 4.15
+#> [2,]  1.39  6.56  1.39 0.65
+#> [3,]  1.70  6.96 14.21 2.13
+#> [4,]  0.49  0.87  0.57 3.07
+plot(g)
+```
+
+![](spatial-crime-analysis_files/figure-html/grvty-1.png)
+
+``` r
+
+plot(g)
+```
+
+![](spatial-crime-analysis_files/figure-html/grvty-plot-1.png)
+
+## Dual kernel density: ratio, log ratio, difference or sum of two surfaces
+
+[`kdsurf2()`](https://rootcoder007.github.io/crimlab/reference/kdsurf2.md):
+Two kernel intensity surfaces, of incidents and of a second set of
+points (population at zone centroids, incidents of another year, another
+offence), estimated with the same kernel and bandwidth on the same grid
+and combined cell by cell, as in the dual kernel density routine of
+CrimeStat IV: the ratio of incidents to population is a risk surface.
+
+``` r
+
+set.seed(1)
+pop <- cbind(runif(300), runif(300))
+inc <- pop[runif(300) < pop[, 1], ]
+r <- kdsurf2(inc, x2 = pop, h = 0.15, nx = 30, rel = TRUE,
+             op = "logratio", win = c(0, 1, 0, 1))
+range(r$z, na.rm = TRUE)
+#> [1] -1.4354572  0.7061566
+plot(r)
+```
+
+![](spatial-crime-analysis_files/figure-html/kdsurf2-1.png)
+
+``` r
+
+plot(r)
+```
+
+![](spatial-crime-analysis_files/figure-html/kdsurf2-plot-1.png)
+
+## Linear nearest-neighbour index along a street network
+
+[`lnnidx()`](https://rootcoder007.github.io/crimlab/reference/lnnidx.md):
+Whether incidents along streets (thefts along a highway, robberies on a
+corridor) lie closer together than points spread at random along the
+same streets: the linear nearest-neighbour index of CrimeStat IV, with
+distances along the network (shortest paths between the incidents
+snapped to the lines) or Manhattan distances (the indirect distances
+CrimeStat uses).
+
+``` r
+
+rd <- list(a = cbind(c(0, 10), c(0, 0)), b = cbind(c(10, 10), c(0, 6)))
+set.seed(1)
+p <- cbind(c(runif(12, 2, 3), 10.1 + rnorm(4, 0, 0.1)),
+           c(rnorm(12, 0, 0.1), runif(4, 1, 5)))
+r <- lnnidx(p, seg = rd)
+r$stat[c("mean", "exp", "index", "t", "pclu")]
+#>        mean         exp       index           t        pclu 
+#>  0.23527627  0.53333333  0.44114301 -2.42927749  0.01408186
+plot(r)
+```
+
+![](spatial-crime-analysis_files/figure-html/lnnidx-1.png)
+
+``` r
+
+plot(r)
+```
+
+![](spatial-crime-analysis_files/figure-html/lnnidx-plot-1.png)
+
+## Multiscale geographically weighted regression
+
+[`mgwreg()`](https://rootcoder007.github.io/crimlab/reference/mgwreg.md):
+Geographically weighted regression in which each covariate has its own
+bandwidth (MGWR): an effect that varies only at the scale of the whole
+city gets a wide kernel, one that changes from block to block a narrow
+one, instead of one bandwidth for all as in
+[`gtwreg()`](https://rootcoder007.github.io/crimlab/reference/gtwreg.md).
+
+``` r
+
+set.seed(1)
+u <- runif(80)
+v <- runif(80)
+x1 <- rnorm(80)
+y <- 1 + 2 * u * x1 + rnorm(80, sd = 0.3)
+m <- mgwreg(y, cbind(x1 = x1), u, v)
+m$bw
+#> (Intercept)          x1 
+#>          32          19
+plot(m)
+```
+
+![](spatial-crime-analysis_files/figure-html/mgwreg-1.png)
+
+``` r
+
+plot(m)
+```
+
+![](spatial-crime-analysis_files/figure-html/mgwreg-plot-1.png)
+
+## Moran, Geary and Getis-Ord correlograms by distance band
+
+[`spcorr()`](https://rootcoder007.github.io/crimlab/reference/spcorr.md):
+Spatial autocorrelation of values at points computed separately for each
+band of inter-point distance (a correlogram), with a permutation
+envelope, as in the Moran, Geary and Getis-Ord correlograms of CrimeStat
+IV.
+
+``` r
+
+set.seed(1)
+p <- cbind(runif(80), runif(80))
+v <- p[, 1] + p[, 2] + rnorm(80, sd = 0.3)
+r <- spcorr(p, v = v, nb = 6, nsim = 99, seed = 1)
+r$tab[, c("hi", "stat", "envlo", "envhi")]
+#>          hi        stat       envlo      envhi
+#> 1 0.1969204  0.40861782 -0.09602310 0.09847665
+#> 2 0.3938407  0.29244160 -0.08311760 0.03506224
+#> 3 0.5907611  0.02983752 -0.06261204 0.03226784
+#> 4 0.7876815 -0.27637367 -0.08486672 0.07247208
+#> 5 0.9846018 -0.75678809 -0.11765307 0.08529920
+#> 6 1.1815222 -1.30647963 -0.29447814 0.17711726
+plot(r)
+```
+
+![](spatial-crime-analysis_files/figure-html/spcorr-1.png)
+
+``` r
+
+plot(r)
+```
+
+![](spatial-crime-analysis_files/figure-html/spcorr-plot-1.png)

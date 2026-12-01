@@ -1,9 +1,9 @@
 # Bivariate Moran's I
 
 Whether high values of one variable sit next to high values of another
-(Wartenberg 1985): with `zx` and `zy` the centred values,
-`I = n / S0 sum_ij w_ij zx_i` `zy_j / sqrt(sum zx^2 sum` `zy^2)`, which
-is Moran's I
+(Wartenberg 1985): with \\z^x\\ and \\z^y\\ the centred values,
+\$\$I\_{xy} = \frac{n}{S_0} \frac{\sum\_{ij} w\_{ij} z^x_i z^y_j}{
+\sqrt{\sum_i (z^x_i)^2 \sum_i (z^y_i)^2}},\$\$ which is Moran's I
 ([`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md))
 when `y` is `x` (proved in Lean: see `proof("bvmor")`) and, with
 row-standardised weights, `spdep::moran_bv()`'s statistic. Inference is
@@ -11,6 +11,10 @@ by permutation: `y`'s values are shuffled over the units `nsim` times
 from `seed` while `x` stays, so under the null its expectation is 0. The
 statistic mixes the two variables' correlation at a unit with their
 spatial association; it is not a test of spillover from `x` to `y`.
+Notation as in
+[`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md);
+algorithm: \\O(\text{nonzero weights})\\ per permutation; assumption:
+under the null `y` is exchangeable over the units given `x`.
 
 ## Usage
 
@@ -33,7 +37,7 @@ bvmor(x, y, w, nsim = 999, seed = NULL)
 
 - nsim:
 
-  The number of permutations: a whole number from 0.
+  The number of permutations: a whole number from 0 (default 999).
 
 - seed:
 

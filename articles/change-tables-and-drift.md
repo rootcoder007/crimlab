@@ -14,9 +14,9 @@ arguments and the value in full.
 
 [`yoylbl()`](https://rootcoder007.github.io/crimlab/reference/yoylbl.md),
 [`fylbl()`](https://rootcoder007.github.io/crimlab/reference/yoylbl.md):
-A period’s value and its name are not the same thing: a fiscal year
-keyed by the year it ends (2023 for the year that runs from 2022 into
-2023) printed as “2023” names a calendar year the row is not about.
+A fiscal year keyed by the year it ends (2023 for the year that runs
+from 2022 into 2023) and printed as “2023” names a calendar year the row
+is not about.
 [`yoylbl()`](https://rootcoder007.github.io/crimlab/reference/yoylbl.md)
 adds a column `perlbl` that the writers show in place of the period; the
 comparison still runs on the value, so relabelling cannot change an

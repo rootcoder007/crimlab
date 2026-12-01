@@ -20,9 +20,9 @@ ovrkwd(x, vocab = "mhr", html = NA)
 
 - vocab:
 
-  The keyword groups: the name of a preset (`"mhr"`), a named list of
-  character vectors (one group each), or a character vector (each word a
-  group of its own).
+  The keyword groups: the name of a preset (`"mhr"`, the default), a
+  named list of character vectors (one group each), or a character
+  vector (each word a group of its own).
 
 - html:
 
@@ -31,9 +31,10 @@ ovrkwd(x, vocab = "mhr", html = NA)
 
 ## Value
 
-A data frame with one row per report: a logical column per group (`TRUE`
-when the report holds a word of it; `NA` for a report that is `NA`) and
-`terms`, the words found, in the order of `vocab`, separated by `"; "`.
+A data frame with one row per report: a logical column per group, named
+by the group (`TRUE` when the report holds a word of it; `NA` for a
+report that is `NA`) and `terms` (character), the words found, in the
+order of `vocab`, separated by `"; "` (`""` when none).
 
 ## Details
 

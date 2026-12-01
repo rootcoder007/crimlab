@@ -62,11 +62,12 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - ssc:
 
-  `"cr1"` or `"none"`: the small-sample factor of the variance.
+  `"cr1"` or `"none"`: the small-sample factor of the variance. Default
+  `"cr1"`.
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 - ...:
 
@@ -98,8 +99,9 @@ the residuals in the order of the rows; `ssc`; and `level`.
 
 ## Details
 
-The model is `y_it = sum_j b_j x_itj + a_i` `+ m_t + e_it`, fitted by
-least squares after the within transformation (the kernel of
+The model is \$\$y\_{it} = \sum_j b_j x\_{itj} + a_i + m_t + e\_{it}\$\$
+(\\a_i\\ the unit and \\m_t\\ the period effects), fitted by least
+squares after the within transformation (the kernel of
 [`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md),
 so an unbalanced panel is fine); with `int = c("a", "b")` the column
 `a:b`, the product of `a` and `b`, is added to `x`. The variance is CR1
@@ -123,7 +125,18 @@ plus and minus one standard deviation of `int[2]`, Duan et al.'s points.
 `r2` is `1 - RSS / TSS` of the full model (unit and period effects
 counted as fitted), `r2w` the within R-squared. The Jarque-Bera
 statistic is `n / 6 (S^2 + (K - 3)^2 / 4)` of the residuals, with
-moments divided by `n`, on two degrees of freedom.
+moments divided by `n`, on two degrees of freedom (Jarque and Bera
+1980). In symbols, with \\m\\ the value of `int[2]` and \\V\\ the
+coefficients' variance, \$\$\beta_j = b_j \frac{s\_{x_j}}{s_y}, \quad
+VIF_j = \frac{1}{1 - R_j^2}, \quad \mbox{slope}(m) = b_a + b\_{ab} m,
+\quad se^2 = V\_{aa} + m^2 V\_{ab,ab} + 2 m V\_{a,ab},\$\$ \$\$JB =
+\frac{n}{6}\Big(S^2 + \frac{(K - 3)^2}{4}\Big), \qquad S =
+\frac{m_3}{m_2^{3/2}}, \\ K = \frac{m_4}{m_2^2},\$\$ \\m_r\\ the
+\\r\\-th central moment of the residuals (divisor \\n\\); `p` is
+\\\exp(-JB/2)\\, the chi-squared tail on 2 degrees of freedom. A simple
+slope says how much the count moves per unit of `int[1]` where `int[2]`
+is \\m\\; with a linear model of a count, fitted values can fall below
+0.
 
 Duan et al.'s model is linear in a count. For a Poisson or negative
 binomial model with the same effects see
@@ -143,6 +156,29 @@ The plot draws the coefficients with their intervals and, with an
 interaction, the simple slopes at each value of the moderator; it
 returns what it drew.
 
+## Setting and notation
+
+Units \\i\\, periods \\t\\, regressors \\x\_{itj}\\ (with the product of
+`int`), clusters \\g = 1, \dots, G\\, \\n\\ rows, \\K\\ as in
+[`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md);
+\\R^2_j\\ of column \\j\\ on the others (with a constant).
+
+## Algorithm
+
+The within fit and CR1 of
+[`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md),
+then the standardised coefficients, the variance inflation factors by
+least squares of each column on the others, the simple slopes and their
+variances, and the Jarque-Bera statistic of the residuals, \\JB = n (S^2
+/ 6 + (K_u - 3)^2 / 24)\\ with the moment skewness and kurtosis, against
+\\\chi^2_2\\.
+
+## Assumptions
+
+Strict exogeneity of the regressors given the effects, a linear model
+with common slopes, independent clusters (many of them). The
+standardised coefficients and VIFs describe the sample.
+
 ## References
 
 Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and
@@ -160,6 +196,19 @@ Melhim, S. (2026). From air quality to public safety: rethinking crime
 dynamics and social costs of pollution in the United States. *Journal of
 Environmental Health*, 89(3), 18-25.
 [doi:10.70387/001c.171786](https://doi.org/10.70387/001c.171786)
+
+Jarque, C. M. and Bera, A. K. (1980). Efficient tests for normality,
+homoscedasticity and serial independence of regression residuals.
+*Economics Letters*, 6(3), 255-259.
+[doi:10.1016/0165-1765(80)90024-5](https://doi.org/10.1016/0165-1765%2880%2990024-5)
+
+## See also
+
+[`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md),
+[`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md),
+[`pcdtst()`](https://rootcoder007.github.io/crimlab/reference/pcdtst.md),
+[`gmmpnl()`](https://rootcoder007.github.io/crimlab/reference/gmmpnl.md),
+[`olsdx()`](https://rootcoder007.github.io/crimlab/reference/olsdx.md)
 
 ## Examples
 

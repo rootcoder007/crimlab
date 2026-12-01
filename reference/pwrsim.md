@@ -44,51 +44,55 @@ print(x, ...)
 
 - fam:
 
-  The outcome: `"normal"`, `"binary"` or `"poisson"`.
+  The outcome: `"normal"` (the default), `"binary"` or `"poisson"`.
 
 - sd:
 
-  The standard deviation of a normal outcome: positive.
+  The standard deviation of a normal outcome: positive. Default 1.
 
 - p0:
 
   The control arm's chance of a binary outcome, from 0 to 1; `p0 + eff`
-  must be too.
+  must be too. Default 0.5.
 
 - mu0:
 
   The control arm's mean of a Poisson outcome: positive; `mu0 + eff`
-  must be at least 0.
+  must be at least 0. Default 1.
 
 - ratio:
 
-  The treated arm's size over the control arm's: positive.
+  The treated arm's size over the control arm's: positive. Default 1.
 
 - test:
 
-  `"welch"` or `"perm"`.
+  `"welch"` (the default) or `"perm"`.
 
 - alt:
 
-  The alternative: `"two.sided"`, `"greater"` (the treated higher) or
-  `"less"`.
+  The alternative: `"two.sided"` (the default), `"greater"` (the treated
+  higher) or `"less"`.
 
 - alpha:
 
-  The level of the test: one number strictly between 0 and 1.
+  The level of the test: one number strictly between 0 and
+
+  1.  Default 0.05.
 
 - nsim:
 
-  The trials drawn per design: a whole number from 1 to 1000000.
+  The trials drawn per design: a whole number from 1 to 1000000. Default
+  1000.
 
 - nperm:
 
   The relabellings of the permutation test: a whole number from 1 to
-  100000 with `1 / (nperm + 1)` at most `alpha`.
+  100000 with `1 / (nperm + 1)` at most `alpha`. Default 199.
 
 - level:
 
   The level of Wilson's interval: one number strictly between 0 and 1.
+  Default 0.95.
 
 - seed:
 
@@ -121,9 +125,47 @@ chance `p0` and `p0 + eff` (`"binary"`), or Poisson with mean `mu0` and
 generator. The test is Welch's t test (`test = "welch"`; with no spread
 in either arm the p-value is 0 when the means differ in the direction
 tested, else 1) or the permutation test of the difference in means with
-`nperm` relabellings (`"perm"`; `p = (1 + k) / (1 + nperm)`). Each
-design has a stream of its own made from `seed` and its place in the
-grid, so a design's power does not depend on the others.
+`nperm` relabellings (`"perm"`; \\p = (1 + k) / (1 + B)\\, with \\B\\ =
+`nperm` and \\k\\ the relabellings whose difference is at least as
+extreme as the observed one in the direction tested). With \\\bar y_1,
+s_1^2, n_1\\ and \\\bar y_0, s_0^2, n_0\\ the mean, variance and size of
+the treated and control arms, Welch's statistic and degrees of freedom
+are \$\$t = \frac{\bar y_1 - \bar y_0}{\sqrt{a + b}}, \quad \nu =
+\frac{(a + b)^2}{a^2 / (n_1 - 1) + b^2 / (n_0 - 1)}, \quad a =
+\frac{s_1^2}{n_1}, \\ b = \frac{s_0^2}{n_0}.\$\$ A trial is rejected
+when \\p \le \alpha\\. With \\R\\ rejections in \\N\\ = `nsim` trials,
+\\\hat\pi = R / N\\, `se` \\= \sqrt{\hat\pi (1 - \hat\pi) / N}\\ and
+Wilson's interval is \$\$\frac{\hat\pi + z^2 / (2N)}{1 + z^2 / N} \pm
+\frac{z \sqrt{\hat\pi (1 - \hat\pi) / N + z^2 / (4 N^2)}}{1 + z^2 /
+N},\$\$ with \\z\\ the normal quantile at `level`. At `eff = 0` the
+power is the test's size, which should be near `alpha`. Each design has
+a stream of its own made from `seed` and its place in the grid, so a
+design's power does not depend on the others.
+
+**Notation and algorithm.** Design \\c\\ (the \\c\\-th of the grid, from
+0, `n` fastest) has \\n_0\\ control and \\n_1\\ treated units; its
+stream is xorshift64\* seeded with \\2^{32}\\\mathrm{seed} + c\\,
+uniforms \\u = (\lfloor r / 2^{11} \rfloor + 0.5) / 2^{53}\\ strictly
+inside (0, 1). Each trial draws the \\n_1\\ treated outcomes, then the
+\\n_0\\ controls: \\\mathrm{eff} + \mathrm{sd}\\\Phi^{-1}(u)\\, \\1\\u
+\< p\\\\ or the Poisson quantile at \\u\\. A permutation relabels by a
+partial Fisher-Yates shuffle of the pooled outcomes (the first \\n_1\\
+places), continuing from the previous relabelling, and a difference
+counts as at least as extreme within \\10^{-9}(\|\mathrm{obs}\| + \max_i
+\|y_i\|)\\. Cost \\O(N (n_0 + n_1)(1 + B))\\ per design. The Monte Carlo
+standard error and Wilson's interval assume the \\N\\ trials
+independent, which they are by construction.
+
+**Assumptions.** The simulated trial is only as good as its model: units
+drawn independently, with no clustering, no dropout and no
+non-compliance. A real trial with those features has less power than the
+table shows.
+
+Errors: `n` not whole numbers from 2 to 1000000, `eff` not finite, `sd`
+or `mu0` not above 0, `p0` or `p0 + eff` outside 0 to 1, `mu0 + eff`
+below 0, `ratio` not above 0 or rounding to a treated arm outside 2 to
+1000000, `alpha`, `level`, `nsim` or `nperm` out of range, `nperm` too
+few for `alpha`.
 
 ## References
 

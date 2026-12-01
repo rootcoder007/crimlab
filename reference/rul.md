@@ -41,7 +41,7 @@ valrules(data, rules)
 
 - msg:
 
-  The message of a failure, or `NULL` for "Rule '' failed".
+  The message of a failure, or `NULL` for `"Rule '<name>' failed"`.
 
 - data:
 
@@ -56,9 +56,11 @@ valrules(data, rules)
 `rul()` an object of class `clrule`, a list: `rule` (`"fn"`), `name`,
 `col` (when given), `sev`, `msg` and `expr`. `valrules()` an object of
 class `valrules`: a list with one element per failed rule, named by the
-rule, each a list of `severity`, `message` and, for a row-wise rule,
-`nfail` (the number of failing rows) and `rows` (the first ten of them).
-A table that passes every rule gives an empty list.
+rule, each a list of `severity` and `message` (one string each) and, for
+a row-wise rule, `nfail` (integer, the number of failing rows) and
+`rows` (integer row numbers, the first ten of them), with the attribute
+`nrule` (integer, the rules run). A table that passes every rule gives
+an empty list.
 
 ## Details
 
@@ -75,8 +77,15 @@ A ready-made rule holds no function: it is a list of its kind (`rule`)
 and what it was given, and `valrules()` also takes it written by hand,
 as `list(rule = "btw", col = "year", lo = 2000, hi = 2026)`. That form
 is the one the other languages of the package use, where `valrules()`
-and the ready-made rules exist too; a rule made by `rul()` holds an R
-function and runs in R only.
+and the ready-made rules exist too. There `rul()` takes a function of
+that language (Python, Go, Rust, Java, JavaScript), which the C++ core
+calls with the column (or the table) and which answers as here; the
+command line, which cannot pass a function, takes the comparison
+`{"cmp": "<op>", "val": v, "napass": true}` of the column with `v` (op
+one of `==`, `!=`, `<`, `<=`, `>`, `>=`; `v` one number, or one string
+for `==` and `!=`; a missing value passing when `napass`), the form of
+`function(v) is.na(v) | v >= 0` and the like. A rule of `rul()` written
+by hand in R (not made by `rul()`) is refused.
 
 Errors: a `name` or `col` that is not one non-empty string; `expr` not a
 function; `sev` not `"warning"` or `"fatal"`; `data` not a data frame;

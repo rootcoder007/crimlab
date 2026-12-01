@@ -34,11 +34,12 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - lam:
 
-  The smoothing: one number from 0 (0 interpolates).
+  The smoothing: one number from 0 (0 interpolates). Default 0.
 
 - nx, ny:
 
-  The size of the grid: whole numbers from 2 to 1000.
+  The size of the grid: whole numbers from 2 to 1000 (default 50; `ny`
+  defaults to `nx`).
 
 - ...:
 
@@ -71,15 +72,39 @@ surface with its contours and returns `x`, `y` and `z` invisibly.
 
 ## Details
 
-The surface is `f(s) = sum_i a_i phi(|s -` `s_i|) + b_0 + b_1 x + b_2 y`
-with the radial basis `phi(r) = r^2 log r` (Duchon 1977); the
-coefficients solve the linear system `(K + lam I) a + T b = z`,
-`T'a = 0`, `K` the basis between the points and `T` the rows
-`(1, x_i, y_i)` (Wahba 1990, ch. 2). The compiled kernel solves it by LU
-decomposition and evaluates the grid. It refuses points that all lie on
-one line (the plane is not determined) and, with `lam = 0`, points that
-repeat (the system is singular). `fitted` is the surface at the points,
-so `resid` is 0 for `lam = 0` up to rounding.
+With points \\s_i = (x_i, y_i)\\ and values \\z_i\\, \\i = 1, \dots,
+n\\, the surface is \$\$f(s) = \sum_i a_i\\ \phi(\\s - s_i\\) + b_0 +
+b_1 x + b_2 y, \qquad \phi(r) = r^2 \log r\$\$ (Duchon 1977), with
+\\\phi(0) = 0\\. The coefficients solve \$\$(K + \lambda I)\\ a + T b =
+z, \qquad T^\top a = 0,\$\$ with \\K\_{ij} = \phi(\\s_i - s_j\\)\\ and
+\\T\\ the rows \\(1, x_i, y_i)\\ (Wahba 1990, ch. 2); this is the
+minimiser of \\\sum_i (z_i - f(s_i))^2 + \lambda' J(f)\\, with \\J\\ the
+bending energy (the integral of the squared second derivatives) and
+\\\lambda'\\ proportional to \\\lambda\\. \\\lambda\\ is in the units of
+\\\phi\\, so its useful size depends on the scale of the coordinates:
+try a few values and look at `resid`. The compiled kernel solves the
+system by LU decomposition and evaluates the grid. `fitted` is the
+surface at the points, so `resid` is 0 for `lam = 0` up to rounding. The
+grid spans the box of the points; values outside the convex hull of the
+points are extrapolated and should not be read as measured.
+
+Errors: `x`, `y` and `z` not finite numbers of one length, or fewer than
+three points; more than 4000 points; points that all lie on one line
+(the plane is not determined); with `lam = 0`, points that repeat (the
+system is singular); `lam` below 0; `nx` or `ny` outside 2 to 1000.
+
+**Notation.** As above: \\K\_{ij} = \phi(\lVert s_i - s_j \rVert)\\,
+\\T\\ the \\n \times 3\\ matrix of \\(1, x_i, y_i)\\, \\\lambda\\ =
+`lam`.
+
+**Algorithm.** The \\(n + 3) \times (n + 3)\\ linear system is solved
+directly (\\O(n^3)\\); the surface is evaluated at each of the `nx` by
+`ny` grid points over the box of the points.
+
+**Assumptions.** A smooth surface; `lam` is chosen by the user (no
+cross-validation), the values are taken as exact when `lam = 0`, and no
+standard error of the surface is given; outside the convex hull of the
+points the surface extrapolates.
 
 ## References
 

@@ -59,6 +59,8 @@ A data frame of class `profshr` with `geo`, `dguid`, `residence`,
 `gender`, `age`, `group`, `numerator`, `denominator`, `estimate`
 (percent), `lower`, `upper`, `quality`; ready for
 [`indgap`](https://rootcoder007.github.io/crimlab/reference/indgap.md).
+The attribute `characteristics` names the numerator's and the
+denominator's characteristics, and `conflvl` is the level.
 
 ## Details
 
@@ -91,6 +93,27 @@ p^2)}{N^2}.\$\$ The interval is Wilson's at the effective sample size
 not carry non-response (see `tnrlf`) or the edit and imputation error,
 so it is narrower than the full error; treat it as a lower bound on the
 uncertainty.
+
+## Setting and notation
+
+For one geography, gender, age group and group: \\N\\ the denominator's
+count, \\p\\ the share (numerator over \\N\\), \\f\\ the long-form
+sampling fraction, \\d\\ the design effect, \\b\\ the rounding base,
+\\c\\ the rounding variance, \\V\\ the approximate variance of \\p\\,
+\\n_e\\ the effective sample size and \\z = z\_{1-\alpha/2}\\ with \\1 -
+\alpha\\ = `conflvl`.
+
+## Algorithm
+
+A closed form per row: the share, \\V\\, \\n_e\\, then the Wilson
+interval at \\n_e\\.
+
+## Assumptions
+
+The long-form count behaves as a simple random sample of fraction \\f\\
+inflated by \\d\\; random rounding is unbiased and independent between
+the two counts; the numerator is a subset of the denominator.
+Non-response and imputation error are not carried.
 
 ## References
 

@@ -50,7 +50,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, units = NULL)
 - type:
 
   `"time"` (change between periods) or `"space"` (gap to the reference
-  region of each period).
+  region of each period). Default `"time"`.
 
 - at:
 
@@ -61,16 +61,18 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, units = NULL)
 
 - ref:
 
-  `"mean"` or `"gmean"`: the reference region of `"space"`.
+  `"mean"` or `"gmean"`: the reference region of `"space"`. Default
+  `"mean"`.
 
 - zero:
 
   `0` (rows with a zero get `NA`) or a positive number put in place of
-  the zeros.
+  the zeros. Default `0`.
 
 - fnm:
 
-  `NULL` or the names of the `ncol(q) + 1` factors.
+  `NULL` or the names of the `ncol(q) + 1` factors. `NULL`, the default,
+  names them from the columns of `q`: `y/q1`, `q1/q2`, ..., `qm`.
 
 - x:
 
@@ -107,7 +109,8 @@ An object of class `lmdix`, a list: `dec`, one row per unit and interval
 contributions per factor; `fac`, the count and the factor values of
 every row (`unit`, `time`, `y`, one column per factor); `ref`, for
 `"space"`, the reference region's count and factors by period, else
-`NULL`; `factors`, the factor names; `type`; and `refkind`.
+`NULL`; `factors`, the factor names; `type`; and `refkind` (`ref`:
+`"mean"` or `"gmean"`).
 
 ## Details
 
@@ -120,20 +123,29 @@ the quantities. Duan et al.'s eq 1 is the chain of population `P`, area
 per head, population density, area per unit of emission, emission per
 unit of GDP, GDP per head, people per unemployed person and the
 unemployed (see the example). The factor values themselves, the rates of
-the identity, are returned in `fac`.
+the identity, are returned in `fac`. In symbols, \$\$y =
+\prod\_{j=1}^{m+1} f_j, \qquad f_1 = \frac{y}{q_1}, \\ f_j =
+\frac{q\_{j-1}}{q_j} \\ (1 \< j \le m), \\ f\_{m+1} = q_m.\$\$
 
 With `type = "time"` the change of each unit between consecutive periods
-of `at` is `y_T - y_O = sum_j L(y_T,` `y_O) ln(f_jT / f_jO)` (eqs 2-3),
-`L(a, b) = (a - b) / (ln a - ln b)` the logarithmic mean; a unit missing
-either period is left out. With `type = "space"` each unit of each
-period in `at` is set against a reference region of the same period (eqs
-4-5): with `ref = "mean"`, the region whose count and quantities are the
-means over the units present, so its count is the average count Duan et
-al. benchmark against; with `ref = "gmean"`, the geometric means. Duan
-et al. do not say how the reference region's factors were formed; the
-arithmetic means of the quantities are this function's reading of "the
-national average", and `"gmean"` the alternative. The decomposition has
-no residual: the contributions add up to `dy`.
+\\O\\ and \\T\\ of `at` is (eqs 2-3) \$\$y_T - y_O = \sum\_{j} L(y_T,
+y_O) \ln\frac{f\_{jT}}{f\_{jO}}, \qquad L(a, b) = \frac{a - b}{\ln a -
+\ln b}, \\ L(a, a) = a,\$\$ the \\j\\-th term being factor \\j\\'s
+contribution and \\L\\ the logarithmic mean (Ang 2005); a unit missing
+either period is left out. A positive contribution says the change in
+that factor pushed the count up; the identity is arithmetic, so a
+contribution is an accounting share, not a causal effect of the factor.
+With `type = "space"` each unit of each period in `at` is set against a
+reference region of the same period (eqs 4-5), the same sum with \\y_T\\
+and \\f\_{jT}\\ those of the unit and \\y_O\\ and \\f\_{jO}\\ those of
+the reference: with `ref = "mean"`, the region whose count and
+quantities are the means over the units present, so its count is the
+average count Duan et al. benchmark against; with `ref = "gmean"`, the
+geometric means. Duan et al. do not say how the reference region's
+factors were formed; the arithmetic means of the quantities are this
+function's reading of "the national average", and `"gmean"` the
+alternative. The decomposition has no residual: the contributions add up
+to `dy`.
 
 A zero count or quantity has no logarithm. With `zero = 0` (Duan et
 al.'s "Null: no numerical value", figs 5-6) the rows it touches get `NA`
@@ -182,6 +194,25 @@ inspectorates rather than police, mostly end in guilty pleas and fines
 so recorded counts understate them. None of the three sources specifies
 a model of recorded against true offences, and the family has none.
 
+## Setting and notation
+
+Units \\i\\, periods \\t\\, count \\y\_{it}\\, quantities \\q\_{1},
+\dots, q_m\\ (the columns of `q`), factors \\f_j\\ of the chain above;
+\\O\\ and \\T\\ the two periods (or the reference and the unit); \\L\\
+the logarithmic mean.
+
+## Algorithm
+
+The factors per row, then for each comparison the contributions \\L(y_T,
+y_O) \ln(f\_{jT} / f\_{jO})\\, zeros handled by `zero`; the sum checked
+to equal \\y_T - y_O\\. Closed forms.
+
+## Assumptions
+
+None statistical: an exact accounting identity. The split depends on the
+order and choice of the quantities in the chain; another chain gives
+other contributions for the same change.
+
 ## References
 
 Duan, H., Nie, C., He, B., Chen, X., Duan, Z., Chen, S., Song, J. and
@@ -189,6 +220,10 @@ Gao, Z. (2026). A multi-method framework for decoding the spatiotemporal
 patterns and driving factors of environmental pollution crimes in China.
 *Humanities and Social Sciences Communications*.
 [doi:10.1057/s41599-026-08766-9](https://doi.org/10.1057/s41599-026-08766-9)
+
+Ang, B. W. (2005). The LMDI approach to decomposition analysis: a
+practical guide. *Energy Policy*, 33(7), 867-871.
+[doi:10.1016/j.enpol.2003.10.010](https://doi.org/10.1016/j.enpol.2003.10.010)
 
 Andreatta, D., Favarin, S., Lisciandra, M. and Millemaci, E. (2023).
 Digging into waste: an analysis of waste crime in the Italian provinces.

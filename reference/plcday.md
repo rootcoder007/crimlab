@@ -115,19 +115,45 @@ is necessary for, not proof of, a causal reading. Shifted exposure is
 correlated with same-day exposure when pollution persists, so a small
 placebo coefficient is expected even then.
 
-The shift is by the day's value: row `(place, day)` gets the value of
-`(place, day + shift)` and is dropped when that row does not exist; `n`
-reports the rows left. For the instrumental-variable estimators the
-papers do not say what is moved: `shift = "both"` (the default) moves
-the exposure `var` and the columns in `with` (the instruments) together,
-a placebo of the whole design on another day; `"x"` moves the exposure
-alone and keeps the same-day instruments; `"z"` moves the instruments
-alone (a reduced-form placebo).
+The shift is by the day's value, \\\tilde x\_{u,t} = x\_{u,t+s}\\ for
+shift \\s\\: row `(place, day)` gets the value of `(place, day + shift)`
+and is dropped when that row does not exist; `n` reports the rows left.
+For the instrumental-variable estimators the papers do not say what is
+moved: `shift = "both"` (the default) moves the exposure `var` and the
+columns in `with` (the instruments) together, a placebo of the whole
+design on another day; `"x"` moves the exposure alone and keeps the
+same-day instruments; `"z"` moves the instruments alone (a reduced-form
+placebo).
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 coefficient of each shift with its interval, from the earliest day to
 the latest, the same day in its own colour and shape, and returns the
 rows drawn.
+
+## Setting and notation
+
+Places \\u\\ (`unit`), days \\t\\ (`day`), the exposure \\x\_{u,t}\\
+(`var`) and the moved columns; shifts \\s \in S\\ (`shifts`), with \\s =
+0\\ the original fit. \\\hat b(s)\\ is the coefficient of `var` of the
+estimator fitted on the rows \\(u, t)\\ for which \\(u, t + s)\\ exists,
+with \\x\_{u,t}\\ replaced by \\x\_{u,t+s}\\; `se`, `lo`, `hi` and `p`
+are that fit's own.
+
+## Algorithm
+
+For each shift the day of every row is moved by \\s\\ (days as numbers,
+dates as day counts), the shifted values are matched by place and day,
+unmatched rows dropped, and `est` is called on the rest with `...`; one
+fit per shift and one for \\s = 0\\. No adjustment for testing several
+shifts is made.
+
+## Assumptions
+
+The placebo is informative only when the exposure has little persistence
+beyond the shift: the correlation of \\x\_{u,t}\\ with \\x\_{u,t+s}\\
+makes \\\hat b(s)\\ about that correlation times \\\hat b(0)\\ even with
+no bias. The fits at different shifts use different rows, so their
+differences are not tests of equal coefficients.
 
 ## References
 

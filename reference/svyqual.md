@@ -38,11 +38,12 @@ svyqual(cv, n, d = NULL, cvlo = 16.6, cvhi = 33.3, nmin = 10, dmin = 50)
 - cvlo, cvhi:
 
   The coefficients of variation, in per cent, up to which an estimate is
-  acceptable and marginal.
+  acceptable and marginal (defaults 16.6 and 33.3).
 
 - nmin, dmin:
 
-  The fewest observations: with the characteristic, and in the domain.
+  The fewest observations: with the characteristic, and in the domain
+  (defaults 10 and 50).
 
 ## Value
 
@@ -57,6 +58,25 @@ Canada's own have changed over the years.
 Errors: `cv` not numeric or negative; `n` or `d` not numeric or
 negative; a threshold that is not one number from 0, or `cvlo` above
 `cvhi`; arguments of different lengths (a length of 1 is repeated).
+
+With \\c\\ = `cv` (per cent), \\n\\, \\d\\ the unweighted counts and the
+thresholds \\c\_\ell\\, \\c_h\\, \\n\_{\min}\\, \\d\_{\min}\\,
+\$\$\mathrm{grade} = \begin{cases} \text{unacceptable} & n \< n\_{\min}
+\text{ or } d \< d\_{\min} \text{ or } c \> c_h \\ \text{marginal} &
+c\_\ell \< c \le c_h \\ \text{acceptable} & c \le c\_\ell
+\end{cases}\$\$ the count condition on \\d\\ applying only when `d` is
+given. The rule takes the coefficient of variation as given: it does not
+compute it, and a coefficient from a design-based variance with few
+degrees of freedom is itself uncertain. Missing values: a missing count
+with \\c \> c_h\\ still gives `"unacceptable"`; otherwise a missing
+count, or a missing `cv` with enough observations, gives `NA`.
+
+**Notation and algorithm.** As in the display: an elementwise comparison
+with the thresholds.
+
+**Assumptions.** The thresholds are a release rule, not a statistical
+test; the grade is only as good as the coefficient of variation
+supplied.
 
 ## References
 

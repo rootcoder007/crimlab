@@ -36,17 +36,18 @@ cxvol(x, by = c("pool", "year"), yterm = TRUE, fam = c("nb", "poisson"), ...)
 
 - by:
 
-  `"pool"` for the years together, `"year"` for each year.
+  `"pool"` (the default) for the years together, `"year"` for each year.
 
 - yterm:
 
   `TRUE` to adjust for the fiscal year in the pooled propensity and
-  count models.
+  count models. Default `TRUE`.
 
 - fam:
 
   The family of
-  [`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md).
+  [`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md):
+  `"nb"` (the default) or `"poisson"`.
 
 - ...:
 
@@ -69,16 +70,93 @@ fits; `by`; `yterm`.
 
 ## Details
 
+It asks whether person-years with complex alert profiles see more
+regional placement changes than comparable person-years without. In
+symbols, with \\\bar v_1\\ and \\\bar v_0\\ the mean changes (`vm`) of
+person-years with and without complex alerts, `crude` is \\\bar v_1 /
+\bar v_0\\ on the whole sample. On the matched frame (`nm` rows), the
+count model is \$\$\log E(v\_{ij} \mid u_j) = \alpha + \beta \\
+cx\_{ij} + w\_{ij}'\gamma + u_j,\$\$ \\w\\ the indicators of age group,
+gender and (with `yterm`) fiscal year, and \\u_j\\ the normal random
+intercept of regional cluster \\j\\ (Poisson or negative binomial,
+[`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md));
+`irr` is \\\exp(\hat\beta)\\, with `lo` and `hi` its interval from
+[`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md).
+With \\m_1\\ and \\m_0\\ the matched means (`vm1m`, `vm0m`), \\q_1\\ and
+\\q_0 = 1 - q_1\\ the matched shares of the two groups (one half each
+after one-to-one matching) and \\K\\ the largest matched count (`ymax`),
+the no-assumption bounds on the average effect are \$\$\[\\ q_1 m_1 -
+q_0 m_0 - q_1 K, \\ q_1 m_1 + q_0 K - q_0 m_0 \\\]\$\$ (`mlo`, `mhi`;
+Manski 1990), and under monotone treatment response and monotone
+treatment selection together the bounds are \\\[0, m_1 - m_0\]\\ (`bhi`
+the upper end; Manski and Pepper 2000). A `bhi` below 0 means the data
+contradict the two assumptions together.
+
+Read `irr` as the ratio of expected changes, complex against not, among
+matched person-years of the same age group, gender and year: above 1,
+more changes with complex alerts. It is an association adjusted for
+those covariates, not the effect of alerts on any one person; alerts and
+placements share causes (behaviour, needs, institution) that the records
+do not hold, which is why the bounds are reported beside it.
+
 A single fiscal year cannot identify a year term: `by = "pool"` with one
 year and `yterm = TRUE` is refused; `by = "year"` drops the term in each
 year and says so. A sample with no complex person-year, or none without,
-is refused, naming it.
+is refused, naming it. A covariate with one value in a sample (one
+gender in a year, say) is left out of that sample's models; a sample
+with one value of every covariate is refused.
+
+## Setting and notation
+
+Person-years \\i\\ in regional clusters \\j\\, with \\cx\_{ij} \in \\0,
+1\\\\ (the treatment \\D\\), the count of regional changes \\v\_{ij}\\
+(`vm`), and covariates \\w\_{ij}\\; the matched frame of `nm` rows; the
+symbols above. The target of the count model is \\\beta\\, the log rate
+ratio of complex alerts given the covariates and the cluster.
+
+## Algorithm
+
+For the pooled sample or each year: (1) the group means and the crude
+ratio; (2) the propensity of `cx` on the covariates by the logistic
+regression of
+[`cbatt()`](https://rootcoder007.github.io/crimlab/reference/cbatt.md)
+and greedy one-to-one matching without replacement (no caliper), treated
+units in decreasing propensity; (3)
+[`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md)
+on the matched frame (Laplace approximation, BFGS); (4) the bounds of
+[`mtrbnd()`](https://rootcoder007.github.io/crimlab/reference/mtrbnd.md)
+from the matched means, shares and largest count. Each step's own
+convergence rules apply.
+
+`proof("cxvol")` names the machine-checked theorems behind this measure.
 
 ## References
+
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with
+Provenance. R package version 1.1.1.
+[doi:10.32614/CRAN.package.rmoriebricklayer](https://doi.org/10.32614/CRAN.package.rmoriebricklayer)
 
 Ruhela, V. S. (2026). Alert complexity and placement volatility in
 Ontario restrictive confinement data. Major research paper, Centre for
 Criminology and Sociolegal Studies, University of Toronto.
+
+Manski, C. F. (1990). Nonparametric bounds on treatment effects.
+*American Economic Review*, 80(2), 319-323.
+
+Manski, C. F. and Pepper, J. V. (2000). Monotone instrumental variables:
+with an application to the returns to schooling. *Econometrica*, 68(4),
+997-1010.
+[doi:10.1111/1468-0262.00144](https://doi.org/10.1111/1468-0262.00144)
+
+## See also
+
+[`otpyr()`](https://rootcoder007.github.io/crimlab/reference/otpyr.md)
+for the person-year table,
+[`cbatt()`](https://rootcoder007.github.io/crimlab/reference/cbatt.md),
+[`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md),
+[`mtrbnd()`](https://rootcoder007.github.io/crimlab/reference/mtrbnd.md),
+[`cxdml()`](https://rootcoder007.github.io/crimlab/reference/cxdml.md),
+[`cxyoy()`](https://rootcoder007.github.io/crimlab/reference/cxyoy.md)
 
 ## Examples
 

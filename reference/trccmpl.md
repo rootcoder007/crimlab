@@ -13,8 +13,12 @@ trccmpl()
 
 ## Value
 
-A data frame with `period`, `yearend`, `completed`, `cumulative` and
-`source`.
+A data frame of four rows (2015-2019, 2020, 2021, 2022): `period`
+(character), `yearend` (integer, the year the period ends), `completed`
+(integer, the Calls judged completed in the period), `cumulative`
+(integer, the running sum of `completed`: 8, 8, 11, 13) and `source`
+(character, the report the count is taken from). The counts are fixed in
+the package; nothing is fetched.
 
 ## Details
 
@@ -26,15 +30,28 @@ each call on their own scales and are copyrighted, so their tables are
 not reproduced. The reports are licensed CC BY-NC 2.5 Canada; the counts
 are facts taken from them, with the reports cited.
 
+## Setting and notation
+
+\\c_t\\ the Calls completed in period \\t\\ and \\C_t = \sum\_{s \le t}
+c_s\\ the running count (`cumulative`).
+
+## Algorithm
+
+A fixed table; `cumulative` is the running sum.
+
+## Assumptions
+
+The counts are the reports' judgements of completion, taken as given.
+
 ## References
 
 Jewell E, Mosby I (2021). Calls to Action Accountability: A 2021 Status
 Update on Reconciliation. Yellowhead Institute, Toronto Metropolitan
 University.
 
-Jewell E, Mosby I (2022). Calls to Action Accountability: A 2022 Status
-Update on Reconciliation. Yellowhead Institute, Toronto Metropolitan
-University.
+Jewell E, Mosby I (eds.) (2022). Calls to Action Accountability: A 2022
+Status Update on Reconciliation. Yellowhead Institute, Toronto
+Metropolitan University.
 
 Truth and Reconciliation Commission of Canada (2015). Truth and
 Reconciliation Commission of Canada: Calls to Action. Winnipeg.

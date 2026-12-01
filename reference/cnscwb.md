@@ -11,7 +11,7 @@ each geography and group.
 cnscwb(
   x,
   dwell = NULL,
-  groups = c("First Nations", "Métis", "Inuit", "Non-Indigenous"),
+  groups = c("First Nations", "M\u00e9tis", "Inuit", "Non-Indigenous"),
   bounds = c(2650, 75000),
   resid = "Total - Residence on or off reserve",
   minpop = 250
@@ -41,6 +41,7 @@ cnscwb(
 
   Income bounds of
   [`cwbscr`](https://rootcoder007.github.io/crimlab/reference/cwbscr.md).
+  Default `c(2650, 75000)`.
 
 - resid:
 
@@ -104,10 +105,43 @@ but not the Department's index, and never as a measure of the wellness
 of First Nations, Metis or Inuit people as they define it (see
 [`cwbscr`](https://rootcoder007.github.io/crimlab/reference/cwbscr.md)).
 
+In symbols, for one group in one geography, with \\N_r\\ the income
+recipients, \\\bar I\\ their average income, \\P\\ the population in
+private households, \\(a, b)\\ = `bounds` and all other inputs in per
+cent, \$\$y = \frac{N_r \bar I}{P}, \quad \mathrm{income} =
+\min\Big(100, \max\Big(0, 100\\\frac{\log y - \log a}{\log b - \log
+a}\Big)\Big),\$\$ \$\$\mathrm{education} = \tfrac23 h + \tfrac13 u,
+\quad \mathrm{housing} = \tfrac12 q + \tfrac12 c, \quad \mathrm{labour}
+= \tfrac12 \pi + \tfrac12 (100 - \upsilon),\$\$ \\h\\ = `highsch25p`,
+\\u\\ = `uni25p`, \\q\\ = `notcro`, \\c\\ = `nomajrep`, \\\pi\\ the
+participation and \\\upsilon\\ the unemployment rate, and
+\\\mathrm{cwb}\\ the mean of the four components (`NA` if any is `NA`,
+or when \\P \<\\ `minpop`). No standard error is given: the long-form
+(25 per cent sample) inputs carry sampling and rounding error that the
+score does not show.
+
+## Setting and notation
+
+For one group in one geography, the symbols of the formulas below:
+\\N_r\\, \\\bar I\\, \\P\\, \\(a, b)\\, \\y\\, \\h\\, \\u\\, \\q\\,
+\\c\\, \\\pi\\, \\\upsilon\\, all published figures (percentages in per
+cent).
+
+## Algorithm
+
+Closed forms per geography and group, geographies matched by DGUID.
+
+## Assumptions
+
+The published profile figures stand for the census microdata the index
+is defined on; the departures listed above (age ranges, household
+housing figures) are accepted as approximations.
+
 ## References
 
 Indigenous Services Canada (2019). Report on trends in First Nations
-communities, 1981 to 2016 (Community Well-Being index).  
+communities, 1981 to 2016 (Community Well-Being index). Catalogue no.
+R122-2/2019E-PDF.  
 sac-isc.gc.ca/eng/1345816651029/1557323327644
 
 ## See also

@@ -22,7 +22,9 @@ ovrchk(data, schema = ovrsch(), shape = NULL)
 
   The fields, as
   [`ovrsch()`](https://rootcoder007.github.io/crimlab/reference/ovrsch.md)
-  gives them; only `name` and `rule` are read.
+  gives them; only `name` and `rule` are read. Default
+  [`ovrsch()`](https://rootcoder007.github.io/crimlab/reference/ovrsch.md),
+  the SIU preset.
 
 - shape:
 
@@ -30,9 +32,11 @@ ovrchk(data, schema = ovrsch(), shape = NULL)
 
 ## Value
 
-A data frame with one row per row of `data`: `row`, `issues` (how many
-cells are flagged) and `what` (each flagged column with its form,
-`"date_of_incident_iso: date"`, separated by `"; "`).
+A data frame with one row per row of `data`: `row` (integer, the row
+number), `issues` (integer, how many cells are flagged) and `what`
+(character: each flagged column with its form, `date`, `count`, `flag`
+or `shape`, as in `"date_of_incident_iso: date"`, separated by `"; "`;
+`""` when none).
 
 ## Details
 

@@ -37,7 +37,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -51,7 +51,7 @@ the plain number.
 ## Details
 
 Levin's formula (Levin 1953; Rothman, Greenland and Lash 2008, chapter
-5): \$\$PAF = p (RR - 1) / (1 + p (RR - 1)),\$\$ with \\p\\ the
+5): \$\$PAF = \frac{p (RR - 1)}{1 + p (RR - 1)},\$\$ with \\p\\ the
 proportion exposed. With everyone exposed it is \\1 - 1/RR\\. It assumes
 the relative risk is causal and unconfounded and that removing the
 exposure changes nothing else. A relative risk below 1 gives a negative
@@ -64,11 +64,40 @@ Refusals: an `rr` or limit that is not a single finite positive number
 (logical values included), a prevalence outside \\\[0, 1\]\\, only one
 of the two limits, or limits that do not enclose `rr`.
 
+## Setting and notation
+
+A population in which a share \\p\\ (`expoprev`) is exposed, the risk of
+the outcome among the exposed being \\RR\\ (`rr`) times that among the
+unexposed, \\\pi_0\\. The total risk is \\\pi_0 \\1 + p (RR - 1)\\\\,
+and the attributable fraction is the share of it that removing the
+exposure removes, \\\\\pi_0 (1 + p (RR - 1)) - \pi_0\\ / \\\pi_0 (1 + p
+(RR - 1))\\\\, which is Levin's formula. With limits \\RR\_{lo} \le RR
+\le RR\_{up}\\, the interval is \\\[PAF(RR\_{lo}), PAF(RR\_{up})\]\\ at
+the same \\p\\: monotone in \\RR\\ for \\p \> 0\\; the uncertainty of
+\\p\\ is not carried.
+
+## Algorithm
+
+The formula, evaluated once for the estimate and once for each limit.
+With \\p = 0\\ the fraction and its limits are 0.
+
+## Assumptions
+
+\\RR\\ is the causal relative risk of the exposure in this population,
+adjusted for confounders, and \\p\\ is the prevalence in the population
+(not among the cases: with the prevalence among cases Miettinen's form
+\\p_c (RR - 1) / RR\\ applies, and Levin's formula with an adjusted
+\\RR\\ is biased when there is confounding). The exposure is binary; for
+a graded exposure use the relative risk at each level and sum.
+
 ## References
 
-Rothman, K. J., Greenland, S. and Lash, T. L. (2008). Modern
-Epidemiology, 3rd ed., chapter 5. Levin, M. L. (1953). The occurrence of
-lung cancer in man. Acta Unio Internationalis Contra Cancrum 9, 531-541.
+Levin, M. L. (1953). The occurrence of lung cancer in man. *Acta Unio
+Internationalis Contra Cancrum*, 9, 531-541.
+
+Rothman, K. J., Greenland, S. and Lash, T. L. (2008). *Modern
+Epidemiology*, 3rd ed. Philadelphia: Lippincott Williams and Wilkins.
+Chapter 5.
 
 ## See also
 

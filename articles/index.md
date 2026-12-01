@@ -6,12 +6,18 @@
   crimlab](https://rootcoder007.github.io/crimlab/articles/crimlab.md):
 - [Disparities, benchmarks and checks of a reported
   number](https://rootcoder007.github.io/crimlab/articles/disparities-and-checks.md):
-- [Forensic evidence: likelihood ratios and their
-  calibration](https://rootcoder007.github.io/crimlab/articles/forensics.md):
+- [Forensic evidence and forensic
+  accounting](https://rootcoder007.github.io/crimlab/articles/forensics.md):
+- [Forensic statistics, chapter by
+  chapter](https://rootcoder007.github.io/crimlab/articles/forensic-statistics.md):
 - [Eyewitness identification, toxicology and
   taphonomy](https://rootcoder007.github.io/crimlab/articles/eyewitness-and-toxicology.md):
 - [Policing, police-reported crime and
   deterrence](https://rootcoder007.github.io/crimlab/articles/policing-and-deterrence.md):
+- [Queues, staffing and patrol
+  allocation](https://rootcoder007.github.io/crimlab/articles/queues-and-staffing.md):
+- [Road safety: exposure, screening and
+  before-after](https://rootcoder007.github.io/crimlab/articles/road-safety.md):
 - [Corrections, custody and court
   flow](https://rootcoder007.github.io/crimlab/articles/corrections-and-custody.md):
 - [Placement volatility and alert
@@ -24,10 +30,14 @@
   centrography](https://rootcoder007.github.io/crimlab/articles/spatial-geometry.md):
 - [Spatial crime analysis: hot spots, clusters and near
   repeats](https://rootcoder007.github.io/crimlab/articles/spatial-crime-analysis.md):
+- [CrimeStat-style spatial
+  analysis](https://rootcoder007.github.io/crimlab/articles/crimestat-methods.md):
 - [Geostatistics and spatial
   epidemiology](https://rootcoder007.github.io/crimlab/articles/geostatistics-and-epidemiology.md):
 - [Risk tools and predictive
   policing](https://rootcoder007.github.io/crimlab/articles/risk-tools.md):
+- [Risk forecasts with statistical
+  learning](https://rootcoder007.github.io/crimlab/articles/risk-forecasts.md):
 - [Counts, rates, concentration and published
   tables](https://rootcoder007.github.io/crimlab/articles/counts-rates-and-tables.md):
 - [Change tables, drift between releases and region
@@ -54,7 +64,13 @@
   rescue](https://rootcoder007.github.io/crimlab/articles/environmental-crime-and-rescue.md):
 - [Scaling and ideal
   points](https://rootcoder007.github.io/crimlab/articles/scaling.md):
+- [Multidimensional scaling and its
+  uncertainty](https://rootcoder007.github.io/crimlab/articles/mds-configurations.md):
 - [Police oversight reports and open
   data](https://rootcoder007.github.io/crimlab/articles/oversight-reports.md):
+- [Shoeprints, images and voice
+  comparison](https://rootcoder007.github.io/crimlab/articles/shoeprints-and-voice.md):
+- [Police operations, traffic and crash
+  models](https://rootcoder007.github.io/crimlab/articles/police-operations-and-crashes.md):
 - [Plot helpers, proofs and the
   rest](https://rootcoder007.github.io/crimlab/articles/plots-and-proofs.md):

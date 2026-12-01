@@ -7,7 +7,9 @@ or a cluster number per point. Each cluster has its own colour and point
 shape (so the clusters read in grey print too) and its number at its
 centre, the mean of its points; noise is drawn as grey crosses. The box
 and the cluster centres are computed by the compiled kernel; R only
-draws. [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
+draws. The plot is in the coordinates of the points (x horizontal, y
+vertical, one unit the same length on both); no axes are drawn.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a
 [`dbscn()`](https://rootcoder007.github.io/crimlab/reference/dbscn.md)
 result draws it through `ptmap()`, given the points it was found in.
 
@@ -68,6 +70,20 @@ cluster or `NA`, `col` and `pch` as drawn); `cent`, one row per cluster
 number from 1 to the largest (`cl`, the centre `x` and `y`, `NaN` for a
 number no point has, and `n` its points); and `bbox`, the box drawn
 (`xmin`, `xmax`, `ymin`, `ymax`).
+
+## Setting and notation
+
+Points \\s_i = (x_i, y_i)\\, clusters \\g\\ (noise apart), \\n_g\\ the
+points of cluster \\g\\, its centre \\\bar s_g = n_g^{-1} \sum\_{i \in
+g} s_i\\.
+
+## Algorithm
+
+The bounding box and the centres in closed form; then the drawing.
+
+## Assumptions
+
+None: the map shows the points and the clusters given.
 
 ## Examples
 

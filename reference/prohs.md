@@ -6,14 +6,21 @@ burglary for a few weeks (the near-repeat pattern), so Bowers, Johnson
 and Pease (2004) score each cell of a grid by the recent incidents near
 it, each weighted down with its distance and its age: \$\$risk(u) =
 \sum_j \frac{1}{1 + d_j / cell} \cdot \frac{1}{1 + (at - t_j) /
-tunit}\$\$ over the incidents `j` of the `tw` time units before `at`
-whose distance `d_j` from the cell's centre is at most `bw` (in the
-paper, cells of 50 metres, 400 metres, two months, distances in cells
-and ages in weeks). The `top` share of the cells with the highest risk
-are the hot cells, and the incidents of the following `ahead` time units
-test them: the share of those incidents that fell in hot cells (the hit
-rate) and that share over the hot cells' share of the area, the
-predictive accuracy index of Chainey, Tompson and Uhlig (2008).
+tunit}\$\$ over the incidents \\j\\ with times \\t_j\\ in \\\[at - tw,
+at)\\ whose distance \\d_j\\ from the centre of cell \\u\\ is at most
+`bw` (an incident just outside `win` still raises the cells near the
+edge) (in the paper, cells of 50 metres, 400 metres, two months,
+distances in cells and ages in weeks). The `top` share of the cells with
+the highest risk are the hot cells, and the incidents of the following
+`ahead` time units test them: the share of those incidents that fell in
+hot cells (the hit rate) and that share over the hot cells' share of the
+area, the predictive accuracy index of Chainey, Tompson and Uhlig
+(2008): \$\$\mathrm{hit} = \frac{h}{N}, \quad \mathrm{area} =
+\frac{c_h}{C}, \quad \mathrm{pai} = \frac{h / N}{c_h / C},\$\$ with
+\\N\\ the incidents in \\\[at, at + ahead)\\ inside `win`, \\h\\ those
+in hot cells, \\c_h\\ the hot cells and \\C\\ all cells. A PAI of 1 is
+what cells picked at random give; higher is better. Cells with no risk
+are never hot, so fewer than `top` of the cells can be.
 
 ## Usage
 
@@ -69,21 +76,21 @@ prohs(
 - tw:
 
   The time before `at` within which an incident counts: one positive
-  number.
+  number. Default 60.
 
 - tunit:
 
-  The unit of age in the weight (7 for weeks when `t` is in days): one
-  positive number.
+  The unit of age in the weight (7, the default, for weeks when `t` is
+  in days): one positive number.
 
 - top:
 
-  The share of the cells marked hot: above 0 and at most 1.
+  The share of the cells marked hot: above 0 and at most 1. Default 0.1.
 
 - ahead:
 
-  The time after `at` whose incidents test the forecast: one number from
-  0.
+  The time after `at` whose incidents test the forecast: one number
+  from 0. Default 7.
 
 ## Value
 
@@ -94,6 +101,38 @@ column per `y`; `hot`, a logical matrix of the hot cells (the
 `eval`, a named vector: `n`, the incidents in `[at, at + ahead)` inside
 `win`, `hits`, those in hot cells, `hit`, `area` (the hot share of the
 cells) and `pai`; and `par`.
+
+## Details
+
+**Setting and notation.** Incidents \\j\\ at \\s_j\\ and times \\t_j\\;
+`win` \\= (x_0, x_1, y_0, y_1)\\; the grid has \\n_x = \lceil (x_1 -
+x_0) / \mathrm{cell} \rceil\\ columns and \\n_y\\ rows likewise, cell
+\\(a, b)\\ the half-open square \\\[x_0 + a\\ \mathrm{cell}, x_0 + (a +
+1)\mathrm{cell}) \times \[y_0 + b\\ \mathrm{cell}, y_0 + (b +
+1)\mathrm{cell})\\ with centre \\u\\, so the last column and row may
+reach past `win`; \\d_j = \lVert u - s_j \rVert\\ (Euclidean), \\C = n_x
+n_y\\. A test incident counts in \\N\\ when its time is in \\\[at, at +
+ahead)\\ and it lies in a cell of the grid.
+
+**Algorithm.** Each recent incident adds to the cells within \\\lceil bw
+/ cell \rceil + 1\\ cells of its own (those with \\d_j \le bw\\): \\O(n
+(bw / cell)^2)\\. The cells are ranked by risk with a stable sort (ties
+by position, column-major), the first \\\lceil top \cdot C \rceil\\ with
+a positive risk are hot; `hit` is `NaN` when \\N = 0\\, `pai` also when
+no cell is hot. Nothing is estimated: no standard error.
+
+**Assumptions.** The near-repeat pattern (risk raised near recent
+incidents, decaying with distance and time as the two weights say) holds
+in the place and period; the incidents are recorded where and when they
+happened.
+
+The map forecasts where recorded incidents are likely; it says nothing
+about any person in a hot cell, and patrols sent to hot cells record
+more there, which can make the next forecast look better than it is.
+
+Errors: non-finite places or times, `cell`, `bw`, `tw` or `tunit` not
+above 0, `top` outside (0, 1\], `ahead` below 0, a grid of more than 1e8
+cells.
 
 ## References
 

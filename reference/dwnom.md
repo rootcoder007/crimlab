@@ -24,17 +24,29 @@ dwnom(votes, ndim = 2, maxit = 100)
 
 - ndim:
 
-  The number of dimensions; `ndim` times the points scaled must be at
-  most 67108864 (2^26).
+  The number of dimensions (default 2).
 
 - maxit:
 
-  The sweeps.
+  The sweeps (default 100).
 
 ## Value
 
 A list of class `dwnom`: `ideal`, `weights`, `normals`, `mids` (the
 outcome midpoints), `cuts`, `loglik`, `gmp` and `ndim`.
+
+## Details
+
+**Notation.** Legislators \\i\\, votes \\j\\, ideal points \\x_i \in
+\mathbb{R}^d\\, normals \\n_j\\, midpoints \\m_j\\; the outcome
+locations \\m_j \pm n_j / 2\\.
+
+**Algorithm.** Exactly `maxit` sweeps of the fixed-point updates above;
+no likelihood is maximised and there is no convergence test.
+
+**Assumptions.** A heuristic in the family of DW-NOMINATE, not its
+estimator: no dynamics over Congresses, no estimated \\\beta\\ or
+weights; the space is identified up to rotation and reflection.
 
 ## References
 
@@ -44,23 +56,29 @@ History of Roll Call Voting*. Oxford University Press.
 ## See also
 
 Other scaling:
+[`addcst()`](https://rootcoder007.github.io/crimlab/reference/addcst.md),
 [`amscal()`](https://rootcoder007.github.io/crimlab/reference/amscal.md),
 [`anchv()`](https://rootcoder007.github.io/crimlab/reference/anchv.md),
 [`anomin()`](https://rootcoder007.github.io/crimlab/reference/anomin.md),
+[`asymds()`](https://rootcoder007.github.io/crimlab/reference/asymds.md),
 [`bamscl()`](https://rootcoder007.github.io/crimlab/reference/bamscl.md),
 [`bbscal()`](https://rootcoder007.github.io/crimlab/reference/bbscal.md),
 [`bmdsf()`](https://rootcoder007.github.io/crimlab/reference/bmdsf.md),
 [`bunfld()`](https://rootcoder007.github.io/crimlab/reference/bunfld.md),
 [`cjrirt()`](https://rootcoder007.github.io/crimlab/reference/cjrirt.md),
 [`cmdsf()`](https://rootcoder007.github.io/crimlab/reference/cmdsf.md),
+[`corran()`](https://rootcoder007.github.io/crimlab/reference/corran.md),
 [`cutlns()`](https://rootcoder007.github.io/crimlab/reference/cutlns.md),
 [`dblctr()`](https://rootcoder007.github.io/crimlab/reference/dblctr.md),
 [`dynirt()`](https://rootcoder007.github.io/crimlab/reference/dynirt.md),
+[`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md),
 [`indscl()`](https://rootcoder007.github.io/crimlab/reference/indscl.md),
 [`ipsrec()`](https://rootcoder007.github.io/crimlab/reference/ipsrec.md),
 [`irtem()`](https://rootcoder007.github.io/crimlab/reference/irtem.md),
 [`irtlik()`](https://rootcoder007.github.io/crimlab/reference/irtlik.md),
 [`irtpst()`](https://rootcoder007.github.io/crimlab/reference/irtpst.md),
+[`losord()`](https://rootcoder007.github.io/crimlab/reference/losord.md),
+[`mdsbt()`](https://rootcoder007.github.io/crimlab/reference/mdsbt.md),
 [`mdsfit()`](https://rootcoder007.github.io/crimlab/reference/mdsfit.md),
 [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md),
 [`nmdsf()`](https://rootcoder007.github.io/crimlab/reference/nmdsf.md),
@@ -74,10 +92,14 @@ Other scaling:
 [`ordocl()`](https://rootcoder007.github.io/crimlab/reference/ordocl.md),
 [`procrs()`](https://rootcoder007.github.io/crimlab/reference/procrs.md),
 [`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md),
+[`shpfit()`](https://rootcoder007.github.io/crimlab/reference/shpfit.md),
 [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md),
 [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md),
+[`udscl()`](https://rootcoder007.github.io/crimlab/reference/udscl.md),
 [`unfstr()`](https://rootcoder007.github.io/crimlab/reference/unfstr.md),
+[`vecunf()`](https://rootcoder007.github.io/crimlab/reference/vecunf.md),
 [`votagr()`](https://rootcoder007.github.io/crimlab/reference/votagr.md),
+[`webip()`](https://rootcoder007.github.io/crimlab/reference/webip.md),
 [`wrdfsh()`](https://rootcoder007.github.io/crimlab/reference/wrdfsh.md)
 
 ## Examples

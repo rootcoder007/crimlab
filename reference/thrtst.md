@@ -46,46 +46,47 @@ thrtst(
 
 - area:
 
-  `NULL` or the area (department, precinct) of each row: labels.
+  `NULL` (default; one area, with which the threshold model is not
+  identified) or the area (department, precinct) of each row: labels.
 
 - off:
 
-  `NULL` or the group of the officers of each row: labels, two groups at
-  least.
+  `NULL` (default; no rank-order tests) or the group of the officers of
+  each row: labels, two groups at least.
 
 - ref:
 
-  The reference group: a label or a position; the first group by
-  default.
+  The reference group: a label or a position; `NULL` (default) takes the
+  first group.
 
 - level:
 
   The confidence level of the intervals: one number strictly between 0
-  and 1.
+  and 1 (default 0.95).
 
 - maxit:
 
   The quasi-Newton steps of each of the three starts of each fit: one
-  whole number from 1.
+  whole number from 1 (default 2000).
 
 - rank:
 
   `"pair"` or `"joint"`: the rank-order test by pairs of officer groups
-  or for all of them at once.
+  or for all of them at once (default `"pair"`).
 
 - fit:
 
   `"ml"` or `"bayes"`: the threshold model by maximum likelihood or by
-  Bayesian inference.
+  Bayesian inference (default `"ml"`).
 
 - chains:
 
-  The chains of the Bayesian fit: one whole number from 2.
+  The chains of the Bayesian fit: one whole number from 2 (default 4).
 
 - iter:
 
   The steps of each chain, half of them warm-up: one whole number from
-  20.
+  20 (default 1000).
 
 - seed:
 
@@ -122,9 +123,11 @@ columns `group`, `thr`, `se`, `lo`, `hi`, `diff`, `dse`, `dlo` and
 - The outcome (hit-rate) test of Knowles, Persico and Todd (2001): if
   officers search whenever the chance of finding something is high
   enough, a group searched on less evidence shows a lower hit rate. The
-  hit rate of each group is compared with the reference group's
-  (difference, Wald standard error, z and two-sided p) and all groups
-  together by Pearson's chi-square of hits and misses among the
+  hit rate \\h_g = H_g / S_g\\ of each group (\\H_g\\ hits in \\S_g\\
+  searches) is compared with the reference group's by \\z = (h_g - h_0)
+  / \sqrt{h_g (1 - h_g) / S_g + h_0 (1 - h_0) / S_0}\\ (difference,
+  unpooled Wald standard error, z and two-sided normal p), and all
+  groups together by Pearson's chi-square of hits and misses among the
   searched. A hit rate can differ between groups that face the same
   threshold when their risks are spread differently (the problem of
   infra-marginality), which the threshold test addresses.
@@ -228,6 +231,24 @@ model, not of the sampler.
 Rows are cells of a table (or single stops, with counts of 0 and 1):
 rows of the same group and area (and officer group) add up.
 
+The outcome test and the threshold test are rows 7 and 8 of the summary
+of tests in Barocas, Hardt and Narayanan (2023, Table 7.1), which notes
+infra-marginality as the limit of the first.
+
+## Notation, algorithm and assumptions
+
+Groups \\g\\ (the reference \\0\\), areas, and officer groups; \\S_g\\
+searches and \\H_g\\ hits as above. The outcome test is closed form
+(two-sample normal statistic of proportions, asymptotic); the
+maximum-likelihood threshold fit is a numerical maximisation with at
+most `maxit` steps, reported with `conv`; the Bayesian fit is the
+sampler described above. The outcome test assumes that officers search
+when the chance of a hit passes one threshold and suffers from
+infra-marginality (a group's mean hit rate can differ without any
+difference in thresholds); the threshold test assumes its signal
+distributions are correct, so its answer is model-based; both treat
+searches as independent.
+
 ## References
 
 Knowles, J., Persico, N. and Todd, P. (2001). Racial bias in motor
@@ -255,6 +276,10 @@ Hall/CRC. [doi:10.1201/b16018](https://doi.org/10.1201/b16018)
 Hoffman, M. D. and Gelman, A. (2014). The No-U-Turn sampler: adaptively
 setting path lengths in Hamiltonian Monte Carlo. *Journal of Machine
 Learning Research*, 15, 1593-1623.
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
 
 ## Examples
 

@@ -40,7 +40,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -51,11 +51,11 @@ A data frame of class `c("topcors", "data.frame")` with `x` and `y`
 
 ## Details
 
-Spearman is the default deliberately. Pearson measures LINEAR
-association only, so it understates a relationship that is perfectly
-monotone but curved, and a single outlier can manufacture or destroy it.
-On data you have not yet inspected – which is the situation this
-function is for – the rank correlation is the safer question to ask.
+Spearman is the default. Pearson measures linear association only, so it
+understates a relationship that is perfectly monotone but curved, and a
+single outlier can manufacture or destroy it. On data not yet inspected,
+the case this function is for, the rank correlation is the safer
+measure.
 
 Non-numeric columns are ignored. Each pair uses the rows where both
 values are present; a pair with fewer than three such rows, or with a
@@ -68,6 +68,25 @@ gives every pair, with the number of rows behind each.
 Errors: `data` not a data frame; fewer than two numeric columns; `n` not
 one positive whole number; `minabs` not one number in \\\[0, 1\]\\; an
 invalid `mthd`.
+
+## Setting and notation
+
+As in
+[`cortbl()`](https://rootcoder007.github.io/crimlab/reference/cortbl.md):
+\\r\_{jk}\\ over the complete rows of each pair; the pairs ranked by
+\\\|r\_{jk}\|\\.
+
+## Algorithm
+
+The correlations of
+[`cortbl()`](https://rootcoder007.github.io/crimlab/reference/cortbl.md)
+with three complete pairs at least, the pairs with \\\|r\| \ge\\
+`minabs` kept, sorted by \\\|r\|\\ decreasing, the first `n` returned.
+
+## Assumptions
+
+Descriptive; the largest of many correlations is biased upwards (a
+selection effect), so a strong pair on few rows may be chance.
 
 ## See also
 

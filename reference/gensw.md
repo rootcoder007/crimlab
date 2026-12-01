@@ -35,15 +35,16 @@ print(x, ...)
 
 - target:
 
-  `"generalize"` or `"transport"`.
+  `"generalize"` or `"transport"`. Default `"generalize"`.
 
 - trim:
 
-  The bound of the scores, from 0 to below 0.5.
+  The bound of the scores, from 0 to below 0.5. Default `0`.
 
 - bins:
 
-  The bins of Tipton's index: a whole number from 1 to 10000.
+  The bins of Tipton's index: a whole number from 1 to 10000. Default
+  `10`.
 
 - ...:
 
@@ -51,10 +52,11 @@ print(x, ...)
 
 ## Value
 
-An object of class `gensw`, a list: `ps` and `w`, one per row; `coef`,
-the sampling model's coefficients; `diag`, a named vector (`ntrial`,
-`ntarget`, `smd`, `dmean`, `gindex`, `ess`); `bal`, a data frame (`var`,
-`target`, `trial`, `wtrial`, `smd`, `wsmd`); and `target`.
+An object of class `gensw`, a list: `ps` (the score \\e_i\\) and `w`
+(the weight, 0 outside the trial), one per row; `coef`, the sampling
+model's coefficients; `diag`, a named vector (`ntrial`, `ntarget`,
+`smd`, `dmean`, `gindex`, `ess`); `bal`, a data frame (`var`, `target`,
+`trial`, `wtrial`, `smd`, `wsmd`); and `target`.
 
 ## Details
 
@@ -75,6 +77,58 @@ number of trial units under the weights. `bal` gives each covariate's
 mean in the target and in the trial, unweighted and weighted, with the
 standardised differences from the target (over its standard deviation in
 the target).
+
+In symbols, with \\S_i\\ the trial indicator, \\x_i\\ the covariates,
+\\\hat\beta\\ the maximum-likelihood logistic fit and \\t\\ the trim,
+\$\$e_i = \min\\1 - t, \max\[t, \mathrm{logit}^{-1}(\hat\beta_0 +
+x_i^\top \hat\beta)\]\\,\$\$ and a trial unit's weight is \\w_i = 1 /
+e_i\\ (generalise) or \\w_i = (1 - e_i) / e_i\\ (transport). With
+\\\mathcal{T}\\ the target rows (\\N_T\\ of them), \\n_1\\ the trial
+units and \\\ell_i = \mathrm{logit}(e_i)\\, \$\$\mathrm{smd} =
+\frac{\bar\ell\_{\mathrm{trial}} -
+\bar\ell\_{\mathcal{T}}}{s\_{\mathcal{T}}(\ell)}, \quad \mathrm{gindex}
+= \sum\_{b=1}^{B} \sqrt{f\_{1b} f\_{Tb}}, \quad \mathrm{ess} =
+\frac{(\sum_i w_i)^2}{\sum_i w_i^2},\$\$ with \\s\_{\mathcal{T}}\\ the
+standard deviation (divisor \\N_T - 1\\) in the target and \\f\_{1b}\\,
+\\f\_{Tb}\\ the shares of the trial and of the target whose scores fall
+in bin \\b\\ of \\B\\ equal-width bins over the range of all the scores.
+The weighted trial mean of a covariate in `bal` is \\\sum_i w_i x\_{ij}
+/ \sum_i w_i\\ over the trial.
+
+The weights remove differences in the covariates of the model only. A
+low index, a large `smd` or a small `ess` says the trial covers part of
+the target poorly; the weights then rest on few units, and an estimate
+carried to the target is fragile.
+
+Errors: `s` not 0 or 1, or all one value; `s` among `x`; columns that
+are missing or not numbers; `trim` outside \\\[0, 0.5)\\; `bins` not a
+whole number from 1 to 10000; covariates that separate the trial from
+the rest or are collinear (the sampling model cannot be fitted).
+
+## Setting and notation
+
+Rows \\i = 1, \dots, n\\; \\S_i \in \\0, 1\\\\ the trial indicator,
+\\x_i \in \mathbb{R}^p\\ the covariates, \\e_i\\ the trimmed sampling
+score, \\w_i\\ the weight, \\\mathcal{T}\\ the target rows, \\B\\ the
+bins (`bins`). The estimand the weights serve is a mean over the target,
+such as the target average treatment effect \\E\[Y(1) - Y(0) \mid
+\mathcal{T}\]\\; no outcome is used here.
+
+## Algorithm
+
+The maximum-likelihood logistic regression of
+[`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md)
+in the compiled core (tolerance \\10^{-10}\\, at most 50 iterations;
+refused when the covariates separate the trial from the rest), then the
+closed forms above.
+
+## Assumptions
+
+Generalising with these weights assumes that, given \\x\\, trial
+membership is independent of the treatment effect (no unmeasured effect
+modifier differs between trial and target), positivity (every target
+unit has \\P(S = 1 \mid x) \> 0\\), and a correctly specified logistic
+model for \\S\\.
 
 ## References
 
@@ -99,6 +153,11 @@ transportability. In Zubizarreta, J. R., Stuart, E. A., Small, D. S. and
 Rosenbaum, P. R. (eds), *Handbook of Matching and Weighting Adjustments
 for Causal Inference*, ch. 3. Chapman and Hall/CRC.
 [doi:10.1201/9781003102670](https://doi.org/10.1201/9781003102670)
+
+## See also
+
+[`trnsp()`](https://rootcoder007.github.io/crimlab/reference/trnsp.md)
+for the effect carried to the target with these weights.
 
 ## Examples
 

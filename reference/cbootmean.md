@@ -23,12 +23,12 @@ cbootmean(x, B = 1000L, seed = 42L)
 
 - B:
 
-  The number of replicates, one whole number from 1.
+  The number of replicates, one whole number from 1: 1000 by default.
 
 - seed:
 
   The seed of the core's generator, one whole number from 0, below
-  \\2^{53}\\.
+  \\2^{53}\\; 42 by default.
 
 ## Value
 
@@ -44,10 +44,20 @@ first `B` for a seed are the same whatever larger `B` is asked for. An
 empty `x` gives `B` values of `NaN`; an `NA` in `x` makes every
 replicate that draws it `NA`. A long run can be interrupted.
 
+Notation: \\x_1, \dots, x_n\\, \\B\\ replicates, \\\bar x^\*\_b = n^{-1}
+\sum_i x\_{I\_{bi}}\\ with \\I\_{bi}\\ independent and uniform on \\\\1,
+\dots, n\\\\. The bootstrap standard error of the mean, the standard
+deviation of the replicates, is left to the caller; as \\B\\ grows it
+approaches the plug-in \\\\n^{-2} \sum_i (x_i - \bar x)^2\\^{1/2}\\.
+Algorithm: \\O(n B)\\. Assumptions: the values are an independent,
+identically distributed sample; with dependent rows (clusters, time
+series) the replicates understate the spread.
+
 ## References
 
-Efron B, Tibshirani RJ (1993). *An Introduction to the Bootstrap*.
-Chapman and Hall.
+Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the
+Bootstrap*. Chapman and Hall, New York.
+[doi:10.1201/9780429246593](https://doi.org/10.1201/9780429246593)
 
 ## Examples
 

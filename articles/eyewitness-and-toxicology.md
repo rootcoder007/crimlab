@@ -43,13 +43,30 @@ pick <- ifelse(tp == 1, sample(ch, n, TRUE, c(0.5, 0.15, 0.35)),
 conf <- ifelse(pick == "none", NA, sample(1:5, n, TRUE))
 r <- lnroc(tp, pick, conf, proc = proc, nboot = 200, seed = 1)
 r$pauc
-#>   proc    pauc          se          lo         hi   diff         dse         p
-#> 1  seq 0.02375 0.006495450 0.011019152 0.03648085  0.000          NA        NA
-#> 2  sim 0.01475 0.004086343 0.006740914 0.02275909 -0.009 0.007738077 0.2447972
+#>   proc    pauc          se          lo         hi   diff         dse         p   dpp
+#> 1  seq 0.02375 0.006495450 0.011019152 0.03648085  0.000          NA        NA 0.724
+#> 2  sim 0.01475 0.004086343 0.006740914 0.02275909 -0.009 0.007738077 0.2447972 0.792
 plot(r$roc$far, r$roc$hr, col = factor(r$roc$proc))
 ```
 
 ![](eyewitness-and-toxicology_files/figure-html/lnroc-1.png)
+
+``` r
+
+# predictive values if one lineup in three holds the culprit
+lnroc(tp, pick, conf, proc = proc, prev = 1 / 3)$roc
+#>    proc conf   hr  far        dr    dprime  dpp       ppv       npv
+#> 1   seq    5 0.12 0.01 12.000000 1.1513611 0.89 0.8571429 0.6923077
+#> 2   seq    4 0.24 0.02 12.000000 1.3474463 0.78 0.8571429 0.7205882
+#> 3   seq    3 0.33 0.05  6.600000 1.2049405 0.72 0.7674419 0.7392996
+#> 4   seq    2 0.41 0.06  6.833333 1.3272286 0.65 0.7735849 0.7611336
+#> 5   seq    1 0.50 0.08  6.250000 1.4050716 0.58 0.7575758 0.7863248
+#> 6   sim    5 0.11 0.00       Inf       Inf 0.89 1.0000000 0.6920415
+#> 7   sim    4 0.22 0.06  3.666667 0.7825804 0.84 0.6470588 0.7067669
+#> 8   sim    3 0.31 0.10  3.100000 0.7857012 0.79 0.6078431 0.7228916
+#> 9   sim    2 0.37 0.13  2.846154 0.7945378 0.76 0.5873016 0.7341772
+#> 10  sim    1 0.47 0.15  3.133333 0.9611635 0.68 0.6103896 0.7623318
+```
 
 ``` r
 
@@ -65,8 +82,7 @@ Asks whether a lineup singles out its suspect. People who never saw the
 crime (mock witnesses) read the witness’s description and pick the
 lineup member who fits it best; in a fair lineup of `k` they pick each
 member about equally often. A choice of 0 records a mock witness who
-chose no one. With `n` mock witnesses, `m` of whom chose a member, and
-`o_i` the choices of member `i`:
+chose no one.
 
 ``` r
 
@@ -98,9 +114,7 @@ analyte to internal standard peak-area ratio say, against the known
 concentration of each calibrator) by weighted least squares, and reads
 unknown samples off it. Weights `1/x^2` or `1/x` keep the precise low
 calibrators from being swamped by the high ones, as is usual when the
-error grows with the concentration. The limits of detection and of
-quantitation follow the calibration-curve rule of ICH Q2: `k[1]` and
-`k[2]` (3.3 and 10) times the residual standard error over the slope.
+error grows with the concentration.
 
 ``` r
 
@@ -109,7 +123,7 @@ resp <- c(0.051, 0.098, 0.26, 0.49, 1.02, 2.47)
 txcal(conc, resp, unk = c(0.03, 0.6))
 #> $fit
 #>          int        slope           r2        sigma          lod          loq 
-#> 0.0005578058 0.0100118968 0.9990611257 0.0002794509 0.0921092214 0.2791188527 
+#> 0.0005578058 0.0100118968 0.9990611257 0.0002794509 0.4605461069 1.3955942634 
 #> 
 #> $unk
 #>   resp      conc         flag
@@ -362,12 +376,7 @@ try(ebac(4, 0, 2))
 ### Standard drinks in a volume of a beverage
 
 [`stddrk()`](https://rootcoder007.github.io/crimlab/reference/stddrk.md):
-The number of standard drinks in `vol` millilitres of a beverage of
-`abv` per cent alcohol by volume: the grams of ethanol (the volume of
-ethanol times its density, 0.789 g per mL at 20 degrees Celsius) over
-the grams a country calls one drink. Countries differ by a factor of two
-and more (Kalinowski and Humphreys 2016), so a count of drinks means
-nothing without the standard it was counted in.
+Standard drinks in a volume of a beverage
 
 ``` r
 
@@ -465,4 +474,91 @@ canast(rbind(c(1, 0, 0, 0, 0, 0), c(3, 2, 0, 0, 0, 0),
 #> 3    37     high
 try(auditc(cbind(a[, 1:9], 3)))
 #> Error : auditc: item 10 must be scored 0, 2 or 4.
+```
+
+### Concentration of a substance in plasma over time
+
+[`pkconc()`](https://rootcoder007.github.io/crimlab/reference/pkconc.md):
+The concentration in plasma that the one-compartment model with
+first-order absorption and elimination gives after one or more doses: an
+estimate of the average course of a drug in the body, for reading a
+toxicology report against a timeline or a study’s dosing against its
+measurements. It is not a measurement. The parameters are population
+averages, people differ widely around them (half-lives and volumes by a
+factor of two or more between healthy adults in the studies below), and
+the result is not a basis for a finding about one person without a
+toxicologist.
+
+``` r
+
+# 100 micrograms of LSD by mouth: micrograms per litre (ng/mL)
+p <- pkconc(0:12, 100, sub = "lsd", thr = 0.5)
+p$cmax
+#> [1] 1.471708
+p$tbelow
+#> [1] 6.302184
+# MDMA, 1 mg/kg for 70 kg, a second half dose after 2 hours; the
+# absorption half-life is not in the table, so it is given
+pkconc(c(1, 2, 3, 6), c(70, 35), weight = 70, sub = "mdma", tabs = 0.5,
+       tdose = c(0, 2))$conc
+#>   t      conc
+#> 1 1 0.1282821
+#> 2 2 0.1480921
+#> 3 3 0.2060968
+#> 4 6 0.1724341
+# an intravenous bolus of 10 mg, every parameter given
+pkconc(0:4, 10, weight = 80, route = "iv", vd = 3, thalf = 3)$auc
+#> [1] 0.1803369
+try(pkconc(1, 25, sub = "psilocin"))
+#> Error : pkconc: `f` is not in the table for "psilocin": give it.
+```
+
+### Doses of classic psychedelics in clinical research
+
+[`psydose()`](https://rootcoder007.github.io/crimlab/reference/psydose.md):
+The doses of psilocybin and LSD given in published controlled studies,
+with conversions: a dose per kilogram for a body weight, a fixed dose to
+milligrams per kilogram, and a mass of dried *Psilocybe* mushrooms to
+the range of psilocybin it may hold. An aid for reading research and
+case files: it holds no guidance on use, and the effect of a dose
+differs between people and settings.
+
+``` r
+
+psydose()$tab
+#>           sub   dose unit     basis                   source
+#> 1  psilocybin   0.30   mg    per kg        Brown et al. 2017
+#> 2  psilocybin   0.45   mg    per kg        Brown et al. 2017
+#> 3  psilocybin   0.60   mg    per kg        Brown et al. 2017
+#> 4  psilocybin  25.00   mg     fixed        Brown et al. 2017
+#> 5  psilocybin  20.00   mg per 70 kg Garcia-Romeu et al. 2021
+#> 6  psilocybin  30.00   mg per 70 kg Garcia-Romeu et al. 2021
+#> 7  psilocybin  25.00   mg     fixed Garcia-Romeu et al. 2021
+#> 8  psilocybin  15.00   mg     fixed        Holze et al. 2023
+#> 9  psilocybin  25.00   mg     fixed        Holze et al. 2023
+#> 10 psilocybin  30.00   mg     fixed        Holze et al. 2023
+#> 11        lsd  25.00   ug     fixed        Holze et al. 2021
+#> 12        lsd  50.00   ug     fixed        Holze et al. 2021
+#> 13        lsd 100.00   ug     fixed        Holze et al. 2021
+#> 14        lsd 200.00   ug     fixed        Holze et al. 2021
+#> 15        lsd 100.00   ug     fixed       Dolder et al. 2017
+#> 16        lsd 200.00   ug     fixed       Dolder et al. 2017
+psydose(weight = 85)$tab[1:7, ]
+#>          sub  dose unit     basis                   source     atwt     perkg
+#> 1 psilocybin  0.30   mg    per kg        Brown et al. 2017 25.50000 0.3000000
+#> 2 psilocybin  0.45   mg    per kg        Brown et al. 2017 38.25000 0.4500000
+#> 3 psilocybin  0.60   mg    per kg        Brown et al. 2017 51.00000 0.6000000
+#> 4 psilocybin 25.00   mg     fixed        Brown et al. 2017 25.00000 0.2941176
+#> 5 psilocybin 20.00   mg per 70 kg Garcia-Romeu et al. 2021 24.28571 0.2857143
+#> 6 psilocybin 30.00   mg per 70 kg Garcia-Romeu et al. 2021 36.42857 0.4285714
+#> 7 psilocybin 25.00   mg     fixed Garcia-Romeu et al. 2021 25.00000 0.2941176
+psydose(weight = 60, dose = 25)$conv
+#>   dose     perkg
+#> 1   25 0.4166667
+psydose(mush = c(1, 3.5))$mush
+#>     g  lo hi
+#> 1 1.0 1.0 20
+#> 2 3.5 3.5 70
+try(psydose(dose = 25))
+#> Error : psydose: `weight` is needed to convert `dose`.
 ```

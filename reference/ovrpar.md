@@ -25,7 +25,9 @@ ovrpar(x, schema = ovrsch(), html = NA)
   The fields: a data frame with the character columns `name`, `rule`,
   `cue`, `alt` and `sect`, as
   [`ovrsch()`](https://rootcoder007.github.io/crimlab/reference/ovrsch.md)
-  gives them.
+  gives them (default
+  [`ovrsch()`](https://rootcoder007.github.io/crimlab/reference/ovrsch.md),
+  the SIU preset).
 
 - html:
 

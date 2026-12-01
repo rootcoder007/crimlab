@@ -39,8 +39,17 @@ yoypals()
 
 ## Value
 
-`blpal()`: a character vector of colours. `plotopt()`: the named list of
-the six options in force, invisibly when setting.
+`blpal()`: a character vector of colours as `"#RRGGBB"` hex strings, of
+length `n` (or the palette's own 8, 3, 5 or 5). The colours: `"okabe"`
+`#0072B2 #D55E00 #009E73 #E69F00 #CC79A7 #56B4E9 #F0E442 #000000`;
+`"diverging"` `#2166AC #8C8C8C #D6604D`; `"sequential"`
+`#C6DBEF #6BAED6 #2171B5 #08306B #041E42`; `"grey"`
+`#000000 #636363 #969696 #3D3D3D #B0B0B0`. Interpolation is linear in
+RGB between consecutive anchors
+([`grDevices::colorRampPalette()`](https://rdrr.io/r/grDevices/colorRamp.html)),
+so `blpal("diverging", 4)` is `#2166AC #687F96 #A47D77 #D6604D`; `n = 1`
+gives the first anchor. `plotopt()`: the named list of the six options
+in force, invisibly when setting.
 
 `yoypals()`: the names of the change-table palettes.
 
@@ -50,12 +59,14 @@ Colour never carries meaning alone: series that differ in colour differ
 in line type or point shape too, so a plot reads the same in grey print.
 
 `"okabe"` is the eight-colour set of Okabe and Ito (2008),
-distinguishable under the common forms of colour-vision deficiency.
-`"diverging"` has three anchors (blue `#2166AC`, grey `#8C8C8C`,
-orange-red `#D6604D`) and is used for changes and residuals;
-`"sequential"` has five blues from light to dark, and `"grey"` five
-greys, black first. With `n` given, `"okabe"` and `"grey"` repeat their
-colours and `"diverging"` and `"sequential"` are interpolated.
+distinguishable under the common forms of colour-vision deficiency, in
+the order blue, vermilion, bluish green, orange, reddish purple, sky
+blue, yellow, black (the first colours contrast most). `"diverging"` has
+three anchors (blue `#2166AC`, grey `#8C8C8C`, orange-red `#D6604D`) and
+is used for changes and residuals; `"sequential"` has five blues from
+light to dark, and `"grey"` five greys, black first. With `n` given,
+`"okabe"` and `"grey"` repeat their colours and `"diverging"` and
+`"sequential"` are interpolated.
 
 The session options are kept in `options(crimlab.plot)`; the defaults
 are `palette = "grey"`, `grid = FALSE`, `cex = 1`, `las = 1`,
@@ -75,7 +86,8 @@ and `"mono"` (black and grey).
 ## References
 
 Okabe, M. and Ito, K. (2008). Color Universal Design (CUD): how to make
-figures and presentations that are friendly to colorblind people.
+figures and presentations that are friendly to colorblind people. Web
+page, first published 20 November 2002, last modified 24 September 2008.
 <https://jfly.uni-koeln.de/color/>
 
 ## Examples

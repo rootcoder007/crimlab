@@ -47,6 +47,26 @@ A data frame with three rows, the comparison sentence, the treatment and
 share sentenced; `NA` for the effect), `lower`, `upper` and `observed`
 (the observed rate under each sentence and their difference).
 
+## Setting and notation
+
+With \\P(z = k)\\ the weighted share given sentence \\k\\ and \\p_k\\
+the observed rate among them, the outcome rate under sentence \\k\\ for
+everyone lies in \$\$\[p_k P(z = k),\\ p_k P(z = k) + 1 - P(z = k)\]\$\$
+(Manski and Nagin 1998), and the effect, treatment minus comparison, in
+the difference of the two intervals, of width 1.
+
+## Algorithm
+
+Weighted shares and rates per sentence, the two intervals, and the
+effect interval \\\[L_1 - U_0, U_1 - L_0\]\\. Closed forms.
+
+## Assumptions
+
+Only that the outcome is binary: the bounds are the worst-case
+(no-assumption) bounds of Manski. Narrower bounds need assumptions on
+selection into sentences (monotone treatment response or selection, an
+instrument), which are not made here.
+
 ## References
 
 Manski, C. F. and Nagin, D. S. (1998). Bounding disagreements about

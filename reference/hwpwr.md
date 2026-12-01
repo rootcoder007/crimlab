@@ -28,7 +28,7 @@ hwpwr(
 
   Seconds to measure over: one number from 0 to 604800 (a week). With 0,
   one reading (power where a device gives it, for a later `since`). Not
-  used with `since`.
+  used with `since`. Default `1`.
 
 - since:
 
@@ -37,7 +37,8 @@ hwpwr(
 
 - step:
 
-  Seconds between readings within `dt`: one number above 0.
+  Seconds between readings within `dt`: one number above 0. Default
+  `0.25`.
 
 - rated:
 
@@ -48,7 +49,8 @@ hwpwr(
 - pid:
 
   The process whose share is reported: a process id, a whole number from
-  0 to 2147483647.
+  0 to 2147483647. Default
+  [`Sys.getpid()`](https://rdrr.io/r/base/Sys.getpid.html).
 
 - skip:
 
@@ -56,14 +58,16 @@ hwpwr(
   `"nvml"`, `"smi"`, `"ioreport"`, `"ioreg"`, `"emi"`. `"gpu"` leaves
   out every graphics processor on Linux and Windows (the kernel's cards
   and both NVIDIA readers); `"nvml"` and `"smi"` leave out one NVIDIA
-  reader each.
+  reader each. Default
+  [`character()`](https://rdrr.io/r/base/character.html).
 
 - paths:
 
   Locations to read instead of the system's, by name: `root` (a folder
   holding a copy of `sys` and `proc`), `nvml` (the NVIDIA library),
   `smi` (the `nvidia-smi` program), `ioreg` (the `ioreg` program); `""`
-  turns a program off.
+  turns a program off. Default
+  [`character()`](https://rdrr.io/r/base/character.html).
 
 ## Value
 
@@ -87,8 +91,10 @@ belongs to the process `pid` (`scope = "process"`), the whole machine
 
 - `"rated x utilisation"`: an estimate, a rated power times the measured
   utilisation, with the factors `flo` and `fhi` between which the true
-  figure may lie (0.4 and 2.9: the power-from-load model of CodeCarbon
-  was off by -60% to +190% against RAPL in its own comparison);
+  figure may lie (0.4 and 2.9: CodeCarbon's load-times-TDP estimate
+  deviated from RAPL by -57% to +187% over the load points of the four
+  Linux CPUs of its own comparison, machine mode, runs of January 2025;
+  the factors round that range outward);
 
 - `"unknown"`, with the reason in `why`.
 
@@ -164,6 +170,36 @@ only power is integrated from the two readings alone. Over `dt` the
 devices are read every `step` seconds. Nothing is written, nothing runs
 in the background and no network is used.
 
+In symbols, over an interval of length \\\Delta\\: a counter read as
+\\c_0, c_1\\ with range \\M\\ gives \\E = c_1 - c_0\\, plus \\M\\ when
+it wrapped; power samples \\P_0, \dots, P_K\\ at times \\t_k\\ give \\E
+= \sum_k \tfrac12 (P_k + P\_{k+1})(t\_{k+1} - t_k)\\; an estimate is \\E
+= P\_{\mathrm{rated}}\\ u\\ \Delta\\ with \\u\\ the mean utilisation,
+within \\\[0.4E, 2.9E\]\\; the process's share is \\E\\
+\tau\_{\mathrm{pid}} / \tau\_{\mathrm{busy}}\\ (CPU times); and `watts`
+is \\E / \Delta\\.
+
+## Setting and notation
+
+\\\Delta\\ the interval, \\c_0, c_1\\ the readings of an energy counter
+of range \\M\\, \\P_k\\ power samples at times \\t_k\\, \\u\\ a mean
+utilisation, \\P\_{\mathrm{rated}}\\ a rated power,
+\\\tau\_{\mathrm{pid}}\\ and \\\tau\_{\mathrm{busy}}\\ CPU times; \\E\\
+the energy in joules.
+
+## Algorithm
+
+One reading of every source at the start, one every `step` seconds (or
+the earlier reading of `since`), one at the end; the formulas above per
+device; no smoothing, no retry.
+
+## Assumptions
+
+The counters measure what their drivers say (RAPL is itself a model on
+some CPUs); the estimates assume power proportional to utilisation at
+the rated power, which the factors `flo` and `fhi` bound only as far as
+the comparison they come from goes.
+
 ## References
 
 Linux kernel documentation: Power Capping Framework; sysfs ABI of the
@@ -174,7 +210,16 @@ NVIDIA. NVML API Reference Guide.
 
 Microsoft. Energy Meter Interface; IOCTL_BATTERY_QUERY_STATUS.
 
-CodeCarbon documentation: Accuracy.
+CodeCarbon documentation. Accuracy and validation: the CPU load/TDP
+fallback, measured.
+<https://docs.codecarbon.io/latest/explanation/accuracy/> (read
+2026-11-29).
+
+Khan, K. N., Hirki, M., Niemi, T., Nurminen, J. K. and Ou, Z. (2018).
+RAPL in action: experiences in using RAPL for power measurements. *ACM
+Transactions on Modeling and Performance Evaluation of Computing
+Systems*, 3(2), 1-26.
+[doi:10.1145/3177754](https://doi.org/10.1145/3177754)
 
 ## Examples
 

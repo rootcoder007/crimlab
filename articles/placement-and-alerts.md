@@ -1,7 +1,14 @@
 # Placement volatility and alert complexity
 
 How often a person in custody is moved within a year, how many alerts a
-record carries, and what follows from both.
+record carries, and what follows from both. Ruhela (2026) below is cited
+by the R package that publishes the analysis and by the paper: Ruhela,
+V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with
+Provenance. R package version 1.1.1.
+[doi:10.32614/CRAN.package.rmoriebricklayer](https://doi.org/10.32614/CRAN.package.rmoriebricklayer);
+Ruhela, V. S. (2026). Alert complexity and placement volatility in
+Ontario restrictive confinement data. Major research paper, Centre for
+Criminology and Sociolegal Studies, University of Toronto.
 
 Each section is one help page: what the function is for, the example of
 its help page as it runs, and the plot of its result where the package
@@ -13,8 +20,7 @@ arguments and the value in full.
 [`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md):
 Counts how often a person’s placement region changes within a period (a
 fiscal year), from records that each carry the region at the time of
-placement `ra` and the region of the most recent placement `rb`. For a
-person-year with records r = 1, …, R in a given order the count is
+placement `ra` and the region of the most recent placement `rb`.
 
 ``` r
 
@@ -113,6 +119,29 @@ cntmix(y, data.frame(d = d), g, fam = "poisson")
 #>         term     est     se      z         p    irr     lo    hi
 #>  (Intercept) -0.8465 0.1695 -4.994 5.919e-07 0.4289 0.3077 0.598
 #>            d  0.4339 0.1215  3.573 3.535e-04 1.5433 1.2164 1.958
+#> variance parameters (95% intervals):
+#>    par    est     se     lo     hi     kind
+#>  sigma 0.5101 0.1216 0.3197 0.8137 wald-log
+#> tests of the boundaries (sigma = 0, theta = Inf), p from the 50:50 mixture of chi-square 0 and 1:
+#>    par  stat         p
+#>  sigma 75.96 1.448e-18
+# counts per population: the offset log(expo)
+pop <- rep(c(800, 1500, 2600), 160)
+yr <- rpois(480, pop / 1000 * exp(0.3 * d + rnorm(12, 0, 0.4)[g]))
+cntmix(yr, data.frame(d = d), g, fam = "poisson", expo = pop)
+#> cntmix: poisson counts with a random intercept per cluster
+#> 480 counts in 12 clusters; sigma 0.3218; log-likelihood -769.1795
+#>         term     est      se       z         p       irr        lo       hi
+#>  (Intercept) -6.9835 0.10332 -67.590 0.000e+00 0.0009271 0.0007571 0.001135
+#>            d  0.3004 0.07211   4.166 3.095e-05 1.3504225 1.1724471 1.555414
+#> variance parameters (95% intervals):
+#>    par    est      se     lo     hi     kind
+#>  sigma 0.3218 0.07787 0.2002 0.5171 wald-log
+#> tests of the boundaries (sigma = 0, theta = Inf), p from the 50:50 mixture of chi-square 0 and 1:
+#>    par  stat         p
+#>  sigma 54.23 8.898e-14
+try(cntmix(yr, data.frame(d = d), g, expo = rep(0, 480)))
+#> Error : cntmix: `expo` must be positive.
 ```
 
 ## Alert complexity and placement volatility, pooled or by fiscal year
@@ -169,7 +198,8 @@ gender, age group, regional cluster and (pooled, with `yterm`) fiscal
 year. Both the average effect (ATE) and the effect on the treated (ATTE)
 are given, from one set of cross-fitted nuisances. The same refusals as
 [`cxvol()`](https://rootcoder007.github.io/crimlab/reference/cxvol.md)
-apply.
+apply, and a sample with fewer person-years than `nfold` in either group
+is refused.
 
 ``` r
 
@@ -195,9 +225,7 @@ E, Table E15) from the person-year table: for each fiscal year the
 regional changes (`vm` summed), placements, person-years, the rates of
 changes per 1,000 placements and per 1,000 person-years with exact
 Poisson intervals, each year’s share of all changes, and the percent
-changes from the previous year of the count and of both rates. The rate
-intervals are `qgamma(a/2, n)` to `qgamma(1 - a/2, n + 1)` over the
-exposure, so a count of 0 has lower limit 0.
+changes from the previous year of the count and of both rates.
 
 ``` r
 

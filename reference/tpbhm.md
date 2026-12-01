@@ -32,27 +32,62 @@ tpbhm(y, x, grp = NULL, pm = 0, psd = 10, level = 0.95)
 
 - grp:
 
-  `NULL`, or the group of each case: labels, at least two groups.
+  `NULL` (default; no group effects, so `groups` is `NULL`), or the
+  group of each case: labels, at least two groups.
 
 - pm, psd:
 
   The prior means and standard deviations of the intercept and the
   coefficients: one number each or one per term (`psd` positive).
+  Defaults 0 and 10.
 
 - level:
 
   The confidence level of the intervals: one number strictly between 0
-  and 1.
+  and 1 (default 0.95).
 
 ## Value
 
 A list: `coef`, a data frame with one row per term (`term`, `mean`,
 `sd`, the interval `lo`, `hi`, `ppos` the posterior probability that the
 coefficient is above 0, `prior` the prior's standard deviation);
-`sigma`, the noise standard deviation; `tau2`; `groups`, `NULL` or a
-data frame with one row per group (`group`, `n`, `raw` the mean
-residual, `shrink` the factor, `pooled` the shrunk intercept); `fitted`;
-`level`.
+`sigma`, the noise standard deviation; `tau2` (`NA` without `grp`);
+`groups`, `NULL` or a data frame with one row per group (`group`, `n`,
+`raw` the mean residual, `shrink` the factor, `pooled` the shrunk group
+effect \\\lambda_j r_j\\, to add to the intercept); `fitted`; `level`.
+
+## Details
+
+With \\X\\ the design (an intercept and the columns of `x`, \\p\\
+terms), \\s^2\\ the least-squares residual variance on \\n - p\\ (the
+variance of `y` when the fit is exact), prior means \\m_0\\ and \\D =
+\mathrm{diag}(1 / \mathrm{psd}^2)\\, the posterior of the coefficients
+is normal with \$\$\Sigma = (X^\top X / s^2 + D)^{-1}, \qquad \mu =
+\Sigma (X^\top y / s^2 + D m_0);\$\$ `mean` is \\\mu\\, `sd` the root of
+the diagonal of \\\Sigma\\, the interval \\\mu \pm z\_{1 - \alpha/2}\\
+\mathrm{sd}\\ and `ppos` \\\Phi(\mu / \mathrm{sd})\\. With groups,
+\\r_j\\ is the mean residual from the posterior mean fit in group \\j\\
+of \\n_j\\ cases, \\J\\ the groups, and \$\$\tau^2 = \max\Big(0,
+\frac{1}{J - 1} \sum_j (r_j - \bar r)^2 - \frac{1}{J} \sum_j
+\frac{s^2}{n_j}\Big), \qquad \lambda_j = \frac{\tau^2}{\tau^2 + s^2 /
+n_j},\$\$ with `pooled` the shrunk group effect \\\lambda_j r_j\\.
+Fixing the noise variance at its estimate makes the intervals a little
+narrow in small samples; the prior matters most when the data are few.
+
+Errors: `y` or `x` not finite, fewer than two cases, or `x` with another
+number of rows; a design that is not of full rank; `pm` or `psd` neither
+one number nor one per term, or `psd` not positive; `grp` with fewer
+than two groups; `level` outside 0 to 1.
+
+**Notation.** Cases \\i\\, design \\X\\ (\\n \times p\\), groups \\j\\,
+as above.
+
+**Algorithm.** Closed form: the least-squares fit for \\s^2\\, the
+normal posterior, then the moment estimate of \\\tau^2\\.
+
+**Assumptions.** A linear model with independent normal errors of one
+variance (fixed at its estimate), normal priors, and group effects
+independent of the predictors.
 
 ## References
 

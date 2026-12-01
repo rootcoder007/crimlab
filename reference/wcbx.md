@@ -60,6 +60,7 @@ wcbx(
   `NULL` or time-varying controls: a data frame or list of columns, a
   numeric matrix, or one vector, one value per row. Factor, text and
   logical columns enter as indicators of each level but the first.
+  `NULL`, the default, fits no controls.
 
 - clus:
 
@@ -67,7 +68,7 @@ wcbx(
 
 - mthd:
 
-  `"wild"`, `"perm"` or `"power"`.
+  `"wild"`, `"perm"` or `"power"` (default `"wild"`).
 
 - reps:
 
@@ -77,23 +78,25 @@ wcbx(
 
 - wtype:
 
-  `"rad"` (Rademacher) or `"webb"`.
+  `"rad"` (Rademacher) or `"webb"` (default `"rad"`).
 
 - ties:
 
-  `"count"` or `"strict"`.
+  `"count"` or `"strict"` (default `"count"`).
 
 - stat:
 
-  `"t"` or `"est"`: the statistic permuted.
+  `"t"` or `"est"`: the statistic permuted (default `"t"`).
 
 - ntrt:
 
-  The clusters treated in each power draw.
+  The clusters treated in each power draw (default 1).
 
 - adopt:
 
-  The adoption periods drawn from, periods of `time`.
+  The adoption periods drawn from, periods of `time` after the first;
+  needed for `"power"` (default `NULL`, which suits the others; they do
+  not use it).
 
 - eff:
 
@@ -102,11 +105,11 @@ wcbx(
 
 - alpha:
 
-  The level of the power test.
+  The level of the power test (default 0.05).
 
 - power:
 
-  The power of the minimum detectable effect.
+  The power of the minimum detectable effect (default 0.8).
 
 - seed:
 
@@ -116,7 +119,7 @@ wcbx(
 - level:
 
   The confidence level of the intervals: one number strictly between 0
-  and 1.
+  and 1 (default 0.95).
 
 ## Value
 
@@ -147,7 +150,10 @@ weights and `2^G <= reps` every sign pattern is enumerated. The interval
 collects the `b0` not rejected at `1 - level`, by bisection with the
 same draws; with Rademacher weights the smallest attainable p-value is
 `2 / 2^G`, so with four clusters nothing is rejected at 5% and the
-interval is the whole line: the honest answer.
+interval is the whole line. In symbols, with \\t\\ the observed CR1
+statistic for \\b_0\\, \\t^\*\_r\\ that of draw \\r\\ of \\R\\, \$\$p =
+\frac{1}{R} \sum_r 1(\|t^\*\_r\| \ge \|t\|) \\ (ties = count), \quad p =
+\frac{1}{R} \sum_r 1(\|t^\*\_r\| \> \|t\|) \\ (ties = strict).\$\$
 
 `mthd = "perm"` shuffles the adoption period of each cluster (all its
 units adopt together; never is a period too) among the clusters, keeping
@@ -170,6 +176,27 @@ formula-based power calculations do not (Burlig, Preonas and Woerman
 `alpha`); `mde`, where the power curve first crosses `power`, by linear
 interpolation.
 
+Barocas, Hardt and Narayanan (2023, ch. 7, Table 7.1, row 2) use
+difference in differences to test the impact of blinding, and note that
+serially correlated outcomes complicate its standard error.
+
+**Notation.** Units in clusters \\g = 1, \dots, G\\, periods \\t\\;
+\\b\\ the two-way fixed-effects coefficient of
+[`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md),
+\\t\\ its CR1 statistic for \\b_0\\, \\R\\ = `reps`.
+
+**Algorithm.** As above: the restricted fit, the cluster weights
+(enumerated or drawn from `seed`), the refits and the bisection for the
+interval; for `"perm"` the enumerated or drawn reassignments; for
+`"power"` the simulated designs.
+
+**Assumptions.** `"wild"`: clusters independent, errors possibly
+heteroskedastic and correlated within a cluster, the asymptotics in the
+number of clusters (refined by the bootstrap, not removed); `"perm"`:
+adoption dates assigned at random across clusters (exact under that
+design); `"power"`: the untreated data represent the outcomes the study
+will see.
+
 ## References
 
 Cameron, A. C., Gelbach, J. B. and Miller, D. L. (2008). Bootstrap-based
@@ -184,6 +211,10 @@ clustered errors. *Canadian Journal of Economics*, 56(3), 839-858.
 Burlig, F., Preonas, L. and Woerman, M. (2020). Panel data and
 experimental design. *Journal of Development Economics*, 144, 102458.
 [doi:10.1016/j.jdeveco.2020.102458](https://doi.org/10.1016/j.jdeveco.2020.102458)
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
 
 ## Examples
 

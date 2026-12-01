@@ -72,17 +72,42 @@ plotbump(y, prd, grp, desc = TRUE, ..., main = NULL, col = NULL, pal = NULL)
 
 - bands:
 
-  The number of bands: one whole number from 1 to 6.
+  The number of bands: one whole number from 1 to 6, 3 by default.
 
 - desc:
 
-  `TRUE` to rank the largest value first.
+  `TRUE` (the default) to rank the largest value first.
 
 ## Value
 
 Invisibly, a data frame of what was drawn: for `plotcal()` the `date`,
 `year`, `week`, `wday` (1 for Monday) and `y`; for the others `grp`,
 `prd` and `y`, with `band` (`plothrz()`) or `rank` (`plotbump()`).
+
+## Details
+
+The horizon chart (Heer, Kong and Agrawala 2009) plots \\d_t = y_t -
+\mathrm{median}(y)\\ of each series; with \\D\\ the largest \\\|d_t\|\\
+over all series, each band covers \\D /\\ `bands` and `band` is \\\lceil
+\|d_t\| \\ \mathrm{bands} / D \rceil\\, so the darkest shade marks the
+largest distances. The calendar shades each day by its value in nine
+equal steps between the least value \\m\\ and the greatest \\M\\: shade
+\\1 + \min(8, \lfloor 9 (y - m) / (M - m) \rfloor)\\, the greatest value
+in the ninth step with the others of the top ninth. The week of a date
+is \\\lfloor (\delta + u_1 - 1) / 7 \rfloor\\, \\\delta\\ the days since
+1 January and \\u_1\\ the ISO weekday (1 for Monday) of 1 January: weeks
+start on Monday and week 0 holds 1 January. `plotbump()` ranks within
+each period with ties given the smallest rank
+(`rank(ties.method = "min")`); `plothrz()` takes the median of each
+series over its finite values. Nothing is estimated or iterated.
+
+## References
+
+Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the horizon: the
+effects of chart size and layering on the graphical perception of time
+series visualizations. *Proceedings of the SIGCHI Conference on Human
+Factors in Computing Systems*, 1303-1312.
+[doi:10.1145/1518701.1518897](https://doi.org/10.1145/1518701.1518897)
 
 ## Examples
 

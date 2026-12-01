@@ -22,22 +22,40 @@ etohlr(eth, prop = 0, but = 0, etg = NA, thr = 0)
 - prop, but:
 
   The n-propanol and n-butanol concentrations: numbers or `NA` (not
-  measured), one per case or one for all.
+  measured), one per case or one for all (default 0 each).
 
 - etg:
 
   The ethyl glucuronide concentration: numbers or `NA` (not measured),
-  one per case or one for all.
+  one per case or one for all (default `NA`).
 
 - thr:
 
-  The level a higher alcohol must exceed: one number from 0.
+  The level a higher alcohol must exceed: one number from 0 (default 0).
 
 ## Value
 
 A data frame with one row per case: `eth`, `prop`, `but`, `etg`,
 `higher` (the larger higher alcohol, `NA` when neither was measured) and
 `verdict`, a factor (`antemortem`, `postmortem`, `indeterminate`).
+
+## Details
+
+With \\h = \max(\mathrm{prop}, \mathrm{but})\\ (the one measured when
+the other is `NA`), the verdict is `antemortem` when `etg` \\\> 0\\,
+else `postmortem` when \\h \>\\ `thr`, else `indeterminate` (also when
+nothing beyond ethanol was measured). A rule of thumb for screening a
+case, not a finding on its own; the interpretation rests with the
+toxicologist.
+
+Errors: `eth` not a number from 0; `thr` not finite.
+
+**Notation and algorithm.** As in the rule above: elementwise, no
+estimation.
+
+**Assumptions.** Ethyl glucuronide is not made after death and a
+measured 0 means absent; higher alcohols above `thr` come from microbial
+production. A screening rule, not a probability.
 
 ## References
 

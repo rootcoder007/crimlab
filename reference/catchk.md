@@ -23,14 +23,15 @@ catchk(x, ref = NULL, nmin = 5)
 
 - ref:
 
-  `NULL`, or the reference level the analysis intends: one level for
-  every variable, or levels named by variable (a named vector or list).
-  Matched exactly to the levels as text; a factor by its label.
+  `NULL` (no stated reference: `want` and `state` are `NA`), or the
+  reference level the analysis intends: one level for every variable, or
+  levels named by variable (a named vector or list). Matched exactly to
+  the levels as text; a factor by its label.
 
 - nmin:
 
   Levels counted fewer times (but at least once) are reported as low:
-  one whole number from 1.
+  one whole number from 1 (default 5).
 
 ## Value
 
@@ -51,10 +52,14 @@ to case or white space), `"absent"`; `NA` when none is stated) and `ok`.
 categorical. `levels`: `var`, `level`, `label` (the value label, `NA`
 where none), `n`, `low`, `twin` (the level it differs from only by case
 or white space, `NA` where none) and `ref` (`TRUE` for the default
-reference). A variable has a problem when it has missing values, unused
-or low levels, twins, value labels, likely codes, fewer than two levels
-seen, or a stated reference in state `"low"`, `"empty"`, `"case"` or
-`"absent"`.
+reference). Types: in `vars`, `var`, `type`, `ref`, `why`, `want` and
+`state` are character, `bin`, `codes` and `ok` logical, the counts
+integer (`n` counts every value, missing ones included); in `levels`,
+`var`, `level`, `label` and `twin` character, `n` integer, `low` and
+`ref` logical. A variable has a problem when it has missing values,
+unused or low levels, twins, value labels, likely codes, fewer than two
+levels seen, or a stated reference in state `"low"`, `"empty"`, `"case"`
+or `"absent"`.
 
 ## Details
 
@@ -74,6 +79,21 @@ codes have no order the package uses, so the reference must be stated,
 and a labelled vector is refused until it is decoded. Labels are
 compared after trimming white space, making each run of it one space and
 ASCII letters lower case; other letters are compared as they are.
+
+The audit is a check of coding, not of the data's truth: a clean report
+says the values are coded as the package expects, not that they were
+recorded correctly.
+
+Errors: `x` not a vector, a data frame or a list of vectors, with no
+variables, or naming a variable twice; `ref` not levels (a vector or a
+list), empty, with a missing value, more than one level without names,
+or naming a variable that is not in `x` or naming one twice; `nmin` not
+a whole number from 1.
+
+## See also
+
+[`clprep()`](https://rootcoder007.github.io/crimlab/reference/clprep.md)
+to prepare the variables once they are audited.
 
 ## Examples
 

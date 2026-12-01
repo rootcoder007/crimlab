@@ -85,7 +85,15 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 # S3 method for class 'smdbal'
-plot(x, ..., main = NULL, col = NULL, pal = NULL)
+plot(
+  x,
+  ...,
+  main = NULL,
+  col = NULL,
+  pal = NULL,
+  type = c("dots", "hist"),
+  data = NULL
+)
 
 # S3 method for class 'jmono'
 plot(x, ..., main = NULL, col = NULL, pal = NULL)
@@ -133,6 +141,12 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 plot(x, ..., main = NULL, col = NULL, pal = NULL, what = "pctchg")
 
 # S3 method for class 'cumrsk'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'crcar'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'gbtrj'
 plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 # S3 method for class 'agemix'
@@ -202,7 +216,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 # S3 method for class 'ctabx'
-plot(x, ..., main = NULL, col = NULL, pal = NULL)
+plot(x, ..., main = NULL, col = NULL, pal = NULL, type = c("res", "mosaic"))
 
 # S3 method for class 'knxnr'
 plot(x, ..., main = NULL, col = NULL, pal = NULL)
@@ -239,6 +253,24 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 # S3 method for class 'kscan'
 plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'xpimp'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'xppdp'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'xpale'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'xpcp'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'xpshap'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
+
+# S3 method for class 'enpath'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
 ```
 
 ## Arguments
@@ -271,7 +303,23 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
   For `didfe` with its leave-one-out estimates: `"dots"` (each estimate
   with its interval) or `"hist"` (their histogram, with the estimate
   from every unit and a summary). For `wcbx(mthd = "perm")`: `"hist"` or
-  `"density"`.
+  `"density"`. For `smdbal`: `"dots"` (the differences) or `"hist"` (the
+  densities by arm, with `data`). For `ctabx`: `"res"` (the residuals as
+  shaded cells, the default) or `"mosaic"` (the mosaic display: the
+  width of each row's strip is its share of the total, the height of
+  each tile in it the column's share of the row, so each area is the
+  cell's share \\n\_{ij}/n\\ less the gaps of 0.02; tiles shaded by the
+  Pearson residual \\(n\_{ij} - E\_{ij}) / \sqrt{E\_{ij}}\\ in the bins
+  beyond 2 and 4 either way, Friendly's (1994) shading, borders dashed
+  where the residual is negative; empty rows and columns are left out
+  and an empty cell is a dotted line; Friendly and Meyer 2016, section
+  5.2).
+
+- data:
+
+  For `smdbal(type = "hist")`: a list of `x`, `d` and, if used, `w` and
+  `ps`, as given to
+  [`smdbal()`](https://rootcoder007.github.io/crimlab/reference/smdbal.md).
 
 - what:
 
@@ -313,7 +361,10 @@ What each method draws:
   fitted trend), `stkflw` (population, person-days, average daily
   population and length of stay), `dktflw` (clearance rate and pending
   cases), `jpipe`, `hsper`, `yoypx` (percent change with its interval),
-  `cumrsk`, `agemix` and `apcie`.
+  `cumrsk`, `agemix`, `apcie`, `crcar` (the share of persons offending
+  in each period and the share who have offended by it) and `gbtrj` (the
+  fitted trajectory of each group as a line, the mean of the persons
+  assigned to it at each time as points, the groups' shares in the key).
 
 - Curves: `kmrec` and `lftab` (survival), `lnroc` (lineup ROC curves),
   `lnkpr` (the ROC of the linkage model), `cconc` (Lorenz curve),
@@ -329,6 +380,19 @@ What each method draws:
   `qdrtst`, `trnmat`, `zcomp`, `kdsurf`, `prohs` (hot cells outlined)
   and `sdbsim`.
 
+- Explanations of a prediction function and paths of a fit: `xpimp`
+  (each column's importance, its range over the shuffles as the bar, and
+  with `by` each group's in its own colour and shape), `xppdp` and
+  `xpale` (the curve), `xpcp` (one profile per row), `xpshap` (each
+  value with \\\pm 1.96\\ standard errors, one colour per row explained)
+  and `enpath` (the coefficient paths against \\\log\lambda\\, and with
+  folds the cross-validated loss with one standard error either side,
+  `lmin` dashed and `l1se` dotted). `smdbal` with `type = "hist"` and
+  `data = list(x =, d =, w =, ps =)`: one panel per covariate and one
+  for the propensity, the density of each arm over shared bins
+  (\\\sum\_{i \in a, b} w_i / (W_a h_b)\\, \\W_a\\ the arm's weight and
+  \\h_b\\ the bin's width; the propensity unweighted).
+
 - Points: `bufas` (distances to sites), `cmpsc` (segment positions),
   `ebshr` (raw against shrunk values), `ibench` (rate against benchmark)
   and `kscan` (clusters as circles).
@@ -341,6 +405,17 @@ What each method draws:
   the domains), `commidx`, `stdprev`, `ordcmp`, and `cnscwb` and
   `cwbscr` (the four components of a Community Well-Being score and the
   score).
+
+## References
+
+Friendly, M. (1994). Mosaic displays for multi-way contingency tables.
+*Journal of the American Statistical Association*, 89(425), 190-200.
+[doi:10.1080/01621459.1994.10476460](https://doi.org/10.1080/01621459.1994.10476460)
+
+Friendly, M. and Meyer, D. (2016). *Discrete Data Analysis with R:
+Visualization and Modeling Techniques for Categorical and Count Data*.
+Chapman and Hall/CRC, Boca Raton. Chapter 5, section 5.2.
+[doi:10.1201/b19022](https://doi.org/10.1201/b19022)
 
 ## Examples
 
@@ -373,4 +448,10 @@ plot(trnmat(c("N", "N", "E", "N", "W", "W", "E", "E"),
 
 set.seed(1)
 plot(cconc(rpois(200, 2), nsim = 0))
+
+p <- data.frame(id = rep(1:40, each = 5), time = rep(1:5, 40))
+p$y <- rpois(200, ifelse(p$id <= 15, 0.3, 0.5 * p$time))
+plot(gbtrj(p, "id", "y", k = 2, deg = 1))
+
+plot(crcar(p, "id", "y"))
 ```

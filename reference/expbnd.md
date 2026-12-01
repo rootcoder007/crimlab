@@ -7,7 +7,15 @@ true exposure lies within a factor `gamma` of an observed proxy
 rate lies within a factor `gamma` of its proxy rate, and the ratio of
 two groups' true rates within a factor `gamma^2` of the proxy ratio. The
 direction of a disparity is settled only when the proxy ratio lies
-outside that band. See `proof("expbnd")`.
+outside that band. With \\y_g\\ the count and \\m_g\\ the proxy of group
+\\g\\, and \\\gamma\\ = `gamma`, \$\$\frac{y_g}{\gamma m_g} \le
+\mathrm{rate}\_g \le \frac{\gamma\\ y_g}{m_g}, \qquad
+\frac{\rho_g}{\gamma^2} \le \mathrm{ratio}\_g \le \gamma^2 \rho_g, \quad
+\rho_g = \frac{y_g / m_g}{y\_{ref} / m\_{ref}},\$\$ and `sign` is 1 when
+\\\rho_g / \gamma^2 \> 1\\, -1 when \\\gamma^2 \rho_g \< 1\\. See
+`proof("expbnd")`. The counts are taken as exact; the bound says nothing
+about whether the recorded encounters themselves were selected by bias,
+the point of Knox, Lowe and Mummolo (2020).
 
 ## Usage
 
@@ -36,7 +44,7 @@ expbnd(y, m, gamma, ref = 1)
 - ref:
 
   The reference group, by name (matched exactly, case included; a factor
-  by its label) or by position in `y` as given.
+  by its label) or by position in `y` as given. Default 1.
 
 ## Value
 
@@ -47,6 +55,17 @@ group), `rlo` and `rhi` (the bounds on the true ratio; every end is
 reached by some admissible exposure), and `sign`: 1 when the true ratio
 exceeds 1 for every admissible exposure, -1 when it is below 1 for every
 one, 0 when the data leave it open.
+
+## Details
+
+Notation: groups \\g\\ with counts \\y_g\\, proxies \\m_g\\ and unknown
+true exposures \\e_g\\ with \\m_g / \gamma \le e_g \le \gamma m_g\\ (the
+assumption, one \\\gamma\\ for all groups); \\\mathrm{rate}\_g = y_g /
+e_g\\. The bounds are closed forms (the extremes of a ratio of monotone
+terms), sharp, and computed in one pass.
+
+Errors: a count or proxy not above 0, `gamma` below 1, a `ref` that
+names no group, inputs that do not match.
 
 ## References
 

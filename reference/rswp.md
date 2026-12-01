@@ -25,11 +25,12 @@ rshl(d, gam = 1)
 
 - gam:
 
-  Values of Gamma: numbers from 1.
+  Values of Gamma: numbers from 1 (default 1).
 
 - alpha:
 
-  The level for the critical Gamma, strictly between 0 and 0.5.
+  The level for the critical Gamma, strictly between 0 and 0.5 (default
+  0.05).
 
 ## Value
 
@@ -37,6 +38,48 @@ rshl(d, gam = 1)
 (the critical Gamma, below 1 when the test is not significant without
 bias) and `t` (the signed-rank statistic). `rshl()`: a data frame of
 `gam`, `lo`, `hi`. `NaN` when every difference is 0.
+
+## Details
+
+Zero differences are dropped and the \\m\\ others ranked by absolute
+value (midranks for ties), ranks \\q_i\\. With \\T\\ the sum of the
+ranks of positive differences, \\S_1 = \sum q_i\\, \\S_2 = \sum q_i^2\\,
+\\p^+ = \Gamma / (1 + \Gamma)\\ and \\p^- = 1 / (1 + \Gamma)\\,
+\$\$p\_{up} = 1 - \Phi\left(\frac{T - p^+ S_1}{\sqrt{p^+ p^- S_2}}
+\right), \quad p\_{lo} = 1 - \Phi\left(\frac{T - p^- S_1}{\sqrt{p^+ p^-
+S_2}}\right),\$\$ with no continuity correction; \\\Gamma = 1\\ gives
+the usual normal approximation (with ties) of the signed-rank test.
+`gcrit` solves \\p\_{up} = \alpha\\ in closed form: with \\z\\ the upper
+\\\alpha\\ normal quantile and \\T^- = S_1 - T\\, \$\$\Gamma_c = \frac{2
+T^2}{2 T T^- + z^2 S_2 + z \sqrt{S_2 (z^2 S_2 + 4 T T^-)}}.\$\$ For
+`rshl()`, with \\W\_{(1)} \le \ldots \le W\_{(M)}\\ the \\M = n (n + 1)
+/ 2\\ Walsh averages \\(d_i + d_j) / 2\\, \\i \le j\\, of all \\n\\
+differences, each bound is \\(W\_{(\lceil a \rceil)} + W\_{(\lfloor a
+\rfloor + 1)}) / 2\\, with \\a = M \Gamma / (1 + \Gamma)\\ for `hi` and
+\\a = M / (1 + \Gamma)\\ for `lo`. A large `gcrit` means only a strong
+hidden bias could explain the result away; it does not show that no such
+bias exists.
+
+**Notation.** Pairs \\i = 1, \dots, n\\ with treated-minus-control
+differences \\d_i\\; \\m\\ the nonzero ones; \\\Gamma \ge 1\\ the
+sensitivity parameter.
+
+**Algorithm.** Closed form: one sort for the ranks. For `rshl()` the
+Walsh averages are not stored: the \\k\\-th smallest is the smallest
+double \\t\\ with at least \\k\\ averages \\\le t\\, found by bisection
+on the ordered doubles between the smallest and largest difference (at
+most 64 counts of \\O(n)\\ each on the sorted differences), so it is
+exact and needs \\O(n)\\ memory.
+
+**Assumptions.** Pairs independent, matched exactly on the observed
+covariates, with treatment assigned within a pair with odds at most
+\\\Gamma\\ (Rosenbaum's model). The p-value bounds use the normal
+approximation to the signed-rank law (with ties), so they are
+asymptotic, one-sided (upper: larger \\T\\ is evidence of a positive
+effect), and not exact for small \\m\\.
+
+Errors: non-finite `d`, a Gamma below 1 or infinite, `alpha` outside (0,
+0.5), more than \\2^{26}\\ differences in `rshl()`.
 
 ## References
 

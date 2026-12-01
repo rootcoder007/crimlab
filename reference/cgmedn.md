@@ -42,6 +42,23 @@ cgmedn(x, y = NULL, lonlat = FALSE)
 A named numeric vector `c(x, y)`, in degrees when `lonlat = TRUE` (the
 medians are taken of the projected coordinates).
 
+## Details
+
+For points \\(x_i, y_i)\\, \\i = 1, \dots, n\\, \$\$\tilde c =
+\big(\mathrm{med}(x_1, \dots, x_n),\\ \mathrm{med}(y_1, \dots,
+y_n)\big),\$\$ the median being the middle order statistic for odd \\n\\
+and the mean of the two middle ones for even \\n\\. It minimises the
+city-block sum \\\sum_i (\|x_i - a\| + \|y_i - b\|)\\ over \\(a, b)\\;
+for even \\n\\ every point between the middle values minimises it and
+the midpoint is returned. With `lonlat = TRUE` the medians are of the
+coordinates projected by
+[`eqproj()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md)
+about the points' centre, and the result is projected back by
+[`eqinv()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md),
+so on the sphere it depends on that projection. There are no weights.
+Algorithm: two sorts, \\O(n \log n)\\. Assumption: planar coordinates on
+axes that mean something (the result is not rotation invariant).
+
 ## References
 
 Neft, D. S. (1966). *Statistical Analysis for Areal Distributions*.

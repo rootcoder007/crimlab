@@ -27,22 +27,38 @@ xfrvrf(imported, soucnts, codebook = NULL, tol = 0, strict = TRUE)
 
 - codebook:
 
-  `NULL`, or the source's code book, a named vector code = label.
+  `NULL` (no code book: the `labels` attribute, or the values as
+  labels), or the source's code book, a named vector code = label.
 
-- tol:
+- tol, strict:
 
-  The largest difference counted as agreement, one number from 0.
-
-- strict:
-
-  `TRUE` stops at a failure.
+  As in
+  [`vrfmrg()`](https://rootcoder007.github.io/crimlab/reference/vrfmrg.md).
+  Defaults `tol = 0`, `strict = TRUE`.
 
 ## Value
 
-A list of class `xfrvrf`: `ok`, `decoded` (a factor), `marginals` (the
+A list of class `xfrvrf`: `ok` (logical: the code book check did not
+fail and the counts agree), `decoded` (a factor; levels as
+[`declbld()`](https://rootcoder007.github.io/crimlab/reference/declbld.md)
+gives them, or, when the values are taken as labels, the names of
+`soucnts` then the other values in order of appearance), `marginals`
+(the
 [`vrfmrg()`](https://rootcoder007.github.io/crimlab/reference/vrfmrg.md)
-check), `codebook` (`TRUE`, `FALSE`, or `NA` when there was nothing to
-compare) and `reasons`.
+list: `counts` and `published` named numeric, `ok`, `permutation`,
+`message`), `codebook` (logical: `TRUE` when every code has the same
+label in the `labels` attribute and in `codebook`, `FALSE` otherwise,
+`NA` when either is absent) and `reasons` (character, the failures;
+`NULL` when there are none).
+
+## Details
+
+Errors: `imported` not a vector; `codebook` not a named vector; and the
+errors of
+[`declbld()`](https://rootcoder007.github.io/crimlab/reference/declbld.md)
+and
+[`vrfmrg()`](https://rootcoder007.github.io/crimlab/reference/vrfmrg.md);
+with `strict`, value labels that disagree with `codebook`.
 
 ## See also
 

@@ -4,14 +4,30 @@
 `nsim` patterns of as many uniform points in the rectangle, and a global
 Monte Carlo test on the maximum absolute deviation
 `T = max_r |L(r) - r|`, whose p-value `(1 + #{T_sim >= T}) / (nsim + 1)`
-has exact size (Ripley 1977; Diggle 2013). The pointwise envelopes are
-not a test of the whole curve: each radius alone falls outside them with
-probability `2 / (nsim + 1)` under randomness.
+has exact size (Ripley 1977; Diggle 2013): \$\$T = \max_r \|\hat L(r) -
+r\|, \qquad p = \frac{1 + \\\\T^\*\_s \ge T\\}{B + 1},\$\$ with
+\\T^\*\_s\\ the same maximum for simulated pattern \\s\\ of \\B\\ =
+`nsim`, \\\hat L\\ from the estimator `corr`, and the maximum over the
+radii given. The pointwise envelopes are not a test of the whole curve:
+each radius alone falls outside them with probability `2 / (nsim + 1)`
+under randomness. Notation as in
+[`ripk()`](https://rootcoder007.github.io/crimlab/reference/ripk.md).
+Algorithm: \\B\\ patterns of \\n\\ uniform points from `seed`, each
+through
+[`ripk()`](https://rootcoder007.github.io/crimlab/reference/ripk.md).
+Assumption of the test: under the null, a homogeneous Poisson process
+given \\n\\ (binomial process) in the rectangle.
 
 ## Usage
 
 ``` r
 ripenv(x, y = NULL, win, r, corr = "iso", nsim = 99, seed = NULL)
+
+# S3 method for class 'ripenv'
+print(x, ...)
+
+# S3 method for class 'ripenv'
+plot(x, ..., main = NULL, col = NULL, pal = NULL)
 ```
 
 ## Arguments
@@ -37,11 +53,13 @@ ripenv(x, y = NULL, win, r, corr = "iso", nsim = 99, seed = NULL)
 
 - corr:
 
-  The edge correction: `"iso"`, `"border"`, `"modif"` or `"none"`.
+  The edge correction: `"iso"`, `"border"`, `"modif"` or `"none"`
+  (default `"iso"`).
 
 - nsim:
 
-  The number of simulated patterns: one whole number from 1.
+  The number of simulated patterns: one whole number from 1 (default
+  99).
 
 - seed:
 
@@ -49,12 +67,34 @@ ripenv(x, y = NULL, win, r, corr = "iso", nsim = 99, seed = NULL)
   [`set.seed()`](https://rdrr.io/r/base/Random.html) fixes them), or one
   whole number from 0.
 
+- ...:
+
+  Passed to the plotting of lines (as in
+  [plotm](https://rootcoder007.github.io/crimlab/reference/plotm.md)) by
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and to
+  [`print()`](https://rdrr.io/r/base/print.html) by
+  [`print()`](https://rdrr.io/r/base/print.html).
+
+- main, col, pal:
+
+  Title, colours and palette as in
+  [plotm](https://rootcoder007.github.io/crimlab/reference/plotm.md),
+  for `plot.ripenv()`.
+
 ## Value
 
 A list. `env`, a data frame with one row per radius: `r`, `obs`
 (`L(r) - r` of the data), `lo`, `hi` (the pointwise envelope) and
 `mean`. `test`, a named vector: `t` (the maximum absolute deviation) and
 `p` (its Monte Carlo p-value).
+
+[`print()`](https://rdrr.io/r/base/print.html) and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) take the result
+of `ripenv()` as `x`; [`print()`](https://rdrr.io/r/base/print.html)
+returns it invisibly.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html): \\L(r) - r\\
+of the data with the pointwise envelope and the mean of the simulations,
+invisibly the data drawn.
 
 ## Details
 

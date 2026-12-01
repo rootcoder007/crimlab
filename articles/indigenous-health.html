@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -106,8 +115,11 @@ in full.</p>
 <h2 id="read-a-statistics-canada-table-as-published">Read a Statistics Canada table as published<a class="anchor" aria-label="anchor" href="#read-a-statistics-canada-table-as-published"></a>
 </h2>
 <p><code><a href="../reference/sctidy.html">sctidy()</a></code>: Tidies a Statistics Canada full-table download
-(the “CSV for database loading” form, ): <code>VALUE</code> as a number,
-and the quality flags kept beside it in <code>quality</code>.</p>
+(the “CSV for database loading” form): <code>VALUE</code> as a number,
+and the quality flags kept beside it in <code>quality</code>. The
+function reads a table the user has downloaded; it serves no data.
+Statistics Canada publishes its tables under the Statistics Canada Open
+Licence.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the layout of a downloaded table, with one cell suppressed (made-up</span></span>
 <span><span class="co"># numbers)</span></span>
@@ -145,9 +157,9 @@ variation or standard error, all in one statistics column
 (<code>Statistics</code>, <code>Characteristics</code>,
 <code>Statistics (3)</code>, …). This puts them side by side, one row
 per cell of the table and measure, ready for <code>indgap</code>,
-<code>ordcmp</code>, <code>stdprev</code> and the rest. Every table
-reads: one without a statistics column (a census count) gives each value
-as its own estimate, with no limits.</p>
+<code>ordcmp</code>, <code>stdprev</code> and the rest. Any table is
+accepted: one without a statistics column (a census count) gives each
+value as its own estimate, with no limits.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># the layout of a downloaded table: percent and number of persons, with</span></span>
 <span><span class="co"># limits for the percent</span></span>
@@ -850,13 +862,17 @@ McQuaid et al. (2017).</p>
 <span><span class="co">#&gt; [1]  2  0  1  1 NA</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="a-dose-response-across-generations-of-exposure">A dose-response across generations of exposure<a class="anchor" aria-label="anchor" href="#a-dose-response-across-generations-of-exposure"></a>
+<h2 id="the-cochran-armitage-trend-test-and-odds-ratios-across-ordered-levels">The Cochran-Armitage trend test and odds ratios across ordered
+levels<a class="anchor" aria-label="anchor" href="#the-cochran-armitage-trend-test-and-odds-ratios-across-ordered-levels"></a>
 </h2>
 <p><code><a href="../reference/exptrnd.html">exptrnd()</a></code>: For counts of an outcome (suicidal thoughts,
 distress) among people with 0, 1 or 2 generations of residential school
 attendance in their family (or any ordered exposure), the odds ratio of
 each level against the lowest level, with Woolf intervals, and the
-Cochran-Armitage test for a trend across the levels.</p>
+Cochran-Armitage test for a trend across the levels. The test is the
+general one for a trend in proportions: <code>cases</code> and
+<code>n</code> may be the counts of any outcome in any ordered groups
+(years, age bands, risk levels), scored by <code>dose</code>.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># made-up counts by 0, 1 and 2 generations of attendance, to show the</span></span>
 <span><span class="co"># computation</span></span>
@@ -896,7 +912,16 @@ Profile, 2021 Census of Population (Statistics Canada catalogue
 geography, gender, age group, characteristic and group: First Nations,
 Metis, Inuit, the other identity groups and non-Indigenous people (or,
 in the household tables, Indigenous and non-Indigenous households), each
-in its own rows.</p>
+in its own rows. The function reads a table the user has downloaded
+(published under the Statistics Canada Open Licence); it serves no data.
+<code>value</code> is numeric, in the unit of the characteristic
+(persons, dollars, percent or years, as its name says);
+<code>level</code>, <code>chaid</code>, <code>parid</code> and
+<code>rootid</code> are integers; <code>quality</code> is a factor
+(<code>ok</code>, <code>E</code>, <code>F</code>, <code>x</code>,
+<code>..</code>, <code>...</code>); <code>tnrsf</code> and
+<code>tnrlf</code> are numeric (percent); the other columns are
+character.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># made-up numbers in the layout of a population profile table, for one</span></span>
 <span><span class="co"># place and two groups (the published tables hold many more rows)</span></span>

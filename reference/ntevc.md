@@ -1,13 +1,19 @@
 # Eigenvector centrality of each node
 
-The leading eigenvector of the (weighted) adjacency matrix of the
-undirected graph, scaled to a maximum of 1 (Bonacich 1972). It is found
-by power iteration on `A + c I`, `c` the largest weight, which has the
-same eigenvectors and whose leading eigenvalue is strictly dominant even
-on a bipartite graph (a co-offending network between two roles, a star),
-where plain power iteration oscillates. The iteration starts from 1 for
-every node and stops when no value changes by `tol` or more between two
-steps, or after `maxit` steps (then `conv` is `FALSE`).
+Scores a node high when it is tied to nodes that themselves score high:
+well connected to the well connected. The scores are the leading
+eigenvector of the (weighted) adjacency matrix \\A\\ of the undirected
+graph, \$\$A x = \lambda x, \quad \max_v x_v = 1,\$\$ with \\\lambda\\
+the largest eigenvalue (`value`) and \\x_v\\ the score of node \\v\\
+(Bonacich 1972). It is found by power iteration on `A + c I`, `c` the
+largest weight, which has the same eigenvectors and whose leading
+eigenvalue is strictly dominant even on a bipartite graph (a
+co-offending network between two roles, a star), where plain power
+iteration oscillates. The iteration starts from 1 for every node and
+stops when no value changes by `tol` or more between two steps, or after
+`maxit` steps (then `conv` is `FALSE`). Notation: \\A = (w\_{uv})\\ the
+merged weights, \\x\\ the scores. Assumption: centrality is passed on
+along ties in proportion to their weights (Bonacich's model).
 
 ## Usage
 
@@ -34,11 +40,11 @@ ntevc(from, to, w = NULL, nodes = NULL, tol = 1e-13, maxit = 1e+05)
 
 - tol:
 
-  The stopping tolerance: one number between 0 and 1.
+  The stopping tolerance: one number between 0 and 1. Default `1e-13`.
 
 - maxit:
 
-  The most steps: one whole number, at least 1.
+  The most steps: one whole number, at least 1. Default `1e5`.
 
 ## Value
 

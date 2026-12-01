@@ -46,7 +46,8 @@ hwksim(
 
   As for
   [`hwkfit()`](https://rootcoder007.github.io/crimlab/reference/hwkfit.md);
-  one kernel and one baseline (not read with a fit).
+  one kernel and one baseline (not read with a fit). Defaults
+  `kernel = "exp"`, `base = "const"`, `per = 365.25`.
 
 - win:
 
@@ -56,6 +57,11 @@ hwksim(
 - sigma:
 
   The spread of offspring in space with `win`: one positive number.
+  `NULL` (the default) is accepted only without `win`, where `sigma` is
+  not read; with `win` it must be given. With a
+  [`sthwk()`](https://rootcoder007.github.io/crimlab/reference/sthwk.md)
+  fit the fit's `sigma` and `win` are used and these arguments are not
+  read.
 
 - seed:
 
@@ -65,12 +71,67 @@ hwksim(
 - nmax:
 
   The most events simulated: one whole number from 1 to 67108864 (2^26;
-  more events than `nmax` are an error).
+  more events than `nmax` are an error). Default `1e5`.
 
 ## Value
 
 A data frame in time order: `t`, with `x` and `y` in space, and `gen`,
 the generation (0 for a background event).
+
+## Details
+
+**Process.** The conditional intensity is that of
+[`hwkfit()`](https://rootcoder007.github.io/crimlab/reference/hwkfit.md),
+\\\lambda(t) = \nu(t) + \eta \sum\_{t_j \< t} g(t - t_j)\\, with \\g\\
+the exponential, Weibull or Lomax density there. It is simulated as a
+cluster process:
+
+1.  immigrants (generation 0): a Poisson process of rate \\\nu(t)\\ on
+    \\\[0, \mathrm{hor})\\, drawn as a homogeneous process of rate
+    \\\bar\nu = e^{a_0 + \max(0, a_1) + \sqrt{a_2^2 + a_3^2}}\\ (an
+    upper bound of the cyclic baseline; \\e^{a_0}\\ for a constant one)
+    thinned with probability \\\nu(t)/\bar\nu\\;
+
+2.  every event, in the order made, has \\C \sim
+    \mathrm{Poisson}(\eta)\\ children at lags \\L = G^{-1}(U)\\ drawn by
+    inversion: \\-\log U / \beta\\, \\s(-\log U)^{1/k}\\ and
+    \\s(U^{-1/k} - 1)\\ for the three kernels; a child at or after `hor`
+    (or, with `win`, outside the rectangle) is discarded with its
+    descendants.
+
+With `win`, immigrants are uniform on the rectangle and a child lies at
+its parent's position plus \\N_2(0, \sigma^2 I)\\, so the space-time
+intensity is \\\nu + \eta \sum_j g(t - t_j) \phi\_\sigma(s - s_j)\\ with
+\\\nu\\ per unit area. Discarding the children outside the window is the
+edge effect of a window cut from a larger process.
+
+**Properties.** For \\\eta \< 1\\ the clusters are a.s. finite; with a
+constant baseline and the exponential kernel the expected number of
+events in \\\[0, T\]\\ from an empty start is \$\$E\\N(T) = \frac{\nu
+T}{1 - \eta} - \frac{\nu \eta}{\beta (1 - \eta)^2}\big(1 - e^{-\beta(1 -
+\eta) T}\big).\$\$ No events before 0 are simulated (no burn-in), so
+early intensity is below the stationary \\\nu / (1 - \eta)\\. The draws
+come from the package's generator seeded by `seed`; a child count is
+capped at 100000 and a run exceeding `nmax` events, or with
+\\\bar\nu\\\mathrm{hor} \> 10^{12}\\, is an error.
+
+## Setting and notation
+
+\\\nu(t)\\, \\\eta\\, \\g\\ and \\G\\ its distribution function as in
+[`hwkfit()`](https://rootcoder007.github.io/crimlab/reference/hwkfit.md);
+\\\bar\nu\\ the bound of the baseline; with `win`, \\s \in D \subset
+\mathbb{R}^2\\ the locations in the rectangle and \\\sigma\\ the spread.
+
+## Algorithm
+
+The cluster construction above, generation by generation until a
+generation has no child in the window; one generator (the package's,
+seeded by `seed`) for every uniform, Poisson and normal draw.
+
+## Assumptions
+
+The output is exact for the stated process restricted to the window and
+started empty (no events before 0).
 
 ## References
 

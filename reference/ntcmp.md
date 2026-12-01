@@ -33,6 +33,23 @@ ntcmp(from, to, nodes = NULL, dir = FALSE)
 
 A data frame: `node`, `weak`, `strong`.
 
+## Details
+
+With \\u \to^\* v\\ meaning that a directed path leads from \\u\\ to
+\\v\\ (every node reaches itself), the strong components are the classes
+of the equivalence \\u \sim v \iff u \to^\* v \text{ and } v \to^\* u\\,
+and the weak components those of the same relation on the graph with
+every edge made two-way (breadth-first search). With `dir = FALSE` every
+edge is two-way and `strong` equals `weak`. Each numbering is 1, 2, ...
+in the order in which the components' first nodes appear in the node
+order of
+[`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md)
+(not by size). Both take \\O(\|V\| + \|E\|)\\ time; Tarjan's algorithm
+runs with an explicit stack, so long paths cannot overflow the C stack.
+Notation: \\V\\, \\E\\ as in
+[`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Assumption: none; a description of the recorded graph.
+
 ## References
 
 Tarjan, R. (1972). Depth-first search and linear graph algorithms. *SIAM

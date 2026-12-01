@@ -55,48 +55,53 @@ yoypdf(
 
 - title:
 
-  The heading (and the page title).
+  The heading (and the page title); one string, default
+  `"Year-over-year change"`.
 
 - sub:
 
-  The line under the heading.
+  The line under the heading; one string, default `""`.
 
 - pal:
 
-  The palette: `"diverging"`, `"safe"` or `"mono"`.
+  The palette: `"diverging"` (default), `"safe"` or `"mono"`.
 
 - better:
 
-  Which direction is better: `"neutral"`, `"higher"` or `"lower"`.
+  Which direction is better: `"neutral"` (default), `"higher"` or
+  `"lower"`.
 
 - digits:
 
-  The decimals of the change shown.
+  The decimals of the change shown, 0 to 15 (default 1).
 
 - bars:
 
-  `TRUE` draws a bar under each change, proportional to its size.
+  `TRUE` (default) draws a bar under each change, proportional to its
+  size.
 
 - intv:
 
-  `TRUE` shows the interval column of a count table.
+  `TRUE` (default) shows the interval column of a count table.
 
 - notes:
 
-  `NULL`, or footnotes.
+  `NULL` (default), or footnotes, a character vector.
 
 - lag:
 
   The periods per step of the table, for the summary and the note on the
-  first periods.
+  first periods (default 1).
 
 - width, height:
 
-  The PDF page in inches, each from 2 to 200.
+  The PDF page in inches, each from 2 to 200 (default 11 by 8.5, US
+  Letter landscape).
 
 ## Value
 
-The path written, invisibly.
+The path written (one string, with its suffix), invisibly. The file is
+UTF-8 HTML, or a PDF with ASCII text; an existing file is overwritten.
 
 ## Details
 
@@ -106,11 +111,25 @@ segregation) a rise is drawn in the colour for worse, with `"higher"` (a
 completion rate) in the colour for better, and with `"neutral"` (the
 default) every change in the neutral colour. The palette `"safe"` (blue
 and orange) stays apart in the common forms of colour blindness;
-`"mono"` is for print. The first period of each series, with nothing to
-compare with, is said once under the table rather than on every first
-row. The PDF holds ASCII only: dashes and arrows become `-` and `+`,
-other characters their transliteration
+`"mono"` is for print. The first period of each series has nothing to
+compare with; one note under the table says so for all the series. The
+PDF holds ASCII only: dashes and arrows become `-` and `+`, other
+characters their transliteration
 ([`toascii()`](https://rootcoder007.github.io/crimlab/reference/toascii.md)).
+
+What is drawn: one row per row of `x` with the columns of
+[`yoymd()`](https://rootcoder007.github.io/crimlab/reference/yoycsv.md)
+(group, period or `perlbl`, value, previous, change, the change in
+percent or points with an arrow up, down or a dash for none, the
+interval when `intv` and the table has one, the note). The change of row
+\\i\\, \\c_i\\ (`pctchg`, or `ppchg` when the table has it), is coloured
+`good`, `bad` or `flat` by `better` (with `"lower"`, \\c_i \< 0\\ is
+good and \\c_i \> 0\\ bad; reversed for `"higher"`; missing and zero
+changes flat), and with `bars` its bar is \\\min(100, 100 \|c_i\| /
+\max_j \|c_j\|)\\ percent of the cell wide (the largest change in the
+table fills it). The cards give, per series, the
+[`yoysmry()`](https://rootcoder007.github.io/crimlab/reference/yoysmry.md)
+row: first and last period and value, `totalpct` and `cagrpct`.
 
 ## See also
 

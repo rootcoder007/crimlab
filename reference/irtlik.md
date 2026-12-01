@@ -34,6 +34,19 @@ irtlik(votes, x, alpha, beta)
 A list of class `irtlik`: `loglik`, `prob` (0 where absent), `correct`,
 `total` and `accuracy`.
 
+## Details
+
+**Notation.** Legislators \\i\\, votes \\j\\, \\y\_{ij} \in \\0, 1\\\\
+(absences skipped), \\p\_{ij}\\ the clamped probit probability.
+
+**Algorithm.** Closed form: \\\ell = \sum \[y \log p + (1 - y) \log(1 -
+p)\]\\ over the votes cast; a vote is classified correctly when \\p \>
+0.5\\ for a yea and \\p \< 0.5\\ for a nay; `accuracy` \\=\\ `correct` /
+`total`.
+
+**Assumptions.** Votes independent given the parameters, which are taken
+as given.
+
 ## References
 
 Clinton, J., Jackman, S. and Rivers, D. (2004). The statistical analysis
@@ -43,23 +56,29 @@ of roll call data. *American Political Science Review*, 98(2), 355-370.
 ## See also
 
 Other scaling:
+[`addcst()`](https://rootcoder007.github.io/crimlab/reference/addcst.md),
 [`amscal()`](https://rootcoder007.github.io/crimlab/reference/amscal.md),
 [`anchv()`](https://rootcoder007.github.io/crimlab/reference/anchv.md),
 [`anomin()`](https://rootcoder007.github.io/crimlab/reference/anomin.md),
+[`asymds()`](https://rootcoder007.github.io/crimlab/reference/asymds.md),
 [`bamscl()`](https://rootcoder007.github.io/crimlab/reference/bamscl.md),
 [`bbscal()`](https://rootcoder007.github.io/crimlab/reference/bbscal.md),
 [`bmdsf()`](https://rootcoder007.github.io/crimlab/reference/bmdsf.md),
 [`bunfld()`](https://rootcoder007.github.io/crimlab/reference/bunfld.md),
 [`cjrirt()`](https://rootcoder007.github.io/crimlab/reference/cjrirt.md),
 [`cmdsf()`](https://rootcoder007.github.io/crimlab/reference/cmdsf.md),
+[`corran()`](https://rootcoder007.github.io/crimlab/reference/corran.md),
 [`cutlns()`](https://rootcoder007.github.io/crimlab/reference/cutlns.md),
 [`dblctr()`](https://rootcoder007.github.io/crimlab/reference/dblctr.md),
 [`dwnom()`](https://rootcoder007.github.io/crimlab/reference/dwnom.md),
 [`dynirt()`](https://rootcoder007.github.io/crimlab/reference/dynirt.md),
+[`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md),
 [`indscl()`](https://rootcoder007.github.io/crimlab/reference/indscl.md),
 [`ipsrec()`](https://rootcoder007.github.io/crimlab/reference/ipsrec.md),
 [`irtem()`](https://rootcoder007.github.io/crimlab/reference/irtem.md),
 [`irtpst()`](https://rootcoder007.github.io/crimlab/reference/irtpst.md),
+[`losord()`](https://rootcoder007.github.io/crimlab/reference/losord.md),
+[`mdsbt()`](https://rootcoder007.github.io/crimlab/reference/mdsbt.md),
 [`mdsfit()`](https://rootcoder007.github.io/crimlab/reference/mdsfit.md),
 [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md),
 [`nmdsf()`](https://rootcoder007.github.io/crimlab/reference/nmdsf.md),
@@ -73,10 +92,14 @@ Other scaling:
 [`ordocl()`](https://rootcoder007.github.io/crimlab/reference/ordocl.md),
 [`procrs()`](https://rootcoder007.github.io/crimlab/reference/procrs.md),
 [`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md),
+[`shpfit()`](https://rootcoder007.github.io/crimlab/reference/shpfit.md),
 [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md),
 [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md),
+[`udscl()`](https://rootcoder007.github.io/crimlab/reference/udscl.md),
 [`unfstr()`](https://rootcoder007.github.io/crimlab/reference/unfstr.md),
+[`vecunf()`](https://rootcoder007.github.io/crimlab/reference/vecunf.md),
 [`votagr()`](https://rootcoder007.github.io/crimlab/reference/votagr.md),
+[`webip()`](https://rootcoder007.github.io/crimlab/reference/webip.md),
 [`wrdfsh()`](https://rootcoder007.github.io/crimlab/reference/wrdfsh.md)
 
 ## Examples

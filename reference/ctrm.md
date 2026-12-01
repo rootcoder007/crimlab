@@ -1,11 +1,11 @@
 # Trimmed and winsorized means (C backend)
 
 Two ways to stop a handful of extreme rows dominating a column's centre.
-`ctrmmean()` DISCARDS the `floor(n * trim)` largest and smallest values,
-as `mean(x, trim = )` does. `cwinsmean()` instead PULLS THEM IN to the
-most extreme surviving values, so every observation still counts,
-usually the better choice when the extremes are real measurements rather
-than errors.
+`ctrmmean()` drops the `floor(n * trim)` largest and smallest values, as
+`mean(x, trim = )` does. `cwinsmean()` instead sets them to the most
+extreme remaining values, so every observation still counts; it is
+usually the better choice when the extremes are real measurements and
+not errors.
 
 ## Usage
 
@@ -24,7 +24,7 @@ cwinsmean(x, trim = 0.1)
 - trim:
 
   The proportion trimmed (or winsorized) at each end, one number from 0
-  to 0.5.
+  to 0.5. Default 0.1.
 
 ## Value
 
@@ -37,9 +37,13 @@ With \\g = \lfloor n \cdot \mathrm{trim} \rfloor\\ and the sorted values
 2g} \sum\_{i=g+1}^{n-g} x\_{(i)}\\ and the winsorized mean replaces
 \\x\_{(1)}, \dots, x\_{(g)}\\ by \\x\_{(g+1)}\\ and \\x\_{(n-g+1)},
 \dots, x\_{(n)}\\ by \\x\_{(n-g)}\\ before averaging all \\n\\ values.
-At `trim = 0.5` both return the median, as
-[`mean()`](https://rdrr.io/r/base/mean.html) does. An empty `x`, or any
-`NA` or `NaN`, gives `NaN`.
+At `trim = 0.5` (and for the winsorized mean whenever \\2g \ge n\\) both
+return the type-7 median, as
+[`mean()`](https://rdrr.io/r/base/mean.html) does. Algorithm: one sort,
+then one sum in double precision; \\O(n \log n)\\. Notation: \\n\\
+values, \\g\\ cut at each end. Assumptions: none for the numbers; as
+estimators of a centre they target the population mean only for a
+symmetric distribution. An empty `x`, or any `NA` or `NaN`, gives `NaN`.
 
 ## See also
 

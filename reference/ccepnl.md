@@ -5,18 +5,7 @@ whose errors hold unobserved common factors with unit-specific loadings,
 correlated with the regressors: the dependent variable and the
 regressors averaged across units in each period (with the weights `w`)
 are added to each unit's regression, with the observed common factors
-`d_t` (a constant, with `cons = TRUE`, and the columns of `fac`). With
-`H = (D, ybar_w, Xbar_w)` and `M = I - H (H'H)^- H'` (eq 15, a
-generalized inverse), the unit estimates are
-`b_i = (X_i'M X_i)^-1 X_i'M y_i`. The mean group estimator `CCEMG` is
-their mean (eq 53), with the nonparametric variance
-`sum (b_i - b_MG)(b_i -` `b_MG)' / (N (N - 1))` (eq 58). The pooled
-estimator `CCEP` is `(sum w_i X_i'M X_i)^-1 sum` `w_i X_i'M y_i`, the
-pooling weights equal to the averaging weights as Theorem 3 requires,
-with the variance of eqs 67-69, `sum w_i^2 Psi^-1 R Psi^-1`,
-`Psi = sum w_i X_i'M X_i / T` and `R = sum wt_i^2 (X_i'M X_i /`
-`T) (b_i - b_MG)(b_i - b_MG)'` `(X_i'M X_i / T) / (N - 1)`,
-`wt_i = w_i / sqrt(mean(w^2))`. Inference is normal.
+`d_t` (a constant, with `cons = TRUE`, and the columns of `fac`).
 
 ## Usage
 
@@ -65,7 +54,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 - fac:
 
   `NULL` or observed common factors: a numeric matrix or data frame, one
-  row per row of `y`, constant within each period.
+  row per row of `y`, constant within each period. `NULL`, the default,
+  leaves the constant of `cons` as the only observed factor.
 
 - cons:
 
@@ -112,7 +102,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 - ...:
 
@@ -140,13 +130,41 @@ CCEP estimates (`term`, `est`, `se`, `z`, `p`, `lo`, `hi`; `pooled`
 `NULL` when not made); `mg0`, the uncorrected mean group estimate with
 `bias` (`NULL` otherwise); `bi`, the unit estimates (units by
 regressors, corrected with `bias`); `vmg`, `vp` and `vmg0`, the
-variances; `hb`, the heterogeneity-bias test of CCEP (`NULL` without
-CCEP); `nfac`, the number of factors (`er`, `thr`, `avg`); `fit`, one
-row (`units`, `periods`, `k`, `h` the columns of `H`, `n` the rows of
-the regressions, `lags`, `ylag`); `w`, the weights by unit; `bias`;
-`pvar`; and `level`.
+variances (`vp` `NULL` without CCEP, `vmg0` `NULL` without `bias`);
+`hb`, the heterogeneity-bias test of CCEP (`NULL` without CCEP); `nfac`,
+the number of factors (`er`, `thr`, `avg`); `fit`, one row (`units`,
+`periods`, `k`, `h` the columns of `H`, `n` the rows of the regressions,
+`lags`, `ylag`); `w`, the weights by unit; `bias`; `pvar`; and `level`.
 
 ## Details
+
+The plot draws the CCEMG and, when made, CCEP estimates of each
+regressor with their intervals and returns what it drew.
+
+## Setting and notation
+
+Units \\i = 1, \dots, N\\ with \\T_i\\ periods, \\y_i\\ and \\X_i\\ the
+unit's outcome vector and regressor matrix, weights \\w_i\\ (`w`), the
+model \\y\_{it} = x\_{it}'b_i + d_t'\alpha_i + f_t'\gamma_i + e\_{it}\\
+with unobserved factors \\f_t\\; the estimand is \\b = E\[b_i\]\\.
+
+With \\D\\ the observed factors, \\\bar y\_{wt} = \sum_j w_j y\_{jt}\\
+and \\\bar X\_{wt}\\ the weighted averages of period \\t\\, \$\$H = (D,
+\bar y_w, \bar X_w), \qquad M = I - H (H'H)^{-} H', \qquad \hat b_i =
+(X_i' M X_i)^{-1} X_i' M y_i,\$\$ \$\$\hat b\_{MG} = \frac{1}{N} \sum_i
+\hat b_i, \qquad \widehat{Var}(\hat b\_{MG}) = \frac{\sum_i (\hat b_i -
+\hat b\_{MG})(\hat b_i - \hat b\_{MG})'}{N (N - 1)}, \qquad \hat b_P =
+\Big(\sum_i w_i X_i' M X_i\Big)^{-1} \sum_i w_i X_i' M y_i\$\$
+(\\(H'H)^{-}\\ a generalized inverse, \\N\\ the units; \\M\\ is eq 15 of
+Pesaran 2006). The mean group estimator `CCEMG` is their mean (eq 53),
+with the nonparametric variance `sum (b_i - b_MG)(b_i -`
+`b_MG)' / (N (N - 1))` (eq 58). The pooled estimator `CCEP` is
+`(sum w_i X_i'M X_i)^-1 sum` `w_i X_i'M y_i`, the pooling weights equal
+to the averaging weights as Theorem 3 requires, with the variance of eqs
+67-69, `sum w_i^2 Psi^-1 R Psi^-1`, `Psi = sum w_i X_i'M X_i / T` and
+`R = sum wt_i^2 (X_i'M X_i /` `T) (b_i - b_MG)(b_i - b_MG)'`
+`(X_i'M X_i / T) / (N - 1)`, `wt_i = w_i / sqrt(mean(w^2))`. Inference
+is normal.
 
 Pesaran (2006) derives the estimators for a balanced panel. An
 unbalanced one is handled as standard implementations handle it (Ditzen
@@ -174,7 +192,7 @@ only, or a unit with fewer periods than its regression needs (twice the
 regressors and lags of `y`, the averages kept with their lags and the
 observed factors), is refused by name.
 
-**Dynamic panels.** With `ylag > 0` the lags `1..ylag` of `y` join the
+Dynamic panels. With `ylag > 0` the lags `1..ylag` of `y` join the
 regressors (as `L1.y`, ...), and with `lags = p` the averages kept enter
 `H` with their lags `1..p` as well: the cross-sectionally augmented
 regression of Chudik and Pesaran (2015, eq 24) for heterogeneous panels
@@ -216,7 +234,7 @@ applied to the corrected unit estimates (`bi`:
 adjusted series for `"rma"`), and the uncorrected estimate and its
 variance are returned in `mg0` and `vmg0` for comparison.
 
-**Five lessons.** Juodis and Reese (2026) draw five lessons for applied
+Five lessons. Juodis and Reese (2026) draw five lessons for applied
 work. (1) The averages are factor estimates measured with error, which
 can bias the estimates and change their variance: results should be
 checked against the number and kind of averages (`avg` keeps a subset),
@@ -251,7 +269,7 @@ models, where the average of `y` should not be among the proxies (sec.
 residuals see
 [`pcdtst()`](https://rootcoder007.github.io/crimlab/reference/pcdtst.md).
 
-**Fixed-T variance.** Brown, Schmidt and Wooldridge (2026, eqs 12-14 and
+Fixed-T variance. Brown, Schmidt and Wooldridge (2026, eqs 12-14 and
 Theorem 1) show that CCEP is the pooled least-squares estimate of `y` on
 the regressors with the columns of `H` partialled out unit by unit, and
 that time-varying regressors `d_t` added to it get coefficients of
@@ -265,8 +283,24 @@ error of the averages (sec. 5.4, eqs 36-40, with `Psi = H` and
 33); it is for the static pooled estimator with equal weights on a
 balanced panel, and refused otherwise.
 
-The plot draws the CCEMG and, when made, CCEP estimates of each
-regressor with their intervals and returns what it drew.
+## Algorithm
+
+\(1\) The weighted cross-section averages of each period (over the units
+observed then) and their lags (`lags`); (2) for each unit, \\M\\ from
+its rows of \\H\\ by a generalised inverse, and \\\hat b_i\\ by least
+squares on the projected data; (3) the mean group and pooled estimates
+and their variances above; (4) with `bias = "jack"`, the same on the two
+halves of the periods and \\2 \hat b - (\hat b\_{(1)} + \hat b\_{(2)}) /
+2\\. Closed forms; \\O(\sum_i T_i k^2)\\.
+
+## Assumptions
+
+The factors enter through the averages (the rank condition of Pesaran
+2006: at least as many averages as unobserved factors, or slopes that
+are random and independent), many units, errors independent across units
+given the factors; with a lagged dependent variable the estimators are
+biased in small \\T\\ (Chudik and Pesaran 2015 add lags of the averages,
+`lags`).
 
 ## References
 

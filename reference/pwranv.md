@@ -29,7 +29,9 @@ pwranv(k, n = NULL, f, alpha = 0.05, power = NULL)
 
 - alpha:
 
-  The level of the test: one number strictly between 0 and 1.
+  The level of the test: one number strictly between 0 and
+
+  1.  Default 0.05.
 
 - power:
 
@@ -43,24 +45,53 @@ with `power`: `k`, `n`, `f`, `df1`, `df2`, `ncp`, `fcrit` and `power`.
 
 ## Details
 
-The statistic has `df1 = k - 1` and `df2 = k (n - 1)` degrees of freedom
-and noncentrality `ncp = k n f^2` (Cohen 1988, ch. 8); the power is the
-chance that it passes `fcrit`, the upper `alpha` quantile of the central
-F. The noncentral upper tail is the Poisson mixture of beta upper tails
-(Johnson, Kotz and Balakrishnan 1995, ch. 30). With `power`, `n` is
-searched over the whole numbers from 2 to 10000000; where no such `n`
-reaches it (`f = 0`, or too small an effect) the row is `NA` from `df2`
-on. Cohen's conventions are 0.1, 0.25 and 0.4 for a small, medium and
-large effect.
+The statistic has \\\nu_1 = k - 1\\ and \\\nu_2 = k (n - 1)\\ degrees of
+freedom and noncentrality \\\lambda = k n f^2\\ (Cohen 1988, ch. 8),
+with \\f = \sigma_m / \sigma\\, \\\sigma_m\\ the standard deviation of
+the group means about their mean (divisor \\k\\) and \\\sigma\\ the
+common standard deviation. The power is the chance that it passes
+`fcrit` \\c = F\_{1 - \alpha; \nu_1, \nu_2}\\, the upper `alpha`
+quantile of the central F. The noncentral upper tail is the Poisson
+mixture of beta upper tails (Johnson, Kotz and Balakrishnan 1995, ch.
+30), \$\$\mathrm{power} = \sum\_{j=0}^\infty \frac{e^{-\lambda/2}
+(\lambda/2)^j}{j!} \Big\[1 - I_x\Big(\frac{\nu_1}{2} + j,
+\frac{\nu_2}{2}\Big)\Big\], \quad x = \frac{\nu_1 c}{\nu_1 c +
+\nu_2},\$\$ with \\I_x\\ the regularised incomplete beta function; it
+equals `pf(fcrit, df1, df2, ncp,` `lower.tail = FALSE)`. With `power`,
+`n` is searched over the whole numbers from 2 to 10000000; where no such
+`n` reaches it (`f = 0`, or too small an effect) the row is `NA` from
+`df2` on. Cohen's conventions are 0.1, 0.25 and 0.4 for a small, medium
+and large effect.
+
+Notation: \\k\\ groups of \\n\\ units, \\\alpha\\ = `alpha`, \\c\\ the
+critical value above. Algorithm: \\c\\ from the package's central F
+quantile, the power from its noncentral F upper tail (the mixture above,
+summed by the package's kernel, whose work does not grow with
+\\\lambda\\). With `power`, the power at \\n = 10^7\\ is checked first
+(`NA` when it falls short or \\f = 0\\); then \\n = 2, 4, 8, \dots\\
+doubles until the power is reached and the bracket \\(a, b\]\\ is halved
+on whole numbers to the smallest \\n\\ with power at least `power`,
+which is exact because the power rises with \\n\\ for \\f \> 0\\.
+
+The calculation assumes equal group sizes, normal outcomes with a common
+variance and independent observations; clustered data (cases within
+officers or courts) need a design effect first. Cohen's labels are
+conventions, not a judgement of what effect matters in a given field.
+
+Errors: `k` not a whole number from 2 to 1000000, `n` not above 1 or
+above 10000000, `f` below 0, `alpha` not strictly between 0 and 1,
+`power` not above `alpha` and below 1, both or neither of `n` and
+`power`.
 
 ## References
 
 Cohen, J. (1988). *Statistical Power Analysis for the Behavioral
-Sciences*, 2nd ed. Lawrence Erlbaum.
+Sciences*, 2nd ed. Lawrence Erlbaum, Hillsdale, NJ. Reissued by
+Routledge (2013).
 [doi:10.4324/9780203771587](https://doi.org/10.4324/9780203771587)
 
 Johnson, N. L., Kotz, S. and Balakrishnan, N. (1995). *Continuous
-Univariate Distributions*, vol. 2, 2nd ed. Wiley.
+Univariate Distributions*, vol. 2, 2nd ed. Wiley, New York.
 
 ## Examples
 

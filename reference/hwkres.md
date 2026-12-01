@@ -36,19 +36,44 @@ hwkres(
 
   As for
   [`hwkfit()`](https://rootcoder007.github.io/crimlab/reference/hwkfit.md)
-  (not read with a fit); one kernel and one baseline.
+  (not read with a fit); one kernel and one baseline. `hor` has no
+  usable default: with event times it must be given. Defaults
+  `kernel = "exp"`, `base = "const"`, `per = 365.25`.
 
 - par:
 
   The parameters, as `par` of
   [`hwkfit()`](https://rootcoder007.github.io/crimlab/reference/hwkfit.md)
-  (not read with a fit).
+  (not read with a fit; with event times the default `NULL` is an
+  error).
 
 ## Value
 
 An object of class `hwkres`, a list: `tau`, the rescaled gaps; `u`,
 their uniform transforms; `d` and `p`, the Kolmogorov-Smirnov statistic
 and p-value; and `n`.
+
+## Setting and notation
+
+\\t_1 \le \dots \le t_n\\ the events, \\\Lambda(t)\\ the compensator of
+the fitted (or given) intensity, \\\tau_i\\ the rescaled gaps, \\u_i =
+1 - e^{-\tau_i}\\, \\D\\ the Kolmogorov-Smirnov statistic \\\sup_x
+\|F_n(x) - x\|\\ of the \\u_i\\.
+
+## Algorithm
+
+\\\Lambda\\ in closed form for the kernels (the baseline integral of the
+`"cycle"` baseline by the Simpson rule of
+[`hwkfit()`](https://rootcoder007.github.io/crimlab/reference/hwkfit.md)),
+one pass over the events (\\O(n)\\ for the exponential kernel,
+\\O(n^2)\\ otherwise); then the test of
+[`stats::ks.test()`](https://rdrr.io/r/stats/ks.test.html).
+
+## Assumptions
+
+The time-rescaling theorem holds for the true intensity; with fitted
+parameters the p-value is conservative (the parameters were chosen to
+fit the same events).
 
 ## References
 

@@ -83,12 +83,52 @@ period and offence add up); an offence with no row in a cell counts 0
 there. Beside the weighted rate the plain count rate shows whether the
 mix of offences moved, not only their number.
 
+For cell \\c\\ (a unit and period) with counts \\x\_{co}\\ of offence
+\\o\\, weights \\w_o\\ (times \\s_o\\ with `sent`) and population
+\\P_c\\, \$\$\mathrm{sev}\_c = \sum_o w_o x\_{co}, \qquad
+\mathrm{srate}\_c = \mathrm{per} \cdot \mathrm{sev}\_c / P_c, \qquad
+\mathrm{idx}\_c = 100\\ \mathrm{srate}\_c / \mathrm{srate}\_b,\$\$ \\b\\
+the base row (`sev` in place of `srate` without `pop`; `idx` is `NA`
+when the base is 0). Statistics Canada's own index uses its published
+weights, updated every five years, and a fixed base year; an index from
+other weights is comparable only with itself.
+
+Errors: `x` below 0, or `off`, `unit`, `time`, `pop` not one value per
+row; `w` or `sent` below 0, unnamed and not one per offence, or missing
+an offence that occurs; `pop` not positive or not constant within a
+cell; `per` not above 0; `base` not a row of the result.
+
+## Setting and notation
+
+Cells \\c\\ (unit by period), offences \\o\\, counts \\x\_{co}\\ (rows
+of a cell and offence summed), weights \\w_o\\ (times \\s_o\\),
+population \\P_c\\ and `per`; \\b\\ the base cell; `count` is \\\sum_o
+x\_{co}\\ and `rate` \\\mathrm{per} \sum_o x\_{co} / P_c\\.
+
+## Algorithm
+
+Rows are summed by cell and offence, the weights matched by name (or
+position), the sums and rates formed, and the index taken against the
+base row. Closed forms.
+
+## Assumptions
+
+The weights stand for seriousness; with sentencing weights they carry
+the sentencing practice of the period they come from. Counts of
+different offences recorded under different rules (the most serious
+violation of an incident) are added as they are.
+
 ## References
 
 Wallace, M., Turner, J., Matarazzo, A. and Babyak, C. (2009). *Measuring
 Crime in Canada: Introducing the Crime Severity Index and Improvements
 to the Uniform Crime Reporting Survey*. Statistics Canada, catalogue
 85-004-X. <https://www150.statcan.gc.ca/n1/en/catalogue/85-004-X2009001>
+
+## See also
+
+[`zcomp()`](https://rootcoder007.github.io/crimlab/reference/zcomp.md)
+for an index of standardised counts.
 
 ## Examples
 

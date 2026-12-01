@@ -1,9 +1,16 @@
 # Exposure by kernel
 
-The kernel-weighted density of sources at each receptor,
-`sum_j w_j K(d_ij / h) / h^2`, with the bivariate normal kernel
-`exp(-u^2 / 2) / (2 pi)` or the quartic kernel `3 / pi (1 - u^2)^2` (for
-`u < 1`, 0 beyond) of Bailey and Gatrell (1995). Planar coordinates.
+The kernel-weighted density of sources at each receptor, \$\$\lambda_i =
+\frac{1}{h^2} \sum_j w_j K\left(\frac{d\_{ij}}{h} \right),\$\$
+\\d\_{ij}\\ the planar distance from receptor \\i\\ to source \\j\\ and
+\\w_j\\ its weight (1 without `w`), with the bivariate normal kernel
+\\K(u) = e^{-u^2/2} / (2\pi)\\ or the quartic kernel \\K(u) =
+\frac{3}{\pi} (1 - u^2)^2\\ for \\u \< 1\\, 0 beyond (Bailey and Gatrell
+1995). Planar coordinates. Notation as in
+[`bufexp()`](https://rootcoder007.github.io/crimlab/reference/bufexp.md);
+algorithm: every pair once, \\O(n m)\\, closed form; assumptions:
+exposure falls off with distance as the kernel says, the same in every
+direction.
 
 ## Usage
 
@@ -40,7 +47,7 @@ kerexp(x, y = NULL, src, h, w = NULL, kern = "gaussian")
 
 - kern:
 
-  `"gaussian"` or `"quartic"`.
+  `"gaussian"` or `"quartic"` (default `"gaussian"`).
 
 ## Value
 

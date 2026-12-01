@@ -47,7 +47,8 @@ mndla(
 
 - thr:
 
-  The days beyond which a stay is prolonged: one number from 0.
+  The days beyond which a stay is prolonged: one number from 0. Default
+  15.
 
 - hours, miss:
 
@@ -62,7 +63,7 @@ mndla(
 - amin:
 
   The alerts at which a stay qualifies whatever its length: a whole
-  number from 1.
+  number from 1. Default 2.
 
 - elig, excl:
 
@@ -72,7 +73,9 @@ mndla(
 
 - level:
 
-  The level of the exact intervals: one number between 0 and 1.
+  The level of the exact intervals: one number between 0 and
+
+  1.  Default 0.95.
 
 ## Value
 
@@ -91,7 +94,8 @@ of alerts on each stay (with `alert`); and `rule`, `"duration"` or
 - `people`: the share of people with at least one qualifying placement;
 
 - `cumul`: the share of people whose days in segregation add up to more
-  than `thr`.
+  than `thr`, counting the stays that may qualify: not those `excl`
+  marks (contact meeting the rules), nor those `elig` leaves out.
 
 With only the length of each stay, a stay qualifies when it is longer
 than `thr` days, and with `alert`, also when it carries at least `amin`
@@ -105,6 +109,68 @@ stays with an alert, say, as a proxy for the absence of contact) and
 `excl` removes those where meaningful contact was recorded. Rows of an
 aggregate table enter with their counts as `w`; the people denominators
 then need ids.
+
+**Setting and notation.** Rows \\i = 1, \dots, n\\ with \\d_i\\ the days
+(`days`), \\w_i\\ the count (`w`, 1 without it), \\a_i\\ the number of
+alerts (the sum over the columns of `alert`), \\u_i\\ the hours out of
+cell (`hours`), \\m_i\\ the percentage of days missed (`miss`), \\e_i
+\in \\0, 1\\\\ the `elig` value (1 without `elig`), \\x_i \in \\0, 1\\\\
+the `excl` value (0 without `excl`), \\\tau\\ = `thr` and \\a_0\\ =
+`amin`. The class of row \\i\\ is \$\$c_i = \begin{cases} 1\\d_i \> \tau
+\text{ or } a_i \ge a_0\\ & \text{duration rule,} \\ 1\\u_i \le 2,\\ m_i
+\ge 100\\\\(1 + 1\\d_i \> \tau\\) & \text{with hours,} \end{cases}\$\$
+then set to 0 when \\x_i = 1\\ or \\e_i = 0\\ (the alert term only with
+`alert`; \\m_i \ge 100\\ means every day missed). A stay qualifies when
+\\c_i \> 0\\.
+
+**The three shares.** In each group the share is \\k / n\\. For `stays`,
+\\n = \sum_i w_i\\ over the rows of the group and \\k = \sum_i w_i
+1\\c_i \> 0\\\\ (and `sol`, `tor` the sums of \\w_i\\ with \\c_i = 1\\
+and \\c_i = 2\\). A person with stays in two groups is counted in each,
+and once in `"all"`. Row \\i\\ stands for \\w_i\\ stays (1 without `w`)
+of \\d_i\\ days each. A person is counted once, however many rows or
+stays they have; rows with \\w_i = 0\\ stand for no stay and are left
+out of the people denominators. `people` counts a person with at least
+one qualifying row. `cumul` adds up, over the rows \\i\\ of person \\p\\
+in the group (consecutive stays or not), \$\$D_p = \sum\_{i \in p,\\ w_i
+\> 0,\\ e_i = 1,\\ x_i = 0} w_i d_i,\$\$ and counts the person when
+\\D_p \> \tau\\: a row of 6 days with `w = 3` adds 18 days, as three
+rows of 6 days do. The alert rule plays no part in `cumul`. `lo` and
+`hi` are the exact (Clopper-Pearson) interval \$\$\mathrm{lo} =
+B\_{\alpha/2}(k, n - k + 1), \quad \mathrm{hi} = B\_{1-\alpha/2}(k + 1,
+n - k),\$\$ with \\B_q(a, b)\\ the \\q\\ quantile of the beta
+distribution, \\\alpha = 1 -\\ `level`, `lo` = 0 when \\k = 0\\ and `hi`
+= 1 when \\k = n\\; they are `NA` when \\n\\ or \\k\\ is not a whole
+number (fractional weights), and `share` is `NA` when \\n = 0\\.
+
+**Algorithm.** One pass classifies the rows and adds the stay counts of
+each group and of all; the people counts sort the rows by (group, id)
+and by id (a heap sort, \\O(n \log n)\\) and add each person's days with
+compensated summation. Nothing is iterated. The classes compare \\d_i\\
+with \\\tau\\ strictly (a stay of exactly `thr` days is not prolonged)
+and \\u_i \le 2\\ inclusively. Missing values in `days`, `w`, `hours` or
+`miss` are refused.
+
+**Assumptions.** Each row is one placement (or \\w_i\\ alike); the
+shares describe the placements recorded, so they are not estimates of a
+population share, and the interval is the exact binomial interval for
+\\k\\ of \\n\\ independent trials, which treats the stays (or people) as
+a sample from a process; stays of one person are not independent, so the
+`stays` interval is too narrow when people have many stays.
+
+Sprott and Doob (2021) left out stays of one day before Table 19; drop
+them first to reproduce their counts. The classes rest on what the
+records say about hours out of cell and contact; a record that leaves
+out contact, or counts time in a yard alone as time out, moves a stay
+between classes. The result measures the placements, as recorded,
+against the rules; it is not a legal finding about any person or any
+decision.
+
+Errors: an argument without one value per stay, a negative day count or
+weight, `hours` without `miss` (or the reverse), `miss` outside 0 to
+100, `alert` together with `hours`, an alert, `elig` or `excl` value
+that is not `TRUE`/`FALSE`, 0/1 or `"yes"`/`"no"`, `amin` not a whole
+number from 1, `thr` below 0, `level` outside (0, 1).
 
 ## References
 

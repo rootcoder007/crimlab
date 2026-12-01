@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -108,7 +117,7 @@ in full.</p>
 <div class="section level3">
 <h3 id="plot-methods-for-the-packages-results">Plot methods for the package’s results<a class="anchor" aria-label="anchor" href="#plot-methods-for-the-packages-results"></a>
 </h3>
-<p><code><a href="../reference/plotm.html">plot.indgap()</a></code>: Every result of the package that holds
+<p><code><a href="../reference/plotm.html">?plot.indgap</a></code>: Every result of the package that holds
 something to draw has a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method, on base graphics
 only. No argument beyond the object is needed; every method takes the
 same customisation: <code>main</code>, <code>col</code> or
@@ -156,6 +165,14 @@ carry their numbers, so no plot depends on colour alone.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/cconc.html">cconc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">2</span><span class="op">)</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotm-9.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;=</span> <span class="fl">15</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/gbtrj.html">gbtrj</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"id"</span>, <span class="st">"y"</span>, k <span class="op">=</span> <span class="fl">2</span>, deg <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotm-10.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/crcar.html">crcar</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"id"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotm-11.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="plot-styling-palettes-and-session-options">Plot styling: palettes and session options<a class="anchor" aria-label="anchor" href="#plot-styling-palettes-and-session-options"></a>
@@ -172,7 +189,7 @@ uses: <code>palette</code>, <code>grid</code>, <code>cex</code>,
 takes <code>main</code>, <code>col</code> (which overrides the palette),
 <code>pal</code> and <code>...</code> (passed to the base-graphics
 call), so one plot can change without changing the session.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/blpal.html">blpal</a></span><span class="op">(</span><span class="st">"okabe"</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "#0072B2" "#D55E00" "#009E73"</span></span>
 <span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blpal.html">plotopt</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -194,10 +211,10 @@ area’s ratio of observed to expected counts against its expected count,
 with exact Poisson control limits around <code>target</code>; areas
 outside the outer limits are drawn in a second colour and a second
 shape, and labelled when <code>area</code> is given.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotlrnz.html">plotlrnz</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">8</span>, <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotlrnz-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotlrnz.html">plotfnl</a></span><span class="op">(</span>obs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">20</span>, <span class="fl">50</span>, <span class="fl">2</span><span class="op">)</span>, expd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">22</span>, <span class="fl">40</span>, <span class="fl">20</span><span class="op">)</span>,</span>
 <span>        area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotlrnz-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
@@ -215,22 +232,22 @@ per group with its median and quartiles; <code><a href="../reference/plotrdg.htm
 two variables in hexagonal bins, shaded by count;
 <code><a href="../reference/plotrdg.html">plotgain()</a></code> overlays the concentration (Lorenz) curves of
 the groups with their Gini coefficients.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plotrdg.html">plotrdg</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotrdg-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotrdg.html">plotcdfs</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotrdg-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotrdg.html">plotvln</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotrdg-3.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotrdg.html">plothex</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, bins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotrdg-4.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotrdg.html">plotgain</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, <span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotrdg-5.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -247,19 +264,19 @@ each series’ distance from its own median, folded into
 one row per series. <code><a href="../reference/plotcal.html">plotmult()</a></code> draws each series in its own
 panel on a shared scale (small multiples). <code><a href="../reference/plotcal.html">plotbump()</a></code> draws
 the rank of each series in each period (a bump chart).</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-01-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2024-03-31"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"day"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plotcal.html">plotcal</a></span><span class="op">(</span><span class="va">days</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">days</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotcal-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2015</span><span class="op">:</span><span class="fl">2020</span>, area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"s"</span>, <span class="st">"e"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="fl">6</span><span class="op">:</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plotcal.html">plothrz</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">v</span>, <span class="va">d</span><span class="op">$</span><span class="va">year</span>, <span class="va">d</span><span class="op">$</span><span class="va">area</span>, bands <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotcal-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotcal.html">plotmult</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">v</span>, <span class="va">d</span><span class="op">$</span><span class="va">year</span>, <span class="va">d</span><span class="op">$</span><span class="va">area</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotcal-3.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plotcal.html">plotbump</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">v</span>, <span class="va">d</span><span class="op">$</span><span class="va">year</span>, <span class="va">d</span><span class="op">$</span><span class="va">area</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotcal-4.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -269,8 +286,12 @@ the rank of each series in each period (a bump chart).</p>
 <p><code><a href="../reference/plotevgrid.html">plotevgrid()</a></code>: Draws the event-study path of each result
 in a named list, one panel each, as <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws one:
 estimates by time since adoption with their intervals, before adoption
-in open circles and after in filled ones.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+in open circles and after in filled ones. In each panel the horizontal
+axis is the event time <code>t</code> (periods relative to adoption) and
+the vertical axis the estimate <code>est</code> with its interval
+<code>lo</code> to <code>hi</code>, all taken from that result’s
+event-study table.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2015</span><span class="op">:</span><span class="fl">2024</span>, town <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">town</span>, <span class="va">LETTERS</span><span class="op">)</span></span>
 <span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2019</span>, <span class="fl">2021</span>, <span class="cn">NA</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
@@ -292,7 +313,7 @@ time since its adoption, smoothed by a moving average and scaled to 1 in
 the period before adoption: a look, before any model, at whether the
 cohorts moved together before the policy. The period before adoption is
 shaded.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2012</span><span class="op">:</span><span class="fl">2024</span>, town <span class="op">=</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">town</span>, <span class="va">LETTERS</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2018</span>, <span class="fl">2021</span>, <span class="cn">NA</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
@@ -300,6 +321,105 @@ shaded.</p>
 <span>  <span class="fl">4</span> <span class="op">*</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">first</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="va">d</span><span class="op">$</span><span class="va">first</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/plotcoh.html">plotcoh</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">rate</span>, <span class="va">d</span><span class="op">$</span><span class="va">town</span>, <span class="va">d</span><span class="op">$</span><span class="va">year</span>, <span class="va">d</span><span class="op">$</span><span class="va">first</span>, win <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>, ma <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plots-and-proofs_files/figure-html/plotcoh-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="plot-methods-for-scaling-results">Plot methods for scaling results<a class="anchor" aria-label="anchor" href="#plot-methods-for-scaling-results"></a>
+</h3>
+<p><code><a href="../reference/plotmds.html">?plotmds</a></code>: Pictures of the results of the scaling family,
+in the forms of Borg and Groenen (2005) and Jacoby and Armstrong (2014).
+Each returns, invisibly, the data it drew.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smacf.html">smacf</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotmds-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span>, <span class="st">"shepard"</span>, D <span class="op">=</span> <span class="va">D</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotmds-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span>, <span class="st">"spp"</span>, D <span class="op">=</span> <span class="va">D</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotmds-3.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/cmdsf.html">cmdsf</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span>, <span class="st">"scree"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotmds-4.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/nmdsf.html">nmdsf</a></span><span class="op">(</span><span class="va">D</span>, maxit <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>, <span class="st">"shepard"</span>, D <span class="op">=</span> <span class="va">D</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotmds-5.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/plotmds-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="plots-of-cyclic-staffing-the-figures-of-green-kolesar-and-soares">Plots of cyclic staffing: the figures of Green, Kolesar and
+Soares<a class="anchor" aria-label="anchor" href="#plots-of-cyclic-staffing-the-figures-of-green-kolesar-and-soares"></a>
+</h3>
+<p><code><a href="../reference/erlcycp.html">?erlcycp</a></code>: <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods for
+<code><a href="../reference/erlcyc.html">erlcyc()</a></code>, <code><a href="../reference/erlinf.html">erlinf()</a></code> and <code><a href="../reference/erlisa.html">erlisa()</a></code>,
+drawn with the package’s plotting layer as the figures of Green, Kolesar
+and Soares (2001) and Green, Kolesar and Whitt (2007) show them;
+<code>plotsvg()</code> draws the same in the other languages.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/erlcyc.html">erlcyc</a></span><span class="op">(</span>lbar <span class="op">=</span> <span class="fl">256</span>, ra <span class="op">=</span> <span class="fl">1</span>, mu <span class="op">=</span> <span class="fl">16</span>, tgt <span class="op">=</span> <span class="fl">0.2</span>, rules <span class="op">=</span> <span class="st">"savg"</span><span class="op">)</span></span>
+<span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span>, type <span class="op">=</span> <span class="st">"rate"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/erlcycp-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/erlcycp-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/erlcycp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="plots-of-the-police-operations-and-traffic-results">Plots of the police operations and traffic results<a class="anchor" aria-label="anchor" href="#plots-of-the-police-operations-and-traffic-results"></a>
+</h3>
+<p><code><a href="../reference/opsplot.html">?opsplot</a></code>: <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods for the results of
+<code><a href="../reference/erlq.html">erlq()</a></code>, <code><a href="../reference/erlstf.html">erlstf()</a></code>, <code><a href="../reference/erlcmp.html">erlcmp()</a></code>,
+<code><a href="../reference/rotcov.html">rotcov()</a></code>, <code><a href="../reference/shmin.html">shmin()</a></code>, <code><a href="../reference/howprf.html">howprf()</a></code>,
+<code><a href="../reference/hwfc.html">hwfc()</a></code>, <code><a href="../reference/fcroll.html">fcroll()</a></code>, <code><a href="../reference/trfgr.html">trfgr()</a></code>,
+<code><a href="../reference/crtrt.html">crtrt()</a></code> and <code><a href="../reference/ebsafe.html">ebsafe()</a></code>, drawn with the package’s
+plotting layer (the same series, titles, axis labels and reference lines
+as <code>plotsvg()</code> draws for the other languages). Each returns,
+invisibly, the data it drew.</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/erlq.html">erlq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span>, <span class="fl">80</span><span class="op">)</span>, mu <span class="op">=</span> <span class="fl">15</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/opsplot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/shmin.html">shmin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">8</span>, <span class="fl">7</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">4</span><span class="op">)</span>, len <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/opsplot-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="plots-of-glass-entomology-decision-and-bayesian-network-results">Plots of glass, entomology, decision and Bayesian-network
+results<a class="anchor" aria-label="anchor" href="#plots-of-glass-entomology-decision-and-bayesian-network-results"></a>
+</h3>
+<p><code><a href="../reference/frplot.html">?frplot</a></code>: Plot methods for the results of
+<code><a href="../reference/glsmch.html">glsmch()</a></code>, <code><a href="../reference/adhpmi.html">adhpmi()</a></code>, <code><a href="../reference/lrdec.html">lrdec()</a></code> and
+<code><a href="../reference/bnet.html">bnet()</a></code>, drawing the figure types of the Handbook of
+Forensic Statistics with the package’s plotting layer. Their print
+methods print the result without its class, as a plain list, and return
+it invisibly.</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/lrdec.html">lrdec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">1000</span>, <span class="fl">1e5</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/frplot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/adhpmi.html">adhpmi</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">18</span><span class="op">)</span>, <span class="fl">60</span><span class="op">)</span>, ldt <span class="op">=</span> <span class="fl">6</span>, req <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">900</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/frplot-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="st">"blue"</span><span class="op">)</span></span>
+<span><span class="va">wit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>             <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>witness <span class="op">=</span> <span class="va">st</span>, cab <span class="op">=</span> <span class="va">st</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cpt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>white <span class="op">=</span> <span class="fl">0.62</span>, blue <span class="op">=</span> <span class="fl">0.38</span><span class="op">)</span>, witness <span class="op">=</span> <span class="va">wit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/bnet.html">bnet</a></span><span class="op">(</span><span class="va">cpt</span>, ev <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>witness <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plots-and-proofs_files/figure-html/frplot-3.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -312,7 +432,7 @@ shaded.</p>
 on. The theorems ship with the package: <code>file</code> is the path
 below <code>system.file(package = "crimlab")</code>, and each file
 compiles against ‘Mathlib’.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/proof.html">proof</a></span><span class="op">(</span><span class="st">"vodtst"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       fn                                 theorem           file</span></span>
 <span><span class="co">#&gt; 1 vodtst Crimlab.Veil.odds_ratio_identifies_bias lean/Veil.lean</span></span>
@@ -330,11 +450,10 @@ compiles against ‘Mathlib’.</p>
 the number of the latest release, and says whether it is newer than the
 installed package. Nothing is sent but that request (a limit of two
 seconds), and nothing is kept.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">## Not run:</span></span>
-<span><span class="co">##D # needs the internet</span></span>
-<span><span class="co">##D updchk()</span></span>
-<span><span class="co">## End(Not run)</span></span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># needs the internet</span></span>
+<span><span class="fu"><a href="../reference/updchk.html">updchk</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; crimlab 0.1.0 is the latest release</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="power-and-energy-of-the-machines-devices">Power and energy of the machine’s devices<a class="anchor" aria-label="anchor" href="#power-and-energy-of-the-machines-devices"></a>
@@ -346,7 +465,7 @@ from now, or since an earlier reading (<code>since</code>). Every figure
 says how it was obtained, and a device that cannot be measured is listed
 with the reason, never counted as zero. It is the measured layer under
 an energy or carbon footprint of a computation.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwpwr.html">hwpwr</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kind"</span>, <span class="st">"name"</span>, <span class="st">"scope"</span>, <span class="st">"watts"</span>, <span class="st">"joules"</span>, <span class="st">"how"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    kind           name  scope watts joules     how</span></span>

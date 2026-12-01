@@ -36,10 +36,17 @@ correctly. `cspr()` gives `NaN` for an `NA` in either vector and for a
 constant vector. `cmidrk()` keeps an `NA` in place and ranks the rest,
 as `rank(x, na.last = "keep")` does.
 
+Notation: \\r_i\\, \\s_i\\ the midranks (1 to \\n\\; a tied block of
+ranks \\a, \dots, b\\ all gets \\(a + b) / 2\\). Algorithm: one sort per
+vector, then \\\rho = (n \sum r_i s_i - \sum r_i \sum s_i) / \sqrt{(n
+\sum r_i^2 - (\sum r_i)^2)(n \sum s_i^2 - (\sum s_i)^2)}\\, the same
+number as the centred form up to rounding; \\O(n \log n)\\. No test or
+interval is returned; no assumption is made about the data.
+
 ## References
 
-Spearman C (1904). The proof and measurement of association between two
-things. *The American Journal of Psychology* 15(1), 72–101.
+Spearman, C. (1904). The proof and measurement of association between
+two things. *The American Journal of Psychology*, 15(1), 72-101.
 [doi:10.2307/1412159](https://doi.org/10.2307/1412159)
 
 ## See also

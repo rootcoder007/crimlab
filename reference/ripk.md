@@ -8,7 +8,24 @@ centres), `"modif"` (the modified border estimator, with the area of the
 eroded window; `NaN` once `r` reaches half a side) and `"iso"` (Ripley's
 isotropic correction, each pair weighted by the inverse of the share of
 the circle through the other point that lies in the rectangle, computed
-exactly). The normalisation is `n (n - 1)`, as in spatstat.
+exactly). The normalisation is `n (n - 1)`, as in spatstat. With
+\\d\_{ij}\\ the distances, \\b_i\\ the distance of point \\i\\ to the
+edge and \\W\_{\ominus r}\\ the window eroded by \\r\\, \$\$\hat K(r) =
+\frac{A}{n(n - 1)} \sum\_{i \ne j} e\_{ij} 1\\d\_{ij} \le r\\\$\$ for
+`"none"` (\\e\_{ij} = 1\\) and `"iso"` (\\e\_{ij}\\ the inverse share of
+the circle about \\i\\ through \\j\\ inside the window); \$\$\hat
+K\_{b}(r) = \frac{A}{n} \frac{\sum\_{i: b_i \ge r} \sum\_{j \ne i}
+1\\d\_{ij} \le r\\}{\\\\i: b_i \ge r\\}, \qquad \hat K\_{m}(r) =
+\frac{A^2}{n(n - 1) \|W\_{\ominus r}\|} \sum\_{i: b_i \ge r} \sum\_{j
+\ne i} 1\\d\_{ij} \le r\\\$\$ for `"border"` and `"modif"`. \\\hat L =
+\sqrt{\hat K / \pi}\\: above \\r\\ means more pairs within \\r\\ than at
+random (clustering at that scale), below means fewer. Notation: \\n\\
+points in the rectangle `win` of area \\A\\. Algorithm: all pairs,
+\\O(n^2)\\ per call, the circle shares in closed form; no iteration.
+Assumptions: a stationary, isotropic pattern; \\K\\ is a description,
+its null value \\\pi r^2\\ that of a homogeneous Poisson process (see
+[`ripenv()`](https://rootcoder007.github.io/crimlab/reference/ripenv.md)
+for a test).
 
 ## Usage
 
@@ -39,7 +56,8 @@ ripk(x, y = NULL, win, r, corr = "iso", metric = "euclid")
 
 - corr:
 
-  The edge correction: `"iso"`, `"border"`, `"modif"` or `"none"`.
+  The edge correction: `"iso"`, `"border"`, `"modif"` or `"none"`
+  (default `"iso"`).
 
 - metric:
 
@@ -53,7 +71,7 @@ ripk(x, y = NULL, win, r, corr = "iso", metric = "euclid")
   Manhattan ball of radius `r` lies in the rectangle exactly when its
   centre is at least `r` from every edge), while the isotropic
   correction, the share of a circle, has no Manhattan form and is
-  refused.
+  refused. Default `"euclid"`.
 
 ## Value
 

@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -108,20 +117,12 @@ in full.</p>
 <div class="section level3">
 <h3 id="elastic-net-by-coordinate-descent-with-cross-validation">Elastic net by coordinate descent, with cross-validation<a class="anchor" aria-label="anchor" href="#elastic-net-by-coordinate-descent-with-cross-validation"></a>
 </h3>
-<p><code><a href="../reference/enpath.html">enpath()</a></code>: Fits the lasso, ridge and elastic net path by
-cyclical coordinate descent, for a numeric (gaussian) or a 0/1
-(binomial) outcome, and cross-validates it over folds the caller
-supplies. The objective, the standardisation of the columns and the
-scale of <code>lambda</code> are those of ‘glmnet’, so that with the
-same <code>lambda</code> and the same folds the two give the same
-coefficients, up to their convergence thresholds: the gaussian family
-minimises (1 / 2n) |y - a0 - x b|^2 + lambda pen(b), the binomial family
-the mean negative log-likelihood plus lambda pen(b), with pen(b) =
-sum((1 - alpha) / 2 (s b)^2 + alpha |s b|), <code>s</code> the
-population standard deviations of the columns. For the gaussian family
-the outcome is scaled to unit variance while fitting, as ‘glmnet’ does.
-The intercept is never penalised; a constant column keeps a zero
-coefficient.</p>
+<p><code><a href="../reference/enpath.html">enpath()</a></code>: Fits a regression that shrinks coefficients
+towards zero, and sets some exactly to zero, so that a model with many
+candidate predictors stays stable and keeps only those that help
+prediction. It fits the lasso, ridge and elastic net path by cyclical
+coordinate descent, for a numeric (gaussian) or a 0/1 (binomial)
+outcome, and cross-validates it over folds the caller supplies.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span></span>
@@ -131,16 +132,16 @@ coefficient.</p>
 <span><span class="co">#&gt; [1] 0.04707722</span></span>
 <span><span class="va">f</span><span class="op">$</span><span class="va">beta</span><span class="op">[</span>, <span class="va">f</span><span class="op">$</span><span class="va">lambda</span> <span class="op">==</span> <span class="va">f</span><span class="op">$</span><span class="va">lmin</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1]  0.8700394 -0.4704137  0.0000000  0.0000000 -0.0208658</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/enpath-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="logistic-regression">Logistic regression<a class="anchor" aria-label="anchor" href="#logistic-regression"></a>
 </h3>
-<p><code><a href="../reference/lgtreg.html">lgtreg()</a></code>: Maximum likelihood for a 0/1 outcome and a
-logit link, by Newton’s method on the design with centred columns, the
-method <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> uses with <code>family = binomial()</code>
-when the columns are not collinear. Standard errors come from the
-inverse Fisher information.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/lgtreg.html">lgtreg()</a></code>: How the chance of a 0/1 outcome (rearrest,
+say) moves with the predictors, on the log-odds scale.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">300</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -160,13 +161,17 @@ node the best of <code>mtry</code> columns drawn at random by the
 reduction in the sum of squares; for a 0/1 outcome this is the Gini
 split, and the forest’s mean is a probability, as in a probability
 forest of ‘ranger’.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">400</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">400</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">400</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfor.html">rfor</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, ntree <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">oob</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.184494</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.184494</span></span>
+<span><span class="co"># a kept forest forecasts new rows without growing it again</span></span>
+<span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfor.html">rfor</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, ntree <span class="op">=</span> <span class="fl">100</span>, keep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">k</span>, <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1]  0.1330782  2.1420844 -1.7904042</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="stacking-the-super-learner">Stacking: the super learner<a class="anchor" aria-label="anchor" href="#stacking-the-super-learner"></a>
@@ -174,18 +179,11 @@ forest of ‘ranger’.</p>
 <p><code><a href="../reference/suplrn.html">suplrn()</a></code>: Combines the learners of the package (least
 squares or logistic regression, the elastic net of
 <code><a href="../reference/enpath.html">enpath()</a></code>, the random forest of <code><a href="../reference/rfor.html">rfor()</a></code>) into
-one predictor by stacking (van der Laan, Polley and Hubbard 2007). Each
-learner is fitted K times, on the rows outside each fold, and predicts
-the fold left out; the meta-weights are the non-negative least squares
-fit of <code>y</code> on these cross-fitted predictions, scaled to sum
-to 1 (the <code>method.NNLS</code> of ‘SuperLearner’). With
-<code>disc = TRUE</code> the stack is the discrete super learner: the
-one learner of least cross-validated risk. The predictions are then the
-weighted sum of the learners fitted on all the rows. Everything, the
-folds included, is computed in the compiled core and is the same for the
-same <code>seed</code>; with one learner the stack is that learner, bit
-for bit.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+one predictor by stacking (van der Laan, Polley and Hubbard 2007): a
+prediction of the outcome from the predictors that, in large samples,
+predicts new rows about as well as the best weighted combination of its
+learners.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span> <span class="op">*</span> <span class="fl">4</span><span class="op">)</span>, <span class="fl">300</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
@@ -196,6 +194,908 @@ for bit.</p>
 <span><span class="va">s</span><span class="op">$</span><span class="va">risk</span></span>
 <span><span class="co">#&gt;       glm     lasso    forest </span></span>
 <span><span class="co">#&gt; 0.5327638 0.5345319 0.2611013</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="classification-and-regression-tree">Classification and regression tree<a class="anchor" aria-label="anchor" href="#classification-and-regression-tree"></a>
+</h3>
+<p><code><a href="../reference/cartr.html">cartr()</a></code>: Grows a binary tree on the columns of
+<code>x</code> by recursive partitioning (Breiman, Friedman, Olshen and
+Stone 1984): for classes, splits that most reduce the Gini index or the
+entropy, with priors and a loss matrix; for a numeric outcome, splits
+that most reduce the sum of squares. The tree is then pruned by
+cost-complexity, the penalty chosen by <code>cp</code> or, with
+<code>fold</code>, by cross-validation. The result is a stored model:
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> forecasts new rows without refitting. Berk (2019,
+sec. 3.3 to 3.7 and 5.2) uses such trees to introduce the forests of
+<code><a href="../reference/rfcls.html">rfcls()</a></code>; one tree alone is easy to read and unstable, so a
+small change of the data can change its splits.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">18</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.06</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                   <span class="st">"fail"</span>, <span class="st">"none"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># a missed failure five times as costly as a false alarm</span></span>
+<span><span class="va">L</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cartr.html">cartr</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, loss <span class="op">=</span> <span class="va">L</span>, fold <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Classification tree: 8 leaves, cp 0.01 </span></span>
+<span><span class="co">#&gt; node) split, n, risk, forecast (class shares) </span></span>
+<span><span class="co">#&gt; 1) root, 300, 175, fail (0.417 0.583)</span></span>
+<span><span class="co">#&gt;   2) age &lt;= 29.5, 83, 22, fail (0.735 0.265) *</span></span>
+<span><span class="co">#&gt;   3) age &gt; 29.5, 217, 153, fail (0.295 0.705)</span></span>
+<span><span class="co">#&gt;     6) prior &lt;= 1.5, 86, 35, none (0.0814 0.9186)</span></span>
+<span><span class="co">#&gt;       12) age &lt;= 47.5, 54, 35, none (0.13 0.87)</span></span>
+<span><span class="co">#&gt;         24) age &lt;= 34.5, 21, 5, none (0.0476 0.9524) *</span></span>
+<span><span class="co">#&gt;         25) age &gt; 34.5, 33, 27, fail (0.182 0.818)</span></span>
+<span><span class="co">#&gt;           50) age &lt;= 41.5, 20, 15, fail (0.25 0.75) *</span></span>
+<span><span class="co">#&gt;           51) age &gt; 41.5, 13, 5, none (0.0769 0.9231) *</span></span>
+<span><span class="co">#&gt;       13) age &gt; 47.5, 32, 0, none (0 1) *</span></span>
+<span><span class="co">#&gt;     7) prior &gt; 1.5, 131, 74, fail (0.435 0.565)</span></span>
+<span><span class="co">#&gt;       14) age &lt;= 51.5, 98, 49, fail (0.5 0.5) *</span></span>
+<span><span class="co">#&gt;       15) age &gt; 51.5, 33, 25, fail (0.242 0.758)</span></span>
+<span><span class="co">#&gt;         30) age &lt;= 55.5, 13, 5, none (0.0769 0.9231) *</span></span>
+<span><span class="co">#&gt;         31) age &gt; 55.5, 20, 13, fail (0.35 0.65) *</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">cptab</span></span>
+<span><span class="co">#&gt;           cp nsplit    relerr      xerr       xstd</span></span>
+<span><span class="co">#&gt; 1 0.12571429      0 1.0000000 1.0000000 0.04879500</span></span>
+<span><span class="co">#&gt; 2 0.02000000      2 0.7485714 0.8571429 0.08759834</span></span>
+<span><span class="co">#&gt; 3 0.01904762      4 0.7085714 0.8400000 0.08759275</span></span>
+<span><span class="co">#&gt; 4 0.01000000      7 0.6514286 0.8342857 0.08758840</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">y</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       </span></span>
+<span><span class="co">#&gt; y      fail none</span></span>
+<span><span class="co">#&gt;   fail  122    3</span></span>
+<span><span class="co">#&gt;   none   99   76</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/cartr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="classification-forest-with-bags-stratified-by-class">Classification forest with bags stratified by class<a class="anchor" aria-label="anchor" href="#classification-forest-with-bags-stratified-by-class"></a>
+</h3>
+<p><code><a href="../reference/rfcls.html">rfcls()</a></code>: Grows a random forest of classification trees
+(Breiman 2001) for an outcome of two or more classes and returns, for
+each training row, the votes of the trees that did not use it (its
+out-of-bag votes), the class forecast from them, the vote margin and the
+confusion table of those forecasts; on request the importance of each
+column for each class and the forest itself, from which
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> forecasts new rows without refitting. The rows of
+each tree can be drawn from each class separately (<code>nbag</code>),
+which is how Berk (2019, sec. 5.5 and 7.1) builds the relative costs of
+false negatives and false positives into the forest.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">18</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.06</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                   <span class="st">"fail"</span>, <span class="st">"none"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span><span class="co">#&gt; y</span></span>
+<span><span class="co">#&gt; fail none </span></span>
+<span><span class="co">#&gt;  110  290</span></span>
+<span><span class="co"># more failures in each bag: fewer missed failures, more false alarms</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfcls.html">rfcls</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, nbag <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fail <span class="op">=</span> <span class="fl">80</span>, none <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>, ntree <span class="op">=</span> <span class="fl">100</span>, imp <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>           keep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Classification forest: 100 trees, 1 columns tried at a split; bags of 80, 60 rows by class</span></span>
+<span><span class="co">#&gt; Out of bag (400 of 400 rows): error 0.392</span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual fail none</span></span>
+<span><span class="co">#&gt;   fail   78   32</span></span>
+<span><span class="co">#&gt;   none  125  165</span></span>
+<span><span class="co">#&gt;  class  cerr  ferr</span></span>
+<span><span class="co">#&gt;   fail 0.291 0.616</span></span>
+<span><span class="co">#&gt;   none 0.431 0.162</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">imp</span></span>
+<span><span class="co">#&gt;             fail       none        all</span></span>
+<span><span class="co">#&gt; age   0.10727758 0.03048466 0.04473137</span></span>
+<span><span class="co">#&gt; prior 0.01474875 0.01014586 0.01095383</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">50</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, <span class="st">"vote"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      fail none</span></span>
+<span><span class="co">#&gt; [1,] 0.98 0.02</span></span>
+<span><span class="co">#&gt; [2,] 0.17 0.83</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/rfcls-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="forecasts-from-a-kept-forest-in-r-and-outside-it">Forecasts from a kept forest, in R and outside it<a class="anchor" aria-label="anchor" href="#forecasts-from-a-kept-forest-in-r-and-outside-it"></a>
+</h3>
+<p><code><a href="../reference/rfprd.html">rfprd()</a></code>, <code><a href="../reference/rfprd.html">frmdl()</a></code>: <code><a href="../reference/rfprd.html">rfprd()</a></code>
+forecasts new rows from a forest kept by <code><a href="../reference/rfor.html">rfor()</a></code> or
+<code><a href="../reference/rfcls.html">rfcls()</a></code> with <code>keep = TRUE</code>: the result itself,
+its <code>mdl</code>, or that model as JSON text or a JSON file. The
+command line, Python and the other bindings have the same function on
+the same model (crimlab rfprd), and the forecasts are the same to the
+last bit. <code><a href="../reference/rfprd.html">frmdl()</a></code> writes the model as JSON (to
+<code>file</code>, when given) and reads JSON back into a result that
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> takes.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfor.html">rfor</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, ntree <span class="op">=</span> <span class="fl">20</span>, keep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfprd.html">frmdl</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="../reference/rfprd.html">rfprd</a></span><span class="op">(</span><span class="va">j</span>, <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">pred</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">k</span>, <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="forecasts-from-a-kept-learner-in-r-and-outside-it">Forecasts from a kept learner, in R and outside it<a class="anchor" aria-label="anchor" href="#forecasts-from-a-kept-learner-in-r-and-outside-it"></a>
+</h3>
+<p><code><a href="../reference/lrprd.html">lrprd()</a></code>, <code><a href="../reference/lrprd.html">lrmdl()</a></code>: <code><a href="../reference/lrprd.html">lrprd()</a></code>
+forecasts new rows from the model a learner keeps: the <code>mdl</code>
+of a <code><a href="../reference/cartr.html">cartr()</a></code>, <code><a href="../reference/sgbst.html">sgbst()</a></code>, <code><a href="../reference/svmfit.html">svmfit()</a></code>,
+<code><a href="../reference/mlpfit.html">mlpfit()</a></code>, <code><a href="../reference/poltr.html">poltr()</a></code> or <code><a href="../reference/ctrhon.html">ctrhon()</a></code>
+result (or the result itself), or that model as JSON text or a JSON
+file. The command line, Python and the other bindings have the same
+function on the same model (crimlab lrprd), and the forecasts are those
+of <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> on the fitted object, to the last bit. A kept
+forest of <code><a href="../reference/rfor.html">rfor()</a></code> or <code><a href="../reference/rfcls.html">rfcls()</a></code> is passed on to
+<code><a href="../reference/rfprd.html">rfprd()</a></code>. The <code>port</code> of an <code><a href="../reference/rsfor.html">rsfor()</a></code>,
+<code><a href="../reference/xgbst.html">xgbst()</a></code>, <code><a href="../reference/dnnfit.html">dnnfit()</a></code> or <code><a href="../reference/svmkr.html">svmkr()</a></code>
+result (kinds of the same name) is read and forecast by the compiled
+core alone, the path their <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> methods take.
+<code><a href="../reference/lrprd.html">lrmdl()</a></code> writes the model as JSON (to <code>file</code>,
+when given) and reads JSON back into a result that
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="../reference/lrprd.html">lrprd()</a></code> take.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span>, <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="st">"yes"</span>, <span class="st">"no"</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cartr.html">cartr</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lrprd.html">lrmdl</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="../reference/lrprd.html">lrprd</a></span><span class="op">(</span><span class="va">j</span>, <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">pred</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/lrprd-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="stochastic-gradient-boosting-of-regression-trees">Stochastic gradient boosting of regression trees<a class="anchor" aria-label="anchor" href="#stochastic-gradient-boosting-of-regression-trees"></a>
+</h3>
+<p><code><a href="../reference/sgbst.html">sgbst()</a></code>: Fits an additive model of small regression
+trees by stochastic gradient boosting (Friedman 2001, 2002) for a
+numeric outcome, a count or two classes, under one of six losses; with
+<code>fold</code>, chooses the number of trees, the shrinkage and the
+size of the trees by K-fold cross-validation and refits on all rows, as
+Kleinberg et al. (2018, sec. III.A) chose them. The result is a stored
+model: <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> forecasts new rows without refitting. Berk
+(2019, sec. 5.6) describes the method and how case weights carry unequal
+costs of errors.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">18</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.06</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                   <span class="st">"fail"</span>, <span class="st">"none"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"fail"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># a missed failure five times as costly as a false alarm</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">y</span> <span class="op">==</span> <span class="st">"fail"</span>, <span class="fl">5</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sgbst.html">sgbst</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, w <span class="op">=</span> <span class="va">w</span>, ntree <span class="op">=</span> <span class="fl">100</span>, nsplit <span class="op">=</span> <span class="fl">2</span>, fold <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Stochastic gradient boosting, binomial: 23 trees of 2 splits, shrinkage 0.1</span></span>
+<span><span class="co">#&gt; Mean training loss: 0.8193 </span></span>
+<span><span class="co">#&gt; Cross-validated loss by setting (least over the trees):</span></span>
+<span><span class="co">#&gt;  nsplit shr ntree    err</span></span>
+<span><span class="co">#&gt;       2 0.1    23 0.8711</span></span>
+<span><span class="co">#&gt; Relative influence (%):</span></span>
+<span><span class="co">#&gt;   age prior </span></span>
+<span><span class="co">#&gt; 68.19 31.81</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">y</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span>, <span class="st">"class"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       </span></span>
+<span><span class="co">#&gt; y      none fail</span></span>
+<span><span class="co">#&gt;   none   39  170</span></span>
+<span><span class="co">#&gt;   fail    5  186</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">50</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.9230535 0.4344347</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/sgbst-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="support-vector-machine-with-the-radial-kernel">Support vector machine with the radial kernel<a class="anchor" aria-label="anchor" href="#support-vector-machine-with-the-radial-kernel"></a>
+</h3>
+<p><code><a href="../reference/svmfit.html">svmfit()</a></code>: Fits a support vector machine for two classes
+with the radial (Gaussian) kernel by C-classification (Cortes and Vapnik
+1995), with a bound for each class (<code>cw</code>) or row
+(<code>w</code>) so that the two kinds of error can cost differently, as
+Zeng, Ustun and Rudin (2017) fit it among their learners. The result
+keeps its support vectors: <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> forecasts new
+rows.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">&gt;</span> <span class="fl">1.4</span>, <span class="st">"fail"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>            levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"fail"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svmfit.html">svmfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, cost <span class="op">=</span> <span class="fl">2</span>, cw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>none <span class="op">=</span> <span class="fl">1</span>, fail <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Support vector machine, radial kernel: cost 2, gamma 0.5, 41 support vectors</span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual none fail</span></span>
+<span><span class="co">#&gt;   none   98    8</span></span>
+<span><span class="co">#&gt;   fail    0   94</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] none fail</span></span>
+<span><span class="co">#&gt; Levels: none fail</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="perceptron-of-one-hidden-layer">Perceptron of one hidden layer<a class="anchor" aria-label="anchor" href="#perceptron-of-one-hidden-layer"></a>
+</h3>
+<p><code><a href="../reference/mlpfit.html">mlpfit()</a></code>: Fits a feed-forward neural network with one
+hidden layer of logistic units (Ripley 1996), for a numeric outcome
+(linear output, squared error) or two classes (logistic output,
+entropy), with weight decay and case weights, by the BFGS method of R’s
+<code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim()</a></code>. Berk (2019, sec. 5.7) finds no advantage of such
+networks over forests for risk forecasts; they are here for comparison.
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> forecasts new rows.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlpfit.html">mlpfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, size <span class="op">=</span> <span class="fl">3</span>, fam <span class="op">=</span> <span class="st">"binomial"</span>, decay <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Perceptron, one hidden layer of 3 units, binomial, decay 0.01: objective 107.5 after 95 iterations</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.2374586 0.9284480</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="bayesian-additive-regression-trees">Bayesian additive regression trees<a class="anchor" aria-label="anchor" href="#bayesian-additive-regression-trees"></a>
+</h3>
+<p><code><a href="../reference/bartfx.html">bartfx()</a></code>: Fits a sum-of-trees model by Bayesian
+backfitting MCMC (Chipman, George and McCulloch 2010) for a numeric
+outcome or, through a probit link, two classes
+(<code>fam = "multinom"</code>: two or more classes, through K - 1
+binary fits), and returns posterior means, standard deviations and
+intervals of the regression function (or of the probability of the
+second class) at the rows of <code>x</code> and <code>newx</code>. Berk
+(2019, sec. 5.7) finds no advantage of BART over forests for risk
+forecasts; it is here for comparison.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bartfx.html">bartfx</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, ntree <span class="op">=</span> <span class="fl">50</span>, ndpost <span class="op">=</span> <span class="fl">200</span>, nskip <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>            newx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.8</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Bayesian additive regression trees, gaussian: 50 trees, 200 draws kept; acceptance 0.386</span></span>
+<span><span class="co">#&gt; Posterior mean of sigma: 0.3038</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">pred</span></span>
+<span><span class="co">#&gt;         est        sd          lo        hi</span></span>
+<span><span class="co">#&gt; 1 0.2348907 0.1343642 -0.03689766 0.4884142</span></span>
+<span><span class="co">#&gt; 2 2.2638900 0.1218599  2.07446185 2.5356203</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="comparison-of-learners-by-held-out-cases-and-nested-cross-validation">Comparison of learners by held-out cases and nested
+cross-validation<a class="anchor" aria-label="anchor" href="#comparison-of-learners-by-held-out-cases-and-nested-cross-validation"></a>
+</h3>
+<p><code><a href="../reference/lrncmp.html">lrncmp()</a></code>: The protocol of Zeng, Ustun and Rudin (2017)
+for comparing classifiers of a 0/1 outcome: a share of the cases is held
+out as a test set; on the rest, each learner is tuned by K-fold
+cross-validation for each weight given to the positive class, refitted
+on all training cases with the chosen value, and judged by its true and
+false positive rates, AUC, error and size on the training cases, by
+nested cross-validation and on the test cases. Tuning never sees the
+cases on which a reported figure is computed.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span> <span class="op">*</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">stump</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  fit <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">w</span>, <span class="va">par</span><span class="op">)</span> <span class="va">par</span>,</span>
+<span>  pred <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span>, <span class="va">newx</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">newx</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="va">m</span><span class="op">)</span>,</span>
+<span>  grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lrncmp.html">lrncmp</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>glm <span class="op">=</span> <span class="st">"glm"</span>, stump <span class="op">=</span> <span class="va">stump</span><span class="op">)</span>, cw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>            nfold <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">tab</span></span>
+<span><span class="co">#&gt;      lrn cw   set       tpr        fpr       auc   err size par</span></span>
+<span><span class="co">#&gt; 1    glm  1 train 0.2542373 0.10638298 0.7743719 0.295    3   1</span></span>
+<span><span class="co">#&gt; 2    glm  1    cv 0.3220339 0.10638298 0.7568217 0.275    3   1</span></span>
+<span><span class="co">#&gt; 3    glm  1  test 0.1923077 0.06756757 0.7905405 0.260    3   1</span></span>
+<span><span class="co">#&gt; 4    glm  2 train 0.6610169 0.23404255 0.7752134 0.265    3   1</span></span>
+<span><span class="co">#&gt; 5    glm  2    cv 0.6271186 0.26950355 0.7577834 0.300    3   1</span></span>
+<span><span class="co">#&gt; 6    glm  2  test 0.5000000 0.20270270 0.7895010 0.280    3   1</span></span>
+<span><span class="co">#&gt; 7  stump  1 train 0.2881356 0.13475177 0.5766919 0.305   NA   3</span></span>
+<span><span class="co">#&gt; 8  stump  1    cv 0.4406780 0.23404255 0.6033177 0.330   NA   3</span></span>
+<span><span class="co">#&gt; 9  stump  1  test 0.1923077 0.08108108 0.5556133 0.270   NA   3</span></span>
+<span><span class="co">#&gt; 10 stump  2 train 0.7966102 0.38297872 0.7068157 0.330   NA   2</span></span>
+<span><span class="co">#&gt; 11 stump  2    cv 0.7966102 0.38297872 0.7068157 0.330   NA   2</span></span>
+<span><span class="co">#&gt; 12 stump  2  test 0.8076923 0.29729730 0.7551975 0.270   NA   2</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="bootstrap-internal-validation-optimism-corrected-performance">Bootstrap internal validation: optimism-corrected performance<a class="anchor" aria-label="anchor" href="#bootstrap-internal-validation-optimism-corrected-performance"></a>
+</h3>
+<p><code><a href="../reference/optbs.html">optbs()</a></code>: Estimates how much the performance of a fitted
+model on the cases it was fitted to overstates its performance on new
+cases from the same population, by the bootstrap optimism of Efron
+(1983) as used by Harrell, Lee and Mark (1996): the whole fitting
+procedure is repeated on resamples of the cases, and the average drop in
+performance from the resample to the original cases is subtracted from
+the apparent performance. Any fitting procedure and any performance
+measures can be given as functions; this is the internal validation
+Fazel et al. (2016) report for a risk tool.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span>, <span class="va">binomial</span>, <span class="va">d</span><span class="op">)</span></span>
+<span><span class="va">brier</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span>, <span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">d</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="../reference/optbs.html">optbs</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">brier</span>, <span class="va">d</span>, nboot <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">$</span><span class="va">perf</span></span>
+<span><span class="co">#&gt;   measure       app         opt      corr          se</span></span>
+<span><span class="co">#&gt; 1    perf 0.2115135 -0.01581628 0.2273298 0.003497383</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="adaptive-lasso-and-lasso-with-penalty-factors">Adaptive lasso and lasso with penalty factors<a class="anchor" aria-label="anchor" href="#adaptive-lasso-and-lasso-with-penalty-factors"></a>
+</h3>
+<p><code><a href="../reference/adlas.html">adlas()</a></code>: The lasso path of a numeric response with a
+weight on the penalty of each coefficient: the adaptive lasso of Zou
+(2006), whose weights come from initial estimates so that large effects
+are shrunk less, or any penalty factors (0 to keep a predictor
+unpenalised, for instance prior record in a model that must keep it).
+Berk (2016, ch. 2 and its penalised fits) treats the lasso as a
+selection device whose coefficients are not to be read as effects; the
+weights make its selection consistent under conditions Zou gives.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">400</span><span class="op">)</span>, <span class="fl">100</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"v"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">3</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/adlas.html">adlas</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, fold <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">f</span>, <span class="st">"1se"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; (Intercept)          v1          v2          v3          v4 </span></span>
+<span><span class="co">#&gt;   0.9722050   1.6957092   0.0000000  -0.6676066   0.0000000</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/adlas-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/adlas-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="conformal-prediction-intervals-and-sets-for-risk-forecasts">Conformal prediction intervals and sets for risk forecasts<a class="anchor" aria-label="anchor" href="#conformal-prediction-intervals-and-sets-for-risk-forecasts"></a>
+</h3>
+<p><code><a href="../reference/cnfprd.html">cnfprd()</a></code>: Turns the forecasts of any learner into
+intervals (a numeric outcome) or sets of classes (a categorical outcome)
+that hold the true value with probability at least <code>level</code> in
+finite samples, whatever the learner and the distribution of the data,
+so long as the calibration rows and the new rows are exchangeable. Three
+forms: split conformal (forecasts of held-out calibration rows), CV+
+(out-of-fold forecasts and the forecasts of each fold’s model at the new
+rows) and Mondrian conformal (the same within groups, so that coverage
+holds in each group, for example each district, and not only on
+average).</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">600</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">600</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">600</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">300</span></span>
+<span><span class="va">ca</span> <span class="op">&lt;-</span> <span class="fl">301</span><span class="op">:</span><span class="fl">500</span></span>
+<span><span class="va">te</span> <span class="op">&lt;-</span> <span class="fl">501</span><span class="op">:</span><span class="fl">600</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfor.html">rfor</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">tr</span>, <span class="op">]</span>, <span class="va">y</span><span class="op">[</span><span class="va">tr</span><span class="op">]</span>, ntree <span class="op">=</span> <span class="fl">100</span>, keep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cnfprd.html">cnfprd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span><span class="op">[</span><span class="va">ca</span>, <span class="op">]</span><span class="op">)</span>, <span class="va">y</span><span class="op">[</span><span class="va">ca</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span><span class="op">[</span><span class="va">te</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>            level <span class="op">=</span> <span class="fl">0.9</span>, ynew <span class="op">=</span> <span class="va">y</span><span class="op">[</span><span class="va">te</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; Split conformal intervals at level 0.9; 100 new rows</span></span>
+<span><span class="co">#&gt; Calibration rows by group:</span></span>
+<span><span class="co">#&gt; all </span></span>
+<span><span class="co">#&gt; 200 </span></span>
+<span><span class="co">#&gt; Score thresholds:</span></span>
+<span><span class="co">#&gt;  all </span></span>
+<span><span class="co">#&gt; 4.55 </span></span>
+<span><span class="co">#&gt; Median width: 9.1 </span></span>
+<span><span class="co">#&gt; Coverage of the new rows:</span></span>
+<span><span class="co">#&gt;  group   n cover</span></span>
+<span><span class="co">#&gt;    all 100  0.89</span></span>
+<span><span class="co"># Mondrian: coverage within each half of x2</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0.5</span>, <span class="st">"high"</span>, <span class="st">"low"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/cnfprd.html">cnfprd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span><span class="op">[</span><span class="va">ca</span>, <span class="op">]</span><span class="op">)</span>, <span class="va">y</span><span class="op">[</span><span class="va">ca</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span><span class="op">[</span><span class="va">te</span>, <span class="op">]</span><span class="op">)</span>, grp <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="va">ca</span><span class="op">]</span>,</span>
+<span>       newgrp <span class="op">=</span> <span class="va">g</span><span class="op">[</span><span class="va">te</span><span class="op">]</span>, ynew <span class="op">=</span> <span class="va">y</span><span class="op">[</span><span class="va">te</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">cover</span></span>
+<span><span class="co">#&gt;      group   n     cover</span></span>
+<span><span class="co">#&gt; all    all 100 0.8700000</span></span>
+<span><span class="co">#&gt; high  high  41 0.9024390</span></span>
+<span><span class="co">#&gt; low    low  59 0.8474576</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/cnfprd-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="feed-forward-neural-network-with-several-hidden-layers">Feed-forward neural network with several hidden layers<a class="anchor" aria-label="anchor" href="#feed-forward-neural-network-with-several-hidden-layers"></a>
+</h3>
+<p><code><a href="../reference/dnnfit.html">dnnfit()</a></code>: A perceptron with any number of hidden layers
+(sizes in <code>size</code>), for a numeric outcome, two classes or
+several classes (softmax output), fitted by minimising the penalised
+loss with the BFGS method and gradients by back-propagation. It extends
+<code><a href="../reference/mlpfit.html">mlpfit()</a></code> (one hidden layer, compiled) for comparison with
+deeper networks (Berk 2016, ch. 8; James et al. 2021, ch. 10).</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dnnfit.html">dnnfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">4</span><span class="op">)</span>, decay <span class="op">=</span> <span class="fl">0.01</span>, maxit <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: dnnfit: no convergence in 200 iterations</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Neural network, hidden layers of 6, 4 units (logistic), gaussian, decay 0.01: objective 5.909 after 200 gradients (no convergence)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="generalised-additive-model-with-a-penalised-spline-for-every-column">Generalised additive model with a penalised spline for every
+column<a class="anchor" aria-label="anchor" href="#generalised-additive-model-with-a-penalised-spline-for-every-column"></a>
+</h3>
+<p><code><a href="../reference/gamfit.html">gamfit()</a></code>: Fits g(E[Y]) = alpha + sum_j f_j(x_j): one
+smooth function per column of <code>x</code>, each a cubic P-spline
+(B-splines with a difference penalty), the smoothness of each chosen by
+generalised cross-validation, for a numeric, binary or count outcome.
+Returns the effective degrees of freedom of each smooth and their
+standard errors, and plots the smooths with their bands (Berk 2016,
+ch. 2; Hastie et al. 2009, ch. 9; James et al. 2021, ch. 7).</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">18</span>, <span class="fl">60</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">8</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gamfit.html">gamfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="st">"binomial"</span>, nseg <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Additive model (binomial), P-splines; GCV 1.307, deviance 378.3</span></span>
+<span><span class="co">#&gt;         edf lambda</span></span>
+<span><span class="co">#&gt; age   2.971  10.11</span></span>
+<span><span class="co">#&gt; prior 1.366 317.69</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/gamfit-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/gamfit-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="genetic-algorithm-a-general-maximiser-and-predictor-selection">Genetic algorithm: a general maximiser and predictor selection<a class="anchor" aria-label="anchor" href="#genetic-algorithm-a-general-maximiser-and-predictor-selection"></a>
+</h3>
+<p><code><a href="../reference/gaopt.html">gaopt()</a></code>, <code><a href="../reference/gaopt.html">gasel()</a></code>: A generational genetic
+algorithm (Holland 1975; Goldberg 1989), which Berk (2016, ch. 8,
+pp. 311-323) describes as a search over a large discrete space.
+<code><a href="../reference/gaopt.html">gasel()</a></code> uses it for its criminal-justice use there:
+choosing the predictors of a forecasting model by cross-validated loss,
+the whole search in the compiled code. <code><a href="../reference/gaopt.html">gaopt()</a></code> maximises
+any function <code>f</code> of a binary or real-coded chromosome,
+<code>f</code> evaluated in R between the compiled steps.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">360</span><span class="op">)</span>, <span class="fl">60</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"v"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.7</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">5</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gaopt.html">gasel</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, popsize <span class="op">=</span> <span class="fl">20</span>, maxgen <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">s</span></span>
+<span><span class="co">#&gt; Genetic selection: 2 predictors (v2, v5), cross-validated loss 1.063 after 20 generations, 55 subsets fitted</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gaopt.html">gaopt</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">c</span><span class="op">)</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">c</span> <span class="op">-</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">2</span>, <span class="st">"real"</span>, lo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>           hi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, maxgen <span class="op">=</span> <span class="fl">30</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">g</span><span class="op">$</span><span class="va">par</span></span>
+<span><span class="co">#&gt; [1] 0.2992148 0.2999181</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="k-nearest-neighbour-classification-and-regression">k-nearest-neighbour classification and regression<a class="anchor" aria-label="anchor" href="#k-nearest-neighbour-classification-and-regression"></a>
+</h3>
+<p><code><a href="../reference/knnfit.html">knnfit()</a></code>: Forecasts each row from the <code>k</code>
+rows of <code>x</code> nearest to it: the vote shares of the classes
+among them, or their mean outcome. The rows of <code>x</code> themselves
+are forecast leaving each row out of its own neighbourhood. A baseline
+for forests and boosting (James et al. 2021, chs. 2 and 4).</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, <span class="st">"yes"</span>, <span class="st">"no"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/knnfit.html">knnfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, k <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Nearest neighbours: k = 7 of 200 rows</span></span>
+<span><span class="co">#&gt; Leave-one-out error: 0.02 </span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual  no yes</span></span>
+<span><span class="co">#&gt;    no   87   3</span></span>
+<span><span class="co">#&gt;    yes   1 109</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.9</span>, <span class="fl">0.1</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">prob</span></span>
+<span><span class="co">#&gt;      no yes</span></span>
+<span><span class="co">#&gt; [1,]  0   1</span></span>
+<span><span class="co">#&gt; [2,]  1   0</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="nearest-neighbour-smoother">Nearest-neighbour smoother<a class="anchor" aria-label="anchor" href="#nearest-neighbour-smoother"></a>
+</h3>
+<p><code><a href="../reference/knnsm.html">knnsm()</a></code>: Smooths y on one or more predictors by the mean
+of y over the k nearest rows (Berk 2016, ch. 2): a running mean whose
+window holds a fixed number of neighbours rather than a fixed width, so
+that it widens where the data are sparse.</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">15</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">22</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/knnsm.html">knnsm</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">y</span>, k <span class="op">=</span> <span class="fl">9</span>, newx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="va">pred</span></span>
+<span><span class="co">#&gt; [1]  9.5730353 -0.4005595</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/knnsm-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/knnsm-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="kernelised-regression-with-radial-and-anova-kernels">Kernelised regression with radial and ANOVA kernels<a class="anchor" aria-label="anchor" href="#kernelised-regression-with-radial-and-anova-kernels"></a>
+</h3>
+<p><code><a href="../reference/krrfit.html">krrfit()</a></code>: Fits y as a smooth function of several
+predictors by kernel ridge regression (Berk 2016, ch. 2): the predictors
+are mapped by a kernel into a space of many (for the radial kernel,
+infinitely many) functions, and a ridge penalty keeps the fit from
+interpolating. The ANOVA kernel favours sums of low-order interactions,
+the radial kernel allows any smooth surface; the linear kernel gives
+ridge regression.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">15</span>, <span class="fl">60</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fl">8</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">120</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/krrfit.html">krrfit</a></span><span class="op">(</span><span class="va">z</span>, <span class="va">y</span>, <span class="st">"anova"</span>, degree <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Kernel ridge regression, anova kernel: df 16, lambda 1.145, sigma 0.3207</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">z</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.447337 1.463140 1.004139</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="linear-and-quadratic-discriminant-analysis">Linear and quadratic discriminant analysis<a class="anchor" aria-label="anchor" href="#linear-and-quadratic-discriminant-analysis"></a>
+</h3>
+<p><code><a href="../reference/ldafit.html">ldafit()</a></code>: Classifies rows by the Gaussian model of each
+class: linear discriminant analysis (one covariance matrix shared by the
+classes) or quadratic (one per class), with posterior class
+probabilities, the canonical (Fisher) discriminant variates for LDA, and
+forecasts at new rows. A baseline to compare forests and boosting with
+(James et al. 2021, ch. 4).</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="st">"yes"</span>, <span class="st">"no"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ldafit.html">ldafit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Linear discriminant analysis: 2 classes, 2 columns</span></span>
+<span><span class="co">#&gt; Priors:</span></span>
+<span><span class="co">#&gt;     no    yes </span></span>
+<span><span class="co">#&gt; 0.4867 0.5133 </span></span>
+<span><span class="co">#&gt; Class means:</span></span>
+<span><span class="co">#&gt;           a       b</span></span>
+<span><span class="co">#&gt; no  -0.3405 -0.4034</span></span>
+<span><span class="co">#&gt; yes  0.3653  0.4709</span></span>
+<span><span class="co">#&gt; Resubstitution error: 0.2533 </span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual no yes</span></span>
+<span><span class="co">#&gt;    no  51  22</span></span>
+<span><span class="co">#&gt;    yes 16  61</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">post</span></span>
+<span><span class="co">#&gt;             no       yes</span></span>
+<span><span class="co">#&gt; [1,] 0.7977129 0.2022871</span></span>
+<span><span class="co">#&gt; [2,] 0.2048262 0.7951738</span></span>
+<span><span class="fu"><a href="../reference/ldafit.html">ldafit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="st">"qda"</span><span class="op">)</span><span class="op">$</span><span class="va">conf</span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual no yes</span></span>
+<span><span class="co">#&gt;    no  50  23</span></span>
+<span><span class="co">#&gt;    yes 16  61</span></span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/ldafit-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="multivariate-adaptive-regression-splines-mars">Multivariate adaptive regression splines (MARS)<a class="anchor" aria-label="anchor" href="#multivariate-adaptive-regression-splines-mars"></a>
+</h3>
+<p><code><a href="../reference/marsfit.html">marsfit()</a></code>: Fits a numeric response by a sum of products
+of hinge functions chosen from the data (Friedman 1991; Berk 2016,
+ch. 3): a piecewise-linear regression whose knots, variables and (with
+<code>degree &gt; 1</code>) interactions are found by a forward search
+and pruned by generalised cross-validation. A smooth relative of the
+regression tree.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">15</span>, <span class="fl">60</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">30</span> <span class="op">-</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">/</span> <span class="fl">10</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/marsfit.html">marsfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; MARS: 5 of 21 terms kept; GCV 0.2844, R-squared 0.8763</span></span>
+<span><span class="co">#&gt;    (Intercept)     h(prior-5)     h(5-prior) h(age-29.0246) h(age-18.3741) </span></span>
+<span><span class="co">#&gt;         5.0793         0.4449        -0.5606         0.2159        -0.2186</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2.481275 2.721204</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="naive-bayes-classifier">Naive Bayes classifier<a class="anchor" aria-label="anchor" href="#naive-bayes-classifier"></a>
+</h3>
+<p><code><a href="../reference/nbfit.html">nbfit()</a></code>: Classifies rows by Bayes’ rule under the
+assumption that the predictors are independent within each class: a
+normal density per class for a numeric column, class-conditional shares
+(with optional Laplace smoothing) for a categorical one. A baseline for
+forests and boosting (James et al. 2021, ch. 4).</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">30</span>, <span class="fl">8</span><span class="op">)</span>,</span>
+<span>                prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"some"</span><span class="op">)</span>, <span class="fl">200</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">age</span> <span class="op">&lt;</span> <span class="fl">28</span> <span class="op">&amp;</span> <span class="va">x</span><span class="op">$</span><span class="va">prior</span> <span class="op">==</span> <span class="st">"some"</span>, <span class="st">"fail"</span>, <span class="st">"none"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nbfit.html">nbfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, laplace <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Naive Bayes: 2 classes, 2 columns</span></span>
+<span><span class="co">#&gt; Priors:</span></span>
+<span><span class="co">#&gt;  fail  none </span></span>
+<span><span class="co">#&gt; 0.165 0.835 </span></span>
+<span><span class="co">#&gt; In-sample error: 0.055 </span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual fail none</span></span>
+<span><span class="co">#&gt;   fail   22   11</span></span>
+<span><span class="co">#&gt;   none    0  167</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">22</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="st">"some"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">post</span></span>
+<span><span class="co">#&gt;           fail      none</span></span>
+<span><span class="co">#&gt; [1,] 0.7009276 0.2990724</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="quantile-regression-forests">Quantile regression forests<a class="anchor" aria-label="anchor" href="#quantile-regression-forests"></a>
+</h3>
+<p><code><a href="../reference/qrfor.html">qrfor()</a></code>: Conditional quantiles of a numeric outcome
+(counts, response times, sentence lengths) from a regression forest
+<code><a href="../reference/rfor.html">rfor()</a></code>: the forest’s leaves weight the training outcomes,
+and the weighted distribution of those outcomes estimates the
+conditional distribution at each new row (Meinshausen 2006). Gives
+forecast intervals and medians, not only the conditional mean.</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/qrfor.html">qrfor</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, newx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span>, <span class="fl">0.5</span><span class="op">)</span>, ntree <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">q</span></span>
+<span><span class="co">#&gt;      0.1 0.5 0.9</span></span>
+<span><span class="co">#&gt; [1,]   2   3   7</span></span>
+<span><span class="co">#&gt; [2,]  12  19  20</span></span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/qrfor-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="recalibrate-a-risk-score-logistic-platt-isotonic-or-beta">Recalibrate a risk score: logistic (Platt), isotonic or beta<a class="anchor" aria-label="anchor" href="#recalibrate-a-risk-score-logistic-platt-isotonic-or-beta"></a>
+</h3>
+<p><code><a href="../reference/rcalib.html">rcalib()</a></code>: Maps a risk score to probabilities that agree
+with the outcome rates of a calibration sample, by one of three maps
+fitted to the calibration rows: logistic (Platt) scaling, isotonic
+regression (pool adjacent violators) or beta calibration. The
+calibration of the score before and after (Brier score, log loss,
+calibration intercept and slope) is returned, on the calibration rows
+and, with <code>ynew</code>, on new rows.</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">500</span><span class="op">)</span></span>
+<span><span class="co"># a score that is too extreme: the true probability is milder</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">qlogis</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rcalib.html">rcalib</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">300</span><span class="op">]</span>, <span class="va">y</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">300</span><span class="op">]</span>, <span class="va">s</span><span class="op">[</span><span class="fl">301</span><span class="op">:</span><span class="fl">500</span><span class="op">]</span>, ynew <span class="op">=</span> <span class="va">y</span><span class="op">[</span><span class="fl">301</span><span class="op">:</span><span class="fl">500</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; Recalibration by logistic (Platt) scaling of 300 rows</span></span>
+<span><span class="co">#&gt;        a        b </span></span>
+<span><span class="co">#&gt; -0.04512  0.40631 </span></span>
+<span><span class="co">#&gt;         rows   when  brier logloss       cint cslope</span></span>
+<span><span class="co">#&gt;  calibration before 0.2442  0.7137 -4.512e-02 0.4063</span></span>
+<span><span class="co">#&gt;  calibration  after 0.2222  0.6342 -6.802e-18 1.0000</span></span>
+<span><span class="co">#&gt;          new before 0.2299  0.6909  1.683e-01 0.4422</span></span>
+<span><span class="co">#&gt;          new  after 0.2176  0.6246  2.174e-01 1.0883</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">r</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.2241810 0.4887219 0.7597348</span></span>
+<span><span class="fu"><a href="../reference/rcalib.html">rcalib</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">y</span>, method <span class="op">=</span> <span class="st">"isotonic"</span><span class="op">)</span><span class="op">$</span><span class="va">knots</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;             lo      prob  n</span></span>
+<span><span class="co">#&gt; 1 0.0006632213 0.0000000  1</span></span>
+<span><span class="co">#&gt; 2 0.0071090381 0.2272727 66</span></span>
+<span><span class="co">#&gt; 3 0.1272207014 0.3333333  6</span></span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/rcalib-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="impute-missing-predictors-with-a-classification-forests-proximities">Impute missing predictors with a classification forest’s
+proximities<a class="anchor" aria-label="anchor" href="#impute-missing-predictors-with-a-classification-forests-proximities"></a>
+</h3>
+<p><code><a href="../reference/rfimp.html">rfimp()</a></code>: Breiman’s forest imputation: missing values of
+the predictors are first filled with the column’s median (numbers) or
+most frequent category, then, <code>iter</code> times, a forest
+<code><a href="../reference/rfcls.html">rfcls()</a></code> is grown on the filled data and each missing value
+is replaced by the proximity-weighted mean of the observed values of its
+column (numbers) or the category of largest proximity-weighted count
+(categories).</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">a</span> <span class="op">+</span> <span class="va">x</span><span class="op">$</span><span class="va">b</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="st">"yes"</span>, <span class="st">"no"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">x</span><span class="op">$</span><span class="va">a</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">20</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rfimp.html">rfimp</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, iter <span class="op">=</span> <span class="fl">2</span>, ntree <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">err</span></span>
+<span><span class="co">#&gt; [1] 0.07333333 0.08666667</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="random-survival-forests">Random survival forests<a class="anchor" aria-label="anchor" href="#random-survival-forests"></a>
+</h3>
+<p><code><a href="../reference/rsfor.html">rsfor()</a></code>: A forest of survival trees for censored times,
+such as time to rearrest: each tree is grown on a bootstrap sample with
+log-rank splits, each leaf holds the Nelson-Aalen cumulative hazard of
+its rows, and the forest’s cumulative hazard is the mean over the trees
+(Ishwaran et al. 2008). Returns out-of-bag cumulative hazards, survival
+curves and mortality, Harrell’s concordance, permutation importance and
+forecasts at new rows.</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">18</span>, <span class="fl">60</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">t0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.02</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">0</span>, <span class="fl">150</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rsfor.html">rsfor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">t0</span>, <span class="va">cn</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">t0</span> <span class="op">&lt;=</span> <span class="va">cn</span><span class="op">)</span>, <span class="va">x</span>, ntree <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Random survival forest: 30 trees, 94 event times</span></span>
+<span><span class="co">#&gt; Out-of-bag concordance: 0.6706 (error 0.3294 )</span></span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/rsfor-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="regression-splines-of-several-predictors">Regression splines of several predictors<a class="anchor" aria-label="anchor" href="#regression-splines-of-several-predictors"></a>
+</h3>
+<p><code><a href="../reference/rspfit.html">rspfit()</a></code>: Fits y by least squares on an additive
+regression spline of one or more predictors: piecewise linear
+(<code>deg = 1</code>) or cubic (<code>deg = 3</code>) in each column,
+with knots at given values or at quantiles (Berk 2016, ch. 2). The curve
+of each predictor bends only at its knots; the fitted values come with
+their classical standard errors and intervals.</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">15</span>, <span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fl">30</span> <span class="op">-</span> <span class="va">age</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">/</span> <span class="fl">5</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">prior</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rspfit.html">rspfit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">prior</span><span class="op">)</span>, <span class="va">y</span>, deg <span class="op">=</span> <span class="fl">1</span>, knots <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">35</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Regression spline, degree 1, knots per column: 2, 1; sigma 1.015 on 194 df</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rspfit.html">rspfit</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">y</span>, deg <span class="op">=</span> <span class="fl">3</span>, k <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/rspfit-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/rspfit-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="inference-after-model-selection-by-sample-splitting">Inference after model selection by sample splitting<a class="anchor" aria-label="anchor" href="#inference-after-model-selection-by-sample-splitting"></a>
+</h3>
+<p><code><a href="../reference/ssinf.html">ssinf()</a></code>: Chooses predictors by forward stepwise least
+squares on one random part of the data and tests and estimates the
+chosen model on the other part (Berk 2016, ch. 2). Intervals and tests
+computed on the same data that chose the model are not valid: they
+ignore the search, and are too narrow and too often significant. On
+held-out rows they keep their stated level for the coefficients of the
+chosen model, because those rows took no part in choosing it. The naive
+intervals (the chosen model refitted on all rows) are returned beside
+them for comparison.</p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span>, <span class="fl">60</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"v"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssinf.html">ssinf</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">s</span></span>
+<span><span class="co">#&gt; Chosen on 30 rows: v2, v4, v5</span></span>
+<span><span class="co">#&gt; Inference on the other rows (26 df):</span></span>
+<span><span class="co">#&gt;                 est     se       t         p      lo      hi</span></span>
+<span><span class="co">#&gt; (Intercept)  0.7590 0.1879  4.0403 4.209e-04  0.3728  1.1451</span></span>
+<span><span class="co">#&gt; v2           1.9637 0.1943 10.1052 1.704e-10  1.5642  2.3631</span></span>
+<span><span class="co">#&gt; v4          -1.1368 0.2244 -5.0658 2.825e-05 -1.5981 -0.6755</span></span>
+<span><span class="co">#&gt; v5          -0.1455 0.1674 -0.8689 3.929e-01 -0.4896  0.1987</span></span>
+<span><span class="co">#&gt; Naive, on all rows (ignores the selection):</span></span>
+<span><span class="co">#&gt;                  est     se       t         p      lo      hi</span></span>
+<span><span class="co">#&gt; (Intercept)  0.88579 0.1304  6.7940 7.575e-09  0.6246  1.1470</span></span>
+<span><span class="co">#&gt; v2           2.02477 0.1320 15.3402 1.041e-21  1.7604  2.2892</span></span>
+<span><span class="co">#&gt; v4          -1.03814 0.1384 -7.5017 5.128e-10 -1.3154 -0.7609</span></span>
+<span><span class="co">#&gt; v5           0.04519 0.1325  0.3409 7.344e-01 -0.2203  0.3107</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="support-vector-machines-with-a-choice-of-kernel-and-several-classes">Support vector machines with a choice of kernel and several
+classes<a class="anchor" aria-label="anchor" href="#support-vector-machines-with-a-choice-of-kernel-and-several-classes"></a>
+</h3>
+<p><code><a href="../reference/svmkr.html">svmkr()</a></code>: C-classification (Cortes and Vapnik 1995) with
+the linear, polynomial, radial or sigmoid kernel, for two or more
+classes (one machine per pair of classes and a vote, as LIBSVM does). It
+extends <code><a href="../reference/svmfit.html">svmfit()</a></code>, which is compiled but has the radial
+kernel and two classes only (James et al. 2021, ch. 9; Hastie et
+al. 2009, ch. 12).</p>
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">120</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">120</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="st">"east"</span>, <span class="st">"west"</span><span class="op">)</span></span>
+<span><span class="va">y</span><span class="op">[</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">&gt;</span> <span class="fl">1.5</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"far"</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svmkr.html">svmkr</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="st">"polynomial"</span>, degree <span class="op">=</span> <span class="fl">2</span>, cost <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">conf</span></span>
+<span><span class="co">#&gt;       forecast</span></span>
+<span><span class="co">#&gt; actual east far west</span></span>
+<span><span class="co">#&gt;   east    0   2   28</span></span>
+<span><span class="co">#&gt;   far     0  53    1</span></span>
+<span><span class="co">#&gt;   west    0   2   34</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="support-vector-regression">Support vector regression<a class="anchor" aria-label="anchor" href="#support-vector-regression"></a>
+</h3>
+<p><code><a href="../reference/svrfit.html">svrfit()</a></code>: Fits a numeric response by epsilon-insensitive
+support vector regression (Berk 2016, ch. 7): errors smaller than
+epsilon cost nothing, larger ones cost linearly, and the fit is a kernel
+expansion over the rows whose residuals reach the edge of the tube (the
+support vectors). A robust alternative to least squares for counts of
+calls, days in custody, response times.</p>
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">4</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">80</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svrfit.html">svrfit</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, cost <span class="op">=</span> <span class="fl">2</span>, gamma <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Support vector regression, radial kernel: cost 2, epsilon 0.1, 51 support vectors</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.3662599 0.5330852</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="thin-plate-spline-regression-surface-of-two-predictors">Thin-plate spline regression surface of two predictors<a class="anchor" aria-label="anchor" href="#thin-plate-spline-regression-surface-of-two-predictors"></a>
+</h3>
+<p><code><a href="../reference/tpsreg.html">tpsreg()</a></code>: Smooths a response over two predictors at once
+(Berk 2016, ch. 2): a surface, not a sum of two curves, so the effect of
+one predictor may change with the other (offending over age and prior
+record; calls for service over the coordinates of a beat). The
+thin-plate smoothing spline is the two-dimensional analogue of the cubic
+smoothing spline of <code><a href="../reference/splfit.html">splfit()</a></code>
+(<code>type = "ss"</code>).</p>
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">15</span>, <span class="fl">60</span><span class="op">)</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">20</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">200</span><span class="op">)</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span> <span class="op">/</span> <span class="fl">3</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span>, sd <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tpsreg.html">tpsreg</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">s</span></span>
+<span><span class="co">#&gt; Thin-plate spline: 150 points, df 23.11, lambda 2.773, sigma 0.2815</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/tpsreg-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/tpsreg-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="training-evaluation-and-test-sets">Training, evaluation and test sets<a class="anchor" aria-label="anchor" href="#training-evaluation-and-test-sets"></a>
+</h3>
+<p><code><a href="../reference/tvtspl.html">tvtspl()</a></code>: Deals n rows at random into three disjoint
+sets: training data to fit a learner, evaluation data to tune it (choose
+its complexity), and test data, used once, to estimate the error of the
+forecasts of the tuned learner (Berk 2016, ch. 1). Within strata when
+<code>strata</code> is given, so that each stratum (for example the
+outcome class, or the court) is split in the same shares.</p>
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tvtspl.html">tvtspl</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.25</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="va">count</span></span>
+<span><span class="co">#&gt; train  eval  test </span></span>
+<span><span class="co">#&gt;    10     5     5</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">set</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        </span></span>
+<span><span class="co">#&gt;         a b</span></span>
+<span><span class="co">#&gt;   train 5 5</span></span>
+<span><span class="co">#&gt;   eval  2 3</span></span>
+<span><span class="co">#&gt;   test  3 2</span></span>
+<span><span class="fu"><a href="../reference/tvtspl.html">tvtspl</a></span><span class="op">(</span><span class="fl">20</span>, strata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">count</span></span>
+<span><span class="co">#&gt; train  eval  test </span></span>
+<span><span class="co">#&gt;    10     6     4</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="second-order-xgboost-style-gradient-boosting-two-or-more-classes">Second-order (XGBoost-style) gradient boosting, two or more
+classes<a class="anchor" aria-label="anchor" href="#second-order-xgboost-style-gradient-boosting-two-or-more-classes"></a>
+</h3>
+<p><code><a href="../reference/xgbst.html">xgbst()</a></code>: Boosts regression trees by Newton steps on the
+loss, with the penalties of XGBoost (Chen and Guestrin 2016): an L2
+penalty <code>lambda</code> and an L1 penalty <code>alpha</code> on the
+leaf values, a cost <code>gamma</code> per leaf, a least hessian weight
+per child, row and column subsampling. Losses: squared error, logistic,
+Poisson and the multinomial (softmax) loss for several classes, one tree
+per class and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell
+2019, ch. 12).</p>
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>                labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"mid"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/xgbst.html">xgbst</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="st">"multinom"</span>, ntree <span class="op">=</span> <span class="fl">30</span>, depth <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">f</span></span>
+<span><span class="co">#&gt; Second-order boosting (multinom): 30 rounds, shrinkage 0.3</span></span>
+<span><span class="co">#&gt; Training loss: 1.098 at the start, 0.4122 at the end</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span>, b <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              low         mid       high</span></span>
+<span><span class="co">#&gt; [1,] 0.920633188 0.057160172 0.02220664</span></span>
+<span><span class="co">#&gt; [2,] 0.004517632 0.004593326 0.99088904</span></span></code></pre></div>
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="learning-and-presets_files/figure-html/xgbst-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 </div>
 <div class="section level2">
@@ -211,11 +1111,11 @@ cases, a use-of-force file) feed the arguments of one of crimlab’s
 generic functions, so that <code>generic(clprep(data, preset))</code>
 gives the published analysis while the same generic runs on anyone’s
 data given as plain vectors. A preset describes a layout and ships no
-data: the user supplies the table. The columns a preset reads, as
-<code><a href="../reference/clprep.html">clprep()</a></code> lists them, are the layout a table needs (what a
+data: the user supplies the table. The columns a preset reads (directly,
+in a filter or in a recipe) are the layout a table needs (what a
 zero-row template would hold); <code><a href="../reference/prechk.html">prechk()</a></code> checks a table
 against them.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/clprep.html">clprep</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         preset generic               args</span></span>
 <span><span class="co">#&gt; 1 otis-b03-cnt  cntreg y grp adj clus gee</span></span>
@@ -242,8 +1142,8 @@ against them.</p>
 <span><span class="co">#&gt; rate ratios (95% intervals):</span></span>
 <span><span class="co">#&gt;   fit term       irr        lo        hi             p   sep</span></span>
 <span><span class="co">#&gt;  pois    1 0.1383085 0.1158296 0.1651497 6.153279e-106 FALSE</span></span>
-<span><span class="co">#&gt;    nb    1 0.1383085 0.1158295 0.1651499 6.174131e-106 FALSE</span></span>
-<span><span class="co">#&gt; negative binomial theta 7655874; AIC Poisson 48.8636, negative binomial 50.86374</span></span>
+<span><span class="co">#&gt;    nb    1 0.1383085 0.1158295 0.1651499 6.174130e-106 FALSE</span></span>
+<span><span class="co">#&gt; negative binomial theta 7656287; AIC Poisson 48.8636, negative binomial 50.86374</span></span>
 <span><span class="co"># the same model on plain vectors</span></span>
 <span><span class="fu"><a href="../reference/cntreg.html">cntreg</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">NumberIndividuals_RestrictiveConfinement</span>, <span class="va">d</span><span class="op">$</span><span class="va">Gender</span> <span class="op">==</span> <span class="st">"Female"</span>,</span>
 <span>       adj <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">EndFiscalYear</span><span class="op">)</span><span class="op">)</span></span>
@@ -251,8 +1151,8 @@ against them.</p>
 <span><span class="co">#&gt; rate ratios (95% intervals):</span></span>
 <span><span class="co">#&gt;   fit term       irr        lo        hi             p   sep</span></span>
 <span><span class="co">#&gt;  pois TRUE 0.1383085 0.1158296 0.1651497 6.153279e-106 FALSE</span></span>
-<span><span class="co">#&gt;    nb TRUE 0.1383085 0.1158295 0.1651499 6.174131e-106 FALSE</span></span>
-<span><span class="co">#&gt; negative binomial theta 7655874; AIC Poisson 48.8636, negative binomial 50.86374</span></span>
+<span><span class="co">#&gt;    nb TRUE 0.1383085 0.1158295 0.1651499 6.174130e-106 FALSE</span></span>
+<span><span class="co">#&gt; negative binomial theta 7656287; AIC Poisson 48.8636, negative binomial 50.86374</span></span>
 <span><span class="co"># a preset of one's own, for another agency's columns</span></span>
 <span><span class="va">mine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"my-cnt"</span>, generic <span class="op">=</span> <span class="st">"cntreg"</span>,</span>
 <span>                   arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="st">"grp"</span>, <span class="st">"adj"</span><span class="op">)</span>,</span>
@@ -265,9 +1165,9 @@ against them.</p>
 <span><span class="co">#&gt; rate ratios (95% intervals):</span></span>
 <span><span class="co">#&gt;   fit term       irr         lo        hi            p   sep</span></span>
 <span><span class="co">#&gt;  pois    1 0.1408451 0.07265014 0.2730529 6.508047e-09 FALSE</span></span>
-<span><span class="co">#&gt;    nb    1 0.1408451 0.07265012 0.2730530 6.508134e-09 FALSE</span></span>
-<span><span class="co">#&gt; negative binomial theta 19720034; AIC Poisson 23.74163, negative binomial 25.74164</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt;    nb    1 0.1408451 0.07265012 0.2730530 6.508133e-09 FALSE</span></span>
+<span><span class="co">#&gt; negative binomial theta 19839856; AIC Poisson 23.74163, negative binomial 25.74164</span></span></code></pre></div>
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cntreg.html">cntreg</a></span><span class="op">(</span><span class="fu"><a href="../reference/clprep.html">clprep</a></span><span class="op">(</span><span class="va">e</span>, <span class="va">mine</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 <p><img src="learning-and-presets_files/figure-html/clprep-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
@@ -284,7 +1184,7 @@ lists for it, and the labels a mapping recode with no <code>*</code>
 rule does not cover. A table that passes is returned unchanged, so the
 check can sit in front of the call:
 <code>clprep(prechk(d, p), p)</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a table laid out as the published OTIS b03 table, simulated</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  EndFiscalYear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2021</span><span class="op">:</span><span class="fl">2022</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
@@ -322,7 +1222,7 @@ examples, tests and teaching where the real table cannot be shipped or
 fetched. Each column is drawn on its own, uniformly from its values:
 nothing in the result is a record of anyone, and no relation between
 columns is kept.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/synfix.html">synfix</a></span><span class="op">(</span><span class="st">"otis-b02"</span>, n <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   EndFiscalYear UniqueIndividual_ID Gender Region_MostRecentPlacement Age_Category</span></span>
 <span><span class="co">#&gt; 1          2022           syn-00002 Female                    Toronto          50+</span></span>
@@ -374,7 +1274,7 @@ chunks, results from several machines). Start one with
 <code><a href="../reference/onlsmry.html">onlsmry()</a></code>, feed it blocks with <code><a href="../reference/onlsmry.html">smryupd()</a></code>,
 combine two with <code><a href="../reference/onlsmry.html">smrymrg()</a></code> and read the result with
 <code><a href="../reference/onlsmry.html">smrystat()</a></code>.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1000</span><span class="op">)</span> <span class="co"># simulated</span></span>
 <span><span class="co"># accumulate in blocks of 100</span></span>
@@ -407,7 +1307,7 @@ retained, in a single pass and using memory proportional to
 returns the retained positions, so the same sample can be applied to a
 file read line by line; <code><a href="../reference/rsvidx.html">rsvsmp()</a></code> applies it to a vector in
 memory.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rsvidx.html">rsvidx</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  33  67 304 630 638</span></span>
 <span><span class="fu"><a href="../reference/rsvidx.html">rsvsmp</a></span><span class="op">(</span><span class="va">letters</span>, <span class="fl">4</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -433,7 +1333,7 @@ a column holds using a fixed register per bucket, regardless of the
 column’s length or cardinality. <code><a href="../reference/dstnskch.html">dstnskch()</a></code> builds or
 extends the registers, <code><a href="../reference/dstnskch.html">dstncnt()</a></code> turns them into an
 estimate, and <code><a href="../reference/dstnskch.html">skchmrg()</a></code> combines two sketches.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5000</span>, <span class="fl">200000</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># simulated</span></span>
 <span><span class="fu"><a href="../reference/dstnskch.html">dstncnt</a></span><span class="op">(</span><span class="fu"><a href="../reference/dstnskch.html">dstnskch</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>

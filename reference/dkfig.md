@@ -25,36 +25,38 @@ dkfig(
 
 - v:
 
-  `NULL`, or survey (true) victimisation rates: numbers from 0 to 1.
+  `NULL` (no `bnd`), or the survey's victimisation rates: numbers from 0
+  to 1.
 
 - r:
 
-  The recorded rates: one number or one per `v`, from 0 to 1.
+  The recorded rates, needed with `v`: one number or one per `v`, from 0
+  to 1.
 
 - amax, bmax:
 
   The largest false-positive and false-negative rates of the survey:
-  numbers from 0, with a sum below 1.
+  numbers from 0, with a sum below 1. Defaults `amax = 0`, `bmax = 0`.
 
 - thr:
 
-  `NULL`, or a threshold above every `v`.
+  `NULL` (no `brk`), or a threshold above every `v`.
 
 - va, ra, rb:
 
-  `NULL`, or the survey's offences of the covered type, the recorded
-  ones of that type (both above 0, `ra` at most `va`) and the recorded
-  offences of the uncovered type (from 0).
+  `NULL` (no `cmp`), or the survey's offences of the covered type, the
+  recorded ones of that type (both above 0, `ra` at most `va`) and the
+  recorded offences of the uncovered type (from 0).
 
 - lam:
 
   The least ratio of the uncovered type's recording rate to the covered
-  type's: above 0, at most 1.
+  type's: above 0, at most 1. Default `1`.
 
 - k:
 
-  `NULL`, or the number of offences in each incident: whole numbers from
-  1.
+  `NULL` (no `hier`), or the number of offences in each incident: whole
+  numbers from 1.
 
 ## Value
 
@@ -70,10 +72,11 @@ are `NULL`.
 
 - With a survey rate `v` and a recorded rate `r`, and survey false
   positives at most `amax` and false negatives at most `bmax`, the true
-  rate lies in `[max(r, (v - amax) / (1 -` `amax)), min(1, v / (1 -`
-  `bmax))]` and the dark figure (true minus recorded) in that interval
-  shifted by `r`. Given `thr`, `brk` is the largest `bmax` under which
-  the conclusion "the true rate is below `thr`" survives: `1 - v / thr`.
+  rate lies in
+  `[max(r, (v - amax) / (1 - amax)), min(1, v / (1 - bmax))]` and the
+  dark figure (true minus recorded) in that interval shifted by `r`.
+  Given `thr`, `brk` is the largest `bmax` under which the conclusion
+  "the true rate is below `thr`" survives: `1 - v / thr`.
 
 - When the survey covers only some offences (type A, `va` of them, `ra`
   recorded) and the recorded count of the rest is `rb`, recorded at no
@@ -86,10 +89,61 @@ are `NULL`.
 
 See `proof("dkfig")`.
 
+**Rates.** Let \\\theta\\ be the true victimisation rate, \\v\\ the
+survey's rate and \\r\\ the recorded rate, and assume \\r \le \theta\\
+(recording never exceeds what happened) and \\v = \theta(1 - \beta) +
+(1 - \theta)\alpha\\ with misclassification rates \\0 \le \alpha \le
+\alpha\_{\max}\\ and \\0 \le \beta \le \beta\_{\max}\\. Then \\\theta\\
+lies in \$\$\Big\[\max\Big(r, \frac{v - \alpha\_{\max}}{1 -
+\alpha\_{\max}}\Big),\\ \min\Big(1, \frac{v}{1 -
+\beta\_{\max}}\Big)\Big\],\$\$ the outer bounds over the error rates
+allowed (they are attained at \\\beta = 0, \alpha = \alpha\_{\max}\\ and
+\\\alpha = 0, \beta = \beta\_{\max}\\), and the dark figure \\\theta -
+r\\ in `[lo - r, hi - r]`; `ratio` is `hi / r` (`NA` when \\r = 0\\).
+When the data contradict the assumptions (\\r \> v / (1 -
+\beta\_{\max})\\) the set is empty: `lo`, `hi`, `dlo`, `dhi` and `ratio`
+are then `NaN` for that row and a warning names the rows. `brk` \\= 1 -
+v/\mathrm{thr}\\ is the supremum of \\\beta\_{\max}\\ for which \\v /
+(1 - \beta\_{\max}) \< \mathrm{thr}\\, so the conclusion \\\theta \<
+\mathrm{thr}\\ holds for every smaller \\\beta\_{\max}\\; it does not
+involve \\r\\ or \\\alpha\_{\max}\\.
+
+**Partial coverage.** With \\V_A\\ = `va` offences of type A in the
+survey (taken as their true number), \\R_A\\ = `ra` of them recorded,
+\\R_B\\ = `rb` recorded offences of type B and B's recording rate
+between \\\kappa = \lambda R_A / V_A\\ and 1, \$\$\mathrm{tot} \in
+\big\[V_A + R_B,\\ V_A + R_B / \kappa\big\], \quad \mathrm{dark} \in
+\big\[V_A - R_A,\\ V_A - R_A + R_B(1/\kappa - 1)\big\],\$\$ `width` \\=
+R_B (1 - \kappa)/\kappa\\, `rate` \\= R_A / V_A\\ and `rateup` \\=
+(R_A + R_B)/(V_A + R_B)\\, the overall recording rate when every B
+offence is recorded.
+
+**Hierarchy rule.** With \\k_1, \dots, k_n\\ offences in the \\n\\
+incidents, `offen` \\= \sum k_i\\, `ratio` \\= \bar k\\, `extra` \\=
+\bar k - 1\\, and `lower` \\= n\\ and `upper` \\= n \max_i k_i\\: the
+bounds on the offences that someone who sees only the \\n\\ counted
+incidents and the largest \\k\\ can state.
+
+These are bounds, not estimates: no sampling error of \\v\\ (a survey
+estimate) is taken into account, and no interval for it is formed. Every
+value is exact arithmetic on the inputs.
+
+## Setting and notation
+
+\\\theta\\, \\v\\, \\r\\, \\\alpha, \beta\\ and their bounds, \\V_A,
+R_A, R_B, \lambda, \kappa\\ and \\k_i\\ as above; each row of `v`, `r`
+is one population (recycled).
+
+## Algorithm
+
+Element-wise closed forms; the empty set (data against the assumptions)
+is detected by \\r \> v / (1 - \beta\_{\max})\\ and reported as `NaN`
+with a warning. No iteration, no sampling.
+
 ## References
 
 Manski, C. F. (2003). *Partial Identification of Probability
-Distributions*. Springer.
+Distributions*. New York: Springer.
 [doi:10.1007/b97478](https://doi.org/10.1007/b97478)
 
 ## Examples

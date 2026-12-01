@@ -48,6 +48,7 @@ hsper(x, y = NULL, prd, cell, top = 0.05, org = NULL, lonlat = FALSE)
 - top:
 
   The share of the active cells counted hot, above 0 and at most 1.
+  Default `0.05`.
 
 - org:
 
@@ -73,7 +74,42 @@ beyond `k` from a tie), `tiedout`, `hotshr` (the share of incidents in
 hot cells) and `jacc`; `cells`, a data frame with one row per active
 cell: its centre `x`, `y` (in degrees when `lonlat = TRUE`), `n`, `nhot`
 and `run`; `hot`, a logical matrix of cells by periods; `cell`, each
-incident's cell (a row of `cells`); and `k`.
+incident's cell (a row of `cells`); and `k`. Printing shows the table of
+periods.
+
+## Details
+
+In symbols, with \\H_t\\ the hot cells of period \\t\\, \$\$k = \lceil
+\mathrm{top} \cdot m \rceil, \quad \mathrm{jacc}\_t = \frac{\|H_t \cap
+H\_{t-1}\|}{\|H_t \cup H\_{t-1}\|},\$\$ so a Jaccard overlap of 1 means
+the same cells were hot in both periods and 0 that none was. `nhalf` is
+the smallest number of cells, taken from the busiest, whose incidents
+reach half the period's; a small `shalf` means the incidents are
+concentrated in few places.
+
+The grid and the `top` share are choices: other cell sizes or origins
+can move a hot spot across cell edges. A hot cell describes recorded
+incidents, not the people of the place.
+
+## Setting and notation
+
+Incidents at \\(x, y)\\ with period \\t = 1, \dots, T\\; cells of side
+`cell` from the origin; \\m\\ the cells with any incident in any period,
+\\c\_{st}\\ the count of cell \\s\\ in period \\t\\, \\k\\ as above,
+\\H_t\\ the hot cells.
+
+## Algorithm
+
+Each incident to its cell, \\\lfloor (x - x_0) / \mathrm{cell} \rfloor\\
+and likewise for \\y\\; counts by cell and period; in each period a sort
+of the counts gives \\H_t\\ (with the tie rule above), `nhalf` and the
+shares; the runs by one pass over the periods of each cell. No
+iteration.
+
+## Assumptions
+
+None for the counts; reading persistence as a property of places assumes
+recording practices that do not change between periods.
 
 ## References
 
@@ -81,6 +117,11 @@ Weisburd, D., Bushway, S., Lum, C. and Yang, S.-M. (2004). Trajectories
 of crime at places: a longitudinal study of street segments in the city
 of Seattle. *Criminology*, 42(2), 283-322.
 [doi:10.1111/j.1745-9125.2004.tb00521.x](https://doi.org/10.1111/j.1745-9125.2004.tb00521.x)
+
+## See also
+
+[`hsacc()`](https://rootcoder007.github.io/crimlab/reference/hsacc.md)
+for how well a map of hot spots predicts.
 
 ## Examples
 

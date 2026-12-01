@@ -33,7 +33,8 @@ limfrom(est, se = NULL, cv = NULL, moe = NULL, moelev = 0.9, conflvl = 0.95)
 
 ## Value
 
-A data frame: `estimate`, `lower`, `upper`, `se`.
+A data frame of class `c("limfrom", "data.frame")`: `estimate`, `lower`,
+`upper`, `se`.
 
 ## Details
 
@@ -43,6 +44,21 @@ variation \\c\\ (in percent) gives \\s = e c / 100\\; a margin of error
 \\m\\ at level `moelev` (the American Community Survey publishes 90%
 margins) gives \\s = m / z\_{moe}\\. The limits are symmetric on the
 estimate's scale.
+
+## Setting and notation
+
+\\e\\ an estimate, \\s\\, \\c\\, \\m\\ its standard error, coefficient
+of variation (per cent) or margin of error, \\z\_{moe}\\ the normal
+quantile of `moelev`, \\z\\ that of `conflvl`.
+
+## Algorithm
+
+A closed form, element by element.
+
+## Assumptions
+
+A normal sampling distribution on the estimate's scale (the limits are
+symmetric); a margin of error given at the stated level.
 
 ## See also
 

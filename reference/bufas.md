@@ -41,7 +41,8 @@ bufas(x, y = NULL, site, comp, r, buf = 3 * r, lonlat = FALSE)
 
 - buf:
 
-  The distance from every site a comparison place keeps, from 0.
+  The distance from every site a comparison place keeps, from 0. Default
+  `3 * r`.
 
 - lonlat:
 
@@ -59,12 +60,56 @@ A list of class `bufas`: `pts`, a data frame with one row per place:
 (the distances to the nearest site and comparison point); `n`, the
 counts of the groups; `par`, `r` and `buf`.
 
+## Details
+
+With \\d_s(i)\\ the distance from place \\i\\ to the nearest site and
+\\d_c(i)\\ to the nearest comparison point, place \\i\\ is treated when
+\\d_s(i) \le r\\, a comparison when \\d_s(i) \> r\\, \\d_c(i) \le r\\
+and \\d_s(i) \>\\ `buf`, and excluded otherwise. A place within `r` of
+both a site and a comparison point is treated. Distances are straight
+lines in the plane of the coordinates (projected to metres when
+`lonlat = TRUE`). The assignment is a design, not a finding: whether the
+buffer is wide enough is a judgement about how far an effect can travel,
+and the counts in `n` show how many places each choice leaves.
+
+Errors: `x`, `y`, `site` or `comp` not coordinates of the forms
+[`cgstat()`](https://rootcoder007.github.io/crimlab/reference/cgstat.md)
+accepts, or not finite; `r` not one number above 0; `buf` below 0.
+
+## Setting and notation
+
+Places \\i = 1, \dots, n\\ at \\s_i\\, sites \\t_1, \dots, t_S\\,
+comparison points \\c_1, \dots, c_C\\; \\d_s(i) = \min_k \lVert s_i -
+t_k \rVert\\ and \\d_c(i) = \min_k \lVert s_i - c_k \rVert\\; \\r\\ the
+radius and \\B\\ = `buf`.
+
+## Algorithm
+
+For each place the two nearest distances by a scan of all sites and
+comparison points, \\O(n (S + C))\\, then the rule above in order:
+treated first, then comparison, else excluded. Ties at a boundary go to
+the side that includes it (\\\le r\\; a distance equal to `buf` is
+excluded).
+
+## Assumptions
+
+Effects of a site reach no farther than \\r\\ for the treated and spill
+over no farther than \\B\\: a comparison place within the true reach of
+a site understates the effect (or, with displacement, overstates it).
+Straight-line distance stands for exposure; along a street network it
+can be much longer.
+
 ## References
 
 Bowers, K. J. and Johnson, S. D. (2003). Measuring the geographical
 displacement and diffusion of benefit effects of crime prevention
 activity. *Journal of Quantitative Criminology*, 19(3), 275-301.
 [doi:10.1023/A:1024909009240](https://doi.org/10.1023/A%3A1024909009240)
+
+## See also
+
+[`cgstat()`](https://rootcoder007.github.io/crimlab/reference/cgstat.md)
+for the forms of the coordinates.
 
 ## Examples
 

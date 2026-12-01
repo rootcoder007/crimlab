@@ -12,7 +12,16 @@ peak `dp` and `P exp(-C (d - dp))` beyond, `par = c(P, dp, C)`; and
 `"table"`, values `tab` at distances `0, delta, 2 delta, ...`, linear in
 between and 0 beyond, `par = delta` (as
 [`jtcal()`](https://rootcoder007.github.io/crimlab/reference/jtcal.md)
-tabulates).
+tabulates). In symbols, with \\\phi\\ the normal density, \$\$f\_{lin} =
+\max(0, A + B d), \quad f\_{exp} = A e^{-b d}, \quad f\_{norm} =
+\frac{A}{s} \phi\Big(\frac{d - \mu}{s}\Big), \quad f\_{ln} = \frac{A}{d
+s} \phi\Big(\frac{\log d - \mu}{s}\Big),\$\$ \$\$f\_{trunc} =
+\begin{cases} P d / d_p & d \le d_p, \\ P e^{-C (d - d_p)} & d \> d_p.
+\end{cases}\$\$ The constants describe offenders in general, from solved
+cases; they are not a model of one person. Notation: \\d \ge 0\\ the
+distance. Algorithm: closed form per distance (linear interpolation for
+`"table"`). Assumption: the decay form fits the offenders the constants
+came from.
 
 ## Usage
 

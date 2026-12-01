@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -134,14 +143,14 @@ rather than background.</p>
 <h3 id="hawkes-process-time-rescaling-residuals">Hawkes process: time-rescaling residuals<a class="anchor" aria-label="anchor" href="#hawkes-process-time-rescaling-residuals"></a>
 </h3>
 <p><code><a href="../reference/hwkres.html">hwkres()</a></code>: Transforms event times by the compensator of a
-Hawkes process, Lambda(t) = <em>0^t lambda: under the model the gaps
-tau_i = Lambda(t_i) - Lambda(t</em>{i-1}) (with t_0 = 0) are independent
-standard exponentials, so <code>u = 1 - exp(-tau)</code> are uniform on
-[0, 1]. The Kolmogorov-Smirnov test compares <code>u</code> with the
-uniform, with R’s exact p-value below 100 events without ties and the
-limiting distribution otherwise, as <code><a href="https://rdrr.io/r/stats/ks.test.html" class="external-link">stats::ks.test()</a></code> does.
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the uniform quantile plot with the test’s 95%
-band.</p>
+Hawkes process, Lambda(t) = integral_0^t lambda: under the model the
+gaps tau_i = Lambda(t_i) - Lambda(t_(i-1)) (with t_0 = 0) are
+independent standard exponentials, so <code>u = 1 - exp(-tau)</code> are
+uniform on [0, 1]. The Kolmogorov-Smirnov test compares <code>u</code>
+with the uniform, with R’s exact p-value below 100 events without ties
+and the limiting distribution otherwise, as
+<code><a href="https://rdrr.io/r/stats/ks.test.html" class="external-link">stats::ks.test()</a></code> does. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the
+uniform quantile plot with the test’s 95% band.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwksim.html">hwksim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a0 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span>, eta <span class="op">=</span> <span class="fl">0.5</span>, beta <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwkres.html">hwkres</a></span><span class="op">(</span><span class="fu"><a href="../reference/hwkfit.html">hwkfit</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">t</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span>
@@ -273,26 +282,7 @@ own.</p>
 <h3 id="trend-in-a-series-rate-ratio-mann-kendall-and-theil-sen">Trend in a series: rate ratio, Mann-Kendall and Theil-Sen<a class="anchor" aria-label="anchor" href="#trend-in-a-series-rate-ratio-mann-kendall-and-theil-sen"></a>
 </h3>
 <p><code><a href="../reference/trndrr.html">trndrr()</a></code>: Measures the trend in a short series of counts
-(admissions, incidents or placements per year) three ways. The Poisson
-log-linear model mu_t = b_0 + b_1 (x_t - x) + e_t gives the rate ratio
-per unit of <code>x</code>, <code>exp(b1)</code> (0.85: a fall of 15% a
-period), with the exposure <code>expo</code> as offset so that the trend
-is in the rate; when the Pearson dispersion (over <code>n - 2</code>) is
-above 1.5 the interval and p-value are the quasi-Poisson ones (standard
-error times the square root of the dispersion, the t distribution on
-<code>n - 2</code> degrees of freedom). The fit takes the steps of
-<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>. Mann-Kendall’s rank test and the Theil-Sen
-slope (the median of the pairwise slopes, with Sen’s distribution-free
-interval) make no distributional assumption; the p-value is exact over
-every ordering of the observed values up to 8 periods (ties kept) and
-normal with the tie and continuity corrections beyond. Negating the
-series negates S, so rises and falls are treated alike
-(<code>proof("trndrr")</code>). <code>yoy</code> holds the change on the
-period before, and with <code>seas</code> the totals by season are
-tested for equality (chi-square). Given the counts of one cycle with
-each season once (incidents by month of the year, by day of the week or
-by hour of the day), that test is the one that the counts are spread
-evenly over the cycle, as <code>chisq.test(y)</code>.</p>
+(admissions, incidents or placements per year) three ways.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">402</span>, <span class="fl">377</span>, <span class="fl">390</span>, <span class="fl">368</span>, <span class="fl">331</span>, <span class="fl">310</span>, <span class="fl">305</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/trndrr.html">trndrr</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">2017</span><span class="op">:</span><span class="fl">2023</span><span class="op">)</span></span>
@@ -329,17 +319,7 @@ evenly over the cycle, as <code>chisq.test(y)</code>.</p>
 <h3 id="change-point-a-step-in-a-series-and-pettitts-test">Change point: a step in a series and Pettitt’s test<a class="anchor" aria-label="anchor" href="#change-point-a-step-in-a-series-and-pettitts-test"></a>
 </h3>
 <p><code><a href="../reference/stpcp.html">stpcp()</a></code>: Asks whether a series moved to a new level, and
-where. The step scan takes every split after period <code>k</code> with
-at least <code>minseg</code> periods on each side, and the largest
-between-segment sum of squares T_k = k (n - k) / n (y_a - y_b)^2; its
-p-value comes from the same maximum over reorderings of the series
-(every ordering when n! is at most <code>nperm</code>, giving an exact
-p-value; otherwise <code>nperm</code> random ones, (1 + #{T* &gt;= T}) /
-(1 + nperm)), so it is a test of a step anywhere, not of the best split
-alone. Pettitt’s rank test takes the split with the largest |U_t|, U_t =
-sum_{i &lt;= t &lt; j} sign(y_j - y_i), with its approximate p-value 2
-(-6 K^2 / (n^3 + n^2)). Both assume exchangeable periods under no
-change: a steady trend can read as a step.</p>
+where.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/stpcp.html">stpcp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">104</span>, <span class="fl">98</span>, <span class="fl">60</span>, <span class="fl">63</span>, <span class="fl">58</span><span class="op">)</span>, x <span class="op">=</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2023</span><span class="op">)</span></span>
 <span><span class="co">#&gt; stpcp: 6 periods; step p-value exact over 720 orderings</span></span>
@@ -355,17 +335,7 @@ change: a steady trend can read as a step.</p>
 <div class="section level3">
 <h3 id="cusum-surveillance-of-counts">CUSUM surveillance of counts<a class="anchor" aria-label="anchor" href="#cusum-surveillance-of-counts"></a>
 </h3>
-<p><code><a href="../reference/cusrv.html">cusrv()</a></code>: Watches a series of counts for a rise above
-what is expected: the cumulative sum s_t = (0, s_{t-1} + z_t - k) of the
-standardised excess z_t raises an alarm where s_t &gt;= h. The expected
-counts are given (<code>expd</code>), or are the mean of the counts
-before <code>start</code>, the first period watched. <code>z</code> is
-<code>(y - m) / sqrt(m)</code> (<code>"std"</code>), Rossi’s transform
-(y - 3 m + 2 sqrt(y m)) / (2 sqrt(m)) (<code>"rossi"</code>), Anscombe’s
-<code>1.5 (y^(2/3) - m^(2/3)) / m^(1/6)</code> (<code>"anscombe"</code>)
-or the count itself (<code>"none"</code>, for <code>k</code> and
-<code>h</code> on the count scale). With <code>reset</code> the sum
-starts again from 0 after an alarm.</p>
+<p><code><a href="../reference/cusrv.html">cusrv()</a></code>: CUSUM surveillance of counts</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">13</span>, <span class="fl">19</span>, <span class="fl">22</span>, <span class="fl">25</span>, <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cusrv.html">cusrv</a></span><span class="op">(</span><span class="va">y</span>, start <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
@@ -391,19 +361,7 @@ starts again from 0 after an alarm.</p>
 <div class="section level3">
 <h3 id="correlation-of-two-series-at-lags">Correlation of two series, at lags<a class="anchor" aria-label="anchor" href="#correlation-of-two-series-at-lags"></a>
 </h3>
-<p><code><a href="../reference/xcser.html">xcser()</a></code>: Correlates two series period by period:
-Pearson’s r with Fisher’s interval and the t-test p-value of
-<code><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">stats::cor.test()</a></code>, and the cross-correlations at lags -K..K
-as <code><a href="https://rdrr.io/r/stats/acf.html" class="external-link">stats::ccf()</a></code> estimates them (lag <code>k</code> is the
-correlation of <code>x[t + k]</code> with <code>y[t]</code>; the default
-<code>K</code> is <code><a href="https://rdrr.io/r/stats/acf.html" class="external-link">ccf()</a></code>’s, floor(10 log10(n / 2))). Two
-named series are matched by name (the periods both have, in the order of
-<code>x</code>), so counts from two sources for the same years line up
-whatever years each covers. With <code>dif</code> the changes from one
-period to the next are correlated instead of the levels: two series that
-both trend correlate in level whether or not they move together. Every
-correlation lies in [-1, 1] (Cauchy-Schwarz,
-<code>proof("xcser")</code>).</p>
+<p><code><a href="../reference/xcser.html">xcser()</a></code>: Correlation of two series, at lags</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2019"</span> <span class="op">=</span> <span class="fl">120</span>, <span class="st">"2020"</span> <span class="op">=</span> <span class="fl">98</span>, <span class="st">"2021"</span> <span class="op">=</span> <span class="fl">105</span>, <span class="st">"2022"</span> <span class="op">=</span> <span class="fl">130</span>, <span class="st">"2023"</span> <span class="op">=</span> <span class="fl">141</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2018"</span> <span class="op">=</span> <span class="fl">50</span>, <span class="st">"2019"</span> <span class="op">=</span> <span class="fl">61</span>, <span class="st">"2020"</span> <span class="op">=</span> <span class="fl">44</span>, <span class="st">"2021"</span> <span class="op">=</span> <span class="fl">52</span>, <span class="st">"2022"</span> <span class="op">=</span> <span class="fl">66</span>,</span>
@@ -451,7 +409,13 @@ standard error and the log-scale interval of
 <span><span class="fu"><a href="../reference/kmrec.html">kmrec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">9</span>, <span class="fl">30</span>, <span class="fl">5</span>, <span class="fl">70</span>, <span class="fl">11</span>, <span class="fl">12</span>, <span class="fl">13</span><span class="op">)</span>,</span>
 <span>      unit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p"</span>, <span class="st">"q"</span>, <span class="st">"r"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>, end <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">med</span></span>
 <span><span class="co">#&gt;   grp n events median</span></span>
-<span><span class="co">#&gt; 1 all 8      5     43</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 all 8      5     43</span></span>
+<span><span class="co"># durations tabulated with their counts</span></span>
+<span><span class="fu"><a href="../reference/kmrec.html">kmrec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">8</span>, <span class="fl">12</span><span class="op">)</span>, event <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">km</span></span>
+<span><span class="co">#&gt;   grp time nrisk nevent ncens      surv        se        lo       hi    cumhaz</span></span>
+<span><span class="co">#&gt; 1 all    3    11      4     0 0.6363636 0.1450407 0.4070976 0.994746 0.3636364</span></span>
+<span><span class="co">#&gt; 2 all    8     7      0     2 0.6363636 0.1450407 0.4070976 0.994746 0.3636364</span></span>
+<span><span class="co">#&gt; 3 all   12     5      5     0 0.0000000        NA        NA       NA 1.3636364</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kmrec.html">kmrec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">8</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">24</span><span class="op">)</span>, event <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>             grp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span>
@@ -465,18 +429,7 @@ standard error and the log-scale interval of
 model runs together: what share of people released will ever be
 reconvicted, and how soon those who are reconvicted fail. A Kaplan-Meier
 curve of time to reconviction levels off well above 0: many released
-people never fail, however long they are followed. Schmidt and Witte
-(1989) model this with a split population: each person would eventually
-fail with chance delta = 1 / (1 + exp(-x’gamma)) (the
-<code>"fail"</code> part), and the time to failure of those who would
-fail follows a distribution with scale exp(x’beta) (the
-<code>"time"</code> part): a Weibull with a common shape, an
-exponential, or a lognormal (log time normal with mean x’beta and a
-common standard deviation <code>sigma</code>). A person followed to time
-<code>t</code> without failing contributes 1 - delta + delta S(t), one
-who failed at <code>t</code> contributes delta f(t). The parameters are
-estimated by maximum likelihood (quasi-Newton steps with the analytic
-gradient) with standard errors from the inverse of the Hessian.</p>
+people never fail, however long they are followed.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
@@ -529,15 +482,7 @@ The noisy-OR chance that patrols detect an event is
 <div class="section level3">
 <h3 id="square-root-law-of-response-distance">Square-root law of response distance<a class="anchor" aria-label="anchor" href="#square-root-law-of-response-distance"></a>
 </h3>
-<p><code><a href="../reference/sqrtlw.html">sqrtlw()</a></code>: Kolesar and Blum’s square-root law: with
-available units spread like a random (Poisson) pattern over a region of
-area <code>area</code>, the mean distance from a call to the nearest
-available unit is c sqrt{A / (u (1 - b))} for <code>units</code> u of
-which a share <code>busy</code> b is busy; c = 1/2 in straight lines and
-sqrt{2 pi} / 4 on a rectangular street grid. Quadrupling the units
-halves the distance and scaling area and units together leaves it
-unchanged (<code>proof("sqrtlw")</code>). The busy share can come from
-<code><a href="../reference/hypq.html">hypq()</a></code>’s workloads.</p>
+<p><code><a href="../reference/sqrtlw.html">sqrtlw()</a></code>: Square-root law of response distance</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sqrtlw.html">sqrtlw</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $dist</span></span>
@@ -569,22 +514,10 @@ unchanged (<code>proof("sqrtlw")</code>). The busy share can come from
 </h3>
 <p><code><a href="../reference/sdbsim.html">sdbsim()</a></code>: Simulates the model of residential burglary of
 Short et al. (2008) on an <code>n</code> by <code>n</code> grid of
-houses that wraps at its edges. Each site has an attractiveness
-<code>a0 + b</code>; <code>b</code> rises by <code>theta</code> with
-every burglary there, spreads to the four neighbours at rate
-<code>eta</code> and decays at rate <code>omega</code>, so that
-burglaries draw further burglaries (repeat and near-repeat
-victimisation). In the <code>"agent"</code> model offenders
-(<code>rho</code>, whole numbers per site) burgle with probability 1 -
-e^{-(a_0 + b) dt} and leave, or else move to a neighbouring site chosen
-in proportion to its attractiveness; new offenders arrive at
-<code>gam</code> per site per unit time. In the <code>"pde"</code> model
-the densities follow the continuum limit, b_t = (eta D / z) Delta b -
-omega b + epsilon D rho A and rho_t = (D / z)(Delta rho - 2 (rho A / A))
-- rho A + gamma with A = a_0 + b, by explicit Euler steps on a grid of
-spacing <code>dx</code>; <code>sup</code> marks sites where policing
-suppresses crime (no burglaries there). The step must satisfy dt &lt;= z
-dx^2 / (4 dif max(1, eta)).</p>
+houses that wraps at its edges, so that burglaries draw further
+burglaries (repeat and near-repeat victimisation). Each site s has an
+attractiveness A_s = a0 + B_s, with B_s the dynamic part
+<code>b</code>.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sdbsim.html">sdbsim</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">50</span>, a0 <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">30</span>, omega <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">15</span>, eta <span class="op">=</span> <span class="fl">0.03</span>,</span>
 <span>            gam <span class="op">=</span> <span class="fl">0.02</span>, theta <span class="op">=</span> <span class="fl">0.5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -603,32 +536,21 @@ dx^2 / (4 dif max(1, eta)).</p>
 <div class="section level3">
 <h3 id="hot-spot-threshold-of-the-short-dorsogna-brantingham-model">Hot-spot threshold of the Short-D’Orsogna-Brantingham model<a class="anchor" aria-label="anchor" href="#hot-spot-threshold-of-the-short-dorsogna-brantingham-model"></a>
 </h3>
-<p><code><a href="../reference/sdbthr.html">sdbthr()</a></code>: The continuum model of <code><a href="../reference/sdbsim.html">sdbsim()</a></code>
-has one uniform steady state, b = epsilon D gamma / omega, A = a_0 + b,
-= gamma / A. Linearised about it, a disturbance of wavenumber-squared k
-evolves by a 2 by 2 matrix whose trace is negative at every k and whose
-determinant is P k^2 - Q k + R, R = omega A &gt; 0: a mode grows exactly
-when the determinant is negative. So hot spots form when Q &gt; 0, that
-is 3 epsilon D &gt; omega + eta A (repeat victimisation outweighs decay
-and spreading), and Q^2 &gt; 4 P R; the fastest-growing mode is near k^*
-= Q / (2 P). Without reinforcement (<code>eps = 0</code>) the uniform
-state is stable at every wavelength (<code>proof("sdbthr")</code>).
-<code>z</code> places the lattice’s neighbour count on both diffusion
-terms, as <code><a href="../reference/sdbsim.html">sdbsim()</a></code> does (<code>z = 1</code> is the
-continuum form).</p>
+<p><code><a href="../reference/sdbthr.html">sdbthr()</a></code>: Hot-spot threshold of the
+Short-D’Orsogna-Brantingham model</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sdbthr.html">sdbthr</a></span><span class="op">(</span>a0 <span class="op">=</span> <span class="fl">1</span>, omega <span class="op">=</span> <span class="fl">1</span>, eps <span class="op">=</span> <span class="fl">2</span>, dif <span class="op">=</span> <span class="fl">1</span>, gam <span class="op">=</span> <span class="fl">1</span>, eta <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
 <span><span class="co">#&gt; sdbthr: steady b 2, rho 0.3333333; 3 eps dif rho = 2 against omega + eta A = 1.03</span></span>
-<span><span class="co">#&gt; hot spots form; critical k 48.5</span></span>
+<span><span class="co">#&gt; hot spots form; critical k 194</span></span>
 <span><span class="fu"><a href="../reference/sdbthr.html">sdbthr</a></span><span class="op">(</span>a0 <span class="op">=</span> <span class="fl">1</span>, omega <span class="op">=</span> <span class="fl">1</span>, eps <span class="op">=</span> <span class="fl">0</span>, dif <span class="op">=</span> <span class="fl">1</span>, gam <span class="op">=</span> <span class="fl">1</span>, eta <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">$</span><span class="va">unstable</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="etas-a-self-exciting-process-with-marks-and-the-omori-law">ETAS: a self-exciting process with marks and the Omori law<a class="anchor" aria-label="anchor" href="#etas-a-self-exciting-process-with-marks-and-the-omori-law"></a>
 </h3>
-<p><code><a href="../reference/etasf.html">etasf()</a></code>: Fits the temporal epidemic-type aftershock
-sequence (ETAS) model of Ogata (1988) to event times with marks (a
-magnitude, the number of victims, the severity of an incident):</p>
+<p><code><a href="../reference/etasf.html">etasf()</a></code>: Asks whether larger or more serious events (a
+magnitude, the number of victims, the severity of an incident) set off
+more events after them, and how slowly that effect fades.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwksim.html">hwksim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">800</span>, kernel <span class="op">=</span> <span class="st">"lomax"</span>, seed <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/etasf.html">etasf</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">t</span>, <span class="fl">800</span><span class="op">)</span></span>
@@ -644,9 +566,9 @@ magnitude, the number of victims, the severity of an incident):</p>
 <div class="section level3">
 <h3 id="multivariate-hawkes-process-types-that-excite-each-other">Multivariate Hawkes process: types that excite each other<a class="anchor" aria-label="anchor" href="#multivariate-hawkes-process-types-that-excite-each-other"></a>
 </h3>
-<p><code><a href="../reference/mvhwk.html">mvhwk()</a></code>: Fits a multivariate Hawkes process with
-exponential kernels to event times of several types (offence types,
-gangs, areas):</p>
+<p><code><a href="../reference/mvhwk.html">mvhwk()</a></code>: Asks whether events of one kind raise the rate
+of events of another kind soon after (retaliation between gangs, one
+crime type leading to another).</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwksim.html">hwksim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.3</span><span class="op">)</span>, <span class="fl">0.3</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwksim.html">hwksim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, <span class="fl">0.4</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -665,8 +587,9 @@ gangs, areas):</p>
 <div class="section level3">
 <h3 id="space-time-hawkes-process">Space-time Hawkes process<a class="anchor" aria-label="anchor" href="#space-time-hawkes-process"></a>
 </h3>
-<p><code><a href="../reference/sthwk.html">sthwk()</a></code>: Fits the self-exciting point process of crime
-in space and time of Mohler et al. (2011):</p>
+<p><code><a href="../reference/sthwk.html">sthwk()</a></code>: Asks whether crimes come in near-repeat
+clusters: whether one event raises the rate of events close to it in
+space and soon after it.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hwksim.html">hwksim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.02</span><span class="op">)</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">100</span>, win <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span>, <span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>            sigma <span class="op">=</span> <span class="fl">0.3</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -704,6 +627,411 @@ of at least <code>hi</code> seconds is spread evenly over all bins.</p>
 <span><span class="co">#&gt;  [1] 0.25 0.25 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.50 0.50 0.00 0.00 0.00 0.00 0.00</span></span>
 <span><span class="co">#&gt; [17] 0.00 0.00 0.00 0.00 0.00 0.00 0.25 0.25</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="kalman-filter-and-smoother-of-a-local-level-or-local-linear-trend">Kalman filter and smoother of a local level or local linear
+trend<a class="anchor" aria-label="anchor" href="#kalman-filter-and-smoother-of-a-local-level-or-local-linear-trend"></a>
+</h3>
+<p><code><a href="../reference/kalfl.html">kalfl()</a></code>: Kalman filter and smoother of a local level or
+local linear trend</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># monthly burglaries, with two months missing</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">52</span>, <span class="fl">48</span>, <span class="fl">55</span>, <span class="fl">61</span>, <span class="cn">NA</span>, <span class="fl">58</span>, <span class="fl">63</span>, <span class="fl">70</span>, <span class="fl">66</span>, <span class="cn">NA</span>, <span class="fl">74</span>, <span class="fl">71</span>, <span class="fl">78</span>, <span class="fl">80</span><span class="op">)</span></span>
+<span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kalfl.html">kalfl</a></span><span class="op">(</span><span class="va">y</span>, h <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">k</span><span class="op">$</span><span class="va">par</span></span>
+<span><span class="co">#&gt;       eps       eta </span></span>
+<span><span class="co">#&gt;  3.856923 19.212953</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">states</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   t  y     pred   predse      resid     filt      fse      smo      sse</span></span>
+<span><span class="co">#&gt; 1 1 52       NA       NA         NA 52.00000 1.963905 51.58265 1.814565</span></span>
+<span><span class="co">#&gt; 2 2 48 52.00000 5.189104 -0.7708460 48.57295 1.817820 49.50366 1.697492</span></span>
+<span><span class="co">#&gt; 3 3 55 48.57295 5.135596  1.2514713 54.06012 1.814634 54.91504 1.696005</span></span>
+<span><span class="co">#&gt; 4 4 61 54.06012 5.134469  1.3516251 59.98468 1.814566 59.90321 1.746936</span></span>
+<span><span class="co">#&gt; 5 5 NA 59.98468 5.134445         NA 59.98468 4.744007 59.42781 3.354519</span></span>
+<span><span class="co">#&gt; 6 6 58 59.98468 6.750961 -0.2939852 58.16796 1.878969 58.95240 1.746935</span></span>
+<span><span class="va">k</span><span class="op">$</span><span class="va">fc</span></span>
+<span><span class="co">#&gt;   h       fc       se       lo       hi</span></span>
+<span><span class="co">#&gt; 1 1 79.56491 5.134445 69.50158 89.62824</span></span>
+<span><span class="co">#&gt; 2 2 79.56491 6.750961 66.33327 92.79655</span></span>
+<span><span class="co">#&gt; 3 3 79.56491 8.049126 63.78891 95.34091</span></span>
+<span><span class="fu"><a href="../reference/kalfl.html">kalfl</a></span><span class="op">(</span><span class="va">y</span>, <span class="st">"trend"</span>, var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">1</span>, <span class="fl">0.1</span><span class="op">)</span>, h <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">fc</span></span>
+<span><span class="co">#&gt;   h       fc       se       lo       hi</span></span>
+<span><span class="co">#&gt; 1 1 81.57766 3.992888 73.75174 89.40358</span></span>
+<span><span class="co">#&gt; 2 2 83.85578 4.485663 75.06404 92.64752</span></span>
+<span><span class="co">#&gt; 3 3 86.13390 5.069486 76.19789 96.06991</span></span>
+<span><span class="co"># a large finite start variance instead of the exact diffuse one</span></span>
+<span><span class="fu"><a href="../reference/kalfl.html">kalfl</a></span><span class="op">(</span><span class="va">y</span>, h <span class="op">=</span> <span class="fl">3</span>, init <span class="op">=</span> <span class="st">"approx"</span><span class="op">)</span><span class="op">$</span><span class="va">par</span></span>
+<span><span class="co">#&gt;       eps       eta </span></span>
+<span><span class="co">#&gt;  3.856923 19.212953</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/kalfl.html">kalfl</a></span><span class="op">(</span><span class="va">y</span>, var <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : kalfl: `var` must be 2 numbers from 0, the first above 0.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="spline-regression-natural-cubic-penalised-b--or-smoothing-spline">Spline regression: natural cubic, penalised B- or smoothing
+spline<a class="anchor" aria-label="anchor" href="#spline-regression-natural-cubic-penalised-b--or-smoothing-spline"></a>
+</h3>
+<p><code><a href="../reference/splfit.html">splfit()</a></code>: Fits a smooth curve of <code>y</code> on one
+<code>x</code> (offences on age, say, or a risk on a score) by least
+squares, with pointwise standard errors and intervals, and predicts it
+at new values.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># arrests by age: the age-crime curve</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">12</span>, <span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">40</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">dgamma</a></span><span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">10</span>, <span class="fl">3</span>, <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/splfit.html">splfit</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">age</span>, newx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="va">pred</span></span>
+<span><span class="co">#&gt;    x       fit         se           lo        hi</span></span>
+<span><span class="co">#&gt; 1 15 2.6406272 0.06688542 2.5089941499 2.7722603</span></span>
+<span><span class="co">#&gt; 2 20 2.2216473 0.04837211 2.1264491690 2.3168455</span></span>
+<span><span class="co">#&gt; 3 30 0.7812105 0.04727443 0.6881726700 0.8742484</span></span>
+<span><span class="co">#&gt; 4 50 0.1108229 0.05606040 0.0004938782 0.2211519</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/splfit.html">splfit</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">age</span>, <span class="st">"ps"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>edf <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">edf</span>, lambda <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        edf     lambda </span></span>
+<span><span class="co">#&gt; 14.9889734  0.3162278</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/splfit.html">splfit</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">age</span>, <span class="st">"ps"</span>, newx <span class="op">=</span> <span class="fl">70</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : splfit: `newx` must lie within the range of `x` for type "ps".</span></span>
+<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/splfit.html">splfit</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">age</span>, <span class="st">"ss"</span>, newx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">70</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>edf <span class="op">=</span> <span class="va">q</span><span class="op">$</span><span class="va">edf</span>, lambda <span class="op">=</span> <span class="va">q</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       edf    lambda </span></span>
+<span><span class="co">#&gt; 17.119543  7.258604</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="cox-proportional-hazards-regression">Cox proportional-hazards regression<a class="anchor" aria-label="anchor" href="#cox-proportional-hazards-regression"></a>
+</h3>
+<p><code><a href="../reference/coxphr.html">coxphr()</a></code>: How the hazard of an event (a first arrest, a
+reconviction, the end of a placement, the disposition of a case) differs
+with covariates, with no assumption about the shape of the hazard over
+time (Cox 1972). <code><a href="../reference/coxphr.html">coxphr()</a></code> maximises the partial likelihood
+with Efron’s or Breslow’s treatment of tied event times, within strata
+when asked, for durations or for (start, time] intervals (left
+truncation, covariates that change over time), with weights, and returns
+the coefficients and hazard ratios with their intervals, the
+likelihood-ratio, score and Wald tests, a variance robust to clustering,
+the baseline cumulative hazard, absolute risks by given times,
+Schoenfeld residuals with the test of proportional hazards of Grambsch
+and Therneau (1994), and Harrell’s concordance. With <code>coef</code>
+(and <code>base</code>) nothing is estimated: a published model is
+applied to the data as it stands, which is the external validation of a
+risk tool such as OxRec (Fazel et al. 2016).</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
+<span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span></span>
+<span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">18</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0.01</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.7</span> <span class="op">*</span> <span class="va">prior</span> <span class="op">-</span> <span class="fl">0.03</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">30</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">50</span>, <span class="fl">400</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">prior</span>, <span class="va">age</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coxphr.html">coxphr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">tt</span>, <span class="va">cens</span><span class="op">)</span>, <span class="va">tt</span> <span class="op">&lt;=</span> <span class="va">cens</span>, <span class="va">d</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; coxphr: 200 rows, 172 events; efron ties</span></span>
+<span><span class="co">#&gt;   term         est          se         z            p        hr        lo        hi</span></span>
+<span><span class="co">#&gt;  prior  0.50923951 0.158450325  3.213875 0.0013095675 1.6640252 1.2197947 2.2700377</span></span>
+<span><span class="co">#&gt;    age -0.02898538 0.008487069 -3.415241 0.0006372568 0.9714307 0.9554052 0.9877249</span></span>
+<span><span class="co">#&gt; log-likelihood -762.1275; likelihood-ratio chi-square 24.14475 on 2 df, p 5.715243e-06</span></span>
+<span><span class="co">#&gt; concordance 0.6123231 (se 0.02431709); proportional hazards, global p 0.8933276</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">zph</span></span>
+<span><span class="co">#&gt;     term       chisq df         p</span></span>
+<span><span class="co">#&gt; 1  prior 0.006519646  1 0.9356453</span></span>
+<span><span class="co">#&gt; 2    age 0.224515029  1 0.6356210</span></span>
+<span><span class="co">#&gt; 3 GLOBAL 0.225603797  2 0.8933276</span></span>
+<span><span class="co"># the risk of an event within 100 and 200 days, 25 years old, a prior</span></span>
+<span><span class="fu"><a href="../reference/coxphr.html">coxphr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">tt</span>, <span class="va">cens</span><span class="op">)</span>, <span class="va">tt</span> <span class="op">&lt;=</span> <span class="va">cens</span>, <span class="va">d</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>,</span>
+<span>       newx <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>prior <span class="op">=</span> <span class="fl">1</span>, age <span class="op">=</span> <span class="fl">25</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">risk</span></span>
+<span><span class="co">#&gt;   strata row time        lp      risk</span></span>
+<span><span class="co">#&gt; 1    all   1  100 -0.215395 0.8885675</span></span>
+<span><span class="co">#&gt; 2    all   1  200 -0.215395 0.9833033</span></span>
+<span><span class="co"># a published model applied as it stands: no refit</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/coxphr.html">coxphr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">tt</span>, <span class="va">cens</span><span class="op">)</span>, <span class="va">tt</span> <span class="op">&lt;=</span> <span class="va">cens</span>, <span class="va">d</span>,</span>
+<span>            coef <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>prior <span class="op">=</span> <span class="fl">0.7</span>, age <span class="op">=</span> <span class="op">-</span><span class="fl">0.03</span><span class="op">)</span>, at <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">conc</span></span>
+<span><span class="co">#&gt;            c           se          con          dis          tie </span></span>
+<span><span class="co">#&gt; 6.117910e-01 2.424485e-02 1.135800e+04 7.156000e+03 2.800000e+02</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">risk</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   strata row time    lp      risk</span></span>
+<span><span class="co">#&gt; 1    all   1  200 -1.26 0.7486539</span></span>
+<span><span class="co">#&gt; 2    all   2  200 -1.29 0.7381837</span></span>
+<span><span class="co">#&gt; 3    all   3  200 -0.99 0.8361759</span></span>
+<span><span class="co">#&gt; 4    all   4  200 -0.90 0.8618368</span></span>
+<span><span class="co">#&gt; 5    all   5  200 -0.20 0.9814235</span></span>
+<span><span class="co">#&gt; 6    all   6  200 -0.60 0.9308725</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/coxphr.html">coxphr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : coxphr: `event` has no events: every time is censored.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="competing-risks-cumulative-incidence-and-grays-test">Competing risks: cumulative incidence and Gray’s test<a class="anchor" aria-label="anchor" href="#competing-risks-cumulative-incidence-and-grays-test"></a>
+</h3>
+<p><code><a href="../reference/cmprk.html">cmprk()</a></code>: When a spell can end in several ways (a case by
+plea, verdict or withdrawal; a release by rearrest, failure to appear or
+disposition; a placement by return, transfer or discharge), the share
+that has ended in one way by time t is that cause’s cumulative
+incidence. One minus a Kaplan-Meier curve that treats the other endings
+as censoring overstates it, because it describes a world in which the
+other endings cannot happen. <code><a href="../reference/cmprk.html">cmprk()</a></code> gives the
+Aalen-Johansen estimate for every cause, by group, with its standard
+error and interval, and Gray’s (1988) test that a cause’s cumulative
+incidence is the same in every group.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">bail</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"held"</span>, <span class="st">"released"</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">plea</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="va">n</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">bail</span> <span class="op">==</span> <span class="st">"held"</span>, <span class="fl">0.02</span>, <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">trial</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0.004</span><span class="op">)</span></span>
+<span><span class="va">drop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0.006</span><span class="op">)</span></span>
+<span><span class="va">seen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">30</span>, <span class="fl">365</span><span class="op">)</span></span>
+<span><span class="va">t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">plea</span>, <span class="va">trial</span>, <span class="va">drop</span>, <span class="va">seen</span><span class="op">)</span></span>
+<span><span class="va">how</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"plea"</span>, <span class="st">"trial"</span>, <span class="st">"withdrawn"</span>, <span class="st">"open"</span><span class="op">)</span><span class="op">[</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">plea</span>, <span class="va">trial</span>, <span class="va">drop</span>, <span class="va">seen</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">which.min</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cmprk.html">cmprk</a></span><span class="op">(</span><span class="va">t</span>, <span class="va">how</span>, grp <span class="op">=</span> <span class="va">bail</span>, cens <span class="op">=</span> <span class="st">"open"</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; cmprk: 300 times, 3 causes</span></span>
+<span><span class="co">#&gt;       grp     cause   n events       cif</span></span>
+<span><span class="co">#&gt;      held      plea 150     91 0.6592522</span></span>
+<span><span class="co">#&gt;      held     trial 150     22 0.1617503</span></span>
+<span><span class="co">#&gt;      held withdrawn 150     25 0.1789975</span></span>
+<span><span class="co">#&gt;  released      plea 150     72 0.4857771</span></span>
+<span><span class="co">#&gt;  released     trial 150     26 0.1937507</span></span>
+<span><span class="co">#&gt;  released withdrawn 150     43 0.3204722</span></span>
+<span><span class="co">#&gt; Gray's test between groups:</span></span>
+<span><span class="co">#&gt;      cause      stat df           p</span></span>
+<span><span class="co">#&gt;       plea 8.8738196  1 0.002892892</span></span>
+<span><span class="co">#&gt;      trial 0.0351567  1 0.851267677</span></span>
+<span><span class="co">#&gt;  withdrawn 2.5541909  1 0.110002114</span></span>
+<span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/cmprk-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/cmprk.html">cmprk</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"open"</span>, <span class="st">"open"</span><span class="op">)</span>, cens <span class="op">=</span> <span class="st">"open"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : cmprk: `cause` has no endings: every time is censored (open).</span></span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/cmprk-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="interrupted-time-series-segmented-regression">Interrupted time series: segmented regression<a class="anchor" aria-label="anchor" href="#interrupted-time-series-segmented-regression"></a>
+</h3>
+<p><code><a href="../reference/itsreg.html">itsreg()</a></code>: Estimates how the level and the slope of a
+series changed at one or more known dates (a policy, a reform, the start
+of the pandemic), with the counterfactual the earlier trend implies, by
+segmented regression (Wagner et al. 2002; Bernal, Cummins and Gasparrini
+2017): least squares with Newey-West standard errors, Prais-Winsten
+regression for first-order autocorrelation, or a log-linear Poisson
+model with an exposure for counts. A control series turns it into a
+comparative interrupted time series. It does not choose the date (see
+<code><a href="../reference/stpcp.html">stpcp()</a></code>), and it does not model autocorrelation beyond
+these two corrections (see <code><a href="../reference/sarfc.html">sarfc()</a></code>).</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">52</span>, <span class="fl">55</span>, <span class="fl">49</span>, <span class="fl">58</span>, <span class="fl">54</span>, <span class="fl">60</span>, <span class="fl">57</span>, <span class="fl">61</span>, <span class="fl">59</span>, <span class="fl">63</span>, <span class="fl">62</span>, <span class="fl">66</span>,</span>
+<span>       <span class="fl">48</span>, <span class="fl">45</span>, <span class="fl">50</span>, <span class="fl">47</span>, <span class="fl">44</span>, <span class="fl">46</span>, <span class="fl">43</span>, <span class="fl">45</span>, <span class="fl">41</span>, <span class="fl">44</span>, <span class="fl">40</span>, <span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/itsreg.html">itsreg</a></span><span class="op">(</span><span class="va">y</span>, at <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; itsreg: 24 periods, least squares, Newey-West (lag 2); interruption after 12</span></span>
+<span><span class="co">#&gt;     term      est      se    stat          p        lo       hi</span></span>
+<span><span class="co">#&gt;  (const)  50.3180 0.93242  53.965 3.8515e-23  48.37300  52.2630</span></span>
+<span><span class="co">#&gt;    trend   1.1818 0.10585  11.165 4.8066e-10   0.96103   1.4026</span></span>
+<span><span class="co">#&gt;    level -15.7580 1.03010 -15.298 1.6738e-12 -17.90600 -13.6090</span></span>
+<span><span class="co">#&gt;    slope  -1.8217 0.12108 -15.046 2.2757e-12  -2.07420  -1.5691</span></span>
+<span><span class="co">#&gt; change against the earlier trend, k periods after:</span></span>
+<span><span class="co">#&gt;  at  k     est     se      lo      hi          p</span></span>
+<span><span class="co">#&gt;  12  1 -17.579 1.0309 -19.730 -15.429 2.2133e-13</span></span>
+<span><span class="co">#&gt;  12 12 -37.618 1.7371 -41.241 -33.994 2.3552e-15</span></span>
+<span><span class="co">#&gt; residuals: Durbin-Watson 3.473, Ljung-Box 25.2 on 4 df, p 4.59e-05</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">eff</span></span>
+<span><span class="co">#&gt;   at  k       est       se        lo        hi            p</span></span>
+<span><span class="co">#&gt; 1 12  1 -17.57925 1.030926 -19.72973 -15.42878 2.213285e-13</span></span>
+<span><span class="co">#&gt; 2 12 12 -37.61772 1.737147 -41.24134 -33.99409 2.355209e-15</span></span>
+<span><span class="co"># counts with an exposure, and Prais-Winsten for the same series</span></span>
+<span><span class="fu"><a href="../reference/itsreg.html">itsreg</a></span><span class="op">(</span><span class="va">y</span>, at <span class="op">=</span> <span class="fl">12</span>, mthd <span class="op">=</span> <span class="st">"poisson"</span>, expo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">eff</span></span>
+<span><span class="co">#&gt;   at  k       est         se        lo        hi             p</span></span>
+<span><span class="co">#&gt; 1 12  1 0.7294704 0.01897163 0.7028441 0.7571054  4.461558e-62</span></span>
+<span><span class="co">#&gt; 2 12 12 0.4977037 0.02885075 0.4703413 0.5266580 3.213672e-129</span></span>
+<span><span class="fu"><a href="../reference/itsreg.html">itsreg</a></span><span class="op">(</span><span class="va">y</span>, at <span class="op">=</span> <span class="fl">12</span>, mthd <span class="op">=</span> <span class="st">"pw"</span><span class="op">)</span><span class="op">$</span><span class="va">rho</span></span>
+<span><span class="co">#&gt; [1] -0.7570061</span></span>
+<span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/itsreg-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/itsreg-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="seasonal-decomposition-classical-and-stl">Seasonal decomposition: classical and STL<a class="anchor" aria-label="anchor" href="#seasonal-decomposition-classical-and-stl"></a>
+</h3>
+<p><code><a href="../reference/sndcmp.html">sndcmp()</a></code>: Splits a monthly, quarterly, weekly or daily
+series into a trend, a seasonal part and a remainder, and returns the
+seasonal figure, the seasonally adjusted series and the strength of the
+trend and of the seasonality. <code>mthd = "classical"</code> is the
+decomposition by moving averages, as <code><a href="https://rdrr.io/r/stats/decompose.html" class="external-link">stats::decompose()</a></code>;
+<code>mthd = "stl"</code> is the seasonal-trend decomposition by loess
+of Cleveland, Cleveland, McRae and Terpenning (1990), as
+<code><a href="https://rdrr.io/r/stats/stl.html" class="external-link">stats::stl()</a></code>, with its robust version for series with
+outliers.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">14</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">11</span>, <span class="fl">15</span>, <span class="fl">9</span>, <span class="fl">13</span>, <span class="fl">13</span>, <span class="fl">17</span>, <span class="fl">10</span>, <span class="fl">15</span>, <span class="fl">14</span>, <span class="fl">19</span>, <span class="fl">12</span>, <span class="fl">16</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sndcmp.html">sndcmp</a></span><span class="op">(</span><span class="va">x</span>, per <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">figure</span></span>
+<span><span class="co">#&gt;   season     effect</span></span>
+<span><span class="co">#&gt; 1      1 -0.5312500</span></span>
+<span><span class="co">#&gt; 2      2  3.4687500</span></span>
+<span><span class="co">#&gt; 3      3 -3.4479167</span></span>
+<span><span class="co">#&gt; 4      4  0.5104167</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">strength</span></span>
+<span><span class="co">#&gt;     trend  seasonal </span></span>
+<span><span class="co">#&gt; 0.9550205 0.9871101</span></span>
+<span><span class="co"># STL of a monthly series, robust to its outliers</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sndcmp.html">sndcmp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">AirPassengers</span><span class="op">)</span>, mthd <span class="op">=</span> <span class="st">"stl"</span>, ns <span class="op">=</span> <span class="fl">13</span>, robust <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">comp</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   t season        y    trend     seasonal   remainder adjusted</span></span>
+<span><span class="co">#&gt; 1 1      1 4.718499 4.810856 -0.081504283 -0.01085290 4.800003</span></span>
+<span><span class="co">#&gt; 2 2      2 4.770685 4.815553 -0.074224714  0.02935651 4.844909</span></span>
+<span><span class="co">#&gt; 3 3      3 4.882802 4.820250  0.030356110  0.03219621 4.852446</span></span>
+<span><span class="co">#&gt; 4 4      4 4.859812 4.824946 -0.009303519  0.04416955 4.869116</span></span>
+<span><span class="co">#&gt; 5 5      5 4.795791 4.830249 -0.019342145 -0.01511632 4.815133</span></span>
+<span><span class="co">#&gt; 6 6      6 4.905275 4.835552  0.099650291 -0.02992717 4.805624</span></span>
+<span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/sndcmp-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/sndcmp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="intermittent-demand-forecasts-croston-sba-and-tsb">Intermittent-demand forecasts: Croston, SBA and TSB<a class="anchor" aria-label="anchor" href="#intermittent-demand-forecasts-croston-sba-and-tsb"></a>
+</h3>
+<p><code><a href="../reference/crstn.html">crstn()</a></code>: Forecasts of a count series with many zeros
+(rare offences, calls of a rare type, seizures of one drug at one
+station) by Croston’s method, its Syntetos-Boylan bias correction (SBA)
+and the Teunter-Syntetos-Babai method (TSB), which also follows a
+falling chance of any demand.</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/crstn.html">crstn</a></span><span class="op">(</span><span class="va">y</span>, a <span class="op">=</span> <span class="fl">0.2</span>, type <span class="op">=</span> <span class="st">"sba"</span>, h <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; crstn: sba forecast 0.6631 a period (3 ahead); a = 0.2; in-sample mse 1.17</span></span>
+<span><span class="fu"><a href="../reference/crstn.html">crstn</a></span><span class="op">(</span><span class="va">y</span>, a <span class="op">=</span> <span class="fl">0.2</span>, b <span class="op">=</span> <span class="fl">0.1</span>, type <span class="op">=</span> <span class="st">"tsb"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; crstn: tsb forecast 0.5787 a period (1 ahead); a = 0.2, b = 0.1; in-sample mse 1.285</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="multiple-change-points-in-distribution-by-energy-statistics">Multiple change points in distribution by energy statistics<a class="anchor" aria-label="anchor" href="#multiple-change-points-in-distribution-by-energy-statistics"></a>
+</h3>
+<p><code><a href="../reference/ediv.html">ediv()</a></code>: The e-divisive method of Matteson and James
+(2014): a nonparametric hierarchical search for changes in the whole
+distribution of a series (mean, spread or shape; one or several
+columns), each new change kept only while a permutation test finds it
+significant.</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ediv.html">ediv</a></span><span class="op">(</span><span class="va">x</span>, nperm <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">e</span></span>
+<span><span class="co">#&gt; ediv: 2 changes in distribution (alpha = 1, 99 permutations, level 0.05, seed 1)</span></span>
+<span><span class="co">#&gt;  start end  n</span></span>
+<span><span class="co">#&gt;      1  60 60</span></span>
+<span><span class="co">#&gt;     61 112 52</span></span>
+<span><span class="co">#&gt;    113 180 68</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/ediv-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/ediv-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="exponential-smoothing-state-space-models-with-automatic-selection">Exponential smoothing state-space models with automatic
+selection<a class="anchor" aria-label="anchor" href="#exponential-smoothing-state-space-models-with-automatic-selection"></a>
+</h3>
+<p><code><a href="../reference/etsfit.html">etsfit()</a></code>: Fits the innovations state-space forms of
+exponential smoothing, ETS(error, trend, season) with additive or
+multiplicative errors, no, additive or damped trend and no, additive or
+multiplicative season, by maximum likelihood, and picks the model with
+the least information criterion, as in the automatic procedure of
+Hyndman and Khandakar (2008); forecasts with simulated prediction
+intervals.</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">50</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">72</span><span class="op">)</span> <span class="op">+</span> <span class="fl">8</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">72</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">72</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/etsfit.html">etsfit</a></span><span class="op">(</span><span class="va">y</span>, per <span class="op">=</span> <span class="fl">12</span>, h <span class="op">=</span> <span class="fl">12</span>, nsim <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">e</span></span>
+<span><span class="co">#&gt; etsfit: ETS(A,A,A) chosen by aicc among 15 models; sigma2 = 4.59</span></span>
+<span><span class="co">#&gt; alpha = 9.147e-11, beta = 9.144e-11, gamma = 3.269e-01, phi = 1.000e+00 </span></span>
+<span><span class="co">#&gt;  h  mean    lo    hi</span></span>
+<span><span class="co">#&gt;  1 84.55 80.65 89.07</span></span>
+<span><span class="co">#&gt;  2 86.24 82.22 89.89</span></span>
+<span><span class="co">#&gt;  3 89.28 84.91 93.53</span></span>
+<span><span class="co">#&gt;  4 87.20 83.47 90.88</span></span>
+<span><span class="co">#&gt;  5 84.41 80.41 87.74</span></span>
+<span><span class="co">#&gt;  6 81.16 76.43 85.71</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/etsfit-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/etsfit-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="multiple-changes-in-mean-by-pelt">Multiple changes in mean by PELT<a class="anchor" aria-label="anchor" href="#multiple-changes-in-mean-by-pelt"></a>
+</h3>
+<p><code><a href="../reference/cpelt.html">cpelt()</a></code>: The exact penalised least-squares segmentation
+of a series into stretches of constant mean (crime counts before and
+after a policy, a patrol change, a recording change), found by the
+pruned exact linear time (PELT) search of Killick, Fearnhead and Eckley
+(2012).</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">14</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">11</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cpelt.html">cpelt</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">p</span></span>
+<span><span class="co">#&gt; cpelt: 2 changes in mean (pen = 9.21, s2 = 0.9479)</span></span>
+<span><span class="co">#&gt;  start end  n  mean</span></span>
+<span><span class="co">#&gt;      1  40 40 10.09</span></span>
+<span><span class="co">#&gt;     41  70 30 14.24</span></span>
+<span><span class="co">#&gt;     71 100 30 11.00</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/cpelt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/cpelt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="transfer-function-and-intervention-arima-models">Transfer-function and intervention ARIMA models<a class="anchor" aria-label="anchor" href="#transfer-function-and-intervention-arima-models"></a>
+</h3>
+<p><code><a href="../reference/tfarim.html">tfarim()</a></code>: The Box-Jenkins transfer-function model: a
+series driven by one or more inputs through rational distributed lags
+(an intervention such as a new law or a patrol change entered as a step
+or pulse, or a leading series such as calls for service), plus ARIMA
+noise; fitted by conditional least squares, with the estimated effect
+path of each input and forecasts when future inputs are given.</p>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">120</span></span>
+<span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">61</span><span class="op">)</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fl">5</span> <span class="op">*</span> <span class="va">st</span>, <span class="fl">0.6</span>, method <span class="op">=</span> <span class="st">"recursive"</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">20</span> <span class="op">+</span> <span class="va">u</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/arima.sim.html" class="external-link">arima.sim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ar <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tfarim.html">tfarim</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">st</span>, tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>            xnew <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m</span></span>
+<span><span class="co">#&gt; tfarim: transfer-function model with ARIMA(1,0,0) noise, 1 input; sigma2 = 0.738 on 119 residuals</span></span>
+<span><span class="co">#&gt;   term     est      se      z         p</span></span>
+<span><span class="co">#&gt;  x1.w0  5.5428 0.61547  9.006 2.140e-19</span></span>
+<span><span class="co">#&gt;  x1.d1  0.5630 0.04893 11.506 1.224e-30</span></span>
+<span><span class="co">#&gt;     mu 19.9143 0.21952 90.718 0.000e+00</span></span>
+<span><span class="co">#&gt;    ar1  0.4992 0.07992  6.246 4.209e-10</span></span>
+<span><span class="co">#&gt;  h  mean     se    lo    hi</span></span>
+<span><span class="co">#&gt;  1 32.62 0.8591 30.94 34.31</span></span>
+<span><span class="co">#&gt;  2 32.61 0.9601 30.73 34.49</span></span>
+<span><span class="co">#&gt;  3 32.61 0.9837 30.68 34.53</span></span>
+<span><span class="co">#&gt;  4 32.60 0.9895 30.66 34.54</span></span>
+<span><span class="co">#&gt;  5 32.60 0.9909 30.66 34.54</span></span>
+<span><span class="co">#&gt;  6 32.60 0.9913 30.66 34.54</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/tfarim-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></code></pre></div>
+<p><img src="time-and-contagion_files/figure-html/tfarim-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="counts-over-time-and-across-categories">Counts over time and across categories<a class="anchor" aria-label="anchor" href="#counts-over-time-and-across-categories"></a>
@@ -716,9 +1044,8 @@ of at least <code>hi</code> seconds is spread evenly over all bins.</p>
 likelihood, the Kalman filter on the state-space form with the
 conditional-sum-of-squares fit as its start, as
 <code><a href="https://rdrr.io/r/stats/arima.html" class="external-link">stats::arima()</a></code> does by default, and forecasts
-<code>h</code> periods ahead with their standard errors. AIC is -2 L +
-2(k + 1); BIC is + (k + 1)(n - 2), k the ARMA coefficients.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code>h</code> periods ahead with their standard errors.</p>
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 48 simulated months of counts</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">48</span>, <span class="fl">50</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">48</span> <span class="op">/</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -732,10 +1059,8 @@ conditional-sum-of-squares fit as its start, as
 <code><a href="../reference/arimfc.html">arimfc()</a></code>) to all but the last <code>h</code> values of a
 count series, forecasts those <code>h</code>, and scores the forecasts
 against them: the mean absolute percentage error (each error over the
-larger of the count and 1) and the root mean square error. The model
-must difference the series once at least (<code>order[2]</code> or
-<code>seasonal[2]</code> above 0), so it has no mean.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+larger of the count and 1) and the root mean square error.</p>
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">50</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">60</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sarfc.html">sarfc</a></span><span class="op">(</span><span class="va">y</span>, h <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mape"</span>, <span class="st">"rmse"</span><span class="op">)</span><span class="op">]</span></span>
@@ -749,33 +1074,21 @@ must difference the series once at least (<code>order[2]</code> or
 <h3 id="ornstein-uhlenbeck-langevin-fit-and-simulation-of-a-count-series">Ornstein-Uhlenbeck (Langevin) fit and simulation of a count
 series<a class="anchor" aria-label="anchor" href="#ornstein-uhlenbeck-langevin-fit-and-simulation-of-a-count-series"></a>
 </h3>
-<p><code><a href="../reference/ousim.html">ousim()</a></code>: Treats a daily count series as a noisy
-mean-reverting intensity, dX_t = theta (mu - X_t) dt + sigma dW_t:
-theta, mu and sigma from the least-squares regression of the first
-differences on the lagged values (theta = -b, at least 10^{-6}, mu =
--a/b, sigma the residual standard deviation), then <code>npath</code>
-Euler-Maruyama paths of <code>days / dt</code> steps from the last
-value. Draws come from <code>seed</code>, as <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>
-takes it.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/ousim.html">ousim()</a></code>: Ornstein-Uhlenbeck (Langevin) fit and
+simulation of a count series</p>
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ousim.html">ousim</a></span><span class="op">(</span><span class="va">y</span>, npath <span class="op">=</span> <span class="fl">20</span>, days <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">$</span><span class="va">q</span></span>
-<span><span class="co">#&gt; [1] 11.14984 19.07234 24.60097</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 12.07615 18.92129 24.61053</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="fokker-planck-evolution-of-a-count-density">Fokker-Planck evolution of a count density<a class="anchor" aria-label="anchor" href="#fokker-planck-evolution-of-a-count-density"></a>
 </h3>
 <p><code><a href="../reference/fpdens.html">fpdens()</a></code>: The density of the Ornstein-Uhlenbeck process
 fitted as in <code><a href="../reference/ousim.html">ousim()</a></code>, evolved by the Fokker-Planck equation
-_t p = -_x (theta (mu - x) p) + sigma^2 _x^2 p, here with the drift
-taken outside the derivative as in the explicit scheme used: central
-differences on <code>ngrid</code> points from 0 to 1.5 times the largest
-count plus 1, <code>nstep</code> steps of 0.05, edges copied from their
-neighbours, the density kept non-negative and of total 1. It starts as a
-normal curve at the last count with standard deviation sigma + 1. The
-stationary variance is sigma^2 / (2 theta).</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+dp/dt = -d/dx (theta (mu - x) p) + (1/2) sigma^2 d<sup>2p/dx</sup>2.</p>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fpdens.html">fpdens</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">f</span><span class="op">$</span><span class="va">peak</span></span>
@@ -784,15 +1097,9 @@ stationary variance is sigma^2 / (2 theta).</p>
 <div class="section level3">
 <h3 id="lotka-volterra-rates-of-a-yearly-count-series">Lotka-Volterra rates of a yearly count series<a class="anchor" aria-label="anchor" href="#lotka-volterra-rates-of-a-yearly-count-series"></a>
 </h3>
-<p><code><a href="../reference/lvfit.html">lvfit()</a></code>: Treats yearly counts as the prey x(t) and their
-three-year trailing mean as a stand-in predator y(t) (an enforcement
-series can take its place) in x = alpha x - beta x y, y = delta x y -
-gamma y: alpha is the median log growth of x plus 0.05, gamma minus the
-median log growth of y plus 0.05, beta = alpha / (y), delta = gamma /
-(x), and the linearised cycle has period 2pi / sqrt{alphagamma}
-(D’Orsogna and Perc 2015, section 3.4). The rates describe the series;
-they are not a fitted dynamical model.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/lvfit.html">lvfit()</a></code>: Lotka-Volterra rates of a yearly count
+series</p>
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lvfit.html">lvfit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">410</span>, <span class="fl">455</span>, <span class="fl">430</span>, <span class="fl">470</span>, <span class="fl">520</span>, <span class="fl">498</span>, <span class="fl">515</span><span class="op">)</span>, year <span class="op">=</span> <span class="fl">2017</span><span class="op">:</span><span class="fl">2023</span><span class="op">)</span><span class="op">$</span><span class="va">period</span></span>
 <span><span class="co">#&gt; [1] 299.0938</span></span></code></pre></div>
 </div>
@@ -804,7 +1111,7 @@ type, call type) by unit (neighbourhood, beat, district), over the union
 of the units with a 0 where a category has none, and gives the Pearson
 correlations of those counts between every pair of categories: whether
 the same places score high on both.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># simulated events of three categories in 20 areas</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span></span>

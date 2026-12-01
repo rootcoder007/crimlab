@@ -156,8 +156,6 @@ r$slopes
 ``` r
 
 plot(r)
-#> Warning in graphics::arrows(x0[!z], y0[!z], x1[!z], y1[!z], length = 0.03, :
-#> zero-length arrow is of indeterminate angle and so skipped
 ```
 
 ![](environmental-crime-and-rescue_files/figure-html/fepnl-plot-1.png)
@@ -168,16 +166,7 @@ plot(r)
 Whether the residuals (or any variable) of a unit-by-period panel move
 together across units, the test Andreatta et al. (2023, p. 1376) run on
 the residuals of their waste-crime models before deciding a spatial
-model is not needed. For each pair of units the correlation `rho_ab` of
-their values over the `T_ab` periods they share, about the means over
-those periods; CD = sum sqrt(T_ab) rho_ab / `sqrt(m)` over the `m`
-pairs, which for a balanced panel of `N` units and `T` periods is sqrt(2
-T / (N (N - 1))) sum rho_ab, standard normal under no dependence. Pairs
-that share fewer than two periods, or along which a unit does not vary,
-are left out. This is the statistic of `plm::pcdtest(test = "cd")`. For
-dependence between neighbours rather than across all pairs, use
-[`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md)
-on each period’s residuals, as Andreatta et al. also do.
+model is not needed.
 
 ``` r
 
@@ -318,17 +307,7 @@ Whether the idiosyncratic errors of a linear panel model with unit
 effects are serially correlated, by the test Wooldridge (2002) derives
 and Drukker (2003) sets out and evaluates, the test Andreatta et
 al. (2023, p. 1373) run on the residuals of their static models before
-choosing a dynamic one. The first differences of `y` are regressed on
-those of `x`, without a constant, which differencing removes (Drukker
-2003, sec. 2); without serial correlation the residuals `e_it` of
-consecutive differences correlate at -0.5, so `e_it` is regressed on
-e_i,t-1 with the variance clustered by unit, and the coefficient is
-tested against -0.5: `F = ((coef + 0.5) / se)^2` on 1 and `G - 1`
-degrees of freedom, `G` the units with a pair. A difference needs the
-period before, so a gap removes two differences and the pairs that use
-them. Drukker does not say whether the second regression has a constant;
-`cons = FALSE` (the default) leaves it out, since the residuals of the
-first have none to absorb.
+choosing a dynamic one.
 
 ``` r
 
@@ -351,17 +330,7 @@ whose errors hold unobserved common factors with unit-specific loadings,
 correlated with the regressors: the dependent variable and the
 regressors averaged across units in each period (with the weights `w`)
 are added to each unit’s regression, with the observed common factors
-`d_t` (a constant, with `cons = TRUE`, and the columns of `fac`). With H
-= (D, ybar_w, Xbar_w) and M = I - H (H’H)^- H’ (eq 15, a generalized
-inverse), the unit estimates are b_i = (X_i’M X_i)^-1 X_i’M y_i. The
-mean group estimator `CCEMG` is their mean (eq 53), with the
-nonparametric variance sum (b_i - b_MG)(b_i - b_MG)’ / (N (N - 1)) (eq
-58). The pooled estimator `CCEP` is (sum w_i X_i’M X_i)^-1 sum w_i X_i’M
-y_i, the pooling weights equal to the averaging weights as Theorem 3
-requires, with the variance of eqs 67-69, sum w_i^2 Psi^-1 R Psi^-1, Psi
-= sum w_i X_i’M X_i / T and R = sum wt_i^2 (X_i’M X_i / T) (b_i -
-b_MG)(b_i - b_MG)’ (X_i’M X_i / T) / (N - 1),
-`wt_i = w_i / sqrt(mean(w^2))`. Inference is normal.
+`d_t` (a constant, with `cons = TRUE`, and the columns of `fac`).
 
 ``` r
 
@@ -419,9 +388,7 @@ plot(r)
 [`swpwdth()`](https://rootcoder007.github.io/crimlab/reference/ltrlrng.md),
 [`srchpod()`](https://rootcoder007.github.io/crimlab/reference/ltrlrng.md),
 [`pswppod()`](https://rootcoder007.github.io/crimlab/reference/ltrlrng.md)
-and others: The quantities a search and rescue planner works with
-(Koopman’s search theory, as used in the U.S. Coast Guard and IAMSAR
-planning methods):
+and others: Search theory for search and rescue planning
 
 ``` r
 
@@ -440,7 +407,8 @@ xs <- seq(-200, 200, by = 0.01)
 swpwdth(xs, ltrlrng(xs, W = 1, model = "definite"))
 #> [1] 1.01
 
-# POD at coverage 1 under the three models
+# POD at coverage 1 (random search), then an inverse cube sweep at three
+# coverages
 srchpod(1)
 #> Probability of detection: random search model
 #>  coverage      pod
@@ -616,23 +584,23 @@ head(srchfig())
 #> 4 3-4                                    Probability map for a point datum     model
 #> 5 3-5                  Circle of radius 1.1 E and its circumscribed square     model
 #> 6 3-6                       Line datum: circles at the end points boxed in schematic
-#>                                                                                                                               yours
-#> 1                       plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), center = c(0, 0), sigma = 1.5), view = "both")
-#> 2                                                                       sum(datumpmap(c(-1.5, 1.5), c(-1.5, 1.5), sigma = 1.5)$poc)
-#> 3                                                   sum(datumpmap(c(-1, 1) * 1.177 * 1.5, c(-1, 1) * 1.177 * 1.5, sigma = 1.5)$poc)
-#> 4                                      plot(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), view = "cells")
-#> 5                                                   sum(datumpmap(c(-1, 1) * 1.295 * 1.5, c(-1, 1) * 1.295 * 1.5, sigma = 1.5)$poc)
-#> 6 plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), "line", center = c(0, -2), end = c(0, 2), sigma = 1), view = "both")
+#>                                                                                                                                           yours
+#> 1                       with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), center = c(0, 0), sigma = 1.5), image(xedg, yedg, t(poc)))
+#> 2                                                                                   sum(datumpmap(c(-1.5, 1.5), c(-1.5, 1.5), sigma = 1.5)$poc)
+#> 3                                                               sum(datumpmap(c(-1, 1) * 1.177 * 1.5, c(-1, 1) * 1.177 * 1.5, sigma = 1.5)$poc)
+#> 4                                       with(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), image(xedg, yedg, t(poc)))
+#> 5                                                               sum(datumpmap(c(-1, 1) * 1.295 * 1.5, c(-1, 1) * 1.295 * 1.5, sigma = 1.5)$poc)
+#> 6 with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), "line", center = c(0, -2), end = c(0, 2), sigma = 1), image(xedg, yedg, t(poc)))
 srchfig("3-4")
 #>   fig                           caption   how
 #> 1 3-4 Probability map for a point datum model
-#>                                                                                          yours
-#> 1 plot(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), view = "cells")
+#>                                                                                                     yours
+#> 1 with(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), image(xedg, yedg, t(poc)))
 srchfig(5, 8)
 #>   fig      caption   how
 #> 1 5-8 Inverse cube model
-#>                                                                                        yours
-#> 1 plot(srchpod(seq(0, 3, by = 0.1), "invcube"), models = c("invcube", "definite", "random"))
+#>                                                                                                                          yours
+#> 1 C <- seq(0, 3, by = 0.1); matplot(C, cbind(srchpod(C, "invcube"), srchpod(C, "definite"), srchpod(C, "random")), type = "l")
 try(srchfig("9-9"))
 #> Error : srchfig: `fig` must be one of the book's figures, 3-1, 3-2, 3-3, 3-4, 3-5, 3-6, 3-7, 3-8, 3-9, 3-10, 3-11, 3-12, 3-13, 3-14, 4-1, 4-2, 4-3, 4-4, 4-5, 4-6, 4-7, 5-1, 5-2, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 5-9, 6-1, 6-2, 6-3, 6-4, 6-5, 6-6; got "9-9".
 ```

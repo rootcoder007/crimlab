@@ -37,6 +37,23 @@ known answer is `TRUE` (the count is 1 or 2). `partial = "lowerbnd"`
 codes that case 1, a lower bound: it keeps the person but can classify
 them a level too low, which biases a trend toward no effect.
 
+In symbols, with \\p, g \in \\0, 1, \mathrm{NA}\\\\ the answers for
+parents and grandparents, \$\$G = \begin{cases} p + g & p, g \text{
+known} \\ 1 & \text{one known and } 1, \text{ the other NA, }
+\texttt{partial = "lowerbnd"} \\ \mathrm{NA} & \text{otherwise},
+\end{cases}\$\$ so \\G = 1\\ means exactly one of the two generations
+attended (or, under `"lowerbnd"`, at least one). Vectors are recycled to
+a common length.
+
+## Algorithm
+
+The case rule above, element by element.
+
+## Assumptions
+
+The answers are what the respondent knows; an unknown answer is not
+imputed.
+
 ## References
 
 McQuaid RJ, Bombay A, McInnis OA, Humeny C, Matheson K, Anisman H

@@ -1,12 +1,11 @@
 # Which columns are missing together
 
-Counts the distinct PATTERNS of missingness across rows – which
-combination of columns is missing in each row – rather than the
-per-column rates
+Counts the distinct patterns of missingness across rows (which
+combination of columns is missing in each row);
 [`profcols`](https://rootcoder007.github.io/crimlab/reference/profcols.md)
-reports. Use it before deciding how to handle gaps (drop rows, impute,
-model separately), because the right choice depends on whether columns
-are missing together.
+reports the per-column rates. Use it before deciding how to handle gaps
+(drop rows, impute, model separately), because the right choice depends
+on whether columns are missing together.
 
 ## Usage
 
@@ -34,7 +33,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -47,21 +46,39 @@ Carries the column order as the `"columns"` attribute.
 
 ## Details
 
-The distinction decides what to do about the gaps. Two columns each 30\\
-missing at random need different handling from two columns 30\\ THE SAME
-rows – the second is one structural gap (a join that failed, a form
-section nobody filled in) and often means those rows should be dropped
-or modelled separately, while the first does not. A per-column rate
-cannot tell the two apart; this can.
+Two columns each 30% missing at random need different handling from two
+columns 30% missing in the same rows. The second is one structural gap
+(a join that failed, a form section nobody filled in) and often means
+those rows should be dropped or modelled separately; the first does not.
+A per-column rate cannot tell the two apart.
 
 Each row is coded as a string with one character per column, `X` where
 [`is.na()`](https://rdrr.io/r/base/NA.html) is true and `.` otherwise,
 and the codes are tabulated. Patterns are sorted by descending frequency
-and the first `maxpat` kept, so `pctrows` may not sum to 100 when
-patterns are cut. A frame with no rows gives an empty table.
+(ties in byte order of the code, `.` before `X`) and the first `maxpat`
+kept, so `pctrows` may not sum to 100 when patterns are cut. With \\N\\
+rows and \\n_p\\ rows showing pattern \\p\\, \\\mathrm{pctrows}\_p =
+100\\ n_p / N\\. A frame with no rows gives an empty table.
 
 Errors: `data` not a data frame, without columns, or with missing or
 duplicated names; `maxpat` not one positive whole number.
+
+## Setting and notation
+
+Rows \\i = 1, \dots, N\\; the pattern of a row is the vector
+\\(1\\x\_{i1}\\ \mathrm{missing}\\, \dots)\\ written as a code; \\n_p\\
+the rows with pattern \\p\\.
+
+## Algorithm
+
+The codes by [`is.na()`](https://rdrr.io/r/base/NA.html) row by row,
+[`table()`](https://rdrr.io/r/base/table.html), the sort above and the
+cut at `maxpat`. No estimation.
+
+## Assumptions
+
+None; a pattern describes these rows. Whether a pattern is ignorable
+(missing at random) cannot be read from it.
 
 ## See also
 
@@ -71,7 +88,7 @@ for per-column rates.
 ## Examples
 
 ``` r
-# Two columns missing in the SAME rows: one structural gap.
+# Two columns missing in the same rows: one structural gap.
 structural <- data.frame(
   id = 1:10,
   a = c(rep(NA, 3), 4:10),

@@ -17,15 +17,21 @@ grdbin(x, col)
 
 - x:
 
-  The column.
+  The column: numeric, integer or logical; `NA` is allowed.
 
 - col:
 
-  Its name, for the message.
+  Its name, for the message (one string, required).
 
 ## Value
 
-`TRUE`, invisibly; an error otherwise.
+`TRUE`, invisibly; an error otherwise. Nothing is converted or returned
+besides: the column is only checked.
+
+## Details
+
+Errors: `col` not one name; `x` not an atomic vector, a factor or text,
+or holding a value other than 0, 1 (or `FALSE`, `TRUE`) and `NA`.
 
 ## See also
 

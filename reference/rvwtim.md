@@ -33,7 +33,8 @@ rvwtim(days, first, due, by = NULL, cuts = NULL, level = 0.95)
 
 - by:
 
-  `NULL`, or the group of each stay: labels.
+  `NULL` (the default) for all stays as one group, or the group of each
+  stay: labels.
 
 - cuts:
 
@@ -42,7 +43,8 @@ rvwtim(days, first, due, by = NULL, cuts = NULL, level = 0.95)
 
 - level:
 
-  The level of the exact intervals: one number between 0 and 1.
+  The level of the exact intervals: one number between 0 and 1 (default
+  0.95).
 
 ## Value
 
@@ -59,12 +61,44 @@ first reviewed after `due`, `med` the median day of the first review);
 A stay still open is entered with its length to the day the data end.
 The shares carry exact (Clopper-Pearson) intervals.
 
+With stay lengths \\L_i\\, first reviews \\F_i\\ (`NA`: never), due day
+\\\delta\\ and cuts \\c_1 \< \dots \< c_q\\, stay \\i\\ is in band \\1 +
+\\\\l : L_i \> c_l\\\\ ("up to \\c_1\\", "over \\c_l\\ to \\c\_{l+1}\\",
+"over \\c_q\\"). In each band and group, `share` is \\k/n\\ with \\k\\
+the stays never reviewed; in `sum`, `past` counts \\L_i \> \delta\\,
+`share` is the share of those never reviewed, `late` counts \\F_i \>
+\delta\\ and `med` is the median of the \\F_i\\ observed. Each share of
+\\k\\ of \\n\\ has the Clopper-Pearson interval
+\$\$\Big\[B^{-1}\big(\tfrac{\alpha}{2}; k, n - k + 1\big),\\
+B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big\],\$\$
+\\B^{-1}(\cdot; a, b)\\ the beta quantile, \\\alpha = 1 -\\ `level`, the
+lower limit 0 when \\k = 0\\ and the upper 1 when \\k = n\\ (`NA` for
+\\n = 0\\); exact in coverage at least `level`, and conservative. The
+median of the review day is over the stays reviewed only: stays still
+open and not yet reviewed are censored, and that median is not a
+Kaplan-Meier estimate of the time to review.
+
+Notation as above, stays \\i\\ in groups \\g\\ (`by`). Algorithm: one
+pass per band and group, beta quantiles for the limits; nothing is
+iterated. Assumptions: the stays are independent trials for the
+intervals (repeated stays of one person are not), the recorded review
+day is the day it was held, and an open stay's length runs to the end of
+the data.
+
 ## References
 
 Sprott, J. B., Doob, A. N. and Iftene, A. (2021). *Do Independent
 External Decision Makers Ensure that "An Inmate's Confinement in a
-Structured Intervention Unit Is to End as Soon as Possible"?* Schulich
-School of Law, Dalhousie University, 10 May 2021.
+Structured Intervention Unit Is to End as Soon as Possible"?
+\[Corrections and Conditional Release Act, Section 33\]*. Reports and
+Public Policy Documents 51, Schulich School of Law, Dalhousie
+University, 10 May 2021.
+<https://digitalcommons.schulichlaw.dal.ca/reports/51/>
+
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial. *Biometrika*,
+26(4), 404-413.
+[doi:10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404)
 
 ## Examples
 

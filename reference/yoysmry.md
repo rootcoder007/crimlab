@@ -20,7 +20,8 @@ yoysmry(x, lag = 1)
 
 - lag:
 
-  The periods per step, the `lag` the table was made with.
+  The periods per step, in the units of the periods: the `lag` the table
+  was made with (default 1).
 
 ## Value
 
@@ -32,8 +33,27 @@ and `flat`.
 
 The series are put in period order first. `totalpct` and `cagrpct` are
 `NA` unless the first value is positive (a compound rate out of zero
-does not exist); `cagrpct` is \\100((last/first)^{1/s} - 1)\\ with \\s\\
-= (values - 1) / `lag` steps.
+does not exist). With \\v_1\\ and \\v_m\\ the first and the last value
+present and \\t_1\\ and \\t_m\\ their periods, \$\$\mathrm{totalpct} =
+100 \left(\frac{v_m}{v_1} - 1\right), \qquad \mathrm{cagrpct} = 100
+\left(\left(\frac{v_m}{v_1}\right)^{1/s} - 1\right), \qquad s =
+\frac{t_m - t_1}{\mathrm{lag}},\$\$ so \\s\\ is the span of the periods
+in steps of `lag`, whatever periods are missing between: a doubling from
+2019 to 2023 is \\s = 4\\ and \\100 (2^{1/4} - 1) = 18.92\\ percent a
+step. When the periods are not numbers (a table built by hand with dates
+or labels) they have no span, and \\s = (m - 1) / \mathrm{lag}\\ with
+\\m\\ the number of values present: the values are taken as consecutive.
+`cagrpct` is `NA` when \\s = 0\\ (one value) or a period is missing.
+`up`, `down` and `flat` count the changes above, below and equal to 0.
+
+**Notation.** Values \\v_1, \dots, v_m\\ of a series in period order,
+\\s\\ the number of lag steps.
+
+**Algorithm.** Closed form per series.
+
+**Assumptions.** None of a model: the compound growth rate is the
+constant rate that joins the first and last values, whatever the path
+between.
 
 ## See also
 

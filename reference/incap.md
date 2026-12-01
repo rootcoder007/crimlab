@@ -5,10 +5,10 @@ crime leads to a custodial sentence of `s` years with probability `q`.
 Over a career the crime rate is `lam / (1 + lam q s)`: the share of
 offending prevented, `lam q s / (1 + lam q s)`, never reaches 1, longer
 or surer sentences lower the rate, and one more year of sentence
-prevents `lam^2 q / ((1 + lam q s) (1` `+ lam q (s + 1)))` crimes a
-year, less for each year added. A sentence uniform across offenders
-prevents a larger share of the offending of those with the higher rate.
-The model holds the rate fixed over the career and replaces nobody; see
+prevents `lam^2 q / ((1 + lam q s) (1 + lam q (s + 1)))` crimes a year,
+less for each year added. A sentence uniform across offenders prevents a
+larger share of the offending of those with the higher rate. The model
+holds the rate fixed over the career and replaces nobody; see
 [`incapr()`](https://rootcoder007.github.io/crimlab/reference/incapr.md)
 for both. See `proof("incap")`.
 
@@ -41,8 +41,8 @@ incap(lam, q, s, share = NULL)
 
 - share:
 
-  `NULL`, or one non-negative population share per group, summing to 1,
-  in the forms of `lam`, matched by name.
+  `NULL` (no `all` row), or one non-negative population share per group,
+  summing to 1, in the forms of `lam`, matched by name.
 
 ## Value
 
@@ -50,7 +50,33 @@ A data frame with one row per group: `group`, `lam`, `q`, `s`, `rate`
 (the long-run crime rate), `prev` (the share prevented) and `marg` (the
 crimes a year one more year of sentence prevents). With `share`, a last
 row `all` holds the weighted free rate in `lam`, the weighted rate in
-`rate` and the share of all offending prevented in `prev`.
+`rate` and the share of all offending prevented in `prev` (`q`, `s` and
+`marg` are `NA` there).
+
+## Setting and notation
+
+With \\\lambda\\ = `lam`, \\q\\ = `q` and \\s\\ = `s`: \$\$\mathrm{rate}
+= \frac{\lambda}{1 + \lambda q s}, \qquad \mathrm{prev} = \frac{\lambda
+q s}{1 + \lambda q s}, \qquad \mathrm{marg} = \frac{\lambda^2 q}{(1 +
+\lambda q s)(1 + \lambda q (s + 1))},\$\$ `marg` being the fall in
+`rate` from \\s\\ to \\s + 1\\. With shares \\\pi_g\\, the `all` row
+holds \\\sum_g \pi_g \lambda_g\\, \\\sum_g \pi_g \mathrm{rate}\_g\\ and
+one minus their ratio. The rates are those of a model with assumed
+inputs; the result is a projection, not a measured effect of sentencing.
+
+## Algorithm
+
+Closed forms per group (arguments recycled and matched by name), then
+the weighted row. No iteration.
+
+## Assumptions
+
+The Avi-Itzhak and Shinnar model: crimes a Poisson process of constant
+rate \\\lambda\\ while free, each leading to custody with probability
+\\q\\ independently, a fixed sentence \\s\\, no offending in custody, no
+career end, no replacement and no deterrent or criminogenic effect of
+the sentence. Each departure (desistance, replacement) lowers the crimes
+prevented below these values.
 
 ## References
 

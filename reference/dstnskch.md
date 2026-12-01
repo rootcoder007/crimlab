@@ -28,7 +28,8 @@ skchmrg(a, b)
 - regstr:
 
   Registers from a previous call (with the same `p`), to extend; `NULL`
-  starts afresh. For `dstncnt()`, the registers.
+  (the default) starts afresh. For `dstncnt()`, the registers (`NULL` or
+  none gives 0).
 
 - a, b:
 
@@ -44,8 +45,17 @@ skchmrg(a, b)
 Each value is hashed and the first `p` bits pick one of \\m = 2^p\\
 registers; the register keeps the longest run of leading zeros (plus
 one) seen in the remaining bits. The estimate is the bias-corrected
-harmonic mean \\\alpha_m m^2 / \sum_j 2^{-M_j}\\ of Flajolet et al.
-(2007).
+harmonic mean of Flajolet et al. (2007), \$\$\hat N = \frac{\alpha_m
+m^2}{\sum_j 2^{-M_j}}, \qquad \alpha_m = \frac{0.7213}{1 + 1.079 /
+m}\$\$ (0.673, 0.697 and 0.709 for \\m\\ = 16, 32 and 64), with \\M_j\\
+the register values. When \\\hat N \le 2.5 m\\ and \\V \> 0\\ registers
+are 0, linear counting \\m \log(m / V)\\ is used instead.
+
+Notation: \\m = 2^p\\ registers \\M_1, \dots, M_m\\, \\V\\ the registers
+at 0. Algorithm: one SHA-256 per value and one comparison,
+\\O(\text{length}(x))\\; the merge is the elementwise maximum.
+Assumption: the hash behaves as a random function on distinct texts,
+under which the standard error below holds.
 
 The estimate carries a relative standard error of about
 `1.04 / sqrt(2^p)`, so 0.8% at the default. It is an estimate:
@@ -70,7 +80,9 @@ of different sizes.
 
 Flajolet, P., Fusy, E., Gandouet, O. and Meunier, F. (2007).
 HyperLogLog: the analysis of a near-optimal cardinality estimation
-algorithm. Analysis of Algorithms 2007, 137-156.
+algorithm. *Discrete Mathematics and Theoretical Computer Science*,
+DMTCS Proceedings vol. AH (Analysis of Algorithms 2007), 137-156.
+[doi:10.46298/dmtcs.3545](https://doi.org/10.46298/dmtcs.3545)
 
 ## Examples
 

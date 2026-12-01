@@ -43,13 +43,14 @@ cwbscr(
 
 ## Value
 
-A data frame, one row per community: `income`, `education`, `housing`,
-`labour`, `cwb`.
+A data frame of class `cwbscr`, one row per community: `income`,
+`education`, `housing`, `labour`, `cwb` (`NA` where any component is
+`NA`).
 
 ## Details
 
 The components, as the index's methodology sets them out (Penney,
-O'Sullivan and Senecal 2012; O'Sullivan and McHardy 2013; Indigenous
+O'Sullivan and Senecal 2012; O'Sullivan and McHardy 2008; Indigenous
 Services Canada's reports on trends, 1981 to 2016 and 2021):
 
 - income:
@@ -90,20 +91,38 @@ Services Canada's index, with bounds in the Canadian dollars of its
 series: for another country, set `bounds` in its currency and read the
 result as a CWB-style score, not comparable with Canada's.
 
+## Setting and notation
+
+For one community: \\y\\ the income per capita, \\(a, b)\\ the bounds,
+and the four percentages of each component as named by the arguments;
+the components and the index are on 0 to 100.
+
+## Algorithm
+
+A closed form per community (row).
+
+## Assumptions
+
+The inputs are the census figures the index is defined on; the equal
+weights of the four components are the index's definition, not an
+estimate.
+
 ## References
 
 Penney C, O'Sullivan E, Senecal S (2012). The Community Well-Being Index
-(CWB): Examining Well-Being in Inuit Communities, 1981-2006. Aboriginal
-Affairs and Northern Development Canada.
+(CWB): Examining Well-Being in Inuit Communities, 1981-2006. Ottawa:
+Aboriginal Affairs and Northern Development Canada. ISBN
+978-1-100-21123-7.
 
-O'Sullivan E, McHardy M (2013). The Community Well-Being (CWB) Index:
-Disparity in Well-Being Between First Nations and Other Canadian
-Communities Over Time. In White JP, Peters J, Beavon D, Spence N (eds),
-Aboriginal Well-Being: Canada's Continuing Challenge. Thompson
-Educational.
+O'Sullivan E, McHardy M (2008). The Community Well-being Index (CWB):
+Well-being in First Nations Communities, Present, Past, and Future. In
+White JP, Beavon D, Spence N (eds), Aboriginal Well-Being: Canada's
+Continuing Challenge. Thompson Educational, Toronto. ISBN
+978-1-55077-177-0.
 
 Indigenous Services Canada (2019). Report on trends in First Nations
-communities, 1981 to 2016 (Community Well-Being index).  
+communities, 1981 to 2016 (Community Well-Being index). Catalogue no.
+R122-2/2019E-PDF.  
 sac-isc.gc.ca/eng/1345816651029/1557323327644
 
 ## Examples

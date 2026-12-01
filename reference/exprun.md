@@ -51,16 +51,16 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - thr:
 
-  A day is exposed when `var` is above `thr`.
+  A day is exposed when `var` is above `thr`. Default `0`.
 
 - cap:
 
   The day of a run from which one indicator takes all, at most 67108864
-  (2^26).
+  (2^26). Default `3`.
 
 - step:
 
-  The length of a day in the units of `day`.
+  The length of a day in the units of `day`. Default `1`.
 
 - y:
 
@@ -120,9 +120,46 @@ and weekend effects and errors clustered by city and day of the year (p.
 [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
 absorbs one or two sets of effects, so give others as columns of `ctrl`.
 
+With \\e\_{it} = 1\\x\_{it} \> thr\\\\ the exposure of place \\i\\ on
+day \\t\\, the run is \$\$r\_{it} = e\_{it} \\ (1 +
+r\_{i,t-\delta}),\$\$ \\\delta\\ the `step`, with \\r\_{i,t-\delta} =
+0\\ when place \\i\\ has no row on day \\t - \delta\\. `runfx()` fits
+\$\$\log E(y\_{it}) = \sum\_{k=1}^{c-1} \beta_k 1\\r\_{it} = k\\ +
+\beta_c 1\\r\_{it} \ge c\\ + w\_{it}'\gamma + \mbox{effects}\$\$ with
+\\c\\ the `cap` and \\w\\ the `ctrl` columns (the identity link with
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md));
+\\\exp(\beta_k)\\ is the rate ratio of the \\k\\-th exposed day in a row
+against an unexposed day. Missing exposures and two rows of one place on
+one day are refused.
+
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 effect of each day of a run with its interval (the last day standing for
 that day and later), and returns the rows drawn.
+
+## Setting and notation
+
+Places \\i\\, days \\t\\ (numbers, or dates as day counts), \\x\_{it}\\
+the exposure (`var`), \\e\_{it}\\, \\r\_{it}\\, \\c\\ and \\\delta\\ as
+above; the indicators are \\1\\r\_{it} = k\\\\, \\k \< c\\, and
+\\1\\r\_{it} \ge c\\\\.
+
+## Algorithm
+
+In the core, each row's run is the recursion above, with the run of the
+row of the same place on day \\t - \delta\\ (0 when there is none),
+taken in day order within each place; the indicators are then formed,
+and `runfx()` fits them with `est` and the arguments in `...`, reporting
+their rows (`rr` = \\e^{\hat\beta_k}\\ for
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)).
+\\O(n \log n)\\.
+
+## Assumptions
+
+The effect of an exposed day depends on how many exposed days came just
+before, and on nothing longer ago; the indicators are compared with
+unexposed days of the same place and period, so slow trends must be
+absorbed by the effects. The day spacing must be regular: a gap in the
+data is read as an unexposed day.
 
 ## References
 

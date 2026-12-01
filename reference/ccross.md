@@ -55,24 +55,25 @@ ccross(
 
 - ma:
 
-  `NULL` or the names of columns to average over days.
+  `NULL` (no moving average) or the names of columns to average over
+  days.
 
 - k:
 
-  The days of the moving average.
+  The days of the moving average. Default `2`.
 
 - lagv:
 
-  `NULL` or the names of columns to replace by their value `lag` days
-  before (single-day lags).
+  `NULL` (no lagged column) or the names of columns to replace by their
+  value `lag` days before (single-day lags).
 
 - lag:
 
-  The lag in days for `lagv`.
+  The lag in days for `lagv`. Default `0`.
 
 - ns:
 
-  `NULL` or degrees of freedom named by column, for example
+  `NULL` (no splines) or degrees of freedom named by column, for example
   `c(temp = 6, rh = 3)`: natural cubic splines of those columns join the
   controls `x` (named `"<col>:ns<j>"`).
 
@@ -90,8 +91,9 @@ ccross(
 
 ## Value
 
-The fit of `est`, with the stratum column `.strat` and the year-month
-column `.ym` added to the data it used.
+The fit of `est` (its class and fields), made on the data with two
+columns added: `.strat`, the stratum (the absorbed effect), and `.ym`,
+the year-month (the clusters unless `clus` is given).
 
 ## Details
 
@@ -125,6 +127,24 @@ reporting percent changes per interquartile range,
 `100 (exp(b IQR) - 1)`. Their weighted quantile sum regression and air
 quality score are not built.
 
+The model: with \\y\_{it}\\ the count of place \\i\\ on day \\t\\ and
+\\s(i, t)\\ its stratum, \$\$\log E(y\_{it}) = \alpha\_{s(i,t)} +
+x\_{it}'\beta, \qquad \bar x\_{it} = \frac{1}{k} \sum\_{j=0}^{k-1}
+x\_{i,t-j}\$\$ the second the moving average that replaces each column
+of `ma` (a column of `lagv` is replaced by \\x\_{i,t-L}\\, \\L\\ the
+`lag`, before the average is taken). \\\exp(\beta)\\ is the rate ratio
+per unit of exposure, and \\100(\exp(\beta \Delta) - 1)\\ the percent
+change per \\\Delta\\ units (an interquartile range, say). A spline of
+\\d\\ degrees of freedom in `ns` has \\d + 1\\ knots, at the minimum,
+the quantiles \\1/d, \dots, (d-1)/d\\ and the maximum (the knots of
+`splines::ns(x, df = d)`), written in the restricted cubic basis of
+[`jntx()`](https://rootcoder007.github.io/crimlab/reference/jntx.md),
+which spans the same functions. Exposures in a stratum are compared with
+each other only, so anything constant within a stratum (season, the
+trend across months, a place's fixed traits) cannot bias \\\beta\\; what
+varies by day within a month (weather, holidays) must be among the
+controls.
+
 The choices: `strat = "ymw"` (place, year, month and weekday) or `"ym"`
 (place, year and month, the plain time-stratified design); `ma`, the
 columns to replace by their mean over the day and the `k - 1` days
@@ -149,6 +169,35 @@ that design is this one with `unit` the tract, `strat = "ymw"`, `lagv`
 and `lag` for the lag and `ns = c(rh = 3)`, its coefficients the log
 odds ratios.
 
+## Setting and notation
+
+Places \\i\\, days \\t\\, strata \\s(i, t)\\ (place by year by month,
+and by weekday for `"ymw"`), \\\alpha_s\\ the stratum effects,
+\\x\_{it}\\ the exposures and controls (after the lags and moving
+averages above), \\\beta\\ their coefficients; clusters the calendar
+year-months unless `clus` is given.
+
+## Algorithm
+
+\(1\) The strata from the dates. (2) The lagged columns \\x\_{i,t-L}\\
+and the moving averages over days \\t - k + 1, \dots, t\\ of the same
+place, a row lacking one of those days dropped. (3) The spline columns
+of `ns`. (4) `est` with the stratum as the one absorbed effect (and the
+offset), its standard errors as chosen;
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+drops strata whose counts are all 0, which carry no information on
+\\\beta\\ in the conditional model either.
+
+## Assumptions
+
+Within a stratum, the counts of a place depend on the exposure only
+through \\x\_{it}^\top \beta\\, on the log scale, and the rest of their
+daily variation is unrelated to the exposure (controls for weather and
+holidays). Time-varying confounders within a month and carry-over of
+exposure beyond the lags modelled bias the estimate. The stratum design
+avoids overlap bias of other referent schemes; it does not remove
+autocorrelation, which the clustered errors allow for.
+
 ## References
 
 Ju, K., Xu, R., Huang, W., Zhang, Y., Ye, T., Yu, W., Yang, Z., Chen,
@@ -166,6 +215,7 @@ warm months in the United States. *Environmental Research*, 310, 125969.
 Armstrong, B. G., Gasparrini, A. and Tobias, A. (2014). Conditional
 Poisson models: a flexible alternative to conditional logistic case
 cross-over analysis. *BMC Medical Research Methodology*, 14, 122.
+[doi:10.1186/1471-2288-14-122](https://doi.org/10.1186/1471-2288-14-122)
 
 Burkhardt, J., Bayham, J., Wilson, A., Carter, E., Berman, J. D.,
 O'Dell, K., Ford, B., Fischer, E. V. and Pierce, J. R. (2019). The

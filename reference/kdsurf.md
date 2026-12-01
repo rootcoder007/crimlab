@@ -1,9 +1,11 @@
 # Kernel intensity surface of incidents
 
-Where incidents cluster: the intensity
-`lambda(u) = sum_j w_j k(u - p_j)` with the product normal kernel of
-standard deviations `h` (along x and y), in incidents per unit area, on
-a regular grid or at given locations. On a grid it is the surface of
+Where incidents cluster: the intensity \$\$\hat\lambda(u) = \sum_j w_j\\
+\phi\_{h_x}(u_x - p\_{jx})\\ \phi\_{h_y}(u_y - p\_{jy})\$\$ with
+\\\phi_h\\ the normal density of standard deviation \\h\\ (the product
+normal kernel, `h` along x and y), \\p_j\\ the points and \\w_j\\ their
+weights (1 without `w`), in incidents per unit area, on a regular grid
+or at given locations. On a grid it is the surface of
 [`MASS::kde2d()`](https://rdrr.io/pkg/MASS/man/kde2d.html) times the
 number of points, with the same default bandwidth (the normal reference
 `1.06 min(sd, IQR / 1.34) n^(-1/5)` on each axis, a quarter of
@@ -16,7 +18,9 @@ by its own share `e(p_j)` (Jones 1993). On a grid the smallest sets of
 cells holding each share `cover` of the surface's mass (highest density
 regions, Hyndman 1996) are reported with their area: half the incidents
 in a few per cent of the map is concentration. The bandwidth decides how
-sharp the surface is and should be reported with any map.
+sharp the surface is and should be reported with any map. A surface of
+recorded incidents shows where incidents were recorded; it is not a
+measure of the people who live in a hot area.
 
 ## Usage
 
@@ -62,11 +66,12 @@ kdsurf(
 
 - nx, ny:
 
-  The grid's number of columns and rows: whole numbers from 2.
+  The grid's number of columns and rows: whole numbers from 2. Defaults
+  `nx = 100`, `ny = nx`.
 
 - edge:
 
-  `"none"`, `"uniform"` or `"diggle"`.
+  `"none"`, `"uniform"` or `"diggle"`. Default `"none"`.
 
 - at:
 
@@ -76,7 +81,8 @@ kdsurf(
 
 - cover:
 
-  Shares between 0 and 1 of the surface's mass for the regions.
+  Shares between 0 and 1 of the surface's mass for the regions. Default
+  `c(0.5, 0.9)`.
 
 ## Value
 
@@ -87,6 +93,26 @@ kernel, otherwise a vector), `h` (the standard deviations used) and
 `regions` (`NULL` off the grid): a data frame of `cover`, `level` (the
 lowest intensity in the region), `area` and `share` (of the grid's
 area).
+
+## Setting and notation
+
+Points \\p_j \in \mathbb{R}^2\\, \\j = 1, \dots, n\\, with weights
+\\w_j\\; \\u\\ an evaluation location; \\h_x\\, \\h_y\\ the bandwidths;
+\\e(u)\\ the share of the kernel at \\u\\ inside the window;
+\\\hat\lambda(u)\\ the estimated intensity (incidents per unit area).
+
+## Algorithm
+
+A direct sum over the points at every grid node or location (\\O(n\\ n_x
+n_y)\\); \\e(\cdot)\\ in closed form from the normal distribution
+function on the rectangle; the regions by sorting the cells by intensity
+and accumulating their mass.
+
+## Assumptions
+
+None for the surface as a smoother. Read as the intensity of a point
+process it assumes a smooth intensity at the scale of the bandwidth and,
+with the edge corrections, a process observed only in `win`.
 
 ## References
 

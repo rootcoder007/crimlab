@@ -2,11 +2,15 @@
 
 The mean direction of a set of directions, the mean resultant length `R`
 (from 0, directions spread evenly, to 1, all the same), the circular
-variance `1 - R` and the circular standard deviation `sqrt(-2 log R)`
-(Mardia and Jupp 2000). Directions are given as angles, or as points
-seen from an origin (the directions of incidents from an offender's
-base, say). The mean direction of points depends on the origin chosen.
-That `R` lies in `[0, 1]` is proved in Lean: see `proof("dirmn")`.
+variance `1 - R` and the circular standard deviation (Mardia and Jupp
+2000): with weights \\w_i\\ and angles \\\theta_i\\, \$\$\bar C =
+\frac{\sum w_i \cos\theta_i}{\sum w_i}, \quad \bar S = \frac{\sum w_i
+\sin\theta_i}{\sum w_i}, \quad \bar\theta = \operatorname{atan2}(\bar S,
+\bar C), \quad R = \sqrt{\bar C^2 + \bar S^2}, \quad \mathrm{sd} =
+\sqrt{-2 \log R}.\$\$ Directions are given as angles, or as points seen
+from an origin (the directions of incidents from an offender's base,
+say). The mean direction of points depends on the origin chosen. That
+`R` lies in `[0, 1]` is proved in Lean: see `proof("dirmn")`.
 
 ## Usage
 
@@ -39,16 +43,17 @@ dirmn(
 - origin:
 
   For points: the origin `c(x, y)` (in degrees when `lonlat = TRUE`); no
-  point may lie on it.
+  point may lie on it (default `c(0, 0)`).
 
 - w:
 
-  `NULL`, or one weight from 0 per direction, positive sum.
+  `NULL` (the default: weight 1 each), or one weight from 0 per
+  direction, positive sum.
 
 - angle:
 
   Instead of points: angles in radians, anticlockwise from east (the x
-  axis).
+  axis); `NULL` (the default) to take the points.
 
 - lonlat:
 
@@ -65,6 +70,23 @@ A named numeric vector: `theta` (the mean direction in radians
 anticlockwise from east, in `[0, 2 pi)`; `NaN` when `R` is 0), `bearing`
 (the same as a compass bearing, degrees clockwise from north), `r`,
 `var`, `sd`, `w` (the total weight) and `n`.
+
+## Details
+
+**Notation.** Directions \\\theta_i\\, \\i = 1, \dots, n\\, in radians
+anticlockwise from east; for points, \\\theta_i =
+\operatorname{atan2}(y_i - o_y, x_i - o_x)\\ from the origin \\o\\
+(planar; with `lonlat = TRUE` from the degrees as for
+[`cgstat()`](https://rootcoder007.github.io/crimlab/reference/cgstat.md));
+weights \\w_i \ge 0\\, 1 each by default.
+
+**Algorithm.** Closed form; `theta` is reduced to \\\[0, 2\pi)\\ and
+`bearing` \\= (90 - 180 \bar\theta / \pi) \bmod 360\\. `sd` is `Inf` at
+\\R = 0\\.
+
+**Assumptions.** A descriptive summary: no test of uniformity (such as
+Rayleigh's) is made, and a bimodal set of directions (two opposite
+routes) gives a small `R` and a mean direction that describes neither.
 
 ## References
 

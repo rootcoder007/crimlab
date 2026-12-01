@@ -41,8 +41,9 @@ lnkpr(x, y = NULL, t, series, mo = NULL)
 
 - mo:
 
-  `NULL` or the behaviours: a 0/1 or logical matrix, or a data frame or
-  list of 0/1 columns, one row per crime.
+  `NULL` (the default) for no behaviours (no \\J\\ term), or the
+  behaviours: a 0/1 or logical matrix, or a data frame or list of 0/1
+  columns, one row per crime.
 
 ## Value
 
@@ -55,10 +56,52 @@ behaviours.
 
 ## Details
 
+For crimes \\i\\ and \\j\\ with behaviour sets \\M_i\\ and \\M_j\\, the
+measures and the model are \$\$d\_{ij} = \\p_i - p_j\\, \quad
+\Delta\_{ij} = \|t_i - t_j\|, \quad J\_{ij} = \frac{\|M_i \cap
+M_j\|}{\|M_i \cup M_j\|}, \quad \mathrm{logit} \Pr(\mathrm{linked}) =
+\beta_0 + \beta_1 d\_{ij} + \beta_2 \Delta\_{ij} + \beta_3 J\_{ij},\$\$
+with \\p_i\\ the place (Euclidean distance, in the units of `x`) and the
+model fitted as
+[`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md)
+fits it (no \\J\\ term without `mo`). Each AUC is the Mann-Whitney
+statistic \$\$\mathrm{AUC} = \frac{R_1 - n_1 (n_1 + 1) / 2}{n_1
+n_0},\$\$ with \\n_1\\ and \\n_0\\ the linked and unlinked pairs and
+\\R_1\\ the sum of the linked pairs' midranks, ranking by \\-d\\,
+\\-\Delta\\, \\J\\ or the linear predictor (ties count one half).
+
 The probabilities are those of the pairs in the data: series with many
 crimes give many linked pairs, and the share linked among pairs depends
 on how many series there are. The AUC of the model is in-sample and so
-optimistic.
+optimistic. Pairs from the same series are not independent, so the
+standard errors of `coef` are too small. A high `prob` is a lead for an
+analyst to check, not evidence that one person committed both crimes.
+
+Errors: fewer than two crimes or more than 3000, places or times not
+finite, `series` or `mo` not one per crime, `mo` not 0/1, solved crimes
+without both linked and unlinked pairs, or with pairs the measures
+separate perfectly (no finite logistic fit).
+
+## Setting and notation
+
+Crimes \\i = 1, \dots, n\\ at places \\p_i\\, times \\t_i\\, behaviour
+sets \\M_i\\; pairs \\(i, j)\\, \\i \< j\\, with \\d\_{ij}\\,
+\\\Delta\_{ij}\\, \\J\_{ij}\\; linked pairs (same series) \\n_1\\,
+unlinked \\n_0\\, among the pairs of solved crimes.
+
+## Algorithm
+
+The three measures for all \\n (n - 1) / 2\\ pairs; the logistic fit of
+[`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md)
+on the solved pairs; midranks for the AUCs; the fitted model applied to
+every pair.
+
+## Assumptions
+
+The logistic model with the three measures; independence of the pairs is
+assumed by the standard errors and fails (see above). The probabilities
+assume the unsolved crimes come from the same mix of series as the
+solved ones.
 
 ## References
 
@@ -66,6 +109,11 @@ Bennell, C. and Canter, D. V. (2002). Linking commercial burglaries by
 modus operandi: tests using regression and ROC analysis. *Science &
 Justice*, 42(3), 153-164.
 [doi:10.1016/S1355-0306(02)71820-0](https://doi.org/10.1016/S1355-0306%2802%2971820-0)
+
+## See also
+
+[`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md),
+[`lnroc()`](https://rootcoder007.github.io/crimlab/reference/lnroc.md).
 
 ## Examples
 

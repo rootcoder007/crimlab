@@ -27,7 +27,7 @@ cmpsc(a, b, len = 50, npeaks = c(5, 3, 1), tx = 25, full = FALSE)
 - len:
 
   The length of a basis segment in points: one whole number from 2, at
-  most the points of `a` from its first value to its last.
+  most the points of `a` from its first value to its last. Default `50`.
 
 - npeaks:
 
@@ -36,12 +36,12 @@ cmpsc(a, b, len = 50, npeaks = c(5, 3, 1), tx = 25, full = FALSE)
 
 - tx:
 
-  The tolerance in points: one whole number from 0.
+  The tolerance in points: one whole number from 0. Default `25`.
 
 - full:
 
   `FALSE` for the overlaps of cmpsR; `TRUE` for lags that keep a widened
-  segment wholly inside `b`.
+  segment wholly inside `b`. Default `FALSE`.
 
 ## Value
 
@@ -87,6 +87,56 @@ extracts them; Hare et al. 2017), in points of one spacing;
 [`chmb()`](https://rootcoder007.github.io/crimlab/reference/chmb.md)
 compares the raw profiles of tool marks instead.
 
+## Setting and notation
+
+Signatures \\a\\ (comparison) and \\b\\ (reference) at one spacing;
+basis segments \\s = 1, \dots, S\\ of \\\lambda\\ points; levels \\h =
+1, \dots, H\\ (the elements of `npeaks`, \\k_h\\ peaks at level \\h\\,
+the segment widened to \\2^{h-1} \lambda\\ points); \\t_x\\ the
+tolerance in points.
+
+In symbols: the cross-correlation of segment \\s\\ (points \\t \in s\\
+of `a`) with `b` at lag \\\ell\\ is \$\$r_s(\ell) = \mathrm{cor}\\(a_t,
+b\_{t + \ell}) : t \in s,\\ a_t, b\_{t + \ell} \mbox{ not
+missing}\\,\$\$ and with \\C_s\\ the candidate lags of segment \\s\\ and
+\\\ell^\*\\ the congruent lag, the score is \$\$\mathrm{CMPS} = \\\\s :
+\min\_{c \in C_s} \|c - \ell^\*\| \le t_x\\,\$\$ \\t_x\\ = `tx`, and
+`scaled` is CMPS over the number of basis segments.
+
+## Algorithm
+
+For every segment and level: the correlations \\r_s(\ell)\\ at every
+admissible lag (two-pass means and sums over the pairs present); the
+local maxima (a value above its left neighbour and not below its right,
+after missing correlations are dropped), the \\k_h\\ highest kept. The
+candidates of a segment are filtered from the coarsest level down, as
+above. All candidates are pooled and sorted; for each the number of
+segments with a candidate within \\t_x\\ is counted, the maximum taken,
+and \\\ell^\*\\ the middle of the candidates attaining it. Cost \\O(S H
+n_b \lambda 2^H)\\ for the correlations.
+
+## Assumptions
+
+The two signatures are of comparable land engraved areas, sampled at the
+same resolution and orientation, with the curvature removed; a single
+shift is assumed to align them (no stretch). The score has no sampling
+distribution here: its meaning comes from reference scores.
+
+The score measures how far two signatures agree; it is evidence about a
+source only through the scores of known same- and different-source pairs
+of the same kind, measured the same way, and it is never by itself an
+identification.
+
+Errors: `a` or `b` not numbers, or holding an infinite value; `len` not
+a whole number from 2, or longer than `a` from its first value to its
+last; `npeaks` not one to eight whole numbers from 1; `tx` not a whole
+number from 0; `full` not `TRUE` or `FALSE`; with `full = FALSE`, `b`
+shorter than a widened segment.
+
+VanderPlas et al. (2020, ch. 16, sec. 16.5) describe the signature-based
+comparison of the land engraved areas of bullets, the setting of this
+score.
+
 ## References
 
 Chen, Z., Chu, W., Soons, J. A., Thompson, R. M., Song, J. and Zhao, X.
@@ -104,6 +154,18 @@ Hare, E., Hofmann, H. and Carriquiry, A. (2017). Automatic matching of
 bullet land impressions. *The Annals of Applied Statistics*, 11(4),
 2332-2356.
 [doi:10.1214/17-AOAS1080](https://doi.org/10.1214/17-AOAS1080)
+
+VanderPlas, S., Carriquiry, A., Hofmann, H., Hamby, J. and Tai, X. H.
+(2020). An introduction to firearms examination for researchers in
+statistics. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M.
+(eds.), *Handbook of Forensic Statistics*, chapter 16. Chapman and
+Hall/CRC, Boca Raton.
+[doi:10.1201/9780367527709-16](https://doi.org/10.1201/9780367527709-16)
+
+## See also
+
+[`chmb()`](https://rootcoder007.github.io/crimlab/reference/chmb.md) for
+raw tool-mark profiles.
 
 ## Examples
 

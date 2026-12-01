@@ -1,11 +1,14 @@
 # Co-offending graph from an incident table
 
-The one-mode projection of offenders onto incidents: two offenders are
-joined when they are recorded in the same incident, and the weight of
-the tie is the number of incidents they share. An offender recorded
-twice in one incident counts once there. Offenders who never offend with
-anyone appear in `nodes` but in no edge; give `nodes` to the network
-functions to keep them as isolated nodes.
+Turns a table of who was recorded in which incident into a network of
+who offended with whom. It is the one-mode projection of offenders onto
+incidents: two offenders are joined when they are recorded in the same
+incident, and the weight of the tie is the number of incidents they
+share, \\w\_{ab} = \|I_a \cap I_b\|\\ with \\I_a\\ the set of incidents
+of offender \\a\\. An offender recorded twice in one incident counts
+once there. Offenders who never offend with anyone appear in `nodes` but
+in no edge; give `nodes` to the network functions to keep them as
+isolated nodes.
 
 ## Usage
 
@@ -39,11 +42,26 @@ first in `off`. Labels are compared as text
 ([`as.character()`](https://rdrr.io/r/base/character.html); a factor by
 its labels).
 
+A tie is a shared record, not proof of a shared offence or of a
+relationship: arrest and charging practice decide who is recorded
+together, and a network built from police records is a lead for further
+inquiry, not a finding about any person.
+
+Notation: incidents \\I\\, offenders \\a, b\\, \\I_a\\ as above.
+Algorithm: one pass per incident over the pairs of its distinct
+offenders, \\O(\sum_I m_I^2)\\ for \\m_I\\ offenders. Assumption: a
+shared record stands for a tie, as the paragraph above qualifies.
+
 ## References
 
 Reiss, A. J. (1988). Co-offending and criminal careers. *Crime and
 Justice*, 10, 117-170.
 [doi:10.1086/449145](https://doi.org/10.1086/449145)
+
+## See also
+
+[`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md)
+and the other network functions, which take `edges` and `nodes`.
 
 ## Examples
 

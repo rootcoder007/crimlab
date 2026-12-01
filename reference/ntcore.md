@@ -7,6 +7,7 @@ The cores are nested: the (k + 1)-core lies inside the k-core
 (`proof("ntcore")`). Edges are taken as undirected, without weights.
 Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Assumption: none; a description of the recorded graph.
 
 ## Usage
 
@@ -30,6 +31,19 @@ ntcore(from, to, nodes = NULL)
 
 A data frame: `node`, `core`.
 
+## Details
+
+On the simple undirected graph \\G = (V, E)\\ that the graph rules leave
+(loops dropped, repeated edges merged, directions and weights ignored),
+the \\k\\-core \\H_k\\ is the largest subgraph in which every node has
+degree at least \\k\\ within \\H_k\\, and \$\$\mathrm{core}(v) = \max\\k
+\ge 0 : v \in H_k\\.\$\$ It is computed by peeling: nodes are
+bucket-sorted by degree and repeatedly the node of least current degree
+is removed, its coreness being its degree at removal and its neighbours'
+degrees reduced, never below that value (Batagelj and Zaversnik 2003).
+An isolated node has core 0; the largest core value is the degeneracy of
+the graph.
+
 ## References
 
 Seidman, S. B. (1983). Network structure and minimum degree. *Social
@@ -37,7 +51,7 @@ Networks*, 5(3), 269-287.
 [doi:10.1016/0378-8733(83)90028-X](https://doi.org/10.1016/0378-8733%2883%2990028-X)
 
 Batagelj, V. and Zaversnik, M. (2003). An O(m) algorithm for cores
-decomposition of networks.
+decomposition of networks. arXiv preprint cs/0310049.
 [doi:10.48550/arXiv.cs/0310049](https://doi.org/10.48550/arXiv.cs/0310049)
 
 ## Examples

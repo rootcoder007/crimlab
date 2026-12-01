@@ -10,12 +10,14 @@ arguments and the value in full.
 ## Co-offending graph from an incident table
 
 [`coofg()`](https://rootcoder007.github.io/crimlab/reference/coofg.md):
-The one-mode projection of offenders onto incidents: two offenders are
-joined when they are recorded in the same incident, and the weight of
-the tie is the number of incidents they share. An offender recorded
-twice in one incident counts once there. Offenders who never offend with
-anyone appear in `nodes` but in no edge; give `nodes` to the network
-functions to keep them as isolated nodes.
+Turns a table of who was recorded in which incident into a network of
+who offended with whom. It is the one-mode projection of offenders onto
+incidents: two offenders are joined when they are recorded in the same
+incident, and the weight of the tie is the number of incidents they
+share, w_ab = \|I_a and I_b\| with I_a the set of incidents of offender
+a. An offender recorded twice in one incident counts once there.
+Offenders who never offend with anyone appear in `nodes` but in no edge;
+give `nodes` to the network functions to keep them as isolated nodes.
 
 ``` r
 
@@ -57,12 +59,8 @@ ntdeg(c("a", "a"), c("b", "c"), nodes = c("c", "b", "a", "z"), dir = TRUE)
 ## Betweenness of each node
 
 [`ntbtw()`](https://rootcoder007.github.io/crimlab/reference/ntbtw.md):
-The sum, over pairs of other nodes, of the share of their shortest paths
-that pass through the node (Freeman 1977), by Brandes’ algorithm in
-O(nodes x edges) time. Paths are counted in steps: weights are tie
-strengths, not lengths, and are not taken. An undirected pair is counted
-once. Graph rules as in
-[`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+How often a node lies on the shortest paths between other nodes: a high
+score marks a go-between whose removal would lengthen or cut paths.
 
 ``` r
 
@@ -77,14 +75,7 @@ ntbtw(c(1, 2, 3), c(2, 3, 4))
 ## Closeness of each node
 
 [`ntcls()`](https://rootcoder007.github.io/crimlab/reference/ntcls.md):
-Distances are counted in steps (weights are not taken), along edges’
-directions when `dir = TRUE` (out-distances). A disconnected graph is
-handled in the two standard ways, both returned: `cls` and `ncls` count
-only the nodes a node reaches (as `igraph::closeness()` does), so a node
-close to the few it reaches scores high; `hrm`, the harmonic centrality,
-sums `1 / distance` over every other node, an unreachable one adding 0,
-so reaching more nodes always scores more. Graph rules as in
-[`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+How near a node is to the others, in steps along the ties.
 
 ``` r
 
@@ -100,14 +91,8 @@ ntcls(c(1, 2, 3), c(2, 3, 4), nodes = 1:5)
 ## Eigenvector centrality of each node
 
 [`ntevc()`](https://rootcoder007.github.io/crimlab/reference/ntevc.md):
-The leading eigenvector of the (weighted) adjacency matrix of the
-undirected graph, scaled to a maximum of 1 (Bonacich 1972). It is found
-by power iteration on A + c I, `c` the largest weight, which has the
-same eigenvectors and whose leading eigenvalue is strictly dominant even
-on a bipartite graph (a co-offending network between two roles, a star),
-where plain power iteration oscillates. The iteration starts from 1 for
-every node and stops when no value changes by `tol` or more between two
-steps, or after `maxit` steps (then `conv` is `FALSE`).
+Scores a node high when it is tied to nodes that themselves score high:
+well connected to the well connected.
 
 ``` r
 
@@ -139,6 +124,7 @@ The cores are nested: the (k + 1)-core lies inside the k-core
 (`proof("ntcore")`). Edges are taken as undirected, without weights.
 Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Assumption: none; a description of the recorded graph.
 
 ``` r
 
@@ -211,13 +197,7 @@ ntlvn(e, f)
 ## Modularity of a partition
 
 [`ntmod()`](https://rootcoder007.github.io/crimlab/reference/ntmod.md):
-Q = sum over communities of in / 2m - res (tot / 2m)^2, where in is the
-weight of edges inside the community (counted from both ends), `tot` the
-summed strength of its nodes and 2m the total strength (Newman and
-Girvan 2004), on the undirected, weighted graph. At `res = 1` it lies
-between -1/2 and 1 (`proof("ntmod")`). `NaN` for a graph without edges.
-Graph rules as in
-[`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Modularity of a partition
 
 ``` r
 
@@ -229,15 +209,16 @@ ntmod(c(1, 1, 2, 4, 4, 5, 3), c(2, 3, 3, 5, 6, 6, 4),
 ## Brokerage roles
 
 [`ntbrk()`](https://rootcoder007.github.io/crimlab/reference/ntbrk.md):
-Counts, for each node v, the two-paths `i -> v -> j` with `i != j` and
-no tie `i -> j` (v brokers between them), by the roles of Gould and
-Fernandez (1989), given each node’s group: `coord` (coordinator: i, v
-and j in one group), `itin` (itinerant: i and j in one group, v in
-another), `repr` (representative: v in i’s group, j outside), `gate`
-(gatekeeper: v in j’s group, i outside) and `liais` (liaison: three
-groups). Undirected, each tie runs both ways, so each unordered pair of
-neighbours counts twice and `repr` equals `gate`. Weights are not taken.
-Graph rules as in
+Counts how often each node stands between two others who have no tie of
+their own, by the groups the three belong to. For each node v it counts
+the two-paths `i -> v -> j` with `i != j` and no tie `i -> j` (v brokers
+between them), by the roles of Gould and Fernandez (1989), given each
+node’s group: `coord` (coordinator: i, v and j in one group), `itin`
+(itinerant: i and j in one group, v in another), `repr` (representative:
+v in i’s group, j outside), `gate` (gatekeeper: v in j’s group, i
+outside) and `liais` (liaison: three groups). Undirected, each tie runs
+both ways, so each unordered pair of neighbours counts twice and `repr`
+equals `gate`. Weights are not taken. Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
 Raw counts only: the expected counts and z-scores of Gould and Fernandez
 are not given.
@@ -256,15 +237,8 @@ ntbrk(c("a", "b", "b"), c("b", "c", "d"),
 ## Cheeger bounds on a network’s bottleneck
 
 [`ntchg()`](https://rootcoder007.github.io/crimlab/reference/ntchg.md):
-The conductance of a set of nodes S is the weight of the edges leaving
-it over the smaller of its volume and that of the rest (volume: summed
-strength); the graph’s conductance h is the least over all sets, a
-measure of how cleanly the network splits in two. Finding h is hard, but
-the second-smallest eigenvalue `lambda2` of the normalised Laplacian I -
-D^-1/2 A D^-1/2 brackets it: lambda2 / 2 \<= h \<= sqrt(2 lambda2)
-(Cheeger’s inequality; the lower half is `proof("ntchg")`). The sweep
-over the eigenvector finds a set whose conductance (`sweep`) is at most
-sqrt(2 lambda2); h is at most `sweep`.
+Says how cleanly a network splits in two: a small value means a
+bottleneck, a few ties holding two parts together.
 
 ``` r
 

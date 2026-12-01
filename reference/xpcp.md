@@ -33,7 +33,8 @@ print(x, ...)
 - x:
 
   The rows at which to predict: a numeric matrix, its column names those
-  `f` sees, no missing values.
+  `f` sees, no missing values; for
+  [`print()`](https://rdrr.io/r/base/print.html), a result of `xpcp()`.
 
 - f:
 
@@ -54,17 +55,17 @@ print(x, ...)
 - y:
 
   The outcome at the rows of `x`, needed only to fit the learners named
-  in `f`.
+  in `f` (default `NULL`).
 
 - grid:
 
   The number of grid points, one whole number from 2, or the values of
-  the grid (at least two).
+  the grid (at least two). Default 20.
 
 - gtype:
 
   `"even"` for points evenly spaced over the column's range, `"quant"`
-  for its quantiles.
+  for its quantiles (default `"even"`).
 
 - lctl:
 
@@ -72,7 +73,8 @@ print(x, ...)
   of
   [`suplrn()`](https://rootcoder007.github.io/crimlab/reference/suplrn.md)
   (`fam`, `nfold`, `fold`, `disc`, `alpha`, `nlam`, `nfin`, `ntree`,
-  `mtry`, `seed`); empty for a function.
+  `mtry`, `seed`); empty for a function (default
+  [`list()`](https://rdrr.io/r/base/list.html)).
 
 - ...:
 
@@ -91,6 +93,28 @@ The grid is taken from the column of `x`, as in
 The rows are written in the compiled core; `f` is called once on all of
 them.
 
+Changing the group column alone holds fixed the inputs the group
+affects, so it is not a counterfactual of a structural causal model, in
+which the change carries over to the group's consequences (Barocas,
+Hardt and Narayanan 2023, ch. 5).
+
+In symbols, with \\\hat f\\ the prediction function, \\v\\ the column
+profiled, grid \\z_1, \dots, z_G\\ and \\x_r\\ a row of `newx`,
+\$\$\mathrm{prof}\_{rg} = \hat f\big(x_r \text{ with } x\_{rv} :=
+z_g\big), \qquad \mathrm{pred}\_r = \hat f(x_r),\$\$ and \\\frac1n
+\sum\_{r} \mathrm{prof}\_{rg}\\ is the partial dependence at \\z_g\\. A
+profile describes the fitted function, not the world: grid values far
+from a row's other inputs are extrapolation.
+
+**Notation.** As in the display above.
+
+**Algorithm.** One call of `f` per grid value on the rows of `newx`.
+
+**Assumptions.** The explanation describes the prediction function `f`
+on these rows, not the world: it is not causal, and where inputs are
+correlated, setting one while holding the others makes rows the data
+never contain.
+
 ## References
 
 Goldstein, A., Kapelner, A., Bleich, J. and Pitkin, E. (2015). Peeking
@@ -101,6 +125,11 @@ Graphical Statistics*, 24(1), 44-65.
 
 Biecek, P. and Burzykowski, T. (2021). *Explanatory Model Analysis*.
 Chapman and Hall/CRC, New York, ch. 10.
+[doi:10.1201/9780429027192](https://doi.org/10.1201/9780429027192)
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
 
 ## Examples
 

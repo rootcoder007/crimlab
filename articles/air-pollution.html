@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -110,10 +119,8 @@ in full.</p>
 particles<a class="anchor" aria-label="anchor" href="#atmospheric-dispersion-sigmas-plume-rise-plume-puff-grid-and-particles"></a>
 </h3>
 <p><code><a href="../reference/pgsig.html">pgsig()</a></code>, <code><a href="../reference/pgsig.html">briggs()</a></code>, <code><a href="../reference/pgsig.html">gplume()</a></code>,
-<code><a href="../reference/pgsig.html">gspuff()</a></code> and others: Six standard models of how a pollutant
-released into the air spreads downwind, for exposure estimates around a
-stack, a fire or an industrial site (for example when relating air
-quality to health or justice outcomes by neighbourhood):</p>
+<code><a href="../reference/pgsig.html">gspuff()</a></code> and others: Atmospheric dispersion: sigmas, plume
+rise, plume, puff, grid and particles</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># plume widths 1 km downwind: neutral, then very stable, urban</span></span>
 <span><span class="fu"><a href="../reference/pgsig.html">pgsig</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="st">"D"</span><span class="op">)</span></span>
@@ -163,7 +170,7 @@ quality to health or justice outcomes by neighbourhood):</p>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pgsig.html">lagrprt</a></span><span class="op">(</span><span class="fl">2000</span>, x0 <span class="op">=</span> <span class="fl">0</span>, y0 <span class="op">=</span> <span class="fl">0</span>, u <span class="op">=</span> <span class="fl">1</span>, v <span class="op">=</span> <span class="fl">0</span>, kx <span class="op">=</span> <span class="fl">1</span>, ky <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>             dt <span class="op">=</span> <span class="fl">1</span>, nsteps <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>             grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span>, <span class="fl">30</span>, <span class="op">-</span><span class="fl">20</span>, <span class="fl">20</span>, <span class="fl">8</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">mean_x</span>, <span class="va">p</span><span class="op">$</span><span class="va">meany</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">meanx</span>, <span class="va">p</span><span class="op">$</span><span class="va">meany</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 10.033977334 -0.003237509</span></span>
 <span></span>
 <span><span class="co"># inputs that cannot be right are refused</span></span>
@@ -462,6 +469,7 @@ or text that is not valid UTF-8.</p>
 <span>                 <span class="va">f</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/vrfpol.html">vrfpol</a></span><span class="op">(</span><span class="st">"no2"</span>, expcsv <span class="op">=</span> <span class="va">f</span><span class="op">)</span><span class="op">$</span><span class="va">pipeline</span><span class="op">$</span><span class="va">equity</span><span class="op">$</span><span class="va">concidx</span></span>
 <span><span class="co">#&gt; [1] 0.02947368</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># A rate per person-year passed as per 100,000 fails an assumption ...</span></span>
 <span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vrfpol.html">vrfpol</a></span><span class="op">(</span><span class="st">"no2"</span>, expomean <span class="op">=</span> <span class="fl">20</span>, expoprev <span class="op">=</span> <span class="fl">1</span>, brate <span class="op">=</span> <span class="fl">0.008</span><span class="op">)</span></span>
@@ -481,16 +489,16 @@ or text that is not valid UTF-8.</p>
 <p><code><a href="../reference/co2fp.html">co2fp()</a></code>: Evaluates <code>expr</code> and reports the
 electricity it used and the CO2-equivalent that electricity implies, by
 one of two methods, for the grid it ran on, offline. Use it to report
-the energy and emissions of an analysis next to its results (as journals
-and funders increasingly ask), or to compare two ways of running the
-same computation. The result keeps the value of <code>expr</code>, and
-lists every figure that was assumed rather than measured.</p>
+the energy and emissions of an analysis next to its results, or to
+compare two ways of running the same computation. The result keeps the
+value of <code>expr</code>, and lists every figure that was assumed
+rather than measured.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/co2fp.html">co2fp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">2e5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, loc <span class="op">=</span> <span class="st">"CA-ON"</span><span class="op">)</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">enekwh</span><span class="op">$</span><span class="va">total</span></span>
-<span><span class="co">#&gt; [1] 4.026205e-08</span></span>
+<span><span class="co">#&gt; [1] 2.684136e-08</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">co2eg</span></span>
-<span><span class="co">#&gt; [1] 3.662639e-06</span></span>
+<span><span class="co">#&gt; [1] 2.441759e-06</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">co2int</span><span class="op">$</span><span class="va">year</span></span>
 <span><span class="co">#&gt; [1] 2024</span></span>
 <span><span class="va">fp</span><span class="op">$</span><span class="va">assumptions</span></span>
@@ -498,9 +506,9 @@ lists every figure that was assumed rather than measured.</p>
 <span><span class="co">#&gt; [2] "memory charged: the machine's total 15.6 GB"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Computation footprint (modelled)</span></span>
-<span><span class="co">#&gt;   Time: 0.003 s wall, 0.003 s CPU; utilisation 0.25 (process) on 4 cores</span></span>
-<span><span class="co">#&gt;   Energy: 4.03e-08 kWh (cpu 3.54e-08, memory 4.85e-09)</span></span>
-<span><span class="co">#&gt;   CO2e: 3.66e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)</span></span>
+<span><span class="co">#&gt;   Time: 0.002 s wall, 0.002 s CPU; utilisation 0.25 (process) on 4 cores</span></span>
+<span><span class="co">#&gt;   Energy: 2.68e-08 kWh (cpu 2.36e-08, memory 3.23e-09)</span></span>
+<span><span class="co">#&gt;   CO2e: 2.44e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)</span></span>
 <span><span class="co">#&gt;   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB</span></span>
 <span><span class="co"># wherever you are, offline: the location is detected and recorded</span></span>
 <span><span class="fu"><a href="../reference/co2fp.html">co2fp</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1</span>, cpupwrw <span class="op">=</span> <span class="fl">45</span>, memgb <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">$</span><span class="va">assumptions</span></span>
@@ -528,17 +536,17 @@ lists every figure that was assumed rather than measured.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fp2</span><span class="op">$</span><span class="va">enekwh</span></span>
 <span><span class="co">#&gt; $cpu</span></span>
-<span><span class="co">#&gt; [1] 6.030556e-08</span></span>
+<span><span class="co">#&gt; [1] 3.015278e-08</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $memory</span></span>
-<span><span class="co">#&gt; [1] 1.105911e-08</span></span>
+<span><span class="co">#&gt; [1] 5.529556e-09</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $total</span></span>
-<span><span class="co">#&gt; [1] 7.136467e-08</span></span>
+<span><span class="co">#&gt; [1] 3.568233e-08</span></span>
 <span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp2</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Footprint in everyday terms</span></span>
-<span><span class="co">#&gt;   Car travel: 1.223e-08 km</span></span>
-<span><span class="co">#&gt;   Tree uptake: 2.335e-09 tree-months</span></span>
+<span><span class="co">#&gt;   Car travel: 6.117e-09 km</span></span>
+<span><span class="co">#&gt;   Tree uptake: 1.167e-09 tree-months</span></span>
 <span><span class="co"># a graphics card measured at 120 W on average (a simulated reading) and</span></span>
 <span><span class="co"># a CPU row, which is not counted twice</span></span>
 <span><span class="va">dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -550,7 +558,7 @@ lists every figure that was assumed rather than measured.</p>
 <span>             memgb <span class="op">=</span> <span class="fl">16</span>, mthd <span class="op">=</span> <span class="st">"model"</span>, devices <span class="op">=</span> <span class="va">dev</span><span class="op">)</span></span>
 <span><span class="va">fp3</span><span class="op">$</span><span class="va">devices</span></span>
 <span><span class="co">#&gt;   kind  vendor      name               how          kwh counted</span></span>
-<span><span class="co">#&gt; 1  gpu example    card 0 simulated reading 1.333333e-07    TRUE</span></span>
+<span><span class="co">#&gt; 1  gpu example    card 0 simulated reading 6.666667e-08    TRUE</span></span>
 <span><span class="co">#&gt; 2  cpu example package 0 simulated reading          NaN   FALSE</span></span>
 <span><span class="co">#&gt;                                      note</span></span>
 <span><span class="co">#&gt; 1              average power over the run</span></span>
@@ -591,7 +599,7 @@ ordinary user, and <code>co2fp</code> then falls back to its model.</p>
 <span><span class="co">#&gt; Error : raplok: `rapldir` must be a single directory path.</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="carbon-intensity-of-electricity-by-location-offline-anywhere">Carbon intensity of electricity by location, offline, anywhere<a class="anchor" aria-label="anchor" href="#carbon-intensity-of-electricity-by-location-offline-anywhere"></a>
+<h3 id="carbon-intensity-of-electricity-by-location-offline">Carbon intensity of electricity by location, offline<a class="anchor" aria-label="anchor" href="#carbon-intensity-of-electricity-by-location-offline"></a>
 </h3>
 <p><code><a href="../reference/co2int.html">co2int()</a></code>, <code><a href="../reference/co2int.html">co2inttab()</a></code>: The grams of
 CO2-equivalent emitted per kilowatt-hour of electricity at a location,
@@ -642,8 +650,7 @@ upstream), the basis both sources publish.</p>
 <div class="section level3">
 <h3 id="where-is-this-computation-running">Where is this computation running?<a class="anchor" aria-label="anchor" href="#where-is-this-computation-running"></a>
 </h3>
-<p><code><a href="../reference/dtctloc.html">dtctloc()</a></code>: Finds a location code for <code>co2int</code>
-without any network access, in this order:</p>
+<p><code><a href="../reference/dtctloc.html">dtctloc()</a></code>: Where is this computation running?</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/dtctloc.html">dtctloc</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $location</span></span>
@@ -698,7 +705,7 @@ prints, with their sources. Use it to make the <code>co2eg</code> of
 <span>            memgb <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="va">fp</span><span class="op">$</span><span class="va">co2eg</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"carkm"</span>, <span class="st">"treemon"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        carkm      treemon </span></span>
-<span><span class="co">#&gt; 7.788765e-09 1.486405e-09</span></span>
+<span><span class="co">#&gt; 3.679231e-09 7.021433e-10</span></span>
 <span></span>
 <span><span class="co"># a vector is refused: convert one total at a time</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/fpeqv.html">fpeqv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>

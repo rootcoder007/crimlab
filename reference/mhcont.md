@@ -43,7 +43,8 @@ mhcont(
 - qual:
 
   Optional column of quality flags: `"E"` rows are marked use with
-  caution, and suppressed ones (`"F"`, `"x"`, `".."`) get no estimate.
+  caution, and suppressed ones (`"F"`, `"x"`, `".."`, `"..."`) get no
+  estimate.
 
 - conflvl:
 
@@ -54,7 +55,7 @@ mhcont(
 A data frame with the classes `mhcont` and `welprof`. Its columns are
 `group`, `indicator` (the direction), `side` (`"wellness"`), `domain`
 (the proxies), `estimate`, `lower`, `upper`, `usewithcau`, `shared`,
-`proxy` (always `TRUE`).
+`proxy` (always `TRUE`); attribute `conflvl`.
 
 ## Details
 
@@ -89,10 +90,40 @@ and
 [`holbal`](https://rootcoder007.github.io/crimlab/reference/holbal.md),
 which accept any set of domains.
 
+In symbols, with \\z = \Phi^{-1}((1 + \gamma)/2)\\ and the published
+limits \\(l_j, u_j)\\ of proxy \\j\\, its standard error is taken as
+\\s_j = (u_j - l_j)/(2z)\\ (a symmetric normal interval), and a
+direction with \\k\\ proxies gets \$\$\hat m = \frac1k \sum\_{j=1}^k
+\hat p_j, \qquad \mathrm{se}(\hat m) = \frac1k \Big(\sum_j
+s_j^2\Big)^{1/2}, \qquad \hat m \pm z\\ \mathrm{se}(\hat m),\$\$ `NA`
+when a proxy is missing or suppressed for the group. The interval is
+symmetric even where the published ones are not (logit or Wilson
+intervals near 0 or 100 per cent), and the independence it assumes is
+discussed above.
+
+## Setting and notation
+
+For a group, proxies \\j = 1, \dots, k\\ of a direction with published
+estimates \\\hat p_j\\ and limits \\(l_j, u_j)\\, \\s_j\\ their implied
+standard errors, \\\gamma\\ the confidence level, \\\hat m\\ the level
+of the direction.
+
+## Algorithm
+
+A closed form per group and direction.
+
+## Assumptions
+
+The published intervals are symmetric normal intervals at `conflvl` and
+the proxies of a direction are independent; both may fail, as said
+above. The proxies stand for the directions only as far as the user's
+choice of them does.
+
 ## References
 
 Health Canada, Assembly of First Nations (2015). First Nations Mental
-Wellness Continuum Framework. Ottawa: Health Canada. Summary report:  
+Wellness Continuum Framework. Ottawa: Health Canada. Catalogue no.
+H34-278/1-2014E-PDF, ISBN 978-1-100-25328-2. Summary report:  
 sac-isc.gc.ca/eng/1576093687903/1576093725971
 
 ## See also

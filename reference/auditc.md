@@ -75,8 +75,11 @@ down. The answers are weighted as the test weights them (0, 2, 3, 4, 6;
 last two), total 0 to 39: 0 to 3 low risk, 4 to 26 moderate, 27 and over
 high (Humeniuk et al. 2008).
 
-A respondent with a missing item has missing scores. These are screens:
-a score says who to assess, not who has a disorder.
+A respondent with a missing item has missing scores. Items the
+questionnaire skips are entered as 0, not `NA`: in the AUDIT, items 2
+and 3 (and 4 to 8) when item 1 is "never", and items 4 to 8 when items 2
+and 3 add up to 0. These are screens: a score says who to assess, not
+who has a disorder.
 
 Errors: `x` not a matrix or data frame of numbers with the columns of
 the questionnaire (`canast()`: six); an answer outside its item's
@@ -85,6 +88,35 @@ scoring; `sex` not `"male"` or `"female"`, one or one per row.
 `canast()` takes a `clpre` list from
 [`clprep()`](https://rootcoder007.github.io/crimlab/reference/clprep.md)
 as `x` too: its elements fill the arguments.
+
+## Setting and notation
+
+Respondents \\i = 1, \dots, n\\ (rows of `x`), items \\j\\ (columns, in
+the questionnaire's order), \\x\_{ij}\\ the coded answer and \\s_j\\ the
+item's scoring. Every total is \$\$T_i = \sum_j s_j(x\_{ij}),\$\$ with
+\\s_j(x) = x\\ for the AUDIT and the CUDIT-R; for the DAST-10 \\s_j(x) =
+x\\ except \\s_3(x) = 1 - x\\; for the ASSIST \\s_j(x) = w\_{j,x+1}\\,
+the weights above. The AUDIT-C is \\C_i = x\_{i1} + x\_{i2} + x\_{i3}\\,
+and its screen \\1\\C_i \ge t_s\\\\ with \\t_s = 4\\ for men and 3 for
+women. Each level is the band \\\[a, b\]\\ of the totals given above
+that holds \\T_i\\.
+
+## Algorithm
+
+The answers are checked column by column (the first item out of its
+scoring is named in the error), scored, summed by row, and the band
+found by [`findInterval()`](https://rdrr.io/r/base/findInterval.html) on
+the lower ends of the bands (a total equal to a lower end belongs to
+that band). A missing answer makes the row's totals and levels `NA`;
+nothing is imputed or prorated.
+
+## Assumptions
+
+The answers are coded as the questionnaire codes them (the AUDIT's 0 to
+4 per item, not 1 to 5; the DAST-10's 1 for yes) and the columns are in
+its order: a column in the wrong place is scored as the item of that
+place. The cut-offs are those of the cited manuals; they were validated
+in particular populations and are screens, not diagnoses.
 
 ## References
 

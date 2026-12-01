@@ -1,10 +1,12 @@
-# A dose-response across generations of exposure
+# The Cochran-Armitage trend test and odds ratios across ordered levels
 
 For counts of an outcome (suicidal thoughts, distress) among people with
 0, 1 or 2 generations of residential school attendance in their family
 (or any ordered exposure), the odds ratio of each level against the
 lowest level, with Woolf intervals, and the Cochran-Armitage test for a
-trend across the levels.
+trend across the levels. The test is the general one for a trend in
+proportions: `cases` and `n` may be the counts of any outcome in any
+ordered groups (years, age bands, risk levels), scored by `dose`.
 
 ## Usage
 
@@ -24,8 +26,8 @@ exptrnd(cases, n, dose = seq_along(cases) - 1L, conflvl = 0.95)
 
 - dose:
 
-  The exposure levels, in order (default `0, 1, 2, ...`); the trend test
-  scores them.
+  The exposure levels, strictly increasing (default `0, 1, 2, ...`); the
+  trend test scores them.
 
 - conflvl:
 
@@ -33,8 +35,9 @@ exptrnd(cases, n, dose = seq_along(cases) - 1L, conflvl = 0.95)
 
 ## Value
 
-A data frame with `dose`, `cases`, `n`, `proportion`, `orratio`,
-`lower`, `upper`; the trend test is the attribute `trend` (an `htest`).
+A data frame of class `c("exptrnd", "data.frame")` with `dose`, `cases`,
+`n`, `proportion`, `orratio`, `lower`, `upper` (1 on the lowest level);
+the trend test is the attribute `trend` (an `htest`).
 
 ## Details
 
@@ -48,6 +51,25 @@ scores. Counts must be unweighted. For a complex survey, take the
 weighted analysis from the survey itself
 ([`svymx`](https://rootcoder007.github.io/crimlab/reference/svymx.md)):
 this function is for published or aggregated counts.
+
+## Setting and notation
+
+Ordered levels \\k = 1, \dots, K\\ with scores \\d_k\\ (`dose`), \\a_k\\
+cases among \\n_k\\, \\b_k = n_k - a_k\\, \\z = z\_{(1 + \gamma)/2}\\.
+The trend statistic is that of
+[`stats::prop.trend.test()`](https://rdrr.io/r/stats/prop.trend.test.html):
+\\\chi^2 = \[\sum_k d_k (a_k - n_k \bar p)\]^2 / (\bar p (1 - \bar p)
+\[\sum_k n_k d_k^2 - (\sum_k n_k d_k)^2 / N\])\\ on 1 degree of freedom,
+\\\bar p = \sum a_k / N\\, \\N = \sum n_k\\.
+
+## Algorithm
+
+Closed forms; the half added to every cell when any is 0.
+
+## Assumptions
+
+Independent binomial counts at each level, unweighted; the chi-square
+and Woolf intervals are large-sample.
 
 ## References
 

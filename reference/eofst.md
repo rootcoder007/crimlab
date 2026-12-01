@@ -46,17 +46,43 @@ component), `sdev` and `center` (the column means taken out).
 
 ## Details
 
-Each column is centred on its mean over the periods and the centred
-matrix `A` is decomposed as `A = U D V'` (Lorenz 1956; Hannachi,
-Jolliffe and Stephenson 2007). The EOFs are the columns of `V`, the
-series the columns of `A V = U D`, and `explained` is `d^2 / sum(d^2)`;
-`sdev` is `d / sqrt(n - 1)`, the standard deviation of each series, as
-[`stats::prcomp()`](https://rdrr.io/r/stats/prcomp.html) gives it. An
-EOF is defined up to its sign: each is signed so that its largest
-loading in absolute value is positive. The compiled kernel finds `V` and
-`d` from the eigendecomposition (cyclic Jacobi) of the smaller of `A'A`
-and `A A'`; components with `d^2` below `1e-10` of the largest are
-dropped, so a matrix of `n` periods has at most `n - 1` components.
+**Setting and notation.** \\z\_{ts}\\ is the value of period \\t = 1,
+\dots, n\\ at place \\s = 1, \dots, p\\; the matrix is fixed (no
+sampling model). Each column is centred on its mean over the periods,
+\$\$A\_{ts} = z\_{ts} - \bar z_s, \quad \bar z_s = \frac{1}{n}
+\sum\_{t=1}^n z\_{ts},\$\$ and the centred \\n \times p\\ matrix \\A\\
+is decomposed as \$\$A = U D V^\top\$\$ (Lorenz 1956; Hannachi, Jolliffe
+and Stephenson 2007), with \\D\\ the diagonal of singular values \\d_1
+\ge d_2 \ge \dots\\. The EOFs are the columns \\v_j\\ of \\V\\, the
+series the columns of \\A V = U D\\, and `explained` is \$\$d_j^2 \Big/
+\sum\_{t,s} A\_{ts}^2,\$\$ the share of the total sum of squares; `sdev`
+is \\d_j / \sqrt{n - 1}\\, the standard deviation of each series, as
+[`stats::prcomp()`](https://rdrr.io/r/stats/prcomp.html) gives it.
+
+**Algorithm.** With \\q = \min(n, p)\\, the compiled kernel forms the
+\\q \times q\\ cross-product \\A^\top A\\ when \\p \le n\\, else \\A
+A^\top\\, and finds its eigenvalues \\d_j^2\\ (decreasing) and unit
+eigenvectors by cyclic Jacobi rotations until the off-diagonal mass is
+below \\10^{-30}\\ of the total; non-convergence is an error. In the
+wide case \\v_j = A^\top u_j / d_j\\. Components with \\d_j^2 \le
+10^{-10} d_1^2\\ are dropped, so a matrix of \\n\\ periods has at most
+\\n - 1\\ components; `k` keeps the first \\\min(k, \cdot)\\ of the
+rest. An EOF is defined up to its sign: each is signed so that its
+largest loading in absolute value (the first such place on a tie) is
+positive, and its series is \\A v_j\\ after the sign is set. The work is
+\\O(n p q)\\ for the cross-product plus \\O(q^3)\\ per Jacobi sweep.
+
+**Assumptions.** None beyond a finite matrix: the decomposition is
+descriptive. EOFs describe how the variation is arranged; they are not
+separate causes, and a pattern can mix two processes that share a time
+course. Components with equal or nearly equal \\d_j\\ are not separately
+identified (any rotation within their span fits as well). Places with
+large counts dominate the decomposition of counts: use rates, or
+standardise the columns first, to give places equal weight.
+
+Errors: `z` not a numeric matrix or data frame of numbers, with a
+missing or infinite value, or with fewer than two rows; every column
+constant (no variation); `k` not `NULL` or one whole number from 1.
 
 ## References
 
@@ -68,6 +94,10 @@ Hannachi, A., Jolliffe, I. T. and Stephenson, D. B. (2007). Empirical
 orthogonal functions and related techniques in atmospheric science: a
 review. *International Journal of Climatology*, 27(9), 1119-1152.
 [doi:10.1002/joc.1499](https://doi.org/10.1002/joc.1499)
+
+## See also
+
+[`stats::prcomp()`](https://rdrr.io/r/stats/prcomp.html).
 
 ## Examples
 

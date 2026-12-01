@@ -5,6 +5,10 @@ group is the reference, which outcome is the event and which margin of
 the table holds the groups. `relchk()` recomputes the contrast from the
 table under every such reading and says which ones reproduce the
 reported value: the labelling the report states, another one, or none.
+Use it to check a figure in a report, a paper or a briefing note against
+the table it came from. A value that no reading reproduces is a reason
+to ask the author, not proof of an error: the table may be a different
+one, or the figure adjusted.
 
 ## Usage
 
@@ -39,7 +43,7 @@ relchk(
 - type:
 
   The kind of contrast the report claims: `"or"` (odds ratio), `"rr"`
-  (risk ratio) or `"rd"` (risk difference).
+  (risk ratio) or `"rd"` (risk difference). Default `"or"`.
 
 - group, ref, event:
 
@@ -77,12 +81,30 @@ the kind `type`, and the stated labels).
 ## Details
 
 A reading compares group `group` with group `ref` for outcome `event`,
-the other outcomes pooled as non-events: with `a` and `b` the events and
-non-events of `group`, `c` and `d` those of `ref`, the odds ratio is
-`a d / (b c)`, the risk ratio `(a / (a + b)) / (c / (c + d))` and the
-risk difference `a / (a + b) - c / (c + d)`. Every ordered pair of
-groups and every outcome is read, with the groups in the rows and, the
-table transposed, in the columns, and all three kinds of contrast.
+the other outcomes pooled as non-events. With \\a\\ and \\b\\ the events
+and non-events of `group`, and \\c\\ and \\d\\ those of `ref`, the three
+contrasts are \$\$\mathrm{OR} = \frac{a d}{b c}, \qquad \mathrm{RR} =
+\frac{a / (a + b)}{c / (c + d)}, \qquad \mathrm{RD} = \frac{a}{a + b} -
+\frac{c}{c + d}.\$\$ The odds ratio and the risk ratio are above 1 when
+the event is more common in `group` than in `ref`; the risk difference
+is then above 0 and is on the scale of a proportion. Every ordered pair
+of groups and every outcome is read, with the groups in the rows and,
+the table transposed, in the columns, and all three kinds of contrast:
+an \\r \times c\\ table gives \\3 r c (r + c - 2)\\ readings.
+
+A reading matches when \\\|y - v\| \le t + 4 \epsilon m\\, with \\y\\
+the reading, \\v\\ the reported `value`, \\m = \max(\|y\|, \|v\|)\\,
+\\t\\ the tolerance (half a unit of the last decimal, \\0.5 \times
+10^{-k}\\ for \\k\\ = `digits`, or `tol`) and \\\epsilon\\ the machine
+epsilon.
+
+Notation: an \\r \times c\\ table of counts \\n\_{jk}\\; for a reading,
+\\a = n\_{gE}\\, \\b = \sum\_{k \ne E} n\_{gk}\\, and \\c\\, \\d\\
+likewise for the reference row (the transposed table for the column
+readings). Algorithm: every reading enumerated, closed forms, \\O(r c
+(r + c))\\. Assumptions: the reported figure is an unadjusted contrast
+of this very table; nothing is estimated and no sampling error is
+involved.
 
 No correction is made for zero cells: a reading whose denominator is 0
 is `Inf` (a positive numerator) or `NaN` (0 over 0) and matches nothing.
@@ -93,6 +115,36 @@ event changes and is unchanged when both change or the table is
 transposed; the risk ratio inverts with the reference group, and the
 risk difference changes sign with either; `proof("relchk")` names the
 Lean theorems.
+
+Errors: `x` not a table of counts in one of the forms below, smaller
+than 2 x 2, with a missing, infinite or negative count, a row or a
+column all 0, or a label missing or given twice; `value` not one finite
+number; `type` not one of `"or"`, `"rr"`, `"rd"`; both `digits` and
+`tol` given; `digits` not a whole number from 0 to 15; `tol` negative;
+`group`, `ref` or `event` naming no row or column; `group` and `ref` the
+same row.
+
+## References
+
+Agresti, A. (2013). *Categorical Data Analysis* (3rd ed.). Wiley.
+Sections 2.2 and 2.3, the difference of proportions, the relative risk
+and the odds ratio.
+
+Sinclair, J. C. and Bracken, M. B. (1994). Clinically useful measures of
+effect in binary analyses of randomized trials. *Journal of Clinical
+Epidemiology*, 47(8), 881-889.
+[doi:10.1016/0895-4356(94)90191-0](https://doi.org/10.1016/0895-4356%2894%2990191-0)
+
+Altman, D. G., Deeks, J. J. and Sackett, D. L. (1998). Odds ratios
+should be avoided when events are common. *BMJ*, 317(7168), 1318.
+[doi:10.1136/bmj.317.7168.1318](https://doi.org/10.1136/bmj.317.7168.1318)
+
+## See also
+
+[`catchk()`](https://rootcoder007.github.io/crimlab/reference/catchk.md)
+for a reported category table;
+[`proof()`](https://rootcoder007.github.io/crimlab/reference/proof.md)
+for the theorems.
 
 ## Examples
 

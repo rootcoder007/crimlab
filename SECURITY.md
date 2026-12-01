@@ -1,12 +1,25 @@
 # Security policy
 
-crimlab is a statistical library: it reads the data a caller passes, and
-opens no network connection except in the documented readers of open
-data
-([`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
-[`odls()`](https://rootcoder007.github.io/crimlab/reference/odtab.md)).
-It implements no cryptography. It has not had an external security
-review.
+crimlab is a statistical library: it reads the data a caller passes. It
+opens a network connection only in its network clients, the readers of
+open data and the release check
+([`ckanres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`ckanls()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`socres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`arcres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`scres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`srcurl()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`srcget()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+[`ovrget()`](https://rootcoder007.github.io/crimlab/reference/ovrget.md),
+[`odls()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+[`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+[`indtabs()`](https://rootcoder007.github.io/crimlab/reference/indtabs.md),
+[`indiex()`](https://rootcoder007.github.io/crimlab/reference/indiex.md),
+[`fbiget()`](https://rootcoder007.github.io/crimlab/reference/fbiget.md),
+[`fbiblk()`](https://rootcoder007.github.io/crimlab/reference/fbiblk.md),
+[`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)),
+and in `crimlab --update`. It implements no cryptography. It has not had
+an external security review.
 
 Please report a vulnerability privately through GitHub’s “Report a
 vulnerability” button on this repository (Security tab,

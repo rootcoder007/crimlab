@@ -1,13 +1,22 @@
 # The metapopulation SIR model
 
 The deterministic SIR model on patches (Keeling and Rohani 2008, sec.
-7.3): the force of infection on patch `i` is `beta sum_j C_ij I_j / N_j`
-with the coupling `C = (1 - kappa) I + kappa W~`, `W~` the
-row-standardised neighbour weights, so that a share `kappa` of the
-pressure comes from neighbours; recovery is at rate `gamma`. Integrated
-by the classical fourth-order Runge-Kutta method in steps of `dt`. The
-same equations describe the spread of an outbreak of violence between
-neighbourhoods in contagion models.
+7.3). With \\S_i\\, \\I_i\\, \\R_i\\ and \\N_i\\ the susceptible,
+infected, recovered and population of patch \\i\\, \$\$\frac{dS_i}{dt} =
+-\lambda_i S_i, \quad \frac{dI_i}{dt} = \lambda_i S_i - \gamma I_i,
+\quad \frac{dR_i}{dt} = \gamma I_i, \quad \lambda_i = \beta \sum_j
+C\_{ij} \frac{I_j}{N_j},\$\$ with the coupling \\C = (1 - \kappa) I +
+\kappa \tilde W\\, \\\tilde W\\ the row-standardised neighbour weights,
+so that a share \\\kappa\\ of the pressure comes from neighbours; \\R_0
+= \beta / \gamma\\. Integrated by the classical fourth-order Runge-Kutta
+method in steps of `dt`. The same equations describe the spread of an
+outbreak of violence between neighbourhoods in contagion models.
+Notation: patches \\i, j\\, times \\t = 0, \delta t, \dots\\ up to
+`tmax`. Algorithm: \\\lceil t\_{\max} / \delta t \rceil\\ fixed
+Runge-Kutta steps, no step control, \\O(\text{steps} \cdot n^2)\\;
+`attack` is taken at the last time. Assumptions: closed, well-mixed
+patches of constant size, homogeneous rates, the coupling as above; a
+deterministic model, with no chance extinction of a small outbreak.
 
 ## Usage
 
@@ -42,15 +51,17 @@ spsir(
 
 - beta, gamma:
 
-  The transmission and recovery rates: numbers from 0.
+  The transmission and recovery rates: numbers from 0 (defaults 0.5 and
+  0.2).
 
 - kappa:
 
-  The share of the pressure from neighbours: from 0 to 1.
+  The share of the pressure from neighbours: from 0 to 1 (default 0.1).
 
 - tmax, dt:
 
-  The horizon and the step: positive; at most 1e6 steps.
+  The horizon and the step: positive; at most 1e6 steps (defaults 100
+  and 0.1).
 
 ## Value
 

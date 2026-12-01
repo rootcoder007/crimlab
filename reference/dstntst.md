@@ -53,41 +53,63 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
 A list of class `dstntst`: `groups` (the estimates used, with their
-standard errors), `pooled` (the inverse-variance mean) and `poose`, `q`,
-`df`, `p_value`, `i2`, `leftout` (the rows not used) and `conflvl`.
+standard errors), `pooled` (the inverse-variance mean), `poose` (its
+standard error, \\(\sum_g w_g)^{-1/2}\\), `q`, `df`, `p_value`, `i2`,
+`leftout` (the rows not used) and `conflvl`.
 [`print()`](https://rdrr.io/r/base/print.html) shows it.
 
 ## Details
 
 With estimates \\y_g\\, standard errors \\s_g\\ from the published
-intervals and weights \\w_g = 1/s_g^2\\, Cochran's \\Q = \sum w_g (y_g -
-\bar y_w)^2\\ has a chi-squared distribution on \\G - 1\\ degrees of
-freedom when the groups share one value, and \\I^2 = \max(0, (Q -
-(G-1))/Q)\\ is the share of the spread that is real rather than sampling
-error (Higgins and Thompson 2002). A pooled figure is a weighted mean of
-different populations whenever \\I^2\\ is large; a population-weighted
-total also depends on how many people are in each group, so it is mostly
-the largest group's figure. Rows that pool groups are left out
-(`pooled`, or labels starting with "Total", "Indigenous identity",
-"Aboriginal identity", "Total Indigenous" or "Indigenous population");
-every other row is included, so drop a reference group yourself, and
-never test overlapping groups (`"alone"` beside “alone or in
-combination”) together: they are not independent. Rows with a quality
+intervals and weights \\w_g = 1/s_g^2\\, \$\$s_g = \frac{hi_g - lo_g}{2
+z}, \qquad \bar y_w = \frac{\sum_g w_g y_g}{\sum_g w_g}, \qquad Q =
+\sum_g w_g (y_g - \bar y_w)^2, \qquad I^2 = \max\Big(0, \frac{Q - (G -
+1)}{Q}\Big),\$\$ \\z\\ the normal quantile of `conflvl` (the intervals
+are read as symmetric normal ones). Cochran's \\Q\\ has a chi-squared
+distribution on \\G - 1\\ degrees of freedom when the groups share one
+value, and \\I^2\\ is the share of the spread that is real rather than
+sampling error (Higgins and Thompson 2002). A pooled figure is a
+weighted mean of different populations whenever \\I^2\\ is large; a
+population-weighted total also depends on how many people are in each
+group, so it is mostly the largest group's figure. Rows that pool groups
+are left out (`pooled`, or labels starting with "Total", "Indigenous
+identity", "Aboriginal identity", "Total Indigenous" or "Indigenous
+population"); every other row is included, so drop a reference group
+yourself, and never test overlapping groups (`"alone"` beside “alone or
+in combination”) together: they are not independent. Rows with a quality
 flag `"F"`, `"x"`, `".."` or `"..."` (suppressed) are left out; other
 flags than those and `"E"` are treated as usable, with a warning. An
 estimate outside its own interval is not compared, with a warning. With
 two or three groups the test has little power and \\I^2\\ is imprecise;
 a large \\p\\ is not evidence that the groups are the same.
 
+## Setting and notation
+
+Groups \\g = 1, \dots, G\\ (the rows kept), estimates \\y_g\\ with
+published limits \\lo_g, hi_g\\; \\H_0\\: one common value for every
+group.
+
+## Algorithm
+
+The rows kept by the rules above, \\s_g\\ and \\w_g\\, then \\\bar
+y_w\\, \\Q\\, \\p = P(\chi^2\_{G-1} \ge Q)\\ and \\I^2\\. Closed forms.
+
+## Assumptions
+
+Independent groups (no overlap of people), estimates approximately
+normal with the standard error implied by a symmetric interval, and
+standard errors taken as known; the test is asymptotic and weak with few
+groups.
+
 ## References
 
 Higgins, J. P. T. and Thompson, S. G. (2002). Quantifying heterogeneity
-in a meta-analysis. Statistics in Medicine 21(11), 1539-1558.
+in a meta-analysis. *Statistics in Medicine*, 21(11), 1539-1558.
 [doi:10.1002/sim.1186](https://doi.org/10.1002/sim.1186)
 
 ## Examples

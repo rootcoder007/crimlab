@@ -26,22 +26,23 @@ rtmfit(y, lay, cell = NULL, rad = NULL, kind = "prox", level = 0.95)
 
 - cell:
 
-  `NULL`, or the cells' centres: a matrix of two columns with one row
-  per cell.
+  `NULL` (the default) when `lay` holds the layers as columns, or the
+  cells' centres: a matrix of two columns with one row per cell.
 
 - rad:
 
   With `cell`: the distance within which features count, or the kernel
-  bandwidth: one positive number.
+  bandwidth: one positive number. Default `NULL`, which only a call
+  without `cell` accepts.
 
 - kind:
 
-  With `cell`: `"prox"`, `"dens"` or `"kde"`.
+  With `cell`: `"prox"`, `"dens"` or `"kde"` (default `"prox"`).
 
 - level:
 
   The confidence level of the intervals: one number strictly between 0
-  and 1.
+  and 1 (default 0.95).
 
 ## Value
 
@@ -69,12 +70,38 @@ iteratively reweighted least squares, as
 `family = poisson()` does; a layer that the others explain is aliased,
 its coefficient `NA`.
 
+The model: with \\y_i\\ the count of cell \\i\\ and \\z\_{il}\\ its
+value on layer \\l\\, \$\$y_i \sim \mathrm{Poisson}(\mu_i), \qquad \log
+\mu_i = \beta_0 + \sum_l \beta_l z\_{il},\$\$ (notation: cells \\i = 1,
+\dots, n\\, layers \\l = 1, \dots, L\\, \\z\\ the normal quantile of
+`level`; built layers: \\z\_{il} = 1\\\min_f d\_{if} \le
+\mathrm{rad}\\\\, \\\sum_f 1\\d\_{if} \le \mathrm{rad}\\\\, or the
+standardised \\\sum_f \exp\\-d\_{if}^2 / (2 \mathrm{rad}^2)\\\\, mean 0
+and standard deviation 1 with divisor \\n - 1\\, \\d\_{if}\\ the
+Euclidean distance from cell \\i\\ to feature \\f\\), the relative risk
+value of layer \\l\\ is \\e^{\beta_l}\\, with the Wald interval
+\\e^{\beta_l \mp z\\\mathrm{se}\_l}\\, and the relative risk of a cell
+is \\\mathrm{rr}\_i = \prod_l (e^{\beta_l})^{z\_{il}}\\ (aliased layers
+left out); `score` is \\\mathrm{rr}\_i / \min_j \mathrm{rr}\_j\\. A cell
+with a score of 4 has four times the expected count of the least risky
+cell, all else in the model equal. Assumptions: the counts are
+independent Poisson given the layers (no overdispersion, no spatial
+dependence of the residuals; both make the standard errors too small),
+and the layers are measured without error. The scores rank places by
+their features, not people; a high score is a reason to look at a place,
+and the counts are of recorded crime, which follows where police look.
+
 ## References
 
 Caplan, J. M., Kennedy, L. W. and Miller, J. (2011). Risk terrain
 modeling: brokering criminological theory and GIS methods for crime
 forecasting. *Justice Quarterly*, 28(2), 360-381.
 [doi:10.1080/07418825.2010.486037](https://doi.org/10.1080/07418825.2010.486037)
+
+## See also
+
+[`hitscr()`](https://rootcoder007.github.io/crimlab/reference/hitscr.md)
+to score a profile against known homes.
 
 ## Examples
 

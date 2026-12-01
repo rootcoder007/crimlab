@@ -2,12 +2,13 @@
 
 Counts the points in an `nx` by `ny` grid of equal tiles of the
 rectangle `win` and tests complete spatial randomness by Pearson's
-chi-square, `X2 = sum (n_k - e)^2 / e` with `e` the mean count, on
-`nx ny - 1` degrees of freedom: the upper tail against clustering and
-the two-sided p-value (twice the smaller tail, `quadrat.test()`'s
-default), which also flags regular patterns. A point on an inner tile
-boundary goes to the tile above or to its right, one on the outer edge
-to the tile inside. These are the values of
+chi-square, \$\$X^2 = \sum\_{k=1}^{K} \frac{(n_k - e)^2}{e}, \qquad e =
+n / K,\$\$ \\n_k\\ the count of tile \\k\\, \\n\\ the points and \\K =
+n_x n_y\\ the tiles, on \\K - 1\\ degrees of freedom: the upper tail
+against clustering and the two-sided p-value (twice the smaller tail,
+`quadrat.test()`'s default), which also flags regular patterns. A point
+on an inner tile boundary goes to the tile above or to its right, one on
+the outer edge to the tile inside. These are the values of
 `spatstat.explore::quadrat.test()`. The counts feed
 [`morsta()`](https://rootcoder007.github.io/crimlab/reference/morsta.md).
 
@@ -42,12 +43,39 @@ tiles from the top and one column per column from the left; `stat`, a
 named vector: `x2`, `df`, `p` (upper tail), `ptwo` and `lambda` (the
 points per unit area).
 
+## Setting and notation
+
+Tiles \\k = 1, \dots, K\\ of equal area, counts \\n_k\\, \\n = \sum_k
+n_k\\, \\e = n / K\\; \\H_0\\: complete spatial randomness (the points
+independent and uniform in the rectangle, given \\n\\).
+
+## Algorithm
+
+Each point's tile by its coordinates (the boundary rule above), the
+counts, \\X^2\\ and the two p-values from the chi-square on \\K - 1\\
+degrees of freedom: the upper tail, and twice the smaller tail (at most
+1). \\O(n + K)\\.
+
+## Assumptions
+
+The chi-square reference is asymptotic: it needs expected counts of
+about 5 or more per tile; with fewer use a simulated reference. The
+result depends on the tile size, and inhomogeneity (a varying intensity)
+and clustering are not told apart.
+
 ## References
 
 Greig-Smith, P. (1952). The use of random and contiguous quadrats in the
 study of the structure of plant communities. *Annals of Botany*, 16(2),
 293-316.
 [doi:10.1093/oxfordjournals.aob.a083317](https://doi.org/10.1093/oxfordjournals.aob.a083317)
+
+## See also
+
+[`morsta()`](https://rootcoder007.github.io/crimlab/reference/morsta.md)
+on the counts,
+[`ripk()`](https://rootcoder007.github.io/crimlab/reference/ripk.md),
+[`crossk()`](https://rootcoder007.github.io/crimlab/reference/crossk.md)
 
 ## Examples
 

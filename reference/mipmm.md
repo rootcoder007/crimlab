@@ -49,19 +49,20 @@ print(x, ...)
 
 - m:
 
-  The imputations: a whole number from 2 to 1000.
+  The imputations: a whole number from 2 to 1000. Default 5.
 
 - k:
 
-  The donors to draw from: a whole number from 1 to 10000.
+  The donors to draw from: a whole number from 1 to 10000. Default 5.
 
 - maxit:
 
-  The rounds of each chain: a whole number from 1 to 1000.
+  The rounds of each chain: a whole number from 1 to 1000. Default 5.
 
 - ridge:
 
-  The ridge, as a share of the diagonal: a number from 0.
+  The ridge, as a share of the diagonal: a number from 0. Default
+  `1e-5`.
 
 - fy:
 
@@ -74,6 +75,7 @@ print(x, ...)
 - level:
 
   The level of the intervals: one number strictly between 0 and 1.
+  Default 0.95.
 
 - seed:
 
@@ -108,14 +110,54 @@ the draw), whose observed value it takes (van Buuren 2018, sec. 4.5;
 type 1 matching). The draws come from the package's generator.
 
 The analysis is the least squares fit of `fy` on an intercept and `fx`
-(classical variances), or, without `fy`, the mean of each column of `y`
-(variance `s^2 / n`). Pooled by Rubin (1987): `est` the mean of the `m`
-estimates, `se` the square root of `T = U + (1 + 1 / m) B` (`U` the mean
-variance, `B` the variance between imputations), `df` that of Barnard
-and Rubin (1999) with the complete-data degrees of freedom of the
-analysis, Student's t interval and p-value, `riv` the relative increase
-in variance `(1 + 1 / m) B / U` and `fmi` the fraction of missing
-information, as the `mice` package pools.
+(classical variances, residual variance on \\\nu_c = n - p - 1\\ degrees
+of freedom with \\p\\ the predictors in `fx`), or, without `fy`, the
+mean of each column of `y` (variance \\s^2 / n\\, \\\nu_c = n - 1\\).
+Pooled by Rubin (1987), with \\\hat Q_l\\ and \\U_l\\ the estimate and
+its variance in completed data set \\l = 1, \dots, m\\: \$\$\bar Q =
+\frac{1}{m} \sum_l \hat Q_l, \quad \bar U = \frac{1}{m} \sum_l U_l,
+\quad B = \frac{1}{m - 1} \sum_l (\hat Q_l - \bar Q)^2, \quad T = \bar
+U + \Big(1 + \frac{1}{m}\Big) B;\$\$ `est` is \\\bar Q\\ and `se` is
+\\\sqrt T\\. With \\\lambda = (1 + 1/m) B / T\\, the degrees of freedom
+`df` are those of Barnard and Rubin (1999), \$\$\nu =
+\Big(\frac{1}{\nu\_{old}} + \frac{1}{\nu\_{obs}}\Big)^{-1}, \quad
+\nu\_{old} = \frac{m - 1}{\lambda^2}, \quad \nu\_{obs} = \frac{\nu_c +
+1}{\nu_c + 3} \nu_c (1 - \lambda);\$\$ `lo` and `hi` are \\\bar Q \pm
+t\_{\nu} \sqrt T\\ with \\t\_\nu\\ the Student quantile at `level`, `p`
+the two-sided p-value of \\\bar Q / \sqrt T\\ against \\t\_\nu\\, `riv`
+the relative increase in variance \\r = (1 + 1/m) B / \bar U\\ and `fmi`
+the fraction of missing information \\(r + 2 / (\nu + 3)) / (r + 1)\\,
+as the `mice` package pools.
+
+The method assumes the values are missing at random given the columns
+used (`y` and `x`): a value whose chance of being missing depends on the
+value itself (high incomes left blank) is not repaired by imputation.
+Predictive mean matching cannot impute a value outside the observed
+range, and with few observed rows near a missing row's fitted value the
+same donors recur; check `fmi` (a large share means the result rests
+heavily on the imputation model) and compare a few `seed`s.
+
+Errors: `y` not naming numeric columns of `data`, a column named twice
+or in both `y` and `x`, a non-finite observed value, `fy` or `fx` not
+naming the columns as described, `m`, `k`, `maxit`, `ridge` or `level`
+out of range, or a fit that cannot be computed (no more rows than terms,
+or columns that are exact combinations of each other).
+
+## Setting and notation
+
+Rows \\i = 1, \dots, n\\; columns \\y_1, \dots\\ to impute and complete
+columns \\x\\; \\m\\ imputations, \\k\\ donors; \\\hat Q_l\\, \\U_l\\,
+\\\bar Q\\, \\\bar U\\, \\B\\, \\T\\, \\\lambda\\, \\\nu\\, \\r\\ as
+above. The estimand is that of the analysis (a coefficient or a mean) in
+the complete data.
+
+## Algorithm
+
+\\m\\ independent chains of `maxit` rounds of chained equations, each
+imputation step the ridge least squares fit, one draw of the scale and
+coefficients, and type 1 matching among the \\k\\ nearest fitted values;
+then the analysis on each completed set and Rubin's rules. No
+convergence check: `maxit` is fixed.
 
 ## References
 

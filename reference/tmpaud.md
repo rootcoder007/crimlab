@@ -30,7 +30,10 @@ tmpaud(pred, grp = NULL, period = NULL, city = NULL, base = NULL)
 
   The period of each case: labels (text, numbers or a factor), sorted as
   [`fair()`](https://rootcoder007.github.io/crimlab/reference/fair.md)
-  sorts groups; ISO dates as text sort in time order.
+  sorts groups; ISO dates as text sort in time order. The default `NULL`
+  is refused unless `pred` is a `clpre` list from
+  [`clprep()`](https://rootcoder007.github.io/crimlab/reference/clprep.md)
+  that holds `period`.
 
 - city:
 
@@ -66,6 +69,47 @@ says the same tool can treat groups differently in different places.
 Neither says why. For intervals on one cell, call
 [`fairdf()`](https://rootcoder007.github.io/crimlab/reference/fairdf.md)
 on it.
+
+**Per cell.** In cell \\c\\ (one city and period), with \\n\_{gc}\\
+cases and \\x\_{gc}\\ flagged in group \\g\\, the groups present
+\\\mathcal G_c = \\g : n\_{gc} \> 0\\\\ and \\p\_{gc} = x\_{gc} /
+n\_{gc}\\, a cell is audited when \\\|\mathcal G_c\| \ge 2\\ and the
+base \\b \in \mathcal G_c\\; then \$\$\mathrm{di}\_c = \min\_{g \ne b}
+\frac{p\_{gc}}{p\_{bc}}, \quad \mathrm{dp}\_c = p\_{g^\*c} - p\_{bc},\\
+g^\* = \arg\max\_{g \ne b} \|p\_{gc} - p\_{bc}\|, \quad \mathrm{bas}\_c
+= \mathrm{dp}\_c \cdot \mathrm{gini}\_c,\$\$ the minimum over finite
+ratios only (`NaN` when \\p\_{bc} = 0\\), \\g^\*\\ the first group on
+ties, and \$\$\mathrm{gini}\_c = \frac{2 \sum\_{i=1}^k i\\ p\_{(i)}}{k
+\sum_i p\_{(i)}} - \frac{k + 1}{k}\$\$ over the \\k = \|\mathcal G_c\|\\
+rates sorted increasingly (0 when they are all 0), each group weighted
+equally whatever its size. `dp` and `bas` are signed: with the default
+base, the group flagged most overall, they are usually negative. The
+base \\b\\ is `base`, or the group with the largest pooled share
+\\\sum_c x\_{gc} / \sum_c n\_{gc}\\ (the first on ties).
+
+**Per city.** Over its audited cells: the means of the finite `di`,
+`dp`, `gini` and `bas`; `dimin`, `dimax` the extremes of the finite
+`di`, `dirng` \\=\\ `dimax - dimin`, and `ngt1` the number of cells with
+`di` \\\> 1\\. No interval, test or weighting by cell size is applied; a
+cell of few cases moves the means as much as a large one.
+
+## Setting and notation
+
+Cases with decision \\\hat y_i\\, group \\g\\, period and city; a cell
+\\c\\ is one city in one period; \\n\_{gc}\\, \\x\_{gc}\\, \\p\_{gc}\\,
+\\\mathcal G_c\\, \\b\\ and \\k\\ as in the details.
+
+## Algorithm
+
+One pass to count \\n\_{gc}\\ and \\x\_{gc}\\; the base from the pooled
+shares; then the closed forms of the details for each cell and the
+summaries for each city. No iteration, no randomness.
+
+## Assumptions
+
+None for the numbers, which describe the data; reading a change of `di`
+over periods as a change in the tool's treatment assumes the cases of
+each cell are comparable across periods and cities.
 
 ## References
 

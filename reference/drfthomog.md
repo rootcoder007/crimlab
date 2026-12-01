@@ -21,7 +21,7 @@ drfthomog(x, y, seed = 1L)
 - seed:
 
   The seed of the Monte Carlo branch, one whole number from -2147483647
-  to 2147483647.
+  to 2147483647. Default `1`.
 
 ## Value
 
@@ -52,6 +52,35 @@ estimates the shared distribution from the pooled margins and carries
 the uncertainty of both samples, the right test for two releases of a
 table. Categories present in only one sample are given zero counts in
 the other.
+
+## Setting and notation
+
+Categories \\j = 1, \dots, k\\, counts \\x_j, y_j\\, totals \\n_x,
+n_y\\; \\H_0\\: both samples are multinomial with the same
+probabilities.
+
+## Algorithm
+
+The 2-by-\\k\\ table, the expected counts from the pooled shares,
+\\X^2\\; then the branch: the upper chi-square tail, or
+`chisq.test(simulate.p.value = TRUE, B = 10000)` with `set.seed(seed)`
+(the stream restored), whose p-value is \\(1 + \\\\X^{2\*} \ge X^2\\) /
+(B + 1)\\ over tables drawn with both margins fixed.
+
+## Assumptions
+
+Independent observations in each sample and between them; the Monte
+Carlo branch conditions on the margins and is exact up to its Monte
+Carlo error.
+
+## References
+
+Pearson, K. (1900). On the criterion that a given system of deviations
+from the probable in the case of a correlated system of variables is
+such that it can be reasonably supposed to have arisen from random
+sampling. *The London, Edinburgh, and Dublin Philosophical Magazine and
+Journal of Science*, 50(302), 157-175.
+[doi:10.1080/14786440009463897](https://doi.org/10.1080/14786440009463897)
 
 ## See also
 

@@ -30,7 +30,7 @@ lodimp(x, lod, mthd = "half")
 
 - mthd:
 
-  `"half"`, `"sqrt2"` or `"lod"`.
+  `"half"`, `"sqrt2"` or `"lod"` (default `"half"`).
 
 ## Value
 
@@ -38,6 +38,28 @@ A list: `tab`, a data frame with one row per value (`x`, `lod`, `imp`
 the value after substitution, `cens` whether it was below the limit);
 `frac`, the share of the measured values below the limit (`NA` when none
 was measured); `nmiss`, the values not measured.
+
+## Details
+
+With \\L_i\\ the limit of value \\x_i\\, \$\$\tilde x_i = \begin{cases}
+f L_i & x_i \< L_i, \\ x_i & \text{otherwise,} \end{cases} \qquad f =
+\tfrac12,\\ 1/\sqrt2 \text{ or } 1,\$\$ and `frac` is the censored
+values over the measured ones. Hornung and Reed (1990) advise
+\\L/\sqrt2\\ for data that are not highly skewed and \\L/2\\ for skewed
+data; with much censoring a likelihood method (a censored lognormal) is
+the better choice.
+
+Errors: `lod` not positive, or neither one value nor one per value; an
+unknown `mthd`.
+
+**Notation.** Values \\x_i\\ with limits \\L_i\\; \\f\\ the fraction of
+`mthd`.
+
+**Algorithm.** Elementwise substitution; `frac` counts the censored
+among the measured.
+
+**Assumptions.** Substitution assumes little censoring; it biases the
+mean and understates the spread as censoring grows.
 
 ## References
 

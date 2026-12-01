@@ -9,7 +9,7 @@ the table and measure, ready for
 [`indgap`](https://rootcoder007.github.io/crimlab/reference/indgap.md),
 [`ordcmp`](https://rootcoder007.github.io/crimlab/reference/ordcmp.md),
 [`stdprev`](https://rootcoder007.github.io/crimlab/reference/stdprev.md)
-and the rest. Every table reads: one without a statistics column (a
+and the rest. Any table is accepted: one without a statistics column (a
 census count) gives each value as its own estimate, with no limits.
 
 ## Usage
@@ -61,13 +61,15 @@ left unmatched (said in the attribute `unmatched`) if no single measure
 fits. A coefficient of variation \\c\\ (in percent) gives log-normal
 limits \\e \exp(\mp z \sqrt{\log(1 + (c/100)^2)})\\, which stay positive
 however large \\c\\ is; a standard error \\s\\ the limits \\e \mp z s\\;
-the column `cisou` says which (`"published"`, `"cv"` or `"se"`).
-Published limits that do not contain their own estimate (it happens: a
-100% with limits 85.5 to 98.6 in table 41-10-0012) are kept as published
-and marked `"inconsistent"`; every comparison of the family warns and
-leaves such a row out. A limit is matched to a measure when it fits 95%
-of the cells. Labels are read in English: use the English-language
-tables.
+the column `cisou` says which (`"published"`, `"cv"` or `"se"`). When
+the unit of measure (`UOM`) of the estimate starts with "Percent", the
+limits computed so are cut at 0 and 100, the range of a percentage;
+other units are left as they are, and so are published limits. Published
+limits that do not contain their own estimate (it happens: a 100% with
+limits 85.5 to 98.6 in table 41-10-0012) are kept as published and
+marked `"inconsistent"`; every comparison of the family warns and leaves
+such a row out. A limit is matched to a measure when it fits 95% of the
+cells. Labels are read in English: use the English-language tables.
 
 Every other column but the metadata (`VECTOR`, `COORDINATE`, `UOM`, ...)
 identifies the cell, `DGUID` among them (one place name can name several
@@ -75,6 +77,24 @@ geographies), with the spaces some labels end in trimmed. The quality
 flag is the estimate's: an `F` or `x` estimate is `NA` (see
 [`sctidy`](https://rootcoder007.github.io/crimlab/reference/sctidy.md)),
 and so are its limits.
+
+## Setting and notation
+
+For a cell and measure: \\e\\ the estimate, \\c\\ a published
+coefficient of variation (per cent), \\s\\ a published standard error,
+\\z\\ the normal quantile of the limits' level (read from the labels, 95
+per cent when they say so).
+
+## Algorithm
+
+The labels parsed by pattern; limits matched to measures as above (by
+name, else by unit and containment in at least 95 per cent of the
+cells); then the closed forms for the computed limits.
+
+## Assumptions
+
+Limits computed from a coefficient of variation assume a log-normal
+estimator; from a standard error, a normal one.
 
 ## References
 

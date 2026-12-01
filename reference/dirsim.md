@@ -33,7 +33,7 @@ dirsim(n, alpha, total = 1, seed = NULL)
 - total:
 
   What each composition sums to: one positive number (1 for shares, 1e6
-  for parts per million).
+  for parts per million). Default 1.
 
 - seed:
 
@@ -53,6 +53,24 @@ The gammas are drawn part by part, `n` of each, from R's generator
 `rep(alpha, each = n)), n)` gives the same draws and
 `g / rowSums(g) * total` the same result. Without `seed` one is drawn
 from R's generator.
+
+With \\\alpha = (\alpha_1, \dots, \alpha_k)\\, \\\alpha_0 = \sum_j
+\alpha_j\\ and \\T\\ = `total`, each row is \$\$X = T\\ \frac{(G_1,
+\dots, G_k)}{\sum_j G_j}, \quad G_j \sim \mathrm{Gamma}(\alpha_j, 1)\\
+\text{independent}, \quad X / T \sim \mathrm{Dirichlet}(\alpha),\$\$
+with density \\\frac{\Gamma(\alpha_0)}{\prod_j \Gamma(\alpha_j)} \prod_j
+u_j^{\alpha_j - 1}\\ on the simplex \\u = X / T\\, and \$\$E X_j =
+T\frac{\alpha_j}{\alpha_0}, \quad \mathrm{Var}\\ X_j = T^2
+\frac{\alpha_j(\alpha_0 - \alpha_j)}{\alpha_0^2(\alpha_0 + 1)}, \quad
+\mathrm{Cov}(X_j, X_l) = -T^2 \frac{\alpha_j
+\alpha_l}{\alpha_0^2(\alpha_0 + 1)}.\$\$ The negative covariances are
+forced by the closure, not by any relation between the parts. Very small
+concentrations can give shares that underflow to 0 in double precision.
+
+**Notation, algorithm and assumptions.** As in the display: one gamma
+draw per part and row, no iteration; the Dirichlet law has a single
+concentration per part, so it cannot give arbitrary correlations between
+parts.
 
 ## References
 

@@ -25,19 +25,25 @@ rgnmapalt(map, unit, reg, route, known = character())
 - route:
 
   The second method's assignment: a vector named by unit, or a data
-  frame with the columns `unit` and `reg`.
+  frame with the columns named by `unit` and `reg` (the same names as in
+  `map`). A unit the route names twice takes its first entry.
 
 - known:
 
-  The units whose disagreement is expected and documented.
+  The units whose disagreement is expected and documented (default
+  [`character()`](https://rdrr.io/r/base/character.html), none).
 
 ## Value
 
-A data frame of the disagreements, unexplained first: `unit`, `primary`
-(the map's region), `second` (the route's) and `known`. `sum(!x$known)`
-unexplained disagreements is the result, zero the pass; `nrow(x)` should
-equal the number of documented cases, as a documented case that stops
-disagreeing means the route changed.
+A data frame of the disagreements, the unexplained ones first and then
+by unit in byte order: `unit`, `primary` (the map's region), `second`
+(the route's), all three character with spaces trimmed, and `known`
+(logical). A unit whose region in `map` is missing (`NA` or blank) but
+which the route covers is a disagreement: its row names the unit and the
+route's region, with `primary` `NA`. `sum(!x$known)` unexplained
+disagreements is the result, zero the pass; `nrow(x)` should equal the
+number of documented cases, as a documented case that stops disagreeing
+means the route changed.
 
 ## Details
 

@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -116,7 +125,7 @@ what it seems to mean. Where the result rests on an identity or a bound,
 None of them is data, and nothing in this vignette is an empirical
 finding.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://crimlab.dev" class="external-link">crimlab</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://crimlab.dev/" class="external-link">crimlab</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="disparities-the-veil-of-darkness">Disparities: the veil of darkness<a class="anchor" aria-label="anchor" href="#disparities-the-veil-of-darkness"></a>
@@ -244,7 +253,7 @@ system; validation needs many comparisons, made under the conditions of
 casework. A Tippett plot shows the same ratios as two curves:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tipplt.html">tipplt</a></span><span class="op">(</span><span class="va">same</span>, <span class="va">diff</span><span class="op">)</span></span></code></pre></div>
-<p><img src="crimlab_files/figure-html/tippett-1.png" class="r-plt" alt="Tippett plot: the share of same-source and different-source likelihood ratios at or above each value of the log10 likelihood ratio." width="576"></p>
+<p><img src="crimlab_files/figure-html/tippett-1.png" class="r-plt" alt="Tippett plot: the share of same-source and different-source likelihood ratios at or above each value of the log10 likelihood ratio." width="432"></p>
 </div>
 <div class="section level2">
 <h2 id="policing-clearance-rates-and-simpsons-paradox">Policing: clearance rates and Simpson’s paradox<a class="anchor" aria-label="anchor" href="#policing-clearance-rates-and-simpsons-paradox"></a>
@@ -478,10 +487,9 @@ Canada’s police contacts, courts and custody, and the Truth and
 Reconciliation Commission’s Calls to Action ask for that to end (Calls
 30 to 42, on justice) and for the health gaps beside it to close (Call
 19). Health and wellbeing are the context any evaluation of a policy, a
-court programme or a custodial regime has to be read against, so the
-methods for Statistics Canada’s published tables of Indigenous health,
-the census profile and the Calls to Action are a part of crimlab, not an
-addition to it.</p>
+court programme or a custodial regime has to be read against, so crimlab
+holds methods for Statistics Canada’s published tables of Indigenous
+health, the census profile and the Calls to Action.</p>
 <p>Two sets of principles say whose data these are: OCAP(R) of the First
 Nations Information Governance Centre (ownership, control, access and
 possession) and the CARE Principles for Indigenous Data Governance
@@ -547,7 +555,7 @@ four in 2021, with four towns that never adopt it:</p>
 <span><span class="va">d</span><span class="op">$</span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="fl">30</span> <span class="op">+</span> <span class="va">i</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">year</span> <span class="op">-</span> <span class="fl">2015</span><span class="op">)</span> <span class="op">-</span></span>
 <span>  <span class="fl">4</span> <span class="op">*</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">first</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="va">d</span><span class="op">$</span><span class="va">first</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">120</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">es</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/evtst.html">evtst</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">rate</span>, <span class="va">d</span><span class="op">$</span><span class="va">town</span>, <span class="va">d</span><span class="op">$</span><span class="va">year</span>, <span class="va">d</span><span class="op">$</span><span class="va">first</span>, leads <span class="op">=</span> <span class="fl">3</span>, lags <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="crimlab_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="576"></p>
+<p><img src="crimlab_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="432"></p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">es</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    t         est         lo         hi</span></span>
@@ -565,18 +573,18 @@ curve of incidents over places:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/kmrec.html">kmrec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">8</span>, <span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">24</span>, <span class="fl">5</span>, <span class="fl">9</span>, <span class="fl">30</span><span class="op">)</span>, event <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>,</span>
 <span>     <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, grp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="crimlab_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="576"></p>
+<p><img src="crimlab_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="432"></p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/cconc.html">cconc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="fl">200</span>, mu <span class="op">=</span> <span class="fl">2</span>, size <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="crimlab_files/figure-html/unnamed-chunk-21-2.png" class="r-plt" alt="" width="576"></p>
+<p><img src="crimlab_files/figure-html/unnamed-chunk-21-2.png" class="r-plt" alt="" width="432"></p>
 <p>Plots are black and grey on white. <code><a href="../reference/blpal.html">plotopt()</a></code> sets the
 look for the session (for example
-<code>plotopt(palette = "okabe")</code> for colour), and each plot takes
-<code>main</code>, <code>col</code> and <code>pal</code> for one change.
-What this does not license: a plot shows the estimate and its interval
-as computed; a narrow interval drawn on a clean axis is no more credible
-than the assumptions of the method that produced it.</p>
+<code>plotopt(palette = "okabe")</code> for colour), and
+<code>main</code>, <code>col</code> and <code>pal</code> change one plot
+only. What this does not license: a plot shows the estimate and its
+interval as computed; a narrow interval drawn on a clean axis is no more
+credible than the assumptions of the method that produced it.</p>
 </div>
 <div class="section level2">
 <h2 id="published-correctional-tables-presets">Published correctional tables: presets<a class="anchor" aria-label="anchor" href="#published-correctional-tables-presets"></a>
@@ -605,8 +613,8 @@ dictionary lists. A table that fits is returned as it is.</p>
 <span><span class="co">#&gt; rate ratios (95% intervals):</span></span>
 <span><span class="co">#&gt;   fit term       irr        lo        hi             p   sep</span></span>
 <span><span class="co">#&gt;  pois    1 0.1383085 0.1158296 0.1651497 6.153279e-106 FALSE</span></span>
-<span><span class="co">#&gt;    nb    1 0.1383085 0.1158295 0.1651499 6.174131e-106 FALSE</span></span>
-<span><span class="co">#&gt; negative binomial theta 7655874; AIC Poisson 48.8636, negative binomial 50.86374</span></span>
+<span><span class="co">#&gt;    nb    1 0.1383085 0.1158295 0.1651499 6.174130e-106 FALSE</span></span>
+<span><span class="co">#&gt; negative binomial theta 7656287; AIC Poisson 48.8636, negative binomial 50.86374</span></span>
 <span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="va">c01</span><span class="op">[</span><span class="op">-</span><span class="fl">3</span><span class="op">]</span></span>
 <span><span class="va">bad</span><span class="op">$</span><span class="va">Gender</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"Unknown"</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/prechk.html">prechk</a></span><span class="op">(</span><span class="va">bad</span>, <span class="st">"otis-c01-cnt"</span><span class="op">)</span><span class="op">)</span></span>
@@ -636,7 +644,7 @@ simulated):</p>
 <span><span class="co">#&gt;   fit term        irr         lo        hi            p   sep</span></span>
 <span><span class="co">#&gt;  pois    1 0.08851224 0.06568484 0.1192728 3.784566e-57 FALSE</span></span>
 <span><span class="co">#&gt;    nb    1 0.08851224 0.06568468 0.1192731 3.792337e-57 FALSE</span></span>
-<span><span class="co">#&gt; negative binomial theta 3955779; AIC Poisson 52.97866, negative binomial 54.97879</span></span></code></pre></div>
+<span><span class="co">#&gt; negative binomial theta 3955702; AIC Poisson 52.97866, negative binomial 54.97879</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="proofs">Proofs<a class="anchor" aria-label="anchor" href="#proofs"></a>
@@ -705,12 +713,12 @@ Justice</em>, 10, 117-170. <a href="https://doi.org/10.1086/449145" class="exter
 <p>Stewart, S. L. (2008). Promoting Indigenous mental health: cultural
 perspectives on healing from Native counsellors in Canada.
 <em>International Journal of Health Promotion and Education</em>, 46(2),
-49-56.</p>
+49-56. <a href="doi:10.1080/14635240.2008.10708129" class="uri">doi:10.1080/14635240.2008.10708129</a></p>
 <p>Truth and Reconciliation Commission of Canada (2015). <em>Calls to
 Action</em>. Winnipeg.</p>
 <p>Walter, M. (2016). Data politics and Indigenous representation in
 Australian statistics. In T. Kukutai and J. Taylor (eds), <em>Indigenous
-Data Sovereignty: Toward an Agenda</em>, 79-97. ANU Press.</p>
+Data Sovereignty: Toward an Agenda</em>, 79-97. ANU Press. <a href="doi:10.22459/caepr38.11.2016.05" class="uri">doi:10.22459/caepr38.11.2016.05</a></p>
 <p>Walter, M. and Andersen, C. (2013). <em>Indigenous Statistics: A
 Quantitative Research Methodology</em>. Left Coast Press.</p>
 </div>

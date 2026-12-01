@@ -3,17 +3,22 @@
 Correlates two series period by period: Pearson's r with Fisher's
 interval and the t-test p-value of
 [`stats::cor.test()`](https://rdrr.io/r/stats/cor.test.html), and the
-cross-correlations at lags \\-K..K\\ as
-[`stats::ccf()`](https://rdrr.io/r/stats/acf.html) estimates them (lag
-`k` is the correlation of `x[t + k]` with `y[t]`; the default `K` is
-[`ccf()`](https://rdrr.io/r/stats/acf.html)'s,
-`floor(10 log10(n / 2))`). Two named series are matched by name (the
-periods both have, in the order of `x`), so counts from two sources for
-the same years line up whatever years each covers. With `dif` the
-changes from one period to the next are correlated instead of the
-levels: two series that both trend correlate in level whether or not
-they move together. Every correlation lies in \\\[-1, 1\]\\
-(Cauchy-Schwarz, `proof("xcser")`).
+cross-correlations at lags \\-K, \dots, K\\ as
+[`stats::ccf()`](https://rdrr.io/r/stats/acf.html) estimates them:
+\$\$r_k = \frac{\sum_t (x\_{t + k} - \bar x)(y_t - \bar y)}{\sqrt{\sum_t
+(x_t - \bar x)^2 \sum_t (y_t - \bar y)^2}},\$\$ the sum over the \\n -
+\|k\|\\ pairs that exist, with the means and sums of squares over all
+\\n\\ periods (so \\r_k\\ shrinks towards 0 at long lags). The default
+\\K\\ is [`ccf()`](https://rdrr.io/r/stats/acf.html)'s, \\\lfloor 10
+\log\_{10}(n / 2) \rfloor\\, at most \\n - 1\\. Fisher's interval is
+\\\tanh(\mathrm{atanh}(r) \pm z / \sqrt{n - 3})\\. Two named series are
+matched by name (the periods both have, in the order of `x`), so counts
+from two sources for the same years line up whatever years each covers.
+With `dif` the changes from one period to the next are correlated
+instead of the levels: two series that both trend correlate in level
+whether or not they move together. Every correlation lies in \\\[-1,
+1\]\\ (Cauchy-Schwarz, `proof("xcser")`). A correlation between two
+series, even at a lag, does not show that one drives the other.
 
 ## Usage
 
@@ -33,22 +38,46 @@ xcser(x, y, lagmax = NULL, dif = FALSE, level = 0.95)
 
 - lagmax:
 
-  `NULL` or the largest lag: one whole number from 0, below the number
-  of periods.
+  `NULL` (default; the \\K\\ of
+  [`ccf()`](https://rdrr.io/r/stats/acf.html) above) or the largest lag:
+  one whole number from 0, below the number of periods.
 
 - dif:
 
-  `TRUE` to correlate the period-to-period changes.
+  `TRUE` to correlate the period-to-period changes (default `FALSE`).
 
 - level:
 
-  The confidence level: one number strictly between 0 and 1.
+  The confidence level: one number strictly between 0 and 1. Default
+  `0.95`.
 
 ## Value
 
 An object of class `xcser`, a list: `cor` (`r`, `lo`, `hi`, `p`, `n`);
 `ccf` (`lag`, `r`); `common`, the periods matched by name (`NULL`
 without names); and `level`.
+
+## Details
+
+Errors: series of different lengths without names; fewer than three
+periods in common; a constant series; `lagmax` not below the periods.
+
+The changes and the lags are taken in the order of the values, so they
+are per period only when the periods are consecutive. When the names are
+numbers (years, say), `dif = TRUE` refuses common periods that are not
+evenly spaced (2019, 2020, 2022): a change over a gap is not a change
+from one period to the next. Unnamed series, and names that are not
+numbers, are taken as consecutive.
+
+**Notation.** The matched periods \\t = 1, \dots, n\\ with values
+\\x_t\\, \\y_t\\ (their changes with `dif`).
+
+**Algorithm.** Closed form; the t-test p-value of \\r \sqrt{(n - 2)/(1 -
+r^2)}\\ on \\n - 2\\ degrees of freedom.
+
+**Assumptions.** Fisher's interval and the t-test assume independent
+bivariate normal pairs; serial correlation in the series makes both too
+narrow.
 
 ## Examples
 

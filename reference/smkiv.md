@@ -54,7 +54,8 @@ smkiv(
 
 - z:
 
-  The number of standard deviations above the background.
+  The number of standard deviations above the background. Default
+  `1.64`.
 
 - seas:
 
@@ -64,8 +65,8 @@ smkiv(
 
 - dens:
 
-  `NULL` or the name of a density-class column (`NA` or `""` for no
-  plume).
+  `NULL` (no density indicators) or the name of a density-class column
+  (`NA` or `""` for no plume).
 
 - cf:
 
@@ -73,14 +74,16 @@ smkiv(
 
 - by:
 
-  `NULL` or the name of a grouping column (place-month) to aggregate to.
+  `NULL` (one row per row of `data`) or the name of a grouping column
+  (place-month) to aggregate to.
 
 ## Value
 
 A data frame, one row per row of `data` (or per `by` group): `smoke` (0
 or 1, or the count of smoke days per group), `bg` (the background, with
 `pm`), `spm` (with `pm`), and one indicator (or count) per density
-class, `dens:<class>`.
+class, `dens:<class>`. With `by`, the group column comes first, under
+its own name.
 
 ## Details
 
@@ -127,8 +130,9 @@ The choices and their sources:
   machine-learned gridded smoke PM2.5 is a data product to be supplied
   as a column, not rebuilt here.
 
-- `by`: with a group (place and month), the counts of smoke days and the
-  means of the rest per group, Burkhardt et al.'s county-month
+- `by`: with a group (place and month), the counts of smoke days and of
+  each density class, and the means of `bg` and `spm`, per group (rows
+  in the order the groups first appear), Burkhardt et al.'s county-month
   instrument, "the number of days a county is affected by a fire smoke
   plume in a given month" (p. 10).
 
@@ -138,11 +142,47 @@ density classes in `dens` and use their indicators), and instead of a
 plume overhead count the days a county lies downwind of a plume
 ([`dwnexp()`](https://rootcoder007.github.io/crimlab/reference/dwnexp.md)).
 
+In symbols, with \\h\_{it}\\ the plume indicator and \\p\_{it}\\ the
+PM2.5 of place \\i\\ on day \\t\\, \\s\\ the season of day \\t\\, and
+\\\bar p\_{is}\\ and \\s\_{is}\\ the mean and the standard deviation
+(divisor \\n - 1\\) of \\p\\ over the days of place \\i\\ and season
+\\s\\ with \\h = 0\\ (two at least, or an error), the adjusted indicator
+is \$\$S\_{it} = h\_{it} \\ 1\\p\_{it} \> \bar p\_{is} + z \\
+s\_{is}\\\$\$ (`"own"`); `"nbr"` gives row \\(i, t)\\ the \\S\\ of its
+neighbour on the same day, and `"raw"` keeps \\S\_{it} = h\_{it}\\.
+Smoke PM2.5 is \\spm\_{it} = S\_{it} \max(p\_{it} - b\_{it}, 0)\\, with
+\\b\_{it}\\ the place-season mean or median of the days without a plume;
+with `cf = "childs"`, \$\$b\_{it} = \mbox{median}\\p\_{iu}: h\_{iu} = 0,
+\\ m(u) = m(t), \\ \|y(u) - y(t)\| \le 1\\, \qquad spm\_{it} = h\_{it}
+\max(p\_{it} - b\_{it}, 0),\$\$ \\m(u)\\ and \\y(u)\\ the calendar month
+and year of day \\u\\.
+
 The instrument must move the exposure (a first stage, see
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md))
 and change the outcome only through it: smoke may also keep people
 indoors or darken the day (Lee and Lee 2026 discuss both), which the
 exclusion restriction rules out by assumption.
+
+## Setting and notation
+
+The symbols above: places \\i\\, days \\t\\, plume \\h\_{it}\\, PM2.5
+\\p\_{it}\\, season \\s\\, background \\b\_{it}\\, adjusted indicator
+\\S\_{it}\\ and \\spm\_{it}\\. With `by`, group \\g\\: `smoke` is
+\\\sum\_{(i,t) \in g} S\_{it}\\, `bg` and `spm` the means over the
+group.
+
+## Algorithm
+
+\(1\) The season of each row (from `seas`, or the meteorological season
+of a date `day`). (2) For `"own"`, `"nbr"` and `spm`: per place and
+season, the mean, standard deviation (divisor \\n - 1\\) or median of
+PM2.5 over the days with \\h = 0\\ (fewer than two such days is an
+error). (3) \\S\_{it}\\ by the rule of `adj`; `"nbr"` looks up the
+neighbour's \\S\\ on the same day (`NA` when the neighbour has no row
+that day). (4) `spm`, the density indicators, and with `by` the group
+sums and means (rows in order of first appearance). For `cf = "childs"`
+the background of each place and month is the median over the three-year
+window, as above. \\O(n \log n)\\.
 
 ## References
 
@@ -159,7 +199,7 @@ monthly air pollution and violent crime across the United States.
 [doi:10.1080/21606544.2019.1630014](https://doi.org/10.1080/21606544.2019.1630014)
 
 Kircheis, L. (2026). Wildfire smoke increases assaults: evidence from
-Seattle. *Environmental Research Letters*, 21, 044020.
+Seattle. *Environmental Research Letters*, 21(4), 044020.
 [doi:10.1088/1748-9326/ae436c](https://doi.org/10.1088/1748-9326/ae436c)
 
 Lee, G. and Lee, S. (2026). The impact of wildfire smoke exposure on
@@ -167,7 +207,8 @@ crime. *Environmental and Resource Economics*, 89, 5.
 [doi:10.1007/s10640-025-01053-2](https://doi.org/10.1007/s10640-025-01053-2)
 
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-California. Working paper, Renmin University of China.
+California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+[doi:10.22004/ag.econ.404441](https://doi.org/10.22004/ag.econ.404441)
 
 ## See also
 

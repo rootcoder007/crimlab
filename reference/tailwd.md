@@ -25,15 +25,16 @@ tailwd(dir, spd, course = 250, by = NULL, agg = "max")
 
 - course:
 
-  The course flown, degrees clockwise from north.
+  The course flown, degrees clockwise from north. Default `250`.
 
 - by:
 
-  `NULL` or the group of each reading.
+  `NULL` (the default: one value per reading) or the group of each
+  reading.
 
 - agg:
 
-  `"max"` or `"mean"`: a group's value.
+  `"max"` or `"mean"`: a group's value. Default `"max"`.
 
 ## Value
 
@@ -45,18 +46,36 @@ without a reading).
 
 For wind from `dir` (degrees clockwise from north, where the wind blows
 from) at speed `spd`, the component along `course` is
-`spd * cos(dir + 180 - course)`: "positive for tailwinds and negative
+`spd * cos(dir + 180 - course)`, \$\$tw = spd \cdot \cos\big((dir +
+180 - course) \pi / 180\big),\$\$ "positive for tailwinds and negative
 for headwinds in the direction of the West25 landing approach", 0 for
 "no wind at all or if it is blowing exactly perpendicular to the runway
 (i.e., from 340 or 160 degrees)" (Hener 2022, sec. 3, for
 `course = 250`). With `by` (the day of hourly readings), each group
 gives one value: `agg = "max"`, the paper's "daily maximum partial wind
-speed ... calculated from hourly wind data", or `"mean"`. The instrument
-is then 1 for a municipality under the eastbound approach on a day whose
-tailwind exceeds 2.6 m/s, 1 for one under the westbound approach on a
-day whose tailwind is at most 2.6, and 0 otherwise (sec. 3; see
+speed ... calculated from hourly wind data", or `"mean"`, over the
+group's readings with both a direction and a speed (readings with `NA`
+are left out). The instrument is then 1 for a municipality under the
+eastbound approach on a day whose tailwind exceeds 2.6 m/s, 1 for one
+under the westbound approach on a day whose tailwind is at most 2.6, and
+0 otherwise (sec. 3; see
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md) for
 the estimate).
+
+## Setting and notation
+
+Readings \\h\\ with direction \\dir_h\\ (from), speed \\spd_h\\; groups
+\\g\\ (`by`); `course` the heading flown.
+
+## Algorithm
+
+The closed form per reading, then per group the maximum or the mean over
+the readings with both values (`NA` for a group without one).
+
+## Assumptions
+
+The readings are of the wind at the runway; the 2.6 m/s rule is the
+airport's operating rule as the paper states it, not estimated here.
 
 ## References
 

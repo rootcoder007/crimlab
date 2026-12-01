@@ -14,9 +14,9 @@ arguments and the value in full.
 
 [`profcols()`](https://rootcoder007.github.io/crimlab/reference/profcols.md):
 One row per column: type, missingness, and the summaries that suit the
-column’s type - mean and standard deviation alongside their robust
+column’s type: mean and standard deviation beside their robust
 counterparts (median, MAD) for a numeric column, and the number of
-distinct levels plus the most common one for a categorical column.
+distinct levels and the most common one for a categorical column.
 
 ``` r
 
@@ -47,7 +47,7 @@ profcols(df)
 #>  █▆▆█▆▇█▆█▆
 
 # The mean and the median agree on `clean` and disagree sharply on
-# `skewed`, which is the outlier announcing itself.
+# `skewed`, because of its outlier.
 p <- profcols(df)
 p[p$column %in% c("clean", "skewed"), c("column", "mean", "median")]
 #> Column profile: 2 columns
@@ -91,10 +91,10 @@ try(profcols(df[, 0]))
 
 [`inlhist()`](https://rootcoder007.github.io/crimlab/reference/inlhist.md):
 Draws a one-line sketch of a column’s distribution, as block characters
-(or ASCII where the console cannot render them). The point is density of
-information: a mean and a standard deviation cannot tell you a column is
-bimodal, skewed or has a gap, and this can, in the width of a table
-cell. `profcols` shows one for every numeric column.
+(or ASCII where the console cannot render them). A mean and a standard
+deviation cannot show that a column is bimodal, skewed or has a gap; the
+sketch shows it in the width of a table cell. `profcols` shows one for
+every numeric column.
 
 ``` r
 
@@ -191,9 +191,8 @@ try(freqtbl(df))
 
 [`cortbl()`](https://rootcoder007.github.io/crimlab/reference/cortbl.md):
 Computes the correlation of every pair of numeric columns and returns it
-in long form - one row per pair, which is easier to sort, filter and
-join than a matrix - with the number of complete pairs each figure rests
-on.
+in long form (one row per pair, which is easier to sort, filter and join
+than a matrix), with the number of complete pairs each figure rests on.
 
 ``` r
 
@@ -423,10 +422,10 @@ try(clncolnms("a b", case = "kebab"))
 ### Multivariate outliers by Mahalanobis distance
 
 [`mahaoutl()`](https://rootcoder007.github.io/crimlab/reference/mahaoutl.md):
-Finds the rows of a numeric table that are unusual as a combination of
-values, not just on one variable at a time, and gives each row a
-distance, a p-value and an outlier flag. Use it before modelling to find
-records that are probably data-entry or linkage errors.
+Finds the rows of a numeric table whose combination of values is
+unusual, even when no single value is, and gives each row a distance, a
+p-value and an outlier flag. Use it before modelling to find records
+that are probably data-entry or linkage errors.
 
 ``` r
 
@@ -543,7 +542,7 @@ missgrid(df)
 #>        6  █░ 
 #>       11  █▒█
 #>       16  █ █
-#>       21  █▒█
+#>       21  █▓█
 #>       26  █░█
 #>       31   ░█
 #>       36   ░█
@@ -556,11 +555,11 @@ missgrid(df)
 #>       71    █
 #>       76    █
 #>       81    █
-#>       86   ▓█
+#>       86   ██
 #>       91   ▒█
 #>       96    █
 #> 
-#>   legend: ' ' none  '█' all missing
+#>   legend: ' ' none  '░' >0-25%  '▒' >25-50%  '▓' >50-75%  '█' >75-100% missing
 #> ──────────────────────────────────────────────────────────────────
 
 # a coarser map with short labels
@@ -571,12 +570,12 @@ missgrid(df, height = 5, width = 4)
 #>          moas
 #>          pctt
 #>        1  █░▒
-#>       21  ▒░█
+#>       21  ▒▒█
 #>       41   ░█
 #>       61   ░█
-#>       81   ░█
+#>       81   ▒█
 #> 
-#>   legend: ' ' none  '█' all missing
+#>   legend: ' ' none  '░' >0-25%  '▒' >25-50%  '▓' >50-75%  '█' >75-100% missing
 #> ──────────────────────────────────────────────────────────────────
 
 try(missgrid(df, height = 0))
@@ -586,15 +585,15 @@ try(missgrid(df, height = 0))
 ### Which columns are missing together
 
 [`misspat()`](https://rootcoder007.github.io/crimlab/reference/misspat.md):
-Counts the distinct PATTERNS of missingness across rows - which
-combination of columns is missing in each row - rather than the
-per-column rates `profcols` reports. Use it before deciding how to
-handle gaps (drop rows, impute, model separately), because the right
-choice depends on whether columns are missing together.
+Counts the distinct patterns of missingness across rows (which
+combination of columns is missing in each row); `profcols` reports the
+per-column rates. Use it before deciding how to handle gaps (drop rows,
+impute, model separately), because the right choice depends on whether
+columns are missing together.
 
 ``` r
 
-# Two columns missing in the SAME rows: one structural gap.
+# Two columns missing in the same rows: one structural gap.
 structural <- data.frame(
   id = 1:10,
   a = c(rep(NA, 3), 4:10),
@@ -694,7 +693,7 @@ mcartst(mcar)
 #>   Statistic 1.094 on 1 df, p = 0.296
 #>   Patterns 2, variables 2, rows used 300, EM iterations 13
 
-# Missing depending on the OTHER, observed variable: not MCAR, and
+# Missing depending on the other, observed variable: not MCAR, and
 # detectable, because the pattern's mean of x is shifted.
 mar <- data.frame(x = x, y = y)
 mar$y[x > 0.4] <- NA
@@ -757,10 +756,9 @@ head(r$imp$priors)
 
 [`duprows()`](https://rootcoder007.github.io/crimlab/reference/duprows.md):
 Returns the rows that share a combination of `cols` with at least one
-other row, grouped so the duplicates sit together. A duplicate is
-usually a join that fanned out or a re-release appended rather than
-replaced, both of which are visible only once the offending rows are in
-front of you.
+other row, grouped so the duplicates sit together. A duplicate usually
+comes from a join that fanned out or from a re-release appended to the
+old one instead of replacing it; the rows themselves show which.
 
 ``` r
 

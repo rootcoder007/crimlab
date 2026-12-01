@@ -28,19 +28,22 @@ ovrsoc(
 
 - tag:
 
-  The tag of a subject official in the report: one text.
+  The tag of a subject official in the report: one text (default
+  `"SO"`).
 
 - term:
 
-  The words for a subject official, singular: text.
+  The words for a subject official, singular: text (default
+  `c("subject official", "subject officer")`).
 
 - wtag:
 
-  The tag of a witness official: one text.
+  The tag of a witness official: one text (default `"WO"`).
 
 - head:
 
-  The headings of the roster of subject officials: text.
+  The headings of the roster of subject officials: text (default
+  `c("Subject Officials", "Subject Officers")`).
 
 - html:
 
@@ -49,9 +52,10 @@ ovrsoc(
 
 ## Value
 
-A data frame with one row per report: `count` (whole number, `NA` when
-unresolved), `rule` (1 to 6, as above) and `reason` (the rule and the
-words it read).
+A data frame with one row per report: `count` (integer, `NA` when
+unresolved), `rule` (integer 1 to 6, as above) and `reason` (character,
+the rule and the words it read); all three `NA` for a report that is
+`NA`.
 
 ## Details
 
@@ -76,7 +80,8 @@ The rules run in order and the first that applies gives the count:
 
 Tags and headings are matched as written; `term` in any case. The
 defaults are the words of Canadian oversight bodies; give a body's own
-(`tag = "AI"`, `term = "agent impliqué"` for a French report).
+(for a French report, `tag = "AI"` and as `term` the French words for a
+subject official).
 
 ## Examples
 

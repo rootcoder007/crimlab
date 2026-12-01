@@ -57,14 +57,16 @@ holbal(
 
 - conflvl:
 
-  Confidence level of the balance intervals (default 0.95).
+  Confidence level of the published limits and of the intervals (default
+  0.95).
 
 ## Value
 
-A data frame of class `holbal`: `group`, `level`, `lvllo`, `lvlup`,
-`balance`, `ballo`, `balup`, `weadom`, `usewithcau`; the attributes
-`domains` (the matrix of domain levels, groups by domains) and
-`weights`.
+A data frame of class `holbal`: `group`, `level`, `lvllo`, `lvlup`
+(percent), `balance`, `ballo`, `balup`, `weadom` (the domain with the
+lowest level), `usewithcau`; the attributes `domains` (the matrix of
+domain levels in percent, groups by domains), `weights` (rescaled to sum
+to one) and `conflvl`.
 
 ## Details
 
@@ -106,6 +108,24 @@ What the domains mean, and which indicators stand for each, is for the
 communities to say; the published tables have few measures of spiritual
 wellness, and a domain with no fitting indicator should be left out
 rather than filled with another.
+
+## Setting and notation
+
+For a group, domains \\k\\ with levels \\p_k\\ (shares, the published
+percentages over 100), standard errors from the published limits,
+weights \\w_k\\ summing to 1; \\B\\ the balance, \\\hat B\\ its
+estimate, \\B^\*\\ its draws.
+
+## Algorithm
+
+Closed forms for the level and \\\hat B\\; `reps` draws of the domain
+levels on the logit scale (from `seed`) for the bias-shifted percentile
+interval described above.
+
+## Assumptions
+
+Independent domain estimates with normal errors on the logit scale; the
+domains and weights are the community's choice.
 
 ## Acknowledgement
 

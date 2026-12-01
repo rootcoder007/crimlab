@@ -28,26 +28,43 @@ bamscl(Z, nsamp = 1000, burn = 200, polarity = 1, seed = 42)
 - nsamp:
 
   The draws kept; `nsamp` times the values kept per draw must be at most
-  67108864 (2^26).
+  67108864 (2^26). Default 1000.
 
 - burn:
 
-  The sweeps discarded first; `burn` plus `nsamp` must be at most
-  2147483647.
+  The sweeps discarded first; `burn` plus `nsamp` must be at
+  most 2147483647. Default 200.
 
 - polarity:
 
-  The column of the stimulus placed on the left.
+  The column of the stimulus placed on the left (default 1).
 
 - seed:
 
-  The seed.
+  The seed of the random draws (default 42).
 
 ## Value
 
 A list of class `bamscl`: `zeta`, `sd` and `interval` (2.5% and 97.5%
 rows) of the stimulus positions, `a` and `b` (posterior means), `tau`
 (stimulus precisions), `draws` (draws by stimuli) and `nsamp`.
+
+## Details
+
+**Notation.** Respondents \\i = 1, \dots, n\\, stimuli \\j = 1, \dots,
+J\\, placements \\z\_{ij}\\ (`Z`, missing ones skipped); the other
+symbols as above.
+
+**Algorithm.** The Gibbs and slice steps above, one sweep updating every
+parameter once. The chain runs exactly `burn` sweeps, then the sweeps
+kept; there is no convergence test, so mixing must be checked by the
+user (several seeds, the draws where returned). Posterior summaries are
+the means and standard deviations (and, where returned, the 2.5 and 97.5
+per cent quantiles) of the kept draws.
+
+**Assumptions.** Placements independent given the parameters, a linear
+distortion per respondent, normal errors; the positions are identified
+only up to the standardisation and the `polarity` restriction.
 
 ## References
 
@@ -64,23 +81,29 @@ Neal, R. M. (2003). Slice sampling. *Annals of Statistics*, 31(3),
 ## See also
 
 Other scaling:
+[`addcst()`](https://rootcoder007.github.io/crimlab/reference/addcst.md),
 [`amscal()`](https://rootcoder007.github.io/crimlab/reference/amscal.md),
 [`anchv()`](https://rootcoder007.github.io/crimlab/reference/anchv.md),
 [`anomin()`](https://rootcoder007.github.io/crimlab/reference/anomin.md),
+[`asymds()`](https://rootcoder007.github.io/crimlab/reference/asymds.md),
 [`bbscal()`](https://rootcoder007.github.io/crimlab/reference/bbscal.md),
 [`bmdsf()`](https://rootcoder007.github.io/crimlab/reference/bmdsf.md),
 [`bunfld()`](https://rootcoder007.github.io/crimlab/reference/bunfld.md),
 [`cjrirt()`](https://rootcoder007.github.io/crimlab/reference/cjrirt.md),
 [`cmdsf()`](https://rootcoder007.github.io/crimlab/reference/cmdsf.md),
+[`corran()`](https://rootcoder007.github.io/crimlab/reference/corran.md),
 [`cutlns()`](https://rootcoder007.github.io/crimlab/reference/cutlns.md),
 [`dblctr()`](https://rootcoder007.github.io/crimlab/reference/dblctr.md),
 [`dwnom()`](https://rootcoder007.github.io/crimlab/reference/dwnom.md),
 [`dynirt()`](https://rootcoder007.github.io/crimlab/reference/dynirt.md),
+[`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md),
 [`indscl()`](https://rootcoder007.github.io/crimlab/reference/indscl.md),
 [`ipsrec()`](https://rootcoder007.github.io/crimlab/reference/ipsrec.md),
 [`irtem()`](https://rootcoder007.github.io/crimlab/reference/irtem.md),
 [`irtlik()`](https://rootcoder007.github.io/crimlab/reference/irtlik.md),
 [`irtpst()`](https://rootcoder007.github.io/crimlab/reference/irtpst.md),
+[`losord()`](https://rootcoder007.github.io/crimlab/reference/losord.md),
+[`mdsbt()`](https://rootcoder007.github.io/crimlab/reference/mdsbt.md),
 [`mdsfit()`](https://rootcoder007.github.io/crimlab/reference/mdsfit.md),
 [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md),
 [`nmdsf()`](https://rootcoder007.github.io/crimlab/reference/nmdsf.md),
@@ -94,10 +117,14 @@ Other scaling:
 [`ordocl()`](https://rootcoder007.github.io/crimlab/reference/ordocl.md),
 [`procrs()`](https://rootcoder007.github.io/crimlab/reference/procrs.md),
 [`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md),
+[`shpfit()`](https://rootcoder007.github.io/crimlab/reference/shpfit.md),
 [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md),
 [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md),
+[`udscl()`](https://rootcoder007.github.io/crimlab/reference/udscl.md),
 [`unfstr()`](https://rootcoder007.github.io/crimlab/reference/unfstr.md),
+[`vecunf()`](https://rootcoder007.github.io/crimlab/reference/vecunf.md),
 [`votagr()`](https://rootcoder007.github.io/crimlab/reference/votagr.md),
+[`webip()`](https://rootcoder007.github.io/crimlab/reference/webip.md),
 [`wrdfsh()`](https://rootcoder007.github.io/crimlab/reference/wrdfsh.md)
 
 ## Examples

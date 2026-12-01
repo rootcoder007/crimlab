@@ -36,6 +36,24 @@ before it is published. Pair each gap with a strength-framed level
 ([`welprof`](https://rootcoder007.github.io/crimlab/reference/welprof.md),
 [`dualcont`](https://rootcoder007.github.io/crimlab/reference/dualcont.md)).
 
+In symbols, with \\W_g\\ and \\D_g\\ the rows of group \\g\\ on the
+wellness and distress sides (rows with no side are not counted),
+\$\$\mathrm{shrdef}\_g = \frac{D_g}{W_g + D_g}, \qquad \mathrm{shrdef} =
+\frac{\sum_g D_g}{\sum_g (W_g + D_g)}, \qquad \mathrm{defonly} = \\g :
+W_g = 0\\,\$\$ (`NA` for a group with neither). The counts are of
+indicators, not of their values or weights; a group with no rows is not
+listed.
+
+## Algorithm
+
+Counts of rows by group and side, then the shares above.
+
+## Assumptions
+
+The side of each indicator (wellness or distress) is as the
+[`welprof()`](https://rootcoder007.github.io/crimlab/reference/welprof.md)
+result labels it.
+
 ## References
 
 Walter M (2016). Data politics and Indigenous representation in
@@ -44,7 +62,8 @@ Sovereignty: Toward an Agenda, 79-97. ANU Press.
 [doi:10.22459/caepr38.11.2016.05](https://doi.org/10.22459/caepr38.11.2016.05)
 
 Walter M, Andersen C (2013). Indigenous Statistics: A Quantitative
-Research Methodology. Left Coast Press.
+Research Methodology. Left Coast Press, Walnut Creek, CA. Reissued by
+Routledge, New York, 2016.
 [doi:10.4324/9781315426570](https://doi.org/10.4324/9781315426570)
 
 ## Examples

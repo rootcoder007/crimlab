@@ -49,7 +49,7 @@ true exposure lies within a factor `gamma` of an observed proxy
 rate lies within a factor `gamma` of its proxy rate, and the ratio of
 two groups’ true rates within a factor `gamma^2` of the proxy ratio. The
 direction of a disparity is settled only when the proxy ratio lies
-outside that band. See `proof("expbnd")`.
+outside that band.
 
 ``` r
 
@@ -65,13 +65,6 @@ expbnd(y = c(white = 100, black = 300), m = c(1000, 1000), gamma = 1.5)
 When the group a person is recorded in (an officer’s perception of race,
 say) differs at random from the true one, with the same error rates
 whatever the outcome, the measured groups are mixtures of the true ones.
-The measured risk difference is then the true one times the factor (se +
-sp - 1) p (1 - p) / (d1 d0), where `d1` and `d0` are the shares recorded
-in each group. For any sensitivity and specificity it is never larger in
-size than the true difference, so a disparity in recorded data
-understates the true one; with `se + sp >= 1` it never has the opposite
-sign, while with `se + sp < 1` a difference other than 0 has it. See
-`proof("misrd")`.
 
 ``` r
 
@@ -174,8 +167,7 @@ plot(res)
 
 [`rptvic()`](https://rootcoder007.github.io/crimlab/reference/rptvic.md):
 Asks how much crime falls on targets (people, households, addresses,
-businesses) already victimised, and how soon a repeat follows. From one
-record per incident with the target’s identifier (and its date):
+businesses) already victimised, and how soon a repeat follows.
 
 ``` r
 
@@ -198,6 +190,12 @@ rptvic(hh, t = day, pop = 1000, brk = c(0, 7, 30, 90, 365))
 #>   7  30 26 0.17931034 0.24137931
 #>  30  90 58 0.40000000 0.64137931
 #>  90 365 52 0.35862069 1.00000000
+# one row per victim with its number of incidents
+rptvic(c("a", "b", "c"), pop = 50, w = c(3, 1, 1))$stat
+#> incidents   victims   repeats    rshare      conc     incid      prev     rvict 
+#>  5.000000  3.000000  2.000000  0.400000  1.666667  0.100000  0.060000  1.000000 
+#>      erep     ratio 
+#>  0.233942  4.274564
 ```
 
 ``` r
@@ -260,13 +258,7 @@ rptc(unit = c("a", "a", "b", "b", "b"), year = c(2020, 2021, 2020, 2021,
 ### Offending chosen under certainty and severity of sanction
 
 [`detrsp()`](https://rootcoder007.github.io/crimlab/reference/detrsp.md):
-An offender picks the level of offending `x` from a menu to maximise the
-benefit less the expected sanction, `ben - p * sanc`, with the sanction
-increasing in `x`. For any shape of the benefit (no concavity, no
-smoothness) the chosen level never rises with the certainty `p`, and
-never rises when the sanction schedule grows faster: convexity buys a
-unique and smooth response, not its direction. Gives the chosen level at
-each certainty; of tied optima (within `1e-12`), the largest.
+Offending chosen under certainty and severity of sanction
 
 ``` r
 
@@ -283,16 +275,17 @@ detrsp(x, ben = 3 * sqrt(x) - (x %% 3 == 0), sanc = x^1.5,
 ### Which deterrence effects a design identifies
 
 [`dtrid()`](https://rootcoder007.github.io/crimlab/reference/dtrid.md):
-For the response y = b0 + b1 p + b2 s + b3 c to the certainty `p`,
-severity `s` and celerity (delay) `c` of the sanction regimes observed,
-a dimension that never varies has no identified coefficient, and the
+For the response y = b0 + b1 p + b2 s + b3 c to the certainty p,
+severity s and celerity (delay) c of the sanction regimes observed, a
+dimension that never varies has no identified coefficient, and the
 coefficients are identified exactly when the design (1, p, s, c) has
 full rank. Gives the rank and, for each dimension, whether its effect is
 identified given the others (full rank, or the rank falls without it).
 With `log = TRUE` the design is (1, log p, log s, c): the expected cost
-of an offence p s exp(-rho c) is linear on that scale, and with a
-response `y` the ratio of the celerity to the certainty coefficient,
-`-b3 / b1`, is the discount rate `rho` the response implies.
+of an offence p s exp(-rho c) has the log log p + log s - rho c, linear
+on that scale, so a response to the expected cost has b3 = -rho b1, and
+-b3 / b1 is the discount rate rho the response implies. The rate is
+identified only under that model of the response.
 
 ``` r
 
@@ -329,13 +322,7 @@ dtrid(p, s, c, y, log = TRUE)$disc
 ### The criminal, citizen and inspector game
 
 [`inspg()`](https://rootcoder007.github.io/crimlab/reference/inspg.md):
-Replicator dynamics of a rock-paper-scissors game of three strategies
-(criminals, citizens, inspectors), each beating the next with stake `a`:
-x_i’ = a x_i (x\_{i+1} - x\_{i+2}). The centroid is the only interior
-rest point and x1 x2 x3 is conserved, so the shares circle the centroid
-for ever and more inspection does not steadily lower crime (D’Orsogna
-and Perc 2015). Integrated by fourth-order Runge-Kutta; the drift of the
-invariant measures the integration error.
+The criminal, citizen and inspector game
 
 ``` r
 
@@ -347,14 +334,24 @@ g$drift
 ### Phase diagram of the inspection game
 
 [`insphs()`](https://rootcoder007.github.io/crimlab/reference/insphs.md):
-The inspection game of Helbing et al. (2010) with cooperators (C),
-criminals (P) and inspectors (O), against C, P, O: C earns (1, 0, 1), P
-earns (T, 0, T - 1) for the temptation `T`, O earns `1 - g` whatever it
-meets for the inspection cost `g`. Discrete replicator steps x += rate
-\* x \* (f - mean f) (negative shares set to 0, the shares normalised)
-run from `x0` at each point of a grid of temptations and costs; the
-final shares map the phases of the game, the criminals’ share standing
-for the crime rate.
+A well-mixed version of the inspection game of criminals, inspectors and
+ordinary people (Perc, Donnay and Helbing 2013), here with cooperators
+(C, the ordinary people), criminals (P) and inspectors (O): against C,
+P, O, C earns (1, 0, 1), P earns (T, 0, T - 1) for the temptation `T`, O
+earns `1 - g` whatever it meets for the inspection cost `g`. The
+criminals’ payoffs are the source’s with the fine as the unit (its
+relative temptation); the others are simplified: an ordinary person
+loses 1, not `T`, to a criminal, and an inspector gets no reward for
+meeting one. The source plays the game on a lattice, each player
+imitating a neighbour by the Fermi rule, and its phases (cycles of
+dominance, abrupt transitions) come from that spatial structure; the
+steps here have no space, so the phases they map are not the source’s.
+Discrete replicator steps x_k \<- x_k + rate x_k (f_k - fbar), f_k the
+payoff of strategy k against the current shares, fbar = sum x_k f_k and
+eta = `rate` (negative shares set to 0, the shares normalised) run from
+`x0` at each point of a grid of temptations and costs; the final shares
+map the phases of the game, the criminals’ share standing for the crime
+rate.
 
 ``` r
 
@@ -368,18 +365,29 @@ round(ph$crime, 2)
 #> 1   0.00 0.06 0.19 0.29 0.35
 #> 1.3 0.03 0.25 0.52 0.64 0.69
 #> 1.6 0.11 0.40 0.67 0.79 0.82
+# the spatial game: one cell, a small lattice
+sp <- insphs(0.4, 0.85, steps = 100, model = "perc", rew = 1,
+             size = 40, seed = 1)
+tail(sp$traj[, , 1], 3)
+#>           crime coop     insp
+#>  [99,] 0.573125    0 0.426875
+#> [100,] 0.578125    0 0.421875
+#> [101,] 0.581250    0 0.418750
+try(insphs(0.4, 0.85, model = "perc", noise = 0))
+#> Error : insphs: `noise` must be one number strictly between 0 and Inf.
 ```
 
 ### Collider bias of arrest data
 
 [`colarr()`](https://rootcoder007.github.io/crimlab/reference/colarr.md):
 Two causes of arrest with prevalences `a` and `e`, independent in the
-population, and a background cause of prevalence `bg`; a person is
+population, and a background cause of prevalence b_g (`bg`); a person is
 arrested when any is present. Among arrestees the two causes are no
-longer independent: their odds ratio is exactly `bg`, below 1, and the
-negative association grows as arrests for other reasons become rare.
-Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
-8.2).
+longer independent: with c11 ~ a e, c10 ~ a (1 - e), c01 ~ (1 - a) e and
+c00 ~ (1 - a)(1 - e) bg, their odds ratio c11 c00 / (c10 c01) is exactly
+b_g, below 1 whenever bg \< 1, and the negative association grows as
+arrests for other reasons become rare. Studying arrestees alone
+manufactures it (Hernan and Robins, Fine Point 8.2).
 
 ``` r
 

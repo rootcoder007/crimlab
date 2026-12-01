@@ -46,6 +46,64 @@ A list of class `smixm`: `coef`, `se`, `sigma2`, `tau2`, `phi`, `conv`
 and `n`. [`summary()`](https://rdrr.io/r/base/summary.html) gives the
 table of coefficients.
 
+## Details
+
+**Model.** \\v \sim N(Z\beta, \sigma^2 V\_\theta)\\, \\V\_\theta =
+R\_\phi + \nu I\\, \\(R\_\phi)\_{ij} = \exp(-h\_{ij}/\phi)\\,
+\\h\_{ij}\\ the Euclidean distance, \\\theta = (\phi, \nu)\\, \\Z\\ of
+rank \\p \< n\\. So the partial sill is \\\sigma^2\\, the nugget
+\\\tau^2 = \nu \sigma^2\\ and the total sill \\\sigma^2 + \tau^2\\;
+`phi` is a scale, as in
+[`sglmx()`](https://rootcoder007.github.io/crimlab/reference/sglmx.md).
+
+**Estimator.** For fixed \\\theta\\, \\\hat\beta(\theta) = (Z^\top
+V^{-1} Z)^{-1} Z^\top V^{-1} v\\, \\Q(\theta) = (v - Z\hat\beta)^\top
+V^{-1} (v - Z\hat\beta)\\ and \\\hat\sigma^2(\theta) = Q/(n - p)\\, the
+restricted (residual) maximum likelihood value. The objective is the
+negative restricted log-likelihood with \\\sigma^2\\ profiled out, up to
+the constant \\-\tfrac12 \log\|Z^\top Z\|\\: \$\$-\ell_R(\theta) =
+\tfrac{1}{2}\big\[\log\|V\_\theta\| + \log\|Z^\top V\_\theta^{-1} Z\| +
+(n - p)\log(2\pi\hat\sigma^2(\theta)) + (n - p)\big\].\$\$ It is
+minimised over \\(\log\phi, \log\nu)\\ by the Nelder-Mead simplex of
+[`optim()`](https://rdrr.io/r/stats/optim.html) (reflection 1,
+contraction 0.5, expansion 2; first simplex step \\0.1 \max_j
+\|\theta_j\|\\) from \\(\log(h\_{\max}/3), \log 0.1)\\, \\h\_{\max}\\
+the largest distance or 1 if smaller. It stops when the spread of the
+function values over the simplex is at most \\10^{-6}(\|f_0\| +
+10^{-6})\\, \\f_0\\ the value at the start, as
+[`optim()`](https://rdrr.io/r/stats/optim.html) does (`conv = TRUE`), or
+after 400 evaluations or a shrink that fails to reduce the simplex
+(`conv = FALSE`: the best point found is still returned). A \\\theta\\
+at which \\V\\ is not numerically positive definite, or \\\hat\sigma^2
+\le \sqrt{\epsilon}\max(1, \lVert L^{-1} v \rVert^2 / n)\\ (\\L\\ the
+Cholesky factor of \\V\\), is given the value \\10^{12}\\. Each
+evaluation is \\O(n^3)\\.
+
+**Variance.** At \\\hat\theta\\, \$\$\mathrm{se}(\hat\beta_j) =
+\sqrt{\hat\sigma^2 \[(Z^\top V\_{\hat\theta}^{-1} Z)^{-1}\]\_{jj}},\$\$
+which treats \\\theta\\ as known (no Kenward-Roger or similar
+correction). [`summary()`](https://rdrr.io/r/base/summary.html) gives
+the Wald ratio `z = est / se`; no p-value, interval, likelihood or
+standard error of \\\hat\theta\\ is returned.
+
+**Relation to other software.** The estimates agree with the REML fit of
+`geoR::likfit(lik.method = "REML")` with an exponential covariance and
+an estimated nugget to the tolerance of the two optimisers
+(`tau2 / sigma2` is geoR's relative nugget).
+
+## Setting and notation
+
+As in
+[`sglmx()`](https://rootcoder007.github.io/crimlab/reference/sglmx.md),
+with the nugget ratio \\\nu\\, \\\tau^2 = \nu \sigma^2\\ and \\\theta =
+(\phi, \nu)\\.
+
+## Assumptions
+
+A Gaussian process with exponential covariance plus independent
+measurement error, isotropic and stationary; REML treats \\\theta\\ as
+known in the standard errors.
+
 ## References
 
 Patterson, H. D. and Thompson, R. (1971). Recovery of inter-block

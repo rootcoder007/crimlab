@@ -33,6 +33,31 @@ A data frame with one row per dyad: `off`, `vic`, `count`, `rtoff`,
 `rtpair`, `nulloff` (the rate per offender under random mixing) and
 `ratio` (`rtpair` over the pooled pair rate; 1 under random mixing).
 
+## Details
+
+With \\y\_{ab}\\ the offences by group \\a\\ against group \\b\\,
+populations \\P_a\\ and \\P = \sum_a P_a\\, the pairs exposed are
+\\E\_{ab} = P_a P_b / P\\; the rates are \\y\_{ab} / P_a\\ per offender
+and \\y\_{ab} / E\_{ab}\\ per pair, and `ratio` is the rate per pair
+over the pooled \\\sum y / \sum E\\.
+
+## Setting and notation
+
+Groups \\a, b\\, \\y\_{ab}\\, \\P_a\\, \\E\_{ab}\\ as above; `nulloff`
+is \\(\sum y / \sum E) P_b / P\\, the rate per offender under random
+mixing.
+
+## Algorithm
+
+Closed forms over the \\K^2\\ dyads, rows matched to `pop` by name when
+named.
+
+## Assumptions
+
+Random mixing (every offender-victim pair equally likely to meet) is the
+null; real contact follows residence and routine, so a ratio above 1
+measures departure from random mixing, not preference.
+
 ## References
 
 O'Brien, R. M. (1987). The interracial nature of violent crimes: a

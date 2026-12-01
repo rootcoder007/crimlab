@@ -2,13 +2,15 @@
 
 How many offenders, victims or incidents no list records, from the
 overlap of two or three lists (police records, hospital records, a
-survey). With two lists the Lincoln-Petersen estimate `n1 n2 / m`
+survey). With \\n_1\\ and \\n_2\\ on the two lists and \\m\\ on both,
+the Lincoln-Petersen estimate \\\hat N = n_1 n_2 / m\\ (Lincoln 1930)
 assumes the lists are independent; when being on one list changes the
-odds of being on the other by at most a factor `kappa`, the truth lies
-within `[n1 n2 / (kappa m), kappa n1` `n2 / m]` (`lower`, `upper`), and
-no data can narrow that box. Chapman's estimate
-`(n1 + 1)(n2 + 1) / (m + 1) - 1` is nearly unbiased, with Seber's
-standard error.
+odds of being on the other by at most a factor \\\kappa\\ = `kappa`, the
+truth lies within \\\[n_1 n_2 / (\kappa m), \kappa n_1 n_2 / m\]\\
+(`lower`, `upper`), and no data can narrow that box. Chapman's estimate
+and Seber's standard error are \$\$\tilde N = \frac{(n_1 + 1)(n_2 +
+1)}{m + 1} - 1, \qquad \mathrm{se} = \sqrt{\frac{(n_1 + 1)(n_2 +
+1)(n_1 - m)(n_2 - m)}{(m + 1)^2 (m + 2)}}.\$\$
 
 ## Usage
 
@@ -28,12 +30,12 @@ crcap(x, kappa = 1, int = NULL)
 - kappa:
 
   The largest factor by which being on one list changes the odds of
-  being on the other: one number from 1 (two lists).
+  being on the other: one number from 1 (two lists). Default `1`.
 
 - int:
 
-  `NULL`, or three-way log interactions at which to give the missing
-  cell (three lists).
+  `NULL` (no `sens`), or three-way log interactions at which to give the
+  missing cell (three lists).
 
 ## Value
 
@@ -48,13 +50,40 @@ An object of class `crcap`, a list: `type` (`"two"` or `"three"`);
 
 With three lists the seven observed cells identify the never-listed cell
 only under an assumption on the three-way interaction of a log-linear
-model: with none, it is `m100 m010 m001 m111 / (m110` `m101 m011)`, and
-a three-way log interaction `t` multiplies it by `exp(-t)`; `int` gives
+model: with none, it is \$\$\hat m\_{000} = \frac{m\_{100}\\ m\_{010}\\
+m\_{001}\\ m\_{111}}{m\_{110}\\ m\_{101}\\ m\_{011}},\$\$ and a
+three-way log interaction \\t\\ multiplies it by \\e^{-t}\\; `int` gives
 that sensitivity. The pairwise estimates are given beside it, each at
 least the number seen on either of its two lists (`floor`). See
 `proof("crcap")`.
 
+Every estimate assumes a closed population (no one joins or leaves
+between the lists) and that each person is matched correctly across
+them; the dark number it gives is a model's figure, not a count.
+
+## Setting and notation
+
+A closed population of \\N\\ (the estimand); two lists of sizes \\n_1,
+n_2\\ with \\m\\ on both; with three lists, \\m\_{abc}\\ the number on
+list 1 (\\a = 1\\) or not (\\a = 0\\), and so on, \\m\_{000}\\
+unobserved; \\\kappa \ge 1\\ the bound on the odds ratio between the
+lists; \\t\\ a three-way log interaction.
+
+## Algorithm
+
+Closed forms: the Lincoln-Petersen and Chapman estimates, Seber's
+standard error, the bounds by \\\kappa\\; with three lists the
+no-three-way-interaction estimate of \\m\_{000}\\ and its value at each
+`int`, the total \\\sum m\_{abc}\\ plus it, and the pairwise
+Lincoln-Petersen estimates on the margins (each floored at the number
+seen on either list). No model is fitted; the three-list estimate is the
+closed form of the log-linear model's MLE.
+
 ## References
+
+Lincoln, F. C. (1930). *Calculating Waterfowl Abundance on the Basis of
+Banding Returns*. Circular 118. Washington, DC: United States Department
+of Agriculture.
 
 Chapman, D. G. (1951). Some properties of the hypergeometric
 distribution with applications to zoological sample censuses.

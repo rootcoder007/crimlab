@@ -62,6 +62,14 @@ blkprm(d, "y", "t", "site", nperm = 999, seed = 1)
 #> blkprm: difference in means 0.9952, p = 0.001 (two.sided, 999 arrangements within 6 blocks)
 blkprm(d[1:12, ], "y", "t", "site", stat = "strat", exact = TRUE)$p
 #> [1] 0.01851852
+# the interval, in aligned ranks
+r <- blkprm(d[1:12, ], "y", "t", "site", stat = "rank", exact = TRUE,
+            ci = TRUE)
+c(r$ci, r$pone)
+#>         lo         hi    greater       less 
+#> 0.26594894 1.63272378 0.01388889 0.99074074
+try(blkprm(d, "y", "t", "site", nperm = 1e6, ci = TRUE))
+#> Error : blkprm: with `ci = TRUE` the units times the arrangements must be at most 10000000.
 ```
 
 ### Power of the one-way analysis of variance
@@ -146,11 +154,13 @@ falsctl(d, "arrest", "t", c("prior", "height"), x = "age")
 Plants effects of known size in the real data and checks that the
 analysis finds them: the outcome is shuffled across rows, which removes
 whatever association it had with the treatment and the covariates while
-keeping its distribution, an effect `eff` is added to the treated (y\* =
-shuffled y + eff d), and the analysis is run again, `nrep` times for
-each effect. An analysis that is biased, or whose intervals are too
-narrow, shows it here on data where the truth is known, a positive
-control in the sense of Lipsitch, Tchetgen Tchetgen and Cohen (2010).
+keeping its distribution, an effect `eff` is added to the treated
+(y\*\_i = y_pi(i) + eff d_i, with pi a random permutation of the rows
+and eff the planted effect), and the analysis is run again, `nrep` times
+for each effect. An analysis that is biased, or whose intervals are too
+narrow, shows it here on data where the truth is known: a positive
+control, the counterpart of the negative controls of Lipsitch, Tchetgen
+Tchetgen and Cohen (2010).
 
 ``` r
 
@@ -208,6 +218,215 @@ head(s$spec)
 #> 6 FALSE
 ```
 
+### Randomisation test and interval for two arms
+
+[`rndtst()`](https://rootcoder007.github.io/crimlab/reference/rndtst.md):
+The randomisation test of a two-arm experiment that was completely
+randomised, paired or randomised in blocks, with the interval for a
+constant effect that the test gives when inverted.
+[`blkprm()`](https://rootcoder007.github.io/crimlab/reference/blkprm.md)
+runs the same test on a data frame: with every assignment enumerated,
+its `stat = "strat"` and `"rank"` with `ci = TRUE` give the statistic
+and interval of `stat = "diff"` and `"rank"` here, and twice the smaller
+of its `pone` is the two-sided `p` here; its own `p` counts \|T^(\*)\|
+\>= \|T\|, and it draws assignments with another generator.
+
+``` r
+
+# ten units, five treated: 252 assignments, all enumerated
+y <- c(12, 15, 9, 14, 18, 7, 10, 8, 11, 6)
+tr <- c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0)
+rndtst(y, tr)$tab
+#>   est stat          p lo  hi
+#> 1 5.2  5.2 0.03174603  1 9.5
+# six pairs (64 assignments)
+rndtst(c(5, 3, 6, 4, 9, 6, 4, 4, 7, 5, 8, 5), rep(c(1, 0), 6),
+       block = rep(1:6, each = 2), stat = "rank")$tab
+#>   est     stat      p            lo hi
+#> 1   2 5.833333 0.0625 -4.475587e-16  3
+# more assignments than nperm: drawn
+set.seed(2)
+z <- rep(0:1, 20)
+rndtst(rnorm(40) + 0.5 * z, z, nperm = 999, seed = 3)$tab
+#>          est       stat     p        lo        hi
+#> 1 -0.3758154 -0.3758154 0.256 -1.037204 0.2748619
+try(rndtst(y, rep(1, 10)))
+#> Error : rndtst: `tr` must hold treated and control units.
+# a paired audit: callbacks of 40 pairs of testers
+cb <- c(rep(c(1, 1), 8), rep(c(1, 0), 20), rep(c(0, 1), 8),
+        rep(c(0, 0), 4))
+rndtst(cb, rep(c(1, 0), 40), block = rep(1:40, each = 2),
+       stat = "ratio")$tab
+#>    est stat          p       lo       hi
+#> 1 1.75  2.5 0.03569814 1.054788 6.562208
+```
+
+### Latin and Graeco-Latin squares
+
+[`ltnsq()`](https://rootcoder007.github.io/crimlab/reference/ltnsq.md):
+Builds a randomised Latin square, or a Graeco-Latin square, for an
+experiment with two blocking factors (rows and columns: officers and
+shifts, districts and months), and analyses one that was run. In a Latin
+square of order k each of k treatments appears once in every row and
+every column; a Graeco-Latin square adds a second set of k symbols (a
+third blocking factor, written in lower case), each once in every row
+and column and once with every treatment (Montgomery 2013, ch. 4; Taback
+2022, ch. 5).
+
+``` r
+
+s <- ltnsq(5, seed = 1)
+s$sq
+#>      [,1] [,2] [,3] [,4] [,5]
+#> [1,] "C"  "E"  "B"  "D"  "A" 
+#> [2,] "E"  "A"  "D"  "C"  "B" 
+#> [3,] "D"  "C"  "A"  "B"  "E" 
+#> [4,] "B"  "D"  "E"  "A"  "C" 
+#> [5,] "A"  "B"  "C"  "E"  "D"
+ltnsq(4, graeco = TRUE, seed = 2)$gk
+#>      [,1] [,2] [,3] [,4]
+#> [1,] "d"  "b"  "a"  "c" 
+#> [2,] "c"  "a"  "b"  "d" 
+#> [3,] "a"  "c"  "d"  "b" 
+#> [4,] "b"  "d"  "c"  "a"
+# analyse the square that was built, with made-up outcomes
+d <- s$design
+set.seed(3)
+d$y <- 10 + match(d$trt, LETTERS) + rnorm(25)
+a <- ltnsq(y = d$y, row = d$row, col = d$col, trt = d$trt)
+a$tab
+#>     source df        ss         ms         f            p
+#> row    row  4  2.992855  0.7482139  1.334241 3.130690e-01
+#> col    col  4  3.013380  0.7533450  1.343391 3.100826e-01
+#> trt    trt  4 49.418574 12.3546435 22.031238 1.861467e-05
+#>      resid 12  6.729341  0.5607785        NA           NA
+a$hsd
+#>    pair      diff          lo       hi            p
+#> 1   B-A 0.5138479 -0.99576850 2.023464 8.108374e-01
+#> 2   C-A 1.4953117 -0.01430477 3.004928 5.262999e-02
+#> 3   D-A 2.3811857  0.87156930 3.890802 2.226315e-03
+#> 4   E-A 3.9551324  2.44551596 5.464749 1.968593e-05
+#> 5   C-B 0.9814637 -0.52815272 2.491080 2.918745e-01
+#> 6   D-B 1.8673378  0.35772135 3.376954 1.369888e-02
+#> 7   E-B 3.4412845  1.93166802 4.950901 7.972580e-05
+#> 8   D-C 0.8858741 -0.62374237 2.395491 3.816097e-01
+#> 9   E-C 2.4598207  0.95020429 3.969437 1.702992e-03
+#> 10  E-D 1.5739467  0.06433022 3.083563 3.966754e-02
+try(ltnsq(6, graeco = TRUE))
+#> Error : ltnsq: no Graeco-Latin square of order 6 exists.
+```
+
+### Two-level factorial designs and their effects
+
+[`fct2k()`](https://rootcoder007.github.io/crimlab/reference/fct2k.md):
+Builds the 2^k factorial design, or the 2^{k-p} fraction given its
+generators, with its defining relation, aliases and resolution, and
+estimates the main effects and interactions from the responses (Box,
+Hunter and Hunter 2005, ch. 5-6; Taback 2022, ch. 6).
+
+``` r
+
+fct2k(3)$design
+#>    A  B  C
+#> 1 -1 -1 -1
+#> 2  1 -1 -1
+#> 3 -1  1 -1
+#> 4  1  1 -1
+#> 5 -1 -1  1
+#> 6  1 -1  1
+#> 7 -1  1  1
+#> 8  1  1  1
+# a half fraction of five factors, resolution V
+f <- fct2k(5, gen = "E = ABCD")
+f$defrel
+#> [1] "I = ABCDE"
+f$res
+#> [1] 5
+head(f$alias)
+#>   effect alias
+#> 1      A  BCDE
+#> 2      B  ACDE
+#> 3     AB   CDE
+#> 4      C  ABDE
+#> 5     AC   BDE
+#> 6     BC   ADE
+# an unreplicated 2^4 (filtration rates)
+y <- c(45, 71, 48, 65, 68, 60, 80, 65, 43, 100, 45, 104, 75, 86, 70, 96)
+e <- fct2k(4, y = y)
+e$eff[abs(e$eff$est) > e$me, ]
+#>   effect     est    se         t  p
+#> 1      A  21.625 2.625  8.238095 NA
+#> 4      C   9.875 2.625  3.761905 NA
+#> 5     AC -18.125 2.625 -6.904762 NA
+#> 8      D  14.625 2.625  5.571429 NA
+#> 9     AD  16.625 2.625  6.333333 NA
+try(fct2k(4, gen = "AE"))
+#> Error : fct2k: the word of `gen` for factor D must hold distinct letters of ABC.
+```
+
+### Blinding indices of a blinded trial
+
+[`blndix()`](https://rootcoder007.github.io/crimlab/reference/blndix.md):
+How well a trial kept its participants (or its assessors) from knowing
+their arm, from their answers to “which treatment do you think you
+received?”: James’ index for the whole trial and Bang’s index for each
+arm. Blinding is part of the design that the CONSORT statement asks
+trials to report (Schulz, Altman and Moher 2010, item 11) and one of the
+main techniques of ICH E9 against bias (1998, sec. 2.3.1).
+
+``` r
+
+# the CRISP trial (Bang et al. 2004, table 7)
+x <- matrix(c(82, 29, 170, 27, 25, 83), 2, byrow = TRUE,
+            dimnames = list(c("treatment", "control"),
+                            c("treatment", "control", "dk")))
+blndix(x)
+#>   index       arm         est         se         lo         hi   n
+#> 1 james       all  0.76151711 0.02136001  0.7196523 0.80338195 416
+#> 2  bang treatment  0.18861210 0.03576531  0.1185134 0.25871082 281
+#> 3  bang   control -0.01481481 0.05340035 -0.1194776 0.08984796 135
+try(blndix(x[, 1:2]))
+#> Error : blndix: `x` must be a 2 x 3 table of counts: arms (treatment, control) by guesses (treatment, control, don't know).
+```
+
+### Covariate-adjusted effect of a randomised trial
+
+[`rctanc()`](https://rootcoder007.github.io/crimlab/reference/rctanc.md):
+The average effect of a two-arm randomised trial adjusted for baseline
+covariates in closed form: Lin’s regression with treatment-by-covariate
+interactions and HC2 standard errors, with the unadjusted difference in
+means beside it, and for a 0/1 outcome the risk difference by
+standardisation.
+[`rcttml()`](https://rootcoder007.github.io/crimlab/reference/rcttml.md)
+with inter = TRUE, se = “hc2” gives the same Lin estimate and HC2 error
+in its `gcomp` row, beside the targeted maximum likelihood estimate;
+[`rctanc()`](https://rootcoder007.github.io/crimlab/reference/rctanc.md)
+gives it in closed form without fitting that estimate, as the
+regulators’ guidance describes (FDA 2023), and
+[`cbatt()`](https://rootcoder007.github.io/crimlab/reference/cbatt.md)
+with `est = "gcomp"` gives Lin’s point estimate with a bootstrap
+standard error.
+
+``` r
+
+set.seed(1)
+x <- cbind(age = rnorm(120, 30, 8), prior = rpois(120, 2))
+tr <- rep(0:1, 60)
+y <- 5 + 2 * tr + 0.1 * x[, 1] - 0.5 * x[, 2] + rnorm(120)
+rctanc(y, tr, x)$tab
+#>   method      est        se       lo       hi            p
+#> 1    lin 2.059519 0.1901024 1.686925 2.432113 2.382329e-27
+#> 2  unadj 1.987985 0.2661348 1.466370 2.509599 8.029132e-14
+yb <- rbinom(120, 1, plogis(-1 + tr + 0.3 * x[, 2]))
+rctanc(yb, tr, x, fam = "binomial")$tab
+#>   method       est         se          lo        hi         p
+#> 1    lin 0.1276298 0.08788938 -0.04463018 0.2998899 0.1464559
+#> 2  unadj 0.1333333 0.09040607 -0.04385931 0.3105260 0.1402590
+#> 3  gcomp 0.1297674 0.08539916 -0.03761186 0.2971467 0.1286267
+try(rctanc(y, tr, cbind(x, x[, 1])))
+#> Error : rctanc: the covariates are collinear, over both arms or within one.
+```
+
 ## Policy evaluation
 
 ### A simulated policy panel for the examples
@@ -215,10 +434,10 @@ head(s$spec)
 [`polex()`](https://rootcoder007.github.io/crimlab/reference/polex.md):
 Twenty districts in four regions over 36 months; a reform adopted region
 by region in three stages (months 13, 19 and 25), with the fourth region
-never adopting it; crime and arrest rates and counts. The numbers are
-made up, with a known effect of the reform (a fall of 3 in the crime
-rate per 100,000), so the examples and tests can check that each
-estimator recovers it.
+never adopting it; crime counts, crime rates and arrest rates. The
+numbers are made up, with a known effect of the reform (a fall of 3 in
+the crime rate per 100,000), so the examples and tests can check that
+each estimator recovers it.
 
 ``` r
 
@@ -441,6 +660,17 @@ s$path
 #> 13 2022 21.42017 25.88213 -4.4619607
 #> 14 2023 22.24061 25.28897 -3.0483649
 #> 15 2024 22.15029 25.29182 -3.1415360
+# with a predictor: a share of young residents, say
+d$young <- 0.2 + i / 100 + (d$year - 2010) / 1000
+synthc(d$rate, d$town, d$year, d$first, x = d$young, v = 5)$weights
+#>   unit w
+#> 1    B 1
+#> 2    C 0
+#> 3    D 0
+#> 4    E 0
+#> 5    F 0
+#> 6    G 0
+#> 7    H 0
 ```
 
 ``` r
@@ -531,4 +761,33 @@ wystep(c(2.5, 0.4, -2.1), null)
 #> 1  2.5 0.012 0.044
 #> 2  0.4 0.694 0.694
 #> 3 -2.1 0.040 0.081
+```
+
+### Matrix completion with a nuclear-norm penalty for panel data
+
+[`mcnnm()`](https://rootcoder007.github.io/crimlab/reference/mcnnm.md):
+Estimates the effect of a treatment on the treated cells of a panel by
+imputing their untreated outcomes from a low-rank matrix plus unit and
+time effects fitted to the untreated cells, with the nuclear norm of the
+low-rank part penalised (the MC-NNM estimator of Athey, Bayati,
+Doudchenko, Imbens and Khosravi 2021). Any pattern of treatment is
+allowed (staggered or switching on and off); the penalty is chosen by
+cross-validation over held-out untreated cells unless given.
+
+``` r
+
+set.seed(1)
+nu <- 20
+nt <- 12
+l <- tcrossprod(rnorm(nu), rnorm(nt))
+p <- expand.grid(unit = seq_len(nu), time = seq_len(nt))
+p$trt <- as.numeric(p$unit <= 4 & p$time > 8)
+p$y <- l[cbind(p$unit, p$time)] + p$unit / 10 + 2 * p$trt +
+  rnorm(nrow(p), sd = 0.1)
+# a given penalty; leave `lam` out to choose it by cross-validation
+f <- mcnnm(p$y, p$unit, p$time, p$trt, lam = 0.005)
+f
+#> mcnnm: matrix completion, 20 units, 12 times, 16 treated cells
+#> lambda 0.005, rank of L 3
+#> effect on the treated cells: 2.018
 ```

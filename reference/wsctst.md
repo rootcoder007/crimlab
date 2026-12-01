@@ -9,12 +9,17 @@ those of `x`, without a constant, which differencing removes (Drukker
 2003, sec. 2); without serial correlation the residuals `e_it` of
 consecutive differences correlate at -0.5, so `e_it` is regressed on
 `e_i,t-1` with the variance clustered by unit, and the coefficient is
-tested against -0.5: `F = ((coef + 0.5) / se)^2` on 1 and `G - 1`
-degrees of freedom, `G` the units with a pair. A difference needs the
-period before, so a gap removes two differences and the pairs that use
-them. Drukker does not say whether the second regression has a constant;
-`cons = FALSE` (the default) leaves it out, since the residuals of the
-first have none to absorb.
+tested against -0.5: \$\$\Delta\hat e\_{it} = \rho \\ \Delta\hat
+e\_{i,t-1} + \epsilon\_{it}, \qquad F = \Big(\frac{\hat\rho +
+0.5}{se(\hat\rho)}\Big)^2\$\$ (\\\Delta\hat e\\ the residuals `e_it` of
+the differenced regression) on 1 and `G - 1` degrees of freedom, `G` the
+units with a pair; a small p-value says the errors in levels are
+serially correlated, and standard errors that assume no serial
+correlation are then too small. A difference needs the period before, so
+a gap removes two differences and the pairs that use them. Drukker does
+not say whether the second regression has a constant; `cons = FALSE`
+(the default) leaves it out, since the residuals of the first have none
+to absorb.
 
 ## Usage
 
@@ -31,7 +36,8 @@ wsctst(y, x = NULL, unit, time, cons = FALSE, ssc = "cr1")
 - x:
 
   `NULL` or the regressors: a numeric matrix or data frame, one row per
-  row of `y`.
+  row of `y`. With `NULL`, the default, the first differences of `y` are
+  the residuals of the first regression.
 
 - unit:
 
@@ -44,10 +50,12 @@ wsctst(y, x = NULL, unit, time, cons = FALSE, ssc = "cr1")
 - cons:
 
   `TRUE` for a constant in the regression of the residual on its lag.
+  Default `FALSE`.
 
 - ssc:
 
-  `"cr1"` or `"none"`: the small-sample factor of the variance.
+  `"cr1"` or `"none"`: the small-sample factor of the variance. Default
+  `"cr1"`.
 
 ## Value
 
@@ -55,6 +63,27 @@ An object of class `wsctst`, a list: `stat`, a named vector (`F`, `df1`,
 `df2`, `p`, `coef` the coefficient of the lagged residual, `se`,
 `pairs`, `clusters`, `ndiff` the differences); `coef`, the differenced
 regression (`term`, `est`, `se`), `NULL` without `x`; and `ssc`.
+
+## Setting and notation
+
+Units \\i\\ (\\G\\ with a pair of consecutive differences), periods
+\\t\\; \\\Delta\\ the first difference; \\H_0\\: the errors in levels
+are serially uncorrelated, so that \\\rho = -0.5\\.
+
+## Algorithm
+
+\(1\) Least squares of \\\Delta y\\ on \\\Delta x\\, no constant; (2)
+least squares of the residual on its lag (with `cons`, a constant too),
+the cluster-robust variance by unit with the factor of `ssc` (CR1:
+\\G/(G-1) \cdot (n-1)/(n-k)\\); (3) \\F\\ and \\p = P(F\_{1, G-1} \ge
+F)\\. Closed forms.
+
+## Assumptions
+
+Strictly exogenous regressors, many units (the clustered variance is
+asymptotic in \\G\\), and at least three periods per unit. The test has
+power against first-order autocorrelation; it is not a test of the
+model.
 
 ## References
 

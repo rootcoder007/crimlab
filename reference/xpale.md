@@ -24,7 +24,8 @@ print(x, ...)
 - x:
 
   The rows at which to predict: a numeric matrix, its column names those
-  `f` sees, no missing values.
+  `f` sees, no missing values; for
+  [`print()`](https://rdrr.io/r/base/print.html), a result of `xpale()`.
 
 - f:
 
@@ -40,11 +41,12 @@ print(x, ...)
 - y:
 
   The outcome at the rows of `x`, needed only to fit the learners named
-  in `f`.
+  in `f` (default `NULL`).
 
 - nbin:
 
-  The intervals asked for: one whole number from 1 to 67108864.
+  The intervals asked for: one whole number from 1 to 67108864 (default
+  10).
 
 - lctl:
 
@@ -52,7 +54,8 @@ print(x, ...)
   of
   [`suplrn()`](https://rootcoder007.github.io/crimlab/reference/suplrn.md)
   (`fam`, `nfold`, `fold`, `disc`, `alpha`, `nlam`, `nfin`, `ntree`,
-  `mtry`, `seed`); empty for a function.
+  `mtry`, `seed`); empty for a function (default
+  [`list()`](https://rdrr.io/r/base/list.html)).
 
 - ...:
 
@@ -76,6 +79,23 @@ lower edge too. The effects are centred so that their mean over the
 rows, the effect taken as linear within each interval, is 0: the
 centring of the authors' 'ALEPlot'. The rows are written and the effects
 accumulated in the compiled core; `f` is called once on all the rows.
+
+With edges \\z_0 \< \ldots \< z_K\\, \\N_k\\ the rows in interval
+\\(z\_{k-1}, z_k\]\\ and \\\hat f(x_i; z)\\ the prediction at row \\i\\
+with the input set to \\z\\, \$\$eff_k = \frac{1}{\|N_k\|} \sum\_{i \in
+N_k} \[\hat f(x_i; z_k) - \hat f(x_i; z\_{k-1})\], \quad A_k = \sum\_{l
+\le k} eff_l,\$\$ \\A_0 = 0\\, and `ale` is \\A_k - \frac{1}{n} \sum_l
+\|N_l\| (A\_{l-1} + A_l) / 2\\; an empty interval has \\eff = 0\\.
+
+**Notation.** As above: edges \\z_k\\, bins \\N_k\\.
+
+**Algorithm.** Two calls of `f` per bin (the rows of the bin set to each
+edge), the mean differences accumulated and centred.
+
+**Assumptions.** The explanation describes the prediction function `f`
+on these rows, not the world: it is not causal, and where inputs are
+correlated, setting one while holding the others makes rows the data
+never contain.
 
 ## References
 

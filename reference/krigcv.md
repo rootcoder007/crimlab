@@ -36,12 +36,54 @@ krigcv(x, y = NULL, v, nugget = 0, sill = 1, range = 1)
 - nugget, sill, range:
 
   The covariance: `nugget` from 0, `sill` at least `nugget`, `range`
-  positive.
+  positive. Defaults `sill = 1`, `range = 1`.
 
 ## Value
 
 A list of class `krigcv`: `mspe`, `rmspe`, `mae` and `resid` (the
 leave-one-out residuals).
+
+## Details
+
+The model and the covariance \\C(h) = c_1 e^{-h/a} + c_0 \mathbf{1}\\h =
+0\\\\ are those of
+[`bkrig()`](https://rootcoder007.github.io/crimlab/reference/bkrig.md)
+(\\c_0\\ = `nugget`, \\c_1\\ = `sill - nugget`, \\a\\ = `range`). For
+each \\i\\, the ordinary kriging weights \\\lambda^{(-i)}\\ of the other
+\\n - 1\\ points solve \$\$\begin{pmatrix} \mathbf{C}\_{-i} & \mathbf{1}
+\\ \mathbf{1}^\top & 0 \end{pmatrix} \begin{pmatrix} \lambda^{(-i)} \\ m
+\end{pmatrix} = \begin{pmatrix} c\_{-i}(s_i) \\ 1 \end{pmatrix},\$\$
+\\\mathbf{C}\_{-i}\\ the covariance matrix of the other points and
+\\c\_{-i}(s_i)\\ their covariances with \\s_i\\ (without the nugget
+unless a point coincides with \\s_i\\). Then \$\$r_i = Z(s_i) - \sum\_{j
+\ne i} \lambda^{(-i)}\_j Z(s_j), \quad \mathrm{mspe} = \frac{1}{n}\sum_i
+r_i^2, \quad \mathrm{rmspe} = \sqrt{\mathrm{mspe}}, \quad \mathrm{mae} =
+\frac{1}{n}\sum_i \|r_i\|.\$\$ Each of the \\n\\ systems is solved
+afresh by LU with partial pivoting, \\O(n^4)\\ in all. The kriging
+variances are not returned, so standardised residuals are not formed. At
+least 3 points are needed; a singular system (two points at the same
+place with `nugget = 0`) is refused. The residuals equal `residual` of
+`gstat::krige.cv()` with
+`vgm(psill = sill - nugget, "Exp", range, nugget)`.
+
+## Setting and notation
+
+As in
+[`bkrig()`](https://rootcoder007.github.io/crimlab/reference/bkrig.md);
+\\\hat Z\_{-i}(s_i)\\ the ordinary kriging prediction of \\v_i\\ from
+the other \\n - 1\\ values, \\r_i = v_i - \hat Z\_{-i}(s_i)\\;
+\\\mathrm{mspe} = n^{-1} \sum r_i^2\\, \\\mathrm{rmspe} =
+\sqrt{\mathrm{mspe}}\\, \\\mathrm{mae} = n^{-1} \sum \|r_i\|\\.
+
+## Algorithm
+
+\\n\\ ordinary kriging fits, each leaving one point out.
+
+## Assumptions
+
+Those of
+[`bkrig()`](https://rootcoder007.github.io/crimlab/reference/bkrig.md);
+the criterion compares covariance parameters on the same data.
 
 ## References
 

@@ -57,6 +57,7 @@ didfe(
   `NULL` or time-varying controls: a data frame or list of columns, a
   numeric matrix, or one vector, one value per row. Factor, text and
   logical columns enter as indicators of each level but the first.
+  `NULL`, the default, fits no controls.
 
 - clus:
 
@@ -65,51 +66,54 @@ didfe(
 
 - w:
 
-  `NULL` or weights from 0, one per row (population, matching weights);
-  rows of weight 0 take no part.
+  `NULL` (the default: every row weight 1) or weights from 0, one per
+  row (population, matching weights); rows of weight 0 take no part.
 
 - fe:
 
   `"both"` (unit and period effects) or `"time"` (period effects only).
+  Default `"both"`.
 
 - fam:
 
   `"ols"` (least squares), `"pois"` (Poisson) or `"nb"` (negative
-  binomial) regression.
+  binomial) regression. Default `"ols"`.
 
 - expo:
 
-  `NULL` or the exposure of each row for counts (population,
-  person-days): positive numbers; its logarithm is the offset.
+  `NULL` (the default: no offset) or the exposure of each row for counts
+  (population, person-days): positive numbers; its logarithm is the
+  offset.
 
 - loo:
 
   `TRUE` for the estimate leaving out each ever-treated unit in turn.
+  Default `FALSE`.
 
 - bacon:
 
-  `TRUE` for the Goodman-Bacon decomposition.
+  `TRUE` for the Goodman-Bacon decomposition. Default `FALSE`.
 
 - mtch:
 
   `0`, or the number of comparison units matched to each treated unit
   before the fit (more than there are comparison units matches them
-  all).
+  all). Default `0`.
 
 - exact:
 
-  `NULL` or labels, constant within units: match only within them (a
-  region, a district).
+  `NULL` (the default: no exact groups) or labels, constant within
+  units: match only within them (a region, a district).
 
 - calip:
 
-  `NULL` or the largest distance of a match, in standard deviations of
-  the distances.
+  `NULL` (the default: no caliper) or the largest distance of a match,
+  in standard deviations of the distances.
 
 - level:
 
   The confidence level of the intervals: one number strictly between 0
-  and 1.
+  and 1 (default 0.95).
 
 ## Value
 
@@ -125,20 +129,35 @@ is `Inf` for the never treated) and `match` (`treated`, `control`,
 
 ## Details
 
-The model is `y_it = b trt_it + adj_it'g +` `a_i + m_t + e_it`, fitted
-by least squares after the within transformation (alternating
-projections, so an unbalanced panel is fine; weights `w` give weighted
-least squares with weighted means). With `fe = "time"` the unit effects
-are left out. The variance is the cluster-robust CR1 estimator,
-`G / (G - 1) (n - 1) / (n - K)` times the sandwich, `K` counting the
-regressors, the constant, and the levels less one of each fixed effect
-not nested in a cluster; with two kinds of cluster it is `V1 + V2 - V12`
-(Cameron, Gelbach and Miller 2011) with `G` the smaller number of
-clusters. Tests and intervals use Student's t on `G - 1` degrees of
-freedom. These are the conventions of 'fixest' and Stata's 'reghdfe'.
-Fewer than ten clusters give a warning:
+The model is \$\$y\_{it} = \beta\\ d\_{it} + x\_{it}^\top \gamma +
+\alpha_i + \mu_t + \varepsilon\_{it},\$\$ with \\d\_{it}\\ the treatment
+`trt`, \\x\_{it}\\ the columns of `adj`, and \\\alpha_i\\, \\\mu_t\\ the
+unit and period effects; \\\beta\\ is the effect, in the units of `y`.
+It is fitted by least squares after the within transformation
+(alternating projections, so an unbalanced panel is fine; weights `w`
+give weighted least squares with weighted means). With `fe = "time"` the
+unit effects are left out. The variance is the cluster-robust CR1
+estimator, \$\$V = \frac{G}{G - 1} \frac{n - 1}{n - K} (\tilde X^\top
+\tilde X)^{-1} \Big(\sum_h \tilde X_h^\top \hat e_h \hat e_h^\top \tilde
+X_h\Big) (\tilde X^\top \tilde X)^{-1},\$\$ \\\tilde X\\ the demeaned
+regressors, \\\hat e_h\\ the residuals of cluster \\h\\, \\G\\ clusters,
+\\n\\ rows and \\K\\ counting the regressors, the constant, and the
+levels less one of each fixed effect not nested in a cluster; with two
+kinds of cluster it is \\V_1 + V_2 - V\_{12}\\ (Cameron, Gelbach and
+Miller 2011) with \\G\\ the smaller number of clusters. With `w`, the
+weights enter the bread and the scores as in weighted least squares.
+Tests and intervals use Student's t on `G - 1` degrees of freedom. These
+are the conventions of 'fixest' and Stata's 'reghdfe'. Fewer than ten
+clusters given in `clus` give a warning:
 [`wcbx()`](https://rootcoder007.github.io/crimlab/reference/wcbx.md) is
-the tool for so few.
+the tool for so few (the default clustering by unit does not warn). A
+variance that vanishes against the classical one (diagonal element below
+\\10^{-20}\\ times \\\hat\sigma^2 \[(\tilde X^\top \tilde
+X)^{-1}\]\_{jj}\\) is not an estimate: with two units in a design with
+unit and period effects the residuals and the demeaned regressors of the
+two units are opposite in each period, every cluster score is 0, and CR1
+is 0 by construction. Such terms get `NA` for `se`, `lo`, `hi`, `stat`
+and `p` (and `NaN` in `vcov`), with a warning.
 
 With `fam = "pois"` or `"nb"` the model is `E(y_it) = exp(b trt_it +`
 `adj_it'g + a_i + m_t)` times the exposure `expo`, fitted by maximum
@@ -178,6 +197,64 @@ then the weighted fit. Matching on the outcomes before treatment can
 bring in regression to the mean when units were chosen for an unusual
 pre-period (Daw and Hatfield 2018).
 
+The estimate is a causal effect only under parallel trends: without the
+policy, treated and comparison units would have moved alike. With
+adoption at different times and effects that change, the two-way
+estimate can weight some comparisons negatively; `bacon` shows them, and
+[`evtst()`](https://rootcoder007.github.io/crimlab/reference/evtst.md)
+and
+[`stgdid()`](https://rootcoder007.github.io/crimlab/reference/stgdid.md)
+look period by period.
+
+Errors: `trt` not 0 and 1 in some rows each; `fe`, `fam` not one of
+theirs; `expo` without `fam = "pois"` or `"nb"`; `bacon` or `mtch` with
+a count family, or on an unbalanced panel; `bacon` with `adj`, `w` or
+`fe = "time"`; `mtch` not a whole number from 0, with no unit never
+treated, no period before the first adoption, or pre-period outcomes
+collinear across units; `exact` or `calip` without `mtch`; `exact` not
+constant within units; `calip` below 0; no treated unit with a match;
+`level` not between 0 and 1.
+
+The two-way fixed-effects coefficient of a 2 x 2 design is the
+difference of differences, and unit and period effects cancel in it:
+`proof("didfe")`.
+
+Barocas, Hardt and Narayanan (2023, ch. 7, Table 7.1, row 2) use
+difference in differences to test the impact of blinding, and note that
+serially correlated outcomes complicate its standard error.
+
+## Setting and notation
+
+Units \\i\\, periods \\t\\, rows \\(i, t)\\ (\\n\\ of them), outcome
+\\y\_{it}\\, treatment \\d\_{it}\\ (the \\D\\ of the shared notation),
+adjustment columns \\x\_{it}\\, weights \\w\_{it}\\, clusters \\h = 1,
+\dots, G\\. The estimand under parallel trends and a common effect is
+the effect of treatment on the treated, \\\beta = E\[Y\_{it}(1) -
+Y\_{it}(0) \mid d\_{it} = 1\]\\.
+
+## Algorithm
+
+Least squares: every column demeaned by the two sets of effects by
+alternating projections (weighted means with `w`) until the change is
+below the tolerance, then the regression of \\\tilde y\\ on \\\tilde
+X\\, CR1 (and its two-way form), and the \\t\_{G-1}\\ intervals. Counts:
+the dummy-variable Poisson or negative binomial fit of
+[`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md)
+(iteratively reweighted least squares, relative deviance change below
+\\10^{-8}\\) after all-zero units and periods are dropped. The
+leave-one-out, Bacon and matched estimates rerun the least-squares fit
+on the subsets they define.
+
+## Assumptions
+
+Parallel trends (without treatment the treated and comparison units
+would have moved alike), no anticipation, and, for the two-way estimate
+to be the average effect, a constant effect: with staggered adoption and
+effects that change over time the coefficient mixes comparisons with
+already-treated units and can even take the wrong sign (the Bacon
+decomposition shows the weights). Clusters independent and numerous;
+serial correlation within units is what clustering by unit allows for.
+
 ## References
 
 Bertrand, M., Duflo, E. and Mullainathan, S. (2004). How much should we
@@ -199,13 +276,17 @@ panel data models. *Journal of Econometrics*, 90(1), 77-97.
 [doi:10.1016/S0304-4076(98)00033-5](https://doi.org/10.1016/S0304-4076%2898%2900033-5)
 
 Allison, P. D. and Waterman, R. P. (2002). Fixed-effects negative
-binomial regression models. *Sociological Methodology*, 32, 247-265.
+binomial regression models. *Sociological Methodology*, 32(1), 247-265.
 [doi:10.1111/1467-9531.00117](https://doi.org/10.1111/1467-9531.00117)
 
 Daw, J. R. and Hatfield, L. A. (2018). Matching and regression to the
 mean in difference-in-differences analysis. *Health Services Research*,
 53(6), 4138-4156.
 [doi:10.1111/1475-6773.12993](https://doi.org/10.1111/1475-6773.12993)
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
 
 ## Examples
 

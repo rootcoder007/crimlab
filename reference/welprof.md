@@ -55,9 +55,19 @@ welprof(
 
 ## Value
 
-A data frame of class `welprof`, wellness rows first, with the columns
-`group`, `indicator`, `side` (`"wellness"` or `"distress"`), `domain`,
-`estimate`, `lower`, `upper` and `usewithcau`;
+A data frame of class `c("welprof", "data.frame")`, one row per group
+and listed indicator present in `data`, with the columns `group`,
+`indicator`, `side` (`"wellness"` or `"distress"`) and `domain`
+(character; `NA` without `domain` or for an indicator it does not name),
+`estimate`, `lower` and `upper` (numeric, as published, in the units of
+`est`; `NA` where the quality flag
+([`qltyrcd`](https://rootcoder007.github.io/crimlab/reference/qltyrcd.md))
+says suppressed) and `usewithcau` (logical, `TRUE` where the flag is
+`"E"`). The rule of the order: the wellness indicators in the order of
+`well`, then the distress indicators in the order of `distress`; within
+an indicator, the groups in their order of first appearance in `data`.
+Rows are reordered and selected only: every number is copied, none
+computed.
 
 ## Details
 
@@ -80,6 +90,20 @@ these tables show between groups are the effects of colonial policy and
 of structural conditions, not of the people in the groups (Gabriel et
 al. 2022); their interpretation belongs with First Nations, Metis and
 Inuit communities.
+
+## Setting and notation
+
+Groups \\g\\, indicators on the wellness side (`well`) and the distress
+side (`distress`), each with its published estimate and limits; nothing
+is estimated.
+
+## Algorithm
+
+Selection and reordering of rows, by the rule of the value section.
+
+## Assumptions
+
+None: the numbers are copied as published.
 
 ## Acknowledgement
 

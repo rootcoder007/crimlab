@@ -47,14 +47,29 @@ cntreg(c(5, 12), c("a", "b"), expo = c(1000, 1500))
 #>   fit term irr       lo       hi         p   sep
 #>  pois    b 1.6 0.563681 4.541576 0.3772454 FALSE
 #>    nb    b  NA       NA       NA        NA FALSE
+# no group: rate ratios of the adjustment columns, and the test of
+# overdispersion
+r <- cntreg(d$n, adj = d[c("female", "year")])
+r$coef[r$coef$fit == "nb", ]
+#>   fit       term        est        se          z            p      irr        lo
+#> 5  nb  intercept 2.24673131 0.1620057 13.8682269 9.868617e-44 9.456774 6.8840425
+#> 6  nb female=yes 1.08762535 0.1499774  7.2519286 4.108785e-13 2.967220 2.2115089
+#> 7  nb  year=2022 0.13695191 0.1612903  0.8491018 3.958246e-01 1.146773 0.8359627
+#> 8  nb  year=2023 0.07550146 0.1635582  0.4616184 6.443550e-01 1.078425 0.7826524
+#>          hi
+#> 5 12.990997
+#> 6  3.981170
+#> 7  1.573142
+#> 8  1.485973
+c(r$lr, r$plr)
+#> [1] 0.01064134 0.45891924
+try(cntreg(d$n, adj = d["year"], ref = "a"))
+#> Error : cntreg: `ref` needs `grp`.
 ```
 
 ``` r
 
-res <- cntreg(c(5, 12), c("a", "b"), expo = c(1000, 1500))
-#> Warning: cntreg: the negative binomial fit failed (theta has no finite estimate); its
-#> rows are NA.
-plot(res)
+plot(r)
 ```
 
 ![](counts-rates-and-tables_files/figure-html/cntreg-plot-1.png)
@@ -110,7 +125,9 @@ The rate each group would have with the stratum make-up (age bands, say)
 of a standard population: the sum over strata of the standard’s weights
 times the group’s stratum rates. The interval is Fay and Feuer’s gamma
 interval; the ratio of two standardised rates has a log-normal interval
-and their difference a normal one.
+and their difference a normal one. Use it to compare groups whose
+make-up differs (an older population, say); the standardised rate is a
+summary for comparison, not a rate any group observed.
 
 ``` r
 
@@ -254,6 +271,100 @@ try(cramerv(1:4))
 #> Error : cramerv: `tbl` must be a two-way table of counts (a numeric matrix or a 2-d table).
 ```
 
+### Small-sample intervals for a proportion, a count or a rate
+
+[`smlci()`](https://rootcoder007.github.io/crimlab/reference/smlci.md):
+Confidence intervals for small counts: for a proportion of `x` events in
+`n` trials, and for a count `x` of events, or the rate `x / expo` when
+an exposure (person-years, a population) is given. The exact intervals,
+`"cp"` and `"garwood"`, cover at least as often as the level says; the
+others are approximate, their coverage near the level but below it at
+some values of the proportion or the mean. The usual interval, the
+estimate plus and minus a multiple of its standard error, covers far
+less often than it claims when `x` is small or near `n` (Brown, Cai and
+DasGupta 2001); a few deaths in custody, the escapes of one year or the
+complaints against one unit are such counts. Every argument is
+vectorised.
+
+``` r
+
+# 2 escapes in 40 transfers: five intervals
+for (m in c("wilson", "cp", "ac", "jeffreys", "midp")) {
+  print(smlci(2, 40, method = m))
+}
+#>   x  est         lo        hi
+#> 1 2 0.05 0.01382067 0.1650388
+#>   x  est          lo        hi
+#> 1 2 0.05 0.006113647 0.1691969
+#>   x  est          lo        hi
+#> 1 2 0.05 0.004959571 0.1738999
+#>   x  est         lo        hi
+#> 1 2 0.05 0.01053449 0.1508651
+#>   x  est          lo       hi
+#> 1 2 0.05 0.008469537 0.155517
+# as percentages, for several units at once
+smlci(c(0, 3, 12), c(25, 25, 60), per = 100)
+#>    x est        lo       hi
+#> 1  0   0  0.000000 13.31923
+#> 2  3  12  4.166817 29.95579
+#> 3 12  20 11.828505 31.78181
+# 4 deaths in custody over 18,250 person-years, per 100,000
+smlci(4, expo = 18250, per = 1e5)
+#>   x      est       lo       hi
+#> 1 4 21.91781 5.971865 56.11829
+smlci(4, expo = 18250, per = 1e5, method = "byar")
+#>   x      est       lo       hi
+#> 1 4 21.91781 5.896715 56.11371
+try(smlci(5, 4))
+#> Error : smlci: `x` must not be above `n`.
+```
+
+### Negative binomial regression
+
+[`nbreg()`](https://rootcoder007.github.io/crimlab/reference/nbreg.md):
+The NB2 regression of a count on covariates, with a log link and an
+optional exposure, by maximum likelihood: every coefficient with its
+standard error, z statistic and rate ratio, the dispersion with its
+standard error, the log-likelihood, and the likelihood-ratio test of the
+negative binomial against the Poisson model. Counts of offences by area
+or by person are nearly always overdispersed, the Poisson standard
+errors too small for them (Osgood 2000).
+[`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md)
+fits the same model for rate ratios between the groups of a table, with
+clusters and GEE, and needs a group; prefer this function for a
+regression on numeric covariates and the full table of coefficients, and
+[`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md)
+for rate ratios between groups and cluster-robust errors.
+
+``` r
+
+# burglaries in 20 areas by deprivation and a policing scheme,
+# households in thousands as the exposure
+d <- data.frame(
+  n = c(0, 15, 1, 22, 0, 2, 12, 1, 0, 5, 9, 2, 0, 7, 4, 1, 6, 0, 3, 3),
+  scheme = rep(c(0, 1), 10),
+  dep = c(2, 5, 1, 9, 3, 4, 12, 2, 1, 8, 7, 6, 3, 11, 5, 4, 9, 2, 13,
+          6) / 30,
+  hh = c(1.2, 0.8, 1, 1.5, 0.9, 1.1, 2, 0.7, 1, 1.3, 1.4, 0.9, 0.6, 1.8,
+         1, 0.8, 1.2, 0.5, 2.2, 1)
+)
+r <- nbreg(d$n, d[c("scheme", "dep")], expo = d$hh)
+r$coef
+#>          term        est        se          z           p         irr        lo
+#> 1 (Intercept) -0.4628474 0.5843328 -0.7920954 0.428305049   0.6294887 0.2002640
+#> 2      scheme  0.8936689 0.4704232  1.8997127 0.057470837   2.4440803 0.9720543
+#> 3         dep  5.7862387 1.9469360  2.9719717 0.002958939 325.7853456 7.1729305
+#>             hi
+#> 1     1.978668
+#> 2     6.145262
+#> 3 14796.754436
+c(theta = r$theta, lr = r$lr, p = r$plr)
+#>        theta           lr            p 
+#> 1.447932e+00 3.319641e+01 4.165205e-09
+try(nbreg(c(0, 0, 0)))
+#> Error : nbreg: `y` has no events: every count is 0.
+```
+
 ## Concentration
 
 ### Concentration of crime across places, people or units
@@ -301,17 +412,17 @@ plot(r)
 ### Tail index of a heavy-tailed count
 
 [`hilltl()`](https://rootcoder007.github.io/crimlab/reference/hilltl.md):
-The exponent `alpha` of a power-law tail, `P(X = k)` proportional to
-`k^-alpha` above a threshold `xmin`, as when a few people account for
-most repeat placements or most steps of an offender’s path are short and
-a few very long (Clauset, Shalizi and Newman 2009). For counts the
-maximum likelihood estimate of the discrete law is the default, its
-normalising constant the Hurwitz zeta function `zeta(alpha, xmin)`;
-`approx = TRUE` gives the closed form with `xmin - 1/2`, and
-`discrete = FALSE` the continuous Hill estimator 1 + n / sum log(x /
-xmin) for measurements such as distances. `ks` is the Kolmogorov-Smirnov
-distance between the tail and the fitted law: an exponent is only as
-good as that fit. The values at or below 0 are left out.
+The exponent `alpha` of a power-law tail, P(X = k) proportional to
+k^-alpha above a threshold `xmin`, as when a few people account for most
+repeat placements or most steps of an offender’s path are short and a
+few very long (Clauset, Shalizi and Newman 2009). For counts the maximum
+likelihood estimate of the discrete law is the default, its normalising
+constant the Hurwitz zeta function zeta(alpha, xmin); `approx = TRUE`
+gives the closed form with xmin - 1/2, and `discrete = FALSE` the
+continuous Hill estimator for measurements such as distances. `ks` is
+the Kolmogorov-Smirnov distance between the tail and the fitted law: an
+exponent is only as good as that fit. The values at or below 0 are left
+out.
 
 ``` r
 
@@ -329,12 +440,12 @@ hilltl(k, xmin = 1)
 [`crcap()`](https://rootcoder007.github.io/crimlab/reference/crcap.md):
 How many offenders, victims or incidents no list records, from the
 overlap of two or three lists (police records, hospital records, a
-survey). With two lists the Lincoln-Petersen estimate n1 n2 / m assumes
-the lists are independent; when being on one list changes the odds of
-being on the other by at most a factor `kappa`, the truth lies within
-\[n1 n2 / (kappa m), kappa n1 n2 / m\] (`lower`, `upper`), and no data
-can narrow that box. Chapman’s estimate `(n1 + 1)(n2 + 1) / (m + 1) - 1`
-is nearly unbiased, with Seber’s standard error.
+survey). With n_1 and n_2 on the two lists and m on both, the
+Lincoln-Petersen estimate N = n1 n2 / m (Lincoln 1930) assumes the lists
+are independent; when being on one list changes the odds of being on the
+other by at most a factor kappa = `kappa`, the truth lies within \[n1 n2
+/ (kappa m), kappa n1 n2 / m\] (`lower`, `upper`), and no data can
+narrow that box.
 
 ``` r
 
@@ -533,15 +644,14 @@ plot(res)
 ### One call on a published table: check, change, rates and trend
 
 [`tabrpt()`](https://rootcoder007.github.io/crimlab/reference/tabrpt.md):
-The questions asked of a table an agency publishes are nearly always the
-same: are its categories sound, what changed from one period to the next
-and how sure can one be, what are the rates where there is a population,
-and does a short series trend.
 [`tabrpt()`](https://rootcoder007.github.io/crimlab/reference/tabrpt.md)
-answers them in one call on a table in long form (one row per period and
-group), with the steps a reviewer needs and that are easy to forget on a
-deadline: exact intervals and p-values adjusted over every comparison,
-and the envelope that rounding in the release allows.
+answers, in one call on a table in long form (one row per period and
+group), the usual questions about a table an agency publishes: are its
+categories sound, what changed from one period to the next and how sure
+can one be, what are the rates where there is a population, and does a
+short series trend. It includes the steps a reviewer needs and that are
+easy to forget on a deadline: exact intervals, p-values adjusted over
+every comparison, and the envelope that rounding in the release allows.
 
 ``` r
 

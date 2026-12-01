@@ -1,9 +1,14 @@
 # The Leroux precision matrix
 
 The precision of the area effects in the model of Leroux, Lei and
-Breslow (2000), `tau (rho Q + (1 - rho) I)`, with `Q = D - W` the
-Laplacian of the neighbour weights: independent effects at `rho = 0`,
-the intrinsic conditional autoregression at `rho = 1`.
+Breslow (2000), \$\$\tau \left(\rho Q + (1 - \rho) I\right), \qquad Q =
+D - W,\$\$ with \\W\\ the neighbour weights, \\D\\ the diagonal of their
+row sums and \\Q\\ the Laplacian: independent effects at `rho = 0`, the
+intrinsic conditional autoregression at `rho = 1`. Notation: areas \\i,
+j = 1, \dots, n\\, \\W = (w\_{ij})\\, \\D = \mathrm{diag}(\sum_j
+w\_{ij})\\. Algorithm: the dense matrix written out, \\O(n^2)\\.
+Assumptions: symmetric weights (the Laplacian is then positive
+semi-definite and the precision positive definite for `rho < 1`).
 
 ## Usage
 
@@ -26,7 +31,7 @@ lerprc(w, rho, tau = 1)
 
 - tau:
 
-  The precision: one positive number.
+  The precision: one positive number (default 1).
 
 ## Value
 

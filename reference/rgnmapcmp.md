@@ -43,6 +43,14 @@ survived a round trip through text is not reported as a change;
 everything else is compared as text after trimming. Two missing values
 agree; a missing value against a present one does not.
 
+Notation and algorithm: \\U_p\\ and \\U_o\\ the trimmed units of the two
+maps; row `"rows"` has `cells` \\= \|U_p \cup U_o\|\\ and `mismatched`
+\\= \|U_p \setminus U_o\| + \|U_o \setminus U_p\|\\; each column row has
+`cells` \\= \|U_p \cap U_o\|\\ and counts the shared units whose cells
+disagree under the rule above, in the order of first appearance in
+`pub`. One match per unit, no iteration. Assumptions: the unit labels
+identify the same units in both maps.
+
 What this establishes is that the recomputation reproduced the published
 assignment, not that the assignment is right: the same method on the
 same boundary file reproduces a definitional error perfectly. That is

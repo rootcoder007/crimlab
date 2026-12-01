@@ -28,16 +28,22 @@ spobj(data, coords = c("lon", "lat"), crs = 4326)
 
 - coords:
 
-  The names of the two coordinate columns: x (or longitude) first.
+  The names of the two coordinate columns: x (or longitude) first
+  (default `c("lon", "lat")`).
 
 - crs:
 
-  The EPSG code: one whole number.
+  The EPSG code: one positive whole number (default 4326). It is
+  recorded, not checked against a registry, and nothing is reprojected.
 
 ## Value
 
-A list of class `spobj`: `coords` (a two-column matrix), `data` (the
-other columns), `cnames`, `crs`, `units` and `n`.
+A list of class `spobj`: `coords` (a numeric two-column matrix, columns
+named by `coords`, no row names; every value finite, else an error),
+`data` (a data frame of the other columns, in their order), `cnames`
+(character, `coords`), `crs` (the code as given), `units` (`"degrees"`
+for 4326, `"metres"` for every other code) and `n` (integer, the number
+of points).
 
 ## See also
 

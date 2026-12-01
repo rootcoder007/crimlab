@@ -9,7 +9,14 @@ effects absorbed throughout. This is the linear estimator of Herrnstadt,
 Heyes, Muehlegger and Saberian (2019): the log of daily assaults near
 each monitor on ozone, instrumented by a westerly wind, with monitor and
 time fixed effects and errors clustered by monitor and by date. Without
-`endo` and `inst` it is least squares with the fixed effects.
+`endo` and `inst` it is least squares with the fixed effects. In
+symbols, with \\\tilde y\\, \\\tilde X\\ (the endogenous columns and the
+controls) and \\\tilde Z\\ (the excluded instruments and the controls)
+demeaned by the fixed effects, \$\$\hat b = (\tilde X' P_Z \tilde
+X)^{-1} \tilde X' P_Z \tilde y, \qquad P_Z = \tilde Z (\tilde Z'\tilde
+Z)^{-1} \tilde Z',\$\$ the effect of one unit of exposure on the outcome
+among the places and days whose exposure the instrument moves (a local
+effect when effects differ between them).
 
 ## Usage
 
@@ -77,7 +84,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 - fe, clus, se, ssc, time, lag, nboot, seed, level, tol, twc, psd:
 
   As in
-  [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md).
+  [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md),
+  except that `se` takes `"dk"` (above) in place of `"quasi"`.
 
 - ...:
 
@@ -120,22 +128,22 @@ than endogenous columns, two rows (`test` `"sargan"` and `"hansen"`,
 behind the J test (else `NULL`); `fstab`, the first-stage coefficient of
 each excluded instrument (`endo`, `inst`, `est`, `se`, and `rel`, `est`
 over the mean of the endogenous column; `NULL` without `endo`); `vcov`;
-`n`; `ncl`; `se`, `ssc`, `lag`; `rss`; `draws` for the bootstrap; `fe`,
-`clus` and `level`. [`summary()`](https://rdrr.io/r/base/summary.html)
-returns `coef`.
+`n`; `ncl`; `se`, `ssc`, `lag`; `rss`, the sum of squared structural
+residuals; `draws` for the bootstrap; `fe`, `clus` and `level`.
+[`summary()`](https://rdrr.io/r/base/summary.html) returns `coef`.
 
 ## Details
 
-What an instrument must satisfy, in plain words. Relevance: it moves the
-exposure, after the fixed effects and controls. Exclusion: it changes
-the outcome only through the exposure. Wind direction moves pollution,
-but if it also moves where people are (a wind off a lake on a warm day)
-the exclusion fails; no statistic can show that it holds. With effects
-that differ between places, two-stage least squares estimates a weighted
-average of them over the places and days the instrument moves, and only
-if the instrument pushes the exposure the same way everywhere
-(monotonicity; Bondy, Roth and Sager let wind act differently by region
-for that reason: see
+What an instrument must satisfy. Relevance: it moves the exposure, after
+the fixed effects and controls. Exclusion: it changes the outcome only
+through the exposure. Wind direction moves pollution, but if it also
+moves where people are (a wind off a lake on a warm day) the exclusion
+fails; no statistic can show that it holds. With effects that differ
+between places, two-stage least squares estimates a weighted average of
+them over the places and days the instrument moves, and only if the
+instrument pushes the exposure the same way everywhere (monotonicity;
+Bondy, Roth and Sager let wind act differently by region for that
+reason: see
 [`windiv()`](https://rootcoder007.github.io/crimlab/reference/windiv.md)).
 
 First-stage strength, in `first`: `wald`, the robust Wald statistic of
@@ -248,6 +256,48 @@ intervals at `level`) and the first-stage F statistics beside the 5%
 critical value of the effective F; it returns a list of what it drew
 (`coef`, `fstab`, `first`).
 
+## Setting and notation
+
+Rows \\r = 1, \dots, n\\ (place and period), outcome \\y_r\\, endogenous
+columns \\D_r\\ (`endo`, \\m\\ of them), excluded instruments
+\\Z^{ex}\_r\\ (`inst`, \\q \ge m\\) and controls \\x_r\\ (`x`); \\X =
+(D, x)\\, \\Z = (Z^{ex}, x)\\, a tilde the column demeaned by the
+absorbed effects (unweighted). The model is \\y_r = D_r^\top b_D +
+x_r^\top b_x + a\_{i(r)} + g\_{t(r)} + e_r\\ with \\E\[Z_r e_r\] = 0\\
+after the effects. The structural residuals are \\\hat e = \tilde y -
+\tilde X \hat b\\. The variance is the sandwich of
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+with bread \\(\tilde X^\top P_Z \tilde X)^{-1}\\ and the scores \\(P_Z
+\tilde X)\_r \hat e_r\\ summed over each cluster, times `ssc`; intervals
+are \\\hat b_k \pm t\_{G-1, 1 - \alpha/2}\\ \mathrm{se}\_k\\ for
+clustered errors (\\G\\ the clusters, the smaller number for two-way)
+and with \\z\_{1 - \alpha/2}\\ otherwise.
+
+## Algorithm
+
+\(1\) The outcome, the endogenous columns, the instruments and the
+controls are demeaned by the effects as
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+demeans them (a third or further set by alternating projections, each
+set in turn until the group means left are below `tol` times the
+column's largest value). (2) The first stage, \\\tilde D\\ on \\\tilde
+Z\\, by least squares (and its statistics). (3) The second stage,
+\\\tilde y\\ on \\P_Z \tilde X\\, giving \\\hat b\\. (4) The variance
+from the structural residuals; for `"boot"` the whole of (1) to (3) on
+each cluster resample. A column with no variation left after the effects
+is refused, as are collinear columns in either stage.
+
+## Assumptions
+
+Relevance and exclusion as above, the effects additive, and for the
+variance independence across clusters (or the weaker dependence each
+`se` allows). With weak instruments (`eff` below `cv`) the estimate is
+biased towards least squares and the Wald intervals undercover; no
+weak-instrument-robust interval (Anderson-Rubin) is computed. A model of
+a log count drops the zero counts and is not the Poisson model: for
+counts see
+[`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md).
+
 ## References
 
 Herrnstadt, E., Heyes, A., Muehlegger, E. and Saberian, S. (2019). Air
@@ -288,6 +338,7 @@ Ayesh, A. (2023). Burned agricultural biomass, air pollution and crime.
 Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and
 crime. Evidence from India. Working paper, Hong Kong University of
 Science and Technology.
+[doi:10.31235/osf.io/hs4xj](https://doi.org/10.31235/osf.io/hs4xj)
 
 Wesselbaum, D. (2022). Violent crimes and homicide in New York City: the
 role of weather and pollution. *Journal of Forensic and Legal Medicine*,
@@ -295,11 +346,13 @@ role of weather and pollution. *Journal of Forensic and Legal Medicine*,
 [doi:10.1016/j.jflm.2022.102430](https://doi.org/10.1016/j.jflm.2022.102430)
 
 Bao, J. and Da, Y. (2026). Wildfire smoke and crime: evidence from
-California. Working paper, Renmin University of China.
+California. Selected paper, 2026 AAEA Annual Meeting, Kansas City, MO.
+[doi:10.22004/ag.econ.404441](https://doi.org/10.22004/ag.econ.404441)
 
 Driscoll, J. and Kraay, A. (1998). Consistent covariance matrix
 estimation with spatially dependent panel data. *Review of Economics and
 Statistics*, 80(4), 549-560.
+[doi:10.1162/003465398557825](https://doi.org/10.1162/003465398557825)
 
 Carrillo, P. E., Lopez-Luzuriaga, A. and Malik, A. S. (2018). Pollution
 or crime: the effect of driving restrictions on criminal activity.

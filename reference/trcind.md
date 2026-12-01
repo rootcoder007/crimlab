@@ -23,8 +23,13 @@ trcind()
 
 ## Value
 
-A data frame with `call`, `indicator` (the Call's words), `table`,
-`measure`, `better` (`"higher"` or `"lower"`) and `note`.
+A data frame of 23 rows (18 for Call 19, 5 for Call 55) and six
+character columns: `call` (`"19"` or `"55"`), `indicator` (the Call's
+words), `table` (a Statistics Canada table number such as
+`"17-10-0161"`, without its view digits, or `"census profile"`),
+`measure` (the table's measure), `better` (`"higher"` or `"lower"`) and
+`note` (`""` when none). The list is fixed in the package; nothing is
+fetched.
 
 ## Details
 
@@ -38,7 +43,7 @@ direction is the direction of better health for the people measured.
 
 Truth and Reconciliation Commission of Canada (2015). Truth and
 Reconciliation Commission of Canada: Calls to Action. Winnipeg.
-Government of Canada catalogue IR4-8/2015E.
+Government of Canada catalogue IR4-8/2015E-PDF.
 publications.gc.ca/collections/collection_2015/trc/IR4-8-2015-eng.pdf
 
 ## See also

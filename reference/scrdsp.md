@@ -30,7 +30,8 @@ scrdsp(score, group = NULL, ref = NULL, conf = 0.95)
 
 - conf:
 
-  The confidence level of the intervals, strictly between 0 and 1.
+  The confidence level of the intervals, strictly between 0 and 1
+  (default 0.95).
 
 ## Value
 
@@ -50,6 +51,42 @@ one. The gaps' intervals use the pooled within-group variance on its
 degrees of freedom. Welch's test needs two or more cases and some spread
 in every group, and is `NaN` otherwise.
 
+With \\k\\ groups, \\n_h\\ cases, means \\\bar x_h\\ and variances
+\\s_h^2\\ in group \\h\\, \\n\\ cases in all and the pooled variance
+\\s_p^2 = \sum_h (n_h - 1) s_h^2 / (n - k)\\, a gap to the reference
+\\r\\ has interval \\\bar x_h - \bar x_r \pm t\_{n - k}\\ s_p
+\sqrt{1/n_h + 1/n_r}\\. Welch's statistic, with \\w_h = n_h / s_h^2\\,
+\\W = \sum_h w_h\\, \\\tilde x = \sum_h w_h \bar x_h / W\\ and \\\Lambda
+= \sum_h (1 - w_h / W)^2 / (n_h - 1)\\, is \$\$F_W = \frac{\sum_h w_h
+(\bar x_h - \tilde x)^2 / (k - 1)}{1 + 2 (k - 2) \Lambda / (k^2 -
+1)}\$\$ on \\k - 1\\ and \\(k^2 - 1) / (3 \Lambda)\\ degrees of freedom,
+as [`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html)
+gives it.
+
+## Setting and notation
+
+Cases \\i\\ with score \\x_i\\ in groups \\h = 1, \dots, k\\; the
+symbols are those above, and \\t\_{n-k}\\ is the \\(1 + \mathrm{conf}) /
+2\\ quantile of Student's t on \\n - k\\ degrees of freedom; `se` is
+\\s_p \sqrt{1/n_h + 1/n_r}\\.
+
+## Algorithm
+
+Group counts, means, medians and standard deviations (divisor \\n_h -
+1\\); the pooled variance and the gaps; the one-way analysis of variance
+\\F = \[\sum_h n_h (\bar x_h - \bar x)^2 / (k - 1)\] / s_p^2\\ on \\k -
+1\\ and \\n - k\\ degrees of freedom; Welch's statistic as above. Closed
+forms.
+
+## Assumptions
+
+The analysis of variance and the gaps' intervals assume independent
+cases with normal scores of equal variance in every group (the intervals
+are robust to non-normality in large groups, not to unequal variances
+with unequal sizes); Welch's test drops the equal variance. Scores
+bounded in \[0, 1\] and skewed make the normal reference rough in small
+groups.
+
 A gap in mean scores is not by itself a sign of bias: a score built to
 predict an outcome differs between groups whose rates of that outcome
 differ. Read it with
@@ -58,11 +95,25 @@ which compares the scores with what was recorded, or
 [`fair()`](https://rootcoder007.github.io/crimlab/reference/fair.md),
 which compares them with outcomes case by case.
 
+Run on the cases with y = 1 (or y = 0) only, the gaps in mean score
+measure balance for the positive (negative) class, a relaxation of
+separation (Barocas, Hardt and Narayanan 2023, Table 3.5).
+
 ## References
 
 Welch, B. L. (1951). On the comparison of several mean values: an
 alternative approach. *Biometrika*, 38(3-4), 330-336.
 [doi:10.1093/biomet/38.3-4.330](https://doi.org/10.1093/biomet/38.3-4.330)
+
+Barocas, S., Hardt, M. and Narayanan, A. (2023). *Fairness and Machine
+Learning: Limitations and Opportunities*. MIT Press.
+<https://fairmlbook.org>
+
+## See also
+
+[`calaud()`](https://rootcoder007.github.io/crimlab/reference/calaud.md),
+[`fair()`](https://rootcoder007.github.io/crimlab/reference/fair.md),
+[`stats::oneway.test()`](https://rdrr.io/r/stats/oneway.test.html).
 
 ## Examples
 

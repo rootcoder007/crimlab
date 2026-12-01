@@ -32,7 +32,7 @@ dspbm(pop, contact, force, ref = 1)
 - ref:
 
   The reference group, by name (matched exactly, case included; a factor
-  by its label) or by position in `pop` as given.
+  by its label) or by position in `pop` as given. Default `1`.
 
 ## Value
 
@@ -40,6 +40,30 @@ A data frame with one row per group, in the order of `pop`: `group`,
 `ref` (`TRUE` for the reference group), `cd` (contact per resident),
 `fd` (force per contact) and `rd` (force per resident), each against the
 reference group, with `rd = cd * fd`.
+
+## Details
+
+With population \\P_g\\, contacts \\C_g\\ and uses of force \\F_g\\ of
+group \\g\\, against the reference \\r\\, \$\$\underbrace{\frac{F_g /
+P_g}{F_r / P_r}}\_{rd} = \underbrace{\frac{C_g / P_g}{C_r / P_r}}\_{cd}
+\times \underbrace{\frac{F_g / C_g}{F_r / C_r}}\_{fd}.\$\$ Which
+benchmark (residents, contacts) is right is a question the arithmetic
+does not settle.
+
+## Setting and notation
+
+Groups \\g\\, reference \\r\\, \\P_g, C_g, F_g\\ as above.
+
+## Algorithm
+
+Three ratios per group, each against the reference; the product identity
+holds exactly. Closed forms.
+
+## Assumptions
+
+The contact benchmark is itself the outcome of policing: a disparity in
+contacts may be the disparity of interest, so the force-per-contact
+ratio can understate it.
 
 ## Examples
 

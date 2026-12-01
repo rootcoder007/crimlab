@@ -75,6 +75,10 @@ y <- rbinom(500, 1, risk)
 sellab(y, rel = risk < 0.7, rule = risk < 0.8)
 #>       obs     unobs     lower     upper     width     naive 
 #> 0.3488372 0.1202046 0.3069054 0.4271100 0.1202046 0.3488372
+# per defendant heard
+sellab(y, rel = risk < 0.7, rule = risk < 0.8, per = "all")
+#>       obs     unobs     lower     upper     width     naive 
+#> 0.2400000 0.1202046 0.2400000 0.3340000 0.0940000 0.3488372
 ```
 
 ### Mean time in custody from completed and current stays
@@ -129,8 +133,7 @@ who received which sentence was not random. With no assumption the mean
 outcome everyone would have under sentence `t` is known only to an
 interval (see
 [`sntbnd()`](https://rootcoder007.github.io/crimlab/reference/sntbnd.md)
-for two sentences). Manski and Pepper (2000) narrow it with two
-assumptions about ordered treatments:
+for two sentences).
 
 ``` r
 
@@ -188,14 +191,6 @@ hzdsel(s = 0.5, h = 0.5, l = 0.1, surh = c(0.5, 0.8), surl = c(0.9, 0.9))
 Person-days divided by the length of a period give the average daily
 population (a stock: how many are held at once); divided by the people
 admitted or released, the average length of stay (how long each stays).
-The two share a numerator and `days = adp * t = people * alos` (Little’s
-law in the words of corrections planning; Lakner 1976), so any two of
-people, days, average daily population and average length of stay give
-the rest, except days with the average daily population, which carry the
-same information. When the length of stay moves, the stock and the flow
-can move in opposite directions; `pshare` is the share of the change in
-days (on the log scale) that the change in people accounts for, the rest
-coming from the length of stay. See `proof("stkflw")`.
 
 ``` r
 
@@ -270,13 +265,7 @@ plot(r)
 From the arrival and disposition times of cases (a disposition missing
 or after the horizon: still pending), the time-average backlog equals
 the filing rate times the mean time to disposition when every case has
-been disposed (Little 1961): `resid` is that identity’s residual, 0 up
-to rounding. The backlog counts each pending case to the horizon; the
-mean time is over the disposed cases, which understates the truth when
-cases are pending (see
-[`losbnd()`](https://rootcoder007.github.io/crimlab/reference/losbnd.md)).
-Given a target backlog, `need` is the mean time to disposition that
-holds it at the present filing rate. See `proof("bklog")`.
+been disposed (Little 1961).
 
 ``` r
 
@@ -361,6 +350,10 @@ lftab(c(0, 3, 6, 12, 24, Inf), events = c(40, 30, 20, 10, 5),
 #>  0.29631969 0.09950249
 #>  0.18020436 0.05376344
 #>  0.09308838         NA
+# from published conditional probabilities
+lftab(c("0 to 3", "3 to 6", "6 to 12", "Over 12"),
+      q = c(0.4, 0.3, 0.25, 1))$median
+#> [1] 4.666667
 ```
 
 ``` r
@@ -380,8 +373,7 @@ levels) from their sequence of records: the counts and probabilities of
 each move between consecutive records of the same person, the stationary
 distribution of the chain (where the population would settle if the
 probabilities held), the share of moves that stay in their state, and
-the Theil index of the moves between states (0 when they spread evenly
-over the pairs of states, higher when a few pairs carry them).
+the Theil index of the moves between states.
 
 ``` r
 
@@ -414,10 +406,6 @@ The United Nations Standard Minimum Rules for the Treatment of Prisoners
 day without meaningful human contact (Rule 44), and prolonged solitary
 confinement, which Rule 43 prohibits, as more than 15 consecutive days
 of it.
-[`mndla()`](https://rootcoder007.github.io/crimlab/reference/mndla.md)
-classifies each placement and gives the share that meets the rules,
-overall and by group (a year, a region), with three denominators that
-answer different questions:
 
 ``` r
 

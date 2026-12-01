@@ -63,24 +63,25 @@ gmixlr(
 
 - at:
 
-  The analytical threshold: one number above 0.
+  The analytical threshold: one number above 0. Default `50`.
 
 - pc:
 
-  The drop-in chance per marker: from 0, below 1.
+  The drop-in chance per marker: from 0, below 1. Default `0.05`.
 
 - lambda:
 
   The rate of the exponential distribution of drop-in heights above
-  `at`: above 0.
+  `at`: above 0. Default `0.01`.
 
 - theta:
 
-  The coancestry coefficient: from 0, below 1.
+  The coancestry coefficient: from 0, below 1. Default `0`.
 
 - stut, deg:
 
-  `TRUE` to model backward stutter and degradation.
+  `TRUE` to model backward stutter and degradation. Default `FALSE` for
+  both.
 
 - par:
 
@@ -96,6 +97,10 @@ likelihood at its maximum, `mu`, `omega`, `beta`, `xi` (`NA` when not
 modelled), `conv` (`NA` with `par`) and `iter`); `mix`, the mixture
 proportions (`hyp`, `who`, `m`); and `locus`, the base-10 log ratio by
 marker at each account's parameters.
+
+A ratio above 1 supports the first account, below 1 the second; it is
+the weight of the peaks for one account against one other, never the
+probability that a person contributed or committed an offence.
 
 ## Details
 
@@ -123,6 +128,23 @@ taken together as one allele that does not stutter and has the largest
 size listed at the marker; the positions one repeat below the alleles
 seen are kept as positions no one carries.
 
+In symbols, for genotypes \\g\\ of the contributors at a marker,
+\$\$s(a) = (1 - \xi) \sum_k m_k n_k(a) d(a) + \xi \sum_k m_k n_k(a + 1)
+d(a + 1),\$\$ (\\\xi = 0\\ without stutter) and the marker's likelihood
+is \$\$L = \sum\_{g} P(g) \prod\_{a: y_a \ge T,\\ s(a) \> 0}
+f\_\Gamma(y_a) \prod\_{a: y_a \< T,\\ s(a) \> 0} F\_\Gamma(T) \prod\_{a:
+y_a \ge T,\\ s(a) = 0} p_c\\ p_a\\ \lambda e^{-\lambda (y_a - T)} \cdot
+(1 - p_c)^{1(\text{no drop-in})},\$\$ with \\y_a\\ the height at \\a\\,
+\\T\\ the threshold `at`, \\f\_\Gamma\\ and \\F\_\Gamma\\ the density
+and distribution function of the gamma of shape \\s(a)/\omega^2\\ and
+scale \\\mu\omega^2\\, and \\P(g)\\ the product, over the alleles of the
+unknowns drawn in turn, of \$\$\frac{x_a \theta + (1 - \theta) p_a}{1 +
+(n - 1)\theta},\$\$ with \\x_a\\ the copies of \\a\\ among the \\n\\
+alleles of the profiles and of the unknowns drawn before it, and a
+factor 2 for each heterozygous unknown. The likelihood of an account is
+the product over markers, maximised over \\(\mu, \omega, \beta, \xi,
+m)\\, and \$\$\mathrm{LR} = \frac{\max L(H_p)}{\max L(H_d)}.\$\$
+
 This is the model of EuroForMix (Bleka, Storvik and Gill 2016) with
 backward stutter only and its frequencies not normalised (the rest of a
 marker is the chance of an allele not listed), where the person of
@@ -131,10 +153,10 @@ conditions the unknowns). Its tests compare the log likelihood with
 EuroForMix's at given parameters, which agree to 1e-6 (EuroForMix keeps
 its genotype weights in single precision), and the fitted maxima.
 
-Limits, plainly. The result is only as good as the model: the number of
-contributors is the user's assumption, not estimated; forward and double
-stutter, locus-specific amplification efficiencies, peak height variance
-that differs by marker, and relatives among the contributors are not
+The result is only as good as the model: the number of contributors is
+the user's assumption, not estimated; forward and double stutter,
+locus-specific amplification efficiencies, peak height variance that
+differs by marker, and relatives among the contributors are not
 modelled; the frequencies are used as given (sampling error in them is
 ignored). Taking the alleles not seen as one allele is exact without
 stutter and degradation; with them, an allele not seen neither stutters
@@ -148,6 +170,35 @@ is not a validated casework system; its likelihoods are checked against
 enumeration by hand and against EuroForMix, not against a laboratory's
 validation data. Give `par` to evaluate both accounts at given
 parameters instead of fitting them.
+
+The gamma model is that of Cowell et al. (2015), presented by Dawid and
+Mortera (2020, ch. 8, sec. 8.6.2); it is a continuous model in the sense
+of Weir (2020, ch. 11, sec. 11.4.2).
+
+## Setting and notation
+
+Markers (loci) indexed by the rows of `peaks`; contributors \\k = 1,
+\dots, K\\ (\\K\\ = `nc`), their proportions \\m_k\\, allele copies
+\\n_k(a)\\, genotypes \\g\\; \\y_a\\ the height at allele \\a\\, \\T\\ =
+`at`, \\p_a\\ the frequencies, \\p_c\\, \\\lambda\\, \\\theta\\ as
+above; the parameters \\(\mu, \omega, \beta, \xi, m)\\ fitted separately
+under each account \\H_p\\ and \\H_d\\.
+
+## Algorithm
+
+For each account, the log likelihood (the sum over genotypes of the
+unknowns, marker by marker) is maximised by BFGS over transformed
+parameters from several starting points, the best maximum kept; `conv`
+reports the optimiser's convergence. With `par` the likelihoods are
+evaluated once, no search.
+
+## Assumptions
+
+The gamma peak-height model with the stated stutter, degradation,
+drop-out and drop-in, the number of contributors, unrelated unknown
+contributors from the population of the frequencies (with \\\theta\\),
+independent markers; the ratio is valid only within that model, and a
+local maximum gives a wrong ratio.
 
 ## References
 
@@ -167,6 +218,23 @@ calculation: how to allow for population stratification, relatedness,
 database selection and single bands. *Forensic Science International*,
 64(2-3), 125-140.
 [doi:10.1016/0379-0738(94)90222-4](https://doi.org/10.1016/0379-0738%2894%2990222-4)
+
+Dawid, A. P. and Mortera, J. (2020). Bayesian networks in forensic
+science. In Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.),
+*Handbook of Forensic Statistics*, chapter 8. Chapman and Hall/CRC, Boca
+Raton.
+[doi:10.1201/9780367527709-8](https://doi.org/10.1201/9780367527709-8)
+
+Weir, B. S. (2020). DNA frequencies and probabilities. In the same
+handbook, chapter 11.
+[doi:10.1201/9780367527709-11](https://doi.org/10.1201/9780367527709-11)
+
+## See also
+
+[`mixlr()`](https://rootcoder007.github.io/crimlab/reference/mixlr.md)
+for the alleles only,
+[`pedlr()`](https://rootcoder007.github.io/crimlab/reference/pedlr.md)
+for relatives.
 
 ## Examples
 

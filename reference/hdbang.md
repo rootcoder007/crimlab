@@ -31,7 +31,8 @@ hdbang(
   ang = 135,
   ntrip = 0,
   iter = 1,
-  lonlat = FALSE
+  lonlat = FALSE,
+  grid = NULL
 )
 ```
 
@@ -56,25 +57,26 @@ hdbang(
 
 - w:
 
-  `NULL`, or positive weights, one per point.
+  `NULL` (the default: unweighted medians), or positive weights, one per
+  point.
 
 - nn:
 
   The number of nearest neighbours searched: from 2 to the number of
-  points less 1.
+  points less 1 (default 8).
 
 - ang:
 
   The smallest angle at `i` of a triple, in degrees, from 90 to 180 (135
-  by convention).
+  by convention). Default 135.
 
 - ntrip:
 
-  The most triples used per unit, nearest first; 0 for all.
+  The most triples used per unit, nearest first; 0 for all (default 0).
 
 - iter:
 
-  The number of passes: a whole number from 0.
+  The number of passes: a whole number from 0 (default 1).
 
 - lonlat:
 
@@ -85,11 +87,76 @@ hdbang(
   about their own centre, and centres are returned in degrees. It is
   never guessed.
 
+- grid:
+
+  `NULL` (the default: no surface), or the interpolated head-bang of
+  CrimeStat IV (Levine 2013, ch. 11, pp. 11.23-11.28): a list of
+  arguments of
+  [`kdsurf()`](https://rootcoder007.github.io/crimlab/reference/kdsurf.md)
+  (`h`, `win`, `nx`, `ny`, `edge`) for a kernel surface of the smoothed
+  values. The surface is \\\hat\lambda(u) = \sum_i \tilde v_i
+  \phi\_{h_x}(u_x - x_i) \phi\_{h_y}(u_y - y_i)\\,
+  [`kdsurf()`](https://rootcoder007.github.io/crimlab/reference/kdsurf.md)
+  with the smoothed values \\\tilde v_i\\ as weights (which must then be
+  from 0), as CrimeStat does with its normal kernel; its other kernels
+  and adaptive bandwidths are not offered, and longitude and latitude
+  are refused.
+
 ## Value
 
-A numeric vector of smoothed values, one per point, in input order.
+A numeric vector of smoothed values, one per point, in input order; with
+`grid`, a list: `v` (that vector) and `surf` (the
+[`kdsurf()`](https://rootcoder007.github.io/crimlab/reference/kdsurf.md)
+result).
+
+## Details
+
+**Notation.** Points \\p_i \in \mathbb{R}^2\\, \\i = 1, \dots, n\\
+(planar coordinates; with `lonlat = TRUE` the degrees projected to
+metres as in
+[`cgstat()`](https://rootcoder007.github.io/crimlab/reference/cgstat.md)),
+values \\v_i\\ and optional weights \\w_i \> 0\\.
+
+**Algorithm.** With \\N(i)\\ the `nn` nearest neighbours of unit \\i\\
+(Euclidean, ties to the lower row number, as in
+[`spwt()`](https://rootcoder007.github.io/crimlab/reference/spwt.md);
+points that coincide with \\i\\ are left out of the triples) and
+\\\theta\\ = `ang`, the triples are \$\$T_i = \Big\\(j, k) : j, k \in
+N(i),\\ \frac{(p_j - p_i)^\top (p_k - p_i)}{\lVert p_j - p_i \rVert\\
+\lVert p_k - p_i \rVert} \le \cos\theta + 10^{-12}\Big\\,\$\$ cut to the
+`ntrip` of smallest \\\lVert p_j - p_i \rVert + \lVert p_k - p_i
+\rVert\\ (ties in the order of the neighbours) when `ntrip > 0`. With
+\\v^{(t)}\\ the values of pass \\t\\ (\\v^{(0)} = v\\), one pass sets,
+for every \\i\\ with \\T_i \ne \emptyset\\, \$\$L_i =
+\mathrm{med}\_{(j,k) \in T_i} \min(v_j, v_k), \quad H_i =
+\mathrm{med}\_{(j,k) \in T_i} \max(v_j, v_k), \quad v^{(t+1)}\_i =
+\mathrm{med}(L_i, v^{(t)}\_i, H_i),\$\$ all from \\v^{(t)}\\ (a
+simultaneous, Jacobi-type update). The unweighted median of an even
+number of values is the mean of the two middle ones; the weighted one is
+the smallest value \\u\_{(q)}\\ with \\\sum\_{l \le q} w\_{(l)} \ge
+\tfrac12 \sum_l w_l\\, each low or high value carrying the weight of the
+unit it comes from, so equal weights need not give the unweighted
+result. Since \\L_i \le H_i\\, a value inside \\\[L_i, H_i\]\\ is
+unchanged. `iter = 0` returns `v`. The smoother is nonlinear and has no
+variance or bias formula; it does not adjust for the differing precision
+of rates from small areas except through `w`. Time \\O(n\\
+\mathrm{nn}^2)\\ per pass.
+
+**Assumptions and limits.** The rule assumes that a unit's neighbours on
+either side of it estimate its level, so it keeps steps between regions
+but flattens any feature narrower than a neighbour spacing, real or not.
+The neighbours and triples are fixed by the locations alone and are
+formed once, before the passes. Repeated passes need not converge to a
+fixed point in a stated number of steps; `iter` is applied as given.
+Missing or infinite `v`, non-positive `w`, fewer than 3 points and `nn`
+outside 2 to \\n - 1\\ are refused.
 
 ## References
+
+Levine, N. (2013). *CrimeStat IV: A Spatial Statistics Program for the
+Analysis of Crime Incident Locations*, NCJ 242960 (program version
+4.02), ch. 11. Ned Levine & Associates, Houston, and the National
+Institute of Justice, Washington, DC.
 
 Hansen, K. M. (1991). Head-banging: robust smoothing in the plane. *IEEE
 Transactions on Geoscience and Remote Sensing*, 29(3), 369-378.
@@ -108,4 +175,7 @@ v <- rep(1, 36)
 v[15] <- 50
 hdbang(g, v = v)[15]
 #> [1] 1
+# interpolated to a grid
+r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
+plot(r$surf)
 ```

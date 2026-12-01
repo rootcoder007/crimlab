@@ -1,14 +1,19 @@
 # Cheeger bounds on a network's bottleneck
 
-The conductance of a set of nodes S is the weight of the edges leaving
-it over the smaller of its volume and that of the rest (volume: summed
-strength); the graph's conductance h is the least over all sets, a
-measure of how cleanly the network splits in two. Finding h is hard, but
-the second-smallest eigenvalue `lambda2` of the normalised Laplacian
-`I - D^-1/2 A D^-1/2` brackets it: `lambda2 / 2 <= h <= sqrt(2`
-`lambda2)` (Cheeger's inequality; the lower half is `proof("ntchg")`).
-The sweep over the eigenvector finds a set whose conductance (`sweep`)
-is at most `sqrt(2 lambda2)`; h is at most `sweep`.
+Says how cleanly a network splits in two: a small value means a
+bottleneck, a few ties holding two parts together. The conductance of a
+set of nodes \\S\\ is \$\$\phi(S) = \frac{w(S, \bar S)}{\min\\
+\mathrm{vol}(S), \mathrm{vol}(\bar S)\\},\$\$ with \\w(S, \bar S)\\ the
+weight of the edges leaving it, \\\bar S\\ the rest of the nodes and
+\\\mathrm{vol}\\ the summed strength; the graph's conductance \\h\\ is
+the least \\\phi(S)\\ over all sets. Finding \\h\\ is hard, but the
+second-smallest eigenvalue \\\lambda_2\\ (`lambda2`) of the normalised
+Laplacian \\I - D^{-1/2} A D^{-1/2}\\, with \\D\\ the diagonal of the
+strengths, brackets it (Cheeger's inequality; the lower half is
+`proof("ntchg")`): \$\$\frac{\lambda_2}{2} \le h \le \sqrt{2
+\lambda_2}.\$\$ The sweep over the eigenvector finds a set whose
+conductance (`sweep`) is at most `sqrt(2 lambda2)`; h is at most
+`sweep`.
 
 ## Usage
 
@@ -35,11 +40,11 @@ ntchg(from, to, w = NULL, nodes = NULL, tol = 1e-10, maxit = 1e+05)
 
 - tol:
 
-  The stopping tolerance: one number between 0 and 1.
+  The stopping tolerance: one number between 0 and 1. Default `1e-10`.
 
 - maxit:
 
-  The most steps: one whole number, at least 1.
+  The most steps: one whole number, at least 1. Default `1e5`.
 
 ## Value
 
@@ -56,12 +61,20 @@ Convergence is slow when `lambda2` and the next eigenvalue are close
 (long paths, large sparse graphs). The graph is undirected and must be
 connected; weights are tie strengths. Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Notation: \\A\\ the merged weights, \\D\\ the strengths, \\S\\ a set of
+nodes. Assumption: none beyond a connected recorded graph; the bounds
+are exact inequalities, `sweep` one set found.
 
 ## References
 
 Chung, F. R. K. (1997). *Spectral Graph Theory*. CBMS Regional
 Conference Series in Mathematics 92. American Mathematical Society.
 [doi:10.1090/cbms/092](https://doi.org/10.1090/cbms/092)
+
+## See also
+
+[`ntlvn()`](https://rootcoder007.github.io/crimlab/reference/ntlvn.md)
+to find the communities on either side.
 
 ## Examples
 

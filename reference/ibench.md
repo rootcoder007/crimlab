@@ -3,19 +3,19 @@
 Asks whether an officer stops more people of a group (or searches,
 arrests, uses force more often) than other officers do in the same
 circumstances. Officers work different places and hours, so each
-officer's stops are compared not with all other stops but with the other
-officers' stops weighted to look like this officer's: the propensity
-`e(x)` that a stop with circumstances `x` (place, hour, day, reason) is
-this officer's comes from a logistic regression on `x` (over all stops),
-and each other officer's stop gets the weight `e / (1 - e)`, the weights
-of the effect on the treated (Ridgeway and MacDonald 2009). The
-benchmark is the weighted share of the outcome among those stops, and
-the z statistic compares the officer's share with it, with the variance
-of a proportion for the officer and, for the benchmark, that of a
-proportion over its effective number of stops, `(sum w)^2 / sum w^2`.
-With many officers some will stand out by chance: `q` is the false
-discovery rate of Benjamini and Hochberg (1995) over the officers
-tested, and `flag` marks those with `q` below `fdr`.
+officer's stops are compared with the other officers' stops, weighted to
+look like this officer's: the propensity `e(x)` that a stop with
+circumstances `x` (place, hour, day, reason) is this officer's comes
+from a logistic regression on `x` (over all stops), and each other
+officer's stop gets the weight `e / (1 - e)`, the weights of the effect
+on the treated (Ridgeway and MacDonald 2009). The benchmark is the
+weighted share of the outcome among those stops, and the z statistic
+compares the officer's share with it, with the variance of a proportion
+for the officer and, for the benchmark, that of a proportion over its
+effective number of stops, `(sum w)^2 / sum w^2`. With many officers
+some will stand out by chance: `q` is the false discovery rate of
+Benjamini and Hochberg (1995) over the officers tested, and `flag` marks
+those with `q` below `fdr`.
 
 ## Usage
 
@@ -43,16 +43,17 @@ ibench(y, off, x = NULL, minn = 20, fdr = 0.05, dr = FALSE, local = FALSE)
 - minn:
 
   The fewest stops of an officer to test: one whole number from 1.
+  Default `20`.
 
 - fdr:
 
   The false discovery rate at which an officer is flagged: one number
-  strictly between 0 and 1.
+  strictly between 0 and 1. Default `0.05`.
 
 - dr:
 
-  `TRUE` for the doubly robust benchmark, `FALSE` for the propensity
-  weights alone.
+  `TRUE` for the doubly robust benchmark, `FALSE` (the default) for the
+  propensity weights alone.
 
 - local:
 
@@ -65,9 +66,33 @@ An object of class `ibench`, a list: `tab`, one row per officer (`off`,
 benchmark, `ess`, its effective number of stops, `z`, `p`, `q`, with
 `local` `lfdr`, and `flag`); `fdr`; `minn`; `nx`, the number of columns
 of `x`; `dr`; and `null`, `NULL` without `local`, otherwise the
-empirical null's `delta`, `sigma` and `p0`.
+empirical null's `delta`, `sigma` and `p0`. Printing gives the number
+flagged and the table.
 
 ## Details
+
+When the circumstances separate an officer's stops (indicator columns of
+places or hours the officer never works, the usual case for an officer
+who works in one precinct), the likelihood of the propensity model has
+no maximum: its supremum gives the stops in those circumstances a
+propensity of 0. The fit is then repeated with the ridge penalty
+\\10^{-6} \lVert \beta \rVert^2 / 2\\ on the slopes (not the intercept),
+whose weights are 0 to within \\10^{-6}\\ there and otherwise within
+about 1e-6 (relative) of those of the limit, so the benchmark is the
+share among the other officers' stops in the same circumstances; a
+warning gives the number of officers so fitted (and the doubly robust
+outcome regression uses the same penalty for them). Officers whose fits
+still fail are not tested, also with a warning.
+
+In symbols, for officer \\k\\ with \\n_k\\ stops and outcome share
+\\r_k\\, and the other officers' stops \\i\\ with weights \\w_i = \hat
+e(x_i) / (1 - \hat e(x_i))\\, \$\$b_k = \frac{\sum_i w_i y_i}{\sum_i
+w_i}, \quad n^{\*}\_k = \frac{(\sum_i w_i)^2}{\sum_i w_i^2}, \quad z_k =
+\frac{r_k - b_k}{\sqrt{r_k(1 - r_k)/n_k + b_k(1 - b_k)/n^{\*}\_k}},\$\$
+with the two-sided normal \\p_k = 2\\1 - \Phi(\|z_k\|)\\\\, and, for the
+\\m\\ officers tested with p-values sorted \\p\_{(1)} \le \dots \le
+p\_{(m)}\\, \\q\_{(i)} = \min\_{j \ge i} \min(1, m\\ p\_{(j)} / j)\\. A
+positive \\z\\ means the officer's share is above the benchmark.
 
 Two options follow Ridgeway and MacDonald (2009) further:
 
@@ -103,6 +128,28 @@ fewer than `minn` stops, or whose propensity model does not converge
 (circumstances that separate this officer's stops from all others), is
 not tested (`NA`).
 
+A flag says where to look. Assignments, partners, calls dispatched and
+other circumstances outside `x` can produce it, so it calls for a review
+of the stops before any conclusion about bias by the officer.
+
+## Setting and notation
+
+Stops \\i = 1, \dots, n\\ with outcome \\y_i \in \\0, 1\\\\, officer
+\\k\\, circumstances \\x_i\\ (`x`); for officer \\k\\, \\\hat e(x)\\ the
+fitted probability that a stop is \\k\\'s, \\w_i\\, \\r_k\\, \\b_k\\,
+\\n^\*\_k\\, \\z_k\\, \\p_k\\, \\q_k\\ as above. The estimand is the gap
+between the officer's rate and the rate of the other officers in the
+officer's mix of circumstances (an effect on the treated, the officer as
+the treatment).
+
+## Assumptions
+
+No circumstance that differs between officers and affects the outcome is
+left out of `x` (the unconfoundedness of the benchmark), overlap of
+circumstances, a correctly specified propensity model (or outcome model,
+with `dr`), independent stops; the z statistic is large-sample, and its
+variance treats the weights as fixed.
+
 ## References
 
 Ridgeway, G. and MacDonald, J. M. (2009). Doubly robust internal
@@ -120,6 +167,11 @@ Efron, B. (2004). Large-scale simultaneous hypothesis testing: the
 choice of a null hypothesis. *Journal of the American Statistical
 Association*, 99(465), 96-104.
 [doi:10.1198/016214504000000089](https://doi.org/10.1198/016214504000000089)
+
+## See also
+
+[`vodtst()`](https://rootcoder007.github.io/crimlab/reference/vodtst.md)
+for the veil-of-darkness test of stops by daylight.
 
 ## Examples
 

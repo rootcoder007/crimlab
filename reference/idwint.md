@@ -47,25 +47,26 @@ idwint(
 
 - p:
 
-  The power of the distance, from 0.
+  The power of the distance, from 0 (default 2).
 
 - k:
 
   The number of nearest monitors used, a whole number from 0 (0: all
-  within `rad`).
+  within `rad`). Default 0.
 
 - rad:
 
-  The radius: a positive number or `Inf`.
+  The radius: a positive number or `Inf` (default `Inf`).
 
 - lonlat:
 
   `TRUE` for longitude and latitude in degrees (distances in kilometres
-  on the sphere); else planar.
+  on the sphere); else planar (default `FALSE`).
 
 - zone:
 
-  `NULL` or the zone of each target (labels).
+  `NULL` (the default: no zonal means) or the zone of each target
+  (labels).
 
 ## Value
 
@@ -78,11 +79,34 @@ monitors used. With `zone`, one row per zone (sorted): `zone`, `val`
 A target at a monitor's location takes that monitor's value (the mean of
 the monitors there); else the `k` nearest monitors within `rad`
 (`k = 0`: all within `rad`), ties in distance broken by the order of the
-monitors, weigh `d^-p` each; `p = 0` gives their plain mean. Monitors
-with a missing value are left out. A target with no monitor within `rad`
-is `NA`. With `zone`, the zonal mean is the mean of the zone's targets
-that have a value: with targets on a regular grid, the mean of the
-interpolated surface over the zone.
+monitors, weigh \\d^{-p}\\ each; `p = 0` gives their plain mean. With
+\\N_t\\ those monitors of target \\t\\, \\d\_{tm}\\ their distances
+(planar, or great-circle on a sphere of radius 6371.0088 km) and \\v_m\\
+their values, \$\$\hat v_t = \frac{\sum\_{m \in N_t} d\_{tm}^{-p}\\
+v_m}{\sum\_{m \in N_t} d\_{tm}^{-p}}.\$\$ Monitors with a missing value
+are left out. A target with no monitor within `rad` is `NA`. With
+`zone`, the zonal mean is the mean of the zone's targets that have a
+value: with targets on a regular grid, the mean of the interpolated
+surface over the zone.
+
+**Notation.** Monitors \\m = 1, \dots, M\\ at \\(x_m, y_m)\\ with values
+\\v_m\\; targets \\t\\ at \\(x_t, y_t)\\; with `lonlat = TRUE`,
+\\d\_{tm}\\ is the haversine distance \\2 R \arcsin
+\sqrt{\sin^2(\Delta\varphi / 2) + \cos\varphi_t \cos\varphi_m
+\sin^2(\Delta\lambda / 2)}\\ in km, \\R = 6371.0088\\, latitude
+\\\varphi\\ and longitude \\\lambda\\ in radians.
+
+**Algorithm.** For each target, one scan of the monitors with a value:
+those at distance 0 decide alone; else those with \\d\_{tm} \le\\ `rad`
+are partially sorted by (distance, monitor index) and the first `k` (all
+when `k = 0`) are weighted. `used` is the number of monitors averaged.
+Zonal means are plain means of the zone's targets with a value; `n`
+counts them.
+
+**Assumptions.** IDW is a deterministic interpolator: it gives no
+standard error, its value lies between the smallest and largest monitor
+used, and it assumes that nearer monitors resemble the target more, with
+no account of the monitors' clustering or of anisotropy.
 
 ## References
 

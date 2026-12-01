@@ -1,11 +1,11 @@
 # Label the periods of a change table without changing them
 
-A period's value and its name are not the same thing: a fiscal year
-keyed by the year it ends (2023 for the year that runs from 2022 into
-2023) printed as "2023" names a calendar year the row is not about.
-`yoylbl()` adds a column `perlbl` that the writers show in place of the
-period; the comparison still runs on the value, so relabelling cannot
-change an answer. `fylbl()` names a fiscal year by the years it spans.
+A fiscal year keyed by the year it ends (2023 for the year that runs
+from 2022 into 2023) and printed as "2023" names a calendar year the row
+is not about. `yoylbl()` adds a column `perlbl` that the writers show in
+place of the period; the comparison still runs on the value, so
+relabelling cannot change an answer. `fylbl()` names a fiscal year by
+the years it spans.
 
 ## Usage
 
@@ -24,24 +24,29 @@ fylbl(endyear, sep = "/", short = TRUE)
 
 - labels:
 
-  A function, a named vector or one label per period.
+  A function of the period column returning one label per row, a named
+  vector or one label per distinct period.
 
 - endyear:
 
-  The year each fiscal year ends, whole numbers (or text holding them).
+  The year each fiscal year ends, positive whole numbers (or text
+  holding them).
 
 - sep:
 
-  The text between the two years.
+  The text between the two years, one string (default `"/"`).
 
 - short:
 
-  `TRUE` writes the second year with two digits.
+  `TRUE` (default) writes the second year with two digits; `FALSE` with
+  all of them.
 
 ## Value
 
-`yoylbl()`: `x` with a column `perlbl`. `fylbl()`: text, `NA` where
-`endyear` is missing.
+`yoylbl()`: `x`, with its class and every column unchanged, plus a
+character column `perlbl` (replaced when `x` already has one).
+`fylbl()`: a character vector the length of `endyear`, `NA` where
+`endyear` is missing or is text that is not a number.
 
 ## Details
 
@@ -49,6 +54,11 @@ fylbl(endyear, sep = "/", short = TRUE)
 partial mapping: periods it does not name keep their value), or an
 unnamed vector with one label per distinct period, in their order of
 appearance.
+
+The rule of `fylbl()`: a fiscal year ending in year \\y\\ is named
+`paste0(y - 1, sep, y %% 100)` with the second year as two digits
+(`short = TRUE`), or `paste0(y - 1, sep, y)`; so `fylbl(2023)` is
+`"2022/23"` and `fylbl(2000)` is `"1999/00"`.
 
 ## See also
 

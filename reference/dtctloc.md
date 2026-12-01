@@ -39,9 +39,11 @@ dtctloc(
 
 ## Value
 
-A list with `location` (a code present in
-[`co2inttab()`](https://rootcoder007.github.io/crimlab/reference/co2int.md))
-and `method` (how it was found).
+A list with `location` (one string, a code present in
+[`co2inttab()`](https://rootcoder007.github.io/crimlab/reference/co2int.md),
+`"WORLD"` when nothing matched) and `method` (one string saying which
+input gave it, as `"system time zone America/New_York"`). Nothing is
+fetched and nothing is written.
 
 ## Details
 

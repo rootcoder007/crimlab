@@ -2,6 +2,966 @@
 
 ## crimlab 0.1.0
 
+- Scaling from three papers:
+  [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md)
+  fits Minkowski distances for p above 2 and the dominance metric, with
+  the distance smoothing, the bound update and the relaxed update of
+  Groenen, Heiser and Meulman (1999), and
+  [`smxsrf()`](https://rootcoder007.github.io/crimlab/reference/smxsrf.md),
+  [`smxcrv()`](https://rootcoder007.github.io/crimlab/reference/smxcrv.md),
+  [`smxsim()`](https://rootcoder007.github.io/crimlab/reference/smxsim.md),
+  [`smxcmp()`](https://rootcoder007.github.io/crimlab/reference/smxcmp.md)
+  reproduce its surfaces, curves, simulations and comparisons;
+  [`shpfit()`](https://rootcoder007.github.io/crimlab/reference/shpfit.md)
+  fits circles, ellipses, squares, rectangles and rhombi to points (Van
+  Deun and Groenen 2005), with
+  [`shpsrf()`](https://rootcoder007.github.io/crimlab/reference/shpsrf.md),
+  [`shpnr()`](https://rootcoder007.github.io/crimlab/reference/shpnr.md)
+  and
+  [`shpsim()`](https://rootcoder007.github.io/crimlab/reference/shpsim.md);
+  [`losord()`](https://rootcoder007.github.io/crimlab/reference/losord.md)
+  and
+  [`losgeo()`](https://rootcoder007.github.io/crimlab/reference/losgeo.md)
+  order object pairs by the line of sight of Rabinowitz (1976), and
+  [`lossim()`](https://rootcoder007.github.io/crimlab/reference/lossim.md)
+  and
+  [`losjnt()`](https://rootcoder007.github.io/crimlab/reference/losjnt.md)
+  give his simulation and joint space; the tables of Groenen, Heiser and
+  Meulman come from
+  [`smxsim()`](https://rootcoder007.github.io/crimlab/reference/smxsim.md)
+  and
+  [`smxcmp()`](https://rootcoder007.github.io/crimlab/reference/smxcmp.md);
+  `smxcmp(methods = "tunnel")` runs the tunnelling method of Groenen and
+  Heiser (1996) as published (iterative majorization of the tunnelling
+  function, Minkowski 1 \<= p \<= 2, pole width n/4, stop at the first
+  failed step), and
+  [`smxtnl()`](https://rootcoder007.github.io/crimlab/reference/smxtnl.md),
+  [`smxtau()`](https://rootcoder007.github.io/crimlab/reference/smxtau.md),
+  [`smxtun()`](https://rootcoder007.github.io/crimlab/reference/smxtun.md),
+  [`smxloc()`](https://rootcoder007.github.io/crimlab/reference/smxloc.md),
+  [`smxlsm()`](https://rootcoder007.github.io/crimlab/reference/smxlsm.md)
+  and
+  [`smxgrv()`](https://rootcoder007.github.io/crimlab/reference/smxgrv.md)
+  give the paper’s figures and tables;
+  [`srf3d()`](https://rootcoder007.github.io/crimlab/reference/srf3d.md)
+  draws their perspective surfaces in R, on the command line (`plotsvg`,
+  `plotpng`) and in Python; `patidx(mu = )` allows one mutation at an
+  inconsistent trio locus.
+
+- [`abcbf()`](https://rootcoder007.github.io/crimlab/reference/abcbf.md)
+  and
+  [`optbs()`](https://rootcoder007.github.io/crimlab/reference/optbs.md)
+  call the user’s functions apart from the calling code, so an error or
+  an interrupt in them no longer jumps over the C++ core: on Windows the
+  R process died without a message at the first such error. The
+  condition is raised again unchanged once the core has stopped; a
+  restart established outside the call can no longer be reached from
+  inside the user’s function (an error naming the restart).
+
+- Corrections that change results from 0.0.4.
+  [`indscl()`](https://rootcoder007.github.io/crimlab/reference/indscl.md)
+  now fits Carroll and Chang’s INDSCAL as they fit it, by CANDECOMP
+  alternating least squares on the double-centred scalar products, and
+  returns the strain, the loss of each sweep and a convergence flag; the
+  old scheme could diverge.
+  [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md)
+  takes true SMACOF steps (the Moore-Penrose inverse of V, not a
+  diagonal), so its stress never rises, and accepts missing cells.
+  [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md)
+  alternates majorisation steps for respondents and stimuli against the
+  stress it reports, no longer centres the two sets apart, and accepts
+  missing cells.
+  [`anchv()`](https://rootcoder007.github.io/crimlab/reference/anchv.md)
+  returns the nonparametric C of King et al. (2004) with ties and order
+  violations as intervals (`cs`, `ce`), in place of a count of sorted
+  thresholds.
+  [`optcls()`](https://rootcoder007.github.io/crimlab/reference/optcls.md)
+  leaves votes without a cutting direction out of each legislator’s
+  mean.
+  [`bkrig()`](https://rootcoder007.github.io/crimlab/reference/bkrig.md)
+  discretises a box at the centres of equal cells (the midpoint rule),
+  not on a grid that includes its edges.
+  [`dkfig()`](https://rootcoder007.github.io/crimlab/reference/dkfig.md)
+  gives no bounds, with a warning, where the recorded rate exceeds what
+  the survey allows, instead of a point.
+  [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md),
+  [`nmdsf()`](https://rootcoder007.github.io/crimlab/reference/nmdsf.md),
+  [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md)
+  and
+  [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md)
+  report `conv = TRUE` for a stop by the criterion at the last allowed
+  step.
+  [`missgrid()`](https://rootcoder007.github.io/crimlab/reference/missgrid.md)
+  draws a block with any missing cell (shade ceiling(4 m / k)); before,
+  a block with at most one eighth missing was blank.
+  [`rgnmapalt()`](https://rootcoder007.github.io/crimlab/reference/rgnmapalt.md)
+  names a unit whose region is missing instead of a row of NA.
+  [`srchfig()`](https://rootcoder007.github.io/crimlab/reference/srchfig.md):
+  figure 5-9 is an approximation, and every `yours` line runs (22 called
+  plot methods that do not exist).
+
+- Small counts and missing outcomes.
+  [`smlci()`](https://rootcoder007.github.io/crimlab/reference/smlci.md)
+  gives intervals for small counts: for a proportion Wilson’s, Clopper
+  and Pearson’s exact, Agresti and Coull’s, the Jeffreys and the mid-p
+  interval; for a count or a rate per exposure Garwood’s exact interval
+  and Byar’s approximation. The exact ones cover at least as often as
+  the level says; the others come near it.
+  [`mnarsn()`](https://rootcoder007.github.io/crimlab/reference/mnarsn.md)
+  asks how far outcomes lost to follow-up would have to differ from
+  those observed before a mean, or a difference between two arms,
+  changes its conclusion: the delta adjustment of a pattern-mixture
+  model over a grid of shifts, the tipping points at which the interval
+  reaches the null, and the worst-case bounds of Manski when the outcome
+  has known limits.
+
+- More estimators of a treatment effect from given scores, beside
+  [`cbatt()`](https://rootcoder007.github.io/crimlab/reference/cbatt.md)
+  and
+  [`dmlx()`](https://rootcoder007.github.io/crimlab/reference/dmlx.md).
+  [`hjkipw()`](https://rootcoder007.github.io/crimlab/reference/hjkipw.md)
+  gives the Horvitz-Thompson and the Hajek weighting estimates side by
+  side, with influence-function standard errors.
+  [`aipwx()`](https://rootcoder007.github.io/crimlab/reference/aipwx.md)
+  is augmented inverse probability weighting without cross-fitting, from
+  nuisances given or fitted on the whole sample.
+  [`psmtch()`](https://rootcoder007.github.io/crimlab/reference/psmtch.md)
+  matches each treated unit to its nearest controls on the logit of the
+  score, with replacement and an optional caliper, with the standard
+  error of Abadie and Imbens.
+
+- Negative binomial regression.
+  [`nbreg()`](https://rootcoder007.github.io/crimlab/reference/nbreg.md)
+  fits the NB2 model of a count on covariates, with an exposure: every
+  coefficient with its rate ratio, the dispersion, and the
+  likelihood-ratio test against Poisson;
+  [`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md)
+  stays the function for rate ratios between groups.
+
+- Sampling designs, a state-space smoother, splines and the disparity
+  between judges, in every language.
+  [`strsmp()`](https://rootcoder007.github.io/crimlab/reference/strsmp.md)
+  shares a sample among strata (in proportion, by Neyman’s rule, at
+  least cost, or equally, with a minimum per stratum) and draws it from
+  a seed;
+  [`clssmp()`](https://rootcoder007.github.io/crimlab/reference/clssmp.md)
+  draws clusters with equal chance or in proportion to size, then units
+  within them, and gives the design effect of an intracluster
+  correlation. Both return the weights and finite-population corrections
+  that
+  [`svymx()`](https://rootcoder007.github.io/crimlab/reference/svymx.md)
+  takes, and a seed gives the same rows in R and on the command line.
+  [`kalfl()`](https://rootcoder007.github.io/crimlab/reference/kalfl.md)
+  filters and smooths a series by the local level or local linear trend
+  model, gaps allowed, from the exact diffuse start of Durbin and
+  Koopman (2012, chapter 5) (`init = "approx"` takes a large finite
+  start variance instead), with the variances given or estimated by
+  maximising the diffuse likelihood, and forecasts with intervals.
+  [`splfit()`](https://rootcoder007.github.io/crimlab/reference/splfit.md)
+  fits a natural cubic spline, or a P-spline smoothed by generalised
+  cross-validation, with pointwise intervals.
+  [`jdgdsp()`](https://rootcoder007.github.io/crimlab/reference/jdgdsp.md)
+  measures how far judges who receive cases as if at random differ in a
+  decision: rates with intervals, the Cochran-Mantel-Haenszel and
+  permutation tests within strata, the spread net of the noise of
+  caseloads, shrunken rates, and whether the gap between two groups of
+  defendants differs across judges.
+
+- Experiments and trials, in every language.
+  [`rndtst()`](https://rootcoder007.github.io/crimlab/reference/rndtst.md)
+  is the randomisation test of a completely randomised, paired or
+  blocked experiment, exact when the assignments are few and drawn
+  otherwise, with the interval for a constant effect that the test gives
+  when inverted.
+  [`ltnsq()`](https://rootcoder007.github.io/crimlab/reference/ltnsq.md)
+  builds randomised Latin and Graeco-Latin squares and analyses one,
+  with Tukey’s intervals.
+  [`fct2k()`](https://rootcoder007.github.io/crimlab/reference/fct2k.md)
+  builds two-level factorials and their fractions, with the defining
+  relation, aliases and resolution, and estimates the effects, by
+  Lenth’s pseudo standard error when there are no replicates.
+  [`blndix()`](https://rootcoder007.github.io/crimlab/reference/blndix.md)
+  gives James’ and Bang’s blinding indices of a blinded trial.
+  [`rctanc()`](https://rootcoder007.github.io/crimlab/reference/rctanc.md)
+  adjusts a trial’s effect for baseline covariates by Lin’s regression
+  with HC2 errors, and gives the risk difference by standardisation.
+  [`pkconc()`](https://rootcoder007.github.io/crimlab/reference/pkconc.md)
+  follows the concentration of a substance in plasma by the
+  one-compartment model, with published parameters for psilocin, LSD,
+  MDMA and ketamine where the sources give them;
+  [`psydose()`](https://rootcoder007.github.io/crimlab/reference/psydose.md)
+  lists the doses of psilocybin and LSD in published studies, with
+  conversions.
+
+- Tests of transactions, in every language.
+  [`nigtst()`](https://rootcoder007.github.io/crimlab/reference/nigtst.md)
+  adds to the Benford screens of
+  [`bnft()`](https://rootcoder007.github.io/crimlab/reference/bdig.md)
+  Nigrini’s summation, last-two digits and number duplication tests and
+  the conformity labels of the mean absolute deviation for the first,
+  second and first-two digits.
+  [`rsfac()`](https://rootcoder007.github.io/crimlab/reference/rsfac.md)
+  gives the relative size factor of the largest amount of each vendor,
+  payee or employee.
+  [`rndnum()`](https://rootcoder007.github.io/crimlab/reference/rndnum.md)
+  counts round amounts against a smooth spread and amounts just under an
+  approval or reporting limit, with the density test of
+  [`rddens()`](https://rootcoder007.github.io/crimlab/reference/rddens.md)
+  at the limit.
+  [`ssdup()`](https://rootcoder007.github.io/crimlab/reference/ssdup.md)
+  finds the same-same-same and same-same-different duplicate payments.
+  Each is a screen that says which records to read, not a finding.
+
+- The FBI’s crime data.
+  [`fbiget()`](https://rootcoder007.github.io/crimlab/reference/fbiget.md)
+  asks the interface of the Crime Data Explorer for monthly counts and
+  rates of the nation, a state or an agency (offenses and clearances,
+  arrests, hate crime, NIBRS offenses, expanded homicide and property
+  data, police employees, the agencies of a state), with a free
+  api.data.gov key read from `FBI_API_KEY` and sent only as a header.
+  [`fbiblk()`](https://rootcoder007.github.io/crimlab/reference/fbiblk.md)
+  lists the bulk files of the Explorer (the NIBRS file of each state and
+  year, the master files of the Summary Reporting System, hate crime and
+  LEOKA), read from the Explorer at every call, downloads them with
+  their SHA-256, and points to the research-ready copies at NACJD and
+  openICPSR.
+  [`nibjn()`](https://rootcoder007.github.io/crimlab/reference/nibjn.md)
+  joins the segments of a NIBRS file at the incident, the offense or the
+  victim, with the names of the offenses and counts of the rows left
+  unmatched. When a download fails,
+  [`fbiget()`](https://rootcoder007.github.io/crimlab/reference/fbiget.md)
+  and
+  [`fbiblk()`](https://rootcoder007.github.io/crimlab/reference/fbiblk.md)
+  give a message and an invisible `NULL`, as the other functions that
+  read from the internet do.
+
+- Panels of people and the victimisation survey.
+  [`wdlng()`](https://rootcoder007.github.io/crimlab/reference/wdlng.md)
+  turns a panel released wide (`DESTROY_CY14`, `ASSAULT_CY15`, … as in
+  the recidivism file of the NLSY97, ICPSR 34562) into one row per
+  person and period, and back, reading the ICPSR labelled codes as
+  numbers.
+  [`crcar()`](https://rootcoder007.github.io/crimlab/reference/crcar.md)
+  gives the criminal career of each person (onset, frequency, career
+  length, gaps, desistance by a stated rule that says what the end of
+  observation allows) and of the population (participation, frequency
+  and the age-crime curve by period, the share of offences of the most
+  active).
+  [`gbtrj()`](https://rootcoder007.github.io/crimlab/reference/gbtrj.md)
+  fits the group-based trajectory model (Poisson, zero-inflated Poisson,
+  logit, censored normal) by a deterministic EM, with BIC, average
+  posterior probabilities, odds of correct classification and entropy
+  for choosing the number of groups.
+
+- The National Crime Victimization Survey as BJS’s guides and its
+  evaluation of direct variance estimation estimate it.
+  [`ncvjn()`](https://rootcoder007.github.io/crimlab/reference/ncvjn.md)
+  joins the household, person and incident files on their keys with the
+  series count of BJS.
+  [`ncvrt()`](https://rootcoder007.github.io/crimlab/reference/ncvrt.md)
+  gives victimisation rates per 1,000 persons or households, or the
+  number of victimisations (`est`), by year and domain, with Taylor
+  standard errors on the pseudo-strata (`V2117`) and first-stage units
+  (`V2118`), as BJS’s guide to direct variance estimation sets out;
+  pools years, with the strata of the Year Groups so that years of one
+  group are correlated (`pool`, `ygrp`, the years from 2016 on one
+  further group by default); gives standard errors by balanced repeated
+  replication with Fay’s coefficient or by the stratified delete-one
+  jackknife, which takes the strata of three first-stage units of the
+  files from 2017 on (`var`, `fay`); returns the estimated population
+  `N`; gives the estimate of a year without design variables (2016, part
+  of 1993) alone, with a warning; flags by a bound on the relative
+  standard error (`cvmax`, 30 as the evaluation recommends, 50 for the
+  rule of the bulletins); and gives the log-transform interval, which
+  stays above 0, by default (`ci = "log"`; `ci = "wald"` gives the
+  symmetric interval).
+  [`ncvpc()`](https://rootcoder007.github.io/crimlab/reference/ncvpc.md)
+  gives the percentage of victimisations with a characteristic, with the
+  logit interval and the flag on the relative standard error of its log;
+  every code of the characteristic in one call (`val = NULL`); with the
+  victimisations without a code in the denominator, as in the bulletins,
+  or left out, as in the guide’s worked examples (`na`); a percentage of
+  0 is marked (`zero`), not flagged.
+  [`ncvdf()`](https://rootcoder007.github.io/crimlab/reference/ncvdf.md)
+  tests the difference between two years, two poolings or two groups,
+  with the covariance the design gives them, for rates, totals,
+  prevalences, incidents and percentages (`est = "pc"`), by
+  linearisation or the jackknife.
+  [`ncvgvf()`](https://rootcoder007.github.io/crimlab/reference/ncvgvf.md)
+  gives standard errors, intervals and tests from the published
+  generalised variance functions, single-year or pooled.
+  [`ncvplt()`](https://rootcoder007.github.io/crimlab/reference/ncvplt.md)
+  draws the trend figure of the bulletins and the evaluation’s
+  comparison of two methods against the line of equality.
+
+- `ncvrt(est = "prev")` gives the prevalence, the percentage and number
+  of persons or households victimised at least once in the year, by the
+  one-victimization adjustment method BJS uses from 2023 on
+  (`prev = "ovam"`), the person or household weight of its reports
+  before (`"old"`) or the one-interview adjustment method (`"oiam"`,
+  with the time in sample `tis`); `ncvdf(est = "prev")` tests two
+  prevalences.
+
+- `ncvrt(est = "incident")` and `ncvdf(est = "incident")` count
+  incidents with the incident weight, and `ncvpc(est = "incident")`
+  gives percentages of incidents.
+
+- [`ncvgvf()`](https://rootcoder007.github.io/crimlab/reference/ncvgvf.md)
+  holds the published GVF parameters of 1993 to 2014 and the 2-year
+  correlations of 1993 to 2015: `year`, `set` and `crime` look them up,
+  and `table = TRUE` returns them.
+
+- [`ncvst()`](https://rootcoder007.github.io/crimlab/reference/ncvst.md)
+  gives NCVS rates, annual average totals and percentages for states or
+  any other area of the user’s file, pooled over years, as BJS’s
+  state-level analysis guide computes them, with its evaluation criteria
+  (coverage, response rates and relative bias of critical subdomains
+  from the counts given, sample size, relative standard error,
+  outliers), a verdict and the mitigation its table 3 recommends, and
+  its tests between areas and over overlapping periods.
+
+- Ordered outcomes as the risk-score literature reports them.
+  [`acatlg()`](https://rootcoder007.github.io/crimlab/reference/acatlg.md)
+  fits the adjacent-category logit, with slopes free by threshold or
+  held equal (`par`), the Wald tests of equal slopes and the
+  likelihood-ratio test against equal slopes; its help says when to
+  prefer it to the cumulative
+  [`gologt()`](https://rootcoder007.github.io/crimlab/reference/gologt.md).
+  [`goprob()`](https://rootcoder007.github.io/crimlab/reference/goprob.md)
+  gives, after
+  [`gologt()`](https://rootcoder007.github.io/crimlab/reference/gologt.md),
+  [`acatlg()`](https://rootcoder007.github.io/crimlab/reference/acatlg.md),
+  [`bayord()`](https://rootcoder007.github.io/crimlab/reference/bayord.md)
+  or
+  [`lgtreg()`](https://rootcoder007.github.io/crimlab/reference/lgtreg.md),
+  the probability of each level at chosen covariate profiles and the
+  differences (in percentage points) and ratios between profiles, with
+  delta-method or simulated intervals.
+  [`bayord()`](https://rootcoder007.github.io/crimlab/reference/bayord.md)
+  fits either model in a Bayesian way, by Hamiltonian Monte Carlo driven
+  by
+  [`cunif()`](https://rootcoder007.github.io/crimlab/reference/cunif.md),
+  so that a seed gives the same draws in every language, with the split
+  R-hat and effective sample size of each parameter. Together they give
+  the structure of the tables and figures of O’Connell and Laniyonu
+  (2025).
+
+- Spatial dependence after least squares.
+  [`lmspd()`](https://rootcoder007.github.io/crimlab/reference/lmspd.md)
+  gives Moran’s I of the residuals with its exact moments under the
+  regression, the Lagrange multiplier tests of a spatial error and a
+  spatial lag, their robust forms and the joint test, the diagnostics
+  that choose between
+  [`sarml()`](https://rootcoder007.github.io/crimlab/reference/sarml.md)’s
+  models; they equal `spdep::lm.morantest()` and `spdep::lm.RStests()`.
+
+- Scores of financial statements.
+  [`altz()`](https://rootcoder007.github.io/crimlab/reference/altz.md)
+  is Altman’s Z-score of financial distress, in its forms for public
+  manufacturers, private firms and non-manufacturers, with the zone each
+  score falls in;
+  [`benm()`](https://rootcoder007.github.io/crimlab/reference/benm.md)
+  is Beneish’s M-score of earnings manipulation from two years of
+  statements, with its eight indices.
+
+- [`svyrep()`](https://rootcoder007.github.io/crimlab/reference/svyrep.md)
+  gives survey means, totals, proportions, ratios and quantiles with
+  variances from replicate weights (bootstrap, mean bootstrap with its
+  factor, BRR, Fay, JK1, JKn, or any scale), by domain with differences
+  and ratios, the unweighted counts and a release grade; without
+  replicates it builds the stratified jackknife.
+  [`svyglr()`](https://rootcoder007.github.io/crimlab/reference/svyglr.md)
+  fits linear, logistic and Poisson regressions with design-based
+  standard errors (linearisation or replicates) and Wald tests;
+  [`svystd()`](https://rootcoder007.github.io/crimlab/reference/svystd.md)
+  gives directly standardised rates with design-based errors and their
+  differences and ratios;
+  [`panatt()`](https://rootcoder007.github.io/crimlab/reference/panatt.md)
+  gives panel attrition weights, diagnostics and worst-case bounds.
+  [`svyglr()`](https://rootcoder007.github.io/crimlab/reference/svyglr.md)
+  and
+  [`svystd()`](https://rootcoder007.github.io/crimlab/reference/svystd.md)
+  take `lonely` for strata of one first-stage unit.
+
+- Three regression models for court and police decisions.
+  [`mnlogt()`](https://rootcoder007.github.io/crimlab/reference/mnlogt.md)
+  fits the multinomial (baseline-category) logit of an unordered outcome
+  (the result of a stop, the release decision, the type of sentence) by
+  Newton-Raphson, with relative-risk ratios, likelihood-ratio and Wald
+  tests of each covariate, a cluster-robust covariance, average marginal
+  effects and predicted probabilities with delta-method errors, and a
+  named warning when the outcome is separated.
+  [`mlvlgt()`](https://rootcoder007.github.io/crimlab/reference/mlvlgt.md)
+  fits the logistic regression with a random intercept per group
+  (decisions nested in officers, judges or courts) by adaptive
+  Gauss-Hermite quadrature, agreeing with `lme4::glmer(nAGQ = )`: odds
+  ratios, sigma with the latent intraclass correlation and the median
+  odds ratio, the boundary likelihood-ratio test of no group
+  differences, empirical-Bayes group effects with a caterpillar plot,
+  population-averaged probabilities, and a report of what doubling the
+  nodes changes.
+  [`qntreg()`](https://rootcoder007.github.io/crimlab/reference/qntreg.md)
+  fits linear quantile regression at several quantiles exactly (a
+  simplex method that ends on the duality certificate; coefficients
+  equal `quantreg::rq()` where the minimum is unique), with pairs or
+  cluster bootstrap, iid or sandwich standard errors, Wald tests that
+  slopes are equal across quantiles, the R1 of Koenker and Machado, and
+  a plot of a coefficient against the quantile.
+
+- Durations, risks and careers.
+  [`coxphr()`](https://rootcoder007.github.io/crimlab/reference/coxphr.md)
+  fits the Cox proportional-hazards model (Efron or Breslow ties,
+  strata, (start, time\] rows, weights, a clustered sandwich) with its
+  tests, the test of proportional hazards, Harrell’s concordance, the
+  baseline hazard and absolute risks by given times, and applies a
+  published model (`coef =`, `base =`) without refitting.
+  [`cmprk()`](https://rootcoder007.github.io/crimlab/reference/cmprk.md)
+  gives cumulative incidence when a case can end in several ways, with
+  its standard error and Gray’s test between groups.
+  [`rskval()`](https://rootcoder007.github.io/crimlab/reference/rskval.md)
+  validates a risk score: the area under the ROC curve with DeLong’s
+  variance by group and paired, the Brier score with its references,
+  calibration intercept, slope, calibration in the large and calibration
+  errors, rates in risk bands and at cuts with a cost-weighted error,
+  outcomes by a time horizon with censoring weights, and a second
+  measure of the cases by score bin and group (`alt =`) for the audit of
+  the choice of label.
+  [`dynprb()`](https://rootcoder007.github.io/crimlab/reference/dynprb.md)
+  separates state dependence from heterogeneity with the dynamic
+  random-effects probit (Wooldridge’s initial conditions, adaptive
+  quadrature).
+
+- Places and periods.
+  [`vodprp()`](https://rootcoder007.github.io/crimlab/reference/vodprp.md)
+  prepares stop records for the veil-of-darkness test: sunrise, sunset
+  and civil twilight of each stop (NOAA/Meeus), the inter-twilight
+  window, the table
+  [`vodtst()`](https://rootcoder007.github.io/crimlab/reference/vodtst.md)
+  takes, the raw odds ratio with its interval and the ratio adjusted for
+  clock time by a logit with a natural spline.
+  [`itsreg()`](https://rootcoder007.github.io/crimlab/reference/itsreg.md)
+  fits segmented regression to an interrupted series (Newey-West errors
+  with an automatic lag, Prais-Winsten, Poisson with exposure, a control
+  series) with the counterfactual and effects at chosen horizons.
+  [`sndcmp()`](https://rootcoder007.github.io/crimlab/reference/sndcmp.md)
+  gives the classical seasonal decomposition and STL, equal to
+  [`stats::decompose()`](https://rdrr.io/r/stats/decompose.html) and
+  [`stats::stl()`](https://rdrr.io/r/stats/stl.html), with the seasonal
+  figure and strengths.
+  [`locqt()`](https://rootcoder007.github.io/crimlab/reference/locqt.md)
+  gives location quotients with delta or exact intervals, against the
+  table, a reference mix or populations.
+  [`snapln()`](https://rootcoder007.github.io/crimlab/reference/snapln.md)
+  snaps points to street segments (exact nearest segment through a grid
+  index) and counts them per segment.
+
+- Six learners:
+  [`cartr()`](https://rootcoder007.github.io/crimlab/reference/cartr.md)
+  (classification and regression trees with priors, losses,
+  cost-complexity pruning and cross-validation),
+  [`rfcls()`](https://rootcoder007.github.io/crimlab/reference/rfcls.md)
+  (classification forests whose bags are drawn by class, with out-of-bag
+  votes, margins, confusion tables and importance by class, after Berk
+  2019),
+  [`sgbst()`](https://rootcoder007.github.io/crimlab/reference/sgbst.md)
+  (stochastic gradient boosting with six losses, case weights and the
+  choice of trees, shrinkage and size by cross-validation),
+  [`svmfit()`](https://rootcoder007.github.io/crimlab/reference/svmfit.md)
+  (support vector machines with the radial kernel and class bounds),
+  [`mlpfit()`](https://rootcoder007.github.io/crimlab/reference/mlpfit.md)
+  (perceptrons of one hidden layer) and
+  [`bartfx()`](https://rootcoder007.github.io/crimlab/reference/bartfx.md)
+  (Bayesian additive regression trees, numeric or probit).
+  [`suplrn()`](https://rootcoder007.github.io/crimlab/reference/suplrn.md),
+  [`dmlx()`](https://rootcoder007.github.io/crimlab/reference/dmlx.md)
+  and
+  [`ulcate()`](https://rootcoder007.github.io/crimlab/reference/ulcate.md)
+  take the tree of
+  [`cartr()`](https://rootcoder007.github.io/crimlab/reference/cartr.md)
+  and the boosting of
+  [`sgbst()`](https://rootcoder007.github.io/crimlab/reference/sgbst.md)
+  as the learners `"cart"` and `"boost"`.
+
+- `mlpfit(finish = "newton")` takes Newton steps after BFGS to the
+  minimum, so the weights agree across platforms to rounding; the
+  default `finish = "bfgs"` stops where BFGS stops and reproduces
+  ‘nnet’. The result says which finish its weights have (`finish`) and,
+  when the Newton finish was not applied, why (`notes`).
+
+- [`rfprd()`](https://rootcoder007.github.io/crimlab/reference/rfprd.md)
+  forecasts from a forest kept by
+  [`rfor()`](https://rootcoder007.github.io/crimlab/reference/rfor.md)
+  or
+  [`rfcls()`](https://rootcoder007.github.io/crimlab/reference/rfcls.md),
+  from the result, its model or the model as JSON
+  ([`frmdl()`](https://rootcoder007.github.io/crimlab/reference/rfprd.md)),
+  the same to the last bit in R, on the command line and in every
+  binding; the kept forest is a documented, versioned JSON form.
+
+- [`lrprd()`](https://rootcoder007.github.io/crimlab/reference/lrprd.md)
+  forecasts from the model that
+  [`cartr()`](https://rootcoder007.github.io/crimlab/reference/cartr.md),
+  [`sgbst()`](https://rootcoder007.github.io/crimlab/reference/sgbst.md),
+  [`svmfit()`](https://rootcoder007.github.io/crimlab/reference/svmfit.md),
+  [`mlpfit()`](https://rootcoder007.github.io/crimlab/reference/mlpfit.md),
+  [`poltr()`](https://rootcoder007.github.io/crimlab/reference/poltr.md)
+  and
+  [`ctrhon()`](https://rootcoder007.github.io/crimlab/reference/ctrhon.md)
+  keep, in its portable, versioned and checked JSON form
+  ([`lrmdl()`](https://rootcoder007.github.io/crimlab/reference/lrprd.md)
+  writes and reads it), the same to the last bit as
+  [`predict()`](https://rdrr.io/r/stats/predict.html) in R, on the
+  command line and in every binding; each learner’s result holds that
+  model as `mdl`.
+
+- `plotsvg()` draws
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of `xpimp`,
+  `xppdp`, `xpale`, `xpcp`, `xpshap`, `enpath` and
+  `smdbal(type = "hist")`, and of `cartr`, `cateq`, `cmprk`, `crcar`,
+  `cstcrv`, `gbtrj`, `itsreg`, `locqt`, `mlvlgt`, `qntreg`, `ratetc`,
+  `rfcls`, `rskval`, `sgbst` and `sndcmp`.
+
+- New `plotpng` and `svgpng` in the command line and every binding,
+  [`svgpng()`](https://rootcoder007.github.io/crimlab/reference/svgpng.md)
+  in R, and `Tip.png()` / `Ece.png()` in Python: the plots as PNG
+  images, drawn by the package’s own rasteriser, stroke font (Latin-1,
+  Latin Extended-A, Greek and the common signs; other characters an open
+  box) and PNG writer, with no new dependency.
+
+- Risk tools:
+  [`cnftab()`](https://rootcoder007.github.io/crimlab/reference/cnftab.md)
+  reads a K-class confusion table by row and column with skill, cost
+  ratios and intervals;
+  [`cstcut()`](https://rootcoder007.github.io/crimlab/reference/cstcut.md)
+  finds the cut for a cost ratio or a cap;
+  [`eqbase()`](https://rootcoder007.github.io/crimlab/reference/eqbase.md)
+  reweights to equal base rates;
+  [`eqthr()`](https://rootcoder007.github.io/crimlab/reference/eqthr.md)
+  sets group cut-offs for a stated rate or, at least cost, for equal
+  opportunity or equalised odds;
+  [`fairfr()`](https://rootcoder007.github.io/crimlab/reference/fairfr.md)
+  traces the accuracy-fairness frontier and compares five policies;
+  [`rskslm()`](https://rootcoder007.github.io/crimlab/reference/rskslm.md)
+  fits integer risk scores;
+  [`optbs()`](https://rootcoder007.github.io/crimlab/reference/optbs.md)
+  gives bootstrap optimism-corrected performance;
+  [`lrncmp()`](https://rootcoder007.github.io/crimlab/reference/lrncmp.md)
+  compares learners on held-out cases with nested cross-validation;
+  [`tripod()`](https://rootcoder007.github.io/crimlab/reference/tripod.md)
+  keeps the TRIPOD reporting checklist.
+
+- Policy evaluation and heterogeneous treatment effects, after the
+  Stanford tutorial of Athey and colleagues:
+  [`polval()`](https://rootcoder007.github.io/crimlab/reference/polval.md)
+  values a treatment rule (or the difference of two) by sample means in
+  a trial or by doubly robust scores;
+  [`poltr()`](https://rootcoder007.github.io/crimlab/reference/poltr.md)
+  finds the best policy tree of depth 1 or 2;
+  [`ratetc()`](https://rootcoder007.github.io/crimlab/reference/ratetc.md)
+  gives the TOC curve, AUTOC and Qini of a ranking and
+  [`cstcrv()`](https://rootcoder007.github.io/crimlab/reference/cstcrv.md)
+  its gain against cost;
+  [`cateq()`](https://rootcoder007.github.io/crimlab/reference/cateq.md),
+  [`catcal()`](https://rootcoder007.github.io/crimlab/reference/catcal.md)
+  and
+  [`blproj()`](https://rootcoder007.github.io/crimlab/reference/blproj.md)
+  summarise predicted effects (ranked groups with step-down p-values,
+  the calibration test, the best linear projection);
+  [`cfrst()`](https://rootcoder007.github.io/crimlab/reference/cfrst.md)
+  is an honest, cross-fitted causal forest with variances (or a doubly
+  robust regression forest of given scores),
+  [`ctrhon()`](https://rootcoder007.github.io/crimlab/reference/ctrhon.md)
+  an honest causal tree, and
+  [`mcnnm()`](https://rootcoder007.github.io/crimlab/reference/mcnnm.md)
+  imputes treated panel cells by nuclear-norm matrix completion. Each
+  takes a precomputed matrix of doubly robust scores
+  ([`mcnnm()`](https://rootcoder007.github.io/crimlab/reference/mcnnm.md)
+  excepted) or forms them from outcome, treatment and nuisances.
+
+- [`cntrct()`](https://rootcoder007.github.io/crimlab/reference/cntrct.md),
+  [`rernkr()`](https://rootcoder007.github.io/crimlab/reference/rernkr.md),
+  [`jdgbal()`](https://rootcoder007.github.io/crimlab/reference/jdgbal.md),
+  [`jdgdm()`](https://rootcoder007.github.io/crimlab/reference/jdgdm.md),
+  [`flgcmp()`](https://rootcoder007.github.io/crimlab/reference/flgcmp.md),
+  [`lckbox()`](https://rootcoder007.github.io/crimlab/reference/lckbox.md)
+  and
+  [`prxaud()`](https://rootcoder007.github.io/crimlab/reference/prxaud.md)
+  evaluate a release rule against the decision-makers it would replace
+  when outcomes are seen only for the released, as Kleinberg et al.
+
+  2018. do: contraction of the most lenient group’s released set,
+        reranking with imputation and the alpha bound, the balance of
+        cases across leniency groups, the predicted decision-maker’s
+        decomposition of the gap, the overlap of two or more scores
+        (with the share flagged by all against independence), a lock-box
+        hold-out and a proxy audit with a permutation test; intervals by
+        resampling decision-makers, which the paper does not give, are
+        labelled as such.
+
+- Fifteen functions from the *Handbook of Forensic Statistics* (Banks,
+  Kafadar, Kaye and Tackett, 2020):
+  [`lrfpp()`](https://rootcoder007.github.io/crimlab/reference/lrfpp.md)
+  (a reported match with a false-positive rate),
+  [`hapmp()`](https://rootcoder007.github.io/crimlab/reference/hapmp.md)
+  (Y-STR and mtDNA haplotypes),
+  [`alfreq()`](https://rootcoder007.github.io/crimlab/reference/alfreq.md)
+  (Dirichlet uncertainty of a match probability),
+  [`hwex()`](https://rootcoder007.github.io/crimlab/reference/hwex.md)
+  (exact and permutation Hardy-Weinberg tests),
+  [`betaw()`](https://rootcoder007.github.io/crimlab/reference/betaw.md)
+  (allele-matching theta and kinship),
+  [`semilr()`](https://rootcoder007.github.io/crimlab/reference/semilr.md)
+  (semi-continuous mixture ratio with drop-out and drop-in),
+  [`ncpost()`](https://rootcoder007.github.io/crimlab/reference/ncpost.md)
+  (posterior on the number of contributors),
+  [`ncntst()`](https://rootcoder007.github.io/crimlab/reference/ncntst.md)
+  (non-contributor test),
+  [`dviscr()`](https://rootcoder007.github.io/crimlab/reference/dviscr.md)
+  (kinship screen of remains against relatives),
+  [`sslr()`](https://rootcoder007.github.io/crimlab/reference/sslr.md)
+  (specific-source normal ratio),
+  [`scrlr()`](https://rootcoder007.github.io/crimlab/reference/scrlr.md)
+  (score-to-ratio calibration by logistic regression, LDA or kernel
+  densities),
+  [`lrperf()`](https://rootcoder007.github.io/crimlab/reference/lrperf.md)
+  (Cllr, Brier, AUC, EER, misleading evidence),
+  [`bbxerr()`](https://rootcoder007.github.io/crimlab/reference/bbxerr.md)
+  (black-box error rates under three treatments of inconclusives),
+  [`lrverb()`](https://rootcoder007.github.io/crimlab/reference/lrverb.md)
+  (ENFSI, Nordgaard and Jeffreys scales) and
+  [`lrdec()`](https://rootcoder007.github.io/crimlab/reference/lrdec.md)
+  (decision analysis).
+
+- Nine methods of the *Handbook of Forensic Statistics* (Banks, Kafadar,
+  Kaye and Tackett, 2020):
+  [`cnsamp()`](https://rootcoder007.github.io/crimlab/reference/cnsamp.md)
+  decides on a seized consignment with a beta prior and losses, and
+  gives the number of units to inspect;
+  [`glsmch()`](https://rootcoder007.github.io/crimlab/reference/glsmch.md)
+  compares glass by the ASTM match interval, t intervals or Hotelling’s
+  T2 and simulates match rates;
+  [`blfeat()`](https://rootcoder007.github.io/crimlab/reference/blfeat.md)
+  gives the cross-correlation of two bullet signatures and the sequence
+  average maximum of a land-score matrix;
+  [`gmmubm()`](https://rootcoder007.github.io/crimlab/reference/gmmubm.md)
+  scores a voice recording by a GMM-UBM;
+  [`adhpmi()`](https://rootcoder007.github.io/crimlab/reference/adhpmi.md)
+  estimates insect age by degree hours or by growth curves under the
+  scene temperatures;
+  [`ewacc()`](https://rootcoder007.github.io/crimlab/reference/ewacc.md)
+  estimates the share of lineups holding the culprit and each witness’s
+  probability of an accurate identification;
+  [`dtamet()`](https://rootcoder007.github.io/crimlab/reference/dtamet.md)
+  pools sensitivity and specificity by the bivariate random-effects
+  model or nonparametrically;
+  [`bnet()`](https://rootcoder007.github.io/crimlab/reference/bnet.md)
+  computes exactly in small discrete Bayesian networks;
+  [`abcbf()`](https://rootcoder007.github.io/crimlab/reference/abcbf.md)
+  estimates a Bayes factor by approximate Bayesian computation.
+
+- Nine functions from Barocas, Hardt and Narayanan’s *Fairness and
+  Machine Learning* (2023):
+  [`gelbd()`](https://rootcoder007.github.io/crimlab/reference/gelbd.md)
+  (Gelbach decomposition of a group coefficient),
+  [`medpth()`](https://rootcoder007.github.io/crimlab/reference/medpth.md)
+  (natural and controlled direct and indirect effects; on the book’s
+  Berkeley table its natural effects are 0.0759 and -0.1337, which
+  [`clrsmp()`](https://rootcoder007.github.io/crimlab/reference/clrsmp.md)’s
+  Kitagawa split is not),
+  [`cfair()`](https://rootcoder007.github.io/crimlab/reference/cfair.md)
+  (counterfactual and path-specific fairness under a linear causal
+  model),
+  [`ldasrc()`](https://rootcoder007.github.io/crimlab/reference/ldasrc.md)
+  (a less discriminatory alternative among candidate models),
+  [`fbloop()`](https://rootcoder007.github.io/crimlab/reference/fbloop.md)
+  (the runaway feedback loop of predictive policing),
+  [`rcours()`](https://rootcoder007.github.io/crimlab/reference/rcours.md)
+  (recourse for a linear or points score),
+  [`roemer()`](https://rootcoder007.github.io/crimlab/reference/roemer.md)
+  (Roemer’s equality of opportunity),
+  [`fdrep()`](https://rootcoder007.github.io/crimlab/reference/fdrep.md)
+  (Feldman’s repair of features) and
+  [`ladrbd()`](https://rootcoder007.github.io/crimlab/reference/ladrbd.md)
+  (the Ladder leaderboard).
+
+- [`plcvol()`](https://rootcoder007.github.io/crimlab/reference/plcvol.md),
+  [`alrtcx()`](https://rootcoder007.github.io/crimlab/reference/alrtcx.md),
+  [`otpyr()`](https://rootcoder007.github.io/crimlab/reference/otpyr.md),
+  [`cxyoy()`](https://rootcoder007.github.io/crimlab/reference/cxyoy.md),
+  [`bnet()`](https://rootcoder007.github.io/crimlab/reference/bnet.md),
+  [`nibjn()`](https://rootcoder007.github.io/crimlab/reference/nibjn.md),
+  [`ncvjn()`](https://rootcoder007.github.io/crimlab/reference/ncvjn.md),
+  [`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md),
+  [`cxvol()`](https://rootcoder007.github.io/crimlab/reference/cxvol.md),
+  [`cxdml()`](https://rootcoder007.github.io/crimlab/reference/cxdml.md)
+  and
+  [`lrncmp()`](https://rootcoder007.github.io/crimlab/reference/lrncmp.md)
+  are on the command line and in the Python package and the other
+  bindings.
+
+- [`abcbf()`](https://rootcoder007.github.io/crimlab/reference/abcbf.md),
+  [`optbs()`](https://rootcoder007.github.io/crimlab/reference/optbs.md),
+  [`rul()`](https://rootcoder007.github.io/crimlab/reference/rul.md),
+  [`cxsim()`](https://rootcoder007.github.io/crimlab/reference/cxsim.md)
+  and
+  [`ncvplt()`](https://rootcoder007.github.io/crimlab/reference/ncvplt.md)
+  are on the command line and in the Python, Go, Rust, Java and
+  JavaScript packages: where R takes a function they take one of that
+  language, called back by the C++ core (`clab_jrunf()`), or a built-in
+  choice on the command line.
+  [`cxsim()`](https://rootcoder007.github.io/crimlab/reference/cxsim.md)
+  draws its tables,
+  [`abcbf()`](https://rootcoder007.github.io/crimlab/reference/abcbf.md)
+  its propositions and
+  [`optbs()`](https://rootcoder007.github.io/crimlab/reference/optbs.md)
+  its resamples in the C++ core on R’s own generator: the same draws as
+  before for every seed
+  ([`cxsim()`](https://rootcoder007.github.io/crimlab/reference/cxsim.md)
+  results of 0.0.4 unchanged).
+
+- [`yoyjs()`](https://rootcoder007.github.io/crimlab/reference/yoycsv.md)
+  takes `lag`, as
+  [`yoyhtml()`](https://rootcoder007.github.io/crimlab/reference/yoyhtml.md)
+  and
+  [`yoypdf()`](https://rootcoder007.github.io/crimlab/reference/yoyhtml.md)
+  do, for the summary it writes; the default, 1, gives the summary it
+  gave before.
+
+- Fixed:
+  [`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md)
+  with two units in a design with unit and period effects printed a
+  clustered standard error of about 1e-17 and a p-value near 0: the
+  scores of the two clusters cancel exactly, so CR1 is 0 by
+  construction. A clustered variance that vanishes against the classical
+  one is now `NA` (with its interval and test), with a warning, in R and
+  on the command line.
+
+- Fixed:
+  [`chomap()`](https://rootcoder007.github.io/crimlab/reference/chomap.md)
+  and
+  [`smmap()`](https://rootcoder007.github.io/crimlab/reference/smmap.md)
+  stopped with “Invalid graphics path” on an area whose rings end with a
+  separator row of `NA` (what `rbind(ring, NA)` in a loop builds); such
+  rows at the start or end are now ignored, as the command line did.
+
+- Fixed:
+  [`bandx()`](https://rootcoder007.github.io/crimlab/reference/bandx.md)
+  (and
+  [`lftab()`](https://rootcoder007.github.io/crimlab/reference/lftab.md),
+  which reads labels through it) could not read a single value or an
+  open band followed by a unit word, such as the “1 day”, “2 days” and
+  “6+ days” of the OTIS tables; the word is now ignored there as it was
+  after a range, in R and on the command line.
+
+- Fixed:
+  [`ibench()`](https://rootcoder007.github.io/crimlab/reference/ibench.md)
+  returned `NA` for every officer when the circumstances are place
+  indicators and each officer works in one place (the propensity
+  likelihood has no maximum). Such fits are repeated with a ridge
+  penalty of 1e-6 on the slopes, which gives the stops in places the
+  officer never works a weight of 0 to within 1e-6, with a warning;
+  officers whose fits still fail are counted in a warning.
+
+- Fixed: `trndrr(seas = 1:12)` tabled numeric seasons as text (1, 10,
+  11, 12, 2, …); they are now in numeric order (the test is unchanged).
+
+- [`jdgdsp()`](https://rootcoder007.github.io/crimlab/reference/jdgdsp.md)
+  warns when its test has 0 degrees of freedom (decision makers nested
+  in strata, or a decision constant within each stratum), where it
+  returned `q`, `df` and `p` as `NA` and 0 without a word.
+
+- Fixed:
+  [`rndnum()`](https://rootcoder007.github.io/crimlab/reference/rndnum.md)
+  gave three base-R warnings on amounts too large for their last digits
+  to be held; amounts of 2^53 / 10^dp or more are now refused in words,
+  in R and on the command line.
+
+- Fixed: `xcser(dif = TRUE)` took the changes of named series in the
+  order of their common periods, so a change over a gap (2019 to 2021,
+  when one series lacks 2020) was correlated as a change from one period
+  to the next. This was so since 0.0.1. When the names are numbers it
+  now refuses common periods that are not evenly spaced; evenly spaced
+  periods, unnamed series and names that are not numbers give the same
+  result as before.
+
+- Fixed:
+  [`scests()`](https://rootcoder007.github.io/crimlab/reference/scests.md)
+  computed the limits of an estimate from its standard error or
+  coefficient of variation without regard to its unit, so the limits of
+  a percentage could fall below 0 or above 100. This was so since 0.0.1.
+  When the table’s unit of measure (`UOM`) is a percentage the computed
+  limits are now cut at 0 and 100; published limits and other units are
+  unchanged.
+
+- Fixed: the Hill estimate of
+  [`dstfit()`](https://rootcoder007.github.io/crimlab/reference/dstfit.md)
+  was `Inf` when the `k` largest values all equal the value below them
+  (heavy ties at the top): there is no spread above the threshold to
+  estimate a tail from. This was so since 0.0.1. It is now `NA`, with a
+  warning, in R and on the command line.
+
+- Fixed: the `cumul` denominator of
+  [`mndla()`](https://rootcoder007.github.io/crimlab/reference/mndla.md)
+  added up the days of every stay, also of those where `excl` records
+  contact meeting the rules (which are not solitary confinement) and
+  those `elig` leaves out, so a person could count as prolonged on days
+  that do not qualify:
+  `mndla(c(10, 10), id = c(1, 1), excl = c(TRUE, TRUE))` gave a share of
+
+  1.  This was so since 0.0.1, in R and on the command line. Those stays
+      are now left out of the sum.
+
+- Fixed: the paths of
+  [`ousim()`](https://rootcoder007.github.io/crimlab/reference/ousim.md)
+  stopped one step short of `days`: with `days = 10` and `dt = 1` they
+  had ten columns, the start and nine steps, and `q` was read at day 9.
+  This was so since 0.0.1. They now take `floor(days / dt)` steps, one
+  column more, and `q` is read at `days`.
+
+- Fixed:
+  [`fpdens()`](https://rootcoder007.github.io/crimlab/reference/fpdens.md)
+  took one explicit step of 0.05 whatever the grid, past the stability
+  limit of the scheme at the default settings (a diffusion number of
+  0.93 in the help example), so every other grid point came out 0; and
+  it copied the edge values each step, which fed mass in at the edges,
+  so the density did not tend to the stationary one. This was so since
+  0.0.1. Each step is now taken in as many sub-steps as keep the scheme
+  stable, in a form that keeps the mass with no flux through the edges;
+  the density is smooth and tends to the normal density of mean `mu` and
+  variance `statvar`. Coarse grids where the old step was stable give
+  slightly different densities too.
+
+- Fixed: with weights the limits of detection and quantitation of
+  [`txcal()`](https://rootcoder007.github.io/crimlab/reference/txcal.md)
+  were not concentrations: they took the weighted residual standard
+  error, which is in units of the response only without weights, so with
+  the default `w = "1/x^2"` the limit did not change when the
+  concentrations were given in another unit (and with `"1/x"` it changed
+  by the square root). This was so since 0.0.1. The limits now take the
+  standard deviation of the response that the weighted line gives at the
+  lowest calibrator, as ICH Q2(R2) section 3.2.3.3 asks, and scale with
+  the unit of `conc` under every weighting; unweighted they are
+  unchanged.
+
+- Fixed: the Theil index of
+  [`trnmat()`](https://rootcoder007.github.io/crimlab/reference/trnmat.md)
+  counted only the pairs of states with a move, so moves that all fell
+  on one pair gave 0, the value of moves spread evenly. This was so
+  since 0.0.1, in R and on the command line. It now runs over all k
+  (k - 1) pairs of states, as Theil (1967) defines it: 0 for moves
+  spread evenly, log(k (k - 1)) for one pair.
+
+- Fixed: the bootstrap of
+  [`stgdid()`](https://rootcoder007.github.io/crimlab/reference/stgdid.md)
+  drew every unit, also those treated from the first period that the
+  estimate leaves out. With `mthd = "wool"` they entered each draw as
+  untreated comparisons, so the standard error and interval moved with
+  outcomes the estimate does not use (from 0.19 to 442 in one example);
+  with `"csa"` they only changed the number of clusters drawn. This was
+  so since 0.0.1. The draws now take the same units as the estimate,
+  from the clusters that hold them, in R and on the command line;
+  without such units nothing changes.
+
+- Fixed:
+  [`duprows()`](https://rootcoder007.github.io/crimlab/reference/duprows.md)
+  compared rows by their values joined with a carriage return, so a row
+  `"x\ry"`, `"z"` was a duplicate of `"x"`, `"y\rz"`, and a missing
+  value one of the text `"NA"`. This was so since 0.0.1, in R and on the
+  command line. Rows are now compared by a key no value can imitate. The
+  command line had the same fault in
+  [`ruledstn()`](https://rootcoder007.github.io/crimlab/reference/ruleinset.md)
+  (which R checks exactly), and in the keys of
+  [`expjn()`](https://rootcoder007.github.io/crimlab/reference/expjn.md),
+  [`smkiv()`](https://rootcoder007.github.io/crimlab/reference/smkiv.md)
+  and the other air-pollution designs that R already built safely; the
+  kernels of the published tables
+  ([`scests()`](https://rootcoder007.github.io/crimlab/reference/scests.md)
+  and the functions on its results) keyed their cells the same way. All
+  are fixed with it.
+  [`tabrpt()`](https://rootcoder007.github.io/crimlab/reference/tabrpt.md)
+  refuses two groups of `by` that its labels would join into one
+  (`"a / b"`, `"c"` and `"a"`, `"b / c"`), which it used to sum
+  together.
+
+- Fixed: the interval of
+  [`cumrsk()`](https://rootcoder007.github.io/crimlab/reference/cumrsk.md)
+  was Greenwood’s on the log scale of the survival, whose lower limit
+  falls below 0 when there are few events and the survival is near 1:
+  `cumrsk(18:19, c(0, 3), c(500, 500))` gave -0.00079 at age 19. This
+  was so since 0.0.1. The interval is now that of log(-log S)
+  (Kalbfleisch and Prentice 2002), the one of
+  `survival::survfit(conf.type = "log-log")`, which stays inside \[0,
+  1\]; every interval of
+  [`cumrsk()`](https://rootcoder007.github.io/crimlab/reference/cumrsk.md)
+  changes with it.
+
+- Fixed: an empty vector given where numbers are needed was refused as
+  if it held a value that is not finite: `cllr(numeric(0), 1)` said
+  “`same` must be finite numbers with no missing values.” The shared
+  check of the compiled core and of the command line now says “`same`
+  must have at least one value.”, the words the R checks use, for
+  [`cllr()`](https://rootcoder007.github.io/crimlab/reference/cllr.md),
+  [`cllrmin()`](https://rootcoder007.github.io/crimlab/reference/cllrmin.md),
+  [`lrcal()`](https://rootcoder007.github.io/crimlab/reference/lrcal.md),
+  [`lrpost()`](https://rootcoder007.github.io/crimlab/reference/lrpost.md),
+  [`gtmp()`](https://rootcoder007.github.io/crimlab/reference/gtmp.md)
+  and every other function whose numbers it checks. This was so since
+  0.0.1.
+
+- Fixed: some functions that call others refused a bad argument under
+  the name the called function gives it, which the caller does not have:
+  [`tabrpt()`](https://rootcoder007.github.io/crimlab/reference/tabrpt.md)
+  said “`x` must be at least 0.” for a negative count and “`n` must be
+  greater than 0.” for a population of 0,
+  [`cramerv()`](https://rootcoder007.github.io/crimlab/reference/cramerv.md)
+  named its table `row`,
+  [`xfrvrf()`](https://rootcoder007.github.io/crimlab/reference/xfrvrf.md)
+  named its published counts `pub`, and
+  [`xpale()`](https://rootcoder007.github.io/crimlab/reference/xpale.md),
+  [`xpcp()`](https://rootcoder007.github.io/crimlab/reference/xpcp.md),
+  [`xpimp()`](https://rootcoder007.github.io/crimlab/reference/xpimp.md),
+  [`xppdp()`](https://rootcoder007.github.io/crimlab/reference/xppdp.md)
+  and
+  [`xpshap()`](https://rootcoder007.github.io/crimlab/reference/xpshap.md)
+  named the learners of `f` `lrns`. This was so since they were added.
+  Each now checks these arguments itself and names them as its help
+  does: the columns of `value`, `prd` and `pop` in
+  [`tabrpt()`](https://rootcoder007.github.io/crimlab/reference/tabrpt.md),
+  `tbl`, `soucnts` and `f`. The command line and the bindings say the
+  same.
+
+- Fixed:
+  [`yoysmry()`](https://rootcoder007.github.io/crimlab/reference/yoysmry.md)
+  took the steps of its compound rate (`cagrpct`) from the number of
+  values, not from the span of the periods, so a series with periods
+  missing got a rate per value, not per step: 100 in 2019 and 200 in
+  2023 gave 100 percent a year in place of 18.92. This was so since
+  0.0.1, in R, on the command line and in every binding, and in the
+  summary of
+  [`yoyjs()`](https://rootcoder007.github.io/crimlab/reference/yoycsv.md)
+  and the cards of
+  [`yoyhtml()`](https://rootcoder007.github.io/crimlab/reference/yoyhtml.md).
+  The steps are now the last period less the first over `lag`; with
+  consecutive periods the rate is unchanged. Periods that are not
+  numbers have no span, and their values are still taken as consecutive,
+  as the help says.
+
+- Large files and poor connections. Every download
+  ([`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+  [`srcget()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md),
+  [`ovrget()`](https://rootcoder007.github.io/crimlab/reference/ovrget.md)
+  and the functions built on them) tries a request again after a
+  timeout, a lost connection or a busy server (429, 5xx), with pauses
+  that double up to a minute and the server’s Retry-After; a refusal
+  (403, 404, 410) is not asked again. A file of more than one chunk (8
+  MiB) from a server that serves byte ranges comes in chunks, four at a
+  time, each checked for its length; a download that stops is continued
+  by calling the function again, also in a later session, and started
+  over only when the server has a new version of the file. Base R only:
+  the options `crimlab.dl.chunk`, `crimlab.dl.pool`,
+  `crimlab.dl.retries` and `crimlab.dl.wait` change it (see
+  [`?odtab`](https://rootcoder007.github.io/crimlab/reference/odtab.md)).
+
 - Rules a table must satisfy.
   [`valrules()`](https://rootcoder007.github.io/crimlab/reference/rul.md)
   runs a list of rules on a data frame and returns the ones that failed,
@@ -29,7 +989,9 @@
   A ready-made rule is data, so the same rules run from the command line
   and in Python, Go, Rust, Java and JavaScript.
   [`rul()`](https://rootcoder007.github.io/crimlab/reference/rul.md)
-  declares a rule from any R function, in R.
+  declares a rule from any R function in R, and from a function of the
+  calling language in the bindings.
+
 - Drift of a whole table.
   [`drfttab()`](https://rootcoder007.github.io/crimlab/reference/drfttab.md)
   compares two releases of a table column by column (Kolmogorov-Smirnov
@@ -39,6 +1001,7 @@
   says how often those screens fire on a table that has not changed,
   from random half-splits that are the same in every language for a
   seed.
+
 - Alcohol and drug use, in every language.
   [`ebac()`](https://rootcoder007.github.io/crimlab/reference/ebac.md)
   estimates a blood alcohol concentration from standard drinks by
@@ -62,6 +1025,7 @@
   [`canast()`](https://rootcoder007.github.io/crimlab/reference/auditc.md)
   score the AUDIT and AUDIT-C, the DAST-10, the CUDIT-R and the cannabis
   items of the ASSIST.
+
 - Intervals for a survey proportion.
   [`svypci()`](https://rootcoder007.github.io/crimlab/reference/svypci.md)
   gives, from an estimate and its design-based standard error, the
@@ -72,17 +1036,21 @@
   grades an estimate as acceptable, marginal or unacceptable by its
   unweighted counts and coefficient of variation, with Health Canada’s
   thresholds by default.
+
 - Presets for two public files of Health Canada, which the user
   supplies: the Canadian Postsecondary Education Alcohol and Drug Use
   Survey 2021-22 (`cpads-canast`, `cpads-lrdg`, `cpads-hvydrk`,
   `cpads-can12`) and the Canadian Substance Use Survey 2023
   (`csus-canast`, `csus-alc7d`). A preset’s recode `num:a,b` reads
   numbers with the codes a and b missing.
+
 - [`cramerv()`](https://rootcoder007.github.io/crimlab/reference/cramerv.md):
   Cramer’s V of a two-way table of counts, bias-corrected (Bergsma 2013)
   or not, with its interval, the chi-square test and the smallest
   expected count.
-- Data from its publisher, in R.
+
+- Data from its publisher, in R, on the command line and in every
+  binding.
   [`ckanres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md)
   and
   [`ckanls()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md)
@@ -109,6 +1077,7 @@
   find the Indigenous health and census tables of the open data service.
   No address of a file is written in the package: each is read from the
   portal at the call.
+
 - The notice of a newer release is off unless asked for. The package
   makes no request when it is attached or imported.
   [`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)
@@ -117,8 +1086,430 @@
   the notice on; `options(crimlab.update = FALSE)`, or unsetting the
   variable, turns it off again. The command-line program asks only with
   `crimlab --update`, as before.
+
 - The installers `install.sh` and `install.ps1` check the release key by
   default and show each step.
+
+- [`cntmix()`](https://rootcoder007.github.io/crimlab/reference/cntmix.md)
+  takes an exposure, `expo`, entering as the offset `log(expo)`: a count
+  per population or per person-days with a random intercept per area,
+  the model of Laniyonu and Goff (2021) fitted by maximum likelihood.
+  Without it the fit is as before.
+
+- [`gologt()`](https://rootcoder007.github.io/crimlab/reference/gologt.md)
+  fits the adjacent-category logit with `fam = "acat"`, the log odds of
+  each level against the one below with slopes free by pair unless named
+  in `par`, beside the cumulative logit, still the default.
+  [`gocoef()`](https://rootcoder007.github.io/crimlab/reference/gocoef.md)
+  and the print method show either.
+
+- [`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md)
+  fits a count on adjustment columns alone when `grp` is not given. Its
+  `coef` gives every term’s rate ratio with its interval (`irr`, `lo`,
+  `hi`), and the result the likelihood-ratio test of overdispersion,
+  `lr`, with `plr` from half a chi-square on one degree of freedom, as
+  the Poisson model sits on the boundary of the negative binomial’s.
+
+- [`cbatt()`](https://rootcoder007.github.io/crimlab/reference/cbatt.md)
+  options: `norm = FALSE`, the Horvitz-Thompson form of inverse
+  probability weighting; `se = "if"`, its influence-function standard
+  error with the scores taken as known; `w`, weights of the average
+  effect in place of the scores; `x` may be left out when the scores or
+  weights are given; `repl = TRUE`, matching with replacement with the
+  standard error of Abadie and Imbens and the match weights;
+  `calsc = "logit"`, distance and caliper on the logit of the score.
+
+- [`dmlx()`](https://rootcoder007.github.io/crimlab/reference/dmlx.md)
+  takes nuisances fitted elsewhere without folds or covariates: with
+  `pred` given, `fold = NULL` puts every row in one fold (the share
+  treated for `"atte"` is then the whole sample’s) and `x` may be left
+  out. `arm = TRUE` adds the mean outcome under each arm with its
+  standard error for `"irm"`, `"aipw"` and `"tmle"`. Without them the
+  results are as before.
+
+- [`rcttml()`](https://rootcoder007.github.io/crimlab/reference/rcttml.md)
+  gives its g-computation row a standard error with `se = "hc2"`, the
+  HC2 sandwich of the least-squares fit (Lin’s error with
+  `inter = TRUE`), or `se = "if"`, the influence function of the
+  standardised effect for either outcome. Without it the row has none,
+  as before.
+
+- [`blkprm()`](https://rootcoder007.github.io/crimlab/reference/blkprm.md)
+  tests in aligned ranks with `stat = "rank"` (the Wilcoxon rank-sum
+  test without blocks), and with `ci = TRUE` inverts the test into an
+  interval for a constant effect, exact for the difference statistics
+  and by bisection for ranks, with the one-sided p-values that go with
+  it and the arrangements behind `dist`. Without them the results are as
+  before.
+
+- [`insphs()`](https://rootcoder007.github.io/crimlab/reference/insphs.md)
+  plays, with `model = "perc"`, the spatial inspection game of Perc,
+  Donnay and Helbing (2013): ordinary people, criminals and inspectors
+  on a square lattice with periodic boundaries, imitating neighbours by
+  the Fermi rule in random sequence, with the shares after each step and
+  the final lattices; every draw comes from
+  [`cunif()`](https://rootcoder007.github.io/crimlab/reference/cunif.md)
+  at `seed`, so a run is the same in every language. The well-mixed game
+  stays the default, its results as before. `pay` picks the inspectors’
+  payoff: `"each"` (the default) charges the inspection cost at each of
+  the four encounters, the form that reproduces the paper’s Fig. 3;
+  `"once"` charges it once, as the paper’s equation 3 is printed.
+
+- Police operations and traffic:
+  [`erlq()`](https://rootcoder007.github.io/crimlab/reference/erlq.md)
+  (Erlang B, C and A queue measures by period),
+  [`erlcmp()`](https://rootcoder007.github.io/crimlab/reference/erlcmp.md)
+  (staffing rules for cyclic demand compared on the time-varying queue,
+  as Green, Kolesar and Soares 2001), plot methods for the ops results,
+  [`erlstf()`](https://rootcoder007.github.io/crimlab/reference/erlstf.md)
+  (staff per period to an answer-time, waiting or abandonment target;
+  square-root rule),
+  [`erlpri()`](https://rootcoder007.github.io/crimlab/reference/erlpri.md)
+  (waits by priority class),
+  [`srfac()`](https://rootcoder007.github.io/crimlab/reference/srfac.md)
+  (shift-relief factor),
+  [`ptstaf()`](https://rootcoder007.github.io/crimlab/reference/ptstaf.md)
+  (patrol officers from calls-for-service workload, saturation index),
+  [`ptintv()`](https://rootcoder007.github.io/crimlab/reference/ptintv.md)
+  (patrol interval),
+  [`rotcov()`](https://rootcoder007.github.io/crimlab/reference/rotcov.md)
+  (cover and hours of a rotation),
+  [`shmin()`](https://rootcoder007.github.io/crimlab/reference/shmin.md)
+  (fewest shifts covering an hourly demand curve, exact),
+  [`howprf()`](https://rootcoder007.github.io/crimlab/reference/howprf.md)
+  (demand by hour of week),
+  [`rtpct()`](https://rootcoder007.github.io/crimlab/reference/rtpct.md)
+  (response-time percentiles with distribution-free intervals),
+  [`hwfc()`](https://rootcoder007.github.io/crimlab/reference/hwfc.md)
+  (Holt-Winters forecasts),
+  [`fcacc()`](https://rootcoder007.github.io/crimlab/reference/fcacc.md)
+  and
+  [`fcroll()`](https://rootcoder007.github.io/crimlab/reference/fcroll.md)
+  (forecast accuracy and rolling-origin backtests),
+  [`opspre()`](https://rootcoder007.github.io/crimlab/reference/opspre.md),
+  [`opsreg()`](https://rootcoder007.github.io/crimlab/reference/opsreg.md),
+  [`opsdel()`](https://rootcoder007.github.io/crimlab/reference/opsreg.md),
+  [`opswr()`](https://rootcoder007.github.io/crimlab/reference/opsreg.md)
+  (named settings: shipped with sources, a user’s file, or registered in
+  code),
+  [`mtord()`](https://rootcoder007.github.io/crimlab/reference/mtord.md)
+  (reader of the Ontario MTO traffic volumes),
+  [`trfx()`](https://rootcoder007.github.io/crimlab/reference/trfx.md)
+  (vehicle-km, design-hour volumes, collision rates),
+  [`trfgr()`](https://rootcoder007.github.io/crimlab/reference/trfgr.md)
+  (traffic growth and forecasts),
+  [`crtrt()`](https://rootcoder007.github.io/crimlab/reference/crtrt.md)
+  (critical crash rate),
+  [`ebsafe()`](https://rootcoder007.github.io/crimlab/reference/ebsafe.md)
+  (empirical Bayes expected crashes and before-after index),
+  [`enfal()`](https://rootcoder007.github.io/crimlab/reference/enfal.md)
+  (enforcement hours by risk or exposure).
+
+- [`erlcyc()`](https://rootcoder007.github.io/crimlab/reference/erlcyc.md),
+  [`erlinf()`](https://rootcoder007.github.io/crimlab/reference/erlinf.md),
+  [`erlrel()`](https://rootcoder007.github.io/crimlab/reference/erlrel.md),
+  [`erlisa()`](https://rootcoder007.github.io/crimlab/reference/erlisa.md):
+  staffing for cyclic demand by SIPP, lagged SIPP, SPHA, MOL and
+  iterative staffing, evaluated exactly on the Mt/M/st(+M) queue with
+  rates varying within periods; the six figures and tables 2-9 of Green,
+  Kolesar and Soares (2001).
+
+- [`qdes()`](https://rootcoder007.github.io/crimlab/reference/qdes.md)
+  and
+  [`qdesv()`](https://rootcoder007.github.io/crimlab/reference/qdesv.md)
+  simulate the G_t/GI/s_t + GI queue;
+  [`erlcyc()`](https://rootcoder007.github.io/crimlab/reference/erlcyc.md)
+  and
+  [`erlisa()`](https://rootcoder007.github.io/crimlab/reference/erlisa.md)
+  take `eval = "sim"` for non-exponential service and patience.
+
+- Forensic statistics:
+  [`bbxbay()`](https://rootcoder007.github.io/crimlab/reference/bbxbay.md)
+  (Bayesian population rates of a black-box study with examiner
+  effects),
+  [`cjpost()`](https://rootcoder007.github.io/crimlab/reference/cjpost.md)
+  (conjugate posterior of a proportion or a rate),
+  [`cmcnt()`](https://rootcoder007.github.io/crimlab/reference/cmcnt.md)
+  (congruent matching cells of two cartridge-case surfaces),
+  [`detcrv()`](https://rootcoder007.github.io/crimlab/reference/detcrv.md)
+  (detection error trade-off (DET) curve and equal error rate),
+  [`fmreg()`](https://rootcoder007.github.io/crimlab/reference/fmreg.md)
+  (rotation- and scale-invariant registration (Fourier-Mellin)),
+  [`frstat()`](https://rootcoder007.github.io/crimlab/reference/frstat.md)
+  (FRStat: the ratio of the two error rates at an observed score),
+  [`phcorr()`](https://rootcoder007.github.io/crimlab/reference/phcorr.md)
+  (phase-only and normalised cross-correlation of two images),
+  [`pmeta()`](https://rootcoder007.github.io/crimlab/reference/pmeta.md)
+  (inverse-variance meta-analysis and weighted analysis of variance),
+  [`pwr2s()`](https://rootcoder007.github.io/crimlab/reference/pwr2s.md)
+  (power and sample size of a two-sample comparison of means),
+  [`runtst()`](https://rootcoder007.github.io/crimlab/reference/runtst.md)
+  (runs test of randomness: above and below, or up and down) and
+  [`snpkin()`](https://rootcoder007.github.io/crimlab/reference/snpkin.md)
+  (kinship of pairs of individuals from SNP genotypes).
+
+- Shoeprints and images:
+  [`pngrd()`](https://rootcoder007.github.io/crimlab/reference/pngrd.md)
+  (read a PNG image),
+  [`pnmrd()`](https://rootcoder007.github.io/crimlab/reference/pnmrd.md)
+  (read a PGM or PPM image),
+  [`shprep()`](https://rootcoder007.github.io/crimlab/reference/shprep.md)
+  (preprocessing of shoeprint images: contrast and filters),
+  [`thrbin()`](https://rootcoder007.github.io/crimlab/reference/thrbin.md)
+  (binarisation by minimum cross entropy or Otsu thresholds),
+  [`cclab()`](https://rootcoder007.github.io/crimlab/reference/cclab.md)
+  (connected regions of a binary shoeprint image),
+  [`rgsl()`](https://rootcoder007.github.io/crimlab/reference/rgsl.md)
+  (single-linkage clusters of image regions (“cluster elements”)) and
+  [`shacc()`](https://rootcoder007.github.io/crimlab/reference/shacc.md)
+  (candidates for accidentals and wear on a shoeprint).
+
+- Voice comparison:
+  [`wavrd()`](https://rootcoder007.github.io/crimlab/reference/wavrd.md)
+  (read a PCM WAV recording),
+  [`vadrm()`](https://rootcoder007.github.io/crimlab/reference/vadrm.md)
+  (voice activity detection by RMS amplitude),
+  [`spgrm()`](https://rootcoder007.github.io/crimlab/reference/spgrm.md)
+  (framed power spectra (spectrogram) of a recording),
+  [`mfccx()`](https://rootcoder007.github.io/crimlab/reference/mfccx.md)
+  (mel-frequency cepstral coefficients with deltas),
+  [`cepnm()`](https://rootcoder007.github.io/crimlab/reference/cepnm.md)
+  (cepstral mean and variance normalisation and feature warping),
+  [`ivtrn()`](https://rootcoder007.github.io/crimlab/reference/ivtrn.md)
+  (i-vectors: total variability matrix and extraction),
+  [`cldfr()`](https://rootcoder007.github.io/crimlab/reference/cldfr.md)
+  (canonical linear discriminant functions for i-vectors) and
+  [`pldalr()`](https://rootcoder007.github.io/crimlab/reference/pldalr.md)
+  (two-covariance PLDA likelihood ratio for pairs of i-vectors).
+
+- Learning:
+  [`adlas()`](https://rootcoder007.github.io/crimlab/reference/adlas.md)
+  (adaptive lasso and lasso with penalty factors),
+  [`cnfprd()`](https://rootcoder007.github.io/crimlab/reference/cnfprd.md)
+  (conformal prediction intervals and sets for risk forecasts),
+  [`dnnfit()`](https://rootcoder007.github.io/crimlab/reference/dnnfit.md)
+  (feed-forward neural network with several hidden layers),
+  [`gamfit()`](https://rootcoder007.github.io/crimlab/reference/gamfit.md)
+  (generalised additive model with a penalised spline for every column),
+  [`gaopt()`](https://rootcoder007.github.io/crimlab/reference/gaopt.md)
+  and
+  [`gasel()`](https://rootcoder007.github.io/crimlab/reference/gaopt.md)
+  (genetic algorithm: a general maximiser, and predictor selection),
+  [`knnfit()`](https://rootcoder007.github.io/crimlab/reference/knnfit.md)
+  (k-nearest-neighbour classification and regression),
+  [`knnsm()`](https://rootcoder007.github.io/crimlab/reference/knnsm.md)
+  (nearest-neighbour smoother),
+  [`krrfit()`](https://rootcoder007.github.io/crimlab/reference/krrfit.md)
+  (kernelised regression with radial and ANOVA kernels),
+  [`ldafit()`](https://rootcoder007.github.io/crimlab/reference/ldafit.md)
+  (linear and quadratic discriminant analysis),
+  [`marsfit()`](https://rootcoder007.github.io/crimlab/reference/marsfit.md)
+  (multivariate adaptive regression splines (MARS)),
+  [`nbfit()`](https://rootcoder007.github.io/crimlab/reference/nbfit.md)
+  (naive Bayes classifier),
+  [`qrfor()`](https://rootcoder007.github.io/crimlab/reference/qrfor.md)
+  (quantile regression forests),
+  [`rcalib()`](https://rootcoder007.github.io/crimlab/reference/rcalib.md)
+  (recalibrate a risk score: logistic (Platt), isotonic or beta),
+  [`rfimp()`](https://rootcoder007.github.io/crimlab/reference/rfimp.md)
+  (impute missing predictors with a classification forest’s
+  proximities),
+  [`rsfor()`](https://rootcoder007.github.io/crimlab/reference/rsfor.md)
+  (random survival forests),
+  [`rspfit()`](https://rootcoder007.github.io/crimlab/reference/rspfit.md)
+  (regression splines of several predictors),
+  [`ssinf()`](https://rootcoder007.github.io/crimlab/reference/ssinf.md)
+  (inference after model selection by sample splitting),
+  [`svmkr()`](https://rootcoder007.github.io/crimlab/reference/svmkr.md)
+  (support vector machines with a choice of kernel and several classes),
+  [`svrfit()`](https://rootcoder007.github.io/crimlab/reference/svrfit.md)
+  (support vector regression),
+  [`tpsreg()`](https://rootcoder007.github.io/crimlab/reference/tpsreg.md)
+  (thin-plate spline regression surface of two predictors),
+  [`tvtspl()`](https://rootcoder007.github.io/crimlab/reference/tvtspl.md)
+  (training, evaluation and test sets) and
+  [`xgbst()`](https://rootcoder007.github.io/crimlab/reference/xgbst.md)
+  (second-order (XGBoost-style) gradient boosting, two or more classes).
+
+- Spatial crime analysis:
+  [`clgt()`](https://rootcoder007.github.io/crimlab/reference/clgt.md)
+  (conditional logit of crime location choice),
+  [`grvty()`](https://rootcoder007.github.io/crimlab/reference/grvty.md)
+  (gravity model of crime trip distribution),
+  [`kdsurf2()`](https://rootcoder007.github.io/crimlab/reference/kdsurf2.md)
+  (dual kernel density: ratio, log ratio, difference or sum of two
+  surfaces),
+  [`lnnidx()`](https://rootcoder007.github.io/crimlab/reference/lnnidx.md)
+  (linear nearest-neighbour index along a street network),
+  [`mgwreg()`](https://rootcoder007.github.io/crimlab/reference/mgwreg.md)
+  (multiscale geographically weighted regression),
+  [`spcorr()`](https://rootcoder007.github.io/crimlab/reference/spcorr.md)
+  (Moran, Geary and Getis-Ord correlograms by distance band),
+  [`grfsim()`](https://rootcoder007.github.io/crimlab/reference/grfsim.md)
+  (conditional simulation of a Gaussian random field) and
+  [`plncar()`](https://rootcoder007.github.io/crimlab/reference/plncar.md)
+  (Poisson-lognormal regression with a CAR area effect by MCMC).
+
+- Scaling:
+  [`addcst()`](https://rootcoder007.github.io/crimlab/reference/addcst.md)
+  (additive constant for Euclidean dissimilarities),
+  [`asymds()`](https://rootcoder007.github.io/crimlab/reference/asymds.md)
+  (models of asymmetric proximities),
+  [`corran()`](https://rootcoder007.github.io/crimlab/reference/corran.md)
+  (correspondence analysis),
+  [`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md)
+  (generalised Procrustes analysis),
+  [`mdsbt()`](https://rootcoder007.github.io/crimlab/reference/mdsbt.md)
+  (bootstrap confidence regions for an MDS solution),
+  [`udscl()`](https://rootcoder007.github.io/crimlab/reference/udscl.md)
+  (unidimensional scaling),
+  [`vecunf()`](https://rootcoder007.github.io/crimlab/reference/vecunf.md)
+  (vector model of unfolding) and
+  [`webip()`](https://rootcoder007.github.io/crimlab/reference/webip.md)
+  (weighted Euclidean biplot).
+
+- Queues and operations:
+  [`bdq()`](https://rootcoder007.github.io/crimlab/reference/bdq.md)
+  (Markovian queues with a waiting-room limit, a finite source or
+  state-dependent service),
+  [`erlcost()`](https://rootcoder007.github.io/crimlab/reference/erlcost.md)
+  (cost-optimal number of servers of an M/M/c queue),
+  [`erlmap()`](https://rootcoder007.github.io/crimlab/reference/erlmap.md)
+  (reliability of stationary staffing over a grid of cyclic demands),
+  [`erltr()`](https://rootcoder007.github.io/crimlab/reference/erltr.md)
+  (transient M(t)/M/s(t) queue: the delay a staffing plan achieves),
+  [`fluidq()`](https://rootcoder007.github.io/crimlab/reference/fluidq.md)
+  (deterministic fluid queue: cumulative arrival and departure curves),
+  [`jackcl()`](https://rootcoder007.github.io/crimlab/reference/jackcl.md)
+  (closed Jackson network: a fixed population cycling through stages),
+  [`jacknw()`](https://rootcoder007.github.io/crimlab/reference/jacknw.md)
+  (open Jackson network of service stages),
+  [`mgq()`](https://rootcoder007.github.io/crimlab/reference/mgq.md)
+  (waits with general service: M/G/1 exactly, G/G/c approximately),
+  [`prepri()`](https://rootcoder007.github.io/crimlab/reference/prepri.md)
+  (preemptive-resume priority queue with one server),
+  [`qmlfit()`](https://rootcoder007.github.io/crimlab/reference/qmlfit.md)
+  (maximum-likelihood rates of an observed M/M/1 queue) and
+  [`qsamp()`](https://rootcoder007.github.io/crimlab/reference/qsamp.md)
+  (queue bookkeeping from observed arrival and service times).
+
+- Forecasts and change points:
+  [`crstn()`](https://rootcoder007.github.io/crimlab/reference/crstn.md)
+  (intermittent-demand forecasts: Croston, SBA and TSB),
+  [`etsfit()`](https://rootcoder007.github.io/crimlab/reference/etsfit.md)
+  (exponential smoothing state-space models with automatic selection),
+  [`tfarim()`](https://rootcoder007.github.io/crimlab/reference/tfarim.md)
+  (transfer-function and intervention ARIMA models),
+  [`ediv()`](https://rootcoder007.github.io/crimlab/reference/ediv.md)
+  (multiple change points in distribution by energy statistics),
+  [`cpelt()`](https://rootcoder007.github.io/crimlab/reference/cpelt.md)
+  (multiple changes in mean by PELT) and
+  [`gpdmle()`](https://rootcoder007.github.io/crimlab/reference/gpdmle.md)
+  (generalised Pareto and extreme-value fits with return levels).
+
+- Road safety and crash models:
+  [`cmpreg()`](https://rootcoder007.github.io/crimlab/reference/cmpreg.md)
+  (Conway-Maxwell-Poisson regression of counts),
+  [`zicnt()`](https://rootcoder007.github.io/crimlab/reference/zicnt.md)
+  (zero-inflated and hurdle Poisson and negative binomial regression),
+  [`nbmix()`](https://rootcoder007.github.io/crimlab/reference/nbmix.md)
+  (finite mixture of negative binomial regressions),
+  [`nstlgt()`](https://rootcoder007.github.io/crimlab/reference/nstlgt.md)
+  (nested logit for an unordered outcome (crash severity)),
+  [`mxlgt()`](https://rootcoder007.github.io/crimlab/reference/mxlgt.md)
+  (mixed (random-parameters) logit for an unordered outcome),
+  [`spfprd()`](https://rootcoder007.github.io/crimlab/reference/spfprd.md)
+  (predictive method: SPF times crash modification factors and
+  calibration),
+  [`slwin()`](https://rootcoder007.github.io/crimlab/reference/slwin.md)
+  (sliding-window and peak-searching screening along a route),
+  [`pexcs()`](https://rootcoder007.github.io/crimlab/reference/pexcs.md)
+  (probability that a crash type is over-represented, and its excess),
+  [`shfpr()`](https://rootcoder007.github.io/crimlab/reference/shfpr.md)
+  (shift of proportions of a target collision type after a treatment),
+  [`cgba()`](https://rootcoder007.github.io/crimlab/reference/cgba.md)
+  (before-after evaluation with a comparison group),
+  [`curepl()`](https://rootcoder007.github.io/crimlab/reference/curepl.md)
+  (cumulative residual (CURE) plot of a crash-frequency model),
+  [`safbc()`](https://rootcoder007.github.io/crimlab/reference/safbc.md)
+  (economic appraisal and priority of safety projects) and
+  [`ttcpet()`](https://rootcoder007.github.io/crimlab/reference/ttcpet.md)
+  (time to collision and post-encroachment time (surrogate safety)).
+
+- Surveys and causal estimates:
+  [`ppssmp()`](https://rootcoder007.github.io/crimlab/reference/ppssmp.md)
+  (probability-proportional-to-size, balanced and spread samples),
+  [`svyrat()`](https://rootcoder007.github.io/crimlab/reference/svyrat.md)
+  (ratio and regression estimators, one- and two-phase),
+  [`ebwt()`](https://rootcoder007.github.io/crimlab/reference/ebwt.md)
+  (entropy balancing weights),
+  [`evfac()`](https://rootcoder007.github.io/crimlab/reference/evfac.md)
+  (evidence factors: combine independent tests, with partial-rank
+  factors) and
+  [`gform()`](https://rootcoder007.github.io/crimlab/reference/gform.md)
+  (parametric g-formula and g-estimation for a point treatment).
+
+- Proofs: `inst/lean/Eck3.lean` (Eckart-Young for every real matrix,
+  rank- deficient ones included: the truncated decomposition is a best
+  rank-r approximation with error the sum of the discarded eigenvalues
+  of PᵀP), `inst/lean/Tpm2.lean` (the null law of evfac()’s truncated
+  product, Fisher’s method included, proved from K independent uniforms)
+  and `inst/lean/Rud2.lean` (the recursion of runtst(type = “ud”) counts
+  the permutations by their runs up and down).
+
+- [`lagrprt()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md)
+  names its mean positions `meanx` and `meany`; before 0.1.0 the first
+  was `mean_x`.
+
+- [`ousim()`](https://rootcoder007.github.io/crimlab/reference/ousim.md)
+  and
+  [`fpdens()`](https://rootcoder007.github.io/crimlab/reference/fpdens.md)
+  take sigma as the residual standard error of the drift regression, its
+  residual sum of squares over n - 3, as
+  [`lm()`](https://rdrr.io/r/stats/lm.html) gives it; before 0.1.0 the
+  divisor was n - 2.
+
+- [`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md)
+  aligns each replicate before it summarises them (`align = TRUE`, the
+  default); `align = FALSE` summarises them as they come, as 0.0.4 did.
+
+- [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md)
+  uses `seed` also when it fits without smoothing; before 0.1.0 that
+  path always started from the draw of seed 42. The default 42 gives the
+  results of 0.0.4.
+
+- [`sdbthr()`](https://rootcoder007.github.io/crimlab/reference/sdbthr.md)
+  takes the neighbour count `z = 4` by default, as
+  [`sdbsim()`](https://rootcoder007.github.io/crimlab/reference/sdbsim.md)
+  does; before 0.1.0 the default was 1.
+
+- [`nnidx()`](https://rootcoder007.github.io/crimlab/reference/nnidx.md)
+  divides the edge-corrected z (`zc`) by Donnelly’s corrected standard
+  error, as Dixon (2006) pairs them; before 0.1.0 it used the
+  uncorrected Clark-Evans standard error.
+
+- [`gtmp()`](https://rootcoder007.github.io/crimlab/reference/gtmp.md)
+  gives a finite `log10mp` for a locus probability below the smallest
+  normal double (-400 for `p = 1e-200` at a homozygous locus) where
+  0.0.4 gave `-Inf` and `NaN` posteriors with weights.
+
+- `rfor(keep = FALSE)` returns an object of class `rfor`, so
+  [`rfprd()`](https://rootcoder007.github.io/crimlab/reference/rfprd.md)
+  says the forest was not kept.
+
+- [`thrtst()`](https://rootcoder007.github.io/crimlab/reference/thrtst.md)
+  names the quantities whose chains did not move before it reports any
+  R-hat, in place of an R-hat of about 3e15.
+
+- [`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md)
+  finds the dispersion of counts without overdispersion from a score
+  whose terms do not cancel, so its estimate no longer depends on the
+  last digits of [`log()`](https://rdrr.io/r/base/Log.html);
+  overdispersed fits change only in their last digits.
+
+- [`lostay()`](https://rootcoder007.github.io/crimlab/reference/lostay.md)
+  gives no lognormal or Pareto fit when every stay is the same length,
+  on every platform.
 
 ## crimlab 0.0.4
 
@@ -660,9 +2051,12 @@
   statistic, leverage, studentised residuals and Cook’s distance) and
   the expected count, or a new month’s, at given weather.
 
-- Preset `laniyonu-gent-cnt`: the tract layout of Laniyonu (2018), stops
-  on the three-level gentrification factor (the `gent` recipe) with the
-  population as the offset and the crime and 311 controls, for
+- Preset `laniyonu-gent-cnt`: a count-model adaptation of the tract
+  design of Laniyonu (2018), whose own models are spatial Durbin models
+  of the logged stops per resident: stops on the three-level
+  gentrification factor (the `gent` recipe, eligible tracts that did not
+  gentrify the reference) with the population as the offset and the
+  crime and 311 controls, for
   [`cntreg()`](https://rootcoder007.github.io/crimlab/reference/cntreg.md).
 
 - New:

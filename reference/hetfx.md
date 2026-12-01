@@ -90,11 +90,42 @@ that this "joint regression including quantile interactions" gives
 similar estimates (footnote 29). Its test uses the fit's covariance, so
 it allows for clusters spanning levels. Neither paper reports a test of
 equality; it is the Wald test of `b_1 = b_2 = ... = b_K` on `K - 1`
-degrees of freedom.
+degrees of freedom: \$\$W = (R b)' (R V R')^{-1} (R b), \qquad (R b)\_j
+= b_j - b\_{j+1}, \\ j = 1, \dots, K - 1,\$\$ with \\b\\ the \\K\\
+effects in the sorted order of the levels and \\V\\ their covariance
+(the fit's covariance with `"inter"`; the diagonal of the squared
+standard errors with `"split"`), referred to the chi-squared
+distribution on \\K - 1\\ degrees of freedom. When \\R V R'\\ has rank
+below \\K - 1\\ (a cluster-robust covariance with too few clusters) the
+test is not computed: `NA`, with a warning. A small p-value says the
+effects differ between levels; it does not say why (the levels may
+differ in more than the moderator).
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 effect of each level with its interval, the p-value of the test of equal
 effects in the axis title, and returns the rows drawn.
+
+## Setting and notation
+
+Levels \\l = 1, \dots, K\\ of the moderator `mod` (sorted), \\b_l\\ the
+effect of the exposure in level \\l\\, \\b = (b_1, \dots, b_K)\\, \\V\\
+its covariance, \\R\\ the \\K - 1\\ by \\K\\ difference matrix above.
+
+## Algorithm
+
+`"inter"`: the exposure (and with an instrumental-variable estimator
+each instrument) is replaced by its products with the level indicators,
+and `est` fitted once; \\b\\ and \\V\\ are the rows of those products
+and their block of the fit's covariance. `"split"`: `est` is fitted on
+each level's rows, and \\V\\ is diagonal. Then \\W\\ by a solve of \\R V
+R^\top\\ (rank checked) and \\p = P(\chi^2\_{K-1} \ge W)\\.
+
+## Assumptions
+
+The test is asymptotic (chi-squared) and valid when \\V\\ is a
+consistent covariance of \\b\\: with `"split"` that requires the levels'
+estimates to be independent (no cluster in two levels); with `"inter"`
+the shared coefficients and effects are assumed the same in every level.
 
 ## References
 

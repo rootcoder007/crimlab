@@ -33,11 +33,11 @@ windiv(
 - width:
 
   The width of a sector in degrees; it must divide 360 into at most
-  67108864 (2^26) sectors.
+  67108864 (2^26) sectors. Default `90`.
 
 - start:
 
-  Where the first sector begins, in degrees.
+  Where the first sector begins, in degrees. Default `0`.
 
 - area:
 
@@ -46,7 +46,7 @@ windiv(
 
 - base:
 
-  The sector left out, counted from 1.
+  The sector left out, counted from 1. Default `1`.
 
 - sect:
 
@@ -70,10 +70,12 @@ windiv(
 - share:
 
   `TRUE` for the shares of each group's directions in each sector.
+  Default `FALSE`.
 
 - spd:
 
-  `NULL` or wind speeds, weights of the vector average.
+  `NULL` (every reading weighted 1) or wind speeds, weights of the
+  vector average.
 
 ## Value
 
@@ -139,10 +141,51 @@ that is `width = 45, start = 22.5, base = 2` and `area` the division
 without saying in what form; the sectors here are one form, and the
 choice should be reported.
 
+In symbols, with \\a = (\theta - start) \bmod 360\\ and \\w\\ = `width`,
+the sector of direction \\\theta\\ is \\\lfloor a / w \rfloor + 1\\
+(`"halfopen"`) or \\\lceil a / w \rceil\\, with \\a = 0\\ in the first
+(`"paper"`). The vector average of the directions \\\theta_h\\ of a
+group, with speeds \\s_h\\ (1 without `spd`), is \$\$\bar\theta =
+atan2\left(\frac{1}{H} \sum_h s_h \sin\theta_h, \frac{1}{H} \sum_h s_h
+\cos\theta_h\right) \bmod 360,\$\$ and is `NA` when the mean vector is
+no longer than \\10^{-9}\\ times the mean speed.
+
 Directions are where the wind blows from, in degrees clockwise from
 north; 360 is 0. The indicators are instruments only if the wind
 direction affects the outcome through the exposure alone (see
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)).
+
+## Setting and notation
+
+Readings \\h = 1, \dots, H\\ of a group (all readings when `by` is
+`NULL`, each then its own group), direction \\\theta_h\\ in degrees
+(where the wind blows from), speed \\s_h\\; \\w\\ = `width`, \\m = 360 /
+w\\ sectors, \\b\\ = `base`; with `area`, \\R\\ areas. The result has
+\\(m - 1) R\\ indicator columns, one per sector but the base and area,
+or with `sect` one column (per area).
+
+## Algorithm
+
+Each direction is reduced modulo 360 and its sector found by the floor
+(or ceiling) rule above; the indicator of every sector but `base` is
+set, and with `area` multiplied by the area's indicator. With `by`, the
+group's direction is first formed by `avg`: `"vector"`, the mean vector
+above; `"mean"`, the arithmetic mean of the degrees (not circular: 350
+and 10 average to 180); `"mode"`, the most frequent sector (ties to the
+lowest-numbered), placed at its middle. `share = TRUE` gives instead the
+share of the group's readings in each sector. Missing readings are left
+out of a group. \\O(n)\\ plus the grouping.
+
+## Assumptions
+
+The directions are in degrees from north, of where the wind comes from;
+a source that reports where it blows to must be turned by 180 first. As
+instruments the indicators need the exclusion restriction of
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md);
+with many sectors by many areas the first stage is weak per instrument,
+which `eff` in
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)
+measures.
 
 ## References
 
@@ -175,6 +218,7 @@ and crime behavior. DIW Berlin Discussion Paper.
 Singh, T. P. and Visaria, S. (2021). Up in the air: air pollution and
 crime. Evidence from India. Working paper, Hong Kong University of
 Science and Technology.
+[doi:10.31235/osf.io/hs4xj](https://doi.org/10.31235/osf.io/hs4xj)
 
 ## See also
 

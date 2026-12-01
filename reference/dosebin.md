@@ -43,15 +43,16 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 - nq:
 
   The number of quantile bins (when `brk` is `NULL`), at most 67108864
-  (2^26).
+  (2^26). Default `5`.
 
 - brk:
 
-  `NULL` or increasing breaks (right-closed; the lowest included).
+  `NULL` (quantile bins by `nq`) or increasing breaks (right-closed; the
+  lowest included).
 
 - ref:
 
-  The reference bin, counted from 1.
+  The reference bin, counted from 1. Default `1`.
 
 - ctrl:
 
@@ -94,7 +95,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 A list of class `dosebin`: `tab`, one row per bin (`bin`, `mid`, the
 median exposure, `n`, `est`, `se`, `lo`, `hi`, `p`; the reference with
-0); `test`, the two Wald tests; `fit`.
+0); `test`, the two Wald tests (`test`, `stat`, `df`, `p`); `fit`.
 
 ## Details
 
@@ -111,10 +112,48 @@ distance of each bin's median exposure from the reference bin's (a
 straight line through the reference), on the number of bins less two
 degrees of freedom.
 
+In symbols, with \\K\\ bins, reference bin \\r\\ and \\m_j\\ the median
+exposure of bin \\j\\, the model is \$\$\log E(y) = \sum\_{j \ne r}
+\beta_j 1\\x \in \mbox{bin } j\\ + \dots\$\$ (the identity link with
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md));
+\\\exp(\beta_j)\\ is the rate ratio of bin \\j\\ against the reference.
+`all` tests \\\beta_j = 0\\ for every \\j \ne r\\ (\\K - 1\\ degrees of
+freedom); `linear` tests \$\$\frac{\beta_j}{m_j - m_r} =
+\frac{\beta\_{j_1}}{m\_{j_1} - m_r}\$\$ for every other bin \\j\\,
+\\j_1\\ the first bin that is not the reference (\\K - 2\\ degrees of
+freedom). Both are \\W = (R\beta)'(RVR')^{-1}(R\beta)\\ against the
+chi-squared distribution, as in
+[`hetfx()`](https://rootcoder007.github.io/crimlab/reference/hetfx.md).
+A small `linear` p-value says the effect is not a straight line in the
+exposure (a threshold, a plateau); it says nothing on where the bend is.
+
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 effect of each bin with its interval at the bin's median exposure, the
 reference bin (0) marked, the p-values of the two tests in the axis
 title, and returns the rows drawn.
+
+## Setting and notation
+
+Bins \\j = 1, \dots, K\\ of the exposure \\x\\: with `brk` the intervals
+\\(c\_{j-1}, c_j\]\\ (the first closed on the left), otherwise those of
+the type-7 quantiles at \\0, 1/q, \dots, 1\\, \\q\\ = `nq` (tied
+quantiles merged, so fewer bins); \\m_j\\ the median of \\x\\ in bin
+\\j\\, \\r\\ = `ref`.
+
+## Algorithm
+
+The bins are formed with [`cut()`](https://rdrr.io/r/base/cut.html), the
+\\K - 1\\ indicators (all but the reference) added to the controls, one
+fit by `est`, then the two Wald statistics from the fit's covariance of
+the indicators' coefficients. The reference bin is reported with `est` 0
+and no standard error.
+
+## Assumptions
+
+The effect is taken as constant within a bin; the bins compare levels of
+the exposure among rows that differ in other ways too, so the controls
+and effects of the model carry the identification. The tests are
+asymptotic chi-squared tests.
 
 ## References
 

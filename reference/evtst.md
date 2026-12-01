@@ -57,22 +57,24 @@ evtst(
 
   The periods before and after adoption estimated: whole numbers,
   `leads` at least 1 and `lags` at least 0, with `leads` plus `lags` at
-  most the number of rows.
+  most the number of rows. Defaults `leads = 4`, `lags = 4`.
 
 - ref:
 
   The event time left out: a whole number from `-leads` to `lags`.
+  Default `-1`.
 
 - bin:
 
   `TRUE` to bin event times beyond the window into its ends, `FALSE` to
-  drop their rows.
+  drop their rows. Default `TRUE`.
 
 - adj:
 
   `NULL` or time-varying controls: a data frame or list of columns, a
   numeric matrix, or one vector, one value per row. Factor, text and
   logical columns enter as indicators of each level but the first.
+  `NULL`, the default, fits no controls.
 
 - clus:
 
@@ -81,23 +83,24 @@ evtst(
 
 - w:
 
-  `NULL` or weights from 0, one per row (population, matching weights);
-  rows of weight 0 take no part.
+  `NULL` (the default: every row weight 1) or weights from 0, one per
+  row (population, matching weights); rows of weight 0 take no part.
 
 - ma:
 
   The width of the moving average of the cohort means: a whole number,
-  at least 1 (1 for none).
+  at least 1 (1 for none). Default `1`.
 
 - norm:
 
   `TRUE` to scale each cohort's means to 1 in the period before
-  adoption.
+  adoption. Default `TRUE`.
 
 - mbar:
 
-  `NULL`, or the bounds on the departure from parallel trends relative
-  to the largest before adoption: numbers from 0.
+  `NULL` (the default: no sensitivity bounds), or the bounds on the
+  departure from parallel trends relative to the largest before
+  adoption: numbers from 0.
 
 - target:
 
@@ -106,7 +109,7 @@ evtst(
 - draws:
 
   The normal draws of the sensitivity interval: a whole number from 100
-  to 67108864 (2^26).
+  to 67108864 (2^26). Default `5000`.
 
 - seed:
 
@@ -116,7 +119,7 @@ evtst(
 - level:
 
   The confidence level of the intervals: one number strictly between 0
-  and 1.
+  and 1 (default 0.95).
 
 ## Value
 
@@ -130,17 +133,22 @@ leads to test); `vcov`, the variance of the estimated event times;
 
 ## Details
 
-With `G_i` the period unit `i` is first treated and `k = t - G_i`, the
-model is `y_it = sum_k g_k 1(t - G_i =` `k) + adj_it'th + a_i + m_t +`
-`e_it` for `k` from `-leads` to `lags` but `ref`, the period left out
-(the one before adoption by default). Times beyond the window are binned
-into its ends (`bin = TRUE`) or their rows dropped. Units never treated
-have every indicator 0. The variance, the clusters and the degrees of
-freedom are those of
+With \\G_i\\ the period unit \\i\\ is first treated, the model is
+\$\$y\_{it} = \sum\_{k \ne r} \gamma_k 1(t - G_i = k) + x\_{it}^\top
+\theta + \alpha_i + \mu_t + \varepsilon\_{it}\$\$ for \\k\\ from
+`-leads` to `lags`, with \\x\_{it}\\ the columns of `adj`, \\\alpha_i\\
+and \\\mu_t\\ the unit and period effects, and \\r\\ = `ref` the period
+left out (the one before adoption by default). Times beyond the window
+are binned into its ends (`bin = TRUE`) or their rows dropped. Units
+never treated have every indicator 0. The variance, the clusters and the
+degrees of freedom are those of
 [`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md).
-The pre-trend test is the Wald statistic `W = g_pre' V_pre^-1 g_pre`
-over the leads, reported as `F = W / q` on `q` and `G - 1` degrees of
-freedom.
+The pre-trend test is the Wald statistic \\W = \hat\gamma\_{pre}^\top
+V\_{pre}^{-1} \hat\gamma\_{pre}\\ over the \\q\\ leads estimated,
+reported as \\F = W / q\\ on \\q\\ and \\G - 1\\ degrees of freedom,
+\\G\\ the clusters. A large p-value is weak comfort: a test of few leads
+with wide intervals passes trends that would bias the effects
+(Freyaldenhoven, Hansen and Shapiro 2019).
 
 With staggered adoption and effects that change over time, the lead and
 lag coefficients can mix in effects from other periods (Sun and Abraham
@@ -156,20 +164,53 @@ cohorts moved together before the policy.
 
 With `mbar`, the effects are bounded when the trend after adoption may
 depart from parallel by up to `mbar` times the largest departure seen
-before it (the relative magnitudes of Rambachan and Roth 2023): with `D`
-the largest change between consecutive pre-period coefficients (the
-reference at 0), the bias at event time `e >= 0` is at most
-`(e + 1) mbar D`, so the identified set of the target (the mean effect
-after adoption, or the event time `target`) is its estimate `+-` the
-mean of `(e + 1)` times `mbar D` (`lob`, `upb`). The interval (`lo`,
-`hi`) draws the coefficients `draws` times from their normal
-distribution with the cluster-robust covariance, computes the bounds for
-each, and takes the `(1 - level) / 2` quantile of the lower and the
-`(1 + level) / 2` quantile of the upper: by Bonferroni it covers the
-identified set with probability at least `level`. It is conservative;
-the conditional and hybrid intervals of Rambachan and Roth are shorter.
-`brk` is the smallest `mbar` (by bisection, up to 10; `Inf` beyond)
-whose interval holds 0.
+before it (the relative magnitudes of Rambachan and Roth 2023): with \\D
+= \max_k \|\gamma\_{k+1} - \gamma_k\|\\ over the pre-period coefficients
+(the reference at 0), the bias at event time \\e \ge 0\\ is at most
+\\(e + 1) \bar M D\\, \\\bar M\\ = `mbar`, so the identified set of the
+target (the mean effect after adoption, or the event time `target`) is
+its estimate \\\pm\\ the mean over its event times of \\(e + 1) \bar M
+D\\ (`lob`, `upb`). The interval (`lo`, `hi`) draws the coefficients
+`draws` times from their normal distribution with the cluster-robust
+covariance, computes the bounds for each, and takes the
+`(1 - level) / 2` quantile of the lower and the `(1 + level) / 2`
+quantile of the upper: by Bonferroni it covers the identified set with
+probability at least `level`. It is conservative; the conditional and
+hybrid intervals of Rambachan and Roth are shorter. `brk` is the
+smallest `mbar` (by bisection, up to 10; `Inf` beyond) whose interval
+holds 0.
+
+Errors: `leads` not a whole number from 1, `lags` from 0, or the two
+adding to more than the rows; `ref` outside `-leads` to `lags`; `time`
+not whole numbers; no unit ever treated; an event time in the window
+with no row; `ma` not a whole number from 1; `draws` not a whole number
+from 100 to \\2^{26}\\; `mbar` without a lead besides the reference;
+`target` not an estimated event time from 0; `level` not between 0 and
+1; and the errors of
+[`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md)
+for `y`, `unit`, `adj`, `clus` and `w`.
+
+## Setting and notation
+
+Units \\i\\ observed in periods \\t\\, outcome \\y\_{it}\\, adoption
+period \\G_i\\ (\\G_i = \infty\\ for a unit never treated), event time
+\\k = t - G_i\\ (binned to \\\[-leads, lags\]\\ with `bin = TRUE`),
+reference \\r\\, \\q\\ the leads estimated besides \\r\\, \\G\\ the
+clusters, \\\bar M\\ the argument `mbar`. The estimands are the
+\\\gamma_k\\: the mean effect \\k\\ periods after adoption relative to
+period \\r\\, under the assumptions below.
+
+## Assumptions
+
+Parallel trends (the untreated outcomes of all cohorts move together),
+no anticipation before the leads, treatment that stays on, and, for the
+\\\gamma_k\\ to be clean event-time effects, effects that are the same
+across cohorts (else see
+[`stgdid()`](https://rootcoder007.github.io/crimlab/reference/stgdid.md)).
+The variance is cluster-robust, valid with many clusters; with few the
+\\F\\ on \\G - 1\\ degrees of freedom is an approximation. The
+sensitivity bounds assume the relative-magnitude restriction holds with
+the given \\\bar M\\; they say nothing outside it.
 
 ## References
 
@@ -182,6 +223,17 @@ Freyaldenhoven, S., Hansen, C. and Shapiro, J. M. (2019). Pre-event
 trends in the panel event-study design. *American Economic Review*,
 109(9), 3307-3338.
 [doi:10.1257/aer.20180609](https://doi.org/10.1257/aer.20180609)
+
+Rambachan, A. and Roth, J. (2023). A more credible approach to parallel
+trends. *The Review of Economic Studies*, 90(5), 2555-2591.
+[doi:10.1093/restud/rdad018](https://doi.org/10.1093/restud/rdad018)
+
+## See also
+
+[`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md)
+for the variance,
+[`stgdid()`](https://rootcoder007.github.io/crimlab/reference/stgdid.md)
+for staggered adoption.
 
 ## Examples
 

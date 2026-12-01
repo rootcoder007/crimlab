@@ -14,7 +14,15 @@ divide it by the design effects.
 ## Usage
 
 ``` r
-rscchi(x, y, w = NULL, strata = NULL, psu = NULL, fpc = NULL)
+rscchi(
+  x,
+  y,
+  w = NULL,
+  strata = NULL,
+  psu = NULL,
+  fpc = NULL,
+  lonely = c("fail", "certainty", "adjust")
+)
 
 # S3 method for class 'rscchi'
 print(x, ...)
@@ -31,11 +39,13 @@ print(x, ...)
 
 - w:
 
-  `NULL` or the sampling weights: positive numbers.
+  `NULL` (the default: weight 1 each) or the sampling weights: positive
+  numbers.
 
 - strata:
 
-  `NULL` or the stratum of each respondent: labels.
+  `NULL` (the default: one stratum) or the stratum of each respondent:
+  labels.
 
 - psu:
 
@@ -44,8 +54,14 @@ print(x, ...)
 
 - fpc:
 
-  `NULL` or the number of first-stage units in the population of each
+  `NULL` (the default: first-stage units drawn with replacement, \\f_h =
+  0\\) or the number of first-stage units in the population of each
   respondent's stratum (constant within strata).
+
+- lonely:
+
+  What a stratum with one first-stage unit does to the variance:
+  `"fail"` (refused), `"certainty"` or `"adjust"` (default `"fail"`).
 
 - ...:
 
@@ -61,23 +77,49 @@ coefficient of variation; and `des` (`n`, `strata`, `psu`, `df`).
 
 ## Details
 
-The cell proportions `p` are weighted; Pearson's `X^2` is computed on
-them scaled to the number of respondents `n`, `X^2 = n sum (p_ij - p_i.`
-`p_.j)^2 / (p_i. p_.j)`. Their covariance `V` comes by linearisation
-over the first-stage units within strata, as
+The cell proportions \\p\_{ij}\\ are weighted, with margins
+\\p\_{i\cdot}\\ and \\p\_{\cdot j}\\; Pearson's statistic is computed on
+them scaled to the number of respondents \\n\\, \$\$X^2 = n \sum\_{i,j}
+\frac{(p\_{ij} - p\_{i\cdot} p\_{\cdot j})^2}{ p\_{i\cdot} p\_{\cdot
+j}}.\$\$ Their covariance \\V\\ comes by linearisation over the
+first-stage units within strata, as
 [`svymx()`](https://rootcoder007.github.io/crimlab/reference/svymx.md)
-reads the design (Lumley 2004). The generalised design effects `deff`
-are the eigenvalues of `Delta = (C' D^-1 C / n)^-1`
-`(C' D^-1 V D^-1 C)`, `C` a basis of the interaction contrasts and `D`
-the diagonal of `p` (Rao and Scott 1984). The tests: `pearson`, `X^2` on
-`K = (r - 1)(c - 1)` degrees of freedom, wrong under the design; `rs1`,
-the first-order correction `X^2 / mean(deff)` on `K`; `rs2`, the
-second-order (Satterthwaite) correction `X^2 / (mean(deff) (1 + a^2))`
-on `K / (1 + a^2)`, `a` the coefficient of variation of the design
-effects; and `f`, `X^2 / sum(deff)` as an F on `d0 = K / (1 + a^2)` and
-`d0 nu` degrees of freedom, `nu` the first-stage units less the strata,
-the form Thomas and Rao (1987) found to hold its level best. They agree
-with `survey::svychisq()` (`"Chisq"` for `rs1`, `"F"` for `f`).
+reads the design (Lumley 2004). The generalised design effects
+\\\delta_1, \dots, \delta_K\\ (`deff`) are the eigenvalues of \$\$\Delta
+= \left(C^\top D^{-1} C / n\right)^{-1} \left(C^\top D^{-1} V D^{-1}
+C\right),\$\$ \\C\\ a basis of the interaction contrasts and \\D\\ the
+diagonal of \\p\\ (Rao and Scott 1984), with \\K = (r - 1)(c - 1)\\ for
+an \\r \times c\\ table. With \\\bar\delta\\ their mean (`dbar`) and
+\\a^2 = \sum_k (\delta_k - \bar\delta)^2 / (K \bar\delta^2)\\ their
+squared coefficient of variation (`a2`), the tests are: `pearson`,
+\\X^2\\ on \\K\\ degrees of freedom, wrong under the design; `rs1`, the
+first-order correction \\X^2 / \bar\delta\\ on \\K\\; `rs2`, the
+second-order (Satterthwaite) correction \\X^2 / (\bar\delta (1 + a^2))\\
+on \\K / (1 + a^2)\\; and `f`, \\X^2 / \sum_k \delta_k\\ as an F on
+\\d_0 = K / (1 + a^2)\\ and \\d_0 \nu\\ degrees of freedom, \\\nu\\ the
+first-stage units less the strata, the form Thomas and Rao (1987) found
+to hold its level best. Notation: respondents \\h, c, i\\ (stratum,
+first-stage unit, person) with weights \\w\_{hci}\\; \\p\_{ij} = \sum w
+1\\x = i, y = j\\ / \sum w\\ over the \\rc\\ cells; \\n\\ the
+respondents. Algorithm: the linearised covariance of the \\p\_{ij}\\ in
+one pass over the units, then the eigenvalues of the \\K \times K\\
+matrix \\\Delta\\, closed form otherwise; no iteration beyond the eigen
+decomposition. Assumptions: the design as given (with replacement at the
+first stage unless `fpc`), enough first-stage units for \\V\\ to be
+stable; the corrections are asymptotic, and with few units per stratum
+the F form is the safer.
+
+A small p-value says the two variables are associated in the population
+the survey represents; it does not say how strongly (read `tab`) or why.
+
+Relation to `survey::svychisq()` (survey 4.5, the design read the same
+way): `statistic = "F"` gives the statistic, both degrees of freedom and
+the p-value of `f`. `statistic = "Chisq"` gives the p-value of `rs1` but
+prints as its statistic Pearson's \\X^2\\ unchanged, that is the `stat`
+of `pearson`, not \\X^2 / \bar\delta\\; its degrees of freedom are
+\\K\\. `rs2` has no `svychisq()` counterpart (`"saddlepoint"` and
+`"lincom"` refer \\X^2\\ to the weighted sum of chi-squares of Rao and
+Scott 1984 instead).
 
 ## References
 

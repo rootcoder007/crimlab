@@ -2,12 +2,20 @@
 
 People (or areas, or courts) ranked by estimated scores are ordered
 correctly whatever the noise only when their estimates differ by more
-than their two interval half-widths together: below that, admissible
-errors can reverse them, above it none can. `rnkres()` says which pairs
-that holds for, and the share it fails for; the resolution of the
-ranking is twice the largest half-width. A league table whose intervals
-are wide orders few of its pairs (Goldstein and Spiegelhalter 1996). See
-`proof("rnkres")`.
+than their two interval half-widths together, \$\$\|\hat\theta_i -
+\hat\theta_j\| \> h_i + h_j,\$\$ with \\\hat\theta_i\\ the estimate and
+\\h_i\\ the half-width of unit \\i\\: below that, admissible errors can
+reverse them, above it none can. `rnkres()` says which pairs that holds
+for, and the share it fails for; the resolution of the ranking is twice
+the largest half-width. A league table whose intervals are wide orders
+few of its pairs (Goldstein and Spiegelhalter 1996). See
+`proof("rnkres")`. The half-widths are read as hard bounds on the error.
+Two 95 per cent confidence intervals that overlap do not by themselves
+mean the two estimates differ by chance: for that question test the
+difference, which has a narrower interval than the two together.
+Notation: units \\i, j\\. Algorithm: every pair once, \\O(n^2)\\.
+Assumption: the true values lie in their intervals (the half-widths as
+hard bounds).
 
 ## Usage
 
@@ -31,6 +39,11 @@ rnkres(est, hw)
 A list: `id`, a logical matrix, `TRUE` where the pair's order is
 identified (`NA` on the diagonal), with the estimates' names; `npair`,
 `nunid` (the pairs not identified), `share` (their share) and `res`.
+
+## Details
+
+Errors: fewer than two estimates, a non-finite estimate, a negative
+half-width, `hw` of another length.
 
 ## References
 

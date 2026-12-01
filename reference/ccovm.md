@@ -30,6 +30,21 @@ diagonal holds the column variances. Missing values are not removed: an
 row gives `NaN` throughout. A plain vector, and a data frame with a
 column that is not numeric, are refused.
 
+Notation: \\x\_{ij}\\, rows \\i = 1, \dots, n\\, columns \\j = 1, \dots,
+p\\, \\\bar x_j\\ the plain double-precision column mean. Algorithm: two
+passes (means, then the centred cross products of each pair \\j \le k\\,
+mirrored), \\O(n p^2)\\, double precision without compensation (Chan,
+Golub and LeVeque 1983 analyse the two-pass algorithm). Assumptions:
+none; the result is a description, and it is positive semi-definite up
+to rounding.
+
+## References
+
+Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for
+computing the sample variance: analysis and recommendations. *The
+American Statistician*, 37(3), 242-247.
+[doi:10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115)
+
 ## See also
 
 [`ccorr()`](https://rootcoder007.github.io/crimlab/reference/cstat.md),

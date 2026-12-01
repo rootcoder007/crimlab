@@ -33,10 +33,27 @@ elapsed time of the open ones), `lower` (the lower bound on the mean
 over all) and `bias` (`lower - mean`, the least by which the completed
 mean understates when it is positive).
 
+## Setting and notation
+
+With \\n\\ completed stays \\t_i\\ and \\m\\ open stays of elapsed time
+\\a_j\\, \$\$\mathrm{lower} = \frac{\sum_i t_i + \sum_j a_j}{n + m},
+\qquad \mathrm{bias} = \frac{m}{n + m} (\bar a - \bar t).\$\$
+
+## Algorithm
+
+Means and the two closed forms. No iteration.
+
+## Assumptions
+
+The completed and open stays are all the stays of one admission cohort
+(or a census of a period's admissions); an open stay will last at least
+its elapsed time. Stays begun before the observation window and ended
+within it (left truncation) are not accounted for.
+
 ## References
 
 Manski, C. F. (2003). *Partial Identification of Probability
-Distributions*. Springer.
+Distributions*. New York: Springer.
 [doi:10.1007/b97478](https://doi.org/10.1007/b97478)
 
 ## Examples

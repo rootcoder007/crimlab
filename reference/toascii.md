@@ -24,7 +24,8 @@ toascii(x)
 ## Value
 
 A character vector the length of `x`, holding only printable ASCII
-(bytes 32 to 126).
+(bytes 32 to 126); names and other attributes of `x` are dropped.
+Example: `toascii(c("Se\u00e1n", NA, "a\tb"))` is `c("Sean", "", "ab")`.
 
 ## Details
 

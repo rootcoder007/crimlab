@@ -34,7 +34,7 @@ mortdisp(expdel, pop, brate, betaperunit, rare = FALSE, hirate = FALSE)
 - rare, hirate:
 
   `TRUE` to admit a baseline rate below 1e-5 or above 0.1 per
-  person-year.
+  person-year. Defaults `rare = FALSE`, `hirate = FALSE`.
 
 ## Value
 
@@ -59,13 +59,38 @@ rate in the wrong unit looks like; a rate above 1, or below 1e-11, is
 always refused. Every input must be a single finite number, and the
 population and rate non-negative.
 
+## Setting and notation
+
+\\y_0\\ the baseline rate per person-year (`brate`), \\N\\ the
+population (`pop`), \\\beta\\ the log relative risk per unit
+(`betaperunit`), \\\Delta x\\ the reduction (`expdel`). With the
+log-linear function the rate after the change is \\y_0 e^{-\beta \Delta
+x}\\, so the cases avoided are the formula above.
+
+## Algorithm
+
+The checks (finite scalars, the rate band), then the closed form; no
+iteration.
+
+## Assumptions
+
+The rate \\y_0\\ is that at the current exposure and the relative risk
+is log-linear and causal over the change; the population is fixed (no
+change in its size or age structure) and the effect is immediate. No
+interval is given: for one, call the function at the limits of
+\\\beta\\.
+
 ## References
 
-US EPA (2018). Environmental Benefits Mapping and Analysis Program -
-Community Edition, user manual. Anenberg, S. C. et al. (2010). An
+US Environmental Protection Agency (2018). *Environmental Benefits
+Mapping and Analysis Program - Community Edition (BenMAP-CE): User's
+Manual and Appendices*. Research Triangle Park, NC: US EPA.
+
+Anenberg, S. C., Horowitz, L. W., Tong, D. Q. and West, J. J. (2010). An
 estimate of the global burden of anthropogenic ozone and fine
 particulate matter on premature human mortality using atmospheric
-modeling. Environmental Health Perspectives 118(9), 1189-1195.
+modeling. *Environmental Health Perspectives*, 118(9), 1189-1195.
+[doi:10.1289/ehp.0901220](https://doi.org/10.1289/ehp.0901220)
 
 ## See also
 

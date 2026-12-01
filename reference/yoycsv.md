@@ -21,7 +21,7 @@ yoycsv(x, file = NULL, digits = NULL, na = "", meta = NULL, comment = "#")
 
 yoytsv(x, file = NULL, digits = NULL, na = "", meta = NULL, comment = "#")
 
-yoyjs(x, file = NULL, digits = NULL, pretty = TRUE, meta = NULL)
+yoyjs(x, file = NULL, digits = NULL, pretty = TRUE, meta = NULL, lag = 1)
 
 yoymd(x, file = NULL, digits = 1L, align = TRUE, meta = NULL)
 ```
@@ -41,39 +41,59 @@ yoymd(x, file = NULL, digits = 1L, align = TRUE, meta = NULL)
 
 - digits:
 
-  `NULL`, or the decimals of the percentage columns (0 to 15); in
-  `yoymd()` the decimals of the change shown.
+  `NULL` (default of the delimited and JSON writers: every digit), or
+  the decimals of the percentage columns (0 to 15); in `yoymd()` the
+  decimals of the change shown (default 1).
 
 - na:
 
-  The text of a missing value.
+  The text of a missing value (default `""`).
 
 - meta:
 
-  `NULL`, or lines that describe the table (its source, its settings),
-  written as comments or as the table's caption.
+  `NULL` (default), or lines that describe the table (its source, its
+  settings), written as comments, as the `meta` member of the JSON, or
+  as the table's caption.
 
 - comment:
 
-  The comment mark of the `meta` line.
+  The comment mark of the `meta` lines (default `"#"`).
 
 - pretty:
 
-  `TRUE` indents the JSON.
+  `TRUE` (default) indents the JSON.
+
+- lag:
+
+  `yoyjs()`: the periods per step of the table, for its summary
+  ([`yoysmry()`](https://rootcoder007.github.io/crimlab/reference/yoysmry.md)),
+  as
+  [`yoyhtml()`](https://rootcoder007.github.io/crimlab/reference/yoyhtml.md)
+  takes it (default 1).
 
 - align:
 
-  `TRUE` pads the Markdown columns to a common width.
+  `TRUE` (default) pads the Markdown columns to a common width.
 
 ## Value
 
-The text when `file` is `NULL`, otherwise the path written, invisibly.
+The text when `file` is `NULL` (one string, lines separated and ended by
+`"\n"`), otherwise the path written (with its suffix), invisibly. The
+delimited text is the `meta` lines, a header of the column names, then
+one line per row. The JSON is an object with the members `meta` (when
+given), `summary` (the
+[`yoysmry()`](https://rootcoder007.github.io/crimlab/reference/yoysmry.md)
+rows, when `x` is a change table with rows) and `rows` (one object per
+row, missing values as `null`). The Markdown table has the columns
+period (the group first when there is one), value, previous, change,
+change in percent (or in points), the interval when the table has one,
+and note (the `flag`); missing values are shown as a dash.
 
 ## Details
 
-The delimited and JSON writers change no value: `digits`, when given,
-rounds the percentage columns (`pctchg`, `ppchg`, `pctlo`, `pctup`) and
-nothing else, and only when asked.
+The delimited and JSON writers change no value unless `digits` is given;
+it rounds the percentage columns (`pctchg`, `ppchg`, `pctlo`, `pctup`)
+and nothing else.
 
 ## See also
 

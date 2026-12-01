@@ -32,30 +32,32 @@ cconc(
 
 - w:
 
-  `NULL`, or a multiplicity for each count (positive numbers): a banded
-  table of people by number of placements gives each band's count once
-  with its number of people. Counts only.
+  `NULL` (each count once), or a multiplicity for each count (positive
+  numbers): a banded table of people by number of placements gives each
+  band's count once with its number of people. Counts only.
 
 - by:
 
-  `NULL`, or a group for each unit (each event, for places): labels. The
-  Gini is also given within each group.
+  `NULL` (no groups), or a group for each unit (each event, for places):
+  labels. The Gini is also given within each group.
 
 - fracs:
 
-  The top shares to report: shares from 0 to 1 of the units.
+  The top shares to report: shares from 0 to 1 of the units. Default
+  `c(0.01, 0.05, 0.1, 0.25, 0.5)`.
 
 - pop:
 
-  `NULL`, or the population of each unit (positive numbers; counts
-  only): the urban-scaling exponent of the counts on the population is
-  fitted, `log x = log pref + beta log pop`, over the units with events.
+  `NULL` (no scaling fit), or the population of each unit (positive
+  numbers; counts only): the urban-scaling exponent of the counts on the
+  population is fitted, `log x = log pref + beta log pop`, over the
+  units with events.
 
 - nsim:
 
   The number of Poisson samples at the observed mean for the null
   distribution of the Gini (0 for none): a whole number, at most
-  67108864 (2^26). It needs a whole number of units.
+  67108864 (2^26). It needs a whole number of units. Default `2000`.
 
 - seed:
 
@@ -81,19 +83,24 @@ places (`NULL` for counts).
 
 ## Details
 
-The Gini coefficient here is the population form,
-`1 - sum p (L[i-1] + L[i])` over the units in ascending order (`p` a
-unit's share of the units, `L` the cumulative share of the total), which
-for unit weights is `2 sum i x[(i)] / (n T) - (n` `+ 1) / n`. It splits
-exactly as `zero + (1 - zero) gpos`, the share of units at zero plus the
-rest times the Gini of the units with events; `gnull` is the same split
-at the share of zeros a Poisson process at the observed mean leaves,
-`exp(-mean)`. The variance over the mean (`disp`) is 1 for Poisson
-counts, and its excess estimates the variance of the places' underlying
-rates (`ivar`). The Gini of counts is at most `sqrt(vpop / 2) / mean`
-(`cvb`), so for Poisson counts chance alone can produce a Gini up to
-`1 / sqrt(2 mean)` (`nullb`); the simulated null gives its distribution.
-See `proof("cconc")`.
+The Gini coefficient here is the population form \$\$G = 1 - \sum_i p_i
+(L\_{i-1} + L_i)\$\$ over the units in ascending order (\\p_i\\ a unit's
+share of the units, \\L_i\\ the cumulative share of the total, \\L_0 =
+0\\), which for unit weights is \\G = 2 \sum_i i\\ x\_{(i)} / (n T) -
+(n + 1) / n\\, \\x\_{(i)}\\ the sorted counts and \\T\\ their total. It
+splits exactly as \\G = z + (1 - z) G\_+\\ (`zero` and `gpos`), the
+share of units at zero plus the rest times the Gini of the units with
+events; `gnull` is the same split at the share of zeros a Poisson
+process at the observed mean leaves, `exp(-mean)`. The variance over the
+mean (`disp`) is 1 for Poisson counts, and its excess estimates the
+variance of the places' underlying rates (`ivar`). The Gini of counts is
+at most `sqrt(vpop / 2) / mean` (`cvb`), so for Poisson counts chance
+alone can produce a Gini up to `1 / sqrt(2 mean)` (`nullb`); the
+simulated null gives its distribution. See `proof("cconc")`.
+
+A high Gini says the events sit in few units; with few events per unit
+it can come from chance alone, so read it beside `gnull` and the
+simulated null before calling places "hot".
 
 Given the place of each event in order (`x` as labels), the counts are
 per place, and `grow` follows the number of distinct places as events
@@ -101,6 +108,44 @@ accumulate against preferential allocation, where an event goes to a new
 place with chance `M / (M + i)` (the Chinese restaurant process): `mhat`
 is the `M` that matches the final count, `expd` the expected curve, `lo`
 and `hi` its bounds, and `slope` the log-log slope over the second half.
+
+## Setting and notation
+
+Units \\i = 1, \dots, n\\ with counts \\x_i\\ and multiplicities \\w_i\\
+(1 without `w`), \\W = \sum_i w_i\\ units in all, \\T = \sum_i w_i
+x_i\\, mean \\\bar x = T / W\\, variance \\v = \sum_i w_i (x_i - \bar
+x)^2 / (W - 1)\\ (`var`), \\v_p\\ the same over \\W\\ (`vpop`), `disp`
+\\= v / \bar x\\, `ivar` \\= \max(v - \bar x, 0)\\, \\z\\ the share of
+units at 0. For events in order, \\K_m\\ the distinct places among the
+first \\m\\ events and \\n\\ the events.
+
+## Algorithm
+
+The units are sorted by count (stable); the Gini by the Lorenz sum
+above, the Lorenz curve one point per unit; the top share of fraction
+\\f\\ is that of the largest \\\lceil f W \rceil\\ units, a unit of
+multiplicity \\w\\ counting as \\w\\ units (the last one in part). The
+null: `nsim` vectors of \\W\\ Poisson counts at \\\bar x\\ (inversion
+below a mean of 10, Hormann's transformed rejection from 10) from the
+package's generator at `seed`, and their Gini coefficients; `p` is
+\\(1 + G) / (1 + \mathrm{nsim})\\. Growth: \\\hat M\\ solves
+\\\sum\_{j=0}^{n-1} M / (M + j) = K_n\\ by bisection on the log scale
+(to a relative width of \\10^{-15}\\; 0 when \\K_n = 1\\, infinite when
+every event is at a new place); `expd` \\= \sum\_{j \< m} \hat M / (\hat
+M + j)\\ and the bounds \\\hat M \log(1 + m / \hat M)\\ and \\1 + \hat M
+\log(1 + (m - 1) / \hat M)\\ are those of the sum by integrals (not a
+probability band); `slope` is the least-squares slope of \\\log K_m\\ on
+\\\log m\\ over \\m \ge n / 2\\. Scaling: least squares of \\\log x\\ on
+\\\log pop\\ over the units with events, `se` the usual standard error
+of the slope.
+
+## Assumptions
+
+The Gini describes the counts, not the rates behind them: for that the
+Poisson null (independent units with one common rate) is the reference,
+and `ivar` assumes the counts are Poisson given the rates. The growth
+model takes the events as exchangeable in time; the scaling fit ignores
+the units with no events.
 
 ## References
 

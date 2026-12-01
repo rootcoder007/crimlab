@@ -62,12 +62,12 @@ rulecolcnt(n, sev = c("warning", "fatal"))
 
 - strict:
 
-  `TRUE` for strictly increasing.
+  `TRUE` for strictly increasing (default `FALSE`).
 
 - n:
 
-  `rulemad()`: the number of median absolute deviations allowed.
-  `rulecolcnt()`: the number of columns.
+  `rulemad()`: the number of median absolute deviations allowed (default
+  3). `rulecolcnt()`: the number of columns (no default).
 
 - cols:
 
@@ -93,9 +93,20 @@ the median, the deviation scaled by 1.4826 as
 estimates the standard deviation of normal data; Leys et al. 2013 argue
 for this screen over one built on the mean and the standard deviation,
 which the outliers themselves inflate); when the deviation is 0 (more
-than half the values equal) any other value fails. `rulecmpl()`: no row
-has a missing value. `ruledstn()`: no row repeats, over all columns or
-over `cols`. `rulecolcnt()`: the table has `n` columns.
+than half the values equal) any other value fails. As a formula, with
+\\m\\ the median of the values present, a value \\x\\ passes when
+\$\$\|x - m\| \le n \cdot 1.4826 \\ \mathrm{med}\_j \|x_j - m\|.\$\$ A
+value that fails is one to check against its source, not one to delete.
+`rulecmpl()`: no row has a missing value. `ruledstn()`: no row repeats,
+over all columns or over `cols`. `rulecolcnt()`: the table has `n`
+columns.
+
+In the result of
+[`valrules()`](https://rootcoder007.github.io/crimlab/reference/rul.md)
+a rule on a column is named after it: `<col>_in_set`, `<col>_between`,
+`<col>_not_null`, `<col>_unique`, `<col>_regex`, `<col>_increasing` and
+`<col>_within_mads`; the rules on the table are `complete_rows`,
+`distinct_rows` and `col_count`.
 
 With `napass = TRUE`, the default, a missing value passes a rule about
 values (missingness is `rulenull()`'s question); with `FALSE` it fails.

@@ -16,7 +16,7 @@ and day, absorbed rather than estimated as columns, an optional exposure
 (offset) and robust standard errors of several kinds. This is the
 estimator of Bondy, Roth and Sager (2020): daily counts of offences by
 ward, ward fixed effects and time effects, and ward population as the
-offset. It serves any count by place and period against any exposure.
+offset. It applies to any count by place and period and any exposure.
 
 ``` r
 
@@ -187,7 +187,6 @@ in one of two ways (`how`). The first stages regress each endogenous
 column on the excluded instruments and the controls with the fixed
 effects (as in
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md)).
-Then:
 
 ``` r
 
@@ -238,7 +237,7 @@ Estimates E(y \| x) = exp(x’b + log(expo)) with some regressors
 endogenous, by the generalised method of moments on the first-order
 moment conditions alone, as Mullahy (1997) and Windmeijer and Santos
 Silva (1997) set it out: sum_i z_i u_i(b) = 0 with `z` the excluded
-instruments and the exogenous regressors. The residual (`err`):
+instruments and the exogenous regressors.
 
 ``` r
 
@@ -284,8 +283,8 @@ plot(f)
 
 ## The parts of a fitted regression
 
-[`racc()`](https://rootcoder007.github.io/crimlab/reference/racc.md):
-The fits of
+[`?racc`](https://rootcoder007.github.io/crimlab/reference/racc.md): The
+fits of
 [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md),
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md),
 [`ppmlcf()`](https://rootcoder007.github.io/crimlab/reference/ppmlcf.md),

@@ -100,6 +100,25 @@ published interval does not contain its own estimate, is not compared.
 Other agencies' flags:
 [`qltyrcd`](https://rootcoder007.github.io/crimlab/reference/qltyrcd.md).
 
+## Setting and notation
+
+Groups \\g\\ and the reference \\r\\ with published estimates
+\\\hat\theta_g\\, \\\hat\theta_r\\, limits \\(l, u)\\, the implied
+standard errors \\s\\ (estimate scale) and \\\sigma\\ (log scale), \\z =
+z\_{1-\alpha/2}\\ with \\1 - \alpha\\ = `conflvl`. The difference
+interval is \\\hat\theta_g - \hat\theta_r \pm z \sqrt{s_g^2 + s_r^2}\\
+and the ratio interval \\\exp\\\log(\hat\theta_g / \hat\theta_r) \pm z
+\sqrt{\sigma_g^2 + \sigma_r^2}\\\\.
+
+## Algorithm
+
+A closed form per group.
+
+## Assumptions
+
+Independent samples of group and reference, normal errors on the scale
+of each interval; see above for why both are approximations.
+
 ## References
 
 Statistics Canada (2025). Health indicators for First Nations adults

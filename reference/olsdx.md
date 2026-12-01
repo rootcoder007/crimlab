@@ -49,32 +49,35 @@ print(x, cook = 1, lev = c(0.2, 0.5), r = 0.7, vif = 10, ...)
 
 - level:
 
-  The level of the intervals: one number between 0 and 1.
+  The level of the intervals: one number between 0 and 1 (default 0.95).
 
 - cook:
 
   The Cook's distance above which
-  [`print()`](https://rdrr.io/r/base/print.html) counts a row.
+  [`print()`](https://rdrr.io/r/base/print.html) counts a row (default
+  1).
 
 - lev:
 
   Two leverages: [`print()`](https://rdrr.io/r/base/print.html) counts
-  the rows between them and those above the second.
+  the rows between them and those above the second (default
+  `c(0.2, 0.5)`).
 
 - r:
 
   The absolute correlation above which
   [`print()`](https://rdrr.io/r/base/print.html) counts a pair of
-  predictors.
+  predictors (default 0.7).
 
 - vif:
 
   The variance inflation factor above which
-  [`print()`](https://rdrr.io/r/base/print.html) counts a predictor.
+  [`print()`](https://rdrr.io/r/base/print.html) counts a predictor
+  (default 10).
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -108,14 +111,25 @@ and
 [`stats::cooks.distance()`](https://rdrr.io/r/stats/influence.measures.html).
 Without the constant, `r2` and `f` are about 0, as
 [`stats::summary.lm()`](https://rdrr.io/r/stats/summary.lm.html) has
-them.
+them. In symbols, with \\e_i\\ the residuals, \\s^2 = \sum e_i^2 / (n -
+k)\\, \\h_i\\ the leverage and \\X\\ the design, \$\$dw =
+\frac{\sum\_{i=2}^{n} (e_i - e\_{i-1})^2}{\sum\_{i=1}^{n} e_i^2}, \qquad
+r_i = \frac{e_i}{s \sqrt{1 - h_i}}, \qquad D_i = \frac{r_i^2 h_i}{k (1 -
+h_i)},\$\$ \\r_i\\ the `sres` (Durbin and Watson 1950; Cook 1977). A
+`dw` near 2 says no first-order serial correlation; well below 2,
+positive correlation, which makes the standard errors too small.
 
 At each point of `at` (a row of predictor values), `fit` is the fitted
 value and `se` the standard error of the mean of rows with those values
 (`pred = "mean"`: the estimate the paper gives, with its interval, for a
 month of 35 degrees, 74 per cent humidity and 25 days of haze), or of
 one new row (`pred = "new"`, which adds the residual variance: a
-prediction interval).
+prediction interval): with \\x_0\\ the point (and 1 for the constant),
+\\\hat y_0 = x_0'\hat b\\ and \\se = s \sqrt{x_0'(X'X)^{-1}x_0}\\, or
+\\s \sqrt{1 + x_0'(X'X)^{-1}x_0}\\ for a new row, the interval \\\hat
+y_0 \pm t\_{n-k} \\ se\\. A weather-crime association in monthly counts
+is an association across months, not the effect of a hot day on any
+person.
 
 The paper's cut-offs are the arguments of
 [`print()`](https://rdrr.io/r/base/print.html), which counts the rows
@@ -125,12 +139,40 @@ variance inflation above 10 (a tolerance below 0.1). Its checks of
 normality are plots of the standardised residuals, `cases$zres`, as
 [`stats::qqnorm()`](https://rdrr.io/r/stats/qqnorm.html) draws them.
 
+## Setting and notation
+
+Rows \\i = 1, \dots, n\\ in their given order, design \\X\\ with \\k\\
+columns (the constant first with `int`), residuals \\e_i\\, leverages
+\\h_i\\, the symbols above; \\t\_{n-k}\\ the Student quantile at \\(1 +
+\mathrm{level}) / 2\\.
+
+## Algorithm
+
+Least squares by a QR decomposition, then the diagnostics in closed form
+and, at each point of `at`, \\\mathrm{se} = s \sqrt{x_0'(X'X)^{-1}
+x_0}\\ (plus \\s^2\\ under the root for `"new"`) and the interval \\\hat
+y_0 \pm t\_{n-k}\\ \mathrm{se}\\.
+
+## Assumptions
+
+The classical linear model: errors with mean 0, constant variance,
+uncorrelated (the Durbin-Watson statistic checks first-order serial
+correlation in row order) and, for exact t intervals, normal.
+
 ## References
 
 Algahtany, M., Kumar, L. and Barclay, E. (2022). A tested method for
 assessing and predicting weather-crime associations. *Environmental
-Science and Pollution Research*, 29, 75013-75030.
+Science and Pollution Research*, 29(49), 75013-75030.
 [doi:10.1007/s11356-022-20440-6](https://doi.org/10.1007/s11356-022-20440-6)
+
+Durbin, J. and Watson, G. S. (1950). Testing for serial correlation in
+least squares regression. I. *Biometrika*, 37(3-4), 409-428.
+[doi:10.1093/biomet/37.3-4.409](https://doi.org/10.1093/biomet/37.3-4.409)
+
+Cook, R. D. (1977). Detection of influential observation in linear
+regression. *Technometrics*, 19(1), 15-18.
+[doi:10.1080/00401706.1977.10489493](https://doi.org/10.1080/00401706.1977.10489493)
 
 ## Examples
 

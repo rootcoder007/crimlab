@@ -1,15 +1,17 @@
 # Which deterrence effects a design identifies
 
-For the response `y = b0 + b1 p + b2 s + b3 c` to the certainty `p`,
-severity `s` and celerity (delay) `c` of the sanction regimes observed,
-a dimension that never varies has no identified coefficient, and the
-coefficients are identified exactly when the design `(1, p, s, c)` has
-full rank. Gives the rank and, for each dimension, whether its effect is
-identified given the others (full rank, or the rank falls without it).
-With `log = TRUE` the design is `(1, log p, log s, c)`: the expected
-cost of an offence `p s exp(-rho c)` is linear on that scale, and with a
-response `y` the ratio of the celerity to the certainty coefficient,
-`-b3 / b1`, is the discount rate `rho` the response implies.
+For the response \\y = \beta_0 + \beta_1 p + \beta_2 s + \beta_3 c\\ to
+the certainty \\p\\, severity \\s\\ and celerity (delay) \\c\\ of the
+sanction regimes observed, a dimension that never varies has no
+identified coefficient, and the coefficients are identified exactly when
+the design `(1, p, s, c)` has full rank. Gives the rank and, for each
+dimension, whether its effect is identified given the others (full rank,
+or the rank falls without it). With `log = TRUE` the design is
+`(1, log p, log s, c)`: the expected cost of an offence \\p s e^{-\rho
+c}\\ has the log \\\log p + \log s - \rho c\\, linear on that scale, so
+a response to the expected cost has \\\beta_3 = -\rho \beta_1\\, and
+\\-\beta_3 / \beta_1\\ is the discount rate \\\rho\\ the response
+implies. The rate is identified only under that model of the response.
 
 ## Usage
 
@@ -27,16 +29,17 @@ dtrid(p, s, c, y = NULL, log = FALSE, rho = NULL)
 - y:
 
   `NULL`, or the response of each regime: finite numbers (the design
-  must then have full rank).
+  must then have full rank). With `NULL`, the default, no coefficients
+  are fitted (`coef` and `disc` are `NULL`).
 
 - log:
 
-  `TRUE` for the log design, `FALSE` for the plain one.
+  `TRUE` for the log design, `FALSE` for the plain one. Default `FALSE`.
 
 - rho:
 
   `NULL`, or a discount rate at which to give the expected cost of each
-  regime: one finite number.
+  regime: one finite number. With `NULL`, the default, `cost` is `NULL`.
 
 ## Value
 
@@ -45,6 +48,25 @@ A list: `rank`; `ident` and `const`, for `certainty`, `severity` and
 is constant; `coef`, `NULL` or the least-squares coefficients; `disc`,
 `NULL`, or the implied discount rate (`NA` but for the log design);
 `cost`, `NULL` or `p * s * exp(-rho * c)`.
+
+## Setting and notation
+
+Regimes \\r = 1, \dots, n\\ with \\(p_r, s_r, c_r)\\ and, when given,
+responses \\y_r\\; \\X\\ the \\n \times 4\\ design.
+
+## Algorithm
+
+The rank of \\X\\ column by column, a column whose part not explained by
+those before it is below \\10^{-7}\\ of its norm adding nothing; each
+dimension's identification by the rank with and without its column; with
+`y` and full rank, the least-squares coefficients and \\\hat\rho =
+-\hat\beta_3 / \hat\beta_1\\.
+
+## Assumptions
+
+A linear response in the design's terms; identification here is
+algebraic (rank), not statistical: collinear but not exactly so
+dimensions are reported identified while their estimates are imprecise.
 
 ## References
 

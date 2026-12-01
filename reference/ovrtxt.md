@@ -26,7 +26,8 @@ ovrtxt(x, html = NA)
 
 ## Value
 
-A character vector the length of `x`, in UTF-8.
+A character vector the length of `x`, in UTF-8: the text of each
+element, its lines separated by `"\n"`; `NA` where `x` is `NA`.
 
 ## Details
 

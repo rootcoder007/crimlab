@@ -16,37 +16,96 @@ with its calibrated minimum, mixture likelihood ratios, kinship and
 paternity indices, database-search corrections, and Tippett and
 empirical-cross-entropy plots. Policy evaluation: difference in
 differences, event studies, staggered adoption, synthetic control and
-regression discontinuity, with their plots. Also measures of sentencing
-and custody, co-offending networks, spatial statistics of incidents,
-year-over-year change, survey estimates and audits of risk scores. Where
-an identity or bound has a machine-checked proof ('Lean'), the package
-names the theorem.
+regression discontinuity, with their plots. Also measures of sentencing,
+custody and criminal careers, group-based trajectories, co-offending
+networks, spatial statistics of incidents, small-count intervals,
+sampling designs, randomisation tests and other designs of experiments,
+estimates from the National Crime Victimization Survey with design-based
+and generalised-variance standard errors, screens of financial records,
+year-over-year change, survey estimates and audits of risk scores.
+Police operations and traffic: staffing from the workload of calls for
+service, Erlang queueing models of dispatch, shift coverage under
+time-varying demand (Green, Kolesar and Whitt (2007)
+[doi:10.1111/j.1937-5956.2007.tb00164.x](https://doi.org/10.1111/j.1937-5956.2007.tb00164.x)
+), demand forecasts checked on held-out past periods (backtests), and
+road-safety network screening with the empirical Bayes before-after
+method of the Highway Safety Manual of the American Association of State
+Highway and Transportation Officials ('AASHTO') (2010,
+ISBN:978-1-56051-477-0), as Lord, Qin and Geedipally (2021,
+ISBN:978-0-12-816818-9) set it out. Alcohol and drug screening scores,
+the blood alcohol concentration estimated by Widmark's formula with the
+factor of Seidl, Jensen and Alt (2000)
+[doi:10.1007/s004140000154](https://doi.org/10.1007/s004140000154) , and
+statistical learning for risk forecasts (random forests, boosting and
+Bayesian additive regression trees). Some functions download public data
+(the Federal Bureau of Investigation's Crime Data Explorer, with a key
+the user supplies, and open data portals); none does so unless called.
+Where an identity or bound has a machine-checked proof ('Lean'), the
+package names the theorem.
 
 ## Notice of a newer release
 
 The package makes no request on its own.
 [`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md)
 asks the release page once, when called. A notice at attach is off
-unless turned on: with `options(crimlab.update = TRUE)` before the
-package is attached (in `.Rprofile`, say), or the environment variable
-`CRIMLAB_UPDATE_CHECK` set to `1`, an interactive session then says in
-one line when a newer release exists. The page of the latest release is
-asked for at most once a day, with a limit of two seconds, and the
-answer is kept in `tools::R_user_dir("crimlab", "cache")`; nothing is
-sent but that request, and a failure is silent. A session that is not
-interactive (a script, a check, a test) never asks.
-`options(crimlab.update = FALSE)`, or unsetting the variable, turns the
+unless turned on with `options(crimlab.update = TRUE)` before the
+package is attached (in `.Rprofile`, say), or with the environment
+variable `CRIMLAB_UPDATE_CHECK` set to `1`, `true`, `yes` or `on`. An
+interactive session then says in one line when a newer release exists.
+The page of the latest release is asked for at most once a day, with a
+limit of two seconds, and the answer is kept in
+`tools::R_user_dir("crimlab", "cache")`; nothing is sent but that
+request, and a failure is silent. A session that is not interactive (a
+script, a check, a test) never asks. `options(crimlab.update = FALSE)`,
+unsetting the variable, or setting `CRIMLAB_NO_UPDATE_CHECK` turns the
 notice off again.
+
+## Data and the network
+
+The package ships no data set beyond fixed reference tables (the carbon
+intensities of
+[`co2int()`](https://rootcoder007.github.io/crimlab/reference/co2int.md),
+the TRIPOD items, the catalogues of
+[`srchfig()`](https://rootcoder007.github.io/crimlab/reference/srchfig.md),
+[`trcind()`](https://rootcoder007.github.io/crimlab/reference/trcind.md)
+and
+[`proof()`](https://rootcoder007.github.io/crimlab/reference/proof.md),
+the presets of
+[`clprep()`](https://rootcoder007.github.io/crimlab/reference/clprep.md))
+and simulated examples
+([`polex()`](https://rootcoder007.github.io/crimlab/reference/polex.md),
+[`synfix()`](https://rootcoder007.github.io/crimlab/reference/synfix.md)).
+Requests are made only by the functions that say so on their pages, when
+called:
+[`fbiget()`](https://rootcoder007.github.io/crimlab/reference/fbiget.md)
+and
+[`fbiblk()`](https://rootcoder007.github.io/crimlab/reference/fbiblk.md)
+(the Crime Data Explorer),
+[`ckanres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md)
+and its companions (publishers' portals),
+[`odls()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+[`odtab()`](https://rootcoder007.github.io/crimlab/reference/odtab.md),
+[`indtabs()`](https://rootcoder007.github.io/crimlab/reference/indtabs.md)
+and
+[`indiex()`](https://rootcoder007.github.io/crimlab/reference/indiex.md)
+(the project's open data service),
+[`ovrget()`](https://rootcoder007.github.io/crimlab/reference/ovrget.md)
+(one oversight report),
+[`otpyr()`](https://rootcoder007.github.io/crimlab/reference/otpyr.md)
+given a key, and
+[`updchk()`](https://rootcoder007.github.io/crimlab/reference/updchk.md).
+Downloaded tables are cached in `tools::R_user_dir("crimlab", "cache")`;
+nothing else is written outside the paths the user names.
 
 ## See also
 
 Useful links:
 
-- <https://crimlab.dev>
-
-- <https://github.com/rootcoder007/crimlab>
+- <http://crimlab.dev/>
 
 - <https://rootcoder007.github.io/crimlab/>
+
+- <https://github.com/rootcoder007/crimlab>
 
 - Report bugs at <https://github.com/rootcoder007/crimlab/issues>
 

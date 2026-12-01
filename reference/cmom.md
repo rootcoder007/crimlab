@@ -30,8 +30,18 @@ powers beyond about \\10^{77}\\. The variance uses the `n - 1`
 denominator of [`stats::var()`](https://rdrr.io/r/stats/cor.html). The
 shape statistics are the sample moment ratios \$\$g_1 = m_3 / m_2^{3/2},
 \qquad g_2 = m_4 / m_2^2 - 3,\$\$ with \\m_k = n^{-1} \sum_i (x_i - \bar
-x)^k\\, so kurtosis is EXCESS kurtosis (a normal sample sits near zero).
+x)^k\\, so kurtosis is excess kurtosis (a normal sample sits near zero).
 These are the uncorrected ratios (type 1 of Joanes and Gill, 1998).
+
+Notation: \\x_i\\ the values, \\\bar x\\ the mean of
+[`cmn()`](https://rootcoder007.github.io/crimlab/reference/cstat.md),
+\\s = \max_i \|x_i - \bar x\|\\ the scale and \\z_i = (x_i - \bar x) /
+s\\; then \\m_k = s^k n^{-1} \sum_i z_i^k\\ with the sums in extended
+precision, \\s^2 \sum_i z_i^2 / (n - 1)\\ the variance, and the ratios
+free of \\s\\. One pass after the mean, \\O(n)\\. The ratios are
+descriptions; as estimators of population skewness and kurtosis they are
+biased in small samples (Joanes and Gill 1998 compare the corrected
+forms).
 
 Edge cases are `NaN`, never an error: an empty vector gives four `NaN`;
 one value gives its mean and `NaN` for the rest; skewness needs three
@@ -40,9 +50,9 @@ constant vector has variance 0 and `NaN` shape statistics.
 
 ## References
 
-Joanes DN, Gill CA (1998). Comparing measures of sample skewness and
-kurtosis. *Journal of the Royal Statistical Society: Series D (The
-Statistician)* 47(1), 183–189.
+Joanes, D. N. and Gill, C. A. (1998). Comparing measures of sample
+skewness and kurtosis. *Journal of the Royal Statistical Society: Series
+D (The Statistician)*, 47(1), 183-189.
 [doi:10.1111/1467-9884.00122](https://doi.org/10.1111/1467-9884.00122)
 
 ## See also

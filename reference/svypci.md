@@ -49,7 +49,7 @@ svypci(
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 - trunc:
 
@@ -65,24 +65,30 @@ or 1.
 ## Details
 
 The first two put the design into an effective sample size, the size of
-a simple random sample with the same variance, `ne = p (1 - p) / se^2`,
-corrected for the degrees of freedom of the design (Korn and Graubard
-1998): `ne* = ne (t(n - 1) / t(df))^2`, with
-[`t()`](https://rdrr.io/r/base/t.html) the quantile of Student's t at
-the level. With `trunc`, the default, `ne*` is never above `n`, as Korn
-and Graubard and SAS have it; `survey::svyciprop()` does not truncate,
-and `trunc = FALSE` gives its interval. An estimate of exactly 0 or 1,
-or a standard error of 0, has no effective size of its own and takes
-`n`.
+a simple random sample with the same variance, corrected for the degrees
+of freedom of the design (Korn and Graubard 1998): with \\\hat p\\ the
+estimate, \\s\\ its standard error and \\t\_\nu\\ the \\1 - \alpha/2\\
+quantile of Student's t on \\\nu\\ degrees of freedom (\\1 - \alpha\\
+the level), \$\$n_e = \frac{\hat p (1 - \hat p)}{s^2}, \qquad n_e^\* =
+n_e \left(\frac{t\_{n-1}}{t\_{df}}\right)^2.\$\$ With `trunc`, the
+default, `ne*` is never above `n`, as Korn and Graubard and SAS have it;
+`survey::svyciprop()` does not truncate, and `trunc = FALSE` gives its
+interval. An estimate of exactly 0 or 1, or a standard error of 0, has
+no effective size of its own and takes `n`.
 
-`"beta"`: the Clopper-Pearson interval at `ne*` with `p ne*` events, by
-beta quantiles (Korn and Graubard 1998): the "modified Clopper-Pearson"
-interval. `"wilson"`: the Wilson score interval at `ne*` with the normal
-quantile: the "modified Wilson" interval (Dean and Pagano 2015).
-`"logit"`: the Wald interval of `log(p / (1 - p))`, with standard error
-`se / (p (1 - p))` and Student's t on `df`, taken back to a proportion;
-it does not exist at 0 or 1. `"wald"`: `p` plus and minus the t quantile
-times `se`, the interval
+`"beta"`: the Clopper-Pearson interval at `ne*` with \\x^\* = \hat p\\
+n_e^\*\\ events, by beta quantiles (Korn and Graubard 1998): the
+"modified Clopper-Pearson" interval, \$\$\left\[B(\alpha/2;\\ x^\*,
+n_e^\* - x^\* + 1),\\ B(1 - \alpha/2;\\ x^\* + 1, n_e^\* -
+x^\*)\right\],\$\$ \\B(q; a, b)\\ the \\q\\ quantile of the beta
+distribution, 0 below when \\x^\* = 0\\ and 1 above when \\x^\* =
+n_e^\*\\. `"wilson"`: the Wilson score interval of
+[`smlci()`](https://rootcoder007.github.io/crimlab/reference/smlci.md)
+at `ne*` with the normal quantile: the "modified Wilson" interval (Dean
+and Pagano 2015). `"logit"`: the Wald interval of the log odds, taken
+back to a proportion, \$\$\mathrm{expit}\left(\mathrm{logit}\\\hat p \pm
+\frac{t\_{df}\\ s}{\hat p (1 - \hat p)}\right);\$\$ it does not exist at
+0 or 1. `"wald"`: \\\hat p \pm t\_{df}\\ s\\, the interval
 [`svymx()`](https://rootcoder007.github.io/crimlab/reference/svymx.md)
 gives.
 
@@ -95,6 +101,18 @@ Errors: `est` outside 0 to 1; `se` negative; `n` not a whole number of
 at least 2; `df` below 1; `level` outside (0, 1); `method` not one of
 the four; `trunc` not `TRUE` or `FALSE`; arguments that are not numeric
 or of different lengths (a length of 1 is repeated).
+
+**Notation.** \\\hat p\\ = `est`, \\s\\ = `se`, \\n\\ = `n`, \\df\\ =
+`df`, \\1 - \alpha\\ = `level`; \\n_e\\, \\n_e^\*\\ and \\x^\*\\ as
+above; with `trunc`, \\n_e^\* \leftarrow \min(n_e^\*, n)\\.
+
+**Algorithm.** Closed form for each estimate: \\n_e^\*\\, then the
+limits by beta or normal quantiles; no iteration.
+
+**Assumptions.** The design-based \\s\\ is a consistent standard error
+with \\df\\ degrees of freedom; the modified intervals then approximate
+the coverage of the corresponding binomial ones at the effective size,
+which is a heuristic, not an exact result, for complex designs.
 
 ## References
 

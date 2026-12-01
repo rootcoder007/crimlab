@@ -48,7 +48,8 @@ healchg(
 - qual:
 
   Optional column of quality flags: `"E"` rows are marked use with
-  caution, and suppressed ones (`"F"`, `"x"`, `".."`) get no estimate.
+  caution, and suppressed ones (`"F"`, `"x"`, `".."`, `"..."`) get no
+  estimate.
 
 - conflvl:
 
@@ -57,7 +58,8 @@ healchg(
 ## Value
 
 A data frame of class `healchg`: `group`, `indicator`, `side`, `from`,
-`to`, `change`, `lower`, `upper`, `usewithcau`.
+`to`, `change`, `lower`, `upper`, `usewithcau`; the attribute `periods`
+holds `from` and `to`.
 
 ## Details
 
@@ -69,6 +71,21 @@ samples independent (separate cycles of a survey are). A change is only
 as comparable as the two periods' questions and designs: Statistics
 Canada flags breaks in a series, and a change across one is not a change
 in the people.
+
+## Setting and notation
+
+For a group and indicator: \\p_1\\, \\p_2\\ the published estimates of
+the periods `from` and `to`, \\s_1\\, \\s_2\\ their standard errors
+(half the published interval over \\z\\), \\z = z\_{(1 + \gamma)/2}\\.
+
+## Algorithm
+
+A closed form per group and indicator.
+
+## Assumptions
+
+Independent samples in the two periods, normal sampling errors, and
+comparable questions and designs across the periods.
 
 ## Acknowledgement
 

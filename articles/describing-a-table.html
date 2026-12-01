@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -109,10 +118,10 @@ in full.</p>
 <h3 id="column-report-for-a-data-frame">Column report for a data frame<a class="anchor" aria-label="anchor" href="#column-report-for-a-data-frame"></a>
 </h3>
 <p><code><a href="../reference/profcols.html">profcols()</a></code>: One row per column: type, missingness, and
-the summaries that suit the column’s type - mean and standard deviation
-alongside their robust counterparts (median, MAD) for a numeric column,
-and the number of distinct levels plus the most common one for a
-categorical column.</p>
+the summaries that suit the column’s type: mean and standard deviation
+beside their robust counterparts (median, MAD) for a numeric column, and
+the number of distinct levels and the most common one for a categorical
+column.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">9</span><span class="op">)</span></span>
 <span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span> <span class="co"># simulated columns</span></span>
@@ -141,7 +150,7 @@ categorical column.</p>
 <span><span class="co">#&gt;  █▆▆█▆▇█▆█▆</span></span>
 <span></span>
 <span><span class="co"># The mean and the median agree on `clean` and disagree sharply on</span></span>
-<span><span class="co"># `skewed`, which is the outlier announcing itself.</span></span>
+<span><span class="co"># `skewed`, because of its outlier.</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/profcols.html">profcols</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span></span>
 <span><span class="va">p</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">column</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clean"</span>, <span class="st">"skewed"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"column"</span>, <span class="st">"mean"</span>, <span class="st">"median"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; Column profile: 2 columns</span></span>
@@ -185,10 +194,10 @@ categorical column.</p>
 </h3>
 <p><code><a href="../reference/inlhist.html">inlhist()</a></code>: Draws a one-line sketch of a column’s
 distribution, as block characters (or ASCII where the console cannot
-render them). The point is density of information: a mean and a standard
-deviation cannot tell you a column is bimodal, skewed or has a gap, and
-this can, in the width of a table cell. <code>profcols</code> shows one
-for every numeric column.</p>
+render them). A mean and a standard deviation cannot show that a column
+is bimodal, skewed or has a gap; the sketch shows it in the width of a
+table cell. <code>profcols</code> shows one for every numeric
+column.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co"># A symmetric distribution peaks in the middle (simulated values).</span></span>
@@ -279,8 +288,8 @@ categorical variable (a charge type, a region, a response category).</p>
 <h3 id="full-pairwise-correlation-table">Full pairwise correlation table<a class="anchor" aria-label="anchor" href="#full-pairwise-correlation-table"></a>
 </h3>
 <p><code><a href="../reference/cortbl.html">cortbl()</a></code>: Computes the correlation of every pair of
-numeric columns and returns it in long form - one row per pair, which is
-easier to sort, filter and join than a matrix - with the number of
+numeric columns and returns it in long form (one row per pair, which is
+easier to sort, filter and join than a matrix), with the number of
 complete pairs each figure rests on.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
@@ -497,10 +506,10 @@ rest of the script can refer to columns without backticks.</p>
 <div class="section level3">
 <h3 id="multivariate-outliers-by-mahalanobis-distance">Multivariate outliers by Mahalanobis distance<a class="anchor" aria-label="anchor" href="#multivariate-outliers-by-mahalanobis-distance"></a>
 </h3>
-<p><code><a href="../reference/mahaoutl.html">mahaoutl()</a></code>: Finds the rows of a numeric table that are
-unusual as a combination of values, not just on one variable at a time,
-and gives each row a distance, a p-value and an outlier flag. Use it
-before modelling to find records that are probably data-entry or linkage
+<p><code><a href="../reference/mahaoutl.html">mahaoutl()</a></code>: Finds the rows of a numeric table whose
+combination of values is unusual, even when no single value is, and
+gives each row a distance, a p-value and an outlier flag. Use it before
+modelling to find records that are probably data-entry or linkage
 errors.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
@@ -612,7 +621,7 @@ plain-text summary.</p>
 <span><span class="co">#&gt;        6  █░ </span></span>
 <span><span class="co">#&gt;       11  █▒█</span></span>
 <span><span class="co">#&gt;       16  █ █</span></span>
-<span><span class="co">#&gt;       21  █▒█</span></span>
+<span><span class="co">#&gt;       21  █▓█</span></span>
 <span><span class="co">#&gt;       26  █░█</span></span>
 <span><span class="co">#&gt;       31   ░█</span></span>
 <span><span class="co">#&gt;       36   ░█</span></span>
@@ -625,11 +634,11 @@ plain-text summary.</p>
 <span><span class="co">#&gt;       71    █</span></span>
 <span><span class="co">#&gt;       76    █</span></span>
 <span><span class="co">#&gt;       81    █</span></span>
-<span><span class="co">#&gt;       86   ▓█</span></span>
+<span><span class="co">#&gt;       86   ██</span></span>
 <span><span class="co">#&gt;       91   ▒█</span></span>
 <span><span class="co">#&gt;       96    █</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   legend: ' ' none  '█' all missing</span></span>
+<span><span class="co">#&gt;   legend: ' ' none  '░' &gt;0-25%  '▒' &gt;25-50%  '▓' &gt;50-75%  '█' &gt;75-100% missing</span></span>
 <span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────</span></span>
 <span></span>
 <span><span class="co"># a coarser map with short labels</span></span>
@@ -640,12 +649,12 @@ plain-text summary.</p>
 <span><span class="co">#&gt;          moas</span></span>
 <span><span class="co">#&gt;          pctt</span></span>
 <span><span class="co">#&gt;        1  █░▒</span></span>
-<span><span class="co">#&gt;       21  ▒░█</span></span>
+<span><span class="co">#&gt;       21  ▒▒█</span></span>
 <span><span class="co">#&gt;       41   ░█</span></span>
 <span><span class="co">#&gt;       61   ░█</span></span>
-<span><span class="co">#&gt;       81   ░█</span></span>
+<span><span class="co">#&gt;       81   ▒█</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   legend: ' ' none  '█' all missing</span></span>
+<span><span class="co">#&gt;   legend: ' ' none  '░' &gt;0-25%  '▒' &gt;25-50%  '▓' &gt;50-75%  '█' &gt;75-100% missing</span></span>
 <span><span class="co">#&gt; ──────────────────────────────────────────────────────────────────</span></span>
 <span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/missgrid.html">missgrid</a></span><span class="op">(</span><span class="va">df</span>, height <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
@@ -654,14 +663,14 @@ plain-text summary.</p>
 <div class="section level3">
 <h3 id="which-columns-are-missing-together">Which columns are missing together<a class="anchor" aria-label="anchor" href="#which-columns-are-missing-together"></a>
 </h3>
-<p><code><a href="../reference/misspat.html">misspat()</a></code>: Counts the distinct PATTERNS of missingness
-across rows - which combination of columns is missing in each row -
-rather than the per-column rates <code>profcols</code> reports. Use it
-before deciding how to handle gaps (drop rows, impute, model
-separately), because the right choice depends on whether columns are
-missing together.</p>
+<p><code><a href="../reference/misspat.html">misspat()</a></code>: Counts the distinct patterns of missingness
+across rows (which combination of columns is missing in each row);
+<code>profcols</code> reports the per-column rates. Use it before
+deciding how to handle gaps (drop rows, impute, model separately),
+because the right choice depends on whether columns are missing
+together.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Two columns missing in the SAME rows: one structural gap.</span></span>
+<code class="sourceCode R"><span><span class="co"># Two columns missing in the same rows: one structural gap.</span></span>
 <span><span class="va">structural</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>,</span>
 <span>  a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span>,</span>
@@ -756,7 +765,7 @@ not.</p>
 <span><span class="co">#&gt;   Statistic 1.094 on 1 df, p = 0.296</span></span>
 <span><span class="co">#&gt;   Patterns 2, variables 2, rows used 300, EM iterations 13</span></span>
 <span></span>
-<span><span class="co"># Missing depending on the OTHER, observed variable: not MCAR, and</span></span>
+<span><span class="co"># Missing depending on the other, observed variable: not MCAR, and</span></span>
 <span><span class="co"># detectable, because the pattern's mean of x is shifted.</span></span>
 <span><span class="va">mar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span></span>
 <span><span class="va">mar</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">x</span> <span class="op">&gt;</span> <span class="fl">0.4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
@@ -816,9 +825,9 @@ Buuren 2018, sec. 3.4).</p>
 </h3>
 <p><code><a href="../reference/duprows.html">duprows()</a></code>: Returns the rows that share a combination of
 <code>cols</code> with at least one other row, grouped so the duplicates
-sit together. A duplicate is usually a join that fanned out or a
-re-release appended rather than replaced, both of which are visible only
-once the offending rows are in front of you.</p>
+sit together. A duplicate usually comes from a join that fanned out or
+from a re-release appended to the old one instead of replacing it; the
+rows themselves show which.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>,</span>

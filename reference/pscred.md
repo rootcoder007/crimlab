@@ -21,7 +21,7 @@ pscred(days, ratio = 1.5, sentence = NULL)
 - ratio:
 
   The credit for each day: one number, or one per value of `days`, from
-  0 to 1.5.
+  0 to 1.5. Default 1.5.
 
 - sentence:
 
@@ -35,19 +35,38 @@ and, with `sentence`, `sentence` and `remain` (the days left to serve).
 
 ## Details
 
-The credit is `days * ratio`, in days, unrounded: courts state the
-credit they grant (s. 719(3.3)) and round it in their own way. A ratio
-of 1.5 is the enhanced credit that R v. Summers (2014) holds is
-generally available to an offender denied bail, because time held before
-sentence earns no remission and no parole eligibility; a ratio below 1
-is a court's choice to give less than the maximum. Any further
-mitigation for harsh conditions of custody is a matter of the sentence,
-not of this arithmetic. The time left is the sentence less the credit,
-and nothing when the credit is the larger.
+With \\d\\ the days held, \\\rho\\ the credit per day and \\S\\ the
+sentence in days, \$\$\mathrm{credit} = \rho\\ d, \quad \mathrm{remain}
+= \max(S - \rho\\ d, 0), \quad 0 \le \rho \le 1.5,\$\$ in days,
+unrounded: courts give reasons for the credit (s. 719(3.2)), state it in
+the record (s. 719(3.3)) and round it in their own way. A ratio of 1.5
+is the enhanced credit that R v. Summers (2014) holds is generally
+available to an offender denied bail, because time held before sentence
+earns no remission and no parole eligibility; a ratio below 1 is a
+court's choice to give less than the maximum. Any further mitigation for
+harsh conditions of custody is a matter of the sentence, not of this
+arithmetic. The time left is the sentence less the credit, and nothing
+when the credit is the larger.
+
+Notation: \\d_i\\, \\\rho_i\\ and \\S_i\\ as above, one row per value of
+`days` (`ratio` and `sentence` recycled from one value). Algorithm: the
+closed form, element by element; no rounding. Assumptions: the user's
+ratio is the one the court gives, and every day of `days` is a day of
+custody for the offence sentenced. The sources are statute and case law,
+which have no DOI.
+
+The function does the arithmetic of the statute for a ratio the user
+supplies; whether enhanced credit is justified in a case is for the
+court, and the result is not legal advice. It does not model remission,
+parole or statutory release on the time left.
+
+Errors: `days` or `sentence` below 0 or not finite, `ratio` outside 0 to
+1.5, `ratio` or `sentence` neither one value nor one per value of
+`days`.
 
 ## References
 
-Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1) and (3.3).
+Criminal Code, R.S.C. 1985, c. C-46, s. 719(3), (3.1), (3.2) and (3.3).
 
 R. v. Summers, 2014 SCC 26, \[2014\] 1 S.C.R. 575.
 

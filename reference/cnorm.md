@@ -23,11 +23,12 @@ cnormlpdf(x, mean = 0, sd = 1)
 
 - mean:
 
-  The mean \\\mu\\, one finite number.
+  The mean \\\mu\\, one finite number, 0 by default.
 
 - sd:
 
-  The standard deviation \\\sigma\\, one positive finite number.
+  The standard deviation \\\sigma\\, one positive finite number, 1 by
+  default.
 
 ## Value
 
@@ -42,6 +43,13 @@ A numeric vector the length of `x`.
 They are vectorised over `x` only: `mean` must be one finite number and
 `sd` one positive finite number. `NA` in `x` gives `NA`; text, a factor
 or a list is refused.
+
+Notation: \\\mu\\ = `mean`, \\\sigma\\ = `sd`, \\z = (x - \mu) /
+\sigma\\. Algorithm: closed form, \\f = \sigma^{-1} (2\pi)^{-1/2}
+e^{-z^2/2}\\ and \\\log f = -\log\sigma - \tfrac12 \log(2\pi) - z^2/2\\,
+with the constants \\(2\pi)^{-1/2}\\ and \\\tfrac12\log(2\pi)\\ to 20
+digits; no assumption about the data (the density of a normal is
+evaluated, not fitted).
 
 ## See also
 

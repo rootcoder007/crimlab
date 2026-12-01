@@ -24,11 +24,21 @@ grdlvls(x, lvls, ref = NULL)
 
 - ref:
 
-  `NULL`, or the reference level, which must be `lvls[1]`.
+  `NULL` (default, no check), or the reference level, which must be
+  `lvls[1]`.
 
 ## Value
 
-A factor with levels `lvls`.
+A factor the length of `x` with levels exactly `lvls` in that order
+(levels that do not occur are kept), `NA` where `x` is missing; no other
+attributes. Example: `grdlvls(c("b", NA), c("a", "b"))` is a factor
+`b, NA` with levels `a, b`.
+
+## Details
+
+Errors: `x` not a vector; `lvls` empty, not text, with a missing value
+or a level named twice; a value of `x` outside `lvls`; `ref` not a
+label, or not `lvls[1]`.
 
 ## See also
 

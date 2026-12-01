@@ -31,6 +31,31 @@ A named numeric vector: `exposed` and `unexposed` (the two risks), `rr`
 (their ratio) and `or`. A risk closer to 1 than a double can hold is
 returned as 1.
 
+## Details
+
+With \\OR\\ = `or`, \\q\\ = `rate` and \\s\\ = `share`, the risks \\a\\
+(exposed) and \\b\\ (unexposed) solve \$\$s a + (1 - s) b = q, \qquad
+\frac{a / (1 - a)}{b / (1 - b)} = OR,\$\$ and `rr` is \\a / b\\.
+
+## Setting and notation
+
+\\OR\\, \\q\\, \\s\\, \\a\\, \\b\\ as above; \\c = OR - 1\\, \\t = 1 -
+s\\.
+
+## Algorithm
+
+With \\a = OR\\ b / (1 + c b)\\, the rate equation becomes the quadratic
+\\t c b^2 + (1 + s c - q c) b - q = 0\\, negative at 0 and positive at
+1, so it has one root in (0, 1), taken in a form free of cancellation;
+an \\OR \< 1\\ is solved as \\1 / OR\\ with the groups exchanged. Closed
+form.
+
+## Assumptions
+
+The odds ratio is the marginal (unadjusted) one of this population and
+the rate and share are exact; an odds ratio adjusted for covariates
+converts only approximately.
+
 ## Examples
 
 ``` r

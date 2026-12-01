@@ -35,7 +35,8 @@ plotgain(x, grp = NULL, ..., main = NULL, col = NULL, pal = NULL)
 
   The kernel bandwidth: one positive number or a rule known to
   [`stats::density()`](https://rdrr.io/r/stats/density.html) (`"nrd0"`,
-  `"nrd"`, `"ucv"`, `"bcv"`, `"sj"`, `"sj-ste"`, `"sj-dpi"`).
+  `"nrd"`, `"ucv"`, `"bcv"`, `"sj"`, `"sj-ste"`, `"sj-dpi"`). Default
+  `"nrd0"`.
 
 - ...:
 
@@ -62,7 +63,8 @@ plotgain(x, grp = NULL, ..., main = NULL, col = NULL, pal = NULL)
 
 - bins:
 
-  The number of hexagons across: one whole number from 2 to 500.
+  The number of hexagons across: one whole number from 2 to 500, 30 by
+  default.
 
 ## Value
 
@@ -72,6 +74,45 @@ as attribute `summary`; for `plothex()` the hexagon centres `x`, `y` and
 `count`, by row of hexagons and then column; for `plotgain()` `grp`,
 `pop` and `share`, with the Gini per group as attribute `gini`. Values
 that are not finite are left out.
+
+## Details
+
+The ridgelines and violins draw the kernel density estimate of
+[`stats::density()`](https://rdrr.io/r/stats/density.html) with its
+default Gaussian kernel, \$\$\hat f(x) = \frac{1}{n h} \sum\_{i=1}^n
+K\Big(\frac{x - x_i}{h}\Big),\$\$ with \\h\\ the bandwidth `bw` and
+\\K\\ the standard normal density (Silverman 1986); a smaller `bw` shows
+more bumps, some of them noise. The distribution functions are the
+empirical \\\hat F(x) = \\\\i : x_i \le x\\ / n\\: the share of values
+at or below \\x\\. Hexagonal binning (Carr et al. 1987) counts the
+points in each cell of a hexagonal grid, which shows where points pile
+up when a scatter plot would be a solid blot.
+
+Notation: values \\x_i\\ in groups \\g\\ (in order of first appearance;
+values that are not finite left out). Algorithm: the densities are those
+of [`stats::density()`](https://rdrr.io/r/stats/density.html) on its
+grid of 512 points (closed form, no iteration; a rule such as `"sj"`
+solves its own equation), each group with its own bandwidth when `bw` is
+a rule; the ridgelines are stacked at a step of 0.7 times the tallest
+density. Assumptions: the kernel density is a smoothed description; its
+bumps and tails depend on `bw`, and it spills beyond the range of the
+data.
+
+## References
+
+Silverman, B. W. (1986). *Density Estimation for Statistics and Data
+Analysis*. Chapman and Hall, London. Reissued by Routledge (2018).
+[doi:10.1201/9781315140919](https://doi.org/10.1201/9781315140919)
+
+Carr, D. B., Littlefield, R. J., Nicholson, W. L. and Littlefield, J. S.
+(1987). Scatterplot matrix techniques for large N. *Journal of the
+American Statistical Association*, 82(398), 424-436.
+[doi:10.2307/2289444](https://doi.org/10.2307/2289444)
+
+## See also
+
+[`cconc()`](https://rootcoder007.github.io/crimlab/reference/cconc.md)
+for the Gini coefficient and its interval.
 
 ## Examples
 

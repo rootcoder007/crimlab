@@ -61,6 +61,31 @@ the radius, `NA` when not drawn, and `ord` the place in the drawing
 order, `NA` when not drawn); `rmax`; and `bbox`, the box drawn (`xmin`,
 `xmax`, `ymin`, `ymax`).
 
+## Details
+
+In symbols, the radius of point \\i\\ is \$\$r_i = r\_{\max} \sqrt{v_i /
+\max_j v_j},\$\$ with \\r\_{\max}\\ the argument `rmax` and the maximum
+over the values that are not missing, so the area \\\pi r_i^2\\ is
+proportional to \\v_i\\. When every value is 0, every radius is 0.
+Readers tend to judge circle areas as smaller than they are, so large
+differences look smaller on the map than in the numbers; print the
+values alongside when they matter.
+
+## Setting and notation
+
+Points \\i\\ with values \\v_i \ge 0\\, \\r\_{\max}\\ the largest
+radius, \\r_i\\ the radii.
+
+## Algorithm
+
+The radii in closed form; the drawing order by decreasing radius; the
+box of the points widened by \\r\_{\max}\\.
+
+## Assumptions
+
+None: the circles show the values; comparing them assumes the values are
+on one scale.
+
 ## Examples
 
 ``` r

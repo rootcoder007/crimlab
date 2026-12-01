@@ -34,6 +34,22 @@ hvdist(from, to, r = 6371008.8)
 
 A numeric vector of distances, one per pair, in the order of the input.
 
+## Details
+
+With latitudes \\\varphi_1, \varphi_2\\, the difference of longitudes
+\\\lambda\\ (taken in \\\[-180, 180\]\\) and \\\Delta\varphi =
+\varphi_2 - \varphi_1\\, \$\$d = r \operatorname{atan2}\Big(\sqrt{a^2 +
+b^2},\\ \cos\Delta\varphi - \cos\varphi_1 \cos\varphi_2 (1 -
+\cos\lambda)\Big),\$\$ \\a = \cos\varphi_2 \sin\lambda\\, \\b =
+\sin\Delta\varphi + \sin\varphi_1 \cos\varphi_2 (1 - \cos\lambda)\\: the
+angle between the two unit vectors, from their cross and dot products.
+Notation: degrees converted to radians, \\r\\ = `r`. Algorithm: closed
+form per pair, no iteration (unlike Vincenty's ellipsoidal method).
+Assumption: a spherical Earth.
+
+Errors: points outside the ranges below, missing, or not paired; `r` not
+a positive number.
+
 ## References
 
 Vincenty, T. (1975). Direct and inverse solutions of geodesics on the

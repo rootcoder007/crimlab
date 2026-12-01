@@ -30,29 +30,32 @@ A named numeric vector: `sm`, `bdm`, `wdq`, `ge`, `ne`, `ea`, `eb` and
 
 ## Details
 
-- the success measure `sm = a1 / c1 - a0 / c0`, the change in the
-  treated area relative to the control; negative when the intervention
-  worked;
+\$\$\mathrm{sm} = \frac{a_1}{c_1} - \frac{a_0}{c_0}, \qquad \mathrm{bdm}
+= \frac{b_1}{c_1} - \frac{b_0}{c_0}, \qquad \mathrm{wdq} =
+\frac{\mathrm{bdm}}{\mathrm{sm}},\$\$ \$\$\mathrm{ge} = a_0 - a_1,
+\qquad \mathrm{ne} = \frac{a_0}{c_0} - \frac{a_1}{c_1}, \qquad
+\mathrm{tne} = \left(\frac{a_0 c_1}{c_0} - a_1\right) + \left(\frac{b_0
+c_1}{c_0} - b_1\right).\$\$
 
-- the buffer displacement measure `bdm = b1 / c1 - b0 / c0`; positive
-  when crime rose in the buffer (displacement), negative when it fell
-  (diffusion);
+- `sm`, the success measure, is the change in the treated area relative
+  to the control; negative when the intervention worked;
 
-- the weighted displacement quotient `wdq = bdm / sm`. With `sm`
-  negative, `wdq` above 0 is a diffusion of benefits, below 0
-  displacement, and below -1 displacement larger than the gain in the
-  treated area;
+- `bdm`, the buffer displacement measure, is positive when crime rose in
+  the buffer (displacement), negative when it fell (diffusion);
 
-- the gross effect `ge = a0 - a1`, the fall in the treated area, and the
-  net effect `ne = a0 / c0 - a1 / c1` (that is `-sm`), the fall relative
-  to the control;
+- `wdq`, the weighted displacement quotient: with `sm` negative, `wdq`
+  above 0 is a diffusion of benefits, below 0 displacement, and below -1
+  displacement larger than the gain in the treated area;
 
-- the total net effect `tne = (a0 c1 / c0 - a1) +` `(b0 c1 / c0 - b1)`,
-  the crimes prevented in the treated area and the buffer together
-  (positive when crime was prevented), with `ea = a0 c1 / c0` and
-  `eb = b0 c1 / c0` the counts expected after had both areas followed
-  the control. `ge` and `tne` count crimes, so they need counts, not
-  rates.
+- `ge`, the gross effect, is the fall in the treated area, and `ne`, the
+  net effect (that is \\-\mathrm{sm}\\), the fall relative to the
+  control;
+
+- `tne`, the total net effect, is the crimes prevented in the treated
+  area and the buffer together (positive when crime was prevented), with
+  \\\mathrm{ea} = a_0 c_1 / c_0\\ and \\\mathrm{eb} = b_0 c_1 / c_0\\
+  the counts expected after had both areas followed the control. `ge`
+  and `tne` count crimes, so they need counts, not rates.
 
 The quotient means little when `sm` is close to 0 (`NA` at exactly 0) or
 the counts are small; the control must be like the other two areas in
@@ -61,6 +64,22 @@ example (Appendix D: the treated area 207 before and 110 after, the
 buffer 178 and 157, the control 308 and 318) gives `ge` 97, `ne` 0.326
 and `tne` 130.5, as printed there; the guide prints the quotient as
 0.411, which its own formula and counts do not give (they give 0.258).
+The measures carry no interval or test: with small counts a change of a
+few crimes moves them a long way.
+
+Errors: `a`, `b` or `c` not two finite numbers from 0; a count of 0 in
+the control.
+
+**Notation.** Counts \\a_0, a_1\\ (treated), \\b_0, b_1\\ (buffer) and
+\\c_0, c_1\\ (control) before and after; \\\mathrm{ea} = a_0 c_1 /
+c_0\\.
+
+**Algorithm.** Closed form.
+
+**Assumptions.** The control's change is what the treated area and
+buffer would have seen without the intervention, and neither is reached
+by the other's effects except as measured; no sampling variation is
+modelled.
 
 ## References
 
@@ -70,8 +89,9 @@ activity. *Journal of Quantitative Criminology*, 19(3), 275-301.
 [doi:10.1023/A:1024909009240](https://doi.org/10.1023/A%3A1024909009240)
 
 Guerette, R. T. (2009). *Analyzing Crime Displacement and Diffusion*.
-Tool Guide No. 10. Center for Problem-Oriented Policing, Arizona State
-University.
+Problem-Oriented Guides for Police, Problem-Solving Tools Series No. 10.
+Office of Community Oriented Policing Services, U.S. Department of
+Justice, Washington, DC. ISBN 1-932582-93-2.
 
 ## Examples
 

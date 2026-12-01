@@ -20,18 +20,28 @@ declbld(x, vlabs = NULL)
 
 - vlabs:
 
-  `NULL`, or a named character vector code = label, used when `x` has no
-  `labels` attribute.
+  `NULL` (default), or a named character vector code = label, used only
+  when `x` has no `labels` attribute (a `labels` attribute always wins).
 
 ## Value
 
-A factor.
+A factor the length of `x`, `NA` where the code is missing, with levels
+the distinct labels ordered by their codes (numerically when the code
+text is a number, else as text; two codes with one label give one level)
+and the attribute `recode` as for
+[`grdrcd()`](https://rootcoder007.github.io/crimlab/reference/grdrcd.md)
+(`mapping` code = label). Codes are matched as text, as in
+[`deccodes()`](https://rootcoder007.github.io/crimlab/reference/grdrcd.md).
 
 ## Details
 
 The levels of the result are the labels in the order of their codes
 (numerically when the codes are numbers). A column with neither a
 `labels` attribute nor `vlabs` is refused.
+
+Errors: `x` not a vector; a `labels` attribute without names; neither a
+`labels` attribute nor `vlabs`; `vlabs` not a named character vector; a
+code with no label.
 
 ## See also
 

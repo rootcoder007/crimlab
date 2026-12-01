@@ -87,7 +87,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 
 - seed:
 
-  `NULL` (the generator's current state) or one whole number.
+  `NULL` (the generator's current state) or one whole number, set for
+  the draws, with the generator's state put back afterwards.
 
 - family:
 
@@ -132,8 +133,9 @@ the endogenous columns, the controls, then for `"cf"` the residual terms
 `"vhat:<endo>"`); `first` (as in
 [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md));
 `draws`, the bootstrap estimates (one row per draw; `NULL` for
-`"naive"`); `nfail`; `n`; `nsep`; `ncl`; `nboot`; `how`, `se`; `fe`,
-`clus` and `level`; with `family = "nb"`, `family` and `theta`.
+`"naive"`); `nfail`, the draws that could not be fitted; `n`; `nsep`;
+`ncl`; `nboot` (0 for `"naive"`); `how`, `se`; `fe`, `clus` and `level`;
+with `family = "nb"`, `family` and `theta`.
 [`summary()`](https://rdrr.io/r/base/summary.html) returns `coef`.
 
 ## Details
@@ -154,6 +156,25 @@ mean of [`exp()`](https://rdrr.io/r/base/Log.html) of a fitted value is
 not [`exp()`](https://rdrr.io/r/base/Log.html) of the mean); it is
 offered to reproduce the paper's specification.
 
+In symbols, with \\e\_{it}\\ the endogenous column, \\z\_{it}\\ the
+instruments, \\w\_{it}\\ the controls and \\\alpha\\, \\\gamma\\ the
+fixed effects, the first stage is the least-squares fit \$\$e\_{it} =
+z\_{it}'\pi + w\_{it}'\delta + \alpha^1_i + \gamma^1_t + v\_{it}, \quad
+\hat v\_{it} = e\_{it} - \hat e\_{it},\$\$ and the second stage is the
+Poisson pseudo-likelihood fit of \$\$E\[y\_{it} \| \cdot\] = \exp(\log
+o\_{it} + \beta e\_{it} + w\_{it}'\theta + \rho \hat v\_{it} +
+\alpha_i + \gamma_t)\$\$ for `"cf"` (\\\rho\\ is the `vhat:` row; \\\rho
+= 0\\ is the test of exogeneity), or of the same mean with \\\hat
+e\_{it}\\ in place of \\e\_{it}\\ and no \\\hat v\\ for `"plug"`;
+\\o\_{it}\\ is `expo` (1 without it). `rr` is \\\exp(\hat\beta)\\, the
+rate ratio of one unit of exposure. With `se = "boot"` the standard
+error is the standard deviation of the \\B\\ fitted draws and the
+interval and p-value are normal, \\\hat\beta \pm z\_{1 - (1 - level)/2}
+\\ se\\; the full-sample fit gives the estimate. An
+instrumental-variable effect rests on the exclusion restriction (the
+wind, the pipes, reach crime only through the exposure), which the data
+cannot test.
+
 Standard errors (`se`): `"boot"` (the default), a cluster bootstrap that
 refits both stages on each of `nboot` draws of the clusters of `clus`,
 made on the R side with R's generator (so
@@ -167,7 +188,8 @@ second-stage errors account for the first stage. The exponential
 generalised method of moments of Mullahy (1997) and Windmeijer and
 Santos Silva (1997), which needs no first-stage model, is
 [`expgmm()`](https://rootcoder007.github.io/crimlab/reference/expgmm.md).
-The negative binomial second stage (`family = "nb"`). Feigenbaum and
+
+The negative binomial second stage (`family = "nb"`): Feigenbaum and
 Muller (2016, secs. 5-6 and table 2) model city homicides as negative
 binomial with the population as the exposure (`expo`) and instrument a
 city's use of lead pipes by its rail distance to the nearest lead
@@ -212,6 +234,51 @@ ratios with their intervals on a log scale and the first-stage F
 statistics beside the 5% critical value of the effective F; it returns a
 list of what it drew (`coef`, `first`).
 
+## Setting and notation
+
+As in
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+and
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md):
+rows \\(i, t)\\, count \\y\_{it}\\, endogenous column \\e\_{it}\\ (one
+or more), instruments \\z\_{it}\\, controls \\w\_{it}\\, offset \\\log
+o\_{it}\\; \\\hat v\_{it} = e\_{it} - \hat e\_{it}\\ the first-stage
+residual (with the effects), \\\hat\beta\\ the coefficient of \\e\\,
+\\\hat\rho\\ that of \\\hat v\\. Clusters \\c = 1, \dots, G\\ (`clus`);
+bootstrap draws \\b = 1, \dots, B\\ with weights \\m\_{bc}\\, the times
+cluster \\c\\ was drawn; \\\mathrm{se}\_{boot}\\ the standard deviation
+(divisor \\B' - 1\\) of the \\B'\\ draws that could be fitted.
+
+## Algorithm
+
+\(1\) The first stages by least squares with the absorbed effects, as in
+[`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md).
+
+\(2\) The second stage by the iteratively reweighted least squares of
+[`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+(the same start, demeaning, separation rule and convergence test, at
+most `maxit` steps), with \\\hat v\\ (`"cf"`) or \\\hat e\\ (`"plug"`)
+as a column; for `family = "nb"` the negative binomial fit with the
+effects as indicator columns.
+
+\(3\) For `se = "boot"`, the cluster draws are made in R, `nboot` times
+`sample.int(G, G, replace = TRUE)`, and steps (1) and (2) rerun with
+each row weighted by \\m\_{bc}\\; a draw that fails is left out.
+
+Cost \\B + 1\\ fits of both stages.
+
+## Assumptions
+
+The control function needs \\e\_{it} = z\_{it}^\top \pi + w\_{it}^\top
+\delta + \alpha_i + \gamma_t + v\_{it}\\ with \\v\\ independent of the
+instruments and controls, and the unmeasured cause of the count to enter
+its mean only as \\\exp(\rho v\_{it})\\ times a term independent of the
+instruments (Wooldridge 2014): then \\\hat\beta\\ is consistent. The
+instruments must be excluded from the count's mean. The bootstrap treats
+clusters as independent; with fewer than about 30 clusters its standard
+error is itself unstable. The plug-in is inconsistent under a log link,
+as above.
+
 ## References
 
 Bondy, M., Roth, S. and Sager, L. (2020). Crime is in the air: the
@@ -228,6 +295,15 @@ Feigenbaum, J. J. and Muller, C. (2016). Lead exposure and violent crime
 in the early twentieth century. *Explorations in Economic History*, 62,
 51-86.
 [doi:10.1016/j.eeh.2016.03.002](https://doi.org/10.1016/j.eeh.2016.03.002)
+
+Cameron, A. C. and Trivedi, P. K. (2013). *Regression Analysis of Count
+Data*, 2nd ed. Cambridge University Press.
+[doi:10.1017/CBO9781139013567](https://doi.org/10.1017/CBO9781139013567)
+
+Talayero, M. J., Robbins, C. R., Smith, E. R. and Santos-Burgoa, C.
+(2023). The association between lead exposure and crime: a systematic
+review. *PLOS Global Public Health*, 3(8), e0002177.
+[doi:10.1371/journal.pgph.0002177](https://doi.org/10.1371/journal.pgph.0002177)
 
 Karamik, Y. and von Graevenitz, K. (2022). Gone with the wind: the
 effect of air pollution on crime. Evidence from Germany. ZEW Mannheim

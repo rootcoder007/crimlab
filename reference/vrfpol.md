@@ -50,32 +50,35 @@ print(x, ...)
 - y:
 
   Outcome key for the concentration-response function; the mortality
-  outcomes count deaths, `"chiast"` incident cases.
+  outcomes count deaths, `"chiast"` incident cases (default
+  `"allcause"`).
 
 - reg, years:
 
-  Labels for the report.
+  Labels for the report; `NULL` (default) leaves the line out of the
+  printed report.
 
 - demo:
 
-  Use simulated demo data (`TRUE` or `FALSE`).
+  Use simulated demo data (`TRUE` or `FALSE`). Default `FALSE`.
 
 - expcsv:
 
-  Path of a CSV with an `exposure` column in micrograms per cubic metre,
-  or a NAPS pull with a `value` column and a `unit` column (required
-  with `value`): each row is converted by its own unit, NO2 in ppb at
-  1.88 micrograms per cubic metre per ppb (the WHO 2021 conversion at 25
-  C and 1 atm), and any other unit is an error. With a CSV or the demo
-  data the exposed are the rows above `ref`: `expoprev` is their share
-  and `expomean` their mean, so Levin's formula is not diluted twice.
+  `NULL` (default; no file) or the path of a CSV with an `exposure`
+  column in micrograms per cubic metre, or a NAPS pull with a `value`
+  column and a `unit` column (required with `value`): each row is
+  converted by its own unit, NO2 in ppb at 1.88 micrograms per cubic
+  metre per ppb (the WHO 2021 conversion at 25 C and 1 atm), and any
+  other unit is an error. With a CSV or the demo data the exposed are
+  the rows above `ref`: `expoprev` is their share and `expomean` their
+  mean, so Levin's formula is not diluted twice.
 
 - expomean, expoprev:
 
   Scalar inputs used when neither `demo` nor `expcsv` is given: the mean
   exposure among the exposed and the share of the population exposed.
   They are required together: a prevalence of zero silently zeroes the
-  burden.
+  burden. Default `NULL` (not given).
 
 - ref:
 
@@ -87,7 +90,7 @@ print(x, ...)
 
   Baseline outcome rate per 100,000 per year (unlike
   [`polbrdn`](https://rootcoder007.github.io/crimlab/reference/polbrdn.md),
-  which takes a rate per person-year).
+  which takes a rate per person-year). Default 500.
 
 - basrateper:
 
@@ -96,7 +99,7 @@ print(x, ...)
 
 - pop:
 
-  Population at risk (persons).
+  Population at risk (persons). Default 1e6.
 
 - rare:
 
@@ -105,12 +108,13 @@ print(x, ...)
   assumption failure, because it is also what a rate per person-year
   passed as per 100,000 looks like (0.008 per person-year is 800 per
   100,000; as 0.008 per 100,000 the burden is 100,000 times too small).
+  Default `FALSE`.
 
 - hirate:
 
   `TRUE` when the outcome really is more common than 10,000 per 100,000
   a year (no population's all-cause death rate is); without it such a
-  rate is an assumption failure.
+  rate is an assumption failure (default `FALSE`).
 
 - report:
 
@@ -123,7 +127,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -134,14 +138,19 @@ pipeline cannot use (no exposure data at all, a vector where a single
 number is expected, an unknown outcome, a missing reference, a directory
 as `expcsv`) is an `"error"` report with exit status 2, not an R error
 (`poll` aside, see the description); an exposure at or below the
-reference is a valid run with zero attributable cases. On `"ok"` the
-report also holds `inputs` (the resolved exposure mean and prevalence,
-the rate per 100,000, the population, the reference and the rows
-dropped), `assumptions` (a list of `assumption`, `ok`, `note`) and
-`pipeline` (`crf`, `paf`, `pafci`, `displaced`, `burden` and `equity`,
-which is `NULL` without income data). `polrpttxt()`: a single character
-string with embedded newlines, ending in a `STATUS:` line (or `"ERROR:"`
-and the message for an error report).
+reference is a valid run with zero attributable cases. An `"error"`
+report holds only `status` and `error` (the message). The others hold
+`command`, `pollutant`, `outcome`, `region`, `years`, `dsou` (the data
+source), `inputs` (the resolved exposure mean and prevalence, the rate
+per 100,000, the population, the reference and the rows dropped),
+`assumptions` (a list of `assumption`, `ok`, `note`) and `pipeline`
+(`crf`, `paf`, `pafci`, `displaced`, `burden` and `equity`, which is
+`NULL` without income data); with `"assumption_failure"` `pipeline` is
+`list(skipped = TRUE, reason = "assumptions")`. `polrpttxt()`: a single
+character string with embedded newlines, ending in a `STATUS:` line (or
+`"ERROR:"` and the message for an error report).
+[`print()`](https://rdrr.io/r/base/print.html) writes that text and
+returns `x` invisibly.
 
 ## Details
 
@@ -172,16 +181,61 @@ gives the equity stage
 The stages:
 [`crfpm25`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md)
 or
-[`crfno2`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md);
-[`attrfrac`](https://rootcoder007.github.io/crimlab/reference/attrfrac.md)
-with the curve's interval;
+[`crfno2`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md),
+which give the relative risk \\RR\\ at the exposure mean \\\bar x\\;
+[`attrfrac`](https://rootcoder007.github.io/crimlab/reference/attrfrac.md),
+Levin's attributable fraction \$\$PAF = \frac{p (RR - 1)}{1 + p (RR -
+1)},\$\$ with \\p\\ the share exposed (`expoprev`), and its interval
+from the curve's interval of \\RR\\;
 [`mortdisp`](https://rootcoder007.github.io/crimlab/reference/mortdisp.md)
-for removing the excess exposure over the exposed population, with
-\\\beta = \log(RR) / (\bar x - x\_{ref})\\; and
+for removing the excess exposure \\\Delta = \max(0, \bar x - x\_{ref})\\
+over the exposed population, the cases \$\$y_0 \\ N p \\ (1 - e^{-\beta
+\Delta}), \qquad \beta = \frac{\log RR}{\max(\Delta, 10^{-9})},\$\$ with
+\\x\_{ref}\\ the reference concentration (`ref`), \\y_0\\ the baseline
+rate per person-year (`brate` divided by 100,000) and \\N\\ the
+population (`pop`); and
 [`polbrdn`](https://rootcoder007.github.io/crimlab/reference/polbrdn.md).
-The demo data are 1,000 simulated units with lognormal exposures at the
-scale of Toronto NO2 or PM2.5 levels and five income groups, drawn from
-R's generator with a fixed seed (R's own random stream is restored).
+The results are estimates of a burden in a population under the curve's
+assumptions, never a count of identified deaths or cases, and say
+nothing about any one person. The demo data are 1,000 simulated units
+with lognormal exposures at the scale of Toronto NO2 or PM2.5 levels and
+five income groups, drawn from R's generator with a fixed seed (R's own
+random stream is restored).
+
+**Notation.** The exposure \\x_i\\ of unit \\i\\ (or the given mean),
+the reference level, the baseline rate and the population; the symbols
+of the stages are those of their pages
+([`crfpm25()`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md),
+[`crfno2()`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md)
+and the burden functions).
+
+**Algorithm.** The stages run in the fixed order above, each a closed
+form; the assumption log is built before them, and a failed assumption
+stops the report with `status` `"assumption_failure"`.
+
+**Assumptions.** Those of the stages: the concentration-response curve
+of
+[`crfpm25()`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md)
+or
+[`crfno2()`](https://rootcoder007.github.io/crimlab/reference/crfpm25.md)
+holds for this population; every exposed unit is taken at the mean
+exposure of the exposed, so the relative risk at that mean stands for
+the group; the baseline rate holds for the whole population; and Levin's
+fraction treats the exposed and the unexposed as alike apart from the
+exposure. The assumption log checks the ranges of the inputs, not these.
+
+## References
+
+Levin, M. L. (19(3)53). The occurrence of lung cancer in man. *Acta Unio
+Internationalis Contra Cancrum*, 9, 531-541.
+
+World Health Organization (2021). *WHO global air quality guidelines:
+particulate matter (PM2.5 and PM10), ozone, nitrogen dioxide, sulfur
+dioxide and carbon monoxide*. World Health Organization, Geneva.
+
+South, N. (1998). A green field for criminology? *Theoretical
+Criminology*, 2(2), 211-233.
+[doi:10.1177/1362480698002002004](https://doi.org/10.1177/1362480698002002004)
 
 ## See also
 
@@ -249,6 +303,7 @@ utils::write.csv(data.frame(exposure = c(12, 18, 25, 31, 9), income = 1:5),
                  f, row.names = FALSE)
 vrfpol("no2", expcsv = f)$pipeline$equity$concidx
 #> [1] 0.02947368
+unlink(f)
 
 # A rate per person-year passed as per 100,000 fails an assumption ...
 bad <- vrfpol("no2", expomean = 20, expoprev = 1, brate = 0.008)

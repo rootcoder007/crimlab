@@ -26,11 +26,13 @@ skp(x, s2, alpha = 0.05, nsim = 999, seed = NULL)
 
 - alpha:
 
-  The level of each split's test, strictly between 0 and 1.
+  The level of each split's test, strictly between 0 and 1 (default
+  0.05).
 
 - nsim:
 
-  The number of simulated samples per test: a whole number from 1.
+  The number of simulated samples per test: a whole number from 1
+  (default 999).
 
 - seed:
 
@@ -42,6 +44,42 @@ skp(x, s2, alpha = 0.05, nsim = 999, seed = NULL)
 
 An integer vector of group labels, one per measurement in input order,
 numbered from 1 in increasing order of the values.
+
+## Details
+
+For a segment of \\k\\ sorted values with mean \\\bar v\\, the split
+after the \\i\\-th value has between-groups sum of squares \\B_i = k
+C_i^2 / (i (k - i))\\, with \\C_i = \sum\_{l \le i} (v_l - \bar v)\\;
+\\B_0 = \max_i B_i\\ (the first maximum on ties) and the statistic is
+\$\$\lambda = \frac{\pi}{2 (\pi - 2)} \frac{B_0}{\sigma^2},\$\$
+\\\sigma^2 = \\ `s2`. The split is made when \\(1 + \\\\\lambda^\* \ge
+\lambda\\) / (nsim + 1) \le \alpha\\, \\\lambda^\*\\ computed on \\k\\
+independent normal values of variance \\\sigma^2\\; the two parts are
+then examined in turn. Scott and Knott compare \\\lambda\\ with a
+chi-square law on \\k / (\pi - 2)\\ degrees of freedom; the simulation
+replaces that approximation. Two fragments in one group are consistent
+with a common source; the grouping does not say they share one.
+
+**Notation.** Measurements \\x_1, \dots, x_n\\, sorted \\v\_{(1)} \le
+\dots \le v\_{(n)}\\; a segment is a run of consecutive sorted values of
+length \\k\\; \\\sigma^2\\ the known variance of one measurement.
+
+**Algorithm.** The whole sample is the first segment. A segment with \\k
+\ge 2\\ gets \\B_0\\ and \\\lambda\\; the simulated \\\lambda^\*\\ are
+drawn (normal values by Box-Muller from the package's generator seeded
+by `seed`) and the count stops early as soon as the p-value must exceed
+`alpha`. A significant segment is cut at the first maximiser of \\B_i\\
+and both parts are examined, the lower first (a depth-first stack), so
+groups are numbered in increasing order of their values; a segment that
+is not split is a group.
+
+**Assumptions.** The measurements are independent normal with the stated
+variance, the same for every fragment; an underestimated `s2` splits too
+often. Each split is tested at `alpha`, so the overall error rate of the
+grouping is not `alpha`.
+
+Errors: non-finite `x`, `s2` not positive, `alpha` outside (0, 1),
+`nsim` below 1.
 
 ## References
 

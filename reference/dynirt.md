@@ -51,41 +51,42 @@ dynirt(
 - nsamp:
 
   The draws kept; `nsamp` times the values kept per draw must be at most
-  67108864 (2^26).
+  67108864 (2^26). Default 500.
 
 - burn:
 
   The sweeps discarded first; `burn` plus `nsamp` times `thin` must be
-  at most 2147483647.
+  at most 2147483647 (default 100).
 
 - seed:
 
-  The seed.
+  The seed of the random draws (default 42).
 
 - thin:
 
-  Keep every `thin`-th sweep.
+  Keep every `thin`-th sweep (default 1).
 
 - tau2:
 
-  The evolution variance (its start when estimated).
+  The evolution variance (its start when estimated). Default 1.
 
 - c0, d0:
 
   The inverse-gamma prior of \\\tau^2\\, held at `tau2` unless both are
-  positive.
+  positive (default -1 each).
 
 - e0, E0:
 
-  The prior mean and variance of the first ideal point.
+  The prior mean and variance of the first ideal point (defaults 0 and
+  1).
 
 - a0, A0:
 
-  The prior mean and precision of \\\alpha\\.
+  The prior mean and precision of \\\alpha\\ (defaults 0 and 0.1).
 
 - b0, B0:
 
-  The prior mean and precision of \\\beta\\.
+  The prior mean and precision of \\\beta\\ (defaults 0 and 0.1).
 
 - anchor:
 
@@ -97,6 +98,26 @@ dynirt(
 A list of class `dynirt`: `theta` and `sd` (members by periods),
 `alpha`, `beta`, `tau2`, `periods`, `nsamp` and `anchor`.
 
+## Details
+
+**Notation.** Members \\j\\, votes (cases) \\k\\ in period \\t(k) \in
+\\1, \dots, T\\\\, ideal points \\\theta\_{jt}\\; \\SS\\ the sum of the
+squared steps of a member's path.
+
+**Algorithm.** Each sweep: the latent \\z\_{jk}\\ from truncated
+normals; \\(\alpha_k, \beta_k)\\ from their bivariate normal full
+conditional; each member's path by forward filtering and backward
+sampling; then the evolution variances when estimated. The chain runs
+exactly `burn` sweeps, then the sweeps kept; there is no convergence
+test, so mixing must be checked by the user (several seeds, the draws
+where returned). Posterior summaries are the means and standard
+deviations (and, where returned, the 2.5 and 97.5 per cent quantiles) of
+the kept draws.
+
+**Assumptions.** Votes independent given the parameters, a probit link,
+a Gaussian random walk of each ideal point; sign identification by the
+`anchor`.
+
 ## References
 
 Martin, A. D. and Quinn, K. M. (2002). Dynamic ideal point estimation
@@ -107,23 +128,29 @@ via Markov chain Monte Carlo for the U.S. Supreme Court, 1953-1999.
 ## See also
 
 Other scaling:
+[`addcst()`](https://rootcoder007.github.io/crimlab/reference/addcst.md),
 [`amscal()`](https://rootcoder007.github.io/crimlab/reference/amscal.md),
 [`anchv()`](https://rootcoder007.github.io/crimlab/reference/anchv.md),
 [`anomin()`](https://rootcoder007.github.io/crimlab/reference/anomin.md),
+[`asymds()`](https://rootcoder007.github.io/crimlab/reference/asymds.md),
 [`bamscl()`](https://rootcoder007.github.io/crimlab/reference/bamscl.md),
 [`bbscal()`](https://rootcoder007.github.io/crimlab/reference/bbscal.md),
 [`bmdsf()`](https://rootcoder007.github.io/crimlab/reference/bmdsf.md),
 [`bunfld()`](https://rootcoder007.github.io/crimlab/reference/bunfld.md),
 [`cjrirt()`](https://rootcoder007.github.io/crimlab/reference/cjrirt.md),
 [`cmdsf()`](https://rootcoder007.github.io/crimlab/reference/cmdsf.md),
+[`corran()`](https://rootcoder007.github.io/crimlab/reference/corran.md),
 [`cutlns()`](https://rootcoder007.github.io/crimlab/reference/cutlns.md),
 [`dblctr()`](https://rootcoder007.github.io/crimlab/reference/dblctr.md),
 [`dwnom()`](https://rootcoder007.github.io/crimlab/reference/dwnom.md),
+[`gproc()`](https://rootcoder007.github.io/crimlab/reference/gproc.md),
 [`indscl()`](https://rootcoder007.github.io/crimlab/reference/indscl.md),
 [`ipsrec()`](https://rootcoder007.github.io/crimlab/reference/ipsrec.md),
 [`irtem()`](https://rootcoder007.github.io/crimlab/reference/irtem.md),
 [`irtlik()`](https://rootcoder007.github.io/crimlab/reference/irtlik.md),
 [`irtpst()`](https://rootcoder007.github.io/crimlab/reference/irtpst.md),
+[`losord()`](https://rootcoder007.github.io/crimlab/reference/losord.md),
+[`mdsbt()`](https://rootcoder007.github.io/crimlab/reference/mdsbt.md),
 [`mdsfit()`](https://rootcoder007.github.io/crimlab/reference/mdsfit.md),
 [`mlsmu()`](https://rootcoder007.github.io/crimlab/reference/mlsmu.md),
 [`nmdsf()`](https://rootcoder007.github.io/crimlab/reference/nmdsf.md),
@@ -137,10 +164,14 @@ Other scaling:
 [`ordocl()`](https://rootcoder007.github.io/crimlab/reference/ordocl.md),
 [`procrs()`](https://rootcoder007.github.io/crimlab/reference/procrs.md),
 [`scboot()`](https://rootcoder007.github.io/crimlab/reference/scboot.md),
+[`shpfit()`](https://rootcoder007.github.io/crimlab/reference/shpfit.md),
 [`smacf()`](https://rootcoder007.github.io/crimlab/reference/smacf.md),
 [`smunf()`](https://rootcoder007.github.io/crimlab/reference/smunf.md),
+[`udscl()`](https://rootcoder007.github.io/crimlab/reference/udscl.md),
 [`unfstr()`](https://rootcoder007.github.io/crimlab/reference/unfstr.md),
+[`vecunf()`](https://rootcoder007.github.io/crimlab/reference/vecunf.md),
 [`votagr()`](https://rootcoder007.github.io/crimlab/reference/votagr.md),
+[`webip()`](https://rootcoder007.github.io/crimlab/reference/webip.md),
 [`wrdfsh()`](https://rootcoder007.github.io/crimlab/reference/wrdfsh.md)
 
 ## Examples

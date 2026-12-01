@@ -1,12 +1,12 @@
 # One call on a published table: check, change, rates and trend
 
-The questions asked of a table an agency publishes are nearly always the
-same: are its categories sound, what changed from one period to the next
-and how sure can one be, what are the rates where there is a population,
-and does a short series trend. `tabrpt()` answers them in one call on a
-table in long form (one row per period and group), with the steps a
+`tabrpt()` answers, in one call on a table in long form (one row per
+period and group), the usual questions about a table an agency
+publishes: are its categories sound, what changed from one period to the
+next and how sure can one be, what are the rates where there is a
+population, and does a short series trend. It includes the steps a
 reviewer needs and that are easy to forget on a deadline: exact
-intervals and p-values adjusted over every comparison, and the envelope
+intervals, p-values adjusted over every comparison, and the envelope
 that rounding in the release allows.
 
 ## Usage
@@ -46,36 +46,41 @@ print(x, ...)
 
 - by:
 
-  `NULL`, or the columns of the groups: names.
+  `NULL` (default; one group, `"all"`), or the columns of the groups:
+  names.
 
 - pop:
 
-  `NULL`, or the column of the populations: one name.
+  `NULL` (default; no rates), or the column of the populations: one
+  name.
 
 - rnd:
 
-  `NULL`, or the rounding base of the published counts.
+  `NULL` (default: the counts are exact), or the rounding base of the
+  published counts.
 
 - kind:
 
-  `"nearest"` or `"random"` rounding.
+  `"nearest"` or `"random"` rounding. Default `"nearest"`.
 
 - per:
 
-  The rates are given per `per` of `pop`: one positive number.
+  The rates are given per `per` of `pop`: one positive number (default
+  1000).
 
 - level:
 
-  The confidence level of every interval.
+  The confidence level of every interval (default 0.95).
 
 - adj:
 
   The adjustment of the p-values for the number of comparisons, as
-  [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) names it.
+  [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) names it
+  (default `"BH"`).
 
 - alpha:
 
-  The level at which an adjusted p-value is marked.
+  The level at which an adjusted p-value is marked (default 0.05).
 
 - x:
 
@@ -83,7 +88,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -113,7 +118,59 @@ and a count above 0,
 of its totals by period (over its population by period with `pop`). A
 group is the combination of its `by` columns, labelled with them joined
 by `" / "`. The refusals and warnings of the steps are given under the
-name `tabrpt`.
+name `tabrpt`. Without `by` the trend is listed under the name `"all"`.
+
+The rate of group \\g\\ pools its periods: with counts \\x\_{gt}\\ and
+populations \\N\_{gt}\\, \$\$r_g = \mathrm{per} \times \frac{\sum_t
+x\_{gt}}{\sum_t N\_{gt}},\$\$ with the intervals and the rate ratios of
+[`grprr()`](https://rootcoder007.github.io/crimlab/reference/grprr.md)
+(see its page); without `by`, \\g\\ is the period and \\r_t =
+\mathrm{per}\\ x_t / N_t\\.
+
+The p-values of the changes are adjusted together, over every group and
+period, so that with `adj = "BH"` (the default) the expected share of
+false alarms among the changes marked is at most `alpha` (Benjamini and
+Hochberg 1995). A change that is marked is a change in the counts that
+chance alone explains poorly; it says nothing about why the counts moved
+(a change in recording, in policy or in the population counts as much as
+a change in behaviour). Read the formulas on the pages of the steps.
+
+Errors: `data` not a data frame with rows; `value`, `prd` or `pop` not
+the name of one column of `data`; `by` not names of columns of `data`,
+or two of its groups with one label; a column named by `value` that is
+not finite numbers from 0, by `prd` not finite numbers, by `pop` not
+finite numbers greater than 0 (a missing value refused in each); and the
+refusals of the other arguments by the steps (for instance `level`
+outside (0, 1)).
+
+**Notation.** Periods \\t\\, groups \\g\\, counts \\x\_{gt}\\,
+populations \\N\_{gt}\\, as above.
+
+**Algorithm.** The four steps in turn, each by its own function; the
+p-values of all changes are adjusted together by `adj`.
+
+**Assumptions.** Those of the steps: counts as Poisson (or binomial)
+draws for the intervals and tests, rounding of the release as `rnd`
+states; the adjustment controls the false discovery rate under
+independence or positive dependence of the tests.
+
+## References
+
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery
+rate: a practical and powerful approach to multiple testing. *Journal of
+the Royal Statistical Society: Series B (Methodological)*, 57(1),
+289-300.
+[doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
+
+## See also
+
+The steps:
+[`catchk()`](https://rootcoder007.github.io/crimlab/reference/catchk.md),
+[`yoypx()`](https://rootcoder007.github.io/crimlab/reference/yoypx.md),
+[`grprr()`](https://rootcoder007.github.io/crimlab/reference/grprr.md),
+[`trndrr()`](https://rootcoder007.github.io/crimlab/reference/trndrr.md);
+[`pbbnd()`](https://rootcoder007.github.io/crimlab/reference/pbbnd.md)
+for the rounding envelope.
 
 ## Examples
 

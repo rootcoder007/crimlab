@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -112,9 +121,9 @@ in full.</p>
 half the mean squared difference of the values over the pairs of points
 whose distance falls in each of <code>nbins</code> equal bins of (0,
 cutoff] (the first bin closed at 0). Bins without pairs are left out.
-The semivariogram describes how dissimilar values become with distance,
-the first step of kriging: rates of a crime, a disease or a survey
-outcome measured at places.</p>
+The semivariogram describes how dissimilar values become with distance
+and is the first step of kriging, for example of the rates of a crime, a
+disease or a survey outcome measured at places.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># simulated values with a trend from west to east</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
@@ -142,7 +151,7 @@ outcome measured at places.</p>
 </h3>
 <p><code><a href="../reference/vgfit.html">vgfit()</a></code>: Fits the nugget, partial sill and range of a
 spherical, exponential or Gaussian covariance model by maximising the
-Gaussian log-likelihood of the values about a constant mean (Mardia and
+Gaussian log-likelihood of the values about their mean (Mardia and
 Marshall 1984). The search is the Nelder-Mead simplex of R’s
 <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim()</a></code> (at most 800 evaluations) on the logarithms of the
 three parameters, from 0.1 and 0.9 of the variance of the values and a
@@ -203,8 +212,8 @@ discretise it.</p>
 <span>                              <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      range <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         est        se</span></span>
-<span><span class="co">#&gt; 1 0.3357770 0.1852905</span></span>
-<span><span class="co">#&gt; 2 0.7159535 0.2114923</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 0.3144136 0.1899560</span></span>
+<span><span class="co">#&gt; 2 0.7393122 0.2033575</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="leave-one-out-cross-validation-of-ordinary-kriging">Leave-one-out cross-validation of ordinary kriging<a class="anchor" aria-label="anchor" href="#leave-one-out-cross-validation-of-ordinary-kriging"></a>
@@ -330,7 +339,10 @@ of a web map and <code><a href="../reference/spsamp.html">spsamp()</a></code> a 
 <h3 id="the-coordinate-reference-system-of-a-spatial-data-object">The coordinate reference system of a spatial data object<a class="anchor" aria-label="anchor" href="#the-coordinate-reference-system-of-a-spatial-data-object"></a>
 </h3>
 <p><code><a href="../reference/crsof.html">crsof()</a></code>: Gives the system as its EPSG code and a label
-in the style of WKT2, never as a PROJ string.</p>
+in the style of WKT2, never as a PROJ string. The label is not a full
+WKT2 definition: it is <code>GEOGCRS["WGS 84", EPSG:4326]</code> for
+4326, <code>PROJCRS["WGS 84 / Pseudo-Mercator", EPSG:3857]</code> for
+3857 and EPSG:<code> for any other code.</code></p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/crsof.html">crsof</a></span><span class="op">(</span><span class="fu"><a href="../reference/spobj.html">spobj</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="fl">1</span>, lat <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $epsg</span></span>
@@ -347,7 +359,7 @@ data, for a mapping library to draw: the tile provider, the centre (the
 mean longitude and latitude), a zoom level and the points in longitude
 and latitude. Web Mercator coordinates (EPSG:3857) are taken back to
 longitude and latitude by the inverse of the spherical Mercator
-projection.</p>
+projection. Nothing is drawn or fetched.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lfspec.html">lfspec</a></span><span class="op">(</span><span class="fu"><a href="../reference/spobj.html">spobj</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">79.4</span>, <span class="op">-</span><span class="fl">79.3</span><span class="op">)</span>, lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">43.6</span>, <span class="fl">43.7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $provider</span></span>
@@ -387,6 +399,30 @@ point is equally likely.</p>
 <span><span class="co">#&gt; [15] 0.03916871 0.03618351 0.04645522 0.05031121 0.04645522 0.03618351 0.02818869</span></span>
 <span><span class="co">#&gt; [22] 0.03618420 0.03918600 0.03618420 0.02818869</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="conditional-simulation-of-a-gaussian-random-field">Conditional simulation of a Gaussian random field<a class="anchor" aria-label="anchor" href="#conditional-simulation-of-a-gaussian-random-field"></a>
+</h3>
+<p><code><a href="../reference/grfsim.html">grfsim()</a></code>: Draws realisations of a Gaussian random field
+at target locations that honour the observed values, by conditioning an
+unconditional simulation on the data through kriging (Schabenberger and
+Gotway 2005, sec. 7.2.2): the spread of the draws shows the uncertainty
+a single kriged map hides, and functions of the field (the area above a
+threshold) can be computed on each draw.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="va">vg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"exponential"</span>, nugget <span class="op">=</span> <span class="fl">0.01</span>, psill <span class="op">=</span> <span class="fl">0.5</span>, range <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.25</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grfsim.html">grfsim</a></span><span class="op">(</span><span class="va">p</span>, v <span class="op">=</span> <span class="va">v</span>, at <span class="op">=</span> <span class="va">g</span>, vgm <span class="op">=</span> <span class="va">vg</span>, nsim <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>pred <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">pred</span>, simmean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;           pred   simmean</span></span>
+<span><span class="co">#&gt; [1,] 0.4722191 0.4768013</span></span>
+<span><span class="co">#&gt; [2,] 0.7961392 0.8245608</span></span>
+<span><span class="co">#&gt; [3,] 0.9488250 0.9430265</span></span>
+<span><span class="co">#&gt; [4,] 0.8034661 0.7769791</span></span>
+<span><span class="co">#&gt; [5,] 0.5302448 0.5356515</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="spatial-epidemiology">Spatial epidemiology<a class="anchor" aria-label="anchor" href="#spatial-epidemiology"></a>
@@ -400,14 +436,8 @@ a series of counts: at each time <code>t</code> the reference counts are
 the <code>w</code> before it (<code>acty = TRUE</code>) and, in each of
 the <code>b</code> years before, the 2 w + 1 counts around the same time
 of year (<code>freq</code> counts per year); missing counts are left
-out. With <code>s</code> their sum and <code>n</code> their number, the
-posterior predictive distribution of the count at <code>t</code> under a
-Poisson model with a flat prior is negative binomial of size
-<code>s + 0.5</code> and probability <code>n / (n + 1)</code>; its
-<code>1 - alpha</code> quantile is the upper bound, and a count above it
-raises an alarm. The same series may be calls for service, emergency
-visits or reported crimes of one kind.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+out.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bayout.html">bayout</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">12</span><span class="op">)</span>, w <span class="op">=</span> <span class="fl">6</span>, at <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   t ub alarm</span></span>
 <span><span class="co">#&gt; 1 8  8  TRUE</span></span></code></pre></div>
@@ -421,7 +451,7 @@ number of sources (bars, polluting sites, hot spots) within distance
 the buffer measure of exposure assessment. Distances are planar, or
 great-circle metres when <code>lonlat = TRUE</code> (the coordinates
 then longitude and latitude in degrees).</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">src</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">4</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/bufexp.html">bufexp</a></span><span class="op">(</span><span class="va">rec</span>, src <span class="op">=</span> <span class="va">src</span>, r <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
@@ -433,12 +463,8 @@ then longitude and latitude in degrees).</p>
 <div class="section level3">
 <h3 id="exposure-by-kernel">Exposure by kernel<a class="anchor" aria-label="anchor" href="#exposure-by-kernel"></a>
 </h3>
-<p><code><a href="../reference/kerexp.html">kerexp()</a></code>: The kernel-weighted density of sources at each
-receptor, sum_j w_j K(d_ij / h) / h^2, with the bivariate normal kernel
-exp(-u^2 / 2) / (2 pi) or the quartic kernel
-<code>3 / pi (1 - u^2)^2</code> (for <code>u &lt; 1</code>, 0 beyond) of
-Bailey and Gatrell (1995). Planar coordinates.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/kerexp.html">kerexp()</a></code>: Exposure by kernel</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/kerexp.html">kerexp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span>, src <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.35</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">0.8</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       h <span class="op">=</span> <span class="fl">0.5</span>, kern <span class="op">=</span> <span class="st">"quartic"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 3.668458</span></span></code></pre></div>
@@ -446,12 +472,8 @@ Bailey and Gatrell (1995). Planar coordinates.</p>
 <div class="section level3">
 <h3 id="the-leroux-precision-matrix">The Leroux precision matrix<a class="anchor" aria-label="anchor" href="#the-leroux-precision-matrix"></a>
 </h3>
-<p><code><a href="../reference/lerprc.html">lerprc()</a></code>: The precision of the area effects in the model
-of Leroux, Lei and Breslow (2000), tau (rho Q + (1 - rho) I), with
-<code>Q = D - W</code> the Laplacian of the neighbour weights:
-independent effects at <code>rho = 0</code>, the intrinsic conditional
-autoregression at <code>rho = 1</code>.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/lerprc.html">lerprc()</a></code>: The Leroux precision matrix</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lerprc.html">lerprc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, <span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      [,1] [,2] [,3]</span></span>
 <span><span class="co">#&gt; [1,]    2   -1    0</span></span>
@@ -461,15 +483,8 @@ autoregression at <code>rho = 1</code>.</p>
 <div class="section level3">
 <h3 id="the-bym2-area-structure">The BYM2 area structure<a class="anchor" aria-label="anchor" href="#the-bym2-area-structure"></a>
 </h3>
-<p><code><a href="../reference/bym2sc.html">bym2sc()</a></code>: The scaled structure of the BYM2 model of
-Riebler et al. (2016): the generalised inverse <code>G</code> of the
-Laplacian <code>Q</code> of the neighbour weights (from its eigenvalues
-above <code>tol</code> times the largest), the scaling factor
-<code>s</code>, the geometric mean of the diagonal of <code>G</code>, so
-that the structured effect has a generalised variance of 1, and the
-covariance of the area effects ((1 - phi) I + phi G / s) / tau. The
-graph must be connected and every area must have a neighbour.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/bym2sc.html">bym2sc()</a></code>: The BYM2 area structure</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/bym2sc.html">bym2sc</a></span><span class="op">(</span><span class="va">w</span>, <span class="fl">2</span>, <span class="fl">0.4</span><span class="op">)</span><span class="op">$</span><span class="va">scale</span></span>
 <span><span class="co">#&gt; [1] 0.3565926</span></span></code></pre></div>
@@ -485,7 +500,7 @@ reweighted least squares; negative binomial, alternating Newton steps on
 the score of <code>theta</code> with reweighted fits of the
 coefficients; or zero-inflated Poisson (Lambert 1992) by EM, the zero
 part logistic on an intercept and the columns of <code>z</code>.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># simulated counts and expected counts</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span></span>
@@ -504,16 +519,16 @@ weights to the regression of <code>v</code> on an intercept and
 spatial autocorrelation (Griffith 2003; Tiefelsdorf and Griffith 2007).
 The Moran eigenvectors are the eigenvectors of the symmetrised weights
 (W + W’) / 2 orthogonal to the constant (computed in the Helmert basis),
-each with Moran’s I n / S0 lambda; the candidates are those with Moran’s
-I above <code>-1 / (n - 1)</code> (<code>"positive"</code>, the usual
-choice), below it, or all. Selection by <code>method</code>:
-<code>"moran"</code> takes the vector that most reduces the absolute
-residual Moran’s I until it is below <code>tol</code>;
-<code>"aic"</code> and <code>"press"</code> (the leave-one-out
-prediction error) while they fall; <code>"r2"</code> while R-squared
-rises by <code>tol</code> or more. At least two residual degrees of
-freedom are kept.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+each with Moran’s I (n / S0) lambda_k, lambda_k its eigenvalue and S_0
+the sum of the weights; the candidates are those with Moran’s I above -1
+/ (n - 1) (<code>"positive"</code>, the usual choice), below it, or all.
+Selection by <code>method</code>: <code>"moran"</code> takes the vector
+that most reduces the absolute residual Moran’s I until it is below
+<code>tol</code>; <code>"aic"</code> and <code>"press"</code> (the
+leave-one-out prediction error) while they fall; <code>"r2"</code> while
+R-squared rises by <code>tol</code> or more. At least two residual
+degrees of freedom are kept.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="st">"-"</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2.5</span>, <span class="fl">4</span>, <span class="fl">3.5</span>, <span class="fl">3</span>, <span class="fl">1.5</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/evfilt.html">evfilt</a></span><span class="op">(</span><span class="va">v</span>, <span class="va">w</span>, method <span class="op">=</span> <span class="st">"aic"</span><span class="op">)</span></span>
@@ -523,15 +538,8 @@ freedom are kept.</p>
 <h3 id="the-metapopulation-sir-model">The metapopulation SIR model<a class="anchor" aria-label="anchor" href="#the-metapopulation-sir-model"></a>
 </h3>
 <p><code><a href="../reference/spsir.html">spsir()</a></code>: The deterministic SIR model on patches (Keeling
-and Rohani 2008, sec. 7.3): the force of infection on patch
-<code>i</code> is beta sum_j C_ij I_j / N_j with the coupling C = (1 -
-kappa) I + kappa W~, W~ the row-standardised neighbour weights, so that
-a share <code>kappa</code> of the pressure comes from neighbours;
-recovery is at rate <code>gamma</code>. Integrated by the classical
-fourth-order Runge-Kutta method in steps of <code>dt</code>. The same
-equations describe the spread of an outbreak of violence between
-neighbourhoods in contagion models.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+and Rohani 2008, sec. 7.3).</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/spsir.html">spsir</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="va">w</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">3</span><span class="op">)</span>, beta <span class="op">=</span> <span class="fl">0.6</span>, gamma <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>      tmax <span class="op">=</span> <span class="fl">60</span>, dt <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -540,21 +548,9 @@ neighbourhoods in contagion models.</p>
 <div class="section level3">
 <h3 id="spatial-frailty-and-cure-models">Spatial frailty and cure models<a class="anchor" aria-label="anchor" href="#spatial-frailty-and-cure-models"></a>
 </h3>
-<p><code><a href="../reference/sfrail.html">sfrail()</a></code>, <code><a href="../reference/sfrail.html">sfcure()</a></code>: <code><a href="../reference/sfrail.html">sfrail()</a></code>
-fits the Weibull proportional hazards model with log-frailties of the
-areas under an intrinsic conditional autoregression, h(t) = rho t^(rho -
-1) exp(x beta + u_area) (Banerjee, Wall and Carlin 2003);
-<code><a href="../reference/sfrail.html">sfcure()</a></code> the promotion-time cure model (Chen, Ibrahim and
-Sinha 1999), S(t) = exp(-theta (1 - exp(-G(t)))), theta = exp(x beta +
-u_area) and G(t) = exp(c + rho log t), whose cure fraction is
-<code>exp(-theta)</code>. Both maximise the penalised likelihood, the
-penalty tau u’Qu / 2 with <code>Q</code> the Laplacian of the neighbour
-weights, by Newton-Raphson from 0 on the analytic gradient with a
-Hessian by central differences, the step halved while the objective
-falls, until a step is below <code>tol</code> (200 iterations at most).
-The standard errors come from the last Hessian; the first is that of the
-log shape.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/sfrail.html">sfrail()</a></code>, <code><a href="../reference/sfrail.html">sfcure()</a></code>: Spatial frailty and
+cure models</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># simulated survival times in three areas</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">i</span> <span class="op">&lt;-</span> <span class="fl">0</span><span class="op">:</span><span class="fl">29</span></span>
@@ -582,7 +578,7 @@ distance, <code>b[d + 1]</code> (the last for every larger distance),
 and <code>ub</code> for pairs that cannot reach each other (distance
 <code>-1</code>). A bias inside the softmax keeps distant nodes
 reachable but discouraged.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/spbias.html">spbias</a></span><span class="op">(</span><span class="va">d</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $bias</span></span>
@@ -593,6 +589,27 @@ reachable but discouraged.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $ub</span></span>
 <span><span class="co">#&gt; [1] -10</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="poisson-lognormal-regression-with-a-car-area-effect-by-mcmc">Poisson-lognormal regression with a CAR area effect by MCMC<a class="anchor" aria-label="anchor" href="#poisson-lognormal-regression-with-a-car-area-effect-by-mcmc"></a>
+</h3>
+<p><code><a href="../reference/plncar.html">plncar()</a></code>: Counts of crimes (or crashes) by area
+regressed on area covariates with two random effects, an unstructured
+lognormal one (overdispersion) and an intrinsic conditional
+autoregressive one (spatial smoothing between neighbouring areas),
+fitted by Markov chain Monte Carlo: the Poisson-lognormal-CAR model of
+CrimeStat IV and Lord, Qin and Geedipally (2021).</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>r <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, c <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">36</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">36</span>, <span class="fl">20</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.4</span> <span class="op">*</span> <span class="va">x1</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">g</span><span class="op">$</span><span class="va">r</span> <span class="op">-</span> <span class="fl">0.35</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plncar.html">plncar</a></span><span class="op">(</span><span class="va">y</span>, <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>x1 <span class="op">=</span> <span class="va">x1</span><span class="op">)</span>, <span class="va">w</span>, nsamp <span class="op">=</span> <span class="fl">500</span>, burn <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="va">f</span><span class="op">$</span><span class="va">coef</span></span>
+<span><span class="co">#&gt;          term      mean         sd        lo        hi        rr</span></span>
+<span><span class="co">#&gt; 1 (Intercept) 3.0031740 0.03973203 2.9304025 3.0872651 20.149389</span></span>
+<span><span class="co">#&gt; 2          x1 0.4014084 0.05240318 0.2921439 0.5036952  1.493927</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

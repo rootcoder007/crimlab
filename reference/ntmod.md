@@ -1,12 +1,18 @@
 # Modularity of a partition
 
-`Q = sum over communities of` `in / 2m - res (tot / 2m)^2`, where `in`
-is the weight of edges inside the community (counted from both ends),
-`tot` the summed strength of its nodes and `2m` the total strength
+How much more weight falls inside the communities of a partition than
+chance would put there, given each node's strength: \$\$Q = \sum_c
+\Big\[\frac{\mathrm{in}\_c}{2m} - \gamma
+\Big(\frac{\mathrm{tot}\_c}{2m}\Big)^2\Big\],\$\$ where
+\\\mathrm{in}\_c\\ is the weight of edges inside community \\c\\
+(counted from both ends), \\\mathrm{tot}\_c\\ the summed strength of its
+nodes, \\2m\\ the total strength and \\\gamma\\ the resolution `res`
 (Newman and Girvan 2004), on the undirected, weighted graph. At
 `res = 1` it lies between -1/2 and 1 (`proof("ntmod")`). `NaN` for a
 graph without edges. Graph rules as in
 [`ntdeg()`](https://rootcoder007.github.io/crimlab/reference/ntdeg.md).
+Algorithm: one pass over the edges, \\O(\|E\|)\\. Assumption: the null
+model of the configuration graph with the same strengths.
 
 ## Usage
 
@@ -39,7 +45,7 @@ ntmod(from, to, memb, w = NULL, nodes = NULL, res = 1)
 
 - res:
 
-  The resolution: one number, at least 0.
+  The resolution: one number, at least 0. Default 1.
 
 ## Value
 

@@ -1,14 +1,20 @@
 # CUSUM surveillance of counts
 
 Watches a series of counts for a rise above what is expected: the
-cumulative sum \\s_t = \max(0, s\_{t-1} + z_t - k)\\ of the standardised
-excess \\z_t\\ raises an alarm where \\s_t \ge h\\. The expected counts
-are given (`expd`), or are the mean of the counts before `start`, the
-first period watched. `z` is `(y - m) / sqrt(m)` (`"std"`), Rossi's
-transform `(y - 3 m + 2 sqrt(y m)) / (2` `sqrt(m))` (`"rossi"`),
-Anscombe's `1.5 (y^(2/3) - m^(2/3)) / m^(1/6)` (`"anscombe"`) or the
-count itself (`"none"`, for `k` and `h` on the count scale). With
-`reset` the sum starts again from 0 after an alarm.
+cumulative sum (Page 1954) \$\$s_t = \max(0, s\_{t-1} + z_t - k), \qquad
+s_0 = 0,\$\$ of the standardised excess \\z_t\\ raises an alarm where
+\\s_t \ge h\\. The expected counts \\m_t\\ are given (`expd`), or are
+the mean of the counts before `start`, the first period watched. With
+\\y_t\\ the count, \$\$z_t = \frac{y_t - m_t}{\sqrt{m_t}}, \quad z_t =
+\frac{y_t - 3 m_t + 2 \sqrt{y_t m_t}}{2 \sqrt{m_t}}, \quad z_t =
+\frac{3}{2}\\ \frac{y_t^{2/3} - m_t^{2/3}}{m_t^{1/6}}\$\$ for `"std"`,
+Rossi's transform (`"rossi"`, Rossi et al. 1999) and Anscombe's
+(`"anscombe"`); `"none"` takes \\z_t = y_t\\, for `k` and `h` on the
+count scale. With `reset` the sum starts again from 0 after an alarm.
+Rossi's and Anscombe's transforms bring Poisson counts nearer to normal
+when \\m_t\\ is small, so the usual choices of \\k\\ (often 0.5) and
+\\h\\ (4 or 5) on the normal scale apply. An alarm is a signal to look
+at the counts, not a finding that something changed.
 
 ## Usage
 
@@ -32,32 +38,53 @@ cusrv(
 
 - expd:
 
-  `NULL`, or the expected count of each period: positive numbers.
+  `NULL` (default; the mean of the counts before `start`), or the
+  expected count of each period: positive numbers. With `expd` every
+  period is watched and `start` is not used.
 
 - start:
 
-  Without `expd`, the first period watched: one whole number from 2.
+  Without `expd`, the first period watched: one whole number from 2. The
+  default `NULL` needs `expd`.
 
 - k:
 
-  The reference value subtracted each period: one number.
+  The reference value subtracted each period: one number (default 1.04).
 
 - h:
 
-  The decision limit: one positive number.
+  The decision limit: one positive number (default 2.26).
 
 - trans:
 
-  The standardisation: `"std"`, `"rossi"`, `"anscombe"` or `"none"`.
+  The standardisation: `"std"`, `"rossi"`, `"anscombe"` or `"none"`
+  (default `"std"`).
 
 - reset:
 
-  `TRUE` to start again after each alarm.
+  `TRUE` to start again after each alarm (default `FALSE`).
 
 ## Value
 
 A data frame, one row per period watched: `i`, its position; `y`;
 `expd`; `z`; the sum `s`; and `alarm`.
+
+## Details
+
+Errors: counts below 0 or not finite; `expd` not positive; neither
+`expd` nor `start`; `start` beyond the counts; counts before `start` all
+0; `k` not finite; `h` not positive.
+
+**Notation.** Periods \\t\\ watched from `start`, counts \\y_t\\,
+expected counts \\m_t\\, reference value \\k\\ and decision interval
+\\h\\.
+
+**Algorithm.** One pass, the recursion above.
+
+**Assumptions.** Poisson counts with the expected means when nothing has
+changed (the transforms are for Poisson counts); independent periods;
+the in-control run length depends on \\k\\ and \\h\\ and is not computed
+here.
 
 ## References
 

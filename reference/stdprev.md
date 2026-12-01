@@ -75,11 +75,27 @@ comparisons, the Indigenous population's own
 ([`cnsstd`](https://rootcoder007.github.io/crimlab/reference/cnsstd.md);
 Kumar and Tjepkema 2019).
 
+## Setting and notation
+
+Age groups \\i\\ with estimates \\p_i\\, standard errors \\s_i\\ (from
+the published limits), standard weights \\w_i\\ (the shares of `std`,
+summing to 1), \\z\\ the normal quantile of `conflvl`.
+
+## Algorithm
+
+A closed form per group.
+
+## Assumptions
+
+Independent age-group estimates with normal errors (see above); the
+standard is fixed, not estimated.
+
 ## References
 
 Klein RJ, Schoenborn CA (2001). Age adjustment using the 2000 projected
 U.S. population. Healthy People 2010 Statistical Notes 20. National
 Center for Health Statistics.
+[doi:10.1037/e583772012-001](https://doi.org/10.1037/e583772012-001)
 
 Kumar MB, Tjepkema M (2019). Suicide among First Nations people, Metis
 and Inuit (2011-2016): findings from the 2011 Canadian Census Health and

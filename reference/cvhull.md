@@ -45,6 +45,24 @@ distinct point gives one vertex and zeros; collinear points give their
 two ends, area 0 and twice the segment's length. Each coordinate must be
 0 or of magnitude from 1e-140 to 1e150, where the predicate is exact.
 
+## Details
+
+With the hull's vertices \\v_1, \dots, v_h\\ anticlockwise and
+\\v\_{h+1} = v_1\\, \$\$\mathrm{area} = \frac12 \sum\_{i=1}^h (x_i
+y\_{i+1} - x\_{i+1} y_i), \qquad \mathrm{perim} = \sum\_{i=1}^h \lVert
+v\_{i+1} - v_i \rVert\$\$ (the shoelace formula; positive for an
+anticlockwise polygon). The hull is the smallest convex set holding the
+points; Andrew's monotone chain sorts them by \\x\\ then \\y\\ and
+builds the lower and upper chains, keeping a point only when the turn is
+strictly to the left, in \\O(n \log n)\\. With `lonlat = TRUE` the hull,
+area and perimeter are those of the points projected by
+[`eqproj()`](https://rootcoder007.github.io/crimlab/reference/eqproj.md)
+about their centre (the Lambert azimuthal equal-area projection,
+src/spin.cpp), so the area is that of the straight-edged hull on the
+projected plane and the perimeter is approximate (lengths right to
+3.1e-5 within 100 km of the centre). Notation as above. Assumption:
+planar coordinates or the projection; no estimation.
+
 ## References
 
 Andrew, A. M. (1979). Another efficient algorithm for convex hulls in

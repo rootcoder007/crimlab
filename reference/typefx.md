@@ -39,7 +39,10 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - est:
 
-  The estimator.
+  The estimator:
+  [`ppmlfe()`](https://rootcoder007.github.io/crimlab/reference/ppmlfe.md)
+  (the default), or another with a `data` argument such as
+  [`ivfe()`](https://rootcoder007.github.io/crimlab/reference/ivfe.md).
 
 - adj:
 
@@ -87,9 +90,36 @@ uniformly more powerful than Bonferroni), `"bonferroni"`, `"BH"`
 (Benjamini-Hochberg, the false discovery rate) or `"none"`. Corrections
 that use the correlation of the estimates (Romano-Wolf) are not offered.
 
+With the \\m\\ p-values sorted, \\p\_{(1)} \le \dots \le p\_{(m)}\\, the
+adjusted values are \$\$\tilde p\_{(i)}^{\mbox{Holm}} = \max\_{j \le i}
+\min\\1, (m - j + 1) p\_{(j)}\\, \qquad \tilde p\_{(i)}^{\mbox{BH}} =
+\min\_{j \ge i} \min\\1, m \\ p\_{(j)} / j\\,\$\$ and \\\min(1, m p_i)\\
+for Bonferroni. Reject at level \\\alpha\\ the outcomes with `padj`
+below \\\alpha\\.
+
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
 effect on each outcome with its interval, the adjusted p-value beside
 the outcome's name, and returns the rows drawn.
+
+## Setting and notation
+
+Outcomes \\o = 1, \dots, m\\ (`ys`), \\\hat b_o\\ the coefficient of
+`term` in the fit of outcome \\o\\, \\p_o\\ its p-value from that fit,
+\\\tilde p_o\\ the adjusted value (`padj`).
+
+## Algorithm
+
+One fit of `est` per outcome with the same arguments, the rows of `term`
+collected, and `stats::p.adjust(p, adj)` applied to the \\m\\ p-values;
+an error in any fit stops the call.
+
+## Assumptions
+
+Holm and Bonferroni control the family-wise error rate whatever the
+dependence between the outcomes' tests; Benjamini-Hochberg controls the
+false discovery rate under independence or positive dependence of the
+tests. The fits are separate: no joint covariance of the estimates
+across outcomes is formed.
 
 ## References
 
@@ -104,6 +134,12 @@ paper. [doi:10.2139/ssrn.6906621](https://doi.org/10.2139/ssrn.6906621)
 
 Holm, S. (1979). A simple sequentially rejective multiple test
 procedure. *Scandinavian Journal of Statistics*, 6(2), 65-70.
+
+Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery
+rate: a practical and powerful approach to multiple testing. *Journal of
+the Royal Statistical Society: Series B (Methodological)*, 57(1),
+289-300.
+[doi:10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x)
 
 ## See also
 

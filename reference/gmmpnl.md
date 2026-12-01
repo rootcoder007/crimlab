@@ -53,7 +53,9 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 - x:
 
   `NULL` or the regressors: a numeric matrix or data frame, one row per
-  row of `y`; the column names name them. For
+  row of `y`; the column names name them. `NULL`, the default, leaves
+  the lags of `y` (and the time dummies and constant) as the only
+  regressors. For
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html), a `gmmpnl`
   result.
 
@@ -73,7 +75,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 - gmm:
 
   `NULL` or the names of columns of `x` instrumented GMM-style, as the
-  lagged outcome is.
+  lagged outcome is. `NULL`, the default, makes GMM-style instruments
+  for the lagged outcome only.
 
 - iv:
 
@@ -83,7 +86,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 - z:
 
   `NULL` or excluded IV-style instruments: a numeric matrix or data
-  frame, one row per row of `y`.
+  frame, one row per row of `y`. `NULL`, the default, adds none.
 
 - lagmin, lagmax:
 
@@ -153,7 +156,7 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL)
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 - ...:
 
@@ -193,16 +196,21 @@ time dummies dropped; `dummies`, those kept; `note`; `type`; `trans`;
 
 ## Details
 
-The model is `y_it = a_1 y_i,t-1 + ... +` `a_L y_i,t-L + x_it b + d_t +`
-`u_i + v_it` with `L = ylag`. Periods are the distinct values of `time`
-in order: lags count positions in that order, and a unit without a row
-in a period has a gap there. A row enters the levels when the unit has
-the `ylag` periods before it; the transformed equation is the first
-difference of two such rows in consecutive periods (`trans = "fd"`), or
-the forward orthogonal deviation of a row from the mean of the unit's
-later rows, scaled by `sqrt(T / (T + 1))` and dated one period later
-(`trans = "fod"`, Arellano and Bover 1995, sec. 3; Roodman 2009, eq 21),
-which loses no more than the last row of a unit with gaps.
+The model is \$\$y\_{it} = \sum\_{l=1}^{L} a_l \\ y\_{i,t-l} +
+x\_{it}'b + d_t + u_i + v\_{it}\$\$ with \\L\\ the `ylag`, \\d_t\\ the
+time effects, \\u_i\\ the unit effect and \\v\_{it}\\ the idiosyncratic
+error. Periods are the distinct values of `time` in order: lags count
+positions in that order, and a unit without a row in a period has a gap
+there. A row enters the levels when the unit has the `ylag` periods
+before it; the transformed equation is the first difference of two such
+rows in consecutive periods (`trans = "fd"`), or the forward orthogonal
+deviation of a row from the mean of the unit's later rows, scaled by
+`sqrt(T / (T + 1))` and dated one period later (`trans = "fod"`,
+Arellano and Bover 1995, sec. 3; Roodman 2009, eq 21),
+\$\$w^{\perp}\_{i,t+1} = \sqrt{\frac{T\_{it}}{T\_{it} + 1}}
+\Big(w\_{it} - \frac{1}{T\_{it}} \sum\_{s \> t} w\_{is}\Big),\$\$
+\\T\_{it}\\ the number of the unit's rows after \\t\\, which loses no
+more than the last row of a unit with gaps.
 
 GMM-style instruments (Roodman 2009, sec. 3.2) are made for the lagged
 outcome (when `ylag > 0`, first) and for the columns of `x` named in
@@ -222,13 +230,20 @@ is in the level equation only). Columns of instruments that are zero
 throughout are dropped; time dummies collinear with the other regressors
 in the stacked equations are dropped, and named in `dropped`.
 
-The one-step weight is `(sum_i Z_i' H_i Z_i)^-1`. With `hmat = "ab"`
-(the default), `H_i` is what the errors' variance would be with
-independent, homoskedastic idiosyncratic errors and no unit effects in
-the level equation: `M M'` for the transformed rows (2 on the diagonal
-and -1 next to it for differences, the identity for deviations), `M`
-between transformed and level rows and the identity for the levels
-(Roodman 2009, eqs 22-23 and 26); `"dpd"` zeroes the blocks between the
+With \\X_i\\, \\y_i\\ and \\Z_i\\ the stacked regressors, outcomes and
+instruments of unit \\i\\ (the transformed rows, and in system GMM the
+level rows below them), \\X = (X_1', \dots, X_N')'\\ and so on, the
+estimate with weight \\A\\ is \$\$\hat b = (X'Z A Z'X)^{-1} X'Z A Z'y,
+\qquad A_1 = \Big(\sum_i Z_i' H_i Z_i\Big)^{-1}, \qquad A_2 =
+\Big(\sum_i Z_i' \hat e_i \hat e_i' Z_i\Big)^{-1},\$\$ \\\hat e_i\\ the
+one-step residuals; `steps` chooses \\A_1\\ or \\A_2\\. The one-step
+weight is `(sum_i Z_i' H_i Z_i)^-1`. With `hmat = "ab"` (the default),
+`H_i` is what the errors' variance would be with independent,
+homoskedastic idiosyncratic errors and no unit effects in the level
+equation: `M M'` for the transformed rows (2 on the diagonal and -1 next
+to it for differences, the identity for deviations), `M` between
+transformed and level rows and the identity for the levels (Roodman
+2009, eqs 22-23 and 26); `"dpd"` zeroes the blocks between the
 equations, and `"id"` takes the identity throughout, as Blundell and
 Bond (1998) did. The two-step weight is the inverse of
 `sum_i Z_i' e_i e_i' Z_i` with the one-step residuals. A singular weight
@@ -302,8 +317,8 @@ dynamic model to Pesaran's test of cross-sectional dependence
 and to Moran's I for each year
 ([`gmoran()`](https://rootcoder007.github.io/crimlab/reference/gmoran.md)).
 
-**Andreatta et al. (2023), step by step.** Their table 3 is one-step
-system GMM with robust errors "with small-sample adjustments" (note):
+Andreatta et al. (2023), step by step. Their table 3 is one-step system
+GMM with robust errors "with small-sample adjustments" (note):
 `type = "system"`, `steps = 1`, `robust = TRUE`, `small = TRUE`; time
 effects, `tdum = TRUE`; the lagged rate, `ylag = 1`, and the four
 enforcement and organised-crime variables in `gmm`, instrumented by
@@ -356,30 +371,63 @@ independent homoskedastic errors through the transformation and the
 differences, whatever `hmat`); AR(2) is the one that tests the
 instruments. Hansen's statistic is that of the two-step estimate,
 whichever step is reported, as robust overidentification tests need
-(Roodman 2009, sec. 2.5); Sargan's is that of the one-step residuals,
-`e'Z (Z'HZ)^-1 Z'e / s2` with `s2` the sum of the squared one-step
-residuals of the transformed equation over the sum of their diagonal
-elements of `H` (this function's estimate of the variance; Arellano and
-Bond 1991, p. 282, write the statistic with an estimate of it). In
-system GMM the Hansen test without the GMM-style instruments of the
-level equation re-estimates the model with the rest, weighted by the
-corresponding block of the full two-step moment variance (Roodman 2009,
-n. 24), and the difference-in-Hansen statistic is the full statistic
-less that one, on as many degrees of freedom as there are instruments
-left out. With the conventional one-step variance Sargan's statistic is
-the one reported for the instruments, and the difference test is the
-difference-in-Sargan, the model re-estimated with the block of `Z'HZ`
-(Roodman 2009, n. 24). `wald` is the joint test of the coefficients
-other than the constant (above). Every test is on `m - k` degrees of
-freedom or fewer, `m` the instruments and `k` the coefficients. When the
-instruments outnumber the groups, `note` says so (Roodman 2009, sec.
-2.6). Inference is normal unless `small = TRUE`. Andreatta et al.
-describe their instruments both as "their second and third lags" (p.
-1373) and as "Lag 2 and earlier lags" (table 3, note); `lagmin` and
-`lagmax` take either reading.
+(Roodman 2009, sec. 2.5), \$\$J = \Big(\sum_i Z_i' \hat e_i\Big)' A_2
+\Big(\sum_i Z_i' \hat e_i\Big), \qquad S = \frac{\hat e' Z (Z'HZ)^{-1}
+Z' \hat e}{s^2},\$\$ both chi-squared on \\m - k\\ degrees of freedom
+when the instruments are valid (\\J\\ with the two-step residuals, \\S\\
+with the one-step ones); a small p-value says some instruments are
+correlated with the errors. Too many instruments weaken \\J\\ and can
+give p-values near 1 that prove nothing (Roodman 2009, sec. 2.6).
+Sargan's is that of the one-step residuals, `e'Z (Z'HZ)^-1 Z'e / s2`
+with `s2` the sum of the squared one-step residuals of the transformed
+equation over the sum of their diagonal elements of `H` (this function's
+estimate of the variance; Arellano and Bond 1991, p. 282, write the
+statistic with an estimate of it). In system GMM the Hansen test without
+the GMM-style instruments of the level equation re-estimates the model
+with the rest, weighted by the corresponding block of the full two-step
+moment variance (Roodman 2009, n. 24), and the difference-in-Hansen
+statistic is the full statistic less that one, on as many degrees of
+freedom as there are instruments left out. With the conventional
+one-step variance Sargan's statistic is the one reported for the
+instruments, and the difference test is the difference-in-Sargan, the
+model re-estimated with the block of `Z'HZ` (Roodman 2009, n. 24).
+`wald` is the joint test of the coefficients other than the constant
+(above). Every test is on `m - k` degrees of freedom or fewer, `m` the
+instruments and `k` the coefficients. When the instruments outnumber the
+groups, `note` says so (Roodman 2009, sec. 2.6). Inference is normal
+unless `small = TRUE`. Andreatta et al. describe their instruments both
+as "their second and third lags" (p. 1373) and as "Lag 2 and earlier
+lags" (table 3, note); `lagmin` and `lagmax` take either reading.
 
 The plot draws the coefficients other than the constant and the time
 dummies, with their intervals, and returns what it drew.
+
+## Setting and notation
+
+Units \\i = 1, \dots, N\\ (the clusters), periods \\t\\; the
+coefficients \\\beta = (a_1, \dots, a_L, b, d)\\; for unit \\i\\ the
+stacked transformed (and, for the system, level) equations \\y_i = X_i
+\beta + e_i\\ with instruments \\Z_i\\; \\H\\ the one-step weight block;
+\\\hat e_i\\ the residuals. Asymptotics are in \\N\\ with \\T\\ fixed.
+
+## Algorithm
+
+The instrument matrix and the transformed data are built unit by unit;
+the one-step estimate \\(X'Z W_1 Z'X)^{-1} X'Z W_1 Z'y\\, \\W_1 =
+(\sum_i Z_i' H Z_i)^{-1}\\, then (with `steps = 2`) the same with \\W_2
+= (\sum_i Z_i' \hat e_i \hat e_i' Z_i)^{-1}\\ at the one-step residuals;
+generalised inverses where the weight is singular, as xtabond2. Closed
+forms: no iteration beyond the two steps.
+
+## Assumptions
+
+\\v\_{it}\\ serially uncorrelated (the AR(2) test checks it in
+differences), the instruments' lags predetermined or exogenous as
+declared, and for the system estimator the extra condition that the
+first differences of the instrumented variables are uncorrelated with
+\\u_i\\ (mean stationarity). Many instruments overfit the endogenous
+variables and weaken the Hansen test (Roodman 2009): `collapse` and
+`lagmax` limit them.
 
 ## References
 

@@ -34,31 +34,34 @@ entcmp(
 
 - days:
 
-  `NULL`, or the length of each stay in days (numbers from 0), for the
-  share of all days missed.
+  `NULL` (the default; `dayshr` is then `NA`), or the length of each
+  stay in days (numbers from 0), for the share of all days missed.
 
 - by:
 
-  `NULL`, or the group of each stay: labels.
+  `NULL` (the default) for all stays as one group, or the group of each
+  stay: labels.
 
 - hours:
 
-  `NULL`, or the hours received on average on the days the entitlement
-  was missed (numbers from 0; `NA` where none was missed).
+  `NULL` (the default; no `hrs`), or the hours received on average on
+  the days the entitlement was missed (numbers from 0; `NA` where none
+  was missed).
 
 - ref:
 
-  `NULL`, or the percentage of the days of each stay on which the person
-  refused: numbers from 0 to 100.
+  `NULL` (the default; no `ref` table), or the percentage of the days of
+  each stay on which the person refused: numbers from 0 to 100.
 
 - cuts:
 
   The percentages that part the bands between never and always:
-  increasing numbers above 0 and below 100.
+  increasing numbers above 0 and below 100 (default `c(20, 50)`).
 
 - level:
 
-  The level of the exact intervals: one number between 0 and 1.
+  The level of the exact intervals: one number between 0 and 1 (default
+  0.95).
 
 ## Value
 
@@ -67,11 +70,33 @@ band (`group`, `band`, `n`, `share`); `sum`, one row per group (`group`,
 `n`, `none` the stays that never missed, `all` those that missed every
 day, `share` their share, `lo`, `hi`, `half` the stays that missed on
 half their days or more, `dayshr` the share of all days missed, `NA`
-without `days`); `hrs` (with `hours`), the stays that missed by the
-hours they received (`band`, `n`, `share`); `ref` (with `ref`), one row
-per group (`group`, `n`, `most` the stays that refused on more than half
-their days, `net` those that missed on more days than they refused); and
-`level`.
+without `days`); `hrs` (with `hours`), the stays that missed some day,
+in bands of the hours they received cut at 0.5, 1, 2 and 3 (`band`, `n`,
+`share`); `ref` (with `ref`), one row per group (`group`, `n`, `most`
+the stays that refused on more than half their days, `net` those that
+missed on more days than they refused); and `level`.
+
+## Details
+
+With \\m_i\\ = `miss` and cuts \\c_1 \< \dots \< c_q\\, stay \\i\\ is in
+band "0" when \\m_i = 0\\, "100" when \\m_i = 100\\, and otherwise in
+band \\1 + \\\\l : m_i \> c_l\\\\ of "over 0 to \\c_1\\", ..., "over
+\\c_q\\ to under 100". In `sum`, `share` is the share \\k/n\\ of stays
+with \\m_i = 100\\, with the Clopper-Pearson interval `lo`, `hi`,
+\$\$\Big\[B^{-1}\big(\tfrac{\alpha}{2}; k, n - k + 1\big),\\
+B^{-1}\big(1 - \tfrac{\alpha}{2}; k + 1, n - k\big)\Big\],\$\$
+\\B^{-1}(\cdot; a, b)\\ the beta quantile, \\\alpha = 1 -\\ `level`, the
+lower limit 0 when \\k = 0\\ and the upper 1 when \\k = n\\ (`NA` for
+\\n = 0\\); exact in coverage at least `level`, and conservative. `half`
+counts \\m_i \ge 50\\, and, with stay lengths \\d_i\\,
+\$\$\mathrm{dayshr} = \frac{\sum_i m_i d_i}{100 \sum_i d_i},\$\$ the
+share of all days of the group's stays on which the entitlement was
+missed (each stay weighted by its length). Stays are taken as
+independent for the intervals (the assumption of the exact interval);
+repeated stays of one person are not. Notation: stays \\i\\ with
+\\m_i\\, \\d_i\\, groups \\g\\; `net` counts \\m_i \> r_i\\, \\r_i\\ =
+`ref`, and `most` \\r_i \> 50\\. Algorithm: one pass per group; closed
+forms and beta quantiles.
 
 ## References
 

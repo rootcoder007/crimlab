@@ -33,11 +33,11 @@ nordet(x, off, radius, p = 0.85, draw = FALSE, seed = NULL)
 - p:
 
   The chance one officer in range sees an incident: one number above 0
-  and at most 1.
+  and at most 1. Default `0.85`.
 
 - draw:
 
-  `TRUE` to draw whether each incident is detected.
+  `TRUE` to draw whether each incident is detected. Default `FALSE`.
 
 - seed:
 
@@ -49,12 +49,42 @@ nordet(x, off, radius, p = 0.85, draw = FALSE, seed = NULL)
 A data frame with one row per incident: `k` (officers in range), `prob`
 and, with `draw`, `det` (1 detected, 0 not).
 
+## Details
+
+With \\k_i = \\\\j : \\ x_i - o_j \\ \le r\\\\ the officers within \\r\\
+= `radius` of incident \\i\\, \$\$P(\mathrm{seen}\_i) = 1 - (1 -
+p)^{k_i},\$\$ 0 when no officer is in range.
+
+## Setting and notation
+
+Incidents \\i = 1, \dots, n\\ at \\x_i \in \mathbb{R}^2\\; officers \\j
+= 1, \dots, m\\ at \\o_j\\; \\r\\ the radius, \\p\\ the chance one
+officer in range sees an incident, \\k_i\\ the officers within \\r\\
+(Euclidean distance, the boundary counted in).
+
+## Algorithm
+
+Every pair of incident and officer, \\O(n m)\\; the probability by
+\\-\mathrm{expm1}(k_i \log(1 - p))\\ (1 when \\p = 1\\ and \\k_i \>
+0\\); with `draw`, detection \\1\\u_i \< P(\mathrm{seen}\_i)\\\\ from
+one uniform per incident of the package's generator, in incident order.
+
+## Assumptions
+
+Officers detect independently and equally (the noisy-OR), only within
+the radius, all with the same \\p\\; positions are fixed. None of this
+is checked: it is the model the result follows from.
+
 ## References
 
 Barman, P. K. and Barman, P. K. (2026). Spatial disparities in simulated
 patrol detection: a reproducible generative-model audit across Baltimore
-and Chicago.
+and Chicago. arXiv preprint 2603.18987, version 3.
 [doi:10.48550/arXiv.2603.18987](https://doi.org/10.48550/arXiv.2603.18987)
+
+## See also
+
+[`fairsim()`](https://rootcoder007.github.io/crimlab/reference/fairsim.md).
 
 ## Examples
 

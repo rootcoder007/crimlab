@@ -70,8 +70,8 @@ is unique.
 
 Record the mapping with the data. Cleaning names changes what a
 downstream script must refer to, so an unrecorded cleaning is itself a
-reproducibility hazard – the returned object carries the original names
-in its `"orignms"` attribute for exactly that.
+reproducibility hazard; the returned object carries the original names
+in its `"orignms"` attribute for that reason.
 
 ## Examples
 

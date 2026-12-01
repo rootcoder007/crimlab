@@ -1,21 +1,10 @@
 # Hot-spot dynamics: the Short-D'Orsogna-Brantingham model
 
 Simulates the model of residential burglary of Short et al. (2008) on an
-`n` by `n` grid of houses that wraps at its edges. Each site has an
-attractiveness `a0 + b`; `b` rises by `theta` with every burglary there,
-spreads to the four neighbours at rate `eta` and decays at rate `omega`,
-so that burglaries draw further burglaries (repeat and near-repeat
-victimisation). In the `"agent"` model offenders (`rho`, whole numbers
-per site) burgle with probability \\1 - e^{-(a_0 + b) dt}\\ and leave,
-or else move to a neighbouring site chosen in proportion to its
-attractiveness; new offenders arrive at `gam` per site per unit time. In
-the `"pde"` model the densities follow the continuum limit, \\b_t =
-(\eta D / z) \Delta b - \omega b + \epsilon D \rho A\\ and \\\rho_t = (D
-/ z)(\Delta \rho - 2 \nabla \cdot (\rho \nabla A / A)) - \rho A +
-\gamma\\ with \\A = a_0 + b\\, by explicit Euler steps on a grid of
-spacing `dx`; `sup` marks sites where policing suppresses crime (no
-burglaries there). The step must satisfy
-`dt <= z dx^2 / (4 dif max(1, eta))`.
+`n` by `n` grid of houses that wraps at its edges, so that burglaries
+draw further burglaries (repeat and near-repeat victimisation). Each
+site \\s\\ has an attractiveness \\A_s = a_0 + B_s\\, with \\B_s\\ the
+dynamic part `b`.
 
 ## Usage
 
@@ -53,27 +42,31 @@ sdbsim(
 
 - mode:
 
-  `"agent"` or `"pde"`.
+  `"agent"` or `"pde"` (default `"agent"`).
 
 - a0:
 
-  The static attractiveness: one positive number.
+  The static attractiveness: one positive number (default `1/30`).
 
 - omega:
 
   The decay rate of `b`: one number from 0 (`omega dt` at most 1).
+  Default `1/15`.
 
 - eta:
 
-  The spread of `b` to neighbours: one number from 0 to 1.
+  The spread of `b` to neighbours: one number from 0 to 1 (default
+  0.03).
 
 - gam:
 
-  The arrival rate of offenders per site: one number from 0.
+  The arrival rate of offenders per site: one number from 0 (default
+  0.002).
 
 - theta:
 
-  The rise of `b` per burglary (`"agent"`): one number from 0.
+  The rise of `b` per burglary (`"agent"`): one number from 0 (default
+  1).
 
 - dt:
 
@@ -90,11 +83,12 @@ sdbsim(
 
   The grid spacing, the offenders' diffusion, the rise of `b` per unit
   of crime and the lattice's neighbour count of the `"pde"` model:
-  positive numbers (`eps` from 0).
+  positive numbers (`eps` from 0). Defaults 1, 1, 1 and 4.
 
 - sup:
 
-  `NULL` or an `n` by `n` logical matrix of suppressed sites (`"pde"`).
+  `NULL` (the default: no site suppressed) or an `n` by `n` logical
+  matrix of suppressed sites (`"pde"`).
 
 - seed:
 
@@ -109,6 +103,46 @@ crime rate for `"pde"`); `burg` and `meanb`, the burglaries and the mean
 of `b` at each step; and `mode`.
 
 ## Details
+
+In the `"agent"` model each offender at \\s\\ (`rho`, whole numbers per
+site) burgles with probability \\1 - e^{-A_s \delta t}\\ and leaves, or
+else moves to one of the four neighbours \\s'\\ with probability
+\\A\_{s'} / \sum\_{s'' \sim s} A\_{s''}\\. Then, with \\E_s\\ the
+burglaries at \\s\\ in the step, \$\$B_s \leftarrow \Big\\(1 - \eta)
+B_s + \frac{\eta}{4} \sum\_{s' \sim s} B\_{s'}\Big\\ (1 - \omega\\
+\delta t) + \theta E_s,\$\$ and new offenders arrive at each site as a
+Poisson count of mean \\\gamma\\ \delta t\\.
+
+In the `"pde"` model the densities follow the continuum limit
+\$\$\partial_t B = \frac{\eta D}{z} \Delta B - \omega B + \epsilon D
+\rho A, \qquad \partial_t \rho = \frac{D}{z} \Big\\\Delta \rho - 2
+\nabla \cdot \Big(\frac{\rho}{A} \nabla A\Big)\Big\\ - \rho A +
+\gamma,\$\$ with \\D\\ = `dif`, \\\epsilon\\ = `eps`, \\\Delta\\ the
+five-point Laplacian on a grid of spacing `dx` and explicit Euler steps;
+`sup` marks sites where policing suppresses crime (the crime rate \\\rho
+A\\ is 0 there). The step must satisfy \\\delta t \le z\\ \delta x^2 /
+(4 D \max(1, \eta))\\. `tot` is the burglaries at each site (`"agent"`)
+or \\\sum_t \rho A\\ \delta t\\ (`"pde"`).
+
+Notation: sites \\s\\ of the \\n \times n\\ torus (column-major), \\s'
+\sim s\\ its four neighbours, \\\rho_s\\ the offenders, \\\delta t\\ =
+`dt`. Algorithm (`"agent"`): each step computes \\A\\ from \\B\\, visits
+the sites in order and each offender in turn (one uniform for the
+burglary, a second for the move, from one xorshift64\* stream at
+`seed`), then updates every \\B_s\\ from the old values (a Jacobi step),
+and sets \\\rho_s\\ to the arrivals by moves plus a Poisson draw;
+offenders who burgled leave. \\O(n^2 + \text{offenders})\\ per step.
+Assumptions: the model's own (homogeneous constants, nearest-neighbour
+moves, a torus without edges).
+
+The model is a stylised mechanism for how hot spots form; its constants
+are not estimated from data, and a simulated hot spot is not a forecast
+for a real place.
+
+Errors: constants outside the ranges below, or \\\omega\\ \delta t \>
+1\\; `b`, `rho` or `sup` not `n` by `n`, or below 0; for `"pde"`, a step
+too large for the bound above, or a field that goes below 0 during the
+run (take a smaller `dt`).
 
 Started at the uniform steady state
 [`sdbthr()`](https://rootcoder007.github.io/crimlab/reference/sdbthr.md)

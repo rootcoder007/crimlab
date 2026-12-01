@@ -43,7 +43,8 @@ print(x, ...)
 
   Passed to
   [`polbrdn`](https://rootcoder007.github.io/crimlab/reference/polbrdn.md)
-  for every area.
+  for every area. Defaults `poll = "NO2"`, `y = "allcause"`,
+  `rare = FALSE`, `hirate = FALSE`.
 
 - x:
 
@@ -51,7 +52,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -69,6 +70,42 @@ checks a single population, and the first area that fails stops the call
 with that area's error. Refusals: a column name that is not a single
 string or not in the table, an empty table, and a non-numeric exposure,
 population or rate column. The area labels can be of any type.
+
+In symbols, for area \\a\\ with exposure \\z_a\\, population \\N_a\\ and
+baseline rate \\y_a\\, \$\$\mathrm{rr}\_a = RR(z_a), \quad
+\mathrm{paf}\_a = 1 - \frac{1}{\mathrm{rr}\_a}, \quad
+\mathrm{basecases}\_a = y_a N_a, \quad \mathrm{attrcases}\_a =
+\mathrm{paf}\_a\\ y_a N_a,\$\$ \\RR\\ the concentration-response
+function of
+[`polbrdn`](https://rootcoder007.github.io/crimlab/reference/polbrdn.md)
+for `poll` and `y` (the PAF with \\p = 1\\). No interval is given: the
+uncertainty of the relative risk is not propagated.
+
+## Setting and notation
+
+Areas \\a = 1, \dots, A\\, the rows of `areatab`; the reference
+\\z\_{cf}\\ is fixed at the pollutant's default (5.8 for PM2.5, 10 for
+NO2) and is not an argument here.
+
+## Algorithm
+
+Every row is checked first (a finite exposure and population from 0, a
+rate in the band of
+[`mortdisp()`](https://rootcoder007.github.io/crimlab/reference/mortdisp.md));
+at the first row that fails the call stops with what
+[`polbrdn()`](https://rootcoder007.github.io/crimlab/reference/polbrdn.md)
+says of that row. Then the formulas above per row, and the rows are
+ordered by `attrcases`, largest first, by a stable sort (ties keep their
+order of the table, a `NaN` last, as `order(-attrcases)` would). \\O(A
+\log A)\\.
+
+## Assumptions
+
+Each area is taken as wholly exposed at its one concentration (no spread
+within an area, and no exposure below the reference), with a baseline
+rate of its own population; the relative risk is the same in every area.
+Areas are independent: no spatial smoothing, and no allowance for people
+exposed in an area other than their own.
 
 ## See also
 

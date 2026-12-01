@@ -9,7 +9,14 @@ the data together with its period-swapped copy, which is exchangeable by
 construction and so never positive; the excess of the first over the
 second is the part of the fall that selection alone does not explain. A
 treatment effect needs a control group selected the same way. See
-`proof("rtmhs")`.
+`proof("rtmhs")`. With \\w_i\\ the weights, \\\delta_i = x\_{2i} -
+x\_{1i}\\ and \\c\\ the cut, \$\$\mathrm{change} = \frac{\sum\_{x\_{1i}
+\> c} w_i \delta_i}{\sum\_{x\_{1i} \> c} w_i}, \quad \mathrm{sym} =
+\frac{\sum\_{x\_{1i} \> c} w_i \delta_i - \sum\_{x\_{2i} \> c} w_i
+\delta_i}{\sum\_{x\_{1i} \> c} w_i + \sum\_{x\_{2i} \> c} w_i},\$\$ the
+second the selection on the first period applied to the data and its
+swapped copy together; `low` and `lowsym` are the same with \\x \< c\\.
+Places exactly at the cut are in neither group.
 
 ## Usage
 
@@ -43,7 +50,20 @@ weighted mean of `x2 - x1` at the selected places), `mirror` (the mean
 of `x1 - x2` at places with `x2 > cut`), `sym` (the change in the data
 with its swapped copy; never positive), `excess` (`change - sym`), `low`
 (the mean change at places with `x1 < cut`) and `lowsym` (its
-swapped-copy version; never negative). `NaN` where no place qualifies.
+swapped-copy version; never negative). `mirror`, `low` and `lowsym` are
+`NaN` when no place qualifies for them.
+
+## Details
+
+Notation: places \\i\\ with counts \\x\_{1i}\\, \\x\_{2i}\\ and weights
+\\w_i\\ (1 without `w`); `nsel` \\= \sum\_{x\_{1i} \> c} w_i\\, `mirror`
+\\= \sum\_{x\_{2i} \> c} w_i (x\_{1i} - x\_{2i}) / \sum\_{x\_{2i} \> c}
+w_i\\, `excess` \\=\\ `change` \\-\\ `sym`. The assumption behind "never
+positive" is exchangeability of the two periods (no trend, no
+treatment); the statistics are closed forms with no variance. One pass.
+
+Errors: non-finite counts or cut, a negative weight, lengths or names
+that do not match, no place with weight above the cut.
 
 ## References
 

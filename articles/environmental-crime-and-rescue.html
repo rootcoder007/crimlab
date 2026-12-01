@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -241,9 +250,7 @@ residuals (p. 25).</p>
 <span><span class="co">#&gt; 2 0.01963659  1177.117 24.09165  1127.844  1226.390  48.85996 2.082308e-29</span></span>
 <span><span class="co">#&gt; 3 0.02571071 -1250.895 30.26917 -1312.803 -1188.988 -41.32572 2.504726e-27</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in graphics::arrows(x0[!z], y0[!z], x1[!z], y1[!z], length = 0.03, :</span></span>
-<span><span class="co">#&gt; zero-length arrow is of indeterminate angle and so skipped</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="environmental-crime-and-rescue_files/figure-html/fepnl-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
@@ -252,18 +259,7 @@ residuals (p. 25).</p>
 <p><code><a href="../reference/pcdtst.html">pcdtst()</a></code>: Whether the residuals (or any variable) of a
 unit-by-period panel move together across units, the test Andreatta et
 al. (2023, p. 1376) run on the residuals of their waste-crime models
-before deciding a spatial model is not needed. For each pair of units
-the correlation <code>rho_ab</code> of their values over the
-<code>T_ab</code> periods they share, about the means over those
-periods; CD = sum sqrt(T_ab) rho_ab / <code>sqrt(m)</code> over the
-<code>m</code> pairs, which for a balanced panel of <code>N</code> units
-and <code>T</code> periods is sqrt(2 T / (N (N - 1))) sum rho_ab,
-standard normal under no dependence. Pairs that share fewer than two
-periods, or along which a unit does not vary, are left out. This is the
-statistic of <code>plm::pcdtest(test = "cd")</code>. For dependence
-between neighbours rather than across all pairs, use
-<code><a href="../reference/gmoran.html">gmoran()</a></code> on each period’s residuals, as Andreatta et
-al. also do.</p>
+before deciding a spatial model is not needed.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2009</span><span class="op">:</span><span class="fl">2017</span>, prov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"p"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
@@ -395,19 +391,7 @@ instruments than provinces.</p>
 panel model with unit effects are serially correlated, by the test
 Wooldridge (2002) derives and Drukker (2003) sets out and evaluates, the
 test Andreatta et al. (2023, p. 1373) run on the residuals of their
-static models before choosing a dynamic one. The first differences of
-<code>y</code> are regressed on those of <code>x</code>, without a
-constant, which differencing removes (Drukker 2003, sec. 2); without
-serial correlation the residuals <code>e_it</code> of consecutive
-differences correlate at -0.5, so <code>e_it</code> is regressed on
-e_i,t-1 with the variance clustered by unit, and the coefficient is
-tested against -0.5: <code>F = ((coef + 0.5) / se)^2</code> on 1 and
-<code>G - 1</code> degrees of freedom, <code>G</code> the units with a
-pair. A difference needs the period before, so a gap removes two
-differences and the pairs that use them. Drukker does not say whether
-the second regression has a constant; <code>cons = FALSE</code> (the
-default) leaves it out, since the residuals of the first have none to
-absorb.</p>
+static models before choosing a dynamic one.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, prov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"p"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
@@ -430,17 +414,7 @@ dependent variable and the regressors averaged across units in each
 period (with the weights <code>w</code>) are added to each unit’s
 regression, with the observed common factors <code>d_t</code> (a
 constant, with <code>cons = TRUE</code>, and the columns of
-<code>fac</code>). With H = (D, ybar_w, Xbar_w) and M = I - H (H’H)^- H’
-(eq 15, a generalized inverse), the unit estimates are b_i = (X_i’M
-X_i)^-1 X_i’M y_i. The mean group estimator <code>CCEMG</code> is their
-mean (eq 53), with the nonparametric variance sum (b_i - b_MG)(b_i -
-b_MG)’ / (N (N - 1)) (eq 58). The pooled estimator <code>CCEP</code> is
-(sum w_i X_i’M X_i)^-1 sum w_i X_i’M y_i, the pooling weights equal to
-the averaging weights as Theorem 3 requires, with the variance of eqs
-67-69, sum w_i^2 Psi^-1 R Psi^-1, Psi = sum w_i X_i’M X_i / T and R =
-sum wt_i^2 (X_i’M X_i / T) (b_i - b_MG)(b_i - b_MG)’ (X_i’M X_i / T) /
-(N - 1), <code>wt_i = w_i / sqrt(mean(w^2))</code>. Inference is
-normal.</p>
+<code>fac</code>).</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 30 provinces over 12 years, one unobserved factor in y and x</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">9</span><span class="op">)</span></span>
@@ -491,10 +465,8 @@ normal.</p>
 <h3 id="search-theory-for-search-and-rescue-planning">Search theory for search and rescue planning<a class="anchor" aria-label="anchor" href="#search-theory-for-search-and-rescue-planning"></a>
 </h3>
 <p><code><a href="../reference/ltrlrng.html">ltrlrng()</a></code>, <code><a href="../reference/ltrlrng.html">swpwdth()</a></code>,
-<code><a href="../reference/ltrlrng.html">srchpod()</a></code>, <code><a href="../reference/ltrlrng.html">pswppod()</a></code> and others: The
-quantities a search and rescue planner works with (Koopman’s search
-theory, as used in the U.S. Coast Guard and IAMSAR planning
-methods):</p>
+<code><a href="../reference/ltrlrng.html">srchpod()</a></code>, <code><a href="../reference/ltrlrng.html">pswppod()</a></code> and others: Search theory
+for search and rescue planning</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># inverse cube detection 0.5, 1 and 2 sweep widths off the track</span></span>
 <span><span class="fu"><a href="../reference/ltrlrng.html">ltrlrng</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, W <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -511,7 +483,8 @@ methods):</p>
 <span><span class="fu"><a href="../reference/ltrlrng.html">swpwdth</a></span><span class="op">(</span><span class="va">xs</span>, <span class="fu"><a href="../reference/ltrlrng.html">ltrlrng</a></span><span class="op">(</span><span class="va">xs</span>, W <span class="op">=</span> <span class="fl">1</span>, model <span class="op">=</span> <span class="st">"definite"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1.01</span></span>
 <span></span>
-<span><span class="co"># POD at coverage 1 under the three models</span></span>
+<span><span class="co"># POD at coverage 1 (random search), then an inverse cube sweep at three</span></span>
+<span><span class="co"># coverages</span></span>
 <span><span class="fu"><a href="../reference/ltrlrng.html">srchpod</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Probability of detection: random search model</span></span>
 <span><span class="co">#&gt;  coverage      pod</span></span>
@@ -682,23 +655,23 @@ numbers.</p>
 <span><span class="co">#&gt; 4 3-4                                    Probability map for a point datum     model</span></span>
 <span><span class="co">#&gt; 5 3-5                  Circle of radius 1.1 E and its circumscribed square     model</span></span>
 <span><span class="co">#&gt; 6 3-6                       Line datum: circles at the end points boxed in schematic</span></span>
-<span><span class="co">#&gt;                                                                                                                               yours</span></span>
-<span><span class="co">#&gt; 1                       plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), center = c(0, 0), sigma = 1.5), view = "both")</span></span>
-<span><span class="co">#&gt; 2                                                                       sum(datumpmap(c(-1.5, 1.5), c(-1.5, 1.5), sigma = 1.5)$poc)</span></span>
-<span><span class="co">#&gt; 3                                                   sum(datumpmap(c(-1, 1) * 1.177 * 1.5, c(-1, 1) * 1.177 * 1.5, sigma = 1.5)$poc)</span></span>
-<span><span class="co">#&gt; 4                                      plot(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), view = "cells")</span></span>
-<span><span class="co">#&gt; 5                                                   sum(datumpmap(c(-1, 1) * 1.295 * 1.5, c(-1, 1) * 1.295 * 1.5, sigma = 1.5)$poc)</span></span>
-<span><span class="co">#&gt; 6 plot(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), "line", center = c(0, -2), end = c(0, 2), sigma = 1), view = "both")</span></span>
+<span><span class="co">#&gt;                                                                                                                                           yours</span></span>
+<span><span class="co">#&gt; 1                       with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), center = c(0, 0), sigma = 1.5), image(xedg, yedg, t(poc)))</span></span>
+<span><span class="co">#&gt; 2                                                                                   sum(datumpmap(c(-1.5, 1.5), c(-1.5, 1.5), sigma = 1.5)$poc)</span></span>
+<span><span class="co">#&gt; 3                                                               sum(datumpmap(c(-1, 1) * 1.177 * 1.5, c(-1, 1) * 1.177 * 1.5, sigma = 1.5)$poc)</span></span>
+<span><span class="co">#&gt; 4                                       with(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), image(xedg, yedg, t(poc)))</span></span>
+<span><span class="co">#&gt; 5                                                               sum(datumpmap(c(-1, 1) * 1.295 * 1.5, c(-1, 1) * 1.295 * 1.5, sigma = 1.5)$poc)</span></span>
+<span><span class="co">#&gt; 6 with(datumpmap(seq(-4, 4, by = 0.25), seq(-4, 4, by = 0.25), "line", center = c(0, -2), end = c(0, 2), sigma = 1), image(xedg, yedg, t(poc)))</span></span>
 <span><span class="fu"><a href="../reference/srchfig.html">srchfig</a></span><span class="op">(</span><span class="st">"3-4"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   fig                           caption   how</span></span>
 <span><span class="co">#&gt; 1 3-4 Probability map for a point datum model</span></span>
-<span><span class="co">#&gt;                                                                                          yours</span></span>
-<span><span class="co">#&gt; 1 plot(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), view = "cells")</span></span>
+<span><span class="co">#&gt;                                                                                                     yours</span></span>
+<span><span class="co">#&gt; 1 with(datumpmap(c(-3, -1, 1, 3) * 1.77, c(-3, -1, 1, 3) * 1.77, sigma = 1.5), image(xedg, yedg, t(poc)))</span></span>
 <span><span class="fu"><a href="../reference/srchfig.html">srchfig</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   fig      caption   how</span></span>
 <span><span class="co">#&gt; 1 5-8 Inverse cube model</span></span>
-<span><span class="co">#&gt;                                                                                        yours</span></span>
-<span><span class="co">#&gt; 1 plot(srchpod(seq(0, 3, by = 0.1), "invcube"), models = c("invcube", "definite", "random"))</span></span>
+<span><span class="co">#&gt;                                                                                                                          yours</span></span>
+<span><span class="co">#&gt; 1 C &lt;- seq(0, 3, by = 0.1); matplot(C, cbind(srchpod(C, "invcube"), srchpod(C, "definite"), srchpod(C, "random")), type = "l")</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/srchfig.html">srchfig</a></span><span class="op">(</span><span class="st">"9-9"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error : srchfig: `fig` must be one of the book's figures, 3-1, 3-2, 3-3, 3-4, 3-5, 3-6, 3-7, 3-8, 3-9, 3-10, 3-11, 3-12, 3-13, 3-14, 4-1, 4-2, 4-3, 4-4, 4-5, 4-6, 4-7, 5-1, 5-2, 5-3, 5-4, 5-5, 5-6, 5-7, 5-8, 5-9, 6-1, 6-2, 6-3, 6-4, 6-5, 6-6; got "9-9".</span></span></code></pre></div>
 </div>

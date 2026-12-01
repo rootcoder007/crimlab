@@ -21,7 +21,7 @@ cdistm(a, b)
 - ddof:
 
   The delta degrees of freedom, one whole number from 0: the divisor is
-  `n - ddof`.
+  `n - ddof`. Default 1.
 
 ## Value
 
@@ -41,6 +41,22 @@ no more than `ddof` values has no defined spread and gives `NaN`. Two
 empty vectors are at distance 0. Text, a factor, a list or a data frame
 is refused, and so are `a` and `b` of different lengths; logical input
 counts as 0 and 1.
+
+Notation: \\x_i\\, \\a_i\\, \\b_i\\ the values, \\\bar x\\ the mean of
+[`cmn()`](https://rootcoder007.github.io/crimlab/reference/cstat.md).
+Algorithm: `csdev()` is the square root of the two-pass sum of squared
+deviations (Chan, Golub and LeVeque 1983) over \\n - \mathrm{ddof}\\;
+`cdistm()` one pass of squared differences in double precision (no
+rescaling, so differences beyond about \\10^{154}\\ overflow to `Inf`).
+\\O(n)\\. Assumptions: none; these are descriptions of the numbers
+given.
+
+## References
+
+Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for
+computing the sample variance: analysis and recommendations. *The
+American Statistician*, 37(3), 242-247.
+[doi:10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115)
 
 ## See also
 

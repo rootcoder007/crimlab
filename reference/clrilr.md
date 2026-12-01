@@ -25,16 +25,36 @@ clrilr(x, type = "clr", ps = 1e-06)
 
 - type:
 
-  `"clr"` or `"ilr"`.
+  `"clr"` or `"ilr"` (default `"clr"`).
 
 - ps:
 
-  The pseudocount added to every part: one number from 0.
+  The pseudocount added to every part: one number from 0 (default 1e-6).
 
 ## Value
 
 A matrix with one row per sample: `d` columns named as the parts
 (`"clr"`), or `d - 1` columns `ilr1`, `ilr2`, ... (`"ilr"`).
+
+## Details
+
+With \\x\_{i1}, \dots, x\_{id}\\ the closed parts of row \\i\\ (after
+the pseudocount) and \\g_i\\ their geometric mean, \$\$\mathrm{clr}\_j =
+\log\frac{x\_{ij}}{g_i}, \qquad \mathrm{ilr}\_j = \sqrt{\frac{j}{j +
+1}}\\ \log\frac{(x\_{i1} \cdots x\_{ij})^{1/j}}{x\_{i,j + 1}}, \quad j =
+1, \dots, d - 1.\$\$ The clr coordinates of a row sum to 0, so they are
+singular as a set of predictors; the ilr ones are not. A large `ps`
+moves the small parts: keep it well below the smallest part measured.
+Errors: `x` with fewer than two parts, or with values below 0 or not
+finite; `ps` below 0; an unknown `type`.
+
+**Notation.** Rows \\i\\, parts \\j = 1, \dots, d\\, closed parts
+\\x\_{ij}\\ as above.
+
+**Algorithm.** Closed form, row by row.
+
+**Assumptions.** The parts are a closed composition; zeros are handled
+only by the pseudocount, which changes the small parts' logs.
 
 ## References
 

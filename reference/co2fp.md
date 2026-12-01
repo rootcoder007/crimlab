@@ -3,10 +3,9 @@
 Evaluates `expr` and reports the electricity it used and the
 CO2-equivalent that electricity implies, by one of two methods, for the
 grid it ran on, offline. Use it to report the energy and emissions of an
-analysis next to its results (as journals and funders increasingly ask),
-or to compare two ways of running the same computation. The result keeps
-the value of `expr`, and lists every figure that was assumed rather than
-measured.
+analysis next to its results, or to compare two ways of running the same
+computation. The result keeps the value of `expr`, and lists every
+figure that was assumed rather than measured.
 
 ## Usage
 
@@ -59,8 +58,8 @@ print(x, ...)
 - usage:
 
   `"process"` (measured from this process's CPU time), `"machine"`
-  (measured from the whole machine's CPU accounting), or a number in
-  between 0 and 1. `NULL` means `"process"`.
+  (measured from the whole machine's CPU accounting), or a number
+  between 0 and 1. `NULL` means `"process"`. Default `"process"`.
 
 - loadcur:
 
@@ -71,7 +70,8 @@ print(x, ...)
 - cores:
 
   Number of logical cores the process utilisation is measured against;
-  `NULL` detects it.
+  `NULL` detects it (1, recorded as an assumption, when the count cannot
+  be read).
 
 - memgb:
 
@@ -112,7 +112,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -145,28 +145,32 @@ modelled. Available when
 is `TRUE`.
 
 **Modelled** (`mthd = "model"`): the Green Algorithms formula
-(Lannelongue, Grealey and Inouye 2021), \$\$E = t \\(P\_{cpu}\\ u + M\\
-P\_{mem})\\ PUE\$\$ with \\t\\ the running time, \\P\_{cpu}\\ the CPU's
-thermal design power in watts, \\u\\ its utilisation, \\M\\ the memory
-in GB, \\P\_{mem} = 0.3725\\ W/GB and \\PUE\\ the data-centre overhead.
+(Lannelongue, Grealey and Inouye 2021), \$\$E = \frac{t}{1000}
+\\(P\_{cpu}\\ u + M\\ P\_{mem})\\ PUE, \qquad CO_2 = E \cdot I,\$\$
+\\E\\ in kWh, with \\t\\ the running time in hours, \\P\_{cpu}\\ the
+CPU's thermal design power in watts, \\u\\ its utilisation, \\M\\ the
+memory in GB, \\P\_{mem} = 0.3725\\ W/GB, \\PUE\\ the data-centre
+overhead and \\I\\ the carbon intensity of the grid in gCO2e/kWh
+([`co2int()`](https://rootcoder007.github.io/crimlab/reference/co2int.md)).
 When the CPU's power is unknown (`cpupwrw = NULL`) the fallback is
-codecarbon's: 50\\ running time whatever the measured utilisation (the
-utilisation is still reported, but not applied).
+codecarbon's: 50% of a constant 85 W, that is 42.5 W charged for the
+whole running time whatever the measured utilisation (the utilisation is
+still reported, but not applied).
 
-**Utilisation** is measured, not assumed, in one of two ways.
-`usage = "process"` (the default) is this R process's own CPU time,
-children included, divided by the wall time and the core count:
-codecarbon's process tracking mode, which charges only what the
-computation itself used. `usage = "machine"` is the whole machine's busy
-share over the run, from `/proc/stat` on Linux: codecarbon's machine
-tracking mode, right when the computation is the only thing the machine
-is doing or when the question is what the machine drew. Where
-`/proc/stat` is absent the process figure is used and the assumptions
-say so. A number between 0 and 1 fixes the utilisation, as the Green
-Algorithms calculator asks for it. `loadcur` chooses how power scales
-with that utilisation: linearly (Green Algorithms) or along codecarbon's
-curves, a floor at 10\\ \\0.1 + 0.9 u^3\\ for a machine, so a figure can
-be made comparable with either tool.
+**Utilisation** is measured in one of two ways. `usage = "process"` (the
+default) is this R process's own CPU time, children included, divided by
+the wall time and the core count: codecarbon's process tracking mode,
+which charges only what the computation itself used. `usage = "machine"`
+is the whole machine's busy share over the run, from `/proc/stat` on
+Linux: codecarbon's machine tracking mode, right when the computation is
+the only thing the machine is doing or when the question is what the
+machine drew. Where `/proc/stat` is absent the process figure is used
+and the assumptions say so. A number between 0 and 1 fixes the
+utilisation, as the Green Algorithms calculator asks for it. `loadcur`
+chooses how power scales with that utilisation: linearly (Green
+Algorithms) or along codecarbon's curves, a floor at 10% of \\P\_{cpu}\\
+for a process or a fixed number and \\0.1 + 0.9 u^3\\ for a machine, so
+a figure can be made comparable with either tool.
 
 **Other devices** (`devices`): the CPU counters and the model cover the
 CPU and memory only. The energy of a graphics card or another
@@ -210,11 +214,38 @@ counters are not readable; a `devices` table without its columns or with
 a negative or infinite figure. An error inside `expr` propagates
 unchanged. Nothing is written and nothing is fetched.
 
+## Setting and notation
+
+\\t\\ the wall time in hours (at least the CPU time over the cores), \\u
+\in \[0, 1\]\\ the utilisation, \\P\_{cpu}\\ and \\P\_{mem}\\ the
+powers, \\M\\ the memory in GB, \\PUE\\, \\I\\ as above, \\E\_{dev}\\
+the summed energy of the counted devices before PUE; under `"rapl"`,
+\\\Delta\\ the change of the counters in kWh. With devices the model
+reads \\E = (t (P\_{cpu} u + M P\_{mem}) / 1000 + E\_{dev}) PUE\\.
+
+## Algorithm
+
+Arguments and the intensity first; RAPL counters (and `/proc/stat` for
+`"machine"`) read before and after `expr`; \\u\\ the process or machine
+share over the run, or the number given; the energy from the counters
+(`"rapl"`, CPU from the counter difference, wrap-around of a counter at
+its range taken into account by the core) or the model; then \\CO_2 = E
+I\\. No iteration.
+
+## Assumptions
+
+The model assumes power linear in utilisation (or codecarbon's curves)
+at the stated \\P\_{cpu}\\ and memory power, and the whole memory
+charged; RAPL measures the CPU packages only. Other processes running at
+the same time are charged to the computation under `"machine"` and under
+RAPL. The result is an estimate of the order of magnitude, not a meter
+reading.
+
 ## References
 
 Lannelongue, L., Grealey, J. and Inouye, M. (2021). Green Algorithms:
-quantifying the carbon footprint of computation. Advanced Science 8(12),
-2100707.
+quantifying the carbon footprint of computation. *Advanced Science*,
+8(12), 2100707.
 [doi:10.1002/advs.202100707](https://doi.org/10.1002/advs.202100707)
 
 Courty, B. et al. (2024). CodeCarbon: estimate and track carbon
@@ -222,7 +253,8 @@ emissions from machine learning computing.
 [doi:10.5281/zenodo.4658424](https://doi.org/10.5281/zenodo.4658424)
 
 Lacoste, A., Luccioni, A., Schmidt, V. and Dandres, T. (2019).
-Quantifying the carbon emissions of machine learning. arXiv:1910.09700.
+Quantifying the carbon emissions of machine learning. arXiv preprint.
+[doi:10.48550/arXiv.1910.09700](https://doi.org/10.48550/arXiv.1910.09700)
 
 ## See also
 
@@ -235,9 +267,9 @@ Quantifying the carbon emissions of machine learning. arXiv:1910.09700.
 ``` r
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total
-#> [1] 2.684137e-08
+#> [1] 1.342068e-08
 fp$co2eg
-#> [1] 2.441759e-06
+#> [1] 1.220879e-06
 fp$co2int$year
 #> [1] 2024
 fp$assumptions
@@ -245,9 +277,9 @@ fp$assumptions
 #> [2] "memory charged: the machine's total 15.6 GB"        
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.002 s wall, 0.002 s CPU; utilisation 0.25 (process) on 4 cores
-#>   Energy: 2.68e-08 kWh (cpu 2.36e-08, memory 3.23e-09)
-#>   CO2e: 2.44e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
+#>   Time: 0.001 s wall, 0.001 s CPU; utilisation 0.25 (process) on 4 cores
+#>   Energy: 1.34e-08 kWh (cpu 1.18e-08, memory 1.62e-09)
+#>   CO2e: 1.22e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
 #>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB
 # wherever you are, offline: the location is detected and recorded
 co2fp(1 + 1, cpupwrw = 45, memgb = 8)$assumptions
@@ -275,18 +307,18 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 4.522917e-08
+#> [1] 1.507639e-08
 #> 
 #> $memory
-#> [1] 8.294333e-09
+#> [1] 2.764778e-09
 #> 
 #> $total
-#> [1] 5.35235e-08
+#> [1] 1.784117e-08
 #> 
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 9.175e-09 km
-#>   Tree uptake: 1.751e-09 tree-months
+#>   Car travel: 3.058e-09 km
+#>   Tree uptake: 5.837e-10 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(

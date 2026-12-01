@@ -65,11 +65,11 @@ summary(object, ...)
 
 - rmax:
 
-  The largest number of factors cross-validation tries.
+  The largest number of factors cross-validation tries. Default `5`.
 
 - se:
 
-  `"boot"` (the bootstrap of units) or `"none"`.
+  `"boot"` (the bootstrap of units) or `"none"`. Default `"boot"`.
 
 - nboot:
 
@@ -77,19 +77,20 @@ summary(object, ...)
 
 - seed:
 
-  `NULL` (the generator's current state) or one whole number.
+  `NULL` (the generator's current state) or one whole number, set for
+  the draws, with the generator's state put back afterwards.
 
 - level:
 
-  The confidence level of the intervals.
+  The confidence level of the intervals. Default `0.95`.
 
 - tol:
 
-  The convergence tolerance of `b`.
+  The convergence tolerance of `b`. Default `1e-08`.
 
 - maxit:
 
-  The most alternations of Bai's estimator.
+  The most alternations of Bai's estimator. Default `1000`.
 
 - ...:
 
@@ -121,22 +122,32 @@ The untreated outcome of unit i at time t is
 `y_it = x_it'b + mu + alpha_i` `+ xi_t + lambda_i'f_t + e_it`, the
 interactive fixed effects model of Bai (2009): unit and time effects
 plus `r` common factors `f_t` with unit loadings `lambda_i`, which let
-units follow different trends (a difference in differences assumes
-`r = 0`). On the never-treated units the estimator of Bai (2009)
-alternates the factors, `sqrt(T)` times the first `r` eigenvectors of
-`W W'` for the doubly demeaned residuals `W` net of covariates
-(normalised `F'F / T = I`), and `b`, by least squares of the doubly
-demeaned outcome less the common component on the doubly demeaned
-covariates, until `b` changes by less than `tol`. Each treated unit's
-`alpha_i` and `lambda_i` come from least squares of its residuals on
-`(1, f_t)` over its periods before adoption, which must number more than
-`r + 1`; its counterfactual `y0` is the model's value at every period,
-and its effect at a period is `y - y0`. `att` averages the effects of
-the treated periods; `eff` averages them by periods since adoption
-(event time `e`, 0 the first treated period; the effects before adoption
-are the fit's in-sample gaps).
+units follow different trends (a difference in differences assumes \\r =
+0\\). On the never-treated units the estimator of Bai (2009) alternates
+the factors, `sqrt(T)` times the first `r` eigenvectors of `W W'` for
+the doubly demeaned residuals `W` net of covariates (normalised
+`F'F / T = I`), and `b`, by least squares of the doubly demeaned outcome
+less the common component on the doubly demeaned covariates, until `b`
+changes by less than `tol`. Each treated unit's `alpha_i` and `lambda_i`
+come from least squares of its residuals on `(1, f_t)` over its periods
+before adoption, which must number more than 1; its counterfactual `y0`
+is the model's value at every period, and its effect at a period is
+`y - y0`. `att` averages the effects of the treated periods; `eff`
+averages them by periods since adoption (event time `e`, 0 the first
+treated period; the effects before adoption are the fit's in-sample
+gaps).
 
-`r = NULL` chooses the number of factors from 0 to `rmax` by the
+In symbols, the model of the untreated outcome is \$\$y\_{it}(0) =
+x\_{it}^\top \beta + \mu + \alpha_i + \xi_t + \lambda_i^\top f_t +
+\varepsilon\_{it},\$\$ and, with \\\hat y\_{it}(0)\\ its fitted value,
+\\a_i\\ the adoption period of treated unit \\i\\ and \\\mathcal{D}\\
+the treated unit-periods, \$\$\widehat{\mathrm{ATT}} =
+\frac{1}{\|\mathcal{D}\|} \sum\_{(i,t) \in \mathcal{D}} \\y\_{it} - \hat
+y\_{it}(0)\\, \quad \widehat{\mathrm{ATT}}\_e = \frac{1}{n_e} \sum\_{i:
+a_i + e \le T} \\y\_{i, a_i + e} - \hat y\_{i, a_i + e}(0)\\,\$\$ with
+\\n_e\\ the treated units observed at event time \\e\\.
+
+`NULL` for `r` chooses the number of factors from 0 to `rmax` by the
 cross-validation of Xu (2017, sec. 3.1, algorithm 1): each treated
 unit's pre-adoption periods are left out one at a time, the loadings
 fitted on the rest and the left-out outcome predicted; the `r` with the
@@ -150,13 +161,39 @@ with replacement, and refits with the chosen `r`; draws with no treated
 unit or with no more control units than `r` fail and are left out. With
 few treated units Xu (2017) prefers a parametric bootstrap that
 resamples residuals, which is not built here. Rows of a unit drawn twice
-enter twice.
+enter twice. `se` is the standard deviation of the fitted draws; `stat`
+is `est / se`, `p` its two-sided normal p-value and `lo`, `hi` the
+normal interval \\\mathrm{est} \pm z\_{(1 + c)/2}\\ \mathrm{se}\\ at
+level \\c\\.
+
+The estimate is causal only if, given the factors, the covariates and
+the unit and time effects, adoption is unrelated to the untreated
+outcome; a pre-adoption gap far from 0 in `eff` warns that the model
+does not fit the treated units before adoption.
 
 Barber (2026) estimates the effect of the New York City congestion
 charge on fine particles, traffic speeds and arrests with the
 generalized synthetic control, and the spatial shift of arrests with a
 difference in differences (see
 [`didfe()`](https://rootcoder007.github.io/crimlab/reference/didfe.md)).
+
+## Setting and notation
+
+Units \\i = 1, \dots, N\\, times \\t = 1, \dots, T\\ (a balanced panel),
+outcome \\y\_{it}\\, covariates \\x\_{it} \in \mathbb{R}^p\\, \\r\\
+factors \\f_t \in \mathbb{R}^r\\ with loadings \\\lambda_i\\, \\a_i\\
+the adoption period, \\\mathcal{D}\\ the treated unit-periods. The
+estimand is the average effect on the treated unit-periods,
+\\E\[y\_{it}(1) - y\_{it}(0) \mid (i, t) \in \mathcal{D}\]\\, and its
+event-time profile.
+
+## Algorithm
+
+Bai's alternation on the never-treated units (eigenvectors of \\W W'\\,
+then least squares for \\\beta\\) until \\\beta\\ moves by less than
+`tol` or `maxit` alternations (`conv` says which); least squares for
+each treated unit's \\\alpha_i\\ and \\\lambda_i\\; the cross-validation
+and the bootstrap refit the same steps.
 
 ## References
 

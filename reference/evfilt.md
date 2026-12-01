@@ -4,14 +4,16 @@ Adds Moran eigenvectors of the neighbour weights to the regression of
 `v` on an intercept and `x` by forward selection, so that the residuals
 lose their spatial autocorrelation (Griffith 2003; Tiefelsdorf and
 Griffith 2007). The Moran eigenvectors are the eigenvectors of the
-symmetrised weights `(W + W') / 2` orthogonal to the constant (computed
-in the Helmert basis), each with Moran's I `n / S0 lambda`; the
-candidates are those with Moran's I above `-1 / (n - 1)` (`"positive"`,
-the usual choice), below it, or all. Selection by `method`: `"moran"`
-takes the vector that most reduces the absolute residual Moran's I until
-it is below `tol`; `"aic"` and `"press"` (the leave-one-out prediction
-error) while they fall; `"r2"` while R-squared rises by `tol` or more.
-At least two residual degrees of freedom are kept.
+symmetrised weights \\(W + W^\top) / 2\\ orthogonal to the constant
+(computed in the Helmert basis), each with Moran's I \\(n / S_0)
+\lambda_k\\, \\\lambda_k\\ its eigenvalue and \\S_0\\ the sum of the
+weights; the candidates are those with Moran's I above \\-1 / (n - 1)\\
+(`"positive"`, the usual choice), below it, or all. Selection by
+`method`: `"moran"` takes the vector that most reduces the absolute
+residual Moran's I until it is below `tol`; `"aic"` and `"press"` (the
+leave-one-out prediction error) while they fall; `"r2"` while R-squared
+rises by `tol` or more. At least two residual degrees of freedom are
+kept.
 
 ## Usage
 
@@ -41,25 +43,27 @@ evfilt(
 
 - x:
 
-  `NULL`, or covariates: a numeric matrix (or vector) with one row per
-  area. An intercept is added, so a column that does not vary is
-  refused.
+  `NULL` (the default) for an intercept only, or covariates: a numeric
+  matrix (or vector) with one row per area. An intercept is added, so a
+  column that does not vary is refused.
 
 - method:
 
-  `"moran"`, `"aic"`, `"press"` or `"r2"`.
+  `"moran"`, `"aic"`, `"press"` or `"r2"` (default `"moran"`).
 
 - cand:
 
-  `"positive"`, `"negative"` or `"all"`.
+  `"positive"`, `"negative"` or `"all"` (default `"positive"`).
 
 - tol:
 
-  The stopping tolerance: one positive number.
+  The stopping tolerance of `"moran"` and `"r2"`: one positive number
+  (default 0.1). `"aic"` and `"press"` do not use it.
 
 - maxv:
 
-  `NULL`, or the largest number of vectors.
+  `NULL` (the default) for no limit other than the two residual degrees
+  of freedom kept, or the largest number of vectors.
 
 ## Value
 
@@ -68,6 +72,17 @@ they were added, numbered by decreasing eigenvalue), `coef` (the
 intercept, `x`, then the vectors), `imoran` (the residual Moran's I),
 `aic`, `r2`, `fr2` (the gain in R-squared from the filter), `resid` and
 `mi` (the Moran's I of every eigenvector).
+
+## Details
+
+Notation: areas \\i = 1, \dots, n\\, \\H\\ the \\n \times (n - 1)\\
+Helmert basis orthogonal to \\\mathbf{1}\\, \\e_k = H v_k\\ with \\v_k\\
+an eigenvector of \\H^\top \\(W + W^\top)/2\\ H\\. Algorithm: one
+symmetric eigen decomposition (\\O(n^3)\\), then greedy forward
+selection, each step refitting least squares on every remaining
+candidate. Assumptions: a linear model with independent errors once the
+filter is in; the selected vectors are treated as fixed, so the standard
+errors after selection are optimistic.
 
 ## References
 

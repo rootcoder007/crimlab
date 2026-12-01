@@ -1,14 +1,25 @@
 # Spatial frailty and cure models
 
 `sfrail()` fits the Weibull proportional hazards model with
-log-frailties of the areas under an intrinsic conditional
-autoregression, `h(t) = rho t^(rho - 1) exp(x` `beta + u_area)`
-(Banerjee, Wall and Carlin 2003); `sfcure()` the promotion-time cure
-model (Chen, Ibrahim and Sinha 1999), `S(t) = exp(-theta (1 -`
-`exp(-G(t))))`, `theta = exp(x beta + u_area)` and
-`G(t) = exp(c + rho log t)`, whose cure fraction is `exp(-theta)`. Both
-maximise the penalised likelihood, the penalty `tau u'Qu / 2` with `Q`
-the Laplacian of the neighbour weights, by Newton-Raphson from 0 on the
+log-frailties of the areas under an intrinsic conditional autoregression
+(Banerjee, Wall and Carlin 2003), for subject \\i\\ in area \\a(i)\\,
+\$\$h_i(t) = \rho t^{\rho - 1} \exp(x_i^\top \beta + u\_{a(i)});\$\$
+`sfcure()` the promotion-time cure model (Chen, Ibrahim and Sinha 1999),
+\$\$S_i(t) = \exp\left(-\theta_i \left(1 - e^{-G(t)}\right)\right),
+\quad \theta_i = \exp(x_i^\top \beta + u\_{a(i)}), \quad G(t) = \exp(c +
+\rho \log t),\$\$ whose cure fraction is \\e^{-\theta_i}\\. With \\d_i\\
+the event indicator and \\\eta_i = x_i^\top \beta + u\_{a(i)}\\, the
+log-likelihoods are \$\$\ell = \sum_i d_i \\\log\rho + (\rho - 1) \log
+t_i + \eta_i\\ - t_i^\rho e^{\eta_i}\$\$ for `sfrail()` and \$\$\ell =
+\sum_i d_i \\\eta_i + \log\rho + c + (\rho - 1) \log t_i - G(t_i)\\ -
+e^{\eta_i} \\1 - e^{-G(t_i)}\\\$\$ for `sfcure()` (the log of the
+population density \\\theta_i f(t) S_i(t)\\ for an event and of
+\\S_i(t)\\ for a censored time, \\f\\ the Weibull density of \\1 -
+e^{-G}\\). There is no intercept: the area effects \\u\\ hold the level.
+Both maximise the penalised log-likelihood \\\ell(\beta, \rho, u) - \tau
+u^\top Q u / 2\\, with \\Q = \mathrm{diag}(W \mathbf{1}) - W\\ the
+Laplacian of the neighbour weights \\W\\, over \\(\log\rho, c, \beta,
+u)\\ (\\c\\ for `sfcure()` only), by Newton-Raphson from 0 on the
 analytic gradient with a Hessian by central differences, the step halved
 while the objective falls, until a step is below `tol` (200 iterations
 at most). The standard errors come from the last Hessian; the first is
@@ -34,8 +45,9 @@ sfcure(time, event, x = NULL, reg, w, tau = 1, tol = 1e-10)
 
 - x:
 
-  `NULL`, or the covariates (no intercept: the area effects hold the
-  level), a numeric matrix (or vector) with one row per subject.
+  `NULL` (the default) for none, the area effects alone, or the
+  covariates (no intercept: the area effects hold the level), a numeric
+  matrix (or vector) with one row per subject.
 
 - reg:
 
@@ -51,11 +63,12 @@ sfcure(time, event, x = NULL, reg, w, tau = 1, tol = 1e-10)
 
 - tau:
 
-  The precision of the area effects: one number from 0.
+  The precision of the area effects: one number from 0 (default 1).
 
 - tol:
 
-  The convergence tolerance: one number strictly between 0 and 1.
+  The convergence tolerance: one number strictly between 0 and 1
+  (default 1e-10).
 
 ## Value
 
@@ -65,6 +78,16 @@ log-likelihood), `shape`, `coef`, `frail`, `se`, `iter`, `tau`. For
 `effect`, `se`, `cure` (each subject's cure fraction), `iter`, `tau`.
 [`summary()`](https://rdrr.io/r/base/summary.html) gives the table of
 estimates.
+
+## Details
+
+Notation: subjects \\i\\ with times \\t_i\\, events \\d_i\\, covariates
+\\x_i\\; areas \\a = 1, \dots, A\\ with effects \\u_a\\; \\\tau\\ fixed,
+not estimated. Assumptions: independent censoring given the covariates
+and the area; the Weibull (or promotion-time) form correct; the area
+effects smooth over neighbours as the intrinsic prior says. The standard
+errors are those of the penalised fit (a Laplace-type approximation),
+conditional on \\\tau\\; the model is not fitted by MCMC.
 
 ## References
 

@@ -60,7 +60,12 @@ drops their rows). Columns with no codes listed, counts and days among
 them, are not checked for labels.
 
 The presets describe the layouts of published tables, aggregate counts
-and de-identified records; crimlab ships none of the tables.
+and de-identified records; crimlab ships none of the tables. The `otis`
+codes are the labels of the ministry's data dictionary in the Ontario
+Data Catalogue, published under the Open Government Licence - Ontario
+(see
+[`ckanres()`](https://rootcoder007.github.io/crimlab/reference/ckanres.md));
+only the labels are reproduced. Nothing is fetched.
 
 ## Examples
 

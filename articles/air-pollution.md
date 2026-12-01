@@ -16,10 +16,8 @@ arguments and the value in full.
 [`briggs()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md),
 [`gplume()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md),
 [`gspuff()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md)
-and others: Six standard models of how a pollutant released into the air
-spreads downwind, for exposure estimates around a stack, a fire or an
-industrial site (for example when relating air quality to health or
-justice outcomes by neighbourhood):
+and others: Atmospheric dispersion: sigmas, plume rise, plume, puff,
+grid and particles
 
 ``` r
 
@@ -71,7 +69,7 @@ round(f$mass, 3)
 p <- lagrprt(2000, x0 = 0, y0 = 0, u = 1, v = 0, kx = 1, ky = 1,
              dt = 1, nsteps = 10, seed = 1,
              grid = c(-10, 30, -20, 20, 8, 8))
-c(p$mean_x, p$meany)
+c(p$meanx, p$meany)
 #> [1] 10.033977334 -0.003237509
 
 # inputs that cannot be right are refused
@@ -392,6 +390,7 @@ utils::write.csv(data.frame(exposure = c(12, 18, 25, 31, 9), income = 1:5),
                  f, row.names = FALSE)
 vrfpol("no2", expcsv = f)$pipeline$equity$concidx
 #> [1] 0.02947368
+unlink(f)
 
 # A rate per person-year passed as per 100,000 fails an assumption ...
 bad <- vrfpol("no2", expomean = 20, expoprev = 1, brate = 0.008)
@@ -410,18 +409,17 @@ vrfpol("no2")$error
 Evaluates `expr` and reports the electricity it used and the
 CO2-equivalent that electricity implies, by one of two methods, for the
 grid it ran on, offline. Use it to report the energy and emissions of an
-analysis next to its results (as journals and funders increasingly ask),
-or to compare two ways of running the same computation. The result keeps
-the value of `expr`, and lists every figure that was assumed rather than
-measured.
+analysis next to its results, or to compare two ways of running the same
+computation. The result keeps the value of `expr`, and lists every
+figure that was assumed rather than measured.
 
 ``` r
 
 fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON")
 fp$enekwh$total
-#> [1] 4.026205e-08
+#> [1] 2.684136e-08
 fp$co2eg
-#> [1] 3.662639e-06
+#> [1] 2.441759e-06
 fp$co2int$year
 #> [1] 2024
 fp$assumptions
@@ -429,9 +427,9 @@ fp$assumptions
 #> [2] "memory charged: the machine's total 15.6 GB"
 print(fp)
 #> Computation footprint (modelled)
-#>   Time: 0.003 s wall, 0.003 s CPU; utilisation 0.25 (process) on 4 cores
-#>   Energy: 4.03e-08 kWh (cpu 3.54e-08, memory 4.85e-09)
-#>   CO2e: 3.66e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
+#>   Time: 0.002 s wall, 0.002 s CPU; utilisation 0.25 (process) on 4 cores
+#>   Energy: 2.68e-08 kWh (cpu 2.36e-08, memory 3.23e-09)
+#>   CO2e: 2.44e-06 g at 90.97 gCO2e/kWh (Canada, Ontario, 2024)
 #>   Assumed: CPU power unknown: 85 W x 50% (codecarbon fallback); memory charged: the machine's total 15.6 GB
 # wherever you are, offline: the location is detected and recorded
 co2fp(1 + 1, cpupwrw = 45, memgb = 8)$assumptions
@@ -459,17 +457,17 @@ fp2 <- co2fp(
 )
 fp2$enekwh
 #> $cpu
-#> [1] 6.030556e-08
+#> [1] 3.015278e-08
 #> 
 #> $memory
-#> [1] 1.105911e-08
+#> [1] 5.529556e-09
 #> 
 #> $total
-#> [1] 7.136467e-08
+#> [1] 3.568233e-08
 fpeqv(fp2$co2eg)
 #> Footprint in everyday terms
-#>   Car travel: 1.223e-08 km
-#>   Tree uptake: 2.335e-09 tree-months
+#>   Car travel: 6.117e-09 km
+#>   Tree uptake: 1.167e-09 tree-months
 # a graphics card measured at 120 W on average (a simulated reading) and
 # a CPU row, which is not counted twice
 dev <- data.frame(
@@ -481,7 +479,7 @@ fp3 <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 65,
              memgb = 16, mthd = "model", devices = dev)
 fp3$devices
 #>   kind  vendor      name               how          kwh counted
-#> 1  gpu example    card 0 simulated reading 1.333333e-07    TRUE
+#> 1  gpu example    card 0 simulated reading 6.666667e-08    TRUE
 #> 2  cpu example package 0 simulated reading          NaN   FALSE
 #>                                      note
 #> 1              average power over the run
@@ -524,7 +522,7 @@ try(raplok(NA_character_))
 #> Error : raplok: `rapldir` must be a single directory path.
 ```
 
-### Carbon intensity of electricity by location, offline, anywhere
+### Carbon intensity of electricity by location, offline
 
 [`co2int()`](https://rootcoder007.github.io/crimlab/reference/co2int.md),
 [`co2inttab()`](https://rootcoder007.github.io/crimlab/reference/co2int.md):
@@ -579,8 +577,7 @@ try(co2int("Atlantis"))
 ### Where is this computation running?
 
 [`dtctloc()`](https://rootcoder007.github.io/crimlab/reference/dtctloc.md):
-Finds a location code for `co2int` without any network access, in this
-order:
+Where is this computation running?
 
 ``` r
 
@@ -640,7 +637,7 @@ fp <- co2fp(sum(sqrt(seq_len(2e5))), loc = "CA-ON", cpupwrw = 45,
             memgb = 8)
 unlist(fpeqv(fp$co2eg)[c("carkm", "treemon")])
 #>        carkm      treemon 
-#> 7.788765e-09 1.486405e-09
+#> 3.679231e-09 7.021433e-10
 
 # a vector is refused: convert one total at a time
 try(fpeqv(c(10, 20)))

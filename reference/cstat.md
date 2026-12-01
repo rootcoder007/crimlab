@@ -49,6 +49,23 @@ than two values for the variance, a constant vector for the correlation.
 Text, a factor, a list or a data frame is refused; logical input is read
 as 0 and 1. `ccorr()` refuses `x` and `y` of different lengths.
 
+Notation: \\x_1, \dots, x_n\\ (and \\y_i\\) the values, fixed numbers;
+nothing is assumed about how they arose. The algorithm is two passes:
+the mean is summed in extended precision (long double where the platform
+has it) and corrected by one pass over the residuals \\\bar x \leftarrow
+\bar x + n^{-1} \sum_i (x_i - \bar x)\\; when that sum overflows, a
+running mean \\m_i = m\_{i-1} + (x_i - m\_{i-1}) / i\\. The variance is
+the two-pass sum of squared deviations from that mean (Chan, Golub and
+LeVeque 1983), the correlation the two-pass centred sums in extended
+precision. \\O(n)\\, no iteration.
+
+## References
+
+Chan, T. F., Golub, G. H. and LeVeque, R. J. (1983). Algorithms for
+computing the sample variance: analysis and recommendations. *The
+American Statistician*, 37(3), 242-247.
+[doi:10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115)
+
 ## See also
 
 [`cmom()`](https://rootcoder007.github.io/crimlab/reference/cmom.md),

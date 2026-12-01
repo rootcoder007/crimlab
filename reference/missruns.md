@@ -29,7 +29,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -40,12 +40,12 @@ when there are no qualifying runs.
 
 ## Details
 
-Row order carries meaning in a table far more often than people allow
-for – a time series, an ordered export, a paginated download – and a
-long unbroken run of missingness means something different from the same
-count scattered about. A run says an instrument was down, a page failed
-to fetch, or a period was never collected; scattered gaps say individual
-records failed. The rate cannot distinguish them.
+Row order often carries meaning (a time series, an ordered export, a
+paginated download), and a long unbroken run of missingness means
+something different from the same count scattered about. A run says an
+instrument was down, a page failed to fetch, or a period was never
+collected; scattered gaps say individual records failed. The rate cannot
+distinguish them.
 
 Each column's missingness indicator `is.na(x)` is run-length encoded;
 every run of `TRUE` with length at least `minrun` is reported. Rows are

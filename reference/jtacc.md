@@ -37,9 +37,27 @@ A named numeric vector: `p` (the value in the base's cell), `hitbest`
 and `hitworst` (shares from 0 to 1), `err` (the error distance), `peak`
 and `cell` (the peak's and the base's cell, numbered down the columns).
 
+## Details
+
+The grid has \\N = n_x n_y\\ cells of size \\\Delta_x = (x\_{\max} -
+x\_{\min})/n_x\\ by \\\Delta_y\\; the base \\(h_x, h_y)\\ lies in cell
+\\(\lfloor (h_x - x\_{\min})/\Delta_x \rfloor, \lfloor (h_y -
+y\_{\min})/\Delta_y \rfloor)\\ (a base on the upper or right edge in the
+last cell). With \\p_h\\ the value of that cell and \\p_c\\ those of all
+cells, \$\$\mathrm{hitbest} = \frac{1 + \\\\c : p_c \> p_h\\}{N}, \qquad
+\mathrm{hitworst} = \frac{\\\\c : p_c \ge p_h\\}{N},\$\$ the share
+searched before reaching the base when tied cells are searched first or
+last; `err` is the Euclidean distance from the centre of the peak cell
+(the first maximum, numbered down the columns) to the base. Smaller hit
+scores and error distances are better; a uniform surface gives `hitbest`
+\\1/N\\ and `hitworst` 1. Only one base is scored: average over solved
+series for a measure of method accuracy. Algorithm: one pass over the
+cells. Assumption: the base is inside `win`; nothing is estimated.
+
 ## References
 
 Rossmo, D. K. (2000). *Geographic Profiling*. CRC Press.
+[doi:10.1201/9781420048780](https://doi.org/10.1201/9781420048780)
 
 ## Examples
 

@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -163,7 +172,11 @@ known. See <code>proof("sellab")</code>.</p>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="va">risk</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sellab.html">sellab</a></span><span class="op">(</span><span class="va">y</span>, rel <span class="op">=</span> <span class="va">risk</span> <span class="op">&lt;</span> <span class="fl">0.7</span>, rule <span class="op">=</span> <span class="va">risk</span> <span class="op">&lt;</span> <span class="fl">0.8</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       obs     unobs     lower     upper     width     naive </span></span>
-<span><span class="co">#&gt; 0.3488372 0.1202046 0.3069054 0.4271100 0.1202046 0.3488372</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.3488372 0.1202046 0.3069054 0.4271100 0.1202046 0.3488372</span></span>
+<span><span class="co"># per defendant heard</span></span>
+<span><span class="fu"><a href="../reference/sellab.html">sellab</a></span><span class="op">(</span><span class="va">y</span>, rel <span class="op">=</span> <span class="va">risk</span> <span class="op">&lt;</span> <span class="fl">0.7</span>, rule <span class="op">=</span> <span class="va">risk</span> <span class="op">&lt;</span> <span class="fl">0.8</span>, per <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       obs     unobs     lower     upper     width     naive </span></span>
+<span><span class="co">#&gt; 0.2400000 0.1202046 0.2400000 0.3340000 0.0940000 0.3488372</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="mean-time-in-custody-from-completed-and-current-stays">Mean time in custody from completed and current stays<a class="anchor" aria-label="anchor" href="#mean-time-in-custody-from-completed-and-current-stays"></a>
@@ -212,8 +225,7 @@ harsher sentence (a longer term, custody against probation) on an
 outcome such as reconviction when who received which sentence was not
 random. With no assumption the mean outcome everyone would have under
 sentence <code>t</code> is known only to an interval (see
-<code><a href="../reference/sntbnd.html">sntbnd()</a></code> for two sentences). Manski and Pepper (2000)
-narrow it with two assumptions about ordered treatments:</p>
+<code><a href="../reference/sntbnd.html">sntbnd()</a></code> for two sentences).</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">13</span><span class="op">)</span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fine"</span>, <span class="st">"probation"</span>, <span class="st">"custody"</span><span class="op">)</span>, <span class="fl">800</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
@@ -265,16 +277,7 @@ contrast; a risk difference at a fixed follow-up is. See
 <p><code><a href="../reference/stkflw.html">stkflw()</a></code>: Person-days divided by the length of a period
 give the average daily population (a stock: how many are held at once);
 divided by the people admitted or released, the average length of stay
-(how long each stays). The two share a numerator and
-<code>days = adp * t = people * alos</code> (Little’s law in the words
-of corrections planning; Lakner 1976), so any two of people, days,
-average daily population and average length of stay give the rest,
-except days with the average daily population, which carry the same
-information. When the length of stay moves, the stock and the flow can
-move in opposite directions; <code>pshare</code> is the share of the
-change in days (on the log scale) that the change in people accounts
-for, the rest coming from the length of stay. See
-<code>proof("stkflw")</code>.</p>
+(how long each stays).</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/stkflw.html">stkflw</a></span><span class="op">(</span>people <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5200</span>, <span class="fl">4800</span>, <span class="fl">4300</span><span class="op">)</span>, days <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">310000</span>, <span class="fl">318000</span>, <span class="fl">330000</span><span class="op">)</span>,</span>
 <span>       prd <span class="op">=</span> <span class="fl">2021</span><span class="op">:</span><span class="fl">2023</span><span class="op">)</span></span>
@@ -334,13 +337,7 @@ its length; see <code><a href="../reference/losbnd.html">losbnd()</a></code> for
 <p><code><a href="../reference/bklog.html">bklog()</a></code>: From the arrival and disposition times of cases
 (a disposition missing or after the horizon: still pending), the
 time-average backlog equals the filing rate times the mean time to
-disposition when every case has been disposed (Little 1961):
-<code>resid</code> is that identity’s residual, 0 up to rounding. The
-backlog counts each pending case to the horizon; the mean time is over
-the disposed cases, which understates the truth when cases are pending
-(see <code><a href="../reference/losbnd.html">losbnd()</a></code>). Given a target backlog, <code>need</code>
-is the mean time to disposition that holds it at the present filing
-rate. See <code>proof("bklog")</code>.</p>
+disposition when every case has been disposed (Little 1961).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/bklog.html">bklog</a></span><span class="op">(</span>arrive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">7</span>, <span class="fl">9</span><span class="op">)</span>, dispose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">12</span>, <span class="cn">NA</span>, <span class="fl">15</span><span class="op">)</span>,</span>
 <span>      horizon <span class="op">=</span> <span class="fl">20</span>, target <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -413,7 +410,11 @@ hazard, and the median, linear within its band.</p>
 <span><span class="co">#&gt;  0.48760071 0.16393443</span></span>
 <span><span class="co">#&gt;  0.29631969 0.09950249</span></span>
 <span><span class="co">#&gt;  0.18020436 0.05376344</span></span>
-<span><span class="co">#&gt;  0.09308838         NA</span></span></code></pre></div>
+<span><span class="co">#&gt;  0.09308838         NA</span></span>
+<span><span class="co"># from published conditional probabilities</span></span>
+<span><span class="fu"><a href="../reference/lftab.html">lftab</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0 to 3"</span>, <span class="st">"3 to 6"</span>, <span class="st">"6 to 12"</span>, <span class="st">"Over 12"</span><span class="op">)</span>,</span>
+<span>      q <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.3</span>, <span class="fl">0.25</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">median</span></span>
+<span><span class="co">#&gt; [1] 4.666667</span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lftab.html">lftab</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">12</span>, <span class="fl">24</span>, <span class="cn">Inf</span><span class="op">)</span>, events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">30</span>, <span class="fl">20</span>, <span class="fl">10</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>             cens <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
@@ -429,8 +430,7 @@ counts and probabilities of each move between consecutive records of the
 same person, the stationary distribution of the chain (where the
 population would settle if the probabilities held), the share of moves
 that stay in their state, and the Theil index of the moves between
-states (0 when they spread evenly over the pairs of states, higher when
-a few pairs carry them).</p>
+states.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/trnmat.html">trnmat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"N"</span>, <span class="st">"N"</span>, <span class="st">"E"</span>, <span class="st">"N"</span>, <span class="st">"W"</span>, <span class="st">"W"</span>, <span class="st">"E"</span>, <span class="st">"E"</span><span class="op">)</span>,</span>
 <span>            <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
@@ -457,10 +457,7 @@ a few pairs carry them).</p>
 the Treatment of Prisoners (the Mandela Rules) define solitary
 confinement as 22 hours or more a day without meaningful human contact
 (Rule 44), and prolonged solitary confinement, which Rule 43 prohibits,
-as more than 15 consecutive days of it. <code><a href="../reference/mndla.html">mndla()</a></code> classifies
-each placement and gives the share that meets the rules, overall and by
-group (a year, a region), with three denominators that answer different
-questions:</p>
+as more than 15 consecutive days of it.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">80</span>, <span class="fl">150</span>, <span class="cn">TRUE</span><span class="op">)</span>, yr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">2021</span><span class="op">:</span><span class="fl">2022</span>, <span class="fl">150</span>,</span>

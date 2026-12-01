@@ -23,18 +23,29 @@ qltyrcd(x, suppr = c("F", "x", "..", "..."), caution = "E")
 
 - suppr:
 
-  Flags meaning the value must not be used (it becomes `"x"`).
+  Flags meaning the value must not be used (it becomes `"x"`); default
+  `c("F", "x", "..", "...")`, Statistics Canada's.
 
 - caution:
 
-  Flags meaning the value may be used with caution (it becomes `"E"`).
+  Flags meaning the value may be used with caution (it becomes `"E"`);
+  default `"E"`.
 
 ## Value
 
-A character vector of `"ok"`, `"E"` and `"x"`; empty and missing flags
-are `"ok"`. `x` must be character (or a factor); a flag in neither
-`suppr` nor `caution` (other than `"ok"`) becomes `"ok"` and is named in
-a warning.
+A character vector the length of `x` of `"ok"`, `"E"` and `"x"`; empty
+and missing flags are `"ok"`. `x` must be character (or a factor); a
+flag in neither `suppr` nor `caution` (other than `"ok"`) becomes `"ok"`
+and is named in a warning.
+
+## Details
+
+The rule, for each flag: spaces around it are removed; then a flag in
+`suppr` gives `"x"`, one in `caution` gives `"E"` (`suppr` wins when a
+flag is in both), and an empty or missing flag, or `"ok"`, gives `"ok"`.
+Flags are compared as written: `"e"` is not `"E"`. So
+`qltyrcd(c(" E ", "F", "e"))` is `c("E", "x", "ok")` with a warning
+naming `"e"`.
 
 ## See also
 

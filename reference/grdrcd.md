@@ -30,16 +30,29 @@ relbl(x, map, keep = character())
 
 - keep:
 
-  Values that pass through unchanged.
+  Values that pass through unchanged (default
+  [`character()`](https://rdrr.io/r/base/character.html), none).
 
 - keepna:
 
-  `FALSE` refuses missing codes.
+  Logical, default `TRUE` (missing codes stay `NA`); `FALSE` refuses
+  missing codes.
 
 ## Value
 
-`grdrcd()` and `deccodes()`: a character vector the length of `x`.
-`relbl()`: a factor.
+`grdrcd()` and `deccodes()`: a character vector the length of `x`, `NA`
+where `x` is missing, with the attribute `recode`, a list of `mapping`
+(the named character vector `map` or `vlabs` as given) and `kept`
+(character, the `keep` values; empty for `deccodes()`). `relbl()`: a
+factor with the same attribute.
+
+The rule: each value of `x` is compared, as text
+([`as.character()`](https://rdrr.io/r/base/character.html)), with the
+names of the mapping, so a numeric code `1` matches the name `"1"` but
+not `"01"`; a value equal to a name becomes that name's label, a value
+in `keep` is copied, `NA` stays `NA`. Example:
+`grdrcd(c("M", "X", NA), c(M = "Male"), keep = "X")` is
+`c("Male", "X", NA)`.
 
 ## Details
 
@@ -54,6 +67,11 @@ factor, or the sorted distinct values) must be mapped or kept; the
 levels of the result are the new labels in the order of the mapping,
 then the kept values that occur. The result carries an attribute
 `recode`: the mapping and the kept values.
+
+Errors: `x` not a vector; `map` or `vlabs` not a named character vector
+(every name present and not empty); `keep` not labels; an observed value
+that is neither mapped nor kept (in `relbl()`, a level, seen or not);
+with `keepna = FALSE`, a missing code.
 
 ## See also
 

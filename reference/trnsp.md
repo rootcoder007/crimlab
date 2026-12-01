@@ -55,20 +55,21 @@ print(x, ...)
 
 - target:
 
-  `"transport"` or `"generalize"`.
+  `"transport"` or `"generalize"` (default `"transport"`).
 
 - trim:
 
-  The bound of the sampling scores, from 0 to below 0.5.
+  The bound of the sampling scores, from 0 to below 0.5 (default 0).
 
 - nboot:
 
   The bootstrap draws: a whole number from 0 (no standard errors) to
-  100000.
+  100000 (default 200).
 
 - level:
 
   The level of the intervals: one number strictly between 0 and 1.
+  Default 0.95.
 
 - seed:
 
@@ -89,20 +90,51 @@ draw left out); `nfail`; and `target`, `nboot`, `level`, `seed`.
 
 ## Details
 
-The target is the rows outside the trial (`target = "transport"`) or all
-rows, trial included (`"generalize"`). The outcome model fits the
-outcome on an intercept and `x` by least squares in each arm of the
-trial and averages the difference of the two predictions over the target
-(`om`). Inverse odds weighting gives each trial unit the weight of
-[`gensw()`](https://rootcoder007.github.io/crimlab/reference/gensw.md)
-(`(1 - ps) / ps` to transport, `1 / ps` to generalise, the sampling
-score `ps` trimmed to `[trim, 1 - trim]`) and takes the difference of
-the arms' weighted means, the weights normalised within each arm (`iow`;
-Tipton and Hartman 2023, eq. 3.10). The first is right when the outcome
-model is, the second when the sampling model is. Standard errors come
-from `nboot` bootstrap draws of the rows within the trial and within the
-rest, a draw whose fit fails left out (`nfail`), with normal intervals
-at `level`.
+The target \\\mathcal{T}\\ is the rows outside the trial
+(`target = "transport"`) or all rows, trial included (`"generalize"`).
+With \\\hat\mu_a(x)\\ the least-squares fit of the outcome on an
+intercept and `x` in arm \\a\\ of the trial, the outcome-model estimate
+is \$\$\hat\tau\_{om} = \frac{1}{\|\mathcal{T}\|} \sum\_{i \in
+\mathcal{T}} \\\hat\mu_1(x_i) - \hat\mu_0(x_i)\\.\$\$ Inverse odds
+weighting gives each trial unit the weight of
+[`gensw()`](https://rootcoder007.github.io/crimlab/reference/gensw.md),
+\\w_i = (1 - p_i) / p_i\\ to transport and \\1 / p_i\\ to generalise,
+with \\p_i\\ the logistic sampling score (the probability of being in
+the trial given `x`) trimmed to \\\[\mathrm{trim}, 1 -
+\mathrm{trim}\]\\, and takes the difference of the arms' weighted means
+(Tipton and Hartman 2023, eq. 3.10): \$\$\hat\tau\_{iow} =
+\frac{\sum\_{s_i = 1, d_i = 1} w_i y_i}{\sum\_{s_i = 1, d_i = 1} w_i} -
+\frac{\sum\_{s_i = 1, d_i = 0} w_i y_i}{\sum\_{s_i = 1, d_i = 0}
+w_i}.\$\$ The first is right when the outcome model is (here linear in
+`x` within each arm), the second when the sampling model is. Both need
+every target unit to resemble some trial units (positivity: no \\p_i\\
+near 0) and the effect to depend on no covariate missing from `x`.
+Standard errors are the standard deviations (on \\B - 1\\) of the
+estimates over \\B\\ = `nboot` bootstrap draws of the rows within the
+trial and within the rest, a draw whose fit fails left out (`nfail`);
+intervals are \\\hat\tau \pm z\_{1 - \alpha/2}\\ \mathrm{se}\\, with
+\\1 - \alpha\\ the `level`. The estimate is an average effect for the
+target population, not the effect for any one person in it.
+
+Errors: columns that do not exist, are not numbers, or repeat; `s` not 0
+or 1, or not marking units both in and out of the trial; `y` or `d`
+missing in the trial; `d` not 0 or 1 in the trial, or with one arm only;
+covariates missing; `trim` not from 0 to below 0.5; `nboot` or `seed`
+out of range; a fit that fails on the data.
+
+**Notation.** Rows \\i\\ with \\s_i \in \\0, 1\\\\ (in the trial),
+covariates \\x_i\\, and in the trial treatment \\d_i\\ and outcome
+\\y_i\\; the estimand is \\\tau = E\[Y(1) - Y(0) \mid i \in
+\mathcal{T}\]\\.
+
+**Algorithm.** Closed-form least squares per arm; the sampling score by
+logistic regression as in
+[`gensw()`](https://rootcoder007.github.io/crimlab/reference/gensw.md);
+the stratified bootstrap draws from `seed`.
+
+**Assumptions.** As stated above: randomisation within the trial,
+exchangeability of trial and target given \\x\\ (no effect modifier left
+out), positivity, and the working model of each estimator.
 
 ## References
 

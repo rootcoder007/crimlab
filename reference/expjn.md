@@ -34,11 +34,12 @@ summary(object, ...)
 
 - by:
 
-  The names of the key columns, in both tables.
+  The names of the key columns, in both tables (default
+  `c("area", "day")`).
 
 - ...:
 
-  Not used.
+  Not used here.
 
 - object, x:
 
@@ -46,11 +47,17 @@ summary(object, ...)
 
 ## Value
 
-An object of class `expjn`, a list: `data`, the joined table (the
-outcome table's columns, then the exposure's other columns); `nout`,
-`nexp`; `unout`, the keys of the outcome rows left out.
+An object of class `expjn`, a list: `data`, the joined table (an inner
+join: the outcome rows that have an exposure, in the outcome table's
+order, with its columns and types, then the exposure's other columns
+with theirs; row names reset); `nout` and `nexp` (integer counts of the
+outcome rows without an exposure and of the exposure rows without an
+outcome); `unout`, a data frame of the key columns of the outcome rows
+left out, in their order.
 [`summary()`](https://rdrr.io/r/base/summary.html) returns the counts as
-a data frame.
+a data frame. Nothing is computed: values are copied. In the example,
+outcome row (`b`, 2) has no exposure, so `data` has three rows, `nout`
+is 1 and `nexp` 0.
 
 ## Details
 
@@ -60,6 +67,12 @@ are left out of `data` and counted in `nout` (their keys in `unout`);
 exposure rows without an outcome are counted in `nexp`. Keys are
 compared as text, so a day given as a date in one table must be a date
 in the other.
+
+Errors: `expo` or `outc` not a data frame; `by` not names, or with
+duplicates; a key column missing from either table, or with missing
+values; `expo` with no column besides the keys; a column other than the
+keys in both tables; duplicate keys in either table; no outcome row with
+an exposure.
 
 ## See also
 

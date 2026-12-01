@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -217,6 +226,735 @@ divide it by the design effects.</p>
 <span><span class="co">#&gt;      rs2 3.134 1.926    NA 0.19750</span></span>
 <span><span class="co">#&gt;        f 1.627 1.926 19.26 0.22264</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="stratified-random-sample-allocation-and-draw">Stratified random sample: allocation and draw<a class="anchor" aria-label="anchor" href="#stratified-random-sample-allocation-and-draw"></a>
+</h3>
+<p><code><a href="../reference/strsmp.html">strsmp()</a></code>: Plans and draws a stratified random sample
+from a frame: the total sample size <code>n</code> is shared out among
+the strata, then the units of each stratum are drawn without replacement
+from a seed, so that the same seed gives the same rows in R and on the
+command line. The result carries the columns that <code><a href="../reference/svymx.html">svymx()</a></code>
+takes for its <code>w</code>, <code>strata</code> and <code>fpc</code>
+arguments.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># a frame of 900 addresses in three districts</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">fr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>dist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"east"</span>, <span class="st">"north"</span>, <span class="st">"west"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">300</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 victim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">900</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span><span class="op">)</span>,</span>
+<span>                                             <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">300</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/strsmp.html">strsmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">dist</span>, <span class="fl">90</span>, seed <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="va">alloc</span></span>
+<span><span class="co">#&gt;   stratum   N  x  n   f  w</span></span>
+<span><span class="co">#&gt; 1    east 500 50 50 0.1 10</span></span>
+<span><span class="co">#&gt; 2   north 300 30 30 0.1 10</span></span>
+<span><span class="co">#&gt; 3    west 100 10 10 0.1 10</span></span>
+<span><span class="co"># Neyman allocation, from guessed standard deviations</span></span>
+<span><span class="fu"><a href="../reference/strsmp.html">strsmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">dist</span>, <span class="fl">90</span>, <span class="st">"neyman"</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.49</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">11</span><span class="op">)</span><span class="op">$</span><span class="va">alloc</span></span>
+<span><span class="co">#&gt;   stratum   N        x  n         f         w</span></span>
+<span><span class="co">#&gt; 1    east 500 42.31975 42 0.0840000 11.904762</span></span>
+<span><span class="co">#&gt; 2   north 300 33.85580 34 0.1133333  8.823529</span></span>
+<span><span class="co">#&gt; 3    west 100 13.82445 14 0.1400000  7.142857</span></span>
+<span><span class="co"># the drawn rows into svymx()</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">draw</span></span>
+<span><span class="fu"><a href="../reference/svymx.html">svymx</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">victim</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">row</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">stratum</span>, fpc <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">fpc</span>, stat <span class="op">=</span> <span class="st">"prop"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; svymx: prop, 90 respondents, 3 strata, 90 first-stage units</span></span>
+<span><span class="co">#&gt;  dom       est         se        lo        hi       cv  n df</span></span>
+<span><span class="co">#&gt;  all 0.1777778 0.03772743 0.1027904 0.2527651 21.22168 90 87</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/strsmp.html">strsmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">dist</span>, <span class="fl">2000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : strsmp: `n` must be at most 900, the units of the frame.</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svymx.html">svymx</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">victim</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">row</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">stratum</span>, fpc <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">fpc</span>, stat <span class="op">=</span> <span class="st">"prop"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/strsmp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="cluster-and-two-stage-sample-with-its-design-effect">Cluster and two-stage sample, with its design effect<a class="anchor" aria-label="anchor" href="#cluster-and-two-stage-sample-with-its-design-effect"></a>
+</h3>
+<p><code><a href="../reference/clssmp.html">clssmp()</a></code>: Draws a sample of clusters (blocks, schools,
+police divisions) from a frame of units, then units within each drawn
+cluster, from a seed, so that the same seed gives the same rows in R and
+on the command line; and gives the design effect of the clustering for
+an intracluster correlation. The result carries the columns that
+<code><a href="../reference/svymx.html">svymx()</a></code> takes for its <code>w</code>, <code>psu</code> and
+<code>fpc</code> arguments.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># 40 blocks of 10 to 60 households</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">fr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>block <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"b%02d"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span>,</span>
+<span>                             <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">10</span><span class="op">:</span><span class="fl">60</span>, <span class="fl">40</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fr</span><span class="op">$</span><span class="va">victim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">fr</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">0.15</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/clssmp.html">clssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">block</span>, <span class="fl">8</span>, m <span class="op">=</span> <span class="fl">5</span>, size <span class="op">=</span> <span class="st">"pps"</span>, rho <span class="op">=</span> <span class="fl">0.05</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="va">clus</span></span>
+<span><span class="co">#&gt;   psu  M       pi1 m        pi2</span></span>
+<span><span class="co">#&gt; 1 b04 20 0.1206637 5 0.25000000</span></span>
+<span><span class="co">#&gt; 2 b09 28 0.1689291 5 0.17857143</span></span>
+<span><span class="co">#&gt; 3 b14 25 0.1508296 5 0.20000000</span></span>
+<span><span class="co">#&gt; 4 b19 31 0.1870287 5 0.16129032</span></span>
+<span><span class="co">#&gt; 5 b24 60 0.3619910 5 0.08333333</span></span>
+<span><span class="co">#&gt; 6 b29 32 0.1930618 5 0.15625000</span></span>
+<span><span class="co">#&gt; 7 b33 25 0.1508296 5 0.20000000</span></span>
+<span><span class="co">#&gt; 8 b38 29 0.1749623 5 0.17241379</span></span>
+<span><span class="va">s</span><span class="op">$</span><span class="va">des</span></span>
+<span><span class="co">#&gt;   clusters  n mbar  rho deff     neff df</span></span>
+<span><span class="co">#&gt; 1        8 40    5 0.05  1.2 33.33333  7</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/clssmp.html">clssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">block</span>, <span class="fl">10</span>, frac <span class="op">=</span> <span class="fl">0.2</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">$</span><span class="va">draw</span></span>
+<span><span class="fu"><a href="../reference/svymx.html">svymx</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">victim</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">row</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, psu <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">psu</span>, fpc <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">fpc</span>, stat <span class="op">=</span> <span class="st">"prop"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; svymx: prop, 64 respondents, 1 strata, 10 first-stage units</span></span>
+<span><span class="co">#&gt;  dom       est         se         lo        hi       cv  n df</span></span>
+<span><span class="co">#&gt;  all 0.2011106 0.04780045 0.09297844 0.3092427 23.76824 64  9</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/clssmp.html">clssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">block</span>, <span class="fl">8</span>, m <span class="op">=</span> <span class="fl">5</span>, frac <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : clssmp: give `m` or `frac`, not both.</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svymx.html">svymx</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">victim</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">row</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, psu <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">psu</span>, fpc <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">fpc</span>, stat <span class="op">=</span> <span class="st">"prop"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/clssmp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="join-the-household-person-and-incident-files-of-the-ncvs">Join the household, person and incident files of the NCVS<a class="anchor" aria-label="anchor" href="#join-the-household-person-and-incident-files-of-the-ncvs"></a>
+</h3>
+<p><code><a href="../reference/ncvjn.html">ncvjn()</a></code>: The National Crime Victimization Survey (NCVS)
+of the United States comes as three files: one record per household per
+interview, one per person aged 12 or older per interview, one per
+victimisation reported. A household is identified by <code>IDHH</code>,
+a person by <code>IDPER</code>, and an interview (a reporting period:
+households are interviewed every six months for three years) by
+<code>YEARQ</code>, the year and quarter; a household or person record
+is unique only with <code>YEARQ</code> (Shook-Sa, Couzens and Berzofsky
+2015, section 1). <code><a href="../reference/ncvjn.html">ncvjn()</a></code> joins them at the unit asked for
+and attaches the weights of that unit under plain names, with the series
+count of the Bureau of Justice Statistics (BJS).</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"h1"</span>, <span class="st">"h2"</span><span class="op">)</span>, YEARQ <span class="op">=</span> <span class="fl">2022.1</span>,</span>
+<span>                 WGTHHCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="fl">1700</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">per</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"h1"</span>, <span class="st">"h1"</span>, <span class="st">"h2"</span><span class="op">)</span>, IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p1"</span>, <span class="st">"p2"</span>, <span class="st">"p3"</span><span class="op">)</span>,</span>
+<span>                  YEARQ <span class="op">=</span> <span class="fl">2022.1</span>, WGTPERCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1400</span>, <span class="fl">1600</span>, <span class="fl">1800</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"h1"</span>, <span class="st">"h1"</span>, <span class="st">"h2"</span><span class="op">)</span>, IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p1"</span>, <span class="st">"p1"</span>, <span class="st">"p3"</span><span class="op">)</span>,</span>
+<span>  YEARQ <span class="op">=</span> <span class="fl">2022.1</span>, WGTVICCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2800</span>, <span class="fl">2800</span>, <span class="fl">3600</span><span class="op">)</span>,</span>
+<span>  V4016 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span>, <span class="fl">1</span><span class="op">)</span>, V4017 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) 1-5 incidents"</span>, <span class="st">"(2) 6 or more"</span>,</span>
+<span>  <span class="st">"(1) 1-5 incidents"</span><span class="op">)</span>, V4018 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="st">"(1) Similar"</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>  V4019 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="st">"(2) No (is a series)"</span>, <span class="cn">NA</span><span class="op">)</span>, V4529 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">17</span>, <span class="fl">20</span>, <span class="fl">56</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ncvjn.html">ncvjn</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">per</span>, <span class="va">hh</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   IDHH IDPER  YEARQ WGTVICCY V4016             V4017       V4018                V4019</span></span>
+<span><span class="co">#&gt; 1   h1    p1 2022.1     2800     1 (1) 1-5 incidents        &lt;NA&gt;                 &lt;NA&gt;</span></span>
+<span><span class="co">#&gt; 2   h1    p1 2022.1     2800    12     (2) 6 or more (1) Similar (2) No (is a series)</span></span>
+<span><span class="co">#&gt; 3   h2    p3 2022.1     3600     1 (1) 1-5 incidents        &lt;NA&gt;                 &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;   V4529 wvic nser  wser WGTPERCY wper WGTHHCY  whh</span></span>
+<span><span class="co">#&gt; 1    17 2800    1  2800     1400 1400    1500 1500</span></span>
+<span><span class="co">#&gt; 2    20 2800   10 28000     1400 1400    1500 1500</span></span>
+<span><span class="co">#&gt; 3    56 3600    1  3600     1800 1800    1700 1700</span></span>
+<span><span class="fu"><a href="../reference/ncvjn.html">ncvjn</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">per</span>, <span class="va">hh</span>, unit <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   IDHH IDPER  YEARQ WGTPERCY wper nvic   vwt WGTHHCY  whh year</span></span>
+<span><span class="co">#&gt; 1   h1    p1 2022.1     1400 1400   11 30800    1500 1500 2022</span></span>
+<span><span class="co">#&gt; 2   h1    p2 2022.1     1600 1600    0     0    1500 1500 2022</span></span>
+<span><span class="co">#&gt; 3   h2    p3 2022.1     1800 1800    1  3600    1700 1700 2022</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/ncvjn.html">ncvjn</a></span><span class="op">(</span><span class="va">inc</span>, unit <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : ncvjn: `per` is needed for unit "person".</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="victimisation-rates-and-totals-from-the-ncvs-the-way-bjs-computes-them">Victimisation rates and totals from the NCVS, the way BJS computes
+them<a class="anchor" aria-label="anchor" href="#victimisation-rates-and-totals-from-the-ncvs-the-way-bjs-computes-them"></a>
+</h3>
+<p><code><a href="../reference/ncvrt.html">ncvrt()</a></code>: The rate of a type of crime per 1,000 persons
+aged 12 or older (personal crimes) or per 1,000 households (property
+crimes), or the number of victimisations, by collection year (or pooled
+years) and by a characteristic of the victim, with standard errors that
+respect the survey’s design, intervals and the reliability flag of the
+Bureau of Justice Statistics (BJS).</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">np</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
+<span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"p%03d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"h%03d"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, YEARQ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2009.1</span>, <span class="fl">2010.1</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">np</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  WGTPERCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">800</span>, <span class="fl">1600</span><span class="op">)</span>, V2117 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V2118 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V3018 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Male"</span>, <span class="st">"(2) Female"</span><span class="op">)</span>, <span class="va">np</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDPER</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, IDHH <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDHH</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, YEARQ <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">YEARQ</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>,</span>
+<span>  WGTVICCY <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pop</span><span class="op">$</span><span class="va">WGTPERCY</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, V4016 <span class="op">=</span> <span class="fl">1</span>, V4017 <span class="op">=</span> <span class="fl">1</span>, V4018 <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  V4019 <span class="op">=</span> <span class="cn">NA</span>, V4529 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">23</span>, <span class="fl">31</span><span class="op">:</span><span class="fl">59</span><span class="op">)</span>, <span class="fl">60</span>, <span class="cn">TRUE</span><span class="op">)</span>, V4022 <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># the rate per 1,000 with the log interval, which stays above 0</span></span>
+<span><span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"violent"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year      rate       se        lo       hi       cv nvic   n        N df  flag</span></span>
+<span><span class="co">#&gt; 1 2009 194.26009 45.68538 115.02993 328.0623 23.51764   18 200 237418.0 10 FALSE</span></span>
+<span><span class="co">#&gt; 2 2010  75.88185 23.25769  38.33088 150.2197 30.64987    7 200 241153.9 10  TRUE</span></span>
+<span><span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"violent"</span>, by <span class="op">=</span> <span class="st">"V3018"</span>, year <span class="op">=</span> <span class="fl">2010</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year      group     rate       se       lo       hi       cv nvic   n        N df</span></span>
+<span><span class="co">#&gt; 1 2010   (1) Male 53.35769 36.99891 11.38160 250.1444 69.34129    2  97 116430.4 10</span></span>
+<span><span class="co">#&gt; 2 2010 (2) Female 96.90835 46.46656 33.29462 282.0644 47.94897    5 103 124723.4 10</span></span>
+<span><span class="co">#&gt;   flag</span></span>
+<span><span class="co">#&gt; 1 TRUE</span></span>
+<span><span class="co">#&gt; 2 TRUE</span></span>
+<span><span class="co"># the two years pooled, the number of victimisations by replication</span></span>
+<span><span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"violent"</span>, est <span class="op">=</span> <span class="st">"total"</span>, pool <span class="op">=</span> <span class="fl">2009</span><span class="op">:</span><span class="fl">2010</span>, var <span class="op">=</span> <span class="st">"brr"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        pool    total      se       lo       hi      cv nvic   n        N df  flag</span></span>
+<span><span class="co">#&gt; 1 2009-2010 64420.04 15209.7 38067.34 109015.8 23.6102   25 400 478571.9 10 FALSE</span></span>
+<span><span class="co"># the percentage of persons victimised, and the method before 2023</span></span>
+<span><span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"violent"</span>, est <span class="op">=</span> <span class="st">"prev"</span>, year <span class="op">=</span> <span class="fl">2010</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year     prev       se       lo       hi       cv      rse    vict      sev nvic   n</span></span>
+<span><span class="co">#&gt; 1 2010 7.588185 2.234047 3.880916 14.30962 29.44113 11.41758 18299.2 5670.357    7 200</span></span>
+<span><span class="co">#&gt;          N df flag</span></span>
+<span><span class="co">#&gt; 1 241153.9 10 TRUE</span></span>
+<span><span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"violent"</span>, est <span class="op">=</span> <span class="st">"prev"</span>, year <span class="op">=</span> <span class="fl">2010</span>, prev <span class="op">=</span> <span class="st">"old"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year     prev       se       lo       hi       cv      rse     vict      sev nvic   n</span></span>
+<span><span class="co">#&gt; 1 2010 3.794092 1.162884 1.902301 7.424829 30.64987 9.368107 9149.601 2835.178    7 200</span></span>
+<span><span class="co">#&gt;          N df flag</span></span>
+<span><span class="co">#&gt; 1 241153.9 10 TRUE</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"burglary"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : ncvrt: `pop` has no column WGTHHCY.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="percentages-of-ncvs-victimisations-with-a-characteristic">Percentages of NCVS victimisations with a characteristic<a class="anchor" aria-label="anchor" href="#percentages-of-ncvs-victimisations-with-a-characteristic"></a>
+</h3>
+<p><code><a href="../reference/ncvpc.html">ncvpc()</a></code>: The percentage of the victimisations of a type
+of crime that have a characteristic (reported to the police, committed
+with a weapon), by collection year (or pooled years) and by a
+characteristic of the victim, with its Taylor or replication standard
+error, the logit interval and the reliability flag of the Bureau of
+Justice Statistics.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">np</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
+<span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"p%03d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"h%03d"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, YEARQ <span class="op">=</span> <span class="fl">2010.1</span>, WGTPERCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">800</span>, <span class="fl">1600</span><span class="op">)</span>,</span>
+<span>  V2117 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V2118 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V3018 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Male"</span>, <span class="st">"(2) Female"</span><span class="op">)</span>, <span class="va">np</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">80</span><span class="op">)</span></span>
+<span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDPER</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, IDHH <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDHH</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, YEARQ <span class="op">=</span> <span class="fl">2010.1</span>,</span>
+<span>  WGTVICCY <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pop</span><span class="op">$</span><span class="va">WGTPERCY</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, V4016 <span class="op">=</span> <span class="fl">1</span>, V4017 <span class="op">=</span> <span class="fl">1</span>, V4018 <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  V4019 <span class="op">=</span> <span class="cn">NA</span>, V4529 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="fl">80</span>, <span class="cn">TRUE</span><span class="op">)</span>, V4022 <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  V4399 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Yes"</span>, <span class="st">"(2) No"</span><span class="op">)</span>, <span class="fl">80</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># the percentage of violent victimisations reported to the police</span></span>
+<span><span class="fu"><a href="../reference/ncvpc.html">ncvpc</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"V4399"</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year       pc       se       lo       hi       cv      rse nvic df  flag  zero</span></span>
+<span><span class="co">#&gt; 1 2010 60.35433 4.973118 48.92915 70.75144 8.239869 13.55822   80 10 FALSE FALSE</span></span>
+<span><span class="fu"><a href="../reference/ncvpc.html">ncvpc</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"V4399"</span>, <span class="fl">1</span>, by <span class="op">=</span> <span class="st">"V3018"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year      group       pc       se       lo       hi       cv      rse nvic df  flag</span></span>
+<span><span class="co">#&gt; 1 2010   (1) Male 67.61116 7.507581 49.30188 81.75514 11.10406 20.56096   36 10 FALSE</span></span>
+<span><span class="co">#&gt; 2 2010 (2) Female 54.30115 8.133991 36.40384 71.15293 14.97941 22.72913   44 10 FALSE</span></span>
+<span><span class="co">#&gt;    zero</span></span>
+<span><span class="co">#&gt; 1 FALSE</span></span>
+<span><span class="co">#&gt; 2 FALSE</span></span>
+<span><span class="co"># every code of the column in one call</span></span>
+<span><span class="fu"><a href="../reference/ncvpc.html">ncvpc</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"V4399"</span>, val <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year val       pc       se       lo       hi        cv      rse nvic df  flag  zero</span></span>
+<span><span class="co">#&gt; 1 2010   1 60.35433 4.973118 48.92915 70.75144  8.239869 13.55822   80 10 FALSE FALSE</span></span>
+<span><span class="co">#&gt; 2 2010   2 39.64567 4.973118 29.24856 51.07085 12.543914 13.55822   80 10 FALSE FALSE</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="test-of-the-difference-between-two-ncvs-estimates">Test of the difference between two NCVS estimates<a class="anchor" aria-label="anchor" href="#test-of-the-difference-between-two-ncvs-estimates"></a>
+</h3>
+<p><code><a href="../reference/ncvdf.html">ncvdf()</a></code>: Whether two victimisation rates, totals,
+prevalences, numbers of incidents or percentages of the National Crime
+Victimization Survey differ: two years, two poolings of years, or two
+groups of victims in the same years, with the covariance of the two
+estimates taken from the design.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">np</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
+<span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"p%03d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"h%03d"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, YEARQ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2004.1</span>, <span class="fl">2005.1</span>, <span class="fl">2011.1</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">np</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  WGTPERCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">800</span>, <span class="fl">1600</span><span class="op">)</span>, V2117 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V2118 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V3018 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Male"</span>, <span class="st">"(2) Female"</span><span class="op">)</span>, <span class="va">np</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">90</span><span class="op">)</span></span>
+<span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDPER</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, IDHH <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDHH</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, YEARQ <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">YEARQ</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>,</span>
+<span>  WGTVICCY <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pop</span><span class="op">$</span><span class="va">WGTPERCY</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, V4016 <span class="op">=</span> <span class="fl">1</span>, V4017 <span class="op">=</span> <span class="fl">1</span>, V4018 <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  V4019 <span class="op">=</span> <span class="cn">NA</span>, V4529 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="fl">90</span>, <span class="cn">TRUE</span><span class="op">)</span>, V4022 <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># 2004 and 2005 share their first-stage units; 2011 is independent</span></span>
+<span><span class="fu"><a href="../reference/ncvdf.html">ncvdf</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="fl">2004</span>, <span class="fl">2005</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      a    b       ea      sea       eb      seb      diff       se        z         p</span></span>
+<span><span class="co">#&gt; 1 2004 2005 276.5393 48.39636 357.8399 28.85422 -81.30059 62.45413 1.301765 0.1929968</span></span>
+<span><span class="fu"><a href="../reference/ncvdf.html">ncvdf</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2004</span>, <span class="fl">2005</span><span class="op">)</span>, <span class="fl">2011</span>, est <span class="op">=</span> <span class="st">"total"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;           a    b       ea      sea       eb      seb     diff       se        z</span></span>
+<span><span class="co">#&gt; 1 2004-2005 2011 151949.9 11691.45 67587.41 16121.57 84362.47 19914.69 4.236192</span></span>
+<span><span class="co">#&gt;              p</span></span>
+<span><span class="co">#&gt; 1 2.273419e-05</span></span>
+<span><span class="fu"><a href="../reference/ncvdf.html">ncvdf</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="fl">2004</span>, <span class="fl">2011</span>, est <span class="op">=</span> <span class="st">"prev"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      a    b       ea      sea       eb      seb      diff       se          z         p</span></span>
+<span><span class="co">#&gt; 1 2004 2011 27.65393 4.063088 27.39336 5.410231 0.2605733 6.766039 0.03851194 0.9692795</span></span>
+<span><span class="fu"><a href="../reference/ncvdf.html">ncvdf</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="fl">2011</span>, <span class="fl">2011</span>, by <span class="op">=</span> <span class="st">"V3018"</span>,</span>
+<span>      grp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Male"</span>, <span class="st">"(2) Female"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      a    b       ga         gb       ea      sea       eb      seb    diff       se</span></span>
+<span><span class="co">#&gt; 1 2011 2011 (1) Male (2) Female 321.0073 88.24864 221.2568 61.83569 99.7505 90.24824</span></span>
+<span><span class="co">#&gt;         z         p</span></span>
+<span><span class="co">#&gt; 1 1.10529 0.2690339</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="ncvs-standard-errors-from-generalised-variance-functions">NCVS standard errors from generalised variance functions<a class="anchor" aria-label="anchor" href="#ncvs-standard-errors-from-generalised-variance-functions"></a>
+</h3>
+<p><code><a href="../reference/ncvgvf.html">ncvgvf()</a></code>: The standard error, interval and relative
+standard error of a published victimisation total, percentage or rate of
+the National Crime Victimization Survey from the parameters of its
+generalised variance functions (GVFs), single-year or pooled, and the
+GVF test of the difference between two estimates. It works on summary
+numbers: no microdata.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># violent victimisations in 2012, the overall personal-crime parameters</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fl">6842593</span>, a <span class="op">=</span> <span class="op">-</span><span class="fl">0.00025343</span>, b <span class="op">=</span> <span class="fl">6439</span>, c <span class="op">=</span> <span class="fl">3.704</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       est           a    b     c       se      lo      hi       cv</span></span>
+<span><span class="co">#&gt; 1 6842593 -0.00025343 6439 3.704 313834.1 6254326 7486191 4.586479</span></span>
+<span><span class="co"># 2011 against 2012, two consecutive years: rho = 0.11</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5812523</span>, <span class="fl">6842593</span><span class="op">)</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.00060211</span>, <span class="op">-</span><span class="fl">0.00025343</span><span class="op">)</span>,</span>
+<span>       b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2439</span>, <span class="fl">6439</span><span class="op">)</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9.511</span>, <span class="fl">3.704</span><span class="op">)</span>, test <span class="op">=</span> <span class="cn">TRUE</span>, rho <span class="op">=</span> <span class="fl">0.11</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        ea      sea      eb      seb     diff       se        z          p</span></span>
+<span><span class="co">#&gt; 1 5812523 356534.3 6842593 313834.1 -1030070 448321.5 2.297614 0.02158374</span></span>
+<span><span class="co"># household burglaries of 2010 to 2012, pooled</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fl">10554559</span>, a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.00020353</span>, <span class="op">-</span><span class="fl">0.00028723</span>, <span class="op">-</span><span class="fl">0.00020722</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>       b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2450</span>, <span class="fl">4182</span>, <span class="fl">2345</span><span class="op">)</span><span class="op">)</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.035</span>, <span class="fl">2.809</span>, <span class="fl">2.116</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>       rhoy <span class="op">=</span> <span class="fl">0.14</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        est             a        b        c       se      lo       hi      cv</span></span>
+<span><span class="co">#&gt; 1 10554559 -9.564911e-05 3690.544 1.651992 291449.3 9998512 11141530 2.76136</span></span>
+<span><span class="co"># the rate of simple assault in 2012 per 1,000 persons</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fl">18.2</span>, <span class="fl">261996322</span>, b <span class="op">=</span> <span class="fl">6439</span>, c <span class="op">=</span> <span class="fl">3.704</span>, est <span class="op">=</span> <span class="st">"rate"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    est a    b     c        se      lo       hi      cv</span></span>
+<span><span class="co">#&gt; 1 18.2 0 6439 3.704 0.9618827 16.4091 20.18636 5.28507</span></span>
+<span><span class="co"># the same from the bundled tables</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fl">6842593</span>, year <span class="op">=</span> <span class="fl">2012</span>, set <span class="op">=</span> <span class="st">"person"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       est           a    b     c       se      lo      hi       cv</span></span>
+<span><span class="co">#&gt; 1 6842593 -0.00025343 6439 3.704 313834.1 6254326 7486191 4.586479</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5812523</span>, <span class="fl">6842593</span><span class="op">)</span>, year <span class="op">=</span> <span class="fl">2011</span><span class="op">:</span><span class="fl">2012</span>, set <span class="op">=</span> <span class="st">"person"</span>,</span>
+<span>       crime <span class="op">=</span> <span class="st">"violent"</span>, test <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        ea      sea      eb      seb     diff       se        z          p</span></span>
+<span><span class="co">#&gt; 1 5812523 356534.3 6842593 313834.1 -1030070 448321.5 2.297614 0.02158374</span></span>
+<span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span><span class="fl">10554559</span>, year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">2010</span><span class="op">:</span><span class="fl">2012</span><span class="op">)</span>, set <span class="op">=</span> <span class="st">"property"</span>,</span>
+<span>       crime <span class="op">=</span> <span class="st">"burglary"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;        est             a        b        c       se      lo       hi      cv</span></span>
+<span><span class="co">#&gt; 1 10554559 -9.564911e-05 3690.544 1.651992 291449.3 9998512 11141530 2.76136</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/ncvgvf.html">ncvgvf</a></span><span class="op">(</span>table <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">par</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   year      set           a    b     c</span></span>
+<span><span class="co">#&gt; 1 1993   person -0.00042893 6085 5.818</span></span>
+<span><span class="co">#&gt; 2 1993     pdom -0.00073642 3923 9.934</span></span>
+<span><span class="co">#&gt; 3 1993 property -0.00034948  838 3.406</span></span>
+<span><span class="co">#&gt; 4 1993  propdom -0.00033613 2011 3.019</span></span>
+<span><span class="co">#&gt; 5 1994   person -0.00040854 2864 5.768</span></span>
+<span><span class="co">#&gt; 6 1994     pdom -0.00051953 2838 7.021</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="ncvs-estimates-for-states-and-other-areas-with-bjss-evaluation-criteria">NCVS estimates for states and other areas, with BJS’s evaluation
+criteria<a class="anchor" aria-label="anchor" href="#ncvs-estimates-for-states-and-other-areas-with-bjss-evaluation-criteria"></a>
+</h3>
+<p><code><a href="../reference/ncvst.html">ncvst()</a></code>: Victimisation rates, totals or percentages of
+the National Crime Victimization Survey (NCVS) for each area of a column
+of the caller’s file (a state, or any other area), pooled over years,
+with Taylor standard errors, the evaluation criteria of the Bureau of
+Justice Statistics (BJS) for state-level estimates, a verdict per area,
+the mitigation the guide recommends, and the tests of differences
+between areas and over time: the method of the guide of Moore and
+Berzofsky (2023), which accompanies <em>Criminal Victimization in the 22
+Largest States, 2017-2019</em> (Kena and Morgan 2023).</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">np</span> <span class="op">&lt;-</span> <span class="fl">720</span></span>
+<span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"p%03d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"h%03d"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, YEARQ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2017</span><span class="op">:</span><span class="fl">2019</span> <span class="op">+</span> <span class="fl">0.1</span>, each <span class="op">=</span> <span class="va">np</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  WGTPERCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">800</span>, <span class="fl">1600</span><span class="op">)</span>, V2117 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V2118 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">6</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  AREA <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">12</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">90</span><span class="op">)</span></span>
+<span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDPER</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, IDHH <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDHH</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, YEARQ <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">YEARQ</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>,</span>
+<span>  WGTVICCY <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pop</span><span class="op">$</span><span class="va">WGTPERCY</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, V4016 <span class="op">=</span> <span class="fl">1</span>, V4017 <span class="op">=</span> <span class="fl">1</span>, V4018 <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  V4019 <span class="op">=</span> <span class="cn">NA</span>, V4529 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="fl">90</span>, <span class="cn">TRUE</span><span class="op">)</span>, V4022 <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># the three years pooled, one rate per area, with the criteria</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ncvst.html">ncvst</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"AREA"</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">est</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"rate"</span>, <span class="st">"se"</span>, <span class="st">"cv"</span>, <span class="st">"nvic"</span>, <span class="st">"top"</span>, <span class="st">"vrd"</span>, <span class="st">"mit"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   group     rate       se       cv nvic      top  vrd mit</span></span>
+<span><span class="co">#&gt; 1     A 233.2455 64.06382 27.46626   28 4.727483 none    </span></span>
+<span><span class="co">#&gt; 2     B 301.0760 37.32395 12.39685   35 3.688316 none    </span></span>
+<span><span class="co">#&gt; 3     C 233.0524 40.07252 17.19464   27 4.724789 none</span></span>
+<span><span class="co"># with the coverage and response of two subdomains, and the tests</span></span>
+<span><span class="va">cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>area <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, sub <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"male"</span>, <span class="st">"female"</span>,</span>
+<span>                  <span class="st">"male"</span><span class="op">)</span>, wt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">95</span>, <span class="fl">120</span>, <span class="fl">99</span><span class="op">)</span>, ctl <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">rsp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>area <span class="op">=</span> <span class="st">"A"</span>, var <span class="op">=</span> <span class="st">"sex"</span>, lvl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"male"</span>, <span class="st">"female"</span><span class="op">)</span>,</span>
+<span>                  elig <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">50</span><span class="op">)</span>, resp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ncvst.html">ncvst</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"AREA"</span>, cov <span class="op">=</span> <span class="va">cov</span>, rsp <span class="op">=</span> <span class="va">rsp</span>, rbmax <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>           test <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">est</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"group"</span>, <span class="st">"cov"</span>, <span class="st">"rr"</span>, <span class="st">"rb"</span>, <span class="st">"vrd"</span>, <span class="st">"mit"</span>, <span class="st">"asd"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   group   cov   rr   rb     vrd                mit                     asd</span></span>
+<span><span class="co">#&gt; 1     A  TRUE TRUE TRUE caution collapse &gt; exclude 2.1 2.2 2.3 2.4 2.5 2.6</span></span>
+<span><span class="co">#&gt; 2     B FALSE   NA   NA    none                            2.1 2.4 2.5 2.6</span></span>
+<span><span class="co">#&gt; 3     C    NA   NA   NA    none                                2.4 2.5 2.6</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">rsp</span></span>
+<span><span class="co">#&gt;   area var    lvl elig resp rr code   rrf       pr ps        rb  rbf</span></span>
+<span><span class="co">#&gt; 1    A sex   male   50   30 60    3  TRUE 42.85714 50 -14.28571 TRUE</span></span>
+<span><span class="co">#&gt; 2    A sex female   50   40 80    5 FALSE 57.14286 50  14.28571 TRUE</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">cmp</span></span>
+<span><span class="co">#&gt;           a         b ga gb       ea      sea       eb      seb        diff       se</span></span>
+<span><span class="co">#&gt; 1 2017-2019 2017-2019  A  B 233.2455 64.06382 301.0760 37.32395 -67.8304734 84.32226</span></span>
+<span><span class="co">#&gt; 2 2017-2019 2017-2019  A  C 233.2455 64.06382 233.0524 40.07252   0.1931799 61.06700</span></span>
+<span><span class="co">#&gt; 3 2017-2019 2017-2019  B  C 301.0760 37.32395 233.0524 40.07252  68.0236533 52.15574</span></span>
+<span><span class="co">#&gt;              t df         p</span></span>
+<span><span class="co">#&gt; 1 -0.804419493  6 0.4518421</span></span>
+<span><span class="co">#&gt; 2  0.003163408  6 0.9975785</span></span>
+<span><span class="co">#&gt; 3  1.304240884  6 0.2399466</span></span>
+<span><span class="co"># 2017-2018 against 2018-2019 within each area, on the stacked file</span></span>
+<span><span class="fu"><a href="../reference/ncvst.html">ncvst</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, <span class="st">"AREA"</span>, pool <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">2017</span><span class="op">:</span><span class="fl">2018</span>, <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span><span class="op">)</span>,</span>
+<span>      test <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">cmp</span></span>
+<span><span class="co">#&gt;           a         b ga gb       ea      sea       eb      seb       diff        se</span></span>
+<span><span class="co">#&gt; 1 2017-2018 2017-2018  A  B 271.3080 86.42299 288.1205 62.08435 -16.812558 117.12012</span></span>
+<span><span class="co">#&gt; 2 2017-2018 2017-2018  A  C 271.3080 86.42299 262.9216 42.09950   8.386342  68.23129</span></span>
+<span><span class="co">#&gt; 3 2017-2018 2017-2018  B  C 288.1205 62.08435 262.9216 42.09950  25.198900  83.99619</span></span>
+<span><span class="co">#&gt; 4 2018-2019 2018-2019  A  B 242.6134 65.44076 296.3214 53.47715 -53.707989 102.52392</span></span>
+<span><span class="co">#&gt; 5 2018-2019 2018-2019  A  C 242.6134 65.44076 237.1889 62.59266   5.424521  77.50088</span></span>
+<span><span class="co">#&gt; 6 2018-2019 2018-2019  B  C 296.3214 53.47715 237.1889 62.59266  59.132511  68.14324</span></span>
+<span><span class="co">#&gt; 7 2017-2018 2018-2019  A  A 271.3080 86.42299 242.6134 65.44076  28.694596  30.67757</span></span>
+<span><span class="co">#&gt; 8 2017-2018 2018-2019  B  B 288.1205 62.08435 296.3214 53.47715  -8.200836  62.34796</span></span>
+<span><span class="co">#&gt; 9 2017-2018 2018-2019  C  C 262.9216 42.09950 237.1889 62.59266  25.732775  55.40823</span></span>
+<span><span class="co">#&gt;             t df         p</span></span>
+<span><span class="co">#&gt; 1 -0.14354969  6 0.8905559</span></span>
+<span><span class="co">#&gt; 2  0.12291050  6 0.9061917</span></span>
+<span><span class="co">#&gt; 3  0.30000050  6 0.7742989</span></span>
+<span><span class="co">#&gt; 4 -0.52385812  6 0.6191557</span></span>
+<span><span class="co">#&gt; 5  0.06999303  6 0.9464737</span></span>
+<span><span class="co">#&gt; 6  0.86776777  6 0.4188706</span></span>
+<span><span class="co">#&gt; 7  0.93536076  6 0.3857026</span></span>
+<span><span class="co">#&gt; 8 -0.13153336  6 0.8996531</span></span>
+<span><span class="co">#&gt; 9  0.46442154  6 0.6587197</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="plots-of-ncvs-estimates-trends-and-comparisons-of-methods">Plots of NCVS estimates: trends and comparisons of methods<a class="anchor" aria-label="anchor" href="#plots-of-ncvs-estimates-trends-and-comparisons-of-methods"></a>
+</h3>
+<p><code><a href="../reference/ncvplt.html">ncvplt()</a></code>: Two plots of the results of
+<code><a href="../reference/ncvrt.html">ncvrt()</a></code>, <code><a href="../reference/ncvpc.html">ncvpc()</a></code>, <code><a href="../reference/ncvgvf.html">ncvgvf()</a></code> and
+<code><a href="../reference/ncvdf.html">ncvdf()</a></code>: the estimates over the years with their intervals,
+the figure of BJS’s bulletins, and the comparison of two methods’
+relative standard errors or p-values against the line of equality, the
+figure of the evaluation of direct variance estimation.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">np</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
+<span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"p%03d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, IDHH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"h%03d"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">np</span><span class="op">)</span><span class="op">)</span>, YEARQ <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2009</span><span class="op">:</span><span class="fl">2011</span> <span class="op">+</span> <span class="fl">0.1</span>, each <span class="op">=</span> <span class="va">np</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  WGTPERCY <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">800</span>, <span class="fl">1600</span><span class="op">)</span>, V2117 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V2118 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, each <span class="op">=</span> <span class="fl">10</span>, length.out <span class="op">=</span> <span class="va">np</span><span class="op">)</span>,</span>
+<span>  V3018 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Male"</span>, <span class="st">"(2) Female"</span><span class="op">)</span>, <span class="va">np</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">np</span>, <span class="fl">90</span><span class="op">)</span></span>
+<span><span class="va">inc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  IDPER <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDPER</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, IDHH <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">IDHH</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, YEARQ <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">YEARQ</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>,</span>
+<span>  WGTVICCY <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pop</span><span class="op">$</span><span class="va">WGTPERCY</span><span class="op">[</span><span class="va">v</span><span class="op">]</span>, V4016 <span class="op">=</span> <span class="fl">1</span>, V4017 <span class="op">=</span> <span class="fl">1</span>, V4018 <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  V4019 <span class="op">=</span> <span class="cn">NA</span>, V4529 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="fl">90</span>, <span class="cn">TRUE</span><span class="op">)</span>, V4022 <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, by <span class="op">=</span> <span class="st">"V3018"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ncvplt.html">ncvplt</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/ncvplt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Taylor against replication, as in exhibit 2.3A</span></span>
+<span><span class="fu"><a href="../reference/ncvplt.html">ncvplt</a></span><span class="op">(</span><span class="va">r</span>, <span class="fu"><a href="../reference/ncvrt.html">ncvrt</a></span><span class="op">(</span><span class="va">inc</span>, <span class="va">pop</span>, by <span class="op">=</span> <span class="st">"V3018"</span>, var <span class="op">=</span> <span class="st">"brr"</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"cmp"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/ncvplt-2.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="survey-estimates-and-variances-from-replicate-weights">Survey estimates and variances from replicate weights<a class="anchor" aria-label="anchor" href="#survey-estimates-and-variances-from-replicate-weights"></a>
+</h3>
+<p><code><a href="../reference/svyrep.html">svyrep()</a></code>: Means, totals, proportions, ratios and
+quantiles from a survey whose file carries replicate weights (bootstrap,
+mean bootstrap, balanced repeated replication, Fay’s method, jackknife)
+in place of strata and first-stage units, by domain and with the
+differences and ratios between domains; or from strata and first-stage
+units, by the stratified jackknife. It does not make bootstrap or
+balanced replicates, post-stratify, or test more than two domains at
+once.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">n</span>, use <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.3</span><span class="op">)</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">50</span>, <span class="fl">150</span><span class="op">)</span>,</span>
+<span>                sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span>, <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># 40 bootstrap replicates: rescaled resampling of the respondents</span></span>
+<span><span class="va">bw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span><span class="op">$</span><span class="va">w</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/tabulate.html" class="external-link">tabulate</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">n</span> <span class="op">-</span> <span class="fl">1</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/svyrep.html">svyrep</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">use</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">bw</span>, stat <span class="op">=</span> <span class="st">"prop"</span>, ci <span class="op">=</span> <span class="st">"logit"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; svyrep: prop, 40 replicates (boot, mean = 1)</span></span>
+<span><span class="co">#&gt;  dom       est         se        lo        hi       cv  n   d df nrep       qual</span></span>
+<span><span class="co">#&gt;  all 0.3067476 0.03557094 0.2398125 0.3829538 11.59616 62 200 39   40 acceptable</span></span>
+<span><span class="co">#&gt; note: `mean = 1`: the replicates were read as an ordinary bootstrap; mean bootstrap weights, each the mean of C samples, need `mean = C`, or the standard errors are too small by sqrt(C)</span></span>
+<span><span class="co"># the rates of two domains, their difference and their ratio</span></span>
+<span><span class="fu"><a href="../reference/svyrep.html">svyrep</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">use</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">bw</span>, stat <span class="op">=</span> <span class="st">"prop"</span>, by <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">sex</span><span class="op">)</span><span class="op">$</span><span class="va">cmp</span></span>
+<span><span class="co">#&gt;   dom        diff         se       stat         p    ratio       rlo      rhi</span></span>
+<span><span class="co">#&gt; 1   m -0.05043959 0.06630564 -0.7607134 0.4514033 0.847972 0.5498448 1.307745</span></span>
+<span><span class="co"># mean bootstrap weights (each the mean of 12 samples) need mean = 12;</span></span>
+<span><span class="co"># here in a table of their own, matched by an identifier</span></span>
+<span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">id</span><span class="op">)</span>, <span class="op">(</span><span class="va">bw</span><span class="op">[</span><span class="va">n</span><span class="op">:</span><span class="fl">1</span>, <span class="op">]</span> <span class="op">-</span> <span class="va">d</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">n</span><span class="op">:</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span> <span class="op">+</span></span>
+<span>                   <span class="va">d</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">n</span><span class="op">:</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/svyrep.html">svyrep</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">use</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">mb</span>, stat <span class="op">=</span> <span class="st">"prop"</span>, mean <span class="op">=</span> <span class="fl">12</span>, id <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">id</span><span class="op">)</span><span class="op">$</span><span class="va">est</span></span>
+<span><span class="co">#&gt;   dom       est         se        lo        hi       cv  n   d df nrep       qual</span></span>
+<span><span class="co">#&gt; 1 all 0.3067476 0.03523944 0.2354691 0.3780261 11.48809 62 200 39   40 acceptable</span></span>
+<span><span class="co"># an agency's release rule: at least 30 in the denominator</span></span>
+<span><span class="fu"><a href="../reference/svyrep.html">svyrep</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">use</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">bw</span>, stat <span class="op">=</span> <span class="st">"prop"</span>, by <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">sex</span>, dmin <span class="op">=</span> <span class="fl">30</span><span class="op">)</span><span class="op">$</span><span class="va">est</span></span>
+<span><span class="co">#&gt;   dom       est         se        lo        hi       cv  n   d df nrep       qual</span></span>
+<span><span class="co">#&gt; 1   f 0.3317783 0.05107505 0.2284693 0.4350874 15.39433 34 100 39   40 acceptable</span></span>
+<span><span class="co">#&gt; 2   m 0.2813387 0.04599505 0.1883050 0.3743725 16.34864 28 100 39   40 acceptable</span></span>
+<span><span class="co"># no replicates: the jackknife from strata and first-stage units</span></span>
+<span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, each <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span>
+<span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/svyrep.html">svyrep</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">use</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, strata <span class="op">=</span> <span class="va">st</span>, psu <span class="op">=</span> <span class="va">ps</span><span class="op">)</span><span class="op">$</span><span class="va">est</span></span>
+<span><span class="co">#&gt;   dom       est         se        lo        hi       cv   n  d df nrep       qual</span></span>
+<span><span class="co">#&gt; 1 all 0.3067476 0.03295474 0.2368867 0.3766086 10.74328 200 NA 16   20 acceptable</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/svyrep.html">svyrep</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">use</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : svyrep: give `rep`, the replicate weights, or `strata` or `psu`, from which the jackknife is built.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="regression-with-design-based-standard-errors">Regression with design-based standard errors<a class="anchor" aria-label="anchor" href="#regression-with-design-based-standard-errors"></a>
+</h3>
+<p><code><a href="../reference/svyglr.html">svyglr()</a></code>: Linear, logistic and Poisson regression on a
+weighted, stratified, clustered sample: the coefficients solve the
+weighted estimating equations and their standard errors respect the
+design, by linearisation over strata and first-stage units or from
+replicate weights; with Wald tests of each term. It gives no model-based
+(likelihood) standard errors, dispersion estimate, likelihood-ratio test
+or prediction, and takes the first stage of the design only.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">240</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"south"</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                block <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">24</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>                age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">18</span>, <span class="fl">80</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>                w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">50</span>, <span class="fl">150</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">victim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span> <span class="op">-</span> <span class="fl">0.02</span> <span class="op">*</span> <span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">age</span> <span class="op">-</span> <span class="fl">40</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/svyglr.html">svyglr</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">victim</span>, <span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span><span class="op">)</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">region</span>, <span class="va">d</span><span class="op">$</span><span class="va">block</span>,</span>
+<span>       fam <span class="op">=</span> <span class="st">"binomial"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; svyglr: binomial, 240 respondents, 22 degrees of freedom (taylor)</span></span>
+<span><span class="co">#&gt;         term      est       se       t        p       lo        hi     or</span></span>
+<span><span class="co">#&gt;  (Intercept)  0.46406 0.357049  1.2997 0.207153 -0.27641  1.204537 1.5905</span></span>
+<span><span class="co">#&gt;          age -0.02154 0.006688 -3.2203 0.003939 -0.03541 -0.007667 0.9787</span></span>
+<span><span class="co">#&gt;         sexm  0.03338 0.298216  0.1119 0.911879 -0.58508  0.651847 1.0339</span></span>
+<span><span class="co">#&gt;  term q     chi2        f df2        p</span></span>
+<span><span class="co">#&gt;   age 1 10.37052 10.37052  22 0.003939</span></span>
+<span><span class="co">#&gt;   sex 1  0.01253  0.01253  22 0.911879</span></span>
+<span><span class="co"># the same by the stratified jackknife</span></span>
+<span><span class="fu"><a href="../reference/svyglr.html">svyglr</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">victim</span>, <span class="va">d</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span><span class="op">)</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">region</span>, <span class="va">d</span><span class="op">$</span><span class="va">block</span>,</span>
+<span>       fam <span class="op">=</span> <span class="st">"binomial"</span>, type <span class="op">=</span> <span class="st">"jkn"</span><span class="op">)</span><span class="op">$</span><span class="va">coef</span></span>
+<span><span class="co">#&gt;                    term         est          se          t           p          lo</span></span>
+<span><span class="co">#&gt; (Intercept) (Intercept)  0.46406233 0.361851278  1.2824670 0.213027678 -0.28637129</span></span>
+<span><span class="co">#&gt; age                 age -0.02153610 0.006806814 -3.1639037 0.004498329 -0.03565257</span></span>
+<span><span class="co">#&gt; sexm               sexm  0.03338492 0.301439485  0.1107516 0.912817459 -0.59176231</span></span>
+<span><span class="co">#&gt;                       hi        or</span></span>
+<span><span class="co">#&gt; (Intercept)  1.214495950 1.5905221</span></span>
+<span><span class="co">#&gt; age         -0.007419635 0.9786941</span></span>
+<span><span class="co">#&gt; sexm         0.658532147 1.0339484</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/svyglr.html">svyglr</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">victim</span>, <span class="va">d</span><span class="op">[</span><span class="st">"age"</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">region</span>, <span class="va">d</span><span class="op">$</span><span class="va">region</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : svyglr: a stratum has one first-stage unit: its variance cannot be estimated.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="directly-standardised-rates-from-a-survey">Directly standardised rates from a survey<a class="anchor" aria-label="anchor" href="#directly-standardised-rates-from-a-survey"></a>
+</h3>
+<p><code><a href="../reference/svystd.html">svystd()</a></code>: Rates, proportions or means standardised to a
+fixed distribution of a standardising variable (age bands, say), by
+group, with standard errors that respect the design (linearisation over
+strata and first-stage units, or replicate weights), and the difference
+and the ratio of each group’s standardised rate to a reference group’s.
+It does no indirect standardisation, takes the standard shares as known,
+and gives Student intervals, not the gamma intervals used for rare
+events.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"south"</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>                block <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>                age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"18-34"</span>, <span class="st">"35-64"</span>, <span class="st">"65+"</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>                sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>                w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">50</span>, <span class="fl">150</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">victim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">age</span> <span class="op">==</span> <span class="st">"18-34"</span>, <span class="fl">0.3</span>, <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">std</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"18-34"</span> <span class="op">=</span> <span class="fl">0.3</span>, <span class="st">"35-64"</span> <span class="op">=</span> <span class="fl">0.5</span>, <span class="st">"65+"</span> <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/svystd.html">svystd</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">victim</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">age</span>, <span class="va">d</span><span class="op">$</span><span class="va">sex</span>, <span class="va">std</span>, <span class="va">d</span><span class="op">$</span><span class="va">region</span>, <span class="va">d</span><span class="op">$</span><span class="va">block</span>, per <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="co">#&gt; svystd: standardised over 3 levels (taylor)</span></span>
+<span><span class="co">#&gt;  grp      est       se       lo       hi       cv   n df</span></span>
+<span><span class="co">#&gt;    f 187.5642 25.43232 136.0792 239.0492 13.55926 190 38</span></span>
+<span><span class="co">#&gt;    m 202.8335 29.58877 142.9341 262.7328 14.58772 210 38</span></span>
+<span><span class="co">#&gt;  grp     diff       se        lo       hi      stat         p    ratio       rlo</span></span>
+<span><span class="co">#&gt;    m 15.26928 41.70492 -69.15792 99.69648 0.3661265 0.7163012 1.081408 0.7026236</span></span>
+<span><span class="co">#&gt;       rhi</span></span>
+<span><span class="co">#&gt;  1.664396</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/svystd.html">svystd</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">victim</span>, <span class="va">d</span><span class="op">$</span><span class="va">w</span>, <span class="va">d</span><span class="op">$</span><span class="va">age</span>, <span class="va">d</span><span class="op">$</span><span class="va">sex</span>, <span class="va">std</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">d</span><span class="op">$</span><span class="va">region</span>, <span class="va">d</span><span class="op">$</span><span class="va">block</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : svystd: `std` and the levels of `strat` do not match: 65+.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="panel-attrition-response-model-weights-and-worst-case-bounds">Panel attrition: response model, weights and worst-case bounds<a class="anchor" aria-label="anchor" href="#panel-attrition-response-model-weights-and-worst-case-bounds"></a>
+</h3>
+<p><code><a href="../reference/panatt.html">panatt()</a></code>: For a panel in person-period form: the
+response rate of each period, a model of response on baseline covariates
+(logistic, or weighting classes), the inverse-probability weights that
+restore the baseline sample among those who remain, their spread, the
+balance of the covariates before and after weighting, and, for an
+outcome, its weighted mean beside the bounds that hold whatever the
+reasons for attrition. It uses baseline covariates only (none that
+change over time), gives no standard error for the weighted mean, and no
+bounds under partial assumptions on the attrition.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>, <span class="fl">3</span><span class="op">)</span>, wave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, each <span class="op">=</span> <span class="va">n</span><span class="op">)</span>,</span>
+<span>                age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">16</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>                sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">arrest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">*</span> <span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.3</span> <span class="op">-</span> <span class="fl">0.003</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">age</span> <span class="op">-</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># the young leave more often, and stay out</span></span>
+<span><span class="va">gone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span> <span class="op">-</span> <span class="fl">0.04</span> <span class="op">*</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">age</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span><span class="op">]</span> <span class="op">-</span> <span class="fl">38</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">gone3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">gone</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">arrest</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">wave</span> <span class="op">==</span> <span class="fl">2</span> <span class="op">&amp;</span> <span class="va">gone</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">arrest</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">wave</span> <span class="op">==</span> <span class="fl">3</span> <span class="op">&amp;</span> <span class="va">gone3</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/panatt.html">panatt</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"id"</span>, <span class="st">"wave"</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span><span class="op">)</span>, y <span class="op">=</span> <span class="st">"arrest"</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">per</span></span>
+<span><span class="co">#&gt;   time elig resp      rate       cum     effn     deff       cv  ny       raw       est</span></span>
+<span><span class="co">#&gt; 1    1  300  300 1.0000000 1.0000000 300.0000 1.000000 0.000000 300 0.2433333 0.2433333</span></span>
+<span><span class="co">#&gt; 2    2  300  233 0.7766667 0.7766667 230.7137 1.009910 9.954685 233 0.2103004 0.2115962</span></span>
+<span><span class="co">#&gt; 3    3  233  200 0.8583691 0.6666667 198.4011 1.008059 8.977250 200 0.2050000 0.2046960</span></span>
+<span><span class="co">#&gt;          lo        hi        blo       bhi</span></span>
+<span><span class="co">#&gt; 1 0.2433333 0.2433333 0.19469647 0.2919702</span></span>
+<span><span class="co">#&gt; 2 0.1633333 0.3866667 0.12143216 0.4418654</span></span>
+<span><span class="co">#&gt; 3 0.1366667 0.4700000 0.09773231 0.5265717</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">bal</span></span>
+<span><span class="co">#&gt;   time term     base        raw        adj        smd0          smd1</span></span>
+<span><span class="co">#&gt; 1    2  age 37.55333 38.6523605 37.5335950  0.09105999 -0.0016354204</span></span>
+<span><span class="co">#&gt; 2    2 sexm  0.46000  0.4463519  0.4596286 -0.02738391 -0.0007451192</span></span>
+<span><span class="co">#&gt; 3    3  age 37.55333 38.4200000 37.4933438  0.07180774 -0.0049704360</span></span>
+<span><span class="co">#&gt; 4    3 sexm  0.46000  0.4400000  0.4611841 -0.04012862  0.0023757565</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/panatt.html">panatt</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"id"</span>, <span class="st">"wave"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : panatt: give `resp`, the response column, or `y`, whose missing values mark no response.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="probability-proportional-to-size-balanced-and-spread-samples">Probability-proportional-to-size, balanced and spread samples<a class="anchor" aria-label="anchor" href="#probability-proportional-to-size-balanced-and-spread-samples"></a>
+</h3>
+<p><code><a href="../reference/ppssmp.html">ppssmp()</a></code>: Draws a sample of fixed size <code>n</code>
+without replacement from a frame of N units (addresses, street segments,
+grid cells, police beats) with inclusion probabilities proportional to a
+measure of size, from a seed, so that the same seed gives the same rows
+in R and on the command line. <code>"sys"</code> is systematic sampling
+in frame order, <code>"pivot"</code> the ordered pivotal method,
+<code>"lpm"</code> the local pivotal method, which spreads the sample
+over the space of <code>x</code> (coordinates), and <code>"cube"</code>
+the cube method, which balances the sample on the totals of the columns
+of <code>x</code>. The weights 1 / pi_k go to <code><a href="../reference/svymx.html">svymx()</a></code> or
+<code><a href="../reference/svyrat.html">svyrat()</a></code>.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">fr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>e <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, calls <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">20</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ppssmp.html">ppssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">calls</span>, <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">draw</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   row        pik         w</span></span>
+<span><span class="co">#&gt; 1   2 0.13641900  7.330357</span></span>
+<span><span class="co">#&gt; 2  11 0.10718636  9.329545</span></span>
+<span><span class="co">#&gt; 3  23 0.09257004 10.802632</span></span>
+<span><span class="co">#&gt; 4  33 0.11693057  8.552083</span></span>
+<span><span class="co">#&gt; 5  43 0.09744214 10.262500</span></span>
+<span><span class="co">#&gt; 6  53 0.11693057  8.552083</span></span>
+<span><span class="co"># spread over the map, and balanced on the calls and the coordinates</span></span>
+<span><span class="fu"><a href="../reference/ppssmp.html">ppssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">calls</span>, <span class="fl">20</span>, <span class="st">"lpm"</span>, x <span class="op">=</span> <span class="va">fr</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"e"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">bal</span></span>
+<span><span class="co">#&gt;   var      tot       ht         rel</span></span>
+<span><span class="co">#&gt; 1 pik  20.0000  20.0000  0.00000000</span></span>
+<span><span class="co">#&gt; 2   e 103.5319 100.0341 -0.03378460</span></span>
+<span><span class="co">#&gt; 3   n  93.8032 100.5468  0.07189136</span></span>
+<span><span class="fu"><a href="../reference/ppssmp.html">ppssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">calls</span>, <span class="fl">20</span>, <span class="st">"cube"</span>, x <span class="op">=</span> <span class="va">fr</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"calls"</span>, <span class="st">"e"</span><span class="op">)</span><span class="op">]</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">bal</span></span>
+<span><span class="co">#&gt;     var       tot         ht         rel</span></span>
+<span><span class="co">#&gt; 1   pik   20.0000   20.00000  0.00000000</span></span>
+<span><span class="co">#&gt; 2 calls 4105.0000 4105.00000  0.00000000</span></span>
+<span><span class="co">#&gt; 3     e  103.5319   93.81147 -0.09388817</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/ppssmp.html">ppssmp</a></span><span class="op">(</span><span class="va">fr</span><span class="op">$</span><span class="va">calls</span>, <span class="fl">20</span>, <span class="st">"lpm"</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : ppssmp: `x` is needed for method "lpm".</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/ppssmp-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="ratio-and-regression-estimators-one--and-two-phase">Ratio and regression estimators, one- and two-phase<a class="anchor" aria-label="anchor" href="#ratio-and-regression-estimators-one--and-two-phase"></a>
+</h3>
+<p><code><a href="../reference/svyrat.html">svyrat()</a></code>: Estimates the total and the mean of a survey
+variable <code>y</code> with the help of an auxiliary variable
+<code>x</code> whose population total <code>tx</code> is known (the
+recorded offences of every division, the calls of every beat, last
+year’s census count): the ratio estimator, which scales the estimated
+ratio B = ty / tx by <code>tx</code>, and the regression estimator,
+which corrects the estimated total along the fitted line. With
+<code>x1</code>, the auxiliary total is itself estimated from a larger
+first-phase simple random sample (two-phase, or double, sampling).
+Standard errors are by linearisation in the design of
+<code><a href="../reference/svymx.html">svymx()</a></code>: strata, first-stage units, weights and finite
+population corrections.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Lohr Example 4.9: photo (x) and field (y) counts on 25 of 100 plots</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">7</span>, <span class="fl">13</span>, <span class="fl">13</span>, <span class="fl">6</span>, <span class="fl">17</span>, <span class="fl">16</span>, <span class="fl">15</span>, <span class="fl">10</span>, <span class="fl">14</span>, <span class="fl">12</span>, <span class="fl">10</span>, <span class="fl">5</span>, <span class="fl">12</span>, <span class="fl">10</span>, <span class="fl">10</span>,</span>
+<span>       <span class="fl">9</span>, <span class="fl">6</span>, <span class="fl">11</span>, <span class="fl">7</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">14</span>, <span class="fl">9</span>, <span class="fl">14</span>, <span class="fl">8</span>, <span class="fl">5</span>, <span class="fl">18</span>, <span class="fl">15</span>, <span class="fl">13</span>, <span class="fl">15</span>, <span class="fl">11</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">8</span>, <span class="fl">13</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">12</span>,</span>
+<span>       <span class="fl">9</span>, <span class="fl">12</span>, <span class="fl">13</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">9</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svyrat.html">svyrat</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, tx <span class="op">=</span> <span class="fl">1130</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">25</span><span class="op">)</span>, fpc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">25</span><span class="op">)</span>,</span>
+<span>            type <span class="op">=</span> <span class="st">"reg"</span>, N <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">est</span></span>
+<span><span class="co">#&gt;     par          est         se          lo           hi</span></span>
+<span><span class="co">#&gt; 1 slope    0.6132743  0.1259284    0.353371    0.8731777</span></span>
+<span><span class="co">#&gt; 2 total 1198.9292035 40.7983114 1114.725627 1283.1327797</span></span>
+<span><span class="co">#&gt; 3  mean   11.9892920  0.4079831   11.147256   12.8313278</span></span>
+<span><span class="fu"><a href="../reference/svyrat.html">svyrat</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, tx <span class="op">=</span> <span class="fl">1130</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">25</span><span class="op">)</span>, fpc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">25</span><span class="op">)</span>, N <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">est</span></span>
+<span><span class="co">#&gt;     par         est          se           lo          hi</span></span>
+<span><span class="co">#&gt; 1 ratio    1.090566  0.04532288    0.9970242    1.184108</span></span>
+<span><span class="co">#&gt; 2 total 1232.339623 51.21485411 1126.6373589 1338.041886</span></span>
+<span><span class="co">#&gt; 3  mean   12.323396  0.51214854   11.2663736   13.380419</span></span>
+<span><span class="co"># two-phase: x on 60 plots, y on 25 of them</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">35</span>, <span class="fl">11</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/svyrat.html">svyrat</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, x1 <span class="op">=</span> <span class="va">x1</span>, N <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">est</span></span>
+<span><span class="co">#&gt;     par         est         se         lo         hi</span></span>
+<span><span class="co">#&gt; 1 ratio    1.090566         NA         NA         NA</span></span>
+<span><span class="co">#&gt; 2 total 1226.886792 49.0015943 1125.75247 1328.02111</span></span>
+<span><span class="co">#&gt; 3  mean   12.268868  0.4900159   11.25752   13.28021</span></span>
+<span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>no.readonly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/svyrat-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/svyrat-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="print-and-plot-a-ratio-or-regression-estimate">Print and plot a ratio or regression estimate<a class="anchor" aria-label="anchor" href="#print-and-plot-a-ratio-or-regression-estimate"></a>
+</h3>
+<p><code><a href="../reference/svyratmth.html">?svyratmth</a></code>: <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> writes the kind of
+estimator, the respondents and the degrees of freedom, then the table of
+estimates of a <code><a href="../reference/svyrat.html">svyrat()</a></code> result. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws
+the sample (<code>y</code> against the auxiliary <code>x</code>), the
+fitted line (through the origin for the ratio estimator, the
+least-squares line for the regression estimator), the sample means (a
+plus sign) and, when the population mean of <code>x</code> is known, a
+dashed line at it and the estimate on the line (a cross).</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">12</span>, <span class="fl">7</span>, <span class="fl">13</span>, <span class="fl">13</span>, <span class="fl">6</span>, <span class="fl">17</span>, <span class="fl">16</span>, <span class="fl">15</span>, <span class="fl">10</span>, <span class="fl">14</span>, <span class="fl">12</span>, <span class="fl">10</span>, <span class="fl">5</span>, <span class="fl">12</span>, <span class="fl">10</span>, <span class="fl">10</span>,</span>
+<span>       <span class="fl">9</span>, <span class="fl">6</span>, <span class="fl">11</span>, <span class="fl">7</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">14</span>, <span class="fl">9</span>, <span class="fl">14</span>, <span class="fl">8</span>, <span class="fl">5</span>, <span class="fl">18</span>, <span class="fl">15</span>, <span class="fl">13</span>, <span class="fl">15</span>, <span class="fl">11</span>, <span class="fl">15</span>, <span class="fl">12</span>, <span class="fl">8</span>, <span class="fl">13</span>, <span class="fl">9</span>, <span class="fl">11</span>, <span class="fl">12</span>,</span>
+<span>       <span class="fl">9</span>, <span class="fl">12</span>, <span class="fl">13</span>, <span class="fl">11</span>, <span class="fl">10</span>, <span class="fl">9</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/svyrat.html">svyrat</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, tx <span class="op">=</span> <span class="fl">1130</span>, w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">25</span><span class="op">)</span>, fpc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">25</span><span class="op">)</span>,</span>
+<span>            type <span class="op">=</span> <span class="st">"reg"</span>, N <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span><span class="co">#&gt; svyrat: regression estimator, 25 respondents, 24 df</span></span>
+<span><span class="co">#&gt;    par          est         se          lo           hi</span></span>
+<span><span class="co">#&gt;  slope    0.6132743  0.1259284    0.353371    0.8731777</span></span>
+<span><span class="co">#&gt;  total 1198.9292035 40.7983114 1114.725627 1283.1327797</span></span>
+<span><span class="co">#&gt;   mean   11.9892920  0.4079831   11.147256   12.8313278</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/svyratmth-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="surveys-and-summaries_files/figure-html/svyratmth-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="summary-statistics">Summary statistics<a class="anchor" aria-label="anchor" href="#summary-statistics"></a>
@@ -231,7 +969,7 @@ compiled code, the same kernels that crimlab’s other front ends (the
 command line, Python and the bindings) call, so a result computed here
 is the result they give. For everyday work <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code>,
 <code><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var()</a></code> and <code><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor()</a></code> give the same numbers.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cstat.html">cmn</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 5.5</span></span>
 <span><span class="fu"><a href="../reference/cstat.html">cmn</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
@@ -258,7 +996,7 @@ is the result they give. For everyday work <code><a href="https://rdrr.io/r/base
 returns the standard deviation of a numeric vector and
 <code><a href="../reference/cspread.html">cdistm()</a></code> the straight-line (Euclidean) distance between two
 vectors of the same length.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cspread.html">csdev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 2.13809</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="../reference/cspread.html">csdev</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span>, <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
@@ -283,7 +1021,7 @@ directly from the formula rather than as <code>log(dnorm(x))</code>.
 Summing log-densities is how a normal model is scored, and computing
 them directly keeps the sum finite far into the tails, where the density
 itself underflows to zero.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cnorm.html">cnormpdf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.2419707 0.3989423 0.2419707</span></span>
 <span><span class="fu"><a href="../reference/cnorm.html">cnormpdf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fl">5</span>, sd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -308,7 +1046,7 @@ itself underflows to zero.</p>
 <p><code><a href="../reference/cmom.html">cmom()</a></code>: The four standard descriptive moments of a
 numeric vector in one call: where it is centred, how spread out it is,
 whether it leans to one side and how heavy its tails are.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cmom.html">cmom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      mean  variance  skewness  kurtosis </span></span>
 <span><span class="co">#&gt;  5.000000  4.571429  0.656250 -0.218750</span></span>
@@ -336,7 +1074,7 @@ beyond the quartiles. A single corrupted row can move a mean or a
 variance arbitrarily far, but moves a median or a MAD hardly at all,
 which is what is wanted when screening a column of a released table for
 values to inspect by hand.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/crob.html">cqnt</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 25% 50% 75% </span></span>
@@ -366,12 +1104,12 @@ values to inspect by hand.</p>
 </h3>
 <p><code><a href="../reference/ctrm.html">ctrmmean()</a></code>, <code><a href="../reference/ctrm.html">cwinsmean()</a></code>: Two ways to stop a
 handful of extreme rows dominating a column’s centre.
-<code><a href="../reference/ctrm.html">ctrmmean()</a></code> DISCARDS the <code>floor(n * trim)</code>
-largest and smallest values, as <code>mean(x, trim = )</code> does.
-<code><a href="../reference/ctrm.html">cwinsmean()</a></code> instead PULLS THEM IN to the most extreme
-surviving values, so every observation still counts, usually the better
-choice when the extremes are real measurements rather than errors.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code><a href="../reference/ctrm.html">ctrmmean()</a></code> drops the <code>floor(n * trim)</code> largest
+and smallest values, as <code>mean(x, trim = )</code> does.
+<code><a href="../reference/ctrm.html">cwinsmean()</a></code> instead sets them to the most extreme remaining
+values, so every observation still counts; it is usually the better
+choice when the extremes are real measurements and not errors.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">8</span>, <span class="fl">9</span>, <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 14.5</span></span>
@@ -393,7 +1131,7 @@ choice when the extremes are real measurements rather than errors.</p>
 vector, for data where some observations count for more than others: an
 average over areas weighted by population, or measurements weighted by
 their precision.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cwtd.html">cwtd</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">w</span><span class="op">)</span></span>
@@ -416,7 +1154,7 @@ transformation of either variable. <code><a href="../reference/crank.html">cmidr
 themselves; tied values share the average of the ranks they span, which
 is what makes the result agree with <code><a href="https://rdrr.io/r/stats/cor.html" class="external-link">stats::cor()</a></code> on tied
 data.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">9</span>, <span class="fl">16</span>, <span class="fl">25</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/crank.html">cspr</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
@@ -440,7 +1178,7 @@ data.</p>
 <p><code><a href="../reference/ccovm.html">ccovm()</a></code>: The covariance of every pair of columns of a
 numeric matrix or data frame. Column names are carried to both
 dimensions of the result.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">7</span>, <span class="fl">8</span><span class="op">)</span>, c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ccovm.html">ccovm</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           a         b         c</span></span>
@@ -468,7 +1206,7 @@ interval, without assuming the data are normal (Efron and Tibshirani,
 by <code>seed</code>, not from R’s generator, so a seed gives the same
 replicates in every front end and on every platform, and R’s random
 stream is left untouched.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">50</span>, mean <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">reps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cbootmean.html">cbootmean</a></span><span class="op">(</span><span class="va">x</span>, B <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
@@ -493,7 +1231,7 @@ gives one observation a weight large enough to dominate the estimate.
 The weights reweight a treated and an untreated group so that each
 resembles the whole sample on the covariates behind the propensity score
 (Rosenbaum and Rubin, 1983).</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cipw.html">cipw</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.02</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  2.000000  1.333333 50.000000 10.000000</span></span>
 <span><span class="fu"><a href="../reference/cipw.html">cipw</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.02</span>, <span class="fl">0.9</span><span class="op">)</span>, trimlo <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
@@ -510,7 +1248,7 @@ resembles the whole sample on the covariates behind the propensity score
 function P(a, x), the distribution function of a gamma distribution with
 shape <code>a</code> and unit rate; the p-value of a chi-square
 statistic q on k degrees of freedom is 1 - P(k/2, q/2).</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cgamcdf.html">cgamcdf</a></span><span class="op">(</span><span class="fl">3.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.005171463 0.040159631 0.667406097 0.998860649</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="../reference/cgamcdf.html">cgamcdf</a></span><span class="op">(</span><span class="fl">3.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -530,7 +1268,7 @@ depends only on <code>seed</code>, and any program that implements
 splitmix64 (Python, Go, a spreadsheet macro) computes the same numbers,
 so a subsample or a jitter drawn in one language can be reproduced
 exactly in another.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cunif.html">cunif</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">42</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7415649 0.1599104 0.2786011</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="../reference/cunif.html">cunif</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">7</span><span class="op">)</span>, <span class="fu"><a href="../reference/cunif.html">cunif</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">7</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>

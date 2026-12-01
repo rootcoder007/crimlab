@@ -36,10 +36,20 @@ double in \[0, 1). R's own generator and
 [`set.seed()`](https://rdrr.io/r/base/Random.html) are neither used nor
 changed. It is not a statistical replacement for R's generators.
 
+In symbols, with state \\s_0\\ = `seed` and \\\gamma\\ =
+`0x9E3779B97F4A7C15`, all arithmetic modulo \\2^{64}\\: \\s_i =
+s\_{i-1} + \gamma\\, \\z = (s_i \oplus (s_i \gg 30)) \cdot\\
+`0xBF58476D1CE4E5B9`, \\z \leftarrow (z \oplus (z \gg 27)) \cdot\\
+`0x94D049BB133111EB`, \\z \leftarrow z \oplus (z \gg 31)\\, \\u_i =
+\lfloor z / 2^{11} \rfloor / 2^{53}\\. Notation and algorithm are those;
+no statistical assumption is made, and the stream is not cryptographic.
+
 ## References
 
-Steele GL, Lea D, Flood CH (2014). Fast splittable pseudorandom number
-generators. *OOPSLA 2014*, 453–472.
+Steele, G. L., Lea, D. and Flood, C. H. (2014). Fast splittable
+pseudorandom number generators. *Proceedings of the 2014 ACM
+International Conference on Object Oriented Programming Systems
+Languages and Applications (OOPSLA)*, 453-472.
 [doi:10.1145/2660193.2660195](https://doi.org/10.1145/2660193.2660195)
 
 ## Examples

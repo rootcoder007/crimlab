@@ -32,9 +32,27 @@ A cell is missing when [`is.na()`](https://rdrr.io/r/base/NA.html) is
 `TRUE` (so `NaN` counts, and an empty string does not). A row is
 complete when no cell in it is missing
 ([`stats::complete.cases()`](https://rdrr.io/r/stats/complete.cases.html)).
-Percentages are of all cells and of all rows. A table with no rows gives
-zeros. Columns are taken by position, so duplicate or empty column names
-are fine. Errors when `data` is not a data frame or has no columns.
+With \\n\\ rows, \\p\\ columns, \\M\\ missing cells and \\C\\ complete
+rows, \$\$\mathrm{pct\\missing} = 100\\\frac{M}{np}, \qquad
+\mathrm{pct\\complete\\rows} = 100\\\frac{C}{n}.\$\$ A table with no
+rows gives zeros. Columns are taken by position, so duplicate or empty
+column names are fine. Errors when `data` is not a data frame or has no
+columns.
+
+## Setting and notation
+
+\\n\\ rows, \\p\\ columns, \\M\\ missing cells, \\C\\ complete rows, as
+above.
+
+## Algorithm
+
+Counts by [`is.na()`](https://rdrr.io/r/base/NA.html) and
+[`complete.cases()`](https://rdrr.io/r/stats/complete.cases.html);
+closed forms.
+
+## Assumptions
+
+None: the summaries describe the table.
 
 ## See also
 

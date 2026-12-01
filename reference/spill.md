@@ -1,19 +1,22 @@
 # Direct, indirect and total effects of a spatial lag model
 
-In a model with a spatial lag of the outcome,
-`y = rho W y + X beta + W X` `theta + e`, a change in covariate `k` at
-every unit moves the outcomes by `S_k = (I - rho W)^-1 (beta_k`
-`I + theta_k W)`: the mean of its diagonal is the direct effect, the
-mean row sum the total, and their difference the indirect effect, the
+In a model with a spatial lag of the outcome, \\y = \rho W y + X \beta +
+W X \theta + e\\, a change in covariate \\k\\ at every unit moves the
+outcomes by \$\$S_k = (I - \rho W)^{-1} (\beta_k I + \theta_k W):\$\$
+the direct effect is \\\mathrm{tr}(S_k) / n\\, the total \\1^\top S_k 1
+/ n\\ (the mean row sum), and their difference the indirect effect, the
 spillover to other units (LeSage and Pace 2009). An analysis that reads
 `beta_k` alone can report "no effect" where the effect is all spillover.
-With row-standardised weights the total is
-`(beta_k + theta_k) / (1 - rho)`, proved in Lean: see `proof("spill")`.
-Standard errors are by the delta method in `rho`, `beta_k` and
-`theta_k`, with the exact derivatives `d (I - rho W)^-1 / d rho =`
-`(I - rho W)^-1 W (I - rho` `W)^-1`. The effects are those of
+With row-standardised weights the total is \\(\beta_k + \theta_k) / (1 -
+\rho)\\, proved in Lean: see `proof("spill")`. Standard errors are by
+the delta method in `rho`, `beta_k` and `theta_k`, with the exact
+derivatives \\\partial (I - \rho W)^{-1} / \partial \rho = (I - \rho
+W)^{-1} W (I - \rho W)^{-1}\\. The effects are those of
 `spatialreg::impacts()`, which gives simulated rather than delta-method
-standard errors.
+standard errors. Notation: \\n\\ units, \\1\\ the vector of ones,
+covariate \\k\\. Algorithm: one dense inverse of \\I - \rho W\\,
+\\O(n^3)\\. Assumptions: those of the fitted model; the effects are of a
+change at every unit at once.
 
 ## Usage
 
@@ -28,7 +31,8 @@ spill(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL)
   A
   [`sarml()`](https://rootcoder007.github.io/crimlab/reference/sarml.md)
   fit of a lag or combined model (`"lag"` or `"sac"`, with or without
-  `durbin`); or `NULL`, with `w`, `rho`, `b` (and `th`) given.
+  `durbin`); or `NULL` (the default), with `w`, `rho`, `b` (and `th`)
+  given.
 
 - w:
 
@@ -39,15 +43,18 @@ spill(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL)
 
 - rho:
 
-  The spatial lag coefficient.
+  Without `fit`: the spatial lag coefficient (default `NULL`; required
+  then).
 
 - b:
 
-  The coefficients of the covariates (named, or `x1`, `x2`, ...).
+  Without `fit`: the coefficients of the covariates (named, or `x1`,
+  `x2`, ...; default `NULL`, required then).
 
 - th:
 
-  `NULL`, or the coefficients of their lags, as many as `b`.
+  `NULL` (the default) for no lagged covariates, or the coefficients of
+  their lags, as many as `b`.
 
 ## Value
 

@@ -99,7 +99,9 @@ print(x, ...)
 
   Numeric vector: lateral ranges (distances from the track), any sign.
   For `swpwdth()`, strictly increasing abscissae, or an `ltrlrng` object
-  (then `p` is taken from it).
+  (then `p` is taken from it). For the
+  [`print()`](https://rdrr.io/r/base/print.html) methods, the result to
+  print.
 
 - W:
 
@@ -128,7 +130,9 @@ print(x, ...)
 
 - p:
 
-  Numeric vector in \[0, 1\]: the lateral range curve at `x`.
+  Numeric vector in \[0, 1\]: the lateral range curve at `x`. Default
+  `NULL`: taken from `x` when it is an `ltrlrng` object (otherwise an
+  error).
 
 - coverage:
 
@@ -203,8 +207,9 @@ print(x, ...)
 
 - end:
 
-  Two numbers: the end of a line datum or the opposite corner of an area
-  datum; `NULL` for a point datum.
+  Two numbers: the end of a line or corridor datum or the opposite
+  corner of an area datum. Default `NULL`, accepted only by a point or
+  general datum, which do not use it.
 
 - nodes:
 
@@ -214,15 +219,17 @@ print(x, ...)
 - wts:
 
   For `datum = "general"`: a non-negative matrix of cell weights, one
-  row per `y` cell and one column per `x` cell.
+  row per `y` cell and one column per `x` cell. Default `NULL`; the
+  other datums ignore it.
 
 - tol:
 
-  Positive number: the bisection tolerance on log lambda.
+  Positive number: the bisection tolerance on log lambda (default
+  1e-14).
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -245,12 +252,15 @@ coverage at the centre). `opteffort()`: a list of class `opteffort` with
 
 ## Details
 
-Coverage is `C = W z / A`: sweep width times track length over the area
-searched (for a parallel sweep, `W / S`). The lateral range curves are:
-definite range, `p(x) = 1` for `|x| <= W / 2`; M-Beta, `p(x) = m` for
-`|x| <= W / (2 m)`; inverse cube, `p(x) = 1 - exp(-W^2 / (4 pi x^2))`.
-Each has area `W`, the sweep width. `swpwdth()` integrates by the
-trapezoid rule.
+Coverage is \\C = W z / A\\: sweep width \\W\\ times track length \\z\\
+over the area searched \\A\\ (for a parallel sweep at track spacing
+\\S\\, \\C = W / S\\). The lateral range curves, the chance \\p(x)\\ of
+detecting the object at distance \\x\\ from the track, are: definite
+range, \\p(x) = 1\\ for \\\|x\| \le W / 2\\; M-Beta, \\p(x) = m\\ for
+\\\|x\| \le W / (2 m)\\; inverse cube, \$\$p(x) = 1 -
+\exp\left(-\frac{W^2}{4 \pi x^2}\right),\$\$ and 0 elsewhere. Each has
+area \\\int p(x)\\dx = W\\, the sweep width. `swpwdth()` integrates by
+the trapezoid rule.
 
 With `navsd > 0`, `ltrlrng()` gives the expected curve seen through a
 normal cross-track navigation error: the convolution of the curve with
@@ -259,29 +269,31 @@ curves and by the trapezoid rule (641 points over 8 standard deviations
 either side) for the inverse cube. Its area is still `W`; the curve is
 lower and wider.
 
-`srchpod()`: random search `1 - exp(-C)`; definite range `min(C, 1)`;
-inverse cube parallel sweep `erf(sqrt(pi) C / 2)` (Koopman 1956); M-Beta
-parallel sweep `C` for `C < M` and `1 - (1 - M)^(C / M)` above it (Frost
-1996, equation 5-11), which is exact wherever the tracks overlap a whole
-number of times.
+`srchpod()`: random search \\1 - e^{-C}\\; definite range \\\min(C,
+1)\\; inverse cube parallel sweep \\\mathrm{erf}(\sqrt{\pi} C / 2)\\
+(Koopman 1956); M-Beta parallel sweep \\C\\ for \\C \< M\\ and \\1 -
+(1 - M)^{C / M}\\ above it (Frost 1996, equation 5-11), which is exact
+wherever the tracks overlap a whole number of times.
 
 `pswppod()` integrates over one track spacing (Simpson's rule on `npts`
 points) the probability that at least one of the tracks
 `-ntrk, ..., ntrk` detects the object; for the inverse cube model the
-tracks beyond `ntrk` are added in closed form from
-`sum_k 1 / (x - k S)^2 = (pi / S)^2 / sin^2(pi x / S)`. With `navsd > 0`
-the lateral range curve is averaged over a normal cross-track error
+tracks beyond `ntrk` are added in closed form from \\\sum_k (x - k
+S)^{-2} = (\pi / S)^2 / \sin^2(\pi x / S)\\. With `navsd > 0` the
+lateral range curve is averaged over a normal cross-track error
 (40-point Gauss-Hermite quadrature, nodes by the Golub-Welsch method).
 Without navigation error the inverse cube result equals
 `srchpod(W / S, "invcube")`.
 
-`srchscs()`: the probability of success is `POS = sum(POC * POD)`; after
-an unsuccessful search the containment probabilities become
-`POC (1 - POD) / (1 - POS)` (Bayes). With several searches (`pod` a
-matrix, one row per search) the update is applied in turn and the
-cumulative POD is `1 - prod(1 - POD)` per area. When a search is certain
-to succeed (`POS = 1`) the update is undefined: it is returned as `NA`,
-with a warning.
+`srchscs()`: the probability of success is \\\mathrm{POS} = \sum_i
+\mathrm{POC}\_i \mathrm{POD}\_i\\ over the areas \\i\\; after an
+unsuccessful search the containment probabilities become
+\\\mathrm{POC}\_i (1 - \mathrm{POD}\_i) / (1 - \mathrm{POS})\\ (Bayes).
+With several searches (`pod` a matrix, one row per search) the update is
+applied in turn and the cumulative POD is \\1 - \prod_s (1 -
+\mathrm{POD}\_s)\\ over the searches \\s\\, per area. When a search is
+certain to succeed (`POS = 1`) the update is undefined: it is returned
+as `NA`, with a warning.
 
 `datumpmap()`: a point datum is a circular normal of standard deviation
 `sigma` about `center`; a line datum the same spread along the segment
@@ -294,18 +306,29 @@ general datum the cell weights `wts` scaled to sum to 1. The share of
 the probability outside the grid is returned as `outside`.
 
 `optcrcsrch()`: with effort (track length) `L`, the optimal search of a
-circular normal datum covers a disc of radius
-`R = (4 sigma^2 W L / pi)^(1/4)`, and succeeds with probability
-`1 - (1 + u) exp(-u)`, `u = R^2 / (2 sigma^2)` (Koopman 1957).
+circular normal datum covers a disc of radius \$\$R = \left(\frac{4
+\sigma^2 W L}{\pi}\right)^{1/4},\$\$ and succeeds with probability \\1 -
+(1 + u) e^{-u}\\, \\u = R^2 / (2 \sigma^2)\\ (Koopman 1957).
 
 `opteffort()`: under random search detection the optimal effort in cell
-`i` is `z_i = (A_i / W) log(r_i / lambda)` where `r_i = POC_i W / A_i`
-exceeds `lambda`, and 0 elsewhere; the Lagrange multiplier `lambda` is
-found by bisection on its logarithm so that the efforts add up to
-`effort` (Stone 1975, chapter 2). It assumes random search detection in
-every cell (the exponential POD curve, `srchpod(model = "random")`), the
-conservative choice when the tracks are not laid evenly; a plan searched
-by parallel sweeps does at least as well.
+\\i\\ of area \\A_i\\ is \$\$z_i = \frac{A_i}{W}
+\log\frac{r_i}{\lambda}, \qquad r_i = \frac{\mathrm{POC}\_i W}{A_i},\$\$
+where \\r_i \> \lambda\\, and 0 elsewhere; the Lagrange multiplier
+\\\lambda\\ is found by bisection on its logarithm so that the efforts
+add up to `effort` (Stone 1975, chapter 2). It assumes random search
+detection in every cell (the exponential POD curve,
+`srchpod(model = "random")`), the conservative choice when the tracks
+are not laid evenly; a plan searched by parallel sweeps does at least as
+well.
+
+Notation: \\W\\ sweep width, \\z\\ track length, \\A\\ area, \\S\\ track
+spacing, \\C\\ coverage, \\p(x)\\ the lateral range curve,
+\\\mathrm{POC}\_i\\, \\\mathrm{POD}\_i\\ the containment and detection
+probabilities of area or cell \\i\\, \\\sigma\\ the datum's standard
+deviation. Assumptions: the object is stationary during the search,
+detections on different tracks or searches are independent given its
+position, and the sweep width describes the sensor in the conditions
+searched; POD and POS are model probabilities, not frequencies observed.
 
 All distances (`x`, `W`, `S`, `navsd`, the grid edges, `center`, `end`,
 `sigma`, `effort`) are in one unit of the user's choice, and areas in
@@ -360,7 +383,8 @@ xs <- seq(-200, 200, by = 0.01)
 swpwdth(xs, ltrlrng(xs, W = 1, model = "definite"))
 #> [1] 1.01
 
-# POD at coverage 1 under the three models
+# POD at coverage 1 (random search), then an inverse cube sweep at three
+# coverages
 srchpod(1)
 #> Probability of detection: random search model
 #>  coverage      pod

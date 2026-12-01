@@ -61,8 +61,8 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 
 - fe:
 
-  `NULL` or the names of one or two fixed-effect columns, as indicator
-  columns (see Fixed effects).
+  `NULL` (no effects: a constant alone) or the names of one or two
+  fixed-effect columns, as indicator columns (see Fixed effects).
 
 - clus:
 
@@ -88,12 +88,12 @@ plot(x, ..., main = NULL, col = NULL, pal = NULL, terms = NULL)
 - tol:
 
   The convergence tolerance: the largest change of a coefficient
-  relative to 1 plus its size.
+  relative to 1 plus its size. Default `1e-10`.
 
 - maxit:
 
   The most Gauss-Newton iterations of a step (and the most weights for
-  `"iter"`).
+  `"iter"`). Default `100`.
 
 - ...:
 
@@ -175,6 +175,22 @@ the previous estimate; one step: the sandwich
 multiplies it by `G / (G - 1)`, `G` the clusters (rows for `"hc1"`);
 `"none"` does not. Tests use the normal.
 
+In symbols, with \\\eta_i = \log o_i + x_i'b\\, the residual is \\u_i =
+y_i e^{-\eta_i} - 1\\ (`"mult"`) or \\u_i = y_i - e^{\eta_i}\\
+(`"add"`), the moments \\g(b) = \sum_i z_i u_i(b)\\ and \\G = \partial g
+/ \partial b'\\, and each step solves \$\$\hat b = \arg\min_b \\ g(b)' W
+g(b), \quad W_1 = (Z'Z)^{-1}, \quad W_2 = \hat S^{-1}, \quad \hat S =
+\sum_c (Z_c'u_c)(Z_c'u_c)',\$\$ the sum over clusters \\c\\ (single rows
+for `"hc1"`, so that \\\hat S = \sum_i u_i^2 z_i z_i'\\: the form quoted
+above for the additive residual, with the multiplicative residual in its
+place for `"mult"`). Then \$\$V = (G'\hat S^{-1}G)^{-1} \\ (two, iter),
+\quad V = (G'WG)^{-1} G'W\hat S W G (G'WG)^{-1} \\ (one),\$\$ times
+\\G_c / (G_c - 1)\\ for `ssc = "G"`, and \\J = g(\hat b)' \hat S^{-1}
+g(\hat b)\\ on \\q - k\\ degrees of freedom, \\q\\ the moment conditions
+and \\k\\ the coefficients (with the effects in both, the excluded
+instruments less the endogenous columns). A small J p-value says the
+instruments disagree; a large one does not show they are valid.
+
 Hansen's J. The criterion `g'S^-1 g` at the two-step (or iterated)
 estimate, chi-squared on the number of instruments less the number of
 endogenous columns when they are valid (Mullahy 1997, p. 590); not given
@@ -200,6 +216,32 @@ at the overall one), everything else at 0.
 ratio `exp(est)` of each term with its interval on a log scale, and
 returns the rows drawn.
 
+## Setting and notation
+
+Rows \\i = 1, \dots, n\\, count \\y_i\\, offset \\\log o_i\\ (`expo`; 0
+without it), regressors \\x_i \in \mathbb{R}^k\\ (the endogenous
+columns, the controls and the effects' indicators), instruments \\z_i
+\in \mathbb{R}^q\\ (`inst`, the controls and the same indicators), \\q
+\ge k\\; \\Z\\ the \\n\\ by \\q\\ matrix of them. \\W\\ the weight of
+the step, \\\hat S\\ the estimated variance of the moments, \\G_c\\ the
+number of clusters. The estimand is the \\b\\ of \\E\[y_i \mid x_i,
+h_i\] = o_i e^{x_i^\top b} h_i\\, \\E\[h_i \mid z_i\] = 1\\ (`"mult"`),
+or of \\E\[y_i - o_i e^{x_i^\top b} \mid z_i\] = 0\\ (`"add"`); `rr` is
+\\e^{\hat b_k}\\ and the intervals \\\hat b_k \pm z\_{1 - \alpha/2}
+\mathrm{se}\_k\\ on the log scale.
+
+## Assumptions
+
+The moment conditions at the true \\b\\ (instruments uncorrelated with
+the residual of the chosen form), identification (\\G\\ of full column
+rank \\k\\ near the solution), and clusters independent with their
+number large against \\q\\ (the efficient weight \\\hat S^{-1}\\ is poor
+when \\q\\ is close to \\G_c\\; two-step standard errors are then too
+small, and no Windmeijer correction is applied). With weak instruments
+the estimator is biased towards the Poisson fit. The two residuals rest
+on different models, and the data cannot choose between them beyond the
+J test.
+
 ## References
 
 Mullahy, J. (1997). Instrumental-variable estimation of count data
@@ -210,6 +252,7 @@ Economics and Statistics*, 79(4), 586-593.
 Windmeijer, F. A. G. and Santos Silva, J. M. C. (1997). Endogeneity in
 count data models: an application to demand for health care. *Journal of
 Applied Econometrics*, 12(3), 281-294.
+[doi:10.1002/(SICI)1099-1255(199705)12:3\<281::AID-JAE436\>3.0.CO;2-1](https://doi.org/10.1002/%28SICI%291099-1255%28199705%2912%3A3%3C281%3A%3AAID-JAE436%3E3.0.CO%3B2-1)
 
 ## See also
 

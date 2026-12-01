@@ -22,8 +22,9 @@ crchyp(x, y, home = NULL)
 
 - home:
 
-  `NULL`, or the home of the offender: `c(x, y)`, or a matrix of two
-  columns with one row per candidate home.
+  `NULL` (the default; `mar` is then `NULL`), or the home of the
+  offender: `c(x, y)`, or a matrix of two columns with one row per
+  candidate home.
 
 ## Value
 
@@ -37,6 +38,14 @@ marauder).
 Of several pairs equally far apart, the first in the order of the sites
 is used. A point lies within the circle when its distance from the
 centre is at most \\r + 10^{-12} \max(1, r)\\.
+
+Notation: sites \\s_1, \dots, s_n\\ in the plane, \\(j, k) =
+\arg\max\_{j \< k} \lVert s_j - s_k \rVert\\ (Euclidean), centre
+\\(s_j + s_k) / 2\\, \\r = \lVert s_j - s_k \rVert / 2\\. Algorithm: all
+\\n(n-1)/2\\ pairs, \\O(n^2)\\, no iteration. Assumptions: the sites
+belong to one offender, are complete (an unrecorded offence can move the
+circle), and the projection keeps distances; the hypothesis itself is an
+empirical generalisation that fails for many offenders.
 
 ## References
 

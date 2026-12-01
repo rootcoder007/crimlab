@@ -4,11 +4,22 @@ The Pearson correlation, over all pairs of events, between their spatial
 dissimilarity (the distance, or `1 / (distance + cs)` when `cs > 0`,
 Mantel's reciprocal transform) and their temporal one (`|t_i - t_j|`, or
 `1 / (|t_i - t_j| + ct)`), with a permutation test that permutes the
-times over the fixed locations (Mantel 1967). Drawing distances and
-intervals independently instead, as some descriptions do, does not keep
-the dependence among the pairs of one distance matrix and gives no test
-of stated size. Memory grows with the number of events, not pairs; time
-with pairs times permutations.
+times over the fixed locations (Mantel 1967): \$\$r = \frac{\sum\_{i \<
+j} (a\_{ij} - \bar a)(b\_{ij} - \bar b)}{\sqrt{\sum\_{i \< j} (a\_{ij} -
+\bar a)^2 \sum\_{i \< j} (b\_{ij} - \bar b)^2}},\$\$ with \\a\_{ij}\\
+the spatial and \\b\_{ij}\\ the temporal dissimilarity of pair \\(i,
+j)\\. With the raw distances a positive \\r\\ means events close in
+space are close in time; the reciprocal transforms give the near pairs
+the most weight. Drawing distances and intervals independently instead,
+as some descriptions do, does not keep the dependence among the pairs of
+one distance matrix and gives no test of stated size. Notation: events
+\\i \< j\\, \\\bar a\\, \\\bar b\\ the means over the \\n(n-1)/2\\
+pairs. Algorithm: for each of `nsim` permutations of the times (from
+`seed`) the correlation is recomputed over all pairs (the p-values
+below). Assumption of the test: under the null the times are
+exchangeable over the locations (no space-time interaction), which a
+shared trend in space and in time can violate. Memory grows with the
+number of events, not pairs; time with pairs times permutations.
 
 ## Usage
 
@@ -54,7 +65,7 @@ mantst(
 
 - nsim:
 
-  The number of permutations: one whole number from 0.
+  The number of permutations: one whole number from 0 (default 999).
 
 - seed:
 
@@ -65,7 +76,7 @@ mantst(
 - metric:
 
   The spatial distance: `"euclid"` or `"manhattan"`; the test permutes
-  times and needs no expectation, so both are exact.
+  times and needs no expectation, so both are exact. Default `"euclid"`.
 
 - lonlat:
 

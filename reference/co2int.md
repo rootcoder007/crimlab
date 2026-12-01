@@ -1,4 +1,4 @@
-# Carbon intensity of electricity by location, offline, anywhere
+# Carbon intensity of electricity by location, offline
 
 The grams of CO2-equivalent emitted per kilowatt-hour of electricity at
 a location, with the year and source of the figure. The table is
@@ -28,9 +28,11 @@ print(x, ...)
 
 - loc:
 
-  A location code, alpha-3 code or name; a number in gCO2e/kWh, returned
-  as a user-supplied value; or `NULL` to detect the location from the
-  environment, time zone or locale.
+  A location code, alpha-3 code or name (one string; default `"WORLD"`,
+  the world average); a number in gCO2e/kWh, returned as a user-supplied
+  value; or `NULL` to detect the location with
+  [`dtctloc`](https://rootcoder007.github.io/crimlab/reference/dtctloc.md)
+  (environment, time zone or locale).
 
 - x:
 
@@ -38,15 +40,20 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
-`co2int()`: a list of class `co2int` with `g_per_kwh`, `location`,
-`name`, `year`, `basis`, `source` and `note` (a character vector, empty
-unless a fallback or detection was involved). `co2inttab()`: the full
-table as a data frame with the columns `location`, `iso3`, `name`,
-`g_per_kwh`, `year`, `basis` and `source`.
+`co2int()`: a list of class `co2int` with `g_per_kwh` (numeric, grams
+CO2-equivalent per kilowatt-hour), `location` (character, the table's
+code of the row used, or `"user"`), `name` (character), `year` (integer,
+the year of the figure; `NA` for a user value), `basis` (`"lifecycle"`,
+or `"user"`), `source` (character, the citation of the row) and `note`
+(a character vector, empty unless a fallback or detection was involved).
+`co2inttab()`: the full table as a data frame with the character columns
+`location`, `iso3` (alpha-3, or an `OWID_` code for a region), `name`,
+`basis` and `source`, the numeric `g_per_kwh` (gCO2e/kWh) and the
+integer `year`.
 
 ## Details
 
@@ -56,10 +63,34 @@ case-insensitively. An unknown sub-national code falls back to its
 country and says so in `note`. `NULL` detects the location with
 [`dtctloc`](https://rootcoder007.github.io/crimlab/reference/dtctloc.md).
 
-Computing has a footprint of its own, and research that reports one (as
-journals and funders increasingly ask) needs the grid's intensity:
+The footprint of a computation needs the grid's intensity:
 [`co2fp`](https://rootcoder007.github.io/crimlab/reference/co2fp.md)
 multiplies a computation's energy by it.
+
+## Setting and notation
+
+\\I\_\ell\\ (`g_per_kwh`) is the carbon intensity of the electricity of
+location \\\ell\\: grams of CO2-equivalent per kWh, a yearly average
+over the grid's generation, lifecycle basis (generation plus upstream).
+No formula is applied: the value is the published figure, or the number
+given.
+
+## Algorithm
+
+A number is returned as given (`location` `"user"`). Text is matched
+case-insensitively against the codes, the alpha-3 codes and the names of
+the compiled table; an unknown sub-national code (`"CA-XX"`) takes the
+row of its country part and adds a `note`; anything else is an error.
+`NULL` runs
+[`dtctloc()`](https://rootcoder007.github.io/crimlab/reference/dtctloc.md)
+first.
+
+## Assumptions
+
+A yearly grid average stands for the electricity actually drawn at the
+time of the computation: hour-to-hour (marginal) intensities can differ
+from it by a large factor, and the year of the figure may not be the
+year of the computation.
 
 ## Provenance of the table
 
@@ -74,6 +105,17 @@ them. Kosovo appears once, under the code `XK`.
 
 Errors: a location the table does not know; a number that is not a
 single non-negative value; text that is not valid in its encoding.
+
+## Licence
+
+The country rows (source beginning `"Ember"`) are under Creative Commons
+Attribution (CC BY), as Our World in Data publishes them; cite Ember and
+Our World in Data when reporting them. The sub-national rows (source
+beginning `"Electricity Maps"`) are reproduced as the Green Algorithms
+data release v3.1 redistributes them; the table records no licence
+statement for them, so check the terms of that release before
+redistributing those figures. Nothing is fetched: the table is fixed at
+the package's build, 378 rows.
 
 ## References
 

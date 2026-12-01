@@ -71,9 +71,7 @@ means of the coordinates (Bachi 1959; Neft 1966). The mean centre is the
 point that minimises the sum of squared distances to the points. The
 dispersions divide by the total weight less `k`: `k = 1` makes the
 squared values unbiased for the variances; `k = 2` is the convention of
-some crime-mapping texts; `k = 0` divides by the total weight. That the
-mean centre minimises the weighted sum of squared distances is proved in
-Lean: see `proof("cgstat")`.
+some crime-mapping texts; `k = 0` divides by the total weight.
 
 ``` r
 
@@ -95,6 +93,14 @@ cgstat(p, k = 0)  # dispersions over n, not n - 1
 #>         hx         hy 
 #> 100.284986 200.472685
 ```
+
+``` r
+
+res <- cgstat(p, k = 0)
+plot(res)
+```
+
+![](spatial-geometry_files/figure-html/cgstat-plot-1.png)
 
 ## Median centre of points
 
@@ -118,12 +124,7 @@ cgmedn(c(1, 2, 3, 10), c(5, 1, 2, 2))
 [`webpt()`](https://rootcoder007.github.io/crimlab/reference/webpt.md):
 The point `c` that minimises the weighted sum of distances sum(w \*
 \|p - c\|) to the points: the Weber point or spatial median, which,
-unlike the median centre, does not depend on the axes. It is found by
-Weiszfeld’s iteration with the modification of Vardi and Zhang (2000),
-which keeps every step defined and the sum non-increasing when an
-iterate lands on a data point. The optimality gap certifies the answer:
-it is 0 exactly at a minimiser. The minimiser is unique unless all the
-points lie on one line with the weight split evenly.
+unlike the median centre, does not depend on the axes.
 
 ``` r
 
@@ -135,18 +136,7 @@ webpt(c(0, 1, 0, 10), c(0, 0, 1, 10))
 ## Standard deviational ellipse
 
 [`sdell()`](https://rootcoder007.github.io/crimlab/reference/sdell.md):
-The ellipse whose axes lie along the eigenvectors of the weighted
-covariance matrix of the points about their mean centre, with semi-axes
-`c` times the square roots of its eigenvalues (Wang, Shi and Miao 2015).
-It is the ellipse of the rotated-axes formulas of Lefever (1926) and
-Ebdon (1988) once the same divisor is used; texts differ only in the
-divisor (`k`) and in the multiplier (some multiply by `sqrt(2)`). The
-curve of the standard deviation by direction that Lefever drew is not
-this ellipse (Gong 2002); the ellipse is returned. For bivariate normal
-points the ellipse with `c = sqrt(-2 * log(1 - p))` covers a share `p`
-of them: `c = 1` covers 39.3 per cent, `c = 2` 86.5 per cent. The
-parallel-axis identity behind the ellipse’s centre is proved in Lean:
-see `proof("sdell")`.
+Standard deviational ellipse
 
 ``` r
 
@@ -156,6 +146,14 @@ sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
 #>            mx            my             a             b         angle          area 
 #> -0.0007417526  0.0681841044  2.4146550213  0.5262845280  0.4870207069  3.9923220528
 ```
+
+``` r
+
+res <- sdell(x, 0.5 * x + rnorm(200, sd = 0.3), c = 2)
+plot(res)
+```
+
+![](spatial-geometry_files/figure-html/sdell-plot-1.png)
 
 ## Convex hull of points
 
@@ -206,11 +204,19 @@ nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
 #> 
 #> $ce
 #>  donnelly     ratio         z        zc 
-#> 0.0364416 1.0299854 1.6674068 0.8361710 
+#> 0.0364416 1.0299854 1.6674068 0.7689973 
 #> 
 #> $dist
 #> NULL
 ```
+
+``` r
+
+res <- nnidx(x, y, win = c(0, 1, 0, 1), kmax = 3, nsim = 99)
+plot(res)
+```
+
+![](spatial-geometry_files/figure-html/nnidx-plot-1.png)
 
 ## Ripley’s K function
 
@@ -241,13 +247,8 @@ ripk(runif(100), runif(100), win = c(0, 1, 0, 1), r = seq(0, 0.25, 0.05))
 ## Envelopes of Ripley’s L function and a test of complete spatial randomness
 
 [`ripenv()`](https://rootcoder007.github.io/crimlab/reference/ripenv.md):
-`L(r) - r` for the data, its pointwise minimum, maximum and mean over
-`nsim` patterns of as many uniform points in the rectangle, and a global
-Monte Carlo test on the maximum absolute deviation T = max_r \|L(r) -
-r\|, whose p-value (1 + \#{T_sim \>= T}) / (nsim + 1) has exact size
-(Ripley 1977; Diggle 2013). The pointwise envelopes are not a test of
-the whole curve: each radius alone falls outside them with probability
-`2 / (nsim + 1)` under randomness.
+Envelopes of Ripley’s L function and a test of complete spatial
+randomness
 
 ``` r
 
@@ -303,19 +304,7 @@ kmpart(x, y, k = 2, seed = 1)$cen
 [`nnhclu()`](https://rootcoder007.github.io/crimlab/reference/nnhclu.md):
 Groups points that lie closer together than a threshold distance, then
 groups the groups, order by order (after Johnson 1967, as used for crime
-hot spots). At the first order two points are linked when their distance
-is below the threshold: `fixd`, or the mean nearest-neighbour distance
-expected under complete spatial randomness in an area `area` plus `z`
-standard errors, 0.5 sqrt(A / m) + z sqrt((4 - pi) A / (4 pi)) / m for
-`m` units, with `z = qnorm(p)` (`p = 0.5` gives the expectation itself,
-smaller `p` a stricter threshold). Points with a linked neighbour are
-taken in decreasing number of links; each one not yet clustered takes
-every unclustered point linked to it; groups of at least `minpts` points
-are kept. Their centres of minimum distance become the units of the next
-order, with the threshold recomputed for their number, while at least
-four remain, up to `maxord` orders. The iterative reassignment some
-descriptions add after the first pass is not done: its rule is not
-stated unambiguously.
+hot spots).
 
 ``` r
 
@@ -366,20 +355,8 @@ dense there are not called a cluster. In
 [`nnhclu()`](https://rootcoder007.github.io/crimlab/reference/nnhclu.md)
 the threshold is the mean nearest-neighbour distance under complete
 spatial randomness plus `z` standard errors, 0.5 sqrt(A / n) + z
-sqrt((4 - pi) A / (4 pi)) / n, which is `f / sqrt(lambda)` with
-`lambda = n / A` and f = 0.5 + z sqrt((4 - pi) / (4 pi n)). Here the
-uniform intensity is replaced by the intensity the `n` incidents would
-have if they followed the baseline: lambda_i = n b(p_i) / B, where `b`
-is the normal-kernel density (bandwidth `h`) of the baseline units with
-sizes `bw` and `B` is their total, and two incidents `i` and `j` are
-linked when \|p_i - p_j\| \< f / sqrt((lambda_i + lambda_j) / 2). Taking
-the mean of the two intensities is this function’s reading of “the
-threshold at the pair’s baseline density” (the published description
-does not say how the two ends combine); a uniform baseline gives back
-[`nnhclu()`](https://rootcoder007.github.io/crimlab/reference/nnhclu.md)’s
-threshold. Grouping is
-[`nnhclu()`](https://rootcoder007.github.io/crimlab/reference/nnhclu.md)’s
-first order; higher orders are not formed.
+sqrt((4 - pi) A / (4 pi)) / n, which is f / sqrt(lambda) with lambda = n
+/ A and f = 0.5 + z sqrt((4 - pi) / (4 pi n)).
 
 ``` r
 
@@ -422,7 +399,12 @@ v <- rep(1, 36)
 v[15] <- 50
 hdbang(g, v = v)[15]
 #> [1] 1
+# interpolated to a grid
+r <- hdbang(g, v = v, grid = list(h = 1, nx = 20))
+plot(r$surf)
 ```
+
+![](spatial-geometry_files/figure-html/hdbang-1.png)
 
 ## Correlated random walk of a series of events
 
@@ -430,17 +412,7 @@ hdbang(g, v = v)[15]
 Treats the successive locations of a series (incidents attributed to one
 offender, in time order) as a correlated random walk (Kareiva and
 Shigesada 1983): steps of independent lengths and changes of heading
-(turning angles) independent of each other and of the steps. The fit
-gives the mean and mean squared step and the mean cosine and sine of the
-turns; the expected squared displacement after `k` moves is Kareiva and
-Shigesada’s for symmetric turning (mean sine 0), k E l^2 + 2 (E l)^2 c /
-(1 - c) (k - (1 - c^k) / (1 - c)), next to the observed mean over every
-start. The walk is then continued `nsim` times for `h` steps from the
-last location and heading, each turn and step drawn independently and
-uniformly from the observed ones (an empirical correlated random walk),
-and the simulated positions summarise where the next events may fall. It
-describes movement; it does not identify anyone, and a series with few
-events gives a rough walk.
+(turning angles) independent of each other and of the steps.
 
 ``` r
 
@@ -461,15 +433,7 @@ r$msd
 ## Mantel’s space-time test
 
 [`mantst()`](https://rootcoder007.github.io/crimlab/reference/mantst.md):
-The Pearson correlation, over all pairs of events, between their spatial
-dissimilarity (the distance, or `1 / (distance + cs)` when `cs > 0`,
-Mantel’s reciprocal transform) and their temporal one (\|t_i - t_j\|, or
-1 / (\|t_i - t_j\| + ct)), with a permutation test that permutes the
-times over the fixed locations (Mantel 1967). Drawing distances and
-intervals independently instead, as some descriptions do, does not keep
-the dependence among the pairs of one distance matrix and gives no test
-of stated size. Memory grows with the number of events, not pairs; time
-with pairs times permutations.
+Mantel’s space-time test
 
 ``` r
 
@@ -486,10 +450,12 @@ mantst(x, y, t = x + rnorm(60, sd = 0.1), nsim = 199, seed = 1)
 [`stmavg()`](https://rootcoder007.github.io/crimlab/reference/stmavg.md):
 For each event, the mean centre of the `span` events centred on it in
 time order (ties in input order), the window shortened at the ends of
-the series. It traces how the centre of a series of incidents moves over
-time. It is a descriptive device of the crime-mapping literature with no
-original paper to cite; the mean centre is that of
-[`cgstat()`](https://rootcoder007.github.io/crimlab/reference/cgstat.md).
+the series: the spatial-temporal moving average of the CrimeStat IV
+manual (Levine 2013, chapter 12, “Space-Time Analysis”,
+pp. 12.13-12.14), which defines it as “the moving mean center of M
+observations”, the span M centred on each observation in order of
+occurrence, with fewer observations at the ends (span 5: three at the
+first and last, four at the second and next-to-last).
 
 ``` r
 
@@ -531,14 +497,7 @@ jtdecay(c(0, 0.5, 1, 2, 5), type = "trunc", par = c(1, 0.5, 0.8))
 
 [`jtsurf()`](https://rootcoder007.github.io/crimlab/reference/jtsurf.md):
 Ranks the cells of a grid as candidate bases of an offender from the
-locations of a series of incidents. `mode = "sum"` gives the classic
-aggregate surface, the sum over incidents of the decay of their distance
-to the cell (Canter et al. 2000; Levine 2009); `mode = "lik"` gives the
-sum of the logarithms, the log-likelihood of the cell as base when the
-decay function is the planar density of an incident about the base and
-the incidents are independent (O’Leary 2009), so that `prob` is the
-posterior over cells under a uniform prior. The sum surface is not a
-likelihood.
+locations of a series of incidents.
 
 ``` r
 
@@ -553,13 +512,7 @@ s$peak
 
 [`jtcal()`](https://rootcoder007.github.io/crimlab/reference/jtcal.md):
 A kernel density estimate of trip lengths from known offender trips, to
-calibrate a decay function (Levine 2009; Silverman 1986). With
-`refl = TRUE` the kernels are reflected at 0, so no mass falls below 0
-and the estimate integrates to 1 over \[0, Inf). Tabulated at evenly
-spaced distances it is a `"table"` decay for
-[`jtdecay()`](https://rootcoder007.github.io/crimlab/reference/jtdecay.md)
-and
-[`jtsurf()`](https://rootcoder007.github.io/crimlab/reference/jtsurf.md).
+calibrate a decay function (Levine 2009; Silverman 1986).
 
 ``` r
 
@@ -599,9 +552,7 @@ origin-destination matrix of solved offences (Levine 2009; Levine and
 Block 2011): `P(Jtc)`, the surface; `P(O)`, the origins of all solved
 offences; `P(O|Jtc)`, the origins of offences in the zones where the
 series happened; their product, Bayes’ numerator with the surface as
-prior; and the risk, the product over `P(O)`, renormalised. Each block
-sums to 1. The matrix describes past solved offences and inherits their
-selection.
+prior; and the risk, the product over `P(O)`, renormalised.
 
 ``` r
 
@@ -694,14 +645,7 @@ spwt(nb = list(2, c(1, 3), 2), type = "contig")$w
 ## Geary’s C
 
 [`gearc()`](https://rootcoder007.github.io/crimlab/reference/gearc.md):
-Geary’s (1954) contiguity ratio of values on units with spatial weights
-`w`: C = (n - 1) sum w_ij (x_i - x_j)^2 / (2 S0 sum (x_i - xbar)^2), 1
-under no autocorrelation, below 1 when neighbours are alike. Its
-variance is given under normality and under randomisation (Cliff and Ord
-1981), with z statistics `(1 - C) / sd` and their upper normal tails,
-and, with `nsim > 0`, a permutation p-value against positive
-autocorrelation. That C has expectation 1 under randomisation is proved
-in Lean: see `proof("gearc")`.
+Geary’s C
 
 ``` r
 
@@ -717,13 +661,7 @@ gearc(p[, 1] + p[, 2] + rnorm(50, sd = 0.1), spwt(p, k = 4))
 ## The general G of Getis and Ord
 
 [`gorg()`](https://rootcoder007.github.io/crimlab/reference/gorg.md):
-The global concentration statistic of Getis and Ord (1992) for
-non-negative values: G = sum_ij w_ij x_i x_j / sum\_{i != j} x_i x_j,
-its expectation `S0 / (n (n - 1))` and variance under randomisation, the
-z statistic, its upper normal tail (high values near high values) and,
-with `nsim > 0`, a permutation p-value. Unlike Moran’s I and Geary’s C
-it tells high-value clusters from low-value ones. Its expectation under
-randomisation is proved in Lean: see `proof("gorg")`.
+The general G of Getis and Ord
 
 ``` r
 
@@ -737,17 +675,7 @@ gorg(exp(3 * p[, 1]), spwt(p, type = "band", d = 0.2, style = "raw"))
 ## Local Moran (LISA)
 
 [`lmorn()`](https://rootcoder007.github.io/crimlab/reference/lmorn.md):
-Anselin’s (1995) local indicator of spatial association for each unit:
-with `z = x - mean(x)` and `m2 = mean(z^2)`, I_i = z_i / m2 sum_j w_ij
-z_j, its expectation and variance under total randomisation, the
-two-sided normal p-value, and a conditional permutation p-value: unit
-`i` keeps its value and its neighbours’ values are drawn without
-replacement from the others, `nsim` times from `seed`. The quadrant
-tells high-high and low-low clusters from high-low and low-high
-outliers. The p-values are per unit and not adjusted for the many tests
-made (use [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html));
-with row-standardised weights the sum of the `I_i` is `S0` times global
-Moran’s I. That identity is proved in Lean: see `proof("lmorn")`.
+Local Moran (LISA)
 
 ``` r
 
@@ -773,8 +701,7 @@ The local statistics of Getis and Ord (1992) as z values (Ord and Getis
 its expectation from the other `n - 1` values; G\*\_i (`star = TRUE`)
 includes the unit itself with weight 1 and uses all `n`. Large positive
 values mark concentrations of high values, large negative ones of low
-values. With `star = TRUE` the weights are best binary
-(`style = "raw"`).
+values.
 
 ``` r
 
@@ -796,13 +723,7 @@ locgi(v, spwt(p, type = "band", d = 0.2, style = "raw"))
 ## Directional mean and circular variance
 
 [`dirmn()`](https://rootcoder007.github.io/crimlab/reference/dirmn.md):
-The mean direction of a set of directions, the mean resultant length `R`
-(from 0, directions spread evenly, to 1, all the same), the circular
-variance `1 - R` and the circular standard deviation sqrt(-2 log R)
-(Mardia and Jupp 2000). Directions are given as angles, or as points
-seen from an origin (the directions of incidents from an offender’s
-base, say). The mean direction of points depends on the origin chosen.
-That `R` lies in \[0, 1\] is proved in Lean: see `proof("dirmn")`.
+Directional mean and circular variance
 
 ``` r
 
@@ -862,4 +783,42 @@ sptst(a, b, nboot = 199, seed = 1)$glob
 #>   0.0000000   0.0000000  30.0000000   2.0000000   0.9333333  -0.4188539   0.4464579 
 #>       nboot 
 #> 199.0000000
+```
+
+## Tests of spatial dependence after least squares
+
+[`lmspd()`](https://rootcoder007.github.io/crimlab/reference/lmspd.md):
+Whether the residuals of an ordinary least-squares fit to areal data
+(census tracts, police precincts) are spatially dependent, and whether a
+spatial lag of the outcome or a spatial error would account for it: the
+diagnostics Laniyonu (2018) runs before fitting a spatial Durbin model
+of stops in gentrifying neighbourhoods
+([`sarml()`](https://rootcoder007.github.io/crimlab/reference/sarml.md)
+fits that model).
+
+``` r
+
+set.seed(2)
+p <- cbind(x = runif(60), y = runif(60))
+w <- spwt(p, k = 4)
+x <- rnorm(60)
+y <- 1 + x + 2 * p[, 1] + rnorm(60, sd = 0.3)
+lmspd(y, x, w)
+#> $moran
+#>             i             e             v             z             p 
+#>  7.221824e-01 -1.613778e-02  6.774981e-03  8.969964e+00  1.483060e-19 
+#> 
+#> $lm
+#>     test      stat df            p
+#> 1  lmerr 70.519082  1 4.558360e-17
+#> 2  lmlag 47.274331  1 6.171515e-12
+#> 3 rlmerr 28.047616  1 1.183669e-07
+#> 4 rlmlag  4.802865  1 2.841246e-02
+#> 5  sarma 75.321946  2 4.406027e-17
+#> 
+#> $fit
+#>         n         k        s2        s0 
+#> 60.000000  2.000000  0.471173 60.000000
+try(lmspd(y[-1], x, w))
+#> Error : lmspd: `x` must have one row per value of `y`, 59.
 ```

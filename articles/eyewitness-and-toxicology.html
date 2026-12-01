@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -139,12 +148,26 @@ in a fair lineup).</p>
 <span><span class="va">conf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pick</span> <span class="op">==</span> <span class="st">"none"</span>, <span class="cn">NA</span>, <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lnroc.html">lnroc</a></span><span class="op">(</span><span class="va">tp</span>, <span class="va">pick</span>, <span class="va">conf</span>, proc <span class="op">=</span> <span class="va">proc</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">pauc</span></span>
-<span><span class="co">#&gt;   proc    pauc          se          lo         hi   diff         dse         p</span></span>
-<span><span class="co">#&gt; 1  seq 0.02375 0.006495450 0.011019152 0.03648085  0.000          NA        NA</span></span>
-<span><span class="co">#&gt; 2  sim 0.01475 0.004086343 0.006740914 0.02275909 -0.009 0.007738077 0.2447972</span></span>
+<span><span class="co">#&gt;   proc    pauc          se          lo         hi   diff         dse         p   dpp</span></span>
+<span><span class="co">#&gt; 1  seq 0.02375 0.006495450 0.011019152 0.03648085  0.000          NA        NA 0.724</span></span>
+<span><span class="co">#&gt; 2  sim 0.01475 0.004086343 0.006740914 0.02275909 -0.009 0.007738077 0.2447972 0.792</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">roc</span><span class="op">$</span><span class="va">far</span>, <span class="va">r</span><span class="op">$</span><span class="va">roc</span><span class="op">$</span><span class="va">hr</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">roc</span><span class="op">$</span><span class="va">proc</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="eyewitness-and-toxicology_files/figure-html/lnroc-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># predictive values if one lineup in three holds the culprit</span></span>
+<span><span class="fu"><a href="../reference/lnroc.html">lnroc</a></span><span class="op">(</span><span class="va">tp</span>, <span class="va">pick</span>, <span class="va">conf</span>, proc <span class="op">=</span> <span class="va">proc</span>, prev <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">roc</span></span>
+<span><span class="co">#&gt;    proc conf   hr  far        dr    dprime  dpp       ppv       npv</span></span>
+<span><span class="co">#&gt; 1   seq    5 0.12 0.01 12.000000 1.1513611 0.89 0.8571429 0.6923077</span></span>
+<span><span class="co">#&gt; 2   seq    4 0.24 0.02 12.000000 1.3474463 0.78 0.8571429 0.7205882</span></span>
+<span><span class="co">#&gt; 3   seq    3 0.33 0.05  6.600000 1.2049405 0.72 0.7674419 0.7392996</span></span>
+<span><span class="co">#&gt; 4   seq    2 0.41 0.06  6.833333 1.3272286 0.65 0.7735849 0.7611336</span></span>
+<span><span class="co">#&gt; 5   seq    1 0.50 0.08  6.250000 1.4050716 0.58 0.7575758 0.7863248</span></span>
+<span><span class="co">#&gt; 6   sim    5 0.11 0.00       Inf       Inf 0.89 1.0000000 0.6920415</span></span>
+<span><span class="co">#&gt; 7   sim    4 0.22 0.06  3.666667 0.7825804 0.84 0.6470588 0.7067669</span></span>
+<span><span class="co">#&gt; 8   sim    3 0.31 0.10  3.100000 0.7857012 0.79 0.6078431 0.7228916</span></span>
+<span><span class="co">#&gt; 9   sim    2 0.37 0.13  2.846154 0.7945378 0.76 0.5873016 0.7341772</span></span>
+<span><span class="co">#&gt; 10  sim    1 0.47 0.15  3.133333 0.9611635 0.68 0.6103896 0.7623318</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="eyewitness-and-toxicology_files/figure-html/lnroc-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -155,10 +178,8 @@ in a fair lineup).</p>
 People who never saw the crime (mock witnesses) read the witness’s
 description and pick the lineup member who fits it best; in a fair
 lineup of <code>k</code> they pick each member about equally often. A
-choice of 0 records a mock witness who chose no one. With <code>n</code>
-mock witnesses, <code>m</code> of whom chose a member, and
-<code>o_i</code> the choices of member <code>i</code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+choice of 0 records a mock witness who chose no one.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 40 mock witnesses, a lineup of six, the suspect in position 3</span></span>
 <span><span class="va">ch</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">15</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/lnsize.html">lnsize</a></span><span class="op">(</span><span class="va">ch</span>, k <span class="op">=</span> <span class="fl">6</span>, susp <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -167,7 +188,7 @@ mock witnesses, <code>m</code> of whom chose a member, and
 <span><span class="co">#&gt; 40.000000000  6.000000000 40.000000000  0.375000000  0.001282306  2.666666667 </span></span>
 <span><span class="co">#&gt;        esize       esizeb          etr        etrlo        etrhi </span></span>
 <span><span class="co">#&gt;  4.700000000  4.700000000  4.444444444  3.345535088  6.618389805</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lnsize.html">lnsize</a></span><span class="op">(</span><span class="va">ch</span>, k <span class="op">=</span> <span class="fl">6</span>, susp <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 <p><img src="eyewitness-and-toxicology_files/figure-html/lnsize-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
@@ -185,17 +206,14 @@ say, against the known concentration of each calibrator) by weighted
 least squares, and reads unknown samples off it. Weights
 <code>1/x^2</code> or <code>1/x</code> keep the precise low calibrators
 from being swamped by the high ones, as is usual when the error grows
-with the concentration. The limits of detection and of quantitation
-follow the calibration-curve rule of ICH Q2: <code>k[1]</code> and
-<code>k[2]</code> (3.3 and 10) times the residual standard error over
-the slope.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+with the concentration.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">conc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">10</span>, <span class="fl">25</span>, <span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">250</span><span class="op">)</span></span>
 <span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.051</span>, <span class="fl">0.098</span>, <span class="fl">0.26</span>, <span class="fl">0.49</span>, <span class="fl">1.02</span>, <span class="fl">2.47</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/txcal.html">txcal</a></span><span class="op">(</span><span class="va">conc</span>, <span class="va">resp</span>, unk <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $fit</span></span>
 <span><span class="co">#&gt;          int        slope           r2        sigma          lod          loq </span></span>
-<span><span class="co">#&gt; 0.0005578058 0.0100118968 0.9990611257 0.0002794509 0.0921092214 0.2791188527 </span></span>
+<span><span class="co">#&gt; 0.0005578058 0.0100118968 0.9990611257 0.0002794509 0.4605461069 1.3955942634 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $unk</span></span>
 <span><span class="co">#&gt;   resp      conc         flag</span></span>
@@ -215,7 +233,7 @@ Reed 1990) or <code>lod</code> itself. A value not measured
 (<code>NA</code>) stays <code>NA</code> and is not counted as censored.
 Substitution is the simple choice; with much censoring it biases the
 mean and the spread.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lodimp.html">lodimp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.05</span>, <span class="cn">NA</span>, <span class="fl">1.2</span>, <span class="fl">0.08</span><span class="op">)</span>, lod <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $tab</span></span>
 <span><span class="co">#&gt;      x lod  imp  cens</span></span>
@@ -241,7 +259,7 @@ peripheral (femoral) concentration flags it: at most <code>cut[1]</code>
 (1) minimal, at most <code>cut[2]</code> (2) modest, above that
 significant, when the peripheral value is the better guide to the
 concentration at death.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pmrrat.html">pmrrat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">1.5</span>, <span class="fl">0.9</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   cen per ratio      redist</span></span>
 <span><span class="co">#&gt; 1 0.4 0.5   0.8     minimal</span></span>
@@ -258,7 +276,7 @@ case: ethyl glucuronide present (above 0) says the ethanol was taken
 before death; otherwise a higher alcohol above <code>thr</code> says it
 was (at least partly) made after death; otherwise the signals do not
 decide.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/etohlr.html">etohlr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span><span class="op">)</span>, prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.02</span>, <span class="cn">NA</span><span class="op">)</span>, etg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.1</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   eth prop but etg higher       verdict</span></span>
 <span><span class="co">#&gt; 1 0.8 0.00   0 1.1   0.00    antemortem</span></span>
@@ -278,7 +296,7 @@ analyte at hand; decomposition lowers every matrix by
 dilutes the matrices marked <code>dil</code> (blood, urine) by a further
 <code>days / dmax</code>, at most <code>dcap</code>. A transparent
 ordering, not an estimate.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>vitreous <span class="op">=</span> <span class="fl">0.95</span>, liver <span class="op">=</span> <span class="fl">0.8</span>, femoral <span class="op">=</span> <span class="fl">0.55</span>, heart <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/mtxrel.html">mtxrel</a></span><span class="op">(</span><span class="va">base</span>, dil <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>, days <span class="op">=</span> <span class="fl">12</span>, stage <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     matrix base   rel   dil rank</span></span>
@@ -303,7 +321,7 @@ preservation nothing mummifies, so the column <code>mummified</code> of
 <code>absorb</code> is also the change in the chance of mummifying that
 the preservation makes. With <code>steps</code> above 0 one path is
 drawn from <code>start</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tpdmc.html">tpdmc</a></span><span class="op">(</span>pres <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span><span class="op">$</span><span class="va">absorb</span></span>
 <span><span class="co">#&gt;          skeletal mummified</span></span>
 <span><span class="co">#&gt; fresh      0.1296    0.8704</span></span>
@@ -326,7 +344,7 @@ and <code>psd</code>, and the data revise it. With groups (cemeteries,
 sites) the mean residual of each group is shrunk towards 0 by the method
 of moments: <code>tau2</code> is the variance between the group means
 beyond what the noise explains.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>lime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span>, temp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">12</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">lime</span> <span class="op">-</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">temp</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">30</span>, sd <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
@@ -350,7 +368,7 @@ coordinates in an orthonormal basis (the default pivot basis: coordinate
 <code>i + 1</code>), on which the usual methods apply. Each row is
 closed to sum 1 after <code>ps</code> is added to every part, so that a
 part below the detection limit (0) has a log.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Ca <span class="op">=</span> <span class="fl">60</span>, P <span class="op">=</span> <span class="fl">25</span>, Fe <span class="op">=</span> <span class="fl">10</span>, Zn <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Ca <span class="op">=</span> <span class="fl">80</span>, P <span class="op">=</span> <span class="fl">12</span>, Fe <span class="op">=</span> <span class="fl">6</span>, Zn <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/clrilr.html">clrilr</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
@@ -376,7 +394,7 @@ measurements exist (<code><a href="../reference/clrilr.html">clrilr()</a></code>
 a substitute for them. The mean share of part <code>j</code> is
 <code>alpha[j] / sum(alpha)</code>; larger concentrations give less
 spread around it.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a calcium-rich profile and a natural one, in parts per million</span></span>
 <span><span class="va">lime</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Ca <span class="op">=</span> <span class="fl">85</span>, P <span class="op">=</span> <span class="fl">5</span>, Fe <span class="op">=</span> <span class="fl">2</span>, Sr <span class="op">=</span> <span class="fl">0.5</span>, Pb <span class="op">=</span> <span class="fl">0.2</span>, Zn <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">soil</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Ca <span class="op">=</span> <span class="fl">30</span>, P <span class="op">=</span> <span class="fl">15</span>, Fe <span class="op">=</span> <span class="fl">5</span>, Sr <span class="op">=</span> <span class="fl">1</span>, Pb <span class="op">=</span> <span class="fl">0.5</span>, Zn <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -411,7 +429,7 @@ what has been eliminated since drinking began. It is the estimate
 surveys of drinking report (an “eBAC”) and toxicologists use for
 back-calculation; it is not a measurement, and a person’s own rate of
 elimination and body water move it by a third either way.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># four drinks in two hours, 180 lb</span></span>
 <span><span class="fu"><a href="../reference/ebac.html">ebac</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">180</span>, <span class="fl">2</span>, unit <span class="op">=</span> <span class="st">"lb"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.06395652</span></span>
@@ -432,14 +450,8 @@ elimination and body water move it by a third either way.</p>
 <div class="section level3">
 <h3 id="standard-drinks-in-a-volume-of-a-beverage">Standard drinks in a volume of a beverage<a class="anchor" aria-label="anchor" href="#standard-drinks-in-a-volume-of-a-beverage"></a>
 </h3>
-<p><code><a href="../reference/stddrk.html">stddrk()</a></code>: The number of standard drinks in
-<code>vol</code> millilitres of a beverage of <code>abv</code> per cent
-alcohol by volume: the grams of ethanol (the volume of ethanol times its
-density, 0.789 g per mL at 20 degrees Celsius) over the grams a country
-calls one drink. Countries differ by a factor of two and more
-(Kalinowski and Humphreys 2016), so a count of drinks means nothing
-without the standard it was counted in.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/stddrk.html">stddrk()</a></code>: Standard drinks in a volume of a beverage</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a 341 mL bottle of 5% beer, a 142 mL glass of 12% wine, 43 mL of 40%</span></span>
 <span><span class="co"># spirits: one Canadian standard drink each</span></span>
 <span><span class="fu"><a href="../reference/stddrk.html">stddrk</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">341</span>, <span class="fl">142</span>, <span class="fl">43</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">12</span>, <span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
@@ -462,7 +474,7 @@ occasion, the measure of Wechsler et al. (1995). <code><a href="../reference/hv
 more drinks in a day than the daily limit of Canada’s Low-Risk Alcohol
 Drinking Guidelines for chronic harm, two for women and three for men
 (Stockwell et al. 2012).</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/hvydrk.html">hvydrk</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"female"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE FALSE  TRUE  TRUE    NA</span></span>
@@ -490,7 +502,7 @@ item answers, one row per respondent and one column per item, in the
 order of the questionnaire. An answer outside the scoring of its item is
 refused, not scored: a miscoded column must not pass for a low
 score.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># made-up answers of three respondents</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>           <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>,</span>
@@ -525,6 +537,88 @@ score.</p>
 <span><span class="co">#&gt; 3    37     high</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/auditc.html">auditc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">a</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Error : auditc: item 10 must be scored 0, 2 or 4.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="concentration-of-a-substance-in-plasma-over-time">Concentration of a substance in plasma over time<a class="anchor" aria-label="anchor" href="#concentration-of-a-substance-in-plasma-over-time"></a>
+</h3>
+<p><code><a href="../reference/pkconc.html">pkconc()</a></code>: The concentration in plasma that the
+one-compartment model with first-order absorption and elimination gives
+after one or more doses: an estimate of the average course of a drug in
+the body, for reading a toxicology report against a timeline or a
+study’s dosing against its measurements. It is not a measurement. The
+parameters are population averages, people differ widely around them
+(half-lives and volumes by a factor of two or more between healthy
+adults in the studies below), and the result is not a basis for a
+finding about one person without a toxicologist.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># 100 micrograms of LSD by mouth: micrograms per litre (ng/mL)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkconc.html">pkconc</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">12</span>, <span class="fl">100</span>, sub <span class="op">=</span> <span class="st">"lsd"</span>, thr <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">cmax</span></span>
+<span><span class="co">#&gt; [1] 1.471708</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">tbelow</span></span>
+<span><span class="co">#&gt; [1] 6.302184</span></span>
+<span><span class="co"># MDMA, 1 mg/kg for 70 kg, a second half dose after 2 hours; the</span></span>
+<span><span class="co"># absorption half-life is not in the table, so it is given</span></span>
+<span><span class="fu"><a href="../reference/pkconc.html">pkconc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">70</span>, <span class="fl">35</span><span class="op">)</span>, weight <span class="op">=</span> <span class="fl">70</span>, sub <span class="op">=</span> <span class="st">"mdma"</span>, tabs <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>       tdose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">conc</span></span>
+<span><span class="co">#&gt;   t      conc</span></span>
+<span><span class="co">#&gt; 1 1 0.1282821</span></span>
+<span><span class="co">#&gt; 2 2 0.1480921</span></span>
+<span><span class="co">#&gt; 3 3 0.2060968</span></span>
+<span><span class="co">#&gt; 4 6 0.1724341</span></span>
+<span><span class="co"># an intravenous bolus of 10 mg, every parameter given</span></span>
+<span><span class="fu"><a href="../reference/pkconc.html">pkconc</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">10</span>, weight <span class="op">=</span> <span class="fl">80</span>, route <span class="op">=</span> <span class="st">"iv"</span>, vd <span class="op">=</span> <span class="fl">3</span>, thalf <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">$</span><span class="va">auc</span></span>
+<span><span class="co">#&gt; [1] 0.1803369</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/pkconc.html">pkconc</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">25</span>, sub <span class="op">=</span> <span class="st">"psilocin"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : pkconc: `f` is not in the table for "psilocin": give it.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="doses-of-classic-psychedelics-in-clinical-research">Doses of classic psychedelics in clinical research<a class="anchor" aria-label="anchor" href="#doses-of-classic-psychedelics-in-clinical-research"></a>
+</h3>
+<p><code><a href="../reference/psydose.html">psydose()</a></code>: The doses of psilocybin and LSD given in
+published controlled studies, with conversions: a dose per kilogram for
+a body weight, a fixed dose to milligrams per kilogram, and a mass of
+dried <em>Psilocybe</em> mushrooms to the range of psilocybin it may
+hold. An aid for reading research and case files: it holds no guidance
+on use, and the effect of a dose differs between people and
+settings.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/psydose.html">psydose</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">tab</span></span>
+<span><span class="co">#&gt;           sub   dose unit     basis                   source</span></span>
+<span><span class="co">#&gt; 1  psilocybin   0.30   mg    per kg        Brown et al. 2017</span></span>
+<span><span class="co">#&gt; 2  psilocybin   0.45   mg    per kg        Brown et al. 2017</span></span>
+<span><span class="co">#&gt; 3  psilocybin   0.60   mg    per kg        Brown et al. 2017</span></span>
+<span><span class="co">#&gt; 4  psilocybin  25.00   mg     fixed        Brown et al. 2017</span></span>
+<span><span class="co">#&gt; 5  psilocybin  20.00   mg per 70 kg Garcia-Romeu et al. 2021</span></span>
+<span><span class="co">#&gt; 6  psilocybin  30.00   mg per 70 kg Garcia-Romeu et al. 2021</span></span>
+<span><span class="co">#&gt; 7  psilocybin  25.00   mg     fixed Garcia-Romeu et al. 2021</span></span>
+<span><span class="co">#&gt; 8  psilocybin  15.00   mg     fixed        Holze et al. 2023</span></span>
+<span><span class="co">#&gt; 9  psilocybin  25.00   mg     fixed        Holze et al. 2023</span></span>
+<span><span class="co">#&gt; 10 psilocybin  30.00   mg     fixed        Holze et al. 2023</span></span>
+<span><span class="co">#&gt; 11        lsd  25.00   ug     fixed        Holze et al. 2021</span></span>
+<span><span class="co">#&gt; 12        lsd  50.00   ug     fixed        Holze et al. 2021</span></span>
+<span><span class="co">#&gt; 13        lsd 100.00   ug     fixed        Holze et al. 2021</span></span>
+<span><span class="co">#&gt; 14        lsd 200.00   ug     fixed        Holze et al. 2021</span></span>
+<span><span class="co">#&gt; 15        lsd 100.00   ug     fixed       Dolder et al. 2017</span></span>
+<span><span class="co">#&gt; 16        lsd 200.00   ug     fixed       Dolder et al. 2017</span></span>
+<span><span class="fu"><a href="../reference/psydose.html">psydose</a></span><span class="op">(</span>weight <span class="op">=</span> <span class="fl">85</span><span class="op">)</span><span class="op">$</span><span class="va">tab</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">7</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;          sub  dose unit     basis                   source     atwt     perkg</span></span>
+<span><span class="co">#&gt; 1 psilocybin  0.30   mg    per kg        Brown et al. 2017 25.50000 0.3000000</span></span>
+<span><span class="co">#&gt; 2 psilocybin  0.45   mg    per kg        Brown et al. 2017 38.25000 0.4500000</span></span>
+<span><span class="co">#&gt; 3 psilocybin  0.60   mg    per kg        Brown et al. 2017 51.00000 0.6000000</span></span>
+<span><span class="co">#&gt; 4 psilocybin 25.00   mg     fixed        Brown et al. 2017 25.00000 0.2941176</span></span>
+<span><span class="co">#&gt; 5 psilocybin 20.00   mg per 70 kg Garcia-Romeu et al. 2021 24.28571 0.2857143</span></span>
+<span><span class="co">#&gt; 6 psilocybin 30.00   mg per 70 kg Garcia-Romeu et al. 2021 36.42857 0.4285714</span></span>
+<span><span class="co">#&gt; 7 psilocybin 25.00   mg     fixed Garcia-Romeu et al. 2021 25.00000 0.2941176</span></span>
+<span><span class="fu"><a href="../reference/psydose.html">psydose</a></span><span class="op">(</span>weight <span class="op">=</span> <span class="fl">60</span>, dose <span class="op">=</span> <span class="fl">25</span><span class="op">)</span><span class="op">$</span><span class="va">conv</span></span>
+<span><span class="co">#&gt;   dose     perkg</span></span>
+<span><span class="co">#&gt; 1   25 0.4166667</span></span>
+<span><span class="fu"><a href="../reference/psydose.html">psydose</a></span><span class="op">(</span>mush <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3.5</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">mush</span></span>
+<span><span class="co">#&gt;     g  lo hi</span></span>
+<span><span class="co">#&gt; 1 1.0 1.0 20</span></span>
+<span><span class="co">#&gt; 2 3.5 3.5 70</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/psydose.html">psydose</a></span><span class="op">(</span>dose <span class="op">=</span> <span class="fl">25</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : psydose: `weight` is needed to convert `dose`.</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

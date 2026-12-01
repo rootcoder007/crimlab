@@ -1,9 +1,9 @@
 # Column report for a data frame
 
 One row per column: type, missingness, and the summaries that suit the
-column's type – mean and standard deviation alongside their robust
+column's type: mean and standard deviation beside their robust
 counterparts (median, MAD) for a numeric column, and the number of
-distinct levels plus the most common one for a categorical column.
+distinct levels and the most common one for a categorical column.
 
 ## Usage
 
@@ -32,7 +32,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -46,10 +46,8 @@ the column's type is `NA`. The print method shows the histogram last.
 
 ## Details
 
-Reporting the classical and robust centres side by side is the point:
-where they disagree, the column has outliers or a heavy tail, and the
-mean is not describing it. That is visible in one glance here and in no
-single number.
+Where the classical and robust centres disagree, the column has outliers
+or a heavy tail, and the mean does not describe it.
 
 A column is numeric when
 [`is.numeric()`](https://rdrr.io/r/base/numeric.html) is `TRUE`; every
@@ -66,6 +64,25 @@ statistic, which are taken over the finite values only: a column with an
 infinite value keeps a finite mean and range, and a column with no
 finite value has `NA` statistics. Errors when `data` is not a data
 frame, has no columns, or has duplicate or empty column names.
+
+## Setting and notation
+
+For a numeric column, its finite values \\x_1, \dots, x_m\\, \\m_k =
+m^{-1} \sum (x_i - \bar x)^k\\ the central moments, \\Q_1, Q_3\\ the
+quartiles; outliers are values outside \\\[Q_1 - 1.5 (Q_3 - Q_1), Q_3 +
+1.5 (Q_3 - Q_1)\]\\.
+
+## Algorithm
+
+One pass per column computing the counts, the moments, the median and
+MAD ([`stats::mad()`](https://rdrr.io/r/stats/mad.html)), the type-7
+quantiles (`qnts`) and, for other columns, the frequency table. Closed
+forms.
+
+## Assumptions
+
+Descriptive; the Tukey fences flag values unusual for a normal-like
+column and flag many in a skewed one.
 
 ## See also
 
@@ -102,7 +119,7 @@ profcols(df)
 #>   0.52428 0.7339 █▆▆█▆▇█▆█▆
 
 # The mean and the median agree on `clean` and disagree sharply on
-# `skewed`, which is the outlier announcing itself.
+# `skewed`, because of its outlier.
 p <- profcols(df)
 p[p$column %in% c("clean", "skewed"), c("column", "mean", "median")]
 #> Column profile: 2 columns

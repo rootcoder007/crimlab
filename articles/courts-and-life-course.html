@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -40,17 +41,22 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
-    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence: likelihood ratios and their calibration</a></li>
+    <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
+    <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
+    <li><a class="dropdown-item" href="../articles/road-safety.html">Road safety: exposure, screening and before-after</a></li>
     <li><a class="dropdown-item" href="../articles/corrections-and-custody.html">Corrections, custody and court flow</a></li>
     <li><a class="dropdown-item" href="../articles/placement-and-alerts.html">Placement volatility and alert complexity</a></li>
     <li><a class="dropdown-item" href="../articles/courts-and-life-course.html">Courts, sentencing and the life course</a></li>
     <li><a class="dropdown-item" href="../articles/networks.html">Networks of co-offending</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-geometry.html">Spatial geometry and centrography</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-crime-analysis.html">Spatial crime analysis: hot spots, clusters and near repeats</a></li>
+    <li><a class="dropdown-item" href="../articles/crimestat-methods.html">CrimeStat-style spatial analysis</a></li>
     <li><a class="dropdown-item" href="../articles/geostatistics-and-epidemiology.html">Geostatistics and spatial epidemiology</a></li>
     <li><a class="dropdown-item" href="../articles/risk-tools.html">Risk tools and predictive policing</a></li>
+    <li><a class="dropdown-item" href="../articles/risk-forecasts.html">Risk forecasts with statistical learning</a></li>
     <li><a class="dropdown-item" href="../articles/counts-rates-and-tables.html">Counts, rates, concentration and published tables</a></li>
     <li><a class="dropdown-item" href="../articles/change-tables-and-drift.html">Change tables, drift between releases and region maps</a></li>
     <li><a class="dropdown-item" href="../articles/describing-a-table.html">Describing a table and keeping its categories whole</a></li>
@@ -64,7 +70,10 @@
     <li><a class="dropdown-item" href="../articles/exposure-and-crime.html">Environmental exposure and crime</a></li>
     <li><a class="dropdown-item" href="../articles/environmental-crime-and-rescue.html">Environmental crime, panels and search and rescue</a></li>
     <li><a class="dropdown-item" href="../articles/scaling.html">Scaling and ideal points</a></li>
+    <li><a class="dropdown-item" href="../articles/mds-configurations.html">Multidimensional scaling and its uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/oversight-reports.html">Police oversight reports and open data</a></li>
+    <li><a class="dropdown-item" href="../articles/shoeprints-and-voice.html">Shoeprints, images and voice comparison</a></li>
+    <li><a class="dropdown-item" href="../articles/police-operations-and-crashes.html">Police operations, traffic and crash models</a></li>
     <li><a class="dropdown-item" href="../articles/plots-and-proofs.html">Plot helpers, proofs and the rest</a></li>
   </ul>
 </li>
@@ -121,23 +130,23 @@ number the first stage plus <code>s</code> and their effect is
 over a grid, so a reader sees how far the conclusion rests on
 monotonicity (de Chaisemartin 2017). Code <code>z</code> so that the
 first stage is positive (1 for the judge whose decision is more often
-1); with a negative one the complier share is negative and
-<code>ceff</code> is <code>NA</code>.</p>
+1); <code>ceff</code> is <code>NA</code> wherever the complier share
+<code>fs + s</code> is not above 0.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">z</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">z</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">1</span>, <span class="fl">0.2</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">d</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/jdgiv.html">jdgiv</a></span><span class="op">(</span><span class="va">z</span>, <span class="va">d</span>, <span class="va">y</span><span class="op">)</span></span>
 <span><span class="co">#&gt; jdgiv: observed </span></span>
-<span><span class="co">#&gt;          fs         itt        wald </span></span>
-<span><span class="co">#&gt; -0.17071258  0.01969084 -0.11534496 </span></span>
-<span><span class="co">#&gt;   complier     always      never </span></span>
-<span><span class="co">#&gt; -0.1707126  0.4723320  0.6983806 </span></span>
-<span><span class="co">#&gt;   dsh deff      cshare ceff</span></span>
-<span><span class="co">#&gt;  0.00    0 -0.17071258   NA</span></span>
-<span><span class="co">#&gt;  0.05    0 -0.12071258   NA</span></span>
-<span><span class="co">#&gt;  0.10    0 -0.07071258   NA</span></span></code></pre></div>
+<span><span class="co">#&gt;         fs        itt       wald </span></span>
+<span><span class="co">#&gt; 0.17540926 0.03159655 0.18013046 </span></span>
+<span><span class="co">#&gt;  complier    always     never </span></span>
+<span><span class="co">#&gt; 0.1754093 0.3043478 0.5202429 </span></span>
+<span><span class="co">#&gt;   dsh deff    cshare      ceff</span></span>
+<span><span class="co">#&gt;  0.00    0 0.1754093 0.1801305</span></span>
+<span><span class="co">#&gt;  0.05    0 0.2254093 0.1401741</span></span>
+<span><span class="co">#&gt;  0.10    0 0.2754093 0.1147258</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/jdgiv.html">jdgiv</a></span><span class="op">(</span><span class="va">z</span>, <span class="va">d</span>, <span class="va">y</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
@@ -215,9 +224,16 @@ its own intercept and slopes, P(y &gt; j) = F(a_j + x b_j) with
 1990; Williams 2006, the parameterisation of ‘gologit2’); a covariate
 named in <code>par</code> keeps one slope for all the thresholds, as in
 the proportional-odds model, so that <code>par = x</code> is that model.
-O’Connell and Laniyonu (2025) find racial disparity in a risk tool
-concentrated at the low-to-medium cut and absent at the medium-to-high
-one, which a proportional-odds fit averages away.</p>
+O’Connell and Laniyonu (2025) fit Bayesian ordinal models whose effects
+vary by threshold to the low, medium and high risk scores of people in
+Canadian federal prisons, and find the disadvantage of Black and
+Indigenous men in the offender security level larger at the
+low-to-medium threshold than at the medium-to-high one; a
+proportional-odds model would give a single effect for both.
+<code><a href="../reference/gologt.html">gologt()</a></code> fits these models by maximum likelihood (the
+cumulative one, or with <code>fam = "acat"</code> the adjacent-category
+one), not their Bayesian model, so its estimates are not expected to
+match theirs.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
@@ -242,7 +258,25 @@ one, which a proportional-odds fit averages away.</p>
 <span><span class="co">#&gt;   1.0469681</span></span>
 <span><span class="co">#&gt;   0.3109556</span></span>
 <span><span class="co">#&gt;  -0.3797383</span></span>
-<span><span class="co">#&gt; against proportional odds: LR 8.875 on 1 df, p 0.00289</span></span></code></pre></div>
+<span><span class="co">#&gt; against proportional odds: LR 8.875 on 1 df, p 0.00289</span></span>
+<span><span class="co"># the adjacent-category logit</span></span>
+<span><span class="fu"><a href="../reference/gologt.html">gologt</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"race"</span>, <span class="st">"age"</span><span class="op">)</span>, par <span class="op">=</span> <span class="st">"age"</span>, fam <span class="op">=</span> <span class="st">"acat"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; gologt: adjacent-category logit, 400 rows, 3 levels; log-likelihood -414.947</span></span>
+<span><span class="co">#&gt;         term      thr         est         se          z            p         lo</span></span>
+<span><span class="co">#&gt;  (Intercept)  low|med -0.12942239 0.16488748 -0.7849134 4.325043e-01 -0.4525959</span></span>
+<span><span class="co">#&gt;  (Intercept) med|high -0.06542322 0.17244880 -0.3793777 7.044074e-01 -0.4034167</span></span>
+<span><span class="co">#&gt;         race  low|med  0.80885941 0.25234561  3.2053634 1.348920e-03  0.3142711</span></span>
+<span><span class="co">#&gt;         race med|high -0.43667195 0.24866643 -1.7560551 7.907900e-02 -0.9240492</span></span>
+<span><span class="co">#&gt;          age      all -0.39311020 0.07020423 -5.5995228 2.149426e-08 -0.5307080</span></span>
+<span><span class="co">#&gt;          hi</span></span>
+<span><span class="co">#&gt;   0.1937511</span></span>
+<span><span class="co">#&gt;   0.2725702</span></span>
+<span><span class="co">#&gt;   1.3034477</span></span>
+<span><span class="co">#&gt;   0.0507053</span></span>
+<span><span class="co">#&gt;  -0.2555124</span></span>
+<span><span class="co">#&gt; against parallel slopes: LR 8.857 on 1 df, p 0.00292</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/gologt.html">gologt</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="st">"race"</span>, fam <span class="op">=</span> <span class="st">"probit"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : gologt: `fam` must be one of "cum", "acat", not "probit".</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="the-slopes-of-a-generalised-ordered-logit-by-threshold">The slopes of a generalised ordered logit by threshold<a class="anchor" aria-label="anchor" href="#the-slopes-of-a-generalised-ordered-logit-by-threshold"></a>
@@ -252,7 +286,9 @@ out as a table: one row per threshold of the outcome, one column per
 term, so that a covariate’s slopes can be read across the cuts of the
 scale (a parallel covariate repeats its one slope), with their standard
 errors and, for the free covariates, the Wald test that the slopes are
-equal.</p>
+equal. For a fit with <code>fam = "acat"</code> the rows are the pairs
+of neighbouring levels and the slopes the log odds ratios of each level
+against the one below.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
@@ -275,6 +311,502 @@ equal.</p>
 <span><span class="co">#&gt;   term     stat df          p</span></span>
 <span><span class="co">#&gt; 1 race 6.354064  1 0.01171127</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="disparity-between-decision-makers-assigned-cases-as-if-at-random">Disparity between decision-makers assigned cases as if at
+random<a class="anchor" aria-label="anchor" href="#disparity-between-decision-makers-assigned-cases-as-if-at-random"></a>
+</h3>
+<p><code><a href="../reference/jdgdsp.html">jdgdsp()</a></code>: How much judges (or officers, adjudicators)
+differ in the rate of a yes-or-no decision (detention, a custodial
+sentence, a search) when the cases reach them as if at random within
+cells of court and period: each one’s rate with an interval, the test
+that all decide alike, the spread of their effects net of the noise of
+their caseloads, shrunken rates, and, by a group of defendants, whether
+the gap between groups differs from one judge to the next.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1500</span></span>
+<span><span class="va">cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"court%d-q%d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>               <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">judge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">cell</span>, <span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span>, <span class="st">"-j"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">race</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"white"</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">len</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">+</span> <span class="fl">0.05</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">judge</span>, <span class="fl">9</span>, <span class="fl">9</span><span class="op">)</span> <span class="op">==</span> <span class="st">"1"</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="va">len</span> <span class="op">+</span> <span class="fl">0.04</span> <span class="op">*</span> <span class="op">(</span><span class="va">race</span> <span class="op">==</span> <span class="st">"black"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/jdgdsp.html">jdgdsp</a></span><span class="op">(</span><span class="va">judge</span>, <span class="va">d</span>, strata <span class="op">=</span> <span class="va">cell</span>, grp <span class="op">=</span> <span class="va">race</span>, nperm <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">test</span></span>
+<span><span class="co">#&gt;          q df           p pperm nperm</span></span>
+<span><span class="co">#&gt; 1 16.86719  6 0.009783922 0.015   199</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">spread</span></span>
+<span><span class="co">#&gt;         tau2      sdnet      sdraw     range   rangeshr</span></span>
+<span><span class="co">#&gt; 1 0.00115933 0.03404893 0.04982563 0.1481154 0.06953751</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">judges</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       judge   n  d      rate        lo        hi       exp         eff         se</span></span>
+<span><span class="co">#&gt; 1 court1-j1 169 67 0.3964497 0.3257901 0.4717122 0.3279841  0.06846563 0.03596742</span></span>
+<span><span class="co">#&gt; 2 court1-j2 167 44 0.2634731 0.2025215 0.3350615 0.3266223 -0.06314922 0.03615929</span></span>
+<span><span class="co">#&gt; 3 court1-j3 185 58 0.3135135 0.2510311 0.3835830 0.3190528 -0.00553931 0.03414363</span></span>
+<span><span class="co">#&gt; 4 court2-j1 164 66 0.4024390 0.3304493 0.4788946 0.3174728  0.08496623 0.03622093</span></span>
+<span><span class="co">#&gt; 5 court2-j2 157 43 0.2738854 0.2101560 0.3484156 0.3239545 -0.05006912 0.03719829</span></span>
+<span><span class="co">#&gt; 6 court2-j3 158 45 0.2848101 0.2201974 0.3596383 0.3232507 -0.03844057 0.03706308</span></span>
+<span><span class="co">#&gt;           b       shr</span></span>
+<span><span class="co">#&gt; 1 0.5273800 0.3603423</span></span>
+<span><span class="co">#&gt; 2 0.5300314 0.2969441</span></span>
+<span><span class="co">#&gt; 3 0.5013887 0.3162909</span></span>
+<span><span class="co">#&gt; 4 0.5308799 0.3573322</span></span>
+<span><span class="co">#&gt; 5 0.5441170 0.3011288</span></span>
+<span><span class="co">#&gt; 6 0.5423099 0.3056568</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">gaptest</span></span>
+<span><span class="co">#&gt;          q df         p tau2      pooled</span></span>
+<span><span class="co">#&gt; 1 3.091479  8 0.9284862    0 -0.03814897</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/jdgdsp.html">jdgdsp</a></span><span class="op">(</span><span class="va">judge</span>, <span class="va">d</span>, grp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : jdgdsp: `grp` must hold exactly two groups.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="the-adjacent-category-logit-model">The adjacent-category logit model<a class="anchor" aria-label="anchor" href="#the-adjacent-category-logit-model"></a>
+</h3>
+<p><code><a href="../reference/acatlg.html">acatlg()</a></code>: The adjacent-category logit model</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">500</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>race <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span>, age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">e1</span> <span class="op">&lt;-</span> <span class="fl">0.4</span> <span class="op">+</span> <span class="fl">0.7</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">race</span> <span class="op">-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">age</span></span>
+<span><span class="va">e2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">race</span> <span class="op">-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">age</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span> <span class="op">+</span> <span class="va">e2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span> <span class="op">+</span> <span class="va">e2</span><span class="op">)</span> <span class="op">*</span> <span class="va">p1</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">risk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="va">p1</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">p3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>                 <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"med"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/acatlg.html">acatlg</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"race"</span>, <span class="st">"age"</span><span class="op">)</span>, par <span class="op">=</span> <span class="st">"age"</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">coef</span></span>
+<span><span class="co">#&gt;          term      thr        est         se          z            p         lo</span></span>
+<span><span class="co">#&gt; 1 (Intercept)  low|med  0.4164731 0.13218051  3.1507910 1.628290e-03  0.1574041</span></span>
+<span><span class="co">#&gt; 2 (Intercept) med|high -1.0318432 0.16215671 -6.3632469 1.975328e-10 -1.3496645</span></span>
+<span><span class="co">#&gt; 3        race  low|med  0.6139754 0.22289212  2.7545857 5.876649e-03  0.1771149</span></span>
+<span><span class="co">#&gt; 4        race med|high -0.0785512 0.24415816 -0.3217226 7.476629e-01 -0.5570924</span></span>
+<span><span class="co">#&gt; 5         age      all -0.3356281 0.06832359 -4.9123307 9.000010e-07 -0.4695398</span></span>
+<span><span class="co">#&gt;           hi</span></span>
+<span><span class="co">#&gt; 1  0.6755422</span></span>
+<span><span class="co">#&gt; 2 -0.7140219</span></span>
+<span><span class="co">#&gt; 3  1.0508360</span></span>
+<span><span class="co">#&gt; 4  0.3999900</span></span>
+<span><span class="co">#&gt; 5 -0.2017163</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">wald</span></span>
+<span><span class="co">#&gt;   term     stat df          p</span></span>
+<span><span class="co">#&gt; 1 race 3.459921  1 0.06287333</span></span>
+<span><span class="co">#&gt; 2  age       NA NA         NA</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/acatlg.html">acatlg</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="st">"sex"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : acatlg: `x` names columns not in `data`: sex.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="predicted-probabilities-of-an-ordered-outcome-at-profiles">Predicted probabilities of an ordered outcome at profiles<a class="anchor" aria-label="anchor" href="#predicted-probabilities-of-an-ordered-outcome-at-profiles"></a>
+</h3>
+<p><code><a href="../reference/goprob.html">goprob()</a></code>: After a fit of an ordered outcome (a risk
+level, a security classification, a sentence band) or of a 0/1 outcome,
+the probability of each level for chosen kinds of person, and how two of
+them compare: the difference in percentage points and the ratio (“1.67
+times as likely”). O’Connell and Laniyonu (2025) report their models of
+risk scores this way: the probability of a low, medium and high score
+for White, Black and Indigenous men and women at the mean age, and
+ratios of those probabilities between groups.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>black <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.3</span><span class="op">)</span>, female <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
+<span>                agec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">e1</span> <span class="op">&lt;-</span> <span class="fl">0.6</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">black</span> <span class="op">-</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">female</span></span>
+<span><span class="va">e2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1.8</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">black</span> <span class="op">-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">female</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span> <span class="op">+</span> <span class="va">e2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span> <span class="op">+</span> <span class="va">e2</span><span class="op">)</span> <span class="op">*</span> <span class="va">p1</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">risk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="va">p1</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">p3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>                 <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/acatlg.html">acatlg</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"risk"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"female"</span>, <span class="st">"agec"</span><span class="op">)</span>, par <span class="op">=</span> <span class="st">"agec"</span><span class="op">)</span></span>
+<span><span class="va">at</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>black <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, female <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, agec <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/goprob.html">goprob</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">at</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $prob</span></span>
+<span><span class="co">#&gt;   prof    lev          p         se         lo         hi</span></span>
+<span><span class="co">#&gt; 1    1    low 0.30434134 0.02421223 0.25688624 0.35179645</span></span>
+<span><span class="co">#&gt; 2    1 medium 0.59561270 0.02586431 0.54491959 0.64630581</span></span>
+<span><span class="co">#&gt; 3    1   high 0.10004596 0.01603478 0.06861837 0.13147354</span></span>
+<span><span class="co">#&gt; 4    2    low 0.18077956 0.02800334 0.12589402 0.23566510</span></span>
+<span><span class="co">#&gt; 5    2 medium 0.65683262 0.03575508 0.58675395 0.72691128</span></span>
+<span><span class="co">#&gt; 6    2   high 0.16238783 0.02915869 0.10523785 0.21953780</span></span>
+<span><span class="co">#&gt; 7    3    low 0.48823325 0.05262617 0.38508785 0.59137864</span></span>
+<span><span class="co">#&gt; 8    3 medium 0.48360701 0.05208619 0.38151994 0.58569407</span></span>
+<span><span class="co">#&gt; 9    3   high 0.02815975 0.01451615 0.00000000 0.05661087</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $diff</span></span>
+<span><span class="co">#&gt;   prof ref    lev          d       se          lo         hi</span></span>
+<span><span class="co">#&gt; 1    2   1    low -12.356179 3.469881 -19.1570205 -5.5553366</span></span>
+<span><span class="co">#&gt; 2    2   1 medium   6.121992 4.209121  -2.1277348 14.3717181</span></span>
+<span><span class="co">#&gt; 3    2   1   high   6.234187 3.274749  -0.1842024 12.6525762</span></span>
+<span><span class="co">#&gt; 4    3   1    low  18.389190 5.453200   7.7011141 29.0772669</span></span>
+<span><span class="co">#&gt; 5    3   1 medium -11.200570 5.459934 -21.9018441 -0.4992949</span></span>
+<span><span class="co">#&gt; 6    3   1   high  -7.188621 1.975955 -11.0614222 -3.3158196</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $ratio</span></span>
+<span><span class="co">#&gt;   prof ref    lev         r         se        lo        hi</span></span>
+<span><span class="co">#&gt; 1    2   1    low 0.5940026 0.09814455 0.4296828 0.8211619</span></span>
+<span><span class="co">#&gt; 2    2   1 medium 1.1027848 0.07314867 0.9683443 1.2558903</span></span>
+<span><span class="co">#&gt; 3    2   1   high 1.6231323 0.38334571 1.0216923 2.5786223</span></span>
+<span><span class="co">#&gt; 4    3   1    low 1.6042291 0.19892938 1.2580989 2.0455873</span></span>
+<span><span class="co">#&gt; 5    3   1 medium 0.8119488 0.08929274 0.6545143 1.0072520</span></span>
+<span><span class="co">#&gt; 6    3   1   high 0.2814681 0.14460720 0.1028290 0.7704473</span></span>
+<span><span class="fu"><a href="../reference/goprob.html">goprob</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">at</span>, nsim <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">ratio</span></span>
+<span><span class="co">#&gt;   prof ref    lev         r         se         lo        hi</span></span>
+<span><span class="co">#&gt; 1    2   1    low 0.5940026 0.09927396 0.42005810 0.7994798</span></span>
+<span><span class="co">#&gt; 2    2   1 medium 1.1027848 0.07024245 0.97178311 1.2442850</span></span>
+<span><span class="co">#&gt; 3    2   1   high 1.6231323 0.36430515 1.06741379 2.4826735</span></span>
+<span><span class="co">#&gt; 4    3   1    low 1.6042291 0.19687034 1.25449769 2.0405792</span></span>
+<span><span class="co">#&gt; 5    3   1 medium 0.8119488 0.08845576 0.64236636 0.9746743</span></span>
+<span><span class="co">#&gt; 6    3   1   high 0.2814681 0.15537192 0.09971035 0.6622577</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/goprob.html">goprob</a></span><span class="op">(</span><span class="va">f</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>black <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : goprob: `at` has no column for female, agec.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="bayesian-ordinal-regression-with-threshold-varying-effects">Bayesian ordinal regression with threshold-varying effects<a class="anchor" aria-label="anchor" href="#bayesian-ordinal-regression-with-threshold-varying-effects"></a>
+</h3>
+<p><code><a href="../reference/bayord.html">bayord()</a></code>: The ordered-outcome models of
+<code><a href="../reference/acatlg.html">acatlg()</a></code> (<code>fam = "acat"</code>, the default) and
+<code><a href="../reference/gologt.html">gologt()</a></code> (<code>fam = "cum"</code>), each slope free by
+threshold unless named in <code>par</code>, fitted in a Bayesian way:
+the model O’Connell and Laniyonu (2025) fit to the security levels and
+reintegration scores of people in Canadian federal prison, with race and
+gender effects that differ at the low-to-medium and the medium-to-high
+threshold. The two families are those of Bürkner and Vuorre (2019),
+whose tutorial sets out when each fits.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>black <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span>, agec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">e1</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">black</span></span>
+<span><span class="va">e2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">black</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span> <span class="op">+</span> <span class="va">e2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e1</span> <span class="op">+</span> <span class="va">e2</span><span class="op">)</span> <span class="op">*</span> <span class="va">p1</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">osl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="va">p1</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">p3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>                <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayord.html">bayord</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"osl"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"agec"</span><span class="op">)</span>, par <span class="op">=</span> <span class="st">"agec"</span>, iter <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>            warm <span class="op">=</span> <span class="fl">100</span>, chains <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span>, keep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">b</span><span class="op">$</span><span class="va">coef</span></span>
+<span><span class="co">#&gt;          term         thr        est         med         sd          lo         hi</span></span>
+<span><span class="co">#&gt; 1 (Intercept)  low|medium  0.2173633  0.22228554 0.14685521 -0.07696957  0.4933875</span></span>
+<span><span class="co">#&gt; 2 (Intercept) medium|high -1.4003570 -1.39776680 0.24417722 -1.86753694 -0.9575398</span></span>
+<span><span class="co">#&gt; 3       black  low|medium  1.3696260  1.38604709 0.30920392  0.79838811  2.0252455</span></span>
+<span><span class="co">#&gt; 4       black medium|high  0.2217335  0.21594898 0.32522481 -0.41564664  0.8546088</span></span>
+<span><span class="co">#&gt; 5        agec         all  0.0694846  0.07274002 0.09376072 -0.11350957  0.2680719</span></span>
+<span><span class="co">#&gt;        rhat      ess</span></span>
+<span><span class="co">#&gt; 1 0.9969733 803.4976</span></span>
+<span><span class="co">#&gt; 2 0.9980655 740.6767</span></span>
+<span><span class="co">#&gt; 3 1.0012591 713.1900</span></span>
+<span><span class="co">#&gt; 4 0.9999900 624.8823</span></span>
+<span><span class="co">#&gt; 5 1.0207496 863.3747</span></span>
+<span><span class="fu"><a href="../reference/goprob.html">goprob</a></span><span class="op">(</span><span class="va">b</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>black <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, agec <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">ratio</span></span>
+<span><span class="co">#&gt;   prof ref    lev        r         se        lo        hi</span></span>
+<span><span class="co">#&gt; 1    2   1    low 0.354413 0.08729305 0.2100871 0.5457271</span></span>
+<span><span class="co">#&gt; 2    2   1 medium 1.358640 0.12940211 1.1387054 1.6309011</span></span>
+<span><span class="co">#&gt; 3    2   1   high 1.751020 0.48361634 0.9814464 2.9489365</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/bayord.html">bayord</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"osl"</span>, <span class="st">"black"</span>, psd <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : bayord: `psd` must be one positive number, or Inf.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="multinomial-logit">Multinomial logit<a class="anchor" aria-label="anchor" href="#multinomial-logit"></a>
+</h3>
+<p><code><a href="../reference/mnlogt.html">mnlogt()</a></code>: An outcome with unordered categories (the
+result of a stop: warning, citation, arrest; the release decision; the
+disposition; the type of sentence) regressed on covariates by the
+baseline-category logit, fitted by maximum likelihood: each category but
+the reference has its own intercept and slopes, the log odds of that
+category against the reference. <code><a href="../reference/gologt.html">gologt()</a></code> and
+<code><a href="../reference/acatlg.html">acatlg()</a></code> need an ordered outcome; here the order of the
+categories does not matter, and changing the reference only re-expresses
+the same fit. Reported are the coefficients with relative-risk ratios,
+likelihood-ratio and Wald tests of each covariate, average marginal
+effects on each category’s probability and predicted probabilities at
+given profiles.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>night <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span>, age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">e2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">0.3</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">night</span> <span class="op">-</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">age</span></span>
+<span><span class="va">e3</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">1.2</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">night</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">age</span></span>
+<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e2</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"warning"</span>, <span class="st">"citation"</span>, <span class="st">"arrest"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>                                              <span class="op">(</span><span class="va">u</span> <span class="op">&gt;</span> <span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">e2</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mnlogt.html">mnlogt</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"out"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"night"</span>, <span class="st">"age"</span><span class="op">)</span>, ref <span class="op">=</span> <span class="st">"warning"</span>,</span>
+<span>            at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>night <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, age <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; mnlogt: multinomial logit, 400 rows, 3 categories (reference warning); log-likelihood -394.028</span></span>
+<span><span class="co">#&gt;       out        term     est     se       z         p    rrr     lo     hi</span></span>
+<span><span class="co">#&gt;    arrest (Intercept) -0.9892 0.1926 -5.1372 2.789e-07 0.3719 0.2550 0.5424</span></span>
+<span><span class="co">#&gt;    arrest       night  1.0843 0.2854  3.7996 1.449e-04 2.9575 1.6905 5.1742</span></span>
+<span><span class="co">#&gt;    arrest         age  0.3476 0.1563  2.2237 2.617e-02 1.4157 1.0421 1.9233</span></span>
+<span><span class="co">#&gt;  citation (Intercept) -0.1012 0.1476 -0.6857 4.929e-01 0.9037 0.6767 1.2070</span></span>
+<span><span class="co">#&gt;  citation       night  0.5648 0.2505  2.2546 2.416e-02 1.7591 1.0766 2.8744</span></span>
+<span><span class="co">#&gt;  citation         age -0.6313 0.1345 -4.6951 2.665e-06 0.5319 0.4087 0.6923</span></span>
+<span><span class="co">#&gt; against intercepts only: LR 64.42 on 4 df, p 3.42e-13; McFadden R2 0.0756</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">ame</span></span>
+<span><span class="co">#&gt;    term      lev         est         se          z            p          lo          hi</span></span>
+<span><span class="co">#&gt; 1 night  warning -0.16439287 0.04654251 -3.5321011 4.122717e-04 -0.25561452 -0.07317121</span></span>
+<span><span class="co">#&gt; 2 night   arrest  0.13202939 0.04218731  3.1295993 1.750449e-03  0.04934377  0.21471500</span></span>
+<span><span class="co">#&gt; 3 night citation  0.03236348 0.04776530  0.6775522 4.980557e-01 -0.06125478  0.12598174</span></span>
+<span><span class="co">#&gt; 4   age  warning  0.06064297 0.02331125  2.6014464 9.283158e-03  0.01495376  0.10633217</span></span>
+<span><span class="co">#&gt; 5   age   arrest  0.10486647 0.02025067  5.1784190 2.237742e-07  0.06517588  0.14455706</span></span>
+<span><span class="co">#&gt; 6   age citation -0.16550943 0.02194199 -7.5430451 4.591222e-14 -0.20851494 -0.12250392</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">prob</span></span>
+<span><span class="co">#&gt;   prof      lev         p         se        lo        hi</span></span>
+<span><span class="co">#&gt; 1    1  warning 0.4394427 0.03310305 0.3745619 0.5043235</span></span>
+<span><span class="co">#&gt; 2    1   arrest 0.1634218 0.02478487 0.1148444 0.2119993</span></span>
+<span><span class="co">#&gt; 3    1 citation 0.3971355 0.03326941 0.3319286 0.4623423</span></span>
+<span><span class="co">#&gt; 4    2  warning 0.2710304 0.03679215 0.1989192 0.3431417</span></span>
+<span><span class="co">#&gt; 5    2   arrest 0.2980913 0.03842764 0.2227745 0.3734081</span></span>
+<span><span class="co">#&gt; 6    2 citation 0.4308783 0.04195935 0.3486395 0.5131171</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/mnlogt.html">mnlogt</a></span><span class="op">(</span><span class="va">d</span>, <span class="st">"out"</span>, <span class="st">"night"</span>, ref <span class="op">=</span> <span class="st">"release"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : mnlogt: `ref` must be one of the categories: arrest, citation, warning.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="logistic-regression-with-a-random-intercept-per-group">Logistic regression with a random intercept per group<a class="anchor" aria-label="anchor" href="#logistic-regression-with-a-random-intercept-per-group"></a>
+</h3>
+<p><code><a href="../reference/mlvlgt.html">mlvlgt()</a></code>: A 0/1 outcome of decisions nested in decision
+makers or places (searches in officers, detention in courts, prison in
+judges, force in police services) regressed on covariates with a normal
+random intercept for each group, by maximum likelihood with adaptive
+Gauss-Hermite quadrature. Reported are the coefficients as odds ratios
+within a group, the standard deviation of the intercepts with the
+intraclass correlation and the median odds ratio, the likelihood-ratio
+test of no group differences, the empirical-Bayes effect of each group
+(with a caterpillar <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>), and population-averaged
+probabilities at given profiles. <code><a href="../reference/cntmix.html">cntmix()</a></code> is the same model
+for counts; <code><a href="../reference/jdgdsp.html">jdgdsp()</a></code> describes the spread between decision
+makers without covariates.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, each <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>night <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">night</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">0</span>, <span class="fl">0.7</span><span class="op">)</span><span class="op">[</span><span class="va">g</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mlvlgt.html">mlvlgt</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">d</span>, <span class="va">g</span>, nq <span class="op">=</span> <span class="fl">7</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>night <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; mlvlgt: logistic regression with a random intercept per group</span></span>
+<span><span class="co">#&gt; 500 rows in 20 groups; 7 quadrature nodes; log-likelihood -309.0216</span></span>
+<span><span class="co">#&gt;         term     est     se      z        p     or     lo    hi</span></span>
+<span><span class="co">#&gt;  (Intercept) -0.4710 0.2737 -1.721 0.085274 0.6244 0.3652 1.068</span></span>
+<span><span class="co">#&gt;        night  0.6525 0.2089  3.123 0.001792 1.9203 1.2750 2.892</span></span>
+<span><span class="co">#&gt; sigma 1.062 (0.7113 to 1.587); intraclass correlation 0.2555; median odds ratio 2.755</span></span>
+<span><span class="co">#&gt; against sigma = 0: LR 61.29, p 2.47e-15 (half chi-square on 1 df)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">prob</span></span>
+<span><span class="co">#&gt;   prof      cond         p         se        lo        hi</span></span>
+<span><span class="co">#&gt; 1    1 0.3843799 0.4055226 0.05373742 0.3001992 0.5108460</span></span>
+<span><span class="co">#&gt; 2    2 0.5452506 0.5367369 0.05797580 0.4231064 0.6503674</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">re</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   grp  n        mode        mean        sd          lo         hi</span></span>
+<span><span class="co">#&gt; 1   1 25 -0.27028247 -0.28137438 0.3897839 -1.04533685  0.4825881</span></span>
+<span><span class="co">#&gt; 2   2 25 -1.69514074 -1.76483950 0.5211460 -2.78626679 -0.7434122</span></span>
+<span><span class="co">#&gt; 3   3 25  0.35357349  0.35929335 0.3857309 -0.39672530  1.1153120</span></span>
+<span><span class="co">#&gt; 4   4 25 -0.69637152 -0.73074243 0.4277102 -1.56903906  0.1075542</span></span>
+<span><span class="co">#&gt; 5   5 25  0.69303024  0.70743191 0.3933466 -0.06351318  1.4783770</span></span>
+<span><span class="co">#&gt; 6   6 25  0.06167219  0.05386192 0.3858413 -0.70237321  0.8100971</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="courts-and-life-course_files/figure-html/mlvlgt-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/mlvlgt.html">mlvlgt</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">d</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">500</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : mlvlgt: `grp` needs two groups or more, one with two rows or more.</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="courts-and-life-course_files/figure-html/mlvlgt-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="quantile-regression">Quantile regression<a class="anchor" aria-label="anchor" href="#quantile-regression"></a>
+</h3>
+<p><code><a href="../reference/qntreg.html">qntreg()</a></code>: The conditional quantiles of an outcome
+(sentence length, bail amount, days to disposition, loss) as linear
+functions of covariates (Koenker and Bassett 1978), for one or several
+quantiles, solved exactly as a linear programme. Where least squares
+describes the mean, the coefficients at tau = 0.5 describe the median
+and those at 0.9 the top of the distribution, so that a disparity that
+differs between typical and long sentences shows (Britt 2009). Reported
+are the coefficients at each <code>tau</code> with standard errors by
+the bootstrap (rows or clusters) or by the iid or sandwich formulas,
+Wald tests that the slopes are equal across <code>tau</code>, the
+goodness of fit R1, and a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a coefficient against
+<code>tau</code>.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">2</span><span class="op">)</span>, trial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># months: the penalty for a trial grows towards the top</span></span>
+<span><span class="va">mo</span> <span class="op">&lt;-</span> <span class="fl">6</span> <span class="op">+</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">prior</span> <span class="op">+</span> <span class="op">(</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">trial</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/qntreg.html">qntreg</a></span><span class="op">(</span><span class="va">mo</span>, <span class="va">d</span>, tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>, nboot <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; qntreg: quantile regression, 300 rows; standard errors from 50 bootstrap samples</span></span>
+<span><span class="co">#&gt;   tau        term    est      se      z          p     lo     hi</span></span>
+<span><span class="co">#&gt;  0.25 (Intercept)  6.728 0.10956 61.404  0.000e+00  6.513  6.942</span></span>
+<span><span class="co">#&gt;  0.25       prior  3.947 0.04441 88.876  0.000e+00  3.860  4.034</span></span>
+<span><span class="co">#&gt;  0.25       trial  2.400 0.43713  5.489  4.033e-08  1.543  3.256</span></span>
+<span><span class="co">#&gt;  0.50 (Intercept)  7.780 0.27804 27.981 2.781e-172  7.235  8.325</span></span>
+<span><span class="co">#&gt;  0.50       prior  3.853 0.09205 41.862  0.000e+00  3.673  4.034</span></span>
+<span><span class="co">#&gt;  0.50       trial  5.600 1.70680  3.281  1.033e-03  2.255  8.946</span></span>
+<span><span class="co">#&gt;  0.90 (Intercept) 10.953 0.65729 16.664  2.404e-62  9.665 12.241</span></span>
+<span><span class="co">#&gt;  0.90       prior  3.871 0.30910 12.523  5.613e-36  3.265  4.477</span></span>
+<span><span class="co">#&gt;  0.90       trial 23.534 6.18321  3.806  1.411e-04 11.416 35.653</span></span>
+<span><span class="co">#&gt; R1: 0.549 (tau 0.25), 0.486 (tau 0.50), 0.451 (tau 0.90)</span></span>
+<span><span class="co">#&gt; equal slopes across tau: Wald 19.6 on 4 df, p 0.000599</span></span>
+<span><span class="co">#&gt; note: tau 0.25, 0.5: the minimum may not be unique (a dual value at its bound); the vertex reported depends on the order of the rows</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">eq</span></span>
+<span><span class="co">#&gt;    term      stat df            p</span></span>
+<span><span class="co">#&gt; 1 prior  1.796906  2 0.4071991702</span></span>
+<span><span class="co">#&gt; 2 trial 13.341137  2 0.0012676780</span></span>
+<span><span class="co">#&gt; 3 (all) 19.598334  4 0.0005993302</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span>, term <span class="op">=</span> <span class="st">"trial"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="courts-and-life-course_files/figure-html/qntreg-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/qntreg.html">qntreg</a></span><span class="op">(</span><span class="va">mo</span>, <span class="va">d</span>, tau <span class="op">=</span> <span class="fl">0.5</span>, se <span class="op">=</span> <span class="st">"nid"</span><span class="op">)</span><span class="op">$</span><span class="va">coef</span></span>
+<span><span class="co">#&gt;   tau        term      est         se         z             p       lo       hi</span></span>
+<span><span class="co">#&gt; 1 0.5 (Intercept) 7.779680 0.29916419 26.004716 4.379842e-149 7.193329 8.366031</span></span>
+<span><span class="co">#&gt; 2 0.5       prior 3.853345 0.08537216 45.135845  0.000000e+00 3.686018 4.020671</span></span>
+<span><span class="co">#&gt; 3 0.5       trial 5.172726 1.41774720  3.648553  2.637213e-04 2.393993 7.951459</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/qntreg.html">qntreg</a></span><span class="op">(</span><span class="va">mo</span>, <span class="va">d</span>, tau <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : qntreg: `tau` must be distinct numbers strictly between 0 and 1.</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="courts-and-life-course_files/figure-html/qntreg-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="balance-of-cases-across-leniency-groups-within-cells">Balance of cases across leniency groups within cells<a class="anchor" aria-label="anchor" href="#balance-of-cases-across-leniency-groups-within-cells"></a>
+</h3>
+<p><code><a href="../reference/jdgbal.html">jdgbal()</a></code>: Comparisons between lenient and strict
+decision-makers (<code><a href="../reference/cntrct.html">cntrct()</a></code>, <code><a href="../reference/jdgiv.html">jdgiv()</a></code>) assume
+that, within a cell (a court and a day, say), cases reach
+decision-makers as if at random. <code><a href="../reference/jdgbal.html">jdgbal()</a></code> checks this as
+Kleinberg et al. (2018, IV.B, Figure III) do: in each cell it computes
+the one-way analysis-of-variance F statistic of an index of baseline
+risk on the leniency groups, refers it to the permutation distribution
+of the group labels within the cell, and reports the cells’ p-values,
+their histogram and a Kolmogorov-Smirnov statistic against the uniform
+distribution they have when assignment is random.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
+<span><span class="va">cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"c"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">len</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/jdgbal.html">jdgbal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="va">len</span>, <span class="va">cell</span>, nperm <span class="op">=</span> <span class="fl">199</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">hist</span></span>
+<span><span class="co">#&gt;  [1] 0 2 1 2 2 1 1 0 0 3</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">ks</span></span>
+<span><span class="co">#&gt;          d          p          m </span></span>
+<span><span class="co">#&gt;  0.1850000  0.8060224 12.0000000</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="contraction-of-a-lenient-decision-makers-released-set">Contraction of a lenient decision-maker’s released set<a class="anchor" aria-label="anchor" href="#contraction-of-a-lenient-decision-makers-released-set"></a>
+</h3>
+<p><code><a href="../reference/cntrct.html">cntrct()</a></code>: Outcomes are seen only for the cases a
+decision-maker released, so a rule that would release someone the
+decision-maker detained cannot be scored. A rule that only detains more
+of those the most lenient decision-makers released can:
+<code><a href="../reference/cntrct.html">cntrct()</a></code> starts from the released set of the most lenient
+leniency group, detains more of it in order of a priority score
+(predicted risk), and compares the release and outcome rates it reaches
+with those of each stricter group, at the same detention and at the same
+outcome rate (Kleinberg et al. 2018, IV.B, Figure V, Tables III and VI,
+Figure VI). Decision-makers can be judges, magistrates, caseworkers or
+any other people who decide; the leniency groups are given
+(<code>len</code>) or formed within cells from <code>dm</code> and
+<code>strata</code>.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">3000</span></span>
+<span><span class="va">cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"c"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">cell</span>, <span class="st">"-"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">risk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">len</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.08</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substring</a></span><span class="op">(</span><span class="va">dm</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">len</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1.2</span> <span class="op">-</span> <span class="va">risk</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">rel</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="va">risk</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cntrct.html">cntrct</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">rel</span>, <span class="va">risk</span>, dm <span class="op">=</span> <span class="va">dm</span>, strata <span class="op">=</span> <span class="va">cell</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">cmp</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grp"</span>, <span class="st">"djail"</span>, <span class="st">"dcrime"</span>, <span class="st">"rcrime"</span>, <span class="st">"xcrime"</span>, <span class="st">"jratio"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   grp      djail     dcrime     rcrime     xcrime    jratio</span></span>
+<span><span class="co">#&gt; 1   2 0.03683106 0.02154527 0.01710420 0.04127213 1.1205796</span></span>
+<span><span class="co">#&gt; 2   3 0.07957210 0.02235794 0.03641882 0.04208480 0.5288889</span></span>
+<span><span class="co">#&gt; 3   4 0.12579876 0.01607238 0.05614568 0.03579923 0.2845754</span></span>
+<span><span class="co">#&gt; 4   5 0.17659808 0.04102556 0.06980273 0.09413633 0.5330541</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="a-release-rule-that-reranks-everyone-with-imputation-and-a-bound">A release rule that reranks everyone, with imputation and a
+bound<a class="anchor" aria-label="anchor" href="#a-release-rule-that-reranks-everyone-with-imputation-and-a-bound"></a>
+</h3>
+<p><code><a href="../reference/rernkr.html">rernkr()</a></code>: A rule that releases by predicted risk alone
+releases some cases the decision-makers detained, whose outcomes were
+never seen. <code><a href="../reference/rernkr.html">rernkr()</a></code> scores such a rule as Kleinberg et
+al. (2018, IV.C, Table IV) do: the outcomes of released cases are used
+as seen; a detained case the rule releases gets its imputed risk up to
+the release rate of the most lenient decision-makers in its bin of
+imputed risk, and min(1, alpha v) beyond it, for a grid of alpha from 1
+(selection on observables) to <code>Inf</code> (every such case fails).
+The rule releases the cases of lowest <code>risk</code> up to the
+decision-makers’ release rate (its outcome rate is reported) and up to
+their outcome rate (its release rate is reported), or is given as
+<code>rule</code>.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
+<span><span class="va">risk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1</span> <span class="op">-</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">risk</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">rel</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="va">risk</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/rernkr.html">rernkr</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">rel</span>, <span class="va">risk</span>, imp <span class="op">=</span> <span class="va">risk</span> <span class="op">/</span> <span class="fl">2</span>, alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">tab</span></span>
+<span><span class="co">#&gt;   y alpha    rj    cj      crel unobs    rcrime</span></span>
+<span><span class="co">#&gt; 1 y     1 0.695 0.148 0.1250368 0.147 0.7632860</span></span>
+<span><span class="co">#&gt; 2 y     2 0.695 0.148 0.1590735 0.147 0.6741579</span></span>
+<span><span class="co">#&gt; 3 y   Inf 0.695 0.148 0.2380000 0.147 0.5390000</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="the-predicted-decision-maker-and-a-decomposition-of-the-gap">The predicted decision-maker and a decomposition of the gap<a class="anchor" aria-label="anchor" href="#the-predicted-decision-maker-and-a-decomposition-of-the-gap"></a>
+</h3>
+<p><code><a href="../reference/jdgdm.html">jdgdm()</a></code>: A model of the decisions themselves, J(x): the
+predicted probability of release from the characteristics, fitted to the
+decisions only (never the outcomes), averages away the decision-makers’
+inconsistency. <code><a href="../reference/jdgdm.html">jdgdm()</a></code> compares four release rules at the
+decision-makers’ release rate, each scored by <code><a href="../reference/rernkr.html">rernkr()</a></code>’s
+imputation: the decision-makers themselves, the predicted decision-maker
+(release the highest J), the predicted decision-maker’s groups of cases
+ranked by mean predicted risk, and the rule that ranks by predicted
+risk; and splits the gap between the first and the last into three
+shares (Kleinberg et al. 2018, VI.C.3).</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">noise</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">jhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">3</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="va">noise</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">rel</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="va">x</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/jdgdm.html">jdgdm</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">rel</span>, <span class="va">x</span> <span class="op">/</span> <span class="fl">2</span>, <span class="va">jhat</span><span class="op">)</span></span>
+<span><span class="co">#&gt; jdgdm: at release rate 0.5895, alpha 1</span></span>
+<span><span class="co">#&gt;         cj         cJ         cG         cd </span></span>
+<span><span class="co">#&gt; 0.12700000 0.08809295 0.08793238 0.08809295 </span></span>
+<span><span class="co">#&gt;        incon        order       struct </span></span>
+<span><span class="co">#&gt;  1.000000000  0.004127106 -0.004127106</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="a-lock-box-hold-out-by-decision-maker-and-time-and-a-random-split">A lock-box hold-out by decision-maker and time, and a random
+split<a class="anchor" aria-label="anchor" href="#a-lock-box-hold-out-by-decision-maker-and-time-and-a-random-split"></a>
+</h3>
+<p><code><a href="../reference/lckbox.html">lckbox()</a></code>: Kleinberg et al. (2018, II.B, Figure I) kept a
+“lock-box” of cases that no analysis touched until the final draft:
+every case of a random set of judges, a random set of the other cases,
+and every case of the last six months; the rest was split at random into
+training (40%), imputation (40%) and test (20%) sets.
+<code><a href="../reference/lckbox.html">lckbox()</a></code> gives each case its part by the same scheme,
+reproducibly from a seed; the clusters can be any decision-makers,
+courts or areas.</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"j"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
+<span><span class="va">day</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">25</span>, <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lckbox.html">lckbox</a></span><span class="op">(</span>clus <span class="op">=</span> <span class="va">j</span>, time <span class="op">=</span> <span class="va">day</span>, after <span class="op">=</span> <span class="fl">22</span>, seed <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">tab</span></span>
+<span><span class="co">#&gt;    part   n</span></span>
+<span><span class="co">#&gt; 1  lock 144</span></span>
+<span><span class="co">#&gt; 2 train 143</span></span>
+<span><span class="co">#&gt; 3   imp 142</span></span>
+<span><span class="co">#&gt; 4  test  71</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">held</span></span>
+<span><span class="co">#&gt; [1] "j7" "j9"</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="life-course-and-the-justice-pipeline">Life course and the justice pipeline<a class="anchor" aria-label="anchor" href="#life-course-and-the-justice-pipeline"></a>
@@ -292,15 +824,16 @@ covariance of an individual’s offending at two ages: with one type it is
 covariance across types of their curves at the two ages, which
 <code>cov</code> gives for every pair of ages. With a panel of
 individuals observed at two ages, the observed covariance and its
-permutation test say whether one type is enough.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+permutation test say whether one type is enough. See
+<code>proof("agemix")</code>.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ages</span> <span class="op">&lt;-</span> <span class="fl">12</span><span class="op">:</span><span class="fl">30</span></span>
 <span><span class="va">al</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">ages</span>, <span class="fl">17</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">lcp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ages</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/agemix.html">agemix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>al <span class="op">=</span> <span class="va">al</span>, lcp <span class="op">=</span> <span class="va">lcp</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="va">ages</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">cov</span><span class="op">[</span><span class="st">"15"</span>, <span class="st">"25"</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] -0.0005241738</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
 <p><img src="courts-and-life-course_files/figure-html/agemix-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
 </div>
@@ -311,20 +844,19 @@ permutation test say whether one type is enough.</p>
 first arrest, conviction or prison admission by each age, from first
 events by age and the population: the hazard at each age is the first
 events over those still without one, and the cumulative risk is one
-minus the product of the complements, with Greenwood’s interval on the
-log scale of the survival (Bonczar 2003; Pettit and Western 2004). With
-death rates the first events count only among the cohort still alive,
-and no interval is given.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+minus the product of the complements (Bonczar 2003; Pettit and Western
+2004). With death rates the first events count only among the cohort
+still alive, and no interval is given.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cumrsk.html">cumrsk</a></span><span class="op">(</span><span class="fl">18</span><span class="op">:</span><span class="fl">22</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">100</span>, <span class="fl">80</span>, <span class="fl">60</span>, <span class="fl">40</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; cumrsk: cumulative risk of a first event by age</span></span>
-<span><span class="co">#&gt;  age      hazard atrisk cumrisk          lo         hi</span></span>
-<span><span class="co">#&gt;   18 0.012000000  10000   0.012 0.009863582 0.01413181</span></span>
-<span><span class="co">#&gt;   19 0.010121457   9880   0.022 0.019120830 0.02487072</span></span>
-<span><span class="co">#&gt;   20 0.008179959   9780   0.030 0.026650783 0.03333769</span></span>
-<span><span class="co">#&gt;   21 0.006185567   9700   0.036 0.032341858 0.03964431</span></span>
-<span><span class="co">#&gt;   22 0.004149378   9640   0.040 0.036151577 0.04383306</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt;  age      hazard atrisk cumrisk         lo         hi</span></span>
+<span><span class="co">#&gt;   18 0.012000000  10000   0.012 0.01004398 0.01433418</span></span>
+<span><span class="co">#&gt;   19 0.010121457   9880   0.022 0.01930320 0.02506872</span></span>
+<span><span class="co">#&gt;   20 0.008179959   9780   0.030 0.02683363 0.03353352</span></span>
+<span><span class="co">#&gt;   21 0.006185567   9700   0.036 0.03252480 0.03983882</span></span>
+<span><span class="co">#&gt;   22 0.004149378   9640   0.040 0.03633450 0.04402677</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cumrsk.html">cumrsk</a></span><span class="op">(</span><span class="fl">18</span><span class="op">:</span><span class="fl">22</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="fl">100</span>, <span class="fl">80</span>, <span class="fl">60</span>, <span class="fl">40</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">10000</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 <p><img src="courts-and-life-course_files/figure-html/cumrsk-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
@@ -334,11 +866,8 @@ and no interval is given.</p>
 </h3>
 <p><code><a href="../reference/apcie.html">apcie()</a></code>: Asks how much of the change in a rate (arrests,
 imprisonment, victimisation per head) over the years belongs to age, to
-the period and to the generation (cohort) people were born into. From a
-table of counts by age group (rows) and period (columns), with equal
-widths, and the population at risk in each cell, the Poisson log-linear
-model</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+the period and to the generation (cohort) people were born into.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># arrests by five-year age group (rows) and five-year period (columns)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">11</span><span class="op">)</span></span>
 <span><span class="va">ag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.6</span><span class="op">)</span></span>
@@ -371,7 +900,7 @@ model</p>
 <span><span class="co">#&gt;       cohort     6  0.0636191215 0.03380790 -0.002643152  0.129881395</span></span>
 <span><span class="co">#&gt;       cohort     7  0.0937161963 0.03550707  0.024123611  0.163308782</span></span>
 <span><span class="co">#&gt;       cohort     8  0.0510250929 0.08760061 -0.120668942  0.222719128</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/apcie.html">apcie</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">pop</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
 <p><img src="courts-and-life-course_files/figure-html/apcie-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
@@ -385,7 +914,7 @@ this period’s outflow over this period’s inflow mixes cohorts.
 <code><a href="../reference/jpipe.html">jpipe()</a></code> divides the numerator summed over a window by the
 denominator summed over the same window moved back by the lag between
 the stages.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/jpipe.html">jpipe</a></span><span class="op">(</span>num <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">6</span>, <span class="fl">9</span>, <span class="fl">8</span>, <span class="fl">10</span><span class="op">)</span>, den <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">22</span>, <span class="fl">19</span>, <span class="fl">25</span>, <span class="fl">24</span>, <span class="fl">26</span><span class="op">)</span>,</span>
 <span>      win <span class="op">=</span> <span class="fl">3</span>, lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; jpipe: lagged rates between stages</span></span>
@@ -396,7 +925,7 @@ the stages.</p>
 <span><span class="co">#&gt;    all     4  22  61 0.3606557</span></span>
 <span><span class="co">#&gt;    all     5  23  66 0.3484848</span></span>
 <span><span class="co">#&gt;    all     6  27  68 0.3970588</span></span></code></pre></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/jpipe.html">jpipe</a></span><span class="op">(</span>num <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">6</span>, <span class="fl">9</span>, <span class="fl">8</span>, <span class="fl">10</span><span class="op">)</span>, den <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">22</span>, <span class="fl">19</span>, <span class="fl">25</span>, <span class="fl">24</span>, <span class="fl">26</span><span class="op">)</span>,</span>
 <span>             win <span class="op">=</span> <span class="fl">3</span>, lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
@@ -417,7 +946,7 @@ by a generalised EM from the values given (the log-likelihood never
 decreases). One start per call: the model has local maxima, so several
 starts are the caller’s loop, and the number of groups is the caller’s
 choice (compare the log-likelihoods with a penalty such as BIC).</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span> <span class="op">-</span> <span class="fl">3.5</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2.5</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
@@ -441,7 +970,7 @@ B_k’ x_t and covariance <code>S_k</code>, independently over periods.
 memberships; <code><a href="../reference/mvtll.html">mvtem()</a></code> fits by EM with closed-form steps from
 the values given. A period with any missing indicator is left out for
 that unit.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span> <span class="op">*</span> <span class="fl">5</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
@@ -450,6 +979,180 @@ that unit.</p>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/mvtll.html">mvtem</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span>, <span class="va">b</span>, <span class="va">s</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">prob</span></span>
 <span><span class="co">#&gt; [1] 0.5000024 0.4999976</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="reshape-a-wide-panel-to-one-row-per-person-and-period-and-back">Reshape a wide panel to one row per person and period, and back<a class="anchor" aria-label="anchor" href="#reshape-a-wide-panel-to-one-row-per-person-and-period-and-back"></a>
+</h3>
+<p><code><a href="../reference/wdlng.html">wdlng()</a></code>: A panel survey is often released wide: one row
+per person and one column per item and period, the period written in the
+column’s name, as <code>DESTROY_CY14</code>, <code>ASSAULT_CY15</code>
+(an item, a separator <code>"_"</code>, a prefix <code>"CY"</code> and
+the period, here the calendar year in which the respondent was 14 and 15
+in the recidivism file of the National Longitudinal Survey of Youth
+1997, ICPSR 34562). <code><a href="../reference/wdlng.html">wdlng()</a></code> turns such a table into one row
+per person and period, with one column per item: the form that
+<code><a href="../reference/crcar.html">crcar()</a></code> and <code><a href="../reference/gbtrj.html">gbtrj()</a></code> take. With
+<code>long = FALSE</code> it does the reverse.</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  PUBID <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, SEX <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Male"</span>, <span class="st">"(2) Female"</span>, <span class="st">"(1) Male"</span><span class="op">)</span>,</span>
+<span>  DESTROY_CY14 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(0) No"</span>, <span class="st">"(1) Yes"</span>, <span class="st">""</span><span class="op">)</span>,</span>
+<span>  DESTROY_CY15 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(1) Yes"</span>, <span class="st">"(0) No"</span>, <span class="st">"(0) No"</span><span class="op">)</span>,</span>
+<span>  ASSAULT_CY15 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"(0) No"</span>, <span class="st">""</span>, <span class="st">"(1) Yes"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">l</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/wdlng.html">wdlng</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"PUBID"</span>, keep <span class="op">=</span> <span class="st">"SEX"</span><span class="op">)</span></span>
+<span><span class="va">l</span></span>
+<span><span class="co">#&gt;   PUBID time SEX DESTROY ASSAULT</span></span>
+<span><span class="co">#&gt; 1     1   14   1       0      NA</span></span>
+<span><span class="co">#&gt; 2     1   15   1       1       0</span></span>
+<span><span class="co">#&gt; 3     2   14   2       1      NA</span></span>
+<span><span class="co">#&gt; 4     2   15   2       0      NA</span></span>
+<span><span class="co">#&gt; 5     3   14   1      NA      NA</span></span>
+<span><span class="co">#&gt; 6     3   15   1       0       1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="../reference/wdlng.html">wdlng</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"PUBID"</span><span class="op">)</span>, <span class="st">"unparsed"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "SEX"</span></span>
+<span><span class="fu"><a href="../reference/wdlng.html">wdlng</a></span><span class="op">(</span><span class="va">l</span>, id <span class="op">=</span> <span class="st">"PUBID"</span>, keep <span class="op">=</span> <span class="st">"SEX"</span>, long <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   PUBID SEX DESTROY_CY14 DESTROY_CY15 ASSAULT_CY14 ASSAULT_CY15</span></span>
+<span><span class="co">#&gt; 1     1   1            0            1           NA            0</span></span>
+<span><span class="co">#&gt; 2     2   2            1            0           NA           NA</span></span>
+<span><span class="co">#&gt; 3     3   1           NA            0           NA            1</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/wdlng.html">wdlng</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"ID"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : wdlng: no column named ID.</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="criminal-careers-from-a-person-period-table">Criminal careers from a person-period table<a class="anchor" aria-label="anchor" href="#criminal-careers-from-a-person-period-table"></a>
+</h3>
+<p><code><a href="../reference/crcar.html">crcar()</a></code>: The criminal career paradigm splits the volume
+of crime into who takes part (participation), how often those who take
+part offend (frequency), when they start (onset), how long they go on
+(career length) and when they stop (desistance), and asks how the
+offences are spread over people (Blumstein, Cohen, Roth and Visher 1986;
+Piquero, Farrington and Blumstein 2003). <code><a href="../reference/crcar.html">crcar()</a></code> computes
+these from one row per person and period (a year, or an age), with the
+number of offences in the period, or 0 and 1 for none and some: the long
+form <code><a href="../reference/wdlng.html">wdlng()</a></code> makes from a wide panel.</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, each <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>, age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">14</span><span class="op">:</span><span class="fl">19</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>,  <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>,</span>
+<span>        <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span>,  <span class="fl">0</span>, <span class="cn">NA</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/crcar.html">crcar</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"id"</span>, y <span class="op">=</span> <span class="st">"n"</span>, time <span class="op">=</span> <span class="st">"age"</span>, k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">per</span></span>
+<span><span class="co">#&gt;   id nobs first last  ever onset lastoff career active total   lambda gap chronic</span></span>
+<span><span class="co">#&gt; 1  1    6    14   19  TRUE    15      16      1      2     3 1.500000   1   FALSE</span></span>
+<span><span class="co">#&gt; 2  2    6    14   19 FALSE    NA      NA     NA      0     0       NA  NA   FALSE</span></span>
+<span><span class="co">#&gt; 3  3    6    14   19  TRUE    14      19      5      6    13 2.166667   1    TRUE</span></span>
+<span><span class="co">#&gt; 4  4    3    14   17  TRUE    16      16      0      1     1 1.000000  NA   FALSE</span></span>
+<span><span class="co">#&gt;     status</span></span>
+<span><span class="co">#&gt; 1 desisted</span></span>
+<span><span class="co">#&gt; 2    never</span></span>
+<span><span class="co">#&gt; 3   active</span></span>
+<span><span class="co">#&gt; 4   active</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">pop</span></span>
+<span><span class="co">#&gt;   time n off      prev       cum   lambda      rate</span></span>
+<span><span class="co">#&gt; 1   14 4   1 0.2500000 0.2500000 1.000000 0.2500000</span></span>
+<span><span class="co">#&gt; 2   15 3   2 0.6666667 0.6666667 2.000000 1.3333333</span></span>
+<span><span class="co">#&gt; 3   16 4   3 0.7500000 0.7500000 1.666667 1.2500000</span></span>
+<span><span class="co">#&gt; 4   17 4   1 0.2500000 0.7500000 4.000000 1.0000000</span></span>
+<span><span class="co">#&gt; 5   18 3   1 0.3333333 0.6666667 1.000000 0.3333333</span></span>
+<span><span class="co">#&gt; 6   19 3   1 0.3333333 0.6666667 2.000000 0.6666667</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">stat</span></span>
+<span><span class="co">#&gt;   persons offenders      prev    lambda      mean   chronic  chrshare      gini </span></span>
+<span><span class="co">#&gt; 4.0000000 3.0000000 0.7500000 1.8888889 5.6666667 1.0000000 0.7647059 0.6029412</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/crcar.html">crcar</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"id"</span>, y <span class="op">=</span> <span class="st">"n"</span>, time <span class="op">=</span> <span class="st">"age"</span>, k <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : crcar: `k` must be at least 1.</span></span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="courts-and-life-course_files/figure-html/crcar-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="group-based-trajectory-model">Group-based trajectory model<a class="anchor" aria-label="anchor" href="#group-based-trajectory-model"></a>
+</h3>
+<p><code><a href="../reference/gbtrj.html">gbtrj()</a></code>: Group-based trajectory model</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fl">12</span><span class="op">:</span><span class="fl">24</span></span>
+<span><span class="va">lam</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>low <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">age</span><span class="op">)</span>, peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.08</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">17</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">60</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">i</span> <span class="op">&lt;=</span> <span class="fl">40</span><span class="op">)</span> <span class="st">"low"</span> <span class="kw">else</span> <span class="st">"peak"</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">i</span>, age <span class="op">=</span> <span class="va">age</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">age</span><span class="op">)</span>, <span class="va">lam</span><span class="op">[[</span><span class="va">g</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gbtrj.html">gbtrj</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"id"</span>, y <span class="op">=</span> <span class="st">"n"</span>, time <span class="op">=</span> <span class="st">"age"</span>, k <span class="op">=</span> <span class="fl">2</span>, deg <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">groups</span></span>
+<span><span class="co">#&gt;   group     share         se  n     avepp          occ</span></span>
+<span><span class="co">#&gt; 1     1 0.6666015 0.06086996 40 0.9999023 5.117587e+03</span></span>
+<span><span class="co">#&gt; 2     2 0.3333985 0.06086996 20 1.0000000 2.121320e+08</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">stat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loglik"</span>, <span class="st">"bic"</span>, <span class="st">"entropy"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;       loglik          bic      entropy </span></span>
+<span><span class="co">#&gt; -581.0722311 1190.8048741    0.9993013</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">post</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   id        p1           p2 group</span></span>
+<span><span class="co">#&gt; 1  1 0.9999976 2.380275e-06     1</span></span>
+<span><span class="co">#&gt; 2  2 0.9996024 3.976283e-04     1</span></span>
+<span><span class="co">#&gt; 3  3 0.9999996 4.072210e-07     1</span></span>
+<span><span class="co">#&gt; 4  4 0.9999771 2.290185e-05     1</span></span>
+<span><span class="co">#&gt; 5  5 1.0000000 3.688895e-08     1</span></span>
+<span><span class="co">#&gt; 6  6 1.0000000 3.688895e-08     1</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/gbtrj.html">gbtrj</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"id"</span>, y <span class="op">=</span> <span class="st">"n"</span>, time <span class="op">=</span> <span class="st">"age"</span>, k <span class="op">=</span> <span class="fl">2</span>, deg <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : gbtrj: `deg` must be between 0 and 5.</span></span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
+<p><img src="courts-and-life-course_files/figure-html/gbtrj-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+</div>
+<div class="section level3">
+<h3 id="dynamic-random-effects-probit-state-dependence-against-heterogeneity">Dynamic random-effects probit: state dependence against
+heterogeneity<a class="anchor" aria-label="anchor" href="#dynamic-random-effects-probit-state-dependence-against-heterogeneity"></a>
+</h3>
+<p><code><a href="../reference/dynprb.html">dynprb()</a></code>: People who offended (or were victimised) last
+period are more likely to do so this period. Either the event itself
+changes what follows (state dependence: contagion in a criminal career,
+the boost of repeat victimisation), or the same people are at higher
+risk throughout (heterogeneity: the flag), and a regression on the
+lagged outcome alone cannot tell which (Heckman 1981; Nagin and
+Paternoster 2000). <code><a href="../reference/dynprb.html">dynprb()</a></code> fits the dynamic probit with a
+random intercept for each person by maximum likelihood, with
+Wooldridge’s (2005) treatment of the first period, and reports the
+coefficient and the average partial effect of the lagged outcome net of
+the heterogeneity, the share of the variance that is heterogeneity, the
+test that there is none, and the pooled probit for comparison.</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
+<span><span class="va">nt</span> <span class="op">&lt;-</span> <span class="fl">6</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>, each <span class="op">=</span> <span class="va">nt</span><span class="op">)</span>, wave <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">nt</span>, <span class="va">n</span><span class="op">)</span>,</span>
+<span>                job <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="va">nt</span>, <span class="fl">1</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">lag</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">wave</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="fl">0</span> <span class="kw">else</span> <span class="va">d</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">i</span> <span class="op">-</span> <span class="fl">1</span><span class="op">]</span></span>
+<span>  <span class="va">d</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.8</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">lag</span> <span class="op">-</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">job</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">+</span> <span class="va">a</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">id</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span></span>
+<span>                         <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dynprb.html">dynprb</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"id"</span>, y <span class="op">=</span> <span class="st">"y"</span>, time <span class="op">=</span> <span class="st">"wave"</span>, x <span class="op">=</span> <span class="st">"job"</span><span class="op">)</span></span>
+<span><span class="va">r</span></span>
+<span><span class="co">#&gt; dynprb: 300 persons, 1500 person-periods; log-likelihood -643.3063</span></span>
+<span><span class="co">#&gt;         term        est         se       rse         z            p         lo</span></span>
+<span><span class="co">#&gt;          lag  0.8562171 0.13762197 0.1425959  6.221515 4.923778e-10  0.5864830</span></span>
+<span><span class="co">#&gt;          job -0.3786135 0.09433205 0.0858298 -4.013626 5.979316e-05 -0.5635009</span></span>
+<span><span class="co">#&gt;  (Intercept) -0.8461813 0.15843164 0.1562904 -5.340987 9.244188e-08 -1.1567016</span></span>
+<span><span class="co">#&gt;           y0  0.7627663 0.16279553 0.1707726  4.685425 2.793794e-06  0.4436929</span></span>
+<span><span class="co">#&gt;        m.job -0.3896010 0.27159918 0.2569162 -1.434470 1.514381e-01 -0.9219256</span></span>
+<span><span class="co">#&gt;        sigma  0.5526650 0.10925271 0.1096025        NA           NA  0.3385337</span></span>
+<span><span class="co">#&gt;          hi</span></span>
+<span><span class="co">#&gt;   1.1259512</span></span>
+<span><span class="co">#&gt;  -0.1937261</span></span>
+<span><span class="co">#&gt;  -0.5356610</span></span>
+<span><span class="co">#&gt;   1.0818397</span></span>
+<span><span class="co">#&gt;   0.1427236</span></span>
+<span><span class="co">#&gt;   0.7667964</span></span>
+<span><span class="co">#&gt; average partial effect of the lagged outcome 0.2319501 (se 0.04974324); pooled probit 0.3877392</span></span>
+<span><span class="co">#&gt; share of variance from heterogeneity 0.2339739; test of none: chi-square 11.66629, p 0.0003182132</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">ape</span></span>
+<span><span class="co">#&gt;        est         se        rse         lo         hi       pool </span></span>
+<span><span class="co">#&gt; 0.23195010 0.04974324 0.05167855 0.13445514 0.32944507 0.38773924</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="../reference/dynprb.html">dynprb</a></span><span class="op">(</span><span class="va">d</span>, id <span class="op">=</span> <span class="st">"id"</span>, y <span class="op">=</span> <span class="st">"y"</span>, time <span class="op">=</span> <span class="st">"wave"</span>, x <span class="op">=</span> <span class="st">"nojob"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error : dynprb: no column named nojob.</span></span></code></pre></div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

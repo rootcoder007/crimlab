@@ -47,7 +47,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -58,19 +58,43 @@ effort), `factor`, `side` (`2 f E`), `poc`, `coverage`, `pod`, `pos` and
 
 ## Details
 
-The search factor `f` is the half side of the square in units of the
-total probable error of position `E` (the radius of the circle holding
-half the distribution, `E = 1.1774 sigma`). For relative effort
-`z = Z / E^2` the coverage is `C = z / (2 f)^2`, the containment is the
-circular normal's mass in the square, `(2 Phi(f E / sigma) - 1)^2` for a
-first search, and the probability of success `POC x POD(C)` with the POD
-curve of `model`
-([`srchpod`](https://rootcoder007.github.io/crimlab/reference/ltrlrng.md)).
-The factor is found on a grid of 241 values from 0.02 to 10 and refined
-by Brent's method. After a search the density inside its square is
-multiplied by `1 - POD`; every later search is optimized against what is
-left, and its `poc` and `pos` are conditional on the earlier searches
-having failed.
+**Setting and notation.** The object lies at \\X \sim N_2(0, \sigma^2
+I)\\ about the datum; \\E = \sqrt{2 \log 2}\\\sigma \approx
+1.1774\\\sigma\\ is the radius of the circle holding half of it. Search
+\\s\\ spreads the effort \\Z_s\\ (sweep width times track length) evenly
+over the square \\Q_s\\ of half side \\f_s E\\ centred on the datum,
+with relative effort \\z_s = Z_s / E^2\\ and coverage \$\$C_s =
+\frac{z_s}{(2 f_s)^2}, \qquad \mathrm{POD}(C) = \begin{cases} 1 - e^{-C}
+& \text{random} \\ \min(C, 1) & \text{definite} \\
+\operatorname{erf}(\sqrt{\pi}\\ C / 2) & \text{inverse cube} \\ C\\ (C
+\< m),\\ 1 - (1 - m)^{C/m}\\ (C \ge m) & \text{M-Beta} \end{cases}\$\$
+
+**Optimisation.** With \\g_s(h)\\ the (unnormalised) mass of the
+position density left after searches \\1, \dots, s - 1\\ inside the
+centred square of half side \\h\\, \$\$g_1(h) = \big(2\Phi(h/\sigma) -
+1\big)^2, \qquad \text{the density in } Q_r \text{ multiplied by } 1 -
+\mathrm{POD}(C_r) \text{ after search } r,\$\$ (computed exactly over
+the nested shells between the earlier squares), \\f_s\\ maximises
+\\g_s(f E)\\ \mathrm{POD}(z_s / (2f)^2)\\: the best of 241 values of
+\\f\\ equally spaced in \\\log f\\ on \\\[0.02, 10\]\\, refined by
+Brent's minimiser on the two neighbouring grid points (tolerance
+\\10^{-10}\\); a maximum outside \\\[0.02, 10\]\\ is not found. With
+\\\ell\_{s}\\ the mass not yet found before search \\s\\ (\\\ell_1 =
+1\\), \$\$\mathrm{poc}\_s = \frac{g_s(f_s E)}{\ell_s}, \quad
+\mathrm{pos}\_s = \mathrm{poc}\_s\\ \mathrm{POD}(C_s), \quad \ell\_{s+1}
+= \ell_s - g_s(f_s E)\\\mathrm{POD}(C_s), \quad \mathrm{cumpos}\_s = 1 -
+\ell\_{s+1},\$\$ so `poc` and `pos` are conditional on the earlier
+searches having failed and `cumpos` is unconditional. Each search is
+optimal given the ones before (a greedy sequence), which need not be
+optimal for the total effort; for that, see
+[`opteffort()`](https://rootcoder007.github.io/crimlab/reference/ltrlrng.md).
+The answer depends on the effort only through \\z_s\\, so `E` scales
+`side` alone.
+
+**Assumptions.** A stationary object with a circular normal position,
+effort spread evenly over each square, detection by the chosen POD curve
+with independent searches; the square shape and the greedy order are
+Frost's simplification.
 
 ## References
 

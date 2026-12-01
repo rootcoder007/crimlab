@@ -35,6 +35,23 @@ negative `x` gives 0, `NA` gives `NA` and `Inf` gives 1; `shape = Inf`
 gives 0 for every finite `x`, as
 [`pgamma()`](https://rdrr.io/r/stats/GammaDist.html) does.
 
+Algorithm (notation: \\a\\ the shape, \\x\\ the point, \\\epsilon\\ the
+double epsilon): for \\a \< 1, x \< 1\\ the series \\P = x^a /
+\Gamma(a + 1) \\1 + a \sum\_{n \ge 1} (-x)^n / (n! (a + n))\\\\, stopped
+when a term is below \\\epsilon\\ times the sum; for \\a \ge 1, x \< a +
+1\\ the series \\x^a e^{-x} / \Gamma(a + 1) \sum\_{n \ge 0} x^n /
+((a + 1) \cdots (a + n))\\ with compensated summation; otherwise the
+continued fraction for \\1 - P\\ by the modified Lentz method (Press et
+al. 2007, section 6.2); for \\a \> 10^7\\ a 15-point Gauss-Kronrod
+integral of the density over the smaller tail. No assumption about data:
+a function is evaluated.
+
+## References
+
+Press, W. H., Teukolsky, S. A., Vetterling, W. T. and Flannery, B. P.
+(2007). *Numerical Recipes: The Art of Scientific Computing*, 3rd ed.
+Cambridge University Press.
+
 ## See also
 
 [`stats::pgamma()`](https://rdrr.io/r/stats/GammaDist.html).

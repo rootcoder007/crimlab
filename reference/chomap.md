@@ -28,7 +28,8 @@ chomap(
 
   A list of areas, each a numeric matrix of two columns (x and y) with
   at least three points; the rings of one area are separated by a row of
-  `NA`. Names, when given, label the areas.
+  `NA` (rows of `NA` at the start or end are ignored). Names, when
+  given, label the areas.
 
 - v:
 
@@ -38,10 +39,12 @@ chomap(
 
   The number of classes (a whole number from 1 to 9), or the breaks
   themselves (increasing numbers covering the finite values of `v`).
+  Default 5.
 
 - mthd:
 
-  How a number of classes is cut: `"quantile"` or `"equal"`.
+  How a number of classes is cut: `"quantile"` (the default) or
+  `"equal"`.
 
 - ...:
 
@@ -81,8 +84,51 @@ closed on both sides, as `findInterval(v, breaks,`
 value is the same, the one class runs from 0.5 below it to 0.5 above.
 Values that are missing or not finite are left unshaded.
 
+In symbols, with \\K\\ the number of classes, \\m\\ the number of finite
+values and \\v\_{(1)} \le \dots \le v\_{(m)}\\ those values sorted, the
+equal-width breaks are \$\$b_k = v\_{(1)} + k \frac{v\_{(m)} -
+v\_{(1)}}{K}, \quad k = 0, \dots, K,\$\$ and the quantile breaks are
+\\b_k = Q(k / K)\\, with the type-7 sample quantile of Hyndman and Fan
+(1996) \$\$Q(p) = v\_{(j)} + (h - j)\\(v\_{(j+1)} - v\_{(j)}), \quad h =
+(m - 1)p + 1, \quad j = \lfloor h \rfloor.\$\$ Quantile classes suit
+skewed counts and rates (each shade covers about as many areas);
+equal-width classes keep the scale of the values, so one extreme area
+can leave most others in the lowest class. A shade describes a value,
+not the people of the area: a dark area is not a finding about anyone
+who lives in it.
+
 The colours are a sequential ramp (light for low classes, dark for
 high), so the order of the classes reads in grey print too.
+
+## Setting and notation
+
+Areas \\a = 1, \dots, A\\ with values \\v_a\\; \\K\\ the classes, \\b_0
+\< \dots \< b_K\\ the breaks, \\m\\ the finite values, \\v\_{(j)}\\
+their order statistics, \\Q(p)\\ the type-7 quantile.
+
+## Algorithm
+
+The breaks and classes in closed form (a sort for the quantiles), the
+bounding box over every vertex; then the drawing.
+
+## Assumptions
+
+None: the classes describe the values. Comparing shades between areas
+assumes their values are on one scale (rates, not counts of areas of
+different populations).
+
+## References
+
+Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical
+packages. *The American Statistician*, 50(4), 361-365.
+[doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)
+
+## See also
+
+[`smmap()`](https://rootcoder007.github.io/crimlab/reference/smmap.md)
+for one map per period,
+[`prpmap()`](https://rootcoder007.github.io/crimlab/reference/prpmap.md)
+for counts at points.
 
 ## Examples
 

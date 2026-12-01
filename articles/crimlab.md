@@ -459,10 +459,9 @@ police contacts, courts and custody, and the Truth and Reconciliation
 Commission’s Calls to Action ask for that to end (Calls 30 to 42, on
 justice) and for the health gaps beside it to close (Call 19). Health
 and wellbeing are the context any evaluation of a policy, a court
-programme or a custodial regime has to be read against, so the methods
-for Statistics Canada’s published tables of Indigenous health, the
-census profile and the Calls to Action are a part of crimlab, not an
-addition to it.
+programme or a custodial regime has to be read against, so crimlab holds
+methods for Statistics Canada’s published tables of Indigenous health,
+the census profile and the Calls to Action.
 
 Two sets of principles say whose data these are: OCAP(R) of the First
 Nations Information Governance Centre (ownership, control, access and
@@ -584,9 +583,9 @@ plot(cconc(rnbinom(200, mu = 2, size = 0.4), nsim = 0))
 Plots are black and grey on white.
 [`plotopt()`](https://rootcoder007.github.io/crimlab/reference/blpal.md)
 sets the look for the session (for example `plotopt(palette = "okabe")`
-for colour), and each plot takes `main`, `col` and `pal` for one change.
-What this does not license: a plot shows the estimate and its interval
-as computed; a narrow interval drawn on a clean axis is no more credible
+for colour), and `main`, `col` and `pal` change one plot only. What this
+does not license: a plot shows the estimate and its interval as
+computed; a narrow interval drawn on a clean axis is no more credible
 than the assumptions of the method that produced it.
 
 ## Published correctional tables: presets
@@ -620,8 +619,8 @@ cntreg(clprep(prechk(c01, "otis-c01-cnt"), "otis-c01-cnt"))
 #> rate ratios (95% intervals):
 #>   fit term       irr        lo        hi             p   sep
 #>  pois    1 0.1383085 0.1158296 0.1651497 6.153279e-106 FALSE
-#>    nb    1 0.1383085 0.1158295 0.1651499 6.174131e-106 FALSE
-#> negative binomial theta 7655874; AIC Poisson 48.8636, negative binomial 50.86374
+#>    nb    1 0.1383085 0.1158295 0.1651499 6.174130e-106 FALSE
+#> negative binomial theta 7656287; AIC Poisson 48.8636, negative binomial 50.86374
 bad <- c01[-3]
 bad$Gender[2] <- "Unknown"
 try(prechk(bad, "otis-c01-cnt"))
@@ -655,7 +654,7 @@ cntreg(clprep(prechk(adm, own, codes), own))
 #>   fit term        irr         lo        hi            p   sep
 #>  pois    1 0.08851224 0.06568484 0.1192728 3.784566e-57 FALSE
 #>    nb    1 0.08851224 0.06568468 0.1192731 3.792337e-57 FALSE
-#> negative binomial theta 3955779; AIC Poisson 52.97866, negative binomial 54.97879
+#> negative binomial theta 3955702; AIC Poisson 52.97866, negative binomial 54.97879
 ```
 
 ## Proofs
@@ -740,6 +739,7 @@ Justice*, 10, 117-170. <https://doi.org/10.1086/449145>
 Stewart, S. L. (2008). Promoting Indigenous mental health: cultural
 perspectives on healing from Native counsellors in Canada.
 *International Journal of Health Promotion and Education*, 46(2), 49-56.
+<doi:10.1080/14635240.2008.10708129>
 
 Truth and Reconciliation Commission of Canada (2015). *Calls to Action*.
 Winnipeg.
@@ -747,6 +747,7 @@ Winnipeg.
 Walter, M. (2016). Data politics and Indigenous representation in
 Australian statistics. In T. Kukutai and J. Taylor (eds), *Indigenous
 Data Sovereignty: Toward an Agenda*, 79-97. ANU Press.
+<doi:10.22459/caepr38.11.2016.05>
 
 Walter, M. and Andersen, C. (2013). *Indigenous Statistics: A
 Quantitative Research Methodology*. Left Coast Press.

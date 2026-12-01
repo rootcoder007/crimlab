@@ -28,7 +28,11 @@ asciifb(x, force = FALSE)
 
 ## Value
 
-A character vector the length of `x`.
+A character vector the length of `x` (names and other attributes
+dropped): the valid UTF-8 elements unchanged, the others (or all, with
+`force = TRUE`) as
+[`toascii()`](https://rootcoder007.github.io/crimlab/reference/toascii.md)
+gives them.
 
 ## Details
 

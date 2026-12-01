@@ -35,7 +35,7 @@ print(x, ...)
 
 - ...:
 
-  Not used.
+  Not used here.
 
 ## Value
 
@@ -57,6 +57,39 @@ median grid spacings. The cost is one plume evaluation per grid point.
 Errors: `x` or `y` not numeric or not strictly increasing; `z` negative;
 and every check of
 [`gplume`](https://rootcoder007.github.io/crimlab/reference/pgsig.md).
+
+## Setting and notation
+
+Grid points \\x_1 \< \dots \< x_I\\ downwind and \\y_1 \< \dots \< y_J\\
+crosswind at one height \\z\\; `field[i, j]` is \\C(x_i, y_j, z)\\, the
+Gaussian-plume concentration of
+[`gplume()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md),
+\$\$C(x, y, z) = \frac{Q}{2 \pi u \sigma_y(x) \sigma_z(x)}
+\exp\Big(-\frac{y^2}{2 \sigma_y(x)^2}\Big) V(x, z),\$\$ with the
+vertical term \\V\\ of that page, 0 for \\x \le 0\\.
+
+## Algorithm
+
+The \\I J\\ receptors \\(x_i, y_j, z)\\ are put in one matrix, \\x\\
+varying fastest, evaluated by
+[`gplume()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md)
+in one call and reshaped to \\I\\ by \\J\\. \\O(I J (1 + 4J\_{img}))\\.
+
+## Assumptions
+
+Those of
+[`gplume()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md)
+and
+[`pgsig()`](https://rootcoder007.github.io/crimlab/reference/pgsig.md):
+one source, steady wind along \\+x\\, flat terrain, a conserved
+pollutant. The grid shows the steady field of a continuous release, not
+an average over changing winds; for a long-term mean, average fields
+over a wind rose.
+
+## References
+
+Turner, D. B. (1970). *Workbook of Atmospheric Dispersion Estimates*.
+Publication AP-26. Cincinnati: US Environmental Protection Agency.
 
 ## See also
 
