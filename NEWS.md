@@ -776,6 +776,13 @@
   `ebwt()` (entropy balancing weights), `evfac()` (evidence factors:
   combine independent tests, with partial-rank factors) and `gform()`
   (parametric g-formula and g-estimation for a point treatment).
+* Proofs: `inst/lean/Eck3.lean` (Eckart-Young for every real matrix, rank-
+  deficient ones included: the truncated decomposition is a best rank-r
+  approximation with error the sum of the discarded eigenvalues of PᵀP),
+  `inst/lean/Tpm2.lean` (the null law of evfac()'s truncated product, Fisher's
+  method included, proved from K independent uniforms) and
+  `inst/lean/Rud2.lean` (the recursion of runtst(type = "ud") counts the
+  permutations by their runs up and down).
 
 # crimlab 0.0.4
 
