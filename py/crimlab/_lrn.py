@@ -1029,7 +1029,7 @@ def svmfit(x: Any, y: Any, cost: Any = 1, gamma: Any = None, cw: Any = None, w: 
 
 def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0, w: Any = None,
            wts: Any = None, rang: Any = 0.7, maxit: Any = 100, abstol: Any = 1e-4,
-           reltol: Any = 1e-8, newx: Any = None, seed: Any = 1) -> Any:
+           reltol: Any = 1e-8, newx: Any = None, seed: Any = 1, finish: Any = "bfgs") -> Any:
     r"""Perceptron of one hidden layer.
 
     The arguments and the result are those of R's ``mlpfit()`` (see its
@@ -1074,6 +1074,10 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     seed
         The seed of the starting weights: one whole number from 0 to 4294967295.
         Default ``1``.
+    finish
+        ``"bfgs"`` (the default): the weights where BFGS stops, as 'nnet' gives them;
+        or ``"newton"``: Newton steps after BFGS to the minimum, the same on every
+        platform to rounding (see The finish).
 
     Returns
     -------
@@ -1205,10 +1209,10 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     ... [1.3, 0.6], [-0.2, 0.1], [0.7, -0.9]], y=[1.1, 0.2, -0.4, 0.9, -1.0, 1.5, 0.0,
     ... 0.3], decay=0.1)
     >>> list(r)
-    ['fit', 'pred', 'wts', 'value', 'iter', 'conv', 'mdl']
+    ['fit', 'pred', 'wts', 'value', 'iter', 'conv', 'finish', 'notes', 'mdl']
     """
     return jcall("mlpfit", x=x, y=y, size=size, fam=fam, decay=decay, w=w, wts=wts, rang=rang,
-                 maxit=maxit, abstol=abstol, reltol=reltol, newx=newx, seed=seed)
+                 maxit=maxit, abstol=abstol, reltol=reltol, newx=newx, seed=seed, finish=finish)
 
 
 def bartfx(x: Any, y: Any, fam: Any = "gaussian", w: Any = None, ntree: Any = 200,
