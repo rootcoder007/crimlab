@@ -202,6 +202,13 @@ ok("odls", list(a200(man)))
 ok("odls", list(a200(man)), base = "https://data.crimlab.dev/")
 bad("odls", list(a200('{"version":1}')))
 bad("odls", list(), base = "ftp://data.crimlab.dev")
+# a manifest naming a place outside the cache folder: refused before
+# anything is fetched or written
+for (b in c('"db":"..","table":"t1"', '"db":"../../x","table":"t1"', '"db":"/tmp","table":"t1"',
+            '"db":"a","table":"b/../../c"', '"db":"a\\\\b","table":"t1"', '"db":"","table":"t1"')) {
+  bad("odtab", list(a200(paste0('{"version":1,"datasets":[{"key":"k",', b, ',"sha256":"', strrep("ab", 32),
+                                '"}]}'))), key = "k")
+}
 ok("indtabs", list(a200(man)))
 ok("indtabs", list(a200(man)), pat = "HOUSEHOLD")
 bad("indtabs", list(), pat = "(")

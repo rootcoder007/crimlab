@@ -118,9 +118,20 @@ test_that("odtab() refuses a table it cannot fetch, check, keep or read", {
   mf <- file.path(d, "manifest.json")
   m <- readLines(mf)
   odrun(d, {
-    odman(d, sub('"db": "db1", "table": "t1"', '"db": "..", "table": "t1"',
-                 m, fixed = TRUE))
-    errs("odtab", list(list("without a usable db and table", "db1/t1")))
+    # a manifest naming a place outside the cache folder: nothing is
+    # fetched or written there
+    bad <- c(
+      '"db": "..", "table": "t1"', '"db": ".", "table": "t1"',
+      '"db": "db1", "table": ".."', '"db": "../../x", "table": "t1"',
+      '"db": "/tmp", "table": "t1"', '"db": "db1", "table": "../t1"',
+      '"db": "a/b", "table": "t1"', '"db": "a\\\\b", "table": "t1"',
+      '"db": "C:", "table": "t1"', '"db": "", "table": "t1"',
+      '"db": ["db1"], "table": "t1"', '"db": "db1", "table": "t\u00e9"'
+    )
+    for (b in bad) {
+      odman(d, sub('"db": "db1", "table": "t1"', b, m, fixed = TRUE))
+      errs("odtab", list(list("without a usable db and table", "db1/t1")))
+    }
     odman(d, m)
   })
   odrun(d, {
