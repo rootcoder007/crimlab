@@ -29,6 +29,13 @@
 #' that it starts and ends at 0 (the adjustment Lord et al. describe for
 #' comparing models).
 #'
+#' @section Algorithm:
+#' Order the rows by \eqn{x}{x} (a stable sort), then the cumulative sums
+#' of the residuals and of their squares, \eqn{\sigma^*_j}{s*_j} and the
+#' limits; with `adj`, the straight line taken off (when all \eqn{x}{x}
+#' are equal, \eqn{S_1}{S_1} alone). One pass after the sort. A set of
+#' residuals that are all 0 is refused: there is no band.
+#'
 #' @section Assumptions and use:
 #' Residuals independent; the band is pointwise and approximate (about
 #' 95 per cent at \eqn{z = 2} for a Gaussian walk). A curve outside the

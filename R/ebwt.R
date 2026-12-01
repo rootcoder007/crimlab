@@ -82,7 +82,7 @@
 #' @param q `NULL` (uniform), or base weights: positive numbers, one per
 #'   unit (those of the treated are not used).
 #' @param y `NULL`, or the outcome, one per unit, for the effect on the
-#'   treated.
+#'   treated. With `NULL`, the default, `att` is `NA`.
 #' @param tol The largest imbalance allowed, in standard deviations.
 #'   Default `1e-8`.
 #' @param maxit The most Newton steps, for `ebwt()`. Default `200`.

@@ -133,7 +133,8 @@
 #' among the rules with `n110 == 0` the one with the fewest staff-hours,
 #' ties broken in the order SIPP Avg, SIPP Max, Lag Avg, Lag Max, SIPP
 #' Mix, Lag Mix; 4 SIPP Avg, 5 SIPP Max, 6 SIPP Mix, 7 Lag Avg, 8 Lag Max,
-#' 9 Lag Mix, 0 when none is reliable.
+#' 9 Lag Mix, 0 when none is reliable, -1 when the six are not all asked
+#' for.
 #'
 #' @section Assumptions and limits:
 #' Poisson arrivals, exponential service (and patience), first come first
@@ -154,13 +155,15 @@
 #'
 #' Errors: no rate, or both `lam` and `lbar`; `ra` outside \[0, 1\]; a
 #' negative rate; `plen` that does not divide `cyc`; `nrec` not a multiple
-#' of the periods and of `nint`; a rule not among those above; no number of
+#' of the periods and of `nint`, or above \eqn{10^5}{1e5}; a rule not among
+#' those above; no number of
 #' servers up to \eqn{10^6}{1e6} meeting the target; more than
 #' \eqn{2\times 10^5}{2e5} states.
 #'
 #' @param lam `NULL` or the arrival rate on equal cells of the cycle: rates
 #'   from 0 (a step function, or with `interp = "linear"` the rates at the
-#'   cell starts).
+#'   cell starts). `NULL`, the default, takes the sinusoid of `lbar` and
+#'   `ra`.
 #' @param interp `"step"` (the default: `lam` constant on each cell) or
 #'   `"linear"` (`lam` joined by straight lines, periodic).
 #' @param lbar,ra With `lam` `NULL`: the mean rate (above 0) and the
@@ -172,14 +175,16 @@
 #' @param rules `NULL` (the paper's six: `"savg"`, `"smax"`, `"smix"`,
 #'   `"lavg"`, `"lmax"`, `"lmix"`) or names among those and `"spha"`,
 #'   `"lspha"`, `"mavg"`, `"mmax"`.
-#' @param lag `"emw"` (the default), `"mu"` or the lag: one number.
+#' @param lag `"emw"` (the default), `"mu"` or the lag: one number from 0
+#'   to `cyc`.
 #' @param mx `"grid"` (the default) or `"exact"`: the largest rate of a
 #'   window over the record points or exactly.
 #' @param pat `NULL` or the mean patience (Erlang A): one number above 0.
+#'   `NULL`, the default, means no abandonment (Erlang C).
 #' @param cyc The cycle length: one number above 0. Default `24`.
 #' @param ph The shift of the sinusoid: one number. Default `0`.
-#' @param nrec The record points of the cycle: one whole number.
-#'   Default `288`.
+#' @param nrec The record points of the cycle: one whole number from 2 to
+#'   \eqn{10^5}{1e5}. Default `288`.
 #' @param nint The intervals of the error count: one whole number.
 #'   Default `48`.
 #' @param eval `"exact"` (the default: the Markov evaluation above) or
@@ -190,7 +195,8 @@
 #'   waiting room, service-level threshold, replications, cycles, cycles
 #'   discarded, interval level, seed); ignored with `eval = "exact"`.
 #'   Defaults `rel = "exh"`, `tau = 0`, `nrep = 20`, `ncyc = 3`, `nwarm = 1`,
-#'   `level = 0.95`, `seed = 42`.
+#'   `level = 0.95`, `seed = 42`; `svc` and `patd` `NULL` (exponential),
+#'   `room` `NULL` (unlimited).
 #' @section Evaluation by simulation:
 #' The rules choose staffing by Erlang C or A, that is for exponential
 #' service and patience. With `eval = "sim"` the staffing of each rule is
@@ -211,7 +217,8 @@
 #'   record point: `rule`, `t`, `pd`, `lq` the mean queue
 #'   \eqn{E[(N - s)^+]}{E(N - s)+}, `en` the mean number in system);
 #'   `rate` (`t`, `lam`, `fit` the sinusoid nearest it); `win`; `kind`
-#'   (`"sin"` or `"grid"`); `ncell` (the cells of `lam`, 0 for the
+#'   (`"sin"` or `"grid"`); `interp` (`"step"` or `"linear"`); `ncell` (the
+#'   cells of `lam`, 0 for the
 #'   sinusoid); `lbar`, `ra`, `ph`, `cyc`, `mu`, `th`, `tgt`,
 #'   `plen`, `lag` (the lag used), `lagby`, `mx`, `nrec`, `nint`.
 #' @references
@@ -350,7 +357,8 @@ print.erlcyc <- function(x, ...) {
 #' times (the 2007 equation 4.1 with a service distribution \eqn{G}{G}).
 #'
 #' @inheritParams erlcyc
-#' @param n The points of the cycle: one whole number from 2. Default `288`.
+#' @param n The points of the cycle: one whole number from 2 to
+#'   \eqn{10^6}{1e6}. Default `288`.
 #' @return A list of class `erlinf`: `curve` (`t`, `lam`, `m`, `psa`,
 #'   `lpsa`), `kind`, `lag` and `damp` (`NA` for steps), `mbar` (the mean
 #'   load \eqn{\bar\lambda/\mu}{lbar / mu}), `tpk`, `mpk`, `mu`, `cyc`.
@@ -564,7 +572,8 @@ summary.erlrel <- function(object, ...) {
 #'   `eval = "sim"`: the simulation settings of [qdes()]; ignored with
 #'   `eval = "exact"`.
 #'   Defaults `rel = "exh"`, `tau = 0`, `nrep = 20`, `ncyc = 3`, `nwarm = 1`,
-#'   `level = 0.95`, `seed = 42`.
+#'   `level = 0.95`, `seed = 42`; `svc` and `patd` `NULL` (exponential),
+#'   `room` `NULL` (unlimited).
 #' @section Simulation:
 #' With `eval = "sim"` the algorithm runs as Feldman et al. propose it:
 #' given \eqn{s_n}{s_n} (on the `nrec` cells), `nrep` replications of

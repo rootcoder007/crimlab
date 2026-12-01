@@ -23,6 +23,12 @@
 #' target); `pdmax` and `pdavg`, the largest and mean \eqn{p_D^R(t)} over
 #' the cycle.
 #'
+#' @section Algorithm:
+#' For each rule, in the order `"none"`, `"mean"`, `"max"`, `"mix"`,
+#' `"inf"` whatever the order of `rules`: [erlstf()] with `tv = TRUE`
+#' (staffing and the Runge-Kutta evaluation, `nstep` steps a period), then
+#' the four measures from its tables.
+#'
 #' @section Assumptions:
 #' Those of [erlstf()]'s time-varying evaluation: Poisson arrivals at a
 #' rate constant within each period and repeating every cycle, exponential
@@ -35,8 +41,9 @@
 #' @param lam The arrival rate of each period of the cycle: numbers from 0.
 #' @param mu The service rate: one positive number.
 #' @param tgt The target probability of delay: one number in (0, 1).
+#'   Default `0.2`.
 #' @param rules The rules compared: any of `"none"`, `"mean"`, `"max"`,
-#'   `"mix"`, `"inf"` (see [erlstf()]).
+#'   `"mix"`, `"inf"` (see [erlstf()]). Default all five.
 #' @param plen The length of a period in the unit of time of the rates.
 #'   Default `1`.
 #' @param nstep The Runge-Kutta steps per period. Default `60`.

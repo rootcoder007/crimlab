@@ -38,6 +38,7 @@
 #' @param lbar The daily mean arrival rate: one number above 0.
 #' @param ra The relative amplitudes: numbers in \[0, 1\].
 #' @param mu The service rates: numbers above 0.
+#' @param tgt The target probability of delay: one number in (0, 1).
 #' @inheritParams erlcmp
 #' @param np The periods of the day: one whole number from 2. Default `24`.
 #' @param plen The period length: one number above 0. Default `1`.

@@ -19,6 +19,11 @@
 #' remainders, ties to the earlier site (Hamilton's method of largest
 #' remainders). \eqn{H} and the floors must be whole for `int`.
 #'
+#' @section Algorithm:
+#' The quotas \eqn{(H - \sum f)\, w_i / \sum w}{(H - sum f) w_i / sum w},
+#' their whole parts, then the units left given in order of decreasing
+#' remainder (ties by position). Closed form, one sort.
+#'
 #' @section Assumptions: choosing weights:
 #' The weights are a policy choice, not an estimate. Raw collision counts
 #' carry regression to the mean (a site with a bad year gets hours it will

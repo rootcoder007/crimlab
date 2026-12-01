@@ -17,7 +17,7 @@
 #'
 #' With weights \eqn{w_i} (1 by default) and \eqn{W = \sum_i w_i}{W = sum_i
 #' w_i}, the
-#' code computes
+#' estimates are
 #' \deqn{\bar y = \frac{1}{W} \sum_i w_i y_i, \qquad S_y = \frac{1}{W}
 #'   \sum_i w_i (y_i - \bar y)^2, \qquad \hat S_\theta = \max(S_y - v,
 #'   0),}{ybar = sum(w y) / W,  S_y = sum(w (y - ybar)^2) / W,  S_theta =
@@ -60,7 +60,8 @@
 #'   two.
 #' @param v `NULL` for the weighted mean of `y` (Poisson noise), or the
 #'   noise variance, a number from 0.
-#' @param w `NULL`, or one weight from 0 per place, positive sum.
+#' @param w `NULL` (the default: weight 1 for every place), or one weight
+#'   from 0 per place, positive sum.
 #' @param b `NULL` for `B*`, or a shrinkage factor from 0 to 1.
 #' @return A list of class `ebshr`: `fit`, a named vector: `mean`, `total`
 #'   (the weighted scatter of `y`), `noise` (`v`), `signal` (the estimated

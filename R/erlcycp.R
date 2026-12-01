@@ -25,13 +25,15 @@
 #'     \eqn{\lambda(t)/\mu}{lam(t) / mu}, and the probability of delay it
 #'     achieves against the target.}
 #' }
-#' The title gives the scenario as the paper's figures print it (RA, PP,
-#' T the target, Lam the mean rate, Mu, Method).
+#' For [erlcyc()] the title gives the scenario as the paper's figures print
+#' it (RA, PP, T the target, Lam the mean rate, Mu, Method); the rate plot
+#' of a step rate has no title unless `main` gives one.
 #'
 #' @param x A result of [erlcyc()], [erlinf()] or [erlisa()].
 #' @param type `"pd"` (the default) or `"rate"`.
 #' @param rule `NULL` (the first rule of `x`) or the rule drawn.
-#' @param main `NULL` (the scenario) or a title: one string.
+#' @param main `NULL` (the default title: for [erlcyc()] the scenario) or
+#'   a title: one string.
 #' @param pal `NULL` (the session palette) or a palette name of [blpal()].
 #' @param ... Passed to the frame ([graphics::plot()]).
 #' @return The data drawn, invisibly.
