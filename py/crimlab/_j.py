@@ -15982,7 +15982,7 @@ def sdbsim(n: Any, steps: Any, mode: Any = "agent", a0: Any = 1 / 30, omega: Any
                   seed=seed)
 
 
-def sdbthr(a0: Any, omega: Any, eps: Any, dif: Any, gam: Any, eta: Any, z: Any = 1,
+def sdbthr(a0: Any, omega: Any, eps: Any, dif: Any, gam: Any, eta: Any, z: Any = 4,
            k: Any = None) -> Any:
     """Hot-spot threshold of the Short-D'Orsogna-Brantingham model.
 

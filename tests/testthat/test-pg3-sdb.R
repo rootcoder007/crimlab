@@ -7,7 +7,7 @@ test_that("sdbthr() and sdbsim() follow their formulas", {
   D <- 1
   g <- 0.02
   et <- 0.03
-  r <- sdbthr(a0, om, ep, D, g, et)
+  r <- sdbthr(a0, om, ep, D, g, et, z = 1)
   B <- ep * D * g / om
   A <- a0 + B
   rh <- g / A

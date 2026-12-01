@@ -16,7 +16,7 @@ jac <- function(k, a0, om, eps, dif, gam, eta, z) {
 
 test_that("the stability analysis is eigen()'s", {
   k <- c(0, 0.5, 2, 10, 48.5)
-  s <- sdbthr(1, 1, 2, 1, 1, 0.01, k = k)
+  s <- sdbthr(1, 1, 2, 1, 1, 0.01, z = 1, k = k)
   for (i in seq_along(k)) {
     m <- jac(k[i], 1, 1, 2, 1, 1, 0.01, 1)
     expect_equal(s$disp$trace[i], sum(diag(m)), tolerance = 1e-14)
@@ -38,6 +38,9 @@ test_that("the stability analysis is eigen()'s", {
   s4 <- sdbthr(1, 1, 2, 1, 1, 0.01, z = 4, k = 1)
   expect_equal(s4$disp$det, det(jac(1, 1, 1, 2, 1, 1, 0.01, 4)),
                tolerance = 1e-12)
+  # the default neighbour count is that of sdbsim()
+  expect_identical(formals(sdbthr)[["z"]], formals(sdbsim)[["z"]])
+  expect_identical(sdbthr(1, 1, 2, 1, 1, 0.01, k = 1), s4)
 })
 
 test_that("the continuum scheme grows a small wave as the matrix says", {

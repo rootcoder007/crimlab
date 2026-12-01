@@ -888,7 +888,7 @@ bool sdbthr(Ctx &c, Val &out) {
     CK(num(c, c["eta"], "eta", d, 1, 0.0));
     par[5] = d[0];
   }
-  CK(pos1(c, "z", 1, par[6]));
+  CK(pos1(c, "z", 4, par[6]));
   std::vector<double> kv;
   if (c.has("k")) {
     Dv d;

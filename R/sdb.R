@@ -169,7 +169,7 @@ print.sdbsim <- function(x, ...) {
 #' trace and determinant); assumptions: the linearisation holds for
 #' small disturbances of the uniform state only. `z` places the
 #' lattice's neighbour count on both diffusion terms, as [sdbsim()]
-#' does (`z = 1` is the continuum form).
+#' does: the default 4 is its four-neighbour grid, `z = 1` the continuum form.
 #'
 #' @param a0,omega,eps,dif,gam,eta,z The model's constants, as for
 #'   [sdbsim()]: one number each, `eps` and `eta` from 0, the others
@@ -193,7 +193,7 @@ print.sdbsim <- function(x, ...) {
 #' sdbthr(a0 = 1, omega = 1, eps = 2, dif = 1, gam = 1, eta = 0.01)
 #' sdbthr(a0 = 1, omega = 1, eps = 0, dif = 1, gam = 1, eta = 0.01)$unstable
 #' @export
-sdbthr <- function(a0, omega, eps, dif, gam, eta, z = 1, k = NULL) {
+sdbthr <- function(a0, omega, eps, dif, gam, eta, z = 4, k = NULL) {
   .Call(C_clab_r_sdbthr, a0, omega, eps, dif, gam, eta, z, k)
 }
 
