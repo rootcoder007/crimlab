@@ -54,7 +54,7 @@
 #' bootstrap samples of the units, with the propensity fitted again in
 #' each; intervals are normal.
 #'
-#' Options (each off by default, so the results above are unchanged):
+#' Options (each off by default):
 #' * `norm = FALSE` gives the Horvitz-Thompson form of `"ipw"`: each arm's
 #'   weighted sum of outcomes divided by the number of target units
 #'   (\eqn{n}, \eqn{n_1} or \eqn{n_0} for the ATE, ATT, ATC) instead of
@@ -103,6 +103,11 @@
 #' A `clpre` list from [clprep()] may be given as `y`: its elements fill
 #' the arguments by name (the `otis-*-cbatt` presets).
 #'
+#' Errors, besides those of each argument: `"ebal"` with a target other
+#' than the ATT; `"psm"` for the ATE; both `ps` and `w`; `se = "if"` with
+#' an estimator other than `"ipw"`; no `x` where it is needed; `w` not
+#' above 1; fewer than two units matched.
+#'
 #' @section Setting and notation:
 #' Units \eqn{i = 1, \dots, n}{i = 1, ..., n}, \eqn{n_1}{n1} treated and
 #' \eqn{n_0}{n0} controls; outcome \eqn{y_i}{y_i}, treatment \eqn{d_i}{d_i}
@@ -138,12 +143,12 @@
 #'   for `"ipw"`, `"sub"` and `"psm"` with `ps` or `w`.
 #' @param est `"ipw"`, `"gcomp"`, `"sub"`, `"psm"` or `"ebal"`. Default `"ipw"`.
 #' @param tgt `"ate"`, `"att"` or `"atc"`. Default `"ate"`.
-#' @param ps `NULL` or the propensity of each unit, strictly between 0 and
-#'   1.
+#' @param ps `NULL` (the logistic regression of `d` on `x`) or the
+#'   propensity of each unit, strictly between 0 and 1.
 #' @param k The controls matched to each unit: a whole number from 1.
 #'   Default `1`.
-#' @param calip `NULL` or the caliper in standard deviations of the
-#'   propensity.
+#' @param calip `NULL` (no caliper) or the caliper in standard deviations
+#'   of the propensity.
 #' @param nsub The subclasses: a whole number from 2. Default `5`.
 #' @param reps The bootstrap samples: a whole number from 0 (none).
 #'   Default `499`.
@@ -166,11 +171,6 @@
 #'   `NULL`; with `repl`, the match weights); `match` (`"psm"`: the rows of
 #'   each `focal` unit and its `match`; else `NULL`); `est`; `tgt`; and
 #'   `level`.
-#'
-#'   Errors, besides those of each argument: `"ebal"` with a target other
-#'   than the ATT; `"psm"` for the ATE; both `ps` and `w`; `se = "if"`
-#'   with an estimator other than `"ipw"`; no `x` where it is needed; `w`
-#'   not above 1; fewer than two units matched.
 #' @references
 #'   Hainmueller, J. (2012). Entropy balancing for causal effects: a
 #'   multivariate reweighting method to produce balanced samples in
@@ -295,7 +295,8 @@ print.cbatt <- function(x, ...) {
 #'
 #' @param x The covariates: a numeric matrix, a data frame or list of
 #'   numeric columns, or one numeric vector, one row per unit.
-#' @param w `NULL` or weights from 0, one per unit (from [cbatt()], say).
+#' @param w `NULL` (no weighted columns) or weights from 0, one per unit
+#'   (from [cbatt()], say).
 #' @param thr The threshold of the verdict: one positive number. Default `0.1`.
 #' @return An object of class `smdbal`, a list: `tab`, one row per
 #'   covariate (`var`, `m1`, `m0`, `smd`, `vr`, and with `w` also `m1w`,

@@ -171,8 +171,8 @@
 #' @param fe The names of one or more fixed-effect columns (labels), for
 #'   example `c("area", "day")`, or `c("area", "day", "hour")` for a third
 #'   set: each is absorbed (see the alternating projections above).
-#' @param expo `NULL` or the name of a column of positive exposures
-#'   (population): its logarithm is the offset.
+#' @param expo `NULL` (no offset) or the name of a column of positive
+#'   exposures (population): its logarithm is the offset.
 #' @param clus `NULL` (the fixed effects: the first, or both for
 #'   `se = "twoway"`) or the names of one or two cluster columns.
 #' @param se The standard errors: `"cluster"`, `"twoway"`, `"hc1"`, `"nw"`,
@@ -181,8 +181,9 @@
 #' @param time The name of the day column (numbers or dates), for
 #'   `se = "nw"`.
 #' @param lag `NULL` (the rule above) or the Newey-West lag in days.
-#' @param nboot,seed The bootstrap draws (at least 2) and `NULL` or a whole
-#'   number for R's generator, for `se = "boot"`.
+#' @param nboot,seed The bootstrap draws (at least 2) and `NULL` (the
+#'   generator as it stands) or a whole number set for the draws, with the
+#'   generator's state put back afterwards, for `se = "boot"`.
 #' @param twc,psd The two-way factors, `"min"` or `"each"`, and `"none"`
 #'   or `"eig"`: see Two-way clustering.
 #' @param sep `"fe"`, `"sst"` or `"none"`: see Separation.
@@ -549,7 +550,8 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #' @param x `NULL` or the names of the exogenous controls. For
 #'   `print()` and `plot()`, an object of class `ivfe`.
 #' @param fe,clus,se,ssc,time,lag,nboot,seed,level,tol,twc,psd As in
-#'   [ppmlfe()].
+#'   [ppmlfe()], except that `se` takes `"dk"` (above) in place of
+#'   `"quasi"`.
 #' @param object An object of class `ivfe`.
 #' @inheritParams ppmlfe
 #' @return An object of class `ivfe`, a list: `coef` (as in [ppmlfe()],
@@ -561,7 +563,8 @@ summary.ppmlfe <- function(object, ...) object[["coef"]]
 #'   of each
 #'   excluded instrument (`endo`, `inst`, `est`, `se`, and `rel`, `est`
 #'   over the mean of the endogenous column; `NULL` without `endo`);
-#'   `vcov`; `n`; `ncl`; `se`, `ssc`, `lag`; `rss`;
+#'   `vcov`; `n`; `ncl`; `se`, `ssc`, `lag`; `rss`, the sum of squared
+#'   structural residuals;
 #'   `draws` for the bootstrap; `fe`, `clus` and `level`. `summary()`
 #'   returns `coef`.
 #' @references
@@ -936,14 +939,16 @@ summary.ivfe <- function(object, ...) object[["coef"]]
 #' @param ssc The small-sample factor of the naive errors, as in
 #'   [ppmlfe()].
 #' @param nboot The number of bootstrap draws, at least 2.
-#' @param seed `NULL` (the generator's current state) or one whole number.
+#' @param seed `NULL` (the generator's current state) or one whole number,
+#'   set for the draws, with the generator's state put back afterwards.
 #' @param object An object of class `ppmlcf`.
 #' @inheritParams ppmlfe
 #' @return An object of class `ppmlcf`, a list: `coef` (as in [ppmlfe()],
 #'   the endogenous columns, the controls, then for `"cf"` the residual
 #'   terms `"vhat:<endo>"`); `first` (as in [ivfe()]); `draws`, the
-#'   bootstrap estimates (one row per draw; `NULL` for `"naive"`); `nfail`;
-#'   `n`; `nsep`; `ncl`; `nboot`; `how`, `se`; `fe`, `clus` and `level`;
+#'   bootstrap estimates (one row per draw; `NULL` for `"naive"`); `nfail`,
+#'   the draws that could not be fitted; `n`; `nsep`; `ncl`; `nboot` (0 for
+#'   `"naive"`); `how`, `se`; `fe`, `clus` and `level`;
 #'   with `family = "nb"`, `family` and `theta`. `summary()` returns
 #'   `coef`.
 #' @references
@@ -1197,8 +1202,8 @@ summary.ppmlcf <- function(object, ...) object[["coef"]]
 #' @inheritParams ppmlcf
 #' @param x `NULL` or the names of the exogenous controls. For
 #'   `print()` and `plot()`, an object of class `expgmm`.
-#' @param fe `NULL` or the names of one or two fixed-effect columns, as
-#'   indicator columns (see Fixed effects).
+#' @param fe `NULL` (no effects: a constant alone) or the names of one or
+#'   two fixed-effect columns, as indicator columns (see Fixed effects).
 #' @param clus `NULL` (the first `fe` column) or the name of one cluster
 #'   column, for `se = "cluster"`.
 #' @param err `"mult"` or `"add"`: the residual.
@@ -1473,7 +1478,8 @@ summary.expgmm <- function(object, ...) object[["coef"]]
 #'   become one.
 #' @param share `TRUE` for the shares of each group's directions in each
 #'   sector. Default `FALSE`.
-#' @param spd `NULL` or wind speeds, weights of the vector average.
+#' @param spd `NULL` (every reading weighted 1) or wind speeds, weights
+#'   of the vector average.
 #' @return A numeric matrix, one row per direction (or per `by` group,
 #'   named by it), columns named `"w<from>_<to>"`, with `":<area>"` added
 #'   when `area` is given. With `by`, the attribute `"dir"` holds the
@@ -1980,7 +1986,8 @@ summary.plcday <- function(object, ...) object[["tab"]]
 #' @param tol The angle in degrees, above 0 and at most 90. Default `60`.
 #' @param band The largest distance of an area from its source, in the
 #'   coordinates' unit. Default `Inf`.
-#' @param dist `NULL` or increasing breaks of distance from 0 for rings.
+#' @param dist `NULL` (one downwind term) or increasing breaks of distance
+#'   from 0 for rings.
 #' @param twin `"drop"`, `"near"` or `"keep"`.
 #' @param agg `TRUE` to sum the areas on each side of each segment by day.
 #'   Default `TRUE`.

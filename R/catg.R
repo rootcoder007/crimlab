@@ -341,6 +341,10 @@ vrfrcd <- function(orig, recd, decl) {
 #' other permutations fit as well. A fitting permutation is a strong hint
 #' of swapped labels, not a proof: counts can match by chance.
 #'
+#' Errors: `x` not a vector; `tol` not one number from 0; `pub` not a
+#' named numeric vector without missing values; with `strict`, a label of
+#' `x` not in `pub`, or counts that differ.
+#'
 #' @section Setting and notation:
 #' Labels \eqn{l}{l} of `pub` (in its order), \eqn{n_l = \#\{i : x_i =
 #' l\}}{n_l = #{i : x_i = l}} (missing values not counted), \eqn{P_l}{P_l}
@@ -361,10 +365,6 @@ vrfrcd <- function(orig, recd, decl) {
 #' `x` (persons against incidents, or a different reference date, make
 #' every comparison fail or match by accident), and `tol` covers the
 #' publisher's rounding.
-#'
-#' Errors: `x` not a vector; `tol` not one number from 0; `pub` not a
-#' named numeric vector without missing values; with `strict`, a label of
-#' `x` not in `pub`, or counts that differ.
 #'
 #' @param x The recoded labels.
 #' @param pub The published counts, a named numeric vector (label = count).
@@ -441,9 +441,10 @@ print.vrfmrg <- function(x, ...) {
 #' @param imported The column as imported.
 #' @param soucnts The counts the source program reported, a named numeric
 #'   vector (label = count).
-#' @param codebook `NULL`, or the source's code book, a named vector code =
+#' @param codebook `NULL` (no code book: the `labels` attribute, or the
+#'   values as labels), or the source's code book, a named vector code =
 #'   label.
-#' @inheritParams vrfmrg
+#' @param tol,strict As in [vrfmrg()]. Defaults `tol = 0`, `strict = TRUE`.
 #' @return A list of class `xfrvrf`: `ok` (logical: the code book check
 #'   did not fail and the counts agree), `decoded` (a factor; levels as
 #'   [declbld()] gives them, or, when the values are taken as labels, the
@@ -453,7 +454,6 @@ print.vrfmrg <- function(x, ...) {
 #'   when every code has the same label in the `labels` attribute and in
 #'   `codebook`, `FALSE` otherwise, `NA` when either is absent) and
 #'   `reasons` (character, the failures; `NULL` when there are none).
-#'   Defaults: `tol = 0`, `strict = TRUE`.
 #' @seealso [declbld()], [vrfmrg()].
 #' @examples
 #' imp <- structure(c(1, 2, 2, 1, 1), labels = c(No = 1, Yes = 2))

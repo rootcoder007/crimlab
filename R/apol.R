@@ -83,8 +83,8 @@
 #' diffusion); that sum is returned as \code{stabn} with \code{stable}. A
 #' call outside the bound is not run as given: each step is split into
 #' enough sub-steps of a smaller \code{dt} to satisfy it (reported as
-#' \code{substeps} and \code{dt}), with a warning, so the field is a
-#' solution over the same physical time rather than a numerical explosion.
+#' \code{substeps} and \code{dt}), with a warning, so the field still
+#' covers the physical time asked for and stays bounded.
 #' The separate \code{cfl} and \code{difn} are reported for reference; each
 #' below 1 is necessary, not sufficient.
 #' \code{lagrprt()}: the random walk
@@ -220,7 +220,8 @@
 #' @param dx,dy Grid spacings (m), positive.
 #' @param dt Time step (s), positive.
 #' @param nsteps Whole number of time steps (0 returns the start).
-#' @param source Source grid (concentration per unit time), or \code{NULL}.
+#' @param source Source grid (concentration per unit time), or \code{NULL}
+#'   (no source).
 #' @param maxwork The most cell updates (cells x steps x sub-steps; for
 #'   \code{lagrprt()}, particles x steps) a run may take, 100 million by
 #'   default; \code{Inf} lifts it.

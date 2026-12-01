@@ -93,7 +93,7 @@
 #' @param weight The body weight, in `unit`.
 #' @param hours The hours since drinking began. Default `0`.
 #' @param sex `"male"` or `"female"`, one or one per person: which default
-#'   `r` applies. Not used when `r` is given.
+#'   `r` applies. Not used when `r` is given. Default `"male"`.
 #' @param height The height in centimetres, for the factor of Seidl,
 #'   Jensen and Alt; `NULL` (the default) for the fixed factors.
 #' @param r The Widmark factor, or `NULL` for the factor of `sex` (and of
@@ -207,7 +207,8 @@ ebac <- function(
 #' @param std The standard: `"ca"` (Canada, 13.45 g, the default), `"us"`
 #'   (United States, 14 g), `"uk"` (a unit, 8 g), `"au"` (Australia, 10 g)
 #'   or `"who"` (World Health Organization, 10 g).
-#' @param grams The grams of ethanol in one drink, in place of `std`.
+#' @param grams `NULL` (the grams of `std`) or the grams of ethanol in one
+#'   drink, in place of `std`.
 #' @return A numeric vector: standard drinks.
 #' @references
 #'   Kalinowski, A. and Humphreys, K. (2016). Governmental standard drink
@@ -301,7 +302,6 @@ stddrk <- function(
 #' the questionnaire (`canast()`: six); an answer outside its item's
 #' scoring; `sex` not
 #' `"male"` or `"female"`, one or one per row.
-#'
 #'
 #' `canast()` takes a `clpre` list from [clprep()] as `x` too: its
 #' elements fill the arguments.
@@ -542,7 +542,6 @@ canast <- function(x) {
 #' `"female"`; `f` or `m` not one number from 0; `drinks` and `sex` of
 #' different lengths (a length of 1 is repeated).
 #'
-#'
 #' A `clpre` list from [clprep()] may be given as `drinks`: its elements
 #' fill the arguments.
 #'
@@ -566,7 +565,8 @@ canast <- function(x) {
 #' @param drinks The number of standard drinks: on one occasion
 #'   (`hvydrk()`), in a day (`lrdg()`).
 #' @param sex `"male"` or `"female"`, one or one per value of `drinks`.
-#' @param f,m The thresholds for women and for men.
+#' @param f,m The thresholds for women and for men. Defaults `f = 4`,
+#'   `m = 5` for `hvydrk()` and `f = 2`, `m = 3` for `lrdg()`.
 #' @return A logical vector: `TRUE` where the drinking is heavy
 #'   (`hvydrk()`) or over the limit (`lrdg()`); `NA` where `drinks` is
 #'   missing.

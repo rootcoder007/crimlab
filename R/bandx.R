@@ -61,22 +61,26 @@
 #' expansion. \eqn{O(J + N)}{O(J + N)} per cap.
 #'
 #' @param x The band labels: text or a factor.
-#' @param cnts `NULL`, or the number of units in each band: numbers from 0
-#'   (rounded to whole numbers when the values are expanded).
+#' @param cnts `NULL` (no expansion), or the number of units in each band:
+#'   numbers from 0 (rounded to whole numbers when the values are
+#'   expanded).
 #' @param rule Where in a band its value sits: `"midpoint"`, `"lower"`,
-#'   `"upper"` or `"geometric"` (the midpoint where the lower end is 0).
+#'   `"upper"` or `"geometric"` (the midpoint where the lower end is 0 or
+#'   below).
 #'   Default `"midpoint"`.
-#' @param cap `NULL`, or the end assumed for an open top band.
+#' @param cap `NULL` (the end is `fac` times the start), or the end
+#'   assumed for an open top band.
 #' @param fac Without `cap`, the open top band ends at `fac` times its
 #'   start: one positive number. Default `2`.
-#' @param floor `NULL`, or the start assumed for an open bottom band.
+#' @param floor `NULL` (the start is 0, or the band's end when that is
+#'   below 0), or the start assumed for an open bottom band.
 #' @param clsup `TRUE` when `"60+"` includes 60. Default `TRUE`.
 #' @param intsca `TRUE` when the bands hold whole numbers, so that `"over
 #'   60"` starts at 61 and `"under 10"` ends at 9. Default `TRUE`.
 #' @param caps `NULL`, or the caps at which to recompute `stat` (by
 #'   default 12 caps from 1.05 to 20 times the open band's start).
-#' @param stat `NULL`, or a function of the expanded values giving one
-#'   number (with `cnts`, and an open top band).
+#' @param stat `NULL` (no cap sensitivity), or a function of the expanded
+#'   values giving one number (with `cnts`, and an open top band).
 #' @param drop `TRUE` to leave out the units of bands that cannot be read;
 #'   otherwise they are an error. Default `FALSE`.
 #' @return An object of class `bandx`, a list: `bands`, a data frame
@@ -196,16 +200,20 @@ bandx <- function(
 #'
 #' @param x The published cells: numbers from 0, or text holding numbers
 #'   (with thousands separators), `"<k"` and suppression markers.
-#' @param rnd `NULL`, or the rounding base: one number above 0.
+#' @param rnd `NULL` (the numbers are exact), or the rounding base: one
+#'   number above 0.
 #' @param kind `"nearest"` or `"random"` rounding. Default `"nearest"`.
-#' @param suplim `NULL`, or the suppression limit of the cells marked as
-#'   suppressed without one.
-#' @param supmar The text markers of a suppressed cell.
-#' @param prev `NULL`, or the cells of an earlier period, in the form of
-#'   `x`.
-#' @param pop,prepop `NULL`, or the populations now and before: one number
-#'   or one per cell, above 0.
-#' @inheritParams crsev
+#' @param suplim `NULL` (none: a marked cell without a `"<k"` limit is an
+#'   error), or the suppression limit of the cells marked as suppressed
+#'   without one.
+#' @param supmar The text markers of a suppressed cell. Default
+#'   `c("x", "X", "s", "..", "F", "suppressed", "n/a")`.
+#' @param prev `NULL` (no change bounds), or the cells of an earlier
+#'   period, in the form of `x`.
+#' @param pop,prepop `NULL` (no rates), or the populations now and before:
+#'   one number or one per cell, above 0.
+#' @param per The rates are per `per` people: one positive number. Default
+#'   `1000`.
 #' @return An object of class `pbbnd`, a list: `bnd`, a data frame (`value`
 #'   the number read, `lower`, `upper`, `status` one of `"exact"`,
 #'   `"rounded"`, `"suppressed"` and `"missing"`), and `chg`, with `prev`, a
@@ -323,15 +331,18 @@ pbbnd <- function(
 #'   `"count"`).
 #' @param prd The period of each row: numbers (a year, a month index); the
 #'   earlier period is `prd - lag`.
-#' @param by `NULL`, or the group of each row: labels.
+#' @param by `NULL` (one group), or the group of each row: labels.
 #' @param lag How many periods back: one positive number. Default `1`.
 #' @param units `"count"`, `"continuous"` or `"percent"`. Default `"count"`.
 #' @param minbase Changes from an earlier value below this are flagged: one
 #'   number from 0. Default `0`.
 #' @inheritParams dktflw
-#' @param rnd `NULL`, or the rounding base of the counts.
+#' @param rnd `NULL` (the counts are exact: no envelope), or the rounding
+#'   base of the counts.
 #' @inheritParams jmono
 #' @inheritParams pbbnd
+#' @param adj The adjustment of the p-values: `"none"`, `"bonferroni"`,
+#'   `"holm"`, `"hochberg"`, `"BH"` or `"BY"`. Default `"BH"`.
 #' @param alpha The level at which `signif` marks an adjusted p-value.
 #'   Default `0.05`.
 #' @return A data frame of class `yoypx` with one row per group and period
