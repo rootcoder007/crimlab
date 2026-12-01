@@ -70,9 +70,10 @@
 #' @param cmf `NULL` (all 1), the combined CMF of each site, or a matrix
 #'   of CMFs with a row per site (with one site: a vector of its CMFs).
 #' @param cal The calibration factor: positive (default 1).
-#' @param obs `NULL`, or the observed collisions of each site.
-#' @param k `NULL`, or the overdispersion (one, or one per site) for the
-#'   EB estimate.
+#' @param obs `NULL` (the default: no EB estimate and no `chat`), or the
+#'   observed collisions of each site.
+#' @param k `NULL` (the default: no EB estimate), or the overdispersion
+#'   (one, or one per site) for the EB estimate.
 #' @param proj `TRUE` for the project-level EB method: `obs` is then the
 #'   project's observed total (one number) and `k` is needed (default `FALSE`).
 #' @return A list of class `spfprd`: `tab` with one row per site

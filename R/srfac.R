@@ -68,7 +68,8 @@
 #' @param len The shift length in hours: numbers in (0, 24], one per scheme
 #'   (default 8).
 #' @param off The hours off per officer per year (summed over their
-#'   kinds): numbers from 0, one per scheme.
+#'   kinds): numbers from 0, one per scheme. No default: `NULL` is refused
+#'   unless a preset sets it.
 #' @param aww `NULL` (Wilson and Weiss: \eqn{A = D L - T}), or the paid
 #'   hours of the average week (Police Allocation Manual: \eqn{A = D W/7 -
 #'   T}): positive numbers.
@@ -76,7 +77,8 @@
 #' @param cover The hours a day a post is covered: numbers in (0, 24]
 #'   (default 24).
 #' @param posts The posts: numbers from 0 (default 1).
-#' @param wage `NULL`, or the hourly wage: numbers from 0.
+#' @param wage `NULL` (the default: no costs), or the hourly wage: numbers
+#'   from 0.
 #' @param otx The overtime premium: numbers from 0 (default 1.5).
 #' @inheritParams erlstf
 #' @param short The hours a year to be covered beyond the roster: numbers
