@@ -574,10 +574,8 @@ print.rskval <- function(x, ...) {
 }
 
 #' @rdname rskval
-#' @param main `NULL` (a default title) or one string.
+#' @inheritParams plotlrnz
 #' @param col `NULL` (the palette) or colours, one per group drawn.
-#' @param pal `NULL` (the session palette, see [plotopt()]) or a palette
-#'   name for [blpal()].
 #' @details `print()` gives the areas under the curve, their differences,
 #'   the risk bands, the Brier score and the calibration. `plot()` draws
 #'   the observed rate in each bin of the score against its mean

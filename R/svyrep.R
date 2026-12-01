@@ -251,8 +251,7 @@
 #'   Default `"t"`.
 #' @param df `NULL` (the default: the degrees of freedom of the design,
 #'   as stated above) or the degrees of freedom: one number from 1.
-#' @param level The confidence level of the intervals: one number strictly
-#'   between 0 and 1 (default 0.95).
+#' @inheritParams rtmfit
 #' @param narm `TRUE` to drop the rows with a missing `y`, `den` or `by`
 #'   (default `FALSE`).
 #' @param cvlo,cvhi,nmin,dmin The thresholds of `qual`, as in [svyqual()]:

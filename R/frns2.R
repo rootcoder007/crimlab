@@ -631,7 +631,7 @@ lrcal <- function(same, diff) {
 #' misleading evidence they assume the comparisons represent casework.
 #'
 #' @inheritParams cllr
-#' @param ... Passed to [graphics::plot()].
+#' @inheritParams plot.cgba
 #' @return Invisibly, a list of two data frames, `same` and `diff`, each with
 #'   `log10lr` and `share` (the share of ratios at or above it).
 #' @references Meuwly, D., Ramos, D. and Haraksim, R. (2017). A guideline

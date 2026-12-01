@@ -14,8 +14,7 @@
 #' @param type `"lda"` or `"qda"`. Default `"lda"`.
 #' @param prior `NULL` (the default) for the class shares of `y`, or one
 #'   probability per class (by name when named), positive and summing to 1.
-#' @param newx `NULL` (the default) for no forecasts, or rows to forecast:
-#'   a matrix with the columns of `x`.
+#' @inheritParams knnfit
 #' @param object A `ldafit` object (for `predict()`).
 #' @inheritParams cnfprd
 #' @param main,col,pal Title, colours and palette of the plot, for

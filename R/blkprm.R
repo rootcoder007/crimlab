@@ -92,8 +92,6 @@
 #' @inheritParams cemtch
 #' @inheritParams ifesc
 #' @inheritParams pwrsim
-#' @param alt The alternative: `"two.sided"` (the default), `"greater"`
-#'   (the treated higher) or `"less"`.
 #' @param d The name of the treatment column: 0 or 1 (or `FALSE`, `TRUE`),
 #'   both present.
 #' @param block The name of the block column (labels).

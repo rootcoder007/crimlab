@@ -95,8 +95,7 @@ cldfr <- function(x, spk, k = NULL, new = NULL) {
 }
 
 #' @rdname cldfr
-#' @param ... Ignored by `print()`; passed to [graphics::plot()] by
-#'   `plot()`.
+#' @inheritParams print.vadrm
 #' @export
 print.cldfr <- function(x, ...) {
   cat(sprintf("Canonical discriminant functions: %d of %d dimensions\n",
