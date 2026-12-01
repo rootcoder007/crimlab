@@ -14,8 +14,8 @@
 #' For units \eqn{i = 1, \dots, n}{i = 1, ..., n} at points \eqn{s_i} with
 #' distance \eqn{d_{ij}} (`metric = "euclid"`: \eqn{\lVert s_i - s_j
 #' \rVert_2}{sqrt(dx^2 + dy^2)}; `"manhattan"`: \eqn{|\Delta x| + |\Delta
-#' y|}{|dx| + |dy|}; with `lonlat = TRUE` both are taken on the
-#' azimuthal equidistant projection of [eqproj()] about the centre of the
+#' y|}{|dx| + |dy|}; with `lonlat = TRUE` both are taken on the Lambert
+#' azimuthal equal-area projection of [eqproj()] about the centre of the
 #' points, in metres), the neighbour set \eqn{N(i)} is
 #' \deqn{N(i) = \begin{cases} \text{the } k \text{ units } j \ne i
 #' \text{ of smallest } d_{ij} & \text{knn} \\ \{j \ne i : d_{ij} \le d\}
@@ -387,9 +387,10 @@ locgi <- function(x, w, star = TRUE) {
 #' @inheritParams cgstat
 #' @param origin For points: the origin `c(x, y)` (in degrees when
 #'   `lonlat = TRUE`); no point may lie on it (default `c(0, 0)`).
-#' @param w `NULL`, or one weight from 0 per direction, positive sum.
+#' @param w `NULL` (the default: weight 1 each), or one weight from 0 per
+#'   direction, positive sum.
 #' @param angle Instead of points: angles in radians, anticlockwise from
-#'   east (the x axis).
+#'   east (the x axis); `NULL` (the default) to take the points.
 #' @return A named numeric vector: `theta` (the mean direction in radians
 #'   anticlockwise from east, in `[0, 2 pi)`; `NaN` when `R` is 0),
 #'   `bearing` (the same as a compass bearing, degrees clockwise from

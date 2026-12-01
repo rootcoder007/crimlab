@@ -82,7 +82,8 @@
 #' @param x,y Coordinates: `x` and `y` vectors, or a two-column matrix or
 #'   data frame in `x` with `y = NULL`; planar, finite.
 #' @inheritParams vgemp
-#' @param breaks `NULL` or increasing band limits from 0 (at least two).
+#' @param breaks `NULL` (the default: `nb` equal bands) or increasing band
+#'   limits from 0 (at least two).
 #' @param nb The number of equal bands up to the largest distance when
 #'   `breaks` is `NULL` (default 10).
 #' @param stat `"moran"`, `"geary"` or `"getis"` (default `"moran"`).

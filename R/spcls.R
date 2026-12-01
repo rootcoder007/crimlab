@@ -14,10 +14,13 @@ print.cgstat <- function(x, ...) {
 
 #' @rdname cgstat
 #' @param main,col,pal Title, colours and palette as in [plotm].
-#' @param ... Passed to [ptmap()].
+#' @param ... Passed to [ptmap()] by `plot()` and to [print()] by
+#'   `print()`.
 #' @param pts `NULL`, or the points the result was computed from, drawn
 #'   under it.
-#' @return `plot()`: what [ptmap()] returns, invisibly: the mean centre
+#' @return `print()` and `plot()` take the result of `cgstat()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: what [ptmap()] returns, invisibly: the mean centre
 #'   (cross) with the circle of the standard distance, and the geometric
 #'   and harmonic centres where they exist.
 #' @export
@@ -44,7 +47,9 @@ print.sdell <- function(x, ...) {
 #'   `plot.sdell()`.
 #' @param pts `NULL`, or the points the ellipse was computed from, drawn
 #'   under it.
-#' @return `plot()`: what [ptmap()] returns, invisibly: the ellipse and
+#' @return `print()` and `plot()` take the result of `sdell()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: what [ptmap()] returns, invisibly: the ellipse and
 #'   its centre.
 #' @export
 plot.sdell <- function(x, pts = NULL, ..., main = NULL, col = NULL,
@@ -65,8 +70,11 @@ print.nnidx <- function(x, ...) {
 
 #' @rdname nnidx
 #' @param main,col,pal Title, colours and palette as in [plotm].
-#' @param ... Passed to the plotting of lines (as in [plotm]).
-#' @return `plot()`: the mean k-th neighbour distance and its expectation
+#' @param ... Passed to the plotting of lines (as in [plotm]) by
+#'   `plot()` and to [print()] by `print()`.
+#' @return `print()` and `plot()` take the result of `nnidx()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: the mean k-th neighbour distance and its expectation
 #'   under complete spatial randomness, by order, invisibly the data drawn.
 #' @export
 plot.nnidx <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
@@ -88,8 +96,11 @@ print.ripenv <- function(x, ...) {
 #' @rdname ripenv
 #' @param main,col,pal Title, colours and palette as in [plotm], for
 #'   `plot.ripenv()`.
-#' @param ... Passed to the plotting of lines (as in [plotm]).
-#' @return `plot()`: \eqn{L(r) - r}{L(r) - r} of the data with the
+#' @param ... Passed to the plotting of lines (as in [plotm]) by
+#'   `plot()` and to [print()] by `print()`.
+#' @return `print()` and `plot()` take the result of `ripenv()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: \eqn{L(r) - r}{L(r) - r} of the data with the
 #'   pointwise envelope and the mean of the simulations, invisibly the data
 #'   drawn.
 #' @export
@@ -116,7 +127,9 @@ print.kmpart <- function(x, ...) {
 #'   `plot.kmpart()`.
 #' @param pts `NULL`, or the points that were grouped, drawn in the colour
 #'   of their group.
-#' @return `plot()`: what [ptmap()] returns, invisibly: the points by group
+#' @return `print()` and `plot()` take the result of `kmpart()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: what [ptmap()] returns, invisibly: the points by group
 #'   and the group centres.
 #' @export
 plot.kmpart <- function(x, pts = NULL, ..., main = NULL, col = NULL,
@@ -138,7 +151,9 @@ print.nnhclu <- function(x, ...) {
 #' @param main,col,pal Title, colours and palette as in [plotm].
 #' @param pts `NULL`, or the points that were clustered, drawn under the
 #'   ellipses.
-#' @return `plot()`: what [ptmap()] returns, invisibly: the ellipse and the
+#' @return `print()` and `plot()` take the result of `nnhclu()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: what [ptmap()] returns, invisibly: the ellipse and the
 #'   mean centre of every cluster of every order.
 #' @export
 plot.nnhclu <- function(x, pts = NULL, ..., main = NULL, col = NULL,
@@ -157,11 +172,14 @@ print.stacel <- function(x, ...) {
 }
 
 #' @rdname stacel
-#' @param ... Passed to [ptmap()], for `plot.stacel()`.
+#' @param ... Passed to [ptmap()] by `plot()` and to [print()] by
+#'   `print()`.
 #' @param main,col,pal Title, colours and palette as in [plotm], for
 #'   `plot.stacel()`.
 #' @param pts `NULL`, or the points searched, drawn under the ellipses.
-#' @return `plot()`: what [ptmap()] returns, invisibly: the ellipse and the
+#' @return `print()` and `plot()` take the result of `stacel()` as `x`;
+#'   `print()` returns it invisibly.
+#'   `plot()`: what [ptmap()] returns, invisibly: the ellipse and the
 #'   mean centre of every hot-spot area.
 #' @export
 plot.stacel <- function(x, pts = NULL, ..., main = NULL, col = NULL,

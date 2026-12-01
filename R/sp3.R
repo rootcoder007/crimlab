@@ -67,7 +67,8 @@
 #'
 #' @inheritParams cgstat
 #' @param v The values to smooth: finite numbers, one per point.
-#' @param w `NULL`, or positive weights, one per point.
+#' @param w `NULL` (the default: unweighted medians), or positive weights,
+#'   one per point.
 #' @param nn The number of nearest neighbours searched: from 2 to the
 #'   number of points less 1 (default 8).
 #' @param ang The smallest angle at `i` of a triple, in degrees, from 90 to
@@ -75,7 +76,8 @@
 #' @param ntrip The most triples used per unit, nearest first; 0 for all
 #'   (default 0).
 #' @param iter The number of passes: a whole number from 0 (default 1).
-#' @param grid `NULL`, or the interpolated head-bang of CrimeStat IV
+#' @param grid `NULL` (the default: no surface), or the interpolated
+#'   head-bang of CrimeStat IV
 #'   (Levine 2015, ch. 11, pp. 11.23-11.28): a list of arguments of
 #'   [kdsurf()] (`h`, `win`, `nx`, `ny`, `edge`) for a kernel surface of
 #'   the smoothed values. The surface is

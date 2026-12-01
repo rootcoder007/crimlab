@@ -329,16 +329,17 @@ tlvlr <- function(xa, xb, na, nb, bg) {
 #'   units (the default is Sunday 1970-01-04 00:00).
 #' @param off The offset of the local clock from UTC in seconds, before
 #'   `tt[1]` (for a fixed offset, the only one). Default 0.
-#' @param tt,toff `NULL`, or the instants at which the local clock's
-#'   offset changes (strictly increasing) and the new offsets.
+#' @param tt,toff `NULL` (the default: the offset `off` throughout), or
+#'   the instants at which the local clock's offset changes (strictly
+#'   increasing) and the new offsets.
 #' @param lo,hi The lengths in seconds below which an interval counts at its
 #'   start and from which it counts everywhere, `0 <= lo < hi` (`lo = 0`,
 #'   `hi = Inf` spread every interval exactly). Defaults 120 and 604800.
 #' @param each `TRUE` to return each event's weights (default `FALSE`).
-#' @return A list: `tot` (the summed weights by bin), `w` (`NULL`, or a
-#'   matrix with one row per event and one column per bin, rows summing to
-#'   1, 0 for events left out) and `cnt` (events left out, without end,
-#'   reversed, short and long).
+#' @return A list: `tot` (the summed weights by bin), `w` (`NULL` unless
+#'   `each = TRUE`, then a matrix with one row per event and one column
+#'   per bin, rows summing to 1, 0 for events left out) and `cnt` (events
+#'   left out, without end, reversed, short and long).
 #' @references Ratcliffe, J. H. (2002). Aoristic signatures and the
 #'   spatio-temporal analysis of high volume crime patterns. *Journal of
 #'   Quantitative Criminology*, 18(1), 23-43.
@@ -758,7 +759,8 @@ rshl <- function(d, gam = 1) {
 #' @param par The coefficients: a matrix with one row per column of `x`
 #'   (then of `z`) and one column per group.
 #' @param prob The group shares: positive numbers summing to 1.
-#' @param off `NULL`, or log exposures with the dimensions of `y`.
+#' @param off `NULL` (the default: log exposure 0), or log exposures with
+#'   the dimensions of `y`.
 #' @param maxit The most iterations: a whole number from 1 (default 500).
 #' @param tol Stop when an iteration gains at most `tol (1 + |ll|)`
 #'   (default 1e-8).
@@ -1065,8 +1067,7 @@ lwss <- function(x, y, f = 2 / 3, iter = 3, delta = NULL) {
 #' start is at least 1, a step forward while it is below
 #' \eqn{n_r}{nr}, so the window flush with the end of a profile is never
 #' used while the one flush with its start is. The asymmetry is that of
-#' the reference software; the papers were not available to check whether
-#' the method itself intends it, so it is kept, and stated here.
+#' the reference software and is kept.
 #'
 #' VanderPlas et al. (2021, ch. 16, sec. 16.3) list the Chumbley score among the
 #' methods that measure the similarity of two marks from 2D and 3D images.
