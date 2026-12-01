@@ -46256,6 +46256,10 @@ def plotsvg(
     stack: Any = None,
     by: Any = None,
     term: Any = None,
+    theta: Any = None,
+    phi: Any = None,
+    shade: Any = None,
+    zlim: Any = None,
 ) -> Any:
     """A plot of the package drawn as a standalone SVG document.
 
@@ -46283,8 +46287,10 @@ def plotsvg(
     (``lmdix``: the units to sum over), ``terms`` (the fixed-effects
     fits: the coefficients to show), ``stack`` (``cmprk``: a panel per
     group with the causes stacked), ``by`` (``cstcrv``: ``"cost"`` or
-    ``"share"`` on the x axis) and ``term`` (``qntreg``: the coefficient to
-    show, by default the second).
+    ``"share"`` on the x axis), ``term`` (``qntreg``: the coefficient to
+    show, by default the second), and ``theta``, ``phi``, ``shade`` and
+    ``zlim`` (the surfaces of ``smxsrf`` and ``shpsrf``: viewing angles in
+    degrees, shading and the height range, as R's ``plot()`` of them takes).
 
     The result has the document as text in ``svg`` (write it to a file
     ending in ``.svg``, or show it in a notebook) and what the function
@@ -46316,6 +46322,10 @@ def plotsvg(
         stack=stack,
         by=by,
         term=term,
+        theta=theta,
+        phi=phi,
+        shade=shade,
+        zlim=zlim,
     )
 
 
