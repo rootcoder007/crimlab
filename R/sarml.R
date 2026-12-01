@@ -134,12 +134,15 @@ print.sarml <- function(x, ...) {
 #' the effects are of a change at every unit at once.
 #'
 #' @param fit A [sarml()] fit of a lag or combined model (`"lag"` or
-#'   `"sac"`, with or without `durbin`); or `NULL`, with `w`, `rho`, `b`
-#'   (and `th`) given.
+#'   `"sac"`, with or without `durbin`); or `NULL` (the default), with `w`,
+#'   `rho`, `b` (and `th`) given.
 #' @inheritParams gmoran
-#' @param rho The spatial lag coefficient.
-#' @param b The coefficients of the covariates (named, or `x1`, `x2`, ...).
-#' @param th `NULL`, or the coefficients of their lags, as many as `b`.
+#' @param rho Without `fit`: the spatial lag coefficient (default `NULL`;
+#'   required then).
+#' @param b Without `fit`: the coefficients of the covariates (named, or
+#'   `x1`, `x2`, ...; default `NULL`, required then).
+#' @param th `NULL` (the default) for no lagged covariates, or the
+#'   coefficients of their lags, as many as `b`.
 #' @return A data frame with one row per covariate: `term`, `direct`,
 #'   `indirect`, `total` and their standard errors `sed`, `sei`, `set` (`NaN`
 #'   without a fit).
@@ -275,6 +278,8 @@ gmoran <- function(x, w, nsim = 0, seed = NULL) {
 #'
 #' @param x,y The two variables: finite numbers, one per unit, neither
 #'   constant.
+#' @param nsim The number of permutations: a whole number from 0 (default
+#'   999).
 #' @inheritParams gmoran
 #' @inheritParams gstr
 #' @return A named numeric vector: `i`, `mean` and `sd` (of the permuted

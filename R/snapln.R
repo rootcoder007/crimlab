@@ -74,7 +74,7 @@
 #'   order of their labels), the form [pinpl()] takes for polygons; or a
 #'   list with one two-column matrix of vertices per line, named by the
 #'   lines' labels (numbered when unnamed; the lines are then in the order
-#'   of the list).
+#'   of the list). Required: the default `NULL` is refused.
 #' @param maxd The greatest distance at which a point is assigned: one
 #'   number from 0, `Inf` (the default) for no limit.
 #' @param lonlat `FALSE` (planar coordinates) or `TRUE` (longitude and

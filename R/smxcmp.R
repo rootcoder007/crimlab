@@ -13,8 +13,9 @@
 #'
 #' @param D An \eqn{n \times n}{n x n} matrix of dissimilarities; `NA`
 #'   for a missing one (weight 0).
-#' @param w `NULL`, or a symmetric matrix of non-negative weights
-#'   \eqn{w_{ij}}{w_ij} (0: missing).
+#' @param w `NULL` (the default) for weight 1 on every pair whose
+#'   dissimilarity is not `NA`, or a symmetric matrix of non-negative
+#'   weights \eqn{w_{ij}}{w_ij} (0: missing).
 #' @param ndim The dimensionality \eqn{p}{p} of the solution (their
 #'   \eqn{p}{p}). Default 2.
 #' @param p The Minkowski exponent (their \eqn{q}{q}; `Inf` allowed). Default 2.
@@ -62,8 +63,9 @@
 #' eta^2} changes by less than \eqn{10^{-8}}{1e-8}. `"kyst"`: steepest
 #' descent on \eqn{\sigma^2}{sigma^2} of the line above (the step doubled
 #' after a success, halved until the stress falls), stopped when the ratio
-#' of successive values lies in \eqn{[.999999, 1]}{[.999999, 1]}; for the
-#' dominance metric with \eqn{q = 21}{q = 21}, as the paper ran KYST. This
+#' of successive values lies in \eqn{[.999999, 1]}{[.999999, 1]}. With
+#' `p = Inf` (the dominance metric) it descends with \eqn{q = 21}{q = 21},
+#' as the paper ran KYST, and reports the stress for `p = Inf`. This
 #' is a heuristic in the manner of KYST (Kruskal 1964; Kruskal, Young and
 #' Seery 1977), not that program: its numbers are not the paper's.
 #'

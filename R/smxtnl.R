@@ -12,14 +12,15 @@
 #'   \eqn{\delta_{ij}}{delta_ij}; `NA` for a missing one (weight 0).
 #' @param ndim The dimensionality (their \eqn{p}{p}). Default 2.
 #' @param p The Minkowski exponent (their \eqn{q}{q}), from 1 to 2 (default 2).
-#' @param X `NULL`, or a start configuration (\eqn{n}{n} rows; its
-#'   columns fix the dimensionality).
+#' @param X `NULL` (the default) to start as `init` says, or a start
+#'   configuration (\eqn{n}{n} rows; its columns fix the dimensionality).
 #' @param init Without `X`: `"random"` (standard normal coordinates) or
 #'   `"classical"` (classical scaling of `D`). Default `"random"`.
 #' @param lambda The pole strength \eqn{\lambda}{lambda}, in (0, 1]; 1/3
 #'   as the paper recommends (default `1/3`).
 #' @param omega The pole width \eqn{\omega}{omega} on the normalised scale
-#'   below; `NULL` for \eqn{n/4}{n/4}, as the paper recommends.
+#'   below; `NULL` (the default) for \eqn{n/4}{n/4}, as the paper
+#'   recommends.
 #' @param ntun The most tunnelling steps (a safeguard: the method stops at
 #'   its first failed step). Default 100.
 #' @param maxit The most iterations of each SMACOF local search (default 1000).
@@ -279,9 +280,10 @@ plot.smxtnl <- function(x, which = c("slice", "major"), ..., main = NULL) {
 #' @param Xs The poles: one configuration (the local minimum
 #'   \eqn{X^*}{X*}, which also gives \eqn{s^*}{s*}) or several stacked by
 #'   rows (\eqn{rn}{r n} rows, \eqn{X^*}{X*} first).
-#' @param Y `NULL`, or a supporting configuration with a stress above
-#'   \eqn{s^*}{s*}.
-#' @param lambda,omega Pole strength and width (`NULL`: \eqn{n/4}{n/4}).
+#' @param Y `NULL` (the default) for the function and Table 1 only, or a
+#'   supporting configuration with a stress above \eqn{s^*}{s*}.
+#' @param lambda,omega Pole strength (default 1/3) and width (`NULL`, the
+#'   default, for \eqn{n/4}{n/4}).
 #' @details All quantities are on the normalised scale of [smxtnl()]
 #' (\eqn{\delta}{delta} and the configurations multiplied by \eqn{c = (\sum
 #' w_{ij} / \eta_\delta^2)^{1/2}}{c = (sum w / eta_delta^2)^(1/2)}). With
