@@ -79,8 +79,10 @@ Groenen's colour-similarity example (chapter 4.1), on simulated data.
 
 ## Procrustes comparison (chapter 20)
 
-`procrs()`: the rotation, scaling and translation that bring a configuration
-closest to a target in least squares.
+`procrs()`: the rotation and translation (no scaling, no reflection) that
+bring a configuration closest to a target in least squares; `scale` is the
+sum of the singular values of the cross-product of the centred
+configurations, reported but not applied.
 
 ```{r procrustes}
 p <- procrs(o$coords, m$coords)
