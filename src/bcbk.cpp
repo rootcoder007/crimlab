@@ -206,10 +206,14 @@ extern "C" SEXP C_clab_r_abcbf(SEXP obs, SEXP n, SEXP pr0, SEXP tol, SEXP q, SEX
     rs.init(g, st);
     cbk::Sim sim = [&](int h, int m, std::vector<double> &x, std::string &err) {
       rs.give(g);
-      SEXP call = PROTECT(Rf_lang3(simf, Rf_ScalarInteger(h), Rf_ScalarInteger(m)));
+      // each argument protected before the next is allocated: a
+      // collection between the two would free the first
+      SEXP hv = PROTECT(Rf_ScalarInteger(h));
+      SEXP mv = PROTECT(Rf_ScalarInteger(m));
+      SEXP call = PROTECT(Rf_lang3(simf, hv, mv));
       SEXP v = PROTECT(reval(call, cont));
       const int rc = rget(v, x, err);
-      UNPROTECT(2);
+      UNPROTECT(4);
       rs.take(g);
       return rc;
     };
