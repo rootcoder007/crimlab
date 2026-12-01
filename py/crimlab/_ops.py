@@ -2029,8 +2029,7 @@ def trfx(aadt: Any = None, len: Any = None, year: Any = None, days: Any = 365, d
 
     American Association of State Highway and Transportation Officials (2010). *Highway
     Safety Manual*, 1st edition, chapter 4 (network screening). AASHTO, Washington, DC.
-    Checked against the published edition: chapter 4, equations 4-2 and 4-3 (and 4-8,
-    4-9).
+    Equations 4-2 and 4-3 (and 4-8, 4-9).
 
     .. rdoc end
 

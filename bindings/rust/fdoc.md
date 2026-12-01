@@ -5324,6 +5324,99 @@ for a pooled estimate), `se`, `lo`, `hi` and `cv`. With `test = TRUE`, one row: 
 `sea`, `eb`, `seb`, `diff` (the first less the second), `se` (its standard error), `z` and
 `p`.
 
+The variance of a total \\\(\\hat t\\\), a percentage \\\(\\hat p\\\) of a domain of
+\\\(\\hat N\\\) victimisations, and a rate \\\(\\hat r\\\) per \\\(n\_p\\\) (1,000 for
+BJS's rates) of a domain of \\\(\\hat N\\\) persons or households are
+
+\$\$V\_t \= a \\hat t\^2 \+ b \\hat t \+ c\\\, \\hat t \\sqrt\{\\hat t\}\,\$\$
+
+\$\$V\_p \= b \\frac\{\\hat p \(100 \- \\hat p\)\}\{\\hat N\} \+ c \\frac\{\\hat p
+\(\\sqrt\{100 \\hat p\} \- \\hat p\)\}\{\\sqrt\{\\hat N\}\}\,\$\$
+
+\$\$V\_r \= b \\frac\{\\hat r \(n\_p \- \\hat r\)\}\{\\hat N\} \+ c \\frac\{\\hat r
+\(\\sqrt\{n\_p \\hat r\} \- \\hat r\)\}\{\\sqrt\{\\hat N\}\}\$\$
+
+(Couzens et al., sections 3.1.1 to 3.1.3; the second terms as the guide's worked examples 5
+to 12 compute them), with \\\(a\\\), \\\(b\\\) and \\\(c\\\) the Census Bureau's parameters
+of the year, the type of crime (personal or property) and the kind of estimate (overall or
+domain). The standard error is \\\(\\sqrt\{V\}\\\): `NaN` when \\\(V\\\) is negative, as a
+negative \\\(a\\\) makes it for a very large total. `cv` is its percent relative standard
+error, \\\(100 \\sqrt\{V\} \/ \\hat\\theta\\\).
+
+For an estimate pooled over \\\(n\_Y\\\) years the parameters are those of the years
+combined with \\\(\\hat\\rho\\\), the correlation of the two most recent years of the set
+(`rhoy`):
+
+\$\$a\_p \= \\bar a \\frac\{n\_Y \+ \\hat\\rho \(3 n\_Y \- 4\)\}\{n\_Y\^2\}\, \\quad b\_p
+\= \\bar b \\frac\{n\_Y \+ \\hat\\rho \(3 n\_Y \- 4\)\}\{n\_Y\}\, \\quad c\_p \= \\bar c
+\\frac\{n\_Y \+ \\hat\\rho \(3 n\_Y \- 4\)\}\{n\_Y\^\{3\/2\}\}\,\$\$
+
+\\\(\\bar a\\\) the mean of the years' \\\(a\\\) (Couzens et al., section 3.2.1). Give a
+list for `a`, `b` or `c` to pool: one vector of the years' values per estimate; a single
+number is the same in every year. A single year (\\\(n\_Y \= 1\\\)) takes its parameters as
+they are. A pooled total is the total over the years (an annual average is it and its
+standard error divided by \\\(n\_Y\\\)).
+
+The interval: with \\\(q\\\) the normal quantile at `level` (1.96 at `level = 0.95`), `ci =
+"wald"` is \\\(\\hat\\theta \\pm q \\sqrt\{V\}\\\), the interval of BJS's bulletins (Tapp
+and Coen 2025, Methodology), and `ci = "log"` (the default) the range-preserving one that
+Williams et al. (2015, section 4.1) recommend: the log-transform interval of `ncvrt()` for
+totals and rates, the logit interval of `ncvpc()` for percentages.
+
+`test = TRUE` compares the two estimates of `x`:
+
+\$\$z \= \\frac\{\|\\hat\\theta\_1 \- \\hat\\theta\_2\|\}\{\\sqrt\{V\_1 \+ V\_2 \- 2
+\\hat\\rho \\sqrt\{V\_1 V\_2\}\}\}\,\$\$
+
+with \\\(\\hat\\rho\\\) (`rho`) the crime-specific correlation of two consecutive years,
+and \\\(p \= 2 \\Phi\(\-z\)\\\) from the normal. The guide sets \\\(\\hat\\rho \= 0\\\) for
+two domains of one year, two pooled estimates, two years that are not consecutive and two
+types of crime (Couzens et al., section 3.1.1).
+
+The parameters and the correlations are published by year, and those of 1993 to 2014 are
+bundled: with `year` (and `set`), `a`, `b` and `c` not given are those of the year and
+parameter set, and with `crime`, `rhoy` and `rho` not given are the 2-year correlations of
+the type of crime: for a pooled estimate that of its two most recent years; for the test of
+two single years, that of the two years, 0 for one year (two domains) and for years three
+or more apart, and for two years two apart 0 unless the table has the pair (the guide sets
+it to 0, the 2016 documentation prints those of 2012-2014 and 2013-2015); for two pooled
+estimates 0 (the guide's example 4). A correlation that is needed and not bundled is
+refused, as is a year without bundled parameters: those of the years from 2015 on are
+printed in the codebook of each year's file (ICPSR, National Archive of Criminal Justice
+Data) and must be given. Given values always win.
+
+`table = TRUE` returns the bundled tables: `par`, a row per year and set, `year`, `set`
+(`"person"`, `"pdom"`, `"property"` and `"propdom"`, the overall and domain parameters of
+personal and of property crimes, sets 1 to 4 of the sources), `a`, `b` and `c`; and `rho`,
+a row per type of crime (`crime`) and a column per pair of years (`"2011-2012"`). The
+parameters 1993-2014 are those of appendix B of Couzens et al. (identical, for 1993 to
+2012, to appendix B.4 of Shook-Sa, Couzens and Berzofsky 2015); the correlations of
+consecutive years 1993-2014 those of its appendix C, tables C-1 to C-4; those of 2014-2015,
+2012-2014 and 2013-2015 those of appendix G of the 2016 technical documentation (BJS 2017,
+NCJ 251442, whose 2013-2014 column matches table C-2 and C-4). The rows of `rho`, in the
+order of the tables: `personal`, `violent`, `vcomp` and `vatt` (completed and attempted
+violence), `rsa`, `rape`, `rapec`, `rapea`, `sexasl`, `robbery`, `robc`, `robci`, `robcn`,
+`roba`, `robai`, `roban` (completed or attempted, with or without injury), `assault`,
+`aggasl`, `aggci`, `agga`, `smpasl`, `smpci`, `smpa`, `ptheft` (purse snatching or pocket
+picking), `ptc`, `pta`; `property`, `burglary`, `burc`, `burf`, `buru`, `bura` (completed,
+forcible entry, unlawful entry, attempted), `mvt`, `mvtc`, `mvta`, `theft`, `thc`, `th50`,
+`th249`, `th250`, `thna` (completed thefts by value), `tha`. They are works of the United
+States government, transcribed by the script `dev/ncvgvf.R` of the source repository and
+stored in the package's `presets` folder (`gvf.tsv`, `gvfrho.tsv`).
+
+Notation, algorithm and assumptions: \\\(x\\\) the estimate, \\\(a\, b\, c\\\) the
+parameters, closed forms (the interval and test as above). A generalised variance function
+assumes the estimate's relative variance follows the fitted curve of the year's estimates;
+it is a smoothed approximation, not the design variance of this estimate.
+
+Errors: `b` or `c` not given without `year`; `x` not numbers of 0 or more, a percentage
+above 100 or a rate above `np`; `n` missing for a percentage or a rate, or not positive;
+`a`, `b` or `c` not one value (or one vector of years) per estimate, or the vectors of an
+estimate of different lengths; `rhoy` or `rho` outside -1 to 1; `level` not strictly
+between 0 and 1; `test = TRUE` without exactly two estimates; `year` not whole numbers (or
+a list of them) one per estimate, `set` missing or not one of its four names, `crime` not a
+row of the table, a year or a correlation not bundled.
+
 ### References
 
 Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (2015). *Users' Guide to the
@@ -9526,7 +9619,7 @@ nor get flagged. No threshold is applied.
 - `cnt`: Counts per cell: a matrix of whole numbers from 0.
 - `ex`: `NULL` for equal exposure, or a matrix of the same dimensions: each cell's exposure (its area inside the study window, say), 0 for a cell outside (its results are `NaN`).
 - `rad`: The neighbourhood radius in cell widths, from 0 to 1000 (1: the cell and its four rook neighbours; 1.5: the queen neighbourhood). Default 1.5.
-- `nsim`: The number of permutations: a whole number from 0.
+- `nsim`: The number of permutations: a whole number from 0. Default `0` (no permutations).
 - `seed`: `NULL` to draw the simulations' seed from R's generator (so `set.seed()` fixes them), or one whole number from 0.
 
 ### Value
@@ -11827,7 +11920,7 @@ autocorrelation. That C has expectation 1 under randomisation is proved in Lean:
 
 - `x`: The values: finite numbers, one per unit.
 - `w`: The weights: `spwt()`'s list, or an spdep `listw` object, for as many units as `x`.
-- `nsim`: The number of permutations: a whole number from 0.
+- `nsim`: The number of permutations: a whole number from 0. Default `0` (no permutations).
 - `seed`: `NULL` to draw the simulations' seed from R's generator (so `set.seed()` fixes them), or one whole number from 0.
 
 ### Value
@@ -11890,7 +11983,7 @@ randomisation is proved in Lean: see `proof("gorg")`.
 
 - `x`: The values: finite numbers from 0, at least two positive.
 - `w`: The weights: `spwt()`'s list, or an spdep `listw` object, for as many units as `x`.
-- `nsim`: The number of permutations: a whole number from 0.
+- `nsim`: The number of permutations: a whole number from 0. Default `0` (no permutations).
 - `seed`: `NULL` to draw the simulations' seed from R's generator (so `set.seed()` fixes them), or one whole number from 0.
 
 ### Value
@@ -11948,7 +12041,7 @@ is proved in Lean: see `proof("lmorn")`.
 
 - `x`: The values: finite numbers, one per unit.
 - `w`: The weights: `spwt()`'s list, or an spdep `listw` object, for as many units as `x`.
-- `nsim`: The number of permutations: a whole number from 0.
+- `nsim`: The number of permutations: a whole number from 0. Default `0` (no permutations).
 - `seed`: `NULL` to draw the simulations' seed from R's generator (so `set.seed()` fixes them), or one whole number from 0.
 
 ### Value
@@ -12382,9 +12475,9 @@ w\_i \(x\_i \- \\bar x\_w\)\^2\}\, \\qquad a \= \\bar y\_w \- b \\bar x\_w\, \\q
 (the first of equal ones). An unknown is `below_lod` when \\\(\\hat x \<\\\) LOD,
 `below_loq` when below LOQ, and `quantifiable` otherwise.
 
-With weights, \\\(s\\\) is in units of the response only where \\\(w \= 1\\\); that is why
-the limits use \\\(\\sigma\_0\\\). They rest on the weighted model's variance function
-being right near the low end. A concentration read off the line is an estimate with its own
+With weights, \\\(s\\\) is in units of the response only where \\\(w \= 1\\\), so the
+limits use \\\(\\sigma\_0\\\). They rest on the weighted model's variance function being
+right near the low end. A concentration read off the line is an estimate with its own
 error; a flag is a screen to be confirmed by the laboratory.
 
 Errors: fewer than three calibrators; `conc` not positive, `resp` not finite or of another
@@ -13646,10 +13739,10 @@ variance between the group means beyond what the noise explains.
 
 A list: `coef`, a data frame with one row per term (`term`, `mean`, `sd`, the interval
 `lo`, `hi`, `ppos` the posterior probability that the coefficient is above 0, `prior` the
-prior's standard deviation); `sigma`, the noise standard deviation; `tau2`; `groups`,
-`NULL` or a data frame with one row per group (`group`, `n`, `raw` the mean residual,
-`shrink` the factor, `pooled` the shrunk group effect \\\(\\lambda\_j r\_j\\\), to add to
-the intercept); `fitted`; `level`.
+prior's standard deviation); `sigma`, the noise standard deviation; `tau2` (`NA` without
+`grp`); `groups`, `NULL` or a data frame with one row per group (`group`, `n`, `raw` the
+mean residual, `shrink` the factor, `pooled` the shrunk group effect \\\(\\lambda\_j
+r\_j\\\), to add to the intercept); `fitted`; `level`.
 
 With \\\(X\\\) the design (an intercept and the columns of `x`, \\\(p\\\) terms),
 \\\(s\^2\\\) the least-squares residual variance on \\\(n \- p\\\) (the variance of `y`
@@ -21438,7 +21531,7 @@ finding about anyone in it.
 - `tw`: The lengths of the windows: positive, in the unit of `t`.
 - `minc`: The fewest incidents a cluster holds: a whole number from 1. Default `2`.
 - `top`: The most clusters reported: a whole number from 1. Default `1`.
-- `nsim`: The number of permutations: a whole number from 0.
+- `nsim`: The number of permutations: a whole number from 0. Default `999`.
 - `seed`: `NULL` to draw the simulations' seed from R's generator (so `set.seed()` fixes them), or one whole number from 0.
 - `lonlat`: `FALSE` (the default) when `x` and `y` are planar coordinates in one length unit; `TRUE` when they are longitude and latitude in degrees, which are then projected to metres by `eqproj()` about their own centre, and centres are returned in degrees. It is never guessed.
 
@@ -21501,7 +21594,7 @@ weights: one row per category or year, a sweep of a variable across a polygon su
 
 - `x`: The values: finite numbers, one per unit; or a matrix or data frame with one column per variable.
 - `w`: The weights: `spwt()`'s list, an spdep `listw` object, or an `n x n` matrix of weights from 0 (zero diagonal).
-- `nsim`: The number of permutations: a whole number from 0.
+- `nsim`: The number of permutations: a whole number from 0. Default `0` (no permutations).
 - `seed`: `NULL` to draw the simulations' seed from R's generator (so `set.seed()` fixes them), or one whole number from 0.
 
 ### Value
@@ -35674,6 +35767,16 @@ Mdpref solution can mislead: compare `rss0` and `rss`. External (`xs` given): on
 no part in the first `ndim` dimensions has no direction and is refused. Ordinal preferences
 are not done.
 
+**Notation.** \\\(n\\\) objects and \\\(N\\\) individuals; \\\(P\\\) the \\\(n \\times
+N\\\) preferences and \\\(p\_j\\\) its column for individual \\\(j\\\); \\\(X\\\) the \\\(n
+\\times\\\) `ndim` object coordinates (`coords`); \\\(Y\\\) the \\\(N \\times\\\) `ndim`
+directions (`vectors`) with rows \\\(y\_j\\\).
+
+**Assumptions.** The preferences are numbers on an interval scale for each individual (the
+fit is to their values, not their ranks), and each individual's preference rises linearly
+along one direction of the object space, with no ideal point at which it peaks (for that,
+see the ideal-point models of unfolding).
+
 ### References
 
 Borg, I. and Groenen, P. J. F. (2005). *Modern Multidimensional Scaling: Theory and
@@ -46845,6 +46948,13 @@ of their pages (`crfpm25()`, `crfno2()` and the burden functions).
 log is built before them, and a failed assumption stops the report with `status`
 `"assumption_failure"`.
 
+**Assumptions.** Those of the stages: the concentration-response curve of `crfpm25()` or
+`crfno2()` holds for this population; every exposed unit is taken at the mean exposure of
+the exposed, so the relative risk at that mean stands for the group; the baseline rate
+holds for the whole population; and Levin's fraction treats the exposed and the unexposed
+as alike apart from the exposure. The assumption log checks the ranges of the inputs, not
+these.
+
 ### References
 
 Levin, M. L. (19(3)53). The occurrence of lung cancer in man. *Acta Unio Internationalis
@@ -46950,6 +47060,13 @@ of their pages (`crfpm25()`, `crfno2()` and the burden functions).
 **Algorithm.** The stages run in the fixed order above, each a closed form; the assumption
 log is built before them, and a failed assumption stops the report with `status`
 `"assumption_failure"`.
+
+**Assumptions.** Those of the stages: the concentration-response curve of `crfpm25()` or
+`crfno2()` holds for this population; every exposed unit is taken at the mean exposure of
+the exposed, so the relative risk at that mean stands for the group; the baseline rate
+holds for the whole population; and Levin's fraction treats the exposed and the unexposed
+as alike apart from the exposure. The assumption log checks the ranges of the inputs, not
+these.
 
 ### References
 
@@ -51360,8 +51477,8 @@ Ontario Ministry of Transportation (2022). *Average Annual Daily Traffic (AADT):
 for the Provincial Volumes Report*, version 2.0.
 
 American Association of State Highway and Transportation Officials (2010). *Highway Safety
-Manual*, 1st edition, chapter 4 (network screening). AASHTO, Washington, DC. Checked
-against the published edition: chapter 4, equations 4-2 and 4-3 (and 4-8, 4-9).
+Manual*, 1st edition, chapter 4 (network screening). AASHTO, Washington, DC. Equations 4-2
+and 4-3 (and 4-8, 4-9).
 @@ crtrt
 Critical crash rate: network screening of sites against their population.
 
@@ -55447,9 +55564,6 @@ A list: `tab`, a data frame with one row per case score: `x`, `llr` (natural log
 `log10lr`, `lr`, `lo`, `hi` and `extrap`; `par`, the named parameters (`a`, `b`, or `bws`,
 `bwd`); `mthd`.
 
-Errors: non-finite scores; fewer than two scores in a class; scores that do not vary;
-separated classes with `"logit"`.
-
 ### Setting and notation
 
 Calibration scores \\\(s\_1\, \\dots\, s\_\{N\_s\}\\\) of same-source pairs and \\\(d\_1\,
@@ -55535,6 +55649,9 @@ compared with that same control. The second is not coherent when two suspects ar
 in turn (equation 13.10). Neither is the likelihood ratio of the features themselves. There
 is no option for the scenario: the estimator is the same, and an option would only label
 the data.
+
+Errors: non-finite scores; fewer than two scores in a class; scores that do not vary;
+separated classes with `"logit"`.
 
 ### References
 
@@ -56162,9 +56279,6 @@ not used (`gmixlr()` uses them); with no drop-out and no drop-in the ratio is th
 A list: `lr`, `log10lr` and `locus`, a data frame (`locus`, `lp`, `ld`, the likelihoods
 under each account, and `log10lr`).
 
-Errors: an allele seen that is not in `freq`; a contributor without a genotype at a marker;
-more listed contributors than `nc`; too many genotype combinations.
-
 ### Setting and notation
 
 At marker \\\(l\\\): \\\(E\\\) the set of alleles seen; contributors \\\(k \= 1\, \\dots\,
@@ -56205,6 +56319,9 @@ same for every contributor and marker; integration over \\\(D\\\) is not done. N
 among the contributors, no stutter, no degradation. The ratio weighs the two accounts only.
 Assumptions: independent drop-out of copies, independent markers, Hardy-Weinberg (or the
 coancestry formula) for the unknowns, and the number of contributors known.
+
+Errors: an allele seen that is not in `freq`; a contributor without a genotype at a marker;
+more listed contributors than `nc`; too many genotype combinations.
 
 ### References
 
@@ -61780,7 +61897,8 @@ A data frame: for `"agency"` a row per agency with the fields the interface give
 `agency_name`, `agency_type_name`, `counties`, `is_nibrs`, `nibrs_start_date`, `latitude`,
 `longitude`, ...); otherwise `table`, `series`, `period`, `year`, `month` (`NA` for a year)
 and `value`. The attribute `source` holds `url` (without the key) and `fetched` (the time,
-UTC).
+UTC). When the download fails (no internet, the key refused, no answer in time), a message
+saying why and an invisible `NULL` (no error).
 
 The interface needs a key: a free one from api.data.gov (<https://api.data.gov/signup/>),
 given as `key` or, better, in the environment variable `FBI_API_KEY` (in `~/.Renviron`).

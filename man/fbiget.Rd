@@ -44,6 +44,8 @@ the interface gives (\code{ori}, \code{agency_name}, \code{agency_type_name},
 ...); otherwise \code{table}, \code{series}, \code{period}, \code{year}, \code{month} (\code{NA} for
 a year) and \code{value}. The attribute \code{source} holds \code{url} (without the
 key) and \code{fetched} (the time, UTC).
+When the download fails (no internet, the key refused, no answer in
+time), a message saying why and an invisible \code{NULL} (no error).
 }
 \description{
 Asks the interface (API) of the FBI's Crime Data Explorer for counts
