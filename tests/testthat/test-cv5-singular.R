@@ -12,7 +12,7 @@ dsplit <- function() {
            NA, NA, 0, 1,
            NA, NA, 1, 0), 4)
 }
-msg <- "an iteration failed \\(a singular system\\)"
+msg <- "must connect all the objects"
 
 test_that("smxtnl() refuses objects that no dissimilarity connects", {
   expect_error(smxtnl(dsplit(), ndim = 1, ntun = 2), msg)
