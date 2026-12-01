@@ -235,8 +235,12 @@ test_that("gbtrj() converges to the fixed point of EM", {
   expect_identical(r[["post"]][["group"]], c(1L, 1L, 2L, 2L))
   expect_identical(r[["groups"]][["n"]], c(2L, 2L))
   g <- r[["groups"]]
+  # 1 - avepp as the mean posterior of the other group over those assigned
+  gr <- r[["post"]][["group"]]
+  qq <- vapply(1:2, function(j) mean(tau[gr == j, 3 - j]), 0)
+  expect_equal(qq, 1 - g[["avepp"]], tolerance = 1e-6)
   expect_equal(g[["occ"]],
-               (g[["avepp"]] / (1 - g[["avepp"]])) /
+               (g[["avepp"]] / qq) /
                  (g[["share"]] / (1 - g[["share"]])), tolerance = 1e-12)
   ent <- 1 - sum(-tau * log(tau)) / (4 * log(2))
   expect_equal(r[["stat"]][["entropy"]], ent, tolerance = 1e-12)

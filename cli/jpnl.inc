@@ -3494,12 +3494,22 @@ inline void gbout(const Gb &m, const Gbfit &f, const Pp &a, Val &out) {
     cnt[b] += 1;
   }
   for (std::size_t j = 0; j < k; ++j) {
-    std::vector<double> t;
+    // 1 - avepp as the mean posterior of the other groups (as gbtrj()):
+    // 1 - pp near pp = 1 kept only the last digits of pp
+    std::vector<double> t, u;
     for (std::size_t i = 0; i < n; ++i) {
-      if (g[i] == sat<int>(j) + 1) t.push_back(f.tau[j][i]);
+      if (g[i] != sat<int>(j) + 1) continue;
+      t.push_back(f.tau[j][i]);
+      for (std::size_t l = 0; l < k; ++l) {
+        if (l != j) u.push_back(f.tau[l][i]);
+      }
     }
-    if (cnt[j] > 0) pp[j] = plsum(t) / cnt[j];
-    if (k > 1) occ[j] = (pp[j] / (1 - pp[j])) / (p.pi[j] / (1 - p.pi[j]));
+    double qq = NA;
+    if (cnt[j] > 0) {
+      pp[j] = plsum(t) / cnt[j];
+      qq = plsum(u) / cnt[j];
+    }
+    if (k > 1) occ[j] = (pp[j] / qq) / (p.pi[j] / (1 - p.pi[j]));
   }
   double ent = NA;
   if (k > 1) {

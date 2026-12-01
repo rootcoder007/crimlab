@@ -47,6 +47,9 @@ test_that("gbtrj() posteriors, entropy and bic follow their formulas", {
                tolerance = 1e-12)
   pp <- r$groups$avepp
   sh <- r$groups$share
-  expect_equal(r$groups$occ, (pp / (1 - pp)) / (sh / (1 - sh)),
+  # 1 - avepp as the mean posterior of the other group (exact where avepp
+  # rounds to 1, as here: 1 - pp would give Inf)
+  qq <- vapply(1:2, function(j) mean(tau[g == j, 3 - j]), FUN.VALUE = 0)
+  expect_equal(r$groups$occ, (pp / qq) / (sh / (1 - sh)),
                tolerance = 1e-12)
 })
