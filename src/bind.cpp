@@ -3393,6 +3393,10 @@ const Thm thms[] = {
     {"runtst", "Rud", "ud_var"},
     {"runtst", "Rud", "ud_var3"},
     {"runtst", "Rud", "nx_coeff"},
+    {"corran", "Eck3", "eck_young"},
+    {"corran", "Eck3", "eck_rank"},
+    {"corran", "Eck3", "eck_prod"},
+    {"corran", "Eck3", "row_proj"},
 };
 constexpr int nthm = sizeof thms / sizeof thms[0];
 }  // namespace

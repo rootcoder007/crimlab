@@ -14,8 +14,8 @@
     * ls_split: for Yᵀ Y = 1, L(X; Y) = ‖X − P Y‖² + ‖P‖² − tr(Yᵀ PᵀP Y).
     * eck_opt: hence over all X and all Y with orthonormal columns
       L(X; Y) ≥ ‖P‖² − (λ_1 + … + λ_r), λ the eigenvalues of PᵀP, and the
-      code's (P L_r, L_r) attains it. Products X Yᵀ with Y not
-      orthonormal are covered after a QR step of Y (not formalised).
+      code's (P L_r, L_r) attains it. Products X Yᵀ with any Y, and every
+      M of rank at most r: Eck2.lean and Eck3.lean (eck_young).
 -/
 import Mathlib
 
