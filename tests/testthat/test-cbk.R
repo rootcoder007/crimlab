@@ -229,3 +229,50 @@ test_that("optbs(): a failed resample is dropped; on the data, an error", {
   expect_lt(r$nok, 6L)
   expect_gt(r$nok, 0L)
 })
+
+test_that("abcbf() and optbs() survive a collection at every allocation", {
+  skip_on_cran()
+  s0 <- function(n) rnorm(n, 1)
+  s1 <- function(n) rnorm(n, 0)
+  want <- abcbf(0.8, s0, s1, n = 20, q = 0.5, seed = 3)
+  gctorture(TRUE)
+  got <- abcbf(0.8, s0, s1, n = 20, q = 0.5, seed = 3)
+  gctorture(FALSE)
+  expect_identical(got, want)
+  d <- data.frame(y = c(1, 3, 2, 5, 4, 6), x = 1:6)
+  f <- function(d) stats::lm(y ~ x, d)
+  p <- function(m, d) mean((d$y - stats::predict(m, d))^2)
+  want <- optbs(f, p, d, nboot = 3, seed = 1)
+  gctorture(TRUE)
+  got <- optbs(f, p, d, nboot = 3, seed = 1)
+  gctorture(FALSE)
+  expect_identical(got, want)
+})
+
+test_that("a jump out of an R callback leaves the kernel cleanly", {
+  # a restart jumps over the kernel's frames as an interrupt does
+  rn <- function(n) rnorm(n)
+  jmp <- function(n) invokeRestart("out", "jumped")
+  for (k in 1:3) {
+    r <- withRestarts(abcbf(0.8, jmp, rn, n = 100, seed = 1),
+                      out = function(v) v)
+    expect_identical(r, "jumped")
+  }
+  d <- data.frame(y = c(1, 3, 2, 5, 4, 6), x = 1:6)
+  r <- withRestarts(
+    optbs(function(d) invokeRestart("out", "jumped"), function(m, d) 1, d,
+          nboot = 3, seed = 1),
+    out = function(v) v
+  )
+  expect_identical(r, "jumped")
+  # and the session goes on: a fit afterwards is the fit before
+  s0 <- function(n) rnorm(n, 1)
+  expect_identical(abcbf(0.8, s0, rn, n = 50, q = 0.5, seed = 2),
+                   abcbf(0.8, s0, rn, n = 50, q = 0.5, seed = 2))
+})
+
+test_that("a callback answer of the wrong type or length is refused", {
+  rn <- function(n) rnorm(n)
+  expect_error(abcbf(0.8, function(n) list(1), rn, n = 100, seed = 1))
+  expect_error(abcbf(0.8, function(n) rnorm(n + 1), rn, n = 100, seed = 1))
+})
