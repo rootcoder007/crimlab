@@ -30,8 +30,13 @@ SEXP labsel(SEXP lev, const std::vector<int> &code) {
 extern "C" {
 
 SEXP C_clab_r_thrtst(SEXP stops, SEXP srch, SEXP hits, SEXP grp, SEXP area, SEXP off, SEXP ref,
-                     SEXP level, SEXP maxit, SEXP rank, SEXP fitm, SEXP chains, SEXP iter, SEXP seed) {
+                     SEXP level, SEXP maxit, SEXP rank, SEXP fitm, SEXP chains, SEXP iter, SEXP seed,
+                     SEXP lim) {
   clab::who = "thrtst";
+  // the R-hat and effective-size limits: NULL (thrtst()) 1.05 and 100;
+  // the tests pass others to reach each refusal by construction
+  const double rhl = Rf_isNull(lim) ? 1.05 : REAL(lim)[0];
+  const double esl = Rf_isNull(lim) ? 100 : REAL(lim)[1];
   int np = 0;
   SEXP sv = PROTECT(bj::nums(stops, "stops", -1, 0.0));
   ++np;
@@ -225,17 +230,17 @@ SEXP C_clab_r_thrtst(SEXP stops, SEXP srch, SEXP hits, SEXP grp, SEXP area, SEXP
         fail("the chains have not mixed: %s did not move within the chains; give more iterations (`iter`).",
              pn[static_cast<std::size_t>(r)].c_str());
       }
-      if (!std::isnan(rh) && rh >= 1.05) {
-        fail("the chains have not mixed: the R-hat of %s is %.3f, at least 1.05; give more iterations (`iter`).",
-             pn[static_cast<std::size_t>(r)].c_str(), rh);
+      if (!std::isnan(rh) && rh >= rhl) {
+        fail("the chains have not mixed: the R-hat of %s is %.3f, at least %g; give more iterations (`iter`).",
+             pn[static_cast<std::size_t>(r)].c_str(), rh, rhl);
       }
     }
     for (int r = 0; r < 2 * ng; ++r) {
       const double es = post[4 * uq + r];
-      if (!std::isnan(es) && es < 100) {
-        fail("the chains have not mixed: the effective sample size of %s is %.0f, below 100; give more iterations "
+      if (!std::isnan(es) && es < esl) {
+        fail("the chains have not mixed: the effective sample size of %s is %.0f, below %g; give more iterations "
              "(`iter`).",
-             pn[static_cast<std::size_t>(r)].c_str(), es);
+             pn[static_cast<std::size_t>(r)].c_str(), es, esl);
       }
     }
     bj::cols t(9, ng);
