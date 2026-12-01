@@ -90,7 +90,8 @@
 #'   with `type` left out, the table of areas (rows) by types (columns): a
 #'   numeric matrix, a 2-d table or a data frame of numeric columns, with
 #'   counts from 0.
-#' @param type `NULL`, or the type of each event: labels, one per value of
+#' @param type `NULL` (the default) when `area` is a table, or the type
+#'   of each event: labels, one per value of
 #'   `area`.
 #' @param w `NULL` (each row one event), or the count of each row of
 #'   `area` and `type`: numbers from 0.
@@ -212,7 +213,8 @@ print.locqt <- function(x, ...) {
 #' @param x A `locqt` result.
 #' @param ... Passed to [graphics::image()].
 #' @inheritParams plotlrnz
-#' @details The plot is a heat map of the log quotients (areas down, types
+#' @details The plot is a heat map of the base-2 log quotients (areas
+#'   down, types
 #'   across), each cell labelled with its quotient, and returns what it
 #'   drew.
 #' @export

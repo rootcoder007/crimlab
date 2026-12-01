@@ -66,7 +66,8 @@
 #' @param t The time of each crime (days, say): finite numbers.
 #' @param series The series of each solved crime: labels, `NA` for an
 #'   unsolved crime.
-#' @param mo `NULL` or the behaviours: a 0/1 or logical matrix, or a data
+#' @param mo `NULL` (the default) for no behaviours (no \eqn{J} term), or
+#'   the behaviours: a 0/1 or logical matrix, or a data
 #'   frame or list of 0/1 columns, one row per crime.
 #' @return An object of class `lnkpr`, a list: `coef`, the logistic
 #'   regression (`term`, `est`, `se`, `z`, `p`); `auc`, a named vector

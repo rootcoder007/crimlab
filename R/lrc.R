@@ -73,9 +73,10 @@
 #' @param object An object of class `ccepnl`, or a data frame or matrix
 #'   of unit estimates with one named column per term (as its `bi`).
 #' @param x The terms of one regressor and its lags (columns of `bi`), or
-#'   a named list of such sets, one long-run effect each.
-#' @param ylag `NULL` (the columns named `L1.y`, `L2.y`, ... of `bi`) or
-#'   the names of the columns holding the lags of `y`.
+#'   a named list of such sets, one long-run effect each (a set without a
+#'   name is named by its first column).
+#' @param ylag `NULL` (the default: the columns named `L1.y`, `L2.y`,
+#'   ... of `bi`) or the names of the columns holding the lags of `y`.
 #' @inheritParams ppmlfe
 #' @return A data frame, one row per long-run effect and a last row
 #'   `"phi"`: `term`, `est` (the mean group estimate), `se`, `z`, `p`,

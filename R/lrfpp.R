@@ -38,7 +38,9 @@
 #' end of the ratio.
 #' @section Assumptions:
 #' The false positive probability applies to this case (proficiency results
-#' need not); a false positive is equally likely whatever the true source's
+#' need not) and is the same for every case of the laboratory; its value is
+#' an input (from proficiency tests, say), and its uncertainty is not
+#' carried. A false positive is equally likely whatever the true source's
 #' profile; the reported match and the coincidental match are the only
 #' routes to \eqn{R}; relatives of the person of interest are not among the
 #' alternatives.
@@ -53,11 +55,6 @@
 #'
 #' @section Algorithm:
 #' The closed form above, element by element (arguments recycled).
-#'
-#' @section Assumptions:
-#' A false positive probability that is the same for every case of the
-#' laboratory, independent of the profiles' match; its value is an input
-#' (from proficiency tests, say), and its uncertainty is not carried.
 #'
 #' @param m The match probability: numbers above 0, at most 1.
 #' @param f The false positive probability: numbers from 0, below 1.
