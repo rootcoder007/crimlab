@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // plotpng() for clab_jrun(): the plot plotsvg() draws, as a PNG image. The
 // SVG document of plotsvg() (same arguments, same picture) is drawn by

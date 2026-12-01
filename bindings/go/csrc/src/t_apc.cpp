@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Tests of src/apc.cpp: counts that equal the expected counts of effects
 // orthogonal to the null vector give those effects back.

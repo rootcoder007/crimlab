@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Search theory for search and rescue (src/sar.cpp), with the checks of
 // R/sar.R and R/ckx.R in their words.

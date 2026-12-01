@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Air pollution (src/apol.cpp): dispersion and the health side, with the
 // checks of R/apol.R and R/ahlth.R in their words.

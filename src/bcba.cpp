@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The R entry points of the design-based causal estimators (cbatt), the
 // balance and overlap table (smdbal) and the E-value (evlx): check the

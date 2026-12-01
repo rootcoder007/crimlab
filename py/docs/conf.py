@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # The manual of the Python package crimlab. Build (dev/pydoc.sh):
 #   sphinx-build -W --keep-going -b html py/docs py/docs/_build/html
 # with crimlab installed (its compiled module is needed to import it).

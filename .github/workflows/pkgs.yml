@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 #
 # Builds every recipe in packaging/community (the files sent to Alpine,
 # T2 SDE, conda-forge, Conan and winget) on the system it is for, from the

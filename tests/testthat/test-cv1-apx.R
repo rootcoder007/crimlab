@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # exposure and crime (R/apx.R): the prints of each kind of fit, the
 # default clusters of two-way errors, the Driscoll-Kraay lag, the

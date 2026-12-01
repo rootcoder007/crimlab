@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The drift battery (R/drift.R, src/drf.cpp) for clab_jrun(). The Monte
 // Carlo p-value of a sparse table is drawn by R's own generator, so here

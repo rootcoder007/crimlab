@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The explanation of a prediction function (src/xpl.cpp): R/xpl.R in C++.
 // Outside R the function is the learners named by f, fitted to x and y by

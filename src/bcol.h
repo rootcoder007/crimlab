@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Helpers of the R entry points of the custody, court and published-table
 // families (bflw.cpp, bmnd.cpp, bcnc.cpp, bjdg.cpp, blcr.cpp, bdkf.cpp,

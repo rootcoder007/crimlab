@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """NumPy, pandas and matplotlib, when they are installed (the package
 imports none of them): NumPy arrays as inputs through their array
 interface, zero copy where contiguous float64; pandas Series and

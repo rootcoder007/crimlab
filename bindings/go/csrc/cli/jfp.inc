@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The footprint family (src/fp.cpp), with the checks of R/fp.R in their
 // words. co2fp() evaluates an R expression and so has no entry here.

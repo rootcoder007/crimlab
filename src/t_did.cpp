@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Standalone tests for the difference-in-differences kernels (did.cpp,
 // stg.cpp): closed forms of the 2 x 2 design and the balanced within

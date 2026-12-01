@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 #
 # ghcr.io/rootcoder007/crimlab: the crimlab command on Wolfi. The build
 # stage compiles cli/ and runs its tests; the final stage holds the
@@ -22,10 +23,10 @@ RUN make -C cli -j"$(nproc)" crimlab CXXFLAGS=-O2 LDFLAGS=-static WERROR= \
 FROM cgr.dev/chainguard/wolfi-base@sha256:0b179206ab162b12a43bacea1b525a4023e0272005c92d08555c61b1beaedc40
 COPY --from=build /src/cli/crimlab /usr/bin/crimlab
 COPY --from=build /src/cli/crimlab.1 /usr/share/man/man1/crimlab.1
-COPY LICENSE NOTICE /usr/share/licenses/crimlab/
+COPY COPYING NOTICE /usr/share/licenses/crimlab/
 USER 65532
 CMD ["crimlab", "-h"]
 LABEL org.opencontainers.image.title="crimlab" \
       org.opencontainers.image.description="The crimlab command: Statistical Toolkit for Criminology and Sociolegal Research" \
-      org.opencontainers.image.licenses="Apache-2.0 WITH LLVM-exception" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later" \
       org.opencontainers.image.source="https://github.com/rootcoder007/crimlab"

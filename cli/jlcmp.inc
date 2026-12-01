@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // lrncmp() (R/rsklrn.R) for clab_jrun(): the built-in learners "glm"
 // (glm.fit() with the quasibinomial family: R's iteratively reweighted

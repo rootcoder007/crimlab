@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: elastic net paths by cyclical coordinate descent
 // (Friedman, Hastie and Tibshirani 2010, doi:10.18637/jss.v033.i01), with

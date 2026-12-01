@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # the shared learner helpers (columns, new rows, weights, folds), the
 # print and outcome checks of sgbst(), and the kept models of lrn2

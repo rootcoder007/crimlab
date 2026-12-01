@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Shrinks the PNG figures of the CRAN copy of the guides, in place (run by the
 # knitr plot hook that dev/cran_merge_vignettes.py writes, when
 # dev/cran_build.sh sets CRIMLAB_PNGQ): the colours of an 8-bit palette PNG

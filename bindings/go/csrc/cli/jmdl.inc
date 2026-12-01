@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // mnlogt(), mlvlgt() and qntreg() (R/mnlogt.R, R/mlvlgt.R, R/qntreg.R) for
 // clab_jrun(): the checks in the order and words of R, and the same

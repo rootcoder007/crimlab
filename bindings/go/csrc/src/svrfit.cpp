@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: svrfit(), epsilon support vector regression
 // (Berk 2016, sec. 7.2.4; Vapnik 1995; Smola and Schoelkopf 2004):

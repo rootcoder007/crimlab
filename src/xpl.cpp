@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, the explanation of a prediction function (crimlab.h, xpimp()
 // and the functions after it): the rows at which the function is asked to

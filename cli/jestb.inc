@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // strsmp(), clssmp(), kalfl(), splfit() and jdgdsp() (R/estb.R) for
 // clab_jrun(), with the checks of R/estb.R and R/ckx.R in their order and

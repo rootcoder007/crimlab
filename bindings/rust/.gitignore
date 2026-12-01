@@ -1,6 +1,6 @@
 # made by tools/vendor.sh, for `cargo package`
 /vendor/
-/LICENSE
+/COPYING
 /NOTICE
 /target/
 Cargo.lock

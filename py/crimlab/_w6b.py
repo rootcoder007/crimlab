@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Tests of randomness, sampling and survey estimators, causal g-methods,
 balancing weights and evidence factors through clab_jrun() (cli/jw6b.inc):
 the functions of R of the same names, as in ``_j``. Each docstring carries

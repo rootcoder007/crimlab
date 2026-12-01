@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Learners of crimlab 0.1.0 (work package 2) run by the compiled core:
 random survival forests, second-order boosting, dense networks and support
 vector machines with four kernels. Each result keeps its model in

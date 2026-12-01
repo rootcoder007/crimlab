@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The byte checks of the exposure file of vrfpol() (R/vrfp.R): the end of
 // a bzip2 stream, the end of a gzip member, and the encoding a text file

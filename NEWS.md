@@ -1,5 +1,7 @@
 # crimlab 0.1.0
 
+* crimlab is now licensed under GPL version 3 or later (GPL-3.0-or-later);
+  releases up to 0.0.4 remain under Apache-2.0 WITH LLVM-exception.
 * Scaling from three papers: `smacf()` fits Minkowski distances for p
   above 2 and the dominance metric, with the distance smoothing, the bound
   update and the relaxed update of Groenen, Heiser and Meulman (1999), and

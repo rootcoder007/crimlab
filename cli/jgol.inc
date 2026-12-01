@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The generalised ordered logit (src/gol.cpp, src/bgol.cpp): R/gol.R in
 // C++, and the table of its slopes by threshold.

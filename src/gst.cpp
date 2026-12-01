@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, policing: local Getis-Ord G* hot-spot statistics on a regular
 // grid, with an exposure (area inside the study window) per cell, an exact

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Deterrence (src/bdtr.cpp): the response to sanctions, identification of
 // certainty, severity and celerity, the inspection game, collider bias;

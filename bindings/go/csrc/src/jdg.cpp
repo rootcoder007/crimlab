@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, courts and sentencing: the judge-leniency instrument on
 // observed data (clab_jdgiv) and on a known population (clab_jdgpop),

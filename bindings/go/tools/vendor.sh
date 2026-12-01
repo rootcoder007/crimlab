@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Copies the kernels (every .cpp and .h of ../../src that does not include
 # R's headers, the rule py/setup.py follows) and cli/jrun.cpp with its
 # headers into csrc/, writes one k_<file>.cpp per source that includes
@@ -21,10 +22,10 @@ cp "$top/cli/jrun.cpp" "$top/cli/jrun.h" "$top/cli/jweb.h" "$top"/cli/*.inc "$he
 for f in "$here"/csrc/src/*.cpp "$here/csrc/cli/jrun.cpp"; do
   d=$(basename "$(dirname "$f")")
   b=$(basename "$f" .cpp)
-  printf '// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception\n// Made by tools/vendor.sh; do not edit.\n#include "csrc/%s/%s.cpp"\n' "$d" "$b" > "$here/k_$b.cpp"
+  printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright 2026 Vansh Singh Ruhela (rootcoder007)\n// Made by tools/vendor.sh; do not edit.\n#include "csrc/%s/%s.cpp"\n' "$d" "$b" > "$here/k_$b.cpp"
 done
 {
-  printf '// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception\n\n'
+  printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright 2026 Vansh Singh Ruhela (rootcoder007)\n\n'
   printf '// Made by tools/vendor.sh from the table of cli/jrun.cpp; do not edit.\n\n'
   printf 'package crimlab\n'
   awk -F'"' '
@@ -46,5 +47,5 @@ done
 # the documentation of fdoc.txt (dev/rdoc.R writes it from the R help
 # pages) in the layout gofmt gives doc comments
 if command -v gofmt >/dev/null 2>&1; then gofmt -w "$here/fns.go"; fi
-cp "$top/LICENSE" "$top/NOTICE" "$here/"
+cp "$top/COPYING" "$top/NOTICE" "$here/"
 echo "vendor.sh: $(find "$here/csrc/src" -type f | wc -l | tr -d ' ') kernel files, $(grep -c '^func' "$here/fns.go") functions"

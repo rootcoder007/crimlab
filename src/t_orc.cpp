@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Parity of crimlab's existing forensic kernels (src/core.cpp: clab_gtmp,
 // clab_kinidx, clab_patidx, clab_mixp, clab_cllr, clab_lrcal) with

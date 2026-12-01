@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The power of the one-way analysis of variance (crimlab.h, pwranv()):
 // with k groups of n and Cohen's effect size f, the F statistic has df1 =

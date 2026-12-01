@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Plot methods for the results on Indigenous health and wellbeing. Each one
 # is a dot-and-interval chart of what the result's print method tabulates:
 # a group's level beside its interval, never a ranking drawn without it.

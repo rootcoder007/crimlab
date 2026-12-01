@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // dstfit() (src/dfit.cpp), with the checks of R/dfit.R in their words. The
 // bootstrap draws are R's (jaexp.inc), and the parameters are written as

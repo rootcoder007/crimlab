@@ -1,11 +1,12 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # the image builds cli/ from src/; nothing else goes into the context
 *
 !src/
 !cli/
 !inst/presets/
 !DESCRIPTION
-!LICENSE
+!COPYING
 !NOTICE
 cli/build/
 cli/crimlab

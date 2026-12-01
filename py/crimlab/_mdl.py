@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Regression models for unordered outcomes, grouped decisions and quantiles:
 ``mnlogt()``, ``mlvlgt()`` and ``qntreg()``, through clab_jrun() (cli/jmdl.inc).
 

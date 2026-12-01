@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Runs the install command of every channel the website shows, each in a
 # clean container, against artifacts built here from this working tree
 # (until the first release the registries do not have crimlab, so each

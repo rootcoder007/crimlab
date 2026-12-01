@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 #
 # Builds dist/crimlab.wasm from the kernels (every .cpp of ../../src that
 # does not include R's headers), cli/jrun.cpp and the command-line program
@@ -29,5 +30,5 @@ mkdir -p "$here/dist"
   $ks "$root/cli/jrun.cpp" "$root/cli/web.cpp" "$root/cli/main.cpp" \
   -Wl,-z,stack-size=1048576 -Wl,--strip-debug $exp \
   -o "$here/dist/crimlab.wasm"
-cp "$root/LICENSE" "$root/NOTICE" "$here/"
+cp "$root/COPYING" "$root/NOTICE" "$here/"
 ls -l "$here/dist"

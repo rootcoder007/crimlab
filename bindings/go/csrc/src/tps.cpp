@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Thin-plate spline surface in the plane (crimlab.h, tpsurf()): Duchon
 // (1977); Wahba (1990, ch. 2). f(s) = sum_i a_i phi(|s - s_i|) + b_0 +

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // spcorr(): Moran, Geary and Getis-Ord correlograms by distance band
 // (Levine 2015, CrimeStat IV ch. 5, pp. 5.26-5.39; Cliff and Ord 1981),

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: Bayesian additive regression trees (Chipman,
 // George and McCulloch 2010, doi:10.1214/09-AOAS285) for a numeric outcome

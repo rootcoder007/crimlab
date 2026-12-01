@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Standalone tests for the marked, multivariate and space-time Hawkes
 // kernels (src/mhk.cpp): ETAS without marks is the Lomax Hawkes process

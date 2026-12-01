@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //! The doc comments build.rs writes carry the formulas (LaTeX for KaTeX)
 //! and the references of the R help pages (fdoc.md, made by dev/rdoc.R).
 

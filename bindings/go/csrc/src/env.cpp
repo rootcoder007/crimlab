@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Environmental crime (crimlab.h): the additive log-mean Divisia index
 // (LMDI) decomposition of a change or a gap in a count over the factors of

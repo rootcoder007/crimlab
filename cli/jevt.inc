@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // coxphr() (R/coxphr.R), cmprk() (R/cmprk.R), rskval() (R/rskval.R) and
 // dynprb() (R/dynprb.R) for clab_jrun(): the R code in C++, with its

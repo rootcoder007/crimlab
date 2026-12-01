@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Tests of src/sp2.cpp and of the Manhattan options of clab_ripkm and
 // clab_mantm: brute force, closed forms, hand-computed cases and seeded

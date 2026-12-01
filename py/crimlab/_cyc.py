@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Staffing for cyclic demand through the core kernels erlcyc, erlinf,
 erlrel and erlisa (src/erlcyc.cpp): the rules of Green, Kolesar and Soares
 (2001) and Green, Kolesar and Whitt (2007) on an arrival rate that varies

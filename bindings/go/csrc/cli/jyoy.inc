@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The change-table labels, summary and text writers (R/yoyw.R) for
 // clab_jrun(): a table is a data frame (an object of columns), numbers

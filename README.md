@@ -623,10 +623,10 @@ installed package.
 
 ## Licence
 
-Apache License 2.0 with LLVM Exceptions; see `LICENSE`. The SPDX identifier is
-`Apache-2.0 WITH LLVM-exception`. The exception lets compiled code that embeds
-the kernels be redistributed without the attribution conditions, and settles
-linking with GPL-2 software.
+Copyright 2026 Vansh Singh Ruhela (`rootcoder007`). GNU General Public
+License, version 3 or later; see `COPYING`. The SPDX identifier is
+`GPL-3.0-or-later`. Releases up to 0.0.4 remain under the licence they
+were published with (see NEWS.md).
 
 ## Python and other languages
 

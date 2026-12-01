@@ -1,10 +1,10 @@
 Licence and citation
 ====================
 
-crimlab is distributed under the Apache License 2.0 with the LLVM
-exception.
+crimlab is distributed under the GNU General Public License, version 3
+or later (GPL-3.0-or-later).
 
-.. literalinclude:: ../../LICENSE
+.. literalinclude:: ../../COPYING
    :language: text
 
 To cite crimlab:

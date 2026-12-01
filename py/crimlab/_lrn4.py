@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """The learners and smoothers added from Berk (2016) beside the first set:
 each reaches its kernel through clab_jrun() (cli/jrun.cpp) and the common
 kernel table of src/svk.h, as R reaches it through ``C_clab_r_svk``.

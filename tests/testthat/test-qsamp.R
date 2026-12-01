@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 a14 <- c(0, 2, 3, 6, 7, 8, 12, 14, 19, 20, 24, 26)
 s14 <- c(1, 3, 6, 2, 1, 1, 1, 2, 5, 1, 1, 3)

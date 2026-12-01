@@ -54,9 +54,9 @@ about:
     third-party dependencies. Use it to test a stop record for disparity,
     weigh DNA and score-based evidence, evaluate a policy, audit a risk
     score, and describe sentences, custody and crime places.
-  license: Apache-2.0 WITH LLVM-exception
+  license: GPL-3.0-or-later
   license_file:
-    - LICENSE
+    - COPYING
     - NOTICE
 
 extra:

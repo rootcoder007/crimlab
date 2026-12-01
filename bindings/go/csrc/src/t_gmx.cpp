@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Self-test of clab_gmxlik (src/gmx.cpp): the gamma likelihood of peak
 // heights by hand on one marker, a known contributor, one unknown summed

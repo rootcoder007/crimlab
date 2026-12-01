@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Kernels qdes() and qdesv() and the simulation evaluation of erlcyc()
 // and erlisa() (eval = "sim"), on the simulator of qdes.h. Included by

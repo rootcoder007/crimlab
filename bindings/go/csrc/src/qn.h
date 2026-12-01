@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Numerical helpers of the point-process and series kernels (hwk.cpp,
 // trn.cpp, kmr.cpp): a quasi-Newton minimiser, the inverse of a symmetric

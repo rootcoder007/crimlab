@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Road safety through clab_jrun() (cli/jrsf.inc): screening by proportions
 and along routes, before-after evaluation, the predictive method, economic
 appraisal, cumulative residuals, surrogate measures and extreme values; the

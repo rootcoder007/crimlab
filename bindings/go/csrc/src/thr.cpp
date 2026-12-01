@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, tests of discrimination in searches: the hit-rate (outcome)
 // test of Knowles, Persico and Todd (2001), the threshold test with the

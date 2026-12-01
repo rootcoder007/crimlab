@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // idwint(), gtwreg() and asrule() (src/idw.cpp, src/gtw.cpp, src/arl.cpp)
 // for clab_jrun(): the R wrappers of R/spi.R in C++, with their checks in

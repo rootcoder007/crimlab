@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Forensic voice comparison signal processing (Morrison, Enzinger, Ramos,
 Gonzalez-Rodriguez and Lozano-Diez 2020, Handbook of Forensic Statistics
 ch. 20) through clab_jrun() (cli/jsgnl.inc): the functions of R of the

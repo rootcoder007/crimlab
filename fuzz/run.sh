@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Runs the fuzz target for a number of seconds from its seed corpus. A
 # crash, a read or write out of bounds, undefined behaviour or a leak
 # fails it, and the input is left in <dir>/run. An input that asks for

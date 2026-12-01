@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Police operations and traffic (R/erlq.R and the files named at each
 // entry): queues of call-taking and dispatch, staffing, shift arithmetic,

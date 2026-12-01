@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Text to plain ASCII (R/txt.R, src/txt.cpp) for clab_jrun(). JSON text is
 // UTF-8 already, so asciifb() changes it only with force.

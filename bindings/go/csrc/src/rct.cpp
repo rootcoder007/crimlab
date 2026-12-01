@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Targeted maximum likelihood for a randomised trial with covariate
 // adjustment (crimlab.h, rcttml()): Moore and van der Laan (2009). The

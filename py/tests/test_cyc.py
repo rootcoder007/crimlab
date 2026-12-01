@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """erlcyc, erlinf, erlrel, erlisa and their plotsvg figures through the
 bridge: Green, Kolesar and Soares (2001), section 2.1 (496 and 532
 staff-hours), the infinite-server closed form, and the SVG titles."""

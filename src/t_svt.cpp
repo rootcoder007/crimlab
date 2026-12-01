@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Tests of src/svla.cpp, src/svt.cpp, src/svb.cpp and src/tsd.cpp: R's
 // generator after set.seed(42) (the first uniform and normal R draws),

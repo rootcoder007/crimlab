@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // exprspplr() (src/plr.cpp) with the built-in estimator, with the checks of
 // R/aexp.R in their words. R draws the resamples and folds with its own

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // grvty(): the gravity model of trip distribution (Levine 2015, CrimeStat
 // IV ch. 28; Wilson 1970; Ortuzar and Willumsen 2011 ch. 5): trips between

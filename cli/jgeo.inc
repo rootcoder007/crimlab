@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Region-map checks (R/rgnmap.R) for clab_jrun(): maps are data frames
 // (objects of columns); text is ordered by its bytes.

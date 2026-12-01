@@ -6,7 +6,7 @@ pkgrel=0
 pkgdesc="Statistical toolkit for criminology and sociolegal research"
 url="https://crimlab.dev/"
 arch="all"
-license="Apache-2.0 WITH LLVM-exception"
+license="GPL-3.0-or-later"
 subpackages="$pkgname-dev $pkgname-doc $pkgname-libs"
 source="https://github.com/rootcoder007/crimlab/releases/download/v$pkgver/crimlab-$pkgver.tar.gz"
 
@@ -20,7 +20,7 @@ check() {
 
 package() {
 	make -C cli WERROR= CXXFLAGS="$CXXFLAGS" DESTDIR="$pkgdir" PREFIX=/usr install
-	install -Dm644 LICENSE NOTICE -t "$pkgdir"/usr/share/licenses/$pkgname
+	install -Dm644 COPYING NOTICE -t "$pkgdir"/usr/share/licenses/$pkgname
 }
 
 sha512sums="

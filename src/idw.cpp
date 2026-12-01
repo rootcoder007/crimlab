@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Inverse-distance-weighted interpolation (crimlab.h, idwint()): the
 // value of monitors carried to target points as the mean of the k

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Standalone tests for clab_relchk and clab_catchk (src/lab.cpp). Part of
 // the self-test (selftest.cpp).

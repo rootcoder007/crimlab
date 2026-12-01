@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, knnfit(): k nearest neighbours (Hastie, Tibshirani and
 // Friedman 2009, section 13.3) for classes (the share of each class among

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Summary statistics in compiled form (R/prim.R): the mean, variance and
 // correlation of base R, the normal density, moments, type-7 quantiles,

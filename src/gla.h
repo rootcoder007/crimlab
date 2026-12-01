@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Dense linear algebra and the two minimisers of the geostatistics and
 // spatial epidemiology families (krg.cpp, sep.cpp): the symmetric

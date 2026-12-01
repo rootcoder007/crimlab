@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Queues and forecasts from the operations books (R/mgq.R and the other
 // R files of wp6a) for clab_jrun(): each entry mirrors the R function of

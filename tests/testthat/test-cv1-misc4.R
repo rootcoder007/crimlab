@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 # bbxerr(), betaw(), dnnfit(), fcroll(), flgcmp(), lossim() and losjnt():
 # the forms of the inputs, the checks and the prints not reached elsewhere

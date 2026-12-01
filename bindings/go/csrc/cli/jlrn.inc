@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The tree learners (src/lrntr.cpp, src/lrnrf.cpp, src/lrnbst.cpp):
 // cartr(), rfcls() and sgbst() with the checks of R/lrn*.R in their words.

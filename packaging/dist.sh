@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # The release archive of the crimlab program for one platform, as
 # release.yml builds it and install.sh installs it:
 #   sh packaging/dist.sh TARGET OUT
@@ -8,7 +9,7 @@
 # so the program runs on any Linux of that CPU, glibc or musl), runs its
 # tests, and writes OUT/crimlab-VERSION-TARGET.tar.gz, which holds
 # crimlab-VERSION-TARGET/ with bin/crimlab, share/man/man1/crimlab.1,
-# LICENSE and NOTICE. VER names another version (for dev/tabs.sh: the
+# COPYING and NOTICE. VER names another version (for dev/tabs.sh: the
 # development version is not X.Y.Z, which install.sh asks for). Every file time is SOURCE_DATE_EPOCH (default: the
 # commit time). GNU tar (TAR=gtar on macOS). Prints the archive's path.
 # The Windows archive is built by release.yml with cl.
@@ -41,7 +42,7 @@ trap 'rm -rf "$w"' EXIT
 mkdir -p "$w/$n/bin" "$w/$n/share/man/man1"
 cp "$top/cli/crimlab" "$w/$n/bin/"
 cp "$top/cli/crimlab.1" "$w/$n/share/man/man1/"
-cp "$top/LICENSE" "$top/NOTICE" "$w/$n/"
+cp "$top/COPYING" "$top/NOTICE" "$w/$n/"
 (cd "$w" && "$tar" --sort=name --owner=0 --group=0 --numeric-owner \
   --mtime="@$sde" -cf - "$n") | gzip -n -9 > "$out/$n.tar.gz"
 echo "$out/$n.tar.gz"

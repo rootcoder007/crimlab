@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, scaling: correspondence analysis (Borg and Groenen 2005,
 // section 24.2; Greenacre 1984), the weighted Euclidean biplot (Greenacre

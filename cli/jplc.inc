@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Places and periods (R/vodprp.R, R/itsreg.R, R/sndcmp.R, R/locqt.R,
 // R/snapln.R): the veil-of-darkness preparation, segmented regression of

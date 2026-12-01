@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 // libFuzzer target of the file readers that parse untrusted bytes:
 // clab_pngrd (PNG: chunks, CRC, inflate, filters), clab_pnmrd (PGM/PPM)
 // and clab_wavrd (RIFF/WAVE). The first byte picks the reader, the rest

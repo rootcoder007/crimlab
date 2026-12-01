@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // yoypdf() of R/yoyh.R for clab_jrun(): the PDF R writes itself (no
 // device), byte for byte: the layout of .yplay(), the content streams of

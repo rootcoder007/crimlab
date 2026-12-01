@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The shoeprint image family (src/shp.cpp; R/pnmrd.R, R/shprep.R,
 // R/thrbin.R, R/cclab.R, R/rgsl.R, R/shacc.R) for clab_jrun(): the checks

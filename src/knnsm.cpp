@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, smoothing: knnsm(), the nearest-neighbour smoother (Berk
 // 2016, sec. 2.5.1): the fitted value at z is the mean of y over the rows

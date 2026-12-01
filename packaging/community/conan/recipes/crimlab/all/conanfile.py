@@ -14,7 +14,7 @@ required_conan_version = ">=2.1"
 class CrimlabConan(ConanFile):
     name = "crimlab"
     description = "Statistical toolkit for criminology and sociolegal research"
-    license = "Apache-2.0 WITH LLVM-exception"
+    license = "GPL-3.0-or-later"
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://crimlab.dev/"
     topics = ("statistics", "criminology", "forensic-science", "causal-inference", "sociolegal-research")
@@ -64,7 +64,7 @@ class CrimlabConan(ConanFile):
             autotools.make(target=target, args=args)
 
     def package(self):
-        for f in ("LICENSE", "NOTICE"):
+        for f in ("COPYING", "NOTICE"):
             copy(self, f, self.source_folder, os.path.join(self.package_folder, "licenses"))
         inc = os.path.join(self.package_folder, "include", "crimlab")
         copy(self, "crimlab.h", os.path.join(self.source_folder, "src"), inc)

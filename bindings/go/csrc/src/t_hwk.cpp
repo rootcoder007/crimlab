@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // Standalone tests for the Hawkes kernels (src/hwk.cpp) and the numerical
 // helpers (src/qn.cpp): the log-likelihood by hand on three events, the

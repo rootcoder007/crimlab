@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 """Kept forests: the model of rfor(keep=True) and rfcls(keep=True), read
 back from JSON exactly, and rfprd() from it; the plots of the explanations,
 of enpath and smdbal(type="hist") through plotsvg()."""

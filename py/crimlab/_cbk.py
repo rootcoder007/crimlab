@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""``cxsim()``, ``abcbf()``, ``rul()`` and ``ncvplt()`` through the
 library's C++ core (cli/jcbk.inc, cli/jval.inc, cli/jncvp.inc), with the
 arguments, checks and results of the R functions of the same names. A

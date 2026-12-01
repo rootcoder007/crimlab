@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 r"""Person-year tables of the OTIS data, counts with a cluster intercept,
 Bayesian networks and the joins of NIBRS and NCVS files, through
 clab_jrun() (cli/jotp.inc, cli/jcnt.inc, cli/jbnet.inc, cli/jjoin.inc):

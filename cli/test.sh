@@ -1,5 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 # Tests of the command-line program:   sh test.sh ./crimlab
 # test.tsv holds, per line, a function, its arguments as JSON and the
 # result the R package gives for them, or ! and the message of a refusal

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, regression discontinuity: the kernel constant and the
 // bandwidth of Imbens and Kalyanaraman (2012) for a local-linear fit at a

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, learning: the support vector machine for two classes with
 // the radial kernel K(u, v) = exp(-gamma |u - v|^2) (or the linear, polynomial

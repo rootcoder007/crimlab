@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // libcrimlab, PNG images held in memory (clab_pngrd): chunk parsing with
 // CRC-32 checks, a zlib/DEFLATE decoder of its own (stored, fixed and

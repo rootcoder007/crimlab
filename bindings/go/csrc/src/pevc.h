@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 //
 // The design-based causal estimators of cba.cpp (cbatt(), smdbal(),
 // evlx()). A sample of units is a list of indices into the data, with

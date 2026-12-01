@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright 2026 Vansh Singh Ruhela (rootcoder007)
 
 test_that("fluidq reproduces Shortle et al. (2018) Example 8.5", {
   f <- fluidq(tb = c(0, 20, 40, 80), lam = c(10, 40, 5), mu = 20)
