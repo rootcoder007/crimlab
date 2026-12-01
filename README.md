@@ -66,7 +66,7 @@ the first functions it shows.
   comparisons, how well a system that reports them is calibrated, the plots
   that show it, and the tests of financial statements and ledgers (`gtmp()`,
   `lrpost()`, `cllr()`, `cllrmin()`, `lrcal()` and 55 more).
-* Forensic statistics, chapter by chapter: the methods of the *Handbook of
+* Forensic statistics: the methods of the *Handbook of
   Forensic Statistics* (Banks, Kafadar, Kaye and Tackett, eds., 2020, CRC),
   in the order of its chapters, as crimlab computes them (`smlci()`,
   `bbxerr()`, `rndtst()`, `lrdec()`, `scrlr()` and 6 more).
