@@ -55,429 +55,134 @@ person, case, incident, transaction or interview):
 
 ## Scope
 
-* Disparities: does visibility change who is stopped, what an odds ratio
-  says about risk, whether hit rates can show bias, how a disparity per
-  resident splits into contact and force.
-* Forensics: how rare a DNA profile is, what a likelihood ratio is worth
-  and what it is not, how well a system's ratios are calibrated, kinship,
-  paternity, pedigrees with mutation, mixtures from the alleles seen and
-  from their peak heights, database searches, and how well two bullet
-  signatures line up.
-* Forensics, from the *Handbook of Forensic Statistics*: the weight of a
-  match with a laboratory error rate (`lrfpp()`), lineage-marker and
-  sampling uncertainty in match probabilities (`hapmp()`, `alfreq()`),
-  drop-out and drop-in in mixtures, the number of contributors and
-  non-contributor tests (`semilr()`, `ncpost()`, `ncntst()`), database
-  checks and kinship screens (`hwex()`, `betaw()`, `dviscr()`),
-  specific-source and score-based ratios (`sslr()`, `scrlr()`), the
-  validation of ratio systems and examiners (`lrperf()`, `bbxerr()`), and
-  verbal scales and decisions (`lrverb()`, `lrdec()`).
-* Policing: why an aggregate clearance rate can fall while every offence
-  type clears better, what a proxy for exposure allows, what
-  misrecorded group membership does, regression to the mean at hot spots.
-* Corrections: what incapacitation prevents, what a release rule's
-  failure rate can be when only the released are seen, mean time in
-  custody from current stays, and what observational data alone say about
-  a sentence's effect.
-* Networks: who co-offends with whom, who sits between groups, which
-  offenders form the core and the communities of a network, and how
-  cleanly it splits in two.
-* Places: where incidents centre and how far they spread, whether they
-  cluster more than chance, where the hot spots are, whether places close
-  together have similar rates (Geary's C, the Getis-Ord G, local Moran),
-  whether incidents close in space are close in time, where to search
-  first for the base of a series, and which spatial model the residuals
-  of a regression call for, by Moran's I and the Lagrange multiplier
-  tests (`lmspd()`).
-* Methods from the forensic and sociolegal literature: the fairness of a
-  risk tool by group, the weight of glass and other trace evidence, when
-  an event known only within a window happened, whether reported figures
-  follow Benford's law, how strong hidden bias must be to explain a
-  matched result away, and group-based trajectories of offending.
-* Counts and rates: rate ratios between groups from Poisson and negative
-  binomial regression with an exposure, adjustment and cluster-robust or
-  GEE standard errors (`cntreg()`); rates and proportions by group with
-  their ratios and differences, exact and approximate intervals and
-  over-representation (`grprr()`); directly standardised rates
-  (`dastd()`); observed over expected counts with funnel limits and
-  empirical Bayes shrinkage (`sirex()`); negative binomial regression of
-  a count on covariates with an exposure, its rate ratios and the test
-  against Poisson (`nbreg()`).
-* Tables: cross-tabulation of records or of an aggregate table's counts,
-  with chi-square and likelihood-ratio tests, Fisher's exact test,
-  Cramer's V with its interval, and the share on the diagonal (`ctabx()`);
-  Cramer's V alone, bias-corrected, from a table of counts (`cramerv()`).
-* Time and contagion: Hawkes processes fitted to event times with a
-  choice of kernels and baselines, their residuals and simulation
-  (`hwkfit()`, `hwkres()`, `hwksim()`).
-* Marked, mutual and space-time contagion: ETAS (`etasf()`),
-  multivariate Hawkes processes (`mvhwk()`) and the space-time Hawkes
-  process of crime (`sthwk()`).
-* Series: the trend in a count series as a rate ratio, by Mann-Kendall
-  and Theil-Sen, by period and season (`trndrr()`); step changes and
-  Pettitt's test (`stpcp()`); CUSUM surveillance (`cusrv()`); the
-  correlation of two series at lags (`xcser()`); the level and slope of
-  a noisy series by the Kalman filter and smoother, gaps allowed, with
-  forecasts (`kalfl()`); and a smooth curve by a natural or a penalised
-  spline (`splfit()`).
-* Durations: Kaplan-Meier curves, medians and the log-rank test, of
-  durations or of the gaps between repeat events (`kmrec()`).
-* Durations, continued: Cox regression with its diagnostics, absolute
-  risks and published models applied as given (`coxphr()`); cumulative
-  incidence when a case can end in several ways, with Gray's test
-  (`cmprk()`); and state dependence against heterogeneity in person-period
-  data (`dynprb()`).
-* Police operations and traffic: Larson's hypercube queue (`hypq()`) and
-  the square-root law of response distance (`sqrtlw()`); call-taking and
-  dispatch queues and staffing to an answering standard (`erlq()`,
-  `erlstf()`, `erlpri()`), relief factors and workload staffing
-  (`srfac()`, `ptstaf()`), shift rotations and the fewest shifts for an
-  hourly demand curve (`rotcov()`, `shmin()`), demand profiles and
-  forecasts with backtests (`howprf()`, `hwfc()`, `fcacc()`, `fcroll()`),
-  and road-section exposure, growth, critical rates and empirical Bayes
-  safety evaluation (`trfx()`, `trfgr()`, `crtrt()`, `ebsafe()`), with a
-  reader for the Ontario Ministry of Transportation's traffic volumes
-  (`mtord()`). `erlcyc()` reproduces Green, Kolesar and Soares (2001) on
-  cyclic demand. Staffing can be checked by simulation when call lengths
-  are not exponential (`qdes()`, `erlisa(eval = "sim")`).
-* Hot spots: the Short-D'Orsogna-Brantingham model of repeat burglary,
-  simulated as agents or as its continuum limit (`sdbsim()`), and the
-  threshold at which hot spots form (`sdbthr()`).
-* Presets: how the columns of a published dataset (Ontario segregation and
-  deaths-in-custody tables, use-of-force files, Special Investigations
-  Unit cases, Structured Intervention Unit tables, Toronto incident
-  layers) feed these functions, so that `cntreg(clprep(data,
-  "otis-c01-cnt"))` gives the published analysis (`clprep()`). The risk-tool
-  audits (`fairdf()`, `tmpaud()`, `calaud()`, `scrdsp()`) take presets the
-  same way. Presets describe layouts and ship no data.
-* Audits of risk tools and predictive policing: how a tool's decisions
-  differ between groups, with intervals (`fairdf()`), over time and place
-  (`tmpaud()`); whether an algorithm ranks areas in the order of what was
-  then recorded there, and whether the disagreement follows the areas'
-  groups (`calaud()`, `scrdsp()`); whether similar people get similar
-  scores (`lipaud()`); what a noisily recorded base rate says about the
-  true one (`nsbnd()`); the false positive rate the other rates force
-  (`impfpr()`); which pairs a noisy ranking orders (`rnkres()`); the
-  Oaxaca-Blinder split of a gap (`oaxbd()`); and simulated records with a
-  known disparity to try them on (`fairsim()`, `nordet()`). They describe
-  what a tool or an agency did, not why.
-* Risk tools, continued: how well a score discriminates and is calibrated,
-  overall and by group, at cuts, by a time horizon, and against a second
-  label or measure (`rskval()`); a tool's errors read both ways, its cut
-  for a cost ratio, and what each fairness remedy (reweighting, cut-offs
-  by group, equalised odds) costs in accuracy (`cnftab()`, `cstcut()`,
-  `eqbase()`, `eqthr()`, `fairfr()`); integer point scores (`rskslm()`);
-  and validation and comparison of models without letting tuning see the
-  cases they are judged on (`optbs()`, `lrncmp()`).
-* Learning: trees, classification forests with bags drawn by class (how
-  Berk (2019) sets the relative cost of false negatives and false
-  positives), boosted trees, support vector machines and perceptrons
-  (`cartr()`, `rfcls()`, `sgbst()`, `svmfit()`, `mlpfit()`), checked
-  against 'rpart', 'randomForest', 'gbm', 'e1071' and 'nnet'; Bayesian
-  additive regression trees (`bartfx()`), not compared with another
-  implementation.
-* Checks: which labelling of a table reproduces a reported odds ratio,
-  risk ratio or risk difference (`relchk()`), and what the functions here
-  would make of categorical inputs before an analysis (`catchk()`); rules
-  a table must satisfy, declared once and run before an analysis, with the
-  rows that break them: a value in a set, a number in a range, no missing
-  value, no repeated identifier, a pattern, an order, an outlier, complete
-  and distinct rows (`valrules()`, `rul()`, `ruleinset()` and the other
-  rule functions).
-* Police-reported crime: a severity-weighted index of counts by offence, per
-  population and against a base period (`crsev()`), and a composite of
-  standardised counts that ranks areas on several kinds of crime at once
-  (`zcomp()`).
-* Police and places: stop records prepared for the veil-of-darkness test
-  with twilight computed per stop (`vodprp()`), interrupted time series
-  with level and slope changes (`itsreg()`), seasonal decomposition
-  including STL (`sndcmp()`), location quotients (`locqt()`) and incidents
-  snapped to street segments (`snapln()`).
-* Concentration: how unequally incidents or placements fall across places
-  and people, how much of a Gini coefficient comes from units with none,
-  what chance alone would show and how distinct places grow (`cconc()`), and
-  the tail index of a heavy-tailed count (`hilltl()`).
-* The dark figure: how many offenders or incidents no list records, from two
-  or three overlapping lists (`crcap()`), and what a victimisation survey
-  and recorded crime together say about the crime that is never recorded
-  (`dkfig()`).
-* Published tables: what a banded category, a rounded or suppressed cell, or
-  a change between two published years can and cannot say (`bandx()`,
-  `pbbnd()`, `yoypx()`).
-* Courts: what a judge-leniency design identifies and how far it rests on
-  monotonicity (`jdgiv()`), whether judges' leniency rankings hold across
-  pairs and groups of cases (`jmono()`), and how sentences sit against a
-  mandatory minimum (`mmshr()`); how far judges who receive comparable
-  cases differ in a decision, and whether a gap between two groups of
-  defendants differs across judges (`jdgdsp()`); and ordered outcomes
-  such as risk levels, by the cumulative or the adjacent-category logit,
-  by maximum likelihood or by posterior draws, with predicted
-  probabilities at chosen profiles (`gologt()`, `acatlg()`, `bayord()`,
-  `goprob()`).
-* Courts, continued: unordered outcomes, decisions nested in decision
-  makers and the quantiles of a sentence (`mnlogt()`, multinomial logit
-  with marginal effects; `mlvlgt()`, random-intercept logistic regression
-  with the intraclass correlation and the median odds ratio; `qntreg()`,
-  exact quantile regression with bootstrap or sandwich errors); and a
-  release rule against the decision makers it would replace when outcomes
-  are seen only for the people they released (Kleinberg et al. 2018), by
-  detaining more of the most lenient group's released and by reranking
-  everyone under an imputation whose sensitivity bound runs to the worst
-  case (`cntrct()`, `rernkr()`).
-* Life course and the pipeline: what an aggregate age-crime curve can and
-  cannot say about types of offenders (`agemix()`), the cumulative risk of a
-  first arrest or admission by age (`cumrsk()`), and rates between stages of
-  the justice system with a lag (`jpipe()`); a panel released wide
-  turned into one row per person and period (`wdlng()`), criminal
-  careers (participation, frequency, onset, career length, and
-  desistance by a stated rule; `crcar()`) and group-based trajectories
-  (`gbtrj()`).
-* Segregation: how many placements, and how many people, meet the Mandela
-  Rules' definitions of solitary confinement and prolonged solitary
-  confinement, by year or region and under each denominator (`mndla()`).
-* Review of restrictive confinement: whether the review a rule sets a day
-  for was held, and the stays past that day never reviewed (`rvwtim()`);
-  on how many days of a stay an entitlement, hours out of the cell or human
-  contact, was missed, and what refusals account for (`entcmp()`); and
-  whether decision makers decide alike (`dmvar()`).
-* Custody and courts as stocks and flows: how the population held,
-  admissions and the length of stay determine each other (`stkflw()`), how
-  long stays are (`lostay()`), what a backlog implies about the time cases
-  take (`bklog()`, `dktflw()`), how long cases take from grouped times
-  (`lftab()`), and how people move between states (`trnmat()`).
-* Searches: whether the police search one group on less evidence than
-  another, by hit rates, by the thresholds of a model of the search
-  decision, and by the rank order of officers' groups (`thrtst()`).
-* Search and rescue: how likely a search is to detect a missing person or
-  object at each distance and coverage, where the person is likely to be,
-  how a fixed effort is best spread over the search area, and what is left
-  after a search that found nothing (`ltrlrng()`, `swpwdth()`, `srchpod()`,
-  `pswppod()`, `srchscs()`, `datumpmap()`, `optcrcsrch()`, `opteffort()`,
-  `optsqr()`, `srchfig()`).
-* Air pollution, as environmental criminology: who bears the exposure
-  from an emitting site and the burden it causes, by area and income, and
-  exposure series to join to crime counts by place and day (`pgsig()`,
-  `briggs()`, `gplume()`, `gspuff()`, `plmfld()`, `advdif2d()`,
-  `lagrprt()`, `crfpm25()`, `crfno2()`, `attrfrac()`, `mortdisp()`,
-  `polbrdn()`, `polbrdarea()`, `expconcidx()`), the exposure-response
-  estimate with a bootstrap check (`exprspplr()`) and the whole pipeline
-  as one report (`vrfpol()`, `polrpttxt()`).
-* Data larger than memory: moments, samples and distinct counts in one
-  pass (`onlsmry()`, `smryupd()`, `smrymrg()`, `smrystat()`, `rsvidx()`,
-  `rsvsmp()`, `dstnskch()`, `dstncnt()`, `skchmrg()`).
-* Describing a table before trusting it: its columns, gaps, outliers,
-  duplicates and whether its values are missing at random (`profcols()`,
-  `inlhist()`, `freqtbl()`, `cortbl()`, `topcors()`, `drpempty()`,
-  `drpconst()`, `clncolnms()`, `mahaoutl()`, `missruns()`, `missgrid()`,
-  `misspat()`, `misssmry()`, `mcartst()`, `duprows()`), which
-  distribution describes a variable (`dstfit()`), and whether
-  distinct groups differ before their figures are pooled (`dstntst()`).
-* Survey proportions: an interval that holds near 0 and 1 (modified
-  Clopper-Pearson, modified Wilson or logit, `svypci()`), and the release
-  quality of an estimate by its counts and coefficient of variation
-  (`svyqual()`), beside the design-based estimates of `svymx()`.
-* Surveys with replicate weights instead of strata (`svyrep()`: bootstrap,
-  mean bootstrap, BRR, Fay, jackknife), regressions and standardised rates
-  with design-based errors (`svyglr()`, `svystd()`), and panel attrition
-  weights with worst-case bounds (`panatt()`).
-* Small counts and missing outcomes: intervals for a proportion, a count
-  or a rate when the counts are small, exact (Clopper-Pearson, Garwood)
-  and approximate (Wilson, Agresti-Coull, Jeffreys, mid-p, Byar)
-  (`smlci()`), and how far outcomes lost to follow-up would have to differ
-  from those observed before a mean, or a difference between two arms,
-  changes its conclusion (`mnarsn()`).
-* Effects from given propensity scores: the Horvitz-Thompson and Hajek
-  weighting estimates side by side (`hjkipw()`), augmented inverse
-  probability weighting (`aipwx()`) and nearest-neighbour matching on the
-  score with the standard error of Abadie and Imbens (`psmtch()`), beside
-  `cbatt()` and `dmlx()`.
-* Policy evaluation and heterogeneous effects: treatment rules valued,
-  learned and ranked from doubly robust scores (`polval()`, `poltr()`,
-  `ratetc()`, `cstcrv()`), heterogeneity estimated and checked (`cfrst()`,
-  `ctrhon()`, `cateq()`, `catcal()`, `blproj()`), and matrix completion
-  for panels (`mcnnm()`).
-* Samples: a sample shared among strata and drawn from a seed
-  (`strsmp()`), and clusters drawn with equal chance or in proportion to
-  size, then units within them, with the design effect (`clssmp()`); both
-  return the weights `svymx()` takes.
-* The National Crime Victimization Survey, as the Bureau of Justice
-  Statistics estimates it: the household, person and incident files
-  joined with the series count (`ncvjn()`); rates, numbers of
-  victimisations and of incidents, and the share of people victimised,
-  by year, pooled years and group, with Taylor or replication standard
-  errors, intervals and BJS's reliability flag (`ncvrt()`); the
-  percentage of victimisations with a characteristic (`ncvpc()`); tests
-  of the difference between years or groups (`ncvdf()`); standard errors
-  from the published generalised variance functions (`ncvgvf()`); rates,
-  totals and percentages for states or any area, with BJS's state-level
-  evaluation criteria and tests (`ncvst()`); and the
-  trend figure of BJS's bulletins and the comparison of two methods
-  (`ncvplt()`).
-* Experiments and trials: the randomisation test with the interval it
-  gives when inverted (`rndtst()`), Latin and Graeco-Latin squares
-  (`ltnsq()`), two-level factorials and their fractions (`fct2k()`), the
-  blinding indices of James and of Bang (`blndix()`), and a trial's effect
-  adjusted for baseline covariates by Lin's regression (`rctanc()`).
-* Forensic accounting: Altman's Z and Beneish's M scores of financial
-  statements (`altz()`, `benm()`), Nigrini's digit tests beside the
-  Benford screens (`nigtst()`, `bdig()`, `bnft()`), the relative size
-  factor (`rsfac()`), round amounts and amounts just under a limit
-  (`rndnum()`) and duplicate payments (`ssdup()`): screens that say which
-  records to read, not findings.
-* Alcohol and drug use: a blood alcohol concentration from what was
-  drunk, by Widmark's formula with fixed factors or the body-water
-  factors the Canadian surveys use (`ebac()`), standard drinks by country
-  (`stddrk()`), heavy drinking and the low-risk guideline (`hvydrk()`,
-  `lrdg()`), and the scores of the AUDIT, the DAST-10, the CUDIT-R and
-  the ASSIST (`auditc()`, `dast10()`, `cudit()`, `canast()`); and the
-  average course of a substance in plasma after one or more doses by the
-  one-compartment model, with published parameters for psilocin, LSD,
-  MDMA and ketamine (`pkconc()`, an estimate, not a measurement of a
-  person), and the doses of published studies (`psydose()`).
-* Drift between releases: whether a new release of a published table
-  still looks like the last, column by column (`drfttab()`; `drftks()`,
-  `drftpsi()`, `drfthomog()`, `drftchisq()` for one column), and how often
-  such a screen fires on a table that has not changed (`drftcal()`).
-* Data from its publisher: where a dataset is now on the portal of a
-  police service, a statistical agency or a government (`ckanres()`,
-  `ckanls()`, `socres()`, `arcres()`, `scres()`), a list of sources in
-  Canada, the United States, the United Kingdom, Europe and Australia
-  (`srcls()`, `srcurl()`), a download that reports the SHA-256 of what it
-  wrote (`srcget()`), a director's report of Ontario's Special
-  Investigations Unit by its number (`ovrget()`), and the Indigenous
-  health and census tables of the open data service (`indtabs()`,
-  `indiex()`), and the FBI's Crime Data Explorer, by its interface with a
-  free key (`fbiget()`) and its bulk files (`fbiblk()`), with the
-  segments of a NIBRS file joined (`nibjn()`). The command line and the
-  Python, Go, Rust, Java and JavaScript packages run the same network
-  clients.
-* The footprint of the analysis itself: the energy a computation used and
-  its emissions on the local grid, offline, with what was assumed rather
-  than measured (`co2fp()`, `raplok()`, `co2int()`, `co2inttab()`,
-  `dtctloc()`, `fpeqv()`).
-* Officers: whether an officer's stops differ from those other officers
-  make in the same circumstances, with a false discovery rate over the
-  officers (`ibench()`).
-* Eyewitnesses: how well a lineup procedure separates culprits from
-  innocent suspects, as ROC curves, partial areas, diagnosticity and the
-  confidence-accuracy characteristic (`lnroc()`), and how fair a lineup is
-  from mock witnesses' choices (`lnsize()`).
-* Repeat victimisation: incidence, prevalence and concentration, victims
-  by number of victimisations against a Poisson count, and the time to a
-  repeat (`rptvic()`).
-* Displacement: whether crime moved from a treated area into the area
-  around it, by the weighted displacement quotient (`wdqx()`).
-* Forecasts: the risk of each cell of a grid from recent nearby incidents,
-  and how many later incidents its hot cells caught (`prohs()`).
-* Linkage: how far apart in space, time and behaviour two crimes are, and
-  the chance that they belong to one series (`lnkpr()`).
-* Recidivism that levels off: the share of people who would ever fail and
-  how soon those who fail do, by the split-population model (`spcure()`).
-* Age, period and cohort: the parts of a change in a rate that belong to
-  age, to the period and to the cohort, by the intrinsic estimator
-  (`apcie()`).
-* Scaling and ideal points of judges, courts, legislators and survey
-  respondents: Aldrich-McKelvey and Basic Space scaling, MDS and
-  unfolding, NOMINATE, Optimal Classification, IRT by EM and MCMC,
-  dynamic and ordinal IRT, Wordfish (`amscal()`, `bbscal()`, `cmdsf()`,
-  `dwnom()`, `optcls()`, `irtem()`, `cjrirt()`, `dynirt()`, `wrdfsh()` and
+Each guide takes one family of functions, shown with their examples and
+plots; `vignette("crimlab")` is the walk-through. Below, each guide with
+the first functions it shows.
+* Disparities, benchmarks and checks of a reported number: tests of
+  disparity in stops and outcomes, and checks that a published ratio or
+  table says what it is taken to say (`vodtst()`, `orrisk()`, `outtst()`,
+  `thrtst()`, `ibench()` and 6 more).
+* Forensic evidence and forensic accounting: likelihood ratios for forensic
+  comparisons, how well a system that reports them is calibrated, the plots
+  that show it, and the tests of financial statements and ledgers (`gtmp()`,
+  `lrpost()`, `cllr()`, `cllrmin()`, `lrcal()` and 55 more).
+* Forensic statistics, chapter by chapter: the methods of the *Handbook of
+  Forensic Statistics* (Banks, Kafadar, Kaye and Tackett, eds., 2020, CRC),
+  in the order of its chapters, as crimlab computes them (`smlci()`,
+  `bbxerr()`, `rndtst()`, `lrdec()`, `scrlr()` and 6 more).
+* Eyewitness identification, toxicology and taphonomy: lineup performance,
+  calibration of a toxicology method, post-mortem redistribution and the
+  time since death, and alcohol and drug use (`lnroc()`, `lnsize()`,
+  `txcal()`, `lodimp()`, `pmrrat()` and 10 more).
+* Policing, police-reported crime and deterrence: clearance rates, exposure
+  bounds, crime severity and reporting, and how inspection or arrest risk
+  deters (`clrsmp()`, `expbnd()`, `misrd()`, `rtmhs()`, `crsev()` and 8
   more).
-* Counts over time: ARIMA forecasts, Ornstein-Uhlenbeck and
-  Lotka-Volterra descriptions of a series, correlations of counts by
-  place between categories (`arimfc()`, `sarfc()`, `ousim()`, `lvfit()`,
-  `catcor()`).
-* Hot-spot maps: how many later crimes a map's hot spots caught, by the
-  hit rate, the predictive accuracy and efficiency indices and the
-  recapture rate index (`hsacc()`).
-* Ordered sentences: bounds on the outcome under each sentence and on its
-  effect, with no assumption, under monotone treatment response, under
-  monotone treatment selection and under both (`mtrbnd()`).
-* Indigenous health and wellbeing, the context of the justice system's
-  over-representation of First Nations, Metis and Inuit people: published
-  tables read with their quality flags and compared group by group
-  (`sctidy()`, `scests()`, `indgap()`, `ordcmp()`, `stdprev()`), wellness
-  beside distress and its balance (`welprof()`, `dualcont()`, `holbal()`,
-  `mhcont()`, `healchg()`, `frmaud()`), community indices (`commidx()`,
-  `cwbscr()`), the census profile (`cnsprof()`, `profshr()`, `cnsstd()`,
-  `cnscwb()`), exposure to residential schools (`genexpo()`, `exptrnd()`),
-  and the Calls to Action (`trcind()`, `trchlthgap()`, `trccmpl()`,
-  `trcprog()`), under OCAP(R) and the CARE Principles.
-* A simulated policy panel with a known effect, for the examples
-  (`polex()`).
-* Forensic statistics: black-box error rates with examiner effects, conjugate
-  posteriors, cartridge-case cell matching, DET curves, image registration and
-  correlation, meta-analysis, power, runs tests and SNP kinship.
-* Shoeprints and images: reading images, preprocessing and thresholding a
-  shoeprint, its regions and the candidates for accidentals and wear.
-* Voice comparison: reading a recording, voice activity, spectrograms,
-  cepstral features, i-vectors and the PLDA likelihood ratio.
-* Learning, continued: penalised, additive, spline, kernel, neighbour,
-  discriminant, Bayes, forest, boosting, network and support-vector learners,
-  conformal intervals, recalibration and inference after selection.
-* Spatial crime analysis: location choice, gravity models, dual kernel
-  density, network nearest neighbours, multiscale GWR, correlograms, field
-  simulation and a Poisson-lognormal CAR model.
-* Scaling: the additive constant, asymmetric proximities, correspondence
-  analysis, Procrustes, bootstrap regions, unidimensional scaling, unfolding
-  and biplots; Minkowski and dominance SMACOF with distance smoothing
-  (`smacf()`), shapes fitted to points (`shpfit()`) and the
-  line-of-sight ordering of pairs (`losord()`), with the papers'
-  perspective surfaces (`srf3d()`); the tunnelling method of Groenen and
-  Heiser (1996) for the global minimum of Minkowski stress (`smxtnl()`).
-* Queues and operations: finite and state-dependent queues, cost-optimal
-  staffing, the transient queue, fluid and Jackson networks, general service,
-  priorities and queues estimated from records.
-* Forecasts and change points: intermittent demand, exponential smoothing,
-  transfer-function ARIMA, change points and extreme values.
-* Road safety and crash models: crash-frequency and severity models, the
-  predictive method, network screening, before-after evaluation, CURE plots,
-  economic appraisal and surrogate safety measures.
-* Surveys and causal estimates: PPS, balanced and spread samples, ratio
-  estimators, entropy balancing, evidence factors and the g-formula.
-* Toxicology and taphonomy: calibration lines and values below the limit
-  of detection, postmortem redistribution, ethanol in a decomposed body,
-  the reliability of specimen matrices, the decay chain of a body and a
-  Bayesian preservation model (`txcal()`, `lodimp()`, `pmrrat()`,
-  `etohlr()`, `mtxrel()`, `tpdmc()`, `tpbhm()`).
-* Deterrence: offending under the certainty and severity of sanction, what
-  a design identifies, the inspection game and the collider bias of arrest
-  data (`detrsp()`, `dtrid()`, `inspg()`, `colarr()`).
-* Exposure and crime: the effect of a daily exposure such as air pollution
-  on counts by place and day, with fixed effects, wind and inversion
-  instruments, placebo days and the upwind and downwind design (`ppmlfe()`,
-  `ivfe()`, `ppmlcf()`, `windiv()`, `updwn()` and more).
-* Regression discontinuity: local polynomial fits at a cutoff, robust
-  intervals, placebo cutoffs and McCrary's density test (`rdloc()`,
-  `rddens()`).
-* Environmental crime: the LMDI decomposition of a count, panel fixed
-  effects, Pesaran's CD test, difference and system GMM and common
-  correlated effects (`lmdix()`, `fepnl()`, `pcdtst()`, `gmmpnl()`,
-  `ccepnl()`).
-* Geostatistics and spatial epidemiology: semivariograms, point and block
-  kriging, trend surfaces and spatial mixed models (`vgfit()`, `okrge()`,
-  `bkrig()`, `smixm()`); outbreak detection, exposure assessment,
-  ecological regression, eigenvector filtering and spatial frailty models
-  (`bayout()`, `ecolrg()`, `evfilt()`, `sfrail()`).
-* Placement volatility and alert complexity: regional moves and alert
-  configurations per person-year of a restrictive confinement release,
-  and the analysis of one on the other (`plcvol()`, `alrtcx()`, `otpyr()`,
-  `cxdml()`).
-* Police oversight reports: reports of oversight bodies coded into fields
-  by rules any agency's layout can be written in (`ovrtxt()`, `ovrsch()`,
-  `ovrpar()`).
-* Tables in and out: category codes recoded by name and checked against
-  published counts (`grdrcd()`, `vrfrcd()`), crosswalks from units to
-  regions checked three ways (`rgnmapintg()`, `rgnmapcmp()`,
-  `rgnmapalt()`), shares with Wilson intervals (`shrs()`), change tables
-  written to CSV, TSV, JSON, Markdown, HTML and PDF (`yoywr()`), and text
-  transliterated to ASCII (`toascii()`).
-* Summary statistics computed by the compiled core, the same in every
-  language: means, spreads, quantiles, ranks, weights and draws (`cmn()`,
-  `cqnt()`, `cspr()` and more).
-* Plots: a `plot()` method for every result with something to draw, shared
-  palettes and look (`plotopt()`, `blpal()`), and general plots of
-  distributions, concentration and series over time (`plotlrnz()`,
-  `plotrdg()`, `plotcal()`).
+* Queues, staffing and patrol allocation: how many call-takers, dispatchers
+  and patrol officers a demand curve needs (`erlq()`, `erlstf()`,
+  `erlpri()`, `ptstaf()`, `shmin()` and 2 more).
+* Road safety: exposure, screening and before-after: traffic enforcement and
+  road-safety analysis as in the AASHTO *Highway Safety Manual* (1st ed.,
+  2010) (`trfx()`, `trfgr()`, `crtrt()`, `crsev()`, `nbreg()` and 3 more).
+* Corrections, custody and court flow: incapacitation, bounds on sentence
+  effects, stock and flow in custody and court backlogs, and segregation
+  against the Mandela Rules (`incap()`, `incapr()`, `sellab()`, `losbnd()`,
+  `sntbnd()` and 12 more).
+* Placement volatility and alert complexity: how often a person in custody
+  is moved within a year, how many alerts a record carries, and what follows
+  from both (`plcvol()`, `alrtcx()`, `otpyr()`, `cntmix()`, `cxvol()` and 3
+  more).
+* Courts, sentencing and the life course: judge-leniency designs, sentencing
+  models, the age-crime curve, cumulative risk and the justice pipeline
+  (`jdgiv()`, `jmono()`, `mmshr()`, `pscred()`, `gologt()` and 21 more).
+* Networks of co-offending: building a co-offending network and measuring
+  who is central in it (`coofg()`, `ntdeg()`, `ntbtw()`, `ntcls()`,
+  `ntevc()` and 6 more).
+* Spatial geometry and centrography: distances, projections, centres,
+  ellipses and the other geometry that spatial analysis of crime starts from
+  (`hvdist()`, `cgstat()`, `cgmedn()`, `webpt()`, `sdell()` and 29 more).
+* Spatial crime analysis: hot spots, clusters and near repeats: hot spots,
+  clustering, scan statistics, near-repeat tests and surfaces of crime
+  density (`knxnr()`, `kdsurf()`, `dbscn()`, `hsper()`, `ebshr()` and 33
+  more).
+* CrimeStat-style spatial analysis: the routines of Levine's *CrimeStat IV*
+  manual (version 4.02, National Institute of Justice), chapter by chapter,
+  on one simulated incident pattern (`cgstat()`, `gmoran()`, `nnidx()`,
+  `fzmode()`, `nnhclu()` and 5 more).
+* Geostatistics and spatial epidemiology: variograms and kriging, and
+  area-level models of rates with spatial dependence (`vgemp()`, `vgfit()`,
+  `okrge()`, `bkrig()`, `krigcv()` and 19 more).
+* Risk tools and predictive policing: fairness of a risk score across
+  groups, its calibration, and audits of a predictive-policing rule
+  (`fairdf()`, `tmpaud()`, `calaud()`, `scrdsp()`, `lipaud()` and 32 more).
+* Risk forecasts with statistical learning: forecasting a binary outcome
+  (failure on release) from criminal-history predictors with the procedures
+  of Berk (2016) (`cartr()`, `rfcls()`, `cnftab()`, `sgbst()`, `xpimp()` and
+  1 more).
+* Counts, rates, concentration and published tables: count regression,
+  standardised rates, cross-tables, concentration of crime, the dark figure,
+  and tables published in bands (`cntreg()`, `grprr()`, `dastd()`,
+  `sirex()`, `ctabx()` and 11 more).
+* Change tables, drift between releases and region maps: year-over-year
+  tables in several formats, tests that a new release of data still looks
+  like the last, and checks of a region map (`yoysmry()`, `yoywr()`,
+  `drftks()`, `drftpsi()`, `drftchisq()` and 4 more).
+* Describing a table and keeping its categories whole: profiles of a data
+  frame, frequency and correlation tables, and guards against categories
+  that change silently (`profcols()`, `inlhist()`, `freqtbl()`, `cortbl()`,
+  `topcors()` and 20 more).
+* Learners, presets and data larger than memory: penalised regression and
+  forests written in the package, checks before a model is fitted, and
+  summaries of data read in one pass (`enpath()`, `lgtreg()`, `rfor()`,
+  `suplrn()`, `cartr()` and 31 more).
+* Causal estimates and regression discontinuity: double machine learning,
+  balance, sensitivity of an estimate to what was not measured, and
+  regression discontinuity (`dmlx()`, `ulcate()`, `cbatt()`, `smdbal()`,
+  `evlx()` and 22 more).
+* Experiments and policy evaluation: randomisation, power, falsification
+  tests, difference-in-differences, event studies and synthetic controls
+  (`rndalc()`, `blkprm()`, `pwranv()`, `pwrsim()`, `falsctl()` and 16 more).
+* Events in time: contagion, trends and operations: self-exciting processes,
+  trends, change points, survival, forecasts and the other methods for
+  events in time (`hwkfit()`, `hwkres()`, `hwksim()`, `trndrr()`, `stpcp()`
+  and 29 more).
+* Surveys and summary statistics: survey estimates with their design, and
+  the summary statistics the rest of the package is built on (`svymx()`,
+  `svypci()`, `svyqual()`, `rscchi()`, `strsmp()` and 21 more).
+* Indigenous health and wellbeing: tables of First Nations, Inuit and Métis
+  health and wellbeing (`sctidy()`, `scests()`, `qltyrcd()`, `limfrom()`,
+  `indgap()` and 21 more).
+* Air pollution and the footprint of a computation: dispersion of a
+  pollutant, the health burden attributed to it, and the energy and carbon
+  cost of running an analysis (`plmfld()`, `attrfrac()`, `mortdisp()`,
+  `polbrdn()`, `polbrdarea()` and 6 more).
+* Environmental exposure and crime: designs that estimate the effect of an
+  environmental exposure on crime (`ppmlfe()`, `ivfe()`, `ppmlcf()`,
+  `expgmm()`, `windiv()` and 19 more).
+* Environmental crime, panels and search and rescue: panel models and tests
+  used for environmental crime, and the search theory behind a
+  search-and-rescue plan (`lmdix()`, `fepnl()`, `pcdtst()`, `gmmpnl()`,
+  `wsctst()` and 3 more).
+* Scaling and ideal points: agreement scores and the scaling methods that
+  place voters, judges or items on a line or in a plane (`votagr()`,
+  `amscal()`, `bbscal()`, `optcls()`, `ordocl()` and 58 more).
+* Multidimensional scaling and its uncertainty: classical, metric and
+  ordinal scaling, Procrustes comparison, individual differences and
+  bootstrap uncertainty (`procrs()`, `indscl()`, `scboot()`).
+* Police oversight reports and open data: reading the text of police
+  oversight reports into fields, and loading tables of the project's open
+  data service (`ovrtxt()`, `ovrdte()`, `ovrsch()`, `ovrpar()`, `ovrsoc()`
+  and 8 more).
+* Shoeprints, images and voice comparison: shoeprint and image comparison,
+  and the likelihood ratios of forensic voice comparison (`pngrd()`,
+  `svgpng()`, `pnmrd()`, `shprep()`, `thrbin()` and 11 more).
+* Police operations, traffic and crash models: operations and traffic data
+  of a police service, road safety screening and the models of crash counts
+  and severity (`erlq()`, `erlcmp()`, `erlcyc()`, `erlinf()`, `erlrel()` and
+  46 more).
+* Plot helpers, proofs and the rest: the plot helpers shared by the package,
+  the theorems behind a function, and the functions no other guide holds
+  (`plotevgrid()`, `plotcoh()`, `proof()`, `updchk()`, `hwpwr()`).
 
 ## Algorithms
 
@@ -904,6 +609,9 @@ here; the Fedora community, and especially its system administrators,
 for their help with COPR; the maintainers of the CRAN Task Views and of
 the distributions' package collections who answered and reviewed the
 requests; and everyone who reviewed this work before it was a package.
+
+Thanks to the University of Toronto Libraries for access to the literature
+this package draws on.
 
 ## Citation
 
