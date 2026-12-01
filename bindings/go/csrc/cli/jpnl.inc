@@ -2160,10 +2160,14 @@ inline bool ncvcov(Ctx &c, Val &out, Ncrit &cr) {
   f.add("sub", ncvlv(t["sub"], ss, so));
   std::vector<double> r(t.n), k(t.n);
   cr.fl.assign(t.n, 0);
+  // the cut points as doubles, as R compares them: a literal such as 1.1
+  // is evaluated in the 80 bits of x87 (FLT_EVAL_METHOD 2), above the
+  // double 1.1, so a ratio of exactly 1.1 (2200 / 2000) was coded 1
+  static const double c05 = 0.5, c075 = 0.75, c09 = 0.9, c11 = 1.1, c125 = 1.25, c15 = 1.5;
   for (std::size_t i = 0; i < t.n; ++i) {
     r[i] = wt[i] / ctl[i];
     const double x = r[i];
-    k[i] = x < 0.9 ? (x < 0.5 ? -3 : x < 0.75 ? -2 : -1) : (x <= 1.1 ? 0 : x <= 1.25 ? 1 : x <= 1.5 ? 2 : 3);
+    k[i] = x < c09 ? (x < c05 ? -3 : x < c075 ? -2 : -1) : (x <= c11 ? 0 : x <= c125 ? 1 : x <= c15 ? 2 : 3);
     cr.fl[i] = k[i] != 0;
   }
   f.num("wt", wt);
@@ -3494,12 +3498,22 @@ inline void gbout(const Gb &m, const Gbfit &f, const Pp &a, Val &out) {
     cnt[b] += 1;
   }
   for (std::size_t j = 0; j < k; ++j) {
-    std::vector<double> t;
+    // 1 - avepp as the mean posterior of the other groups (as gbtrj()):
+    // 1 - pp near pp = 1 kept only the last digits of pp
+    std::vector<double> t, u;
     for (std::size_t i = 0; i < n; ++i) {
-      if (g[i] == sat<int>(j) + 1) t.push_back(f.tau[j][i]);
+      if (g[i] != sat<int>(j) + 1) continue;
+      t.push_back(f.tau[j][i]);
+      for (std::size_t l = 0; l < k; ++l) {
+        if (l != j) u.push_back(f.tau[l][i]);
+      }
     }
-    if (cnt[j] > 0) pp[j] = plsum(t) / cnt[j];
-    if (k > 1) occ[j] = (pp[j] / (1 - pp[j])) / (p.pi[j] / (1 - p.pi[j]));
+    double qq = NA;
+    if (cnt[j] > 0) {
+      pp[j] = plsum(t) / cnt[j];
+      qq = plsum(u) / cnt[j];
+    }
+    if (k > 1) occ[j] = (pp[j] / qq) / (p.pi[j] / (1 - p.pi[j]));
   }
   double ent = NA;
   if (k > 1) {

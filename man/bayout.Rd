@@ -39,10 +39,14 @@ their number, the posterior predictive distribution of the count
   \mathrm{prob} = \frac{n}{n + 1}\right),}{x_t ~ NegBin(size = s + 1/2,
   prob = n / (n + 1)),}
 as \code{\link[stats:qnbinom]{stats::qnbinom()}} names its parameters; its \eqn{1 - \alpha}{1 -
-alpha} quantile is the upper bound \code{ub}, and a count above it raises an
-alarm (\eqn{x_t > \mathrm{ub}}{x_t > ub}, strict, as the surveillance
-code does; Hoehle 2007, sec. 3.1, and the package manual write
-\eqn{\ge}{>=}). Notation: counts
+alpha} quantile is the upper bound \code{ub} (the smallest count whose
+predictive distribution function is at least \eqn{1 - \alpha}{1 -
+alpha}), and a count strictly above it raises an alarm:
+\eqn{\mathrm{alarm}_t = 1\{x_t > \mathrm{ub}\}}{alarm_t = [x_t > ub]},
+so a count equal to \code{ub} raises none. This is the rule of the code of
+\code{surveillance::algo.bayes()}; Hoehle (2007, sec. 3.1) and the package
+manual write the rule as \eqn{x_t \ge \mathrm{ub}}{x_t >= ub}, which
+alarms at equality as well. Notation: counts
 \eqn{x_1, \dots, x_n}{x_1, ..., x_n}, \eqn{f} = \code{freq}; the reference
 set of \eqn{t} is \eqn{\{t - w, \dots, t - 1\}}{{t - w, ..., t - 1}}
 (with \code{acty}) and \eqn{\{t - i f - w, \dots, t - i f + w\}}{{t - i f

@@ -186,11 +186,13 @@ if (.Platform$OS.type != "windows") {
     Sys.setenv(R_USER_CACHE_DIR = old)
 }
 \donttest{
-# the project's service: needs the internet
+# the project's service: needs the internet (offline: a message, NULL)
 tabs <- odls()
-head(tabs[, c("key", "rows")])
-x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])
-str(x)
+if (!is.null(tabs)) {
+  print(head(tabs[, c("key", "rows")]))
+  x <- odtab(tabs$key[!is.na(tabs$sha256)][1L])
+  str(x)
+}
 }
 }
 \references{

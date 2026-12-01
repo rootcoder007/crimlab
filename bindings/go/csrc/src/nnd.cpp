@@ -81,16 +81,21 @@ int clab_nnidx(const double *x, const double *y, int n, const double *win,
     o[5] = std::sqrt(v > 0.0 ? v : 0.0);
     ck *= (2.0 * (k + 1) + 1.0) / (2.0 * (k + 1));
   }
-  // order 1: Donnelly's expectation and the Clark-Evans standard error
+  // order 1: Donnelly's expectation and variance of the mean (Dixon 2006,
+  // eqs 6 and 7) and the Clark-Evans standard error
   double *e = out + 6 * kmax;
-  const double ed = 0.5 / std::sqrt(lam) + (0.0514 + 0.0412 / std::sqrt(n)) *
-                                               perim / n;
+  const double dn = static_cast<double>(n);
+  const double ed = 0.5 / std::sqrt(lam) + (0.0514 + 0.0412 / std::sqrt(dn)) *
+                                               perim / dn;
   const double se = std::sqrt((4.0 - cgeo::pi) / (4.0 * cgeo::pi * lam)) /
-                    std::sqrt(static_cast<double>(n));
+                    std::sqrt(dn);
+  const double sed = std::sqrt(0.0703 * area / (dn * dn) +
+                               0.037 * perim * std::sqrt(area) /
+                                   (dn * dn * std::sqrt(dn)));
   e[0] = ed;
   e[1] = out[0] / ed;
   e[2] = (out[0] - out[1]) / se;
-  e[3] = (out[0] - ed) / se;
+  e[3] = (out[0] - ed) / sed;
   if (nsim > 0) {
     // Monte Carlo test: n uniform points in the rectangle, nsim times
     double *sx = sim, *sy = sim + n;

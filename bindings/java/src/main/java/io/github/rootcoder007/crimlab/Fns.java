@@ -16714,13 +16714,23 @@ public final class Fns {
    * (Thompson 1956), 'ratio' is rbar_k / E(r_k) (below 1: clustered,
    * above 1: regular), and for the first order
    *
-   * E_D = 0.5 / sqrt(lambda) + (0.0514 + 0.0412 / sqrt(n))
-   *   P / n, se = sqrt((4 - pi) / (4 pi lambda n)), z = (rbar_1 - E) / se,
+   * E_D =
+   *   0.5 / sqrt(lambda) + (0.0514 + 0.0412 / sqrt(n)) P / n, se = sqrt((4 -
+   *   pi) / (4 pi lambda n)), se_D = sqrt(0.0703 A / n^2 + 0.037 P A^(1/2) /
+   *   n^(5/2)),
    *
-   * with E the plain or Donnelly expectation (Clark and Evans 1954;
-   * Donnelly 1978, as given in Dixon 2006, eq. 6, p. 2; checked against
-   * Dixon 2013, eqs. 3-5, p. 2, and the example on p. 5). The Monte
-   * Carlo p-values are (1 + #{rbar* &lt;= rbar}) / (1 + B) against
+   *       z = (rbar_1 - E(r_1)) / se, z_c = (rbar_1 - E_D) / se_D
+   *
+   * (Clark and Evans 1954; Donnelly's 1978 edge-corrected mean and
+   * variance of rbar_1 as given in Dixon 2006, eqs 6 and 7, p. 2;
+   * checked against Dixon 2013, eqs. 3-5, p. 2, and the example on p.
+   * 5). Dixon prints the coefficient of P / n^(3/2) as 0.041; the code
+   * keeps 0.0412, the constant of 'clarkevans()' in the
+   * spatstat.explore package; the two expectations differ by 2e-4 P /
+   * n^(3/2), and both give Dixon's (2013) worked examples (630 trees in
+   * a 200 m by 50 m plot: E_D 2.034 m, standard error 0.044 m; 91
+   * cypress trees: 5.55 m and 0.33 m) to their printed digits. The
+   * Monte Carlo p-values are (1 + #{rbar* &lt;= rbar}) / (1 + B) against
    * clustering and (1 + #{rbar* &gt;= rbar}) / (1 + B) against regularity,
    * over the B = 'nsim' simulated patterns. Notation: r_ik the distance
    * from point i to its k-th nearest other point. Algorithm: a grid
@@ -16738,8 +16748,9 @@ public final class Fns {
    * regularity, 'NaN' without simulations) and 'sd' (the standard
    * deviation of one k-th distance under CSR). 'ce', a named vector for
    * the first order: 'donnelly' (the edge-corrected expectation),
-   * 'ratio' (the index against it), 'z' and 'zc' (the Clark-Evans z
-   * statistics about the uncorrected and the corrected expectation).
+   * 'ratio' (the index against it), 'z' (the Clark-Evans z statistic:
+   * the uncorrected expectation and standard error) and 'zc' (about
+   * Donnelly's expectation, with Donnelly's standard error 'se_D').
    * 'dist', 'NULL' unless 'dist = TRUE', then a matrix with one row per
    * point (input order) and one column per order. Distances are in the
    * unit of the coordinates.
@@ -42311,19 +42322,23 @@ public final class Fns {
    *          x_t ~ NegBin(size = s + 1/2, prob = n / (n + 1)),
    *
    * as 'stats::qnbinom()' names its parameters; its 1 - alpha quantile
-   * is the upper bound 'ub', and a count above it raises an alarm (x_t
-   * &gt; ub, strict, as the surveillance code does; Hoehle 2007, sec. 3.1,
-   * and the package manual write &gt;=). Notation: counts x_1, ..., x_n, f
-   * = 'freq'; the reference set of t is {t - w, ..., t - 1} (with
-   * 'acty') and {t - i f - w, ..., t - i f + w}, i = 1, ..., b.
-   * Algorithm: one sum per time and the negative binomial quantile, no
-   * iteration; a time whose reference set is empty or runs before the
-   * series is refused. Assumptions: the reference counts are Poisson
-   * with the same mean as x_t (no trend, no outbreak in the past
-   * windows); a trend or a past outbreak raises the bound. An alarm
-   * says the count is unusual against its own past, a reason to look at
-   * the records, not evidence of a cause. The series may be calls for
-   * service, emergency visits or reported crimes of one kind.
+   * is the upper bound 'ub' (the smallest count whose predictive
+   * distribution function is at least 1 - alpha), and a count strictly
+   * above it raises an alarm: alarm_t = [x_t &gt; ub], so a count equal to
+   * 'ub' raises none. This is the rule of the code of
+   * 'surveillance::algo.bayes()'; Hoehle (2007, sec. 3.1) and the
+   * package manual write the rule as x_t &gt;= ub, which alarms at
+   * equality as well. Notation: counts x_1, ..., x_n, f = 'freq'; the
+   * reference set of t is {t - w, ..., t - 1} (with 'acty') and {t - i
+   * f - w, ..., t - i f + w}, i = 1, ..., b. Algorithm: one sum per
+   * time and the negative binomial quantile, no iteration; a time whose
+   * reference set is empty or runs before the series is refused.
+   * Assumptions: the reference counts are Poisson with the same mean as
+   * x_t (no trend, no outbreak in the past windows); a trend or a past
+   * outbreak raises the bound. An alarm says the count is unusual
+   * against its own past, a reason to look at the records, not evidence
+   * of a cause. The series may be calls for service, emergency visits
+   * or reported crimes of one kind.
    *
    * Arguments:
    *

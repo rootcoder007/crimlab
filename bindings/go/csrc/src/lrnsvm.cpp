@@ -137,6 +137,88 @@ int svmfit(const SvmIn &in, SvmOut &o) {
     const double di = a[i] - oi, dj = a[j] - oj;
     for (int t = 0; t < n; ++t) G[t] += in.y[t] * (yi * Ki[t] * di + yj * Kj[t] * dj);
   }
+  // The decomposition stops once the largest violation of the optimality
+  // conditions falls below eps, anywhere within eps of the optimum, and
+  // where it stops follows the last bits of exp(): on FreeBSD's libm the
+  // decision values of the reference case moved by 5e-7. A converged fit
+  // is therefore finished exactly: with the rows at a bound held there, the
+  // free multipliers solve the optimality conditions, a linear system
+  // (Q_FF a_F + y_F nu = 1 - Q_FB a_B, y_F'a_F = -y_B'a_B). The solution
+  // is kept when it lies inside the box; else the decomposition's stands.
+  // ponytail: up to 1000 free rows and 5000 rows (a dense solve), beyond
+  // that the decomposition's answer to eps
+  if (it < in.maxit && n <= 5000) {
+    std::vector<int> F;
+    for (int t = 0; t < n; ++t) {
+      if (a[t] > 0.0 && a[t] < in.c[t]) F.push_back(t);
+    }
+    const int m = static_cast<int>(F.size());
+    if (m > 0 && m <= 1000) {
+      const int w = m + 1;
+      std::vector<double> A(static_cast<std::size_t>(w) * (w + 1), 0.0);
+      auto at = [&](int r, int c) -> double & { return A[static_cast<std::size_t>(r) * (w + 1) + c]; };
+      double rb = 0.0;
+      for (int t = 0; t < n; ++t) {
+        if (a[t] >= in.c[t]) rb -= in.y[t] * a[t];
+      }
+      for (int r = 0; r < m; ++r) {
+        const int t = F[r];
+        double rhs = 1.0;
+        for (int u = 0; u < n; ++u) {
+          if (a[u] >= in.c[u]) rhs -= in.y[t] * in.y[u] * K(t, u) * a[u];
+        }
+        for (int c = 0; c < m; ++c) at(r, c) = in.y[t] * in.y[F[c]] * K(t, F[c]);
+        at(r, m) = in.y[t];
+        at(r, w) = rhs;
+        at(m, r) = in.y[t];
+      }
+      at(m, w) = rb;
+      double big = 0.0;
+      for (double v : A) big = std::fmax(big, std::fabs(v));
+      bool ok = true;
+      for (int c = 0; c < w && ok; ++c) {
+        int pv = c;
+        for (int r = c + 1; r < w; ++r) {
+          if (std::fabs(at(r, c)) > std::fabs(at(pv, c))) pv = r;
+        }
+        if (!(std::fabs(at(pv, c)) > 1e-12 * big)) {
+          ok = false;
+          break;
+        }
+        if (pv != c) {
+          for (int k = c; k <= w; ++k) std::swap(at(c, k), at(pv, k));
+        }
+        for (int r = c + 1; r < w; ++r) {
+          const double f = at(r, c) / at(c, c);
+          if (f == 0.0) continue;
+          for (int k = c; k <= w; ++k) at(r, k) -= f * at(c, k);
+        }
+      }
+      std::vector<double> sol(static_cast<std::size_t>(w));
+      for (int r = w - 1; r >= 0 && ok; --r) {
+        double v = at(r, w);
+        for (int k = r + 1; k < w; ++k) v -= at(r, k) * sol[k];
+        sol[r] = v / at(r, r);
+      }
+      for (int r = 0; r < m && ok; ++r) {
+        const double c = in.c[F[r]];
+        // a multiplier that sits at a bound at the optimum solves to
+        // within rounding of it: held at the bound
+        if (sol[r] < -1e-9 * c || sol[r] > c * (1 + 1e-9)) ok = false;
+        sol[r] = std::fmin(std::fmax(sol[r], 0.0), c);
+      }
+      if (ok) {
+        for (int r = 0; r < m; ++r) a[F[r]] = sol[r];
+        for (int t = 0; t < n; ++t) {
+          double g = -1.0;
+          for (int u = 0; u < n; ++u) {
+            if (a[u] > 0.0) g += in.y[t] * in.y[u] * K(t, u) * a[u];
+          }
+          G[t] = g;
+        }
+      }
+    }
+  }
   // rho: the mean of y_t G_t over the free rows, else the middle of the
   // feasible interval (LIBSVM's calculate_rho)
   double ub = HUGE_VAL, lb = -HUGE_VAL, sf = 0.0;
