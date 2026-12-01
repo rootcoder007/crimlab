@@ -17,6 +17,6 @@ test_that("the outcome matrix: named columns of 0, 1 and NA", {
   expect_identical(colnames(y), "y")
   expect_identical(dim(.j2ym(data.frame(a = 0:1, b = 1:0), "f", 2)), c(2L, 2L))
   expect_error(.j2ym(c(2, 0), "f", 2), "0 or 1, one row per case, 2")
-  m <- cbind(a = 0:1, a = 1:0)
+  m <- matrix(c(0:1, 1:0), 2L, dimnames = list(NULL, c("a", "a")))
   expect_error(.j2ym(m, "f", 2), "must have distinct names")
 })

@@ -48,7 +48,7 @@ test_that("opacity 0 and stroke-opacity 0 draw nothing", {
 test_that("a negative dash turns the dashes off", {
   a <- '<path d="M0 5.5H10" stroke="#000000" stroke-width="1"'
   g <- grey(doc(paste0(a, ' stroke-dasharray="2 -1"/>')))
-  expect_equal(g, grey(doc(paste0(a, "/>"))), tolerance = 0)
+  expect_equal(g, grey(doc(sprintf("%s/>", a))), tolerance = 0)
   d <- grey(doc(paste0(a, ' style="stroke-dasharray:2 2;',
                        'stroke-dashoffset:1;stroke-miterlimit:8"/>')))
   expect_true(any(d[6, ] == 1))
@@ -71,7 +71,8 @@ test_that("a path stops at a command it does not read", {
 
 test_that("comments, CDATA, processing and DOCTYPE parts are skipped", {
   s <- paste0("<?xml version=\"1.0\"?><!DOCTYPE svg>",
-              sub("<svg", "<!-- a -->\n<svg", doc(paste0("<!-- x -->", blk))))
+              sub("<svg", "<!-- a -->\n<svg", doc(paste0("<!-- x -->", blk)),
+                  fixed = TRUE))
   expect_equal(grey(s), grey(doc(blk)), tolerance = 0)
 })
 

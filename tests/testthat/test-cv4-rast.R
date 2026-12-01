@@ -22,7 +22,7 @@ test_that("a dash offset past the first dash starts in the gap", {
 
 test_that("dashes too short to draw leave the line solid", {
   g <- grey(doc(paste0(ln, ' stroke-dasharray="0.001 0.001"/>')))
-  expect_equal(g, grey(doc(paste0(ln, "/>"))), tolerance = 0)
+  expect_equal(g, grey(doc(sprintf("%s/>", ln))), tolerance = 0)
 })
 
 test_that("a square cap extends the line by half its width", {
@@ -34,7 +34,7 @@ test_that("a square cap extends the line by half its width", {
 
 test_that("a zero-length subpath draws only with a round or square cap", {
   z <- '<path d="M5 5L5 5" stroke="#000000" stroke-width="2"'
-  expect_equal(grey(doc(paste0(z, "/>"))), matrix(1, 10, 10), tolerance = 0)
+  expect_equal(grey(doc(sprintf("%s/>", z))), matrix(1, 10, 10), tolerance = 0)
   # a round cap: a dot centred on the point
   g <- grey(doc(paste0(z, ' stroke-linecap="round"/>')))
   expect_lt(min(g), 1)
@@ -48,7 +48,7 @@ test_that("a zero-length subpath draws only with a round or square cap", {
 
 test_that("a bevel join covers less than a miter join", {
   pl <- '<path d="M1 8L5 2L9 8" fill="none" stroke="#000000" stroke-width="2"'
-  mi <- grey(doc(paste0(pl, "/>")))
+  mi <- grey(doc(sprintf("%s/>", pl)))
   bv <- grey(doc(paste0(pl, ' stroke-linejoin="bevel"/>')))
   expect_gt(sum(bv), sum(mi))
 })

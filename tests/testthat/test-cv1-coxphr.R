@@ -22,7 +22,7 @@ test_that("the covariates come as a matrix, a list or a data frame", {
 test_that("coxphr() refuses malformed covariates in words", {
   d <- cxd()
   e <- function(x, msg) expect_error(coxphr(d$t, d$e, x), msg, fixed = TRUE)
-  e(data.frame(a = d$a, a = d$z, check.names = FALSE),
+  e(stats::setNames(data.frame(d$a, d$z), c("a", "a")),
     "`x` has two columns named a")
   e(list(a = d$a, z = d$z[-1L]), "`x` must be columns of one length")
   e(data.frame(a = d$a, z = replace(d$z, 2L, Inf)),

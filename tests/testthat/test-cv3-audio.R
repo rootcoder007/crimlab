@@ -8,7 +8,7 @@ wav2 <- function(l, r, rate = 8000) {
   writeChar("RIFF", con, eos = NULL)
   writeBin(36L + nb, con, size = 4, endian = "little")
   writeChar("WAVEfmt ", con, eos = NULL)
-  writeBin(c(16L), con, size = 4, endian = "little")
+  writeBin(16L, con, size = 4, endian = "little")
   writeBin(c(1L, 2L), con, size = 2, endian = "little")
   writeBin(c(as.integer(rate), as.integer(rate) * 4L), con, size = 4,
            endian = "little")
