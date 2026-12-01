@@ -4054,7 +4054,8 @@ int clab_shrs(const double *cnt, int k, double tot, double conf, double *share, 
  * spaced probabilities (every distinct quantile when fewer than three),
  * both rounded to 12 significant digits first, right-closed with open
  * ends; px and py hold at most bins + 2 values; returns the number of
- * bins. clab_psi: out[2], the population stability index sum (p - q)
+ * bins. A NaN in x or y falls in no bin and is counted in the last (the
+ * R and command-line callers drop NaN first). clab_psi: out[2], the population stability index sum (p - q)
  * log(p / q), each share floored at eps, and the Jensen-Shannon
  * divergence (Lin 1991, doi:10.1109/18.61115) in nats. clab_chig: out[3],
  * Pearson's goodness-of-fit sum of the counts o against e scaled to
