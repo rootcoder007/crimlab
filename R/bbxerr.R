@@ -10,6 +10,10 @@
 #' conclusion, and, with examiners identified, intervals from resampling
 #' examiners.
 #'
+#' Errors: lengths that differ; a truth that is not logical or 0/1; no
+#' mated or no non-mated response; missing values without `narm`; `nboot`
+#' above 0 without `examiner`.
+#'
 #' @section Setting and notation:
 #' Each response has a truth (mated: same source, or non-mated) and a
 #' conclusion: `pos` (identification), `neg` (exclusion) or anything else
@@ -72,17 +76,18 @@
 #'
 #' @section Assumptions:
 #' Responses independent for the binomial intervals; the study's pairs and
-#' examiners represent casework. No choice of denominator is neutral: the
-#' three are reported side by side so a reader can see what the choice
-#' does. A beta-binomial model of examiner heterogeneity is not fitted.
+#' examiners represent casework. No choice of denominator is neutral: one
+#' call reports one `inc`, so run the three side by side to see what the
+#' choice does. A beta-binomial model of examiner heterogeneity is not fitted.
 #'
 #' @param truth Whether each pair is mated: `TRUE`/`FALSE` or 1/0.
 #' @param call The conclusion of each response: labels.
-#' @param examiner `NULL`, or the examiner of each response: labels.
+#' @param examiner `NULL` (no resampling of examiners), or the examiner of
+#'   each response: labels.
 #' @param pos,neg The labels of an identification and of an exclusion.
 #'   Defaults `pos = "id"`, `neg = "excl"`.
-#' @param inc How inconclusives count: `"exclude"`, `"include"` or
-#'   `"error"`.
+#' @param inc How inconclusives count: `"exclude"` (the default),
+#'   `"include"` or `"error"`.
 #' @param level The confidence level. Default `0.95`.
 #' @param nboot The number of examiner resamples, 0 for none. Default `0`.
 #' @inheritParams alfreq
@@ -91,12 +96,8 @@
 #'   `est`, `lo`, `hi`, `up`, and `blo`, `bhi` with resampling); `lr`, a data
 #'   frame (`kind` `"lr+"`/`"lr-"`, `est`, `lo`, `hi`, `meth`); `cat`, a data
 #'   frame (`call`, in byte order, `mated`, `nonmated`, `lr`, `lo`, `hi`);
-#'   `inc`; `seed`
-#'   (`NULL` without resampling).
-#'
-#'   Errors: lengths that differ; a truth that is not logical or 0/1; no
-#'   mated or no non-mated response; missing values without `narm`;
-#'   `nboot` above 0 without `examiner`.
+#'   `inc`; `seed`, the seed of the resampling (drawn when `seed` is
+#'   `NULL`; `NULL` without resampling).
 #' @references
 #'   Kaye, D. H. (2020). Frequentist methods for statistical inference. In
 #'   Banks, D., Kafadar, K., Kaye, D. H. and Tackett, M. (eds.), *Handbook of

@@ -10,6 +10,8 @@
 #' (Neumann et al. 2021, sec. 13.5.3, Table 13.4) for the examiner level of
 #' dependence, not for the dependence between test items.
 #'
+#' Errors: those of [bbxerr()]; no `examiner`; `ngrid` out of range.
+#'
 #' @section Setting and notation:
 #' Within one truth class (mated or non-mated) and one conclusion
 #' \eqn{c}, examiner \eqn{j = 1, \dots, J}{j = 1, ..., J} gave \eqn{y_j}
@@ -47,7 +49,7 @@
 #' median is interpolated within its cell (mass uniform in the logit);
 #' the HPD interval is the span of the highest cells holding `level`,
 #' which assumes a unimodal marginal, with a resolution of one cell
-#' (\eqn{28.2 / \mathrm{ngrid}}{28.2 / ngrid} on the logit scale). Mass
+#' (\eqn{32.2 / \mathrm{ngrid}}{32.2 / ngrid} on the logit scale). Mass
 #' outside the grid is ignored. \eqn{O(\mathrm{ngrid}^2 \times
 #' \text{pairs})}{O(ngrid^2 pairs)} per category.
 #'
@@ -59,15 +61,14 @@
 #' 0, where few events carry little information.
 #'
 #' @inheritParams bbxerr
-#' @param examiner The examiner of each response: labels.
+#' @param examiner The examiner of each response: labels (required; the
+#'   `NULL` default is refused).
 #' @param ngrid The grid points per parameter: a whole number from 20 to
 #'   2000. Default `100`.
 #' @return A list: `tab`, a data frame with one row per truth class and
 #'   conclusion (`truth` `"mated"`/`"nonmated"`, `call` in byte order, `x`,
 #'   `n`, `nexam` (examiners with responses in the class), `raw`, `est`,
 #'   `mean`, `lo`, `hi`); `level`; `ngrid`.
-#'
-#'   Errors: those of [bbxerr()]; no `examiner`; `ngrid` out of range.
 #' @references
 #'   Neumann, C., Hendricks, J. and Ausdemore, M. (2020). Statistical
 #'   support for conclusions in fingerprint examinations. In Banks, D.,
