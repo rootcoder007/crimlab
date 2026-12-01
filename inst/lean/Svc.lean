@@ -15,9 +15,9 @@
     * ebwt(): at a zero of the dual gradient ∑ q e^(l'G) G = 0 the
       normalised weights are non-negative, sum to 1 and balance G (eb_mom).
 
-  Not proved here: the runs-test laws of runtst(), the chi-square tail of
-  evfac(), convexity of the entropy-balancing dual, Lohr's variance in
-  svyrat().
+  Not proved here: convexity of the entropy-balancing dual, Lohr's variance
+  in svyrat(). The runs-test laws of runtst() are in Runs, Rud and Rud2; the
+  law of evfac(), Fisher's method (τ = 1) included, in Tpm2.
 -/
 import Mathlib
 import Base

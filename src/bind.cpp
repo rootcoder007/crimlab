@@ -3400,6 +3400,9 @@ const Thm thms[] = {
     {"evfac", "Tpm2", "tpm_law"},
     {"evfac", "Tpm2", "vol_tset"},
     {"evfac", "Tpm2", "tot_mem"},
+    {"runtst", "Rud2", "ud_count"},
+    {"runtst", "Rud2", "cp_G"},
+    {"runtst", "Rud2", "sg_aux"},
 };
 constexpr int nthm = sizeof thms / sizeof thms[0];
 }  // namespace
