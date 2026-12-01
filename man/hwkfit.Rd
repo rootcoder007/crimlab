@@ -61,8 +61,7 @@ times of shootings, burglaries or calls for service, by maximum
 likelihood: a background rate and, on top of it, a rise in the rate
 after each event that dies away with the time since. The fitted
 branching ratio \code{eta} is the expected number of events each event
-triggers; it says how much of the record is contagion rather than
-background.
+triggers; it says how much of the record is contagion rather than background.
 }
 \details{
 The intensity is \deqn{\lambda(t) = \nu(t) + \eta \sum_{t_j < t} g(t -

@@ -23,8 +23,7 @@ A list: \code{tab}, a data frame with one row per target (\code{to},
 \code{value}); \code{map}, one row per source (\code{from}; \code{to}, the target of its
 largest share, the first of ties; \code{share}, that share; \code{wsum}, the sum
 of its shares, 1 when nothing is lost or counted twice); \code{lost}, the
-total of the records whose area is not in \code{from}; \code{unmatched}, those
-areas.
+total of the records whose area is not in \code{from}; \code{unmatched}, those areas.
 }
 \description{
 Carries values kept on one set of areas (the 158 neighbourhoods of a
@@ -41,8 +40,7 @@ add to a table keyed by the source areas.
 With \eqn{X_s} the total of the records of source \eqn{s} and
 \eqn{w_{st}} the share of the link from \eqn{s} to \eqn{t},
 \deqn{V_t = \sum_{links\ (s,t)} w_{st} X_s, \quad wsum_s = \sum_t
-  w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t
-  w_st;}
+  w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t w_st;}
 a source with \eqn{wsum_s \ne 1}{wsum_s != 1} loses or double-counts part of
 its
 value. Area weights assume the counts are spread evenly over a source,

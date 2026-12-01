@@ -21,8 +21,7 @@
 #'
 #' @param x A result of [qdes()] or [qdesv()].
 #' @param tgt `NULL` or the target delay probability drawn as a line.
-#' @param what `"wq"` (mean wait, the default) or `"pd"` (delay
-#'   probability).
+#' @param what `"wq"` (mean wait, the default) or `"pd"` (delay probability).
 #' @inheritParams plot.grvty
 #' @param main `NULL` or the title.
 #' @param pal `NULL` or a palette name.

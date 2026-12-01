@@ -34,16 +34,14 @@ Default \code{c(0.01, 0.05, 0.1, 0.25)}.}
 \code{TRUE}/\code{FALSE} per case: whether the outcome is known (released
 cases, say); \code{y} must not be missing where it is \code{TRUE}.}
 
-\item{w}{\code{NULL} for equal weights, or one non-negative weight per
-case.}
+\item{w}{\code{NULL} for equal weights, or one non-negative weight per case.}
 
 \item{more}{\code{NULL}, or further scores: a numeric matrix or data frame,
 one column per system, one row per case.}
 
 \item{grp}{\code{NULL}, or a group of each case (labels) for \code{sys}.}
 
-\item{strata}{\code{NULL}, or the strata within which flags are permuted:
-labels.}
+\item{strata}{\code{NULL}, or the strata within which flags are permuted: labels.}
 
 \item{nperm}{The permutations of the test of \code{sys}: a whole number from
 0 (no test). Default \code{0}.}
@@ -60,8 +58,7 @@ top share (\code{top}, \code{na}, \code{nb}, \code{nab}, \code{ovl}, \code{both}
 \code{sys}, a data frame with a row per top share and group (\code{top}, \code{grp}
 (\code{"all"} for all cases), \code{n} the weight, \code{k} the systems, \code{all},
 \code{indep}, \code{ratio}, \code{p}, \code{NA} without \code{nperm}); \code{n}, the cases used;
-\code{ndrop}, the cases dropped by \code{narm}; \code{seed} (\code{NULL} without
-permutations).
+\code{ndrop}, the cases dropped by \code{narm}; \code{seed} (\code{NULL} without permutations).
 }
 \description{
 Two risk scores can rank a population almost alike and still disagree
@@ -161,8 +158,7 @@ None for the description itself. Read as evidence about the scores,
 the rates rest on the cases with a known outcome standing for all the
 flagged cases: where outcomes are seen only for the released, a rate
 describes the flagged cases that were released (Kleinberg et al.
-restrict the comparison to them), not the flagged cases that were
-detained.
+restrict the comparison to them), not the flagged cases that were detained.
 }
 
 \section{Edge cases and conventions}{

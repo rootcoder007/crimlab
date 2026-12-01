@@ -22,8 +22,7 @@
 #' \eqn{d_{tm}}{d_tm} their distances (planar, or great-circle on a
 #' sphere of radius 6371.0088 km) and \eqn{v_m} their values,
 #' \deqn{\hat v_t = \frac{\sum_{m \in N_t} d_{tm}^{-p}\, v_m}{\sum_{m \in
-#'   N_t} d_{tm}^{-p}}.}{v_t = sum_N d_tm^-p v_m / sum_N d_tm^-p.}
-#' Monitors
+#'   N_t} d_{tm}^{-p}}.}{v_t = sum_N d_tm^-p v_m / sum_N d_tm^-p.} Monitors
 #' with a missing value are left out. A target with no monitor within
 #' `rad` is `NA`. With `zone`, the zonal mean is the mean of the zone's
 #' targets that have a value: with targets on a regular grid, the mean of
@@ -176,8 +175,7 @@ idwint <- function(mx, my, mv, tx, ty, p = 2, k = 0, rad = Inf,
 #' \strong{Assumptions.} Independent errors with a common variance; the
 #' coefficients vary smoothly over space and time at the scale of
 #' \eqn{h}; the standard errors treat \eqn{h} and \eqn{\tau}{tau} as
-#' fixed and the local fits as unbiased. No test of nonstationarity is
-#' made.
+#' fixed and the local fits as unbiased. No test of nonstationarity is made.
 #'
 #' @param y The outcome: finite numbers.
 #' @param x The regressors: a numeric matrix or data frame, one row per
@@ -294,8 +292,7 @@ print.gtwreg <- function(x, ...) {
 #' \eqn{a \Rightarrow b}{a => b} for every pair of levels of the two
 #' variables in either direction; a rule is kept when its support is at
 #' least `minsup` and its confidence at least `minconf` (the same
-#' thresholds as Apriori, which with two variables finds exactly these
-#' rules).
+#' thresholds as Apriori, which with two variables finds exactly these rules).
 #'
 #' \strong{Assumptions.} None beyond the counts: the measures are
 #' descriptive shares of these data, with no sampling error or test, and

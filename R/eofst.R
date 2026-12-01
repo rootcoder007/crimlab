@@ -12,8 +12,7 @@
 #' @details \strong{Setting and notation.} \eqn{z_{ts}}{z_ts} is the
 #'   value of period \eqn{t = 1, \dots, n}{t = 1, ..., n} at place
 #'   \eqn{s = 1, \dots, p}{s = 1, ..., p}; the matrix is fixed (no
-#'   sampling model). Each column is centred on its mean over the
-#'   periods,
+#'   sampling model). Each column is centred on its mean over the periods,
 #'   \deqn{A_{ts} = z_{ts} - \bar z_s, \quad
 #'   \bar z_s = \frac{1}{n} \sum_{t=1}^n z_{ts},}{A_ts = z_ts - zbar_s,
 #'   zbar_s = (1/n) sum_t z_ts,}
@@ -59,8 +58,7 @@
 #'   constant (no variation); `k` not `NULL` or one whole number from 1.
 #'
 #' @param z A numeric matrix (or a data frame of numeric columns) with no
-#'   missing values: one row per period (at least two), one column per
-#'   place.
+#'   missing values: one row per period (at least two), one column per place.
 #' @param k `NULL` (every component) or the most components to keep: one
 #'   whole number from 1.
 #' @param x For `print()`, an `eofst` result.

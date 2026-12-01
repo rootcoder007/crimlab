@@ -55,8 +55,7 @@
 #' factor that is not positive too: a weight and height no person has);
 #' `beta` not one number
 #' from 0; `grams` not one positive number; a `sex` other than `"male"`
-#' or `"female"`; arguments of different lengths (a length of 1 is
-#' repeated).
+#' or `"female"`; arguments of different lengths (a length of 1 is repeated).
 #'
 #' @section Setting and notation:
 #' For person \eqn{i}{i}: \eqn{d_i}{d_i} standard drinks (`drinks`) of
@@ -86,8 +85,7 @@
 #' after drinking; the formula overstates it then), food, and elimination
 #' that slows at low concentrations; individual \eqn{r}{r} and
 #' \eqn{\beta}{beta} vary enough that the value is an estimate for a
-#' typical person, not for the person. No standard error or interval is
-#' given.
+#' typical person, not for the person. No standard error or interval is given.
 #'
 #' @param drinks The number of standard drinks.
 #' @param weight The body weight, in `unit`.
@@ -568,8 +566,7 @@ canast <- function(x) {
 #' @param f,m The thresholds for women and for men. Defaults `f = 4`,
 #'   `m = 5` for `hvydrk()` and `f = 2`, `m = 3` for `lrdg()`.
 #' @return A logical vector: `TRUE` where the drinking is heavy
-#'   (`hvydrk()`) or over the limit (`lrdg()`); `NA` where `drinks` is
-#'   missing.
+#'   (`hvydrk()`) or over the limit (`lrdg()`); `NA` where `drinks` is missing.
 #' @references
 #'   Wechsler, H., Dowdall, G. W., Davenport, A. and Rimm, E. B. (1995). A
 #'   gender-specific measure of binge drinking among college students.

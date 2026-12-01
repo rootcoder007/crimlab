@@ -71,8 +71,7 @@ which is exact because the power rises with \eqn{n} for \eqn{f > 0}.
 The calculation assumes equal group sizes, normal outcomes with a
 common variance and independent observations; clustered data (cases
 within officers or courts) need a design effect first. Cohen's labels
-are conventions, not a judgement of what effect matters in a given
-field.
+are conventions, not a judgement of what effect matters in a given field.
 
 Errors: \code{k} not a whole number from 2 to 1000000, \code{n} not above 1 or
 above 10000000, \code{f} below 0, \code{alpha} not strictly between 0 and 1,

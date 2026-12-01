@@ -39,8 +39,7 @@ detector of Morrison, Enzinger, Ramos, Gonzalez-Rodriguez and
 Lozano-Diez (2020, sec. 20.2.3), which "simply finds louder parts of
 the recording". The frames are those of \code{\link[=spgrm]{spgrm()}} and \code{\link[=mfccx]{mfccx()}} with
 the same \code{wlen} and \code{step}, so \code{m$c[v$keep, ]} keeps the coefficients of
-the active frames. The plot method draws the level track and the
-threshold.
+the active frames. The plot method draws the level track and the threshold.
 }
 \section{Setting and notation}{
 

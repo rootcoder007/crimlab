@@ -23,12 +23,10 @@ arguments by name.}
 \item{grp}{Group labels: numbers, text or a factor, one per case, no
 missing values. Groups are ordered as the factor's levels, or sorted.}
 
-\item{y}{\code{NULL}, or the outcomes: 0 or 1 (or \code{FALSE}/\code{TRUE}), one per
-case.}
+\item{y}{\code{NULL}, or the outcomes: 0 or 1 (or \code{FALSE}/\code{TRUE}), one per case.}
 
 \item{base}{The base group: \code{NULL} for the group with the largest share
-flagged (the first in order on ties), its label, or its position from
-1.}
+flagged (the first in order on ties), its label, or its position from 1.}
 
 \item{conf}{The confidence level of the intervals, strictly between 0
 and 1 (default 0.95).}

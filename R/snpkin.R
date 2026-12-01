@@ -14,8 +14,7 @@
 #' coefficient \eqn{\theta_{jj'}}{theta_jj'} is the probability that an
 #' allele drawn from \eqn{j} and one from \eqn{j'} at a locus are identical
 #' by descent (1/4 for parent and child or full sibs, 1/8 for half sibs,
-#' 1/2 for an individual with itself or its identical twin, without
-#' inbreeding).
+#' 1/2 for an individual with itself or its identical twin, without inbreeding).
 #'
 #' @section Estimators:
 #' `method = "wg"`: the matching proportion \eqn{\tilde M_{jj'l} = \{1 +

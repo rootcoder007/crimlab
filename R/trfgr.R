@@ -43,8 +43,7 @@
 #' @param year The year of each volume: whole numbers.
 #' @param grp `NULL` (default; one station), or the station of each row: labels
 #'   (the `key` of [mtord()]).
-#' @param h `NULL` (default; no forecasts), or the years to forecast:
-#'   numbers.
+#' @param h `NULL` (default; no forecasts), or the years to forecast: numbers.
 #' @inheritParams cmpreg
 #' @return A list of class `trfgr`: `tab`, a data frame with a row per
 #'   station (`grp`, `n`, `y0`, `y1`, `b`, `se`, `gr`, `lo`, `hi`, `cagr`,

@@ -10,13 +10,11 @@ attrfrac(rr, expoprev, rrlo = NULL, rrup = NULL)
 \method{print}{attrfrac}(x, ...)
 }
 \arguments{
-\item{rr}{Relative risk among the exposed, a single finite positive
-number.}
+\item{rr}{Relative risk among the exposed, a single finite positive number.}
 
 \item{expoprev}{Proportion of the population exposed, in \code{[0, 1]}.}
 
-\item{rrlo, rrup}{Optional confidence limits of \code{rr}, both or
-neither.}
+\item{rrlo, rrup}{Optional confidence limits of \code{rr}, both or neither.}
 
 \item{x}{An \code{attrfrac} result.}
 

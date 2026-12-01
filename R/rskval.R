@@ -73,8 +73,7 @@
 #' counts, in order \eqn{N \log N}{N log N} (the midrank identity of
 #' Sun and Xu 2014); no matrix of pairs is formed. The area does not
 #' depend on the base rate, and it is not a measure of fairness by
-#' itself: groups can have equal areas and unequal error rates at any
-#' cut.
+#' itself: groups can have equal areas and unequal error rates at any cut.
 #'
 #' @section Brier score:
 #' For probabilities, \eqn{\mathrm{BS} = \frac1N \sum_i w_i (p_i -
@@ -184,8 +183,7 @@
 #' every early event is kept while early censored cases, most of whom
 #' would have had no event, are not, so the outcome rate is too high and
 #' the calibration measures are biased towards "predicts too little";
-#' the area is affected less. The variances are those of the cases
-#' kept.
+#' the area is affected less. The variances are those of the cases kept.
 #'
 #' `cens = "ipcw"` (the default) weights each case with a known outcome
 #' by the inverse of its probability of not being censored first (Graf
@@ -262,8 +260,7 @@
 #' scores one group was sicker. The comparison holds the score fixed,
 #' not the cases: it does not say why the measures differ, and a measure
 #' recorded with the same bias as the label repeats it. With weights
-#' from a horizon (`cens = "ipcw"`) the standard errors are `NA` as
-#' above.
+#' from a horizon (`cens = "ipcw"`) the standard errors are `NA` as above.
 #'
 #' @section Assumptions and limits:
 #' The cases are independent; `w` are counts, not sampling weights, and
@@ -295,8 +292,7 @@
 #' @param y The outcome of each case: 0 or 1 (or `FALSE` or `TRUE`),
 #'   both present; `NULL` when `time`, `event` and `at` give it.
 #' @param grp `NULL` or the group of each case: labels.
-#' @param w `NULL` or the number of cases each row stands for: positive
-#'   numbers.
+#' @param w `NULL` or the number of cases each row stands for: positive numbers.
 #' @param score2 `NULL` or a second score of the same cases, compared
 #'   with `score` by the paired test.
 #' @param bins The number of bins: one whole number from 2 (default 10).
@@ -652,8 +648,7 @@ plot.rskval <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' event by `at`, 0 for a row still followed at `at` without one; a
 #' row censored before `at` is left out (keep). hw: the inverse of the
 #' probability of being uncensored, 1 with cens = "drop"; noci: some
-#' weight is not 1, so the variances do not apply. NULL without a
-#' horizon.
+#' weight is not 1, so the variances do not apply. NULL without a horizon.
 #' @noRd
 .rvhor <- function(y, time, event, at, w, cens, fn) {
   if (is.null(time) && is.null(event) && is.null(at)) {

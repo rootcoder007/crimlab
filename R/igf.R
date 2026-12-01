@@ -217,8 +217,7 @@ format.mhcont <- function(x, ...) {
 #'
 #' @section Assumptions:
 #' The inputs are the census figures the index is defined on; the equal
-#' weights of the four components are the index's definition, not an
-#' estimate.
+#' weights of the four components are the index's definition, not an estimate.
 #'
 #' @param incpercap Income per capita, in the dollars of the series' bounds.
 #' @param highsch20p,uni25p Percentages for education.
@@ -237,8 +236,7 @@ format.mhcont <- function(x, ...) {
 #' O'Sullivan E, McHardy M (2008). The Community Well-being Index (CWB):
 #' Well-being in First Nations Communities, Present, Past, and Future. In
 #' White JP, Beavon D, Spence N (eds), Aboriginal Well-Being: Canada's
-#' Continuing Challenge. Thompson Educational, Toronto. ISBN
-#' 978-1-55077-177-0.
+#' Continuing Challenge. Thompson Educational, Toronto. ISBN 978-1-55077-177-0.
 #'
 #' Indigenous Services Canada (2019). Report on trends in First Nations
 #' communities, 1981 to 2016 (Community Well-Being index). Catalogue no.
@@ -758,8 +756,7 @@ format.commidx <- function(x, ...) {
 #' a strength-framed level (\code{\link{welprof}}, \code{\link{dualcont}}).
 #'
 #' In symbols, with \eqn{W_g} and \eqn{D_g} the rows of group \eqn{g}
-#' on the wellness and distress sides (rows with no side are not
-#' counted),
+#' on the wellness and distress sides (rows with no side are not counted),
 #' \deqn{\mathrm{shrdef}_g = \frac{D_g}{W_g + D_g}, \qquad \mathrm{shrdef}
 #' = \frac{\sum_g D_g}{\sum_g (W_g + D_g)}, \qquad \mathrm{defonly} = \{g
 #' : W_g = 0\},}{shrdef_g = D_g / (W_g + D_g), shrdef = sum D_g / sum (W_g

@@ -37,8 +37,7 @@ per period.}
 
 \item{fac}{\code{NULL} or observed common factors: a numeric matrix or data
 frame, one row per row of \code{y}, constant within each period. \code{NULL},
-the default, leaves the constant of \code{cons} as the only observed
-factor.}
+the default, leaves the constant of \code{cons} as the only observed factor.}
 
 \item{cons}{\code{TRUE} (default) for a constant among the observed factors,
 unit-specific intercepts.}
@@ -248,8 +247,7 @@ and \code{q_i = vec(Z_i - Zbar)}, 0 in the columns of the observed factors),
 is \code{pvar = "bsw"}: \verb{A^-1 B A^-1 / N}, \verb{A = N^-1 sum X_i'M X_i}, \verb{B = N^-1 sum s_i s_i'}, \verb{s_i = X_i'M u_i - G'(I +} \verb{K)[Psi (Psi'Psi)^-1 (x) M]}
 \code{q_i}, \verb{u_i = y_i - X_i b}, \verb{G = N^-1 sum u_i (x) (X_i - Xbar)} and
 \code{K} the commutation matrix (eq 33); it is for the static pooled
-estimator with equal weights on a balanced panel, and refused
-otherwise.
+estimator with equal weights on a balanced panel, and refused otherwise.
 }
 
 \section{Algorithm}{

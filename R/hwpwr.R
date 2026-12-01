@@ -5,8 +5,7 @@
 #' an interval: `dt` seconds from now, or since an earlier reading
 #' (`since`). Every figure says how it was obtained, and a device that
 #' cannot be measured is listed with the reason, never counted as zero. It
-#' is the measured layer under an energy or carbon footprint of a
-#' computation.
+#' is the measured layer under an energy or carbon footprint of a computation.
 #'
 #' Each row is one device (`scope = "device"`), the share of a device that
 #' belongs to the process `pid` (`scope = "process"`), the whole machine

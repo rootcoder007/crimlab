@@ -41,8 +41,7 @@ refused otherwise.}
 \item{type}{\code{"add"} (the default) or \code{"mult"}.}
 
 \item{ns}{The span \eqn{n_s} of the seasonal loess: \code{"periodic"} (the
-default) or a whole number, odd and at least 7 by the authors'
-advice.}
+default) or a whole number, odd and at least 7 by the authors' advice.}
 
 \item{nt, nl}{\code{NULL} (the defaults above), or the spans \eqn{n_t} of
 the trend and \eqn{n_l} of the low-pass loess: whole numbers from 1.}
@@ -93,8 +92,7 @@ seasonally adjusted series and the strength of the trend and of the
 seasonality. \code{mthd = "classical"} is the decomposition by moving
 averages, as \code{\link[stats:decompose]{stats::decompose()}}; \code{mthd = "stl"} is the seasonal-trend
 decomposition by loess of Cleveland, Cleveland, McRae and Terpenning
-(1990), as \code{\link[stats:stl]{stats::stl()}}, with its robust version for series with
-outliers.
+(1990), as \code{\link[stats:stl]{stats::stl()}}, with its robust version for series with outliers.
 }
 \details{
 \strong{Notation.} Values \eqn{y_t}, \eqn{t = 1, \dots, n}{t = 1, ..., n},
@@ -166,8 +164,7 @@ wherever its window holds one, and the seasonal figure averages the
 detrended values that are left (a season with nothing left is an
 error). With missing values at the ends only this is what
 \code{\link[stats:decompose]{stats::decompose()}} gives; it refuses missing values inside the
-series. STL refuses them (fill gaps first, for example with
-\code{\link[=kalfl]{kalfl()}}).
+series. STL refuses them (fill gaps first, for example with \code{\link[=kalfl]{kalfl()}}).
 
 Errors: \code{y} not numbers; \code{per} not a whole number from 2; fewer than
 two periods of values (classical) or not more than two (STL); \code{y} not

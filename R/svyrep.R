@@ -109,8 +109,7 @@
 #' from the survey's guide. For a proportion `ci = "logit"` gives
 #' \deqn{\operatorname{expit}\!\Big(\operatorname{logit} \hat p \pm t_{1 -
 #'   \alpha / 2, d} \frac{\sqrt{\widehat V}}{\hat p (1 - \hat
-#'   p)}\Big),}{expit(logit(p) +/- t(1 - alpha/2, d) sqrt(V) / (p (1 -
-#'   p))),}
+#'   p)}\Big),}{expit(logit(p) +/- t(1 - alpha/2, d) sqrt(V) / (p (1 - p))),}
 #' the `"logit"` interval of [svypci()], which stays inside 0 to 1 (`NA`
 #' at an estimate of 0 or 1 with a positive standard error). `cv` is
 #' \eqn{100 \sqrt{\widehat V} / |\hat\theta|}{100 sqrt(V) / |theta|}

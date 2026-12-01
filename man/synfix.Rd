@@ -10,8 +10,7 @@ synfix(kind = NULL, n = 100, seed = 1)
 \item{kind}{The name of a preset or of a family of presets, a named
 list of the values of each column, or \code{NULL} for the list of presets.}
 
-\item{n}{The number of rows: one whole number from 1 to 1e7 (default
-100).}
+\item{n}{The number of rows: one whole number from 1 to 1e7 (default 100).}
 
 \item{seed}{The seed: one whole number from 0 to 2147483647 (default 1).}
 }

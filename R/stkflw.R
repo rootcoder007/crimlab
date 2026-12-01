@@ -193,8 +193,7 @@ stkflw <- function(
 #'   increasing; a band is `(lo, hi]`.
 #' @param thr `NULL` (the default: no thresholds), or thresholds: numbers
 #'   from 0.
-#' @param flag `NULL` (the default: no flag), or `TRUE`/`FALSE` for each
-#'   stay.
+#' @param flag `NULL` (the default: no flag), or `TRUE`/`FALSE` for each stay.
 #' @param level The level of the interval of the mean: one number between
 #'   0 and 1 (default 0.95).
 #' @return An object of class `lostay`, a list: `stay`, a named vector

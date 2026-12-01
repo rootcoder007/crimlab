@@ -12,8 +12,7 @@ ovrchk(data, schema = ovrsch(), shape = NULL)
 \item{schema}{The fields, as \code{\link[=ovrsch]{ovrsch()}} gives them; only \code{name} and
 \code{rule} are read. Default \code{ovrsch()}, the SIU preset.}
 
-\item{shape}{\code{NULL}, or patterns named by column: a named character
-vector.}
+\item{shape}{\code{NULL}, or patterns named by column: a named character vector.}
 }
 \value{
 A data frame with one row per row of \code{data}: \code{row} (integer,

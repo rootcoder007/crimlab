@@ -39,8 +39,7 @@ values shuffled over the units from \code{seed}. These are the statistics of
 \code{spdep::moran.test()} and \code{spdep::moran.mc()}. Given a matrix or data
 frame, each column is tested on the same weights: one row per category
 or year, a sweep of a variable across a polygon surface. \code{\link[=lmorn]{lmorn()}} gives
-the local statistics, which add up to \verb{S0 I} with row-standardised
-weights.
+the local statistics, which add up to \verb{S0 I} with row-standardised weights.
 }
 \details{
 The variances, with \eqn{S_1 = \tfrac12 \sum_{ij} (w_{ij} +

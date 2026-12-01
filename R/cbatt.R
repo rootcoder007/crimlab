@@ -15,8 +15,7 @@
 #' controls (`"atc"`).
 #' * `"ipw"`: the weighted mean of the treated less that of the controls,
 #'   each normalised to sum to one (Hajek), with weights `1 / e` and `1 /
-#'   (1 - e)` (ATE), `1` and `e / (1 - e)` (ATT), `(1 - e) / e` and `1`
-#'   (ATC).
+#'   (1 - e)` (ATE), `1` and `e / (1 - e)` (ATT), `(1 - e) / e` and `1` (ATC).
 #' * `"gcomp"`: least squares of `y` on `x` in each arm; the mean
 #'   difference of the two predictions over the target units.
 #' * `"sub"`: `nsub` subclasses cut at the quantiles of the propensity
@@ -237,8 +236,7 @@ print.cbatt <- function(x, ...) {
 #'
 #' The standardised mean difference and variance ratio of each covariate
 #' between the treated and the controls, before and after weighting, with
-#' a verdict by a threshold; and the overlap of the propensity between the
-#' arms.
+#' a verdict by a threshold; and the overlap of the propensity between the arms.
 #'
 #' The standardised mean difference is
 #' \eqn{(m_1 - m_0) / \sqrt{(s_1^2 + s_0^2) / 2}}{(m1 - m0) / sqrt((s1^2 +
@@ -392,8 +390,7 @@ print.smdbal <- function(x, ...) {
 #' \eqn{e^{0.91 d}}{exp(0.91 d)}). Bias from selection or measurement is
 #' not covered.
 #'
-#' @param est The estimate: one positive ratio, or one standardised
-#'   difference.
+#' @param est The estimate: one positive ratio, or one standardised difference.
 #' @param lo,hi `NULL` or the confidence limits of a ratio.
 #' @param type `"rr"`, `"or"`, `"hr"` or `"smd"`. Default `"rr"`.
 #' @param rare `TRUE` when the outcome is rare (an odds or hazard ratio is

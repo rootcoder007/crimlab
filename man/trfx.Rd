@@ -113,8 +113,7 @@ trfx(tev = 22000, n = 34, yrs = 3)
 }
 \references{
 Ontario Ministry of Transportation (2022). \emph{Average Annual Daily
-Traffic (AADT): Metadata for the Provincial Volumes Report}, version
-2.0.
+Traffic (AADT): Metadata for the Provincial Volumes Report}, version 2.0.
 
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network

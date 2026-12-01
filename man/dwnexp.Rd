@@ -27,8 +27,7 @@ dwnexp(
 \item{sper}{\code{NULL} (one period, labelled 1) or the period of each source
 (labels).}
 
-\item{sdir}{The wind direction at each source, degrees clockwise from
-north.}
+\item{sdir}{The wind direction at each source, degrees clockwise from north.}
 
 \item{rx, ry}{The coordinates of the places: points, or the vertices of
 their polygons for \code{rule = "wedge"}.}
@@ -39,8 +38,7 @@ refuses \code{NULL}, the vertices of a place in order (three or more).}
 
 \item{rule}{\code{"sector"}, \code{"wedge"} or \code{"angle"}. Default \code{"sector"}.}
 
-\item{half}{The half-angle of the sector or wedge, degrees from 0 to
-180.
+\item{half}{The half-angle of the sector or wedge, degrees from 0 to 180.
 Default \code{30}.}
 
 \item{rad}{The radius of the sector or wedge: a positive number or

@@ -95,8 +95,7 @@ y_i}{ATT = mean_T y - sum_C w y}. It is consistent for the ATT under
 unconfoundedness and overlap when the control outcome is linear in the
 balance functions or the propensity is logistic in them (Zhao and
 Percival 2017, double robustness). No standard error is given here:
-use \code{\link[=cbatt]{cbatt()}} for a bootstrap one, or the weights in a weighted
-regression.
+use \code{\link[=cbatt]{cbatt()}} for a bootstrap one, or the weights in a weighted regression.
 }
 
 \section{Output weights}{

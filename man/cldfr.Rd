@@ -16,8 +16,7 @@ cldfr(x, spk, k = NULL, new = NULL)
 \item{x}{Training vectors: a numeric matrix, one row per recording.
 For \code{print()} and \code{plot()}, a \code{cldfr} result.}
 
-\item{spk}{Speaker of each row (any atomic vector; at least two
-speakers).}
+\item{spk}{Speaker of each row (any atomic vector; at least two speakers).}
 
 \item{k}{Number of functions kept (default \eqn{\min(p, S - 1)}{min(p,
 S - 1)}).}

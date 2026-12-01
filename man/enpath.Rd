@@ -102,8 +102,7 @@ b_j)^2 + alpha |s_j b_j|),} \eqn{s_j} the population standard deviation
 of column \eqn{j} and \eqn{\alpha}{alpha} the mixing parameter \code{alpha}.
 For the gaussian family
 the outcome is scaled to unit variance while fitting, as 'glmnet' does.
-The intercept is never penalised; a constant column keeps a zero
-coefficient.
+The intercept is never penalised; a constant column keeps a zero coefficient.
 }
 \details{
 Speed against accuracy: \code{tol} and \code{maxit} set how far the descent
@@ -218,6 +217,5 @@ Causal Inference Tutorial} (version of 11 May 2023).
 \url{https://bookdown.org/stanfordgsbsilab/ml-ci-tutorial/}
 }
 \seealso{
-\code{\link[=lgtreg]{lgtreg()}} for an unpenalised logistic fit with standard
-errors.
+\code{\link[=lgtreg]{lgtreg()}} for an unpenalised logistic fit with standard errors.
 }

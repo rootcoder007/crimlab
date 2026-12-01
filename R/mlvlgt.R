@@ -269,8 +269,7 @@
 #'   Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum
 #'   likelihood estimators and likelihood ratio tests under nonstandard
 #'   conditions. *Journal of the American Statistical Association*,
-#'   82(398), 605-610. \doi{10.1080/01621459.1987.10478472} (The boundary
-#'   test.)
+#'   82(398), 605-610. \doi{10.1080/01621459.1987.10478472} (The boundary test.)
 #' @seealso [cntmix()] for counts, [jdgdsp()] for the spread between
 #'   decision makers, [mnlogt()] for more than two outcomes.
 #' @examples

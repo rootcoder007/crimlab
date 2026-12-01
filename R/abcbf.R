@@ -110,8 +110,7 @@
 #'   observed summary and the matrix of simulated summaries returning one
 #'   distance per row.
 #' @param seed `NULL` (the session's stream, which is then left where the
-#'   draws end), or a seed for R's generator (the caller's stream is
-#'   restored).
+#'   draws end), or a seed for R's generator (the caller's stream is restored).
 #' @return A list: `bf` and `rr` at the tolerance, `tol`, `acc` (named
 #'   `h0`, `h1`: \eqn{A_0, A_1}{A_0, A_1}), `n` (named `h0`, `h1`:
 #'   \eqn{N_0, N_1}{N0, N1}) and `prof`, a data frame of `q`, `tol`, `a0`,

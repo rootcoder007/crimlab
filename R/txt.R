@@ -41,8 +41,7 @@ toascii <- function(x) {
 #' kept), and transliterates to plain ASCII with [toascii()] only the
 #' elements that are not valid UTF-8 (an encoding error), or every element
 #' when `force = TRUE` (for an ASCII-only destination). Names keep their
-#' accents wherever UTF-8 is supported and degrade gracefully where it is
-#' not.
+#' accents wherever UTF-8 is supported and degrade gracefully where it is not.
 #'
 #' Each element is tested on its bytes with [validUTF8()], so the outcome
 #' does not depend on the session locale. A missing value is kept as `NA`

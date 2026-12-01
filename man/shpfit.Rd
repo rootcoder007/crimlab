@@ -98,8 +98,7 @@ b^{(2)}_{is}) u_{is0}}{b_is = (R0 b1_is + b2_is) u_is0}, \eqn{L \le
 \sum_{is} a_{is} u_{is}^2 - 2 \sum_{is} u_{is} b_{is} + k}{L <= sum a_is
 u_is^2 - 2 sum u_is b_is + k} (eqs. 13 and 20), minimised over the
 centre by \deqn{x_s^+ = \frac{\sum_i (a_{is} w_s z_i^\top t_s +
-b_{is})}{\sum_i a_{is}}}{x_s+ = sum_i (a_is w_s z_i't_s + b_is) / sum_i
-a_is}
+b_{is})}{\sum_i a_{is}}}{x_s+ = sum_i (a_is w_s z_i't_s + b_is) / sum_i a_is}
 (eq. 22; eq. 15 when \eqn{w = 1, T = I}{w = 1, T = I}). Without \code{weight}
 and \code{rotate} the relaxed update \eqn{2x^+ - x_0}{2 x+ - x0} is taken
 (their Step 4). With \code{weight}, \eqn{c_s = \sum_i a_{is} (z_i^\top
@@ -116,8 +115,7 @@ lambda_s t_s0 + r_s - C_s t_s0} (\eqn{\lambda_s}{lambda_s} the largest
 eigenvalue of \eqn{C_s}{C_s}) and \eqn{T = K L^\top}{T = K L'} from the
 singular value decomposition \eqn{P = K \Phi L^\top}{P = K Phi L'}
 (eqs. 29-31). The order per iteration is centre, weights, rotation (the
-Appendix algorithm, the coefficients taken at the start of the
-iteration).
+Appendix algorithm, the coefficients taken at the start of the iteration).
 }
 \section{Algorithm and conventions}{
 

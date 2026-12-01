@@ -20,8 +20,7 @@
 #' slice sampling (Neal 2003). Draws come from `seed`, as [set.seed()]
 #' takes it; rows with no placement are dropped.
 #'
-#' @param Z A respondent-by-stimulus matrix of placements, `NA` for
-#'   missing.
+#' @param Z A respondent-by-stimulus matrix of placements, `NA` for missing.
 #' @param nsamp The draws kept; `nsamp` times the values kept per draw
 #'   must be at most 67108864 (2^26). Default 1000.
 #' @param burn The sweeps discarded first; `burn` plus `nsamp` must be at
@@ -44,8 +43,7 @@
 #'
 #' \strong{Assumptions.} Placements independent given the parameters, a linear
 #' distortion per respondent, normal errors; the positions are
-#' identified only up to the standardisation and the `polarity`
-#' restriction.
+#' identified only up to the standardisation and the `polarity` restriction.
 #'
 #' @return A list of class `bamscl`: `zeta`, `sd` and `interval` (2.5%
 #'   and 97.5% rows) of the stimulus positions, `a` and `b` (posterior
@@ -399,8 +397,7 @@ anomin <- function(votes, ndim = 1, nsamp = 500, burn = 100, seed = 42,
 #'
 #' \strong{Algorithm.} Cowles's Metropolis-Hastings step for the cutpoints, then
 #' the Gibbs draws of \eqn{y^*}{y*}, the loadings and the factors, as
-#' above; `accept` reports the cutpoint acceptance rate after the
-#' burn-in.
+#' above; `accept` reports the cutpoint acceptance rate after the burn-in.
 #' The chain runs exactly `burn` sweeps, then the sweeps kept; there is
 #' no convergence test, so mixing must be checked by the user (several
 #' seeds, the draws where returned). Posterior summaries are the means

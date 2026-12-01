@@ -98,6 +98,5 @@ validation. \emph{Forensic Science International}, 287, 113-126.
 \doi{10.1016/j.forsciint.2018.03.043}
 }
 \seealso{
-\code{\link[=scrlr]{scrlr()}} (score-based likelihood ratios), \code{\link[=detcrv]{detcrv()}},
-\code{\link[=bbxerr]{bbxerr()}}.
+\code{\link[=scrlr]{scrlr()}} (score-based likelihood ratios), \code{\link[=detcrv]{detcrv()}}, \code{\link[=bbxerr]{bbxerr()}}.
 }

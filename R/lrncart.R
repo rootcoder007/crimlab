@@ -80,8 +80,7 @@
 #' miss the best division: the levels are ordered by the share of each
 #' class in turn and every cut of each order is tried. A level the node
 #' does not hold when it is split, and a level of `newx` that `x` did not
-#' have, goes to the child that received more rows (the left one on
-#' ties).
+#' have, goes to the child that received more rows (the left one on ties).
 #'
 #' A node is left unsplit when it has fewer than `minsplit`
 #' rows, lies `maxdepth` splits below the root, has \eqn{R(t) \le
@@ -175,8 +174,7 @@
 #'
 #' @section Assumptions:
 #' None for the tree as a fitted rule. Its error estimates assume new
-#' rows like the training rows; the splits are unstable and are not
-#' effects.
+#' rows like the training rows; the splits are unstable and are not effects.
 #'
 #' @param x The predictors, at least two rows, no missing values: a
 #'   numeric matrix, or a data frame whose numeric columns are numbers
@@ -185,8 +183,7 @@
 #'   numbers. Columns without a name are called `x1`, `x2`, ...
 #' @param y The outcome, one value per row of `x`, no missing values: a
 #'   factor, text or logical vector for classes (a factor keeps the order
-#'   of its levels, other values are sorted), or numbers for a regression
-#'   tree.
+#'   of its levels, other values are sorted), or numbers for a regression tree.
 #' @param w Case weights: `NULL` for 1, or one number per row, none
 #'   negative. Rows of weight 0 are left out. Weights count in every sum
 #'   above; `minsplit` and `minbkt` count rows.
@@ -250,8 +247,7 @@
 #'   class shares \eqn{p(k \mid t)}{p(k | t)} of the leaf, one column per
 #'   class; `"node"`, the number of the leaf.
 #' @inheritParams mlpfit
-#' @param ... For `plot()`, passed to [graphics::plot()]; otherwise not
-#'   used.
+#' @param ... For `plot()`, passed to [graphics::plot()]; otherwise not used.
 #' @return An object of class `cartr`, a list: `tree`, a data frame of the
 #'   nodes of the subtree kept, in depth-first order (`node`, numbered 1
 #'   for the root and `2 m`, `2 m + 1` for the children of node `m`; `var`,
@@ -434,8 +430,7 @@ plot.cartr <- function(x, digits = 3L, ...) {
 }
 
 #' With surrogates, the rows with a missing response dropped (CART,
-#' rpart's na.rpart) from x, y and, where they have a value per row, w and
-#' fold.
+#' rpart's na.rpart) from x, y and, where they have a value per row, w and fold.
 #' @noRd
 .cartna <- function(x, y, w, fold, sur) {
   if (sur > 0 && length(y) == nrow(x) && anyNA(y)) {

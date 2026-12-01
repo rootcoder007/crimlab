@@ -73,8 +73,7 @@
 #' align at a wrong period with a high `qual`, which no threshold detects:
 #' compare `aligned` with `a`. The images must show the same
 #' surface: partial, smeared or noisy crime-scene marks lower the peaks. A
-#' registration is a step before a comparison, not evidence of a common
-#' source.
+#' registration is a step before a comparison, not evidence of a common source.
 #'
 #' @param a,b Two grey images (numeric matrices, or [pnmrd()],
 #'   [shprep()] or [thrbin()] results) of the same size.

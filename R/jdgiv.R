@@ -59,8 +59,7 @@
 #'
 #' @param z `NULL`, or the instrument of each case: 0 or 1 (or `FALSE`,
 #'   `TRUE`), 1 for the judge whose decision is more often 1 (the lenient
-#'   judge when the decision is release, the strict one when it is
-#'   detention).
+#'   judge when the decision is release, the strict one when it is detention).
 #' @param d The decision of each case: 0 or 1; with `z = NULL`, two
 #'   columns (a matrix or data frame), the decisions under the strict and
 #'   under the lenient judge.
@@ -114,8 +113,7 @@ jdgiv <- function(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0) {
 #'   \bar d_k|}{|y_j - y_k| <= (hi - lo) |d_j - d_k|}. Every pair is
 #'   checked; a violation refutes the nesting of that pair. The ratio
 #'   `late`, \eqn{(\bar y_j - \bar y_k) / (\bar d_j - \bar d_k)}{(y_j -
-#'   y_k) / (d_j - d_k)}, is the effect on the marginal cases between
-#'   them.
+#'   y_k) / (d_j - d_k)}, is the effect on the marginal cases between them.
 #' * With groups of cases `grp`: nested judges are ordered the same way in
 #'   every group. For each pair of judges with at least `minn` cases in a
 #'   group, the stricter judge overall should not be more lenient there;

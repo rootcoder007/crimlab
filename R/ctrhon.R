@@ -76,8 +76,7 @@
 #' scores and the interval is asymptotically valid; the scores'
 #' nuisances are treated as known (cross-fitted, they add a term of
 #' smaller order). A leaf with no estimation row has `NA`, with one an
-#' `NA` standard error. The intervals are not adjusted for the number of
-#' leaves.
+#' `NA` standard error. The intervals are not adjusted for the number of leaves.
 #'
 #' @section Assumptions:
 #' The scores have conditional mean \eqn{\tau(X_i)}{tau(X_i)}

@@ -161,8 +161,7 @@ print.cemtch <- function(x, ...) {
 }
 
 #' The covariates of x as integer codes (n x k) and the breaks of the
-#' numeric ones: cut\[\[v\]\] a number of bins or the breaks, else rule(v)
-#' bins.
+#' numeric ones: cut\[\[v\]\] a number of bins or the breaks, else rule(v) bins.
 #' @noRd
 .cemcode <- function(d, x, cut, what, rule, f) {
   if (!is.null(cut) && (!is.list(cut) || is.null(names(cut)) ||

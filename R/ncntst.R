@@ -75,8 +75,7 @@
 #' The [mixlr()] model: no drop-out or drop-in, no peak heights, no
 #' coancestry; the alternative contributor is unrelated to the person of
 #' interest. The test describes the ratio's behaviour for non-contributors;
-#' it is not the probability that the person of interest did not
-#' contribute.
+#' it is not the probability that the person of interest did not contribute.
 #'
 #' @param mix The alleles seen: a data frame with columns `locus` and
 #'   `allele`.

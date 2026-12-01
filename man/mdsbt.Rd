@@ -33,8 +33,7 @@ or \code{"nmds"} (\code{\link[=nmdsf]{nmdsf()}}).}
 \item{seed}{The seed of the resampling, as \code{\link[=set.seed]{set.seed()}} takes it, and of
 the random start of the SMACOF fit to all the data. Default 42.}
 
-\item{maxit, tol}{Passed to \code{\link[=smacf]{smacf()}} or \code{\link[=nmdsf]{nmdsf()}}: 300 and \code{1e-6} by
-default.}
+\item{maxit, tol}{Passed to \code{\link[=smacf]{smacf()}} or \code{\link[=nmdsf]{nmdsf()}}: 300 and \code{1e-6} by default.}
 }
 \value{
 A list of class \code{mdsbt}: \code{est} (\eqn{X}), \code{reps} (the aligned

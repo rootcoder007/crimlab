@@ -99,6 +99,5 @@ polbrdarea(t)
 try(polbrdarea(t[, c("fsa", "exposure")]))
 }
 \seealso{
-\code{\link{expconcidx}} for how the burden is spread across
-income.
+\code{\link{expconcidx}} for how the burden is spread across income.
 }

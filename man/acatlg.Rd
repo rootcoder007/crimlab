@@ -57,8 +57,7 @@ continuous quantity cut into bands and the question is about a cut
 (Agresti 2010). O'Connell and Laniyonu (2025) fit threshold-specific
 ordinal logits to risk scores; their paper says only "ordinal logistic
 regression", but the predicted probabilities it publishes follow from
-its coefficients under the adjacent-category form, not the cumulative
-one.
+its coefficients under the adjacent-category form, not the cumulative one.
 }
 \details{
 By default every covariate has its own slope at each threshold; a

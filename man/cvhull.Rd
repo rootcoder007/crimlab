@@ -31,8 +31,7 @@ from the point with the lowest \code{x} (then lowest \code{y}); \code{area} and
 the coordinates, or square metres and metres when \code{lonlat = TRUE}). One
 distinct point gives one vertex and zeros; collinear points give their
 two ends, area 0 and twice the segment's length. Each coordinate must
-be 0 or of magnitude from 1e-140 to 1e150, where the predicate is
-exact.
+be 0 or of magnitude from 1e-140 to 1e150, where the predicate is exact.
 }
 \description{
 The smallest convex polygon holding every point, by Andrew's monotone

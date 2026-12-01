@@ -81,8 +81,7 @@ multiple of the periods (288).}
 
 \item{ncyc}{The cycles of each replication: one whole number from 1 (3).}
 
-\item{nwarm}{The first cycles discarded: one whole number below \code{ncyc}
-(1).}
+\item{nwarm}{The first cycles discarded: one whole number below \code{ncyc} (1).}
 
 \item{level}{The level of the intervals: one number in (0, 1) (0.95).}
 

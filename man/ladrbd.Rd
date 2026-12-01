@@ -65,8 +65,7 @@ ladrbd(c(0.30, 0.29, 0.295, 0.25, 0.249, 0.20), eta = 0.01)
 \references{
 Blum, A. and Hardt, M. (2015). The Ladder: a reliable
 leaderboard for machine learning competitions. \emph{Proceedings of the
-32nd International Conference on Machine Learning}, PMLR 37,
-1006-1014.
+32nd International Conference on Machine Learning}, PMLR 37, 1006-1014.
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and
 Machine Learning: Limitations and Opportunities}. MIT Press.

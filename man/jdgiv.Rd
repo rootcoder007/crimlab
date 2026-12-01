@@ -9,8 +9,7 @@ jdgiv(z = NULL, d, y, w = NULL, dsh = c(0, 0.05, 0.1), deff = 0)
 \arguments{
 \item{z}{\code{NULL}, or the instrument of each case: 0 or 1 (or \code{FALSE},
 \code{TRUE}), 1 for the judge whose decision is more often 1 (the lenient
-judge when the decision is release, the strict one when it is
-detention).}
+judge when the decision is release, the strict one when it is detention).}
 
 \item{d}{The decision of each case: 0 or 1; with \code{z = NULL}, two
 columns (a matrix or data frame), the decisions under the strict and

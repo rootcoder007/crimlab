@@ -88,8 +88,7 @@ ISBN 978-0-12-816818-9 (sections 8.2.2 and 8.2.3, equations 8.1 to
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
 screening), section 4.4.2.5. AASHTO, Washington, DC. Chapter 4,
-equations 4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to
-4-39.
+equations 4-10 and 4-11 and exhibit 4-46, sample problem pp. 4-36 to 4-39.
 }
 \seealso{
 \code{\link[=trfx]{trfx()}} for exposures, \code{\link[=ebsafe]{ebsafe()}} for expected crashes with

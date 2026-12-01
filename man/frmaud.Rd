@@ -30,8 +30,7 @@ group, so a report can be balanced before it is published. Pair each gap with
 a strength-framed level (\code{\link{welprof}}, \code{\link{dualcont}}).
 
 In symbols, with \eqn{W_g} and \eqn{D_g} the rows of group \eqn{g}
-on the wellness and distress sides (rows with no side are not
-counted),
+on the wellness and distress sides (rows with no side are not counted),
 \deqn{\mathrm{shrdef}_g = \frac{D_g}{W_g + D_g}, \qquad \mathrm{shrdef}
 = \frac{\sum_g D_g}{\sum_g (W_g + D_g)}, \qquad \mathrm{defonly} = \{g
 : W_g = 0\},}{shrdef_g = D_g / (W_g + D_g), shrdef = sum D_g / sum (W_g

@@ -18,8 +18,7 @@ JSON file.}
 \code{x} (for a forest with categories, a data frame, as \code{x} was).}
 
 \item{type}{For \code{\link[=rfcls]{rfcls()}}: \code{"class"} (the default), \code{"vote"} (the vote
-shares, one column per class) or \code{"clogit"} (the centred log
-shares).}
+shares, one column per class) or \code{"clogit"} (the centred log shares).}
 
 \item{x}{For \code{frmdl()}: a kept forest (a result or its \code{mdl}) to write,
 or JSON text or a file path to read.}
@@ -86,8 +85,7 @@ written with 17 significant digits (R) or the shortest digits that read
 back the same (the command line), so the model reads back exactly.
 Every index is checked when a model is read: each child lies after its
 node and inside its tree, so a walk ends; a model that fails a check is
-refused, not walked. A later version of the form is refused with its
-number.
+refused, not walked. A later version of the form is refused with its number.
 }
 
 \section{What it does not do}{

@@ -19,8 +19,7 @@ for the methods, a \code{cjpost} result.}
 \item{n}{The trials (\code{"binom"}, a whole number from 0) or the exposure
 (\code{"pois"}, a number from 0).}
 
-\item{fam}{\code{"binom"} (beta prior, the default) or \code{"pois"} (gamma
-prior).}
+\item{fam}{\code{"binom"} (beta prior, the default) or \code{"pois"} (gamma prior).}
 
 \item{a, b}{The prior parameters \eqn{\alpha, \beta}{alpha, beta}:
 positive numbers (for \code{"pois"} \code{b} is the rate). Defaults \code{a = 1}, \code{b = 1}.}
@@ -53,8 +52,7 @@ the posterior: mean, variance, median, an equal-tailed credible
 interval, the posterior probability above a threshold, the weight of
 the prior in the posterior mean, and the prior predictive probability of
 a count at least as large as the one observed (the computation of Banks
-and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his
-shifts).
+and Tackett 2020, sec. 3.2.2, for a nurse with many deaths on his shifts).
 }
 \section{Setting and notation}{
 

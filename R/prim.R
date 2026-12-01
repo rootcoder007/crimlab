@@ -28,8 +28,7 @@
 #' return `NaN` rather than an error: an empty vector for the mean, fewer
 #' than two values for the variance, a constant vector for the
 #' correlation. Text, a factor, a list or a data frame is refused; logical
-#' input is read as 0 and 1. `ccorr()` refuses `x` and `y` of different
-#' lengths.
+#' input is read as 0 and 1. `ccorr()` refuses `x` and `y` of different lengths.
 #'
 #' Notation: \eqn{x_1, \dots, x_n}{x_1, ..., x_n} (and \eqn{y_i}) the
 #' values, fixed numbers; nothing is assumed about how they arose. The
@@ -105,8 +104,7 @@ ccorr <- function(x, y) {
 #' about \eqn{10^{154}}{1e154} overflow to `Inf`). \eqn{O(n)}.
 #' Assumptions: none; these are descriptions of the numbers given.
 #'
-#' @param x,a,b Numeric (or logical) vectors; `a` and `b` of the same
-#'   length.
+#' @param x,a,b Numeric (or logical) vectors; `a` and `b` of the same length.
 #' @param ddof The delta degrees of freedom, one whole number from 0: the
 #'   divisor is `n - ddof`. Default 1.
 #' @return A number: the standard deviation in the units of `x`, or the
@@ -617,8 +615,7 @@ ccovm <- function(x) {
 #' replicates understate the spread.
 #'
 #' @param x Numeric (or logical) vector to resample.
-#' @param B The number of replicates, one whole number from 1: 1000 by
-#'   default.
+#' @param B The number of replicates, one whole number from 1: 1000 by default.
 #' @param seed The seed of the core's generator, one whole number from 0,
 #'   below \eqn{2^{53}}; 42 by default.
 #' @return A numeric vector of `B` replicate means.

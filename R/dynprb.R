@@ -190,8 +190,7 @@
 #'
 #' @param d A data frame in long form, one row per person and period.
 #' @param id The name of the column that identifies the person.
-#' @param y The name of the 0/1 outcome column (`NA` where not
-#'   observed).
+#' @param y The name of the 0/1 outcome column (`NA` where not observed).
 #' @param time The name of the period column: numbers, equally spaced.
 #'   Default `"time"`.
 #' @param x `NULL` or the names of the covariate columns: numbers (`NA`
@@ -528,8 +527,7 @@ print.dynprb <- function(x, ...) {
   NULL
 }
 
-#' The Gauss-Hermite rule of n points for the weight exp(-x^2)
-#' (Golub-Welsch).
+#' The Gauss-Hermite rule of n points for the weight exp(-x^2) (Golub-Welsch).
 #' @noRd
 .dpgh <- function(n) {
   k <- seq_len(n - 1L)

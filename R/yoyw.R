@@ -233,8 +233,7 @@ print.yoysmry <- function(x, ...) {
 #'   the JSON, or as the table's caption.
 #' @param comment The comment mark of the `meta` lines (default `"#"`).
 #' @param pretty `TRUE` (default) indents the JSON.
-#' @param align `TRUE` (default) pads the Markdown columns to a common
-#'   width.
+#' @param align `TRUE` (default) pads the Markdown columns to a common width.
 #' @param lag `yoyjs()`: the periods per step of the table, for its summary
 #'   ([yoysmry()]), as [yoyhtml()] takes it (default 1).
 #' @return The text when `file` is `NULL` (one string, lines separated
@@ -373,8 +372,7 @@ yoymd <- function(x, file = NULL, digits = 1L, align = TRUE, meta = NULL) {
   as.data.frame(unclass(x))
 }
 
-#' The name of the change column of a table: ppchg when it has it, else
-#'   pctchg.
+#' The name of the change column of a table: ppchg when it has it, else pctchg.
 #' @noRd
 .ychg <- function(d) if ("ppchg" %in% names(d)) "ppchg" else "pctchg"
 

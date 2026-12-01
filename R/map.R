@@ -73,8 +73,7 @@
 #'   Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical
 #'   packages. *The American Statistician*, 50(4), 361-365.
 #'   \doi{10.1080/00031305.1996.10473566}
-#' @seealso [smmap()] for one map per period, [prpmap()] for counts at
-#'   points.
+#' @seealso [smmap()] for one map per period, [prpmap()] for counts at points.
 #' @examples
 #' sq <- function(x0, y0) cbind(x0 + c(0, 1, 1, 0), y0 + c(0, 0, 1, 1))
 #' p <- list(a = sq(0, 0), b = sq(1, 0), c = sq(0, 1), d = sq(1, 1))
@@ -115,8 +114,7 @@ chomap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #'
 #' @inheritParams chomap
 #' @param v A numeric matrix (or a data frame of numeric columns), one row
-#'   per area and one column per period; the column names label the
-#'   periods.
+#'   per area and one column per period; the column names label the periods.
 #' @return Invisibly, a list: `areas`, a data frame with one row per area
 #'   and period (the periods in order, the areas within each) holding
 #'   `area`, `prd` (the period's label), `v`, `cls` and `col`; `breaks`;
@@ -185,8 +183,7 @@ smmap <- function(polys, v, brk = 5, mthd = "quantile", ..., main = NULL,
 #' None: the map shows the points and the clusters given.
 #'
 #' @param x The points: a numeric matrix or data frame of two columns (x
-#'   and y), or the x coordinates with `y`. For `plot()`, a result of
-#'   [dbscn()].
+#'   and y), or the x coordinates with `y`. For `plot()`, a result of [dbscn()].
 #' @param y `NULL` or the y coordinates, one per value of `x`. For
 #'   `plot()`, the points the clusters were found in, as `x` of `ptmap()`.
 #' @param cl `NULL`, a result of [dbscn()], or the cluster of each point: a

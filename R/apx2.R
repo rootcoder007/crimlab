@@ -207,8 +207,7 @@ smkiv <- function(
 #' equation 3, p. 12) estimate it, `Crime = b1 Day1 + b2 Day2 +`
 #' `b3 Day3+ + ...`, which shows whether the effect fades as people adapt (it
 #' rises on
-#' the first and second smoke days and falls from the third in their 21
-#' cities).
+#' the first and second smoke days and falls from the third in their 21 cities).
 #'
 #' A run continues only to the next calendar day (`step`): a missing day
 #' or an unexposed day ends it. `cap` sets the last indicator, which takes

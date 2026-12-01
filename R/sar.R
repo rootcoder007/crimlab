@@ -714,8 +714,7 @@ print.opteffort <- function(x, ...) {
 #' the square centred on the datum that a given effort, spread evenly,
 #' should cover to make the probability of success as large as possible
 #' (Frost 1996, chapter 6). With several efforts, each search is optimized
-#' in turn against the distribution as earlier unsuccessful searches left
-#' it.
+#' in turn against the distribution as earlier unsuccessful searches left it.
 #'
 #' @details
 #' \strong{Setting and notation.} The object lies at \eqn{X \sim N_2(0, \sigma^2
@@ -772,8 +771,7 @@ print.opteffort <- function(x, ...) {
 #'   conditions), \code{"random"} (poor conditions), \code{"definite"} or
 #'   \code{"mbeta"}.
 #' @param m Number in (0, 1]: the M-Beta height. Default 1.
-#' @param E Positive number: the total probable error of position. Default
-#'   1.
+#' @param E Positive number: the total probable error of position. Default 1.
 #' @param x An \code{optsqr} result.
 #' @inheritParams freqtbl
 #' @return A data frame of class \code{optsqr} with one row per search:

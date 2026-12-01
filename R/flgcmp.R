@@ -86,8 +86,7 @@
 #' the rates rest on the cases with a known outcome standing for all the
 #' flagged cases: where outcomes are seen only for the released, a rate
 #' describes the flagged cases that were released (Kleinberg et al.
-#' restrict the comparison to them), not the flagged cases that were
-#' detained.
+#' restrict the comparison to them), not the flagged cases that were detained.
 #'
 #' @section Edge cases and conventions:
 #' Ties at the cut are all flagged, so a set can hold more than the share
@@ -111,13 +110,11 @@
 #' @param obs `NULL` (the outcome is known where `y` is not missing), or
 #'   `TRUE`/`FALSE` per case: whether the outcome is known (released
 #'   cases, say); `y` must not be missing where it is `TRUE`.
-#' @param w `NULL` for equal weights, or one non-negative weight per
-#'   case.
+#' @param w `NULL` for equal weights, or one non-negative weight per case.
 #' @param more `NULL`, or further scores: a numeric matrix or data frame,
 #'   one column per system, one row per case.
 #' @param grp `NULL`, or a group of each case (labels) for `sys`.
-#' @param strata `NULL`, or the strata within which flags are permuted:
-#'   labels.
+#' @param strata `NULL`, or the strata within which flags are permuted: labels.
 #' @param nperm The permutations of the test of `sys`: a whole number from
 #'   0 (no test). Default `0`.
 #' @inheritParams jdgbal
@@ -129,8 +126,7 @@
 #'   `sys`, a data frame with a row per top share and group (`top`, `grp`
 #'   (`"all"` for all cases), `n` the weight, `k` the systems, `all`,
 #'   `indep`, `ratio`, `p`, `NA` without `nperm`); `n`, the cases used;
-#'   `ndrop`, the cases dropped by `narm`; `seed` (`NULL` without
-#'   permutations).
+#'   `ndrop`, the cases dropped by `narm`; `seed` (`NULL` without permutations).
 #' @references Kleinberg, J., Lakkaraju, H., Leskovec, J., Ludwig, J. and
 #'   Mullainathan, S. (2018). Human decisions and machine predictions.
 #'   *The Quarterly Journal of Economics*, 133(1), 237-293.

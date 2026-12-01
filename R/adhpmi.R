@@ -1,5 +1,4 @@
-#' Insect age for a minimum post-mortem interval: degree hours and growth
-#' curves
+#' Insect age for a minimum post-mortem interval: degree hours and growth curves
 #'
 #' Estimates how long before collection immature insects started
 #' developing, from a temperature series at the scene: by accumulated
@@ -104,8 +103,7 @@
 #' max(max |L|, 1)} of the curve's maximum counting as having reached it;
 #' (3) \eqn{Q(s)}{Q(s)} is computed for each, and the admissible minimum
 #' taken (the first, so the latest start, among equal values). The
-#' recursion is a fixed number of steps; nothing is iterated to
-#' convergence.
+#' recursion is a fixed number of steps; nothing is iterated to convergence.
 #'
 #' @section Assumptions and what is not done:
 #' The scene temperatures are those the insects experienced; development
@@ -114,16 +112,14 @@
 #' asymptotic interval of Pigoli et al. (2017) is not printed in the
 #' handbook and is not implemented (the criterion profile `prof` shows how
 #' flat it is). Nonlinear development models (Sharpe-DeMichele, logistic,
-#' GAM) and spectral ageing are not provided. Missing temperatures are
-#' refused.
+#' GAM) and spectral ageing are not provided. Missing temperatures are refused.
 #'
 #' @param temp Temperatures (degrees Celsius), oldest first, one per step,
 #'   the last step ending at collection: finite numbers.
 #' @param dt Step length in hours: positive. Default `1`.
 #' @param ldt,udt Lower and upper developmental thresholds (`"adh"`):
 #'   numbers, `ldt` below `udt` (`udt` may be `Inf`). Default `udt = Inf`.
-#' @param req Required ADH for the stage observed (`"adh"`): positive
-#'   numbers.
+#' @param req Required ADH for the stage observed (`"adh"`): positive numbers.
 #' @param method `"adh"` (the default) or `"curve"`.
 #' @param curv Growth curves (`"curve"`): a numeric matrix, one row per
 #'   grid time of `tg`, one column per temperature of `tc`.

@@ -22,8 +22,7 @@ svypci(
 \item{n}{The number of respondents of the sample (unweighted).}
 
 \item{df}{The degrees of freedom of the design: first-stage units less
-strata, as \code{\link[=svymx]{svymx()}} reports; \code{n - 1} by default (a simple random
-sample).}
+strata, as \code{\link[=svymx]{svymx()}} reports; \code{n - 1} by default (a simple random sample).}
 
 \item{method}{\code{"beta"} (the default), \code{"wilson"}, \code{"logit"} or
 \code{"wald"}.}

@@ -61,8 +61,7 @@ b}{{} => b} for every level of either variable (with \code{empty}), and
 \eqn{a \Rightarrow b}{a => b} for every pair of levels of the two
 variables in either direction; a rule is kept when its support is at
 least \code{minsup} and its confidence at least \code{minconf} (the same
-thresholds as Apriori, which with two variables finds exactly these
-rules).
+thresholds as Apriori, which with two variables finds exactly these rules).
 
 \strong{Assumptions.} None beyond the counts: the measures are
 descriptive shares of these data, with no sampling error or test, and

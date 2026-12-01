@@ -52,8 +52,7 @@ A downloaded file is used only when its SHA-256 is the one the
 manifest lists. When it is not, the manifest is read once more (the
 table may have been replaced between the two requests) and, if the
 file still does not match, it is deleted and \code{odtab()} stops. A table
-the manifest lists without a SHA-256 cannot be checked and is not
-loaded.
+the manifest lists without a SHA-256 cannot be checked and is not loaded.
 
 Tables are kept in \verb{tools::R_user_dir("crimlab",} \verb{"cache")}. A kept
 file is used again only while its SHA-256 is the one the manifest lists

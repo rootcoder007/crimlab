@@ -12,8 +12,7 @@ topcors(data, n = 10L, mthd = c("spearman", "pearson"), minabs = 0)
 \arguments{
 \item{data}{A data frame; its numeric pairs are ranked by correlation.}
 
-\item{n}{Number of pairs to return, one positive whole number (default
-10).}
+\item{n}{Number of pairs to return, one positive whole number (default 10).}
 
 \item{mthd}{\code{"spearman"} (default) or \code{"pearson"}.}
 

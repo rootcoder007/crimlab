@@ -56,8 +56,7 @@ data that chose the model are not valid: they ignore the search, and
 are too narrow and too often significant. On held-out rows they keep
 their stated level for the coefficients of the chosen model, because
 those rows took no part in choosing it. The naive intervals (the
-chosen model refitted on all rows) are returned beside them for
-comparison.
+chosen model refitted on all rows) are returned beside them for comparison.
 }
 \section{Setting and procedure}{
 

@@ -41,8 +41,7 @@ numbers. Columns without a name are called \code{x1}, \code{x2}, ...}
 
 \item{y}{The outcome, one value per row of \code{x}, no missing values: a
 factor, text or logical vector for classes (a factor keeps the order
-of its levels, other values are sorted), or numbers for a regression
-tree.}
+of its levels, other values are sorted), or numbers for a regression tree.}
 
 \item{w}{Case weights: \code{NULL} for 1, or one number per row, none
 negative. Rows of weight 0 are left out. Weights count in every sum
@@ -122,8 +121,7 @@ for a numeric outcome the node mean, whatever \code{type}); \code{"prob"}, the
 class shares \eqn{p(k \mid t)}{p(k | t)} of the leaf, one column per
 class; \code{"node"}, the number of the leaf.}
 
-\item{...}{For \code{plot()}, passed to \code{\link[graphics:plot]{graphics::plot()}}; otherwise not
-used.}
+\item{...}{For \code{plot()}, passed to \code{\link[graphics:plot]{graphics::plot()}}; otherwise not used.}
 
 \item{digits}{The significant digits printed. Default \code{4}.}
 }
@@ -231,8 +229,7 @@ maxcat}{m <= maxcat}; with more levels a heuristic is used, which can
 miss the best division: the levels are ordered by the share of each
 class in turn and every cut of each order is tried. A level the node
 does not hold when it is split, and a level of \code{newx} that \code{x} did not
-have, goes to the child that received more rows (the left one on
-ties).
+have, goes to the child that received more rows (the left one on ties).
 
 A node is left unsplit when it has fewer than \code{minsplit}
 rows, lies \code{maxdepth} splits below the root, has \eqn{R(t) \le
@@ -337,8 +334,7 @@ chosen penalty (with \code{fold}, the cross-validated one).
 \section{Assumptions}{
 
 None for the tree as a fitted rule. Its error estimates assume new
-rows like the training rows; the splits are unstable and are not
-effects.
+rows like the training rows; the splits are unstable and are not effects.
 }
 
 \examples{

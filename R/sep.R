@@ -174,8 +174,7 @@ kerexp <- function(x, y = NULL, src, h, w = NULL, kern = "gaussian") {
 #' semi-definite and the precision positive definite for `rho < 1`).
 #'
 #' @param w The neighbours: [spwt()]'s list, an spdep `listw` or an
-#'   `n x n` matrix of weights from 0 (its non-zero entries off the
-#'   diagonal).
+#'   `n x n` matrix of weights from 0 (its non-zero entries off the diagonal).
 #' @param rho The spatial parameter: one number from 0 to 1.
 #' @param tau The precision: one positive number (default 1).
 #' @return The `n x n` precision matrix.
@@ -211,8 +210,7 @@ lerprc <- function(w, rho, tau = 1) {
 #' \lambda_k^{-1} v_k v_k^\top}{G = sum over the eigenvalues above tol
 #' times the largest of v_k v_k' / lambda_k}, \eqn{O(n^3)}{O(n^3)}.
 #' Assumptions: symmetric weights of a connected graph (one zero
-#' eigenvalue), for which the scaling makes priors comparable across
-#' graphs.
+#' eigenvalue), for which the scaling makes priors comparable across graphs.
 #'
 #' @inheritParams lerprc
 #' @param phi The share of the variance that is structured: one number from
@@ -400,8 +398,7 @@ spbias <- function(d, b, ub = -10) {
 #' of a small outbreak.
 #'
 #' @param i0 The infected at time 0, one number from 0 per patch.
-#' @param w `NULL` for isolated patches, or the neighbours, as in
-#'   [lerprc()].
+#' @param w `NULL` for isolated patches, or the neighbours, as in [lerprc()].
 #' @param pop `NULL` for 1000 per patch, or the populations (positive, at
 #'   least `i0`).
 #' @param beta,gamma The transmission and recovery rates: numbers from 0
@@ -498,8 +495,7 @@ print.spsir <- function(x, ...) {
 #' \eqn{\tau}{tau}; the model is not fitted by MCMC.
 #'
 #' @param time The times: positive numbers.
-#' @param event The events: 1 (or `TRUE`) for a failure, 0 for a censored
-#'   time.
+#' @param event The events: 1 (or `TRUE`) for a failure, 0 for a censored time.
 #' @param x `NULL` (the default) for none, the area effects alone, or the
 #'   covariates (no intercept: the area effects hold the level), a numeric
 #'   matrix (or vector) with one row per subject.
@@ -647,8 +643,7 @@ summary.sfcure <- function(object, ...) {
 #'   the order they were added, numbered by decreasing eigenvalue), `coef`
 #'   (the intercept, `x`, then the vectors), `imoran`
 #'   (the residual Moran's I), `aic`, `r2`, `fr2` (the gain in R-squared
-#'   from the filter), `resid` and `mi` (the Moran's I of every
-#'   eigenvector).
+#'   from the filter), `resid` and `mi` (the Moran's I of every eigenvector).
 #' @references Griffith, D. A. (2003). *Spatial Autocorrelation and Spatial
 #'   Filtering*. Springer, Berlin. \doi{10.1007/978-3-540-24806-4}
 #'

@@ -58,8 +58,7 @@
 #' of many speakers (the chapter's systems use hundreds of dimensions and
 #' thousands of recordings); with few, the i-vectors fit noise. The EM
 #' result depends on the start (`seed`). Whitening and length
-#' normalisation (Garcia-Romero and Espy-Wilson 2011) are offered in
-#' [pldalr()].
+#' normalisation (Garcia-Romero and Espy-Wilson 2011) are offered in [pldalr()].
 #'
 #' @param ubm The UBM: a list of `w` (G weights), `mu` and `var` (G by M
 #'   matrices), as `gmmubm(...)$ubm`.

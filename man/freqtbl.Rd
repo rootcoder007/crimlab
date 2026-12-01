@@ -81,8 +81,7 @@ estimation.
 \section{Assumptions}{
 
 None: the table describes the values given. The shares of non-missing
-values describe the population only if the values are missing at
-random.
+values describe the population only if the values are missing at random.
 }
 
 \examples{

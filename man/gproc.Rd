@@ -41,8 +41,7 @@ s_k X_k T_k + 1 t_k'}, \eqn{T_k^\top T_k = I}{T_k'T_k = I}, minimise
 X_k,}{GPA = sum_(k<l) ||Xh_k - Xh_l||^2 = K sum_k ||Xh_k - Z||^2, Z =
 mean of the Xh_k,} (eqs. 21.1, 21.6) subject to \eqn{\sum_k s_k^2
 \lVert X_k \rVert^2 = \sum_k \lVert X_k \rVert^2}{sum_k s_k^2 ||X_k||^2 =
-sum_k ||X_k||^2} (Commandeur 1991), the norms of the centred
-configurations.
+sum_k ||X_k||^2} (Commandeur 1991), the norms of the centred configurations.
 
 \strong{Algorithm.} Each configuration is centred (the translations,
 Gower 1975). A sweep rotates each \eqn{X_k} in turn onto the mean

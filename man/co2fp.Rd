@@ -25,8 +25,7 @@ co2fp(
 }
 \arguments{
 \item{expr}{The expression to evaluate. It is evaluated once, in the
-calling environment, when the function reaches it (lazily, as a
-promise).}
+calling environment, when the function reaches it (lazily, as a promise).}
 
 \item{loc}{The location, passed to \code{\link{co2int}}. It is a location
 code, alpha-3 code or name, a number in gCO2e/kWh, or \code{NULL} (the

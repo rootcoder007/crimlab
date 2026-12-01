@@ -24,8 +24,7 @@ shprep(
 }
 \arguments{
 \item{x}{A grey image: a numeric matrix with values in \eqn{[0, 1]}{[0,
-1]}, or a \code{\link[=pnmrd]{pnmrd()}} result. For \code{print()} and \code{plot()}, a \code{shprep}
-result.}
+1]}, or a \code{\link[=pnmrd]{pnmrd()}} result. For \code{print()} and \code{plot()}, a \code{shprep} result.}
 
 \item{inv}{\code{NA} (decide as above), \code{TRUE} or \code{FALSE}.}
 

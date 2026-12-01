@@ -132,8 +132,7 @@ the mean speed.
 
 Directions are where the wind blows from, in degrees clockwise from
 north; 360 is 0. The indicators are instruments only if the wind
-direction affects the outcome through the exposure alone (see
-\code{\link[=ivfe]{ivfe()}}).
+direction affects the outcome through the exposure alone (see \code{\link[=ivfe]{ivfe()}}).
 }
 \section{Setting and notation}{
 

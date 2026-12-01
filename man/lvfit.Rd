@@ -40,8 +40,7 @@ estimated. The rates describe the series; they are not a fitted
 dynamical model, and the period is not a forecast of a turning point.
 }
 \details{
-Errors: \code{y} with fewer than five values or below 0; \code{year} of another
-length.
+Errors: \code{y} with fewer than five values or below 0; \code{year} of another length.
 
 \strong{Notation.} Years \eqn{t}, \eqn{x_t}, \eqn{y_t} as above.
 

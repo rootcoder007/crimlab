@@ -40,8 +40,7 @@ negative is the past.}
 another function with a \code{data} argument returning a list with \code{coef}
 holding a row whose \code{term} is \code{var}.}
 
-\item{with}{\code{NULL} or the names of other columns to move (the
-instruments).}
+\item{with}{\code{NULL} or the names of other columns to move (the instruments).}
 
 \item{shift}{\code{"both"}, \code{"x"} or \code{"z"}: what is moved.}
 
@@ -68,8 +67,7 @@ place, leads and lags in one call, and returns one table of
 coefficients, the same day first. This is the placebo of Bondy, Roth
 and Sager (2020, table A1 and footnote 27: 7, 31 and 365 days back and
 forward) and of Herrnstadt, Heyes, Muehlegger and Saberian (2019, table
-9: 100 days); \verb{shifts = c(-365, -100, -31,} \verb{-7, 7, 31, 100, 365)} runs
-both.
+9: 100 days); \verb{shifts = c(-365, -100, -31,} \verb{-7, 7, 31, 100, 365)} runs both.
 }
 \details{
 What it can show: if pollution on irrelevant days predicts crime as

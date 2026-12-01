@@ -15,8 +15,7 @@ fluidq(tb, lam, mu)
 \item{lam}{The arrival rate on each interval: \code{length(tb) - 1} numbers
 from 0 (recycled).}
 
-\item{mu}{The service capacity on each interval: numbers from 0
-(recycled).}
+\item{mu}{The service capacity on each interval: numbers from 0 (recycled).}
 
 \item{x}{A \code{fluidq} result.}
 

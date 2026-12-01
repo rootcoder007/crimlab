@@ -107,8 +107,7 @@ then calibrate (\code{\link[=scrlr]{scrlr()}}). A useful \eqn{T}{T} needs many r
 of many speakers (the chapter's systems use hundreds of dimensions and
 thousands of recordings); with few, the i-vectors fit noise. The EM
 result depends on the start (\code{seed}). Whitening and length
-normalisation (Garcia-Romero and Espy-Wilson 2011) are offered in
-\code{\link[=pldalr]{pldalr()}}.
+normalisation (Garcia-Romero and Espy-Wilson 2011) are offered in \code{\link[=pldalr]{pldalr()}}.
 }
 
 \examples{

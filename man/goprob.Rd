@@ -7,8 +7,7 @@
 goprob(fit, at, ref = 1, x = NULL, level = 0.95, nsim = 0, seed = NULL)
 }
 \arguments{
-\item{fit}{A result of \code{\link[=gologt]{gologt()}}, \code{\link[=acatlg]{acatlg()}}, \code{\link[=bayord]{bayord()}} or
-\code{\link[=lgtreg]{lgtreg()}}.}
+\item{fit}{A result of \code{\link[=gologt]{gologt()}}, \code{\link[=acatlg]{acatlg()}}, \code{\link[=bayord]{bayord()}} or \code{\link[=lgtreg]{lgtreg()}}.}
 
 \item{at}{A data frame of covariate profiles, one per row, with a
 column for every covariate of the fit (other columns are ignored).}
@@ -150,6 +149,5 @@ Agresti, A. (2010). \emph{Analysis of Ordinal Categorical Data} (2nd ed.).
 Wiley. \doi{10.1002/9780470594001}
 }
 \seealso{
-\code{\link[=acatlg]{acatlg()}}, \code{\link[=gologt]{gologt()}}, \code{\link[=bayord]{bayord()}} and \code{\link[=lgtreg]{lgtreg()}} for the
-fits.
+\code{\link[=acatlg]{acatlg()}}, \code{\link[=gologt]{gologt()}}, \code{\link[=bayord]{bayord()}} and \code{\link[=lgtreg]{lgtreg()}} for the fits.
 }

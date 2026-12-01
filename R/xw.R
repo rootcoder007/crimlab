@@ -13,8 +13,7 @@
 #' With \eqn{X_s} the total of the records of source \eqn{s} and
 #' \eqn{w_{st}} the share of the link from \eqn{s} to \eqn{t},
 #' \deqn{V_t = \sum_{links\ (s,t)} w_{st} X_s, \quad wsum_s = \sum_t
-#'   w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t
-#'   w_st;}
+#'   w_{st};}{V_t = sum over links (s, t) of w_st X_s, wsum_s = sum_t w_st;}
 #' a source with \eqn{wsum_s \ne 1}{wsum_s != 1} loses or double-counts part of
 #' its
 #' value. Area weights assume the counts are spread evenly over a source,
@@ -46,8 +45,7 @@
 #'   `value`); `map`, one row per source (`from`; `to`, the target of its
 #'   largest share, the first of ties; `share`, that share; `wsum`, the sum
 #'   of its shares, 1 when nothing is lost or counted twice); `lost`, the
-#'   total of the records whose area is not in `from`; `unmatched`, those
-#'   areas.
+#'   total of the records whose area is not in `from`; `unmatched`, those areas.
 #' @examples
 #' # old areas a, b merge into A; c splits between A and B by area
 #' bndxw(from = c("a", "b", "c", "c"), to = c("A", "A", "A", "B"),

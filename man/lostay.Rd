@@ -18,8 +18,7 @@ increasing; a band is \verb{(lo, hi]}.}
 \item{thr}{\code{NULL} (the default: no thresholds), or thresholds: numbers
 from 0.}
 
-\item{flag}{\code{NULL} (the default: no flag), or \code{TRUE}/\code{FALSE} for each
-stay.}
+\item{flag}{\code{NULL} (the default: no flag), or \code{TRUE}/\code{FALSE} for each stay.}
 
 \item{level}{The level of the interval of the mean: one number between
 0 and 1 (default 0.95).}

@@ -60,8 +60,7 @@
 #' unconfoundedness and overlap when the control outcome is linear in the
 #' balance functions or the propensity is logistic in them (Zhao and
 #' Percival 2017, double robustness). No standard error is given here:
-#' use [cbatt()] for a bootstrap one, or the weights in a weighted
-#' regression.
+#' use [cbatt()] for a bootstrap one, or the weights in a weighted regression.
 #'
 #' @section Output weights:
 #' `w` has one value per unit: 1 for each treated unit and \eqn{n_1 w_i}{n1

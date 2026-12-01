@@ -74,8 +74,7 @@
 #' @param se Its standard error.
 #' @param n The number of respondents of the sample (unweighted).
 #' @param df The degrees of freedom of the design: first-stage units less
-#'   strata, as [svymx()] reports; `n - 1` by default (a simple random
-#'   sample).
+#'   strata, as [svymx()] reports; `n - 1` by default (a simple random sample).
 #' @param method `"beta"` (the default), `"wilson"`, `"logit"` or
 #'   `"wald"`.
 #' @param trunc `TRUE` (the default) keeps the effective sample size at
@@ -194,8 +193,7 @@ svypci <- function(
 #'   (the numerator of a proportion; for a mean or a total, the
 #'   observations that contribute).
 #' @param d For a proportion, the unweighted number of observations in the
-#'   domain (the denominator); `NULL` (the default) for a mean or a
-#'   total.
+#'   domain (the denominator); `NULL` (the default) for a mean or a total.
 #' @param cvlo,cvhi The coefficients of variation, in per cent, up to
 #'   which an estimate is acceptable and marginal (defaults 16.6 and 33.3).
 #' @param nmin,dmin The fewest observations: with the characteristic, and

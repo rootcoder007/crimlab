@@ -7,8 +7,7 @@
 #' error) or two classes (logistic output, entropy), with weight decay and
 #' case weights, by the BFGS method of R's `optim()`. Berk (2019, sec.
 #' 5.7) finds no advantage of such networks over forests for risk
-#' forecasts; they are here for comparison. `predict()` forecasts new
-#' rows.
+#' forecasts; they are here for comparison. `predict()` forecasts new rows.
 #'
 #' @section Notation and model:
 #' Rows \eqn{i = 1, \dots, n}{i = 1, ..., n} have predictors \eqn{x_i \in
@@ -66,8 +65,7 @@
 #' @param x The predictors: a numeric matrix (or a data frame of numeric
 #'   columns), no missing values.
 #' @param y The outcome: numbers for `"gaussian"`; two classes for
-#'   `"binomial"` (a factor, its second level the class 1; or values,
-#'   sorted).
+#'   `"binomial"` (a factor, its second level the class 1; or values, sorted).
 #' @param size The hidden units \eqn{h}: one whole number from 1 to 1000.
 #'   Default `2`.
 #' @param fam `"gaussian"` or `"binomial"`. Default `"gaussian"`.

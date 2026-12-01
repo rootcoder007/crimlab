@@ -18,8 +18,7 @@ glsmch(
 }
 \arguments{
 \item{k}{Known-source replicates: a numeric matrix or data frame, one row
-per replicate, one column per element (named or not), at least two
-rows.}
+per replicate, one column per element (named or not), at least two rows.}
 
 \item{r}{Recovered fragment: a matrix of replicates with the columns of
 \code{k}, or a vector of its mean concentrations (one per element).}
@@ -41,8 +40,7 @@ positive). Default \code{FALSE}.}
 concentrations, \eqn{p \times p}{p x p}, positive definite) and
 optionally \code{delta} (default \code{seq(0, 0.3, by = 0.05)}), \code{nrep} (3),
 \code{nsim} (10000), \code{wdf} (\code{NULL}: no Wishart draw), \code{tdf} (\code{Inf}: normal;
-otherwise above 2) and \code{seed} (\code{NULL}: R's generator in its current
-state).}
+otherwise above 2) and \code{seed} (\code{NULL}: R's generator in its current state).}
 }
 \value{
 A list of class \code{glsmch} (plot method: the match rates of

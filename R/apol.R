@@ -1,5 +1,4 @@
-#' Atmospheric dispersion: sigmas, plume rise, plume, puff, grid and
-#' particles
+#' Atmospheric dispersion: sigmas, plume rise, plume, puff, grid and particles
 #'
 #' @description
 #' Six standard models of how a pollutant released into the air spreads
@@ -20,8 +19,7 @@
 #'     particles.
 #' }
 #' They are screening models with textbook assumptions (flat terrain,
-#' steady uniform wind, no chemistry or deposition), not regulatory model
-#' runs.
+#' steady uniform wind, no chemistry or deposition), not regulatory model runs.
 #'
 #' In criminology these models serve environmental criminology in its two
 #' established senses. In the first, pollution is itself the harm or the
@@ -207,8 +205,7 @@
 #' @param rcpt A matrix with columns x, y, z, or a list of length-3 vectors,
 #'   or a vector of x, y, z triples.
 #' @param mixh Mixing-lid height in metres, or \code{NULL} (the default) for
-#'   no lid. Under a lid the plume is reflected between the ground and the
-#'   lid.
+#'   no lid. Under a lid the plume is reflected between the ground and the lid.
 #' @param nimg Whole number, default 3: the number of lid image pairs (0 to
 #'   1,000). The terms decay quickly; a few are enough.
 #' @param mass Puff mass (for example g).
@@ -275,8 +272,7 @@
 #'   Agency.
 #'
 #'   Seinfeld, J. H. and Pandis, S. N. (2016). \emph{Atmospheric Chemistry
-#'   and Physics: From Air Pollution to Climate Change}, 3rd ed. Hoboken:
-#'   Wiley.
+#'   and Physics: From Air Pollution to Climate Change}, 3rd ed. Hoboken: Wiley.
 #'
 #'   Thomson, D. J. (1987). Criteria for the selection of stochastic models
 #'   of particle trajectories in turbulent flows. \emph{Journal of Fluid
@@ -1071,8 +1067,7 @@ print.lagrprt <- function(x, ...) {
   as.numeric(z)
 }
 
-#' advdif2d(): the result; `sz` is a list of nx, ny, the steps and the
-#' sub-steps
+#' advdif2d(): the result; `sz` is a list of nx, ny, the steps and the sub-steps
 #' @noRd
 .adres <- function(cm, nb, sz, dt, dx, dy) {
   stab <- nb[[5L]]

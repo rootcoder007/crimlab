@@ -13,8 +13,7 @@ ovrget(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120)
 
 \item{lang}{\code{"en"} (the default) or \code{"fr"}.}
 
-\item{over}{\code{TRUE} replaces \code{dest} when it exists; \code{FALSE} (default)
-refuses.}
+\item{over}{\code{TRUE} replaces \code{dest} when it exists; \code{FALSE} (default) refuses.}
 
 \item{wait}{The seconds to wait for the page, one positive number
 (default 120).}
@@ -81,8 +80,7 @@ if (!is.null(f)) substr(ovrtxt(readLines(f$path, warn = FALSE)), 1, 200)
 try(ovrget(0, tempfile()))
 }
 \references{
-Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5
-(Ontario).
+Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5 (Ontario).
 
 Special Investigations Unit. \emph{Director's reports}.
 \url{https://www.siu.on.ca/en/directors_reports.php}

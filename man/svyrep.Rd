@@ -230,8 +230,7 @@ freedom than \eqn{R - 1} when strata are collapsed into it: give \code{df}
 from the survey's guide. For a proportion \code{ci = "logit"} gives
 \deqn{\operatorname{expit}\!\Big(\operatorname{logit} \hat p \pm t_{1 -
   \alpha / 2, d} \frac{\sqrt{\widehat V}}{\hat p (1 - \hat
-  p)}\Big),}{expit(logit(p) +/- t(1 - alpha/2, d) sqrt(V) / (p (1 -
-  p))),}
+  p)}\Big),}{expit(logit(p) +/- t(1 - alpha/2, d) sqrt(V) / (p (1 - p))),}
 the \code{"logit"} interval of \code{\link[=svypci]{svypci()}}, which stays inside 0 to 1 (\code{NA}
 at an estimate of 0 or 1 with a positive standard error). \code{cv} is
 \eqn{100 \sqrt{\widehat V} / |\hat\theta|}{100 sqrt(V) / |theta|}

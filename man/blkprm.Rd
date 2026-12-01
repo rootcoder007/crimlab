@@ -118,8 +118,7 @@ smaller of \code{pone} is the two-sided p-value that agrees with it.
 
 With \eqn{n} units, \eqn{m_b} of them in block \eqn{b}, and
 \eqn{\bar y_{1b}}{ybar_1b}, \eqn{\bar y_{0b}}{ybar_0b} the block's treated
-and control
-means,
+and control means,
 \deqn{T_{\mathrm{diff}} = \bar y_1 - \bar y_0, \qquad
   T_{\mathrm{strat}} = \sum_b \frac{m_b}{n} (\bar y_{1b} - \bar
   y_{0b}),}{T_diff = ybar_1 - ybar_0,  T_strat = sum_b (m_b / n)

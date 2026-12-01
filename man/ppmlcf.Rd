@@ -50,8 +50,7 @@ column: the unit the bootstrap draws and the naive errors cluster by.}
 
 \item{se}{\code{"boot"} or \code{"naive"}.}
 
-\item{ssc}{The small-sample factor of the naive errors, as in
-\code{\link[=ppmlfe]{ppmlfe()}}.}
+\item{ssc}{The small-sample factor of the naive errors, as in \code{\link[=ppmlfe]{ppmlfe()}}.}
 
 \item{nboot}{The number of bootstrap draws, at least 2.}
 
@@ -73,8 +72,7 @@ to the base-graphics call.}
 \item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
 name for \code{\link[=blpal]{blpal()}}.}
 
-\item{terms}{\code{NULL} (every coefficient) or the names of the terms to
-draw.}
+\item{terms}{\code{NULL} (every coefficient) or the names of the terms to draw.}
 }
 \value{
 An object of class \code{ppmlcf}, a list: \code{coef} (as in \code{\link[=ppmlfe]{ppmlfe()}},

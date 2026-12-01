@@ -40,8 +40,7 @@ from 2 to the rows of \code{x} (default 5).}
 
 \item{fold}{\code{NULL} to draw the folds from \code{seed} (a shuffle of the rows
 dealt round robin, so that fold sizes differ by at most one), or the
-fold of each row: whole numbers from 1 to the number of folds, each
-used.}
+fold of each row: whole numbers from 1 to the number of folds, each used.}
 
 \item{disc}{\code{TRUE} for the discrete super learner (all the weight on the
 learner of least risk), \code{FALSE} for the non-negative weights

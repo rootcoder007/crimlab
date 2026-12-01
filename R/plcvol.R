@@ -55,8 +55,7 @@
 #'   records within a person-year.
 #' @return A data frame of class `plcvol`, one row per person-year in the
 #'   order of first appearance: `id` (the labels, one column each when
-#'   `id` is a list), `n` (records), `within`, `across` and `vm` (their
-#'   sum).
+#'   `id` is a list), `n` (records), `within`, `across` and `vm` (their sum).
 #' @references Ruhela, V. S. (2026). Alert complexity and placement
 #'   volatility in Ontario restrictive confinement data. Major research
 #'   paper, Centre for Criminology and Sociolegal Studies, University of
@@ -153,8 +152,7 @@ print.plcvol <- function(x, ...) {
 #' = 1, \dots, J}{j = 1, ..., J} (the columns of `flags`), and
 #' \eqn{c_r} the code \eqn{f_{r1} f_{r2} \cdots f_{rJ}}{f_r1 f_r2 ...
 #' f_rJ} written as text. Accepted forms: 0 and 1 (exactly), `TRUE` and
-#' `FALSE`, and text yes, y, true, 1, no, n, false, 0 (case and spaces
-#' ignored).
+#' `FALSE`, and text yes, y, true, 1, no, n, false, 0 (case and spaces ignored).
 #'
 #' \strong{Algorithm.} The codes are pasted, those outside `keep` set
 #' aside, and the distinct codes counted per person-year (one

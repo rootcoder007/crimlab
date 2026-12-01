@@ -19,8 +19,7 @@ when every one is named and no name repeats, as elsewhere in the
 package; otherwise by position. No missing or infinite values.}
 
 \item{r}{The radius: one number from 0, in the unit of the coordinates
-(metres when \code{lonlat = TRUE}). Distances up to and including \code{r}
-count.}
+(metres when \code{lonlat = TRUE}). Distances up to and including \code{r} count.}
 
 \item{count}{\code{NULL} for points, or for zones: one whole count from 0
 per zone (\code{x}, \code{y} the zones' centroids); the result is then each

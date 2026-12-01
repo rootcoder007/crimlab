@@ -5,8 +5,7 @@
 #' calibration rows: logistic (Platt) scaling, isotonic regression (pool
 #' adjacent violators) or beta calibration. The calibration of the score
 #' before and after (Brier score, log loss, calibration intercept and
-#' slope) is returned, on the calibration rows and, with `ynew`, on new
-#' rows.
+#' slope) is returned, on the calibration rows and, with `ynew`, on new rows.
 #'
 #' @param score The scores of the calibration rows: finite numbers;
 #'   probabilities strictly between 0 and 1 for `method = "beta"` and for
@@ -18,8 +17,7 @@
 #' @param link For `"platt"`: `"logit"` to regress on the logit of the
 #'   score (a probability), `"identity"` on the score itself (any
 #'   numbers, such as a points total).
-#' @param w `NULL`, or case weights of the calibration rows, none
-#'   negative.
+#' @param w `NULL`, or case weights of the calibration rows, none negative.
 #' @param ynew `NULL`, or the outcomes of the new rows, for the
 #'   calibration before and after on them.
 #' @param x A `rcalib` object.
@@ -94,8 +92,7 @@
 #' that it is non-decreasing in the score, but it needs more rows and
 #' gives ties (steps). Recalibration does not change how well the score
 #' ranks cases (the AUC) except through ties made by isotonic steps. It
-#' is not done by group: fit one map per group to calibrate within
-#' groups.
+#' is not done by group: fit one map per group to calibrate within groups.
 #' @return An object of class `rcalib`, a list: `method`, `link`; `coef`
 #'   (`a`, `b` for Platt; `c`, `a`, `b` for beta; for isotonic `NULL`);
 #'   `knots`, for isotonic a data frame of the blocks (`lo`, the smallest

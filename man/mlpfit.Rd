@@ -31,8 +31,7 @@ mlpfit(
 columns), no missing values.}
 
 \item{y}{The outcome: numbers for \code{"gaussian"}; two classes for
-\code{"binomial"} (a factor, its second level the class 1; or values,
-sorted).}
+\code{"binomial"} (a factor, its second level the class 1; or values, sorted).}
 
 \item{size}{The hidden units \eqn{h}: one whole number from 1 to 1000.
 Default \code{2}.}
@@ -85,8 +84,7 @@ units (Ripley 1996), for a numeric outcome (linear output, squared
 error) or two classes (logistic output, entropy), with weight decay and
 case weights, by the BFGS method of R's \code{optim()}. Berk (2019, sec.
 5.7) finds no advantage of such networks over forests for risk
-forecasts; they are here for comparison. \code{predict()} forecasts new
-rows.
+forecasts; they are here for comparison. \code{predict()} forecasts new rows.
 }
 \section{Notation and model}{
 

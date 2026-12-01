@@ -43,8 +43,7 @@ A data frame with one row per record: \code{area} (a number from 1),
 Incidents in segregated areas, whose true occurrence is the same for
 every group but whose recording, and the risk an algorithm predicts for
 them, differ by group by a set amount: data on which an audit's answer
-is known (after Barman and Barman 2026). The first group is the
-reference.
+is known (after Barman and Barman 2026). The first group is the reference.
 }
 \details{
 Each record draws its group by \code{props}, then an area among those its
@@ -115,6 +114,5 @@ across Baltimore and Chicago. arXiv preprint 2603.18987, version 3.
 \doi{10.48550/arXiv.2603.18987}
 }
 \seealso{
-\code{\link[=nordet]{nordet()}}, and the audits \code{\link[=fairdf]{fairdf()}}, \code{\link[=scrdsp]{scrdsp()}} and
-\code{\link[=calaud]{calaud()}}.
+\code{\link[=nordet]{nordet()}}, and the audits \code{\link[=fairdf]{fairdf()}}, \code{\link[=scrdsp]{scrdsp()}} and \code{\link[=calaud]{calaud()}}.
 }

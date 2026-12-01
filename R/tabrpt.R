@@ -34,8 +34,7 @@
 #' Hochberg 1995). A change that is marked is a change in the counts that
 #' chance alone explains poorly; it says nothing about why the counts
 #' moved (a change in recording, in policy or in the population counts as
-#' much as a change in behaviour). Read the formulas on the pages of the
-#' steps.
+#' much as a change in behaviour). Read the formulas on the pages of the steps.
 #'
 #' Errors: `data` not a data frame with rows; `value`, `prd` or `pop` not
 #' the name of one column of `data`; `by` not names of columns of `data`,
@@ -73,8 +72,7 @@
 #' @param level The confidence level of every interval (default 0.95).
 #' @param adj The adjustment of the p-values for the number of
 #'   comparisons, as [stats::p.adjust()] names it (default `"BH"`).
-#' @param alpha The level at which an adjusted p-value is marked (default
-#'   0.05).
+#' @param alpha The level at which an adjusted p-value is marked (default 0.05).
 #' @return An object of class `tabrpt`, a list: `check` (the [catchk()]
 #'   result, `NULL` without `by`), `change` (the [yoypx()] table),
 #'   `rates` (the [grprr()] result, `NULL` without `pop`) and `trend` (a

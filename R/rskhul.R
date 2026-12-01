@@ -116,8 +116,7 @@
   which(v <= min(v) + 1e-12 * max(1, abs(min(v))))[1L]
 }
 
-#' The abscissae where segments of two different groups' upper hulls
-#' cross.
+#' The abscissae where segments of two different groups' upper hulls cross.
 #' @noRd
 .rkcross <- function(seg) {
   out <- numeric(0)

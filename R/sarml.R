@@ -191,8 +191,7 @@ spill <- function(fit = NULL, w = NULL, rho = NULL, b = NULL, th = NULL) {
 #' `spdep::moran.test()` and `spdep::moran.mc()`. Given a matrix or data
 #' frame, each column is tested on the same weights: one row per category
 #' or year, a sweep of a variable across a polygon surface. [lmorn()] gives
-#' the local statistics, which add up to `S0 I` with row-standardised
-#' weights.
+#' the local statistics, which add up to `S0 I` with row-standardised weights.
 #'
 #' The variances, with \eqn{S_1 = \tfrac12 \sum_{ij} (w_{ij} +
 #' w_{ji})^2}{S1 = sum_ij (w_ij + w_ji)^2 / 2}, \eqn{S_2 = \sum_i (w_{i\cdot}
@@ -276,10 +275,8 @@ gmoran <- function(x, w, nsim = 0, seed = NULL) {
 #' permutation; assumption: under the null `y` is exchangeable over the
 #' units given `x`.
 #'
-#' @param x,y The two variables: finite numbers, one per unit, neither
-#'   constant.
-#' @param nsim The number of permutations: a whole number from 0 (default
-#'   999).
+#' @param x,y The two variables: finite numbers, one per unit, neither constant.
+#' @param nsim The number of permutations: a whole number from 0 (default 999).
 #' @inheritParams gmoran
 #' @inheritParams gstr
 #' @return A named numeric vector: `i`, `mean` and `sd` (of the permuted

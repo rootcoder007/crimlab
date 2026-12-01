@@ -7,8 +7,7 @@
 eceplt(same, diff, lo = seq(-2.5, 2.5, by = 0.05), ...)
 }
 \arguments{
-\item{same}{Likelihood ratios from same-source comparisons: positive
-numbers.}
+\item{same}{Likelihood ratios from same-source comparisons: positive numbers.}
 
 \item{diff}{Likelihood ratios from different-source comparisons: positive
 numbers.}

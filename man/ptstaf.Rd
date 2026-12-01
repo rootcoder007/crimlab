@@ -64,8 +64,7 @@ service, once a share of their time is kept for patrol, self-initiated
 and administrative work, and once absences are allowed for: the
 workload model of Wilson and Weiss (2014). The same arithmetic gives
 the ICMA saturation index and its "Rule of 60" staffing (McCabe), and
-the Police Allocation Manual's officers for obligated time (Stenzel
-1993).
+the Police Allocation Manual's officers for obligated time (Stenzel 1993).
 }
 \section{Setting and formulas}{
 
@@ -118,8 +117,7 @@ factor of 1.8, their worked case) and \code{icma60} (0.6 with 1/0.75,
 McCabe's) are the other shipped presets (\code{\link[=opspre]{opspre()}}); the share is a
 policy choice and an agency's own value, given as \code{share} or in a
 user's file, is what the model is meant for. The other defaults (8-hour
-periods, 365 days, no back-up share, no relief factor) are plain
-choices.
+periods, 365 days, no back-up share, no relief factor) are plain choices.
 
 Errors: an argument not numeric or not finite; \code{cfs} or \code{tpc} below 0;
 \code{bkup} below 0; \code{plen} not in (0, 24]; \code{days} not positive; \code{share} not

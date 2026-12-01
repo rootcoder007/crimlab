@@ -6,8 +6,7 @@
 #' Lozano-Diez (2020, sec. 20.2.3), which "simply finds louder parts of
 #' the recording". The frames are those of [spgrm()] and [mfccx()] with
 #' the same `wlen` and `step`, so `m$c[v$keep, ]` keeps the coefficients of
-#' the active frames. The plot method draws the level track and the
-#' threshold.
+#' the active frames. The plot method draws the level track and the threshold.
 #'
 #' @section Setting and notation:
 #' Frames of \eqn{L}{L} samples advanced by \eqn{H}{H} as in [spgrm()]

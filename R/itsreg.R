@@ -165,8 +165,7 @@
 #'   does as well). `NULL`, the default, is refused.
 #' @param expo `NULL`, or the exposure of each period for the count
 #'   models (population, days): positive numbers.
-#' @param seas `NULL`, or the season of each period (month, quarter):
-#'   labels.
+#' @param seas `NULL`, or the season of each period (month, quarter): labels.
 #' @param harm The number of pairs of sine and cosine terms: a whole
 #'   number from 0; needs `per`. Default `0`.
 #' @param per `NULL`, or the length of the seasonal cycle on the scale
@@ -231,8 +230,7 @@
 #'   in least squares regression: I. *Biometrika*, 37(3-4), 409-428.
 #'   \doi{10.1093/biomet/37.3-4.409}
 #' @seealso [stpcp()] to locate a change, [rdloc()] for a jump at a
-#'   threshold, [trndrr()] for a trend, [sndcmp()] for the seasonal
-#'   parts.
+#'   threshold, [trndrr()] for a trend, [sndcmp()] for the seasonal parts.
 #' @examples
 #' y <- c(52, 55, 49, 58, 54, 60, 57, 61, 59, 63, 62, 66,
 #'        48, 45, 50, 47, 44, 46, 43, 45, 41, 44, 40, 42)

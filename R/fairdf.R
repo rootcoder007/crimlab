@@ -112,11 +112,9 @@
 #'   (or `FALSE`) otherwise, one per case.
 #'   A `clpre` list from [clprep()] is taken too: its elements fill the
 #'   arguments by name.
-#' @param y `NULL`, or the outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per
-#'   case.
+#' @param y `NULL`, or the outcomes: 0 or 1 (or `FALSE`/`TRUE`), one per case.
 #' @param base The base group: `NULL` for the group with the largest share
-#'   flagged (the first in order on ties), its label, or its position from
-#'   1.
+#'   flagged (the first in order on ties), its label, or its position from 1.
 #' @param nboot The bootstrap replicates for the intervals of the Gini
 #'   coefficient and the score: a whole number from 0 (none) to 33554432
 #'   (2^25; two values are kept for each). Default `0`.

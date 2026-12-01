@@ -8,8 +8,7 @@ blndix(x, level = 0.95)
 }
 \arguments{
 \item{x}{The counts: a 2 x 3 matrix (or table), rows the arms
-(treatment, control), columns the guesses (treatment, control, don't
-know).}
+(treatment, control), columns the guesses (treatment, control, don't know).}
 
 \item{level}{The level of the intervals: one number strictly between 0
 and 1. Default 0.95.}
@@ -103,6 +102,5 @@ Principles for Clinical Trials E9}. ICH Harmonised Tripartite
 Guideline, Step 4, 5 February 1998.
 }
 \seealso{
-\code{\link[=rndalc]{rndalc()}} for the randomisation lists; \code{\link[=rctanc]{rctanc()}} for the
-effect.
+\code{\link[=rndalc]{rndalc()}} for the randomisation lists; \code{\link[=rctanc]{rctanc()}} for the effect.
 }

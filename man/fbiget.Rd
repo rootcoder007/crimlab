@@ -145,8 +145,7 @@ try(fbiget("nibrs", "VT", from = 2022))
 }
 \references{
 Federal Bureau of Investigation. \emph{Crime Data Explorer}, and its API
-documentation (the "API" page of the Explorer).
-\url{https://cde.ucr.cjis.gov/}
+documentation (the "API" page of the Explorer). \url{https://cde.ucr.cjis.gov/}
 
 api.data.gov. \emph{Developer Manual}.
 \url{https://api.data.gov/docs/developer-manual/}

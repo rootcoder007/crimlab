@@ -70,8 +70,7 @@ morsta(c(3, 0, 7, 12, 1, 4, 0, 9))
 \references{
 Morisita, M. (1959). Measuring of the dispersion of
 individuals and analysis of the distributional patterns. \emph{Memoirs of
-the Faculty of Science, Kyushu University, Series E (Biology)}, 2,
-215-235.
+the Faculty of Science, Kyushu University, Series E (Biology)}, 2, 215-235.
 
 Smith-Gill, S. J. (1975). Cytophysiological basis of disruptive
 pigmentary patterns in the leopard frog \emph{Rana pipiens}. II. Wild type

@@ -74,8 +74,7 @@
 #' @param level The confidence level of the regions. Default 0.95.
 #' @param seed The seed of the resampling, as [set.seed()] takes it, and of
 #'   the random start of the SMACOF fit to all the data. Default 42.
-#' @param maxit,tol Passed to [smacf()] or [nmdsf()]: 300 and `1e-6` by
-#'   default.
+#' @param maxit,tol Passed to [smacf()] or [nmdsf()]: 300 and `1e-6` by default.
 #' @return A list of class `mdsbt`: `est` (\eqn{X}), `reps` (the aligned
 #'   replicates, `nboot` by stimuli by dimensions), `mean`, `se`, `cov`
 #'   (dimensions by dimensions by stimuli), `crit`, `inside`, `D` (the
@@ -126,8 +125,7 @@ mdsbt <- function(V, diss = "rms", method = "cmds", ndim = 2, nboot = 200,
 #' X_k,}{GPA = sum_(k<l) ||Xh_k - Xh_l||^2 = K sum_k ||Xh_k - Z||^2, Z =
 #' mean of the Xh_k,} (eqs. 21.1, 21.6) subject to \eqn{\sum_k s_k^2
 #' \lVert X_k \rVert^2 = \sum_k \lVert X_k \rVert^2}{sum_k s_k^2 ||X_k||^2 =
-#' sum_k ||X_k||^2} (Commandeur 1991), the norms of the centred
-#' configurations.
+#' sum_k ||X_k||^2} (Commandeur 1991), the norms of the centred configurations.
 #'
 #' \strong{Algorithm.} Each configuration is centred (the translations,
 #' Gower 1975). A sweep rotates each \eqn{X_k} in turn onto the mean

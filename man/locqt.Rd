@@ -135,8 +135,7 @@ or \code{w} of another length; a count below 0 or not finite; no events;
 
 The plot is a heat map of the base-2 log quotients (areas
 down, types
-across), each cell labelled with its quotient, and returns what it
-drew.
+across), each cell labelled with its quotient, and returns what it drew.
 }
 \section{Setting and notation}{
 
@@ -178,8 +177,7 @@ par(op)
 Brantingham, P. L. and Brantingham, P. J. (1997). Mapping crime for
 analytic purposes: location quotients, counts and rates. In D.
 Weisburd and T. McEwen (eds), \emph{Crime Mapping and Crime Prevention},
-Crime Prevention Studies 8, 263-288. Criminal Justice Press, Monsey,
-NY.
+Crime Prevention Studies 8, 263-288. Criminal Justice Press, Monsey, NY.
 
 Andresen, M. A. (2007). Location quotients, ambient populations, and
 the spatial analysis of crime in Vancouver, Canada. \emph{Environment and

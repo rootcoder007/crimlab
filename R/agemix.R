@@ -174,8 +174,7 @@ agemix <- function(
 #'
 #' Errors: `age` not increasing or not finite; `ev` below 0; `pop` or
 #' `atrisk` not above 0; `dth` not from 0 to below 1; more first events
-#' (and deaths) than people at risk at some age; `level` not between 0 and
-#' 1.
+#' (and deaths) than people at risk at some age; `level` not between 0 and 1.
 #'
 #' @section Setting and notation:
 #' Ages \eqn{a_1 < \dots < a_J}{a_1 < ... < a_J}; at age \eqn{a_j}{a_j},
@@ -288,8 +287,7 @@ cumrsk <- function(age, ev, pop, atrisk = NULL, dth = NULL, level = 0.95) {
 #' the flows are steady; with a spread of delays it is a weighted mix of
 #' cohorts, and a ratio above 1 is possible.
 #'
-#' @param num The counts of the later stage, in time order: numbers from
-#'   0.
+#' @param num The counts of the later stage, in time order: numbers from 0.
 #' @param den The counts of the earlier stage: numbers from 0, one per
 #'   `num`.
 #' @param win The window, in periods: a whole number from 1. Default `12`.

@@ -24,8 +24,7 @@ cnftab(
 
 \item{pred}{The class forecast for each case, in the labels of \code{y}.}
 
-\item{grp}{\code{NULL}, or the group of each case: labels, no missing
-values.}
+\item{grp}{\code{NULL}, or the group of each case: labels, no missing values.}
 
 \item{loss}{\code{NULL} for the 0-1 loss, or a K x K matrix: entry
 \verb{[a, b]} the loss of forecasting class \code{b} for a case of class \code{a},
@@ -221,8 +220,7 @@ every statistic is a closed form of the counts; a bootstrap replicate
 is a multinomial draw of the cells from R's generator at \code{seed}
 (restored afterwards). Nothing is iterated. The intervals assume the
 cases are independent draws and the forecasts fixed (see Setting);
-with clustered cases (several per person or officer) they are too
-narrow.
+with clustered cases (several per person or officer) they are too narrow.
 }
 
 \section{Conventions}{

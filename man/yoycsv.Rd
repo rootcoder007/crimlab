@@ -39,8 +39,7 @@ the JSON, or as the table's caption.}
 \item{lag}{\code{yoyjs()}: the periods per step of the table, for its summary
 (\code{\link[=yoysmry]{yoysmry()}}), as \code{\link[=yoyhtml]{yoyhtml()}} takes it (default 1).}
 
-\item{align}{\code{TRUE} (default) pads the Markdown columns to a common
-width.}
+\item{align}{\code{TRUE} (default) pads the Markdown columns to a common width.}
 }
 \value{
 The text when \code{file} is \code{NULL} (one string, lines separated

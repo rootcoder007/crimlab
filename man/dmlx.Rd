@@ -238,8 +238,7 @@ of theirs, or a \code{score} the model does not take; \code{fold} not one row pe
 row, not finite, not numbering the same folds in every column; \code{clu}
 with a model other than \code{"plr"} and \code{"pliv"}, or folds not constant
 within clusters; \code{nlam}, \code{nfin}, \code{nstk} or \code{trim} out of range; \code{pred}
-of the wrong shape or not finite; a learner that fails on a training
-set.
+of the wrong shape or not finite; a learner that fails on a training set.
 
 With \code{arm = TRUE} the effect is split into the mean outcome under
 treatment and under control, whose difference is \code{coef}. For the

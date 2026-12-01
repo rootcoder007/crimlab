@@ -115,8 +115,7 @@ affected by the policy.
 
 Errors: an unbalanced panel; no treated unit or more than one; fewer
 than two comparison units; an adoption period that is not a period of
-\code{time} after the first; weights that cannot be solved (degenerate
-paths).
+\code{time} after the first; weights that cannot be solved (degenerate paths).
 }
 
 \section{Worked example}{

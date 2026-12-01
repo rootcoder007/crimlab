@@ -68,8 +68,7 @@
 #'   `"region"`).
 #' @param keep The alert configurations counted by [alrtcx()]: three-digit
 #'   codes of the flags `mh`, `sr`, `sw` in that order, 1 for yes (default
-#'   the six of the release, `c("100", "010", "110", "011", "111",
-#'   "000")`).
+#'   the six of the release, `c("100", "010", "110", "011", "111", "000")`).
 #' @param base The data service, for a key (see [odtab()]).
 #' @return A data frame of class `otpyr`, one row per person-year, in the
 #'   order [plcvol()] gives them: `id`

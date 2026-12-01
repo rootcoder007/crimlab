@@ -6,8 +6,7 @@
 #' of the low-rank part penalised (the MC-NNM estimator of Athey,
 #' Bayati, Doudchenko, Imbens and Khosravi 2021). Any pattern of
 #' treatment is allowed (staggered or switching on and off); the penalty
-#' is chosen by cross-validation over held-out untreated cells unless
-#' given.
+#' is chosen by cross-validation over held-out untreated cells unless given.
 #'
 #' It gives no standard error or interval (the paper gives none for the
 #' effect; a placebo or bootstrap analysis is left to the user), uses no
@@ -105,8 +104,7 @@
 #' too concentrated. With few untreated cells in the rows and columns of
 #' the treated cells the imputation extrapolates.
 #'
-#' @param y The outcome of each row (one row per unit and time),
-#'   numbers.
+#' @param y The outcome of each row (one row per unit and time), numbers.
 #' @inheritParams didfe
 #' @inheritParams ctrhon
 #' @param time The period of each row: numbers or labels, sorted by

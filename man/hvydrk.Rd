@@ -20,8 +20,7 @@ lrdg(drinks, sex, f = 2, m = 3)
 }
 \value{
 A logical vector: \code{TRUE} where the drinking is heavy
-(\code{hvydrk()}) or over the limit (\code{lrdg()}); \code{NA} where \code{drinks} is
-missing.
+(\code{hvydrk()}) or over the limit (\code{lrdg()}); \code{NA} where \code{drinks} is missing.
 }
 \description{
 Two flags from a number of standard drinks and a sex, as the Canadian

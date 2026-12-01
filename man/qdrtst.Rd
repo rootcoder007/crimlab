@@ -15,8 +15,7 @@ At least two points; no missing values.}
 \item{win}{The study rectangle \code{c(xmin, xmax, ymin, ymax)}, holding
 every point.}
 
-\item{nx, ny}{The tiles across and up: whole numbers from 1, at least 2
-tiles.}
+\item{nx, ny}{The tiles across and up: whole numbers from 1, at least 2 tiles.}
 }
 \value{
 A list of class \code{qdrtst}: \code{counts}, a matrix with one row per row

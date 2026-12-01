@@ -79,8 +79,7 @@
 #' @param alpha The level at which a control is flagged: one number
 #'   strictly between 0 and 1. Default `0.05`.
 #' @param seed `NULL` (drawn from R's generator, so [set.seed()] fixes it)
-#'   or a whole number from 0 to 2147483647; not used without
-#'   permutations.
+#'   or a whole number from 0 to 2147483647; not used without permutations.
 #' @return An object of class `falsctl`, a list: `tab`, a data frame with
 #'   one row per outcome (`outcome`, `role`, `primary` or `control`, `est`,
 #'   `se`, `stat`, `p`, `lo`, `hi`, `pperm`, `padj`; `NA` where not

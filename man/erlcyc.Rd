@@ -238,8 +238,7 @@ paper's Table 9 when the six rules \code{savg} to \code{lmix} are all asked for:
 among the rules with \code{n110 == 0} the one with the fewest staff-hours,
 ties broken in the order SIPP Avg, SIPP Max, Lag Avg, Lag Max, SIPP
 Mix, Lag Mix; 4 SIPP Avg, 5 SIPP Max, 6 SIPP Mix, 7 Lag Avg, 8 Lag Max,
-9 Lag Mix, 0 when none is reliable, -1 when the six are not all asked
-for.
+9 Lag Mix, 0 when none is reliable, -1 when the six are not all asked for.
 }
 
 \section{Assumptions and limits}{

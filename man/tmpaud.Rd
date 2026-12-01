@@ -24,8 +24,7 @@ list from \code{\link[=clprep]{clprep()}} that holds \code{period}.}
 case: labels.}
 
 \item{base}{The base group: \code{NULL} for the group with the largest share
-flagged (the first in order on ties), its label, or its position from
-1.}
+flagged (the first in order on ties), its label, or its position from 1.}
 }
 \value{
 A list: \code{cells}, a data frame with one row per city and period

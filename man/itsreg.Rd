@@ -37,8 +37,7 @@ does as well). \code{NULL}, the default, is refused.}
 \item{expo}{\code{NULL}, or the exposure of each period for the count
 models (population, days): positive numbers.}
 
-\item{seas}{\code{NULL}, or the season of each period (month, quarter):
-labels.}
+\item{seas}{\code{NULL}, or the season of each period (month, quarter): labels.}
 
 \item{harm}{The number of pairs of sine and cosine terms: a whole
 number from 0; needs \code{per}. Default \code{0}.}
@@ -311,6 +310,5 @@ in least squares regression: I. \emph{Biometrika}, 37(3-4), 409-428.
 }
 \seealso{
 \code{\link[=stpcp]{stpcp()}} to locate a change, \code{\link[=rdloc]{rdloc()}} for a jump at a
-threshold, \code{\link[=trndrr]{trndrr()}} for a trend, \code{\link[=sndcmp]{sndcmp()}} for the seasonal
-parts.
+threshold, \code{\link[=trndrr]{trndrr()}} for a trend, \code{\link[=sndcmp]{sndcmp()}} for the seasonal parts.
 }

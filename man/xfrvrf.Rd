@@ -13,8 +13,7 @@ xfrvrf(imported, soucnts, codebook = NULL, tol = 0, strict = TRUE)
 vector (label = count).}
 
 \item{codebook}{\code{NULL} (no code book: the \code{labels} attribute, or the
-values as labels), or the source's code book, a named vector code =
-label.}
+values as labels), or the source's code book, a named vector code = label.}
 
 \item{tol, strict}{As in \code{\link[=vrfmrg]{vrfmrg()}}. Defaults \code{tol = 0}, \code{strict = TRUE}.}
 }

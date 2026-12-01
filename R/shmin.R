@@ -57,8 +57,7 @@
 #' Errors: `dem` not numeric, not finite or below 0, or empty; `len` not a
 #' whole number from 1 to the cycle; `start` not hours of the cycle (whole
 #' numbers from 0 to \eqn{T - 1}) or a logical vector of length \eqn{T};
-#' an hour with demand that no allowed start covers (named); `srf` not
-#' positive.
+#' an hour with demand that no allowed start covers (named); `srf` not positive.
 #'
 #' @param dem The staff needed in each hour of the cycle, starting at hour
 #'   0: numbers from 0 (24 for a day, 168 for a week).

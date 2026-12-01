@@ -73,8 +73,7 @@
 #'   `rate`.
 #' @references
 #'   Ontario Ministry of Transportation (2022). *Average Annual Daily
-#'   Traffic (AADT): Metadata for the Provincial Volumes Report*, version
-#'   2.0.
+#'   Traffic (AADT): Metadata for the Provincial Volumes Report*, version 2.0.
 #'
 #'   American Association of State Highway and Transportation Officials
 #'   (2010). *Highway Safety Manual*, 1st edition, chapter 4 (network

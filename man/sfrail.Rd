@@ -12,8 +12,7 @@ sfcure(time, event, x = NULL, reg, w, tau = 1, tol = 1e-10)
 \arguments{
 \item{time}{The times: positive numbers.}
 
-\item{event}{The events: 1 (or \code{TRUE}) for a failure, 0 for a censored
-time.}
+\item{event}{The events: 1 (or \code{TRUE}) for a failure, 0 for a censored time.}
 
 \item{x}{\code{NULL} (the default) for none, the area effects alone, or the
 covariates (no intercept: the area effects hold the level), a numeric
@@ -23,8 +22,7 @@ matrix (or vector) with one row per subject.}
 of areas of \code{w}.}
 
 \item{w}{The neighbours: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} or an
-\verb{n x n} matrix of weights from 0 (its non-zero entries off the
-diagonal).}
+\verb{n x n} matrix of weights from 0 (its non-zero entries off the diagonal).}
 
 \item{tau}{The precision of the area effects: one number from 0 (default 1).}
 

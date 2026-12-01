@@ -9,8 +9,7 @@
 #' @param x The predictors: a numeric matrix or a data frame (numeric
 #'   columns, and factor, text or logical columns as categories), no
 #'   missing values.
-#' @param y The class of each row: a factor, or text, logical or numeric
-#'   values.
+#' @param y The class of each row: a factor, or text, logical or numeric values.
 #' @param laplace The pseudo-count \eqn{a} added to every category count:
 #'   one number from 0.
 #' @param prior `NULL` for the class shares of `y`, or one probability per

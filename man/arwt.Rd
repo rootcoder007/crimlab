@@ -49,8 +49,7 @@ as the Gini coefficient and the share of the largest \code{top} targets,
 \deqn{G = \frac{1}{n}\Big(n + 1 - 2 \frac{\sum_{i=1}^n C_i}{C_n}\Big),
 \quad \mathrm{top}_k = \frac{\sum_{i > n - k} y_{(i)}}{C_n},}{
 G = (n + 1 - 2 sum_i C_i / C_n) / n,
-top_k = (sum of the k largest) / C_n,}
-with
+top_k = (sum of the k largest) / C_n,} with
 \eqn{y_{(1)} \le \dots \le y_{(n)}}{y_(1) <= ... <= y_(n)} the \eqn{n}
 targets' values sorted and \eqn{C_i} their running sums; \eqn{G} is 0
 when the values are equal and near 1 when one target holds nearly all

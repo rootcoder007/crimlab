@@ -8,8 +8,7 @@ bym2sc(w, tau = 1, phi = 0.5, tol = 1e-10)
 }
 \arguments{
 \item{w}{The neighbours: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} or an
-\verb{n x n} matrix of weights from 0 (its non-zero entries off the
-diagonal).}
+\verb{n x n} matrix of weights from 0 (its non-zero entries off the diagonal).}
 
 \item{tau}{The precision: one positive number (default 1).}
 
@@ -40,8 +39,7 @@ rotations, \eqn{G = \sum_{k: \lambda_k > \mathrm{tol}\,\lambda_{\max}}
 \lambda_k^{-1} v_k v_k^\top}{G = sum over the eigenvalues above tol
 times the largest of v_k v_k' / lambda_k}, \eqn{O(n^3)}{O(n^3)}.
 Assumptions: symmetric weights of a connected graph (one zero
-eigenvalue), for which the scaling makes priors comparable across
-graphs.
+eigenvalue), for which the scaling makes priors comparable across graphs.
 }
 \examples{
 w <- rbind(c(0, 1, 1, 0), c(1, 0, 1, 0), c(1, 1, 0, 1), c(0, 0, 1, 0))

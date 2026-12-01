@@ -61,8 +61,7 @@
 #'   x_{(n-k)})},}{alpha = k / sum_(i = 1..k) log(x_(n-i+1) / x_(n-k)),}
 #' with the asymptotic interval \eqn{\hat\alpha (1 \pm z / \sqrt k)}{alpha
 #' (1 +- z / sqrt(k))}. A smaller \eqn{\hat\alpha}{alpha} is a heavier
-#' tail: below 2 the variance is infinite and means of samples are
-#' unstable.
+#' tail: below 2 the variance is infinite and means of samples are unstable.
 #'
 #' Missing values are dropped and counted (\code{nmiss}). Errors: \code{x}
 #' not numeric, an infinite value, fewer than five values, all values equal,

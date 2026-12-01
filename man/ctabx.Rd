@@ -17,8 +17,7 @@ ctabx(
 \arguments{
 \item{row}{The row label of each record (a factor by its levels, text or
 numbers by their sorted values); or a whole table: a numeric matrix or
-2-d table of counts, with \code{col} \code{NULL}; or a \code{clpre} list from
-\code{\link[=clprep]{clprep()}}.}
+2-d table of counts, with \code{col} \code{NULL}; or a \code{clpre} list from \code{\link[=clprep]{clprep()}}.}
 
 \item{col}{The column label of each record; \code{NULL} (the default) when
 \code{row} is a whole table.}

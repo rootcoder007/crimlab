@@ -92,8 +92,7 @@ Units \eqn{i = 1, \dots, N}{i = 1, ..., N}, their estimates
 
 \section{Algorithm}{
 
-The closed forms unit by unit, then the mean group estimate and its
-variance.
+The closed forms unit by unit, then the mean group estimate and its variance.
 }
 
 \section{Assumptions}{

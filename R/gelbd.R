@@ -112,8 +112,7 @@
 #' @param blocks `NULL` (each column of `x` its own block), or a named list
 #'   of character vectors of column names of `x`, every column in exactly
 #'   one block.
-#' @param base The base group: `NULL` for the first, its label, or its
-#'   position.
+#' @param base The base group: `NULL` for the first, its label, or its position.
 #' @param w `NULL` (every weight 1), or weights of the least squares fits:
 #'   numbers from 0.
 #' @param clus `NULL`, or cluster labels for the cluster-robust variance

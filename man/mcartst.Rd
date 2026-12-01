@@ -13,8 +13,7 @@ mcartst(data, maxit = 500L, tol = 1e-07)
 \item{data}{A data frame or numeric matrix. Non-numeric columns are
 dropped with a warning, since the statistic is defined on moments.}
 
-\item{maxit}{Whole number, default 500: the maximum number of EM
-iterations.}
+\item{maxit}{Whole number, default 500: the maximum number of EM iterations.}
 
 \item{tol}{Number, default 1e-7: EM stops when the largest absolute change
 in any mean or covariance entry between iterations falls below it.}

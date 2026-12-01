@@ -123,8 +123,7 @@ or 1, one per unit; fewer than two units in an arm; \code{ps} outside 0 to
 1, \code{m1} or \code{m0} not finite, one per unit; \code{x} missing where a nuisance
 is to be fitted, or not numeric columns, one row per unit, or with
 columns that the others explain; a logistic fit that fails; \code{trim} not
-one number in (0, 0.5); \code{fam} not one of the two; \code{level} outside (0,
-1).
+one number in (0, 0.5); \code{fam} not one of the two; \code{level} outside (0, 1).
 }
 \section{Worked example}{
 

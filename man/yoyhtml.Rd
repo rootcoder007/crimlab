@@ -55,8 +55,7 @@ format's own (\code{.html}, \code{.pdf}).}
 \item{bars}{\code{TRUE} (default) draws a bar under each change,
 proportional to its size.}
 
-\item{intv}{\code{TRUE} (default) shows the interval column of a count
-table.}
+\item{intv}{\code{TRUE} (default) shows the interval column of a count table.}
 
 \item{notes}{\code{NULL} (default), or footnotes, a character vector.}
 

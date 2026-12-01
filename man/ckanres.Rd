@@ -49,8 +49,7 @@ number (\code{.../FeatureServer/0}).}
 
 \item{dest}{The file to write.}
 
-\item{over}{\code{TRUE} replaces \code{dest} when it exists; \code{FALSE} (default)
-refuses.}
+\item{over}{\code{TRUE} replaces \code{dest} when it exists; \code{FALSE} (default) refuses.}
 
 \item{wait}{The seconds to wait for the file, one positive number
 (default 600; \code{getOption("timeout")} when that is longer).}
@@ -224,8 +223,7 @@ et al. (2016). The FAIR Guiding Principles for scientific data
 management and stewardship. \emph{Scientific Data}, 3, 160018.
 \doi{10.1038/sdata.2016.18}
 
-CKAN Association. \emph{CKAN API guide}.
-\url{https://docs.ckan.org/en/latest/api/}
+CKAN Association. \emph{CKAN API guide}. \url{https://docs.ckan.org/en/latest/api/}
 
 Tyler Technologies. \emph{Socrata Open Data API: API endpoints}.
 \url{https://dev.socrata.com/docs/endpoints}

@@ -476,8 +476,7 @@ lrmdl <- function(x, file = NULL) {
 
 #' The nodes of a forest of trees laid out by `off` (one tree: off = c(0,
 #' nn)), with explicit (lft) or implicit (k + 1) left children: each
-#' child after its node and inside its tree, each category block inside
-#' cs.
+#' child after its node and inside its tree, each category block inside cs.
 #' @noRd
 .lrnodes <- function(off, var, lft, rgt, cat, cs, ncat, fn) {
   nn <- length(var)

@@ -26,8 +26,7 @@
 #' \sum_{k \ne j} f_k}{r = y - sum_(k != j) f_k} (\eqn{f_k = x_k \circ
 #' \hat\beta_k}{f_k = x_k * beta_k}) is smoothed by the univariate GWR
 #' \deqn{\hat\beta_j(i) = \frac{\sum_k w_{ik} x_{kj} r^{(j)}_k}{\sum_k
-#'   w_{ik} x_{kj}^2},}{beta_j(i) = sum_k w_ik x_kj r_k / sum_k w_ik
-#'   x_kj^2,}
+#'   w_{ik} x_{kj}^2},}{beta_j(i) = sum_k w_ik x_kj r_k / sum_k w_ik x_kj^2,}
 #' with \eqn{b_j}{b_j} chosen (unless `bw` is given) by a golden-section
 #' search over whole numbers in \eqn{[n_{\min}, n]}{[nmin, n]} minimising
 #' the AICc of that univariate fit, until the score of change

@@ -38,8 +38,7 @@ ivfe(
 
 \item{y}{The name of the outcome column (numeric).}
 
-\item{endo}{\code{NULL} or the names of the endogenous columns (the
-exposure).}
+\item{endo}{\code{NULL} or the names of the endogenous columns (the exposure).}
 
 \item{inst}{\code{NULL} or the names of the excluded instruments, at least as
 many as \code{endo} (from \code{\link[=windiv]{windiv()}} or \code{\link[=invsn]{invsn()}}, say).}
@@ -63,8 +62,7 @@ to the base-graphics call.}
 \item{pal}{\code{NULL} (the session palette, see \code{\link[=plotopt]{plotopt()}}) or a palette
 name for \code{\link[=blpal]{blpal()}}.}
 
-\item{terms}{\code{NULL} (every coefficient) or the names of the terms to
-draw.}
+\item{terms}{\code{NULL} (every coefficient) or the names of the terms to draw.}
 }
 \value{
 An object of class \code{ivfe}, a list: \code{coef} (as in \code{\link[=ppmlfe]{ppmlfe()}},

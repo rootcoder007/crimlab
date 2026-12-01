@@ -120,8 +120,7 @@
 #'   as `x`.
 #' @param expo `NULL` (default; exposure 1, no offset) or the exposure of
 #'   each count (vehicle-kilometres,
-#'   years): positive numbers; its logarithm is the offset of the count
-#'   part.
+#'   years): positive numbers; its logarithm is the offset of the count part.
 #' @param dist `"poisson"` or `"negbin"` (NB2). Default `"poisson"`.
 #' @param type `"zi"` (zero-inflated) or `"hurdle"` (default `"zi"`).
 #' @inheritParams cmpreg

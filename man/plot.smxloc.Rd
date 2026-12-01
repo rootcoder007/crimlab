@@ -11,8 +11,7 @@
 
 \item{which}{\code{"hist"}, \code{"minima"} or \code{"config"} (default \code{"hist"}).}
 
-\item{lab}{Object labels (default: the row names of \code{D}, else
-numbers).}
+\item{lab}{Object labels (default: the row names of \code{D}, else numbers).}
 
 \item{...}{Not used.}
 

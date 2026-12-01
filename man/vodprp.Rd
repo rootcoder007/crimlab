@@ -107,8 +107,7 @@ symbols as above.
 For a date with Julian day \eqn{J} at 0 h UTC and an instant \eqn{m}
 minutes after it, \eqn{T = (J + m / 1440 - 2451545) / 36525} Julian
 centuries from J2000.0, the position of the sun is that of the NOAA
-solar calculator, after Meeus (1998, chapters 25 and 28), angles in
-degrees:
+solar calculator, after Meeus (1998, chapters 25 and 28), angles in degrees:
 \deqn{\begin{aligned}
   L_0 &= 280.46646 + T (36000.76983 + 0.0003032 T) \pmod{360},\\
   M &= 357.52911 + T (35999.05029 - 0.0001537 T),\\
@@ -234,8 +233,7 @@ or ends with fitted odds beyond \eqn{e^{15}}{exp(15)} (separation, as
 when a group is seen only in darkness) gives \code{NA} for the group and a
 warning. The variance is the inverse
 information \eqn{(X'WX)^{-1}}{(X'WX)^-1}, \eqn{W = \mathrm{diag}(p_i
-(1 - p_i))}{W = diag(p_i (1 - p_i))}, or with \code{clus} the
-cluster-robust
+(1 - p_i))}{W = diag(p_i (1 - p_i))}, or with \code{clus} the cluster-robust
 \deqn{\frac{Q}{Q - 1} (X'WX)^{-1} \Big(\sum_{q=1}^Q u_q u_q'\Big)
   (X'WX)^{-1}, \qquad u_q = \sum_{i \in q} x_i (y_i - p_i),}{Q / (Q -
   1) (X'WX)^-1 (sum_q u_q u_q') (X'WX)^-1, u_q = sum_(i in q) x_i (y_i

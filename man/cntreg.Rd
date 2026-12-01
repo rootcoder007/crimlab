@@ -111,8 +111,7 @@ half-and-half mixture of a point mass at 0 and \eqn{\chi^2_1}{chi^2(1)}
 (Self and Liang 1987; Cameron and Trivedi 2013), and \code{plr} is
 \eqn{\frac12 P(\chi^2_1 > LR)}{P(chi^2(1) > LR) / 2} (1 when
 \eqn{LR = 0}{LR = 0}). A small \code{plr} says the counts vary more than a
-Poisson model allows, and the negative binomial rows are the ones to
-read.
+Poisson model allows, and the negative binomial rows are the ones to read.
 
 Intervals are Wald intervals on the log scale, \eqn{\exp(\hat\beta \pm
 z\, \mathrm{se})}{exp(est +- z se)}, with \eqn{z} the normal quantile

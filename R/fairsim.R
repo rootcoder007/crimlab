@@ -3,8 +3,7 @@
 #' Incidents in segregated areas, whose true occurrence is the same for
 #' every group but whose recording, and the risk an algorithm predicts for
 #' them, differ by group by a set amount: data on which an audit's answer
-#' is known (after Barman and Barman 2026). The first group is the
-#' reference.
+#' is known (after Barman and Barman 2026). The first group is the reference.
 #'
 #' Each record draws its group by `props`, then an area among those its
 #' group lives in (with `g` groups, areas 1, `g + 1`, `2 g + 1`, ... hold
@@ -74,8 +73,7 @@
 #'   in simulated patrol detection: a reproducible generative-model audit
 #'   across Baltimore and Chicago. arXiv preprint 2603.18987, version 3.
 #'   \doi{10.48550/arXiv.2603.18987}
-#' @seealso [nordet()], and the audits [fairdf()], [scrdsp()] and
-#'   [calaud()].
+#' @seealso [nordet()], and the audits [fairdf()], [scrdsp()] and [calaud()].
 #' @examples
 #' d <- fairsim(2000, seed = 1)
 #' head(d)

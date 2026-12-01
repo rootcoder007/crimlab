@@ -78,8 +78,7 @@ print.smxloc <- function(x, ...) {
 #'
 #' @param x A [smxloc()] result (two dimensions for the configurations).
 #' @param which `"hist"`, `"minima"` or `"config"` (default `"hist"`).
-#' @param lab Object labels (default: the row names of `D`, else
-#'   numbers).
+#' @param lab Object labels (default: the row names of `D`, else numbers).
 #' @inheritParams adlas
 #' @inheritParams plot.losgeo
 #' @return Invisibly, `x`.
@@ -136,8 +135,7 @@ plot.smxloc <- function(x, which = c("hist", "minima", "config"),
 #' @param err Error levels \eqn{a}{a} in percent (the paper: 0, 50, 100,
 #'   250). Default `c(0, 50, 100, 250)`.
 #' @param p 2 (Table 2) or 1 (Table 3), or any exponent from 1 to 2 (default 2).
-#' @param nstart,maxit,seed,tol As for [smxloc()] (100 starts in the
-#'   paper).
+#' @param nstart,maxit,seed,tol As for [smxloc()] (100 starts in the paper).
 #' @details A gauge: coordinates uniform on \eqn{[0, 1)}{[0, 1)} (\eqn{n
 #' \times}{n x} `ndim`), their Minkowski distances, each multiplied by
 #' \eqn{e^{a\varepsilon/100}}{exp(a e / 100)} with \eqn{\varepsilon}{e}
@@ -202,8 +200,7 @@ print.smxlsm <- function(x, ...) {
 #' Turns a square table of counts \eqn{n_{ij}}{n_ij} (for example
 #' citations of journal \eqn{i}{i} by journal \eqn{j}{j}) into
 #' dissimilarities and weights for metric scaling by the gravity model of
-#' Groenen and Heiser (1996, eqs. 29-30, Case 4). Computed in the C++
-#' core.
+#' Groenen and Heiser (1996, eqs. 29-30, Case 4). Computed in the C++ core.
 #'
 #' @param N A square matrix of non-negative counts (rows cited, columns
 #'   citing); the diagonal (self-citations) is ignored.

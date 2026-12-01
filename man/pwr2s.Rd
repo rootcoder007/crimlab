@@ -23,8 +23,7 @@ pwr2s(
 \item{delta}{The true differences to compute the power at: finite
 numbers (one row each).}
 
-\item{sd}{The standard deviation of one observation: one positive
-number.}
+\item{sd}{The standard deviation of one observation: one positive number.}
 
 \item{n1, n2}{The sample sizes: whole numbers from 1 (with \code{n1 + n2}
 above 2 for \code{"t"}); \code{n2} defaults to \code{n1}. \code{NULL} for \code{n1} with

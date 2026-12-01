@@ -28,8 +28,7 @@ as \code{x}.}
 
 \item{expo}{\code{NULL} (default; exposure 1, no offset) or the exposure of
 each count (vehicle-kilometres,
-years): positive numbers; its logarithm is the offset of the count
-part.}
+years): positive numbers; its logarithm is the offset of the count part.}
 
 \item{dist}{\code{"poisson"} or \code{"negbin"} (NB2). Default \code{"poisson"}.}
 

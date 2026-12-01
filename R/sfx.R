@@ -35,8 +35,7 @@
 #'
 #' @param kind The name of a preset or of a family of presets, a named
 #'   list of the values of each column, or `NULL` for the list of presets.
-#' @param n The number of rows: one whole number from 1 to 1e7 (default
-#'   100).
+#' @param n The number of rows: one whole number from 1 to 1e7 (default 100).
 #' @param seed The seed: one whole number from 0 to 2147483647 (default 1).
 #' @return A data frame of `n` rows, its columns in the preset's (or the
 #'   list's) order: a labels column is character, a range column integer,

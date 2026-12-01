@@ -137,8 +137,7 @@ population (recycled).
 
 Element-wise closed forms; the empty set (data against the
 assumptions) is detected by \eqn{r > v / (1 - \beta_{\max})}{r > v / (1
-- bmax)} and reported as \code{NaN} with a warning. No iteration, no
-sampling.
+- bmax)} and reported as \code{NaN} with a warning. No iteration, no sampling.
 }
 
 \examples{

@@ -15,8 +15,7 @@ svyqual(cv, n, d = NULL, cvlo = 16.6, cvhi = 33.3, nmin = 10, dmin = 50)
 observations that contribute).}
 
 \item{d}{For a proportion, the unweighted number of observations in the
-domain (the denominator); \code{NULL} (the default) for a mean or a
-total.}
+domain (the denominator); \code{NULL} (the default) for a mean or a total.}
 
 \item{cvlo, cvhi}{The coefficients of variation, in per cent, up to
 which an estimate is acceptable and marginal (defaults 16.6 and 33.3).}

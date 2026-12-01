@@ -115,6 +115,5 @@ packages. \emph{The American Statistician}, 50(4), 361-365.
 \doi{10.1080/00031305.1996.10473566}
 }
 \seealso{
-\code{\link[=smmap]{smmap()}} for one map per period, \code{\link[=prpmap]{prpmap()}} for counts at
-points.
+\code{\link[=smmap]{smmap()}} for one map per period, \code{\link[=prpmap]{prpmap()}} for counts at points.
 }

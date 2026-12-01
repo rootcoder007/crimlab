@@ -665,8 +665,7 @@ rulecolcnt <- function(n, sev = c("warning", "fatal")) {
   )
 }
 
-#' One rule on a table: NULL when it passes or does not apply, else the
-#' issue.
+#' One rule on a table: NULL when it passes or does not apply, else the issue.
 #' @noRd
 .rlrun <- function(r, data) {
   col <- r[["col"]]

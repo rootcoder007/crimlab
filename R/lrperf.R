@@ -61,16 +61,14 @@
 #' sharing items (the usual design of a validation set) are dependent and
 #' the intervals understate the uncertainty. The intervals are for the
 #' validation set's sampling, not for its relevance to a case. `min` and
-#' `cal` use calibration fitted to the same data, so `min` flatters the
-#' system.
+#' `cal` use calibration fitted to the same data, so `min` flatters the system.
 #'
 #' @section Algorithm:
 #' Closed forms for the costs and rates; the calibration by the
 #' pool-adjacent-violators fit of [lrcal()]; the AUC over all pairs of
 #' ratios (the Mann-Whitney statistic) with DeLong's variance; the ROC
 #' convex hull of the sorted ratios for the
-#' equal error rate; exact (Clopper-Pearson) intervals by the beta
-#' quantiles.
+#' equal error rate; exact (Clopper-Pearson) intervals by the beta quantiles.
 #'
 #' @param same,diff Likelihood ratios from same-source and different-source
 #'   comparisons: positive finite numbers.

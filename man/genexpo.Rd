@@ -50,8 +50,7 @@ The case rule above, element by element.
 
 \section{Assumptions}{
 
-The answers are what the respondent knows; an unknown answer is not
-imputed.
+The answers are what the respondent knows; an unknown answer is not imputed.
 }
 
 \examples{

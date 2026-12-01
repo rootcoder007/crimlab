@@ -21,8 +21,7 @@ dynprb(
 
 \item{id}{The name of the column that identifies the person.}
 
-\item{y}{The name of the 0/1 outcome column (\code{NA} where not
-observed).}
+\item{y}{The name of the 0/1 outcome column (\code{NA} where not observed).}
 
 \item{time}{The name of the period column: numbers, equally spaced.
 Default \code{"time"}.}

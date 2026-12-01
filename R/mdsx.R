@@ -91,8 +91,7 @@ udscl <- function(D, w = NULL, nstart = 10, seed = 42, exact = FALSE) {
 #' splits the table into its symmetric and skew-symmetric parts and
 #' decomposes the skew-symmetric part into bimensions (Gower 1977);
 #' `"slide"` fits the slide-vector model (De Leeuw and Heiser 1982,
-#' Zielman and Heiser 1993): distances in one configuration plus a common
-#' shift.
+#' Zielman and Heiser 1993): distances in one configuration plus a common shift.
 #'
 #' @details
 #' \strong{Notation.} \eqn{P = (p_{ij})}{P = (p_ij)} the \eqn{n \times n}{n by

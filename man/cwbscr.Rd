@@ -80,8 +80,7 @@ A closed form per community (row).
 \section{Assumptions}{
 
 The inputs are the census figures the index is defined on; the equal
-weights of the four components are the index's definition, not an
-estimate.
+weights of the four components are the index's definition, not an estimate.
 }
 
 \examples{
@@ -100,8 +99,7 @@ Well-Being Index (CWB): Examining Well-Being in Inuit Communities,
 O'Sullivan E, McHardy M (2008). The Community Well-being Index (CWB):
 Well-being in First Nations Communities, Present, Past, and Future. In
 White JP, Beavon D, Spence N (eds), Aboriginal Well-Being: Canada's
-Continuing Challenge. Thompson Educational, Toronto. ISBN
-978-1-55077-177-0.
+Continuing Challenge. Thompson Educational, Toronto. ISBN 978-1-55077-177-0.
 
 Indigenous Services Canada (2019). Report on trends in First Nations
 communities, 1981 to 2016 (Community Well-Being index). Catalogue no.

@@ -35,8 +35,7 @@ xgbst(
 columns), no missing values.}
 
 \item{y}{The outcome: numbers (\code{"gaussian"}), 0/1 (\code{"binomial"}),
-counts (\code{"poisson"}) or classes (\code{"multinom"}: a factor, text or
-values).}
+counts (\code{"poisson"}) or classes (\code{"multinom"}: a factor, text or values).}
 
 \item{fam}{The loss: \code{"gaussian"}, \code{"binomial"}, \code{"poisson"} or
 \code{"multinom"} (default \code{"gaussian"}).}
@@ -96,8 +95,7 @@ penalties of XGBoost (Chen and Guestrin 2016): an L2 penalty
 per leaf, a least hessian weight per child, row and column
 subsampling. Losses: squared error, logistic, Poisson and the
 multinomial (softmax) loss for several classes, one tree per class
-and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2019, ch.
-12).
+and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2019, ch. 12).
 }
 \section{Estimator}{
 

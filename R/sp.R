@@ -352,8 +352,7 @@ sdell <- function(x, y = NULL, w = NULL, k = 1, c = 1, lonlat = FALSE) {
 #'   the coordinates, or square metres and metres when `lonlat = TRUE`). One
 #'   distinct point gives one vertex and zeros; collinear points give their
 #'   two ends, area 0 and twice the segment's length. Each coordinate must
-#'   be 0 or of magnitude from 1e-140 to 1e150, where the predicate is
-#'   exact.
+#'   be 0 or of magnitude from 1e-140 to 1e150, where the predicate is exact.
 #' @references Andrew, A. M. (1979). Another efficient algorithm for convex
 #'   hulls in two dimensions. *Information Processing Letters*, 9(5),
 #'   216-219. \doi{10.1016/0020-0190(79)90072-3}
@@ -427,8 +426,7 @@ cvhull <- function(x, y = NULL, lonlat = FALSE) {
 #'   (an unnamed two-column matrix is read as `x` then `y`). At least two
 #'   points, all inside `win`; no missing values.
 #' @param win The study rectangle `c(xmin, xmax, ymin, ymax)`, in the unit
-#'   of the coordinates. The intensity is the number of points over its
-#'   area.
+#'   of the coordinates. The intensity is the number of points over its area.
 #' @param kmax The highest neighbour order: one whole number from 1 to the
 #'   number of points less 1 (default 1).
 #' @param nsim The number of simulated patterns for the Monte Carlo test:
@@ -557,8 +555,7 @@ ripk <- function(x, y = NULL, win, r, corr = "iso", metric = "euclid") {
   .Call(C_clab_r_ripk, x, y, win, r, corr, metric)
 }
 
-#' Envelopes of Ripley's L function and a test of complete spatial
-#' randomness
+#' Envelopes of Ripley's L function and a test of complete spatial randomness
 #'
 #' `L(r) - r` for the data, its pointwise minimum, maximum and mean over
 #' `nsim` patterns of as many uniform points in the rectangle, and a global
@@ -634,8 +631,7 @@ ripenv <- function(x, y = NULL, win, r, corr = "iso", nsim = 99,
 #'
 #' @inheritParams cgstat
 #' @param r The radius: one number from 0, in the unit of the coordinates
-#'   (metres when `lonlat = TRUE`). Distances up to and including `r`
-#'   count.
+#'   (metres when `lonlat = TRUE`). Distances up to and including `r` count.
 #' @param count `NULL` for points, or for zones: one whole count from 0
 #'   per zone (`x`, `y` the zones' centroids); the result is then each
 #'   zone's total count within `r` of it, its own included.
@@ -852,8 +848,7 @@ kmpart <- function(x, y = NULL, k, init = "pp", cell = NULL, upd = "mean",
 #'
 #'   Eck, J. E., Chainey, S., Cameron, J. G., Leitner, M. and Wilson, R. E.
 #'   (2005). *Mapping Crime: Understanding Hot Spots*. National Institute
-#'   of Justice, NCJ 209393.
-#'   <https://www.ojp.gov/pdffiles1/nij/209393.pdf>
+#'   of Justice, NCJ 209393. <https://www.ojp.gov/pdffiles1/nij/209393.pdf>
 #' @examples
 #' set.seed(1)
 #' x <- c(rnorm(40, 0, 0.3), rnorm(40, 6, 0.3), runif(40, -5, 10))
@@ -1123,8 +1118,7 @@ jtdecay <- function(d, type, par, tab = NULL) {
 #' travelled from one fixed base inside the grid, and that the decay
 #' function, which describes offenders in general, fits this one. It is a
 #' search priority, not evidence that any person lives anywhere. Accuracy on
-#' solved series in the same place ([jtacc()]) is the only guide to its
-#' worth.
+#' solved series in the same place ([jtacc()]) is the only guide to its worth.
 #'
 #' @inheritParams nnidx
 #' @param win The grid's rectangle `c(xmin, xmax, ymin, ymax)`.
@@ -1268,8 +1262,7 @@ jtacc <- function(prob, win, base) {
 #' offender behaves like the solved offenders of the matrix, and the
 #' surface and the matrix are independent pieces of evidence (their
 #' product treats them so). The matrix describes past
-#' solved offences and inherits their
-#' selection.
+#' solved offences and inherits their selection.
 #'
 #' @param pj The journey-to-crime value of each origin zone: numbers from
 #'   0, not all 0.

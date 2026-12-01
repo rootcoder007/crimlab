@@ -45,8 +45,7 @@
 #' @param x For `plotlrnz()`, non-negative values, one per unit, or a data
 #'   frame with columns `pop` and `share` (a Lorenz curve already computed,
 #'   such as `lorenz` of [cconc()]).
-#' @param obs,expd Observed and expected counts, one per area; `expd`
-#'   positive.
+#' @param obs,expd Observed and expected counts, one per area; `expd` positive.
 #' @param area `NULL` or a label per area.
 #' @param lvls The levels of the control limits: probabilities strictly
 #'   between 0 and 1. Default `c(0.95, 0.998)`.
@@ -60,8 +59,7 @@
 #' @return Invisibly, the data drawn: for `plotlrnz()` the curve (`pop`,
 #'   `share`) from the origin, with the Gini as attribute `gini` (`NA` for
 #'   a curve given as a frame); for `plotfnl()` a data frame with `area`,
-#'   `observed`, `expected`, `ratio` and `outside` (beyond the outer
-#'   limits).
+#'   `observed`, `expected`, `ratio` and `outside` (beyond the outer limits).
 #' @references
 #'   Lorenz, M. O. (1905). Methods of measuring the concentration of
 #'   wealth. *Publications of the American Statistical Association*,
@@ -151,8 +149,7 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #' empirical distribution functions; `plotvln()` draws a violin per group
 #' with its median and quartiles; `plothex()` counts two variables in
 #' hexagonal bins, shaded by count; `plotgain()` overlays the
-#' concentration (Lorenz) curves of the groups with their Gini
-#' coefficients.
+#' concentration (Lorenz) curves of the groups with their Gini coefficients.
 #'
 #' The ridgelines and violins draw the kernel density estimate of
 #' [stats::density()] with its default Gaussian kernel, \deqn{\hat f(x) =
@@ -163,8 +160,7 @@ plotfnl <- function(obs, expd, area = NULL, lvls = c(0.95, 0.998),
 #' empirical \eqn{\hat F(x) = \#\{i : x_i \le x\} / n}{F(x) = #{i : x_i <=
 #' x} / n}: the share of values at or below \eqn{x}. Hexagonal binning
 #' (Carr et al. 1987) counts the points in each cell of a hexagonal grid,
-#' which shows where points pile up when a scatter plot would be a solid
-#' blot.
+#' which shows where points pile up when a scatter plot would be a solid blot.
 #'
 #' Notation: values \eqn{x_i} in groups \eqn{g} (in order of first
 #' appearance; values that are not finite left out). Algorithm: the
@@ -420,14 +416,12 @@ plotgain <- function(x, grp = NULL, ..., main = NULL, col = NULL,
 #'   (in order of first appearance).
 #' @param grp `NULL` (one series) or the series of each value; required by
 #'   `plotbump()`.
-#' @param bands The number of bands: one whole number from 1 to 6, 3 by
-#'   default.
+#' @param bands The number of bands: one whole number from 1 to 6, 3 by default.
 #' @param desc `TRUE` (the default) to rank the largest value first.
 #' @inheritParams plotlrnz
 #' @return Invisibly, a data frame of what was drawn: for `plotcal()` the
 #'   `date`, `year`, `week`, `wday` (1 for Monday) and `y`; for the others
-#'   `grp`, `prd` and `y`, with `band` (`plothrz()`) or `rank`
-#'   (`plotbump()`).
+#'   `grp`, `prd` and `y`, with `band` (`plothrz()`) or `rank` (`plotbump()`).
 #' @references Heer, J., Kong, N. and Agrawala, M. (2009). Sizing the
 #'   horizon: the effects of chart size and layering on the graphical
 #'   perception of time series visualizations. *Proceedings of the SIGCHI
@@ -594,8 +588,7 @@ plotbump <- function(y, prd, grp, desc = TRUE, ..., main = NULL, col = NULL,
 #' @param x A named list of results of [evtst()] or [stgdid()].
 #' @param ... Passed to the base-graphics call that draws each panel;
 #'   `style = "stata"` draws hollow points joined by a line with dashed
-#'   intervals, in place of open points before adoption and filled ones
-#'   after.
+#'   intervals, in place of open points before adoption and filled ones after.
 #' @param main `NULL` or one string, an overall title.
 #' @param col,pal As for [plotlrnz()].
 #' @return Invisibly, a data frame of the points drawn: `panel`, `t`, `est`,

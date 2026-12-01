@@ -9,8 +9,7 @@ apcie(y, expo, level = 0.95, maxit = 100)
 \arguments{
 \item{y}{The counts: a numeric matrix with one row per age group (youngest
 first) and one column per period (earliest first), at least three of
-each, numbers from 0, not all 0. Row and column names label the
-effects.}
+each, numbers from 0, not all 0. Row and column names label the effects.}
 
 \item{expo}{The population at risk of each cell: a matrix of the same
 dimensions, positive.}

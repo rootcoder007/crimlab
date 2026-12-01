@@ -114,8 +114,7 @@
 #'   Brantingham, P. L. and Brantingham, P. J. (1997). Mapping crime for
 #'   analytic purposes: location quotients, counts and rates. In D.
 #'   Weisburd and T. McEwen (eds), *Crime Mapping and Crime Prevention*,
-#'   Crime Prevention Studies 8, 263-288. Criminal Justice Press, Monsey,
-#'   NY.
+#'   Crime Prevention Studies 8, 263-288. Criminal Justice Press, Monsey, NY.
 #'
 #'   Andresen, M. A. (2007). Location quotients, ambient populations, and
 #'   the spatial analysis of crime in Vancouver, Canada. *Environment and
@@ -215,8 +214,7 @@ print.locqt <- function(x, ...) {
 #' @inheritParams plotlrnz
 #' @details The plot is a heat map of the base-2 log quotients (areas
 #'   down, types
-#'   across), each cell labelled with its quotient, and returns what it
-#'   drew.
+#'   across), each cell labelled with its quotient, and returns what it drew.
 #' @export
 plot.locqt <- function(x, ..., main = NULL, pal = NULL) {
   .pck(x, "locqt", "lq")

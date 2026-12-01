@@ -7,8 +7,7 @@
 ebshr(y, v = NULL, w = NULL, b = NULL)
 }
 \arguments{
-\item{y}{The first-period counts (or rates): finite numbers, at least
-two.}
+\item{y}{The first-period counts (or rates): finite numbers, at least two.}
 
 \item{v}{\code{NULL} for the weighted mean of \code{y} (Poisson noise), or the
 noise variance, a number from 0.}
@@ -62,8 +61,7 @@ forecast that it will fall; a place whose count does not fall by \code{fall}
 after a programme is not thereby shown to have been helped or harmed.
 
 Errors: \code{y} not finite numbers, or fewer than two; \code{v} below 0; \code{w}
-not one weight from 0 per place, or with a sum of 0; \code{b} not from 0 to
-1.
+not one weight from 0 per place, or with a sum of 0; \code{b} not from 0 to 1.
 }
 \section{Setting and notation}{
 

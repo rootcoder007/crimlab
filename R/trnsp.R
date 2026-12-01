@@ -58,14 +58,12 @@
 #'
 #' \strong{Assumptions.} As stated above: randomisation within the
 #' trial, exchangeability of trial and target given \eqn{x} (no effect
-#' modifier left out), positivity, and the working model of each
-#' estimator.
+#' modifier left out), positivity, and the working model of each estimator.
 #'
 #' @inheritParams gensw
 #' @inheritParams plntfx
 #' @param y The name of the outcome column (numbers; read in the trial).
-#' @param d The name of the treatment column: 0 or 1 in the trial, both
-#'   present.
+#' @param d The name of the treatment column: 0 or 1 in the trial, both present.
 #' @param x The names of the covariate columns (numbers), complete in
 #'   every row; for `print()`, an object of class `trnsp`.
 #' @param target `"transport"` or `"generalize"` (default `"transport"`).

@@ -30,8 +30,7 @@ are no longer independent: with \eqn{c_{11} \propto a e}{c11 ~ a e},
 \eqn{c_{11} c_{00} / (c_{10} c_{01})}{c11 c00 / (c10 c01)} is exactly
 \eqn{b_g}, below 1 whenever \eqn{b_g < 1}{bg < 1}, and the
 negative association grows as arrests for other reasons become rare.
-Studying arrestees alone manufactures it (Hernan and Robins, Fine Point
-8.2).
+Studying arrestees alone manufactures it (Hernan and Robins, Fine Point 8.2).
 }
 \details{
 For the collider (Berkson) bias that selection on a common effect creates,
@@ -61,8 +60,7 @@ colarr(a = 0.3, e = 0.2, bg = c(0.5, 0.1, 0.01))
 }
 \references{
 Hernan, M. A. and Robins, J. M. (2020). \emph{Causal Inference: What If}.
-Boca Raton: Chapman and Hall/CRC.
-\url{https://miguelhernan.org/whatifbook}
+Boca Raton: Chapman and Hall/CRC. \url{https://miguelhernan.org/whatifbook}
 
 Barocas, S., Hardt, M. and Narayanan, A. (2023). \emph{Fairness and Machine
 Learning: Limitations and Opportunities}. MIT Press.

@@ -81,8 +81,7 @@
 #'   without `prev`): `ashare` is \eqn{a / A}, `hit` is \eqn{n / N}.
 #'
 #'   Errors: `obs` all 0 or negative; lengths that differ; an area not
-#'   positive; a `top` not above 0 and at most 1; a `ties` not one of the
-#'   three.
+#'   positive; a `top` not above 0 and at most 1; a `ties` not one of the three.
 #' @seealso [kdsurf()] and [prohs()] for the maps, [hsper()] for how long
 #'   hot spots last.
 #' @references

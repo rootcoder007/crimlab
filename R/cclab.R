@@ -31,8 +31,7 @@
 #' lines: BoofCV and the Line Sensor in the chapter) are not fitted here;
 #' [shacc()] compares each region with its hull or moment ellipse.
 #'
-#' @param x A binary image: a logical or 0/1 matrix, or a [thrbin()]
-#'   result.
+#' @param x A binary image: a logical or 0/1 matrix, or a [thrbin()] result.
 #' @param conn 4 or 8 (default), the adjacency.
 #' @return An object of class `"cclab"`: `lab` (integer matrix, 0 black,
 #'   region numbers otherwise), `reg` (a data frame of `id`, `area`, `row`,

@@ -7,8 +7,7 @@
 tipplt(same, diff, ...)
 }
 \arguments{
-\item{same}{Likelihood ratios from same-source comparisons: positive
-numbers.}
+\item{same}{Likelihood ratios from same-source comparisons: positive numbers.}
 
 \item{diff}{Likelihood ratios from different-source comparisons: positive
 numbers.}

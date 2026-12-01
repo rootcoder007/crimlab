@@ -13,8 +13,7 @@
 #' (standardisation); and g-estimation of a linear structural nested mean
 #' model (`"gest"`), which finds the effect that makes the
 #' treatment-free outcome unrelated to treatment given `x`, using a model
-#' of the treatment. Standard errors by the nonparametric bootstrap from a
-#' seed.
+#' of the treatment. Standard errors by the nonparametric bootstrap from a seed.
 #'
 #' @section Notation:
 #' Units \eqn{i = 1, \dots, n}{i = 1..n}, treatment \eqn{A_i \in \{0,
@@ -93,8 +92,7 @@
 #' with one arm empty; `y` other than 0 and 1 for `"binom"`; `x` not a
 #' finite numeric matrix with one row per unit; missing values; collinear
 #' columns or perfect separation; `reps` not a whole number from 0;
-#' `level` not between 0 and 1; `seed` not a whole number from 0 to
-#' 2147483647.
+#' `level` not between 0 and 1; `seed` not a whole number from 0 to 2147483647.
 #'
 #' @param y The outcome: numbers (0 and 1 for `"binom"`).
 #' @param d The treatment: 0 and 1 (or `FALSE` and `TRUE`), for `gform()`.

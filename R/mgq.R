@@ -51,8 +51,7 @@
 #'
 #' @section Relation to other software:
 #' For \eqn{C_A^2 = C_B^2 = 1} the waits equal those of the Erlang C
-#' model of `erlq()`. Reproduces Shortle et al. (2018) Example 6.2 (Table
-#' 6.2).
+#' model of `erlq()`. Reproduces Shortle et al. (2018) Example 6.2 (Table 6.2).
 #'
 #' @inheritParams erlcost
 #' @param mu The service rate (1 over the mean service time): one number

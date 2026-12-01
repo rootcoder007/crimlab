@@ -63,8 +63,7 @@ and, with \code{grp}, one per group: \code{group}, \code{n}, \code{tp}, \code{fp
 \item{lo, hi}{\code{NULL} when \code{nboot} is 0; otherwise data frames of the
 limits: \code{group} and the eight statistics from \code{use} to \code{loss}.}
 \item{path}{A data frame of every candidate cut on all cases: \code{cut},
-\code{tp}, \code{fp}, \code{tn}, \code{fn}, \code{use}, \code{fpfn}, \code{loss}, \code{ok} (meets the
-cap).}
+\code{tp}, \code{fp}, \code{tn}, \code{fn}, \code{use}, \code{fpfn}, \code{loss}, \code{ok} (meets the cap).}
 \item{mthd, ratio, cap, level, nboot}{As used (\code{ratio} and \code{cap}
 \code{NaN} when not given).}
 }
@@ -126,8 +125,7 @@ With both \code{ratio} and \code{cap}, the choice is made among the candidates
 with \eqn{u(c) \le \mathrm{cap}}{u(c) <= cap} (for \code{"bayes"}: the lowest
 such cut at or above \eqn{c_B}{cB}); \code{capped} is \code{TRUE} when the cap
 changed the choice, the conflict between a cost ratio and a resource
-limit of Berk (2019, sec. 7.2). Ties go to the highest cut (fewest
-flagged).
+limit of Berk (2019, sec. 7.2). Ties go to the highest cut (fewest flagged).
 }
 
 \section{The table at the cut}{

@@ -341,8 +341,7 @@ dmvar <- function(dec, dm, out, nmin = 5, level = 0.95) {
   length(x)
 }
 
-#' `x` checked as percentages from 0 to 100 with none missing; returns how
-#'   many.
+#' `x` checked as percentages from 0 to 100 with none missing; returns how many.
 #' @noRd
 .sdpct <- function(x, nm, fn) {
   if (!is.numeric(x) || !length(x) || anyNA(x) || any(x < 0 | x > 100)) {

@@ -97,8 +97,7 @@ average effect (\code{"ate"}), the effect on the treated (\code{"att"}) or on th
 controls (\code{"atc"}).
 \itemize{
 \item \code{"ipw"}: the weighted mean of the treated less that of the controls,
-each normalised to sum to one (Hajek), with weights \code{1 / e} and \code{1 / (1 - e)} (ATE), \code{1} and \code{e / (1 - e)} (ATT), \code{(1 - e) / e} and \code{1}
-(ATC).
+each normalised to sum to one (Hajek), with weights \code{1 / e} and \code{1 / (1 - e)} (ATE), \code{1} and \code{e / (1 - e)} (ATT), \code{(1 - e) / e} and \code{1} (ATC).
 \item \code{"gcomp"}: least squares of \code{y} on \code{x} in each arm; the mean
 difference of the two predictions over the target units.
 \item \code{"sub"}: \code{nsub} subclasses cut at the quantiles of the propensity

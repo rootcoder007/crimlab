@@ -115,8 +115,7 @@ sum (y_i - ybar)^2}. Cost \eqn{O(n^2 p^2)}{O(n^2 p^2)} per pair.
 \strong{Assumptions.} Independent errors with a common variance; the
 coefficients vary smoothly over space and time at the scale of
 \eqn{h}; the standard errors treat \eqn{h} and \eqn{\tau}{tau} as
-fixed and the local fits as unbiased. No test of nonstationarity is
-made.
+fixed and the local fits as unbiased. No test of nonstationarity is made.
 }
 \examples{
 set.seed(4)

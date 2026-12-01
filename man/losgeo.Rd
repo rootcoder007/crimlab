@@ -54,8 +54,7 @@ whose data the paper does not print) are \code{\link[=losjnt]{losjnt()}} on othe
 Figure 4 (the construction of the proof of the line-of-sight theorem:
 a conceptual drawing of points named in the proof, no data or
 computation behind it) and Figure 6 (a picture of the interviewers'
-feeling-thermometer card) are not displays of a procedure and are not
-drawn.
+feeling-thermometer card) are not displays of a procedure and are not drawn.
 }
 \examples{
 set.seed(4)

@@ -59,8 +59,7 @@ hours against the hours before collection, with the hours at which
 each required sum \code{req} is reached as dotted lines (the
 thermal-summation reading of Figure 19.1); for \code{"curve"}, the
 criterion \eqn{Q} against the candidate hatching time, the estimate
-as a dotted line (the right panel of Figure 19.2; Pigoli et al.
-2020).}
+as a dotted line (the right panel of Figure 19.2; Pigoli et al. 2020).}
 \item{\code{plot.lrdec}}{The expected utilities of identification,
 inconclusive and exclusion as straight lines in the posterior
 probability of the first proposition, \eqn{\bar u_1(p) = p}{u1(p) =
@@ -68,8 +67,7 @@ probability of the first proposition, \eqn{\bar u_1(p) = p}{u1(p) =
 \eqn{\bar u_3(p) = 1 - \alpha^* p}{u3(p) = 1 - astar p}, with the
 posteriors of the result marked by dotted lines: Figures 5.1-5.2
 (Taroni et al. 2020). \eqn{\alpha}{alpha} and \eqn{\alpha^*}{astar}
-are recovered from the result (\code{eu2} and \code{eu3} at a posterior above
-0).}
+are recovered from the result (\code{eu2} and \code{eu3} at a posterior above 0).}
 \item{\code{plot.bnet}}{The marginal of every node as horizontal bars, one
 bar per node and state ("node: state"), the probabilities given the
 evidence; the numbers of the node boxes of Figures 8.3-8.8 (Dawid

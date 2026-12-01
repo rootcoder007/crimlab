@@ -8,8 +8,7 @@ lerprc(w, rho, tau = 1)
 }
 \arguments{
 \item{w}{The neighbours: \code{\link[=spwt]{spwt()}}'s list, an spdep \code{listw} or an
-\verb{n x n} matrix of weights from 0 (its non-zero entries off the
-diagonal).}
+\verb{n x n} matrix of weights from 0 (its non-zero entries off the diagonal).}
 
 \item{rho}{The spatial parameter: one number from 0 to 1.}
 

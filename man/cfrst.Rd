@@ -38,8 +38,7 @@ cfrst(
 columns, one row per observation. For \code{print()}, a result of
 \code{cfrst()}.}
 
-\item{fold}{The fold of each row (numbers, or labels), at least two
-folds.}
+\item{fold}{The fold of each row (numbers, or labels), at least two folds.}
 
 \item{m}{\code{NULL} (random forests estimate both nuisances), or the
 predicted outcome \eqn{\hat m(X_i)}{m(X_i)} of

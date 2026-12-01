@@ -156,8 +156,7 @@ put the culprit in a lineup, which the experiment does not show.
 
 No intervals are given for these columns, and the simultaneous
 confidence bands and the over/underconfidence statistic that chapter
-reviews are not computed, because the chapter does not print their
-formulas.
+reviews are not computed, because the chapter does not print their formulas.
 
 The curves compare procedures over many witnesses; they do not say
 whether one witness's identification is correct, and the accuracy of

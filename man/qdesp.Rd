@@ -21,8 +21,7 @@
 
 \item{pal}{\code{NULL} or a palette name.}
 
-\item{what}{\code{"wq"} (mean wait, the default) or \code{"pd"} (delay
-probability).}
+\item{what}{\code{"wq"} (mean wait, the default) or \code{"pd"} (delay probability).}
 }
 \value{
 The plotted data, invisibly.

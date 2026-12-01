@@ -147,8 +147,7 @@ and 95 per cent within 20 seconds, measured monthly.
 Errors: an argument not numeric or not finite, \code{lam} below 0, \code{mu} or
 \code{pat} not positive, \code{c} not a whole number from 1, \code{t} not one number
 from 0, lengths that do not recycle to a common length, and (without
-\code{pat}) a period whose load is not below its servers, named by its
-number.
+\code{pat}) a period whose load is not below its servers, named by its number.
 }
 
 \examples{

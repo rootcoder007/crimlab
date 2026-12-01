@@ -109,8 +109,7 @@ inlhist <- function(x, bins = 10L) {
 #'
 #' @section Assumptions:
 #' None: the table describes the values given. The shares of non-missing
-#' values describe the population only if the values are missing at
-#' random.
+#' values describe the population only if the values are missing at random.
 #'
 #' @param data A data frame, or a vector.
 #' @param col Column name (a string), when \code{data} is a data frame;
@@ -345,8 +344,7 @@ print.cortbl <- function(x, ...) {
 #' selection effect), so a strong pair on few rows may be chance.
 #'
 #' @param data A data frame; its numeric pairs are ranked by correlation.
-#' @param n Number of pairs to return, one positive whole number (default
-#'   10).
+#' @param n Number of pairs to return, one positive whole number (default 10).
 #' @param minabs Report only pairs whose absolute correlation reaches this, a
 #'   number in \eqn{[0, 1]} (default 0).
 #' @param x A result of \code{topcors()}.
@@ -1048,8 +1046,7 @@ missgrid <- function(data, height = 20L, width = 12L) {
 #'
 #' @param data A data frame or numeric matrix. Non-numeric columns are
 #'   dropped with a warning, since the statistic is defined on moments.
-#' @param maxit Whole number, default 500: the maximum number of EM
-#'   iterations.
+#' @param maxit Whole number, default 500: the maximum number of EM iterations.
 #' @param tol Number, default 1e-7: EM stops when the largest absolute change
 #'   in any mean or covariance entry between iterations falls below it.
 #' @param x A result of \code{mcartst()}.
@@ -1994,8 +1991,7 @@ print.dstntst <- function(x, ...) {
   }
 }
 
-#' The missingness of every column of a data frame as an n x p logical
-#' matrix.
+#' The missingness of every column of a data frame as an n x p logical matrix.
 #' @noRd
 .namat <- function(data) {
   n <- nrow(data)

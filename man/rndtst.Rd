@@ -133,8 +133,7 @@ two-sided value. \code{"abs"} is the count of Kaye (2020, sec. 2.8.2),
 whose glass data give 0.4462 by complete enumeration (the book's 0.44
 is from 9,999 random permutations); \code{"two.sided"} gives 0.4888. It is
 not offered for \code{stat = "ratio"}. When too few assignments exist to
-reject anything, an end is
-infinite.
+reject anything, an end is infinite.
 
 Errors: \code{y} not finite numbers; \code{tr} not 0 or 1, one per value of \code{y};
 \code{block} not labels, one per value; an arm, or a block's arm, empty;

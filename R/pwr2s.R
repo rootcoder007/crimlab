@@ -65,8 +65,7 @@
 #'
 #' @param delta The true differences to compute the power at: finite
 #'   numbers (one row each).
-#' @param sd The standard deviation of one observation: one positive
-#'   number.
+#' @param sd The standard deviation of one observation: one positive number.
 #' @param n1,n2 The sample sizes: whole numbers from 1 (with `n1 + n2`
 #'   above 2 for `"t"`); `n2` defaults to `n1`. `NULL` for `n1` with
 #'   `power` given.

@@ -21,8 +21,7 @@
 #' of column \eqn{j} and \eqn{\alpha}{alpha} the mixing parameter `alpha`.
 #' For the gaussian family
 #' the outcome is scaled to unit variance while fitting, as 'glmnet' does.
-#' The intercept is never penalised; a constant column keeps a zero
-#' coefficient.
+#' The intercept is never penalised; a constant column keeps a zero coefficient.
 #'
 #' Speed against accuracy: `tol` and `maxit` set how far the descent
 #' goes. The default `tol = 1e-7` is glmnet's; `tol = 1e-20, maxit = 1e7`
@@ -145,8 +144,7 @@
 #'   \eqn{\log\lambda}{log(lambda)} and, with folds, the cross-validated
 #'   loss with one standard error either side and dashed and dotted lines
 #'   at `lmin` and `l1se` (see [plotm]).
-#' @seealso [lgtreg()] for an unpenalised logistic fit with standard
-#'   errors.
+#' @seealso [lgtreg()] for an unpenalised logistic fit with standard errors.
 #' @section Coefficients are not effects:
 #'   The Golub Capital Social Impact Lab (2023, sec. 2.2.1) explains why
 #'   coefficients selected by the lasso should not be read as effects: omitted

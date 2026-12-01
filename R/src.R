@@ -130,8 +130,7 @@
 #'   number (`.../FeatureServer/0`).
 #' @param url The address to download.
 #' @param dest The file to write.
-#' @param over `TRUE` replaces `dest` when it exists; `FALSE` (default)
-#'   refuses.
+#' @param over `TRUE` replaces `dest` when it exists; `FALSE` (default) refuses.
 #' @param wait The seconds to wait for the file, one positive number
 #'   (default 600; `getOption("timeout")` when that is longer).
 #' @param key A source's key, as `srcls()` lists it.
@@ -161,8 +160,7 @@
 #'   management and stewardship. *Scientific Data*, 3, 160018.
 #'   \doi{10.1038/sdata.2016.18}
 #'
-#'   CKAN Association. *CKAN API guide*.
-#'   <https://docs.ckan.org/en/latest/api/>
+#'   CKAN Association. *CKAN API guide*. <https://docs.ckan.org/en/latest/api/>
 #'
 #'   Tyler Technologies. *Socrata Open Data API: API endpoints*.
 #'   <https://dev.socrata.com/docs/endpoints>
@@ -574,8 +572,7 @@ indtabs <- function(
 #' release; a subject with no table there gives a data frame of no rows.
 #'
 #' Errors: `name` not one of the subjects; `load` not `TRUE` or `FALSE`;
-#' with `load`, a subject with no table; those of [indtabs()] and
-#' [odtab()].
+#' with `load`, a subject with no table; those of [indtabs()] and [odtab()].
 #'
 #' @param name The subject: `"health"`, `"mentalhealth"`, `"wellbeing"`,
 #'   `"suicide"`, `"censuspop"`, `"censushh"`, `"lifeexp"` or
@@ -710,8 +707,7 @@ indiex <- function(
 #'   Without the internet, or when the publisher does not answer, a
 #'   message saying why and an invisible `NULL` (no error).
 #' @references
-#'   Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5
-#'   (Ontario).
+#'   Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5 (Ontario).
 #'
 #'   Special Investigations Unit. *Director's reports*.
 #'   <https://www.siu.on.ca/en/directors_reports.php>
@@ -1196,8 +1192,7 @@ ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE,
   if (bare) paste0("https://", domain) else domain
 }
 
-#' The address in Statistics Canada's answer `r`, or NA when it found no
-#' table.
+#' The address in Statistics Canada's answer `r`, or NA when it found no table.
 #' @noRd
 .scurl <- function(r) {
   if (!is.list(r) || !identical(.srchr(r[["status"]]), "SUCCESS")) {

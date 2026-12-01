@@ -29,8 +29,7 @@
 #' queue on its own. For two exponential classes this is the White and
 #' Christie (1958) result \eqn{L^{(2)} = [\rho_2 - \rho_1\rho_2 +
 #' \rho_1\rho_2\mu_2/\mu_1]/[(1-\rho_1)(1-\rho_1-\rho_2)]}{L_2 = (rho_2 -
-#' rho_1 rho_2 + rho_1 rho_2 mu_2 / mu_1) / ((1 - rho_1) (1 - rho_1 -
-#' rho_2))}.
+#' rho_1 rho_2 + rho_1 rho_2 mu_2 / mu_1) / ((1 - rho_1) (1 - rho_1 - rho_2))}.
 #'
 #' @section Algorithm:
 #' Closed form, \eqn{O(r)}.

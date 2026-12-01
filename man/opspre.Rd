@@ -97,8 +97,7 @@ Management white paper.
 Amendola, K. L., Weisburd, D., Hamilton, E. E., Jones, G. and Slipka,
 M. (2011). \emph{The Impact of Shift Length in Policing on Performance,
 Health, Quality of Life, Sleep, Fatigue, and Extra-Duty Employment}.
-Final report, NIJ award 2005-FS-BX-0057. Police Foundation. NCJ
-237330.
+Final report, NIJ award 2005-FS-BX-0057. Police Foundation. NCJ 237330.
 
 National Emergency Number Association (2026). \emph{NENA Standard for 9-1-1
 Call Processing}, NENA-STA-020.2-2026.

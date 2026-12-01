@@ -15,8 +15,7 @@
 #'   in the order of the package's table (not of `fn`): `fn` (the
 #'   function), `theorem` (the theorem's full Lean name, such as
 #'   `Crimlab.Veil.share_sign`) and `file` (the Lean source, as
-#'   `lean/Veil.lean`; `system.file(file, package = "crimlab")` gives its
-#'   path).
+#'   `lean/Veil.lean`; `system.file(file, package = "crimlab")` gives its path).
 #' @examples
 #' proof("vodtst")
 #' @export

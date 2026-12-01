@@ -446,8 +446,7 @@ format.indgap <- function(x, ...) {
 #' The case rule above, element by element.
 #'
 #' @section Assumptions:
-#' The answers are what the respondent knows; an unknown answer is not
-#' imputed.
+#' The answers are what the respondent knows; an unknown answer is not imputed.
 #'
 #' @param parent,gparent Logical vectors: did a parent, did a grandparent
 #'   attend.
@@ -887,8 +886,7 @@ format.trcprog <- function(x, ...) {
   )
 }
 
-#' The highest and the lowest of the groups, and whether their intervals
-#' part.
+#' The highest and the lowest of the groups, and whether their intervals part.
 #' @noRd
 .igrange <- function(lab, est, what = "estimate", lo = NULL, hi = NULL) {
   ok <- which(is.finite(est))

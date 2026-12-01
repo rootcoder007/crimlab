@@ -41,8 +41,7 @@ object (\code{object} for \code{coef()} and \code{predict()}).}
 \item{gamma}{The power \eqn{\gamma}{gamma} of the adaptive weights:
 one number from 0 (0: the plain lasso on these scales). Default \code{1}.}
 
-\item{init}{\code{NULL} (least squares), or initial estimates, one per
-column.}
+\item{init}{\code{NULL} (least squares), or initial estimates, one per column.}
 
 \item{pf}{\code{NULL} (the adaptive weights), or penalty factors, one per
 column, from 0 (used instead of the adaptive weights).}
@@ -163,8 +162,7 @@ the same problem with its \eqn{\lambda}{lambda} equal to
 rescales the factors to sum to \eqn{p}); tested to \eqn{10^{-6}}.
 Gaussian loss only; no standard errors (Berk: none are valid after the
 lasso selects, see \code{\link[=ssinf]{ssinf()}}); no group or fused penalties; columns
-are not scaled (scale them first for a scale-free lasso, or use
-\code{\link[=enpath]{enpath()}}).
+are not scaled (scale them first for a scale-free lasso, or use \code{\link[=enpath]{enpath()}}).
 }
 
 \examples{

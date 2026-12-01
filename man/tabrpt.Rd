@@ -48,8 +48,7 @@ of the published counts.}
 \item{adj}{The adjustment of the p-values for the number of
 comparisons, as \code{\link[stats:p.adjust]{stats::p.adjust()}} names it (default \code{"BH"}).}
 
-\item{alpha}{The level at which an adjusted p-value is marked (default
-0.05).}
+\item{alpha}{The level at which an adjusted p-value is marked (default 0.05).}
 
 \item{x}{A \code{tabrpt} result.}
 
@@ -98,8 +97,7 @@ false alarms among the changes marked is at most \code{alpha} (Benjamini and
 Hochberg 1995). A change that is marked is a change in the counts that
 chance alone explains poorly; it says nothing about why the counts
 moved (a change in recording, in policy or in the population counts as
-much as a change in behaviour). Read the formulas on the pages of the
-steps.
+much as a change in behaviour). Read the formulas on the pages of the steps.
 
 Errors: \code{data} not a data frame with rows; \code{value}, \code{prd} or \code{pop} not
 the name of one column of \code{data}; \code{by} not names of columns of \code{data},

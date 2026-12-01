@@ -17,8 +17,7 @@ nbfit(x, y, laplace = 0, prior = NULL, newx = NULL)
 columns, and factor, text or logical columns as categories), no
 missing values.}
 
-\item{y}{The class of each row: a factor, or text, logical or numeric
-values.}
+\item{y}{The class of each row: a factor, or text, logical or numeric values.}
 
 \item{laplace}{The pseudo-count \eqn{a} added to every category count:
 one number from 0.}

@@ -139,8 +139,7 @@ k)]}, 0 at \eqn{k = 0} and 1 at \eqn{k = B}, \eqn{B_q(a, b)} the
 The \code{\link[=mixlr]{mixlr()}} model: no drop-out or drop-in, no peak heights, no
 coancestry; the alternative contributor is unrelated to the person of
 interest. The test describes the ratio's behaviour for non-contributors;
-it is not the probability that the person of interest did not
-contribute.
+it is not the probability that the person of interest did not contribute.
 }
 
 \examples{

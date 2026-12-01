@@ -119,8 +119,7 @@ detcrv <- function(same, diff) {
 #' @param type `"det"` (the default: miss against false-alarm rate on
 #'   normal-deviate scales, with the EER marked), `"hist"` (histograms of
 #'   the scores of
-#'   the two classes) or `"pr"` (precision and recall against the
-#'   threshold).
+#'   the two classes) or `"pr"` (precision and recall against the threshold).
 #' @inheritParams plot.cjpost
 #' @export
 plot.detcrv <- function(x, type = c("det", "hist", "pr"), ..., main = NULL,

@@ -70,8 +70,7 @@
 #'   but the final one, in time order; `seg`, a data frame (`start`,
 #'   `end`, `n`); `found`, a data frame of the splits in the order found
 #'   (`cpt`, `q`, `p`), with the first split not kept as its last row
-#'   (`cpt` `NA` when no segment can be split); `x`; `seed` and the
-#'   arguments.
+#'   (`cpt` `NA` when no segment can be split); `x`; `seed` and the arguments.
 #' @references
 #' Matteson, D. S. and James, N. A. (2014). A nonparametric approach for
 #' multiple change point analysis of multivariate data. *Journal of the

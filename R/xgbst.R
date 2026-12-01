@@ -6,13 +6,11 @@
 #' per leaf, a least hessian weight per child, row and column
 #' subsampling. Losses: squared error, logistic, Poisson and the
 #' multinomial (softmax) loss for several classes, one tree per class
-#' and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2019, ch.
-#' 12).
+#' and round (Friedman 2001, Algorithm 6; Boehmke and Greenwell 2019, ch. 12).
 #'
 #' @inheritParams svmkr
 #' @param y The outcome: numbers (`"gaussian"`), 0/1 (`"binomial"`),
-#'   counts (`"poisson"`) or classes (`"multinom"`: a factor, text or
-#'   values).
+#'   counts (`"poisson"`) or classes (`"multinom"`: a factor, text or values).
 #' @param fam The loss: `"gaussian"`, `"binomial"`, `"poisson"` or
 #'   `"multinom"` (default `"gaussian"`).
 #' @param ntree The rounds of boosting (default 100).

@@ -160,8 +160,7 @@ Independent rows; the logistic link with the stated pattern of free and
 parallel slopes; the standard errors and tests are large-sample (Wald
 and likelihood ratio), poor with sparse outcome levels. Under
 \code{"cum"} with free slopes the model is valid only where the fitted
-probabilities are positive, which is checked at the data and nowhere
-else.
+probabilities are positive, which is checked at the data and nowhere else.
 }
 
 \examples{

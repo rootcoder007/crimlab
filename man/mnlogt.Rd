@@ -30,8 +30,7 @@ column each), or factors and text (an indicator of each level but the
 first).}
 
 \item{ref}{\code{NULL} for the first category (the first level of a factor,
-else the smallest value), or the category the others are compared
-with.}
+else the smallest value), or the category the others are compared with.}
 
 \item{clus}{\code{NULL}, or the name of the column of clusters (officers,
 judges, courts) for the cluster-robust covariance.}
@@ -39,8 +38,7 @@ judges, courts) for the cluster-robust covariance.}
 \item{w}{\code{NULL}, or the name of the column of case weights, from 0.}
 
 \item{at}{\code{NULL}, or a data frame of covariate profiles, one per row,
-with a column for every covariate in \code{x}, for predicted
-probabilities.}
+with a column for every covariate in \code{x}, for predicted probabilities.}
 
 \item{level}{The confidence level of each interval. Default 0.95.}
 

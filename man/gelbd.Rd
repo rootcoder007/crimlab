@@ -35,8 +35,7 @@ every level but the first), one row per case.}
 of character vectors of column names of \code{x}, every column in exactly
 one block.}
 
-\item{base}{The base group: \code{NULL} for the first, its label, or its
-position.}
+\item{base}{The base group: \code{NULL} for the first, its label, or its position.}
 
 \item{w}{\code{NULL} (every weight 1), or weights of the least squares fits:
 numbers from 0.}

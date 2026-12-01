@@ -57,12 +57,10 @@
 #' model stays there; started near it, a mode grows or dies at the rate
 #' [sdbthr()] predicts for its wavenumber. Without offenders the
 #' attractiveness only decays: each step multiplies its largest value by
-#' at most `1 - omega dt` (`proof("sdbsim")`) and its mean by exactly
-#' that.
+#' at most `1 - omega dt` (`proof("sdbsim")`) and its mean by exactly that.
 #'
 #' @param n The side of the grid: one whole number from 3 (at most 2000).
-#' @param steps The number of steps: one whole number from 0 to 67108864
-#'   (2^26).
+#' @param steps The number of steps: one whole number from 0 to 67108864 (2^26).
 #' @param mode `"agent"` or `"pde"` (default `"agent"`).
 #' @param a0 The static attractiveness: one positive number (default `1/30`).
 #' @param omega The decay rate of `b`: one number from 0 (`omega dt` at
@@ -77,8 +75,7 @@
 #'   or 0.01 (`"pde"`).
 #' @param b,rho `NULL` or `n` by `n` matrices of numbers from 0: the
 #'   starting attractiveness (0 by default) and offenders (`"agent"`:
-#'   whole numbers, none by default; `"pde"`: a density, `gam / a0` by
-#'   default).
+#'   whole numbers, none by default; `"pde"`: a density, `gam / a0` by default).
 #' @param dx,dif,eps,z The grid spacing, the offenders' diffusion, the
 #'   rise of `b` per unit of crime and the lattice's neighbour count of
 #'   the `"pde"` model: positive numbers (`eps` from 0). Defaults 1, 1, 1

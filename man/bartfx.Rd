@@ -233,8 +233,7 @@ reruns the chain), no variable selection prior, no missing values,
 numeric columns only.
 The defaults are those of Chipman et al. (2010) except \code{sigest}, whose
 default in 'BART' and 'dbarts' is the residual standard deviation of a
-linear regression; the results have not been compared with those
-packages.
+linear regression; the results have not been compared with those packages.
 }
 
 \examples{

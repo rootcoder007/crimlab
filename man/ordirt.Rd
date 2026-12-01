@@ -57,8 +57,7 @@ cutpoints \eqn{\gamma_{jc}}{gamma_jc}.
 
 \strong{Algorithm.} Cowles's Metropolis-Hastings step for the cutpoints, then
 the Gibbs draws of \eqn{y^*}{y*}, the loadings and the factors, as
-above; \code{accept} reports the cutpoint acceptance rate after the
-burn-in.
+above; \code{accept} reports the cutpoint acceptance rate after the burn-in.
 The chain runs exactly \code{burn} sweeps, then the sweeps kept; there is
 no convergence test, so mixing must be checked by the user (several
 seeds, the draws where returned). Posterior summaries are the means

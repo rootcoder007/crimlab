@@ -7,8 +7,7 @@
 jpipe(num, den, win = 12, lag = 0, grp = NULL)
 }
 \arguments{
-\item{num}{The counts of the later stage, in time order: numbers from
-0.}
+\item{num}{The counts of the later stage, in time order: numbers from 0.}
 
 \item{den}{The counts of the earlier stage: numbers from 0, one per
 \code{num}.}

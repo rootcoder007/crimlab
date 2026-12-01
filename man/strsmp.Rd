@@ -116,8 +116,7 @@ Neyman and optimal allocation give the least variance of the
 stratified mean of one variable when the \eqn{S_h} (and \eqn{c_h}) are
 the true ones; with guessed values the allocation is still valid (the
 estimates stay unbiased under the design weights) but no longer
-optimal. Nothing is assumed of the outcome: the inference is
-design-based.
+optimal. Nothing is assumed of the outcome: the inference is design-based.
 }
 
 \examples{
