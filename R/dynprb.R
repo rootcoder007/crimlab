@@ -492,7 +492,10 @@ print.dynprb <- function(x, ...) {
 .dpmills <- function(z) {
   z <- pmax(z, -35)
   lp <- stats::pnorm(z, log.p = TRUE)
-  list(lp = lp, lam = exp(stats::dnorm(z, log = TRUE) - lp))
+  lam <- exp(stats::dnorm(z, log = TRUE) - lp)
+  # the curvature lam (lam + z), in (0, 1), at the same cut z: with the
+  # uncut z it turns negative below -35
+  list(lp = lp, lam = lam, cc = lam * (lam + z))
 }
 
 #' The pooled probit of y on Z by Newton-Raphson: coefficients,
@@ -506,7 +509,7 @@ print.dynprb <- function(x, ...) {
     eta <- drop(Z %*% b)
     m <- .dpmills(q * eta)
     lam <- q * m[["lam"]]
-    v <- .evinv(crossprod(Z * (lam * (lam + eta)), Z))
+    v <- .evinv(crossprod(Z * m[["cc"]], Z))
     if (is.null(v)) {
       return(NULL)
     }
@@ -542,9 +545,10 @@ print.dynprb <- function(x, ...) {
   h <- rep(1, n)
   for (it in 1:50) {
     eta <- m + sg * u[p]
-    lam <- q * .dpmills(q * eta)[["lam"]]
+    ml <- .dpmills(q * eta)
+    lam <- q * ml[["lam"]]
     g <- sg * as.numeric(rowsum(lam, p)) - u
-    h <- sg^2 * as.numeric(rowsum(lam * (lam + eta), p)) + 1
+    h <- sg^2 * as.numeric(rowsum(ml[["cc"]], p)) + 1
     st <- g / h
     u <- u + st
     if (max(abs(st)) < 1e-10) break
@@ -571,7 +575,7 @@ print.dynprb <- function(x, ...) {
   eta <- m + sg * U[p, , drop = FALSE]
   ml <- .dpmills(q * eta)
   lam <- q * ml[["lam"]]
-  cc <- lam * (lam + eta)
+  cc <- ml[["cc"]]
   lw <- rowsum(ml[["lp"]], p) - U^2 / 2 +
     outer(log(sqrt(2) * md[["s"]]) - log(2 * pi) / 2,
           log(gh[["w"]]) + gh[["x"]]^2, "+")

@@ -393,6 +393,7 @@ coxphr <- function(
   nx <- if (!is.null(newx)) .cxnew(newx, nm, NULL, "newx", fn)
   base <- .cxbase(base, coef, d, fn)
   s <- .cxset(d, ties == "efron")
+  .cxbig(d, s, fn)
   if (is.null(coef)) {
     f <- .cxnr(d, s, maxit, tol)
     .cxwarn(f, nm, fn)
@@ -824,6 +825,18 @@ print.coxphr <- function(x, ...) {
   ll <- sum(d[["w"]][e] * eta[e]) - sum(hw * log(phi))
   U <- colSums(d[["w"]][e] * X[e, , drop = FALSE]) - colSums(hw * m)
   list(b = b, ll = ll, U = U, I = I, eta = eta, phi = phi, m = m, iv = iv)
+}
+
+#' Refuses weights so large that the log partial likelihood at 0 or its
+#' information overflows (both are proportional to the weights).
+#' @noRd
+.cxbig <- function(d, s, fn) {
+  f <- .cxev(d, s, numeric(ncol(d[["X"]])))
+  if (!is.finite(f[["ll"]]) || !all(is.finite(f[["I"]]))) {
+    .ckstop(fn, paste("`w` is too large: the log partial likelihood",
+                      "overflows; divide `w` by a constant (the",
+                      "coefficients stay the same)"))
+  }
 }
 
 #' Newton-Raphson from 0 with step halving. conv: 1 converged, 0 the

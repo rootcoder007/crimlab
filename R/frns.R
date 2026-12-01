@@ -352,7 +352,7 @@ lrpost <- function(lr, prior) {
   for (s in seq_len(ns)) mix <- mix + w[[s]] * rs[[s]][["locus"]][["mp"]]
   m <- max(lg)
   e <- w * 10^(lg - m)
-  tot <- if (is.finite(m)) m + log10(sum(e)) else -Inf
+  tot <- m + log10(sum(e))
   sn <- names(w)
   if (is.null(sn)) sn <- colnames(p)
   if (is.null(sn)) sn <- as.character(seq_len(ns))
