@@ -155,7 +155,8 @@ theorem jk_ge {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ) (γ l : Fin n → ℝ) 
   linarith
 
 /-- evfac(): for p-values in (0, 1] the product W is in (0, 1] and the
-statistic −2 log W is ≥ 0; not its chi-square(2K) law. -/
+statistic −2 log W is ≥ 0; its law under the null is Tpm2.tpm_law (τ = 1 for
+Fisher's method). -/
 theorem ev_stat {K : ℕ} (p : Fin K → ℝ) (h0 : ∀ i, 0 < p i) (h1 : ∀ i, p i ≤ 1) :
     0 < ∏ i, p i ∧ ∏ i, p i ≤ 1 ∧ 0 ≤ -2 * Real.log (∏ i, p i) := by
   have hp := prod_pos fun i (_ : i ∈ univ) => h0 i

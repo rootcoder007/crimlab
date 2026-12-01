@@ -3397,6 +3397,9 @@ const Thm thms[] = {
     {"corran", "Eck3", "eck_rank"},
     {"corran", "Eck3", "eck_prod"},
     {"corran", "Eck3", "row_proj"},
+    {"evfac", "Tpm2", "tpm_law"},
+    {"evfac", "Tpm2", "vol_tset"},
+    {"evfac", "Tpm2", "tot_mem"},
 };
 constexpr int nthm = sizeof thms / sizeof thms[0];
 }  // namespace
