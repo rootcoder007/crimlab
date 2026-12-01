@@ -20,7 +20,10 @@ check() {
 
 package() {
 	make -C cli WERROR= CXXFLAGS="$CXXFLAGS" DESTDIR="$pkgdir" PREFIX=/usr install
-	install -Dm644 COPYING NOTICE -t "$pkgdir"/usr/share/licenses/$pkgname
+	# COPYING from 0.1.0 on; the releases before it carry LICENSE
+	for f in COPYING LICENSE NOTICE; do
+		[ ! -f "$f" ] || install -Dm644 "$f" -t "$pkgdir"/usr/share/licenses/$pkgname
+	done
 }
 
 sha512sums="
