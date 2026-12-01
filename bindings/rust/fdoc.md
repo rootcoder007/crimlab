@@ -14928,9 +14928,10 @@ Perceptron of one hidden layer.
 
 Fits a feed-forward neural network with one hidden layer of logistic units (Ripley 1996),
 for a numeric outcome (linear output, squared error) or two classes (logistic output,
-entropy), with weight decay and case weights, by the BFGS method of R's `optim()`. Berk
-(2019, sec. 5.7) finds no advantage of such networks over forests for risk forecasts; they
-are here for comparison. `predict()` forecasts new rows.
+entropy), with weight decay and case weights, by the BFGS method of R's `optim()`,
+optionally finished by Newton steps. Berk (2019, sec. 5.7) finds no advantage of such
+networks over forests for risk forecasts; they are here for comparison. `predict()`
+forecasts new rows.
 
 ### Arguments
 
@@ -14946,14 +14947,17 @@ are here for comparison. `predict()` forecasts new rows.
 - `abstol, reltol`: The stopping tolerances, as in `optim()`. Defaults `abstol = 1e-04`, `reltol = 1e-08`.
 - `newx`: The rows to forecast in `pred`: `NULL` for the rows of `x`, or a matrix with the columns of `x`.
 - `seed`: The seed of the starting weights: one whole number from 0 to 4294967295. Default `1`.
+- `finish`: `"bfgs"` (the default): the weights where BFGS stops, as 'nnet' gives them; or `"newton"`: Newton steps after BFGS to the minimum, the same on every platform to rounding (see The finish).
 
 ### Value
 
 An object of class `mlpfit`, a list: `fit`, \\\(\\hat f\(x\_i\)\\\); `pred`, \\\(\\hat
-f\\\) at `newx`; `wts`, the weights; `value`, \\\(E\(\\hat\\theta\)\\\); `iter`; `conv`;
-`size`, `fam`, `decay`, `lev` (the two classes or `NULL`), `xi` and `mdl`, the network in
-the portable form of `lrprd()` (which forecasts from it here and outside R). `predict()`
-returns the forecasts at `newx`; `print()` returns the object invisibly.
+f\\\) at `newx`; `wts`, the weights; `value`, \\\(E\(\\hat\\theta\)\\\); `iter` (of BFGS);
+`conv`; `finish`, the finish of the weights returned (`"bfgs"` when the Newton finish was
+asked and not applied); `notes`, why it was not (`character(0)` otherwise); `size`, `fam`,
+`decay`, `lev` (the two classes or `NULL`), `xi` and `mdl`, the network in the portable
+form of `lrprd()` (which forecasts from it here and outside R). `predict()` returns the
+forecasts at `newx`; `print()` returns the object invisibly.
 
 ### Notation and model
 
@@ -14988,6 +14992,31 @@ decrease, the inverse Hessian reset to the identity when an update fails. It sto
 \+\\\)`reltol`\\\(\)\\\), or after `maxit` iterations (`conv = FALSE`, with a warning). The
 starting weights are `wts`, or uniform on \\\(\[\-rang\, rang\]\\\) from the package's
 generator seeded by `seed`.
+
+### The finish
+
+BFGS stops where \\\(E\\\) stops falling by `reltol`, not at the minimum: the weights it
+returns are those of its path, and the path turns on the last digits of \\\(\\exp\\\) and
+\\\(\\log\\\), which differ between C libraries (FreeBSD's moved a fitted value of the test
+case by \\\(1\.5 \\times 10\^\{\-4\}\\\) relative). `finish = "bfgs"` (the default) returns
+them as they are, which reproduces 'nnet'. `finish = "newton"` then takes Newton steps to
+the stationary point \\\(\\nabla E\(\\theta\) \= 0\\\) nearest the BFGS weights:
+
+- at \\\(\\theta\\\), the gradient \\\(g \= \\nabla E\(\\theta\)\\\) by back-propagation and the Hessian \\\(H\\\) from central differences of it, \\\(H\_\{\\cdot j\} \= \\\{g\(\\theta \+ \\delta\_j e\_j\) \- g\(\\theta \- \\delta\_j e\_j\)\\\} \/ \(2 \\delta\_j\)\\\), \\\(\\delta\_j \= \\epsilon\^\{1\/3\} \\max\(\|\\theta\_j\|\, 1\)\\\), \\\(\\epsilon\\\) the machine epsilon, made symmetric;
+- the Cholesky factor of \\\(H\\\); if there is none (\\\(H\\\) not positive definite: \\\(E\\\) has no minimum there), the BFGS weights are kept;
+- the step \\\(d \= \-H\^\{\-1\} g\\\), taken unless \\\(E\(\\theta \+ d\) \> E\(\\theta\)\(1 \+ 8\\epsilon\)\\\);
+- stop when no weight moved by more than \\\(4\\epsilon \|\\theta\_j\|\\\), when the step is at least half as long (largest \\\(\|d\_j\|\\\)) as the one before (what is left is rounding), or after 50 steps.
+
+The result is kept when its \\\(E\\\) is at most that of BFGS or, where BFGS stopped within
+rounding of the minimum, equal to it within \\\(8\\epsilon \|E\|\\\) with a smaller largest
+\\\(\|g\_j\|\\\); otherwise, or when BFGS did not converge, or above 2000 weights, the BFGS
+weights are returned with the reason in `notes`. Since the end point solves \\\(\\nabla E
+\= 0\\\) and does not depend on the path, the weights agree across platforms to rounding
+(to \\\(10\^\{\-13\}\\\) relative, fitted values to \\\(10\^\{\-12\}\\\), over the builds
+measured for the tests) and differ from those of 'nnet' by what BFGS left (\\\(3 \\times
+10\^\{\-4\}\\\) in the weights of the test case). Use `"bfgs"` to reproduce 'nnet',
+`"newton"` for results that are the same on every platform. Each step costs \\\(2 h\(p \+
+2\) \+ 3\\\) gradients.
 
 ### Assumptions and what is not done
 

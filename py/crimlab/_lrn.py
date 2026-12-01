@@ -1079,10 +1079,12 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     -------
     An object of class ``mlpfit``, a list: ``fit``, :math:`\hat f(x_i)`; ``pred``,
     :math:`\hat f` at ``newx``; ``wts``, the weights; ``value``, :math:`E(\hat\theta)`;
-    ``iter``; ``conv``; ``size``, ``fam``, ``decay``, ``lev`` (the two classes or
-    ``NULL``), ``xi`` and ``mdl``, the network in the portable form of ``lrprd()``
-    (which forecasts from it here and outside R). ``predict()`` returns the forecasts
-    at ``newx``; ``print()`` returns the object invisibly.
+    ``iter`` (of BFGS); ``conv``; ``finish``, the finish of the weights returned
+    (``"bfgs"`` when the Newton finish was asked and not applied); ``notes``, why it
+    was not (``character(0)`` otherwise); ``size``, ``fam``, ``decay``, ``lev`` (the
+    two classes or ``NULL``), ``xi`` and ``mdl``, the network in the portable form of
+    ``lrprd()`` (which forecasts from it here and outside R). ``predict()`` returns the
+    forecasts at ``newx``; ``print()`` returns the object invisibly.
 
     .. rdoc end
 
@@ -1136,6 +1138,32 @@ def mlpfit(x: Any, y: Any, size: Any = 2, fam: Any = "gaussian", decay: Any = 0,
     after ``maxit`` iterations (``conv = FALSE``, with a warning). The starting weights
     are ``wts``, or uniform on :math:`[-rang, rang]` from the package's generator seeded
     by ``seed``.
+
+    **The finish**
+
+    BFGS stops where :math:`E` stops falling by ``reltol``, not at the minimum: the
+    weights it returns are those of its path, and the path turns on the last digits of
+    :math:`\exp` and :math:`\log`, which differ between C libraries (FreeBSD's moved a
+    fitted value of the test case by :math:`1.5 \times 10^{-4}` relative).
+    ``finish = "bfgs"`` (the default) returns them as they are, which reproduces 'nnet'.
+    ``finish = "newton"`` then takes Newton steps to the stationary point
+    :math:`\nabla E(\theta) = 0` nearest the BFGS weights:
+
+    - at :math:`\theta`, the gradient :math:`g = \nabla E(\theta)` by back-propagation and the Hessian :math:`H` from central differences of it, :math:`H_{\cdot j} = \{g(\theta + \delta_j e_j) - g(\theta - \delta_j e_j)\} / (2 \delta_j)`, :math:`\delta_j = \epsilon^{1/3} \max(|\theta_j|, 1)`, :math:`\epsilon` the machine epsilon, made symmetric;
+    - the Cholesky factor of :math:`H`; if there is none (:math:`H` not positive definite: :math:`E` has no minimum there), the BFGS weights are kept;
+    - the step :math:`d = -H^{-1} g`, taken unless :math:`E(\theta + d) > E(\theta)(1 + 8\epsilon)`;
+    - stop when no weight moved by more than :math:`4\epsilon |\theta_j|`, when the step is at least half as long (largest :math:`|d_j|`) as the one before (what is left is rounding), or after 50 steps.
+
+    The result is kept when its :math:`E` is at most that of BFGS or, where BFGS
+    stopped within rounding of the minimum, equal to it within :math:`8\epsilon |E|`
+    with a smaller largest :math:`|g_j|`; otherwise, or when BFGS did not converge, or
+    above 2000 weights, the BFGS weights are returned with the reason in ``notes``.
+    Since the end point solves :math:`\nabla E = 0` and does not depend on the path, the
+    weights agree across platforms to rounding (to :math:`10^{-13}` relative, fitted
+    values to :math:`10^{-12}`, over the builds measured for the tests) and differ from
+    those of 'nnet' by what BFGS left (:math:`3 \times 10^{-4}` in the weights of the
+    test case). Use ``"bfgs"`` to reproduce 'nnet', ``"newton"`` for results that are
+    the same on every platform. Each step costs :math:`2 h(p + 2) + 3` gradients.
 
     **Assumptions and what is not done**
 

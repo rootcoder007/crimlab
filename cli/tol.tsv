@@ -87,7 +87,16 @@ dstfit.boot.estimate[6]	5e-2	0	WebAssembly, this case only: counts with variance
 dstfit.table.params[3]	5e-2	0	WebAssembly, this case only: counts with variance below the mean, whose maximum likelihood size is infinite; Brent's search stops near its upper end exp(15), at 3.26e6 or 3.21e6 by the last digits of log()	{"x":[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,1,2,3],"nboot":0}
 gproc	1e-12	1e-14	the case is an exact fit: coordinates and rotation entries that are zero up to rounding (about 1e-16)
 bayord	1e-2	0	R-hat is a ratio of between- and within-chain variances that nearly cancel: the libm of T2 (as WebAssembly) moves it by 3e-3 relative while every other number agrees to 1e-15
-mlpfit	1e-4	0	trained by BFGS to a tolerance: built with T2 gcc 16 and its glibc the fitted values differ by 3.3e-8 relative; with fused multiply-adds (built with contraction on, as distributions may) 3e-5 relative (macOS libm 2.3e-7)
+mlpfit	1e-3	0	finish bfgs stops where BFGS stops, which the last digits of exp() and log() move: weights 1.6e-4 relative and fitted values 3.3e-4 with a libm 1 ulp low (FreeBSD's libm: 1.5e-4), 3e-5 with fused multiply-adds, clang + libc++, musl or x87 at most as much; the bounds by component follow
+mlpfit:fit	1e-3	0	finish bfgs: fitted values 3.3e-4 relative at most (libm 1 ulp low), FreeBSD 1.5e-4
+mlpfit:pred	1e-3	0	finish bfgs: as mlpfit:fit
+mlpfit:wts	1e-3	0	finish bfgs: weights 1.6e-4 relative at most (libm 1 ulp low)
+mlpfit:value	1e-10	0	finish bfgs: the objective is flat at the stopping point, 4.4e-11 relative at most (libm 1 ulp low)
+mlpfit:iter	0	10	the iteration count of BFGS follows its path, one more or fewer with a libm 1 ulp low: compared as a range of 10, not exactly
+mlpfit:fit	1e-11	0	finish newton: the stationary point to rounding, fitted values 3e-12 relative at most over the builds measured (as BFGS where it is not applied, a fit stopped by maxit)	"finish":"newton"
+mlpfit:pred	1e-11	0	finish newton: as mlpfit:fit	"finish":"newton"
+mlpfit:wts	1e-13	0	finish newton: weights 7.9e-14 relative at most over the builds measured	"finish":"newton"
+mlpfit:value	1e-14	0	finish newton: the objective 1.2e-15 relative at most over the builds measured	"finish":"newton"
 nstlgt	1e-6	0	maximum likelihood by quasi-Newton iterations to a tolerance: with the libm of T2 the covariance differs by 7.2e-8 relative
 mxlgt	1e-9	0	maximum likelihood iterated to a tolerance: with the libm of T2 the estimates differ by 7.7e-11 relative
 smxcmp	1e-5	0	SMACOF stops at a relative change of 1e-8: the standard deviation over starts that end at nearly one stress differs by 4.4e-8 relative with the libm of T2; with fused multiply-adds (built with contraction on, as distributions may) 3.8e-6 relative

@@ -5,7 +5,8 @@
 #' Fits a feed-forward neural network with one hidden layer of logistic
 #' units (Ripley 1996), for a numeric outcome (linear output, squared
 #' error) or two classes (logistic output, entropy), with weight decay and
-#' case weights, by the BFGS method of R's `optim()`. Berk (2019, sec.
+#' case weights, by the BFGS method of R's `optim()`, optionally finished
+#' by Newton steps. Berk (2019, sec.
 #' 5.7) finds no advantage of such networks over forests for risk
 #' forecasts; they are here for comparison. `predict()` forecasts new rows.
 #'
@@ -47,6 +48,49 @@
 #' warning). The starting weights are `wts`, or uniform on
 #' \eqn{[-rang, rang]} from the package's generator seeded by `seed`.
 #'
+#' @section The finish:
+#' BFGS stops where \eqn{E} stops falling by `reltol`, not at the minimum:
+#' the weights it returns are those of its path, and the path turns on the
+#' last digits of \eqn{\exp}{exp} and \eqn{\log}{log}, which differ between
+#' C libraries (FreeBSD's moved a fitted value of the test case by
+#' \eqn{1.5 \times 10^{-4}}{1.5e-4} relative). `finish = "bfgs"` (the
+#' default) returns them as they are, which reproduces 'nnet'.
+#' `finish = "newton"` then takes Newton steps to the stationary point
+#' \eqn{\nabla E(\theta) = 0}{grad E(theta) = 0} nearest the BFGS weights:
+#' \enumerate{
+#'   \item at \eqn{\theta}{theta}, the gradient \eqn{g = \nabla
+#'     E(\theta)}{g = grad E(theta)} by back-propagation and the Hessian
+#'     \eqn{H} from central differences of it, \eqn{H_{\cdot j} =
+#'     \{g(\theta + \delta_j e_j) - g(\theta - \delta_j e_j)\} / (2
+#'     \delta_j)}{H[, j] = (g(theta + d_j e_j) - g(theta - d_j e_j)) / (2
+#'     d_j)}, \eqn{\delta_j = \epsilon^{1/3} \max(|\theta_j|, 1)}{d_j =
+#'     eps^(1/3) max(|theta_j|, 1)}, \eqn{\epsilon}{eps} the machine epsilon,
+#'     made symmetric;
+#'   \item the Cholesky factor of \eqn{H}; if there is none (\eqn{H} not
+#'     positive definite: \eqn{E} has no minimum there), the BFGS weights
+#'     are kept;
+#'   \item the step \eqn{d = -H^{-1} g}{d = -H^(-1) g}, taken unless
+#'     \eqn{E(\theta + d) > E(\theta)(1 + 8\epsilon)}{E(theta + d) >
+#'     E(theta) (1 + 8 eps)};
+#'   \item stop when no weight moved by more than \eqn{4\epsilon
+#'     |\theta_j|}{4 eps |theta_j|}, when the step is at least half as long
+#'     (largest \eqn{|d_j|}) as the one before (what is left is rounding),
+#'     or after 50 steps.
+#' }
+#' The result is kept when its \eqn{E} is at most that of BFGS or, where
+#' BFGS stopped within rounding of the minimum, equal to it within
+#' \eqn{8\epsilon |E|}{8 eps |E|} with a smaller largest \eqn{|g_j|};
+#' otherwise, or when BFGS did not converge, or above 2000 weights, the
+#' BFGS weights are returned with the reason in `notes`. Since the end
+#' point solves \eqn{\nabla E = 0}{grad E = 0} and does not depend on the
+#' path, the weights agree across platforms to rounding (to
+#' \eqn{10^{-13}}{1e-13} relative, fitted values to \eqn{10^{-12}}{1e-12},
+#' over the builds measured for the tests) and differ from those of 'nnet'
+#' by what BFGS left (\eqn{3 \times 10^{-4}}{3e-4} in the weights of the
+#' test case). Use `"bfgs"` to reproduce 'nnet', `"newton"`
+#' for results that are the same on every platform. Each step costs
+#' \eqn{2 h(p + 2) + 3} gradients.
+#'
 #' @section Assumptions and what is not done:
 #' \eqn{E} has many local minima: different starts give different
 #' networks, and the result is the minimum reached, not the global one;
@@ -82,6 +126,9 @@
 #'   or a matrix with the columns of `x`.
 #' @param seed The seed of the starting weights: one whole number from 0
 #'   to 4294967295. Default `1`.
+#' @param finish `"bfgs"` (the default): the weights where BFGS stops, as
+#'   'nnet' gives them; or `"newton"`: Newton steps after BFGS to the
+#'   minimum, the same on every platform to rounding (see The finish).
 #' @param object An `mlpfit` object.
 #' @param type For `predict()`: `"response"` (\eqn{\hat f}{f}) or
 #'   `"class"` (two classes: the second when \eqn{\hat f > 1/2}{f > 1/2}).
@@ -89,8 +136,11 @@
 #' @inheritParams ctrhon
 #' @return An object of class `mlpfit`, a list: `fit`, \eqn{\hat
 #'   f(x_i)}{f(x_i)}; `pred`, \eqn{\hat f}{f} at `newx`; `wts`, the
-#'   weights; `value`, \eqn{E(\hat\theta)}{E(theta^)}; `iter`; `conv`;
-#'   `size`, `fam`, `decay`, `lev` (the two classes or `NULL`), `xi` and
+#'   weights; `value`, \eqn{E(\hat\theta)}{E(theta^)}; `iter` (of BFGS);
+#'   `conv`; `finish`, the finish of the weights returned (`"bfgs"` when
+#'   the Newton finish was asked and not applied); `notes`, why it was not
+#'   (`character(0)` otherwise); `size`, `fam`, `decay`, `lev` (the two
+#'   classes or `NULL`), `xi` and
 #'   `mdl`, the network in the portable form of [lrprd()] (which
 #'   forecasts from it here and outside R).
 #'   `predict()` returns the forecasts at `newx`; `print()` returns the
@@ -118,9 +168,11 @@
 #' @export
 mlpfit <- function(x, y, size = 2, fam = c("gaussian", "binomial"),
                    decay = 0, w = NULL, wts = NULL, rang = 0.7, maxit = 100,
-                   abstol = 1e-4, reltol = 1e-8, newx = NULL, seed = 1) {
+                   abstol = 1e-4, reltol = 1e-8, newx = NULL, seed = 1,
+                   finish = c("bfgs", "newton")) {
   fn <- "mlpfit"
   fam <- .ckmarg("fam", fn)
+  finish <- .ckmarg("finish", fn)
   xi <- .lrnx(x, fn, min = 1L, cat = FALSE)
   x <- xi$x
   n <- nrow(x)
@@ -143,13 +195,16 @@ mlpfit <- function(x, y, size = 2, fam = c("gaussian", "binomial"),
   newx <- if (is.null(newx)) x else .lrnnew(newx, xi, fn)
   ent <- as.integer(fam == "binomial")
   r <- .Call(C_clab_r_mlpfit, x, a$y, w, wts,
-             c(as.integer(size), ent, as.integer(maxit)), decay, tol)
+             c(as.integer(size), ent, as.integer(maxit),
+               as.integer(finish == "newton")), decay, tol)
   if (!r$conv) {
     warning("mlpfit: no convergence in ", as.integer(maxit),
             " iterations", call. = FALSE)
   }
   o <- list(fit = r$fit, pred = NULL, wts = r$wts, value = r$value,
-            iter = r$iter, conv = r$conv, size = as.integer(size), fam = fam,
+            iter = r$iter, conv = r$conv,
+            finish = c("bfgs", "newton")[r$fin + 1L], notes = r$note,
+            size = as.integer(size), fam = fam,
             decay = decay, lev = a$lev, xi = xi[-1L],
             mdl = c(.lrhead("mlpfit", xi$nm),
                     list(fam = fam, size = as.integer(size),
@@ -184,7 +239,9 @@ print.mlpfit <- function(x, digits = 4L, ...) {
   cat("Perceptron, one hidden layer of ", x$size, " units, ", x$fam,
       ", decay ", format(x$decay), ": objective ",
       format(x$value, digits = digits), " after ", x$iter, " iterations",
-      if (!x$conv) " (no convergence)", "\n", sep = "")
+      if (!x$conv) " (no convergence)",
+      if (identical(x$finish, "newton")) ", then Newton steps", "\n", sep = "")
+  if (length(x$notes)) cat(paste0("note: ", x$notes, "\n"), sep = "")
   invisible(x)
 }
 
