@@ -41,7 +41,7 @@ def wavrd(file: Any) -> Any:
     16, 24 and 32 bits, floats as stored; the signal is the channel mean
     :math:`x_t = C^{-1} \sum_c u_{tc}`. Integer PCM (8/16/24/32 bits) and
     IEEE float (32/64 bits) only; compressed encodings are refused.
-    Morrison et al. (2021), sec. 20.2.
+    Morrison et al. (2020), sec. 20.2.
 
     .. rdoc begin
 
@@ -137,7 +137,7 @@ def spgrm(x: Any, rate: Any = None, wlen: Any = 0.02, step: Any = 0.01, pre: Any
     :math:`H`; Hamming window :math:`w_i = 0.54 - 0.46\cos(2\pi i/(L-1))`;
     zero padding to :math:`K` (a power of 2) and
     :math:`P_{fk} = |\sum_i w_i y_{fH+i} e^{-2\pi \mathrm{i} k i/K}|^2`,
-    :math:`k = 0, \dots, K/2`, by a radix-2 FFT. Morrison et al. (2021),
+    :math:`k = 0, \dots, K/2`, by a radix-2 FFT. Morrison et al. (2020),
     sec. 20.2.1; Harris (1978).
 
     .. rdoc begin
@@ -245,7 +245,7 @@ def mfccx(x: Any, rate: Any = None, nfilt: Any = 26, band: Any = None, ncep: Any
     10^{-300})`; :math:`c_{tr} = \sqrt{2/J}\sum_j E_{tj}\cos(\pi r (j -
     1/2)/J)`, :math:`r = 1..R` (:math:`c_0` dropped); deltas
     :math:`\sum_{i=1}^k i(c_{t+i} - c_{t-i}) / (2\sum_i i^2)` with the end
-    frames repeated. Morrison et al. (2021), sec. 20.2.1-20.2.2; Davis and
+    frames repeated. Morrison et al. (2020), sec. 20.2.1-20.2.2; Davis and
     Mermelstein (1980); Furui (1986).
 
     .. rdoc begin
@@ -358,7 +358,7 @@ def vadrm(x: Any, rate: Any = None, thr: Any = -30, wlen: Any = 0.02, step: Any 
     :math:`r_t = (L^{-1}\sum_i x_{tH+i}^2)^{1/2}`, :math:`D_t =
     20\log_{10}(r_t/\max_s r_s)`, frame kept when :math:`D_t \ge \theta`
     (``thr``, dB). Loudness is not speech: noise above the threshold is
-    kept. Morrison et al. (2021), sec. 20.2.3.
+    kept. Morrison et al. (2020), sec. 20.2.3.
 
     .. rdoc begin
 
@@ -440,7 +440,7 @@ def cepnm(x: Any, mthd: Any = "cms", win: Any = None) -> Any:
     ends; ``win = 0`` the whole recording): CMS :math:`x - \bar x`, CMVN
     :math:`(x - \bar x)/s` (divisor :math:`N_t`), warping
     :math:`\Phi^{-1}((r - 1/2)/N_t)` with :math:`r` the mid-rank of the
-    value in its window. Morrison et al. (2021), sec. 20.3; Furui (1981);
+    value in its window. Morrison et al. (2020), sec. 20.3; Furui (1981);
     Viikki and Laurila (1998); Pelecanos and Sridharan (2001).
 
     .. rdoc begin
@@ -555,7 +555,7 @@ def ivtrn(ubm: Any, trn: Any, r: Any = 10, maxit: Any = 10, md: Any = True, new:
     (\sum_j n_{g,j}\langle\phi_j\phi_j^\top\rangle)^{-1}`; minimum
     divergence :math:`T_g \leftarrow T_g Q`, :math:`QQ^\top =
     J^{-1}\sum_j\langle\phi_j\phi_j^\top\rangle`. Start: standard normal
-    draws of R's generator set by ``seed``. Morrison et al. (2021), app.
+    draws of R's generator set by ``seed``. Morrison et al. (2020), app.
     20A; Dehak et al. (2011).
 
     .. rdoc begin
@@ -666,7 +666,7 @@ def cldfr(x: Any, spk: Any, k: Any = None, new: Any = None) -> Any:
     x_{s(i)})^\top`, :math:`S_b = (S - 1)^{-1}\sum_s n_s(\bar x_s - \bar
     x)(\bar x_s - \bar x)^\top`; :math:`S_b v = \lambda S_w v` with
     :math:`v^\top S_w v = 1`; projections :math:`W^\top(x - \bar x)`.
-    Morrison et al. (2021), sec. 20.5.2; Fisher (1936).
+    Morrison et al. (2020), sec. 20.5.2; Fisher (1936).
 
     .. rdoc begin
 
@@ -764,7 +764,7 @@ def pldalr(vq: Any, vk: Any, x: Any = None, spk: Any = None, par: Any = None) ->
     \Sigma_b, \Sigma_b], [\Sigma_b, \Sigma_w + \Sigma_b]]) - \log N(v_q;
     \mu_b, \Sigma_w + \Sigma_b) - \log N(v_k; \mu_b, \Sigma_w +
     \Sigma_b)` (eq. 20.17). A score, to be calibrated. Morrison et al.
-    (2021), sec. 20.5.3; Prince and Elder (2007).
+    (2020), sec. 20.5.3; Prince and Elder (2007).
 
     .. rdoc begin
 

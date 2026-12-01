@@ -228,7 +228,7 @@ fair <- function(score, y, grp, cut = 0.5, base = 1, conf = 0.95,
 #' The two-level model is the common-source model of Neumann, Hendricks and
 #' Ausdemore (2020, ch. 13, secs. 13.3.1 and 13.3.3, eq. 13.1), there
 #' univariate, and close in form to the two-covariance model of Morrison et al.
-#' (2021, ch. 20, sec. 20.5.3).
+#' (2020, ch. 20, sec. 20.5.3).
 #'
 #' @param x The reference measurements: a numeric matrix, one row per
 #'   observation and one column per variable.
