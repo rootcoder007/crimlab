@@ -78,8 +78,10 @@
 #' @param x The names of the covariate columns to match on.
 #' @param cut `NULL` or a named list: for a numeric covariate, the number
 #'   of bins (a whole number from 1) or the breaks (increasing, covering
-#'   its range).
-#' @param lcut The same for the coarsening on which `l1` is measured.
+#'   its range). A numeric covariate it does not name, and every one when
+#'   it is `NULL`, gets `nclass.Sturges()` equal-width bins.
+#' @param lcut The same for the coarsening on which `l1` is measured, with
+#'   `nclass.scott()` bins where it names none.
 #' @return An object of class `cemtch`, a list: `keep` (logical, the rows
 #'   matched), `strata` (the stratum of each row, from 1; `NA` when not
 #'   matched), `w` (the weights, 0 when not matched), `tab` (rows by group,

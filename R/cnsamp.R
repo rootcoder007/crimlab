@@ -107,7 +107,7 @@
 #' @param loss Two positive numbers: \eqn{l_1}{l1}, the loss of deciding
 #'   \eqn{\theta \le \theta^*}{theta <= thr} when it is not, and
 #'   \eqn{l_2}{l2}, the loss of deciding \eqn{\theta > \theta^*}{theta >
-#'   thr} when it is not.
+#'   thr} when it is not. Default `c(1, 1)`.
 #' @param nc `NULL` for a large consignment, or the number of units in it: a
 #'   whole number, at least 1 and `n` (and at most 1e6).
 #' @param prob The level for `nreq`: one number strictly between 0 and 1.
