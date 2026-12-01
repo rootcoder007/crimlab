@@ -100,6 +100,9 @@
 #' of the features themselves. There is no option for the scenario: the
 #' estimator is the same, and an option would only label the data.
 #'
+#' Errors: non-finite scores; fewer than two scores in a class; scores
+#' that do not vary; separated classes with `"logit"`.
+#'
 #' @param x The case scores: finite numbers, for `scrlr()`.
 #' @param same,diff Calibration scores of same-source and different-source
 #'   pairs: finite numbers, at least two each.
@@ -110,9 +113,6 @@
 #' @return A list: `tab`, a data frame with one row per case score: `x`,
 #'   `llr` (natural log ratio), `log10lr`, `lr`, `lo`, `hi` and `extrap`;
 #'   `par`, the named parameters (`a`, `b`, or `bws`, `bwd`); `mthd`.
-#'
-#'   Errors: non-finite scores; fewer than two scores in a class; scores
-#'   that do not vary; separated classes with `"logit"`.
 #' @references
 #'   Morrison, G. S., Enzinger, E., Ramos, D., Gonzalez-Rodriguez, J. and
 #'   Lozano-Diez, A. (2020). Statistical models in forensic voice comparison.

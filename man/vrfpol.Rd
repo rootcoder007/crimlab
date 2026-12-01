@@ -178,6 +178,14 @@ the symbols of the stages are those of their pages (\code{\link[=crfpm25]{crfpm2
 \strong{Algorithm.} The stages run in the fixed order above, each a
 closed form; the assumption log is built before them, and a failed
 assumption stops the report with \code{status} \code{"assumption_failure"}.
+
+\strong{Assumptions.} Those of the stages: the concentration-response
+curve of \code{\link[=crfpm25]{crfpm25()}} or \code{\link[=crfno2]{crfno2()}} holds for this population; every
+exposed unit is taken at the mean exposure of the exposed, so the
+relative risk at that mean stands for the group; the baseline rate
+holds for the whole population; and Levin's fraction treats the exposed
+and the unexposed as alike apart from the exposure. The assumption log
+checks the ranges of the inputs, not these.
 }
 \examples{
 r <- vrfpol("no2", demo = TRUE)

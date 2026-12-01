@@ -12,7 +12,8 @@ gearc(x, w, nsim = 0, seed = NULL)
 \item{w}{The weights: \code{\link[=spwt]{spwt()}}'s list, or an spdep \code{listw} object, for as
 many units as \code{x}.}
 
-\item{nsim}{The number of permutations: a whole number from 0.}
+\item{nsim}{The number of permutations: a whole number from 0.
+Default \code{0} (no permutations).}
 
 \item{seed}{\code{NULL} to draw the simulations' seed from R's generator (so
 \code{\link[=set.seed]{set.seed()}} fixes them), or one whole number from 0.}

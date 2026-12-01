@@ -86,6 +86,18 @@ that the sequential Mdpref solution can mislead: compare \code{rss0} and
 the unrestricted external loss. A column of \eqn{P} with no part in
 the first \code{ndim} dimensions has no direction and is refused.
 Ordinal preferences are not done.
+
+\strong{Notation.} \eqn{n} objects and \eqn{N} individuals;
+\eqn{P} the \eqn{n \times N}{n by N} preferences and \eqn{p_j} its
+column for individual \eqn{j}; \eqn{X} the \eqn{n \times}{n by}
+\code{ndim} object coordinates (\code{coords}); \eqn{Y} the \eqn{N \times}{N by}
+\code{ndim} directions (\code{vectors}) with rows \eqn{y_j}.
+
+\strong{Assumptions.} The preferences are numbers on an interval scale
+for each individual (the fit is to their values, not their ranks), and
+each individual's preference rises linearly along one direction of the
+object space, with no ideal point at which it peaks (for that, see the
+ideal-point models of unfolding).
 }
 \examples{
 set.seed(1)

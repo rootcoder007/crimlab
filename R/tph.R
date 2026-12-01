@@ -263,7 +263,8 @@ tpdmc <- function(pres = 0, decay = 0.5, mum = 0.5,
 #' @return A list: `coef`, a data frame with one row per term (`term`,
 #'   `mean`, `sd`, the interval `lo`, `hi`, `ppos` the posterior
 #'   probability that the coefficient is above 0, `prior` the prior's
-#'   standard deviation); `sigma`, the noise standard deviation; `tau2`;
+#'   standard deviation); `sigma`, the noise standard deviation; `tau2`
+#'   (`NA` without `grp`);
 #'   `groups`, `NULL` or a data frame with one row per group (`group`, `n`,
 #'   `raw` the mean residual, `shrink` the factor, `pooled` the shrunk
 #'   group effect \eqn{\lambda_j r_j}{lambda_j r_j}, to add to the

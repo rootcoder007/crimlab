@@ -30,9 +30,6 @@ each class, or one or two positive bandwidths (same, different).}
 A list: \code{tab}, a data frame with one row per case score: \code{x},
 \code{llr} (natural log ratio), \code{log10lr}, \code{lr}, \code{lo}, \code{hi} and \code{extrap};
 \code{par}, the named parameters (\code{a}, \code{b}, or \code{bws}, \code{bwd}); \code{mthd}.
-
-Errors: non-finite scores; fewer than two scores in a class; scores
-that do not vary; separated classes with \code{"logit"}.
 }
 \description{
 Converts the scores of a comparison system (a fingerprint, bullet, voice
@@ -145,6 +142,9 @@ with that same control. The second is not coherent when two suspects
 are compared in turn (equation 13.10). Neither is the likelihood ratio
 of the features themselves. There is no option for the scenario: the
 estimator is the same, and an option would only label the data.
+
+Errors: non-finite scores; fewer than two scores in a class; scores
+that do not vary; separated classes with \code{"logit"}.
 }
 
 \examples{

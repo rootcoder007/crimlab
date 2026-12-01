@@ -26,6 +26,8 @@
 #' and for each permutation. A cluster is a place and time to look at
 #' more closely, not a finding about anyone in it.
 #'
+#' @param nsim The number of permutations: a whole number from 0.
+#'   Default `999`.
 #' @inheritParams gstr
 #' @inheritParams knxnr
 #' @section Setting and notation:

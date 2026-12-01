@@ -235,6 +235,18 @@ webip <- function(X, D, mass = NULL, maxit = 1000, tol = 1e-10) {
 #' the first `ndim` dimensions has no direction and is refused.
 #' Ordinal preferences are not done.
 #'
+#' \strong{Notation.} \eqn{n} objects and \eqn{N} individuals;
+#' \eqn{P} the \eqn{n \times N}{n by N} preferences and \eqn{p_j} its
+#' column for individual \eqn{j}; \eqn{X} the \eqn{n \times}{n by}
+#' `ndim` object coordinates (`coords`); \eqn{Y} the \eqn{N \times}{N by}
+#' `ndim` directions (`vectors`) with rows \eqn{y_j}.
+#'
+#' \strong{Assumptions.} The preferences are numbers on an interval scale
+#' for each individual (the fit is to their values, not their ranks), and
+#' each individual's preference rises linearly along one direction of the
+#' object space, with no ideal point at which it peaks (for that, see the
+#' ideal-point models of unfolding).
+#'
 #' @param P A numeric matrix of preferences, objects by individuals.
 #' @param ndim The dimensions. Default `2`.
 #' @param ctr `TRUE` to centre each individual's preferences. Default `FALSE`.

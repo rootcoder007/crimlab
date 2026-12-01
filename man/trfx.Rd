@@ -118,9 +118,8 @@ Traffic (AADT): Metadata for the Provincial Volumes Report}, version
 
 American Association of State Highway and Transportation Officials
 (2010). \emph{Highway Safety Manual}, 1st edition, chapter 4 (network
-screening). AASHTO, Washington, DC.
-Checked against the published edition: chapter 4, equations 4-2 and
-4-3 (and 4-8, 4-9).
+screening). AASHTO, Washington, DC. Equations 4-2 and 4-3 (and
+4-8, 4-9).
 }
 \seealso{
 \code{\link[=mtord]{mtord()}} to read the MTO file, \code{\link[=crtrt]{crtrt()}} for critical rates,
