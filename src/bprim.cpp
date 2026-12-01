@@ -8,6 +8,10 @@
 #include "bcol.h"
 #include "rchk.h"
 
+namespace clabp {
+double meand(const double *x, int n);
+}
+
 extern "C" {
 
 SEXP C_clab_r_prim(SEXP op, SEXP x, SEXP y, SEXP a) {
@@ -21,7 +25,9 @@ SEXP C_clab_r_prim(SEXP op, SEXP x, SEXP y, SEXP a) {
     return REAL(out);
   };
   switch (k) {
-    case 0: *vec(1) = clab_mean(px, n); break;
+    // a = 1: the double accumulator (tests of the platforms where long
+    // double is double)
+    case 0: *vec(1) = pa != nullptr && pa[0] == 1 ? clabp::meand(px, n) : clab_mean(px, n); break;
     case 1: *vec(1) = clab_var(px, n, static_cast<int>(pa[0])); break;
     case 2: *vec(1) = clab_cor(px, REAL(y), n); break;
     case 3: *vec(1) = clab_edist(px, REAL(y), n); break;

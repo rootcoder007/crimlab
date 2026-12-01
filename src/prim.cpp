@@ -97,25 +97,38 @@ std::uint64_t bdraw(std::mt19937_64 &g, std::uint64_t s) {
   return hi;
 }
 
-}  // namespace
-
-extern "C" {
-
-double clab_mean(const double *x, int n) CLAB_TRY {
+// The mean with a correction pass, accumulated in T; a sum past the double
+// range falls back to the running mean. T is long double for clab_mean();
+// double, as on platforms whose long double is double, for clabp::meand().
+template <typename T>
+double meant(const double *x, int n) {
   if (n <= 0) return qnan;
-  long double s = 0.0L;
+  T s = 0;
   for (int i = 0; i < n; ++i) s += x[i];
-  s /= static_cast<long double>(n);
+  s /= static_cast<T>(n);
   if (std::isfinite(static_cast<double>(s))) {
-    long double t = 0.0L;
+    T t = 0;
     for (int i = 0; i < n; ++i) t += (x[i] - s);
-    s += t / static_cast<long double>(n);
+    s += t / static_cast<T>(n);
     return static_cast<double>(s);
   }
   for (int i = 0; i < n; ++i) {
     if (!std::isfinite(x[i])) return static_cast<double>(s);
   }
   return runmean(x, n);
+}
+
+}  // namespace
+
+// The double path of clab_mean(), for the tests of R (not in crimlab.h).
+namespace clabp {
+double meand(const double *x, int n) { return meant<double>(x, n); }
+}  // namespace clabp
+
+extern "C" {
+
+double clab_mean(const double *x, int n) CLAB_TRY {
+  return meant<long double>(x, n);
 } CLAB_CATCH(kutil::nan())
 
 double clab_var(const double *x, int n, int ddof) CLAB_TRY {
