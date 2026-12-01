@@ -221,16 +221,7 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
   seed <- .lrnseed(seed, fn)
   if (!is.null(newx)) newx <- .lrnnew(newx, xi, fn)
   r <- .Call(C_clab_r_bartfx, x, a$y, w, as.integer(ctl), par, seed, newx)
-  tf <- if (fam == "binomial") stats::pnorm else identity
-  o <- list(fit = .bartsm(tf(r$ftr), level),
-            pred = if (!is.null(newx)) .bartsm(tf(r$fte), level),
-            sigma = if (fam == "gaussian") r$sig, dtr = tf(r$ftr),
-            dte = if (!is.null(newx)) tf(r$fte),
-            acc = r$acc / (ctl[2L] * (ctl[3L] + ctl[4L])), off = r$off,
-            fam = fam, lev = a$lev, ntree = ctl[2L], ndpost = ctl[3L],
-            level = level, moves = moves,
-            varcount = .bartvc(r$vcnt, xi$nm))
-  o$vip <- .bartvp(o$varcount)
+  o <- .bartout(r, fam, newx, level, ctl, a$lev, moves, xi$nm)
   # note: the chain does not depend on newx (its cut points come from x
   # and newx draws nothing), so keeping the data and settings lets
   # predict() run the same chain again with new rows: the draws at newx
@@ -240,6 +231,22 @@ bartfx <- function(x, y, fam = c("gaussian", "binomial", "multinom"),
                    seed = seed, xi = xi)
   }
   class(o) <- "bartfx"
+  o
+}
+
+#' The result of bartfx() from the chain's output r (before keep).
+#' @noRd
+.bartout <- function(r, fam, newx, level, ctl, lev, moves, nm) {
+  tf <- if (fam == "binomial") stats::pnorm else identity
+  o <- list(fit = .bartsm(tf(r$ftr), level),
+            pred = if (!is.null(newx)) .bartsm(tf(r$fte), level),
+            sigma = if (fam == "gaussian") r$sig, dtr = tf(r$ftr),
+            dte = if (!is.null(newx)) tf(r$fte),
+            acc = r$acc / (ctl[2L] * (ctl[3L] + ctl[4L])), off = r$off,
+            fam = fam, lev = lev, ntree = ctl[2L], ndpost = ctl[3L],
+            level = level, moves = moves,
+            varcount = .bartvc(r$vcnt, nm))
+  o$vip <- .bartvp(o$varcount)
   o
 }
 

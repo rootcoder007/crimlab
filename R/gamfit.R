@@ -197,14 +197,7 @@ plot.gamfit <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
   n <- nrow(X0)
   p <- ncol(X0)
   y <- .gamy(y, fam, n, fn)
-  w <- if (is.null(w)) {
-    rep(1, n)
-  } else {
-    .cknum(w, "w", fn, scalar = FALSE, positive = TRUE)
-  }
-  if (length(w) != n) {
-    .ckstop(fn, "`w` must have one value per row of `x`, %d", n)
-  }
+  w <- .gamw(w, n, fn)
   nseg <- .cknum(nseg, "nseg", fn, min = 1, max = 100, whole = TRUE)
   level <- .eblev(level, fn)
   for (j in seq_len(p)) {
@@ -241,6 +234,20 @@ plot.gamfit <- function(x, main = NULL, col = NULL, pal = NULL, ...) {
   o$mdl <- .l2nm(r$mdl, xi$nm)
   class(o) <- "gamfit"
   o
+}
+
+#' The weights of gamfit(): 1 each, or n positive numbers.
+#' @noRd
+.gamw <- function(w, n, fn) {
+  w <- if (is.null(w)) {
+    rep(1, n)
+  } else {
+    .cknum(w, "w", fn, scalar = FALSE, positive = TRUE)
+  }
+  if (length(w) != n) {
+    .ckstop(fn, "`w` must have one value per row of `x`, %d", n)
+  }
+  w
 }
 
 #' rows to forecast, inside the range (rows 1 and 2 of rg) of each column
