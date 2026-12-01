@@ -2228,7 +2228,8 @@ def gstr(cnt: Any, ex: Any = None, rad: Any = 1.5, nsim: Any = 0, seed: Any = No
         The neighbourhood radius in cell widths, from 0 to 1000 (1: the cell and its
         four rook neighbours; 1.5: the queen neighbourhood). Default 1.5.
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0. Default ``0`` (no
+        permutations).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -5983,7 +5984,8 @@ def gearc(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
         The weights: ``spwt()``'s list, or an spdep ``listw`` object, for as many units
         as ``x``.
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0. Default ``0`` (no
+        permutations).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -6073,7 +6075,8 @@ def gorg(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
         The weights: ``spwt()``'s list, or an spdep ``listw`` object, for as many units
         as ``x``.
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0. Default ``0`` (no
+        permutations).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -6153,7 +6156,8 @@ def lmorn(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
         The weights: ``spwt()``'s list, or an spdep ``listw`` object, for as many units
         as ``x``.
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0. Default ``0`` (no
+        permutations).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -6819,10 +6823,10 @@ def txcal(conc: Any, resp: Any, w: Any = "1/x^2", unk: Any = None, k: Any = None
     of equal ones). An unknown is ``below_lod`` when :math:`\\hat x <` LOD, ``below_loq``
     when below LOQ, and ``quantifiable`` otherwise.
 
-    With weights, :math:`s` is in units of the response only where :math:`w = 1`; that is
-    why the limits use :math:`\\sigma_0`. They rest on the weighted model's variance
-    function being right near the low end. A concentration read off the line is an
-    estimate with its own error; a flag is a screen to be confirmed by the laboratory.
+    With weights, :math:`s` is in units of the response only where :math:`w = 1`, so the
+    limits use :math:`\\sigma_0`. They rest on the weighted model's variance function
+    being right near the low end. A concentration read off the line is an estimate with
+    its own error; a flag is a screen to be confirmed by the laboratory.
 
     Errors: fewer than three calibrators; ``conc`` not positive, ``resp`` not finite or
     of another length; weights not positive; ``k`` not two positive numbers;
@@ -8741,10 +8745,10 @@ def tpbhm(y: Any, x: Any, grp: Any = None, pm: Any = 0, psd: Any = 10, level: An
     A list: ``coef``, a data frame with one row per term (``term``, ``mean``, ``sd``,
     the interval ``lo``, ``hi``, ``ppos`` the posterior probability that the
     coefficient is above 0, ``prior`` the prior's standard deviation); ``sigma``, the
-    noise standard deviation; ``tau2``; ``groups``, ``NULL`` or a data frame with one
-    row per group (``group``, ``n``, ``raw`` the mean residual, ``shrink`` the factor,
-    ``pooled`` the shrunk group effect :math:`\\lambda_j r_j`, to add to the intercept);
-    ``fitted``; ``level``.
+    noise standard deviation; ``tau2`` (``NA`` without ``grp``); ``groups``, ``NULL``
+    or a data frame with one row per group (``group``, ``n``, ``raw`` the mean
+    residual, ``shrink`` the factor, ``pooled`` the shrunk group effect
+    :math:`\\lambda_j r_j`, to add to the intercept); ``fitted``; ``level``.
 
     .. rdoc end
 
@@ -13604,7 +13608,8 @@ def gmoran(x: Any, w: Any, nsim: Any = 0, seed: Any = None) -> Any:
         The weights: ``spwt()``'s list, an spdep ``listw`` object, or an ``n x n`` matrix
         of weights from 0 (zero diagonal).
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0. Default ``0`` (no
+        permutations).
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -14817,7 +14822,7 @@ def kscan(x: Any, y: Any = None, t: Any = None, r: Any = None, tw: Any = None, m
     top
         The most clusters reported: a whole number from 1. Default ``1``.
     nsim
-        The number of permutations: a whole number from 0.
+        The number of permutations: a whole number from 0. Default ``999``.
     seed
         ``NULL`` to draw the simulations' seed from R's generator (so ``set.seed()``
         fixes them), or one whole number from 0.
@@ -46767,6 +46772,13 @@ def polrpttxt(report: Any) -> str:
     assumption log is built before them, and a failed assumption stops the report with
     ``status`` ``"assumption_failure"``.
 
+    **Assumptions.** Those of the stages: the concentration-response curve of
+    ``crfpm25()`` or ``crfno2()`` holds for this population; every exposed unit is
+    taken at the mean exposure of the exposed, so the relative risk at that mean stands
+    for the group; the baseline rate holds for the whole population; and Levin's
+    fraction treats the exposed and the unexposed as alike apart from the exposure. The
+    assumption log checks the ranges of the inputs, not these.
+
     **References**
 
     Levin, M. L. (19(3)53). The occurrence of lung cancer in man. *Acta Unio
@@ -46944,6 +46956,13 @@ def vrfpol(poll: Any, y: Any = "allcause", reg: Any = None, years: Any = None, d
     **Algorithm.** The stages run in the fixed order above, each a closed form; the
     assumption log is built before them, and a failed assumption stops the report with
     ``status`` ``"assumption_failure"``.
+
+    **Assumptions.** Those of the stages: the concentration-response curve of
+    ``crfpm25()`` or ``crfno2()`` holds for this population; every exposed unit is
+    taken at the mean exposure of the exposed, so the relative risk at that mean stands
+    for the group; the baseline rate holds for the whole population; and Levin's
+    fraction treats the exposed and the unexposed as alike apart from the exposure. The
+    assumption log checks the ranges of the inputs, not these.
 
     **References**
 
@@ -57733,6 +57752,113 @@ def ncvgvf(x: Any = None, n: Any = None, a: Any = None, b: Any = None, c: Any = 
     Notes
     -----
 
+    The variance of a total :math:`\\hat t`, a percentage :math:`\\hat p` of a domain of
+    :math:`\\hat N` victimisations, and a rate :math:`\\hat r` per :math:`n_p` (1,000 for
+    BJS's rates) of a domain of :math:`\\hat N` persons or households are
+
+    .. math::
+
+       V_t = a \\hat t^2 + b \\hat t + c\\, \\hat t \\sqrt{\\hat t},
+
+    .. math::
+
+       V_p = b \\frac{\\hat p (100 - \\hat p)}{\\hat N} + c \\frac{\\hat p (\\sqrt{100 \\hat p} - \\hat p)}{\\sqrt{\\hat N}},
+
+    .. math::
+
+       V_r = b \\frac{\\hat r (n_p - \\hat r)}{\\hat N} + c \\frac{\\hat r (\\sqrt{n_p \\hat r} - \\hat r)}{\\sqrt{\\hat N}}
+
+    (Couzens et al., sections 3.1.1 to 3.1.3; the second terms as the guide's worked
+    examples 5 to 12 compute them), with :math:`a`, :math:`b` and :math:`c` the Census
+    Bureau's parameters of the year, the type of crime (personal or property) and the
+    kind of estimate (overall or domain). The standard error is :math:`\\sqrt{V}`:
+    ``NaN`` when :math:`V` is negative, as a negative :math:`a` makes it for a very
+    large total. ``cv`` is its percent relative standard error,
+    :math:`100 \\sqrt{V} / \\hat\\theta`.
+
+    For an estimate pooled over :math:`n_Y` years the parameters are those of the years
+    combined with :math:`\\hat\\rho`, the correlation of the two most recent years of the
+    set (``rhoy``):
+
+    .. math::
+
+       a_p = \\bar a \\frac{n_Y + \\hat\\rho (3 n_Y - 4)}{n_Y^2}, \\quad b_p = \\bar b \\frac{n_Y + \\hat\\rho (3 n_Y - 4)}{n_Y}, \\quad c_p = \\bar c \\frac{n_Y + \\hat\\rho (3 n_Y - 4)}{n_Y^{3/2}},
+
+    :math:`\\bar a` the mean of the years' :math:`a` (Couzens et al., section 3.2.1).
+    Give a list for ``a``, ``b`` or ``c`` to pool: one vector of the years' values per
+    estimate; a single number is the same in every year. A single year (:math:`n_Y = 1`)
+    takes its parameters as they are. A pooled total is the total over the years (an
+    annual average is it and its standard error divided by :math:`n_Y`).
+
+    The interval: with :math:`q` the normal quantile at ``level`` (1.96 at
+    ``level = 0.95``), ``ci = "wald"`` is :math:`\\hat\\theta \\pm q \\sqrt{V}`, the interval of
+    BJS's bulletins (Tapp and Coen 2025, Methodology), and ``ci = "log"`` (the default)
+    the range-preserving one that Williams et al. (2015, section 4.1) recommend: the
+    log-transform interval of ``ncvrt()`` for totals and rates, the logit interval of
+    ``ncvpc()`` for percentages.
+
+    ``test = TRUE`` compares the two estimates of ``x``:
+
+    .. math::
+
+       z = \\frac{|\\hat\\theta_1 - \\hat\\theta_2|}{\\sqrt{V_1 + V_2 - 2 \\hat\\rho \\sqrt{V_1 V_2}}},
+
+    with :math:`\\hat\\rho` (``rho``) the crime-specific correlation of two consecutive
+    years, and :math:`p = 2 \\Phi(-z)` from the normal. The guide sets :math:`\\hat\\rho = 0`
+    for two domains of one year, two pooled estimates, two years that are not
+    consecutive and two types of crime (Couzens et al., section 3.1.1).
+
+    The parameters and the correlations are published by year, and those of 1993 to
+    2014 are bundled: with ``year`` (and ``set``), ``a``, ``b`` and ``c`` not given are
+    those of the year and parameter set, and with ``crime``, ``rhoy`` and ``rho`` not
+    given are the 2-year correlations of the type of crime: for a pooled estimate that
+    of its two most recent years; for the test of two single years, that of the two
+    years, 0 for one year (two domains) and for years three or more apart, and for two
+    years two apart 0 unless the table has the pair (the guide sets it to 0, the 2016
+    documentation prints those of 2012-2014 and 2013-2015); for two pooled estimates 0
+    (the guide's example 4). A correlation that is needed and not bundled is refused,
+    as is a year without bundled parameters: those of the years from 2015 on are
+    printed in the codebook of each year's file (ICPSR, National Archive of Criminal
+    Justice Data) and must be given. Given values always win.
+
+    ``table = TRUE`` returns the bundled tables: ``par``, a row per year and set,
+    ``year``, ``set`` (``"person"``, ``"pdom"``, ``"property"`` and ``"propdom"``, the
+    overall and domain parameters of personal and of property crimes, sets 1 to 4 of
+    the sources), ``a``, ``b`` and ``c``; and ``rho``, a row per type of crime
+    (``crime``) and a column per pair of years (``"2011-2012"``). The parameters
+    1993-2014 are those of appendix B of Couzens et al. (identical, for 1993 to 2012,
+    to appendix B.4 of Shook-Sa, Couzens and Berzofsky 2015); the correlations of
+    consecutive years 1993-2014 those of its appendix C, tables C-1 to C-4; those of
+    2014-2015, 2012-2014 and 2013-2015 those of appendix G of the 2016 technical
+    documentation (BJS 2017, NCJ 251442, whose 2013-2014 column matches table C-2 and
+    C-4). The rows of ``rho``, in the order of the tables: ``personal``, ``violent``,
+    ``vcomp`` and ``vatt`` (completed and attempted violence), ``rsa``, ``rape``,
+    ``rapec``, ``rapea``, ``sexasl``, ``robbery``, ``robc``, ``robci``, ``robcn``,
+    ``roba``, ``robai``, ``roban`` (completed or attempted, with or without injury),
+    ``assault``, ``aggasl``, ``aggci``, ``agga``, ``smpasl``, ``smpci``, ``smpa``,
+    ``ptheft`` (purse snatching or pocket picking), ``ptc``, ``pta``; ``property``,
+    ``burglary``, ``burc``, ``burf``, ``buru``, ``bura`` (completed, forcible entry,
+    unlawful entry, attempted), ``mvt``, ``mvtc``, ``mvta``, ``theft``, ``thc``,
+    ``th50``, ``th249``, ``th250``, ``thna`` (completed thefts by value), ``tha``. They
+    are works of the United States government, transcribed by the script
+    ``dev/ncvgvf.R`` of the source repository and stored in the package's ``presets``
+    folder (``gvf.tsv``, ``gvfrho.tsv``).
+
+    Notation, algorithm and assumptions: :math:`x` the estimate, :math:`a, b, c` the
+    parameters, closed forms (the interval and test as above). A generalised variance
+    function assumes the estimate's relative variance follows the fitted curve of the
+    year's estimates; it is a smoothed approximation, not the design variance of this
+    estimate.
+
+    Errors: ``b`` or ``c`` not given without ``year``; ``x`` not numbers of 0 or more,
+    a percentage above 100 or a rate above ``np``; ``n`` missing for a percentage or a
+    rate, or not positive; ``a``, ``b`` or ``c`` not one value (or one vector of years)
+    per estimate, or the vectors of an estimate of different lengths; ``rhoy`` or
+    ``rho`` outside -1 to 1; ``level`` not strictly between 0 and 1; ``test = TRUE``
+    without exactly two estimates; ``year`` not whole numbers (or a list of them) one
+    per estimate, ``set`` missing or not one of its four names, ``crime`` not a row of
+    the table, a year or a correlation not bundled.
+
     **References**
 
     Couzens, G. L., Shook-Sa, B., Lee, P. and Berzofsky, M. (2015). *Users' Guide to
@@ -59842,6 +59968,16 @@ def vecunf(P: Any, ndim: Any = 2, ctr: Any = False, xs: Any = None, unit: Any = 
     unrestricted external loss. A column of :math:`P` with no part in the first
     ``ndim`` dimensions has no direction and is refused. Ordinal preferences are not
     done.
+
+    **Notation.** :math:`n` objects and :math:`N` individuals; :math:`P` the
+    :math:`n \\times N` preferences and :math:`p_j` its column for individual :math:`j`;
+    :math:`X` the :math:`n \\times` ``ndim`` object coordinates (``coords``); :math:`Y`
+    the :math:`N \\times` ``ndim`` directions (``vectors``) with rows :math:`y_j`.
+
+    **Assumptions.** The preferences are numbers on an interval scale for each
+    individual (the fit is to their values, not their ranks), and each individual's
+    preference rises linearly along one direction of the object space, with no ideal
+    point at which it peaks (for that, see the ideal-point models of unfolding).
 
     **References**
 

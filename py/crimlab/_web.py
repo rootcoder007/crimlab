@@ -2031,7 +2031,8 @@ def fbiget(what: Any = None, place: Any = None, offense: Any = None, from_: Any 
     ``nibrs_start_date``, ``latitude``, ``longitude``, ...); otherwise ``table``,
     ``series``, ``period``, ``year``, ``month`` (``NA`` for a year) and ``value``. The
     attribute ``source`` holds ``url`` (without the key) and ``fetched`` (the time,
-    UTC).
+    UTC). When the download fails (no internet, the key refused, no answer in time), a
+    message saying why and an invisible ``NULL`` (no error).
 
     .. rdoc end
 

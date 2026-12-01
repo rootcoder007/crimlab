@@ -670,9 +670,6 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     log ratio), ``log10lr``, ``lr``, ``lo``, ``hi`` and ``extrap``; ``par``, the named
     parameters (``a``, ``b``, or ``bws``, ``bwd``); ``mthd``.
 
-    Errors: non-finite scores; fewer than two scores in a class; scores that do not
-    vary; separated classes with ``"logit"``.
-
     .. rdoc end
 
     Notes
@@ -782,6 +779,9 @@ def scrlr(x: Any, same: Any, diff: Any, mthd: Any = "logit", bw: Any = None,
     suspects are compared in turn (equation 13.10). Neither is the likelihood ratio of
     the features themselves. There is no option for the scenario: the estimator is the
     same, and an option would only label the data.
+
+    Errors: non-finite scores; fewer than two scores in a class; scores that do not
+    vary; separated classes with ``"logit"``.
 
     **References**
 
@@ -1726,9 +1726,6 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
     A list: ``lr``, ``log10lr`` and ``locus``, a data frame (``locus``, ``lp``, ``ld``,
     the likelihoods under each account, and ``log10lr``).
 
-    Errors: an allele seen that is not in ``freq``; a contributor without a genotype at
-    a marker; more listed contributors than ``nc``; too many genotype combinations.
-
     .. rdoc end
 
     Notes
@@ -1793,6 +1790,9 @@ def semilr(alle: Any, freq: Any, ref: Any = None, hp: Any = None, nc: Any = None
     ratio weighs the two accounts only. Assumptions: independent drop-out of copies,
     independent markers, Hardy-Weinberg (or the coancestry formula) for the unknowns,
     and the number of contributors known.
+
+    Errors: an allele seen that is not in ``freq``; a contributor without a genotype at
+    a marker; more listed contributors than ``nc``; too many genotype combinations.
 
     **References**
 
