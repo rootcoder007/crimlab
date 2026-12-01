@@ -6849,7 +6849,8 @@ def txcal(conc: Any, resp: Any, w: Any = "1/x^2", unk: Any = None, k: Any = None
     ICH (2023). *ICH Harmonised Guideline Q2(R2): Validation of Analytical Procedures*,
     final version adopted 1 November 2023, section 3.2.3.3. International Council for
     Harmonisation of Technical Requirements for Pharmaceuticals for Human Use.
-    `https://ich.org/guidelines/ <https://ich.org/guidelines/>`__
+    `https://database.ich.org/sites/default/files/ICH_Q2%28R2%29_Guideline_2023_1130.pdf
+    <https://database.ich.org/sites/default/files/ICH_Q2%28R2%29_Guideline_2023_1130.pdf>`__
 
     .. rdoc end
 
