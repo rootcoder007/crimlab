@@ -783,6 +783,8 @@
   method included, proved from K independent uniforms) and
   `inst/lean/Rud2.lean` (the recursion of runtst(type = "ud") counts the
   permutations by their runs up and down).
+* `lagrprt()` names its mean positions `meanx` and `meany`; before 0.1.0
+  the first was `mean_x`.
 
 # crimlab 0.0.4
 
