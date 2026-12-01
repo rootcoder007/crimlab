@@ -32,7 +32,7 @@ jobs:
   ref:
     name: ${{ matrix.os }} (${{ matrix.r }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -65,9 +65,11 @@ jobs:
           sudo apt-get install -y -qq libgdal-dev libgeos-dev libproj-dev \
             libudunits2-dev libsqlite3-dev libglpk-dev libxml2-dev libssl-dev \
             libuv1-dev
-      # one at a time, so that one that fails leaves the others; rmorie and
+      # one at a time, so that one that fails leaves the others (R-devel
+      # builds them from source: 25 to 29 minutes); rmorie and
       # rmoriebricklayer come from r-universe, the rest from CRAN
       - name: Reference packages
+        timeout-minutes: 45
         shell: Rscript {0}
         run: |
           cran <- c("testthat", "circular", "DescTools", "geosphere",
@@ -89,10 +91,12 @@ jobs:
           }
           if (!ok[["testthat"]]) stop("testthat did not install")
       - name: crimlab
+        timeout-minutes: 20
         run: |
           R CMD INSTALL .
           echo "OUT=$RUNNER_TEMP/ref" >> "$GITHUB_ENV"
       - name: Regenerate
+        timeout-minutes: 30
         run: Rscript dev/ref/all.R "$OUT"
       - name: Compare with the stored values
         if: always()
@@ -115,6 +119,7 @@ jobs:
           fi
       # the tests that read reference values, on the regenerated ones
       - name: Tests on the regenerated values
+        timeout-minutes: 30
         if: always()
         env:
           CLAB_REF: ${{ runner.temp }}/ref
