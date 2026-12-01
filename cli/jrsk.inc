@@ -1364,14 +1364,16 @@ void slmrlx(const std::vector<double> &x, std::size_t n, std::size_t d, const st
       g /= dn;
       h /= dn;
       double st = g / std::max(h, 1e-12), nb = be[j], fv = HUGE_VAL;
+      // a rise within the rounding of the loss is no rise (as in R)
+      const double tl = 64 * std::numeric_limits<double>::epsilon() * std::max(1.0, std::fabs(f));
       for (int k = 0; k <= 30; ++k) {
         nb = std::min(hi[j], std::max(-hi[j], be[j] - st));
         for (std::size_t i = 0; i < n; ++i) zn[i] = z[i] + (nb - be[j]) * col(j, i);
         fv = slmls(zn, m, w, true);
-        if (fv <= f) break;
+        if (fv <= f + tl) break;
         st /= 2;
       }
-      if (fv <= f) {
+      if (fv <= f + tl) {
         mv = std::max(mv, std::fabs(nb - be[j]));
         be[j] = nb;
         z = zn;

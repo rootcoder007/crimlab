@@ -331,8 +331,11 @@ print.rskslm <- function(x, digits = 4, ...) {
 
 #' The continuous relaxation: least mean weighted logistic loss over the
 #' box |b| <= imax, |lam_j| <= cmax, by cyclic coordinate descent with
-#' projected Newton steps halved until the loss does not rise; at most
-#' 500 sweeps, stopping when no coordinate moves by more than 1e-12.
+#' projected Newton steps halved until the loss does not rise by more than
+#' its rounding (64 eps max(1, |f|): near the optimum a Newton step lowers
+#' the loss by less than that, and a strict test would stop the descent
+#' where the rounding of the sum says so, at a gradient of 1e-8 or so); at
+#' most 500 sweeps, stopping when no coordinate moves by more than 1e-12.
 #' Returns the point, its loss and the lower bound
 #' f(beta) + sum_j min over the box of g_j (u_j - beta_j), valid for any
 #' beta since the loss is convex.
@@ -352,14 +355,15 @@ print.rskslm <- function(x, digits = 4, ...) {
       g <- sum(w * (pr - (m + 1) / 2) * xx[, j]) / n
       h <- sum(w * pr * (1 - pr) * xx[, j]^2) / n
       st <- g / max(h, 1e-12)
+      tl <- 64 * .Machine$double.eps * max(1, abs(f))
       for (k in 0:30) {
         nb <- min(hi[j], max(-hi[j], be[j] - st))
         zn <- z + (nb - be[j]) * xx[, j]
         fv <- .rkls(zn, m, w, TRUE)
-        if (fv <= f) break
+        if (fv <= f + tl) break
         st <- st / 2
       }
-      if (fv <= f) {
+      if (fv <= f + tl) {
         mv <- max(mv, abs(nb - be[j]))
         be[j] <- nb
         z <- zn
