@@ -21,7 +21,6 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5,
 options(width = 88)
 set.seed(1)
 library(crimlab)
-has <- function(...) all(c(...) %in% getNamespaceExports("crimlab"))
 ```
 
 The methods of the *Handbook of Forensic Statistics* (Banks, Kafadar, Kaye and

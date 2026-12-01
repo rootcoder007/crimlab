@@ -21,7 +21,6 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5,
 options(width = 88)
 set.seed(1)
 library(crimlab)
-has <- function(...) all(c(...) %in% getNamespaceExports("crimlab"))
 ```
 
 Traffic enforcement and road-safety analysis as in the AASHTO *Highway Safety
@@ -32,11 +31,6 @@ before-after studies, hazardous-site identification). Traffic volumes have
 the layout of the Ontario Ministry of Transportation's provincial volumes
 file (read by `mtord()`); the rows here are synthetic.
 
-```{r ops, include = FALSE}
-# trfx, trfgr, crtrt and ebsafe are being merged with the operations family
-ops <- has("trfx", "trfgr", "crtrt", "ebsafe")
-```
-
 ## Exposure and design volumes
 
 `trfx()`: vehicle-kilometres travelled per year VKT = AADT x length x days,
@@ -45,14 +39,14 @@ K D AADT, truck AADT = AADT x truck share; with collision counts n, the rate
 per MVKM (and per million entering vehicles at intersections, HSM equation
 4-3).
 
-```{r trfx, eval = ops}
+```{r trfx}
 trfx(aadt = c(19800, 5200), len = c(0.23, 4.1), year = c(1988, 2024),
      dhv = c(10, 12), dsplit = c(70, 55), trk = c(21.8, 8), n = c(3, 4))
 ```
 
 `trfgr()`: growth of a station's AADT by a log-linear trend, with a forecast.
 
-```{r trfgr, eval = ops, fig.height = 4}
+```{r trfgr, fig.height = 4}
 g <- trfgr(c(19800, 20200, 22100, 23000, 23900), 1988:1992, h = 1995)
 plot(g)
 ```
@@ -63,7 +57,7 @@ plot(g)
 sites, the critical rate R_c,i = R_a + P sqrt(R_a / M_i) + 1 / (2 M_i) with P
 the one-sided normal quantile, and the sites whose rate exceeds it.
 
-```{r crtrt, eval = ops, fig.height = 4}
+```{r crtrt, fig.height = 4}
 r <- crtrt(n = c(34, 12, 5, 20), expo = c(24.1, 10.9, 8.5, 21.3))
 r
 plot(r)
@@ -127,7 +121,7 @@ without treatment is N_exp,B x N_pred,A / N_pred,B, the odds ratio
 OR = (N_obs,A / N_exp,A) / (1 + Var(N_exp,A) / N_exp,A^2), the
 effectiveness 100 (1 - OR) and its standard error as in HSM appendix 9A.
 
-```{r ebsafe, eval = ops, fig.height = 4.5}
+```{r ebsafe, fig.height = 4.5}
 d <- data.frame(site = rep(c("a", "b", "c"), each = 6),
                 year = rep(2018:2023, 3),
                 obs = c(9, 11, 10, 4, 3, 5, 2, 3, 1, 2, 2, 3,
