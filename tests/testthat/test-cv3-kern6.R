@@ -17,7 +17,7 @@ test_that("erlcyc mixes a step rate by its rising periods", {
               nint = 6)
   # one step a period: no period rises, so the mix takes the level itself
   for (k in c("smix", "smax", "savg")) {
-    expect_equal(e$stf$leff[e$stf$rule == k], lam)
+    expect_identical(e$stf$leff[e$stf$rule == k], lam)
   }
   expect_identical(e$tab$rule, c("smix", "smax", "savg"))
 })
@@ -97,7 +97,7 @@ test_that("cfrst gives a constant score effect a variance of 0", {
   x <- matrix(rnorm(n * 2), n)
   r <- cfrst(x = x, fold = rep(1:2, length.out = n), score = rep(2, n),
              ntree = 10)
-  expect_equal(r$tau, rep(2, n))
+  expect_identical(r$tau, rep(2, n))
   expect_identical(r$var, rep(0, n))
   expect_identical(r$ate$se, 0)
 })

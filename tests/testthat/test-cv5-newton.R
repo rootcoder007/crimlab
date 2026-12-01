@@ -17,7 +17,7 @@ test_that("coxphr() halves a Newton step that overshoots", {
   expect_lt(ll(u0 / i0), ll(0) - 0.1)
   f <- coxphr(tm, ev, x)
   b <- stats::optimize(ll, c(-5, 10), maximum = TRUE, tol = 1e-12)$maximum
-  expect_equal(f$conv, 1L)
+  expect_identical(f$conv, 1L)
   expect_equal(f$coef$est, b, tolerance = 1e-6)
   h <- (ll(b + 1e-4) - 2 * ll(b) + ll(b - 1e-4)) / 1e-8
   expect_equal(f$coef$se, sqrt(-1 / h), tolerance = 1e-4)
@@ -37,7 +37,7 @@ test_that("acatlg() halves a Newton step that overshoots", {
   r <- acatlg(d, "y", "x")
   a <- log(n0[-1] / n0[-3])
   b <- log(n1[-1] / n1[-3]) - a
-  expect_equal(r$fit[["conv"]], 1)
+  expect_identical(r$fit[["conv"]], 1)
   expect_equal(r$coef$est, c(a, b), tolerance = 1e-8)
   ll <- sum(n0 * log(n0 / sum(n0))) + sum(n1 * log(n1 / sum(n1)))
   expect_equal(r$fit[["loglik"]], ll, tolerance = 1e-10)
@@ -52,7 +52,7 @@ test_that("mnlogt() halves a Newton step that overshoots", {
   d <- data.frame(y = factor(rep(c(lv, lv), c(k, k)), lv),
                   x = rep(0:1, each = 51))
   r <- mnlogt(d, "y", "x")
-  expect_equal(r$fit[["conv"]], 1)
+  expect_identical(r$fit[["conv"]], 1)
   it <- r$coef$term == "(Intercept)"
   expect_equal(r$coef$est[it], rep(log(1 / 46), 5), tolerance = 1e-8)
   expect_equal(r$coef$est[!it], rep(0, 5), tolerance = 1e-8)

@@ -17,7 +17,7 @@ test_that("vodprp reads factor times with seconds", {
               nash[2])$stops
   b <- vodprp(dd, rep(20 + 30 / 60 + 36 / 3600, 6), rep("a", 6), nash[1],
               nash[2])$stops
-  expect_equal(a, b)
+  expect_identical(a, b)
 })
 
 test_that("vodprp prints midnight times and takes an unnamed `x`", {
@@ -44,7 +44,7 @@ test_that("vrfpol uses the high-rate bound and an open reference", {
   i <- vrfpol("no2", demo = TRUE, ref = Inf)
   expect_identical(i$status, "assumption_failure")
   # with no finite reference every row counts as exposed
-  expect_equal(i$inputs$expoprev, 1)
+  expect_identical(i$inputs$expoprev, 1)
   expect_match(polrpttxt(i), "[FAIL]", fixed = TRUE)
 })
 

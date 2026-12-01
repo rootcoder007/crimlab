@@ -8,7 +8,7 @@ test_that("labels, frequency tables and their refusals", {
   expect_identical(.frlab(factor(c("a", "b")), "x", "f"), c("a", "b"))
   expect_error(.frlab(c("a", NA), "x", "f"), "labels with no missing")
   f <- .frfq(fq, "f")
-  expect_identical(names(f), c("D1", "D2"))
+  expect_named(f, c("D1", "D2"))
   expect_identical(f$D1, c(`10` = 0.4, `11` = 0.3))
   expect_error(.frfq(transform(fq, freq = 2), "f"), "above 0 and at most 1")
   expect_error(.frfq(fq[0, ], "f"), "at least one row")

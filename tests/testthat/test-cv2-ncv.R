@@ -16,9 +16,9 @@ test_that("ncvdf by the jackknife: rates, prevalence and percentages", {
   for (e in c("rate", "prev")) {
     j <- ncvdf(s$inc, s$pop, 2021, 2022, est = e, var = "jkn")
     t <- ncvdf(s$inc, s$pop, 2021, 2022, est = e)
-    expect_equal(j$diff, j$ea - j$eb)
+    expect_equal(j$diff, j$ea - j$eb, tolerance = testthat_tolerance())
     # the point estimates do not depend on the variance method
-    expect_equal(j$ea, t$ea)
+    expect_identical(j$ea, t$ea)
     expect_true(is.finite(j$se))
     expect_gt(j$se, 0)
   }
@@ -35,7 +35,7 @@ test_that("ncvst by the jackknife and for percentages", {
     j <- ncvst(s$inc, s$pop, by = "V3018", est = e, var = "jkn")
     t <- ncvst(s$inc, s$pop, by = "V3018", est = e)
     expect_identical(nrow(j$est), 2L)
-    expect_identical(names(j$est), names(t$est))
+    expect_named(j$est, names(t$est))
   }
   for (v in c("tsl", "jkn")) {
     p <- ncvst(s$inc, s$pop, by = "V3018", est = "pc", chr = "V4022",

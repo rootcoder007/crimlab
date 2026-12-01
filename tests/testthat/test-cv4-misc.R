@@ -52,7 +52,7 @@ test_that("mgwreg() warns when the backfitting stops at maxit", {
   expect_warning(r <- mgwreg(y, x, runif(40), runif(40), maxit = 1),
                  "did not converge in 1 rounds")
   # columns without names are called x1, x2, ...
-  expect_identical(names(r$bw), c("(Intercept)", "x1", "x2", "x3"))
+  expect_named(r$bw, c("(Intercept)", "x1", "x2", "x3"))
 })
 
 test_that("the rfijv kernel checks seed, shapes and the bag size", {

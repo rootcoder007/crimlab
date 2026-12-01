@@ -26,7 +26,7 @@ test_that("lrmdl() reads a raw model and the JSON of another learner", {
   expect_identical(lrmdl(f$mdl), lrmdl(f))
   g <- ldafit(d$x, d$yc)
   m <- lrmdl(lrmdl(g))
-  expect_true(is.list(m))
+  expect_type(m, "list")
   expect_identical(m$kind, "ldafit")
 })
 

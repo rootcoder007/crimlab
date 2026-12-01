@@ -26,7 +26,7 @@ test_that("print.locqt names its base and the events left out", {
 test_that("locqt() reads a numeric data frame and refuses the rest", {
   m <- cvlm3()
   d <- as.data.frame(m)
-  expect_equal(unname(locqt(d)$lq), unname(locqt(m)$lq))
+  expect_identical(unname(locqt(d)$lq), unname(locqt(m)$lq))
   e <- function(expr, msg) expect_error(expr, msg, fixed = TRUE)
   e(locqt(data.frame(a = c("x", "y"))),
     "`area` as a data frame must hold numeric columns only")

@@ -43,7 +43,7 @@ test_that("qrfor names unnamed columns V1, V2", {
   f <- qrfor(x, y, newx = x[1:2, ], ntree = 10)
   g <- qrfor(cbind(V1 = x[, 1], V2 = x[, 2]), y,
              newx = cbind(V1 = x[1:2, 1], V2 = x[1:2, 2]), ntree = 10)
-  expect_equal(f$q, g$q)
+  expect_identical(f$q, g$q)
 })
 
 test_that("grprr prints the rate base", {
@@ -60,7 +60,7 @@ test_that("rcours checks its weights, bounds, actions and groups", {
                "`grp` must have no missing labels")
   a <- rcours(x, w, b = -1, act = c(FALSE, TRUE), hi = c(Inf, 2))
   b <- rcours(x, w, b = -1, act = "prog", hi = c(Inf, 2))
-  expect_equal(a$sum, b$sum)
+  expect_identical(a$sum, b$sum)
 })
 
 test_that("rcttml refuses bounds of 0.5 and repeated columns", {

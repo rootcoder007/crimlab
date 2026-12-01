@@ -4,7 +4,7 @@ ly <- lx[, 1L] - lx[, 2L] + rnorm(30, sd = 0.2)
 lb <- xgbst(lx, ly, ntree = 3, depth = 2)
 
 test_that("a kept model reads as the fit predicts", {
-  expect_equal(lrprd(lb$port, lx[1:3, ])$pred, predict(lb, lx[1:3, ]))
+  expect_identical(lrprd(lb$port, lx[1:3, ])$pred, predict(lb, lx[1:3, ]))
 })
 
 test_that("the model reader refuses ports that are not kept models", {

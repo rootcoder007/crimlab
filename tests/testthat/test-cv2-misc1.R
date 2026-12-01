@@ -54,14 +54,14 @@ test_that("prxaud refuses bad x and y and takes a cut", {
 test_that("operations plots: staffing without tv, one group, EB only", {
   s <- erlstf(c(10, 30, 20, 5), mu = 2, tgt = 0.3, by = "pw")
   d <- drw(plot(s))
-  expect_equal(d$y, c(s$tab$lam, s$tab$c * s$tab$mu))
+  expect_identical(d$y, c(s$tab$lam, s$tab$c * s$tab$mu))
   k <- crtrt(c(34, 12, 5, 20), c(24.1, 10.9, 8.5, 21.3),
              grp = c("u", "u", "v", "v"))
   dk <- drw(plot(k))
   expect_setequal(unique(dk$curve$series), c("critical u", "critical v"))
   e <- ebsafe(c(9, 11, 4, 3), c(5, 5, 5.5, 5.5), 0.3)
   de <- drw(plot(e))
-  expect_equal(de$y, c(e$tab$eb, e$tab$obs, e$tab$pred))
+  expect_identical(de$y, c(e$tab$eb, e$tab$obs, e$tab$pred))
 })
 
 test_that("the mosaic: unnamed tables, a palette, counts refused", {
@@ -76,7 +76,7 @@ test_that("the mosaic: unnamed tables, a palette, counts refused", {
   r <- ctabx(wp, fc)
   r$tab <- unname(r$tab)
   m <- drw(plot(r, type = "mosaic", pal = "diverging"))
-  expect_equal(sum(m$n), 10)
+  expect_identical(sum(m$n), 10)
   r$tab[1, 1] <- -1
   expect_error(drw(plot(r, type = "mosaic")), "a mosaic needs counts")
 })
@@ -123,7 +123,7 @@ test_that("plncar takes a listw, names columns and refuses bad input", {
   })), class = "listw")
   a <- plncar(y, cbind(x1), w, nsamp = 50, burn = 10)
   b <- plncar(y, cbind(x1), lw, nsamp = 50, burn = 10)
-  expect_equal(a$coef, b$coef)
+  expect_identical(a$coef, b$coef)
   expect_true("x1" %in% a$coef$term)
   expect_error(plncar(y, matrix("a", 16, 1), w), "`x` must be numeric")
   expect_error(plncar(y, NULL, matrix("a", 16, 16)), "`w` must be a matrix")

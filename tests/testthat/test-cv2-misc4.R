@@ -55,7 +55,7 @@ test_that("rspfit: a data frame x, a vector newx, refusals", {
   a <- rspfit(data.frame(age = age), y, deg = 1, k = 2, newx = c(20, 40))
   b <- rspfit(cbind(age = age), y, deg = 1, k = 2,
               newx = matrix(c(20, 40), ncol = 1))
-  expect_equal(a$coef, b$coef)
+  expect_identical(a$coef, b$coef)
   expect_error(rspfit(matrix("a", 3, 1), 1:3), "`x` must be numeric")
   f2 <- rspfit(cbind(age, age2 = age^2), y, deg = 1, k = 2)
   expect_error(drw(plot(f2)), "one predictor only")

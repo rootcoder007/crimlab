@@ -12,7 +12,7 @@ test_that("slwin prints and plots the best window", {
   expect_match(out[length(out)], "^route represented by window 1-1.5: n = 3$")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
-  expect_identical(withVisible(plot(r))$visible, FALSE)
+  expect_false(withVisible(plot(r))$visible)
 })
 
 test_that("slwin prints and plots when no window qualifies", {
@@ -49,7 +49,7 @@ test_that("pexcs takes named thresholds per population and refuses", {
   r <- pexcs(pxx, pxn, grp = g, pstar = c(b = 0.2, a = 0.3))
   r1 <- pexcs(pxx[1:5], pxn[1:5], pstar = 0.3)
   # population a with threshold 0.3 alone gives the same probabilities
-  expect_equal(r$tab$prob[1:5], r1$tab$prob)
+  expect_identical(r$tab$prob[1:5], r1$tab$prob)
   expect_error(pexcs(pxx, pxn, grp = g, pstar = c(0.2, 0.3)),
                "one per population, named")
   expect_error(pexcs(pxx, pxn, grp = g, pstar = c(a = 0.2, c = 0.3)),

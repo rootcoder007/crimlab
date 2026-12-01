@@ -16,7 +16,7 @@ test_that("the covariates come as a matrix, a list or a data frame", {
   expect_identical(r$coef$term, c("x1", "x2"))
   l <- coxphr(d$t, d$e, list(d$a, d$z))
   expect_identical(l$coef$term, c("x1", "x2"))
-  expect_equal(l$coef$est, r$coef$est)
+  expect_identical(l$coef$est, r$coef$est)
 })
 
 test_that("coxphr() refuses malformed covariates in words", {

@@ -79,7 +79,7 @@ test_that("rcalib takes logical outcomes, prints and plots any scale", {
   s <- runif(100)
   y <- rbinom(100, 1, s)
   r <- rcalib(s, y == 1)
-  expect_equal(r$coef, rcalib(s, y)$coef)
+  expect_identical(r$coef, rcalib(s, y)$coef)
   out <- capture.output(v <- withVisible(print(r)))
   expect_false(v$visible)
   expect_identical(out[1],
@@ -124,7 +124,7 @@ test_that("polval checks d, policy matrices and costs", {
   b <- polval(y, d, pol = pm, m1 = 0, m0 = 0, ps = 0.5,
               cost = matrix(c(0, 1), 4, 2, byrow = TRUE))
   # a cost of 1 on action 2, taken in half of the rows
-  expect_equal(b$est$est[1], a$est$est[1] - 0.5)
+  expect_identical(b$est$est[1], a$est$est[1] - 0.5)
   expect_error(polval(y, d, pol = pm, m1 = 0, m0 = 0, ps = 0.5,
                       cost = matrix(0, 3, 2)),
                "`cost` as a matrix must have 4 rows and 2 columns")

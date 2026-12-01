@@ -64,8 +64,8 @@ test_that("lrprd(type = \"mort\") of a survival forest is the summed CHF", {
   f <- rsfor(d$tm, d$ev, d$x, ntree = 5, minnode = 5)
   r <- lrprd(f, d$x[1:3, ], type = "mort")
   p <- predict(f, d$x[1:3, ])
-  expect_equal(r$pred, p$mort)
-  expect_equal(r$pred, rowSums(p$chf))
+  expect_equal(r$pred, p$mort, tolerance = testthat_tolerance())
+  expect_equal(r$pred, rowSums(p$chf), tolerance = testthat_tolerance())
 })
 
 test_that("the survival forest kernel checks mtry and ntree", {

@@ -40,7 +40,7 @@ test_that("dnnfit() needs two classes, takes weights as a list, prints", {
   f <- dnnfit(x, y, size = 2, maxit = 2000, newx = x[1:3, ])
   g <- dnnfit(x, y, size = 2, maxit = 0, wts = as.list(f$wts))
   expect_length(f$pred, 3L)
-  expect_identical(length(g$wts), length(f$wts))
+  expect_length(g$wts, length(f$wts))
   expect_warning(h <- dnnfit(x, y, size = 2, maxit = 1),
                  "dnnfit: no convergence in 1 iterations", fixed = TRUE)
   expect_output(print(h), "after .* gradients \\(no convergence\\)$")
