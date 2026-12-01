@@ -76,8 +76,9 @@
 #' binomial size (NB2: variance \eqn{\mu + \mu^2 / \theta}{mu + mu^2 /
 #' theta}, \eqn{\alpha = 1 / \theta}{alpha = 1 / theta} in the other
 #' parameterisation). The optimisation is over \eqn{(\beta, \log\sigma,
-#' \log\theta)}{(beta, log sigma, log theta)}; \eqn{\sigma}{sigma} and
-#' \eqn{\theta}{theta} are reported without standard errors.
+#' \log\theta)}{(beta, log sigma, log theta)}; \eqn{\hat\ell}{l} is the
+#' maximum of the log-likelihood and \eqn{\chi^2_{1,\mathrm{level}}}{q}
+#' the `level` quantile of the chi-square law of 1 degree of freedom.
 #' \eqn{z}{z} is \eqn{z_{(1 + \mathrm{level})/2}}{z_((1 + level)/2)}.
 #'
 #' @section Assumptions:
@@ -86,9 +87,52 @@
 #' coefficients are conditional (cluster-specific) effects, not
 #' population-averaged ones. The Laplace approximation is accurate when
 #' clusters carry enough counts; with small counts per cluster it can bias
-#' \eqn{\sigma}{sigma} downwards. A \eqn{\sigma}{sigma} near 0 lies at
-#' the boundary of its range, where a Wald interval would be poor; none
-#' is given.
+#' \eqn{\sigma}{sigma} downwards. A \eqn{\sigma}{sigma} near 0, or a
+#' \eqn{\theta}{theta} so large that the counts are nearly Poisson, lies
+#' near the boundary of its range, where a Wald interval is poor: the
+#' profile likelihood interval is given there (see Variance parameters).
+#'
+#' @section Variance parameters:
+#' For \eqn{\psi = \log\sigma}{psi = log sigma} and \eqn{\psi =
+#' \log\theta}{psi = log theta}, \eqn{\widehat{\mathrm{se}}(\hat\psi)}{se(psi)}
+#' is the square root of its diagonal element of the inverse Hessian of
+#' \eqn{-\ell} at the maximum, and by the delta method
+#' \deqn{\widehat{\mathrm{se}}(e^{\hat\psi}) = e^{\hat\psi}\,
+#'   \widehat{\mathrm{se}}(\hat\psi).}{se(exp(psi)) = exp(psi) se(psi).}
+#' The interval is Wald on the log scale, \eqn{\exp(\hat\psi \pm z\,
+#' \widehat{\mathrm{se}}(\hat\psi))}{exp(psi +- z se(psi))}, which stays
+#' positive, unless the parameter's boundary lies inside the
+#' likelihood-ratio region or the Hessian gives \eqn{\hat\psi}{psi} no
+#' positive variance. The boundaries are \eqn{\sigma = 0}{sigma = 0} (the
+#' model without random intercepts, log-likelihood \eqn{\ell_0}{l0}) and,
+#' for the negative binomial, \eqn{\theta = \infty}{theta = Inf} (the
+#' Poisson model with random intercepts); each is tested by
+#' \deqn{\mathrm{LR} = 2(\hat\ell - \ell_0),\quad p = \tfrac{1}{2}
+#'   P(\chi^2_1 \ge \mathrm{LR})\ (p = 1 \text{ at } \mathrm{LR} = 0),}{LR
+#'   = 2 (l - l0), p = P(chi2_1 >= LR) / 2 (1 at LR = 0),}
+#' the reference law of a single variance parameter on the boundary of
+#' its range being the 50:50 mixture of a point mass at 0 and the
+#' chi-square law of 1 degree of freedom, whose `level` quantile is
+#' \eqn{c = \chi^2_{1,\,2\,\mathrm{level} - 1}}{c = the (2 level - 1)
+#' quantile of chi2_1}. When \eqn{\mathrm{LR} \le c}{LR <= c} (the test
+#' does not reject at \eqn{1 - \mathrm{level}}{1 - level}), or the
+#' variance is not positive, the interval is the profile likelihood one,
+#' with \eqn{\ell_p(\psi)}{l_p(psi)} the maximum of \eqn{\ell}{l} over
+#' the other parameters at \eqn{\psi}{psi}: its end away from the
+#' boundary solves \eqn{2(\hat\ell - \ell_p(\psi)) =
+#' \chi^2_{1,\mathrm{level}}}{2 (l - l_p(psi)) = q}; its end on the
+#' boundary's side is the boundary (\eqn{\sigma = 0}{sigma = 0},
+#' \eqn{\theta = \infty}{theta = Inf}) when \eqn{\mathrm{LR} \le c}{LR
+#' <= c}, and otherwise solves \eqn{2(\hat\ell - \ell_p(\psi)) = c}{2 (l
+#' - l_p(psi)) = c}, so that the boundary is in the interval exactly when
+#' its test does not reject. Both are brought back by \eqn{\exp}{exp}.
+#' Algorithm: \eqn{\ell_0}{l0} and each
+#' \eqn{\ell_p(\psi)}{l_p(psi)} by BFGS from the estimates (as the fit);
+#' a limit is bracketed by steps of 1 in \eqn{\psi}{psi} from
+#' \eqn{\hat\psi}{psi} (at most 50; the boundary when none leaves the
+#' region, with a note) and found by Brent's root finder ([stats::uniroot()],
+#' tolerance \eqn{10^{-8}}{1e-8}). `vc$kind` says which interval each row
+#' has: `"wald-log"` or `"profile"`.
 #'
 #' @param y The counts: whole numbers from 0.
 #' @param x The covariates: a data frame (factors and text enter as
@@ -101,14 +145,20 @@
 #' @param expo `NULL` (every exposure 1, no offset) or the exposure of
 #'   each count (population, person-days): positive finite numbers, one
 #'   per count; its logarithm is the offset.
+#' @param level The level of the intervals of the coefficients and of the
+#'   variance parameters: one number strictly between 0 and 1. Default
+#'   `0.95`.
 #' @inheritParams cntreg
 #' @return An object of class `cntmix`, a list: `coef`, a data frame
 #'   (`term`, `est`, `se`, `z`, `p`, `irr`, `lo`, `hi`; `NA` for a term
 #'   that cannot be estimated); `sigma`, the standard deviation of the
 #'   intercepts; `theta` (`NA` for Poisson); `loglik`, `aic`; `fam`, the
 #'   family reported; `n`, `ngrp`; `conv`, the optimiser's code (0 when it
-#'   converged); `level`; `notes`, why a term has no estimate (empty when
-#'   every term has one).
+#'   converged); `level`; `notes`, why a term or a variance parameter has
+#'   no estimate, standard error or limit (empty when every one has);
+#'   `vc`, a data frame of the variance parameters (`par`: `"sigma"`, and
+#'   `"theta"` for the negative binomial; `est`, `se`, `lo`, `hi`, `kind`);
+#'   `lr0`, the tests of their boundaries (`par`, `stat`, `p`).
 #' @references Breslow, N. E. and Clayton, D. G. (1993). Approximate
 #'   inference in generalized linear mixed models. *Journal of the
 #'   American Statistical Association*, 88(421), 9-25.
@@ -178,7 +228,7 @@ cntmix <- function(
       th
     )
   }
-  .cmout(fit, X, e, y, g, level)
+  .cmvc(.cmout(fit, X, e, y, g, level), fit, y, Xk, g, w, o, level)
 }
 
 #' @export
@@ -200,6 +250,14 @@ print.cntmix <- function(x, ...) {
     sep = ""
   )
   print(x$coef, row.names = FALSE, digits = 4)
+  if (!is.null(x$vc)) {
+    cat("variance parameters (", format(100 * x$level), "% intervals):\n",
+        sep = "")
+    print(x$vc, row.names = FALSE, digits = 4)
+    cat("tests of the boundaries (sigma = 0, theta = Inf), p from the 50:50",
+        "mixture of chi-square 0 and 1:\n")
+    print(x$lr0, row.names = FALSE, digits = 4)
+  }
   if (length(x$notes)) {
     cat(paste0("note: ", x$notes, "\n"), sep = "")
   }
@@ -429,4 +487,115 @@ print.cntmix <- function(x, ...) {
     ),
     class = "cntmix"
   )
+}
+
+#' The variance parameters of a cntmix() fit, sigma and theta: standard
+#' errors by the delta method from the inverse Hessian on the log scale,
+#' and intervals. Each is Wald on the log scale unless its boundary (sigma
+#' = 0, the model without random intercepts; theta = Inf, the Poisson
+#' model) lies inside the likelihood-ratio region at `level`, or the
+#' Hessian gives it no positive variance: then the profile likelihood
+#' interval, reaching the boundary when the test of it does not reject.
+#' A profile maximises over the other parameters from their estimates
+#' (BFGS, as the fit), so it is a function of its own parameter alone.
+#' @noRd
+.cmvc <- function(r, fit, y, X, g, w, off, level) {
+  p <- ncol(X)
+  k <- length(fit$par)
+  fam <- if (fit$nb) "nb" else "poisson"
+  v <- tryCatch(solve(fit$hess), error = function(err) NULL)
+  dv <- if (is.null(v)) rep(NA_real_, k) else diag(v)
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  q <- stats::qchisq(level, 1)
+  # the level quantile of the 50:50 mixture of chi-square 0 and 1, for the
+  # side of the boundary
+  qb <- stats::qchisq(max(2 * level - 1, 0), 1)
+  ctl <- list(maxit = 1000, reltol = 1e-12)
+  opt <- function(b, f) {
+    -stats::optim(b, f, method = "BFGS", control = ctl)$value
+  }
+  # the log-likelihood at each boundary: no random intercepts (sigma -> 0),
+  # and for the negative binomial the Poisson model (theta -> Inf)
+  lb <- opt(fit$par[-(p + 1L)], function(b) {
+    th <- if (fit$nb) exp(b[p + 1L]) else NA
+    -sum(w * .cmll(y, drop(X %*% b[seq_len(p)]) + off, th)$l)
+  })
+  if (fit$nb) {
+    lb <- c(lb, opt(fit$par[-k], function(b) {
+      -.cmlap(b, y, X, g, w, "poisson", off)
+    }))
+  }
+  one <- function(i, j) {
+    nm <- c("sigma", "theta")[j]
+    t0 <- unname(fit$par[i])
+    sl <- if (is.finite(dv[i]) && dv[i] > 0) sqrt(dv[i]) else NA
+    lr <- max(2 * (fit$ll - lb[j]), 0)
+    # 2 (loglik - profile loglik at log parameter t)
+    dp <- function(t) {
+      2 * (fit$ll - opt(fit$par[-i], function(b) {
+        -.cmlap(append(b, t, i - 1L), y, X, g, w, fam, off)
+      }))
+    }
+    # from t0 in steps of 1 to the first point outside the region, then
+    # uniroot() between the last two; the boundary when there is none
+    lim <- function(dir, cr) {
+      gp <- function(t) dp(t) - cr
+      a <- t0
+      fa <- -cr
+      for (s in 1:50) {
+        b <- t0 + dir * s
+        fb <- gp(b)
+        if (fb > 0) {
+          u <- if (dir > 0) c(a, b, fa, fb) else c(b, a, fb, fa)
+          return(exp(stats::uniroot(gp, u[1:2], f.lower = u[3],
+                                    f.upper = u[4], tol = 1e-8,
+                                    maxiter = 1000)$root))
+        }
+        a <- b
+        fa <- fb
+      }
+      if (dir > 0) Inf else 0
+    }
+    prof <- lr <= qb || is.na(sl)
+    lh <- if (!prof) {
+      exp(t0 + c(-z, z) * sl)
+    } else if (j == 1L) {
+      c(if (lr <= qb) 0 else lim(-1, qb), lim(1, q))
+    } else {
+      c(lim(-1, q), if (lr <= qb) Inf else lim(1, qb))
+    }
+    nt <- c(
+      if (is.na(sl)) {
+        paste0(nm, ": the Hessian gives log ", nm,
+               " no positive variance, so no standard error")
+      },
+      if (j == 1L && is.infinite(lh[2L]) ||
+            j == 2L && is.infinite(lh[2L]) && lr > qb) {
+        paste0(nm, ": the profile likelihood stays in the region: no ",
+               "upper limit")
+      },
+      if (j == 2L && lh[1L] == 0) {
+        "theta: the profile likelihood stays in the region: no lower limit"
+      }
+    )
+    list(
+      vc = data.frame(par = nm, est = exp(t0), se = exp(t0) * sl,
+                      lo = lh[1L], hi = lh[2L],
+                      kind = if (prof) "profile" else "wald-log"),
+      lr = data.frame(par = nm, stat = lr, p = if (lr > 0) {
+        0.5 * stats::pchisq(lr, 1, lower.tail = FALSE)
+      } else {
+        1
+      }),
+      notes = nt
+    )
+  }
+  a <- list(one(p + 1L, 1L))
+  if (fit$nb) a[[2L]] <- one(k, 2L)
+  r$vc <- do.call(rbind, lapply(a, `[[`, "vc"))
+  # the test of each boundary: a 50:50 mixture of chi-square 0 and 1
+  # degrees of freedom
+  r$lr0 <- do.call(rbind, lapply(a, `[[`, "lr"))
+  r$notes <- c(r$notes, unlist(lapply(a, `[[`, "notes")))
+  r
 }

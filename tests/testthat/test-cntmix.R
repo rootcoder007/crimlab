@@ -251,3 +251,78 @@ test_that("cntmix() takes an exposure as the offset log(expo)", {
     list("`expo` must be numeric", yp, x, g, expo = as.character(pop))
   ))
 })
+
+test_that("the variance parameters: errors, intervals and boundary tests", {
+  r <- refget("cntmixvc")
+  set.seed(2)
+  g <- rep(1:12, each = 40)
+  d <- rbinom(480, 1, 0.3)
+  u <- rnorm(12, 0, 0.5)[g]
+  y <- rpois(480, exp(-1 + 0.4 * d + u))
+  yn <- rnbinom(480, size = 2, mu = exp(-0.5 + 0.4 * d + u))
+  expect_identical(c(sum(y), sum(yn), sum(d)), r$inp)
+  fp <- cntmix(y, data.frame(d = d), g, fam = "poisson")
+  fn <- cntmix(yn, data.frame(d = d), g)
+  # glmmTMB fits the same Laplace likelihood; the two optimisers stop
+  # within about 1e-4 of each other, and the Hessians (numerical here,
+  # automatic there) agree to about 1e-3
+  expect_identical(fp$vc$kind, "wald-log")
+  expect_equal(fp$vc$est, r$pois[["sd"]], tolerance = 1e-4)
+  expect_equal(c(fp$vc$lo, fp$vc$hi), unname(r$pois[c("wald2", "wald3")]),
+               tolerance = 1e-3)
+  expect_identical(fn$vc$par, c("sigma", "theta"))
+  expect_identical(fn$vc$kind, c("wald-log", "wald-log"))
+  expect_equal(fn$vc$est, unname(r$nb[c("sd", "theta1")]), tolerance = 1e-4)
+  expect_equal(c(fn$vc$lo, fn$vc$hi),
+               unname(r$nb[c("wald2", "theta2", "wald3", "theta3")]),
+               tolerance = 1e-3)
+  # the delta method and the Wald interval on the log scale, from the
+  # Hessian of the fit
+  v <- solve(stats::optimHess(
+    c(fp$coef$est, log(fp$sigma)),
+    function(p) -crimlab:::.cmlap(p, y, cbind(1, d), g, rep(1, 480), "poisson")
+  ))
+  expect_equal(fp$vc$se, unname(fp$sigma) * sqrt(v[3, 3]), tolerance = 1e-6)
+  expect_equal(fp$vc$hi / fp$vc$est, exp(qnorm(0.975) * sqrt(v[3, 3])),
+               tolerance = 1e-6)
+  # the profile interval where the Hessian is used for the Wald one: the
+  # same region by the likelihood ratio, near glmmTMB's profile limits
+  expect_true(fp$lr0$stat > qchisq(0.95, 1))
+  expect_equal(fp$lr0$p, 0.5 * pchisq(fp$lr0$stat, 1, lower.tail = FALSE))
+  # sigma near 0: the boundary inside the region, a profile interval from 0
+  set.seed(5)
+  y3 <- rpois(480, exp(-1 + 0.4 * d + rnorm(12, 0, 0.05)[g]))
+  f3 <- cntmix(y3, data.frame(d = d), g, fam = "poisson")
+  expect_identical(f3$vc$kind, "profile")
+  expect_identical(f3$vc$lo, 0)
+  expect_gt(f3$lr0$p, 0.05)
+  # the boundary is in the interval exactly when its test does not reject
+  # at 1 - level: c is the 0.95 quantile of the 50:50 mixture
+  expect_lte(f3$lr0$stat, qchisq(0.90, 1))
+  # the upper limit is where the profile deviance meets the quantile
+  hi <- log(f3$vc$hi)
+  pf <- -stats::optim(f3$coef$est, function(b) {
+    -crimlab:::.cmlap(c(b, hi), y3, cbind(1, d), g, rep(1, 480), "poisson")
+  }, method = "BFGS", control = list(maxit = 1000, reltol = 1e-12))$value
+  expect_equal(2 * (f3$loglik - pf), qchisq(0.95, 1), tolerance = 1e-6)
+  # nearly Poisson counts: theta's interval reaches Inf
+  f4 <- cntmix(y, data.frame(d = d), g)
+  expect_identical(f4$vc$kind[2L], "profile")
+  expect_identical(f4$vc$hi[2L], Inf)
+  expect_gt(f4$lr0$p[2L], 0.05)
+  expect_output(print(f4), "variance parameters")
+})
+
+test_that("the intervals of sigma cover it at about their level", {
+  skip_on_cran()
+  # 60 fits of a fixed-seed design: 20 clusters of 15, sigma 0.6
+  set.seed(11)
+  g <- rep(1:20, each = 15)
+  hit <- vapply(1:60, function(k) {
+    y <- rpois(300, exp(0.2 + rnorm(20, 0, 0.6)[g]))
+    f <- cntmix(y, data.frame(z = rep(1, 300)), g, fam = "poisson")
+    f$vc$lo <= 0.6 && 0.6 <= f$vc$hi
+  }, NA)
+  # 95% nominal; 60 draws give a binomial standard error of about 0.03
+  expect_gt(mean(hit), 0.85)
+})
