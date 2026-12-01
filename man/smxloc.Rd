@@ -64,7 +64,7 @@ need not be global.
 }
 \examples{
 set.seed(4)
-D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = .3))
+D <- as.matrix(dist(matrix(runif(16), 8))) * exp(rnorm(64, sd = 0.3))
 D <- (D + t(D)) / 2
 r <- smxloc(D, nstart = 20, anchor = 1:3)
 r

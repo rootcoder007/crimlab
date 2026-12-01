@@ -17510,7 +17510,7 @@ static const Fdoc fdoc[] = {
     "Analytical Procedures_, final version adopted 1 November 2023,\n"
     "section 3.2.3.3. International Council for Harmonisation of\n"
     "Technical Requirements for Pharmaceuticals for Human Use.\n"
-    "<https://www.ich.org/page/quality-guidelines>\n"
+    "<https://ich.org/guidelines/>\n"
   },
   {"lodimp",
     "lodimp: Values below the limit of detection\n"
