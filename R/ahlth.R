@@ -700,7 +700,6 @@ polbrdarea <- function(
     # the first row refused, in polbrdn()'s words
     i <- if (is.null(r)) 1L else r[[5L]]
     .pbarow(i, areatab, need, poll, y, rare, hirate, f)
-    .ckstop(f, "row %d of `areatab` could not be read", i)
   }
   o <- r[[6L]]
   res <- data.frame(a = areatab[[areacol]][o], stringsAsFactors = FALSE)

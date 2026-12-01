@@ -466,7 +466,7 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
 #' and, with grad, its gradient; with post, the modes v, scales sh, node
 #' positions vk and posterior node weights om of each group instead.
 #' @noRd
-.mlvev <- function(par, d, q, grad = TRUE, post = FALSE) {
+.mlvev <- function(par, d, q, post = FALSE) {
   X <- d$X
   g <- d$g
   w <- d$w
@@ -491,7 +491,6 @@ plot.mlvlgt <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
   if (!is.finite(ll)) ll <- -1e300
   om <- exp(lk - m) / sm
   if (post) return(list(v = v, sh = sh, vk = vk, om = om))
-  if (!grad) return(list(ll = ll))
   # the modes and scales move with the parameters th = (beta, tau):
   # dv = -h_vth / h_vv, dsh = sh^3 (h_vvth + h_vvv dv) / 2
   S3 <- drop(rowsum(pq * (1 - 2 * pr), g))

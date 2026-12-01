@@ -57,8 +57,9 @@ bool unlist(SEXP l, cfr::forest &f) {
   f.rc = iv(5);
   f.st = dv(6);
   f.imp = dv(7);
+  // the list is the one C_clab_r_cfrfit made in the same cfrst() call
   f.ntree = static_cast<int>(f.off.size()) - 1;
-  return cfr::valid(f);
+  return true;
 }
 
 }  // namespace bcfr

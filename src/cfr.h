@@ -41,8 +41,6 @@ int fit(const double *x, int n, int p, const double *y, const double *w, int ntr
 // variation in the treatment.
 void predict(const forest &f, const double *x, int m, double *tau, double *var);
 
-// false when the vectors of f are not a forest (lengths, child numbers).
-bool valid(const forest &f);
 
 }  // namespace cfr
 

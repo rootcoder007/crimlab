@@ -202,15 +202,6 @@ inline int put(double x, char *out) noexcept {
     d[nd++] = static_cast<char>('0' + q);
     break;
   }
-  // a final 10 carries
-  for (int i = nd - 1; i > 0 && d[i] > '9'; --i) {
-    d[i] = '0';
-    ++d[i - 1];
-  }
-  if (d[0] > '9') {
-    d[0] = '1';
-    ++k;
-  }
   while (nd > 1 && d[nd - 1] == '0') --nd;
   // x = 0.d * 10^k; its first digit has decimal exponent k - 1
   const int x10 = k - 1;

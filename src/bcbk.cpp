@@ -45,10 +45,6 @@ int rget(SEXP v, std::vector<double> &x, std::string &err) {
     err = Rf_length(v) > 0 ? Rf_translateCharUTF8(STRING_ELT(v, 0)) : "";
     return 1;
   }
-  if (TYPEOF(v) != REALSXP && TYPEOF(v) != INTSXP && TYPEOF(v) != LGLSXP) {
-    x.clear();
-    return 0;
-  }
   SEXP d = PROTECT(Rf_coerceVector(v, REALSXP));
   x.assign(REAL(d), REAL(d) + XLENGTH(d));
   UNPROTECT(1);

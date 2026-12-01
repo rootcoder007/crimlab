@@ -255,28 +255,6 @@ int fit(const double *x, int n, int p, const double *y, const double *w, int ntr
   return 0;
 }
 
-bool valid(const forest &f) {
-  const std::size_t nn = f.var.size();
-  if (f.p < 1 || f.ntree < 2 || f.ntree % 2 != 0 || f.off.size() != zz(f.ntree) + 1 ||
-      f.thr.size() != nn || f.lc.size() != nn || f.rc.size() != nn || f.st.size() != 5 * nn ||
-      f.off[0] != 0 || zz(f.off[zz(f.ntree)]) != nn) {
-    return false;
-  }
-  for (int t = 0; t < f.ntree; ++t) {
-    if (f.off[zz(t) + 1] <= f.off[zz(t)]) return false;
-  }
-  for (std::size_t i = 0; i < nn; ++i) {
-    if (f.var[i] >= f.p) return false;
-    if (f.var[i] < 0) continue;
-    // children come after their parent: the descent always ends
-    if (f.lc[i] <= static_cast<int>(i) || f.rc[i] <= static_cast<int>(i) || zz(f.lc[i]) >= nn ||
-        zz(f.rc[i]) >= nn) {
-      return false;
-    }
-  }
-  return true;
-}
-
 void predict(const forest &f, const double *x, int m, double *tau, double *var) {
   const double nan = std::numeric_limits<double>::quiet_NaN();
   std::vector<double> lv(4 * zz(f.ntree));

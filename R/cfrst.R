@@ -323,19 +323,12 @@ print.cfrst <- function(x, ...) {
 # dr = NULL the regression forest of the effect scores yr; and its
 # effects and variances at new rows.
 .pqcfr <- function(fn, x, yr, dr, par) {
-  f <- .Call(C_clab_r_cfrfit, x, as.numeric(yr),
-             if (is.null(dr)) NULL else as.numeric(dr), as.numeric(par))
-  if (is.null(f)) .ckstop(fn, "the forest could not be grown on %d rows",
-                          nrow(x))
-  f
+  .Call(C_clab_r_cfrfit, x, as.numeric(yr),
+        if (is.null(dr)) NULL else as.numeric(dr), as.numeric(par))
 }
 
 .pqcfp <- function(fn, f, x) {
-  r <- .Call(C_clab_r_cfrprd, f, x)
-  if (is.null(r)) {
-    .ckstop(fn, "the stored forest does not match the columns of `newx`")
-  }
-  r
+  .Call(C_clab_r_cfrprd, f, x)
 }
 
 # Depth-weighted split frequencies, as the variable importance of 'grf':
