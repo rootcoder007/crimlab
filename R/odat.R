@@ -135,6 +135,8 @@
 #'   names. `odtab()` the table as a data frame, its columns character,
 #'   integer or double as described above, in the file's order (or in the
 #'   order of `cols`).
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @references
 #'   National Institute of Standards and Technology (2015). *Secure Hash
 #'   Standard (SHS)*. Federal Information Processing Standards Publication
@@ -170,7 +172,7 @@
 #'   if (is.na(old)) Sys.unsetenv("R_USER_CACHE_DIR") else
 #'     Sys.setenv(R_USER_CACHE_DIR = old)
 #' }
-#' \dontrun{
+#' \donttest{
 #' # the project's service: needs the internet
 #' tabs <- odls()
 #' head(tabs[, c("key", "rows")])
@@ -183,7 +185,7 @@ odtab <- function(
   cols = NULL,
   refresh = FALSE,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) {
+) .soft({
   fn <- "odtab"
   if (!is.character(key) || length(key) != 1L || is.na(key)) {
     .ckstop(fn, "`key` must be a single table key, as odls() lists them")
@@ -206,13 +208,13 @@ odtab <- function(
     .odfetch(d, want, base, dir, path, fn)
   }
   .odread(path, cols, d, fn)
-}
+})
 
 #' @rdname odtab
 #' @export
 odls <- function(
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) {
+) .soft({
   fn <- "odls"
   base <- .odbase(base, fn)
   ds <- Filter(is.list, .odman(base, fn)[["datasets"]])
@@ -225,7 +227,7 @@ odls <- function(
   )
   out$columns <- lapply(ds, function(d) as.character(unlist(d[["columns"]])))
   out
-}
+})
 
 #' The service's address: one http(s):// or file:// address, without the
 #' trailing slashes.
@@ -542,7 +544,7 @@ odls <- function(
     if (i == o$tries || !.odagain(m, url)) break
     sleep(.odpause(i, m, url, hdr, o))
   }
-  .ckstop(fn, "%s%s", .odwhy(m, url, what, getOption("timeout")),
+  .netstop(fn, "%s%s", .odwhy(m, url, what, getOption("timeout")),
           if (i > 1L) sprintf("; stopped after %d attempts", i) else "")
 }
 
@@ -627,10 +629,10 @@ odls <- function(
   again <- vapply(m, .odagain, NA, url = url, USE.NAMES = FALSE)
   if (!all(again)) {
     unlink(c(p$part, p$side))
-    .ckstop(fn, "%s", why(m[!again][[1L]]))
+    .netstop(fn, "%s", why(m[!again][[1L]]))
   }
   if (any(n >= o$tries)) {
-    .ckstop(
+    .netstop(
       fn,
       "%s; stopped after %d attempts; call again to continue from %s of %s MB",
       why(m[n >= o$tries][[1L]]), max(n), sprintf("%.1f", at[[1L]] / 1e6),
@@ -688,6 +690,10 @@ odls <- function(
 #' @noRd
 .odagain <- function(m, url) {
   if (!grepl("^https?://", url) || !nzchar(m)) {
+    return(FALSE)
+  }
+  # a host that cannot be found or reached (no network): not again
+  if (grepl("resolve host|resolve proxy|unreachable", m, ignore.case = TRUE)) {
     return(FALSE)
   }
   st <- .odst(m)

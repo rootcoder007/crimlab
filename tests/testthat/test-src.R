@@ -387,7 +387,9 @@ test_that("srcget() downloads to a file and says what it wrote", {
     "exists; `over = TRUE` replaces it",
     fixed = TRUE
   )
-  expect_error(srcget(paste0(u, ".none"), file.path(d, "c.csv")), "^srcget: ")
+  expect_message(r <- srcget(paste0(u, ".none"), file.path(d, "c.csv")),
+                 "^srcget: ")
+  expect_null(r)
   expect_false(file.exists(file.path(d, "c.csv.part")))
   # a download that leaves nothing to move into place
   local_mocked_bindings(

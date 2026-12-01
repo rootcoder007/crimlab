@@ -153,6 +153,8 @@
 #'   `"socrata"`, `"arcgis"`, `"statcan"`, `"url"` or `"page"`), `portal`
 #'   and `id`. `srcurl()` one address: for a CKAN dataset the first CSV
 #'   file's (else the first file's), for a page or a portal its own.
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., Appleton, G.,
 #'   et al. (2016). The FAIR Guiding Principles for scientific data
@@ -176,7 +178,7 @@
 #'   checks; [ovrget()] for one oversight report.
 #' @examples
 #' srcls()[, c("key", "publisher", "kind")]
-#' \dontrun{
+#' \donttest{
 #' # needs the internet
 #' f <- ckanres("https://data.ontario.ca",
 #'              "jahn-settlement-data-inmates-ontario")
@@ -189,7 +191,7 @@
 #' }
 #' try(srcurl("nowhere"))
 #' @export
-ckanres <- function(portal, id) {
+ckanres <- function(portal, id) .soft({
   fn <- "ckanres"
   portal <- .srweb(portal, "portal", fn)
   id <- .rlstr(id, "id", fn)
@@ -214,11 +216,11 @@ ckanres <- function(portal, id) {
     bytes = suppressWarnings(as.numeric(fld("size"))),
     stringsAsFactors = FALSE
   )
-}
+})
 
 #' @rdname ckanres
 #' @export
-ckanls <- function(portal, q, rows = 50L) {
+ckanls <- function(portal, q, rows = 50L) .soft({
   fn <- "ckanls"
   portal <- .srweb(portal, "portal", fn)
   q <- .rlstr(q, "q", fn)
@@ -243,11 +245,11 @@ ckanls <- function(portal, q, rows = 50L) {
     licence = vapply(p, function(x) .srchr(x[["license_title"]]), ""),
     stringsAsFactors = FALSE
   )
-}
+})
 
 #' @rdname ckanres
 #' @export
-socres <- function(domain, id) {
+socres <- function(domain, id) .soft({
   fn <- "socres"
   base <- .srweb(.srhost(domain), "domain", fn)
   id <- .rlstr(id, "id", fn)
@@ -270,11 +272,11 @@ socres <- function(domain, id) {
     columns = vapply(cols, function(x) .srchr(x[["name"]]), ""),
     updated = .srtime(if (length(up) == 1L) up else NA_real_)
   )
-}
+})
 
 #' @rdname ckanres
 #' @export
-arcres <- function(layer) {
+arcres <- function(layer) .soft({
   fn <- "arcres"
   layer <- .srweb(layer, "layer", fn)
   if (!grepl("/(FeatureServer|MapServer)/[0-9]+$", layer)) {
@@ -311,11 +313,11 @@ arcres <- function(layer) {
     rows = num(if (is.list(n)) n[["count"]] else NULL),
     max = num(m[["maxRecordCount"]])
   )
-}
+})
 
 #' @rdname ckanres
 #' @export
-srcget <- function(url, dest, over = FALSE, wait = 600) {
+srcget <- function(url, dest, over = FALSE, wait = 600) .soft({
   fn <- "srcget"
   url <- .srweb(url, "url", fn, file = TRUE)
   over <- .ckflag(over, "over", fn)
@@ -332,7 +334,7 @@ srcget <- function(url, dest, over = FALSE, wait = 600) {
     sha256 = .odhash(dest, fn),
     url = url
   ))
-}
+})
 
 #' @rdname ckanres
 #' @export
@@ -349,7 +351,7 @@ srcls <- function() {
 
 #' @rdname ckanres
 #' @export
-srcurl <- function(key) {
+srcurl <- function(key) .soft({
   fn <- "srcurl"
   key <- .rlstr(key, "key", fn)
   r <- .srreg()
@@ -378,7 +380,7 @@ srcurl <- function(key) {
       arcres(sprintf("%s/%s/FeatureServer/0", s[["portal"]], s[["id"]]))
     )[["url"]]
   )
-}
+})
 
 #' @rdname ckanres
 #' @param pid The number of a Statistics Canada table: eight digits, with
@@ -386,7 +388,7 @@ srcurl <- function(key) {
 #'   view, are not part of it).
 #' @param lang `"en"` (the default) or `"fr"`: the language of the file.
 #' @export
-scres <- function(pid, lang = c("en", "fr")) {
+scres <- function(pid, lang = c("en", "fr")) .soft({
   fn <- "scres"
   lang <- .ckmarg("lang", fn)
   if (is.numeric(pid) && length(pid) == 1L && is.finite(pid)) {
@@ -414,7 +416,7 @@ scres <- function(pid, lang = c("en", "fr")) {
     .ckstop(fn, "Statistics Canada did not find the table `%s`", pid)
   }
   u
-}
+})
 
 #' The tables of the data service about Indigenous peoples
 #'
@@ -446,6 +448,8 @@ scres <- function(pid, lang = c("en", "fr")) {
 #'   [odtab()] key), `rows` (numeric, the table's row count as the
 #'   manifest states it), `description`, `licence` and `source`
 #'   (character, from the manifest; `""` where it states none).
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Statistics Canada (2023). *Indigenous Population Profile, 2021 Census
 #'   of Population*. Catalogue no. 98-510-X. Ottawa.
@@ -454,7 +458,7 @@ scres <- function(pid, lang = c("en", "fr")) {
 #'   <https://www.statcan.gc.ca/en/reference/licence>
 #' @seealso [odtab()] and [odls()]; [indiex()] for the tables by subject.
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' # needs the internet
 #' t <- indtabs("mental health")
 #' t[, c("key", "rows")]
@@ -489,7 +493,7 @@ scres <- function(pid, lang = c("en", "fr")) {
 indtabs <- function(
   pat = NULL,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) {
+) .soft({
   fn <- "indtabs"
   if (!is.null(pat)) {
     pat <- .rlstr(pat, "pat", fn)
@@ -535,7 +539,7 @@ indtabs <- function(
   }
   rownames(out) <- NULL
   out
-}
+})
 
 #' Statistics Canada tables on Indigenous peoples, by subject
 #'
@@ -574,6 +578,8 @@ indtabs <- function(
 #' @inheritParams odtab
 #' @return The rows of [indtabs()] for the subject (same columns); with
 #'   `load = TRUE`, the first of those tables as [odtab()] returns it.
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Statistics Canada (2023). *Indigenous Population Profile, 2021 Census
 #'   of Population*. Catalogue no. 98-510-X. Ottawa.
@@ -583,7 +589,7 @@ indtabs <- function(
 #' @seealso [indtabs()], [odtab()]; [sctidy()] and [scests()] to read a
 #'   Statistics Canada table once loaded.
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' # needs the internet
 #' indiex("mentalhealth")[, c("key", "rows")]
 #' x <- indiex("lifeexp", load = TRUE)
@@ -628,7 +634,7 @@ indiex <- function(
   ),
   load = FALSE,
   base = getOption("crimlab.data", "https://data.crimlab.dev")
-) {
+) .soft({
   fn <- "indiex"
   name <- .ckmarg("name", fn)
   load <- .ckflag(load, "load", fn)
@@ -654,7 +660,7 @@ indiex <- function(
     .ckstop(fn, "the service holds no table on `%s`", name)
   }
   .clas(fn, odtab(t[["key"]][1L], base = base))
-}
+})
 
 #' Fetch one police oversight report
 #'
@@ -682,6 +688,8 @@ indiex <- function(
 #' @inheritParams ckanres
 #' @return As [srcget()]: invisibly, a list of `path`, `bytes`, `sha256`
 #'   and `url`.
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Special Investigations Unit Act, 2019, S.O. 2019, c. 1, Sched. 5
 #'   (Ontario).
@@ -690,7 +698,7 @@ indiex <- function(
 #'   <https://www.siu.on.ca/en/directors_reports.php>
 #' @seealso [ovrtxt()], [ovrpar()]; [srcls()] for other sources.
 #' @examples
-#' \dontrun{
+#' \donttest{
 #' # needs the internet
 #' f <- ovrget(1234, tempfile(fileext = ".html"))
 #' substr(ovrtxt(readLines(f$path, warn = FALSE)), 1, 200)
@@ -722,7 +730,7 @@ indiex <- function(
 #' continues is R's alone: elsewhere a file comes in one request, tried
 #' again as R tries it.
 #' @export
-ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120) {
+ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120) .soft({
   fn <- "ovrget"
   lang <- .ckmarg("lang", fn)
   if (!.srwhole(drid, .Machine$integer.max)) {
@@ -747,7 +755,7 @@ ovrget <- function(drid, dest, lang = c("en", "fr"), over = FALSE, wait = 120) {
       wait = wait
     )
   )
-}
+})
 
 #' The sources srcls() lists: key, publisher, what, kind, portal, id. Each
 #' was resolved against its portal when it was added; the test of the

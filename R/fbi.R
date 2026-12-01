@@ -217,6 +217,8 @@ fbiget <- function(
 #'   FBI's storage), `url` and `bytes` (`NA` until downloaded); with `dir`,
 #'   also `path` and `sha256`. For `"alt"`: `title`, `publisher`, `doi`
 #'   and `url`.
+#'   Without the internet, or when the publisher does not answer, a
+#'   message saying why and an invisible `NULL` (no error).
 #' @references
 #'   Federal Bureau of Investigation. *Crime Data Explorer: Documents &
 #'   Downloads*. <https://cde.ucr.cjis.gov/>
@@ -232,7 +234,7 @@ fbiget <- function(
 #'   the counts of the Explorer's interface; [srcget()].
 #' @examples
 #' fbiblk("alt")[, c("publisher", "doi")]
-#' \dontrun{
+#' \donttest{
 #' # needs the internet
 #' f <- fbiblk("nibrs", state = "VT", year = 2022)
 #' g <- fbiblk("nibrs", state = "VT", year = 2022, dir = tempdir())
@@ -273,7 +275,7 @@ fbiblk <- function(
   dir = NULL,
   over = FALSE,
   wait = 600
-) {
+) .soft({
   fn <- "fbiblk"
   set <- .ckmarg("set", fn)
   .fbistate(state, set, fn)
@@ -298,7 +300,7 @@ fbiblk <- function(
     t <- .fbidown(t, dir, over, wait, fn)
   }
   t
-}
+})
 
 #' Join the segments of NIBRS into one table
 #'
