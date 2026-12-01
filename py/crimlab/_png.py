@@ -17,6 +17,7 @@ def plotpng(plot: Any, args: Any, main: Any = None, xlab: Any = None,
             width: Any = None, height: Any = None, type: Any = None,
             what: Any = None, units: Any = None, terms: Any = None,
             stack: Any = None, by: Any = None, term: Any = None,
+            theta: Any = None, phi: Any = None, shade: Any = None,
             scale: Any = None, dpi: Any = None, file: Any = None) -> Any:
     r"""A plot of the package drawn as a PNG image.
 
@@ -67,8 +68,8 @@ def plotpng(plot: Any, args: Any, main: Any = None, xlab: Any = None,
     r = jcall("plotpng", plot=plot, args=args, main=main, xlab=xlab,
               ylab=ylab, palette=palette, grid=grid, width=width,
               height=height, type=type, what=what, units=units,
-              terms=terms, stack=stack, by=by, term=term, scale=scale,
-              dpi=dpi, file=file)
+              terms=terms, stack=stack, by=by, term=term, theta=theta, phi=phi,
+              shade=shade, scale=scale, dpi=dpi, file=file)
     if file is None:
         r["png"] = base64.b64decode(r["png"])
     for k in ("width", "height", "bytes"):
