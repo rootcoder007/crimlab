@@ -51,8 +51,8 @@
 #' \eqn{\alpha_j, \beta_{jk}}{alpha_j, beta_jk} by least squares of each
 #' \eqn{V_j} on its parents. No analytic variance: with `nboot` \eqn{> 0},
 #' rows are drawn with replacement, the model refitted and the summaries
-#' recomputed; `sum` gives the replicates' standard deviation and their
-#' percentile interval for `mean` and `meanabs`.
+#' recomputed; `boot` gives the replicates' standard deviation and their
+#' percentile interval for the overall `mean` and `meanabs`.
 #'
 #' @section Algorithm:
 #' Kahn's topological sort (a cycle is refused), one QR fit per modelled
@@ -91,7 +91,8 @@
 #'   target level.
 #' @param paths `NULL` (every path), or the names (modelled variables and
 #'   possibly `a`) whose paths carry the change.
-#' @param link For coefficients `f`: `"identity"` or `"logit"`.
+#' @param link For coefficients `f`: `"identity"` (the default) or
+#'   `"logit"`.
 #' @param tol The size of a difference counted in `share`. Default `0.01`.
 #' @param nboot,seed,level,narm As in [gelbd()].
 #'   Defaults `nboot = 0`, `level = 0.95`, `narm = FALSE`.

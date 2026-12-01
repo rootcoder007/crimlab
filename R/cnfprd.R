@@ -23,8 +23,8 @@
 #'   without fold `k`.
 #' @param level The coverage asked for, \eqn{1 - \alpha}{1 - alpha}: one
 #'   number strictly between 0 and 1. Default `0.9`.
-#' @param grp `NULL`, or the group of each calibration row (Mondrian
-#'   conformal): a vector without missing values.
+#' @param grp `NULL` (one group, `all`), or the group of each calibration
+#'   row (Mondrian conformal): a vector without missing values.
 #' @param newgrp The group of each new row, among those of `grp`; needed
 #'   with `grp`.
 #' @param fold `NULL` for split conformal, or the fold of each
@@ -35,7 +35,7 @@
 #' @param ynew `NULL`, or the outcomes of the new rows, to report the
 #'   coverage achieved (overall and by group).
 #' @param x A `cnfprd` object.
-#' @param digits Significant digits printed.
+#' @param digits Significant digits printed. Default `4`.
 #' @param main,col,pal Title, colours and palette of the plot, as in the
 #'   package's other plots.
 #' @inheritParams adlas
@@ -120,7 +120,8 @@
 #'   the group of each new row; `level`; and with `ynew`, `cover`, a data
 #'   frame of the share of new rows covered, overall and by group
 #'   (`group`, `n`, `cover`), and `hit`, whether each new row was
-#'   covered, and `ynew`. `print()` and `plot()` return the object invisibly;
+#'   covered, and for a numeric outcome `ynew`. `print()` and `plot()`
+#'   return the object invisibly;
 #'   `plot()` draws the intervals of the new rows ordered by forecast
 #'   (the true values marked when `ynew` is given), or the bar chart of
 #'   set sizes.
