@@ -1775,7 +1775,10 @@ inline Fit itpois(Ctx& c, const Itx& X, const Its& d, double lag, bool quasi) {
       mu[i] = std::exp(d.off[i] + e[i]);
       nw += 2 * ((y[i] > 0 ? y[i] * std::log(y[i] / mu[i]) : 0) - (y[i] - mu[i]));
     }
-    conv = std::fabs(nw - dev) / (std::fabs(nw) + 0.1) < 1e-10;
+    // or a change below the rounding of a deviance summed from counts as
+    // large as y: near 0 the relative rule cannot be met (.itpois())
+    conv = std::fabs(nw - dev) / (std::fabs(nw) + 0.1) < 1e-10 ||
+           std::fabs(nw - dev) <= 8 * std::numeric_limits<double>::epsilon() * nsum(y.data(), n);
     dev = nw;
     if (conv) break;
   }

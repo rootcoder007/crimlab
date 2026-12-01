@@ -433,7 +433,7 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' @param maxit The most steps (default 300).
 #' @param tol The convergence tolerance on the change in stress (default 1e-6).
 #' @param w `NULL` for equal weights, or a matrix of weights.
-#' @param init `NULL` for a random start (normal, from seed 42 as
+#' @param init `NULL` for a random start (normal, from `seed` as
 #'   [set.seed()] takes it), or a starting configuration.
 #' @param cons `NULL`, or an n by q matrix \eqn{E} of external variables:
 #'   the configuration is restricted to \eqn{X = E C} (confirmatory MDS).
@@ -443,10 +443,8 @@ cmdsf <- function(D, ndim = 2) .sv("cmdsf", list(D = D, ndim = ndim))
 #' @param smooth The number \eqn{R} of distance-smoothing stages run
 #'   before the fit (Groenen, Heiser and Meulman 1999); 0 (the default)
 #'   for none, 20 as in their experiments.
-#' @param seed The seed of the random starts (as [set.seed()] takes it);
-#'   the plain fit (none of `cons`, `nstart` above 1, `p` other than 2,
-#'   `smooth`, `eps0`, `upd` or `relax`) does not use it and starts from
-#'   the normal draw of seed 42 (default 42).
+#' @param seed The seed of the random starts, as [set.seed()] takes it
+#'   (default 42).
 #' @details
 #' \strong{Options.} With `cons`, `p` other than 2 or `nstart` above 1 the
 #' fit is the majorisation of De Leeuw and Heiser (1980) and Groenen,

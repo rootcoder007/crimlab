@@ -2099,6 +2099,14 @@ bool coxphr(Ctx &c, Val &out) {
   if (c.has("base")) CK(cxbase(c, d, gb));
   const Cxs s = cxset(d, ties == 0);
   const std::size_t n = d.n, p = d.p;
+  {
+    // .cxbig(): the log partial likelihood at 0 and its information are
+    // proportional to the weights
+    const Cxf z = cxev(d, s, Vd(p, 0.0));
+    bool fin = std::isfinite(z.ll);
+    for (double v : z.I) fin = fin && std::isfinite(v);
+    if (!fin) return ckstop(c, "`w` is too large: the log partial likelihood overflows; divide `w` by a constant (the coefficients stay the same)");
+  }
   Cxn f;
   if (!d.frozen) {
     f = cxnr(d, s, sat<int>(mi[0]), tl[0]);
@@ -2246,11 +2254,13 @@ struct Dpa {
   std::size_t n = 0, nz = 0, ndrop = 0;
 };
 
-// .dpmills(): log Phi(z) and phi(z) / Phi(z), z cut at -35.
-inline void mills(double z, double &lp, double &lam) {
+// .dpmills(): log Phi(z) and phi(z) / Phi(z), z cut at -35, and the
+// curvature lam (lam + z) in (0, 1) at the same cut z.
+inline void mills(double z, double &lp, double &lam, double &cc) {
   z = std::max(z, -35.0);
   lp = lpn(z);
   lam = std::exp(ldn(z) - lp);
+  cc = lam * (lam + z);
 }
 
 // .dpin() with .dpper() and .dprows()
@@ -2466,11 +2476,10 @@ inline bool dppool(const Dpa &a, Vd &b, Vd &v, double &ll) {
     Vd I(nz * nz, 0.0), g(nz, 0.0), lps(m);
     for (std::size_t r = 0; r < m; ++r) {
       const double q = 2 * a.y[r] - 1, eta = zrow(a, r, b);
-      double lp, lam;
-      mills(q * eta, lp, lam);
+      double lp, lam, wt;
+      mills(q * eta, lp, lam, wt);
       lam *= q;
       lps[r] = lp;
-      const double wt = lam * (lam + eta);
       for (std::size_t j = 0; j < nz; ++j) {
         g[j] += a.Z[r + j * m] * lam;
         for (std::size_t k = 0; k < nz; ++k) I[j + k * nz] += a.Z[r + j * m] * wt * a.Z[r + k * m];
@@ -2552,11 +2561,11 @@ inline Dpl dpll(const Dpa &a, const Vd &par, const Vd &gx, const Vd &gw) {
     for (std::size_t r = 0; r < m; ++r) {
       const std::size_t i = sat<std::size_t>(a.p[r]);
       const double eta = mr[r] + sg * u[i];
-      double lp, lam;
-      mills(q[r] * eta, lp, lam);
+      double lp, lam, cv;
+      mills(q[r] * eta, lp, lam, cv);
       lam *= q[r];
       g1[i] += lam;
-      g2[i] += lam * (lam + eta);
+      g2[i] += cv;
     }
     double mx = 0;
     for (std::size_t i = 0; i < n; ++i) {
@@ -2578,11 +2587,11 @@ inline Dpl dpll(const Dpa &a, const Vd &par, const Vd &gx, const Vd &gw) {
     for (std::size_t r = 0; r < m; ++r) {
       const std::size_t i = sat<std::size_t>(a.p[r]);
       const double eta = mr[r] + sg * U[i + k * n];
-      double lp, l;
-      mills(q[r] * eta, lp, l);
+      double lp, l, cv;
+      mills(q[r] * eta, lp, l, cv);
       l *= q[r];
       lam[r + k * m] = l;
-      cc[r + k * m] = l * (l + eta);
+      cc[r + k * m] = cv;
       lw[i + k * n] += lp;
     }
   }

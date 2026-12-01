@@ -577,7 +577,10 @@ plot.itsreg <- function(x, ..., main = NULL, col = NULL, pal = NULL) {
     f <- .itls(xx, eta - off + (y - mu) / mu, sqrt(mu))
     mu <- exp(off + as.vector(xx %*% f[["b"]]))
     new <- 2 * sum(ifelse(y > 0, y * log(y / mu), 0) - (y - mu))
-    conv <- abs(new - dev) / (abs(new) + 0.1) < 1e-10
+    # or a change below the rounding of a deviance summed from counts as
+    # large as y: near 0 the relative rule cannot be met
+    conv <- abs(new - dev) / (abs(new) + 0.1) < 1e-10 ||
+      abs(new - dev) <= 8 * .Machine$double.eps * sum(y)
     dev <- new
     if (conv) break
   }

@@ -828,11 +828,11 @@ Sm smacof(const Mat &D, Mat W, Mat X, int mi, double tol) {
 bool k_smacf(const Node &a, Node &out, std::string &err) {
   if (smxwant(a)) return smacx(a, out, err);
   Mat D, W, X;
-  int nd, mi;
+  int nd, mi, seed;
   double tol;
   if (!getm(a, "D", D, err) || !square(D, "D", err) || !geti(a, "ndim", nd, err, 1) ||
       !geti(a, "maxit", mi, err, 1) || !getd(a, "tol", tol, err, 0, HUGE_VAL) || !getm(a, "w", W, err, false, true) ||
-      !getm(a, "init", X, err, false, true)) {
+      !getm(a, "init", X, err, false, true) || !geti(a, "seed", seed, err, -2147483647)) {
     return false;
   }
   const int n = D.r;
@@ -844,7 +844,7 @@ bool k_smacf(const Node &a, Node &out, std::string &err) {
   }
   if (X.v.empty()) {
     if (!dims(n, nd, err)) return false;
-    rng g(42);
+    rng g(seed);
     X = rnormm(g, n, nd);
   } else if (X.r != n) {
     err = msg("`init` must have %d rows.", n);
