@@ -92,10 +92,11 @@
 #' @inheritParams plntfx
 #' @param y The names of the outcome columns (numbers): each is a
 #'   specification of the outcome.
-#' @param x `NULL` or the names of the covariates in every specification
-#'   (numbers); for `print()`, an object of class `specrv`.
-#' @param opt `NULL` or the names of the optional covariates (numbers), at
-#'   most ten.
+#' @param x `NULL` (the default: none) or the names of the covariates in
+#'   every specification (numbers); for `print()`, an object of class
+#'   `specrv`.
+#' @param opt `NULL` (the default: none, one specification per outcome)
+#'   or the names of the optional covariates (numbers), at most ten.
 #' @param level The level of the intervals and of significance: one
 #'   number strictly between 0 and 1 (default 0.95).
 #' @param null `"perm"` or `"boot"` (default `"perm"`).

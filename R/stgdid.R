@@ -136,8 +136,9 @@
 #' @param mthd `"csa"`, `"wool"` or `"dcdh"` (default `"csa"`).
 #' @param ctrl `"notyet"` or `"never"`: the comparison units of `"csa"`
 #'   (default `"notyet"`).
-#' @param adj `NULL` or covariates for `"csa"`: a data frame or list of
-#'   columns, a numeric matrix or one vector, one value per row.
+#' @param adj `NULL` (the default: no covariates) or covariates for
+#'   `"csa"`: a data frame or list of columns, a numeric matrix or one
+#'   vector, one value per row.
 #' @param est With `adj`: `"dr"`, `"ipw"` or `"reg"` (default `"dr"`).
 #' @param clus `NULL` (resample units) or the cluster of each row, constant
 #'   within units.

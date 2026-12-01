@@ -91,7 +91,8 @@
 #'   frequency and start then give `per` and `start`.
 #' @param per The period \eqn{n_p}: the number of values in a cycle (12
 #'   for months, 4 for quarters, 7 for days of the week), a whole number
-#'   from 2.
+#'   from 2; `NULL` (the default) takes the frequency of a `ts` `y` and is
+#'   refused otherwise.
 #' @param mthd `"classical"` (the default) or `"stl"`.
 #' @param type `"add"` (the default) or `"mult"`.
 #' @param ns The span \eqn{n_s} of the seasonal loess: `"periodic"` (the

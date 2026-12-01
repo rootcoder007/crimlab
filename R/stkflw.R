@@ -62,16 +62,17 @@
 #' @param t The length of each period in days: one positive number or one
 #'   per period (default 365).
 #' @param prd `NULL` (1, 2, ...) or the label of each period.
-#' @param from,to `NULL`, or the first and last day of each period (dates
-#'   or date strings); then `t` is the days from one to the other,
+#' @param from,to `NULL` (the default: `t` as given), or the first and
+#'   last day of each period (dates
+#'   (dates or date strings); then `t` is the days from one to the other,
 #'   counting both.
-#' @param expo `NULL`, or the population at risk: one positive number or
-#'   one per period, for rates per `per`.
+#' @param expo `NULL` (the default: no rates), or the population at risk:
+#'   one positive number or one per period, for rates per `per`.
 #' @inheritParams crsev
 #' @param base Changes against the `"first"` period or the `"previous"`
 #'   one (default `"first"`).
-#' @param rel,early `NULL`, or the releases of each period and the days by
-#'   which every release is brought forward.
+#' @param rel,early `NULL` (the default: no `cut`), or the releases of
+#'   each period and the days by which every release is brought forward.
 #' @return An object of class `stkflw`, a list: `flow`, a data frame with
 #'   one row per period (`period`, `t`, `people`, `days`, `adp`, `alos`,
 #'   their percent changes `peochg`, `aloschg`, `dayschg`, `adpchg`,
@@ -186,11 +187,14 @@ stkflw <- function(
 #' not one logical per stay; `level` outside 0 to 1.
 #'
 #' @param days The stays: numbers from 0 to 2^53.
-#' @param w `NULL`, or how many stays each value stands for: whole numbers
-#'   from 0 with a positive total.
-#' @param breaks `NULL`, or band edges, increasing; a band is `(lo, hi]`.
-#' @param thr `NULL`, or thresholds: numbers from 0.
-#' @param flag `NULL`, or `TRUE`/`FALSE` for each stay.
+#' @param w `NULL` (the default: each value one stay), or how many stays
+#'   each value stands for: whole numbers from 0 with a positive total.
+#' @param breaks `NULL` (the default: no bands), or band edges,
+#'   increasing; a band is `(lo, hi]`.
+#' @param thr `NULL` (the default: no thresholds), or thresholds: numbers
+#'   from 0.
+#' @param flag `NULL` (the default: no flag), or `TRUE`/`FALSE` for each
+#'   stay.
 #' @param level The level of the interval of the mean: one number between
 #'   0 and 1 (default 0.95).
 #' @return An object of class `lostay`, a list: `stay`, a named vector
@@ -265,7 +269,8 @@ lostay <- function(
 #'   pending.
 #' @param horizon `NULL` (the latest arrival or disposition) or the end of
 #'   the window: one positive number.
-#' @param target `NULL`, or a target backlog: one number from 0.
+#' @param target `NULL` (the default: no `need`), or a target backlog: one
+#'   number from 0.
 #' @return An object of class `bklog`, a list: `est`, a named vector
 #'   (`cases`, `pending`, `rate` the filing rate, `wait` the mean time to
 #'   disposition, `backlog`, `occup` the case-time, `resid`); `horizon`;
@@ -367,22 +372,23 @@ bklog <- function(arrive, dispose, horizon = NULL, target = NULL) {
 #' `shares` not summing to 1 (within 0.01); `mix` not a numeric matrix, or
 #' with a period of no case.
 #'
-#' @param recv,disp `NULL`, or the cases received and disposed in each
-#'   period: numbers from 0 to 2^53.
-#' @param pend `NULL`, or the cases pending at the end of each period
-#'   (at most 2^53).
+#' @param recv,disp `NULL` (the default: no `flow`, `mix` alone), or the
+#'   cases received and disposed in each period: numbers from 0 to 2^53.
+#' @param pend `NULL` (the default: `cumnet` in its place), or the cases
+#'   pending at the end of each period (at most 2^53).
 #' @inheritParams stkflw
 #' @param win The rolling window in periods: a whole number from 1 (default 12).
 #' @param level The level of the intervals: one number between 0 and 1
 #'   (default 0.95).
-#' @param span `NULL`, or the days in each period (one number or one per
-#'   period); needs `pend`.
-#' @param mtime `NULL`, or the published mean days to disposition of each
-#'   period; needs `span`.
-#' @param shares,floors `NULL`, or the share of cases in each duration band
-#'   (a matrix, one row per period) and each band's lower edge.
-#' @param mix `NULL`, or the outcome counts: a numeric matrix of periods by
-#'   outcomes (named by its dimnames).
+#' @param span `NULL` (the default: no filing rate), or the days in each
+#'   period (one number or one per period); needs `pend`.
+#' @param mtime `NULL` (the default: no `ratio`), or the published mean
+#'   days to disposition of each period; needs `span`.
+#' @param shares,floors `NULL` (the default: no `floorbd`), or the share of
+#'   cases in each duration band (a matrix, one row per period) and each
+#'   band's lower edge.
+#' @param mix `NULL` (the default: no `mix`), or the outcome counts: a
+#'   numeric matrix of periods by outcomes (named by its dimnames).
 #' @param scores `NULL` (1, 2, ...) or the period scores of the trend test.
 #' @return An object of class `dktflw`, a list: `flow` (with `recv`:
 #'   `period`, `recv`, `disp`, `clear`, `lo`, `hi`, `net`, `rclear`,
