@@ -79,7 +79,7 @@ bool wrtxtfb(Ctx &c, Val &out) {
     b += m[i] ? std::string("NA") : s[i];
   }
   b += '\n';
-  std::FILE *f = std::fopen(p.s.c_str(), "wb");
+  std::FILE *f = wfopen(p.s.c_str());
   if (f == nullptr) return c.fail("cannot open file '%s'.", p.s.c_str());
   const bool ok = std::fwrite(b.data(), 1, b.size(), f) == b.size();
   if (std::fclose(f) != 0 || !ok) return c.fail("cannot write file '%s'.", p.s.c_str());

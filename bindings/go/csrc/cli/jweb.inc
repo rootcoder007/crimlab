@@ -251,9 +251,9 @@ struct Web {
     if (!slurpf(p, b)) {
       put(a, "err", vstr("cannot open file '" + p + "': it cannot be read"));
     } else if (el(q, "dest").t == Val::STR) {
-      std::ofstream o(el(q, "dest").s, std::ios::binary);
-      o.write(b.data(), static_cast<std::streamsize>(b.size()));
-      if (!o) {
+      std::FILE *o = wfopen(el(q, "dest").s.c_str());
+      const bool ok = o != nullptr && std::fwrite(b.data(), 1, b.size(), o) == b.size();
+      if ((o != nullptr && std::fclose(o) != 0) || !ok) {
         put(a, "err", vstr("cannot open destfile '" + el(q, "dest").s + "'"));
       } else {
         put(a, "code", vnum(200));
