@@ -23,7 +23,7 @@ set.seed(1)
 library(crimlab)
 ```
 
-How often a person in custody is moved within a year, how many alerts a record carries, and what follows from both.
+How often a person in custody is moved within a year, how many alerts a record carries, and what follows from both. Ruhela (2026) below is cited by the R package that publishes the analysis and by the paper: Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R package version 1.1.1. [doi:10.32614/CRAN.package.rmoriebricklayer](https://doi.org/10.32614/CRAN.package.rmoriebricklayer); Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive confinement data. Major research paper, Centre for Criminology and Sociolegal Studies, University of Toronto.
 
 Each section is one help page: what the function is for, the example of its
 help page as it runs, and the plot of its result where the package draws

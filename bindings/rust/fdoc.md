@@ -59017,6 +59017,9 @@ Errors: `id` not one label per record, `ra` and `rb` of different lengths, no re
 
 ### References
 
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
+
 Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
 confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,
 University of Toronto.
@@ -59073,6 +59076,9 @@ Errors: `flags` not columns of one length, `id` not one label per record, no rec
 `id` and every flag present, `keep` not codes with one digit per flag.
 
 ### References
+
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 
 Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
 confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,
@@ -59156,6 +59162,9 @@ a data frame nothing is fetched.
 
 ### References
 
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
+
 Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
 confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,
 University of Toronto.
@@ -59212,6 +59221,9 @@ overdispersed and the intervals too narrow.
 `proof("cxyoy")` names the machine-checked theorems behind this measure.
 
 ### References
+
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 
 Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
 confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,
@@ -59627,6 +59639,13 @@ injury among persons with serious mental illness. *BMC Psychiatry*, 21, 500.
 Lawless, J. F. (1987). Negative binomial and mixed Poisson regression. *The Canadian
 Journal of Statistics*, 15(3), 209-225. <https://doi.org/10.2307/3314912>
 
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
+
+Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
+confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,
+University of Toronto.
+
 Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood estimators
 and likelihood ratio tests under nonstandard conditions. *Journal of the American
 Statistical Association*, 82(398), 605-610.
@@ -59718,6 +59737,9 @@ convergence rules apply.
 `proof("cxvol")` names the machine-checked theorems behind this measure.
 
 ### References
+
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 
 Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
 confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,
@@ -59894,6 +59916,9 @@ estimates agree with R's to the stopping rule of BFGS (about \\\(10\^\{\-5\}\\\)
 the last digit.
 
 ### References
+
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R
+package version 1.1.1. <https://doi.org/10.32614/CRAN.package.rmoriebricklayer>
 
 Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive
 confinement data. Major research paper, Centre for Criminology and Sociolegal Studies,

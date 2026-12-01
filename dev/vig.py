@@ -53,7 +53,7 @@ GROUPS = [
      "Incapacitation, bounds on sentence effects, stock and flow in custody and court backlogs, and segregation against the Mandela Rules.",
      ["Corrections", "Custody and court flow", "Segregation and the Mandela Rules"]),
     ("placement-and-alerts", "Placement volatility and alert complexity",
-     "How often a person in custody is moved within a year, how many alerts a record carries, and what follows from both.",
+     "How often a person in custody is moved within a year, how many alerts a record carries, and what follows from both. Ruhela (2026) below is cited by the R package that publishes the analysis and by the paper: Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules with Provenance. R package version 1.1.1. [doi:10.32614/CRAN.package.rmoriebricklayer](https://doi.org/10.32614/CRAN.package.rmoriebricklayer); Ruhela, V. S. (2026). Alert complexity and placement volatility in Ontario restrictive confinement data. Major research paper, Centre for Criminology and Sociolegal Studies, University of Toronto.",
      ["Placement volatility and alert complexity"]),
     ("courts-and-life-course", "Courts, sentencing and the life course",
      "Judge-leniency designs, sentencing models, the age-crime curve, cumulative risk and the justice pipeline.",

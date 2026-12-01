@@ -89742,6 +89742,10 @@ public final class Fns {
    *
    * References:
    *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
+   *
    * Ruhela, V. S. (2026). Alert complexity and placement volatility in
    * Ontario restrictive confinement data. Major research paper, Centre
    * for Criminology and Sociolegal Studies, University of Toronto.
@@ -89828,6 +89832,10 @@ public final class Fns {
    * 'anyal' (1 when any record carries an alert).
    *
    * References:
+   *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
    *
    * Ruhela, V. S. (2026). Alert complexity and placement volatility in
    * Ontario restrictive confinement data. Major research paper, Centre
@@ -89954,6 +89962,10 @@ public final class Fns {
    *
    * References:
    *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
+   *
    * Ruhela, V. S. (2026). Alert complexity and placement volatility in
    * Ontario restrictive confinement data. Major research paper, Centre
    * for Criminology and Sociolegal Studies, University of Toronto.
@@ -90036,6 +90048,10 @@ public final class Fns {
    * measure.
    *
    * References:
+   *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
    *
    * Ruhela, V. S. (2026). Alert complexity and placement volatility in
    * Ontario restrictive confinement data. Major research paper, Centre
@@ -90641,6 +90657,14 @@ public final class Fns {
    * regression. _The Canadian Journal of Statistics_, 15(3), 209-225.
    * &lt;https://doi.org/10.2307/3314912&gt;
    *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
+   *
+   * Ruhela, V. S. (2026). Alert complexity and placement volatility in
+   * Ontario restrictive confinement data. Major research paper, Centre
+   * for Criminology and Sociolegal Studies, University of Toronto.
+   *
    * Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of
    * maximum likelihood estimators and likelihood ratio tests under
    * nonstandard conditions. _Journal of the American Statistical
@@ -90774,6 +90798,10 @@ public final class Fns {
    * measure.
    *
    * References:
+   *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
    *
    * Ruhela, V. S. (2026). Alert complexity and placement volatility in
    * Ontario restrictive confinement data. Major research paper, Centre
@@ -91039,6 +91067,10 @@ public final class Fns {
    * of BFGS (about 1e-5), not to the last digit.
    *
    * References:
+   *
+   * Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+   * with Provenance. R package version 1.1.1.
+   * &lt;https://doi.org/10.32614/CRAN.package.rmoriebricklayer&gt;
    *
    * Ruhela, V. S. (2026). Alert complexity and placement volatility in
    * Ontario restrictive confinement data. Major research paper, Centre

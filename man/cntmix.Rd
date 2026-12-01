@@ -231,6 +231,14 @@ Lawless, J. F. (1987). Negative binomial and mixed Poisson
 regression. \emph{The Canadian Journal of Statistics}, 15(3), 209-225.
 \doi{10.2307/3314912}
 
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data Capsules
+with Provenance. R package version 1.1.1.
+\doi{10.32614/CRAN.package.rmoriebricklayer}
+
+Ruhela, V. S. (2026). Alert complexity and placement volatility in
+Ontario restrictive confinement data. Major research paper, Centre
+for Criminology and Sociolegal Studies, University of Toronto.
+
 Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of
 maximum likelihood estimators and likelihood ratio tests under
 nonstandard conditions. \emph{Journal of the American Statistical

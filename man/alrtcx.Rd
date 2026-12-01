@@ -78,8 +78,11 @@ f <- data.frame(mh = c("Yes", "No", "No", "Yes"),
 alrtcx(f, id = c(1, 1, 2, 3))
 }
 \references{
-Ruhela, V. S. (2026). Alert complexity and placement
-volatility in Ontario restrictive confinement data. Major research
-paper, Centre for Criminology and Sociolegal Studies, University of
-Toronto.
+Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data
+Capsules with Provenance. R package version 1.1.1.
+\doi{10.32614/CRAN.package.rmoriebricklayer}
+
+Ruhela, V. S. (2026). Alert complexity and placement volatility in
+Ontario restrictive confinement data. Major research paper, Centre
+for Criminology and Sociolegal Studies, University of Toronto.
 }

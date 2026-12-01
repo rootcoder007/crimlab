@@ -107,10 +107,13 @@
 #'   `draws`, every replicate's estimates (`est` the estimator, `b` the
 #'   log rate ratio, `lo` and `hi` its 95% interval); and the settings
 #'   `beta`, `n`, `reps` and `conf`.
-#' @references Ruhela, V. S. (2026). Alert complexity and placement
-#'   volatility in Ontario restrictive confinement data. Major research
-#'   paper, Centre for Criminology and Sociolegal Studies, University of
-#'   Toronto.
+#' @references Ruhela, V. S. (2026). rmoriebricklayer: Reproducible Data
+#'   Capsules with Provenance. R package version 1.1.1.
+#'   \doi{10.32614/CRAN.package.rmoriebricklayer}
+#'
+#'   Ruhela, V. S. (2026). Alert complexity and placement volatility in
+#'   Ontario restrictive confinement data. Major research paper, Centre
+#'   for Criminology and Sociolegal Studies, University of Toronto.
 #'
 #'   Kachitvichyanukul, V. and Schmeiser, B. W. (1988). Binomial random
 #'   variate generation. *Communications of the ACM*, 31(2), 216-222.
