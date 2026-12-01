@@ -58,7 +58,8 @@
 #'   dropped out).
 #' @param freq The allele frequencies: a data frame with columns `locus`,
 #'   `allele` and `freq`; every allele seen must be listed.
-#' @param ref `NULL`, or reference profiles: a data frame with columns `id`,
+#' @param ref `NULL` (the default) for none, or reference profiles: a data
+#'   frame with columns `id`,
 #'   `locus`, `a1` and `a2`. Every profile typed at a marker conditions the
 #'   unknowns' genotypes when `theta` is above 0.
 #' @param hp,hd The ids of the profiles of `ref` that contribute under each
@@ -66,6 +67,8 @@
 #' @inheritParams alfreq
 #' @inheritParams gmixlr
 #' @param d The drop-out chance per allele copy: from 0, below 1 (default 0.1).
+#' @param pc The drop-in chance per marker: from 0, below 1 (default 0.05).
+#' @param theta The coancestry coefficient: from 0, below 1 (default 0).
 #' @return A list: `lr`, `log10lr` and `locus`, a data frame (`locus`, `lp`,
 #'   `ld`, the likelihoods under each account, and `log10lr`).
 #'

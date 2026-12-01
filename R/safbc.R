@@ -51,10 +51,14 @@
 #'
 #' @param ben Benefit of each project: annual (with `i`) or present value.
 #' @param cost Present cost of each project: positive numbers.
-#' @param i `NULL`, or the discount rate (0.04 for 4 per cent).
-#' @param y The service life in years (with `i`).
-#' @param red `NULL`, or the collisions each project avoids.
-#' @param proj `NULL`, or project names.
+#' @param i `NULL` (the default: `ben` is already a present value), or the
+#'   discount rate (0.04 for 4 per cent).
+#' @param y The service life in years: one positive number, needed with
+#'   `i` and not read without it (default `NULL`).
+#' @param red `NULL` (the default; `ceff` is then `NA`), or the collisions
+#'   each project avoids: positive numbers.
+#' @param proj `NULL` (the default: the projects are numbered `"1"`,
+#'   `"2"`, ...), or project names.
 #' @return A data frame of class `safbc` with one row per project:
 #'   `proj`, `pvb`, `cost`, `npv`, `bcr`, `ceff` (`NA` without `red`),
 #'   `rnpv` (rank by NPV), `rinc` (incremental benefit-cost rank).
