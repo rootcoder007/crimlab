@@ -99,20 +99,7 @@
 #' @export
 mtord <- function(file = NULL, keep9999 = FALSE, text = NULL) {
   fn <- "mtord"
-  if (is.null(file) == is.null(text)) {
-    .ckstop(fn, "give exactly one of `file` and `text`")
-  }
-  if (!is.null(text)) {
-    # through a temporary file, so text and file read alike
-    file <- .mtotxt(text, fn)
-    on.exit(unlink(file), add = TRUE)
-  }
-  if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
-    .ckstop(fn, "`file` must be the path of a file that exists")
-  }
-  d <- utils::read.csv(file, colClasses = "character", check.names = FALSE,
-                       na.strings = character(0), strip.white = TRUE,
-                       encoding = "UTF-8")
+  d <- .mtocsv(file, text, fn)
   map <- .mtomap()
   miss <- setdiff(map$col, names(d))
   if (length(miss)) .ckstop(fn, "the file has no column %s", miss[1L])
@@ -141,6 +128,26 @@ mtord <- function(file = NULL, keep9999 = FALSE, text = NULL) {
   }
   structure(list(tab = out, nread = nread, n9999 = sum(is9), ndup = nd,
                  nna = sum(is.na(out$aadt)), gaps = gaps), class = "mtord")
+}
+
+#' The table of mtord(), every column as text: from `file` or from `text`
+#' (exactly one given).
+#' @noRd
+.mtocsv <- function(file, text, fn) {
+  if (is.null(file) == is.null(text)) {
+    .ckstop(fn, "give exactly one of `file` and `text`")
+  }
+  if (!is.null(text)) {
+    # through a temporary file, so text and file read alike
+    file <- .mtotxt(text, fn)
+    on.exit(unlink(file), add = TRUE)
+  }
+  if (!is.character(file) || length(file) != 1L || !file.exists(file)) {
+    .ckstop(fn, "`file` must be the path of a file that exists")
+  }
+  utils::read.csv(file, colClasses = "character", check.names = FALSE,
+                  na.strings = character(0), strip.white = TRUE,
+                  encoding = "UTF-8")
 }
 
 #' @export

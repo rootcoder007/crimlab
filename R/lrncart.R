@@ -305,22 +305,13 @@ cartr <- function(x, y, w = NULL, prior = NULL, loss = NULL,
                   maxcat = 10, fold = NULL, rule = c("min", "1se"),
                   newx = NULL, seed = 1, sur = 0) {
   fn <- "cartr"
-  if (is.logical(sur) && length(sur) == 1L && !is.na(sur)) {
-    sur <- if (sur) 5 else 0
-  }
-  sur <- .cknum(sur, "sur", fn, min = 0, max = 100, whole = TRUE)
+  sur <- .cartsur(sur, fn)
   xi <- .lrnx(x, fn, na = sur > 0)
   x <- xi$x
-  if (sur > 0 && length(y) == nrow(x) && anyNA(y)) {
-    # rows with a missing response are dropped (CART, rpart's na.rpart)
-    k <- !is.na(y)
-    message(sprintf("cartr: %d row(s) with a missing `y` dropped", sum(!k)))
-    x <- x[k, , drop = FALSE]
-    y <- y[k]
-    if (length(w) == length(k)) w <- w[k]
-    if (length(fold) == length(k)) fold <- fold[k]
-  }
-  a <- .cartck(x, y, w, prior, loss, fn)
+  v <- .cartna(x, y, w, fold, sur)
+  x <- v$x
+  fold <- v$fold
+  a <- .cartck(x, v$y, v$w, prior, loss, fn)
   crit <- .ckmarg("crit", fn)
   rule <- .ckmarg("rule", fn)
   ctl <- c(.cknum(minsplit, "minsplit", fn, min = 1, whole = TRUE),
@@ -418,19 +409,44 @@ plot.cartr <- function(x, digits = 3L, ...) {
   }
   # a tree of one leaf (no split improved the criterion) has no split to
   # label: text() refuses zero labels
-  if (!all(lf)) {
+  if (all(lf)) {
+    graphics::text(xs, ys, "root (no split)", pos = 3, cex = 0.8)
+  } else {
     graphics::text(xs[!lf], ys[!lf], pos = 3, cex = 0.8,
                    ifelse(is.na(d$left[!lf]),
                           paste(d$var[!lf], "<=",
                                 format(d$cut[!lf], digits = digits)),
                           paste0(d$var[!lf], " in {", d$left[!lf], "}")))
-  } else {
-    graphics::text(xs, ys, "root (no split)", pos = 3, cex = 0.8)
   }
   graphics::text(xs[lf], ys[lf], pos = 1, cex = 0.8,
                  paste0(format(d$yval[lf], digits = digits), "\nn=",
                         d$n[lf]))
   invisible(x)
+}
+
+#' sur of cartr(): TRUE for 5 and FALSE for 0, else a whole number to 100.
+#' @noRd
+.cartsur <- function(sur, fn) {
+  if (is.logical(sur) && length(sur) == 1L && !is.na(sur)) {
+    sur <- if (sur) 5 else 0
+  }
+  .cknum(sur, "sur", fn, min = 0, max = 100, whole = TRUE)
+}
+
+#' With surrogates, the rows with a missing response dropped (CART,
+#' rpart's na.rpart) from x, y and, where they have a value per row, w and
+#' fold.
+#' @noRd
+.cartna <- function(x, y, w, fold, sur) {
+  if (sur > 0 && length(y) == nrow(x) && anyNA(y)) {
+    k <- !is.na(y)
+    message(sprintf("cartr: %d row(s) with a missing `y` dropped", sum(!k)))
+    x <- x[k, , drop = FALSE]
+    y <- y[k]
+    if (length(w) == length(k)) w <- w[k]
+    if (length(fold) == length(k)) fold <- fold[k]
+  }
+  list(x = x, y = y, w = w, fold = fold)
 }
 
 #' The outcome, weights, priors and losses of cartr(), checked.
