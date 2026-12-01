@@ -45400,7 +45400,7 @@ offense types and exposure intensity. SSRN working paper.
 <https://doi.org/10.2139/ssrn.6906621>
 
 Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian
-Journal of Statistics*, 6(2), 65-70. <https://doi.org/10.2307/4615733>
+Journal of Statistics*, 6(2), 65-70.
 
 Benjamini, Y. and Hochberg, Y. (1995). Controlling the false discovery rate: a practical
 and powerful approach to multiple testing. *Journal of the Royal Statistical Society:
@@ -46582,7 +46582,7 @@ Sprott, J. B., Doob, A. N. and Iftene, A. (2021). *Do Independent External Decis
 Ensure that "An Inmate's Confinement in a Structured Intervention Unit Is to End as Soon as
 Possible"? \[Corrections and Conditional Release Act, Section 33\]*. Reports and Public
 Policy Documents 51, Schulich School of Law, Dalhousie University, 10 May 2021.
-<https://digitalcommons.schulichlaw.dal.ca/reports/51>
+<https://digitalcommons.schulichlaw.dal.ca/reports/51/>
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
 illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.
@@ -46706,7 +46706,7 @@ Sprott, J. B., Doob, A. N. and Iftene, A. (2021). *Do Independent External Decis
 Ensure that "An Inmate's Confinement in a Structured Intervention Unit Is to End as Soon as
 Possible"? \[Corrections and Conditional Release Act, Section 33\]*. Reports and Public
 Policy Documents 51, Schulich School of Law, Dalhousie University, 10 May 2021.
-<https://digitalcommons.schulichlaw.dal.ca/reports/51>
+<https://digitalcommons.schulichlaw.dal.ca/reports/51/>
 
 Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or fiducial limits
 illustrated in the case of the binomial. *Biometrika*, 26(4), 404-413.

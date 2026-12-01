@@ -1097,7 +1097,6 @@ print.dosebin <- function(x, ...) {
 #'
 #'   Holm, S. (1979). A simple sequentially rejective multiple test
 #'   procedure. *Scandinavian Journal of Statistics*, 6(2), 65-70.
-#'   \doi{10.2307/4615733}
 #'
 #'   Benjamini, Y. and Hochberg, Y. (1995). Controlling the false
 #'   discovery rate: a practical and powerful approach to multiple
