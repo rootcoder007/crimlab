@@ -8,8 +8,8 @@
   number](https://rootcoder007.github.io/crimlab/articles/disparities-and-checks.md):
 - [Forensic evidence and forensic
   accounting](https://rootcoder007.github.io/crimlab/articles/forensics.md):
-- [Forensic statistics, chapter by
-  chapter](https://rootcoder007.github.io/crimlab/articles/forensic-statistics.md):
+- [Forensic
+  statistics](https://rootcoder007.github.io/crimlab/articles/forensic-statistics.md):
 - [Eyewitness identification, toxicology and
   taphonomy](https://rootcoder007.github.io/crimlab/articles/eyewitness-and-toxicology.md):
 - [Policing, police-reported crime and

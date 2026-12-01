@@ -1,4 +1,4 @@
-# Forensic statistics, chapter by chapter
+# Forensic statistics
 
 The methods of the *Handbook of Forensic Statistics* (Banks, Kafadar,
 Kaye and Tackett, eds., 2020, CRC), in the order of its chapters, as

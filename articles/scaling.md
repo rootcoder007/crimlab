@@ -219,10 +219,7 @@ D <- matrix(0, 4, 4)
 D[4, 1:3] <- D[1:3, 4] <- c(5, 3, 2)
 s <- smxsrf(X, D, k = 4, eps = c(2, 5), xlim = c(-2, 8),
             ylim = c(-4, 4), ngrid = 21, root = TRUE)
-plot(s)
 ```
-
-![](scaling_files/figure-html/smxsrf-1.png)
 
 ``` r
 

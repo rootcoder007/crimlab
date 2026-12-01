@@ -94,9 +94,9 @@ statements and ledgers
 [`cllr()`](https://rootcoder007.github.io/crimlab/reference/cllr.md),
 [`cllrmin()`](https://rootcoder007.github.io/crimlab/reference/cllrmin.md),
 [`lrcal()`](https://rootcoder007.github.io/crimlab/reference/lrcal.md)
-and 55 more). \* Forensic statistics, chapter by chapter: the methods of
-the *Handbook of Forensic Statistics* (Banks, Kafadar, Kaye and Tackett,
-eds., 2020, CRC), in the order of its chapters, as crimlab computes them
+and 55 more). \* Forensic statistics: the methods of the *Handbook of
+Forensic Statistics* (Banks, Kafadar, Kaye and Tackett, eds., 2020,
+CRC), in the order of its chapters, as crimlab computes them
 ([`smlci()`](https://rootcoder007.github.io/crimlab/reference/smlci.md),
 [`bbxerr()`](https://rootcoder007.github.io/crimlab/reference/bbxerr.md),
 [`rndtst()`](https://rootcoder007.github.io/crimlab/reference/rndtst.md),
@@ -903,8 +903,7 @@ installed package.
 
 Copyright 2026 Vansh Singh Ruhela (`rootcoder007`). GNU General Public
 License, version 3 or later; see `COPYING`. The SPDX identifier is
-`GPL-3.0-or-later`. Releases up to 0.0.4 remain under the licence they
-were published with (see NEWS.md).
+`GPL-3.0-or-later`.
 
 ## Python and other languages
 

@@ -42,7 +42,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/disparities-and-checks.html">Disparities, benchmarks and checks of a reported number</a></li>
     <li><a class="dropdown-item" href="../articles/forensics.html">Forensic evidence and forensic accounting</a></li>
-    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics, chapter by chapter</a></li>
+    <li><a class="dropdown-item" href="../articles/forensic-statistics.html">Forensic statistics</a></li>
     <li><a class="dropdown-item" href="../articles/eyewitness-and-toxicology.html">Eyewitness identification, toxicology and taphonomy</a></li>
     <li><a class="dropdown-item" href="../articles/policing-and-deterrence.html">Policing, police-reported crime and deterrence</a></li>
     <li><a class="dropdown-item" href="../articles/queues-and-staffing.html">Queues, staffing and patrol allocation</a></li>
@@ -298,12 +298,10 @@ contours.</p>
 <span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">D</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">D</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smxsrf.html">smxsrf</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">D</span>, k <span class="op">=</span> <span class="fl">4</span>, eps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span><span class="op">)</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">8</span><span class="op">)</span>,</span>
-<span>            ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>, ngrid <span class="op">=</span> <span class="fl">21</span>, root <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/smxsrf-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<span>            ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>, ngrid <span class="op">=</span> <span class="fl">21</span>, root <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/smxsrf-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<p><img src="scaling_files/figure-html/smxsrf-plot-1.png" class="r-plt" alt="" width="648" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="the-smoothers-of-the-absolute-value-in-distance-smoothing">The smoothers of the absolute value in distance smoothing<a class="anchor" aria-label="anchor" href="#the-smoothers-of-the-absolute-value-in-distance-smoothing"></a>
@@ -626,7 +624,7 @@ without computing times). Computed in the core.</p>
 <span><span class="co">#&gt; [1] 4 7</span></span></code></pre></div>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></code></pre></div>
-<p><img src="scaling_files/figure-html/shpnr-plot-1.png" class="r-plt" alt="" width="468" style="display: block; margin: auto;"></p>
+<p><img src="scaling_files/figure-html/shpnr-plot-1.png" class="r-plt" alt="" width="648" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
 <h2 id="simulation-of-circle-fits-to-points-on-an-arc">Simulation of circle fits to points on an arc<a class="anchor" aria-label="anchor" href="#simulation-of-circle-fits-to-points-on-an-arc"></a>
